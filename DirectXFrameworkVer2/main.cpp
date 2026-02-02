@@ -3,8 +3,6 @@
 
 int main()
 {
-	std::cout << "Helol";
-
 	//メモリリーク検出機能デバッグモードの時のみ有効
 #if defined(DEBUG) || defined(_DEBUG)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -13,7 +11,7 @@ int main()
 	//FreeConsole();
 
 	// アプリケーション実行
-	Application app(SCREEN_WIDTH, SCREEN_HEIGHT);
+	Application app();
 	app.Run();
 
 	return 0;

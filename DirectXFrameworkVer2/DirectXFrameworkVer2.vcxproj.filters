@@ -11,15 +11,33 @@
     <Filter Include="System\Window">
       <UniqueIdentifier>{93891cad-74a3-485a-abf7-b1506449ea8f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Platform">
+      <UniqueIdentifier>{30575916-5065-4f15-9f5c-d9f3d1bd280b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>System</Filter>
     </ClCompile>
+    <ClCompile Include="Application.cpp">
+      <Filter>System</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowManager.cpp">
+      <Filter>System\Window</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
       <Filter>System</Filter>
+    </ClInclude>
+    <ClInclude Include="Application.h">
+      <Filter>System</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowManager.h">
+      <Filter>System\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="PlatformWindows.h">
+      <Filter>System\Platform</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
