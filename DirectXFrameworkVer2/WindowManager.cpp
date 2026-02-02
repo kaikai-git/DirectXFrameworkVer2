@@ -22,32 +22,17 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 	//ウィンドウの設定
 	WNDCLASSEX wc = {};
 
-	if (isOnec)
-	{
-		wc.cbSize = sizeof(WNDCLASSEX);							//この構造体のサイズ
-		wc.style = CS_HREDRAW | CS_VREDRAW;						//サイズ変更が起きたときに描画しなおし
-		wc.lpfnWndProc = WndProc;								//ウィンドウに来るメッセージを処理する関数を指定
-		wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの大きいアイコン？を設定
-		wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ウィンドウで使うカーソルを指定、アプリ独自カーソルを使うことも
-		wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ウィンドウの背景色を指定
-		wc.lpszMenuName = nullptr;								//ウィンドウにメニューを持たせるかどうか
-		wc.lpszClassName = className.c_str();		//ウィンドウクラスのナマエ
-		wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの小さいアイコンを設定します
+	
+	wc.cbSize = sizeof(WNDCLASSEX);							//この構造体のサイズ
+	wc.style = CS_HREDRAW | CS_VREDRAW;						//サイズ変更が起きたときに描画しなおし
+	wc.lpfnWndProc = WndProc;								//ウィンドウに来るメッセージを処理する関数を指定
+	wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの大きいアイコン？を設定
+	wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ウィンドウで使うカーソルを指定、アプリ独自カーソルを使うことも
+	wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ウィンドウの背景色を指定
+	wc.lpszMenuName = nullptr;								//ウィンドウにメニューを持たせるかどうか
+	wc.lpszClassName = className.c_str();		//ウィンドウクラスのナマエ
+	wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの小さいアイコンを設定します
 
-	}
-	else
-	{
-		wc.cbSize = sizeof(WNDCLASSEX);							//この構造体のサイズ
-		wc.style = CS_HREDRAW | CS_VREDRAW;						//サイズ変更が起きたときに描画しなおし
-		wc.lpfnWndProc = WndProc2;								//ウィンドウに来るメッセージを処理する関数を指定
-		wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの大きいアイコン？を設定
-		wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ウィンドウで使うカーソルを指定、アプリ独自カーソルを使うことも
-		wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ウィンドウの背景色を指定
-		wc.lpszMenuName = nullptr;								//ウィンドウにメニューを持たせるかどうか
-		wc.lpszClassName = className.c_str();		//ウィンドウクラスのナマエ
-		wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの小さいアイコンを設定します
-		isOnec = true;
-	}
 	
 	// ウィンドウの登録
 	if (!RegisterClassEx(&wc))
@@ -120,19 +105,3 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	return 0;
 }
 
-
-LRESULT CALLBACK WindowManager::WndProc2(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	//自分自身のインスタンスを取得できるらしい
-	WindowManager* pThis = (WindowManager*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-
-	switch (uMsg)
-	{
-
-	default:
-		// 受け取ったメッセージに対してデフォルトの処理を実行、これがなかったらウィンドウ出てこない
-		return DefWindowProc(hWnd, uMsg, wParam, lParam);
-		break;
-	}
-	return 0;
-}

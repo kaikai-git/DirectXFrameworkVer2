@@ -30,7 +30,7 @@ bool Application::InitApp()
     windowDesc2.resizable = true;
 
     //ウィンドウを指定条件で作成依頼
-    windowManager2.MakeWindow(windowDesc);
+    windowManager2.MakeWindow(windowDesc2);
 
     //正常終了
     return true;
