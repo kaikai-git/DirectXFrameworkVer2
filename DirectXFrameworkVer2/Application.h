@@ -8,6 +8,7 @@ class Application
 
 private:
 	WindowManager windowManager;
+	WindowManager windowManager2;
 
 public:
 	Application();

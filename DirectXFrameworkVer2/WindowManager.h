@@ -16,17 +16,19 @@ struct WindowDesc
     uint32_t width;
     uint32_t height;
     std::string title;
-    bool resizable = true;
+    bool resizable;
 };
 
 class WindowManager
 {
 private:
+    static bool isOnec;// = false;
 
-    static HINSTANCE m_hInst;   // インスタンスハンドル
-    static HWND m_hWnd;         // ウィンドウハンドル
+     HINSTANCE m_hInst;   // インスタンスハンドル
+     HWND m_hWnd;         // ウィンドウハンドル
 
 public:
     bool MakeWindow(WindowDesc windowDesc);
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static LRESULT WndProc2(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 };

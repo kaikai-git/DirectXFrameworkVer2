@@ -13,18 +13,24 @@ Application::~Application()
 
 bool Application::InitApp()
 {
-   
-
-
     WindowDesc windowDesc;
-    windowDesc.width = 1280;
-    windowDesc.height = 720;
+    windowDesc.width = 600;
+    windowDesc.height = 300;
     windowDesc.title = "test";
     windowDesc.resizable = false;
 
     //ウィンドウを指定条件で作成依頼
     windowManager.MakeWindow(windowDesc);
 
+
+    WindowDesc windowDesc2;
+    windowDesc2.width = 300;
+    windowDesc2.height = 600;
+    windowDesc2.title = "test2";
+    windowDesc2.resizable = true;
+
+    //ウィンドウを指定条件で作成依頼
+    windowManager2.MakeWindow(windowDesc);
 
     //正常終了
     return true;
