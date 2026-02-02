@@ -81,7 +81,13 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+	switch (uMsg)
+	{
 
+	default:
+		// 受け取ったメッセージに対してデフォルトの処理を実行、これがなかったらウィンドウ出てこない
+		return DefWindowProc(hWnd, uMsg, wParam, lParam);
+		break;
+	}
 	return 0;
-
 }
