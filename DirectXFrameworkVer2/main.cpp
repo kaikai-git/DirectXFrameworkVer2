@@ -11,7 +11,7 @@ int main()
 	//FreeConsole();
 
 	// アプリケーション実行
-	Application app();
+	Application app;
 	app.Run();
 
 	return 0;

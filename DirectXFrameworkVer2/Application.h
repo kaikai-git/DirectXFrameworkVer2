@@ -1,13 +1,18 @@
 #pragma once
+#include "WindowManager.h"
 
 
 
 class Application
 {
+
+private:
+	WindowManager windowManager;
+
 public:
 	Application();
 	~Application();
-	void Init();
+	bool InitApp();
 	void Run();
 	void MainLoop();
 	void UninitApp();

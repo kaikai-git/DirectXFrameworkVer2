@@ -1,3 +1,6 @@
+#pragma once
+#include "PlatformWindows.h"
+
 #include <cstdint>  //uint32_tを使用
 #include <string>
 
@@ -12,13 +15,18 @@ struct WindowDesc
 {
     uint32_t width;
     uint32_t height;
-    std::wstring title;
+    std::string title;
     bool resizable = true;
 };
 
 class WindowManager
 {
+private:
+
+    static HINSTANCE m_hInst;   // インスタンスハンドル
+    static HWND m_hWnd;         // ウィンドウハンドル
 
 public:
-    void CreateWindow(WindowDesc windowDesc);
+    bool MakeWindow(WindowDesc windowDesc);
+    static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 };

@@ -1,5 +1,5 @@
 #include "Application.h"
-
+#include "PlatformWindows.h"
 
 Application::Application()
 {
@@ -11,10 +11,23 @@ Application::~Application()
     timeEndPeriod(1); // タイマー精度を元に戻す
 }
 
-void Application::Init()
+bool Application::InitApp()
 {
-    //インスタンスハンドルを取得
-    auto hInst = GetModuleHandle(nullptr);
+   
+
+
+    WindowDesc windowDesc;
+    windowDesc.width = 1280;
+    windowDesc.height = 720;
+    windowDesc.title = "test";
+    windowDesc.resizable = false;
+
+    //ウィンドウを指定条件で作成依頼
+    windowManager.MakeWindow(windowDesc);
+
+
+    //正常終了
+    return true;
 }
 
 
@@ -22,7 +35,12 @@ void Application::Run()
 {
     //初期化
     bool okfg = InitApp();
-    if (okfg) { MainLoop(); }
+
+    if (okfg) 
+    {
+
+        MainLoop();
+    }
 
     UninitApp(); // 終了処理
 }
@@ -31,17 +49,29 @@ void Application::Run()
 void Application::MainLoop()
 {
 
-
+    MSG msg = {};
+    while (msg.message != WM_QUIT)
+    {
+        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+        else
+        {
+            // ゲーム更新・描画
+        }
+    }
 }
 
 void Application::UninitApp()
 {
     // ウィンドウの登録を解除
-    if (m_hInst != nullptr)
+   /* if (m_hInst != nullptr)
     {
         UnregisterClass(ClassName, m_hInst);
     }
 
     m_hInst = nullptr;
-    m_hWnd = nullptr;
+    m_hWnd = nullptr;*/
 }

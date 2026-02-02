@@ -1,7 +1,87 @@
 #include "WindowManager.h"
+#include "PlatformWindows.h"
 
-void WindowManager::CreateWindow(WindowDesc windowDesc)
+HINSTANCE  WindowManager::m_hInst;   // インスタンスハンドル
+HWND       WindowManager::m_hWnd;		// ウィンドウハンドル
+
+bool WindowManager::MakeWindow(WindowDesc windowDesc)
+{
+	//インスタンスハンドルを取得
+	auto hInst = GetModuleHandle(nullptr);
+
+	if (hInst == nullptr)
+	{
+		return false;
+	}
+
+	//ウィンドウの設定
+	WNDCLASSEX wc = {};
+	wc.cbSize = sizeof(WNDCLASSEX);							//この構造体のサイズ
+	wc.style = CS_HREDRAW | CS_VREDRAW;						//サイズ変更が起きたときに描画しなおし
+	wc.lpfnWndProc = WndProc;								//ウィンドウに来るメッセージを処理する関数を指定
+	wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの大きいアイコン？を設定
+	wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ウィンドウで使うカーソルを指定、アプリ独自カーソルを使うことも
+	wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ウィンドウの背景色を指定
+	wc.lpszMenuName = nullptr;								//ウィンドウにメニューを持たせるかどうか
+	wc.lpszClassName = TEXT("2025 framework ひな型");		//ウィンドウクラスのナマエ
+	wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの小さいアイコンを設定します
+
+	// ウィンドウの登録
+	if (!RegisterClassEx(&wc))
+	{
+		return false;
+	}
+
+	// インスタンスハンドル設定
+	m_hInst = hInst;
+
+	// ウィンドウのサイズを設定
+	RECT rc = {};
+	rc.right = static_cast<LONG>(windowDesc.width);
+	rc.bottom = static_cast<LONG>(windowDesc.height);
+
+	// ウィンドウサイズを調整
+	auto style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
+	AdjustWindowRect(&rc, style, FALSE);
+
+	// ウィンドウを生成
+	m_hWnd = CreateWindowEx
+	(
+		0,
+		//        WS_EX_TOPMOST,
+		TEXT("2025 framework ひな型"),
+		TEXT("2025 framework ひな型"),
+		style,
+		CW_USEDEFAULT,
+		CW_USEDEFAULT,
+		rc.right - rc.left,
+		rc.bottom - rc.top,
+		nullptr,
+		nullptr,
+		m_hInst,
+		nullptr
+	);
+
+	if (m_hWnd == nullptr)
+	{
+		return false;
+	}
+
+	// ウィンドウを表示
+	ShowWindow(m_hWnd, SW_SHOWNORMAL);
+
+	// ウィンドウを更新
+	UpdateWindow(m_hWnd);
+
+	// ウィンドウにフォーカスを設定
+	SetFocus(m_hWnd);
+
+	return true;
+}
+
+LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 
+	return 0;
 
 }
