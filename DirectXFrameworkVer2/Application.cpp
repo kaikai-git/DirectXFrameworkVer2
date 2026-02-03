@@ -97,7 +97,7 @@ void Application::MainLoop()
             // 1/60•b‚ªŒo‰ß‚µ‚½‚©H
             if (nowCount >= oldCount + frequency / 60) 
             {
-                game.Update();
+                //game.Update();
 
                 //if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
                 //{

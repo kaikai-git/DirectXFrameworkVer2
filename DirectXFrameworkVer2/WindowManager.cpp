@@ -70,7 +70,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 		this		//ここかえた
 	);
 
-	SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);	//ここ追加しt
+	//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);	//ここ追加しt
 
 	if (m_hWnd == nullptr)
 	{
@@ -92,7 +92,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	//自分自身のインスタンスを取得できるらしい
-	WindowManager* pThis = (WindowManager*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+	//WindowManager* pThis = (WindowManager*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
 	switch (uMsg)
 	{
