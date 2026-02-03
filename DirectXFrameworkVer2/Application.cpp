@@ -1,5 +1,6 @@
 #include "Application.h"
 #include "PlatformWindows.h"
+#include "Game.h"
 
 Application::Application()
 {
@@ -56,16 +57,57 @@ void Application::MainLoop()
 {
 
     MSG msg = {};
+
+
+
+    // FPS計測用変数
+    int fpsCounter = 0;
+    long long oldTick = GetTickCount64(); // 前回計測時の時間
+    long long nowTick = oldTick; // 今回計測時の時間
+
+    // FPS固定用変数
+    LARGE_INTEGER liWork; // workがつく変数は作業用変数
+    long long frequency;// どれくらい細かく時間をカウントできるか
+    QueryPerformanceFrequency(&liWork);
+    frequency = liWork.QuadPart;
+    // 時間（単位：カウント）取得
+    QueryPerformanceCounter(&liWork);
+    long long oldCount = liWork.QuadPart;// 前回計測時の時間
+    long long nowCount = oldCount;// 今回計測時の時間
+
+    Game game;//ゲームの実体
+
     while (msg.message != WM_QUIT)
     {
         if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
             TranslateMessage(&msg);
             DispatchMessage(&msg);
+
+
+            // 「WM_QUIT」メッセージを受け取ったらループを抜ける
+            if (msg.message == WM_QUIT) {
+                break;
+            }
         }
         else
         {
-            // ゲーム更新・描画
+            QueryPerformanceCounter(&liWork);// 現在時間を取得
+            nowCount = liWork.QuadPart;
+            // 1/60秒が経過したか？
+            if (nowCount >= oldCount + frequency / 60) 
+            {
+                game.Update();
+
+                //if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
+                //{
+                //    scene->Update(0.016f);	//固定で
+                //    scene->Draw();
+                //}
+
+                fpsCounter++; // ゲーム処理を実行したら＋１する
+                oldCount = nowCount;
+            }
         }
     }
 }

@@ -30,4 +30,5 @@ private:
 public:
     bool MakeWindow(WindowDesc windowDesc);
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    void UninitWindow();
 };

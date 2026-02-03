@@ -105,3 +105,17 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	return 0;
 }
 
+void WindowManager::UninitWindow()
+{
+
+	//しなくてもいける？？
+
+	//// ウィンドウの登録を解除
+	// if (m_hInst != nullptr)
+	//{
+	//	UnregisterClass(ClassName, m_hInst);
+	//}
+
+	//m_hInst = nullptr;
+	//m_hWnd = nullptr;
+}
