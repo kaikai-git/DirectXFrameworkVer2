@@ -5,6 +5,13 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 
+//外部ライブラリ
+#pragma comment(lib,"directxtk.lib")
+#pragma comment(lib,"d3d11.lib")
+#pragma comment(lib,"d3dcompiler.lib")
+
+//Direct3D解放の簡略化マクロ
+#define SAFE_RELEASE(p){if(NULL != p){p->Release(); p = NULL;}}
 
 // ブレンドステート
 enum EBlendState 
@@ -45,8 +52,13 @@ private:
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 
 public:
-	static HRESULT Init();
-	static void Uninit();
+	HRESULT InitDevice(uint32_t width, uint32_t height, HWND hWnd);
+	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
+
+	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
+
+	void UninitWindow();       // ウィンドウ単位
+	static void UninitDevice();// 全体終了時
 	void DrawStart();		
 	void DrawEnd();
 
@@ -59,6 +71,8 @@ public:
 
     void SetWorldViewProjection2D();
     void SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix);
+
+
     void SetViewMatrix(DirectX::SimpleMath::Matrix* ViewMatrix);
     void SetProjectionMatrix(DirectX::SimpleMath::Matrix* ProjectionMatrix);
 

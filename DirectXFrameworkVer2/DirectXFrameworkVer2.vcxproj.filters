@@ -25,6 +25,10 @@
     <ClCompile Include="WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
+    <ClCompile Include="Game.cpp" />
+    <ClCompile Include="GameObject.cpp" />
+    <ClCompile Include="Renderer.cpp" />
+    <ClCompile Include="Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -39,5 +43,9 @@
     <ClInclude Include="PlatformWindows.h">
       <Filter>System\Platform</Filter>
     </ClInclude>
+    <ClInclude Include="Game.h" />
+    <ClInclude Include="GameObject.h" />
+    <ClInclude Include="Renderer.h" />
+    <ClInclude Include="Scene.h" />
   </ItemGroup>
 </Project>

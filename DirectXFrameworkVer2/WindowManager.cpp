@@ -1,9 +1,8 @@
 #include "WindowManager.h"
 #include "PlatformWindows.h"
 #include <iostream>
-//
-//HINSTANCE  WindowManager::m_hInst;   // インスタンスハンドル
-//HWND       WindowManager::m_hWnd;		// ウィンドウハンドル
+
+
  bool WindowManager::isOnec = false;
 
 bool WindowManager::MakeWindow(WindowDesc windowDesc)
@@ -86,14 +85,17 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 	// ウィンドウにフォーカスを設定
 	SetFocus(m_hWnd);
 
+
+	//描画初期化
+	renderer.Init(windowDesc.width, windowDesc.height, m_hWnd);
+	
+	
 	return true;
 }
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	//自分自身のインスタンスを取得できるらしい
-	//WindowManager* pThis = (WindowManager*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-
+	
 	switch (uMsg)
 	{
 
@@ -103,6 +105,13 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		break;
 	}
 	return 0;
+}
+
+void WindowManager::Draw()
+{
+	renderer.DrawStart();
+
+	renderer.DrawEnd();
 }
 
 void WindowManager::UninitWindow()
@@ -118,4 +127,5 @@ void WindowManager::UninitWindow()
 
 	//m_hInst = nullptr;
 	//m_hWnd = nullptr;
+	renderer.UninitWindow();
 }

@@ -9,7 +9,7 @@ class Application
 private:
 	WindowManager windowManager;
 	WindowManager windowManager2;
-
+	std::vector<WindowManager*>windowManagers;
 public:
 	Application();
 	~Application();

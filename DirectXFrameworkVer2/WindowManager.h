@@ -3,7 +3,7 @@
 
 #include <cstdint>  //uint32_tを使用
 #include <string>
-
+#include "Renderer.h"
 
 
 //32bitが便利らしい
@@ -26,9 +26,11 @@ private:
 
      HINSTANCE m_hInst;   // インスタンスハンドル
      HWND m_hWnd;         // ウィンドウハンドル
+     Renderer renderer;
 
 public:
     bool MakeWindow(WindowDesc windowDesc);
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    void Draw();
     void UninitWindow();
 };

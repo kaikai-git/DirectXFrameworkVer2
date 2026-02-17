@@ -22,16 +22,17 @@ bool Application::InitApp()
 
     //ウィンドウを指定条件で作成依頼
     windowManager.MakeWindow(windowDesc);
+    windowManagers.push_back(&windowManager);    //リストに追加
 
+    //WindowDesc windowDesc2;
+    //windowDesc2.width = 300;
+    //windowDesc2.height = 600;
+    //windowDesc2.title = "test2";
+    //windowDesc2.resizable = true;
 
-    WindowDesc windowDesc2;
-    windowDesc2.width = 300;
-    windowDesc2.height = 600;
-    windowDesc2.title = "test2";
-    windowDesc2.resizable = true;
-
-    //ウィンドウを指定条件で作成依頼
-    windowManager2.MakeWindow(windowDesc2);
+    ////ウィンドウを指定条件で作成依頼
+    //windowManager2.MakeWindow(windowDesc2);
+    //windowManagers.push_back(&windowManager2);    //リストに追加
 
     //正常終了
     return true;
@@ -97,6 +98,12 @@ void Application::MainLoop()
             // 1/60秒が経過したか？
             if (nowCount >= oldCount + frequency / 60) 
             {
+
+                for (auto& w : windowManagers)
+                {
+                    w->Draw();
+                }
+
                 //game.Update();
 
                 //if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
@@ -122,4 +129,5 @@ void Application::UninitApp()
 
     m_hInst = nullptr;
     m_hWnd = nullptr;*/
+    Renderer::UninitDevice();
 }
