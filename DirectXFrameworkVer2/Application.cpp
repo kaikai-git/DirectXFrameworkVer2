@@ -1,6 +1,7 @@
 #include "Application.h"
 #include "PlatformWindows.h"
 #include "Game.h"
+#include "Debugger.h"
 
 Application::Application()
 {
@@ -14,9 +15,11 @@ Application::~Application()
 
 bool Application::InitApp()
 {
+    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成
+
     WindowDesc windowDesc;
-    windowDesc.width = 600;
-    windowDesc.height = 300;
+    windowDesc.width = 1000;
+    windowDesc.height = 1000;
     windowDesc.title = "test";
     windowDesc.resizable = false;
 
@@ -24,15 +27,15 @@ bool Application::InitApp()
     windowManager.MakeWindow(windowDesc);
     windowManagers.push_back(&windowManager);    //リストに追加
 
-    //WindowDesc windowDesc2;
-    //windowDesc2.width = 300;
-    //windowDesc2.height = 600;
-    //windowDesc2.title = "test2";
-    //windowDesc2.resizable = true;
+    WindowDesc windowDesc2;
+    windowDesc2.width = 300;
+    windowDesc2.height = 600;
+    windowDesc2.title = "test2";
+    windowDesc2.resizable = true;
 
-    ////ウィンドウを指定条件で作成依頼
-    //windowManager2.MakeWindow(windowDesc2);
-    //windowManagers.push_back(&windowManager2);    //リストに追加
+    //ウィンドウを指定条件で作成依頼
+    windowManager2.MakeWindow(windowDesc2);
+    windowManagers.push_back(&windowManager2);    //リストに追加
 
     //正常終了
     return true;
@@ -121,6 +124,7 @@ void Application::MainLoop()
 
 void Application::UninitApp()
 {
+
     // ウィンドウの登録を解除
    /* if (m_hInst != nullptr)
     {
@@ -129,5 +133,9 @@ void Application::UninitApp()
 
     m_hInst = nullptr;
     m_hWnd = nullptr;*/
+    for (auto& w : windowManagers)
+    {
+        w->UninitWindow();
+    }
     Renderer::UninitDevice();
 }

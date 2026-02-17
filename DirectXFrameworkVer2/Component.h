@@ -1,0 +1,34 @@
+#pragma once
+#include "GameObject.h"
+#include <string>
+
+
+//コンポーネントの基底抽象クラス
+class Component
+{
+private:
+
+protected:
+	GameObject* mOwner;
+	int mUpdateOrder;// 更新順序小さいほど先に処理
+	bool isEnabled = true;
+	std::string componentName = "DefaultName";
+
+
+public:
+	GameObject* GetOwner()const { return mOwner; }
+
+	bool GetEnable()const { return isEnabled; }
+	void SetEnable(bool _isEnabled) { isEnabled = _isEnabled; }
+	std::string GetComponentName()const { return componentName; }
+	void SetComponentName(std::string _componentName) { componentName = _componentName; }
+
+	Component(GameObject* owner, const int& updateOrder = 100);//（ コンポーネントの所有者、更新順序）
+	virtual ~Component();
+	virtual void Init();
+	virtual void Update(float deltaTime);
+	virtual void Draw();
+	virtual void DebugComponent();
+	int GetUpdateOrder() const { return mUpdateOrder; }
+
+};

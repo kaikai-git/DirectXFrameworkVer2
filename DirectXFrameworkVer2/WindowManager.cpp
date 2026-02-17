@@ -1,7 +1,10 @@
 #include "WindowManager.h"
 #include "PlatformWindows.h"
 #include <iostream>
+#include "Scene.h"
+#include "Debugger.h"
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
  bool WindowManager::isOnec = false;
 
@@ -87,7 +90,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 
 
 	//描画初期化
-	renderer.Init(windowDesc.width, windowDesc.height, m_hWnd);
+	renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd);
 	
 	
 	return true;
@@ -95,10 +98,15 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	
+	//Imguiへの入力を検知
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
+		return true;
+
 	switch (uMsg)
 	{
-
+	case WM_DESTROY:// ウィンドウ破棄のメッセージ
+		PostQuitMessage(0);// 「WM_QUIT」メッセージを送る　→　アプリ終了
+		break;
 	default:
 		// 受け取ったメッセージに対してデフォルトの処理を実行、これがなかったらウィンドウ出てこない
 		return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -107,9 +115,14 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	return 0;
 }
 
+
+
 void WindowManager::Draw()
 {
 	renderer.DrawStart();
+	Debugger::GetInstance().BeginFrame();
+
+	Debugger::GetInstance().EndFrame();
 
 	renderer.DrawEnd();
 }

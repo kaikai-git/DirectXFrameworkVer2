@@ -52,13 +52,14 @@ private:
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 
 public:
-	HRESULT InitDevice(uint32_t width, uint32_t height, HWND hWnd);
-	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
+	static HRESULT InitDevice();	// 全体開始時
+	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ウィンドウ単位
+	void UninitWindow();       // ウィンドウ単位
+	static void UninitDevice();// 全体終了時
 
 	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
 
-	void UninitWindow();       // ウィンドウ単位
-	static void UninitDevice();// 全体終了時
+	
 	void DrawStart();		
 	void DrawEnd();
 
