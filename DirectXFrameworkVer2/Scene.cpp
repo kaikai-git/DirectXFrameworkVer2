@@ -9,6 +9,10 @@ void Scene::Destroy(GameObject* gameobject)
 
 }
 
+void Scene::Init()
+{
+
+}
 void Scene::Update(float deltaTime)
 {
 

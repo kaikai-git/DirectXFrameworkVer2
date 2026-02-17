@@ -1,4 +1,5 @@
 #include "WindowManager.h"
+#include "SceneManager.h"
 #include "PlatformWindows.h"
 #include <iostream>
 #include "Scene.h"
@@ -18,7 +19,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 		return false;
 	}
 
-	std::wstring className = std::wstring(windowDesc.title.begin(), windowDesc.title.end());
+	std::string className = std::string(windowDesc.title.begin(), windowDesc.title.end());
 
 
 	//ウィンドウの設定
@@ -32,7 +33,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 	wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ウィンドウで使うカーソルを指定、アプリ独自カーソルを使うことも
 	wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ウィンドウの背景色を指定
 	wc.lpszMenuName = nullptr;								//ウィンドウにメニューを持たせるかどうか
-	wc.lpszClassName = className.c_str();		//ウィンドウクラスのナマエ
+	wc.lpszClassName = className.c_str();					//ウィンドウクラスのナマエ
 	wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ウィンドウの小さいアイコンを設定します
 
 	
@@ -122,8 +123,9 @@ void WindowManager::Draw()
 	renderer.DrawStart();
 	Debugger::GetInstance().BeginFrame();
 
-	Debugger::GetInstance().EndFrame();
+	SceneManager::GetInstance().GetCurrentScene()->Draw();
 
+	Debugger::GetInstance().EndFrame();
 	renderer.DrawEnd();
 }
 

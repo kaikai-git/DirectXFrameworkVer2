@@ -334,5 +334,33 @@ void Renderer::DrawEnd()
 }
 
 //--------------------------------------------------------------------------------------
-// ワールド行列を設定
+//インデックスバッファを作成
 //--------------------------------------------------------------------------------------
+bool Renderer::CreateIndexBuffer(
+	unsigned int indexnum,						// インデックス数
+	void* indexdata,							// インデックスデータ格納メモリ先頭アドレス
+	ID3D11Buffer** pIndexBuffer) {				// インデックスバッファ
+
+	//インデックスバッファ生成
+	D3D11_BUFFER_DESC bd;
+	D3D11_SUBRESOURCE_DATA initData;
+
+	ZeroMemory(&bd, sizeof(bd));					//0で初期化
+	bd.Usage = D3D11_USAGE_DEFAULT;					//バッファの使用方
+	bd.ByteWidth = sizeof(unsigned int) * indexnum;	//バッファの大きさ
+	bd.BindFlags = D3D11_BIND_INDEX_BUFFER;			//インデックスバッファ
+	bd.CPUAccessFlags = 0;							//CPUアクセス不要
+
+	ZeroMemory(&initData, sizeof(initData));
+	initData.pSysMem = indexdata;					//GPUにコピーしたい元データの場所を指定
+
+	HRESULT hr = m_pDevice->CreateBuffer(&bd, &initData, pIndexBuffer);
+
+	if (FAILED(hr))
+	{
+		MessageBox(nullptr, "CreateBuffer(index buffer) error", "Error", MB_OK);
+		return false;
+	}
+
+	return true;
+}

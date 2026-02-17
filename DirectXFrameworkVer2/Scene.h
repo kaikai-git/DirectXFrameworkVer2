@@ -7,8 +7,9 @@ public:
 	void Instantiate(GameObject* gameObject);	//ê∂ê¨
 	void Destroy(GameObject* gameobject);
 
-	void Update(float deltaTime);
-	void Draw();
+	virtual void Init();
+	virtual void Update(float deltaTime);
+	virtual void Draw();
 
 };
 

@@ -2,6 +2,7 @@
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
+#include "SceneManager.h"
 
 Application::Application()
 {
@@ -80,7 +81,7 @@ void Application::MainLoop()
     long long nowCount = oldCount;// 今回計測時の時間
 
     Game game;//ゲームの実体
-
+    SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
     while (msg.message != WM_QUIT)
     {
         if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
