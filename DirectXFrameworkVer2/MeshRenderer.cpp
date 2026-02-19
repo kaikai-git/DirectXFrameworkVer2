@@ -38,6 +38,7 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	//// インデックスバッファ生成
 	//m_IndexBuffer.Create(m_Indices);
 
+	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
 	//m_Shader.Create("VertexShader.hlsl", "ImagePixelShader.hlsl");	//画像を使うとき
 }

@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Debugger.h"
+#include <locale.h>
 
 //Direct3Dのバージョン
 D3D_FEATURE_LEVEL Renderer::m_FeatureLevel = D3D_FEATURE_LEVEL_11_0;
@@ -331,6 +332,133 @@ void Renderer::DrawEnd()
 {
 	// ダブルバッファの切り替えを行い画面を更新する
 	m_pSwapChain->Present(1, 0);
+}
+
+//--------------------------------------------------------------------------------------
+// 頂点シェーダーオブジェクトを生成する
+//--------------------------------------------------------------------------------------
+HRESULT Renderer::CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName)
+{
+	void* ShaderObject;		//バイト列なのでvoid
+	int ShaderObjectSize;
+
+	//ファイルの拡張子に合わせてコンパイル
+	HRESULT hr = CompileShader(szFileName,"main","vs_5_0",&ShaderObject,&ShaderObjectSize);
+	if (FAILED(hr)) return E_FAIL;
+
+	//デバイスを使って頂点シェーダーを作成
+	hr = m_pDevice->CreateVertexShader(ShaderObject, ShaderObjectSize, NULL, ppVertexShader);
+
+	//デバイスを使って頂点レイアウトを作成
+	m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
+	return S_OK;
+}
+
+HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName)
+{
+	return E_NOTIMPL;
+}
+
+//--------------------------------------------------------------------------------------
+// シェーダーをファイル拡張子に合わせてコンパイル
+//--------------------------------------------------------------------------------------
+HRESULT Renderer::CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize)
+{
+	//拡張子csoファイル名を作成
+	char csoFileName[256];
+	const char* dot = strrchr(szFileName, '.');	//最後の'.'を探す(strrchrは文字列の後ろから文字を探す）
+
+	if (dot)
+	{
+		int baseNameLen = int(dot - szFileName);	//ファイル名の拡張子より前の文字数を計算
+		strncpy(csoFileName, szFileName, baseNameLen);	//拡張子がある場合は拡張子をのぞいたファイル名をコピー
+		csoFileName[baseNameLen] = '\0';			//終端文字を追加
+	}
+	else
+	{
+		strcpy(csoFileName, szFileName);		//拡張子がない場合はそのままコピー
+	}
+	strcat(csoFileName, ".cso");// ".cso" 拡張子を付加（strcatは文字列を結合）
+
+	//csoファイルがあれば開く
+	FILE* fp;
+	int ret = fopen_s(&fp, csoFileName, "rb");//rbでバイナリファイルとして読み込み専用で開く
+	if (ret == 0)	//成功時
+	{
+		//ファイルサイズを取得
+		fseek(fp, 0, SEEK_END);
+		int size = ftell(fp);	
+		fseek(fp, 0, SEEK_SET);
+
+		//バイナリデータを読み込み用にメモリ確保
+		unsigned char* byteArray = new unsigned char[size];
+		fread(byteArray, size, 1, fp);	//byteArray にfpファイルから size バイト分を全部読み込む
+		fclose(fp);
+
+		//呼び出し元にポインタとサイズを渡す
+		*ppShaderObject = byteArray;
+		*pShaderObjectSize = size;
+	}
+	//csoファイルがなければhlslファイルをコンパイルする
+	else
+	{
+		HRESULT hr = S_OK;
+		WCHAR fileName[512];
+		size_t wLen = 0;
+		int err = 0;
+
+		//文字コードをShirt-JIS->UTF-16に変換
+		setlocale(LC_ALL, "japanese");	// ロケールを設定（Windows特有）
+		err = mbstowcs_s(&wLen, fileName, 512, szFileName, _TRUNCATE);	//char文字列をWCHAR文字列に変換
+
+		//シェーダーコンパイルオプションを設定
+		DWORD dwShaderFlags = D3DCOMPILE_ENABLE_STRICTNESS;	//厳しめにチェックするらしい
+
+		#if defined(DEBUG) || defined(_DEBUG)
+				dwShaderFlags |= D3DCOMPILE_DEBUG;	//デバッグビルドの場合はデバッグ情報も含める
+		#endif
+		
+		//コンパイル結果及びエラー情報格納用のBlob
+				ID3DBlob* pErrorBlob = nullptr;
+				ID3DBlob* pBlob = nullptr;
+
+		//HLSLファイルをコンパイル
+		hr = D3DCompileFromFile
+		(
+			fileName,							//ファイル名
+			nullptr,							//マクロ定義なし
+			D3D_COMPILE_STANDARD_FILE_INCLUDE,	// #include 対応 
+			szEntryPoint,						//エントリーポイント名
+			szShaderModel,						//シェーダーモデル
+			dwShaderFlags,						//コンパイルフラグ
+			0,									//エフェクトフラグ
+			&pBlob,								//成功時のコンパイル結果
+			&pErrorBlob							//コンパイルエラー出力
+		);
+
+		//コンパイル失敗時のエラーメッセージを表示
+		if (FAILED(hr))
+		{
+			if (pErrorBlob != nullptr)
+			{
+				MessageBoxA(NULL, (char*)pErrorBlob->GetBufferPointer(), "Error", MB_OK);
+			}
+			SAFE_RELEASE(pErrorBlob);
+			SAFE_RELEASE(pBlob);
+			return E_FAIL;
+		}
+
+		//エラーブロブがあれば解放
+		if (pErrorBlob)pErrorBlob->Release();
+
+		//コンパイル成功時のバイナリデータをコピーして呼び出し元に渡す
+		*pShaderObjectSize = (int)(pBlob)->GetBufferSize();
+		unsigned char* byteArray = new unsigned char[*pShaderObjectSize];
+		memcpy(byteArray, pBlob->GetBufferPointer(), *pShaderObjectSize);	//byteArrayにpBlobの内容をコピー
+		*ppShaderObject = byteArray;
+		SAFE_RELEASE(pBlob);
+	}
+	return S_OK;
 }
 
 //--------------------------------------------------------------------------------------

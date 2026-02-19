@@ -108,7 +108,9 @@
     <ClCompile Include="TestScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="Shader.cpp">
+      <Filter>System\Mesh</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -185,6 +187,8 @@
     <ClInclude Include="VertexBuffer.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="Shader.h" />
+    <ClInclude Include="Shader.h">
+      <Filter>System\Mesh</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

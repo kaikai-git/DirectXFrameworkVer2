@@ -1,4 +1,5 @@
 #pragma once
+#define _CRT_SECURE_NO_WARNINGS
 
 #include	<d3d11.h>
 #include	<d3dcompiler.h>
