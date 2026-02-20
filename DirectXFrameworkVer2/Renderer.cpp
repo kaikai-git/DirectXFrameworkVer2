@@ -533,6 +533,9 @@ bool Renderer::CreateVertexBufferWrite(unsigned int stride, unsigned int vertexn
 	return true;
 }
 
+//--------------------------------------------------------------------------------------
+// ワールド行列を設定
+//--------------------------------------------------------------------------------------
 void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix)
 {
 	Matrix world;
@@ -540,4 +543,28 @@ void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix)
 
 	//ワールドぎょるえつをGPUに送る
 	m_pDeviceContext->UpdateSubresource(m_pWorldBuffer, 0, NULL, &world, 0, 0);
+}
+
+//--------------------------------------------------------------------------------------
+// ビュー行列を設定
+//--------------------------------------------------------------------------------------
+void Renderer::SetViewMatrix(Matrix* ViewMatrix)
+{
+	Matrix view;
+	view = ViewMatrix->Transpose(); // 転置
+
+	// ビュー行列をGPU側へ送る
+	m_pDeviceContext->UpdateSubresource(m_pViewBuffer, 0, NULL, &view, 0, 0);
+}
+
+//--------------------------------------------------------------------------------------
+// プロジェクション行列を設定
+//--------------------------------------------------------------------------------------
+void Renderer::SetProjectionMatrix(Matrix* ProjectionMatrix)
+{
+	Matrix projection;
+	projection = ProjectionMatrix->Transpose(); // 転置
+
+	// プロジェクション行列をGPU側へ送る
+	m_pDeviceContext->UpdateSubresource(m_pProjectionBuffer, 0, NULL, &projection, 0, 0);
 }

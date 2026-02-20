@@ -10,9 +10,10 @@ using namespace DirectX::SimpleMath;
 //2D頂点データ
 struct VERTEX_2D
 {
-    Vector3 position;
-    Color   color;
-    Vector2 uv;
+    DirectX::SimpleMath::Vector3 position;
+   // DirectX::SimpleMath::Vector3 normal;
+    DirectX::SimpleMath::Color color;
+    DirectX::SimpleMath::Vector2 uv;
 };
 
 class MeshRenderer :
@@ -23,7 +24,7 @@ private:
     //頂点データ
    std::vector<VERTEX_2D> vertices;
 
-   std::vector<unsigned int>indices;
+   std::vector<unsigned short>indices;
    IndexBuffer indexBuffer;             //インデックスバッファ
    VertexBuffer<VERTEX_2D> vertexBuffer;
    Shader shader;

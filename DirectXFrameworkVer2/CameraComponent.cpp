@@ -1,0 +1,56 @@
+#include "CameraComponent.h"
+CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
+	: Component(owner, updateOrder)
+{
+	componentName = "CameraComponent";
+
+}
+
+void CameraComponent::Init()
+{
+
+
+	/*camTransform = mOwner->GetComponent<Transform>();
+	if (camTransform == nullptr)
+	{
+		std::cout << "eroor" << std::endl;
+	}*/
+}
+
+void CameraComponent::Draw(Renderer* renderere)
+{
+	SetCamera(renderere);
+
+}
+
+
+
+//=======================================
+//描画処理
+//=======================================
+void CameraComponent::SetCamera(Renderer* renderere)
+{
+	// ビュー変換後列作成
+	Vector3 up = Vector3(0.0f, 1.0f, 0.0f);
+	Vector3 pos = Vector3(0.0f, 0.0f, -5.0f);
+	Vector3 forward = Vector3(0.0f, 0.0f, 1.0f);
+	Vector3 target = pos + forward;
+
+
+	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //左手系
+
+	renderere->SetViewMatrix(&m_ViewMatrix);
+
+	//プロジェクション行列の生成
+	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // 視野角
+
+	float aspectRatio = static_cast<float>(500) / static_cast<float>(1000);	// アスペクト比	 //todo渡し方かんがえる
+	float nearPlane = 1.0f;       // ニアクリップ
+	float farPlane = 1000.0f;      // ファークリップ
+
+	//プロジェクション行列の生成
+	Matrix projectionMatrix;
+	projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane);	//左手系
+
+	renderere->SetProjectionMatrix(&projectionMatrix);
+}

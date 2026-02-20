@@ -44,6 +44,9 @@
     <Filter Include="System\Mesh">
       <UniqueIdentifier>{0328cb07-7720-44c9-84a0-4ce38be58448}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Camera">
+      <UniqueIdentifier>{a7cfff58-caf0-4c08-8061-705737968576}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -111,6 +114,10 @@
     </ClCompile>
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="SceneManager.cpp" />
+    <ClCompile Include="CameraComponent.cpp" />
+    <ClCompile Include="Camera.cpp">
+      <Filter>GameObject</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -190,6 +197,10 @@
     </ClInclude>
     <ClInclude Include="Game.h" />
     <ClInclude Include="SceneManager.h" />
+    <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="Camera.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">

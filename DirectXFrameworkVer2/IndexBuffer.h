@@ -15,7 +15,7 @@ private:
 	ComPtr<ID3D11Buffer> indexBuffer;
 
 public:
-	void Create(const std::vector<unsigned int>&indices)
+	void Create(const std::vector<unsigned short>&indices)
 	{
 		//デバイスを取得
 		ID3D11Device* device = nullptr;
@@ -24,7 +24,7 @@ public:
 
 		//インデックスバッファを作成
 		bool sts = Renderer::CreateIndexBuffer(
-			(unsigned int)(indices.size()),		//インデックス数
+			(unsigned short)(indices.size()),		//インデックス数
 			(void*)indices.data(),				//インデックスデータ先頭アドレス
 			&indexBuffer						//インデックスバッファ
 		);
@@ -41,7 +41,7 @@ public:
 		//インデックスバッファをセット									
 		deivceContext->IASetIndexBuffer(
 			indexBuffer.Get(),			//GetでComptrからポインタを取り出す
-			DXGI_FORMAT_R16_UINT,		//頂点数は現状4なのでR16
+			DXGI_FORMAT_R16_UINT,		//頂点数は現状4なのでR16 ただしindicesが unsigned short16bitである必要がある
 			0							//開始位置通常0
 		);
 	}

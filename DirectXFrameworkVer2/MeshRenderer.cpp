@@ -9,13 +9,13 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	//// 頂点データ
 	vertices.resize(4);
 
-	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
-	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
-	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
-	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
+	vertices[0].position = Vector3(-100.5f, -100.5f, 100.0f);
+	vertices[1].position = Vector3(-100.5f, 100.5f, 100.0f);
+	vertices[2].position = Vector3(100.5f, -100.5f, 100.0f);
+	vertices[3].position = Vector3(100.5f, 100.5f, 100.0f);
 
-	vertices[0].color = Color(1, 1, 1, 1);
-	vertices[1].color = Color(1, 1, 1, 1);
+	vertices[0].color = Color(1, 0, 0, 1);
+	vertices[1].color = Color(1, 0, 0, 1);
 	vertices[2].color = Color(1, 1, 1, 1);
 	vertices[3].color = Color(1, 1, 1, 1);
 
