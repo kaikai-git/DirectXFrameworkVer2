@@ -99,7 +99,7 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
             }
 
             //コンポーネントのデバッグ
-            for (auto& component : obj->mComponents)
+            for (auto& component : obj->components)
             {
                 component->DebugComponent();
             }

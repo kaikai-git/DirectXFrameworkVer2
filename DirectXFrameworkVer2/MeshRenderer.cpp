@@ -7,17 +7,17 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 
 
 	//// 頂点データ
-	//m_Vertices.resize(4);
+	vertices.resize(4);
 
-	//m_Vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
-	//m_Vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
-	//m_Vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
-	//m_Vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
+	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
+	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
+	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
+	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
 
-	//m_Vertices[0].color = Color(1, 1, 1, 1);
-	//m_Vertices[1].color = Color(1, 1, 1, 1);
-	//m_Vertices[2].color = Color(1, 1, 1, 1);
-	//m_Vertices[3].color = Color(1, 1, 1, 1);
+	vertices[0].color = Color(1, 1, 1, 1);
+	vertices[1].color = Color(1, 1, 1, 1);
+	vertices[2].color = Color(1, 1, 1, 1);
+	vertices[3].color = Color(1, 1, 1, 1);
 
 	//m_Vertices[0].uv = Vector2(0.0f, 1.0f); // 左下
 	//m_Vertices[1].uv = Vector2(0.0f, 0.0f); // 左上
@@ -25,20 +25,44 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	//m_Vertices[3].uv = Vector2(1.0f, 0.0f); // 右上
 
 	//// 頂点バッファ生成
-	//m_VertexBuffer.Create(m_Vertices);
+	vertexBuffer.Create(vertices);
 
 	//// インデックデータ
-	//m_Indices.resize(4);
+	indices.resize(4);
 
-	//m_Indices[0] = 0;
-	//m_Indices[1] = 1;
-	//m_Indices[2] = 2;
-	//m_Indices[3] = 3;
+	indices[0] = 0;
+	indices[1] = 1;
+	indices[2] = 2;
+	indices[3] = 3;
 
 	//// インデックスバッファ生成
-	//m_IndexBuffer.Create(m_Indices);
+	indexBuffer.Create(indices);
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	//m_Shader.Create("VertexShader.hlsl", "ImagePixelShader.hlsl");	//画像を使うとき
+	shader.Create("VertexShader.hlsl", "PixelShader.hlsl");	
+}
+
+void MeshRenderer::Draw(Renderer* renderer)
+{
+
+	Matrix identity = Matrix::Identity;
+	renderer->SetWorldMatrix(&identity);
+
+	//描画の処理
+	ID3D11DeviceContext* deviceContext;
+	deviceContext = Renderer::GetDeviceContext();
+
+	//トポロジーをセット
+	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+
+	shader.SetGPU();
+	vertexBuffer.SetGPU();
+	indexBuffer.SetGPU();
+
+	deviceContext->DrawIndexed(
+		(UINT)indices.size(),	//描画するインデックス数
+		0,						//最初のインデックスバッファの位置
+		0
+	);
 }

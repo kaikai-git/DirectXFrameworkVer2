@@ -1,6 +1,7 @@
 #include "Renderer.h"
 #include "Debugger.h"
 #include <locale.h>
+using namespace DirectX::SimpleMath;
 
 //Direct3Dのバージョン
 D3D_FEATURE_LEVEL Renderer::m_FeatureLevel = D3D_FEATURE_LEVEL_11_0;
@@ -354,9 +355,21 @@ HRESULT Renderer::CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11
 	return S_OK;
 }
 
-HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName)
+HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const char* szFileName)
 {
-	return E_NOTIMPL;
+	void* shaderObject;
+	int shaderObjectSize;
+
+	//ファイルの拡張子に合わせてコンパイル
+	HRESULT hr = CompileShader(szFileName, "main", "ps_5_0", &shaderObject, &shaderObjectSize);
+	if (FAILED(hr)) return hr;
+
+	//ピクセルシェーダーを作成
+	hr = m_pDevice->CreatePixelShader(shaderObject, shaderObjectSize, nullptr, ppPixelShader);
+	if (FAILED(hr)) return hr;
+
+
+	return S_OK;
 }
 
 //--------------------------------------------------------------------------------------
@@ -491,4 +504,40 @@ bool Renderer::CreateIndexBuffer(
 	}
 
 	return true;
+}
+									//1頂点当たりのバイト数			//頂点数		//頂点データ格納メモリ先頭アドレス	//頂点バッファ
+bool Renderer::CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer)
+{
+	HRESULT hr;
+
+	//頂点バッファ生成D3D11_BUFFER_DESCはどのようなバッファを作るかの設定
+	D3D11_BUFFER_DESC bd;
+	ZeroMemory(&bd, sizeof(bd));
+	bd.Usage = D3D11_USAGE_DYNAMIC;					//バッファ使用方法	CPUが頻繁に書き換える
+	bd.ByteWidth = stride * vertexnum;				//バッファの大きさ
+	bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;		//頂点バッファ
+	bd.CPUAccessFlags = D3D10_CPU_ACCESS_WRITE;		//CPUアクセス可能
+
+	//D3D11_SUBRESOURCE_DATAはバッファ作成時に渡す初期データ
+	D3D11_SUBRESOURCE_DATA initData;
+	ZeroMemory(&initData, sizeof(initData));
+	initData.pSysMem = vertexdata;									//バッファの初期値
+
+	hr = m_pDevice->CreateBuffer(&bd, &initData, pVertexBuffer);	//バッファ生成
+
+	if (FAILED(hr))
+	{
+		MessageBox(nullptr, "CreateBuffer(vertex buffer)error", "Error", MB_OK);
+		return false;
+	}
+	return true;
+}
+
+void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix)
+{
+	Matrix world;
+	world = WorldMatrix->Transpose();	//転置
+
+	//ワールドぎょるえつをGPUに送る
+	m_pDeviceContext->UpdateSubresource(m_pWorldBuffer, 0, NULL, &world, 0, 0);
 }

@@ -12,7 +12,7 @@ using Microsoft::WRL::ComPtr;	//COMƒIƒuƒWƒFƒNƒg‚ÌQÆƒJƒEƒ“ƒg‚ğ©“®ŠÇ—‚·‚éƒXƒ}
 class IndexBuffer
 {
 private:
-	ComPtr<ID3D11Buffer> m_IndexBuffer;
+	ComPtr<ID3D11Buffer> indexBuffer;
 
 public:
 	void Create(const std::vector<unsigned int>&indices)
@@ -23,6 +23,28 @@ public:
 		assert(device);	//device‚ª‘¶İ‚·‚é‚±‚Æ‚ğŠm”F
 
 		//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğì¬
-		//bool sts = renderer::Create
+		bool sts = Renderer::CreateIndexBuffer(
+			(unsigned int)(indices.size()),		//ƒCƒ“ƒfƒbƒNƒX”
+			(void*)indices.data(),				//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^æ“ªƒAƒhƒŒƒX
+			&indexBuffer						//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@
+		);
+
+		assert(sts == true); //Œ‹‰Ê‚ğŠm”F
 	}
+
+	void SetGPU()
+	{
+		//ƒfƒoƒCƒXƒRƒ“ƒeƒLƒXƒgæ“¾
+		ID3D11DeviceContext* deivceContext = nullptr;
+		deivceContext = Renderer::GetDeviceContext();
+
+		//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğƒZƒbƒg									
+		deivceContext->IASetIndexBuffer(
+			indexBuffer.Get(),			//Get‚ÅComptr‚©‚çƒ|ƒCƒ“ƒ^‚ğæ‚èo‚·
+			DXGI_FORMAT_R16_UINT,		//’¸“_”‚ÍŒ»ó4‚È‚Ì‚ÅR16
+			0							//ŠJnˆÊ’u’Êí0
+		);
+	}
+
+
 };

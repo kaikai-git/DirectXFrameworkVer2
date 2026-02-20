@@ -3,5 +3,7 @@
 class TestObject :
     public GameObject
 {
+public:
+    TestObject();
 };
 

@@ -1,6 +1,8 @@
 #pragma once
 #include <vector>
 #include <string>
+#include "Renderer.h"
+
 class GameObject
 {
 
@@ -11,7 +13,7 @@ protected:
     bool mSelfActive = true;
     std::string gameObjName = "DefaultName";
 public:
-    std::vector<class Component*> mComponents;
+    std::vector<class Component*> components;
 
      void AddComponent(class Component* component);
      void RemoveComponent(class Component* component);
@@ -20,7 +22,7 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (Component* comp : mComponents)
+        for (Component* comp : components)
         {
             if (T* t = dynamic_cast<T*>(comp))
             {
@@ -36,5 +38,7 @@ public:
     void SetActive(bool _isActive) { mSelfActive = _isActive; }
     std::string GetName()const { return gameObjName; }
 
+    void Draw(Renderer* renderer);
+    void DrawComponents(Renderer* renderer);
 };
 

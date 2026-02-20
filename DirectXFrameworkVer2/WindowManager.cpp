@@ -123,7 +123,7 @@ void WindowManager::Draw()
 	renderer.DrawStart();
 	Debugger::GetInstance().BeginFrame();
 
-	SceneManager::GetInstance().GetCurrentScene()->Draw();
+	SceneManager::GetInstance().GetCurrentScene()->Draw(&renderer);
 
 	Debugger::GetInstance().EndFrame();
 	renderer.DrawEnd();

@@ -55,7 +55,6 @@
     <ClCompile Include="WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
-    <ClCompile Include="Game.cpp" />
     <ClCompile Include="Renderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
@@ -104,13 +103,14 @@
     <ClCompile Include="TestObject.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="TestScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
+    <ClCompile Include="Game.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -125,7 +125,6 @@
     <ClInclude Include="PlatformWindows.h">
       <Filter>System\Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Game.h" />
     <ClInclude Include="Renderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
@@ -177,7 +176,6 @@
     <ClInclude Include="TestObject.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="SceneManager.h" />
     <ClInclude Include="TestScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
@@ -190,5 +188,15 @@
     <ClInclude Include="Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="Game.h" />
+    <ClInclude Include="SceneManager.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="VertexShader.hlsl">
+      <Filter>リソース ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="PixelShader.hlsl">
+      <Filter>リソース ファイル</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

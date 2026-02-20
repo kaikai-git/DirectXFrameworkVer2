@@ -1,7 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include <string>
-
+#include "Renderer.h"
 
 //コンポーネントの基底抽象クラス
 class Component
@@ -27,7 +27,7 @@ public:
 	virtual ~Component();
 	virtual void Init();
 	virtual void Update(float deltaTime);
-	virtual void Draw();
+	virtual void Draw(Renderer* renderer);
 	virtual void DebugComponent();
 	int GetUpdateOrder() const { return mUpdateOrder; }
 

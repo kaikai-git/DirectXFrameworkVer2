@@ -4,8 +4,8 @@
 void GameObject::AddComponent(Component* component)
 {
 	int myOrder = component->GetUpdateOrder();
-	auto iter = mComponents.begin();
-	for (; iter != mComponents.end(); ++iter)
+	auto iter = components.begin();
+	for (; iter != components.end(); ++iter)
 	{
 		//©•ª‚æ‚è‘å‚«‚¢XV‡‚ª‚ ‚ê‚Îˆ—”²‚¯‚é
 		if (myOrder < (*iter)->GetUpdateOrder())
@@ -14,15 +14,15 @@ void GameObject::AddComponent(Component* component)
 		}
 	}
 
-	mComponents.insert(iter, component);
+	components.insert(iter, component);
 }
 
 void GameObject::RemoveComponent(Component* component)
 {
-	auto iter = std::find(mComponents.begin(), mComponents.end(), component);
-	if (iter != mComponents.end())
+	auto iter = std::find(components.begin(), components.end(), component);
+	if (iter != components.end())
 	{
-		mComponents.erase(iter);
+		components.erase(iter);
 	}
 }
 
@@ -46,4 +46,20 @@ bool GameObject::GetActive() const
 	}
 
 	return true;
+}
+
+void GameObject::Draw(Renderer* renderer)
+{
+	if (!GetActive())return;
+	DrawComponents(renderer);
+}
+
+
+void GameObject::DrawComponents(Renderer* renderer)
+{
+
+	for (auto comp : components)
+	{
+		comp->Draw(renderer);
+	}
 }

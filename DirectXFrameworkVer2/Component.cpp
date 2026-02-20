@@ -26,8 +26,9 @@ void Component::Update(float deltaTime)
 }
 
 
-void Component::Draw()
+void Component::Draw(Renderer* renderer)
 {
+
 }
 
 
