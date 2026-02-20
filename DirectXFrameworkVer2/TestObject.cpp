@@ -3,5 +3,7 @@
 
 TestObject::TestObject()
 {
-	MeshRenderer* meshRenderer = new MeshRenderer(this, 1);
+	gameObjName = "TestObject";
+	AddComponent<MeshRenderer>(1);
+	//MeshRenderer* mesh = new MeshRenderer(this, 1);
 }

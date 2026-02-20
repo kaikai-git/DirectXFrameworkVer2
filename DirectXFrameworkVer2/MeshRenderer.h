@@ -19,6 +19,7 @@ struct VERTEX_2D
 class MeshRenderer :
     public Component
 {
+    friend class Component;
 
 private:
     //頂点データ

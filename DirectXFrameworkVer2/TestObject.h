@@ -1,9 +1,11 @@
 #pragma once
 #include "GameObject.h"
-class TestObject :
-    public GameObject
+class TestObject : public GameObject
 {
-public:
+    friend class GameObject;
+
+private:
     TestObject();
+  
 };
 

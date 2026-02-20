@@ -1,23 +1,11 @@
 #include "GameObject.h"
 #include "Component.h"
 
-void GameObject::AddComponent(Component* component)
+GameObject::GameObject()
 {
-	int myOrder = component->GetUpdateOrder();
-	auto iter = components.begin();
-	for (; iter != components.end(); ++iter)
-	{
-		//©•ª‚æ‚è‘å‚«‚¢XV‡‚ª‚ ‚ê‚Îˆ—”²‚¯‚é
-		if (myOrder < (*iter)->GetUpdateOrder())
-		{
-			break;
-		}
-	}
-
-	components.insert(iter, component);
 }
 
-void GameObject::RemoveComponent(Component* component)
+void GameObject::RemoveComponent(std::unique_ptr<Component> component)
 {
 	auto iter = std::find(components.begin(), components.end(), component);
 	if (iter != components.end())
@@ -26,9 +14,7 @@ void GameObject::RemoveComponent(Component* component)
 	}
 }
 
-void GameObject::Instantiate()
-{
-}
+
 
 bool GameObject::GetActive() const
 {
@@ -48,6 +34,22 @@ bool GameObject::GetActive() const
 	return true;
 }
 
+void GameObject::Update(float deltaTime)
+{
+	if (!GetActive())return;
+	UpdateComponents(deltaTime);
+}
+
+
+void GameObject::UpdateComponents(float deltaTime)
+{
+
+	for (auto& comp : components)
+	{
+		comp->Update(deltaTime);
+	}
+}
+
 void GameObject::Draw(Renderer* renderer)
 {
 	if (!GetActive())return;
@@ -58,7 +60,7 @@ void GameObject::Draw(Renderer* renderer)
 void GameObject::DrawComponents(Renderer* renderer)
 {
 
-	for (auto comp : components)
+	for (auto& comp : components)
 	{
 		comp->Draw(renderer);
 	}

@@ -1,20 +1,15 @@
 #include "TestScene.h"
 #include "TestObject.h"
 #include "Camera.h"
+
 void TestScene::Init()
 {
-	TestObject* testObject = new TestObject;
-	AddObject(testObject);
+	AddObject(GameObject::Instantiate<TestObject>());
+	AddObject(GameObject::Instantiate<Camera>());
+	//TestObject obj;
+	//TestObject* t = new TestObject();
+	//AddObject(std::make_unique<Camera>());
+	//Camera* t = new Camera();
 
-	Camera* camera = new Camera;
-	AddObject(camera);
-
-	
-
-
-}
-
-void TestScene::Update(float deltaTime)
-{
 }
 

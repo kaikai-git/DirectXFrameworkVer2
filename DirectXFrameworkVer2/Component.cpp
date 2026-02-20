@@ -1,10 +1,10 @@
 #include "Component.h"
+#include "GameObject.h"
 #include "imgui.h"
 Component::Component(GameObject* owner, const int& updateOrder)
 {
 	mOwner = owner;
 	mUpdateOrder = updateOrder;
-	owner->AddComponent(this);
 }
 
 Component::~Component()
