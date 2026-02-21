@@ -117,24 +117,6 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 }
 
 
-
-void WindowManager::Draw()
-{
-	renderer.DrawStart();
-	Debugger::GetInstance().BeginFrame();
-
-	SceneManager::GetInstance().GetCurrentScene()->Draw(&renderer);
-
-	Debugger::GetInstance().EndFrame();
-	renderer.DrawEnd();
-}
-
-void WindowManager::Update()
-{
-	SceneManager::GetInstance().GetCurrentScene()->Update(0.016f);
-
-}
-
 void WindowManager::UninitWindow()
 {
 

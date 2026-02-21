@@ -4,5 +4,6 @@ class TestComponent : public Component
 {
 public:
 	TestComponent(GameObject* owner, const int& updateOrder);
+	void Update(float deltaTime)override;
 };
 

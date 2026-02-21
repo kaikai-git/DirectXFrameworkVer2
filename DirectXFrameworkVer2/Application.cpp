@@ -15,7 +15,7 @@ Application::~Application()
 
 bool Application::InitApp()
 {
-    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成
+    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成 windowの作成で使用するためここで呼ぶ
 
     WindowDesc windowDesc;
     windowDesc.width = 1000;

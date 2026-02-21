@@ -34,6 +34,7 @@ void Scene::AddPendingObjToSceneObj()
 	pendingSceneGameObjects.clear();
 }
 
+//破壊フラグの立ったシーンオブジェクトを削除
 void Scene::Destroy()
 {
 	sceneGameObjects.erase(
