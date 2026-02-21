@@ -59,6 +59,9 @@
     <Filter Include="System\Game">
       <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Scene\Manager">
+      <UniqueIdentifier>{ef45f42b-14f9-4f31-bc2b-4af6aec734f9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -112,7 +115,6 @@
     <ClCompile Include="Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="Camera.cpp">
       <Filter>GameObject\Camera</Filter>
     </ClCompile>
@@ -142,6 +144,9 @@
     </ClCompile>
     <ClCompile Include="Game.cpp">
       <Filter>System\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="SceneManager.cpp">
+      <Filter>Scene\Manager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -211,7 +216,6 @@
     <ClInclude Include="Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="SceneManager.h" />
     <ClInclude Include="Camera.h">
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
@@ -238,6 +242,9 @@
     </ClInclude>
     <ClInclude Include="Game.h">
       <Filter>System\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="SceneManager.h">
+      <Filter>Scene\Manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

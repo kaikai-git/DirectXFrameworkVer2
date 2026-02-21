@@ -73,3 +73,16 @@ void Scene::Draw(Renderer* renderer)
 		o->Draw(renderer);
 	}
 }
+
+std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
+{
+	std::vector<GameObject*>rawGameObjects;
+	rawGameObjects.reserve(sceneGameObjects.size());
+	for (const auto& gameObj : sceneGameObjects)
+	{
+		rawGameObjects.push_back(gameObj.get());
+	}
+	return rawGameObjects;
+}	//シーンのゲームオブジェクトを返す
+
+

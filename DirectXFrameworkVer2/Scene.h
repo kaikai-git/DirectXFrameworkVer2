@@ -1,5 +1,4 @@
 #pragma once
-#include "GameObject.h"
 #include <vector>
 #include <memory>
 class Renderer;
@@ -24,15 +23,6 @@ public:
 	void Update(float deltaTime);
 	void Draw(Renderer* renderer);
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
-	std::vector<GameObject*>GetRawCurrentSceneGameObjects()const 
-	{ 
-		std::vector<GameObject*>rawGameObjects;
-		rawGameObjects.reserve(sceneGameObjects.size());
-		for (const auto& gameObj : sceneGameObjects)
-		{
-			rawGameObjects.push_back(gameObj.get());
-		}
-		return rawGameObjects;
-	}	//シーンのゲームオブジェクトを返す
+	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
 };
 

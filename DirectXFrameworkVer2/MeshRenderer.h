@@ -16,6 +16,7 @@ struct VERTEX_2D
     DirectX::SimpleMath::Vector2 uv;
 };
 
+class Transform;
 class MeshRenderer :
     public Component
 {
@@ -28,9 +29,10 @@ private:
    IndexBuffer indexBuffer;             //インデックスバッファ
    VertexBuffer<VERTEX_2D> vertexBuffer;
    Shader shader;
-
+   Transform* transform = nullptr;
 public:
     MeshRenderer(GameObject* owner, const int& updateOrder);
+    void Start()override;
     void Draw(Renderer* renderer)override;
 
 };

@@ -1,4 +1,6 @@
 #include "MeshRenderer.h"
+#include "Transform.h"
+#include "GameObject.h"
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -43,10 +45,17 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	shader.Create("VertexShader.hlsl", "PixelShader.hlsl");	
 }
 
+void MeshRenderer::Start()
+{
+	transform = mOwner->GetComponent<Transform>();
+
+}
+
 void MeshRenderer::Draw(Renderer* renderer)
 {
 
 	Matrix identity = Matrix::Identity;
+	//if()
 	renderer->SetWorldMatrix(&identity);
 
 	//•`‰æ‚Ìˆ—

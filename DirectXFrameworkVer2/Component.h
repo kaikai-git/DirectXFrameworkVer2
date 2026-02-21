@@ -1,7 +1,6 @@
 #pragma once
 #include <string>
 #include "Renderer.h"
-
 class GameObject;
 //コンポーネントの基底抽象クラス
 class Component

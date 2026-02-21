@@ -4,7 +4,7 @@
 #include <memory>
 #include "Renderer.h"
 #include "Component.h"
-//#include "SceneManager.h"
+#include "SceneManager.h"
 class GameObject
 {
 private:
@@ -57,7 +57,7 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (auto* comp : components)
+        for (const auto& comp : components)
         {
             if (T* t = dynamic_cast<T*>(comp.get()))
             {
@@ -69,17 +69,16 @@ public:
 
     //ゲームオブジェクト生成
     template<typename T>
-    static std::unique_ptr<T> Instantiate()
+    static T* Instantiate()
     {
         static_assert(std::is_base_of<GameObject, T>::value, "T must be a GameObject");
 
-       /* auto gameObj =
-        T* ptr = gameObj.get();*/
-
+        auto gameObj = std::unique_ptr<T>(new T());
+        T* ptr = gameObj.get();
         //シーンの待機リストに追加
-        //SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
+        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
-        return  std::unique_ptr<T>(new T());;
+        return  ptr;
     }
 
     bool GetActive()const;
