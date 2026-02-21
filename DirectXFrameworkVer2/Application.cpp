@@ -2,7 +2,6 @@
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
-#include "SceneManager.h"
 
 Application::Application()
 {
@@ -80,8 +79,8 @@ void Application::MainLoop()
     long long oldCount = liWork.QuadPart;// 前回計測時の時間
     long long nowCount = oldCount;// 今回計測時の時間
 
-    Game game;//ゲームの実体
-    SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
+    Game game(windowManagers);//ゲームの実体
+
     while (msg.message != WM_QUIT)
     {
         if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
@@ -102,24 +101,8 @@ void Application::MainLoop()
             // 1/60秒が経過したか？
             if (nowCount >= oldCount + frequency / 60) 
             {
-                for (auto& w : windowManagers)
-                {
-                    w->Update();
-                }
-                for (auto& w : windowManagers)
-                {
-                    w->Draw();
-                }
-
-            
-
-                //game.Update();
-
-                //if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
-                //{
-                //    scene->Update(0.016f);	//固定で
-                //    scene->Draw();
-                //}
+                game.Update();
+                game.Draw();
 
                 fpsCounter++; // ゲーム処理を実行したら＋１する
                 oldCount = nowCount;

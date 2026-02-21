@@ -53,6 +53,12 @@
     <Filter Include="Component\Common">
       <UniqueIdentifier>{f49f366f-b4ae-4a41-888a-f7f6add3e31a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Input">
+      <UniqueIdentifier>{086f011a-b70d-4f25-bfb2-24607574ddd2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\Game">
+      <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -106,7 +112,6 @@
     <ClCompile Include="Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Game.cpp" />
     <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="Camera.cpp">
       <Filter>GameObject\Camera</Filter>
@@ -131,6 +136,12 @@
     </ClCompile>
     <ClCompile Include="TestComponent.cpp">
       <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="DebugInput.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Game.cpp">
+      <Filter>System\Game</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -200,7 +211,6 @@
     <ClInclude Include="Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="Game.h" />
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="Camera.h">
       <Filter>GameObject\Camera</Filter>
@@ -222,6 +232,12 @@
     </ClInclude>
     <ClInclude Include="TestComponent.h">
       <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Game.h">
+      <Filter>System\Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
