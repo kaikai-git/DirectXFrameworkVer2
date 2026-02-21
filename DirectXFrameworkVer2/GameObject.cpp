@@ -56,6 +56,7 @@ void GameObject::AwakeComponents()
 void GameObject::Start()
 {
 	if (!GetActive())return;
+	isStarted = true;
 	StartComponents();
 }
 

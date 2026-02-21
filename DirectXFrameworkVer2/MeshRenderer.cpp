@@ -1,6 +1,7 @@
 #include "MeshRenderer.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include <iostream>
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -11,10 +12,10 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	//// 頂点データ
 	vertices.resize(4);
 
-	vertices[0].position = Vector3(-100.5f, -100.5f, 100.0f);
-	vertices[1].position = Vector3(-100.5f, 100.5f, 100.0f);
-	vertices[2].position = Vector3(100.5f, -100.5f, 100.0f);
-	vertices[3].position = Vector3(100.5f, 100.5f, 100.0f);
+	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
+	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
+	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
+	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
 
 	vertices[0].color = Color(1, 0, 0, 1);
 	vertices[1].color = Color(1, 0, 0, 1);
@@ -55,8 +56,19 @@ void MeshRenderer::Draw(Renderer* renderer)
 {
 
 	Matrix identity = Matrix::Identity;
-	//if()
-	renderer->SetWorldMatrix(&identity);
+
+	// Transform がなければ単位行列を使用
+	if (!transform)
+	{
+		Matrix identity = Matrix::Identity;
+		renderer->SetWorldMatrix(&identity);
+	}
+	else
+	{
+		////親子合成済みワールド行列をそのまま GPU にセット
+		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+
+	}
 
 	//描画の処理
 	ID3D11DeviceContext* deviceContext;

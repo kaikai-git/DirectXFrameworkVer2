@@ -10,7 +10,8 @@ class GameObject
 private:
 
     GameObject* mParent = nullptr;                                      //親オブジェクト
- 
+    
+    bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
 protected:
 
@@ -68,8 +69,7 @@ public:
     }
 
     //ゲームオブジェクト生成
-    template<typename T>
-    static T* Instantiate()
+    template<typename T>static T* Instantiate()
     {
         static_assert(std::is_base_of<GameObject, T>::value, "T must be a GameObject");
 
@@ -100,5 +100,7 @@ public:
 
     void Destroy();
     bool GetIsDestroy()const { return isDead; }
+    bool GetIsStarted()const { return isStarted; }
+
 };
 

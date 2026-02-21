@@ -31,6 +31,15 @@ void Scene::AddPendingObjToSceneObj()
 		sceneGameObjects.push_back(std::move(pendingObj));
 	}
 
+	//Start‚ðŒÄ‚Ô
+	for (auto& o : sceneGameObjects) 
+	{
+		if (!o->GetIsStarted()) // –¢ŠJŽn‚È‚ç
+		{ 
+			o->Start();         
+		}
+	}
+
 	pendingSceneGameObjects.clear();
 }
 

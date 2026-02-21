@@ -133,15 +133,18 @@ HRESULT Renderer::InitDevice()
 //--------------------------------------------------------------------------------------
 //ウィンドウごとの初期化処理（SwapChain,RenderTargetView,DepthStencilView,Viewport）作成
 //--------------------------------------------------------------------------------------
-HRESULT Renderer::InitWIndow(uint32_t width, uint32_t height, HWND hWnd)
+HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 {
 	HRESULT hr = S_OK;
+
+	width = _width;
+	height = _height;
 
 	////スワップチェーン作成
 	DXGI_SWAP_CHAIN_DESC swapChainDesc{};
 	swapChainDesc.BufferCount = 1; // バックバッファの数を1に設定（ダブルバッファリング）
-	swapChainDesc.BufferDesc.Width = width; // バッファの幅をウィンドウサイズに合わせる
-	swapChainDesc.BufferDesc.Height = height; // バッファの高さをウィンドウサイズに合わせる
+	swapChainDesc.BufferDesc.Width = _width; // バッファの幅をウィンドウサイズに合わせる
+	swapChainDesc.BufferDesc.Height = _height; // バッファの高さをウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; // バッファのピクセルフォーマットを設定
 	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60; // リフレッシュレートを設定（Hz）
 	swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
@@ -172,18 +175,9 @@ HRESULT Renderer::InitWIndow(uint32_t width, uint32_t height, HWND hWnd)
 
 
 	//// レンダーターゲットビュー・デプスステンシルバッファ・デプスステンシルビュー作成
-	hr = CreateRenderAndDepethResources(width, height);
+	hr = CreateRenderAndDepethResources(_width, _height);
 	if (FAILED(hr)) return hr;
 
-	// ビューポート設定
-	D3D11_VIEWPORT viewport{};
-	viewport.Width = (FLOAT)width;   // ビューポートの幅
-	viewport.Height = (FLOAT)height; // ビューポートの高さ
-	viewport.MinDepth = 0.0f;                          // 深度範囲の最小値
-	viewport.MaxDepth = 1.0f;                          // 深度範囲の最大値
-	viewport.TopLeftX = 0;                             // ビューポートの左上隅のX座標
-	viewport.TopLeftY = 0;                             // ビューポートの左上隅のY座標）
-	m_pDeviceContext->RSSetViewports(1, &viewport);
 
 	// 定数バッファ生成
 	D3D11_BUFFER_DESC bufferDesc{};
@@ -195,15 +189,12 @@ HRESULT Renderer::InitWIndow(uint32_t width, uint32_t height, HWND hWnd)
 	bufferDesc.StructureByteStride = sizeof(float);
 
 	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pWorldBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
 	if (FAILED(hr)) return hr;
 
 	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pViewBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
 	if (FAILED(hr)) return hr;
 
 	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pProjectionBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
 	if (FAILED(hr)) return hr;
 
 	// Debuggerの初期化
@@ -316,6 +307,21 @@ void Renderer::DrawStart()
 
 	//画面塗りつぶし色
 	float clearColor[4] = { 0.0f,0.0f,1.0f,1.0f };
+
+	// ビューポート設定
+	D3D11_VIEWPORT viewport{};
+	viewport.Width = (FLOAT)width;   // ビューポートの幅
+	viewport.Height = (FLOAT)height; // ビューポートの高さ
+	viewport.MinDepth = 0.0f;                          // 深度範囲の最小値
+	viewport.MaxDepth = 1.0f;                          // 深度範囲の最大値
+	viewport.TopLeftX = 0;                             // ビューポートの左上隅のX座標
+	viewport.TopLeftY = 0;                             // ビューポートの左上隅のY座標）
+	m_pDeviceContext->RSSetViewports(1, &viewport);
+
+
+	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
+	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
+	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
 
 	//描画先のキャンパスと使用する深度バッファを指定する
 	m_pDeviceContext->OMSetRenderTargets(1, &m_pRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？

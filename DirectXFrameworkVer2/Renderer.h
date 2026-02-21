@@ -28,6 +28,10 @@ class Renderer
 {
 
 private:
+
+	uint32_t width;
+	uint32_t height;
+
 	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* m_pDevice;					//デバイス リソース作成に必要
 	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
@@ -102,5 +106,10 @@ public:
 			m_pDeviceContext->OMSetBlendState(m_pBlendState[nBlendState], blendFactor, 0xffffffff);
 		}
 	}
+
+	// 幅を取得
+	uint32_t GetWidth() const { return width; }
+	// 高さを取得
+	uint32_t GetHeight() const { return height; }
 };
 

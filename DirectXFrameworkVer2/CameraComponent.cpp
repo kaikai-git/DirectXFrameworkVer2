@@ -1,4 +1,7 @@
 #include "CameraComponent.h"
+#include "Transform.h"
+#include "GameObject.h"
+
 CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -6,15 +9,12 @@ CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 
 }
 
-void CameraComponent::Awake()
+void CameraComponent::Start()
 {
 
 
-	/*camTransform = mOwner->GetComponent<Transform>();
-	if (camTransform == nullptr)
-	{
-		std::cout << "eroor" << std::endl;
-	}*/
+	camTransform = mOwner->GetComponent<Transform>();
+
 }
 
 void CameraComponent::Draw(Renderer* renderere)
@@ -32,7 +32,7 @@ void CameraComponent::SetCamera(Renderer* renderere)
 {
 	// ビュー変換後列作成
 	Vector3 up = Vector3(0.0f, 1.0f, 0.0f);
-	Vector3 pos = Vector3(0.0f, 0.0f, -5.0f);
+	Vector3 pos = camTransform->GetLocalPosition();
 	Vector3 forward = Vector3(0.0f, 0.0f, 1.0f);
 	Vector3 target = pos + forward;
 
@@ -44,7 +44,7 @@ void CameraComponent::SetCamera(Renderer* renderere)
 	//プロジェクション行列の生成
 	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // 視野角
 
-	float aspectRatio = static_cast<float>(500) / static_cast<float>(1000);	// アスペクト比	 //todo渡し方かんがえる
+	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// アスペクト比	 //todo渡し方かんがえる
 	float nearPlane = 1.0f;       // ニアクリップ
 	float farPlane = 1000.0f;      // ファークリップ
 
