@@ -1,6 +1,6 @@
 #include "Scene.h"
 #include "Renderer.h"
-
+#include "GameObject.h"
 
 void Scene::Init()
 {
@@ -15,24 +15,55 @@ Scene::~Scene()
 {
 	
 }
-void Scene::Instantiate(GameObject* gameObject)
+void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
+	instantiateGameObj->Awake();
+	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
 }
 
-void Scene::Destroy(GameObject* gameobject)
+//待機オブジェクトをシーンオブジェクトに移動
+void Scene::AddPendingObjToSceneObj()
 {
+	if (pendingSceneGameObjects.empty())return;
+
+	for (auto& pendingObj : pendingSceneGameObjects)
+	{
+		sceneGameObjects.push_back(std::move(pendingObj));
+	}
+
+	pendingSceneGameObjects.clear();
+}
+
+void Scene::Destroy()
+{
+	sceneGameObjects.erase(
+		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
+			[](const std::unique_ptr<GameObject>& obj)
+			{
+				return obj->GetIsDestroy();
+			}),
+		sceneGameObjects.end()
+	);
 
 }
 
 void Scene::Update(float deltaTime)
 {
+	//オブジェクト追加処理
+	AddPendingObjToSceneObj();
+
+	//更新処理
 	for (auto& o : sceneGameObjects)
 	{
 		o->Update(deltaTime);
+
 	}
 
+	//削除処理
+	Destroy();
 }
 
+//todoレイヤー順に描画出来る仕組みも必要
 void Scene::Draw(Renderer* renderer)
 {
 

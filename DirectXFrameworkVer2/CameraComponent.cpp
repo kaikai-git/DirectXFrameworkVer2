@@ -6,7 +6,7 @@ CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 
 }
 
-void CameraComponent::Init()
+void CameraComponent::Awake()
 {
 
 

@@ -47,6 +47,12 @@
     <Filter Include="Component\Camera">
       <UniqueIdentifier>{a7cfff58-caf0-4c08-8061-705737968576}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameObject\Camera">
+      <UniqueIdentifier>{8a6ff417-dd26-4bf1-afc7-7ce1ddc4208d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\Common">
+      <UniqueIdentifier>{f49f366f-b4ae-4a41-888a-f7f6add3e31a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -94,18 +100,6 @@
     <ClCompile Include="Component.cpp">
       <Filter>Component\Base</Filter>
     </ClCompile>
-    <ClCompile Include="MeshRenderer.cpp">
-      <Filter>Component</Filter>
-    </ClCompile>
-    <ClCompile Include="SpriteRenderer.cpp">
-      <Filter>Component</Filter>
-    </ClCompile>
-    <ClCompile Include="Transform.cpp">
-      <Filter>Component</Filter>
-    </ClCompile>
-    <ClCompile Include="TestObject.cpp">
-      <Filter>GameObject</Filter>
-    </ClCompile>
     <ClCompile Include="TestScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
@@ -114,9 +108,29 @@
     </ClCompile>
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="SceneManager.cpp" />
-    <ClCompile Include="CameraComponent.cpp" />
     <ClCompile Include="Camera.cpp">
+      <Filter>GameObject\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshRenderer.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteRenderer.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Transform.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera2.cpp">
+      <Filter>GameObject\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraComponent.cpp">
+      <Filter>Component\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="TestObject.cpp">
       <Filter>GameObject</Filter>
+    </ClCompile>
+    <ClCompile Include="TestComponent.cpp">
+      <Filter>Component</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -171,15 +185,6 @@
     <ClInclude Include="Component.h">
       <Filter>Component\Base</Filter>
     </ClInclude>
-    <ClInclude Include="MeshRenderer.h">
-      <Filter>Component</Filter>
-    </ClInclude>
-    <ClInclude Include="SpriteRenderer.h">
-      <Filter>Component</Filter>
-    </ClInclude>
-    <ClInclude Include="Transform.h">
-      <Filter>Component</Filter>
-    </ClInclude>
     <ClInclude Include="TestObject.h">
       <Filter>GameObject</Filter>
     </ClInclude>
@@ -197,9 +202,26 @@
     </ClInclude>
     <ClInclude Include="Game.h" />
     <ClInclude Include="SceneManager.h" />
-    <ClInclude Include="CameraComponent.h" />
     <ClInclude Include="Camera.h">
-      <Filter>GameObject</Filter>
+      <Filter>GameObject\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshRenderer.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteRenderer.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Transform.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera2.h">
+      <Filter>GameObject\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraComponent.h">
+      <Filter>Component\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="TestComponent.h">
+      <Filter>Component</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

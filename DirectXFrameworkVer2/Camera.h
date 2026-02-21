@@ -3,8 +3,6 @@
 class Camera :
     public GameObject
 {
-    friend class Component;
-
 public:
     Camera();
 };

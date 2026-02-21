@@ -129,6 +129,12 @@ void WindowManager::Draw()
 	renderer.DrawEnd();
 }
 
+void WindowManager::Update()
+{
+	SceneManager::GetInstance().GetCurrentScene()->Update(0.016f);
+
+}
+
 void WindowManager::UninitWindow()
 {
 

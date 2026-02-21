@@ -3,7 +3,9 @@
 
 GameObject::GameObject()
 {
+
 }
+
 
 void GameObject::RemoveComponent(std::unique_ptr<Component> component)
 {
@@ -32,6 +34,39 @@ bool GameObject::GetActive() const
 	}
 
 	return true;
+}
+
+
+void GameObject::Awake()
+{
+	if (!GetActive())return;
+	AwakeComponents();
+}
+
+
+void GameObject::AwakeComponents()
+{
+
+	for (auto& comp : components)
+	{
+		comp->Awake();
+	}
+}
+
+void GameObject::Start()
+{
+	if (!GetActive())return;
+	StartComponents();
+}
+
+
+void GameObject::StartComponents()
+{
+
+	for (auto& comp : components)
+	{
+		comp->Start();
+	}
 }
 
 void GameObject::Update(float deltaTime)
@@ -64,4 +99,9 @@ void GameObject::DrawComponents(Renderer* renderer)
 	{
 		comp->Draw(renderer);
 	}
+}
+
+void GameObject::Destroy()
+{
+	isDead = true;
 }

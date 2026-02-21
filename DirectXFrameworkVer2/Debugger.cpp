@@ -1,6 +1,7 @@
 #include "Debugger.h"
 #include "GameObject.h"
 #include "Component.h"
+#include "SceneManager.h"
 #include <string>
 Debugger::Debugger() : isInitialized(false)
 {
@@ -52,6 +53,8 @@ void Debugger::BeginFrame()
     ImGui::NewFrame();
     ShowCurrentSceneName();
     DebugDrawRay();
+
+    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
 }
 
 void Debugger::EndFrame()

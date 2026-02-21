@@ -4,24 +4,21 @@
 #include <memory>
 #include "Renderer.h"
 #include "Component.h"
+//#include "SceneManager.h"
 class GameObject
 {
-
 private:
 
-    GameObject* mParent = nullptr;                      //親オブジェクト
-    GameObject(const GameObject&) = delete;                             //コピーコンストラクタ禁止  GameObject a; GameObject b = a;
-    GameObject& operator=(const GameObject&) = delete;                  //コピー代入演算子を禁止    GameObject c;  c = a;
-    void* operator new(size_t size) { return ::operator new(size); }    //外部からのnewを禁止 継承先でも有効
-    void* operator new[](size_t) = delete;                              //配列のnew禁止       継承先でも有効
-
-
+    GameObject* mParent = nullptr;                                      //親オブジェクト
+ 
+    bool isDead = false;    //削除フラグ
 protected:
-    GameObject();                                       //外部からnew出来ない
 
     bool mSelfActive = true;
     std::string gameObjName = "DefaultName";
 public:
+    GameObject();                                     
+
     std::vector<std::unique_ptr<Component>> components;
 
      //コンポーネント追加
@@ -76,17 +73,33 @@ public:
     {
         static_assert(std::is_base_of<GameObject, T>::value, "T must be a GameObject");
 
-        return std::unique_ptr<T>(new T());
+       /* auto gameObj =
+        T* ptr = gameObj.get();*/
+
+        //シーンの待機リストに追加
+        //SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
+
+        return  std::unique_ptr<T>(new T());;
     }
 
     bool GetActive()const;
     void SetActive(bool _isActive) { mSelfActive = _isActive; }
     std::string GetName()const { return gameObjName; }
 
+
+    void Awake();               //自分自身の準備
+    void AwakeComponents();
+
+    void Start();               //相手との接続
+    void StartComponents();
+
     void Update(float deltaTime);
     void UpdateComponents(float deltaTime);
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);
+
+    void Destroy();
+    bool GetIsDestroy()const { return isDead; }
 };
 

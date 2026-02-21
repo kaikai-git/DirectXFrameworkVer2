@@ -11,7 +11,7 @@ Matrix		m_ViewMatrix{};
 
 public:
 	CameraComponent(GameObject* owner, const int& updateOrder = 100);
-	void Init()override;
+	void Awake()override;
 	void Draw(Renderer* renderer)override;
 	void SetCamera(Renderer* renderere);
 };

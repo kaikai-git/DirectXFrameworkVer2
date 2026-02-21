@@ -102,11 +102,16 @@ void Application::MainLoop()
             // 1/60•b‚ªŒo‰ß‚µ‚½‚©H
             if (nowCount >= oldCount + frequency / 60) 
             {
-
+                for (auto& w : windowManagers)
+                {
+                    w->Update();
+                }
                 for (auto& w : windowManagers)
                 {
                     w->Draw();
                 }
+
+            
 
                 //game.Update();
 

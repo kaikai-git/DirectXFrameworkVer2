@@ -14,7 +14,12 @@ Component::~Component()
 
 }
 
-void Component::Init()
+void Component::Awake()
+{
+
+}
+
+void Component::Start()
 {
 
 }

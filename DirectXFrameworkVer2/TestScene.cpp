@@ -4,8 +4,10 @@
 
 void TestScene::Init()
 {
-	AddObject(GameObject::Instantiate<TestObject>());
-	AddObject(GameObject::Instantiate<Camera>());
+	Instantiate(GameObject::Instantiate<TestObject>());
+	Instantiate(GameObject::Instantiate<Camera>());
+
+
 	//TestObject obj;
 	//TestObject* t = new TestObject();
 	//AddObject(std::make_unique<Camera>());
