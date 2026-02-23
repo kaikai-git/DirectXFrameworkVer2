@@ -57,6 +57,18 @@ void Scene::Destroy()
 
 }
 
+GameObject* Scene::FindGameObject(std::string objName)
+{
+	for (auto& object : sceneGameObjects)
+	{
+		if (object->GetName() == objName)
+		{
+			return  object.get();
+		}
+	}
+	return nullptr;
+}
+
 void Scene::Update(float deltaTime)
 {
 	//オブジェクト追加処理

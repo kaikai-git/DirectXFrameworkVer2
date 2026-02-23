@@ -27,7 +27,7 @@ private:
      HINSTANCE m_hInst;   // インスタンスハンドル
      HWND m_hWnd;         // ウィンドウハンドル
      Renderer renderer;
-
+     WindowDesc windowDesc;
 public:
     bool MakeWindow(WindowDesc windowDesc);
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -35,4 +35,5 @@ public:
 
     void UninitWindow();
     Renderer& GetRenderer()  { return renderer; }
+    std::string GetWindowName()const { return windowDesc.title; }
 };

@@ -9,8 +9,9 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
  bool WindowManager::isOnec = false;
 
-bool WindowManager::MakeWindow(WindowDesc windowDesc)
+bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 {
+	windowDesc = _windowDesc;
 	//インスタンスハンドルを取得
 	auto hInst = GetModuleHandle(nullptr);
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <memory>
+#include <string>
 class Renderer;
 class GameObject;
 class Scene
@@ -18,6 +19,7 @@ public:
 
 	void Instantiate(std::unique_ptr<GameObject>);	//ê∂ê¨
 	void Destroy();
+	GameObject* FindGameObject(std::string objName);
 
 	virtual void Init();
 	void Update(float deltaTime);

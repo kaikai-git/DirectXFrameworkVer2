@@ -19,7 +19,7 @@ void CameraComponent::Start()
 
 void CameraComponent::Draw(Renderer* renderere)
 {
-	SetCamera(renderere);
+	//SetCamera(renderere);
 
 }
 

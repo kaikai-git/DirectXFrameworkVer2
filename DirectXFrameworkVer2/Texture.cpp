@@ -1,0 +1,81 @@
+#include	<iostream>
+#include	"Texture.h"
+#include	"stb_image.h"
+#include	"Renderer.h"
+//コンストラクタ
+Texture::Texture()
+{
+
+}
+
+//デストラクタ
+Texture::~Texture()
+{
+	srv.Reset(); // 明示的にSRVを解放
+}
+
+//テクスチャをロード
+bool Texture::Load(const std::string& fileName)
+{
+	bool sts = true;
+	unsigned char* pixels = nullptr;
+
+	//画像読み込み
+	pixels = stbi_load(fileName.c_str(), &width, &height, &bpp, 4);
+	if (pixels == nullptr)
+	{
+		std::cout << fileName.c_str() << " Load error " << std::endl;
+		return false;
+	}
+
+	//テクスチャ2Dリソース生成
+	ComPtr<ID3D11Texture2D>pTexture;
+
+	D3D11_TEXTURE2D_DESC desc{};
+	desc.Width = width;		
+	desc.Height = height;
+	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
+	desc.ArraySize = 1;							//単体のテクスチャ
+	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
+	desc.SampleDesc.Count = 1;					//アンチエイリアス無効
+	desc.Usage = D3D11_USAGE_DEFAULT;			//メモリの読み書き権限GPUメイン
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//用途の宣言
+	desc.CPUAccessFlags = 0;					//CPUからは触らない
+
+	//GPUに転送したいデータがCPUがワンおメモリのどこにどのような形でおかれているか指定
+	D3D11_SUBRESOURCE_DATA subResource{};
+	subResource.pSysMem = pixels;				//データの読み取り元アドレス
+	subResource.SysMemPitch = desc.Width * 4;	//画像の横一行が何バイトか。今回は1ピクセル4バイト（RGBA)
+	subResource.SysMemSlicePitch = 0;			//画像の一枚分が何バイトか。２Dテクスチャなら0らしい
+
+	ID3D11Device* device = Renderer::GetDevice();
+
+	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());
+
+	if (FAILED(hr))
+	{
+		stbi_image_free(pixels);
+		return false;
+	}
+
+	//SRV生成
+	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
+
+	if (FAILED(hr))
+	{
+		stbi_image_free(pixels);
+		return false;
+	}
+
+	//ピクセルイメージ解放
+	stbi_image_free(pixels);
+
+	return true;
+}
+
+//テクスチャをGPUにセット
+void Texture::SetGPU()
+{
+	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
+	deviceContext->PSSetShaderResources(0,1,srv.GetAddressOf());
+}

@@ -62,6 +62,9 @@
     <Filter Include="Scene\Manager">
       <UniqueIdentifier>{ef45f42b-14f9-4f31-bc2b-4af6aec734f9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Image">
+      <UniqueIdentifier>{21d63699-ae89-4fc7-aef9-01202423f81b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -147,6 +150,15 @@
     </ClCompile>
     <ClCompile Include="SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="Texture.cpp">
+      <Filter>System\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="ResourseManager.cpp">
+      <Filter>System\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="stb_image.cpp">
+      <Filter>System\Image</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -246,6 +258,16 @@
     <ClInclude Include="SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="stb_image.h">
+      <Filter>System\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="ResourseManager.h">
+      <Filter>System\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture.h">
+      <Filter>System\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">
@@ -254,5 +276,10 @@
     <FxCompile Include="PixelShader.hlsl">
       <Filter>リソース ファイル</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="DirectXFrameworkVer2.rc">
+      <Filter>リソース ファイル</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>

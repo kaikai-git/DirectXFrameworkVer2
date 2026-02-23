@@ -319,6 +319,7 @@ void Renderer::DrawStart()
 	m_pDeviceContext->RSSetViewports(1, &viewport);
 
 
+	//ウィンドウごとに定数バッファを指定
 	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
