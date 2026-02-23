@@ -22,10 +22,10 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	vertices[2].color = Color(1, 1, 1, 1);
 	vertices[3].color = Color(1, 1, 1, 1);
 
-	//m_Vertices[0].uv = Vector2(0.0f, 1.0f); // 左下
-	//m_Vertices[1].uv = Vector2(0.0f, 0.0f); // 左上
-	//m_Vertices[2].uv = Vector2(1.0f, 1.0f); // 右下
-	//m_Vertices[3].uv = Vector2(1.0f, 0.0f); // 右上
+	vertices[0].uv = Vector2(0.0f, 1.0f); // 左下
+	vertices[1].uv = Vector2(0.0f, 0.0f); // 左上
+	vertices[2].uv = Vector2(1.0f, 1.0f); // 右下
+	vertices[3].uv = Vector2(1.0f, 0.0f); // 右上
 
 	//// 頂点バッファ生成
 	vertexBuffer.Create(vertices);

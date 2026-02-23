@@ -38,6 +38,8 @@ PS_IN main(in VS_IN input)
     wvp = mul(wvp, projection);
     output.pos = mul(input.pos, wvp);
     
+    
     output.col = input.col;
+    output.tex = input.tex;
     return output;
 }
