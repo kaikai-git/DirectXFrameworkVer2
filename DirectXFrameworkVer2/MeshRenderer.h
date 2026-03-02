@@ -4,6 +4,10 @@
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 #include "Shader.h"
+#include <memory>
+
+#include "Texture.h"
+
 using namespace DirectX::SimpleMath;
 
 
@@ -29,9 +33,14 @@ private:
    IndexBuffer indexBuffer;             //インデックスバッファ
    VertexBuffer<VERTEX_2D> vertexBuffer;
    Shader shader;
+
+   ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
+   std::shared_ptr<Texture> texture;
+
    Transform* transform = nullptr;
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder);
+    MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
+    ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
 

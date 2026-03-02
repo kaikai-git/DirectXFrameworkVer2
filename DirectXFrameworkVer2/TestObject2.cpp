@@ -6,12 +6,12 @@
 TestObject2::TestObject2()
 {
 	layer = Layer::DEFAULT;
-	gameObjName = "TestObject2";
+	gameObjName = "boy";
 	AddComponent<Transform>(0);
 
-	AddComponent<MeshRenderer>(1);
+	//AddComponent<MeshRenderer>(1);
 	AddComponent<TestComponent>(1);
-	AddComponent<SpriteRenderer>(1, "assets/Image/man.png");
+	AddComponent<MeshRenderer>(1, "assets/Image/man.png");
 
 	//MeshRenderer* mesh = new MeshRenderer(this, 1);
 }

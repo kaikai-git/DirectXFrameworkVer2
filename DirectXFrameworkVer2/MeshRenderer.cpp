@@ -2,12 +2,18 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
-
-MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
+#include "ResourseManager.h"
+#include "Renderer.h"
+MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, const std::string filePath)
 	: Component(owner, updateOrder)
 {
 	componentName = "MeshRenderer";
 
+	if (filePath != "")
+	{
+		texture = ResourseManager::LoadTexture(filePath);
+
+	}
 
 	//// 頂点データ
 	vertices.resize(4);
@@ -46,6 +52,11 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder)
 	shader.Create("VertexShader.hlsl", "PixelShader.hlsl");	
 }
 
+MeshRenderer::~MeshRenderer()
+{
+	srv.Reset(); // 明示的にSRVを解放
+}
+
 void MeshRenderer::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
@@ -54,6 +65,19 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
+	ID3D11DeviceContext* deviceContext;
+
+	if (texture)
+	{
+		texture->SetGPU();
+	}
+	else
+	{
+		//テクスチャがないなら、前のテクスチャを解除
+		deviceContext = Renderer::GetDeviceContext();
+		ID3D11ShaderResourceView* nullSRV[] = { nullptr };
+		deviceContext->PSSetShaderResources(0,1, nullSRV);	//スロット0のテクスチャ（直前に描画されたテクスチャ）を外す
+	}
 
 	Matrix identity = Matrix::Identity;
 
@@ -71,7 +95,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 	}
 
 	//描画の処理
-	ID3D11DeviceContext* deviceContext;
+	
 	deviceContext = Renderer::GetDeviceContext();
 
 	//トポロジーをセット
