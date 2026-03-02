@@ -5,10 +5,14 @@
 #include "Renderer.h"
 #include "Component.h"
 #include "SceneManager.h"
+#include "Layer.h"
+
+
+
 class GameObject
 {
 private:
-
+    Layer layer = Layer::GAME_OBJECT;
     GameObject* mParent = nullptr;                                      //親オブジェクト
     
     bool isStarted = false; //Startが実施されたか
@@ -101,6 +105,9 @@ public:
     void Destroy();
     bool GetIsDestroy()const { return isDead; }
     bool GetIsStarted()const { return isStarted; }
+
+    //レイヤー
+    Layer GetLayer()const { return layer; }
 
 };
 

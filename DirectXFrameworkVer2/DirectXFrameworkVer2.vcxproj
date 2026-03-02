@@ -185,6 +185,7 @@
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="IndexBuffer.h" />
+    <ClInclude Include="Layer.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="MeshRenderer.h" />
     <ClInclude Include="PlatformWindows.h" />

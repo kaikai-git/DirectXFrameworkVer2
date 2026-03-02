@@ -65,14 +65,11 @@
     <Filter Include="System\Image">
       <UniqueIdentifier>{21d63699-ae89-4fc7-aef9-01202423f81b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Meta">
+      <UniqueIdentifier>{95fa0b75-e777-42b7-934a-ed6edd3ec043}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>System</Filter>
-    </ClCompile>
-    <ClCompile Include="Application.cpp">
-      <Filter>System</Filter>
-    </ClCompile>
     <ClCompile Include="WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
@@ -160,14 +157,14 @@
     <ClCompile Include="stb_image.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
+    <ClCompile Include="Application.cpp">
+      <Filter>System\Meta</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>System\Meta</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="main.h">
-      <Filter>System</Filter>
-    </ClInclude>
-    <ClInclude Include="Application.h">
-      <Filter>System</Filter>
-    </ClInclude>
     <ClInclude Include="WindowManager.h">
       <Filter>System\Window</Filter>
     </ClInclude>
@@ -267,6 +264,13 @@
     <ClInclude Include="Texture.h">
       <Filter>System\Image</Filter>
     </ClInclude>
+    <ClInclude Include="Application.h">
+      <Filter>System\Meta</Filter>
+    </ClInclude>
+    <ClInclude Include="main.h">
+      <Filter>System\Meta</Filter>
+    </ClInclude>
+    <ClInclude Include="Layer.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">

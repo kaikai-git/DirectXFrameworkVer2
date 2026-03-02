@@ -88,11 +88,27 @@ void Scene::Update(float deltaTime)
 //todoレイヤー順に描画出来る仕組みも必要
 void Scene::Draw(Renderer* renderer)
 {
+	//現在のオブジェクトをレイヤーごとに分ける
+
 
 	for (auto& o : sceneGameObjects)
 	{
+		//分けたレイヤーを順番に描画
 		o->Draw(renderer);
 	}
+}
+
+void Scene::SeparateLayer()
+{
+	for (auto& gameObject : sceneGameObjects)
+	{
+		gameObject->GetLayer();
+
+	}
+	
+	for()
+
+	layerGameObjects
 }
 
 std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const

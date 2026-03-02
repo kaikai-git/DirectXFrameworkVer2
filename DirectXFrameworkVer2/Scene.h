@@ -2,6 +2,8 @@
 #include <vector>
 #include <memory>
 #include <string>
+#include <map>
+#include "Layer.h"
 class Renderer;
 class GameObject;
 class Scene
@@ -12,7 +14,7 @@ private:
 	std::vector<std::unique_ptr<GameObject>> pendingSceneGameObjects;			//シーン内の生成待機のゲームオブジェクトUpdateの最後に生成
 	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
 	void AddPendingObjToSceneObj();		//待機オブジェクトをシーンオブジェクトに追加
-
+	std::map<Layer, std::vector<GameObject>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
 public:
 	Scene();
 	~Scene();
@@ -24,6 +26,7 @@ public:
 	virtual void Init();
 	void Update(float deltaTime);
 	void Draw(Renderer* renderer);
+	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
 };
