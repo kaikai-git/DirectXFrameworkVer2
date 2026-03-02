@@ -11,14 +11,7 @@
 using namespace DirectX::SimpleMath;
 
 
-//2D頂点データ
-struct VERTEX_2D
-{
-    DirectX::SimpleMath::Vector3 position;
-   // DirectX::SimpleMath::Vector3 normal;
-    DirectX::SimpleMath::Color color;
-    DirectX::SimpleMath::Vector2 uv;
-};
+
 
 class Transform;
 class MeshRenderer :
@@ -26,23 +19,23 @@ class MeshRenderer :
 {
 
 private:
-    //頂点データ
-   std::vector<VERTEX_2D> vertices;
+   // //頂点データ
+   //std::vector<VERTEX_2D> vertices;
 
-   std::vector<unsigned short>indices;
-   IndexBuffer indexBuffer;             //インデックスバッファ
-   VertexBuffer<VERTEX_2D> vertexBuffer;
-   Shader shader;
+   //std::vector<unsigned short>indices;
+   //IndexBuffer indexBuffer;             //インデックスバッファ
+   //VertexBuffer<VERTEX_2D> vertexBuffer;
+   //Shader shader;
 
-   ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
-   std::shared_ptr<Texture> texture;
+   //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
+   //std::shared_ptr<Texture> texture;
 
-   Transform* transform = nullptr;
+   //Transform* transform = nullptr;
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
+  /*  MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
     ~MeshRenderer();
     void Start()override;
-    void Draw(Renderer* renderer)override;
+    void Draw(Renderer* renderer)override;*/
 
 };
 
