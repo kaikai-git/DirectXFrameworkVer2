@@ -40,12 +40,16 @@ void Scene::AddPendingObjToSceneObj()
 		}
 	}
 
+	isRequestSeparateLayer = true;
+
 	pendingSceneGameObjects.clear();
 }
 
 //破壊フラグの立ったシーンオブジェクトを削除
 void Scene::Destroy()
 {
+	size_t beforeDestroySize = sceneGameObjects.size();
+
 	sceneGameObjects.erase(
 		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
 			[](const std::unique_ptr<GameObject>& obj)
@@ -55,6 +59,11 @@ void Scene::Destroy()
 		sceneGameObjects.end()
 	);
 
+	//破壊されたオブジェクトがあればレイヤー更新依頼
+	if (beforeDestroySize != sceneGameObjects.size())
+	{
+		isRequestSeparateLayer = true;
+	}
 }
 
 GameObject* Scene::FindGameObject(std::string objName)
@@ -89,26 +98,30 @@ void Scene::Update(float deltaTime)
 void Scene::Draw(Renderer* renderer)
 {
 	//現在のオブジェクトをレイヤーごとに分ける
+	SeparateLayer();
 
-
-	for (auto& o : sceneGameObjects)
+	//分けたレイヤーを順番に描画
+	for (auto& targetLayer : layerGameObjects)
 	{
-		//分けたレイヤーを順番に描画
-		o->Draw(renderer);
+		for (auto& layerGameObject : targetLayer.second)
+		{
+			layerGameObject->Draw(renderer);
+		}
 	}
 }
 
 void Scene::SeparateLayer()
 {
+	if (!isRequestSeparateLayer)return;
+
+	layerGameObjects.clear();
+
 	for (auto& gameObject : sceneGameObjects)
 	{
-		gameObject->GetLayer();
-
+		layerGameObjects[gameObject->GetLayer()].emplace_back(gameObject.get());
 	}
-	
-	for()
 
-	layerGameObjects
+	isRequestSeparateLayer = false;
 }
 
 std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const

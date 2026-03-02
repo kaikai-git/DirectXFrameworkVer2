@@ -109,7 +109,7 @@ HRESULT Renderer::InitDevice()
 	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateDisable); //深度無効ステート
 	if (FAILED(hr)) return hr;
 
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, NULL);
+	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateDisable, NULL);				//レイヤーで描画順決めたいから深度オフ
 
 	// サンプラーステート設定
 	D3D11_SAMPLER_DESC smpDesc{};

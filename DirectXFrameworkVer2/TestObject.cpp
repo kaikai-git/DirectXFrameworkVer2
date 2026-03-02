@@ -5,6 +5,8 @@
 #include "SpriteRenderer.h"
 TestObject::TestObject()
 {
+	layer = Layer::GAME_OBJECT;
+
 	gameObjName = "TestObject";
 	AddComponent<Transform>(0);
 

@@ -101,6 +101,9 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
                 obj->SetActive(value);
             }
 
+            //レイヤープルダウン
+            std::string layerLabel = "Layer##" + std::to_string(i);
+
             //コンポーネントのデバッグ
             for (auto& component : obj->components)
             {

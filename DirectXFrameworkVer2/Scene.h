@@ -9,12 +9,13 @@ class GameObject;
 class Scene
 {
 private:
+	bool isRequestSeparateLayer = true;	//レイヤー分け依頼フラグ
 	//ゲームオブジェクト配列
 	std::vector<std::unique_ptr<GameObject>> sceneGameObjects;					//シーン内のゲームオブジェクト
 	std::vector<std::unique_ptr<GameObject>> pendingSceneGameObjects;			//シーン内の生成待機のゲームオブジェクトUpdateの最後に生成
 	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
 	void AddPendingObjToSceneObj();		//待機オブジェクトをシーンオブジェクトに追加
-	std::map<Layer, std::vector<GameObject>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
+	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
 public:
 	Scene();
 	~Scene();

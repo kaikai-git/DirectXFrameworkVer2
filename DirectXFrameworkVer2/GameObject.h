@@ -12,12 +12,12 @@
 class GameObject
 {
 private:
-    Layer layer = Layer::GAME_OBJECT;
     GameObject* mParent = nullptr;                                      //親オブジェクト
     
     bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
 protected:
+    Layer layer = Layer::GAME_OBJECT;
 
     bool mSelfActive = true;
     std::string gameObjName = "DefaultName";
