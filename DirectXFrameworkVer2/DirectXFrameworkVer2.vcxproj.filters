@@ -68,6 +68,9 @@
     <Filter Include="System\Meta">
       <UniqueIdentifier>{95fa0b75-e777-42b7-934a-ed6edd3ec043}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Image\Model">
+      <UniqueIdentifier>{2dd6b7f0-6308-47e4-a195-4d5c88b06dd0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="WindowManager.cpp">
@@ -162,6 +165,18 @@
     </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>System\Meta</Filter>
+    </ClCompile>
+    <ClCompile Include="AssimpPerse.cpp">
+      <Filter>System\Image\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="StaticMesh.cpp">
+      <Filter>System\Image\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Utility.cpp">
+      <Filter>System\Image\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="TestObject2.cpp">
+      <Filter>GameObject</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -270,7 +285,27 @@
     <ClInclude Include="main.h">
       <Filter>System\Meta</Filter>
     </ClInclude>
-    <ClInclude Include="Layer.h" />
+    <ClInclude Include="AssimpPerse.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Layer.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Material.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Mesh.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="StaticMesh.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Utility.h">
+      <Filter>System\Image\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="TestObject2.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">
