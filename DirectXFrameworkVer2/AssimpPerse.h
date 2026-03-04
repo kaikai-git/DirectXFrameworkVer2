@@ -3,8 +3,9 @@
 #include	<assimp/scene.h>			//読み込んだデータを格納する構造（aiScene)
 #include	<assimp/postprocess.h>		//三角化や法線を生成する仕上げ用のオプション
 #include	<assimp/cimport.h>			//C言語用
-#include <vector>
-
+#include	<vector>
+#include	<memory>
+#include	"Texture.h"
 class AssimpPerse
 {
 	//メッシュ単位の頂点データ
@@ -46,8 +47,11 @@ class AssimpPerse
 	std::vector<SUBSET>GetSubsets();
 
 private:
-	std::vector<std::vector<VERTEX>vertices{};	//頂点データ
-
+	std::vector <std::vector<VERTEX>>vertices{};				//頂点データ(メッシュ単位)
+	std::vector <std::vector<unsigned int>>indices{};			//インデックスデータ
+	std::vector<SUBSET>	subsets{};								//サブセット情報
+	std::vector<MATERIAL> materials{};							//マテリアル情報
+	std::vector<std::shared_ptr<Texture::TextureType>>textures;	//テクスチャ群
 };
 
 

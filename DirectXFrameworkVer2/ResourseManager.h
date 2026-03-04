@@ -4,6 +4,7 @@
 #include <cassert>
 #include <string>
 #include "Texture.h"
+#include "StaticMesh.h"
 
 class Texture;
 class ResourseManager
@@ -25,4 +26,10 @@ public:
         textureCashe[path] = texture;
         return texture;
 	}
+
+    static std::shared_ptr<StaticMesh>LoadStaticMesh(const std::string& path, const std::string& textureDirectory)
+    {
+
+    }
+
 };

@@ -32,10 +32,10 @@ private:
 
    //Transform* transform = nullptr;
 public:
-  /*  MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
+    MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
     ~MeshRenderer();
     void Start()override;
-    void Draw(Renderer* renderer)override;*/
+    void Draw(Renderer* renderer)override;
 
 };
 
