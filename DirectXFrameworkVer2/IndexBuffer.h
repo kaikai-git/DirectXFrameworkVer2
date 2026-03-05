@@ -15,7 +15,7 @@ private:
 	ComPtr<ID3D11Buffer> indexBuffer;
 
 public:
-	void Create(const std::vector<unsigned short>&indices)
+	void Create(const std::vector<unsigned int>&indices)
 	{
 		//デバイスを取得
 		ID3D11Device* device = nullptr;
@@ -24,7 +24,7 @@ public:
 
 		//インデックスバッファを作成
 		bool sts = Renderer::CreateIndexBuffer(
-			(unsigned short)(indices.size()),		//インデックス数
+			(unsigned int)(indices.size()),		//インデックス数
 			(void*)indices.data(),				//インデックスデータ先頭アドレス
 			&indexBuffer						//インデックスバッファ
 		);

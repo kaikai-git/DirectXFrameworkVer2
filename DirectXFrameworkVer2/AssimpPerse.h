@@ -6,8 +6,11 @@
 #include	<vector>
 #include	<memory>
 #include	"Texture.h"
+
+//モデルデータを解析するクラス
 class AssimpPerse
 {
+public:
 	//メッシュ単位の頂点データ
 	struct VERTEX
 	{
@@ -43,15 +46,24 @@ class AssimpPerse
 		std::string textureName;//テクスチャ名
 	};
 
-	void GetModelData(std::string fileName, std::string textureDirectory);
-	std::vector<SUBSET>GetSubsets();
+	static const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures();
+	static void GetMaterialData(const aiScene* pScene, std::string textureDirectory);
+	static void GetModelData(std::string fileName, std::string texureDirectory);
+	static std::vector<SUBSET>GetSubsets();
+	static std::vector<std::vector<VERTEX>> GetVertices();
+	static std::vector<std::vector<unsigned int>> GetIndices();
+	static 	std::vector<MATERIAL> GetMaterials();
 
 private:
-	std::vector <std::vector<VERTEX>>vertices{};				//頂点データ(メッシュ単位)
-	std::vector <std::vector<unsigned int>>indices{};			//インデックスデータ
-	std::vector<SUBSET>	subsets{};								//サブセット情報
-	std::vector<MATERIAL> materials{};							//マテリアル情報
-	std::vector<std::shared_ptr<Texture::TextureType>>textures;	//テクスチャ群
+	
+	static std::vector <std::vector<VERTEX>>vertices;				//頂点データ(メッシュ単位)
+	static std::vector <std::vector<unsigned int>>indices;			//インデックスデータ
+	static std::vector<SUBSET>	subsets;								//サブセット情報
+	static std::vector<MATERIAL> materials;							//マテリアル情報
+	static std::vector<std::shared_ptr<Texture::TextureType>>textures;	//テクスチャ群
+
+
+
 };
 
 

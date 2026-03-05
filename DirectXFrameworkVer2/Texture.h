@@ -12,7 +12,7 @@ private:
 	ComPtr<ID3D11ShaderResourceView>srv{};		//テクスチャやバッファデータをシェーダーが読み取り可能な形式にラップする
 	int width = 0;	//幅
 	int height = 0;	//高さ
-	int bpp = 0;	//bpp
+	int bpp = 0;	//1ピクセルあたりのチャンネル数（色成分の数）
 
 
 public:
@@ -24,6 +24,7 @@ public:
 	Texture();
 	~Texture();
 	bool Load(const std::string& fileName);
+	bool LoadFromMemory(const unsigned char* data, int len);
 	void SetGPU();
 };
 

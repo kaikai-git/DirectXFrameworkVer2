@@ -12,19 +12,16 @@ using namespace DirectX::SimpleMath;
 
 
 
-
 class Transform;
 class MeshRenderer :
     public Component
 {
 
 private:
-   // //頂点データ
-   //std::vector<VERTEX_2D> vertices;
-
-   //std::vector<unsigned short>indices;
-   //IndexBuffer indexBuffer;             //インデックスバッファ
-   //VertexBuffer<VERTEX_2D> vertexBuffer;
+   
+   IndexBuffer             indexBuffer;     //インデックスバッファ
+   VertexBuffer<VERTEX_3D> vertexBuffer;
+   int                     indexNum = 0;    //インデックス数
    //Shader shader;
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
@@ -32,7 +29,7 @@ private:
 
    //Transform* transform = nullptr;
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
+    MeshRenderer(GameObject* owner, const int& updateOrder, std::u8string modelFile, std::string texDirectory);
     ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;

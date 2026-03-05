@@ -4,15 +4,20 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, const std::string filePath)
+
+MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::u8string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
 	componentName = "MeshRenderer";
 
-	std::string tmpStr1(reinterpret_cast<const char*>(filePath.c_str()), filePath.size());
+	std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
 
 	//Meshをロード
+	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(tmpStr1, texDirectory);
 
+	vertexBuffer.Create(staticMesh->GetVertices());		//頂点バッファを作成
+	indexBuffer.Create(staticMesh->GetIndices());		//インデックスバッファ作成
+	indexNum = static_cast<int>(staticMesh->GetIndices().size());
 
 }
 

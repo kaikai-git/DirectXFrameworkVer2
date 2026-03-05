@@ -73,6 +73,46 @@ bool Texture::Load(const std::string& fileName)
 	return true;
 }
 
+bool Texture::LoadFromMemory(const unsigned char* data, int len)
+{
+	bool sts = true;
+	unsigned char* pixels;
+
+	//画像読み込み
+	pixels = stbi_load_from_memory
+	(
+		data,			//画像データの先頭アドレス
+		len,			//画像データの全バイト数
+		&width,			//画像の幅（ピクセル）
+		&height,		//画像の高さ（ピクセル）
+		&bpp,			//元ファイルに含まれるチャンネル数
+		STBI_rgb_alpha	//取得したいチャンネル数
+	);
+
+	//テクスチャの2Dリソース生成
+	ComPtr<ID3D11Texture2D>pTexture;
+
+	//GPUに対しての画像の情報を作成
+	D3D11_TEXTURE2D_DESC desc;
+
+	//0で初期化
+	ZeroMemory(&desc, sizeof(desc));
+
+	desc.Width = width;
+	desc.Height = height;
+	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
+	desc.ArraySize = 1;							//単体のテクスチャ
+	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
+	desc.SampleDesc.Count = 1;					//アンチエイリアス無効
+	desc.Usage = D3D11_USAGE_DEFAULT;			//メモリの読み書き権限GPUメイン
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//用途の宣言
+	desc.CPUAccessFlags = 0;					//CPUからは触らない
+
+	D3D11_SUBRESOURCE_DATA
+
+	return false;
+}
+
 //テクスチャをGPUにセット
 void Texture::SetGPU()
 {
