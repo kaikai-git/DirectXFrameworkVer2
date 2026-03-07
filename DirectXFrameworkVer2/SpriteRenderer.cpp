@@ -23,8 +23,8 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
 	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
 
-	vertices[0].color = Color(1, 0, 0, 1);
-	vertices[1].color = Color(1, 0, 0, 1);
+	vertices[0].color = Color(1, 1, 1, 1);
+	vertices[1].color = Color(1, 1, 1, 1);
 	vertices[2].color = Color(1, 1, 1, 1);
 	vertices[3].color = Color(1, 1, 1, 1);
 
@@ -49,7 +49,7 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	shader.Create("VertexShader.hlsl", "PixelShader.hlsl");
+	shader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::SPRITE);
 }
 
 SpriteRenderer::~SpriteRenderer()

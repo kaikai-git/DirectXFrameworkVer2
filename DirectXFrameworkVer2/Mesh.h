@@ -17,7 +17,7 @@ struct SUBSET
 	std::string MtrlName;		//マテリアル名
 	unsigned int indexNum = 0;	//インデックス数
 	unsigned int vertexNum = 0;	//頂点数
-	unsigned int indexBasa = 0;	//開始インデックス
+	unsigned int indexBase = 0;	//開始インデックス
 	unsigned int vertexBase = 0;	//頂点ベース
 	unsigned int materialIdx = 0;	//マテリアルの番号
 };

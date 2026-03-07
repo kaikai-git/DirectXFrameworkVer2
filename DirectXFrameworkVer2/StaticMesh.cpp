@@ -48,7 +48,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 		SUBSET subset{};
 		subset.vertexBase = sub.vertexBase; // 頂点の開始位置
 		subset.vertexNum = sub.vertexNum; // サブセット内の頂点数
-		subset.indexBasa = sub.indexBase;  // インデックスの開始位置
+		subset.indexBase = sub.indexBase;  // インデックスの開始位置
 		subset.indexNum = sub.indexNum; // サブセット内のインデックス数
 		subset.MtrlName = sub.mtrlName; // マテリアル名
 		subset.materialIdx = sub.materialIndex; // マテリアル配列のインデックス

@@ -20,7 +20,7 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::strin
 	mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
 	
-	mShader.Create("VertexShader.hlsl","PixelShader.hlsl");
+	mShader.Create("VertexShader.hlsl","PixelShader.hlsl",InputElementType::MODEL);
 
 	//サブセット情報取得
 	mSubsets = staticMesh->GetSubsets();
@@ -92,13 +92,15 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 		if (mMaterials[mSubsets[i].materialIdx]->isTextureEnable())
 		{
+
+
 			auto& texSet = mTextures[mSubsets[i].materialIdx];
 			if (texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
 		}
 
 		Renderer::GetDeviceContext()->DrawIndexed(
 			mSubsets[i].indexNum,								// 描画するインデックス数（面数×３）
-			mSubsets[i].indexBasa,								// 最初のインデックスバッファの位置
+			mSubsets[i].indexBase,								// 最初のインデックスバッファの位置
 			mSubsets[i].vertexBase
 		);						// 頂点バッファの最初から使う
 	}
