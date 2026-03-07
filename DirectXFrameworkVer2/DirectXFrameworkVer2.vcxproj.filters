@@ -178,6 +178,7 @@
     <ClCompile Include="TestObject2.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
+    <ClCompile Include="TestModel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WindowManager.h">
@@ -306,6 +307,7 @@
     <ClInclude Include="Layer.h">
       <Filter>GameObject</Filter>
     </ClInclude>
+    <ClInclude Include="TestModel.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">

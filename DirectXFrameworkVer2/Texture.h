@@ -16,9 +16,9 @@ private:
 
 
 public:
-	enum TextureType
+	struct TextureType
 	{
-		Diffuse,
+		std::unique_ptr<Texture>diffuse;
 
 	};
 	Texture();

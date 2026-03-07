@@ -5,6 +5,7 @@
 #include "IndexBuffer.h"
 #include "Shader.h"
 #include <memory>
+#include "Material.h"
 
 #include "Texture.h"
 
@@ -19,10 +20,18 @@ class MeshRenderer :
 
 private:
    
-   IndexBuffer             indexBuffer;     //インデックスバッファ
-   VertexBuffer<VERTEX_3D> vertexBuffer;
-   int                     indexNum = 0;    //インデックス数
-   //Shader shader;
+   //描画の貯めの情報（メッシュに関わる情報）
+   IndexBuffer             mIndexBuffer;     //インデックスバッファ
+   VertexBuffer<VERTEX_3D> mVertexBuffer;
+   int                     mIndexNum = 0;    //インデックス数
+
+   //描画の貯めの情報（見た目に関わる部分）
+   std::vector<std::unique_ptr<Material>>mMaterials;
+   std::vector<SUBSET>mSubsets;
+   Shader mShader;
+   std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //テクスチャ
+
+
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
    //std::shared_ptr<Texture> texture;

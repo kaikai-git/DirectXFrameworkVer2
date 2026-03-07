@@ -108,9 +108,37 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//用途の宣言
 	desc.CPUAccessFlags = 0;					//CPUからは触らない
 
-	D3D11_SUBRESOURCE_DATA
+	//GPUにコピーするデータをCOUのどこに保存されているかの構造体
+	D3D11_SUBRESOURCE_DATA	subResource{};
+	subResource.pSysMem = pixels;				//初期データへのポインタ
+	subResource.SysMemPitch = desc.Width * 4;	//テクスチャの１行目の先頭から次の行までの距離 *4はRGBAの1バイト* 4だから
+	subResource.SysMemSlicePitch = 0;			//1つの深度レベルの先頭から次の深さレベルまでの距離　2D画像では0でいい
 
-	return false;
+	ID3D11Device* device = Renderer::GetDevice();
+
+	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());		//2次元画像を生成
+
+	if (FAILED(hr))
+	{
+		//HRESULTが16進数で表記されているためhexで16進数に直す
+		std::cout << "LoadFromMemory ERROR : CreateTexture2D failed:" << std::hex << hr << std::endl;
+		stbi_image_free(pixels);
+		return false;
+	}
+
+	//SRV生成
+	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
+	if (FAILED(hr))
+	{
+		std::cout << "LoadFromMemory ERROR: CreateShaderResourceView failed: " << std::hex << hr << std::endl;
+		stbi_image_free(pixels);
+		return false;
+	}
+
+	//ピクセルイメージ解放
+	stbi_image_free(pixels);
+
+	return true;
 }
 
 //テクスチャをGPUにセット

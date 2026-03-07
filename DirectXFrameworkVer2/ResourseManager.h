@@ -10,26 +10,38 @@ class Texture;
 class ResourseManager
 {
 private:
-	static std::map<std::string, std::shared_ptr<Texture>>textureCashe;
+	static std::map<std::string, std::shared_ptr<Texture>>mTextureCashe;
+    static std::map<std::string, std::shared_ptr<StaticMesh>>mStaticMeshCashe;
 
 public:
 	static std::shared_ptr<Texture> LoadTexture(const std::string& path)
 	{
-        auto it = textureCashe.find(path);
-        if (it != textureCashe.end()) return it->second;
+        auto it = mTextureCashe.find(path);
+        if (it != mTextureCashe.end()) return it->second;
         //キャッシュされていなかったらロード
         auto texture = std::make_shared<Texture>();
 
         // テクスチャロード
         bool sts = texture->Load(path);
         assert(sts == true);
-        textureCashe[path] = texture;
+        mTextureCashe
+            
+            [path] = texture;
         return texture;
 	}
 
     static std::shared_ptr<StaticMesh>LoadStaticMesh(const std::string& path, const std::string& textureDirectory)
     {
+        auto it = mStaticMeshCashe.find(path);
 
+        //見つかれば返す
+        if (it != mStaticMeshCashe.end())return it->second;
+
+        auto mesh = std::make_shared<StaticMesh>();
+        mesh->Load(path, textureDirectory);
+
+        mStaticMeshCashe[path] = mesh;
+        return mesh;
     }
 
 };

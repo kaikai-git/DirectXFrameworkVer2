@@ -56,11 +56,11 @@ public:
 
 private:
 	
-	static std::vector <std::vector<VERTEX>>vertices;				//頂点データ(メッシュ単位)
-	static std::vector <std::vector<unsigned int>>indices;			//インデックスデータ
-	static std::vector<SUBSET>	subsets;								//サブセット情報
-	static std::vector<MATERIAL> materials;							//マテリアル情報
-	static std::vector<std::shared_ptr<Texture::TextureType>>textures;	//テクスチャ群
+	static std::vector <std::vector<VERTEX>>mVertices;				//頂点データ(メッシュ単位)
+	static std::vector <std::vector<unsigned int>>mIndices;			//インデックスデータ
+	static std::vector<SUBSET>	mSubsets;								//サブセット情報
+	static std::vector<MATERIAL> mMaterials;							//マテリアル情報
+	static std::vector<std::shared_ptr<Texture::TextureType>>mTextures;	//テクスチャ群
 
 
 

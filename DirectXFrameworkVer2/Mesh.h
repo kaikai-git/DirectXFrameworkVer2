@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <SimpleMath.h>
-
+#include <string>
 //3Dの頂点データ
 struct VERTEX_3D
 {
