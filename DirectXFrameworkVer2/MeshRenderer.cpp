@@ -5,7 +5,7 @@
 #include "ResourseManager.h"
 #include "Renderer.h"
 
-MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::u8string modelFile, std::string texDirectory)
+MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
 	componentName = "MeshRenderer";
@@ -15,7 +15,8 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::u8str
 	//Meshをロード
 	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(tmpStr1, texDirectory);
 
-	mVertexBuffer.Create(staticMesh->GetVertices());					//頂点バッファを作成
+	auto a = staticMesh->GetVertices();
+	mVertexBuffer.Create(a);					//頂点バッファを作成
 	mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
 	
@@ -45,6 +46,7 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::u8str
 
 }
 
+
 MeshRenderer::~MeshRenderer()
 {
 }
@@ -56,5 +58,49 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
+	// Transform コンポーネントを取得
+	Transform* transform = mOwner->GetComponent<Transform>();
+
+
+	// Transform がなければ単位行列を使用
+	if (!transform)
+	{
+		Matrix identity = Matrix::Identity;
+		renderer->SetWorldMatrix(&identity);
+	}
+	else
+	{
+		////親子合成済みワールド行列をそのまま GPU にセット
+		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+	}
+
+	mShader.SetGPU();
+
+	ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
+
+	// トポロジーをセット（旧プリミティブタイプ）
+	devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	mVertexBuffer.SetGPU();			// 頂点バッファをセット
+	mIndexBuffer.SetGPU();			// インデックスバッファをセット
+
+	//マテリアル数分ループ
+	for (int i = 0; i < mSubsets.size(); i++)
+	{
+		//マテリアルをセット(サブセット情報にあるマテリアルインデックスを使用)
+		mMaterials[mSubsets[i].materialIdx]->SetGPU();
+
+		if (mMaterials[mSubsets[i].materialIdx]->isTextureEnable())
+		{
+			auto& texSet = mTextures[mSubsets[i].materialIdx];
+			if (texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
+		}
+
+		Renderer::GetDeviceContext()->DrawIndexed(
+			mSubsets[i].indexNum,								// 描画するインデックス数（面数×３）
+			mSubsets[i].indexBasa,								// 最初のインデックスバッファの位置
+			mSubsets[i].vertexBase
+		);						// 頂点バッファの最初から使う
+	}
 
 }

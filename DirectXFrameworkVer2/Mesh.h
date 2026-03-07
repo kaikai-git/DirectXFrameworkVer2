@@ -14,10 +14,12 @@ struct VERTEX_3D
 //サブセット
 struct SUBSET
 {
-	std::string MtrlName;
+	std::string MtrlName;		//マテリアル名
 	unsigned int indexNum = 0;	//インデックス数
-
-
+	unsigned int vertexNum = 0;	//頂点数
+	unsigned int indexBasa = 0;	//開始インデックス
+	unsigned int vertexBase = 0;	//頂点ベース
+	unsigned int materialIdx = 0;	//マテリアルの番号
 };
 
 //マテリアル
@@ -36,19 +38,19 @@ struct MATERIAL
 class Mesh
 {
 protected:
-	std::vector<VERTEX_3D>	vertices;	//頂点座標群
-	std::vector<unsigned int> indices;	//インデックスデータ群
+	std::vector<VERTEX_3D>	mVertices;	//頂点座標群
+	std::vector<unsigned int> mIndices;	//インデックスデータ群
 
 public:
 	//頂点データ取得
 	const std::vector<VERTEX_3D>& GetVertices()
 	{
-		return vertices;
+		return mVertices;
 	}
 
 	//インデックスデータ取得
 	const std::vector<unsigned int>& GetIndices()
 	{
-		return indices;
+		return mIndices;
 	}
 };

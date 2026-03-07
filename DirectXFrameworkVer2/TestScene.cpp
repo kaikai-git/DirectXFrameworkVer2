@@ -7,7 +7,7 @@
 void TestScene::Init()
 {
 	GameObject::Instantiate<TestObject>();
-	//GameObject::Instantiate<TestObject2>();
+	GameObject::Instantiate<TestObject2>();
 
 	
 	GameObject::Instantiate<Camera>();

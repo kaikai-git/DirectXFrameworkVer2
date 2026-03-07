@@ -90,7 +90,7 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 			std::unique_ptr<Texture>texture;
 			texture = std::make_unique<Texture>();
 
-			if (texture->Load("aseets/image.error.png"))//エラー用の画像をロード
+			if (texture->Load("assets/Image/error.png"))//エラー用の画像をロード
 			{
 				if (!mTextures[m])mTextures[m] = std::make_unique<Texture::TextureType>();
 				mTextures[m]->diffuse = std::move(texture);
@@ -155,7 +155,7 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 					if (!sts)
 					{
 						std::cout << "Load failed. Fallback to error image." << std::endl;
-						sts = texture->Load("assets/image.error.png");
+						sts = texture->Load("assets/Image/error.png");
 					}
 
 
@@ -267,7 +267,7 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 			}
 			else
 			{
-				v.color = aiColor4D(1.0f, 1.0f, 1.0f,1.0f);
+				v.color = aiColor4D(1.0f, 1.0f, 1.0f, 1.0f);
 			}
 
 			//テクスチャあり?(〇番目）
@@ -283,60 +283,61 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 			//頂点データを追加
 			mVertices[m].push_back(v);
 		}
+	}
 
-		//メッシュ数分ルーㇷ゚
-		//インデックスデータ作成
-		mIndices.resize(pScene->mNumMeshes);
+	//メッシュ数分ルーㇷ゚
+	//インデックスデータ作成
+	mIndices.resize(pScene->mNumMeshes);
 
-		for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
+	for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
+	{
+		aiMesh* mesh = pScene->mMeshes[m];
+
+		//メッシュ名取得
+		std::string meshName = std::string(mesh->mName.C_Str());
+
+		//インデックス数分ループ
+		for (unsigned int fidx = 0; fidx < mesh->mNumFaces; fidx++)
 		{
-			aiMesh* mesh = pScene->mMeshes[m];
+			aiFace face = mesh->mFaces[fidx];
 
-			//メッシュ名取得
-			std::string meshName = std::string(mesh->mName.C_Str());
+			assert(face.mNumIndices == 3);	//3角形のみ対応
 
-			//インデックス数分ループ
-			for (unsigned int fidx = 0; fidx < mesh->mNumFaces; fidx++)
+			//インデックスデータを追加
+			for (unsigned int i = 0; i < face.mNumIndices; i++)
 			{
-				aiFace face = mesh->mFaces[fidx];
-
-				assert(face.mNumIndices == 3);	//3角形のみ対応
-
-				//インデックスデータを追加
-				for (unsigned int i = 0; i < face.mNumIndices; i++)
-				{
-					mIndices[m].push_back(face.mIndices[i]);
-				}
+				mIndices[m].push_back(face.mIndices[i]);
 			}
 		}
-
-		//サブセット情報を生成
-		mSubsets.resize(pScene->mNumMeshes);
-		for (unsigned int m = 0; m < mSubsets.size(); m++)
-		{
-			mSubsets[m].indexNum	= (unsigned int)mIndices[m].size();
-			mSubsets[m].vertexNum	= (unsigned int)mVertices[m].size();
-			mSubsets[m].vertexBase	= 0;
-			mSubsets[m].indexBase	= 0;
-			mSubsets[m].meshName = mVertices[m][0].meshName;
-			mSubsets[m].mtrlName = mVertices[m][0].mtrlName;
-			mSubsets[m].materialIndex = mVertices[m][0].materialIndex;
-		}
-
-		//サブセット情報を相対的なものにする
-		int currentVertexOffset = 0;
-		int currentIndexOffset = 0;
-
-		for (int m = 0; m < mSubsets.size(); m++)
-		{
-			mSubsets[m].vertexBase = currentVertexOffset;
-			mSubsets[m].indexBase = currentIndexOffset;
-
-			//次のメッシュのために、自分の個数を足す。
-			currentVertexOffset += mSubsets[m].vertexNum;
-			currentIndexOffset += mSubsets[m].indexNum;
-		}
 	}
+
+	//サブセット情報を生成
+	mSubsets.resize(pScene->mNumMeshes);
+	for (unsigned int m = 0; m < mSubsets.size(); m++)
+	{
+		mSubsets[m].indexNum	= (unsigned int)mIndices[m].size();
+		mSubsets[m].vertexNum	= (unsigned int)mVertices[m].size();
+		mSubsets[m].vertexBase	= 0;
+		mSubsets[m].indexBase	= 0;
+		mSubsets[m].meshName = mVertices[m][0].meshName;
+		mSubsets[m].mtrlName = mVertices[m][0].mtrlName;
+		mSubsets[m].materialIndex = mVertices[m][0].materialIndex;
+	}
+
+	//サブセット情報を相対的なものにする
+	int currentVertexOffset = 0;
+	int currentIndexOffset = 0;
+
+	for (int m = 0; m < mSubsets.size(); m++)
+	{
+		mSubsets[m].vertexBase = currentVertexOffset;
+		mSubsets[m].indexBase = currentIndexOffset;
+
+		//次のメッシュのために、自分の個数を足す。
+		currentVertexOffset += mSubsets[m].vertexNum;
+		currentIndexOffset += mSubsets[m].indexNum;
+	}
+	
 }
 
 //サブセット情報

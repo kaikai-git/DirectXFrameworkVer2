@@ -13,10 +13,24 @@ class IndexBuffer
 {
 private:
 	ComPtr<ID3D11Buffer> indexBuffer;
-
+	DXGI_FORMAT format;
 public:
-	void Create(const std::vector<unsigned int>&indices)
+	template<typename T>
+	void Create(const std::vector<T>&indices)
 	{
+		//型のサイズをチェックしてフォーマットを決める。
+		//intなら32
+		if (sizeof(T) == sizeof(unsigned int))
+		{
+			format = DXGI_FORMAT_R32_UINT;
+		}
+		//unsined shortなら16
+		else
+		{
+			format = DXGI_FORMAT_R16_UINT;
+		}
+
+
 		//デバイスを取得
 		ID3D11Device* device = nullptr;
 		device = Renderer::GetDevice();
@@ -24,7 +38,8 @@ public:
 
 		//インデックスバッファを作成
 		bool sts = Renderer::CreateIndexBuffer(
-			(unsigned int)(indices.size()),		//インデックス数
+			sizeof(T),							//1つ当たりのサイズ
+			(unsigned int)indices.size(),		//インデックス数
 			(void*)indices.data(),				//インデックスデータ先頭アドレス
 			&indexBuffer						//インデックスバッファ
 		);
@@ -41,7 +56,7 @@ public:
 		//インデックスバッファをセット									
 		deivceContext->IASetIndexBuffer(
 			indexBuffer.Get(),			//GetでComptrからポインタを取り出す
-			DXGI_FORMAT_R16_UINT,		//頂点数は現状4なのでR16 ただしindicesが unsigned short16bitである必要がある
+			format,		//頂点数は現状4なのでR16 ただしindicesが unsigned short16bitである必要がある
 			0							//開始位置通常0
 		);
 	}

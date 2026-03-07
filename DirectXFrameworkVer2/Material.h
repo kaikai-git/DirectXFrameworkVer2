@@ -54,7 +54,7 @@ public:
 
 	}
 
-	//GPUへのデータ更新
+	//GPUへ送るデータの更新
 	void Update()
 	{
 		ConstantBufferMaterial cb{};
@@ -79,5 +79,47 @@ public:
 		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
 		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 
+	}
+
+	//GPUへセット
+	void SetGPU()
+	{
+		ID3D11DeviceContext* deviceContext;
+		deviceContext = Renderer::GetDeviceContext();
+
+		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
+		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+
+		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
+		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+	}
+
+	void SetMaterial(const MATERIAL& mtrl)
+	{
+		ConstantBufferMaterial cb{};
+
+		cb.material = mtrl;
+
+		ID3D11DeviceContext* deviceContext;
+		deviceContext = Renderer::GetDeviceContext();
+
+		deviceContext->UpdateSubresource
+		(
+			constantBufferMaterial.Get(),
+			0,
+			nullptr,
+			&cb,
+			0,
+			0
+		);
+		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
+		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+
+		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
+		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+	}
+
+	bool isTextureEnable() {
+		return mMaterial.TextureEnable == TRUE;
 	}
 };

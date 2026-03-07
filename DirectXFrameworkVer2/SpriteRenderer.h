@@ -29,7 +29,7 @@ private:
     //頂点データ
     std::vector<VERTEX_2D> vertices;
 
-    std::vector<unsigned int>indices;
+    std::vector<unsigned short>indices;    //4頂点あればいいのでshortがたで最適化
     IndexBuffer indexBuffer;             //インデックスバッファ
     VertexBuffer<VERTEX_2D> vertexBuffer;
     Shader shader;

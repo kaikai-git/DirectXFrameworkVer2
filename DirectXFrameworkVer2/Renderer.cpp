@@ -485,6 +485,7 @@ HRESULT Renderer::CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPC
 //インデックスバッファを作成
 //--------------------------------------------------------------------------------------
 bool Renderer::CreateIndexBuffer(
+	unsigned int stride,						//インデックスデータ一つの大きさ
 	unsigned int indexnum,						// インデックス数
 	void* indexdata,							// インデックスデータ格納メモリ先頭アドレス
 	ID3D11Buffer** pIndexBuffer) {				// インデックスバッファ
@@ -495,7 +496,7 @@ bool Renderer::CreateIndexBuffer(
 
 	ZeroMemory(&bd, sizeof(bd));					//0で初期化
 	bd.Usage = D3D11_USAGE_DEFAULT;					//バッファの使用方
-	bd.ByteWidth = sizeof(unsigned int) * indexnum;	//バッファの大きさ
+	bd.ByteWidth = stride * indexnum;				//バッファの大きさ
 	bd.BindFlags = D3D11_BIND_INDEX_BUFFER;			//インデックスバッファ
 	bd.CPUAccessFlags = 0;							//CPUアクセス不要
 
@@ -523,7 +524,7 @@ bool Renderer::CreateVertexBufferWrite(unsigned int stride, unsigned int vertexn
 	bd.Usage = D3D11_USAGE_DYNAMIC;					//バッファ使用方法	CPUが頻繁に書き換える
 	bd.ByteWidth = stride * vertexnum;				//バッファの大きさ
 	bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;		//頂点バッファ
-	bd.CPUAccessFlags = D3D10_CPU_ACCESS_WRITE;		//CPUアクセス可能
+	bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;		//CPUアクセス可能
 
 	//D3D11_SUBRESOURCE_DATAはバッファ作成時に渡す初期データ
 	D3D11_SUBRESOURCE_DATA initData;

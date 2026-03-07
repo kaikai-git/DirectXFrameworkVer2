@@ -8,10 +8,10 @@ class StaticMesh : public Mesh
 {
 
 private:
-	std::vector<MATERIAL> materials;		//マテリアル情報
-	std::vector<SUBSET>	  subsets;			// サブセット情報
-	std::vector<std::string> textureNames;			// テクスチャ名
-	std::vector<std::shared_ptr<Texture::TextureType>> textures;	// テクスチャ群
+	std::vector<MATERIAL> mMaterials;		//マテリアル情報
+	std::vector<SUBSET>	  mSubsets;			// サブセット情報
+	std::vector<std::string> mTextureNames;			// テクスチャ名
+	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// テクスチャ群
 
 
 public:
@@ -19,21 +19,21 @@ public:
 
 	const std::vector<MATERIAL>& GetMaterials()
 	{
-		return materials;
+		return mMaterials;
 	}
 
 	const std::vector<SUBSET>& GetSubsets()
 	{
-		return subsets;
+		return mSubsets;
 	}
 
 	const std::vector<std::string>& GetTextureNames()
 	{
-		return textureNames;
+		return mTextureNames;
 	}
 
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures()
 	{
-		return textures;
+		return mTextures;
 	}
 };
