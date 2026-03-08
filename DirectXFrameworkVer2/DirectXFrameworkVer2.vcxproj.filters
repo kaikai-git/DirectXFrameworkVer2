@@ -178,7 +178,9 @@
     <ClCompile Include="TestObject2.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="TestModel.cpp" />
+    <ClCompile Include="ComponentFactory.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WindowManager.h">
@@ -307,7 +309,9 @@
     <ClInclude Include="Layer.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="TestModel.h" />
+    <ClInclude Include="ComponentFactory.h">
+      <Filter>Component</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">
@@ -316,5 +320,6 @@
     <FxCompile Include="PixelShader.hlsl">
       <Filter>リソース ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="CommonImage.hlsl" />
   </ItemGroup>
 </Project>

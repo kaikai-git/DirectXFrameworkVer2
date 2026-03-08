@@ -3,6 +3,7 @@
 #include "Component.h"
 #include "SceneManager.h"
 #include <string>
+#include "ComponentFactory.h"
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -86,23 +87,17 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
     //各オブジェクトの基礎情報とコンポーネントを表示
     for (size_t i = 0; i < m_Objects.size(); ++i)
     {
-        auto& obj = m_Objects[i];
+        GameObject* obj = m_Objects[i];
         std::string nodeName = obj->GetName();
 
 
         ImGui::PushID((void*)obj);
+
         if (ImGui::TreeNode(nodeName.c_str()))
         {
-            //IsActiveフラグ
-            std::string checkboxLabel = "IsActive##" + std::to_string(i);
-            bool value = obj->GetActive();
-            if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
-            {
-                obj->SetActive(value);
-            }
-
-            //レイヤープルダウン
-            std::string layerLabel = "Layer##" + std::to_string(i);
+            
+            //ゲームオブジェクトのデバッグ
+            obj->DebugGameObject();
 
             //コンポーネントのデバッグ
             for (auto& component : obj->components)
@@ -110,12 +105,19 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
                 component->DebugComponent();
             }
 
+
+            //コンポーネントの追加選択プルダウン
+            AddComponentOnGUI(obj);
+           
             ImGui::Separator();
             ImGui::TreePop();
         }
         ImGui::PopID();
 
     }
+
+    //ゲームオブジェクトをGUIで動的生成
+    GenerateGameObject();
 
     ImGui::End();
 }
@@ -141,6 +143,48 @@ void Debugger::ShowCurrentSceneName()
     }
  
     ImGui::End();
+}
+
+void Debugger::GenerateGameObject()
+{
+
+    static char genObjName[64] = "";
+    ImGui::InputText("createName", genObjName, sizeof(genObjName));
+    if (ImGui::Button("Generate"))
+    {
+        GameObject::Instantiate(genObjName);
+    }
+}
+
+void Debugger::AddComponentOnGUI(GameObject* gameObject)
+{
+    //先頭コンポーネントの名前を取得
+    static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
+
+    if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
+    {
+        //選択できるコンポーネントを表示
+        for (auto const& [name, factory] : ComponentFactory::componentFactories)
+        {
+            bool is_selected = (currentSelected == name);
+            //ユーザーの選択判定
+            if (ImGui::Selectable(name.c_str(), is_selected))
+            {
+                currentSelected = name;
+            }
+        }
+        ImGui::EndCombo();
+    }
+
+    if (ImGui::Button("Decide AddComponent"))
+    {
+        auto it = ComponentFactory::componentFactories.find(currentSelected);
+        if (it != ComponentFactory::componentFactories.end())
+        {
+            //オブジェクトに対象コンポーネントを追加
+            it->second(gameObject);
+        }
+    }
 }
 
 void Debugger::DebugDrawRay()

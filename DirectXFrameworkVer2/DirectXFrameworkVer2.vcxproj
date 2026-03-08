@@ -151,6 +151,7 @@
     <ClCompile Include="Camera2.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
     <ClCompile Include="Component.cpp" />
+    <ClCompile Include="ComponentFactory.cpp" />
     <ClCompile Include="Debugger.cpp" />
     <ClCompile Include="DebugInput.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -189,6 +190,7 @@
     <ClInclude Include="Camera2.h" />
     <ClInclude Include="CameraComponent.h" />
     <ClInclude Include="Component.h" />
+    <ClInclude Include="ComponentFactory.h" />
     <ClInclude Include="Debugger.h" />
     <ClInclude Include="DebugInput.h" />
     <ClInclude Include="Game.h" />

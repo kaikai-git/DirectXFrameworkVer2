@@ -6,7 +6,7 @@
 #include "Component.h"
 #include "SceneManager.h"
 #include "Layer.h"
-
+#include <iostream>
 
 
 class GameObject
@@ -38,6 +38,8 @@ public:
          std::unique_ptr<T>comp(new T(this, std::forward <Args>(args)...));   //make_uniqueしたいが外部関数のためComponentをmake_uniqueできないのでnewで生成
 
          T* compPtr = comp.get();
+
+         std::cout << "追加先オブジェクト" << gameObjName << std::endl;
 
          int myOrder = compPtr->GetUpdateOrder();
          auto iter = components.begin();
@@ -85,6 +87,19 @@ public:
         return  ptr;
     }
 
+
+    //ゲームオブジェクト生成 GUI用
+    static GameObject* Instantiate(std::string _gameObjName)
+    {
+        auto gameObj = std::make_unique<GameObject>();
+        GameObject* ptr = gameObj.get();
+        ptr->gameObjName = _gameObjName;
+        //シーンの待機リストに追加
+        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
+
+        return  ptr;
+    }
+
     bool GetActive()const;
     void SetActive(bool _isActive) { mSelfActive = _isActive; }
     std::string GetName()const { return gameObjName; }
@@ -106,8 +121,11 @@ public:
     bool GetIsDestroy()const { return isDead; }
     bool GetIsStarted()const { return isStarted; }
 
+    //ImGUIデバッグ用
+    void DebugGameObject();
     //レイヤー
     Layer GetLayer()const { return layer; }
+    void SetLayer(Layer layer);
 
 };
 

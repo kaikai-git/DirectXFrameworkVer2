@@ -21,7 +21,7 @@ public:
     Vector3 GetWorldPosition()const { return position; }
     void SetWorldPosition();
 
-    Transform(GameObject* owner, const int& updateOrder);
+    Transform(GameObject* owner, const int& updateOrder = 1);
 
     void SetLocalPosition();
     Matrix &GetWolrdMatrix(){ return worldMatrix; }

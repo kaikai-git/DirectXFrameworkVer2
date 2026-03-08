@@ -5,9 +5,9 @@
 #include "SpriteRenderer.h"
 TestObject2::TestObject2()
 {
-	layer = Layer::DEFAULT;
+	layer = Layer::UI;
 	gameObjName = "boy";
-	AddComponent<Transform>(0);
+	//AddComponent<Transform>(0);
 
 	//AddComponent<MeshRenderer>(1);
 	AddComponent<TestComponent>(1);

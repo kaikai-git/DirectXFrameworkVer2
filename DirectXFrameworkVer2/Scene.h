@@ -30,5 +30,6 @@ public:
 	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
+	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
 };
 

@@ -59,7 +59,6 @@ SpriteRenderer::~SpriteRenderer()
 
 void SpriteRenderer::Start()
 {
-	transform = mOwner->GetComponent<Transform>();
 
 }
 
@@ -82,6 +81,9 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	Matrix identity = Matrix::Identity;
 
 	// Transform がなければ単位行列を使用
+
+	transform = mOwner->GetComponent<Transform>();
+
 	if (!transform)
 	{
 		Matrix identity = Matrix::Identity;

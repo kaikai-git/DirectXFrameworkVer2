@@ -4,7 +4,7 @@
 #include "Transform.h"
 TestObject::TestObject()
 {
-	layer = Layer::GAME_OBJECT;
+	layer = Layer::A;
 
 	gameObjName = "cylinder";
 	AddComponent<Transform>(0);

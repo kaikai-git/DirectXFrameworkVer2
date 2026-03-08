@@ -32,6 +32,9 @@ public:
 
     void ShowSceneObjList(const	std::vector<GameObject*>m_Objects);
     void ShowCurrentSceneName();
+    void GenerateGameObject();
+
+    void AddComponentOnGUI(GameObject* gameObject );
 
     void DebugDrawRay();
 
