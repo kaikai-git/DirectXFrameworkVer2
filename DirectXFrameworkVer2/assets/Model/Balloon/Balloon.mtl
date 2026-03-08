@@ -1,0 +1,13 @@
+# Blender MTL File: 'uploads_files_3265812_Balloon.blend'
+# Material Count: 1
+
+newmtl Material.001
+Ns 225.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.000000 0.002643
+Ks 0.516176 0.516176 0.516176
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 0.900000
+illum 9
+map_Kd D:\\Blender\\Balloon\\red.png

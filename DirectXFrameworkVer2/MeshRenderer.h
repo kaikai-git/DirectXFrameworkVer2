@@ -32,16 +32,19 @@ private:
    std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //テクスチャ
 
 
+   std::string currentModelKey = "Default";
+   std::string currentTexKey = "Default";
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
    //std::shared_ptr<Texture> texture;
 
    //Transform* transform = nullptr;
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile = "", std::string texDirectory = "");
+    MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
     ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
-
+    void SetModel();
+    void DebugComponent()override;
 };
 

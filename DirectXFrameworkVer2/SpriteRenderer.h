@@ -41,7 +41,7 @@ private:
 
     std::string currentSpriteKey;
 public:
-    SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "");
+    SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
     ~SpriteRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;

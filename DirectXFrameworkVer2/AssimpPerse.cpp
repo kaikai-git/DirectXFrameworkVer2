@@ -94,6 +94,8 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 			{
 				if (!mTextures[m])mTextures[m] = std::make_unique<Texture::TextureType>();
 				mTextures[m]->diffuse = std::move(texture);
+
+				texPaths.push_back("error.png");		//エラー画像を追加
 			}
 		}
 		else

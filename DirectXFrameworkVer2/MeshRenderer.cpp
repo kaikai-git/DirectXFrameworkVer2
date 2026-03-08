@@ -11,17 +11,20 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::strin
 {
 	componentName = "MeshRenderer";
 
-	std::string tmpStr1(reinterpret_cast<const char*>(modelMap[modelFile].c_str()), modelMap[modelFile].size());
+	//現在のキーを保存
+	currentModelKey = modelFile;
+	currentTexKey = texDirectory;
+
 
 	//Meshをロード
-	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(tmpStr1, modelTexMap[texDirectory]);
+	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelMap[modelFile], modelTexMap[texDirectory]);
 
 	auto a = staticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
 	mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
-	
-	mShader.Create("VertexShader.hlsl","PixelShader.hlsl",InputElementType::MODEL);
+
+	mShader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::MODEL);
 
 	//サブセット情報取得
 	mSubsets = staticMesh->GetSubsets();
@@ -44,7 +47,7 @@ MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::strin
 		//マテリアルオブジェクトを配列に追加
 		mMaterials.push_back(std::move(m));
 	}
-
+	
 }
 
 
@@ -96,7 +99,19 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 
 			auto& texSet = mTextures[mSubsets[i].materialIdx];
-			if (texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
+			if (texSet &&texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
+			else
+			{
+				// 有効フラグは立っているがテクスチャの実体がない場合、前の描画を消す
+				ID3D11ShaderResourceView* nullSRV[] = { nullptr };
+				Renderer::GetDeviceContext()->PSSetShaderResources(0, 1, nullSRV);
+			}
+		}
+		else
+		{
+			// テクスチャを使用しないマテリアルの場合、前のテクスチャが残らないよう解除
+			ID3D11ShaderResourceView* nullSRV[] = { nullptr };
+			Renderer::GetDeviceContext()->PSSetShaderResources(0, 1, nullSRV);
 		}
 
 		Renderer::GetDeviceContext()->DrawIndexed(
@@ -106,4 +121,78 @@ void MeshRenderer::Draw(Renderer* renderer)
 		);						// 頂点バッファの最初から使う
 	}
 
+}
+
+void MeshRenderer::SetModel()
+{
+	////現在のキーを保存
+	//currentModelKey = modelFile;
+	//currentTexKey = texDirectory;
+
+
+	////Meshをロード
+	//std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelMap[modelFile], modelTexMap[texDirectory]);
+
+	//auto a = staticMesh->GetVertices();
+	//mVertexBuffer.Create(a);					//頂点バッファを作成
+	//mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
+	//mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
+
+	//mShader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::MODEL);
+
+	////サブセット情報取得
+	//mSubsets = staticMesh->GetSubsets();
+
+	////テクスチャ情報取得
+	//mTextures = staticMesh->GetTextures();
+
+	////マテリアル情報取得
+	//std::vector<MATERIAL> materials = staticMesh->GetMaterials();
+
+	////マテリアル数分ループ
+	//for (int i = 0; i < materials.size(); i++)
+	//{
+	//	//マテリアルオブジェクト生成
+	//	std::unique_ptr<Material>m = std::make_unique<Material>();
+
+	//	//マテリアル情報をセット
+	//	m->Create(materials[i]);
+
+	//	//マテリアルオブジェクトを配列に追加
+	//	mMaterials.push_back(std::move(m));
+	//}
+
+}
+
+//void MeshRenderer::SetTexture()
+//{
+//
+//}
+
+void MeshRenderer::DebugComponent()
+{
+	//モデル選択
+	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
+	{
+		for (auto const& [key, path] : spriteMap)
+		{
+			std::string nowSelectModelKey = key;
+
+			//現在のレイヤーのみを強調表示用のフラグ
+			bool isSelected = (currentModelKey == nowSelectModelKey);
+
+			if (ImGui::Selectable(nowSelectModelKey.c_str(), isSelected))
+			{
+				// ユーザーが選んだものをlayerに代入
+				//SetModel(nowSelectModelKey);
+			}
+
+			// 選択中の項目にフォーカスを当てる
+			if (isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+		}
+		ImGui::EndCombo();
+	}
 }

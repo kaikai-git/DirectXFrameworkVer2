@@ -13,7 +13,7 @@ TestObject::TestObject()
 
 	//AddComponent<MeshRenderer>(1);
 	//AddComponent<TestComponent>(1);
-	AddComponent<MeshRenderer>(1, "CylinderModel", "CylinderTex");
+	AddComponent<MeshRenderer>(1, "Default", "Default");
 
 	//MeshRenderer* mesh = new MeshRenderer(this, 1);
 }

@@ -9,7 +9,7 @@ TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
 
 void TestComponent::Update(float deltaTime)
 {
-	if (DebugInput::GetKeyTrigger(VK_A))
+	/*if (DebugInput::GetKeyTrigger(VK_A))
 	{
 		GameObject::Instantiate<TestObject>();
 	}
@@ -17,6 +17,6 @@ void TestComponent::Update(float deltaTime)
 	if (DebugInput::GetKeyTrigger(VK_B))
 	{
 		mOwner->Destroy();
-	}
+	}*/
 
 }
