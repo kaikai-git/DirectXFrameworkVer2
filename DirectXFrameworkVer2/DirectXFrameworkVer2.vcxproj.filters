@@ -312,6 +312,9 @@
     <ClInclude Include="ComponentFactory.h">
       <Filter>Component</Filter>
     </ClInclude>
+    <ClInclude Include="Tag.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">

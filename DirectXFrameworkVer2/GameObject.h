@@ -6,6 +6,7 @@
 #include "Component.h"
 #include "SceneManager.h"
 #include "Layer.h"
+#include "Tag.h"
 #include <iostream>
 
 
@@ -18,6 +19,7 @@ private:
     bool isDead = false;    //íœƒtƒ‰ƒO
 protected:
     Layer layer = Layer::GAME_OBJECT;
+    Tag tag = Tag::DEFAULT;
 
     bool mSelfActive = true;
     std::string gameObjName = "DefaultName";

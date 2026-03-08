@@ -112,9 +112,50 @@ void GameObject::DebugGameObject()
 	//IsActiveフラグ
 	std::string checkboxLabel = "IsActive";
 
-	//タグ
+	//タグプルダウン
 
+	// 横幅を指定
+	float totalWidth = ImGui::GetContentRegionAvail().x;
+	//タグとレイヤーの横幅
+	float itemWidth = (totalWidth - ImGui::GetStyle().ItemSpacing.x) * 0.3f;
+
+	ImGui::SetNextItemWidth(itemWidth);
+
+	std::string currentSelectedTag = TagToString(tag);
+
+	if (ImGui::BeginCombo("Tag", currentSelectedTag.c_str()))
+	{
+		for (int i = 0; i < (int)Tag::MAX; i++)
+		{
+			Tag nowSelectedTag = static_cast<Tag>(i);
+			std::string tagName = TagToString(nowSelectedTag);
+
+			//現在のタグのみを強調表示用のフラグ
+			bool isSelected = (tag == nowSelectedTag);
+
+			if (ImGui::Selectable(tagName.c_str(), isSelected))
+			{
+				// ユーザーが選んだものをlayerに代入
+				tag = nowSelectedTag;
+			}
+
+			// 選択中の項目にフォーカスを当てる
+			if (isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+
+		}
+		ImGui::EndCombo();
+	}
+
+	//タグとレイヤーは横一列
+	ImGui::SameLine();
+
+	// 横幅を指定
+	ImGui::SetNextItemWidth(itemWidth);	
 	std::string currentSelected = LayerToString(layer);
+
 	//レイヤープルダウン
 	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
 	{
@@ -123,9 +164,8 @@ void GameObject::DebugGameObject()
 			Layer nowSelectedLayer = static_cast<Layer>(i);
 			std::string layerName = LayerToString(nowSelectedLayer);
 
-
+			//現在のレイヤーのみを強調表示用のフラグ
 			bool isSelected = (layer == nowSelectedLayer);
-
 
 			if (ImGui::Selectable(layerName.c_str(), isSelected))
 			{
@@ -143,6 +183,7 @@ void GameObject::DebugGameObject()
 		ImGui::EndCombo();
 	}
 
+	
 
 	bool value = GetActive();
 	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))

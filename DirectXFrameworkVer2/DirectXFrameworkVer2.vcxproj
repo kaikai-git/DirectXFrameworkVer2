@@ -210,6 +210,7 @@
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="StaticMesh.h" />
     <ClInclude Include="stb_image.h" />
+    <ClInclude Include="Tag.h" />
     <ClInclude Include="TestComponent.h" />
     <ClInclude Include="TestObject.h" />
     <ClInclude Include="TestObject2.h" />
