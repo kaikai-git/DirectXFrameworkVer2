@@ -5,7 +5,7 @@
 
 inline std::map<std::string, std::string>modelMap
 {
-	{ "CylinderModel", "assets/Model/cylinder/cylinder.obj"} ,
+	{ "Cylinder", "assets/Model/cylinder/cylinder.obj"} ,
 	{ "Balloon", "assets/Model/Balloon/Balloon.obj" },
 	{ "Default", "assets/Model/Default/Default.obj" }
 
@@ -13,7 +13,7 @@ inline std::map<std::string, std::string>modelMap
 
 inline std::map<std::string, std::string>modelTexMap
 {
-	{ "CylinderTex", "assets/Model/cylinder" },
+	{ "Cylinder", "assets/Model/cylinder" },
 	{ "Balloon", "assets/Model/Balloon" },
 	{ "Default", "assets/Model/Default" }
 

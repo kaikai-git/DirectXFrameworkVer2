@@ -44,7 +44,7 @@ public:
     ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
-    void SetModel();
+    void SetModel(std::string modelFile, std::string texDirectory);
     void DebugComponent()override;
 };
 
