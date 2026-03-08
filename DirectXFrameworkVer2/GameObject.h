@@ -8,6 +8,7 @@
 #include "Layer.h"
 #include "Tag.h"
 #include <iostream>
+#include <nlohmann/json.hpp>
 
 
 class GameObject
@@ -129,5 +130,8 @@ public:
     Layer GetLayer()const { return layer; }
     void SetLayer(Layer layer);
 
+    //セーブとロード
+    nlohmann::json SaveGameObject();
+    void LoadGameObject(const nlohmann::json& inJson);
 };
 

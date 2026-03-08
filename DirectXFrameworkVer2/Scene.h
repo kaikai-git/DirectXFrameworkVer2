@@ -6,6 +6,8 @@
 #include "Layer.h"
 class Renderer;
 class GameObject;
+class CameraComponent;
+class WindowManager;
 class Scene
 {
 private:
@@ -16,20 +18,28 @@ private:
 	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
 	void AddPendingObjToSceneObj();		//待機オブジェクトをシーンオブジェクトに追加
 	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
+
+protected:
+	std::string sceneJsonPath = "";		//シーンの保存先のパス
+
 public:
 	Scene();
-	~Scene();
+	virtual ~Scene();
 
 	void Instantiate(std::unique_ptr<GameObject>);	//生成
 	void Destroy();
 	GameObject* FindGameObject(std::string objName);
 
-	virtual void Init();
+	virtual void Init(std::vector<WindowManager*>& windows);
 	void Update(float deltaTime);
 	void Draw(Renderer* renderer);
 	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
+	void SaveSceneObj(const std::string& filePath);
+	void LoadSceneObj(const std::string& filePath);
+	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
+
 };
 

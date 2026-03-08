@@ -3,7 +3,7 @@
 class TestScene :
     public Scene
 {
-    void Init()override;
-
+public:
+    TestScene();
 };
 

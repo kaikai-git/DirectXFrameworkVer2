@@ -16,6 +16,8 @@ private:
 	~SceneManager();
 
 	std::unique_ptr<Scene> currentSceneObj;   // 通常シーン
+	std::vector<WindowManager*> windowManagers;
+
 public:
 	SceneManager(const SceneManager&) = delete;
 	SceneManager& operator = (const SceneManager&) = delete;
@@ -28,6 +30,6 @@ public:
 
 	void RequestChangeScene(const SCENE_NAME& newScene);
 	Scene* GetCurrentScene();	//現在のシーンを取得
-
+	void SetWindowManager(std::vector<WindowManager*> _windowManagers) { windowManagers = _windowManagers; }
 };
 

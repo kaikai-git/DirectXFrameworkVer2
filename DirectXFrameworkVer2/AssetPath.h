@@ -22,6 +22,7 @@ inline std::map<std::string, std::string>modelTexMap
 inline std::map<std::string, std::string>spriteMap
 {
 	{ "Default", "assets/Image/default.png"},
+	{ "Error", "assets/Image/error.png"},
 
 	{ "Boy", "assets/Image/man.png"},
 	{ "Girl", "assets/Image/woman.png" }

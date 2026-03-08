@@ -1,7 +1,10 @@
 #include "SceneManager.h"
 #include "TestScene.h"
+#include "TestScene2.h"
+
 SceneManager::SceneManager()
 {
+
 }
 SceneManager::~SceneManager()
 {
@@ -23,10 +26,15 @@ void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
             currentSceneObj = std::make_unique<TestScene>();
 
             break;
+
+        case TEST2:
+            currentSceneObj = std::make_unique<TestScene2>();
+
+            break;
     }
 
     currentScene = newScene;
-    currentSceneObj->Init();
+    currentSceneObj->Init(windowManagers);
 }
 
 Scene* SceneManager::GetCurrentScene()

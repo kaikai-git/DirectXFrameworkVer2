@@ -33,9 +33,19 @@ bool Application::InitApp()
     windowDesc2.title = "test2";
     windowDesc2.resizable = true;
 
-    //ウィンドウを指定条件で作成依頼
+    ////ウィンドウを指定条件で作成依頼
     windowManager2.MakeWindow(windowDesc2);
     windowManagers.push_back(&windowManager2);    //リストに追加
+
+    //WindowDesc windowDesc3;
+    //windowDesc3.width = 600;
+    //windowDesc3.height = 600;
+    //windowDesc3.title = "test3";
+    //windowDesc3.resizable = true;
+
+    ////ウィンドウを指定条件で作成依頼
+    //windowManager3.MakeWindow(windowDesc3);
+    //windowManagers.push_back(&windowManager3);    //リストに追加
 
     //正常終了
     return true;

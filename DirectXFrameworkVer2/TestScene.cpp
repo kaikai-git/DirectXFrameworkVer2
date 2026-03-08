@@ -4,14 +4,10 @@
 #include "Camera2.h"
 #include "TestObject2.h"
 
-void TestScene::Init()
+TestScene::TestScene()
 {
-	GameObject::Instantiate<TestObject>();
-	GameObject::Instantiate<TestObject2>();
+	sceneJsonPath = "Json/TestScene.json";
 
-	
-	GameObject::Instantiate<Camera>();
-	GameObject::Instantiate<Camera2>();
 
 }
 

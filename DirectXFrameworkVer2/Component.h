@@ -33,6 +33,10 @@ public:
 	virtual void Update(float deltaTime);
 	virtual void Draw(Renderer* renderer);
 	virtual void DebugComponent();
+
+	virtual void SaveComponent();
+	virtual void LoadComponent();
+
 	int GetUpdateOrder() const { return mUpdateOrder; }
 
 };

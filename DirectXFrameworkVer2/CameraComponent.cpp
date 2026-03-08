@@ -11,10 +11,19 @@ CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 
 void CameraComponent::Start()
 {
+	Transform* t = mOwner->GetComponent<Transform>();
 
-
-	camTransform = mOwner->GetComponent<Transform>();
-
+	//TransformƒK‚Â‚¢‚Ä‚¢‚½Žž
+	if (t)
+	{
+		camTransform = t;
+	}
+	//–³‚¯‚ê‚Î•t‚¯‚é
+	else
+	{
+		camTransform = mOwner->AddComponent<Transform>();
+	}
+	camTransform->SetLocalPosition(0,0,-10);
 }
 
 void CameraComponent::Draw(Renderer* renderere)
@@ -32,7 +41,7 @@ void CameraComponent::SetCamera(Renderer* renderere)
 {
 	// ƒrƒ…[•ÏŠ·Œã—ñì¬
 	Vector3 up = Vector3(0.0f, 1.0f, 0.0f);
-	Vector3 pos = camTransform->GetLocalPosition();
+	Vector3 pos = camTransform ? camTransform->GetLocalPosition():Vector3(0.0f, 0.0f, -10.0f);
 	Vector3 forward = Vector3(0.0f, 0.0f, 1.0f);
 	Vector3 target = pos + forward;
 

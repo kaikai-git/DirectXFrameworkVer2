@@ -1,6 +1,5 @@
 #include "GameObject.h"
 #include "Component.h"
-
 GameObject::GameObject()
 {
 
@@ -203,4 +202,26 @@ void GameObject::SetLayer(Layer _layer)
 	//レイヤー更新依頼
 	SceneManager::GetInstance().GetCurrentScene()->RequestSeparaterLayer();
 
+}
+
+nlohmann::json GameObject::SaveGameObject()
+{
+	nlohmann::json objJson;
+
+	//基本情報の保存
+	objJson["Name"] = gameObjName;
+	objJson["Active"] = mSelfActive;
+	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
+	objJson["Tag"]	 = static_cast<int>(tag);
+
+	return objJson;
+}
+
+void GameObject::LoadGameObject(const nlohmann::json& inJson)
+{
+	//右の方はデフォルト値
+	gameObjName = inJson.value("Name", "DefaultName");
+	mSelfActive = inJson.value("Active", true);
+	layer = static_cast<Layer>(inJson.value("Layer", 0));
+	tag = static_cast<Tag>(inJson.value("Tag", 0));
 }

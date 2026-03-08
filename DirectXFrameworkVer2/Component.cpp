@@ -54,3 +54,11 @@ void Component::DebugComponent()
 #endif // DEBUG
 
 }
+
+void Component::SaveComponent()
+{
+}
+
+void Component::LoadComponent()
+{
+}

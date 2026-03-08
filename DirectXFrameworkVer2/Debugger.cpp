@@ -145,9 +145,14 @@ void Debugger::ShowCurrentSceneName()
 
     static char currentSceneName[20] = "";
     ImGui::InputText("currentSceneName", currentSceneName, sizeof(currentSceneName));
-    if (ImGui::Button("Title"))
+    if (ImGui::Button("TestScene"))
     {
-       // SceneManager::GetInstance().RequestChangeScene(TITLE);
+       SceneManager::GetInstance().RequestChangeScene(TEST);
+    }
+    else if (ImGui::Button("TestScene2"))
+    {
+        SceneManager::GetInstance().RequestChangeScene(TEST2);
+
     }
  
     ImGui::End();

@@ -181,6 +181,9 @@
     <ClCompile Include="ComponentFactory.cpp">
       <Filter>Component</Filter>
     </ClCompile>
+    <ClCompile Include="TestScene2.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WindowManager.h">
@@ -317,6 +320,9 @@
     </ClInclude>
     <ClInclude Include="AssetPath.h">
       <Filter>System</Filter>
+    </ClInclude>
+    <ClInclude Include="TestScene2.h">
+      <Filter>Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

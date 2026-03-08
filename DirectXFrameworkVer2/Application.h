@@ -9,6 +9,8 @@ class Application
 private:
 	WindowManager windowManager;
 	WindowManager windowManager2;
+	WindowManager windowManager3;
+
 	std::vector<WindowManager*>windowManagers;
 public:
 	Application();

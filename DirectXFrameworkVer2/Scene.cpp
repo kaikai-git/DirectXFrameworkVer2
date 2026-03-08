@@ -1,10 +1,15 @@
 #include "Scene.h"
 #include "Renderer.h"
 #include "GameObject.h"
-
-void Scene::Init()
+#include <nlohmann/json.hpp>
+#include <fstream>
+#include <iomanip>
+#include "WindowManager.h"
+#include "TestObject.h"
+void Scene::Init(std::vector<WindowManager*>& windows)
 {
-
+	LoadSceneObj(sceneJsonPath);
+	BindCameraWindow(windows);
 }
 
 Scene::Scene()
@@ -13,7 +18,7 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-	
+	SaveSceneObj(sceneJsonPath);
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
@@ -135,4 +140,75 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 	return rawGameObjects;
 }	//シーンのゲームオブジェクトを返す
 
+void Scene::SaveSceneObj(const std::string& filePath)
+{
+	nlohmann::json sceneJson;
 
+	for (auto& obj : sceneGameObjects)
+	{
+		// 各オブジェクトにJSONを作らせて、配列に追加
+		sceneJson["Objects"].push_back(obj->SaveGameObject());
+	}
+
+	std::ofstream file(filePath);
+	if (file.is_open())
+	{
+		file << std::setw(4) << sceneJson << std::endl;
+		std::cout << "Scene saved to " << filePath << std::endl;
+	}
+}
+
+void Scene::LoadSceneObj(const std::string& filePath)
+{
+	std::ifstream file(filePath);
+
+	if (!file.is_open())return;
+
+	nlohmann::json sceneJson;
+	file >> sceneJson;
+
+	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
+	{
+		for (const auto& objData : sceneJson["Objects"]) 
+		{
+			std::string name = objData.value("Name", "NewObject");
+			GameObject* newObj = GameObject::Instantiate(name);
+
+			newObj->LoadGameObject(objData);
+		}
+	}
+}
+
+//ウィンドウとシーンのカメラを紐づける
+std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
+{
+	std::vector<CameraComponent*> camComps;
+	for (const auto& obj: sceneGameObjects)
+	{
+		auto camComp = obj->GetComponent<CameraComponent>();
+		if (camComp)
+		{
+			//カメラコンポーネントがついていれば
+			camComps.push_back(camComp);
+		}
+	}
+
+	//ウィンドウの数だけカメラコンポーネントがなければ新しく生成
+	for (size_t i = 0; i < windows.size(); ++i) 
+	{
+		if (i < camComps.size()) 
+		{
+			// 既存のカメラを割り当て
+			windows[i]->SetTargetCamera(camComps[i]);
+		}
+		else 
+		{
+			//カメラが足りない場合は新しく生成して割り当て
+			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
+			auto* newCam = camObj->AddComponent<CameraComponent>();
+			windows[i]->SetTargetCamera(newCam);
+		}
+	}
+
+	return camComps;
+}

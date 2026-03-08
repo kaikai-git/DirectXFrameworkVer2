@@ -4,7 +4,7 @@
 class Game
 {
 private:
-	std::vector<WindowManager*> windowManagers;
+	 std::vector<WindowManager*> windowManagers;
 public:
 	Game(std::vector<WindowManager*> windowManagers);
 	~Game();
