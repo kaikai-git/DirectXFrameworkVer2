@@ -315,6 +315,9 @@
     <ClInclude Include="Tag.h">
       <Filter>GameObject</Filter>
     </ClInclude>
+    <ClInclude Include="AssetPath.h">
+      <Filter>System</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="VertexShader.hlsl">

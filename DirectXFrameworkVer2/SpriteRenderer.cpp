@@ -4,71 +4,78 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string filePath)
+#include "AssetPath.h"
+SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
 	componentName = "SpriteRenderer";
 
+
+	// キーを保存しておく（デバッグUIで使うため）
+	currentSpriteKey = assetKey;
+
+	// マップから実際のパスを取得してロードする
+	std::string filePath = spriteMap[assetKey];
+
 	if (filePath != "")
 	{
-		texture = ResourseManager::LoadTexture(filePath);
+		mTexture = ResourseManager::LoadTexture(filePath);
 
 	}
 
 	//// 頂点データ
-	vertices.resize(4);
+	mVertices.resize(4);
 
-	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
-	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
-	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
-	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
+	mVertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
+	mVertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
+	mVertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
+	mVertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
 
-	vertices[0].color = Color(1, 1, 1, 1);
-	vertices[1].color = Color(1, 1, 1, 1);
-	vertices[2].color = Color(1, 1, 1, 1);
-	vertices[3].color = Color(1, 1, 1, 1);
+	mVertices[0].color = Color(1, 1, 1, 1);
+	mVertices[1].color = Color(1, 1, 1, 1);
+	mVertices[2].color = Color(1, 1, 1, 1);
+	mVertices[3].color = Color(1, 1, 1, 1);
 
-	vertices[0].uv = Vector2(0.0f, 1.0f); // 左下
-	vertices[1].uv = Vector2(0.0f, 0.0f); // 左上
-	vertices[2].uv = Vector2(1.0f, 1.0f); // 右下
-	vertices[3].uv = Vector2(1.0f, 0.0f); // 右上
+	mVertices[0].uv = Vector2(0.0f, 1.0f); // 左下
+	mVertices[1].uv = Vector2(0.0f, 0.0f); // 左上
+	mVertices[2].uv = Vector2(1.0f, 1.0f); // 右下
+	mVertices[3].uv = Vector2(1.0f, 0.0f); // 右上
 
 	//// 頂点バッファ生成
-	vertexBuffer.Create(vertices);
+	mVertexBuffer.Create(mVertices);
 
 	//// インデックデータ
-	indices.resize(4);
+	mIndices.resize(4);
 
-	indices[0] = 0;
-	indices[1] = 1;
-	indices[2] = 2;
-	indices[3] = 3;
+	mIndices[0] = 0;
+	mIndices[1] = 1;
+	mIndices[2] = 2;
+	mIndices[3] = 3;
 
 	//// インデックスバッファ生成
-	indexBuffer.Create(indices);
+	mIndexBuffer.Create(mIndices);
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	shader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::SPRITE);
+	mShader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::SPRITE);
 }
 
 SpriteRenderer::~SpriteRenderer()
 {
-	srv.Reset(); // 明示的にSRVを解放
+	mSrv.Reset(); // 明示的にSRVを解放
 }
 
 void SpriteRenderer::Start()
 {
-
 }
 
 void SpriteRenderer::Draw(Renderer* renderer)
 {
 	ID3D11DeviceContext* deviceContext;
 
-	if (texture)
+	if (mTexture)
 	{
-		texture->SetGPU();
+		mTexture->SetGPU();
 	}
 	else
 	{
@@ -103,13 +110,55 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	//トポロジーをセット
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
-	shader.SetGPU();
-	vertexBuffer.SetGPU();
-	indexBuffer.SetGPU();
+	mShader.SetGPU();
+	mVertexBuffer.SetGPU();
+	mIndexBuffer.SetGPU();
 
 	deviceContext->DrawIndexed(
-		(UINT)indices.size(),	//描画するインデックス数
+		(UINT)mIndices.size(),	//描画するインデックス数
 		0,						//最初のインデックスバッファの位置
 		0
 	);
+}
+
+//画像を差し替え
+void SpriteRenderer::SetSprite(const std::string& spriteKey)
+{
+	// キーを保存しておく（デバッグUIで使うため）
+	currentSpriteKey = spriteKey;
+
+	// マップから実際のパスを取得してロードする
+	std::string filePath = spriteMap[spriteKey];
+
+	mTexture = ResourseManager::LoadTexture(filePath);
+}
+
+void SpriteRenderer::DebugComponent()
+{
+	//プルダウンで差し替え先の画像を選択出来るように
+
+	if (ImGui::BeginCombo("SpriteAll", currentSpriteKey.c_str()))
+	{
+		for (auto const& [key,path] : spriteMap)
+		{
+			std::string nowSelectSpriteKey = key;
+
+			//現在のレイヤーのみを強調表示用のフラグ
+			bool isSelected = (currentSpriteKey == nowSelectSpriteKey);
+
+			if (ImGui::Selectable(nowSelectSpriteKey.c_str(), isSelected))
+			{
+				// ユーザーが選んだものをlayerに代入
+				SetSprite(nowSelectSpriteKey);
+			}
+
+			// 選択中の項目にフォーカスを当てる
+			if (isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+		}
+		ImGui::EndCombo();
+	}
+
 }

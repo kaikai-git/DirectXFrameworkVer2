@@ -3,6 +3,7 @@
 #include "TestComponent.h"
 #include "Transform.h"
 #include "SpriteRenderer.h"
+#include "AssetPath.h"
 TestObject2::TestObject2()
 {
 	layer = Layer::UI;
@@ -11,7 +12,7 @@ TestObject2::TestObject2()
 
 	//AddComponent<MeshRenderer>(1);
 	AddComponent<TestComponent>(1);
-	AddComponent<SpriteRenderer>(1, "assets/Image/man.png");
+	AddComponent<SpriteRenderer>(1, "Boy");
 
 	//MeshRenderer* mesh = new MeshRenderer(this, 1);
 }

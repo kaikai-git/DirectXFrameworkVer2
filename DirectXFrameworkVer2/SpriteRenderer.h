@@ -27,22 +27,26 @@ class SpriteRenderer :
 
 private:
     //頂点データ
-    std::vector<VERTEX_2D> vertices;
+    std::vector<VERTEX_2D> mVertices;
 
-    std::vector<unsigned short>indices;    //4頂点あればいいのでshortがたで最適化
-    IndexBuffer indexBuffer;             //インデックスバッファ
-    VertexBuffer<VERTEX_2D> vertexBuffer;
-    Shader shader;
+    std::vector<unsigned short>mIndices;    //4頂点あればいいのでshortがたで最適化
+    IndexBuffer mIndexBuffer;             //インデックスバッファ
+    VertexBuffer<VERTEX_2D> mVertexBuffer;
+    Shader mShader;
 
-    ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
-    std::shared_ptr<Texture> texture;
+    ComPtr<ID3D11ShaderResourceView>mSrv{};	//シェーダーリソースビュー
+    std::shared_ptr<Texture> mTexture;
 
     Transform* transform = nullptr;
+
+    std::string currentSpriteKey;
 public:
-    SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string filePath = "");
+    SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "");
     ~SpriteRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
-
+    void SetSprite();
+    void SetSprite(const std::string& filepath);
+    void DebugComponent()override;
 };
 

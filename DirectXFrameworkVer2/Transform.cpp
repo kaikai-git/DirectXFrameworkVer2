@@ -41,10 +41,9 @@ void Transform::SetWorldPosition()
 void Transform::DebugComponent()
 {
 	//Transformコンポ―ネント
-	ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-	ImGui::PushID((void*)this);
-	if (ImGui::TreeNode(GetComponentName().c_str()))
-	{
+	//ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+	//ImGui::PushID((void*)this);
+	
 		/*{
 			std::string label = "Parent##";
 			if (parent)
@@ -96,7 +95,4 @@ void Transform::DebugComponent()
 			ImGui::Separator();
 
 		}*/
-		ImGui::TreePop();	//Treenodeを閉じる
-	}
-	ImGui::PopID();
 }

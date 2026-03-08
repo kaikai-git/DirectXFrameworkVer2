@@ -38,7 +38,7 @@ private:
 
    //Transform* transform = nullptr;
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory);
+    MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile = "", std::string texDirectory = "");
     ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
