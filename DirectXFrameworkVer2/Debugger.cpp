@@ -127,6 +127,12 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
     //ゲームオブジェクトをGUIで動的生成
     GenerateGameObject();
 
+    //ゲームオブジェクトセーブ
+    if (ImGui::Button("Save GameObject"))
+    {
+		SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
+    }
+
     ImGui::End();
 }
 

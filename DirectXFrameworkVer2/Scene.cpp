@@ -8,7 +8,7 @@
 #include "TestObject.h"
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
-	LoadSceneObj(sceneJsonPath);
+	LoadSceneObj();
 	BindCameraWindow(windows);
 }
 
@@ -18,7 +18,7 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-	SaveSceneObj(sceneJsonPath);
+	//SaveSceneObj();
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
@@ -140,7 +140,7 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 	return rawGameObjects;
 }	//シーンのゲームオブジェクトを返す
 
-void Scene::SaveSceneObj(const std::string& filePath)
+void Scene::SaveSceneObj()
 {
 	nlohmann::json sceneJson;
 
@@ -150,17 +150,17 @@ void Scene::SaveSceneObj(const std::string& filePath)
 		sceneJson["Objects"].push_back(obj->SaveGameObject());
 	}
 
-	std::ofstream file(filePath);
+	std::ofstream file(sceneJsonPath);
 	if (file.is_open())
 	{
 		file << std::setw(4) << sceneJson << std::endl;
-		std::cout << "Scene saved to " << filePath << std::endl;
+		std::cout << "Scene saved to " << sceneJsonPath << std::endl;
 	}
 }
 
-void Scene::LoadSceneObj(const std::string& filePath)
+void Scene::LoadSceneObj()
 {
-	std::ifstream file(filePath);
+	std::ifstream file(sceneJsonPath);
 
 	if (!file.is_open())return;
 

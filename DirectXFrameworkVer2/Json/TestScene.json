@@ -2,12 +2,6 @@
     "Objects": [
         {
             "Active": true,
-            "Layer": 2,
-            "Name": "cylinder",
-            "Tag": 0
-        },
-        {
-            "Active": true,
             "Layer": 1,
             "Name": "IUUI",
             "Tag": 0
@@ -45,7 +39,19 @@
         {
             "Active": true,
             "Layer": 1,
+            "Name": "Camera1",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
             "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "Camera1",
             "Tag": 0
         },
         {
@@ -63,13 +69,7 @@
         {
             "Active": true,
             "Layer": 1,
-            "Name": "Camera0",
-            "Tag": 0
-        },
-        {
-            "Active": true,
-            "Layer": 1,
-            "Name": "Camera1",
+            "Name": "aaaa",
             "Tag": 0
         }
     ]

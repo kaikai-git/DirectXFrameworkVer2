@@ -36,8 +36,8 @@ public:
 	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
-	void SaveSceneObj(const std::string& filePath);
-	void LoadSceneObj(const std::string& filePath);
+	void SaveSceneObj();
+	void LoadSceneObj();
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
 
