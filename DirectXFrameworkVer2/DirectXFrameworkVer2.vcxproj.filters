@@ -334,4 +334,7 @@
     </FxCompile>
     <FxCompile Include="CommonImage.hlsl" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Json\TestScene.json" />
+  </ItemGroup>
 </Project>

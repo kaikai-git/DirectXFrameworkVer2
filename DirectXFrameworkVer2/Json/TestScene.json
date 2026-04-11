@@ -3,24 +3,6 @@
         {
             "Active": true,
             "Layer": 1,
-            "Name": "IUUI",
-            "Tag": 0
-        },
-        {
-            "Active": true,
-            "Layer": 1,
-            "Name": "aiakai",
-            "Tag": 0
-        },
-        {
-            "Active": true,
-            "Layer": 1,
-            "Name": "Camera1",
-            "Tag": 0
-        },
-        {
-            "Active": true,
-            "Layer": 1,
             "Name": "Camera0",
             "Tag": 0
         },
@@ -44,32 +26,247 @@
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
             "Name": "Camera0",
             "Tag": 0
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
             "Name": "Camera1",
             "Tag": 0
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": -17.5,
+                        "y": 0.0,
+                        "z": -42.70000076293945
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "s",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
             "Name": "Camera0",
             "Tag": 0
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
             "Name": "Camera1",
             "Tag": 0
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
-            "Name": "aaaa",
+            "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                null
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                null
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
             "Tag": 0
         }
     ]

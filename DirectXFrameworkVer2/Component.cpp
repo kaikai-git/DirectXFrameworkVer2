@@ -55,10 +55,14 @@ void Component::DebugComponent()
 
 }
 
-void Component::SaveComponent()
+nlohmann::json Component::SaveComponent()
 {
+	nlohmann::json compJson;
+	
+
+	return compJson; 
 }
 
-void Component::LoadComponent()
+void Component::LoadComponent(nlohmann::json compJson)
 {
 }

@@ -37,6 +37,63 @@ void Transform::SetWorldPosition()
 
 }
 
+/// <summary>
+/// コンポーネントのロード
+/// </summary>
+/// <param name="compJson">コンポーネントの情報</param>
+void Transform::LoadComponent(nlohmann::json compJson)
+{
+	// Position のロード
+	if (compJson.contains("Position"))
+	{
+		auto& posJson = compJson["Position"];
+		position.x = posJson.value("x", 0.0f);
+		position.y = posJson.value("y", 0.0f);
+		position.z = posJson.value("z", 0.0f);
+	}
+
+	// Rotation のロード
+	if (compJson.contains("Rotation"))
+	{
+		auto& rotJson = compJson["Rotation"];
+		rotation.x = rotJson.value("x", 0.0f);
+		rotation.y = rotJson.value("y", 0.0f);
+		rotation.z = rotJson.value("z", 0.0f);
+		rotation.w = rotJson.value("w", 1.0f); // クォータニオンのwはデフォルト1.0
+	}
+
+	// Scale のロード
+	if (compJson.contains("Scale"))
+	{
+		auto& scaJson = compJson["Scale"];
+		scale.x = scaJson.value("x", 1.0f);
+		scale.y = scaJson.value("y", 1.0f);
+		scale.z = scaJson.value("z", 1.0f);
+	}
+
+
+}
+
+/// <summary>
+/// 座標の保存
+/// </summary>
+nlohmann::json Transform::SaveComponent()
+{
+	nlohmann::json compJson;
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+
+	// Position (Vector3)
+	compJson["Position"] = { {"x", position.x}, {"y", position.y}, {"z", position.z} };
+
+	// Rotation (Quaternion)
+	compJson["Rotation"] = { {"x", rotation.x}, {"y", rotation.y}, {"z", rotation.z}, {"w", rotation.w} };
+
+	// Scale (Vector3)
+	compJson["Scale"] = { {"x", scale.x}, {"y", scale.y}, {"z", scale.z} };
+
+	return compJson;
+}
+
 
 void Transform::DebugComponent()
 {

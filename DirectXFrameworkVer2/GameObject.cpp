@@ -1,5 +1,6 @@
 #include "GameObject.h"
 #include "Component.h"
+#include "ComponentFactory.h"
 GameObject::GameObject()
 {
 
@@ -218,6 +219,14 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
 	objJson["Tag"]	 = static_cast<int>(tag);
 
+	//コンポーネントの保存
+	for (const auto& comp : components) 
+	{
+		// 戻り値を受け取ってから push_back する
+		nlohmann::json compJson = comp->SaveComponent();
+		objJson["Components"].push_back(compJson);
+	}
+
 	return objJson;
 }
 
@@ -228,4 +237,28 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 	mSelfActive = inJson.value("Active", true);
 	layer = static_cast<Layer>(inJson.value("Layer", 0));
 	tag = static_cast<Tag>(inJson.value("Tag", 0));
+
+	// コンポーネントのロード　Component情報があるかチェック
+	if (inJson.contains("Components") && inJson["Components"].is_array())
+	{
+		//コンポーネントの数だけ取り出してロード
+		for (const auto& compJson : inJson["Components"])
+		{
+			if (compJson.is_null()) continue; 
+
+			//Typeでコンポーネントの種類を判別して、適切なクラスのLoadComponentを呼び出す
+			std::string type = compJson.value("Type", "");
+
+			auto it = ComponentFactory::componentFactories.find(type);
+			if (it != ComponentFactory::componentFactories.end())
+			{
+				Component* newComp = it->second(this); // 生成と同時にポインタを受け取る
+				if (newComp)
+				{
+					newComp->LoadComponent(compJson);
+				}
+			}
+		}
+	}
+
 }

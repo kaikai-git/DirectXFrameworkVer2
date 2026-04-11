@@ -2,7 +2,7 @@
 #include <string>
 #include "Renderer.h"
 #include <imgui.h>
-
+#include <nlohmann/json.hpp>
 
 class GameObject;
 //コンポーネントの基底抽象クラス
@@ -34,8 +34,8 @@ public:
 	virtual void Draw(Renderer* renderer);
 	virtual void DebugComponent();
 
-	virtual void SaveComponent();
-	virtual void LoadComponent();
+	virtual nlohmann::json SaveComponent();	//コンポーネントの情報を保存 継承先でオーバーライドして保存内容を追加する
+	virtual void LoadComponent(nlohmann::json compJson);
 
 	int GetUpdateOrder() const { return mUpdateOrder; }
 

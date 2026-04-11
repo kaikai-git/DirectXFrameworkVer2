@@ -4,9 +4,12 @@
 #include "MeshRenderer.h"
 #include "GameObject.h"
 
- std::map<std::string, std::function<void(GameObject*)>> ComponentFactory::componentFactories = 
+ /// <summary>
+ /// コンポーネントを登録するマップ
+ /// </summary>
+std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory::componentFactories =
 {
-    { "Transform",   [](GameObject* g) { g->AddComponent<Transform>(); } },
-    { "SpriteRenderer",   [](GameObject* g) { g->AddComponent<SpriteRenderer>(); } },
-    { "MeshRenderer",   [](GameObject* g) { g->AddComponent<MeshRenderer>(); } },
+    { "Transform",      [](GameObject* g) { return (Component*)g->AddComponent<Transform>(); } },
+    { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
+    { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
  };
