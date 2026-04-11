@@ -183,14 +183,18 @@ void GameObject::DebugGameObject()
 	}
 
 	
-
+	//アクティブ状態管理
 	bool value = GetActive();
 	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
 	{
 		SetActive(value);
 	}
 
-	
+	//ゲームオブジェクト破棄
+	if (ImGui::Button("Delete GameObject"))
+	{
+		this->Destroy();
+	}
 
 }
 

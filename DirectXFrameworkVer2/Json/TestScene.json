@@ -21,12 +21,6 @@
         {
             "Active": true,
             "Layer": 1,
-            "Name": "Camera0",
-            "Tag": 0
-        },
-        {
-            "Active": true,
-            "Layer": 1,
             "Name": "Camera1",
             "Tag": 0
         },
@@ -52,6 +46,18 @@
             "Active": true,
             "Layer": 1,
             "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "Camera1",
             "Tag": 0
         },
         {
