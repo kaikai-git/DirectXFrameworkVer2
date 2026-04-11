@@ -133,6 +133,30 @@ void SpriteRenderer::SetSprite(const std::string& spriteKey)
 	mTexture = ResourseManager::LoadTexture(filePath);
 }
 
+/// <summary>
+/// コンポーネントのロード
+/// </summary>
+/// <param name="compJson">コンポーネントの情報</param>
+void SpriteRenderer::LoadComponent(nlohmann::json compJson)
+{
+	// Position のロード
+	if (compJson.contains("SpritePass"))
+	{
+		std::string spritePass = compJson["SpritePass"];
+	}
+}
+
+
+nlohmann::json SpriteRenderer::SaveComponent()
+{
+	nlohmann::json compJson;
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+
+	compJson["SpritePass"] = currentSpriteKey;
+
+	return compJson;
+}
+
 void SpriteRenderer::DebugComponent()
 {
 	//プルダウンで差し替え先の画像を選択出来るように

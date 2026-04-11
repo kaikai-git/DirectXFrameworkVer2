@@ -20,9 +20,8 @@ public:
 
     Vector3 GetWorldPosition()const { return position; }
     void SetWorldPosition();
-    void LoadComponent(nlohmann::json compJson)override;       //コンポーネント情報の保存
-
-    nlohmann::json SaveComponent()override;       //コンポーネント情報の保存
+    void LoadComponent(nlohmann::json compJson)override;       //コンポーネント情報の読み込み
+    nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     Transform(GameObject* owner, const int& updateOrder = 1);
 
     void SetLocalPosition();
