@@ -141,7 +141,7 @@
             "Active": true,
             "Components": [
                 {
-                    "ModelPass": "Cylinder",
+                    "ModelPass": "Default",
                     "TexPass": "Default",
                     "Type": "MeshRenderer"
                 }
@@ -154,6 +154,30 @@
             "Active": true,
             "Layer": 1,
             "Name": "bb",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "Gazou",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "p",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "d",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "dp",
             "Tag": 0
         }
     ]

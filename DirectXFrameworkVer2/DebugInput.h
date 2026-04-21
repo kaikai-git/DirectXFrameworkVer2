@@ -57,6 +57,9 @@
 #define VK_Y 0x59
 #define VK_Z 0x5A
 
+/// <summary>
+/// 一時的なデバッグ用入力クラス　最終的にはInputActionに切り替え
+/// </summary>
 class DebugInput {
 private:
 	//自身のインスタンス

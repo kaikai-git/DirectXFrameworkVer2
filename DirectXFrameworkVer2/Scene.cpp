@@ -19,7 +19,7 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-	SaveSceneObj();
+	//SaveSceneObj();
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
