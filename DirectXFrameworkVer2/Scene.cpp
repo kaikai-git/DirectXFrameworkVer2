@@ -9,6 +9,7 @@
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
 	LoadSceneObj();
+	AddPendingObjToSceneObj();		//カメラをシーンゲームオブジェクトに追加してウィンドウとバインドする
 	BindCameraWindow(windows);
 }
 
@@ -158,6 +159,9 @@ void Scene::SaveSceneObj()
 	}
 }
 
+/// <summary>
+/// JSONから保存したゲームオブジェクト情報を読み出し
+/// </summary>
 void Scene::LoadSceneObj()
 {
 	std::ifstream file(sceneJsonPath);

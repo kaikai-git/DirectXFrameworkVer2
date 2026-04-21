@@ -2,6 +2,7 @@
 #include "Transform.h"
 #include "SpriteRenderer.h"
 #include "MeshRenderer.h"
+#include "CameraComponent.h"
 #include "GameObject.h"
 
  /// <summary>
@@ -12,4 +13,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "Transform",      [](GameObject* g) { return (Component*)g->AddComponent<Transform>(); } },
     { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
     { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
+    { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
+
  };

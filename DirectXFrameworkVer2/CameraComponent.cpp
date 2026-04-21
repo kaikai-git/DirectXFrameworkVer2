@@ -63,3 +63,17 @@ void CameraComponent::SetCamera(Renderer* renderere)
 
 	renderere->SetProjectionMatrix(&projectionMatrix);
 }
+
+
+
+nlohmann::json CameraComponent::SaveComponent()
+{
+	nlohmann::json compJson;
+	compJson["Type"] = componentName;  
+	return compJson;
+}
+
+void CameraComponent::LoadComponent(nlohmann::json compJson)
+{
+	
+}

@@ -14,5 +14,8 @@ public:
 	void Start()override;
 	void Draw(Renderer* renderer)override;
 	void SetCamera(Renderer* renderere);
+
+	nlohmann::json SaveComponent() override;
+	void LoadComponent(nlohmann::json compJson) override;
 };
 

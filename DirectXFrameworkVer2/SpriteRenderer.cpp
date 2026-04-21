@@ -143,6 +143,7 @@ void SpriteRenderer::LoadComponent(nlohmann::json compJson)
 	if (compJson.contains("SpritePass"))
 	{
 		std::string spritePass = compJson["SpritePass"];
+		SetSprite(spritePass);								//スプライトをセット
 	}
 }
 
