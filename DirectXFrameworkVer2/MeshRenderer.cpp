@@ -129,6 +129,28 @@ void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
 
 }
 
+void MeshRenderer::LoadComponent(nlohmann::json compJson)
+{
+	if (compJson.contains("ModelPass"))
+	{
+		currentModelKey = compJson["ModelPass"];
+		currentTexKey = compJson["TexPass"];
+
+		SetModel(currentModelKey,currentTexKey);								//スプライトをセット
+	}
+}
+
+nlohmann::json MeshRenderer::SaveComponent()
+{
+	nlohmann::json compJson;
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+
+	compJson["ModelPass"] = currentModelKey;
+	compJson["TexPass"] = currentTexKey;
+
+	return compJson;
+}
+
 //void MeshRenderer::SetTexture()
 //{
 //

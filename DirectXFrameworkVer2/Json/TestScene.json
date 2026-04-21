@@ -30,6 +30,131 @@
             "Layer": 1,
             "Name": "s",
             "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -10.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "model",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Position": {
+                        "x": -5.599999904632568,
+                        "y": 0.30000001192092896,
+                        "z": 10.399999618530273
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "model",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Balloon",
+                    "TexPass": "Default",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "model",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Cylinder",
+                    "TexPass": "Default",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "bb",
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Layer": 1,
+            "Name": "bb",
+            "Tag": 0
         }
     ]
 }
