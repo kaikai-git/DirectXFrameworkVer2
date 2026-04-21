@@ -12,9 +12,9 @@ void Transform::Update(float deltaTime)
 {
 
 	//ローカル行列を作成
-	Matrix localScaleMatrix = Matrix::CreateScale(scale);
-	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(rotation);
-	Matrix localPositionMatrix = Matrix::CreateTranslation(position);
+	Matrix localScaleMatrix = Matrix::CreateScale(localScale);
+	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(localRotation);
+	Matrix localPositionMatrix = Matrix::CreateTranslation(localPosition);
 
 	worldMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
 }
@@ -26,9 +26,9 @@ void Transform::SetLocalPosition(Vector3 pos)
 
 void Transform::SetLocalPosition(float x, float y, float z)
 {
-	position.x = x;
-	position.y = y;
-	position.z = z;
+	localPosition.x = x;
+	localPosition.y = y;
+	localPosition.z = z;
 
 }
 
@@ -47,28 +47,28 @@ void Transform::LoadComponent(nlohmann::json compJson)
 	if (compJson.contains("Position"))
 	{
 		auto& posJson = compJson["Position"];
-		position.x = posJson.value("x", 0.0f);
-		position.y = posJson.value("y", 0.0f);
-		position.z = posJson.value("z", 0.0f);
+		localPosition.x = posJson.value("x", 0.0f);
+		localPosition.y = posJson.value("y", 0.0f);
+		localPosition.z = posJson.value("z", 0.0f);
 	}
 
 	// Rotation のロード
 	if (compJson.contains("Rotation"))
 	{
 		auto& rotJson = compJson["Rotation"];
-		rotation.x = rotJson.value("x", 0.0f);
-		rotation.y = rotJson.value("y", 0.0f);
-		rotation.z = rotJson.value("z", 0.0f);
-		rotation.w = rotJson.value("w", 1.0f); // クォータニオンのwはデフォルト1.0
+		localRotation.x = rotJson.value("x", 0.0f);
+		localRotation.y = rotJson.value("y", 0.0f);
+		localRotation.z = rotJson.value("z", 0.0f);
+		localRotation.w = rotJson.value("w", 1.0f); // クォータニオンのwはデフォルト1.0
 	}
 
 	// Scale のロード
 	if (compJson.contains("Scale"))
 	{
 		auto& scaJson = compJson["Scale"];
-		scale.x = scaJson.value("x", 1.0f);
-		scale.y = scaJson.value("y", 1.0f);
-		scale.z = scaJson.value("z", 1.0f);
+		localScale.x = scaJson.value("x", 1.0f);
+		localScale.y = scaJson.value("y", 1.0f);
+		localScale.z = scaJson.value("z", 1.0f);
 	}
 
 
@@ -83,13 +83,13 @@ nlohmann::json Transform::SaveComponent()
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 
 	// Position (Vector3)
-	compJson["Position"] = { {"x", position.x}, {"y", position.y}, {"z", position.z} };
+	compJson["Position"] = { {"x", localPosition.x}, {"y", localPosition.y}, {"z", localPosition.z} };
 
 	// Rotation (Quaternion)
-	compJson["Rotation"] = { {"x", rotation.x}, {"y", rotation.y}, {"z", rotation.z}, {"w", rotation.w} };
+	compJson["Rotation"] = { {"x", localRotation.x}, {"y", localRotation.y}, {"z", localRotation.z}, {"w", localRotation.w} };
 
 	// Scale (Vector3)
-	compJson["Scale"] = { {"x", scale.x}, {"y", scale.y}, {"z", scale.z} };
+	compJson["Scale"] = { {"x", localScale.x}, {"y", localScale.y}, {"z", localScale.z} };
 
 	return compJson;
 }
