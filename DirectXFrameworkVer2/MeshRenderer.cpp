@@ -168,7 +168,7 @@ void MeshRenderer::DebugComponent()
 			bool isSelected = (currentModelKey == key);
 			if (ImGui::Selectable(key.c_str(), isSelected))
 			{
-				SetModel(key, currentTexKey); // モデルだけ変える
+				SetModel(key, key); //メッシュに紐づいているテクスチャでロード
 			}
 			if (isSelected) ImGui::SetItemDefaultFocus();
 		}
@@ -176,17 +176,17 @@ void MeshRenderer::DebugComponent()
 	}
 
 	// テクスチャ選択
-	if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
-	{
-		for (auto const& [key, path] : modelTexMap)
-		{
-			bool isSelected = (currentTexKey == key);
-			if (ImGui::Selectable(key.c_str(), isSelected))
-			{
-				//SetTexture(key); // テクスチャだけ変える
-			}
-			if (isSelected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
-	}
+	//if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
+	//{
+	//	for (auto const& [key, path] : modelTexMap)
+	//	{
+	//		bool isSelected = (currentTexKey == key);
+	//		if (ImGui::Selectable(key.c_str(), isSelected))
+	//		{
+	//			//SetTexture(key); // テクスチャだけ変える
+	//		}
+	//		if (isSelected) ImGui::SetItemDefaultFocus();
+	//	}
+	//	ImGui::EndCombo();
+	//}
 }
