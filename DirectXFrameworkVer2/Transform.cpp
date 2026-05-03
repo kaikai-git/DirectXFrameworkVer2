@@ -1,5 +1,6 @@
 #include "Transform.h"
-
+#include "SceneManager.h"
+#include "GameObject.h"
 
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -40,15 +41,16 @@ void Transform::SetLocalRotation(Vector3 rotate)
 
 void Transform::SetLocalRotation(float x, float y, float z)
 {
-	localRotation.x = x;
-	localRotation.y = y;
-	localRotation.z = z;
-
+	localEulerAngles = Vector3(x, y, z);
+	float rx = DirectX::XMConvertToRadians(x);
+	float ry = DirectX::XMConvertToRadians(y);
+	float rz = DirectX::XMConvertToRadians(z);
+	localRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
 }
 
 void Transform::SetLocalScale(Vector3 scale)
 {
-	SetLocalPosition(scale.x, scale.y, scale.z);
+	SetLocalScale(scale.x, scale.y, scale.z);
 
 }
 
@@ -189,58 +191,70 @@ nlohmann::json Transform::SaveComponent()
 void Transform::DebugComponent()
 {
 	//Transformコンポ―ネント
-	//ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-	//ImGui::PushID((void*)this);
-	
-		/*{
-			std::string label = "Parent##";
-			if (parent)
-			{
-				ImGui::Text("Parent : %s", parent->mOwner->GetName().c_str());
-
-			}
-			else
-			{
-				ImGui::Text("Parent : None");
-
-			}
-		}*/
-
-		//インスペクターはローカル空間//
+	// 親選択
+	{
+		std::string currentParentName = parent ? parent->mOwner->GetName() : "None";
+		if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
 		{
-			float pos[3] = { this->GetLocalPosition().x, this->GetLocalPosition().y, this->GetLocalPosition().z };
-
-			std::string dragLabel = "Position##";
-			if (ImGui::DragFloat3(dragLabel.c_str(), pos, 0.1f))
+			if (ImGui::Selectable("None", parent == nullptr))
 			{
-				this->SetLocalPosition(pos[0], pos[1], pos[2]);
+				SetParent(nullptr, true);	//Noneを選択した時親を外す
 			}
 
-			ImGui::Separator();	//要素を区切る
+			auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+			for (auto* obj : objects)
+			{
+				if (obj == mOwner) continue;	//自分のオブジェクトは除外
+
+				Transform* t = obj->GetComponent<Transform>();
+				if (!t) continue;				//Transformコンポーネントが無いものは除外
+
+				bool isSelected = (parent == t);
+				if (ImGui::Selectable(obj->GetName().c_str(), isSelected))	//親オブジェクトはハイライト表示
+				{
+					SetParent(t, true);
+				}
+				if (isSelected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::Separator();
+	}
+	//インスペクターはローカル空間//
+	{
+		float pos[3] = { this->GetLocalPosition().x, this->GetLocalPosition().y, this->GetLocalPosition().z };
+
+		std::string dragLabel = "Position##";
+		if (ImGui::DragFloat3(dragLabel.c_str(), pos, 0.1f))
+		{
+			this->SetLocalPosition(pos[0], pos[1], pos[2]);
 		}
 
+		ImGui::Separator();	//要素を区切る
+	}
+
+	{
+		float rot[3] = { localEulerAngles.x, localEulerAngles.y, localEulerAngles.z };
+
+		std::string dragLabel = "Rotation##";
+		if (ImGui::DragFloat3(dragLabel.c_str(), rot, 0.1f))
 		{
-			float rot[3] = { this->GetLocalRotation().x, this->GetLocalRotation().y, this->GetLocalRotation().z };
-
-			std::string dragLabel = "Rotation##";
-			if (ImGui::DragFloat3(dragLabel.c_str(), rot, 0.1f))
-			{
-				this->SetLocalRotation(rot[0], rot[1], rot[2]);
-			}
-
-			ImGui::Separator();
+			this->SetLocalRotation(rot[0], rot[1], rot[2]);
 		}
 
+		ImGui::Separator();
+	}
+
+	{
+		float scale[3] = { this->GetLocalScale().x, this->GetLocalScale().y, this->GetLocalScale().z };
+
+		std::string dragLabel = "Scale##";
+		if (ImGui::DragFloat3(dragLabel.c_str(), scale, 0.1f))
 		{
-			float scale[3] = { this->GetLocalScale().x, this->GetLocalScale().y, this->GetLocalScale().z };
-
-			std::string dragLabel = "Scale##";
-			if (ImGui::DragFloat3(dragLabel.c_str(), scale, 0.1f))
-			{
-				this->SetLocalScale(scale[0], scale[1], scale[2]);
-			}
-
-			ImGui::Separator();
-
+			this->SetLocalScale(scale[0], scale[1], scale[2]);
 		}
+
+		ImGui::Separator();
+
+	}
 }

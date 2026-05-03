@@ -11,11 +11,13 @@ class Transform :public Component
     Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
     Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 
-    Quaternion localRotation = Quaternion::Identity;     //ローカル回転
-    Quaternion worldRotation = Quaternion::Identity;     //ワールド回転
+    Quaternion localRotation = Quaternion::Identity;        //ローカル回転
+    Quaternion worldRotation = Quaternion::Identity;        //ワールド回転
+    Vector3 localEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //オイラー角度度数法
+    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
+    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
 
-    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);      //ローカルスケール
-    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);      //ワールドスケール
+
     Matrix worldMatrix;                                  //ワールドでの行列
     Matrix localMatrix;                                  //ローカルでの行列
 
