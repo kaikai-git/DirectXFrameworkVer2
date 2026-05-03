@@ -19,6 +19,7 @@ void Transform::Update(float deltaTime)
 	worldMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
 }
 
+
 void Transform::SetLocalPosition(Vector3 pos)
 {
 	SetLocalPosition(pos.x, pos.y, pos.z);
@@ -32,9 +33,99 @@ void Transform::SetLocalPosition(float x, float y, float z)
 
 }
 
+void Transform::SetLocalRotation(Vector3 rotate)
+{
+	SetLocalRotation(rotate.x, rotate.y, rotate.z);
+}
+
+void Transform::SetLocalRotation(float x, float y, float z)
+{
+	localRotation.x = x;
+	localRotation.y = y;
+	localRotation.z = z;
+
+}
+
+void Transform::SetLocalScale(Vector3 scale)
+{
+	SetLocalPosition(scale.x, scale.y, scale.z);
+
+}
+
+void Transform::SetLocalScale(float x, float y, float z)
+{
+	localScale.x = x;
+	localScale.y = y;
+	localScale.z = z;
+}
+
 void Transform::SetWorldPosition()
 {
 
+}
+
+void Transform::SetParent(Transform* _parent)
+{
+
+}
+
+/// <summary>
+/// 親を設定する
+/// </summary>
+/// <param name="_parent">親オブジェクトのTransformコンポ―ネント</param>
+/// <param name="worldPositionStays">ワールド座標を保持するか、falseならワールド情報を破棄</param>
+void Transform::SetParent(Transform* _parent, bool worldPositionStays)
+{
+	if (parent == _parent)return;
+
+	//親を変える前にワールド行列を保存
+	Matrix oldWorldMatrix = GetWolrdMatrix();
+
+	//旧親のchildrenリストから自分を削除
+	if (parent)
+	{
+		std::vector<Transform*> siblings = parent->children;
+		siblings.erase(std::remove(siblings.begin(), siblings.end(), this), siblings.end());
+	}
+
+	//新しい親をセット
+	parent = _parent;
+	if (parent)
+	{
+		parent->children.push_back(this);
+	}
+
+	//ワールドを維持する場合、ローカルSRTを再計算
+	if (worldPositionStays)
+	{
+		// 新しい親の空間でのローカルに変換
+		Matrix newLocal = oldWorldMatrix * parent->GetWolrdMatrix().Invert();
+		DecomposeMatrix(newLocal, localScale, localRotation, localPosition);
+	}
+}
+
+/// <summary>
+/// 行列をSRTに分解
+/// </summary>
+/// <param name="mat">分解する対象の行列</param>
+/// <param name="outScale"></param>
+/// <param name="outRot"></param>
+/// <param name="outPos"></param>
+void Transform::DecomposeMatrix(
+	const Matrix& mat,
+	Vector3& outScale,
+	Quaternion& outRot,
+	Vector3& outPos)
+{
+	DirectX::XMVECTOR s, r, t;
+
+	// DirectXの組み込み関数で行列をSRTに分解
+	XMMatrixDecompose(&s, &r, &t, mat);
+
+	// XMVECTOR → 使いやすい型に変換して出力
+	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outScale), s);
+	XMStoreFloat4(reinterpret_cast<DirectX::XMFLOAT4*>(&outRot), r);
+	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outPos), t);
 }
 
 /// <summary>
@@ -128,7 +219,7 @@ void Transform::DebugComponent()
 			ImGui::Separator();	//要素を区切る
 		}
 
-		/*{
+		{
 			float rot[3] = { this->GetLocalRotation().x, this->GetLocalRotation().y, this->GetLocalRotation().z };
 
 			std::string dragLabel = "Rotation##";
@@ -151,5 +242,5 @@ void Transform::DebugComponent()
 
 			ImGui::Separator();
 
-		}*/
+		}
 }

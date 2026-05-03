@@ -129,6 +129,8 @@ void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
 
 }
 
+
+
 void MeshRenderer::LoadComponent(nlohmann::json compJson)
 {
 	if (compJson.contains("ModelPass"))
@@ -158,27 +160,32 @@ nlohmann::json MeshRenderer::SaveComponent()
 
 void MeshRenderer::DebugComponent()
 {
-	//モデル選択
+	// モデル選択
 	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
 	{
 		for (auto const& [key, path] : modelMap)
 		{
-			std::string nowSelectModelKey = key;
-
-			//現在のレイヤーのみを強調表示用のフラグ
-			bool isSelected = (currentModelKey == nowSelectModelKey);
-
-			if (ImGui::Selectable(nowSelectModelKey.c_str(), isSelected))
+			bool isSelected = (currentModelKey == key);
+			if (ImGui::Selectable(key.c_str(), isSelected))
 			{
-				// ユーザーが選んだものをlayerに代入
-				SetModel(nowSelectModelKey,currentTexKey);
+				SetModel(key, currentTexKey); // モデルだけ変える
 			}
+			if (isSelected) ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
 
-			// 選択中の項目にフォーカスを当てる
-			if (isSelected)
+	// テクスチャ選択
+	if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
+	{
+		for (auto const& [key, path] : modelTexMap)
+		{
+			bool isSelected = (currentTexKey == key);
+			if (ImGui::Selectable(key.c_str(), isSelected))
 			{
-				ImGui::SetItemDefaultFocus();
+				//SetTexture(key); // テクスチャだけ変える
 			}
+			if (isSelected) ImGui::SetItemDefaultFocus();
 		}
 		ImGui::EndCombo();
 	}

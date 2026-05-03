@@ -184,6 +184,9 @@
     <ClCompile Include="TestScene2.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Collider.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WindowManager.h">
@@ -323,6 +326,9 @@
     </ClInclude>
     <ClInclude Include="TestScene2.h">
       <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Collider.h">
+      <Filter>Component\Common</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

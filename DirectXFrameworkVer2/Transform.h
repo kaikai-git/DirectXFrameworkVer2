@@ -16,17 +16,48 @@ class Transform :public Component
 
     Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);      //ローカルスケール
     Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);      //ワールドスケール
-    Matrix worldMatrix;     //ワールドでの行列
+    Matrix worldMatrix;                                  //ワールドでの行列
+    Matrix localMatrix;                                  //ローカルでの行列
+
+    Transform* parent;                                   //親のTransformコンポ―ネント
+    std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
 public:
 
     void Update(float deltaTime)override;
 
+    //ローカル座標
     Vector3 GetLocalPosition()const { return localPosition; }
     void SetLocalPosition(Vector3 pos);
     void SetLocalPosition(float x,float y,float z);
 
+    //ローカル回転
+    Quaternion GetLocalRotation()const { return localRotation; }
+    void SetLocalRotation(Vector3 scale);
+    void SetLocalRotation(float x, float y, float z);
+
+    //ローカルスケーリング
+    Vector3 GetLocalScale()const { return localScale; }
+    void SetLocalScale(Vector3 scale);
+    void SetLocalScale(float x, float y, float z);
+
+
+    //ワールド座標
     Vector3 GetWorldPosition()const { return worldPosition; }
     void SetWorldPosition();
+
+    //ワールド回転
+
+    //ワールドスケーリング
+
+    //親子セット
+    void SetParent(Transform* parent);
+    void SetParent(Transform* parent, bool worldPositionStays);
+
+    void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
+
+
+    
+
     void LoadComponent(nlohmann::json compJson)override;       //コンポーネント情報の読み込み
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     Transform(GameObject* owner, const int& updateOrder = 1);

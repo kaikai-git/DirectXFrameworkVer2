@@ -23,7 +23,7 @@ void CameraComponent::Start()
 	{
 		camTransform = mOwner->AddComponent<Transform>();
 	}
-	camTransform->SetLocalPosition(0,0,-10);
+	//camTransform->SetLocalPosition(0,0,-10);
 }
 
 void CameraComponent::Draw(Renderer* renderere)
