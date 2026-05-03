@@ -184,6 +184,9 @@ nlohmann::json Transform::SaveComponent()
 	// Scale (Vector3)
 	compJson["Scale"] = { {"x", localScale.x}, {"y", localScale.y}, {"z", localScale.z} };
 
+	//e‚ÌUUID‚ð•Û‘¶
+	compJson["ParentUUID"] = parent ? parent->mOwner->GetUUID() : "";
+
 	return compJson;
 }
 

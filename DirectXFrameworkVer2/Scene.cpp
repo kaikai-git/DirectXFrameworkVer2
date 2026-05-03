@@ -84,6 +84,18 @@ GameObject* Scene::FindGameObject(std::string objName)
 	return nullptr;
 }
 
+GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
+{
+	for (auto& object : sceneGameObjects)
+	{
+		if (object->GetUUID() == uuid)
+		{
+			return  object.get();
+		}
+	}
+	return nullptr;
+}
+
 void Scene::Update(float deltaTime)
 {
 	//オブジェクト追加処理
@@ -170,7 +182,7 @@ void Scene::LoadSceneObj()
 
 	nlohmann::json sceneJson;
 	file >> sceneJson;
-
+	//todoすべてのオブジェクトをロードしてからコンポーネントのロードを
 	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
 	{
 		for (const auto& objData : sceneJson["Objects"]) 

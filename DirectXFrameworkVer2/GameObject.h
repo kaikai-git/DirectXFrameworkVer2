@@ -15,7 +15,7 @@ class GameObject
 {
 private:
     GameObject* mParent = nullptr;                                      //親オブジェクト
-    
+    std::string uuid;   //一意なID
     bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
 protected:
@@ -26,6 +26,7 @@ protected:
     std::string gameObjName = "DefaultName";
 public:
     GameObject();                                     
+    std::string GetUUID() const { return uuid; }
 
     std::vector<std::unique_ptr<Component>> components;
 

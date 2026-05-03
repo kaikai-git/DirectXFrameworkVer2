@@ -28,7 +28,8 @@ public:
 
 	void Instantiate(std::unique_ptr<GameObject>);	//生成
 	void Destroy();
-	GameObject* FindGameObject(std::string objName);
+	GameObject* FindGameObject(std::string objName);	//オブジェクト名で検索
+	GameObject* FindGameObjectByUUID(const std::string& uuid);	//UUIDで検索
 
 	virtual void Init(std::vector<WindowManager*>& windows);
 	void Update(float deltaTime);

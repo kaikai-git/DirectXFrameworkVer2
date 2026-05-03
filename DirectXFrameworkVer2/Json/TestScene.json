@@ -29,7 +29,8 @@
             ],
             "Layer": 1,
             "Name": "s",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "c1ecae39-7e9e7cab-a4a0238-6e35cbe4"
         },
         {
             "Active": true,
@@ -59,7 +60,8 @@
             ],
             "Layer": 1,
             "Name": "Camera0",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "90cb6181-68389275-dcde4a59-1cbe22f0"
         },
         {
             "Active": true,
@@ -89,13 +91,15 @@
             ],
             "Layer": 1,
             "Name": "Camera1",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "e7d44c-a67b9316-f0204c94-58f9573e"
         },
         {
             "Active": true,
             "Layer": 1,
             "Name": "model",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "bd290c10-6ab72b70-67cec248-57ab15fb"
         },
         {
             "Active": true,
@@ -127,13 +131,15 @@
             ],
             "Layer": 1,
             "Name": "model",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "6fdfd742-a5bdf573-fcc1628b-6d6adb47"
         },
         {
             "Active": true,
             "Layer": 1,
             "Name": "dp",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "cf7ffa8f-73560a5a-464b9e67-f6c482f8"
         },
         {
             "Active": true,
@@ -165,7 +171,8 @@
             ],
             "Layer": 1,
             "Name": "",
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "79544713-ba98cc72-582fbc29-6c66349e"
         }
     ]
 }

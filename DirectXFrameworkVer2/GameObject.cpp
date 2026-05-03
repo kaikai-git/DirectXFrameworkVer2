@@ -1,9 +1,28 @@
 #include "GameObject.h"
 #include "Component.h"
 #include "ComponentFactory.h"
+#include <random>
+
+
+/// <summary>
+/// GameObjectに一意のIDを生成する
+/// </summary>
+/// <returns></returns>
+static std::string GenerateUUID()
+{
+	std::random_device rd;
+	std::mt19937 gen(rd());
+
+	std::uniform_int_distribution<uint32_t> dis;
+	std::ostringstream ss;
+	ss << std::hex << dis(gen) << "-" << dis(gen) << "-" << dis(gen) << "-" << dis(gen);//乱数を4つ生成し、16進数で - 区切りに連結した文字列を返す
+	return ss.str();
+}
+
+
 GameObject::GameObject()
 {
-
+	uuid = GenerateUUID();
 }
 
 
@@ -218,6 +237,7 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Active"] = mSelfActive;
 	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
 	objJson["Tag"]	 = static_cast<int>(tag);
+	objJson["Uuid"] = static_cast<std::string>(uuid);
 
 	//コンポーネントの保存
 	for (const auto& comp : components) 
@@ -237,6 +257,7 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 	mSelfActive = inJson.value("Active", true);
 	layer = static_cast<Layer>(inJson.value("Layer", 0));
 	tag = static_cast<Tag>(inJson.value("Tag", 0));
+	uuid = inJson.value("Uuid", uuid); // 保存されたUUIDを復元
 
 	// コンポーネントのロード　Component情報があるかチェック
 	if (inJson.contains("Components") && inJson["Components"].is_array())
