@@ -58,6 +58,7 @@ public:
     void SetParent(Transform* parent, bool worldPositionStays);
 
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
+    Vector3 QuaternionToEuler(const Quaternion& q);
     void ResolveParent();       //IDから親子関係をセット
 
     

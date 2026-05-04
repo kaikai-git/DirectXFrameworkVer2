@@ -22,7 +22,16 @@ void Transform::Update(float deltaTime)
 	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(localRotation);
 	Matrix localPositionMatrix = Matrix::CreateTranslation(localPosition);
 
-	worldMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
+	Matrix localMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
+
+	if (parent)
+	{
+		worldMatrix = localMatrix * parent->GetWolrdMatrix();
+	}
+	else
+	{
+		worldMatrix = localMatrix;
+	}
 }
 
 
@@ -71,9 +80,13 @@ void Transform::SetWorldPosition()
 
 }
 
+/// <summary>
+/// 親を設定する
+/// </summary>
+/// <param name="_parent"></param>
 void Transform::SetParent(Transform* _parent)
 {
-
+	SetParent(_parent,true);
 }
 
 /// <summary>
@@ -84,22 +97,36 @@ void Transform::SetParent(Transform* _parent)
 void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 {
 	if (parent == _parent)return;
-
 	//親を変える前にワールド行列を保存
 	Matrix oldWorldMatrix = GetWolrdMatrix();
+
+	//親を解除処理
+	if (_parent == nullptr)
+	{
+		parent = nullptr;
+		parentUUID = NONE_PARENT_ID;
+		DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
+
+		//todo親を解除した時オイラー角度が変わっていない。
+		return;
+	}
+
 
 	//旧親のchildrenリストから自分を削除
 	if (parent)
 	{
-		std::vector<Transform*> siblings = parent->children;
-		siblings.erase(std::remove(siblings.begin(), siblings.end(), this), siblings.end());
+		parent->children.erase(std::remove(parent->children.begin(), parent->children.end(), this),
+			parent->children.end()
+		);
 	}
 
 	//新しい親をセット
 	parent = _parent;
+	parentUUID = parent->mOwner->GetUUID();
+
 	if (parent)
 	{
-		parent->children.push_back(this);
+		parent->children.push_back(this);	//親側にこのオブジェクトを追加
 	}
 
 	//ワールドを維持する場合、ローカルSRTを再計算
@@ -133,6 +160,49 @@ void Transform::DecomposeMatrix(
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outScale), s);
 	XMStoreFloat4(reinterpret_cast<DirectX::XMFLOAT4*>(&outRot), r);
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outPos), t);
+
+	//クォータニオンをGUI用にオイラーに変換
+	localEulerAngles = QuaternionToEuler(outRot);
+}
+
+/// <summary>
+///クォータニオンをオイラーに変換するYXZでDirectXに合わせる
+/// </summary>
+/// <returns></returns>
+Vector3 Transform::QuaternionToEuler(const Quaternion& q)
+{
+	//計算に使用する行列の部分
+	float m00 = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
+	float m02 = 2.0f * (q.x * q.z + q.y * q.w);
+	float m10 = 2.0f * (q.x * q.y + q.z * q.w);
+	float m11 = 1.0f - 2.0f * (q.x * q.x + q.z * q.z);
+	float m12 = 2.0f * (q.y * q.z - q.x * q.w);
+	float m20 = 2.0f * (q.x * q.z - q.y * q.w);
+	float m22 = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
+
+	float pitch = asinf(-m12);		//x軸の角度
+	float yaw;
+	float roll;
+
+	if (fabsf(cosf(pitch)) > 0.0001f)
+	{
+		yaw = atan2f(m02, m22);
+		roll = atan2f(m10, m11);
+	}
+	//ジンバルロック時
+	else
+	{
+		yaw = atan2f(-m20, m00);
+		roll = 0.0f;
+	}
+
+	//ラジアン->度数法に戻す
+	return Vector3
+	(
+		DirectX::XMConvertToDegrees(pitch),
+		DirectX::XMConvertToDegrees(yaw),
+		DirectX::XMConvertToDegrees(roll)
+	);
 }
 
 /// <summary>
@@ -141,8 +211,11 @@ void Transform::DecomposeMatrix(
 void Transform::ResolveParent()
 {
 	if (parentUUID == NONE_PARENT_ID)return;
-	GameObject* parent = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(parentUUID);
-	Transform* parentT = parent->GetComponent<Transform>();
+	GameObject* parentObj = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(parentUUID);
+
+	if (!parentObj)return;
+
+	Transform* parentT = parentObj->GetComponent<Transform>();
 	SetParent(parentT,true);
 }
 
