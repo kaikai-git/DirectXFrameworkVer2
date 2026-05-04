@@ -6,39 +6,6 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 2.299999952316284,
-                        "y": 0.0,
-                        "z": -4.5
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "SpritePass": "Default",
-                    "Type": "SpriteRenderer"
-                }
-            ],
-            "Layer": 1,
-            "Name": "s",
-            "Tag": 0,
-            "Uuid": "c1ecae39-7e9e7cab-a4a0238-6e35cbe4"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "ParentUUID": "",
-                    "Position": {
                         "x": -4.099999904632568,
                         "y": 0.0,
                         "z": -33.599998474121094
@@ -99,25 +66,52 @@
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Balloon",
+                    "TexPass": "Balloon",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "b8b21605-66135490-5dacf13f-4ff77906",
+                    "Position": {
+                        "x": -12.300000190734863,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
-            "Name": "model",
+            "Name": "Child",
             "Tag": 0,
-            "Uuid": "bd290c10-6ab72b70-67cec248-57ab15fb"
+            "Uuid": "2d88d08b-a9413b8e-88ce73e2-f39497fc"
         },
         {
             "Active": true,
             "Components": [
                 {
                     "ModelPass": "Cylinder",
-                    "TexPass": "Default",
+                    "TexPass": "Cylinder",
                     "Type": "MeshRenderer"
                 },
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -3.700000047683716,
-                        "y": 5.199999809265137,
-                        "z": -15.699999809265137
+                        "x": 4.099999904632568,
+                        "y": 0.0,
+                        "z": 0.0
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -134,72 +128,9 @@
                 }
             ],
             "Layer": 1,
-            "Name": "model",
+            "Name": "Parent",
             "Tag": 0,
-            "Uuid": "6fdfd742-a5bdf573-fcc1628b-6d6adb47"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "dp",
-            "Tag": 0,
-            "Uuid": "cf7ffa8f-73560a5a-464b9e67-f6c482f8"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "ModelPass": "Cylinder",
-                    "TexPass": "Default",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -3.700000047683716,
-                        "y": -1.2000000476837158,
-                        "z": -1.7000000476837158
-                    },
-                    "Rotation": {
-                        "w": 0.743507981300354,
-                        "x": -0.4133627116680145,
-                        "y": 0.5082011222839355,
-                        "z": 0.13438302278518677
-                    },
-                    "Scale": {
-                        "x": 2.700000047683716,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "",
-            "Tag": 0,
-            "Uuid": "79544713-ba98cc72-582fbc29-6c66349e"
+            "Uuid": "b8b21605-66135490-5dacf13f-4ff77906"
         }
     ]
 }

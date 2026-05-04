@@ -8,7 +8,7 @@
 #include "TestObject.h"
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
-	LoadSceneObj();
+	LoadSceneObj();					//オブジェクト自体のロード
 	AddPendingObjToSceneObj();		//カメラをシーンゲームオブジェクトに追加してウィンドウとバインドする
 	BindCameraWindow(windows);
 }

@@ -110,6 +110,10 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
             //コンポーネントのデバッグ
             for (auto& component : obj->components)
             {
+                ImGui::Dummy(ImVec2(0, 2));
+                ImGui::Separator();
+                ImGui::Dummy(ImVec2(0, 2));
+
                 ImGui::PushID(component.get());     //コンポーネントごとのID
 
                 if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))

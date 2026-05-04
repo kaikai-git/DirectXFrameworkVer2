@@ -9,6 +9,11 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 }
 
 
+void Transform::Start()
+{
+	ResolveParent();
+}
+
 void Transform::Update(float deltaTime)
 {
 
@@ -131,6 +136,17 @@ void Transform::DecomposeMatrix(
 }
 
 /// <summary>
+/// 事前にロードしていたIDを元に親子関係をセット
+/// </summary>
+void Transform::ResolveParent()
+{
+	if (parentUUID == NONE_PARENT_ID)return;
+	GameObject* parent = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(parentUUID);
+	Transform* parentT = parent->GetComponent<Transform>();
+	SetParent(parentT,true);
+}
+
+/// <summary>
 /// コンポーネントのロード
 /// </summary>
 /// <param name="compJson">コンポーネントの情報</param>
@@ -164,7 +180,13 @@ void Transform::LoadComponent(nlohmann::json compJson)
 		localScale.z = scaJson.value("z", 1.0f);
 	}
 
-
+	//親オブジェクトのIDをロード
+	if (compJson.contains("ParentUUID"))
+	{
+		
+		//if (pendingParentUUID.empty()) return;
+		parentUUID = compJson["ParentUUID"];
+	}
 }
 
 /// <summary>
@@ -199,6 +221,7 @@ void Transform::DebugComponent()
 		std::string currentParentName = parent ? parent->mOwner->GetName() : "None";
 		if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
 		{
+			//親がいれば、その親を選択状態にする
 			if (ImGui::Selectable("None", parent == nullptr))
 			{
 				SetParent(nullptr, true);	//Noneを選択した時親を外す

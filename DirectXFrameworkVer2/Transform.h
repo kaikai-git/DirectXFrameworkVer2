@@ -21,10 +21,12 @@ class Transform :public Component
     Matrix worldMatrix;                                  //ワールドでの行列
     Matrix localMatrix;                                  //ローカルでの行列
 
+    const std::string NONE_PARENT_ID = "";
+    std::string parentUUID = NONE_PARENT_ID;                         //親オブジェクトのID
     Transform* parent;                                   //親のTransformコンポ―ネント
     std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
 public:
-
+    void Start()override;
     void Update(float deltaTime)override;
 
     //ローカル座標
@@ -56,7 +58,7 @@ public:
     void SetParent(Transform* parent, bool worldPositionStays);
 
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
-
+    void ResolveParent();       //IDから親子関係をセット
 
     
 
