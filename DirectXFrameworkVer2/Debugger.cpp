@@ -185,6 +185,9 @@ void Debugger::GenerateGameObject()
 
 void Debugger::AddComponentOnGUI(GameObject* gameObject)
 {
+    ImGui::Dummy(ImVec2(0, 4));
+    ImGui::Separator();
+    ImGui::Dummy(ImVec2(0, 4));
     //先頭コンポーネントの名前を取得
     static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
 
@@ -203,7 +206,7 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
         ImGui::EndCombo();
     }
 
-    if (ImGui::Button("Decide AddComponent"))
+    if (ImGui::Button("Add"))
     {
         auto it = ComponentFactory::componentFactories.find(currentSelected);
         if (it != ComponentFactory::componentFactories.end())

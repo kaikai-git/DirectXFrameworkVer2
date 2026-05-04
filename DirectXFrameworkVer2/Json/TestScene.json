@@ -4,6 +4,7 @@
             "Active": true,
             "Components": [
                 {
+                    "ParentUUID": "",
                     "Position": {
                         "x": 2.299999952316284,
                         "y": 0.0,
@@ -36,10 +37,11 @@
             "Active": true,
             "Components": [
                 {
+                    "ParentUUID": "",
                     "Position": {
                         "x": -4.099999904632568,
                         "y": 0.0,
-                        "z": -10.0
+                        "z": -33.599998474121094
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -67,6 +69,7 @@
             "Active": true,
             "Components": [
                 {
+                    "ParentUUID": "",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -110,6 +113,7 @@
                     "Type": "MeshRenderer"
                 },
                 {
+                    "ParentUUID": "",
                     "Position": {
                         "x": -3.700000047683716,
                         "y": 5.199999809265137,
@@ -136,6 +140,28 @@
         },
         {
             "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
             "Layer": 1,
             "Name": "dp",
             "Tag": 0,
@@ -150,6 +176,7 @@
                     "Type": "MeshRenderer"
                 },
                 {
+                    "ParentUUID": "",
                     "Position": {
                         "x": -3.700000047683716,
                         "y": -1.2000000476837158,

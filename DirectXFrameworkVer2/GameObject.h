@@ -97,7 +97,7 @@ public:
     {
         auto gameObj = std::make_unique<GameObject>();
         GameObject* ptr = gameObj.get();
-        ptr->gameObjName = _gameObjName;
+        if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
         //シーンの待機リストに追加
         SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
