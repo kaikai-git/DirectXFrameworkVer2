@@ -305,7 +305,7 @@ nlohmann::json Transform::SaveComponent()
 	compJson["Scale"] = { {"x", localScale.x}, {"y", localScale.y}, {"z", localScale.z} };
 
 	//e‚ÌUUID‚ð•Û‘¶
-	compJson["ParentUUID"] = parent ? parent->mOwner->GetUUID() : "";
+	compJson["ParentUUID"] = parent ? parent->mOwner->GetUUID() : NONE_PARENT_ID;
 
 	return compJson;
 }

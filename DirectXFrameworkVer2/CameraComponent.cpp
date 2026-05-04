@@ -40,11 +40,16 @@ void CameraComponent::Draw(Renderer* renderere)
 void CameraComponent::SetCamera(Renderer* renderere)
 {
 	// ÉrÉÖÅ[ïœä∑å„óÒçÏê¨
-	Vector3 up = Vector3(0.0f, 1.0f, 0.0f);
 	Vector3 pos = camTransform ? camTransform->GetLocalPosition():Vector3(0.0f, 0.0f, -10.0f);
-	Vector3 forward = Vector3(0.0f, 0.0f, 1.0f);
-	Vector3 target = pos + forward;
 
+	//ÉJÉÅÉâÇÃâÒì]ÇîΩâf
+	Quaternion camRot = camTransform ? camTransform->GetLocalRotation() : Quaternion::Identity;
+	Matrix rotMatrix = Matrix::CreateFromQuaternion(camRot);
+
+	Vector3 forward = Vector3::TransformNormal(Vector3(0.0f, 0.0f, 1.0f), rotMatrix);
+	Vector3 up = Vector3::TransformNormal(Vector3(0.0f, 1.0f, 0.0f), rotMatrix);
+
+	Vector3 target = pos + forward;
 
 	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //ç∂éËån
 
