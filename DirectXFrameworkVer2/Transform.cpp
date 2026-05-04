@@ -35,7 +35,7 @@ void Transform::Update(float deltaTime)
 }
 
 
-void Transform::SetLocalPosition(Vector3 pos)
+void Transform::SetLocalPosition(const Vector3& pos)
 {
 	SetLocalPosition(pos.x, pos.y, pos.z);
 }
@@ -48,7 +48,7 @@ void Transform::SetLocalPosition(float x, float y, float z)
 
 }
 
-void Transform::SetLocalRotation(Vector3 rotate)
+void Transform::SetLocalRotation(const Vector3& rotate)
 {
 	SetLocalRotation(rotate.x, rotate.y, rotate.z);
 }
@@ -62,7 +62,7 @@ void Transform::SetLocalRotation(float x, float y, float z)
 	localRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
 }
 
-void Transform::SetLocalScale(Vector3 scale)
+void Transform::SetLocalScale(const Vector3& scale)
 {
 	SetLocalScale(scale.x, scale.y, scale.z);
 
@@ -97,6 +97,10 @@ void Transform::SetParent(Transform* _parent)
 void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 {
 	if (parent == _parent)return;
+
+	//親にするオブジェクトがすでに自分の子供か確認（循環になるの阻止）
+	if (SearchParent(_parent))return;
+
 	//親を変える前にワールド行列を保存
 	Matrix oldWorldMatrix = GetWolrdMatrix();
 
@@ -136,6 +140,27 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 		Matrix newLocal = oldWorldMatrix * parent->GetWolrdMatrix().Invert();
 		DecomposeMatrix(newLocal, localScale, localRotation, localPosition);
 	}
+}
+
+/// <summary>
+/// 
+/// </summary>
+/// <param name="_parent"></param>
+/// <returns>自分の子供ならtrue</returns>
+bool Transform::SearchParent(Transform* _parent)
+{
+	Transform* check = _parent;
+	while (check != nullptr)
+	{
+		if (check == this)
+		{
+			return true;
+		}
+		check = check->parent;
+	}
+
+	return false;
+
 }
 
 /// <summary>
@@ -181,8 +206,8 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 	float m22 = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
 
 	float pitch = asinf(-m12);		//x軸の角度
-	float yaw;
-	float roll;
+	float yaw;						//y軸の角度
+	float roll;						//z軸の角度
 
 	if (fabsf(cosf(pitch)) > 0.0001f)
 	{
@@ -223,7 +248,7 @@ void Transform::ResolveParent()
 /// コンポーネントのロード
 /// </summary>
 /// <param name="compJson">コンポーネントの情報</param>
-void Transform::LoadComponent(nlohmann::json compJson)
+void Transform::LoadComponent(const nlohmann::json& compJson)
 {
 	// Position のロード
 	if (compJson.contains("Position"))
@@ -301,12 +326,16 @@ void Transform::DebugComponent()
 			}
 
 			auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+
 			for (auto* obj : objects)
 			{
 				if (obj == mOwner) continue;	//自分のオブジェクトは除外
 
 				Transform* t = obj->GetComponent<Transform>();
-				if (!t) continue;				//Transformコンポーネントが無いものは除外
+				if (!t) continue;
+
+				// 自分の子孫なら除外（循環参照防止）
+				if (SearchParent(t))continue;
 
 				bool isSelected = (parent == t);
 				if (ImGui::Selectable(obj->GetName().c_str(), isSelected))	//親オブジェクトはハイライト表示

@@ -16,6 +16,6 @@ public:
 	void SetCamera(Renderer* renderere);
 
 	nlohmann::json SaveComponent() override;
-	void LoadComponent(nlohmann::json compJson) override;
+	//void LoadComponent(const nlohmann::json& compJson) override;
 };
 

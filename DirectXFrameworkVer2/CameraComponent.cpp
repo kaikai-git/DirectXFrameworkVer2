@@ -73,7 +73,7 @@ nlohmann::json CameraComponent::SaveComponent()
 	return compJson;
 }
 
-void CameraComponent::LoadComponent(nlohmann::json compJson)
-{
-	
-}
+//void CameraComponent::LoadComponent(nlohmann::json compJson)
+//{
+//	
+//}

@@ -131,7 +131,7 @@ void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
 
 
 
-void MeshRenderer::LoadComponent(nlohmann::json compJson)
+void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("ModelPass"))
 	{

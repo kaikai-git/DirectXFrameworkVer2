@@ -31,17 +31,17 @@ public:
 
     //ローカル座標
     Vector3 GetLocalPosition()const { return localPosition; }
-    void SetLocalPosition(Vector3 pos);
+    void SetLocalPosition(const Vector3& pos);
     void SetLocalPosition(float x,float y,float z);
 
     //ローカル回転
     Quaternion GetLocalRotation()const { return localRotation; }
-    void SetLocalRotation(Vector3 scale);
+    void SetLocalRotation(const Vector3& scale);
     void SetLocalRotation(float x, float y, float z);
 
     //ローカルスケーリング
     Vector3 GetLocalScale()const { return localScale; }
-    void SetLocalScale(Vector3 scale);
+    void SetLocalScale(const Vector3& scale);
     void SetLocalScale(float x, float y, float z);
 
 
@@ -57,13 +57,15 @@ public:
     void SetParent(Transform* parent);
     void SetParent(Transform* parent, bool worldPositionStays);
 
+    bool SearchParent(Transform* _parent);
+
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
     Vector3 QuaternionToEuler(const Quaternion& q);
     void ResolveParent();       //IDから親子関係をセット
 
     
 
-    void LoadComponent(nlohmann::json compJson)override;       //コンポーネント情報の読み込み
+    void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     Transform(GameObject* owner, const int& updateOrder = 1);
 

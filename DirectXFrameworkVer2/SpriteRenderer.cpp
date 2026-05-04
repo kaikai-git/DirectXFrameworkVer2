@@ -137,7 +137,7 @@ void SpriteRenderer::SetSprite(const std::string& spriteKey)
 /// コンポーネントのロード
 /// </summary>
 /// <param name="compJson">コンポーネントの情報</param>
-void SpriteRenderer::LoadComponent(nlohmann::json compJson)
+void SpriteRenderer::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("SpritePass"))
 	{

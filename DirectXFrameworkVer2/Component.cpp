@@ -63,6 +63,6 @@ nlohmann::json Component::SaveComponent()
 	return compJson; 
 }
 
-void Component::LoadComponent(nlohmann::json compJson)
+void Component::LoadComponent(const nlohmann::json& compJson)
 {
 }

@@ -48,7 +48,7 @@ public:
     void SetSprite();
     void SetSprite(const std::string& filepath);
 
-    void LoadComponent(nlohmann::json compJson)override;       //コンポーネント情報の読み込み
+    void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
 };

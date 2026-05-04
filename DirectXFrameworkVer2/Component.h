@@ -35,7 +35,7 @@ public:
 	virtual void DebugComponent();
 
 	virtual nlohmann::json SaveComponent();	//コンポーネントの情報を保存 継承先でオーバーライドして保存内容を追加する
-	virtual void LoadComponent(nlohmann::json compJson);
+	virtual void LoadComponent(const nlohmann::json& compJson);
 
 	int GetUpdateOrder() const { return mUpdateOrder; }
 
