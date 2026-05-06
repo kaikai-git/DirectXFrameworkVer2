@@ -19,6 +19,8 @@ Debugger::~Debugger()
     }
 }
 
+
+
 void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context)
 {
     if (isInitialized)
@@ -90,55 +92,36 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
         return;
     }
 
+    ShowHierarchy(m_Objects);
+    ShowInspector();
+
+   
+
+    
+}
+
+/// <summary>
+/// ヒエラルキーの表示
+/// </summary>
+/// <param name="objects"></param>
+void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
+{
     // ImGui ウィンドウ
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Object Lists");
+    ImGui::Begin("Hierarchy");
 
 
-    //各オブジェクトの基礎情報とコンポーネントを表示
-    for (size_t i = 0; i < m_Objects.size(); ++i)
+    / for (auto& obj : m_Objects)
     {
-        GameObject* obj = m_Objects[i];
-        std::string nodeName = obj->GetName();
-
-
-        ImGui::PushID((void*)obj);
-
-        if (ImGui::TreeNode(nodeName.c_str()))
+        // 親を持たないオブジェクトだけトップレベルに表示
+        if (obj->GetParent() == nullptr)
         {
-            
-            //ゲームオブジェクトのデバッグ
-            obj->DebugGameObject();
-
-            //コンポーネントのデバッグ
-            for (auto& component : obj->components)
-            {
-                ImGui::Dummy(ImVec2(0, 2));
-                ImGui::Separator();
-                ImGui::Dummy(ImVec2(0, 2));
-
-                ImGui::PushID(component.get());     //コンポーネントごとのID
-
-                if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))
-                {
-                    component->DebugComponent();
-                }
-
-                ImGui::PopID();
-
-            }
-
-
-            //コンポーネントの追加選択プルダウン
-            AddComponentOnGUI(obj);
-           
-            ImGui::Separator();
-            ImGui::TreePop();
+            DrawObjectTree(obj);
         }
-        ImGui::PopID();
-
     }
+
+    ImGui::Separator();
 
     //ゲームオブジェクトをGUIで動的生成
     GenerateGameObject();
@@ -146,11 +129,97 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
     //ゲームオブジェクトセーブ
     if (ImGui::Button("Save GameObject"))
     {
-		SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
+        SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
 
     ImGui::End();
 }
+
+
+void Debugger::DrawObjectTree(GameObject* obj)
+{
+    auto& children = obj->GetChildren();
+
+    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
+
+    // 選択中のオブジェクトを強調表示
+    if (selectedObject == obj)
+        flags |= ImGuiTreeNodeFlags_Selected;
+
+    // 子がいない場合はリーフノード
+    if (children.empty())
+        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+    ImGui::PushID((void*)obj);
+
+    bool isOpen = ImGui::TreeNodeEx(obj->GetName().c_str(), flags);
+
+    // クリックで選択
+    if (ImGui::IsItemClicked())
+    {
+        selectedObject = obj;
+    }
+
+    if (isOpen && !children.empty())
+    {
+        for (auto& child : children)
+        {
+            DrawObjectTree(child);
+        }
+        ImGui::TreePop();
+    }
+
+    ImGui::PopID();
+}
+
+
+/// <summary>
+/// インスペクターを表示
+/// </summary>
+void Debugger::ShowInspector()
+{
+    ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Inspector");
+
+    if (selectedObject == nullptr)
+    {
+        ImGui::Text("No object selected");
+        ImGui::End();
+        return;
+    }
+
+    // オブジェクト名表示
+    ImGui::Text("Name: %s", selectedObject->GetName().c_str());
+    ImGui::Separator();
+
+    // ゲームオブジェクトのデバッグ
+    selectedObject->DebugGameObject();
+
+    // コンポーネントのデバッグ
+    for (auto& component : selectedObject->components)
+    {
+        ImGui::Dummy(ImVec2(0, 2));
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0, 2));
+
+        ImGui::PushID(component.get());
+
+        if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))
+        {
+            component->DebugComponent();
+        }
+
+        ImGui::PopID();
+    }
+
+    // コンポーネント追加
+    ImGui::Separator();
+    AddComponentOnGUI(selectedObject);
+
+    ImGui::End();
+}
+
 
 void Debugger::ShowCurrentSceneName()
 {

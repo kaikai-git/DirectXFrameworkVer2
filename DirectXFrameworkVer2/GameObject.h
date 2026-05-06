@@ -15,6 +15,7 @@ class GameObject
 {
 private:
     GameObject* mParent = nullptr;                                      //親オブジェクト
+    std::vector<GameObject*> children;      //子オブジェクトリスト
     std::string uuid;   //一意なID
     bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
@@ -141,5 +142,9 @@ public:
     //セーブとロード
     nlohmann::json SaveGameObject();
     void LoadGameObject(const nlohmann::json& inJson);
+
+    //親子関連
+    GameObject* GetParent() const { return mParent; }
+    const std::vector<GameObject*>& GetChildren() const { return children; }
 };
 

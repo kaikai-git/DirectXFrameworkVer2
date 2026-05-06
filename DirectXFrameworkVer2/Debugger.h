@@ -46,5 +46,10 @@ private:
 
     // 初期化しているかどうかのフラグ
     bool isInitialized;
+
+    GameObject* selectedObject = nullptr; // 選択中のオブジェクト
+    void ShowHierarchy(const std::vector<GameObject*>& objects);
+    void ShowInspector();
+    void DrawObjectTree(GameObject* obj); // 再帰関数
 };
 
