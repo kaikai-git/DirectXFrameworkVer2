@@ -1,6 +1,7 @@
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "Debugger.h"
 
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
@@ -30,37 +31,37 @@ void BoxCollider::Start()
 
 
 
-    m_Vertices.resize(8);
+    vertices.resize(8);
 
     // 上面(+y)
-    m_Vertices[0].position = frontTopLeft;
-    m_Vertices[1].position = frontTopRight;
-    m_Vertices[2].position = frontBottomLeft;
-    m_Vertices[3].position = frontBottomRight;
+    vertices[0].position = frontTopLeft;
+    vertices[1].position = frontTopRight;
+    vertices[2].position = frontBottomLeft;
+    vertices[3].position = frontBottomRight;
 
     // 下面(-y)
-    m_Vertices[4].position = backTopLeft;
-    m_Vertices[5].position = backTopRight;
-    m_Vertices[6].position = backBottomLeft;
-    m_Vertices[7].position = backBottomRight;
+    vertices[4].position = backTopLeft;
+    vertices[5].position = backTopRight;
+    vertices[6].position = backBottomLeft;
+    vertices[7].position = backBottomRight;
 
     //緑色
-    m_Vertices[0].color = Color(0, 1, 0, 1);
-    m_Vertices[1].color = Color(0, 1, 0, 1);
-    m_Vertices[2].color = Color(0, 1, 0, 1);
-    m_Vertices[3].color = Color(0, 1, 0, 1);
-    m_Vertices[4].color = Color(0, 1, 0, 1);
-    m_Vertices[5].color = Color(0, 1, 0, 1);
-    m_Vertices[6].color = Color(0, 1, 0, 1);
-    m_Vertices[7].color = Color(0, 1, 0, 1);
+    vertices[0].color = Color(0, 1, 0, 1);
+    vertices[1].color = Color(0, 1, 0, 1);
+    vertices[2].color = Color(0, 1, 0, 1);
+    vertices[3].color = Color(0, 1, 0, 1);
+    vertices[4].color = Color(0, 1, 0, 1);
+    vertices[5].color = Color(0, 1, 0, 1);
+    vertices[6].color = Color(0, 1, 0, 1);
+    vertices[7].color = Color(0, 1, 0, 1);
 
     // 頂点バッファ生成
-    m_VertexBuffer.Create(m_Vertices);
+    vertexBuffer.Create(vertices);
 
     // インデックデータ
-    m_Indices.resize(24);
+    indices.resize(24);
 
-    m_Indices =
+    indices =
     {
         // --- 前面 ---
         0, 1,
@@ -82,10 +83,10 @@ void BoxCollider::Start()
     };
 
     // インデックスバッファ生成
-    m_IndexBuffer.Create(m_Indices);
+    indexBuffer.Create(indices);
 
     // シェーダオブジェクト生成
-    m_Shader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::MODEL);
+    shader.Create("VertexShader.hlsl", "PixelShader.hlsl", InputElementType::MODEL);
 
 }
 
@@ -95,9 +96,9 @@ void BoxCollider::Update(float deltaTime)
 
 void BoxCollider::Draw(Renderer* renderer)
 {
-   /* if (!isDrawDebug) return;
+    if (!isDrawDebug) return;
     if (!isEnabled)return;
-    if (!Debugger::GetInstance().isDebug)return;*/
+    if (!Debugger::GetInstance().isDebug)return;
 
     // Transform コンポーネントを取得
     Transform* transform = mOwner->GetComponent<Transform>();
@@ -115,18 +116,137 @@ void BoxCollider::Draw(Renderer* renderer)
     // トポロジーをセット（プリミティブタイプ）
     devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
-    m_Shader.SetGPU();
-    m_VertexBuffer.SetGPU();
-    m_IndexBuffer.SetGPU();
+    shader.SetGPU();
+    vertexBuffer.SetGPU();
+    indexBuffer.SetGPU();
 
     devicecontext->DrawIndexed(
-        (UINT)m_Indices.size(),	// 描画するインデックス数
+        (UINT)indices.size(),	// 描画するインデックス数
         0,					// 最初のインデックスバッファの位置
         0);
     //Renderer::SetWireframe(false);
 }
 
-//bool BoxCollider::Intersects(Collider* other)
-//{
-//	return false;
-//}
+void BoxCollider::SetSize(float x, float y, float z)
+{
+    size.x = x;
+    size.y = y;
+    size.z = z;
+    UpdateVertexData();
+}
+
+void BoxCollider::SetCenter(float x, float y, float z)
+{
+    center.x = x;
+    center.y = y;
+    center.z = z;
+    UpdateVertexData();
+}
+
+/// <summary>
+/// デバッグ用メッシュの頂点の更新（センターやサイズを変えたとき用）
+/// </summary>
+void BoxCollider::UpdateVertexData()
+{
+    Transform* transform = mOwner->GetComponent<Transform>();
+    Vector3 half = GetSize() / 2;//当たり判定各軸の半径
+    Vector3 center = GetCenter();
+
+    vertices.resize(8);
+
+    // ローカル空間で生成する（pos を使わない）
+    vertices[0].position = Vector3(center.x - half.x, center.y + half.y, center.z - half.z);  //左上奥
+    vertices[1].position = Vector3(center.x + half.x, center.y + half.y, center.z - half.z);  //右上奥
+    vertices[2].position = Vector3(center.x - half.x, center.y - half.y, center.z - half.z);  //左下奥
+    vertices[3].position = Vector3(center.x + half.x, center.y - half.y, center.z - half.z);  //右下奥
+    vertices[4].position = Vector3(center.x - half.x, center.y + half.y, center.z + half.z);  //左上手前
+    vertices[5].position = Vector3(center.x + half.x, center.y + half.y, center.z + half.z);  //右上手前
+    vertices[6].position = Vector3(center.x - half.x, center.y - half.y, center.z + half.z);  //左下手前
+    vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //右下手前
+
+    vertexBuffer.Create(vertices);
+}
+
+
+void BoxCollider::LoadComponent(const nlohmann::json& compJson)
+{
+    //コライダーサイズ
+    if (compJson.contains("Size"))
+    {
+        auto& sizeJson = compJson["Size"];
+        size.x = sizeJson.value("x", 1.0f);
+        size.y = sizeJson.value("y", 1.0f);
+        size.z = sizeJson.value("z", 1.0f);
+    }
+    //コライダーセンター
+    if (compJson.contains("Center"))
+    {
+        auto& centerJson = compJson["Center"];
+        center.x = centerJson.value("x", 0.0f);
+        center.y = centerJson.value("y", 0.0f);
+        center.z = centerJson.value("z", 0.0f);
+    }
+
+    //コライダーの描画
+    if (compJson.contains("DrawCollider"))
+    {
+        this->SetDrawCollider(compJson["DrawCollider"].get<bool>());
+    }
+}
+
+
+
+nlohmann::json BoxCollider::SaveComponent()
+{
+    nlohmann::json compJson;
+    compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+
+    // コライダーのサイズ
+    compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
+
+    // コライダーのセンターオフセット
+    compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
+
+    // コライダーを描画するか
+    compJson["DrawCollider"] = this->GetDrawCollider();
+
+
+    return compJson;
+}
+
+void BoxCollider::DebugComponent()
+{
+
+    //コライダーサイズの変更
+    {
+        float size[3] = { this->GetSize().x, this->GetSize().y, this->GetSize().z };
+
+        if (ImGui::DragFloat3("Size##", size, 0.1f))
+        {
+            this->SetSize(size[0], size[1], size[2]);
+
+        }
+    }
+   
+
+    //センター位置の変更
+    {
+        float center[3] = { this->GetCenter().x, this->GetCenter().y, this->GetCenter().z };
+
+        if (ImGui::DragFloat3("Center##", center, 0.1f))
+        {
+            this->SetCenter(center[0], center[1], center[2]);
+
+        }
+    }
+
+    std::string checkboxLabel = "Draw Collider##";
+    bool isDrawDebug = this->GetDrawCollider();
+    if (ImGui::Checkbox(checkboxLabel.c_str(), &isDrawDebug))
+    {
+        this->SetDrawCollider(isDrawDebug);
+    }
+
+    
+}
+

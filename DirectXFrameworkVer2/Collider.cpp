@@ -10,6 +10,7 @@ void Collider::Start()
 {
 }
 
+
 void Collider::Update(float deltaTime)
 {
 
@@ -19,16 +20,26 @@ void Collider::Draw(Renderer* renderer)
 {
 }
 
+
+
+
 void Collider::LoadComponent(const nlohmann::json& compJson)
 {
 }
 
+
+
 nlohmann::json Collider::SaveComponent()
 {
-	return nlohmann::json();
+	nlohmann::json compJson;
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+
+
+	return compJson;
 }
 
 void Collider::DebugComponent()
 {
-
+	
+	
 }

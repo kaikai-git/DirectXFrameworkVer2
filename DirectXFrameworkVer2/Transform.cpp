@@ -382,7 +382,6 @@ void Transform::DebugComponent()
 			this->SetLocalScale(scale[0], scale[1], scale[2]);
 		}
 
-		ImGui::Separator();
 
 	}
 }

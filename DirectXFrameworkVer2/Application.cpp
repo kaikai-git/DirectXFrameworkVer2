@@ -28,8 +28,8 @@ bool Application::InitApp()
     windowManagers.push_back(&windowManager);    //ƒŠƒXƒg‚É’Ç‰Á
 
     WindowDesc windowDesc2;
-    windowDesc2.width = 600;
-    windowDesc2.height = 600;
+    windowDesc2.width = 900;
+    windowDesc2.height = 900;
     windowDesc2.title = "test2";
     windowDesc2.resizable = true;
 

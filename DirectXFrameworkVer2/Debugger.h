@@ -37,6 +37,7 @@ public:
     void AddComponentOnGUI(GameObject* gameObject );
 
     void DebugDrawRay();
+    bool isDebug = true;
 
 
 private:

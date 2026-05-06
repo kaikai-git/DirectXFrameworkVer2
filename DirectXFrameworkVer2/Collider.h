@@ -11,6 +11,7 @@ private:
 
 
 protected:
+	bool isDrawDebug = true;	//コライダー描画
 
 
 public:
@@ -25,8 +26,8 @@ public:
 	void Update(float deltaTime)override;
 	void Draw(Renderer* renderer)override;
 
-	//virtual ColliderShape GetShape() const = 0;
-	//virtual bool Intersects(Collider* other) = 0;
+	bool GetDrawCollider()const { return isDrawDebug; }
+	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }
 
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存

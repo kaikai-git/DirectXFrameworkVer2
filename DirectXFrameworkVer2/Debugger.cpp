@@ -50,6 +50,9 @@ void Debugger::BeginFrame()
         return;
     }
 
+    if (!isDebug)return;
+
+
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
@@ -72,6 +75,7 @@ void Debugger::EndFrame()
     {
         return;
     }
+    if (!isDebug)return;
 
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());

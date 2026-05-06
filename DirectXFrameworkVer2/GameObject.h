@@ -57,6 +57,13 @@ public:
          }
 
          components.insert(iter, std::move(comp));
+         
+         //動的なコンポーネント生成時の処理（起動してるオブジェクトはStartとAwake通らないため
+         if (isStarted)
+         {
+             compPtr->Awake();   // 自己初期化
+             compPtr->Start();   // 他コンポーネントとの連携
+         }
 
          return compPtr;
      }
