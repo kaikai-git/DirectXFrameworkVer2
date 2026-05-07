@@ -5,6 +5,7 @@
 #include <string>
 #include "ComponentFactory.h"
 #include "DebugInput.h"
+#include <iostream>
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -112,9 +113,9 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     ImGui::Begin("Hierarchy");
 
 
-    / for (auto& obj : m_Objects)
+    for (auto& obj : objects)
     {
-        // 親を持たないオブジェクトだけトップレベルに表示
+		// 親があるオブジェクトは子として再起描画するため、親がないオブジェクトのみを描画する
         if (obj->GetParent() == nullptr)
         {
             DrawObjectTree(obj);
@@ -138,7 +139,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 
 void Debugger::DrawObjectTree(GameObject* obj)
 {
-    auto& children = obj->GetChildren();
+    const auto& children = obj->GetChildren();
 
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
 
@@ -146,11 +147,11 @@ void Debugger::DrawObjectTree(GameObject* obj)
     if (selectedObject == obj)
         flags |= ImGuiTreeNodeFlags_Selected;
 
-    // 子がいない場合はリーフノード
+    // 子がいないのは末端ノード（矢印を表示しない）
     if (children.empty())
         flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-    ImGui::PushID((void*)obj);
+    ImGui::PushID((void*)obj);// 同名オブジェクトが複数いてもIDを区別する
 
     bool isOpen = ImGui::TreeNodeEx(obj->GetName().c_str(), flags);
 

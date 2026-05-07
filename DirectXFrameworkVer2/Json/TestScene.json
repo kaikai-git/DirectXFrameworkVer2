@@ -73,7 +73,7 @@
                     "Type": "MeshRenderer"
                 },
                 {
-                    "ParentUUID": "b8b21605-66135490-5dacf13f-4ff77906",
+                    "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -145,6 +145,54 @@
             "Name": "Parent",
             "Tag": 0,
             "Uuid": "b8b21605-66135490-5dacf13f-4ff77906"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Cylinder",
+                    "TexPass": "Cylinder",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 14.300000190734863,
+                        "y": -1.0,
+                        "z": -0.5
+                    },
+                    "Rotation": {
+                        "w": 0.9550199508666992,
+                        "x": -5.328899543854959e-10,
+                        "y": -1.9818373608870843e-09,
+                        "z": -0.29654157161712646
+                    },
+                    "Scale": {
+                        "x": 0.9999998807907104,
+                        "y": 0.9999998807907104,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 3.0999999046325684,
+                        "y": -2.799999952316284,
+                        "z": 6.699999809265137
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Parent2",
+            "Tag": 0,
+            "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
         }
     ]
 }

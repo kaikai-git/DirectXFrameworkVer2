@@ -104,6 +104,14 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 	//親を変える前にワールド行列を保存
 	Matrix oldWorldMatrix = GetWolrdMatrix();
 
+	//旧親のchildrenリストから自分を削除
+	if (parent)
+	{
+		parent->children.erase(std::remove(parent->children.begin(), parent->children.end(), this),
+			parent->children.end()
+		);
+	}
+
 	//親を解除処理
 	if (_parent == nullptr)
 	{
@@ -116,13 +124,7 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 	}
 
 
-	//旧親のchildrenリストから自分を削除
-	if (parent)
-	{
-		parent->children.erase(std::remove(parent->children.begin(), parent->children.end(), this),
-			parent->children.end()
-		);
-	}
+	
 
 	//新しい親をセット
 	parent = _parent;

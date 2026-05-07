@@ -2,6 +2,7 @@
 #include "Component.h"
 #include "ComponentFactory.h"
 #include <random>
+#include "Transform.h"
 
 
 /// <summary>
@@ -45,12 +46,15 @@ bool GameObject::GetActive() const
 
 	}
 
-	if (mParent)
+	//親オブジェクトが非アクティブなら自分も非アクティブ
+	if (Transform* t = GetComponent<Transform>())
 	{
-
-		return mParent->GetActive();
-
+		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
+		{
+			return parentTransform->GetOwner()->GetActive();
+		}
 	}
+		
 
 	return true;
 }
@@ -124,6 +128,38 @@ void GameObject::DrawComponents(Renderer* renderer)
 void GameObject::Destroy()
 {
 	isDead = true;
+}
+
+// GameObject.h
+std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
+{
+	std::vector<GameObject*> result;
+	if (Transform* t = GetComponent<Transform>())
+	{
+		for (Transform* child : t->GetChildren())
+		{
+			result.push_back(child->GetOwner());
+		}
+	}
+		
+	return result;
+}
+
+/// <summary>
+/// Transformコンポーネントから親オブジェクトを取得
+/// </summary>
+/// <returns></returns>
+GameObject* GameObject::GetParent() const  
+{
+	if (Transform* t = GetComponent<Transform>())
+	{
+		if (Transform* parent = t->GetParent())
+		{
+			return parent->GetOwner();
+		}
+	}
+
+	return nullptr;
 }
 
 void GameObject::DebugGameObject()

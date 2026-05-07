@@ -14,8 +14,6 @@
 class GameObject
 {
 private:
-    GameObject* mParent = nullptr;                                      //親オブジェクト
-    std::vector<GameObject*> children;      //子オブジェクトリスト
     std::string uuid;   //一意なID
     bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
@@ -72,7 +70,7 @@ public:
 
      void RemoveComponent(std::unique_ptr<Component> component);
 
-    template<typename T> T* GetComponent()
+    template<typename T> T* GetComponent()const
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
@@ -133,6 +131,8 @@ public:
     bool GetIsDestroy()const { return isDead; }
     bool GetIsStarted()const { return isStarted; }
 
+    std::vector<GameObject*> GetChildren() const;
+
     //ImGUIデバッグ用
     void DebugGameObject();
     //レイヤー
@@ -144,7 +144,6 @@ public:
     void LoadGameObject(const nlohmann::json& inJson);
 
     //親子関連
-    GameObject* GetParent() const { return mParent; }
-    const std::vector<GameObject*>& GetChildren() const { return children; }
+    GameObject* GetParent() const;
 };
 

@@ -23,7 +23,7 @@ class Transform :public Component
 
     const std::string NONE_PARENT_ID = "";
     std::string parentUUID = NONE_PARENT_ID;                         //親オブジェクトのID
-    Transform* parent;                                   //親のTransformコンポ―ネント
+    Transform* parent = nullptr;                                    //親のTransformコンポ―ネント
     std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
 public:
     void Start()override;
@@ -57,8 +57,10 @@ public:
     //親子セット
     void SetParent(Transform* parent);
     void SetParent(Transform* parent, bool worldPositionStays);
-
+	Transform* GetParent()const { return parent; }
     bool SearchParent(Transform* _parent);
+
+    const std::vector<Transform*>& GetChildren() const { return children; }
 
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
     Vector3 QuaternionToEuler(const Quaternion& q);
