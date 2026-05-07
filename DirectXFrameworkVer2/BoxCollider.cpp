@@ -12,10 +12,10 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 void BoxCollider::Start()
 {
+    //デバッグ用メッシュの作成
     Transform* transform = mOwner->GetComponent<Transform>();
 
     Vector3 pos = transform->GetLocalPosition();
-
 
     Vector3 half = GetSize() / 2;   //当たり判定各軸の半径
 
@@ -165,6 +165,38 @@ void BoxCollider::UpdateVertexData()
     vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //右下手前
 
     vertexBuffer.Create(vertices);
+}
+
+/// <summary>
+/// AABBの当たり判定
+/// </summary>
+void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
+{
+    //判定チェックに使う自分側の値取得
+    float minThisX = GetCenter().x - GetSize().x;
+    float minThisY = GetCenter().y - GetSize().y;
+    float minThisZ = GetCenter().z - GetSize().z;
+    float maxThisX = GetCenter().x + GetSize().x;
+    float maxThisY = GetCenter().y + GetSize().y;
+    float maxThisZ = GetCenter().z + GetSize().z;
+
+    //判定チェックに使う相手側の値取得
+    float minTargetX = targetBC->GetCenter().x - targetBC->GetSize().x;
+    float minTargetY = targetBC->GetCenter().y - targetBC->GetSize().y;
+    float minTargetZ = targetBC->GetCenter().z - targetBC->GetSize().z;
+    float maxTargetX = targetBC->GetCenter().x + targetBC->GetSize().x;
+    float maxTargetY = targetBC->GetCenter().y + targetBC->GetSize().y;
+    float maxTargetZ = targetBC->GetCenter().z + targetBC->GetSize().z;
+
+    bool hitXAxis = ((minThisX <= maxTargetX) && (maxThisX >= minTargetX));
+    bool hitYAxis = ((minThisY <= maxTargetY) && (maxThisY >= minTargetY));
+    bool hitZAxis = ((minThisZ <= maxTargetZ) && (maxThisZ >= minTargetZ));
+
+    if (hitXAxis && hitYAxis && hitZAxis)
+    {
+        std::cout << "Hit" << std::endl;
+    }
+
 }
 
 

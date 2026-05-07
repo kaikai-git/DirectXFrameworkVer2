@@ -128,6 +128,18 @@ void GameObject::DrawComponents(Renderer* renderer)
 void GameObject::Destroy()
 {
 	isDead = true;
+	// Transformから親子関係を切る
+	if (Transform* t = GetComponent<Transform>())
+	{
+		// 親のchildrenリストから自分を削除
+		t->SetParent(nullptr, false);
+
+		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
+		for (Transform* child : t->GetChildren())
+		{
+			child->SetParent(nullptr, false);
+		}
+	}
 }
 
 // GameObject.h

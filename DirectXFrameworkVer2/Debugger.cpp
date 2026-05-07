@@ -183,6 +183,11 @@ void Debugger::ShowInspector()
     ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("Inspector");
 
+    if (selectedObject != nullptr && selectedObject->GetIsDestroy())
+    {
+        selectedObject = nullptr;
+    }
+
     if (selectedObject == nullptr)
     {
         ImGui::Text("No object selected");
