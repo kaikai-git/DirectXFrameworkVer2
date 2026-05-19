@@ -6,6 +6,9 @@
 #include "ComponentFactory.h"
 #include "DebugInput.h"
 #include <iostream>
+#include "ImGuizmo.h"
+
+
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -59,6 +62,11 @@ void Debugger::BeginFrame()
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
+    ImGuizmo::BeginFrame();
+
+
+
+
 
     //Ctrl + s‚ÅƒV[ƒ“î•ñ•Û‘¶
     if (DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))

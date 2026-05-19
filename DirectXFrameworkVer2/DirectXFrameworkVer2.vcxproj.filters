@@ -74,6 +74,9 @@
     <Filter Include="Component\Common\Collider">
       <UniqueIdentifier>{bac8b11d-462c-4436-aa3f-a809a6f7ebc9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\ImGuizmo">
+      <UniqueIdentifier>{afdab47e-0943-4f0d-9995-3ef8dc92e07c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="WindowManager.cpp">
@@ -192,6 +195,9 @@
     </ClCompile>
     <ClCompile Include="BoxCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
+    </ClCompile>
+    <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
+      <Filter>System\ImGuizmo</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -338,6 +344,9 @@
     </ClInclude>
     <ClInclude Include="BoxCollider.h">
       <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="..\imguizmo\ImGuizmo.h">
+      <Filter>System\ImGuizmo</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
