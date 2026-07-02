@@ -7,6 +7,7 @@
 #include "imgui_impl_win32.h"
 #include "imgui_impl_dx11.h"
 #include <vector>
+#include "Transform.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -37,6 +38,7 @@ public:
     void AddComponentOnGUI(GameObject* gameObject );
 
     void DebugDrawRay();
+    void DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix);
     bool isDebug = true;
 
 

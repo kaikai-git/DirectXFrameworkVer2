@@ -198,7 +198,8 @@ void Scene::LoadSceneObj()
 //ウィンドウとシーンのカメラを紐づける
 std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
 {
-	std::vector<CameraComponent*> camComps;
+	camComps.clear();
+
 	for (const auto& obj: sceneGameObjects)
 	{
 		auto camComp = obj->GetComponent<CameraComponent>();

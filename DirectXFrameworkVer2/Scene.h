@@ -18,6 +18,7 @@ private:
 	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
 	void AddPendingObjToSceneObj();		//待機オブジェクトをシーンオブジェクトに追加
 	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
+	std::vector<CameraComponent*> camComps;										//シーン内のカメラコンポーネント
 
 protected:
 	std::string sceneJsonPath = "";		//シーンの保存先のパス
@@ -41,6 +42,6 @@ public:
 	void LoadSceneObj();
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
-
+	std::vector<CameraComponent*> GetSceneCameraComponents() { return  camComps; }
 };
 

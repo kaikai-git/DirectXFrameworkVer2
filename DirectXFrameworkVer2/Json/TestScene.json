@@ -195,7 +195,7 @@
             "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "ModelPass": "Shagekijyou",

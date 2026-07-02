@@ -63,10 +63,8 @@ void CameraComponent::SetCamera(Renderer* renderere)
 	float farPlane = 1000.0f;      // ファークリップ
 
 	//プロジェクション行列の生成
-	Matrix projectionMatrix;
-	projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane);	//左手系
-
-	renderere->SetProjectionMatrix(&projectionMatrix);
+	m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //左手系
+	renderere->SetProjectionMatrix(&m_ProjMatrix);
 }
 
 
