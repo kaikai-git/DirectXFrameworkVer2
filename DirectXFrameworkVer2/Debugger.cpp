@@ -36,6 +36,8 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // キーボードの入力を有効化
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       //ドッキングを有効か
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; //ウィンドウを外に出せるように
 
     ImGui::StyleColorsDark();
 
@@ -62,6 +64,15 @@ void Debugger::BeginFrame()
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
+
+    ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_PassthruCentralNode;
+
+
+    // 第1引数 (ImGuiID): 0 （メインビューポートを対象にする場合は 0 でOK）
+    // 第2引数 (const ImGuiViewport*): ImGui::GetMainViewport() （メインの画面）
+    // 第3引数 (ImGuiDockNodeFlags): 設定したフラグ
+    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspace_flags);
+
     ImGuizmo::BeginFrame();
 
 
@@ -90,6 +101,17 @@ void Debugger::EndFrame()
 
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+    // 画面外に飛び出したImGuiウィンドウを描画する
+    ImGuiIO& io = ImGui::GetIO();
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        // コンテキストのバックアップ（DirectXの現在の状態を保持するため）
+        ID3D11DeviceContext* backup_context = nullptr;
+
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+    }
 }
 
 
