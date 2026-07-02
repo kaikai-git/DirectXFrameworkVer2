@@ -193,6 +193,20 @@
             "Name": "Parent2",
             "Tag": 0,
             "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "S",
+            "Tag": 0,
+            "Uuid": "232e0520-40de4bd4-c238703f-76bb333f"
         }
     ]
 }
