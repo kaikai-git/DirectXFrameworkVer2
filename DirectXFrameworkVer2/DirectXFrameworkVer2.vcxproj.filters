@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="リソース ファイル">
@@ -79,13 +79,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="System\Window\WindowManager.cpp">
+    <ClCompile Include="Source\System\Window\WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
-    <ClCompile Include="System\Render\Renderer.cpp">
+    <ClCompile Include="Source\System\Render\Renderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Scene\Base\Scene.cpp">
+    <ClCompile Include="Source\Scene\Base\Scene.cpp">
       <Filter>Scene\Base</Filter>
     </ClCompile>
     <ClCompile Include="..\imgui\imgui.cpp">
@@ -109,91 +109,91 @@
     <ClCompile Include="..\imgui\backends\imgui_impl_win32.cpp">
       <Filter>System\Imgui</Filter>
     </ClCompile>
-    <ClCompile Include="System\Debug\Debugger.cpp">
+    <ClCompile Include="Source\System\Debug\Debugger.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\Base\GameObject.cpp">
+    <ClCompile Include="Source\GameObject\Base\GameObject.cpp">
       <Filter>GameObject\Base</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Base\Component.cpp">
+    <ClCompile Include="Source\Component\Base\Component.cpp">
       <Filter>Component\Base</Filter>
     </ClCompile>
-    <ClCompile Include="Scene\TestScene.cpp">
+    <ClCompile Include="Source\Scene\TestScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
-    <ClCompile Include="System\Mesh\Shader.cpp">
+    <ClCompile Include="Source\System\Mesh\Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\Camera\Camera.cpp">
+    <ClCompile Include="Source\GameObject\Camera\Camera.cpp">
       <Filter>GameObject\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Common\MeshRenderer.cpp">
+    <ClCompile Include="Source\Component\Common\MeshRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Common\SpriteRenderer.cpp">
+    <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Common\Transform.cpp">
+    <ClCompile Include="Source\Component\Common\Transform.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\Camera\Camera2.cpp">
+    <ClCompile Include="Source\GameObject\Camera\Camera2.cpp">
       <Filter>GameObject\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Camera\CameraComponent.cpp">
+    <ClCompile Include="Source\Component\Camera\CameraComponent.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\TestObject.cpp">
+    <ClCompile Include="Source\GameObject\TestObject.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="Component\TestComponent.cpp">
+    <ClCompile Include="Source\Component\TestComponent.cpp">
       <Filter>Component</Filter>
     </ClCompile>
-    <ClCompile Include="System\Input\DebugInput.cpp">
+    <ClCompile Include="Source\System\Input\DebugInput.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
-    <ClCompile Include="System\Game\Game.cpp">
+    <ClCompile Include="Source\System\Game\Game.cpp">
       <Filter>System\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Scene\Manager\SceneManager.cpp">
+    <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
     </ClCompile>
-    <ClCompile Include="System\Image\Texture.cpp">
+    <ClCompile Include="Source\System\Image\Texture.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="System\Image\ResourseManager.cpp">
+    <ClCompile Include="Source\System\Image\ResourseManager.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="System\Image\stb_image.cpp">
+    <ClCompile Include="Source\System\Image\stb_image.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="System\Meta\Application.cpp">
+    <ClCompile Include="Source\System\Meta\Application.cpp">
       <Filter>System\Meta</Filter>
     </ClCompile>
-    <ClCompile Include="System\Meta\main.cpp">
+    <ClCompile Include="Source\System\Meta\main.cpp">
       <Filter>System\Meta</Filter>
     </ClCompile>
-    <ClCompile Include="System\Mesh\Model\AssimpPerse.cpp">
+    <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
-    <ClCompile Include="System\Mesh\Model\StaticMesh.cpp">
+    <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
-    <ClCompile Include="System\Mesh\Model\Utility.cpp">
+    <ClCompile Include="Source\System\Mesh\Model\Utility.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject\TestObject2.cpp">
+    <ClCompile Include="Source\GameObject\TestObject2.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="Component\ComponentFactory.cpp">
+    <ClCompile Include="Source\Component\ComponentFactory.cpp">
       <Filter>Component</Filter>
     </ClCompile>
-    <ClCompile Include="Scene\TestScene2.cpp">
+    <ClCompile Include="Source\Scene\TestScene2.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Common\Collider\Collider.cpp">
+    <ClCompile Include="Source\Component\Common\Collider\Collider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
-    <ClCompile Include="Component\Common\Collider\BoxCollider.cpp">
+    <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
     <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
@@ -201,16 +201,16 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="System\Window\WindowManager.h">
+    <ClInclude Include="Source\System\Window\WindowManager.h">
       <Filter>System\Window</Filter>
     </ClInclude>
-    <ClInclude Include="System\Platform\PlatformWindows.h">
+    <ClInclude Include="Source\System\Platform\PlatformWindows.h">
       <Filter>System\Platform</Filter>
     </ClInclude>
-    <ClInclude Include="System\Render\Renderer.h">
+    <ClInclude Include="Source\System\Render\Renderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Scene\Base\Scene.h">
+    <ClInclude Include="Source\Scene\Base\Scene.h">
       <Filter>Scene\Base</Filter>
     </ClInclude>
     <ClInclude Include="..\imgui\imconfig.h">
@@ -237,112 +237,112 @@
     <ClInclude Include="..\imgui\backends\imgui_impl_win32.h">
       <Filter>System\Imgui</Filter>
     </ClInclude>
-    <ClInclude Include="System\Debug\Debugger.h">
+    <ClInclude Include="Source\System\Debug\Debugger.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\Base\GameObject.h">
+    <ClInclude Include="Source\GameObject\Base\GameObject.h">
       <Filter>GameObject\Base</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Base\Component.h">
+    <ClInclude Include="Source\Component\Base\Component.h">
       <Filter>Component\Base</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\TestObject.h">
+    <ClInclude Include="Source\GameObject\TestObject.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="Scene\TestScene.h">
+    <ClInclude Include="Source\Scene\TestScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\IndexBuffer.h">
+    <ClInclude Include="Source\System\Mesh\IndexBuffer.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\VertexBuffer.h">
+    <ClInclude Include="Source\System\Mesh\VertexBuffer.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Shader.h">
+    <ClInclude Include="Source\System\Mesh\Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\Camera\Camera.h">
+    <ClInclude Include="Source\GameObject\Camera\Camera.h">
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Common\MeshRenderer.h">
+    <ClInclude Include="Source\Component\Common\MeshRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Common\SpriteRenderer.h">
+    <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Common\Transform.h">
+    <ClInclude Include="Source\Component\Common\Transform.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\Camera\Camera2.h">
+    <ClInclude Include="Source\GameObject\Camera\Camera2.h">
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Camera\CameraComponent.h">
+    <ClInclude Include="Source\Component\Camera\CameraComponent.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Component\TestComponent.h">
+    <ClInclude Include="Source\Component\TestComponent.h">
       <Filter>Component</Filter>
     </ClInclude>
-    <ClInclude Include="System\Input\DebugInput.h">
+    <ClInclude Include="Source\System\Input\DebugInput.h">
       <Filter>System\Input</Filter>
     </ClInclude>
-    <ClInclude Include="System\Game\Game.h">
+    <ClInclude Include="Source\System\Game\Game.h">
       <Filter>System\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Scene\Manager\SceneManager.h">
+    <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="System\Image\stb_image.h">
+    <ClInclude Include="Source\System\Image\stb_image.h">
       <Filter>System\Image</Filter>
     </ClInclude>
-    <ClInclude Include="System\Image\ResourseManager.h">
+    <ClInclude Include="Source\System\Image\ResourseManager.h">
       <Filter>System\Image</Filter>
     </ClInclude>
-    <ClInclude Include="System\Image\Texture.h">
+    <ClInclude Include="Source\System\Image\Texture.h">
       <Filter>System\Image</Filter>
     </ClInclude>
-    <ClInclude Include="System\Meta\Application.h">
+    <ClInclude Include="Source\System\Meta\Application.h">
       <Filter>System\Meta</Filter>
     </ClInclude>
-    <ClInclude Include="System\Meta\main.h">
+    <ClInclude Include="Source\System\Meta\main.h">
       <Filter>System\Meta</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Model\AssimpPerse.h">
+    <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Model\Material.h">
+    <ClInclude Include="Source\System\Mesh\Model\Material.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Model\Mesh.h">
+    <ClInclude Include="Source\System\Mesh\Model\Mesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Model\StaticMesh.h">
+    <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
-    <ClInclude Include="System\Mesh\Model\Utility.h">
+    <ClInclude Include="Source\System\Mesh\Model\Utility.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\TestObject2.h">
+    <ClInclude Include="Source\GameObject\TestObject2.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\Layer.h">
+    <ClInclude Include="Source\GameObject\Layer.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="Component\ComponentFactory.h">
+    <ClInclude Include="Source\Component\ComponentFactory.h">
       <Filter>Component</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject\Tag.h">
+    <ClInclude Include="Source\GameObject\Tag.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="System\AssetPath.h">
+    <ClInclude Include="Source\System\AssetPath.h">
       <Filter>System</Filter>
     </ClInclude>
-    <ClInclude Include="Scene\TestScene2.h">
+    <ClInclude Include="Source\Scene\TestScene2.h">
       <Filter>Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Common\Collider\Collider.h">
+    <ClInclude Include="Source\Component\Common\Collider\Collider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
-    <ClInclude Include="Component\Common\Collider\BoxCollider.h">
+    <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
     <ClInclude Include="..\imguizmo\ImGuizmo.h">
