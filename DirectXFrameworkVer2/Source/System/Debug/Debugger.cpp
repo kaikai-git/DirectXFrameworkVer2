@@ -38,7 +38,9 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // キーボードの入力を有効化
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       //ドッキングを有効か
-    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; //ウィンドウを外に出せるように
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;     // ImGuiウィンドウをゲームウィンドウの外へ分離可能にする
+    io.ConfigDpiScaleFonts = true;      //モニターのDPIに合わせて、ImGuiの文字サイズを自動調整します。
+    io.ConfigDpiScaleViewports = true;  //モニターのDPIに合わせて、分離されたImGuiウィンドウの大きさや位置を調整する
 
     ImGui::StyleColorsDark();
 
