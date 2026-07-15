@@ -369,31 +369,39 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
         Matrix::CreateTranslation(transform.GetLocalPosition());
 
     // DirectX(SimpleMath)とImGuizmo(OpenGL形式)の並び順のズレを「転置」で直す
-    Matrix tWorld = localMatrix.Transpose();
-    Matrix tView = Matrix(viewMatrix).Transpose();
-    Matrix tProj = Matrix(projMatrix).Transpose();
+    Matrix gizmoWorld = localMatrix;
+    Matrix gizmoView = Matrix(viewMatrix);
+    Matrix gizmoProj = Matrix(projMatrix);
 
     float floatWorld[16];
     float floatView[16];
     float floatProj[16];
-    memcpy(floatWorld, &tWorld, sizeof(float) * 16);
-    memcpy(floatView, &tView, sizeof(float) * 16);
-    memcpy(floatProj, &tProj, sizeof(float) * 16);
+    memcpy(floatWorld, &gizmoWorld, sizeof(float) * 16);
+    memcpy(floatView, &gizmoView, sizeof(float) * 16);
+    memcpy(floatProj, &gizmoProj, sizeof(float) * 16);
 
     // 2. ★修正：ギズモを描画するウィンドウの描画リストを明示的に指定する
     // これにより、飛び出したインスペクターウィンドウの上にも正しく追従します
-    ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
+    ImGuizmo::SetDrawlist(ImGui::GetForegroundDrawList(ImGui::GetMainViewport()));
 
     // ウィンドウの絶対座標とサイズを取得してギズモの描画範囲を決める
-    ImVec2 winPos = ImGui::GetWindowPos();
-    ImVec2 winSize = ImGui::GetWindowSize();
-    ImGuizmo::SetRect(winPos.x, winPos.y, winSize.x, winSize.y);
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, viewport->Size.x, viewport->Size.y);
+    ImGuizmo::SetOrthographic(false);
 
     // 3. ギズモの操作モードの設定
     static ImGuizmo::OPERATION currentOp = ImGuizmo::TRANSLATE;
     static ImGuizmo::MODE currentMode = ImGuizmo::LOCAL;
 
     // ギズモの描画と操作受付
+    if (DebugInput::GetKeyTrigger(VK_W)|| ImGui::Button("Translate (W)"))currentOp = ImGuizmo::TRANSLATE;
+    ImGui::SameLine();
+
+    if (DebugInput::GetKeyTrigger(VK_E)|| ImGui::Button("Rotate (E)"))currentOp = ImGuizmo::ROTATE;
+    ImGui::SameLine();
+
+    if (DebugInput::GetKeyTrigger(VK_R) || ImGui::Button("Rotate (R)"))currentOp = ImGuizmo::SCALE;
+
     ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
 
     // 4. マウス操作をTransformに書き戻す
@@ -404,17 +412,11 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
         // 変化した行列(floatWorld)から、Pos, Rot(オイラー度数), Scaleを分解抽出
         ImGuizmo::DecomposeMatrixToComponents(floatWorld, newPos, newRot, newScale);
 
-        // ★修正：お使いの Transform クラスの定義（float 3つを受け取る）に合わせて反映
+        //Transform クラスの定義（float 3つを受け取る）に合わせて反映
         transform.SetLocalPosition(newPos[0], newPos[1], newPos[2]);
         transform.SetLocalScale(newScale[0], newScale[1], newScale[2]);
 
         // 回転の反映（度数をラジアンに変換してクォータニオンを再構築）
-        Vector3 radRot;
-        radRot.x = DirectX::XMConvertToRadians(newRot[0]);
-        radRot.y = DirectX::XMConvertToRadians(newRot[1]);
-        radRot.z = DirectX::XMConvertToRadians(newRot[2]);
-
-        Quaternion q = Quaternion::CreateFromYawPitchRoll(radRot.y, radRot.x, radRot.z);
-        transform.SetLocalRotation(Vector3(q.x, q.y, q.z));
+        transform.SetLocalRotation(newRot[0], newRot[1], newRot[2]);
     }
 }

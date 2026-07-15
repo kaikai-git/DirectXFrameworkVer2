@@ -207,6 +207,40 @@
             "Name": "S",
             "Tag": 0,
             "Uuid": "232e0520-40de4bd4-c238703f-76bb333f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Balloon",
+                    "TexPass": "Balloon",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -3.700000047683716,
+                        "y": 2.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ooo",
+            "Tag": 0,
+            "Uuid": "ad94d757-6d0f66ed-98780afc-1c0a8018"
         }
     ]
 }

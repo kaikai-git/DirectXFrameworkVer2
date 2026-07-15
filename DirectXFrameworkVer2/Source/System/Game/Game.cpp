@@ -27,7 +27,6 @@ void Game::Draw()
         auto& renderer = w->GetRenderer();
 
         renderer.DrawStart();
-        Debugger::GetInstance().BeginFrame();
 
         Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 
@@ -36,6 +35,8 @@ void Game::Draw()
         {
             w->GetTargetCamera()->SetCamera(&renderer);
         }
+
+        Debugger::GetInstance().BeginFrame();
 
         //•`‰æˆ—
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
