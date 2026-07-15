@@ -84,6 +84,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Component;$(ProjectDir)Component\Base;$(ProjectDir)Component\Camera;$(ProjectDir)Component\Common;$(ProjectDir)Component\Common\Collider;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Base;$(ProjectDir)GameObject\Camera;$(ProjectDir)Scene;$(ProjectDir)Scene\Base;$(ProjectDir)Scene\Manager;$(ProjectDir)System;$(ProjectDir)System\Debug;$(ProjectDir)System\Game;$(ProjectDir)System\Image;$(ProjectDir)System\Input;$(ProjectDir)System\Mesh;$(ProjectDir)System\Mesh\Model;$(ProjectDir)System\Meta;$(ProjectDir)System\Platform;$(ProjectDir)System\Render;$(ProjectDir)System\Window;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -98,6 +99,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Component;$(ProjectDir)Component\Base;$(ProjectDir)Component\Camera;$(ProjectDir)Component\Common;$(ProjectDir)Component\Common\Collider;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Base;$(ProjectDir)GameObject\Camera;$(ProjectDir)Scene;$(ProjectDir)Scene\Base;$(ProjectDir)Scene\Manager;$(ProjectDir)System;$(ProjectDir)System\Debug;$(ProjectDir)System\Game;$(ProjectDir)System\Image;$(ProjectDir)System\Input;$(ProjectDir)System\Mesh;$(ProjectDir)System\Mesh\Model;$(ProjectDir)System\Meta;$(ProjectDir)System\Platform;$(ProjectDir)System\Render;$(ProjectDir)System\Window;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -111,7 +113,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Component;$(ProjectDir)Component\Base;$(ProjectDir)Component\Camera;$(ProjectDir)Component\Common;$(ProjectDir)Component\Common\Collider;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Base;$(ProjectDir)GameObject\Camera;$(ProjectDir)Scene;$(ProjectDir)Scene\Base;$(ProjectDir)Scene\Manager;$(ProjectDir)System;$(ProjectDir)System\Debug;$(ProjectDir)System\Game;$(ProjectDir)System\Image;$(ProjectDir)System\Input;$(ProjectDir)System\Mesh;$(ProjectDir)System\Mesh\Model;$(ProjectDir)System\Meta;$(ProjectDir)System\Platform;$(ProjectDir)System\Render;$(ProjectDir)System\Window;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -129,7 +131,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Component;$(ProjectDir)Component\Base;$(ProjectDir)Component\Camera;$(ProjectDir)Component\Common;$(ProjectDir)Component\Common\Collider;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Base;$(ProjectDir)GameObject\Camera;$(ProjectDir)Scene;$(ProjectDir)Scene\Base;$(ProjectDir)Scene\Manager;$(ProjectDir)System;$(ProjectDir)System\Debug;$(ProjectDir)System\Game;$(ProjectDir)System\Image;$(ProjectDir)System\Input;$(ProjectDir)System\Mesh;$(ProjectDir)System\Mesh\Model;$(ProjectDir)System\Meta;$(ProjectDir)System\Platform;$(ProjectDir)System\Render;$(ProjectDir)System\Window;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -146,38 +148,38 @@
     <ClCompile Include="..\imgui\imgui_draw.cpp" />
     <ClCompile Include="..\imgui\imgui_tables.cpp" />
     <ClCompile Include="..\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="Application.cpp" />
-    <ClCompile Include="AssimpPerse.cpp" />
-    <ClCompile Include="BoxCollider.cpp" />
-    <ClCompile Include="Camera.cpp" />
-    <ClCompile Include="Camera2.cpp" />
-    <ClCompile Include="CameraComponent.cpp" />
-    <ClCompile Include="Collider.cpp" />
-    <ClCompile Include="Component.cpp" />
-    <ClCompile Include="ComponentFactory.cpp" />
-    <ClCompile Include="Debugger.cpp" />
-    <ClCompile Include="DebugInput.cpp" />
-    <ClCompile Include="Game.cpp" />
-    <ClCompile Include="GameObject.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="MeshRenderer.cpp" />
-    <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="ResourseManager.cpp" />
-    <ClCompile Include="Scene.cpp" />
-    <ClCompile Include="SceneManager.cpp" />
-    <ClCompile Include="Shader.cpp" />
-    <ClCompile Include="SpriteRenderer.cpp" />
-    <ClCompile Include="StaticMesh.cpp" />
-    <ClCompile Include="stb_image.cpp" />
-    <ClCompile Include="TestComponent.cpp" />
-    <ClCompile Include="TestObject.cpp" />
-    <ClCompile Include="TestObject2.cpp" />
-    <ClCompile Include="TestScene.cpp" />
-    <ClCompile Include="TestScene2.cpp" />
-    <ClCompile Include="Texture.cpp" />
-    <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="Utility.cpp" />
-    <ClCompile Include="WindowManager.cpp" />
+    <ClCompile Include="System\Meta\Application.cpp" />
+    <ClCompile Include="System\Mesh\Model\AssimpPerse.cpp" />
+    <ClCompile Include="Component\Common\Collider\BoxCollider.cpp" />
+    <ClCompile Include="GameObject\Camera\Camera.cpp" />
+    <ClCompile Include="GameObject\Camera\Camera2.cpp" />
+    <ClCompile Include="Component\Camera\CameraComponent.cpp" />
+    <ClCompile Include="Component\Common\Collider\Collider.cpp" />
+    <ClCompile Include="Component\Base\Component.cpp" />
+    <ClCompile Include="Component\ComponentFactory.cpp" />
+    <ClCompile Include="System\Debug\Debugger.cpp" />
+    <ClCompile Include="System\Input\DebugInput.cpp" />
+    <ClCompile Include="System\Game\Game.cpp" />
+    <ClCompile Include="GameObject\Base\GameObject.cpp" />
+    <ClCompile Include="System\Meta\main.cpp" />
+    <ClCompile Include="Component\Common\MeshRenderer.cpp" />
+    <ClCompile Include="System\Render\Renderer.cpp" />
+    <ClCompile Include="System\Image\ResourseManager.cpp" />
+    <ClCompile Include="Scene\Base\Scene.cpp" />
+    <ClCompile Include="Scene\Manager\SceneManager.cpp" />
+    <ClCompile Include="System\Mesh\Shader.cpp" />
+    <ClCompile Include="Component\Common\SpriteRenderer.cpp" />
+    <ClCompile Include="System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="System\Image\stb_image.cpp" />
+    <ClCompile Include="Component\TestComponent.cpp" />
+    <ClCompile Include="GameObject\TestObject.cpp" />
+    <ClCompile Include="GameObject\TestObject2.cpp" />
+    <ClCompile Include="Scene\TestScene.cpp" />
+    <ClCompile Include="Scene\TestScene2.cpp" />
+    <ClCompile Include="System\Image\Texture.cpp" />
+    <ClCompile Include="Component\Common\Transform.cpp" />
+    <ClCompile Include="System\Mesh\Model\Utility.cpp" />
+    <ClCompile Include="System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\imguizmo\ImGuizmo.h" />
@@ -189,67 +191,56 @@
     <ClInclude Include="..\imgui\imstb_rectpack.h" />
     <ClInclude Include="..\imgui\imstb_textedit.h" />
     <ClInclude Include="..\imgui\imstb_truetype.h" />
-    <ClInclude Include="Application.h" />
-    <ClInclude Include="AssetPath.h" />
-    <ClInclude Include="AssimpPerse.h" />
-    <ClInclude Include="BoxCollider.h" />
-    <ClInclude Include="Camera.h" />
-    <ClInclude Include="Camera2.h" />
-    <ClInclude Include="CameraComponent.h" />
-    <ClInclude Include="Collider.h" />
-    <ClInclude Include="Component.h" />
-    <ClInclude Include="ComponentFactory.h" />
-    <ClInclude Include="Debugger.h" />
-    <ClInclude Include="DebugInput.h" />
-    <ClInclude Include="Game.h" />
-    <ClInclude Include="GameObject.h" />
-    <ClInclude Include="IndexBuffer.h" />
-    <ClInclude Include="Layer.h" />
-    <ClInclude Include="main.h" />
-    <ClInclude Include="Material.h" />
-    <ClInclude Include="Mesh.h" />
-    <ClInclude Include="MeshRenderer.h" />
-    <ClInclude Include="PlatformWindows.h" />
-    <ClInclude Include="Renderer.h" />
-    <ClInclude Include="ResourseManager.h" />
-    <ClInclude Include="Scene.h" />
-    <ClInclude Include="SceneManager.h" />
-    <ClInclude Include="Shader.h" />
-    <ClInclude Include="SpriteRenderer.h" />
-    <ClInclude Include="StaticMesh.h" />
-    <ClInclude Include="stb_image.h" />
-    <ClInclude Include="Tag.h" />
-    <ClInclude Include="TestComponent.h" />
-    <ClInclude Include="TestObject.h" />
-    <ClInclude Include="TestObject2.h" />
-    <ClInclude Include="TestScene.h" />
-    <ClInclude Include="TestScene2.h" />
-    <ClInclude Include="Texture.h" />
-    <ClInclude Include="Transform.h" />
-    <ClInclude Include="Utility.h" />
-    <ClInclude Include="VertexBuffer.h" />
-    <ClInclude Include="WindowManager.h" />
+    <ClInclude Include="System\Meta\Application.h" />
+    <ClInclude Include="System\AssetPath.h" />
+    <ClInclude Include="System\Mesh\Model\AssimpPerse.h" />
+    <ClInclude Include="Component\Common\Collider\BoxCollider.h" />
+    <ClInclude Include="GameObject\Camera\Camera.h" />
+    <ClInclude Include="GameObject\Camera\Camera2.h" />
+    <ClInclude Include="Component\Camera\CameraComponent.h" />
+    <ClInclude Include="Component\Common\Collider\Collider.h" />
+    <ClInclude Include="Component\Base\Component.h" />
+    <ClInclude Include="Component\ComponentFactory.h" />
+    <ClInclude Include="System\Debug\Debugger.h" />
+    <ClInclude Include="System\Input\DebugInput.h" />
+    <ClInclude Include="System\Game\Game.h" />
+    <ClInclude Include="GameObject\Base\GameObject.h" />
+    <ClInclude Include="System\Mesh\IndexBuffer.h" />
+    <ClInclude Include="GameObject\Layer.h" />
+    <ClInclude Include="System\Meta\main.h" />
+    <ClInclude Include="System\Mesh\Model\Material.h" />
+    <ClInclude Include="System\Mesh\Model\Mesh.h" />
+    <ClInclude Include="Component\Common\MeshRenderer.h" />
+    <ClInclude Include="System\Platform\PlatformWindows.h" />
+    <ClInclude Include="System\Render\Renderer.h" />
+    <ClInclude Include="System\Image\ResourseManager.h" />
+    <ClInclude Include="Scene\Base\Scene.h" />
+    <ClInclude Include="Scene\Manager\SceneManager.h" />
+    <ClInclude Include="System\Mesh\Shader.h" />
+    <ClInclude Include="Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="System\Mesh\Model\StaticMesh.h" />
+    <ClInclude Include="System\Image\stb_image.h" />
+    <ClInclude Include="GameObject\Tag.h" />
+    <ClInclude Include="Component\TestComponent.h" />
+    <ClInclude Include="GameObject\TestObject.h" />
+    <ClInclude Include="GameObject\TestObject2.h" />
+    <ClInclude Include="Scene\TestScene.h" />
+    <ClInclude Include="Scene\TestScene2.h" />
+    <ClInclude Include="System\Image\Texture.h" />
+    <ClInclude Include="Component\Common\Transform.h" />
+    <ClInclude Include="System\Mesh\Model\Utility.h" />
+    <ClInclude Include="System\Mesh\VertexBuffer.h" />
+    <ClInclude Include="System\Window\WindowManager.h" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="CommonImage.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-      </ShaderType>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
-    </FxCompile>
-    <FxCompile Include="PixelShader.hlsl">
+    <None Include="CommonImage.hlsl" />
+    <FxCompile Include="リソース ファイル\PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="VertexShader.hlsl">
+    <FxCompile Include="リソース ファイル\VertexShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>

@@ -1,4 +1,4 @@
-#include "CommonImage.hlsl"
+#include "../CommonImage.hlsl"
 
 
 Texture2D g_texture : register(t0);
