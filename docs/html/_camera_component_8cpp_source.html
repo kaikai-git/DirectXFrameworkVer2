@@ -136,12 +136,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_camera_compon
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>{</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <a class="code hl_class" href="class_transform.html">Transform</a>* t = <a class="code hl_variable" href="class_component.html#aaae9410817ad6731bdb567100df7e510">mOwner</a>-&gt;GetComponent&lt;<a class="code hl_class" href="class_transform.html">Transform</a>&gt;();</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="comment">//TransformƒK‚Â‚¢‚Ä‚¢‚½</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="comment">//Transformã‚¬ã¤ã„ã¦ã„ãŸæ™‚</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    <span class="keywordflow">if</span> (t)</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    {</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>        camTransform = t;</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    }</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">//–³‚¯‚ê‚Î•t‚¯‚é</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">//ç„¡ã‘ã‚Œã°ä»˜ã‘ã‚‹</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keywordflow">else</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        camTransform = <a class="code hl_variable" href="class_component.html#aaae9410817ad6731bdb567100df7e510">mOwner</a>-&gt;AddComponent&lt;<a class="code hl_class" href="class_transform.html">Transform</a>&gt;();</div>
@@ -161,15 +161,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_camera_compon
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">//=======================================</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">//•`‰æˆ—</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">//æç”»å‡¦ç†</span></div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">//=======================================</span></div>
 <div class="foldopen" id="foldopen00040" data-start="{" data-end="}">
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="class_camera_component.html#a3495fb5ed17c48741453ebf4937e9055">   40</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_camera_component.html#a3495fb5ed17c48741453ebf4937e9055">CameraComponent::SetCamera</a>(<a class="code hl_class" href="class_renderer.html">Renderer</a>* renderere)</div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>{</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="comment">// ƒrƒ…[•ÏŠ·Œã—ñì¬</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="comment">// ãƒ“ãƒ¥ãƒ¼å¤‰æ›å¾Œåˆ—ä½œæˆ</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    Vector3 pos = camTransform ? camTransform-&gt;<a class="code hl_function" href="class_transform.html#a8c27e8763e3509ae3b4e1a953e424c9c">GetLocalPosition</a>():Vector3(0.0f, 0.0f, -10.0f);</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">//ƒJƒƒ‰‚Ì‰ñ“]‚ğ”½‰f</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">//ã‚«ãƒ¡ãƒ©ã®å›è»¢ã‚’åæ˜ </span></div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    Quaternion camRot = camTransform ? camTransform-&gt;GetLocalRotation() : Quaternion::Identity;</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    Matrix rotMatrix = Matrix::CreateFromQuaternion(camRot);</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
@@ -178,19 +178,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_camera_compon
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    Vector3 target = pos + forward;</div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); <span class="comment">//¶èŒn</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); <span class="comment">//å·¦æ‰‹ç³»</span></div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    renderere-&gt;<a class="code hl_function" href="class_renderer.html#a4f539cc63a6bed2694490af38806ec9a">SetViewMatrix</a>(&amp;m_ViewMatrix);</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ‚Ì¶¬</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">constexpr</span> <span class="keywordtype">float</span> fieldOfView = DirectX::XMConvertToRadians(45.0f);    <span class="comment">// ‹–ìŠp</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—ã®ç”Ÿæˆ</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">constexpr</span> <span class="keywordtype">float</span> fieldOfView = DirectX::XMConvertToRadians(45.0f);    <span class="comment">// è¦–é‡è§’</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keywordtype">float</span> aspectRatio = <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(renderere-&gt;<a class="code hl_function" href="class_renderer.html#a4d090da6142713e93ac606d9e9120cc1">GetWidth</a>()) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(renderere-&gt;<a class="code hl_function" href="class_renderer.html#a1ea86f5b55aa64394e11980d4af98d94">GetHeight</a>()); <span class="comment">// ƒAƒXƒyƒNƒg”ä	 //todo“n‚µ•û‚©‚ñ‚ª‚¦‚é</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordtype">float</span> nearPlane = 1.0f;       <span class="comment">// ƒjƒAƒNƒŠƒbƒv</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordtype">float</span> farPlane = 1000.0f;      <span class="comment">// ƒtƒ@[ƒNƒŠƒbƒv</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keywordtype">float</span> aspectRatio = <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(renderere-&gt;<a class="code hl_function" href="class_renderer.html#a4d090da6142713e93ac606d9e9120cc1">GetWidth</a>()) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(renderere-&gt;<a class="code hl_function" href="class_renderer.html#a1ea86f5b55aa64394e11980d4af98d94">GetHeight</a>()); <span class="comment">// ã‚¢ã‚¹ãƒšã‚¯ãƒˆæ¯”    //todoæ¸¡ã—æ–¹ã‹ã‚“ãŒãˆã‚‹</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordtype">float</span> nearPlane = 1.0f;       <span class="comment">// ãƒ‹ã‚¢ã‚¯ãƒªãƒƒãƒ—</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordtype">float</span> farPlane = 1000.0f;      <span class="comment">// ãƒ•ã‚¡ãƒ¼ã‚¯ãƒªãƒƒãƒ—</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="comment">//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ‚Ì¶¬</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); <span class="comment">//¶èŒn</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="comment">//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—ã®ç”Ÿæˆ</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); <span class="comment">//å·¦æ‰‹ç³»</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    renderere-&gt;<a class="code hl_function" href="class_renderer.html#ad69c19abd3719199a7412972f40391bf">SetProjectionMatrix</a>(&amp;m_ProjMatrix);</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>}</div>
 </div>
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_camera_compon
 <div class="ttc" id="aclass_renderer_html_a4d090da6142713e93ac606d9e9120cc1"><div class="ttname"><a href="class_renderer.html#a4d090da6142713e93ac606d9e9120cc1">Renderer::GetWidth</a></div><div class="ttdeci">uint32_t GetWidth() const</div><div class="ttdef"><b>Definition</b> <a href="_renderer_8h_source.html#l00111">Renderer.h:111</a></div></div>
 <div class="ttc" id="aclass_renderer_html_a4f539cc63a6bed2694490af38806ec9a"><div class="ttname"><a href="class_renderer.html#a4f539cc63a6bed2694490af38806ec9a">Renderer::SetViewMatrix</a></div><div class="ttdeci">void SetViewMatrix(DirectX::SimpleMath::Matrix *ViewMatrix)</div><div class="ttdef"><b>Definition</b> <a href="_renderer_8cpp_source.html#l00603">Renderer.cpp:603</a></div></div>
 <div class="ttc" id="aclass_renderer_html_ad69c19abd3719199a7412972f40391bf"><div class="ttname"><a href="class_renderer.html#ad69c19abd3719199a7412972f40391bf">Renderer::SetProjectionMatrix</a></div><div class="ttdeci">void SetProjectionMatrix(DirectX::SimpleMath::Matrix *ProjectionMatrix)</div><div class="ttdef"><b>Definition</b> <a href="_renderer_8cpp_source.html#l00615">Renderer.cpp:615</a></div></div>
-<div class="ttc" id="aclass_transform_html"><div class="ttname"><a href="class_transform.html">Transform</a></div><div class="ttdoc">À•W‚ğˆµ‚¤ƒNƒ‰ƒX</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00009">Transform.h:10</a></div></div>
+<div class="ttc" id="aclass_transform_html"><div class="ttname"><a href="class_transform.html">Transform</a></div><div class="ttdoc">åº§æ¨™ã‚’æ‰±ã†ã‚¯ãƒ©ã‚¹</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00009">Transform.h:10</a></div></div>
 <div class="ttc" id="aclass_transform_html_a8c27e8763e3509ae3b4e1a953e424c9c"><div class="ttname"><a href="class_transform.html#a8c27e8763e3509ae3b4e1a953e424c9c">Transform::GetLocalPosition</a></div><div class="ttdeci">Vector3 GetLocalPosition() const</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00033">Transform.h:33</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

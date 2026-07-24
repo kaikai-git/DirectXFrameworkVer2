@@ -123,11 +123,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_index_buffer_
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include    &lt;wrl/client.h&gt;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include    &quot;<a class="code" href="_renderer_8h.html">Renderer.h</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;   <span class="comment">//COMƒIƒuƒWƒFƒNƒg‚ÌQÆƒJƒEƒ“ƒg‚ğ©“®ŠÇ—‚·‚éƒXƒ}[ƒgƒ|ƒCƒ“ƒ^</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;   <span class="comment">//COMã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å‚ç…§ã‚«ã‚¦ãƒ³ãƒˆã‚’è‡ªå‹•ç®¡ç†ã™ã‚‹ã‚¹ãƒãƒ¼ãƒˆãƒã‚¤ãƒ³ã‚¿</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">//-----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">//IndexBufferƒNƒ‰ƒX ’¸“_‚ÌŒ‹‚Ñ•û‚ğw’è</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">//IndexBufferã‚¯ãƒ©ã‚¹ é ‚ç‚¹ã®çµã³æ–¹ã‚’æŒ‡å®š</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">//-----------------------------------------------------------------------------</span></div>
 <div class="foldopen" id="foldopen00012" data-start="{" data-end="};">
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="class_index_buffer.html">   12</a></span><span class="keyword">class </span><a class="code hl_class" href="class_index_buffer.html">IndexBuffer</a></div>
@@ -140,48 +140,48 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_index_buffer_
 <div class="foldopen" id="foldopen00019" data-start="{" data-end="}">
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="class_index_buffer.html#add28165c2d5780469bb63bfda27168b4">   19</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_index_buffer.html#add28165c2d5780469bb63bfda27168b4">Create</a>(<span class="keyword">const</span> std::vector&lt;T&gt;&amp;indices)</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        <span class="comment">//Œ^‚ÌƒTƒCƒY‚ğƒ`ƒFƒbƒN‚µ‚ÄƒtƒH[ƒ}ƒbƒg‚ğŒˆ‚ß‚éB</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="comment">//int‚È‚ç32</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        <span class="comment">//å‹ã®ã‚µã‚¤ã‚ºã‚’ãƒã‚§ãƒƒã‚¯ã—ã¦ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‚’æ±ºã‚ã‚‹ã€‚</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="comment">//intãªã‚‰32</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        <span class="keywordflow">if</span> (<span class="keyword">sizeof</span>(T) == <span class="keyword">sizeof</span>(<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>))</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        {</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>            format = DXGI_FORMAT_R32_UINT;</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        }</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="comment">//unsined short‚È‚ç16</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="comment">//unsined shortãªã‚‰16</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">else</span></div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        {</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>            format = DXGI_FORMAT_R16_UINT;</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        }</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="comment">//ƒfƒoƒCƒX‚ğæ“¾</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="comment">//ãƒ‡ãƒã‚¤ã‚¹ã‚’å–å¾—</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        ID3D11Device* device = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        device = <a class="code hl_function" href="class_renderer.html#a8a4db5c7c4741070e75fe73fbd5a97fc">Renderer::GetDevice</a>();</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        assert(device); <span class="comment">//device‚ª‘¶İ‚·‚é‚±‚Æ‚ğŠm”F</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        assert(device); <span class="comment">//deviceãŒå­˜åœ¨ã™ã‚‹ã“ã¨ã‚’ç¢ºèª</span></div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğì¬</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ</span></div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordtype">bool</span> sts = <a class="code hl_function" href="class_renderer.html#ac3bde7face62b55dfa49b53d8a6024de">Renderer::CreateIndexBuffer</a>(</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <span class="keyword">sizeof</span>(T),                          <span class="comment">//1‚Â“–‚½‚è‚ÌƒTƒCƒY</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>            (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>)indices.size(),       <span class="comment">//ƒCƒ“ƒfƒbƒNƒX”</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>            (<span class="keywordtype">void</span>*)indices.data(),              <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^æ“ªƒAƒhƒŒƒX</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>            &amp;indexBuffer                        <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <span class="keyword">sizeof</span>(T),                          <span class="comment">//1ã¤å½“ãŸã‚Šã®ã‚µã‚¤ã‚º</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>            (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>)indices.size(),       <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>            (<span class="keywordtype">void</span>*)indices.data(),              <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿å…ˆé ­ã‚¢ãƒ‰ãƒ¬ã‚¹</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>            &amp;indexBuffer                        <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡</span></div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        );</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        assert(sts == <span class="keyword">true</span>); <span class="comment">//Œ‹‰Ê‚ğŠm”F</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        assert(sts == <span class="keyword">true</span>); <span class="comment">//çµæœã‚’ç¢ºèª</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    }</div>
 </div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
 <div class="foldopen" id="foldopen00050" data-start="{" data-end="}">
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="class_index_buffer.html#acb896224d5f0828f4d99bbf699771aa9">   50</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_index_buffer.html#acb896224d5f0828f4d99bbf699771aa9">SetGPU</a>()</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="comment">//ƒfƒoƒCƒXƒRƒ“ƒeƒLƒXƒgæ“¾</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="comment">//ãƒ‡ãƒã‚¤ã‚¹ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆå–å¾—</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        ID3D11DeviceContext* deivceContext = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        deivceContext = <a class="code hl_function" href="class_renderer.html#ac642f0314dfa500d60c0fe6eae9ef4ef">Renderer::GetDeviceContext</a>();</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğƒZƒbƒg                                 </span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆ                                    </span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        deivceContext-&gt;IASetIndexBuffer(</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            indexBuffer.Get(),          <span class="comment">//Get‚ÅComptr‚©‚çƒ|ƒCƒ“ƒ^‚ğæ‚èo‚·</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            format,     <span class="comment">//’¸“_”‚ÍŒ»ó4‚È‚Ì‚ÅR16 ‚½‚¾‚µindices‚ª unsigned short16bit‚Å‚ ‚é•K—v‚ª‚ ‚é</span></div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>         0                           <span class="comment">//ŠJnˆÊ’u’Êí0</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            indexBuffer.Get(),          <span class="comment">//Getã§Comptrã‹ã‚‰ãƒã‚¤ãƒ³ã‚¿ã‚’å–ã‚Šå‡ºã™</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>            format,     <span class="comment">//é ‚ç‚¹æ•°ã¯ç¾çŠ¶4ãªã®ã§R16 ãŸã ã—indicesãŒ unsigned short16bitã§ã‚ã‚‹å¿…è¦ãŒã‚ã‚‹</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>            0                           <span class="comment">//é–‹å§‹ä½ç½®é€šå¸¸0</span></div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        );</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
 </div>

@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8h_so
 <a href="_texture_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include &lt;d3d11.h&gt;</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;wrl/client.h&gt;</span> <span class="comment">//ComPtr‚Ì’è‹`‚ğŠÜ‚Şƒwƒbƒ_ƒtƒ@ƒCƒ‹</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;wrl/client.h&gt;</span> <span class="comment">//ComPtrã®å®šç¾©ã‚’å«ã‚€ãƒ˜ãƒƒãƒ€ãƒ•ã‚¡ã‚¤ãƒ«</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;</div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
@@ -130,10 +130,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8h_so
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>{</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    </div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    ComPtr&lt;ID3D11ShaderResourceView&gt;srv{};      <span class="comment">//ƒeƒNƒXƒ`ƒƒ‚âƒoƒbƒtƒ@ƒf[ƒ^‚ğƒVƒF[ƒ_[‚ª“Ç‚İæ‚è‰Â”\‚ÈŒ`®‚Éƒ‰ƒbƒv‚·‚é</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keywordtype">int</span> width = 0;  <span class="comment">//•</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="keywordtype">int</span> height = 0; <span class="comment">//‚‚³</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keywordtype">int</span> bpp = 0;    <span class="comment">//1ƒsƒNƒZƒ‹‚ ‚½‚è‚Ìƒ`ƒƒƒ“ƒlƒ‹”iF¬•ª‚Ì”j</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    ComPtr&lt;ID3D11ShaderResourceView&gt;srv{};      <span class="comment">//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚„ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿ã‚’ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãŒèª­ã¿å–ã‚Šå¯èƒ½ãªå½¢å¼ã«ãƒ©ãƒƒãƒ—ã™ã‚‹</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keywordtype">int</span> width = 0;  <span class="comment">//å¹…</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="keywordtype">int</span> height = 0; <span class="comment">//é«˜ã•</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keywordtype">int</span> bpp = 0;    <span class="comment">//1ãƒ”ã‚¯ã‚»ãƒ«ã‚ãŸã‚Šã®ãƒãƒ£ãƒ³ãƒãƒ«æ•°ï¼ˆè‰²æˆåˆ†ã®æ•°ï¼‰</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">public</span>:</div>

@@ -121,8 +121,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_shader_8h_sou
 <a href="_shader_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include    &lt;d3d11.h&gt;</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include    &lt;string&gt;</span></div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include    &lt;wrl/client.h&gt;</span>  <span class="comment">//ComPtr‚ğg—p‚Å‚«‚é‚æ‚¤‚É‚·‚é</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include  &lt;vector&gt;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include    &lt;wrl/client.h&gt;</span>  <span class="comment">//ComPtrã‚’ä½¿ç”¨ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include    &lt;vector&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">class </span><a class="code hl_class" href="class_renderer.html">Renderer</a>;</div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;</div>
 <div class="foldopen" id="foldopen00008" data-start="{" data-end="};">
@@ -146,9 +146,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_shader_8h_sou
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_shader.html#a811382542f994084a86f29606d5255ed">SetGPU</a>();</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    ComPtr&lt;ID3D11VertexShader&gt;m_pVertexShader;  <span class="comment">//’¸“_ƒVƒF[ƒ_[</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    ComPtr&lt;ID3D11PixelShader&gt; m_pPixelShader;   <span class="comment">//ƒsƒNƒZƒ‹ƒVƒF[ƒ_[</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    ComPtr&lt;ID3D11InputLayout&gt; m_pVertexLayout;  <span class="comment">//’¸“_ƒŒƒCƒAƒEƒg</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    ComPtr&lt;ID3D11VertexShader&gt;m_pVertexShader;  <span class="comment">//é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    ComPtr&lt;ID3D11PixelShader&gt; m_pPixelShader;   <span class="comment">//ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    ComPtr&lt;ID3D11InputLayout&gt; m_pVertexLayout;  <span class="comment">//é ‚ç‚¹ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆ</span></div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>};</div>
 </div>

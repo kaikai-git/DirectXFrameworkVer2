@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    std::uniform_int_distribution&lt;uint32_t&gt; dis;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    std::ostringstream ss;</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    ss &lt;&lt; std::hex &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen);<span class="comment">//—”‚ğ4‚Â¶¬‚µA16i”‚Å - ‹æØ‚è‚É˜AŒ‹‚µ‚½•¶š—ñ‚ğ•Ô‚·</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    ss &lt;&lt; std::hex &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen) &lt;&lt; <span class="stringliteral">&quot;-&quot;</span> &lt;&lt; dis(gen);<span class="comment">//ä¹±æ•°ã‚’4ã¤ç”Ÿæˆã—ã€16é€²æ•°ã§ - åŒºåˆ‡ã‚Šã«é€£çµã—ãŸæ–‡å­—åˆ—ã‚’è¿”ã™</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keywordflow">return</span> ss.str();</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>}</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
@@ -167,10 +167,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    }</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="comment">//eƒIƒuƒWƒFƒNƒg‚ª”ñƒAƒNƒeƒBƒu‚È‚ç©•ª‚à”ñƒAƒNƒeƒBƒu</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="comment">//è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒéã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãªã‚‰è‡ªåˆ†ã‚‚éã‚¢ã‚¯ãƒ†ã‚£ãƒ–</span></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordflow">if</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* t = <a class="code hl_function" href="class_game_object.html#a9d2f3f49fde63b8a6eaa5a6e3b14c144">GetComponent&lt;Transform&gt;</a>())</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keywordflow">if</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* parentTransform = t-&gt;<a class="code hl_function" href="class_transform.html#a8b8f3fa3cbbdd6daf286150597df9b2a">GetParent</a>())  <span class="comment">// e‚ÌTransform‚ğæ“¾</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keywordflow">if</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* parentTransform = t-&gt;<a class="code hl_function" href="class_transform.html#a8b8f3fa3cbbdd6daf286150597df9b2a">GetParent</a>())  <span class="comment">// è¦ªã®Transformã‚’å–å¾—</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        {</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>            <span class="keywordflow">return</span> parentTransform-&gt;GetOwner()-&gt;GetActive();</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        }</div>
@@ -267,13 +267,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno"><a class="line" href="class_game_object.html#abf1959fad10ea04673a182029f1f81b9">  128</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_game_object.html#abf1959fad10ea04673a182029f1f81b9">GameObject::Destroy</a>()</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>{</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    isDead = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="comment">// Transform‚©‚çeqŠÖŒW‚ğØ‚é</span></div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="comment">// Transformã‹ã‚‰è¦ªå­é–¢ä¿‚ã‚’åˆ‡ã‚‹</span></div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordflow">if</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* t = <a class="code hl_function" href="class_game_object.html#a9d2f3f49fde63b8a6eaa5a6e3b14c144">GetComponent&lt;Transform&gt;</a>())</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    {</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        <span class="comment">// e‚ÌchildrenƒŠƒXƒg‚©‚ç©•ª‚ğíœ</span></div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        <span class="comment">// è¦ªã®childrenãƒªã‚¹ãƒˆã‹ã‚‰è‡ªåˆ†ã‚’å‰Šé™¤</span></div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        t-&gt;SetParent(<span class="keyword">nullptr</span>, <span class="keyword">false</span>);</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        <span class="comment">// ©•ª‚Ìq‹Ÿ‚½‚¿‚Ìe‚àØ‚éiq‚àƒ_ƒ“ƒOƒŠƒ“ƒOƒ|ƒCƒ“ƒ^‚É‚È‚é‚½‚ßj</span></div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        <span class="comment">// è‡ªåˆ†ã®å­ä¾›ãŸã¡ã®è¦ªã‚‚åˆ‡ã‚‹ï¼ˆå­ã‚‚ãƒ€ãƒ³ã‚°ãƒªãƒ³ã‚°ãƒã‚¤ãƒ³ã‚¿ã«ãªã‚‹ãŸã‚ï¼‰</span></div>
 <div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        <span class="keywordflow">for</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* child : t-&gt;<a class="code hl_function" href="class_transform.html#af7c3dd8d8595a5c373ec1ed405ad4a3e">GetChildren</a>())</div>
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        {</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>            child-&gt;SetParent(<span class="keyword">nullptr</span>, <span class="keyword">false</span>);</div>
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span><span class="comment">// GameObject.h</span></div>
 <div class="foldopen" id="foldopen00146" data-start="{" data-end="}">
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno"><a class="line" href="class_game_object.html#ae48b3229e9263b1aceb3c6f3c99244e3">  146</a></span>std::vector&lt;GameObject*&gt; <a class="code hl_function" href="class_game_object.html#ae48b3229e9263b1aceb3c6f3c99244e3">GameObject::GetChildren</a>() const  <span class="comment">// ’l•Ô‚µ‚É“ˆê</span></div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno"><a class="line" href="class_game_object.html#ae48b3229e9263b1aceb3c6f3c99244e3">  146</a></span>std::vector&lt;GameObject*&gt; <a class="code hl_function" href="class_game_object.html#ae48b3229e9263b1aceb3c6f3c99244e3">GameObject::GetChildren</a>() const  <span class="comment">// å€¤è¿”ã—ã«çµ±ä¸€</span></div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>{</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    std::vector&lt;GameObject*&gt; result;</div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordflow">if</span> (<a class="code hl_class" href="class_transform.html">Transform</a>* t = <a class="code hl_function" href="class_game_object.html#a9d2f3f49fde63b8a6eaa5a6e3b14c144">GetComponent&lt;Transform&gt;</a>())</div>
@@ -317,14 +317,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="foldopen" id="foldopen00177" data-start="{" data-end="}">
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno"><a class="line" href="class_game_object.html#af55a20d3d8c38cb8b3bed90335f2ac54">  177</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_game_object.html#af55a20d3d8c38cb8b3bed90335f2ac54">GameObject::DebugGameObject</a>()</div>
 <div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>{</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="comment">//IsActiveƒtƒ‰ƒO</span></div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="comment">//IsActiveãƒ•ãƒ©ã‚°</span></div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    std::string checkboxLabel = <span class="stringliteral">&quot;IsActive&quot;</span>;</div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span> </div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="comment">//ƒ^ƒOƒvƒ‹ƒ_ƒEƒ“</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="comment">//ã‚¿ã‚°ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³</span></div>
 <div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span> </div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="comment">// ‰¡•‚ğw’è</span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="comment">// æ¨ªå¹…ã‚’æŒ‡å®š</span></div>
 <div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="keywordtype">float</span> totalWidth = ImGui::GetContentRegionAvail().x;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="comment">//ƒ^ƒO‚ÆƒŒƒCƒ„[‚Ì‰¡•</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="comment">//ã‚¿ã‚°ã¨ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ¨ªå¹…</span></div>
 <div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordtype">float</span> itemWidth = (totalWidth - ImGui::GetStyle().ItemSpacing.x) * 0.3f;</div>
 <div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span> </div>
 <div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    ImGui::SetNextItemWidth(itemWidth);</div>
@@ -338,17 +338,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>            <a class="code hl_enumeration" href="_tag_8h.html#a305263dd89ad9fde1863aece00907351">Tag</a> nowSelectedTag = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="_tag_8h.html#a305263dd89ad9fde1863aece00907351">Tag</a><span class="keyword">&gt;</span>(i);</div>
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>            std::string tagName = <a class="code hl_function" href="_tag_8h.html#af0ba61592c744d2eb3f404d68883bf07">TagToString</a>(nowSelectedTag);</div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span> </div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>            <span class="comment">//Œ»İ‚Ìƒ^ƒO‚Ì‚İ‚ğ‹­’²•\¦—p‚Ìƒtƒ‰ƒO</span></div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>            <span class="comment">//ç¾åœ¨ã®ã‚¿ã‚°ã®ã¿ã‚’å¼·èª¿è¡¨ç¤ºç”¨ã®ãƒ•ãƒ©ã‚°</span></div>
 <div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>            <span class="keywordtype">bool</span> isSelected = (<a class="code hl_variable" href="class_game_object.html#a6525c41e335d1954d9db0c602916f4c1">tag</a> == nowSelectedTag);</div>
 <div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span> </div>
 <div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>            <span class="keywordflow">if</span> (ImGui::Selectable(tagName.c_str(), isSelected))</div>
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>            {</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>                <span class="comment">// ƒ†[ƒU[‚ª‘I‚ñ‚¾‚à‚Ì‚ğlayer‚É‘ã“ü</span></div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>                <span class="comment">// ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒé¸ã‚“ã ã‚‚ã®ã‚’layerã«ä»£å…¥</span></div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>                <a class="code hl_variable" href="class_game_object.html#a6525c41e335d1954d9db0c602916f4c1">tag</a> = nowSelectedTag;</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>            }</div>
 <div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>            <span class="comment">// ‘I‘ğ’†‚Ì€–Ú‚ÉƒtƒH[ƒJƒX‚ğ“–‚Ä‚é</span></div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>           <span class="keywordflow">if</span> (isSelected)</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>            <span class="comment">// é¸æŠä¸­ã®é …ç›®ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’å½“ã¦ã‚‹</span></div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>            <span class="keywordflow">if</span> (isSelected)</div>
 <div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>            {</div>
 <div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>                ImGui::SetItemDefaultFocus();</div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>            }</div>
@@ -357,14 +357,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>        ImGui::EndCombo();</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    }</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="comment">//ƒ^ƒO‚ÆƒŒƒCƒ„[‚Í‰¡ˆê—ñ</span></div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="comment">//ã‚¿ã‚°ã¨ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¯æ¨ªä¸€åˆ—</span></div>
 <div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    ImGui::SameLine();</div>
 <div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="comment">// ‰¡•‚ğw’è</span></div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    ImGui::SetNextItemWidth(itemWidth);   </div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="comment">// æ¨ªå¹…ã‚’æŒ‡å®š</span></div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    ImGui::SetNextItemWidth(itemWidth); </div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    std::string currentSelected = <a class="code hl_function" href="_layer_8h.html#aeaa7062442d369db1513cd6b1616666e">LayerToString</a>(<a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a>);</div>
 <div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="comment">//ƒŒƒCƒ„[ƒvƒ‹ƒ_ƒEƒ“</span></div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="comment">//ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³</span></div>
 <div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keywordflow">if</span> (ImGui::BeginCombo(<span class="stringliteral">&quot;Layer&quot;</span>, currentSelected.c_str()))</div>
 <div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    {</div>
 <div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; (int)<a class="code hl_enumvalue" href="_layer_8h.html#a6d519972531c439746a4191fc04cec38a26a4b44a837bf97b972628509912b4a5">Layer::MAX</a>; i++)</div>
@@ -372,17 +372,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            <a class="code hl_enumeration" href="_layer_8h.html#a6d519972531c439746a4191fc04cec38">Layer</a> nowSelectedLayer = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="_layer_8h.html#a6d519972531c439746a4191fc04cec38">Layer</a><span class="keyword">&gt;</span>(i);</div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>            std::string layerName = <a class="code hl_function" href="_layer_8h.html#aeaa7062442d369db1513cd6b1616666e">LayerToString</a>(nowSelectedLayer);</div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>            <span class="comment">//Œ»İ‚ÌƒŒƒCƒ„[‚Ì‚İ‚ğ‹­’²•\¦—p‚Ìƒtƒ‰ƒO</span></div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>            <span class="comment">//ç¾åœ¨ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã¿ã‚’å¼·èª¿è¡¨ç¤ºç”¨ã®ãƒ•ãƒ©ã‚°</span></div>
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>            <span class="keywordtype">bool</span> isSelected = (<a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a> == nowSelectedLayer);</div>
 <div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
 <div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>            <span class="keywordflow">if</span> (ImGui::Selectable(layerName.c_str(), isSelected))</div>
 <div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>            {</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>                <span class="comment">// ƒ†[ƒU[‚ª‘I‚ñ‚¾‚à‚Ì‚ğlayer‚É‘ã“ü</span></div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>                <span class="comment">// ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒé¸ã‚“ã ã‚‚ã®ã‚’layerã«ä»£å…¥</span></div>
 <div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>                <a class="code hl_function" href="class_game_object.html#a287ebdd8773cba9fbba01aae0ad8a669">SetLayer</a>(nowSelectedLayer);</div>
 <div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>            }</div>
 <div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <span class="comment">// ‘I‘ğ’†‚Ì€–Ú‚ÉƒtƒH[ƒJƒX‚ğ“–‚Ä‚é</span></div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>           <span class="keywordflow">if</span> (isSelected)</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <span class="comment">// é¸æŠä¸­ã®é …ç›®ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’å½“ã¦ã‚‹</span></div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>            <span class="keywordflow">if</span> (isSelected)</div>
 <div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            {</div>
 <div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>                ImGui::SetItemDefaultFocus();</div>
 <div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>            }</div>
@@ -392,14 +392,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    }</div>
 <div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span> </div>
 <div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    </div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="comment">//ƒAƒNƒeƒBƒuó‘ÔŠÇ—</span></div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="comment">//ã‚¢ã‚¯ãƒ†ã‚£ãƒ–çŠ¶æ…‹ç®¡ç†</span></div>
 <div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keywordtype">bool</span> value = <a class="code hl_function" href="class_game_object.html#aeacebf64d0153edf9e02a43defc0d26f">GetActive</a>();</div>
 <div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keywordflow">if</span> (ImGui::Checkbox(checkboxLabel.c_str(), &amp;value))</div>
 <div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    {</div>
 <div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>        <a class="code hl_function" href="class_game_object.html#acdfe0a90b5110cfe7d32643c3d92aac4">SetActive</a>(value);</div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>    }</div>
 <div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="comment">//ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg”jŠü</span></div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="comment">//ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç ´æ£„</span></div>
 <div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keywordflow">if</span> (ImGui::Button(<span class="stringliteral">&quot;Delete GameObject&quot;</span>))</div>
 <div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    {</div>
 <div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        this-&gt;<a class="code hl_function" href="class_game_object.html#abf1959fad10ea04673a182029f1f81b9">Destroy</a>();</div>
@@ -414,7 +414,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
 <div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    <a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a> = _layer;</div>
 <div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span> </div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="comment">//ƒŒƒCƒ„[XVˆË—Š</span></div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="comment">//ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°ä¾é ¼</span></div>
 <div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <a class="code hl_function" href="class_scene_manager.html#a2f8148c8b2d4a4f18bdb7309bb32fc45">SceneManager::GetInstance</a>().<a class="code hl_function" href="class_scene_manager.html#aa12ac3807b8e59b815ec445c25fca5ae">GetCurrentScene</a>()-&gt;<a class="code hl_function" href="class_scene.html#a1ad64b73e8890a6cdebf9f43fef05707">RequestSeparaterLayer</a>();</div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span> </div>
 <div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>}</div>
@@ -425,18 +425,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>{</div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    nlohmann::json objJson;</div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span> </div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <span class="comment">//Šî–{î•ñ‚Ì•Û‘¶</span></div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    <span class="comment">//åŸºæœ¬æƒ…å ±ã®ä¿å­˜</span></div>
 <div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    objJson[<span class="stringliteral">&quot;Name&quot;</span>] = <a class="code hl_variable" href="class_game_object.html#a89bb16b27c6037bebef9ada880211078">gameObjName</a>;</div>
 <div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    objJson[<span class="stringliteral">&quot;Active&quot;</span>] = <a class="code hl_variable" href="class_game_object.html#acec44ebcbe7be7e4a6570e6b597f3827">mSelfActive</a>;</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    objJson[<span class="stringliteral">&quot;Layer&quot;</span>] = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a>); <span class="comment">// enum‚Íint‚Å•Û‘¶</span></div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    objJson[<span class="stringliteral">&quot;Layer&quot;</span>] = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a>); <span class="comment">// enumã¯intã§ä¿å­˜</span></div>
 <div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    objJson[<span class="stringliteral">&quot;Tag&quot;</span>]   = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="class_game_object.html#a6525c41e335d1954d9db0c602916f4c1">tag</a>);</div>
 <div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    objJson[<span class="stringliteral">&quot;Uuid&quot;</span>] = <span class="keyword">static_cast&lt;</span>std::string<span class="keyword">&gt;</span>(uuid);</div>
 <div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span> </div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="comment">//ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì•Û‘¶</span></div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="comment">//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ä¿å­˜</span></div>
 <div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; comp : <a class="code hl_variable" href="class_game_object.html#ae66e3cc1ff948a0a7e6f0f7799e27d96">components</a>) </div>
 <div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    {</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        <span class="comment">// –ß‚è’l‚ğó‚¯æ‚Á‚Ä‚©‚ç push_back ‚·‚é</span></div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>       nlohmann::json compJson = comp-&gt;SaveComponent();</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        <span class="comment">// æˆ»ã‚Šå€¤ã‚’å—ã‘å–ã£ã¦ã‹ã‚‰ push_back ã™ã‚‹</span></div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>        nlohmann::json compJson = comp-&gt;SaveComponent();</div>
 <div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>        objJson[<span class="stringliteral">&quot;Components&quot;</span>].push_back(compJson);</div>
 <div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    }</div>
 <div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span> </div>
@@ -447,28 +447,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="foldopen" id="foldopen00301" data-start="{" data-end="}">
 <div class="line"><a id="l00301" name="l00301"></a><span class="lineno"><a class="line" href="class_game_object.html#afa60a8baa628fccd52c836c73483610b">  301</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_game_object.html#afa60a8baa628fccd52c836c73483610b">GameObject::LoadGameObject</a>(<span class="keyword">const</span> nlohmann::json&amp; inJson)</div>
 <div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>{</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="comment">//‰E‚Ì•û‚ÍƒfƒtƒHƒ‹ƒg’l</span></div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="comment">//å³ã®æ–¹ã¯ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆå€¤</span></div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <a class="code hl_variable" href="class_game_object.html#a89bb16b27c6037bebef9ada880211078">gameObjName</a> = inJson.value(<span class="stringliteral">&quot;Name&quot;</span>, <span class="stringliteral">&quot;DefaultName&quot;</span>);</div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    <a class="code hl_variable" href="class_game_object.html#acec44ebcbe7be7e4a6570e6b597f3827">mSelfActive</a> = inJson.value(<span class="stringliteral">&quot;Active&quot;</span>, <span class="keyword">true</span>);</div>
 <div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <a class="code hl_variable" href="class_game_object.html#ae317db694845b5aaec3e12a9fee45a7a">layer</a> = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="_layer_8h.html#a6d519972531c439746a4191fc04cec38">Layer</a><span class="keyword">&gt;</span>(inJson.value(<span class="stringliteral">&quot;Layer&quot;</span>, 0));</div>
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <a class="code hl_variable" href="class_game_object.html#a6525c41e335d1954d9db0c602916f4c1">tag</a> = <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="_tag_8h.html#a305263dd89ad9fde1863aece00907351">Tag</a><span class="keyword">&gt;</span>(inJson.value(<span class="stringliteral">&quot;Tag&quot;</span>, 0));</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    uuid = inJson.value(<span class="stringliteral">&quot;Uuid&quot;</span>, uuid); <span class="comment">// •Û‘¶‚³‚ê‚½UUID‚ğ•œŒ³</span></div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    uuid = inJson.value(<span class="stringliteral">&quot;Uuid&quot;</span>, uuid); <span class="comment">// ä¿å­˜ã•ã‚ŒãŸUUIDã‚’å¾©å…ƒ</span></div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span> </div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    <span class="comment">// ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ[ƒh@Componentî•ñ‚ª‚ ‚é‚©ƒ`ƒFƒbƒN</span></div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    <span class="comment">// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰ã€€Componentæƒ…å ±ãŒã‚ã‚‹ã‹ãƒã‚§ãƒƒã‚¯</span></div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    <span class="keywordflow">if</span> (inJson.contains(<span class="stringliteral">&quot;Components&quot;</span>) &amp;&amp; inJson[<span class="stringliteral">&quot;Components&quot;</span>].is_array())</div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    {</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        <span class="comment">//ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì”‚¾‚¯æ‚èo‚µ‚Äƒ[ƒh</span></div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        <span class="comment">//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æ•°ã ã‘å–ã‚Šå‡ºã—ã¦ãƒ­ãƒ¼ãƒ‰</span></div>
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; compJson : inJson[<span class="stringliteral">&quot;Components&quot;</span>])</div>
 <div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        {</div>
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>            <span class="keywordflow">if</span> (compJson.is_null()) <span class="keywordflow">continue</span>; </div>
 <div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>            <span class="comment">//Type‚ÅƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìí—Ş‚ğ”»•Ê‚µ‚ÄA“KØ‚ÈƒNƒ‰ƒX‚ÌLoadComponent‚ğŒÄ‚Ño‚·</span></div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>            <span class="comment">//Typeã§ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ç¨®é¡ã‚’åˆ¤åˆ¥ã—ã¦ã€é©åˆ‡ãªã‚¯ãƒ©ã‚¹ã®LoadComponentã‚’å‘¼ã³å‡ºã™</span></div>
 <div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>            std::string type = compJson.value(<span class="stringliteral">&quot;Type&quot;</span>, <span class="stringliteral">&quot;&quot;</span>);</div>
 <div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span> </div>
 <div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>            <span class="keyword">auto</span> it = <a class="code hl_variable" href="class_component_factory.html#a54e0ded0e66f899ccd5e12fe063649f6">ComponentFactory::componentFactories</a>.find(type);</div>
 <div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>            <span class="keywordflow">if</span> (it != <a class="code hl_variable" href="class_component_factory.html#a54e0ded0e66f899ccd5e12fe063649f6">ComponentFactory::componentFactories</a>.end())</div>
 <div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>            {</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                <a class="code hl_class" href="class_component.html">Component</a>* newComp = it-&gt;second(<span class="keyword">this</span>); <span class="comment">// ¶¬‚Æ“¯‚Éƒ|ƒCƒ“ƒ^‚ğó‚¯æ‚é</span></div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                <a class="code hl_class" href="class_component.html">Component</a>* newComp = it-&gt;second(<span class="keyword">this</span>); <span class="comment">// ç”Ÿæˆã¨åŒæ™‚ã«ãƒã‚¤ãƒ³ã‚¿ã‚’å—ã‘å–ã‚‹</span></div>
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>                <span class="keywordflow">if</span> (newComp)</div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>                {</div>
 <div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>                    newComp-&gt;<a class="code hl_function" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">LoadComponent</a>(compJson);</div>
@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="ttc" id="a_tag_8h_html_a305263dd89ad9fde1863aece00907351a26a4b44a837bf97b972628509912b4a5"><div class="ttname"><a href="_tag_8h.html#a305263dd89ad9fde1863aece00907351a26a4b44a837bf97b972628509912b4a5">Tag::MAX</a></div><div class="ttdeci">@ MAX</div><div class="ttdef"><b>Definition</b> <a href="_tag_8h_source.html#l00008">Tag.h:8</a></div></div>
 <div class="ttc" id="a_tag_8h_html_af0ba61592c744d2eb3f404d68883bf07"><div class="ttname"><a href="_tag_8h.html#af0ba61592c744d2eb3f404d68883bf07">TagToString</a></div><div class="ttdeci">std::string TagToString(Tag tag)</div><div class="ttdef"><b>Definition</b> <a href="_tag_8h_source.html#l00011">Tag.h:11</a></div></div>
 <div class="ttc" id="a_transform_8h_html"><div class="ttname"><a href="_transform_8h.html">Transform.h</a></div></div>
-<div class="ttc" id="aclass_component_factory_html_a54e0ded0e66f899ccd5e12fe063649f6"><div class="ttname"><a href="class_component_factory.html#a54e0ded0e66f899ccd5e12fe063649f6">ComponentFactory::componentFactories</a></div><div class="ttdeci">static std::map&lt; std::string, std::function&lt; Component *(GameObject *)&gt; &gt; componentFactories</div><div class="ttdoc">ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğ“o˜^‚·‚éƒ}ƒbƒv</div><div class="ttdef"><b>Definition</b> <a href="_component_factory_8h_source.html#l00011">ComponentFactory.h:11</a></div></div>
+<div class="ttc" id="aclass_component_factory_html_a54e0ded0e66f899ccd5e12fe063649f6"><div class="ttname"><a href="class_component_factory.html#a54e0ded0e66f899ccd5e12fe063649f6">ComponentFactory::componentFactories</a></div><div class="ttdeci">static std::map&lt; std::string, std::function&lt; Component *(GameObject *)&gt; &gt; componentFactories</div><div class="ttdoc">ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’ç™»éŒ²ã™ã‚‹ãƒãƒƒãƒ—</div><div class="ttdef"><b>Definition</b> <a href="_component_factory_8h_source.html#l00011">ComponentFactory.h:11</a></div></div>
 <div class="ttc" id="aclass_component_html"><div class="ttname"><a href="class_component.html">Component</a></div><div class="ttdef"><b>Definition</b> <a href="_component_8h_source.html#l00009">Component.h:10</a></div></div>
 <div class="ttc" id="aclass_component_html_afd9a2e42adfea9757ef78ec934f14ee0"><div class="ttname"><a href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component::LoadComponent</a></div><div class="ttdeci">virtual void LoadComponent(const nlohmann::json &amp;compJson)</div><div class="ttdef"><b>Definition</b> <a href="_component_8cpp_source.html#l00066">Component.cpp:66</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a0348e3ee2e83d56eafca7a3547f432c4"><div class="ttname"><a href="class_game_object.html#a0348e3ee2e83d56eafca7a3547f432c4">GameObject::GameObject</a></div><div class="ttdeci">GameObject()</div><div class="ttdef"><b>Definition</b> <a href="#l00024">GameObject.cpp:24</a></div></div>
@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="ttc" id="aclass_game_object_html_a6525c41e335d1954d9db0c602916f4c1"><div class="ttname"><a href="class_game_object.html#a6525c41e335d1954d9db0c602916f4c1">GameObject::tag</a></div><div class="ttdeci">Tag tag</div><div class="ttdef"><b>Definition</b> <a href="_game_object_8h_source.html#l00022">GameObject.h:22</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a6732bd02bdce76e45c65b332402a9da3"><div class="ttname"><a href="class_game_object.html#a6732bd02bdce76e45c65b332402a9da3">GameObject::Draw</a></div><div class="ttdeci">void Draw(Renderer *renderer)</div><div class="ttdef"><b>Definition</b> <a href="#l00112">GameObject.cpp:112</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a7809f02ab4a396f083094cde7525e736"><div class="ttname"><a href="class_game_object.html#a7809f02ab4a396f083094cde7525e736">GameObject::RemoveComponent</a></div><div class="ttdeci">void RemoveComponent(std::unique_ptr&lt; Component &gt; component)</div><div class="ttdef"><b>Definition</b> <a href="#l00030">GameObject.cpp:30</a></div></div>
-<div class="ttc" id="aclass_game_object_html_a7eec3f82ecf749dd495cf6e3cacd264a"><div class="ttname"><a href="class_game_object.html#a7eec3f82ecf749dd495cf6e3cacd264a">GameObject::GetParent</a></div><div class="ttdeci">GameObject * GetParent() const</div><div class="ttdoc">TransformƒRƒ“ƒ|[ƒlƒ“ƒg‚©‚çeƒIƒuƒWƒFƒNƒg‚ğæ“¾</div><div class="ttdef"><b>Definition</b> <a href="#l00164">GameObject.cpp:164</a></div></div>
+<div class="ttc" id="aclass_game_object_html_a7eec3f82ecf749dd495cf6e3cacd264a"><div class="ttname"><a href="class_game_object.html#a7eec3f82ecf749dd495cf6e3cacd264a">GameObject::GetParent</a></div><div class="ttdeci">GameObject * GetParent() const</div><div class="ttdoc">Transformã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹ã‚‰è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—</div><div class="ttdef"><b>Definition</b> <a href="#l00164">GameObject.cpp:164</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a88ffa3e190ff6f321b9fcc1e89e5fe02"><div class="ttname"><a href="class_game_object.html#a88ffa3e190ff6f321b9fcc1e89e5fe02">GameObject::Awake</a></div><div class="ttdeci">void Awake()</div><div class="ttdef"><b>Definition</b> <a href="#l00063">GameObject.cpp:63</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a89bb16b27c6037bebef9ada880211078"><div class="ttname"><a href="class_game_object.html#a89bb16b27c6037bebef9ada880211078">GameObject::gameObjName</a></div><div class="ttdeci">std::string gameObjName</div><div class="ttdef"><b>Definition</b> <a href="_game_object_8h_source.html#l00025">GameObject.h:25</a></div></div>
 <div class="ttc" id="aclass_game_object_html_a903c9905ba94f0e43e2c0d68a378f7b1"><div class="ttname"><a href="class_game_object.html#a903c9905ba94f0e43e2c0d68a378f7b1">GameObject::UpdateComponents</a></div><div class="ttdeci">void UpdateComponents(float deltaTime)</div><div class="ttdef"><b>Definition</b> <a href="#l00103">GameObject.cpp:103</a></div></div>
@@ -521,7 +521,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_game_object_8
 <div class="ttc" id="aclass_scene_html_a1ad64b73e8890a6cdebf9f43fef05707"><div class="ttname"><a href="class_scene.html#a1ad64b73e8890a6cdebf9f43fef05707">Scene::RequestSeparaterLayer</a></div><div class="ttdeci">void RequestSeparaterLayer()</div><div class="ttdef"><b>Definition</b> <a href="_scene_8h_source.html#l00044">Scene.h:44</a></div></div>
 <div class="ttc" id="aclass_scene_manager_html_a2f8148c8b2d4a4f18bdb7309bb32fc45"><div class="ttname"><a href="class_scene_manager.html#a2f8148c8b2d4a4f18bdb7309bb32fc45">SceneManager::GetInstance</a></div><div class="ttdeci">static SceneManager &amp; GetInstance()</div><div class="ttdef"><b>Definition</b> <a href="_scene_manager_8h_source.html#l00025">SceneManager.h:25</a></div></div>
 <div class="ttc" id="aclass_scene_manager_html_aa12ac3807b8e59b815ec445c25fca5ae"><div class="ttname"><a href="class_scene_manager.html#aa12ac3807b8e59b815ec445c25fca5ae">SceneManager::GetCurrentScene</a></div><div class="ttdeci">Scene * GetCurrentScene()</div><div class="ttdef"><b>Definition</b> <a href="_scene_manager_8cpp_source.html#l00040">SceneManager.cpp:40</a></div></div>
-<div class="ttc" id="aclass_transform_html"><div class="ttname"><a href="class_transform.html">Transform</a></div><div class="ttdoc">À•W‚ğˆµ‚¤ƒNƒ‰ƒX</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00009">Transform.h:10</a></div></div>
+<div class="ttc" id="aclass_transform_html"><div class="ttname"><a href="class_transform.html">Transform</a></div><div class="ttdoc">åº§æ¨™ã‚’æ‰±ã†ã‚¯ãƒ©ã‚¹</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00009">Transform.h:10</a></div></div>
 <div class="ttc" id="aclass_transform_html_a8b8f3fa3cbbdd6daf286150597df9b2a"><div class="ttname"><a href="class_transform.html#a8b8f3fa3cbbdd6daf286150597df9b2a">Transform::GetParent</a></div><div class="ttdeci">Transform * GetParent() const</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00060">Transform.h:60</a></div></div>
 <div class="ttc" id="aclass_transform_html_af7c3dd8d8595a5c373ec1ed405ad4a3e"><div class="ttname"><a href="class_transform.html#af7c3dd8d8595a5c373ec1ed405ad4a3e">Transform::GetChildren</a></div><div class="ttdeci">const std::vector&lt; Transform * &gt; &amp; GetChildren() const</div><div class="ttdef"><b>Definition</b> <a href="_transform_8h_source.html#l00063">Transform.h:63</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

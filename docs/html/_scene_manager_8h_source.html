@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_scene_manager
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    SceneManager();</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    ~SceneManager();</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    std::unique_ptr&lt;Scene&gt; currentSceneObj;   <span class="comment">// ’ÊíƒV[ƒ“</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    std::unique_ptr&lt;Scene&gt; currentSceneObj;   <span class="comment">// é€šå¸¸ã‚·ãƒ¼ãƒ³</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    std::vector&lt;WindowManager*&gt; windowManagers;</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">public</span>:</div>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_scene_manager
 </div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_scene_manager.html#af621135735298267cf8094f3c06c43b3">RequestChangeScene</a>(<span class="keyword">const</span> <a class="code hl_enumeration" href="_scene_manager_8h.html#a8d9f00cd06379f165bb8fdbf9f6dac7a">SCENE_NAME</a>&amp; newScene);</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <a class="code hl_class" href="class_scene.html">Scene</a>* <a class="code hl_function" href="class_scene_manager.html#aa12ac3807b8e59b815ec445c25fca5ae">GetCurrentScene</a>();   <span class="comment">//Œ»İ‚ÌƒV[ƒ“‚ğæ“¾</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <a class="code hl_class" href="class_scene.html">Scene</a>* <a class="code hl_function" href="class_scene_manager.html#aa12ac3807b8e59b815ec445c25fca5ae">GetCurrentScene</a>();   <span class="comment">//ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³ã‚’å–å¾—</span></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="class_scene_manager.html#ab3a8bd175f22d5c264a9f9d45a6b78d9">   33</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_scene_manager.html#ab3a8bd175f22d5c264a9f9d45a6b78d9">SetWindowManager</a>(std::vector&lt;WindowManager*&gt; _windowManagers) { windowManagers = _windowManagers; }</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>};</div>
 </div>

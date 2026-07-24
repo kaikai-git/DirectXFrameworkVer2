@@ -170,6 +170,7 @@ void BoxCollider::UpdateVertexData()
 /// <summary>
 /// AABBの当たり判定
 /// </summary>
+/// <param name="targetBC">相手のBoxCollider</param>
 void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
 {
     //判定チェックに使う自分側の値取得
@@ -199,7 +200,14 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
 
 }
 
-
+/**
+ * @brief JSONからBoxColliderの設定を読み込む
+ *
+ * JSON内の「Size」「Center」「DrawCollider」を読み込み、
+ * コライダーの大きさ、中心位置、デバッグ描画の有効状態に反映する。
+ *
+ * @param[in] compJson BoxColliderの設定情報が格納されたJSON
+ */
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
     //コライダーサイズ

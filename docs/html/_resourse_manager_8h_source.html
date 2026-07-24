@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_resourse_mana
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    {</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        <span class="keyword">auto</span> it = mTextureCashe.find(path);</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="keywordflow">if</span> (it != mTextureCashe.end()) <span class="keywordflow">return</span> it-&gt;second;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        <span class="comment">//ƒLƒƒƒbƒVƒ…‚³‚ê‚Ä‚¢‚È‚©‚Á‚½‚çƒ[ƒh</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        <span class="comment">//ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã•ã‚Œã¦ã„ãªã‹ã£ãŸã‚‰ãƒ­ãƒ¼ãƒ‰</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        <span class="keyword">auto</span> texture = std::make_shared&lt;Texture&gt;();</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="comment">// ƒeƒNƒXƒ`ƒƒƒ[ƒh</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="comment">// ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ­ãƒ¼ãƒ‰</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="keywordtype">bool</span> sts = texture-&gt;Load(path);</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        assert(sts == <span class="keyword">true</span>);</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        mTextureCashe</div>
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_resourse_mana
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    {</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keyword">auto</span> it = mStaticMeshCashe.find(path);</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="comment">//Œ©‚Â‚©‚ê‚Î•Ô‚·</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="comment">//è¦‹ã¤ã‹ã‚Œã°è¿”ã™</span></div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">if</span> (it != mStaticMeshCashe.end())<span class="keywordflow">return</span> it-&gt;second;</div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keyword">auto</span> mesh = std::make_shared&lt;StaticMesh&gt;();</div>

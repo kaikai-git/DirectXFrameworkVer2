@@ -135,21 +135,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_debug_input_8
 <div class="foldopen" id="foldopen00013" data-start="{" data-end="}">
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="class_debug_input.html#a8b8afe542a04f41d4073f53531e58113">   13</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_debug_input.html#a8b8afe542a04f41d4073f53531e58113">DebugInput::Update</a>()</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>{</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="comment">//1ƒtƒŒ[ƒ€‘O‚Ì“ü—Í‚ğ‹L˜^‚µ‚Ä‚¨‚­</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="comment">//1ãƒ•ãƒ¬ãƒ¼ãƒ å‰ã®å…¥åŠ›ã‚’è¨˜éŒ²ã—ã¦ãŠã</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 256; i++) { m_Instance-&gt;keyState_old[i] = m_Instance-&gt;keyState[i]; }</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    m_Instance-&gt;controllerState_old = m_Instance-&gt;controllerState;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="comment">//ƒL[“ü—Í‚ğXV</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="comment">//ã‚­ãƒ¼å…¥åŠ›ã‚’æ›´æ–°</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    BOOL hr = GetKeyboardState(m_Instance-&gt;keyState);</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="comment">//ƒRƒ“ƒgƒ[ƒ‰[“ü—Í‚ğXV(XInput)</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="comment">//ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼å…¥åŠ›ã‚’æ›´æ–°(XInput)</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    XInputGetState(0, &amp;(m_Instance-&gt;controllerState));</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="comment">//U“®Œp‘±ŠÔ‚ğƒJƒEƒ“ƒg</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="comment">//æŒ¯å‹•ç¶™ç¶šæ™‚é–“ã‚’ã‚«ã‚¦ãƒ³ãƒˆ</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordflow">if</span> (m_Instance-&gt;VibrationTime &gt; 0) {</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        m_Instance-&gt;VibrationTime--;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">if</span> (m_Instance-&gt;VibrationTime == 0) { <span class="comment">//U“®Œp‘±ŠÔ‚ªŒo‚Á‚½‚ÉU“®‚ğ~‚ß‚é</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>           XINPUT_VIBRATION vibration;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">if</span> (m_Instance-&gt;VibrationTime == 0) { <span class="comment">//æŒ¯å‹•ç¶™ç¶šæ™‚é–“ãŒçµŒã£ãŸæ™‚ã«æŒ¯å‹•ã‚’æ­¢ã‚ã‚‹</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            XINPUT_VIBRATION vibration;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>            ZeroMemory(&amp;vibration, <span class="keyword">sizeof</span>(XINPUT_VIBRATION));</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>            vibration.wLeftMotorSpeed = 0;</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>            vibration.wRightMotorSpeed = 0;</div>
@@ -162,14 +162,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_debug_input_8
 <div class="foldopen" id="foldopen00038" data-start="{" data-end="}">
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="class_debug_input.html#a80cbe5a0a0ea3843a0f6a3a06fe603be">   38</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_debug_input.html#a80cbe5a0a0ea3843a0f6a3a06fe603be">DebugInput::Release</a>()</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>{</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="comment">//U“®‚ğI—¹‚³‚¹‚é</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="comment">//æŒ¯å‹•ã‚’çµ‚äº†ã•ã›ã‚‹</span></div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    XINPUT_VIBRATION vibration;</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    ZeroMemory(&amp;vibration, <span class="keyword">sizeof</span>(XINPUT_VIBRATION));</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    vibration.wLeftMotorSpeed = 0;</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    vibration.wRightMotorSpeed = 0;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    XInputSetState(0, &amp;vibration);</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">//‰ğ•ú</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">//è§£æ”¾</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">if</span> (m_Instance)</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    {</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        <span class="keyword">delete</span> m_Instance;</div>
@@ -178,109 +178,109 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_debug_input_8
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>}</div>
 </div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">//ƒL[“ü—Í</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">//ã‚­ãƒ¼å…¥åŠ›</span></div>
 <div class="foldopen" id="foldopen00056" data-start="{" data-end="}">
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="class_debug_input.html#a928ccad40b587ba6eda49872624f9f2d">   56</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a928ccad40b587ba6eda49872624f9f2d">DebugInput::GetKeyPress</a>(<span class="keywordtype">int</span> key) <span class="comment">//ƒvƒŒƒX</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="class_debug_input.html#a928ccad40b587ba6eda49872624f9f2d">   56</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a928ccad40b587ba6eda49872624f9f2d">DebugInput::GetKeyPress</a>(<span class="keywordtype">int</span> key) <span class="comment">//ãƒ—ãƒ¬ã‚¹</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>{</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">return</span> m_Instance-&gt;keyState[key] &amp; 0x80;</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>}</div>
 </div>
 <div class="foldopen" id="foldopen00060" data-start="{" data-end="}">
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno"><a class="line" href="class_debug_input.html#a17afbad0c2222a053e0f6d6491ab86ca">   60</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a17afbad0c2222a053e0f6d6491ab86ca">DebugInput::GetKeyTrigger</a>(<span class="keywordtype">int</span> key) <span class="comment">//ƒgƒŠƒK[</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno"><a class="line" href="class_debug_input.html#a17afbad0c2222a053e0f6d6491ab86ca">   60</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a17afbad0c2222a053e0f6d6491ab86ca">DebugInput::GetKeyTrigger</a>(<span class="keywordtype">int</span> key) <span class="comment">//ãƒˆãƒªã‚¬ãƒ¼</span></div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>{</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordflow">return</span> (m_Instance-&gt;keyState[key] &amp; 0x80) &amp;&amp; !(m_Instance-&gt;keyState_old[key] &amp; 0x80);</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>}</div>
 </div>
 <div class="foldopen" id="foldopen00064" data-start="{" data-end="}">
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="class_debug_input.html#a68cfe733d4621cf3343d30cb2907b014">   64</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a68cfe733d4621cf3343d30cb2907b014">DebugInput::GetKeyRelease</a>(<span class="keywordtype">int</span> key) <span class="comment">//ƒŠƒŠ[ƒX</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="class_debug_input.html#a68cfe733d4621cf3343d30cb2907b014">   64</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a68cfe733d4621cf3343d30cb2907b014">DebugInput::GetKeyRelease</a>(<span class="keywordtype">int</span> key) <span class="comment">//ãƒªãƒªãƒ¼ã‚¹</span></div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>{</div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    <span class="keywordflow">return</span> !(m_Instance-&gt;keyState[key] &amp; 0x80) &amp;&amp; (m_Instance-&gt;keyState_old[key] &amp; 0x80);</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>}</div>
 </div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">//¶ƒAƒiƒƒOƒXƒeƒBƒbƒN</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">//å·¦ã‚¢ãƒŠãƒ­ã‚°ã‚¹ãƒ†ã‚£ãƒƒã‚¯</span></div>
 <div class="foldopen" id="foldopen00070" data-start="{" data-end="}">
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno"><a class="line" href="class_debug_input.html#a6ac7526b59f03551b307fbed998e4312">   70</a></span>DirectX::XMFLOAT2 <a class="code hl_function" href="class_debug_input.html#a6ac7526b59f03551b307fbed998e4312">DebugInput::GetLeftAnalogStick</a>(<span class="keywordtype">void</span>)</div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>{</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    SHORT x = m_Instance-&gt;controllerState.Gamepad.sThumbLX; <span class="comment">// -32768`32767</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    SHORT y = m_Instance-&gt;controllerState.Gamepad.sThumbLY; <span class="comment">// -32768`32767</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    SHORT x = m_Instance-&gt;controllerState.Gamepad.sThumbLX; <span class="comment">// -32768ï½32767</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    SHORT y = m_Instance-&gt;controllerState.Gamepad.sThumbLY; <span class="comment">// -32768ï½32767</span></div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    DirectX::XMFLOAT2 res = {};</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    res.x = x / 32767.0f; <span class="comment">//-1`1</span></div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    res.y = y / 32767.0f; <span class="comment">//-1`1</span></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    res.x = x / 32767.0f; <span class="comment">//-1ï½1</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    res.y = y / 32767.0f; <span class="comment">//-1ï½1</span></div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordflow">return</span> res;</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>}</div>
 </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">//‰EƒAƒiƒƒOƒXƒeƒBƒbƒN</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">//å³ã‚¢ãƒŠãƒ­ã‚°ã‚¹ãƒ†ã‚£ãƒƒã‚¯</span></div>
 <div class="foldopen" id="foldopen00081" data-start="{" data-end="}">
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno"><a class="line" href="class_debug_input.html#a7838f1f81439ccc60eabe820b4f663e7">   81</a></span>DirectX::XMFLOAT2 <a class="code hl_function" href="class_debug_input.html#a7838f1f81439ccc60eabe820b4f663e7">DebugInput::GetRightAnalogStick</a>(<span class="keywordtype">void</span>)</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>{</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    SHORT x = m_Instance-&gt;controllerState.Gamepad.sThumbRX; <span class="comment">// -32768`32767</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    SHORT y = m_Instance-&gt;controllerState.Gamepad.sThumbRY; <span class="comment">// -32768`32767</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    SHORT x = m_Instance-&gt;controllerState.Gamepad.sThumbRX; <span class="comment">// -32768ï½32767</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    SHORT y = m_Instance-&gt;controllerState.Gamepad.sThumbRY; <span class="comment">// -32768ï½32767</span></div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    DirectX::XMFLOAT2 res = {};</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    res.x = x / 32767.0f; <span class="comment">//-1`1</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    res.y = y / 32767.0f; <span class="comment">//-1`1</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    res.x = x / 32767.0f; <span class="comment">//-1ï½1</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    res.y = y / 32767.0f; <span class="comment">//-1ï½1</span></div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keywordflow">return</span> res;</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>}</div>
 </div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="comment">//¶ƒgƒŠƒK[</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="comment">//å·¦ãƒˆãƒªã‚¬ãƒ¼</span></div>
 <div class="foldopen" id="foldopen00093" data-start="{" data-end="}">
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno"><a class="line" href="class_debug_input.html#a17dcae9a4c543c1d17fd9f4e02f84cac">   93</a></span><span class="keywordtype">float</span> <a class="code hl_function" href="class_debug_input.html#a17dcae9a4c543c1d17fd9f4e02f84cac">DebugInput::GetLeftTrigger</a>(<span class="keywordtype">void</span>)</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>{</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    BYTE t = m_Instance-&gt;controllerState.Gamepad.bLeftTrigger; <span class="comment">// 0`255</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    BYTE t = m_Instance-&gt;controllerState.Gamepad.bLeftTrigger; <span class="comment">// 0ï½255</span></div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keywordflow">return</span> t / 255.0f;</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>}</div>
 </div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment">//‰EƒgƒŠƒK[</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment">//å³ãƒˆãƒªã‚¬ãƒ¼</span></div>
 <div class="foldopen" id="foldopen00099" data-start="{" data-end="}">
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="class_debug_input.html#a521fdbcdbcb23610ea58da40645ba12d">   99</a></span><span class="keywordtype">float</span> <a class="code hl_function" href="class_debug_input.html#a521fdbcdbcb23610ea58da40645ba12d">DebugInput::GetRightTrigger</a>(<span class="keywordtype">void</span>)</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>{</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    BYTE t = m_Instance-&gt;controllerState.Gamepad.bRightTrigger; <span class="comment">// 0`255</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    BYTE t = m_Instance-&gt;controllerState.Gamepad.bRightTrigger; <span class="comment">// 0ï½255</span></div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <span class="keywordflow">return</span> t / 255.0f;</div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>}</div>
 </div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="comment">//ƒ{ƒ^ƒ““ü—Í</span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="comment">//ãƒœã‚¿ãƒ³å…¥åŠ›</span></div>
 <div class="foldopen" id="foldopen00106" data-start="{" data-end="}">
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="class_debug_input.html#ab1982f785eccac3105395693e1c75889">  106</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#ab1982f785eccac3105395693e1c75889">DebugInput::GetButtonPress</a>(WORD btn) <span class="comment">//ƒvƒŒƒX</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="class_debug_input.html#ab1982f785eccac3105395693e1c75889">  106</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#ab1982f785eccac3105395693e1c75889">DebugInput::GetButtonPress</a>(WORD btn) <span class="comment">//ãƒ—ãƒ¬ã‚¹</span></div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>{</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">return</span> (m_Instance-&gt;controllerState.Gamepad.wButtons &amp; btn) != 0;</div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>}</div>
 </div>
 <div class="foldopen" id="foldopen00110" data-start="{" data-end="}">
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="class_debug_input.html#abb60d0d1225c7407aba14c1c4cc464b8">  110</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#abb60d0d1225c7407aba14c1c4cc464b8">DebugInput::GetButtonTrigger</a>(WORD btn) <span class="comment">//ƒgƒŠƒK[</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="class_debug_input.html#abb60d0d1225c7407aba14c1c4cc464b8">  110</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#abb60d0d1225c7407aba14c1c4cc464b8">DebugInput::GetButtonTrigger</a>(WORD btn) <span class="comment">//ãƒˆãƒªã‚¬ãƒ¼</span></div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>{</div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">return</span> (m_Instance-&gt;controllerState.Gamepad.wButtons &amp; btn) != 0 &amp;&amp; (m_Instance-&gt;controllerState_old.Gamepad.wButtons &amp; btn) == 0;</div>
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
 </div>
 <div class="foldopen" id="foldopen00114" data-start="{" data-end="}">
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno"><a class="line" href="class_debug_input.html#a249acf7d6b8a408608992792272926ba">  114</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a249acf7d6b8a408608992792272926ba">DebugInput::GetButtonRelease</a>(WORD btn) <span class="comment">//ƒŠƒŠ[ƒX</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno"><a class="line" href="class_debug_input.html#a249acf7d6b8a408608992792272926ba">  114</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_debug_input.html#a249acf7d6b8a408608992792272926ba">DebugInput::GetButtonRelease</a>(WORD btn) <span class="comment">//ãƒªãƒªãƒ¼ã‚¹</span></div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>{</div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordflow">return</span> (m_Instance-&gt;controllerState.Gamepad.wButtons &amp; btn) == 0 &amp;&amp; (m_Instance-&gt;controllerState_old.Gamepad.wButtons &amp; btn) != 0;</div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>}</div>
 </div>
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">//U“®</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">//æŒ¯å‹•</span></div>
 <div class="foldopen" id="foldopen00120" data-start="{" data-end="}">
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="class_debug_input.html#ab9d3026bfd0c17f9ac468453cb42a532">  120</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_debug_input.html#ab9d3026bfd0c17f9ac468453cb42a532">DebugInput::SetVibration</a>(<span class="keywordtype">int</span> frame, <span class="keywordtype">float</span> powor)</div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>{</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="comment">// XINPUT_VIBRATION\‘¢‘Ì‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬</span></div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="comment">// XINPUT_VIBRATIONæ§‹é€ ä½“ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆ</span></div>
 <div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    XINPUT_VIBRATION vibration;</div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    ZeroMemory(&amp;vibration, <span class="keyword">sizeof</span>(XINPUT_VIBRATION));</div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="comment">// ƒ‚[ƒ^[‚Ì‹­“x‚ğİ’èi0`65535j</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="comment">// ãƒ¢ãƒ¼ã‚¿ãƒ¼ã®å¼·åº¦ã‚’è¨­å®šï¼ˆ0ï½65535ï¼‰</span></div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    vibration.wLeftMotorSpeed = (WORD)(powor * 65535.0f);</div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    vibration.wRightMotorSpeed = (WORD)(powor * 65535.0f);</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    XInputSetState(0, &amp;vibration);</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="comment">//U“®Œp‘±ŠÔ‚ğ‘ã“ü</span></div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="comment">//æŒ¯å‹•ç¶™ç¶šæ™‚é–“ã‚’ä»£å…¥</span></div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    m_Instance-&gt;VibrationTime = frame;</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>}</div>
 </div>
 <div class="ttc" id="a_debug_input_8h_html"><div class="ttname"><a href="_debug_input_8h.html">DebugInput.h</a></div></div>
-<div class="ttc" id="aclass_debug_input_html"><div class="ttname"><a href="class_debug_input.html">DebugInput</a></div><div class="ttdoc">ˆê“I‚ÈƒfƒoƒbƒO—p“ü—ÍƒNƒ‰ƒX@ÅI“I‚É‚ÍInputAction‚ÉØ‚è‘Ö‚¦</div><div class="ttdef"><b>Definition</b> <a href="_debug_input_8h_source.html#l00063">DebugInput.h:63</a></div></div>
+<div class="ttc" id="aclass_debug_input_html"><div class="ttname"><a href="class_debug_input.html">DebugInput</a></div><div class="ttdoc">ä¸€æ™‚çš„ãªãƒ‡ãƒãƒƒã‚°ç”¨å…¥åŠ›ã‚¯ãƒ©ã‚¹ã€€æœ€çµ‚çš„ã«ã¯InputActionã«åˆ‡ã‚Šæ›¿ãˆ</div><div class="ttdef"><b>Definition</b> <a href="_debug_input_8h_source.html#l00063">DebugInput.h:63</a></div></div>
 <div class="ttc" id="aclass_debug_input_html_a17afbad0c2222a053e0f6d6491ab86ca"><div class="ttname"><a href="class_debug_input.html#a17afbad0c2222a053e0f6d6491ab86ca">DebugInput::GetKeyTrigger</a></div><div class="ttdeci">static bool GetKeyTrigger(int key)</div><div class="ttdef"><b>Definition</b> <a href="#l00060">DebugInput.cpp:60</a></div></div>
 <div class="ttc" id="aclass_debug_input_html_a17dcae9a4c543c1d17fd9f4e02f84cac"><div class="ttname"><a href="class_debug_input.html#a17dcae9a4c543c1d17fd9f4e02f84cac">DebugInput::GetLeftTrigger</a></div><div class="ttdeci">static float GetLeftTrigger(void)</div><div class="ttdef"><b>Definition</b> <a href="#l00093">DebugInput.cpp:93</a></div></div>
 <div class="ttc" id="aclass_debug_input_html_a249acf7d6b8a408608992792272926ba"><div class="ttname"><a href="class_debug_input.html#a249acf7d6b8a408608992792272926ba">DebugInput::GetButtonRelease</a></div><div class="ttdeci">static bool GetButtonRelease(WORD btn)</div><div class="ttdef"><b>Definition</b> <a href="#l00114">DebugInput.cpp:114</a></div></div>

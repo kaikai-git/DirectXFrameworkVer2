@@ -124,22 +124,22 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="foldopen" id="foldopen00004" data-start="{" data-end="}">
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a93a433bbf13f00839380907eaf028d0e">    4</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_static_mesh.html#a93a433bbf13f00839380907eaf028d0e">StaticMesh::Load</a>(std::string fileName, std::string textureDirectory)</div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span>{</div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span>    std::vector&lt;AssimpPerse::SUBSET&gt; subsets{};                 <span class="comment">//ƒTƒuƒZƒbƒgî•ñ</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span>    std::vector&lt;std::vector&lt;AssimpPerse::VERTEX&gt;&gt;vertices{};    <span class="comment">//’¸“_ƒf[ƒ^iƒƒbƒVƒ…’PˆÊj</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>    std::vector&lt;std::vector&lt;unsigned int&gt;&gt; indices{};           <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^ ƒƒbƒVƒ…’PˆÊ</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>   std::vector&lt;AssimpPerse::MATERIAL&gt;materials{};              <span class="comment">//ƒ}ƒeƒŠƒAƒ‹</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    std::vector&lt;std::unique_ptr&lt;Texture&gt;&gt;embededTextures{};     <span class="comment">//“à‘ ƒeƒNƒXƒ`ƒƒŒQ</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span>    std::vector&lt;AssimpPerse::SUBSET&gt; subsets{};                 <span class="comment">//ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span>    std::vector&lt;std::vector&lt;AssimpPerse::VERTEX&gt;&gt;vertices{};    <span class="comment">//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿ï¼ˆãƒ¡ãƒƒã‚·ãƒ¥å˜ä½ï¼‰</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>    std::vector&lt;std::vector&lt;unsigned int&gt;&gt; indices{};           <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿ ãƒ¡ãƒƒã‚·ãƒ¥å˜ä½</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>    std::vector&lt;AssimpPerse::MATERIAL&gt;materials{};              <span class="comment">//ãƒãƒ†ãƒªã‚¢ãƒ«</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    std::vector&lt;std::unique_ptr&lt;Texture&gt;&gt;embededTextures{};     <span class="comment">//å†…è”µãƒ†ã‚¯ã‚¹ãƒãƒ£ç¾¤</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    <span class="comment">//assimp‚ğg—p‚µ‚Äƒ‚ƒfƒ‹ƒf[ƒ^‚ğæ“¾</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    <span class="comment">//assimpã‚’ä½¿ç”¨ã—ã¦ãƒ¢ãƒ‡ãƒ«ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <a class="code hl_function" href="class_assimp_perse.html#a1babe27e15f76188c2cfa6ebabdc628e">AssimpPerse::GetModelData</a>(fileName, textureDirectory);</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    subsets = <a class="code hl_function" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a>();    <span class="comment">//ƒTƒuƒZƒbƒgî•ñæ“¾</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    vertices = <a class="code hl_function" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a>();  <span class="comment">//’¸“_ƒf[ƒ^(ƒƒbƒVƒ…’PˆÊj</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    indices = <a class="code hl_function" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a>();        <span class="comment">//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^(ƒƒbƒVƒ…’PˆÊj</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    materials = <a class="code hl_function" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a>();    <span class="comment">//ƒ}ƒeƒŠƒAƒ‹æ“¾</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    mTextures = <a class="code hl_function" href="class_assimp_perse.html#a1335797ddc562d985275a90d7c6dc3ac">AssimpPerse::GetTextures</a>();     <span class="comment">//ƒeƒNƒXƒ`ƒƒæ“¾</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    subsets = <a class="code hl_function" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a>();    <span class="comment">//ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±å–å¾—</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    vertices = <a class="code hl_function" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a>();  <span class="comment">//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿(ãƒ¡ãƒƒã‚·ãƒ¥å˜ä½ï¼‰</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    indices = <a class="code hl_function" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a>();        <span class="comment">//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿(ãƒ¡ãƒƒã‚·ãƒ¥å˜ä½ï¼‰</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    materials = <a class="code hl_function" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a>();    <span class="comment">//ãƒãƒ†ãƒªã‚¢ãƒ«å–å¾—</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    mTextures = <a class="code hl_function" href="class_assimp_perse.html#a1335797ddc562d985275a90d7c6dc3ac">AssimpPerse::GetTextures</a>();     <span class="comment">//ãƒ†ã‚¯ã‚¹ãƒãƒ£å–å¾—</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">//’¸“_ƒf[ƒ^ì¬</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="comment">//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿ä½œæˆ</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; mv : vertices)</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    {</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; v : mv)</div>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        }</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    }</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="comment">// ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^ì¬</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="comment">// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿ä½œæˆ</span></div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; mi : indices)</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    {</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; index : mi)</div>
@@ -163,20 +163,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        }</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    }</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">// ƒTƒuƒZƒbƒgƒf[ƒ^ì¬</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">// ã‚µãƒ–ã‚»ãƒƒãƒˆãƒ‡ãƒ¼ã‚¿ä½œæˆ</span></div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; sub : subsets)</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    {</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <a class="code hl_struct" href="struct_s_u_b_s_e_t.html">SUBSET</a> subset{};</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a27b67306b72e8fc1bd50f46d0c482d41">vertexBase</a> = sub.vertexBase; <span class="comment">// ’¸“_‚ÌŠJnˆÊ’u</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#ac9c15fff2dddf62725122865e89e7823">vertexNum</a> = sub.vertexNum; <span class="comment">// ƒTƒuƒZƒbƒg“à‚Ì’¸“_”</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#affb61a90e4b2074e27d2aea3a4b05497">indexBase</a> = sub.indexBase;  <span class="comment">// ƒCƒ“ƒfƒbƒNƒX‚ÌŠJnˆÊ’u</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a065238a3dec909d54e88483768ec5bda">indexNum</a> = sub.indexNum; <span class="comment">// ƒTƒuƒZƒbƒg“à‚ÌƒCƒ“ƒfƒbƒNƒX”</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#aae3ab2b3219915fa27ed7239f7d182bd">MtrlName</a> = sub.mtrlName; <span class="comment">// ƒ}ƒeƒŠƒAƒ‹–¼</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a6849a3dd4c810783de6ff26abd59c97f">materialIdx</a> = sub.materialIndex; <span class="comment">// ƒ}ƒeƒŠƒAƒ‹”z—ñ‚ÌƒCƒ“ƒfƒbƒNƒX</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a27b67306b72e8fc1bd50f46d0c482d41">vertexBase</a> = sub.vertexBase; <span class="comment">// é ‚ç‚¹ã®é–‹å§‹ä½ç½®</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#ac9c15fff2dddf62725122865e89e7823">vertexNum</a> = sub.vertexNum; <span class="comment">// ã‚µãƒ–ã‚»ãƒƒãƒˆå†…ã®é ‚ç‚¹æ•°</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#affb61a90e4b2074e27d2aea3a4b05497">indexBase</a> = sub.indexBase;  <span class="comment">// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã®é–‹å§‹ä½ç½®</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a065238a3dec909d54e88483768ec5bda">indexNum</a> = sub.indexNum; <span class="comment">// ã‚µãƒ–ã‚»ãƒƒãƒˆå†…ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#aae3ab2b3219915fa27ed7239f7d182bd">MtrlName</a> = sub.mtrlName; <span class="comment">// ãƒãƒ†ãƒªã‚¢ãƒ«å</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        subset.<a class="code hl_variable" href="struct_s_u_b_s_e_t.html#a6849a3dd4c810783de6ff26abd59c97f">materialIdx</a> = sub.materialIndex; <span class="comment">// ãƒãƒ†ãƒªã‚¢ãƒ«é…åˆ—ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹</span></div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        mSubsets.emplace_back(subset);</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    }</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">// ƒ}ƒeƒŠƒAƒ‹ƒf[ƒ^ì¬</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="comment">// ãƒãƒ†ãƒªã‚¢ãƒ«ãƒ‡ãƒ¼ã‚¿ä½œæˆ</span></div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; m : materials)</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    {</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <a class="code hl_struct" href="struct_m_a_t_e_r_i_a_l.html">MATERIAL</a> material{};</div>
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>            m.emission.r, m.emission.g, m.emission.b, m.emission.a);</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        material.<a class="code hl_variable" href="struct_m_a_t_e_r_i_a_l.html#ab09cd7947eff696d0652bd847eae66c4">shiness</a> = m.shininess;</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keywordflow">if</span> (m.textureName.empty())  <span class="comment">//ƒeƒNƒXƒ`ƒƒ‚ª‚È‚¢ê‡‚Ìˆ—</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keywordflow">if</span> (m.textureName.empty())  <span class="comment">//ãƒ†ã‚¯ã‚¹ãƒãƒ£ãŒãªã„å ´åˆã®å‡¦ç†</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        {</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>            material.<a class="code hl_variable" href="struct_m_a_t_e_r_i_a_l.html#affc171132d68102dc9d82733e493eadb">TextureEnable</a> = FALSE;</div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            mTextureNames.emplace_back(<span class="stringliteral">&quot;&quot;</span>);</div>

@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_window_manage
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="class_window_manager.html#a74ce3d13852a47f7b2da04be6198b6bd">   12</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="class_window_manager.html#a74ce3d13852a47f7b2da04be6198b6bd">WindowManager::MakeWindow</a>(<a class="code hl_struct" href="struct_window_desc.html">WindowDesc</a> _windowDesc)</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>{</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    windowDesc = _windowDesc;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="comment">//ƒCƒ“ƒXƒ^ƒ“ƒXƒnƒ“ƒhƒ‹‚ğæ“¾</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="comment">//ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keyword">auto</span> hInst = GetModuleHandle(<span class="keyword">nullptr</span>);</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordflow">if</span> (hInst == <span class="keyword">nullptr</span>)</div>
@@ -144,40 +144,40 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_window_manage
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    std::string className = std::string(windowDesc.title.begin(), windowDesc.title.end());</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="comment">//ƒEƒBƒ“ƒhƒE‚Ìİ’è</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®è¨­å®š</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    WNDCLASSEX wc = {};</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    wc.cbSize = <span class="keyword">sizeof</span>(WNDCLASSEX);                         <span class="comment">//‚±‚Ì\‘¢‘Ì‚ÌƒTƒCƒY</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    wc.style = CS_HREDRAW | CS_VREDRAW;                     <span class="comment">//ƒTƒCƒY•ÏX‚ª‹N‚«‚½‚Æ‚«‚É•`‰æ‚µ‚È‚¨‚µ</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    wc.lpfnWndProc = <a class="code hl_function" href="class_window_manager.html#ab41156c693890ab2df9c325ac30d09b5">WndProc</a>;                               <span class="comment">//ƒEƒBƒ“ƒhƒE‚É—ˆ‚éƒƒbƒZ[ƒW‚ğˆ—‚·‚éŠÖ”‚ğw’è</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);           <span class="comment">//ƒEƒBƒ“ƒhƒE‚Ì‘å‚«‚¢ƒAƒCƒRƒ“H‚ğİ’è</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    wc.hCursor = LoadCursor(hInst, IDC_ARROW);                <span class="comment">//ƒEƒBƒ“ƒhƒE‚Åg‚¤ƒJ[ƒ\ƒ‹‚ğw’èAƒAƒvƒŠ“Æ©ƒJ[ƒ\ƒ‹‚ğg‚¤‚±‚Æ‚à</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND); <span class="comment">//ƒEƒBƒ“ƒhƒE‚Ì”wŒiF‚ğw’è</span></div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    wc.lpszMenuName = <span class="keyword">nullptr</span>;                                <span class="comment">//ƒEƒBƒ“ƒhƒE‚Éƒƒjƒ…[‚ğ‚½‚¹‚é‚©‚Ç‚¤‚©</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    wc.lpszClassName = className.c_str();                   <span class="comment">//ƒEƒBƒ“ƒhƒEƒNƒ‰ƒX‚Ìƒiƒ}ƒG</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);          <span class="comment">//ƒEƒBƒ“ƒhƒE‚Ì¬‚³‚¢ƒAƒCƒRƒ“‚ğİ’è‚µ‚Ü‚·</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    wc.cbSize = <span class="keyword">sizeof</span>(WNDCLASSEX);                         <span class="comment">//ã“ã®æ§‹é€ ä½“ã®ã‚µã‚¤ã‚º</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    wc.style = CS_HREDRAW | CS_VREDRAW;                     <span class="comment">//ã‚µã‚¤ã‚ºå¤‰æ›´ãŒèµ·ããŸã¨ãã«æç”»ã—ãªãŠã—</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    wc.lpfnWndProc = <a class="code hl_function" href="class_window_manager.html#ab41156c693890ab2df9c325ac30d09b5">WndProc</a>;                               <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«æ¥ã‚‹ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å‡¦ç†ã™ã‚‹é–¢æ•°ã‚’æŒ‡å®š</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);            <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¤§ãã„ã‚¢ã‚¤ã‚³ãƒ³ï¼Ÿã‚’è¨­å®š</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    wc.hCursor = LoadCursor(hInst, IDC_ARROW);              <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã§ä½¿ã†ã‚«ãƒ¼ã‚½ãƒ«ã‚’æŒ‡å®šã€ã‚¢ãƒ—ãƒªç‹¬è‡ªã‚«ãƒ¼ã‚½ãƒ«ã‚’ä½¿ã†ã“ã¨ã‚‚</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);  <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®èƒŒæ™¯è‰²ã‚’æŒ‡å®š</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    wc.lpszMenuName = <span class="keyword">nullptr</span>;                              <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã‚’æŒãŸã›ã‚‹ã‹ã©ã†ã‹</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    wc.lpszClassName = className.c_str();                   <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¯ãƒ©ã‚¹ã®ãƒŠãƒã‚¨</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);          <span class="comment">//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å°ã•ã„ã‚¢ã‚¤ã‚³ãƒ³ã‚’è¨­å®šã—ã¾ã™</span></div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚Ì“o˜^</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ç™»éŒ²</span></div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordflow">if</span> (!RegisterClassEx(&amp;wc))</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    {</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    }</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">// ƒCƒ“ƒXƒ^ƒ“ƒXƒnƒ“ƒhƒ‹İ’è</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒ³ãƒ‰ãƒ«è¨­å®š</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    m_hInst = hInst;</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY‚ğİ’è</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚ºã‚’è¨­å®š</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    RECT rc = {};</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    rc.right = <span class="keyword">static_cast&lt;</span>LONG<span class="keyword">&gt;</span>(windowDesc.width);</div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    rc.bottom = <span class="keyword">static_cast&lt;</span>LONG<span class="keyword">&gt;</span>(windowDesc.height);</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="comment">// ƒEƒBƒ“ƒhƒEƒTƒCƒY‚ğ’²®</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚µã‚¤ã‚ºã‚’èª¿æ•´</span></div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keyword">auto</span> style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    AdjustWindowRect(&amp;rc, style, FALSE);</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚ğ¶¬</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’ç”Ÿæˆ</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    m_hWnd = CreateWindowEx</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    (</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        0,</div>
@@ -192,27 +192,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_window_manage
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        <span class="keyword">nullptr</span>,</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="keyword">nullptr</span>,</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        m_hInst,</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keyword">this</span>        <span class="comment">//‚±‚±‚©‚¦‚½</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keyword">this</span>        <span class="comment">//ã“ã“ã‹ãˆãŸ</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    );</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="comment">//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);  //‚±‚±’Ç‰Á‚µt</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    <span class="comment">//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);  //ã“ã“è¿½åŠ ã—t</span></div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordflow">if</span> (m_hWnd == <span class="keyword">nullptr</span>)</div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    {</div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    }</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span> </div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚ğ•\¦</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’è¡¨ç¤º</span></div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    ShowWindow(m_hWnd, SW_SHOWNORMAL);</div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚ğXV</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æ›´æ–°</span></div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    UpdateWindow(m_hWnd);</div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="comment">// ƒEƒBƒ“ƒhƒE‚ÉƒtƒH[ƒJƒX‚ğİ’è</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’è¨­å®š</span></div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    SetFocus(m_hWnd);</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="comment">//•`‰æ‰Šú‰»</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="comment">//æç”»åˆæœŸåŒ–</span></div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd);</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    </div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    </div>
@@ -223,17 +223,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_window_manage
 <div class="foldopen" id="foldopen00101" data-start="{" data-end="}">
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno"><a class="line" href="class_window_manager.html#ab41156c693890ab2df9c325ac30d09b5">  101</a></span>LRESULT CALLBACK <a class="code hl_function" href="class_window_manager.html#ab41156c693890ab2df9c325ac30d09b5">WindowManager::WndProc</a>(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)</div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>{</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="comment">//Imgui‚Ö‚Ì“ü—Í‚ğŒŸ’m</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    <span class="comment">//Imguiã¸ã®å…¥åŠ›ã‚’æ¤œçŸ¥</span></div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="_window_manager_8cpp.html#a87a3f9652a75339308cf5fd5699ef1fd">ImGui_ImplWin32_WndProcHandler</a>(hWnd, uMsg, wParam, lParam))</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keywordflow">switch</span> (uMsg)</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    {</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordflow">case</span> WM_DESTROY:<span class="comment">// ƒEƒBƒ“ƒhƒE”jŠü‚ÌƒƒbƒZ[ƒW</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        PostQuitMessage(0);<span class="comment">// uWM_QUITvƒƒbƒZ[ƒW‚ğ‘—‚é@¨@ƒAƒvƒŠI—¹</span></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordflow">case</span> WM_DESTROY:<span class="comment">// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ç ´æ£„ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        PostQuitMessage(0);<span class="comment">// ã€ŒWM_QUITã€ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’é€ã‚‹ã€€â†’ã€€ã‚¢ãƒ—ãƒªçµ‚äº†</span></div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <span class="keywordflow">break</span>;</div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">default</span>:</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="comment">// ó‚¯æ‚Á‚½ƒƒbƒZ[ƒW‚É‘Î‚µ‚ÄƒfƒtƒHƒ‹ƒg‚Ìˆ—‚ğÀsA‚±‚ê‚ª‚È‚©‚Á‚½‚çƒEƒBƒ“ƒhƒEo‚Ä‚±‚È‚¢</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="comment">// å—ã‘å–ã£ãŸãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã«å¯¾ã—ã¦ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®å‡¦ç†ã‚’å®Ÿè¡Œã€ã“ã‚ŒãŒãªã‹ã£ãŸã‚‰ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å‡ºã¦ã“ãªã„</span></div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <span class="keywordflow">return</span> DefWindowProc(hWnd, uMsg, wParam, lParam);</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        <span class="keywordflow">break</span>;</div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    }</div>
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_window_manage
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="class_window_manager.html#a645fde9511c539cde382405d9087be22">  121</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_window_manager.html#a645fde9511c539cde382405d9087be22">WindowManager::UninitWindow</a>()</div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>{</div>
 <div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="comment">//‚µ‚È‚­‚Ä‚à‚¢‚¯‚éHH</span></div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="comment">//ã—ãªãã¦ã‚‚ã„ã‘ã‚‹ï¼Ÿï¼Ÿ</span></div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span></div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="comment">// if (m_hInst != nullptr)</span></div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="comment">//{</span></div>
