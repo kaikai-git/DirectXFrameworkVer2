@@ -9,6 +9,8 @@
 #include "ImGuizmo.h"
 #include "CameraComponent.h"
 #include <imgui_internal.h>
+#include <algorithm>
+#include <numeric>
 
 Debugger::Debugger() : isInitialized(false)
 {
@@ -89,9 +91,156 @@ void Debugger::BeginFrame()
     }
 
     ShowCurrentSceneName();
+    ShowPerformanceWindow();    //パフォーマンスを計測
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
+}
+
+/**
+ * @brief フレームの開始時の時間を取得して
+ *
+ */
+void Debugger::RecordFrameStart()
+{
+    const auto now = std::chrono::steady_clock::now();
+
+    //前回のフレーム開始時刻と今回のフレーム開始時刻の差を計算
+    if (hasFrameTimestamp)
+    {
+        latestFrameTimeMs =  std::chrono::duration<float, std::milli>(now - lastFrameTimestamp).count();
+    }
+    lastFrameTimestamp = now;
+    hasFrameTimestamp = true;   //最初の呼び出しでは前回時刻がないため、hasFrameTimestampがfalseになっており、時間の計算は行わない
+}
+
+/**
+ * @brief Update処理にかかった時間を記録する
+ *
+ * @param[in] milliseconds Update処理時間（ミリ秒）
+ */
+void Debugger::RecordUpdateTime(float milliseconds)
+{
+    latestUpdateTimeMs = milliseconds;
+}
+
+/**
+ * @brief Draw処理にかかって時間を記録する
+ *
+ * UpdateとDrawをまとめて履歴確定させる
+ * @param milliseconds Draw処理時間（ミリ秒）
+ */
+void Debugger::RecordDrawTime(float milliseconds)
+{
+    latestDrawTimeMs = milliseconds;
+
+    frameTimeHistory[performanceHistoryOffset] = latestFrameTimeMs;
+    updateTimeHistory[performanceHistoryOffset] = latestUpdateTimeMs;
+    drawTimeHistory[performanceHistoryOffset] = latestDrawTimeMs;
+
+    performanceHistoryOffset =
+        (performanceHistoryOffset + 1) % PerformanceHistorySize;
+    performanceHistoryCount =
+        (std::min)(performanceHistoryCount + 1, PerformanceHistorySize);
+}
+
+/**
+ * @brief パフォーマンス計測するGUIを描画
+ *FPSフレーム時間、Updateの処理にかかった時間、Drawの処理にかかった時間、GameObject数、Component数、過去の処理時間グラフを描画
+ */
+void Debugger::ShowPerformanceWindow()
+{
+
+    ImGui::SetNextWindowSize(ImVec2(430, 430), ImGuiCond_FirstUseEver);
+    if (!ImGui::Begin("Performance"))
+    {
+        ImGui::End();
+        return;
+    }
+
+    const float fps = latestFrameTimeMs > 0.0f ? 1000.0f / latestFrameTimeMs : 0.0f;    //1フレームに書かかれた時間をミリ秒で表した値です
+
+    //履歴データから平均値を求める
+    const auto average = [this](const auto& history)
+    {
+        if (performanceHistoryCount == 0)
+        {
+            return 0.0f;
+        }
+
+        //指定範囲を合計する
+        const float total = std::accumulate
+        (
+            history.begin(),
+            history.begin() + performanceHistoryCount,
+            0.0f
+        );
+        return total / static_cast<float>(performanceHistoryCount); //平均を求める
+    };
+
+
+    ImGui::Text("FPS: %.1f", fps);
+    ImGui::Text("Frame:  %.3f ms (avg %.3f)", latestFrameTimeMs, average(frameTimeHistory));
+    ImGui::Text("Update: %.3f ms (avg %.3f)", latestUpdateTimeMs, average(updateTimeHistory));
+    ImGui::Text("Draw:   %.3f ms (avg %.3f)", latestDrawTimeMs, average(drawTimeHistory));
+
+
+    const float updateAndDrawTimeMs = latestUpdateTimeMs + latestDrawTimeMs;
+    const float cpuUsageInFrame = latestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / latestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
+
+    ImGui::Text("CPU work in frame: %.1f%%", cpuUsageInFrame);
+
+    const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+    size_t componentCount = 0;
+    for (const auto* object : objects)
+    {
+        componentCount += object->components.size();
+    }
+
+    ImGui::Separator();
+    ImGui::Text("GameObjects: %zu", objects.size());    //ゲームオブジェクト数表示
+    ImGui::Text("Components:  %zu", componentCount);    //コンポーネント数表示
+
+    ImGui::SeparatorText("History (latest 180 frames)");
+    const float graphMax = (std::max)({
+        16.67f,
+        *std::max_element(frameTimeHistory.begin(), frameTimeHistory.end()),
+        *std::max_element(updateTimeHistory.begin(), updateTimeHistory.end()),
+        *std::max_element(drawTimeHistory.begin(), drawTimeHistory.end())
+    });
+    const int graphOffset = performanceHistoryCount == PerformanceHistorySize
+        ? static_cast<int>(performanceHistoryOffset)
+        : 0;
+
+    ImGui::PlotLines(
+        "Frame ms",
+        frameTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+    ImGui::PlotLines(
+        "Update ms",
+        updateTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+    ImGui::PlotLines(
+        "Draw ms",
+        drawTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+
+    ImGui::End();
 }
 
 void Debugger::EndFrame()

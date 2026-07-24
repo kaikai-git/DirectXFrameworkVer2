@@ -8,6 +8,7 @@ namespace Player
 	 */
 	class PlayerMover : public Component
 	{
+	private:
 
 	};
 }

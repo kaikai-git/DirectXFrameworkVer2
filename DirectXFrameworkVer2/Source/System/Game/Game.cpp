@@ -4,6 +4,8 @@
 #include "Debugger.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
+#include <chrono>
+
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
@@ -15,13 +17,32 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
 
 void Game::Update()
 {
-    DebugInput::Update();
-    SceneManager::GetInstance().GetCurrentScene()->Update(0.016f);
+    const auto frameStart = std::chrono::steady_clock::now();
 
+    //前回のUpdate開始から今回のUpdate開始までの経過時間
+    float deltaTime =std::chrono::duration<float>(frameStart - previousFrameTime).count();
+
+    previousFrameTime = frameStart;
+
+    //ブレークポイントやウィンドウ移動などで、
+    // 極端に大きい値になるのを防ぐ
+    deltaTime = (std::min)(deltaTime, 0.1f);
+
+    Debugger::GetInstance().RecordFrameStart();
+
+    const auto updateStart = std::chrono::steady_clock::now();
+
+    DebugInput::Update();
+    SceneManager::GetInstance().GetCurrentScene()->Update(deltaTime);
+
+    const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
+    Debugger::GetInstance().RecordUpdateTime(updateTimeMs);     //Update処理にかかった時間を送る
 }
 
 void Game::Draw()
 {
+    const auto drawStart = std::chrono::steady_clock::now();    //Drawが始まった時間を取得
+
     for (auto& w : windowManagers)
     {
         auto& renderer = w->GetRenderer();
@@ -47,6 +68,9 @@ void Game::Draw()
         Debugger::GetInstance().EndFrame();
         renderer.DrawEnd();
     }
+
+    const float drawTimeMs = std::chrono::duration<float, std::milli>( std::chrono::steady_clock::now() - drawStart).count();   //Draw処理にかかった時間を取得
+    Debugger::GetInstance().RecordDrawTime(drawTimeMs);      //Draw処理にかかった時間を送る
 }
 
 Game::~Game()
