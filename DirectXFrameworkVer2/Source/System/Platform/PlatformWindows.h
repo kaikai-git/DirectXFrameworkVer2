@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 
-//ƒEƒBƒ“ƒhƒEƒYŠÂ‹«“Á—L‚Ìİ’è
+//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚ºç’°å¢ƒç‰¹æœ‰ã®è¨­å®š
 
-#include <windows.h>	//HWND HINSTANCE‚È‚Ç‚Ì‹@”\
-#pragma comment (lib,"winmm.lib")	//Windows ƒ}ƒ‹ƒ`ƒƒfƒBƒA API@ƒTƒEƒ“ƒh‚âƒ^ƒCƒ}[
+#include <windows.h>	//HWND HINSTANCEãªã©ã®æ©Ÿèƒ½
+#pragma comment (lib,"winmm.lib")	//Windows ãƒãƒ«ãƒãƒ¡ãƒ‡ã‚£ã‚¢ APIã€€ã‚µã‚¦ãƒ³ãƒ‰ã‚„ã‚¿ã‚¤ãƒãƒ¼
 #pragma warning(push)
 #pragma warning(disable:4005)
 

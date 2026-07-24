@@ -1,5 +1,5 @@
-#pragma once
-enum class Layer : uint8_t  ////8ƒrƒbƒg•„†‚È‚µ®”
+ï»¿#pragma once
+enum class Layer : uint8_t  ////8ãƒ“ãƒƒãƒˆç¬¦å·ãªã—æ•´æ•°
 {
     DEFAULT,
     GAME_OBJECT,

@@ -1,26 +1,26 @@
-#include	<iostream>
+ï»¿#include	<iostream>
 #include	"Texture.h"
 #include	"stb_image.h"
 #include	"Renderer.h"
-//ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 Texture::Texture()
 {
 
 }
 
-//ƒfƒXƒgƒ‰ƒNƒ^
+//ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 Texture::~Texture()
 {
-	srv.Reset(); // –¾¦“I‚ÉSRV‚ğ‰ğ•ú
+	srv.Reset(); // æ˜ç¤ºçš„ã«SRVã‚’è§£æ”¾
 }
 
-//ƒeƒNƒXƒ`ƒƒ‚ğƒ[ƒh
+//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ãƒ­ãƒ¼ãƒ‰
 bool Texture::Load(const std::string& fileName)
 {
 	bool sts = true;
 	unsigned char* pixels = nullptr;
 
-	//‰æ‘œ“Ç‚İ‚İ
+	//ç”»åƒèª­ã¿è¾¼ã¿
 	pixels = stbi_load(fileName.c_str(), &width, &height, &bpp, 4);
 	if (pixels == nullptr)
 	{
@@ -28,25 +28,25 @@ bool Texture::Load(const std::string& fileName)
 		return false;
 	}
 
-	//ƒeƒNƒXƒ`ƒƒ2DƒŠƒ\[ƒX¶¬
+	//ãƒ†ã‚¯ã‚¹ãƒãƒ£2Dãƒªã‚½ãƒ¼ã‚¹ç”Ÿæˆ
 	ComPtr<ID3D11Texture2D>pTexture;
 
 	D3D11_TEXTURE2D_DESC desc{};
 	desc.Width = width;		
 	desc.Height = height;
-	desc.MipLevels = 1;							//‚İ‚Á‚Õƒ}ƒbƒv‚Ì”k¬”Å‚ğì‚ç‚È‚¢
-	desc.ArraySize = 1;							//’P‘Ì‚ÌƒeƒNƒXƒ`ƒƒ
+	desc.MipLevels = 1;							//ã¿ã£ã·ãƒãƒƒãƒ—ã®æ•°ç¸®å°ç‰ˆã‚’ä½œã‚‰ãªã„
+	desc.ArraySize = 1;							//å˜ä½“ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
-	desc.SampleDesc.Count = 1;					//ƒAƒ“ƒ`ƒGƒCƒŠƒAƒX–³Œø
-	desc.Usage = D3D11_USAGE_DEFAULT;			//ƒƒ‚ƒŠ‚Ì“Ç‚İ‘‚«Œ ŒÀGPUƒƒCƒ“
-	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//—p“r‚ÌéŒ¾
-	desc.CPUAccessFlags = 0;					//CPU‚©‚ç‚ÍG‚ç‚È‚¢
+	desc.SampleDesc.Count = 1;					//ã‚¢ãƒ³ãƒã‚¨ã‚¤ãƒªã‚¢ã‚¹ç„¡åŠ¹
+	desc.Usage = D3D11_USAGE_DEFAULT;			//ãƒ¡ãƒ¢ãƒªã®èª­ã¿æ›¸ãæ¨©é™GPUãƒ¡ã‚¤ãƒ³
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//ç”¨é€”ã®å®£è¨€
+	desc.CPUAccessFlags = 0;					//CPUã‹ã‚‰ã¯è§¦ã‚‰ãªã„
 
-	//GPU‚É“]‘—‚µ‚½‚¢ƒf[ƒ^‚ªCPU‚ªƒƒ“‚¨ƒƒ‚ƒŠ‚Ì‚Ç‚±‚É‚Ç‚Ì‚æ‚¤‚ÈŒ`‚Å‚¨‚©‚ê‚Ä‚¢‚é‚©w’è
+	//GPUã«è»¢é€ã—ãŸã„ãƒ‡ãƒ¼ã‚¿ãŒCPUãŒãƒ¯ãƒ³ãŠãƒ¡ãƒ¢ãƒªã®ã©ã“ã«ã©ã®ã‚ˆã†ãªå½¢ã§ãŠã‹ã‚Œã¦ã„ã‚‹ã‹æŒ‡å®š
 	D3D11_SUBRESOURCE_DATA subResource{};
-	subResource.pSysMem = pixels;				//ƒf[ƒ^‚Ì“Ç‚İæ‚èŒ³ƒAƒhƒŒƒX
-	subResource.SysMemPitch = desc.Width * 4;	//‰æ‘œ‚Ì‰¡ˆês‚ª‰½ƒoƒCƒg‚©B¡‰ñ‚Í1ƒsƒNƒZƒ‹4ƒoƒCƒgiRGBA)
-	subResource.SysMemSlicePitch = 0;			//‰æ‘œ‚Ìˆê–‡•ª‚ª‰½ƒoƒCƒg‚©B‚QDƒeƒNƒXƒ`ƒƒ‚È‚ç0‚ç‚µ‚¢
+	subResource.pSysMem = pixels;				//ãƒ‡ãƒ¼ã‚¿ã®èª­ã¿å–ã‚Šå…ƒã‚¢ãƒ‰ãƒ¬ã‚¹
+	subResource.SysMemPitch = desc.Width * 4;	//ç”»åƒã®æ¨ªä¸€è¡ŒãŒä½•ãƒã‚¤ãƒˆã‹ã€‚ä»Šå›ã¯1ãƒ”ã‚¯ã‚»ãƒ«4ãƒã‚¤ãƒˆï¼ˆRGBA)
+	subResource.SysMemSlicePitch = 0;			//ç”»åƒã®ä¸€æšåˆ†ãŒä½•ãƒã‚¤ãƒˆã‹ã€‚ï¼’Dãƒ†ã‚¯ã‚¹ãƒãƒ£ãªã‚‰0ã‚‰ã—ã„
 
 	ID3D11Device* device = Renderer::GetDevice();
 
@@ -58,7 +58,7 @@ bool Texture::Load(const std::string& fileName)
 		return false;
 	}
 
-	//SRV¶¬
+	//SRVç”Ÿæˆ
 	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
 
 	if (FAILED(hr))
@@ -67,7 +67,7 @@ bool Texture::Load(const std::string& fileName)
 		return false;
 	}
 
-	//ƒsƒNƒZƒ‹ƒCƒ[ƒW‰ğ•ú
+	//ãƒ”ã‚¯ã‚»ãƒ«ã‚¤ãƒ¡ãƒ¼ã‚¸è§£æ”¾
 	stbi_image_free(pixels);
 
 	return true;
@@ -78,55 +78,55 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 	bool sts = true;
 	unsigned char* pixels;
 
-	//‰æ‘œ“Ç‚İ‚İ
+	//ç”»åƒèª­ã¿è¾¼ã¿
 	pixels = stbi_load_from_memory
 	(
-		data,			//‰æ‘œƒf[ƒ^‚Ìæ“ªƒAƒhƒŒƒX
-		len,			//‰æ‘œƒf[ƒ^‚Ì‘SƒoƒCƒg”
-		&width,			//‰æ‘œ‚Ì•iƒsƒNƒZƒ‹j
-		&height,		//‰æ‘œ‚Ì‚‚³iƒsƒNƒZƒ‹j
-		&bpp,			//Œ³ƒtƒ@ƒCƒ‹‚ÉŠÜ‚Ü‚ê‚éƒ`ƒƒƒ“ƒlƒ‹”
-		STBI_rgb_alpha	//æ“¾‚µ‚½‚¢ƒ`ƒƒƒ“ƒlƒ‹”
+		data,			//ç”»åƒãƒ‡ãƒ¼ã‚¿ã®å…ˆé ­ã‚¢ãƒ‰ãƒ¬ã‚¹
+		len,			//ç”»åƒãƒ‡ãƒ¼ã‚¿ã®å…¨ãƒã‚¤ãƒˆæ•°
+		&width,			//ç”»åƒã®å¹…ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+		&height,		//ç”»åƒã®é«˜ã•ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+		&bpp,			//å…ƒãƒ•ã‚¡ã‚¤ãƒ«ã«å«ã¾ã‚Œã‚‹ãƒãƒ£ãƒ³ãƒãƒ«æ•°
+		STBI_rgb_alpha	//å–å¾—ã—ãŸã„ãƒãƒ£ãƒ³ãƒãƒ«æ•°
 	);
 
-	//ƒeƒNƒXƒ`ƒƒ‚Ì2DƒŠƒ\[ƒX¶¬
+	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®2Dãƒªã‚½ãƒ¼ã‚¹ç”Ÿæˆ
 	ComPtr<ID3D11Texture2D>pTexture;
 
-	//GPU‚É‘Î‚µ‚Ä‚Ì‰æ‘œ‚Ìî•ñ‚ğì¬
+	//GPUã«å¯¾ã—ã¦ã®ç”»åƒã®æƒ…å ±ã‚’ä½œæˆ
 	D3D11_TEXTURE2D_DESC desc;
 
-	//0‚Å‰Šú‰»
+	//0ã§åˆæœŸåŒ–
 	ZeroMemory(&desc, sizeof(desc));
 
 	desc.Width = width;
 	desc.Height = height;
-	desc.MipLevels = 1;							//‚İ‚Á‚Õƒ}ƒbƒv‚Ì”k¬”Å‚ğì‚ç‚È‚¢
-	desc.ArraySize = 1;							//’P‘Ì‚ÌƒeƒNƒXƒ`ƒƒ
+	desc.MipLevels = 1;							//ã¿ã£ã·ãƒãƒƒãƒ—ã®æ•°ç¸®å°ç‰ˆã‚’ä½œã‚‰ãªã„
+	desc.ArraySize = 1;							//å˜ä½“ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
-	desc.SampleDesc.Count = 1;					//ƒAƒ“ƒ`ƒGƒCƒŠƒAƒX–³Œø
-	desc.Usage = D3D11_USAGE_DEFAULT;			//ƒƒ‚ƒŠ‚Ì“Ç‚İ‘‚«Œ ŒÀGPUƒƒCƒ“
-	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//—p“r‚ÌéŒ¾
-	desc.CPUAccessFlags = 0;					//CPU‚©‚ç‚ÍG‚ç‚È‚¢
+	desc.SampleDesc.Count = 1;					//ã‚¢ãƒ³ãƒã‚¨ã‚¤ãƒªã‚¢ã‚¹ç„¡åŠ¹
+	desc.Usage = D3D11_USAGE_DEFAULT;			//ãƒ¡ãƒ¢ãƒªã®èª­ã¿æ›¸ãæ¨©é™GPUãƒ¡ã‚¤ãƒ³
+	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//ç”¨é€”ã®å®£è¨€
+	desc.CPUAccessFlags = 0;					//CPUã‹ã‚‰ã¯è§¦ã‚‰ãªã„
 
-	//GPU‚ÉƒRƒs[‚·‚éƒf[ƒ^‚ğCOU‚Ì‚Ç‚±‚É•Û‘¶‚³‚ê‚Ä‚¢‚é‚©‚Ì\‘¢‘Ì
+	//GPUã«ã‚³ãƒ”ãƒ¼ã™ã‚‹ãƒ‡ãƒ¼ã‚¿ã‚’COUã®ã©ã“ã«ä¿å­˜ã•ã‚Œã¦ã„ã‚‹ã‹ã®æ§‹é€ ä½“
 	D3D11_SUBRESOURCE_DATA	subResource{};
-	subResource.pSysMem = pixels;				//‰Šúƒf[ƒ^‚Ö‚Ìƒ|ƒCƒ“ƒ^
-	subResource.SysMemPitch = desc.Width * 4;	//ƒeƒNƒXƒ`ƒƒ‚Ì‚Ps–Ú‚Ìæ“ª‚©‚çŸ‚Ìs‚Ü‚Å‚Ì‹——£ *4‚ÍRGBA‚Ì1ƒoƒCƒg* 4‚¾‚©‚ç
-	subResource.SysMemSlicePitch = 0;			//1‚Â‚Ì[“xƒŒƒxƒ‹‚Ìæ“ª‚©‚çŸ‚Ì[‚³ƒŒƒxƒ‹‚Ü‚Å‚Ì‹——£@2D‰æ‘œ‚Å‚Í0‚Å‚¢‚¢
+	subResource.pSysMem = pixels;				//åˆæœŸãƒ‡ãƒ¼ã‚¿ã¸ã®ãƒã‚¤ãƒ³ã‚¿
+	subResource.SysMemPitch = desc.Width * 4;	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®ï¼‘è¡Œç›®ã®å…ˆé ­ã‹ã‚‰æ¬¡ã®è¡Œã¾ã§ã®è·é›¢ *4ã¯RGBAã®1ãƒã‚¤ãƒˆ* 4ã ã‹ã‚‰
+	subResource.SysMemSlicePitch = 0;			//1ã¤ã®æ·±åº¦ãƒ¬ãƒ™ãƒ«ã®å…ˆé ­ã‹ã‚‰æ¬¡ã®æ·±ã•ãƒ¬ãƒ™ãƒ«ã¾ã§ã®è·é›¢ã€€2Dç”»åƒã§ã¯0ã§ã„ã„
 
 	ID3D11Device* device = Renderer::GetDevice();
 
-	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());		//2ŸŒ³‰æ‘œ‚ğ¶¬
+	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());		//2æ¬¡å…ƒç”»åƒã‚’ç”Ÿæˆ
 
 	if (FAILED(hr))
 	{
-		//HRESULT‚ª16i”‚Å•\‹L‚³‚ê‚Ä‚¢‚é‚½‚ßhex‚Å16i”‚É’¼‚·
+		//HRESULTãŒ16é€²æ•°ã§è¡¨è¨˜ã•ã‚Œã¦ã„ã‚‹ãŸã‚hexã§16é€²æ•°ã«ç›´ã™
 		std::cout << "LoadFromMemory ERROR : CreateTexture2D failed:" << std::hex << hr << std::endl;
 		stbi_image_free(pixels);
 		return false;
 	}
 
-	//SRV¶¬
+	//SRVç”Ÿæˆ
 	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
 	if (FAILED(hr))
 	{
@@ -135,13 +135,13 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 		return false;
 	}
 
-	//ƒsƒNƒZƒ‹ƒCƒ[ƒW‰ğ•ú
+	//ãƒ”ã‚¯ã‚»ãƒ«ã‚¤ãƒ¡ãƒ¼ã‚¸è§£æ”¾
 	stbi_image_free(pixels);
 
 	return true;
 }
 
-//ƒeƒNƒXƒ`ƒƒ‚ğGPU‚ÉƒZƒbƒg
+//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’GPUã«ã‚»ãƒƒãƒˆ
 void Texture::SetGPU()
 {
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();

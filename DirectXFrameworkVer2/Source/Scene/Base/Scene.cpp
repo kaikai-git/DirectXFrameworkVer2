@@ -1,4 +1,4 @@
-#include "Scene.h"
+ï»¿#include "Scene.h"
 #include "Renderer.h"
 #include "GameObject.h"
 #include <nlohmann/json.hpp>
@@ -8,8 +8,8 @@
 #include "TestObject.h"
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
-	LoadSceneObj();					//ƒIƒuƒWƒFƒNƒg©‘Ì‚Ìƒ[ƒh
-	AddPendingObjToSceneObj();		//ƒJƒƒ‰‚ğƒV[ƒ“ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚É’Ç‰Á‚µ‚ÄƒEƒBƒ“ƒhƒE‚ÆƒoƒCƒ“ƒh‚·‚é
+	LoadSceneObj();					//ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè‡ªä½“ã®ãƒ­ãƒ¼ãƒ‰
+	AddPendingObjToSceneObj();		//ã‚«ãƒ¡ãƒ©ã‚’ã‚·ãƒ¼ãƒ³ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«è¿½åŠ ã—ã¦ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã¨ãƒã‚¤ãƒ³ãƒ‰ã™ã‚‹
 	BindCameraWindow(windows);
 }
 
@@ -24,10 +24,10 @@ Scene::~Scene()
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
 	instantiateGameObj->Awake();
-	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//•Û—¯ƒŠƒXƒg‚É’Ç‰Á
+	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//ä¿ç•™ãƒªã‚¹ãƒˆã«è¿½åŠ 
 }
 
-//‘Ò‹@ƒIƒuƒWƒFƒNƒg‚ğƒV[ƒ“ƒIƒuƒWƒFƒNƒg‚ÉˆÚ“®
+//å¾…æ©Ÿã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã‚·ãƒ¼ãƒ³ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ç§»å‹•
 void Scene::AddPendingObjToSceneObj()
 {
 	if (pendingSceneGameObjects.empty())return;
@@ -37,10 +37,10 @@ void Scene::AddPendingObjToSceneObj()
 		sceneGameObjects.push_back(std::move(pendingObj));
 	}
 
-	//Start‚ğŒÄ‚Ô
+	//Startã‚’å‘¼ã¶
 	for (auto& o : sceneGameObjects) 
 	{
-		if (!o->GetIsStarted()) // –¢ŠJn‚È‚ç
+		if (!o->GetIsStarted()) // æœªé–‹å§‹ãªã‚‰
 		{ 
 			o->Start();         
 		}
@@ -51,7 +51,7 @@ void Scene::AddPendingObjToSceneObj()
 	pendingSceneGameObjects.clear();
 }
 
-//”j‰óƒtƒ‰ƒO‚Ì—§‚Á‚½ƒV[ƒ“ƒIƒuƒWƒFƒNƒg‚ğíœ
+//ç ´å£Šãƒ•ãƒ©ã‚°ã®ç«‹ã£ãŸã‚·ãƒ¼ãƒ³ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤
 void Scene::Destroy()
 {
 	size_t beforeDestroySize = sceneGameObjects.size();
@@ -65,7 +65,7 @@ void Scene::Destroy()
 		sceneGameObjects.end()
 	);
 
-	//”j‰ó‚³‚ê‚½ƒIƒuƒWƒFƒNƒg‚ª‚ ‚ê‚ÎƒŒƒCƒ„[XVˆË—Š
+	//ç ´å£Šã•ã‚ŒãŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒã‚ã‚Œã°ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°ä¾é ¼
 	if (beforeDestroySize != sceneGameObjects.size())
 	{
 		isRequestSeparateLayer = true;
@@ -98,27 +98,27 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 
 void Scene::Update(float deltaTime)
 {
-	//ƒIƒuƒWƒFƒNƒg’Ç‰Áˆ—
+	//ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè¿½åŠ å‡¦ç†
 	AddPendingObjToSceneObj();
 
-	//XVˆ—
+	//æ›´æ–°å‡¦ç†
 	for (auto& o : sceneGameObjects)
 	{
 		o->Update(deltaTime);
 
 	}
 
-	//íœˆ—
+	//å‰Šé™¤å‡¦ç†
 	Destroy();
 }
 
-//todoƒŒƒCƒ„[‡‚É•`‰æo—ˆ‚éd‘g‚İ‚à•K—v
+//todoãƒ¬ã‚¤ãƒ¤ãƒ¼é †ã«æç”»å‡ºæ¥ã‚‹ä»•çµ„ã¿ã‚‚å¿…è¦
 void Scene::Draw(Renderer* renderer)
 {
-	//Œ»İ‚ÌƒIƒuƒWƒFƒNƒg‚ğƒŒƒCƒ„[‚²‚Æ‚É•ª‚¯‚é
+	//ç¾åœ¨ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ãƒ¬ã‚¤ãƒ¤ãƒ¼ã”ã¨ã«åˆ†ã‘ã‚‹
 	SeparateLayer();
 
-	//•ª‚¯‚½ƒŒƒCƒ„[‚ğ‡”Ô‚É•`‰æ
+	//åˆ†ã‘ãŸãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’é †ç•ªã«æç”»
 	for (auto& targetLayer : layerGameObjects)
 	{
 		for (auto& layerGameObject : targetLayer.second)
@@ -151,7 +151,7 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 		rawGameObjects.push_back(gameObj.get());
 	}
 	return rawGameObjects;
-}	//ƒV[ƒ“‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·
+}	//ã‚·ãƒ¼ãƒ³ã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™
 
 void Scene::SaveSceneObj()
 {
@@ -159,7 +159,7 @@ void Scene::SaveSceneObj()
 
 	for (auto& obj : sceneGameObjects)
 	{
-		// ŠeƒIƒuƒWƒFƒNƒg‚ÉJSON‚ğì‚ç‚¹‚ÄA”z—ñ‚É’Ç‰Á
+		// å„ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«JSONã‚’ä½œã‚‰ã›ã¦ã€é…åˆ—ã«è¿½åŠ 
 		sceneJson["Objects"].push_back(obj->SaveGameObject());
 	}
 
@@ -172,7 +172,7 @@ void Scene::SaveSceneObj()
 }
 
 /// <summary>
-/// JSON‚©‚ç•Û‘¶‚µ‚½ƒQ[ƒ€ƒIƒuƒWƒFƒNƒgî•ñ‚ğ“Ç‚İo‚µ
+/// JSONã‹ã‚‰ä¿å­˜ã—ãŸã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆæƒ…å ±ã‚’èª­ã¿å‡ºã—
 /// </summary>
 void Scene::LoadSceneObj()
 {
@@ -182,7 +182,7 @@ void Scene::LoadSceneObj()
 
 	nlohmann::json sceneJson;
 	file >> sceneJson;
-	//todo‚·‚×‚Ä‚ÌƒIƒuƒWƒFƒNƒg‚ğƒ[ƒh‚µ‚Ä‚©‚çƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ[ƒh‚ğ
+	//todoã™ã¹ã¦ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰ã—ã¦ã‹ã‚‰ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰ã‚’
 	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
 	{
 		for (const auto& objData : sceneJson["Objects"]) 
@@ -195,7 +195,7 @@ void Scene::LoadSceneObj()
 	}
 }
 
-//ƒEƒBƒ“ƒhƒE‚ÆƒV[ƒ“‚ÌƒJƒƒ‰‚ğ•R‚Ã‚¯‚é
+//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã¨ã‚·ãƒ¼ãƒ³ã®ã‚«ãƒ¡ãƒ©ã‚’ç´ã¥ã‘ã‚‹
 std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
 {
 	camComps.clear();
@@ -205,22 +205,22 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 		auto camComp = obj->GetComponent<CameraComponent>();
 		if (camComp)
 		{
-			//ƒJƒƒ‰ƒRƒ“ƒ|[ƒlƒ“ƒg‚ª‚Â‚¢‚Ä‚¢‚ê‚Î
+			//ã‚«ãƒ¡ãƒ©ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãŒã¤ã„ã¦ã„ã‚Œã°
 			camComps.push_back(camComp);
 		}
 	}
 
-	//ƒEƒBƒ“ƒhƒE‚Ì”‚¾‚¯ƒJƒƒ‰ƒRƒ“ƒ|[ƒlƒ“ƒg‚ª‚È‚¯‚ê‚ÎV‚µ‚­¶¬
+	//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®æ•°ã ã‘ã‚«ãƒ¡ãƒ©ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãŒãªã‘ã‚Œã°æ–°ã—ãç”Ÿæˆ
 	for (size_t i = 0; i < windows.size(); ++i) 
 	{
 		if (i < camComps.size()) 
 		{
-			// Šù‘¶‚ÌƒJƒƒ‰‚ğŠ„‚è“–‚Ä
+			// æ—¢å­˜ã®ã‚«ãƒ¡ãƒ©ã‚’å‰²ã‚Šå½“ã¦
 			windows[i]->SetTargetCamera(camComps[i]);
 		}
 		else 
 		{
-			//ƒJƒƒ‰‚ª‘«‚è‚È‚¢ê‡‚ÍV‚µ‚­¶¬‚µ‚ÄŠ„‚è“–‚Ä
+			//ã‚«ãƒ¡ãƒ©ãŒè¶³ã‚Šãªã„å ´åˆã¯æ–°ã—ãç”Ÿæˆã—ã¦å‰²ã‚Šå½“ã¦
 			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
 			auto* newCam = camObj->AddComponent<CameraComponent>();
 			windows[i]->SetTargetCamera(newCam);

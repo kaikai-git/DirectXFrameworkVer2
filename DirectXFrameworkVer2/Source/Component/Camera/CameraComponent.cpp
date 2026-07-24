@@ -1,4 +1,4 @@
-#include "CameraComponent.h"
+ï»¿#include "CameraComponent.h"
 #include "Transform.h"
 #include "GameObject.h"
 
@@ -13,12 +13,12 @@ void CameraComponent::Start()
 {
 	Transform* t = mOwner->GetComponent<Transform>();
 
-	//TransformƒK‚Â‚¢‚Ä‚¢‚½
+	//Transformã‚¬ã¤ã„ã¦ã„ãŸæ™‚
 	if (t)
 	{
 		camTransform = t;
 	}
-	//–³‚¯‚ê‚Î•t‚¯‚é
+	//ç„¡ã‘ã‚Œã°ä»˜ã‘ã‚‹
 	else
 	{
 		camTransform = mOwner->AddComponent<Transform>();
@@ -35,14 +35,14 @@ void CameraComponent::Draw(Renderer* renderere)
 
 
 //=======================================
-//•`‰æˆ—
+//æç”»å‡¦ç†
 //=======================================
 void CameraComponent::SetCamera(Renderer* renderere)
 {
-	// ƒrƒ…[•ÏŠ·Œã—ñì¬
+	// ãƒ“ãƒ¥ãƒ¼å¤‰æ›å¾Œåˆ—ä½œæˆ
 	Vector3 pos = camTransform ? camTransform->GetLocalPosition():Vector3(0.0f, 0.0f, -10.0f);
 
-	//ƒJƒƒ‰‚Ì‰ñ“]‚ğ”½‰f
+	//ã‚«ãƒ¡ãƒ©ã®å›è»¢ã‚’åæ˜ 
 	Quaternion camRot = camTransform ? camTransform->GetLocalRotation() : Quaternion::Identity;
 	Matrix rotMatrix = Matrix::CreateFromQuaternion(camRot);
 
@@ -51,19 +51,19 @@ void CameraComponent::SetCamera(Renderer* renderere)
 
 	Vector3 target = pos + forward;
 
-	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //¶èŒn
+	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //å·¦æ‰‹ç³»
 
 	renderere->SetViewMatrix(&m_ViewMatrix);
 
-	//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ‚Ì¶¬
-	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // ‹–ìŠp
+	//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—ã®ç”Ÿæˆ
+	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // è¦–é‡è§’
 
-	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// ƒAƒXƒyƒNƒg”ä	 //todo“n‚µ•û‚©‚ñ‚ª‚¦‚é
-	float nearPlane = 1.0f;       // ƒjƒAƒNƒŠƒbƒv
-	float farPlane = 1000.0f;      // ƒtƒ@[ƒNƒŠƒbƒv
+	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// ã‚¢ã‚¹ãƒšã‚¯ãƒˆæ¯”	 //todoæ¸¡ã—æ–¹ã‹ã‚“ãŒãˆã‚‹
+	float nearPlane = 1.0f;       // ãƒ‹ã‚¢ã‚¯ãƒªãƒƒãƒ—
+	float farPlane = 1000.0f;      // ãƒ•ã‚¡ãƒ¼ã‚¯ãƒªãƒƒãƒ—
 
-	//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ‚Ì¶¬
-	m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //¶èŒn
+	//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—ã®ç”Ÿæˆ
+	m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //å·¦æ‰‹ç³»
 	renderere->SetProjectionMatrix(&m_ProjMatrix);
 }
 

@@ -1,4 +1,4 @@
-#include "SpriteRenderer.h"
+ï»¿#include "SpriteRenderer.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
@@ -11,10 +11,10 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 	componentName = "SpriteRenderer";
 
 
-	// ƒL[‚ğ•Û‘¶‚µ‚Ä‚¨‚­iƒfƒoƒbƒOUI‚Åg‚¤‚½‚ßj
+	// ã‚­ãƒ¼ã‚’ä¿å­˜ã—ã¦ãŠãï¼ˆãƒ‡ãƒãƒƒã‚°UIã§ä½¿ã†ãŸã‚ï¼‰
 	currentSpriteKey = assetKey;
 
-	// ƒ}ƒbƒv‚©‚çÀÛ‚ÌƒpƒX‚ğæ“¾‚µ‚Äƒ[ƒh‚·‚é
+	// ãƒãƒƒãƒ—ã‹ã‚‰å®Ÿéš›ã®ãƒ‘ã‚¹ã‚’å–å¾—ã—ã¦ãƒ­ãƒ¼ãƒ‰ã™ã‚‹
 	std::string filePath = spriteMap[assetKey];
 
 	if (filePath != "")
@@ -23,7 +23,7 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 
 	}
 
-	//// ’¸“_ƒf[ƒ^
+	//// é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿
 	mVertices.resize(4);
 
 	mVertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
@@ -36,15 +36,15 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 	mVertices[2].color = Color(1, 1, 1, 1);
 	mVertices[3].color = Color(1, 1, 1, 1);
 
-	mVertices[0].uv = Vector2(0.0f, 1.0f); // ¶‰º
-	mVertices[1].uv = Vector2(0.0f, 0.0f); // ¶ã
-	mVertices[2].uv = Vector2(1.0f, 1.0f); // ‰E‰º
-	mVertices[3].uv = Vector2(1.0f, 0.0f); // ‰Eã
+	mVertices[0].uv = Vector2(0.0f, 1.0f); // å·¦ä¸‹
+	mVertices[1].uv = Vector2(0.0f, 0.0f); // å·¦ä¸Š
+	mVertices[2].uv = Vector2(1.0f, 1.0f); // å³ä¸‹
+	mVertices[3].uv = Vector2(1.0f, 0.0f); // å³ä¸Š
 
-	//// ’¸“_ƒoƒbƒtƒ@¶¬
+	//// é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ç”Ÿæˆ
 	mVertexBuffer.Create(mVertices);
 
-	//// ƒCƒ“ƒfƒbƒNƒf[ƒ^
+	//// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿
 	mIndices.resize(4);
 
 	mIndices[0] = 0;
@@ -52,17 +52,17 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 	mIndices[2] = 2;
 	mIndices[3] = 3;
 
-	//// ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@¶¬
+	//// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ç”Ÿæˆ
 	mIndexBuffer.Create(mIndices);
 
-	//‚±‚ê‚ÍŠO•”‚©‚ç“n‚·‚æ‚¤‚É‚·‚é
-	//// ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg¶¬
+	//ã“ã‚Œã¯å¤–éƒ¨ã‹ã‚‰æ¸¡ã™ã‚ˆã†ã«ã™ã‚‹
+	//// ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆ
 	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::SPRITE);
 }
 
 SpriteRenderer::~SpriteRenderer()
 {
-	mSrv.Reset(); // –¾¦“I‚ÉSRV‚ğ‰ğ•ú
+	mSrv.Reset(); // æ˜ç¤ºçš„ã«SRVã‚’è§£æ”¾
 }
 
 void SpriteRenderer::Start()
@@ -79,15 +79,15 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	}
 	else
 	{
-		//ƒeƒNƒXƒ`ƒƒ‚ª‚È‚¢‚È‚çA‘O‚ÌƒeƒNƒXƒ`ƒƒ‚ğ‰ğœ
+		//ãƒ†ã‚¯ã‚¹ãƒãƒ£ãŒãªã„ãªã‚‰ã€å‰ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’è§£é™¤
 		deviceContext = Renderer::GetDeviceContext();
 		ID3D11ShaderResourceView* nullSRV[] = { nullptr };
-		deviceContext->PSSetShaderResources(0, 1, nullSRV);	//ƒXƒƒbƒg0‚ÌƒeƒNƒXƒ`ƒƒi’¼‘O‚É•`‰æ‚³‚ê‚½ƒeƒNƒXƒ`ƒƒj‚ğŠO‚·
+		deviceContext->PSSetShaderResources(0, 1, nullSRV);	//ã‚¹ãƒ­ãƒƒãƒˆ0ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ï¼ˆç›´å‰ã«æç”»ã•ã‚ŒãŸãƒ†ã‚¯ã‚¹ãƒãƒ£ï¼‰ã‚’å¤–ã™
 	}
 
 	Matrix identity = Matrix::Identity;
 
-	// Transform ‚ª‚È‚¯‚ê‚Î’PˆÊs—ñ‚ğg—p
+	// Transform ãŒãªã‘ã‚Œã°å˜ä½è¡Œåˆ—ã‚’ä½¿ç”¨
 
 	transform = mOwner->GetComponent<Transform>();
 
@@ -98,16 +98,16 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	}
 	else
 	{
-		////eq‡¬Ï‚İƒ[ƒ‹ƒhs—ñ‚ğ‚»‚Ì‚Ü‚Ü GPU ‚ÉƒZƒbƒg
+		////è¦ªå­åˆæˆæ¸ˆã¿ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã‚’ãã®ã¾ã¾ GPU ã«ã‚»ãƒƒãƒˆ
 		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
 
 	}
 
-	//•`‰æ‚Ìˆ—
+	//æç”»ã®å‡¦ç†
 
 	deviceContext = Renderer::GetDeviceContext();
 
-	//ƒgƒ|ƒƒW[‚ğƒZƒbƒg
+	//ãƒˆãƒãƒ­ã‚¸ãƒ¼ã‚’ã‚»ãƒƒãƒˆ
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
 	mShader.SetGPU();
@@ -115,34 +115,34 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	mIndexBuffer.SetGPU();
 
 	deviceContext->DrawIndexed(
-		(UINT)mIndices.size(),	//•`‰æ‚·‚éƒCƒ“ƒfƒbƒNƒX”
-		0,						//Å‰‚ÌƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ÌˆÊ’u
+		(UINT)mIndices.size(),	//æç”»ã™ã‚‹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
+		0,						//æœ€åˆã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã®ä½ç½®
 		0
 	);
 }
 
-//‰æ‘œ‚ğ·‚µ‘Ö‚¦
+//ç”»åƒã‚’å·®ã—æ›¿ãˆ
 void SpriteRenderer::SetSprite(const std::string& spriteKey)
 {
-	// ƒL[‚ğ•Û‘¶‚µ‚Ä‚¨‚­iƒfƒoƒbƒOUI‚Åg‚¤‚½‚ßj
+	// ã‚­ãƒ¼ã‚’ä¿å­˜ã—ã¦ãŠãï¼ˆãƒ‡ãƒãƒƒã‚°UIã§ä½¿ã†ãŸã‚ï¼‰
 	currentSpriteKey = spriteKey;
 
-	// ƒ}ƒbƒv‚©‚çÀÛ‚ÌƒpƒX‚ğæ“¾‚µ‚Äƒ[ƒh‚·‚é
+	// ãƒãƒƒãƒ—ã‹ã‚‰å®Ÿéš›ã®ãƒ‘ã‚¹ã‚’å–å¾—ã—ã¦ãƒ­ãƒ¼ãƒ‰ã™ã‚‹
 	std::string filePath = spriteMap[spriteKey];
 
 	mTexture = ResourseManager::LoadTexture(filePath);
 }
 
 /// <summary>
-/// ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ[ƒh
+/// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰
 /// </summary>
-/// <param name="compJson">ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìî•ñ</param>
+/// <param name="compJson">ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æƒ…å ±</param>
 void SpriteRenderer::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("SpritePass"))
 	{
 		std::string spritePass = compJson["SpritePass"];
-		SetSprite(spritePass);								//ƒXƒvƒ‰ƒCƒg‚ğƒZƒbƒg
+		SetSprite(spritePass);								//ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚’ã‚»ãƒƒãƒˆ
 	}
 }
 
@@ -150,7 +150,7 @@ void SpriteRenderer::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json SpriteRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//“Ç‚İ‚İ‚É‚Ç‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚©”»•Ê‚·‚é‚½‚ß
+	compJson["Type"] = componentName;	//èª­ã¿è¾¼ã¿æ™‚ã«ã©ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚
 
 	compJson["SpritePass"] = currentSpriteKey;
 
@@ -159,7 +159,7 @@ nlohmann::json SpriteRenderer::SaveComponent()
 
 void SpriteRenderer::DebugComponent()
 {
-	//ƒvƒ‹ƒ_ƒEƒ“‚Å·‚µ‘Ö‚¦æ‚Ì‰æ‘œ‚ğ‘I‘ğo—ˆ‚é‚æ‚¤‚É
+	//ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³ã§å·®ã—æ›¿ãˆå…ˆã®ç”»åƒã‚’é¸æŠå‡ºæ¥ã‚‹ã‚ˆã†ã«
 
 	if (ImGui::BeginCombo("SpriteAll", currentSpriteKey.c_str()))
 	{
@@ -167,16 +167,16 @@ void SpriteRenderer::DebugComponent()
 		{
 			std::string nowSelectSpriteKey = key;
 
-			//Œ»İ‚ÌƒŒƒCƒ„[‚Ì‚İ‚ğ‹­’²•\¦—p‚Ìƒtƒ‰ƒO
+			//ç¾åœ¨ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã¿ã‚’å¼·èª¿è¡¨ç¤ºç”¨ã®ãƒ•ãƒ©ã‚°
 			bool isSelected = (currentSpriteKey == nowSelectSpriteKey);
 
 			if (ImGui::Selectable(nowSelectSpriteKey.c_str(), isSelected))
 			{
-				// ƒ†[ƒU[‚ª‘I‚ñ‚¾‚à‚Ì‚ğlayer‚É‘ã“ü
+				// ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒé¸ã‚“ã ã‚‚ã®ã‚’layerã«ä»£å…¥
 				SetSprite(nowSelectSpriteKey);
 			}
 
-			// ‘I‘ğ’†‚Ì€–Ú‚ÉƒtƒH[ƒJƒX‚ğ“–‚Ä‚é
+			// é¸æŠä¸­ã®é …ç›®ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’å½“ã¦ã‚‹
 			if (isSelected)
 			{
 				ImGui::SetItemDefaultFocus();

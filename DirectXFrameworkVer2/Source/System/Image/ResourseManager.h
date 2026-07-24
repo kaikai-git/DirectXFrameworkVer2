@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <memory>
 #include <map>
 #include <cassert>
@@ -20,10 +20,10 @@ public:
 	{
         auto it = mTextureCashe.find(path);
         if (it != mTextureCashe.end()) return it->second;
-        //ƒLƒƒƒbƒVƒ…‚³‚ê‚Ä‚¢‚È‚©‚Á‚½‚çƒ[ƒh
+        //ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã•ã‚Œã¦ã„ãªã‹ã£ãŸã‚‰ãƒ­ãƒ¼ãƒ‰
         auto texture = std::make_shared<Texture>();
 
-        // ƒeƒNƒXƒ`ƒƒƒ[ƒh
+        // ãƒ†ã‚¯ã‚¹ãƒãƒ£ãƒ­ãƒ¼ãƒ‰
         bool sts = texture->Load(path);
         assert(sts == true);
         mTextureCashe
@@ -36,7 +36,7 @@ public:
     {
         auto it = mStaticMeshCashe.find(path);
 
-        //Œ©‚Â‚©‚ê‚Î•Ô‚·
+        //è¦‹ã¤ã‹ã‚Œã°è¿”ã™
         if (it != mStaticMeshCashe.end())return it->second;
 
         auto mesh = std::make_shared<StaticMesh>();

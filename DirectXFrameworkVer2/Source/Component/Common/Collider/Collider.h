@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include "Component.h"
 
 /// <summary>
-/// “–‚½‚è”»’è‚ÌŠî’êƒRƒ“ƒ|[ƒlƒ“ƒgƒNƒ‰ƒX
+/// å½“ãŸã‚Šåˆ¤å®šã®åŸºåº•ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚¯ãƒ©ã‚¹
 /// </summary>
 
 class Collider : public Component
@@ -11,7 +11,7 @@ private:
 
 
 protected:
-	bool isDrawDebug = true;	//ƒRƒ‰ƒCƒ_[•`‰æ
+	bool isDrawDebug = true;	//ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼æç”»
 
 
 public:
@@ -29,8 +29,8 @@ public:
 	bool GetDrawCollider()const { return isDrawDebug; }
 	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }
 
-	void LoadComponent(const nlohmann::json& compJson)override;       //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì“Ç‚İ‚İ
-	nlohmann::json SaveComponent()override;                    //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì•Û‘¶
+	void LoadComponent(const nlohmann::json& compJson)override;       //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®èª­ã¿è¾¼ã¿
+	nlohmann::json SaveComponent()override;                    //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®ä¿å­˜
 	void DebugComponent()override;
 	
 };

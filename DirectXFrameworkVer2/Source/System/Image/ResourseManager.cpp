@@ -1,5 +1,5 @@
-#include "ResourseManager.h"
+ï»¿#include "ResourseManager.h"
 #include "SpriteRenderer.h"
-// static ƒƒ“ƒo‚Ì’è‹`
+// static ãƒ¡ãƒ³ãƒã®å®šç¾©
 std::map<std::string, std::shared_ptr<Texture>> ResourseManager::mTextureCashe;
 std::map<std::string, std::shared_ptr<StaticMesh>> ResourseManager::mStaticMeshCashe;

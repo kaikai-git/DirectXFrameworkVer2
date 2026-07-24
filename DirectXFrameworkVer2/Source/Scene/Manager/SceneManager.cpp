@@ -1,4 +1,4 @@
-#include "SceneManager.h"
+ï»¿#include "SceneManager.h"
 #include "TestScene.h"
 #include "TestScene2.h"
 
@@ -15,11 +15,11 @@ void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
 	//nextScene = newScene;
     if (currentSceneObj)
     {
-        currentSceneObj.reset();    // ƒƒ‚ƒŠ‰ğ•ú + nullptr
+        currentSceneObj.reset();    // ãƒ¡ãƒ¢ãƒªè§£æ”¾ + nullptr
     }
 
-    //ƒV[ƒ“‚Ì¶¬
-            //V‚µ‚¢ƒV[ƒ“‚Ì‰Šú‰»
+    //ã‚·ãƒ¼ãƒ³ã®ç”Ÿæˆ
+            //æ–°ã—ã„ã‚·ãƒ¼ãƒ³ã®åˆæœŸåŒ–
     switch (newScene)
     {
         case TEST:

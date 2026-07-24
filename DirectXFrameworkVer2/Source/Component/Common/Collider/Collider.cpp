@@ -1,4 +1,4 @@
-#include "Collider.h"
+ï»¿#include "Collider.h"
 
 Collider::Collider(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -32,7 +32,7 @@ void Collider::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json Collider::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//“Ç‚İ‚İ‚É‚Ç‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚©”»•Ê‚·‚é‚½‚ß
+	compJson["Type"] = componentName;	//èª­ã¿è¾¼ã¿æ™‚ã«ã©ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚
 
 
 	return compJson;

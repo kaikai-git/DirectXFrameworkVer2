@@ -1,60 +1,60 @@
-#pragma once
+ï»¿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
 using namespace DirectX::SimpleMath;
 
 /// <summary>
-/// À•W‚ğˆµ‚¤ƒNƒ‰ƒX
+/// åº§æ¨™ã‚’æ‰±ã†ã‚¯ãƒ©ã‚¹
 /// </summary>
 class Transform :public Component
 {
-    Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ƒ[ƒJƒ‹À•W
-    Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ƒ[ƒ‹ƒhÀ•W
+    Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™
+    Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
 
-    Quaternion localRotation = Quaternion::Identity;        //ƒ[ƒJƒ‹‰ñ“]
-    Quaternion worldRotation = Quaternion::Identity;        //ƒ[ƒ‹ƒh‰ñ“]
-    Vector3 localEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //ƒIƒCƒ‰[Šp“x“x”–@
-    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ƒ[ƒJƒ‹ƒXƒP[ƒ‹
-    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ƒ[ƒ‹ƒhƒXƒP[ƒ‹
+    Quaternion localRotation = Quaternion::Identity;        //ãƒ­ãƒ¼ã‚«ãƒ«å›è»¢
+    Quaternion worldRotation = Quaternion::Identity;        //ãƒ¯ãƒ¼ãƒ«ãƒ‰å›è»¢
+    Vector3 localEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //ã‚ªã‚¤ãƒ©ãƒ¼è§’åº¦åº¦æ•°æ³•
+    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ãƒ­ãƒ¼ã‚«ãƒ«ã‚¹ã‚±ãƒ¼ãƒ«
+    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ãƒ¯ãƒ¼ãƒ«ãƒ‰ã‚¹ã‚±ãƒ¼ãƒ«
 
 
-    Matrix worldMatrix;                                  //ƒ[ƒ‹ƒh‚Å‚Ìs—ñ
-    Matrix localMatrix;                                  //ƒ[ƒJƒ‹‚Å‚Ìs—ñ
+    Matrix worldMatrix;                                  //ãƒ¯ãƒ¼ãƒ«ãƒ‰ã§ã®è¡Œåˆ—
+    Matrix localMatrix;                                  //ãƒ­ãƒ¼ã‚«ãƒ«ã§ã®è¡Œåˆ—
 
     const std::string NONE_PARENT_ID = "";
-    std::string parentUUID = NONE_PARENT_ID;                         //eƒIƒuƒWƒFƒNƒg‚ÌID
-    Transform* parent = nullptr;                                    //e‚ÌTransformƒRƒ“ƒ|\ƒlƒ“ƒg
-    std::vector<Transform*>children;                     //q‹Ÿ‚ÌTrasformƒRƒ“ƒ|\ƒlƒ“ƒg
+    std::string parentUUID = NONE_PARENT_ID;                         //è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ID
+    Transform* parent = nullptr;                                    //è¦ªã®Transformã‚³ãƒ³ãƒâ€•ãƒãƒ³ãƒˆ
+    std::vector<Transform*>children;                     //å­ä¾›ã®Trasformã‚³ãƒ³ãƒâ€•ãƒãƒ³ãƒˆ
 public:
     void Start()override;
     void Update(float deltaTime)override;
 
-    //ƒ[ƒJƒ‹À•W
+    //ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™
     Vector3 GetLocalPosition()const { return localPosition; }
     void SetLocalPosition(const Vector3& pos);
     void SetLocalPosition(float x,float y,float z);
 
-    //ƒ[ƒJƒ‹‰ñ“]
+    //ãƒ­ãƒ¼ã‚«ãƒ«å›è»¢
     Quaternion GetLocalRotation()const { return localRotation; }
     void SetLocalRotation(const Vector3& scale);
     void SetLocalRotation(float x, float y, float z);
 
-    //ƒ[ƒJƒ‹ƒXƒP[ƒŠƒ“ƒO
+    //ãƒ­ãƒ¼ã‚«ãƒ«ã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°
     Vector3 GetLocalScale()const { return localScale; }
     void SetLocalScale(const Vector3& scale);
     void SetLocalScale(float x, float y, float z);
 
 
-    //ƒ[ƒ‹ƒhÀ•W
+    //ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
     Vector3 GetWorldPosition()const { return worldPosition; }
     void SetWorldPosition();
 
-    //ƒ[ƒ‹ƒh‰ñ“]
+    //ãƒ¯ãƒ¼ãƒ«ãƒ‰å›è»¢
 
 
-    //ƒ[ƒ‹ƒhƒXƒP[ƒŠƒ“ƒO
+    //ãƒ¯ãƒ¼ãƒ«ãƒ‰ã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°
 
-    //eqƒZƒbƒg
+    //è¦ªå­ã‚»ãƒƒãƒˆ
     void SetParent(Transform* parent);
     void SetParent(Transform* parent, bool worldPositionStays);
 	Transform* GetParent()const { return parent; }
@@ -64,12 +64,12 @@ public:
 
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
     Vector3 QuaternionToEuler(const Quaternion& q);
-    void ResolveParent();       //ID‚©‚çeqŠÖŒW‚ğƒZƒbƒg
+    void ResolveParent();       //IDã‹ã‚‰è¦ªå­é–¢ä¿‚ã‚’ã‚»ãƒƒãƒˆ
 
     
 
-    void LoadComponent(const nlohmann::json& compJson)override;       //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì“Ç‚İ‚İ
-    nlohmann::json SaveComponent()override;                    //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì•Û‘¶
+    void LoadComponent(const nlohmann::json& compJson)override;       //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®èª­ã¿è¾¼ã¿
+    nlohmann::json SaveComponent()override;                    //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®ä¿å­˜
     Transform(GameObject* owner, const int& updateOrder = 1);
 
     void SetLocalPosition();

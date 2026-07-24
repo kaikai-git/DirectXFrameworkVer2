@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
-#include <wrl/client.h>		//Comptr‚É•K—v
+#include <wrl/client.h>		//Comptrã«å¿…è¦
 #include "Renderer.h"
 
 using Microsoft::WRL::ComPtr;
 
 
 //-----------------------------------------------------------------------------
-//VertexBufferƒNƒ‰ƒX
+//VertexBufferã‚¯ãƒ©ã‚¹
 //-----------------------------------------------------------------------------
 template<typename T> class VertexBuffer
 {
@@ -17,38 +17,38 @@ public:
 
 	void Create(const std::vector<T>& vertices)
 	{
-		//ƒfƒoƒCƒXæ“¾
+		//ãƒ‡ãƒã‚¤ã‚¹å–å¾—
 		ID3D11Device* device = nullptr;
 		device = Renderer::GetDevice();
-		assert(device);	//ƒfƒoƒCƒX‚ª‘¶İ‚·‚é‚±‚Æ‚ğŠm”F
+		assert(device);	//ãƒ‡ãƒã‚¤ã‚¹ãŒå­˜åœ¨ã™ã‚‹ã“ã¨ã‚’ç¢ºèª
 
-		//’¸“_ƒoƒbƒtƒ@ì¬
+		//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ä½œæˆ
 		bool sts = Renderer::CreateVertexBufferWrite(
-			sizeof(T),						//’¸“_“–‚½‚èƒoƒCƒg”
-			(unsigned int)vertices.size(),	//’¸“_”
-			(void*)vertices.data(),			//’¸“_ƒoƒbƒtƒ@ƒf[ƒ^Ši”[ƒƒ‚ƒŠæ“ªƒAƒhƒŒƒX
-			&vertexBuffer					//’¸“_ƒoƒbƒtƒ@
+			sizeof(T),						//é ‚ç‚¹å½“ãŸã‚Šãƒã‚¤ãƒˆæ•°
+			(unsigned int)vertices.size(),	//é ‚ç‚¹æ•°
+			(void*)vertices.data(),			//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿æ ¼ç´ãƒ¡ãƒ¢ãƒªå…ˆé ­ã‚¢ãƒ‰ãƒ¬ã‚¹
+			&vertexBuffer					//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡
 		);
 
-		assert(sts == true);	//Œ‹‰Ê‚ğŠm”F
+		assert(sts == true);	//çµæœã‚’ç¢ºèª
 	}
 
 	void SetGPU()
 	{
-		//ƒfƒoƒCƒXƒRƒ“ƒeƒLƒXƒgæ“¾
+		//ãƒ‡ãƒã‚¤ã‚¹ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆå–å¾—
 		ID3D11DeviceContext* deviceContext = nullptr;
 		deviceContext = Renderer::GetDeviceContext();
 
-		//’¸“_ƒoƒbƒtƒ@‚ğƒZƒbƒg‚·‚é
+		//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆã™ã‚‹
 		unsigned int stride = sizeof(T);
 		unsigned offset = 0;
-										//ƒXƒƒbƒg”Ô†
+										//ã‚¹ãƒ­ãƒƒãƒˆç•ªå·
 		deviceContext->IASetVertexBuffers(
-			0,								//ƒXƒƒbƒg0‚ÉƒZƒbƒg
-			1,								//ƒoƒbƒtƒ@”1
-			vertexBuffer.GetAddressOf(),	//ƒoƒbƒtƒ@
-			&stride,						//1’¸“_‚ÌƒTƒCƒY
-			&offset							//æ“ªŠJnˆÊ’u(0ƒoƒCƒg–Ú)
+			0,								//ã‚¹ãƒ­ãƒƒãƒˆ0ã«ã‚»ãƒƒãƒˆ
+			1,								//ãƒãƒƒãƒ•ã‚¡æ•°1
+			vertexBuffer.GetAddressOf(),	//ãƒãƒƒãƒ•ã‚¡
+			&stride,						//1é ‚ç‚¹ã®ã‚µã‚¤ã‚º
+			&offset							//å…ˆé ­é–‹å§‹ä½ç½®(0ãƒã‚¤ãƒˆç›®)
 		);
 	}
 };

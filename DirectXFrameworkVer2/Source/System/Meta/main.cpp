@@ -1,18 +1,18 @@
-#include <iostream>
+ï»¿#include <iostream>
 #include    "Application.h"
 #include "imgui_impl_win32.h"
 
 int main()
 {
-	ImGui_ImplWin32_EnableDpiAwareness();	//•`‰æÀ•W‚Æƒ}ƒEƒXÀ•W‚ðˆê’v‚³‚¹‚éBWindow‚ðì¬‚·‚é‘O‚ÉŒÄ‚Ô•K—v‚ª‚ ‚éB‚±‚ê‚ðŒÄ‚Î‚È‚¢‚ÆADPIƒXƒP[ƒŠƒ“ƒO‚ª—LŒø‚ÈŠÂ‹«‚ÅƒEƒBƒ“ƒhƒE‚ª¬‚³‚­•\Ž¦‚³‚ê‚éB
-	//ƒƒ‚ƒŠƒŠ[ƒNŒŸo‹@”\ƒfƒoƒbƒOƒ‚[ƒh‚ÌŽž‚Ì‚Ý—LŒø
+	ImGui_ImplWin32_EnableDpiAwareness();	//æç”»åº§æ¨™ã¨ãƒžã‚¦ã‚¹åº§æ¨™ã‚’ä¸€è‡´ã•ã›ã‚‹ã€‚Windowã‚’ä½œæˆã™ã‚‹å‰ã«å‘¼ã¶å¿…è¦ãŒã‚ã‚‹ã€‚ã“ã‚Œã‚’å‘¼ã°ãªã„ã¨ã€DPIã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°ãŒæœ‰åŠ¹ãªç’°å¢ƒã§ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãŒå°ã•ãè¡¨ç¤ºã•ã‚Œã‚‹ã€‚
+	//ãƒ¡ãƒ¢ãƒªãƒªãƒ¼ã‚¯æ¤œå‡ºæ©Ÿèƒ½ãƒ‡ãƒãƒƒã‚°ãƒ¢ãƒ¼ãƒ‰ã®æ™‚ã®ã¿æœ‰åŠ¹
 #if defined(DEBUG) || defined(_DEBUG)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif//defined(DEBUG) || defined(_DEBUG)
 
 	//FreeConsole();
 
-	// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“ŽÀs
+	// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³å®Ÿè¡Œ
 	Application app;
 	app.Run();
 

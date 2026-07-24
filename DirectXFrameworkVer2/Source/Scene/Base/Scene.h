@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <memory>
 #include <string>
@@ -11,31 +11,31 @@ class WindowManager;
 class Scene
 {
 private:
-	bool isRequestSeparateLayer = true;	//ƒŒƒCƒ„[•ª‚¯ˆË—Šƒtƒ‰ƒO
-	//ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg”z—ñ
-	std::vector<std::unique_ptr<GameObject>> sceneGameObjects;					//ƒV[ƒ““à‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒg
-	std::vector<std::unique_ptr<GameObject>> pendingSceneGameObjects;			//ƒV[ƒ““à‚Ì¶¬‘Ò‹@‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒgUpdate‚ÌÅŒã‚É¶¬
-	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//ƒV[ƒ““à‚Ì”j‰ó‘Ò‹@‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒg—\–ñ¶¬‚Ì’¼‘O‚É”j‰ó
-	void AddPendingObjToSceneObj();		//‘Ò‹@ƒIƒuƒWƒFƒNƒg‚ğƒV[ƒ“ƒIƒuƒWƒFƒNƒg‚É’Ç‰Á
-	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//ƒŒƒCƒ„[‚²‚Æ‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒg
-	std::vector<CameraComponent*> camComps;										//ƒV[ƒ““à‚ÌƒJƒƒ‰ƒRƒ“ƒ|[ƒlƒ“ƒg
+	bool isRequestSeparateLayer = true;	//ãƒ¬ã‚¤ãƒ¤ãƒ¼åˆ†ã‘ä¾é ¼ãƒ•ãƒ©ã‚°
+	//ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé…åˆ—
+	std::vector<std::unique_ptr<GameObject>> sceneGameObjects;					//ã‚·ãƒ¼ãƒ³å†…ã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	std::vector<std::unique_ptr<GameObject>> pendingSceneGameObjects;			//ã‚·ãƒ¼ãƒ³å†…ã®ç”Ÿæˆå¾…æ©Ÿã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆUpdateã®æœ€å¾Œã«ç”Ÿæˆ
+	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//ã‚·ãƒ¼ãƒ³å†…ã®ç ´å£Šå¾…æ©Ÿã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆäºˆç´„ç”Ÿæˆã®ç›´å‰ã«ç ´å£Š
+	void AddPendingObjToSceneObj();		//å¾…æ©Ÿã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã‚·ãƒ¼ãƒ³ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«è¿½åŠ 
+	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//ãƒ¬ã‚¤ãƒ¤ãƒ¼ã”ã¨ã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	std::vector<CameraComponent*> camComps;										//ã‚·ãƒ¼ãƒ³å†…ã®ã‚«ãƒ¡ãƒ©ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆ
 
 protected:
-	std::string sceneJsonPath = "";		//ƒV[ƒ“‚Ì•Û‘¶æ‚ÌƒpƒX
+	std::string sceneJsonPath = "";		//ã‚·ãƒ¼ãƒ³ã®ä¿å­˜å…ˆã®ãƒ‘ã‚¹
 
 public:
 	Scene();
 	virtual ~Scene();
 
-	void Instantiate(std::unique_ptr<GameObject>);	//¶¬
+	void Instantiate(std::unique_ptr<GameObject>);	//ç”Ÿæˆ
 	void Destroy();
-	GameObject* FindGameObject(std::string objName);	//ƒIƒuƒWƒFƒNƒg–¼‚ÅŒŸõ
-	GameObject* FindGameObjectByUUID(const std::string& uuid);	//UUID‚ÅŒŸõ
+	GameObject* FindGameObject(std::string objName);	//ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã§æ¤œç´¢
+	GameObject* FindGameObjectByUUID(const std::string& uuid);	//UUIDã§æ¤œç´¢
 
 	virtual void Init(std::vector<WindowManager*>& windows);
 	void Update(float deltaTime);
 	void Draw(Renderer* renderer);
-	void SeparateLayer();			//ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ª‚Ç‚ÌƒŒƒCƒ„[‚ÉŠ‘®‚µ‚Ä‚¢‚é‚©U‚è•ª‚¯‚é
+	void SeparateLayer();			//ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒã©ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ‰€å±ã—ã¦ã„ã‚‹ã‹æŒ¯ã‚Šåˆ†ã‘ã‚‹
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
 	void SaveSceneObj();

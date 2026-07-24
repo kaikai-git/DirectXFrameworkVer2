@@ -1,4 +1,4 @@
-#include "Component.h"
+ï»¿#include "Component.h"
 #include "GameObject.h"
 #include "imgui.h"
 Component::Component(GameObject* owner, const int& updateOrder)
@@ -10,7 +10,7 @@ Component::Component(GameObject* owner, const int& updateOrder)
 Component::~Component()
 {
 	//mOwner->RemoveComponent(this);
-	//std::cout << componentName << "‚ðíœ‚µ‚Ü‚µ‚½" << std::endl;
+	//std::cout << componentName << "ã‚’å‰Šé™¤ã—ã¾ã—ãŸ" << std::endl;
 
 }
 
@@ -40,7 +40,7 @@ void Component::Draw(Renderer* renderer)
 void Component::DebugComponent()
 {
 #ifdef _DEBUG
-	//ƒfƒoƒbƒO•\Ž¦‚·‚é‚à‚Ì‚ª‚È‚¢ê‡‚ÍƒRƒ“ƒ|[ƒlƒ“ƒg–¼‚¾‚¯•\Ž¦
+	//ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã™ã‚‹ã‚‚ã®ãŒãªã„å ´åˆã¯ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆåã ã‘è¡¨ç¤º
 	ImGui::SetNextItemOpen(true, ImGuiCond_Once);
 	ImGui::PushID(this);
 

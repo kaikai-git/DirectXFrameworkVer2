@@ -1,10 +1,10 @@
-#pragma once
+ï»¿#pragma once
 #define _CRT_SECURE_NO_WARNINGS
-#include <stdio.h>		//C•W€i/o
+#include <stdio.h>		//Cæ¨™æº–i/o
 //#include <windows.h>
-#include <assert.h>		//C/C++Œ¾Œê‚Å‘z’èŠO‚Ì“®ìŒŸo‚·‚é—p
-#include <functional>	//ƒ‰ƒ€ƒ_®“™‚ğg—p
-#include <locale.h>		//ƒ[‚©‚ç‚¸—p‚ç‚µ‚¢
+#include <assert.h>		//C/C++è¨€èªã§æƒ³å®šå¤–ã®å‹•ä½œæ¤œå‡ºã™ã‚‹ç”¨
+#include <functional>	//ãƒ©ãƒ ãƒ€å¼ç­‰ã‚’ä½¿ç”¨
+#include <locale.h>		//ãƒ­ãƒ¼ã‹ã‚‰ãšç”¨ã‚‰ã—ã„
 #include <string>
 
 //#pragma warning(push)

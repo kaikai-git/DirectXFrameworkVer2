@@ -1,21 +1,21 @@
-#include "Application.h"
+ï»¿#include "Application.h"
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
 
 Application::Application()
 {
-    timeBeginPeriod(1); //ƒ^ƒCƒ}[¸“x‚ğ1ƒ~ƒŠ•b‚Éİ’è
+    timeBeginPeriod(1); //ã‚¿ã‚¤ãƒãƒ¼ç²¾åº¦ã‚’1ãƒŸãƒªç§’ã«è¨­å®š
 }
 
 Application::~Application()
 {
-    timeEndPeriod(1); // ƒ^ƒCƒ}[¸“x‚ğŒ³‚É–ß‚·
+    timeEndPeriod(1); // ã‚¿ã‚¤ãƒãƒ¼ç²¾åº¦ã‚’å…ƒã«æˆ»ã™
 }
 
 bool Application::InitApp()
 {
-    Renderer::InitDevice(); //•¡”ƒEƒBƒ“ƒhƒE‚Å‹¤’Ê‚Å•K—v‚È‚à‚Ì‚ğ¶¬ window‚Ìì¬‚Åg—p‚·‚é‚½‚ß‚±‚±‚ÅŒÄ‚Ô
+    Renderer::InitDevice(); //è¤‡æ•°ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã§å…±é€šã§å¿…è¦ãªã‚‚ã®ã‚’ç”Ÿæˆ windowã®ä½œæˆã§ä½¿ç”¨ã™ã‚‹ãŸã‚ã“ã“ã§å‘¼ã¶
 
     WindowDesc windowDesc;
     windowDesc.width = 1000;
@@ -23,9 +23,9 @@ bool Application::InitApp()
     windowDesc.title = "test";
     windowDesc.resizable = false;
 
-    //ƒEƒBƒ“ƒhƒE‚ğw’èğŒ‚Åì¬ˆË—Š
+    //ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æŒ‡å®šæ¡ä»¶ã§ä½œæˆä¾é ¼
     windowManager.MakeWindow(windowDesc);
-    windowManagers.push_back(&windowManager);    //ƒŠƒXƒg‚É’Ç‰Á
+    windowManagers.push_back(&windowManager);    //ãƒªã‚¹ãƒˆã«è¿½åŠ 
 
     //WindowDesc windowDesc2;
     //windowDesc2.width = 900;
@@ -33,9 +33,9 @@ bool Application::InitApp()
     //windowDesc2.title = "test2";
     //windowDesc2.resizable = true;
 
-    //////ƒEƒBƒ“ƒhƒE‚ğw’èğŒ‚Åì¬ˆË—Š
+    //////ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æŒ‡å®šæ¡ä»¶ã§ä½œæˆä¾é ¼
     //windowManager2.MakeWindow(windowDesc2);
-    //windowManagers.push_back(&windowManager2);    //ƒŠƒXƒg‚É’Ç‰Á
+    //windowManagers.push_back(&windowManager2);    //ãƒªã‚¹ãƒˆã«è¿½åŠ 
 
     //WindowDesc windowDesc3;
     //windowDesc3.width = 600;
@@ -43,18 +43,18 @@ bool Application::InitApp()
     //windowDesc3.title = "test3";
     //windowDesc3.resizable = true;
 
-    ////ƒEƒBƒ“ƒhƒE‚ğw’èğŒ‚Åì¬ˆË—Š
+    ////ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æŒ‡å®šæ¡ä»¶ã§ä½œæˆä¾é ¼
     //windowManager3.MakeWindow(windowDesc3);
-    //windowManagers.push_back(&windowManager3);    //ƒŠƒXƒg‚É’Ç‰Á
+    //windowManagers.push_back(&windowManager3);    //ãƒªã‚¹ãƒˆã«è¿½åŠ 
 
-    //³íI—¹
+    //æ­£å¸¸çµ‚äº†
     return true;
 }
 
 
 void Application::Run()
 {
-    //‰Šú‰»
+    //åˆæœŸåŒ–
     bool okfg = InitApp();
 
     if (okfg) 
@@ -63,7 +63,7 @@ void Application::Run()
         MainLoop();
     }
 
-    UninitApp(); // I—¹ˆ—
+    UninitApp(); // çµ‚äº†å‡¦ç†
 }
 
 
@@ -74,22 +74,22 @@ void Application::MainLoop()
 
 
 
-    // FPSŒv‘ª—p•Ï”
+    // FPSè¨ˆæ¸¬ç”¨å¤‰æ•°
     int fpsCounter = 0;
-    long long oldTick = GetTickCount64(); // ‘O‰ñŒv‘ª‚ÌŠÔ
-    long long nowTick = oldTick; // ¡‰ñŒv‘ª‚ÌŠÔ
+    long long oldTick = GetTickCount64(); // å‰å›è¨ˆæ¸¬æ™‚ã®æ™‚é–“
+    long long nowTick = oldTick; // ä»Šå›è¨ˆæ¸¬æ™‚ã®æ™‚é–“
 
-    // FPSŒÅ’è—p•Ï”
-    LARGE_INTEGER liWork; // work‚ª‚Â‚­•Ï”‚Íì‹Æ—p•Ï”
-    long long frequency;// ‚Ç‚ê‚­‚ç‚¢×‚©‚­ŠÔ‚ğƒJƒEƒ“ƒg‚Å‚«‚é‚©
+    // FPSå›ºå®šç”¨å¤‰æ•°
+    LARGE_INTEGER liWork; // workãŒã¤ãå¤‰æ•°ã¯ä½œæ¥­ç”¨å¤‰æ•°
+    long long frequency;// ã©ã‚Œãã‚‰ã„ç´°ã‹ãæ™‚é–“ã‚’ã‚«ã‚¦ãƒ³ãƒˆã§ãã‚‹ã‹
     QueryPerformanceFrequency(&liWork);
     frequency = liWork.QuadPart;
-    // ŠÔi’PˆÊFƒJƒEƒ“ƒgjæ“¾
+    // æ™‚é–“ï¼ˆå˜ä½ï¼šã‚«ã‚¦ãƒ³ãƒˆï¼‰å–å¾—
     QueryPerformanceCounter(&liWork);
-    long long oldCount = liWork.QuadPart;// ‘O‰ñŒv‘ª‚ÌŠÔ
-    long long nowCount = oldCount;// ¡‰ñŒv‘ª‚ÌŠÔ
+    long long oldCount = liWork.QuadPart;// å‰å›è¨ˆæ¸¬æ™‚ã®æ™‚é–“
+    long long nowCount = oldCount;// ä»Šå›è¨ˆæ¸¬æ™‚ã®æ™‚é–“
 
-    Game game(windowManagers);//ƒQ[ƒ€‚ÌÀ‘Ì
+    Game game(windowManagers);//ã‚²ãƒ¼ãƒ ã®å®Ÿä½“
 
     while (msg.message != WM_QUIT)
     {
@@ -99,22 +99,22 @@ void Application::MainLoop()
             DispatchMessage(&msg);
 
 
-            // uWM_QUITvƒƒbƒZ[ƒW‚ğó‚¯æ‚Á‚½‚çƒ‹[ƒv‚ğ”²‚¯‚é
+            // ã€ŒWM_QUITã€ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å—ã‘å–ã£ãŸã‚‰ãƒ«ãƒ¼ãƒ—ã‚’æŠœã‘ã‚‹
             if (msg.message == WM_QUIT) {
                 break;
             }
         }
         else
         {
-            QueryPerformanceCounter(&liWork);// Œ»İŠÔ‚ğæ“¾
+            QueryPerformanceCounter(&liWork);// ç¾åœ¨æ™‚é–“ã‚’å–å¾—
             nowCount = liWork.QuadPart;
-            // 1/60•b‚ªŒo‰ß‚µ‚½‚©H
+            // 1/60ç§’ãŒçµŒéã—ãŸã‹ï¼Ÿ
             if (nowCount >= oldCount + frequency / 60) 
             {
                 game.Update();
                 game.Draw();
 
-                fpsCounter++; // ƒQ[ƒ€ˆ—‚ğÀs‚µ‚½‚ç{‚P‚·‚é
+                fpsCounter++; // ã‚²ãƒ¼ãƒ å‡¦ç†ã‚’å®Ÿè¡Œã—ãŸã‚‰ï¼‹ï¼‘ã™ã‚‹
                 oldCount = nowCount;
             }
         }
@@ -124,7 +124,7 @@ void Application::MainLoop()
 void Application::UninitApp()
 {
 
-    // ƒEƒBƒ“ƒhƒE‚Ì“o˜^‚ğ‰ğœ
+    // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ç™»éŒ²ã‚’è§£é™¤
    /* if (m_hInst != nullptr)
     {
         UnregisterClass(ClassName, m_hInst);

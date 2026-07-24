@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Windows.h>
 #include <wrl/client.h>
 #include "Renderer.h"
@@ -22,13 +22,13 @@ public:
 		Create(mtr);
 	}
 
-	//GPU‚Éƒƒ‚ƒŠ‚ðŠm•Û
+	//GPUã«ãƒ¡ãƒ¢ãƒªã‚’ç¢ºä¿
 	bool Create(MATERIAL mtrl)
 	{
 		ID3D11Device* device;
 		device = Renderer::GetDevice();
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@ì¬
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡ä½œæˆ
 		bool sts = Renderer::CreateConstantBuffer
 		(
 			sizeof(ConstantBufferMaterial),
@@ -54,7 +54,7 @@ public:
 
 	}
 
-	//GPU‚Ö‘—‚éƒf[ƒ^‚ÌXV
+	//GPUã¸é€ã‚‹ãƒ‡ãƒ¼ã‚¿ã®æ›´æ–°
 	void Update()
 	{
 		ConstantBufferMaterial cb{};
@@ -73,24 +73,24 @@ public:
 			0
 		);
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@‚S‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgi’¸“_ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡ï¼”ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@4‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgiƒsƒNƒZƒ‹ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡4ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 
 	}
 
-	//GPU‚ÖƒZƒbƒg
+	//GPUã¸ã‚»ãƒƒãƒˆ
 	void SetGPU()
 	{
 		ID3D11DeviceContext* deviceContext;
 		deviceContext = Renderer::GetDeviceContext();
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@‚S‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgi’¸“_ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡ï¼”ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@4‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgiƒsƒNƒZƒ‹ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡4ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 	}
 
@@ -112,10 +112,10 @@ public:
 			0,
 			0
 		);
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@‚S‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgi’¸“_ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡ï¼”ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 
-		//ƒRƒ“ƒXƒ^ƒ“ƒgƒoƒbƒtƒ@4‚ðb4ƒŒƒWƒXƒ^‚ÖƒZƒbƒgiƒsƒNƒZƒ‹ƒVƒF[ƒ_[—pj
+		//ã‚³ãƒ³ã‚¹ã‚¿ãƒ³ãƒˆãƒãƒƒãƒ•ã‚¡4ã‚’b4ãƒ¬ã‚¸ã‚¹ã‚¿ã¸ã‚»ãƒƒãƒˆï¼ˆãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ç”¨ï¼‰
 		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
 	}
 

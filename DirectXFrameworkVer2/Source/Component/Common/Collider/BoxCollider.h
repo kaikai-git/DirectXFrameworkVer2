@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Collider.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
@@ -7,27 +7,27 @@
 
 using namespace DirectX::SimpleMath;
 /// <summary>
-/// BoxƒRƒ‰ƒCƒ_[ƒNƒ‰ƒX
+/// Boxã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚¯ãƒ©ã‚¹
 /// </summary>
 class BoxCollider : public Collider
 {
 
 private:
-	////// =====•`‰æ—pƒf[ƒ^===
+	////// =====æç”»ç”¨ãƒ‡ãƒ¼ã‚¿===
 	std::vector<VERTEX_3D> vertices;
 
-	//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^
+	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿
 	std::vector<unsigned int> indices;
 
-	// •`‰æ‚Ìˆ×‚Ìî•ñiƒƒbƒVƒ…‚ÉŠÖ‚í‚éî•ñj
-	IndexBuffer	 indexBuffer; // ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@
-	VertexBuffer<VERTEX_3D>	vertexBuffer; // ’¸“_ƒoƒbƒtƒ@
+	// æç”»ã®ç‚ºã®æƒ…å ±ï¼ˆãƒ¡ãƒƒã‚·ãƒ¥ã«é–¢ã‚ã‚‹æƒ…å ±ï¼‰
+	IndexBuffer	 indexBuffer; // ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡
+	VertexBuffer<VERTEX_3D>	vertexBuffer; // é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡
 
-	// •`‰æ‚Ìˆ×‚Ìî•ñiŒ©‚½–Ú‚ÉŠÖ‚í‚é•”•ªj
-	Shader shader; // ƒVƒF[ƒ_[
+	// æç”»ã®ç‚ºã®æƒ…å ±ï¼ˆè¦‹ãŸç›®ã«é–¢ã‚ã‚‹éƒ¨åˆ†ï¼‰
+	Shader shader; // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼
 
-	Vector3 size = Vector3(1.0f, 1.0f, 1.0f);	//ƒRƒ‰ƒCƒ_[‚Ì‘å‚«‚³
-	Vector3 center = Vector3(0.0f,0.0f,0.0f);	//ƒRƒ‰ƒCƒ_[‚Ì’†SˆÊ’u
+	Vector3 size = Vector3(1.0f, 1.0f, 1.0f);	//ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®å¤§ãã•
+	Vector3 center = Vector3(0.0f,0.0f,0.0f);	//ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ä¸­å¿ƒä½ç½®
 
 public:
 	BoxCollider(GameObject* owner, const int& updateOrder = 1);
@@ -48,8 +48,8 @@ public:
 
 	void HitCheckAABB(BoxCollider* targetBC);
 
-	void LoadComponent(const nlohmann::json& compJson)override;       //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì“Ç‚İ‚İ
-	nlohmann::json SaveComponent()override;							  //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì•Û‘¶
+	void LoadComponent(const nlohmann::json& compJson)override;       //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®èª­ã¿è¾¼ã¿
+	nlohmann::json SaveComponent()override;							  //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®ä¿å­˜
 	void DebugComponent()override;
 
 };

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 #include <memory>
@@ -14,9 +14,9 @@
 class GameObject
 {
 private:
-    std::string uuid;   //ˆêˆÓ‚ÈID
-    bool isStarted = false; //Start‚ªÀ{‚³‚ê‚½‚©
-    bool isDead = false;    //íœƒtƒ‰ƒO
+    std::string uuid;   //ä¸€æ„ãªID
+    bool isStarted = false; //StartãŒå®Ÿæ–½ã•ã‚ŒãŸã‹
+    bool isDead = false;    //å‰Šé™¤ãƒ•ãƒ©ã‚°
 protected:
     Layer layer = Layer::GAME_OBJECT;
     Tag tag = Tag::DEFAULT;
@@ -29,26 +29,26 @@ public:
 
     std::vector<std::unique_ptr<Component>> components;
 
-     //ƒRƒ“ƒ|[ƒlƒ“ƒg’Ç‰Á
-                        //Args‚Å”CˆÓ‚Ìˆø”‚ÌŒ^...‚Å‰Â•Ï’·‚Ìˆø”‚É‚È‚é
+     //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆè¿½åŠ 
+                        //Argsã§ä»»æ„ã®å¼•æ•°ã®å‹...ã§å¯å¤‰é•·ã®å¼•æ•°ã«ãªã‚‹
      template<typename T,typename...Args>
-                    //Args&&‚ÅƒtƒHƒ[ƒfƒBƒ“ƒO“]‘—F¶•Ó’l‚©‰E•Ó’l‚¢ŠÖ‚í‚ç‚¸T‚ÌƒRƒ“ƒXƒgƒ‰ƒNƒ^‚É“n‚¹‚é
+                    //Args&&ã§ãƒ•ã‚©ãƒ¯ãƒ¼ãƒ‡ã‚£ãƒ³ã‚°è»¢é€ï¼šå·¦è¾ºå€¤ã‹å³è¾ºå€¤ã„é–¢ã‚ã‚‰ãšTã®ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã«æ¸¡ã›ã‚‹
      T* AddComponent(Args&&...args)
      {
-         //T‚ªComponent‚ğŒp³‚µ‚Ä‚¢‚é‚©ŒŸØ
+         //TãŒComponentã‚’ç¶™æ‰¿ã—ã¦ã„ã‚‹ã‹æ¤œè¨¼
          static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
-        //                                     forward‚É‚æ‚Á‚Ä‰E•Ó’l‚Æ¶•Ó’l‚ğ‹æ•Ê‚µ‚ÄƒRƒ“ƒXƒgƒ‰ƒNƒ^‚É“n‚¹‚éi‰E•Ó’l‚Ìê‡ƒRƒs[‚ª”­¶‚µ‚È‚¢j  args...‚Í‰Â•Ï’·ˆø”‚Ì‘©‚ğ“WŠJ‚µ‚½‚à‚Ì
-         std::unique_ptr<T>comp(new T(this, std::forward <Args>(args)...));   //make_unique‚µ‚½‚¢‚ªŠO•”ŠÖ”‚Ì‚½‚ßComponent‚ğmake_unique‚Å‚«‚È‚¢‚Ì‚Ånew‚Å¶¬
+        //                                     forwardã«ã‚ˆã£ã¦å³è¾ºå€¤ã¨å·¦è¾ºå€¤ã‚’åŒºåˆ¥ã—ã¦ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã«æ¸¡ã›ã‚‹ï¼ˆå³è¾ºå€¤ã®å ´åˆã‚³ãƒ”ãƒ¼ãŒç™ºç”Ÿã—ãªã„ï¼‰  args...ã¯å¯å¤‰é•·å¼•æ•°ã®æŸã‚’å±•é–‹ã—ãŸã‚‚ã®
+         std::unique_ptr<T>comp(new T(this, std::forward <Args>(args)...));   //make_uniqueã—ãŸã„ãŒå¤–éƒ¨é–¢æ•°ã®ãŸã‚Componentã‚’make_uniqueã§ããªã„ã®ã§newã§ç”Ÿæˆ
 
          T* compPtr = comp.get();
 
-         std::cout << "’Ç‰ÁæƒIƒuƒWƒFƒNƒg" << gameObjName << std::endl;
+         std::cout << "è¿½åŠ å…ˆã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ" << gameObjName << std::endl;
 
          int myOrder = compPtr->GetUpdateOrder();
          auto iter = components.begin();
          for (; iter != components.end(); ++iter)
          {
-             //©•ª‚æ‚è‘å‚«‚¢XV‡‚ª‚ ‚ê‚Îˆ—”²‚¯‚é
+             //è‡ªåˆ†ã‚ˆã‚Šå¤§ãã„æ›´æ–°é †ãŒã‚ã‚Œã°å‡¦ç†æŠœã‘ã‚‹
              if (myOrder < (*iter)->GetUpdateOrder())
              {
                  break;
@@ -57,11 +57,11 @@ public:
 
          components.insert(iter, std::move(comp));
          
-         //“®“I‚ÈƒRƒ“ƒ|[ƒlƒ“ƒg¶¬‚Ìˆ—i‹N“®‚µ‚Ä‚éƒIƒuƒWƒFƒNƒg‚ÍStart‚ÆAwake’Ê‚ç‚È‚¢‚½‚ß
+         //å‹•çš„ãªã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆç”Ÿæˆæ™‚ã®å‡¦ç†ï¼ˆèµ·å‹•ã—ã¦ã‚‹ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯Startã¨Awakeé€šã‚‰ãªã„ãŸã‚
          if (isStarted)
          {
-             compPtr->Awake();   // ©ŒÈ‰Šú‰»
-             compPtr->Start();   // ‘¼ƒRƒ“ƒ|[ƒlƒ“ƒg‚Æ‚Ì˜AŒg
+             compPtr->Awake();   // è‡ªå·±åˆæœŸåŒ–
+             compPtr->Start();   // ä»–ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã¨ã®é€£æº
          }
 
          return compPtr;
@@ -84,27 +84,27 @@ public:
         return nullptr;
     }
 
-    //ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg¶¬
+    //ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆ
     template<typename T>static T* Instantiate()
     {
         static_assert(std::is_base_of<GameObject, T>::value, "T must be a GameObject");
 
         auto gameObj = std::unique_ptr<T>(new T());
         T* ptr = gameObj.get();
-        //ƒV[ƒ“‚Ì‘Ò‹@ƒŠƒXƒg‚É’Ç‰Á
+        //ã‚·ãƒ¼ãƒ³ã®å¾…æ©Ÿãƒªã‚¹ãƒˆã«è¿½åŠ 
         SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
         return  ptr;
     }
 
 
-    //ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg¶¬ GUI—p
+    //ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆ GUIç”¨
     static GameObject* Instantiate(std::string _gameObjName)
     {
         auto gameObj = std::make_unique<GameObject>();
         GameObject* ptr = gameObj.get();
-        if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //‹ó•¶š‚È‚ç–¼‘O‚ğw’è‚µ‚È‚¢(obj–¼default‚É‚·‚é)
-        //ƒV[ƒ“‚Ì‘Ò‹@ƒŠƒXƒg‚É’Ç‰Á
+        if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //ç©ºæ–‡å­—ãªã‚‰åå‰ã‚’æŒ‡å®šã—ãªã„(objådefaultã«ã™ã‚‹)
+        //ã‚·ãƒ¼ãƒ³ã®å¾…æ©Ÿãƒªã‚¹ãƒˆã«è¿½åŠ 
         SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
         return  ptr;
@@ -115,10 +115,10 @@ public:
     std::string GetName()const { return gameObjName; }
 
 
-    void Awake();               //©•ª©g‚Ì€”õ
+    void Awake();               //è‡ªåˆ†è‡ªèº«ã®æº–å‚™
     void AwakeComponents();
 
-    void Start();               //‘Šè‚Æ‚ÌÚ‘±
+    void Start();               //ç›¸æ‰‹ã¨ã®æ¥ç¶š
     void StartComponents();
 
     void Update(float deltaTime);
@@ -133,17 +133,17 @@ public:
 
     std::vector<GameObject*> GetChildren() const;
 
-    //ImGUIƒfƒoƒbƒO—p
+    //ImGUIãƒ‡ãƒãƒƒã‚°ç”¨
     void DebugGameObject();
-    //ƒŒƒCƒ„[
+    //ãƒ¬ã‚¤ãƒ¤ãƒ¼
     Layer GetLayer()const { return layer; }
     void SetLayer(Layer layer);
 
-    //ƒZ[ƒu‚Æƒ[ƒh
+    //ã‚»ãƒ¼ãƒ–ã¨ãƒ­ãƒ¼ãƒ‰
     nlohmann::json SaveGameObject();
     void LoadGameObject(const nlohmann::json& inJson);
 
-    //eqŠÖ˜A
+    //è¦ªå­é–¢é€£
     GameObject* GetParent() const;
 };
 

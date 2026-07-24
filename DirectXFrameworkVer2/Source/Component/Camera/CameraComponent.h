@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Component.h"
 #include	<SimpleMath.h>
 using namespace DirectX::SimpleMath;
@@ -8,7 +8,7 @@ class CameraComponent : public Component
 private:
 	//Transform* camTransform = nullptr;
 Matrix m_ViewMatrix{};
-Matrix m_ProjMatrix{};		//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ
+Matrix m_ProjMatrix{};		//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—
 Transform* camTransform = nullptr;
 public:
 	CameraComponent(GameObject* owner, const int& updateOrder = 100);

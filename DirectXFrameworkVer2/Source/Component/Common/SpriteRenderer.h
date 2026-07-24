@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
 #include "VertexBuffer.h"
@@ -11,7 +11,7 @@
 using namespace DirectX::SimpleMath;
 
 
-//2D’¸“_ƒf[ƒ^
+//2Dé ‚ç‚¹ãƒ‡ãƒ¼ã‚¿
 struct VERTEX_2D
 {
     DirectX::SimpleMath::Vector3 position;
@@ -26,15 +26,15 @@ class SpriteRenderer :
 {
 
 private:
-    //’¸“_ƒf[ƒ^
+    //é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿
     std::vector<VERTEX_2D> mVertices;
 
-    std::vector<unsigned short>mIndices;    //4’¸“_‚ ‚ê‚Î‚¢‚¢‚Ì‚Åshort‚ª‚½‚ÅÅ“K‰»
-    IndexBuffer mIndexBuffer;             //ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@
+    std::vector<unsigned short>mIndices;    //4é ‚ç‚¹ã‚ã‚Œã°ã„ã„ã®ã§shortãŒãŸã§æœ€é©åŒ–
+    IndexBuffer mIndexBuffer;             //ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡
     VertexBuffer<VERTEX_2D> mVertexBuffer;
     Shader mShader;
 
-    ComPtr<ID3D11ShaderResourceView>mSrv{};	//ƒVƒF[ƒ_[ƒŠƒ\[ƒXƒrƒ…[
+    ComPtr<ID3D11ShaderResourceView>mSrv{};	//ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãƒªã‚½ãƒ¼ã‚¹ãƒ“ãƒ¥ãƒ¼
     std::shared_ptr<Texture> mTexture;
 
     Transform* transform = nullptr;
@@ -48,8 +48,8 @@ public:
     void SetSprite();
     void SetSprite(const std::string& filepath);
 
-    void LoadComponent(const nlohmann::json& compJson)override;       //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì“Ç‚İ‚İ
-    nlohmann::json SaveComponent()override;                    //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì•Û‘¶
+    void LoadComponent(const nlohmann::json& compJson)override;       //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®èª­ã¿è¾¼ã¿
+    nlohmann::json SaveComponent()override;                    //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®ä¿å­˜
     void DebugComponent()override;
 };
 

@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <SimpleMath.h>
 #include <string>
-//3D‚Ì’¸“_ƒf[ƒ^
+//3Dã®é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿
 struct VERTEX_3D
 {
 	DirectX::SimpleMath::Vector3 position;
@@ -11,44 +11,44 @@ struct VERTEX_3D
 	DirectX::SimpleMath::Vector2 uv;
 };
 
-//ƒTƒuƒZƒbƒg
+//ã‚µãƒ–ã‚»ãƒƒãƒˆ
 struct SUBSET
 {
-	std::string MtrlName;		//ƒ}ƒeƒŠƒAƒ‹–¼
-	unsigned int indexNum = 0;	//ƒCƒ“ƒfƒbƒNƒX”
-	unsigned int vertexNum = 0;	//’¸“_”
-	unsigned int indexBase = 0;	//ŠJnƒCƒ“ƒfƒbƒNƒX
-	unsigned int vertexBase = 0;	//’¸“_ƒx[ƒX
-	unsigned int materialIdx = 0;	//ƒ}ƒeƒŠƒAƒ‹‚Ì”Ô†
+	std::string MtrlName;		//ãƒãƒ†ãƒªã‚¢ãƒ«å
+	unsigned int indexNum = 0;	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
+	unsigned int vertexNum = 0;	//é ‚ç‚¹æ•°
+	unsigned int indexBase = 0;	//é–‹å§‹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
+	unsigned int vertexBase = 0;	//é ‚ç‚¹ãƒ™ãƒ¼ã‚¹
+	unsigned int materialIdx = 0;	//ãƒãƒ†ãƒªã‚¢ãƒ«ã®ç•ªå·
 };
 
-//ƒ}ƒeƒŠƒAƒ‹
+//ãƒãƒ†ãƒªã‚¢ãƒ«
 struct MATERIAL
 {
-	DirectX::SimpleMath::Color ambient;	//ŠÂ‹«”½Ë
-	DirectX::SimpleMath::Color diffuse;	//ŠgU”½Ë
-	DirectX::SimpleMath::Color specular;//‹¾–Ê”½Ë
-	DirectX::SimpleMath::Color emission;//”­Œõ
-	float shiness;						//Œõ‘ò‚ÌŠŠ‚ç‚©‚³
-	BOOL TextureEnable;				//ƒeƒNƒXƒ`ƒƒ‚ğg‚¤‚©”Û‚©‚Ìƒtƒ‰ƒO
+	DirectX::SimpleMath::Color ambient;	//ç’°å¢ƒåå°„
+	DirectX::SimpleMath::Color diffuse;	//æ‹¡æ•£åå°„
+	DirectX::SimpleMath::Color specular;//é¡é¢åå°„
+	DirectX::SimpleMath::Color emission;//ç™ºå…‰
+	float shiness;						//å…‰æ²¢ã®æ»‘ã‚‰ã‹ã•
+	BOOL TextureEnable;				//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ä½¿ã†ã‹å¦ã‹ã®ãƒ•ãƒ©ã‚°
 	BOOL Dummy[2];
 };
 
-//3D‚ÌŒ`‚Æ‚µ‚ÄÅ¬î•ñ‚Ì‚İ’è‹`
+//3Dã®å½¢ã¨ã—ã¦æœ€å°æƒ…å ±ã®ã¿å®šç¾©
 class Mesh
 {
 protected:
-	std::vector<VERTEX_3D>	mVertices;	//’¸“_À•WŒQ
-	std::vector<unsigned int> mIndices;	//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^ŒQ
+	std::vector<VERTEX_3D>	mVertices;	//é ‚ç‚¹åº§æ¨™ç¾¤
+	std::vector<unsigned int> mIndices;	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿ç¾¤
 
 public:
-	//’¸“_ƒf[ƒ^æ“¾
+	//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿å–å¾—
 	const std::vector<VERTEX_3D>& GetVertices()
 	{
 		return mVertices;
 	}
 
-	//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^æ“¾
+	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿å–å¾—
 	const std::vector<unsigned int>& GetIndices()
 	{
 		return mIndices;

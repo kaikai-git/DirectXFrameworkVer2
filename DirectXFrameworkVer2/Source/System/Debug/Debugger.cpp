@@ -1,4 +1,4 @@
-#include "Debugger.h"
+ï»¿#include "Debugger.h"
 #include "GameObject.h"
 #include "Component.h"
 #include "SceneManager.h"
@@ -36,15 +36,15 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // ƒL[ƒ{[ƒh‚Ì“ü—Í‚ğ—LŒø‰»
-    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       //ƒhƒbƒLƒ“ƒO‚ğ—LŒø‚©
-    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;     // ImGuiƒEƒBƒ“ƒhƒE‚ğƒQ[ƒ€ƒEƒBƒ“ƒhƒE‚ÌŠO‚Ö•ª—£‰Â”\‚É‚·‚é
-    io.ConfigDpiScaleFonts = true;      //ƒ‚ƒjƒ^[‚ÌDPI‚É‡‚í‚¹‚ÄAImGui‚Ì•¶šƒTƒCƒY‚ğ©“®’²®‚µ‚Ü‚·B
-    io.ConfigDpiScaleViewports = true;  //ƒ‚ƒjƒ^[‚ÌDPI‚É‡‚í‚¹‚ÄA•ª—£‚³‚ê‚½ImGuiƒEƒBƒ“ƒhƒE‚Ì‘å‚«‚³‚âˆÊ’u‚ğ’²®‚·‚é
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ã®å…¥åŠ›ã‚’æœ‰åŠ¹åŒ–
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       //ãƒ‰ãƒƒã‚­ãƒ³ã‚°ã‚’æœ‰åŠ¹ã‹
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;     // ImGuiã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’ã‚²ãƒ¼ãƒ ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¤–ã¸åˆ†é›¢å¯èƒ½ã«ã™ã‚‹
+    io.ConfigDpiScaleFonts = true;      //ãƒ¢ãƒ‹ã‚¿ãƒ¼ã®DPIã«åˆã‚ã›ã¦ã€ImGuiã®æ–‡å­—ã‚µã‚¤ã‚ºã‚’è‡ªå‹•èª¿æ•´ã—ã¾ã™ã€‚
+    io.ConfigDpiScaleViewports = true;  //ãƒ¢ãƒ‹ã‚¿ãƒ¼ã®DPIã«åˆã‚ã›ã¦ã€åˆ†é›¢ã•ã‚ŒãŸImGuiã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¤§ãã•ã‚„ä½ç½®ã‚’èª¿æ•´ã™ã‚‹
 
     ImGui::StyleColorsDark();
 
-    // ImGui‚ÌWindows—pƒoƒbƒNƒGƒ“ƒh‚ÆDirectX11—pƒoƒbƒNƒGƒ“ƒh‚Ì‰Šú‰»‚ğ‚·‚é
+    // ImGuiã®Windowsç”¨ãƒãƒƒã‚¯ã‚¨ãƒ³ãƒ‰ã¨DirectX11ç”¨ãƒãƒƒã‚¯ã‚¨ãƒ³ãƒ‰ã®åˆæœŸåŒ–ã‚’ã™ã‚‹
     ImGui_ImplWin32_Init(hWnd);
     ImGui_ImplDX11_Init(device.Get(), context.Get());
 
@@ -71,9 +71,9 @@ void Debugger::BeginFrame()
     ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_PassthruCentralNode;
 
 
-    // ‘æ1ˆø” (ImGuiID): 0 iƒƒCƒ“ƒrƒ…[ƒ|[ƒg‚ğ‘ÎÛ‚É‚·‚éê‡‚Í 0 ‚ÅOKj
-    // ‘æ2ˆø” (const ImGuiViewport*): ImGui::GetMainViewport() iƒƒCƒ“‚Ì‰æ–Êj
-    // ‘æ3ˆø” (ImGuiDockNodeFlags): İ’è‚µ‚½ƒtƒ‰ƒO
+    // ç¬¬1å¼•æ•° (ImGuiID): 0 ï¼ˆãƒ¡ã‚¤ãƒ³ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã‚’å¯¾è±¡ã«ã™ã‚‹å ´åˆã¯ 0 ã§OKï¼‰
+    // ç¬¬2å¼•æ•° (const ImGuiViewport*): ImGui::GetMainViewport() ï¼ˆãƒ¡ã‚¤ãƒ³ã®ç”»é¢ï¼‰
+    // ç¬¬3å¼•æ•° (ImGuiDockNodeFlags): è¨­å®šã—ãŸãƒ•ãƒ©ã‚°
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspace_flags);
 
     ImGuizmo::BeginFrame();
@@ -82,7 +82,7 @@ void Debugger::BeginFrame()
 
 
 
-    //Ctrl + s‚ÅƒV[ƒ“î•ñ•Û‘¶
+    //Ctrl + sã§ã‚·ãƒ¼ãƒ³æƒ…å ±ä¿å­˜
     if (DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
@@ -105,11 +105,11 @@ void Debugger::EndFrame()
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-    // ‰æ–ÊŠO‚É”ò‚Ño‚µ‚½ImGuiƒEƒBƒ“ƒhƒE‚ğ•`‰æ‚·‚é
+    // ç”»é¢å¤–ã«é£›ã³å‡ºã—ãŸImGuiã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æç”»ã™ã‚‹
     ImGuiIO& io = ImGui::GetIO();
     if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
     {
-        // ƒRƒ“ƒeƒLƒXƒg‚ÌƒoƒbƒNƒAƒbƒviDirectX‚ÌŒ»İ‚Ìó‘Ô‚ğ•Û‚·‚é‚½‚ßj
+        // ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆã®ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ï¼ˆDirectXã®ç¾åœ¨ã®çŠ¶æ…‹ã‚’ä¿æŒã™ã‚‹ãŸã‚ï¼‰
         ID3D11DeviceContext* backup_context = nullptr;
 
         ImGui::UpdatePlatformWindows();
@@ -135,12 +135,12 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
 }
 
 /// <summary>
-/// ƒqƒGƒ‰ƒ‹ƒL[‚Ì•\¦
+/// ãƒ’ã‚¨ãƒ©ãƒ«ã‚­ãƒ¼ã®è¡¨ç¤º
 /// </summary>
 /// <param name="objects"></param>
 void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 {
-    // ImGui ƒEƒBƒ“ƒhƒE
+    // ImGui ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("Hierarchy");
@@ -148,7 +148,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 
     for (auto& obj : objects)
     {
-		// e‚ª‚ ‚éƒIƒuƒWƒFƒNƒg‚Íq‚Æ‚µ‚ÄÄ‹N•`‰æ‚·‚é‚½‚ßAe‚ª‚È‚¢ƒIƒuƒWƒFƒNƒg‚Ì‚İ‚ğ•`‰æ‚·‚é
+		// è¦ªãŒã‚ã‚‹ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯å­ã¨ã—ã¦å†èµ·æç”»ã™ã‚‹ãŸã‚ã€è¦ªãŒãªã„ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ã¿ã‚’æç”»ã™ã‚‹
         if (obj->GetParent() == nullptr)
         {
             DrawObjectTree(obj);
@@ -157,10 +157,10 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 
     ImGui::Separator();
 
-    //ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğGUI‚Å“®“I¶¬
+    //ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’GUIã§å‹•çš„ç”Ÿæˆ
     GenerateGameObject();
 
-    //ƒQ[ƒ€ƒIƒuƒWƒFƒNƒgƒZ[ƒu
+    //ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚»ãƒ¼ãƒ–
     if (ImGui::Button("Save GameObject"))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
@@ -176,19 +176,19 @@ void Debugger::DrawObjectTree(GameObject* obj)
 
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
 
-    // ‘I‘ğ’†‚ÌƒIƒuƒWƒFƒNƒg‚ğ‹­’²•\¦
+    // é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å¼·èª¿è¡¨ç¤º
     if (selectedObject == obj)
         flags |= ImGuiTreeNodeFlags_Selected;
 
-    // q‚ª‚¢‚È‚¢‚Ì‚Í––’[ƒm[ƒhi–îˆó‚ğ•\¦‚µ‚È‚¢j
+    // å­ãŒã„ãªã„ã®ã¯æœ«ç«¯ãƒãƒ¼ãƒ‰ï¼ˆçŸ¢å°ã‚’è¡¨ç¤ºã—ãªã„ï¼‰
     if (children.empty())
         flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-    ImGui::PushID((void*)obj);// “¯–¼ƒIƒuƒWƒFƒNƒg‚ª•¡”‚¢‚Ä‚àID‚ğ‹æ•Ê‚·‚é
+    ImGui::PushID((void*)obj);// åŒåã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒè¤‡æ•°ã„ã¦ã‚‚IDã‚’åŒºåˆ¥ã™ã‚‹
 
     bool isOpen = ImGui::TreeNodeEx(obj->GetName().c_str(), flags);
 
-    // ƒNƒŠƒbƒN‚Å‘I‘ğ
+    // ã‚¯ãƒªãƒƒã‚¯ã§é¸æŠ
     if (ImGui::IsItemClicked())
     {
         selectedObject = obj;
@@ -208,7 +208,7 @@ void Debugger::DrawObjectTree(GameObject* obj)
 
 
 /// <summary>
-/// ƒCƒ“ƒXƒyƒNƒ^[‚ğ•\¦
+/// ã‚¤ãƒ³ã‚¹ãƒšã‚¯ã‚¿ãƒ¼ã‚’è¡¨ç¤º
 /// </summary>
 void Debugger::ShowInspector()
 {
@@ -228,14 +228,14 @@ void Debugger::ShowInspector()
         return;
     }
 
-    // ƒIƒuƒWƒFƒNƒg–¼•\¦
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåè¡¨ç¤º
     ImGui::Text("Name: %s", selectedObject->GetName().c_str());
     ImGui::Separator();
 
-    // ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ÌƒfƒoƒbƒO
+    // ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ãƒ‡ãƒãƒƒã‚°
     selectedObject->DebugGameObject();
 
-    // ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌƒfƒoƒbƒO
+    // ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ‡ãƒãƒƒã‚°
     for (auto& component : selectedObject->components)
     {
         ImGui::Dummy(ImVec2(0, 2));
@@ -253,7 +253,7 @@ void Debugger::ShowInspector()
     }
 
   
-    // ƒRƒ“ƒ|[ƒlƒ“ƒg’Ç‰Á
+    // ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆè¿½åŠ 
     ImGui::Separator();
     AddComponentOnGUI(selectedObject);
 
@@ -282,7 +282,7 @@ void Debugger::ShowCurrentSceneName()
         return;
     }
 
-    // ImGui ƒEƒBƒ“ƒhƒE
+    // ImGui ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(20, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("ChangeSceneWindow");
@@ -318,16 +318,16 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
     ImGui::Dummy(ImVec2(0, 4));
     ImGui::Separator();
     ImGui::Dummy(ImVec2(0, 4));
-    //æ“ªƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì–¼‘O‚ğæ“¾
+    //å…ˆé ­ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®åå‰ã‚’å–å¾—
     static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
 
     if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
     {
-        //‘I‘ğ‚Å‚«‚éƒRƒ“ƒ|[ƒlƒ“ƒg‚ğ•\¦
+        //é¸æŠã§ãã‚‹ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’è¡¨ç¤º
         for (auto const& [name, factory] : ComponentFactory::componentFactories)
         {
             bool is_selected = (currentSelected == name);
-            //ƒ†[ƒU[‚Ì‘I‘ğ”»’è
+            //ãƒ¦ãƒ¼ã‚¶ãƒ¼ã®é¸æŠåˆ¤å®š
             if (ImGui::Selectable(name.c_str(), is_selected))
             {
                 currentSelected = name;
@@ -341,7 +341,7 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
         auto it = ComponentFactory::componentFactories.find(currentSelected);
         if (it != ComponentFactory::componentFactories.end())
         {
-            //ƒIƒuƒWƒFƒNƒg‚É‘ÎÛƒRƒ“ƒ|[ƒlƒ“ƒg‚ğ’Ç‰Á
+            //ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«å¯¾è±¡ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’è¿½åŠ 
             it->second(gameObject);
         }
     }
@@ -365,12 +365,12 @@ void Debugger::DebugDrawRay()
 
 void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix)
 {
-    // 1. ¡‚ÌTransform‚©‚çs—ñ‚ğì¬
+    // 1. ä»Šã®Transformã‹ã‚‰è¡Œåˆ—ã‚’ä½œæˆ
     Matrix localMatrix = Matrix::CreateScale(transform.GetLocalScale()) *
         Matrix::CreateFromQuaternion(transform.GetLocalRotation()) *
         Matrix::CreateTranslation(transform.GetLocalPosition());
 
-    // DirectX(SimpleMath)‚ÆImGuizmo(OpenGLŒ`®)‚Ì•À‚Ñ‡‚ÌƒYƒŒ‚ğu“]’uv‚Å’¼‚·
+    // DirectX(SimpleMath)ã¨ImGuizmo(OpenGLå½¢å¼)ã®ä¸¦ã³é †ã®ã‚ºãƒ¬ã‚’ã€Œè»¢ç½®ã€ã§ç›´ã™
     Matrix gizmoWorld = localMatrix;
     Matrix gizmoView = Matrix(viewMatrix);
     Matrix gizmoProj = Matrix(projMatrix);
@@ -382,20 +382,20 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     memcpy(floatView, &gizmoView, sizeof(float) * 16);
     memcpy(floatProj, &gizmoProj, sizeof(float) * 16);
 
-    // 2. šC³FƒMƒYƒ‚‚ğ•`‰æ‚·‚éƒEƒBƒ“ƒhƒE‚Ì•`‰æƒŠƒXƒg‚ğ–¾¦“I‚Éw’è‚·‚é
-    // ‚±‚ê‚É‚æ‚èA”ò‚Ño‚µ‚½ƒCƒ“ƒXƒyƒNƒ^[ƒEƒBƒ“ƒhƒE‚Ìã‚É‚à³‚µ‚­’Ç]‚µ‚Ü‚·
+    // 2. â˜…ä¿®æ­£ï¼šã‚®ã‚ºãƒ¢ã‚’æç”»ã™ã‚‹ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®æç”»ãƒªã‚¹ãƒˆã‚’æ˜ç¤ºçš„ã«æŒ‡å®šã™ã‚‹
+    // ã“ã‚Œã«ã‚ˆã‚Šã€é£›ã³å‡ºã—ãŸã‚¤ãƒ³ã‚¹ãƒšã‚¯ã‚¿ãƒ¼ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ä¸Šã«ã‚‚æ­£ã—ãè¿½å¾“ã—ã¾ã™
     ImGuizmo::SetDrawlist(ImGui::GetForegroundDrawList(ImGui::GetMainViewport()));
 
-    // ƒEƒBƒ“ƒhƒE‚Ìâ‘ÎÀ•W‚ÆƒTƒCƒY‚ğæ“¾‚µ‚ÄƒMƒYƒ‚‚Ì•`‰æ”ÍˆÍ‚ğŒˆ‚ß‚é
+    // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®çµ¶å¯¾åº§æ¨™ã¨ã‚µã‚¤ã‚ºã‚’å–å¾—ã—ã¦ã‚®ã‚ºãƒ¢ã®æç”»ç¯„å›²ã‚’æ±ºã‚ã‚‹
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, viewport->Size.x, viewport->Size.y);
     ImGuizmo::SetOrthographic(false);
 
-    // 3. ƒMƒYƒ‚‚Ì‘€ìƒ‚[ƒh‚Ìİ’è
+    // 3. ã‚®ã‚ºãƒ¢ã®æ“ä½œãƒ¢ãƒ¼ãƒ‰ã®è¨­å®š
     static ImGuizmo::OPERATION currentOp = ImGuizmo::TRANSLATE;
     static ImGuizmo::MODE currentMode = ImGuizmo::LOCAL;
 
-    // ƒMƒYƒ‚‚Ì•`‰æ‚Æ‘€ìó•t
+    // ã‚®ã‚ºãƒ¢ã®æç”»ã¨æ“ä½œå—ä»˜
     if (DebugInput::GetKeyTrigger(VK_W)|| ImGui::Button("Translate (W)"))currentOp = ImGuizmo::TRANSLATE;
     ImGui::SameLine();
 
@@ -406,19 +406,19 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
 
     ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
 
-    // 4. ƒ}ƒEƒX‘€ì‚ğTransform‚É‘‚«–ß‚·
+    // 4. ãƒã‚¦ã‚¹æ“ä½œã‚’Transformã«æ›¸ãæˆ»ã™
     if (ImGuizmo::IsUsing())
     {
         float newPos[3], newRot[3], newScale[3];
 
-        // •Ï‰»‚µ‚½s—ñ(floatWorld)‚©‚çAPos, Rot(ƒIƒCƒ‰[“x”), Scale‚ğ•ª‰ğ’Šo
+        // å¤‰åŒ–ã—ãŸè¡Œåˆ—(floatWorld)ã‹ã‚‰ã€Pos, Rot(ã‚ªã‚¤ãƒ©ãƒ¼åº¦æ•°), Scaleã‚’åˆ†è§£æŠ½å‡º
         ImGuizmo::DecomposeMatrixToComponents(floatWorld, newPos, newRot, newScale);
 
-        //Transform ƒNƒ‰ƒX‚Ì’è‹`ifloat 3‚Â‚ğó‚¯æ‚éj‚É‡‚í‚¹‚Ä”½‰f
+        //Transform ã‚¯ãƒ©ã‚¹ã®å®šç¾©ï¼ˆfloat 3ã¤ã‚’å—ã‘å–ã‚‹ï¼‰ã«åˆã‚ã›ã¦åæ˜ 
         transform.SetLocalPosition(newPos[0], newPos[1], newPos[2]);
         transform.SetLocalScale(newScale[0], newScale[1], newScale[2]);
 
-        // ‰ñ“]‚Ì”½‰fi“x”‚ğƒ‰ƒWƒAƒ“‚É•ÏŠ·‚µ‚ÄƒNƒH[ƒ^ƒjƒIƒ“‚ğÄ\’zj
+        // å›è»¢ã®åæ˜ ï¼ˆåº¦æ•°ã‚’ãƒ©ã‚¸ã‚¢ãƒ³ã«å¤‰æ›ã—ã¦ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’å†æ§‹ç¯‰ï¼‰
         transform.SetLocalRotation(newRot[0], newRot[1], newRot[2]);
     }
 }

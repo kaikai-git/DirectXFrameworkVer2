@@ -1,12 +1,12 @@
-#include "Shader.h"
+ï»¿#include "Shader.h"
 #include "Renderer.h"
 
 //=======================================
-//Shaderì¬
+//Shaderä½œæˆ
 //=======================================
 void Shader::Create(std::string vs, std::string ps,InputElementType inputElementType)
 {
-	//’¸“_ƒf[ƒ^‚Ì’è‹` DI‚µ‚½•û‚ªŠg’£«‚ ‚é‚©H
+	//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿ã®å®šç¾© DIã—ãŸæ–¹ãŒæ‹¡å¼µæ€§ã‚ã‚‹ã‹ï¼Ÿ
 	std::vector<D3D11_INPUT_ELEMENT_DESC> layout = GetLayoutDescription(inputElementType);
 
 
@@ -14,7 +14,7 @@ void Shader::Create(std::string vs, std::string ps,InputElementType inputElement
 
 	ID3D11Device* device = Renderer::GetDevice();
 
-	//’¸“_ƒVƒF[ƒ_[ƒIƒuƒWƒFƒNƒg‚ğ¶¬A“¯‚É’¸“_ƒŒƒCƒAƒEƒg‚à¶¬
+	//é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆã€åŒæ™‚ã«é ‚ç‚¹ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆã‚‚ç”Ÿæˆ
 	HRESULT hr = Renderer::CreateVertexShader(
 		&m_pVertexShader,
 		&m_pVertexLayout,
@@ -30,8 +30,8 @@ void Shader::Create(std::string vs, std::string ps,InputElementType inputElement
 	}
 
 
-	//ƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚ğ¶¬
-	hr = Renderer::CreatePixelShader	//ƒsƒNƒZƒ‹ƒVƒF[ƒ_[ƒIƒuƒWƒFƒNƒg‚ğ¶¬
+	//ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ç”Ÿæˆ
+	hr = Renderer::CreatePixelShader	//ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆ
 	(
 		&m_pPixelShader,
 		ps.c_str()
@@ -50,14 +50,14 @@ std::vector<D3D11_INPUT_ELEMENT_DESC> Shader::GetLayoutDescription(InputElementT
 {
 	switch (type)
 	{
-	case InputElementType::SPRITE: // 2D—p
+	case InputElementType::SPRITE: // 2Dç”¨
 		return {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 }
 		};
 
-	case InputElementType::MODEL: // 3D—p
+	case InputElementType::MODEL: // 3Dç”¨
 	default:
 		return {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -69,16 +69,16 @@ std::vector<D3D11_INPUT_ELEMENT_DESC> Shader::GetLayoutDescription(InputElementT
 }
 
 //=======================================
-//GPU‚Éƒf[ƒ^‚ğ‘—‚é
+//GPUã«ãƒ‡ãƒ¼ã‚¿ã‚’é€ã‚‹
 //=======================================
 void Shader::SetGPU()
 {
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
-	//ƒŒƒ“ƒ_ƒŠƒ“ƒOƒpƒCƒvƒ‰ƒCƒ“‚ÉƒZƒbƒg
-	deviceContext->VSSetShader(m_pVertexShader.Get(), nullptr, 0);	//’¸“_ƒVƒF[ƒ_[‚ğƒZƒbƒg
-	deviceContext->PSSetShader(m_pPixelShader.Get(), nullptr, 0);	//ƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚ğƒZƒbƒg
-	deviceContext->IASetInputLayout(m_pVertexLayout.Get());	//’¸“_ƒVƒF[ƒ_[‚ğƒZƒbƒg
+	//ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ãƒ‘ã‚¤ãƒ—ãƒ©ã‚¤ãƒ³ã«ã‚»ãƒƒãƒˆ
+	deviceContext->VSSetShader(m_pVertexShader.Get(), nullptr, 0);	//é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ã‚»ãƒƒãƒˆ
+	deviceContext->PSSetShader(m_pPixelShader.Get(), nullptr, 0);	//ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ã‚»ãƒƒãƒˆ
+	deviceContext->IASetInputLayout(m_pVertexLayout.Get());	//é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ã‚»ãƒƒãƒˆ
 
 
 }

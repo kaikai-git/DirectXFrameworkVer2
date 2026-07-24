@@ -1,4 +1,4 @@
-#include "MeshRenderer.h"
+ï»¿#include "MeshRenderer.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
@@ -27,11 +27,11 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
-	// Transform ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğæ“¾
+	// Transform ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’å–å¾—
 	Transform* transform = mOwner->GetComponent<Transform>();
 
 
-	// Transform ‚ª‚È‚¯‚ê‚Î’PˆÊs—ñ‚ğg—p
+	// Transform ãŒãªã‘ã‚Œã°å˜ä½è¡Œåˆ—ã‚’ä½¿ç”¨
 	if (!transform)
 	{
 		Matrix identity = Matrix::Identity;
@@ -39,7 +39,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 	}
 	else
 	{
-		////eq‡¬Ï‚İƒ[ƒ‹ƒhs—ñ‚ğ‚»‚Ì‚Ü‚Ü GPU ‚ÉƒZƒbƒg
+		////è¦ªå­åˆæˆæ¸ˆã¿ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã‚’ãã®ã¾ã¾ GPU ã«ã‚»ãƒƒãƒˆ
 		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
 	}
 
@@ -47,16 +47,16 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 	ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
 
-	// ƒgƒ|ƒƒW[‚ğƒZƒbƒgi‹ŒƒvƒŠƒ~ƒeƒBƒuƒ^ƒCƒvj
+	// ãƒˆãƒãƒ­ã‚¸ãƒ¼ã‚’ã‚»ãƒƒãƒˆï¼ˆæ—§ãƒ—ãƒªãƒŸãƒ†ã‚£ãƒ–ã‚¿ã‚¤ãƒ—ï¼‰
 	devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	mVertexBuffer.SetGPU();			// ’¸“_ƒoƒbƒtƒ@‚ğƒZƒbƒg
-	mIndexBuffer.SetGPU();			// ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğƒZƒbƒg
+	mVertexBuffer.SetGPU();			// é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆ
+	mIndexBuffer.SetGPU();			// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆ
 
-	//ƒ}ƒeƒŠƒAƒ‹”•ªƒ‹[ƒv
+	//ãƒãƒ†ãƒªã‚¢ãƒ«æ•°åˆ†ãƒ«ãƒ¼ãƒ—
 	for (int i = 0; i < mSubsets.size(); i++)
 	{
-		//ƒ}ƒeƒŠƒAƒ‹‚ğƒZƒbƒg(ƒTƒuƒZƒbƒgî•ñ‚É‚ ‚éƒ}ƒeƒŠƒAƒ‹ƒCƒ“ƒfƒbƒNƒX‚ğg—p)
+		//ãƒãƒ†ãƒªã‚¢ãƒ«ã‚’ã‚»ãƒƒãƒˆ(ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±ã«ã‚ã‚‹ãƒãƒ†ãƒªã‚¢ãƒ«ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’ä½¿ç”¨)
 		mMaterials[mSubsets[i].materialIdx]->SetGPU();
 
 		if (mMaterials[mSubsets[i].materialIdx]->isTextureEnable())
@@ -64,66 +64,66 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 
 			auto& texSet = mTextures[mSubsets[i].materialIdx];
-			if (texSet &&texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuse‚Í0”Ô–Ú‚ÌƒŒƒWƒXƒ^‚É
+			if (texSet &&texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseã¯0ç•ªç›®ã®ãƒ¬ã‚¸ã‚¹ã‚¿ã«
 			else
 			{
-				// —LŒøƒtƒ‰ƒO‚Í—§‚Á‚Ä‚¢‚é‚ªƒeƒNƒXƒ`ƒƒ‚ÌÀ‘Ì‚ª‚È‚¢ê‡A‘O‚Ì•`‰æ‚ğÁ‚·
+				// æœ‰åŠ¹ãƒ•ãƒ©ã‚°ã¯ç«‹ã£ã¦ã„ã‚‹ãŒãƒ†ã‚¯ã‚¹ãƒãƒ£ã®å®Ÿä½“ãŒãªã„å ´åˆã€å‰ã®æç”»ã‚’æ¶ˆã™
 				ID3D11ShaderResourceView* nullSRV[] = { nullptr };
 				Renderer::GetDeviceContext()->PSSetShaderResources(0, 1, nullSRV);
 			}
 		}
 		else
 		{
-			// ƒeƒNƒXƒ`ƒƒ‚ğg—p‚µ‚È‚¢ƒ}ƒeƒŠƒAƒ‹‚Ìê‡A‘O‚ÌƒeƒNƒXƒ`ƒƒ‚ªc‚ç‚È‚¢‚æ‚¤‰ğœ
+			// ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’ä½¿ç”¨ã—ãªã„ãƒãƒ†ãƒªã‚¢ãƒ«ã®å ´åˆã€å‰ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ãŒæ®‹ã‚‰ãªã„ã‚ˆã†è§£é™¤
 			ID3D11ShaderResourceView* nullSRV[] = { nullptr };
 			Renderer::GetDeviceContext()->PSSetShaderResources(0, 1, nullSRV);
 		}
 
 		Renderer::GetDeviceContext()->DrawIndexed(
-			mSubsets[i].indexNum,								// •`‰æ‚·‚éƒCƒ“ƒfƒbƒNƒX”i–Ê”~‚Rj
-			mSubsets[i].indexBase,								// Å‰‚ÌƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ÌˆÊ’u
+			mSubsets[i].indexNum,								// æç”»ã™ã‚‹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°ï¼ˆé¢æ•°Ã—ï¼“ï¼‰
+			mSubsets[i].indexBase,								// æœ€åˆã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã®ä½ç½®
 			mSubsets[i].vertexBase
-		);						// ’¸“_ƒoƒbƒtƒ@‚ÌÅ‰‚©‚çg‚¤
+		);						// é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®æœ€åˆã‹ã‚‰ä½¿ã†
 	}
 
 }
 
 void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
 {
-	////Œ»İ‚ÌƒL[‚ğ•Û‘¶
+	////ç¾åœ¨ã®ã‚­ãƒ¼ã‚’ä¿å­˜
 	currentModelKey = modelFile;
 	currentTexKey = texDirectory;
 
 
-	//Mesh‚ğƒ[ƒh
+	//Meshã‚’ãƒ­ãƒ¼ãƒ‰
 	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelMap[modelFile], modelTexMap[texDirectory]);
 
 	auto a = staticMesh->GetVertices();
-	mVertexBuffer.Create(a);					//’¸“_ƒoƒbƒtƒ@‚ğì¬
-	mIndexBuffer.Create(staticMesh->GetIndices());					//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@ì¬
+	mVertexBuffer.Create(a);					//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ
+	mIndexBuffer.Create(staticMesh->GetIndices());					//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ä½œæˆ
 	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
 
 	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
 
-	//ƒTƒuƒZƒbƒgî•ñæ“¾
+	//ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±å–å¾—
 	mSubsets = staticMesh->GetSubsets();
 
-	//ƒeƒNƒXƒ`ƒƒî•ñæ“¾
+	//ãƒ†ã‚¯ã‚¹ãƒãƒ£æƒ…å ±å–å¾—
 	mTextures = staticMesh->GetTextures();
 
-	//ƒ}ƒeƒŠƒAƒ‹î•ñæ“¾
+	//ãƒãƒ†ãƒªã‚¢ãƒ«æƒ…å ±å–å¾—
 	std::vector<MATERIAL> materials = staticMesh->GetMaterials();
 
-	//ƒ}ƒeƒŠƒAƒ‹”•ªƒ‹[ƒv
+	//ãƒãƒ†ãƒªã‚¢ãƒ«æ•°åˆ†ãƒ«ãƒ¼ãƒ—
 	for (int i = 0; i < materials.size(); i++)
 	{
-		//ƒ}ƒeƒŠƒAƒ‹ƒIƒuƒWƒFƒNƒg¶¬
+		//ãƒãƒ†ãƒªã‚¢ãƒ«ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆ
 		std::unique_ptr<Material>m = std::make_unique<Material>();
 
-		//ƒ}ƒeƒŠƒAƒ‹î•ñ‚ğƒZƒbƒg
+		//ãƒãƒ†ãƒªã‚¢ãƒ«æƒ…å ±ã‚’ã‚»ãƒƒãƒˆ
 		m->Create(materials[i]);
 
-		//ƒ}ƒeƒŠƒAƒ‹ƒIƒuƒWƒFƒNƒg‚ğ”z—ñ‚É’Ç‰Á
+		//ãƒãƒ†ãƒªã‚¢ãƒ«ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’é…åˆ—ã«è¿½åŠ 
 		mMaterials.push_back(std::move(m));
 	}
 
@@ -138,14 +138,14 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 		currentModelKey = compJson["ModelPass"];
 		currentTexKey = compJson["TexPass"];
 
-		SetModel(currentModelKey,currentTexKey);								//ƒXƒvƒ‰ƒCƒg‚ğƒZƒbƒg
+		SetModel(currentModelKey,currentTexKey);								//ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚’ã‚»ãƒƒãƒˆ
 	}
 }
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//“Ç‚İ‚İ‚É‚Ç‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚©”»•Ê‚·‚é‚½‚ß
+	compJson["Type"] = componentName;	//èª­ã¿è¾¼ã¿æ™‚ã«ã©ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚
 
 	compJson["ModelPass"] = currentModelKey;
 	compJson["TexPass"] = currentTexKey;
@@ -160,7 +160,7 @@ nlohmann::json MeshRenderer::SaveComponent()
 
 void MeshRenderer::DebugComponent()
 {
-	// ƒ‚ƒfƒ‹‘I‘ğ
+	// ãƒ¢ãƒ‡ãƒ«é¸æŠ
 	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
 	{
 		for (auto const& [key, path] : modelMap)
@@ -168,14 +168,14 @@ void MeshRenderer::DebugComponent()
 			bool isSelected = (currentModelKey == key);
 			if (ImGui::Selectable(key.c_str(), isSelected))
 			{
-				SetModel(key, key); //ƒƒbƒVƒ…‚É•R‚Ã‚¢‚Ä‚¢‚éƒeƒNƒXƒ`ƒƒ‚Åƒ[ƒh
+				SetModel(key, key); //ãƒ¡ãƒƒã‚·ãƒ¥ã«ç´ã¥ã„ã¦ã„ã‚‹ãƒ†ã‚¯ã‚¹ãƒãƒ£ã§ãƒ­ãƒ¼ãƒ‰
 			}
 			if (isSelected) ImGui::SetItemDefaultFocus();
 		}
 		ImGui::EndCombo();
 	}
 
-	// ƒeƒNƒXƒ`ƒƒ‘I‘ğ
+	// ãƒ†ã‚¯ã‚¹ãƒãƒ£é¸æŠ
 	//if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
 	//{
 	//	for (auto const& [key, path] : modelTexMap)
@@ -183,7 +183,7 @@ void MeshRenderer::DebugComponent()
 	//		bool isSelected = (currentTexKey == key);
 	//		if (ImGui::Selectable(key.c_str(), isSelected))
 	//		{
-	//			//SetTexture(key); // ƒeƒNƒXƒ`ƒƒ‚¾‚¯•Ï‚¦‚é
+	//			//SetTexture(key); // ãƒ†ã‚¯ã‚¹ãƒãƒ£ã ã‘å¤‰ãˆã‚‹
 	//		}
 	//		if (isSelected) ImGui::SetItemDefaultFocus();
 	//	}

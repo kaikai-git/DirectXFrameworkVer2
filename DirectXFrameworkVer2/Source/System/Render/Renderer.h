@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #define _CRT_SECURE_NO_WARNINGS
 
 #include	<d3d11.h>
@@ -6,21 +6,21 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 
-//ŠO•”ƒ‰ƒCƒuƒ‰ƒŠ
+//å¤–éƒ¨ãƒ©ã‚¤ãƒ–ãƒ©ãƒª
 #pragma comment(lib,"directxtk.lib")
 #pragma comment(lib,"d3d11.lib")
 #pragma comment(lib,"d3dcompiler.lib")
 
-//Direct3D‰ğ•ú‚ÌŠÈ—ª‰»ƒ}ƒNƒ
+//Direct3Dè§£æ”¾ã®ç°¡ç•¥åŒ–ãƒã‚¯ãƒ­
 #define SAFE_RELEASE(p){if(NULL != p){p->Release(); p = NULL;}}
 
-// ƒuƒŒƒ“ƒhƒXƒe[ƒg
+// ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆ
 enum EBlendState 
 {
-	BS_NONE = 0,							// ”¼“§–¾‡¬–³‚µ
-	BS_ALPHABLEND,							// ”¼“§–¾‡¬
-	BS_ADDITIVE,							// ‰ÁZ‡¬
-	BS_SUBTRACTION,							// Œ¸Z‡¬
+	BS_NONE = 0,							// åŠé€æ˜åˆæˆç„¡ã—
+	BS_ALPHABLEND,							// åŠé€æ˜åˆæˆ
+	BS_ADDITIVE,							// åŠ ç®—åˆæˆ
+	BS_SUBTRACTION,							// æ¸›ç®—åˆæˆ
 	MAX_BLENDSTATE
 };
 
@@ -32,35 +32,35 @@ private:
 	uint32_t width;
 	uint32_t height;
 
-	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPU‚ª‚Ç‚Ì¢‘ã‚©A‚Ç‚±‚Ü‚Åo—ˆ‚é‚©‚ğ”»’f
-	static ID3D11Device* m_pDevice;					//ƒfƒoƒCƒX ƒŠƒ\[ƒXì¬‚É•K—v
-	static ID3D11DeviceContext* m_pDeviceContext;	//ƒRƒ“ƒeƒLƒXƒg@GPU‚Ö‚Ì–½—ß‚ğ’™‚ß‚±‚İ‰Ò“­‚³‚¹‚é
+	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPUãŒã©ã®ä¸–ä»£ã‹ã€ã©ã“ã¾ã§å‡ºæ¥ã‚‹ã‹ã‚’åˆ¤æ–­
+	static ID3D11Device* m_pDevice;					//ãƒ‡ãƒã‚¤ã‚¹ ãƒªã‚½ãƒ¼ã‚¹ä½œæˆã«å¿…è¦
+	static ID3D11DeviceContext* m_pDeviceContext;	//ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆã€€GPUã¸ã®å‘½ä»¤ã‚’è²¯ã‚ã“ã¿ç¨¼åƒã•ã›ã‚‹
 
-	IDXGISwapChain* m_pSwapChain;					//ƒXƒƒbƒvƒ`ƒFƒCƒ“	•`‰æ‚µ‚½‰æ‘œ‚ğÀÛ‚Ì‰æ–Ê‚É”½‰f‚³‚¹‚é
-	ID3D11RenderTargetView* m_pRenderTargetView;	//ƒŒƒ“ƒ_[ƒ^[ƒQƒbƒgƒrƒ…[@•`‰æŒ‹‰Ê‚ğ‘‚«‚Şæ‚Æ‚È‚éƒƒ‚ƒŠ—Ìˆæ‚ğ’è‹`
-	ID3D11DepthStencilView* m_pDepthStencilView;	//ƒfƒvƒXƒXƒeƒ“ƒVƒ‹ƒrƒ…[@[“xƒXƒeƒ“ƒVƒ‹ƒeƒXƒg’†‚É[“xƒoƒbƒtƒ@‚ÉƒAƒNƒZƒX‚·‚é‚½‚ß‚ÌƒCƒ“ƒ^ƒtƒFƒCƒX
+	IDXGISwapChain* m_pSwapChain;					//ã‚¹ãƒ¯ãƒƒãƒ—ãƒã‚§ã‚¤ãƒ³	æç”»ã—ãŸç”»åƒã‚’å®Ÿéš›ã®ç”»é¢ã«åæ˜ ã•ã›ã‚‹
+	ID3D11RenderTargetView* m_pRenderTargetView;	//ãƒ¬ãƒ³ãƒ€ãƒ¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãƒ“ãƒ¥ãƒ¼ã€€æç”»çµæœã‚’æ›¸ãè¾¼ã‚€å…ˆã¨ãªã‚‹ãƒ¡ãƒ¢ãƒªé ˜åŸŸã‚’å®šç¾©
+	ID3D11DepthStencilView* m_pDepthStencilView;	//ãƒ‡ãƒ—ã‚¹ã‚¹ãƒ†ãƒ³ã‚·ãƒ«ãƒ“ãƒ¥ãƒ¼ã€€æ·±åº¦ã‚¹ãƒ†ãƒ³ã‚·ãƒ«ãƒ†ã‚¹ãƒˆä¸­ã«æ·±åº¦ãƒãƒƒãƒ•ã‚¡ã«ã‚¢ã‚¯ã‚»ã‚¹ã™ã‚‹ãŸã‚ã®ã‚¤ãƒ³ã‚¿ãƒ•ã‚§ã‚¤ã‚¹
 
-	//Œã‚ÅƒJƒƒ‰‘¤‚É‚½‚¹‚é‚©‚à
-	ID3D11Buffer* m_pWorldBuffer;					//ƒ[ƒ‹ƒhs—ñ‚Ìƒoƒbƒtƒ@
-	ID3D11Buffer* m_pViewBuffer;					//ƒrƒ…[s—ñ‚Ìƒoƒbƒtƒ@
-	ID3D11Buffer* m_pProjectionBuffer;				//ƒvƒƒWƒFƒNƒVƒ‡ƒ“s—ñ‚Ìƒoƒbƒtƒ@
+	//å¾Œã§ã‚«ãƒ¡ãƒ©å´ã«æŒãŸã›ã‚‹ã‹ã‚‚
+	ID3D11Buffer* m_pWorldBuffer;					//ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã®ãƒãƒƒãƒ•ã‚¡
+	ID3D11Buffer* m_pViewBuffer;					//ãƒ“ãƒ¥ãƒ¼è¡Œåˆ—ã®ãƒãƒƒãƒ•ã‚¡
+	ID3D11Buffer* m_pProjectionBuffer;				//ãƒ—ãƒ­ã‚¸ã‚§ã‚¯ã‚·ãƒ§ãƒ³è¡Œåˆ—ã®ãƒãƒƒãƒ•ã‚¡
 
-	static ID3D11DepthStencilState* m_pDepthStateEnable;	// [“xƒeƒXƒg—LŒø
-	static ID3D11DepthStencilState* m_pDepthStateDisable;	// [“xƒeƒXƒg–³Œø@UI‚Æ‚©‚Ég‚¦‚é‚ñ‚©‚ÈH
+	static ID3D11DepthStencilState* m_pDepthStateEnable;	// æ·±åº¦ãƒ†ã‚¹ãƒˆæœ‰åŠ¹
+	static ID3D11DepthStencilState* m_pDepthStateDisable;	// æ·±åº¦ãƒ†ã‚¹ãƒˆç„¡åŠ¹ã€€UIã¨ã‹ã«ä½¿ãˆã‚‹ã‚“ã‹ãªï¼Ÿ
 
 
-	static ID3D11BlendState* m_pBlendState[MAX_BLENDSTATE]; // ƒuƒŒƒ“ƒh ƒXƒe[ƒg ƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚©‚ç‚Ìo—Í‚ğA‚·‚Å‚ÉƒŒƒ“ƒ_[ƒ^[ƒQƒbƒg‚É‚ ‚éF‚Æ‚Ç‚Ì‚æ‚¤‚É¬‚º‡‚í‚¹‚é‚©
-	static ID3D11BlendState* m_pBlendStateATC;				 // Alpha To CoverageiMSAA—p”¼“§–¾j‚ç‚µ‚¢
+	static ID3D11BlendState* m_pBlendState[MAX_BLENDSTATE]; // ãƒ–ãƒ¬ãƒ³ãƒ‰ ã‚¹ãƒ†ãƒ¼ãƒˆ ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‹ã‚‰ã®å‡ºåŠ›ã‚’ã€ã™ã§ã«ãƒ¬ãƒ³ãƒ€ãƒ¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã«ã‚ã‚‹è‰²ã¨ã©ã®ã‚ˆã†ã«æ··ãœåˆã‚ã›ã‚‹ã‹
+	static ID3D11BlendState* m_pBlendStateATC;				 // Alpha To Coverageï¼ˆMSAAç”¨åŠé€æ˜ï¼‰ã‚‰ã—ã„
 
 
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 
 public:
-	static HRESULT InitDevice();	// ‘S‘ÌŠJn
-	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ƒEƒBƒ“ƒhƒE’PˆÊ
-	void UninitWindow();       // ƒEƒBƒ“ƒhƒE’PˆÊ
-	static void UninitDevice();// ‘S‘ÌI—¹
+	static HRESULT InitDevice();	// å…¨ä½“é–‹å§‹æ™‚
+	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å˜ä½
+	void UninitWindow();       // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å˜ä½
+	static void UninitDevice();// å…¨ä½“çµ‚äº†æ™‚
 
 	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
 
@@ -97,7 +97,7 @@ public:
 	static bool CreateConstantBufferWrite(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
 
 	//=============================================================================
-	// ƒuƒŒƒ“ƒh ƒXƒe[ƒgİ’è
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰ ã‚¹ãƒ†ãƒ¼ãƒˆè¨­å®š
 	//=============================================================================
 	static void SetBlendState(int nBlendState)
 	{
@@ -107,9 +107,9 @@ public:
 		}
 	}
 
-	// •‚ğæ“¾
+	// å¹…ã‚’å–å¾—
 	uint32_t GetWidth() const { return width; }
-	// ‚‚³‚ğæ“¾
+	// é«˜ã•ã‚’å–å¾—
 	uint32_t GetHeight() const { return height; }
 };
 

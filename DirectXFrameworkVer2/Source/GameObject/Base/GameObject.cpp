@@ -1,4 +1,4 @@
-#include "GameObject.h"
+ï»¿#include "GameObject.h"
 #include "Component.h"
 #include "ComponentFactory.h"
 #include <random>
@@ -6,7 +6,7 @@
 
 
 /// <summary>
-/// GameObject‚ÉˆêˆÓ‚ÌID‚ğ¶¬‚·‚é
+/// GameObjectã«ä¸€æ„ã®IDã‚’ç”Ÿæˆã™ã‚‹
 /// </summary>
 /// <returns></returns>
 static std::string GenerateUUID()
@@ -16,7 +16,7 @@ static std::string GenerateUUID()
 
 	std::uniform_int_distribution<uint32_t> dis;
 	std::ostringstream ss;
-	ss << std::hex << dis(gen) << "-" << dis(gen) << "-" << dis(gen) << "-" << dis(gen);//—”‚ğ4‚Â¶¬‚µA16i”‚Å - ‹æØ‚è‚É˜AŒ‹‚µ‚½•¶š—ñ‚ğ•Ô‚·
+	ss << std::hex << dis(gen) << "-" << dis(gen) << "-" << dis(gen) << "-" << dis(gen);//ä¹±æ•°ã‚’4ã¤ç”Ÿæˆã—ã€16é€²æ•°ã§ - åŒºåˆ‡ã‚Šã«é€£çµã—ãŸæ–‡å­—åˆ—ã‚’è¿”ã™
 	return ss.str();
 }
 
@@ -46,10 +46,10 @@ bool GameObject::GetActive() const
 
 	}
 
-	//eƒIƒuƒWƒFƒNƒg‚ª”ñƒAƒNƒeƒBƒu‚È‚ç©•ª‚à”ñƒAƒNƒeƒBƒu
+	//è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒéã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãªã‚‰è‡ªåˆ†ã‚‚éã‚¢ã‚¯ãƒ†ã‚£ãƒ–
 	if (Transform* t = GetComponent<Transform>())
 	{
-		if (Transform* parentTransform = t->GetParent())  // e‚ÌTransform‚ğæ“¾
+		if (Transform* parentTransform = t->GetParent())  // è¦ªã®Transformã‚’å–å¾—
 		{
 			return parentTransform->GetOwner()->GetActive();
 		}
@@ -128,13 +128,13 @@ void GameObject::DrawComponents(Renderer* renderer)
 void GameObject::Destroy()
 {
 	isDead = true;
-	// Transform‚©‚çeqŠÖŒW‚ğØ‚é
+	// Transformã‹ã‚‰è¦ªå­é–¢ä¿‚ã‚’åˆ‡ã‚‹
 	if (Transform* t = GetComponent<Transform>())
 	{
-		// e‚ÌchildrenƒŠƒXƒg‚©‚ç©•ª‚ğíœ
+		// è¦ªã®childrenãƒªã‚¹ãƒˆã‹ã‚‰è‡ªåˆ†ã‚’å‰Šé™¤
 		t->SetParent(nullptr, false);
 
-		// ©•ª‚Ìq‹Ÿ‚½‚¿‚Ìe‚àØ‚éiq‚àƒ_ƒ“ƒOƒŠƒ“ƒOƒ|ƒCƒ“ƒ^‚É‚È‚é‚½‚ßj
+		// è‡ªåˆ†ã®å­ä¾›ãŸã¡ã®è¦ªã‚‚åˆ‡ã‚‹ï¼ˆå­ã‚‚ãƒ€ãƒ³ã‚°ãƒªãƒ³ã‚°ãƒã‚¤ãƒ³ã‚¿ã«ãªã‚‹ãŸã‚ï¼‰
 		for (Transform* child : t->GetChildren())
 		{
 			child->SetParent(nullptr, false);
@@ -143,7 +143,7 @@ void GameObject::Destroy()
 }
 
 // GameObject.h
-std::vector<GameObject*> GameObject::GetChildren() const  // ’l•Ô‚µ‚É“ˆê
+std::vector<GameObject*> GameObject::GetChildren() const  // å€¤è¿”ã—ã«çµ±ä¸€
 {
 	std::vector<GameObject*> result;
 	if (Transform* t = GetComponent<Transform>())
@@ -158,7 +158,7 @@ std::vector<GameObject*> GameObject::GetChildren() const  // ’l•Ô‚µ‚É“ˆê
 }
 
 /// <summary>
-/// TransformƒRƒ“ƒ|[ƒlƒ“ƒg‚©‚çeƒIƒuƒWƒFƒNƒg‚ğæ“¾
+/// Transformã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹ã‚‰è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—
 /// </summary>
 /// <returns></returns>
 GameObject* GameObject::GetParent() const  
@@ -176,14 +176,14 @@ GameObject* GameObject::GetParent() const
 
 void GameObject::DebugGameObject()
 {
-	//IsActiveƒtƒ‰ƒO
+	//IsActiveãƒ•ãƒ©ã‚°
 	std::string checkboxLabel = "IsActive";
 
-	//ƒ^ƒOƒvƒ‹ƒ_ƒEƒ“
+	//ã‚¿ã‚°ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³
 
-	// ‰¡•‚ğw’è
+	// æ¨ªå¹…ã‚’æŒ‡å®š
 	float totalWidth = ImGui::GetContentRegionAvail().x;
-	//ƒ^ƒO‚ÆƒŒƒCƒ„[‚Ì‰¡•
+	//ã‚¿ã‚°ã¨ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ¨ªå¹…
 	float itemWidth = (totalWidth - ImGui::GetStyle().ItemSpacing.x) * 0.3f;
 
 	ImGui::SetNextItemWidth(itemWidth);
@@ -197,16 +197,16 @@ void GameObject::DebugGameObject()
 			Tag nowSelectedTag = static_cast<Tag>(i);
 			std::string tagName = TagToString(nowSelectedTag);
 
-			//Œ»İ‚Ìƒ^ƒO‚Ì‚İ‚ğ‹­’²•\¦—p‚Ìƒtƒ‰ƒO
+			//ç¾åœ¨ã®ã‚¿ã‚°ã®ã¿ã‚’å¼·èª¿è¡¨ç¤ºç”¨ã®ãƒ•ãƒ©ã‚°
 			bool isSelected = (tag == nowSelectedTag);
 
 			if (ImGui::Selectable(tagName.c_str(), isSelected))
 			{
-				// ƒ†[ƒU[‚ª‘I‚ñ‚¾‚à‚Ì‚ğlayer‚É‘ã“ü
+				// ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒé¸ã‚“ã ã‚‚ã®ã‚’layerã«ä»£å…¥
 				tag = nowSelectedTag;
 			}
 
-			// ‘I‘ğ’†‚Ì€–Ú‚ÉƒtƒH[ƒJƒX‚ğ“–‚Ä‚é
+			// é¸æŠä¸­ã®é …ç›®ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’å½“ã¦ã‚‹
 			if (isSelected)
 			{
 				ImGui::SetItemDefaultFocus();
@@ -216,14 +216,14 @@ void GameObject::DebugGameObject()
 		ImGui::EndCombo();
 	}
 
-	//ƒ^ƒO‚ÆƒŒƒCƒ„[‚Í‰¡ˆê—ñ
+	//ã‚¿ã‚°ã¨ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¯æ¨ªä¸€åˆ—
 	ImGui::SameLine();
 
-	// ‰¡•‚ğw’è
+	// æ¨ªå¹…ã‚’æŒ‡å®š
 	ImGui::SetNextItemWidth(itemWidth);	
 	std::string currentSelected = LayerToString(layer);
 
-	//ƒŒƒCƒ„[ƒvƒ‹ƒ_ƒEƒ“
+	//ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ—ãƒ«ãƒ€ã‚¦ãƒ³
 	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
 	{
 		for (int i = 0; i < (int)Layer::MAX; i++)
@@ -231,16 +231,16 @@ void GameObject::DebugGameObject()
 			Layer nowSelectedLayer = static_cast<Layer>(i);
 			std::string layerName = LayerToString(nowSelectedLayer);
 
-			//Œ»İ‚ÌƒŒƒCƒ„[‚Ì‚İ‚ğ‹­’²•\¦—p‚Ìƒtƒ‰ƒO
+			//ç¾åœ¨ã®ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã¿ã‚’å¼·èª¿è¡¨ç¤ºç”¨ã®ãƒ•ãƒ©ã‚°
 			bool isSelected = (layer == nowSelectedLayer);
 
 			if (ImGui::Selectable(layerName.c_str(), isSelected))
 			{
-				// ƒ†[ƒU[‚ª‘I‚ñ‚¾‚à‚Ì‚ğlayer‚É‘ã“ü
+				// ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒé¸ã‚“ã ã‚‚ã®ã‚’layerã«ä»£å…¥
 				SetLayer(nowSelectedLayer);
 			}
 
-			// ‘I‘ğ’†‚Ì€–Ú‚ÉƒtƒH[ƒJƒX‚ğ“–‚Ä‚é
+			// é¸æŠä¸­ã®é …ç›®ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’å½“ã¦ã‚‹
 			if (isSelected)
 			{
 				ImGui::SetItemDefaultFocus();
@@ -251,14 +251,14 @@ void GameObject::DebugGameObject()
 	}
 
 	
-	//ƒAƒNƒeƒBƒuó‘ÔŠÇ—
+	//ã‚¢ã‚¯ãƒ†ã‚£ãƒ–çŠ¶æ…‹ç®¡ç†
 	bool value = GetActive();
 	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
 	{
 		SetActive(value);
 	}
 
-	//ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg”jŠü
+	//ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç ´æ£„
 	if (ImGui::Button("Delete GameObject"))
 	{
 		this->Destroy();
@@ -271,7 +271,7 @@ void GameObject::SetLayer(Layer _layer)
 
 	layer = _layer;
 
-	//ƒŒƒCƒ„[XVˆË—Š
+	//ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°ä¾é ¼
 	SceneManager::GetInstance().GetCurrentScene()->RequestSeparaterLayer();
 
 }
@@ -280,17 +280,17 @@ nlohmann::json GameObject::SaveGameObject()
 {
 	nlohmann::json objJson;
 
-	//Šî–{î•ñ‚Ì•Û‘¶
+	//åŸºæœ¬æƒ…å ±ã®ä¿å­˜
 	objJson["Name"] = gameObjName;
 	objJson["Active"] = mSelfActive;
-	objJson["Layer"] = static_cast<int>(layer); // enum‚Íint‚Å•Û‘¶
+	objJson["Layer"] = static_cast<int>(layer); // enumã¯intã§ä¿å­˜
 	objJson["Tag"]	 = static_cast<int>(tag);
 	objJson["Uuid"] = static_cast<std::string>(uuid);
 
-	//ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì•Û‘¶
+	//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ä¿å­˜
 	for (const auto& comp : components) 
 	{
-		// –ß‚è’l‚ğó‚¯æ‚Á‚Ä‚©‚ç push_back ‚·‚é
+		// æˆ»ã‚Šå€¤ã‚’å—ã‘å–ã£ã¦ã‹ã‚‰ push_back ã™ã‚‹
 		nlohmann::json compJson = comp->SaveComponent();
 		objJson["Components"].push_back(compJson);
 	}
@@ -300,28 +300,28 @@ nlohmann::json GameObject::SaveGameObject()
 
 void GameObject::LoadGameObject(const nlohmann::json& inJson)
 {
-	//‰E‚Ì•û‚ÍƒfƒtƒHƒ‹ƒg’l
+	//å³ã®æ–¹ã¯ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆå€¤
 	gameObjName = inJson.value("Name", "DefaultName");
 	mSelfActive = inJson.value("Active", true);
 	layer = static_cast<Layer>(inJson.value("Layer", 0));
 	tag = static_cast<Tag>(inJson.value("Tag", 0));
-	uuid = inJson.value("Uuid", uuid); // •Û‘¶‚³‚ê‚½UUID‚ğ•œŒ³
+	uuid = inJson.value("Uuid", uuid); // ä¿å­˜ã•ã‚ŒãŸUUIDã‚’å¾©å…ƒ
 
-	// ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ[ƒh@Componentî•ñ‚ª‚ ‚é‚©ƒ`ƒFƒbƒN
+	// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰ã€€Componentæƒ…å ±ãŒã‚ã‚‹ã‹ãƒã‚§ãƒƒã‚¯
 	if (inJson.contains("Components") && inJson["Components"].is_array())
 	{
-		//ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì”‚¾‚¯æ‚èo‚µ‚Äƒ[ƒh
+		//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æ•°ã ã‘å–ã‚Šå‡ºã—ã¦ãƒ­ãƒ¼ãƒ‰
 		for (const auto& compJson : inJson["Components"])
 		{
 			if (compJson.is_null()) continue; 
 
-			//Type‚ÅƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìí—Ş‚ğ”»•Ê‚µ‚ÄA“KØ‚ÈƒNƒ‰ƒX‚ÌLoadComponent‚ğŒÄ‚Ño‚·
+			//Typeã§ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ç¨®é¡ã‚’åˆ¤åˆ¥ã—ã¦ã€é©åˆ‡ãªã‚¯ãƒ©ã‚¹ã®LoadComponentã‚’å‘¼ã³å‡ºã™
 			std::string type = compJson.value("Type", "");
 
 			auto it = ComponentFactory::componentFactories.find(type);
 			if (it != ComponentFactory::componentFactories.end())
 			{
-				Component* newComp = it->second(this); // ¶¬‚Æ“¯‚Éƒ|ƒCƒ“ƒ^‚ğó‚¯æ‚é
+				Component* newComp = it->second(this); // ç”Ÿæˆã¨åŒæ™‚ã«ãƒã‚¤ãƒ³ã‚¿ã‚’å—ã‘å–ã‚‹
 				if (newComp)
 				{
 					newComp->LoadComponent(compJson);

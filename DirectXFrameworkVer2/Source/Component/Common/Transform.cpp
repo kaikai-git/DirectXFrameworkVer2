@@ -1,4 +1,4 @@
-#include "Transform.h"
+ï»¿#include "Transform.h"
 #include "SceneManager.h"
 #include "GameObject.h"
 
@@ -17,7 +17,7 @@ void Transform::Start()
 void Transform::Update(float deltaTime)
 {
 
-	//ƒ[ƒJƒ‹s—ñ‚ğì¬
+	//ãƒ­ãƒ¼ã‚«ãƒ«è¡Œåˆ—ã‚’ä½œæˆ
 	Matrix localScaleMatrix = Matrix::CreateScale(localScale);
 	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(localRotation);
 	Matrix localPositionMatrix = Matrix::CreateTranslation(localPosition);
@@ -81,7 +81,7 @@ void Transform::SetWorldPosition()
 }
 
 /// <summary>
-/// e‚ğİ’è‚·‚é
+/// è¦ªã‚’è¨­å®šã™ã‚‹
 /// </summary>
 /// <param name="_parent"></param>
 void Transform::SetParent(Transform* _parent)
@@ -90,21 +90,21 @@ void Transform::SetParent(Transform* _parent)
 }
 
 /// <summary>
-/// e‚ğİ’è‚·‚é
+/// è¦ªã‚’è¨­å®šã™ã‚‹
 /// </summary>
-/// <param name="_parent">eƒIƒuƒWƒFƒNƒg‚ÌTransformƒRƒ“ƒ|\ƒlƒ“ƒg</param>
-/// <param name="worldPositionStays">ƒ[ƒ‹ƒhÀ•W‚ğ•Û‚·‚é‚©Afalse‚È‚çƒ[ƒ‹ƒhî•ñ‚ğ”jŠü</param>
+/// <param name="_parent">è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®Transformã‚³ãƒ³ãƒâ€•ãƒãƒ³ãƒˆ</param>
+/// <param name="worldPositionStays">ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’ä¿æŒã™ã‚‹ã‹ã€falseãªã‚‰ãƒ¯ãƒ¼ãƒ«ãƒ‰æƒ…å ±ã‚’ç ´æ£„</param>
 void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 {
 	if (parent == _parent)return;
 
-	//e‚É‚·‚éƒIƒuƒWƒFƒNƒg‚ª‚·‚Å‚É©•ª‚Ìq‹Ÿ‚©Šm”FizŠÂ‚É‚È‚é‚Ì‘j~j
+	//è¦ªã«ã™ã‚‹ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒã™ã§ã«è‡ªåˆ†ã®å­ä¾›ã‹ç¢ºèªï¼ˆå¾ªç’°ã«ãªã‚‹ã®é˜»æ­¢ï¼‰
 	if (SearchParent(_parent))return;
 
-	//e‚ğ•Ï‚¦‚é‘O‚Éƒ[ƒ‹ƒhs—ñ‚ğ•Û‘¶
+	//è¦ªã‚’å¤‰ãˆã‚‹å‰ã«ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã‚’ä¿å­˜
 	Matrix oldWorldMatrix = GetWolrdMatrix();
 
-	//‹Œe‚ÌchildrenƒŠƒXƒg‚©‚ç©•ª‚ğíœ
+	//æ—§è¦ªã®childrenãƒªã‚¹ãƒˆã‹ã‚‰è‡ªåˆ†ã‚’å‰Šé™¤
 	if (parent)
 	{
 		parent->children.erase(std::remove(parent->children.begin(), parent->children.end(), this),
@@ -112,33 +112,33 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 		);
 	}
 
-	//e‚ğ‰ğœˆ—
+	//è¦ªã‚’è§£é™¤å‡¦ç†
 	if (_parent == nullptr)
 	{
 		parent = nullptr;
 		parentUUID = NONE_PARENT_ID;
 		DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
 
-		//todoe‚ğ‰ğœ‚µ‚½ƒIƒCƒ‰[Šp“x‚ª•Ï‚í‚Á‚Ä‚¢‚È‚¢B
+		//todoè¦ªã‚’è§£é™¤ã—ãŸæ™‚ã‚ªã‚¤ãƒ©ãƒ¼è§’åº¦ãŒå¤‰ã‚ã£ã¦ã„ãªã„ã€‚
 		return;
 	}
 
 
 	
 
-	//V‚µ‚¢e‚ğƒZƒbƒg
+	//æ–°ã—ã„è¦ªã‚’ã‚»ãƒƒãƒˆ
 	parent = _parent;
 	parentUUID = parent->mOwner->GetUUID();
 
 	if (parent)
 	{
-		parent->children.push_back(this);	//e‘¤‚É‚±‚ÌƒIƒuƒWƒFƒNƒg‚ğ’Ç‰Á
+		parent->children.push_back(this);	//è¦ªå´ã«ã“ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿½åŠ 
 	}
 
-	//ƒ[ƒ‹ƒh‚ğˆÛ‚·‚éê‡Aƒ[ƒJƒ‹SRT‚ğÄŒvZ
+	//ãƒ¯ãƒ¼ãƒ«ãƒ‰ã‚’ç¶­æŒã™ã‚‹å ´åˆã€ãƒ­ãƒ¼ã‚«ãƒ«SRTã‚’å†è¨ˆç®—
 	if (worldPositionStays)
 	{
-		// V‚µ‚¢e‚Ì‹óŠÔ‚Å‚Ìƒ[ƒJƒ‹‚É•ÏŠ·
+		// æ–°ã—ã„è¦ªã®ç©ºé–“ã§ã®ãƒ­ãƒ¼ã‚«ãƒ«ã«å¤‰æ›
 		Matrix newLocal = oldWorldMatrix * parent->GetWolrdMatrix().Invert();
 		DecomposeMatrix(newLocal, localScale, localRotation, localPosition);
 	}
@@ -148,7 +148,7 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 /// 
 /// </summary>
 /// <param name="_parent"></param>
-/// <returns>©•ª‚Ìq‹Ÿ‚È‚çtrue</returns>
+/// <returns>è‡ªåˆ†ã®å­ä¾›ãªã‚‰true</returns>
 bool Transform::SearchParent(Transform* _parent)
 {
 	Transform* check = _parent;
@@ -166,9 +166,9 @@ bool Transform::SearchParent(Transform* _parent)
 }
 
 /// <summary>
-/// s—ñ‚ğSRT‚É•ª‰ğ
+/// è¡Œåˆ—ã‚’SRTã«åˆ†è§£
 /// </summary>
-/// <param name="mat">•ª‰ğ‚·‚é‘ÎÛ‚Ìs—ñ</param>
+/// <param name="mat">åˆ†è§£ã™ã‚‹å¯¾è±¡ã®è¡Œåˆ—</param>
 /// <param name="outScale"></param>
 /// <param name="outRot"></param>
 /// <param name="outPos"></param>
@@ -180,25 +180,25 @@ void Transform::DecomposeMatrix(
 {
 	DirectX::XMVECTOR s, r, t;
 
-	// DirectX‚Ì‘g‚İ‚İŠÖ”‚Ås—ñ‚ğSRT‚É•ª‰ğ
+	// DirectXã®çµ„ã¿è¾¼ã¿é–¢æ•°ã§è¡Œåˆ—ã‚’SRTã«åˆ†è§£
 	XMMatrixDecompose(&s, &r, &t, mat);
 
-	// XMVECTOR ¨ g‚¢‚â‚·‚¢Œ^‚É•ÏŠ·‚µ‚Äo—Í
+	// XMVECTOR â†’ ä½¿ã„ã‚„ã™ã„å‹ã«å¤‰æ›ã—ã¦å‡ºåŠ›
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outScale), s);
 	XMStoreFloat4(reinterpret_cast<DirectX::XMFLOAT4*>(&outRot), r);
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outPos), t);
 
-	//ƒNƒH[ƒ^ƒjƒIƒ“‚ğGUI—p‚ÉƒIƒCƒ‰[‚É•ÏŠ·
+	//ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’GUIç”¨ã«ã‚ªã‚¤ãƒ©ãƒ¼ã«å¤‰æ›
 	localEulerAngles = QuaternionToEuler(outRot);
 }
 
 /// <summary>
-///ƒNƒH[ƒ^ƒjƒIƒ“‚ğƒIƒCƒ‰[‚É•ÏŠ·‚·‚éYXZ‚ÅDirectX‚É‡‚í‚¹‚é
+///ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’ã‚ªã‚¤ãƒ©ãƒ¼ã«å¤‰æ›ã™ã‚‹YXZã§DirectXã«åˆã‚ã›ã‚‹
 /// </summary>
 /// <returns></returns>
 Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 {
-	//ŒvZ‚Ég—p‚·‚és—ñ‚Ì•”•ª
+	//è¨ˆç®—ã«ä½¿ç”¨ã™ã‚‹è¡Œåˆ—ã®éƒ¨åˆ†
 	float m00 = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
 	float m02 = 2.0f * (q.x * q.z + q.y * q.w);
 	float m10 = 2.0f * (q.x * q.y + q.z * q.w);
@@ -207,23 +207,23 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 	float m20 = 2.0f * (q.x * q.z - q.y * q.w);
 	float m22 = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
 
-	float pitch = asinf(-m12);		//x²‚ÌŠp“x
-	float yaw;						//y²‚ÌŠp“x
-	float roll;						//z²‚ÌŠp“x
+	float pitch = asinf(-m12);		//xè»¸ã®è§’åº¦
+	float yaw;						//yè»¸ã®è§’åº¦
+	float roll;						//zè»¸ã®è§’åº¦
 
 	if (fabsf(cosf(pitch)) > 0.0001f)
 	{
 		yaw = atan2f(m02, m22);
 		roll = atan2f(m10, m11);
 	}
-	//ƒWƒ“ƒoƒ‹ƒƒbƒN
+	//ã‚¸ãƒ³ãƒãƒ«ãƒ­ãƒƒã‚¯æ™‚
 	else
 	{
 		yaw = atan2f(-m20, m00);
 		roll = 0.0f;
 	}
 
-	//ƒ‰ƒWƒAƒ“->“x”–@‚É–ß‚·
+	//ãƒ©ã‚¸ã‚¢ãƒ³->åº¦æ•°æ³•ã«æˆ»ã™
 	return Vector3
 	(
 		DirectX::XMConvertToDegrees(pitch),
@@ -233,7 +233,7 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 }
 
 /// <summary>
-/// –‘O‚Éƒ[ƒh‚µ‚Ä‚¢‚½ID‚ğŒ³‚ÉeqŠÖŒW‚ğƒZƒbƒg
+/// äº‹å‰ã«ãƒ­ãƒ¼ãƒ‰ã—ã¦ã„ãŸIDã‚’å…ƒã«è¦ªå­é–¢ä¿‚ã‚’ã‚»ãƒƒãƒˆ
 /// </summary>
 void Transform::ResolveParent()
 {
@@ -247,12 +247,12 @@ void Transform::ResolveParent()
 }
 
 /// <summary>
-/// ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ[ƒh
+/// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰
 /// </summary>
-/// <param name="compJson">ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìî•ñ</param>
+/// <param name="compJson">ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æƒ…å ±</param>
 void Transform::LoadComponent(const nlohmann::json& compJson)
 {
-	// Position ‚Ìƒ[ƒh
+	// Position ã®ãƒ­ãƒ¼ãƒ‰
 	if (compJson.contains("Position"))
 	{
 		auto& posJson = compJson["Position"];
@@ -261,17 +261,17 @@ void Transform::LoadComponent(const nlohmann::json& compJson)
 		localPosition.z = posJson.value("z", 0.0f);
 	}
 
-	// Rotation ‚Ìƒ[ƒh
+	// Rotation ã®ãƒ­ãƒ¼ãƒ‰
 	if (compJson.contains("Rotation"))
 	{
 		auto& rotJson = compJson["Rotation"];
 		localRotation.x = rotJson.value("x", 0.0f);
 		localRotation.y = rotJson.value("y", 0.0f);
 		localRotation.z = rotJson.value("z", 0.0f);
-		localRotation.w = rotJson.value("w", 1.0f); // ƒNƒH[ƒ^ƒjƒIƒ“‚Ìw‚ÍƒfƒtƒHƒ‹ƒg1.0
+		localRotation.w = rotJson.value("w", 1.0f); // ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã®wã¯ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆ1.0
 	}
 
-	// Scale ‚Ìƒ[ƒh
+	// Scale ã®ãƒ­ãƒ¼ãƒ‰
 	if (compJson.contains("Scale"))
 	{
 		auto& scaJson = compJson["Scale"];
@@ -280,7 +280,7 @@ void Transform::LoadComponent(const nlohmann::json& compJson)
 		localScale.z = scaJson.value("z", 1.0f);
 	}
 
-	//eƒIƒuƒWƒFƒNƒg‚ÌID‚ğƒ[ƒh
+	//è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®IDã‚’ãƒ­ãƒ¼ãƒ‰
 	if (compJson.contains("ParentUUID"))
 	{
 		
@@ -290,12 +290,12 @@ void Transform::LoadComponent(const nlohmann::json& compJson)
 }
 
 /// <summary>
-/// À•W‚Ì•Û‘¶
+/// åº§æ¨™ã®ä¿å­˜
 /// </summary>
 nlohmann::json Transform::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//“Ç‚İ‚İ‚É‚Ç‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚©”»•Ê‚·‚é‚½‚ß
+	compJson["Type"] = componentName;	//èª­ã¿è¾¼ã¿æ™‚ã«ã©ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚
 
 	// Position (Vector3)
 	compJson["Position"] = { {"x", localPosition.x}, {"y", localPosition.y}, {"z", localPosition.z} };
@@ -306,7 +306,7 @@ nlohmann::json Transform::SaveComponent()
 	// Scale (Vector3)
 	compJson["Scale"] = { {"x", localScale.x}, {"y", localScale.y}, {"z", localScale.z} };
 
-	//e‚ÌUUID‚ğ•Û‘¶
+	//è¦ªã®UUIDã‚’ä¿å­˜
 	compJson["ParentUUID"] = parent ? parent->mOwner->GetUUID() : NONE_PARENT_ID;
 
 	return compJson;
@@ -315,32 +315,32 @@ nlohmann::json Transform::SaveComponent()
 
 void Transform::DebugComponent()
 {
-	//TransformƒRƒ“ƒ|\ƒlƒ“ƒg
-	// e‘I‘ğ
+	//Transformã‚³ãƒ³ãƒâ€•ãƒãƒ³ãƒˆ
+	// è¦ªé¸æŠ
 	{
 		std::string currentParentName = parent ? parent->mOwner->GetName() : "None";
 		if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
 		{
-			//e‚ª‚¢‚ê‚ÎA‚»‚Ìe‚ğ‘I‘ğó‘Ô‚É‚·‚é
+			//è¦ªãŒã„ã‚Œã°ã€ãã®è¦ªã‚’é¸æŠçŠ¶æ…‹ã«ã™ã‚‹
 			if (ImGui::Selectable("None", parent == nullptr))
 			{
-				SetParent(nullptr, true);	//None‚ğ‘I‘ğ‚µ‚½e‚ğŠO‚·
+				SetParent(nullptr, true);	//Noneã‚’é¸æŠã—ãŸæ™‚è¦ªã‚’å¤–ã™
 			}
 
 			auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
 
 			for (auto* obj : objects)
 			{
-				if (obj == mOwner) continue;	//©•ª‚ÌƒIƒuƒWƒFƒNƒg‚ÍœŠO
+				if (obj == mOwner) continue;	//è‡ªåˆ†ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯é™¤å¤–
 
 				Transform* t = obj->GetComponent<Transform>();
 				if (!t) continue;
 
-				// ©•ª‚Ìq‘·‚È‚çœŠOizŠÂQÆ–h~j
+				// è‡ªåˆ†ã®å­å­«ãªã‚‰é™¤å¤–ï¼ˆå¾ªç’°å‚ç…§é˜²æ­¢ï¼‰
 				if (SearchParent(t))continue;
 
 				bool isSelected = (parent == t);
-				if (ImGui::Selectable(obj->GetName().c_str(), isSelected))	//eƒIƒuƒWƒFƒNƒg‚ÍƒnƒCƒ‰ƒCƒg•\¦
+				if (ImGui::Selectable(obj->GetName().c_str(), isSelected))	//è¦ªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯ãƒã‚¤ãƒ©ã‚¤ãƒˆè¡¨ç¤º
 				{
 					SetParent(t, true);
 				}
@@ -350,7 +350,7 @@ void Transform::DebugComponent()
 		}
 		ImGui::Separator();
 	}
-	//ƒCƒ“ƒXƒyƒNƒ^[‚Íƒ[ƒJƒ‹‹óŠÔ//
+	//ã‚¤ãƒ³ã‚¹ãƒšã‚¯ã‚¿ãƒ¼ã¯ãƒ­ãƒ¼ã‚«ãƒ«ç©ºé–“//
 	{
 		float pos[3] = { this->GetLocalPosition().x, this->GetLocalPosition().y, this->GetLocalPosition().z };
 
@@ -360,7 +360,7 @@ void Transform::DebugComponent()
 			this->SetLocalPosition(pos[0], pos[1], pos[2]);
 		}
 
-		ImGui::Separator();	//—v‘f‚ğ‹æØ‚é
+		ImGui::Separator();	//è¦ç´ ã‚’åŒºåˆ‡ã‚‹
 	}
 
 	{

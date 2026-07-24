@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 #include	<vector>
 #include	<wrl/client.h>
 #include	"Renderer.h"
 
-using Microsoft::WRL::ComPtr;	//COMƒIƒuƒWƒFƒNƒg‚ÌQÆƒJƒEƒ“ƒg‚ğ©“®ŠÇ—‚·‚éƒXƒ}[ƒgƒ|ƒCƒ“ƒ^
+using Microsoft::WRL::ComPtr;	//COMã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å‚ç…§ã‚«ã‚¦ãƒ³ãƒˆã‚’è‡ªå‹•ç®¡ç†ã™ã‚‹ã‚¹ãƒãƒ¼ãƒˆãƒã‚¤ãƒ³ã‚¿
 
 
 //-----------------------------------------------------------------------------
-//IndexBufferƒNƒ‰ƒX ’¸“_‚ÌŒ‹‚Ñ•û‚ğw’è
+//IndexBufferã‚¯ãƒ©ã‚¹ é ‚ç‚¹ã®çµã³æ–¹ã‚’æŒ‡å®š
 //-----------------------------------------------------------------------------
 class IndexBuffer
 {
@@ -18,46 +18,46 @@ public:
 	template<typename T>
 	void Create(const std::vector<T>&indices)
 	{
-		//Œ^‚ÌƒTƒCƒY‚ğƒ`ƒFƒbƒN‚µ‚ÄƒtƒH[ƒ}ƒbƒg‚ğŒˆ‚ß‚éB
-		//int‚È‚ç32
+		//å‹ã®ã‚µã‚¤ã‚ºã‚’ãƒã‚§ãƒƒã‚¯ã—ã¦ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‚’æ±ºã‚ã‚‹ã€‚
+		//intãªã‚‰32
 		if (sizeof(T) == sizeof(unsigned int))
 		{
 			format = DXGI_FORMAT_R32_UINT;
 		}
-		//unsined short‚È‚ç16
+		//unsined shortãªã‚‰16
 		else
 		{
 			format = DXGI_FORMAT_R16_UINT;
 		}
 
 
-		//ƒfƒoƒCƒX‚ğæ“¾
+		//ãƒ‡ãƒã‚¤ã‚¹ã‚’å–å¾—
 		ID3D11Device* device = nullptr;
 		device = Renderer::GetDevice();
-		assert(device);	//device‚ª‘¶İ‚·‚é‚±‚Æ‚ğŠm”F
+		assert(device);	//deviceãŒå­˜åœ¨ã™ã‚‹ã“ã¨ã‚’ç¢ºèª
 
-		//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğì¬
+		//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ä½œæˆ
 		bool sts = Renderer::CreateIndexBuffer(
-			sizeof(T),							//1‚Â“–‚½‚è‚ÌƒTƒCƒY
-			(unsigned int)indices.size(),		//ƒCƒ“ƒfƒbƒNƒX”
-			(void*)indices.data(),				//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^æ“ªƒAƒhƒŒƒX
-			&indexBuffer						//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@
+			sizeof(T),							//1ã¤å½“ãŸã‚Šã®ã‚µã‚¤ã‚º
+			(unsigned int)indices.size(),		//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
+			(void*)indices.data(),				//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿å…ˆé ­ã‚¢ãƒ‰ãƒ¬ã‚¹
+			&indexBuffer						//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡
 		);
 
-		assert(sts == true); //Œ‹‰Ê‚ğŠm”F
+		assert(sts == true); //çµæœã‚’ç¢ºèª
 	}
 
 	void SetGPU()
 	{
-		//ƒfƒoƒCƒXƒRƒ“ƒeƒLƒXƒgæ“¾
+		//ãƒ‡ãƒã‚¤ã‚¹ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆå–å¾—
 		ID3D11DeviceContext* deivceContext = nullptr;
 		deivceContext = Renderer::GetDeviceContext();
 
-		//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ğƒZƒbƒg									
+		//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆ									
 		deivceContext->IASetIndexBuffer(
-			indexBuffer.Get(),			//Get‚ÅComptr‚©‚çƒ|ƒCƒ“ƒ^‚ğæ‚èo‚·
-			format,		//’¸“_”‚ÍŒ»ó4‚È‚Ì‚ÅR16 ‚½‚¾‚µindices‚ª unsigned short16bit‚Å‚ ‚é•K—v‚ª‚ ‚é
-			0							//ŠJnˆÊ’u’Êí0
+			indexBuffer.Get(),			//Getã§Comptrã‹ã‚‰ãƒã‚¤ãƒ³ã‚¿ã‚’å–ã‚Šå‡ºã™
+			format,		//é ‚ç‚¹æ•°ã¯ç¾çŠ¶4ãªã®ã§R16 ãŸã ã—indicesãŒ unsigned short16bitã§ã‚ã‚‹å¿…è¦ãŒã‚ã‚‹
+			0							//é–‹å§‹ä½ç½®é€šå¸¸0
 		);
 	}
 

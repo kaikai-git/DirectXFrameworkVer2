@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
 #include "VertexBuffer.h"
@@ -20,22 +20,22 @@ class MeshRenderer :
 
 private:
    
-   //•`‰æ‚Ì’™‚ß‚Ìî•ñiƒƒbƒVƒ…‚ÉŠÖ‚í‚éî•ñj
-   IndexBuffer             mIndexBuffer;     //ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@
+   //æç”»ã®è²¯ã‚ã®æƒ…å ±ï¼ˆãƒ¡ãƒƒã‚·ãƒ¥ã«é–¢ã‚ã‚‹æƒ…å ±ï¼‰
+   IndexBuffer             mIndexBuffer;     //ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡
    VertexBuffer<VERTEX_3D> mVertexBuffer;
-   int                     mIndexNum = 0;    //ƒCƒ“ƒfƒbƒNƒX”
+   int                     mIndexNum = 0;    //ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
 
-   //•`‰æ‚Ì’™‚ß‚Ìî•ñiŒ©‚½–Ú‚ÉŠÖ‚í‚é•”•ªj
+   //æç”»ã®è²¯ã‚ã®æƒ…å ±ï¼ˆè¦‹ãŸç›®ã«é–¢ã‚ã‚‹éƒ¨åˆ†ï¼‰
    std::vector<std::unique_ptr<Material>>mMaterials;
    std::vector<SUBSET>mSubsets;
    Shader mShader;
-   std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //ƒeƒNƒXƒ`ƒƒ
+   std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //ãƒ†ã‚¯ã‚¹ãƒãƒ£
 
 
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
 
-   //ComPtr<ID3D11ShaderResourceView>srv{};	//ƒVƒF[ƒ_[ƒŠƒ\[ƒXƒrƒ…[
+   //ComPtr<ID3D11ShaderResourceView>srv{};	//ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãƒªã‚½ãƒ¼ã‚¹ãƒ“ãƒ¥ãƒ¼
    //std::shared_ptr<Texture> texture;
 
    //Transform* transform = nullptr;
@@ -46,8 +46,8 @@ public:
     void Start()override;
     void Draw(Renderer* renderer)override;
     void SetModel(std::string modelFile, std::string texDirectory);
-    void LoadComponent(const nlohmann::json& compJson)override;       //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì“Ç‚İ‚İ
-    nlohmann::json SaveComponent()override;                    //ƒRƒ“ƒ|[ƒlƒ“ƒgî•ñ‚Ì•Û‘¶
+    void LoadComponent(const nlohmann::json& compJson)override;       //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®èª­ã¿è¾¼ã¿
+    nlohmann::json SaveComponent()override;                    //ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆæƒ…å ±ã®ä¿å­˜
     void DebugComponent()override;
 };
 

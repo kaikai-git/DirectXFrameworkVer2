@@ -1,49 +1,49 @@
-#pragma once
-#include	<assimp/Importer.hpp>		//ƒtƒ@ƒCƒ‹‚ğ‰ğÍ‚·‚é
-#include	<assimp/scene.h>			//“Ç‚İ‚ñ‚¾ƒf[ƒ^‚ğŠi”[‚·‚é\‘¢iaiScene)
-#include	<assimp/postprocess.h>		//OŠp‰»‚â–@ü‚ğ¶¬‚·‚édã‚°—p‚ÌƒIƒvƒVƒ‡ƒ“
-#include	<assimp/cimport.h>			//CŒ¾Œê—p
+ï»¿#pragma once
+#include	<assimp/Importer.hpp>		//ãƒ•ã‚¡ã‚¤ãƒ«ã‚’è§£æã™ã‚‹
+#include	<assimp/scene.h>			//èª­ã¿è¾¼ã‚“ã ãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´ã™ã‚‹æ§‹é€ ï¼ˆaiScene)
+#include	<assimp/postprocess.h>		//ä¸‰è§’åŒ–ã‚„æ³•ç·šã‚’ç”Ÿæˆã™ã‚‹ä»•ä¸Šã’ç”¨ã®ã‚ªãƒ—ã‚·ãƒ§ãƒ³
+#include	<assimp/cimport.h>			//Cè¨€èªç”¨
 #include	<vector>
 #include	<memory>
 #include	"Texture.h"
 
-//ƒ‚ƒfƒ‹ƒf[ƒ^‚ğ‰ğÍ‚·‚éƒNƒ‰ƒX
+//ãƒ¢ãƒ‡ãƒ«ãƒ‡ãƒ¼ã‚¿ã‚’è§£æã™ã‚‹ã‚¯ãƒ©ã‚¹
 class AssimpPerse
 {
 public:
-	//ƒƒbƒVƒ…’PˆÊ‚Ì’¸“_ƒf[ƒ^
+	//ãƒ¡ãƒƒã‚·ãƒ¥å˜ä½ã®é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿
 	struct VERTEX
 	{
-		std::string meshName;	//ƒƒbƒVƒ…–¼
-		aiVector3D  pos;		//ˆÊ’u
-		aiVector3D  normal;		//–@ü
-		aiColor4D   color;		//’¸“_ƒJƒ‰[
-		aiVector3D  texcoord;	//ƒeƒNƒXƒ`ƒƒÀ•W
-		int	materialIndex;		//ƒ}ƒeƒŠƒAƒ‹ƒCƒ“ƒfƒbƒNƒX
-		std::string mtrlName;	//ƒ}ƒeƒŠƒAƒ‹–¼
+		std::string meshName;	//ãƒ¡ãƒƒã‚·ãƒ¥å
+		aiVector3D  pos;		//ä½ç½®
+		aiVector3D  normal;		//æ³•ç·š
+		aiColor4D   color;		//é ‚ç‚¹ã‚«ãƒ©ãƒ¼
+		aiVector3D  texcoord;	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™
+		int	materialIndex;		//ãƒãƒ†ãƒªã‚¢ãƒ«ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
+		std::string mtrlName;	//ãƒãƒ†ãƒªã‚¢ãƒ«å
 	};
-	//Mesh‚ğƒ|ƒŠƒSƒ“‚²‚Æ‚É•ªŠ„‚µ‚½ƒf[ƒ^
+	//Meshã‚’ãƒãƒªã‚´ãƒ³ã”ã¨ã«åˆ†å‰²ã—ãŸãƒ‡ãƒ¼ã‚¿
 
 	struct SUBSET
 	{
-		std::string meshName;	//ƒƒbƒVƒ…–¼
-		int	materialIndex;		//ƒ}ƒeƒŠƒAƒ‹ƒCƒ“ƒfƒbƒNƒX
-		unsigned int vertexBase;//’¸“_ƒoƒbƒtƒ@‚Ìƒx[ƒX
-		unsigned int vertexNum;	//’¸“_”
-		unsigned int indexBase;	//ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚Ìƒx[ƒX
-		unsigned int indexNum;	//ƒCƒ“ƒfƒbƒNƒX”
-		std::string mtrlName;		//ƒ}ƒeƒŠƒAƒ‹–¼
+		std::string meshName;	//ãƒ¡ãƒƒã‚·ãƒ¥å
+		int	materialIndex;		//ãƒãƒ†ãƒªã‚¢ãƒ«ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
+		unsigned int vertexBase;//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ãƒ™ãƒ¼ã‚¹
+		unsigned int vertexNum;	//é ‚ç‚¹æ•°
+		unsigned int indexBase;	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã®ãƒ™ãƒ¼ã‚¹
+		unsigned int indexNum;	//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
+		std::string mtrlName;		//ãƒãƒ†ãƒªã‚¢ãƒ«å
 	};
 
 	struct MATERIAL
 	{
-		std::string mtrlName;	//ƒ}ƒeƒŠƒAƒ‹–¼
-		aiColor4D	ambient;	//ƒAƒ“ƒrƒGƒ“ƒg
-		aiColor4D	diffuse;	//ƒfƒBƒtƒ…[ƒY
-		aiColor4D   specular;	//ƒX‚ØƒLƒ…ƒ‰
-		aiColor4D	emission;	//ƒGƒ~ƒbƒVƒ‡ƒ“
-		float		shininess;	//ƒVƒƒƒCƒlƒX
-		std::string textureName;//ƒeƒNƒXƒ`ƒƒ–¼
+		std::string mtrlName;	//ãƒãƒ†ãƒªã‚¢ãƒ«å
+		aiColor4D	ambient;	//ã‚¢ãƒ³ãƒ“ã‚¨ãƒ³ãƒˆ
+		aiColor4D	diffuse;	//ãƒ‡ã‚£ãƒ•ãƒ¥ãƒ¼ã‚º
+		aiColor4D   specular;	//ã‚¹ãºã‚­ãƒ¥ãƒ©
+		aiColor4D	emission;	//ã‚¨ãƒŸãƒƒã‚·ãƒ§ãƒ³
+		float		shininess;	//ã‚·ãƒ£ã‚¤ãƒã‚¹
+		std::string textureName;//ãƒ†ã‚¯ã‚¹ãƒãƒ£å
 	};
 
 	static const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures();
@@ -56,11 +56,11 @@ public:
 
 private:
 	
-	static std::vector <std::vector<VERTEX>>mVertices;				//’¸“_ƒf[ƒ^(ƒƒbƒVƒ…’PˆÊ)
-	static std::vector <std::vector<unsigned int>>mIndices;			//ƒCƒ“ƒfƒbƒNƒXƒf[ƒ^
-	static std::vector<SUBSET>	mSubsets;								//ƒTƒuƒZƒbƒgî•ñ
-	static std::vector<MATERIAL> mMaterials;							//ƒ}ƒeƒŠƒAƒ‹î•ñ
-	static std::vector<std::shared_ptr<Texture::TextureType>>mTextures;	//ƒeƒNƒXƒ`ƒƒŒQ
+	static std::vector <std::vector<VERTEX>>mVertices;				//é ‚ç‚¹ãƒ‡ãƒ¼ã‚¿(ãƒ¡ãƒƒã‚·ãƒ¥å˜ä½)
+	static std::vector <std::vector<unsigned int>>mIndices;			//ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿
+	static std::vector<SUBSET>	mSubsets;								//ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±
+	static std::vector<MATERIAL> mMaterials;							//ãƒãƒ†ãƒªã‚¢ãƒ«æƒ…å ±
+	static std::vector<std::shared_ptr<Texture::TextureType>>mTextures;	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ç¾¤
 
 
 

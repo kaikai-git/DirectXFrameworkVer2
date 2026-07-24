@@ -1,7 +1,7 @@
-#pragma once
+ï»¿#pragma once
 #include <d3d11.h>
 
-#include <wrl/client.h>	//ComPtr‚Ì’è‹`‚ğŠÜ‚Şƒwƒbƒ_ƒtƒ@ƒCƒ‹
+#include <wrl/client.h>	//ComPtrã®å®šç¾©ã‚’å«ã‚€ãƒ˜ãƒƒãƒ€ãƒ•ã‚¡ã‚¤ãƒ«
 
 using Microsoft::WRL::ComPtr;
 
@@ -9,10 +9,10 @@ class Texture
 {
 	
 private:
-	ComPtr<ID3D11ShaderResourceView>srv{};		//ƒeƒNƒXƒ`ƒƒ‚âƒoƒbƒtƒ@ƒf[ƒ^‚ğƒVƒF[ƒ_[‚ª“Ç‚İæ‚è‰Â”\‚ÈŒ`®‚Éƒ‰ƒbƒv‚·‚é
-	int width = 0;	//•
-	int height = 0;	//‚‚³
-	int bpp = 0;	//1ƒsƒNƒZƒ‹‚ ‚½‚è‚Ìƒ`ƒƒƒ“ƒlƒ‹”iF¬•ª‚Ì”j
+	ComPtr<ID3D11ShaderResourceView>srv{};		//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚„ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿ã‚’ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãŒèª­ã¿å–ã‚Šå¯èƒ½ãªå½¢å¼ã«ãƒ©ãƒƒãƒ—ã™ã‚‹
+	int width = 0;	//å¹…
+	int height = 0;	//é«˜ã•
+	int bpp = 0;	//1ãƒ”ã‚¯ã‚»ãƒ«ã‚ãŸã‚Šã®ãƒãƒ£ãƒ³ãƒãƒ«æ•°ï¼ˆè‰²æˆåˆ†ã®æ•°ï¼‰
 
 
 public:

@@ -1,24 +1,24 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include "Renderer.h"
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
 class GameObject;
-//ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌŠî’ê’ŠÛƒNƒ‰ƒX
+//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®åŸºåº•æŠ½è±¡ã‚¯ãƒ©ã‚¹
 class Component
 {
 private:
 
 protected:
 	GameObject* mOwner;
-	int mUpdateOrder;// XV‡˜¬‚³‚¢‚Ù‚Çæ‚Éˆ—
+	int mUpdateOrder;// æ›´æ–°é †åºå°ã•ã„ã»ã©å…ˆã«å‡¦ç†
 	bool isEnabled = true;
 	std::string componentName = "DefaultName";
 
 
 public:
-	Component(GameObject* owner, const int& updateOrder = 100);//i ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌŠ—LÒAXV‡˜j
+	Component(GameObject* owner, const int& updateOrder = 100);//ï¼ˆ ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æ‰€æœ‰è€…ã€æ›´æ–°é †åºï¼‰
 
 	GameObject* GetOwner()const { return mOwner; }
 
@@ -34,7 +34,7 @@ public:
 	virtual void Draw(Renderer* renderer);
 	virtual void DebugComponent();
 
-	virtual nlohmann::json SaveComponent();	//ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìî•ñ‚ğ•Û‘¶ Œp³æ‚ÅƒI[ƒo[ƒ‰ƒCƒh‚µ‚Ä•Û‘¶“à—e‚ğ’Ç‰Á‚·‚é
+	virtual nlohmann::json SaveComponent();	//ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®æƒ…å ±ã‚’ä¿å­˜ ç¶™æ‰¿å…ˆã§ã‚ªãƒ¼ãƒãƒ¼ãƒ©ã‚¤ãƒ‰ã—ã¦ä¿å­˜å†…å®¹ã‚’è¿½åŠ ã™ã‚‹
 	virtual void LoadComponent(const nlohmann::json& compJson);
 
 	int GetUpdateOrder() const { return mUpdateOrder; }

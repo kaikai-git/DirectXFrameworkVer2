@@ -1,4 +1,4 @@
-#include "Game.h"
+ï»¿#include "Game.h"
 #include "DebugInput.h"
 #include "SceneManager.h"
 #include "Debugger.h"
@@ -7,7 +7,7 @@
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
-    SceneManager::GetInstance().RequestChangeScene(TEST);          //ƒV[ƒ“‚ÌŽw’è
+    SceneManager::GetInstance().RequestChangeScene(TEST);          //ã‚·ãƒ¼ãƒ³ã®æŒ‡å®š
 
 	DebugInput::Create();
     windowManagers = _windowManagers;
@@ -30,7 +30,7 @@ void Game::Draw()
 
         Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 
-        //ƒJƒƒ‰‚Ìs—ñ‚ðŠeƒEƒBƒ“ƒhƒE‚ÉƒZƒbƒg
+        //ã‚«ãƒ¡ãƒ©ã®è¡Œåˆ—ã‚’å„ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«ã‚»ãƒƒãƒˆ
         if (w->GetTargetCamera())
         {
             w->GetTargetCamera()->SetCamera(&renderer);
@@ -38,7 +38,7 @@ void Game::Draw()
 
         Debugger::GetInstance().BeginFrame();
 
-        //•`‰æˆ—
+        //æç”»å‡¦ç†
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
         {
             scene->Draw(&renderer);

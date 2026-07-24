@@ -1,4 +1,4 @@
-#include "BoxCollider.h"
+ï»¿#include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include "Debugger.h"
@@ -12,12 +12,12 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 void BoxCollider::Start()
 {
-    //ƒfƒoƒbƒO—pƒƒbƒVƒ…‚Ìì¬
+    //ãƒ‡ãƒãƒƒã‚°ç”¨ãƒ¡ãƒƒã‚·ãƒ¥ã®ä½œæˆ
     Transform* transform = mOwner->GetComponent<Transform>();
 
     Vector3 pos = transform->GetLocalPosition();
 
-    Vector3 half = GetSize() / 2;   //“–‚½‚è”»’èŠe²‚Ì”¼Œa
+    Vector3 half = GetSize() / 2;   //å½“ãŸã‚Šåˆ¤å®šå„è»¸ã®åŠå¾„
 
     Vector3 frontTopLeft = Vector3(-half.x, half.y, -half.z);
     Vector3 frontTopRight = Vector3(half.x, half.y, -half.z);
@@ -33,19 +33,19 @@ void BoxCollider::Start()
 
     vertices.resize(8);
 
-    // ã–Ê(+y)
+    // ä¸Šé¢(+y)
     vertices[0].position = frontTopLeft;
     vertices[1].position = frontTopRight;
     vertices[2].position = frontBottomLeft;
     vertices[3].position = frontBottomRight;
 
-    // ‰º–Ê(-y)
+    // ä¸‹é¢(-y)
     vertices[4].position = backTopLeft;
     vertices[5].position = backTopRight;
     vertices[6].position = backBottomLeft;
     vertices[7].position = backBottomRight;
 
-    //—ÎF
+    //ç·‘è‰²
     vertices[0].color = Color(0, 1, 0, 1);
     vertices[1].color = Color(0, 1, 0, 1);
     vertices[2].color = Color(0, 1, 0, 1);
@@ -55,37 +55,37 @@ void BoxCollider::Start()
     vertices[6].color = Color(0, 1, 0, 1);
     vertices[7].color = Color(0, 1, 0, 1);
 
-    // ’¸“_ƒoƒbƒtƒ@¶¬
+    // é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ç”Ÿæˆ
     vertexBuffer.Create(vertices);
 
-    // ƒCƒ“ƒfƒbƒNƒf[ƒ^
+    // ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿
     indices.resize(24);
 
     indices =
     {
-        // --- ‘O–Ê ---
+        // --- å‰é¢ ---
         0, 1,
         1, 3,
         3, 2,
         2, 0,
 
-        // --- ”w–Ê ---
+        // --- èƒŒé¢ ---
         4, 5,
         5, 7,
         7, 6,
         6, 4,
 
-        // --- ‘OŒã‚ğ‚Â‚È‚® ---
+        // --- å‰å¾Œã‚’ã¤ãªã ---
         0, 4,
         1, 5,
         2, 6,
         3, 7
     };
 
-    // ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@¶¬
+    // ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ç”Ÿæˆ
     indexBuffer.Create(indices);
 
-    // ƒVƒF[ƒ_ƒIƒuƒWƒFƒNƒg¶¬
+    // ã‚·ã‚§ãƒ¼ãƒ€ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆ
     shader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
 
 }
@@ -100,20 +100,20 @@ void BoxCollider::Draw(Renderer* renderer)
     if (!isEnabled)return;
     if (!Debugger::GetInstance().isDebug)return;
 
-    // Transform ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğæ“¾
+    // Transform ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’å–å¾—
     Transform* transform = mOwner->GetComponent<Transform>();
 
-    // SRTî•ñì¬
+    // SRTæƒ…å ±ä½œæˆ
     Matrix world = transform->GetWolrdMatrix();
 
 
     //Renderer::SetWireframe(true);
-    renderer->SetWorldMatrix(&world); // GPU‚ÉƒZƒbƒg
+    renderer->SetWorldMatrix(&world); // GPUã«ã‚»ãƒƒãƒˆ
 
-    // •`‰æ‚Ìˆ—
+    // æç”»ã®å‡¦ç†
     ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
 
-    // ƒgƒ|ƒƒW[‚ğƒZƒbƒgiƒvƒŠƒ~ƒeƒBƒuƒ^ƒCƒvj
+    // ãƒˆãƒãƒ­ã‚¸ãƒ¼ã‚’ã‚»ãƒƒãƒˆï¼ˆãƒ—ãƒªãƒŸãƒ†ã‚£ãƒ–ã‚¿ã‚¤ãƒ—ï¼‰
     devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
     shader.SetGPU();
@@ -121,8 +121,8 @@ void BoxCollider::Draw(Renderer* renderer)
     indexBuffer.SetGPU();
 
     devicecontext->DrawIndexed(
-        (UINT)indices.size(),	// •`‰æ‚·‚éƒCƒ“ƒfƒbƒNƒX”
-        0,					// Å‰‚ÌƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚ÌˆÊ’u
+        (UINT)indices.size(),	// æç”»ã™ã‚‹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹æ•°
+        0,					// æœ€åˆã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã®ä½ç½®
         0);
     //Renderer::SetWireframe(false);
 }
@@ -144,35 +144,35 @@ void BoxCollider::SetCenter(float x, float y, float z)
 }
 
 /// <summary>
-/// ƒfƒoƒbƒO—pƒƒbƒVƒ…‚Ì’¸“_‚ÌXViƒZƒ“ƒ^[‚âƒTƒCƒY‚ğ•Ï‚¦‚½‚Æ‚«—pj
+/// ãƒ‡ãƒãƒƒã‚°ç”¨ãƒ¡ãƒƒã‚·ãƒ¥ã®é ‚ç‚¹ã®æ›´æ–°ï¼ˆã‚»ãƒ³ã‚¿ãƒ¼ã‚„ã‚µã‚¤ã‚ºã‚’å¤‰ãˆãŸã¨ãç”¨ï¼‰
 /// </summary>
 void BoxCollider::UpdateVertexData()
 {
     Transform* transform = mOwner->GetComponent<Transform>();
-    Vector3 half = GetSize() / 2;//“–‚½‚è”»’èŠe²‚Ì”¼Œa
+    Vector3 half = GetSize() / 2;//å½“ãŸã‚Šåˆ¤å®šå„è»¸ã®åŠå¾„
     Vector3 center = GetCenter();
 
     vertices.resize(8);
 
-    // ƒ[ƒJƒ‹‹óŠÔ‚Å¶¬‚·‚éipos ‚ğg‚í‚È‚¢j
-    vertices[0].position = Vector3(center.x - half.x, center.y + half.y, center.z - half.z);  //¶ã‰œ
-    vertices[1].position = Vector3(center.x + half.x, center.y + half.y, center.z - half.z);  //‰Eã‰œ
-    vertices[2].position = Vector3(center.x - half.x, center.y - half.y, center.z - half.z);  //¶‰º‰œ
-    vertices[3].position = Vector3(center.x + half.x, center.y - half.y, center.z - half.z);  //‰E‰º‰œ
-    vertices[4].position = Vector3(center.x - half.x, center.y + half.y, center.z + half.z);  //¶ãè‘O
-    vertices[5].position = Vector3(center.x + half.x, center.y + half.y, center.z + half.z);  //‰Eãè‘O
-    vertices[6].position = Vector3(center.x - half.x, center.y - half.y, center.z + half.z);  //¶‰ºè‘O
-    vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //‰E‰ºè‘O
+    // ãƒ­ãƒ¼ã‚«ãƒ«ç©ºé–“ã§ç”Ÿæˆã™ã‚‹ï¼ˆpos ã‚’ä½¿ã‚ãªã„ï¼‰
+    vertices[0].position = Vector3(center.x - half.x, center.y + half.y, center.z - half.z);  //å·¦ä¸Šå¥¥
+    vertices[1].position = Vector3(center.x + half.x, center.y + half.y, center.z - half.z);  //å³ä¸Šå¥¥
+    vertices[2].position = Vector3(center.x - half.x, center.y - half.y, center.z - half.z);  //å·¦ä¸‹å¥¥
+    vertices[3].position = Vector3(center.x + half.x, center.y - half.y, center.z - half.z);  //å³ä¸‹å¥¥
+    vertices[4].position = Vector3(center.x - half.x, center.y + half.y, center.z + half.z);  //å·¦ä¸Šæ‰‹å‰
+    vertices[5].position = Vector3(center.x + half.x, center.y + half.y, center.z + half.z);  //å³ä¸Šæ‰‹å‰
+    vertices[6].position = Vector3(center.x - half.x, center.y - half.y, center.z + half.z);  //å·¦ä¸‹æ‰‹å‰
+    vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //å³ä¸‹æ‰‹å‰
 
     vertexBuffer.Create(vertices);
 }
 
 /// <summary>
-/// AABB‚Ì“–‚½‚è”»’è
+/// AABBã®å½“ãŸã‚Šåˆ¤å®š
 /// </summary>
 void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
 {
-    //”»’èƒ`ƒFƒbƒN‚Ég‚¤©•ª‘¤‚Ì’læ“¾
+    //åˆ¤å®šãƒã‚§ãƒƒã‚¯ã«ä½¿ã†è‡ªåˆ†å´ã®å€¤å–å¾—
     float minThisX = GetCenter().x - GetSize().x;
     float minThisY = GetCenter().y - GetSize().y;
     float minThisZ = GetCenter().z - GetSize().z;
@@ -180,7 +180,7 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
     float maxThisY = GetCenter().y + GetSize().y;
     float maxThisZ = GetCenter().z + GetSize().z;
 
-    //”»’èƒ`ƒFƒbƒN‚Ég‚¤‘Šè‘¤‚Ì’læ“¾
+    //åˆ¤å®šãƒã‚§ãƒƒã‚¯ã«ä½¿ã†ç›¸æ‰‹å´ã®å€¤å–å¾—
     float minTargetX = targetBC->GetCenter().x - targetBC->GetSize().x;
     float minTargetY = targetBC->GetCenter().y - targetBC->GetSize().y;
     float minTargetZ = targetBC->GetCenter().z - targetBC->GetSize().z;
@@ -202,7 +202,7 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
 
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
-    //ƒRƒ‰ƒCƒ_[ƒTƒCƒY
+    //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚µã‚¤ã‚º
     if (compJson.contains("Size"))
     {
         auto& sizeJson = compJson["Size"];
@@ -210,7 +210,7 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
         size.y = sizeJson.value("y", 1.0f);
         size.z = sizeJson.value("z", 1.0f);
     }
-    //ƒRƒ‰ƒCƒ_[ƒZƒ“ƒ^[
+    //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚»ãƒ³ã‚¿ãƒ¼
     if (compJson.contains("Center"))
     {
         auto& centerJson = compJson["Center"];
@@ -219,7 +219,7 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
         center.z = centerJson.value("z", 0.0f);
     }
 
-    //ƒRƒ‰ƒCƒ_[‚Ì•`‰æ
+    //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®æç”»
     if (compJson.contains("DrawCollider"))
     {
         this->SetDrawCollider(compJson["DrawCollider"].get<bool>());
@@ -231,15 +231,15 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json BoxCollider::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;	//“Ç‚İ‚İ‚É‚Ç‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚©”»•Ê‚·‚é‚½‚ß
+    compJson["Type"] = componentName;	//èª­ã¿è¾¼ã¿æ™‚ã«ã©ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚
 
-    // ƒRƒ‰ƒCƒ_[‚ÌƒTƒCƒY
+    // ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ã‚µã‚¤ã‚º
     compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
 
-    // ƒRƒ‰ƒCƒ_[‚ÌƒZƒ“ƒ^[ƒIƒtƒZƒbƒg
+    // ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ã‚»ãƒ³ã‚¿ãƒ¼ã‚ªãƒ•ã‚»ãƒƒãƒˆ
     compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
 
-    // ƒRƒ‰ƒCƒ_[‚ğ•`‰æ‚·‚é‚©
+    // ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’æç”»ã™ã‚‹ã‹
     compJson["DrawCollider"] = this->GetDrawCollider();
 
 
@@ -249,7 +249,7 @@ nlohmann::json BoxCollider::SaveComponent()
 void BoxCollider::DebugComponent()
 {
 
-    //ƒRƒ‰ƒCƒ_[ƒTƒCƒY‚Ì•ÏX
+    //ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚µã‚¤ã‚ºã®å¤‰æ›´
     {
         float size[3] = { this->GetSize().x, this->GetSize().y, this->GetSize().z };
 
@@ -261,7 +261,7 @@ void BoxCollider::DebugComponent()
     }
    
 
-    //ƒZƒ“ƒ^[ˆÊ’u‚Ì•ÏX
+    //ã‚»ãƒ³ã‚¿ãƒ¼ä½ç½®ã®å¤‰æ›´
     {
         float center[3] = { this->GetCenter().x, this->GetCenter().y, this->GetCenter().z };
 

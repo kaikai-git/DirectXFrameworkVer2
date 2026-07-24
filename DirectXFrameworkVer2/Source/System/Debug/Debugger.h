@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Windows.h>
 #include <d3d11.h>
 #include <wrl/client.h>
@@ -22,13 +22,13 @@ public:
         return instance;
     }
 
-    // ‰Šú‰»
+    // åˆæœŸåŒ–
     void Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context);
 
-    // •`‰æŠJn‘O‚Ìˆ—
+    // æç”»é–‹å§‹å‰ã®å‡¦ç†
     void BeginFrame();
 
-    // •`‰æI—¹Œã‚Ìˆ—
+    // æç”»çµ‚äº†å¾Œã®å‡¦ç†
     void EndFrame();
 
     void ShowSceneObjList(const	std::vector<GameObject*>m_Objects);
@@ -46,12 +46,12 @@ private:
     Debugger();
     ~Debugger();
 
-    // ‰Šú‰»‚µ‚Ä‚¢‚é‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
+    // åˆæœŸåŒ–ã—ã¦ã„ã‚‹ã‹ã©ã†ã‹ã®ãƒ•ãƒ©ã‚°
     bool isInitialized;
 
-    GameObject* selectedObject = nullptr; // ‘I‘ğ’†‚ÌƒIƒuƒWƒFƒNƒg
+    GameObject* selectedObject = nullptr; // é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector();
-    void DrawObjectTree(GameObject* obj); // Ä‹AŠÖ”
+    void DrawObjectTree(GameObject* obj); // å†å¸°é–¢æ•°
 };
 

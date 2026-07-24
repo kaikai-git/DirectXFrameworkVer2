@@ -1,17 +1,17 @@
-#pragma once
+ï»¿#pragma once
 #include "Mesh.h"
 #include <string>
 #include <memory>
 #include "Texture.h"
-//ƒtƒ@ƒCƒ‹‚©‚çƒ[ƒh‚·‚é
+//ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ãƒ­ãƒ¼ãƒ‰ã™ã‚‹
 class StaticMesh : public Mesh
 {
 
 private:
-	std::vector<MATERIAL> mMaterials;		//ƒ}ƒeƒŠƒAƒ‹î•ñ
-	std::vector<SUBSET>	  mSubsets;			// ƒTƒuƒZƒbƒgî•ñ
-	std::vector<std::string> mTextureNames;			// ƒeƒNƒXƒ`ƒƒ–¼
-	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// ƒeƒNƒXƒ`ƒƒŒQ
+	std::vector<MATERIAL> mMaterials;		//ãƒãƒ†ãƒªã‚¢ãƒ«æƒ…å ±
+	std::vector<SUBSET>	  mSubsets;			// ã‚µãƒ–ã‚»ãƒƒãƒˆæƒ…å ±
+	std::vector<std::string> mTextureNames;			// ãƒ†ã‚¯ã‚¹ãƒãƒ£å
+	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// ãƒ†ã‚¯ã‚¹ãƒãƒ£ç¾¤
 
 
 public:

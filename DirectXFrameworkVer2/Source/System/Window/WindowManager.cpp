@@ -1,4 +1,4 @@
-#include "WindowManager.h"
+ï»¿#include "WindowManager.h"
 #include "SceneManager.h"
 #include "PlatformWindows.h"
 #include <iostream>
@@ -12,7 +12,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 {
 	windowDesc = _windowDesc;
-	//ƒCƒ“ƒXƒ^ƒ“ƒXƒnƒ“ƒhƒ‹‚ğæ“¾
+	//ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	auto hInst = GetModuleHandle(nullptr);
 
 	if (hInst == nullptr)
@@ -23,40 +23,40 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	std::string className = std::string(windowDesc.title.begin(), windowDesc.title.end());
 
 
-	//ƒEƒBƒ“ƒhƒE‚Ìİ’è
+	//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®è¨­å®š
 	WNDCLASSEX wc = {};
 
 	
-	wc.cbSize = sizeof(WNDCLASSEX);							//‚±‚Ì\‘¢‘Ì‚ÌƒTƒCƒY
-	wc.style = CS_HREDRAW | CS_VREDRAW;						//ƒTƒCƒY•ÏX‚ª‹N‚«‚½‚Æ‚«‚É•`‰æ‚µ‚È‚¨‚µ
-	wc.lpfnWndProc = WndProc;								//ƒEƒBƒ“ƒhƒE‚É—ˆ‚éƒƒbƒZ[ƒW‚ğˆ—‚·‚éŠÖ”‚ğw’è
-	wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ƒEƒBƒ“ƒhƒE‚Ì‘å‚«‚¢ƒAƒCƒRƒ“H‚ğİ’è
-	wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ƒEƒBƒ“ƒhƒE‚Åg‚¤ƒJ[ƒ\ƒ‹‚ğw’èAƒAƒvƒŠ“Æ©ƒJ[ƒ\ƒ‹‚ğg‚¤‚±‚Æ‚à
-	wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ƒEƒBƒ“ƒhƒE‚Ì”wŒiF‚ğw’è
-	wc.lpszMenuName = nullptr;								//ƒEƒBƒ“ƒhƒE‚Éƒƒjƒ…[‚ğ‚½‚¹‚é‚©‚Ç‚¤‚©
-	wc.lpszClassName = className.c_str();					//ƒEƒBƒ“ƒhƒEƒNƒ‰ƒX‚Ìƒiƒ}ƒG
-	wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ƒEƒBƒ“ƒhƒE‚Ì¬‚³‚¢ƒAƒCƒRƒ“‚ğİ’è‚µ‚Ü‚·
+	wc.cbSize = sizeof(WNDCLASSEX);							//ã“ã®æ§‹é€ ä½“ã®ã‚µã‚¤ã‚º
+	wc.style = CS_HREDRAW | CS_VREDRAW;						//ã‚µã‚¤ã‚ºå¤‰æ›´ãŒèµ·ããŸã¨ãã«æç”»ã—ãªãŠã—
+	wc.lpfnWndProc = WndProc;								//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«æ¥ã‚‹ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å‡¦ç†ã™ã‚‹é–¢æ•°ã‚’æŒ‡å®š
+	wc.hIcon = LoadIcon(hInst, IDI_APPLICATION);			//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å¤§ãã„ã‚¢ã‚¤ã‚³ãƒ³ï¼Ÿã‚’è¨­å®š
+	wc.hCursor = LoadCursor(hInst, IDC_ARROW);				//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã§ä½¿ã†ã‚«ãƒ¼ã‚½ãƒ«ã‚’æŒ‡å®šã€ã‚¢ãƒ—ãƒªç‹¬è‡ªã‚«ãƒ¼ã‚½ãƒ«ã‚’ä½¿ã†ã“ã¨ã‚‚
+	wc.hbrBackground = GetSysColorBrush(COLOR_BACKGROUND);	//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®èƒŒæ™¯è‰²ã‚’æŒ‡å®š
+	wc.lpszMenuName = nullptr;								//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã‚’æŒãŸã›ã‚‹ã‹ã©ã†ã‹
+	wc.lpszClassName = className.c_str();					//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¯ãƒ©ã‚¹ã®ãƒŠãƒã‚¨
+	wc.hIconSm = LoadIcon(hInst, IDI_APPLICATION);			//ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®å°ã•ã„ã‚¢ã‚¤ã‚³ãƒ³ã‚’è¨­å®šã—ã¾ã™
 
 	
-	// ƒEƒBƒ“ƒhƒE‚Ì“o˜^
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ç™»éŒ²
 	if (!RegisterClassEx(&wc))
 	{
 		return false;
 	}
 
-	// ƒCƒ“ƒXƒ^ƒ“ƒXƒnƒ“ƒhƒ‹İ’è
+	// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒ³ãƒ‰ãƒ«è¨­å®š
 	m_hInst = hInst;
 
-	// ƒEƒBƒ“ƒhƒE‚ÌƒTƒCƒY‚ğİ’è
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ã‚µã‚¤ã‚ºã‚’è¨­å®š
 	RECT rc = {};
 	rc.right = static_cast<LONG>(windowDesc.width);
 	rc.bottom = static_cast<LONG>(windowDesc.height);
 
-	// ƒEƒBƒ“ƒhƒEƒTƒCƒY‚ğ’²®
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚µã‚¤ã‚ºã‚’èª¿æ•´
 	auto style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
 	AdjustWindowRect(&rc, style, FALSE);
 
-	// ƒEƒBƒ“ƒhƒE‚ğ¶¬
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’ç”Ÿæˆ
 	m_hWnd = CreateWindowEx
 	(
 		0,
@@ -71,27 +71,27 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 		nullptr,
 		nullptr,
 		m_hInst,
-		this		//‚±‚±‚©‚¦‚½
+		this		//ã“ã“ã‹ãˆãŸ
 	);
 
-	//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);	//‚±‚±’Ç‰Á‚µt
+	//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);	//ã“ã“è¿½åŠ ã—t
 
 	if (m_hWnd == nullptr)
 	{
 		return false;
 	}
 
-	// ƒEƒBƒ“ƒhƒE‚ğ•\¦
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’è¡¨ç¤º
 	ShowWindow(m_hWnd, SW_SHOWNORMAL);
 
-	// ƒEƒBƒ“ƒhƒE‚ğXV
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’æ›´æ–°
 	UpdateWindow(m_hWnd);
 
-	// ƒEƒBƒ“ƒhƒE‚ÉƒtƒH[ƒJƒX‚ğİ’è
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«ãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã‚’è¨­å®š
 	SetFocus(m_hWnd);
 
 
-	//•`‰æ‰Šú‰»
+	//æç”»åˆæœŸåŒ–
 	renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd);
 	
 	
@@ -100,17 +100,17 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	//Imgui‚Ö‚Ì“ü—Í‚ğŒŸ’m
+	//Imguiã¸ã®å…¥åŠ›ã‚’æ¤œçŸ¥
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 
 	switch (uMsg)
 	{
-	case WM_DESTROY:// ƒEƒBƒ“ƒhƒE”jŠü‚ÌƒƒbƒZ[ƒW
-		PostQuitMessage(0);// uWM_QUITvƒƒbƒZ[ƒW‚ğ‘—‚é@¨@ƒAƒvƒŠI—¹
+	case WM_DESTROY:// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ç ´æ£„ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
+		PostQuitMessage(0);// ã€ŒWM_QUITã€ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’é€ã‚‹ã€€â†’ã€€ã‚¢ãƒ—ãƒªçµ‚äº†
 		break;
 	default:
-		// ó‚¯æ‚Á‚½ƒƒbƒZ[ƒW‚É‘Î‚µ‚ÄƒfƒtƒHƒ‹ƒg‚Ìˆ—‚ğÀsA‚±‚ê‚ª‚È‚©‚Á‚½‚çƒEƒBƒ“ƒhƒEo‚Ä‚±‚È‚¢
+		// å—ã‘å–ã£ãŸãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã«å¯¾ã—ã¦ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®å‡¦ç†ã‚’å®Ÿè¡Œã€ã“ã‚ŒãŒãªã‹ã£ãŸã‚‰ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å‡ºã¦ã“ãªã„
 		return DefWindowProc(hWnd, uMsg, wParam, lParam);
 		break;
 	}
@@ -121,9 +121,9 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 void WindowManager::UninitWindow()
 {
 
-	//‚µ‚È‚­‚Ä‚à‚¢‚¯‚éHH
+	//ã—ãªãã¦ã‚‚ã„ã‘ã‚‹ï¼Ÿï¼Ÿ
 
-	//// ƒEƒBƒ“ƒhƒE‚Ì“o˜^‚ğ‰ğœ
+	//// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ç™»éŒ²ã‚’è§£é™¤
 	// if (m_hInst != nullptr)
 	//{
 	//	UnregisterClass(ClassName, m_hInst);

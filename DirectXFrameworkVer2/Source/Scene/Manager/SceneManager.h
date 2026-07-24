@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <memory>
 #include "Scene.h"
 enum SCENE_NAME
@@ -15,7 +15,7 @@ private:
 	SceneManager();
 	~SceneManager();
 
-	std::unique_ptr<Scene> currentSceneObj;   // ’ÊíƒV[ƒ“
+	std::unique_ptr<Scene> currentSceneObj;   // é€šå¸¸ã‚·ãƒ¼ãƒ³
 	std::vector<WindowManager*> windowManagers;
 
 public:
@@ -29,7 +29,7 @@ public:
 	}
 
 	void RequestChangeScene(const SCENE_NAME& newScene);
-	Scene* GetCurrentScene();	//Œ»İ‚ÌƒV[ƒ“‚ğæ“¾
+	Scene* GetCurrentScene();	//ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³ã‚’å–å¾—
 	void SetWindowManager(std::vector<WindowManager*> _windowManagers) { windowManagers = _windowManagers; }
 };
 

@@ -1,12 +1,12 @@
-#pragma once
+ï»¿#pragma once
 #include "PlatformWindows.h"
 
-#include <cstdint>  //uint32_t‚ğg—p
+#include <cstdint>  //uint32_tã‚’ä½¿ç”¨
 #include <string>
 #include "Renderer.h"
 #include "CameraComponent.h"
 
-//32bit‚ª•Ö—˜‚ç‚µ‚¢
+//32bitãŒä¾¿åˆ©ã‚‰ã—ã„
 constexpr uint32_t SCREEN_WIDTH = 1280;
 constexpr uint32_t SCREEN_HEIGHT = 720;
 
@@ -24,8 +24,8 @@ class WindowManager
 private:
     static bool isOnec;// = false;
 
-     HINSTANCE m_hInst;   // ƒCƒ“ƒXƒ^ƒ“ƒXƒnƒ“ƒhƒ‹
-     HWND m_hWnd;         // ƒEƒBƒ“ƒhƒEƒnƒ“ƒhƒ‹
+     HINSTANCE m_hInst;   // ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒ³ãƒ‰ãƒ«
+     HWND m_hWnd;         // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒãƒ³ãƒ‰ãƒ«
      Renderer renderer;
      WindowDesc windowDesc;
 

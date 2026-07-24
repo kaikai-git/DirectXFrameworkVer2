@@ -1,4 +1,4 @@
-#include "ComponentFactory.h"
+ï»¿#include "ComponentFactory.h"
 #include "Transform.h"
 #include "SpriteRenderer.h"
 #include "MeshRenderer.h"
@@ -6,7 +6,7 @@
 #include "GameObject.h"
 #include "BoxCollider.h"
  /// <summary>
- /// ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğ“o˜^‚·‚éƒ}ƒbƒv
+ /// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’ç™»éŒ²ã™ã‚‹ãƒãƒƒãƒ—
  /// </summary>
 std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory::componentFactories =
 {

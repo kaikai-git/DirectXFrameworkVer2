@@ -1,7 +1,7 @@
-#pragma once
+ï»¿#pragma once
 #include	<d3d11.h>
 #include	<string>
-#include	<wrl/client.h>	//ComPtr‚ğg—p‚Å‚«‚é‚æ‚¤‚É‚·‚é
+#include	<wrl/client.h>	//ComPtrã‚’ä½¿ç”¨ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹
 #include	<vector>
 class Renderer;
 using Microsoft::WRL::ComPtr;
@@ -23,9 +23,9 @@ public:
 	void SetGPU();
 
 private:
-	ComPtr<ID3D11VertexShader>m_pVertexShader;	//’¸“_ƒVƒF[ƒ_[
-	ComPtr<ID3D11PixelShader> m_pPixelShader;	//ƒsƒNƒZƒ‹ƒVƒF[ƒ_[
-	ComPtr<ID3D11InputLayout> m_pVertexLayout;	//’¸“_ƒŒƒCƒAƒEƒg
+	ComPtr<ID3D11VertexShader>m_pVertexShader;	//é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼
+	ComPtr<ID3D11PixelShader> m_pPixelShader;	//ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼
+	ComPtr<ID3D11InputLayout> m_pVertexLayout;	//é ‚ç‚¹ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆ
 
 };
 
