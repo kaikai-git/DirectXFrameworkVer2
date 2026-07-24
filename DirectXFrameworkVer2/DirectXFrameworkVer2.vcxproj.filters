@@ -356,9 +356,11 @@
     <FxCompile Include="リソース ファイル\PixelShader.hlsl">
       <Filter>リソース ファイル</Filter>
     </FxCompile>
-    <None Include="CommonImage.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
+    <None Include="CommonImage.hlsl">
+      <Filter>リソース ファイル</Filter>
+    </None>
   </ItemGroup>
 </Project>
