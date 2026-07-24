@@ -3,6 +3,7 @@
 Texture2D g_texture : register(t0);
 SamplerState g_SamplerState : register(s0);
 
+
 float4 main(in PS_IN input) : SV_TARGET
 {
 	 float4 color;

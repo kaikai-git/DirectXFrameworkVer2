@@ -77,6 +77,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Component\Player">
+      <UniqueIdentifier>{55d9862a-d98e-4706-baee-2618d2b30aea}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
@@ -198,6 +201,9 @@
     </ClCompile>
     <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
       <Filter>System\ImGuizmo</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerMover.cpp">
+      <Filter>Component\Player</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -347,6 +353,9 @@
     </ClInclude>
     <ClInclude Include="..\imguizmo\ImGuizmo.h">
       <Filter>System\ImGuizmo</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerMover.h">
+      <Filter>Component\Player</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
