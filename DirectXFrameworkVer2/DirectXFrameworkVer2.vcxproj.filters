@@ -350,7 +350,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shader\CommonImage.hlsl">
+    <FxCompile Include="Shader\CommonImage.hlsli">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
@@ -362,5 +362,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
+    <None Include="ClassDiagram.cd" />
   </ItemGroup>
 </Project>

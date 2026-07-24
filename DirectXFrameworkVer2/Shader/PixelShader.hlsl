@@ -1,4 +1,4 @@
-#include "CommonImage.hlsl"
+#include "CommonImage.hlsli"
 
 Texture2D g_texture : register(t0);
 SamplerState g_SamplerState : register(s0);
