@@ -1,5 +1,4 @@
-#include "../CommonImage.hlsl"
-
+#include "CommonImage.hlsl"
 
 PS_IN main(in VS_IN input)
 {

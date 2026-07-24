@@ -103,7 +103,7 @@ void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
 	mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
 
-	mShader.Create("リソース ファイル/VertexShader.hlsl", "リソース ファイル/PixelShader.hlsl", InputElementType::MODEL);
+	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
 
 	//サブセット情報取得
 	mSubsets = staticMesh->GetSubsets();

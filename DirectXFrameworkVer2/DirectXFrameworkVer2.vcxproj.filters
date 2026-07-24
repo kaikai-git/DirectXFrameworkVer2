@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="リソース ファイル">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
     <Filter Include="System">
       <UniqueIdentifier>{d1a0ba2a-6c35-4324-b675-dcf469f8365d}</UniqueIdentifier>
     </Filter>
@@ -76,6 +72,10 @@
     </Filter>
     <Filter Include="System\ImGuizmo">
       <UniqueIdentifier>{afdab47e-0943-4f0d-9995-3ef8dc92e07c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -350,17 +350,17 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="リソース ファイル\VertexShader.hlsl">
-      <Filter>リソース ファイル</Filter>
+    <FxCompile Include="Shader\CommonImage.hlsl">
+      <Filter>Shader</Filter>
     </FxCompile>
-    <FxCompile Include="リソース ファイル\PixelShader.hlsl">
-      <Filter>リソース ファイル</Filter>
+    <FxCompile Include="Shader\PixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\VertexShader.hlsl">
+      <Filter>Shader</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
-    <None Include="CommonImage.hlsl">
-      <Filter>リソース ファイル</Filter>
-    </None>
   </ItemGroup>
 </Project>

@@ -57,7 +57,7 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	mShader.Create("リソース ファイル/VertexShader.hlsl", "リソース ファイル/PixelShader.hlsl", InputElementType::SPRITE);
+	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::SPRITE);
 }
 
 SpriteRenderer::~SpriteRenderer()

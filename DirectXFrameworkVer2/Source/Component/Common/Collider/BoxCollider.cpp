@@ -86,7 +86,7 @@ void BoxCollider::Start()
     indexBuffer.Create(indices);
 
     // シェーダオブジェクト生成
-    shader.Create("リソース ファイル/VertexShader.hlsl", "リソース ファイル/PixelShader.hlsl", InputElementType::MODEL);
+    shader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
 
 }
 
