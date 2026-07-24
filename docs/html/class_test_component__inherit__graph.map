@@ -1,0 +1,5 @@
+<map id="TestComponent" name="TestComponent">
+<area shape="rect" id="Node000001" title=" " alt="" coords="20,645,234,768"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,597"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,610,129,647,124,645,126,614"/>
+</map>
