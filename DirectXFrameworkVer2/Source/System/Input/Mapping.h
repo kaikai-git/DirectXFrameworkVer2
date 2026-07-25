@@ -112,14 +112,7 @@ enum  Action
     //ゲーム部分のキャラ操作
     MOVE,
     LOOK,
-    JUMP,
-    SWITCH_CHARA,
-    GRIP,
-    DOG_STRETCH,
-    CAT_STRECTH,
-    SWITCH_OPTION,
-    OPEN_OPTION,
-    RETRY,
+    SQUAT,
 
 
     //UIの操作

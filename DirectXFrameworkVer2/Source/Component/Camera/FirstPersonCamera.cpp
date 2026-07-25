@@ -35,13 +35,12 @@ void FirstPersonCamera::Start()
 		playerTransform = transform->GetParent();
 	}
 
-	const Vector3 cameraEuler =
-		transform->QuaternionToEuler(transform->GetLocalRotation());
+	//カメラの上下角度を取得
+	const Vector3 cameraEuler = transform->QuaternionToEuler(transform->GetLocalRotation());
 	pitch = cameraEuler.x;
 
-	const Quaternion yawSource = playerTransform
-		? playerTransform->GetLocalRotation()
-		: transform->GetLocalRotation();
+	//プレイヤーの左右角度を取得
+	const Quaternion yawSource = playerTransform ? playerTransform->GetLocalRotation() : transform->GetLocalRotation();
 	yaw = transform->QuaternionToEuler(yawSource).y;
 }
 

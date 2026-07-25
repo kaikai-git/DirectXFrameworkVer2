@@ -87,7 +87,24 @@ void InputAction::Init(InputSystem* system)
 		Bind(LOOK, conLook);
 	}
 	
+	//しゃがみ
+	{
+		//キーしゃがみ
+		Binding keySquat;
+		keySquat.actionMap = PLAYER;
+		keySquat.actionType = BUTTON;
+		keySquat.bindingValue = ButtonBinding{ KeyCode::C};
+		keySquat.deviceType = KEYBOARD;
+		Bind(SQUAT, keySquat);
 
+		//パッドしゃがみ
+		Binding conSquat;
+		conSquat.actionMap = PLAYER;
+		conSquat.actionType = BUTTON;
+		conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
+		conSquat.deviceType = GAME_PAD;
+		Bind(SQUAT, conSquat);
+	}
 
 	//Binding conMove;
 	//conMove.actionMap = PLAYER;
