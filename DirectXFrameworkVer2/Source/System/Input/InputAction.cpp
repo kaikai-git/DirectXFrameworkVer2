@@ -43,7 +43,7 @@ void InputAction::Init(InputSystem* system)
 		Binding keyMove;
 		keyMove.actionMap = PLAYER;
 		keyMove.actionType = VECTOR2;
-		keyMove.bindingValue = Vector2Binding{ KeyCode::A ,KeyCode::D,KeyCode::W,KeyCode::S};
+		keyMove.bindingValue = Vector2Binding{ KeyCode::W ,KeyCode::S,KeyCode::A,KeyCode::D};
 		keyMove.deviceType = KEYBOARD;
 		Bind(MOVE, keyMove);
 
