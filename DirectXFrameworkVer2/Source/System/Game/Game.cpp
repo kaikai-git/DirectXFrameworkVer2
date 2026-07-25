@@ -6,7 +6,6 @@
 #include "GameObject.h"
 #include "Asset/AssetRegistry.h"
 #include <chrono>
-
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     AssetRegistry::GetInstance().Initialize("assets");
@@ -14,11 +13,18 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
 
 	DebugInput::Create();
+    inputSystem.Init();
+
     windowManagers = _windowManagers;
 }
 
 void Game::Update()
 {
+    //入力更新
+    DebugInput::Update();       //デバッグ用簡易入力
+    inputSystem.Update();
+
+
     const auto frameStart = std::chrono::steady_clock::now();
 
     //前回のUpdate開始から今回のUpdate開始までの経過時間
@@ -34,7 +40,6 @@ void Game::Update()
 
     const auto updateStart = std::chrono::steady_clock::now();
 
-    DebugInput::Update();
     SceneManager::GetInstance().GetCurrentScene()->Update(deltaTime);
 
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
@@ -78,4 +83,6 @@ void Game::Draw()
 Game::~Game()
 {
 	DebugInput::Release();
+    inputSystem.Uninit();
+
 }

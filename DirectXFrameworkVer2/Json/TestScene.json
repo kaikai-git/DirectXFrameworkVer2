@@ -261,7 +261,7 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -7.753962993621826,
+                        "x": -3.9539999961853027,
                         "y": 0.0,
                         "z": -25.94476890563965
                     },
@@ -278,7 +278,6 @@
                     },
                     "Type": "Transform"
                 },
-                null,
                 {
                     "SpritePass": "woman",
                     "Type": "SpriteRenderer"

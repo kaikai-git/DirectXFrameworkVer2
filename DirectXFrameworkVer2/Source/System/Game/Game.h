@@ -1,12 +1,14 @@
 ﻿#pragma once
 #include "vector"
 #include "WindowManager.h"
+#include "InputSystem.h"
+
 class Game
 {
 private:
 	 std::vector<WindowManager*> windowManagers;
 	 std::chrono::steady_clock::time_point previousFrameTime = std::chrono::steady_clock::now();
-
+	 InputSystem inputSystem;
 public:
 	Game(std::vector<WindowManager*> windowManagers);
 	~Game();

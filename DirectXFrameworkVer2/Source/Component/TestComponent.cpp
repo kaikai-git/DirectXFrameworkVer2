@@ -1,4 +1,4 @@
-#include "TestComponent.h"
+﻿#include "TestComponent.h"
 #include "TestObject.h"
 #include "DebugInput.h"
 TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
