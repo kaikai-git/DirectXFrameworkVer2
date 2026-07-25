@@ -26,12 +26,23 @@ void PlayerMover::Update(float deltaTime)
     // InputActionから2軸の移動入力を取得
     const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
 
+    // プレイヤーの回転行列を作る
     const Matrix rotationMatrix =
         Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+
+    // プレイヤーの正面方向
     Vector3 forward =
-        Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
+        Vector3::TransformNormal(
+            Vector3::UnitZ,
+            rotationMatrix
+        );
+
+    // プレイヤーの右方向
     Vector3 right =
-        Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
+        Vector3::TransformNormal(
+            Vector3::UnitX,
+            rotationMatrix
+        );
 
     // 見上げ・見下ろしをしても地面と平行に移動する
     forward.y = 0.0f;

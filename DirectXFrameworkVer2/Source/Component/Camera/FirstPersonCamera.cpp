@@ -18,21 +18,31 @@ void FirstPersonCamera::Start()
 		transform = mOwner->AddComponent<Transform>();
 	}
 
-	const Vector3 currentEuler =
-		transform->QuaternionToEuler(transform->GetLocalRotation());
-	pitch = currentEuler.x;
-	yaw = currentEuler.y;
-
 	//プレイヤーオブジェクトを探し、そのゲームオブジェクトの子オブジェクトにする
 	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
 	if (player)
 	{
-		Transform* playerTransform = player->GetComponent<Transform>();
+		playerTransform = player->GetComponent<Transform>();
 		if (playerTransform && transform->GetParent() != playerTransform)
 		{
 			transform->SetParent(playerTransform);
 		}
 	}
+
+	// GUIなどですでに親子設定されている場合はこちらを優先する
+	if (transform->GetParent())
+	{
+		playerTransform = transform->GetParent();
+	}
+
+	const Vector3 cameraEuler =
+		transform->QuaternionToEuler(transform->GetLocalRotation());
+	pitch = cameraEuler.x;
+
+	const Quaternion yawSource = playerTransform
+		? playerTransform->GetLocalRotation()
+		: transform->GetLocalRotation();
+	yaw = transform->QuaternionToEuler(yawSource).y;
 }
 
 void FirstPersonCamera::Update(float deltaTime)
@@ -49,7 +59,19 @@ void FirstPersonCamera::Update(float deltaTime)
 	pitch += lookInput.y * lookSpeed * pitchDirection * deltaTime;
 	pitch = std::clamp(pitch, minPitch, maxPitch);
 
-	transform->SetLocalRotation(pitch, yaw, 0.0f);
+	if (playerTransform)
+	{
+		// 水平回転はプレイヤーへ適用し、移動方向と視線方向を一致させる
+		playerTransform->SetLocalRotation(0.0f, yaw, 0.0f);
+
+		// 上下回転は子カメラだけへ適用する
+		transform->SetLocalRotation(pitch, 0.0f, 0.0f);
+	}
+	else
+	{
+		// 親がない場合も単体の一人称カメラとして動作させる
+		transform->SetLocalRotation(pitch, yaw, 0.0f);
+	}
 }
 
 void FirstPersonCamera::DebugComponent()
