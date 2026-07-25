@@ -1,4 +1,4 @@
-#include "KeyboardDevice.h"
+﻿#include "KeyboardDevice.h"
 #include <iostream>
 
 
@@ -90,8 +90,8 @@ DirectX::XMFLOAT2  KeyboardDevice::GetVector2(const BindingType& up, const Bindi
     if (IsPressed(right))res.x = 1.0f;
     if (IsPressed(left))res.x = -1.0f;
 
-    if (IsPressed(up) && IsPressed(down)) res.x =  0.0f;
-    if (IsPressed(left) && IsPressed(right)) res.y = 0.0f;
+    if (IsPressed(up) && IsPressed(down)) res.y = 0.0f;
+    if (IsPressed(left) && IsPressed(right)) res.x = 0.0f;
 
   
 

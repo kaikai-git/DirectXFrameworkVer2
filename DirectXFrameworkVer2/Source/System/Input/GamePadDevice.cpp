@@ -1,4 +1,4 @@
-#include "GamePadDevice.h"
+﻿#include "GamePadDevice.h"
 #include <iostream>
 #include <algorithm>
 void GamePadDevice::EnterDevice()
@@ -222,12 +222,17 @@ DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const Bindin
 
     DirectX::XMFLOAT2 res = { 0.0f,0.0f };
 
+    // スティックは同じ軸を正負両方向へ割り当てるため、符号付きの値を一度だけ取得する
+    if (up == down && left == right && IsAnalog(up) && IsAnalog(left))
+    {
+        res.x = AnalogCodeProcess(left);
+        res.y = AnalogCodeProcess(up);
+        return res;
+    }
+
     //取得したupがアナログだった時
     if (IsAnalog(up))
     {
-        std::cout << "Called" << std::endl;
-
-
         float v = abs(AnalogCodeProcess(up));
       
         res.y += v;

@@ -57,6 +57,35 @@ void InputAction::Init(InputSystem* system)
 		conMove.deviceType = GAME_PAD;
 		Bind(MOVE, conMove);
 	}
+
+	// 一人称カメラの視点操作
+	{
+		Binding keyLook;
+		keyLook.actionMap = PLAYER;
+		keyLook.actionType = VECTOR2;
+		keyLook.bindingValue = Vector2Binding
+		{
+			KeyCode::UP_KEY,
+			KeyCode::DOWN_KEY,
+			KeyCode::LEFT_KEY,
+			KeyCode::RIGHT_KEY
+		};
+		keyLook.deviceType = KEYBOARD;
+		Bind(LOOK, keyLook);
+
+		Binding conLook;
+		conLook.actionMap = PLAYER;
+		conLook.actionType = VECTOR2;
+		conLook.bindingValue = Vector2Binding
+		{
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_X,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_X
+		};
+		conLook.deviceType = GAME_PAD;
+		Bind(LOOK, conLook);
+	}
 	
 
 

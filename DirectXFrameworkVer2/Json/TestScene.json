@@ -11,10 +11,10 @@
                         "z": -33.599998474121094
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.7837047576904297,
+                        "x": 0.025781627744436264,
+                        "y": -0.6202626824378967,
+                        "z": 0.02040485292673111
                     },
                     "Scale": {
                         "x": 1.0,
@@ -22,6 +22,13 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "InvertY": false,
+                    "LookSpeed": 120.0,
+                    "MaxPitch": 89.0,
+                    "MinPitch": -89.0,
+                    "Type": "FirstPersonCamera"
                 },
                 {
                     "Type": "CameraComponent"
@@ -287,6 +294,40 @@
             "Name": "Player",
             "Tag": 0,
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -19.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Stage",
+            "Tag": 0,
+            "Uuid": "76b54c2a-17a57a36-29f697d8-cf9f9eaa"
         }
     ]
 }

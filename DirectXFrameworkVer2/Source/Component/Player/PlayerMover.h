@@ -14,8 +14,8 @@ public :
 	void Start()override;
 	void Update(float deltaTime)override;
 	void DebugComponent()override;
-
-private: 
+	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
+	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存private: 
 	float moveSpeed = 3.0f;
 	Transform* transform = nullptr;
 };

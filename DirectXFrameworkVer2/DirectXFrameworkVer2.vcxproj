@@ -160,6 +160,7 @@
     <ClCompile Include="Source\GameObject\Camera\Camera.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
+    <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
@@ -213,6 +214,7 @@
     <ClInclude Include="Source\GameObject\Camera\Camera.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera2.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
+    <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />

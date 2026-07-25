@@ -111,6 +111,7 @@ enum  Action
 {
     //ゲーム部分のキャラ操作
     MOVE,
+    LOOK,
     JUMP,
     SWITCH_CHARA,
     GRIP,

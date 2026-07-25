@@ -18,11 +18,6 @@ void PlayerMover::Start()
 
 void PlayerMover::Update(float deltaTime)
 {
-	if (!transform)
-	{
-		return;
-	}
-
     if (transform == nullptr)
     {
         return;
@@ -31,12 +26,26 @@ void PlayerMover::Update(float deltaTime)
     // InputActionから2軸の移動入力を取得
     const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
 
-    Vector3 moveDirection =
+    const Matrix rotationMatrix =
+        Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+    Vector3 forward =
+        Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
+    Vector3 right =
+        Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
+
+    // 見上げ・見下ろしをしても地面と平行に移動する
+    forward.y = 0.0f;
+    right.y = 0.0f;
+    if (forward.LengthSquared() > 0.0f)
     {
-        moveInput.x,
-        0.0f,
-        moveInput.y
-    };
+        forward.Normalize();
+    }
+    if (right.LengthSquared() > 0.0f)
+    {
+        right.Normalize();
+    }
+
+    Vector3 moveDirection = right * moveInput.x + forward * moveInput.y;
 
     // 斜め移動が速くならないように正規化
     if (moveDirection.LengthSquared() > 1.0f)
@@ -58,5 +67,21 @@ void PlayerMover::Update(float deltaTime)
 
 void PlayerMover::DebugComponent()
 {
-	ImGui::DragFloat("Move Speed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("MoveSpeed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+}
+
+
+nlohmann::json PlayerMover::SaveComponent()
+{
+    nlohmann::json compJson;
+    compJson["Type"] = componentName;
+    compJson["MoveSpeed"] = moveSpeed;
+  
+    return compJson;
+}
+
+void PlayerMover::LoadComponent(const nlohmann::json& compJson)
+{
+    moveSpeed = compJson.value("MoveSpeed", moveSpeed);
+   
 }

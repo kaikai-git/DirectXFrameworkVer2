@@ -3,6 +3,7 @@
 #include "SpriteRenderer.h"
 #include "MeshRenderer.h"
 #include "CameraComponent.h"
+#include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "Player/PlayerMover.h"
@@ -15,6 +16,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
     { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
     { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
+    { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
 
