@@ -205,10 +205,10 @@
     <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
       <Filter>System\ImGuizmo</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerMover.cpp">
+    <ClCompile Include="Source\Component\Player\PlayerMover.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
-    <ClCompile Include="AssetRegistry.cpp">
+    <ClCompile Include="Source\System\Asset\AssetRegistry.cpp">
       <Filter>System\Asset</Filter>
     </ClCompile>
   </ItemGroup>
@@ -357,10 +357,10 @@
     <ClInclude Include="..\imguizmo\ImGuizmo.h">
       <Filter>System\ImGuizmo</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerMover.h">
+    <ClInclude Include="Source\Component\Player\PlayerMover.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
-    <ClInclude Include="AssetRegistry.h">
+    <ClInclude Include="Source\System\Asset\AssetRegistry.h">
       <Filter>System\Asset</Filter>
     </ClInclude>
   </ItemGroup>
