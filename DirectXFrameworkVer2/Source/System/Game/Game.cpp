@@ -12,7 +12,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
     SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定
-    //SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
+    SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
     inputSystem.Init();
