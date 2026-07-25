@@ -2,6 +2,7 @@
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "SoundManager.h"
 #include <cmath>
 
 PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
@@ -83,6 +84,7 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
+        SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
         isTransitionSquating = true;
         isSquat = !isSquat;
         squatElapsedTime = 0.0f;

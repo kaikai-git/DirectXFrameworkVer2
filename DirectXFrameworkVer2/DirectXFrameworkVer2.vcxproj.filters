@@ -83,6 +83,9 @@
     <Filter Include="System\Asset">
       <UniqueIdentifier>{93de0ac3-6492-43da-8b57-9c68a161e4fc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Sound">
+      <UniqueIdentifier>{ae5d2c9e-8ba6-4c4f-86c5-3fda97d26f0e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
@@ -225,6 +228,12 @@
     </ClCompile>
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
       <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\sound.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundManager.cpp">
+      <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -404,6 +413,12 @@
     </ClInclude>
     <ClInclude Include="Source\System\Input\Mapping.h">
       <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\sound.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundManager.h">
+      <Filter>System\Sound</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
