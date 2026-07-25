@@ -1,0 +1,39 @@
+﻿#pragma once
+#include "Mesh.h"
+#include <string>
+#include <memory>
+#include "Texture.h"
+//ファイルからロードする
+class StaticMesh : public Mesh
+{
+
+private:
+	std::vector<MATERIAL> mMaterials;		//マテリアル情報
+	std::vector<SUBSET>	  mSubsets;			// サブセット情報
+	std::vector<std::string> mTextureNames;			// テクスチャ名
+	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// テクスチャ群
+
+
+public:
+	void Load(std::string fileName, std::string textureDirectory = "");
+
+	const std::vector<MATERIAL>& GetMaterials()
+	{
+		return mMaterials;
+	}
+
+	const std::vector<SUBSET>& GetSubsets()
+	{
+		return mSubsets;
+	}
+
+	const std::vector<std::string>& GetTextureNames()
+	{
+		return mTextureNames;
+	}
+
+	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures()
+	{
+		return mTextures;
+	}
+};

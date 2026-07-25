@@ -1,0 +1,140 @@
+﻿#include "Application.h"
+#include "PlatformWindows.h"
+#include "Game.h"
+#include "Debugger.h"
+
+Application::Application()
+{
+    timeBeginPeriod(1); //タイマー精度を1ミリ秒に設定
+}
+
+Application::~Application()
+{
+    timeEndPeriod(1); // タイマー精度を元に戻す
+}
+
+bool Application::InitApp()
+{
+    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成 windowの作成で使用するためここで呼ぶ
+
+    WindowDesc windowDesc;
+    windowDesc.width = 1000;
+    windowDesc.height = 1000;
+    windowDesc.title = "test";
+    windowDesc.resizable = false;
+
+    //ウィンドウを指定条件で作成依頼
+    windowManager.MakeWindow(windowDesc);
+    windowManagers.push_back(&windowManager);    //リストに追加
+
+    //WindowDesc windowDesc2;
+    //windowDesc2.width = 900;
+    //windowDesc2.height = 900;
+    //windowDesc2.title = "test2";
+    //windowDesc2.resizable = true;
+
+    //////ウィンドウを指定条件で作成依頼
+    //windowManager2.MakeWindow(windowDesc2);
+    //windowManagers.push_back(&windowManager2);    //リストに追加
+
+    //WindowDesc windowDesc3;
+    //windowDesc3.width = 600;
+    //windowDesc3.height = 600;
+    //windowDesc3.title = "test3";
+    //windowDesc3.resizable = true;
+
+    ////ウィンドウを指定条件で作成依頼
+    //windowManager3.MakeWindow(windowDesc3);
+    //windowManagers.push_back(&windowManager3);    //リストに追加
+
+    //正常終了
+    return true;
+}
+
+
+void Application::Run()
+{
+    //初期化
+    bool okfg = InitApp();
+
+    if (okfg) 
+    {
+
+        MainLoop();
+    }
+
+    UninitApp(); // 終了処理
+}
+
+
+void Application::MainLoop()
+{
+
+    MSG msg = {};
+
+
+
+    // FPS計測用変数
+    int fpsCounter = 0;
+    long long oldTick = GetTickCount64(); // 前回計測時の時間
+    long long nowTick = oldTick; // 今回計測時の時間
+
+    // FPS固定用変数
+    LARGE_INTEGER liWork; // workがつく変数は作業用変数
+    long long frequency;// どれくらい細かく時間をカウントできるか
+    QueryPerformanceFrequency(&liWork);
+    frequency = liWork.QuadPart;
+    // 時間（単位：カウント）取得
+    QueryPerformanceCounter(&liWork);
+    long long oldCount = liWork.QuadPart;// 前回計測時の時間
+    long long nowCount = oldCount;// 今回計測時の時間
+
+    Game game(windowManagers);//ゲームの実体
+
+    while (msg.message != WM_QUIT)
+    {
+        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+
+
+            // 「WM_QUIT」メッセージを受け取ったらループを抜ける
+            if (msg.message == WM_QUIT) {
+                break;
+            }
+        }
+        else
+        {
+            QueryPerformanceCounter(&liWork);// 現在時間を取得
+            nowCount = liWork.QuadPart;
+            // 1/60秒が経過したか？
+            if (nowCount >= oldCount + frequency / 60) 
+            {
+                game.Update();
+                game.Draw();
+
+                fpsCounter++; // ゲーム処理を実行したら＋１する
+                oldCount = nowCount;
+            }
+        }
+    }
+}
+
+void Application::UninitApp()
+{
+
+    // ウィンドウの登録を解除
+   /* if (m_hInst != nullptr)
+    {
+        UnregisterClass(ClassName, m_hInst);
+    }
+
+    m_hInst = nullptr;
+    m_hWnd = nullptr;*/
+    for (auto& w : windowManagers)
+    {
+        w->UninitWindow();
+    }
+    Renderer::UninitDevice();
+}

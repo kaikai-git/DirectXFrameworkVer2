@@ -1,0 +1,79 @@
+﻿#pragma once
+#include "Component.h"
+#include <SimpleMath.h>
+using namespace DirectX::SimpleMath;
+
+/// <summary>
+/// 座標を扱うクラス
+/// </summary>
+class Transform :public Component
+{
+    Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
+    Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
+
+    Quaternion localRotation = Quaternion::Identity;        //ローカル回転
+    Quaternion worldRotation = Quaternion::Identity;        //ワールド回転
+    Vector3 localEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //オイラー角度度数法
+    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
+    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
+
+
+    Matrix worldMatrix;                                  //ワールドでの行列
+    Matrix localMatrix;                                  //ローカルでの行列
+
+    const std::string NONE_PARENT_ID = "";
+    std::string parentUUID = NONE_PARENT_ID;                         //親オブジェクトのID
+    Transform* parent = nullptr;                                    //親のTransformコンポ―ネント
+    std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
+public:
+    void Start()override;
+    void Update(float deltaTime)override;
+
+    //ローカル座標
+    Vector3 GetLocalPosition()const { return localPosition; }
+    void SetLocalPosition(const Vector3& pos);
+    void SetLocalPosition(float x,float y,float z);
+
+    //ローカル回転
+    Quaternion GetLocalRotation()const { return localRotation; }
+    void SetLocalRotation(const Vector3& scale);
+    void SetLocalRotation(float x, float y, float z);
+
+    //ローカルスケーリング
+    Vector3 GetLocalScale()const { return localScale; }
+    void SetLocalScale(const Vector3& scale);
+    void SetLocalScale(float x, float y, float z);
+
+
+    //ワールド座標
+    Vector3 GetWorldPosition()const { return worldPosition; }
+    void SetWorldPosition();
+
+    //ワールド回転
+
+
+    //ワールドスケーリング
+
+    //親子セット
+    void SetParent(Transform* parent);
+    void SetParent(Transform* parent, bool worldPositionStays);
+	Transform* GetParent()const { return parent; }
+    bool SearchParent(Transform* _parent);
+
+    const std::vector<Transform*>& GetChildren() const { return children; }
+
+    void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
+    Vector3 QuaternionToEuler(const Quaternion& q);
+    void ResolveParent();       //IDから親子関係をセット
+
+    
+
+    void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
+    nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
+    Transform(GameObject* owner, const int& updateOrder = 1);
+
+    void SetLocalPosition();
+    Matrix &GetWolrdMatrix(){ return worldMatrix; }
+    void DebugComponent()override;
+};
+

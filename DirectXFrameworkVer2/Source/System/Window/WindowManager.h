@@ -1,0 +1,44 @@
+﻿#pragma once
+#include "PlatformWindows.h"
+
+#include <cstdint>  //uint32_tを使用
+#include <string>
+#include "Renderer.h"
+#include "CameraComponent.h"
+
+//32bitが便利らしい
+constexpr uint32_t SCREEN_WIDTH = 1280;
+constexpr uint32_t SCREEN_HEIGHT = 720;
+
+
+struct WindowDesc
+{
+    uint32_t width;
+    uint32_t height;
+    std::string title;
+    bool resizable;
+};
+
+class WindowManager
+{
+private:
+    static bool isOnec;// = false;
+
+     HINSTANCE m_hInst;   // インスタンスハンドル
+     HWND m_hWnd;         // ウィンドウハンドル
+     Renderer renderer;
+     WindowDesc windowDesc;
+
+     CameraComponent* mTargetCamera = nullptr;
+public:
+    bool MakeWindow(WindowDesc windowDesc);
+    static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    void Draw();
+
+    void UninitWindow();
+    Renderer& GetRenderer()  { return renderer; }
+    std::string GetWindowName()const { return windowDesc.title; }
+    void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
+    CameraComponent* GetTargetCamera() const { return mTargetCamera; }
+
+};

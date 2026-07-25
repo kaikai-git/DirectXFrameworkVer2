@@ -1,0 +1,231 @@
+﻿#include "Scene.h"
+#include "Renderer.h"
+#include "GameObject.h"
+#include <nlohmann/json.hpp>
+#include <fstream>
+#include <iomanip>
+#include "WindowManager.h"
+#include "TestObject.h"
+void Scene::Init(std::vector<WindowManager*>& windows)
+{
+	LoadSceneObj();					//オブジェクト自体のロード
+	AddPendingObjToSceneObj();		//カメラをシーンゲームオブジェクトに追加してウィンドウとバインドする
+	BindCameraWindow(windows);
+}
+
+Scene::Scene()
+{
+}
+
+Scene::~Scene()
+{
+	//SaveSceneObj();
+}
+void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
+{
+	instantiateGameObj->Awake();
+	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
+}
+
+//待機オブジェクトをシーンオブジェクトに移動
+void Scene::AddPendingObjToSceneObj()
+{
+	if (pendingSceneGameObjects.empty())return;
+
+	for (auto& pendingObj : pendingSceneGameObjects)
+	{
+		sceneGameObjects.push_back(std::move(pendingObj));
+	}
+
+	//Startを呼ぶ
+	for (auto& o : sceneGameObjects) 
+	{
+		if (!o->GetIsStarted()) // 未開始なら
+		{ 
+			o->Start();         
+		}
+	}
+
+	isRequestSeparateLayer = true;
+
+	pendingSceneGameObjects.clear();
+}
+
+//破壊フラグの立ったシーンオブジェクトを削除
+void Scene::Destroy()
+{
+	size_t beforeDestroySize = sceneGameObjects.size();
+
+	sceneGameObjects.erase(
+		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
+			[](const std::unique_ptr<GameObject>& obj)
+			{
+				return obj->GetIsDestroy();
+			}),
+		sceneGameObjects.end()
+	);
+
+	//破壊されたオブジェクトがあればレイヤー更新依頼
+	if (beforeDestroySize != sceneGameObjects.size())
+	{
+		isRequestSeparateLayer = true;
+	}
+}
+
+GameObject* Scene::FindGameObject(std::string objName)
+{
+	for (auto& object : sceneGameObjects)
+	{
+		if (object->GetName() == objName)
+		{
+			return  object.get();
+		}
+	}
+	return nullptr;
+}
+
+GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
+{
+	for (auto& object : sceneGameObjects)
+	{
+		if (object->GetUUID() == uuid)
+		{
+			return  object.get();
+		}
+	}
+	return nullptr;
+}
+
+void Scene::Update(float deltaTime)
+{
+	//オブジェクト追加処理
+	AddPendingObjToSceneObj();
+
+	//更新処理
+	for (auto& o : sceneGameObjects)
+	{
+		o->Update(deltaTime);
+
+	}
+
+	//削除処理
+	Destroy();
+}
+
+//todoレイヤー順に描画出来る仕組みも必要
+void Scene::Draw(Renderer* renderer)
+{
+	//現在のオブジェクトをレイヤーごとに分ける
+	SeparateLayer();
+
+	//分けたレイヤーを順番に描画
+	for (auto& targetLayer : layerGameObjects)
+	{
+		for (auto& layerGameObject : targetLayer.second)
+		{
+			layerGameObject->Draw(renderer);
+		}
+	}
+}
+
+void Scene::SeparateLayer()
+{
+	if (!isRequestSeparateLayer)return;
+
+	layerGameObjects.clear();
+
+	for (auto& gameObject : sceneGameObjects)
+	{
+		layerGameObjects[gameObject->GetLayer()].emplace_back(gameObject.get());
+	}
+
+	isRequestSeparateLayer = false;
+}
+
+std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
+{
+	std::vector<GameObject*>rawGameObjects;
+	rawGameObjects.reserve(sceneGameObjects.size());
+	for (const auto& gameObj : sceneGameObjects)
+	{
+		rawGameObjects.push_back(gameObj.get());
+	}
+	return rawGameObjects;
+}	//シーンのゲームオブジェクトを返す
+
+void Scene::SaveSceneObj()
+{
+	nlohmann::json sceneJson;
+
+	for (auto& obj : sceneGameObjects)
+	{
+		// 各オブジェクトにJSONを作らせて、配列に追加
+		sceneJson["Objects"].push_back(obj->SaveGameObject());
+	}
+
+	std::ofstream file(sceneJsonPath);
+	if (file.is_open())
+	{
+		file << std::setw(4) << sceneJson << std::endl;
+		std::cout << "Scene saved to " << sceneJsonPath << std::endl;
+	}
+}
+
+/// <summary>
+/// JSONから保存したゲームオブジェクト情報を読み出し
+/// </summary>
+void Scene::LoadSceneObj()
+{
+	std::ifstream file(sceneJsonPath);
+
+	if (!file.is_open())return;
+
+	nlohmann::json sceneJson;
+	file >> sceneJson;
+	//todoすべてのオブジェクトをロードしてからコンポーネントのロードを
+	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
+	{
+		for (const auto& objData : sceneJson["Objects"]) 
+		{
+			std::string name = objData.value("Name", "NewObject");
+			GameObject* newObj = GameObject::Instantiate(name);
+
+			newObj->LoadGameObject(objData);
+		}
+	}
+}
+
+//ウィンドウとシーンのカメラを紐づける
+std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
+{
+	camComps.clear();
+
+	for (const auto& obj: sceneGameObjects)
+	{
+		auto camComp = obj->GetComponent<CameraComponent>();
+		if (camComp)
+		{
+			//カメラコンポーネントがついていれば
+			camComps.push_back(camComp);
+		}
+	}
+
+	//ウィンドウの数だけカメラコンポーネントがなければ新しく生成
+	for (size_t i = 0; i < windows.size(); ++i) 
+	{
+		if (i < camComps.size()) 
+		{
+			// 既存のカメラを割り当て
+			windows[i]->SetTargetCamera(camComps[i]);
+		}
+		else 
+		{
+			//カメラが足りない場合は新しく生成して割り当て
+			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
+			auto* newCam = camObj->AddComponent<CameraComponent>();
+			windows[i]->SetTargetCamera(newCam);
+		}
+	}
+
+	return camComps;
+}

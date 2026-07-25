@@ -1,0 +1,19 @@
+﻿#include "ComponentFactory.h"
+#include "Transform.h"
+#include "SpriteRenderer.h"
+#include "MeshRenderer.h"
+#include "CameraComponent.h"
+#include "GameObject.h"
+#include "BoxCollider.h"
+ /// <summary>
+ /// コンポーネントを登録するマップ
+ /// </summary>
+std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory::componentFactories =
+{
+    { "Transform",      [](GameObject* g) { return (Component*)g->AddComponent<Transform>(); } },
+    { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
+    { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
+    { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
+    { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
+
+ };

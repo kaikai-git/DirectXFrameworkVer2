@@ -1,0 +1,9 @@
+<map id="BoxCollider" name="BoxCollider">
+<area shape="rect" id="Node000001" title="Boxコライダークラス" alt="" coords="12,1701,241,2203"/>
+<area shape="rect" id="Node000002" href="$class_collider.html" title="当たり判定の基底コンポーネントクラス" alt="" coords="20,1268,234,1652"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,1664,129,1702,124,1701,126,1670"/>
+<area shape="rect" id="Node000003" href="$class_component.html" title=" " alt="" coords="5,648,248,1219"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="127,1231,129,1268,124,1268,127,1236"/>
+<area shape="rect" id="Node000004" href="$class_game_object.html" title=" " alt="" coords="15,5,239,576"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="127,573,129,632,124,631,127,579"/>
+</map>

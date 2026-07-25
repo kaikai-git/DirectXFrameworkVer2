@@ -1,0 +1,573 @@
+﻿#include "Debugger.h"
+#include "GameObject.h"
+#include "Component.h"
+#include "SceneManager.h"
+#include <string>
+#include "ComponentFactory.h"
+#include "DebugInput.h"
+#include <iostream>
+#include "ImGuizmo.h"
+#include "CameraComponent.h"
+#include <imgui_internal.h>
+#include <algorithm>
+#include <numeric>
+
+Debugger::Debugger() : isInitialized(false)
+{
+
+}
+
+Debugger::~Debugger()
+{
+    if (isInitialized) {
+        ImGui_ImplDX11_Shutdown();
+        ImGui_ImplWin32_Shutdown();
+        ImGui::DestroyContext();
+    }
+}
+
+
+
+void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context)
+{
+    if (isInitialized)
+    {
+        return;
+    }
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // キーボードの入力を有効化
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       //ドッキングを有効か
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;     // ImGuiウィンドウをゲームウィンドウの外へ分離可能にする
+    io.ConfigDpiScaleFonts = true;      //モニターのDPIに合わせて、ImGuiの文字サイズを自動調整します。
+    io.ConfigDpiScaleViewports = true;  //モニターのDPIに合わせて、分離されたImGuiウィンドウの大きさや位置を調整する
+
+    ImGui::StyleColorsDark();
+
+    // ImGuiのWindows用バックエンドとDirectX11用バックエンドの初期化をする
+    ImGui_ImplWin32_Init(hWnd);
+    ImGui_ImplDX11_Init(device.Get(), context.Get());
+
+
+
+    isInitialized = true;
+}
+
+
+void Debugger::BeginFrame()
+{
+    if (!isInitialized)
+    {
+        return;
+    }
+
+    if (!isDebug)return;
+
+
+    ImGui_ImplDX11_NewFrame();
+    ImGui_ImplWin32_NewFrame();
+    ImGui::NewFrame();
+
+    ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_PassthruCentralNode;
+
+
+    // 第1引数 (ImGuiID): 0 （メインビューポートを対象にする場合は 0 でOK）
+    // 第2引数 (const ImGuiViewport*): ImGui::GetMainViewport() （メインの画面）
+    // 第3引数 (ImGuiDockNodeFlags): 設定したフラグ
+    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspace_flags);
+
+    ImGuizmo::BeginFrame();
+
+
+
+
+
+    //Ctrl + sでシーン情報保存
+    if (DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
+    {
+        SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
+    }
+
+    ShowCurrentSceneName();
+    ShowPerformanceWindow();    //パフォーマンスを計測
+    DebugDrawRay();
+
+    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
+}
+
+/**
+ * @brief フレームの開始時の時間を伝える
+ *
+ */
+void Debugger::RecordFrameStart()
+{
+    const auto now = std::chrono::steady_clock::now();
+
+    //前回のフレーム開始時刻と今回のフレーム開始時刻の差を計算
+    if (hasFrameTimestamp)
+    {
+        latestFrameTimeMs =  std::chrono::duration<float, std::milli>(now - lastFrameTimestamp).count();
+    }
+    lastFrameTimestamp = now;
+    hasFrameTimestamp = true;   //最初の呼び出しでは前回時刻がないため、hasFrameTimestampがfalseになっており、時間の計算は行わない
+}
+
+/**
+ * @brief Update処理にかかった時間を記録する
+ *
+ * @param[in] milliseconds Update処理時間（ミリ秒）
+ */
+void Debugger::RecordUpdateTime(float milliseconds)
+{
+    latestUpdateTimeMs = milliseconds;
+}
+
+/**
+ * @brief Draw処理にかかって時間を記録する
+ *
+ * UpdateとDrawをまとめて履歴確定させる
+ * @param milliseconds Draw処理時間（ミリ秒）
+ */
+void Debugger::RecordDrawTime(float milliseconds)
+{
+    latestDrawTimeMs = milliseconds;
+
+    frameTimeHistory[performanceHistoryOffset] = latestFrameTimeMs;
+    updateTimeHistory[performanceHistoryOffset] = latestUpdateTimeMs;
+    drawTimeHistory[performanceHistoryOffset] = latestDrawTimeMs;
+
+    performanceHistoryOffset =
+        (performanceHistoryOffset + 1) % PerformanceHistorySize;
+    performanceHistoryCount =
+        (std::min)(performanceHistoryCount + 1, PerformanceHistorySize);
+}
+
+/**
+ * @brief パフォーマンス計測するGUIを描画
+ *FPSフレーム時間、Updateの処理にかかった時間、Drawの処理にかかった時間、GameObject数、Component数、過去の処理時間グラフを描画
+ */
+void Debugger::ShowPerformanceWindow()
+{
+
+    ImGui::SetNextWindowSize(ImVec2(430, 430), ImGuiCond_FirstUseEver);
+    if (!ImGui::Begin("Performance"))
+    {
+        ImGui::End();
+        return;
+    }
+
+    const float fps = latestFrameTimeMs > 0.0f ? 1000.0f / latestFrameTimeMs : 0.0f;    //1フレームに書かかれた時間をミリ秒で表した値です
+
+    //履歴データから平均値を求める
+    const auto average = [this](const auto& history)
+    {
+        if (performanceHistoryCount == 0)
+        {
+            return 0.0f;
+        }
+
+        //指定範囲を合計する
+        const float total = std::accumulate
+        (
+            history.begin(),
+            history.begin() + performanceHistoryCount,
+            0.0f
+        );
+        return total / static_cast<float>(performanceHistoryCount); //平均を求める
+    };
+
+
+    ImGui::Text("FPS: %.1f", fps);
+    ImGui::Text("Frame:  %.3f ms (avg %.3f)", latestFrameTimeMs, average(frameTimeHistory));
+    ImGui::Text("Update: %.3f ms (avg %.3f)", latestUpdateTimeMs, average(updateTimeHistory));
+    ImGui::Text("Draw:   %.3f ms (avg %.3f)", latestDrawTimeMs, average(drawTimeHistory));
+
+
+    const float updateAndDrawTimeMs = latestUpdateTimeMs + latestDrawTimeMs;
+    const float cpuUsageInFrame = latestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / latestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
+
+    ImGui::Text("CPU work in frame: %.1f%%", cpuUsageInFrame);
+
+    const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+    size_t componentCount = 0;
+    for (const auto* object : objects)
+    {
+        componentCount += object->components.size();
+    }
+
+    ImGui::Separator();
+    ImGui::Text("GameObjects: %zu", objects.size());    //ゲームオブジェクト数表示
+    ImGui::Text("Components:  %zu", componentCount);    //コンポーネント数表示
+
+    ImGui::SeparatorText("History (latest 180 frames)");
+    const float graphMax = (std::max)({
+        16.67f,
+        *std::max_element(frameTimeHistory.begin(), frameTimeHistory.end()),
+        *std::max_element(updateTimeHistory.begin(), updateTimeHistory.end()),
+        *std::max_element(drawTimeHistory.begin(), drawTimeHistory.end())
+    });
+    const int graphOffset = performanceHistoryCount == PerformanceHistorySize
+        ? static_cast<int>(performanceHistoryOffset)
+        : 0;
+
+    ImGui::PlotLines(
+        "Frame ms",
+        frameTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+    ImGui::PlotLines(
+        "Update ms",
+        updateTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+    ImGui::PlotLines(
+        "Draw ms",
+        drawTimeHistory.data(),
+        static_cast<int>(performanceHistoryCount),
+        graphOffset,
+        nullptr,
+        0.0f,
+        graphMax,
+        ImVec2(0.0f, 70.0f));
+
+    ImGui::End();
+}
+
+void Debugger::EndFrame()
+{
+    if (!isInitialized)
+    {
+        return;
+    }
+    if (!isDebug)return;
+
+    ImGui::Render();
+    ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+    // 画面外に飛び出したImGuiウィンドウを描画する
+    ImGuiIO& io = ImGui::GetIO();
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        // コンテキストのバックアップ（DirectXの現在の状態を保持するため）
+        ID3D11DeviceContext* backup_context = nullptr;
+
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+    }
+}
+
+
+void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
+{
+
+    if (!isInitialized)
+    {
+        return;
+    }
+
+    ShowHierarchy(m_Objects);
+    ShowInspector();
+
+   
+
+    
+}
+
+/// <summary>
+/// ヒエラルキーの表示
+/// </summary>
+/// <param name="objects"></param>
+void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
+{
+    // ImGui ウィンドウ
+    ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Hierarchy");
+
+
+    for (auto& obj : objects)
+    {
+		// 親があるオブジェクトは子として再起描画するため、親がないオブジェクトのみを描画する
+        if (obj->GetParent() == nullptr)
+        {
+            DrawObjectTree(obj);
+        }
+    }
+
+    ImGui::Separator();
+
+    //ゲームオブジェクトをGUIで動的生成
+    GenerateGameObject();
+
+    //ゲームオブジェクトセーブ
+    if (ImGui::Button("Save GameObject"))
+    {
+        SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
+    }
+
+    ImGui::End();
+}
+
+
+void Debugger::DrawObjectTree(GameObject* obj)
+{
+    const auto& children = obj->GetChildren();
+
+    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
+
+    // 選択中のオブジェクトを強調表示
+    if (selectedObject == obj)
+        flags |= ImGuiTreeNodeFlags_Selected;
+
+    // 子がいないのは末端ノード（矢印を表示しない）
+    if (children.empty())
+        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+    ImGui::PushID((void*)obj);// 同名オブジェクトが複数いてもIDを区別する
+
+    bool isOpen = ImGui::TreeNodeEx(obj->GetName().c_str(), flags);
+
+    // クリックで選択
+    if (ImGui::IsItemClicked())
+    {
+        selectedObject = obj;
+    }
+
+    if (isOpen && !children.empty())
+    {
+        for (auto& child : children)
+        {
+            DrawObjectTree(child);
+        }
+        ImGui::TreePop();
+    }
+
+    ImGui::PopID();
+}
+
+
+/// <summary>
+/// インスペクターを表示
+/// </summary>
+void Debugger::ShowInspector()
+{
+    ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Inspector");
+
+    if (selectedObject != nullptr && selectedObject->GetIsDestroy())
+    {
+        selectedObject = nullptr;
+    }
+
+    if (selectedObject == nullptr)
+    {
+        ImGui::Text("No object selected");
+        ImGui::End();
+        return;
+    }
+
+    // オブジェクト名表示
+    ImGui::Text("Name: %s", selectedObject->GetName().c_str());
+    ImGui::Separator();
+
+    // ゲームオブジェクトのデバッグ
+    selectedObject->DebugGameObject();
+
+    // コンポーネントのデバッグ
+    for (auto& component : selectedObject->components)
+    {
+        ImGui::Dummy(ImVec2(0, 2));
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0, 2));
+
+        ImGui::PushID(component.get());
+
+        if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))
+        {
+            component->DebugComponent();
+        }
+
+        ImGui::PopID();
+    }
+
+  
+    // コンポーネント追加
+    ImGui::Separator();
+    AddComponentOnGUI(selectedObject);
+
+
+    auto transform = selectedObject->GetComponent<Transform>();
+    if (transform)
+    {
+        Scene* scene = SceneManager::GetInstance().GetCurrentScene();
+        if (scene && !scene->GetSceneCameraComponents().empty())
+        {
+            Matrix view = scene->GetSceneCameraComponents()[0]->GetViewMatrix();
+            Matrix proj = scene->GetSceneCameraComponents()[0]->GetProjectionMatrix();
+            DrawTransformGizmo(*transform, view, proj);
+        }
+    }
+
+    ImGui::End();
+}
+
+
+void Debugger::ShowCurrentSceneName()
+{
+
+    if (!isInitialized)
+    {
+        return;
+    }
+
+    // ImGui ウィンドウ
+    ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(20, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("ChangeSceneWindow");
+
+    static char currentSceneName[20] = "";
+    ImGui::InputText("currentSceneName", currentSceneName, sizeof(currentSceneName));
+    if (ImGui::Button("TestScene"))
+    {
+       SceneManager::GetInstance().RequestChangeScene(TEST);
+    }
+    else if (ImGui::Button("TestScene2"))
+    {
+        SceneManager::GetInstance().RequestChangeScene(TEST2);
+
+    }
+ 
+    ImGui::End();
+}
+
+void Debugger::GenerateGameObject()
+{
+
+    static char genObjName[64] = "";
+    ImGui::InputText("createName", genObjName, sizeof(genObjName));
+    if (ImGui::Button("Generate"))
+    {
+        GameObject::Instantiate(genObjName);
+    }
+}
+
+void Debugger::AddComponentOnGUI(GameObject* gameObject)
+{
+    ImGui::Dummy(ImVec2(0, 4));
+    ImGui::Separator();
+    ImGui::Dummy(ImVec2(0, 4));
+    //先頭コンポーネントの名前を取得
+    static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
+
+    if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
+    {
+        //選択できるコンポーネントを表示
+        for (auto const& [name, factory] : ComponentFactory::componentFactories)
+        {
+            bool is_selected = (currentSelected == name);
+            //ユーザーの選択判定
+            if (ImGui::Selectable(name.c_str(), is_selected))
+            {
+                currentSelected = name;
+            }
+        }
+        ImGui::EndCombo();
+    }
+
+    if (ImGui::Button("Add"))
+    {
+        auto it = ComponentFactory::componentFactories.find(currentSelected);
+        if (it != ComponentFactory::componentFactories.end())
+        {
+            //オブジェクトに対象コンポーネントを追加
+            it->second(gameObject);
+        }
+    }
+}
+
+void Debugger::DebugDrawRay()
+{
+    if (!isInitialized)
+    {
+        return;
+    }
+
+   /* for (auto& line : Physics2D::s_DebugLines)
+    {
+        LineRenderer::DrawLine(line.start, line.end, line.color);
+    }
+    Physics2D::s_DebugLines.clear();*/
+
+}
+
+
+void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix)
+{
+    // 1. 今のTransformから行列を作成
+    Matrix localMatrix = Matrix::CreateScale(transform.GetLocalScale()) *
+        Matrix::CreateFromQuaternion(transform.GetLocalRotation()) *
+        Matrix::CreateTranslation(transform.GetLocalPosition());
+
+    // DirectX(SimpleMath)とImGuizmo(OpenGL形式)の並び順のズレを「転置」で直す
+    Matrix gizmoWorld = localMatrix;
+    Matrix gizmoView = Matrix(viewMatrix);
+    Matrix gizmoProj = Matrix(projMatrix);
+
+    float floatWorld[16];
+    float floatView[16];
+    float floatProj[16];
+    memcpy(floatWorld, &gizmoWorld, sizeof(float) * 16);
+    memcpy(floatView, &gizmoView, sizeof(float) * 16);
+    memcpy(floatProj, &gizmoProj, sizeof(float) * 16);
+
+    // 2. ★修正：ギズモを描画するウィンドウの描画リストを明示的に指定する
+    // これにより、飛び出したインスペクターウィンドウの上にも正しく追従します
+    ImGuizmo::SetDrawlist(ImGui::GetForegroundDrawList(ImGui::GetMainViewport()));
+
+    // ウィンドウの絶対座標とサイズを取得してギズモの描画範囲を決める
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, viewport->Size.x, viewport->Size.y);
+    ImGuizmo::SetOrthographic(false);
+
+    // 3. ギズモの操作モードの設定
+    static ImGuizmo::OPERATION currentOp = ImGuizmo::TRANSLATE;
+    static ImGuizmo::MODE currentMode = ImGuizmo::LOCAL;
+
+    // ギズモの描画と操作受付
+    if (DebugInput::GetKeyTrigger(VK_W)|| ImGui::Button("Translate (W)"))currentOp = ImGuizmo::TRANSLATE;
+    ImGui::SameLine();
+
+    if (DebugInput::GetKeyTrigger(VK_E)|| ImGui::Button("Rotate (E)"))currentOp = ImGuizmo::ROTATE;
+    ImGui::SameLine();
+
+    if (DebugInput::GetKeyTrigger(VK_R) || ImGui::Button("Rotate (R)"))currentOp = ImGuizmo::SCALE;
+
+    ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
+
+    // 4. マウス操作をTransformに書き戻す
+    if (ImGuizmo::IsUsing())
+    {
+        float newPos[3], newRot[3], newScale[3];
+
+        // 変化した行列(floatWorld)から、Pos, Rot(オイラー度数), Scaleを分解抽出
+        ImGuizmo::DecomposeMatrixToComponents(floatWorld, newPos, newRot, newScale);
+
+        //Transform クラスの定義（float 3つを受け取る）に合わせて反映
+        transform.SetLocalPosition(newPos[0], newPos[1], newPos[2]);
+        transform.SetLocalScale(newScale[0], newScale[1], newScale[2]);
+
+        // 回転の反映（度数をラジアンに変換してクォータニオンを再構築）
+        transform.SetLocalRotation(newRot[0], newRot[1], newRot[2]);
+    }
+}

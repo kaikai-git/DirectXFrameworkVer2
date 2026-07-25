@@ -1,0 +1,333 @@
+﻿#include "GameObject.h"
+#include "Component.h"
+#include "ComponentFactory.h"
+#include <random>
+#include "Transform.h"
+
+
+/// <summary>
+/// GameObjectに一意のIDを生成する
+/// </summary>
+/// <returns></returns>
+static std::string GenerateUUID()
+{
+	std::random_device rd;
+	std::mt19937 gen(rd());
+
+	std::uniform_int_distribution<uint32_t> dis;
+	std::ostringstream ss;
+	ss << std::hex << dis(gen) << "-" << dis(gen) << "-" << dis(gen) << "-" << dis(gen);//乱数を4つ生成し、16進数で - 区切りに連結した文字列を返す
+	return ss.str();
+}
+
+
+GameObject::GameObject()
+{
+	uuid = GenerateUUID();
+}
+
+
+void GameObject::RemoveComponent(std::unique_ptr<Component> component)
+{
+	auto iter = std::find(components.begin(), components.end(), component);
+	if (iter != components.end())
+	{
+		components.erase(iter);
+	}
+}
+
+
+
+bool GameObject::GetActive() const
+{
+	if (!mSelfActive)
+	{
+		return false;
+
+	}
+
+	//親オブジェクトが非アクティブなら自分も非アクティブ
+	if (Transform* t = GetComponent<Transform>())
+	{
+		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
+		{
+			return parentTransform->GetOwner()->GetActive();
+		}
+	}
+		
+
+	return true;
+}
+
+
+void GameObject::Awake()
+{
+	if (!GetActive())return;
+	AwakeComponents();
+}
+
+
+void GameObject::AwakeComponents()
+{
+
+	for (auto& comp : components)
+	{
+		comp->Awake();
+	}
+}
+
+void GameObject::Start()
+{
+	if (!GetActive())return;
+	isStarted = true;
+	StartComponents();
+}
+
+
+void GameObject::StartComponents()
+{
+
+	for (auto& comp : components)
+	{
+		comp->Start();
+	}
+}
+
+void GameObject::Update(float deltaTime)
+{
+	if (!GetActive())return;
+	UpdateComponents(deltaTime);
+}
+
+
+void GameObject::UpdateComponents(float deltaTime)
+{
+
+	for (auto& comp : components)
+	{
+		comp->Update(deltaTime);
+	}
+}
+
+void GameObject::Draw(Renderer* renderer)
+{
+	if (!GetActive())return;
+	DrawComponents(renderer);
+}
+
+
+void GameObject::DrawComponents(Renderer* renderer)
+{
+
+	for (auto& comp : components)
+	{
+		comp->Draw(renderer);
+	}
+}
+
+void GameObject::Destroy()
+{
+	isDead = true;
+	// Transformから親子関係を切る
+	if (Transform* t = GetComponent<Transform>())
+	{
+		// 親のchildrenリストから自分を削除
+		t->SetParent(nullptr, false);
+
+		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
+		for (Transform* child : t->GetChildren())
+		{
+			child->SetParent(nullptr, false);
+		}
+	}
+}
+
+// GameObject.h
+std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
+{
+	std::vector<GameObject*> result;
+	if (Transform* t = GetComponent<Transform>())
+	{
+		for (Transform* child : t->GetChildren())
+		{
+			result.push_back(child->GetOwner());
+		}
+	}
+		
+	return result;
+}
+
+/// <summary>
+/// Transformコンポーネントから親オブジェクトを取得
+/// </summary>
+/// <returns></returns>
+GameObject* GameObject::GetParent() const  
+{
+	if (Transform* t = GetComponent<Transform>())
+	{
+		if (Transform* parent = t->GetParent())
+		{
+			return parent->GetOwner();
+		}
+	}
+
+	return nullptr;
+}
+
+void GameObject::DebugGameObject()
+{
+	//IsActiveフラグ
+	std::string checkboxLabel = "IsActive";
+
+	//タグプルダウン
+
+	// 横幅を指定
+	float totalWidth = ImGui::GetContentRegionAvail().x;
+	//タグとレイヤーの横幅
+	float itemWidth = (totalWidth - ImGui::GetStyle().ItemSpacing.x) * 0.3f;
+
+	ImGui::SetNextItemWidth(itemWidth);
+
+	std::string currentSelectedTag = TagToString(tag);
+
+	if (ImGui::BeginCombo("Tag", currentSelectedTag.c_str()))
+	{
+		for (int i = 0; i < (int)Tag::MAX; i++)
+		{
+			Tag nowSelectedTag = static_cast<Tag>(i);
+			std::string tagName = TagToString(nowSelectedTag);
+
+			//現在のタグのみを強調表示用のフラグ
+			bool isSelected = (tag == nowSelectedTag);
+
+			if (ImGui::Selectable(tagName.c_str(), isSelected))
+			{
+				// ユーザーが選んだものをlayerに代入
+				tag = nowSelectedTag;
+			}
+
+			// 選択中の項目にフォーカスを当てる
+			if (isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+
+		}
+		ImGui::EndCombo();
+	}
+
+	//タグとレイヤーは横一列
+	ImGui::SameLine();
+
+	// 横幅を指定
+	ImGui::SetNextItemWidth(itemWidth);	
+	std::string currentSelected = LayerToString(layer);
+
+	//レイヤープルダウン
+	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
+	{
+		for (int i = 0; i < (int)Layer::MAX; i++)
+		{
+			Layer nowSelectedLayer = static_cast<Layer>(i);
+			std::string layerName = LayerToString(nowSelectedLayer);
+
+			//現在のレイヤーのみを強調表示用のフラグ
+			bool isSelected = (layer == nowSelectedLayer);
+
+			if (ImGui::Selectable(layerName.c_str(), isSelected))
+			{
+				// ユーザーが選んだものをlayerに代入
+				SetLayer(nowSelectedLayer);
+			}
+
+			// 選択中の項目にフォーカスを当てる
+			if (isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+
+		}
+		ImGui::EndCombo();
+	}
+
+	
+	//アクティブ状態管理
+	bool value = GetActive();
+	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
+	{
+		SetActive(value);
+	}
+
+	//ゲームオブジェクト破棄
+	if (ImGui::Button("Delete GameObject"))
+	{
+		this->Destroy();
+	}
+
+}
+
+void GameObject::SetLayer(Layer _layer)
+{
+
+	layer = _layer;
+
+	//レイヤー更新依頼
+	SceneManager::GetInstance().GetCurrentScene()->RequestSeparaterLayer();
+
+}
+
+nlohmann::json GameObject::SaveGameObject()
+{
+	nlohmann::json objJson;
+
+	//基本情報の保存
+	objJson["Name"] = gameObjName;
+	objJson["Active"] = mSelfActive;
+	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
+	objJson["Tag"]	 = static_cast<int>(tag);
+	objJson["Uuid"] = static_cast<std::string>(uuid);
+
+	//コンポーネントの保存
+	for (const auto& comp : components) 
+	{
+		// 戻り値を受け取ってから push_back する
+		nlohmann::json compJson = comp->SaveComponent();
+		objJson["Components"].push_back(compJson);
+	}
+
+	return objJson;
+}
+
+void GameObject::LoadGameObject(const nlohmann::json& inJson)
+{
+	//右の方はデフォルト値
+	gameObjName = inJson.value("Name", "DefaultName");
+	mSelfActive = inJson.value("Active", true);
+	layer = static_cast<Layer>(inJson.value("Layer", 0));
+	tag = static_cast<Tag>(inJson.value("Tag", 0));
+	uuid = inJson.value("Uuid", uuid); // 保存されたUUIDを復元
+
+	// コンポーネントのロード　Component情報があるかチェック
+	if (inJson.contains("Components") && inJson["Components"].is_array())
+	{
+		//コンポーネントの数だけ取り出してロード
+		for (const auto& compJson : inJson["Components"])
+		{
+			if (compJson.is_null()) continue; 
+
+			//Typeでコンポーネントの種類を判別して、適切なクラスのLoadComponentを呼び出す
+			std::string type = compJson.value("Type", "");
+
+			auto it = ComponentFactory::componentFactories.find(type);
+			if (it != ComponentFactory::componentFactories.end())
+			{
+				Component* newComp = it->second(this); // 生成と同時にポインタを受け取る
+				if (newComp)
+				{
+					newComp->LoadComponent(compJson);
+				}
+			}
+		}
+	}
+
+}
