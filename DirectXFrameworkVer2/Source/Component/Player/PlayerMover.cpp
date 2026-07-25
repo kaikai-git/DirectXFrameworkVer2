@@ -15,6 +15,8 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 void PlayerMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
+  //  SoundManager::GetInstance().PlayBGM(BGM_LABEL::TITLE);
+
 }
 
 void PlayerMover::Update(float deltaTime)

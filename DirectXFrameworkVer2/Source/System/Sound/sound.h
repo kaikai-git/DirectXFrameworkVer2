@@ -31,7 +31,7 @@ private:
 
 	PARAM m_seParam[(int)SE_LABEL::MAX] =
 	{
-	 {"assets/Sound/SE_Squat.wav", true},			
+		{"assets/Sound/SE/SE_Squat.wav", false},			
 	};
 
 	IXAudio2* m_pXAudio2 = NULL;
