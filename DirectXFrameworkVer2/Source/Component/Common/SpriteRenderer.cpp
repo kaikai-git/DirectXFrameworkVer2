@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-#include "AssetRegistry.h"
+#include "Asset/AssetRegistry.h"
 SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {

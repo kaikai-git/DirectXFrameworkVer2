@@ -1,5 +1,5 @@
 ﻿#include "AssimpPerse.h"
-#include "AssetRegistry.h"
+#include "Asset/AssetRegistry.h"
 #include <iostream>
 #include <cassert>
 #pragma comment (lib,"assimp-vc143-mtd.lib")	//ライブラリをリンク

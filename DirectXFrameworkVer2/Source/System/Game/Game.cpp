@@ -4,7 +4,7 @@
 #include "Debugger.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
-#include "AssetRegistry.h"
+#include "Asset/AssetRegistry.h"
 #include <chrono>
 
 Game::Game(std::vector<WindowManager*> _windowManagers)

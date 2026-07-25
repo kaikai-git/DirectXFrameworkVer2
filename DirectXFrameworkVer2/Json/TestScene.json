@@ -254,6 +254,40 @@
             "Name": "Sprite",
             "Tag": 0,
             "Uuid": "3474ab90-e3ed73c5-25c10190-4d709405"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -7.753962993621826,
+                        "y": 0.0,
+                        "z": -25.94476890563965
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                null,
+                {
+                    "SpritePass": "woman",
+                    "Type": "SpriteRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Player",
+            "Tag": 0,
+            "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
         }
     ]
 }
