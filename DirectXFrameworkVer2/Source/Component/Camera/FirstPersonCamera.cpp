@@ -22,6 +22,17 @@ void FirstPersonCamera::Start()
 		transform->QuaternionToEuler(transform->GetLocalRotation());
 	pitch = currentEuler.x;
 	yaw = currentEuler.y;
+
+	//プレイヤーオブジェクトを探し、そのゲームオブジェクトの子オブジェクトにする
+	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
+	if (player)
+	{
+		Transform* playerTransform = player->GetComponent<Transform>();
+		if (playerTransform && transform->GetParent() != playerTransform)
+		{
+			transform->SetParent(playerTransform);
+		}
+	}
 }
 
 void FirstPersonCamera::Update(float deltaTime)

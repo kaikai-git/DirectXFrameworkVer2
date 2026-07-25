@@ -18,8 +18,8 @@ bool Application::InitApp()
     Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成 windowの作成で使用するためここで呼ぶ
 
     WindowDesc windowDesc;
-    windowDesc.width = 1000;
-    windowDesc.height = 1000;
+    windowDesc.width = 1920;
+    windowDesc.height = 1080;
     windowDesc.title = "test";
     windowDesc.resizable = false;
 

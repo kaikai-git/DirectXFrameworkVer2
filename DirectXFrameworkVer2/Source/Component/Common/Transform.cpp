@@ -16,22 +16,29 @@ void Transform::Start()
 
 void Transform::Update(float deltaTime)
 {
+	GetWorldMatrix();
+}
 
+const Matrix& Transform::GetWorldMatrix()
+{
 	//ローカル行列を作成
 	Matrix localScaleMatrix = Matrix::CreateScale(localScale);
 	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(localRotation);
 	Matrix localPositionMatrix = Matrix::CreateTranslation(localPosition);
 
-	Matrix localMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
+	localMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
 
 	if (parent)
 	{
-		worldMatrix = localMatrix * parent->GetWolrdMatrix();
+		// 親の最新状態から計算することで、GameObjectの更新順に依存させない
+		worldMatrix = localMatrix * parent->GetWorldMatrix();
 	}
 	else
 	{
 		worldMatrix = localMatrix;
 	}
+
+	return worldMatrix;
 }
 
 

@@ -39,11 +39,16 @@ void CameraComponent::Draw(Renderer* renderere)
 //=======================================
 void CameraComponent::SetCamera(Renderer* renderere)
 {
-	// ビュー変換後列作成
-	Vector3 pos = camTransform ? camTransform->GetLocalPosition():Vector3(0.0f, 0.0f, -10.0f);
+	// 親子関係を含むワールド座標・回転を取得
+	Vector3 pos(0.0f, 0.0f, -10.0f);
+	Quaternion camRot = Quaternion::Identity;
+	if (camTransform)
+	{
+		Matrix worldMatrix = camTransform->GetWorldMatrix();
+		Vector3 worldScale;
+		worldMatrix.Decompose(worldScale, camRot, pos);
+	}
 
-	//カメラの回転を反映
-	Quaternion camRot = camTransform ? camTransform->GetLocalRotation() : Quaternion::Identity;
 	Matrix rotMatrix = Matrix::CreateFromQuaternion(camRot);
 
 	Vector3 forward = Vector3::TransformNormal(Vector3(0.0f, 0.0f, 1.0f), rotMatrix);
