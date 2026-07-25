@@ -27,8 +27,7 @@ void PlayerMover::Update(float deltaTime)
     const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
 
     // プレイヤーの回転行列を作る
-    const Matrix rotationMatrix =
-        Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+    const Matrix rotationMatrix = Matrix::CreateFromQuaternion(transform->GetLocalRotation());
 
     // プレイヤーの正面方向
     Vector3 forward =

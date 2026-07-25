@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "IInputDevice.h"
 class GamePadDevice : public IInputDevice
 {

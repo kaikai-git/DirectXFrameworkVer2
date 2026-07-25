@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "InputSystem.h"
 #include "Mapping.h"
 #include <variant>
