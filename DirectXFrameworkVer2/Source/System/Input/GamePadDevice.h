@@ -4,7 +4,7 @@ class GamePadDevice : public IInputDevice
 {
 
 private:
-	//コントローラー入力情報を保存する変数
+	//繧ｳ繝ｳ繝医Ο繝ｼ繝ｩ繝ｼ蜈･蜉帶ュ蝣ｱ繧剃ｿ晏ｭ倥☆繧句､画焚
 	 XINPUT_STATE controllerState; 
 	 XINPUT_STATE controllerState_old;
 public:

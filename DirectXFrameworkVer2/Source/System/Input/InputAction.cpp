@@ -37,9 +37,9 @@ void InputAction::Init(InputSystem* system)
 	Bind(MOVE, conMove);*/
 	
 	
-	//ˆÚ“®
+	//ç§»å‹•
 	{
-		//ƒL[ˆÚ“®
+		//ã‚­ãƒ¼ç§»å‹•
 		Binding keyMove;
 		keyMove.actionMap = PLAYER;
 		keyMove.actionType = AXIS;
@@ -47,7 +47,7 @@ void InputAction::Init(InputSystem* system)
 		keyMove.deviceType = KEYBOARD;
 		Bind(MOVE, keyMove);
 
-		//ƒQ[ƒ€ƒpƒbƒhˆÚ“®
+		//ã‚²ãƒ¼ãƒ ãƒ‘ãƒƒãƒ‰ç§»å‹•
 		Binding conMove;
 		conMove.actionMap = PLAYER;
 		conMove.actionType = AXIS;
@@ -58,9 +58,9 @@ void InputAction::Init(InputSystem* system)
 	
 
 
-	//ƒWƒƒƒ“ƒv
+	//ã‚¸ãƒ£ãƒ³ãƒ—
 	{
-		//ƒL[ƒWƒƒƒ“ƒv
+		//ã‚­ãƒ¼ã‚¸ãƒ£ãƒ³ãƒ—
 		Binding keyJump;
 		keyJump.actionMap = PLAYER;
 		keyJump.actionType = BUTTON;
@@ -69,7 +69,7 @@ void InputAction::Init(InputSystem* system)
 		Bind(JUMP, keyJump);
 
 
-		//ƒpƒbƒhƒWƒƒƒ“ƒv
+		//ãƒ‘ãƒƒãƒ‰ã‚¸ãƒ£ãƒ³ãƒ—
 		Binding conump;
 		conump.actionMap = PLAYER;
 		conump.actionType = BUTTON;
@@ -81,9 +81,9 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 
-	//Œ¢Lk
+	//çŠ¬ä¼¸ç¸®
 	{
-		//ƒL[Œ¢L‚Ñ‚é
+		//ã‚­ãƒ¼çŠ¬ä¼¸ã³ã‚‹
 		Binding keyDogStretch;
 		keyDogStretch.actionMap = PLAYER;
 		keyDogStretch.actionType = AXIS;
@@ -91,7 +91,7 @@ void InputAction::Init(InputSystem* system)
 		keyDogStretch.deviceType = KEYBOARD;
 		Bind(DOG_STRETCH, keyDogStretch);
 
-		//ƒpƒbƒhŒ¢L‚Ñ‚é
+		//ãƒ‘ãƒƒãƒ‰çŠ¬ä¼¸ã³ã‚‹
 		Binding ConDogStretch;
 		ConDogStretch.actionMap = PLAYER;
 		ConDogStretch.actionType = AXIS;
@@ -101,9 +101,9 @@ void InputAction::Init(InputSystem* system)
 
 	}
 
-	//”LLk
+	//çŒ«ä¼¸ç¸®
 	{
-		//ƒL[”LL‚Ñ‚é
+		//ã‚­ãƒ¼çŒ«ä¼¸ã³ã‚‹
 		Binding ConCatStretch;
 		ConCatStretch.actionMap = PLAYER;
 		ConCatStretch.actionType = AXIS;
@@ -111,7 +111,7 @@ void InputAction::Init(InputSystem* system)
 		ConCatStretch.deviceType = KEYBOARD;
 		Bind(CAT_STRECTH, ConCatStretch);
 
-		//ƒpƒbƒh”LL‚Ñ‚é
+		//ãƒ‘ãƒƒãƒ‰çŒ«ä¼¸ã³ã‚‹
 		Binding keyCatStretch;
 		keyCatStretch.actionMap = PLAYER;
 		keyCatStretch.actionType = AXIS;
@@ -122,9 +122,9 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 
-	//ƒLƒƒƒ‰Ø‚è‘Ö‚¦
+	//ã‚­ãƒ£ãƒ©åˆ‡ã‚Šæ›¿ãˆ
 	{
-		//ƒL[ƒLƒƒƒ‰Ø‚è‘Ö‚¦
+		//ã‚­ãƒ¼ã‚­ãƒ£ãƒ©åˆ‡ã‚Šæ›¿ãˆ
 		Binding keySwtich;
 		keySwtich.actionMap = PLAYER;
 		keySwtich.actionType = BUTTON;
@@ -132,7 +132,7 @@ void InputAction::Init(InputSystem* system)
 		keySwtich.deviceType = KEYBOARD;
 		Bind(SWITCH_CHARA, keySwtich);
 
-		//ƒpƒbƒhƒLƒƒƒ‰Ø‚è‘Ö‚¦
+		//ãƒ‘ãƒƒãƒ‰ã‚­ãƒ£ãƒ©åˆ‡ã‚Šæ›¿ãˆ
 		Binding conSwitch;
 		conSwitch.actionMap = PLAYER;
 		conSwitch.actionType = BUTTON;
@@ -143,9 +143,9 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 
-	//‚Â‚©‚İ
+	//ã¤ã‹ã¿
 	{
-		//ƒL[‚Â‚©‚İ
+		//ã‚­ãƒ¼ã¤ã‹ã¿
 		Binding keyGrip;
 		keyGrip.actionMap = PLAYER;
 		keyGrip.actionType = BUTTON;
@@ -153,7 +153,7 @@ void InputAction::Init(InputSystem* system)
 		keyGrip.deviceType = KEYBOARD;
 		Bind(GRIP, keyGrip);
 
-		//ƒpƒbƒh‚Â‚©‚İ
+		//ãƒ‘ãƒƒãƒ‰ã¤ã‹ã¿
 		Binding comGrip;
 		comGrip.actionMap = PLAYER;
 		comGrip.actionType = BUTTON;
@@ -162,10 +162,10 @@ void InputAction::Init(InputSystem* system)
 		Bind(GRIP, comGrip);
 	}
 	
-	//UI‚ÌƒoƒCƒ“ƒh
-	//Œˆ’è
+	//UIã®ãƒã‚¤ãƒ³ãƒ‰
+	//æ±ºå®š
 	{
-		//ƒL[Œˆ’è
+		//ã‚­ãƒ¼æ±ºå®š
 		Binding keyDecide;
 		keyDecide.actionMap = PLAYER;
 		keyDecide.actionType = BUTTON;
@@ -173,7 +173,7 @@ void InputAction::Init(InputSystem* system)
 		keyDecide.deviceType = KEYBOARD;
 		Bind(DECIDE, keyDecide);
 
-		//ƒpƒbƒhŒˆ’è
+		//ãƒ‘ãƒƒãƒ‰æ±ºå®š
 		Binding comDecide;
 		comDecide.actionMap = PLAYER;
 		comDecide.actionType = BUTTON;
@@ -182,9 +182,9 @@ void InputAction::Init(InputSystem* system)
 		Bind(DECIDE, comDecide);
 	}
 
-	//‚à‚Ç‚é
+	//ã‚‚ã©ã‚‹
 	{
-		//ƒL[‚à‚Ç‚é
+		//ã‚­ãƒ¼ã‚‚ã©ã‚‹
 		Binding keyBack;
 		keyBack.actionMap = PLAYER;
 		keyBack.actionType = BUTTON;
@@ -192,7 +192,7 @@ void InputAction::Init(InputSystem* system)
 		keyBack.deviceType = KEYBOARD;
 		Bind(CANCEL, keyBack);
 
-		//ƒpƒbƒh‚à‚Ç‚é
+		//ãƒ‘ãƒƒãƒ‰ã‚‚ã©ã‚‹
 		Binding conCancel;
 		conCancel.actionMap = PLAYER;
 		conCancel.actionType = BUTTON;
@@ -201,9 +201,9 @@ void InputAction::Init(InputSystem* system)
 		Bind(CANCEL, conCancel);
 	}
 
-	//UI‘I‘ğ‰¡
+	//UIé¸æŠæ¨ª
 	{
-		//ƒL[‰¡
+		//ã‚­ãƒ¼æ¨ª
 		Binding keyHorizontal;
 		keyHorizontal.actionMap = PLAYER;
 		keyHorizontal.actionType = AXIS;
@@ -211,7 +211,7 @@ void InputAction::Init(InputSystem* system)
 		keyHorizontal.deviceType = KEYBOARD;
 		Bind(SELECT_HORIZONTAL, keyHorizontal);
 
-		//ƒpƒbƒh‰¡
+		//ãƒ‘ãƒƒãƒ‰æ¨ª
 		Binding conHorizontal;
 		conHorizontal.actionMap = PLAYER;
 		conHorizontal.actionType = AXIS;
@@ -220,9 +220,9 @@ void InputAction::Init(InputSystem* system)
 		Bind(SELECT_HORIZONTAL, conHorizontal);
 	}
 
-	//UI‘I‘ğtate
+	//UIé¸æŠtate
 	{
-		//ƒL[c
+		//ã‚­ãƒ¼ç¸¦
 		Binding keyVertical;
 		keyVertical.actionMap = PLAYER;
 		keyVertical.actionType = AXIS;
@@ -230,7 +230,7 @@ void InputAction::Init(InputSystem* system)
 		keyVertical.deviceType = KEYBOARD;
 		Bind(SELECT_VERTICAL, keyVertical);
 
-		//ƒpƒbƒhc
+		//ãƒ‘ãƒƒãƒ‰ç¸¦
 		Binding conVertical;
 		conVertical.actionMap = PLAYER;
 		conVertical.actionType = AXIS;
@@ -239,9 +239,9 @@ void InputAction::Init(InputSystem* system)
 		Bind(SELECT_VERTICAL, conVertical);
 	}
 
-	//ƒIƒvƒVƒ‡ƒ“
+	//ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 	{
-		//ƒL[ƒIƒvƒVƒ‡ƒ“
+		//ã‚­ãƒ¼ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 		Binding keySwitchOption;
 		keySwitchOption.actionMap = PLAYER;
 		keySwitchOption.actionType = BUTTON;
@@ -250,7 +250,7 @@ void InputAction::Init(InputSystem* system)
 
 		Bind(SWITCH_OPTION, keySwitchOption);
 
-		//ƒpƒbƒhƒIƒvƒVƒ‡ƒ“
+		//ãƒ‘ãƒƒãƒ‰ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 		Binding conSwitchOption;
 		conSwitchOption.actionMap = PLAYER;
 		conSwitchOption.actionType = BUTTON;

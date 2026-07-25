@@ -1,8 +1,8 @@
 #pragma once
-#include <d3d11.h>  // DirectX11‚ğg‚¤‚½‚ß‚Ìƒwƒbƒ_[ƒtƒ@ƒCƒ‹
-#include <DirectXMath.h> // DirextX‚Ì”ŠwŠÖ˜A‚Ìƒwƒbƒ_[ƒtƒ@ƒCƒ‹
-#include <Xinput.h> //XInput‚ğg‚¤‚½‚ß‚Ìƒwƒbƒ_[ƒtƒ@ƒCƒ‹
-#pragma comment (lib, "xinput.lib") //XInput‚ğg‚¤‚½‚ß‚É•K—v
+#include <d3d11.h>  // DirectX11ã‚’ä½¿ã†ãŸã‚ã®ãƒ˜ãƒƒãƒ€ãƒ¼ãƒ•ã‚¡ã‚¤ãƒ«
+#include <DirectXMath.h> // DirextXã®æ•°å­¦é–¢é€£ã®ãƒ˜ãƒƒãƒ€ãƒ¼ãƒ•ã‚¡ã‚¤ãƒ«
+#include <Xinput.h> //XInputã‚’ä½¿ã†ãŸã‚ã®ãƒ˜ãƒƒãƒ€ãƒ¼ãƒ•ã‚¡ã‚¤ãƒ«
+#pragma comment (lib, "xinput.lib") //XInputã‚’ä½¿ã†ãŸã‚ã«å¿…è¦
 #include "Mapping.h"
 
 class IInputDevice

@@ -6,7 +6,7 @@ class KeyboardDevice : public IInputDevice
 {
 
 private:
-	//ƒL[“ü—Íî•ñ‚ğ•Û‘¶‚·‚é•Ï”
+	//ã‚­ãƒ¼å…¥åŠ›æƒ…å ±ã‚’ä¿å­˜ã™ã‚‹å¤‰æ•°
 	BYTE keyState[256];
 	BYTE keyState_old[256];
 public:

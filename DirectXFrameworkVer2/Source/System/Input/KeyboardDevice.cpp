@@ -9,13 +9,13 @@ void KeyboardDevice::EnterDevice()
 
 void KeyboardDevice::Update()
 {
-    //1フレーム前の入力を記録しておく
+    //1繝輔Ξ繝ｼ繝蜑阪�ｮ蜈･蜉帙ｒ險倬鹸縺励※縺翫￥
     for (int i = 0; i < 256; i++) 
     {
       keyState_old[i] = keyState[i];
     }
 
-    //キー入力を更新
+    //繧ｭ繝ｼ蜈･蜉帙ｒ譖ｴ譁ｰ
     BOOL hr = GetKeyboardState(keyState);
 }
 
@@ -55,7 +55,7 @@ bool KeyboardDevice::IsTriggered(const BindingType& code) const
 
 bool KeyboardDevice::IsPressed(const BindingType& code) const
 {
-    if (!std::holds_alternative<KeyCode>(code)) return false;   //型がkeycodeか判別
+    if (!std::holds_alternative<KeyCode>(code)) return false;   //蝙九′keycode縺句愛蛻･
 
     int vk = static_cast<int>(std::get<KeyCode>(code));
 

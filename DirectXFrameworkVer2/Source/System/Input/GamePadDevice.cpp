@@ -19,14 +19,14 @@ bool GamePadDevice::HasAnyInput() const
 {
     const XINPUT_GAMEPAD& pad = controllerState.Gamepad;
 
-    //ƒ{ƒ^ƒ“
+    //ãƒœã‚¿ãƒ³
     if (pad.wButtons != 0)
     {
         //std::cout << "PressdC" << std::endl;
         return true;
     }
 
-    //¶ƒXƒeƒBƒbƒN
+    //å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯
     if (abs(pad.sThumbLX) > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE ||
         abs(pad.sThumbLY) > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE)
     {
@@ -35,7 +35,7 @@ bool GamePadDevice::HasAnyInput() const
     }
 
 
-    //‰EƒXƒeƒBƒbƒN
+    //å³ã‚¹ãƒ†ã‚£ãƒƒã‚¯
     if (abs(pad.sThumbRX) > XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE ||
         abs(pad.sThumbRY) > XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE)
     {
@@ -44,7 +44,7 @@ bool GamePadDevice::HasAnyInput() const
     }
 
 
-    //ƒgƒŠƒK[
+    //ãƒˆãƒªã‚¬ãƒ¼
     if (pad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD ||
         pad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
     {
@@ -93,7 +93,7 @@ float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
 
     switch (analog)
     {
-        //ƒXƒeƒBƒbƒN
+        //ã‚¹ãƒ†ã‚£ãƒƒã‚¯
     case GamePadAnalogCode::XINPUT_LEFT_STICK_X:
         v = controllerState.Gamepad.sThumbLX;
 
@@ -115,7 +115,7 @@ float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
         dead = XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
         break;
 
-        //ƒgƒŠƒK[
+        //ãƒˆãƒªã‚¬ãƒ¼
     case GamePadAnalogCode::XINPUT_LEFT_TRIGGER:
         v = controllerState.Gamepad.bLeftTrigger;
         dead = XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
@@ -138,7 +138,7 @@ float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
     }
 
 
-    // ƒfƒbƒhƒ][ƒ“
+    // ãƒ‡ãƒƒãƒ‰ã‚¾ãƒ¼ãƒ³
     if (std::abs(v) < dead)
     {
         return 0.0f;
@@ -171,7 +171,7 @@ float GamePadDevice::GetAxis(const BindingType&  negativeCode, const BindingType
     float out = 0.0f;
 
    // std::vector<int>::iterator it = std::find(analogCodes.begin(), analogCodes.end(), negativeCode);
-    //Žæ“¾‚µ‚½negativeCode‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—ãŸnegativeCodeãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(negativeCode) && AnalogCodeProcess(negativeCode) < 0)
     {
         out -= abs(AnalogCodeProcess(negativeCode));
@@ -191,7 +191,7 @@ float GamePadDevice::GetAxis(const BindingType&  negativeCode, const BindingType
     }
 
 
-    //Žæ“¾‚µt‚½PotisitveCode‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—tãŸPotisitveCodeãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(positiveCode) && AnalogCodeProcess(negativeCode) > 0)
     {
 
@@ -222,7 +222,7 @@ DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const Bindin
 
     DirectX::XMFLOAT2 res = { 0.0f,0.0f };
 
-    //Žæ“¾‚µ‚½up‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—ãŸupãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(up))
     {
         std::cout << "Called" << std::endl;
@@ -239,7 +239,7 @@ DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const Bindin
             res.y += 1.0f;
         }
     }
-    //Žæ“¾‚µ‚½down‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—ãŸdownãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(down))
     {
         float v = abs(AnalogCodeProcess(down));
@@ -254,7 +254,7 @@ DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const Bindin
         }
     }
 
-    //Žæ“¾‚µ‚½left‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—ãŸleftãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(left))
     {
         float v = abs(AnalogCodeProcess(left));
@@ -269,7 +269,7 @@ DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const Bindin
         }
     }
 
-    //Žæ“¾‚µ‚½right‚ªƒAƒiƒƒO‚¾‚Á‚½Žž
+    //å–å¾—ã—ãŸrightãŒã‚¢ãƒŠãƒ­ã‚°ã ã£ãŸæ™‚
     if (IsAnalog(right))
     {
         float v = abs(AnalogCodeProcess(right));

@@ -7,7 +7,7 @@
 
 void InputSystem::Init()
 {
-	//ƒXƒgƒ‰ƒeƒWƒpƒ^[ƒ“‚ð“o˜^
+	//ã‚¹ãƒˆãƒ©ãƒ†ã‚¸ãƒ‘ã‚¿ãƒ¼ãƒ³ã‚’ç™»éŒ²
 	device[KEYBOARD] = std::make_unique<KeyboardDevice>();
 	device[GAME_PAD] = std::make_unique<GamePadDevice>();
 
@@ -21,12 +21,12 @@ void InputSystem::Update()
 
 	for (auto& [type, dev] : device)
 	{
-		dev->Update();	//‚»‚ê‚¼‚ê‚ÌƒfƒoƒCƒX‚Ì“ü—Íó‘Ô‚ðXV
+		dev->Update();	//ãã‚Œãžã‚Œã®ãƒ‡ãƒã‚¤ã‚¹ã®å…¥åŠ›çŠ¶æ…‹ã‚’æ›´æ–°
 	}
 
 	for (auto& [type, Idev] : device)
 	{
-		//“ü—Í‚ª‚ ‚Á‚½ƒfƒoƒCƒX‚ð‚VƒAƒNƒeƒBƒuƒfƒoƒCƒX‚É
+		//å…¥åŠ›ãŒã‚ã£ãŸãƒ‡ãƒã‚¤ã‚¹ã‚’ï¼—ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãƒ‡ãƒã‚¤ã‚¹ã«
 		if (Idev->HasAnyInput())
 		{
 			ChangeDevice(type);

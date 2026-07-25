@@ -18,8 +18,8 @@ enum class GamePadButton : unsigned short
     START = 0x0010,
     BACK = 0x0020,
 
-    LEFT_THUMB = 0x0040, // ¶ƒXƒeƒBƒbƒN‰Ÿ‚µ‚İ
-    RIGHT_THUMB = 0x0080, // ‰EƒXƒeƒBƒbƒN‰Ÿ‚µ‚İ
+    LEFT_THUMB = 0x0040, // å·¦ã‚¹ãƒ†ã‚£ãƒƒã‚¯æŠ¼ã—è¾¼ã¿
+    RIGHT_THUMB = 0x0080, // å³ã‚¹ãƒ†ã‚£ãƒƒã‚¯æŠ¼ã—è¾¼ã¿
 
     LEFT_SHOULDER = 0x0100, // LB
     RIGHT_SHOULDER = 0x0200, // RB
@@ -109,7 +109,7 @@ enum ActionType
 };
 enum  Action
 {
-    //ƒQ[ƒ€•”•ª‚ÌƒLƒƒƒ‰‘€ì
+    //ã‚²ãƒ¼ãƒ éƒ¨åˆ†ã®ã‚­ãƒ£ãƒ©æ“ä½œ
     MOVE,
     JUMP,
     SWITCH_CHARA,
@@ -121,12 +121,12 @@ enum  Action
     RETRY,
 
 
-    //UI‚Ì‘€ì
+    //UIã®æ“ä½œ
     CLOSE_OPTION,
-    DECIDE,             //ƒ^ƒCƒgƒ‹‚ÌŒˆ’è
-    CANCEL,             //–ß‚é
-    SELECT_VERTICAL,    //‰¡²‚Ì‘I‘ğ
-    SELECT_HORIZONTAL //‰¡²‚Ì‘I‘ğ
+    DECIDE,             //ã‚¿ã‚¤ãƒˆãƒ«ã®æ±ºå®š
+    CANCEL,             //æˆ»ã‚‹
+    SELECT_VERTICAL,    //æ¨ªè»¸ã®é¸æŠ
+    SELECT_HORIZONTAL //æ¨ªè»¸ã®é¸æŠ
 };
 
 
@@ -138,20 +138,20 @@ using BindingType = std::variant
 >;
 
 
-//Axis‚É‚Ç‚ÌƒL[‚ª‘Î‰‚·‚é‚©‚ÌƒoƒCƒ“ƒfƒBƒ“ƒO
+//Axisã«ã©ã®ã‚­ãƒ¼ãŒå¯¾å¿œã™ã‚‹ã‹ã®ãƒã‚¤ãƒ³ãƒ‡ã‚£ãƒ³ã‚°
 struct ButtonBinding
 {
     BindingType key;
 };
 
-//Axis‚É‚Ç‚ÌƒL[‚ª‘Î‰‚·‚é‚©‚ÌƒoƒCƒ“ƒfƒBƒ“ƒO
+//Axisã«ã©ã®ã‚­ãƒ¼ãŒå¯¾å¿œã™ã‚‹ã‹ã®ãƒã‚¤ãƒ³ãƒ‡ã‚£ãƒ³ã‚°
 struct AxisBinding
 {
     BindingType negative;	//X-
     BindingType positive;	//X+
 };
 
-//Vector2‚É‚Ç‚ÌƒL[‚ª‘Î‰‚·‚é‚©‚ÌƒoƒCƒ“ƒfƒBƒ“ƒO
+//Vector2ã«ã©ã®ã‚­ãƒ¼ãŒå¯¾å¿œã™ã‚‹ã‹ã®ãƒã‚¤ãƒ³ãƒ‡ã‚£ãƒ³ã‚°
 struct Vector2Binding
 {
     BindingType up;			//Y+
