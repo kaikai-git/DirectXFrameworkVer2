@@ -150,6 +150,10 @@
     <ClCompile Include="..\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
+    <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
+    <ClCompile Include="Source\System\Input\InputAction.cpp" />
+    <ClCompile Include="Source\System\Input\InputSystem.cpp" />
+    <ClCompile Include="Source\System\Input\KeyboardDevice.cpp" />
     <ClCompile Include="Source\System\Meta\Application.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
@@ -195,6 +199,14 @@
     <ClInclude Include="..\imgui\imstb_truetype.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
+    <ClInclude Include="Source\System\Input\GamePadDevice.h" />
+    <ClInclude Include="Source\System\Input\IAnalogInput.h" />
+    <ClInclude Include="Source\System\Input\IButtonInput.h" />
+    <ClInclude Include="Source\System\Input\IInputDevice.h" />
+    <ClInclude Include="Source\System\Input\InputAction.h" />
+    <ClInclude Include="Source\System\Input\InputSystem.h" />
+    <ClInclude Include="Source\System\Input\KeyboardDevice.h" />
+    <ClInclude Include="Source\System\Input\Mapping.h" />
     <ClInclude Include="Source\System\Meta\Application.h" />
     <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h" />

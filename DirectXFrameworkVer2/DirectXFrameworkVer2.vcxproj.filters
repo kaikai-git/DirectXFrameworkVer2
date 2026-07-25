@@ -211,6 +211,18 @@
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp">
       <Filter>System\Asset</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Input\GamePadDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\InputAction.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\InputSystem.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Window\WindowManager.h">
@@ -362,6 +374,30 @@
     </ClInclude>
     <ClInclude Include="Source\System\Asset\AssetRegistry.h">
       <Filter>System\Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\GamePadDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IInputDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\InputAction.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\InputSystem.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\KeyboardDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IAnalogInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IButtonInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\Mapping.h">
+      <Filter>System\Input</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
