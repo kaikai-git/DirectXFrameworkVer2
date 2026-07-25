@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-#include "AssetPath.h"
+#include "AssetRegistry.h"
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
@@ -88,15 +88,29 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 }
 
-void MeshRenderer::SetModel(std::string modelFile, std::string texDirectory)
+void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
 	////現在のキーを保存
-	currentModelKey = modelFile;
-	currentTexKey = texDirectory;
+	currentModelKey = modelKey;
+	currentTexKey = texKey;
 
+	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(currentModelKey);
+
+	if (modelPath.empty())
+	{
+		std::cerr
+			<< "Model not found: "
+			<< modelKey
+			<< std::endl;
+
+		return;
+	}
+
+	// モデルファイルが存在するフォルダを取得
+	const std::string textureDirectory =std::filesystem::path(modelPath).parent_path().generic_string();
 
 	//Meshをロード
-	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelMap[modelFile], modelTexMap[texDirectory]);
+	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelPath, textureDirectory);
 
 	auto a = staticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
@@ -163,7 +177,7 @@ void MeshRenderer::DebugComponent()
 	// モデル選択
 	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
 	{
-		for (auto const& [key, path] : modelMap)
+		for (auto const& [key, path] : AssetRegistry::GetInstance().GetModelMap())
 		{
 			bool isSelected = (currentModelKey == key);
 			if (ImGui::Selectable(key.c_str(), isSelected))

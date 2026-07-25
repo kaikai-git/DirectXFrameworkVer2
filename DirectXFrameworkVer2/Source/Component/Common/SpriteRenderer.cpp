@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-#include "AssetPath.h"
+#include "AssetRegistry.h"
 SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
@@ -15,7 +15,7 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 	currentSpriteKey = assetKey;
 
 	// マップから実際のパスを取得してロードする
-	std::string filePath = spriteMap[assetKey];
+	std::string filePath = AssetRegistry::GetInstance().GetSpritePath(assetKey);
 
 	if (filePath != "")
 	{
@@ -128,7 +128,7 @@ void SpriteRenderer::SetSprite(const std::string& spriteKey)
 	currentSpriteKey = spriteKey;
 
 	// マップから実際のパスを取得してロードする
-	std::string filePath = spriteMap[spriteKey];
+	std::string filePath = AssetRegistry::GetInstance().GetSpritePath(spriteKey);
 
 	mTexture = ResourseManager::LoadTexture(filePath);
 }
@@ -163,7 +163,7 @@ void SpriteRenderer::DebugComponent()
 
 	if (ImGui::BeginCombo("SpriteAll", currentSpriteKey.c_str()))
 	{
-		for (auto const& [key,path] : spriteMap)
+		for (auto const& [key,path] :AssetRegistry::GetInstance().GetSpriteMap())
 		{
 			std::string nowSelectSpriteKey = key;
 

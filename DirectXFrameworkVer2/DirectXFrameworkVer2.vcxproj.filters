@@ -80,6 +80,9 @@
     <Filter Include="Component\Player">
       <UniqueIdentifier>{55d9862a-d98e-4706-baee-2618d2b30aea}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Asset">
+      <UniqueIdentifier>{93de0ac3-6492-43da-8b57-9c68a161e4fc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
@@ -204,6 +207,9 @@
     </ClCompile>
     <ClCompile Include="PlayerMover.cpp">
       <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="AssetRegistry.cpp">
+      <Filter>System\Asset</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -339,9 +345,6 @@
     <ClInclude Include="Source\GameObject\Tag.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\AssetPath.h">
-      <Filter>System</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Scene\TestScene2.h">
       <Filter>Scene</Filter>
     </ClInclude>
@@ -356,6 +359,9 @@
     </ClInclude>
     <ClInclude Include="PlayerMover.h">
       <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="AssetRegistry.h">
+      <Filter>System\Asset</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

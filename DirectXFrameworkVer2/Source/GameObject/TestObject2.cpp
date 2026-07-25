@@ -1,9 +1,8 @@
-#include "TestObject2.h"
+﻿#include "TestObject2.h"
 #include "MeshRenderer.h"
 #include "TestComponent.h"
 #include "Transform.h"
 #include "SpriteRenderer.h"
-#include "AssetPath.h"
 TestObject2::TestObject2()
 {
 	layer = Layer::UI;

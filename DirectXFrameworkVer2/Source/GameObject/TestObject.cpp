@@ -1,8 +1,7 @@
-#include "TestObject.h"
+﻿#include "TestObject.h"
 #include "MeshRenderer.h"
 #include "TestComponent.h"
 #include "Transform.h"
-#include "AssetPath.h"
 
 TestObject::TestObject()
 {

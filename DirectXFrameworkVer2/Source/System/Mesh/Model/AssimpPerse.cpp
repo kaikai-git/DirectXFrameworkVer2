@@ -1,5 +1,5 @@
 ﻿#include "AssimpPerse.h"
-#include "AssetPath.h"
+#include "AssetRegistry.h"
 #include <iostream>
 #include <cassert>
 #pragma comment (lib,"assimp-vc143-mtd.lib")	//ライブラリをリンク
@@ -91,7 +91,7 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 			std::unique_ptr<Texture>texture;
 			texture = std::make_unique<Texture>();
 
-			if (texture->Load(spriteMap["Error"]))//エラー用の画像をロード
+			if (texture->Load(AssetRegistry::GetInstance().GetSpritePath("error")))//エラー用の画像をロード
 			{
 				if (!mTextures[m])mTextures[m] = std::make_unique<Texture::TextureType>();
 				mTextures[m]->diffuse = std::move(texture);

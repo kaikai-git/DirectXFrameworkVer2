@@ -4,10 +4,12 @@
 #include "Debugger.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
+#include "AssetRegistry.h"
 #include <chrono>
 
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
+    AssetRegistry::GetInstance().Initialize("assets");
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
     SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
 

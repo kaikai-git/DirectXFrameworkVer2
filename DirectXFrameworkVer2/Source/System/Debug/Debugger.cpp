@@ -98,7 +98,7 @@ void Debugger::BeginFrame()
 }
 
 /**
- * @brief フレームの開始時の時間を取得して
+ * @brief フレームの開始時の時間を伝える
  *
  */
 void Debugger::RecordFrameStart()

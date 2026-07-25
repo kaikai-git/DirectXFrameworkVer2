@@ -102,8 +102,8 @@
             "Active": true,
             "Components": [
                 {
-                    "ModelPass": "Cylinder",
-                    "TexPass": "Cylinder",
+                    "ModelPass": "cylinder",
+                    "TexPass": "cylinder",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -241,6 +241,19 @@
             "Name": "ooo",
             "Tag": 0,
             "Uuid": "ad94d757-6d0f66ed-98780afc-1c0a8018"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "SpritePass": "man",
+                    "Type": "SpriteRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Sprite",
+            "Tag": 0,
+            "Uuid": "3474ab90-e3ed73c5-25c10190-4d709405"
         }
     ]
 }
