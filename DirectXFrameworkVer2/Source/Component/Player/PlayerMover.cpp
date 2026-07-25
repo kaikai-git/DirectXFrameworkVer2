@@ -4,6 +4,7 @@
 #include "GameObject.h"
 #include "SoundManager.h"
 #include <cmath>
+#include <DebugInput.h>
 
 PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -21,6 +22,17 @@ void PlayerMover::Start()
 
 void PlayerMover::Update(float deltaTime)
 {
+    if (DebugInput::GetKeyTrigger(VK_V))
+    {
+        SceneManager::GetInstance().RequestChangeScene(TEST);
+    }
+
+    if (DebugInput::GetKeyTrigger(VK_B))
+    {
+        SceneManager::GetInstance().RequestChangeScene(TEST2);
+    }
+
+
     if (transform == nullptr)
     {
         return;

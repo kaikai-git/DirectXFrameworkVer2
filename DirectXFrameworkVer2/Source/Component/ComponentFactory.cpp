@@ -7,6 +7,7 @@
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "Player/PlayerMover.h"
+#include "TestComponent.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -19,5 +20,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
+    //{ "TestComponent",   [](GameObject* g) { return (Component*)g->AddComponent<TestComponent>(); } },
 
  };

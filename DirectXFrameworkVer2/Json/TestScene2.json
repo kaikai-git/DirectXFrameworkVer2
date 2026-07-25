@@ -1,0 +1,54 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Tag": 0,
+            "Uuid": "4bfd680d-1b1bbcd0-295d1e9e-26004686"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "MoveSpeed": 3.0,
+                    "Type": "PlayerMover"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Test",
+            "Tag": 0,
+            "Uuid": "7472c13a-7669081-54d1b43e-346cb907"
+        }
+    ]
+}

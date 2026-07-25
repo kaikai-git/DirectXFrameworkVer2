@@ -10,7 +10,9 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     AssetRegistry::GetInstance().Initialize("assets");
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
-    SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
+
+    SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定
+    //SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
     inputSystem.Init();
@@ -78,6 +80,11 @@ void Game::Draw()
 
     const float drawTimeMs = std::chrono::duration<float, std::milli>( std::chrono::steady_clock::now() - drawStart).count();   //Draw処理にかかった時間を取得
     Debugger::GetInstance().RecordDrawTime(drawTimeMs);      //Draw処理にかかった時間を送る
+}
+
+void Game::EndFrame()
+{
+    SceneManager::GetInstance().ApplyPendingSceneChange();  //シーン変更依頼があった時に処理する
 }
 
 Game::~Game()

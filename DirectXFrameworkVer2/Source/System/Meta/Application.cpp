@@ -113,6 +113,7 @@ void Application::MainLoop()
             {
                 game.Update();
                 game.Draw();
+                game.EndFrame();
 
                 fpsCounter++; // ゲーム処理を実行したら＋１する
                 oldCount = nowCount;
