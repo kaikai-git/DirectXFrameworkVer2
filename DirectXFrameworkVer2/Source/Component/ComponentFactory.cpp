@@ -10,6 +10,7 @@
 #include "Player/PlayerMover.h"
 #include "TestComponent.h"
 #include "EnemyMover.h"
+#include "EnemyAIController.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -24,4 +25,5 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
+    { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
  };

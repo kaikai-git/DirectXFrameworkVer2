@@ -148,7 +148,10 @@
     <ClCompile Include="..\imgui\imgui_draw.cpp" />
     <ClCompile Include="..\imgui\imgui_tables.cpp" />
     <ClCompile Include="..\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="ChaseState.cpp" />
+    <ClCompile Include="EnemyAIController.cpp" />
     <ClCompile Include="EnemyMover.cpp" />
+    <ClCompile Include="EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
@@ -203,7 +206,11 @@
     <ClInclude Include="..\imgui\imstb_rectpack.h" />
     <ClInclude Include="..\imgui\imstb_textedit.h" />
     <ClInclude Include="..\imgui\imstb_truetype.h" />
+    <ClInclude Include="ChaseState.h" />
+    <ClInclude Include="EnemyAIController.h" />
     <ClInclude Include="EnemyMover.h" />
+    <ClInclude Include="EnemyStateMachine.h" />
+    <ClInclude Include="IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />

@@ -86,7 +86,7 @@
     <Filter Include="System\Sound">
       <UniqueIdentifier>{ae5d2c9e-8ba6-4c4f-86c5-3fda97d26f0e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Component\AI">
+    <Filter Include="Component\Enemy">
       <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -245,7 +245,16 @@
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="EnemyMover.cpp">
-      <Filter>Component\AI</Filter>
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="ChaseState.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyAIController.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyStateMachine.cpp">
+      <Filter>Component\Enemy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -439,7 +448,19 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="EnemyMover.h">
-      <Filter>Component\AI</Filter>
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="IEnemyState.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="ChaseState.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyAIController.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyStateMachine.h">
+      <Filter>Component\Enemy</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
