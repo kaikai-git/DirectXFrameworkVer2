@@ -25,7 +25,7 @@ void FirstPersonCamera::Start()
 		playerTransform = player->GetComponent<Transform>();
 		if (playerTransform && transform->GetParent() != playerTransform)
 		{
-			transform->SetParent(playerTransform);
+			transform->SetParent(playerTransform,false);
 		}
 	}
 
