@@ -142,6 +142,9 @@
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Common\Transform.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -188,6 +191,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp">
@@ -306,6 +312,9 @@
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Common\Transform.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
@@ -355,6 +364,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\Utility.h">

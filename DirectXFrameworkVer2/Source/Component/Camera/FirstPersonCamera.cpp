@@ -19,7 +19,7 @@ void FirstPersonCamera::Start()
 	}
 
 	//プレイヤーオブジェクトを探し、そのゲームオブジェクトの子オブジェクトにする
-	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
+	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");	//オブジェクト名で検索するの良くないかも
 	if (player)
 	{
 		playerTransform = player->GetComponent<Transform>();

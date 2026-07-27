@@ -176,7 +176,9 @@
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
+    <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp" />
     <ClCompile Include="Source\System\Image\stb_image.cpp" />
     <ClCompile Include="Source\Component\TestComponent.cpp" />
     <ClCompile Include="Source\GameObject\TestObject.cpp" />
@@ -237,7 +239,9 @@
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
+    <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
     <ClInclude Include="Source\System\Image\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Component\TestComponent.h" />

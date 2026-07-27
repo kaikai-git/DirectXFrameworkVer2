@@ -216,7 +216,8 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 	(
 		fileName.c_str(),
 		aiProcess_ConvertToLeftHanded |	//左手座標系に変換する
-		aiProcess_Triangulate			//三角形化する
+		aiProcess_Triangulate |			//三角形化する
+		aiProcess_PreTransformVertices	// StaticMeshとして扱うため、FBXのノード階層にある位置・回転・スケールを各メッシュの頂点へ焼き込む
 	);
 
 	if (pScene == nullptr)

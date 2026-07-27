@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <d3d11.h>
+#include <memory>
 
 #include <wrl/client.h>	//ComPtrの定義を含むヘッダファイル
 
