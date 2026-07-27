@@ -86,6 +86,9 @@
     <Filter Include="System\Sound">
       <UniqueIdentifier>{ae5d2c9e-8ba6-4c4f-86c5-3fda97d26f0e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\AI">
+      <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
@@ -240,6 +243,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundManager.cpp">
       <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyMover.cpp">
+      <Filter>Component\AI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -431,6 +437,9 @@
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundManager.h">
       <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyMover.h">
+      <Filter>Component\AI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
