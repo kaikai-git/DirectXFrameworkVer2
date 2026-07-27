@@ -84,7 +84,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -99,7 +99,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -113,7 +113,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -131,7 +131,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)..\imgui;$(ProjectDir)..\imguizmo;$(ProjectDir)..\imgui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -148,14 +148,23 @@
     <ClCompile Include="..\imgui\imgui_draw.cpp" />
     <ClCompile Include="..\imgui\imgui_tables.cpp" />
     <ClCompile Include="..\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="AssetRegistry.cpp" />
-    <ClCompile Include="PlayerMover.cpp" />
+    <ClCompile Include="ChaseState.cpp" />
+    <ClCompile Include="EnemyAIController.cpp" />
+    <ClCompile Include="EnemyMover.cpp" />
+    <ClCompile Include="EnemyStateMachine.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
+    <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
+    <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
+    <ClCompile Include="Source\System\Input\InputAction.cpp" />
+    <ClCompile Include="Source\System\Input\InputSystem.cpp" />
+    <ClCompile Include="Source\System\Input\KeyboardDevice.cpp" />
     <ClCompile Include="Source\System\Meta\Application.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
+    <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
@@ -171,7 +180,9 @@
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
+    <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp" />
     <ClCompile Include="Source\System\Image\stb_image.cpp" />
     <ClCompile Include="Source\Component\TestComponent.cpp" />
     <ClCompile Include="Source\GameObject\TestObject.cpp" />
@@ -181,6 +192,8 @@
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp" />
+    <ClCompile Include="Source\System\Sound\sound.cpp" />
+    <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -193,14 +206,28 @@
     <ClInclude Include="..\imgui\imstb_rectpack.h" />
     <ClInclude Include="..\imgui\imstb_textedit.h" />
     <ClInclude Include="..\imgui\imstb_truetype.h" />
-    <ClInclude Include="AssetRegistry.h" />
-    <ClInclude Include="PlayerMover.h" />
+    <ClInclude Include="ChaseState.h" />
+    <ClInclude Include="EnemyAIController.h" />
+    <ClInclude Include="EnemyMover.h" />
+    <ClInclude Include="EnemyStateMachine.h" />
+    <ClInclude Include="IEnemyState.h" />
+    <ClInclude Include="Source\Component\Player\PlayerMover.h" />
+    <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
+    <ClInclude Include="Source\System\Input\GamePadDevice.h" />
+    <ClInclude Include="Source\System\Input\IAnalogInput.h" />
+    <ClInclude Include="Source\System\Input\IButtonInput.h" />
+    <ClInclude Include="Source\System\Input\IInputDevice.h" />
+    <ClInclude Include="Source\System\Input\InputAction.h" />
+    <ClInclude Include="Source\System\Input\InputSystem.h" />
+    <ClInclude Include="Source\System\Input\KeyboardDevice.h" />
+    <ClInclude Include="Source\System\Input\Mapping.h" />
     <ClInclude Include="Source\System\Meta\Application.h" />
     <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera2.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
+    <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
@@ -221,7 +248,9 @@
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
+    <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
     <ClInclude Include="Source\System\Image\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Component\TestComponent.h" />
@@ -233,6 +262,8 @@
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
+    <ClInclude Include="Source\System\Sound\sound.h" />
+    <ClInclude Include="Source\System\Sound\SoundManager.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
   </ItemGroup>
   <ItemGroup>

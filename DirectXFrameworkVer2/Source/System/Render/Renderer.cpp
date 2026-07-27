@@ -109,7 +109,7 @@ HRESULT Renderer::InitDevice()
 	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateDisable); //深度無効ステート
 	if (FAILED(hr)) return hr;
 
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateDisable, NULL);				//レイヤーで描画順決めたいから深度オフ
+	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);		//
 
 	// サンプラーステート設定
 	D3D11_SAMPLER_DESC smpDesc{};
@@ -326,6 +326,8 @@ void Renderer::DrawStart()
 
 	//描画先のキャンパスと使用する深度バッファを指定する
 	m_pDeviceContext->OMSetRenderTargets(1, &m_pRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
+	// 3D描画の前後関係を深度バッファで判定する
+	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);
 	//描画先キャンパスを塗りつぶし
 	m_pDeviceContext->ClearRenderTargetView(m_pRenderTargetView, clearColor);
 	//深度バッファをリセットする

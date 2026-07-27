@@ -1,0 +1,257 @@
+﻿#include "InputAction.h"
+#include "InputSystem.h"
+#include <iostream>
+#include <SimpleMath.h>
+
+ std::unordered_map<Action, std::vector<InputAction::Binding>> InputAction::m_bindings;
+ InputSystem*  InputAction::inputSystem = nullptr;
+ ActionMap InputAction::currentActionMap = PLAYER;
+
+void InputAction::Init(InputSystem* system)
+{
+	inputSystem = system;
+
+
+	//Binding keyjump;
+	//keyjump.actionMap = PLAYER;
+	//keyjump.actionType = BUTTON;
+	//keyjump.bindingValue = ButtonBinding{ VK_SPACE };
+	//keyjump.deviceType = KEYBOARD;
+	//Bind(JUMP, keyjump);
+
+
+	//Binding contjump;
+	//contjump.actionMap = PLAYER;
+	//contjump.actionType = BUTTON;
+	//contjump.bindingValue = ButtonBinding{ XINPUT_A };
+	//contjump.deviceType = GAME_PAD;
+	//Bind(JUMP, contjump);
+
+
+
+	/*Binding conMove;
+	conMove.actionMap = PLAYER;
+	conMove.actionType = VECTOR2;
+	conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_RIGHT_TRIGGER,GamePadAnalogCode::XINPUT_LEFT_TRIGGER ,GamePadAnalogCode::XINPUT_LEFT_STICK_X };
+	conMove.deviceType = GAME_PAD;
+	Bind(MOVE, conMove);*/
+	
+	
+	//移動
+	{
+		//キー移動
+		Binding keyMove;
+		keyMove.actionMap = PLAYER;
+		keyMove.actionType = VECTOR2;
+		keyMove.bindingValue = Vector2Binding{ KeyCode::W ,KeyCode::S,KeyCode::A,KeyCode::D};
+		keyMove.deviceType = KEYBOARD;
+		Bind(MOVE, keyMove);
+
+		////ゲームパッド移動
+		Binding conMove;
+		conMove.actionMap = PLAYER;
+		conMove.actionType = VECTOR2;
+		conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_LEFT_STICK_X ,GamePadAnalogCode::XINPUT_LEFT_STICK_X };
+
+		//conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_X , GamePadAnalogCode::XINPUT_LEFT_STICK_X, GamePadAnalogCode::XINPUT_LEFT_STICK_Y , GamePadAnalogCode::XINPUT_LEFT_STICK_Y };
+		conMove.deviceType = GAME_PAD;
+		Bind(MOVE, conMove);
+	}
+
+	// 一人称カメラの視点操作
+	{
+		Binding keyLook;
+		keyLook.actionMap = PLAYER;
+		keyLook.actionType = VECTOR2;
+		keyLook.bindingValue = Vector2Binding
+		{
+			KeyCode::UP_KEY,
+			KeyCode::DOWN_KEY,
+			KeyCode::LEFT_KEY,
+			KeyCode::RIGHT_KEY
+		};
+		keyLook.deviceType = KEYBOARD;
+		Bind(LOOK, keyLook);
+
+		Binding conLook;
+		conLook.actionMap = PLAYER;
+		conLook.actionType = VECTOR2;
+		conLook.bindingValue = Vector2Binding
+		{
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_X,
+			GamePadAnalogCode::XINPUT_RIGHT_STICK_X
+		};
+		conLook.deviceType = GAME_PAD;
+		Bind(LOOK, conLook);
+	}
+	
+	//しゃがみ
+	{
+		//キーしゃがみ
+		Binding keySquat;
+		keySquat.actionMap = PLAYER;
+		keySquat.actionType = BUTTON;
+		keySquat.bindingValue = ButtonBinding{ KeyCode::C};
+		keySquat.deviceType = KEYBOARD;
+		Bind(SQUAT, keySquat);
+
+		//パッドしゃがみ
+		Binding conSquat;
+		conSquat.actionMap = PLAYER;
+		conSquat.actionType = BUTTON;
+		conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
+		conSquat.deviceType = GAME_PAD;
+		Bind(SQUAT, conSquat);
+	}
+
+	//Binding conMove;
+	//conMove.actionMap = PLAYER;
+	//conMove.actionType = VALUE;
+	//conMove.bindingValue = AxisBinding{ XINPUT_B,XINPUT_LEFT_STICK_X };
+	//conMove.deviceType = GAME_PAD;
+	//Bind(MOVE, conMove);
+
+	/*Binding conMove;
+	conMove.actionMap = PLAYER;
+	conMove.actionType = VALUE;
+	keyjump.bindingValue = AxisBinding{ XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER };
+	conMove.deviceType = GAME_PAD;
+	Bind(MOVE, conMove);*/
+
+
+}
+void InputAction::Bind(Action action, const Binding& binding)
+{
+	m_bindings[action].push_back(binding);
+}
+
+bool InputAction::Pressed(Action action)
+{
+	auto it = m_bindings.find(action);
+	if (it == m_bindings.end())return false;
+
+	for (const Binding& b : it->second)
+	{
+		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+
+		if (!device) continue;
+		if (b.actionMap != currentActionMap)continue;
+		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
+		if (b.actionType != BUTTON) continue;
+
+		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
+		if (device->IsPressed(button->key))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool InputAction::Triggered(Action action)
+{
+	auto it = m_bindings.find(action);
+	if (it == m_bindings.end())return false;
+
+	for (const Binding& b : it->second)
+	{
+		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+
+		if (!device) continue;
+		if (b.actionMap != currentActionMap)continue;
+		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
+		if (b.actionType != BUTTON) continue;
+
+		if(auto button = std::get_if<ButtonBinding>(&b.bindingValue))
+		if (device->IsTriggered(button->key))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool InputAction::Released(Action action)
+{
+	auto it = m_bindings.find(action);
+	if (it == m_bindings.end())return false;
+
+	for (const Binding& b : it->second)
+	{
+		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+
+		if (!device) continue;
+		if (b.actionMap != currentActionMap)continue;
+		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
+		if (b.actionType != BUTTON) continue;
+
+		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
+		if (device->IsReleased(button->key))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+float InputAction::GetAxis(Action action)
+{
+	auto it = m_bindings.find(action);
+	if (it == m_bindings.end())return false;
+
+	for (const Binding& b : it->second)
+	{
+		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+
+		if (!device) continue;
+		if (b.actionMap != currentActionMap)continue;
+		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
+		if (b.actionType != AXIS) continue;
+
+		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
+		{
+			return device->GetAxis(button->negative, button->positive);
+
+		}
+
+	}
+
+	return 0.0f;
+}
+
+DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
+{
+	DirectX::XMFLOAT2 out = DirectX::XMFLOAT2(0, 0);
+	auto it = m_bindings.find(action);
+	if (it == m_bindings.end())return out;
+
+	for (const Binding& b : it->second)
+	{
+		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+
+		if (!device) continue;
+		if (b.actionMap != currentActionMap)continue;
+		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
+		if (b.actionType != VECTOR2) continue;
+
+		if (auto button = std::get_if<Vector2Binding>(&b.bindingValue))
+		{
+			return device->GetVector2(button->up, button->down, button->left, button->right);
+
+		}
+		return out;
+	}
+
+	return out;
+}
+
+void InputAction::ChangeActionMap(ActionMap _actionMap)
+{
+	currentActionMap = _actionMap;
+}
+

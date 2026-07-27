@@ -83,6 +83,12 @@
     <Filter Include="System\Asset">
       <UniqueIdentifier>{93de0ac3-6492-43da-8b57-9c68a161e4fc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Sound">
+      <UniqueIdentifier>{ae5d2c9e-8ba6-4c4f-86c5-3fda97d26f0e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\Enemy">
+      <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
@@ -139,6 +145,9 @@
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Common\Transform.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -146,6 +155,9 @@
       <Filter>GameObject\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp">
+      <Filter>Component\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Source\GameObject\TestObject.cpp">
@@ -184,6 +196,9 @@
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
@@ -205,11 +220,41 @@
     <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
       <Filter>System\ImGuizmo</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerMover.cpp">
+    <ClCompile Include="Source\Component\Player\PlayerMover.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
-    <ClCompile Include="AssetRegistry.cpp">
+    <ClCompile Include="Source\System\Asset\AssetRegistry.cpp">
       <Filter>System\Asset</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\GamePadDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\InputAction.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\InputSystem.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\sound.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundManager.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyMover.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="ChaseState.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyAIController.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyStateMachine.cpp">
+      <Filter>Component\Enemy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -282,6 +327,9 @@
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Common\Transform.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
@@ -289,6 +337,9 @@
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Camera\CameraComponent.h">
+      <Filter>Component\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\TestComponent.h">
@@ -330,6 +381,9 @@
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\Utility.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
@@ -357,11 +411,56 @@
     <ClInclude Include="..\imguizmo\ImGuizmo.h">
       <Filter>System\ImGuizmo</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerMover.h">
+    <ClInclude Include="Source\Component\Player\PlayerMover.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
-    <ClInclude Include="AssetRegistry.h">
+    <ClInclude Include="Source\System\Asset\AssetRegistry.h">
       <Filter>System\Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\GamePadDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IInputDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\InputAction.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\InputSystem.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\KeyboardDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IAnalogInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\IButtonInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\Mapping.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\sound.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundManager.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyMover.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="IEnemyState.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="ChaseState.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyAIController.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyStateMachine.h">
+      <Filter>Component\Enemy</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

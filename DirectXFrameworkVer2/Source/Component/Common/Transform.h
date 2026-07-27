@@ -73,7 +73,12 @@ public:
     Transform(GameObject* owner, const int& updateOrder = 1);
 
     void SetLocalPosition();
-    Matrix &GetWolrdMatrix(){ return worldMatrix; }
+    const Matrix& GetWorldMatrix();
+    Matrix& GetWolrdMatrix()
+    {
+        GetWorldMatrix();
+        return worldMatrix;
+    }
     void DebugComponent()override;
 };
 

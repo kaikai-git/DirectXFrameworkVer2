@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-#include "AssetRegistry.h"
+#include "Asset/AssetRegistry.h"
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)

@@ -4,21 +4,29 @@
 #include "Debugger.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
-#include "AssetRegistry.h"
+#include "Asset/AssetRegistry.h"
 #include <chrono>
-
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     AssetRegistry::GetInstance().Initialize("assets");
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
-    SceneManager::GetInstance().RequestChangeScene(TEST);          //シーンの指定
+
+    SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定
+    SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
+    inputSystem.Init();
+
     windowManagers = _windowManagers;
 }
 
 void Game::Update()
 {
+    //入力更新
+    DebugInput::Update();       //デバッグ用簡易入力
+    inputSystem.Update();
+
+
     const auto frameStart = std::chrono::steady_clock::now();
 
     //前回のUpdate開始から今回のUpdate開始までの経過時間
@@ -34,7 +42,6 @@ void Game::Update()
 
     const auto updateStart = std::chrono::steady_clock::now();
 
-    DebugInput::Update();
     SceneManager::GetInstance().GetCurrentScene()->Update(deltaTime);
 
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
@@ -75,7 +82,14 @@ void Game::Draw()
     Debugger::GetInstance().RecordDrawTime(drawTimeMs);      //Draw処理にかかった時間を送る
 }
 
+void Game::EndFrame()
+{
+    SceneManager::GetInstance().ApplyPendingSceneChange();  //シーン変更依頼があった時に処理する
+}
+
 Game::~Game()
 {
 	DebugInput::Release();
+    inputSystem.Uninit();
+
 }

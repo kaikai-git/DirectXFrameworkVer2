@@ -10,32 +10,77 @@ SceneManager::~SceneManager()
 {
 }
 
+/**
+ * @brief シーン遷移依頼を行う
+ *依頼のみでフレームの最後でシーンの解放する
+ * @param newScene
+ */
 void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
 {
-	//nextScene = newScene;
-    if (currentSceneObj)
+    // 同じシーンがすでに予約されている
+    if (hasPendingSceneChange && pendingScene == newScene)
     {
-        currentSceneObj.reset();    // メモリ解放 + nullptr
+        return;
     }
 
-    //シーンの生成
-            //新しいシーンの初期化
-    switch (newScene)
+    // ここでは削除・生成を行わず、変更先だけを保存する
+    pendingScene = newScene;
+    hasPendingSceneChange = true;
+}
+
+/**
+ * @brief 予約していたシーンに遷移する
+ * 解放済みメモリにアクセスしないようにフレームの最後に処理をする
+ */
+void SceneManager::ApplyPendingSceneChange()
+{
+    if (!hasPendingSceneChange)
     {
-        case TEST:
-            currentSceneObj = std::make_unique<TestScene>();
-
-            break;
-
-        case TEST2:
-            currentSceneObj = std::make_unique<TestScene2>();
-
-            break;
+        return;
     }
 
-    currentScene = newScene;
+    // 予約されたシーン名を保存
+    const SCENE_NAME nextSceneName =pendingScene;
+
+    //予約を解除する
+    hasPendingSceneChange = false;
+
+    // 新しいシーンを生成
+    std::unique_ptr<Scene> nextScene =CreateScene(nextSceneName);
+
+    if (nextScene == nullptr)
+    {
+        return;
+    }
+
+    // EndFrameから呼ばれるため、
+    // ここで古いシーンを破棄しても安全
+    currentSceneObj.reset();
+
+    // 新しいシーンへ所有権を移す
+    currentSceneObj = std::move(nextScene);
+    currentScene = nextSceneName;
+
+    // 新しいシーンを初期化
     currentSceneObj->Init(windowManagers);
 }
+
+std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
+{
+    switch (sceneName)
+    {
+    case TEST:
+        return std::make_unique<TestScene>();
+
+    case TEST2:
+        return std::make_unique<TestScene2>();
+
+    default:
+        return nullptr;
+    }
+}
+
+
 
 Scene* SceneManager::GetCurrentScene()
 {

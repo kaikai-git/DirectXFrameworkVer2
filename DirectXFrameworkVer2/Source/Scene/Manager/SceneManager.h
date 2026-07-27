@@ -9,14 +9,16 @@ enum SCENE_NAME
 class SceneManager
 {
 private:
-	SCENE_NAME currentScene;
-
-
 	SceneManager();
 	~SceneManager();
 
 	std::unique_ptr<Scene> currentSceneObj;   // 通常シーン
 	std::vector<WindowManager*> windowManagers;
+	std::unique_ptr<Scene> CreateScene(SCENE_NAME sceneName);
+
+	SCENE_NAME currentScene = TEST;		// 現在のシーン
+	SCENE_NAME pendingScene = TEST;		// 次に変更するシーン
+	bool hasPendingSceneChange = false;	// シーン変更が予約されているか
 
 public:
 	SceneManager(const SceneManager&) = delete;
@@ -28,7 +30,10 @@ public:
 		return instance;
 	}
 
-	void RequestChangeScene(const SCENE_NAME& newScene);
+	void RequestChangeScene(const SCENE_NAME& newScene);	//シーン遷移を予約する
+	void ApplyPendingSceneChange();							//フレームの最後に予約したシーンに遷移する
+
+
 	Scene* GetCurrentScene();	//現在のシーンを取得
 	void SetWindowManager(std::vector<WindowManager*> _windowManagers) { windowManagers = _windowManagers; }
 };

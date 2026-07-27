@@ -18,6 +18,8 @@ public:
 	template<typename T>
 	void Create(const std::vector<T>&indices)
 	{
+		indexBuffer.Reset();
+
 		//型のサイズをチェックしてフォーマットを決める。
 		//intなら32
 		if (sizeof(T) == sizeof(unsigned int))

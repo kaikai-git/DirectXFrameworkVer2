@@ -1,6 +1,7 @@
-#include "TestComponent.h"
+﻿#include "TestComponent.h"
 #include "TestObject.h"
 #include "DebugInput.h"
+#include "SceneManager.h"
 TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -9,12 +10,17 @@ TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
 
 void TestComponent::Update(float deltaTime)
 {
-	/*if (DebugInput::GetKeyTrigger(VK_A))
+	if (DebugInput::GetKeyTrigger(VK_V))
 	{
-		GameObject::Instantiate<TestObject>();
+		SceneManager::GetInstance().RequestChangeScene(TEST);
 	}
 
 	if (DebugInput::GetKeyTrigger(VK_B))
+	{
+		SceneManager::GetInstance().RequestChangeScene(TEST2);
+	}
+
+	/*if (DebugInput::GetKeyTrigger(VK_B))
 	{
 		mOwner->Destroy();
 	}*/

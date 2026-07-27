@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <vector>
 #include <wrl/client.h>		//Comptrに必要
+#include <cstring>
 #include "Renderer.h"
 
 using Microsoft::WRL::ComPtr;
@@ -17,6 +18,8 @@ public:
 
 	void Create(const std::vector<T>& vertices)
 	{
+		vertexBuffer.Reset();
+
 		//デバイス取得
 		ID3D11Device* device = nullptr;
 		device = Renderer::GetDevice();
@@ -50,5 +53,28 @@ public:
 			&stride,						//1頂点のサイズ
 			&offset							//先頭開始位置(0バイト目)
 		);
+	}
+
+	/**
+	 * @brief 動的頂点バッファの内容を更新する
+	 * @param vertices バッファへ転送する頂点配列
+	 */
+	void Update(const std::vector<T>& vertices)
+	{
+		if (!vertexBuffer || vertices.empty()) return;
+
+		D3D11_MAPPED_SUBRESOURCE mapped{};
+		ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
+		const HRESULT result = deviceContext->Map(
+			vertexBuffer.Get(),
+			0,
+			D3D11_MAP_WRITE_DISCARD,
+			0,
+			&mapped
+		);
+		if (FAILED(result)) return;
+
+		memcpy(mapped.pData, vertices.data(), sizeof(T) * vertices.size());
+		deviceContext->Unmap(vertexBuffer.Get(), 0);
 	}
 };

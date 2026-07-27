@@ -5,6 +5,7 @@
 #include <string>
 #include "Texture.h"
 #include "StaticMesh.h"
+#include "SkeletalMesh.h"
 
 
 
@@ -14,6 +15,7 @@ class ResourseManager
 private:
 	static std::map<std::string, std::shared_ptr<Texture>>mTextureCashe;
     static std::map<std::string, std::shared_ptr<StaticMesh>>mStaticMeshCashe;
+    static std::map<std::string, std::shared_ptr<SkeletalMesh>>mSkeletalMeshCashe;
 
 public:
 	static std::shared_ptr<Texture> LoadTexture(const std::string& path)
@@ -43,6 +45,27 @@ public:
         mesh->Load(path, textureDirectory);
 
         mStaticMeshCashe[path] = mesh;
+        return mesh;
+    }
+
+    /**
+     * @brief スケルタルメッシュを読み込み、パス単位でキャッシュする
+     * @param path モデルファイルのパス
+     * @param textureDirectory 外部テクスチャを検索するディレクトリ
+     * @return 読み込んだスケルタルメッシュ。失敗時はnullptr
+     */
+    static std::shared_ptr<SkeletalMesh> LoadSkeletalMesh(
+        const std::string& path,
+        const std::string& textureDirectory
+    )
+    {
+        auto it = mSkeletalMeshCashe.find(path);
+        if (it != mSkeletalMeshCashe.end()) return it->second;
+
+        auto mesh = std::make_shared<SkeletalMesh>();
+        if (!mesh->Load(path, textureDirectory)) return nullptr;
+
+        mSkeletalMeshCashe[path] = mesh;
         return mesh;
     }
 

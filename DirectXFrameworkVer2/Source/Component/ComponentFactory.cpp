@@ -2,9 +2,15 @@
 #include "Transform.h"
 #include "SpriteRenderer.h"
 #include "MeshRenderer.h"
+#include "SkeletalMeshRenderer.h"
 #include "CameraComponent.h"
+#include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
+#include "Player/PlayerMover.h"
+#include "TestComponent.h"
+#include "EnemyMover.h"
+#include "EnemyAIController.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -13,7 +19,11 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "Transform",      [](GameObject* g) { return (Component*)g->AddComponent<Transform>(); } },
     { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
     { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
+    { "SkeletalMeshRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SkeletalMeshRenderer>(); } },
     { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
+    { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
-
+    { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
+    { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
+    { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
  };

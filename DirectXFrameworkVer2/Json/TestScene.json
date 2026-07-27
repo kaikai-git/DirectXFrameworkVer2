@@ -4,22 +4,29 @@
             "Active": true,
             "Components": [
                 {
-                    "ParentUUID": "",
+                    "InvertY": false,
+                    "LookSpeed": 120.0,
+                    "MaxPitch": 89.0,
+                    "MinPitch": -89.0,
+                    "Type": "FirstPersonCamera"
+                },
+                {
+                    "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
-                        "x": -4.099999904632568,
-                        "y": 0.0,
-                        "z": -33.599998474121094
-                    },
-                    "Rotation": {
-                        "w": 1.0,
                         "x": 0.0,
                         "y": 0.0,
                         "z": 0.0
                     },
+                    "Rotation": {
+                        "w": 0.999609649181366,
+                        "x": 0.02793833613395691,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
                     "Scale": {
-                        "x": 1.0,
+                        "x": 0.9999995231628418,
                         "y": 1.0,
-                        "z": 1.0
+                        "z": 0.9999995231628418
                     },
                     "Type": "Transform"
                 },
@@ -75,19 +82,19 @@
                 {
                     "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "x": 29.64349937438965,
+                        "y": -21.73560333251953,
+                        "z": 9.0
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": -0.0,
-                        "y": 0.0,
-                        "z": -0.0
+                        "w": -0.6494482159614563,
+                        "x": 1.3664622766640377e-09,
+                        "y": 5.081917997529217e-09,
+                        "z": 0.7604057788848877
                     },
                     "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
+                        "x": 1.0000014305114746,
+                        "y": 1.0000014305114746,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -254,6 +261,119 @@
             "Name": "Sprite",
             "Tag": 0,
             "Uuid": "3474ab90-e3ed73c5-25c10190-4d709405"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 114.58702087402344,
+                        "y": 0.0,
+                        "z": -52.59712219238281
+                    },
+                    "Rotation": {
+                        "w": 0.9999997615814209,
+                        "x": 0.0,
+                        "y": 0.0006847672630101442,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "MoveSpeed": 30.0,
+                    "Type": "PlayerMover"
+                },
+                {
+                    "SpritePass": "woman",
+                    "Type": "SpriteRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Player",
+            "Tag": 0,
+            "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -19.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Stage",
+            "Tag": 0,
+            "Uuid": "76b54c2a-17a57a36-29f697d8-cf9f9eaa"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "BagMan_Attack",
+                    "Loop": true,
+                    "ModelPass": "BagMan_Mesh_Tpose",
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 140.3329315185547,
+                        "y": -7.8470001220703125,
+                        "z": 11.2379732131958
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "EnemyMover",
+                    "WalkSpeed": 8.0
+                },
+                null
+            ],
+            "Layer": 1,
+            "Name": "Enemy",
+            "Tag": 0,
+            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
         }
     ]
 }
