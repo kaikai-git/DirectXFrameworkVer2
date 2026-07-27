@@ -1,9 +1,9 @@
 ﻿#include "EnemyStateMachine.h"
 #include "ChaseState.h"
 
-void EnemyStateMachine::Initialize()
+void EnemyStateMachine::Initialize(EnemyAIContext* newContext)
 {
-	RegisterStates();
+	RegisterStates(newContext);
     ChangeState(initState);
 }
 
@@ -39,9 +39,13 @@ void EnemyStateMachine::ChangeState(EnemyStateType nextStateType)
     currentState->EnterState();
 }
 
-void EnemyStateMachine::RegisterStates()
+/**
+ * @brief 敵が遷移するステートを登録する
+ *
+ */
+void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 {
     states.clear();
 
-    states.emplace(EnemyStateType::Chase,std::make_unique<ChaseState>());
+    states.emplace(EnemyStateType::Chase,std::make_unique<ChaseState>(newContext));
 }

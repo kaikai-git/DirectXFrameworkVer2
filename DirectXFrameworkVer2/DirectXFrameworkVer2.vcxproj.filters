@@ -256,6 +256,9 @@
     <ClCompile Include="EnemyStateMachine.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="EnemyAIBlackBoard.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Window\WindowManager.h">
@@ -460,6 +463,12 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="EnemyStateMachine.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyAIContext.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyAIBlackBoard.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
   </ItemGroup>

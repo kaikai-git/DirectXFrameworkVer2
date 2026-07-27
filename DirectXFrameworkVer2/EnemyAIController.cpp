@@ -9,7 +9,10 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 
 void EnemyAIController::Start()
 {
-	enemyStateMachine.Initialize();
+	enemyAIContext.stateMachine = &enemyStateMachine;
+	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
+
+	enemyStateMachine.Initialize(&enemyAIContext);
 }
 
 void EnemyAIController::Update(float deltaTime)
@@ -30,5 +33,5 @@ nlohmann::json EnemyAIController::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;
 
-	return nlohmann::json();
+	return compJson;
 }

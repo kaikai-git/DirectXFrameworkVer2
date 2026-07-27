@@ -1,11 +1,14 @@
 ﻿#pragma once
 #include "Component.h"
 #include "EnemyStateMachine.h"
+#include "EnemyAIBlackBoard.h"
 
 class EnemyAIController :public Component
 {
 private:
 	EnemyStateMachine enemyStateMachine;
+	EnemyAIBlackBoard enemyAIBlackBoard;
+	EnemyAIContext enemyAIContext;
 
 public:
 	EnemyAIController(GameObject* owner, const int& updateOrder = 1);

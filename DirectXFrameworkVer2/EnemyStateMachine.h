@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include "IEnemyState.h"
 #include <memory>
+#include "EnemyAIContext.h"
 
  enum EnemyStateType
 {
@@ -12,7 +13,7 @@ class EnemyStateMachine
 {
 public:
     //void Initialize(EnemyAIContext* context);
-    void Initialize();
+    void Initialize(EnemyAIContext* newContext);
 
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
@@ -20,7 +21,7 @@ public:
 private:
     EnemyStateType initState = Chase;
 
-    void RegisterStates();
+    void RegisterStates(EnemyAIContext* newContext);
 
     //EnemyAIContext* context = nullptr;
 
