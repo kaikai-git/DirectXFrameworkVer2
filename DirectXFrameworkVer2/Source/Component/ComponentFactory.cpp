@@ -9,8 +9,8 @@
 #include "BoxCollider.h"
 #include "Player/PlayerMover.h"
 #include "TestComponent.h"
-#include "EnemyMover.h"
-#include "EnemyAIController.h"
+#include "Enemy/EnemyMover.h"
+#include "Enemy/EnemyAIController.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
