@@ -1,7 +1,7 @@
 ﻿#include "EnemyStateMachine.h"
 #include "ChaseState.h"
 
-void EnemyStateMachine::Initialize(EnemyAIContext* newContext)
+void EnemyStateMachine::Init(EnemyAIContext* newContext)
 {
 	RegisterStates(newContext);
     ChangeState(initState);

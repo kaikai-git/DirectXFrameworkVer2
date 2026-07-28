@@ -2,7 +2,12 @@
 #include "Component.h"
 #include "EnemyStateMachine.h"
 #include "EnemyAIBlackBoard.h"
+#include "EnemyAIContext.h"
 
+/**
+ * @brief 敵AI全体の起動・更新を担当し、
+ * Blackboard・Context・StateMachine・各種Componentを接続する司令塔となるComponent
+ */
 class EnemyAIController :public Component
 {
 private:

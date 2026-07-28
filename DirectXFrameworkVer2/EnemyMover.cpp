@@ -17,7 +17,8 @@ void EnemyMover::Start()
 
 void EnemyMover::Update(float deltaTime)
 {
-	Move(deltaTime);
+	//Move(deltaTime);
+	UpdateMoveDestination(deltaTime);
 }
 
 void EnemyMover::Move(float deltaTime)
@@ -26,6 +27,50 @@ void EnemyMover::Move(float deltaTime)
 	Vector3 pos = transform->GetLocalPosition();
 	pos.x += enemyWalkSpeed * deltaTime;
 	transform->SetLocalPosition(pos);
+}
+
+/**
+ * @brief 目的地を指定する
+ *
+ * @param gameObject 目的地
+ */
+void EnemyMover::SetDestination(GameObject* gameObject)
+{
+	destinationPos = gameObject? gameObject->GetComponent<Transform>(): nullptr;
+}
+
+/**
+ * @brief 目的地に向かう
+ *
+ */
+void EnemyMover::UpdateMoveDestination(float deltaTime)
+{
+	if (!transform || !destinationPos)
+	{
+		return;
+	}
+
+	const Vector3 currentPos = transform->GetLocalPosition();
+	Vector3 toDestination = destinationPos->GetLocalPosition() - currentPos;
+	const float distance = toDestination.Length();
+
+	//距離が十分小さいなら到着したとみなす
+	if (distance <= 0.001f)
+	{
+		return;
+	}
+
+	const float moveDistance = enemyWalkSpeed * deltaTime;
+
+	//目的地を通りすぎるなら目的地に直接置く
+	if (moveDistance >= distance)
+	{
+		transform->SetLocalPosition(destinationPos->GetLocalPosition());
+		return;
+	}
+
+	toDestination.Normalize();
+	transform->SetLocalPosition(currentPos + toDestination * moveDistance);
 }
 
 void EnemyMover::DebugComponent()

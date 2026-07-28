@@ -1,5 +1,6 @@
 ﻿#include "EnemyAIController.h"
-
+#include "GameObject.h"
+#include "EnemyMover.h"
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -11,8 +12,10 @@ void EnemyAIController::Start()
 {
 	enemyAIContext.stateMachine = &enemyStateMachine;
 	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
+	enemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
 
-	enemyStateMachine.Initialize(&enemyAIContext);
+	enemyAIBlackBoard.Init();
+	enemyStateMachine.Init(&enemyAIContext);
 }
 
 void EnemyAIController::Update(float deltaTime)

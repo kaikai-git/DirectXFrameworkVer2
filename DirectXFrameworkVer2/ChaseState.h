@@ -7,11 +7,16 @@
  */
 class ChaseState :public IEnemyState
 {
+public:
+
 	explicit ChaseState(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;
 	void ExitState()override;
+
+private:
+
 	EnemyAIContext* context = nullptr;
 };
 
