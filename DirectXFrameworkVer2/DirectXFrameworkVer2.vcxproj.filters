@@ -89,6 +89,9 @@
     <Filter Include="System\Sound">
       <UniqueIdentifier>{ae5d2c9e-8ba6-4c4f-86c5-3fda97d26f0e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Navigation">
+      <UniqueIdentifier>{5e560f55-ee60-49f4-8e7d-4dd928290b91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Component\Enemy">
       <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
     </Filter>
@@ -109,6 +112,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\System\Navigation\NavigationMeshSource.cpp">
+      <Filter>System\Navigation</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -333,6 +339,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\System\Navigation\NavigationMeshSource.h">
+      <Filter>System\Navigation</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClInclude>
