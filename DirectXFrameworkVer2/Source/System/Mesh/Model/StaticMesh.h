@@ -17,22 +17,22 @@ private:
 public:
 	void Load(std::string fileName, std::string textureDirectory = "");
 
-	const std::vector<MATERIAL>& GetMaterials()
+	const std::vector<MATERIAL>& GetMaterials()const
 	{
 		return mMaterials;
 	}
 
-	const std::vector<SUBSET>& GetSubsets()
+	const std::vector<SUBSET>& GetSubsets()const
 	{
 		return mSubsets;
 	}
 
-	const std::vector<std::string>& GetTextureNames()
+	const std::vector<std::string>& GetTextureNames()const
 	{
 		return mTextureNames;
 	}
 
-	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures()
+	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures()const
 	{
 		return mTextures;
 	}
