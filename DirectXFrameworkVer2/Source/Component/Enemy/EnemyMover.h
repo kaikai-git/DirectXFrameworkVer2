@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
+#include <SimpleMath.h>
+#include <vector>
 
 class Transform;
 
@@ -24,8 +26,20 @@ private:
 	Transform* transform = nullptr;
 	void Move(float deltaTime);
 	void UpdateMoveDestination(float deltaTime);
+	void UpdateNavigationPath(float deltaTime);
+	void FollowNavigationPath(float deltaTime);
 
 	Transform* destinationPos = nullptr;
-	
+	std::vector<DirectX::SimpleMath::Vector3> navigationPath;
+	std::size_t currentWaypointIndex = 0;
+	DirectX::SimpleMath::Vector3 lastPathDestination =
+		DirectX::SimpleMath::Vector3::Zero;
+	float pathRecalculationTimer = 0.0f;
+	float pathRecalculationInterval = 0.5f;
+	float pathDestinationMoveThreshold = 1.0f;
+	float waypointArrivalDistance = 0.25f;
+	bool hasNavigationPath = false;
+	bool hasReportedPathResult = false;
+	bool hasReportedMovement = false;
 };
 

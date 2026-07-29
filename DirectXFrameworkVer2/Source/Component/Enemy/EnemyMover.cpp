@@ -1,6 +1,8 @@
 ﻿#include "EnemyMover.h"
 #include "GameObject.h"
 #include "Transform.h"
+#include "Navigation/NavigationSystem.h"
+#include <iostream>
 
 
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
@@ -17,8 +19,8 @@ void EnemyMover::Start()
 
 void EnemyMover::Update(float deltaTime)
 {
-	//Move(deltaTime);
-	UpdateMoveDestination(deltaTime);
+	UpdateNavigationPath(deltaTime);
+	FollowNavigationPath(deltaTime);
 }
 
 void EnemyMover::Move(float deltaTime)
@@ -37,6 +39,125 @@ void EnemyMover::Move(float deltaTime)
 void EnemyMover::SetDestination(GameObject* gameObject)
 {
 	destinationPos = gameObject? gameObject->GetComponent<Transform>(): nullptr;
+	navigationPath.clear();
+	currentWaypointIndex = 0;
+	pathRecalculationTimer = 0.0f;
+	hasNavigationPath = false;
+	hasReportedPathResult = false;
+	hasReportedMovement = false;
+}
+
+void EnemyMover::UpdateNavigationPath(float deltaTime)
+{
+	if (!transform || !destinationPos)
+	{
+		return;
+	}
+
+	pathRecalculationTimer -= deltaTime;
+	const Vector3 targetPosition = destinationPos->GetLocalPosition();
+	const bool targetMoved =
+		(targetPosition - lastPathDestination).LengthSquared() >=
+		pathDestinationMoveThreshold * pathDestinationMoveThreshold;
+
+	if (pathRecalculationTimer > 0.0f && !targetMoved && hasNavigationPath)
+	{
+		return;
+	}
+
+	std::vector<Vector3> newPath;
+	hasNavigationPath = NavigationSystem::GetInstance().FindPath(
+		transform->GetLocalPosition(),
+		targetPosition,
+		newPath);
+
+	if (hasNavigationPath)
+	{
+		navigationPath = std::move(newPath);
+		currentWaypointIndex = navigationPath.size() > 1 ? 1 : 0;
+	}
+	else
+	{
+		navigationPath.clear();
+		currentWaypointIndex = 0;
+	}
+
+	lastPathDestination = targetPosition;
+	pathRecalculationTimer = pathRecalculationInterval;
+
+	if (!hasReportedPathResult)
+	{
+		std::cout
+			<< "[Navigation] Enemy path: "
+			<< (hasNavigationPath ? "Found" : "Not Found")
+			<< ", Waypoints: " << navigationPath.size()
+			<< std::endl;
+		if (!hasNavigationPath)
+		{
+			std::cout
+				<< "[Navigation] Query error: "
+				<< NavigationSystem::GetInstance().GetLastQueryError()
+				<< std::endl;
+		}
+		hasReportedPathResult = true;
+	}
+}
+
+void EnemyMover::FollowNavigationPath(float deltaTime)
+{
+	if (!transform || !hasNavigationPath || currentWaypointIndex >= navigationPath.size())
+	{
+		return;
+	}
+
+	Vector3 currentPosition = transform->GetLocalPosition();
+
+	while (currentWaypointIndex < navigationPath.size())
+	{
+		const Vector3 toWaypoint = navigationPath[currentWaypointIndex] - currentPosition;
+		if (toWaypoint.LengthSquared() >
+			waypointArrivalDistance * waypointArrivalDistance)
+		{
+			break;
+		}
+		++currentWaypointIndex;
+	}
+
+	if (currentWaypointIndex >= navigationPath.size())
+	{
+		return;
+	}
+
+	Vector3 toWaypoint = navigationPath[currentWaypointIndex] - currentPosition;
+	const float distance = toWaypoint.Length();
+	if (distance <= 0.0001f)
+	{
+		return;
+	}
+
+	const float moveDistance = enemyWalkSpeed * deltaTime;
+	if (moveDistance >= distance)
+	{
+		transform->SetLocalPosition(navigationPath[currentWaypointIndex]);
+		++currentWaypointIndex;
+		return;
+	}
+
+	toWaypoint /= distance;
+	const Vector3 nextPosition = currentPosition + toWaypoint * moveDistance;
+	transform->SetLocalPosition(nextPosition);
+
+	if (!hasReportedMovement)
+	{
+		std::cout
+			<< "[Navigation] Enemy movement started: ("
+			<< currentPosition.x << ", " << currentPosition.y << ", " << currentPosition.z
+			<< ") -> ("
+			<< nextPosition.x << ", " << nextPosition.y << ", " << nextPosition.z
+			<< ')'
+			<< std::endl;
+		hasReportedMovement = true;
+	}
 }
 
 /**
@@ -76,6 +197,14 @@ void EnemyMover::UpdateMoveDestination(float deltaTime)
 void EnemyMover::DebugComponent()
 {
 	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat(
+		"Path Recalculation Interval",
+		&pathRecalculationInterval,
+		0.05f,
+		0.05f,
+		5.0f);
+	ImGui::Text("Navigation Path: %s", hasNavigationPath ? "Found" : "Not Found");
+	ImGui::Text("Waypoints: %zu", navigationPath.size());
 
 }
 
