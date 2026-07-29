@@ -115,6 +115,9 @@
     <ClCompile Include="Source\System\Navigation\NavigationMeshSource.cpp">
       <Filter>System\Navigation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Navigation\NavigationSystem.cpp">
+      <Filter>System\Navigation</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -340,6 +343,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Navigation\NavigationMeshSource.h">
+      <Filter>System\Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Navigation\NavigationSystem.h">
       <Filter>System\Navigation</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">

@@ -126,6 +126,9 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\assimp\5.2.5\lib;$(ProjectDir)ThirdParty\directxtk\lib\x64\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)ThirdParty\assimp\5.2.5\bin\assimp-vc143-mtd.dll" "$(TargetDir)assimp-vc143-mtd.dll"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -145,6 +148,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Navigation\NavigationMeshSource.cpp" />
+    <ClCompile Include="Source\System\Navigation\NavigationSystem.cpp" />
     <ClCompile Include="Test.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
@@ -223,6 +227,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Navigation\NavigationMeshSource.h" />
+    <ClInclude Include="Source\System\Navigation\NavigationSystem.h" />
     <ClInclude Include="Test.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
