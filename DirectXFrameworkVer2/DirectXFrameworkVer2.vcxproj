@@ -72,7 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -207,7 +207,7 @@
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp" />
-    <ClCompile Include="Source\System\Image\stb_image.cpp" />
+    <ClCompile Include="Source\System\Image\StbImageImplementation.cpp" />
     <ClCompile Include="Source\Component\TestComponent.cpp" />
     <ClCompile Include="Source\GameObject\TestObject.cpp" />
     <ClCompile Include="Source\GameObject\TestObject2.cpp" />
@@ -289,7 +289,7 @@
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
-    <ClInclude Include="Source\System\Image\stb_image.h" />
+    <ClInclude Include="ThirdParty\stb\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Component\TestComponent.h" />
     <ClInclude Include="Source\GameObject\TestObject.h" />

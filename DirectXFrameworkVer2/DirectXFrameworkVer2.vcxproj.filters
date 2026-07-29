@@ -104,6 +104,9 @@
     <Filter Include="ThirdParty\RecastNavigation\Detour">
       <UniqueIdentifier>{253d75c6-0e56-4470-9d7d-d89ddf65b1b0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\stb">
+      <UniqueIdentifier>{f78bb822-a3f7-411f-bc67-b0e5d3b9da61}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
@@ -250,7 +253,7 @@
     <ClCompile Include="Source\System\Image\ResourseManager.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Image\stb_image.cpp">
+    <ClCompile Include="Source\System\Image\StbImageImplementation.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Meta\Application.cpp">
@@ -462,8 +465,8 @@
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Image\stb_image.h">
-      <Filter>System\Image</Filter>
+    <ClInclude Include="ThirdParty\stb\stb_image.h">
+      <Filter>ThirdParty\stb</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Image\ResourseManager.h">
       <Filter>System\Image</Filter>
