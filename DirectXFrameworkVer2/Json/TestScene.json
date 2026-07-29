@@ -303,15 +303,15 @@
             "Active": true,
             "Components": [
                 {
-                    "ModelPass": "Shagekijyou",
-                    "TexPass": "Shagekijyou",
+                    "ModelPass": "nav_test",
+                    "TexPass": "nav_test",
                     "Type": "MeshRenderer"
                 },
                 {
                     "ParentUUID": "",
                     "Position": {
                         "x": 0.0,
-                        "y": -19.0,
+                        "y": 0.0,
                         "z": 0.0
                     },
                     "Rotation": {
