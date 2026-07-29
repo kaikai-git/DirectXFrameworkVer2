@@ -70,6 +70,11 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LibraryPath>C:\assimp\5.2.5\lib;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);C:\directxtk\lib\x64\Debug;$(LibraryPath)</LibraryPath>
     <IncludePath>C:\assimp\5.2.5\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;$(IncludePath);</IncludePath>
@@ -140,6 +145,24 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMesh.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshBuilder.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshQuery.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNode.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\Recast.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAlloc.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastArea.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAssert.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastContour.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastFilter.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastLayers.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMesh.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMeshDetail.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRasterization.cpp" />
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRegion.cpp" />
     <ClCompile Include="..\imguizmo\ImGuizmo.cpp" />
     <ClCompile Include="..\imgui\backends\imgui_impl_dx11.cpp" />
     <ClCompile Include="..\imgui\backends\imgui_impl_win32.cpp" />
@@ -198,6 +221,18 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourMath.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMesh.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshBuilder.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshQuery.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNode.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourStatus.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\Recast.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAlloc.h" />
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAssert.h" />
     <ClInclude Include="..\imguizmo\ImGuizmo.h" />
     <ClInclude Include="..\imgui\backends\imgui_impl_dx11.h" />
     <ClInclude Include="..\imgui\backends\imgui_impl_win32.h" />

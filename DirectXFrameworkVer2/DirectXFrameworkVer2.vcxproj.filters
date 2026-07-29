@@ -89,8 +89,74 @@
     <Filter Include="Component\Enemy">
       <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty">
+      <UniqueIdentifier>{e714067c-6444-41ce-9aba-b5137866e1c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation">
+      <UniqueIdentifier>{8768ba6e-2287-4b6e-91c4-20859a3b916f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation\Recast">
+      <UniqueIdentifier>{82ca2faa-b7f4-4380-b31e-e0429f5a51ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation\Detour">
+      <UniqueIdentifier>{253d75c6-0e56-4470-9d7d-d89ddf65b1b0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMesh.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshBuilder.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshQuery.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNode.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\Recast.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAlloc.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastArea.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAssert.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastContour.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastFilter.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastLayers.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMesh.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMeshDetail.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRasterization.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRegion.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
@@ -261,6 +327,42 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourMath.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMesh.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshBuilder.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshQuery.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNode.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourStatus.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\Recast.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAlloc.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAssert.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Window\WindowManager.h">
       <Filter>System\Window</Filter>
     </ClInclude>
