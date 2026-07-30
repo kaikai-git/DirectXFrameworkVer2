@@ -234,9 +234,62 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
-    std::cout << "Heightfield build succeeded" << std::endl;
+    //Heightfieldをフィルタリング
+    {
+        // 乗り越え可能な低い障害物を処理する
+        rcFilterLowHangingWalkableObstacles(&context, config.walkableClimb, *heightfield);
 
-    rcFreeHeightField(heightfield); //解放して狩猟
+        // 落差が大きすぎる崖際を歩行不可にする
+        rcFilterLedgeSpans(&context, config.walkableHeight, config.walkableClimb, *heightfield);
+
+        //  頭上の空間が足りない場所を歩行不可にする
+        rcFilterWalkableLowHeightSpans(&context, config.walkableHeight, *heightfield);
+    }
+
+    //Compact Heightfieldを確保
+    rcCompactHeightfield* compactHeightfield = rcAllocCompactHeightfield();
+
+    if (!compactHeightfield)
+    {
+        rcFreeHeightField(heightfield);
+        return false;
+    }
+
+   //Compact Heightfieldを生成
+    if (!rcBuildCompactHeightfield(
+        &context,
+        config.walkableHeight,
+        config.walkableClimb,
+        *heightfield,
+        *compactHeightfield))
+    {
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        rcFreeHeightField(heightfield);
+        return false;
+    }
+    //Compact Heightfieldを生成後は元のHeightField削除
+    rcFreeHeightField(heightfield);
+    heightfield = nullptr;
+
+    //壁からエージェント半径分離す
+    if (!rcErodeWalkableArea
+    (
+        &context,
+        config.walkableRadius,
+        *compactHeightfield
+    ))
+    {
+        rcFreeCompactHeightfield(compactHeightfield);
+        return false;
+    }
+
+    //成功ログする
+    std::cout << "Compact heightfield build succeeded" << std::endl;
+
+    std::cout << "Compact span count: " << compactHeightfield->spanCount << std::endl;
+
+    rcFreeCompactHeightfield(compactHeightfield);
 
     return true;
 }
