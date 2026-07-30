@@ -1,6 +1,7 @@
 ﻿#include "NavigationSystem.h"
 #include "StaticMesh.h"
 #include "Recast.h"
+#include <cmath>
 #include <limits>
 #include <iostream>
 /**
@@ -247,6 +248,8 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     }
 
     //Compact Heightfieldを確保
+    //CompactHeightField　Recastでナビメッシュを生成する途中に使われる、キャラクターが通れる空間だけを効率よくまとめたデータ
+    //HeightFieldとの違い：rcRasterizeTrianglesによって作られるrcHeightfieldは、三角形モデルをボクセル化し、各マスに「物体が存在する高さ」を記録している
     rcCompactHeightfield* compactHeightfield = rcAllocCompactHeightfield();
 
     if (!compactHeightfield)
@@ -289,7 +292,85 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     std::cout << "Compact span count: " << compactHeightfield->spanCount << std::endl;
 
+    //DistanceFieldを生成する
+    //Distance Field:CompactHeightFieldの各歩行可能地点が、歩行可能領域の境界からどれくらい離れているか
+
+    if (!rcBuildDistanceField(&context, *compactHeightfield))
+    {
+        std::cerr << "Failed to build distance field" << std::endl;
+
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+    std::cout << "Distance field build succeeded." << std::endl;
+
+    //Regionを生成する
+    //Region:つながっている歩行可能セルを領域単位へまとめたもの
+    //小さすぎる領域はconfig.minRegionAreaによって削除され、近接した小領域はconfig.mergeRegionAreaによって統合される
+    if (!rcBuildRegions(
+        &context,
+        *compactHeightfield,
+        config.borderSize,
+        config.minRegionArea,
+        config.mergeRegionArea
+    ))
+    {
+        std::cerr << "Failed to build regions." << std::endl;
+
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+    std::cout << "Region build succeeded." << std::endl;
+
+    //ContourSetを確保する
+    //ContourSetとは、Recastでナビメッシュを生成する途中に使われる、歩行可能な各Regionの外周を、頂点と線で表したデータの集合
+    rcContourSet* contourSet = rcAllocContourSet();
+    if (!contourSet)
+    {
+        std::cerr << "Failed to allocate contour set" << std::endl;
+
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+
+    //ContourSetを生成する
+    if (!rcBuildContours(
+        &context,
+        *compactHeightfield,
+        config.maxSimplificationError,
+        config.maxEdgeLen,
+        *contourSet))
+    {
+        std::cerr
+            << "Failed to build contours."
+            << std::endl;
+
+        rcFreeContourSet(contourSet);
+        rcFreeCompactHeightfield(
+            compactHeightfield);
+
+        return false;
+    }
+    //生成したら輪郭数を表示する
+    std::cout
+        << "Contour build succeeded."
+        << std::endl;
+
+    std::cout
+        << "Contour count: "
+        << contourSet->nconts
+        << std::endl;
+
+    // 現段階ではこの関数の外で使用しないため解放する。
+    // 次工程でPolyMeshを生成するときは、生成完了後まで保持する。
+    rcFreeContourSet(contourSet);
+    contourSet = nullptr;
+
     rcFreeCompactHeightfield(compactHeightfield);
+    compactHeightfield = nullptr;
 
     return true;
 }
