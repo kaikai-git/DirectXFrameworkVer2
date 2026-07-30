@@ -1,0 +1,51 @@
+﻿#include "EnemyStateMachine.h"
+#include "ChaseState.h"
+
+void EnemyStateMachine::Init(EnemyAIContext* newContext)
+{
+	RegisterStates(newContext);
+    ChangeState(initState);
+}
+
+void EnemyStateMachine::Update(float deltaTime)
+{
+    currentState->UpdateState(deltaTime);
+}
+
+/**
+ * @brief 登録されているステートの中から次に遷移するステートを指定する
+ *
+ * @param nextStateType　遷移するステートのenum
+ */
+void EnemyStateMachine::ChangeState(EnemyStateType nextStateType)
+{
+    const auto iterator = states.find(nextStateType);
+
+    //nextstateに対応するStateが登録されていなければ処理返す
+    if (iterator == states.end())
+    {
+        return;
+    }
+
+    IEnemyState* nextState = iterator->second.get();
+
+    //現在と同じステートの場合は処理しない
+    if (currentState == nextState)
+    {
+        return;
+    }
+
+    currentState = nextState;
+    currentState->EnterState();
+}
+
+/**
+ * @brief 敵が遷移するステートを登録する
+ *
+ */
+void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
+{
+    states.clear();
+
+    states.emplace(EnemyStateType::Chase,std::make_unique<ChaseState>(newContext));
+}

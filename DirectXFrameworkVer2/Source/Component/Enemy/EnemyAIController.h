@@ -1,0 +1,28 @@
+﻿#pragma once
+#include "Component.h"
+#include "EnemyStateMachine.h"
+#include "EnemyAIBlackBoard.h"
+#include "EnemyAIContext.h"
+
+/**
+ * @brief 敵AI全体の起動・更新を担当し、
+ * Blackboard・Context・StateMachine・各種Componentを接続する司令塔となるComponent
+ */
+class EnemyAIController :public Component
+{
+private:
+	EnemyStateMachine enemyStateMachine;
+	EnemyAIBlackBoard enemyAIBlackBoard;
+	EnemyAIContext enemyAIContext;
+
+public:
+	EnemyAIController(GameObject* owner, const int& updateOrder = 1);
+	void Start()override;
+	void Update(float deltaTime)override;
+
+	void DebugComponent()override;
+	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
+	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
+
+};
+

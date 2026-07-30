@@ -25,7 +25,7 @@
     <Filter Include="Component">
       <UniqueIdentifier>{9e5e7759-2d23-41e1-81dc-bdeb62d1fdd5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="System\Imgui">
+    <Filter Include="ThirdParty\ImGui">
       <UniqueIdentifier>{ed12b1c4-e33f-4652-8e17-b2732df1a102}</UniqueIdentifier>
     </Filter>
     <Filter Include="System\Debug">
@@ -70,8 +70,11 @@
     <Filter Include="Component\Common\Collider">
       <UniqueIdentifier>{bac8b11d-462c-4436-aa3f-a809a6f7ebc9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="System\ImGuizmo">
+    <Filter Include="ThirdParty\ImGuizmo">
       <UniqueIdentifier>{afdab47e-0943-4f0d-9995-3ef8dc92e07c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\ImGui\Backends">
+      <UniqueIdentifier>{264d5d2f-f23e-4efe-82ef-e2454609eefb}</UniqueIdentifier>
     </Filter>
     <Filter Include="Shader">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
@@ -89,8 +92,77 @@
     <Filter Include="Component\Enemy">
       <UniqueIdentifier>{de630d33-0192-4803-b641-14f79339bbd1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty">
+      <UniqueIdentifier>{e714067c-6444-41ce-9aba-b5137866e1c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation">
+      <UniqueIdentifier>{8768ba6e-2287-4b6e-91c4-20859a3b916f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation\Recast">
+      <UniqueIdentifier>{82ca2faa-b7f4-4380-b31e-e0429f5a51ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\RecastNavigation\Detour">
+      <UniqueIdentifier>{253d75c6-0e56-4470-9d7d-d89ddf65b1b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\stb">
+      <UniqueIdentifier>{f78bb822-a3f7-411f-bc67-b0e5d3b9da61}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMesh.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshBuilder.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNavMeshQuery.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourNode.cpp">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\Recast.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAlloc.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastArea.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastAssert.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastContour.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastFilter.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastLayers.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMesh.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastMeshDetail.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRasterization.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\RecastNavigation\Recast\Source\RecastRegion.cpp">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Window\WindowManager.cpp">
       <Filter>System\Window</Filter>
     </ClCompile>
@@ -100,26 +172,26 @@
     <ClCompile Include="Source\Scene\Base\Scene.cpp">
       <Filter>Scene\Base</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\imgui.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\imgui.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\imgui_demo.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\imgui_demo.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\imgui_draw.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\imgui_draw.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\imgui_tables.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\imgui_tables.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\imgui_widgets.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\imgui_widgets.cpp">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\backends\imgui_impl_dx11.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\backends\imgui_impl_dx11.cpp">
+      <Filter>ThirdParty\ImGui\Backends</Filter>
     </ClCompile>
-    <ClCompile Include="..\imgui\backends\imgui_impl_win32.cpp">
-      <Filter>System\Imgui</Filter>
+    <ClCompile Include="ThirdParty\ImGui\backends\imgui_impl_win32.cpp">
+      <Filter>ThirdParty\ImGui\Backends</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\Debugger.cpp">
       <Filter>System\Debug</Filter>
@@ -181,7 +253,7 @@
     <ClCompile Include="Source\System\Image\ResourseManager.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Image\stb_image.cpp">
+    <ClCompile Include="Source\System\Image\StbImageImplementation.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Meta\Application.cpp">
@@ -217,8 +289,8 @@
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
-    <ClCompile Include="..\imguizmo\ImGuizmo.cpp">
-      <Filter>System\ImGuizmo</Filter>
+    <ClCompile Include="ThirdParty\ImGuizmo\ImGuizmo.cpp">
+      <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp">
       <Filter>Component\Player</Filter>
@@ -244,20 +316,59 @@
     <ClCompile Include="Source\System\Sound\SoundManager.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyMover.cpp">
+    <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="ChaseState.cpp">
+    <ClCompile Include="Source\Component\Enemy\ChaseState.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyAIController.cpp">
+    <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyStateMachine.cpp">
+    <ClCompile Include="Source\Component\Enemy\EnemyStateMachine.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourMath.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMesh.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshBuilder.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNavMeshQuery.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourNode.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourStatus.h">
+      <Filter>ThirdParty\RecastNavigation\Detour</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\Recast.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAlloc.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\RecastNavigation\Recast\Include\RecastAssert.h">
+      <Filter>ThirdParty\RecastNavigation\Recast</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Window\WindowManager.h">
       <Filter>System\Window</Filter>
     </ClInclude>
@@ -270,29 +381,29 @@
     <ClInclude Include="Source\Scene\Base\Scene.h">
       <Filter>Scene\Base</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imconfig.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imconfig.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imgui.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imgui.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imgui_internal.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imgui_internal.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imstb_rectpack.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imstb_rectpack.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imstb_textedit.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imstb_textedit.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\imstb_truetype.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\imstb_truetype.h">
+      <Filter>ThirdParty\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\backends\imgui_impl_dx11.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\backends\imgui_impl_dx11.h">
+      <Filter>ThirdParty\ImGui\Backends</Filter>
     </ClInclude>
-    <ClInclude Include="..\imgui\backends\imgui_impl_win32.h">
-      <Filter>System\Imgui</Filter>
+    <ClInclude Include="ThirdParty\ImGui\backends\imgui_impl_win32.h">
+      <Filter>ThirdParty\ImGui\Backends</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\Debugger.h">
       <Filter>System\Debug</Filter>
@@ -354,8 +465,8 @@
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Image\stb_image.h">
-      <Filter>System\Image</Filter>
+    <ClInclude Include="ThirdParty\stb\stb_image.h">
+      <Filter>ThirdParty\stb</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Image\ResourseManager.h">
       <Filter>System\Image</Filter>
@@ -408,8 +519,8 @@
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
-    <ClInclude Include="..\imguizmo\ImGuizmo.h">
-      <Filter>System\ImGuizmo</Filter>
+    <ClInclude Include="ThirdParty\ImGuizmo\ImGuizmo.h">
+      <Filter>ThirdParty\ImGuizmo</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerMover.h">
       <Filter>Component\Player</Filter>
@@ -447,19 +558,25 @@
     <ClInclude Include="Source\System\Sound\SoundManager.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyMover.h">
+    <ClInclude Include="Source\Component\Enemy\EnemyMover.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="IEnemyState.h">
+    <ClInclude Include="Source\Component\Enemy\IEnemyState.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="ChaseState.h">
+    <ClInclude Include="Source\Component\Enemy\ChaseState.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyAIController.h">
+    <ClInclude Include="Source\Component\Enemy\EnemyAIController.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyStateMachine.h">
+    <ClInclude Include="Source\Component\Enemy\EnemyStateMachine.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAIContext.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
   </ItemGroup>

@@ -12,7 +12,7 @@
 using namespace DirectX::SimpleMath;
 
 
-
+class StaticMesh;
 class Transform;
 class MeshRenderer :
     public Component
@@ -34,6 +34,8 @@ private:
 
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
+
+   std::shared_ptr<StaticMesh>mStaticMesh;
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
    //std::shared_ptr<Texture> texture;

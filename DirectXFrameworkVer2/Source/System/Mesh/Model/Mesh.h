@@ -42,14 +42,14 @@ protected:
 	std::vector<unsigned int> mIndices;	//インデックスデータ群
 
 public:
-	//頂点データ取得
-	const std::vector<VERTEX_3D>& GetVertices()
+	//頂点データ取得 戻り値も変数も変更できない
+	const std::vector<VERTEX_3D>& GetVertices()const
 	{
 		return mVertices;
 	}
 
 	//インデックスデータ取得
-	const std::vector<unsigned int>& GetIndices()
+	const std::vector<unsigned int>& GetIndices()const
 	{
 		return mIndices;
 	}
