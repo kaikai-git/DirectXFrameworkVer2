@@ -88,6 +88,12 @@ void MeshRenderer::Draw(Renderer* renderer)
 
 }
 
+/**
+ * @brief 描画するモデルをセットする
+ *
+ * @param modelKey　モデルのキー名前
+ * @param texKey	テクスチャのキー名
+ */
 void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
 	////現在のキーを保存
@@ -110,23 +116,35 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	const std::string textureDirectory =std::filesystem::path(modelPath).parent_path().generic_string();
 
 	//Meshをロード
-	std::shared_ptr<StaticMesh>staticMesh = ResourseManager::LoadStaticMesh(modelPath, textureDirectory);
+	mStaticMesh = ResourseManager::LoadStaticMesh(modelPath, textureDirectory);
 
-	auto a = staticMesh->GetVertices();
+	if (!mStaticMesh)
+	{
+		std::cerr << "StaticMesh load failed: "
+			<< modelPath << std::endl;
+		return;
+	}
+
+	//ロードが成功したら以前のモデルデータを消去
+	mMaterials.clear();
+	mSubsets.clear();
+	mTextures.clear();
+
+	auto a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
-	mIndexBuffer.Create(staticMesh->GetIndices());					//インデックスバッファ作成
-	mIndexNum = static_cast<int>(staticMesh->GetIndices().size());
+	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
+	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
 	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
 
 	//サブセット情報取得
-	mSubsets = staticMesh->GetSubsets();
+	mSubsets = mStaticMesh->GetSubsets();
 
 	//テクスチャ情報取得
-	mTextures = staticMesh->GetTextures();
+	mTextures = mStaticMesh->GetTextures();
 
 	//マテリアル情報取得
-	std::vector<MATERIAL> materials = staticMesh->GetMaterials();
+	std::vector<MATERIAL> materials = mStaticMesh->GetMaterials();
 
 	//マテリアル数分ループ
 	for (int i = 0; i < materials.size(); i++)
