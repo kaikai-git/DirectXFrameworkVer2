@@ -27,6 +27,10 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
+	if (!mDrawMesh)
+	{
+		return;
+	}
 	// Transform コンポーネントを取得
 	Transform* transform = mOwner->GetComponent<Transform>();
 
@@ -167,6 +171,7 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 	{
 		currentModelKey = compJson["ModelPass"];
 		currentTexKey = compJson["TexPass"];
+		mDrawMesh = compJson.value("DrawMesh", true);
 
 		SetModel(currentModelKey,currentTexKey);								//スプライトをセット
 	}
@@ -176,6 +181,7 @@ nlohmann::json MeshRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+	compJson["DrawMesh"] = mDrawMesh;
 
 	compJson["ModelPass"] = currentModelKey;
 	compJson["TexPass"] = currentTexKey;
@@ -185,6 +191,10 @@ nlohmann::json MeshRenderer::SaveComponent()
 
 void MeshRenderer::DebugComponent()
 {
+	ImGui::Checkbox(
+		"Draw Input Geometry",
+		&mDrawMesh);
+
 	// モデル選択
 	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
 	{

@@ -71,23 +71,194 @@ bool NavMeshSurface::Build()
         << indices.size() / 3
         << std::endl;
 
+    if (!CreateInputGeometryDebugMesh(
+        vertices,
+        indices))
+    {
+        std::cerr
+            << "Failed to create input geometry debug mesh."
+            << std::endl;
+
+        return false;
+    }
+
     return result;
+}
+
+void NavMeshSurface::Draw(Renderer* renderer)
+{
+    if (!mDrawInputGeometry)
+    {
+        return;
+    }
+
+    if (!mHasDebugMesh)
+    {
+        return;
+    }
+
+    if (mDebugLineIndices.empty())
+    {
+        return;
+    }
+
+    // デバッグ頂点はすでにワールド座標なので、
+    // 描画時のワールド行列には単位行列を使う
+    DirectX::SimpleMath::Matrix identity =
+        DirectX::SimpleMath::Matrix::Identity;
+
+    renderer->SetWorldMatrix(&identity);
+
+    ID3D11DeviceContext* deviceContext =
+        Renderer::GetDeviceContext();
+
+    // ステージ表面と同じ位置にある線が深度判定で隠れないようにする
+    //Renderer::SetDepthEnable(false);
+
+    deviceContext->IASetPrimitiveTopology(
+        D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+    mDebugShader.SetGPU();
+    mDebugVertexBuffer.SetGPU();
+    mDebugIndexBuffer.SetGPU();
+
+    deviceContext->DrawIndexed(
+        static_cast<UINT>(
+            mDebugLineIndices.size()),
+        0,
+        0);
+
+    // 後続の描画へ影響を残さない
+   // Renderer::SetDepthEnable(true);
+}
+
+
+bool NavMeshSurface::CreateInputGeometryDebugMesh(
+    const std::vector<float>& vertices,
+    const std::vector<int>& indices)
+{
+    mHasDebugMesh = false;
+    mDebugVertices.clear();
+    mDebugLineIndices.clear();
+
+    if (vertices.empty() ||
+        indices.empty() ||
+        vertices.size() % 3 != 0 ||
+        indices.size() % 3 != 0)
+    {
+        return false;
+    }
+
+    const size_t vertexCount = vertices.size() / 3;
+    mDebugVertices.reserve(vertexCount);
+
+    for (size_t i = 0; i < vertexCount; ++i)
+    {
+        VERTEX_3D vertex{};
+
+        vertex.position =
+            DirectX::SimpleMath::Vector3(
+                vertices[i * 3 + 0],
+                vertices[i * 3 + 1],
+                vertices[i * 3 + 2]);
+
+        // 緑色で描画する
+        vertex.color =
+            DirectX::SimpleMath::Color(
+                0.0f,
+                1.0f,
+                0.0f,
+                1.0f);
+
+        mDebugVertices.push_back(vertex);
+    }
+
+    const size_t triangleCount = indices.size() / 3;
+
+    // 1三角形につき3本の線、
+    // 1本につき2インデックス必要
+    mDebugLineIndices.reserve(triangleCount * 6);
+
+    for (size_t triangle = 0;
+        triangle < triangleCount;
+        ++triangle)
+    {
+        const int i0 = indices[triangle * 3 + 0];
+        const int i1 = indices[triangle * 3 + 1];
+        const int i2 = indices[triangle * 3 + 2];
+
+        if (i0 < 0 || i1 < 0 || i2 < 0)
+        {
+            return false;
+        }
+
+        if (static_cast<size_t>(i0) >= vertexCount ||
+            static_cast<size_t>(i1) >= vertexCount ||
+            static_cast<size_t>(i2) >= vertexCount)
+        {
+            return false;
+        }
+
+        // 辺0：頂点0から頂点1
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i0));
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i1));
+
+        // 辺1：頂点1から頂点2
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i1));
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i2));
+
+        // 辺2：頂点2から頂点0
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i2));
+        mDebugLineIndices.push_back(
+            static_cast<unsigned int>(i0));
+    }
+
+    if (mDebugVertices.empty() ||
+        mDebugLineIndices.empty())
+    {
+        return false;
+    }
+
+    // 作成した頂点と線インデックスをGPUへ転送する
+    mDebugVertexBuffer.Create(mDebugVertices);
+    mDebugIndexBuffer.Create(mDebugLineIndices);
+
+    // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
+    mDebugShader.Create(
+        "Shader/VertexShader.hlsl",
+        "Shader/DebugLinePixelShader.hlsl",
+        InputElementType::MODEL);
+
+    mHasDebugMesh = true;
+    return true;
 }
 
 void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
 {
+    mDrawInputGeometry = compJson.value("DrawWireFram", true);
+
 }
 
 nlohmann::json NavMeshSurface::SaveComponent()
 {
     nlohmann::json compJson;
     compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+    compJson["DrawWireFram"] = mDrawInputGeometry;
 
     return compJson;
 }
 
 void NavMeshSurface::DebugComponent()
 {
+    ImGui::Checkbox(
+        "Draw Input Geometry",
+        &mDrawInputGeometry);
+
     if (ImGui::Button("Build NavMesh"))
     {
         Build();

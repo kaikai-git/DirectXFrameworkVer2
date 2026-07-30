@@ -34,7 +34,7 @@ private:
 
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
-
+   bool mDrawMesh = true;
    std::shared_ptr<StaticMesh>mStaticMesh;
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー

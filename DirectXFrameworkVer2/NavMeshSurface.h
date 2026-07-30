@@ -1,16 +1,34 @@
 ﻿#pragma once
 #include "Component.h"
-
+#include "IndexBuffer.h"
+#include "Mesh.h"
+#include "Shader.h"
+#include "VertexBuffer.h"
 /**
  * @brief NavMeshを生成するステージに対してアタッチする
  */
 class NavMeshSurface : public Component
 {
+
+private:
+    // Recast入力形状のデバッグ描画用データ
+    std::vector<VERTEX_3D> mDebugVertices;
+    std::vector<unsigned int> mDebugLineIndices;
+
+    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;
+    IndexBuffer mDebugIndexBuffer;
+    Shader mDebugShader;
+
+    bool mHasDebugMesh = false;
+    bool mDrawInputGeometry = true;
+
+    bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices);
+
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 0);
 
     bool Build();
-
+    void Draw(Renderer* renderer) override;
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;

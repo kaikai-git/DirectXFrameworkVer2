@@ -584,6 +584,9 @@
     <FxCompile Include="Shader\CommonImage.hlsli">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>

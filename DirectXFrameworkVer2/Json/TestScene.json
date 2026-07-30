@@ -18,8 +18,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.9999985694885254,
-                        "x": -0.0016809900989755988,
+                        "w": 0.9997869729995728,
+                        "x": -0.020639268681406975,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -75,6 +75,7 @@
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Balloon",
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
@@ -82,19 +83,19 @@
                 {
                     "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
-                        "x": -1.8288440704345703,
-                        "y": -0.5071268081665039,
-                        "z": 10.5
+                        "x": -4.387480735778809,
+                        "y": -45.564239501953125,
+                        "z": 12.5
                     },
                     "Rotation": {
-                        "w": 0.9992290139198303,
-                        "x": 7.054896250524578e-11,
-                        "y": 2.623817274560736e-10,
-                        "z": 0.03926008567214012
+                        "w": 0.32143905758857727,
+                        "x": 1.7016483777609892e-09,
+                        "y": 6.328491952700688e-09,
+                        "z": 0.9469302892684937
                     },
                     "Scale": {
-                        "x": 1.0000016689300537,
-                        "y": 1.0000016689300537,
+                        "x": 1.0000020265579224,
+                        "y": 1.0000020265579224,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -109,6 +110,7 @@
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "cylinder",
                     "TexPass": "cylinder",
                     "Type": "MeshRenderer"
@@ -157,6 +159,7 @@
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Cylinder",
                     "TexPass": "Cylinder",
                     "Type": "MeshRenderer"
@@ -205,6 +208,7 @@
             "Active": false,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Shagekijyou",
                     "TexPass": "Shagekijyou",
                     "Type": "MeshRenderer"
@@ -219,6 +223,7 @@
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Balloon",
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
@@ -268,14 +273,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 11.198647499084473,
+                        "x": 90.09558868408203,
                         "y": 0.0,
-                        "z": 36.03990936279297
+                        "z": 29.24733543395996
                     },
                     "Rotation": {
-                        "w": -0.5237696170806885,
-                        "x": -0.0,
-                        "y": -0.851859986782074,
+                        "w": 0.6073485612869263,
+                        "x": 0.0,
+                        "y": -0.794435441493988,
                         "z": 0.0
                     },
                     "Scale": {
@@ -300,9 +305,10 @@
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Shagekijyou",
                     "TexPass": "Shagekijyou",
                     "Type": "MeshRenderer"
@@ -334,7 +340,7 @@
             "Uuid": "76b54c2a-17a57a36-29f697d8-cf9f9eaa"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "AnimationPass": "BagMan_Run",
@@ -347,9 +353,9 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 30.693920135498047,
-                        "y": -0.7960039377212524,
-                        "z": 25.430150985717773
+                        "x": 1.3190312385559082,
+                        "y": 0.0,
+                        "z": 41.036766052246094
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -376,6 +382,45 @@
             "Name": "Enemy",
             "Tag": 0,
             "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DrawWireFram": true,
+                    "Type": "NavMeshSurface"
+                },
+                {
+                    "DrawMesh": false,
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -9.0,
+                        "z": 1.2000000476837158
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "NavTest",
+            "Tag": 0,
+            "Uuid": "1b469335-8d402349-fefc2e8b-952d4839"
         }
     ]
 }
