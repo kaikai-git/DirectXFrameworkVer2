@@ -161,8 +161,6 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 }
 
-
-
 void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("ModelPass"))
@@ -185,11 +183,6 @@ nlohmann::json MeshRenderer::SaveComponent()
 	return compJson;
 }
 
-//void MeshRenderer::SetTexture()
-//{
-//
-//}
-
 void MeshRenderer::DebugComponent()
 {
 	// モデル選択
@@ -206,19 +199,4 @@ void MeshRenderer::DebugComponent()
 		}
 		ImGui::EndCombo();
 	}
-
-	// テクスチャ選択
-	//if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
-	//{
-	//	for (auto const& [key, path] : modelTexMap)
-	//	{
-	//		bool isSelected = (currentTexKey == key);
-	//		if (ImGui::Selectable(key.c_str(), isSelected))
-	//		{
-	//			//SetTexture(key); // テクスチャだけ変える
-	//		}
-	//		if (isSelected) ImGui::SetItemDefaultFocus();
-	//	}
-	//	ImGui::EndCombo();
-	//}
 }
