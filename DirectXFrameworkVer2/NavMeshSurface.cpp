@@ -10,6 +10,11 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
     componentName = "NavMeshSurface";
 }
 
+/**
+ * @brief StaticMeshデータをRecastに対応するデータ構造に変換する
+ *
+ * @return 
+ */
 bool NavMeshSurface::Build()
 {
     MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
@@ -52,8 +57,18 @@ bool NavMeshSurface::Build()
     std::vector<int> indices;
 
 
-    const bool result = 
-        NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
+    const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
+
+    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
+    if (!recastResult)
+    {
+        std::cerr
+            << "Recast heightfield build failed."
+            << std::endl;
+
+        return false;
+    }
+
 
     std::cout
         << "CollectGeometry result: "

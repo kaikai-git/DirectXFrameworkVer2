@@ -1,6 +1,8 @@
 ﻿#include "NavigationSystem.h"
 #include "StaticMesh.h"
+#include "Recast.h"
 #include <limits>
+#include <iostream>
 /**
  * @brief StaticMeshをRecastが受け取れる形式へ変換・統合する
  *
@@ -87,4 +89,154 @@ bool NavigationSystem::CollectGeometry(
     }
 
     return !outVertices.empty() && !outIndices.empty() && outIndices.size() % 3 == 0;
+}
+
+bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings)
+{
+    if (vertices.empty() ||
+        indices.empty() ||
+        vertices.size() % 3 != 0 ||
+        indices.size() % 3 != 0)
+    {
+        std::cerr << "NavigationSystem: Invalid geometry."  << std::endl;
+        return false;
+
+    }
+
+    if (settings.cellSize <= 0.0f ||
+        settings.cellHeight <= 0.0f)
+    {
+        std::cerr
+            << "NavigationSystem: Invalid cell size."
+            << std::endl;
+
+        return false;
+    }
+
+    const int vertexCount =
+        static_cast<int>(vertices.size() / 3);
+
+    const int triangleCount =
+        static_cast<int>(indices.size() / 3);
+
+    rcConfig config{};
+    config.cs = settings.cellSize;
+    config.ch = settings.cellHeight;
+    config.walkableSlopeAngle = settings.agentMaxSlope;
+    config.walkableHeight = static_cast<int>(std::ceil(settings.agentHeight / config.ch));                              //エージェントの高さがボクセル何個分かを計算 ceil切り上げ処理 2.5->3
+    config.walkableClimb =  static_cast<int>(std::floor(settings.agentMaxClimb / config.ch));                            //エージェントが乗り越えられる最大段差を、ボクセル何個分かに変換する floor小数点以下切り捨て2.5->2
+    config.walkableRadius = static_cast<int>(std::ceil( settings.agentRadius /config.cs));                              //エージェントの半径を、水平方向のボクセル数に変換してwalkableRadiusに設定
+    config.maxEdgeLen =static_cast<int>(settings.edgeMaxLength /config.cs);                                             // 輪郭を構成するエッジの最大長を、水平方向のボクセル数に変換する。
+    config.maxSimplificationError =settings.edgeMaxError;                                                               // 輪郭を簡略化するときに許容する最大誤差を設定する。
+    config.minRegionArea =static_cast<int>(settings.regionMinSize * settings.regionMinSize);                            // 削除対象となる孤立領域の最小面積を設定する。 // Recastでは面積として扱うため、設定値を二乗する。
+    config.mergeRegionArea = static_cast<int>(settings.regionMergeSize *settings.regionMergeSize);                      // 周囲の領域へ統合する小領域の基準面積を設定する  Recastでは面積として扱うため、設定値を二乗する。
+    config.maxVertsPerPoly = settings.verticesPerPolygon;                                                                // 1つのNavMeshポリゴンを構成できる最大頂点数を設定する。
+    config.detailSampleDist =settings.detailSampleDistance < 0.9f ? 0.0f : config.cs *settings.detailSampleDistance;    // DetailMeshを生成するときのサンプリング間隔を設定する。0.9未満の場合はサンプリングを無効化し、それ以外はボクセル幅を基準に変換する。
+    config.detailSampleMaxError = config.ch * settings.detailSampleMaxError;                                            // DetailMesh生成時に許容する最大誤差を、ボクセルの高さを基準に設定する。
+
+    //ステージ全体の境界を計算する
+    rcCalcBounds(vertices.data(), vertexCount, config.bmin, config.bmax);
+
+    //Heightfieldの横幅と奥行きを計算する
+    rcCalcGridSize(config.bmin, config.bmax, config.cs, &config.width, &config.height);
+
+    std::cout
+        << "Recast grid: "
+        << config.width
+        << " x "
+        << config.height
+        << std::endl;
+
+    rcContext context{};    //Recastのログや処理時間計測に使う
+
+    rcHeightfield* heightfield =   //最初に三角形をボクセル化したデータ
+        rcAllocHeightfield();
+
+    if (!heightfield)
+    {
+        std::cerr
+            << "Failed to allocate heightfield."
+            << std::endl;
+
+        return false;
+    }
+
+    if (!rcCreateHeightfield(    //空のHeightfieldを、指定したサイズ・範囲・ボクセル解像度で初期化
+        &context,
+        *heightfield,
+        config.width,   //x方向のセル数
+        config.height,  //z方向のセル数
+        config.bmin,    //NavMeshを生成する最小座標　範囲の左下・下側
+        config.bmax,    //NavMeshを生成する最範座標　範囲の右上・上側
+        config.cs,      //1セルの横幅
+        config.ch)      //高さ方向の1ボクセルの高さ
+        )
+    {
+        std::cerr
+            << "Failed to create heightfield."
+            << std::endl;
+
+        rcFreeHeightField(heightfield); //確保していたHeightfieldのメモリを解放
+        return false;
+    }
+
+    //歩行可能な三角形を判定する
+    std::vector<unsigned char> triangleAreas(triangleCount,RC_NULL_AREA);   //triangleCount 個の要素を持つ配列を作り、全要素を RC_NULL_AREA で初期化
+
+    //最大傾斜を使って三角形を判定する
+    //各三角形の向きから傾斜角を計算し、設定された最大傾斜角以下なら歩行可能としてマークする
+    rcMarkWalkableTriangles
+    (
+        &context,
+        config.walkableSlopeAngle,
+        vertices.data(),
+        vertexCount,
+        indices.data(),
+        triangleCount,
+        triangleAreas.data()
+    );
+    
+
+    //歩行可能三角形数をログへ出力
+    int walkableTriangleCount = 0;
+
+    for (unsigned char area : triangleAreas)
+    {
+        if (area == RC_WALKABLE_AREA)
+        {
+            ++walkableTriangleCount;
+        }
+    }
+
+    std::cout
+        << "Walkable triangles: "
+        << walkableTriangleCount
+        << " / "
+        << triangleCount
+        << std::endl;
+
+    //三角形メッシュをボクセル化し、HeightfieldへSpanとして登録する
+    if (!rcRasterizeTriangles(
+        &context,
+        vertices.data(),
+        vertexCount,
+        indices.data(),
+        triangleAreas.data(),
+        triangleCount,
+        *heightfield,
+        config.walkableClimb))
+    {
+        std::cerr
+            << "Failed to rasterize triangles."
+            << std::endl;
+
+        rcFreeHeightField(heightfield);
+        return false;
+    }
+
+    std::cout << "Heightfield build succeeded" << std::endl;
+
+    rcFreeHeightField(heightfield); //解放して狩猟
+
+    return true;
 }
