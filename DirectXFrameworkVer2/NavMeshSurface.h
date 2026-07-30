@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
+#include "NavigationBuildSetting.h"
 /**
  * @brief NavMeshを生成するステージに対してアタッチする
  */
@@ -11,6 +12,9 @@ class NavMeshSurface : public Component
 {
 
 private:
+
+    NavigationBuildSetting mBuildSettings;
+
     // Recast入力形状のデバッグ描画用データ
     std::vector<VERTEX_3D> mDebugVertices;
     std::vector<unsigned int> mDebugLineIndices;
@@ -27,6 +31,7 @@ private:
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 0);
 
+    const NavigationBuildSetting& GetBuildSetting()const { return mBuildSettings; }
     bool Build();
     void Draw(Renderer* renderer) override;
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み

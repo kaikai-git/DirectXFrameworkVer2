@@ -83,19 +83,19 @@
                 {
                     "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
-                        "x": -4.387480735778809,
-                        "y": -45.564239501953125,
-                        "z": 12.5
+                        "x": 9.840622901916504,
+                        "y": -47.3112678527832,
+                        "z": 13.0
                     },
                     "Rotation": {
-                        "w": 0.32143905758857727,
-                        "x": 1.7016483777609892e-09,
-                        "y": 6.328491952700688e-09,
-                        "z": 0.9469302892684937
+                        "w": 0.026176515966653824,
+                        "x": 1.7964004728199257e-09,
+                        "y": 6.680875852538293e-09,
+                        "z": 0.9996573328971863
                     },
                     "Scale": {
-                        "x": 1.0000020265579224,
-                        "y": 1.0000020265579224,
+                        "x": 1.000002145767212,
+                        "y": 1.000002145767212,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -273,9 +273,9 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 90.09558868408203,
+                        "x": 90.60249328613281,
                         "y": 0.0,
-                        "z": 29.24733543395996
+                        "z": 29.38509750366211
                     },
                     "Rotation": {
                         "w": 0.6073485612869263,
@@ -387,8 +387,21 @@
             "Active": true,
             "Components": [
                 {
-                    "DrawWireFram": true,
-                    "Type": "NavMeshSurface"
+                    "AgentHeight": 8.5,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 0.5,
+                    "CellHeight": 0.20000000298023224,
+                    "CellSize": 0.30000001192092896,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
                 },
                 {
                     "DrawMesh": false,

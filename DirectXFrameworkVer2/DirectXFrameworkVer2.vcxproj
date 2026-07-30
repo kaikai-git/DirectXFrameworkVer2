@@ -144,6 +144,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="NavigationBuildSetting.cpp" />
     <ClCompile Include="NavigationSystem.cpp" />
     <ClCompile Include="NavMeshSurface.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
@@ -222,6 +223,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="NavigationBuildSetting.h" />
     <ClInclude Include="NavigationBuildSource.h" />
     <ClInclude Include="NavigationSystem.h" />
     <ClInclude Include="NavMeshSurface.h" />

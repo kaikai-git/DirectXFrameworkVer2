@@ -240,15 +240,56 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
 
 void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
 {
-    mDrawInputGeometry = compJson.value("DrawWireFram", true);
+    mDrawInputGeometry = compJson.value("DrawWireFrame", mDrawInputGeometry);
 
+    // Recast設定値を読み込む。キーがない場合は現在の初期値を維持する。
+    mBuildSettings.cellSize =
+        compJson.value("CellSize", mBuildSettings.cellSize);
+    mBuildSettings.cellHeight =
+        compJson.value("CellHeight", mBuildSettings.cellHeight);
+    mBuildSettings.agentHeight =
+        compJson.value("AgentHeight", mBuildSettings.agentHeight);
+    mBuildSettings.agentRadius =
+        compJson.value("AgentRadius", mBuildSettings.agentRadius);
+    mBuildSettings.agentMaxClimb =
+        compJson.value("AgentMaxClimb", mBuildSettings.agentMaxClimb);
+    mBuildSettings.agentMaxSlope =
+        compJson.value("AgentMaxSlope", mBuildSettings.agentMaxSlope);
+    mBuildSettings.regionMinSize =
+        compJson.value("RegionMinSize", mBuildSettings.regionMinSize);
+    mBuildSettings.regionMergeSize =
+        compJson.value("RegionMergeSize", mBuildSettings.regionMergeSize);
+    mBuildSettings.edgeMaxLength =
+        compJson.value("EdgeMaxLength", mBuildSettings.edgeMaxLength);
+    mBuildSettings.edgeMaxError =
+        compJson.value("EdgeMaxError", mBuildSettings.edgeMaxError);
+    mBuildSettings.verticesPerPolygon =
+        compJson.value("VerticesPerPolygon", mBuildSettings.verticesPerPolygon);
+    mBuildSettings.detailSampleDistance =
+        compJson.value("DetailSampleDistance", mBuildSettings.detailSampleDistance);
+    mBuildSettings.detailSampleMaxError =
+        compJson.value("DetailSampleMaxError", mBuildSettings.detailSampleMaxError);
 }
 
 nlohmann::json NavMeshSurface::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
-    compJson["DrawWireFram"] = mDrawInputGeometry;
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+    compJson["DrawInputGeometry"] = mDrawInputGeometry;
+
+    compJson["CellSize"] = mBuildSettings.cellSize;
+    compJson["CellHeight"] = mBuildSettings.cellHeight;
+    compJson["AgentHeight"] = mBuildSettings.agentHeight;
+    compJson["AgentRadius"] = mBuildSettings.agentRadius;
+    compJson["AgentMaxClimb"] = mBuildSettings.agentMaxClimb;
+    compJson["AgentMaxSlope"] = mBuildSettings.agentMaxSlope;
+    compJson["RegionMinSize"] = mBuildSettings.regionMinSize;
+    compJson["RegionMergeSize"] = mBuildSettings.regionMergeSize;
+    compJson["EdgeMaxLength"] = mBuildSettings.edgeMaxLength;
+    compJson["EdgeMaxError"] = mBuildSettings.edgeMaxError;
+    compJson["VerticesPerPolygon"] = mBuildSettings.verticesPerPolygon;
+    compJson["DetailSampleDistance"] = mBuildSettings.detailSampleDistance;
+    compJson["DetailSampleMaxError"] = mBuildSettings.detailSampleMaxError;
 
     return compJson;
 }
@@ -263,4 +304,50 @@ void NavMeshSurface::DebugComponent()
     {
         Build();
     }
+
+    ImGui::SeparatorText("Agent Settings");
+
+    ImGui::DragFloat(
+        "AgentHeight",
+        &mBuildSettings.agentHeight,
+        0.1f,
+        0.1f,
+        10.0f);
+
+    ImGui::DragFloat(
+        "AgentRadius",
+        &mBuildSettings.agentRadius,
+        0.05f,
+        0.0f,
+        5.0f);
+
+    ImGui::DragFloat(
+        "AgentMaxClimb",
+        &mBuildSettings.agentMaxClimb,
+        0.05f,
+        0.0f,
+        5.0f);
+
+    ImGui::DragFloat(
+        "Agent Max Slope",
+        &mBuildSettings.agentMaxSlope,
+        1.0f,
+        0.0f,
+        89.0f);
+
+    ImGui::SeparatorText("Voxel Settings");
+
+    ImGui::DragFloat(
+        "Cell Size",
+        &mBuildSettings.cellSize,
+        0.01f,
+        0.01f,
+        2.0f);
+
+    ImGui::DragFloat(
+        "Cell Height",
+        &mBuildSettings.cellHeight,
+        0.01f,
+        0.01f,
+        2.0f);
 }
