@@ -7,8 +7,7 @@
 #include "DetourAlloc.h"
 #include "DetourNavMesh.h"
 #include "DetourNavMeshBuilder.h"
-
-
+#include "DetourNavMeshQuery.h"
 
 NavigationSystem::~NavigationSystem()
 {
@@ -17,11 +16,19 @@ NavigationSystem::~NavigationSystem()
 
 void NavigationSystem::Clear()
 {
+    if (mNavMeshQuery)
+    {
+        dtFreeNavMeshQuery(mNavMeshQuery);
+        mNavMeshQuery = nullptr;
+    }
+
     if (mNavMesh)
     {
         dtFreeNavMesh(mNavMesh);
         mNavMesh = nullptr;
     }
+
+
 }
 /**
  * @brief StaticMeshをRecastが受け取れる形式へ変換・統合する
@@ -108,7 +115,7 @@ bool NavigationSystem::CollectGeometry(
         }
     }
 
-    return !outVertices.empty() && !outIndices.empty() && outIndices.size() % 3 == 0;
+    return !outVertices.empty() && !outIndices.empty() && outIndices.size() % 3 == 0 ;
 }
 
 bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings)
@@ -494,7 +501,7 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     //dtNavMeshCreateParamsを作成
     //dtNavMeshCreateParams :Recastで作成したデータを、Detourが使用できるNavMeshデータに変換するためにまとめる設定
-    dtNavMeshCreateParams params;
+    dtNavMeshCreateParams params{};
 
     //// rcPolyMesh
     params.verts = polyMesh->verts;
@@ -579,11 +586,59 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
-    //成功したNavMeshをメンバーに移す
-    Clear();
-    mNavMesh = newNavMesh;
-    newNavMesh = nullptr;
+    //Queryを作成
+    dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
 
+    if (!newNavMeshQuery)
+    {
+        std::cerr  << "Failed to allocate Detour navmesh query." << std::endl;
+
+        //init成功後なのでnavdataもnewNavMeshが所有している
+        dtFreeNavMesh(newNavMesh);
+
+        rcFreeCompactHeightfield(compactHeightfield);
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+
+        return false;
+    }
+
+    //Queryを初期化する
+    constexpr int MAX_QUERY_NODES = 2048;
+
+    const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh, MAX_QUERY_NODES);
+
+    if (dtStatusFailed(queryStatus))
+    {
+        std::cerr << "Failed to initialize Detour navmesh query" << std::endl;
+
+        dtFreeNavMeshQuery(newNavMeshQuery);
+        dtFreeNavMesh(newNavMesh);
+
+        rcFreeCompactHeightfield(compactHeightfield);
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+
+        return false;
+    }
+
+    //両方成功してからメンバーへ移す
+      Clear();
+    mNavMesh = newNavMesh;
+    mNavMeshQuery = newNavMeshQuery;
+
+    newNavMesh = nullptr;
+    newNavMeshQuery = nullptr;
+
+    std::cout
+        << "Detour navmesh query initialization succeeded."
+        << std::endl;
+
+    std::cout
+        << "Navigation system is ready: "
+        << std::boolalpha
+        << IsReady()
+        << std::endl;
     std::cout << "Detour navmesh build succeeded."<< std::endl;
 
     std::cout << "Detour navmesh data size: "  << navDataSize  << " bytes" << std::endl;

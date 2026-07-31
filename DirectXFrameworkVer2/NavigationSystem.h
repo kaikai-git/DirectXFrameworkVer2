@@ -4,6 +4,7 @@
 #include "NavigationBuildSetting.h"
 
 class dtNavMesh;
+class dtNavMeshQuery;
 /**
  * @brief NavMeshの生成と経路探索を行う
  */
@@ -12,11 +13,18 @@ class NavigationSystem
 
 private:
 	NavigationSystem() = default;
+
+	dtNavMeshQuery* mNavMeshQuery = nullptr;	//dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
 	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
 									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
 public:
 	~NavigationSystem();
 	void Clear();
+
+	bool IsReady()const
+	{
+		return mNavMesh != nullptr && mNavMeshQuery != nullptr;
+	}
 	static NavigationSystem& GetInstance()
 	{
 		static NavigationSystem instance;
