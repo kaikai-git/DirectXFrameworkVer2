@@ -4,6 +4,25 @@
 #include <cmath>
 #include <limits>
 #include <iostream>
+#include "DetourAlloc.h"
+#include "DetourNavMesh.h"
+#include "DetourNavMeshBuilder.h"
+
+
+
+NavigationSystem::~NavigationSystem()
+{
+    Clear();
+}
+
+void NavigationSystem::Clear()
+{
+    if (mNavMesh)
+    {
+        dtFreeNavMesh(mNavMesh);
+        mNavMesh = nullptr;
+    }
+}
 /**
  * @brief StaticMeshをRecastが受け取れる形式へ変換・統合する
  *
@@ -458,19 +477,122 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         << detailMesh->ntris
         << std::endl;
 
+    //歩行可能ポリゴンに、Detourで使うAreaIDと通行フラグを設定している
+    //Arwea地面の種類を設定 Flagそのポリゴンを通れるきゃらくたーや移動方法を表す
+    constexpr unsigned char NAV_AREA_GROUND = 0;        //通常の地面を表すAreaID
+    constexpr unsigned short NAV_FLAG_WALK = 0x01;      //歩いて通行可能であることを表すフラグ
+
+    for (int i = 0; i < polyMesh->npolys; ++i)
+    {
+        //現在のポリゴンがRecastによって歩行可能と判定されたポリゴンかを確認している
+        if (polyMesh->areas[i] == RC_WALKABLE_AREA)
+        {
+            polyMesh->areas[i] = NAV_AREA_GROUND;
+            polyMesh->flags[i] = NAV_FLAG_WALK;
+        }
+    }
+
+    //dtNavMeshCreateParamsを作成
+    //dtNavMeshCreateParams :Recastで作成したデータを、Detourが使用できるNavMeshデータに変換するためにまとめる設定
+    dtNavMeshCreateParams params;
+
+    //// rcPolyMesh
+    params.verts = polyMesh->verts;
+    params.vertCount = polyMesh->nverts;
+    params.polys = polyMesh->polys;
+    params.polyAreas = polyMesh->areas;
+    params.polyFlags = polyMesh->flags;
+    params.polyCount = polyMesh->npolys;
+    params.nvp = polyMesh->nvp;
+
+    // rcPolyMeshDetail
+    params.detailMeshes = detailMesh->meshes;
+    params.detailVerts = detailMesh->verts;
+    params.detailVertsCount = detailMesh->nverts;
+    params.detailTris = detailMesh->tris;
+    params.detailTriCount = detailMesh->ntris;
+
+    // エージェント情報
+    params.walkableHeight = settings.agentHeight;
+    params.walkableRadius = settings.agentRadius;
+    params.walkableClimb = settings.agentMaxClimb;
+
+    //ナビメッシュの範囲
+    rcVcopy(params.bmin, polyMesh->bmin);
+    rcVcopy(params.bmax, polyMesh->bmax);
+
+    //ボクセルサイズ
+    params.cs = polyMesh->cs;
+    params.ch = polyMesh->ch;
+
+    //検索高速化用データを作成
+    params.buildBvTree = true;
+
+    //Detourバイナリを生成する
+    //Detourバイナリ：Dtour用に整理されたナビメッシュのバイト列
+    unsigned char* navData = nullptr;
+    int navDataSize = 0;
+
+    if (!dtCreateNavMeshData(   //dtNavMeshCreateParamsの設定をDetourが読み込める形式に変換し、1つの連続したメモリ領域へまとめる
+        &params,
+        &navData,
+        &navDataSize))
+    {
+        std::cerr << "Failed to create Detour navmesh data" << std::endl;
+
+        rcFreeCompactHeightfield(compactHeightfield);
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+
+        return false;
+    }
+
+    //dtNavMeshを生成する
+    //dtNavMesh:Detourがゲーム実行中に使用する、完成したナビめしゅを保持・管理するクラス
+    //Detourバイナリを管理し、利用できる状態にするクラス
+    dtNavMesh* newNavMesh = dtAllocNavMesh();
+
+    if (!newNavMesh)
+    {
+        dtFree(navData);
+
+        rcFreeCompactHeightfield(compactHeightfield);
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+
+        return false;
+    }
+
+    //dtStatus:Detourの関数が返す処理結果を成功・失敗・処理中のどれなのかと、その詳しい理由をビットフラグでまとめた戻り値の型
+    const dtStatus status = newNavMesh->init(navData, navDataSize,DT_TILE_FREE_DATA);   //DT_TILE_FREE_DATAを指定したため、初期化成功後のnavDataはnewNavMeshが所有する
+
+    if (dtStatusFailed(status))
+    {
+        dtFree(navData);
+        dtFreeNavMesh(newNavMesh);
+
+        //Recast側の中間データを解放
+        rcFreeCompactHeightfield(compactHeightfield);
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+
+        return false;
+    }
+
+    //成功したNavMeshをメンバーに移す
+    Clear();
+    mNavMesh = newNavMesh;
+    newNavMesh = nullptr;
+
+    std::cout << "Detour navmesh build succeeded."<< std::endl;
+
+    std::cout << "Detour navmesh data size: "  << navDataSize  << " bytes" << std::endl;
+
+    //Recastの中間データ削除
     rcFreeCompactHeightfield(compactHeightfield);
-
-    compactHeightfield = nullptr;
-
-    //現段階ではPolyMeshも解放する
     rcFreePolyMeshDetail(detailMesh);
-    detailMesh = nullptr;
-
     rcFreePolyMesh(polyMesh);
-    polyMesh = nullptr;
-
-
-   
 
     return true;
+
 }

@@ -2,6 +2,8 @@
 #include "NavigationBuildSource.h"
 #include <vector>
 #include "NavigationBuildSetting.h"
+
+class dtNavMesh;
 /**
  * @brief NavMeshの生成と経路探索を行う
  */
@@ -10,8 +12,11 @@ class NavigationSystem
 
 private:
 	NavigationSystem() = default;
-
+	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
+									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
 public:
+	~NavigationSystem();
+	void Clear();
 	static NavigationSystem& GetInstance()
 	{
 		static NavigationSystem instance;
