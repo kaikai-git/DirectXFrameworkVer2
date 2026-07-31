@@ -1059,3 +1059,94 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
 
     return true;
 }
+
+/**
+ * @brief 開始座標から目的座標までのポリゴン経路を取得し、それをキャラクターが実際に通る座標列へ変換する
+ *
+ * @param startPosition 経路探索の開始座標
+ * @param endPosition   経路探索の目的座標
+ * @param outPath       取得した移動用の座標列を返す配列
+ * @return 
+ */
+bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
+{
+    outPath.clear();
+    if (!mNavMesh || !mNavMeshQuery)
+    {
+        return false;
+    }
+
+    std::vector<dtPolyRef> polygonPath; //dtPolyRef : dtNavMesh内の特定のポリゴンを識別するための参照値
+
+    DirectX::SimpleMath::Vector3 nearestStart;
+    DirectX::SimpleMath::Vector3 nearestEnd;
+
+    if (!FindPolygonPath(
+        startPosition,
+        endPosition,
+        polygonPath,
+        nearestStart,
+        nearestEnd))
+    {
+        return false;
+    }
+
+    //Detour形式の座標へ変換する
+    const float start[3] =
+    {
+        nearestStart.x,
+        nearestStart.y,
+        nearestStart.z
+    };
+
+    const float end[3] =
+    {
+        nearestEnd.x,
+        nearestEnd.y,
+        nearestEnd.z
+    };
+
+    constexpr int MAX_STRAIGHT_PATH_POINTS = 256;
+
+    float straightPath[MAX_STRAIGHT_PATH_POINTS * 3]{};             //通過地点の座標
+
+    unsigned char straightPathFlags[MAX_STRAIGHT_PATH_POINTS]{};    //開始地点、終了地点、Off-Mesh接続などの種類
+
+    dtPolyRef straightPathRefs[MAX_STRAIGHT_PATH_POINTS]{};         //各通過地点が所属するポリゴン     
+
+    int straightPathCount = 0;                                      //実際に取得できた通過地点数
+
+    const dtStatus status = mNavMeshQuery->findStraightPath         //ポリゴンの通過経路を、キャラクターが実際に移動するための座標列へ変換する関数
+    (
+        start,
+        end,
+        polygonPath.data(),
+        static_cast<int>(polygonPath.size()),
+        straightPath,
+        straightPathFlags,
+        straightPathRefs,
+        &straightPathCount,
+        MAX_STRAIGHT_PATH_POINTS,
+        0
+    );
+
+
+    //結果を確認
+    if (dtStatusFailed(status) || straightPathCount <= 0)
+    {
+        std::cerr << "Straight path was not found." << std::endl;
+
+        return false;
+    }
+
+    outPath.reserve(straightPathCount); //出力Vectorの容量を確保する
+
+    for (int i = 0; i < straightPathCount;++i)
+    {
+        //floatからVector3に変換
+        outPath.emplace_back(straightPath[i * 3 + 0],straightPath[i * 3 + 1],straightPath[i * 3 + 2]);
+    }
+
+    return true;
+
+}

@@ -61,6 +61,12 @@ public:
 		DirectX::SimpleMath::Vector3& outNearestStart,
 		DirectX::SimpleMath::Vector3& outNearestEnd
 	) const;
+
+	bool FindPath(
+		const DirectX::SimpleMath::Vector3& startPosition,
+		const DirectX::SimpleMath::Vector3& endPosition,
+		std::vector<DirectX::SimpleMath::Vector3>& outPath
+	) const;
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除
 

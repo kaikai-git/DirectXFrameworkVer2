@@ -114,20 +114,22 @@ bool NavMeshSurface::Build()
         DirectX::SimpleMath::Vector3 nearestStart;
         DirectX::SimpleMath::Vector3 nearestEnd;
 
-        const bool pathFound = NavigationSystem::GetInstance().FindPolygonPath
-        (
-            DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f),
-            DirectX::SimpleMath::Vector3(0.0f, 1.0f, 5.0f),
-            polygonPath,
-            nearestStart,
-            nearestEnd
-        );
 
+        std::vector<DirectX::SimpleMath::Vector3> pathPoints;
 
+        const bool found =
+            NavigationSystem::GetInstance().FindPath(DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f),
+                DirectX::SimpleMath::Vector3(0.0f, 1.0f, 5.0f),pathPoints);
 
-        std::cout << "Polygon path found: " << std::boolalpha << pathFound << std::endl;
+        std::cout  << "Straight path found: " << std::boolalpha << found << std::endl;
 
-        std::cout << "Polygon path count: " << polygonPath.size() << std::endl;
+        std::cout << "Path point count: " << pathPoints.size() << std::endl;
+
+        for (const auto& point : pathPoints)
+        {
+            std::cout << point.x << ", "  << point.y << ", "  << point.z  << std::endl;
+        }
+
     }
     // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
     return result;
