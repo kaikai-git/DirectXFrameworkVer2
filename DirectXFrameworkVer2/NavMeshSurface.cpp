@@ -4,6 +4,11 @@
 #include "GameObject.h"
 #include "NavigationSystem.h"
 
+/**
+ * @brief NavMeshSurfaceを初期化する
+ * @param owner NavMesh生成元となるGameObject
+ * @param updateOrder ステージ描画後にNavMeshを重ねるための描画順
+ */
 NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
     : Component(owner, updateOrder)
 {
@@ -18,6 +23,7 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
  */
 bool NavMeshSurface::Build()
 {
+    // NavMesh生成元のモデルを保持しているMeshRendererを取得する。
     MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
     if (!meshRenderer)
     {
@@ -26,6 +32,7 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    // ローカル頂点をワールド座標へ変換するためのTransformを取得する。
     Transform* transform = mOwner->GetComponent<Transform>();
     if (!transform)
     {
@@ -34,6 +41,7 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    // 頂点・インデックス・サブセットを持つStaticMeshを取得する。
     std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
 
     if (!staticMesh)
@@ -43,13 +51,14 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    // 生成元メッシュとワールド上の配置情報を1つにまとめる。
     NavigationBuildSource source{};
     source.mesh = staticMesh;
     source.worldMatrix = transform->GetWolrdMatrix();
 
-    //出力配列
-    std::vector<float> vertices;
-    std::vector<int> indices;
+    // Recastへ渡す出力配列。
+    std::vector<float> vertices; ///< 頂点座標をx, y, zの順で格納する
+    std::vector<int> indices;    ///< 3要素で1個の三角形を表す
 
     //staticMeshをRecast入力形式へ変換
     const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
@@ -100,9 +109,14 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
     return result;
 }
 
+/**
+ * @brief Recast入力形状と完成したNavMeshをデバッグ描画する
+ * @param renderer ワールド行列を設定するレンダラー
+ */
 void NavMeshSurface::Draw(Renderer* renderer)
 {
     // デバッグ頂点はすでにワールド座標なので、
@@ -113,7 +127,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
 
     renderer->SetWorldMatrix(&identity);
 
-    //入力モデルの三角形
+    // Recastへ渡した入力モデルの三角形を線分として描画する。
     if (mDrawInputGeometry && mHasDebugMesh && !mDebugLineIndices.empty())
     {
         deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
@@ -125,7 +139,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>( mDebugLineIndices.size()), 0, 0);
     }
 
-    //NavMeshの輪郭の三角形描画
+    // 完成したNavMeshポリゴンの輪郭を線分として描画する。
     if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
     {
         //// NavMeshを描画
@@ -140,7 +154,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>(mNavMeshDebugLineIndices.size()), 0, 0);
     }
 
-    //塗りつぶしのNavMeshの描画
+    // DetailMeshから取得した三角形でNavMeshの歩行可能面を塗りつぶす。
     if (mDrawNavMesh && !mNavMeshDebugTriangleIndices.empty())
     {
         deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -155,17 +169,18 @@ void NavMeshSurface::Draw(Renderer* renderer)
 
 
 /**
- * @brief NavMeshのデバッグ表示
+ * @brief Detour NavMeshからデバッグ描画用GPUバッファを生成する
  * 
  *
- * @return 
+ * @return 頂点・輪郭線・塗りつぶし面を生成できた場合true
  */
 bool NavMeshSurface::CreateNavMeshDebugMesh()
 {
-    std::vector<float> vertices;
-    std::vector<unsigned int> lineIndices;
-    std::vector<unsigned int> triangleIndices;
+    std::vector<float> vertices;               ///< Detourから取得した頂点座標
+    std::vector<unsigned int> lineIndices;     ///< NavMeshの輪郭線用インデックス
+    std::vector<unsigned int> triangleIndices; ///< NavMeshの塗りつぶし面用インデックス
 
+    // Detour固有のタイル・ポリゴン・DetailMeshを単純な描画用配列へ変換する。
     if (!NavigationSystem::GetInstance().CollectNavMeshDebugGeometry
     (
         vertices,
@@ -177,10 +192,12 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
         return false;
     }
 
+    // 取得結果をコンポーネントのCPU側データへ保存する。
     mNavMeshDebugVertices.clear();
     mNavMeshDebugLineIndices = std::move(lineIndices);
     mNavMeshDebugTriangleIndices = std::move(triangleIndices);
 
+    // 塗りつぶし用インデックスをGPUへ転送する。
     mNavMeshDebugTriangleIndexBuffer.Create(mNavMeshDebugTriangleIndices);
 
     const size_t vertexCount = vertices.size() / 3;
@@ -197,11 +214,12 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
         );
 
         //NavMeshは水色で表示
-        vertex.color = DirectX::SimpleMath::Color(0.0f, 1.0f, 1.0f, 0.4f);
+        vertex.color = navMeshColor;
 
         mNavMeshDebugVertices.push_back(vertex);
     }
 
+    // 頂点と輪郭線用インデックスをGPUへ転送する。
     mNavMeshDebugVertexBuffer.Create(mNavMeshDebugVertices);
     mNavMeshDebugIndexBuffer.Create(mNavMeshDebugLineIndices);
 
@@ -210,10 +228,17 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
     return true;
 }
 
+/**
+ * @brief Recast入力形状から三角形の辺を描くGPUバッファを生成する
+ * @param vertices 頂点座標をx, y, zの順で格納した配列
+ * @param indices 3要素で1個の三角形を表すインデックス配列
+ * @return 入力形状のデバッグ描画データを生成できた場合true
+ */
 bool NavMeshSurface::CreateInputGeometryDebugMesh(
     const std::vector<float>& vertices,
     const std::vector<int>& indices)
 {
+    // 再ビルド前に以前の入力形状データを破棄する。
     mHasDebugMesh = false;
     mDebugVertices.clear();
     mDebugLineIndices.clear();
@@ -226,7 +251,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
         return false;
     }
 
-    const size_t vertexCount = vertices.size() / 3;
+    const size_t vertexCount = vertices.size() / 3; ///< float 3要素を1頂点として数える
     mDebugVertices.reserve(vertexCount);
 
     for (size_t i = 0; i < vertexCount; ++i)
@@ -250,7 +275,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
         mDebugVertices.push_back(vertex);
     }
 
-    const size_t triangleCount = indices.size() / 3;
+    const size_t triangleCount = indices.size() / 3; ///< インデックス3要素を1三角形として数える
 
     // 1三角形につき3本の線、
     // 1本につき2インデックス必要
@@ -315,8 +340,12 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
     return true;
 }
 
+/**
+ * @brief JSONからNavMesh生成設定とデバッグ表示設定を読み込む
+ */
 void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
 {
+    // 入力形状と完成NavMeshの表示状態を復元する。
     mDrawInputGeometry = compJson.value("DrawInputGeometry", mDrawInputGeometry);
     mDrawNavMesh = compJson.value("DrawNavMesh",mDrawNavMesh);
 
@@ -349,6 +378,9 @@ void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
         compJson.value("DetailSampleMaxError", mBuildSettings.detailSampleMaxError);
 }
 
+/**
+ * @brief NavMesh生成設定とデバッグ表示設定をJSONへ保存する
+ */
 nlohmann::json NavMeshSurface::SaveComponent()
 {
     nlohmann::json compJson;
@@ -373,14 +405,19 @@ nlohmann::json NavMeshSurface::SaveComponent()
     return compJson;
 }
 
+/**
+ * @brief InspectorへNavMeshの表示切替・ビルド操作・生成設定を表示する
+ */
 void NavMeshSurface::DebugComponent()
 {
+    // 入力形状と完成NavMeshの表示を個別に切り替える。
     ImGui::Checkbox(
         "Draw Input Geometry",
         &mDrawInputGeometry);
 
     ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
 
+    // 現在のInspector設定でNavMeshを再生成する。
     if (ImGui::Button("Build NavMesh"))
     {
         Build();

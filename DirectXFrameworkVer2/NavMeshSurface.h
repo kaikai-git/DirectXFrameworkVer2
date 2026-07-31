@@ -13,43 +13,40 @@ class NavMeshSurface : public Component
 
 private:
 
-    NavigationBuildSetting mBuildSettings;
+    NavigationBuildSetting mBuildSettings; ///< RecastでNavMeshを生成するときの各種設定
 
-    // Recast入力形状のデバッグ描画用データ
-    Shader mDebugShader;
+    Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
 
-    //入力ジオメトリの描画デバッグ
-    
-    bool mDrawInputGeometry = true;
-    bool mHasDebugMesh = false;
-    std::vector<unsigned int> mDebugLineIndices;
-    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;
-    std::vector<VERTEX_3D> mDebugVertices;
-    IndexBuffer mDebugIndexBuffer;
+    // Recastへ渡す入力ジオメトリのデバッグ描画用データ
+    bool mDrawInputGeometry = true;                    ///< 入力ジオメトリの辺を描画するか
+    bool mHasDebugMesh = false;                        ///< 入力ジオメトリ用GPUバッファが生成済みか
+    std::vector<unsigned int> mDebugLineIndices;       ///< 入力三角形の辺を表す線分インデックス
+    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;        ///< 入力ジオメトリの頂点バッファ
+    std::vector<VERTEX_3D> mDebugVertices;             ///< 入力ジオメトリのデバッグ描画用頂点
+    IndexBuffer mDebugIndexBuffer;                     ///< 入力ジオメトリの線分インデックスバッファ
 
-    //NavMeshのデバッグ描画
-    bool mDrawNavMesh = true;
-    bool mHasNavMeshDebugMesh = false;
-    std::vector<VERTEX_3D> mNavMeshDebugVertices;
-    std::vector<unsigned int>mNavMeshDebugLineIndices;
-    std::vector<unsigned int>mNavMeshDebugTriangleIndices;  
-    IndexBuffer mNavMeshDebugTriangleIndexBuffer;
-    bool mFillNavMesh = true;
-    VertexBuffer<VERTEX_3D> mNavMeshDebugVertexBuffer;
-    IndexBuffer mNavMeshDebugIndexBuffer;
- 
+    // Detour NavMeshのデバッグ描画用データ
+    bool mDrawNavMesh = true;                          ///< NavMeshのデバッグ形状を描画するか
+    bool mHasNavMeshDebugMesh = false;                 ///< NavMesh用GPUバッファが生成済みか
+    std::vector<VERTEX_3D> mNavMeshDebugVertices;      ///< NavMeshのデバッグ描画用頂点
+    std::vector<unsigned int> mNavMeshDebugLineIndices;///< NavMeshポリゴンの輪郭線を表すインデックス
+    std::vector<unsigned int> mNavMeshDebugTriangleIndices; ///< NavMeshの塗りつぶし面を表す三角形インデックス
+    IndexBuffer mNavMeshDebugTriangleIndexBuffer;      ///< 塗りつぶし面用のインデックスバッファ
+    VertexBuffer<VERTEX_3D> mNavMeshDebugVertexBuffer; ///< NavMeshの頂点バッファ
+    IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
+    DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
-    bool CreateNavMeshDebugMesh();
-    bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices); //入力メッシュのジオメトリ表示
+    bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
+    bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 
 public:
-    NavMeshSurface(GameObject* owner, const int& updateOrder = 1000);
+    NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
 
-    const NavigationBuildSetting& GetBuildSetting()const { return mBuildSettings; }
-    bool Build();
-    void Draw(Renderer* renderer) override;
-    void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-    nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
-    void DebugComponent()override;
+    const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
+    bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
+    void Draw(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する
+    void LoadComponent(const nlohmann::json& compJson) override; ///< JSONから生成設定と表示設定を読み込む
+    nlohmann::json SaveComponent() override; ///< 生成設定と表示設定をJSONへ保存する
+    void DebugComponent() override; ///< InspectorへNavMesh設定とビルド操作を表示する
 };
 

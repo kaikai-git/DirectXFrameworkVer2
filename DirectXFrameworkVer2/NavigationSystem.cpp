@@ -654,12 +654,16 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
 
 /**
- * @brief tNavMeshに入っているナビメッシュを取り出し、
- * デバッグ描画用の頂点配列と線分インデックス配列へ変換する
+ * @brief DetourのNavMeshをDirectXでデバッグ描画できる配列へ変換する
  *
- * @param outVertices 頂点座標を X, Y, Z の順に格納する
- * @param outLineIndices 2つの頂点番号で1本の線を表す
- * @return 
+ * Detourが管理している全タイルを走査し、通常ポリゴンの輪郭線と
+ * DetailMeshの三角形を取り出して、1つの頂点・インデックス配列へ統合する。
+ * 経路探索用データ自体は変更せず、描画用データのコピーだけを生成する。
+ *
+ * @param outVertices 頂点座標をx, y, zの順で格納する配列
+ * @param outLineIndices 2要素で1本のNavMesh輪郭線を表すインデックス配列
+ * @param outTriangleIndices 3要素で1個の塗りつぶし三角形を表すインデックス配列
+ * @return 有効な頂点、輪郭線、塗りつぶし三角形を生成できた場合true
  */
 bool NavigationSystem::CollectNavMeshDebugGeometry
 (
@@ -668,25 +672,30 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
     std::vector<unsigned int>& outTriangleIndices
 )const
 {
+    // 呼び出し側へ以前の結果を残さないよう、すべての出力を初期化する。
     outVertices.clear();
     outLineIndices.clear();
     outTriangleIndices.clear();
 
 
 
+    // NavMeshがまだビルドされていない場合は取り出すデータがない。
     if (!mNavMesh)
     {
         return false;
     }
 
+    // この関数ではNavMeshを変更しないためconstポインタとして参照する。
     const dtNavMesh* navMesh = mNavMesh;
 
+    // Detour NavMeshを構成するすべてのタイルを走査する。
     for (int tileIndex = 0; tileIndex < navMesh->getMaxTiles();++tileIndex)
     {
         const dtMeshTile* tile = navMesh->getTile(tileIndex);
 
 
 
+        // 未使用タイルまたはデバッグ形状の生成に必要な配列がないタイルは除外する。
         if (!tile ||
             !tile->header ||
             !tile->verts ||
@@ -697,10 +706,11 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
             continue;
         }
 
-        //出力配列では全タイルの頂点を一つにまとめる
+        // このタイルを追加する前に、既にoutVerticesへ格納されている頂点数。
+        // タイル内のローカル頂点番号を、統合後の頂点番号へ変換するために使う。
         const unsigned int outputVertexOffset =  static_cast<unsigned int>( outVertices.size() / 3 );
 
-        //Tileの頂点を追加
+        // タイルが持つ基礎頂点をx, y, zの連続配列として追加する。
         for (int vertexIndex = 0; vertexIndex < tile->header->vertCount; ++vertexIndex)
         {
             outVertices.push_back(tile->verts[vertexIndex * 3 + 0]);
@@ -709,51 +719,58 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
 
         }
 
-        //各ポリゴンの外周を線にする
+        // タイル内の全ポリゴンから輪郭線と塗りつぶし三角形を取得する。
         for (int polyIndex = 0; polyIndex < tile->header->polyCount; ++polyIndex)
         {
             const dtPoly& poly = tile->polys[polyIndex];
 
 
-            //oFFmeshConnectionは通常ポリゴンから除外
+            // Off-Mesh Connectionは通常の歩行面ではなく、DetailMeshを持たないため除外する。
+            // detailMeshes[polyIndex]へアクセスする前に必ず判定する。
             if (poly.getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
             {
                 continue;
             }
 
-            //塗りつぶし用の処理 Detourが持っているNavMeshの「細かい三角形」を、DirectXで描画できる頂点配列とインデックス配列へ変換
+            // Detourが持つ細かな地表形状をDirectXのTRIANGLELIST用データへ変換する。
             {
-                const dtPolyDetail& detail = tile->detailMeshes[polyIndex]; //DetailMeshの三角形を取得
+                // 現在のNavMeshポリゴンに対応するDetailMeshの範囲情報を取得する。
+                const dtPolyDetail& detail = tile->detailMeshes[polyIndex];
 
-                //DetailMeshの三角形を1個ずつ処理
+                // DetailMeshを構成する三角形を1個ずつ処理する。
                 for (int triangleIndex = 0; triangleIndex < detail.triCount; ++triangleIndex)
                 {
-                    //detailTrisは4要素で1三角形　[頂点0, 頂点1, 頂点2, フラグ] 4番目は辺の情報なので、塗りつぶしには最初の3つだけを使う
+                    // detailTrisは4要素で1三角形を表す。
+                    // [頂点0, 頂点1, 頂点2, 辺フラグ]のため、描画には最初の3要素を使う。
                     const unsigned char* triangle = &tile->detailTris[(detail.triBase + triangleIndex) * 4];
 
+                    // DetailMesh内で三角形を構成する3つのローカル頂点番号。
                     const unsigned char i0 = triangle[0];
                     const unsigned char i1 = triangle[1];
                     const unsigned char i2 = triangle[2];
 
-                    //Detail Mesh内のローカル頂点番号を渡し、実際の3D座標を返す
+                    // DetailMesh内のローカル頂点番号から、実際のワールド座標を取得する。
+                    // DetailMeshでは元ポリゴンの頂点と追加頂点の2種類が使われる。
                     auto getDetailVertex = [&](unsigned char detailVertexIndex)
                         {
                             DirectX::SimpleMath::Vector3 position;
 
 
-                            //元ポリゴンの頂点の場合
+                            // poly.vertCount未満なら、元のNavMeshポリゴンが持つ頂点を参照する。
                             if (detailVertexIndex < poly.vertCount)
                             {
+                                // poly.vertsはポリゴン内番号からタイル全体の頂点番号へ変換する。
                                 const unsigned short tileVertexIndex = poly.verts[detailVertexIndex];
 
                                 position.x = tile->verts[tileVertexIndex * 3 + 0];
                                 position.y = tile->verts[tileVertexIndex * 3 + 1];
                                 position.z = tile->verts[tileVertexIndex * 3 + 2];
                             }
-                            //Detail Meshの追加頂点の場合
+                            // poly.vertCount以上なら、DetailMesh専用の追加頂点を参照する。
                             else
                             {
-                                //追加頂点の座標を取得する
+                                // ローカル番号から元ポリゴン頂点数を引き、
+                                // detail.vertBaseを足してdetailVerts全体での頂点番号へ変換する。
                                 const int additionalVertexIndex =
                                     detail.vertBase +
                                     detailVertexIndex -
@@ -769,13 +786,15 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
                             return position;
                         };
 
+                    // 三角形を構成する3頂点の座標を解決する。
                     const auto p0 = getDetailVertex(i0);
                     const auto p1 = getDetailVertex(i1);
                     const auto p2 = getDetailVertex(i2);
 
-                    //頂点共有無視で、1三角形につき3頂点を追加
+                    // 追加前の頂点数が、今回追加する三角形の先頭頂点番号になる。
                     const unsigned int triangleVertexBase = static_cast<unsigned int>(outVertices.size() / 3);
 
+                    // Vector3をx, y, zの連続したfloat配列へ追加する補助処理。
                     auto appendVertex = [&](const DirectX::SimpleMath::Vector3& position)
                         {
                             outVertices.push_back(position.x);
@@ -783,10 +802,12 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
                             outVertices.push_back(position.z);
                         };
 
+                    // デバッグ描画を単純にするため頂点共有を行わず、1三角形につき3頂点を追加する。
                     appendVertex(p0);
                     appendVertex(p1);
                     appendVertex(p2);
 
+                    // DirectXのTRIANGLELISTが参照する3つの頂点番号を追加する。
                     outTriangleIndices.push_back(triangleVertexBase + 0);
                     outTriangleIndices.push_back(triangleVertexBase + 1);
                     outTriangleIndices.push_back(triangleVertexBase + 2);
@@ -799,11 +820,13 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
 
           
 
+            // NavMeshポリゴンの各頂点と次の頂点を結び、外周線を作る。
             for (int edge = 0; edge < poly.vertCount; ++edge)
             {
+                // 最後の頂点では0番へ戻し、ポリゴンの輪郭を閉じる。
                 const int nextEdge = (edge + 1) % poly.vertCount;
 
-                //offsetを足してoutVertices全体で使える頂点番号へ変換
+                // タイル内の頂点番号へオフセットを加え、統合配列全体の頂点番号にする。
                 const unsigned int index0 = outputVertexOffset + poly.verts[edge];
 
                 const unsigned int index1 = outputVertexOffset + poly.verts[nextEdge];
@@ -816,8 +839,10 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
     }
 
 
+    // 3インデックスで1三角形なので、生成結果を3で割ってログへ表示する。
     std::cout << "NavMesh triangle count: " << outTriangleIndices.size() / 3 << std::endl;
 
+    // 各配列が空でなく、描画プリミティブの要素数として整合していることを確認する。
     return
         !outVertices.empty() &&
         !outLineIndices.empty() &&
