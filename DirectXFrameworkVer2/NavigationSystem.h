@@ -45,12 +45,8 @@ public:
 		const NavigationBuildSetting& settings
 	);
 
-	
-	bool CollectNavMeshDebugGeometry
-	(
-		std::vector<float>& outVertices,
-		std::vector<unsigned int>& outLineIndices
-	)const;
+	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;
+
 
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除

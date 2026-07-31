@@ -20,9 +20,7 @@ bool NavMeshSurface::Build()
     MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
     if (!meshRenderer)
     {
-        std::cerr
-            << "NavMeshSurface: MeshRenderer not found."
-            << std::endl;
+        std::cerr << "NavMeshSurface: MeshRenderer not found." << std::endl;
 
         return false;
     }
@@ -30,9 +28,7 @@ bool NavMeshSurface::Build()
     Transform* transform = mOwner->GetComponent<Transform>();
     if (!transform)
     {
-        std::cerr
-            << "NavMeshSurface: Transform not found."
-            << std::endl;
+        std::cerr << "NavMeshSurface: Transform not found." << std::endl;
 
         return false;
     }
@@ -41,9 +37,7 @@ bool NavMeshSurface::Build()
 
     if (!staticMesh)
     {
-        std::cerr
-            << "NavMeshSurface: StaticMesh is null."
-            << std::endl;
+        std::cerr << "NavMeshSurface: StaticMesh is null." << std::endl;
 
         return false;
     }
@@ -52,10 +46,8 @@ bool NavMeshSurface::Build()
     source.mesh = staticMesh;
     source.worldMatrix = transform->GetWolrdMatrix();
 
-
     std::vector<float> vertices;
     std::vector<int> indices;
-
 
     const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
     if (!result)
@@ -69,16 +61,13 @@ bool NavMeshSurface::Build()
     const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
     if (!recastResult)
     {
-        std::cerr
-            << "Recast heightfield build failed."
-            << std::endl;
+        std::cerr << "Recast heightfield build failed."  << std::endl;
 
         return false;
     }
 
 
-    std::cout
-        << "CollectGeometry result: "
+    std::cout  << "CollectGeometry result: "
         << std::boolalpha
         << result
         << std::endl;
@@ -93,13 +82,9 @@ bool NavMeshSurface::Build()
         << indices.size() / 3
         << std::endl;
 
-    if (!CreateInputGeometryDebugMesh(
-        vertices,
-        indices))
+    if (!CreateInputGeometryDebugMesh(vertices,indices))
     {
-        std::cerr
-            << "Failed to create input geometry debug mesh."
-            << std::endl;
+        std::cerr << "Failed to create input geometry debug mesh." << std::endl;
 
         return false;
     }
@@ -116,13 +101,14 @@ bool NavMeshSurface::Build()
 void NavMeshSurface::Draw(Renderer* renderer)
 {
     // デバッグ頂点はすでにワールド座標なので、
-// 描画時のワールド行列には単位行列を使う
+    // 描画時のワールド行列には単位行列を使う
     DirectX::SimpleMath::Matrix identity =  DirectX::SimpleMath::Matrix::Identity;
 
     ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
     renderer->SetWorldMatrix(&identity);
 
+    //入力モデルの三角形
     if (mDrawInputGeometry && mHasDebugMesh && !mDebugLineIndices.empty())
     {
         deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
@@ -134,6 +120,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>( mDebugLineIndices.size()), 0, 0);
     }
 
+    //NavMeshの輪郭の三角形描画
     if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
     {
         //// NavMeshを描画
@@ -148,21 +135,37 @@ void NavMeshSurface::Draw(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>(mNavMeshDebugLineIndices.size()), 0, 0);
     }
 
-   
-    // 後続の描画へ影響を残さない
-   // Renderer::SetDepthEnable(true);
+    //塗りつぶしのNavMeshの描画
+    if (mDrawNavMesh && !mNavMeshDebugTriangleIndices.empty())
+    {
+        deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+        mDebugShader.SetGPU();
+        mNavMeshDebugVertexBuffer.SetGPU();
+        mNavMeshDebugTriangleIndexBuffer.SetGPU();
+
+        deviceContext->DrawIndexed(static_cast<UINT>(mNavMeshDebugTriangleIndices.size()), 0, 0);
+    }
 }
 
 
+/**
+ * @brief NavMeshのデバッグ表示
+ * 
+ *
+ * @return 
+ */
 bool NavMeshSurface::CreateNavMeshDebugMesh()
 {
     std::vector<float> vertices;
     std::vector<unsigned int> lineIndices;
+    std::vector<unsigned int> triangleIndices;
 
     if (!NavigationSystem::GetInstance().CollectNavMeshDebugGeometry
     (
         vertices,
-        lineIndices)
+        lineIndices,
+        triangleIndices)
     )
     {
         mHasNavMeshDebugMesh = false;
@@ -171,6 +174,9 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
 
     mNavMeshDebugVertices.clear();
     mNavMeshDebugLineIndices = std::move(lineIndices);
+    mNavMeshDebugTriangleIndices = std::move(triangleIndices);
+
+    mNavMeshDebugTriangleIndexBuffer.Create(mNavMeshDebugTriangleIndices);
 
     const size_t vertexCount = vertices.size() / 3;
     mNavMeshDebugVertices.reserve(vertexCount);

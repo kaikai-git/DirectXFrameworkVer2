@@ -16,29 +16,31 @@ private:
     NavigationBuildSetting mBuildSettings;
 
     // Recast入力形状のデバッグ描画用データ
-    std::vector<VERTEX_3D> mDebugVertices;
-    std::vector<unsigned int> mDebugLineIndices;
-
-    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;
-    IndexBuffer mDebugIndexBuffer;
     Shader mDebugShader;
 
-
-    bool mHasDebugMesh = false;
+    //入力ジオメトリの描画デバッグ
+    
     bool mDrawInputGeometry = true;
+    bool mHasDebugMesh = false;
+    std::vector<unsigned int> mDebugLineIndices;
+    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;
+    std::vector<VERTEX_3D> mDebugVertices;
+    IndexBuffer mDebugIndexBuffer;
 
-
-
+    //NavMeshのデバッグ描画
+    bool mDrawNavMesh = true;
+    bool mHasNavMeshDebugMesh = false;
     std::vector<VERTEX_3D> mNavMeshDebugVertices;
     std::vector<unsigned int>mNavMeshDebugLineIndices;
-
+    std::vector<unsigned int>mNavMeshDebugTriangleIndices;  
+    IndexBuffer mNavMeshDebugTriangleIndexBuffer;
+    bool mFillNavMesh = true;
     VertexBuffer<VERTEX_3D> mNavMeshDebugVertexBuffer;
     IndexBuffer mNavMeshDebugIndexBuffer;
-    bool mHasNavMeshDebugMesh = false;
-    bool mDrawNavMesh = true;
+ 
 
     bool CreateNavMeshDebugMesh();
-    bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices);
+    bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices); //入力メッシュのジオメトリ表示
 
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 0);

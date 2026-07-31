@@ -140,11 +140,9 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
-    const int vertexCount =
-        static_cast<int>(vertices.size() / 3);
+    const int vertexCount = static_cast<int>(vertices.size() / 3);
 
-    const int triangleCount =
-        static_cast<int>(indices.size() / 3);
+    const int triangleCount = static_cast<int>(indices.size() / 3);
 
     rcConfig config{};
     config.cs = settings.cellSize;
@@ -666,11 +664,15 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 bool NavigationSystem::CollectNavMeshDebugGeometry
 (
     std::vector<float>& outVertices,
-    std::vector<unsigned int>& outLineIndices
+    std::vector<unsigned int>& outLineIndices,
+    std::vector<unsigned int>& outTriangleIndices
 )const
 {
     outVertices.clear();
     outLineIndices.clear();
+    outTriangleIndices.clear();
+
+
 
     if (!mNavMesh)
     {
@@ -679,18 +681,18 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
 
     const dtNavMesh* navMesh = mNavMesh;
 
-    if (!navMesh)
-    {
-        return false;
-    }
-
     for (int tileIndex = 0; tileIndex < navMesh->getMaxTiles();++tileIndex)
     {
         const dtMeshTile* tile = navMesh->getTile(tileIndex);
+
+
+
         if (!tile ||
             !tile->header ||
             !tile->verts ||
-            !tile->polys)
+            !tile->polys ||
+            !tile->detailMeshes ||
+            !tile->detailTris)
         {
             continue;
         }
@@ -712,11 +714,90 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
         {
             const dtPoly& poly = tile->polys[polyIndex];
 
+
             //oFFmeshConnectionは通常ポリゴンから除外
             if (poly.getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
             {
                 continue;
             }
+
+            //塗りつぶし用の処理 Detourが持っているNavMeshの「細かい三角形」を、DirectXで描画できる頂点配列とインデックス配列へ変換
+            {
+                const dtPolyDetail& detail = tile->detailMeshes[polyIndex]; //DetailMeshの三角形を取得
+
+                //DetailMeshの三角形を1個ずつ処理
+                for (int triangleIndex = 0; triangleIndex < detail.triCount; ++triangleIndex)
+                {
+                    //detailTrisは4要素で1三角形　[頂点0, 頂点1, 頂点2, フラグ] 4番目は辺の情報なので、塗りつぶしには最初の3つだけを使う
+                    const unsigned char* triangle = &tile->detailTris[(detail.triBase + triangleIndex) * 4];
+
+                    const unsigned char i0 = triangle[0];
+                    const unsigned char i1 = triangle[1];
+                    const unsigned char i2 = triangle[2];
+
+                    //Detail Mesh内のローカル頂点番号を渡し、実際の3D座標を返す
+                    auto getDetailVertex = [&](unsigned char detailVertexIndex)
+                        {
+                            DirectX::SimpleMath::Vector3 position;
+
+
+                            //元ポリゴンの頂点の場合
+                            if (detailVertexIndex < poly.vertCount)
+                            {
+                                const unsigned short tileVertexIndex = poly.verts[detailVertexIndex];
+
+                                position.x = tile->verts[tileVertexIndex * 3 + 0];
+                                position.y = tile->verts[tileVertexIndex * 3 + 1];
+                                position.z = tile->verts[tileVertexIndex * 3 + 2];
+                            }
+                            //Detail Meshの追加頂点の場合
+                            else
+                            {
+                                //追加頂点の座標を取得する
+                                const int additionalVertexIndex =
+                                    detail.vertBase +
+                                    detailVertexIndex -
+                                    poly.vertCount;
+
+                                position.x = tile->detailVerts[additionalVertexIndex * 3 + 0];
+
+                                position.y = tile->detailVerts[additionalVertexIndex * 3 + 1];
+
+                                position.z = tile->detailVerts[additionalVertexIndex * 3 + 2];
+                            }
+
+                            return position;
+                        };
+
+                    const auto p0 = getDetailVertex(i0);
+                    const auto p1 = getDetailVertex(i1);
+                    const auto p2 = getDetailVertex(i2);
+
+                    //頂点共有無視で、1三角形につき3頂点を追加
+                    const unsigned int triangleVertexBase = static_cast<unsigned int>(outVertices.size() / 3);
+
+                    auto appendVertex = [&](const DirectX::SimpleMath::Vector3& position)
+                        {
+                            outVertices.push_back(position.x);
+                            outVertices.push_back(position.y);
+                            outVertices.push_back(position.z);
+                        };
+
+                    appendVertex(p0);
+                    appendVertex(p1);
+                    appendVertex(p2);
+
+                    outTriangleIndices.push_back(triangleVertexBase + 0);
+                    outTriangleIndices.push_back(triangleVertexBase + 1);
+                    outTriangleIndices.push_back(triangleVertexBase + 2);
+
+
+                }
+
+            }
+
+
+          
 
             for (int edge = 0; edge < poly.vertCount; ++edge)
             {
@@ -735,9 +816,13 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
     }
 
 
+    std::cout << "NavMesh triangle count: " << outTriangleIndices.size() / 3 << std::endl;
 
-    return !outVertices.empty() &&
+    return
+        !outVertices.empty() &&
         !outLineIndices.empty() &&
+        !outTriangleIndices.empty() &&
         outVertices.size() % 3 == 0 &&
-        outLineIndices.size() % 2 == 0;
+        outLineIndices.size() % 2 == 0 &&
+        outTriangleIndices.size() % 3 == 0;
 }
