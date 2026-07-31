@@ -48,10 +48,18 @@ public:
 
 	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;
 
-	bool FindNearestPoint(
+	bool FindNearestPoint(	///< 指定した座標に最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
 		const DirectX::SimpleMath::Vector3& position,
 		DirectX::SimpleMath::Vector3& outNearestPosition,
 		dtPolyRef& outPolyRef	//dtPolyRef : Detour内のNavMeshポリゴンを識別するID
+	) const;
+
+	bool FindPolygonPath(	///<開始ポリゴンから目的ポリゴンまでのポリゴン経路を取得
+		const DirectX::SimpleMath::Vector3& startPosition,
+		const DirectX::SimpleMath::Vector3& endPosition,
+		std::vector<dtPolyRef>& outPolygonPath,
+		DirectX::SimpleMath::Vector3& outNearestStart,
+		DirectX::SimpleMath::Vector3& outNearestEnd
 	) const;
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除

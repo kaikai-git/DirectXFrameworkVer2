@@ -881,9 +881,9 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
     // 入力位置を中心に、左右・上下・前後をどこまで探すか キャラクターが地面から少し浮いていたりしてもナビメッシュを見つけやすくする
     const float searchExtents[3] =
     {
-        2.0f, // X方向
-        4.0f, // Y方向
-        2.0f  // Z方向
+        4.0f, // X方向
+        8.0f, // Y方向
+        4.0f  // Z方向
     };
 
     //Vector3を3要素のfloat配列のDetour形式へ変換する 
@@ -917,6 +917,145 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
             nearestPosition[0],
             nearestPosition[1],
             nearestPosition[2]);
+
+    return true;
+}
+
+/**
+ * @brief 開始ポリゴンから目的ポリゴンまでのポリゴン経路を取得
+ *
+ * @param startPosition  元の開始座標
+ * @param endPosition   元の目的座標
+ * @param outPolygonPath    通過するNavMeshポリゴンIDの配列
+ * @param outNearestStart   NavMesh上へ補正した開始座標
+ * @param outNearestEnd     NavMesh上へ補正した目的座標
+ * @return 
+ */
+bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd) const
+{
+    outPolygonPath.clear();
+
+    outNearestStart = DirectX::SimpleMath::Vector3::Zero;
+    outNearestEnd = DirectX::SimpleMath::Vector3::Zero;
+
+    if (!mNavMesh || !mNavMeshQuery)
+    {
+        return false;
+    }
+
+    //開始地点をNavMesh上へ補正する
+    dtPolyRef startPolyRef = 0; // dtPolyRef : dtNavMesh内の特定のポリゴンを識別するための参照値
+
+    if (!FindNearestPoint(startPosition,outNearestStart,startPolyRef))
+    {
+        std::cerr << "Start polygon was not found."<< std::endl;
+
+        return false;
+    }
+
+    //目的地点も補正する
+    dtPolyRef endPolyRef = 0;
+
+    if (!FindNearestPoint(endPosition, outNearestEnd, endPolyRef))
+    {
+        std::cerr << "End polygon was not found."<< std::endl;
+
+        return false;
+    }
+
+    //検索フィルターを用意
+    constexpr unsigned short NAV_FLAG_WALK = 0x01;
+
+    dtQueryFilter filter;
+    filter.setIncludeFlags(NAV_FLAG_WALK);
+    filter.setExcludeFlags(0);
+
+    //Detour形式の座標へ変換する
+    const float nearestStart[3] =
+    {
+        outNearestStart.x,
+        outNearestStart.y,
+        outNearestStart.z
+    };
+
+    const float nearestEnd[3] =
+    {
+        outNearestEnd.x,
+        outNearestEnd.y,
+        outNearestEnd.z
+    };
+
+    //経路を受け取る固定配列を用意
+
+    constexpr int MAX_PATH_POLYGONS = 256;      //経路へ格納出来る最大数
+    dtPolyRef polygonPath[MAX_PATH_POLYGONS]{}; //通過するポリゴンID
+    int polygonPathCount = 0;                   //実際に取得できたポリゴン数
+
+    //startPolyRefからendPolyRefまでWALKフラグを持つポリゴンだけを通り最大256ポリゴンまで検索する
+    const dtStatus status = mNavMeshQuery->findPath
+    (
+            startPolyRef,
+            endPolyRef,
+            nearestStart,
+            nearestEnd,
+            &filter,
+            polygonPath,
+            &polygonPathCount,
+            MAX_PATH_POLYGONS
+    );
+
+    std::cout
+        << "Start poly: "
+        << startPolyRef
+        << std::endl;
+
+    std::cout
+        << "End poly: "
+        << endPolyRef
+        << std::endl;
+
+    std::cout
+        << "Last path poly: "
+        << polygonPath[polygonPathCount - 1]
+        << std::endl;
+
+    std::cout
+        << "Polygon path count: "
+        << polygonPathCount
+        << std::endl;
+
+    std::cout
+        << "Nearest start: "
+        << outNearestStart.x << ", "
+        << outNearestStart.y << ", "
+        << outNearestStart.z
+        << std::endl;
+
+    std::cout
+        << "Nearest end: "
+        << outNearestEnd.x << ", "
+        << outNearestEnd.y << ", "
+        << outNearestEnd.z
+        << std::endl;
+
+    //結果を確認する
+    if (dtStatusFailed(status) ||polygonPathCount <= 0)
+    {
+        std::cerr << "Polygon path was not found." << std::endl;
+
+        return false;
+    }
+
+    //findPathで得られたポリゴン経路が、本当に目的地のポリゴンまで到達しているか確認
+    if (polygonPath[polygonPathCount - 1] != endPolyRef)
+    {
+        std::cerr << "Only a partial polygon path was found."<< std::endl;
+
+        return false;
+    }
+
+    //polygonPath配列の先頭からpolygonPathCount個の要素をoutPolygonPathへコピーする
+    outPolygonPath.assign(polygonPath,polygonPath + polygonPathCount);  
 
     return true;
 }
