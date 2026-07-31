@@ -364,13 +364,113 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         << contourSet->nconts
         << std::endl;
 
-    // 現段階ではこの関数の外で使用しないため解放する。
-    // 次工程でPolyMeshを生成するときは、生成完了後まで保持する。
+
+    //rcPolyMeshを確保する
+    //rcPolyMesh：rcContourSetの輪郭線をポリゴンに変換したデータ
+    rcPolyMesh* polyMesh = rcAllocPolyMesh();
+
+    if (!polyMesh)
+    {
+        std::cerr << "Failed to allocate poly mesh." << std::endl;
+
+        rcFreeContourSet(contourSet);
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+
+    //rcPolyMeshを生成する
+    if (!rcBuildPolyMesh(
+        &context,
+        *contourSet,
+        config.maxVertsPerPoly, //1つのポリゴンに使用できる最大頂点数
+        *polyMesh))
+    {
+        std::cerr << "Failed to build poly mesh." << std::endl;
+
+        rcFreePolyMesh(polyMesh);
+        rcFreeContourSet(contourSet);
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+
+    //生成成功したらログ出力
+    std::cout << "Poly mesh build succeeded." << std::endl;
+
+    std::cout << "Poly mesh vertices: " << polyMesh->nverts << std::endl;
+
+    std::cout << "Poly mesh polygons: " << polyMesh->npolys << std::endl;    //npolysが最終的なNavMeshポリゴン数
+
+    // PolyMesh生成後はContourSetを使用しないため解放する
     rcFreeContourSet(contourSet);
     contourSet = nullptr;
 
+    //rcPolyMeshDetailを確保する
+    rcPolyMeshDetail* detailMesh = rcAllocPolyMeshDetail();
+
+    if (!detailMesh)
+    {
+        std::cerr << "Failed to allocate detail mesh" << std::endl;
+
+        rcFreePolyMesh(polyMesh);
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+
+    //DetailMeshを生成する
+    //DetailMesh:rcPolyMeshの各ポリゴンに、地面の細かな高さ情報を追加した三角形メッシュ
+    if (!rcBuildPolyMeshDetail(
+        &context,
+        *polyMesh,
+        *compactHeightfield,
+        config.detailSampleDist,
+        config.detailSampleMaxError,
+        *detailMesh
+    ))
+    {
+        std::cerr << "Failed to build detail mesh" << std::endl;
+
+        rcFreePolyMeshDetail(detailMesh);
+        rcFreePolyMesh(polyMesh);
+        rcFreeCompactHeightfield(compactHeightfield);
+
+        return false;
+    }
+
+    std::cout
+        << "Detail mesh build succeeded."
+        << std::endl;
+
+    std::cout
+        << "Detail meshes: "
+        << detailMesh->nmeshes
+        << std::endl;
+
+    std::cout
+        << "Detail vertices: "
+        << detailMesh->nverts
+        << std::endl;
+
+    std::cout
+        << "Detail triangles: "
+        << detailMesh->ntris
+        << std::endl;
+
     rcFreeCompactHeightfield(compactHeightfield);
+
     compactHeightfield = nullptr;
+
+    //現段階ではPolyMeshも解放する
+    rcFreePolyMeshDetail(detailMesh);
+    detailMesh = nullptr;
+
+    rcFreePolyMesh(polyMesh);
+    polyMesh = nullptr;
+
+
+   
 
     return true;
 }
