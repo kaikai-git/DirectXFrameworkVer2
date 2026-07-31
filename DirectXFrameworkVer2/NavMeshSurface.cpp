@@ -11,7 +11,8 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
 }
 
 /**
- * @brief StaticMeshデータをRecastに対応するデータ構造に変換する
+ * @brief StaticMeshデータをRecastに対応するデータ構造に変換し
+ * デバッグ描画データを作成
  *
  * @return 
  */
@@ -46,9 +47,11 @@ bool NavMeshSurface::Build()
     source.mesh = staticMesh;
     source.worldMatrix = transform->GetWolrdMatrix();
 
+    //出力配列
     std::vector<float> vertices;
     std::vector<int> indices;
 
+    //staticMeshをRecast入力形式へ変換
     const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
     if (!result)
     {
@@ -57,7 +60,7 @@ bool NavMeshSurface::Build()
         return false;
     }
 
-
+    //Recast／DetourのNavMeshを生成する
     const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
     if (!recastResult)
     {
@@ -82,6 +85,7 @@ bool NavMeshSurface::Build()
         << indices.size() / 3
         << std::endl;
 
+    //Recastへ渡した元の三角形を、線として描画するためのデータを作る　今は表示しなくても良いかも
     if (!CreateInputGeometryDebugMesh(vertices,indices))
     {
         std::cerr << "Failed to create input geometry debug mesh." << std::endl;
@@ -89,6 +93,7 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    //完成したNavMeshのデバッグ表示を作る
     if (!CreateNavMeshDebugMesh())
     {
         std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
@@ -192,7 +197,7 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
         );
 
         //NavMeshは水色で表示
-        vertex.color = DirectX::SimpleMath::Color(0.0f, 1.0f, 1.0f, 1.0f);
+        vertex.color = DirectX::SimpleMath::Color(0.0f, 1.0f, 1.0f, 0.4f);
 
         mNavMeshDebugVertices.push_back(vertex);
     }

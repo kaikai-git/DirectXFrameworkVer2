@@ -43,7 +43,7 @@ private:
     bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices); //入力メッシュのジオメトリ表示
 
 public:
-    NavMeshSurface(GameObject* owner, const int& updateOrder = 0);
+    NavMeshSurface(GameObject* owner, const int& updateOrder = 1000);
 
     const NavigationBuildSetting& GetBuildSetting()const { return mBuildSettings; }
     bool Build();
