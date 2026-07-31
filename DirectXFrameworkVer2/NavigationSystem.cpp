@@ -851,3 +851,72 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
         outLineIndices.size() % 2 == 0 &&
         outTriangleIndices.size() % 3 == 0;
 }
+
+/**
+ * @brief 指定した座標に最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
+ *
+ * @param position 検索の基準となるワールド座標
+ * @param outNearestPosition 見つかったナビメッシュ上の最寄り座標を返す
+ * @param outPolyRef 見つかったポリゴンの参照IDを返す
+ * @return 
+ */
+bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& outNearestPosition, dtPolyRef& outPolyRef) const
+{
+    outNearestPosition =  DirectX::SimpleMath::Vector3::Zero;
+
+    outPolyRef = 0;
+
+    if (!mNavMesh || !mNavMeshQuery)
+    {
+        return false;
+    }
+
+    // 検索対象に含めるポリゴンを設定する
+    dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
+
+    constexpr unsigned short NAV_FLAG_WALK = 0x01;
+    filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグを持つポリゴンだけ含める
+    filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
+
+    // 入力位置を中心に、左右・上下・前後をどこまで探すか キャラクターが地面から少し浮いていたりしてもナビメッシュを見つけやすくする
+    const float searchExtents[3] =
+    {
+        2.0f, // X方向
+        4.0f, // Y方向
+        2.0f  // Z方向
+    };
+
+    //Vector3を3要素のfloat配列のDetour形式へ変換する 
+    const float inputPosition[3] =
+    {
+        position.x,
+        position.y,
+        position.z
+    };
+
+    float nearestPosition[3]{}; //最寄り座標を受け取る配列を用意
+
+    //最寄りポリゴンを検索する
+    const dtStatus status = mNavMeshQuery->findNearestPoly
+    (
+            inputPosition,
+            searchExtents,
+            &filter,
+            &outPolyRef,
+            nearestPosition
+    );
+
+    //Detourの処理自体が失敗したまたは、有効なポリゴンが見つからなかったら処理を返す
+    if (dtStatusFailed(status) || outPolyRef == 0)
+    {
+        return false;
+    }
+
+    //Detourの座標をVector3へ変換する
+    outNearestPosition = DirectX::SimpleMath::Vector3(
+            nearestPosition[0],
+            nearestPosition[1],
+            nearestPosition[2]);
+
+    return true;
+}

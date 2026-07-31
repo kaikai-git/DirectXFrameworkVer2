@@ -109,6 +109,45 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    {
+
+        DirectX::SimpleMath::Vector3 testPosition(
+            0.0f,
+            1.0f,
+            0.0f);
+
+        DirectX::SimpleMath::Vector3 nearestPosition;
+        dtPolyRef nearestPoly = 0;
+
+        const bool found =
+            NavigationSystem::GetInstance()
+            .FindNearestPoint(
+                testPosition,
+                nearestPosition,
+                nearestPoly);
+
+        std::cout
+            << "FindNearestPoint: "
+            << std::boolalpha
+            << found
+            << std::endl;
+
+        if (found)
+        {
+            std::cout
+                << "Nearest position: "
+                << nearestPosition.x << ", "
+                << nearestPosition.y << ", "
+                << nearestPosition.z
+                << std::endl;
+
+            std::cout
+                << "Poly ref: "
+                << nearestPoly
+                << std::endl;
+
+        }
+    }
     // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
     return result;
 }

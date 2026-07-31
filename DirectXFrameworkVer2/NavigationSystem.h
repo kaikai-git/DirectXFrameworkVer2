@@ -2,6 +2,7 @@
 #include "NavigationBuildSource.h"
 #include <vector>
 #include "NavigationBuildSetting.h"
+#include "DetourNavMesh.h"
 
 class dtNavMesh;
 class dtNavMeshQuery;
@@ -47,7 +48,11 @@ public:
 
 	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;
 
-
+	bool FindNearestPoint(
+		const DirectX::SimpleMath::Vector3& position,
+		DirectX::SimpleMath::Vector3& outNearestPosition,
+		dtPolyRef& outPolyRef	//dtPolyRef : Detour内のNavMeshポリゴンを識別するID
+	) const;
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除
 
