@@ -648,6 +648,96 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     rcFreePolyMeshDetail(detailMesh);
     rcFreePolyMesh(polyMesh);
 
+
+
     return true;
 
+}
+
+
+/**
+ * @brief tNavMeshに入っているナビメッシュを取り出し、
+ * デバッグ描画用の頂点配列と線分インデックス配列へ変換する
+ *
+ * @param outVertices 頂点座標を X, Y, Z の順に格納する
+ * @param outLineIndices 2つの頂点番号で1本の線を表す
+ * @return 
+ */
+bool NavigationSystem::CollectNavMeshDebugGeometry
+(
+    std::vector<float>& outVertices,
+    std::vector<unsigned int>& outLineIndices
+)const
+{
+    outVertices.clear();
+    outLineIndices.clear();
+
+    if (!mNavMesh)
+    {
+        return false;
+    }
+
+    const dtNavMesh* navMesh = mNavMesh;
+
+    if (!navMesh)
+    {
+        return false;
+    }
+
+    for (int tileIndex = 0; tileIndex < navMesh->getMaxTiles();++tileIndex)
+    {
+        const dtMeshTile* tile = navMesh->getTile(tileIndex);
+        if (!tile ||
+            !tile->header ||
+            !tile->verts ||
+            !tile->polys)
+        {
+            continue;
+        }
+
+        //出力配列では全タイルの頂点を一つにまとめる
+        const unsigned int outputVertexOffset =  static_cast<unsigned int>( outVertices.size() / 3 );
+
+        //Tileの頂点を追加
+        for (int vertexIndex = 0; vertexIndex < tile->header->vertCount; ++vertexIndex)
+        {
+            outVertices.push_back(tile->verts[vertexIndex * 3 + 0]);
+            outVertices.push_back(tile->verts[vertexIndex * 3 + 1]);
+            outVertices.push_back(tile->verts[vertexIndex * 3 + 2]);
+
+        }
+
+        //各ポリゴンの外周を線にする
+        for (int polyIndex = 0; polyIndex < tile->header->polyCount; ++polyIndex)
+        {
+            const dtPoly& poly = tile->polys[polyIndex];
+
+            //oFFmeshConnectionは通常ポリゴンから除外
+            if (poly.getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+            {
+                continue;
+            }
+
+            for (int edge = 0; edge < poly.vertCount; ++edge)
+            {
+                const int nextEdge = (edge + 1) % poly.vertCount;
+
+                //offsetを足してoutVertices全体で使える頂点番号へ変換
+                const unsigned int index0 = outputVertexOffset + poly.verts[edge];
+
+                const unsigned int index1 = outputVertexOffset + poly.verts[nextEdge];
+
+                outLineIndices.push_back(index0);
+                outLineIndices.push_back(index1);
+
+            }
+        }
+    }
+
+
+
+    return !outVertices.empty() &&
+        !outLineIndices.empty() &&
+        outVertices.size() % 3 == 0 &&
+        outLineIndices.size() % 2 == 0;
 }

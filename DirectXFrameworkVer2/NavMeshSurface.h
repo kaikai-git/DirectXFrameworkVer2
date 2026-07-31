@@ -23,9 +23,21 @@ private:
     IndexBuffer mDebugIndexBuffer;
     Shader mDebugShader;
 
+
     bool mHasDebugMesh = false;
     bool mDrawInputGeometry = true;
 
+
+
+    std::vector<VERTEX_3D> mNavMeshDebugVertices;
+    std::vector<unsigned int>mNavMeshDebugLineIndices;
+
+    VertexBuffer<VERTEX_3D> mNavMeshDebugVertexBuffer;
+    IndexBuffer mNavMeshDebugIndexBuffer;
+    bool mHasNavMeshDebugMesh = false;
+    bool mDrawNavMesh = true;
+
+    bool CreateNavMeshDebugMesh();
     bool CreateInputGeometryDebugMesh( const std::vector<float>& vertices, const std::vector<int>& indices);
 
 public:

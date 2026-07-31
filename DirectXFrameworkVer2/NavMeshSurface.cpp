@@ -58,6 +58,13 @@ bool NavMeshSurface::Build()
 
 
     const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
+    if (!result)
+    {
+        std::cerr << "CollectGeometory failed" << std::endl;
+
+        return false;
+    }
+
 
     const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
     if (!recastResult)
@@ -97,56 +104,100 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+    if (!CreateNavMeshDebugMesh())
+    {
+        std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
+        return false;
+    }
+
     return result;
 }
 
 void NavMeshSurface::Draw(Renderer* renderer)
 {
-    if (!mDrawInputGeometry)
-    {
-        return;
-    }
-
-    if (!mHasDebugMesh)
-    {
-        return;
-    }
-
-    if (mDebugLineIndices.empty())
-    {
-        return;
-    }
-
     // デバッグ頂点はすでにワールド座標なので、
-    // 描画時のワールド行列には単位行列を使う
-    DirectX::SimpleMath::Matrix identity =
-        DirectX::SimpleMath::Matrix::Identity;
+// 描画時のワールド行列には単位行列を使う
+    DirectX::SimpleMath::Matrix identity =  DirectX::SimpleMath::Matrix::Identity;
+
+    ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
     renderer->SetWorldMatrix(&identity);
 
-    ID3D11DeviceContext* deviceContext =
-        Renderer::GetDeviceContext();
+    if (mDrawInputGeometry && mHasDebugMesh && !mDebugLineIndices.empty())
+    {
+        deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+        mDebugShader.SetGPU();
+        mDebugVertexBuffer.SetGPU();
+        mDebugIndexBuffer.SetGPU();
 
-    // ステージ表面と同じ位置にある線が深度判定で隠れないようにする
-    //Renderer::SetDepthEnable(false);
+        // 入力形状を描画
+        deviceContext->DrawIndexed(static_cast<UINT>( mDebugLineIndices.size()), 0, 0);
+    }
 
-    deviceContext->IASetPrimitiveTopology(
-        D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+    if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
+    {
+        //// NavMeshを描画
+        deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
-    mDebugShader.SetGPU();
-    mDebugVertexBuffer.SetGPU();
-    mDebugIndexBuffer.SetGPU();
+        mDebugShader.SetGPU();
 
-    deviceContext->DrawIndexed(
-        static_cast<UINT>(
-            mDebugLineIndices.size()),
-        0,
-        0);
+        // NavMesh専用バッファへ切り替える
+        mNavMeshDebugVertexBuffer.SetGPU();
+        mNavMeshDebugIndexBuffer.SetGPU();
 
+        deviceContext->DrawIndexed(static_cast<UINT>(mNavMeshDebugLineIndices.size()), 0, 0);
+    }
+
+   
     // 後続の描画へ影響を残さない
    // Renderer::SetDepthEnable(true);
 }
 
+
+bool NavMeshSurface::CreateNavMeshDebugMesh()
+{
+    std::vector<float> vertices;
+    std::vector<unsigned int> lineIndices;
+
+    if (!NavigationSystem::GetInstance().CollectNavMeshDebugGeometry
+    (
+        vertices,
+        lineIndices)
+    )
+    {
+        mHasNavMeshDebugMesh = false;
+        return false;
+    }
+
+    mNavMeshDebugVertices.clear();
+    mNavMeshDebugLineIndices = std::move(lineIndices);
+
+    const size_t vertexCount = vertices.size() / 3;
+    mNavMeshDebugVertices.reserve(vertexCount);
+
+    for (size_t i = 0; i < vertexCount; ++i)
+    {
+        VERTEX_3D vertex{};
+
+        vertex.position = DirectX::SimpleMath::Vector3(
+            vertices[i * 3 + 0],
+            vertices[i * 3 + 1],
+            vertices[i * 3 + 2]
+        );
+
+        //NavMeshは水色で表示
+        vertex.color = DirectX::SimpleMath::Color(0.0f, 1.0f, 1.0f, 1.0f);
+
+        mNavMeshDebugVertices.push_back(vertex);
+    }
+
+    mNavMeshDebugVertexBuffer.Create(mNavMeshDebugVertices);
+    mNavMeshDebugIndexBuffer.Create(mNavMeshDebugLineIndices);
+
+    mHasNavMeshDebugMesh = true;
+
+    return true;
+}
 
 bool NavMeshSurface::CreateInputGeometryDebugMesh(
     const std::vector<float>& vertices,
@@ -255,7 +306,8 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
 
 void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
 {
-    mDrawInputGeometry = compJson.value("DrawWireFrame", mDrawInputGeometry);
+    mDrawInputGeometry = compJson.value("DrawInputGeometry", mDrawInputGeometry);
+    mDrawNavMesh = compJson.value("DrawNavMesh",mDrawNavMesh);
 
     // Recast設定値を読み込む。キーがない場合は現在の初期値を維持する。
     mBuildSettings.cellSize =
@@ -291,6 +343,7 @@ nlohmann::json NavMeshSurface::SaveComponent()
     nlohmann::json compJson;
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
     compJson["DrawInputGeometry"] = mDrawInputGeometry;
+    compJson["DrawNavMesh"] = mDrawNavMesh;
 
     compJson["CellSize"] = mBuildSettings.cellSize;
     compJson["CellHeight"] = mBuildSettings.cellHeight;
@@ -314,6 +367,8 @@ void NavMeshSurface::DebugComponent()
     ImGui::Checkbox(
         "Draw Input Geometry",
         &mDrawInputGeometry);
+
+    ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
 
     if (ImGui::Button("Build NavMesh"))
     {

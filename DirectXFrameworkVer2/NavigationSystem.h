@@ -14,7 +14,7 @@ class NavigationSystem
 private:
 	NavigationSystem() = default;
 
-	dtNavMeshQuery* mNavMeshQuery = nullptr;	//dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
+	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
 	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
 									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
 public:
@@ -44,6 +44,13 @@ public:
 		const std::vector<int>& indices,
 		const NavigationBuildSetting& settings
 	);
+
+	
+	bool CollectNavMeshDebugGeometry
+	(
+		std::vector<float>& outVertices,
+		std::vector<unsigned int>& outLineIndices
+	)const;
 
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除
