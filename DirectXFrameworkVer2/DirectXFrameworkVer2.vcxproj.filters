@@ -110,6 +110,9 @@
     <Filter Include="Component\NavMesh">
       <UniqueIdentifier>{7f62e6fe-b64f-4e62-88f9-de749133d293}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\NavMesh">
+      <UniqueIdentifier>{8555259b-936f-4534-93ab-ce5f47ef6cae}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
@@ -334,12 +337,18 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="NavigationBuildSetting.cpp" />
-    <ClCompile Include="NavigationSystem.cpp" />
-    <ClCompile Include="NavMeshSurface.cpp">
+    <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp">
       <Filter>Component\NavMesh</Filter>
     </ClCompile>
-    <ClCompile Include="NavMeshAgent.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp">
+      <Filter>Component\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp">
+      <Filter>System\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
+      <Filter>System\NavMesh</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -588,13 +597,21 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="NavigationBuildSetting.h" />
-    <ClInclude Include="NavigationBuildSource.h" />
-    <ClInclude Include="NavigationSystem.h" />
-    <ClInclude Include="NavMeshSurface.h">
+    <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h">
       <Filter>Component\NavMesh</Filter>
     </ClInclude>
-    <ClInclude Include="NavMeshAgent.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h">
+      <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationSystem.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">

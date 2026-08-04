@@ -72,7 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -144,10 +144,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="NavigationBuildSetting.cpp" />
-    <ClCompile Include="NavigationSystem.cpp" />
-    <ClCompile Include="NavMeshAgent.cpp" />
-    <ClCompile Include="NavMeshSurface.cpp" />
+    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
+    <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp" />
@@ -224,11 +224,11 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="NavigationBuildSetting.h" />
-    <ClInclude Include="NavigationBuildSource.h" />
-    <ClInclude Include="NavigationSystem.h" />
-    <ClInclude Include="NavMeshAgent.h" />
-    <ClInclude Include="NavMeshSurface.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h" />
