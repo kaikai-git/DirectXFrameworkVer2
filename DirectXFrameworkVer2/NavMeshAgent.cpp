@@ -1,0 +1,224 @@
+﻿#include "NavMeshAgent.h"
+#include "Transform.h"
+#include "GameObject.h"
+#include "NavigationSystem.h"
+
+NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
+	: Component(owner, updateOrder)
+{
+	componentName = "NavMeshAgent";
+}
+
+void NavMeshAgent::Start()
+{
+	mTransform = mOwner->GetComponent<Transform>();
+}
+
+void NavMeshAgent::Update(float deltaTime)
+{
+	if (!mTransform ||
+		!mHasPath ||
+		mCurrentPathIndex >= mPath.size())
+	{
+		return;
+	}
+
+	const Vector3 currentPosition = mTransform->GetWorldPosition();
+	const Vector3 targetPosition = mPath[mCurrentPathIndex];
+
+	Vector3 toTarget = targetPosition - currentPosition;
+
+	const float distance = toTarget.Length();	
+
+	//現在の通過地点へ到着
+	if (distance <= mStoppingDistance)
+	{
+		++mCurrentPathIndex;
+
+		// 最終地点まで到着
+		if (mCurrentPathIndex >= mPath.size())
+		{
+			Stop();
+		}
+
+		return;
+	}
+
+	const float moveDistance = mMoveSpeed * deltaTime;
+
+	//目的地を通りすぎるときは目的地丁度に補正
+	if (moveDistance >= distance)
+	{
+		mTransform->SetWorldPosition(targetPosition);
+
+		++mCurrentPathIndex;
+
+		if (mCurrentPathIndex >= mPath.size())
+		{
+			Stop();
+		}
+
+		return;
+	}
+
+	toTarget.Normalize();
+	mTransform->SetWorldPosition(currentPosition +toTarget * moveDistance);
+}
+
+void NavMeshAgent::Draw(Renderer* renderer)
+{
+	// デバッグ頂点はすでにワールド座標なので、
+   // 描画時のワールド行列には単位行列を使う
+	DirectX::SimpleMath::Matrix identity = DirectX::SimpleMath::Matrix::Identity;
+
+	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
+
+	renderer->SetWorldMatrix(&identity);
+
+	//経路線を描画
+	if (mDrawPath && mHasPathDebugMesh && !mPathDebugLineIndices.empty())
+	{
+		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+		mDebugShader.SetGPU();
+		mPathDebugVertexBuffer.SetGPU();
+		mPathDebugIndexBuffer.SetGPU();
+
+		deviceContext->DrawIndexed(static_cast<UINT>(mPathDebugLineIndices.size()), 0, 0);
+	}
+}
+
+bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destination)
+{
+	mPath.clear();
+	mCurrentPathIndex = 0;
+	mHasPath = false;
+
+	if (!mTransform)
+	{
+		return false;
+	}
+
+	const Vector3 startPosition =mTransform->GetWorldPosition();
+
+	//目的地があればその経路をmPathに入れる
+	const bool found = NavigationSystem::GetInstance().FindPath(startPosition, destination, mPath);
+	if (found)
+	{
+		if (!CreatePathDebugMesh(mPath))
+		{
+			std::cerr << "Failed to create path debug mesh." << std::endl;
+		}
+	}
+	else
+	{
+		return false;
+
+	}
+	
+	if (mPath.empty())
+	{
+		return false;
+	}
+
+	for (const auto& point : mPath)
+	{
+		std::cout << point.x << ", " << point.y << ", " << point.z << std::endl;
+	}
+
+ //  // 0番は現在地点に近いため、
+ //  // 2点以上ある場合は1番目から追従する
+	mCurrentPathIndex = mPath.size() > 1 ? 1 : 0;
+
+	mHasPath = true;
+
+	return true;
+}
+
+void NavMeshAgent::Stop()
+{
+	mPath.clear();
+	mCurrentPathIndex = 0;
+	mHasPath = false;
+}
+
+
+bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints)
+{
+	mHasPathDebugMesh = false;
+
+	mPathDebugVertices.clear();
+	mPathDebugLineIndices.clear();
+
+	// 線を描くには最低2点必要
+	if (pathPoints.size() < 2)
+	{
+		return false;
+	}
+
+	mPathDebugVertices.reserve(pathPoints.size());
+
+	//経路座標を描画用頂点へ変換
+	for (const auto& point : pathPoints)
+	{
+		VERTEX_3D vertex{};
+		vertex.position = point;
+
+		// NavMesh面との重なりを避けるため少し上げる
+		vertex.position.y += 0.08f;
+
+		// 経路は赤色で表示
+		vertex.color = DirectX::SimpleMath::Color(
+			1.0f,
+			0.0f,
+			0.0f,
+			1.0f);
+
+		mPathDebugVertices.push_back(vertex);
+	}
+
+	//隣り合う通過地点を線で結ぶ
+	for (size_t i = 0; i + 1 < pathPoints.size(); ++i)
+	{
+		mPathDebugLineIndices.push_back(static_cast<unsigned int>(i));
+
+		mPathDebugLineIndices.push_back(static_cast<unsigned int>(i + 1));
+	}
+
+	//GPUバッファを生成する
+	mPathDebugVertexBuffer.Create(mPathDebugVertices);
+	mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
+	mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
+
+	mHasPathDebugMesh = true;
+
+	return true;
+}
+
+void NavMeshAgent::DebugComponent()
+{
+	ImGui::DragFloat("MoveSpeed",&mMoveSpeed,0.1f,0.1f,10.0f);
+	ImGui::DragFloat("StoppingDistance", &mStoppingDistance, 0.1f, 0.1f, 10.0f);
+	//経路の描画
+	ImGui::Checkbox("Draw Path", &mDrawPath);
+}
+
+void NavMeshAgent::LoadComponent(const nlohmann::json& compJson)
+{
+	mMoveSpeed = compJson.value("MoveSpeed", mMoveSpeed);
+	mStoppingDistance = compJson.value("StoppingDistance", mStoppingDistance);
+	mDrawPath = compJson.value("DrawPath", mDrawPath);
+
+}
+
+nlohmann::json NavMeshAgent::SaveComponent()
+{
+	nlohmann::json compJson;
+
+	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+	compJson["MoveSpeed"] = mMoveSpeed;
+	compJson["StoppingDistance"] = mStoppingDistance;
+	compJson["DrawPath"] = mDrawPath;
+
+	return compJson;
+}

@@ -9,7 +9,7 @@ using namespace DirectX::SimpleMath;
 class Transform :public Component
 {
     Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
-    Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
+    //Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 
     Quaternion localRotation = Quaternion::Identity;        //ローカル回転
     Quaternion worldRotation = Quaternion::Identity;        //ワールド回転
@@ -46,8 +46,8 @@ public:
 
 
     //ワールド座標
-    Vector3 GetWorldPosition()const { return worldPosition; }
-    void SetWorldPosition();
+    Vector3 GetWorldPosition();
+    void SetWorldPosition(const Vector3& position);
 
     //ワールド回転
 
@@ -79,6 +79,7 @@ public:
         GetWorldMatrix();
         return worldMatrix;
     }
+
     void DebugComponent()override;
 };
 

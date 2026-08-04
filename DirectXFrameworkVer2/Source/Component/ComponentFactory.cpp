@@ -12,6 +12,7 @@
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
 #include "NavMeshSurface.h"
+#include "NavMeshAgent.h"
 
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -29,4 +30,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
+    { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
+
  };

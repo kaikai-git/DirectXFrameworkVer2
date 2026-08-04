@@ -1,7 +1,7 @@
 ﻿#include "EnemyMover.h"
 #include "GameObject.h"
 #include "Transform.h"
-
+#include "NavMeshAgent.h"
 
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -13,12 +13,13 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 void EnemyMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
+	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
 void EnemyMover::Update(float deltaTime)
 {
 	//Move(deltaTime);
-	UpdateMoveDestination(deltaTime);
+	//UpdateMoveDestination(deltaTime);
 }
 
 void EnemyMover::Move(float deltaTime)
@@ -36,7 +37,26 @@ void EnemyMover::Move(float deltaTime)
  */
 void EnemyMover::SetDestination(GameObject* gameObject)
 {
-	destinationPos = gameObject? gameObject->GetComponent<Transform>(): nullptr;
+	if (!gameObject)
+	{
+		std::cerr << "EnemyMover: target is null." << std::endl;
+		return;
+	}
+
+	if (!navMeshAgent)
+	{
+		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
+		return;
+	}
+
+	Transform* targetTransform = gameObject->GetComponent<Transform>();
+	if (!targetTransform)
+	{
+		std::cerr << "EnemyMover: target Transform not found." << std::endl;
+		return;
+	}
+
+	navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
 }
 
 /**

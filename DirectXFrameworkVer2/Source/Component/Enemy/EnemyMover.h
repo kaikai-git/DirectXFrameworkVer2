@@ -2,7 +2,7 @@
 #include "Component.h"
 
 class Transform;
-
+class NavMeshAgent;
 /**
  * @brief 敵の移動を扱うクラス
  */
@@ -20,6 +20,7 @@ public:
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 private:
+	NavMeshAgent* navMeshAgent = nullptr;
 	float enemyWalkSpeed = 5.0f;
 	Transform* transform = nullptr;
 	void Move(float deltaTime);

@@ -62,7 +62,7 @@ bool GameObject::GetActive() const
 
 void GameObject::Awake()
 {
-	if (!GetActive())return;
+	//if (!GetActive())return;
 	AwakeComponents();
 }
 
@@ -78,7 +78,7 @@ void GameObject::AwakeComponents()
 
 void GameObject::Start()
 {
-	if (!GetActive())return;
+	//if (!GetActive())return;
 	isStarted = true;
 	StartComponents();
 }

@@ -146,6 +146,7 @@
   <ItemGroup>
     <ClCompile Include="NavigationBuildSetting.cpp" />
     <ClCompile Include="NavigationSystem.cpp" />
+    <ClCompile Include="NavMeshAgent.cpp" />
     <ClCompile Include="NavMeshSurface.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
@@ -226,6 +227,7 @@
     <ClInclude Include="NavigationBuildSetting.h" />
     <ClInclude Include="NavigationBuildSource.h" />
     <ClInclude Include="NavigationSystem.h" />
+    <ClInclude Include="NavMeshAgent.h" />
     <ClInclude Include="NavMeshSurface.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />

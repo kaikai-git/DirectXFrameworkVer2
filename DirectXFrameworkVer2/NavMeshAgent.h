@@ -1,0 +1,45 @@
+﻿#pragma once
+#include "Component.h"
+#include "IndexBuffer.h"
+#include "Mesh.h"
+#include "Shader.h"
+#include "VertexBuffer.h"
+class Transform;
+/**
+ * @brief ナビメッシュで求めた経路に沿って、キャラクターを実際に移動させる
+ */
+class NavMeshAgent :public Component
+{
+	private:
+	Transform* mTransform = nullptr;
+
+	std::vector<DirectX::SimpleMath::Vector3> mPath;	//FindPath()で取得した通過地点
+	size_t mCurrentPathIndex = 0;						// 現在向かっている通過地点番号
+
+	float mMoveSpeed = 3.0f;
+	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
+	bool mHasPath = false;
+
+	//経路探索のデバッグ用
+	Shader mDebugShader;
+	bool mDrawPath = true;                              ///< NavMeshの経路を描画するか
+	bool mHasPathDebugMesh = false;                     ///< NavMesh経路用GPUバッファが生成済みか
+	std::vector<VERTEX_3D> mPathDebugVertices;           ///<  経路上の座標と色
+	std::vector<unsigned int> mPathDebugLineIndices;     ///<どの頂点同士を線で結ぶか
+	VertexBuffer<VERTEX_3D> mPathDebugVertexBuffer;     ///<GPUへ送る頂点バッファ
+	IndexBuffer mPathDebugIndexBuffer;                  ///<GPUへ送る線分インデックス
+	bool CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints);      ///<経路を線分へ変換する
+
+public:
+	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
+	void Start() override;
+	void Update(float deltaTime) override;
+	void Draw(Renderer* renderer)override;
+	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
+	void Stop();
+	bool HasPath() const{return mHasPath;}
+	void DebugComponent() override;
+	void LoadComponent(const nlohmann::json& compJson) override;
+	nlohmann::json SaveComponent() override;
+};
+

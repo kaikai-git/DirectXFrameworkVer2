@@ -107,6 +107,9 @@
     <Filter Include="ThirdParty\stb">
       <UniqueIdentifier>{f78bb822-a3f7-411f-bc67-b0e5d3b9da61}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\NavMesh">
+      <UniqueIdentifier>{7f62e6fe-b64f-4e62-88f9-de749133d293}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
@@ -331,6 +334,12 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="NavigationBuildSetting.cpp" />
+    <ClCompile Include="NavigationSystem.cpp" />
+    <ClCompile Include="NavMeshSurface.cpp">
+      <Filter>Component\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="NavMeshAgent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -579,6 +588,13 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="NavigationBuildSetting.h" />
+    <ClInclude Include="NavigationBuildSource.h" />
+    <ClInclude Include="NavigationSystem.h" />
+    <ClInclude Include="NavMeshSurface.h">
+      <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="NavMeshAgent.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">

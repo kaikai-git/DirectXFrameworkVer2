@@ -82,9 +82,26 @@ void Transform::SetLocalScale(float x, float y, float z)
 	localScale.z = z;
 }
 
-void Transform::SetWorldPosition()
+Vector3 Transform::GetWorldPosition()
+{
+	const Matrix& matrix = GetWorldMatrix();
+
+	return Vector3(matrix._41, matrix._42, matrix._43);
+}
+
+void Transform::SetWorldPosition(const Vector3& position)
 {
 
+	if (!parent)
+	{
+		SetLocalPosition(position);
+		return;
+	}
+
+	// ワールド座標を親のローカル空間へ変換する
+	const Matrix inverseParentMatrix =parent->GetWorldMatrix().Invert();
+	const Vector3 local = Vector3::Transform(position,inverseParentMatrix);
+	SetLocalPosition(local);
 }
 
 /// <summary>

@@ -108,38 +108,6 @@ bool NavMeshSurface::Build()
         std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
         return false;
     }
-
-    {
-        std::vector<dtPolyRef> polygonPath;
-        DirectX::SimpleMath::Vector3 nearestStart;
-        DirectX::SimpleMath::Vector3 nearestEnd;
-
-
-        std::vector<DirectX::SimpleMath::Vector3> pathPoints;
-
-        const bool found =
-            NavigationSystem::GetInstance().FindPath(DirectX::SimpleMath::Vector3(55.0f, 1.0f, 0.0f),
-                DirectX::SimpleMath::Vector3(105.0f, 1.0f, 5.0f),pathPoints);
-
-        std::cout  << "Straight path found: " << std::boolalpha << found << std::endl;
-
-        std::cout << "Path point count: " << pathPoints.size() << std::endl;
-
-        //見つかったらパス描画
-        if (found)
-        {
-            if (!CreatePathDebugMesh(pathPoints))
-            {
-                std::cerr << "Failed to create path debug mesh."  << std::endl;
-            }
-        }
-
-        for (const auto& point : pathPoints)
-        {
-            std::cout << point.x << ", "  << point.y << ", "  << point.z  << std::endl;
-        }
-
-    }
     // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
     return result;
 }
@@ -197,17 +165,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>(mNavMeshDebugTriangleIndices.size()), 0, 0);
     }
 
-    //経路線を描画
-    if (mDrawPath && mHasPathDebugMesh && !mPathDebugLineIndices.empty())
-    {
-        deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-        mDebugShader.SetGPU();
-        mPathDebugVertexBuffer.SetGPU();
-        mPathDebugIndexBuffer.SetGPU();
-
-        deviceContext->DrawIndexed(static_cast<UINT>(mPathDebugLineIndices.size()),0,0);
-    }
+   
 }
 
 
@@ -383,56 +341,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
     return true;
 }
 
-bool NavMeshSurface::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints)
-{
-    mHasPathDebugMesh = false;
 
-    mPathDebugVertices.clear();
-    mPathDebugLineIndices.clear();
-
-    // 線を描くには最低2点必要
-    if (pathPoints.size() < 2)
-    {
-        return false;
-    }
-
-    mPathDebugVertices.reserve(pathPoints.size());
-
-    //経路座標を描画用頂点へ変換
-    for (const auto& point : pathPoints)
-    {
-        VERTEX_3D vertex{};
-        vertex.position = point;
-
-        // NavMesh面との重なりを避けるため少し上げる
-        vertex.position.y += 0.08f;
-
-        // 経路は赤色で表示
-        vertex.color = DirectX::SimpleMath::Color(
-            1.0f,
-            0.0f,
-            0.0f,
-            1.0f);
-
-        mPathDebugVertices.push_back(vertex);
-    }
-
-    //隣り合う通過地点を線で結ぶ
-    for (size_t i = 0; i + 1 < pathPoints.size(); ++i)
-    {
-        mPathDebugLineIndices.push_back(static_cast<unsigned int>(i));
-
-        mPathDebugLineIndices.push_back(static_cast<unsigned int>(i + 1));
-    }
-
-    //GPUバッファを生成する
-    mPathDebugVertexBuffer.Create(mPathDebugVertices);
-    mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
-
-    mHasPathDebugMesh = true;
-
-    return true;
-}
 
 /**
  * @brief JSONからNavMesh生成設定とデバッグ表示設定を読み込む
@@ -442,7 +351,6 @@ void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
     // 入力形状と完成NavMeshの表示状態を復元する。
     mDrawInputGeometry = compJson.value("DrawInputGeometry", mDrawInputGeometry);
     mDrawNavMesh = compJson.value("DrawNavMesh",mDrawNavMesh);
-    mDrawPath =compJson.value("DrawPath",mDrawPath);
 
     // Recast設定値を読み込む。キーがない場合は現在の初期値を維持する。
     mBuildSettings.cellSize =
@@ -482,7 +390,6 @@ nlohmann::json NavMeshSurface::SaveComponent()
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
     compJson["DrawInputGeometry"] = mDrawInputGeometry;
     compJson["DrawNavMesh"] = mDrawNavMesh;
-    compJson["DrawPath"] = mDrawPath;
 
     compJson["CellSize"] = mBuildSettings.cellSize;
     compJson["CellHeight"] = mBuildSettings.cellHeight;
@@ -512,8 +419,7 @@ void NavMeshSurface::DebugComponent()
     //完成NavMeshの表示
     ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
 
-    //経路の描画
-    ImGui::Checkbox("Draw Path", &mDrawPath);
+   
 
     // 現在のInspector設定でNavMeshを再生成する。
     if (ImGui::Button("Build NavMesh"))

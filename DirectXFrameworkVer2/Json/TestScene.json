@@ -340,7 +340,7 @@
             "Uuid": "76b54c2a-17a57a36-29f697d8-cf9f9eaa"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
                     "AnimationPass": "BagMan_Run",
@@ -373,6 +373,12 @@
                 {
                     "Type": "EnemyMover",
                     "WalkSpeed": 9.899999618530273
+                },
+                {
+                    "DrawPath": true,
+                    "MoveSpeed": 3.0,
+                    "StoppingDistance": 0.1,
+                    "Type": "NavMeshAgent"
                 },
                 {
                     "Type": "EnemyAIController"

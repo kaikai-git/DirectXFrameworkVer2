@@ -36,17 +36,10 @@ private:
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
     DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
-    //経路探索のデバッグ用
-    bool mDrawPath = true;                              ///< NavMeshの経路を描画するか
-    bool mHasPathDebugMesh = false;                     ///< NavMesh経路用GPUバッファが生成済みか
-    std::vector<VERTEX_3D> mPathDebugVertices;           ///<  経路上の座標と色
-    std::vector<unsigned int> mPathDebugLineIndices;     ///<どの頂点同士を線で結ぶか
-    VertexBuffer<VERTEX_3D> mPathDebugVertexBuffer;     ///<GPUへ送る頂点バッファ
-    IndexBuffer mPathDebugIndexBuffer;                  ///<GPUへ送る線分インデックス
+   
 
     bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
-    bool CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints);      ///<経路を線分へ変換する
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
 

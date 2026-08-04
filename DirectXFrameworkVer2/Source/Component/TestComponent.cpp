@@ -10,7 +10,7 @@ TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
 
 void TestComponent::Update(float deltaTime)
 {
-	if (DebugInput::GetKeyTrigger(VK_V))
+	/*if (DebugInput::GetKeyTrigger(VK_V))
 	{
 		SceneManager::GetInstance().RequestChangeScene(TEST);
 	}
@@ -18,7 +18,7 @@ void TestComponent::Update(float deltaTime)
 	if (DebugInput::GetKeyTrigger(VK_B))
 	{
 		SceneManager::GetInstance().RequestChangeScene(TEST2);
-	}
+	}*/
 
 	/*if (DebugInput::GetKeyTrigger(VK_B))
 	{
