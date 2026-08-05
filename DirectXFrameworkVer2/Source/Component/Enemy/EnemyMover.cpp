@@ -18,8 +18,21 @@ void EnemyMover::Start()
 
 void EnemyMover::Update(float deltaTime)
 {
+	Vector3 enemyPosition = transform->GetWorldPosition();
+	Vector3 targetPosition = targetTransform->GetWorldPosition();
 
-	transform->LookAt(targetTransform->GetLocalPosition());
+	// 高さを敵と同じにして、Y軸回転だけに制限する
+	targetPosition.y = enemyPosition.y;
+
+	Vector3 direction = targetPosition - enemyPosition;
+
+	// ほぼ同じ位置ではLookAtしない
+	direction.y = 0.0f;
+
+	if (direction.LengthSquared() > 0.0001f)
+	{
+		transform->LookAt(targetPosition);
+	}
 }
 
 void EnemyMover::Move(float deltaTime)
