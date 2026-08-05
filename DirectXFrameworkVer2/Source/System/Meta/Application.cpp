@@ -2,6 +2,7 @@
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
+#include <Editor.h>
 
 Application::Application()
 {
@@ -89,7 +90,9 @@ void Application::MainLoop()
     long long oldCount = liWork.QuadPart;// 前回計測時の時間
     long long nowCount = oldCount;// 今回計測時の時間
 
-    Game game(windowManagers);//ゲームの実体
+
+    Game game(windowManagers);//本番用ゲームループ
+
 
     while (msg.message != WM_QUIT)
     {
