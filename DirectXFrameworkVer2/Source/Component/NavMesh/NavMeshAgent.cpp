@@ -41,7 +41,7 @@ void NavMeshAgent::Update(float deltaTime)
 			Stop();
 		}
 
-		return;
+		//return;
 	}
 
 	const float moveDistance = mMoveSpeed * deltaTime;

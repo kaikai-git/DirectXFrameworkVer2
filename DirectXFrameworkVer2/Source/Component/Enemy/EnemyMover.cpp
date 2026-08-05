@@ -18,8 +18,8 @@ void EnemyMover::Start()
 
 void EnemyMover::Update(float deltaTime)
 {
-	//Move(deltaTime);
-	//UpdateMoveDestination(deltaTime);
+
+	transform->LookAt(targetTransform->GetLocalPosition());
 }
 
 void EnemyMover::Move(float deltaTime)
@@ -49,7 +49,7 @@ void EnemyMover::SetDestination(GameObject* gameObject)
 		return;
 	}
 
-	Transform* targetTransform = gameObject->GetComponent<Transform>();
+	targetTransform = gameObject->GetComponent<Transform>();
 	if (!targetTransform)
 	{
 		std::cerr << "EnemyMover: target Transform not found." << std::endl;
@@ -57,40 +57,6 @@ void EnemyMover::SetDestination(GameObject* gameObject)
 	}
 
 	navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
-}
-
-/**
- * @brief 目的地に向かう
- *
- */
-void EnemyMover::UpdateMoveDestination(float deltaTime)
-{
-	if (!transform || !destinationPos)
-	{
-		return;
-	}
-
-	const Vector3 currentPos = transform->GetLocalPosition();
-	Vector3 toDestination = destinationPos->GetLocalPosition() - currentPos;
-	const float distance = toDestination.Length();
-
-	//距離が十分小さいなら到着したとみなす
-	if (distance <= 0.001f)
-	{
-		return;
-	}
-
-	const float moveDistance = enemyWalkSpeed * deltaTime;
-
-	//目的地を通りすぎるなら目的地に直接置く
-	if (moveDistance >= distance)
-	{
-		transform->SetLocalPosition(destinationPos->GetLocalPosition());
-		return;
-	}
-
-	toDestination.Normalize();
-	transform->SetLocalPosition(currentPos + toDestination * moveDistance);
 }
 
 void EnemyMover::DebugComponent()

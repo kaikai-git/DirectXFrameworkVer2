@@ -144,6 +144,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Editor.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
@@ -224,6 +225,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Editor.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />

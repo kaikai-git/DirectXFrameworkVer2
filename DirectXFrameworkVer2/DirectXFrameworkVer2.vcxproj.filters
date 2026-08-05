@@ -52,9 +52,6 @@
     <Filter Include="System\Input">
       <UniqueIdentifier>{086f011a-b70d-4f25-bfb2-24607574ddd2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="System\Game">
-      <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Scene\Manager">
       <UniqueIdentifier>{ef45f42b-14f9-4f31-bc2b-4af6aec734f9}</UniqueIdentifier>
     </Filter>
@@ -112,6 +109,9 @@
     </Filter>
     <Filter Include="System\NavMesh">
       <UniqueIdentifier>{8555259b-936f-4534-93ab-ce5f47ef6cae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\GameLoop">
+      <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -248,7 +248,7 @@
       <Filter>System\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Game\Game.cpp">
-      <Filter>System\Game</Filter>
+      <Filter>System\GameLoop</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
@@ -348,6 +348,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
       <Filter>System\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor.cpp">
+      <Filter>System\GameLoop</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -478,7 +481,7 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Game\Game.h">
-      <Filter>System\Game</Filter>
+      <Filter>System\GameLoop</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
@@ -611,6 +614,9 @@
     </ClInclude>
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h">
       <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor.h">
+      <Filter>System\GameLoop</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

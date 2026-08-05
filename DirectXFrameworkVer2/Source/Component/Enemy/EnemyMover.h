@@ -24,9 +24,7 @@ private:
 	float enemyWalkSpeed = 5.0f;
 	Transform* transform = nullptr;
 	void Move(float deltaTime);
-	void UpdateMoveDestination(float deltaTime);
 
-	Transform* destinationPos = nullptr;
-	
+	Transform* targetTransform = nullptr;
 };
 

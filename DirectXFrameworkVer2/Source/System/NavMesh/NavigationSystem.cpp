@@ -1363,34 +1363,37 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
             return false;
         }
 
-        //dtNavMeshQueryを再生成する  dtNavMeshQueryは、dtNavMesh に対して経路探索や位置検索を行うためのクラス
-        dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
-
-        if (!newNavMeshQuery)
-        {
-            dtFreeNavMesh(newNavMesh);
-            return false;
-        }
-
-        const dtStatus queryStatus = newNavMeshQuery->init
-            (
-                newNavMesh,
-                MAX_QUERY_NODES
-            );
-
-        if (dtStatusFailed(queryStatus))
-        {
-            dtFreeNavMeshQuery(newNavMeshQuery);
-            dtFreeNavMesh(newNavMesh);
-            return false;
-        }
-
-        //成功後に現在のNavMeshと交換する
-        Clear();
-
-        mNavMesh = newNavMesh;
-        mNavMeshQuery = newNavMeshQuery;
-
-        return true;
+      
     }
+
+
+    //dtNavMeshQueryを再生成する  dtNavMeshQueryは、dtNavMesh に対して経路探索や位置検索を行うためのクラス
+    dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
+
+    if (!newNavMeshQuery)
+    {
+        dtFreeNavMesh(newNavMesh);
+        return false;
+    }
+
+    const dtStatus queryStatus = newNavMeshQuery->init
+    (
+        newNavMesh,
+        MAX_QUERY_NODES
+    );
+
+    if (dtStatusFailed(queryStatus))
+    {
+        dtFreeNavMeshQuery(newNavMeshQuery);
+        dtFreeNavMesh(newNavMesh);
+        return false;
+    }
+
+    //成功後に現在のNavMeshと交換する
+    Clear();
+
+    mNavMesh = newNavMesh;
+    mNavMeshQuery = newNavMeshQuery;
+
+    return true;
 }

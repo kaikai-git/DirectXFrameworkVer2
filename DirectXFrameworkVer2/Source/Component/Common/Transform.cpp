@@ -189,6 +189,22 @@ bool Transform::SearchParent(Transform* _parent)
 
 }
 
+/**
+ * @brief ターゲットを注視するように回転を設定
+ *
+ * @param target 注視する方向
+ */
+void Transform::LookAt(const Vector3& target)
+{
+	Vector3 direction = (target - localPosition);
+
+	Matrix lookAt = Matrix::CreateLookAt(localPosition, target, Vector3::Up);
+	// ビュー変換行列を反転してワールド変換行列にして回転成分を得る
+	Quaternion r = Quaternion::CreateFromRotationMatrix(lookAt.Invert());
+	localRotation = r;
+}
+
+
 /// <summary>
 /// 行列をSRTに分解
 /// </summary>

@@ -60,6 +60,8 @@ public:
 	Transform* GetParent()const { return parent; }
     bool SearchParent(Transform* _parent);
 
+    void LookAt(const DirectX::SimpleMath::Vector3& target);    
+
     const std::vector<Transform*>& GetChildren() const { return children; }
 
     void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
