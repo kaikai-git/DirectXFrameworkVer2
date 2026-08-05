@@ -3,6 +3,7 @@
 #include "MeshRenderer.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
+#include "NavigationBuildSource.h"
 
 /**
  * @brief NavMeshSurfaceを初期化する
@@ -35,45 +36,23 @@ void NavMeshSurface::Start()
  */
 bool NavMeshSurface::Build()
 {
-    // NavMesh生成元のモデルを保持しているMeshRendererを取得する。
-    MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
-    if (!meshRenderer)
-    {
-        std::cerr << "NavMeshSurface: MeshRenderer not found." << std::endl;
+    //シーン内のナビメッシュ元を集める
+    std::vector<NavigationBuildSource> source{};
+   
 
+    const bool correctResult = CollectBuildSource(source);
+    if (!correctResult)
+    {
+        std::cerr << "CollectGeometory failed" << std::endl;
         return false;
     }
-
-    // ローカル頂点をワールド座標へ変換するためのTransformを取得する。
-    Transform* transform = mOwner->GetComponent<Transform>();
-    if (!transform)
-    {
-        std::cerr << "NavMeshSurface: Transform not found." << std::endl;
-
-        return false;
-    }
-
-    // 頂点・インデックス・サブセットを持つStaticMeshを取得する。
-    std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
-
-    if (!staticMesh)
-    {
-        std::cerr << "NavMeshSurface: StaticMesh is null." << std::endl;
-
-        return false;
-    }
-
-    // 生成元メッシュとワールド上の配置情報を1つにまとめる。
-    NavigationBuildSource source{};
-    source.mesh = staticMesh;
-    source.worldMatrix = transform->GetWolrdMatrix();
 
     // Recastへ渡す出力配列。
     std::vector<float> vertices; ///< 頂点座標をx, y, zの順で格納する
     std::vector<int> indices;    ///< 3要素で1個の三角形を表す
 
     //staticMeshをRecast入力形式へ変換
-    const bool result =  NavigationSystem::GetInstance().CollectGeometry({ source }, vertices, indices);
+    const bool result =  NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
     if (!result)
     {
         std::cerr << "CollectGeometory failed" << std::endl;
@@ -183,6 +162,45 @@ void NavMeshSurface::Draw(Renderer* renderer)
     }
 
    
+}
+
+/**
+ * @brief シーン内のNavMeshを反映するデータを集める
+ * @param outSources Recast入力へ使用するメッシュとワールド行列の配列
+ * @return 1件以上の有効な生成元を収集できた場合true
+ */
+bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const
+{
+    outSources.clear();
+    Scene* curentScene = SceneManager::GetInstance().GetCurrentScene();
+
+    const std::vector<GameObject*> gameObjects = curentScene->GetRawCurrentSceneGameObjects();
+
+    for (GameObject* gameObject : gameObjects)
+    {
+        if(!gameObject->GetActive())
+        {
+            continue;
+        }
+
+        MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
+        Transform* transform = gameObject->GetComponent<Transform>();
+
+        if (!meshRenderer || !transform)
+        {
+            continue;
+        }
+
+        std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
+
+        NavigationBuildSource source{};
+        source.mesh = staticMesh;
+        source.worldMatrix = transform->GetWolrdMatrix();
+        outSources.push_back(source);
+    }
+
+    return !outSources.empty();
+
 }
 
 

@@ -6,6 +6,8 @@
 #include "VertexBuffer.h"
 #include "NavigationBuildSetting.h"
 #include <string>
+
+struct NavigationBuildSource;
 /**
  * @brief NavMeshを生成するステージに対してアタッチする
  */
@@ -37,7 +39,7 @@ private:
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
     DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
-   
+    bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
 
     bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
