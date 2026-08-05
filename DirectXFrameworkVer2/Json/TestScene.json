@@ -19,7 +19,7 @@
                     },
                     "Rotation": {
                         "w": 0.999887228012085,
-                        "x": 0.015015844255685806,
+                        "x": 0.015015843324363232,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -83,15 +83,15 @@
                 {
                     "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
-                        "x": 18.258502960205078,
-                        "y": -2.973569869995117,
-                        "z": 15.0
+                        "x": 4.380148887634277,
+                        "y": 0.6156501770019531,
+                        "z": 15.5
                     },
                     "Rotation": {
-                        "w": 0.9238796830177307,
-                        "x": -6.876903491104258e-10,
-                        "y": -2.5575337403438425e-09,
-                        "z": -0.38268300890922546
+                        "w": 0.995805025100708,
+                        "x": -1.6443220396400449e-10,
+                        "y": -6.115173367682303e-10,
+                        "z": -0.0915011465549469
                     },
                     "Scale": {
                         "x": 1.0000026226043701,
@@ -273,14 +273,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -92.30457305908203,
+                        "x": -101.92282104492188,
                         "y": 0.0,
-                        "z": 17.55220603942871
+                        "z": 56.40146255493164
                     },
                     "Rotation": {
-                        "w": 0.783636748790741,
+                        "w": 0.7836368083953857,
                         "x": 0.0,
-                        "y": 0.6212193369865417,
+                        "y": 0.621219277381897,
                         "z": 0.0
                     },
                     "Scale": {
@@ -353,9 +353,9 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 1.3190312385559082,
-                        "y": 0.0,
-                        "z": 41.036766052246094
+                        "x": -12.126531600952148,
+                        "y": -5.743270397186279,
+                        "z": 58.917362213134766
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -375,13 +375,13 @@
                     "WalkSpeed": 9.899999618530273
                 },
                 {
-                    "DrawPath": true,
-                    "MoveSpeed": 3.0,
-                    "StoppingDistance": 0.1,
-                    "Type": "NavMeshAgent"
+                    "Type": "EnemyAIController"
                 },
                 {
-                    "Type": "EnemyAIController"
+                    "DrawPath": true,
+                    "MoveSpeed": 3.0,
+                    "StoppingDistance": 0.10000000149011612,
+                    "Type": "NavMeshAgent"
                 }
             ],
             "Layer": 1,
@@ -392,24 +392,6 @@
         {
             "Active": true,
             "Components": [
-                {
-                    "AgentHeight": 8.5,
-                    "AgentMaxClimb": 0.4000000059604645,
-                    "AgentMaxSlope": 45.0,
-                    "AgentRadius": 0.5,
-                    "CellHeight": 0.20000000298023224,
-                    "CellSize": 0.30000001192092896,
-                    "DetailSampleDistance": 6.0,
-                    "DetailSampleMaxError": 1.0,
-                    "DrawInputGeometry": false,
-                    "DrawNavMesh": true,
-                    "EdgeMaxError": 1.2999999523162842,
-                    "EdgeMaxLength": 12.0,
-                    "RegionMergeSize": 20.0,
-                    "RegionMinSize": 8.0,
-                    "Type": "NavMeshSurface",
-                    "VerticesPerPolygon": 6
-                },
                 {
                     "DrawMesh": true,
                     "ModelPass": "Shagekijyou",
@@ -435,6 +417,25 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "AgentHeight": 8.5,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 0.5,
+                    "CellHeight": 0.20000000298023224,
+                    "CellSize": 0.30000001192092896,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": false,
+                    "DrawNavMesh": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
                 }
             ],
             "Layer": 1,

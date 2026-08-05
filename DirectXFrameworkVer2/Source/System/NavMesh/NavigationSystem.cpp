@@ -8,6 +8,34 @@
 #include "DetourNavMesh.h"
 #include "DetourNavMeshBuilder.h"
 #include "DetourNavMeshQuery.h"
+#include <filesystem>
+#include <fstream>
+
+/**
+ * @brief Recast/Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
+ */
+namespace
+{
+    constexpr int NAVMESH_FILE_MAGIC = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
+    constexpr int NAVMESH_FILE_VERSION = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
+
+    //NavMeshファイルの先頭に保存する情報
+    struct NavMeshFileHeader
+    {
+        int magic;                  //NAVMESH_FILE_MAGICを保存
+        int version;                //ファイル形式のバージョンを保存
+        int tileCount;              //使用中のタイル数
+        dtNavMeshParams params;     //DetourのNavMesh全体に関する初期化パラメータ
+    };
+
+    //各NavMeshタイルの直前に保存する情報
+    struct NavMeshTileHeader
+    {
+        dtTileRef tileRef;          //Detourがタイルを識別するための参照値
+        int dataSize;               //タイルのバイナリデータが何バイトか
+    };
+}
+
 
 NavigationSystem::~NavigationSystem()
 {
@@ -602,7 +630,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     }
 
     //Queryを初期化する
-    constexpr int MAX_QUERY_NODES = 2048;
 
     const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh, MAX_QUERY_NODES);
 
@@ -1004,7 +1031,7 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
             MAX_PATH_POLYGONS
     );
 
-    std::cout
+ /*   std::cout
         << "Start poly: "
         << startPolyRef
         << std::endl;
@@ -1036,7 +1063,7 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
         << outNearestEnd.x << ", "
         << outNearestEnd.y << ", "
         << outNearestEnd.z
-        << std::endl;
+        << std::endl;*/
 
     //結果を確認する
     if (dtStatusFailed(status) ||polygonPathCount <= 0)
@@ -1149,4 +1176,221 @@ bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPositio
 
     return true;
 
+}
+
+/**
+ * @brief 現在のDetour NavMeshをバイナリファイルへ保存する
+ *
+ * mNavMeshが保持している初期化パラメーターと、
+ * 有効なすべてのNavMeshタイルを指定されたファイルへ書き込む。
+ *
+ * @param filePath NavMeshデータの保存先ファイルパス
+ * @return 保存に成功した場合true、失敗した場合false
+ */
+bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
+{
+    //入力を検証する
+    if (!mNavMesh || filePath.empty())
+    {
+        return false;
+    }
+
+    const std::filesystem::path navMeshPath(filePath);                  //ファイルパスとして扱いやすいstd::filesystem::pathへ変換
+    const std::filesystem::path parentPath = navMeshPath.parent_path(); //保存先から、ファイル名を除いたフォルダ部分だけを取得  assets/NavMesh/Stage.navmesh -> assets/NavMesh
+
+
+    if (!parentPath.empty())
+    {
+        std::error_code errorCode;  
+
+        std::filesystem::create_directories(parentPath,errorCode);      //指定した複数階層のディレクトリ（フォルダ）を一度に作成する
+
+        if (errorCode)
+        {
+            return false;
+        }
+    }
+
+    //バイナリファイルを開く
+    //std::ofstreamはC++でファイルに書き込をする
+    std::ofstream file(navMeshPath, std::ios::binary | std::ios::trunc);    //NavMeshPathで指定されたファイルを、バイナリ書き込み用として開く処理
+    //NavMeshPath        保存先のファイルパス
+    //std::ios::binary   ファイルをバイナリモードで開きます。
+    //std::ios::trunc    すでに同名のファイルが存在する場合、中身をすべて削除して最初から書き直す指定
+
+    if (!file)
+    {
+        return false;
+    }
+
+    //有効なタイルを数える
+    const dtNavMesh* navMesh = mNavMesh;
+
+    //NavMesh全体の基本情報をヘッダー構造体にまとめて、ファイルの先頭へ保存
+    NavMeshFileHeader header{};
+    header.magic = NAVMESH_FILE_MAGIC;        
+    header.version = NAVMESH_FILE_VERSION;      
+    header.params = *navMesh->getParams();      
+
+    //NavMeshTileHeaderは各タイル1個分の情報を保存する
+    //NavMeshの中にある有効なタイルの個数を数える
+    for (int i = 0; i < navMesh->getMaxTiles(); ++i)
+    {
+        const dtMeshTile* tile = navMesh->getTile(i);
+
+        if (tile &&             //タイルのポインタ自体が有効か確認
+            tile->header &&     //タイルのヘッダー情報が存在するか確認
+            tile->data &&       //タイルの実際のバイナリデータが存在する
+            tile->dataSize > 0) //保存するデータのサイズが0より大きいか確認
+        {
+            ++header.tileCount; //有効なタイルが見つかるたびに、タイル数を1増やす
+        }
+    }
+
+    //完成したheader構造体を、ファイルへバイナリ形式で書き込む
+    file.write
+    (
+        reinterpret_cast<const char*>(&header),     //アドレスをconst char*に変換
+        sizeof(header)                              //バイト数を指定
+    );
+
+    //dtNavMeshが持っている有効なタイルを1つずつバイナリファイルへ保存
+    for (int i = 0; i < navMesh->getMaxTiles(); ++i)
+    {
+        const dtMeshTile* tile = navMesh->getTile(i);
+
+        if (!tile ||
+            !tile->header ||
+            !tile->data ||
+            tile->dataSize <= 0)
+        {
+            continue;
+        }
+
+        NavMeshTileHeader tileHeader{};
+        tileHeader.tileRef = navMesh->getTileRef(tile); //タイル識別子を保存する
+        tileHeader.dataSize = tile->dataSize;           //タイルデータのサイズを保存する
+
+        file.write(reinterpret_cast<const char*>(&tileHeader),sizeof(tileHeader));  //タイル情報を保存
+        file.write(reinterpret_cast<const char*>(tile->data),tile->dataSize);       //タイル本体を保存
+    }
+
+    return file.good(); //書き込み結果を返す
+}
+
+
+bool NavigationSystem::LoadNavMesh(const std::string& filePath)
+{
+    std::ifstream file(filePath, std::ios::binary); // std::ifstream　ファイルから読み込み
+
+    if (!file)
+    {
+        return false;
+    }
+
+    NavMeshFileHeader header{}; //読み込んだファイルヘッダーを入れる変数
+
+    file.read(reinterpret_cast<char*>(&header),sizeof(header));
+
+    //ヘッダーを検証する
+    if (!file ||
+        header.magic != NAVMESH_FILE_MAGIC ||
+        header.version != NAVMESH_FILE_VERSION ||
+        header.tileCount <= 0)
+    {
+        return false;
+    }
+
+    dtNavMesh* newNavMesh = dtAllocNavMesh();   //dtNavMesh オブジェクト用のメモリを確保
+
+    if (!newNavMesh)
+    {
+        return false;
+    }
+
+    //読み込んだNavMeshの設定を使って、新しいNavMeshを初期化
+    const dtStatus initStatus = newNavMesh->init(&header.params);
+
+    //初期化が失敗したか検証
+    if (dtStatusFailed(initStatus))
+    {
+        dtFreeNavMesh(newNavMesh);
+        return false;
+    }
+
+    //タイルを読み込む
+    for (int tileIndex = 0; tileIndex < header.tileCount; ++tileIndex)
+    {
+        NavMeshTileHeader tileHeader{};
+
+        file.read(reinterpret_cast<char*>(&tileHeader), sizeof(tileHeader));    //タイル情報を読む。タイル本体を読む準備
+
+        if (!file ||
+            tileHeader.tileRef == 0 ||
+            tileHeader.dataSize <= 0)
+        {
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+        //dtAlloc:detourのメモリ確保関数
+        unsigned char* tileData = static_cast<unsigned char*>(dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM)); //、タイル本体のバイナリデータを読み込むために、必要なサイズのメモリを確保　タイルごとにデータ違うため
+
+        if (!tileData)
+        {
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+        file.read(reinterpret_cast<char*>(tileData), tileHeader.dataSize);  //tileDataに tileHeader.dataSize分だけ読み込む
+
+        //このチェック必要？
+        if (!file)
+        {
+            dtFree(tileData);
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+
+        //Detourへタイルを登録する
+        const dtStatus addTileStatus = newNavMesh->addTile(tileData, tileHeader.dataSize, DT_TILE_FREE_DATA, tileHeader.tileRef, nullptr);  //DT_TILE_FREE_DATAを指定すると、登録成功後のtileDataはnewNavMeshが所有するため成功後にdtFree(tileData)してはいけない
+
+        if (dtStatusFailed(addTileStatus))
+        {
+            dtFree(tileData);
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+        //dtNavMeshQueryを再生成する  dtNavMeshQueryは、dtNavMesh に対して経路探索や位置検索を行うためのクラス
+        dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
+
+        if (!newNavMeshQuery)
+        {
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+        const dtStatus queryStatus = newNavMeshQuery->init
+            (
+                newNavMesh,
+                MAX_QUERY_NODES
+            );
+
+        if (dtStatusFailed(queryStatus))
+        {
+            dtFreeNavMeshQuery(newNavMeshQuery);
+            dtFreeNavMesh(newNavMesh);
+            return false;
+        }
+
+        //成功後に現在のNavMeshと交換する
+        Clear();
+
+        mNavMesh = newNavMesh;
+        mNavMeshQuery = newNavMeshQuery;
+
+        return true;
+    }
 }

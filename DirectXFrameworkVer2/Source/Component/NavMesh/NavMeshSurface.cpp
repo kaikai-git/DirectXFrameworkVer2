@@ -13,6 +13,13 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
     : Component(owner, updateOrder)
 {
     componentName = "NavMeshSurface";
+  
+}
+
+void NavMeshSurface::Start()
+{
+    // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
+    mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
 }
 
 /**
@@ -331,11 +338,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
     mDebugVertexBuffer.Create(mDebugVertices);
     mDebugIndexBuffer.Create(mDebugLineIndices);
 
-    // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
-    mDebugShader.Create(
-        "Shader/VertexShader.hlsl",
-        "Shader/DebugLinePixelShader.hlsl",
-        InputElementType::MODEL);
+
 
     mHasDebugMesh = true;
     return true;
@@ -351,6 +354,7 @@ void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
     // 入力形状と完成NavMeshの表示状態を復元する。
     mDrawInputGeometry = compJson.value("DrawInputGeometry", mDrawInputGeometry);
     mDrawNavMesh = compJson.value("DrawNavMesh",mDrawNavMesh);
+    mNavMeshFilePath =  compJson.value("NavMeshFilePath",mNavMeshFilePath);
 
     // Recast設定値を読み込む。キーがない場合は現在の初期値を維持する。
     mBuildSettings.cellSize =
@@ -390,6 +394,7 @@ nlohmann::json NavMeshSurface::SaveComponent()
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
     compJson["DrawInputGeometry"] = mDrawInputGeometry;
     compJson["DrawNavMesh"] = mDrawNavMesh;
+    compJson["NavMeshFilePath"] = mNavMeshFilePath;
 
     compJson["CellSize"] = mBuildSettings.cellSize;
     compJson["CellHeight"] = mBuildSettings.cellHeight;
@@ -420,6 +425,25 @@ void NavMeshSurface::DebugComponent()
     ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
 
    
+    if (ImGui::Button("Save NavMesh"))
+    {
+        const bool result = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);
+        CreateNavMeshDebugMesh();
+
+        std::cout << "Save NavMesh: " << std::boolalpha << result<< std::endl;
+    }
+
+    if (ImGui::Button("Load NavMesh"))
+    {
+        const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
+        CreateNavMeshDebugMesh();
+
+        std::cout
+            << "Load NavMesh: "
+            << std::boolalpha
+            << result
+            << std::endl;
+    }
 
     // 現在のInspector設定でNavMeshを再生成する。
     if (ImGui::Button("Build NavMesh"))

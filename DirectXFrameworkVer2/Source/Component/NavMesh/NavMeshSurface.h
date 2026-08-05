@@ -5,6 +5,7 @@
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "NavigationBuildSetting.h"
+#include <string>
 /**
  * @brief NavMeshを生成するステージに対してアタッチする
  */
@@ -12,7 +13,7 @@ class NavMeshSurface : public Component
 {
 
 private:
-
+    std::string mNavMeshFilePath = "assets/NavMesh/Stage.navmesh";
     NavigationBuildSetting mBuildSettings; ///< RecastでNavMeshを生成するときの各種設定
 
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
@@ -42,7 +43,7 @@ private:
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
-
+    void Start()override;
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
     void Draw(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する

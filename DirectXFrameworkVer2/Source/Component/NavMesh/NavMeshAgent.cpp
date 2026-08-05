@@ -121,10 +121,10 @@ bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destinatio
 		return false;
 	}
 
-	for (const auto& point : mPath)
-	{
-		std::cout << point.x << ", " << point.y << ", " << point.z << std::endl;
-	}
+	//for (const auto& point : mPath)
+	//{
+	//	std::cout << point.x << ", " << point.y << ", " << point.z << std::endl;
+	//}
 
  //  // 0番は現在地点に近いため、
  //  // 2点以上ある場合は1番目から追従する

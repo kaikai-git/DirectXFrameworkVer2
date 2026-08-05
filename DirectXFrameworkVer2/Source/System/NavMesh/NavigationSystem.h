@@ -3,7 +3,7 @@
 #include <vector>
 #include "NavigationBuildSetting.h"
 #include "DetourNavMesh.h"
-
+#include <string>
 class dtNavMesh;
 class dtNavMeshQuery;
 /**
@@ -13,6 +13,10 @@ class NavigationSystem
 {
 
 private:
+
+	static constexpr int MAX_QUERY_NODES = 2048;	// 経路を探す途中で調査・記録できる量
+
+
 	NavigationSystem() = default;
 
 	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
@@ -67,6 +71,11 @@ public:
 		const DirectX::SimpleMath::Vector3& endPosition,
 		std::vector<DirectX::SimpleMath::Vector3>& outPath
 	) const;
+
+	bool SaveNavMesh(const std::string& filePath) const;
+	bool LoadNavMesh(const std::string& filePath);
+
+
 	NavigationSystem(const NavigationSystem&) = delete;					///<コピーコンストラクタ削除
 	NavigationSystem& operator = (const NavigationSystem&) = delete;	///<コピー代入演算子削除
 
