@@ -18,6 +18,11 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
 
 void NavMeshSurface::Start()
 {
+    //セーブしているNavMeshデータがある場合はそれを呼び出す
+    const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
+    CreateNavMeshDebugMesh();
+
+
     // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
     mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
 }
@@ -116,6 +121,11 @@ bool NavMeshSurface::Build()
         return false;
     }
     // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
+
+    //NavMeshを保存
+    const bool resultSave = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);
+    std::cout << "Save NavMesh: " << std::boolalpha << resultSave << std::endl;
+
     return result;
 }
 
@@ -424,16 +434,16 @@ void NavMeshSurface::DebugComponent()
     //完成NavMeshの表示
     ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
 
-   
+ /*  
     if (ImGui::Button("Save NavMesh"))
     {
         const bool result = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);
         CreateNavMeshDebugMesh();
 
         std::cout << "Save NavMesh: " << std::boolalpha << result<< std::endl;
-    }
+    }*/
 
-    if (ImGui::Button("Load NavMesh"))
+   /* if (ImGui::Button("Load NavMesh"))
     {
         const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
         CreateNavMeshDebugMesh();
@@ -443,7 +453,7 @@ void NavMeshSurface::DebugComponent()
             << std::boolalpha
             << result
             << std::endl;
-    }
+    }*/
 
     // 現在のInspector設定でNavMeshを再生成する。
     if (ImGui::Button("Build NavMesh"))
