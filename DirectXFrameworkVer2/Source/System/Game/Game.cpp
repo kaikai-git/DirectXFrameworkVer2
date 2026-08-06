@@ -54,6 +54,42 @@ void Game::Draw()
 {
     const auto drawStart = std::chrono::steady_clock::now();    //Drawが始まった時間を取得
 
+    //ImGuiを表示するウィンドウを探す
+    WindowManager* debugWindow = nullptr;
+    const HWND foregroundWindow = GetForegroundWindow();    //現在ユーザーが操作しているWindowsウィンドウ
+
+    //それぞれのHWNDと現在フォーカスされているHWNDを比較し、一致したウィンドウが、今回ImGuiを操作するdebugWindowになる
+    for (WindowManager* window : windowManagers)
+    {
+        if (window && window->GetWindowHandle() == foregroundWindow)
+        {
+            debugWindow = window;
+            break;
+        }
+    }
+
+    //ImGuiの分離ウィンドウを操作している場合
+    if (!debugWindow)
+    {
+        const HWND activeWindow = Debugger::GetInstance().GetActiveWindow();
+        for (WindowManager* window : windowManagers)
+        {
+            //直前までImGuiを表示していたエンジンウィンドウを維持
+            if (window && window->GetWindowHandle() == activeWindow)
+            {
+                debugWindow = window;
+                break;
+            }
+        }
+    }
+
+    //どのウィンドウも選べなかった場合
+    if (!debugWindow && !windowManagers.empty())
+    {
+        //最初のウィンドウをImGuiの表示先にする
+        debugWindow = windowManagers.front();
+    }
+
     for (auto& w : windowManagers)
     {
         auto& renderer = w->GetRenderer();
@@ -68,7 +104,12 @@ void Game::Draw()
             w->GetTargetCamera()->SetCamera(&renderer);
         }
 
-        Debugger::GetInstance().BeginFrame();
+        const bool drawDebugger = (w == debugWindow);
+        if (drawDebugger)
+        {
+            Debugger::GetInstance().SetActiveWindow(w->GetWindowHandle());
+            Debugger::GetInstance().BeginFrame();
+        }
 
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
@@ -80,7 +121,10 @@ void Game::Draw()
             DebugDraw::DrawDebug(&renderer);
         }
 
-        Debugger::GetInstance().EndFrame();
+        if (drawDebugger)
+        {
+            Debugger::GetInstance().EndFrame();
+        }
         renderer.DrawEnd();
     }
 

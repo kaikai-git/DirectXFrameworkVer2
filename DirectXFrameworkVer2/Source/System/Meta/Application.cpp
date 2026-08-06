@@ -21,7 +21,7 @@ bool Application::InitApp()
     WindowDesc windowDesc;
     windowDesc.width = 1920;
     windowDesc.height = 1080;
-    windowDesc.title = "test";
+    windowDesc.title = "GameView";
     windowDesc.resizable = false;
 
     //ウィンドウを指定条件で作成依頼
@@ -31,7 +31,7 @@ bool Application::InitApp()
     WindowDesc windowDesc2;
     windowDesc2.width = 1920;
     windowDesc2.height = 1080;
-    windowDesc2.title = "test2";
+    windowDesc2.title = "SceneView1";
     windowDesc2.resizable = true;
 
     ////ウィンドウを指定条件で作成依頼
@@ -41,7 +41,7 @@ bool Application::InitApp()
     WindowDesc windowDesc3;
     windowDesc3.width = 1920;
     windowDesc3.height = 1080;
-    windowDesc3.title = "test3";
+    windowDesc3.title = "SceneView2";
     windowDesc3.resizable = true;
 
     //ウィンドウを指定条件で作成依頼

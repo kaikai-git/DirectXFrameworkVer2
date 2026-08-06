@@ -50,9 +50,25 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     ImGui_ImplWin32_Init(hWnd);
     ImGui_ImplDX11_Init(device.Get(), context.Get());
 
-
-
+    activeWindow = hWnd;
     isInitialized = true;
+}
+
+/**
+ * @brief 、ImGuiが入力を受け取る対象のWin32ウィンドウを、別のHWNDへ切り替える
+ *
+ * @param hWnd
+ */
+void Debugger::SetActiveWindow(HWND hWnd)
+{
+    //初期化できてなく、現在すでに登録されているウィンドウと、新しく渡されたウィンドウが同じ場合しょりしない
+    if (!isInitialized || !hWnd || activeWindow == hWnd)
+    {
+        return;
+    }
+    ImGui_ImplWin32_Shutdown(); //ImGuiのWin32バックエンドを終了
+    ImGui_ImplWin32_Init(hWnd); //新しいウィンドウで再初期化
+    activeWindow = hWnd;
 }
 
 

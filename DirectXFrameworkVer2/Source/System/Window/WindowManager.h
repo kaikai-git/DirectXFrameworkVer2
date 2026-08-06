@@ -37,6 +37,7 @@ public:
 
     void UninitWindow();
     Renderer& GetRenderer()  { return renderer; }
+    HWND GetWindowHandle() const { return m_hWnd; }
     std::string GetWindowName()const { return windowDesc.title; }
     void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
     CameraComponent* GetTargetCamera() const { return mTargetCamera; }

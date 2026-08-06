@@ -35,7 +35,7 @@ void EnemyVision::Start()
 void EnemyVision::Update(float deltaTime)
 {
     mCanSeeTarget = CanSee(mTarget);
-    mCanSeeTarget |= CanSee(mTarget);
+    mCanSeeTarget |= CanHitRayPlayert();
 
 }
 
