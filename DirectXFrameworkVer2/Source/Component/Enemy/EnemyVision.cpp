@@ -1,13 +1,12 @@
 ﻿#define NOMINMAX
 #include "EnemyVision.h"
-
 #include "Debugger.h"
 #include "GameObject.h"
 #include "SceneManager.h"
 #include "Transform.h"
-
 #include <algorithm>
 #include <cmath>
+#include "Physics.h"
 
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -36,6 +35,22 @@ void EnemyVision::Start()
 void EnemyVision::Update(float deltaTime)
 {
     mCanSeeTarget = CanSee(mTarget);
+
+    Physics::Ray eyeRay;
+
+    DirectX::SimpleMath::Vector3 eyePosition =  mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+
+    eyeRay.origin = eyePosition;
+    eyeRay.direction = mTransform->GetForward();
+    eyeRay.distance = mViewDistance;
+
+    Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);	
+
+    if (eyeRaycastHit.isHit)
+    {
+        
+    }
+
 }
 
 /**

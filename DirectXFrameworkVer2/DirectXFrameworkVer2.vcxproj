@@ -144,7 +144,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="DebugDraw.cpp" />
     <ClCompile Include="Editor.cpp" />
+    <ClCompile Include="LineRenderer.cpp" />
+    <ClCompile Include="Physics.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
@@ -226,7 +229,10 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DebugDraw.h" />
     <ClInclude Include="Editor.h" />
+    <ClInclude Include="LineRenderer.h" />
+    <ClInclude Include="Physics.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />

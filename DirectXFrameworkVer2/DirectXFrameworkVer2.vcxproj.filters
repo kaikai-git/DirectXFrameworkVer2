@@ -113,6 +113,9 @@
     <Filter Include="System\GameLoop">
       <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Physics">
+      <UniqueIdentifier>{86293e72-0edb-4673-a2ef-1164a57e124f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
@@ -355,6 +358,13 @@
     <ClCompile Include="Editor.cpp">
       <Filter>System\GameLoop</Filter>
     </ClCompile>
+    <ClCompile Include="Physics.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="DebugDraw.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="LineRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -624,6 +634,13 @@
     <ClInclude Include="Editor.h">
       <Filter>System\GameLoop</Filter>
     </ClInclude>
+    <ClInclude Include="Physics.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugDraw.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="LineRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">
