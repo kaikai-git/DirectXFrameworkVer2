@@ -7,10 +7,13 @@
 
 Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner)
 {
-    RaycastHit result;
-    result.isHit = false;
+    RaycastHit result{};
     result.distance = ray.distance;
-    result.hitObject = nullptr;
+
+    if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+    {
+        return result;
+    }
 
     // 方向は正規化する
     DirectX::SimpleMath::Vector3 dir = ray.direction;
@@ -31,24 +34,29 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner)
             Transform* transform = obj->GetComponent<Transform>();
             if (!transform) continue;
 
-            // AABB を取得（左下と右上）
-            Vector3 size = collider->GetSize();
+            // BoxColliderのローカル中心と半径を、Transformを考慮した
+            // ワールド空間のAABBへ変換する。
+            const Vector3 localHalf = collider->GetSize() * 0.5f;
+            const Matrix& world = transform->GetWorldMatrix();
+            const Vector3 worldCenter = Vector3::Transform(collider->GetCenter(), world);
 
-            DirectX::SimpleMath::Vector3 min;
-            float halfX = (transform->GetWorldPosition().x * size.x) / 2;
-            float halfY = (transform->GetWorldPosition().y * size.y) / 2;
-            float halfZ = (transform->GetWorldPosition().z * size.z) / 2;
+            // 回転したBoxを包むAABBの各軸半径。
+            // 行列の絶対値を使うことで、回転・拡縮の両方を反映する。
+            const Vector3 worldHalf(
+                std::fabs(world._11) * localHalf.x +
+                std::fabs(world._21) * localHalf.y +
+                std::fabs(world._31) * localHalf.z,
 
+                std::fabs(world._12) * localHalf.x +
+                std::fabs(world._22) * localHalf.y +
+                std::fabs(world._32) * localHalf.z,
 
-            min.x = transform->GetWorldPosition().x - halfX;
-            min.y = transform->GetWorldPosition().y - halfY;
-            min.z = transform->GetWorldPosition().z - halfZ;
+                std::fabs(world._13) * localHalf.x +
+                std::fabs(world._23) * localHalf.y +
+                std::fabs(world._33) * localHalf.z);
 
-
-            DirectX::SimpleMath::Vector3 max;
-            max.x = transform->GetWorldPosition().x + halfX;
-            max.y = transform->GetWorldPosition().y + halfY;
-            max.z = transform->GetWorldPosition().z + halfZ;
+            const Vector3 min = worldCenter - worldHalf;
+            const Vector3 max = worldCenter + worldHalf;
 
 
             float tmin = 0.0f;              //スラブに入る時間
@@ -84,7 +92,7 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner)
                     tmax
                 );
 
-            if (intersects)
+            if (intersects && tmin <= result.distance)
             {
                 result.isHit = true;
                 result.distance = tmin;
@@ -138,9 +146,16 @@ bool Physics::UpdateRayAABBIntersectionInterval(
 
 void Physics::DrawRay(Physics::Ray ray, DirectX::SimpleMath::Vector3 color)
 {
+    Vector3 direction = ray.direction;
+    if (direction.LengthSquared() <= 0.000001f)
+    {
+        return;
+    }
+    direction.Normalize();
+
     DebugLine debugLine;
     debugLine.start = ray.origin;
-    debugLine.end = ray.origin + ray.direction * ray.distance;
+    debugLine.end = ray.origin + direction * ray.distance;
     debugLine.color = color;
     DebugDraw::AddLine(debugLine);
 }

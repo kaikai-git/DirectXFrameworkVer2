@@ -50,7 +50,7 @@ void EnemyVision::Update(float deltaTime)
 
     if (eyeRaycastHit.isHit)
     {
-        
+        std::cout << "hit" << std::endl;
     }
 
 }
