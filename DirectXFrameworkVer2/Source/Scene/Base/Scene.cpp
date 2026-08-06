@@ -6,6 +6,7 @@
 #include <iomanip>
 #include "WindowManager.h"
 #include "TestObject.h"
+#include "DebugDraw.h"
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
 	LoadSceneObj();					//オブジェクト自体のロード
@@ -135,6 +136,7 @@ void Scene::Draw(Renderer* renderer)
 			layerGameObject->DrawDebugComponents(renderer);
 		}
 	}
+
 
 	////UIは3Dデバッグ表示より後に描画
 	//auto uiLayer = layerGameObjects.find(Layer::UI);

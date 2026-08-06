@@ -364,7 +364,9 @@
     <ClCompile Include="DebugDraw.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="LineRenderer.cpp" />
+    <ClCompile Include="LineRenderer.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -640,7 +642,9 @@
     <ClInclude Include="DebugDraw.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="LineRenderer.h" />
+    <ClInclude Include="LineRenderer.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">

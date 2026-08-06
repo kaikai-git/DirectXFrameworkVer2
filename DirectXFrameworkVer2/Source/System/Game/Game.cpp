@@ -5,6 +5,8 @@
 #include "CameraComponent.h"
 #include "GameObject.h"
 #include "Asset/AssetRegistry.h"
+#include "DebugDraw.h"
+
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
@@ -72,6 +74,10 @@ void Game::Draw()
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
         {
             scene->Draw(&renderer);
+
+
+            //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
+            DebugDraw::DrawDebug(&renderer);
         }
 
         Debugger::GetInstance().EndFrame();

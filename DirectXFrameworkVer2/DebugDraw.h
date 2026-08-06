@@ -2,6 +2,8 @@
 #include <vector>
 #include <SimpleMath.h>
 
+class Renderer;
+
 /**
  * @brief  デバッグ描画を行うクラス
  */
@@ -22,13 +24,13 @@ class DebugDraw
 private:
 
 	// 線のデバッグ描画
-	static void DrawLine();
+	static void DrawLine(Renderer* renderer);
 
 
 	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
 
 public:
-	static void DrawDebug();
+	static void DrawDebug(Renderer* renderer);
 
 	static void AddLine(DebugLine newLine);
 };

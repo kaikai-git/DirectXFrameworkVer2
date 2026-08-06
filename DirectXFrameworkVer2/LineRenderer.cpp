@@ -6,6 +6,7 @@ std::vector<unsigned int> LineRenderer::s_Indices;
 IndexBuffer LineRenderer::s_IndexBuffer;
 VertexBuffer<VERTEX_3D> LineRenderer::s_VertexBuffer;
 Shader LineRenderer::s_Shader;
+bool LineRenderer::s_IsInitialized = false;
 
 //以下newしない軽量化
 void LineRenderer::Init()
@@ -15,25 +16,39 @@ void LineRenderer::Init()
 
 	s_VertexBuffer.Create(s_Vertices); // 仮データ
 	s_IndexBuffer.Create(s_Indices);
-	s_Shader.Create("shader/vertexShader.hlsl", "shader/DebugLinePixelShader.hlsl");
+	s_Shader.Create(
+		"Shader/VertexShader.hlsl",
+		"Shader/DebugLinePixelShader.hlsl",
+		InputElementType::MODEL);
+
+	s_IsInitialized = true;
 
 }
 
 
-void LineRenderer::DrawLine(const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end, const DirectX::SimpleMath::Vector3& color)
+void LineRenderer::DrawLine(Renderer* renderer, const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end, const DirectX::SimpleMath::Vector3& color)
 {
+	if (!renderer)
+	{
+		return;
+	}
+
+	if (!s_IsInitialized)
+	{
+		Init();
+	}
 
 	s_Vertices[0].position = Vector3(start.x, start.y, start.z);	//始点
 	s_Vertices[1].position = Vector3(end.x, end.y, end.z);	//終点
 
 	s_Vertices[0].color = Color(color.x, color.y, color.z, 1);
-	s_Vertices[1].color = Color(1 - color.x, 1 - color.y, 1 - color.z, 1);
+	s_Vertices[1].color = Color(color.x, color.y, color.z, 1);
 
 
 	s_Indices[0] = 0;
 	s_Indices[1] = 1;
 
-	s_VertexBuffer.Update(s_Vertices.data(), sizeof(VERTEX_3D) * 2);	//更新
+	s_VertexBuffer.Update(s_Vertices);	//更新
 
 	Matrix r, t, s;
 
@@ -44,7 +59,7 @@ void LineRenderer::DrawLine(const DirectX::SimpleMath::Vector3& start, const Dir
 
 	Matrix worldmtx;
 	worldmtx = s * r * t;
-	Renderer::SetWorldMatrix(&worldmtx); // GPUにセット
+	renderer->SetWorldMatrix(&worldmtx); // GPUにセット
 
 	// 描画の処理
 	ID3D11DeviceContext* devicecontext;

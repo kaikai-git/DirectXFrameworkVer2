@@ -8,20 +8,6 @@ using namespace DirectX::SimpleMath;
 class LineRenderer
 {
 	//頂点データ
-	std::vector<VERTEX_3D> m_Vertices;
-
-	//インデックスデータ
-	std::vector<unsigned int> m_Indices;
-
-	// 描画の為の情報（メッシュに関わる情報）
-	IndexBuffer	 m_IndexBuffer; // インデックスバッファ
-	VertexBuffer<VERTEX_3D>	m_VertexBuffer; // 頂点バッファ
-
-	// 描画の為の情報（見た目に関わる部分）
-	Shader m_Shader; // シェーダー
-
-
-	//頂点データ
 	static std::vector<VERTEX_3D> s_Vertices;
 
 	//インデックスデータ
@@ -33,12 +19,10 @@ class LineRenderer
 
 	// 描画の為の情報（見た目に関わる部分）
 	static Shader s_Shader; // シェーダー
+	static bool s_IsInitialized;
 
 public:
 	static void Init();
-	static void DrawLine(const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end, const DirectX::SimpleMath::Vector3& color);
-
-	LineRenderer(Vector3 start, Vector3 dir, Vector3 color);
-	void Draw();
+	static void DrawLine(Renderer* renderer, const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end, const DirectX::SimpleMath::Vector3& color);
 };
 

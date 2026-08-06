@@ -45,6 +45,8 @@ void EnemyVision::Update(float deltaTime)
     eyeRay.distance = mViewDistance;
 
     Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);	
+    Physics::DrawRay(eyeRay,Vector3(1.0f,0.0f,0.0f));
+
 
     if (eyeRaycastHit.isHit)
     {

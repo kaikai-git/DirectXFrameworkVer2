@@ -1,19 +1,21 @@
 ﻿#include "DebugDraw.h"
 #include "LineRenderer.h"
 
-void DebugDraw::DrawLine()
+std::vector<DebugLine> DebugDraw::mDebugLines;
+
+void DebugDraw::DrawLine(Renderer* renderer)
 {
 
 	for (auto& line : mDebugLines)
 	{
-		LineRenderer::DrawLine(line.start, line.end, line.color);
+		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 	mDebugLines.clear();
 }
 
-void DebugDraw::DrawDebug()
+void DebugDraw::DrawDebug(Renderer* renderer)
 {
-	DrawLine();
+	DrawLine(renderer);
 }
 
 void DebugDraw::AddLine(DebugLine newLine)

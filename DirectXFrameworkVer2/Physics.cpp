@@ -138,7 +138,6 @@ bool Physics::UpdateRayAABBIntersectionInterval(
 
 void Physics::DrawRay(Physics::Ray ray, DirectX::SimpleMath::Vector3 color)
 {
-       //軽量化版
     DebugLine debugLine;
     debugLine.start = ray.origin;
     debugLine.end = ray.origin + ray.direction * ray.distance;
