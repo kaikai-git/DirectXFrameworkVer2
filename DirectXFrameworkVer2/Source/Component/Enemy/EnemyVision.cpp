@@ -70,15 +70,31 @@ bool EnemyVision::CanSee(GameObject* target) const
     DirectX::SimpleMath::Vector3 toTarget = targetPosition - eyePosition;
     const float distanceSquared = toTarget.LengthSquared();
 
-    //距離が近すぎる場合と視線範囲外の場合は除外 近すぎる場合は以降の方向ベクトルを正規化すると問題が起きる可能性があるため
-    if (distanceSquared <= 0.000001f || distanceSquared > mViewDistance * mViewDistance)
+    //近すぎる場合は、以降の方向ベクトルを正規化できないため除外する。
+    if (distanceSquared <= 0.000001f)
+    {
+        return false;
+    }
+
+    DirectX::SimpleMath::Vector3 enemyForward = mTransform->GetForward();
+    enemyForward.y = 0.0f;
+
+    if (enemyForward.LengthSquared() <= 0.000001f)
+    {
+        return false;
+    }
+
+    enemyForward.Normalize();
+
+    //ViewDistanceは、敵の正面軸に沿って届く最大距離として扱う。
+    //これにより、ViewAngleを変更しても正面方向の到達距離は変化しない。
+    const float forwardDistance = enemyForward.Dot(toTarget);
+    if (forwardDistance <= 0.0f || forwardDistance > mViewDistance)
     {
         return false;
     }
 
     toTarget.Normalize();
-
-    DirectX::SimpleMath::Vector3 enemyForward = mTransform->GetForward();
 
     // 視野角の境界となる内積値を計算
     const float halfAngleRadians =DirectX::XMConvertToRadians(mViewAngle * 0.5f);
@@ -91,7 +107,6 @@ bool EnemyVision::CanSee(GameObject* target) const
                                                            内積 0.707：正面から45度
                                                            内積 0.0  ：真横
                                                            内積 - 1.0 ：真後ろ*/
-    std::cout << "actualDot : " << actualDot << " viewAngleDotThreshold : " << viewAngleDotThreshold << std::endl;
     return actualDot >= viewAngleDotThreshold;
 }
 
@@ -112,17 +127,11 @@ bool EnemyVision::CreateDebugMesh()
             mViewAngle * 0.5f
         );
 
-    /*
-     * 円すいの外周上にある点は、
-     * 先端からmViewDistanceだけ離れるようにする。
-     */
-    const float coneLength =
-        std::cos(halfAngleRadians) *
-        mViewDistance;
-
+    //ViewDistanceを円すいの正面軸方向の長さとして使用する。
+    const float coneLength = mViewDistance;
     const float coneRadius =
-        std::sin(halfAngleRadians) *
-        mViewDistance;
+        std::tan(halfAngleRadians) *
+        coneLength;
 
     const DirectX::SimpleMath::Color fillColor(
         1.0f,
