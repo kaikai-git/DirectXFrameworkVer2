@@ -35,23 +35,7 @@ void EnemyVision::Start()
 void EnemyVision::Update(float deltaTime)
 {
     mCanSeeTarget = CanSee(mTarget);
-
-    Physics::Ray eyeRay;
-
-    DirectX::SimpleMath::Vector3 eyePosition =  mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
-
-    eyeRay.origin = eyePosition;
-    eyeRay.direction = mTransform->GetForward();
-    eyeRay.distance = mViewDistance;
-
-    Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);	
-    Physics::DrawRay(eyeRay,Vector3(1.0f,0.0f,0.0f));
-
-
-    if (eyeRaycastHit.isHit)
-    {
-        std::cout << "hit" << std::endl;
-    }
+    mCanSeeTarget |= CanSee(mTarget);
 
 }
 
@@ -125,6 +109,35 @@ bool EnemyVision::CanSee(GameObject* target) const
                                                            内積 0.0  ：真横
                                                            内積 - 1.0 ：真後ろ*/
     return actualDot >= viewAngleDotThreshold;
+}
+
+/**
+ * @brief 敵の視点からプレイヤーの複数箇所　頭　右手　左手のマーカーに向かってレイを飛ばす
+ *ヒットすれば見えている判定を取る
+ * 一旦プレイヤーの中心二だけ飛ばす
+ * 一旦ヒットしただけで見つかる判定にするが後から変える
+ * @return 
+ */
+bool EnemyVision::CanHitRayPlayert()const
+{
+
+    Physics::Ray eyeRay;
+
+    DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+
+    eyeRay.origin = eyePosition;
+    eyeRay.direction = mTransform->GetForward();
+    eyeRay.distance = mViewDistance;
+
+    Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);
+    Physics::DrawRay(eyeRay, Vector3(1.0f, 0.0f, 0.0f));
+
+
+    if (eyeRaycastHit.isHit)
+    {
+        std::cout << "hit" << std::endl;
+    }
+    return true;
 }
 
 bool EnemyVision::CreateDebugMesh()

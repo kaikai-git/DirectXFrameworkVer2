@@ -22,6 +22,8 @@ void ChaseState::UpdateState(float deltaTime)
 	if (context->enemyVision->CanSeeTarget())
 	{
 		context->enemyMover->SetDestination(g);
+		context->enemyMover->LookAtForward();
+
 	}
 	else
 	{

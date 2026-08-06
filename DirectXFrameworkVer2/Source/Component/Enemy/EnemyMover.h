@@ -13,6 +13,8 @@ public:
 	void Start()override;
 	void Update(float deltaTime)override;
 
+	void LookAtForward();
+
 	void SetDestination(GameObject* gameObject);
 
 	void DebugComponent()override;

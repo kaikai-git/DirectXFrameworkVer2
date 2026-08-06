@@ -56,7 +56,7 @@ public:
     nlohmann::json SaveComponent() override;
 
     bool CanSee(GameObject* target) const;
-
+    bool CanHitRayPlayert()const;    //プレイヤーに飛ばしたレイが当っているか
     void SetTarget(GameObject* target) { mTarget = target; }
     GameObject* GetTarget() const { return mTarget; }
     bool CanSeeTarget() const { return mCanSeeTarget; }
