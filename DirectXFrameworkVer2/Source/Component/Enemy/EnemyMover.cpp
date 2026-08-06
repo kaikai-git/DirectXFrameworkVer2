@@ -31,7 +31,7 @@ void EnemyMover::Update(float deltaTime)
 
 	if (direction.LengthSquared() > 0.0001f)
 	{
-		transform->LookAt(targetPosition);
+		//transform->LookAt(targetPosition);
 	}
 }
 

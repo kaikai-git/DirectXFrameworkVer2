@@ -97,79 +97,351 @@ bool EnemyVision::CanSee(GameObject* target) const
 
 bool EnemyVision::CreateDebugMesh()
 {
-    //mHasDebugMesh = false;
-    //mDebugVertices.clear();
-    //mDebugIndices.clear();
+    mHasDebugMesh = false;
+    mDebugFillVertices.clear();
+    mDebugFillIndices.clear();
 
-    //const int segmentCount = std::max(3, mDebugSegmentCount);
-    //const float halfAngle = DirectX::XMConvertToRadians(mViewAngle * 0.5f);
+    mDebugLineVertices.clear();
+    mDebugLineIndices.clear();
 
-    //// 頂点0をコーンの先端（敵の目の位置）にする。
-    //VERTEX_3D apex{};
-    //apex.position = DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
-    //apex.color = DirectX::SimpleMath::Color(1.0f, 1.0f, 0.0f, 1.0f);
-    //mDebugVertices.push_back(apex);
+    const int segmentCount =
+        std::max(3, mDebugSegmentCount);
 
-    //// CanSee()は対象までの直線距離をmViewDistanceと比較する。
-    //// その判定境界と一致させるため、円の中心までの距離と半径を
-    //// cos・sinを使って求める。
-    //const float coneLength = std::cos(halfAngle) * mViewDistance;
-    //const float coneRadius = std::sin(halfAngle) * mViewDistance;
-    //constexpr float twoPi = DirectX::XM_2PI;
+    const float halfAngleRadians =
+        DirectX::XMConvertToRadians(
+            mViewAngle * 0.5f
+        );
 
-    //// 敵のローカル-Z方向を軸として、終端の円を作る。
-    //for (int i = 0; i < segmentCount; ++i)
-    //{
-    //    const float rate = static_cast<float>(i) / static_cast<float>(segmentCount);
-    //    const float ringAngle = twoPi * rate;
+    /*
+     * 円すいの外周上にある点は、
+     * 先端からmViewDistanceだけ離れるようにする。
+     */
+    const float coneLength =
+        std::cos(halfAngleRadians) *
+        mViewDistance;
 
-    //    VERTEX_3D vertex{};
-    //    vertex.position = DirectX::SimpleMath::Vector3(
-    //        std::cos(ringAngle) * coneRadius,
-    //        mEyeHeight + std::sin(ringAngle) * coneRadius,
-    //        -coneLength);
-    //    vertex.color = DirectX::SimpleMath::Color(1.0f, 1.0f, 0.0f, 1.0f);
-    //    mDebugVertices.push_back(vertex);
-    //}
+    const float coneRadius =
+        std::sin(halfAngleRadians) *
+        mViewDistance;
 
-    //for (int i = 0; i < segmentCount; ++i)
-    //{
-    //    const unsigned int current = static_cast<unsigned int>(i + 1);
-    //    const unsigned int next = static_cast<unsigned int>(((i + 1) % segmentCount) + 1);
+    const DirectX::SimpleMath::Color fillColor(
+        1.0f,
+        1.0f,
+        0.0f,
+        0.2f
+    );
 
-    //    // 終端の円周を構成する線。
-    //    mDebugIndices.push_back(current);
-    //    mDebugIndices.push_back(next);
+    const DirectX::SimpleMath::Color lineColor(
+        1.0f,
+        1.0f,
+        0.0f,
+        1.0f
+    );
 
-    //    // 先端と円周を結び、立体的なコーンとして表示する。
-    //    mDebugIndices.push_back(0);
-    //    mDebugIndices.push_back(current);
-    //}
+    /*
+     * 同じ位置を塗りつぶし用と枠線用の両方に追加する。
+     * 色だけを変える。
+     */
+    auto addVertex =
+        [this, &fillColor, &lineColor](
+            const DirectX::SimpleMath::Vector3& position)
+        {
+            VERTEX_3D fillVertex{};
+            fillVertex.position = position;
+            fillVertex.color = fillColor;
 
-    //mDebugVertexBuffer.Create(mDebugVertices);
-    //mDebugIndexBuffer.Create(mDebugIndices);
-    //mHasDebugMesh = true;
+            mDebugFillVertices.push_back(fillVertex);
+
+            VERTEX_3D lineVertex{};
+            lineVertex.position = position;
+            lineVertex.color = lineColor;
+
+            mDebugLineVertices.push_back(lineVertex);
+        };
+
+    /*
+     * 頂点0：円すいの先端。
+     *
+     * 目の高さはDraw()側のワールド行列で適用するため、
+     * ローカル座標では原点にする。
+     */
+    addVertex(
+        DirectX::SimpleMath::Vector3::Zero
+    );
+
+    const unsigned int ringStartIndex = 1;
+
+    /*
+     * 敵のローカル前方を-Zとして、
+     * 円すい終端の円周を作る。
+     */
+    for (int i = 0; i < segmentCount; ++i)
+    {
+        const float rate =
+            static_cast<float>(i) /
+            static_cast<float>(segmentCount);
+
+        const float ringAngle =
+            DirectX::XM_2PI * rate;
+
+        const DirectX::SimpleMath::Vector3 position(
+            std::cos(ringAngle) * coneRadius,
+            std::sin(ringAngle) * coneRadius,
+            -coneLength
+        );
+
+        addVertex(position);
+    }
+
+    /*
+     * 底面中央の頂点。
+     */
+    const unsigned int baseCenterIndex =
+        static_cast<unsigned int>(
+            mDebugFillVertices.size()
+            );
+
+    addVertex(
+        DirectX::SimpleMath::Vector3(
+            0.0f,
+            0.0f,
+            -coneLength
+        )
+    );
+
+    /*
+     * 側面と底面の三角形を生成。
+     */
+    for (int i = 0; i < segmentCount; ++i)
+    {
+        const unsigned int current =
+            ringStartIndex +
+            static_cast<unsigned int>(i);
+
+        const unsigned int next =
+            ringStartIndex +
+            static_cast<unsigned int>(
+                (i + 1) % segmentCount
+                );
+
+        // 円すいの側面
+        mDebugFillIndices.push_back(0);
+        mDebugFillIndices.push_back(current);
+        mDebugFillIndices.push_back(next);
+
+        // 円すいの底面
+        mDebugFillIndices.push_back(baseCenterIndex);
+        mDebugFillIndices.push_back(next);
+        mDebugFillIndices.push_back(current);
+
+        // 円周の枠線
+        mDebugLineIndices.push_back(current);
+        mDebugLineIndices.push_back(next);
+    }
+
+    /*
+     * 先端から円周へ伸びる枠線。
+     *
+     * すべての頂点へ線を引くと多すぎるので、
+     * およそ8本だけ表示する。
+     */
+    constexpr int desiredSpokeCount = 8;
+
+    const int spokeStep =
+        std::max(
+            1,
+            segmentCount / desiredSpokeCount
+        );
+
+    for (int i = 0;
+        i < segmentCount;
+        i += spokeStep)
+    {
+        const unsigned int ringIndex =
+            ringStartIndex +
+            static_cast<unsigned int>(i);
+
+        mDebugLineIndices.push_back(0);
+        mDebugLineIndices.push_back(ringIndex);
+    }
+
+    if (mDebugFillVertices.empty() ||
+        mDebugFillIndices.empty() ||
+        mDebugLineVertices.empty() ||
+        mDebugLineIndices.empty())
+    {
+        return false;
+    }
+
+    mDebugFillVertexBuffer.Create(
+        mDebugFillVertices
+    );
+
+    mDebugFillIndexBuffer.Create(
+        mDebugFillIndices
+    );
+
+    mDebugLineVertexBuffer.Create(
+        mDebugLineVertices
+    );
+
+    mDebugLineIndexBuffer.Create(
+        mDebugLineIndices
+    );
+
+    mHasDebugMesh = true;
     return true;
 }
 
-void EnemyVision::Draw(Renderer* renderer)
+void EnemyVision::DrawDebug(Renderer* renderer)
 {
-  /*  if (!mDrawVision || !mHasDebugMesh || !mTransform ||
+    if (!renderer ||
+        !mDrawVision ||
+        !mHasDebugMesh ||
+        !mTransform ||
         !Debugger::GetInstance().isDebug)
     {
         return;
     }
 
-    DirectX::SimpleMath::Matrix world = mTransform->GetWorldMatrix();
+    /*
+     * 元のワールド行列からワールド回転だけを取得する。
+     *
+     * 敵のスケールを円すいへ適用すると、
+     * 視野範囲が変形してしまうためスケールは使用しない。
+     */
+    DirectX::SimpleMath::Matrix objectWorld =
+        mTransform->GetWorldMatrix();
+
+    DirectX::SimpleMath::Vector3 objectScale;
+    DirectX::SimpleMath::Quaternion objectRotation;
+    DirectX::SimpleMath::Vector3 objectPosition;
+
+    if (!objectWorld.Decompose(
+        objectScale,
+        objectRotation,
+        objectPosition))
+    {
+        return;
+    }
+
+    /*
+     * 円すいの先端を敵の目の位置へ移動する。
+     *
+     * CanSee()と同じ目の位置にする。
+     */
+    const DirectX::SimpleMath::Vector3 eyePosition =
+        mTransform->GetWorldPosition() +
+        DirectX::SimpleMath::Vector3(
+            0.0f,
+            mEyeHeight,
+            0.0f
+        );
+
+     DirectX::SimpleMath::Matrix world =
+        DirectX::SimpleMath::Matrix::CreateFromQuaternion(
+            objectRotation
+        ) *
+        DirectX::SimpleMath::Matrix::CreateTranslation(
+            eyePosition
+        );
+
     renderer->SetWorldMatrix(&world);
 
-    ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
-    deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+    ID3D11DeviceContext* deviceContext =
+        Renderer::GetDeviceContext();
+
+    if (!deviceContext)
+    {
+        return;
+    }
+
+    D3D11_PRIMITIVE_TOPOLOGY previousTopology{};
+
+    deviceContext->IAGetPrimitiveTopology(
+        &previousTopology
+    );
+
+    // 他の描画処理が設定したブレンド状態を、視野描画後に復元するため保存する。
+    ID3D11BlendState* previousBlendState = nullptr;
+    float previousBlendFactor[4]{};
+    UINT previousSampleMask = 0xffffffff;
+
+    deviceContext->OMGetBlendState(
+        &previousBlendState,
+        previousBlendFactor,
+        &previousSampleMask
+    );
+
+    // 半透明形状が後続のステージ描画を隠さないよう、元の深度状態を保存する。
+    ID3D11DepthStencilState* previousDepthState = nullptr;
+    UINT previousStencilReference = 0;
+
+    deviceContext->OMGetDepthStencilState(
+        &previousDepthState,
+        &previousStencilReference
+    );
 
     mDebugShader.SetGPU();
-    mDebugVertexBuffer.SetGPU();
-    mDebugIndexBuffer.SetGPU();
-    deviceContext->DrawIndexed(static_cast<UINT>(mDebugIndices.size()), 0, 0);*/
+
+    /*
+     * 先に塗りつぶし部分を描画する。
+     */
+    Renderer::SetBlendState(BS_ALPHABLEND);
+    Renderer::SetDepthEnable(false);
+
+    deviceContext->IASetPrimitiveTopology(
+        D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST
+    );
+
+    mDebugFillVertexBuffer.SetGPU();
+    mDebugFillIndexBuffer.SetGPU();
+
+    deviceContext->DrawIndexed(
+        static_cast<UINT>(
+            mDebugFillIndices.size()
+            ),
+        0,
+        0
+    );
+
+    /*
+     * 塗りつぶしの上から枠線を描画する。
+     */
+    Renderer::SetBlendState(BS_NONE);
+
+    deviceContext->IASetPrimitiveTopology(
+        D3D11_PRIMITIVE_TOPOLOGY_LINELIST
+    );
+
+    mDebugLineVertexBuffer.SetGPU();
+    mDebugLineIndexBuffer.SetGPU();
+
+    deviceContext->DrawIndexed(
+        static_cast<UINT>(
+            mDebugLineIndices.size()
+            ),
+        0,
+        0
+    );
+
+    deviceContext->IASetPrimitiveTopology(
+        previousTopology
+    );
+
+    deviceContext->OMSetBlendState(
+        previousBlendState,
+        previousBlendFactor,
+        previousSampleMask
+    );
+
+    deviceContext->OMSetDepthStencilState(
+        previousDepthState,
+        previousStencilReference
+    );
+
+    SAFE_RELEASE(previousBlendState);
+    SAFE_RELEASE(previousDepthState);
 }
 
 void EnemyVision::DebugComponent()
@@ -180,13 +452,13 @@ void EnemyVision::DebugComponent()
     rebuild |= ImGui::DragFloat("Eye Height", &mEyeHeight, 0.05f, 0.0f, 20.0f);
     ImGui::DragFloat("Target Height", &mTargetHeight, 0.05f, 0.0f, 20.0f);
     ImGui::Checkbox("Draw Vision", &mDrawVision);
+    ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
 
+    // 距離または角度が変更されたら円すいを作り直す
     if (rebuild)
     {
         CreateDebugMesh();
     }
-
-    ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
 }
 
 void EnemyVision::LoadComponent(const nlohmann::json& compJson)

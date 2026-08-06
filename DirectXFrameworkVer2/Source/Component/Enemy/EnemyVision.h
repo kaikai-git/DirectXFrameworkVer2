@@ -24,23 +24,33 @@ private:
     float mTargetHeight = 1.0f;
     bool mCanSeeTarget = false;
 
-    bool mDrawVision = true;
-    bool mHasDebugMesh = false;
-    int mDebugSegmentCount = 32;
+    //視野デバッグ描画用
     Shader mDebugShader;
-    std::vector<VERTEX_3D> mDebugVertices;
-    std::vector<unsigned int> mDebugIndices;
-    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;
-    IndexBuffer mDebugIndexBuffer;
+
+    std::vector<VERTEX_3D> mDebugFillVertices;
+    std::vector<unsigned int> mDebugFillIndices;
+
+    std::vector<VERTEX_3D> mDebugLineVertices;
+    std::vector<unsigned int> mDebugLineIndices;
+
+    VertexBuffer<VERTEX_3D> mDebugFillVertexBuffer;
+    IndexBuffer mDebugFillIndexBuffer;
+
+    VertexBuffer<VERTEX_3D> mDebugLineVertexBuffer;
+    IndexBuffer mDebugLineIndexBuffer;
+
+    int mDebugSegmentCount = 32;
+    bool mHasDebugMesh = false;
+    bool mDrawVision = true;
 
     bool CreateDebugMesh();
 
 public:
-    EnemyVision(GameObject* owner, const int& updateOrder = 20);
+    EnemyVision(GameObject* owner, const int& updateOrder = 30);
 
     void Start() override;
     void Update(float deltaTime) override;
-    void Draw(Renderer* renderer) override;
+    void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
     void LoadComponent(const nlohmann::json& compJson) override;
     nlohmann::json SaveComponent() override;

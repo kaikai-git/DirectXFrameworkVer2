@@ -97,14 +97,17 @@ HRESULT Renderer::InitDevice()
 
 	// デプスステンシルステート設定
 	D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-	depthStencilDesc.StencilEnable = FALSE;
+	depthStencilDesc.DepthEnable = TRUE;							//DepthEnable 深度テストを有効にする設定 深度テスト:描画するピクセルが既に描かれている物体より手前にあるか、奥にあるかを判定
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;	//DepthWriteMask 描画したピクセルの深度値を、深度バッファへ書き込むかを設定 今回は書き込む
+	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
+	depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
 
 	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateEnable); //深度有効ステート
 	if (FAILED(hr)) return hr;
 
+	// デバッグ表示やUI向け。既存の3D形状に隠されず、
+	// 後続描画の深度判定にも影響を残さない。
+	depthStencilDesc.DepthEnable = TRUE;
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateDisable); //深度無効ステート
 	if (FAILED(hr)) return hr;
@@ -342,6 +345,23 @@ void Renderer::DrawEnd()
 {
 	// ダブルバッファの切り替えを行い画面を更新する
 	m_pSwapChain->Present(1, 0);
+}
+
+//=============================================================================
+// 深度書き込みの切り替え
+// Enable=true  : 深度テスト有効、深度バッファへ書き込む
+// Enable=false : 深度テスト無効、深度バッファへも書き込まない
+//=============================================================================
+void Renderer::SetDepthEnable(bool Enable)
+{
+	if (!m_pDeviceContext)
+	{
+		return;
+	}
+
+	m_pDeviceContext->OMSetDepthStencilState(
+		Enable ? m_pDepthStateEnable : m_pDepthStateDisable,
+		0);
 }
 
 //--------------------------------------------------------------------------------------
