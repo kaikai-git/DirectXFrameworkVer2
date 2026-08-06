@@ -28,15 +28,15 @@ bool Application::InitApp()
     windowManager.MakeWindow(windowDesc);
     windowManagers.push_back(&windowManager);    //リストに追加
 
-    //WindowDesc windowDesc2;
-    //windowDesc2.width = 900;
-    //windowDesc2.height = 900;
-    //windowDesc2.title = "test2";
-    //windowDesc2.resizable = true;
+    WindowDesc windowDesc2;
+    windowDesc2.width = 1920;
+    windowDesc2.height = 1080;
+    windowDesc2.title = "test2";
+    windowDesc2.resizable = true;
 
-    //////ウィンドウを指定条件で作成依頼
-    //windowManager2.MakeWindow(windowDesc2);
-    //windowManagers.push_back(&windowManager2);    //リストに追加
+    ////ウィンドウを指定条件で作成依頼
+    windowManager2.MakeWindow(windowDesc2);
+    windowManagers.push_back(&windowManager2);    //リストに追加
 
     //WindowDesc windowDesc3;
     //windowDesc3.width = 600;

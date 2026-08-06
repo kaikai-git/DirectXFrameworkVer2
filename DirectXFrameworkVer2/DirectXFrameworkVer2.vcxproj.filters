@@ -325,6 +325,9 @@
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\ChaseState.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -580,6 +583,9 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\IEnemyState.h">

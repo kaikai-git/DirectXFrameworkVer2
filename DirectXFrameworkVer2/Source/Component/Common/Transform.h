@@ -82,6 +82,16 @@ public:
         return worldMatrix;
     }
 
+    //前方ベクトルの取得
+    Vector3 GetForward() const
+    {
+        DirectX::SimpleMath::Vector3 forward = DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::Forward, localRotation);
+        forward.Normalize();
+        return forward;
+    }
+
+
+
     void DebugComponent()override;
 };
 

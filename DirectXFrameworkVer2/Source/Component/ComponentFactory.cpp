@@ -11,6 +11,7 @@
 #include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
+#include "Enemy/EnemyVision.h"
 #include "NavMeshSurface.h"
 #include "NavMeshAgent.h"
 
@@ -29,6 +30,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
+    { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
     { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
 

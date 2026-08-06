@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "EnemyMover.h"
+#include "EnemyVision.h"
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)
 {
@@ -9,15 +10,24 @@ ChaseState::ChaseState(EnemyAIContext* context)
 
 void ChaseState::EnterState()
 {
-	GameObject* g = context->enemyAIBlackBoard->target;
+	GameObject* g = context->enemyAIBlackBoard->player;
 	context->enemyMover->SetDestination(g);
 }
 
 
 void ChaseState::UpdateState(float deltaTime)
 {
-	GameObject* g = context->enemyAIBlackBoard->target;
-	context->enemyMover->SetDestination(g);
+	GameObject* g = context->enemyAIBlackBoard->player;
+
+	if (context->enemyVision->CanSeeTarget())
+	{
+		context->enemyMover->SetDestination(g);
+	}
+	else
+	{
+		//context->enemyMover->Stop();
+
+	}
 }
 
 void ChaseState::ExitState()
