@@ -126,6 +126,7 @@ public:
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);
+    void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();
     bool GetIsDestroy()const { return isDead; }

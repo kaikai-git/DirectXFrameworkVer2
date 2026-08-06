@@ -125,6 +125,16 @@ void GameObject::DrawComponents(Renderer* renderer)
 	}
 }
 
+void GameObject::DrawDebugComponents(Renderer* renderer)
+{
+	if (!GetActive())return;
+
+	for (auto& comp : components)
+	{
+		comp->DrawDebug(renderer);
+	}
+}
+
 void GameObject::Destroy()
 {
 	isDead = true;
