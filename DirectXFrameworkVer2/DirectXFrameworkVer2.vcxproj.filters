@@ -241,6 +241,9 @@
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp">
+      <Filter>Component\Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Source\GameObject\TestObject.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
@@ -488,6 +491,9 @@
       <Filter>Component\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h">
+      <Filter>Component\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Camera\SceneCameraController.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\TestComponent.h">

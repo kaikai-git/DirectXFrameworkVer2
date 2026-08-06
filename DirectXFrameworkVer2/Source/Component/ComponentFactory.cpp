@@ -5,6 +5,7 @@
 #include "SkeletalMeshRenderer.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
+#include "SceneCameraController.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "Player/PlayerMover.h"
@@ -26,6 +27,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "SkeletalMeshRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SkeletalMeshRenderer>(); } },
     { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
     { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
+    { "SceneCameraController", [](GameObject* g) { return (Component*)g->AddComponent<SceneCameraController>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
