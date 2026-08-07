@@ -6,6 +6,7 @@
  std::unordered_map<Action, std::vector<InputAction::Binding>> InputAction::m_bindings;
  InputSystem*  InputAction::inputSystem = nullptr;
  ActionMap InputAction::currentActionMap = PLAYER;
+ bool InputAction::isEnabled = true;
 
 void InputAction::Init(InputSystem* system)
 {
@@ -129,6 +130,7 @@ void InputAction::Bind(Action action, const Binding& binding)
 
 bool InputAction::Pressed(Action action)
 {
+	if (!isEnabled)return false;
 	auto it = m_bindings.find(action);
 	if (it == m_bindings.end())return false;
 
@@ -153,6 +155,7 @@ bool InputAction::Pressed(Action action)
 
 bool InputAction::Triggered(Action action)
 {
+	if (!isEnabled)return false;
 	auto it = m_bindings.find(action);
 	if (it == m_bindings.end())return false;
 
@@ -177,6 +180,7 @@ bool InputAction::Triggered(Action action)
 
 bool InputAction::Released(Action action)
 {
+	if (!isEnabled)return false;
 	auto it = m_bindings.find(action);
 	if (it == m_bindings.end())return false;
 
@@ -201,6 +205,7 @@ bool InputAction::Released(Action action)
 
 float InputAction::GetAxis(Action action)
 {
+	if (!isEnabled)return 0.0f;
 	auto it = m_bindings.find(action);
 	if (it == m_bindings.end())return false;
 
@@ -227,6 +232,7 @@ float InputAction::GetAxis(Action action)
 DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 {
 	DirectX::XMFLOAT2 out = DirectX::XMFLOAT2(0, 0);
+	if (!isEnabled)return out;
 	auto it = m_bindings.find(action);
 	if (it == m_bindings.end())return out;
 
