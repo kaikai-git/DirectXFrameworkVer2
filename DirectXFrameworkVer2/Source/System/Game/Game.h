@@ -12,6 +12,8 @@ private:
 	 std::vector<WindowManager*> windowManagers;
 	 std::chrono::steady_clock::time_point previousFrameTime = std::chrono::steady_clock::now();
 	 InputSystem inputSystem;
+	 WindowType activeWindowType = WindowType::Game;
+	 WindowManager* activeInputWindow = nullptr;
 public:
 	Game(std::vector<WindowManager*> windowManagers);
 	~Game();

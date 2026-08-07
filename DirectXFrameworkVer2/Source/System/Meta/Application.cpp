@@ -23,6 +23,7 @@ bool Application::InitApp()
     windowDesc.height = 1080;
     windowDesc.title = "GameView";
     windowDesc.resizable = false;
+    windowDesc.windowType = WindowType::Game;
 
     //ウィンドウを指定条件で作成依頼
     windowManager.MakeWindow(windowDesc);
@@ -33,6 +34,7 @@ bool Application::InitApp()
     windowDesc2.height = 1080;
     windowDesc2.title = "SceneView1";
     windowDesc2.resizable = true;
+    windowDesc2.windowType = WindowType::Scene;
 
     ////ウィンドウを指定条件で作成依頼
     windowManager2.MakeWindow(windowDesc2);
@@ -43,6 +45,7 @@ bool Application::InitApp()
     windowDesc3.height = 1080;
     windowDesc3.title = "SceneView2";
     windowDesc3.resizable = true;
+    windowDesc3.windowType = WindowType::Scene;
 
     //ウィンドウを指定条件で作成依頼
     windowManager3.MakeWindow(windowDesc3);

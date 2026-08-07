@@ -6,6 +6,8 @@
 #include "GameObject.h"
 #include "Asset/AssetRegistry.h"
 #include "DebugDraw.h"
+#include "InputAction.h"
+#include "SceneCameraController.h"
 
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
@@ -24,6 +26,66 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
 
 void Game::Update()
 {
+    // フォーカスされているエンジンウィンドウの種類を入力先として使う。
+    // ImGuiの分離ウィンドウなどがフォーカス中の場合は直前の種類を維持する。
+    const HWND foregroundWindow = GetForegroundWindow();
+    for (WindowManager* window : windowManagers)
+    {
+        if (window && window->GetWindowHandle() == foregroundWindow)
+        {
+            activeInputWindow = window;
+            break;
+        }
+    }
+
+    if (!activeInputWindow && !windowManagers.empty())
+    {
+        activeInputWindow = windowManagers.front();
+    }
+
+    if (activeInputWindow)
+    {
+        activeWindowType = activeInputWindow->GetWindowType();
+    }
+
+    const bool isGameWindowActive = activeWindowType == WindowType::Game;
+    const bool isSceneWindowActive = activeWindowType == WindowType::Scene;
+
+    InputAction::SetEnabled(isGameWindowActive);
+    DebugInput::SetEnabled(isSceneWindowActive);
+
+    GameObject* activeSceneCameraObject = nullptr;
+    if (isSceneWindowActive &&
+        activeInputWindow &&
+        activeInputWindow->GetTargetCamera())
+    {
+        activeSceneCameraObject = activeInputWindow->GetTargetCamera()->GetOwner();
+    }
+
+    // SceneCameraControllerは、アクティブなSceneウィンドウに
+    // 割り当てられたカメラだけ入力を受け取る
+    for (WindowManager* window : windowManagers)
+    {
+        if (!window || !window->GetTargetCamera())
+        {
+            continue;
+        }
+
+        GameObject* cameraObject = window->GetTargetCamera()->GetOwner();
+        if (!cameraObject)
+        {
+            continue;
+        }
+
+        SceneCameraController* sceneCamera =cameraObject->GetComponent<SceneCameraController>();
+        if (!sceneCamera)
+        {
+            continue;
+        }
+
+        sceneCamera->SetAcceptInput(cameraObject == activeSceneCameraObject);
+    }
+
     //入力更新
     DebugInput::Update();       //デバッグ用簡易入力
     inputSystem.Update();
@@ -82,6 +144,8 @@ void Game::Draw()
             }
         }
     }
+
+
 
     //どのウィンドウも選べなかった場合
     if (!debugWindow && !windowManagers.empty())
