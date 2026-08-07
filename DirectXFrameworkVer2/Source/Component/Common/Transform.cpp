@@ -283,7 +283,10 @@ void Transform::ResolveParent()
 	if (!parentObj)return;
 
 	Transform* parentT = parentObj->GetComponent<Transform>();
-	SetParent(parentT,true);
+
+	// JSONに保存されているPosition/Rotation/Scaleはローカル値なので、
+	// ロード時の親子関係復元ではワールド座標維持の再計算を行わない。
+	SetParent(parentT, false);
 }
 
 /// <summary>

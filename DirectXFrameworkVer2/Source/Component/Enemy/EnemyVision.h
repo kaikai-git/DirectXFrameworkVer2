@@ -8,7 +8,7 @@
 
 class GameObject;
 class Transform;
-
+class PlayerColliderMarker;
 /**
  * @brief Tests whether a target is inside the enemy's view range and angle.
  */
@@ -17,7 +17,7 @@ class EnemyVision : public Component
 private:
     Transform* mTransform = nullptr;
     GameObject* mTarget = nullptr;
-
+    PlayerColliderMarker* mPlayerColliderMarker = nullptr;
     float mViewDistance = 15.0f;    //視線の距離
     float mViewAngle = 90.0f;       //視野範囲
     float mEyeHeight = 1.6f;        //視線の高さ

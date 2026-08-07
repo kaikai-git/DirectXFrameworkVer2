@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Physics.h"
+#include "PlayerColliderMarker.h"
 
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -24,6 +25,9 @@ void EnemyVision::Start()
         mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
     }
 
+    mPlayerColliderMarker = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("PlayerMarkerCollider")->GetComponent<PlayerColliderMarker>();
+
+
     mDebugShader.Create(
         "Shader/VertexShader.hlsl",
         "Shader/DebugLinePixelShader.hlsl",
@@ -35,7 +39,7 @@ void EnemyVision::Start()
 void EnemyVision::Update(float deltaTime)
 {
     mCanSeeTarget = CanSee(mTarget);
-    mCanSeeTarget |= CanHitRayPlayert();
+   CanHitRayPlayert();
 
 }
 
@@ -120,7 +124,10 @@ bool EnemyVision::CanSee(GameObject* target) const
  */
 bool EnemyVision::CanHitRayPlayert()const
 {
-
+    if (!mPlayerColliderMarker)
+    {
+        std::cout << "null mPlayerColliderMarker" << std::endl;
+    }
     Physics::Ray eyeRay;
 
     DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);

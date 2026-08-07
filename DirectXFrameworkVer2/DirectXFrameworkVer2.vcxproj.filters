@@ -370,7 +370,9 @@
     <ClCompile Include="LineRenderer.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerColliderMarker.cpp" />
+    <ClCompile Include="PlayerColliderMarker.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -652,7 +654,9 @@
     <ClInclude Include="LineRenderer.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerColliderMarker.h" />
+    <ClInclude Include="PlayerColliderMarker.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">
