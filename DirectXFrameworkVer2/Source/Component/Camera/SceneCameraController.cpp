@@ -2,6 +2,7 @@
 
 #include "GameObject.h"
 #include "Transform.h"
+#include "DebugInput.h"
 
 #include <SimpleMath.h>
 #include <algorithm>
@@ -33,6 +34,12 @@ void SceneCameraController::Update(float deltaTime)
 {
     if (!mTransform)
     {
+        return;
+    }
+
+    if (!DebugInput::GetEnabled() || !mAcceptInput)
+    {
+        mIsRotating = false;
         return;
     }
 
@@ -83,12 +90,12 @@ void SceneCameraController::Update(float deltaTime)
     Vector3 right = Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
     Vector3 movement = Vector3::Zero;
 
-    if (GetAsyncKeyState('W') & 0x8000) movement += forward;
-    if (GetAsyncKeyState('S') & 0x8000) movement -= forward;
-    if (GetAsyncKeyState('D') & 0x8000) movement += right;
-    if (GetAsyncKeyState('A') & 0x8000) movement -= right;
-    if (GetAsyncKeyState('E') & 0x8000) movement += Vector3::UnitY;
-    if (GetAsyncKeyState('Q') & 0x8000) movement -= Vector3::UnitY;
+    if (DebugInput::GetKeyPress(VK_W)) movement += forward;
+    if (DebugInput::GetKeyPress(VK_S)) movement -= forward;
+    if (DebugInput::GetKeyPress(VK_D)) movement += right;
+    if (DebugInput::GetKeyPress(VK_A)) movement -= right;
+    if (DebugInput::GetKeyPress(VK_E)) movement += Vector3::UnitY;
+    if (DebugInput::GetKeyPress(VK_Q)) movement -= Vector3::UnitY;
 
     if (movement.LengthSquared() <= 0.000001f)
     {
@@ -98,7 +105,7 @@ void SceneCameraController::Update(float deltaTime)
     movement.Normalize();
 
     float currentSpeed = mMoveSpeed;
-    if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
+    if (DebugInput::GetKeyPress(VK_SHIFT))
     {
         currentSpeed *= mFastMultiplier;
     }
@@ -106,6 +113,15 @@ void SceneCameraController::Update(float deltaTime)
     mTransform->SetWorldPosition(
         mTransform->GetWorldPosition() +
         movement * currentSpeed * deltaTime);
+}
+
+void SceneCameraController::SetAcceptInput(bool acceptInput)
+{
+    mAcceptInput = acceptInput;
+    if (!mAcceptInput)
+    {
+        mIsRotating = false;
+    }
 }
 
 void SceneCameraController::DebugComponent()

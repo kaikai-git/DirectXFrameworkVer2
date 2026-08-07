@@ -21,6 +21,7 @@ public:
     void DebugComponent() override;
     nlohmann::json SaveComponent() override;
     void LoadComponent(const nlohmann::json& compJson) override;
+    void SetAcceptInput(bool acceptInput);
 
 private:
     Transform* mTransform = nullptr;
@@ -32,5 +33,6 @@ private:
     float mLookSensitivity = 0.15f;
 
     bool mIsRotating = false;
+    bool mAcceptInput = false;
     POINT mMouseAnchor{};
 };
