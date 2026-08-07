@@ -400,6 +400,10 @@ void Debugger::ShowInspector()
     // ゲームオブジェクトのデバッグ
     selectedObject->DebugGameObject();
 
+    // Inspector描画中にvectorから削除するとイテレータが無効になるため、
+    // 削除対象を記録して一覧の描画後に削除する。
+    Component* componentToRemove = nullptr;
+
     // コンポーネントのデバッグ
     for (auto& component : selectedObject->components)
     {
@@ -409,12 +413,38 @@ void Debugger::ShowInspector()
 
         ImGui::PushID(component.get());
 
-        if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))
+        const bool isTransform = dynamic_cast<Transform*>(component.get()) != nullptr;
+        bool keepComponent = true;  //そのコンポーネントを残すかどうか、最初は削除されないのでtrue
+
+        bool isOpen;
+
+        if (isTransform)
+        {
+            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
+        }
+        //Transform以外なら閉じるための「×」を表示
+        else
+        {
+            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
+        }
+
+        //削除対象を記録する　削除は後程行う
+        if (!keepComponent)
+        {
+            componentToRemove = component.get();
+        }
+
+        if (isOpen)
         {
             component->DebugComponent();
         }
 
         ImGui::PopID();
+    }
+
+    if (componentToRemove)
+    {
+        selectedObject->RemoveComponent(componentToRemove);
     }
 
   

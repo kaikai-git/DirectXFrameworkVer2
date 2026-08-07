@@ -68,7 +68,7 @@ public:
      }
 
 
-     void RemoveComponent(std::unique_ptr<Component> component);
+     bool RemoveComponent(Component* component);
 
     template<typename T> T* GetComponent()const
     {

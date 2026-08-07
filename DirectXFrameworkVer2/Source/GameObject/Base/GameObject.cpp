@@ -27,13 +27,27 @@ GameObject::GameObject()
 }
 
 
-void GameObject::RemoveComponent(std::unique_ptr<Component> component)
+bool GameObject::RemoveComponent(Component* component)
 {
-	auto iter = std::find(components.begin(), components.end(), component);
+	if (!component)
+	{
+		return false;
+	}
+
+	auto iter = std::find_if(components.begin(),components.end(),
+		[component](const std::unique_ptr<Component>& ownedComponent)
+		{
+			return ownedComponent.get() == component;
+		});
+
+
 	if (iter != components.end())
 	{
 		components.erase(iter);
+		return true;
 	}
+
+	return false;
 }
 
 
