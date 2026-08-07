@@ -1,6 +1,7 @@
 ﻿#include "DebugInput.h"
 
 DebugInput* DebugInput::m_Instance = {};
+bool DebugInput::isEnabled = false;
 
 void DebugInput::Create()
 {
@@ -55,20 +56,24 @@ void DebugInput::Release()
 //キー入力
 bool DebugInput::GetKeyPress(int key) //プレス
 {
+	if (!isEnabled)return false;
 	return m_Instance->keyState[key] & 0x80;
 }
 bool DebugInput::GetKeyTrigger(int key) //トリガー
 {
+	if (!isEnabled)return false;
 	return (m_Instance->keyState[key] & 0x80) && !(m_Instance->keyState_old[key] & 0x80);
 }
 bool DebugInput::GetKeyRelease(int key) //リリース
 {
+	if (!isEnabled)return false;
 	return !(m_Instance->keyState[key] & 0x80) && (m_Instance->keyState_old[key] & 0x80);
 }
 
 //左アナログスティック
 DirectX::XMFLOAT2 DebugInput::GetLeftAnalogStick(void)
 {
+	if (!isEnabled)return DirectX::XMFLOAT2(0.0f, 0.0f);
 	SHORT x = m_Instance->controllerState.Gamepad.sThumbLX; // -32768～32767
 	SHORT y = m_Instance->controllerState.Gamepad.sThumbLY; // -32768～32767
 
@@ -80,6 +85,7 @@ DirectX::XMFLOAT2 DebugInput::GetLeftAnalogStick(void)
 //右アナログスティック
 DirectX::XMFLOAT2 DebugInput::GetRightAnalogStick(void)
 {
+	if (!isEnabled)return DirectX::XMFLOAT2(0.0f, 0.0f);
 	SHORT x = m_Instance->controllerState.Gamepad.sThumbRX; // -32768～32767
 	SHORT y = m_Instance->controllerState.Gamepad.sThumbRY; // -32768～32767
 
@@ -92,12 +98,14 @@ DirectX::XMFLOAT2 DebugInput::GetRightAnalogStick(void)
 //左トリガー
 float DebugInput::GetLeftTrigger(void)
 {
+	if (!isEnabled)return 0.0f;
 	BYTE t = m_Instance->controllerState.Gamepad.bLeftTrigger; // 0～255
 	return t / 255.0f;
 }
 //右トリガー
 float DebugInput::GetRightTrigger(void)
 {
+	if (!isEnabled)return 0.0f;
 	BYTE t = m_Instance->controllerState.Gamepad.bRightTrigger; // 0～255
 	return t / 255.0f;
 }
@@ -105,14 +113,17 @@ float DebugInput::GetRightTrigger(void)
 //ボタン入力
 bool DebugInput::GetButtonPress(WORD btn) //プレス
 {
+	if (!isEnabled)return false;
 	return (m_Instance->controllerState.Gamepad.wButtons & btn) != 0;
 }
 bool DebugInput::GetButtonTrigger(WORD btn) //トリガー
 {
+	if (!isEnabled)return false;
 	return (m_Instance->controllerState.Gamepad.wButtons & btn) != 0 && (m_Instance->controllerState_old.Gamepad.wButtons & btn) == 0;
 }
 bool DebugInput::GetButtonRelease(WORD btn) //リリース
 {
+	if (!isEnabled)return false;
 	return (m_Instance->controllerState.Gamepad.wButtons & btn) == 0 && (m_Instance->controllerState_old.Gamepad.wButtons & btn) != 0;
 }
 
