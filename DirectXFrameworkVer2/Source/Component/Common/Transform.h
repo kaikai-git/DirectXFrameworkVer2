@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
+#include "GameObject.h"
 #include <SimpleMath.h>
 using namespace DirectX::SimpleMath;
 
@@ -59,6 +60,46 @@ public:
     void SetParent(Transform* parent, bool worldPositionStays);
 	Transform* GetParent()const { return parent; }
     bool SearchParent(Transform* _parent);
+
+    /**
+     * @brief 自身の子オブジェクトから指定のコンポーネントが着いたオブジェクトを探索
+     *
+     * @return 
+     */
+    template<typename T> std::vector<T*> GetComponentsInChildren()const
+    {
+        static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
+
+        std::vector<T*> result;
+        for (Transform* child : children)
+        {
+            if (!child)
+            {
+                continue;
+            }
+
+            GameObject* childOwner = child->GetOwner();
+            if (!childOwner)
+            {
+                continue;
+            }
+
+            // 直接の子を調べる
+            if (T* component = childOwner->GetComponent<T>())
+            {
+                result.push_back(component);
+            }
+
+            // 孫以下にある同じ型のコンポーネントも追加する
+       /*     std::vector<T*> descendants = child->GetComponentsInChildren<T>();
+            result.insert(
+                result.end(),
+                descendants.begin(),
+                descendants.end());*/
+        }
+
+        return result;
+    }
 
     void LookAt(const DirectX::SimpleMath::Vector3& target);    
 

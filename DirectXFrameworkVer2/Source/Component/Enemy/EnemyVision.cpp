@@ -8,6 +8,7 @@
 #include <cmath>
 #include "Physics.h"
 #include "PlayerColliderMarker.h"
+#include "Collider.h"
 
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -127,24 +128,34 @@ bool EnemyVision::CanHitRayPlayert()const
     if (!mPlayerColliderMarker)
     {
         std::cout << "null mPlayerColliderMarker" << std::endl;
+        return false;
     }
-    Physics::Ray eyeRay;
 
-    DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+    mPlayerColliderMarker->CollectCollider();
+    std::vector<Collider*>childCols = mPlayerColliderMarker->GetMarkerColls();
 
-    eyeRay.origin = eyePosition;
-    eyeRay.direction = mTransform->GetForward();    //プレイヤーの指定のマーカー方向に飛ばす
-    eyeRay.distance = mViewDistance;
-
-    Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);
-    Physics::DrawRay(eyeRay, Vector3(1.0f, 0.0f, 0.0f));
-
-
-    if (eyeRaycastHit.isHit)
+    for (const auto& col : childCols)
     {
-        std::cout << "hit" << std::endl;
+        Physics::Ray eyeRay;
+
+        DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+        DirectX::SimpleMath::Vector3 reyDir = col->GetOwner()->GetComponent<Transform>()->GetWorldPosition() - eyePosition;
+
+        eyeRay.origin = eyePosition;
+        eyeRay.direction = mTransform->GetForward();    //プレイヤーの指定のマーカー方向に飛ばす
+        eyeRay.distance = mViewDistance;
+
+        Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);
+        Physics::DrawRay(eyeRay, Vector3(1.0f, 0.0f, 0.0f));
+
+
+        if (eyeRaycastHit.isHit)
+        {
+            std::cout << "hit" << std::endl;
+        }
+        return true;
     }
-    return true;
+
 }
 
 bool EnemyVision::CreateDebugMesh()
