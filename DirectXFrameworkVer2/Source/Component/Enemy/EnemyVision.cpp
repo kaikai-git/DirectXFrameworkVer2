@@ -142,7 +142,7 @@ bool EnemyVision::CanHitRayPlayert()const
         DirectX::SimpleMath::Vector3 reyDir = col->GetOwner()->GetComponent<Transform>()->GetWorldPosition() - eyePosition;
 
         eyeRay.origin = eyePosition;
-        eyeRay.direction = mTransform->GetForward();    //プレイヤーの指定のマーカー方向に飛ばす
+        eyeRay.direction = reyDir;    //プレイヤーの指定のマーカー方向に飛ばす
         eyeRay.distance = mViewDistance;
 
         Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);

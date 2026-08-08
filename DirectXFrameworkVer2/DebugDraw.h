@@ -31,6 +31,7 @@ private:
 
 public:
 	static void DrawDebug(Renderer* renderer);
+	static void Clear();
 
 	static void AddLine(DebugLine newLine);
 };

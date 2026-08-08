@@ -192,6 +192,10 @@ void Game::Draw()
         renderer.DrawEnd();
     }
 
+    // すべてのウィンドウが同じデバッグ線を描画し終えてから,このフレームに登録された線を破棄する。
+
+    DebugDraw::Clear();
+
     const float drawTimeMs = std::chrono::duration<float, std::milli>( std::chrono::steady_clock::now() - drawStart).count();   //Draw処理にかかった時間を取得
     Debugger::GetInstance().RecordDrawTime(drawTimeMs);      //Draw処理にかかった時間を送る
 }

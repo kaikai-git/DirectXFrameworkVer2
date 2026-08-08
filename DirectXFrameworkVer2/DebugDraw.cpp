@@ -10,7 +10,6 @@ void DebugDraw::DrawLine(Renderer* renderer)
 	{
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
-	mDebugLines.clear();
 }
 
 void DebugDraw::DrawDebug(Renderer* renderer)
@@ -21,4 +20,9 @@ void DebugDraw::DrawDebug(Renderer* renderer)
 void DebugDraw::AddLine(DebugLine newLine)
 {
 	mDebugLines.emplace_back(newLine);
+}
+
+void DebugDraw::Clear()
+{
+	mDebugLines.clear();
 }
