@@ -140,6 +140,9 @@ public:
     Layer GetLayer()const { return layer; }
     void SetLayer(Layer layer);
 
+    //タグ
+    Tag GetTag()const { return tag; }
+
     //セーブとロード
     nlohmann::json SaveGameObject();
     void LoadGameObject(const nlohmann::json& inJson);

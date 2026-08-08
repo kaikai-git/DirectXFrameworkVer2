@@ -39,9 +39,12 @@ void EnemyVision::Start()
 
 void EnemyVision::Update(float deltaTime)
 {
-    mCanSeeTarget = CanSee(mTarget);
-   CanHitRayPlayert();
+    bool check1 = CanSee(mTarget);
+    bool check2 = CanHitRayPlayert();
 
+    mCanSeeTarget = check1 && check2;
+
+    std::cout << mCanSeeTarget << std::endl;
 }
 
 /**
@@ -151,10 +154,17 @@ bool EnemyVision::CanHitRayPlayert()const
 
         if (eyeRaycastHit.isHit)
         {
-            std::cout << "hit" << std::endl;
+            std::cout << eyeRaycastHit.hitObject->GetName() << std::endl;
+
+            if (eyeRaycastHit.hitObject->GetTag() == Tag::PLAYER_MARKER)
+            {
+                return true;
+
+            }
         }
-        return true;
     }
+
+    return false;
 
 }
 
