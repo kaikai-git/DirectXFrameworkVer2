@@ -146,9 +146,13 @@
   <ItemGroup>
     <ClCompile Include="DebugDraw.cpp" />
     <ClCompile Include="Editor.cpp" />
+    <ClCompile Include="EnemyHearing.cpp" />
     <ClCompile Include="LineRenderer.cpp" />
     <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerColliderMarker.cpp" />
+    <ClCompile Include="SoundEvent.cpp" />
+    <ClCompile Include="SoundEventSystem.cpp" />
+    <ClCompile Include="SoundObserver.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
@@ -226,16 +230,21 @@
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp" />
-    <ClCompile Include="Source\System\Sound\sound.cpp" />
+    <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp" />
     <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DebugDraw.h" />
     <ClInclude Include="Editor.h" />
+    <ClInclude Include="EnemyHearing.h" />
     <ClInclude Include="LineRenderer.h" />
     <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerColliderMarker.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SoundEvent.h" />
+    <ClInclude Include="SoundEventSystem.h" />
+    <ClInclude Include="SoundObserver.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
@@ -322,7 +331,7 @@
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
-    <ClInclude Include="Source\System\Sound\sound.h" />
+    <ClInclude Include="Source\System\Sound\XAudio2Backend.h" />
     <ClInclude Include="Source\System\Sound\SoundManager.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
   </ItemGroup>
@@ -355,6 +364,9 @@
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="DirectXFrameworkVer2.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

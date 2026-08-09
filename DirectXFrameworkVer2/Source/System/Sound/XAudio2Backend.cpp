@@ -1,5 +1,5 @@
 ﻿
-#include "sound.h"
+#include "XAudio2Backend.h"
 
 #ifdef _XBOX //Big-Endian
 #define fourccRIFF 'RIFF'
@@ -21,7 +21,7 @@
 //=============================================================================
 // 初期化
 //=============================================================================
-HRESULT Sound::Init()
+HRESULT XAudio2Backend::Init()
 {
 	HRESULT hr;
 
@@ -169,7 +169,7 @@ HRESULT Sound::Init()
 //=============================================================================
 // 開放処理
 //=============================================================================
-void Sound::Uninit(void)
+void XAudio2Backend::Uninit(void)
 {
 	//BGM
 	for (int i = 0; i < (int)BGM_LABEL::MAX; i++)
@@ -213,7 +213,7 @@ void Sound::Uninit(void)
 //=============================================================================
 // 再生
 //=============================================================================
-void Sound::PlayBGM(BGM_LABEL label)
+void XAudio2Backend::PlayBGM(BGM_LABEL label)
 {
 	IXAudio2SourceVoice*& pSV = m_bgmVoice[(int)label];
 
@@ -257,7 +257,7 @@ void Sound::PlayBGM(BGM_LABEL label)
 //=============================================================================
 // 停止
 //=============================================================================
-void Sound::StopBGM(BGM_LABEL label)
+void XAudio2Backend::StopBGM(BGM_LABEL label)
 {
 	if (m_bgmVoice[(int)label] == NULL) return;
 
@@ -272,7 +272,7 @@ void Sound::StopBGM(BGM_LABEL label)
 //=============================================================================
 // 一時停止
 //=============================================================================
-void Sound::ResumeBGM(BGM_LABEL label)
+void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 {
 	IXAudio2SourceVoice*& pSV = m_bgmVoice[(int)label];
 	pSV->Start();
@@ -282,7 +282,7 @@ void Sound::ResumeBGM(BGM_LABEL label)
 //=============================================================================
 // 再生
 //=============================================================================
-void Sound::PlaySE(SE_LABEL label)
+void XAudio2Backend::PlaySE(SE_LABEL label)
 {
 	IXAudio2SourceVoice*& pSV = m_seVoice[(int)label];
 
@@ -326,7 +326,7 @@ void Sound::PlaySE(SE_LABEL label)
 //=============================================================================
 // 停止
 //=============================================================================
-void Sound::StopSE(SE_LABEL label)
+void XAudio2Backend::StopSE(SE_LABEL label)
 {
 	if (m_seVoice[(int)label] == NULL) return;
 
@@ -341,7 +341,7 @@ void Sound::StopSE(SE_LABEL label)
 //=============================================================================
 // 一時停止
 //=============================================================================
-void Sound::ResumeSE(SE_LABEL label)
+void XAudio2Backend::ResumeSE(SE_LABEL label)
 {
 	IXAudio2SourceVoice*& pSV = m_seVoice[(int)label];
 	pSV->Start();
@@ -351,13 +351,13 @@ void Sound::ResumeSE(SE_LABEL label)
 //=============================================================================
 // 音量調整
 //=============================================================================
-void Sound::SetMasterVolume(float volume)
+void XAudio2Backend::SetMasterVolume(float volume)
 {
 
 	m_pMasteringVoice->SetVolume(volume);
 }
 
-void Sound::SetBGMVolume(float volume)
+void XAudio2Backend::SetBGMVolume(float volume)
 {
 	if (m_BGMSubmix)
 	{
@@ -365,7 +365,7 @@ void Sound::SetBGMVolume(float volume)
 	}
 }
 
-void Sound::SetSEVolume(float volume)
+void XAudio2Backend::SetSEVolume(float volume)
 {
 
 	if (m_SESubmix)
@@ -378,7 +378,7 @@ void Sound::SetSEVolume(float volume)
 //=============================================================================
 // ユーティリティ関数群
 //=============================================================================
-HRESULT Sound::FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition)
+HRESULT XAudio2Backend::FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition)
 {
 	HRESULT hr = S_OK;
 	if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, 0, NULL, FILE_BEGIN))
@@ -421,7 +421,7 @@ HRESULT Sound::FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& 
 	return S_OK;
 }
 
-HRESULT Sound::ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset)
+HRESULT XAudio2Backend::ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset)
 {
 	HRESULT hr = S_OK;
 	if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, bufferoffset, NULL, FILE_BEGIN))

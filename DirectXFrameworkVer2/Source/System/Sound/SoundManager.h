@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "sound.h"
+#include "XAudio2Backend.h"
 
 class SoundManager
 {
@@ -7,7 +7,7 @@ private:
 	BGM_LABEL playingBGMLabel;
 	SoundManager();
 	~SoundManager();
-	Sound sound;
+	XAudio2Backend sound;
 public:
 	SoundManager(const SoundManager&) = delete;
 	SoundManager& operator = (const SoundManager&) = delete;

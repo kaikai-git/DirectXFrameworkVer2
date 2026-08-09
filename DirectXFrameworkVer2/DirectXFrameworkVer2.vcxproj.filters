@@ -322,7 +322,7 @@
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Sound\sound.cpp">
+    <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundManager.cpp">
@@ -372,6 +372,16 @@
     </ClCompile>
     <ClCompile Include="PlayerColliderMarker.cpp">
       <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyHearing.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEvent.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEventSystem.cpp" />
+    <ClCompile Include="SoundObserver.cpp">
+      <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -597,7 +607,7 @@
     <ClInclude Include="Source\System\Input\Mapping.h">
       <Filter>System\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Sound\sound.h">
+    <ClInclude Include="Source\System\Sound\XAudio2Backend.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundManager.h">
@@ -657,6 +667,17 @@
     <ClInclude Include="PlayerColliderMarker.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
+    <ClInclude Include="EnemyHearing.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SoundEvent.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundEventSystem.h" />
+    <ClInclude Include="SoundObserver.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">
@@ -675,5 +696,10 @@
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="DirectXFrameworkVer2.rc">
+      <Filter>Shader</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>

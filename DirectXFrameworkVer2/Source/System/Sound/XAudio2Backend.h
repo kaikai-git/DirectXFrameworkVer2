@@ -14,7 +14,7 @@ enum class SE_LABEL
 	MAX
 };
 
-class Sound {
+class XAudio2Backend {
 private:
 	// パラメータ構造体
 	typedef struct

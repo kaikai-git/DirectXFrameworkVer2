@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include "SoundManager.h"
+#include "SoundEventSystem.h"
 #include <cmath>
 #include <DebugInput.h>
 
@@ -91,6 +92,18 @@ void PlayerMover::RequestSquat()
     if (InputAction::Triggered(SQUAT))
     {
         SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
+
+        SoundEventA squat;
+        squat.position = transform->GetWorldPosition();
+        squat.loudness = 100.0f;
+        squat.volume = 1.0f;
+        squat.seLavel = SE_LABEL::Squat;
+
+
+        SoundEventSystem::Emit(squat);
+
+
+
         isTransitionSquating = true;
         isSquat = !isSquat;
         squatElapsedTime = 0.0f;
