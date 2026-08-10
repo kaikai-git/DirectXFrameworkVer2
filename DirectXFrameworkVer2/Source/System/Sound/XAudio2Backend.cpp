@@ -1,6 +1,7 @@
 ﻿
 #include "XAudio2Backend.h"
 #include <algorithm>
+#include "Asset/AssetRegistry.h"
 
 #ifdef _XBOX //Big-Endian
 #define fourccRIFF 'RIFF'
@@ -88,7 +89,14 @@ HRESULT XAudio2Backend::Init()
 		memset(&m_bgmWfx[i], 0, sizeof(WAVEFORMATEXTENSIBLE));
 		memset(&m_bgmBuffer[i], 0, sizeof(XAUDIO2_BUFFER));
 
-		hFile = CreateFileA(m_bgmParam[i].filename, GENERIC_READ, FILE_SHARE_READ, NULL,
+		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(m_bgmParam[i].assetKey);
+
+		if (soundPath.empty())
+		{
+			return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+		}
+
+		hFile = CreateFileA(soundPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
 			OPEN_EXISTING, 0, NULL);
 		if (hFile == INVALID_HANDLE_VALUE) {
 			return HRESULT_FROM_WIN32(GetLastError());
@@ -130,7 +138,15 @@ HRESULT XAudio2Backend::Init()
 		ZeroMemory(&m_seWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
 		ZeroMemory(&m_seBuffer[i], sizeof(XAUDIO2_BUFFER));
 
-		hFile = CreateFileA(m_seParam[i].filename, GENERIC_READ, FILE_SHARE_READ, NULL,
+		const std::string soundPath =
+			AssetRegistry::GetInstance().GetSoundPath(m_seParam[i].assetKey);
+
+		if (soundPath.empty())
+		{
+			return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+		}
+
+		hFile = CreateFileA(soundPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
 			OPEN_EXISTING, 0, NULL);
 		if (hFile == INVALID_HANDLE_VALUE)
 			return HRESULT_FROM_WIN32(GetLastError());

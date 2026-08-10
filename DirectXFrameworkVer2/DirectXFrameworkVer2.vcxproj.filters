@@ -379,13 +379,13 @@
     <ClCompile Include="Source\System\Sound\SoundEvent.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Sound\SoundObserver.cpp">
-      <Filter>System\Sound</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundDataBase.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
@@ -679,13 +679,14 @@
     <ClInclude Include="Source\System\Sound\SoundEvent.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Sound\SoundObserver.h">
-      <Filter>System\Sound</Filter>
-    </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
+    <ClInclude Include="SoundDataBase.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
   </ItemGroup>

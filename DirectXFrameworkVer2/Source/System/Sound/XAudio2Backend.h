@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <xaudio2.h>
+#include <string>
 
 enum class BGM_LABEL
 {
@@ -20,20 +21,20 @@ private:
 	// パラメータ構造体
 	typedef struct 
 	{
-		LPCSTR filename;	// 音声ファイルまでのパスを設定
+		std::string assetKey;	// AssetRegistryへ登録された音声アセット名
 		bool bLoop;			// trueでループ。通常BGMはture、SEはfalse。
 	} PARAM;
 
 	// サンプルBGM（ループさせるのでtrue設定）
 	PARAM m_bgmParam[(int)BGM_LABEL::MAX] =
 	{
-		{"assets/Sound/BGM/BGM_Test.wav", true},
+		{"BGM_Test", true},
 	};
 
 	PARAM m_seParam[(int)SE_LABEL::MAX] =
 	{
-		{"assets/Sound/SE/SE_Squat.wav", false},			
-		{"assets/Sound/SE/SE_Walk.wav", false},
+		{"SE_Squat", false},			
+		{"SE_Walk", false},
 
 	};
 
