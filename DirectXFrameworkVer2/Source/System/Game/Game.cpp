@@ -91,8 +91,7 @@ void Game::Update()
     DebugInput::Update();       //デバッグ用簡易入力
     inputSystem.Update();
 
-    //サウンドイベント更新
-    SoundEventSystem::GetInstance().Update();
+   
 
 
     const auto frameStart = std::chrono::steady_clock::now();
@@ -111,6 +110,9 @@ void Game::Update()
     const auto updateStart = std::chrono::steady_clock::now();
 
     SceneManager::GetInstance().GetCurrentScene()->Update(deltaTime);
+
+    //サウンドイベント更新
+    SoundEventSystem::GetInstance().Update(deltaTime);
 
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
     Debugger::GetInstance().RecordUpdateTime(updateTimeMs);     //Update処理にかかった時間を送る

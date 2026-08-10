@@ -1,22 +1,31 @@
 ﻿#pragma once
 #include <vector>
 #include "SoundEvent.h"
+#include "ISoundObserver.h"
+#include "SoundVisualizer.h"
 /**
- * @brief そのフレームで発生している音イベントを管理するクラス
+ * @brief そのフレームで発生している音イベントを管理するシングルトンクラス
  */
 class SoundEventSystem
 {
 private:
-	 std::vector<SoundEventA> mSoundEvents;
+	SoundEventSystem();
 
+	std::vector<ISoundObserver*> mObservers;
+	std::vector<SoundEventA> mSoundEvents;
+	SoundVisualizer mSoundVisualizer;
 public:
+	SoundEventSystem(const SoundEventSystem&) = delete;
+	SoundEventSystem& operator=(const SoundEventSystem&) = delete;
 
 	static SoundEventSystem& GetInstance()
 	{
 		static SoundEventSystem instance;
 		return instance;
 	}
-	 void Emit(const SoundEventA& soundEvent);
-	 void Update();
+
+	void AddObserver(ISoundObserver* observer);
+	void Emit(const SoundEventA& soundEvent);
+	void Update(float deltaTime);
 };
 

@@ -152,7 +152,6 @@
     <ClCompile Include="PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEvent.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
-    <ClCompile Include="Source\System\Sound\SoundObserver.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
@@ -243,9 +242,9 @@
     <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerColliderMarker.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
     <ClInclude Include="Source\System\Sound\SoundEvent.h" />
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
-    <ClInclude Include="Source\System\Sound\SoundObserver.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
