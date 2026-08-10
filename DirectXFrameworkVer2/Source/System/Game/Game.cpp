@@ -8,6 +8,7 @@
 #include "DebugDraw.h"
 #include "InputAction.h"
 #include "SceneCameraController.h"
+#include "SoundEventSystem.h"
 
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
@@ -89,6 +90,9 @@ void Game::Update()
     //入力更新
     DebugInput::Update();       //デバッグ用簡易入力
     inputSystem.Update();
+
+    //サウンドイベント更新
+    SoundEventSystem::GetInstance().Update();
 
 
     const auto frameStart = std::chrono::steady_clock::now();

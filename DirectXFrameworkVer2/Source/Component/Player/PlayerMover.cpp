@@ -91,8 +91,6 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
-        SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
-
         SoundEventA squat;
         squat.position = transform->GetWorldPosition();
         squat.loudness = 100.0f;
@@ -100,7 +98,7 @@ void PlayerMover::RequestSquat()
         squat.seLavel = SE_LABEL::Squat;
 
 
-        SoundEventSystem::Emit(squat);
+        SoundEventSystem::GetInstance().Emit(squat);
 
 
 

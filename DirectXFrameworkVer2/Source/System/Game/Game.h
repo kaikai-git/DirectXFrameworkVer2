@@ -2,7 +2,6 @@
 #include "vector"
 #include "WindowManager.h"
 #include "InputSystem.h"
-
 /**
  * @brief 本番用ゲームループ
  */

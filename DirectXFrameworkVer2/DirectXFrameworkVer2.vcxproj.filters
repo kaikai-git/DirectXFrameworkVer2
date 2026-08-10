@@ -376,11 +376,16 @@
     <ClCompile Include="EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="SoundEvent.cpp">
+    <ClCompile Include="Source\System\Sound\SoundEvent.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
-    <ClCompile Include="SoundEventSystem.cpp" />
-    <ClCompile Include="SoundObserver.cpp">
+    <ClCompile Include="Source\System\Sound\SoundObserver.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
@@ -671,11 +676,16 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="SoundEvent.h">
+    <ClInclude Include="Source\System\Sound\SoundEvent.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="SoundEventSystem.h" />
-    <ClInclude Include="SoundObserver.h">
+    <ClInclude Include="Source\System\Sound\SoundObserver.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundEventSystem.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundVisualizer.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
   </ItemGroup>
