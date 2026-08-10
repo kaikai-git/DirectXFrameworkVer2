@@ -72,8 +72,9 @@ void PlayerMover::Update(float deltaTime)
         return;
     }
 
-    const Vector3 nextPosition =
-        transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
+    moveSpeed = isSquat ? squatMoveSpeed : walkSpeed;
+
+    const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
 
     transform->SetLocalPosition(nextPosition);
 
@@ -166,9 +167,10 @@ void PlayerMover::UpdateSquat(float deltaTime)
 
 void PlayerMover::DebugComponent()
 {
-	ImGui::DragFloat("MoveSpeed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("WalkSpeed", &walkSpeed, 0.1f, 0.0f, 100.0f);
 
     ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
 
 }
 
@@ -177,9 +179,11 @@ nlohmann::json PlayerMover::SaveComponent()
 {
     nlohmann::json compJson;
     compJson["Type"] = componentName;
-    compJson["MoveSpeed"] = moveSpeed;
+    compJson["WalkSpeed"] = walkSpeed;
 
     //しゃがみ関係
+    compJson["SquatMoveSpeed"] = squatMoveSpeed;
+
     compJson["SquatDownHeight"] = squatDownHeight;
 
     return compJson;
@@ -187,6 +191,10 @@ nlohmann::json PlayerMover::SaveComponent()
 
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
-    moveSpeed = compJson.value("MoveSpeed", moveSpeed);
-   
+    walkSpeed = compJson.value("WalkSpeed", walkSpeed);
+
+
+    squatDownHeight = compJson.value("SquatDownHeight", squatDownHeight);
+    squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
+
 }

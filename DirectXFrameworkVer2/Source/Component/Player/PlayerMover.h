@@ -23,17 +23,17 @@ private:
 
 	//移動
 	float moveSpeed = 3.0f;
-
+	float walkSpeed = 3.0f;
 
 	//しゃがみ
 	bool isSquat = false;				//しゃがみ状態フラグ
-	bool isTransitionSquating = false;			//しゃがみ遷移中フラグ
+	bool isTransitionSquating = false;	//しゃがみ遷移中フラグ
 	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
 	float squatDownHeight = 4.0f;		//しゃがみで下に下がる高さ
-	float squatElapsedTime = 0.0f;				//しゃがみにかかっている時間計測用
-
-	float squatStartHeight = 0.0f;			//しゃがみする前の高さ
-	float squatTargetHeight = 0.0f;			//しゃがみ後の目標の高さ
+	float squatElapsedTime = 0.0f;		//しゃがみにかかっている時間計測用
+	float squatStartHeight = 0.0f;		//しゃがみする前の高さ
+	float squatTargetHeight = 0.0f;		//しゃがみ後の目標の高さ
+	float squatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
 };
 
 
