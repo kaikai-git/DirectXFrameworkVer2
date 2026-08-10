@@ -18,8 +18,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.9984381198883057,
-                        "x": 0.055868275463581085,
+                        "w": 0.9990353584289551,
+                        "x": 0.0439135916531086,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -173,14 +173,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 214.21270751953125,
+                        "x": 101.2403335571289,
                         "y": 0.0,
-                        "z": -27.62409782409668
+                        "z": 48.84981155395508
                     },
                     "Rotation": {
-                        "w": -0.9943416118621826,
-                        "x": -0.0,
-                        "y": -0.10622947663068771,
+                        "w": 0.620913028717041,
+                        "x": 0.0,
+                        "y": 0.7838793992996216,
                         "z": 0.0
                     },
                     "Scale": {
@@ -245,25 +245,25 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Run",
+                    "AnimationPass": "BagMan_Walk",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
-                    "PlaybackSpeed": 1.0,
+                    "PlaybackSpeed": 1.5,
                     "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 218.43704223632813,
-                        "y": -4.8398756980896,
-                        "z": -2.5376644134521484
+                        "x": 125.38880920410156,
+                        "y": -4.839875221252441,
+                        "z": 45.65727996826172
                     },
                     "Rotation": {
-                        "w": 0.7276437878608704,
-                        "x": -0.0,
-                        "y": -0.6859552264213562,
-                        "z": -0.0
+                        "w": 0.6591418981552124,
+                        "x": 0.0,
+                        "y": 0.7520186305046082,
+                        "z": 0.0
                     },
                     "Scale": {
                         "x": 0.03999914228916168,
@@ -273,25 +273,28 @@
                     "Type": "Transform"
                 },
                 {
+                    "FootstepInterval": 0.550000011920929,
+                    "FootstepMaxDistance": 200.0,
+                    "FootstepVolume": 1.0,
                     "Type": "EnemyMover",
-                    "WalkSpeed": 9.899999618530273
+                    "WalkSpeed": 15.0
                 },
                 {
                     "Type": "EnemyAIController"
                 },
                 {
                     "DrawPath": true,
-                    "MoveSpeed": 2.0,
+                    "MoveSpeed": 7.300000190734863,
                     "StoppingDistance": 0.10000000149011612,
                     "Type": "NavMeshAgent"
                 },
                 {
                     "DrawVision": true,
-                    "EyeHeight": 4.0,
+                    "EyeHeight": 7.0,
                     "TargetHeight": 4.0,
                     "Type": "EnemyVision",
-                    "ViewAngle": 62.0,
-                    "ViewDistance": 31.799999237060547
+                    "ViewAngle": 30.0,
+                    "ViewDistance": 60.0
                 },
                 {
                     "Type": "EnemyHearing"

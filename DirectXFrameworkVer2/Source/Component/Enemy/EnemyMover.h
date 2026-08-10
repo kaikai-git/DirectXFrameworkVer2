@@ -24,8 +24,13 @@ public:
 private:
 	NavMeshAgent* navMeshAgent = nullptr;
 	float enemyWalkSpeed = 5.0f;
+	float mFootstepInterval = 0.55f;
+	float mFootstepTimer = 0.0f;
+	float mFootstepMaxDistance = 200.0f;
+	float mFootstepVolume = 1.0f;
 	Transform* transform = nullptr;
 	void Move(float deltaTime);
+	void UpdateFootstepSound(float deltaTime);
 
 	Transform* targetTransform = nullptr;
 };

@@ -56,7 +56,7 @@ void SoundVisualizer::OnSoundEmitted(const SoundEventA& soundEvent)
     SoundVisualization visualization{};
 
     visualization.position = soundEvent.position;
-    visualization.maxRadius = soundEvent.loudness;
+    visualization.maxRadius = soundEvent.maxDistance;
     visualization.radius = 0.0f;
     visualization.duration = 0.5f;
 
