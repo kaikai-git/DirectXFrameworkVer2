@@ -1,5 +1,6 @@
 ﻿
 #include "XAudio2Backend.h"
+#include <algorithm>
 
 #ifdef _XBOX //Big-Endian
 #define fourccRIFF 'RIFF'
@@ -282,7 +283,7 @@ void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 //=============================================================================
 // 再生
 //=============================================================================
-void XAudio2Backend::PlaySE(SE_LABEL label)
+void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 {
 	IXAudio2SourceVoice*& pSV = m_seVoice[(int)label];
 
@@ -315,6 +316,9 @@ void XAudio2Backend::PlaySE(SE_LABEL label)
 	);
 
 	if (FAILED(hr)) return;
+
+	// Submix全体ではなく、このSEだけに距離減衰後の音量を設定する。
+	pSV->SetVolume(std::clamp(volume, 0.0f, 1.0f));
 
 	// バッファ投入
 	pSV->SubmitSourceBuffer(&m_seBuffer[(int)label]);

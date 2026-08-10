@@ -33,7 +33,7 @@ private:
 	PARAM m_seParam[(int)SE_LABEL::MAX] =
 	{
 		{"assets/Sound/SE/SE_Squat.wav", false},			
-		{"assets/Sound/SE/SE_Walk.wav", true},
+		{"assets/Sound/SE/SE_Walk.wav", false},
 
 	};
 
@@ -68,7 +68,7 @@ public:
 	void ResumeBGM(BGM_LABEL label);
 	void StopBGM(BGM_LABEL label);
 
-	void PlaySE(SE_LABEL label);
+	void PlaySE(SE_LABEL label, float volume = 1.0f);
 	void ResumeSE(SE_LABEL label);
 	void StopSE(SE_LABEL label);
 
