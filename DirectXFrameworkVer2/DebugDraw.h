@@ -34,5 +34,20 @@ public:
 	static void Clear();
 
 	static void AddLine(DebugLine newLine);
+
+	/**
+	 * @brief XZ平面上に円を描画する線を登録する
+	 * @param center 円の中心
+	 * @param radius 円の半径
+	 * @param color 線の色
+	 * @param segmentCount 円を構成する線分数
+	 * @param heightOffset Z-fightingを避けるための高さ補正
+	 */
+	static void AddCircle(
+		const DirectX::SimpleMath::Vector3& center,
+		float radius,
+		const DirectX::SimpleMath::Vector3& color,
+		int segmentCount = 32,
+		float heightOffset = 0.05f);
 };
 
