@@ -16,6 +16,7 @@
 #include "NavMeshSurface.h"
 #include "NavMeshAgent.h"
 #include "PlayerColliderMarker.h"
+#include "EnemyHearing.h"
 
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -34,6 +35,8 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
 
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
+    { "EnemyHearing",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyHearing>(); } },
+
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
     { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
