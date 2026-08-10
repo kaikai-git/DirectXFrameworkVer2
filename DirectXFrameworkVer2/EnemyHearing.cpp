@@ -31,7 +31,7 @@ void EnemyHearing::OnSoundEmitted(const SoundEventA& soundEvent)
 	soundRay.distance = soundEvent.maxDistance;
 
 	Physics::RaycastHit RaycastHit = Physics::Raycast(soundRay, mOwner);
-	Physics::DrawRay(soundRay, Vector3(1.0f, 1.0f, 1.0f));
+	Physics::DrawRay(soundRay, Vector3(1.0f, 1.0f, 1.0f),1.0f);
 
 	if (RaycastHit.isHit)
 	{

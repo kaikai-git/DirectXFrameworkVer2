@@ -29,7 +29,7 @@ private:
 	bool isSquat = false;				//しゃがみ状態フラグ
 	bool isTransitionSquating = false;			//しゃがみ遷移中フラグ
 	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
-	float squatDownHeight = 10.0f;		//しゃがみで下に下がる高さ
+	float squatDownHeight = 4.0f;		//しゃがみで下に下がる高さ
 	float squatElapsedTime = 0.0f;				//しゃがみにかかっている時間計測用
 
 	float squatStartHeight = 0.0f;			//しゃがみする前の高さ

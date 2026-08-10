@@ -91,12 +91,13 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
+        //音の設定
         SoundEventA squat;
         squat.position = transform->GetWorldPosition();
         squat.loudness = 100.0f;
         squat.volume = 1.0f;
         squat.seLavel = SE_LABEL::Squat;
-
+        squat.maxDistance = 100.0f;
 
         SoundEventSystem::GetInstance().Emit(squat);
 
@@ -166,6 +167,9 @@ void PlayerMover::UpdateSquat(float deltaTime)
 void PlayerMover::DebugComponent()
 {
 	ImGui::DragFloat("MoveSpeed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+
+    ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
+
 }
 
 
@@ -174,7 +178,10 @@ nlohmann::json PlayerMover::SaveComponent()
     nlohmann::json compJson;
     compJson["Type"] = componentName;
     compJson["MoveSpeed"] = moveSpeed;
-  
+
+    //しゃがみ関係
+    compJson["SquatDownHeight"] = squatDownHeight;
+
     return compJson;
 }
 
