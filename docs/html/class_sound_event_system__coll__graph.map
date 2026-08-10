@@ -1,0 +1,3 @@
+<map id="SoundEventSystem" name="SoundEventSystem">
+<area shape="rect" id="Node000001" title="そのフレームで発生している音イベントを管理するシングルトンクラス" alt="" coords="5,5,230,277"/>
+</map>

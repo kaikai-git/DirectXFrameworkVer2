@@ -5,6 +5,7 @@ var class_component =
     [ "Awake", "class_component.html#a4f821fe4d201268d2f92136773c33def", null ],
     [ "DebugComponent", "class_component.html#a786a7892d78ce867d897c037cc3454b5", null ],
     [ "Draw", "class_component.html#ad94b72b7c4998e60a129babafe4ac5c7", null ],
+    [ "DrawDebug", "class_component.html#ab9d9f8218797818be96a3afec65e7697", null ],
     [ "GetComponentName", "class_component.html#af7adbf10e83aaa31e7d53273b98033e9", null ],
     [ "GetEnable", "class_component.html#aef35dee3cb3e30376824675992ac45e3", null ],
     [ "GetOwner", "class_component.html#a92f94b02f4591895bb96392581c9ccd9", null ],

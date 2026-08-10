@@ -1,0 +1,5 @@
+<map id="NavMeshSurface" name="NavMeshSurface">
+<area shape="rect" id="Node000001" title="NavMeshを生成するステージに対してアタッチする" alt="" coords="5,496,255,827"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="9,5,252,448"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,460,133,497,128,496,130,466"/>
+</map>

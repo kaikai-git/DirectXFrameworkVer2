@@ -1,3 +1,35 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$class_debug_input.html" title="一時的なデバッグ用入力クラス　最終的にはInputActionに切り替え" alt="" coords="5,5,94,32"/>
+<area shape="rect" id="Node000000" href="$class_component.html" title=" " alt="" coords="5,360,94,387"/>
+<area shape="rect" id="Node000001" href="$class_camera_component.html" title=" " alt="" coords="155,5,289,32"/>
+<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="48,344,50,283,63,202,74,159,90,117,112,77,140,42,158,30,155,35,144,46,116,80,95,119,79,161,68,203,56,283,53,345"/>
+<area shape="rect" id="Node000002" href="$class_collider.html" title="当たり判定の基底コンポーネントクラス" alt="" coords="189,56,254,83"/>
+<area shape="poly" id="edge2_Node000000_Node000002" title=" " alt="" coords="49,344,55,291,69,224,96,154,116,122,140,93,163,78,190,71,187,75,165,83,143,97,120,125,101,156,75,225,60,292,55,345"/>
+<area shape="rect" id="Node000004" href="$class_enemy_a_i_controller.html" title="敵AI全体の起動・更新を担当し、 Blackboard・Context・StateMachine・各種Componentを接続する司令塔となるComponent" alt="" coords="156,107,288,133"/>
+<area shape="poly" id="edge4_Node000000_Node000004" title=" " alt="" coords="52,345,60,301,76,247,102,192,119,166,140,143,160,132,157,136,143,147,124,169,107,194,81,249,65,302,57,346"/>
+<area shape="rect" id="Node000005" href="$class_enemy_mover.html" title="敵の移動を扱うクラス" alt="" coords="173,157,271,184"/>
+<area shape="poly" id="edge5_Node000000_Node000005" title=" " alt="" coords="55,344,67,310,84,269,108,229,140,194,174,177,171,182,143,198,113,232,89,272,72,312,61,345"/>
+<area shape="rect" id="Node000006" href="$class_enemy_vision.html" title="Tests whether a target is inside the enemy&#39;s view range and angle." alt="" coords="173,208,271,235"/>
+<area shape="poly" id="edge6_Node000000_Node000006" title=" " alt="" coords="61,345,93,294,114,267,140,244,174,229,171,234,143,249,118,271,97,297,66,347"/>
+<area shape="rect" id="Node000007" href="$class_first_person_camera.html" title="一人称視点の回転操作を扱うコンポーネント" alt="" coords="155,259,289,285"/>
+<area shape="poly" id="edge7_Node000000_Node000007" title=" " alt="" coords="72,348,103,320,140,295,169,284,166,288,143,300,107,324,77,351"/>
+<area shape="rect" id="Node000008" href="$class_mesh_renderer.html" title=" " alt="" coords="169,309,275,336"/>
+<area shape="poly" id="edge8_Node000000_Node000008" title=" " alt="" coords="107,354,175,335,172,339,110,358"/>
+<area shape="rect" id="Node000009" href="$class_nav_mesh_agent.html" title="ナビメッシュで求めた経路に沿って、キャラクターを実際に移動させる" alt="" coords="166,360,278,387"/>
+<area shape="poly" id="edge9_Node000000_Node000009" title=" " alt="" coords="108,371,168,372,164,375,110,376"/>
+<area shape="rect" id="Node000010" href="$class_nav_mesh_surface.html" title="NavMeshを生成するステージに対してアタッチする" alt="" coords="161,411,283,437"/>
+<area shape="poly" id="edge10_Node000000_Node000010" title=" " alt="" coords="108,388,176,409,172,412,109,393"/>
+<area shape="rect" id="Node000011" href="$class_player_mover.html" title="プレイヤーの移動を扱うクラス" alt="" coords="175,461,269,488"/>
+<area shape="poly" id="edge11_Node000000_Node000011" title=" " alt="" coords="74,395,107,422,143,447,177,462,172,464,140,452,103,427,75,400"/>
+<area shape="rect" id="Node000012" href="$class_scene_camera_controller.html" title="UnityのSceneビューに近いフライカメラ操作を提供する" alt="" coords="142,512,302,539"/>
+<area shape="poly" id="edge12_Node000000_Node000012" title=" " alt="" coords="63,398,97,450,118,476,143,498,165,511,160,512,140,502,114,479,93,453,64,403"/>
+<area shape="rect" id="Node000013" href="$class_skeletal_mesh_renderer.html" title="スケルタルメッシュのアニメーション更新と描画を行うコンポーネント" alt="" coords="145,563,298,589"/>
+<area shape="poly" id="edge13_Node000000_Node000013" title=" " alt="" coords="58,399,72,435,89,475,113,515,143,549,162,561,157,563,140,553,108,518,84,477,67,437,58,405"/>
+<area shape="rect" id="Node000014" href="$class_sprite_renderer.html" title=" " alt="" coords="168,613,276,640"/>
+<area shape="poly" id="edge14_Node000000_Node000014" title=" " alt="" coords="54,399,65,445,81,498,107,552,124,577,143,599,170,616,165,617,140,603,119,581,102,555,76,500,60,446,54,404"/>
+<area shape="rect" id="Node000015" href="$class_test_component.html" title=" " alt="" coords="165,664,278,691"/>
+<area shape="poly" id="edge15_Node000000_Node000015" title=" " alt="" coords="52,400,60,455,75,521,101,590,120,622,143,650,167,667,162,667,140,654,116,625,96,593,69,523,55,456,52,405"/>
+<area shape="rect" id="Node000016" href="$class_transform.html" title="座標を扱うクラス" alt="" coords="182,715,262,741"/>
+<area shape="poly" id="edge16_Node000000_Node000016" title=" " alt="" coords="50,399,56,464,68,544,79,586,95,628,116,666,144,701,161,713,184,723,178,723,159,718,140,705,112,669,90,630,74,588,63,545,50,464,50,405"/>
+<area shape="rect" id="Node000003" href="$class_box_collider.html" title="Boxコライダークラス" alt="" coords="350,56,438,83"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="269,67,352,68,347,71,271,72"/>
 </map>

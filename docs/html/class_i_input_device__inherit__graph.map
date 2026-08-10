@@ -1,0 +1,7 @@
+<map id="IInputDevice" name="IInputDevice">
+<area shape="rect" id="Node000001" title=" " alt="" coords="166,5,394,469"/>
+<area shape="rect" id="Node000002" href="$class_game_pad_device.html" title=" " alt="" coords="5,517,269,1072"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="218,481,211,518,206,517,216,486"/>
+<area shape="rect" id="Node000003" href="$class_keyboard_device.html" title=" " alt="" coords="294,555,552,1035"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="344,481,364,555,359,554,342,486"/>
+</map>

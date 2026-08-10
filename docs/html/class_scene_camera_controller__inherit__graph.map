@@ -1,0 +1,5 @@
+<map id="SceneCameraController" name="SceneCameraController">
+<area shape="rect" id="Node000001" title="UnityのSceneビューに近いフライカメラ操作を提供する" alt="" coords="20,496,233,821"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,448"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,460,129,497,124,496,126,466"/>
+</map>

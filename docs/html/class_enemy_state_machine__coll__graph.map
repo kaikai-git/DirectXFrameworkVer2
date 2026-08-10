@@ -1,0 +1,3 @@
+<map id="EnemyStateMachine" name="EnemyStateMachine">
+<area shape="rect" id="Node000001" title="敵が現在どのステートで動いているかを管理し、 ステートの生成・更新・切り替えを行うクラス" alt="" coords="5,5,209,149"/>
+</map>
