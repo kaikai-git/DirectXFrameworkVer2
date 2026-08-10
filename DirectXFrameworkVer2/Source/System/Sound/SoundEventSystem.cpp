@@ -40,16 +40,9 @@ void SoundEventSystem::Update(float deltaTime)
 			SoundManager::GetInstance().PlaySE(soundEvent.seLavel);
 		}
 	}
+	mSoundVisualizer.Update(deltaTime);
 
-	//おぶざーば
-	for (ISoundObserver* observer : mObservers)
-	{
-		if (observer)
-		{
-			observer->Update(deltaTime);
-		}
-	}
-
+	
 	mSoundEvents.clear();
 }
 

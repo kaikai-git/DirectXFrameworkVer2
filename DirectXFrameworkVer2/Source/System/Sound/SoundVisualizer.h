@@ -33,7 +33,7 @@ private:
     bool mEnabled = true;
 
 public:
-    void Update(float deltaTime)override;
+    void Update(float deltaTime);
 
     void OnSoundEmitted(const SoundEventA& soundEvent)override;
 };
