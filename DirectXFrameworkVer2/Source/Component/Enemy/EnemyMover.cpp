@@ -38,7 +38,7 @@ void EnemyMover::UpdateFootstepSound(float deltaTime)
 		return;
 	}
 
-	SoundEventA footstep{};
+	SoundEvent footstep{};
 	footstep.position = transform->GetWorldPosition();
 	footstep.maxDistance = mFootstepMaxDistance;
 	footstep.volume = mFootstepVolume;

@@ -21,7 +21,7 @@ void SoundEventSystem::AddObserver(ISoundObserver* observer)
 	mObservers.emplace_back(observer);
 }
 
-void SoundEventSystem::Emit(const SoundEventA& soundEvent)
+void SoundEventSystem::Emit(const SoundEvent& soundEvent)
 {
 	mSoundEvents.emplace_back(soundEvent);
 
@@ -47,7 +47,7 @@ void SoundEventSystem::Update(float deltaTime)
 		}
 	}
 
-	for (const SoundEventA& soundEvent : mSoundEvents)
+	for (const SoundEvent& soundEvent : mSoundEvents)
 	{
 		if (soundEvent.seLabel != SE_LABEL::MAX)
 		{
@@ -77,7 +77,7 @@ void SoundEventSystem::Update(float deltaTime)
 
 //距離減衰を行うクラス。別のクラスにあとから映す
 float SoundEventSystem::CalculateAttenuatedVolume(
-	const SoundEventA& soundEvent,
+	const SoundEvent& soundEvent,
 	const DirectX::SimpleMath::Vector3& listenerPosition) const
 {
 	const float baseVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);

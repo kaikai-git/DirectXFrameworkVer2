@@ -376,9 +376,6 @@
     <ClCompile Include="EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Sound\SoundEvent.cpp">
-      <Filter>System\Sound</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>

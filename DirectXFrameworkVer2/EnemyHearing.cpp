@@ -21,7 +21,7 @@ void EnemyHearing::Update(float deltaTime)
 {
 }
 
-void EnemyHearing::OnSoundEmitted(const SoundEventA& soundEvent)
+void EnemyHearing::OnSoundEmitted(const SoundEvent& soundEvent)
 {
 	//音の発生個所からエネミーまでレイを飛ばして
 	//当たったコライダーの数だけ減衰させる

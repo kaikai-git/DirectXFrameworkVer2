@@ -93,7 +93,7 @@ void PlayerMover::RequestSquat()
     if (InputAction::Triggered(SQUAT))
     {
         //音の設定
-        SoundEventA squat;
+        SoundEvent squat;
         squat.position = transform->GetWorldPosition();
         squat.volume = 1.0f;
         squat.seLabel = SE_LABEL::Squat;

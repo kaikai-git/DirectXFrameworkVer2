@@ -12,7 +12,7 @@ public:
 
     void Start() override;
     void Update(float deltaTime) override;
-    void OnSoundEmitted(const SoundEventA& soundEvent)override;
+    void OnSoundEmitted(const SoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
     void LoadComponent(const nlohmann::json& compJson) override;

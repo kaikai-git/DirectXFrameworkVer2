@@ -11,11 +11,11 @@ class SoundEventSystem
 private:
 	SoundEventSystem();
 	float CalculateAttenuatedVolume(
-		const SoundEventA& soundEvent,
+		const SoundEvent& soundEvent,
 		const DirectX::SimpleMath::Vector3& listenerPosition) const;
 
 	std::vector<ISoundObserver*> mObservers;
-	std::vector<SoundEventA> mSoundEvents;
+	std::vector<SoundEvent> mSoundEvents;
 	SoundVisualizer mSoundVisualizer;
 public:
 	SoundEventSystem(const SoundEventSystem&) = delete;
@@ -28,7 +28,7 @@ public:
 	}
 
 	void AddObserver(ISoundObserver* observer);
-	void Emit(const SoundEventA& soundEvent);
+	void Emit(const SoundEvent& soundEvent);
 	void Update(float deltaTime);
 };
 

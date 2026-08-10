@@ -10,7 +10,7 @@ enum class SoundEventType
 	PlayerVoice
 };
 
-struct SoundEventA
+struct SoundEvent
 {
 	DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;	//音源の位置
 	SE_LABEL seLabel = SE_LABEL::MAX;	//鳴らすSE
@@ -19,8 +19,5 @@ struct SoundEventA
 	SoundEventType type = SoundEventType::Footstep;
 
 	//GameObject* source = nullptr;
-};
-class SoundEvent
-{
 };
 

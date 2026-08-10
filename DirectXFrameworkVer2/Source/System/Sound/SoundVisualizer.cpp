@@ -46,7 +46,7 @@ void SoundVisualizer::Update(float deltaTime)
  *
  * @param soundEvent
  */
-void SoundVisualizer::OnSoundEmitted(const SoundEventA& soundEvent)
+void SoundVisualizer::OnSoundEmitted(const SoundEvent& soundEvent)
 {
     /*if (!mEnabled)
     {

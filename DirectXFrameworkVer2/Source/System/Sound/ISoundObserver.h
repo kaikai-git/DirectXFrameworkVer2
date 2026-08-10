@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-struct SoundEventA;
+struct SoundEvent;
 
 class ISoundObserver
 {
@@ -10,5 +10,5 @@ public:
     /**
      * @brief ゲーム内で音イベントが発生したときに呼ばれる
      */
-    virtual void OnSoundEmitted(const SoundEventA& soundEvent) = 0;
+    virtual void OnSoundEmitted(const SoundEvent& soundEvent) = 0;
 };

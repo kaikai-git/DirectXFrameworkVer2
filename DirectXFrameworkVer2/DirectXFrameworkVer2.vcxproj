@@ -151,7 +151,6 @@
     <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerColliderMarker.cpp" />
     <ClCompile Include="SoundDataBase.cpp" />
-    <ClCompile Include="Source\System\Sound\SoundEvent.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
