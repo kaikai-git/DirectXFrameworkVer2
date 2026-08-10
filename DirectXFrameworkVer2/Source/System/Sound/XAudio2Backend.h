@@ -11,13 +11,14 @@ enum class BGM_LABEL
 enum class SE_LABEL
 {
 	Squat,
+	WALK,
 	MAX
 };
 
 class XAudio2Backend {
 private:
 	// パラメータ構造体
-	typedef struct
+	typedef struct 
 	{
 		LPCSTR filename;	// 音声ファイルまでのパスを設定
 		bool bLoop;			// trueでループ。通常BGMはture、SEはfalse。
@@ -32,6 +33,8 @@ private:
 	PARAM m_seParam[(int)SE_LABEL::MAX] =
 	{
 		{"assets/Sound/SE/SE_Squat.wav", false},			
+		{"assets/Sound/SE/SE_Walk.wav", true},
+
 	};
 
 	IXAudio2* m_pXAudio2 = NULL;

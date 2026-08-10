@@ -1,11 +1,7 @@
 var searchData=
 [
-  ['testcomponent_0',['TestComponent',['../class_test_component.html',1,'']]],
-  ['testobject_1',['TestObject',['../class_test_object.html',1,'']]],
-  ['testobject2_2',['TestObject2',['../class_test_object2.html',1,'']]],
-  ['testscene_3',['TestScene',['../class_test_scene.html',1,'']]],
-  ['testscene2_4',['TestScene2',['../class_test_scene2.html',1,'']]],
-  ['texture_5',['Texture',['../class_texture.html',1,'']]],
-  ['texturetype_6',['TextureType',['../struct_texture_1_1_texture_type.html',1,'Texture']]],
-  ['transform_7',['Transform',['../class_transform.html',1,'']]]
+  ['material_0',['MATERIAL',['../struct_assimp_perse_1_1_m_a_t_e_r_i_a_l.html',1,'AssimpPerse::MATERIAL'],['../struct_m_a_t_e_r_i_a_l.html',1,'MATERIAL']]],
+  ['material_1',['Material',['../class_material.html',1,'']]],
+  ['mesh_2',['Mesh',['../class_mesh.html',1,'']]],
+  ['meshrenderer_3',['MeshRenderer',['../class_mesh_renderer.html',1,'']]]
 ];

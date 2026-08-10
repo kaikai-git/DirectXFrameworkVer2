@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "EnemyMover.h"
 #include "EnemyVision.h"
+#include "EnemyHearing.h"
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -15,6 +16,7 @@ void EnemyAIController::Start()
 	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
 	enemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
 	enemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
+	enemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
 
 	enemyAIBlackBoard.Init();
 	enemyStateMachine.Init(&enemyAIContext);

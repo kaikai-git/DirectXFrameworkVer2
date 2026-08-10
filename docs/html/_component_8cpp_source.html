@@ -168,56 +168,64 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_component_8cp
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>}</div>
 </div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
-<div class="foldopen" id="foldopen00040" data-start="{" data-end="}">
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="class_component.html#a786a7892d78ce867d897c037cc3454b5">   40</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_component.html#a786a7892d78ce867d897c037cc3454b5">Component::DebugComponent</a>()</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>{</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#ifdef _DEBUG</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="comment">//デバッグ表示するものがない場合はコンポーネント名だけ表示</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    ImGui::SetNextItemOpen(<span class="keyword">true</span>, ImGuiCond_Once);</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    ImGui::PushID(<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">if</span> (ImGui::TreeNode(<a class="code hl_variable" href="class_component.html#adbfe6919dfe8ff0f81c4aafc22a5b631">componentName</a>.c_str()))</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    {</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        ImGui::TreePop();</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    }</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    ImGui::PopID();</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#endif </span><span class="comment">// DEBUG</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}</div>
+<div class="foldopen" id="foldopen00039" data-start="{" data-end="}">
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="class_component.html#ab9d9f8218797818be96a3afec65e7697">   39</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_component.html#ab9d9f8218797818be96a3afec65e7697">Component::DrawDebug</a>(<a class="code hl_class" href="class_renderer.html">Renderer</a>* renderer)</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>{</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>}</div>
 </div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="foldopen" id="foldopen00058" data-start="{" data-end="}">
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">   58</a></span>nlohmann::json <a class="code hl_function" href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">Component::SaveComponent</a>()</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>{</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    nlohmann::json compJson;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    </div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
+<div class="foldopen" id="foldopen00045" data-start="{" data-end="}">
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="class_component.html#a786a7892d78ce867d897c037cc3454b5">   45</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_component.html#a786a7892d78ce867d897c037cc3454b5">Component::DebugComponent</a>()</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>{</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#ifdef _DEBUG</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="comment">//デバッグ表示するものがない場合はコンポーネント名だけ表示</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    ImGui::SetNextItemOpen(<span class="keyword">true</span>, ImGuiCond_Once);</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    ImGui::PushID(<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordflow">if</span> (ImGui::TreeNode(<a class="code hl_variable" href="class_component.html#adbfe6919dfe8ff0f81c4aafc22a5b631">componentName</a>.c_str()))</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        ImGui::TreePop();</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    }</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    ImGui::PopID();</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#endif </span><span class="comment">// DEBUG</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>}</div>
+</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordflow">return</span> compJson; </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>}</div>
+<div class="foldopen" id="foldopen00063" data-start="{" data-end="}">
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">   63</a></span>nlohmann::json <a class="code hl_function" href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">Component::SaveComponent</a>()</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>{</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    nlohmann::json compJson;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keywordflow">return</span> compJson; </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}</div>
 </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="foldopen" id="foldopen00066" data-start="{" data-end="}">
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno"><a class="line" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">   66</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component::LoadComponent</a>(<span class="keyword">const</span> nlohmann::json&amp; compJson)</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>{</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>}</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">   71</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component::LoadComponent</a>(<span class="keyword">const</span> nlohmann::json&amp; compJson)</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>{</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>}</div>
 </div>
 <div class="ttc" id="a_component_8h_html"><div class="ttname"><a href="_component_8h.html">Component.h</a></div></div>
 <div class="ttc" id="a_game_object_8h_html"><div class="ttname"><a href="_game_object_8h.html">GameObject.h</a></div></div>
 <div class="ttc" id="aclass_component_html_a149d3c9b7d668eb4817dd84dc35bcfcc"><div class="ttname"><a href="class_component.html#a149d3c9b7d668eb4817dd84dc35bcfcc">Component::Update</a></div><div class="ttdeci">virtual void Update(float deltaTime)</div><div class="ttdef"><b>Definition</b> <a href="#l00028">Component.cpp:28</a></div></div>
 <div class="ttc" id="aclass_component_html_a4f821fe4d201268d2f92136773c33def"><div class="ttname"><a href="class_component.html#a4f821fe4d201268d2f92136773c33def">Component::Awake</a></div><div class="ttdeci">virtual void Awake()</div><div class="ttdef"><b>Definition</b> <a href="#l00017">Component.cpp:17</a></div></div>
-<div class="ttc" id="aclass_component_html_a5d4b85d48d7f6558db85e6c5c82acbf5"><div class="ttname"><a href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">Component::SaveComponent</a></div><div class="ttdeci">virtual nlohmann::json SaveComponent()</div><div class="ttdef"><b>Definition</b> <a href="#l00058">Component.cpp:58</a></div></div>
-<div class="ttc" id="aclass_component_html_a786a7892d78ce867d897c037cc3454b5"><div class="ttname"><a href="class_component.html#a786a7892d78ce867d897c037cc3454b5">Component::DebugComponent</a></div><div class="ttdeci">virtual void DebugComponent()</div><div class="ttdef"><b>Definition</b> <a href="#l00040">Component.cpp:40</a></div></div>
+<div class="ttc" id="aclass_component_html_a5d4b85d48d7f6558db85e6c5c82acbf5"><div class="ttname"><a href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">Component::SaveComponent</a></div><div class="ttdeci">virtual nlohmann::json SaveComponent()</div><div class="ttdef"><b>Definition</b> <a href="#l00063">Component.cpp:63</a></div></div>
+<div class="ttc" id="aclass_component_html_a786a7892d78ce867d897c037cc3454b5"><div class="ttname"><a href="class_component.html#a786a7892d78ce867d897c037cc3454b5">Component::DebugComponent</a></div><div class="ttdeci">virtual void DebugComponent()</div><div class="ttdef"><b>Definition</b> <a href="#l00045">Component.cpp:45</a></div></div>
 <div class="ttc" id="aclass_component_html_aaae9410817ad6731bdb567100df7e510"><div class="ttname"><a href="class_component.html#aaae9410817ad6731bdb567100df7e510">Component::mOwner</a></div><div class="ttdeci">GameObject * mOwner</div><div class="ttdef"><b>Definition</b> <a href="_component_8h_source.html#l00014">Component.h:14</a></div></div>
 <div class="ttc" id="aclass_component_html_ab8378fa275af98e568a7e91d33d867af"><div class="ttname"><a href="class_component.html#ab8378fa275af98e568a7e91d33d867af">Component::~Component</a></div><div class="ttdeci">virtual ~Component()</div><div class="ttdef"><b>Definition</b> <a href="#l00010">Component.cpp:10</a></div></div>
+<div class="ttc" id="aclass_component_html_ab9d9f8218797818be96a3afec65e7697"><div class="ttname"><a href="class_component.html#ab9d9f8218797818be96a3afec65e7697">Component::DrawDebug</a></div><div class="ttdeci">virtual void DrawDebug(Renderer *renderer)</div><div class="ttdef"><b>Definition</b> <a href="#l00039">Component.cpp:39</a></div></div>
 <div class="ttc" id="aclass_component_html_ac00df9130e2f55774315a26b187e7f1e"><div class="ttname"><a href="class_component.html#ac00df9130e2f55774315a26b187e7f1e">Component::Component</a></div><div class="ttdeci">Component(GameObject *owner, const int &amp;updateOrder=100)</div><div class="ttdef"><b>Definition</b> <a href="#l00004">Component.cpp:4</a></div></div>
 <div class="ttc" id="aclass_component_html_ad13ee8ec7dd72811a24d52b4844ab014"><div class="ttname"><a href="class_component.html#ad13ee8ec7dd72811a24d52b4844ab014">Component::Start</a></div><div class="ttdeci">virtual void Start()</div><div class="ttdef"><b>Definition</b> <a href="#l00022">Component.cpp:22</a></div></div>
 <div class="ttc" id="aclass_component_html_ad94b72b7c4998e60a129babafe4ac5c7"><div class="ttname"><a href="class_component.html#ad94b72b7c4998e60a129babafe4ac5c7">Component::Draw</a></div><div class="ttdeci">virtual void Draw(Renderer *renderer)</div><div class="ttdef"><b>Definition</b> <a href="#l00034">Component.cpp:34</a></div></div>
 <div class="ttc" id="aclass_component_html_adbfe6919dfe8ff0f81c4aafc22a5b631"><div class="ttname"><a href="class_component.html#adbfe6919dfe8ff0f81c4aafc22a5b631">Component::componentName</a></div><div class="ttdeci">std::string componentName</div><div class="ttdef"><b>Definition</b> <a href="_component_8h_source.html#l00017">Component.h:17</a></div></div>
 <div class="ttc" id="aclass_component_html_af6bf73bf032074bc44815d9e51927b40"><div class="ttname"><a href="class_component.html#af6bf73bf032074bc44815d9e51927b40">Component::mUpdateOrder</a></div><div class="ttdeci">int mUpdateOrder</div><div class="ttdef"><b>Definition</b> <a href="_component_8h_source.html#l00015">Component.h:15</a></div></div>
-<div class="ttc" id="aclass_component_html_afd9a2e42adfea9757ef78ec934f14ee0"><div class="ttname"><a href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component::LoadComponent</a></div><div class="ttdeci">virtual void LoadComponent(const nlohmann::json &amp;compJson)</div><div class="ttdef"><b>Definition</b> <a href="#l00066">Component.cpp:66</a></div></div>
+<div class="ttc" id="aclass_component_html_afd9a2e42adfea9757ef78ec934f14ee0"><div class="ttname"><a href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component::LoadComponent</a></div><div class="ttdeci">virtual void LoadComponent(const nlohmann::json &amp;compJson)</div><div class="ttdef"><b>Definition</b> <a href="#l00071">Component.cpp:71</a></div></div>
 <div class="ttc" id="aclass_game_object_html"><div class="ttname"><a href="class_game_object.html">GameObject</a></div><div class="ttdef"><b>Definition</b> <a href="_game_object_8h_source.html#l00014">GameObject.h:15</a></div></div>
 <div class="ttc" id="aclass_renderer_html"><div class="ttname"><a href="class_renderer.html">Renderer</a></div><div class="ttdef"><b>Definition</b> <a href="_renderer_8h_source.html#l00027">Renderer.h:28</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

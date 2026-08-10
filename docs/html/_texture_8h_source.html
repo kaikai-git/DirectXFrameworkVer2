@@ -120,45 +120,46 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8h_so
 <div class="contents">
 <a href="_texture_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include &lt;d3d11.h&gt;</span></div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;wrl/client.h&gt;</span> <span class="comment">//ComPtrの定義を含むヘッダファイル</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;</div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="foldopen" id="foldopen00008" data-start="{" data-end="};">
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="class_texture.html">    8</a></span><span class="keyword">class </span><a class="code hl_function" href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture</a></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>{</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>    ComPtr&lt;ID3D11ShaderResourceView&gt;srv{};      <span class="comment">//テクスチャやバッファデータをシェーダーが読み取り可能な形式にラップする</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keywordtype">int</span> width = 0;  <span class="comment">//幅</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="keywordtype">int</span> height = 0; <span class="comment">//高さ</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keywordtype">int</span> bpp = 0;    <span class="comment">//1ピクセルあたりのチャンネル数（色成分の数）</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &lt;memory&gt;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;wrl/client.h&gt;</span> <span class="comment">//ComPtrの定義を含むヘッダファイル</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">using </span>Microsoft::WRL::ComPtr;</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
+<div class="foldopen" id="foldopen00009" data-start="{" data-end="};">
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="class_texture.html">    9</a></span><span class="keyword">class </span><a class="code hl_function" href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture</a></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>{</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    ComPtr&lt;ID3D11ShaderResourceView&gt;srv{};      <span class="comment">//テクスチャやバッファデータをシェーダーが読み取り可能な形式にラップする</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="keywordtype">int</span> width = 0;  <span class="comment">//幅</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keywordtype">int</span> height = 0; <span class="comment">//高さ</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="keywordtype">int</span> bpp = 0;    <span class="comment">//1ピクセルあたりのチャンネル数（色成分の数）</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">public</span>:</div>
-<div class="foldopen" id="foldopen00019" data-start="{" data-end="};">
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="struct_texture_1_1_texture_type.html">   19</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="struct_texture_1_1_texture_type.html">TextureType</a></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">   21</a></span>        std::unique_ptr&lt;Texture&gt;<a class="code hl_variable" href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">diffuse</a>;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    };</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">public</span>:</div>
+<div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="struct_texture_1_1_texture_type.html">   20</a></span>    <span class="keyword">struct </span><a class="code hl_struct" href="struct_texture_1_1_texture_type.html">TextureType</a></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    {</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">   22</a></span>        std::unique_ptr&lt;Texture&gt;<a class="code hl_variable" href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">diffuse</a>;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    };</div>
 </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <a class="code hl_function" href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture</a>();</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <a class="code hl_function" href="class_texture.html#a09c4bcb7462f64c1d20fa69dba3cee8a">~Texture</a>();</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="class_texture.html#ad515c44cbd7a7cc481de6dc4a2474635">Load</a>(<span class="keyword">const</span> std::string&amp; fileName);</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="class_texture.html#a63b8a4ea741614ab016b0ab9bce73422">LoadFromMemory</a>(<span class="keyword">const</span> <span class="keywordtype">unsigned</span> <span class="keywordtype">char</span>* data, <span class="keywordtype">int</span> len);</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_texture.html#a4a650974063d09a0d8b759994e8bc85a">SetGPU</a>();</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>};</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <a class="code hl_function" href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture</a>();</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <a class="code hl_function" href="class_texture.html#a09c4bcb7462f64c1d20fa69dba3cee8a">~Texture</a>();</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="class_texture.html#ad515c44cbd7a7cc481de6dc4a2474635">Load</a>(<span class="keyword">const</span> std::string&amp; fileName);</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="class_texture.html#a63b8a4ea741614ab016b0ab9bce73422">LoadFromMemory</a>(<span class="keyword">const</span> <span class="keywordtype">unsigned</span> <span class="keywordtype">char</span>* data, <span class="keywordtype">int</span> len);</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_texture.html#a4a650974063d09a0d8b759994e8bc85a">SetGPU</a>();</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>};</div>
 </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
 <div class="ttc" id="aclass_texture_html_a09c4bcb7462f64c1d20fa69dba3cee8a"><div class="ttname"><a href="class_texture.html#a09c4bcb7462f64c1d20fa69dba3cee8a">Texture::~Texture</a></div><div class="ttdeci">~Texture()</div><div class="ttdef"><b>Definition</b> <a href="_texture_8cpp_source.html#l00012">Texture.cpp:12</a></div></div>
 <div class="ttc" id="aclass_texture_html_a4a650974063d09a0d8b759994e8bc85a"><div class="ttname"><a href="class_texture.html#a4a650974063d09a0d8b759994e8bc85a">Texture::SetGPU</a></div><div class="ttdeci">void SetGPU()</div><div class="ttdef"><b>Definition</b> <a href="_texture_8cpp_source.html#l00145">Texture.cpp:145</a></div></div>
 <div class="ttc" id="aclass_texture_html_a63b8a4ea741614ab016b0ab9bce73422"><div class="ttname"><a href="class_texture.html#a63b8a4ea741614ab016b0ab9bce73422">Texture::LoadFromMemory</a></div><div class="ttdeci">bool LoadFromMemory(const unsigned char *data, int len)</div><div class="ttdef"><b>Definition</b> <a href="_texture_8cpp_source.html#l00076">Texture.cpp:76</a></div></div>
 <div class="ttc" id="aclass_texture_html_a6c275e3f186675ff6ed73ccf970e552f"><div class="ttname"><a href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture::Texture</a></div><div class="ttdeci">Texture()</div><div class="ttdef"><b>Definition</b> <a href="_texture_8cpp_source.html#l00006">Texture.cpp:6</a></div></div>
 <div class="ttc" id="aclass_texture_html_ad515c44cbd7a7cc481de6dc4a2474635"><div class="ttname"><a href="class_texture.html#ad515c44cbd7a7cc481de6dc4a2474635">Texture::Load</a></div><div class="ttdeci">bool Load(const std::string &amp;fileName)</div><div class="ttdef"><b>Definition</b> <a href="_texture_8cpp_source.html#l00018">Texture.cpp:18</a></div></div>
-<div class="ttc" id="astruct_texture_1_1_texture_type_html"><div class="ttname"><a href="struct_texture_1_1_texture_type.html">Texture::TextureType</a></div><div class="ttdef"><b>Definition</b> <a href="#l00019">Texture.h:20</a></div></div>
-<div class="ttc" id="astruct_texture_1_1_texture_type_html_a5a20ccdaa874b0d6f4c23a4745c8ba55"><div class="ttname"><a href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">Texture::TextureType::diffuse</a></div><div class="ttdeci">std::unique_ptr&lt; Texture &gt; diffuse</div><div class="ttdef"><b>Definition</b> <a href="#l00021">Texture.h:21</a></div></div>
+<div class="ttc" id="astruct_texture_1_1_texture_type_html"><div class="ttname"><a href="struct_texture_1_1_texture_type.html">Texture::TextureType</a></div><div class="ttdef"><b>Definition</b> <a href="#l00020">Texture.h:21</a></div></div>
+<div class="ttc" id="astruct_texture_1_1_texture_type_html_a5a20ccdaa874b0d6f4c23a4745c8ba55"><div class="ttname"><a href="struct_texture_1_1_texture_type.html#a5a20ccdaa874b0d6f4c23a4745c8ba55">Texture::TextureType::diffuse</a></div><div class="ttdeci">std::unique_ptr&lt; Texture &gt; diffuse</div><div class="ttdef"><b>Definition</b> <a href="#l00022">Texture.h:22</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
