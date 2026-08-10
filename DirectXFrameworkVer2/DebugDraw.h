@@ -16,6 +16,7 @@ struct DebugLine
 	DirectX::SimpleMath::Vector3 start;
 	DirectX::SimpleMath::Vector3 end;
 	DirectX::SimpleMath::Vector3 color;
+	float remainingTime = 0.0f;
 };
 
 class DebugDraw
@@ -28,12 +29,14 @@ private:
 
 
 	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
+	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
 
 public:
 	static void DrawDebug(Renderer* renderer);
+	static void Update(float deltaTime);
 	static void Clear();
 
-	static void AddLine(DebugLine newLine);
+	static void AddLine(DebugLine newLine, float duration = 0.0f);
 
 	/**
 	 * @brief XZ平面上に円を描画する線を登録する

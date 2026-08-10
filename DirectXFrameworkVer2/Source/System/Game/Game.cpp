@@ -105,6 +105,10 @@ void Game::Update()
     // 極端に大きい値になるのを防ぐ
     deltaTime = (std::min)(deltaTime, 0.1f);
 
+    // 指定時間表示するデバッグ線の残り時間を更新する。
+    // Scene更新より先に行い、このフレームで新しく追加された線は必ず一度描画する。
+    DebugDraw::Update(deltaTime);
+
     Debugger::GetInstance().RecordFrameStart();
 
     const auto updateStart = std::chrono::steady_clock::now();

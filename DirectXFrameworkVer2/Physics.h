@@ -31,7 +31,10 @@ public:
 
 	
 	//static std::vector<DebugLine> s_DebugLines;
-	static void DrawRay(Physics::Ray ray, DirectX::SimpleMath::Vector3 color);
+	static void DrawRay(
+		Physics::Ray ray,
+		DirectX::SimpleMath::Vector3 color,
+		float duration = 0.0f);
 
 	//static std::vector<LineRenderer*> m_debugRays;	//描画するレイ
 	static RaycastHit Raycast(const Ray& ray, GameObject* owner);

@@ -1,13 +1,20 @@
 ﻿#include "DebugDraw.h"
 #include "LineRenderer.h"
+#include <algorithm>
 #include <cmath>
 
 std::vector<DebugLine> DebugDraw::mDebugLines;
+std::vector<DebugLine> DebugDraw::mTimedDebugLines;
 
 void DebugDraw::DrawLine(Renderer* renderer)
 {
 
 	for (auto& line : mDebugLines)
+	{
+		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
+	}
+
+	for (auto& line : mTimedDebugLines)
 	{
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
@@ -18,8 +25,33 @@ void DebugDraw::DrawDebug(Renderer* renderer)
 	DrawLine(renderer);
 }
 
-void DebugDraw::AddLine(DebugLine newLine)
+void DebugDraw::Update(float deltaTime)
 {
+	for (DebugLine& line : mTimedDebugLines)
+	{
+		line.remainingTime -= deltaTime;
+	}
+
+	mTimedDebugLines.erase(
+		std::remove_if(
+			mTimedDebugLines.begin(),
+			mTimedDebugLines.end(),
+			[](const DebugLine& line)
+			{
+				return line.remainingTime <= 0.0f;
+			}),
+		mTimedDebugLines.end());
+}
+
+void DebugDraw::AddLine(DebugLine newLine, float duration)
+{
+	if (duration > 0.0f)
+	{
+		newLine.remainingTime = duration;
+		mTimedDebugLines.emplace_back(newLine);
+		return;
+	}
+
 	mDebugLines.emplace_back(newLine);
 }
 

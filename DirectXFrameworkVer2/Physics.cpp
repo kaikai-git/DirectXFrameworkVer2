@@ -144,7 +144,10 @@ bool Physics::UpdateRayAABBIntersectionInterval(
 }
 
 
-void Physics::DrawRay(Physics::Ray ray, DirectX::SimpleMath::Vector3 color)
+void Physics::DrawRay(
+    Physics::Ray ray,
+    DirectX::SimpleMath::Vector3 color,
+    float duration)
 {
     Vector3 direction = ray.direction;
     if (direction.LengthSquared() <= 0.000001f)
@@ -157,5 +160,5 @@ void Physics::DrawRay(Physics::Ray ray, DirectX::SimpleMath::Vector3 color)
     debugLine.start = ray.origin;
     debugLine.end = ray.origin + direction * ray.distance;
     debugLine.color = color;
-    DebugDraw::AddLine(debugLine);
+    DebugDraw::AddLine(debugLine, duration);
 }
