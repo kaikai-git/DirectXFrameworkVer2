@@ -33,9 +33,14 @@ void PlayerMover::Update(float deltaTime)
 
     RequestSquat();
     UpdateSquat(deltaTime);
-    DebugPlaySameSE();
+    //DebugPlaySameSE();
+    UpdateMove(deltaTime);
 
+   
+}
 
+void PlayerMover::UpdateMove(float deltaTime)
+{
     // InputActionから2軸の移動入力を取得
     const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
 
@@ -43,10 +48,10 @@ void PlayerMover::Update(float deltaTime)
     const Matrix rotationMatrix = Matrix::CreateFromQuaternion(transform->GetLocalRotation());
 
     // プレイヤーの正面方向
-    Vector3 forward =Vector3::TransformNormal(Vector3::UnitZ,rotationMatrix);
+    Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
 
     // プレイヤーの右方向
-    Vector3 right =Vector3::TransformNormal(Vector3::UnitX,rotationMatrix);
+    Vector3 right = Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
 
     // 見上げ・見下ろしをしても地面と平行に移動する
     forward.y = 0.0f;
@@ -68,8 +73,10 @@ void PlayerMover::Update(float deltaTime)
         moveDirection.Normalize();
     }
 
+    //移動量してない場合
     if (moveDirection.LengthSquared() <= 0.0f)
     {
+        mFootstepTimer = 0; //ちょんちょん移動防止
         return;
     }
 
@@ -79,7 +86,25 @@ void PlayerMover::Update(float deltaTime)
 
     transform->SetLocalPosition(nextPosition);
 
+    
+
+    mFootstepTimer -= deltaTime;
+    if (mFootstepTimer > 0.0f) 
+    {
+        return;
+    }
+
+
+    //足音を鳴らす
+    SoundEmitRequest walkSound{};
+    walkSound.position = transform->GetWorldPosition();
+    walkSound.seLabel = SE_LABEL::Squat;
+    walkSound.source = mOwner;
+    SoundEventSystem::GetInstance().Emit(walkSound);
+
+    mFootstepTimer = mFootstepInterval;     //初期化してもどす
 }
+
 
 /**
  * @brief 同じSEを同一フレームに複数回再生するデバッグ処理
@@ -88,10 +113,10 @@ void PlayerMover::DebugPlaySameSE()
 {
     if (DebugInput::GetKeyTrigger(VK_P))
     {
-        SoundEvent firstSound{};
+        SoundEmitRequest firstSound{};
         firstSound.position = transform->GetWorldPosition();
         firstSound.seLabel = SE_LABEL::Squat;
-        firstSound.volume = 1.0f;
+        firstSound.volumeMultiplier = 1.0f;
         firstSound.source = mOwner;
         SoundEventSystem::GetInstance().Emit(firstSound);
 
@@ -99,10 +124,10 @@ void PlayerMover::DebugPlaySameSE()
 
     if (DebugInput::GetKeyTrigger(VK_O))
     {
-        SoundEvent secondSound{};
+        SoundEmitRequest secondSound{};
         secondSound.position = transform->GetWorldPosition();
         secondSound.seLabel = SE_LABEL::Squat;
-        secondSound.volume = 0.8f;
+        secondSound.volumeMultiplier = 0.8f;
         secondSound.source = mOwner;
         SoundEventSystem::GetInstance().Emit(secondSound);
 
@@ -123,7 +148,7 @@ void PlayerMover::RequestSquat()
     if (InputAction::Triggered(SQUAT))
     {
         //音の設定
-        SoundEvent squat;
+        SoundEmitRequest squat;
         squat.position = transform->GetWorldPosition();
         squat.seLabel = SE_LABEL::Squat;
         squat.source = mOwner;
@@ -215,6 +240,10 @@ nlohmann::json PlayerMover::SaveComponent()
     compJson["SquatDownHeight"] = squatDownHeight;
 
     return compJson;
+}
+
+void PlayerMover::EmitFootstep(float deltaTime)
+{
 }
 
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
