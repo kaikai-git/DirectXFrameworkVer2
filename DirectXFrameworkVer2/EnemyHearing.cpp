@@ -14,11 +14,11 @@ EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 void EnemyHearing::Start()
 {
 	mTransform = mOwner->GetComponent<Transform>();
-
 }
 
 void EnemyHearing::Update(float deltaTime)
 {
+
 }
 
 void EnemyHearing::OnSoundEmitted(const SoundEvent& soundEvent)
