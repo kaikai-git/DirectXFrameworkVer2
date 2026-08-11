@@ -32,6 +32,7 @@ public:
 	virtual void Start();
 	virtual void Update(float deltaTime);
 	virtual void Draw(Renderer* renderer);
+	virtual void DrawDebug(Renderer* renderer);
 	virtual void DebugComponent();
 
 	virtual nlohmann::json SaveComponent();	//コンポーネントの情報を保存 継承先でオーバーライドして保存内容を追加する

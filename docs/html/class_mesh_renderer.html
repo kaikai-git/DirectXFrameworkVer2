@@ -125,9 +125,9 @@ Inheritance diagram for MeshRenderer:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_mesh_renderer__inherit__graph.png" border="0" usemap="#a_mesh_renderer_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="a_mesh_renderer_inherit__map" id="a_mesh_renderer_inherit__map">
-<area shape="rect" title=" " alt="" coords="12,645,241,1024"/>
-<area shape="rect" href="class_component.html" title=" " alt="" coords="5,5,248,597"/>
-<area shape="poly" title=" " alt="" coords="127,610,129,646,124,645,126,615"/>
+<area shape="rect" title=" " alt="" coords="12,496,241,912"/>
+<area shape="rect" href="class_component.html" title=" " alt="" coords="5,5,248,448"/>
+<area shape="poly" title=" " alt="" coords="127,460,129,496,124,496,126,466"/>
 </map>
 </div>
 <div class="dynheader">
@@ -135,11 +135,11 @@ Collaboration diagram for MeshRenderer:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_mesh_renderer__coll__graph.png" border="0" usemap="#a_mesh_renderer_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_mesh_renderer_coll__map" id="a_mesh_renderer_coll__map">
-<area shape="rect" title=" " alt="" coords="12,1268,241,1647"/>
-<area shape="rect" href="class_component.html" title=" " alt="" coords="5,648,248,1219"/>
-<area shape="poly" title=" " alt="" coords="127,1231,129,1268,124,1268,126,1236"/>
-<area shape="rect" href="class_game_object.html" title=" " alt="" coords="15,5,239,576"/>
-<area shape="poly" title=" " alt="" coords="127,573,129,632,124,631,127,579"/>
+<area shape="rect" title=" " alt="" coords="12,1103,241,1519"/>
+<area shape="rect" href="class_component.html" title=" " alt="" coords="5,632,248,1053"/>
+<area shape="poly" title=" " alt="" coords="127,1066,129,1103,124,1103,126,1071"/>
+<area shape="rect" href="class_game_object.html" title=" " alt="" coords="15,5,239,560"/>
+<area shape="poly" title=" " alt="" coords="127,557,129,615,124,615,127,562"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -150,7 +150,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7664e0d3a0a561626e38dc56d2f8fca6" id="r_a7664e0d3a0a561626e38dc56d2f8fca6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7664e0d3a0a561626e38dc56d2f8fca6">Start</a> () override</td></tr>
 <tr class="memitem:ad0ad9596b10feee863ed87d8ab0f91de" id="r_ad0ad9596b10feee863ed87d8ab0f91de"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad0ad9596b10feee863ed87d8ab0f91de">Draw</a> (<a class="el" href="class_renderer.html">Renderer</a> *renderer) override</td></tr>
 <tr class="memitem:ac92a73c225fd37547d72a5ce65d32da3" id="r_ac92a73c225fd37547d72a5ce65d32da3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac92a73c225fd37547d72a5ce65d32da3">SetModel</a> (std::string modelFile, std::string texDirectory)</td></tr>
+<tr class="memdesc:ac92a73c225fd37547d72a5ce65d32da3"><td class="mdescLeft">&#160;</td><td class="mdescRight">描画するモデルをセットする  <br /></td></tr>
 <tr class="memitem:adb288a06c70f2ddc0ca8ebafb7852626" id="r_adb288a06c70f2ddc0ca8ebafb7852626"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adb288a06c70f2ddc0ca8ebafb7852626">LoadComponent</a> (const nlohmann::json &amp;compJson) override</td></tr>
+<tr class="memitem:a78b50acb2ea33d065b4d4bd6628467b3" id="r_a78b50acb2ea33d065b4d4bd6628467b3"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="class_static_mesh.html">StaticMesh</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a78b50acb2ea33d065b4d4bd6628467b3">GetStaticMesh</a> ()</td></tr>
 <tr class="memitem:a68fa86d42dfefc503f845073609faf4d" id="r_a68fa86d42dfefc503f845073609faf4d"><td class="memItemLeft">nlohmann::json&#160;</td><td class="memItemRight"><a class="el" href="#a68fa86d42dfefc503f845073609faf4d">SaveComponent</a> () override</td></tr>
 <tr class="memitem:a418953a21f8460fbf2c056383e306527" id="r_a418953a21f8460fbf2c056383e306527"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a418953a21f8460fbf2c056383e306527">DebugComponent</a> () override</td></tr>
 <tr class="inherit_header pub_methods_class_component"><td colspan="2">Public Member Functions inherited from <a class="el" href="class_component.html">Component</a></td></tr>
@@ -163,6 +165,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab8378fa275af98e568a7e91d33d867af pub_methods_class_component" id="r_ab8378fa275af98e568a7e91d33d867af"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="class_component.html#ab8378fa275af98e568a7e91d33d867af">~Component</a> ()</td></tr>
 <tr class="memitem:a4f821fe4d201268d2f92136773c33def pub_methods_class_component" id="r_a4f821fe4d201268d2f92136773c33def"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="class_component.html#a4f821fe4d201268d2f92136773c33def">Awake</a> ()</td></tr>
 <tr class="memitem:a149d3c9b7d668eb4817dd84dc35bcfcc pub_methods_class_component" id="r_a149d3c9b7d668eb4817dd84dc35bcfcc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="class_component.html#a149d3c9b7d668eb4817dd84dc35bcfcc">Update</a> (float deltaTime)</td></tr>
+<tr class="memitem:ab9d9f8218797818be96a3afec65e7697 pub_methods_class_component" id="r_ab9d9f8218797818be96a3afec65e7697"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="class_component.html#ab9d9f8218797818be96a3afec65e7697">DrawDebug</a> (<a class="el" href="class_renderer.html">Renderer</a> *renderer)</td></tr>
 <tr class="memitem:a2878d4446e38f9cf939d7d02b6b45a7f pub_methods_class_component" id="r_a2878d4446e38f9cf939d7d02b6b45a7f"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="class_component.html#a2878d4446e38f9cf939d7d02b6b45a7f">GetUpdateOrder</a> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
@@ -255,7 +258,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="class_component.html#a786a7892d78ce867d897c037cc3454b5">Component</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00161">161</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00192">192</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
 
 </div>
 </div>
@@ -288,6 +291,33 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a78b50acb2ea33d065b4d4bd6628467b3" name="a78b50acb2ea33d065b4d4bd6628467b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78b50acb2ea33d065b4d4bd6628467b3">&#9670;&#160;</a></span>GetStaticMesh()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; <a class="el" href="class_static_mesh.html">StaticMesh</a> &gt; MeshRenderer::GetStaticMesh </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8h_source.html#l00052">52</a> of file <a class="el" href="_mesh_renderer_8h_source.html">MeshRenderer.h</a>.</p>
+
+</div>
+</div>
 <a id="adb288a06c70f2ddc0ca8ebafb7852626" name="adb288a06c70f2ddc0ca8ebafb7852626"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adb288a06c70f2ddc0ca8ebafb7852626">&#9670;&#160;</a></span>LoadComponent()</h2>
 
@@ -313,7 +343,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="class_component.html#afd9a2e42adfea9757ef78ec934f14ee0">Component</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00134">134</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00168">168</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
 
 </div>
 </div>
@@ -342,7 +372,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="class_component.html#a5d4b85d48d7f6558db85e6c5c82acbf5">Component</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00145">145</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00180">180</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
 
 </div>
 </div>
@@ -355,17 +385,26 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void MeshRenderer::SetModel </td>
           <td>(</td>
-          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>modelFile</em></span>, </td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>modelKey</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>texDirectory</em></span>&#160;)</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>texKey</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00091">91</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
+<p>描画するモデルをセットする </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">modelKey　モデルのキー名前</td><td></td></tr>
+    <tr><td class="paramname">texKey</td><td>テクスチャのキー名 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="_mesh_renderer_8cpp_source.html#l00101">101</a> of file <a class="el" href="_mesh_renderer_8cpp_source.html">MeshRenderer.cpp</a>.</p>
 
 </div>
 </div>

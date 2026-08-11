@@ -68,7 +68,7 @@ public:
      }
 
 
-     void RemoveComponent(std::unique_ptr<Component> component);
+     bool RemoveComponent(Component* component);
 
     template<typename T> T* GetComponent()const
     {
@@ -126,6 +126,7 @@ public:
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);
+    void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();
     bool GetIsDestroy()const { return isDead; }
@@ -138,6 +139,9 @@ public:
     //レイヤー
     Layer GetLayer()const { return layer; }
     void SetLayer(Layer layer);
+
+    //タグ
+    Tag GetTag()const { return tag; }
 
     //セーブとロード
     nlohmann::json SaveGameObject();

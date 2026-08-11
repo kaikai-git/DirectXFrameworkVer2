@@ -72,7 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -144,8 +144,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="NavigationSystem.cpp" />
-    <ClCompile Include="NavMeshSurface.cpp" />
+    <ClCompile Include="DebugDraw.cpp" />
+    <ClCompile Include="Editor.cpp" />
+    <ClCompile Include="EnemyHearing.cpp" />
+    <ClCompile Include="LineRenderer.cpp" />
+    <ClCompile Include="Physics.cpp" />
+    <ClCompile Include="PlayerColliderMarker.cpp" />
+    <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
+    <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
+    <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
+    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
+    <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp" />
@@ -190,6 +202,7 @@
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp" />
+    <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
@@ -217,14 +230,30 @@
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp" />
-    <ClCompile Include="Source\System\Sound\sound.cpp" />
+    <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp" />
     <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="NavigationBuildSource.h" />
-    <ClInclude Include="NavigationSystem.h" />
-    <ClInclude Include="NavMeshSurface.h" />
+    <ClInclude Include="DebugDraw.h" />
+    <ClInclude Include="Editor.h" />
+    <ClInclude Include="EnemyHearing.h" />
+    <ClInclude Include="LineRenderer.h" />
+    <ClInclude Include="Physics.h" />
+    <ClInclude Include="PlayerColliderMarker.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="Source\System\Sound\SoundDataBase.h" />
+    <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
+    <ClInclude Include="Source\System\Sound\SoundEvent.h" />
+    <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
+    <ClInclude Include="Source\System\Sound\SoundTypes.h" />
+    <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h" />
@@ -270,6 +299,7 @@
     <ClInclude Include="Source\GameObject\Camera\Camera2.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h" />
+    <ClInclude Include="Source\Component\Camera\SceneCameraController.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
@@ -304,7 +334,7 @@
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
-    <ClInclude Include="Source\System\Sound\sound.h" />
+    <ClInclude Include="Source\System\Sound\XAudio2Backend.h" />
     <ClInclude Include="Source\System\Sound\SoundManager.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
   </ItemGroup>
@@ -314,6 +344,12 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -331,6 +367,9 @@
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="DirectXFrameworkVer2.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

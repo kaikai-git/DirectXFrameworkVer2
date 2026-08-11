@@ -64,6 +64,7 @@ class DebugInput {
 private:
 	//自身のインスタンス
 	static DebugInput* m_Instance;
+	static bool isEnabled;
 
 	//キー入力情報を保存する変数
 	BYTE keyState[256];
@@ -82,6 +83,8 @@ public:
 	static void Create(); //作成
 	static void Update(); //更新
 	static void Release(); //解放
+	static void SetEnabled(bool enabled) { isEnabled = enabled; }
+	static bool GetEnabled() { return isEnabled; }
 
 	//キー入力
 	static bool GetKeyPress(int key);   //プレス(押している間ずっと)

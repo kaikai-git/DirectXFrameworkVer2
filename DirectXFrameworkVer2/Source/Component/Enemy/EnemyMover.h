@@ -2,7 +2,7 @@
 #include "Component.h"
 
 class Transform;
-
+class NavMeshAgent;
 /**
  * @brief 敵の移動を扱うクラス
  */
@@ -13,6 +13,8 @@ public:
 	void Start()override;
 	void Update(float deltaTime)override;
 
+	void LookAtForward();
+
 	void SetDestination(GameObject* gameObject);
 
 	void DebugComponent()override;
@@ -20,12 +22,14 @@ public:
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 private:
+	NavMeshAgent* navMeshAgent = nullptr;
 	float enemyWalkSpeed = 5.0f;
+	float mFootstepInterval = 0.55f;
+	float mFootstepTimer = 0.0f;
 	Transform* transform = nullptr;
 	void Move(float deltaTime);
-	void UpdateMoveDestination(float deltaTime);
+	void UpdateFootstepSound(float deltaTime);
 
-	Transform* destinationPos = nullptr;
-	
+	Transform* targetTransform = nullptr;
 };
 

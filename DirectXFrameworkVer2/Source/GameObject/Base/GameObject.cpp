@@ -27,13 +27,27 @@ GameObject::GameObject()
 }
 
 
-void GameObject::RemoveComponent(std::unique_ptr<Component> component)
+bool GameObject::RemoveComponent(Component* component)
 {
-	auto iter = std::find(components.begin(), components.end(), component);
+	if (!component)
+	{
+		return false;
+	}
+
+	auto iter = std::find_if(components.begin(),components.end(),
+		[component](const std::unique_ptr<Component>& ownedComponent)
+		{
+			return ownedComponent.get() == component;
+		});
+
+
 	if (iter != components.end())
 	{
 		components.erase(iter);
+		return true;
 	}
+
+	return false;
 }
 
 
@@ -62,7 +76,7 @@ bool GameObject::GetActive() const
 
 void GameObject::Awake()
 {
-	if (!GetActive())return;
+	//if (!GetActive())return;
 	AwakeComponents();
 }
 
@@ -78,7 +92,7 @@ void GameObject::AwakeComponents()
 
 void GameObject::Start()
 {
-	if (!GetActive())return;
+	//if (!GetActive())return;
 	isStarted = true;
 	StartComponents();
 }
@@ -122,6 +136,16 @@ void GameObject::DrawComponents(Renderer* renderer)
 	for (auto& comp : components)
 	{
 		comp->Draw(renderer);
+	}
+}
+
+void GameObject::DrawDebugComponents(Renderer* renderer)
+{
+	if (!GetActive())return;
+
+	for (auto& comp : components)
+	{
+		comp->DrawDebug(renderer);
 	}
 }
 

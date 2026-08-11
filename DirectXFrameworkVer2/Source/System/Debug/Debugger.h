@@ -26,6 +26,9 @@ public:
 
     // 初期化
     void Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context);
+    void SetActiveWindow(HWND hWnd);
+    HWND GetActiveWindow() const { return activeWindow; }
+    bool IsActiveWindow(HWND hWnd) const { return activeWindow == hWnd; }
 
     // 描画開始前の処理
     void BeginFrame();
@@ -56,6 +59,7 @@ private:
 
     // 初期化しているかどうかのフラグ
     bool isInitialized;
+    HWND activeWindow = nullptr;
 
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
     void ShowHierarchy(const std::vector<GameObject*>& objects);

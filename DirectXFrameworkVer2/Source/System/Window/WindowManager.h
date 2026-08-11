@@ -10,6 +10,11 @@
 constexpr uint32_t SCREEN_WIDTH = 1280;
 constexpr uint32_t SCREEN_HEIGHT = 720;
 
+enum class WindowType
+{
+    Scene,
+    Game,
+};
 
 struct WindowDesc
 {
@@ -17,13 +22,13 @@ struct WindowDesc
     uint32_t height;
     std::string title;
     bool resizable;
+    WindowType windowType = WindowType::Game;
 };
 
 class WindowManager
 {
 private:
     static bool isOnec;// = false;
-
      HINSTANCE m_hInst;   // インスタンスハンドル
      HWND m_hWnd;         // ウィンドウハンドル
      Renderer renderer;
@@ -37,6 +42,8 @@ public:
 
     void UninitWindow();
     Renderer& GetRenderer()  { return renderer; }
+    HWND GetWindowHandle() const { return m_hWnd; }
+    WindowType GetWindowType() const { return windowDesc.windowType; }
     std::string GetWindowName()const { return windowDesc.title; }
     void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
     CameraComponent* GetTargetCamera() const { return mTargetCamera; }

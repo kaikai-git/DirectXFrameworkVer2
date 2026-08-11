@@ -18,8 +18,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.9999985694885254,
-                        "x": -0.0016809900989755988,
+                        "w": 0.9905135035514832,
+                        "x": 0.13741534948349,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -43,17 +43,23 @@
             "Active": true,
             "Components": [
                 {
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 30.0,
+                    "Type": "SceneCameraController"
+                },
+                {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 34.20000076293945,
-                        "y": 1.0,
-                        "z": -0.800000011920929
+                        "x": 175.65016174316406,
+                        "y": -1.946845293045044,
+                        "z": -66.82373046875
                     },
                     "Rotation": {
-                        "w": 0.7071067094802856,
-                        "x": 0.0,
-                        "y": -0.7071067690849304,
-                        "z": 0.0
+                        "w": -0.9902588725090027,
+                        "x": -0.02766009047627449,
+                        "y": -0.13641008734703064,
+                        "z": 0.0038102311082184315
                     },
                     "Scale": {
                         "x": 1.0,
@@ -75,6 +81,7 @@
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Balloon",
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
@@ -82,19 +89,19 @@
                 {
                     "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
                     "Position": {
-                        "x": -1.8288440704345703,
-                        "y": -0.5071268081665039,
-                        "z": 10.5
+                        "x": -17.06277847290039,
+                        "y": -32.09004592895508,
+                        "z": 27.5
                     },
                     "Rotation": {
-                        "w": 0.9992290139198303,
-                        "x": 7.054896250524578e-11,
-                        "y": 2.623817274560736e-10,
-                        "z": 0.03926008567214012
+                        "w": 0.6593453884124756,
+                        "x": 1.3510687013607026e-09,
+                        "y": 5.024673122022705e-09,
+                        "z": 0.7518402338027954
                     },
                     "Scale": {
-                        "x": 1.0000016689300537,
-                        "y": 1.0000016689300537,
+                        "x": 1.0000035762786865,
+                        "y": 1.0000035762786865,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -106,57 +113,10 @@
             "Uuid": "2d88d08b-a9413b8e-88ce73e2-f39497fc"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
-                    "ModelPass": "cylinder",
-                    "TexPass": "cylinder",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 2.9000000953674316,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 0.8758859634399414,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.48251816630363464
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": -0.10000000149011612,
-                        "y": -0.20000000298023224,
-                        "z": -0.800000011920929
-                    },
-                    "DrawCollider": true,
-                    "Size": {
-                        "x": 1.7000000476837158,
-                        "y": -2.700000047683716,
-                        "z": 7.599999904632568
-                    },
-                    "Type": "BoxCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Parent",
-            "Tag": 0,
-            "Uuid": "b8b21605-66135490-5dacf13f-4ff77906"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
+                    "DrawMesh": true,
                     "ModelPass": "Cylinder",
                     "TexPass": "Cylinder",
                     "Type": "MeshRenderer"
@@ -202,23 +162,10 @@
             "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
         },
         {
-            "Active": false,
-            "Components": [
-                {
-                    "ModelPass": "Shagekijyou",
-                    "TexPass": "Shagekijyou",
-                    "Type": "MeshRenderer"
-                }
-            ],
-            "Layer": 1,
-            "Name": "S",
-            "Tag": 0,
-            "Uuid": "232e0520-40de4bd4-c238703f-76bb333f"
-        },
-        {
             "Active": true,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Balloon",
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
@@ -226,56 +173,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -3.700000047683716,
-                        "y": 2.0,
-                        "z": 0.0
+                        "x": 21.051334381103516,
+                        "y": 0.0,
+                        "z": 66.1699447631836
                     },
                     "Rotation": {
-                        "w": 1.0,
+                        "w": 0.735245406627655,
                         "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "ooo",
-            "Tag": 0,
-            "Uuid": "ad94d757-6d0f66ed-98780afc-1c0a8018"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "SpritePass": "man",
-                    "Type": "SpriteRenderer"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Sprite",
-            "Tag": 0,
-            "Uuid": "3474ab90-e3ed73c5-25c10190-4d709405"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 11.198647499084473,
-                        "y": 0.0,
-                        "z": 36.03990936279297
-                    },
-                    "Rotation": {
-                        "w": -0.5237696170806885,
-                        "x": -0.0,
-                        "y": -0.851859986782074,
+                        "y": -0.6778010129928589,
                         "z": 0.0
                     },
                     "Scale": {
@@ -286,8 +191,10 @@
                     "Type": "Transform"
                 },
                 {
-                    "MoveSpeed": 30.0,
-                    "Type": "PlayerMover"
+                    "SquatDownHeight": 4.0,
+                    "SquatMoveSpeed": 6.0,
+                    "Type": "PlayerMover",
+                    "WalkSpeed": 18.0
                 },
                 {
                     "SpritePass": "woman",
@@ -300,9 +207,10 @@
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
+                    "DrawMesh": true,
                     "ModelPass": "Shagekijyou",
                     "TexPass": "Shagekijyou",
                     "Type": "MeshRenderer"
@@ -337,19 +245,133 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Run",
+                    "AnimationPass": "BagMan_Walk",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
-                    "PlaybackSpeed": 1.0,
+                    "PlaybackSpeed": 1.5,
                     "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 30.693920135498047,
-                        "y": -0.7960039377212524,
-                        "z": 25.430150985717773
+                        "x": -4.489292621612549,
+                        "y": -4.839875221252441,
+                        "z": 68.27766418457031
+                    },
+                    "Rotation": {
+                        "w": 0.7356102466583252,
+                        "x": -0.0,
+                        "y": -0.6774051189422607,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 0.03999914228916168,
+                        "y": 0.03999999910593033,
+                        "z": 0.03999914228916168
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "FootstepInterval": 0.550000011920929,
+                    "Type": "EnemyMover",
+                    "WalkSpeed": 15.0
+                },
+                {
+                    "Type": "EnemyAIController"
+                },
+                {
+                    "DrawPath": true,
+                    "MoveSpeed": 0.10000000149011612,
+                    "StoppingDistance": 0.10000000149011612,
+                    "Type": "NavMeshAgent"
+                },
+                {
+                    "DrawVision": true,
+                    "EyeHeight": 7.0,
+                    "TargetHeight": 4.0,
+                    "Type": "EnemyVision",
+                    "ViewAngle": 30.0,
+                    "ViewDistance": 60.0
+                },
+                {
+                    "Type": "EnemyHearing"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Enemy",
+            "Tag": 0,
+            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DrawMesh": true,
+                    "ModelPass": "Shagekijyou",
+                    "TexPass": "Shagekijyou",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -5.099999904632568,
+                        "z": 1.2000000476837158
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "AgentHeight": 8.5,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 0.5,
+                    "CellHeight": 0.20000000298023224,
+                    "CellSize": 0.30000001192092896,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": false,
+                    "DrawNavMesh": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
+                }
+            ],
+            "Layer": 1,
+            "Name": "NavTest",
+            "Tag": 0,
+            "Uuid": "1b469335-8d402349-fefc2e8b-952d4839"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DrawMesh": true,
+                    "ModelPass": "cylinder",
+                    "TexPass": "cylinder",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 210.71910095214844,
+                        "y": -3.0999999046325684,
+                        "z": -8.388287544250488
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -358,24 +380,144 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 0.10000000149011612,
-                        "y": 0.10000000149011612,
-                        "z": 0.10000000149011612
+                        "x": 6.0,
+                        "y": 6.0,
+                        "z": 6.0
                     },
                     "Type": "Transform"
                 },
                 {
-                    "Type": "EnemyMover",
-                    "WalkSpeed": 9.899999618530273
-                },
-                {
-                    "Type": "EnemyAIController"
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 2.0,
+                        "y": 2.0,
+                        "z": 2.0
+                    },
+                    "Type": "BoxCollider"
                 }
             ],
             "Layer": 1,
-            "Name": "Enemy",
+            "Name": "Obstacle",
             "Tag": 0,
-            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+            "Uuid": "3ae0583e-221c7e4a-80a2233-40e03149"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 53.599998474121094,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 99.59053802490234,
+                        "y": 11.169767379760742,
+                        "z": -10.761528015136719
+                    },
+                    "Rotation": {
+                        "w": 0.9775438904762268,
+                        "x": 0.19710758328437805,
+                        "y": -0.07307171076536179,
+                        "z": 0.014733852818608284
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera2",
+            "Tag": 0,
+            "Uuid": "34a183de-9d38b4bc-3b8385b5-bbafba72"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "PlayerColliderMarker"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PlayerMarkerCollider",
+            "Tag": 0,
+            "Uuid": "28fee0da-3498d3d9-afacc196-2131606d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0000001192092896,
+                        "y": 1.0,
+                        "z": 1.0000001192092896
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HeadMarker",
+            "Tag": 3,
+            "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
         }
     ]
 }

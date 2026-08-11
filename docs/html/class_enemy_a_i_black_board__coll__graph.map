@@ -1,0 +1,5 @@
+<map id="EnemyAIBlackBoard" name="EnemyAIBlackBoard">
+<area shape="rect" id="Node000001" title="AIが保持している情報を保有する" alt="" coords="41,632,194,723"/>
+<area shape="rect" id="Node000002" href="$class_game_object.html" title=" " alt="" coords="5,5,229,560"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,558,120,615,115,614,116,562"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="GamePadDevice" name="GamePadDevice">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,517,269,1072"/>
+<area shape="rect" id="Node000002" href="$class_i_input_device.html" title=" " alt="" coords="23,5,251,469"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="138,482,140,518,135,517,137,487"/>
+</map>

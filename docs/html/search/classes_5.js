@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['indexbuffer_0',['IndexBuffer',['../class_index_buffer.html',1,'']]]
+  ['firstpersoncamera_0',['FirstPersonCamera',['../class_first_person_camera.html',1,'']]]
 ];

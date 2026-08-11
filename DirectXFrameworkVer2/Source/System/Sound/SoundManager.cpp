@@ -41,9 +41,9 @@ void SoundManager::SwitchBGM(BGM_LABEL label)
 	playingBGMLabel = label;		//更新
 }
 
-void SoundManager::PlaySE(SE_LABEL label)
+void SoundManager::PlaySE(SE_LABEL label, float volume)
 {
-	sound.PlaySE(label);
+	sound.PlaySE(label, volume);
 }
 void SoundManager::ResumeSE(SE_LABEL label)
 {
@@ -55,6 +55,11 @@ void SoundManager::StopSE(SE_LABEL label)
 {
 	sound.StopSE(label);
 
+}
+
+void SoundManager::Update()
+{
+	sound.Update();
 }
 
 void SoundManager::SetMasterVolume(float volume)

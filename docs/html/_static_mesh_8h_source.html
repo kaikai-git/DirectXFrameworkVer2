@@ -139,29 +139,29 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="class_static_mesh.html#a93a433bbf13f00839380907eaf028d0e">Load</a>(std::string fileName, std::string textureDirectory = <span class="stringliteral">&quot;&quot;</span>);</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
 <div class="foldopen" id="foldopen00020" data-start="{" data-end="}">
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a57e217176173fb0ffbcea0717cab7076">   20</a></span>    <span class="keyword">const</span> std::vector&lt;MATERIAL&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#a57e217176173fb0ffbcea0717cab7076">GetMaterials</a>()</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    {</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="class_static_mesh.html#adafba9ff29963e1aed7759681c8a53e3">   20</a></span>    <span class="keyword">const</span> std::vector&lt;MATERIAL&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#adafba9ff29963e1aed7759681c8a53e3">GetMaterials</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="keywordflow">return</span> mMaterials;</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    }</div>
 </div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
 <div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="class_static_mesh.html#ad429505c5cd3b575c83d833f07e8ada7">   25</a></span>    <span class="keyword">const</span> std::vector&lt;SUBSET&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#ad429505c5cd3b575c83d833f07e8ada7">GetSubsets</a>()</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a1265def1fc67786755d5a9331481c037">   25</a></span>    <span class="keyword">const</span> std::vector&lt;SUBSET&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#a1265def1fc67786755d5a9331481c037">GetSubsets</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="keywordflow">return</span> mSubsets;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    }</div>
 </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
 <div class="foldopen" id="foldopen00030" data-start="{" data-end="}">
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a89f4e5e72da8132c5d9091ae3dc62fef">   30</a></span>    <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#a89f4e5e72da8132c5d9091ae3dc62fef">GetTextureNames</a>()</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    {</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a27e25ca1cc2f40370897e546d4f4f6a4">   30</a></span>    <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#a27e25ca1cc2f40370897e546d4f4f6a4">GetTextureNames</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">return</span> mTextureNames;</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    }</div>
 </div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
 <div class="foldopen" id="foldopen00035" data-start="{" data-end="}">
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="class_static_mesh.html#a853d226e40bb925188397770f17f7a0f">   35</a></span>    <span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;Texture::TextureType&gt;&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#a853d226e40bb925188397770f17f7a0f">GetTextures</a>()</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="class_static_mesh.html#ae7f324f47295bef0e1c99ec8e34156a7">   35</a></span>    <span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;Texture::TextureType&gt;&gt;&amp; <a class="code hl_function" href="class_static_mesh.html#ae7f324f47295bef0e1c99ec8e34156a7">GetTextures</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keywordflow">return</span> mTextures;</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    }</div>
 </div>
@@ -171,11 +171,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_static_mesh_8
 <div class="ttc" id="a_texture_8h_html"><div class="ttname"><a href="_texture_8h.html">Texture.h</a></div></div>
 <div class="ttc" id="aclass_mesh_html"><div class="ttname"><a href="class_mesh.html">Mesh</a></div><div class="ttdef"><b>Definition</b> <a href="_mesh_8h_source.html#l00038">Mesh.h:39</a></div></div>
 <div class="ttc" id="aclass_static_mesh_html"><div class="ttname"><a href="class_static_mesh.html">StaticMesh</a></div><div class="ttdef"><b>Definition</b> <a href="#l00007">StaticMesh.h:8</a></div></div>
-<div class="ttc" id="aclass_static_mesh_html_a57e217176173fb0ffbcea0717cab7076"><div class="ttname"><a href="class_static_mesh.html#a57e217176173fb0ffbcea0717cab7076">StaticMesh::GetMaterials</a></div><div class="ttdeci">const std::vector&lt; MATERIAL &gt; &amp; GetMaterials()</div><div class="ttdef"><b>Definition</b> <a href="#l00020">StaticMesh.h:20</a></div></div>
-<div class="ttc" id="aclass_static_mesh_html_a853d226e40bb925188397770f17f7a0f"><div class="ttname"><a href="class_static_mesh.html#a853d226e40bb925188397770f17f7a0f">StaticMesh::GetTextures</a></div><div class="ttdeci">const std::vector&lt; std::shared_ptr&lt; Texture::TextureType &gt; &gt; &amp; GetTextures()</div><div class="ttdef"><b>Definition</b> <a href="#l00035">StaticMesh.h:35</a></div></div>
-<div class="ttc" id="aclass_static_mesh_html_a89f4e5e72da8132c5d9091ae3dc62fef"><div class="ttname"><a href="class_static_mesh.html#a89f4e5e72da8132c5d9091ae3dc62fef">StaticMesh::GetTextureNames</a></div><div class="ttdeci">const std::vector&lt; std::string &gt; &amp; GetTextureNames()</div><div class="ttdef"><b>Definition</b> <a href="#l00030">StaticMesh.h:30</a></div></div>
+<div class="ttc" id="aclass_static_mesh_html_a1265def1fc67786755d5a9331481c037"><div class="ttname"><a href="class_static_mesh.html#a1265def1fc67786755d5a9331481c037">StaticMesh::GetSubsets</a></div><div class="ttdeci">const std::vector&lt; SUBSET &gt; &amp; GetSubsets() const</div><div class="ttdef"><b>Definition</b> <a href="#l00025">StaticMesh.h:25</a></div></div>
+<div class="ttc" id="aclass_static_mesh_html_a27e25ca1cc2f40370897e546d4f4f6a4"><div class="ttname"><a href="class_static_mesh.html#a27e25ca1cc2f40370897e546d4f4f6a4">StaticMesh::GetTextureNames</a></div><div class="ttdeci">const std::vector&lt; std::string &gt; &amp; GetTextureNames() const</div><div class="ttdef"><b>Definition</b> <a href="#l00030">StaticMesh.h:30</a></div></div>
 <div class="ttc" id="aclass_static_mesh_html_a93a433bbf13f00839380907eaf028d0e"><div class="ttname"><a href="class_static_mesh.html#a93a433bbf13f00839380907eaf028d0e">StaticMesh::Load</a></div><div class="ttdeci">void Load(std::string fileName, std::string textureDirectory=&quot;&quot;)</div><div class="ttdef"><b>Definition</b> <a href="_static_mesh_8cpp_source.html#l00004">StaticMesh.cpp:4</a></div></div>
-<div class="ttc" id="aclass_static_mesh_html_ad429505c5cd3b575c83d833f07e8ada7"><div class="ttname"><a href="class_static_mesh.html#ad429505c5cd3b575c83d833f07e8ada7">StaticMesh::GetSubsets</a></div><div class="ttdeci">const std::vector&lt; SUBSET &gt; &amp; GetSubsets()</div><div class="ttdef"><b>Definition</b> <a href="#l00025">StaticMesh.h:25</a></div></div>
+<div class="ttc" id="aclass_static_mesh_html_adafba9ff29963e1aed7759681c8a53e3"><div class="ttname"><a href="class_static_mesh.html#adafba9ff29963e1aed7759681c8a53e3">StaticMesh::GetMaterials</a></div><div class="ttdeci">const std::vector&lt; MATERIAL &gt; &amp; GetMaterials() const</div><div class="ttdef"><b>Definition</b> <a href="#l00020">StaticMesh.h:20</a></div></div>
+<div class="ttc" id="aclass_static_mesh_html_ae7f324f47295bef0e1c99ec8e34156a7"><div class="ttname"><a href="class_static_mesh.html#ae7f324f47295bef0e1c99ec8e34156a7">StaticMesh::GetTextures</a></div><div class="ttdeci">const std::vector&lt; std::shared_ptr&lt; Texture::TextureType &gt; &gt; &amp; GetTextures() const</div><div class="ttdef"><b>Definition</b> <a href="#l00035">StaticMesh.h:35</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

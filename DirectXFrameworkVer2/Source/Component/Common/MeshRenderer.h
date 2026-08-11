@@ -34,7 +34,7 @@ private:
 
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
-
+   bool mDrawMesh = true;
    std::shared_ptr<StaticMesh>mStaticMesh;
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
@@ -49,6 +49,7 @@ public:
     void Draw(Renderer* renderer)override;
     void SetModel(std::string modelFile, std::string texDirectory);
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
+    std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
 };

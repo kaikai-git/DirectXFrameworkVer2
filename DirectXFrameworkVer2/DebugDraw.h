@@ -1,0 +1,56 @@
+﻿#pragma once
+#include <vector>
+#include <SimpleMath.h>
+
+class Renderer;
+
+/**
+ * @brief  デバッグ描画を行うクラス
+ */
+
+ /**
+	* @brief レイの描画設定
+	*/
+struct DebugLine
+{
+	DirectX::SimpleMath::Vector3 start;
+	DirectX::SimpleMath::Vector3 end;
+	DirectX::SimpleMath::Vector3 color;
+	float remainingTime = 0.0f;
+};
+
+class DebugDraw
+{
+
+private:
+
+	// 線のデバッグ描画
+	static void DrawLine(Renderer* renderer);
+
+
+	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
+	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
+
+public:
+	static void DrawDebug(Renderer* renderer);
+	static void Update(float deltaTime);
+	static void Clear();
+
+	static void AddLine(DebugLine newLine, float duration = 0.0f);
+
+	/**
+	 * @brief XZ平面上に円を描画する線を登録する
+	 * @param center 円の中心
+	 * @param radius 円の半径
+	 * @param color 線の色
+	 * @param segmentCount 円を構成する線分数
+	 * @param heightOffset Z-fightingを避けるための高さ補正
+	 */
+	static void AddCircle(
+		const DirectX::SimpleMath::Vector3& center,
+		float radius,
+		const DirectX::SimpleMath::Vector3& color,
+		int segmentCount = 32,
+		float heightOffset = 0.05f);
+};
+

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['stbi_5fuc_0',['stbi_uc',['../stb__image_8h.html#a28eb51a1512ce382ee50f20e1d04d50d',1,'stb_image.h']]],
-  ['stbi_5fus_1',['stbi_us',['../stb__image_8h.html#a648037d4c55689328ba08c8f5d293df2',1,'stb_image.h']]]
+  ['bindingtype_0',['BindingType',['../_mapping_8h.html#a9efb3095683ef28d455ae306a126bc66',1,'Mapping.h']]],
+  ['bindingvalue_1',['BindingValue',['../_mapping_8h.html#a2a94c45fedab267c9abe874cfce45132',1,'Mapping.h']]]
 ];

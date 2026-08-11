@@ -11,6 +11,7 @@
 #include <imgui_internal.h>
 #include <algorithm>
 #include <numeric>
+#include "SoundDataBase.h"
 
 Debugger::Debugger() : isInitialized(false)
 {
@@ -50,9 +51,25 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     ImGui_ImplWin32_Init(hWnd);
     ImGui_ImplDX11_Init(device.Get(), context.Get());
 
-
-
+    activeWindow = hWnd;
     isInitialized = true;
+}
+
+/**
+ * @brief 、ImGuiが入力を受け取る対象のWin32ウィンドウを、別のHWNDへ切り替える
+ *
+ * @param hWnd
+ */
+void Debugger::SetActiveWindow(HWND hWnd)
+{
+    //初期化できてなく、現在すでに登録されているウィンドウと、新しく渡されたウィンドウが同じ場合しょりしない
+    if (!isInitialized || !hWnd || activeWindow == hWnd)
+    {
+        return;
+    }
+    ImGui_ImplWin32_Shutdown(); //ImGuiのWin32バックエンドを終了
+    ImGui_ImplWin32_Init(hWnd); //新しいウィンドウで再初期化
+    activeWindow = hWnd;
 }
 
 
@@ -92,6 +109,7 @@ void Debugger::BeginFrame()
 
     ShowCurrentSceneName();
     ShowPerformanceWindow();    //パフォーマンスを計測
+    SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
@@ -384,6 +402,10 @@ void Debugger::ShowInspector()
     // ゲームオブジェクトのデバッグ
     selectedObject->DebugGameObject();
 
+    // Inspector描画中にvectorから削除するとイテレータが無効になるため、
+    // 削除対象を記録して一覧の描画後に削除する。
+    Component* componentToRemove = nullptr;
+
     // コンポーネントのデバッグ
     for (auto& component : selectedObject->components)
     {
@@ -393,12 +415,38 @@ void Debugger::ShowInspector()
 
         ImGui::PushID(component.get());
 
-        if (ImGui::CollapsingHeader(component->GetComponentName().c_str()))
+        const bool isTransform = dynamic_cast<Transform*>(component.get()) != nullptr;
+        bool keepComponent = true;  //そのコンポーネントを残すかどうか、最初は削除されないのでtrue
+
+        bool isOpen;
+
+        if (isTransform)
+        {
+            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
+        }
+        //Transform以外なら閉じるための「×」を表示
+        else
+        {
+            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
+        }
+
+        //削除対象を記録する　削除は後程行う
+        if (!keepComponent)
+        {
+            componentToRemove = component.get();
+        }
+
+        if (isOpen)
         {
             component->DebugComponent();
         }
 
         ImGui::PopID();
+    }
+
+    if (componentToRemove)
+    {
+        selectedObject->RemoveComponent(componentToRemove);
     }
 
   

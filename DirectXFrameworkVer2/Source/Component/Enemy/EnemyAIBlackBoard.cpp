@@ -7,5 +7,5 @@ EnemyAIBlackBoard::EnemyAIBlackBoard()
 
 void EnemyAIBlackBoard::Init()
 {
-	target = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
+	player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
 }

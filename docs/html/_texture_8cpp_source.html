@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="contents">
 <a href="_texture_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#include    &lt;iostream&gt;</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include    &quot;<a class="code" href="_texture_8h.html">Texture.h</a>&quot;</span></div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include    &quot;<a class="code" href="stb__image_8h.html">stb_image.h</a>&quot;</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include    &quot;stb_image.h&quot;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include    &quot;<a class="code" href="_renderer_8h.html">Renderer.h</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">//コンストラクタ</span></div>
 <div class="foldopen" id="foldopen00006" data-start="{" data-end="}">
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keywordtype">unsigned</span> <span class="keywordtype">char</span>* pixels = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="comment">//画像読み込み</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    pixels = <a class="code hl_function" href="stb__image_8h.html#ad3fc296ba0778df0a8094e20da82deab">stbi_load</a>(fileName.c_str(), &amp;width, &amp;height, &amp;bpp, 4);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    pixels = stbi_load(fileName.c_str(), &amp;width, &amp;height, &amp;bpp, 4);</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keywordflow">if</span> (pixels == <span class="keyword">nullptr</span>)</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    {</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        std::cout &lt;&lt; fileName.c_str() &lt;&lt; <span class="stringliteral">&quot; Load error &quot;</span> &lt;&lt; std::endl;</div>
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordflow">if</span> (FAILED(hr))</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    {</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        stbi_image_free(pixels);</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    }</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
@@ -188,12 +188,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keywordflow">if</span> (FAILED(hr))</div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    {</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        stbi_image_free(pixels);</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    }</div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="comment">//ピクセルイメージ解放</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    stbi_image_free(pixels);</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>}</div>
@@ -206,14 +206,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keywordtype">unsigned</span> <span class="keywordtype">char</span>* pixels;</div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="comment">//画像読み込み</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    pixels = <a class="code hl_function" href="stb__image_8h.html#a5bf9d78a27dc1cb216005798fb704bdf">stbi_load_from_memory</a></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    pixels = stbi_load_from_memory</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    (</div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        data,           <span class="comment">//画像データの先頭アドレス</span></div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        len,            <span class="comment">//画像データの全バイト数</span></div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        &amp;width,         <span class="comment">//画像の幅（ピクセル）</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        &amp;height,        <span class="comment">//画像の高さ（ピクセル）</span></div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        &amp;bpp,           <span class="comment">//元ファイルに含まれるチャンネル数</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        <a class="code hl_enumvalue" href="stb__image_8h.html#a152aa80a29454d1584fa822999943b87aa7b1af0c9f0310c3ada2aa29a32de293">STBI_rgb_alpha</a>  <span class="comment">//取得したいチャンネル数</span></div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        STBI_rgb_alpha  <span class="comment">//取得したいチャンネル数</span></div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    );</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="comment">//テクスチャの2Dリソース生成</span></div>
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    {</div>
 <div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        <span class="comment">//HRESULTが16進数で表記されているためhexで16進数に直す</span></div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;LoadFromMemory ERROR : CreateTexture2D failed:&quot;</span> &lt;&lt; std::hex &lt;&lt; hr &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        stbi_image_free(pixels);</div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    }</div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
@@ -258,12 +258,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordflow">if</span> (FAILED(hr))</div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    {</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;LoadFromMemory ERROR: CreateShaderResourceView failed: &quot;</span> &lt;&lt; std::hex &lt;&lt; hr &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        stbi_image_free(pixels);</div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    }</div>
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span> </div>
 <div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="comment">//ピクセルイメージ解放</span></div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <a class="code hl_function" href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a>(pixels);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    stbi_image_free(pixels);</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span> </div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>}</div>
@@ -286,11 +286,6 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_texture_8cpp_
 <div class="ttc" id="aclass_texture_html_a63b8a4ea741614ab016b0ab9bce73422"><div class="ttname"><a href="class_texture.html#a63b8a4ea741614ab016b0ab9bce73422">Texture::LoadFromMemory</a></div><div class="ttdeci">bool LoadFromMemory(const unsigned char *data, int len)</div><div class="ttdef"><b>Definition</b> <a href="#l00076">Texture.cpp:76</a></div></div>
 <div class="ttc" id="aclass_texture_html_a6c275e3f186675ff6ed73ccf970e552f"><div class="ttname"><a href="class_texture.html#a6c275e3f186675ff6ed73ccf970e552f">Texture::Texture</a></div><div class="ttdeci">Texture()</div><div class="ttdef"><b>Definition</b> <a href="#l00006">Texture.cpp:6</a></div></div>
 <div class="ttc" id="aclass_texture_html_ad515c44cbd7a7cc481de6dc4a2474635"><div class="ttname"><a href="class_texture.html#ad515c44cbd7a7cc481de6dc4a2474635">Texture::Load</a></div><div class="ttdeci">bool Load(const std::string &amp;fileName)</div><div class="ttdef"><b>Definition</b> <a href="#l00018">Texture.cpp:18</a></div></div>
-<div class="ttc" id="astb__image_8h_html"><div class="ttname"><a href="stb__image_8h.html">stb_image.h</a></div></div>
-<div class="ttc" id="astb__image_8h_html_a152aa80a29454d1584fa822999943b87aa7b1af0c9f0310c3ada2aa29a32de293"><div class="ttname"><a href="stb__image_8h.html#a152aa80a29454d1584fa822999943b87aa7b1af0c9f0310c3ada2aa29a32de293">STBI_rgb_alpha</a></div><div class="ttdeci">@ STBI_rgb_alpha</div><div class="ttdef"><b>Definition</b> <a href="stb__image_8h_source.html#l00380">stb_image.h:380</a></div></div>
-<div class="ttc" id="astb__image_8h_html_a5bf9d78a27dc1cb216005798fb704bdf"><div class="ttname"><a href="stb__image_8h.html#a5bf9d78a27dc1cb216005798fb704bdf">stbi_load_from_memory</a></div><div class="ttdeci">STBIDEF stbi_uc * stbi_load_from_memory(stbi_uc const *buffer, int len, int *x, int *y, int *channels_in_file, int desired_channels)</div></div>
-<div class="ttc" id="astb__image_8h_html_ad3e11bb44412a7ba348acfbad09caacb"><div class="ttname"><a href="stb__image_8h.html#ad3e11bb44412a7ba348acfbad09caacb">stbi_image_free</a></div><div class="ttdeci">STBIDEF void stbi_image_free(void *retval_from_stbi_load)</div></div>
-<div class="ttc" id="astb__image_8h_html_ad3fc296ba0778df0a8094e20da82deab"><div class="ttname"><a href="stb__image_8h.html#ad3fc296ba0778df0a8094e20da82deab">stbi_load</a></div><div class="ttdeci">STBIDEF stbi_uc * stbi_load(char const *filename, int *x, int *y, int *channels_in_file, int desired_channels)</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

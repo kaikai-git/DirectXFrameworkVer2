@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
+#include "GameObject.h"
 #include <SimpleMath.h>
 using namespace DirectX::SimpleMath;
 
@@ -9,7 +10,7 @@ using namespace DirectX::SimpleMath;
 class Transform :public Component
 {
     Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
-    Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
+    //Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 
     Quaternion localRotation = Quaternion::Identity;        //ローカル回転
     Quaternion worldRotation = Quaternion::Identity;        //ワールド回転
@@ -46,8 +47,8 @@ public:
 
 
     //ワールド座標
-    Vector3 GetWorldPosition()const { return worldPosition; }
-    void SetWorldPosition();
+    Vector3 GetWorldPosition();
+    void SetWorldPosition(const Vector3& position);
 
     //ワールド回転
 
@@ -59,6 +60,48 @@ public:
     void SetParent(Transform* parent, bool worldPositionStays);
 	Transform* GetParent()const { return parent; }
     bool SearchParent(Transform* _parent);
+
+    /**
+     * @brief 自身の子オブジェクトから指定のコンポーネントが着いたオブジェクトを探索
+     *
+     * @return 
+     */
+    template<typename T> std::vector<T*> GetComponentsInChildren()const
+    {
+        static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
+
+        std::vector<T*> result;
+        for (Transform* child : children)
+        {
+            if (!child)
+            {
+                continue;
+            }
+
+            GameObject* childOwner = child->GetOwner();
+            if (!childOwner)
+            {
+                continue;
+            }
+
+            // 直接の子を調べる
+            if (T* component = childOwner->GetComponent<T>())
+            {
+                result.push_back(component);
+            }
+
+            // 孫以下にある同じ型のコンポーネントも追加する
+       /*     std::vector<T*> descendants = child->GetComponentsInChildren<T>();
+            result.insert(
+                result.end(),
+                descendants.begin(),
+                descendants.end());*/
+        }
+
+        return result;
+    }
+
+    void LookAt(const DirectX::SimpleMath::Vector3& target);    
 
     const std::vector<Transform*>& GetChildren() const { return children; }
 
@@ -79,6 +122,17 @@ public:
         GetWorldMatrix();
         return worldMatrix;
     }
+
+    //前方ベクトルの取得
+    Vector3 GetForward() const
+    {
+        DirectX::SimpleMath::Vector3 forward = DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::Forward, localRotation);
+        forward.Normalize();
+        return forward;
+    }
+
+
+
     void DebugComponent()override;
 };
 

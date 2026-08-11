@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include "SoundManager.h"
+#include "SoundEventSystem.h"
 #include <cmath>
 #include <DebugInput.h>
 
@@ -22,15 +23,7 @@ void PlayerMover::Start()
 
 void PlayerMover::Update(float deltaTime)
 {
-    if (DebugInput::GetKeyTrigger(VK_V))
-    {
-        SceneManager::GetInstance().RequestChangeScene(TEST);
-    }
-
-    if (DebugInput::GetKeyTrigger(VK_B))
-    {
-        SceneManager::GetInstance().RequestChangeScene(TEST2);
-    }
+    
 
 
     if (transform == nullptr)
@@ -40,6 +33,7 @@ void PlayerMover::Update(float deltaTime)
 
     RequestSquat();
     UpdateSquat(deltaTime);
+    DebugPlaySameSE();
 
 
     // InputActionから2軸の移動入力を取得
@@ -79,10 +73,40 @@ void PlayerMover::Update(float deltaTime)
         return;
     }
 
-    const Vector3 nextPosition =
-        transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
+    moveSpeed = isSquat ? squatMoveSpeed : walkSpeed;
+
+    const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
 
     transform->SetLocalPosition(nextPosition);
+
+}
+
+/**
+ * @brief 同じSEを同一フレームに複数回再生するデバッグ処理
+ */
+void PlayerMover::DebugPlaySameSE()
+{
+    if (DebugInput::GetKeyTrigger(VK_P))
+    {
+        SoundEvent firstSound{};
+        firstSound.position = transform->GetWorldPosition();
+        firstSound.seLabel = SE_LABEL::Squat;
+        firstSound.volume = 1.0f;
+        firstSound.source = mOwner;
+        SoundEventSystem::GetInstance().Emit(firstSound);
+
+    }
+
+    if (DebugInput::GetKeyTrigger(VK_O))
+    {
+        SoundEvent secondSound{};
+        secondSound.position = transform->GetWorldPosition();
+        secondSound.seLabel = SE_LABEL::Squat;
+        secondSound.volume = 0.8f;
+        secondSound.source = mOwner;
+        SoundEventSystem::GetInstance().Emit(secondSound);
+
+    }
 
 }
 
@@ -98,7 +122,16 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
-        SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
+        //音の設定
+        SoundEvent squat;
+        squat.position = transform->GetWorldPosition();
+        squat.seLabel = SE_LABEL::Squat;
+        squat.source = mOwner;
+
+        SoundEventSystem::GetInstance().Emit(squat);
+
+
+
         isTransitionSquating = true;
         isSquat = !isSquat;
         squatElapsedTime = 0.0f;
@@ -162,7 +195,11 @@ void PlayerMover::UpdateSquat(float deltaTime)
 
 void PlayerMover::DebugComponent()
 {
-	ImGui::DragFloat("MoveSpeed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("WalkSpeed", &walkSpeed, 0.1f, 0.0f, 100.0f);
+
+    ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
+
 }
 
 
@@ -170,13 +207,22 @@ nlohmann::json PlayerMover::SaveComponent()
 {
     nlohmann::json compJson;
     compJson["Type"] = componentName;
-    compJson["MoveSpeed"] = moveSpeed;
-  
+    compJson["WalkSpeed"] = walkSpeed;
+
+    //しゃがみ関係
+    compJson["SquatMoveSpeed"] = squatMoveSpeed;
+
+    compJson["SquatDownHeight"] = squatDownHeight;
+
     return compJson;
 }
 
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
-    moveSpeed = compJson.value("MoveSpeed", moveSpeed);
-   
+    walkSpeed = compJson.value("WalkSpeed", walkSpeed);
+
+
+    squatDownHeight = compJson.value("SquatDownHeight", squatDownHeight);
+    squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
+
 }

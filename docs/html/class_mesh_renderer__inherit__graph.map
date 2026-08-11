@@ -1,5 +1,5 @@
 <map id="MeshRenderer" name="MeshRenderer">
-<area shape="rect" id="Node000001" title=" " alt="" coords="12,645,241,1024"/>
-<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,597"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,610,129,646,124,645,126,615"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="12,496,241,912"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,448"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,460,129,496,124,496,126,466"/>
 </map>

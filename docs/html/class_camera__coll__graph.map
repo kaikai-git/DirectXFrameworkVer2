@@ -1,5 +1,5 @@
 <map id="Camera" name="Camera">
-<area shape="rect" id="Node000001" title=" " alt="" coords="78,624,156,693"/>
-<area shape="rect" id="Node000002" href="$class_game_object.html" title=" " alt="" coords="5,5,229,576"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,589,120,625,115,623,116,593"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="78,608,156,677"/>
+<area shape="rect" id="Node000002" href="$class_game_object.html" title=" " alt="" coords="5,5,229,560"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,573,120,609,115,607,116,577"/>
 </map>

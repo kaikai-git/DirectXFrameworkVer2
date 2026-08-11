@@ -1,0 +1,5 @@
+<map id="EnemyVision" name="EnemyVision">
+<area shape="rect" id="Node000001" title="Tests whether a target is inside the enemy&#39;s view range and angle." alt="" coords="9,496,245,992"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,448"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,460,129,496,124,496,126,465"/>
+</map>

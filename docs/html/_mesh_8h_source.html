@@ -169,18 +169,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_mesh_8h_sourc
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="class_mesh.html#a01372c2b1a8f90d0af8374e91fecb774">   42</a></span>    std::vector&lt;unsigned int&gt; <a class="code hl_variable" href="class_mesh.html#a01372c2b1a8f90d0af8374e91fecb774">mIndices</a>; <span class="comment">//インデックスデータ群</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">//頂点データ取得</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    <span class="comment">//頂点データ取得 戻り値も変数も変更できない</span></div>
 <div class="foldopen" id="foldopen00046" data-start="{" data-end="}">
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="class_mesh.html#a1ccfd5a62e7a0944c6308c367f036e06">   46</a></span>    <span class="keyword">const</span> std::vector&lt;VERTEX_3D&gt;&amp; <a class="code hl_function" href="class_mesh.html#a1ccfd5a62e7a0944c6308c367f036e06">GetVertices</a>()</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    {</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="class_mesh.html#afe6a2f350f24e2f82d8dc728ab919aeb">   46</a></span>    <span class="keyword">const</span> std::vector&lt;VERTEX_3D&gt;&amp; <a class="code hl_function" href="class_mesh.html#afe6a2f350f24e2f82d8dc728ab919aeb">GetVertices</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="class_mesh.html#a19b4d9fffffbd00fa988a608cea353bf">mVertices</a>;</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    }</div>
 </div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="comment">//インデックスデータ取得</span></div>
 <div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="class_mesh.html#a44151c8da47eaee149acc4b3ba96249f">   52</a></span>    <span class="keyword">const</span> std::vector&lt;unsigned int&gt;&amp; <a class="code hl_function" href="class_mesh.html#a44151c8da47eaee149acc4b3ba96249f">GetIndices</a>()</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    {</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="class_mesh.html#a1090702b589c408721fab8f8e9017554">   52</a></span>    <span class="keyword">const</span> std::vector&lt;unsigned int&gt;&amp; <a class="code hl_function" href="class_mesh.html#a1090702b589c408721fab8f8e9017554">GetIndices</a>()<span class="keyword">const</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="class_mesh.html#a01372c2b1a8f90d0af8374e91fecb774">mIndices</a>;</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    }</div>
 </div>
@@ -188,9 +188,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_mesh_8h_sourc
 </div>
 <div class="ttc" id="aclass_mesh_html"><div class="ttname"><a href="class_mesh.html">Mesh</a></div><div class="ttdef"><b>Definition</b> <a href="#l00038">Mesh.h:39</a></div></div>
 <div class="ttc" id="aclass_mesh_html_a01372c2b1a8f90d0af8374e91fecb774"><div class="ttname"><a href="class_mesh.html#a01372c2b1a8f90d0af8374e91fecb774">Mesh::mIndices</a></div><div class="ttdeci">std::vector&lt; unsigned int &gt; mIndices</div><div class="ttdef"><b>Definition</b> <a href="#l00042">Mesh.h:42</a></div></div>
+<div class="ttc" id="aclass_mesh_html_a1090702b589c408721fab8f8e9017554"><div class="ttname"><a href="class_mesh.html#a1090702b589c408721fab8f8e9017554">Mesh::GetIndices</a></div><div class="ttdeci">const std::vector&lt; unsigned int &gt; &amp; GetIndices() const</div><div class="ttdef"><b>Definition</b> <a href="#l00052">Mesh.h:52</a></div></div>
 <div class="ttc" id="aclass_mesh_html_a19b4d9fffffbd00fa988a608cea353bf"><div class="ttname"><a href="class_mesh.html#a19b4d9fffffbd00fa988a608cea353bf">Mesh::mVertices</a></div><div class="ttdeci">std::vector&lt; VERTEX_3D &gt; mVertices</div><div class="ttdef"><b>Definition</b> <a href="#l00041">Mesh.h:41</a></div></div>
-<div class="ttc" id="aclass_mesh_html_a1ccfd5a62e7a0944c6308c367f036e06"><div class="ttname"><a href="class_mesh.html#a1ccfd5a62e7a0944c6308c367f036e06">Mesh::GetVertices</a></div><div class="ttdeci">const std::vector&lt; VERTEX_3D &gt; &amp; GetVertices()</div><div class="ttdef"><b>Definition</b> <a href="#l00046">Mesh.h:46</a></div></div>
-<div class="ttc" id="aclass_mesh_html_a44151c8da47eaee149acc4b3ba96249f"><div class="ttname"><a href="class_mesh.html#a44151c8da47eaee149acc4b3ba96249f">Mesh::GetIndices</a></div><div class="ttdeci">const std::vector&lt; unsigned int &gt; &amp; GetIndices()</div><div class="ttdef"><b>Definition</b> <a href="#l00052">Mesh.h:52</a></div></div>
+<div class="ttc" id="aclass_mesh_html_afe6a2f350f24e2f82d8dc728ab919aeb"><div class="ttname"><a href="class_mesh.html#afe6a2f350f24e2f82d8dc728ab919aeb">Mesh::GetVertices</a></div><div class="ttdeci">const std::vector&lt; VERTEX_3D &gt; &amp; GetVertices() const</div><div class="ttdef"><b>Definition</b> <a href="#l00046">Mesh.h:46</a></div></div>
 <div class="ttc" id="astruct_m_a_t_e_r_i_a_l_html"><div class="ttname"><a href="struct_m_a_t_e_r_i_a_l.html">MATERIAL</a></div><div class="ttdef"><b>Definition</b> <a href="#l00026">Mesh.h:27</a></div></div>
 <div class="ttc" id="astruct_m_a_t_e_r_i_a_l_html_a12bcf5d6891335fa8fa0bae336e245cb"><div class="ttname"><a href="struct_m_a_t_e_r_i_a_l.html#a12bcf5d6891335fa8fa0bae336e245cb">MATERIAL::ambient</a></div><div class="ttdeci">DirectX::SimpleMath::Color ambient</div><div class="ttdef"><b>Definition</b> <a href="#l00028">Mesh.h:28</a></div></div>
 <div class="ttc" id="astruct_m_a_t_e_r_i_a_l_html_a1b75e50a46d8f774c497f9fe0894bdca"><div class="ttname"><a href="struct_m_a_t_e_r_i_a_l.html#a1b75e50a46d8f774c497f9fe0894bdca">MATERIAL::diffuse</a></div><div class="ttdeci">DirectX::SimpleMath::Color diffuse</div><div class="ttdef"><b>Definition</b> <a href="#l00029">Mesh.h:29</a></div></div>

@@ -34,6 +34,7 @@ var NAVTREE =
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
         [ "Enumerations", "functions_enum.html", null ],
+        [ "Enumerator", "functions_eval.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
@@ -55,8 +56,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_application_8cpp.html",
-"class_camera_component.html#a57c484e23b21e1ef1704d831bab1ff65",
-"dir_db65b5098a6362856c634b4ad3868918.html"
+"_mapping_8h.html#a94b769a2899b14202ace87b550519a0dad20caec3b48a1eef164cb4ca81ba2587",
+"class_collider.html",
+"class_navigation_system.html#abbf1df68cfa351fcd3cacf13c9271a21",
+"functions_func_m.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

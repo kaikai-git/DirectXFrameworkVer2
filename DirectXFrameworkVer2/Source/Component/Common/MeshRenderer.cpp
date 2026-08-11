@@ -27,6 +27,10 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
+	if (!mDrawMesh)
+	{
+		return;
+	}
 	// Transform コンポーネントを取得
 	Transform* transform = mOwner->GetComponent<Transform>();
 
@@ -161,14 +165,13 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 }
 
-
-
 void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("ModelPass"))
 	{
 		currentModelKey = compJson["ModelPass"];
 		currentTexKey = compJson["TexPass"];
+		mDrawMesh = compJson.value("DrawMesh", true);
 
 		SetModel(currentModelKey,currentTexKey);								//スプライトをセット
 	}
@@ -178,6 +181,7 @@ nlohmann::json MeshRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+	compJson["DrawMesh"] = mDrawMesh;
 
 	compJson["ModelPass"] = currentModelKey;
 	compJson["TexPass"] = currentTexKey;
@@ -185,13 +189,12 @@ nlohmann::json MeshRenderer::SaveComponent()
 	return compJson;
 }
 
-//void MeshRenderer::SetTexture()
-//{
-//
-//}
-
 void MeshRenderer::DebugComponent()
 {
+	ImGui::Checkbox(
+		"Draw Input Geometry",
+		&mDrawMesh);
+
 	// モデル選択
 	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
 	{
@@ -206,19 +209,4 @@ void MeshRenderer::DebugComponent()
 		}
 		ImGui::EndCombo();
 	}
-
-	// テクスチャ選択
-	//if (ImGui::BeginCombo("Texture All", currentTexKey.c_str()))
-	//{
-	//	for (auto const& [key, path] : modelTexMap)
-	//	{
-	//		bool isSelected = (currentTexKey == key);
-	//		if (ImGui::Selectable(key.c_str(), isSelected))
-	//		{
-	//			//SetTexture(key); // テクスチャだけ変える
-	//		}
-	//		if (isSelected) ImGui::SetItemDefaultFocus();
-	//	}
-	//	ImGui::EndCombo();
-	//}
 }

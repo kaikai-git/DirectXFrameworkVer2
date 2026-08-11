@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_assimp_perse_
 </div><!--header-->
 <div class="contents">
 <a href="_assimp_perse_8cpp.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#include &quot;<a class="code" href="_assimp_perse_8h.html">AssimpPerse.h</a>&quot;</span></div>
-<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include &quot;<a class="code" href="_asset_path_8h.html">AssetPath.h</a>&quot;</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#include &quot;<a class="code" href="_asset_registry_8h.html">Asset/AssetRegistry.h</a>&quot;</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &lt;iostream&gt;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;cassert&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#pragma comment (lib,&quot;assimp-vc143-mtd.lib&quot;)    </span><span class="comment">//ライブラリをリンク</span></div>
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_assimp_perse_
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>            std::unique_ptr&lt;Texture&gt;texture;</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>            texture = std::make_unique&lt;Texture&gt;();</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>            <span class="keywordflow">if</span> (texture-&gt;Load(<a class="code hl_variable" href="_asset_path_8h.html#a8a4e15fa9721ce4a0c61657970564b29">spriteMap</a>[<span class="stringliteral">&quot;Error&quot;</span>]))<span class="comment">//エラー用の画像をロード</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>            <span class="keywordflow">if</span> (texture-&gt;Load(<a class="code hl_function" href="class_asset_registry.html#a92099645c9e2ca14845b301fb5a1eaee">AssetRegistry::GetInstance</a>().GetSpritePath(<span class="stringliteral">&quot;error&quot;</span>)))<span class="comment">//エラー用の画像をロード</span></div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>            {</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>                <span class="keywordflow">if</span> (!mTextures[m])mTextures[m] = std::make_unique&lt;Texture::TextureType&gt;();</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>                mTextures[m]-&gt;diffuse = std::move(texture);</div>
@@ -341,174 +341,175 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_assimp_perse_
 <div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    (</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>        fileName.c_str(),</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>        aiProcess_ConvertToLeftHanded | <span class="comment">//左手座標系に変換する</span></div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        aiProcess_Triangulate           <span class="comment">//三角形化する</span></div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    );</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordflow">if</span> (pScene == <span class="keyword">nullptr</span>)</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    {</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;load error&quot;</span> &lt;&lt; fileName.c_str() &lt;&lt; importer.GetErrorString() &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    }</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    assert(pScene != <span class="keyword">nullptr</span>);  <span class="comment">//nullptrなら強制終了</span></div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span> </div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="comment">//マテリアル情報取得</span></div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <a class="code hl_function" href="class_assimp_perse.html#aa8c2053cc0626a23916cca2f3bf4f1eb">GetMaterialData</a>(pScene, texureDirectory);</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="comment">//メッシュ数分ループ（マテリアルごとにメッシュを分割するように指定）</span></div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    mVertices.resize(pScene-&gt;mNumMeshes);</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; pScene-&gt;mNumMeshes; m++)</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    {</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        aiMesh* mesh = pScene-&gt;mMeshes[m];</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span> </div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>        <span class="comment">//メッシュ名取得</span></div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        std::string meshName = std::string(mesh-&gt;mName.C_Str());</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        <span class="comment">//頂点数分ループ</span></div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> vidx = 0; vidx &lt; mesh-&gt;mNumVertices; vidx++)</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        {</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>            <span class="comment">//頂点データ</span></div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            <a class="code hl_struct" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html">VERTEX</a> v{};</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a7af65603b29b0d1e70593f3e0b34e9b5">meshName</a> = meshName;  <span class="comment">//メッシュ名セット</span></div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span> </div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>            <span class="comment">//座標</span></div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a6360fc4775e957a78bdecb059a4ffe20">pos</a> = mesh-&gt;mVertices[vidx];</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span> </div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>            <span class="comment">//この頂点が使用しているマテリアルのインデックス番号（メッシュ内の）を使用してマテリアル名をセット</span></div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a46aa3d184240e4a480ed17006494ca4b">materialIndex</a> = mesh-&gt;mMaterialIndex;</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a19450e9c9f0fc5b7f41f8bfbee5d016b">mtrlName</a> = mMaterials[mesh-&gt;mMaterialIndex].mtrlName;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span> </div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>            <span class="comment">//法線あり?</span></div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            <span class="keywordflow">if</span> (mesh-&gt;HasNormals())</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>            {</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a30faf633ced3f4af75a6baba774ea30d">normal</a> = mesh-&gt;mNormals[vidx];</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>            }</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>            <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            {</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a30faf633ced3f4af75a6baba774ea30d">normal</a> = aiVector3D(0.0f, 0.0f, 0.0f);</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>            }</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span> </div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>            <span class="comment">//頂点カラー？(〇番目）</span></div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>            <span class="keywordflow">if</span> (mesh-&gt;HasVertexColors(0))</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>            {</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a0b433975fbdf8b2abd30a3efd29c0952">color</a> = mesh-&gt;mColors[0][vidx];</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>            }</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>            <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>            {</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a0b433975fbdf8b2abd30a3efd29c0952">color</a> = aiColor4D(1.0f, 1.0f, 1.0f, 1.0f);</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>            }</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>            <span class="comment">//テクスチャあり?(〇番目）</span></div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>            <span class="keywordflow">if</span> (mesh-&gt;HasTextureCoords(0))</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>            {</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a5128fd48e7f44ef08b4573de2d58735b">texcoord</a> = mesh-&gt;mTextureCoords[0][vidx];</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>            }</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>            <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>            {</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a5128fd48e7f44ef08b4573de2d58735b">texcoord</a> = aiVector3D(0.0f, 0.0f, 0.0f);</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>            }</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span> </div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>            <span class="comment">//頂点データを追加</span></div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>            mVertices[m].push_back(v);</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        }</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    }</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span> </div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    <span class="comment">//メッシュ数分ルーㇷ゚</span></div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    <span class="comment">//インデックスデータ作成</span></div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    mIndices.resize(pScene-&gt;mNumMeshes);</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span> </div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; pScene-&gt;mNumMeshes; m++)</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    {</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        aiMesh* mesh = pScene-&gt;mMeshes[m];</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span> </div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        <span class="comment">//メッシュ名取得</span></div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>        std::string meshName = std::string(mesh-&gt;mName.C_Str());</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span> </div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        <span class="comment">//インデックス数分ループ</span></div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> fidx = 0; fidx &lt; mesh-&gt;mNumFaces; fidx++)</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        {</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>            aiFace face = mesh-&gt;mFaces[fidx];</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>            assert(face.mNumIndices == 3);  <span class="comment">//3角形のみ対応</span></div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>            <span class="comment">//インデックスデータを追加</span></div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> i = 0; i &lt; face.mNumIndices; i++)</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>            {</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                mIndices[m].push_back(face.mIndices[i]);</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>            }</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        }</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    }</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="comment">//サブセット情報を生成</span></div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    mSubsets.resize(pScene-&gt;mNumMeshes);</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; mSubsets.size(); m++)</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    {</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>        mSubsets[m].indexNum    = (<span class="keywordtype">unsigned</span> int)mIndices[m].size();</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        mSubsets[m].vertexNum   = (<span class="keywordtype">unsigned</span> int)mVertices[m].size();</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        mSubsets[m].vertexBase  = 0;</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        mSubsets[m].indexBase   = 0;</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        mSubsets[m].meshName = mVertices[m][0].meshName;</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        mSubsets[m].mtrlName = mVertices[m][0].mtrlName;</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        mSubsets[m].materialIndex = mVertices[m][0].materialIndex;</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>    }</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span> </div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    <span class="comment">//サブセット情報を相対的なものにする</span></div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="keywordtype">int</span> currentVertexOffset = 0;</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordtype">int</span> currentIndexOffset = 0;</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span> </div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> m = 0; m &lt; mSubsets.size(); m++)</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    {</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>        mSubsets[m].vertexBase = currentVertexOffset;</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        mSubsets[m].indexBase = currentIndexOffset;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span> </div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        <span class="comment">//次のメッシュのために、自分の個数を足す。</span></div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        currentVertexOffset += mSubsets[m].vertexNum;</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        currentIndexOffset += mSubsets[m].indexNum;</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    }</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    </div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>}</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        aiProcess_Triangulate |         <span class="comment">//三角形化する</span></div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        aiProcess_PreTransformVertices  <span class="comment">// StaticMeshとして扱うため、FBXのノード階層にある位置・回転・スケールを各メッシュの頂点へ焼き込む</span></div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    );</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span> </div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keywordflow">if</span> (pScene == <span class="keyword">nullptr</span>)</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    {</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        std::cout &lt;&lt; <span class="stringliteral">&quot;load error&quot;</span> &lt;&lt; fileName.c_str() &lt;&lt; importer.GetErrorString() &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    }</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    assert(pScene != <span class="keyword">nullptr</span>);  <span class="comment">//nullptrなら強制終了</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="comment">//マテリアル情報取得</span></div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <a class="code hl_function" href="class_assimp_perse.html#aa8c2053cc0626a23916cca2f3bf4f1eb">GetMaterialData</a>(pScene, texureDirectory);</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    <span class="comment">//メッシュ数分ループ（マテリアルごとにメッシュを分割するように指定）</span></div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    mVertices.resize(pScene-&gt;mNumMeshes);</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; pScene-&gt;mNumMeshes; m++)</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    {</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        aiMesh* mesh = pScene-&gt;mMeshes[m];</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        <span class="comment">//メッシュ名取得</span></div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        std::string meshName = std::string(mesh-&gt;mName.C_Str());</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span> </div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="comment">//頂点数分ループ</span></div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> vidx = 0; vidx &lt; mesh-&gt;mNumVertices; vidx++)</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        {</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            <span class="comment">//頂点データ</span></div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            <a class="code hl_struct" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html">VERTEX</a> v{};</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a7af65603b29b0d1e70593f3e0b34e9b5">meshName</a> = meshName;  <span class="comment">//メッシュ名セット</span></div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>            <span class="comment">//座標</span></div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a6360fc4775e957a78bdecb059a4ffe20">pos</a> = mesh-&gt;mVertices[vidx];</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>            <span class="comment">//この頂点が使用しているマテリアルのインデックス番号（メッシュ内の）を使用してマテリアル名をセット</span></div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a46aa3d184240e4a480ed17006494ca4b">materialIndex</a> = mesh-&gt;mMaterialIndex;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span> </div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>            v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a19450e9c9f0fc5b7f41f8bfbee5d016b">mtrlName</a> = mMaterials[mesh-&gt;mMaterialIndex].mtrlName;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            <span class="comment">//法線あり?</span></div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>            <span class="keywordflow">if</span> (mesh-&gt;HasNormals())</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>            {</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a30faf633ced3f4af75a6baba774ea30d">normal</a> = mesh-&gt;mNormals[vidx];</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>            }</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            {</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a30faf633ced3f4af75a6baba774ea30d">normal</a> = aiVector3D(0.0f, 0.0f, 0.0f);</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>            }</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span> </div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>            <span class="comment">//頂点カラー？(〇番目）</span></div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>            <span class="keywordflow">if</span> (mesh-&gt;HasVertexColors(0))</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>            {</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a0b433975fbdf8b2abd30a3efd29c0952">color</a> = mesh-&gt;mColors[0][vidx];</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>            }</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>            <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>            {</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a0b433975fbdf8b2abd30a3efd29c0952">color</a> = aiColor4D(1.0f, 1.0f, 1.0f, 1.0f);</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>            }</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span> </div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>            <span class="comment">//テクスチャあり?(〇番目）</span></div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>            <span class="keywordflow">if</span> (mesh-&gt;HasTextureCoords(0))</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>            {</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a5128fd48e7f44ef08b4573de2d58735b">texcoord</a> = mesh-&gt;mTextureCoords[0][vidx];</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>            }</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>            <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>            {</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>                v.<a class="code hl_variable" href="struct_assimp_perse_1_1_v_e_r_t_e_x.html#a5128fd48e7f44ef08b4573de2d58735b">texcoord</a> = aiVector3D(0.0f, 0.0f, 0.0f);</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>            }</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span> </div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>            <span class="comment">//頂点データを追加</span></div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>            mVertices[m].push_back(v);</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        }</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    }</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span> </div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    <span class="comment">//メッシュ数分ルーㇷ゚</span></div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    <span class="comment">//インデックスデータ作成</span></div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    mIndices.resize(pScene-&gt;mNumMeshes);</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; pScene-&gt;mNumMeshes; m++)</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    {</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        aiMesh* mesh = pScene-&gt;mMeshes[m];</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span> </div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>        <span class="comment">//メッシュ名取得</span></div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        std::string meshName = std::string(mesh-&gt;mName.C_Str());</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span> </div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        <span class="comment">//インデックス数分ループ</span></div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> fidx = 0; fidx &lt; mesh-&gt;mNumFaces; fidx++)</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        {</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>            aiFace face = mesh-&gt;mFaces[fidx];</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span> </div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>            assert(face.mNumIndices == 3);  <span class="comment">//3角形のみ対応</span></div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span> </div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            <span class="comment">//インデックスデータを追加</span></div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> i = 0; i &lt; face.mNumIndices; i++)</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>            {</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                mIndices[m].push_back(face.mIndices[i]);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>            }</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        }</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    }</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span> </div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    <span class="comment">//サブセット情報を生成</span></div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    mSubsets.resize(pScene-&gt;mNumMeshes);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> m = 0; m &lt; mSubsets.size(); m++)</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    {</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        mSubsets[m].indexNum    = (<span class="keywordtype">unsigned</span> int)mIndices[m].size();</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        mSubsets[m].vertexNum   = (<span class="keywordtype">unsigned</span> int)mVertices[m].size();</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        mSubsets[m].vertexBase  = 0;</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        mSubsets[m].indexBase   = 0;</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        mSubsets[m].meshName = mVertices[m][0].meshName;</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>        mSubsets[m].mtrlName = mVertices[m][0].mtrlName;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>        mSubsets[m].materialIndex = mVertices[m][0].materialIndex;</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    }</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span> </div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="comment">//サブセット情報を相対的なものにする</span></div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordtype">int</span> currentVertexOffset = 0;</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    <span class="keywordtype">int</span> currentIndexOffset = 0;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span> </div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> m = 0; m &lt; mSubsets.size(); m++)</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    {</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        mSubsets[m].vertexBase = currentVertexOffset;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        mSubsets[m].indexBase = currentIndexOffset;</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span> </div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        <span class="comment">//次のメッシュのために、自分の個数を足す。</span></div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        currentVertexOffset += mSubsets[m].vertexNum;</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>        currentIndexOffset += mSubsets[m].indexNum;</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    }</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    </div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>}</div>
 </div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span> </div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span><span class="comment">//サブセット情報</span></div>
-<div class="foldopen" id="foldopen00347" data-start="{" data-end="}">
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">  347</a></span>std::vector&lt;AssimpPerse::SUBSET&gt; <a class="code hl_function" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a>()</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>{</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    <span class="keywordflow">return</span> mSubsets;</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>}</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span> </div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span><span class="comment">//サブセット情報</span></div>
+<div class="foldopen" id="foldopen00348" data-start="{" data-end="}">
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">  348</a></span>std::vector&lt;AssimpPerse::SUBSET&gt; <a class="code hl_function" href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a>()</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>{</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>    <span class="keywordflow">return</span> mSubsets;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>}</div>
 </div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span> </div>
-<div class="foldopen" id="foldopen00352" data-start="{" data-end="}">
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">  352</a></span>std::vector&lt;std::vector&lt;AssimpPerse::VERTEX&gt;&gt; <a class="code hl_function" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a>()</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>{</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    <span class="keywordflow">return</span> mVertices;</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>}</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span> </div>
+<div class="foldopen" id="foldopen00353" data-start="{" data-end="}">
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">  353</a></span>std::vector&lt;std::vector&lt;AssimpPerse::VERTEX&gt;&gt; <a class="code hl_function" href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a>()</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>{</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <span class="keywordflow">return</span> mVertices;</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>}</div>
 </div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span> </div>
-<div class="foldopen" id="foldopen00357" data-start="{" data-end="}">
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">  357</a></span>std::vector&lt;std::vector&lt;unsigned int&gt;&gt; <a class="code hl_function" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a>()</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>{</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    <span class="keywordflow">return</span> mIndices;</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>}</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span> </div>
+<div class="foldopen" id="foldopen00358" data-start="{" data-end="}">
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">  358</a></span>std::vector&lt;std::vector&lt;unsigned int&gt;&gt; <a class="code hl_function" href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a>()</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>{</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    <span class="keywordflow">return</span> mIndices;</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>}</div>
 </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span> </div>
-<div class="foldopen" id="foldopen00362" data-start="{" data-end="}">
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">  362</a></span>std::vector&lt;AssimpPerse::MATERIAL&gt; <a class="code hl_function" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a>()</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>{</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keywordflow">return</span> mMaterials;</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>        </div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>        ; <span class="comment">// マテリアル</span></div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>}</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span> </div>
+<div class="foldopen" id="foldopen00363" data-start="{" data-end="}">
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno"><a class="line" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">  363</a></span>std::vector&lt;AssimpPerse::MATERIAL&gt; <a class="code hl_function" href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a>()</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>{</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    <span class="keywordflow">return</span> mMaterials;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>        </div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        ; <span class="comment">// マテリアル</span></div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>}</div>
 </div>
-<div class="ttc" id="a_asset_path_8h_html"><div class="ttname"><a href="_asset_path_8h.html">AssetPath.h</a></div></div>
-<div class="ttc" id="a_asset_path_8h_html_a8a4e15fa9721ce4a0c61657970564b29"><div class="ttname"><a href="_asset_path_8h.html#a8a4e15fa9721ce4a0c61657970564b29">spriteMap</a></div><div class="ttdeci">std::map&lt; std::string, std::string &gt; spriteMap</div><div class="ttdef"><b>Definition</b> <a href="_asset_path_8h_source.html#l00022">AssetPath.h:23</a></div></div>
+<div class="ttc" id="a_asset_registry_8h_html"><div class="ttname"><a href="_asset_registry_8h.html">AssetRegistry.h</a></div></div>
 <div class="ttc" id="a_assimp_perse_8h_html"><div class="ttname"><a href="_assimp_perse_8h.html">AssimpPerse.h</a></div></div>
-<div class="ttc" id="aclass_assimp_perse_html_a014668ab54f1928c656dccf638629b5d"><div class="ttname"><a href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a></div><div class="ttdeci">static std::vector&lt; std::vector&lt; VERTEX &gt; &gt; GetVertices()</div><div class="ttdef"><b>Definition</b> <a href="#l00352">AssimpPerse.cpp:352</a></div></div>
+<div class="ttc" id="aclass_asset_registry_html_a92099645c9e2ca14845b301fb5a1eaee"><div class="ttname"><a href="class_asset_registry.html#a92099645c9e2ca14845b301fb5a1eaee">AssetRegistry::GetInstance</a></div><div class="ttdeci">static AssetRegistry &amp; GetInstance()</div><div class="ttdef"><b>Definition</b> <a href="_asset_registry_8cpp_source.html#l00006">AssetRegistry.cpp:6</a></div></div>
+<div class="ttc" id="aclass_assimp_perse_html_a014668ab54f1928c656dccf638629b5d"><div class="ttname"><a href="class_assimp_perse.html#a014668ab54f1928c656dccf638629b5d">AssimpPerse::GetVertices</a></div><div class="ttdeci">static std::vector&lt; std::vector&lt; VERTEX &gt; &gt; GetVertices()</div><div class="ttdef"><b>Definition</b> <a href="#l00353">AssimpPerse.cpp:353</a></div></div>
 <div class="ttc" id="aclass_assimp_perse_html_a1335797ddc562d985275a90d7c6dc3ac"><div class="ttname"><a href="class_assimp_perse.html#a1335797ddc562d985275a90d7c6dc3ac">AssimpPerse::GetTextures</a></div><div class="ttdeci">static const std::vector&lt; std::shared_ptr&lt; Texture::TextureType &gt; &gt; &amp; GetTextures()</div><div class="ttdef"><b>Definition</b> <a href="#l00014">AssimpPerse.cpp:14</a></div></div>
 <div class="ttc" id="aclass_assimp_perse_html_a1babe27e15f76188c2cfa6ebabdc628e"><div class="ttname"><a href="class_assimp_perse.html#a1babe27e15f76188c2cfa6ebabdc628e">AssimpPerse::GetModelData</a></div><div class="ttdeci">static void GetModelData(std::string fileName, std::string texureDirectory)</div><div class="ttdef"><b>Definition</b> <a href="#l00201">AssimpPerse.cpp:201</a></div></div>
-<div class="ttc" id="aclass_assimp_perse_html_a50cf42c61e28ffcfd30d90764560c00b"><div class="ttname"><a href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a></div><div class="ttdeci">static std::vector&lt; std::vector&lt; unsigned int &gt; &gt; GetIndices()</div><div class="ttdef"><b>Definition</b> <a href="#l00357">AssimpPerse.cpp:357</a></div></div>
+<div class="ttc" id="aclass_assimp_perse_html_a50cf42c61e28ffcfd30d90764560c00b"><div class="ttname"><a href="class_assimp_perse.html#a50cf42c61e28ffcfd30d90764560c00b">AssimpPerse::GetIndices</a></div><div class="ttdeci">static std::vector&lt; std::vector&lt; unsigned int &gt; &gt; GetIndices()</div><div class="ttdef"><b>Definition</b> <a href="#l00358">AssimpPerse.cpp:358</a></div></div>
 <div class="ttc" id="aclass_assimp_perse_html_aa8c2053cc0626a23916cca2f3bf4f1eb"><div class="ttname"><a href="class_assimp_perse.html#aa8c2053cc0626a23916cca2f3bf4f1eb">AssimpPerse::GetMaterialData</a></div><div class="ttdeci">static void GetMaterialData(const aiScene *pScene, std::string textureDirectory)</div><div class="ttdef"><b>Definition</b> <a href="#l00020">AssimpPerse.cpp:20</a></div></div>
-<div class="ttc" id="aclass_assimp_perse_html_ad28994b75539bb71e2b37b06bb147d00"><div class="ttname"><a href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a></div><div class="ttdeci">static std::vector&lt; SUBSET &gt; GetSubsets()</div><div class="ttdef"><b>Definition</b> <a href="#l00347">AssimpPerse.cpp:347</a></div></div>
-<div class="ttc" id="aclass_assimp_perse_html_adc4c3395fc22c0f1f9ae5bcc698807ca"><div class="ttname"><a href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a></div><div class="ttdeci">static std::vector&lt; MATERIAL &gt; GetMaterials()</div><div class="ttdef"><b>Definition</b> <a href="#l00362">AssimpPerse.cpp:362</a></div></div>
+<div class="ttc" id="aclass_assimp_perse_html_ad28994b75539bb71e2b37b06bb147d00"><div class="ttname"><a href="class_assimp_perse.html#ad28994b75539bb71e2b37b06bb147d00">AssimpPerse::GetSubsets</a></div><div class="ttdeci">static std::vector&lt; SUBSET &gt; GetSubsets()</div><div class="ttdef"><b>Definition</b> <a href="#l00348">AssimpPerse.cpp:348</a></div></div>
+<div class="ttc" id="aclass_assimp_perse_html_adc4c3395fc22c0f1f9ae5bcc698807ca"><div class="ttname"><a href="class_assimp_perse.html#adc4c3395fc22c0f1f9ae5bcc698807ca">AssimpPerse::GetMaterials</a></div><div class="ttdeci">static std::vector&lt; MATERIAL &gt; GetMaterials()</div><div class="ttdef"><b>Definition</b> <a href="#l00363">AssimpPerse.cpp:363</a></div></div>
 <div class="ttc" id="astruct_assimp_perse_1_1_m_a_t_e_r_i_a_l_html"><div class="ttname"><a href="struct_assimp_perse_1_1_m_a_t_e_r_i_a_l.html">AssimpPerse::MATERIAL</a></div><div class="ttdef"><b>Definition</b> <a href="_assimp_perse_8h_source.html#l00038">AssimpPerse.h:39</a></div></div>
 <div class="ttc" id="astruct_assimp_perse_1_1_m_a_t_e_r_i_a_l_html_a131ff657ef18060c1399dbe201fb031a"><div class="ttname"><a href="struct_assimp_perse_1_1_m_a_t_e_r_i_a_l.html#a131ff657ef18060c1399dbe201fb031a">AssimpPerse::MATERIAL::diffuse</a></div><div class="ttdeci">aiColor4D diffuse</div><div class="ttdef"><b>Definition</b> <a href="_assimp_perse_8h_source.html#l00042">AssimpPerse.h:42</a></div></div>
 <div class="ttc" id="astruct_assimp_perse_1_1_m_a_t_e_r_i_a_l_html_a247e8a465bf4629a461c3b5e0337107e"><div class="ttname"><a href="struct_assimp_perse_1_1_m_a_t_e_r_i_a_l.html#a247e8a465bf4629a461c3b5e0337107e">AssimpPerse::MATERIAL::shininess</a></div><div class="ttdeci">float shininess</div><div class="ttdef"><b>Definition</b> <a href="_assimp_perse_8h_source.html#l00045">AssimpPerse.h:45</a></div></div>

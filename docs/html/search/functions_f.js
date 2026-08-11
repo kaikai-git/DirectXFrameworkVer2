@@ -1,11 +1,17 @@
 var searchData=
 [
-  ['tagtostring_0',['TagToString',['../_tag_8h.html#af0ba61592c744d2eb3f404d68883bf07',1,'Tag.h']]],
-  ['testcomponent_1',['TestComponent',['../class_test_component.html#aba6c31068774dfe012850531c83be635',1,'TestComponent']]],
-  ['testobject_2',['TestObject',['../class_test_object.html#a3d0036f18982129567596b06d72087b6',1,'TestObject']]],
-  ['testobject2_3',['TestObject2',['../class_test_object2.html#a10d5fd2142357e7b230e587106327e1c',1,'TestObject2']]],
-  ['testscene_4',['TestScene',['../class_test_scene.html#a04fd916e8e52cd1335fc05e2ebf1c8df',1,'TestScene']]],
-  ['testscene2_5',['TestScene2',['../class_test_scene2.html#ad87f8d50d09b628250c44d76d6ea55bb',1,'TestScene2']]],
-  ['texture_6',['Texture',['../class_texture.html#a6c275e3f186675ff6ed73ccf970e552f',1,'Texture']]],
-  ['transform_7',['Transform',['../class_transform.html#a15a1a777fd473fd6fd0ced618ec581f5',1,'Transform']]]
+  ['recorddrawtime_0',['RecordDrawTime',['../class_debugger.html#a4f628b735eff9c96023b33da06e53f58',1,'Debugger']]],
+  ['recordframestart_1',['RecordFrameStart',['../class_debugger.html#a8d6acdfdbb76ddf59165326aed312562',1,'Debugger']]],
+  ['recordupdatetime_2',['RecordUpdateTime',['../class_debugger.html#a2ab77cc670978d49f8a03cd8a39bda88',1,'Debugger']]],
+  ['release_3',['Release',['../class_debug_input.html#a80cbe5a0a0ea3843a0f6a3a06fe603be',1,'DebugInput']]],
+  ['released_4',['Released',['../class_input_action.html#a12f85833788b979cda1f6d13b87431ca',1,'InputAction']]],
+  ['removecomponent_5',['RemoveComponent',['../class_game_object.html#ac223c71609a29acc1a80746365b11402',1,'GameObject']]],
+  ['requestchangescene_6',['RequestChangeScene',['../class_scene_manager.html#af621135735298267cf8094f3c06c43b3',1,'SceneManager']]],
+  ['requestseparaterlayer_7',['RequestSeparaterLayer',['../class_scene.html#a1ad64b73e8890a6cdebf9f43fef05707',1,'Scene']]],
+  ['requestsquat_8',['RequestSquat',['../class_player_mover.html#ad24a082caaed6590ae1ded8b5e0d25bb',1,'PlayerMover']]],
+  ['resizewindow_9',['ResizeWindow',['../class_renderer.html#a8a0917d070832a2a933a463711c7f9ca',1,'Renderer']]],
+  ['resolveparent_10',['ResolveParent',['../class_transform.html#a7001b1be43bc33edf884994497e51601',1,'Transform']]],
+  ['resumebgm_11',['ResumeBGM',['../class_sound_manager.html#a823e79d4d3f6dcaf40be841fd2f8d64d',1,'SoundManager::ResumeBGM()'],['../class_x_audio2_backend.html#aa40d489f3417668722b086775be774d1',1,'XAudio2Backend::ResumeBGM()']]],
+  ['resumese_12',['ResumeSE',['../class_sound_manager.html#ae40fac6414d1da9889e8f0de2d12857e',1,'SoundManager::ResumeSE()'],['../class_x_audio2_backend.html#aad629bca4c9cacc23ec15613ebcd7493',1,'XAudio2Backend::ResumeSE()']]],
+  ['run_13',['Run',['../class_application.html#aaf09cd6cb412086dc039e28cdb059f0d',1,'Application']]]
 ];

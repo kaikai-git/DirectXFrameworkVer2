@@ -1,0 +1,5 @@
+<map id="PlayerMover" name="PlayerMover">
+<area shape="rect" id="Node000001" title="プレイヤーの移動を扱うクラス" alt="" coords="12,496,241,827"/>
+<area shape="rect" id="Node000002" href="$class_component.html" title=" " alt="" coords="5,5,248,448"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,460,129,497,124,496,126,466"/>
+</map>

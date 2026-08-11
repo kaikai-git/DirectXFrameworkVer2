@@ -1,5 +1,5 @@
 <map id="Component" name="Component">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,648,248,1219"/>
-<area shape="rect" id="Node000002" href="$class_game_object.html" title=" " alt="" coords="15,5,239,576"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,573,129,632,124,631,127,579"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,632,248,1053"/>
+<area shape="rect" id="Node000002" href="$class_game_object.html" title=" " alt="" coords="15,5,239,560"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="127,557,129,615,124,615,126,562"/>
 </map>

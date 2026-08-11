@@ -82,9 +82,26 @@ void Transform::SetLocalScale(float x, float y, float z)
 	localScale.z = z;
 }
 
-void Transform::SetWorldPosition()
+Vector3 Transform::GetWorldPosition()
+{
+	const Matrix& matrix = GetWorldMatrix();
+
+	return Vector3(matrix._41, matrix._42, matrix._43);
+}
+
+void Transform::SetWorldPosition(const Vector3& position)
 {
 
+	if (!parent)
+	{
+		SetLocalPosition(position);
+		return;
+	}
+
+	// ワールド座標を親のローカル空間へ変換する
+	const Matrix inverseParentMatrix =parent->GetWorldMatrix().Invert();
+	const Vector3 local = Vector3::Transform(position,inverseParentMatrix);
+	SetLocalPosition(local);
 }
 
 /// <summary>
@@ -172,6 +189,22 @@ bool Transform::SearchParent(Transform* _parent)
 
 }
 
+/**
+ * @brief ターゲットを注視するように回転を設定
+ *
+ * @param target 注視する方向
+ */
+void Transform::LookAt(const Vector3& target)
+{
+	Vector3 direction = (target - localPosition);
+
+	Matrix lookAt = Matrix::CreateLookAt(localPosition, target, Vector3::Up);
+	// ビュー変換行列を反転してワールド変換行列にして回転成分を得る
+	Quaternion r = Quaternion::CreateFromRotationMatrix(lookAt.Invert());
+	localRotation = r;
+}
+
+
 /// <summary>
 /// 行列をSRTに分解
 /// </summary>
@@ -250,7 +283,10 @@ void Transform::ResolveParent()
 	if (!parentObj)return;
 
 	Transform* parentT = parentObj->GetComponent<Transform>();
-	SetParent(parentT,true);
+
+	// JSONに保存されているPosition/Rotation/Scaleはローカル値なので、
+	// ロード時の親子関係復元ではワールド座標維持の再計算を行わない。
+	SetParent(parentT, false);
 }
 
 /// <summary>

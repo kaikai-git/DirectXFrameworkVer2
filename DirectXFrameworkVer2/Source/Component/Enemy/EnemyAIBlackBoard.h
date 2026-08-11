@@ -9,7 +9,7 @@ class EnemyAIBlackBoard
 public :
 	EnemyAIBlackBoard();
 	void Init();
-	GameObject* target = nullptr;
+	GameObject* player = nullptr;
 
 };
 

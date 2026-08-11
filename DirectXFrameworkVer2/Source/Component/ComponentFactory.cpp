@@ -5,12 +5,19 @@
 #include "SkeletalMeshRenderer.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
+#include "SceneCameraController.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "Player/PlayerMover.h"
 #include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
+#include "Enemy/EnemyVision.h"
+#include "NavMeshSurface.h"
+#include "NavMeshAgent.h"
+#include "PlayerColliderMarker.h"
+#include "EnemyHearing.h"
+
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -22,8 +29,17 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "SkeletalMeshRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SkeletalMeshRenderer>(); } },
     { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
     { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
+    { "SceneCameraController", [](GameObject* g) { return (Component*)g->AddComponent<SceneCameraController>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
+    { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
+
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
+    { "EnemyHearing",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyHearing>(); } },
+
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
+    { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
+    { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
+    { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
+
  };

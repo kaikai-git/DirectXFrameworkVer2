@@ -125,7 +125,7 @@ Collaboration diagram for VertexBuffer&lt; T &gt;:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_vertex_buffer__coll__graph.png" border="0" usemap="#a_vertex_buffer_3_01_t_01_4_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_vertex_buffer_3_01_t_01_4_coll__map" id="a_vertex_buffer_3_01_t_01_4_coll__map">
-<area shape="rect" title=" " alt="" coords="5,5,167,112"/>
+<area shape="rect" title=" " alt="" coords="5,5,167,149"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -133,11 +133,13 @@ Collaboration diagram for VertexBuffer&lt; T &gt;:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a33585f350baef4547f9359848dd28625" id="r_a33585f350baef4547f9359848dd28625"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33585f350baef4547f9359848dd28625">Create</a> (const std::vector&lt; T &gt; &amp;vertices)</td></tr>
 <tr class="memitem:a5cce227e623555879628165b9855c614" id="r_a5cce227e623555879628165b9855c614"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5cce227e623555879628165b9855c614">SetGPU</a> ()</td></tr>
+<tr class="memitem:a2fb3d61e532229938a94e843ba9ea339" id="r_a2fb3d61e532229938a94e843ba9ea339"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2fb3d61e532229938a94e843ba9ea339">Update</a> (const std::vector&lt; T &gt; &amp;vertices)</td></tr>
+<tr class="memdesc:a2fb3d61e532229938a94e843ba9ea339"><td class="mdescLeft">&#160;</td><td class="mdescRight">動的頂点バッファの内容を更新する  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
 class VertexBuffer&lt; T &gt;</div>
-<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00012">12</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00013">13</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a33585f350baef4547f9359848dd28625" name="a33585f350baef4547f9359848dd28625"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a33585f350baef4547f9359848dd28625">&#9670;&#160;</a></span>Create()</h2>
@@ -164,7 +166,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00018">18</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00019">19</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
 
 </div>
 </div>
@@ -193,7 +195,44 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00036">36</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00039">39</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
+
+</div>
+</div>
+<a id="a2fb3d61e532229938a94e843ba9ea339" name="a2fb3d61e532229938a94e843ba9ea339"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2fb3d61e532229938a94e843ba9ea339">&#9670;&#160;</a></span>Update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_vertex_buffer.html">VertexBuffer</a>&lt; T &gt;::Update </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>vertices</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>動的頂点バッファの内容を更新する </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">vertices</td><td>バッファへ転送する頂点配列 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="_vertex_buffer_8h_source.html#l00062">62</a> of file <a class="el" href="_vertex_buffer_8h_source.html">VertexBuffer.h</a>.</p>
 
 </div>
 </div>

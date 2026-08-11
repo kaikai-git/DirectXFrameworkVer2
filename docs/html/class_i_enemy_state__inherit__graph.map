@@ -1,0 +1,5 @@
+<map id="IEnemyState" name="IEnemyState">
+<area shape="rect" id="Node000001" title="エネミーのステートのインターフェイス" alt="" coords="16,5,192,171"/>
+<area shape="rect" id="Node000002" href="$class_chase_state.html" title="敵の追跡ステート" alt="" coords="5,219,202,384"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,183,106,219,101,218,103,188"/>
+</map>

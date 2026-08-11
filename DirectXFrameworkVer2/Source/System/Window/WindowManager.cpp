@@ -100,8 +100,9 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	//Imguiへの入力を検知
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
+	// Only forward messages expressed in the active ImGui window's coordinates.
+	if (Debugger::GetInstance().IsActiveWindow(hWnd) &&
+		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 
 	switch (uMsg)

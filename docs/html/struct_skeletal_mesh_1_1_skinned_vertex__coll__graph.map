@@ -1,0 +1,5 @@
+<map id="SkeletalMesh::SkinnedVertex" name="SkeletalMesh::SkinnedVertex">
+<area shape="rect" id="Node000001" title="バインドポーズの頂点とボーン影響情報" alt="" coords="5,275,187,429"/>
+<area shape="rect" id="Node000002" href="$struct_v_e_r_t_e_x__3_d.html" title=" " alt="" coords="24,5,169,203"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,200,99,258,94,258,95,205"/>
+</map>

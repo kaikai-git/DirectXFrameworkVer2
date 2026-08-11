@@ -1,5 +1,7 @@
 <map id="Mesh" name="Mesh">
-<area shape="rect" id="Node000001" title=" " alt="" coords="12,5,222,181"/>
-<area shape="rect" id="Node000002" href="$class_static_mesh.html" title=" " alt="" coords="5,229,228,512"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,194,119,230,114,229,116,199"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="130,5,332,213"/>
+<area shape="rect" id="Node000002" href="$class_skeletal_mesh.html" title="スケルタルモデルを管理するクラス" alt="" coords="5,261,220,693"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,225,185,262,180,261,193,230"/>
+<area shape="rect" id="Node000003" href="$class_static_mesh.html" title=" " alt="" coords="244,312,459,643"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="270,225,300,312,295,312,269,230"/>
 </map>

@@ -1,0 +1,155 @@
+﻿#include "SoundEventSystem.h"
+#include "SoundManager.h"
+#include "SoundDataBase.h"
+#include "SceneManager.h"
+#include "GameObject.h"
+#include "Transform.h"
+#include <algorithm>
+
+SoundEventSystem::SoundEventSystem()
+{
+	AddObserver(&mSoundVisualizer);
+}
+
+
+void SoundEventSystem::AddObserver(ISoundObserver* observer)
+{
+	if (!observer)
+	{
+		return;
+	}
+
+	mObservers.emplace_back(observer);
+}
+
+
+void SoundEventSystem::RemoveObserver(ISoundObserver* observer)
+{
+	if (!observer)
+	{
+		return;
+	}
+
+	if (std::find(mObservers.begin(), mObservers.end(), observer)
+		!= mObservers.end())
+	{
+		return;
+	}
+
+	mObservers.emplace_back(observer);
+}
+
+void SoundEventSystem::Emit(const SoundEvent& soundEvent)
+{
+	if (soundEvent.seLabel == SE_LABEL::MAX)
+	{
+		return;
+	}
+
+	//seLabelに対応するデータベース設定を取得
+	const SoundDefinition& definition =
+		SoundDataBase::GetInstance().GetDefinition(soundEvent.seLabel);
+
+	//引数を直接変更せず、データベース設定を適用した解決済みイベントを作成
+	SoundEvent resolvedEvent = soundEvent;
+	resolvedEvent.volume = std::clamp(soundEvent.volume * definition.baseVolume, 0.0f, 1.0f);
+	resolvedEvent.affectsGameplay = definition.affectsGameplay;
+	resolvedEvent.maxDistance = definition.affectsGameplay
+		? (std::max)(definition.maxDistance, 0.0f)
+		: 0.0f;
+	resolvedEvent.type = definition.eventType;
+
+	mSoundEvents.emplace_back(resolvedEvent);
+
+	//ゲームに影響しない(UI等の)音なら、NPCやデバッグ表示への通知は行わない
+	if (!resolvedEvent.affectsGameplay)
+	{
+		return;
+	}
+
+	for (ISoundObserver* observer : mObservers)
+	{
+		if (observer)
+		{
+			observer->OnSoundEmitted(resolvedEvent);
+		}
+	}
+
+}
+
+void SoundEventSystem::Update(float deltaTime)
+{
+	Transform* listenerTransform = nullptr;
+
+	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
+	{
+		if (GameObject* player = scene->FindGameObject("Player"))
+		{
+			listenerTransform = player->GetComponent<Transform>();
+		}
+	}
+
+	for (const SoundEvent& soundEvent : mSoundEvents)
+	{
+		if (soundEvent.seLabel != SE_LABEL::MAX)
+		{
+			float playbackVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);
+
+			if (listenerTransform && soundEvent.affectsGameplay)
+			{
+				playbackVolume = CalculateAttenuatedVolume(
+					soundEvent,
+					listenerTransform->GetWorldPosition());
+			}
+
+			if (playbackVolume > 0.0001f)
+			{
+				SoundManager::GetInstance().PlaySE(
+					soundEvent.seLabel,
+					playbackVolume);
+			}
+		}
+	}
+	mSoundVisualizer.Update(deltaTime);
+	SoundManager::GetInstance().Update();
+
+	
+	mSoundEvents.clear();
+}
+
+
+//距離減衰を行うクラス。別のクラスにあとから映す
+float SoundEventSystem::CalculateAttenuatedVolume(
+	const SoundEvent& soundEvent,
+	const DirectX::SimpleMath::Vector3& listenerPosition) const
+{
+	const float baseVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);
+
+	// maxDistanceが0以下のイベントは距離減衰を使用しない。
+	if (soundEvent.maxDistance <= 0.0f)
+	{
+		return baseVolume;
+	}
+
+	const float distance =
+		(listenerPosition - soundEvent.position).Length();
+
+	if (distance >= soundEvent.maxDistance)
+	{
+		return 0.0f;
+	}
+
+	const float normalizedDistance = std::clamp(
+		distance / soundEvent.maxDistance,
+		0.0f,
+		1.0f);
+
+	// 遠距離では小さく、接近時に音量変化が分かりやすい二次減衰。
+	const float distanceAttenuation = 1.0f - normalizedDistance;
+	const float curvedAttenuation =
+		distanceAttenuation * distanceAttenuation;
+
+	return baseVolume * curvedAttenuation;
+}
+
+

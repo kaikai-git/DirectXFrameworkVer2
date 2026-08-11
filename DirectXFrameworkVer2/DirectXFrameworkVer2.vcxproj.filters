@@ -52,9 +52,6 @@
     <Filter Include="System\Input">
       <UniqueIdentifier>{086f011a-b70d-4f25-bfb2-24607574ddd2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="System\Game">
-      <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Scene\Manager">
       <UniqueIdentifier>{ef45f42b-14f9-4f31-bc2b-4af6aec734f9}</UniqueIdentifier>
     </Filter>
@@ -106,6 +103,18 @@
     </Filter>
     <Filter Include="ThirdParty\stb">
       <UniqueIdentifier>{f78bb822-a3f7-411f-bc67-b0e5d3b9da61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\NavMesh">
+      <UniqueIdentifier>{7f62e6fe-b64f-4e62-88f9-de749133d293}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\NavMesh">
+      <UniqueIdentifier>{8555259b-936f-4534-93ab-ce5f47ef6cae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\GameLoop">
+      <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\Physics">
+      <UniqueIdentifier>{86293e72-0edb-4673-a2ef-1164a57e124f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -232,6 +241,9 @@
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp">
+      <Filter>Component\Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Source\GameObject\TestObject.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
@@ -242,7 +254,7 @@
       <Filter>System\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Game\Game.cpp">
-      <Filter>System\Game</Filter>
+      <Filter>System\GameLoop</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
@@ -310,13 +322,16 @@
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Sound\sound.cpp">
+    <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundManager.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\ChaseState.cpp">
@@ -330,6 +345,45 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp">
       <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp">
+      <Filter>Component\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp">
+      <Filter>Component\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp">
+      <Filter>System\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
+      <Filter>System\NavMesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Editor.cpp">
+      <Filter>System\GameLoop</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="DebugDraw.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="LineRenderer.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerColliderMarker.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyHearing.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundDataBase.cpp">
+      <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -453,6 +507,9 @@
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Camera\SceneCameraController.h">
+      <Filter>Component\Camera</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\TestComponent.h">
       <Filter>Component</Filter>
     </ClInclude>
@@ -460,7 +517,7 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Game\Game.h">
-      <Filter>System\Game</Filter>
+      <Filter>System\GameLoop</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
@@ -552,13 +609,16 @@
     <ClInclude Include="Source\System\Input\Mapping.h">
       <Filter>System\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Sound\sound.h">
+    <ClInclude Include="Source\System\Sound\XAudio2Backend.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundManager.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\IEnemyState.h">
@@ -579,9 +639,62 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h">
+      <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h">
+      <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationSystem.h">
+      <Filter>System\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor.h">
+      <Filter>System\GameLoop</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugDraw.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="LineRenderer.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerColliderMarker.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyHearing.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="Source\System\Sound\SoundEvent.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundEventSystem.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundVisualizer.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
+    <ClInclude Include="Source\System\Sound\SoundDataBase.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundTypes.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
@@ -594,5 +707,10 @@
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="DirectXFrameworkVer2.rc">
+      <Filter>Shader</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>

@@ -22,6 +22,7 @@ void AssetRegistry::Initialize(const std::filesystem::path& assetRoot)
 {
     modelMap.clear();
     spriteMap.clear();
+    soundMap.clear();
 
     if (!std::filesystem::exists(assetRoot))
     {
@@ -37,56 +38,7 @@ void AssetRegistry::Initialize(const std::filesystem::path& assetRoot)
 
     ScanModelDirectory(assetRoot / "Model");
     ScanSpriteDirectory(assetRoot / "Image");
-}
-
-/**
- * @brief 指定フォルダ以下を探索してモデルとスプライトを登録する
- *
- * モデルのテクスチャもスプライトとして登録していしまうため現在は使わない
- * @param directory
- */
-void AssetRegistry::ScanDirectory(const std::filesystem::path& directory)
-{
-    //指定したフォルダの中にあるすべての子フォルダを再帰的に調べる
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(directory))
-    {
-        //ファイルか判定
-        if (!entry.is_regular_file())
-        {
-            continue;
-        }
-
-        const std::filesystem::path& path = entry.path();
-
-        std::string extension = path.extension().string();  //拡張子を取得
-
-        // 拡張子を小文字に統一
-        std::transform(
-            extension.begin(),
-            extension.end(),
-            extension.begin(),
-            [](unsigned char character)
-            {
-                return static_cast<char>(
-                    std::tolower(character)
-                    );
-            }
-        );
-
-        if (extension == ".obj" ||
-            extension == ".fbx" ||
-            extension == ".x")
-        {
-            RegisterModel(path);
-        }
-        else if (extension == ".png" ||
-            extension == ".jpg" ||
-            extension == ".jpeg" ||
-            extension == ".dds")
-        {
-            RegisterSprite(path);
-        }
-    }
+    ScanSoundDirectory(assetRoot / "Sound");
 }
 
 
@@ -104,20 +56,20 @@ void AssetRegistry::ScanModelDirectory(
         return;
     }
 
-    for (const auto& entry :
-        std::filesystem::recursive_directory_iterator(directory))
+    //指定したフォルダの中にあるすべての子フォルダを再帰的に調べる
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(directory))
     {
+        // //ファイルか判定
         if (!entry.is_regular_file())
         {
             continue;
         }
 
-        const std::filesystem::path& path =
-            entry.path();
+        const std::filesystem::path& path = entry.path();
 
-        std::string extension =
-            path.extension().string();
+        std::string extension = path.extension().string();  //拡張子を取得
 
+        //拡張子を小文字に統一
         std::transform(
             extension.begin(),
             extension.end(),
@@ -189,6 +141,46 @@ void AssetRegistry::ScanSpriteDirectory(
     }
 }
 
+void AssetRegistry::ScanSoundDirectory(
+    const std::filesystem::path& directory)
+{
+    if (!std::filesystem::exists(directory))
+    {
+        std::cerr
+            << "Sound directory does not exist: "
+            << directory.generic_string()
+            << std::endl;
+
+        return;
+    }
+
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(directory))
+    {
+        if (!entry.is_regular_file())
+        {
+            continue;
+        }
+
+        const std::filesystem::path& path = entry.path();
+        std::string extension = path.extension().string();
+
+        std::transform(
+            extension.begin(),
+            extension.end(),
+            extension.begin(),
+            [](unsigned char character)
+            {
+                return static_cast<char>(std::tolower(character));
+            });
+
+        // 現在のXAudio2Backendが直接読み込めるWAVだけを登録する。
+        if (extension == ".wav")
+        {
+            RegisterSound(path);
+        }
+    }
+}
+
 /**
  * @brief マップにモデルのパスを登録
  *
@@ -235,6 +227,23 @@ void AssetRegistry::RegisterSprite(
     );
 }
 
+void AssetRegistry::RegisterSound(const std::filesystem::path& path)
+{
+    const std::string assetName = path.stem().string();
+
+    if (soundMap.contains(assetName))
+    {
+        std::cerr
+            << "Duplicate sound asset name: "
+            << assetName
+            << std::endl;
+
+        return;
+    }
+
+    soundMap.emplace(assetName, path.generic_string());
+}
+
 const std::map<std::string, std::string>&
 AssetRegistry::GetModelMap() const
 {
@@ -245,6 +254,12 @@ const std::map<std::string, std::string>&
 AssetRegistry::GetSpriteMap() const
 {
     return spriteMap;
+}
+
+const std::map<std::string, std::string>&
+AssetRegistry::GetSoundMap() const
+{
+    return soundMap;
 }
 
 /**
@@ -269,9 +284,7 @@ std::string AssetRegistry::GetModelPath(const std::string& name) const
     return iterator->second;
 }
 
-std::string AssetRegistry::GetSpritePath(
-    const std::string& name
-) const
+std::string AssetRegistry::GetSpritePath(const std::string& name) const
 {
     const auto iterator = spriteMap.find(name);
 
@@ -282,3 +295,17 @@ std::string AssetRegistry::GetSpritePath(
 
     return iterator->second;
 }
+
+std::string AssetRegistry::GetSoundPath(const std::string& name) const
+{
+    const auto iterator = soundMap.find(name);
+
+    if (iterator == soundMap.end())
+    {
+        return {};
+    }
+
+    return iterator->second;
+}
+
+

@@ -6,6 +6,7 @@
 #include <iomanip>
 #include "WindowManager.h"
 #include "TestObject.h"
+#include "DebugDraw.h"
 void Scene::Init(std::vector<WindowManager*>& windows)
 {
 	LoadSceneObj();					//オブジェクト自体のロード
@@ -118,7 +119,7 @@ void Scene::Draw(Renderer* renderer)
 	//現在のオブジェクトをレイヤーごとに分ける
 	SeparateLayer();
 
-	//分けたレイヤーを順番に描画
+	//通常3Dオブジェクトを先に描画
 	for (auto& targetLayer : layerGameObjects)
 	{
 		for (auto& layerGameObject : targetLayer.second)
@@ -126,6 +127,27 @@ void Scene::Draw(Renderer* renderer)
 			layerGameObject->Draw(renderer);
 		}
 	}
+
+	//全3Dオブジェクトの後からデバッグ形状を重ねる
+	for (auto& targetLayer : layerGameObjects)
+	{
+		for (auto& layerGameObject : targetLayer.second)
+		{
+			layerGameObject->DrawDebugComponents(renderer);
+		}
+	}
+
+
+	////UIは3Dデバッグ表示より後に描画
+	//auto uiLayer = layerGameObjects.find(Layer::UI);
+	//if (uiLayer != layerGameObjects.end())
+	//{
+	//	for (auto& layerGameObject : uiLayer->second)
+	//	{
+	//		layerGameObject->Draw(renderer);
+	//		layerGameObject->DrawDebugComponents(renderer);
+	//	}
+	//}
 }
 
 void Scene::SeparateLayer()

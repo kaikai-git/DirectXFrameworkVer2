@@ -1,0 +1,17 @@
+<map id="EnemyAIContext" name="EnemyAIContext">
+<area shape="rect" id="Node000001" title="各ステートが必要とするオブジェクトへの参照をまとめた構造体" alt="" coords="233,1760,440,1829"/>
+<area shape="rect" id="Node000002" href="$class_enemy_state_machine.html" title="敵が現在どのステートで動いているかを管理し、 ステートの生成・更新・切り替えを行うクラス" alt="" coords="5,1368,209,1512"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,1509,97,1566,102,1625,117,1683,130,1710,147,1734,179,1761,220,1780,214,1780,177,1765,143,1738,126,1713,112,1685,96,1626,92,1566,96,1514"/>
+<area shape="rect" id="Node000003" href="$class_enemy_a_i_black_board.html" title="AIが保持している情報を保有する" alt="" coords="239,1077,392,1168"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="280,1170,272,1193,237,1329,228,1386,225,1440,228,1493,237,1550,272,1687,284,1717,301,1747,296,1746,280,1720,267,1689,232,1551,223,1494,220,1440,223,1386,231,1328,267,1191,282,1165"/>
+<area shape="rect" id="Node000004" href="$class_game_object.html" title=" " alt="" coords="273,5,497,560"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="363,558,323,1061,318,1060,361,562"/>
+<area shape="rect" id="Node000006" href="$class_component.html" title=" " alt="" coords="410,632,653,1053"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="457,557,475,616,469,615,457,562"/>
+<area shape="rect" id="Node000005" href="$class_enemy_mover.html" title="敵の移動を扱うクラス" alt="" coords="417,1275,646,1605"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="446,1603,400,1689,367,1747,363,1743,396,1687,442,1606"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="533,1066,534,1276,529,1274,530,1071"/>
+<area shape="rect" id="Node000007" href="$class_enemy_vision.html" title="Tests whether a target is inside the enemy&#39;s view range and angle." alt="" coords="669,1192,905,1688"/>
+<area shape="poly" id="edge8_Node000007_Node000006" title=" " alt="" coords="628,1064,684,1193,679,1192,627,1070"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="672,1676,660,1690,613,1722,562,1747,509,1766,457,1779,456,1774,507,1761,560,1742,610,1718,656,1686,667,1678"/>
+</map>

@@ -1,7 +1,9 @@
 ﻿#include "EnemyMover.h"
 #include "GameObject.h"
 #include "Transform.h"
-
+#include "NavMeshAgent.h"
+#include "SoundEventSystem.h"
+#include <algorithm>
 
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -13,13 +15,59 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 void EnemyMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
+	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
 void EnemyMover::Update(float deltaTime)
 {
-	//Move(deltaTime);
-	UpdateMoveDestination(deltaTime);
+	UpdateFootstepSound(deltaTime);
 }
+
+void EnemyMover::UpdateFootstepSound(float deltaTime)
+{
+	if (!transform || !navMeshAgent || !navMeshAgent->HasPath())
+	{
+		// 次に移動を開始したフレームで、すぐ最初の一歩を鳴らす。
+		mFootstepTimer = 0.0f;
+		return;
+	}
+
+	mFootstepTimer -= deltaTime;
+	if (mFootstepTimer > 0.0f)
+	{
+		return;
+	}
+
+	SoundEvent footstep{};
+	footstep.position = transform->GetWorldPosition();
+	footstep.seLabel = SE_LABEL::WALK;
+	footstep.source = mOwner;
+
+	SoundEventSystem::GetInstance().Emit(footstep);
+
+	mFootstepTimer = (std::max)(mFootstepInterval, 0.05f);
+}
+
+void EnemyMover::LookAtForward()
+{
+	Vector3 enemyPosition = transform->GetWorldPosition();
+	Vector3 targetPosition = targetTransform->GetWorldPosition();
+
+	// 高さを敵と同じにして、Y軸回転だけに制限する
+	targetPosition.y = enemyPosition.y;
+
+	Vector3 direction = targetPosition - enemyPosition;
+
+	// ほぼ同じ位置ではLookAtしない
+	direction.y = 0.0f;
+
+	if (direction.LengthSquared() > 0.0001f)
+	{
+		transform->LookAt(targetPosition);
+	}
+}
+
+
 
 void EnemyMover::Move(float deltaTime)
 {
@@ -36,52 +84,39 @@ void EnemyMover::Move(float deltaTime)
  */
 void EnemyMover::SetDestination(GameObject* gameObject)
 {
-	destinationPos = gameObject? gameObject->GetComponent<Transform>(): nullptr;
-}
-
-/**
- * @brief 目的地に向かう
- *
- */
-void EnemyMover::UpdateMoveDestination(float deltaTime)
-{
-	if (!transform || !destinationPos)
+	if (!gameObject)
 	{
+		std::cerr << "EnemyMover: target is null." << std::endl;
 		return;
 	}
 
-	const Vector3 currentPos = transform->GetLocalPosition();
-	Vector3 toDestination = destinationPos->GetLocalPosition() - currentPos;
-	const float distance = toDestination.Length();
-
-	//距離が十分小さいなら到着したとみなす
-	if (distance <= 0.001f)
+	if (!navMeshAgent)
 	{
+		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
 		return;
 	}
 
-	const float moveDistance = enemyWalkSpeed * deltaTime;
-
-	//目的地を通りすぎるなら目的地に直接置く
-	if (moveDistance >= distance)
+	targetTransform = gameObject->GetComponent<Transform>();
+	if (!targetTransform)
 	{
-		transform->SetLocalPosition(destinationPos->GetLocalPosition());
+		std::cerr << "EnemyMover: target Transform not found." << std::endl;
 		return;
 	}
 
-	toDestination.Normalize();
-	transform->SetLocalPosition(currentPos + toDestination * moveDistance);
+	navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
 }
 
 void EnemyMover::DebugComponent()
 {
 	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("Footstep Interval", &mFootstepInterval, 0.01f, 0.05f, 2.0f);
 
 }
 
 void EnemyMover::LoadComponent(const nlohmann::json& compJson)
 {
 	enemyWalkSpeed = compJson.value("WalkSpeed", enemyWalkSpeed);
+	mFootstepInterval = compJson.value("FootstepInterval", mFootstepInterval);
 
 }
 
@@ -90,6 +125,7 @@ nlohmann::json EnemyMover::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;
 	compJson["WalkSpeed"] = enemyWalkSpeed;
+	compJson["FootstepInterval"] = mFootstepInterval;
 
 	return compJson;
 }

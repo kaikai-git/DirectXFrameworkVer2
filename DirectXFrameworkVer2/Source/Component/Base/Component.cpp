@@ -36,6 +36,11 @@ void Component::Draw(Renderer* renderer)
 
 }
 
+void Component::DrawDebug(Renderer* renderer)
+{
+
+}
+
 
 void Component::DebugComponent()
 {
