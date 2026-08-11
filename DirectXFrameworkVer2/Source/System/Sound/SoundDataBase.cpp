@@ -139,15 +139,12 @@ void SoundDataBase::DrawDefinitionGUI(
 	ImGui::DragFloat("Max Distance", &definition.maxDistance, 0.1f, 0.0f, 1000.0f);
 
 	int eventTypeIndex = static_cast<int>(definition.eventType);	//SoundEventType を int に変換
-	//todo 修正
-	const char* eventTypeNames[] = {
-		"Footstep", "Running", "Object Impact", "Door", "Player Action" };//ンボボックスに表示する名前一覧
 
 	if (ImGui::Combo(
 		"Event Type",
 		&eventTypeIndex,
-		eventTypeNames,
-		static_cast<int>(std::size(eventTypeNames))))
+		SOUND_EVENT_TYPE_NAMES,
+		static_cast<int>(SoundEventType::Count)))
 	{
 		definition.eventType = static_cast<SoundEventType>(eventTypeIndex);
 	}

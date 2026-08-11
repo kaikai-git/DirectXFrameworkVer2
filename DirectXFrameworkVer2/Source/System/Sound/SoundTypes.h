@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstddef>
+
 enum class BGM_LABEL
 {
 	TITLE,
@@ -21,8 +23,24 @@ enum class SoundEventType
 	Running,
 	ObjectImpact,
 	Door,
-	PlayerAction
+	PlayerAction,
+	Count
 };
+
+//SoundEventTypeとGUI表示名の対応表
+inline constexpr const char* SOUND_EVENT_TYPE_NAMES[] =
+{
+	"Footstep",
+	"Running",
+	"Object Impact",
+	"Door",
+	"Player Action"
+};
+
+//enumと表示名の追加数が一致しない場合はコンパイルエラーにする
+static_assert(
+	(sizeof(SOUND_EVENT_TYPE_NAMES) / sizeof(SOUND_EVENT_TYPE_NAMES[0])) ==
+	static_cast<std::size_t>(SoundEventType::Count));
 
 inline const char* GetLabelName(SE_LABEL label)
 {
@@ -36,34 +54,11 @@ inline const char* GetLabelName(SE_LABEL label)
 
 inline const char* GetEventTypeName(SoundEventType eventType)
 {
-	switch (eventType)
+	const std::size_t index = static_cast<std::size_t>(eventType);
+	if (index >= static_cast<std::size_t>(SoundEventType::Count))
 	{
-	case SoundEventType::Footstep:     return "Footstep";
-	case SoundEventType::Running:      return "Running";
-	case SoundEventType::ObjectImpact: return "Object Impact";
-	case SoundEventType::Door:         return "Door";
-	case SoundEventType::PlayerAction: return "Player Action";
-	default:                           return "Unknown";
+		return "Unknown";
 	}
-}
 
-//enum class SoundEventType
-//{
-//    Footstep,
-//    Running,
-//    ObjectImpact,
-//    Door,
-//    PlayerAction,
-//    Count
-//};
-//
-//inline constexpr const char* SOUND_EVENT_TYPE_NAMES[] =
-//{
-//    "Footstep",
-//    "Running",
-//    "Object Impact",
-//    "Door",
-//    "Player Action"
-//};
-//
-//static_assert( std::size(SOUND_EVENT_TYPE_NAMES) == static_cast<size_t>(SoundEventType::Count));
+	return SOUND_EVENT_TYPE_NAMES[index];
+}
