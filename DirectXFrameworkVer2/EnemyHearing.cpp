@@ -2,7 +2,7 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "Physics.h"
-#include "SoundEvent.h"
+#include "ResolvedSoundEvent.h"
 #include "SoundEventSystem.h"
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -26,7 +26,7 @@ void EnemyHearing::Update(float deltaTime)
 
 }
 
-void EnemyHearing::OnSoundEmitted(const SoundEvent& soundEvent)
+void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 {
 	//音の発生個所からエネミーまでレイを飛ばして
 	//当たったコライダーの数だけ減衰させる

@@ -244,7 +244,8 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="Source\System\Sound\SoundDataBase.h" />
     <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
-    <ClInclude Include="Source\System\Sound\SoundEvent.h" />
+    <ClInclude Include="Source\System\Sound\SoundEmitRequest.h" />
+    <ClInclude Include="Source\System\Sound\ResolvedSoundEvent.h" />
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
     <ClInclude Include="Source\System\Sound\SoundTypes.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />

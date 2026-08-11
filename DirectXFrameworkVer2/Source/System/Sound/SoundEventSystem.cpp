@@ -19,6 +19,12 @@ void SoundEventSystem::AddObserver(ISoundObserver* observer)
 		return;
 	}
 
+	if (std::find(mObservers.begin(), mObservers.end(), observer)
+		!= mObservers.end())
+	{
+		return;
+	}
+
 	mObservers.emplace_back(observer);
 }
 
@@ -30,16 +36,10 @@ void SoundEventSystem::RemoveObserver(ISoundObserver* observer)
 		return;
 	}
 
-	if (std::find(mObservers.begin(), mObservers.end(), observer)
-		!= mObservers.end())
-	{
-		return;
-	}
-
-	mObservers.emplace_back(observer);
+	std::erase(mObservers, observer);
 }
 
-void SoundEventSystem::Emit(const SoundEvent& soundEvent)
+void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 {
 	if (soundEvent.seLabel == SE_LABEL::MAX)
 	{
@@ -47,16 +47,29 @@ void SoundEventSystem::Emit(const SoundEvent& soundEvent)
 	}
 
 	//seLabelに対応するデータベース設定を取得
-	const SoundDefinition& definition =
+	const SoundData& definition =
 		SoundDataBase::GetInstance().GetDefinition(soundEvent.seLabel);
 
 	//引数を直接変更せず、データベース設定を適用した解決済みイベントを作成
-	SoundEvent resolvedEvent = soundEvent;
-	resolvedEvent.volume = std::clamp(soundEvent.volume * definition.baseVolume, 0.0f, 1.0f);
-	resolvedEvent.affectsGameplay = definition.affectsGameplay;
-	resolvedEvent.maxDistance = definition.affectsGameplay
+	ResolvedSoundEvent resolvedEvent{};
+
+	resolvedEvent.position = soundEvent.position;
+	resolvedEvent.seLabel = soundEvent.seLabel;
+	resolvedEvent.source = soundEvent.source;
+
+	resolvedEvent.playbackVolume = std::clamp(
+		soundEvent.volumeMultiplier * definition.baseVolume,
+		0.0f,
+		1.0f);
+
+	resolvedEvent.affectsGameplay =
+		definition.affectsGameplay;
+
+	resolvedEvent.maxDistance =
+		definition.affectsGameplay
 		? (std::max)(definition.maxDistance, 0.0f)
 		: 0.0f;
+
 	resolvedEvent.type = definition.eventType;
 
 	mSoundEvents.emplace_back(resolvedEvent);
@@ -89,11 +102,12 @@ void SoundEventSystem::Update(float deltaTime)
 		}
 	}
 
-	for (const SoundEvent& soundEvent : mSoundEvents)
+	for (const ResolvedSoundEvent& soundEvent : mSoundEvents)
 	{
 		if (soundEvent.seLabel != SE_LABEL::MAX)
 		{
-			float playbackVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);
+			float playbackVolume = std::clamp(
+				soundEvent.playbackVolume, 0.0f, 1.0f);
 
 			if (listenerTransform && soundEvent.affectsGameplay)
 			{
@@ -120,10 +134,11 @@ void SoundEventSystem::Update(float deltaTime)
 
 //距離減衰を行うクラス。別のクラスにあとから映す
 float SoundEventSystem::CalculateAttenuatedVolume(
-	const SoundEvent& soundEvent,
+	const ResolvedSoundEvent& soundEvent,
 	const DirectX::SimpleMath::Vector3& listenerPosition) const
 {
-	const float baseVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);
+	const float baseVolume = std::clamp(
+		soundEvent.playbackVolume, 0.0f, 1.0f);
 
 	// maxDistanceが0以下のイベントは距離減衰を使用しない。
 	if (soundEvent.maxDistance <= 0.0f)

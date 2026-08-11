@@ -38,12 +38,12 @@ void EnemyMover::UpdateFootstepSound(float deltaTime)
 		return;
 	}
 
-	SoundEvent footstep{};
+	SoundEmitRequest footstep{};
 	footstep.position = transform->GetWorldPosition();
 	footstep.seLabel = SE_LABEL::WALK;
 	footstep.source = mOwner;
 
-	SoundEventSystem::GetInstance().Emit(footstep);
+	//SoundEventSystem::GetInstance().Emit(footstep);
 
 	mFootstepTimer = (std::max)(mFootstepInterval, 0.05f);
 }

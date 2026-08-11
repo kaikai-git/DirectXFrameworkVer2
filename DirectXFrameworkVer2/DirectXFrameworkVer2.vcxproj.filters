@@ -673,7 +673,10 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="Source\System\Sound\SoundEvent.h">
+    <ClInclude Include="Source\System\Sound\SoundEmitRequest.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\ResolvedSoundEvent.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h">

@@ -12,7 +12,7 @@ public:
     ~EnemyHearing();
     void Start() override;
     void Update(float deltaTime) override;
-    void OnSoundEmitted(const SoundEvent& soundEvent)override;
+    void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
     void LoadComponent(const nlohmann::json& compJson) override;

@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <vector>
-#include "SoundEvent.h"
+#include "SoundEmitRequest.h"
+#include "ResolvedSoundEvent.h"
 #include "ISoundObserver.h"
 #include "SoundVisualizer.h"
 
@@ -13,11 +14,11 @@ class SoundEventSystem
 private:
 	SoundEventSystem();
 	float CalculateAttenuatedVolume(
-		const SoundEvent& soundEvent,
+		const ResolvedSoundEvent& soundEvent,
 		const DirectX::SimpleMath::Vector3& listenerPosition) const;
 
 	std::vector<ISoundObserver*> mObservers;
-	std::vector<SoundEvent> mSoundEvents;
+	std::vector<ResolvedSoundEvent> mSoundEvents;
 	SoundVisualizer mSoundVisualizer;
 public:
 	SoundEventSystem(const SoundEventSystem&) = delete;
@@ -32,7 +33,7 @@ public:
 	void AddObserver(ISoundObserver* observer);
 	void RemoveObserver(ISoundObserver* observer);
 
-	void Emit(const SoundEvent& soundEvent);
+	void Emit(const SoundEmitRequest& soundEvent);
 	void Update(float deltaTime);
 };
 

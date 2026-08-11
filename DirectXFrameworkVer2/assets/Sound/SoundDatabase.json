@@ -11,7 +11,7 @@
         },
         {
             "AffectsGameplay": true,
-            "AssetKey": "SE_Walk",
+            "AssetKey": "SE_Squat",
             "BaseVolume": 1.0,
             "EventType": 0,
             "Label": "Walk",

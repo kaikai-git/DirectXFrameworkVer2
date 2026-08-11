@@ -3,7 +3,7 @@
 #include <vector>
 #include "ISoundObserver.h"
 
-struct SoundEvent;
+struct ResolvedSoundEvent;
 
 /**
  * @brief ゲームに影響するSEサウンドを視覚化する
@@ -35,6 +35,6 @@ private:
 public:
     void Update(float deltaTime);
 
-    void OnSoundEmitted(const SoundEvent& soundEvent)override;
+    void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
 };
 
