@@ -21,6 +21,7 @@ public:
 	void PlaySE(SE_LABEL label, float volume = 1.0f);
 	void ResumeSE(SE_LABEL label);
 	void StopSE(SE_LABEL label);
+	void Update();
 
 	void SetMasterVolume(float volume);
 	void SetBGMVolume(float volume);

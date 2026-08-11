@@ -33,6 +33,7 @@ void PlayerMover::Update(float deltaTime)
 
     RequestSquat();
     UpdateSquat(deltaTime);
+    DebugPlaySameSE();
 
 
     // InputActionから2軸の移動入力を取得
@@ -77,6 +78,35 @@ void PlayerMover::Update(float deltaTime)
     const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
 
     transform->SetLocalPosition(nextPosition);
+
+}
+
+/**
+ * @brief 同じSEを同一フレームに複数回再生するデバッグ処理
+ */
+void PlayerMover::DebugPlaySameSE()
+{
+    if (DebugInput::GetKeyTrigger(VK_P))
+    {
+        SoundEvent firstSound{};
+        firstSound.position = transform->GetWorldPosition();
+        firstSound.seLabel = SE_LABEL::Squat;
+        firstSound.volume = 1.0f;
+        firstSound.source = mOwner;
+        SoundEventSystem::GetInstance().Emit(firstSound);
+
+    }
+
+    if (DebugInput::GetKeyTrigger(VK_O))
+    {
+        SoundEvent secondSound{};
+        secondSound.position = transform->GetWorldPosition();
+        secondSound.seLabel = SE_LABEL::Squat;
+        secondSound.volume = 0.8f;
+        secondSound.source = mOwner;
+        SoundEventSystem::GetInstance().Emit(secondSound);
+
+    }
 
 }
 

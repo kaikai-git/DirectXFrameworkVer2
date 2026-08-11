@@ -13,6 +13,7 @@ public :
 	void Update(float deltaTime)override;
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);
+	void DebugPlaySameSE();
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み

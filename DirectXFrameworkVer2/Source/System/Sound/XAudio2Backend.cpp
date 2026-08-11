@@ -207,13 +207,18 @@ void XAudio2Backend::Uninit(void)
 	//SE
 	for (int i = 0; i < (int)SE_LABEL::MAX; i++)
 	{
-		if (m_seVoice[i])
+		for (IXAudio2SourceVoice* voice : m_seVoices[i])
 		{
-			m_seVoice[i]->Stop();
-			m_seVoice[i]->FlushSourceBuffers();
-			m_seVoice[i]->DestroyVoice();
-			m_seVoice[i] = nullptr;
+			if (!voice)
+			{
+				continue;
+			}
+
+			voice->Stop();
+			voice->FlushSourceBuffers();
+			voice->DestroyVoice();
 		}
+		m_seVoices[i].clear();
 
 		delete[] m_seData[i];
 		m_seData[i] = nullptr;
@@ -225,6 +230,17 @@ void XAudio2Backend::Uninit(void)
 
 	// COMの破棄
 	CoUninitialize();
+}
+
+/**
+ * @brief 再生を終了したSEのVoiceを毎フレーム整理する
+ */
+void XAudio2Backend::Update()
+{
+	for (int i = 0; i < static_cast<int>(SE_LABEL::MAX); ++i)
+	{
+		CleanupFinishedSEVoices(static_cast<SE_LABEL>(i));
+	}
 }
 
 //BGM
@@ -302,16 +318,16 @@ void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 //=============================================================================
 void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 {
-	IXAudio2SourceVoice*& pSV = m_seVoice[(int)label];
-
-	// 既存ボイスがあれば破棄
-	if (pSV)
+	const int labelIndex = static_cast<int>(label);
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
 	{
-		pSV->Stop();
-		pSV->FlushSourceBuffers();
-		pSV->DestroyVoice();
-		pSV = nullptr;
+		return;
 	}
+
+	//再生が終了したVoiceだけを破棄し、再生中の同じSEは残す
+	CleanupFinishedSEVoices(label);
+
+	IXAudio2SourceVoice* sourceVoice = nullptr;
 
 	// Submix 接続設定
 	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
@@ -324,8 +340,8 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 
 	// SourceVoice 作成（← ここが重要）
 	HRESULT hr = m_pXAudio2->CreateSourceVoice(
-		&pSV,
-		&(m_seWfx[(int)label].Format),
+		&sourceVoice,
+		&(m_seWfx[labelIndex].Format),
 		0,
 		XAUDIO2_DEFAULT_FREQ_RATIO,
 		nullptr,
@@ -335,13 +351,25 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 	if (FAILED(hr)) return;
 
 	// Submix全体ではなく、このSEだけに距離減衰後の音量を設定する。
-	pSV->SetVolume(std::clamp(volume, 0.0f, 1.0f));
+	sourceVoice->SetVolume(std::clamp(volume, 0.0f, 1.0f));
 
 	// バッファ投入
-	pSV->SubmitSourceBuffer(&m_seBuffer[(int)label]);
+	hr = sourceVoice->SubmitSourceBuffer(&m_seBuffer[labelIndex]);
+	if (FAILED(hr))
+	{
+		sourceVoice->DestroyVoice();
+		return;
+	}
 
 	// 再生
-	pSV->Start(0);
+	hr = sourceVoice->Start(0);
+	if (FAILED(hr))
+	{
+		sourceVoice->DestroyVoice();
+		return;
+	}
+
+	m_seVoices[labelIndex].emplace_back(sourceVoice);
 
 }
 //=============================================================================
@@ -349,13 +377,18 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 //=============================================================================
 void XAudio2Backend::StopSE(SE_LABEL label)
 {
-	if (m_seVoice[(int)label] == NULL) return;
-
-	XAUDIO2_VOICE_STATE xa2state;
-	m_seVoice[(int)label]->GetState(&xa2state);
-	if (xa2state.BuffersQueued)
+	const int labelIndex = static_cast<int>(label);
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
 	{
-		m_seVoice[(int)label]->Stop(0);
+		return;
+	}
+
+	for (IXAudio2SourceVoice* voice : m_seVoices[labelIndex])
+	{
+		if (voice)
+		{
+			voice->Stop(0);
+		}
 	}
 }
 
@@ -364,8 +397,47 @@ void XAudio2Backend::StopSE(SE_LABEL label)
 //=============================================================================
 void XAudio2Backend::ResumeSE(SE_LABEL label)
 {
-	IXAudio2SourceVoice*& pSV = m_seVoice[(int)label];
-	pSV->Start();
+	const int labelIndex = static_cast<int>(label);
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	{
+		return;
+	}
+
+	for (IXAudio2SourceVoice* voice : m_seVoices[labelIndex])
+	{
+		if (voice)
+		{
+			voice->Start();
+		}
+	}
+}
+
+/**
+ * @brief 再生が終了したSEのSourceVoiceを破棄する
+ *
+ * @param label 整理するSEの種類
+ */
+void XAudio2Backend::CleanupFinishedSEVoices(SE_LABEL label)
+{
+	auto& voices = m_seVoices[static_cast<int>(label)];
+
+	std::erase_if(voices, [](IXAudio2SourceVoice* voice)
+		{
+			if (!voice)
+			{
+				return true;
+			}
+
+			XAUDIO2_VOICE_STATE state{};
+			voice->GetState(&state);
+			if (state.BuffersQueued != 0)
+			{
+				return false;
+			}
+
+			voice->DestroyVoice();
+			return true;
+		});
 }
 
 

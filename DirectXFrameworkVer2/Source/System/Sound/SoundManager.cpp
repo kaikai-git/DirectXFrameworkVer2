@@ -57,6 +57,11 @@ void SoundManager::StopSE(SE_LABEL label)
 
 }
 
+void SoundManager::Update()
+{
+	sound.Update();
+}
+
 void SoundManager::SetMasterVolume(float volume)
 {
 	sound.SetMasterVolume(volume);

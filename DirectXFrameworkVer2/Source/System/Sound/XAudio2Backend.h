@@ -3,7 +3,7 @@
 #include <xaudio2.h>
 #include <string>
 #include "SoundTypes.h"
-
+#include <vector>
 
 class XAudio2Backend {
 private:
@@ -25,8 +25,8 @@ private:
 	IXAudio2SubmixVoice* m_BGMSubmix = NULL;
 	IXAudio2SubmixVoice* m_SESubmix = NULL;
 
-	IXAudio2SourceVoice* m_bgmVoice[(int)BGM_LABEL::MAX];
-	IXAudio2SourceVoice* m_seVoice[(int)SE_LABEL::MAX];
+	IXAudio2SourceVoice* m_bgmVoice[(int)BGM_LABEL::MAX] = {};
+	std::vector<IXAudio2SourceVoice*> m_seVoices[static_cast<int>(SE_LABEL::MAX)];	//同じSEを同時に鳴らせるように
 
 	WAVEFORMATEXTENSIBLE m_bgmWfx[(int)BGM_LABEL::MAX];
 	WAVEFORMATEXTENSIBLE m_seWfx[(int)SE_LABEL::MAX];
@@ -39,6 +39,7 @@ private:
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
 	HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);
+	void CleanupFinishedSEVoices(SE_LABEL label);
 
 public:
 	// ゲームループ開始前に呼び出すサウンドの初期化処理
@@ -46,6 +47,7 @@ public:
 
 	// ゲームループ終了後に呼び出すサウンドの解放処理
 	void Uninit(void);
+	void Update();
 
 	void PlayBGM(BGM_LABEL label);
 	void ResumeBGM(BGM_LABEL label);
