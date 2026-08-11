@@ -3,6 +3,7 @@
 #include "EnemyAIBlackBoard.h"
 #include "EnemyMover.h"
 #include "EnemyVision.h"
+#include "EnemyHearing.h"
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)
 {
@@ -19,17 +20,24 @@ void ChaseState::UpdateState(float deltaTime)
 {
 	GameObject* g = context->enemyAIBlackBoard->player;
 
-	if (context->enemyVision->CanSeeTarget())
+
+	if (context->enemyHearing->CanHearSound())
 	{
-		context->enemyMover->SetDestination(g);
 		context->enemyMover->LookAtForward();
 
 	}
-	else
-	{
-		//context->enemyMover->Stop();
 
-	}
+	//if (context->enemyVision->CanSeeTarget())
+	//{
+	//	context->enemyMover->SetDestination(g);
+	//	context->enemyMover->LookAtForward();
+
+	//}
+	//else
+	//{
+	//	//context->enemyMover->Stop();
+
+	//}
 }
 
 void ChaseState::ExitState()

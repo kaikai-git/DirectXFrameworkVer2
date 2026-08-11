@@ -4,6 +4,7 @@
 #include "Physics.h"
 #include "ResolvedSoundEvent.h"
 #include "SoundEventSystem.h"
+#include "Enemy/EnemyMover.h"
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -28,20 +29,22 @@ void EnemyHearing::Update(float deltaTime)
 
 void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 {
-	//音の発生個所からエネミーまでレイを飛ばして
-	//当たったコライダーの数だけ減衰させる
-	Physics::Ray soundRay;
-	soundRay.origin = soundEvent.position;
-	soundRay.direction = mTransform->GetWorldPosition() - soundEvent.position;
-	soundRay.distance = soundEvent.maxDistance;
+	//遮蔽物を考慮しない距離での音判断
 
-	Physics::RaycastHit RaycastHit = Physics::Raycast(soundRay, mOwner);
-	Physics::DrawRay(soundRay, Vector3(1.0f, 1.0f, 1.0f),1.0f);
+	if (soundEvent.source == mOwner)return;	//自分の出した音は無視する
+	const Vector3 enemyPosition = mTransform->GetWorldPosition();
+	const Vector3 toEnemyFromSoundPos = enemyPosition - soundEvent.position;
 
-	if (RaycastHit.isHit)
+	const float distanceToEnemy = toEnemyFromSoundPos.Length();
+
+	if (distanceToEnemy > soundEvent.maxDistance)
 	{
-		
+		return;
 	}
+
+	mLastHeardPosition = soundEvent.position;
+	mOwner->GetComponent<EnemyMover>()->SetDestination(mLastHeardPosition);
+
 }
 
 void EnemyHearing::DebugComponent()

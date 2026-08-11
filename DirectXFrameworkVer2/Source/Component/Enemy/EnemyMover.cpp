@@ -106,6 +106,19 @@ void EnemyMover::SetDestination(GameObject* gameObject)
 	navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
 }
 
+void EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
+{
+	if (!navMeshAgent)
+	{
+		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
+		return;
+	}
+
+	navMeshAgent->SetDestination(destination);
+
+}
+
+
 void EnemyMover::DebugComponent()
 {
 	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);

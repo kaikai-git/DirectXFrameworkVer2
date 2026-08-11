@@ -16,6 +16,7 @@ public:
 	void LookAtForward();
 
 	void SetDestination(GameObject* gameObject);
+	void SetDestination(const DirectX::SimpleMath::Vector3& destination);
 
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
