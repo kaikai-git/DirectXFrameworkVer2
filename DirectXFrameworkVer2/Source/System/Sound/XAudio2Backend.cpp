@@ -2,6 +2,7 @@
 #include "XAudio2Backend.h"
 #include <algorithm>
 #include "Asset/AssetRegistry.h"
+#include "SoundDataBase.h"
 
 #ifdef _XBOX //Big-Endian
 #define fourccRIFF 'RIFF'
@@ -138,8 +139,8 @@ HRESULT XAudio2Backend::Init()
 		ZeroMemory(&m_seWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
 		ZeroMemory(&m_seBuffer[i], sizeof(XAUDIO2_BUFFER));
 
-		const std::string soundPath =
-			AssetRegistry::GetInstance().GetSoundPath(m_seParam[i].assetKey);
+		const SoundDefinition& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SE_LABEL>(i));
+		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(soundDefinition.assetKey);
 
 		if (soundPath.empty())
 		{
@@ -168,7 +169,7 @@ HRESULT XAudio2Backend::Init()
 		m_seBuffer[i].pAudioData = m_seData[i];
 		m_seBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
 
-		if (m_seParam[i].bLoop)
+		if (soundDefinition.loop)
 		{
 			m_seBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
 

@@ -11,6 +11,7 @@
 #include <imgui_internal.h>
 #include <algorithm>
 #include <numeric>
+#include "SoundDataBase.h"
 
 Debugger::Debugger() : isInitialized(false)
 {
@@ -108,6 +109,7 @@ void Debugger::BeginFrame()
 
     ShowCurrentSceneName();
     ShowPerformanceWindow();    //パフォーマンスを計測
+    SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());

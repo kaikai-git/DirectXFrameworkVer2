@@ -31,13 +31,6 @@ private:
 		{"BGM_Test", true},
 	};
 
-	PARAM m_seParam[(int)SE_LABEL::MAX] =
-	{
-		{"SE_Squat", false},			
-		{"SE_Walk", false},
-
-	};
-
 	IXAudio2* m_pXAudio2 = NULL;
 	IXAudio2MasteringVoice* m_pMasteringVoice = NULL;
 	IXAudio2SubmixVoice* m_BGMSubmix = NULL;

@@ -9,11 +9,13 @@
 #include "InputAction.h"
 #include "SceneCameraController.h"
 #include "SoundEventSystem.h"
+#include "SoundDataBase.h"
 
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
     AssetRegistry::GetInstance().Initialize("assets");
+    SoundDataBase::GetInstance().Initialize();
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
     SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定

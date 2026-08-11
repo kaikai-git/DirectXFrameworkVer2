@@ -95,9 +95,8 @@ void PlayerMover::RequestSquat()
         //音の設定
         SoundEvent squat;
         squat.position = transform->GetWorldPosition();
-        squat.volume = 1.0f;
         squat.seLabel = SE_LABEL::Squat;
-        squat.maxDistance = 100.0f;
+        squat.source = mOwner;
 
         SoundEventSystem::GetInstance().Emit(squat);
 

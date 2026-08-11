@@ -382,7 +382,7 @@
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
-    <ClCompile Include="SoundDataBase.cpp">
+    <ClCompile Include="Source\System\Sound\SoundDataBase.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
   </ItemGroup>
@@ -683,7 +683,10 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
-    <ClInclude Include="SoundDataBase.h">
+    <ClInclude Include="Source\System\Sound\SoundDataBase.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundTypes.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
   </ItemGroup>

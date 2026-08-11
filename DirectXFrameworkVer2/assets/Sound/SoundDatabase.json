@@ -1,0 +1,23 @@
+{
+    "Sounds": [
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Squat",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "Squat",
+            "Loop": false,
+            "MaxDistance": 8.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Walk",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Walk",
+            "Loop": false,
+            "MaxDistance": 100.0
+        }
+    ],
+    "Version": 1
+}

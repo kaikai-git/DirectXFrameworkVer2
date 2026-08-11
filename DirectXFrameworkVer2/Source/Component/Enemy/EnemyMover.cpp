@@ -40,10 +40,8 @@ void EnemyMover::UpdateFootstepSound(float deltaTime)
 
 	SoundEvent footstep{};
 	footstep.position = transform->GetWorldPosition();
-	footstep.maxDistance = mFootstepMaxDistance;
-	footstep.volume = mFootstepVolume;
 	footstep.seLabel = SE_LABEL::WALK;
-	footstep.type = SoundEventType::Footstep;
+	footstep.source = mOwner;
 
 	SoundEventSystem::GetInstance().Emit(footstep);
 
@@ -112,8 +110,6 @@ void EnemyMover::DebugComponent()
 {
 	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
 	ImGui::DragFloat("Footstep Interval", &mFootstepInterval, 0.01f, 0.05f, 2.0f);
-	ImGui::DragFloat("Footstep Max Distance", &mFootstepMaxDistance, 0.1f, 0.1f, 100.0f);
-	ImGui::SliderFloat("Footstep Volume", &mFootstepVolume, 0.0f, 1.0f);
 
 }
 
@@ -121,8 +117,6 @@ void EnemyMover::LoadComponent(const nlohmann::json& compJson)
 {
 	enemyWalkSpeed = compJson.value("WalkSpeed", enemyWalkSpeed);
 	mFootstepInterval = compJson.value("FootstepInterval", mFootstepInterval);
-	mFootstepMaxDistance = compJson.value("FootstepMaxDistance", mFootstepMaxDistance);
-	mFootstepVolume = compJson.value("FootstepVolume", mFootstepVolume);
 
 }
 
@@ -132,8 +126,6 @@ nlohmann::json EnemyMover::SaveComponent()
 	compJson["Type"] = componentName;
 	compJson["WalkSpeed"] = enemyWalkSpeed;
 	compJson["FootstepInterval"] = mFootstepInterval;
-	compJson["FootstepMaxDistance"] = mFootstepMaxDistance;
-	compJson["FootstepVolume"] = mFootstepVolume;
 
 	return compJson;
 }

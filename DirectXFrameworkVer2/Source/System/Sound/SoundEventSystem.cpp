@@ -1,5 +1,6 @@
 ﻿#include "SoundEventSystem.h"
 #include "SoundManager.h"
+#include "SoundDataBase.h"
 #include "SceneManager.h"
 #include "GameObject.h"
 #include "Transform.h"
@@ -23,13 +24,37 @@ void SoundEventSystem::AddObserver(ISoundObserver* observer)
 
 void SoundEventSystem::Emit(const SoundEvent& soundEvent)
 {
-	mSoundEvents.emplace_back(soundEvent);
+	if (soundEvent.seLabel == SE_LABEL::MAX)
+	{
+		return;
+	}
+
+	//seLabelに対応するデータベース設定を取得
+	const SoundDefinition& definition =
+		SoundDataBase::GetInstance().GetDefinition(soundEvent.seLabel);
+
+	//引数を直接変更せず、データベース設定を適用した解決済みイベントを作成
+	SoundEvent resolvedEvent = soundEvent;
+	resolvedEvent.volume = std::clamp(soundEvent.volume * definition.baseVolume, 0.0f, 1.0f);
+	resolvedEvent.affectsGameplay = definition.affectsGameplay;
+	resolvedEvent.maxDistance = definition.affectsGameplay
+		? (std::max)(definition.maxDistance, 0.0f)
+		: 0.0f;
+	resolvedEvent.type = definition.eventType;
+
+	mSoundEvents.emplace_back(resolvedEvent);
+
+	//ゲームに影響しない(UI等の)音なら、NPCやデバッグ表示への通知は行わない
+	if (!resolvedEvent.affectsGameplay)
+	{
+		return;
+	}
 
 	for (ISoundObserver* observer : mObservers)
 	{
 		if (observer)
 		{
-			observer->OnSoundEmitted(soundEvent);
+			observer->OnSoundEmitted(resolvedEvent);
 		}
 	}
 
@@ -53,7 +78,7 @@ void SoundEventSystem::Update(float deltaTime)
 		{
 			float playbackVolume = std::clamp(soundEvent.volume, 0.0f, 1.0f);
 
-			if (listenerTransform)
+			if (listenerTransform && soundEvent.affectsGameplay)
 			{
 				playbackVolume = CalculateAttenuatedVolume(
 					soundEvent,
