@@ -12,7 +12,7 @@ enum class SE_LABEL
 {
 	Squat,		//しゃがみ音
 	WALK,		//歩き音
-
+	DASH,
 	MAX
 };
 

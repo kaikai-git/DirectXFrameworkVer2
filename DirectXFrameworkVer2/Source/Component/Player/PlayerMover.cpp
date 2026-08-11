@@ -31,8 +31,10 @@ void PlayerMover::Update(float deltaTime)
         return;
     }
 
+
     RequestSquat();
     UpdateSquat(deltaTime);
+    UpdateMoveState();
     //DebugPlaySameSE();
     UpdateMove(deltaTime);
 
@@ -80,13 +82,9 @@ void PlayerMover::UpdateMove(float deltaTime)
         return;
     }
 
-    moveSpeed = isSquat ? squatMoveSpeed : walkSpeed;
-
-    const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * moveSpeed * deltaTime;
+    const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * currentMoveSpeed * deltaTime;
 
     transform->SetLocalPosition(nextPosition);
-
-    
 
     mFootstepTimer -= deltaTime;
     if (mFootstepTimer > 0.0f) 
@@ -98,11 +96,11 @@ void PlayerMover::UpdateMove(float deltaTime)
     //足音を鳴らす
     SoundEmitRequest walkSound{};
     walkSound.position = transform->GetWorldPosition();
-    walkSound.seLabel = SE_LABEL::Squat;
+    walkSound.seLabel = SE_LABEL::WALK;
     walkSound.source = mOwner;
     SoundEventSystem::GetInstance().Emit(walkSound);
 
-    mFootstepTimer = mFootstepInterval;     //初期化してもどす
+    mFootstepTimer = currentFootstepInterval;     //初期化してもどす
 }
 
 
@@ -132,6 +130,59 @@ void PlayerMover::DebugPlaySameSE()
         SoundEventSystem::GetInstance().Emit(secondSound);
 
     }
+
+}
+
+/**
+ * @brief 入力としゃがみ状態から現在の移動状態を決定する
+ */
+void PlayerMover::UpdateMoveState()
+{
+    //しゃがみ中はダッシュ入力よりもしゃがみ歩きを優先する
+    if (isSquat)
+    {
+        currentMoveState = PlayerMoveState::SQUAT_WALK;
+    }
+    else if (InputAction::Pressed(DASH))
+    {
+        currentMoveState = PlayerMoveState::DASH;
+    }
+    else
+    {
+        currentMoveState = PlayerMoveState::WALK;
+    }
+
+    switch (currentMoveState)
+    {
+    case PlayerMoveState::WALK:
+        currentMoveSpeed = walkMoveSpeed;
+        currentFootstepInterval = mFootstepWalkInterval;
+        break;
+
+    case PlayerMoveState::DASH:
+        currentMoveSpeed = dashMoveSpeed;
+        currentFootstepInterval = mFootstepDashInterval;
+
+        break;
+
+    case PlayerMoveState::SQUAT_WALK:
+        currentMoveSpeed = squatMoveSpeed;
+        currentFootstepInterval = mSquatWalkInterval;
+
+        break;
+
+    default:
+        currentMoveState = PlayerMoveState::WALK;
+        currentMoveSpeed = walkMoveSpeed;
+        currentFootstepInterval = mFootstepWalkInterval;
+
+        break;
+    }
+}
+
+void PlayerMover::EmitFootstep(float deltaTime)
+{
+
 
 }
 
@@ -220,7 +271,8 @@ void PlayerMover::UpdateSquat(float deltaTime)
 
 void PlayerMover::DebugComponent()
 {
-	ImGui::DragFloat("WalkSpeed", &walkSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("WalkMoveSpeed", &walkMoveSpeed, 0.1f, 0.0f, 100.0f);
+	ImGui::DragFloat("DashMoveSpeed", &dashMoveSpeed, 0.1f, 0.0f, 100.0f);
 
     ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
     ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
@@ -232,7 +284,8 @@ nlohmann::json PlayerMover::SaveComponent()
 {
     nlohmann::json compJson;
     compJson["Type"] = componentName;
-    compJson["WalkSpeed"] = walkSpeed;
+    compJson["WalkMoveSpeed"] = walkMoveSpeed;
+    compJson["DashMoveSpeed"] = dashMoveSpeed;
 
     //しゃがみ関係
     compJson["SquatMoveSpeed"] = squatMoveSpeed;
@@ -242,13 +295,15 @@ nlohmann::json PlayerMover::SaveComponent()
     return compJson;
 }
 
-void PlayerMover::EmitFootstep(float deltaTime)
-{
-}
+
 
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
-    walkSpeed = compJson.value("WalkSpeed", walkSpeed);
+    //旧シーンデータのWalkSpeedも読み込めるようにする
+    walkMoveSpeed = compJson.value(
+        "WalkMoveSpeed",
+        compJson.value("WalkSpeed", walkMoveSpeed));
+    dashMoveSpeed = compJson.value("DashMoveSpeed", dashMoveSpeed);
 
 
     squatDownHeight = compJson.value("SquatDownHeight", squatDownHeight);

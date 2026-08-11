@@ -11,12 +11,21 @@
         },
         {
             "AffectsGameplay": true,
-            "AssetKey": "SE_Squat",
+            "AssetKey": "SE_Run_01",
             "BaseVolume": 1.0,
             "EventType": 0,
             "Label": "Walk",
             "Loop": false,
             "MaxDistance": 100.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Unknown",
+            "Loop": false,
+            "MaxDistance": 10.0
         }
     ],
     "Version": 1
