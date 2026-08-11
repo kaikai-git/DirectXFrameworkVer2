@@ -2,19 +2,8 @@
 
 #include <xaudio2.h>
 #include <string>
+#include "SoundTypes.h"
 
-enum class BGM_LABEL
-{
-	TITLE,
-	MAX
-};
-
-enum class SE_LABEL
-{
-	Squat,
-	WALK,
-	MAX
-};
 
 class XAudio2Backend {
 private:

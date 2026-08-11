@@ -15,13 +15,14 @@ SoundDataBase& SoundDataBase::GetInstance()
 
 SoundDataBase::SoundDataBase()
 {
+	//デフォルト値
 	mDefinitions[static_cast<size_t>(SE_LABEL::Squat)] = {
-		"SE_Squat",
-		1.0f,  // baseVolume
-		false, // loop
-		true,  // isInteractSound
-		8.0f,  // maxDistance
-		SoundEventType::PlayerAction };
+	"SE_Squat",
+	1.0f,  // baseVolume
+	false, // loop
+	true,  // isInteractSound
+	8.0f,  // maxDistance
+	SoundEventType::PlayerAction };
 
 	mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 		"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
@@ -52,28 +53,7 @@ const SoundDefinition& SoundDataBase::GetDefinition(SE_LABEL label) const
 	return mDefinitions[index];
 }
 
-const char* SoundDataBase::GetLabelName(SE_LABEL label)
-{
-	switch (label)
-	{
-	case SE_LABEL::Squat: return "Squat";
-	case SE_LABEL::WALK:  return "Walk";
-	default:              return "Unknown";
-	}
-}
 
-const char* SoundDataBase::GetEventTypeName(SoundEventType eventType)
-{
-	switch (eventType)
-	{
-	case SoundEventType::Footstep:     return "Footstep";
-	case SoundEventType::Running:      return "Running";
-	case SoundEventType::ObjectImpact: return "Object Impact";
-	case SoundEventType::Door:         return "Door";
-	case SoundEventType::PlayerAction: return "Player Action";
-	default:                           return "Unknown";
-	}
-}
 
 void SoundDataBase::DebugWindow()
 {
@@ -148,11 +128,13 @@ void SoundDataBase::DrawDefinitionGUI(
 	ImGui::Checkbox("Loop", &definition.loop);
 	ImGui::Checkbox("Affects Gameplay", &definition.affectsGameplay);
 
+	//ゲームに影響しない音ならここまでを表示
 	if (!definition.affectsGameplay)
 	{
 		return;
 	}
 
+	//以下ゲームに影響する音の設定
 	ImGui::Indent();
 	ImGui::DragFloat("Max Distance", &definition.maxDistance, 0.1f, 0.0f, 1000.0f);
 

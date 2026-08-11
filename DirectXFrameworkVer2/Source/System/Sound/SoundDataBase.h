@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <string>
 #include "SoundEvent.h"
+#include "SoundTypes.h"
 
 /**
  * @brief 音1種類分の設定
@@ -40,8 +41,6 @@ private:
 	SoundDataBase();
 
 	void DrawDefinitionGUI(SE_LABEL label, SoundDefinition& definition);
-	static const char* GetLabelName(SE_LABEL label);				//GUI上で表示用のcharを取得
-	static const char* GetEventTypeName(SoundEventType eventType);	//GUI上で表示用のcharを取得
 
 	std::array<SoundDefinition, static_cast<size_t>(SE_LABEL::MAX)> mDefinitions;
 	std::filesystem::path mFilePath;

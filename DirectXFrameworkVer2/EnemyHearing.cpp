@@ -11,6 +11,11 @@ EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
+EnemyHearing::~EnemyHearing()
+{
+	SoundEventSystem::GetInstance().RemoveObserver(this);
+}
+
 void EnemyHearing::Start()
 {
 	mTransform = mOwner->GetComponent<Transform>();

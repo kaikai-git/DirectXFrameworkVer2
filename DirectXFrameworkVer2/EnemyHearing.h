@@ -9,7 +9,7 @@ private:
 
 public:
 	EnemyHearing(GameObject* owner, const int& updateOrder = 30);
-
+    ~EnemyHearing();
     void Start() override;
     void Update(float deltaTime) override;
     void OnSoundEmitted(const SoundEvent& soundEvent)override;

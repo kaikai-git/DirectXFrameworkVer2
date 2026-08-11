@@ -3,6 +3,8 @@
 #include "SoundEvent.h"
 #include "ISoundObserver.h"
 #include "SoundVisualizer.h"
+
+
 /**
  * @brief そのフレームで発生している音イベントを管理するシングルトンクラス
  */
@@ -28,6 +30,8 @@ public:
 	}
 
 	void AddObserver(ISoundObserver* observer);
+	void RemoveObserver(ISoundObserver* observer);
+
 	void Emit(const SoundEvent& soundEvent);
 	void Update(float deltaTime);
 };

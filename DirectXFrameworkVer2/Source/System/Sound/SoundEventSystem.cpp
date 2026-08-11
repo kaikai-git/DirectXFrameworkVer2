@@ -22,6 +22,23 @@ void SoundEventSystem::AddObserver(ISoundObserver* observer)
 	mObservers.emplace_back(observer);
 }
 
+
+void SoundEventSystem::RemoveObserver(ISoundObserver* observer)
+{
+	if (!observer)
+	{
+		return;
+	}
+
+	if (std::find(mObservers.begin(), mObservers.end(), observer)
+		!= mObservers.end())
+	{
+		return;
+	}
+
+	mObservers.emplace_back(observer);
+}
+
 void SoundEventSystem::Emit(const SoundEvent& soundEvent)
 {
 	if (soundEvent.seLabel == SE_LABEL::MAX)

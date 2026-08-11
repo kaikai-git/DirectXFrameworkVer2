@@ -1,18 +1,11 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-#include "XAudio2Backend.h"
+#include "SoundTypes.h"
 
 class GameObject;
 
-enum class SoundEventType
-{
-	Footstep,
-	Running,
-	ObjectImpact,
-	Door,
-	PlayerAction
-};
+
 
 struct SoundEvent
 {
