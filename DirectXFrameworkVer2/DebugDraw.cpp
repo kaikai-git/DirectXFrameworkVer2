@@ -88,6 +88,49 @@ void DebugDraw::AddCircle(
 	}
 }
 
+void DebugDraw::AddSphere(
+	const DirectX::SimpleMath::Vector3& center,
+	float radius,
+	const DirectX::SimpleMath::Vector3& color,
+	int segmentCount)
+{
+	if (radius <= 0.0f || segmentCount < 3)
+	{
+		return;
+	}
+
+	constexpr float twoPi = DirectX::XM_2PI;
+
+	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+	{
+		const float angle0 = twoPi * segmentIndex / segmentCount;
+		const float angle1 = twoPi * (segmentIndex + 1) / segmentCount;
+
+		const float cos0 = std::cos(angle0);
+		const float sin0 = std::sin(angle0);
+		const float cos1 = std::cos(angle1);
+		const float sin1 = std::sin(angle1);
+
+		//XZ平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(cos0 * radius, 0.0f, sin0 * radius),
+			center + DirectX::SimpleMath::Vector3(cos1 * radius, 0.0f, sin1 * radius),
+			color });
+
+		//XY平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(cos0 * radius, sin0 * radius, 0.0f),
+			center + DirectX::SimpleMath::Vector3(cos1 * radius, sin1 * radius, 0.0f),
+			color });
+
+		//YZ平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(0.0f, cos0 * radius, sin0 * radius),
+			center + DirectX::SimpleMath::Vector3(0.0f, cos1 * radius, sin1 * radius),
+			color });
+	}
+}
+
 void DebugDraw::Clear()
 {
 	mDebugLines.clear();

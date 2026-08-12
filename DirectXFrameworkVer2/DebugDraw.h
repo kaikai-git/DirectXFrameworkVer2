@@ -52,5 +52,18 @@ public:
 		const DirectX::SimpleMath::Vector3& color,
 		int segmentCount = 32,
 		float heightOffset = 0.05f);
+
+	/**
+	 * @brief 3つの大円を使ってワイヤーフレーム球を描画する線を登録する
+	 * @param center 球の中心
+	 * @param radius 球の半径
+	 * @param color 線の色
+	 * @param segmentCount 1つの円を構成する線分数
+	 */
+	static void AddSphere(
+		const DirectX::SimpleMath::Vector3& center,
+		float radius,
+		const DirectX::SimpleMath::Vector3& color,
+		int segmentCount = 32);
 };
 
