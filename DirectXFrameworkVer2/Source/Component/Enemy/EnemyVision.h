@@ -1,10 +1,6 @@
 ﻿#pragma once
 
 #include "Component.h"
-#include "IndexBuffer.h"
-#include "Mesh.h"
-#include "Shader.h"
-#include "VertexBuffer.h"
 
 class GameObject;
 class Transform;
@@ -27,26 +23,8 @@ private:
     bool mCanSeeTarget = false;
 	float mTargetIllumination = 0.0f; //プレイヤー位置へ届いている照度（0.0～1.0）
 
-    //視野デバッグ描画用
-    Shader mDebugShader;
-
-    std::vector<VERTEX_3D> mDebugFillVertices;
-    std::vector<unsigned int> mDebugFillIndices;
-
-    std::vector<VERTEX_3D> mDebugLineVertices;
-    std::vector<unsigned int> mDebugLineIndices;
-
-    VertexBuffer<VERTEX_3D> mDebugFillVertexBuffer;
-    IndexBuffer mDebugFillIndexBuffer;
-
-    VertexBuffer<VERTEX_3D> mDebugLineVertexBuffer;
-    IndexBuffer mDebugLineIndexBuffer;
-
     int mDebugSegmentCount = 32;
-    bool mHasDebugMesh = false;
     bool mDrawVision = true;
-
-    bool CreateDebugMesh();
 
 public:
     EnemyVision(GameObject* owner, const int& updateOrder = 30);

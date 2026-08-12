@@ -19,6 +19,17 @@ struct DebugLine
 	float remainingTime = 0.0f;
 };
 
+struct DebugCone
+{
+	DirectX::SimpleMath::Vector3 origin;
+	DirectX::SimpleMath::Vector3 forward;
+	float length = 1.0f;
+	float angleDegrees = 45.0f;
+	DirectX::SimpleMath::Vector3 color{ 1.0f, 1.0f, 0.0f };
+	float alpha = 0.2f;
+	int segmentCount = 32;
+};
+
 class DebugDraw
 {
 
@@ -26,10 +37,12 @@ private:
 
 	// 線のデバッグ描画
 	static void DrawLine(Renderer* renderer);
+	static void DrawCone(Renderer* renderer);
 
 
 	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
 	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
+	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
 
 public:
 	static void DrawDebug(Renderer* renderer);
@@ -37,6 +50,14 @@ public:
 	static void Clear();
 
 	static void AddLine(DebugLine newLine, float duration = 0.0f);
+	static void AddCone(
+		const DirectX::SimpleMath::Vector3& origin,
+		const DirectX::SimpleMath::Vector3& forward,
+		float length,
+		float angleDegrees,
+		const DirectX::SimpleMath::Vector3& color,
+		float alpha = 0.2f,
+		int segmentCount = 32);
 
 	/**
 	 * @brief XZ平面上に円を描画する線を登録する
