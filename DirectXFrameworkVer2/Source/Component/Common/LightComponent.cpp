@@ -82,42 +82,45 @@ void LightComponent::DebugComponent()
     ImGui::DragFloat("Intensity", &lightData.intensity, 0.1f, 0.0f, 100.0f);
     ImGui::ColorEdit3("Color", &lightData.color.x);
     ImGui::Checkbox("Draw Range", &mDrawRange);
-    
- 
+
 }
 
 void LightComponent::DrawDebug(Renderer* renderer)
 {
-    if (mDrawRange)
+
+    if (!mDrawRange)
     {
-        switch(lightData.type)
-        {
-            //ポイントライトの描画
-            case LightType::POINT_LIGHT:
-                DebugDraw::AddSphere(
-                    lightData.position,
-                    lightData.range,
-                    lightData.color,
-                    mDebugSegmentCount);
-                break;
-
-			//スポットライトの外側角度を影響範囲として描画
-			case LightType::SPOT_LIGHT:
-				DebugDraw::AddCone(
-					lightData.position,
-					lightData.direction,
-					lightData.range,
-					mOuterAngleDegrees,
-					lightData.color,
-					0.2f,
-					mDebugSegmentCount);
-				break;
-
-			default:
-				break;
-        }
-       
+        return;
     }
+    
+    switch(lightData.type)
+    {
+        //ポイントライトの描画
+        case LightType::POINT_LIGHT:
+            DebugDraw::AddSphere(
+                lightData.position,
+                lightData.range,
+                lightData.color,
+                mDebugSegmentCount);
+            break;
+
+		//スポットライトの外側角度を影響範囲として描画
+		case LightType::SPOT_LIGHT:
+			DebugDraw::AddCone(
+				lightData.position,
+				lightData.direction,
+				lightData.range,
+				mOuterAngleDegrees,
+				lightData.color,
+				0.2f,
+				mDebugSegmentCount);
+			break;
+
+		default:
+			break;
+    }
+       
+    
 }
 
 void LightComponent::UpdateSpotConeCos()
@@ -134,6 +137,24 @@ void LightComponent::LoadComponent(const nlohmann::json& compJson)
     lightData.range = compJson.value("Range", lightData.range);
     lightData.intensity = compJson.value("Intensity", lightData.intensity);
 	mDrawRange = compJson.value("DrawRange", mDrawRange);
+
+	const int loadedLightType = compJson.value(
+		"LightType",
+		static_cast<int>(lightData.type));
+	if (loadedLightType >= static_cast<int>(LightType::POINT_LIGHT) &&
+		loadedLightType < static_cast<int>(LightType::NUM_TYPES))
+	{
+		lightData.type = static_cast<LightType>(loadedLightType);
+	}
+
+	mInnerAngleDegrees = compJson.value(
+		"InnerAngleDegrees",
+		mInnerAngleDegrees);
+	mOuterAngleDegrees = compJson.value(
+		"OuterAngleDegrees",
+		mOuterAngleDegrees);
+	UpdateSpotConeCos();
+
     if (compJson.contains("Color") && compJson["Color"].is_array() &&compJson["Color"].size() >= 3)
     {
         lightData.color.x = compJson["Color"][0];
@@ -149,6 +170,9 @@ nlohmann::json LightComponent::SaveComponent()
     compJson["Range"] = lightData.range;
     compJson["Intensity"] = lightData.intensity;
 	compJson["DrawRange"] = mDrawRange;
+	compJson["LightType"] = static_cast<int>(lightData.type);
+	compJson["InnerAngleDegrees"] = mInnerAngleDegrees;
+	compJson["OuterAngleDegrees"] = mOuterAngleDegrees;
     compJson["Color"] = {
     lightData.color.x,
     lightData.color.y,
