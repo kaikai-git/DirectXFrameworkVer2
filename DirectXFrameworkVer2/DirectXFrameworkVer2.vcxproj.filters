@@ -116,6 +116,9 @@
     <Filter Include="System\Physics">
       <UniqueIdentifier>{86293e72-0edb-4673-a2ef-1164a57e124f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Render\Light">
+      <UniqueIdentifier>{4e7d7d78-8eb0-48f9-9f67-f19cd56903a0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
@@ -384,6 +387,12 @@
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp">
       <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="LightComponent.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="LightManager.cpp">
+      <Filter>System\Render\Light</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -685,12 +694,23 @@
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
     <ClInclude Include="Source\System\Sound\SoundDataBase.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundTypes.h">
       <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="LightComponent.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\ISoundObserver.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="LightManager.h">
+      <Filter>System\Render\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="LightType.h">
+      <Filter>System\Render\Light</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

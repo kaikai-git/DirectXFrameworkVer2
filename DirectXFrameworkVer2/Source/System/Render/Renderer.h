@@ -5,6 +5,7 @@
 #include	<d3dcompiler.h>
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
+#include "LightType.h"
 
 //外部ライブラリ
 #pragma comment(lib,"directxtk.lib")
@@ -56,6 +57,8 @@ private:
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 
+	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
+
 public:
 	static HRESULT InitDevice();	// 全体開始時
 	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ウィンドウ単位
@@ -81,6 +84,9 @@ public:
 
     void SetViewMatrix(DirectX::SimpleMath::Matrix* ViewMatrix);
     void SetProjectionMatrix(DirectX::SimpleMath::Matrix* ProjectionMatrix);
+
+	void SetLightData(const LightConstantBuffer& lightBuffer);
+
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
 	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }

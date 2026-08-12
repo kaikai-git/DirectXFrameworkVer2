@@ -147,6 +147,8 @@
     <ClCompile Include="DebugDraw.cpp" />
     <ClCompile Include="Editor.cpp" />
     <ClCompile Include="EnemyHearing.cpp" />
+    <ClCompile Include="LightComponent.cpp" />
+    <ClCompile Include="LightManager.cpp" />
     <ClCompile Include="LineRenderer.cpp" />
     <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerColliderMarker.cpp" />
@@ -238,6 +240,9 @@
     <ClInclude Include="DebugDraw.h" />
     <ClInclude Include="Editor.h" />
     <ClInclude Include="EnemyHearing.h" />
+    <ClInclude Include="LightComponent.h" />
+    <ClInclude Include="LightManager.h" />
+    <ClInclude Include="LightType.h" />
     <ClInclude Include="LineRenderer.h" />
     <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerColliderMarker.h" />
