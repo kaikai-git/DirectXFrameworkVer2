@@ -55,10 +55,67 @@ LightConstantBuffer LightManager::BuildLightBuffer() const
 	return lightBuffer;
 }
 
+/**
+ * @brief プレイヤー位置の明るさを計測
+ *		明るいほど敵に見つかりやすい
+ * 現状は障害物を考慮しない
+ * 
+ * //todo障害物を考慮する
+ * @return  明るさ
+ */
+float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& worldPosition)const
+{
+	float illumination = 0;
+
+	for (LightComponent* light : mLightComponents)
+	{
+		if (!light ||
+			!light->GetEnable() ||
+			!light->GetOwner() ||
+			!light->GetOwner()->GetActive())
+		{
+			continue;
+		}
+
+		const LightData& data = light->GetLightData();
+
+		//不定値なら処理しない
+		if (data.range <= 0.0f || data.intensity <= 0.0f)
+		{
+			continue;
+		}
+
+		const float distance = DirectX::SimpleMath::Vector3::Distance(worldPosition, data.position);
+
+		//ライトの範囲外なら処理しない
+		if (distance >= data.range)
+		{
+			continue;
+		}
+
+
+		//ライト中心で1、Range境界で0
+		const float normalizedDistance = distance / data.range;
+		const float attenuation = 1.0f - normalizedDistance;
+
+		//// 色を人間の視覚上の明るさへ変換
+		//const float lightLuminance =
+		//	data.color.x * 0.2126f +
+		//	data.color.y * 0.7152f +
+		//	data.color.z * 0.0722f;
+
+		 // 滑らかに減衰させる
+		const float squaredAttenuation = attenuation * attenuation;
+		illumination +=  data.intensity * squaredAttenuation;/* *lightLuminance*/
+	}
+
+	return std::clamp(illumination, 0.0f, 1.0f);
+
+}
 
 /**
  * @brief　ライトを登録
- *
+ *    
  * @param light
  */
 void LightManager::RegisterLightComponent(LightComponent* light)

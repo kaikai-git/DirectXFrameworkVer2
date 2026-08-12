@@ -23,6 +23,7 @@ private:
     float mEyeHeight = 1.6f;        //視線の高さ
     float mTargetHeight = 1.0f;
     bool mCanSeeTarget = false;
+	float mTargetIllumination = 0.0f; //プレイヤー位置へ届いている照度（0.0～1.0）
 
     //視野デバッグ描画用
     Shader mDebugShader;

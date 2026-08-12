@@ -9,6 +9,7 @@
 #include "Physics.h"
 #include "PlayerColliderMarker.h"
 #include "Collider.h"
+#include "Light/LightManager.h"
 
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -39,6 +40,18 @@ void EnemyVision::Start()
 
 void EnemyVision::Update(float deltaTime)
 {
+	//GUIへ常に最新の値を表示できるよう、プレイヤー位置の照度を毎フレーム更新する。
+	mTargetIllumination = 0.0f;
+	if (mTarget)
+	{
+		if (Transform* targetTransform = mTarget->GetComponent<Transform>())
+		{
+			mTargetIllumination =
+				LightManager::GetInstance().CalculateIllumination(
+					targetTransform->GetWorldPosition());
+		}
+	}
+
     bool check1 = CanSee(mTarget);
     bool check2 = CanHitRayPlayert();
 
@@ -520,6 +533,10 @@ void EnemyVision::DebugComponent()
     ImGui::DragFloat("Target Height", &mTargetHeight, 0.05f, 0.0f, 20.0f);
     ImGui::Checkbox("Draw Vision", &mDrawVision);
     ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
+
+    //プレイヤーがどれくらいライトで照らされているかをデバッグ表示
+	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
+	ImGui::ProgressBar(mTargetIllumination,ImVec2(-1.0f, 0.0f),"Illumination");
 
     // 距離または角度が変更されたら円すいを作り直す
     if (rebuild)

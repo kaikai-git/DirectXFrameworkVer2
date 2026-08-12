@@ -32,6 +32,7 @@ public:
 		static LightManager instance;
 		return instance;
 	}
+	float CalculateIllumination(const DirectX::SimpleMath::Vector3& worldPosition)const;
 	void RegisterLightComponent(LightComponent* light);	//ライトを登録　LightComponent側で呼び出す
 	void UnRegisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
 
