@@ -7,6 +7,7 @@
 #include <iostream>
 #include <system_error>
 #include <algorithm>
+#include "Physics.h"
 
 LightManager::LightManager()
 {
@@ -60,7 +61,7 @@ LightConstantBuffer LightManager::BuildLightBuffer() const
  *		明るいほど敵に見つかりやすい
  * 現状は障害物を考慮しない
  * 
- * //todo障害物を考慮する
+ * //todo障害物を考慮する PlayerMarkerコライダーを利用して各ライトからプレイヤーへレイを飛ばし、遮られていないライトだけを照度へ加算して実装
  * @return  明るさ
  */
 float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& worldPosition)const
@@ -98,6 +99,30 @@ float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& wo
 		const float normalizedDistance = distance / data.range;
 		const float attenuation = 1.0f - normalizedDistance;
 
+
+		//ライトからプレイヤーマーカーにレイを飛ばしてプレイヤーが障害物に隠れているか調査
+		Physics::Ray lightRay;
+		DirectX::SimpleMath::Vector3 toTarget = worldPosition - data.position;
+		const float distance = toTarget.Length();
+
+		//不定値or範囲外なら処理しない
+		if (distance <= 0.0001f || distance >= data.range)
+		{
+			continue;
+		}
+
+		lightRay.origin = data.position;
+		lightRay.direction = toTarget;
+		lightRay.distance = distance;
+
+		Physics::RaycastHit hit = Physics::Raycast(lightRay);
+		Physics::DrawRay(lightRay, DirectX::SimpleMath::Vector3::Vector3(0.0f, 1.0f, 1.0f));
+
+		//何にも当らないorプレイヤーマーカー以外に当たると見えてない判定
+		if (!hit.isHit || hit.hitObject->GetTag() != Tag::PLAYER_MARKER)
+		{
+			continue;
+		}
 		//// 色を人間の視覚上の明るさへ変換
 		//const float lightLuminance =
 		//	data.color.x * 0.2126f +
