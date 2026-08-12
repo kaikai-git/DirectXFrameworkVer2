@@ -20,6 +20,8 @@ private:
 	//スポットライト用の設定
 	float mInnerAngleDegrees = 30.0f;	//内側の角度 この範囲内はスポットライトが最大強度で当たる 明るさは基本的に1.0
 	float mOuterAngleDegrees = 45.0f;	//外側の角度 スポットライトが届く最大角度 この角度を超えると明るさは0.0
+
+	void UpdateSpotConeCos(); //GUI用の角度をGPUへ送るcos値へ変換する
 public:
 	LightComponent(GameObject* owner, const int& updateOrder = 0);
 	~LightComponent() override;

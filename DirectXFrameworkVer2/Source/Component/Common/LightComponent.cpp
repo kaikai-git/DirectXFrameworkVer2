@@ -2,6 +2,8 @@
 #include "Transform.h"
 #include "Light/LightManager.h"
 #include "DebugDraw.h"
+#include <algorithm>
+#include <cmath>
 
 LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -18,6 +20,7 @@ LightComponent::~LightComponent()
 void LightComponent::Start()
 {
     transform = mOwner->GetComponent<Transform>();
+	UpdateSpotConeCos();
 
     ////ポイントライト初期化
     //lightData.position = transform->GetPosition();
@@ -45,7 +48,7 @@ void LightComponent::DebugComponent()
 {
     int current = static_cast<int>(lightData.type);
 
-    if (ImGui::Combo("Light Type",&current,"Point\0Spot\0"))
+    if (ImGui::Combo("Light Type", &current, "Point\0Spot\0"))
     {
         lightData.type = static_cast<LightType>(current);
     }
@@ -53,15 +56,15 @@ void LightComponent::DebugComponent()
     // スポットライト方向（ローカル or ワールド）
     if (lightData.type == LightType::SPOT_LIGHT)
     {
-        ImGui::DragFloat(
+        const bool innerChanged = ImGui::DragFloat(
             "Inner Angle",
             &mInnerAngleDegrees,
             1.0f,
             0.0f,
-            179.0f
+            mOuterAngleDegrees
         );
 
-        ImGui::DragFloat(
+        const bool outerChanged = ImGui::DragFloat(
             "Outer Angle",
             &mOuterAngleDegrees,
             1.0f,
@@ -69,8 +72,10 @@ void LightComponent::DebugComponent()
             179.0f
         );
 
-        lightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
-        lightData.outerConeCos =std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
+		if (innerChanged || outerChanged)
+		{
+			UpdateSpotConeCos();
+		}
     }
 
     ImGui::DragFloat("Range", &lightData.range, 0.1f, 0.0f, 100.0f);
@@ -95,9 +100,33 @@ void LightComponent::DrawDebug(Renderer* renderer)
                     lightData.color,
                     mDebugSegmentCount);
                 break;
+
+			//スポットライトの外側角度を影響範囲として描画
+			case LightType::SPOT_LIGHT:
+				DebugDraw::AddCone(
+					lightData.position,
+					lightData.direction,
+					lightData.range,
+					mOuterAngleDegrees,
+					lightData.color,
+					0.2f,
+					mDebugSegmentCount);
+				break;
+
+			default:
+				break;
         }
        
     }
+}
+
+void LightComponent::UpdateSpotConeCos()
+{
+	mOuterAngleDegrees = std::clamp(mOuterAngleDegrees, 0.1f, 179.0f);
+	mInnerAngleDegrees = std::clamp(mInnerAngleDegrees, 0.0f, mOuterAngleDegrees);
+
+	lightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
+	lightData.outerConeCos = std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
 }
 
 void LightComponent::LoadComponent(const nlohmann::json& compJson)
