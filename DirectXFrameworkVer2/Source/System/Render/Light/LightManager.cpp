@@ -1,5 +1,8 @@
 ﻿#include "LightManager.h"
 #include <imgui.h>
+#include "Scene.h"
+#include "GameObject.h"
+#include "LightComponent.h"
 
 LightManager::LightManager()
 {
@@ -8,6 +11,48 @@ LightManager::LightManager()
 
 LightManager::~LightManager()
 {
+}
+
+/**
+ * @brief シーンに配置されたLightComponentを集め、GPUへ送れるLightConstantBufferへ変換する
+ *
+ * @param scene
+ * @return 
+ */
+LightConstantBuffer LightManager::BuildLightBuffer(const Scene& scene) const
+{
+	//GPUへ送るデータ
+	LightConstantBuffer lightBuffer{};
+
+	//アンビエントのデータを格納
+	lightBuffer.ambientColor = mAmbientColor;
+	lightBuffer.ambientIntensity = mAmbientIntensity;
+
+	//todo 毎フレーム検索非効率　なんとかする
+	for (GameObject* gameObject : scene.GetRawCurrentSceneGameObjects())
+	{
+		if (!gameObject || !gameObject->GetActive())
+		{
+			continue;
+		}
+
+		LightComponent* light = gameObject->GetComponent<LightComponent>();
+		if (!light)
+		{
+			continue;
+		}
+
+		//指定数以上のライトは無視
+		if (lightBuffer.lightCount >= MAX_RENDER_LIGHTS)
+		{
+			break;
+		}
+
+		lightBuffer.lights[lightBuffer.lightCount] = light->GetLightData();
+		++lightBuffer.lightCount;
+	}
+
+	return lightBuffer;
 }
 
 void LightManager::DebugWindow()

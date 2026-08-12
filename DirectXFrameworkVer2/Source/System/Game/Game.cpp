@@ -10,7 +10,7 @@
 #include "SceneCameraController.h"
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
-#include "Render/Light/LightType.h"  //後で消す
+#include "Render/Light/LightManager.h"
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
@@ -190,20 +190,8 @@ void Game::Draw()
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
         {
-            //ライトテスト
-            {
-                LightConstantBuffer lightBuffer{};
-
-                lightBuffer.lightCount = 1;
-                lightBuffer.lights[0].position =
-                    Vector3(0.0f, 5.0f, 0.0f);
-                lightBuffer.lights[0].range = 20.0f;
-                lightBuffer.lights[0].color =
-                    Vector3(1.0f, 0.8f, 0.6f);
-                lightBuffer.lights[0].intensity = 2.0f;
-
-                renderer.SetLightData(lightBuffer);
-            }
+            const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(*scene);
+            renderer.SetLightData(lightBuffer);
            
 
             scene->Draw(&renderer);

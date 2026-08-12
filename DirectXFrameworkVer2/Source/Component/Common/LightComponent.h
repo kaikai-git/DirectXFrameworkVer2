@@ -11,7 +11,7 @@ class LightComponent :public Component
 {
 
 private:
-	Transform* transform;
+	Transform* transform = nullptr;
 	LightData lightData;
 
 public:

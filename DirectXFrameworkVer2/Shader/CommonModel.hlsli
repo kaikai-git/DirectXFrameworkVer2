@@ -42,7 +42,7 @@ cbuffer LightBuffer : register(b3)
 struct VS_IN
 {
     float4 pos : POSITION0;
-    //float4 nrm : NORMAL0;
+    float3 nrm : NORMAL0;
     float4 col : COLOR0;
     float2 tex : TEXCOORD0;
 };
@@ -50,6 +50,8 @@ struct VS_IN
 struct PS_IN
 {
     float4 pos : SV_POSITION;
+    float3 worldPosition : TEXCOORD1;
+    float3 worldNormal : TEXCOORD2;
     float4 col : COLOR0;
     float2 tex : TEXCOORD0;
 };

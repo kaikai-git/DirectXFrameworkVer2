@@ -2,6 +2,9 @@
 
 
 #include <SimpleMath.h>
+#include "LightType.h"
+
+class Scene;
 
 /**
  * @brief シーン内のライトを収集・選択するシングルトンクラス
@@ -25,6 +28,7 @@ public:
 	}
 
 	void DebugWindow();
+	LightConstantBuffer BuildLightBuffer(const Scene& scene) const;
 
 	const DirectX::SimpleMath::Vector3& GetAmbientColor() const { return mAmbientColor; }
 	float GetAmbientIntensity() const { return mAmbientIntensity; }
