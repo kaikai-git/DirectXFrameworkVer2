@@ -147,8 +147,8 @@
     <ClCompile Include="DebugDraw.cpp" />
     <ClCompile Include="Editor.cpp" />
     <ClCompile Include="EnemyHearing.cpp" />
-    <ClCompile Include="LightComponent.cpp" />
-    <ClCompile Include="LightManager.cpp" />
+    <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
+    <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="LineRenderer.cpp" />
     <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerColliderMarker.cpp" />
@@ -240,9 +240,9 @@
     <ClInclude Include="DebugDraw.h" />
     <ClInclude Include="Editor.h" />
     <ClInclude Include="EnemyHearing.h" />
-    <ClInclude Include="LightComponent.h" />
-    <ClInclude Include="LightManager.h" />
-    <ClInclude Include="LightType.h" />
+    <ClInclude Include="Source\Component\Common\LightComponent.h" />
+    <ClInclude Include="Source\System\Render\Light\LightManager.h" />
+    <ClInclude Include="Source\System\Render\Light\LightType.h" />
     <ClInclude Include="LineRenderer.h" />
     <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerColliderMarker.h" />
@@ -357,11 +357,25 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shader\ModelPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\ModelVertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\VertexShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
@@ -373,6 +387,11 @@
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
+    <FxCompile Include="Shader\CommonModel.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc" />

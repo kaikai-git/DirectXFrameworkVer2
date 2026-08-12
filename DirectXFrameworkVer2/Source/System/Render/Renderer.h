@@ -5,7 +5,7 @@
 #include	<d3dcompiler.h>
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
-#include "LightType.h"
+#include "Light/LightType.h"
 
 //外部ライブラリ
 #pragma comment(lib,"directxtk.lib")

@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <numeric>
 #include "SoundDataBase.h"
-
+#include "Render/Light/LightManager.h"
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -110,6 +110,7 @@ void Debugger::BeginFrame()
     ShowCurrentSceneName();
     ShowPerformanceWindow();    //パフォーマンスを計測
     SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
+    LightManager::GetInstance().DebugWindow();
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());

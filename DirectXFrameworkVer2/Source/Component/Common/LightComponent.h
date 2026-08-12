@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
-#include "LightType.h"
+#include "Render/Light/LightType.h"
 
 class Transform;
 /**

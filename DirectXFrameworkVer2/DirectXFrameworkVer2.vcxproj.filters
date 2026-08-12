@@ -388,10 +388,10 @@
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
-    <ClCompile Include="LightComponent.cpp">
+    <ClCompile Include="Source\Component\Common\LightComponent.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
-    <ClCompile Include="LightManager.cpp">
+    <ClCompile Include="Source\System\Render\Light\LightManager.cpp">
       <Filter>System\Render\Light</Filter>
     </ClCompile>
   </ItemGroup>
@@ -700,16 +700,16 @@
     <ClInclude Include="Source\System\Sound\SoundTypes.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="LightComponent.h">
+    <ClInclude Include="Source\Component\Common\LightComponent.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\ISoundObserver.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
-    <ClInclude Include="LightManager.h">
+    <ClInclude Include="Source\System\Render\Light\LightManager.h">
       <Filter>System\Render\Light</Filter>
     </ClInclude>
-    <ClInclude Include="LightType.h">
+    <ClInclude Include="Source\System\Render\Light\LightType.h">
       <Filter>System\Render\Light</Filter>
     </ClInclude>
   </ItemGroup>
@@ -724,6 +724,15 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\VertexShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\CommonModel.hlsli">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\ModelVertexShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\ModelPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
   </ItemGroup>

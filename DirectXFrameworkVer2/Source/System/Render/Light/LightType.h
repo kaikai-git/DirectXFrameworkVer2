@@ -14,6 +14,8 @@ struct alignas(16) LightData
 };
 static_assert(sizeof(LightData) == 32);
 
+
+
 //定数バッファに送るライトのデータ
 struct alignas(16) LightConstantBuffer
 {
@@ -21,6 +23,13 @@ struct alignas(16) LightConstantBuffer
 
     DirectX::SimpleMath::Vector3 cameraPosition{};
     int lightCount = 0;
+
+
+    //アンビエントライトの設定
+    DirectX::SimpleMath::Vector3 ambientColor{
+        0.05f, 0.05f, 0.07f
+    };
+    float ambientIntensity = 1.0f;
 };
 
 static_assert(sizeof(LightConstantBuffer) % 16 == 0);

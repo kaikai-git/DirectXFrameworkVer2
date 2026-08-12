@@ -1,3 +1,6 @@
+//一般的な画像用の共通データ
+
+
 cbuffer WorldBuffer : register(b0)
 {
     matrix world;

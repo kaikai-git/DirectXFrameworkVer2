@@ -10,7 +10,7 @@
 #include "SceneCameraController.h"
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
-#include "LightType.h"  //後で消す
+#include "Render/Light/LightType.h"  //後で消す
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
