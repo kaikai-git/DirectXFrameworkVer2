@@ -33,16 +33,50 @@ void LightComponent::Update(float deltaTime)
 
     lightData.position = transform->GetWorldPosition();
 
-	
+    lightData.direction = transform->GetForward();
+
+    if (lightData.direction.LengthSquared() > 0.000001f)
+    {
+        lightData.direction.Normalize();
+    }
 }
 
 void LightComponent::DebugComponent()
 {
-  
-        ImGui::DragFloat("Range", &lightData.range, 0.1f, 0.0f, 100.0f);
-        ImGui::DragFloat("Intensity", &lightData.intensity, 0.1f, 0.0f, 100.0f);
-        ImGui::ColorEdit3("Color", &lightData.color.x);
-        ImGui::Checkbox("Draw Range", &mDrawRange);
+    int current = static_cast<int>(lightData.type);
+
+    if (ImGui::Combo("Light Type",&current,"Point\0Spot\0"))
+    {
+        lightData.type = static_cast<LightType>(current);
+    }
+
+    // スポットライト方向（ローカル or ワールド）
+    if (lightData.type == LightType::SPOT_LIGHT)
+    {
+        ImGui::DragFloat(
+            "Inner Angle",
+            &mInnerAngleDegrees,
+            1.0f,
+            0.0f,
+            179.0f
+        );
+
+        ImGui::DragFloat(
+            "Outer Angle",
+            &mOuterAngleDegrees,
+            1.0f,
+            mInnerAngleDegrees,
+            179.0f
+        );
+
+        lightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
+        lightData.outerConeCos =std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
+    }
+
+    ImGui::DragFloat("Range", &lightData.range, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("Intensity", &lightData.intensity, 0.1f, 0.0f, 100.0f);
+    ImGui::ColorEdit3("Color", &lightData.color.x);
+    ImGui::Checkbox("Draw Range", &mDrawRange);
     
  
 }
@@ -51,11 +85,18 @@ void LightComponent::DrawDebug(Renderer* renderer)
 {
     if (mDrawRange)
     {
-        DebugDraw::AddSphere(
-            lightData.position,
-            lightData.range,
-            lightData.color,
-            mDebugSegmentCount);
+        switch(lightData.type)
+        {
+            //ポイントライトの描画
+            case LightType::POINT_LIGHT:
+                DebugDraw::AddSphere(
+                    lightData.position,
+                    lightData.range,
+                    lightData.color,
+                    mDebugSegmentCount);
+                break;
+        }
+       
     }
 }
 

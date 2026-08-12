@@ -1,3 +1,6 @@
+#define LIGHT_TYPE_POINT 0
+#define LIGHT_TYPE_SPOT  1
+
 //一般的なモデル用の共通データ
 
 cbuffer WorldBuffer : register(b0)
@@ -25,6 +28,13 @@ struct LightData
 
     float3 color;
     float intensity;
+    
+    float3 direction;
+    int type;
+
+    float innerConeCos;
+    float outerConeCos;
+    float2 padding;
 };
 
 cbuffer LightBuffer : register(b3)
