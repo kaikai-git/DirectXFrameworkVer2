@@ -376,6 +376,9 @@
     <ClCompile Include="PlayerColliderMarker.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
+	<ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp">
+	  <Filter>Component\Player</Filter>
+	</ClCompile>
     <ClCompile Include="EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -678,6 +681,9 @@
     <ClInclude Include="PlayerColliderMarker.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
+	<ClInclude Include="Source\Component\Player\PlayerLightExposure.h">
+	  <Filter>Component\Player</Filter>
+	</ClInclude>
     <ClInclude Include="EnemyHearing.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>

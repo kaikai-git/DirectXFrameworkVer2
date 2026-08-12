@@ -470,6 +470,9 @@
                 },
                 {
                     "Type": "PlayerColliderMarker"
+                },
+                {
+                    "Type": "PlayerLightExposure"
                 }
             ],
             "Layer": 1,

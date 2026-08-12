@@ -57,16 +57,23 @@ LightConstantBuffer LightManager::BuildLightBuffer() const
 }
 
 /**
- * @brief プレイヤー位置の明るさを計測
- *		明るいほど敵に見つかりやすい
- * 現状は障害物を考慮しない
- * 
- * //todo障害物を考慮する PlayerMarkerコライダーを利用して各ライトからプレイヤーへレイを飛ばし、遮られていないライトだけを照度へ加算して実装
- * @return  明るさ
+ * @brief 指定した対象位置へ届く明るさを計測
+ *		ライトと対象の間に障害物がある場合、そのライトの照度は加算しない
+ *
+ * @param worldPosition 計測対象のワールド座標
+ * @param targetObject 計測位置を所有するGameObject
+ * @return 0.0～1.0の明るさ
  */
-float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& worldPosition)const
+float LightManager::CalculateIllumination(
+	const DirectX::SimpleMath::Vector3& worldPosition,
+	const GameObject* targetObject) const
 {
-	float illumination = 0;
+	if (!targetObject)
+	{
+		return 0.0f;
+	}
+
+	float illumination = 0.0f;
 
 	for (LightComponent* light : mLightComponents)
 	{
@@ -86,10 +93,12 @@ float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& wo
 			continue;
 		}
 
-		const float distance = DirectX::SimpleMath::Vector3::Distance(worldPosition, data.position);
+		const DirectX::SimpleMath::Vector3 toTarget =
+			worldPosition - data.position;
+		const float distance = toTarget.Length();
 
-		//ライトの範囲外なら処理しない
-		if (distance >= data.range)
+		//距離が短すぎる、またはライトの範囲外なら処理しない
+		if (distance <= 0.0001f || distance >= data.range)
 		{
 			continue;
 		}
@@ -99,27 +108,20 @@ float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& wo
 		const float normalizedDistance = distance / data.range;
 		const float attenuation = 1.0f - normalizedDistance;
 
-
-		//ライトからプレイヤーマーカーにレイを飛ばしてプレイヤーが障害物に隠れているか調査
-		Physics::Ray lightRay;
-		DirectX::SimpleMath::Vector3 toTarget = worldPosition - data.position;
-		const float distance = toTarget.Length();
-
-		//不定値or範囲外なら処理しない
-		if (distance <= 0.0001f || distance >= data.range)
-		{
-			continue;
-		}
-
+		//ライトから計測対象へレイを飛ばし、間に障害物がないか調べる
+		Physics::Ray lightRay{};
 		lightRay.origin = data.position;
 		lightRay.direction = toTarget;
 		lightRay.distance = distance;
 
-		Physics::RaycastHit hit = Physics::Raycast(lightRay);
-		Physics::DrawRay(lightRay, DirectX::SimpleMath::Vector3::Vector3(0.0f, 1.0f, 1.0f));
+		const Physics::RaycastHit hit =
+			Physics::Raycast(lightRay, light->GetOwner());
+		Physics::DrawRay(
+			lightRay,
+			DirectX::SimpleMath::Vector3(0.0f, 1.0f, 1.0f));
 
-		//何にも当らないorプレイヤーマーカー以外に当たると見えてない判定
-		if (!hit.isHit || hit.hitObject->GetTag() != Tag::PLAYER_MARKER)
+		//最初に当たったものが計測対象でなければ遮蔽されている
+		if (!hit.isHit || hit.hitObject != targetObject)
 		{
 			continue;
 		}
@@ -131,7 +133,7 @@ float LightManager::CalculateIllumination(const DirectX::SimpleMath::Vector3& wo
 
 		 // 滑らかに減衰させる
 		const float squaredAttenuation = attenuation * attenuation;
-		illumination +=  data.intensity * squaredAttenuation;/* *lightLuminance*/
+		illumination += data.intensity * squaredAttenuation;/* *lightLuminance*/
 	}
 
 	return std::clamp(illumination, 0.0f, 1.0f);

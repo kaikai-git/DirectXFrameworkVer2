@@ -10,6 +10,7 @@
 #include "PlayerColliderMarker.h"
 #include "Collider.h"
 #include "Light/LightManager.h"
+#include "Player/PlayerLightExposure.h"
 
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
@@ -27,7 +28,13 @@ void EnemyVision::Start()
         mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
     }
 
-    mPlayerColliderMarker = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("PlayerMarkerCollider")->GetComponent<PlayerColliderMarker>();
+	GameObject* markerObject =
+		SceneManager::GetInstance().GetCurrentScene()->FindGameObject("PlayerMarkerCollider");
+	if (markerObject)
+	{
+		mPlayerColliderMarker = markerObject->GetComponent<PlayerColliderMarker>();
+		mPlayerLightExposure = markerObject->GetComponent<PlayerLightExposure>();
+	}
 
 
     mDebugShader.Create(
@@ -40,17 +47,10 @@ void EnemyVision::Start()
 
 void EnemyVision::Update(float deltaTime)
 {
-	//GUIへ常に最新の値を表示できるよう、プレイヤー位置の照度を毎フレーム更新する。
-	mTargetIllumination = 0.0f;
-	if (mTarget)
-	{
-		if (Transform* targetTransform = mTarget->GetComponent<Transform>())
-		{
-			mTargetIllumination =
-				LightManager::GetInstance().CalculateIllumination(
-					targetTransform->GetWorldPosition());
-		}
-	}
+	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
+	mTargetIllumination = mPlayerLightExposure
+		? mPlayerLightExposure->GetIllumination()
+		: 0.0f;
 
     bool check1 = CanSee(mTarget);
     bool check2 = CanHitRayPlayert();

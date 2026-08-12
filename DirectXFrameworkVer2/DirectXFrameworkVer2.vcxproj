@@ -152,6 +152,7 @@
     <ClCompile Include="LineRenderer.cpp" />
     <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerColliderMarker.cpp" />
+	<ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
@@ -246,6 +247,7 @@
     <ClInclude Include="LineRenderer.h" />
     <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerColliderMarker.h" />
+	<ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Source\System\Sound\SoundDataBase.h" />
     <ClInclude Include="Source\System\Sound\ISoundObserver.h" />

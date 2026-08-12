@@ -18,6 +18,7 @@
 #include "PlayerColliderMarker.h"
 #include "EnemyHearing.h"
 #include "LightComponent.h"
+#include "Player/PlayerLightExposure.h"
 
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -34,6 +35,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
+	{ "PlayerLightExposure", [](GameObject* g) { return (Component*)g->AddComponent<PlayerLightExposure>(); } },
 
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
     { "EnemyHearing",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyHearing>(); } },
