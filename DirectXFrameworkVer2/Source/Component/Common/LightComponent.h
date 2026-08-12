@@ -16,6 +16,7 @@ private:
 
 public:
 	LightComponent(GameObject* owner, const int& updateOrder = 0);
+	~LightComponent() override;
 
 	void Start()override;
 	void Update(float deltaTime)override;

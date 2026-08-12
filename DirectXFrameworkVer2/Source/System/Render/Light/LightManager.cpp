@@ -1,6 +1,5 @@
 ﻿#include "LightManager.h"
 #include <imgui.h>
-#include "Scene.h"
 #include "GameObject.h"
 #include "LightComponent.h"
 #include <nlohmann/json.hpp>
@@ -20,12 +19,11 @@ LightManager::~LightManager()
 }
 
 /**
- * @brief シーンに配置されたLightComponentを集め、GPUへ送れるLightConstantBufferへ変換する
+ * @brief 登録された有効なLightComponentを集め、GPUへ送れるLightConstantBufferへ変換する
  *
- * @param scene
  * @return 
  */
-LightConstantBuffer LightManager::BuildLightBuffer(const Scene& scene) const
+LightConstantBuffer LightManager::BuildLightBuffer() const
 {
 	//GPUへ送るデータ
 	LightConstantBuffer lightBuffer{};
@@ -34,16 +32,13 @@ LightConstantBuffer LightManager::BuildLightBuffer(const Scene& scene) const
 	lightBuffer.ambientColor = mAmbientColor;
 	lightBuffer.ambientIntensity = mAmbientIntensity;
 
-	//todo 毎フレーム検索非効率　なんとかする
-	for (GameObject* gameObject : scene.GetRawCurrentSceneGameObjects())
-	{
-		if (!gameObject || !gameObject->GetActive())
-		{
-			continue;
-		}
 
-		LightComponent* light = gameObject->GetComponent<LightComponent>();
-		if (!light)
+	for (LightComponent* light : mLightComponents)
+	{
+		if (!light ||
+			!light->GetEnable() ||
+			!light->GetOwner() ||
+			!light->GetOwner()->GetActive())
 		{
 			continue;
 		}
@@ -54,11 +49,40 @@ LightConstantBuffer LightManager::BuildLightBuffer(const Scene& scene) const
 			break;
 		}
 
-		lightBuffer.lights[lightBuffer.lightCount] = light->GetLightData();
-		++lightBuffer.lightCount;
+		lightBuffer.lights[lightBuffer.lightCount++] = light->GetLightData();
 	}
 
 	return lightBuffer;
+}
+
+
+/**
+ * @brief　ライトを登録
+ *
+ * @param light
+ */
+void LightManager::RegisterLightComponent(LightComponent* light)
+{
+	if (!light)
+	{
+		return;
+	}
+
+	//同じLightComponentがあるかチェック
+	if (std::find(mLightComponents.begin(), mLightComponents.end(), light) == mLightComponents.end())
+	{
+		mLightComponents.emplace_back(light);
+	}
+}
+
+/**
+ * @brief　ライトを登録解除
+ *
+ * @param light
+ */
+void LightManager::UnRegisterLightComponent(LightComponent* light)
+{
+	std::erase(mLightComponents, light);
 }
 
 /**

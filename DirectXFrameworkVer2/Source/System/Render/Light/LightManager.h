@@ -4,9 +4,10 @@
 #include <SimpleMath.h>
 #include <filesystem>
 #include <string>
+#include <vector>
 #include "LightType.h"
 
-class Scene;
+class LightComponent;
 
 /**
  * @brief シーン内のライトを収集・選択するシングルトンクラス
@@ -21,6 +22,7 @@ private:
 	float mAmbientIntensity = 1.0f;
 	std::filesystem::path mFilePath{ "assets/Data/Lighting/LightSettings.json" };
 	std::string mLastFileResult;
+	std::vector<LightComponent*> mLightComponents;
 public:
 	LightManager(const LightManager&) = delete;
 	LightManager& operator = (const LightManager&) = delete;
@@ -30,9 +32,12 @@ public:
 		static LightManager instance;
 		return instance;
 	}
+	void RegisterLightComponent(LightComponent* light);	//ライトを登録　LightComponent側で呼び出す
+	void UnRegisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
+
 
 	void DebugWindow();
-	LightConstantBuffer BuildLightBuffer(const Scene& scene) const;
+	LightConstantBuffer BuildLightBuffer() const;
 	void LoadLightSetting();
 	void SaveLightSetting() const;
 

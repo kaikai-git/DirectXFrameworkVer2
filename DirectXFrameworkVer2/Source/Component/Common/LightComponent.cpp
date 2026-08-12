@@ -1,9 +1,17 @@
 ﻿#include "LightComponent.h"
 #include "Transform.h"
+#include "Light/LightManager.h"
+
 LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
     componentName = "LightComponent";
+    LightManager::GetInstance().RegisterLightComponent(this);
+}
+
+LightComponent::~LightComponent()
+{
+    LightManager::GetInstance().UnRegisterLightComponent(this);
 }
 
 void LightComponent::Start()

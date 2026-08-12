@@ -190,7 +190,8 @@ void Game::Draw()
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
         {
-            const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(*scene);
+            //ライト情報をGPUへ転送
+            const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer();
             renderer.SetLightData(lightBuffer);
            
 
