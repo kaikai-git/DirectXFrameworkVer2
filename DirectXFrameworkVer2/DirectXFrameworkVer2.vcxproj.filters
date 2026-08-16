@@ -355,19 +355,19 @@
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
       <Filter>System\NavMesh</Filter>
     </ClCompile>
-    <ClCompile Include="Editor.cpp">
+    <ClCompile Include="Source\System\GameLoop\Editor.cpp">
       <Filter>System\GameLoop</Filter>
     </ClCompile>
-    <ClCompile Include="Physics.cpp">
+    <ClCompile Include="Source\System\Physics\Physics.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="DebugDraw.cpp">
+    <ClCompile Include="Source\System\Debug\DebugDraw.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="LineRenderer.cpp">
+    <ClCompile Include="Source\System\Debug\LineRenderer.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerColliderMarker.cpp">
+    <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp">
@@ -660,19 +660,19 @@
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h">
       <Filter>System\NavMesh</Filter>
     </ClInclude>
-    <ClInclude Include="Editor.h">
+    <ClInclude Include="Source\System\GameLoop\Editor.h">
       <Filter>System\GameLoop</Filter>
     </ClInclude>
-    <ClInclude Include="Physics.h">
+    <ClInclude Include="Source\System\Physics\Physics.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="DebugDraw.h">
+    <ClInclude Include="Source\System\Debug\DebugDraw.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="LineRenderer.h">
+    <ClInclude Include="Source\System\Debug\LineRenderer.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerColliderMarker.h">
+    <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h">
