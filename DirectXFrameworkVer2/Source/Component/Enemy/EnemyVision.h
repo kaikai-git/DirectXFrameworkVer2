@@ -41,4 +41,5 @@ public:
     void SetTarget(GameObject* target) { mTarget = target; }
     GameObject* GetTarget() const { return mTarget; }
     bool CanSeeTarget() const { return mCanSeeTarget; }
+	float GetTargetIllumination() const { return mTargetIllumination; }
 };

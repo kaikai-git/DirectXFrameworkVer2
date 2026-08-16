@@ -15,8 +15,10 @@ private:
 	EnemyAIBlackBoard enemyAIBlackBoard;
 	EnemyAIContext enemyAIContext;
 
+	void UpdatePerception(float deltaTime);
+
 public:
-	EnemyAIController(GameObject* owner, const int& updateOrder = 1);
+	EnemyAIController(GameObject* owner, const int& updateOrder = 40);
 	void Start()override;
 	void Update(float deltaTime)override;
 

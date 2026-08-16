@@ -31,7 +31,7 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 {
 	//遮蔽物を考慮しない距離での音判断
 
-	if (soundEvent.source == mOwner)return;	//自分の出した音は無視する
+	if (!mTransform || soundEvent.source == mOwner)return;	//自分の出した音は無視する
 	const Vector3 enemyPosition = mTransform->GetWorldPosition();
 	const Vector3 toEnemyFromSoundPos = enemyPosition - soundEvent.position;
 
@@ -45,6 +45,22 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 	//todo 距離減衰と遮蔽物判定も入れる
 
 	mLastHeardPosition = soundEvent.position;
+	mHasNewSound = true;
+
+}
+
+bool EnemyHearing::ConsumeLastHeardPosition(
+	DirectX::SimpleMath::Vector3& outPosition)
+{
+	if (!mHasNewSound)
+	{
+		return false;
+	}
+
+	outPosition = mLastHeardPosition;
+	mHasNewSound = false;
+
+	return true;
 
 }
 

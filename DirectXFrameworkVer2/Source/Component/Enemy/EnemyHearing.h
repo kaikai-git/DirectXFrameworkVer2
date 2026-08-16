@@ -6,7 +6,7 @@ class EnemyHearing : public Component , public ISoundObserver
 {
 private:
     Transform* mTransform = nullptr;
-    bool canHear = false;
+	bool mHasNewSound = false; //Blackboardへまだ通知していない音があるか
 
     //最後に聞こえた音の位置
     DirectX::SimpleMath::Vector3 mLastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
@@ -20,7 +20,8 @@ public:
     void DebugComponent() override;
     void LoadComponent(const nlohmann::json& compJson) override;
     nlohmann::json SaveComponent() override;
-     bool CanHearSound()const { return canHear; }
+	bool CanHearSound()const { return mHasNewSound; }
+	bool ConsumeLastHeardPosition(DirectX::SimpleMath::Vector3& outPosition);
 
      const DirectX::SimpleMath::Vector3& GetLastHeardPosition() const
      {
