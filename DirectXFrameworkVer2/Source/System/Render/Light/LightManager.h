@@ -36,6 +36,12 @@ public:
 	float CalculateIllumination(
 		const DirectX::SimpleMath::Vector3& worldPosition,
 		const GameObject* targetObject) const;
+
+	float CalculatePointLightIllumination(
+		const LightData& data,
+		float distance) const;	//ポイントライトの明るさを計算
+	float CalculateSpotLightIllumination(const LightData& data, const DirectX::SimpleMath::Vector3& lightToTarget, float distance) const;
+	bool IsLightVisible(const LightComponent* light, const DirectX::SimpleMath::Vector3& worldPosition, const GameObject* targetObject) const;
 	void RegisterLightComponent(LightComponent* light);	//ライトを登録　LightComponent側で呼び出す
 	void UnRegisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
 
