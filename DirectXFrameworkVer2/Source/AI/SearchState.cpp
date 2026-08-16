@@ -49,12 +49,12 @@ void SearchState::UpdateState(float deltaTime)
     }
 
     //// 捜索中に音を聞いた
-    //if (blackboard->heardSound)
-    //{
-    //    context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
+    if (blackboard->heardSound)
+    {
+        context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
 
-    //    return;
-    //}
+        return;
+    }
 
 	// 経路探索失敗
 	if (!context->enemyMover->HasPath() && !context->enemyMover->HasArrived())

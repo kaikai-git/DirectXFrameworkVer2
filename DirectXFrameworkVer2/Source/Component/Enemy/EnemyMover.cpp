@@ -99,39 +99,39 @@ bool EnemyMover::HasArrived() const
  *
  * @param gameObject 目的地
  */
-void EnemyMover::SetDestination(GameObject* gameObject)
+bool EnemyMover::SetDestination(GameObject* gameObject)
 {
 	if (!gameObject)
 	{
 		std::cerr << "EnemyMover: target is null." << std::endl;
-		return;
+		return false;
 	}
 
 	if (!navMeshAgent)
 	{
 		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
-		return;
+		return false;
 	}
 
 	targetTransform = gameObject->GetComponent<Transform>();
 	if (!targetTransform)
 	{
 		std::cerr << "EnemyMover: target Transform not found." << std::endl;
-		return;
+		return false;
 	}
 
-	navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
+	return navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
 }
 
-void EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
+bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 {
 	if (!navMeshAgent)
 	{
 		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
-		return;
+		return false;
 	}
 
-	navMeshAgent->SetDestination(destination);
+	return navMeshAgent->SetDestination(destination);
 
 }
 

@@ -12,8 +12,8 @@ public:
 	EnemyMover(GameObject* owner, const int& updateOrder = 20);
 	void Start()override;
 	void Update(float deltaTime)override;
-	void SetDestination(GameObject* gameObject);
-	void SetDestination(const DirectX::SimpleMath::Vector3& destination);
+	bool SetDestination(GameObject* gameObject);
+	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
