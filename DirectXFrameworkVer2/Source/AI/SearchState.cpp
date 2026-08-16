@@ -82,7 +82,7 @@ void SearchState::UpdateState(float deltaTime)
 	//首振り探索が終了したら状態遷移
 	if (mSearchTimer <= 0.0f)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		context->stateMachine->ChangeState(EnemyStateType::PATROL);
 	}
 }
 

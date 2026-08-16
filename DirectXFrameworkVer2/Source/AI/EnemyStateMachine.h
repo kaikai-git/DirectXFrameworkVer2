@@ -6,6 +6,7 @@ struct EnemyAIContext;
 
  enum class EnemyStateType
 {
+	PATROL,
     CHASE,
     IDLE,
     INVESTIGATE,    //音の鳴った方向に進む　 警戒度　低
@@ -26,8 +27,8 @@ public:
     void ChangeState(EnemyStateType nextState);
     EnemyStateType GetCurrentState()const { return currentStateType; }
 private:
-    EnemyStateType initState = EnemyStateType::IDLE;
-    EnemyStateType currentStateType = EnemyStateType::IDLE;
+	EnemyStateType initState = EnemyStateType::PATROL;
+	EnemyStateType currentStateType = EnemyStateType::PATROL;
     
     void RegisterStates(EnemyAIContext* newContext);
 

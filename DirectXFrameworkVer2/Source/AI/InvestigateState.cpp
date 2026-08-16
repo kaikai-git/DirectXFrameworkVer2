@@ -60,8 +60,7 @@ void InvestigateState::UpdateState(float deltaTime)
     }
 
 	//経路が見つからず、目的地にも到着していない場合は調査を中断する
-	if (!context->enemyMover->HasPath() &&
-		!context->enemyMover->HasArrived())
+	if (!context->enemyMover->HasPath() &&!context->enemyMover->HasArrived())
 	{
 		context->stateMachine->ChangeState(EnemyStateType::IDLE);
 		return;
@@ -77,7 +76,7 @@ void InvestigateState::UpdateState(float deltaTime)
 
     if (mInvestigationTimer <= 0.0f)
     {
-        context->stateMachine->ChangeState(EnemyStateType::IDLE);
+        context->stateMachine->ChangeState(EnemyStateType::PATROL);
     }
 }
 

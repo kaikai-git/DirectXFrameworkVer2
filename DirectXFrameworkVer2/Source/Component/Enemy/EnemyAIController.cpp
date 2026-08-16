@@ -112,6 +112,10 @@ void EnemyAIController::DebugComponent()
 
 	switch (enemyStateMachine.GetCurrentState())
 	{
+		case EnemyStateType::PATROL:
+			stateName = "Patrol";
+			break;
+
 		case EnemyStateType::IDLE:
 			stateName = "Idle";
 			break;

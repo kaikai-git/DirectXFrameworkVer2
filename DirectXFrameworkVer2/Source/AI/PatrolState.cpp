@@ -3,6 +3,8 @@
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
+#include "NavigationSystem.h"
+#include "Transform.h"
 
 PatrolState::PatrolState(EnemyAIContext* context) : context(context)
 {
@@ -11,15 +13,32 @@ PatrolState::PatrolState(EnemyAIContext* context) : context(context)
 
 void PatrolState::EnterState()
 {
-	//ランダムな巡回地点を保持
+	mArriveWaitTimer = mArriveWaitTime;
 
-	TrySetNewPatrolPoint();
-	arriveWaitTimer = arriveWaitTime;
+	if (!context ||
+		!context->enemyAIBlackBoard ||
+		!context->enemyMover ||
+		!context->stateMachine)
+	{
+		return;
+	}
 
+	if (!TrySetNewPatrolPoint())
+	{
+		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+	}
 }
 
 void PatrolState::UpdateState(float deltaTime)
 {
+
+	if (!context ||
+		!context->enemyAIBlackBoard ||
+		!context->enemyMover ||
+		!context->stateMachine)
+	{
+		return;
+	}
 
 	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
@@ -40,46 +59,93 @@ void PatrolState::UpdateState(float deltaTime)
 
 
 
+	//経路が失われた場合は別の巡回地点を探す
+	if (!context->enemyMover->HasPath() && !context->enemyMover->HasArrived())
+	{
+		if (!TrySetNewPatrolPoint())
+		{
+			context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		}
+		return;
+	}
+
 	//現在の巡回地点へNavMesh移動
-	if (!context->enemyMover->HasArrived())return;
+	if (!context->enemyMover->HasArrived())
+	{
+		return;
+	}
 
 	//到着したら少し待機
-	arriveWaitTimer -= deltaTime;
+	mArriveWaitTimer -= deltaTime;
 	
 	//指定時間経過したら新しい目的地を指定
-	if (arriveWaitTimer > 0.0f)return;
-	arriveWaitTimer = arriveWaitTime;
+	if (mArriveWaitTimer > 0.0f)
+	{
+		return;
+	}
 
-	//指定回数以内に新しい目的地をセット出来なければ用意している巡回ポイントを使用
-	TrySetNewPatrolPoint();
+	if (!TrySetNewPatrolPoint())
+	{
+		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+	}
 
 }
 
 void PatrolState::ExitState()
 {
-
+	if (context && context->enemyMover)
+	{
+		context->enemyMover->Stop();
+	}
 }
 
 /**
- * @brief 指定回数次の目的地をセットする。セットできなければ用意しているポイントを使用
+ * @brief 指定回数次の目的地をセットする
  *
  */
-void PatrolState::TrySetNewPatrolPoint()
+bool PatrolState::TrySetNewPatrolPoint()
 {
-	int currentTryNum = 0;
-	while (currentTryNum < trySetNewPatrolPointNum) 
+	if (!context || !context->enemyMover)
 	{
-		DirectX::SimpleMath::Vector3 newPatrolPoint = DirectX::SimpleMath::Vector3::Zero;
-
-
-		if (context->enemyMover->SetDestination(newPatrolPoint))
-		{
-			patrolPoint = newPatrolPoint;
-			break;
-		}
-		else
-		{
-			currentTryNum++;
-		}
+		return false;
 	}
+
+	GameObject* enemy = context->enemyMover->GetOwner();
+	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
+	if (!transform)
+	{
+		return false;
+	}
+
+	const DirectX::SimpleMath::Vector3 currentPosition = transform->GetWorldPosition();
+
+	for (int currentTry = 0; currentTry < mTrySetNewPatrolPointCount; ++currentTry)
+	{
+		DirectX::SimpleMath::Vector3 newPatrolPoint;
+
+		if (!NavigationSystem::GetInstance().FindRandomPointAround(
+			currentPosition,
+			mPatrolRadius,
+			newPatrolPoint))
+		{
+			continue;
+		}
+
+		//ほぼ同じ場所は巡回地点として使用しない
+		if ((newPatrolPoint - currentPosition).LengthSquared() < 1.0f)
+		{
+			continue;
+		}
+
+		if (!context->enemyMover->SetDestination(newPatrolPoint))
+		{
+			continue;
+		}
+
+		mPatrolPoint = newPatrolPoint;
+		mArriveWaitTimer = mArriveWaitTime;
+		return true;
+	}
+
+	return false;
 }

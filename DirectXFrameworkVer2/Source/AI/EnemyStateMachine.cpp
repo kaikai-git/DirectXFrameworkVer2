@@ -3,6 +3,7 @@
 #include "IdleState.h"
 #include "InvestigateState.h"
 #include "SearchState.h"
+#include "PatrolState.h"
 
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext)
@@ -60,6 +61,8 @@ void EnemyStateMachine::ChangeState(EnemyStateType nextStateType)
 void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 {
     states.clear();
+
+	states.emplace(EnemyStateType::PATROL, std::make_unique<PatrolState>(newContext));
 
     states.emplace(EnemyStateType::IDLE, std::make_unique<IdleState>(newContext));
 
