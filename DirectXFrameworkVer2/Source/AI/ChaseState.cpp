@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
+#include "EnemyStateMachine.h"
 
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)
@@ -10,14 +11,29 @@ ChaseState::ChaseState(EnemyAIContext* context)
 
 void ChaseState::EnterState()
 {
-	GameObject* g = context->enemyAIBlackBoard->player;
-	context->enemyMover->SetDestination(g);
+    mRepathTimer = 0.0f;
 }
 
 
 void ChaseState::UpdateState(float deltaTime)
 {
-	GameObject* g = context->enemyAIBlackBoard->player;
+    EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+
+    // プレイヤーを見失った場合は、後でSearchへ遷移する
+    if (!blackboard->canSeePlayer)
+    {
+        context->stateMachine->ChangeState(EnemyStateType::IDLE);
+        return;
+    }
+
+    mRepathTimer -= deltaTime;
+
+    if (mRepathTimer <= 0.0f)
+    {
+        context->enemyMover->SetDestination(blackboard->lastKnownPlayerPosition);
+
+        mRepathTimer = mRepathInterval;
+    }
 }
 
 void ChaseState::ExitState()

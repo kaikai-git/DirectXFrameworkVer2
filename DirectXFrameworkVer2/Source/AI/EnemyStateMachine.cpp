@@ -1,5 +1,6 @@
 ﻿#include "EnemyStateMachine.h"
 #include "ChaseState.h"
+#include "IdleState.h"
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext)
 {
@@ -35,6 +36,13 @@ void EnemyStateMachine::ChangeState(EnemyStateType nextStateType)
         return;
     }
 
+    currentStateType = nextStateType;
+    //現在のステートの解除処理
+    if (currentState)
+    {
+        currentState->ExitState();
+    }
+
     currentState = nextState;
     currentState->EnterState();
 }
@@ -47,7 +55,7 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 {
     states.clear();
 
-    states.emplace(EnemyStateType::IDLE, std::make_unique<ChaseState>(newContext));
+    states.emplace(EnemyStateType::IDLE, std::make_unique<IdleState>(newContext));
 
     states.emplace(EnemyStateType::CHASE,std::make_unique<ChaseState>(newContext));
 }

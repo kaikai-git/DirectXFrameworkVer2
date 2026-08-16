@@ -106,6 +106,22 @@ void EnemyAIController::DebugComponent()
 		enemyAIBlackBoard.lastHeardPosition.x,
 		enemyAIBlackBoard.lastHeardPosition.y,
 		enemyAIBlackBoard.lastHeardPosition.z);
+
+
+	const char* stateName = "Unknown";
+
+	switch (enemyStateMachine.GetCurrentState())
+	{
+		case EnemyStateType::IDLE:
+			stateName = "Idle";
+			break;
+
+		case EnemyStateType::CHASE:
+			stateName = "Chase";
+			break;
+	}
+
+	ImGui::Text("Current State: %s", stateName);
 }
 
 void EnemyAIController::LoadComponent(const nlohmann::json& compJson)

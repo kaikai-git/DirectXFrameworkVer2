@@ -4,7 +4,7 @@
 #include <memory>
 struct EnemyAIContext;
 
- enum EnemyStateType
+ enum class EnemyStateType
 {
     CHASE,
     IDLE,
@@ -22,10 +22,11 @@ public:
 
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
-
+    EnemyStateType GetCurrentState()const { return currentStateType; }
 private:
-    EnemyStateType initState = IDLE;
-
+    EnemyStateType initState = EnemyStateType::IDLE;
+    EnemyStateType currentStateType = EnemyStateType::IDLE;
+    
     void RegisterStates(EnemyAIContext* newContext);
 
     //EnemyAIContext* context = nullptr;
