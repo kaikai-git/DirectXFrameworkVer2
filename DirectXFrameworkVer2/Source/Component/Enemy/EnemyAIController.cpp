@@ -30,6 +30,34 @@ void EnemyAIController::Update(float deltaTime)
 }
 
 /**
+ * @brief 疑念度の計算
+ *プレイヤーがどれくらいライトから照らされているか、
+ * todo後から音による疑念ド上昇も行うかも
+ * @param deltaTime
+ */
+void EnemyAIController::UpdateSuspicion(float deltaTime)
+{
+	EnemyAIBlackBoard& blackboard = enemyAIBlackBoard;
+
+	if (blackboard.canSeePlayer)
+	{
+		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), 0.0f, 1.0f);
+
+		const float increaseSpeed = mBaseSuspicionIncrease * illuminationFactor;
+
+		const float suspicion =  blackboard.GetSuspicion() + increaseSpeed * deltaTime;
+		blackboard.SetSuspicion(suspicion);
+	}
+	else
+	{
+		const float suspicion = blackboard.GetSuspicion() - mSuspicionDecrease * deltaTime;
+		blackboard.SetSuspicion(suspicion);
+	}
+
+	blackboard.SetSuspicion(std::clamp(blackboard.GetSuspicion(), 0.0f, 1.0f));
+}
+
+/**
  * @brief 視覚・聴覚Componentが取得した知覚情報をBlackboardへ集約する
  * @param deltaTime 前フレームからの経過時間
  */
@@ -43,7 +71,7 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	if (vision)
 	{
 		enemyAIBlackBoard.canSeePlayer = vision->CanSeeTarget();
-		enemyAIBlackBoard.playerIllumination = vision->GetTargetIllumination();
+		enemyAIBlackBoard.SetIllumination(vision->GetTargetIllumination());
 
 		if (enemyAIBlackBoard.canSeePlayer && enemyAIBlackBoard.player)
 		{
@@ -63,7 +91,8 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	else
 	{
 		enemyAIBlackBoard.canSeePlayer = false;
-		enemyAIBlackBoard.playerIllumination = 0.0f;
+		enemyAIBlackBoard.SetIllumination(0.0f);
+
 		enemyAIBlackBoard.timeSincePlayerSeen += deltaTime;
 	}
 
@@ -90,8 +119,7 @@ void EnemyAIController::DebugComponent()
 		enemyAIBlackBoard.canSeePlayer ? "true" : "false");
 	ImGui::Text("Heard Sound: %s",
 		enemyAIBlackBoard.heardSound ? "true" : "false");
-	ImGui::Text("Player Illumination: %.3f",
-		enemyAIBlackBoard.playerIllumination);
+	ImGui::Text("Player Illumination: %.3f",enemyAIBlackBoard.playerIllumination);
 	ImGui::Text("Time Since Player Seen: %.2f",
 		enemyAIBlackBoard.timeSincePlayerSeen);
 	ImGui::Text("Time Since Sound Heard: %.2f",

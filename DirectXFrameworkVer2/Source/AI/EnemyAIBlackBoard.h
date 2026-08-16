@@ -7,6 +7,11 @@ class GameObject;
  */
 class EnemyAIBlackBoard
 {
+
+private:
+    // 判断材料
+    float suspicion = 0.0f;             //疑念度　0~1の範囲　１になると追跡状態に移行
+    float playerIllumination = 0.0f;    //プレイヤーの照度　0~1の範囲　1に近いほどsuspicionがすぐ上がる
 public :
 	EnemyAIBlackBoard();
 	void Init();
@@ -18,9 +23,12 @@ public :
     bool canSeePlayer = false;
     bool heardSound = false;
 
-    // 判断材料
-    float suspicion = 0.0f;
-    float playerIllumination = 0.0f;
+  
+   
+    float GetSuspicion() const{return suspicion;}
+    float GetIllumination() const { return playerIllumination; }
+    void SetSuspicion(float _suspicion) { suspicion = _suspicion; };
+    void SetIllumination(float _illumination) { playerIllumination = _illumination; };
 
     // プレイヤーを最後に視認した位置
     DirectX::SimpleMath::Vector3 lastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;
