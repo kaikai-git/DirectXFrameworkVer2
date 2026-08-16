@@ -1,7 +1,7 @@
 ﻿#include "ChaseState.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
-#include "EnemyMover.h"
+#include "Enemy/EnemyMover.h"
 
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)

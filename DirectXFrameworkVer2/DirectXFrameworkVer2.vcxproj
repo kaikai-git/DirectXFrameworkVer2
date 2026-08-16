@@ -146,8 +146,8 @@
   <ItemGroup>
     <ClCompile Include="DebugDraw.cpp" />
     <ClCompile Include="Editor.cpp" />
-    <ClCompile Include="EnemyHearing.cpp" />
-    <ClCompile Include="IdleState.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
+    <ClCompile Include="Source\AI\IdleState.cpp" />
     <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="LineRenderer.cpp" />
@@ -188,11 +188,11 @@
     <ClCompile Include="ThirdParty\ImGui\imgui_draw.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_tables.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Component\Enemy\ChaseState.cpp" />
-    <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp" />
+    <ClCompile Include="Source\AI\ChaseState.cpp" />
+    <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
-    <ClCompile Include="Source\Component\Enemy\EnemyStateMachine.cpp" />
+    <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
@@ -241,8 +241,8 @@
   <ItemGroup>
     <ClInclude Include="DebugDraw.h" />
     <ClInclude Include="Editor.h" />
-    <ClInclude Include="EnemyHearing.h" />
-    <ClInclude Include="IdleState.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
+    <ClInclude Include="Source\AI\IdleState.h" />
     <ClInclude Include="Source\Component\Common\LightComponent.h" />
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
@@ -285,13 +285,13 @@
     <ClInclude Include="ThirdParty\ImGui\imstb_rectpack.h" />
     <ClInclude Include="ThirdParty\ImGui\imstb_textedit.h" />
     <ClInclude Include="ThirdParty\ImGui\imstb_truetype.h" />
-    <ClInclude Include="Source\Component\Enemy\ChaseState.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyAIContext.h" />
+    <ClInclude Include="Source\AI\ChaseState.h" />
+    <ClInclude Include="Source\AI\EnemyAIBlackBoard.h" />
+    <ClInclude Include="Source\AI\EnemyAIContext.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyStateMachine.h" />
-    <ClInclude Include="Source\Component\Enemy\IEnemyState.h" />
+    <ClInclude Include="Source\AI\EnemyStateMachine.h" />
+    <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />

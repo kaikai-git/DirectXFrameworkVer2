@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
-#include "EnemyStateMachine.h"
-#include "EnemyAIBlackBoard.h"
-#include "EnemyAIContext.h"
+#include "AI/EnemyStateMachine.h"
+#include "AI/EnemyAIBlackBoard.h"
+#include "AI/EnemyAIContext.h"
 
 /**
  * @brief 敵AI全体の起動・更新を担当し、

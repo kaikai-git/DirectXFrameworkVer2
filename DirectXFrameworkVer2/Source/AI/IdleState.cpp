@@ -1,5 +1,8 @@
 ﻿#include "IdleState.h"
 #include "GameObject.h"
+#include "EnemyAIBlackBoard.h"
+#include "Enemy/EnemyMover.h"
+#include "Enemy/EnemyHearing.h"
 
 IdleState::IdleState(EnemyAIContext* context) : context(context)
 {

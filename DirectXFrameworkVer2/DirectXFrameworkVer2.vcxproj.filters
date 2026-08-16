@@ -373,7 +373,7 @@
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyHearing.cpp">
+    <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
@@ -391,16 +391,16 @@
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp">
       <Filter>System\Render\Light</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Enemy\ChaseState.cpp">
+    <ClCompile Include="Source\AI\ChaseState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp">
+    <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Enemy\EnemyStateMachine.cpp">
+    <ClCompile Include="Source\AI\EnemyStateMachine.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="IdleState.cpp">
+    <ClCompile Include="Source\AI\IdleState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
   </ItemGroup>
@@ -675,7 +675,7 @@
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyHearing.h">
+    <ClInclude Include="Source\Component\Enemy\EnemyHearing.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="resource.h" />
@@ -709,22 +709,22 @@
     <ClInclude Include="Source\System\Render\Light\LightType.h">
       <Filter>System\Render\Light</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\ChaseState.h">
+    <ClInclude Include="Source\AI\ChaseState.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\IEnemyState.h">
+    <ClInclude Include="Source\AI\IEnemyState.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\EnemyAIContext.h">
+    <ClInclude Include="Source\AI\EnemyAIContext.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h">
+    <ClInclude Include="Source\AI\EnemyAIBlackBoard.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\EnemyStateMachine.h">
+    <ClInclude Include="Source\AI\EnemyStateMachine.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="IdleState.h">
+    <ClInclude Include="Source\AI\IdleState.h">
       <Filter>AI</Filter>
     </ClInclude>
   </ItemGroup>
