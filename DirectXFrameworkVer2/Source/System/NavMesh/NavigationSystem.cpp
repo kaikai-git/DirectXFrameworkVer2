@@ -520,8 +520,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     //歩行可能ポリゴンに、Detourで使うAreaIDと通行フラグを設定している
     //Arwea地面の種類を設定 Flagそのポリゴンを通れるきゃらくたーや移動方法を表す
-    constexpr unsigned char NAV_AREA_GROUND = 0;        //通常の地面を表すAreaID
-    constexpr unsigned short NAV_FLAG_WALK = 0x01;      //歩いて通行可能であることを表すフラグ
 
     for (int i = 0; i < polyMesh->npolys; ++i)
     {
@@ -909,7 +907,6 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
     // 検索対象に含めるポリゴンを設定する
     dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
 
-    constexpr unsigned short NAV_FLAG_WALK = 0x01;
     filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグを持つポリゴンだけ含める
     filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
 
@@ -985,7 +982,6 @@ bool NavigationSystem::FindRandomPointAround(
 		return false;
 	}
 
-	constexpr unsigned short NAV_FLAG_WALK = 0x01;
 	dtQueryFilter filter;
 	filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグあり → 検索対象
 	filter.setExcludeFlags(0);              //除外フラグ     → なし
@@ -1067,8 +1063,7 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
         return false;
     }
 
-    //検索フィルターを用意
-    constexpr unsigned short NAV_FLAG_WALK = 0x01;
+  
 
     dtQueryFilter filter;
     filter.setIncludeFlags(NAV_FLAG_WALK);
