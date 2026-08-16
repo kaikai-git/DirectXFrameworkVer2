@@ -22,7 +22,7 @@ void ChaseState::UpdateState(float deltaTime)
     // プレイヤーを見失った場合は、後でSearchへ遷移する
     if (!blackboard->canSeePlayer)
     {
-        context->stateMachine->ChangeState(EnemyStateType::IDLE);
+        context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
         return;
     }
 

@@ -148,6 +148,7 @@
     <ClCompile Include="Editor.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\AI\IdleState.cpp" />
+    <ClCompile Include="Source\AI\InvestigateState.cpp" />
     <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="LineRenderer.cpp" />
@@ -243,6 +244,7 @@
     <ClInclude Include="Editor.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\IdleState.h" />
+    <ClInclude Include="Source\AI\InvestigateState.h" />
     <ClInclude Include="Source\Component\Common\LightComponent.h" />
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
