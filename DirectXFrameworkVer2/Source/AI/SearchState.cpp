@@ -41,8 +41,8 @@ void SearchState::UpdateState(float deltaTime)
 
 	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
-    // プレイヤーを再発見
-    if (blackboard->canSeePlayer)
+    // 疑念度が最大になり、プレイヤーを再発見
+    if (blackboard->IsPlayerDetected())
     {
         context->stateMachine->ChangeState(EnemyStateType::CHASE);
         return;

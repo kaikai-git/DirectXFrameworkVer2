@@ -26,6 +26,7 @@ void EnemyAIController::Start()
 void EnemyAIController::Update(float deltaTime)
 {
 	UpdatePerception(deltaTime);
+	UpdateSuspicion(deltaTime);
 	enemyStateMachine.Update(deltaTime);
 }
 
@@ -41,7 +42,7 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 
 	if (blackboard.canSeePlayer)
 	{
-		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), 0.0f, 1.0f);
+		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), mMinimumVisibility, 1.0f);
 
 		const float increaseSpeed = mBaseSuspicionIncrease * illuminationFactor;
 
@@ -119,7 +120,8 @@ void EnemyAIController::DebugComponent()
 		enemyAIBlackBoard.canSeePlayer ? "true" : "false");
 	ImGui::Text("Heard Sound: %s",
 		enemyAIBlackBoard.heardSound ? "true" : "false");
-	ImGui::Text("Player Illumination: %.3f",enemyAIBlackBoard.playerIllumination);
+	ImGui::Text("Player Illumination: %.3f", enemyAIBlackBoard.GetIllumination());
+	ImGui::Text("Suspicion: %.3f", enemyAIBlackBoard.GetSuspicion());
 	ImGui::Text("Time Since Player Seen: %.2f",
 		enemyAIBlackBoard.timeSincePlayerSeen);
 	ImGui::Text("Time Since Sound Heard: %.2f",

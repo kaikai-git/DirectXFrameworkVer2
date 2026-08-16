@@ -27,8 +27,8 @@ void IdleState::UpdateState(float deltaTime)
 		return;
 	}
 
-	//プレイヤーを視認したら、追跡状態に
-	if (context->enemyAIBlackBoard->canSeePlayer)
+	//疑念度が最大になり、プレイヤーを発見したら追跡状態にする
+	if (context->enemyAIBlackBoard->IsPlayerDetected())
 	{
 		context->stateMachine->ChangeState(EnemyStateType::CHASE);
 		return;

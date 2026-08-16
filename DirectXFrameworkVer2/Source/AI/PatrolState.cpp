@@ -42,8 +42,8 @@ void PatrolState::UpdateState(float deltaTime)
 
 	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
-	//プレイヤーを視認したらChase
-	if (blackboard->canSeePlayer)
+	//疑念度が最大になり、プレイヤーを発見したらChase
+	if (blackboard->IsPlayerDetected())
 	{
 		context->stateMachine->ChangeState(EnemyStateType::CHASE);
 		return;

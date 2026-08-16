@@ -25,10 +25,11 @@ public :
 
   
    
-    float GetSuspicion() const{return suspicion;}
+    float GetSuspicion() const { return suspicion; }
     float GetIllumination() const { return playerIllumination; }
-    void SetSuspicion(float _suspicion) { suspicion = _suspicion; };
-    void SetIllumination(float _illumination) { playerIllumination = _illumination; };
+	bool IsPlayerDetected() const { return suspicion >= 1.0f; }
+    void SetSuspicion(float _suspicion) { suspicion = _suspicion; }
+    void SetIllumination(float _illumination) { playerIllumination = _illumination; }
 
     // プレイヤーを最後に視認した位置
     DirectX::SimpleMath::Vector3 lastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;

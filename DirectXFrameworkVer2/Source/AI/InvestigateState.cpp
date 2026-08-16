@@ -40,8 +40,8 @@ void InvestigateState::UpdateState(float deltaTime)
 
     EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
-    // 調査中にプレイヤーを発見した
-    if (blackboard->canSeePlayer)
+    // 調査中に疑念度が最大になり、プレイヤーを発見した
+    if (blackboard->IsPlayerDetected())
     {
         context->stateMachine->ChangeState(EnemyStateType::CHASE);
 
