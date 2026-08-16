@@ -15,6 +15,7 @@ public:
 	void SetDestination(GameObject* gameObject);
 	void SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
+	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
 	bool HasArrived() const;
 	void DebugComponent()override;
@@ -32,8 +33,6 @@ private:
 
 	Transform* transform = nullptr;
 	void UpdateFootstepSound(float deltaTime);
-
-	void LookAtMoveDirection(const DirectX::SimpleMath::Vector3& moveDirection);
 
 	Transform* targetTransform = nullptr;
 };

@@ -36,13 +36,14 @@ void ChaseState::UpdateState(float deltaTime)
 
     EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
-    // プレイヤーを見失った場合は、後でSearchへ遷移する
-    if (!blackboard->canSeePlayer)
-    {
-		//SearchStateを実装するまでは待機状態へ戻す
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
-        return;
-    }
+    // プレイヤーを見失った場合は、Searchへ遷移する
+
+	if (!blackboard->canSeePlayer)
+	{
+		context->stateMachine->ChangeState(EnemyStateType::SEARCH);
+
+		return;
+	}
 
     mRepathTimer -= deltaTime;
 

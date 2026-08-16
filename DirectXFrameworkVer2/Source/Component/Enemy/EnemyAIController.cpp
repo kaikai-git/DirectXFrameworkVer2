@@ -123,6 +123,10 @@ void EnemyAIController::DebugComponent()
 		case EnemyStateType::INVESTIGATE:
 			stateName = "Investigate";
 			break;
+
+		case EnemyStateType::SEARCH:
+			stateName = "Search";
+			break;
 	}
 
 	ImGui::Text("Current State: %s", stateName);

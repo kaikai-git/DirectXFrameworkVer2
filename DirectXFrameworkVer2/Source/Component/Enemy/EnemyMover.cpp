@@ -24,7 +24,7 @@ void EnemyMover::Update(float deltaTime)
 
 	if (navMeshAgent)
 	{
-		LookAtMoveDirection(navMeshAgent->GetMoveDirection());
+		LookAtDirection(navMeshAgent->GetMoveDirection());
 	}
 }
 
@@ -53,7 +53,7 @@ void EnemyMover::UpdateFootstepSound(float deltaTime)
 	mFootstepTimer = (std::max)(mFootstepInterval, 0.05f);
 }
 
-void EnemyMover::LookAtMoveDirection(const Vector3& moveDirection)
+void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
 	if (!transform)
 	{

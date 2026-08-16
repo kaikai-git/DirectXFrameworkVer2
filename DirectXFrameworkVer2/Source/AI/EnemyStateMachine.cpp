@@ -2,6 +2,8 @@
 #include "ChaseState.h"
 #include "IdleState.h"
 #include "InvestigateState.h"
+#include "SearchState.h"
+
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext)
 {
@@ -65,4 +67,5 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 
     states.emplace(EnemyStateType::INVESTIGATE, std::make_unique<InvestigateState>(newContext));
 
+    states.emplace(EnemyStateType::SEARCH,std::make_unique<SearchState>(newContext));
 }
