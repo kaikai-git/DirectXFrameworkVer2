@@ -37,7 +37,7 @@ void PlayerMover::Update(float deltaTime)
     UpdateMoveState();
     //DebugPlaySameSE();
     UpdateMove(deltaTime);
-
+    UpdateFootStepSE(deltaTime);     //足音を鳴らす
    
 }
 
@@ -78,31 +78,41 @@ void PlayerMover::UpdateMove(float deltaTime)
     //移動量してない場合
     if (moveDirection.LengthSquared() <= 0.0f)
     {
-        mFootstepTimer = 0; //ちょんちょん移動防止
-        return;
+        mFootstepTimer = currentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
     const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * currentMoveSpeed * deltaTime;
 
     transform->SetLocalPosition(nextPosition);
 
+
+//    //足音を鳴らす
+//    SoundEmitRequest walkSound{};
+//    walkSound.position = transform->GetWorldPosition();
+//    walkSound.seLabel = SE_LABEL::WALK;
+//    walkSound.source = mOwner;
+//    SoundEventSystem::GetInstance().Emit(walkSound);
+//
+//    mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす
+}
+
+void PlayerMover::UpdateFootStepSE(float deltaTime)
+{
     mFootstepTimer -= deltaTime;
-    if (mFootstepTimer > 0.0f) 
+    if (mFootstepTimer > 0.0f)
     {
         return;
     }
 
-
     //足音を鳴らす
     SoundEmitRequest walkSound{};
     walkSound.position = transform->GetWorldPosition();
-    walkSound.seLabel = SE_LABEL::WALK;
+    walkSound.seLabel = currentSeLabel;
     walkSound.source = mOwner;
     SoundEventSystem::GetInstance().Emit(walkSound);
 
-    mFootstepTimer = currentFootstepInterval;     //初期化してもどす
+    mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす
 }
-
 
 /**
  * @brief 同じSEを同一フレームに複数回再生するデバッグ処理
@@ -157,17 +167,19 @@ void PlayerMover::UpdateMoveState()
     case PlayerMoveState::WALK:
         currentMoveSpeed = walkMoveSpeed;
         currentFootstepInterval = mFootstepWalkInterval;
+        currentSeLabel = SE_LABEL::WALK;
         break;
 
     case PlayerMoveState::DASH:
         currentMoveSpeed = dashMoveSpeed;
         currentFootstepInterval = mFootstepDashInterval;
-
+        currentSeLabel = SE_LABEL::DASH;
         break;
 
     case PlayerMoveState::SQUAT_WALK:
         currentMoveSpeed = squatMoveSpeed;
         currentFootstepInterval = mSquatWalkInterval;
+        currentSeLabel = SE_LABEL::SQUAT_WALK;
 
         break;
 
@@ -175,6 +187,7 @@ void PlayerMover::UpdateMoveState()
         currentMoveState = PlayerMoveState::WALK;
         currentMoveSpeed = walkMoveSpeed;
         currentFootstepInterval = mFootstepWalkInterval;
+        currentSeLabel = SE_LABEL::WALK;
 
         break;
     }

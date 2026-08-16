@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-
+#include "SoundTypes.h"
 class Transform;
 /**
 	* @brief  プレイヤーの移動を扱うクラス
@@ -11,7 +11,7 @@ class PlayerMover : public Component
 	{
 		WALK,
 		DASH,
-		SQUAT_WALK
+		SQUAT_WALK,
 	};
 
 public :
@@ -19,8 +19,9 @@ public :
 	void Start()override;
 	void Update(float deltaTime)override;
 
-	void UpdateMoveState();
-	void UpdateMove(float deltaTime);
+	void UpdateMoveState();						//現在の移動状態を更新
+	void UpdateMove(float deltaTime);			//移動を更新
+	void UpdateFootStepSE(float deltaTime);		//足音を鳴らす
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);
 	void DebugPlaySameSE();
@@ -46,7 +47,7 @@ private:
 	float mSquatWalkInterval = 0.75f;		//しゃがみの足音を発生させる間隔
 
 	float mFootstepTimer = 0.0f;		//計測用
-
+	SE_LABEL currentSeLabel = SE_LABEL::WALK;
 
 	//しゃがみ
 	bool isSquat = false;				//しゃがみ状態フラグ

@@ -1,7 +1,7 @@
 {
     "Sounds": [
         {
-            "AffectsGameplay": true,
+            "AffectsGameplay": false,
             "AssetKey": "SE_Squat",
             "BaseVolume": 1.0,
             "EventType": 4,
@@ -11,19 +11,28 @@
         },
         {
             "AffectsGameplay": true,
-            "AssetKey": "SE_Run_01",
+            "AssetKey": "SE_MiddleRun_01",
             "BaseVolume": 1.0,
             "EventType": 0,
             "Label": "Walk",
             "Loop": false,
-            "MaxDistance": 100.0
+            "MaxDistance": 20.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Walk_01",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Dash",
+            "Loop": false,
+            "MaxDistance": 60.0
         },
         {
             "AffectsGameplay": false,
-            "AssetKey": "",
+            "AssetKey": "SE_Walk_01",
             "BaseVolume": 1.0,
             "EventType": 0,
-            "Label": "Unknown",
+            "Label": "SquatWalk",
             "Loop": false,
             "MaxDistance": 10.0
         }
