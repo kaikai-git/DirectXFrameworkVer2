@@ -409,6 +409,9 @@
     <ClCompile Include="Source\AI\SearchState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\AI\PatrolState.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -737,6 +740,9 @@
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\SearchState.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\PatrolState.h">
       <Filter>AI</Filter>
     </ClInclude>
   </ItemGroup>
