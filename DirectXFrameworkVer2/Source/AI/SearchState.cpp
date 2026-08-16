@@ -4,6 +4,7 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Transform.h"
+#include <cmath>
 
 SearchState::SearchState(EnemyAIContext* context) : context(context)
 {
@@ -12,9 +13,8 @@ SearchState::SearchState(EnemyAIContext* context) : context(context)
 void SearchState::EnterState()
 {
 	mSearchTimer = mSearchDuration;
-	mLookTimer = 0.0f;
+	mLookElapsedTime = 0.0f;
 	mIsLookingAround = false;
-	mLookRight = false;
 
 	if (!context ||
 		!context->enemyAIBlackBoard ||
@@ -77,14 +77,9 @@ void SearchState::UpdateState(float deltaTime)
 	}
 
 	mSearchTimer -= deltaTime;
-	mLookTimer -= deltaTime;
+	UpdateLookDirection(deltaTime);
 
-	if (mLookTimer <= 0.0f)
-	{
-		UpdateLookDirection();
-		mLookTimer = mLookInterval;
-	}
-
+	//首振り探索が終了したら状態遷移
 	if (mSearchTimer <= 0.0f)
 	{
 		context->stateMachine->ChangeState(EnemyStateType::IDLE);
@@ -105,7 +100,7 @@ void SearchState::BeginLookingAround()
 {
 	mIsLookingAround = true;
 	mSearchTimer = mSearchDuration;
-	mLookTimer = 0.0f;
+	mLookElapsedTime = 0.0f;
 
 	GameObject* enemy = context->enemyMover->GetOwner();
 	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
@@ -128,14 +123,18 @@ void SearchState::BeginLookingAround()
 	}
 }
 
-void SearchState::UpdateLookDirection()
+void SearchState::UpdateLookDirection(float deltaTime)
 {
-	const float angle = DirectX::XMConvertToRadians(mLookRight ? mLookAngleDegrees : -mLookAngleDegrees);
+	mLookElapsedTime += deltaTime;
+
+	// sin波により、正面 → 左 → 正面 → 右 → 正面を連続的に繰り返す
+	const float phase = DirectX::XM_2PI * (mLookElapsedTime / mLookCycleDuration);
+	const float angleDegrees = -std::sinf(phase) * mLookAngleDegrees;
+	const float angle = DirectX::XMConvertToRadians(angleDegrees);	//度数法からラジアンへ変換
 
 	const DirectX::SimpleMath::Matrix rotation = DirectX::SimpleMath::Matrix::CreateRotationY(angle);
 
 	const DirectX::SimpleMath::Vector3 lookDirection = DirectX::SimpleMath::Vector3::TransformNormal(mBaseLookDirection, rotation);
 
 	context->enemyMover->LookAtDirection(lookDirection);
-	mLookRight = !mLookRight;
 }

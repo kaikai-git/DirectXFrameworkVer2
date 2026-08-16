@@ -16,18 +16,17 @@ public:
 private:
 	// 最終目撃地点へ到着したとき、見回し処理を開始する
 	void BeginLookingAround();
-	// 基準方向を中心に、敵の向きを左右へ交互に切り替える
-	void UpdateLookDirection();
+	// 基準方向を中心に、経過時間から滑らかな見回し方向を計算する
+	void UpdateLookDirection(float deltaTime);
 
 	EnemyAIContext* context = nullptr;
 
 	float mSearchDuration = 5.0f;			// 最終目撃地点へ到着してから捜索を継続する時間
-	float mSearchTimer = 0.0f;				// 捜索終了までの残り時間（
-	float mLookInterval = 1.0f;				// 見回す方向を切り替える間隔
-	float mLookTimer = 0.0f;				// 次に見回す方向を切り替えるまでの残り時間
+	float mSearchTimer = 0.0f;				// 捜索終了までの残り時間
+	float mLookCycleDuration = 4.0f;		// 正面から左右を見て正面へ戻る1周期の時間
+	float mLookElapsedTime = 0.0f;		// 見回しを開始してからの経過時間
 	float mLookAngleDegrees = 60.0f;		// 基準方向から左右へ向ける角度
 	bool mIsLookingAround = false;			// 最終目撃地点へ到着し、見回し処理を開始しているか
-	bool mLookRight = false;				// 次に右側を見る場合はtrue、左側を見る場合はfalse
 
 
 	// プレイヤーを最後に視認したワールド座標
