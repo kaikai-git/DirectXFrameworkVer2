@@ -9,15 +9,12 @@ class NavMeshAgent;
 class EnemyMover : public Component
 {
 public:
-	EnemyMover(GameObject* owner, const int& updateOrder = 1);
+	EnemyMover(GameObject* owner, const int& updateOrder = 20);
 	void Start()override;
 	void Update(float deltaTime)override;
-
-	void LookAtForward();
-
 	void SetDestination(GameObject* gameObject);
 	void SetDestination(const DirectX::SimpleMath::Vector3& destination);
-
+	void Stop();
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
@@ -32,8 +29,9 @@ private:
 
 
 	Transform* transform = nullptr;
-	void Move(float deltaTime);
 	void UpdateFootstepSound(float deltaTime);
+
+	void LookAtMoveDirection(const DirectX::SimpleMath::Vector3& moveDirection);
 
 	Transform* targetTransform = nullptr;
 };

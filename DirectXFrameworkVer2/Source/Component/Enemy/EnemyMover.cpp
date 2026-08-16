@@ -21,6 +21,11 @@ void EnemyMover::Start()
 void EnemyMover::Update(float deltaTime)
 {
 	UpdateFootstepSound(deltaTime);
+
+	if (navMeshAgent)
+	{
+		LookAtMoveDirection(navMeshAgent->GetMoveDirection());
+	}
 }
 
 void EnemyMover::UpdateFootstepSound(float deltaTime)
@@ -48,34 +53,36 @@ void EnemyMover::UpdateFootstepSound(float deltaTime)
 	mFootstepTimer = (std::max)(mFootstepInterval, 0.05f);
 }
 
-void EnemyMover::LookAtForward()
+void EnemyMover::LookAtMoveDirection(const Vector3& moveDirection)
 {
-	Vector3 enemyPosition = transform->GetWorldPosition();
-	Vector3 targetPosition = targetTransform->GetWorldPosition();
+	if (!transform)
+	{
+		return;
+	}
 
-	// 高さを敵と同じにして、Y軸回転だけに制限する
-	targetPosition.y = enemyPosition.y;
-
-	Vector3 direction = targetPosition - enemyPosition;
-
-	// ほぼ同じ位置ではLookAtしない
+	Vector3 direction = moveDirection;
 	direction.y = 0.0f;
 
-	if (direction.LengthSquared() > 0.0001f)
+	if (direction.LengthSquared() <= 0.0001f)
 	{
-		transform->LookAt(targetPosition);
+		return;
+	}
+
+	Vector3 currentPosition = transform->GetWorldPosition();
+
+	Vector3 lookPosition = currentPosition + direction;
+
+	transform->LookAt(lookPosition);
+}
+
+void EnemyMover::Stop()
+{
+	if (navMeshAgent)
+	{
+		navMeshAgent->Stop();
 	}
 }
 
-
-
-void EnemyMover::Move(float deltaTime)
-{
-	//一旦X軸方向に移動
-	Vector3 pos = transform->GetLocalPosition();
-	pos.x += enemyWalkSpeed * deltaTime;
-	transform->SetLocalPosition(pos);
-}
 
 /**
  * @brief 目的地を指定する

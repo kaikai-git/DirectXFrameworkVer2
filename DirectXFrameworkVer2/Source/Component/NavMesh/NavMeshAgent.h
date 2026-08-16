@@ -19,6 +19,8 @@ class NavMeshAgent :public Component
 	float mMoveSpeed = 3.0f;
 	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
 	bool mHasPath = false;
+	DirectX::SimpleMath::Vector3 mMoveDirection =
+		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
 	//経路探索のデバッグ用
 	Shader mDebugShader;
@@ -38,6 +40,10 @@ public:
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	bool HasPath() const{return mHasPath;}
+	const DirectX::SimpleMath::Vector3& GetMoveDirection() const
+	{
+		return mMoveDirection;
+	}
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
