@@ -10,12 +10,20 @@
 #include "DetourNavMeshQuery.h"
 #include <filesystem>
 #include <fstream>
+#include <random>
 
-/**
- * @brief Recast/Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
- */
 namespace
 {
+	// Detourのランダム地点検索へ渡す0以上1未満の乱数を生成する
+	float RandomFloat()
+	{
+		static thread_local std::mt19937 generator(std::random_device{}());
+		static thread_local std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
+		return distribution(generator); //おおむね0.0～1.0へ変換
+	}
+
+    //Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
+       
     constexpr int NAVMESH_FILE_MAGIC = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
     constexpr int NAVMESH_FILE_VERSION = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
 
@@ -946,6 +954,75 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
             nearestPosition[2]);
 
     return true;
+}
+
+/**
+ * @brief 指定位置を中心として、到達可能なNavMesh上のランダム地点を取得する
+ *
+ * @param centerPosition 検索中心となるワールド座標
+ * @param radius 検索半径
+ * @param outRandomPosition 見つかったNavMesh上の座標
+ * @return 地点を取得できた場合true
+ */
+bool NavigationSystem::FindRandomPointAround(
+	const DirectX::SimpleMath::Vector3& centerPosition,
+	float radius,
+	DirectX::SimpleMath::Vector3& outRandomPosition) const
+{
+	outRandomPosition = DirectX::SimpleMath::Vector3::Zero;
+
+	if (!mNavMesh || !mNavMeshQuery || radius <= 0.0f)
+	{
+		return false;
+	}
+
+	DirectX::SimpleMath::Vector3 nearestCenter; //NavMesh上へ補正された中心座標
+	dtPolyRef startPolyRef = 0;                 //その座標が所属するNavMeshポリゴンのID
+
+    //指定座標に最も近いNavMesh上の位置を探す
+	if (!FindNearestPoint(centerPosition, nearestCenter, startPolyRef))
+	{
+		return false;
+	}
+
+	constexpr unsigned short NAV_FLAG_WALK = 0x01;
+	dtQueryFilter filter;
+	filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグあり → 検索対象
+	filter.setExcludeFlags(0);              //除外フラグ     → なし
+
+    //Detour用のfloat[3]座標形式へ変換する
+	const float center[3] =
+	{
+		nearestCenter.x,
+		nearestCenter.y,
+		nearestCenter.z
+	};
+
+    //検索結果を受け取る変数
+	dtPolyRef randomPolyRef = 0;    //見つかった地点が所属するNavMeshポリゴンのID格納
+	float randomPosition[3]{};      //見つかった座標が入る
+
+    //findRandomPointAroundCircle:単純な円内の座標ではなく、開始ポリゴンから到達可能なNavMesh領域をたどって地点を選ぶ
+	const dtStatus status = mNavMeshQuery->findRandomPointAroundCircle(
+		startPolyRef,
+		center,
+		radius,
+		&filter,
+		RandomFloat,
+		&randomPolyRef,
+		randomPosition);
+
+	if (dtStatusFailed(status) || randomPolyRef == 0)
+	{
+		return false;
+	}
+
+	outRandomPosition = DirectX::SimpleMath::Vector3(
+		randomPosition[0],
+		randomPosition[1],
+		randomPosition[2]);
+
+	return true;
 }
 
 /**

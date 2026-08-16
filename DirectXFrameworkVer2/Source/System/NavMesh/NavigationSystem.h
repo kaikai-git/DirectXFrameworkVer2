@@ -72,6 +72,12 @@ public:
 		std::vector<DirectX::SimpleMath::Vector3>& outPath
 	) const;
 
+	bool FindRandomPointAround(
+		const DirectX::SimpleMath::Vector3& centerPosition,
+		float radius,
+		DirectX::SimpleMath::Vector3& outRandomPosition
+	) const;
+
 	bool SaveNavMesh(const std::string& filePath) const;
 	bool LoadNavMesh(const std::string& filePath);
 
