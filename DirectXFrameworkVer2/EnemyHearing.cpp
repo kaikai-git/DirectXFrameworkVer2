@@ -45,7 +45,6 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 	//todo 距離減衰と遮蔽物判定も入れる
 
 	mLastHeardPosition = soundEvent.position;
-	mOwner->GetComponent<EnemyMover>()->SetDestination(mLastHeardPosition);
 
 }
 

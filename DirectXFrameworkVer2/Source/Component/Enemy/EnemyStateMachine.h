@@ -6,8 +6,8 @@ struct EnemyAIContext;
 
  enum EnemyStateType
 {
-    Chase,
-    B,
+    CHASE,
+    IDLE,
 };
 
 /**
@@ -24,7 +24,7 @@ public:
     void ChangeState(EnemyStateType nextState);
 
 private:
-    EnemyStateType initState = Chase;
+    EnemyStateType initState = IDLE;
 
     void RegisterStates(EnemyAIContext* newContext);
 

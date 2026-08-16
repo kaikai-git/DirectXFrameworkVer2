@@ -47,5 +47,7 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 {
     states.clear();
 
-    states.emplace(EnemyStateType::Chase,std::make_unique<ChaseState>(newContext));
+    states.emplace(EnemyStateType::IDLE, std::make_unique<ChaseState>(newContext));
+
+    states.emplace(EnemyStateType::CHASE,std::make_unique<ChaseState>(newContext));
 }
