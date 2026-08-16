@@ -83,6 +83,16 @@ void EnemyMover::Stop()
 	}
 }
 
+bool EnemyMover::HasPath() const
+{
+	return navMeshAgent && navMeshAgent->HasPath();
+}
+
+bool EnemyMover::HasArrived() const
+{
+	return navMeshAgent && navMeshAgent->HasArrived();
+}
+
 
 /**
  * @brief 目的地を指定する

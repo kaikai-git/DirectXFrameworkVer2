@@ -11,7 +11,10 @@ void EnemyStateMachine::Init(EnemyAIContext* newContext)
 
 void EnemyStateMachine::Update(float deltaTime)
 {
-    currentState->UpdateState(deltaTime);
+	if (currentState)
+	{
+		currentState->UpdateState(deltaTime);
+	}
 }
 
 /**

@@ -19,6 +19,7 @@ class NavMeshAgent :public Component
 	float mMoveSpeed = 3.0f;
 	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
 	bool mHasPath = false;
+	bool mHasArrived = false;                             //設定した経路の最終地点へ到着したか
 	DirectX::SimpleMath::Vector3 mMoveDirection =
 		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
@@ -31,6 +32,7 @@ class NavMeshAgent :public Component
 	VertexBuffer<VERTEX_3D> mPathDebugVertexBuffer;     ///<GPUへ送る頂点バッファ
 	IndexBuffer mPathDebugIndexBuffer;                  ///<GPUへ送る線分インデックス
 	bool CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints);      ///<経路を線分へ変換する
+	void CompletePath();                                ///<経路の最終地点へ到着したときの終了処理
 
 public:
 	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
@@ -40,6 +42,7 @@ public:
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	bool HasPath() const{return mHasPath;}
+	bool HasArrived() const { return mHasArrived; }
 	const DirectX::SimpleMath::Vector3& GetMoveDirection() const
 	{
 		return mMoveDirection;

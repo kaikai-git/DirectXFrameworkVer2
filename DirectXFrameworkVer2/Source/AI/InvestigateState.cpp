@@ -24,7 +24,8 @@ void InvestigateState::EnterState()
 
     context->enemyMover->SetDestination(mInvestigationPosition);
 
-    mInvestigationTimer = mInvestigationDuration;
+	//調査時間は目的地へ到着してから減らし始める
+	mInvestigationTimer = mInvestigationDuration;
 }
 
 void InvestigateState::UpdateState(float deltaTime)
@@ -55,9 +56,24 @@ void InvestigateState::UpdateState(float deltaTime)
         context->enemyMover->SetDestination(mInvestigationPosition);
 
         mInvestigationTimer = mInvestigationDuration;
+		return;
     }
 
-    mInvestigationTimer -= deltaTime;
+	//経路が見つからず、目的地にも到着していない場合は調査を中断する
+	if (!context->enemyMover->HasPath() &&
+		!context->enemyMover->HasArrived())
+	{
+		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		return;
+	}
+
+	//音の位置へ移動している間は調査時間を減らさない
+	if (!context->enemyMover->HasArrived())
+	{
+		return;
+	}
+
+	mInvestigationTimer -= deltaTime;
 
     if (mInvestigationTimer <= 0.0f)
     {

@@ -15,6 +15,8 @@ public:
 	void SetDestination(GameObject* gameObject);
 	void SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
+	bool HasPath() const;
+	bool HasArrived() const;
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存

@@ -7,7 +7,7 @@
 #include <iostream>
 #include <system_error>
 #include <algorithm>
-#include "Physics.h"
+#include "Physics/Physics.h"
 
 LightManager::LightManager()
 {

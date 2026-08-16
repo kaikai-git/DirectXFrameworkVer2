@@ -12,17 +12,35 @@ ChaseState::ChaseState(EnemyAIContext* context)
 void ChaseState::EnterState()
 {
     mRepathTimer = 0.0f;
+
+	if (context &&
+		context->enemyAIBlackBoard &&
+		context->enemyMover)
+	{
+		context->enemyMover->SetDestination(
+			context->enemyAIBlackBoard->lastKnownPlayerPosition);
+		mRepathTimer = mRepathInterval;
+	}
 }
 
 
 void ChaseState::UpdateState(float deltaTime)
 {
+	if (!context ||
+		!context->enemyAIBlackBoard ||
+		!context->enemyMover ||
+		!context->stateMachine)
+	{
+		return;
+	}
+
     EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
 
     // プレイヤーを見失った場合は、後でSearchへ遷移する
     if (!blackboard->canSeePlayer)
     {
-        context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
+		//SearchStateを実装するまでは待機状態へ戻す
+		context->stateMachine->ChangeState(EnemyStateType::IDLE);
         return;
     }
 

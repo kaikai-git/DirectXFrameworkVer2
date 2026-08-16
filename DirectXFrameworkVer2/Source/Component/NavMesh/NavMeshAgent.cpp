@@ -40,7 +40,7 @@ void NavMeshAgent::Update(float deltaTime)
 		// 最終地点まで到着
 		if (mCurrentPathIndex >= mPath.size())
 		{
-			Stop();
+			CompletePath();
 			return;
 		}
 
@@ -69,7 +69,7 @@ void NavMeshAgent::Update(float deltaTime)
 
 		if (mCurrentPathIndex >= mPath.size())
 		{
-			Stop();
+			CompletePath();
 		}
 
 		return;
@@ -106,6 +106,7 @@ bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destinatio
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
+	mHasArrived = false;
 
 	if (!mTransform)
 	{
@@ -153,6 +154,16 @@ void NavMeshAgent::Stop()
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
+	mHasArrived = false;
+	mMoveDirection = Vector3::Zero;
+}
+
+void NavMeshAgent::CompletePath()
+{
+	mPath.clear();
+	mCurrentPathIndex = 0;
+	mHasPath = false;
+	mHasArrived = true;
 }
 
 
