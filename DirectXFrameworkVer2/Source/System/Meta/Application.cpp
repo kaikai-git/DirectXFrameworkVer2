@@ -2,7 +2,7 @@
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
-#include <Editor.h>
+#include "GameLoop/Editor.h"
 
 Application::Application()
 {

@@ -24,12 +24,19 @@ static std::string GenerateUUID()
 GameObject::GameObject()
 {
 	uuid = GenerateUUID();
+	AddComponent<Transform>();
 }
 
 
 bool GameObject::RemoveComponent(Component* component)
 {
 	if (!component)
+	{
+		return false;
+	}
+
+	//TransformはすべてのGameObjectに必要なため削除させない
+	if (dynamic_cast<Transform*>(component))
 	{
 		return false;
 	}

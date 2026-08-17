@@ -1,5 +1,5 @@
 ﻿#include "SoundVisualizer.h"
-#include "SoundEvent.h"
+#include "ResolvedSoundEvent.h"
 #include <algorithm>
 #include "DebugDraw.h"
 
@@ -46,7 +46,7 @@ void SoundVisualizer::Update(float deltaTime)
  *
  * @param soundEvent
  */
-void SoundVisualizer::OnSoundEmitted(const SoundEvent& soundEvent)
+void SoundVisualizer::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 {
     /*if (!mEnabled)
     {

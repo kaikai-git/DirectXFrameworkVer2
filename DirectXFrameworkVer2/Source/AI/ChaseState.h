@@ -16,7 +16,8 @@ public:
 	void ExitState()override;
 
 private:
-
+	float mRepathInterval = 0.3f;
+	float mRepathTimer = 0.0f;
 	EnemyAIContext* context = nullptr;
 };
 

@@ -144,12 +144,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DebugDraw.cpp" />
-    <ClCompile Include="Editor.cpp" />
-    <ClCompile Include="EnemyHearing.cpp" />
-    <ClCompile Include="LineRenderer.cpp" />
-    <ClCompile Include="Physics.cpp" />
-    <ClCompile Include="PlayerColliderMarker.cpp" />
+    <ClCompile Include="Source\AI\AlertState.cpp" />
+    <ClCompile Include="Source\AI\PatrolState.cpp" />
+    <ClCompile Include="Source\AI\SearchState.cpp" />
+    <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
+    <ClCompile Include="Source\System\GameLoop\Editor.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
+    <ClCompile Include="Source\AI\IdleState.cpp" />
+    <ClCompile Include="Source\AI\InvestigateState.cpp" />
+    <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
+    <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
+    <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
+    <ClCompile Include="Source\System\Physics\Physics.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
@@ -184,11 +192,12 @@
     <ClCompile Include="ThirdParty\ImGui\imgui_draw.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_tables.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Component\Enemy\ChaseState.cpp" />
-    <ClCompile Include="Source\Component\Enemy\EnemyAIBlackBoard.cpp" />
+    <ClCompile Include="Source\AI\ChaseState.cpp" />
+    <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
-    <ClCompile Include="Source\Component\Enemy\EnemyStateMachine.cpp" />
+    <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
@@ -235,16 +244,26 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DebugDraw.h" />
-    <ClInclude Include="Editor.h" />
-    <ClInclude Include="EnemyHearing.h" />
-    <ClInclude Include="LineRenderer.h" />
-    <ClInclude Include="Physics.h" />
-    <ClInclude Include="PlayerColliderMarker.h" />
+    <ClInclude Include="Source\AI\AlertState.h" />
+    <ClInclude Include="Source\AI\PatrolState.h" />
+    <ClInclude Include="Source\AI\SearchState.h" />
+    <ClInclude Include="Source\System\Debug\DebugDraw.h" />
+    <ClInclude Include="Source\System\GameLoop\Editor.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
+    <ClInclude Include="Source\AI\IdleState.h" />
+    <ClInclude Include="Source\AI\InvestigateState.h" />
+    <ClInclude Include="Source\Component\Common\LightComponent.h" />
+    <ClInclude Include="Source\System\Render\Light\LightManager.h" />
+    <ClInclude Include="Source\System\Render\Light\LightType.h" />
+    <ClInclude Include="Source\System\Debug\LineRenderer.h" />
+    <ClInclude Include="Source\System\Physics\Physics.h" />
+    <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
+    <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Source\System\Sound\SoundDataBase.h" />
     <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
-    <ClInclude Include="Source\System\Sound\SoundEvent.h" />
+    <ClInclude Include="Source\System\Sound\SoundEmitRequest.h" />
+    <ClInclude Include="Source\System\Sound\ResolvedSoundEvent.h" />
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
     <ClInclude Include="Source\System\Sound\SoundTypes.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
@@ -275,13 +294,14 @@
     <ClInclude Include="ThirdParty\ImGui\imstb_rectpack.h" />
     <ClInclude Include="ThirdParty\ImGui\imstb_textedit.h" />
     <ClInclude Include="ThirdParty\ImGui\imstb_truetype.h" />
-    <ClInclude Include="Source\Component\Enemy\ChaseState.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyAIBlackBoard.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyAIContext.h" />
+    <ClInclude Include="Source\AI\ChaseState.h" />
+    <ClInclude Include="Source\AI\EnemyAIBlackBoard.h" />
+    <ClInclude Include="Source\AI\EnemyAIContext.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
-    <ClInclude Include="Source\Component\Enemy\EnemyStateMachine.h" />
-    <ClInclude Include="Source\Component\Enemy\IEnemyState.h" />
+    <ClInclude Include="Source\AI\EnemyStateMachine.h" />
+    <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />
@@ -351,11 +371,33 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shader\ModelPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\ModelVertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\VertexShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
@@ -367,6 +409,11 @@
   <ItemGroup>
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
+    <FxCompile Include="Shader\CommonModel.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc" />

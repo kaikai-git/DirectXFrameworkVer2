@@ -15,6 +15,8 @@ class NavigationSystem
 private:
 
 	static constexpr int MAX_QUERY_NODES = 2048;	// 経路を探す途中で調査・記録できる量
+	static constexpr unsigned short NAV_FLAG_WALK = 0x01; //歩いて通行可能であることを表す 検索フィルタ
+	static constexpr unsigned char NAV_AREA_GROUND = 0;        //通常の地面を表すAreaID
 
 
 	NavigationSystem() = default;
@@ -70,6 +72,12 @@ public:
 		const DirectX::SimpleMath::Vector3& startPosition,
 		const DirectX::SimpleMath::Vector3& endPosition,
 		std::vector<DirectX::SimpleMath::Vector3>& outPath
+	) const;
+
+	bool FindRandomPointAround(
+		const DirectX::SimpleMath::Vector3& centerPosition,
+		float radius,
+		DirectX::SimpleMath::Vector3& outRandomPosition
 	) const;
 
 	bool SaveNavMesh(const std::string& filePath) const;

@@ -12,11 +12,14 @@
 #include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
+#include "Enemy/EnemyAnimator.h"
 #include "Enemy/EnemyVision.h"
 #include "NavMeshSurface.h"
 #include "NavMeshAgent.h"
-#include "PlayerColliderMarker.h"
-#include "EnemyHearing.h"
+#include "Player/PlayerColliderMarker.h"
+#include "Enemy/EnemyHearing.h"
+#include "LightComponent.h"
+#include "Player/PlayerLightExposure.h"
 
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -33,13 +36,16 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
+	{ "PlayerLightExposure", [](GameObject* g) { return (Component*)g->AddComponent<PlayerLightExposure>(); } },
 
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
     { "EnemyHearing",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyHearing>(); } },
 
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
+    { "EnemyAnimator",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAnimator>(); } },
     { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
     { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
+    { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
 
  };

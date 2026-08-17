@@ -1,0 +1,318 @@
+﻿#define NOMINMAX
+
+#include "DebugDraw.h"
+#include "LineRenderer.h"
+#include "Renderer.h"
+#include "Mesh.h"
+#include "Shader.h"
+#include "VertexBuffer.h"
+#include "IndexBuffer.h"
+#include <algorithm>
+#include <cmath>
+std::vector<DebugLine> DebugDraw::mDebugLines;
+std::vector<DebugLine> DebugDraw::mTimedDebugLines;
+std::vector<DebugCone> DebugDraw::mDebugCones;
+
+void DebugDraw::DrawLine(Renderer* renderer)
+{
+
+	for (auto& line : mDebugLines)
+	{
+		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
+	}
+
+	for (auto& line : mTimedDebugLines)
+	{
+		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
+	}
+}
+
+void DebugDraw::DrawDebug(Renderer* renderer)
+{
+	DrawLine(renderer);
+	DrawCone(renderer);
+}
+
+void DebugDraw::DrawCone(Renderer* renderer)
+{
+	if (!renderer || mDebugCones.empty())
+	{
+		return;
+	}
+
+	static Shader coneShader;
+	static bool shaderCreated = false;
+	if (!shaderCreated)
+	{
+		coneShader.Create(
+			"Shader/VertexShader.hlsl",
+			"Shader/DebugLinePixelShader.hlsl",
+			InputElementType::MODEL);
+		shaderCreated = true;
+	}
+
+	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
+	if (!deviceContext)
+	{
+		return;
+	}
+
+	D3D11_PRIMITIVE_TOPOLOGY previousTopology{};
+	deviceContext->IAGetPrimitiveTopology(&previousTopology);
+
+	ID3D11BlendState* previousBlendState = nullptr;
+	float previousBlendFactor[4]{};
+	UINT previousSampleMask = 0xffffffff;
+	deviceContext->OMGetBlendState(
+		&previousBlendState,
+		previousBlendFactor,
+		&previousSampleMask);
+
+	ID3D11DepthStencilState* previousDepthState = nullptr;
+	UINT previousStencilReference = 0;
+	deviceContext->OMGetDepthStencilState(
+		&previousDepthState,
+		&previousStencilReference);
+
+	coneShader.SetGPU();
+
+	for (const DebugCone& cone : mDebugCones)
+	{
+		if (cone.length <= 0.0f ||
+			cone.angleDegrees <= 0.0f ||
+			cone.angleDegrees >= 180.0f ||
+			cone.segmentCount < 3 ||
+			cone.forward.LengthSquared() <= 0.000001f)
+		{
+			continue;
+		}
+
+		const int segmentCount = std::max(3, cone.segmentCount);
+		const float halfAngleRadians =
+			DirectX::XMConvertToRadians(cone.angleDegrees * 0.5f);
+		const float radius = std::tan(halfAngleRadians) * cone.length;
+
+		std::vector<VERTEX_3D> fillVertices;
+		std::vector<VERTEX_3D> lineVertices;
+		std::vector<unsigned int> fillIndices;
+		std::vector<unsigned int> lineIndices;
+		fillVertices.reserve(segmentCount + 2);
+		lineVertices.reserve(segmentCount + 2);
+
+		auto addVertex = [&](const DirectX::SimpleMath::Vector3& position)
+		{
+			VERTEX_3D fillVertex{};
+			fillVertex.position = position;
+			fillVertex.color = DirectX::SimpleMath::Color(
+				cone.color.x, cone.color.y, cone.color.z, cone.alpha);
+			fillVertices.emplace_back(fillVertex);
+
+			VERTEX_3D lineVertex{};
+			lineVertex.position = position;
+			lineVertex.color = DirectX::SimpleMath::Color(
+				cone.color.x, cone.color.y, cone.color.z, 1.0f);
+			lineVertices.emplace_back(lineVertex);
+		};
+
+		addVertex(DirectX::SimpleMath::Vector3::Zero);
+		constexpr unsigned int ringStartIndex = 1;
+		for (int i = 0; i < segmentCount; ++i)
+		{
+			const float angle = DirectX::XM_2PI * i / segmentCount;
+			addVertex(DirectX::SimpleMath::Vector3(
+				std::cos(angle) * radius,
+				std::sin(angle) * radius,
+				-cone.length));
+		}
+
+		const unsigned int baseCenterIndex =
+			static_cast<unsigned int>(fillVertices.size());
+		addVertex(DirectX::SimpleMath::Vector3(0.0f, 0.0f, -cone.length));
+
+		for (int i = 0; i < segmentCount; ++i)
+		{
+			const unsigned int current = ringStartIndex + i;
+			const unsigned int next = ringStartIndex + (i + 1) % segmentCount;
+			fillIndices.insert(fillIndices.end(), { 0, current, next });
+			fillIndices.insert(fillIndices.end(), { baseCenterIndex, next, current });
+			lineIndices.insert(lineIndices.end(), { current, next });
+		}
+
+		const int spokeStep = std::max(1, segmentCount / 8);
+		for (int i = 0; i < segmentCount; i += spokeStep)
+		{
+			lineIndices.insert(lineIndices.end(), { 0, ringStartIndex + i });
+		}
+
+		DirectX::SimpleMath::Vector3 forward = cone.forward;
+		forward.Normalize();
+		DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::Up;
+		if (std::fabs(forward.Dot(up)) > 0.999f)
+		{
+			up = DirectX::SimpleMath::Vector3::Right;
+		}
+		 DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::CreateWorld(cone.origin, forward, up);
+		renderer->SetWorldMatrix(&world);
+
+		VertexBuffer<VERTEX_3D> fillVertexBuffer;
+		IndexBuffer fillIndexBuffer;
+		VertexBuffer<VERTEX_3D> lineVertexBuffer;
+		IndexBuffer lineIndexBuffer;
+		fillVertexBuffer.Create(fillVertices);
+		fillIndexBuffer.Create(fillIndices);
+		lineVertexBuffer.Create(lineVertices);
+		lineIndexBuffer.Create(lineIndices);
+
+		Renderer::SetBlendState(BS_ALPHABLEND);
+		Renderer::SetDepthEnable(false);
+		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		fillVertexBuffer.SetGPU();
+		fillIndexBuffer.SetGPU();
+		deviceContext->DrawIndexed(static_cast<UINT>(fillIndices.size()), 0, 0);
+
+		Renderer::SetBlendState(BS_NONE);
+		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+		lineVertexBuffer.SetGPU();
+		lineIndexBuffer.SetGPU();
+		deviceContext->DrawIndexed(static_cast<UINT>(lineIndices.size()), 0, 0);
+	}
+
+	deviceContext->IASetPrimitiveTopology(previousTopology);
+	deviceContext->OMSetBlendState(
+		previousBlendState, previousBlendFactor, previousSampleMask);
+	deviceContext->OMSetDepthStencilState(
+		previousDepthState, previousStencilReference);
+	SAFE_RELEASE(previousBlendState);
+	SAFE_RELEASE(previousDepthState);
+}
+
+void DebugDraw::Update(float deltaTime)
+{
+	for (DebugLine& line : mTimedDebugLines)
+	{
+		line.remainingTime -= deltaTime;
+	}
+
+	mTimedDebugLines.erase(
+		std::remove_if(
+			mTimedDebugLines.begin(),
+			mTimedDebugLines.end(),
+			[](const DebugLine& line)
+			{
+				return line.remainingTime <= 0.0f;
+			}),
+		mTimedDebugLines.end());
+}
+
+void DebugDraw::AddLine(DebugLine newLine, float duration)
+{
+	if (duration > 0.0f)
+	{
+		newLine.remainingTime = duration;
+		mTimedDebugLines.emplace_back(newLine);
+		return;
+	}
+
+	mDebugLines.emplace_back(newLine);
+}
+
+void DebugDraw::AddCone(
+	const DirectX::SimpleMath::Vector3& origin,
+	const DirectX::SimpleMath::Vector3& forward,
+	float length,
+	float angleDegrees,
+	const DirectX::SimpleMath::Vector3& color,
+	float alpha,
+	int segmentCount)
+{
+	mDebugCones.push_back({
+		origin,
+		forward,
+		length,
+		angleDegrees,
+		color,
+		alpha,
+		segmentCount });
+}
+
+void DebugDraw::AddCircle(
+	const DirectX::SimpleMath::Vector3& center,
+	float radius,
+	const DirectX::SimpleMath::Vector3& color,
+	int segmentCount,
+	float heightOffset)
+{
+	if (radius <= 0.0f || segmentCount < 3)
+	{
+		return;
+	}
+
+	constexpr float twoPi = DirectX::XM_2PI;
+
+	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+	{
+		const float angle0 = twoPi * segmentIndex / segmentCount;
+		const float angle1 = twoPi * (segmentIndex + 1) / segmentCount;
+
+		const DirectX::SimpleMath::Vector3 point0(
+			center.x + std::cos(angle0) * radius,
+			center.y + heightOffset,
+			center.z + std::sin(angle0) * radius);
+
+		const DirectX::SimpleMath::Vector3 point1(
+			center.x + std::cos(angle1) * radius,
+			center.y + heightOffset,
+			center.z + std::sin(angle1) * radius);
+
+		AddLine({ point0, point1, color });
+	}
+}
+
+void DebugDraw::AddSphere(
+	const DirectX::SimpleMath::Vector3& center,
+	float radius,
+	const DirectX::SimpleMath::Vector3& color,
+	int segmentCount)
+{
+	if (radius <= 0.0f || segmentCount < 3)
+	{
+		return;
+	}
+
+	constexpr float twoPi = DirectX::XM_2PI;
+
+	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+	{
+		const float angle0 = twoPi * segmentIndex / segmentCount;
+		const float angle1 = twoPi * (segmentIndex + 1) / segmentCount;
+
+		const float cos0 = std::cos(angle0);
+		const float sin0 = std::sin(angle0);
+		const float cos1 = std::cos(angle1);
+		const float sin1 = std::sin(angle1);
+
+		//XZ平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(cos0 * radius, 0.0f, sin0 * radius),
+			center + DirectX::SimpleMath::Vector3(cos1 * radius, 0.0f, sin1 * radius),
+			color });
+
+		//XY平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(cos0 * radius, sin0 * radius, 0.0f),
+			center + DirectX::SimpleMath::Vector3(cos1 * radius, sin1 * radius, 0.0f),
+			color });
+
+		//YZ平面
+		AddLine({
+			center + DirectX::SimpleMath::Vector3(0.0f, cos0 * radius, sin0 * radius),
+			center + DirectX::SimpleMath::Vector3(0.0f, cos1 * radius, sin1 * radius),
+			color });
+	}
+}
+
+void DebugDraw::Clear()
+{
+	mDebugLines.clear();
+	mDebugCones.clear();
+}

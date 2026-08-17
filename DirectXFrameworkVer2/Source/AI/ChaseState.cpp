@@ -1,0 +1,62 @@
+﻿#include "ChaseState.h"
+#include "GameObject.h"
+#include "EnemyAIBlackBoard.h"
+#include "Enemy/EnemyMover.h"
+#include "EnemyStateMachine.h"
+
+ChaseState::ChaseState(EnemyAIContext* context)
+	: context(context)
+{
+}
+
+void ChaseState::EnterState()
+{
+    mRepathTimer = 0.0f;
+
+	if (context &&
+		context->enemyAIBlackBoard &&
+		context->enemyMover)
+	{
+		context->enemyMover->SetDestination(context->enemyAIBlackBoard->lastKnownPlayerPosition);
+		mRepathTimer = mRepathInterval;
+	}
+	context->enemyMover->SetMoveState(EnemyMoveState::DASH);
+
+}
+
+
+void ChaseState::UpdateState(float deltaTime)
+{
+	if (!context ||
+		!context->enemyAIBlackBoard ||
+		!context->enemyMover ||
+		!context->stateMachine)
+	{
+		return;
+	}
+
+    EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+
+    // プレイヤーを見失った場合は、Searchへ遷移する
+
+	if (!blackboard->canSeePlayer)
+	{
+		context->stateMachine->ChangeState(EnemyStateType::SEARCH);
+
+		return;
+	}
+
+    mRepathTimer -= deltaTime;
+
+    if (mRepathTimer <= 0.0f)
+    {
+        context->enemyMover->SetDestination(blackboard->lastKnownPlayerPosition);
+
+        mRepathTimer = mRepathInterval;
+    }
+}
+
+void ChaseState::ExitState()
+{
+
+}

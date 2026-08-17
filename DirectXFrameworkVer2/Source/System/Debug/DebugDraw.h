@@ -19,6 +19,17 @@ struct DebugLine
 	float remainingTime = 0.0f;
 };
 
+struct DebugCone
+{
+	DirectX::SimpleMath::Vector3 origin;
+	DirectX::SimpleMath::Vector3 forward;
+	float length = 1.0f;
+	float angleDegrees = 45.0f;
+	DirectX::SimpleMath::Vector3 color{ 1.0f, 1.0f, 0.0f };
+	float alpha = 0.2f;
+	int segmentCount = 32;
+};
+
 class DebugDraw
 {
 
@@ -26,10 +37,12 @@ private:
 
 	// 線のデバッグ描画
 	static void DrawLine(Renderer* renderer);
+	static void DrawCone(Renderer* renderer);
 
 
 	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
 	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
+	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
 
 public:
 	static void DrawDebug(Renderer* renderer);
@@ -37,6 +50,14 @@ public:
 	static void Clear();
 
 	static void AddLine(DebugLine newLine, float duration = 0.0f);
+	static void AddCone(
+		const DirectX::SimpleMath::Vector3& origin,
+		const DirectX::SimpleMath::Vector3& forward,
+		float length,
+		float angleDegrees,
+		const DirectX::SimpleMath::Vector3& color,
+		float alpha = 0.2f,
+		int segmentCount = 32);
 
 	/**
 	 * @brief XZ平面上に円を描画する線を登録する
@@ -52,5 +73,18 @@ public:
 		const DirectX::SimpleMath::Vector3& color,
 		int segmentCount = 32,
 		float heightOffset = 0.05f);
+
+	/**
+	 * @brief 3つの大円を使ってワイヤーフレーム球を描画する線を登録する
+	 * @param center 球の中心
+	 * @param radius 球の半径
+	 * @param color 線の色
+	 * @param segmentCount 1つの円を構成する線分数
+	 */
+	static void AddSphere(
+		const DirectX::SimpleMath::Vector3& center,
+		float radius,
+		const DirectX::SimpleMath::Vector3& color,
+		int segmentCount = 32);
 };
 

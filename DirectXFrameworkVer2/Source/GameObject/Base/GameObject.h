@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <type_traits>
 #include "Renderer.h"
 #include "Component.h"
 #include "SceneManager.h"
@@ -10,6 +11,8 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 
+
+class Transform;
 
 class GameObject
 {
@@ -37,6 +40,16 @@ public:
      {
          //TがComponentを継承しているか検証
          static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
+
+         //TransformはGameObjectに必ず1つだけ持たせる
+         if constexpr (std::is_same_v<T, Transform>)
+         {
+             if (T* transform = GetComponent<T>())
+             {
+                 return transform;
+             }
+         }
+
         //                                     forwardによって右辺値と左辺値を区別してコンストラクタに渡せる（右辺値の場合コピーが発生しない）  args...は可変長引数の束を展開したもの
          std::unique_ptr<T>comp(new T(this, std::forward <Args>(args)...));   //make_uniqueしたいが外部関数のためComponentをmake_uniqueできないのでnewで生成
 

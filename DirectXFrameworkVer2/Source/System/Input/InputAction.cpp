@@ -38,7 +38,7 @@ void InputAction::Init(InputSystem* system)
 	Bind(MOVE, conMove);*/
 	
 	
-	//移動
+	//歩き
 	{
 		//キー移動
 		Binding keyMove;
@@ -58,6 +58,26 @@ void InputAction::Init(InputSystem* system)
 		conMove.deviceType = GAME_PAD;
 		Bind(MOVE, conMove);
 	}
+
+	//ダッシュ
+	{
+		//キー移動
+		Binding keyDash;
+		keyDash.actionMap = PLAYER;
+		keyDash.actionType = BUTTON;
+		keyDash.bindingValue = ButtonBinding{ KeyCode::SHIFT_KEY };
+		keyDash.deviceType = KEYBOARD;
+		Bind(DASH, keyDash);
+
+		////ゲームパッドダッシュ
+		Binding conDash;
+		conDash.actionMap = PLAYER;
+		conDash.actionType = BUTTON;
+		conDash.bindingValue = ButtonBinding{ GamePadButton::LEFT_SHOULDER };
+		conDash.deviceType = GAME_PAD;
+		Bind(DASH, conDash);
+	}
+
 
 	// 一人称カメラの視点操作
 	{

@@ -82,8 +82,8 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	}
 
 	shader.Create(
-		"Shader/VertexShader.hlsl",
-		"Shader/PixelShader.hlsl",
+		"Shader/ModelVertexShader.hlsl",
+		"Shader/ModelPixelShader.hlsl",
 		InputElementType::MODEL
 	);
 }

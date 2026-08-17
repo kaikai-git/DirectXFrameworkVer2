@@ -3,19 +3,17 @@
 #include <array>
 #include <filesystem>
 #include <string>
-#include "SoundEvent.h"
 #include "SoundTypes.h"
 
 /**
- * @brief 音1種類分の設定
+ * @brief 音の種類に対する永続的な設定
  */
-struct SoundDefinition
+struct SoundData
 {
-	std::string assetKey;			//AssetRegistryへ登録されたWAVキー(音データのファイル名)
-
-	float baseVolume = 1.0f;		//実際に再生するときの基準音
-	bool loop = false;				//ループ
-	bool affectsGameplay = false;	//ゲーム内のNPCや仕組みに影響する音か
+	std::string assetKey;									//AssetRegistryへ登録されたWAVキー(音データのファイル名)
+	float baseVolume = 1.0f;								//実際に再生するときの基準音　音の調整用
+	bool loop = false;										//ループ
+	bool affectsGameplay = false;							//ゲーム内のNPCや仕組みに影響する音か
 
 	//以下はaffectsGameplayが有効の場合に使用
 	float maxDistance = 10.0f;								//最大距離
@@ -32,7 +30,7 @@ public:
 
 	void Initialize(const std::filesystem::path& filePath = "assets/Sound/SoundDatabase.json");
 
-	const SoundDefinition& GetDefinition(SE_LABEL label) const;
+	const SoundData& GetDefinition(SE_LABEL label) const;
 	void DebugWindow();
 	bool Save() const;
 	bool Load();
@@ -40,8 +38,8 @@ public:
 private:
 	SoundDataBase();
 
-	void DrawDefinitionGUI(SE_LABEL label, SoundDefinition& definition);
+	void DrawDefinitionGUI(SE_LABEL label, SoundData& definition);
 
-	std::array<SoundDefinition, static_cast<size_t>(SE_LABEL::MAX)> mDefinitions;
+	std::array<SoundData, static_cast<size_t>(SE_LABEL::MAX)> mDefinitions;
 	std::filesystem::path mFilePath;
 };

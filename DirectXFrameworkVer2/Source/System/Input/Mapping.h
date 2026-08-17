@@ -111,6 +111,7 @@ enum  Action
 {
     //ゲーム部分のキャラ操作
     MOVE,
+    DASH,
     LOOK,
     SQUAT,
 

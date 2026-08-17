@@ -10,7 +10,7 @@
 #include "SceneCameraController.h"
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
-
+#include "Render/Light/LightManager.h"
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
@@ -190,6 +190,11 @@ void Game::Draw()
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
         {
+            //ライト情報をGPUへ転送
+            const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer();
+            renderer.SetLightData(lightBuffer);
+           
+
             scene->Draw(&renderer);
 
 

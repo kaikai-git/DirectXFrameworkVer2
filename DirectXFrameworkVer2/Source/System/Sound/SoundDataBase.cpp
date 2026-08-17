@@ -24,8 +24,14 @@ SoundDataBase::SoundDataBase()
 	8.0f,  // maxDistance
 	SoundEventType::PlayerAction };
 
-	mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
-		"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
+	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+
+	//mDefinitions[static_cast<size_t>(SE_LABEL::ENEMY_WALK)] = {
+	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+
+	//mDefinitions[static_cast<size_t>(SE_LABEL::ENEMY_DASH)] = {
+	//	"SE_Run", 1.0f, false, true, 30.0f, SoundEventType::Running };
 }
 
 void SoundDataBase::Initialize(const std::filesystem::path& filePath)
@@ -40,13 +46,13 @@ void SoundDataBase::Initialize(const std::filesystem::path& filePath)
  * @param label
  * @return
  */
-const SoundDefinition& SoundDataBase::GetDefinition(SE_LABEL label) const
+const SoundData& SoundDataBase::GetDefinition(SE_LABEL label) const
 {
 	const size_t index = static_cast<size_t>(label);
 	if (index >= mDefinitions.size())
 	{
 		//エラー時はダミーデータを返す
-		static const SoundDefinition invalidDefinition{};
+		static const SoundData invalidDefinition{};
 		return invalidDefinition;
 	}
 
@@ -101,7 +107,7 @@ void SoundDataBase::DebugWindow()
  */
 void SoundDataBase::DrawDefinitionGUI(
 	SE_LABEL label,
-	SoundDefinition& definition)
+	SoundData& definition)
 {
 	const char* preview = definition.assetKey.empty()? "<Select Sound>" : definition.assetKey.c_str();
 
@@ -178,10 +184,10 @@ bool SoundDataBase::Save() const
 	root["Version"] = 1;
 	root["Sounds"] = nlohmann::json::array();
 
-	//すべての SoundDefinition を順番に処理
+	//すべての SoundData を順番に処理
 	for (size_t index = 0; index < mDefinitions.size(); ++index)
 	{
-		const SoundDefinition& definition = mDefinitions[index];
+		const SoundData& definition = mDefinitions[index];
 		root["Sounds"].push_back({
 			{ "Label", GetLabelName(static_cast<SE_LABEL>(index)) },
 			{ "AssetKey", definition.assetKey },
@@ -231,7 +237,7 @@ bool SoundDataBase::Load()
 
 		for (size_t index = 0; index < count; ++index)
 		{
-			SoundDefinition& definition = mDefinitions[index];
+			SoundData& definition = mDefinitions[index];
 			const auto& soundJson = sounds[index];	//JSONの現在の1件を参照
 
 			definition.assetKey = soundJson.value("AssetKey", definition.assetKey);

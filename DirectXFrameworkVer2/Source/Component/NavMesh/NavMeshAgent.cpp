@@ -16,6 +16,8 @@ void NavMeshAgent::Start()
 
 void NavMeshAgent::Update(float deltaTime)
 {
+	mMoveDirection = Vector3::Zero;
+
 	if (!mTransform ||
 		!mHasPath ||
 		mCurrentPathIndex >= mPath.size())
@@ -24,11 +26,11 @@ void NavMeshAgent::Update(float deltaTime)
 	}
 
 	const Vector3 currentPosition = mTransform->GetWorldPosition();
-	const Vector3 targetPosition = mPath[mCurrentPathIndex];
+	Vector3 targetPosition = mPath[mCurrentPathIndex];
 
 	Vector3 toTarget = targetPosition - currentPosition;
 
-	const float distance = toTarget.Length();	
+	float distance = toTarget.Length();
 
 	//現在の通過地点へ到着
 	if (distance <= mStoppingDistance)
@@ -38,11 +40,23 @@ void NavMeshAgent::Update(float deltaTime)
 		// 最終地点まで到着
 		if (mCurrentPathIndex >= mPath.size())
 		{
-			Stop();
+			CompletePath();
+			return;
 		}
 
-		//return;
+		//次の通過地点へ向かう方向を改めて計算する
+		targetPosition = mPath[mCurrentPathIndex];
+		toTarget = targetPosition - currentPosition;
+		distance = toTarget.Length();
 	}
+
+	if (distance <= 0.0001f)
+	{
+		return;
+	}
+
+	toTarget.Normalize();
+	mMoveDirection = toTarget;
 
 	const float moveDistance = mMoveSpeed * deltaTime;
 
@@ -55,13 +69,12 @@ void NavMeshAgent::Update(float deltaTime)
 
 		if (mCurrentPathIndex >= mPath.size())
 		{
-			Stop();
+			CompletePath();
 		}
 
 		return;
 	}
 
-	toTarget.Normalize();
 	mTransform->SetWorldPosition(currentPosition +toTarget * moveDistance);
 }
 
@@ -93,6 +106,7 @@ bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destinatio
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
+	mHasArrived = false;
 
 	if (!mTransform)
 	{
@@ -140,6 +154,16 @@ void NavMeshAgent::Stop()
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
+	mHasArrived = false;
+	mMoveDirection = Vector3::Zero;
+}
+
+void NavMeshAgent::CompletePath()
+{
+	mPath.clear();
+	mCurrentPathIndex = 0;
+	mHasPath = false;
+	mHasArrived = true;
 }
 
 

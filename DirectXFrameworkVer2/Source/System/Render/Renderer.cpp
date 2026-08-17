@@ -20,8 +20,10 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
+
+
 //--------------------------------------------------------------------------------------
-//全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler,定数バッファ)作成
+//全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::InitDevice()
 {
@@ -130,11 +132,11 @@ HRESULT Renderer::InitDevice()
 	m_pDeviceContext->PSSetSamplers(0, 1, &samplerState);
 	samplerState->Release();
 
-		return S_OK;
+	return S_OK;
 }
 
 //--------------------------------------------------------------------------------------
-//ウィンドウごとの初期化処理（SwapChain,RenderTargetView,DepthStencilView,Viewport）作成
+//ウィンドウごとの初期化処理（SwapChain,RenderTargetView,DepthStencilView,Viewport,定数バッファ）作成
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 {
@@ -199,6 +201,14 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 
 	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pProjectionBuffer);
 	if (FAILED(hr)) return hr;
+
+	//ライト用定数バッファ作成
+
+
+	if (!CreateConstantBuffer(sizeof(LightConstantBuffer),&m_pLightConstantBuffer))
+	{
+		return E_FAIL;
+	}	
 
 	// Debuggerの初期化
 	#ifdef _DEBUG
@@ -266,7 +276,7 @@ void Renderer::UninitWindow()
 	SAFE_RELEASE(m_pWorldBuffer);
 	SAFE_RELEASE(m_pViewBuffer);
 	SAFE_RELEASE(m_pProjectionBuffer);
-	
+	SAFE_RELEASE(m_pLightConstantBuffer);
 	SAFE_RELEASE(m_pDepthStencilView);
 	SAFE_RELEASE(m_pRenderTargetView);
 	SAFE_RELEASE(m_pSwapChain);
@@ -641,4 +651,23 @@ void Renderer::SetProjectionMatrix(Matrix* ProjectionMatrix)
 
 	// プロジェクション行列をGPU側へ送る
 	m_pDeviceContext->UpdateSubresource(m_pProjectionBuffer, 0, NULL, &projection, 0, 0);
+}
+
+
+void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
+{
+	m_pDeviceContext->UpdateSubresource(
+		m_pLightConstantBuffer,
+		0,
+		nullptr,
+		&lightBuffer,
+		0,
+		0
+	);
+
+	m_pDeviceContext->PSSetConstantBuffers(
+		3,
+		1,
+		&m_pLightConstantBuffer
+	);
 }

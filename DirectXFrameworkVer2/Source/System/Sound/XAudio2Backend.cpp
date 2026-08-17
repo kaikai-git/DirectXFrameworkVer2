@@ -139,7 +139,7 @@ HRESULT XAudio2Backend::Init()
 		ZeroMemory(&m_seWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
 		ZeroMemory(&m_seBuffer[i], sizeof(XAUDIO2_BUFFER));
 
-		const SoundDefinition& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SE_LABEL>(i));
+		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SE_LABEL>(i));
 		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(soundDefinition.assetKey);
 
 		if (soundPath.empty())
