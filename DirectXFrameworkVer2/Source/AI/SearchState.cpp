@@ -27,6 +27,8 @@ void SearchState::EnterState()
 	mSearchPosition = context->enemyAIBlackBoard->lastKnownPlayerPosition;
 
 	context->enemyMover->SetDestination(mSearchPosition);
+	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+
 }
 
 void SearchState::UpdateState(float deltaTime)

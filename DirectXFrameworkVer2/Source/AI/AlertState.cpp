@@ -12,6 +12,8 @@ AlertState::AlertState(EnemyAIContext* context) : context(context)
 void AlertState::EnterState()
 {
 	context->enemyMover->Stop();
+    context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+
 }
 
 void AlertState::UpdateState(float deltaTime)

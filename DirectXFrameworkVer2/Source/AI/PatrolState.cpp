@@ -27,6 +27,7 @@ void PatrolState::EnterState()
 	{
 		context->stateMachine->ChangeState(EnemyStateType::IDLE);
 	}
+	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
 }
 
 void PatrolState::UpdateState(float deltaTime)

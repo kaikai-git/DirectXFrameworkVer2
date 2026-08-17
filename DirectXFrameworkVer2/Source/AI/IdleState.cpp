@@ -15,6 +15,8 @@ void IdleState::EnterState()
 	{
 		context->enemyMover->Stop();
 	}
+	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+
 }
 
 

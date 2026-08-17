@@ -26,6 +26,8 @@ void InvestigateState::EnterState()
 
 	//調査時間は目的地へ到着してから減らし始める
 	mInvestigationTimer = mInvestigationDuration;
+    context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+
 }
 
 void InvestigateState::UpdateState(float deltaTime)

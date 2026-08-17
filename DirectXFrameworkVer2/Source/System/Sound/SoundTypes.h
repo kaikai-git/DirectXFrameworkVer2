@@ -14,6 +14,8 @@ enum class SE_LABEL
 	WALK,		//歩き音
 	DASH,		//走り音
 	SQUAT_WALK,	//しゃがみ歩き音
+	ENEMY_WALK,
+	ENEMY_DASH,	
 	MAX
 };
 
@@ -51,6 +53,8 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::WALK:  return "Walk";
 	case SE_LABEL::DASH:  return "Dash";
 	case SE_LABEL::SQUAT_WALK:  return "SquatWalk";
+	case SE_LABEL::ENEMY_WALK:  return "EnemyWalk";
+	case SE_LABEL::ENEMY_DASH:  return "EnemyDash";
 
 	default:              return "Unknown";
 	}

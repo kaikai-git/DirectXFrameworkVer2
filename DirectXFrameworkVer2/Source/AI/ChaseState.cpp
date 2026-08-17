@@ -20,6 +20,8 @@ void ChaseState::EnterState()
 		context->enemyMover->SetDestination(context->enemyAIBlackBoard->lastKnownPlayerPosition);
 		mRepathTimer = mRepathInterval;
 	}
+	context->enemyMover->SetMoveState(EnemyMoveState::DASH);
+
 }
 
 

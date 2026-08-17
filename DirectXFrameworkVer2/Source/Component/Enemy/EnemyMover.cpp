@@ -20,38 +20,15 @@ void EnemyMover::Start()
 
 void EnemyMover::Update(float deltaTime)
 {
-	UpdateFootstepSound(deltaTime);
-
+	UpdateMoveState();
+	UpdateFootStepSE(deltaTime);
 	if (navMeshAgent)
 	{
 		LookAtDirection(navMeshAgent->GetMoveDirection());
 	}
 }
 
-void EnemyMover::UpdateFootstepSound(float deltaTime)
-{
-	if (!transform || !navMeshAgent || !navMeshAgent->HasPath())
-	{
-		// 次に移動を開始したフレームで、すぐ最初の一歩を鳴らす。
-		mFootstepTimer = 0.0f;
-		return;
-	}
 
-	mFootstepTimer -= deltaTime;
-	if (mFootstepTimer > 0.0f)
-	{
-		return;
-	}
-
-	SoundEmitRequest footstep{};
-	footstep.position = transform->GetWorldPosition();
-	footstep.seLabel = SE_LABEL::WALK;
-	footstep.source = mOwner;
-
-	//SoundEventSystem::GetInstance().Emit(footstep);
-
-	mFootstepTimer = (std::max)(mFootstepInterval, 0.05f);
-}
 
 void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
@@ -93,6 +70,53 @@ bool EnemyMover::HasArrived() const
 	return navMeshAgent && navMeshAgent->HasArrived();
 }
 
+void EnemyMover::UpdateFootStepSE(float deltaTime)
+{
+	mCurrentFootstepInterval -= deltaTime;
+	if (mCurrentFootstepInterval > 0.0f)
+	{
+		return;
+	}
+
+	//足音を鳴らす
+	SoundEmitRequest walkSound{};
+	walkSound.position = transform->GetWorldPosition();
+	walkSound.seLabel = currentSeLabel;
+	walkSound.source = mOwner;
+	SoundEventSystem::GetInstance().Emit(walkSound);
+
+	mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす
+}
+
+/**
+ * @brief 入力としゃがみ状態から現在の移動状態を決定する
+ */
+void EnemyMover::UpdateMoveState()
+{
+
+	switch (currentMoveState)
+	{
+	case EnemyMoveState::WALK:
+		currentMoveSpeed = enemyWalkSpeed;
+		currentFootstepInterval = mFootstepWalkInterval;
+		currentSeLabel = SE_LABEL::ENEMY_WALK;
+		break;
+
+	case EnemyMoveState::DASH:
+		currentMoveSpeed = enemyDashSpeed;
+		currentFootstepInterval = mFootstepDashInterval;
+		currentSeLabel = SE_LABEL::ENEMY_DASH;
+		break;
+
+	default:
+		currentMoveState = EnemyMoveState::WALK;
+		currentMoveSpeed = enemyWalkSpeed;
+		currentFootstepInterval = mFootstepWalkInterval;
+		currentSeLabel = SE_LABEL::ENEMY_WALK;
+
+		break;
+	}
+}
 
 /**
  * @brief 目的地を指定する
@@ -139,14 +163,16 @@ bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 void EnemyMover::DebugComponent()
 {
 	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("Footstep Interval", &mFootstepInterval, 0.01f, 0.05f, 2.0f);
+	ImGui::DragFloat("WalkFootstepInterval", &mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
+	ImGui::DragFloat("DashFootstepInterval", &mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
 
 }
 
 void EnemyMover::LoadComponent(const nlohmann::json& compJson)
 {
 	enemyWalkSpeed = compJson.value("WalkSpeed", enemyWalkSpeed);
-	mFootstepInterval = compJson.value("FootstepInterval", mFootstepInterval);
+	mFootstepWalkInterval = compJson.value("WalkFootstepInterval", mFootstepWalkInterval);
+	mFootstepDashInterval = compJson.value("DashFootstepInterval", mFootstepDashInterval);
 
 }
 
@@ -155,7 +181,8 @@ nlohmann::json EnemyMover::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;
 	compJson["WalkSpeed"] = enemyWalkSpeed;
-	compJson["FootstepInterval"] = mFootstepInterval;
+	compJson["WalkFootstepInterval"] = mFootstepWalkInterval;
+	compJson["DashFootstepInterval"] = mFootstepDashInterval;
 
 	return compJson;
 }
