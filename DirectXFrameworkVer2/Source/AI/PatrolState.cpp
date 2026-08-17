@@ -49,6 +49,13 @@ void PatrolState::UpdateState(float deltaTime)
 		return;
 	}
 
+
+	if (blackboard->canSeePlayer)
+	{
+		context->stateMachine->ChangeState(EnemyStateType::ALERT);
+		return;
+	}
+
 	//音を聞いたらInvestigate
 	if (blackboard->heardSound)
 	{

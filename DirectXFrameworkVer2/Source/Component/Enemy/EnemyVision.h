@@ -42,4 +42,5 @@ public:
     GameObject* GetTarget() const { return mTarget; }
     bool CanSeeTarget() const { return mCanSeeTarget; }
 	float GetTargetIllumination() const { return mTargetIllumination; }
+	float GetViewDistance() const { return mViewDistance; }
 };

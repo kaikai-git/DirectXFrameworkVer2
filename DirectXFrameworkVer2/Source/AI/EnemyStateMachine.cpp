@@ -4,7 +4,7 @@
 #include "InvestigateState.h"
 #include "SearchState.h"
 #include "PatrolState.h"
-
+#include "AlertState.h"
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext)
 {
@@ -71,4 +71,7 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
     states.emplace(EnemyStateType::INVESTIGATE, std::make_unique<InvestigateState>(newContext));
 
     states.emplace(EnemyStateType::SEARCH,std::make_unique<SearchState>(newContext));
+
+    states.emplace(EnemyStateType::ALERT, std::make_unique<AlertState>(newContext));
+
 }

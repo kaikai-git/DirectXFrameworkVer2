@@ -18,6 +18,7 @@ private:
 	float mSuspicionDecrease = 0.1f;    //疑念度が減少する速度
 	void UpdatePerception(float deltaTime);
 	float mMinimumVisibility = 0.2f;	//完全な暗闇でも近距離なら多少見える、最低視認係数
+	float mMinimumDistanceFactor = 0.25f; //視界の最遠部でも残す最低距離係数
 public:
 	EnemyAIController(GameObject* owner, const int& updateOrder = 40);
 	void Start()override;

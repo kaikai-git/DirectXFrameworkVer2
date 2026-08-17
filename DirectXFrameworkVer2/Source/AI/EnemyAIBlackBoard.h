@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <SimpleMath.h>
+#include <algorithm>
 
 class GameObject;
 /**
@@ -28,8 +29,8 @@ public :
     float GetSuspicion() const { return suspicion; }
     float GetIllumination() const { return playerIllumination; }
 	bool IsPlayerDetected() const { return suspicion >= 1.0f; }
-    void SetSuspicion(float _suspicion) { suspicion = _suspicion; }
-    void SetIllumination(float _illumination) { playerIllumination = _illumination; }
+    void SetSuspicion(float _suspicion) { suspicion = std::clamp(_suspicion, 0.0f, 1.0f); }
+    void SetIllumination(float _illumination) { playerIllumination = std::clamp(_illumination, 0.0f, 1.0f); }
 
     // プレイヤーを最後に視認した位置
     DirectX::SimpleMath::Vector3 lastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;

@@ -50,7 +50,6 @@ void EnemyVision::Update(float deltaTime)
 
     mCanSeeTarget = check1 && check2;
 
-    std::cout << mCanSeeTarget << std::endl;
 }
 
 /**
