@@ -303,6 +303,12 @@
                     "SuspicionDecrease": 0.10000000149011612,
                     "SuspicionIncrease": 2.0,
                     "Type": "EnemyAIController"
+                },
+                {
+                    "IdleAnimation": "BagMan_Idle",
+                    "RunAnimation": "BagMan_Run",
+                    "Type": "EnemyAnimator",
+                    "WalkAnimation": "BagMan_Walk"
                 }
             ],
             "Layer": 1,

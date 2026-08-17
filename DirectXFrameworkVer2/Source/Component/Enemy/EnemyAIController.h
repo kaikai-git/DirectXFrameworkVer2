@@ -25,6 +25,7 @@ public:
 	void Update(float deltaTime)override;
 
 	void UpdateSuspicion(float deltaTime);
+	EnemyStateType GetCurrentState() const { return enemyStateMachine.GetCurrentState(); }
 
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み

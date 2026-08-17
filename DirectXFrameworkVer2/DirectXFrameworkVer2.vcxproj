@@ -195,6 +195,7 @@
     <ClCompile Include="Source\AI\ChaseState.cpp" />
     <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
@@ -297,6 +298,7 @@
     <ClInclude Include="Source\AI\EnemyAIBlackBoard.h" />
     <ClInclude Include="Source\AI\EnemyAIContext.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
     <ClInclude Include="Source\AI\EnemyStateMachine.h" />
     <ClInclude Include="Source\AI\IEnemyState.h" />

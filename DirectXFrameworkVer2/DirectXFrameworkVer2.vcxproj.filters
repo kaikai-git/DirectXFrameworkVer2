@@ -343,6 +343,9 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp">
       <Filter>Component\NavMesh</Filter>
     </ClCompile>
@@ -649,6 +652,9 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h">
