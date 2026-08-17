@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-#include <SoundTypes.h>
+#include "SoundTypes.h"
 
 class Transform;
 class NavMeshAgent;
@@ -19,16 +19,14 @@ class EnemyMover : public Component
 private:
 	NavMeshAgent* navMeshAgent = nullptr;
 	EnemyMoveState currentMoveState = EnemyMoveState::WALK;
-	float currentMoveSpeed = 3.0f;
 	float enemyWalkSpeed = 3.0f;
 	float enemyDashSpeed = 6.0f;
 	//足音関係
-	float currentFootstepInterval = 3.0f;
+	float mCurrentFootstepInterval = 0.55f;
 	float mFootstepWalkInterval = 0.55f;	//歩きの足音を発生させる間隔
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
-	float mCurrentFootstepInterval = 0.55f;
-	float mFootstepTimer = 0.0f;		//計測用
-	SE_LABEL currentSeLabel = SE_LABEL::WALK;
+	float mFootstepTimer = 0.0f;		//次の足音を発生させるまでの残り時間
+	SE_LABEL mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
 	Transform* transform = nullptr;
 	Transform* targetTransform = nullptr;
 

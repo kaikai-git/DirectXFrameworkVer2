@@ -73,7 +73,7 @@ void InputAction::Init(InputSystem* system)
 		Binding conDash;
 		conDash.actionMap = PLAYER;
 		conDash.actionType = BUTTON;
-		conDash.bindingValue = ButtonBinding{ GamePadButton::B };
+		conDash.bindingValue = ButtonBinding{ GamePadButton::LEFT_SHOULDER };
 		conDash.deviceType = GAME_PAD;
 		Bind(DASH, conDash);
 	}

@@ -3,7 +3,7 @@
         {
             "AffectsGameplay": false,
             "AssetKey": "SE_Squat",
-            "BaseVolume": 1.0,
+            "BaseVolume": 0.10100000351667404,
             "EventType": 4,
             "Label": "Squat",
             "Loop": false,
@@ -25,7 +25,7 @@
             "EventType": 0,
             "Label": "Dash",
             "Loop": false,
-            "MaxDistance": 60.0
+            "MaxDistance": 100.0
         },
         {
             "AffectsGameplay": false,
@@ -35,6 +35,24 @@
             "Label": "SquatWalk",
             "Loop": false,
             "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Walk_01",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyWalk",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Run_01",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyDash",
+            "Loop": false,
+            "MaxDistance": 150.0
         }
     ],
     "Version": 1

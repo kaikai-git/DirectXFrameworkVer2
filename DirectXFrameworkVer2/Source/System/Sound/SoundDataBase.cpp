@@ -24,8 +24,14 @@ SoundDataBase::SoundDataBase()
 	8.0f,  // maxDistance
 	SoundEventType::PlayerAction };
 
-	mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
-		"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
+	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+
+	//mDefinitions[static_cast<size_t>(SE_LABEL::ENEMY_WALK)] = {
+	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
+
+	//mDefinitions[static_cast<size_t>(SE_LABEL::ENEMY_DASH)] = {
+	//	"SE_Run", 1.0f, false, true, 30.0f, SoundEventType::Running };
 }
 
 void SoundDataBase::Initialize(const std::filesystem::path& filePath)

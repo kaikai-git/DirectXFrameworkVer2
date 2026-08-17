@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
+#include <algorithm>
 class Transform;
 /**
  * @brief ナビメッシュで求めた経路に沿って、キャラクターを実際に移動させる
@@ -41,6 +42,7 @@ public:
 	void Draw(Renderer* renderer)override;
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
+	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }
 	bool HasPath() const{return mHasPath;}
 	bool HasArrived() const { return mHasArrived; }
 	const DirectX::SimpleMath::Vector3& GetMoveDirection() const
