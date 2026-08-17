@@ -8,7 +8,6 @@ TestObject::TestObject()
 	layer = Layer::A;
 
 	gameObjName = "cylinder";
-	AddComponent<Transform>(0);
 
 	//AddComponent<MeshRenderer>(1);
 	//AddComponent<TestComponent>(1);

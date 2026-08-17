@@ -7,7 +7,7 @@ Camera2::Camera2()
 	gameObjName = "Camera2";
 	//CameraComponent* cameraComponent = new CameraComponent(this, 1);
 	AddComponent<CameraComponent>(1);
-	Transform* t = AddComponent<Transform>(1);
+	Transform* t = GetComponent<Transform>();
 	t->SetLocalPosition(0, 0, -10);
 
 	//CameraComponent* t = new CameraComponent(this,1);
