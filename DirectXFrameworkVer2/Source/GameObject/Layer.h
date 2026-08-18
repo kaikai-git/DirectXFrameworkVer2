@@ -28,8 +28,8 @@ inline std::string LayerToString(Layer layer)
 }
 
 
-
 using LayerMask = uint32_t;	//符号なし32ビット整数型,最大32このレイヤーを表現可能
+static constexpr LayerMask ALL_LAYER_MASK = 0xFFFFFFFFu;
 //initializer_listは可変長の要素をリストのようにまとめて渡す仕組み
 inline LayerMask GetLayerMask(std::initializer_list<Layer> layers)
 {
