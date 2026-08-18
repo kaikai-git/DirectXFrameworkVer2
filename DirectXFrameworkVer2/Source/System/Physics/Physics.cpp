@@ -5,7 +5,9 @@
 #include "Transform.h"
 #include <DebugDraw.h>
 
-Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner)
+
+
+Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMask adminLayerMask)
 {
     RaycastHit result{};
     result.distance = ray.distance;
@@ -27,6 +29,12 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner)
             if (!obj)  {continue;}
             if (obj == owner)continue;          //自分自身なら処理しない
             if (!obj->GetActive()) continue;     
+
+            //レイヤーマスク判定
+            LayerMask objBit = (1u << static_cast<uint32_t>(obj->GetLayer()));
+            if ((adminLayerMask & objBit) == 0) continue;  
+
+
 
             BoxCollider* collider = obj->GetComponent<BoxCollider>();
             if (!collider || !collider->GetEnable()) continue;

@@ -33,7 +33,9 @@ void PlayerDetector::OnInteract()
 	detactRay.distance = mDetectRange;
 	detactRay.origin = playerCam->GetComponent<Transform>()->GetWorldPosition();
 
-	Physics::RaycastHit hit = Physics::Raycast(detactRay, mOwner);
+	//レイヤーマスクを作成して、Interactableレイヤーのオブジェクトのみを検出する
+	LayerMask adminLayerMask = GetLayerMask({Layer::Interactable});
+	Physics::RaycastHit hit = Physics::Raycast(detactRay, mOwner, adminLayerMask);
 	Physics::DrawRay(detactRay, DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f), 0.1f);
 
 	if(hit.isHit)

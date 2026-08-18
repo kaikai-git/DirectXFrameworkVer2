@@ -9,6 +9,7 @@ enum class Layer : uint8_t  ////8ビット符号なし整数
     GAME_OBJECT,
     A,
     UI,
+	Interactable,
     MAX
 };
 
@@ -20,6 +21,8 @@ inline std::string LayerToString(Layer layer)
         case Layer::GAME_OBJECT: return "GameObject";
         case Layer::A:           return "A";
         case Layer::UI:          return "UI";
+        case Layer::Interactable:          return "Interactable";
+
         default:                 return "Unknown";
     }
 }
