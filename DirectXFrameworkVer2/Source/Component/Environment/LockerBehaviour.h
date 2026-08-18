@@ -3,6 +3,7 @@
 #include <SimpleMath.h>
 
 class Transform;
+
  enum class LockerState
 {
 	CLOSE,
