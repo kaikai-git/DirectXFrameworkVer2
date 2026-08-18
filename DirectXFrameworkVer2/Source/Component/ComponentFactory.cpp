@@ -20,6 +20,7 @@
 #include "Enemy/EnemyHearing.h"
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
+#include "Environment/LockerBehaviour.h"
 
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -47,5 +48,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
     { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
     { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
+    { "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
 
  };

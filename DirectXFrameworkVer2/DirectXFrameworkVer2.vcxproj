@@ -144,6 +144,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\AlertState.cpp" />
     <ClCompile Include="Source\AI\PatrolState.cpp" />
     <ClCompile Include="Source\AI\SearchState.cpp" />
@@ -244,6 +245,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
     <ClInclude Include="Source\AI\AlertState.h" />
     <ClInclude Include="Source\AI\PatrolState.h" />
     <ClInclude Include="Source\AI\SearchState.h" />

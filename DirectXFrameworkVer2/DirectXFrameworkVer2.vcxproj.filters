@@ -122,8 +122,14 @@
     <Filter Include="AI">
       <UniqueIdentifier>{ff794bc6-f697-4165-b6dc-2956241a5d63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Environment">
+      <UniqueIdentifier>{39e17cc4-25d4-470a-ae6f-f53038d2313c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -417,6 +423,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClInclude>
