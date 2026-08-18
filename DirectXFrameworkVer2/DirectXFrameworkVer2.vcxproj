@@ -249,6 +249,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="IInteracted.h" />
     <ClInclude Include="PlayerDetector.h" />
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
     <ClInclude Include="Source\AI\AlertState.h" />

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
-
+#include "IInteracted.h"
 class Transform;
 
 enum class LockerState
@@ -13,7 +13,7 @@ enum class LockerState
 /**
  * @brief ロッカーの開閉を行うクラス
  */
-class LockerBehaviour : public Component
+class LockerBehaviour : public Component ,public IInteracted
 {
 	private:
 		Transform* mTransform = nullptr;
@@ -35,5 +35,5 @@ public:
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
-	void OnInteracted();
+	void OnInteracted()override;
 };

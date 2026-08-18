@@ -4,6 +4,8 @@
 #include "Transform.h"
 #include "SceneManager.h"
 #include "InputAction.h"
+#include "IInteracted.h"
+
 PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
 	:Component(owner, updateOrder)
 {
@@ -36,9 +38,19 @@ void PlayerDetector::OnInteract()
 
 	if(hit.isHit)
 	{
+		std::cout << hit.hitObject->GetName() << std::endl;
 		if (hit.hitObject->GetTag() == Tag::TEST)
 		{
-			
+			for (const auto& component : hit.hitObject->components)
+			{
+				Component* c = component.get();
+
+				if (auto* t = dynamic_cast<IInteracted*>(c))
+				{
+
+					t->OnInteracted();
+				}
+			}
 		}
 	}
 
