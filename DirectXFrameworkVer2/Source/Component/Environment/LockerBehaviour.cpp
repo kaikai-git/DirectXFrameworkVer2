@@ -17,9 +17,8 @@ void LockerBehaviour::Start()
 	{
 		return;
 	}
-	// 閉じた状態を0度にする
-	mClosedRotationDegree = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
-	mClosedRotationDegree.y = mCloseDegree;
+	//配置時のX・Z回転を保持し、Y回転だけを開閉処理で変更する
+	mBaseRotationDegree = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 
 	if (mStartOpen)
 	{
@@ -29,8 +28,8 @@ void LockerBehaviour::Start()
 	}
 	else
 	{
-		mCurrentDegree = 0.0f;
-		mTargetAngle = 0.0f;
+		mCurrentDegree = mCloseDegree;
+		mTargetAngle = mCloseDegree;
 		currentLockerState = LockerState::CLOSE;
 	}
 
@@ -53,8 +52,8 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	{
 		//開始時の状態やGUIで変更された設定もTransformへ反映する
 
-		DirectX::SimpleMath::Vector3 rotation = mClosedRotationDegree;
-		rotation.y += mCurrentDegree;
+		DirectX::SimpleMath::Vector3 rotation = mBaseRotationDegree;
+		rotation.y = mCurrentDegree;
 		mTransform->SetLocalRotation(rotation);
 		return;
 	}
@@ -69,8 +68,8 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	mCurrentDegree += std::clamp(angleDifference, -angleStep, angleStep);
 
 	//閉じた時の回転を基準にして、開閉角度だけを加える
-	DirectX::SimpleMath::Vector3 rotation = mClosedRotationDegree;
-	rotation.y += mCurrentDegree;
+	DirectX::SimpleMath::Vector3 rotation = mBaseRotationDegree;
+	rotation.y = mCurrentDegree;
 	mTransform->SetLocalRotation(rotation);
 
 	// 到着判定
@@ -78,7 +77,7 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	{
 		mCurrentDegree = mTargetAngle;
 
-		if (mTargetAngle == 0.0f)
+		if (mTargetAngle == mCloseDegree)
 		{
 			currentLockerState = LockerState::CLOSE;
 		}
@@ -111,14 +110,23 @@ void LockerBehaviour::OnInteracted()
 	}
 
 	//開く方向が負でも回転速度自体は正の値にする
-	mAngularSpeed = std::abs(mOpenLockerDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
+	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
 	currentLockerState = LockerState::TRANSITION;
 }
 
 void LockerBehaviour::DebugComponent()
 {
-	ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
-	ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f);
+	if (ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::OPEN)
+	{
+		mCurrentDegree = mOpenLockerDegree;
+		mTargetAngle = mOpenLockerDegree;
+	}
+
+	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::CLOSE)
+	{
+		mCurrentDegree = mCloseDegree;
+		mTargetAngle = mCloseDegree;
+	}
 
 	ImGui::DragFloat("Open Duration", &mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
 	ImGui::Checkbox("Start Open", &mStartOpen);

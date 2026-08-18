@@ -15,9 +15,9 @@ enum class LockerState
  */
 class LockerBehaviour : public Component
 {
-private:
-	Transform* mTransform = nullptr;
-	DirectX::SimpleMath::Vector3 mClosedRotationDegree; //ロッカーが閉じている時のローカル回転
+	private:
+		Transform* mTransform = nullptr;
+		DirectX::SimpleMath::Vector3 mBaseRotationDegree; //開閉処理で変更しないX・Zのローカル回転
 	float mOpenLockerDegree = 135.0f;	//ロッカーが開いている時の角度
 	float mCloseDegree = 0.0f;		//ロッカーが開じている時の角度
 	float mOpenLockerDuration = 0.5f;	//ロッカーが開くのにかかる秒数
