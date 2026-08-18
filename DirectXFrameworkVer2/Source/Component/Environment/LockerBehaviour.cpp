@@ -1,3 +1,69 @@
+﻿#include "LockerBehaviour.h"
+#include "GameObject.h"
+#include "Transform.h"
+#include <algorithm>
+#include <cmath>
+
+LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
+	: Component(owner, updateOrder)
+{
+	componentName = "LockerBehaviour";
+}
+
+void LockerBehaviour::Start()
+{
+	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+	if (!mTransform)
+	{
+		return;
+	}
+
+	if (currentLockerState == LockerState::OPEN)
+	{
+		mCurrentDegree = mOpenLockerDegree;
+	}
+	else if (currentLockerState == LockerState::CLOSE)
+	{
+		mCurrentDegree = 0.0f;
+	}
+}
+
+void LockerBehaviour::Update(float deltaTime)
+{
+	ApplyRotation(deltaTime);
+}
+
+void LockerBehaviour::ApplyRotation(float deltaTime)
+{
+	if (currentLockerState != LockerState::TRANSITION)return;	//遷移中以外は受けつけない	
+
+	//指定時間かけて、指定角度まで開く
+	const float angleDifference = targetAngle - mCurrentDegree;
+
+	// 1フレームで進む角度だけ計算
+	const float angleStep = mAngularSpeed * deltaTime;
+
+
+	mCurrentDegree += std::clamp(angleDifference,-angleStep,angleStep);
+
+	//// Transformへ反映
+	//auto rotation = mClosedRotation;
+	//rotation.y += mCurrentDegree;
+
+	mTransform->SetLocalRotation(0.0f,mCurrentDegree,0.0f);
+
+	// 到着判定
+	if (std::abs(targetAngle - mCurrentDegree) <= 0.001f)
+	{
+		mCurrentDegree = targetAngle;
+
+		if (targetAngle == 0.0f)
+		{
+			currentLockerState = LockerState::CLOSE;
+		}
+		else
+		{
+			currentLockerState = LockerState::OPEN;
 		}
 	}
 
