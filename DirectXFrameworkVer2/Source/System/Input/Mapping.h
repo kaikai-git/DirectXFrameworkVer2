@@ -114,7 +114,7 @@ enum  Action
     DASH,
     LOOK,
     SQUAT,
-
+    INTERACT,
 
     //UIの操作
     CLOSE_OPTION,

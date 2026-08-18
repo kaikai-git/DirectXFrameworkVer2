@@ -127,6 +127,24 @@ void InputAction::Init(InputSystem* system)
 		Bind(SQUAT, conSquat);
 	}
 
+	//インタラクト
+	{
+		//キーインタラクト
+		Binding keyInteract;
+		keyInteract.actionMap = PLAYER;
+		keyInteract.actionType = BUTTON;
+		keyInteract.bindingValue = ButtonBinding{ KeyCode::SPACE_KEY };
+		keyInteract.deviceType = KEYBOARD;
+		Bind(INTERACT, keyInteract);
+
+		////パッドしゃがみ
+		//Binding conSquat;
+		//conSquat.actionMap = PLAYER;
+		//conSquat.actionType = BUTTON;
+		//conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
+		//conSquat.deviceType = GAME_PAD;
+		//Bind(SQUAT, conSquat);
+	}
 	//Binding conMove;
 	//conMove.actionMap = PLAYER;
 	//conMove.actionType = VALUE;

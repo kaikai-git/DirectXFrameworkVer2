@@ -6,6 +6,7 @@ enum class Tag
    PLAYER = 1,
    CAMERA = 2,
    PLAYER_MARKER = 3,
+   TEST = 4,
    MAX
 };
 

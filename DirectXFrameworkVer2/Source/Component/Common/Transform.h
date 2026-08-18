@@ -124,9 +124,11 @@ public:
     }
 
     //前方ベクトルの取得
-    Vector3 GetForward() const
+    Vector3 GetForward()
     {
-        DirectX::SimpleMath::Vector3 forward = DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::Forward, localRotation);
+        DirectX::SimpleMath::Vector3 forward = DirectX::SimpleMath::Vector3::TransformNormal(
+            DirectX::SimpleMath::Vector3::UnitZ,
+            GetWorldMatrix());
         forward.Normalize();
         return forward;
     }

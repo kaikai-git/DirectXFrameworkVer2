@@ -21,7 +21,7 @@
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
-
+#include "PlayerDetector.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -37,6 +37,8 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
+    { "PlayerDetector", [](GameObject* g) { return (Component*)g->AddComponent<PlayerDetector>(); } },
+
 	{ "PlayerLightExposure", [](GameObject* g) { return (Component*)g->AddComponent<PlayerLightExposure>(); } },
 
     { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
