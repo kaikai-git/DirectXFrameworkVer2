@@ -2,8 +2,9 @@
 #include "Component.h"
 #include <SimpleMath.h>
 #include "IInteracted.h"
+#include "GameObjectReference.h"
 class Transform;
-
+class GameObjectReference;
 enum class LockerState
 {
 	CLOSE,
@@ -15,9 +16,11 @@ enum class LockerState
  */
 class LockerBehaviour : public Component ,public IInteracted
 {
-	private:
-		Transform* mTransform = nullptr;
-		DirectX::SimpleMath::Vector3 mBaseRotationDegree; //開閉処理で変更しないX・Zのローカル回転
+private:
+	Transform* mTransform = nullptr;
+
+	GameObjectReference mLockerCamTObj;				//ロッカー内のカメラのトランスフォーム
+	DirectX::SimpleMath::Vector3 mBaseRotationDegree; //開閉処理で変更しないX・Zのローカル回転
 	float mOpenLockerDegree = 135.0f;	//ロッカーが開いている時の角度
 	float mCloseDegree = 0.0f;		//ロッカーが開じている時の角度
 	float mOpenLockerDuration = 0.5f;	//ロッカーが開くのにかかる秒数
@@ -36,4 +39,8 @@ public:
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
 	void OnInteracted()override;
+
+	//コードからロッカー内カメラの参照先を設定する
+	void SetLockerCameraObject(GameObject* gameObject);
+	GameObject* GetLockerCameraObject() const;
 };

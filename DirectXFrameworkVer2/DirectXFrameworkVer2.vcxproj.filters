@@ -421,6 +421,13 @@
     <ClCompile Include="Source\AI\PatrolState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="PlayerDetector.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\AlertState.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="GameObjectReference.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -760,6 +767,14 @@
     <ClInclude Include="Source\AI\PatrolState.h">
       <Filter>AI</Filter>
     </ClInclude>
+    <ClInclude Include="IInteracted.h" />
+    <ClInclude Include="PlayerDetector.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AlertState.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="GameObjectReference.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\CommonImage.hlsli">

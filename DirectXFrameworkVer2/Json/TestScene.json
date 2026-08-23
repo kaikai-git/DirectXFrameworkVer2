@@ -694,7 +694,8 @@
                     "OpenAngle": -135.0,
                     "OpenDuration": 0.5,
                     "StartOpen": false,
-                    "Type": "LockerBehaviour"
+                    "Type": "LockerBehaviour",
+                    "mLockerCamTObj": ""
                 }
             ],
             "Layer": 4,

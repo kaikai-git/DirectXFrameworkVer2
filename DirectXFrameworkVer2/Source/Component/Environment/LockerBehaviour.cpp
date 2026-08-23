@@ -34,6 +34,17 @@ void LockerBehaviour::Start()
 	}
 
 	ApplyRotation(0.0f);
+
+
+	mLockerCamTObj.Resolve();
+	GameObject* doorObject = mLockerCamTObj.Get();
+
+	if (!doorObject)
+	{
+		return;
+	}
+
+	Transform* doorTransform = doorObject->GetComponent<Transform>();
 }
 
 void LockerBehaviour::Update(float deltaTime)
@@ -114,6 +125,16 @@ void LockerBehaviour::OnInteracted()
 	currentLockerState = LockerState::TRANSITION;
 }
 
+void LockerBehaviour::SetLockerCameraObject(GameObject* gameObject)
+{
+	mLockerCamTObj.Set(gameObject);
+}
+
+GameObject* LockerBehaviour::GetLockerCameraObject() const
+{
+	return mLockerCamTObj.Get();
+}
+
 void LockerBehaviour::DebugComponent()
 {
 	if (ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::OPEN)
@@ -146,6 +167,7 @@ void LockerBehaviour::DebugComponent()
 	{
 		OnInteracted();
 	}
+
 }
 
 void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
@@ -155,6 +177,8 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 
 	mOpenLockerDuration = (std::max)(compJson.value("OpenDuration", mOpenLockerDuration), 0.01f);
 	mStartOpen = compJson.value("StartOpen", mStartOpen);
+	mLockerCamTObj.SetUUID(compJson.value("mLockerCamTObj", ""));
+
 }
 
 nlohmann::json LockerBehaviour::SaveComponent()
@@ -166,5 +190,7 @@ nlohmann::json LockerBehaviour::SaveComponent()
 
 	compJson["OpenDuration"] = mOpenLockerDuration;
 	compJson["StartOpen"] = mStartOpen;
+
+	compJson["mLockerCamTObj"] = mLockerCamTObj.GetUUID();
 	return compJson;
 }

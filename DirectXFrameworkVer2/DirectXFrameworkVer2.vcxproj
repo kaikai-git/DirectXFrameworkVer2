@@ -148,6 +148,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GameObjectReference.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\AlertState.cpp" />
@@ -250,6 +251,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
     <ClInclude Include="PlayerDetector.h" />
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
