@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include "SoundManager.h"
+
 
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -22,19 +24,9 @@ void LockerBehaviour::Start()
 	}
 	//配置時のX・Z回転を保持し、Y回転だけを開閉処理で変更する
 	mBaseRotationDegree = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
-
-	if (mStartOpen)
-	{
-		mCurrentDegree = mOpenLockerDegree;
-		mTargetAngle = mOpenLockerDegree;
-		currentLockerState = LockerState::OPEN;
-	}
-	else
-	{
-		mCurrentDegree = mCloseDegree;
-		mTargetAngle = mCloseDegree;
-		currentLockerState = LockerState::CLOSE;
-	}
+	mCurrentDegree = mCloseDegree;
+	mTargetAngle = mCloseDegree;
+	mLockerState = LockerState::CLOSED_OUTSIDE;
 
 	ApplyRotation(0.0f);
 
@@ -61,7 +53,7 @@ void LockerBehaviour::Start()
 			if (!mFirstPersonCamObj.Resolve())
 			{
 				std::cerr << "LockerBehaviour: mFirstPersonCamObj reference could not be resolved. UUID: "
-					<< mLockerCamTObj.GetUUID() << std::endl;
+					<< mFirstPersonCamObj.GetUUID() << std::endl;
 				return;
 			}
 
@@ -80,9 +72,13 @@ void LockerBehaviour::Start()
 				std::cerr << "LockerBehaviour:mFirstPersonCamComp FirstPersonCamera is null." << std::endl;
 				return;
 			}
+
+			Transform* playerTransform = mFirstPersonCamT->GetParent();
+			mPlayerMover = playerTransform && playerTransform->GetOwner()
+				? playerTransform->GetOwner()->GetComponent<PlayerMover>()
+				: nullptr;
 		}
 	}
-	
 }
 
 void LockerBehaviour::Update(float deltaTime)
@@ -98,7 +94,7 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 		return;
 	}
 
-	if (currentLockerState != LockerState::TRANSITION)
+	if (!IsDoorTransitioning())
 	{
 		//開始時の状態やGUIで変更された設定もTransformへ反映する
 
@@ -126,19 +122,7 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	if (std::abs(mTargetAngle - mCurrentDegree) <= 0.001f)
 	{
 		mCurrentDegree = mTargetAngle;
-
-		if (mTargetAngle == mCloseDegree)
-		{
-			currentLockerState = LockerState::CLOSE;
-		}
-		else
-		{
-			currentLockerState = LockerState::OPEN;
-			if (mPendingExit)
-			{
-				RequestExitCamera();
-			}
-		}
+		CompleteDoorTransition();
 	}
 
 }
@@ -149,40 +133,81 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
  */
 void LockerBehaviour::OnInteracted()
 {
-	//ロッカー内部から操作した場合は、扉が開き切ってから退出する
-	if (mIsPlayerInside && !mIsCameraTransitioning)
+	//遷移中の操作は受け付けない
+	if (mLockerState == LockerState::CLOSED_OUTSIDE)
 	{
-		mTargetAngle = mOpenLockerDegree;
-		mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
-		currentLockerState = LockerState::TRANSITION;
-		mPendingExit = true;
+		if (!mTransform || !mFirstPersonCamT || !mFirstPersonCamComp || !mLockerCameraTransform)
+		{
+			std::cerr << "LockerBehaviour: camera transition references are not ready." << std::endl;
+			return;
+		}
+
+		SetPlayerControlEnabled(false);
+
+		DirectX::SimpleMath::Vector3 outsideScale;
+		DirectX::SimpleMath::Matrix outsideWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
+		outsideWorldMatrix.Decompose(outsideScale, mOutsideCameraRotation, mOutsideCameraPosition);
+
+		BeginDoorTransition(mOpenLockerDegree, LockerState::OPENING_FOR_ENTRY);
 		return;
 	}
 
-	bool requestCameraTransition = false;
-
-	//遷移中に操作された場合は、現在目指している方向を反転する
-	if (currentLockerState == LockerState::TRANSITION)
+	if (mLockerState == LockerState::CLOSED_INSIDE)
 	{
-		mTargetAngle = mTargetAngle == mCloseDegree ? mOpenLockerDegree : mCloseDegree;
+		BeginDoorTransition(mOpenLockerDegree, LockerState::OPENING_FOR_EXIT);
 	}
-	else if (currentLockerState == LockerState::OPEN)
-	{
-		mTargetAngle = mCloseDegree;
-	}
-	else
-	{
-		mTargetAngle = mOpenLockerDegree;
-		requestCameraTransition = true;
-	}
+}
 
-	//開く方向が負でも回転速度自体は正の値にする
-	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
-	currentLockerState = LockerState::TRANSITION;
+bool LockerBehaviour::IsDoorTransitioning() const
+{
+	return mLockerState == LockerState::OPENING_FOR_ENTRY ||
+		mLockerState == LockerState::CLOSING_AFTER_ENTRY ||
+		mLockerState == LockerState::OPENING_FOR_EXIT ||
+		mLockerState == LockerState::CLOSING_AFTER_EXIT;
+}
 
-	if (requestCameraTransition)
+bool LockerBehaviour::IsCameraTransitioning() const
+{
+	return mLockerState == LockerState::MOVING_INSIDE ||
+		mLockerState == LockerState::MOVING_OUTSIDE;
+}
+
+void LockerBehaviour::BeginDoorTransition(float targetAngle, LockerState transitionState)
+{
+	mTargetAngle = targetAngle;
+	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) /
+		(std::max)(mOpenLockerDuration, 0.00001f);
+	mLockerState = transitionState;
+
+	const bool isOpening = transitionState == LockerState::OPENING_FOR_ENTRY ||
+		transitionState == LockerState::OPENING_FOR_EXIT;
+	const SE_LABEL soundLabel = isOpening ? SE_LABEL::OPEN_LOCKER : SE_LABEL::CLOSE_LOCKER;
+	SoundManager::GetInstance().PlaySE(soundLabel);
+}
+
+void LockerBehaviour::CompleteDoorTransition()
+{
+	switch (mLockerState)
 	{
-		RequestTransitionCamera();
+	case LockerState::OPENING_FOR_ENTRY:
+		BeginCameraTransition(false);
+		break;
+
+	case LockerState::CLOSING_AFTER_ENTRY:
+		mLockerState = LockerState::CLOSED_INSIDE;
+		break;
+
+	case LockerState::OPENING_FOR_EXIT:
+		BeginCameraTransition(true);
+		break;
+
+	case LockerState::CLOSING_AFTER_EXIT:
+		mLockerState = LockerState::CLOSED_OUTSIDE;
+		SetPlayerControlEnabled(true);
+		break;
+
+	default:
+		break;
 	}
 }
 
@@ -192,38 +217,17 @@ void LockerBehaviour::OnInteracted()
  */
 void LockerBehaviour::RequestTransitionCamera()
 {
-	if (mIsCameraTransitioning)
+	if (mLockerState != LockerState::CLOSED_OUTSIDE)
 	{
 		return;
 	}
 
-
-	DirectX::SimpleMath::Vector3 startScale;
-	DirectX::SimpleMath::Matrix startWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
-	startWorldMatrix.Decompose(startScale, mCameraTransitionStartRotation, mCameraTransitionStartPosition);
-	mOutsideCameraPosition = mCameraTransitionStartPosition;
-	mOutsideCameraRotation = mCameraTransitionStartRotation;
-
-	DirectX::SimpleMath::Vector3 targetScale;
-	DirectX::SimpleMath::Matrix targetWorldMatrix = mLockerCameraTransform->GetWorldMatrix();
-	targetWorldMatrix.Decompose(targetScale, mCameraTransitionTargetRotation, mCameraTransitionTargetPosition);
-
-	mCameraTransitionElapsedTime = 0.0f;
-	mIsCameraTransitioning = true;
-	mIsExitingLocker = false;
-	mFirstPersonCamComp->SetEnable(false);
-
-	Transform* playerTransform = mFirstPersonCamT->GetParent();
-	mPlayerMover = playerTransform && playerTransform->GetOwner() ? playerTransform->GetOwner()->GetComponent<PlayerMover>() : nullptr;
-	if (mPlayerMover)
-	{
-		mPlayerMover->SetEnable(false);
-	}
+	OnInteracted();
 }
 
-void LockerBehaviour::RequestExitCamera()
+void LockerBehaviour::BeginCameraTransition(bool moveOutside)
 {
-	if (mIsCameraTransitioning || !mFirstPersonCamT || !mFirstPersonCamComp)
+	if (!mFirstPersonCamT || !mFirstPersonCamComp || (!moveOutside && !mLockerCameraTransform))
 	{
 		return;
 	}
@@ -231,17 +235,27 @@ void LockerBehaviour::RequestExitCamera()
 	DirectX::SimpleMath::Vector3 startScale;
 	DirectX::SimpleMath::Matrix startWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
 	startWorldMatrix.Decompose(startScale, mCameraTransitionStartRotation, mCameraTransitionStartPosition);
-	mCameraTransitionTargetPosition = mOutsideCameraPosition;
-	mCameraTransitionTargetRotation = mOutsideCameraRotation;
+
+	if (moveOutside)
+	{
+		mCameraTransitionTargetPosition = mOutsideCameraPosition;
+		mCameraTransitionTargetRotation = mOutsideCameraRotation;
+		mLockerState = LockerState::MOVING_OUTSIDE;
+	}
+	else
+	{
+		DirectX::SimpleMath::Vector3 targetScale;
+		DirectX::SimpleMath::Matrix targetWorldMatrix = mLockerCameraTransform->GetWorldMatrix();
+		targetWorldMatrix.Decompose(targetScale, mCameraTransitionTargetRotation, mCameraTransitionTargetPosition);
+		mLockerState = LockerState::MOVING_INSIDE;
+	}
+
 	mCameraTransitionElapsedTime = 0.0f;
-	mIsCameraTransitioning = true;
-	mIsExitingLocker = true;
-	mPendingExit = false;
 }
 
 void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 {
-	if (!mIsCameraTransitioning || !mFirstPersonCamT)
+	if (!IsCameraTransitioning() || !mFirstPersonCamT)
 	{
 		return;
 	}
@@ -280,32 +294,32 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 
 	if (progress >= 1.0f)
 	{
-		mIsCameraTransitioning = false;
+		CompleteCameraTransition();
+	}
+}
 
-		if (mIsExitingLocker)
-		{
-			mIsExitingLocker = false;
-			mIsPlayerInside = false;
-			mFirstPersonCamComp->SetEnable(true);
-			if (mPlayerMover)
-			{
-				mPlayerMover->SetEnable(true);
-			}
+void LockerBehaviour::CompleteCameraTransition()
+{
+	if (mLockerState == LockerState::MOVING_INSIDE)
+	{
+		BeginDoorTransition(mCloseDegree, LockerState::CLOSING_AFTER_ENTRY);
+	}
+	else if (mLockerState == LockerState::MOVING_OUTSIDE)
+	{
+		BeginDoorTransition(mCloseDegree, LockerState::CLOSING_AFTER_EXIT);
+	}
+}
 
-			//ロッカーから完全に出たら扉を閉じる
-			mTargetAngle = mCloseDegree;
-			mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
-			currentLockerState = LockerState::TRANSITION;
-		}
-		else
-		{
-			mIsPlayerInside = true;
+void LockerBehaviour::SetPlayerControlEnabled(bool enabled)
+{
+	if (mFirstPersonCamComp)
+	{
+		mFirstPersonCamComp->SetEnable(enabled);
+	}
 
-			//カメラがロッカー内へ完全に移動したら扉を閉じる
-			mTargetAngle = mCloseDegree;
-			mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
-			currentLockerState = LockerState::TRANSITION;
-		}
+	if (mPlayerMover)
+	{
+		mPlayerMover->SetEnable(enabled);
 	}
 }
 
@@ -316,13 +330,10 @@ void LockerBehaviour::DebugComponent()
 	mLockerCamTObj.DebugGUI("Locker Camera Object");
 	//ImGui::Text("Camera UUID: %s", mLockerCamTObj.GetUUID().empty() ? "None" : mLockerCamTObj.GetUUID().c_str());
 
-	if (ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::OPEN)
-	{
-		mCurrentDegree = mOpenLockerDegree;
-		mTargetAngle = mOpenLockerDegree;
-	}
+	ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
 
-	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::CLOSE)
+	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) &&
+		(mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE))
 	{
 		mCurrentDegree = mCloseDegree;
 		mTargetAngle = mCloseDegree;
@@ -330,28 +341,29 @@ void LockerBehaviour::DebugComponent()
 
 	ImGui::DragFloat("Open Duration", &mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
 	ImGui::DragFloat("Camera Transition Duration", &mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
-	ImGui::Checkbox("Start Open", &mStartOpen);
-	if (ImGui::Button("Transition Camera"))
-	{
-		RequestTransitionCamera();
-	}
 
-	const char* stateName = "Closed";
-	if (currentLockerState == LockerState::OPEN)
+	const char* stateName = "Closed Outside";
+	switch (mLockerState)
 	{
-		stateName = "Open";
-	}
-	else if (currentLockerState == LockerState::TRANSITION)
-	{
-		stateName = "Transition";
+	case LockerState::OPENING_FOR_ENTRY: stateName = "Opening For Entry"; break;
+	case LockerState::MOVING_INSIDE: stateName = "Moving Inside"; break;
+	case LockerState::CLOSING_AFTER_ENTRY: stateName = "Closing After Entry"; break;
+	case LockerState::CLOSED_INSIDE: stateName = "Closed Inside"; break;
+	case LockerState::OPENING_FOR_EXIT: stateName = "Opening For Exit"; break;
+	case LockerState::MOVING_OUTSIDE: stateName = "Moving Outside"; break;
+	case LockerState::CLOSING_AFTER_EXIT: stateName = "Closing After Exit"; break;
+	default: break;
 	}
 	ImGui::Text("State: %s", stateName);
-	ImGui::Text("Player Inside: %s", mIsPlayerInside ? "true" : "false");
 
-	if (ImGui::Button(currentLockerState == LockerState::OPEN ? "Close" : "Open"))
+	const bool canInteract = mLockerState == LockerState::CLOSED_OUTSIDE ||
+		mLockerState == LockerState::CLOSED_INSIDE;
+	ImGui::BeginDisabled(!canInteract);
+	if (ImGui::Button(mLockerState == LockerState::CLOSED_INSIDE ? "Exit Locker" : "Enter Locker"))
 	{
 		OnInteracted();
 	}
+	ImGui::EndDisabled();
 
 }
 
@@ -362,7 +374,6 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 
 	mOpenLockerDuration = (std::max)(compJson.value("OpenDuration", mOpenLockerDuration), 0.01f);
 	mCameraTransitionDuration = (std::max)(compJson.value("CameraTransitionDuration", mCameraTransitionDuration), 0.01f);
-	mStartOpen = compJson.value("StartOpen", mStartOpen);
 	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
 	mFirstPersonCamObj.SetUUID(compJson.value("PlayerCamObj", ""));
 
@@ -377,7 +388,6 @@ nlohmann::json LockerBehaviour::SaveComponent()
 
 	compJson["OpenDuration"] = mOpenLockerDuration;
 	compJson["CameraTransitionDuration"] = mCameraTransitionDuration;
-	compJson["StartOpen"] = mStartOpen;
 	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
 	compJson["PlayerCamObj"] = mFirstPersonCamObj.GetUUID();
 
