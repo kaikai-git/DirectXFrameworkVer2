@@ -173,9 +173,9 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -1.280709981918335,
+                        "x": -1.1110706329345703,
                         "y": 0.0,
-                        "z": 12.974069595336914
+                        "z": 10.572237968444824
                     },
                     "Rotation": {
                         "w": 0.03524881601333618,
@@ -691,11 +691,11 @@
                 },
                 {
                     "CloseAngle": 0.0,
+                    "LockerCamTObj": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
                     "OpenAngle": -135.0,
                     "OpenDuration": 0.5,
                     "StartOpen": false,
-                    "Type": "LockerBehaviour",
-                    "mLockerCamTObj": ""
+                    "Type": "LockerBehaviour"
                 }
             ],
             "Layer": 4,

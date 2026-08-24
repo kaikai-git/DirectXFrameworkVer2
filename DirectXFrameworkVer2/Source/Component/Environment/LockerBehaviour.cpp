@@ -1,8 +1,10 @@
 ﻿#include "LockerBehaviour.h"
 #include "GameObject.h"
+#include "SceneManager.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -36,15 +38,21 @@ void LockerBehaviour::Start()
 	ApplyRotation(0.0f);
 
 
-	mLockerCamTObj.Resolve();
-	GameObject* doorObject = mLockerCamTObj.Get();
-
-	if (!doorObject)
+	//保存済みUUIDがない場合は処理返す
+	if (!mLockerCamTObj.Resolve())
 	{
+		std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
+			<< mLockerCamTObj.GetUUID() << std::endl;
 		return;
 	}
 
-	Transform* doorTransform = doorObject->GetComponent<Transform>();
+	GameObject* lockerCameraObject = mLockerCamTObj.Get();
+
+	if (!lockerCameraObject)
+	{
+		std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
+		return;
+	}
 }
 
 void LockerBehaviour::Update(float deltaTime)
@@ -137,6 +145,9 @@ GameObject* LockerBehaviour::GetLockerCameraObject() const
 
 void LockerBehaviour::DebugComponent()
 {
+	mLockerCamTObj.DebugGUI("Locker Camera Object");
+	//ImGui::Text("Camera UUID: %s", mLockerCamTObj.GetUUID().empty() ? "None" : mLockerCamTObj.GetUUID().c_str());
+
 	if (ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f) && currentLockerState == LockerState::OPEN)
 	{
 		mCurrentDegree = mOpenLockerDegree;
@@ -177,7 +188,7 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 
 	mOpenLockerDuration = (std::max)(compJson.value("OpenDuration", mOpenLockerDuration), 0.01f);
 	mStartOpen = compJson.value("StartOpen", mStartOpen);
-	mLockerCamTObj.SetUUID(compJson.value("mLockerCamTObj", ""));
+	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
 
 }
 
@@ -190,7 +201,6 @@ nlohmann::json LockerBehaviour::SaveComponent()
 
 	compJson["OpenDuration"] = mOpenLockerDuration;
 	compJson["StartOpen"] = mStartOpen;
-
-	compJson["mLockerCamTObj"] = mLockerCamTObj.GetUUID();
+	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
 	return compJson;
 }
