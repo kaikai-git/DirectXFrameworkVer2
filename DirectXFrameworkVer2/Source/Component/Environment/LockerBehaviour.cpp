@@ -1,6 +1,6 @@
 ﻿#include "LockerBehaviour.h"
 #include "GameObject.h"
-#include "SceneManager.h"
+#include "FirstPersonCamera.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -37,27 +37,57 @@ void LockerBehaviour::Start()
 
 	ApplyRotation(0.0f);
 
-
-	//保存済みUUIDがない場合は処理返す
-	if (!mLockerCamTObj.Resolve())
+	//カメラ回転に必要な初期化
 	{
-		std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
-			<< mLockerCamTObj.GetUUID() << std::endl;
-		return;
-	}
+		//ロッカーカメラ座標：保存済みUUIDがない場合は処理返す
+		if (!mLockerCamTObj.Resolve())
+		{
+			std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
+				<< mLockerCamTObj.GetUUID() << std::endl;
+			return;
+		}
 
-	GameObject* lockerCameraObject = mLockerCamTObj.Get();
+		mLockerCameraTransform = mLockerCamTObj.Get()->GetComponent<Transform>();
+		if (!mLockerCameraTransform)
+		{
+			std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
+			return;
+		}
 
-	if (!lockerCameraObject)
-	{
-		std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
-		return;
+
+		//プレイヤーカメラ
+		{
+			if (!mFirstPersonCamObj.Resolve())
+			{
+				std::cerr << "LockerBehaviour: mFirstPersonCamObj reference could not be resolved. UUID: "
+					<< mLockerCamTObj.GetUUID() << std::endl;
+				return;
+			}
+
+			//Transform取得
+			mFirstPersonCamT = mFirstPersonCamObj.Get()->GetComponent<Transform>();
+			if (!mFirstPersonCamT)
+			{
+				std::cerr << "LockerBehaviour:mFirstPersonCamObj Transform is null." << std::endl;
+				return;
+			}
+			
+			//一人称カメラコンポーネント取得
+			mFirstPersonCamComp = mFirstPersonCamObj.Get()->GetComponent<FirstPersonCamera>();
+			if (!mFirstPersonCamComp)
+			{
+				std::cerr << "LockerBehaviour:mFirstPersonCamComp FirstPersonCamera is null." << std::endl;
+				return;
+			}
+		}
 	}
+	
 }
 
 void LockerBehaviour::Update(float deltaTime)
 {
 	ApplyRotation(deltaTime);
+	UpdateTransitionCamera(deltaTime);
 }
 
 void LockerBehaviour::ApplyRotation(float deltaTime)
@@ -133,18 +163,91 @@ void LockerBehaviour::OnInteracted()
 	currentLockerState = LockerState::TRANSITION;
 }
 
-void LockerBehaviour::SetLockerCameraObject(GameObject* gameObject)
+/**
+ * @brief 1人称カメラをロッカーの中のカメラ位置まで回転と移動させる準備
+ *
+ */
+void LockerBehaviour::RequestTransitionCamera()
 {
-	mLockerCamTObj.Set(gameObject);
+	if (mIsCameraTransitioning)
+	{
+		return;
+	}
+
+	if (!mLockerCameraTransform)
+	{
+		std::cerr << "LockerBehaviour: RequestTransitionCamera failed because LockerCameraPos is not set." << std::endl;
+		return;
+	}
+
+	if (!mFirstPersonCamT || !mFirstPersonCamComp)
+	{
+		std::cerr << "LockerBehaviour: FirstPersonCamera was not found." << std::endl;
+		return;
+	}
+
+	DirectX::SimpleMath::Vector3 startScale;
+	DirectX::SimpleMath::Matrix startWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
+	startWorldMatrix.Decompose(startScale, mCameraTransitionStartRotation, mCameraTransitionStartPosition);
+
+	DirectX::SimpleMath::Vector3 targetScale;
+	DirectX::SimpleMath::Matrix targetWorldMatrix = mLockerCameraTransform->GetWorldMatrix();
+	targetWorldMatrix.Decompose(targetScale, mCameraTransitionTargetRotation, mCameraTransitionTargetPosition);
+
+	mCameraTransitionElapsedTime = 0.0f;
+	mIsCameraTransitioning = true;
+	mFirstPersonCamComp->SetEnable(false);
 }
 
-GameObject* LockerBehaviour::GetLockerCameraObject() const
+void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 {
-	return mLockerCamTObj.Get();
+	if (!mIsCameraTransitioning || !mFirstPersonCamT)
+	{
+		return;
+	}
+
+	mCameraTransitionElapsedTime += deltaTime;
+	const float duration = (std::max)(mCameraTransitionDuration, 0.0001f);
+	const float progress = std::clamp(mCameraTransitionElapsedTime / duration, 0.0f, 1.0f);
+	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
+
+	//位置を更新
+	const DirectX::SimpleMath::Vector3 worldPosition = DirectX::SimpleMath::Vector3::Lerp(
+		mCameraTransitionStartPosition,
+		mCameraTransitionTargetPosition,
+		smoothProgress);
+
+	//回転を更新
+	const DirectX::SimpleMath::Quaternion worldRotation = DirectX::SimpleMath::Quaternion::Slerp(
+		mCameraTransitionStartRotation,
+		mCameraTransitionTargetRotation,
+		smoothProgress);
+
+	DirectX::SimpleMath::Matrix desiredWorldMatrix = DirectX::SimpleMath::Matrix::CreateFromQuaternion(worldRotation) *
+		DirectX::SimpleMath::Matrix::CreateTranslation(worldPosition);
+	DirectX::SimpleMath::Matrix desiredLocalMatrix = desiredWorldMatrix;
+	if (Transform* parent = mFirstPersonCamT->GetParent())
+	{
+		desiredLocalMatrix = desiredWorldMatrix * parent->GetWorldMatrix().Invert();
+	}
+
+	DirectX::SimpleMath::Vector3 localScale;
+	DirectX::SimpleMath::Quaternion localRotation;
+	DirectX::SimpleMath::Vector3 localPosition;
+	desiredLocalMatrix.Decompose(localScale, localRotation, localPosition);
+	mFirstPersonCamT->SetLocalPosition(localPosition);
+	mFirstPersonCamT->SetLocalRotation(mFirstPersonCamT->QuaternionToEuler(localRotation));
+
+	if (progress >= 1.0f)
+	{
+		mIsCameraTransitioning = false;
+	}
 }
+
 
 void LockerBehaviour::DebugComponent()
 {
+	mFirstPersonCamObj.DebugGUI("Player Camera Object");
 	mLockerCamTObj.DebugGUI("Locker Camera Object");
 	//ImGui::Text("Camera UUID: %s", mLockerCamTObj.GetUUID().empty() ? "None" : mLockerCamTObj.GetUUID().c_str());
 
@@ -161,7 +264,12 @@ void LockerBehaviour::DebugComponent()
 	}
 
 	ImGui::DragFloat("Open Duration", &mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
+	ImGui::DragFloat("Camera Transition Duration", &mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
 	ImGui::Checkbox("Start Open", &mStartOpen);
+	if (ImGui::Button("Transition Camera"))
+	{
+		RequestTransitionCamera();
+	}
 
 	const char* stateName = "Closed";
 	if (currentLockerState == LockerState::OPEN)
@@ -187,8 +295,10 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 	mCloseDegree = compJson.value("CloseAngle", mCloseDegree);
 
 	mOpenLockerDuration = (std::max)(compJson.value("OpenDuration", mOpenLockerDuration), 0.01f);
+	mCameraTransitionDuration = (std::max)(compJson.value("CameraTransitionDuration", mCameraTransitionDuration), 0.01f);
 	mStartOpen = compJson.value("StartOpen", mStartOpen);
 	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
+	mFirstPersonCamObj.SetUUID(compJson.value("PlayerCamObj", ""));
 
 }
 
@@ -200,7 +310,10 @@ nlohmann::json LockerBehaviour::SaveComponent()
 	compJson["CloseAngle"] = mCloseDegree;
 
 	compJson["OpenDuration"] = mOpenLockerDuration;
+	compJson["CameraTransitionDuration"] = mCameraTransitionDuration;
 	compJson["StartOpen"] = mStartOpen;
 	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
+	compJson["PlayerCamObj"] = mFirstPersonCamObj.GetUUID();
+
 	return compJson;
 }

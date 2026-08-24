@@ -46,7 +46,7 @@ void FirstPersonCamera::Start()
 
 void FirstPersonCamera::Update(float deltaTime)
 {
-	if (!transform)
+	if (!GetEnable() || !transform)
 	{
 		return;
 	}
