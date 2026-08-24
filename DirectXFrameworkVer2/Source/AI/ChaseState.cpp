@@ -3,6 +3,7 @@
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
+#include "Enemy/EnemyAttack.h"
 
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)
@@ -36,6 +37,11 @@ void ChaseState::UpdateState(float deltaTime)
 	}
 
     EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+	if (context->enemyAttack && context->enemyAttack->IsTargetInRange(blackboard->player))
+	{
+		context->stateMachine->ChangeState(EnemyStateType::ATTACK);
+		return;
+	}
 
     // プレイヤーを見失った場合は、Searchへ遷移する
 

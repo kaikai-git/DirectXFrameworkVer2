@@ -18,6 +18,7 @@ private:
 	std::string mIdleAnimationKey = "BagMan_Idle";
 	std::string mWalkAnimationKey = "BagMan_Walk";
 	std::string mRunAnimationKey = "BagMan_Run";
+	std::string mAttackAnimationKey = "BagMan_Attack";
 	std::string mCurrentAnimationKey;
 
 	void UpdateAnimation();

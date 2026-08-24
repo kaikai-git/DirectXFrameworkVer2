@@ -1,0 +1,21 @@
+﻿#pragma once
+#include "IEnemyState.h"
+
+struct EnemyAIContext;
+
+/**
+ * @brief 移動を停止してプレイヤーへ一度だけ攻撃する状態
+ */
+class AttackState : public IEnemyState
+{
+private:
+	EnemyAIContext* context = nullptr;
+	float mElapsedTime = 0.0f;
+	bool mHasAttacked = false;
+
+public:
+	explicit AttackState(EnemyAIContext* context);
+	void EnterState() override;
+	void UpdateState(float deltaTime) override;
+	void ExitState() override;
+};

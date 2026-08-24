@@ -5,6 +5,9 @@
             "Components": [
                 {
                     "InvertY": false,
+                    "DeathDropDistance": 3.0,
+                    "DeathRollAngle": 90.0,
+                    "DeathTransitionDuration": 0.8,
                     "LookSpeed": 120.0,
                     "MaxPitch": 89.0,
                     "MinPitch": -89.0,
@@ -198,6 +201,11 @@
                     "WalkMoveSpeed": 18.0
                 },
                 {
+                    "CurrentHealth": 3,
+                    "MaxHealth": 3,
+                    "Type": "PlayerHealth"
+                },
+                {
                     "DetectRange": 15.199999809265137,
                     "Type": "PlayerDetector"
                 },
@@ -296,6 +304,12 @@
                     "WalkSpeed": 15.0
                 },
                 {
+                    "AttackDuration": 0.8,
+                    "AttackRange": 3.0,
+                    "HitTiming": 0.35,
+                    "Type": "EnemyAttack"
+                },
+                {
                     "DrawVision": true,
                     "EyeHeight": 7.0,
                     "TargetHeight": 4.0,
@@ -314,6 +328,7 @@
                     "Type": "EnemyAIController"
                 },
                 {
+                    "AttackAnimation": "BagMan_Attack",
                     "IdleAnimation": "BagMan_Idle",
                     "RunAnimation": "BagMan_Run",
                     "Type": "EnemyAnimator",

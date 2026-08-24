@@ -427,6 +427,15 @@
     <ClCompile Include="Source\AI\AlertState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\AI\AttackState.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
     <ClCompile Include="GameObjectReference.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -773,6 +782,15 @@
     </ClInclude>
     <ClInclude Include="Source\AI\AlertState.h">
       <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AttackState.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Player\PlayerHealth.h">
+      <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="GameObjectReference.h" />
   </ItemGroup>

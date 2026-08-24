@@ -3,6 +3,7 @@
 #include "EnemyMover.h"
 #include "EnemyVision.h"
 #include "EnemyHearing.h"
+#include "EnemyAttack.h"
 #include "Transform.h"
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -18,6 +19,7 @@ void EnemyAIController::Start()
 	enemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
 	enemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
 	enemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
+	enemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
 	enemyAIBlackBoard.Init();
 	enemyStateMachine.Init(&enemyAIContext);
@@ -185,6 +187,9 @@ void EnemyAIController::DebugComponent()
 
 		case EnemyStateType::ALERT:
 			stateName = "Alert";
+			break;
+		case EnemyStateType::ATTACK:
+			stateName = "Attack";
 			break;
 	}
 

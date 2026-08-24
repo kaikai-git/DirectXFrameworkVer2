@@ -22,6 +22,8 @@
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
 #include "PlayerDetector.h"
+#include "Player/PlayerHealth.h"
+#include "Enemy/EnemyAttack.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -38,6 +40,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
     { "PlayerDetector", [](GameObject* g) { return (Component*)g->AddComponent<PlayerDetector>(); } },
+	{ "PlayerHealth", [](GameObject* g) { return (Component*)g->AddComponent<PlayerHealth>(); } },
 
 	{ "PlayerLightExposure", [](GameObject* g) { return (Component*)g->AddComponent<PlayerLightExposure>(); } },
 
@@ -47,6 +50,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
     { "EnemyAnimator",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAnimator>(); } },
     { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
+	{ "EnemyAttack",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAttack>(); } },
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
     { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
     { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
