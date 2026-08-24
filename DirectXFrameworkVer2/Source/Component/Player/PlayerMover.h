@@ -9,6 +9,7 @@ class PlayerMover : public Component
 {
 	enum class PlayerMoveState
 	{
+		NONE,		//移動できない
 		WALK,
 		DASH,
 		SQUAT_WALK,

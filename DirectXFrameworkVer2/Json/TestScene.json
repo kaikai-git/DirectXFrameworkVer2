@@ -173,9 +173,9 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -1.1110706329345703,
+                        "x": -0.8784943222999573,
                         "y": 0.0,
-                        "z": 10.572237968444824
+                        "z": 7.279325008392334
                     },
                     "Rotation": {
                         "w": 0.03524881601333618,
@@ -250,7 +250,7 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Idle",
+                    "AnimationPass": "BagMan_Walk",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
                     "PlaybackSpeed": 1.5,
@@ -260,15 +260,15 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 91.16673278808594,
+                        "x": 61.889225006103516,
                         "y": -4.839875221252441,
-                        "z": 19.629053115844727
+                        "z": 23.048967361450195
                     },
                     "Rotation": {
-                        "w": 0.901869535446167,
-                        "x": -0.0,
-                        "y": 0.43200838565826416,
-                        "z": -0.0
+                        "w": -0.016622940078377724,
+                        "x": 0.0,
+                        "y": 0.9998618364334106,
+                        "z": 0.0
                     },
                     "Scale": {
                         "x": 0.03999914228916168,
@@ -690,10 +690,12 @@
                     "Type": "BoxCollider"
                 },
                 {
+                    "CameraTransitionDuration": 0.5,
                     "CloseAngle": 0.0,
                     "LockerCamTObj": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
                     "OpenAngle": -135.0,
                     "OpenDuration": 0.5,
+                    "PlayerCamObj": "90cb6181-68389275-dcde4a59-1cbe22f0",
                     "StartOpen": false,
                     "Type": "LockerBehaviour"
                 }
@@ -709,9 +711,9 @@
                 {
                     "ParentUUID": "ac44be10-adc21048-c89c40c7-af3aed4",
                     "Position": {
-                        "x": 0.0,
+                        "x": 0.20000000298023224,
                         "y": 1.5,
-                        "z": 0.0
+                        "z": -1.399999976158142
                     },
                     "Rotation": {
                         "w": 1.0,

@@ -23,7 +23,7 @@ void PlayerMover::Start()
 
 void PlayerMover::Update(float deltaTime)
 {
-    
+    if (currentMoveState == PlayerMoveState::NONE)return;
 
 
     if (transform == nullptr)

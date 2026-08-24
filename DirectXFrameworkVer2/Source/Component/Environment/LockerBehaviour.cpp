@@ -144,6 +144,8 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
  */
 void LockerBehaviour::OnInteracted()
 {
+	bool requestCameraTransition = false;
+
 	//遷移中に操作された場合は、現在目指している方向を反転する
 	if (currentLockerState == LockerState::TRANSITION)
 	{
@@ -156,11 +158,17 @@ void LockerBehaviour::OnInteracted()
 	else
 	{
 		mTargetAngle = mOpenLockerDegree;
+		requestCameraTransition = true;
 	}
 
 	//開く方向が負でも回転速度自体は正の値にする
 	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
 	currentLockerState = LockerState::TRANSITION;
+
+	if (requestCameraTransition)
+	{
+		RequestTransitionCamera();
+	}
 }
 
 /**
@@ -171,12 +179,6 @@ void LockerBehaviour::RequestTransitionCamera()
 {
 	if (mIsCameraTransitioning)
 	{
-		return;
-	}
-
-	if (!mLockerCameraTransform)
-	{
-		std::cerr << "LockerBehaviour: RequestTransitionCamera failed because LockerCameraPos is not set." << std::endl;
 		return;
 	}
 
@@ -241,6 +243,11 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 	if (progress >= 1.0f)
 	{
 		mIsCameraTransitioning = false;
+
+		//カメラがロッカー内へ完全に移動したら扉を閉じる
+		mTargetAngle = mCloseDegree;
+		mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
+		currentLockerState = LockerState::TRANSITION;
 	}
 }
 
