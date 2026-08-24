@@ -74,6 +74,7 @@ private:
 	std::string currentAnimationKey;
 	float animationTime = 0.0f;
 	float playbackSpeed = 1.0f;
+	DirectX::SimpleMath::Vector3 modelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	bool playing = true;
 	bool loop = true;
 };

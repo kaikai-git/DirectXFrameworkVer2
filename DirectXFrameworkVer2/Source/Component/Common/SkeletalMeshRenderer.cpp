@@ -168,7 +168,12 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 
 	if (Transform* transform = mOwner->GetComponent<Transform>())
 	{
-		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+		const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
+			DirectX::XMConvertToRadians(modelRotationOffset.y),
+			DirectX::XMConvertToRadians(modelRotationOffset.x),
+			DirectX::XMConvertToRadians(modelRotationOffset.z));
+		Matrix worldMatrix = modelRotation * transform->GetWolrdMatrix();
+		renderer->SetWorldMatrix(&worldMatrix);
 	}
 	else
 	{
@@ -239,6 +244,7 @@ void SkeletalMeshRenderer::DebugComponent()
 	ImGui::Checkbox("Playing", &playing);
 	ImGui::Checkbox("Loop", &loop);
 	ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.05f, 0.0f, 5.0f);
+	ImGui::DragFloat3("Model Rotation Offset", &modelRotationOffset.x, 1.0f, -180.0f, 180.0f);
 }
 
 /**
@@ -252,6 +258,11 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
 	json["PlaybackSpeed"] = playbackSpeed;
+	json["ModelRotationOffset"] = {
+		{ "x", modelRotationOffset.x },
+		{ "y", modelRotationOffset.y },
+		{ "z", modelRotationOffset.z }
+	};
 	json["Playing"] = playing;
 	json["Loop"] = loop;
 	return json;
@@ -263,6 +274,14 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
+	if (compJson.contains("ModelRotationOffset"))
+	{
+		const auto& rotationOffset = compJson["ModelRotationOffset"];
+		modelRotationOffset.x = rotationOffset.value("x", modelRotationOffset.x);
+		modelRotationOffset.y = rotationOffset.value("y", modelRotationOffset.y);
+		modelRotationOffset.z = rotationOffset.value("z", modelRotationOffset.z);
+	}
+
 	if (compJson.contains("ModelPass"))
 	{
 		SetModel(compJson["ModelPass"].get<std::string>());

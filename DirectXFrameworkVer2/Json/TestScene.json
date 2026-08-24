@@ -253,6 +253,11 @@
                     "AnimationPass": "BagMan_Walk",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
                     "PlaybackSpeed": 1.5,
                     "Playing": true,
                     "Type": "SkeletalMeshRenderer"
