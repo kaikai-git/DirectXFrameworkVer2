@@ -13,7 +13,7 @@ public:
 	void Set(GameObject* gameObject);
 
 	bool Resolve();
-	GameObject* Get() const { return mObject; }
+	GameObject* Get() const;
 	const std::string& GetUUID() const { return mUUID; }
 	void SetUUID(const std::string& uuid);
 	void Clear();

@@ -39,6 +39,27 @@ bool GameObjectReference::Resolve()
 	return mObject != nullptr;
 }
 
+/**
+ * @brief 有効なポインタ化を確認して返却
+ *
+ * @return 
+ */
+GameObject* GameObjectReference::Get() const
+{
+	if (mUUID.empty())
+	{
+		return nullptr;
+	}
+
+	Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
+	if (!currentScene)
+	{
+		return nullptr;
+	}
+
+	return currentScene->FindGameObjectByUUID(mUUID);
+}
+
 void GameObjectReference::SetUUID(const std::string& uuid)
 {
 	mUUID = uuid;
@@ -65,10 +86,11 @@ bool GameObjectReference::DebugGUI(const char* label)
 	}
 
 	bool changed = false;
+	GameObject* selectedObject = Get();
 	std::string previewName = "None";
-	if (mObject)
+	if (selectedObject)
 	{
-		previewName = mObject->GetName();
+		previewName = selectedObject->GetName();
 	}
 	//対象ゲームオブジェクトが削除されていた場合
 	else if (!mUUID.empty())
@@ -102,7 +124,7 @@ bool GameObjectReference::DebugGUI(const char* label)
 			const std::string uuid = gameObject->GetUUID();
 			const std::string shortUUID = uuid.substr(0, (std::min)(uuid.size(), static_cast<size_t>(8)));
 			const std::string displayName = gameObject->GetName() + " [" + shortUUID + "]";
-			const bool isSelected = mObject == gameObject;
+			const bool isSelected = selectedObject == gameObject;
 
 			if (ImGui::Selectable(displayName.c_str(), isSelected))
 			{

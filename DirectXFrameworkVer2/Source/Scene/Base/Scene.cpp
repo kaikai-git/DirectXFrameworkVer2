@@ -85,11 +85,18 @@ GameObject* Scene::FindGameObject(std::string objName)
 	return nullptr;
 }
 
+
+/**
+ * @brief UUIDからゲームオブジェクト取得todo処理負荷対象
+ *
+ * @param label
+ * @return 
+ */
 GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 {
 	for (auto& object : sceneGameObjects)
 	{
-		if (object->GetUUID() == uuid)
+		if (!object->GetIsDestroy() && object->GetUUID() == uuid)
 		{
 			return  object.get();
 		}
