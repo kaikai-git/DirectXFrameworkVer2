@@ -137,13 +137,13 @@ void InputAction::Init(InputSystem* system)
 		keyInteract.deviceType = KEYBOARD;
 		Bind(INTERACT, keyInteract);
 
-		////パッドしゃがみ
-		//Binding conSquat;
-		//conSquat.actionMap = PLAYER;
-		//conSquat.actionType = BUTTON;
-		//conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
-		//conSquat.deviceType = GAME_PAD;
-		//Bind(SQUAT, conSquat);
+		//パッドインタラクト
+		Binding padInteract;
+		padInteract.actionMap = PLAYER;
+		padInteract.actionType = BUTTON;
+		padInteract.bindingValue = ButtonBinding{ GamePadButton::X };
+		padInteract.deviceType = GAME_PAD;
+		Bind(INTERACT, padInteract);
 	}
 	//Binding conMove;
 	//conMove.actionMap = PLAYER;

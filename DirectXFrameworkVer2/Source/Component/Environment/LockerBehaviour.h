@@ -6,6 +6,7 @@
 class Transform;
 class GameObjectReference;
 class FirstPersonCamera;
+class PlayerMover;
 enum class LockerState
 {
 	CLOSE,
@@ -35,6 +36,7 @@ private:
 	GameObjectReference mFirstPersonCamObj;							//一人称カメラオブジェクトの参照
 	Transform* mFirstPersonCamT = nullptr;							//一人称カメラオブジェクトのトランスフォーム 移中に視点入力を停止する
 	FirstPersonCamera* mFirstPersonCamComp = nullptr;				//一人称カメラコンポーネント
+	PlayerMover* mPlayerMover = nullptr;								//ロッカー内で停止するプレイヤー移動コンポーネント
 
 	//ロッカーのカメラ関係のパラメータ
 	Transform* mLockerCameraTransform = nullptr;					//ロッカーのカメラ位置
@@ -42,11 +44,17 @@ private:
 	DirectX::SimpleMath::Quaternion mCameraTransitionStartRotation;	//カメラの遷移の開始回転
 	DirectX::SimpleMath::Vector3 mCameraTransitionTargetPosition;	//カメラの遷移先の目標位置
 	DirectX::SimpleMath::Quaternion mCameraTransitionTargetRotation;//カメラの遷移先の目標回転
+	DirectX::SimpleMath::Vector3 mOutsideCameraPosition;			//ロッカーへ入る前のカメラ位置
+	DirectX::SimpleMath::Quaternion mOutsideCameraRotation;		//ロッカーへ入る前のカメラ回転
 	float mCameraTransitionDuration = 0.5f;							//カメラ移動にかける時間
 	float mCameraTransitionElapsedTime = 0.0f;
 	bool mIsCameraTransitioning = false;
+	bool mIsPlayerInside = false;									//プレイヤーがロッカー内にいるか
+	bool mIsExitingLocker = false;								//ロッカーから退出中か
+	bool mPendingExit = false;									//扉が開いた後に退出するか
 
 	void UpdateTransitionCamera(float deltaTime);
+	void RequestExitCamera();
 public:
 	LockerBehaviour(GameObject* owner, const int& updateOrder = 100);
 	void Start() override;

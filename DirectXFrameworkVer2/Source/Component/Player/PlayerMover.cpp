@@ -23,6 +23,8 @@ void PlayerMover::Start()
 
 void PlayerMover::Update(float deltaTime)
 {
+	if (!GetEnable())return;
+
     if (currentMoveState == PlayerMoveState::NONE)return;
 
 

@@ -1,6 +1,7 @@
 ﻿#include "LockerBehaviour.h"
 #include "GameObject.h"
 #include "FirstPersonCamera.h"
+#include "Player/PlayerMover.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -133,6 +134,10 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 		else
 		{
 			currentLockerState = LockerState::OPEN;
+			if (mPendingExit)
+			{
+				RequestExitCamera();
+			}
 		}
 	}
 
@@ -144,6 +149,16 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
  */
 void LockerBehaviour::OnInteracted()
 {
+	//ロッカー内部から操作した場合は、扉が開き切ってから退出する
+	if (mIsPlayerInside && !mIsCameraTransitioning)
+	{
+		mTargetAngle = mOpenLockerDegree;
+		mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
+		currentLockerState = LockerState::TRANSITION;
+		mPendingExit = true;
+		return;
+	}
+
 	bool requestCameraTransition = false;
 
 	//遷移中に操作された場合は、現在目指している方向を反転する
@@ -182,15 +197,12 @@ void LockerBehaviour::RequestTransitionCamera()
 		return;
 	}
 
-	if (!mFirstPersonCamT || !mFirstPersonCamComp)
-	{
-		std::cerr << "LockerBehaviour: FirstPersonCamera was not found." << std::endl;
-		return;
-	}
 
 	DirectX::SimpleMath::Vector3 startScale;
 	DirectX::SimpleMath::Matrix startWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
 	startWorldMatrix.Decompose(startScale, mCameraTransitionStartRotation, mCameraTransitionStartPosition);
+	mOutsideCameraPosition = mCameraTransitionStartPosition;
+	mOutsideCameraRotation = mCameraTransitionStartRotation;
 
 	DirectX::SimpleMath::Vector3 targetScale;
 	DirectX::SimpleMath::Matrix targetWorldMatrix = mLockerCameraTransform->GetWorldMatrix();
@@ -198,7 +210,33 @@ void LockerBehaviour::RequestTransitionCamera()
 
 	mCameraTransitionElapsedTime = 0.0f;
 	mIsCameraTransitioning = true;
+	mIsExitingLocker = false;
 	mFirstPersonCamComp->SetEnable(false);
+
+	Transform* playerTransform = mFirstPersonCamT->GetParent();
+	mPlayerMover = playerTransform && playerTransform->GetOwner() ? playerTransform->GetOwner()->GetComponent<PlayerMover>() : nullptr;
+	if (mPlayerMover)
+	{
+		mPlayerMover->SetEnable(false);
+	}
+}
+
+void LockerBehaviour::RequestExitCamera()
+{
+	if (mIsCameraTransitioning || !mFirstPersonCamT || !mFirstPersonCamComp)
+	{
+		return;
+	}
+
+	DirectX::SimpleMath::Vector3 startScale;
+	DirectX::SimpleMath::Matrix startWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
+	startWorldMatrix.Decompose(startScale, mCameraTransitionStartRotation, mCameraTransitionStartPosition);
+	mCameraTransitionTargetPosition = mOutsideCameraPosition;
+	mCameraTransitionTargetRotation = mOutsideCameraRotation;
+	mCameraTransitionElapsedTime = 0.0f;
+	mIsCameraTransitioning = true;
+	mIsExitingLocker = true;
+	mPendingExit = false;
 }
 
 void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
@@ -244,10 +282,30 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 	{
 		mIsCameraTransitioning = false;
 
-		//カメラがロッカー内へ完全に移動したら扉を閉じる
-		mTargetAngle = mCloseDegree;
-		mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
-		currentLockerState = LockerState::TRANSITION;
+		if (mIsExitingLocker)
+		{
+			mIsExitingLocker = false;
+			mIsPlayerInside = false;
+			mFirstPersonCamComp->SetEnable(true);
+			if (mPlayerMover)
+			{
+				mPlayerMover->SetEnable(true);
+			}
+
+			//ロッカーから完全に出たら扉を閉じる
+			mTargetAngle = mCloseDegree;
+			mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
+			currentLockerState = LockerState::TRANSITION;
+		}
+		else
+		{
+			mIsPlayerInside = true;
+
+			//カメラがロッカー内へ完全に移動したら扉を閉じる
+			mTargetAngle = mCloseDegree;
+			mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) / (std::max)(mOpenLockerDuration, 0.00001f);
+			currentLockerState = LockerState::TRANSITION;
+		}
 	}
 }
 
@@ -288,6 +346,7 @@ void LockerBehaviour::DebugComponent()
 		stateName = "Transition";
 	}
 	ImGui::Text("State: %s", stateName);
+	ImGui::Text("Player Inside: %s", mIsPlayerInside ? "true" : "false");
 
 	if (ImGui::Button(currentLockerState == LockerState::OPEN ? "Close" : "Open"))
 	{
