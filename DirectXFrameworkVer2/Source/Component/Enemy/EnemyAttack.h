@@ -2,7 +2,7 @@
 #include "Component.h"
 
 class GameObject;
-
+class Transform;
 /**
  * @brief 敵の攻撃範囲、威力、攻撃時間とダメージ適用を管理する
  */

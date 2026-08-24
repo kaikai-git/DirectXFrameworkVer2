@@ -4,10 +4,10 @@
             "Active": true,
             "Components": [
                 {
-                    "InvertY": false,
                     "DeathDropDistance": 3.0,
                     "DeathRollAngle": 90.0,
-                    "DeathTransitionDuration": 0.8,
+                    "DeathTransitionDuration": 0.800000011920929,
+                    "InvertY": false,
                     "LookSpeed": 120.0,
                     "MaxPitch": 89.0,
                     "MinPitch": -89.0,
@@ -176,14 +176,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -0.8784943222999573,
+                        "x": -38.113990783691406,
                         "y": 0.0,
-                        "z": 7.279325008392334
+                        "z": 55.7633056640625
                     },
                     "Rotation": {
-                        "w": 0.03524881601333618,
+                        "w": 0.719584584236145,
                         "x": 0.0,
-                        "y": 0.999378502368927,
+                        "y": 0.6944047212600708,
                         "z": 0.0
                     },
                     "Scale": {
@@ -201,13 +201,13 @@
                     "WalkMoveSpeed": 18.0
                 },
                 {
+                    "DetectRange": 15.199999809265137,
+                    "Type": "PlayerDetector"
+                },
+                {
                     "CurrentHealth": 3,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
-                },
-                {
-                    "DetectRange": 15.199999809265137,
-                    "Type": "PlayerDetector"
                 },
                 {
                     "SpritePass": "woman",
@@ -273,14 +273,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 61.889225006103516,
+                        "x": 29.789539337158203,
                         "y": -4.839875221252441,
-                        "z": 23.048967361450195
+                        "z": 53.046478271484375
                     },
                     "Rotation": {
-                        "w": -0.016622940078377724,
-                        "x": 0.0,
-                        "y": 0.9998618364334106,
+                        "w": 0.722757875919342,
+                        "x": -0.0,
+                        "y": -0.6911013126373291,
                         "z": 0.0
                     },
                     "Scale": {
@@ -304,12 +304,6 @@
                     "WalkSpeed": 15.0
                 },
                 {
-                    "AttackDuration": 0.8,
-                    "AttackRange": 3.0,
-                    "HitTiming": 0.35,
-                    "Type": "EnemyAttack"
-                },
-                {
                     "DrawVision": true,
                     "EyeHeight": 7.0,
                     "TargetHeight": 4.0,
@@ -319,6 +313,12 @@
                 },
                 {
                     "Type": "EnemyHearing"
+                },
+                {
+                    "AttackDuration": 0.800000011920929,
+                    "AttackRange": 11.399999618530273,
+                    "HitTiming": 0.3499999940395355,
+                    "Type": "EnemyAttack"
                 },
                 {
                     "MinimumDistanceFactor": 0.25,

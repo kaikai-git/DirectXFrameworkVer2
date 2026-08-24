@@ -46,6 +46,16 @@ void FirstPersonCamera::Start()
 
 void FirstPersonCamera::Update(float deltaTime)
 {
+	if (mIsDeathCameraPlaying)
+	{
+		UpdateDeathCamera(deltaTime);
+		return;
+	}
+	if (mIsDead)
+	{
+		return;
+	}
+
 	if (!GetEnable() || !transform)
 	{
 		return;
@@ -73,12 +83,46 @@ void FirstPersonCamera::Update(float deltaTime)
 	}
 }
 
+/**
+ * @brief 死亡した瞬間に呼ぶ
+ *アニメーションのパラメータ設定
+ */
+void FirstPersonCamera::RequestDeathCamera()
+{
+	if (!transform || mIsDeathCameraPlaying || mIsDead) return;
+	mDeathStartPosition = transform->GetLocalPosition();
+	mDeathTargetPosition = mDeathStartPosition + DirectX::SimpleMath::Vector3(0.0f, -mDeathDropDistance, 0.0f);
+	mDeathStartRotation = transform->QuaternionToEuler(transform->GetLocalRotation());
+	mDeathTargetRotation = mDeathStartRotation;
+	mDeathTargetRotation.z += mDeathRollAngle;
+	mDeathElapsedTime = 0.0f;
+	mIsDeathCameraPlaying = true;
+}
+
+void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
+{
+	if (!transform) return;
+	mDeathElapsedTime += deltaTime;
+	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, 0.0001f), 0.0f, 1.0f);
+	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
+	transform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
+	transform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));
+	if (progress >= 1.0f)
+	{
+		mIsDeathCameraPlaying = false;
+		mIsDead = true;
+	}
+}
+
 void FirstPersonCamera::DebugComponent()
 {
 	ImGui::DragFloat("Look Speed", &lookSpeed, 1.0f, 1.0f, 720.0f);
 	ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
 	ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
 	ImGui::Checkbox("Invert Y", &invertY);
+	ImGui::DragFloat("Death Drop Distance", &mDeathDropDistance, 0.1f, 0.0f, 20.0f);
+	ImGui::DragFloat("Death Roll Angle", &mDeathRollAngle, 1.0f, -180.0f, 180.0f);
+	ImGui::DragFloat("Death Transition Duration", &mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
 }
 
 nlohmann::json FirstPersonCamera::SaveComponent()
@@ -89,6 +133,9 @@ nlohmann::json FirstPersonCamera::SaveComponent()
 	compJson["MinPitch"] = minPitch;
 	compJson["MaxPitch"] = maxPitch;
 	compJson["InvertY"] = invertY;
+	compJson["DeathDropDistance"] = mDeathDropDistance;
+	compJson["DeathRollAngle"] = mDeathRollAngle;
+	compJson["DeathTransitionDuration"] = mDeathTransitionDuration;
 	return compJson;
 }
 
@@ -98,4 +145,7 @@ void FirstPersonCamera::LoadComponent(const nlohmann::json& compJson)
 	minPitch = compJson.value("MinPitch", minPitch);
 	maxPitch = compJson.value("MaxPitch", maxPitch);
 	invertY = compJson.value("InvertY", invertY);
+	mDeathDropDistance = compJson.value("DeathDropDistance", mDeathDropDistance);
+	mDeathRollAngle = compJson.value("DeathRollAngle", mDeathRollAngle);
+	mDeathTransitionDuration = (std::max)(compJson.value("DeathTransitionDuration", mDeathTransitionDuration), 0.01f);
 }

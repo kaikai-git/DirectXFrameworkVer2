@@ -16,7 +16,7 @@ void EnemyAttack::Start()
 	enemyTransform = mOwner->GetComponent<Transform>();
 	if (!enemyTransform)
 	{
-		std::cerr << "EnemyAttack : enemyTransform is Null " std::cout;
+		std::cerr << "EnemyAttack : enemyTransform is Null " << std::endl;
 		return;
 	}
 //	Transform* targetTransform =  target->GetComponent<Transform>();
