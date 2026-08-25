@@ -39,7 +39,6 @@ bool NavMeshSurface::Build()
     //シーン内のナビメッシュ元を集める
     std::vector<NavigationBuildSource> source{};
    
-
     const bool correctResult = CollectBuildSource(source);
     if (!correctResult)
     {
@@ -48,11 +47,12 @@ bool NavMeshSurface::Build()
     }
 
     // Recastへ渡す出力配列。
-    std::vector<float> vertices; ///< 頂点座標をx, y, zの順で格納する
-    std::vector<int> indices;    ///< 3要素で1個の三角形を表す
+    std::vector<float> vertices; // 頂点座標をx, y, zの順で格納する
+    std::vector<int> indices;    // 3要素で1個の三角形を表す
 
     //staticMeshをRecast入力形式へ変換
-    const bool result =  NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
+    const bool result = 
+        NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
     if (!result)
     {
         std::cerr << "CollectGeometory failed" << std::endl;

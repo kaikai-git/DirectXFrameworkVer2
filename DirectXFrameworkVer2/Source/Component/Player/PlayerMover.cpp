@@ -106,11 +106,11 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
         return;
     }
 
-    //足音を鳴らす 座標や生成元情報などリアルタイムな情報を登録
+    //足音を鳴らす 
     SoundEmitRequest walkSound{};
-    walkSound.position = transform->GetWorldPosition();
-    walkSound.seLabel = currentSeLabel;
-    walkSound.source = mOwner;
+    walkSound.position = transform->GetWorldPosition(); //音源位置を登録
+    walkSound.seLabel = currentSeLabel;                 
+    walkSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
     SoundEventSystem::GetInstance().Emit(walkSound);
 
     mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす

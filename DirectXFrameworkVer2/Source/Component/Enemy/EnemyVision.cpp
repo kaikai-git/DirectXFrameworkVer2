@@ -49,7 +49,7 @@ void EnemyVision::Update(float deltaTime)
 }
 
 /**
- * @brief 指定した点が敵の視距離と視野角の内側にあるか判定する
+ * @brief 指定した点が敵の視距離と視野角の内側にあるか(円錐内か）判定する
  * @param targetPosition 判定するワールド座標
  * @return 視野内ならtrue
  */
@@ -60,7 +60,8 @@ bool EnemyVision::IsPointInsideVision(const DirectX::SimpleMath::Vector3& target
         return false;
     }
 
-    DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+    DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition()
+        + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
     DirectX::SimpleMath::Vector3 toTarget = targetPosition - eyePosition;
 	toTarget.y = 0.0f;
 
@@ -82,7 +83,9 @@ bool EnemyVision::IsPointInsideVision(const DirectX::SimpleMath::Vector3& target
 
     //ViewDistanceは敵の正面軸に沿って届く最大距離として扱う。
     const float forwardDistance = enemyForward.Dot(toTarget);
-    if (forwardDistance <= 0.0f || forwardDistance > mViewDistance)
+
+    //後ろにいる、または視野距離を超えていたら除外
+    if (forwardDistance <= 0.0f || forwardDistance > mViewDistance) 
     {
         return false;
     }
@@ -92,6 +95,7 @@ bool EnemyVision::IsPointInsideVision(const DirectX::SimpleMath::Vector3& target
     const float halfAngleRadians = DirectX::XMConvertToRadians(mViewAngle * 0.5f);
     const float viewAngleDotThreshold = std::cos(halfAngleRadians);
 
+    //視野角を判定
     return enemyForward.Dot(toTarget) >= viewAngleDotThreshold;
 }
 
@@ -107,8 +111,10 @@ bool EnemyVision::IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosi
         return false;
     }
 
-    const DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+    const DirectX::SimpleMath::Vector3 eyePosition = 
+        mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
     const DirectX::SimpleMath::Vector3 toMarker = markerPosition - eyePosition;
+
     const float markerDistance = toMarker.Length();
     if (markerDistance <= 0.0001f)
     {
@@ -121,8 +127,12 @@ bool EnemyVision::IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosi
     eyeRay.distance = markerDistance;
 
     const Physics::RaycastHit hit = Physics::Raycast(eyeRay, mOwner);
-    const bool visible = !hit.isHit || (hit.hitObject && hit.hitObject->GetTag() == Tag::PLAYER_MARKER);
-    Physics::DrawRay(eyeRay, visible ? DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f) : DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));
+    const bool visible = !hit.isHit || 
+        (hit.hitObject && hit.hitObject->GetTag() == Tag::PLAYER_MARKER);//マーカーとのみ判定をとる
+
+    //レイのデバッグ描画
+    Physics::DrawRay(eyeRay, visible ? DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f) 
+        : DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));
 
     return visible;
 }
