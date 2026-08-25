@@ -62,8 +62,7 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 		0.0f,
 		1.0f);
 
-	resolvedEvent.affectsGameplay =
-		definition.affectsGameplay;
+	resolvedEvent.affectsGameplay = definition.affectsGameplay;
 
 	resolvedEvent.maxDistance =
 		definition.affectsGameplay
@@ -92,6 +91,7 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 
 void SoundEventSystem::Update(float deltaTime)
 {
+	//todoここ重い
 	Transform* listenerTransform = nullptr;
 
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())

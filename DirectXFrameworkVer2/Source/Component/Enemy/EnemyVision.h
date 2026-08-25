@@ -19,12 +19,18 @@ private:
     float mViewDistance = 15.0f;    //視線の距離
     float mViewAngle = 90.0f;       //視野範囲
     float mEyeHeight = 1.6f;        //視線の高さ
-    float mTargetHeight = 1.0f;
     bool mCanSeeTarget = false;
+	float mTargetVisibility = 0.0f;   //視認できているマーカーの割合（0.0～1.0）
+	int mVisibleMarkerCount = 0;      //遮蔽物に隠れず見えているマーカー数
+	int mValidMarkerCount = 0;        //今回の判定に使用した有効なマーカー数
 	float mTargetIllumination = 0.0f; //プレイヤー位置へ届いている照度（0.0～1.0）
 
     int mDebugSegmentCount = 32;
     bool mDrawVision = true;
+
+	bool IsPointInsideVision(const DirectX::SimpleMath::Vector3& targetPosition) const;
+	bool IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosition) const;
+	float CalculateTargetVisibility();
 
 public:
     EnemyVision(GameObject* owner, const int& updateOrder = 30);
@@ -36,11 +42,10 @@ public:
     void LoadComponent(const nlohmann::json& compJson) override;
     nlohmann::json SaveComponent() override;
 
-    bool CanSee(GameObject* target) const;
-    bool CanHitRayPlayert()const;    //プレイヤーに飛ばしたレイが当っているか
     void SetTarget(GameObject* target) { mTarget = target; }
     GameObject* GetTarget() const { return mTarget; }
     bool CanSeeTarget() const { return mCanSeeTarget; }
+	float GetTargetVisibility() const { return mTargetVisibility; }
 	float GetTargetIllumination() const { return mTargetIllumination; }
 	float GetViewDistance() const { return mViewDistance; }
 };

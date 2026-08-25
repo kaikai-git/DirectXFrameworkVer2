@@ -168,7 +168,7 @@
             "Active": true,
             "Components": [
                 {
-                    "DrawMesh": true,
+                    "DrawMesh": false,
                     "ModelPass": "Balloon",
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
@@ -181,9 +181,9 @@
                         "z": 55.7633056640625
                     },
                     "Rotation": {
-                        "w": 0.719584584236145,
+                        "w": 0.7195847034454346,
                         "x": 0.0,
-                        "y": 0.6944047212600708,
+                        "y": 0.694404661655426,
                         "z": 0.0
                     },
                     "Scale": {
@@ -208,10 +208,6 @@
                     "CurrentHealth": 3,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
-                },
-                {
-                    "SpritePass": "woman",
-                    "Type": "SpriteRenderer"
                 }
             ],
             "Layer": 1,
@@ -258,7 +254,7 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Walk",
+                    "AnimationPass": "BagMan_Idle",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
                     "ModelRotationOffset": {
@@ -306,7 +302,6 @@
                 {
                     "DrawVision": true,
                     "EyeHeight": 7.0,
-                    "TargetHeight": 4.0,
                     "Type": "EnemyVision",
                     "ViewAngle": 30.0,
                     "ViewDistance": 60.0
@@ -455,15 +450,15 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -1.4442126750946045,
-                        "y": 9.495796203613281,
-                        "z": 8.302675247192383
+                        "x": -56.31206130981445,
+                        "y": 8.129304885864258,
+                        "z": 49.81399154663086
                     },
                     "Rotation": {
-                        "w": 0.030620651319622993,
-                        "x": 0.01764323003590107,
-                        "y": -0.8659201264381409,
-                        "z": 0.4989321231842041
+                        "w": 0.6595664024353027,
+                        "x": 0.14773252606391907,
+                        "y": 0.7191660404205322,
+                        "z": -0.161081925034523
                     },
                     "Scale": {
                         "x": 1.0,
@@ -558,6 +553,135 @@
             "Name": "HeadMarker",
             "Tag": 3,
             "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": -1.0,
+                        "y": -1.350000023841858,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LeftMarker",
+            "Tag": 3,
+            "Uuid": "ff8f1cf4-0ca0-4637-b049-af2f61ccd99b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 1.0,
+                        "y": -1.350000023841858,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "RightMarker",
+            "Tag": 3,
+            "Uuid": "6655d9dc-467e-4d32-b755-7c8aa0170a15"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -2.9000000953674316,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BottomMarker",
+            "Tag": 3,
+            "Uuid": "4fc52a9c-40bd-4152-866e-c049e2c700d4"
         },
         {
             "Active": true,

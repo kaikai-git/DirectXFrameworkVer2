@@ -28,7 +28,7 @@ void PlayerLightExposure::Update(float deltaTime)
 	}
 
 	mPlayerColliderMarker->CollectCollider();
-	const std::vector<Collider*> markerColliders = mPlayerColliderMarker->GetMarkerColls();
+	const std::vector<Collider*>& markerColliders = mPlayerColliderMarker->GetMarkerColls();
 
 	int validMarkerCount = 0;
 	for (Collider* markerCollider : markerColliders)

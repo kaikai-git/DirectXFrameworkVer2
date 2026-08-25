@@ -106,7 +106,7 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
         return;
     }
 
-    //足音を鳴らす
+    //足音を鳴らす 座標や生成元情報などリアルタイムな情報を登録
     SoundEmitRequest walkSound{};
     walkSound.position = transform->GetWorldPosition();
     walkSound.seLabel = currentSeLabel;

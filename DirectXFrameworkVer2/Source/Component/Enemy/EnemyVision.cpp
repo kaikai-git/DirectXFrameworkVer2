@@ -41,51 +41,31 @@ void EnemyVision::Start()
 void EnemyVision::Update(float deltaTime)
 {
 	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
-	mTargetIllumination = mPlayerLightExposure
-		? mPlayerLightExposure->GetIllumination()
-		: 0.0f;
+	mTargetIllumination = mPlayerLightExposure ? mPlayerLightExposure->GetIllumination(): 0.0f;
 
-    bool check1 = CanSee(mTarget);
-    bool check2 = CanHitRayPlayert();
-
-    mCanSeeTarget = check1 && check2;
+    mTargetVisibility = CalculateTargetVisibility();
+    mCanSeeTarget = mTargetVisibility > 0.0f;
 
 }
 
 /**
- * @brief 敵からプレイヤーが見えているかを判定
- *
- * 現状は遮蔽物高さを考慮しない
- * @param target
- * @return 
+ * @brief 指定した点が敵の視距離と視野角の内側にあるか判定する
+ * @param targetPosition 判定するワールド座標
+ * @return 視野内ならtrue
  */
-bool EnemyVision::CanSee(GameObject* target) const
+bool EnemyVision::IsPointInsideVision(const DirectX::SimpleMath::Vector3& targetPosition) const
 {
-    if (!mTransform || !target || target == mOwner)
+    if (!mTransform)
     {
         return false;
     }
 
-    Transform* targetTransform = target->GetComponent<Transform>();
-    if (!targetTransform)
-    {
-        return false;
-    }
-
-     DirectX::SimpleMath::Vector3 eyePosition =
-        mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
-     eyePosition.y = 0.0f;
-
-     DirectX::SimpleMath::Vector3 targetPosition =
-        targetTransform->GetWorldPosition() +
-        DirectX::SimpleMath::Vector3(0.0f, mTargetHeight, 0.0f);
-    targetPosition.y = 0.0f;
-
+    DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
     DirectX::SimpleMath::Vector3 toTarget = targetPosition - eyePosition;
-    const float distanceSquared = toTarget.LengthSquared();
+	toTarget.y = 0.0f;
 
     //近すぎる場合は、以降の方向ベクトルを正規化できないため除外する。
-    if (distanceSquared <= 0.000001f)
+    if (toTarget.LengthSquared() <= 0.000001f)
     {
         return false;
     }
@@ -100,8 +80,7 @@ bool EnemyVision::CanSee(GameObject* target) const
 
     enemyForward.Normalize();
 
-    //ViewDistanceは、敵の正面軸に沿って届く最大距離として扱う。
-    //これにより、ViewAngleを変更しても正面方向の到達距離は変化しない。
+    //ViewDistanceは敵の正面軸に沿って届く最大距離として扱う。
     const float forwardDistance = enemyForward.Dot(toTarget);
     if (forwardDistance <= 0.0f || forwardDistance > mViewDistance)
     {
@@ -110,67 +89,92 @@ bool EnemyVision::CanSee(GameObject* target) const
 
     toTarget.Normalize();
 
-    // 視野角の境界となる内積値を計算
-    const float halfAngleRadians =DirectX::XMConvertToRadians(mViewAngle * 0.5f);
+    const float halfAngleRadians = DirectX::XMConvertToRadians(mViewAngle * 0.5f);
     const float viewAngleDotThreshold = std::cos(halfAngleRadians);
 
-    // 実際の内積と境界値を比較
-    const float actualDot = enemyForward.Dot(toTarget);   //対象が視野角内にいるか判定する
-                                                         //enemyForward.Dot(toTarget)は、敵の前方と対象方向がどれくらい同じ方向を向いているかを表す
-                                                        /* 内積 1.0  ：真正面
-                                                           内積 0.707：正面から45度
-                                                           内積 0.0  ：真横
-                                                           内積 - 1.0 ：真後ろ*/
-    return actualDot >= viewAngleDotThreshold;
+    return enemyForward.Dot(toTarget) >= viewAngleDotThreshold;
 }
 
 /**
- * @brief 敵の視点からプレイヤーの複数箇所　頭　右手　左手のマーカーに向かってレイを飛ばす
- *ヒットすれば見えている判定を取る
- * 一旦プレイヤーの中心二だけ飛ばす
- * 一旦ヒットしただけで見つかる判定にするが後から変える
- * @return 
+ * @brief 視野内のマーカーまで遮蔽物がないかレイで判定する
+ * @param markerPosition マーカーのワールド座標
+ * @return マーカーを視認できる場合true
  */
-bool EnemyVision::CanHitRayPlayert()const
+bool EnemyVision::IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosition) const
 {
-    if (!mPlayerColliderMarker)
+    if (!mTransform)
     {
-        std::cout << "null mPlayerColliderMarker" << std::endl;
         return false;
     }
 
-    mPlayerColliderMarker->CollectCollider();
-    std::vector<Collider*>childCols = mPlayerColliderMarker->GetMarkerColls();
-
-    for (const auto& col : childCols)
+    const DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
+    const DirectX::SimpleMath::Vector3 toMarker = markerPosition - eyePosition;
+    const float markerDistance = toMarker.Length();
+    if (markerDistance <= 0.0001f)
     {
-        Physics::Ray eyeRay;
+        return false;
+    }
 
-        DirectX::SimpleMath::Vector3 eyePosition = mTransform->GetWorldPosition() + DirectX::SimpleMath::Vector3(0.0f, mEyeHeight, 0.0f);
-        DirectX::SimpleMath::Vector3 reyDir = col->GetOwner()->GetComponent<Transform>()->GetWorldPosition() - eyePosition;
+    Physics::Ray eyeRay{};
+    eyeRay.origin = eyePosition;
+    eyeRay.direction = toMarker;
+    eyeRay.distance = markerDistance;
 
-        eyeRay.origin = eyePosition;
-        eyeRay.direction = reyDir;    //プレイヤーの指定のマーカー方向に飛ばす
-        eyeRay.distance = mViewDistance;
+    const Physics::RaycastHit hit = Physics::Raycast(eyeRay, mOwner);
+    const bool visible = !hit.isHit || (hit.hitObject && hit.hitObject->GetTag() == Tag::PLAYER_MARKER);
+    Physics::DrawRay(eyeRay, visible ? DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f) : DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));
 
-        Physics::RaycastHit eyeRaycastHit = Physics::Raycast(eyeRay, mOwner);
-        Physics::DrawRay(eyeRay, Vector3(1.0f, 0.0f, 0.0f));
+    return visible;
+}
 
+/**
+ * @brief 全プレイヤーマーカーを判定し、見えている割合を計算する
+ * @return 視認できている有効マーカーの割合（0.0～1.0）
+ */
+float EnemyVision::CalculateTargetVisibility()
+{
+    mVisibleMarkerCount = 0;        //敵から見えているマーカーの数
+    mValidMarkerCount = 0;          //評価するマーカーの総数
 
-        if (eyeRaycastHit.isHit)
+    if (!mPlayerColliderMarker || !mTransform || !mTarget || !mTarget->GetActive() || mTarget == mOwner)
+    {
+        return 0.0f;
+    }
+
+    mPlayerColliderMarker->CollectCollider();
+    const std::vector<Collider*>& markerColliders = mPlayerColliderMarker->GetMarkerColls();
+
+    for (Collider* markerCollider : markerColliders)
+    {
+        GameObject* markerObject = markerCollider ? markerCollider->GetOwner() : nullptr;
+        Transform* markerTransform = markerObject ? markerObject->GetComponent<Transform>() : nullptr;
+        if (!markerCollider || !markerCollider->GetEnable() || !markerObject || !markerObject->GetActive() || !markerTransform)
         {
-            std::cout << eyeRaycastHit.hitObject->GetName() << std::endl;
+            continue;
+        }
 
-            if (eyeRaycastHit.hitObject->GetTag() == Tag::PLAYER_MARKER)
-            {
-                return true;
+        ++mValidMarkerCount;
+        const DirectX::SimpleMath::Vector3 markerPosition = markerTransform->GetWorldPosition();
 
-            }
+        //距離・視野角判定を通過したマーカーだけレイ判定する (ブロードフェーズ）
+        if (!IsPointInsideVision(markerPosition))
+        {
+            continue;
+        }
+
+        //マーカーにレイを飛ばし、障害物を確認　(ナローフェーズ）
+        if (IsMarkerVisible(markerPosition))
+        {
+            ++mVisibleMarkerCount;
         }
     }
 
-    return false;
+    if (mValidMarkerCount == 0)
+    {
+        return 0.0f;
+    }
 
+    return static_cast<float>(mVisibleMarkerCount) / static_cast<float>(mValidMarkerCount);
 }
 
 void EnemyVision::DrawDebug(Renderer* renderer)
@@ -206,9 +210,10 @@ void EnemyVision::DebugComponent()
     ImGui::DragFloat("View Distance", &mViewDistance, 0.1f, 0.1f, 100.0f);
     ImGui::DragFloat("View Angle", &mViewAngle, 1.0f, 1.0f, 179.0f);
     ImGui::DragFloat("Eye Height", &mEyeHeight, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Target Height", &mTargetHeight, 0.05f, 0.0f, 20.0f);
     ImGui::Checkbox("Draw Vision", &mDrawVision);
     ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
+	ImGui::Text("Visible Markers: %d / %d", mVisibleMarkerCount, mValidMarkerCount);
+	ImGui::ProgressBar(mTargetVisibility, ImVec2(-1.0f, 0.0f), "Visibility");
 
     //プレイヤーがどれくらいライトで照らされているかをデバッグ表示
 	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
@@ -220,7 +225,6 @@ void EnemyVision::LoadComponent(const nlohmann::json& compJson)
     mViewDistance = compJson.value("ViewDistance", mViewDistance);
     mViewAngle = compJson.value("ViewAngle", mViewAngle);
     mEyeHeight = compJson.value("EyeHeight", mEyeHeight);
-    mTargetHeight = compJson.value("TargetHeight", mTargetHeight);
     mDrawVision = compJson.value("DrawVision", mDrawVision);
 }
 
@@ -231,7 +235,6 @@ nlohmann::json EnemyVision::SaveComponent()
     compJson["ViewDistance"] = mViewDistance;
     compJson["ViewAngle"] = mViewAngle;
     compJson["EyeHeight"] = mEyeHeight;
-    compJson["TargetHeight"] = mTargetHeight;
     compJson["DrawVision"] = mDrawVision;
     return compJson;
 }
