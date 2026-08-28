@@ -311,6 +311,66 @@ void DebugDraw::AddSphere(
 	}
 }
 
+void DebugDraw::AddBox(
+	const DirectX::SimpleMath::Vector3& center,
+	const DirectX::SimpleMath::Vector3& size,
+	const DirectX::SimpleMath::Matrix& worldMatrix,
+	const DirectX::SimpleMath::Vector3& color,
+	float duration)
+{
+	if (size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f)
+	{
+		return;
+	}
+
+	const DirectX::SimpleMath::Vector3 halfSize = size * 0.5f;
+
+	DirectX::SimpleMath::Vector3 corners[8] =
+	{
+		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y,  halfSize.z)
+	};
+
+	for (DirectX::SimpleMath::Vector3& corner : corners)
+	{
+		corner = DirectX::SimpleMath::Vector3::Transform(corner, worldMatrix);
+	}
+
+	constexpr unsigned int edgeIndices[12][2] =
+	{
+		{ 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 },
+		{ 4, 5 }, { 5, 7 }, { 7, 6 }, { 6, 4 },
+		{ 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
+	};
+
+	for (const auto& edge : edgeIndices)
+	{
+		AddLine(
+			{ corners[edge[0]], corners[edge[1]], color },
+			duration);
+	}
+}
+
+void DebugDraw::AddBox(
+	const DirectX::SimpleMath::Vector3& center,
+	const DirectX::SimpleMath::Vector3& size,
+	const DirectX::SimpleMath::Vector3& color,
+	float duration)
+{
+	AddBox(
+		center,
+		size,
+		DirectX::SimpleMath::Matrix::Identity,
+		color,
+		duration);
+}
+
 void DebugDraw::Clear()
 {
 	mDebugLines.clear();

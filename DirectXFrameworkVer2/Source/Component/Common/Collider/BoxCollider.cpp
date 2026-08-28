@@ -2,6 +2,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include "Debugger.h"
+#include "DebugDraw.h"
 
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
@@ -12,119 +13,30 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 void BoxCollider::Start()
 {
-    //デバッグ用メッシュの作成
-    Transform* transform = mOwner->GetComponent<Transform>();
-
-    Vector3 pos = transform->GetLocalPosition();
-
-    Vector3 half = GetSize() / 2;   //当たり判定各軸の半径
-
-    Vector3 frontTopLeft = Vector3(-half.x, half.y, -half.z);
-    Vector3 frontTopRight = Vector3(half.x, half.y, -half.z);
-    Vector3 frontBottomLeft = Vector3(-half.x, -half.y, -half.z);
-    Vector3 frontBottomRight = Vector3(half.x, -half.y, -half.z);
-
-    Vector3 backTopLeft = Vector3(-half.x, half.y, half.z);
-    Vector3 backTopRight = Vector3(half.x, half.y, half.z);
-    Vector3 backBottomLeft = Vector3(-half.x, -half.y, half.z);
-    Vector3 backBottomRight = Vector3(half.x, -half.y, half.z);
-
-
-
-    vertices.resize(8);
-
-    // 上面(+y)
-    vertices[0].position = frontTopLeft;
-    vertices[1].position = frontTopRight;
-    vertices[2].position = frontBottomLeft;
-    vertices[3].position = frontBottomRight;
-
-    // 下面(-y)
-    vertices[4].position = backTopLeft;
-    vertices[5].position = backTopRight;
-    vertices[6].position = backBottomLeft;
-    vertices[7].position = backBottomRight;
-
-    //緑色
-    vertices[0].color = Color(0, 1, 0, 1);
-    vertices[1].color = Color(0, 1, 0, 1);
-    vertices[2].color = Color(0, 1, 0, 1);
-    vertices[3].color = Color(0, 1, 0, 1);
-    vertices[4].color = Color(0, 1, 0, 1);
-    vertices[5].color = Color(0, 1, 0, 1);
-    vertices[6].color = Color(0, 1, 0, 1);
-    vertices[7].color = Color(0, 1, 0, 1);
-
-    // 頂点バッファ生成
-    vertexBuffer.Create(vertices);
-
-    // インデックデータ
-    indices.resize(24);
-
-    indices =
-    {
-        // --- 前面 ---
-        0, 1,
-        1, 3,
-        3, 2,
-        2, 0,
-
-        // --- 背面 ---
-        4, 5,
-        5, 7,
-        7, 6,
-        6, 4,
-
-        // --- 前後をつなぐ ---
-        0, 4,
-        1, 5,
-        2, 6,
-        3, 7
-    };
-
-    // インデックスバッファ生成
-    indexBuffer.Create(indices);
-
-    // シェーダオブジェクト生成
-    shader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
-
 }
 
 void BoxCollider::Update(float deltaTime)
 {
 }
 
-void BoxCollider::Draw(Renderer* renderer)
+void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!isDrawDebug) return;
-    if (!isEnabled)return;
-    if (!Debugger::GetInstance().isDebug)return;
+    if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug)
+    {
+        return;
+    }
 
-    // Transform コンポーネントを取得
-    Transform* transform = mOwner->GetComponent<Transform>();
+    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+    if (!transform)
+    {
+        return;
+    }
 
-    // SRT情報作成
-    Matrix world = transform->GetWolrdMatrix();
-
-
-    //Renderer::SetWireframe(true);
-    renderer->SetWorldMatrix(&world); // GPUにセット
-
-    // 描画の処理
-    ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
-
-    // トポロジーをセット（プリミティブタイプ）
-    devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-    shader.SetGPU();
-    vertexBuffer.SetGPU();
-    indexBuffer.SetGPU();
-
-    devicecontext->DrawIndexed(
-        (UINT)indices.size(),	// 描画するインデックス数
-        0,					// 最初のインデックスバッファの位置
-        0);
-    //Renderer::SetWireframe(false);
+    DebugDraw::AddBox(
+        center,
+        size,
+        transform->GetWolrdMatrix(),
+        Vector3(0.0f, 1.0f, 0.0f));
 }
 
 void BoxCollider::SetSize(float x, float y, float z)
@@ -132,7 +44,6 @@ void BoxCollider::SetSize(float x, float y, float z)
     size.x = x;
     size.y = y;
     size.z = z;
-    UpdateVertexData();
 }
 
 void BoxCollider::SetCenter(float x, float y, float z)
@@ -140,31 +51,6 @@ void BoxCollider::SetCenter(float x, float y, float z)
     center.x = x;
     center.y = y;
     center.z = z;
-    UpdateVertexData();
-}
-
-/// <summary>
-/// デバッグ用メッシュの頂点の更新（センターやサイズを変えたとき用）
-/// </summary>
-void BoxCollider::UpdateVertexData()
-{
-    Transform* transform = mOwner->GetComponent<Transform>();
-    Vector3 half = GetSize() / 2;//当たり判定各軸の半径
-    Vector3 center = GetCenter();
-
-    vertices.resize(8);
-
-    // ローカル空間で生成する（pos を使わない）
-    vertices[0].position = Vector3(center.x - half.x, center.y + half.y, center.z - half.z);  //左上奥
-    vertices[1].position = Vector3(center.x + half.x, center.y + half.y, center.z - half.z);  //右上奥
-    vertices[2].position = Vector3(center.x - half.x, center.y - half.y, center.z - half.z);  //左下奥
-    vertices[3].position = Vector3(center.x + half.x, center.y - half.y, center.z - half.z);  //右下奥
-    vertices[4].position = Vector3(center.x - half.x, center.y + half.y, center.z + half.z);  //左上手前
-    vertices[5].position = Vector3(center.x + half.x, center.y + half.y, center.z + half.z);  //右上手前
-    vertices[6].position = Vector3(center.x - half.x, center.y - half.y, center.z + half.z);  //左下手前
-    vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //右下手前
-
-    vertexBuffer.Create(vertices);
 }
 
 /// <summary>

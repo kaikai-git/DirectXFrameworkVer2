@@ -86,5 +86,29 @@ public:
 		float radius,
 		const DirectX::SimpleMath::Vector3& color,
 		int segmentCount = 32);
+
+	/**
+	 * @brief ワールド行列を反映したワイヤーフレームのBoxを登録する
+	 * @param center Boxのローカル中心
+	 * @param size Boxのローカルサイズ
+	 * @param worldMatrix Boxへ適用するワールド行列
+	 * @param color 線の色
+	 * @param duration 表示時間。0以下の場合は現在のフレームだけ表示する
+	 */
+	static void AddBox(
+		const DirectX::SimpleMath::Vector3& center,
+		const DirectX::SimpleMath::Vector3& size,
+		const DirectX::SimpleMath::Matrix& worldMatrix,
+		const DirectX::SimpleMath::Vector3& color,
+		float duration = 0.0f);
+
+	/**
+	 * @brief 軸に平行なワイヤーフレームのBoxを登録する
+	 */
+	static void AddBox(
+		const DirectX::SimpleMath::Vector3& center,
+		const DirectX::SimpleMath::Vector3& size,
+		const DirectX::SimpleMath::Vector3& color,
+		float duration = 0.0f);
 };
 
