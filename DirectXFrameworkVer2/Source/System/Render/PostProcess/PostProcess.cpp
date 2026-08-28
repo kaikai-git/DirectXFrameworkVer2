@@ -1,6 +1,6 @@
 ﻿#include "PostProcess.h"
 #include "Renderer.h"
-
+#include "imgui.h"
 bool PostProcess::Initialize()
 {
 	// 既に初期化済みなら作り直さない
@@ -45,6 +45,12 @@ bool PostProcess::Initialize()
 		"Shader/PostProcessPixelShader.hlsl",
 		InputElementType::SPRITE);
 
+	//GPUに送る定数バッファを作成
+	if (!Renderer::CreateConstantBuffer(sizeof(PostProcessConstantBuffer),mConstantBuffer.GetAddressOf()))
+	{
+		return false;
+	}
+
 	// ポストプロセス用のClampサンプラーを作成
 	D3D11_SAMPLER_DESC samplerDesc{};
 	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -77,6 +83,21 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
+	PostProcessConstantBuffer constantBuffer{};
+	constantBuffer.isEnabled = mIsEnabled ? 1u : 0u;
+
+	//CPU側の値をGPU上の定数バッファへ転送
+	deviceContext->UpdateSubresource(
+		mConstantBuffer.Get(),
+		0,
+		nullptr,
+		&constantBuffer,
+		0,
+		0);
+
+	ID3D11Buffer* postProcessConstantBuffer = mConstantBuffer.Get();
+	deviceContext->PSSetConstantBuffers(5, 1, &postProcessConstantBuffer);
+
 	// Rendererが通常描画で使用しているサンプラーを退避する。
 	// ポストプロセス用のCLAMP設定を後続のモデル描画へ残さないために必要。
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> previousSamplerState;
@@ -106,4 +127,21 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	// ポストプロセス前に使用していたサンプラーへ戻す。
 	ID3D11SamplerState* previousSampler = previousSamplerState.Get();
 	deviceContext->PSSetSamplers(0, 1, &previousSampler);
+}
+
+
+void PostProcess::DebugWindow()
+{
+	ImGui::SetNextWindowSize(ImVec2(300.0f, 100.0f), ImGuiCond_Once);
+
+	if (!ImGui::Begin("PostProcess"))
+	{
+		ImGui::End();
+		return;
+	}
+
+	ImGui::Checkbox("Enable Post Process", &mIsEnabled);
+
+
+	ImGui::End();
 }

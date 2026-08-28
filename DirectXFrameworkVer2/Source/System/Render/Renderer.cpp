@@ -761,6 +761,14 @@ void Renderer::ApplyPostProcess()
 	mPostProcess->Draw(m_pSceneShaderResourceView);
 }
 
+void Renderer::DrawPostProcessDebugWindow()
+{
+	if (mPostProcess)
+	{
+		mPostProcess->DebugWindow();
+	}
+}
+
 /**
  * @brief デバッグ描画用に描画先を戻す
  *

@@ -13,6 +13,7 @@
 #include <numeric>
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
+#include "Renderer.h"
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -73,7 +74,7 @@ void Debugger::SetActiveWindow(HWND hWnd)
 }
 
 
-void Debugger::BeginFrame()
+void Debugger::BeginFrame(Renderer* renderer)
 {
     if (!isInitialized)
     {
@@ -111,6 +112,10 @@ void Debugger::BeginFrame()
     ShowPerformanceWindow();    //パフォーマンスを計測
     SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     LightManager::GetInstance().DebugWindow();
+
+    renderer->DrawPostProcessDebugWindow();     //ポストプロセスのデバッグウィンドウ
+
+
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());

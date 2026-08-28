@@ -184,7 +184,7 @@ void Game::Draw()
         if (drawDebugger)
         {
             Debugger::GetInstance().SetActiveWindow(w->GetWindowHandle());
-            Debugger::GetInstance().BeginFrame();
+            Debugger::GetInstance().BeginFrame(&renderer);
         }
 
         //描画処理

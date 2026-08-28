@@ -107,6 +107,7 @@ public:
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
 	void ApplyPostProcess();
+	void DrawPostProcessDebugWindow();
 
 	void BeginOverlayPass();
 

@@ -14,6 +14,7 @@
 using Microsoft::WRL::ComPtr;
 
 class GameObject;
+class Renderer;
 
 class Debugger
 {
@@ -31,7 +32,7 @@ public:
     bool IsActiveWindow(HWND hWnd) const { return activeWindow == hWnd; }
 
     // 描画開始前の処理
-    void BeginFrame();
+    void BeginFrame(Renderer* renderer);
 
     // 描画終了後の処理
     void EndFrame();
