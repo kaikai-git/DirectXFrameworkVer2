@@ -229,7 +229,7 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	HRESULT hr = m_pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&renderTarget);
 	if (FAILED(hr)) return hr;
 
-	if (renderTarget != nullptr)hr = m_pDevice->CreateRenderTargetView(renderTarget, NULL, &m_pRenderTargetView);
+	if (renderTarget != nullptr)hr = m_pDevice->CreateRenderTargetView(renderTarget, NULL, &m_pBackBufferRenderTargetView);
 	renderTarget->Release();
 	if (FAILED(hr))return hr;
 
@@ -262,8 +262,63 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	if (FAILED(hr)) return hr;
 	depthStencile->Release();
 
+	//オフスクリーン作成
+	hr = CreateOffscreenResources(width, height);
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
 	return S_OK;
 
+}
+
+
+/**
+ * @brief ポストプロセス用のオフスクリーン作成
+ *
+ * @param width
+ * @param height
+ * @return 
+ */
+HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
+{
+	D3D11_TEXTURE2D_DESC textureDesc{};
+	textureDesc.Width = width;
+	textureDesc.Height = height;
+	textureDesc.MipLevels = 1;
+	textureDesc.ArraySize = 1;
+	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	textureDesc.SampleDesc.Count = 1;
+	textureDesc.SampleDesc.Quality = 0;
+	textureDesc.Usage = D3D11_USAGE_DEFAULT;
+	textureDesc.BindFlags =
+		D3D11_BIND_RENDER_TARGET |
+		D3D11_BIND_SHADER_RESOURCE;
+
+	HRESULT hr = m_pDevice->CreateTexture2D(&textureDesc,nullptr,&m_pSceneTexture);
+
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	hr = m_pDevice->CreateRenderTargetView(
+		m_pSceneTexture,
+		nullptr,
+		&m_pSceneRenderTargetView);
+
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	hr = m_pDevice->CreateShaderResourceView(
+		m_pSceneTexture,
+		nullptr,
+		&m_pSceneShaderResourceView);
+
+	return hr;
 }
 
 
@@ -277,10 +332,15 @@ void Renderer::UninitWindow()
 	SAFE_RELEASE(m_pViewBuffer);
 	SAFE_RELEASE(m_pProjectionBuffer);
 	SAFE_RELEASE(m_pLightConstantBuffer);
+
+	SAFE_RELEASE(m_pSceneShaderResourceView);
+	SAFE_RELEASE(m_pSceneRenderTargetView);
+	SAFE_RELEASE(m_pSceneTexture);
+
 	SAFE_RELEASE(m_pDepthStencilView);
-	SAFE_RELEASE(m_pRenderTargetView);
+	SAFE_RELEASE(m_pBackBufferRenderTargetView);
 	SAFE_RELEASE(m_pSwapChain);
-	
+
 
 }
 
@@ -338,11 +398,11 @@ void Renderer::DrawStart()
 	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
 
 	//描画先のキャンパスと使用する深度バッファを指定する
-	m_pDeviceContext->OMSetRenderTargets(1, &m_pRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
+	m_pDeviceContext->OMSetRenderTargets(1, &m_pSceneRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
 	// 3D描画の前後関係を深度バッファで判定する
 	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);
 	//描画先キャンパスを塗りつぶし
-	m_pDeviceContext->ClearRenderTargetView(m_pRenderTargetView, clearColor);
+	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
 	m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH,1.0f,0);
 

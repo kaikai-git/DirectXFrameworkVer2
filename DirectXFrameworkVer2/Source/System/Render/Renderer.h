@@ -38,8 +38,16 @@ private:
 	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 
 	IDXGISwapChain* m_pSwapChain;					//スワップチェイン	描画した画像を実際の画面に反映させる
-	ID3D11RenderTargetView* m_pRenderTargetView;	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
 	ID3D11DepthStencilView* m_pDepthStencilView;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
+
+
+	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
+	ID3D11RenderTargetView* m_pBackBufferRenderTargetView = nullptr; 	// スワップチェーンが持つ、ウィンドウへ表示する最終的な描画先
+	ID3D11Texture2D* m_pSceneTexture = nullptr;							// ポストプロセス前のシーン描画結果
+	ID3D11RenderTargetView* m_pSceneRenderTargetView = nullptr;			// シーンをm_pSceneTextureへ描画するためのビュー
+	ID3D11ShaderResourceView* m_pSceneShaderResourceView = nullptr;		// m_pSceneTextureをPixelShaderから読み取るためのビュー
+
+
 
 	//後でカメラ側に持たせるかも
 	ID3D11Buffer* m_pWorldBuffer;					//ワールド行列のバッファ
@@ -59,9 +67,13 @@ private:
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
+
+	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
+
 public:
 	static HRESULT InitDevice();	// 全体開始時
-	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ウィンドウ単位
+	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
+	// ウィンドウ単位
 	void UninitWindow();       // ウィンドウ単位
 	static void UninitDevice();// 全体終了時
 

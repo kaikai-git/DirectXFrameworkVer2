@@ -125,6 +125,12 @@
     <Filter Include="Component\Environment">
       <UniqueIdentifier>{39e17cc4-25d4-470a-ae6f-f53038d2313c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Render\PostProcess">
+      <UniqueIdentifier>{e7c3395b-4604-42b5-a5d0-c06f62325252}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\PostProcess">
+      <UniqueIdentifier>{3e5293ee-74b9-4bb0-a518-9e1a27a987ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
@@ -437,6 +443,9 @@
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="PostProcess.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -793,11 +802,11 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="GameObjectReference.h" />
+    <ClInclude Include="PostProcess.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shader\CommonImage.hlsli">
-      <Filter>Shader</Filter>
-    </FxCompile>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
@@ -815,6 +824,15 @@
     </FxCompile>
     <FxCompile Include="Shader\ModelPixelShader.hlsl">
       <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\CommonImage.hlsli">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="PostProcessPixelShader.hlsl">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="PostProcessVertexShader.hlsl">
+      <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
