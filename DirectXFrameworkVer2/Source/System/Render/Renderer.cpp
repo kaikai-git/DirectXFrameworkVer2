@@ -1,7 +1,11 @@
 ﻿#include "Renderer.h"
 #include "Debugger.h"
 #include <locale.h>
+#include "PostProcess/PostProcess.h"
 using namespace DirectX::SimpleMath;
+
+Renderer::Renderer() = default;
+Renderer::~Renderer() = default;
 
 //Direct3Dのバージョン
 D3D_FEATURE_LEVEL Renderer::m_FeatureLevel = D3D_FEATURE_LEVEL_11_0;
@@ -210,6 +214,14 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 		return E_FAIL;
 	}	
 
+
+	//ポストプロセス作成と初期化
+	mPostProcess = std::make_unique<PostProcess>();
+	if (!mPostProcess->Initialize())
+	{
+		return E_FAIL;
+	}
+
 	// Debuggerの初期化
 	#ifdef _DEBUG
 	Debugger::GetInstance().Initialize(hWnd, m_pDevice, m_pDeviceContext);
@@ -332,6 +344,7 @@ void Renderer::UninitWindow()
 	SAFE_RELEASE(m_pViewBuffer);
 	SAFE_RELEASE(m_pProjectionBuffer);
 	SAFE_RELEASE(m_pLightConstantBuffer);
+	mPostProcess.reset();
 
 	SAFE_RELEASE(m_pSceneShaderResourceView);
 	SAFE_RELEASE(m_pSceneRenderTargetView);
@@ -730,4 +743,35 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 		1,
 		&m_pLightConstantBuffer
 	);
+}
+
+
+void Renderer::ApplyPostProcess()
+{
+	// バックバッファへ切り替える
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		nullptr);
+
+	SetDepthEnable(false);
+	SetBlendState(BS_NONE);
+
+	// PostProcessのShader、頂点バッファを設定して描画
+	mPostProcess->Draw(m_pSceneShaderResourceView);
+}
+
+/**
+ * @brief デバッグ描画用に描画先を戻す
+ *
+ */
+void Renderer::BeginOverlayPass()
+{
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		m_pDepthStencilView);
+
+	SetDepthEnable(true);
+	SetBlendState(BS_ALPHABLEND);
 }

@@ -443,7 +443,7 @@
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="GameObjectReference.cpp" />
-    <ClCompile Include="PostProcess.cpp">
+    <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
   </ItemGroup>
@@ -802,7 +802,7 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="GameObjectReference.h" />
-    <ClInclude Include="PostProcess.h">
+    <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
   </ItemGroup>
@@ -828,16 +828,19 @@
     <FxCompile Include="Shader\CommonImage.hlsli">
       <Filter>Shader</Filter>
     </FxCompile>
-    <FxCompile Include="PostProcessPixelShader.hlsl">
+    <FxCompile Include="Shader\PostProcessPixelShader.hlsl">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="PostProcessVertexShader.hlsl">
+    <FxCompile Include="Shader\PostProcessVertexShader.hlsl">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+    <None Include="Shader\PostProcess.hlsli">
+      <Filter>Shader\PostProcess</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc">

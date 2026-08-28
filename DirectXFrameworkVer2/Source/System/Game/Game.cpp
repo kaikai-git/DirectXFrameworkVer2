@@ -197,6 +197,12 @@ void Game::Draw()
 
             scene->Draw(&renderer);
 
+            // シーン画像を加工してバックバッファへ描画
+            renderer.ApplyPostProcess();
+
+            // デバッグ表示を加工後の画面へ重ねる
+            renderer.BeginOverlayPass();
+
 
             //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
             DebugDraw::DrawDebug(&renderer);

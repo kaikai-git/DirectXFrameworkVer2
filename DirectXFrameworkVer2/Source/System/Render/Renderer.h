@@ -6,6 +6,7 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
+#include	<memory>
 
 //外部ライブラリ
 #pragma comment(lib,"directxtk.lib")
@@ -25,11 +26,14 @@ enum EBlendState
 	MAX_BLENDSTATE
 };
 
+
+class PostProcess;
+
 class Renderer
 {
 
 private:
-
+	std::unique_ptr<PostProcess> mPostProcess;
 	uint32_t width;
 	uint32_t height;
 
@@ -71,6 +75,9 @@ private:
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
 
 public:
+	Renderer();
+	~Renderer();
+
 	static HRESULT InitDevice();	// 全体開始時
 	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
 	// ウィンドウ単位
@@ -98,6 +105,10 @@ public:
     void SetProjectionMatrix(DirectX::SimpleMath::Matrix* ProjectionMatrix);
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
+
+	void ApplyPostProcess();
+
+	void BeginOverlayPass();
 
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
