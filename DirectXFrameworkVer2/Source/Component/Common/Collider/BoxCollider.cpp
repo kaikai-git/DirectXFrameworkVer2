@@ -3,6 +3,9 @@
 #include "GameObject.h"
 #include "Debugger.h"
 #include "DebugDraw.h"
+#include <algorithm>
+#include <cmath>
+
 
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
@@ -39,11 +42,131 @@ void BoxCollider::DrawDebug(Renderer* renderer)
         Vector3(0.0f, 1.0f, 0.0f));
 }
 
+bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
+{
+    outDistance = 0.0f;
+
+    if (!mOwner || ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+    {
+        return false;
+    }
+
+    Transform* transform = mOwner->GetComponent<Transform>();
+    if (!transform)
+    {
+        return false;
+    }
+
+    const Matrix& world = transform->GetWorldMatrix();
+    if (std::fabs(world.Determinant()) <= 0.000001f)
+    {
+        return false;
+    }
+
+    Vector3 worldDirection = ray.direction;
+    worldDirection.Normalize();
+
+    // レイの始点と終点をBoxのローカル空間へ変換する。
+    // これにより、Transformで回転・拡縮されたBoxも見た目どおりに判定できる。
+    const Matrix inverseWorld = world.Invert();
+    const Vector3 localRayOrigin = Vector3::Transform(ray.origin, inverseWorld);
+    const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
+    const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
+    const Vector3 localRayDirection = localRayEnd - localRayOrigin;
+
+    const Vector3 localHalf(
+        std::fabs(size.x) * 0.5f,
+        std::fabs(size.y) * 0.5f,
+        std::fabs(size.z) * 0.5f);
+    const Vector3 localMin = center - localHalf;
+    const Vector3 localMax = center + localHalf;
+
+    // tはレイ全体を0～1で表し、0が始点、1が指定距離の終点となる。
+    float tMin = 0.0f;
+    float tMax = 1.0f;
+
+    //レイとAABBの各方向のスラブが交差する区間を求める処理 短絡評価でXがfalseならそれ以降の処理はしない
+    const bool intersects =
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.x,
+            localRayDirection.x,
+            localMin.x,
+            localMax.x,
+            tMin,
+            tMax
+        ) &&
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.y,
+            localRayDirection.y,
+            localMin.y,
+            localMax.y,
+            tMin,
+            tMax
+        ) &&
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.z,
+            localRayDirection.z,
+            localMin.z,
+            localMax.z,
+            tMin,
+            tMax
+        );
+
+    if (!intersects)
+    {
+        return false;
+    }
+
+    outDistance = ray.distance * tMin;
+    return true;
+}
+
+
+bool BoxCollider::UpdateRayAABBIntersectionInterval(
+    float rayOrigin,
+    float rayDirection,
+    float slabMin,
+    float slabMax,
+    float& tMin,
+    float& tMax)
+{
+
+    // レイがこの軸方向へ進んでいる場合
+    if (std::fabs(rayDirection) > 0.000001f)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
+    {
+        // // スラブの最小面・最大面に到達するtを求める
+        float tx1 = (slabMin - rayOrigin) / rayDirection;
+        float tx2 = (slabMax - rayOrigin) / rayDirection;
+
+        const float tEnter = (std::min)(tx1, tx2);
+        const float tExit = (std::max)(tx1, tx2);
+
+        // X・Y・Zすべてに共通する区間変数へ更新
+        tMin = (std::max)(tMin, tEnter);
+        tMax = (std::min)(tMax, tExit);
+
+        // 共通区間が残っていれば交差可能
+        return tMin <= tMax;
+    }
+
+    // レイがこの軸に平行な場合、
+    // 開始位置がスラブ内ならこの軸では問題ない
+    else
+    {
+        // レイがX軸に平行 → origin.x が min/max の間に無い場合は外れ
+        return (rayOrigin >= slabMin && rayOrigin <= slabMax);
+    }
+}
+
+
 void BoxCollider::SetSize(float x, float y, float z)
 {
-    size.x = x;
-    size.y = y;
-    size.z = z;
+    size.x = std::fabs(x);
+    size.y = std::fabs(y);
+    size.z = std::fabs(z);
 }
 
 void BoxCollider::SetCenter(float x, float y, float z)
@@ -100,9 +223,10 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
     if (compJson.contains("Size"))
     {
         auto& sizeJson = compJson["Size"];
-        size.x = sizeJson.value("x", 1.0f);
-        size.y = sizeJson.value("y", 1.0f);
-        size.z = sizeJson.value("z", 1.0f);
+        SetSize(
+            sizeJson.value("x", 1.0f),
+            sizeJson.value("y", 1.0f),
+            sizeJson.value("z", 1.0f));
     }
     //コライダーセンター
     if (compJson.contains("Center"))

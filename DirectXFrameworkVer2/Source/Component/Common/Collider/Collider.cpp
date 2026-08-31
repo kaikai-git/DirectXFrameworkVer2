@@ -20,9 +20,6 @@ void Collider::Draw(Renderer* renderer)
 {
 }
 
-
-
-
 void Collider::LoadComponent(const nlohmann::json& compJson)
 {
 }
