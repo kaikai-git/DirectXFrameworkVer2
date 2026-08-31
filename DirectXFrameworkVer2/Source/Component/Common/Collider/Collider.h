@@ -20,7 +20,8 @@ public:
 	enum class ColliderShape
 	{
 		Box,
-		Sphere
+		Sphere,
+		Mesh
 	};
 	void Start()override;
 	void Update(float deltaTime)override;

@@ -2,6 +2,27 @@
 #include "Collider.h"
 #include <DebugDraw.h>
 
+namespace
+{
+    //owner自身と、その子孫オブジェクトを自己判定の対象から除外する。
+    bool IsOwnerOrDescendant(GameObject* object, GameObject* owner)
+    {
+        if (!object || !owner)
+        {
+            return false;
+        }
+
+        for (GameObject* current = object; current; current = current->GetParent())
+        {
+            if (current == owner)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
 
 
 Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMask adminLayerMask)
@@ -20,22 +41,31 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMas
         for (auto obj : scene->GetRawCurrentSceneGameObjects())
         {
             if (!obj)  {continue;}
-            if (obj == owner)continue;          //自分自身なら処理しない
+            if (IsOwnerOrDescendant(obj, owner))continue; //自分自身と子孫なら処理しない
             if (!obj->GetActive()) continue;     
 
             //レイヤーマスク判定
             LayerMask objBit = (1u << static_cast<uint32_t>(obj->GetLayer()));
             if ((adminLayerMask & objBit) == 0) continue;  
 
-            Collider* collider = obj->GetComponent<Collider>();
-            if (!collider || !collider->GetEnable()) continue;
-
-            float hitDistance = 0.0f;
-            if (collider->Raycast(ray, hitDistance) &&hitDistance >= 0.0f &&  hitDistance <= result.distance)
+            // 同じGameObjectに複数種類のColliderがある場合も、すべて判定する。
+            for (const auto& component : obj->components)
             {
-                result.isHit = true;
-                result.distance = hitDistance;
-                result.hitObject = obj;
+                Collider* collider = dynamic_cast<Collider*>(component.get());
+                if (!collider || !collider->GetEnable())
+                {
+                    continue;
+                }
+
+                float hitDistance = 0.0f;
+                if (collider->Raycast(ray, hitDistance) &&
+                    hitDistance >= 0.0f &&
+                    hitDistance <= result.distance)
+                {
+                    result.isHit = true;
+                    result.distance = hitDistance;
+                    result.hitObject = obj;
+                }
             }
         }
 
