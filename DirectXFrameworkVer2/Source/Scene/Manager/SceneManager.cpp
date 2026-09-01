@@ -25,6 +25,15 @@ SceneManager::~SceneManager()
 {
 }
 
+void SceneManager::Shutdown()
+{
+    //LightComponentやEnemyHearingのデストラクタが各管理システムへ
+    //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
+    currentSceneObj.reset();
+    windowManagers.clear();
+    hasPendingSceneChange = false;
+}
+
 /**
  * @brief シーン遷移依頼を行う
  *依頼のみでフレームの最後でシーンの解放する

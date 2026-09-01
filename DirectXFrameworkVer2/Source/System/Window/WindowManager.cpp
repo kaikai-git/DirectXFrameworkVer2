@@ -107,9 +107,14 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 
 	switch (uMsg)
 	{
+	case WM_CLOSE:
+		//閉じるボタンでは、まず対象のWin32ウィンドウを正式に破棄する。
+		DestroyWindow(hWnd);
+		return 0;
+
 	case WM_DESTROY:// ウィンドウ破棄のメッセージ
 		PostQuitMessage(0);// 「WM_QUIT」メッセージを送る　→　アプリ終了
-		break;
+		return 0;
 	default:
 		// 受け取ったメッセージに対してデフォルトの処理を実行、これがなかったらウィンドウ出てこない
 		return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -121,16 +126,16 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 
 void WindowManager::UninitWindow()
 {
-
-	//しなくてもいける？？
-
-	//// ウィンドウの登録を解除
-	// if (m_hInst != nullptr)
-	//{
-	//	UnregisterClass(ClassName, m_hInst);
-	//}
-
-	//m_hInst = nullptr;
-	//m_hWnd = nullptr;
+	//ウィンドウ固有のDirectXリソースを先に解放する。
 	renderer.UninitWindow();
+	mTargetCamera = nullptr;
+
+	//閉じるボタンで既に破棄済みの場合は、再度DestroyWindowしない。
+	if (m_hWnd && IsWindow(m_hWnd))
+	{
+		DestroyWindow(m_hWnd);
+	}
+
+	m_hWnd = nullptr;
+	m_hInst = nullptr;
 }

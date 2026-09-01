@@ -21,11 +21,7 @@ Debugger::Debugger() : isInitialized(false)
 
 Debugger::~Debugger()
 {
-    if (isInitialized) {
-        ImGui_ImplDX11_Shutdown();
-        ImGui_ImplWin32_Shutdown();
-        ImGui::DestroyContext();
-    }
+    Shutdown();
 }
 
 
@@ -54,6 +50,23 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
 
     activeWindow = hWnd;
     isInitialized = true;
+}
+
+void Debugger::Shutdown()
+{
+    if (!isInitialized)
+    {
+        return;
+    }
+
+    //DirectXのDeviceとContextが有効なうちにImGui側のGPUリソースを解放する。
+    ImGui_ImplDX11_Shutdown();
+    ImGui_ImplWin32_Shutdown();
+    ImGui::DestroyContext();
+
+    activeWindow = nullptr;
+    selectedObject = nullptr;
+    isInitialized = false;
 }
 
 /**

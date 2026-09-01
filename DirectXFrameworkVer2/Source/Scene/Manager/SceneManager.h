@@ -37,6 +37,7 @@ public:
 
 	void RequestChangeScene(const SCENE_NAME& newScene);	//シーン遷移を予約する
 	void ApplyPendingSceneChange();							//フレームの最後に予約したシーンに遷移する
+	void Shutdown();										//終了前に現在のシーンを明示的に破棄する
 
 
 	Scene* GetCurrentScene();	//現在のシーンを取得

@@ -3,6 +3,8 @@
 #include "Game.h"
 #include "Debugger.h"
 #include "GameLoop/Editor.h"
+#include "SceneManager.h"
+#include "ResourseManager.h"
 
 Application::Application()
 {
@@ -130,18 +132,23 @@ void Application::MainLoop()
 
 void Application::UninitApp()
 {
+    //Scene内コンポーネントを、参照先となる各シングルトンより先に破棄する。
+    SceneManager::GetInstance().Shutdown();
 
-    // ウィンドウの登録を解除
-   /* if (m_hInst != nullptr)
-    {
-        UnregisterClass(ClassName, m_hInst);
-    }
+    //RendererがDeviceを解放する前に、ImGuiのDirectXリソースを破棄する。
+    Debugger::GetInstance().Shutdown();
 
-    m_hInst = nullptr;
-    m_hWnd = nullptr;*/
+    //StaticMeshやTextureなどのキャッシュをDeviceより先に解放する。
+    ResourseManager::Clear();
+
     for (auto& w : windowManagers)
     {
-        w->UninitWindow();
+        if (w)
+        {
+            w->UninitWindow();
+        }
     }
+
     Renderer::UninitDevice();
+    windowManagers.clear();
 }

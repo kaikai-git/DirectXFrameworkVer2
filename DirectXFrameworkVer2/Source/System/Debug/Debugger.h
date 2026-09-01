@@ -27,6 +27,7 @@ public:
 
     // 初期化
     void Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context);
+    void Shutdown();	//ImGuiのWin32・DirectX11バックエンドとContextを安全に終了する
     void SetActiveWindow(HWND hWnd);
     HWND GetActiveWindow() const { return activeWindow; }
     bool IsActiveWindow(HWND hWnd) const { return activeWindow == hWnd; }
