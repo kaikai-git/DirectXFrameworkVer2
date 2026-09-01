@@ -71,7 +71,7 @@ void Editor::Draw()
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene())
         {
-            scene->Draw(&renderer);
+            scene->DrawWorld(&renderer);
         }
 
         Debugger::GetInstance().EndFrame();

@@ -195,7 +195,9 @@ void Game::Draw()
             renderer.SetLightData(lightBuffer);
            
 
-            scene->Draw(&renderer);
+            scene->DrawWorld(&renderer);
+            scene->DrawDebug(&renderer);
+            scene->DrawUI(&renderer);
 
             // シーン画像を加工してバックバッファへ描画
             renderer.ApplyPostProcess();

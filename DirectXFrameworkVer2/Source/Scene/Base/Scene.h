@@ -34,7 +34,10 @@ public:
 
 	virtual void Init(std::vector<WindowManager*>& windows);
 	void Update(float deltaTime);
-	void Draw(Renderer* renderer);
+	void DrawWorld(Renderer* renderer);
+	void DrawDebug(Renderer* renderer);
+	void DrawUI(Renderer* renderer);
+
 	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
 	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;

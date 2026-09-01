@@ -122,7 +122,7 @@ void Scene::Update(float deltaTime)
 }
 
 //todoレイヤー順に描画出来る仕組みも必要
-void Scene::Draw(Renderer* renderer)
+void Scene::DrawWorld(Renderer* renderer)
 {
 	//現在のオブジェクトをレイヤーごとに分ける
 	SeparateLayer();
@@ -136,6 +136,18 @@ void Scene::Draw(Renderer* renderer)
 		}
 	}
 
+	
+	
+}
+
+
+/**
+ * @brief デバッグ描画
+ *
+ * @param renderer
+ */
+void Scene::DrawDebug(Renderer* renderer)
+{
 	if (Debugger::GetInstance().isDebug)
 	{
 		//全3Dオブジェクトの後からデバッグ形状を重ねる
@@ -147,7 +159,16 @@ void Scene::Draw(Renderer* renderer)
 			}
 		}
 	}
-	
+}
+
+/**
+ * @brief UI描画
+ *
+ * @param renderer
+ */
+void Scene::DrawUI(Renderer* renderer)
+{
+
 }
 
 void Scene::SeparateLayer()

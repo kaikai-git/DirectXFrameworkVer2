@@ -490,9 +490,7 @@ void Debugger::ShowCurrentSceneName()
     ImGui::Begin("SceneList");
 
     SceneManager& sceneManager = SceneManager::GetInstance();
-    ImGui::Text(
-        "Current Scene: %s",
-        SceneNameToString(sceneManager.GetCurrentSceneName()));
+    ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
     ImGui::Separator();
 
     if (ImGui::Button("TestScene"))
