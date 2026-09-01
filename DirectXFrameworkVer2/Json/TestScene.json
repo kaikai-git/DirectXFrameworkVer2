@@ -54,15 +54,15 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 58.846920013427734,
-                        "y": 57.30046081542969,
-                        "z": 32.67829895019531
+                        "x": -4.001105308532715,
+                        "y": 20.047374725341797,
+                        "z": -13.54831314086914
                     },
                     "Rotation": {
-                        "w": 0.9623410701751709,
-                        "x": 0.15026623010635376,
-                        "y": 0.22382645308971405,
-                        "z": -0.03494972735643387
+                        "w": 0.9934899806976318,
+                        "x": 0.10222674906253815,
+                        "y": -0.050008587539196014,
+                        "z": 0.005145713686943054
                     },
                     "Scale": {
                         "x": 1.0,
@@ -153,7 +153,7 @@
                     "DrawCollider": true,
                     "Size": {
                         "x": 3.0999999046325684,
-                        "y": -2.799999952316284,
+                        "y": 2.799999952316284,
                         "z": 6.699999809265137
                     },
                     "Type": "BoxCollider"
@@ -181,9 +181,9 @@
                         "z": 55.7633056640625
                     },
                     "Rotation": {
-                        "w": 0.7195847034454346,
+                        "w": 0.7195848226547241,
                         "x": 0.0,
-                        "y": 0.694404661655426,
+                        "y": 0.6944045424461365,
                         "z": 0.0
                     },
                     "Scale": {
@@ -214,41 +214,6 @@
             "Name": "Player",
             "Tag": 0,
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
-        },
-        {
-            "Active": false,
-            "Components": [
-                {
-                    "DrawMesh": true,
-                    "ModelPass": "Shagekijyou",
-                    "TexPass": "Shagekijyou",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": -19.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Stage",
-            "Tag": 0,
-            "Uuid": "76b54c2a-17a57a36-29f697d8-cf9f9eaa"
         },
         {
             "Active": true,
@@ -876,6 +841,46 @@
             "Name": "LockerCameraPos",
             "Tag": 0,
             "Uuid": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DrawMesh": true,
+                    "ModelPass": "house",
+                    "TexPass": "house",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TEst",
+            "Tag": 0,
+            "Uuid": "65160618-449e4b1c-db09b656-6789ae51"
         }
     ]
 }

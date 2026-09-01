@@ -25,7 +25,6 @@ public :
 	void UpdateFootStepSE(float deltaTime);		//足音を鳴らす
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);
-	void DebugPlaySameSE();
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
@@ -59,8 +58,25 @@ private:
 	float squatStartHeight = 0.0f;		//しゃがみする前の高さ
 	float squatTargetHeight = 0.0f;		//しゃがみ後の目標の高さ
 
+	//移動時の当たり判定
+	bool mUseCollision = true;			//壁や固定オブジェクトとの衝突を考慮するか
+	float mCollisionRadius = 0.75f;		//プレイヤーを横方向へ膨らませる半径
+	float mCollisionHeight = 3.5f;		//プレイヤーの当たり判定の高さ
+	float mCollisionCenterOffsetY = -1.45f;	//Transform原点から当たり判定中心までの高さ
+	float mCollisionSkinWidth = 0.05f;	//壁へ完全に密着させないための隙間
+	bool mDrawCollisionRays = false;		//移動判定に使用するレイを表示するか
 
-	void EmitFootstep(float deltaTime);
+	//X・Z方向を分けて判定し、壁に沿って移動できる位置を求める
+	DirectX::SimpleMath::Vector3 ResolveCollision(
+		const DirectX::SimpleMath::Vector3& currentPosition,
+		const DirectX::SimpleMath::Vector3& displacement) const;
+
+	//身体の複数位置からレイを飛ばし、指定方向へ移動可能な距離を求める
+	float GetAllowedMoveDistance(
+		const DirectX::SimpleMath::Vector3& currentPosition,
+		const DirectX::SimpleMath::Vector3& direction,
+		float requestedDistance) const;
+
 };
 
 

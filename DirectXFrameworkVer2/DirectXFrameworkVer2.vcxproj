@@ -149,6 +149,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
@@ -257,6 +258,7 @@
   <ItemGroup>
     <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
+    <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="PlayerDetector.h" />
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h" />
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />

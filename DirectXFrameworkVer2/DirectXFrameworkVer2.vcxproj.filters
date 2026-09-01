@@ -446,6 +446,9 @@
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
+    <ClCompile Include="MeshCollider.cpp">
+      <Filter>Component\Common\Collider</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -805,6 +808,9 @@
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
+    <ClInclude Include="MeshCollider.h">
+      <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
@@ -834,13 +840,11 @@
     <FxCompile Include="Shader\PostProcessVertexShader.hlsl">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
+    <FxCompile Include="PostProcess.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
-    <None Include="Shader\PostProcess.hlsli">
-      <Filter>Shader\PostProcess</Filter>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc">
