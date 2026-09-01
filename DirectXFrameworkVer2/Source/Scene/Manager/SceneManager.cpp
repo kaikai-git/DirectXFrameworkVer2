@@ -2,6 +2,21 @@
 #include "TestScene.h"
 #include "TestScene2.h"
 
+const char* SceneNameToString(SCENE_NAME sceneName)
+{
+    switch (sceneName)
+    {
+    case TITLE:
+        return "Title";
+    case TEST:
+        return "TestScene";
+    case TEST2:
+        return "TestScene2";
+    default:
+        return "Unknown";
+    }
+}
+
 SceneManager::SceneManager()
 {
 

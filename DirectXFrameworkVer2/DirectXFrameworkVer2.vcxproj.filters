@@ -131,6 +131,12 @@
     <Filter Include="Shader\PostProcess">
       <UniqueIdentifier>{3e5293ee-74b9-4bb0-a518-9e1a27a987ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Item">
+      <UniqueIdentifier>{e1152ef9-e521-4bc9-872c-afa5a3f07756}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interact">
+      <UniqueIdentifier>{af26090a-d516-4e88-a03b-11f8c9b17fc9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
@@ -449,6 +455,7 @@
     <ClCompile Include="MeshCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
+    <ClCompile Include="TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -788,7 +795,6 @@
     <ClInclude Include="Source\AI\PatrolState.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="IInteracted.h" />
     <ClInclude Include="PlayerDetector.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
@@ -810,6 +816,10 @@
     </ClInclude>
     <ClInclude Include="MeshCollider.h">
       <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="IInteracted.h">
+      <Filter>Interact</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

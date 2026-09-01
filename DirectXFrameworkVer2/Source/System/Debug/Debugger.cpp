@@ -479,7 +479,6 @@ void Debugger::ShowInspector()
 
 void Debugger::ShowCurrentSceneName()
 {
-
     if (!isInitialized)
     {
         return;
@@ -488,17 +487,21 @@ void Debugger::ShowCurrentSceneName()
     // ImGui ウィンドウ
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(20, 10), ImGuiCond_FirstUseEver);
-    ImGui::Begin("ChangeSceneWindow");
+    ImGui::Begin("SceneList");
 
-    static char currentSceneName[20] = "";
-    ImGui::InputText("currentSceneName", currentSceneName, sizeof(currentSceneName));
+    SceneManager& sceneManager = SceneManager::GetInstance();
+    ImGui::Text(
+        "Current Scene: %s",
+        SceneNameToString(sceneManager.GetCurrentSceneName()));
+    ImGui::Separator();
+
     if (ImGui::Button("TestScene"))
     {
-       SceneManager::GetInstance().RequestChangeScene(TEST);
+       sceneManager.RequestChangeScene(TEST);
     }
     else if (ImGui::Button("TestScene2"))
     {
-        SceneManager::GetInstance().RequestChangeScene(TEST2);
+        sceneManager.RequestChangeScene(TEST2);
 
     }
  
