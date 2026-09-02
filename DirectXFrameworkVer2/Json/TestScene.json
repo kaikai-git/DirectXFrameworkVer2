@@ -16,13 +16,13 @@
                 {
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
-                        "x": 0.0,
+                        "x": -4.470348358154297e-07,
                         "y": 0.0,
-                        "z": 0.0
+                        "z": -9.5367431640625e-07
                     },
                     "Rotation": {
-                        "w": 0.9998695850372314,
-                        "x": 0.0161509457975626,
+                        "w": 0.9977783560752869,
+                        "x": -0.06662129610776901,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -39,6 +39,7 @@
             ],
             "Layer": 1,
             "Name": "Camera0",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "90cb6181-68389275-dcde4a59-1cbe22f0"
         },
@@ -77,6 +78,7 @@
             ],
             "Layer": 1,
             "Name": "Camera1",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "e7d44c-a67b9316-f0204c94-58f9573e"
         },
@@ -112,6 +114,7 @@
             ],
             "Layer": 1,
             "Name": "Child",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "2d88d08b-a9413b8e-88ce73e2-f39497fc"
         },
@@ -161,6 +164,7 @@
             ],
             "Layer": 1,
             "Name": "Parent2",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
         },
@@ -176,14 +180,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -38.113990783691406,
+                        "x": -4.703673362731934,
                         "y": 0.0,
-                        "z": 55.7633056640625
+                        "z": 23.314912796020508
                     },
                     "Rotation": {
-                        "w": 0.7195848226547241,
+                        "w": 0.07125121355056763,
                         "x": 0.0,
-                        "y": 0.6944045424461365,
+                        "y": 0.9974584579467773,
                         "z": 0.0
                     },
                     "Scale": {
@@ -194,10 +198,16 @@
                     "Type": "Transform"
                 },
                 {
+                    "CollisionCenterOffsetY": -1.4500000476837158,
+                    "CollisionHeight": 3.5,
+                    "CollisionRadius": 0.75,
+                    "CollisionSkinWidth": 0.05000000074505806,
                     "DashMoveSpeed": 40.0,
+                    "DrawCollisionRays": false,
                     "SquatDownHeight": 4.0,
                     "SquatMoveSpeed": 6.0,
                     "Type": "PlayerMover",
+                    "UseCollision": true,
                     "WalkMoveSpeed": 18.0
                 },
                 {
@@ -212,6 +222,7 @@
             ],
             "Layer": 1,
             "Name": "Player",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
         },
@@ -234,14 +245,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 29.789539337158203,
+                        "x": 56.03013229370117,
                         "y": -4.839875221252441,
-                        "z": 53.046478271484375
+                        "z": -30.43202018737793
                     },
                     "Rotation": {
-                        "w": 0.722757875919342,
+                        "w": 0.6590098142623901,
                         "x": -0.0,
-                        "y": -0.6911013126373291,
+                        "y": -0.7521343231201172,
                         "z": 0.0
                     },
                     "Scale": {
@@ -297,6 +308,7 @@
             ],
             "Layer": 1,
             "Name": "Enemy",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
         },
@@ -351,6 +363,7 @@
             ],
             "Layer": 1,
             "Name": "NavTest",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "1b469335-8d402349-fefc2e8b-952d4839"
         },
@@ -400,6 +413,7 @@
             ],
             "Layer": 1,
             "Name": "Obstacle",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "3ae0583e-221c7e4a-80a2233-40e03149"
         },
@@ -438,6 +452,7 @@
             ],
             "Layer": 1,
             "Name": "Camera2",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "34a183de-9d38b4bc-3b8385b5-bbafba72"
         },
@@ -473,6 +488,7 @@
             ],
             "Layer": 1,
             "Name": "PlayerMarkerCollider",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "28fee0da-3498d3d9-afacc196-2131606d"
         },
@@ -516,6 +532,7 @@
             ],
             "Layer": 1,
             "Name": "HeadMarker",
+            "Space": 0,
             "Tag": 3,
             "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
         },
@@ -559,6 +576,7 @@
             ],
             "Layer": 1,
             "Name": "LeftMarker",
+            "Space": 0,
             "Tag": 3,
             "Uuid": "ff8f1cf4-0ca0-4637-b049-af2f61ccd99b"
         },
@@ -602,6 +620,7 @@
             ],
             "Layer": 1,
             "Name": "RightMarker",
+            "Space": 0,
             "Tag": 3,
             "Uuid": "6655d9dc-467e-4d32-b755-7c8aa0170a15"
         },
@@ -645,6 +664,7 @@
             ],
             "Layer": 1,
             "Name": "BottomMarker",
+            "Space": 0,
             "Tag": 3,
             "Uuid": "4fc52a9c-40bd-4152-866e-c049e2c700d4"
         },
@@ -688,6 +708,7 @@
             ],
             "Layer": 1,
             "Name": "Light",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "b8dbe2c0-bedb3ab8-2aa90555-c639c2d7"
         },
@@ -717,6 +738,7 @@
             ],
             "Layer": 1,
             "Name": "Locker",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "ac44be10-adc21048-c89c40c7-af3aed4"
         },
@@ -752,6 +774,7 @@
             ],
             "Layer": 1,
             "Name": "LockerBody",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "2ca118f-d9b8f45e-183cdb4e-c8dc036b"
         },
@@ -810,6 +833,7 @@
             ],
             "Layer": 4,
             "Name": "LockerDoor",
+            "Space": 0,
             "Tag": 4,
             "Uuid": "ac49e3f9-8f47a3dc-d1a15b47-bc4d9ab"
         },
@@ -839,6 +863,7 @@
             ],
             "Layer": 1,
             "Name": "LockerCameraPos",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1"
         },
@@ -879,8 +904,34 @@
             ],
             "Layer": 1,
             "Name": "TEst",
+            "Space": 0,
             "Tag": 0,
             "Uuid": "65160618-449e4b1c-db09b656-6789ae51"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "Type": "RectTransform"
+                }
+            ],
+            "Layer": 3,
+            "Name": "UITest",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "d6e33b60-53e4db44-616703ee-44f7bf45"
         }
     ]
 }

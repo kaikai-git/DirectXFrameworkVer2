@@ -130,6 +130,12 @@ void Scene::DrawWorld(Renderer* renderer)
 	//通常3Dオブジェクトを先に描画
 	for (auto& targetLayer : layerGameObjects)
 	{
+		//UIレイヤーは後で描画するためスキップ
+		if (targetLayer.first == Layer::UI)
+		{
+			continue;
+		}
+
 		for (auto& layerGameObject : targetLayer.second)
 		{
 			layerGameObject->Draw(renderer);
@@ -162,13 +168,24 @@ void Scene::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief UI描画
+ * @brief UI描画レイヤーでわけるのは良くないかも
  *
  * @param renderer
  */
 void Scene::DrawUI(Renderer* renderer)
 {
+	SeparateLayer();
 
+	const auto uiLayer = layerGameObjects.find(Layer::UI);
+	if (uiLayer == layerGameObjects.end())
+	{
+		return;
+	}
+
+	for (GameObject* gameObject : uiLayer->second)
+	{
+		gameObject->DrawUIComponents(renderer);
+	}
 }
 
 void Scene::SeparateLayer()
@@ -231,7 +248,27 @@ void Scene::LoadSceneObj()
 		for (const auto& objData : sceneJson["Objects"]) 
 		{
 			std::string name = objData.value("Name", "NewObject");
-			GameObject* newObj = GameObject::Instantiate(name);
+
+			//Spaceを持たない既存データはUIレイヤーから判定する。
+			int defaultSpace = static_cast<int>(GameObjectSpace::World);
+
+			//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GAME_OBJECTを使用
+			const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
+
+			//れいやーがUIの場合はSpaceをUIに設定
+			if (savedLayer == static_cast<int>(Layer::UI))
+			{
+				defaultSpace = static_cast<int>(GameObjectSpace::UI);
+			}
+
+			const int savedSpace = objData.value("Space", defaultSpace);
+			GameObjectSpace space = GameObjectSpace::World;
+			if (savedSpace == static_cast<int>(GameObjectSpace::UI))
+			{
+				space = GameObjectSpace::UI;
+			}
+
+			GameObject* newObj = GameObject::Instantiate(name, space);
 
 			newObj->LoadGameObject(objData);
 		}

@@ -32,6 +32,7 @@ public:
 	virtual void Start();
 	virtual void Update(float deltaTime);
 	virtual void Draw(Renderer* renderer);
+	virtual void DrawUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);
 	virtual void DebugComponent();
 
