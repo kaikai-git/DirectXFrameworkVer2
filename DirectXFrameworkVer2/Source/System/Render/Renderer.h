@@ -27,6 +27,14 @@ enum EBlendState
 };
 
 
+enum class DepthState
+{
+	ReadWrite,	//前後関係を判定し、描画したピクセルの深度値も書き込む(通常の3Dオブジェクトに使用)
+	ReadOnly,	//前後関係を判定、新しい深度値は書き込まない(敵の視野範囲やレイなど、壁との前後関係を維持したいデバッグ描画用)
+	Disabled,	//深度による前後関係を判定せず、深度値も書き込まない 描画順だけで前後関係決定(UIやポストプロセスに使用)
+	MAX
+};
+
 class PostProcess;
 
 class Renderer
@@ -58,9 +66,7 @@ private:
 	ID3D11Buffer* m_pViewBuffer;					//ビュー行列のバッファ
 	ID3D11Buffer* m_pProjectionBuffer;				//プロジェクション行列のバッファ
 
-	static ID3D11DepthStencilState* m_pDepthStateEnable;	// 深度テスト有効
-	static ID3D11DepthStencilState* m_pDepthStateDisable;	// 深度テスト無効　UIとかに使えるんかな？
-
+	static ID3D11DepthStencilState* m_pDepthStates[static_cast<int>(DepthState::MAX)];	//デプスステンシルステート
 
 	static ID3D11BlendState* m_pBlendState[MAX_BLENDSTATE]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
 	static ID3D11BlendState* m_pBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
@@ -93,7 +99,6 @@ public:
 	HRESULT ResizeWindow(int width, int height);
 
 
-	static void SetDepthEnable(bool Enable);
 	static void SetATCEnable(bool Enable);
 
 
@@ -109,13 +114,15 @@ public:
 	void ApplyPostProcess();
 	void DrawPostProcessDebugWindow();
 
-	void BeginOverlayPass();
+	void BeginOverlayPass();			//デバッグ描画用にパス切り替え
+	void BeginUIPass();					//UI描画用にパス切り替え
 
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
 	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
+	static void SetDepthState(DepthState state);
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
 	static HRESULT CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName);
 

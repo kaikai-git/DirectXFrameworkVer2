@@ -14,8 +14,6 @@ ID3D11Device* Renderer::m_pDevice{};
 // コンテキスト＝描画関連を司る機能
 ID3D11DeviceContext* Renderer::m_pDeviceContext{};
 // デプスステンシルステート
-ID3D11DepthStencilState* Renderer::m_pDepthStateEnable{};
-ID3D11DepthStencilState* Renderer::m_pDepthStateDisable{};
 
 ID3D11BlendState* Renderer::m_pBlendState[MAX_BLENDSTATE]; // ブレンドステート配列
 ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
@@ -24,7 +22,7 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
-
+ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
 
 //--------------------------------------------------------------------------------------
 //全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
@@ -102,24 +100,31 @@ HRESULT Renderer::InitDevice()
 	SetBlendState(BS_ALPHABLEND);
 
 	// デプスステンシルステート設定
-	D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
-	depthStencilDesc.DepthEnable = TRUE;							//DepthEnable 深度テストを有効にする設定 深度テスト:描画するピクセルが既に描かれている物体より手前にあるか、奥にあるかを判定
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;	//DepthWriteMask 描画したピクセルの深度値を、深度バッファへ書き込むかを設定 今回は書き込む
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
-	depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
+	{
+		//ReadWriteの場合、深度テストを有効にし、描画したピクセルの深度値も書き込む
+		D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
+		depthStencilDesc.DepthEnable = TRUE;							//DepthEnable 深度テストを有効にする設定 深度テスト:描画するピクセルが既に描かれている物体より手前にあるか、奥にあるかを判定
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;	//DepthWriteMask 描画したピクセルの深度値を、深度バッファへ書き込むかを設定 今回は書き込む
+		depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
+		depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
 
-	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateEnable); //深度有効ステート
-	if (FAILED(hr)) return hr;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadWrite)]); 
+		if (FAILED(hr)) return hr;
 
-	// デバッグ表示やUI向け。既存の3D形状に隠されず、
-	// 後続描画の深度判定にも影響を残さない。
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateDisable); //深度無効ステート
-	if (FAILED(hr)) return hr;
+		//ReadOnlyの場合、深度テストを有効にするが、描画したピクセルの深度値は書き込まない
+		depthStencilDesc.DepthEnable = TRUE;
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadOnly)]); 
+		if (FAILED(hr)) return hr;
 
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);		//
-
+		//Disabledの場合、深度テストを無効にする。
+		// デバッグ表示やUI向け。既存の3D形状に隠されず、後続描画の深度判定にも影響を残さない。
+		depthStencilDesc.DepthEnable = FALSE;
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::Disabled)]);
+		if (FAILED(hr)) return hr;
+	}
+	
 	// サンプラーステート設定
 	D3D11_SAMPLER_DESC smpDesc{};
 	smpDesc.Filter = D3D11_FILTER_ANISOTROPIC;
@@ -369,8 +374,10 @@ void Renderer::UninitDevice()
 
 	}
 
-	SAFE_RELEASE(m_pDepthStateEnable);
-	SAFE_RELEASE(m_pDepthStateDisable);
+	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
+	{
+		SAFE_RELEASE(m_pDepthStates[i]);
+	}
 	for (int i = 0; i < MAX_BLENDSTATE; i++)
 	{
 		SAFE_RELEASE(m_pBlendState[i]);
@@ -413,7 +420,9 @@ void Renderer::DrawStart()
 	//描画先のキャンパスと使用する深度バッファを指定する
 	m_pDeviceContext->OMSetRenderTargets(1, &m_pSceneRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
 	// 3D描画の前後関係を深度バッファで判定する
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);
+	SetDepthState(DepthState::ReadWrite);
+
+
 	//描画先キャンパスを塗りつぶし
 	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
@@ -432,19 +441,18 @@ void Renderer::DrawEnd()
 
 //=============================================================================
 // 深度書き込みの切り替え
-// Enable=true  : 深度テスト有効、深度バッファへ書き込む
-// Enable=false : 深度テスト無効、深度バッファへも書き込まない
+
 //=============================================================================
-void Renderer::SetDepthEnable(bool Enable)
+void Renderer::SetDepthState(DepthState state)
 {
 	if (!m_pDeviceContext)
 	{
 		return;
 	}
 
-	m_pDeviceContext->OMSetDepthStencilState(
-		Enable ? m_pDepthStateEnable : m_pDepthStateDisable,
-		0);
+	const int index = static_cast<int>(state);
+
+	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStates[index],0);
 }
 
 //--------------------------------------------------------------------------------------
@@ -754,7 +762,7 @@ void Renderer::ApplyPostProcess()
 		&m_pBackBufferRenderTargetView,
 		nullptr);
 
-	SetDepthEnable(false);
+	SetDepthState(DepthState::Disabled);
 	SetBlendState(BS_NONE);
 
 	// PostProcessのShader、頂点バッファを設定して描画
@@ -780,6 +788,16 @@ void Renderer::BeginOverlayPass()
 		&m_pBackBufferRenderTargetView,
 		m_pDepthStencilView);
 
-	SetDepthEnable(true);
+	SetDepthState(DepthState::ReadOnly);
 	SetBlendState(BS_ALPHABLEND);
+}
+
+/**
+ * @brief デバッグ描画用に描画先を戻す
+ *
+ */
+void Renderer::BeginUIPass()
+{
+	SetDepthState(DepthState::Disabled);
+
 }

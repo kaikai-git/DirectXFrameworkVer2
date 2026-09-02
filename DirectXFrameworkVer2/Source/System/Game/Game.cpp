@@ -195,9 +195,13 @@ void Game::Draw()
             renderer.SetLightData(lightBuffer);
            
 
-            scene->DrawWorld(&renderer);
-            scene->DrawDebug(&renderer);
-            scene->DrawUI(&renderer);
+           //3Dオブジェクト描画
+            {
+
+                scene->DrawWorld(&renderer);
+                scene->DrawDebug(&renderer);    //コンポーネントのデバッグ描画
+            }
+           
 
             // シーン画像を加工してバックバッファへ描画
             renderer.ApplyPostProcess();
@@ -205,9 +209,16 @@ void Game::Draw()
             // デバッグ表示を加工後の画面へ重ねる
             renderer.BeginOverlayPass();
 
-
             //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
             DebugDraw::DrawDebug(&renderer);
+
+            //UI描画
+            {
+                renderer.BeginUIPass();
+                scene->DrawUI(&renderer);
+            }
+            
+
         }
 
         if (drawDebugger)

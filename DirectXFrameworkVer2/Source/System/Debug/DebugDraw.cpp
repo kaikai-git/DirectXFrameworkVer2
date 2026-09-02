@@ -164,7 +164,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		lineIndexBuffer.Create(lineIndices);
 
 		Renderer::SetBlendState(BS_ALPHABLEND);
-		Renderer::SetDepthEnable(false);
+		//Renderer::SetDepthEnable(false);
 		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		fillVertexBuffer.SetGPU();
 		fillIndexBuffer.SetGPU();
