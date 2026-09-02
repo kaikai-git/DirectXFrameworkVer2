@@ -352,6 +352,7 @@
     <ClInclude Include="Source\GameObject\Base\GameObject.h" />
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h" />
     <ClInclude Include="Source\GameObject\Layer.h" />
+    <ClInclude Include="Source\GameObject\GameObjectSpace.h" />
     <ClInclude Include="Source\System\Meta\main.h" />
     <ClInclude Include="Source\System\Mesh\Model\Material.h" />
     <ClInclude Include="Source\System\Mesh\Model\Mesh.h" />

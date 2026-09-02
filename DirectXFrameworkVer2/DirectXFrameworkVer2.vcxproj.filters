@@ -644,6 +644,9 @@
     <ClInclude Include="Source\GameObject\Layer.h">
       <Filter>GameObject</Filter>
     </ClInclude>
+    <ClInclude Include="Source\GameObject\GameObjectSpace.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\ComponentFactory.h">
       <Filter>Component</Filter>
     </ClInclude>
