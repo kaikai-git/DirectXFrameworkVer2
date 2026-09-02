@@ -250,6 +250,7 @@
     <ClCompile Include="Source\Scene\TestScene2.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
+    <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp" />
     <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp" />
     <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
@@ -374,6 +375,7 @@
     <ClInclude Include="Source\Scene\TestScene2.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
+    <ClInclude Include="Source\Component\UI\RectTransform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
     <ClInclude Include="Source\System\Sound\XAudio2Backend.h" />

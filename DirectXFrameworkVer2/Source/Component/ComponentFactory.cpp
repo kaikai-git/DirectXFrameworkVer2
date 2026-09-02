@@ -25,6 +25,7 @@
 #include "PlayerDetector.h"
 #include "Player/PlayerHealth.h"
 #include "Enemy/EnemyAttack.h"
+#include "UI/RectTransform.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -56,6 +57,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
     { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
     { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
-    { "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
+	{ "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
+	{ "RectTransform", [](GameObject* g) { return (Component*)g->AddComponent<RectTransform>(); } },
 
  };
