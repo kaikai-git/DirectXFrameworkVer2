@@ -3,6 +3,7 @@
 #include "ComponentFactory.h"
 #include <random>
 #include "Transform.h"
+#include "UI/RectTransform.h"
 
 
 /// <summary>
@@ -21,10 +22,20 @@ static std::string GenerateUUID()
 }
 
 
-GameObject::GameObject()
+GameObject::GameObject(GameObjectSpace space) : mSpace(space)
 {
 	uuid = GenerateUUID();
-	AddComponent<Transform>();
+
+	//GmaeOvjectの空間によってTransformかRectTransformを追加する
+	if (mSpace == GameObjectSpace::UI)
+	{
+		layer = Layer::UI;
+		AddComponent<RectTransform>();
+	}
+	else
+	{
+		AddComponent<Transform>();
+	}
 }
 
 
@@ -35,8 +46,8 @@ bool GameObject::RemoveComponent(Component* component)
 		return false;
 	}
 
-	//TransformはすべてのGameObjectに必要なため削除させない
-	if (dynamic_cast<Transform*>(component))
+	//空間を表すコンポーネントはGameObjectに必要なため削除させない
+	if (dynamic_cast<Transform*>(component) || dynamic_cast<RectTransform*>(component))
 	{
 		return false;
 	}
@@ -143,6 +154,19 @@ void GameObject::DrawComponents(Renderer* renderer)
 	for (auto& comp : components)
 	{
 		comp->Draw(renderer);
+	}
+}
+
+void GameObject::DrawUIComponents(Renderer* renderer)
+{
+	if (!GetActive())return;
+
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable())
+		{
+			comp->DrawUI(renderer);
+		}
 	}
 }
 
@@ -317,6 +341,7 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
 	objJson["Tag"]	 = static_cast<int>(tag);
 	objJson["Uuid"] = static_cast<std::string>(uuid);
+	objJson["Space"] = static_cast<int>(mSpace);
 
 	//コンポーネントの保存
 	for (const auto& comp : components) 

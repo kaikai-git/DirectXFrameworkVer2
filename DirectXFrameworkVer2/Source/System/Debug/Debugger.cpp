@@ -14,6 +14,7 @@
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
+#include "UI/RectTransform.h"
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -434,16 +435,18 @@ void Debugger::ShowInspector()
 
         ImGui::PushID(component.get());
 
-        const bool isTransform = dynamic_cast<Transform*>(component.get()) != nullptr;
+        const bool isSpatialComponent =
+            dynamic_cast<Transform*>(component.get()) != nullptr ||
+            dynamic_cast<RectTransform*>(component.get()) != nullptr;
         bool keepComponent = true;  //そのコンポーネントを残すかどうか、最初は削除されないのでtrue
 
         bool isOpen;
 
-        if (isTransform)
+        if (isSpatialComponent)
         {
             isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
         }
-        //Transform以外なら閉じるための「×」を表示
+        //Transform系以外なら閉じるための「×」を表示
         else
         {
             isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
@@ -519,14 +522,47 @@ void Debugger::ShowCurrentSceneName()
     ImGui::End();
 }
 
+//GUI上からゲームオブジェクトを生成する
 void Debugger::GenerateGameObject()
 {
 
     static char genObjName[64] = "";
+    static GameObjectSpace selectedSpace = GameObjectSpace::World;
+
+    if (ImGui::BeginCombo(
+        "Object Type",
+        GameObjectSpaceToString(selectedSpace)))
+    {
+        for (int index = 0;
+            index < static_cast<int>(GameObjectSpace::MAX);
+            ++index)
+        {
+            const GameObjectSpace space =
+                static_cast<GameObjectSpace>(index);
+            const bool isSelected = selectedSpace == space;
+
+            if (ImGui::Selectable(
+                GameObjectSpaceToString(space),
+                isSelected))
+            {
+                selectedSpace = space;
+            }
+
+            if (isSelected)
+            {
+                ImGui::SetItemDefaultFocus();
+            }
+        }
+
+        ImGui::EndCombo();
+    }
+
     ImGui::InputText("createName", genObjName, sizeof(genObjName));
     if (ImGui::Button("Generate"))
     {
-        GameObject::Instantiate(genObjName);
+        GameObject::Instantiate(genObjName, selectedSpace);
+
+        genObjName[0] = '\0';
     }
 }
 
