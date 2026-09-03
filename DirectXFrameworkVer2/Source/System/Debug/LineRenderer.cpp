@@ -1,10 +1,10 @@
 ﻿#include "LineRenderer.h"
 #include <iostream>
 
-std::vector<VERTEX_3D> LineRenderer::s_Vertices;
+std::vector<Vertex3D> LineRenderer::s_Vertices;
 std::vector<unsigned int> LineRenderer::s_Indices;
 IndexBuffer LineRenderer::s_IndexBuffer;
-VertexBuffer<VERTEX_3D> LineRenderer::s_VertexBuffer;
+VertexBuffer<Vertex3D> LineRenderer::s_VertexBuffer;
 Shader LineRenderer::s_Shader;
 bool LineRenderer::s_IsInitialized = false;
 

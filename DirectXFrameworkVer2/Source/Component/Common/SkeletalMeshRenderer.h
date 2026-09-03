@@ -61,9 +61,9 @@ private:
 
 	std::shared_ptr<SkeletalMesh> mesh;
 	SkeletalMesh::AnimationClip animation;
-	std::vector<VERTEX_3D> skinnedVertices;
+	std::vector<Vertex3D> skinnedVertices;
 
-	VertexBuffer<VERTEX_3D> vertexBuffer;
+	VertexBuffer<Vertex3D> vertexBuffer;
 	IndexBuffer indexBuffer;
 	std::vector<std::unique_ptr<Material>> materials;
 	std::vector<SUBSET> subsets;

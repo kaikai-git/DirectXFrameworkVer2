@@ -98,7 +98,7 @@ bool NavigationSystem::CollectGeometry(
 
         // StaticMeshの描画用頂点から位置情報だけを取り出し、
         // ワールド座標へ変換してRecast用配列に格納する
-        for (const VERTEX_3D& vertex : vertices)
+        for (const Vertex3D& vertex : vertices)
         {
             //モデル内のローカル座標の頂点を、ワールド座標に変換
             const DirectX::SimpleMath::Vector3 worldPosition =

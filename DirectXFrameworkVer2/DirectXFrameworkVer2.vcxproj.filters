@@ -468,7 +468,7 @@
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
     <ClCompile Include="TitleScene.cpp" />
-    <ClCompile Include="Image.cpp">
+    <ClCompile Include="Source\Component\UI\Image.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
   </ItemGroup>
@@ -519,6 +519,9 @@
       <Filter>System\Platform</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\Renderer.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\VertexTypes.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Base\Scene.h">
@@ -842,10 +845,10 @@
     <ClInclude Include="IInteracted.h">
       <Filter>Interact</Filter>
     </ClInclude>
-    <ClInclude Include="Image.h">
+    <ClInclude Include="Source\Component\UI\Image.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Shader\UIDefine.h">
+    <ClInclude Include="Source\System\Render\UI\UIDefine.h">
       <Filter>System\Render\UI</Filter>
     </ClInclude>
   </ItemGroup>

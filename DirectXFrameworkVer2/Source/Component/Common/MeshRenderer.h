@@ -22,7 +22,7 @@ private:
    
    //描画の貯めの情報（メッシュに関わる情報）
    IndexBuffer             mIndexBuffer;     //インデックスバッファ
-   VertexBuffer<VERTEX_3D> mVertexBuffer;
+   VertexBuffer<Vertex3D> mVertexBuffer;
    int                     mIndexNum = 0;    //インデックス数
 
    //描画の貯めの情報（見た目に関わる部分）

@@ -26,6 +26,7 @@
 #include "Player/PlayerHealth.h"
 #include "Enemy/EnemyAttack.h"
 #include "UI/RectTransform.h"
+#include "UI/Image.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -59,5 +60,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
 	{ "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
 	{ "RectTransform", [](GameObject* g) { return (Component*)g->AddComponent<RectTransform>(); } },
+	{ "Image", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Image>()); } },
 
  };

@@ -2,14 +2,7 @@
 #include <vector>
 #include <SimpleMath.h>
 #include <string>
-//3Dの頂点データ
-struct VERTEX_3D
-{
-	DirectX::SimpleMath::Vector3 position;
-	DirectX::SimpleMath::Vector3 normal;
-	DirectX::SimpleMath::Color color;
-	DirectX::SimpleMath::Vector2 uv;
-};
+#include "VertexTypes.h"
 
 //サブセット
 struct SUBSET
@@ -38,12 +31,12 @@ struct MATERIAL
 class Mesh
 {
 protected:
-	std::vector<VERTEX_3D>	mVertices;	//頂点座標群
+	std::vector<Vertex3D>	mVertices;	//頂点座標群
 	std::vector<unsigned int> mIndices;	//インデックスデータ群
 
 public:
 	//頂点データ取得 戻り値も変数も変更できない
-	const std::vector<VERTEX_3D>& GetVertices()const
+	const std::vector<Vertex3D>& GetVertices()const
 	{
 		return mVertices;
 	}

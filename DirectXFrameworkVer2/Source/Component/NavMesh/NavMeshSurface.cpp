@@ -241,7 +241,7 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
 
     for (size_t i = 0; i < vertexCount; ++i)
     {
-        VERTEX_3D vertex{};
+        Vertex3D vertex{};
 
         vertex.position = DirectX::SimpleMath::Vector3(
             vertices[i * 3 + 0],
@@ -292,7 +292,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
 
     for (size_t i = 0; i < vertexCount; ++i)
     {
-        VERTEX_3D vertex{};
+        Vertex3D vertex{};
 
         vertex.position =
             DirectX::SimpleMath::Vector3(

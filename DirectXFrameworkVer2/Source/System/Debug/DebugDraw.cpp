@@ -92,8 +92,8 @@ void DebugDraw::DrawCone(Renderer* renderer)
 			DirectX::XMConvertToRadians(cone.angleDegrees * 0.5f);
 		const float radius = std::tan(halfAngleRadians) * cone.length;
 
-		std::vector<VERTEX_3D> fillVertices;
-		std::vector<VERTEX_3D> lineVertices;
+		std::vector<Vertex3D> fillVertices;
+		std::vector<Vertex3D> lineVertices;
 		std::vector<unsigned int> fillIndices;
 		std::vector<unsigned int> lineIndices;
 		fillVertices.reserve(segmentCount + 2);
@@ -101,13 +101,13 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 		auto addVertex = [&](const DirectX::SimpleMath::Vector3& position)
 		{
-			VERTEX_3D fillVertex{};
+			Vertex3D fillVertex{};
 			fillVertex.position = position;
 			fillVertex.color = DirectX::SimpleMath::Color(
 				cone.color.x, cone.color.y, cone.color.z, cone.alpha);
 			fillVertices.emplace_back(fillVertex);
 
-			VERTEX_3D lineVertex{};
+			Vertex3D lineVertex{};
 			lineVertex.position = position;
 			lineVertex.color = DirectX::SimpleMath::Color(
 				cone.color.x, cone.color.y, cone.color.z, 1.0f);
@@ -154,9 +154,9 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		 DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::CreateWorld(cone.origin, forward, up);
 		renderer->SetWorldMatrix(&world);
 
-		VertexBuffer<VERTEX_3D> fillVertexBuffer;
+		VertexBuffer<Vertex3D> fillVertexBuffer;
 		IndexBuffer fillIndexBuffer;
-		VertexBuffer<VERTEX_3D> lineVertexBuffer;
+		VertexBuffer<Vertex3D> lineVertexBuffer;
 		IndexBuffer lineIndexBuffer;
 		fillVertexBuffer.Create(fillVertices);
 		fillIndexBuffer.Create(fillIndices);

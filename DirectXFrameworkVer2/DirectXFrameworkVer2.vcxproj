@@ -149,7 +149,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="GameObjectReference.cpp" />
-    <ClCompile Include="Image.cpp" />
+    <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
@@ -261,10 +261,10 @@
   <ItemGroup>
     <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
-    <ClInclude Include="Image.h" />
+    <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="PlayerDetector.h" />
-    <ClInclude Include="Shader\UIDefine.h" />
+    <ClInclude Include="Source\System\Render\UI\UIDefine.h" />
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h" />
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
     <ClInclude Include="Source\AI\AlertState.h" />
@@ -362,6 +362,7 @@
     <ClInclude Include="Source\Component\Common\MeshRenderer.h" />
     <ClInclude Include="Source\System\Platform\PlatformWindows.h" />
     <ClInclude Include="Source\System\Render\Renderer.h" />
+    <ClInclude Include="Source\System\Render\VertexTypes.h" />
     <ClInclude Include="Source\System\Image\ResourseManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />

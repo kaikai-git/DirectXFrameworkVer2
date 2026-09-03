@@ -22,7 +22,7 @@ public:
 	 */
 	struct SkinnedVertex
 	{
-		VERTEX_3D bindVertex{};										///< バインドポーズ時の頂点情報
+		Vertex3D bindVertex{};										///< バインドポーズ時の頂点情報
 		std::array<unsigned int, MaxBoneInfluences> boneIndices{};	///< 影響を与えるボーン番号
 		std::array<float, MaxBoneInfluences> boneWeights{};			///< 各ボーンの影響度
 	};
@@ -85,7 +85,7 @@ public:
 	void BuildSkinnedVertices(
 		const AnimationClip* clip,
 		float timeSeconds,
-		std::vector<VERTEX_3D>& output
+		std::vector<Vertex3D>& output
 	) const;
 
 	/** @return サブメッシュ情報 */
