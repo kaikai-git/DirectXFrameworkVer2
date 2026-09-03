@@ -4,10 +4,12 @@
 #include <iostream>
 #include "Scene.h"
 #include "Debugger.h"
+#include <algorithm>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
  bool WindowManager::isOnec = false;
+ std::vector<WindowManager*> WindowManager::sWindows;
 
 bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 {
@@ -90,12 +92,31 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	// ウィンドウにフォーカスを設定
 	SetFocus(m_hWnd);
 
-
 	//描画初期化
 	renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd);
+
+	if (std::find(sWindows.begin(), sWindows.end(), this) == sWindows.end())
+	{
+		sWindows.push_back(this);
+	}
 	
 	
 	return true;
+}
+
+//フォーカス中のウィンドウを取得して、sWindowsの中から一致するものを探す
+WindowManager* WindowManager::GetFocusedWindow()
+{
+	const HWND foregroundWindow = ::GetForegroundWindow();
+	for (WindowManager* window : sWindows)
+	{
+		if (window && window->GetWindowHandle() == foregroundWindow)
+		{
+			return window;
+		}
+	}
+
+	return nullptr;
 }
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -126,6 +147,10 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 
 void WindowManager::UninitWindow()
 {
+	sWindows.erase(
+		std::remove(sWindows.begin(), sWindows.end(), this),
+		sWindows.end());
+
 	//ウィンドウ固有のDirectXリソースを先に解放する。
 	renderer.UninitWindow();
 	mTargetCamera = nullptr;

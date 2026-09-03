@@ -3,6 +3,7 @@
 
 #include <cstdint>  //uint32_tを使用
 #include <string>
+#include <vector>
 #include "Renderer.h"
 #include "CameraComponent.h"
 
@@ -29,6 +30,7 @@ class WindowManager
 {
 private:
     static bool isOnec;// = false;
+     static std::vector<WindowManager*> sWindows;   //現在作成されているすべてのWindowManagerを記録する共有リスト
      HINSTANCE m_hInst;   // インスタンスハンドル
      HWND m_hWnd;         // ウィンドウハンドル
      Renderer renderer;
@@ -47,5 +49,6 @@ public:
     std::string GetWindowName()const { return windowDesc.title; }
     void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
     CameraComponent* GetTargetCamera() const { return mTargetCamera; }
+    static WindowManager* GetFocusedWindow();
 
 };

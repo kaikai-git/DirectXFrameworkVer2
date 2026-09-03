@@ -31,14 +31,11 @@ void Game::Update()
 {
     // フォーカスされているエンジンウィンドウの種類を入力先として使う。
     // ImGuiの分離ウィンドウなどがフォーカス中の場合は直前の種類を維持する。
-    const HWND foregroundWindow = GetForegroundWindow();
-    for (WindowManager* window : windowManagers)
+    WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
+
+    if (focusedWindow)
     {
-        if (window && window->GetWindowHandle() == foregroundWindow)
-        {
-            activeInputWindow = window;
-            break;
-        }
+        activeInputWindow = focusedWindow;
     }
 
     if (!activeInputWindow && !windowManagers.empty())
