@@ -35,6 +35,7 @@ enum class DepthState
 	MAX
 };
 
+
 class PostProcess;
 
 class Renderer
@@ -65,6 +66,7 @@ private:
 	ID3D11Buffer* m_pWorldBuffer;					//ワールド行列のバッファ
 	ID3D11Buffer* m_pViewBuffer;					//ビュー行列のバッファ
 	ID3D11Buffer* m_pProjectionBuffer;				//プロジェクション行列のバッファ
+	ID3D11Buffer* m_pUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
 
 	static ID3D11DepthStencilState* m_pDepthStates[static_cast<int>(DepthState::MAX)];	//デプスステンシルステート
 

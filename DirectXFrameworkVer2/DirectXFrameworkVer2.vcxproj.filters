@@ -140,6 +140,12 @@
     <Filter Include="Interact">
       <UniqueIdentifier>{af26090a-d516-4e88-a03b-11f8c9b17fc9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shader\UI">
+      <UniqueIdentifier>{12a95846-0ec0-49d7-89f0-ea8281cf02e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\Render\UI">
+      <UniqueIdentifier>{e9f97296-5bc1-4a40-8edf-f4bd4961abfb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
@@ -462,6 +468,9 @@
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
     <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="Image.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -833,6 +842,12 @@
     <ClInclude Include="IInteracted.h">
       <Filter>Interact</Filter>
     </ClInclude>
+    <ClInclude Include="Image.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Shader\UIDefine.h">
+      <Filter>System\Render\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
@@ -863,10 +878,19 @@
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
     <FxCompile Include="PostProcess.hlsli" />
+    <FxCompile Include="Shader\UIPixelShader.hlsl">
+      <Filter>Shader\UI</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\UIVertexShader.hlsl">
+      <Filter>Shader\UI</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+    <None Include="Shader\CommonUI.hlsli">
+      <Filter>Shader\UI</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc">

@@ -2,6 +2,7 @@
 #include "Debugger.h"
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
+#include "UIDefine.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -212,13 +213,16 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	if (FAILED(hr)) return hr;
 
 	//ライト用定数バッファ作成
-
-
 	if (!CreateConstantBuffer(sizeof(LightConstantBuffer),&m_pLightConstantBuffer))
 	{
 		return E_FAIL;
 	}	
 
+	//UI用定数バッファ作成
+	if (!CreateConstantBuffer(sizeof(UIScreenConstantBuffer), &m_pUIScreenConstantBuffer))
+	{
+		return E_FAIL;
+	}
 
 	//ポストプロセス作成と初期化
 	mPostProcess = std::make_unique<PostProcess>();
@@ -344,11 +348,13 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
 //--------------------------------------------------------------------------------------
 void Renderer::UninitWindow()
 {
-
+	//定数バッファの解放
 	SAFE_RELEASE(m_pWorldBuffer);
 	SAFE_RELEASE(m_pViewBuffer);
 	SAFE_RELEASE(m_pProjectionBuffer);
 	SAFE_RELEASE(m_pLightConstantBuffer);
+	SAFE_RELEASE(m_pUIScreenConstantBuffer);
+
 	mPostProcess.reset();
 
 	SAFE_RELEASE(m_pSceneShaderResourceView);
@@ -798,6 +804,29 @@ void Renderer::BeginOverlayPass()
  */
 void Renderer::BeginUIPass()
 {
-	SetDepthState(DepthState::Disabled);
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		nullptr);
 
+	SetDepthState(DepthState::Disabled);
+	SetBlendState(BS_ALPHABLEND);
+
+
+	//現在のウィンドウサイズをGPUへ送る
+	UIScreenConstantBuffer screenBuffer{};
+	screenBuffer.screenWidth = static_cast<float>(width);
+	screenBuffer.screenHeight = static_cast<float>(height);
+
+	//定数バッファの中身を更新
+	m_pDeviceContext->UpdateSubresource(
+		m_pUIScreenConstantBuffer,
+		0,
+		nullptr,
+		&screenBuffer,
+		0,
+		0);
+
+	//UI用定数バッファをVSにセット
+	m_pDeviceContext->VSSetConstantBuffers(0,1,&m_pUIScreenConstantBuffer);
 }

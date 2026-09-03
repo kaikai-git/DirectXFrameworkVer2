@@ -210,7 +210,7 @@ void Game::Draw()
             renderer.BeginOverlayPass();
 
             //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
-            DebugDraw::DrawDebug(&renderer);
+            DebugDraw::DrawDebugPrimitive(&renderer);
 
             //UI描画
             {

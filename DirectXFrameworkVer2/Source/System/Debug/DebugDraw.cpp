@@ -27,7 +27,7 @@ void DebugDraw::DrawLine(Renderer* renderer)
 	}
 }
 
-void DebugDraw::DrawDebug(Renderer* renderer)
+void DebugDraw::DrawDebugPrimitive(Renderer* renderer)
 {
 	DrawLine(renderer);
 	DrawCone(renderer);

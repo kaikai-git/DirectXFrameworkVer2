@@ -37,6 +37,7 @@ private:
 
 	// 線のデバッグ描画
 	static void DrawLine(Renderer* renderer);
+	
 	static void DrawCone(Renderer* renderer);
 
 
@@ -45,7 +46,7 @@ private:
 	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
 
 public:
-	static void DrawDebug(Renderer* renderer);
+	static void DrawDebugPrimitive(Renderer* renderer);
 	static void Update(float deltaTime);
 	static void Clear();
 
