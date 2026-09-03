@@ -1,1 +1,6 @@
-﻿#include "TitleScene.h"
+#include "TitleScene.h"
+
+TitleScene::TitleScene()
+{
+	sceneJsonPath = "Json/TitleScene.json";
+}
