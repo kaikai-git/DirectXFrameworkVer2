@@ -10,7 +10,6 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 {
 	componentName = "SpriteRenderer";
 
-
 	// キーを保存しておく（デバッグUIで使うため）
 	currentSpriteKey = assetKey;
 

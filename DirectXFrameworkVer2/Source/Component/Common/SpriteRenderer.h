@@ -13,8 +13,7 @@ using namespace DirectX::SimpleMath;
 
 
 class Transform;
-class SpriteRenderer :
-    public Component
+class SpriteRenderer : public Component
 {
 
 private:
