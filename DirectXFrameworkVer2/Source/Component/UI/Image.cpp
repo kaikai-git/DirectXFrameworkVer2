@@ -122,6 +122,16 @@ void Image::SetImage(const std::string& imageKey)
 	mTexture = ResourseManager::LoadTexture(filePath);
 }
 
+//色を差し替え
+void Image::SetColor(const DirectX::SimpleMath::Color& color)
+{
+	mColor = color;
+	for (Vertex2D& vertex : mVertices)
+	{
+		vertex.color = mColor;
+	}
+}
+
 
 void Image::LoadComponent(const nlohmann::json& compJson)
 {

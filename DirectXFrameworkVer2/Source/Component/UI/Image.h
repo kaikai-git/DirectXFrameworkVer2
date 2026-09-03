@@ -34,6 +34,8 @@ public:
 	void Start() override;
 	void DrawUI(Renderer* renderer) override;
 	void SetImage(const std::string& imageKey);
+	void SetColor(const DirectX::SimpleMath::Color& color);
+	const DirectX::SimpleMath::Color& GetColor() const { return mColor; }
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
