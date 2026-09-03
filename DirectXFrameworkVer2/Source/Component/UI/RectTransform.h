@@ -10,6 +10,12 @@ struct UIRect
 	float top = 0.0f;	//上端のY座標
 	float width = 0.0f;	// 横幅
 	float height = 0.0f;// 高さ
+
+	//マウスの検知判定用
+	bool Contains(float x, float y) const
+	{
+		return x >= left && x <= left + width && y >= top && y <= top + height;
+	}
 };
 
 class RectTransform : public Component
