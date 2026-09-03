@@ -79,47 +79,23 @@ void Image::DrawUI(Renderer* renderer)
 		deviceContext->PSSetShaderResources(0, 1, nullSRV);	//スロット0のテクスチャ（直前に描画されたテクスチャ）を外す
 	}
 
-
-	const UIRect rect = rectTransform->ResolveRect(
-		static_cast<float>(renderer->GetWidth()),
-		static_cast<float>(renderer->GetHeight()));
-
-	const float right = rect.left + rect.width;
-	const float bottom = rect.top + rect.height;
-
-	// Top-left
-	mVertices[0] =
 	{
-		{ rect.left, rect.top, 0.0f },
-		mColor,
-		{ 0.0f, 0.0f }
-	};
+		const UIRect rect = rectTransform->ResolveRect(
+			static_cast<float>(renderer->GetWidth()),
+			static_cast<float>(renderer->GetHeight()));
 
-	// Top-right
-	mVertices[1] =
-	{
-		{ right, rect.top, 0.0f },
-		mColor,
-		{ 1.0f, 0.0f }
-	};
+		const float right = rect.left + rect.width;
+		const float bottom = rect.top + rect.height;
 
-	// Bottom-left
-	mVertices[2] =
-	{
-		{ rect.left, bottom, 0.0f },
-		mColor,
-		{ 0.0f, 1.0f }
-	};
+		mVertices[0].position = DirectX::SimpleMath::Vector3(rect.left, bottom, 0.0f);
+		mVertices[1].position = DirectX::SimpleMath::Vector3(rect.left, rect.top, 0.0f);
+		mVertices[2].position = DirectX::SimpleMath::Vector3(right, bottom, 0.0f);
+		mVertices[3].position = DirectX::SimpleMath::Vector3(right, rect.top, 0.0f);
 
-	// Bottom-right
-	mVertices[3] =
-	{
-		{ right, bottom, 0.0f },
-		mColor,
-		{ 1.0f, 1.0f }
-	};
 
-	mVertexBuffer.Update(mVertices);
+		mVertexBuffer.Update(mVertices);
+	}
+	
 
 
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);

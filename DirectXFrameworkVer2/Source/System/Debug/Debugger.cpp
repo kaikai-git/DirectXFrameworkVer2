@@ -518,6 +518,11 @@ void Debugger::ShowCurrentSceneName()
         sceneManager.RequestChangeScene(TEST2);
 
     }
+    else if (ImGui::Button("Title"))
+    {
+        sceneManager.RequestChangeScene(TITLE);
+
+    }
  
     ImGui::End();
 }

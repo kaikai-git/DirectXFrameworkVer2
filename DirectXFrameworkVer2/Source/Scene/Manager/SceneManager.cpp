@@ -1,7 +1,7 @@
 ﻿#include "SceneManager.h"
 #include "TestScene.h"
 #include "TestScene2.h"
-
+#include "TitleScene.h"
 const char* SceneNameToString(SCENE_NAME sceneName)
 {
     switch (sceneName)
@@ -98,6 +98,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
 
     case TEST2:
         return std::make_unique<TestScene2>();
+
+    case TITLE:
+        return std::make_unique<TitleScene>();
 
     default:
         return nullptr;
