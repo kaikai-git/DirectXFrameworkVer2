@@ -1,4 +1,4 @@
-#include "Button.h"
+﻿#include "Button.h"
 
 #include "GameObject.h"
 #include "Image.h"
@@ -11,6 +11,7 @@
 
 namespace
 {
+	//Inspectorへ現在の状態名を表示するため、enumを文字列へ変換する
 	const char* ButtonStateToString(ButtonState state)
 	{
 		switch (state)
@@ -28,6 +29,7 @@ namespace
 		}
 	}
 
+	//JSONに保存されたRGBA配列をColorへ読み込む
 	void LoadColor(
 		const nlohmann::json& json,
 		const char* key,
@@ -44,6 +46,7 @@ namespace
 		color.w = json[key][3].get<float>();
 	}
 
+	//ColorをJSONへ保存できるRGBA配列に変換する
 	nlohmann::json SaveColor(const DirectX::SimpleMath::Color& color)
 	{
 		return { color.x, color.y, color.z, color.w };
@@ -60,6 +63,7 @@ Button::Button(GameObject* owner, const int& updateOrder)
 
 Button::~Button()
 {
+	//選択中のボタンが破棄された後に、無効なポインターが残るのを防ぐ
 	if (sSelectedButton == this)
 	{
 		sSelectedButton = nullptr;
@@ -68,6 +72,7 @@ Button::~Button()
 
 void Button::Start()
 {
+	//範囲判定にはRectTransform、状態に応じた色変更にはImageを使用する
 	mRectTransform = mOwner ? mOwner->GetComponent<RectTransform>() : nullptr;
 	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
 	ApplyVisualState();
@@ -75,6 +80,7 @@ void Button::Start()
 
 void Button::Update(float)
 {
+	//コンポーネントまたはボタンが無効なら入力を受け付けない
 	if (!GetEnable() || !mInteractable)
 	{
 		mPressedInside = false;
@@ -82,8 +88,11 @@ void Button::Update(float)
 		return;
 	}
 
+	//現在有効な入力システムから、マウス座標と対象ウィンドウの情報を取得する
 	InputSystem* inputSystem = InputSystem::GetCurrent();
 	const IPointerInput* pointer = inputSystem ? inputSystem->GetPointerInput() : nullptr;
+
+	//入力対象ウィンドウや必要なコンポーネントがなければ通常状態へ戻す
 	if (!mRectTransform || !pointer || !pointer->HasPointerFocus() ||
 		pointer->GetPointerViewportWidth() <= 0.0f ||
 		pointer->GetPointerViewportHeight() <= 0.0f)
@@ -93,23 +102,27 @@ void Button::Update(float)
 		return;
 	}
 
+	//RectTransformの画面上の範囲にマウスポインターが入っているか調べる
 	const UIRect rect = mRectTransform->ResolveRect(
 		pointer->GetPointerViewportWidth(),
 		pointer->GetPointerViewportHeight());
 	const DirectX::XMFLOAT2& mousePosition = pointer->GetPointerPosition();
 	bool isPointerInside = rect.Contains(mousePosition.x, mousePosition.y);
 
+	//ImGuiを操作中は、背後にあるゲームUIへマウス入力を渡さない
 	if (ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse)
 	{
 		isPointerInside = false;
 	}
 
+	//ボタン範囲内で押し始めたことを記録し、決定入力の対象にも設定する
 	if (InputAction::Triggered(UI_CLICK) && isPointerInside)
 	{
 		mPressedInside = true;
 		SetSelected(true);
 	}
 
+	//範囲内で押し始め、範囲内で離した場合だけマウスクリックを成立させる
 	const bool pointerReleased = InputAction::Released(UI_CLICK);
 	const bool pointerClicked = pointerReleased && mPressedInside && isPointerInside;
 	if (pointerReleased)
@@ -117,6 +130,7 @@ void Button::Update(float)
 		mPressedInside = false;
 	}
 
+	//現在のマウス状態に合わせて表示状態を更新する
 	if (mPressedInside && InputAction::Pressed(UI_CLICK))
 	{
 		SetState(ButtonState::PRESSED);
@@ -126,6 +140,7 @@ void Button::Update(float)
 		SetState(isPointerInside ? ButtonState::HOVERED : ButtonState::NORMAL);
 	}
 
+	//選択中のボタンでは、Enterやゲームパッドの決定操作でもクリックを成立させる
 	const bool submitClicked = GetSelected() && InputAction::Triggered(DECIDE);
 	if (pointerClicked || submitClicked)
 	{
@@ -135,6 +150,7 @@ void Button::Update(float)
 
 void Button::AddOnClickListener(std::function<void()> listener)
 {
+	//空の関数は登録しない
 	if (listener)
 	{
 		mOnClickListeners.emplace_back(std::move(listener));
@@ -149,6 +165,8 @@ void Button::ClearOnClickListeners()
 void Button::SetInteractable(bool interactable)
 {
 	mInteractable = interactable;
+
+	//無効化時には押下中・選択中の状態を解除する
 	if (!mInteractable)
 	{
 		mPressedInside = false;
@@ -166,6 +184,8 @@ void Button::SetInteractable(bool interactable)
 
 void Button::SetSelected(bool selected)
 {
+	//新しいボタンを選択すると、共有ポインターがそのボタンを指す。
+	//以前選択されていたボタンはGetSelected()が自動的にfalseになる。
 	if (selected)
 	{
 		sSelectedButton = this;
@@ -178,6 +198,7 @@ void Button::SetSelected(bool selected)
 
 void Button::SetState(ButtonState state)
 {
+	//同じ状態ならImageの色を設定し直す必要がない
 	if (mState == state)
 	{
 		return;
@@ -189,6 +210,7 @@ void Button::SetState(ButtonState state)
 
 void Button::ApplyVisualState()
 {
+	//Imageを持たない場合でも入力判定自体は行える
 	if (!mImage)
 	{
 		return;
@@ -213,6 +235,7 @@ void Button::ApplyVisualState()
 
 void Button::InvokeClick()
 {
+	//動作確認用の回数を更新してから、登録順に処理を実行する
 	++mDebugClickCount;
 	for (const auto& listener : mOnClickListeners)
 	{
@@ -253,6 +276,7 @@ void Button::DebugComponent()
 
 void Button::LoadComponent(const nlohmann::json& compJson)
 {
+	//状態ごとの表示色と、操作可能かどうかを復元する
 	LoadColor(compJson, "NormalColor", mNormalColor);
 	LoadColor(compJson, "HoveredColor", mHoveredColor);
 	LoadColor(compJson, "PressedColor", mPressedColor);
@@ -262,6 +286,7 @@ void Button::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json Button::SaveComponent()
 {
+	//実行時に登録されるmOnClickListenersとデバッグ用クリック回数は保存しない
 	return
 	{
 		{ "Type", componentName },
