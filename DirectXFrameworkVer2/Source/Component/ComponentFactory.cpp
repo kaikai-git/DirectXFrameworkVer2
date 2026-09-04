@@ -28,6 +28,7 @@
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
 #include "UI/Button.h"
+#include "UI/TitleMenuController.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -63,5 +64,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "RectTransform", [](GameObject* g) { return (Component*)g->AddComponent<RectTransform>(); } },
 	{ "Image", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Image>()); } },
 	{ "Button", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Button>()); } },
+	{ "TitleMenuController", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleMenuController>()); } },
 
  };

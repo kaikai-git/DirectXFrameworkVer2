@@ -179,6 +179,31 @@ void InputAction::Init(InputSystem* system)
 		Bind(DECIDE, padSubmit);
 	}
 
+	//UIの上下選択
+	{
+		Binding keyVerticalSelection;
+		keyVerticalSelection.actionMap = UI;
+		keyVerticalSelection.actionType = AXIS;
+		keyVerticalSelection.bindingValue = AxisBinding
+		{
+			KeyCode::UP_KEY,
+			KeyCode::DOWN_KEY
+		};
+		keyVerticalSelection.deviceType = KEYBOARD_MOUSE;
+		Bind(SELECT_VERTICAL, keyVerticalSelection);
+
+		Binding padVerticalSelection;
+		padVerticalSelection.actionMap = UI;
+		padVerticalSelection.actionType = AXIS;
+		padVerticalSelection.bindingValue = AxisBinding
+		{
+			GamePadButton::UP,
+			GamePadButton::DOWN
+		};
+		padVerticalSelection.deviceType = GAME_PAD;
+		Bind(SELECT_VERTICAL, padVerticalSelection);
+	}
+
 
 }
 void InputAction::Bind(Action action, const Binding& binding)

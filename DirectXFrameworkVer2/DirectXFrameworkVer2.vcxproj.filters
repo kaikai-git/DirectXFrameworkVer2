@@ -480,6 +480,9 @@
     <ClCompile Include="Source\Component\UI\Button.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
@@ -867,6 +870,9 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\Button.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\TitleMenuController.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\UI\UIDefine.h">

@@ -151,6 +151,7 @@
     <ClCompile Include="GameObjectReference.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
+    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp" />
     <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
@@ -266,6 +267,7 @@
     <ClInclude Include="IInteracted.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
+    <ClInclude Include="Source\Component\UI\TitleMenuController.h" />
     <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="PlayerDetector.h" />
     <ClInclude Include="Source\System\Render\UI\UIDefine.h" />

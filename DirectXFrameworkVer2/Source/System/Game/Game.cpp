@@ -18,7 +18,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SoundDataBase::GetInstance().Initialize();
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
-    SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定
+    SceneManager::GetInstance().RequestChangeScene(TITLE);  //タイトルシーンから開始する
     SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
@@ -209,11 +209,10 @@ void Game::Draw()
             //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
             DebugDraw::DrawDebugPrimitive(&renderer);
 
-            //UI描画
-            {
-                renderer.BeginUIPass();
-                scene->DrawUI(&renderer);
-            }
+           //UI描画
+            renderer.BeginUIPass();
+            scene->DrawUI(&renderer);
+            
             
 
         }

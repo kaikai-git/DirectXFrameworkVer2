@@ -1,8 +1,6 @@
-#include "TitleScene.h"
-#include "InputAction.h"
+﻿#include "TitleScene.h"
 
 TitleScene::TitleScene()
 {
-	InputAction::ChangeActionMap(UI);
 	sceneJsonPath = "Json/TitleScene.json";
 }
