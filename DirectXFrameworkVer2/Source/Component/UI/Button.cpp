@@ -137,7 +137,9 @@ void Button::Update(float)
 	}
 	else
 	{
-		SetState(isPointerInside ? ButtonState::HOVERED : ButtonState::NORMAL);
+		//マウスが重なっている場合に加え、キーボード・ゲームパッドで
+		//選択されている場合も選択中の色を表示する
+		SetState(isPointerInside || GetSelected() ? ButtonState::HOVERED : ButtonState::NORMAL);
 	}
 
 	//選択中のボタンでは、Enterやゲームパッドの決定操作でもクリックを成立させる

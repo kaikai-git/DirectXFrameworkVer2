@@ -57,11 +57,31 @@
                     "Type": "Image"
                 },
                 {
-                    "DisabledColor": [0.4, 0.4, 0.4, 0.7],
-                    "HoveredColor": [1.0, 1.0, 1.0, 1.0],
+                    "DisabledColor": [
+                        0.44117653369903564,
+                        1.0,
+                        0.0,
+                        0.699999988079071
+                    ],
+                    "HoveredColor": [
+                        0.0,
+                        0.5882351398468018,
+                        1.0,
+                        1.0
+                    ],
                     "Interactable": true,
-                    "NormalColor": [0.72, 0.72, 0.72, 1.0],
-                    "PressedColor": [0.55, 0.55, 0.55, 1.0],
+                    "NormalColor": [
+                        1.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "PressedColor": [
+                        1.0,
+                        0.8529412150382996,
+                        0.0,
+                        1.0
+                    ],
                     "Type": "Button"
                 }
             ],
@@ -94,11 +114,31 @@
                     "Type": "Image"
                 },
                 {
-                    "DisabledColor": [0.4, 0.4, 0.4, 0.7],
-                    "HoveredColor": [1.0, 1.0, 1.0, 1.0],
+                    "DisabledColor": [
+                        0.4000000059604645,
+                        0.4000000059604645,
+                        0.4000000059604645,
+                        0.699999988079071
+                    ],
+                    "HoveredColor": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
                     "Interactable": true,
-                    "NormalColor": [0.72, 0.72, 0.72, 1.0],
-                    "PressedColor": [0.55, 0.55, 0.55, 1.0],
+                    "NormalColor": [
+                        0.7200000286102295,
+                        0.7200000286102295,
+                        0.7200000286102295,
+                        1.0
+                    ],
+                    "PressedColor": [
+                        0.550000011920929,
+                        0.550000011920929,
+                        0.550000011920929,
+                        1.0
+                    ],
                     "Type": "Button"
                 }
             ],
@@ -107,6 +147,72 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "title-exit-button-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8b5d27c-d708a215-d79275b-573c8ca4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1df0750e-f0926fc6-7ce6d1d9-2cad1d21"
         }
     ]
 }

@@ -168,53 +168,30 @@ bool GamePadDevice::IsAnalog(const BindingType& code) const
 
 float GamePadDevice::GetAxis(const BindingType&  negativeCode, const BindingType& positiveCode) const
 {
-    float out = 0.0f;
+    //同じスティック軸を正負両方へ割り当てた場合は、符号付きの値を一度だけ取得する
+    if (negativeCode == positiveCode && IsAnalog(negativeCode))
+    {
+        const GamePadAnalogCode analogCode = std::get<GamePadAnalogCode>(negativeCode);
+        const float analogValue = AnalogCodeProcess(negativeCode);
 
-   // std::vector<int>::iterator it = std::find(analogCodes.begin(), analogCodes.end(), negativeCode);
-    //取得したnegativeCodeがアナログだった時
-    if (IsAnalog(negativeCode) && AnalogCodeProcess(negativeCode) < 0)
-    {
-        out -= abs(AnalogCodeProcess(negativeCode));
-        //std::cout << out << std::endl;
-        std::clamp(out, -1.0f, 0.0f);
-        return out;
-    }
-    else
-    {
-        if (IsPressed(negativeCode))
+        //XInputのY軸は上が正だが、UIの上下軸は上を負として扱う
+        if (analogCode == GamePadAnalogCode::XINPUT_LEFT_STICK_Y ||
+            analogCode == GamePadAnalogCode::XINPUT_RIGHT_STICK_Y)
         {
-            out -= 1.0f;
-            //std::cout << out << std::endl;
-            std::clamp(out, -1.0f, 0.0f);
-            return out;
-        }
-    }
-
-
-    //取得しtたPotisitveCodeがアナログだった時
-    if (IsAnalog(positiveCode) && AnalogCodeProcess(negativeCode) > 0)
-    {
-
-   
-        out += abs(AnalogCodeProcess(positiveCode));
-        //std::cout << out << std::endl;
-        std::clamp(out, 0.0f, 1.0f);    
-        return out;
-    
-    }
-    else
-    {
-        if (IsPressed(positiveCode))
-        {
-            out += 1.0f;
-            //std::cout << out << std::endl;
-            std::clamp(out, 0.0f, 1.0f);
-            return out;
+            return -analogValue;
         }
 
+        return analogValue;
     }
 
-    return out;
+    const float negativeValue = IsAnalog(negativeCode)
+        ? std::abs(AnalogCodeProcess(negativeCode))
+        : (IsPressed(negativeCode) ? 1.0f : 0.0f);
+    const float positiveValue = IsAnalog(positiveCode)
+        ? std::abs(AnalogCodeProcess(positiveCode))
+        : (IsPressed(positiveCode) ? 1.0f : 0.0f);
+
+    return std::clamp(positiveValue - negativeValue, -1.0f, 1.0f);
 }
 
 DirectX::XMFLOAT2  GamePadDevice::GetVector2(const BindingType& up, const BindingType& down, const BindingType& left, const BindingType& right) const

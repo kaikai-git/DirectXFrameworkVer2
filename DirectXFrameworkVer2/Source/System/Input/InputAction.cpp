@@ -1,5 +1,6 @@
 ﻿#include "InputAction.h"
 #include "InputSystem.h"
+#include <cmath>
 #include <iostream>
 #include <SimpleMath.h>
 
@@ -202,6 +203,18 @@ void InputAction::Init(InputSystem* system)
 		};
 		padVerticalSelection.deviceType = GAME_PAD;
 		Bind(SELECT_VERTICAL, padVerticalSelection);
+
+		//左アナログスティックでもUIの上下選択を行えるようにする
+		Binding padAnalogVerticalSelection;
+		padAnalogVerticalSelection.actionMap = UI;
+		padAnalogVerticalSelection.actionType = AXIS;
+		padAnalogVerticalSelection.bindingValue = AxisBinding
+		{
+			GamePadAnalogCode::XINPUT_LEFT_STICK_Y,
+			GamePadAnalogCode::XINPUT_LEFT_STICK_Y
+		};
+		padAnalogVerticalSelection.deviceType = GAME_PAD;
+		Bind(SELECT_VERTICAL, padAnalogVerticalSelection);
 	}
 
 
@@ -290,7 +303,9 @@ float InputAction::GetAxis(Action action)
 {
 	if (!isEnabled)return 0.0f;
 	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return false;
+	if (it == m_bindings.end())return 0.0f;
+
+	float axisValue = 0.0f;
 
 	for (const Binding& b : it->second)
 	{
@@ -303,13 +318,18 @@ float InputAction::GetAxis(Action action)
 
 		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
-			return device->GetAxis(button->negative, button->positive);
+			const float bindingValue = device->GetAxis(button->negative, button->positive);
 
+			//複数の軸入力では、入力値が最も強いものを採用
+			if (std::fabs(bindingValue) > std::fabs(axisValue))
+			{
+				axisValue = bindingValue;
+			}
 		}
 
 	}
 
-	return 0.0f;
+	return axisValue;
 }
 
 DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
