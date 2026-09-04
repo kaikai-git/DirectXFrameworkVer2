@@ -358,6 +358,12 @@
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\MouseDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
@@ -469,6 +475,9 @@
     </ClCompile>
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\Button.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
   </ItemGroup>
@@ -689,6 +698,9 @@
     <ClInclude Include="Source\System\Input\IInputDevice.h">
       <Filter>System\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Input\IPointerInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Input\InputAction.h">
       <Filter>System\Input</Filter>
     </ClInclude>
@@ -696,6 +708,12 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\KeyboardDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\KeyboardMouseDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\MouseDevice.h">
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\IAnalogInput.h">
@@ -846,6 +864,9 @@
       <Filter>Interact</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\Image.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\Button.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\UI\UIDefine.h">

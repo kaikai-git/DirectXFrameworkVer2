@@ -149,6 +149,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
@@ -217,6 +218,8 @@
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
     <ClCompile Include="Source\System\Input\InputSystem.cpp" />
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp" />
+    <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp" />
+    <ClCompile Include="Source\System\Input\MouseDevice.cpp" />
     <ClCompile Include="Source\System\Meta\Application.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
@@ -261,6 +264,7 @@
   <ItemGroup>
     <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
+    <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="PlayerDetector.h" />
@@ -334,9 +338,12 @@
     <ClInclude Include="Source\System\Input\IAnalogInput.h" />
     <ClInclude Include="Source\System\Input\IButtonInput.h" />
     <ClInclude Include="Source\System\Input\IInputDevice.h" />
+    <ClInclude Include="Source\System\Input\IPointerInput.h" />
     <ClInclude Include="Source\System\Input\InputAction.h" />
     <ClInclude Include="Source\System\Input\InputSystem.h" />
     <ClInclude Include="Source\System\Input\KeyboardDevice.h" />
+    <ClInclude Include="Source\System\Input\KeyboardMouseDevice.h" />
+    <ClInclude Include="Source\System\Input\MouseDevice.h" />
     <ClInclude Include="Source\System\Input\Mapping.h" />
     <ClInclude Include="Source\System\Meta\Application.h" />
     <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />

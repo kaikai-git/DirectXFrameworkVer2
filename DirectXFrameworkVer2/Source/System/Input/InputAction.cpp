@@ -11,13 +11,14 @@
 void InputAction::Init(InputSystem* system)
 {
 	inputSystem = system;
+	m_bindings.clear();
 
 
 	//Binding keyjump;
 	//keyjump.actionMap = PLAYER;
 	//keyjump.actionType = BUTTON;
 	//keyjump.bindingValue = ButtonBinding{ VK_SPACE };
-	//keyjump.deviceType = KEYBOARD;
+	//keyjump.deviceType = KEYBOARD_MOUSE;
 	//Bind(JUMP, keyjump);
 
 
@@ -45,7 +46,7 @@ void InputAction::Init(InputSystem* system)
 		keyMove.actionMap = PLAYER;
 		keyMove.actionType = VECTOR2;
 		keyMove.bindingValue = Vector2Binding{ KeyCode::W ,KeyCode::S,KeyCode::A,KeyCode::D};
-		keyMove.deviceType = KEYBOARD;
+		keyMove.deviceType = KEYBOARD_MOUSE;
 		Bind(MOVE, keyMove);
 
 		////ゲームパッド移動
@@ -66,7 +67,7 @@ void InputAction::Init(InputSystem* system)
 		keyDash.actionMap = PLAYER;
 		keyDash.actionType = BUTTON;
 		keyDash.bindingValue = ButtonBinding{ KeyCode::SHIFT_KEY };
-		keyDash.deviceType = KEYBOARD;
+		keyDash.deviceType = KEYBOARD_MOUSE;
 		Bind(DASH, keyDash);
 
 		////ゲームパッドダッシュ
@@ -91,7 +92,7 @@ void InputAction::Init(InputSystem* system)
 			KeyCode::LEFT_KEY,
 			KeyCode::RIGHT_KEY
 		};
-		keyLook.deviceType = KEYBOARD;
+		keyLook.deviceType = KEYBOARD_MOUSE;
 		Bind(LOOK, keyLook);
 
 		Binding conLook;
@@ -115,7 +116,7 @@ void InputAction::Init(InputSystem* system)
 		keySquat.actionMap = PLAYER;
 		keySquat.actionType = BUTTON;
 		keySquat.bindingValue = ButtonBinding{ KeyCode::C};
-		keySquat.deviceType = KEYBOARD;
+		keySquat.deviceType = KEYBOARD_MOUSE;
 		Bind(SQUAT, keySquat);
 
 		//パッドしゃがみ
@@ -134,7 +135,7 @@ void InputAction::Init(InputSystem* system)
 		keyInteract.actionMap = PLAYER;
 		keyInteract.actionType = BUTTON;
 		keyInteract.bindingValue = ButtonBinding{ KeyCode::SPACE_KEY };
-		keyInteract.deviceType = KEYBOARD;
+		keyInteract.deviceType = KEYBOARD_MOUSE;
 		Bind(INTERACT, keyInteract);
 
 		//パッドインタラクト
@@ -145,19 +146,38 @@ void InputAction::Init(InputSystem* system)
 		padInteract.deviceType = GAME_PAD;
 		Bind(INTERACT, padInteract);
 	}
-	//Binding conMove;
-	//conMove.actionMap = PLAYER;
-	//conMove.actionType = VALUE;
-	//conMove.bindingValue = AxisBinding{ XINPUT_B,XINPUT_LEFT_STICK_X };
-	//conMove.deviceType = GAME_PAD;
-	//Bind(MOVE, conMove);
+	
 
-	/*Binding conMove;
-	conMove.actionMap = PLAYER;
-	conMove.actionType = VALUE;
-	keyjump.bindingValue = AxisBinding{ XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER };
-	conMove.deviceType = GAME_PAD;
-	Bind(MOVE, conMove);*/
+	//UIのマウスクリック
+	{
+		Binding playerMouseClick;
+		playerMouseClick.actionMap = PLAYER;
+		playerMouseClick.actionType = BUTTON;
+		playerMouseClick.bindingValue = ButtonBinding{ MouseButton::LEFT };
+		playerMouseClick.deviceType = KEYBOARD_MOUSE;
+		Bind(UI_CLICK, playerMouseClick);
+
+		Binding uiMouseClick = playerMouseClick;
+		uiMouseClick.actionMap = UI;
+		Bind(UI_CLICK, uiMouseClick);
+	}
+
+	//UIのキーボード・ゲームパッド決定
+	{
+		Binding keySubmit;
+		keySubmit.actionMap = UI;
+		keySubmit.actionType = BUTTON;
+		keySubmit.bindingValue = ButtonBinding{ KeyCode::ENTER_KEY };
+		keySubmit.deviceType = KEYBOARD_MOUSE;
+		Bind(DECIDE, keySubmit);
+
+		Binding padSubmit;
+		padSubmit.actionMap = UI;
+		padSubmit.actionType = BUTTON;
+		padSubmit.bindingValue = ButtonBinding{ GamePadButton::A };
+		padSubmit.deviceType = GAME_PAD;
+		Bind(DECIDE, padSubmit);
+	}
 
 
 }

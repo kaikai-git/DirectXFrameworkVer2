@@ -1,24 +1,28 @@
 ﻿#include "InputSystem.h"
-#include "KeyboardDevice.h"
 #include "GamePadDevice.h"
+#include "KeyboardMouseDevice.h"
 #include "InputAction.h"
 #include <iostream>
  DeviceType InputSystem::currentDeviceType = GAME_PAD;
+ InputSystem* InputSystem::instance = nullptr;
 
 void InputSystem::Init()
 {
+	instance = this;
+
 	//ストラテジパターンを登録
-	device[KEYBOARD] = std::make_unique<KeyboardDevice>();
 	device[GAME_PAD] = std::make_unique<GamePadDevice>();
+	auto keyboardMouseDevice = std::make_unique<KeyboardMouseDevice>();
+	pointerInput = keyboardMouseDevice.get();
+	device[KEYBOARD_MOUSE] = std::move(keyboardMouseDevice);
 
 	device[currentDeviceType]->EnterDevice();
 	InputAction::Init(this);
 }
 
+
 void InputSystem::Update()
 {
-	
-
 	for (auto& [type, dev] : device)
 	{
 		dev->Update();	//それぞれのデバイスの入力状態を更新
@@ -42,8 +46,6 @@ void InputSystem::ChangeDevice(DeviceType newDeviceType)
 
 	if (newDeviceType == currentDeviceType)return;
 
-
-	
 	device[currentDeviceType]->ExitDevice();
 	currentDeviceType = newDeviceType;
 
@@ -55,6 +57,10 @@ void InputSystem::ChangeDevice(DeviceType newDeviceType)
 void InputSystem::Uninit()
 {
 	device[currentDeviceType]->ExitDevice();
+	pointerInput = nullptr;
 	device.clear();
-	///for()
+	if (instance == this)
+	{
+		instance = nullptr;
+	}
 }
