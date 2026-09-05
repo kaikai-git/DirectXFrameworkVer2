@@ -18,6 +18,9 @@ enum class SE_LABEL
 	ENEMY_DASH,	
 	CLOSE_LOCKER,
 	OPEN_LOCKER,
+	CANCEL,
+	DECIDE,
+	SELECT,
 	MAX
 };
 
@@ -59,6 +62,9 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::ENEMY_DASH:  return "EnemyDash";
 	case SE_LABEL::CLOSE_LOCKER:  return "CloseLocker";
 	case SE_LABEL::OPEN_LOCKER:  return "OpenLocker";
+	case SE_LABEL::CANCEL:  return "Cancel";
+	case SE_LABEL::DECIDE:  return "Decide";
+	case SE_LABEL::SELECT:  return "Select";
 
 	default:              return "Unknown";
 	}

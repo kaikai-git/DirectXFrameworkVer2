@@ -71,6 +71,33 @@
             "Label": "OpenLocker",
             "Loop": false,
             "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Cancel",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Cancel",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Decide",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Decide",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Select",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Select",
+            "Loop": false,
+            "MaxDistance": 10.0
         }
     ],
     "Version": 1

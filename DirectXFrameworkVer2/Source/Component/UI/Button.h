@@ -39,6 +39,7 @@ private:
 	//ボタン範囲内で押し始めたかを記録する。
 	//範囲外で押してからボタン上で離した操作をクリックにしないために使用する。
 	bool mPressedInside = false;
+	bool mPointerWasInside = false;	//前フレームもマウスポインターがボタン内にあったか
 
 	//Inspectorでクリック動作を確認するための回数
 	int mDebugClickCount = 0;

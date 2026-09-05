@@ -6,6 +6,7 @@
 #include "InputSystem.h"
 #include "IPointerInput.h"
 #include "RectTransform.h"
+#include "SoundEventSystem.h"
 
 #include <utility>
 
@@ -98,6 +99,7 @@ void Button::Update(float)
 		pointer->GetPointerViewportHeight() <= 0.0f)
 	{
 		mPressedInside = false;
+		mPointerWasInside = false;
 		SetState(ButtonState::NORMAL);
 		return;
 	}
@@ -114,6 +116,16 @@ void Button::Update(float)
 	{
 		isPointerInside = false;
 	}
+
+	//マウスが新しくボタンへ入った瞬間だけ選択音を鳴らす
+	if (isPointerInside && !mPointerWasInside)
+	{
+		SetSelected(true);
+		SoundEmitRequest selectSound{};
+		selectSound.seLabel = SE_LABEL::SELECT;
+		SoundEventSystem::GetInstance().Emit(selectSound);
+	}
+	mPointerWasInside = isPointerInside;
 
 	//ボタン範囲内で押し始めたことを記録し、決定入力の対象にも設定する
 	if (InputAction::Triggered(UI_CLICK) && isPointerInside)
@@ -237,6 +249,10 @@ void Button::ApplyVisualState()
 
 void Button::InvokeClick()
 {
+	SoundEmitRequest decideSound{};
+	decideSound.seLabel = SE_LABEL::DECIDE;
+	SoundEventSystem::GetInstance().Emit(decideSound);
+
 	//動作確認用の回数を更新してから、登録順に処理を実行する
 	++mDebugClickCount;
 	for (const auto& listener : mOnClickListeners)
