@@ -33,6 +33,17 @@ void PlayerHealth::TakeDamage()
 	}
 }
 
+bool PlayerHealth::Heal(int amount)
+{
+	if (amount <= 0 || IsDead() || mCurrentHealth >= mMaxHealth)
+	{
+		return false;
+	}
+
+	mCurrentHealth = (std::min)(mCurrentHealth + amount, mMaxHealth);
+	return true;
+}
+
 void PlayerHealth::DebugComponent()
 {
 	ImGui::DragInt("Max Health", &mMaxHealth, 1, 1, 5);
