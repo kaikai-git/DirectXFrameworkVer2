@@ -1,5 +1,8 @@
 ﻿#include "SoundManager.h"
 
+#include "SoundDataBase.h"
+#include <algorithm>
+
 SoundManager::SoundManager()
 {
 
@@ -41,9 +44,21 @@ void SoundManager::SwitchBGM(BGM_LABEL label)
 	playingBGMLabel = label;		//更新
 }
 
-void SoundManager::PlaySE(SE_LABEL label, float volume)
+void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier)
 {
-	sound.PlaySE(label, volume);
+	if (label == SE_LABEL::MAX)
+	{
+		return;
+	}
+
+	//すべての再生経路でデータベースの基準音量が反映されるよう、ここで一元的に計算する
+	const SoundData& soundData = SoundDataBase::GetInstance().GetDefinition(label);
+	const float playbackVolume = std::clamp(
+		soundData.baseVolume * volumeMultiplier,
+		0.0f,
+		1.0f);
+
+	sound.PlaySE(label, playbackVolume);
 }
 void SoundManager::ResumeSE(SE_LABEL label)
 {

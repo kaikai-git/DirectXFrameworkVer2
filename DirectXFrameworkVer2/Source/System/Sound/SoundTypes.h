@@ -21,6 +21,9 @@ enum class SE_LABEL
 	CANCEL,
 	DECIDE,
 	SELECT,
+	ITEM_CHANGE,   //所持アイテムの切り替え音
+	ITEM_PICK_UP,  //アイテムの取得音
+	ITEM_DROP,     //アイテムを置く音
 	MAX
 };
 
@@ -65,6 +68,9 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::CANCEL:  return "Cancel";
 	case SE_LABEL::DECIDE:  return "Decide";
 	case SE_LABEL::SELECT:  return "Select";
+	case SE_LABEL::ITEM_CHANGE:  return "ItemChange";
+	case SE_LABEL::ITEM_PICK_UP: return "ItemPickUp";
+	case SE_LABEL::ITEM_DROP:    return "ItemDrop";
 
 	default:              return "Unknown";
 	}
