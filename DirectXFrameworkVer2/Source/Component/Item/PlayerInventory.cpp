@@ -6,6 +6,7 @@
 #include "GameObject.h"
 #include "InputAction.h"
 #include "SceneManager.h"
+#include "SoundManager.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -47,7 +48,12 @@ void PlayerInventory::Update(float deltaTime)
 	const float selectionInput = InputAction::GetAxis(SELECT_ITEM_SLOT);
 	if (std::fabs(selectionInput) > 0.0001f)
 	{
+		const std::size_t previousSlot = mSelectedSlot;
 		SelectNextOccupiedSlot(selectionInput > 0.0f ? -1 : 1);
+		if (mSelectedSlot != previousSlot)
+		{
+			SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_CHANGE);
+		}
 	}
 
 	if (InputAction::Triggered(USE_ITEM))
@@ -95,6 +101,7 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 	}
 
 	ApplySelection();
+	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_PICK_UP);
 	std::cout << "Picked up: " << item->GetDisplayName() << std::endl;
 	return true;
 }
@@ -169,6 +176,7 @@ bool PlayerInventory::DropSelectedItem()
 	//先にスロット参照を外してから、アイテムをワールド状態へ戻す
 	mSlots[mSelectedSlot].Clear();
 	item->Drop(dropPosition);
+	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_DROP);
 	SelectNextOccupiedSlot(1);
 	std::cout << "Dropped: " << item->GetDisplayName() << std::endl;
 	return true;
