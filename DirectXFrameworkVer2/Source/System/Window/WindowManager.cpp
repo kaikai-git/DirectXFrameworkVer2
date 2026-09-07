@@ -4,6 +4,7 @@
 #include <iostream>
 #include "Scene.h"
 #include "Debugger.h"
+#include "InputSystem.h"
 #include <algorithm>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -121,7 +122,13 @@ WindowManager* WindowManager::GetFocusedWindow()
 
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	// Only forward messages expressed in the active ImGui window's coordinates.
+	//具体的な入力デバイスへ直接依存せず、入力システムへメッセージを渡す
+	if (InputSystem* inputSystem = InputSystem::GetCurrent())
+	{
+		inputSystem->ProcessWindowMessage(hWnd, uMsg, wParam, lParam);
+	}
+
+	//座標の基準が一致するよう、操作中のウィンドウから届いたメッセージだけをImGuiへ渡す
 	if (Debugger::GetInstance().IsActiveWindow(hWnd) &&
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;

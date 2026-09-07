@@ -14,8 +14,12 @@ private:
 	bool mButtonStates[3]{};
 	bool mPreviousButtonStates[3]{};
 	bool mHasFocus = false;
+	float mWheelDelta = 0.0f;         //現在のフレームで使用するホイール回転量
+	float mPendingWheelDelta = 0.0f;  //次の更新まで一時的に保持するホイール回転量
 	static int GetButtonIndex(MouseButton button);
 public:
+	//Win32メッセージからホイール回転量を受け取る
+	void HandleWindowMessage(UINT message, WPARAM wParam);
 	void EnterDevice() override;
 	void Update() override;
 	void ExitDevice() override;
@@ -34,4 +38,5 @@ public:
 	float GetViewportWidth() const { return mViewportWidth; }
 	float GetViewportHeight() const { return mViewportHeight; }
 	bool HasFocus() const { return mHasFocus; }
+	float GetWheelDelta() const { return mWheelDelta; }
 };

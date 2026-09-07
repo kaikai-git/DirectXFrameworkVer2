@@ -1,7 +1,8 @@
-#include "MouseDevice.h"
+﻿#include "MouseDevice.h"
 #include "WindowManager.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -23,12 +24,25 @@ namespace
 	}
 }
 
+void MouseDevice::HandleWindowMessage(UINT message, WPARAM wParam)
+{
+	//ホイールは現在状態をポーリングできないため、メッセージ到着時に回転量を蓄積する
+	if (message == WM_MOUSEWHEEL)
+	{
+		mPendingWheelDelta += static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) /
+			static_cast<float>(WHEEL_DELTA);
+	}
+}
+
 void MouseDevice::EnterDevice()
 {
 }
 
 void MouseDevice::Update()
 {
+	//前フレーム後に届いた回転量を今回の入力値として確定する
+	mWheelDelta = mPendingWheelDelta;
+	mPendingWheelDelta = 0.0f;
 	mPreviousPosition = mPosition;
 	for (int index = 0; index < MouseButtonCount; ++index)
 	{
@@ -41,6 +55,7 @@ void MouseDevice::Update()
 
 	if (!mHasFocus)
 	{
+		mWheelDelta = 0.0f;
 		mWindowHandle = nullptr;
 		mViewportWidth = 0.0f;
 		mViewportHeight = 0.0f;
@@ -81,6 +96,10 @@ void MouseDevice::ExitDevice()
 
 bool MouseDevice::HasAnyInput() const
 {
+	if (std::fabs(mWheelDelta) > 0.0001f)
+	{
+		return true;
+	}
 	for (int index = 0; index < MouseButtonCount; ++index)
 	{
 		if (mButtonStates[index] != mPreviousButtonStates[index])
@@ -126,8 +145,14 @@ bool MouseDevice::IsReleased(const BindingType& code) const
 	return index >= 0 && !mButtonStates[index] && mPreviousButtonStates[index];
 }
 
-float MouseDevice::GetAxis(const BindingType&, const BindingType&) const
+float MouseDevice::GetAxis(const BindingType& negativeCode, const BindingType& positiveCode) const
 {
+	if (negativeCode == positiveCode &&
+		std::holds_alternative<MouseAxis>(negativeCode) &&
+		std::get<MouseAxis>(negativeCode) == MouseAxis::Wheel)
+	{
+		return mWheelDelta;
+	}
 	return 0.0f;
 }
 

@@ -33,6 +33,11 @@ enum class MouseButton : unsigned char
     MIDDLE
 };
 
+enum class MouseAxis : unsigned char
+{
+	Wheel
+};
+
 
 
 
@@ -123,6 +128,9 @@ enum  Action
     LOOK,
     SQUAT,
     INTERACT,
+	USE_ITEM,
+	DROP_ITEM,
+	SELECT_ITEM_SLOT,
 
     //UIの操作
     CLOSE_OPTION,
@@ -139,7 +147,8 @@ using BindingType = std::variant
     KeyCode,
     GamePadButton,
     GamePadAnalogCode,
-    MouseButton
+	MouseButton,
+	MouseAxis
 >;
 
 

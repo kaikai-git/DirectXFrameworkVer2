@@ -15,6 +15,9 @@ private:
 	MouseDevice mMouse;		// マウスボタン、ポインター座標、ビューポートサイズ、フォーカス状態を管理する
 
 public:
+	//Win32の入力メッセージをマウス入力へ渡す
+	void HandleWindowMessage(UINT message, WPARAM wParam);
+
 	// MouseDevice自体を外部へ公開せず、ポインター情報の取得処理だけを委譲する。
 	const DirectX::XMFLOAT2& GetPointerPosition() const override
 	{

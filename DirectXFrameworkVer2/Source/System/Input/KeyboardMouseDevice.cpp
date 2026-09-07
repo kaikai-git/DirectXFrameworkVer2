@@ -1,5 +1,11 @@
 ﻿#include "KeyboardMouseDevice.h"
 
+void KeyboardMouseDevice::HandleWindowMessage(UINT message, WPARAM wParam)
+{
+	//ホイールなどポーリングできないマウス入力をMouseDeviceへ通知する
+	mMouse.HandleWindowMessage(message, wParam);
+}
+
 void KeyboardMouseDevice::EnterDevice()
 {
 	// キーボード・マウスが有効なデバイスになったとき、両方の入力受付を開始する。
@@ -64,6 +70,11 @@ float KeyboardMouseDevice::GetAxis(
 	const BindingType& negativeCode,
 	const BindingType& positiveCode) const
 {
+	if (std::holds_alternative<MouseAxis>(negativeCode) ||
+		std::holds_alternative<MouseAxis>(positiveCode))
+	{
+		return mMouse.GetAxis(negativeCode, positiveCode);
+	}
 	return mKeyboard.GetAxis(negativeCode, positiveCode);
 }
 

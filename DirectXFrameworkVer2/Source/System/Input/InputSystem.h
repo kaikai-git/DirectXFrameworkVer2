@@ -25,6 +25,8 @@ public:
 	void Init();
 	void Update();
 	void Uninit();
+	//ウィンドウが受け取った入力メッセージを対応する入力デバイスへ渡す
+	void ProcessWindowMessage(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
 
 	static InputSystem* GetCurrent() { return instance; }
 	static DeviceType GetActiveDevice() { return currentDeviceType; }

@@ -41,6 +41,35 @@ void InputSystem::Update()
 
 }
 
+void InputSystem::ProcessWindowMessage(
+	HWND windowHandle,
+	UINT message,
+	WPARAM wParam,
+	LPARAM lParam)
+{
+	(void)lParam;
+
+	//操作対象ではないウィンドウへ届いた入力はゲーム操作に使用しない
+	if (windowHandle != ::GetForegroundWindow())
+	{
+		return;
+	}
+
+	//キーボード・マウスを管理するデバイスへWin32メッセージを転送する
+	auto deviceIterator = device.find(KEYBOARD_MOUSE);
+	if (deviceIterator == device.end())
+	{
+		return;
+	}
+
+	KeyboardMouseDevice* keyboardMouseDevice =
+		dynamic_cast<KeyboardMouseDevice*>(deviceIterator->second.get());
+	if (keyboardMouseDevice)
+	{
+		keyboardMouseDevice->HandleWindowMessage(message, wParam);
+	}
+}
+
 void InputSystem::ChangeDevice(DeviceType newDeviceType)
 {
 

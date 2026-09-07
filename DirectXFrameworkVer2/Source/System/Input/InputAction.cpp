@@ -147,6 +147,57 @@ void InputAction::Init(InputSystem* system)
 		padInteract.deviceType = GAME_PAD;
 		Bind(INTERACT, padInteract);
 	}
+
+	//選択中アイテムの使用
+	{
+		Binding mouseUseItem;
+		mouseUseItem.actionMap = PLAYER;
+		mouseUseItem.actionType = BUTTON;
+		mouseUseItem.bindingValue = ButtonBinding{ MouseButton::LEFT };
+		mouseUseItem.deviceType = KEYBOARD_MOUSE;
+		Bind(USE_ITEM, mouseUseItem);
+
+		Binding padUseItem;
+		padUseItem.actionMap = PLAYER;
+		padUseItem.actionType = BUTTON;
+		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RIGHT_SHOULDER };
+		padUseItem.deviceType = GAME_PAD;
+		Bind(USE_ITEM, padUseItem);
+	}
+
+	//選択中アイテムを足元へ置く
+	{
+		Binding keyDropItem;
+		keyDropItem.actionMap = PLAYER;
+		keyDropItem.actionType = BUTTON;
+		keyDropItem.bindingValue = ButtonBinding{ KeyCode::G };
+		keyDropItem.deviceType = KEYBOARD_MOUSE;
+		Bind(DROP_ITEM, keyDropItem);
+
+		Binding padDropItem;
+		padDropItem.actionMap = PLAYER;
+		padDropItem.actionType = BUTTON;
+		padDropItem.bindingValue = ButtonBinding{ GamePadButton::Y };
+		padDropItem.deviceType = GAME_PAD;
+		Bind(DROP_ITEM, padDropItem);
+	}
+
+	//マウスホイールとゲームパッド左右で所持スロットを切り替える
+	{
+		Binding mouseSelectItem;
+		mouseSelectItem.actionMap = PLAYER;
+		mouseSelectItem.actionType = AXIS;
+		mouseSelectItem.bindingValue = AxisBinding{ MouseAxis::Wheel, MouseAxis::Wheel };
+		mouseSelectItem.deviceType = KEYBOARD_MOUSE;
+		Bind(SELECT_ITEM_SLOT, mouseSelectItem);
+
+		Binding padSelectItem;
+		padSelectItem.actionMap = PLAYER;
+		padSelectItem.actionType = AXIS;
+		padSelectItem.bindingValue = AxisBinding{ GamePadButton::LEFT_BUTTON, GamePadButton::RIGHT_BUTTON };
+		padSelectItem.deviceType = GAME_PAD;
+		Bind(SELECT_ITEM_SLOT, padSelectItem);
+	}
 	
 
 	//UIのマウスクリック
