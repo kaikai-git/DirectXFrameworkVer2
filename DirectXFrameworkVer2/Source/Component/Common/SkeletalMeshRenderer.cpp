@@ -1,5 +1,6 @@
 ﻿#include "SkeletalMeshRenderer.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "Renderer.h"
 #include "ResourseManager.h"
@@ -217,28 +218,22 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
-	if (ImGui::BeginCombo("Skeletal Model", currentModelKey.c_str()))
+	std::string selectedModelKey = currentModelKey;
+	if (AssetSelectorGUI::Draw(
+		"Skeletal Model",
+		selectedModelKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (const auto& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			const bool selected = currentModelKey == key;
-			if (ImGui::Selectable(key.c_str(), selected)) SetModel(key);
-			if (selected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetModel(selectedModelKey);
 	}
 
-	const char* animationLabel =
-		currentAnimationKey.empty() ? "None" : currentAnimationKey.c_str();
-	if (ImGui::BeginCombo("Animation", animationLabel))
+	std::string selectedAnimationKey = currentAnimationKey;
+	if (AssetSelectorGUI::Draw(
+		"Animation",
+		selectedAnimationKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (const auto& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			const bool selected = currentAnimationKey == key;
-			if (ImGui::Selectable(key.c_str(), selected)) SetAnimation(key);
-			if (selected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetAnimation(selectedAnimationKey);
 	}
 
 	ImGui::Checkbox("Playing", &playing);

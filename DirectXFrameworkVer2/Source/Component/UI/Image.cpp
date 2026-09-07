@@ -4,6 +4,7 @@
 #include "RectTransform.h"
 #include "ResourseManager.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
@@ -153,28 +154,12 @@ nlohmann::json Image::SaveComponent()
 void Image::DebugComponent()
 {
 	//プルダウンで差し替え先の画像を選択出来るように
-
-	if (ImGui::BeginCombo("ImageAll", currentImageKey.c_str()))
+	std::string selectedImageKey = currentImageKey;
+	if (AssetSelectorGUI::Draw(
+		"ImageAll",
+		selectedImageKey,
+		AssetRegistry::GetInstance().GetSpriteMap()))
 	{
-		for (auto const& [key, path] : AssetRegistry::GetInstance().GetSpriteMap())
-		{
-			std::string nowSelectSpriteKey = key;
-
-			//現在のレイヤーのみを強調表示用のフラグ
-			bool isSelected = (currentImageKey == nowSelectSpriteKey);
-
-			if (ImGui::Selectable(nowSelectSpriteKey.c_str(), isSelected))
-			{
-				// ユーザーが選んだものをlayerに代入
-				SetImage(nowSelectSpriteKey);
-			}
-
-			// 選択中の項目にフォーカスを当てる
-			if (isSelected)
-			{
-				ImGui::SetItemDefaultFocus();
-			}
-		}
-		ImGui::EndCombo();
+		SetImage(selectedImageKey);
 	}
 }

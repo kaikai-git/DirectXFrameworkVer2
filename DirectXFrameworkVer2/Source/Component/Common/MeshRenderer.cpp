@@ -5,6 +5,7 @@
 #include "ResourseManager.h"
 #include "Renderer.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
@@ -196,17 +197,12 @@ void MeshRenderer::DebugComponent()
 		&mDrawMesh);
 
 	// モデル選択
-	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
+	std::string selectedModelKey = currentModelKey;
+	if (AssetSelectorGUI::Draw(
+		"ModelAll",
+		selectedModelKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (auto const& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			bool isSelected = (currentModelKey == key);
-			if (ImGui::Selectable(key.c_str(), isSelected))
-			{
-				SetModel(key, key); //メッシュに紐づいているテクスチャでロード
-			}
-			if (isSelected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetModel(selectedModelKey, selectedModelKey);
 	}
 }

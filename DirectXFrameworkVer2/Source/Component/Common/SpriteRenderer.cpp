@@ -5,6 +5,7 @@
 #include "ResourseManager.h"
 #include "Renderer.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
@@ -159,29 +160,12 @@ nlohmann::json SpriteRenderer::SaveComponent()
 void SpriteRenderer::DebugComponent()
 {
 	//プルダウンで差し替え先の画像を選択出来るように
-
-	if (ImGui::BeginCombo("SpriteAll", currentSpriteKey.c_str()))
+	std::string selectedSpriteKey = currentSpriteKey;
+	if (AssetSelectorGUI::Draw(
+		"SpriteAll",
+		selectedSpriteKey,
+		AssetRegistry::GetInstance().GetSpriteMap()))
 	{
-		for (auto const& [key,path] :AssetRegistry::GetInstance().GetSpriteMap())
-		{
-			std::string nowSelectSpriteKey = key;
-
-			//現在のレイヤーのみを強調表示用のフラグ
-			bool isSelected = (currentSpriteKey == nowSelectSpriteKey);
-
-			if (ImGui::Selectable(nowSelectSpriteKey.c_str(), isSelected))
-			{
-				// ユーザーが選んだものをlayerに代入
-				SetSprite(nowSelectSpriteKey);
-			}
-
-			// 選択中の項目にフォーカスを当てる
-			if (isSelected)
-			{
-				ImGui::SetItemDefaultFocus();
-			}
-		}
-		ImGui::EndCombo();
+		SetSprite(selectedSpriteKey);
 	}
-
 }

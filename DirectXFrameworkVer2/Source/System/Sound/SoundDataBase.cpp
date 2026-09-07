@@ -1,5 +1,6 @@
 ﻿#include "SoundDataBase.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -109,26 +110,12 @@ void SoundDataBase::DrawDefinitionGUI(
 	SE_LABEL label,
 	SoundData& definition)
 {
-	const char* preview = definition.assetKey.empty()? "<Select Sound>" : definition.assetKey.c_str();
-
 	//音データを選択
-	if (ImGui::BeginCombo("Sound Asset", preview))
-	{
-		for (const auto& [assetKey, path] :AssetRegistry::GetInstance().GetSoundMap())
-		{
-			const bool selected = definition.assetKey == assetKey;
-			if (ImGui::Selectable(assetKey.c_str(), selected))
-			{
-				definition.assetKey = assetKey;
-			}
-
-			if (selected)
-			{
-				ImGui::SetItemDefaultFocus();
-			}
-		}
-		ImGui::EndCombo();
-	}
+	AssetSelectorGUI::Draw(
+		"Sound Asset",
+		definition.assetKey,
+		AssetRegistry::GetInstance().GetSoundMap(),
+		"<Select Sound>");
 
 	ImGui::SliderFloat("Base Volume", &definition.baseVolume, 0.0f, 1.0f);
 	ImGui::Checkbox("Loop", &definition.loop);
