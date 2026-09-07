@@ -14,8 +14,10 @@ private:
 public:
 	PlayerHealth(GameObject* owner, const int& updateOrder = 10);
 	void TakeDamage();
+	bool Heal(int amount);
 	bool IsDead() const { return mCurrentHealth <= 0; }
 	int GetCurrentHealth() const { return mCurrentHealth; }
+	int GetMaxHealth() const { return mMaxHealth; }
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
