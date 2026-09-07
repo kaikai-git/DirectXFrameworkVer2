@@ -98,6 +98,33 @@
             "Label": "Select",
             "Loop": false,
             "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Change",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemChange",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_PickUp",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemPickUp",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Drop",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemDrop",
+            "Loop": false,
+            "MaxDistance": 10.0
         }
     ],
     "Version": 1

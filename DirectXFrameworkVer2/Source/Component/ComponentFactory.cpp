@@ -29,6 +29,10 @@
 #include "UI/Image.h"
 #include "UI/Button.h"
 #include "UI/TitleMenuController.h"
+#include "UI/InteractionCursor.h"
+#include "Item/ItemComponent.h"
+#include "Item/HealingItem.h"
+#include "Item/PlayerInventory.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -65,5 +69,9 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "Image", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Image>()); } },
 	{ "Button", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Button>()); } },
 	{ "TitleMenuController", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleMenuController>()); } },
+	{ "InteractionCursor", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<InteractionCursor>()); } },
+	{ "ItemComponent", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<ItemComponent>()); } },
+	{ "HealingItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<HealingItem>()); } },
+	{ "PlayerInventory", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<PlayerInventory>()); } },
 
  };

@@ -149,9 +149,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="GameObjectReference.cpp" />
+	<ClCompile Include="Source\Component\Item\ItemComponent.cpp" />
+	<ClCompile Include="Source\Component\Item\HealingItem.cpp" />
+	<ClCompile Include="Source\Component\Item\PlayerInventory.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="Source\Component\UI\TitleMenuController.cpp" />
+	<ClCompile Include="Source\Component\UI\InteractionCursor.cpp" />
     <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
@@ -233,6 +237,7 @@
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
+	<ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
     <ClCompile Include="Source\System\Input\DebugInput.cpp" />
     <ClCompile Include="Source\System\Game\Game.cpp" />
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp" />
@@ -265,9 +270,15 @@
   <ItemGroup>
     <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
+	<ClInclude Include="Source\Component\Item\ItemTypes.h" />
+	<ClInclude Include="Source\Component\Item\IItemUseTarget.h" />
+	<ClInclude Include="Source\Component\Item\ItemComponent.h" />
+	<ClInclude Include="Source\Component\Item\HealingItem.h" />
+	<ClInclude Include="Source\Component\Item\PlayerInventory.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="Source\Component\UI\TitleMenuController.h" />
+	<ClInclude Include="Source\Component\UI\InteractionCursor.h" />
     <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="PlayerDetector.h" />
     <ClInclude Include="Source\System\Render\UI\UIDefine.h" />
@@ -280,6 +291,7 @@
     <ClInclude Include="Source\AI\PatrolState.h" />
     <ClInclude Include="Source\AI\SearchState.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
+	<ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
     <ClInclude Include="Source\System\GameLoop\Editor.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\IdleState.h" />

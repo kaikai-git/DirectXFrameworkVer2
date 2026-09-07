@@ -14,11 +14,18 @@ PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
 
 void PlayerDetector::Start()
 {
-	 playerCam = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Camera0");
+	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
+	playerCam = scene ? scene->FindGameObject("Camera0") : nullptr;
 }
 
 void PlayerDetector::Update(float deltaTime)
 {
+	if (!isEnabled)
+	{
+		mCanInteract = false;
+		return;
+	}
+
 	OnInteract();
 }
 
@@ -26,36 +33,67 @@ void PlayerDetector::Update(float deltaTime)
 //カメラの前方にレイを飛ばして、プレイヤーが調査できる範囲にいるか判定する
 void PlayerDetector::OnInteract()
 {
-	if(!InputAction::Triggered(INTERACT))return;
+	GameObject* detectedObject = FindInteractableObject();
+	mCanInteract = detectedObject != nullptr;
 
+	if (!InputAction::Triggered(INTERACT))return;
+
+	if (!detectedObject)
+	{
+		return;
+	}
+
+	std::cout << detectedObject->GetName() << std::endl;
+
+	//検出したオブジェクトに付いているすべての調査可能コンポーネントへ通知する
+	for (const auto& component : detectedObject->components)
+	{
+		if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
+		{
+			interactable->OnInteracted(mOwner);
+		}
+	}
+}
+
+GameObject* PlayerDetector::FindInteractableObject() const
+{
+	if (!playerCam)
+	{
+		return nullptr;
+	}
+
+	Transform* cameraTransform = playerCam->GetComponent<Transform>();
+	if (!cameraTransform)
+	{
+		return nullptr;
+	}
+
+	//プレイヤーカメラの位置から正面へ調査用レイを作成する
 	Physics::Ray detactRay;
-	detactRay.direction = playerCam->GetComponent<Transform>()->GetForward();
+	detactRay.direction = cameraTransform->GetForward();
 	detactRay.distance = mDetectRange;
-	detactRay.origin = playerCam->GetComponent<Transform>()->GetWorldPosition();
+	detactRay.origin = cameraTransform->GetWorldPosition();
 
 	//レイヤーマスクを作成して、Interactableレイヤーのオブジェクトのみを検出する
 	LayerMask adminLayerMask = GetLayerMask({Layer::Interactable});
 	Physics::RaycastHit hit = Physics::Raycast(detactRay, mOwner, adminLayerMask);
 	Physics::DrawRay(detactRay, DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f), 0.1f);
 
-	if(hit.isHit)
+	if (!hit.isHit || !hit.hitObject)
 	{
-		std::cout << hit.hitObject->GetName() << std::endl;
-		if (hit.hitObject->GetTag() == Tag::TEST)
+		return nullptr;
+	}
+
+	//レイヤー設定だけでなく、実際にインタラクト処理を持つ対象か確認する
+	for (const auto& component : hit.hitObject->components)
+	{
+		if (dynamic_cast<IInteracted*>(component.get()))
 		{
-			for (const auto& component : hit.hitObject->components)
-			{
-				Component* c = component.get();
-
-				if (auto* t = dynamic_cast<IInteracted*>(c))
-				{
-
-					t->OnInteracted();
-				}
-			}
+			return hit.hitObject;
 		}
 	}
 
+	return nullptr;
 }
 void PlayerDetector::DebugComponent()
 {
