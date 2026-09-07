@@ -16,7 +16,7 @@ private:
 
 public:
 	//Win32の入力メッセージをマウス入力へ渡す
-	void HandleWindowMessage(UINT message, WPARAM wParam);
+	void HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
 	// MouseDevice自体を外部へ公開せず、ポインター情報の取得処理だけを委譲する。
 	const DirectX::XMFLOAT2& GetPointerPosition() const override

@@ -1,9 +1,9 @@
 ﻿#include "KeyboardMouseDevice.h"
 
-void KeyboardMouseDevice::HandleWindowMessage(UINT message, WPARAM wParam)
+void KeyboardMouseDevice::HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
 	//ホイールなどポーリングできないマウス入力をMouseDeviceへ通知する
-	mMouse.HandleWindowMessage(message, wParam);
+	mMouse.HandleWindowMessage(message, wParam, lParam);
 }
 
 void KeyboardMouseDevice::EnterDevice()
@@ -84,5 +84,13 @@ DirectX::XMFLOAT2 KeyboardMouseDevice::GetVector2(
 	const BindingType& left,
 	const BindingType& right) const
 {
+	if (std::holds_alternative<MouseAxis>(up) ||
+		std::holds_alternative<MouseAxis>(down) ||
+		std::holds_alternative<MouseAxis>(left) ||
+		std::holds_alternative<MouseAxis>(right))
+	{
+		return mMouse.GetVector2(up, down, left, right);
+	}
+
 	return mKeyboard.GetVector2(up, down, left, right);
 }

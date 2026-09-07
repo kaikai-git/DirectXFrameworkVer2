@@ -35,7 +35,9 @@ enum class MouseButton : unsigned char
 
 enum class MouseAxis : unsigned char
 {
-	Wheel
+	Wheel,
+	MoveX,
+	MoveY
 };
 
 
@@ -126,6 +128,7 @@ enum  Action
     MOVE,
     DASH,
     LOOK,
+	MOUSE_LOOK,
     SQUAT,
     INTERACT,
 	USE_ITEM,

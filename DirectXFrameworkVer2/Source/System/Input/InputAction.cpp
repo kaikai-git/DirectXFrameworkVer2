@@ -96,6 +96,20 @@ void InputAction::Init(InputSystem* system)
 		keyLook.deviceType = KEYBOARD_MOUSE;
 		Bind(LOOK, keyLook);
 
+		//マウスのフレーム間移動量を一人称カメラの視点操作へ割り当てる
+		Binding mouseLook;
+		mouseLook.actionMap = PLAYER;
+		mouseLook.actionType = VECTOR2;
+		mouseLook.bindingValue = Vector2Binding
+		{
+			MouseAxis::MoveY,
+			MouseAxis::MoveY,
+			MouseAxis::MoveX,
+			MouseAxis::MoveX
+		};
+		mouseLook.deviceType = KEYBOARD_MOUSE;
+		Bind(MOUSE_LOOK, mouseLook);
+
 		Binding conLook;
 		conLook.actionMap = PLAYER;
 		conLook.actionType = VECTOR2;

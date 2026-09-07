@@ -24,7 +24,7 @@ namespace
 	}
 }
 
-void MouseDevice::HandleWindowMessage(UINT message, WPARAM wParam)
+void MouseDevice::HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
 	//ホイールは現在状態をポーリングできないため、メッセージ到着時に回転量を蓄積する
 	if (message == WM_MOUSEWHEEL)
@@ -32,10 +32,35 @@ void MouseDevice::HandleWindowMessage(UINT message, WPARAM wParam)
 		mPendingWheelDelta += static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) /
 			static_cast<float>(WHEEL_DELTA);
 	}
+	else if (message == WM_INPUT)
+	{
+		//画面端でも回転を継続できるよう、OSカーソル座標ではなく生の移動量を取得する
+		RAWINPUT rawInput{};
+		UINT rawInputSize = sizeof(rawInput);
+		const UINT readSize = GetRawInputData(
+			reinterpret_cast<HRAWINPUT>(lParam),
+			RID_INPUT,
+			&rawInput,
+			&rawInputSize,
+			sizeof(RAWINPUTHEADER));
+
+		if (readSize == rawInputSize && rawInput.header.dwType == RIM_TYPEMOUSE)
+		{
+			mPendingMovementDelta.x += static_cast<float>(rawInput.data.mouse.lLastX);
+			mPendingMovementDelta.y += static_cast<float>(rawInput.data.mouse.lLastY);
+		}
+	}
 }
 
 void MouseDevice::EnterDevice()
 {
+	//フォーカス中のウィンドウへマウスの生入力を送る
+	RAWINPUTDEVICE mouseDevice{};
+	mouseDevice.usUsagePage = 0x01;
+	mouseDevice.usUsage = 0x02;
+	mouseDevice.dwFlags = 0;
+	mouseDevice.hwndTarget = nullptr;
+	RegisterRawInputDevices(&mouseDevice, 1, sizeof(mouseDevice));
 }
 
 void MouseDevice::Update()
@@ -43,6 +68,8 @@ void MouseDevice::Update()
 	//前フレーム後に届いた回転量を今回の入力値として確定する
 	mWheelDelta = mPendingWheelDelta;
 	mPendingWheelDelta = 0.0f;
+	mMovementDelta = mPendingMovementDelta;
+	mPendingMovementDelta = { 0.0f, 0.0f };
 	mPreviousPosition = mPosition;
 	for (int index = 0; index < MouseButtonCount; ++index)
 	{
@@ -56,6 +83,7 @@ void MouseDevice::Update()
 	if (!mHasFocus)
 	{
 		mWheelDelta = 0.0f;
+		mMovementDelta = { 0.0f, 0.0f };
 		mWindowHandle = nullptr;
 		mViewportWidth = 0.0f;
 		mViewportHeight = 0.0f;
@@ -92,11 +120,15 @@ void MouseDevice::Update()
 
 void MouseDevice::ExitDevice()
 {
+	mMovementDelta = { 0.0f, 0.0f };
+	mPendingMovementDelta = { 0.0f, 0.0f };
 }
 
 bool MouseDevice::HasAnyInput() const
 {
-	if (std::fabs(mWheelDelta) > 0.0001f)
+	if (std::fabs(mWheelDelta) > 0.0001f ||
+		std::fabs(mMovementDelta.x) > 0.0001f ||
+		std::fabs(mMovementDelta.y) > 0.0001f)
 	{
 		return true;
 	}
@@ -149,20 +181,43 @@ float MouseDevice::GetAxis(const BindingType& negativeCode, const BindingType& p
 {
 	if (negativeCode == positiveCode &&
 		std::holds_alternative<MouseAxis>(negativeCode) &&
-		std::get<MouseAxis>(negativeCode) == MouseAxis::Wheel)
+		std::holds_alternative<MouseAxis>(positiveCode))
 	{
-		return mWheelDelta;
+		switch (std::get<MouseAxis>(negativeCode))
+		{
+		case MouseAxis::Wheel:
+			return mWheelDelta;
+		case MouseAxis::MoveX:
+			return mMovementDelta.x;
+		case MouseAxis::MoveY:
+			//ほかの視点入力と同様に、上方向を正として返す
+			return -mMovementDelta.y;
+		default:
+			return 0.0f;
+		}
 	}
 	return 0.0f;
 }
 
 DirectX::XMFLOAT2 MouseDevice::GetVector2(
-	const BindingType&,
-	const BindingType&,
-	const BindingType&,
-	const BindingType&) const
+	const BindingType& up,
+	const BindingType& down,
+	const BindingType& left,
+	const BindingType& right) const
 {
-	return { 0.0f, 0.0f };
+	if (!std::holds_alternative<MouseAxis>(up) ||
+		!std::holds_alternative<MouseAxis>(down) ||
+		!std::holds_alternative<MouseAxis>(left) ||
+		!std::holds_alternative<MouseAxis>(right))
+	{
+		return { 0.0f, 0.0f };
+	}
+
+	return
+	{
+		GetAxis(left, right),
+		GetAxis(up, down)
+	};
 }
 
 int MouseDevice::GetButtonIndex(MouseButton button)

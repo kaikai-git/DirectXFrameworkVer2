@@ -47,8 +47,6 @@ void InputSystem::ProcessWindowMessage(
 	WPARAM wParam,
 	LPARAM lParam)
 {
-	(void)lParam;
-
 	//操作対象ではないウィンドウへ届いた入力はゲーム操作に使用しない
 	if (windowHandle != ::GetForegroundWindow())
 	{
@@ -66,7 +64,7 @@ void InputSystem::ProcessWindowMessage(
 		dynamic_cast<KeyboardMouseDevice*>(deviceIterator->second.get());
 	if (keyboardMouseDevice)
 	{
-		keyboardMouseDevice->HandleWindowMessage(message, wParam);
+		keyboardMouseDevice->HandleWindowMessage(message, wParam, lParam);
 	}
 }
 

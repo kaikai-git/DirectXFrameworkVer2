@@ -9,6 +9,8 @@ private:
 	HWND mWindowHandle = nullptr;
 	DirectX::XMFLOAT2 mPosition = { 0.0f, 0.0f };
 	DirectX::XMFLOAT2 mPreviousPosition = { 0.0f, 0.0f };
+	DirectX::XMFLOAT2 mMovementDelta = { 0.0f, 0.0f };		//現在のフレームで使用するマウス移動量
+	DirectX::XMFLOAT2 mPendingMovementDelta = { 0.0f, 0.0f };	//次の更新まで蓄積するマウス移動量
 	float mViewportWidth = 0.0f;
 	float mViewportHeight = 0.0f;
 	bool mButtonStates[3]{};
@@ -19,7 +21,7 @@ private:
 	static int GetButtonIndex(MouseButton button);
 public:
 	//Win32メッセージからホイール回転量を受け取る
-	void HandleWindowMessage(UINT message, WPARAM wParam);
+	void HandleWindowMessage(UINT message, WPARAM wParam, LPARAM lParam);
 	void EnterDevice() override;
 	void Update() override;
 	void ExitDevice() override;

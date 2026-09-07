@@ -62,10 +62,11 @@ void FirstPersonCamera::Update(float deltaTime)
 	}
 
 	const DirectX::XMFLOAT2 lookInput = InputAction::GetVector2(LOOK);
-	yaw += lookInput.x * lookSpeed * deltaTime;
+	const DirectX::XMFLOAT2 mouseLookInput = InputAction::GetVector2(MOUSE_LOOK);
+	yaw += lookInput.x * lookSpeed * deltaTime + mouseLookInput.x * mouseLookSensitivity;
 
 	const float pitchDirection = invertY ? 1.0f : -1.0f;
-	pitch += lookInput.y * lookSpeed * pitchDirection * deltaTime;
+	pitch += (lookInput.y * lookSpeed * deltaTime + mouseLookInput.y * mouseLookSensitivity) * pitchDirection;
 	pitch = std::clamp(pitch, minPitch, maxPitch);
 
 	if (playerTransform)
@@ -117,6 +118,7 @@ void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
 void FirstPersonCamera::DebugComponent()
 {
 	ImGui::DragFloat("Look Speed", &lookSpeed, 1.0f, 1.0f, 720.0f);
+	ImGui::DragFloat("Mouse Look Sensitivity", &mouseLookSensitivity, 0.01f, 0.01f, 2.0f);
 	ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
 	ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
 	ImGui::Checkbox("Invert Y", &invertY);
@@ -130,6 +132,7 @@ nlohmann::json FirstPersonCamera::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;
 	compJson["LookSpeed"] = lookSpeed;
+	compJson["MouseLookSensitivity"] = mouseLookSensitivity;
 	compJson["MinPitch"] = minPitch;
 	compJson["MaxPitch"] = maxPitch;
 	compJson["InvertY"] = invertY;
@@ -142,6 +145,7 @@ nlohmann::json FirstPersonCamera::SaveComponent()
 void FirstPersonCamera::LoadComponent(const nlohmann::json& compJson)
 {
 	lookSpeed = compJson.value("LookSpeed", lookSpeed);
+	mouseLookSensitivity = (std::max)(compJson.value("MouseLookSensitivity", mouseLookSensitivity), 0.0f);
 	minPitch = compJson.value("MinPitch", minPitch);
 	maxPitch = compJson.value("MaxPitch", maxPitch);
 	invertY = compJson.value("InvertY", invertY);

@@ -24,6 +24,7 @@ private:
 	float yaw = 0.0f;
 	float pitch = 0.0f;
 	float lookSpeed = 120.0f;
+	float mouseLookSensitivity = 0.15f;	//マウスが1ピクセル動いたときの回転角度
 	float minPitch = -89.0f;
 	float maxPitch = 89.0f;
 	bool invertY = false;
