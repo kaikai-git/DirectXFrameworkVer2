@@ -25,6 +25,15 @@ SoundDataBase::SoundDataBase()
 	8.0f,  // maxDistance
 	SoundEventType::PlayerAction };
 
+	//投げたボトルが割れた位置から発生し、敵の調査対象になる音
+	mDefinitions[static_cast<size_t>(SE_LABEL::GLASS_CRACK)] = {
+	"SE_Grass",
+	1.0f,
+	false,
+	true,
+	30.0f,
+	SoundEventType::ObjectImpact };
+
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
 

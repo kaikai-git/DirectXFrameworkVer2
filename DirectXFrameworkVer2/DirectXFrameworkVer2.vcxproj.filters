@@ -148,15 +148,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-	<ClCompile Include="Source\Component\Item\ItemComponent.cpp">
-	  <Filter>Component\Item</Filter>
-	</ClCompile>
-	<ClCompile Include="Source\Component\Item\HealingItem.cpp">
-	  <Filter>Component\Item</Filter>
-	</ClCompile>
-	<ClCompile Include="Source\Component\Item\PlayerInventory.cpp">
-	  <Filter>Component\Item</Filter>
-	</ClCompile>
+    <ClCompile Include="Source\Component\Item\ItemComponent.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\HealingItem.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
@@ -247,9 +244,9 @@
     <ClCompile Include="Source\System\Debug\Debugger.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
-	<ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
-	  <Filter>System\Debug</Filter>
-	</ClCompile>
+    <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp">
       <Filter>GameObject\Base</Filter>
     </ClCompile>
@@ -495,26 +492,29 @@
     <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-	<ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
-	  <Filter>Component\UI</Filter>
-	</ClCompile>
+    <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\PlayerInventory.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\BottleItem.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-	<ClInclude Include="Source\Component\Item\ItemTypes.h">
-	  <Filter>Component\Item</Filter>
-	</ClInclude>
-	<ClInclude Include="Source\Component\Item\IItemUseTarget.h">
-	  <Filter>Component\Item</Filter>
-	</ClInclude>
-	<ClInclude Include="Source\Component\Item\ItemComponent.h">
-	  <Filter>Component\Item</Filter>
-	</ClInclude>
-	<ClInclude Include="Source\Component\Item\HealingItem.h">
-	  <Filter>Component\Item</Filter>
-	</ClInclude>
-	<ClInclude Include="Source\Component\Item\PlayerInventory.h">
-	  <Filter>Component\Item</Filter>
-	</ClInclude>
+    <ClInclude Include="Source\Component\Item\ItemTypes.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\IItemUseTarget.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\ItemComponent.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\HealingItem.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
@@ -800,9 +800,9 @@
     <ClInclude Include="Source\System\Debug\DebugDraw.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
-	<ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
-	  <Filter>System\Debug</Filter>
-	</ClInclude>
+    <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Debug\LineRenderer.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
@@ -908,11 +908,17 @@
     <ClInclude Include="Source\Component\UI\TitleMenuController.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-	<ClInclude Include="Source\Component\UI\InteractionCursor.h">
-	  <Filter>Component\UI</Filter>
-	</ClInclude>
+    <ClInclude Include="Source\Component\UI\InteractionCursor.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Render\UI\UIDefine.h">
       <Filter>System\Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\PlayerInventory.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\BottleItem.h">
+      <Filter>Component\Item</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

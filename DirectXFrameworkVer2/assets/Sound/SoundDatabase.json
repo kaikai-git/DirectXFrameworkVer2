@@ -3,7 +3,7 @@
         {
             "AffectsGameplay": false,
             "AssetKey": "SE_Squat",
-            "BaseVolume": 0.10100000351667404,
+            "BaseVolume": 0.7889999747276306,
             "EventType": 4,
             "Label": "Squat",
             "Loop": false,
@@ -125,6 +125,15 @@
             "Label": "ItemDrop",
             "Loop": false,
             "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Grass",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "GlassCrack",
+            "Loop": false,
+            "MaxDistance": 420.29998779296875
         }
     ],
     "Version": 1
