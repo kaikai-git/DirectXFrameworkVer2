@@ -504,6 +504,7 @@
     <ClCompile Include="UIText.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="TextRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -926,6 +927,7 @@
     <ClInclude Include="UIText.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
+    <ClInclude Include="TextRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">

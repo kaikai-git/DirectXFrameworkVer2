@@ -5,6 +5,9 @@
 #include "GameLoop/Editor.h"
 #include "SceneManager.h"
 #include "ResourseManager.h"
+#include <iostream>
+#include <iomanip>
+
 
 Application::Application()
 {
@@ -18,7 +21,9 @@ Application::~Application()
 
 bool Application::InitApp()
 {
-    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成 windowの作成で使用するためここで呼ぶ
+    // 文字描画を含む共通描画基盤を、ウィンドウ生成より先に初期化する。
+    const HRESULT hr = Renderer::InitDevice();
+    
 
     WindowDesc windowDesc;
     windowDesc.width = 1920;

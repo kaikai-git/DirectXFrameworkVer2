@@ -81,6 +81,7 @@ private:
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
+	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
 
 public:
 	Renderer();

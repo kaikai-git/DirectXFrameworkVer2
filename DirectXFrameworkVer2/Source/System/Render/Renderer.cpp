@@ -3,6 +3,7 @@
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
 #include "System/Render/UI/UIDefine.h"
+#include "TextRenderer.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -37,7 +38,7 @@ HRESULT Renderer::InitDevice()
 		nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
 		nullptr,
-		0,
+		D3D11_CREATE_DEVICE_BGRA_SUPPORT, // Direct2Dとの連携に必要
 		nullptr,
 		0,
 		D3D11_SDK_VERSION,
@@ -142,7 +143,12 @@ HRESULT Renderer::InitDevice()
 	m_pDeviceContext->PSSetSamplers(0, 1, &samplerState);
 	samplerState->Release();
 
-	return S_OK;
+	return InitTextRendering();
+}
+
+HRESULT Renderer::InitTextRendering()
+{
+	return TextRenderer::GetInstance().Initialize(m_pDevice);
 }
 
 //--------------------------------------------------------------------------------------
@@ -373,6 +379,8 @@ void Renderer::UninitWindow()
 //--------------------------------------------------------------------------------------
 void Renderer::UninitDevice()
 {
+	// D3D11デバイスより先に文字描画基盤を解放する。
+	TextRenderer::GetInstance().Shutdown();
 
 	if (m_pDeviceContext)
 	{
