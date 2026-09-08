@@ -92,13 +92,9 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 		return false;
 	}
 
-	//最初に取得したアイテムはそのまま選択状態にする
-	const bool wasEmpty = GetItemCount() == 0;
+	//取得したアイテムをすぐ確認・使用できるよう、そのスロットを選択状態にする
 	mSlots[static_cast<std::size_t>(freeSlot)].Set(item->GetOwner());
-	if (wasEmpty)
-	{
-		mSelectedSlot = static_cast<std::size_t>(freeSlot);
-	}
+	mSelectedSlot = static_cast<std::size_t>(freeSlot);
 
 	ApplySelection();
 	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_PICK_UP);
@@ -138,12 +134,34 @@ bool PlayerInventory::UseSelectedItem()
 	context.user = mOwner;
 	context.target = detector->FindInteractableObject();
 
+	//投擲物などがカメラの位置と向きを使用できるよう、使用時の情報を渡す
+	Transform* holdAnchor = ResolveHoldAnchor();
+	Transform* itemTransform = item->GetOwner() ? item->GetOwner()->GetComponent<Transform>() : nullptr;
+	Transform* playerTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+	if (itemTransform)
+	{
+		context.useOrigin = itemTransform->GetWorldPosition();
+	}
+	if (holdAnchor)
+	{
+		context.useDirection = holdAnchor->GetForward();
+	}
+	else if (playerTransform)
+	{
+		context.useDirection = playerTransform->GetForward();
+	}
+
 	const ItemUseResult result = item->Use(context);
 
 	//消費型アイテムはスロットから外し、シーン上のゲームオブジェクトも破棄する
 	if (result == ItemUseResult::Consumed)
 	{
 		RemoveSelectedItem(true);
+	}
+	//投げるアイテムはゲームオブジェクトを残したまま、スロットからだけ取り除く
+	else if (result == ItemUseResult::Released)
+	{
+		RemoveSelectedItem(false);
 	}
 	return result != ItemUseResult::Failed;
 }

@@ -32,13 +32,22 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 
 void ItemComponent::Start()
 {
+	transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+	if (!transform)
+	{
+		return;
+	}
+
+	//アイテムをGUIから追加した場合も、取得用レイの対象レイヤーへ自動的に登録する
+	if (mOwner->GetLayer() != Layer::Interactable)
+	{
+		mOwner->SetLayer(Layer::Interactable);
+	}
+
 	//ドロップしたときに元の大きさへ戻せるよう、配置時の拡大率を記録する
 	if (!mIsInInventory)
 	{
-		if (Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr)
-		{
-			mWorldScale = transform->GetLocalScale();
-		}
+		mWorldScale = transform->GetLocalScale();
 	}
 }
 
@@ -69,7 +78,10 @@ void ItemComponent::OnInteracted(GameObject* interactor)
 	}
 
 	//空きスロットの探索や所持上限の判定はインベントリ側へ任せる
-	inventory->TryAddItem(this);
+	if (!inventory->TryAddItem(this))
+	{
+		std::cerr << "Item pickup failed: the item could not be added to the inventory." << std::endl;
+	}
 }
 
 ItemUseResult ItemComponent::Use(const ItemUseContext& context)

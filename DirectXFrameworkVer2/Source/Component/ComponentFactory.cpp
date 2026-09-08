@@ -32,6 +32,7 @@
 #include "UI/InteractionCursor.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
+#include "Item/BottleItem.h"
 #include "Item/PlayerInventory.h"
  /// <summary>
  /// コンポーネントを登録するマップ
@@ -72,6 +73,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "InteractionCursor", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<InteractionCursor>()); } },
 	{ "ItemComponent", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<ItemComponent>()); } },
 	{ "HealingItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<HealingItem>()); } },
+	{ "BottleItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<BottleItem>()); } },
 	{ "PlayerInventory", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<PlayerInventory>()); } },
 
  };

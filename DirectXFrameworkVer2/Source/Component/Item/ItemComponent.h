@@ -30,13 +30,12 @@ private:
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
 
-	//取得中は当たり判定を無効にし、配置時は再び有効にする
-	void SetColliderEnabled(bool enabled);
-
 protected:
 	//派生アイテムが自身の分類を固定するために使用する
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
-
+	//取得中は当たり判定を無効にし、配置時は再び有効にする
+	void SetColliderEnabled(bool enabled);
+	Transform* transform = nullptr;
 public:
 	ItemComponent(GameObject* owner, const int& updateOrder = 20);
 
