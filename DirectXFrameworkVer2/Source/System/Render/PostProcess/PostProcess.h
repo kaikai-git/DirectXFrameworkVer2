@@ -6,6 +6,7 @@
 #include <SimpleMath.h>
 #include <cstdint>
 #include <d3d11.h>
+#include <filesystem>
 #include <vector>
 #include <wrl/client.h>
 
@@ -50,6 +51,10 @@ private:
 
 	bool mInitialized = false;
 	bool mIsEnabled = true;
+	std::filesystem::path mSettingsFilePath{ "assets/Data/Rendering/PostProcessSettings.json" };
+
+	void LoadSettings();
+	bool SaveSettings() const;
 public:
 	/**
 	 * @brief 全画面描画に必要なリソースを作成する
@@ -64,5 +69,5 @@ public:
 
 	void DebugWindow();
 	bool IsEnabled() const { return mIsEnabled; }
-	void SetEnabled(bool isEnabled) { mIsEnabled = isEnabled; }
+	void SetEnabled(bool isEnabled);
 };

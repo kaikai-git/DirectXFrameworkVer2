@@ -1,6 +1,11 @@
 ﻿#include "PostProcess.h"
 #include "Renderer.h"
 #include "imgui.h"
+#include <fstream>
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <system_error>
+
 bool PostProcess::Initialize()
 {
 	// 既に初期化済みなら作り直さない
@@ -70,8 +75,90 @@ bool PostProcess::Initialize()
 		return false;
 	}
 
+	LoadSettings();
 	mInitialized = true;
 	return true;
+}
+
+/**
+ * @brief 保存済みのポストプロセス設定を読み込む
+ */
+void PostProcess::LoadSettings()
+{
+	if (mSettingsFilePath.empty() || !std::filesystem::exists(mSettingsFilePath))
+	{
+		return;
+	}
+
+	try
+	{
+		std::ifstream file(mSettingsFilePath);
+		if (!file)
+		{
+			std::cerr << "Failed to open post-process settings file." << std::endl;
+			return;
+		}
+
+		nlohmann::json root;
+		file >> root;
+		mIsEnabled = root.value("Enabled", mIsEnabled);
+	}
+	catch (const std::exception& exception)
+	{
+		std::cerr << "Failed to load post-process settings: "
+			<< exception.what() << std::endl;
+	}
+}
+
+/**
+ * @brief ポストプロセスのオン・オフをファイルへ保存する
+ *
+ * @return 保存に成功した場合はtrue
+ */
+bool PostProcess::SaveSettings() const
+{
+	if (mSettingsFilePath.empty())
+	{
+		return false;
+	}
+
+	std::error_code errorCode;
+	if (!mSettingsFilePath.parent_path().empty())
+	{
+		std::filesystem::create_directories(mSettingsFilePath.parent_path(), errorCode);
+		if (errorCode)
+		{
+			std::cerr << "Failed to create post-process settings directory: "
+				<< errorCode.message() << std::endl;
+			return false;
+		}
+	}
+
+	nlohmann::json root;
+	root["Version"] = 1;
+	root["Enabled"] = mIsEnabled;
+
+	std::ofstream file(mSettingsFilePath);
+	if (!file)
+	{
+		std::cerr << "Failed to open post-process settings file for writing: "
+			<< mSettingsFilePath << std::endl;
+		return false;
+	}
+
+	file << root.dump(4);
+	return static_cast<bool>(file);
+}
+
+void PostProcess::SetEnabled(bool isEnabled)
+{
+	if (mIsEnabled == isEnabled)
+	{
+		return;
+	}
+
+	mIsEnabled = isEnabled;
+	SaveSettings();
 }
 
 void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
@@ -140,7 +227,11 @@ void PostProcess::DebugWindow()
 		return;
 	}
 
-	ImGui::Checkbox("Enable Post Process", &mIsEnabled);
+	bool isEnabled = mIsEnabled;
+	if (ImGui::Checkbox("Enable Post Process", &isEnabled))
+	{
+		SetEnabled(isEnabled);
+	}
 
 
 	ImGui::End();

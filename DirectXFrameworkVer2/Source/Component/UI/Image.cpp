@@ -5,6 +5,7 @@
 #include "ResourseManager.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
+#include "UIText.h"
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
@@ -110,6 +111,8 @@ void Image::DrawUI(Renderer* renderer)
 		0,
 		0);
 }
+
+
 
 //画像を差し替え
 void Image::SetImage(const std::string& imageKey)
