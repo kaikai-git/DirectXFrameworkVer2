@@ -27,6 +27,7 @@
 #include "Enemy/EnemyAttack.h"
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
+#include "UIText.h"
 #include "UI/Button.h"
 #include "UI/TitleMenuController.h"
 #include "UI/InteractionCursor.h"
@@ -68,6 +69,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
 	{ "RectTransform", [](GameObject* g) { return (Component*)g->AddComponent<RectTransform>(); } },
 	{ "Image", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Image>()); } },
+	{ "UIText", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<UIText>()); } },
 	{ "Button", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Button>()); } },
 	{ "TitleMenuController", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleMenuController>()); } },
 	{ "InteractionCursor", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<InteractionCursor>()); } },

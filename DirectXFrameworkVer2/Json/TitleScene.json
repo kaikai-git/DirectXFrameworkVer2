@@ -213,6 +213,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "1df0750e-f0926fc6-7ce6d1d9-2cad1d21"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 213.0,
+                        "y": 100.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "FontFamily": "Meiryo",
+                    "FontSize": 48.0,
+                    "Text": "saito",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "TextTest",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "8428a512-ed1391eb-2f43f4cb-dc21a379"
         }
     ]
 }
