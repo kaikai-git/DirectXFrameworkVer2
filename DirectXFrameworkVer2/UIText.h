@@ -40,6 +40,7 @@ public:
 	void DrawUI(Renderer* renderer) override;
 	void SetText(const std::string text);
 	const std::string& GetText() const { return mText; }
+	void SetFontFamily(const std::string fontFamily);
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;

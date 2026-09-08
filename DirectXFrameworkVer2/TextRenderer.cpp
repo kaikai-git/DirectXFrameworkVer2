@@ -1,16 +1,241 @@
 ﻿#include "TextRenderer.h"
 
+#include <Windows.h>
 #include <dxgi.h>
 #include <d2d1_1helper.h>
+#include <dwrite_3.h>
 #include <cmath>
+#include <filesystem>
 #include <limits>
+#include <vector>
 #include <utility>
 
 // Windows SDKに含まれるDirect2D・DirectWriteのライブラリをリンクする。
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dwrite.lib")
+#pragma comment(lib, "gdi32.lib")
 
 using Microsoft::WRL::ComPtr;
+
+void TextRenderer::RegisterAssetFonts()
+{
+    std::filesystem::path fontDirectory;
+    std::vector<std::filesystem::path> assetFontFiles;
+    std::error_code error;
+
+    // Visual Studioの作業フォルダ、リポジトリ直下、実行ファイルの出力先など、
+    // 起動場所が異なってもプロジェクトのassets/Fontへ到達できるようにする。
+    std::vector<std::filesystem::path> roots;
+    roots.push_back(std::filesystem::current_path(error));
+    error.clear();
+
+    wchar_t modulePath[MAX_PATH]{};
+    const DWORD modulePathLength = GetModuleFileNameW(
+        nullptr, modulePath, ARRAYSIZE(modulePath));
+    if (modulePathLength > 0 && modulePathLength < ARRAYSIZE(modulePath))
+    {
+        roots.emplace_back(std::filesystem::path(modulePath).parent_path());
+    }
+
+    for (const auto& initialRoot : roots)
+    {
+        std::filesystem::path root = initialRoot;
+        for (int depth = 0; depth < 6 && !root.empty(); ++depth)
+        {
+            const std::filesystem::path candidates[] =
+            {
+                root / "assets" / "Font",
+                root / "DirectXFrameworkVer2" / "assets" / "Font"
+            };
+
+            for (const auto& candidate : candidates)
+            {
+                if (std::filesystem::is_directory(candidate, error))
+                {
+                    fontDirectory = candidate;
+                    break;
+                }
+                error.clear();
+            }
+
+            if (!fontDirectory.empty())
+            {
+                break;
+            }
+
+            const std::filesystem::path parent = root.parent_path();
+            if (parent == root)
+            {
+                break;
+            }
+            root = parent;
+        }
+
+        if (!fontDirectory.empty())
+        {
+            break;
+        }
+    }
+
+    if (!fontDirectory.empty())
+    {
+        std::filesystem::recursive_directory_iterator iterator(
+            fontDirectory,
+            std::filesystem::directory_options::skip_permission_denied,
+            error);
+        const std::filesystem::recursive_directory_iterator end;
+        for (; iterator != end && !error; iterator.increment(error))
+        {
+            if (!iterator->is_regular_file(error))
+            {
+                error.clear();
+                continue;
+            }
+
+            const std::wstring extension = iterator->path().extension().wstring();
+            if (_wcsicmp(extension.c_str(), L".ttf") != 0 &&
+                _wcsicmp(extension.c_str(), L".otf") != 0)
+            {
+                continue;
+            }
+
+            std::error_code absoluteError;
+            const std::filesystem::path absolutePath =
+                std::filesystem::absolute(iterator->path(), absoluteError);
+            if (absoluteError)
+            {
+                continue;
+            }
+
+            // DirectWrite 3以降ではファイルからカスタムコレクションを構築するため、
+            // GDI登録が失敗した場合でも読み込みを試行できるようパスを保持する。
+            assetFontFiles.push_back(absolutePath);
+
+            // FR_PRIVATEにより、OS全体へインストールせず本プロセス内だけで利用する。
+            if (AddFontResourceExW(absolutePath.c_str(), FR_PRIVATE, nullptr) != 0)
+            {
+                mRegisteredFontFiles.push_back(absolutePath.wstring());
+            }
+        }
+    }
+
+    // DirectWriteのカスタムコレクションへシステムフォントとアセットフォントをまとめる。
+    // AddFontResourceExWだけでは、環境によってGetSystemFontCollection()の更新前に
+    // privateフォントが見えないことがあるため、ファイル参照を直接コレクションへ追加する。
+    bool customCollectionCreated = false;
+    if (mWriteFactory)
+    {
+        mFontCollection.Reset();
+
+        if (!assetFontFiles.empty())
+        {
+            ComPtr<IDWriteFactory3> factory3;
+            ComPtr<IDWriteFontSetBuilder> builder;
+            ComPtr<IDWriteFontSetBuilder1> builder1;
+            if (SUCCEEDED(mWriteFactory.As(&factory3)) &&
+                SUCCEEDED(factory3->CreateFontSetBuilder(&builder)) &&
+                SUCCEEDED(builder.As(&builder1)))
+            {
+                // システムフォントも残すことで、アセット以外のファミリーを指定した
+                // 既存シーンが意図せず使えなくならないようにする。
+                ComPtr<IDWriteFontSet> systemFontSet;
+                if (SUCCEEDED(factory3->GetSystemFontSet(&systemFontSet)))
+                {
+                    builder->AddFontSet(systemFontSet.Get());
+                }
+
+                UINT assetFontCount = 0;
+                for (const auto& fontFilePath : assetFontFiles)
+                {
+                    ComPtr<IDWriteFontFile> fontFile;
+                    if (FAILED(mWriteFactory->CreateFontFileReference(
+                        fontFilePath.c_str(), nullptr, fontFile.GetAddressOf())))
+                    {
+                        continue;
+                    }
+
+                    if (SUCCEEDED(builder1->AddFontFile(fontFile.Get())))
+                    {
+                        ++assetFontCount;
+                    }
+                }
+
+                ComPtr<IDWriteFontSet> fontSet;
+                ComPtr<IDWriteFontCollection1> customCollection;
+                if (assetFontCount > 0 &&
+                    SUCCEEDED(builder->CreateFontSet(&fontSet)) &&
+                    SUCCEEDED(factory3->CreateFontCollectionFromFontSet(
+                        fontSet.Get(), customCollection.GetAddressOf())) &&
+                    SUCCEEDED(customCollection.As(&mFontCollection)))
+                {
+                    customCollectionCreated = true;
+                }
+            }
+        }
+
+        // DirectWrite 3が使えない場合やカスタムコレクション構築に失敗した場合の保険。
+        // checkForUpdates=TRUEで、直前のAddFontResourceExWも反映させる。
+        if (!customCollectionCreated)
+        {
+            const HRESULT hr = mWriteFactory->GetSystemFontCollection(
+                mFontCollection.GetAddressOf(), TRUE);
+            if (FAILED(hr))
+            {
+                mFontCollection.Reset();
+            }
+        }
+    }
+
+    // Visual Studioの出力ウィンドウで、実行時にどのフォントを登録できたか確認できる。
+    // AddFontResourceExWは失敗時に詳細なエラーを返さないため、登録数と探索先を出力する。
+    std::wstring message = L"[TextRenderer] asset font directory: ";
+    if (fontDirectory.empty())
+    {
+        message += L"(not found)";
+    }
+    else
+    {
+        message += fontDirectory.wstring();
+    }
+    message += L", asset font files: ";
+    message += std::to_wstring(assetFontFiles.size());
+    message += L" (custom collection: ";
+    message += customCollectionCreated ? L"yes" : L"no";
+    message += L", GDI private registrations: ";
+    message += std::to_wstring(mRegisteredFontFiles.size());
+    message += L")";
+    message += L"\n";
+    OutputDebugStringW(message.c_str());
+
+    if (mFontCollection)
+    {
+        BOOL familyExists = FALSE;
+        UINT32 familyIndex = 0;
+        const HRESULT hr = mFontCollection->FindFamilyName(
+            L"DotGothic16", &familyIndex, &familyExists);
+        if (SUCCEEDED(hr) && familyExists)
+        {
+            OutputDebugStringW(
+                L"[TextRenderer] DotGothic16 is available in the DirectWrite collection.\n");
+        }
+        else
+        {
+            OutputDebugStringW(
+                L"[TextRenderer] DotGothic16 is NOT available; the requested family will fall back.\n");
+        }
+    }
+}
+
+void TextRenderer::UnregisterAssetFonts()
+{
+    // 登録と逆順に解除し、同じファイルを重複登録した場合も対応する。
+    for (auto iterator = mRegisteredFontFiles.rbegin();
+        iterator != mRegisteredFontFiles.rend(); ++iterator)
+    {
+        RemoveFontResourceExW(iterator->c_str(), FR_PRIVATE, nullptr);
+    }
+    mRegisteredFontFiles.clear();
+}
 
 HRESULT TextRenderer::Initialize(ID3D11Device* device)
 {
@@ -113,6 +338,9 @@ HRESULT TextRenderer::Initialize(ID3D11Device* device)
     mD2DDevice = d2dDevice;
     mD2DContext = d2dContext;
 
+    // D2D/DWrite基盤の準備後、アセット内フォントを登録する。
+    RegisterAssetFonts();
+
     return S_OK;
 }
 
@@ -151,11 +379,26 @@ HRESULT TextRenderer::CreateTextTexture(
         return E_INVALIDARG;
     }
 
+    if (mFontCollection)
+    {
+        BOOL familyExists = FALSE;
+        UINT32 familyIndex = 0;
+        const HRESULT findResult = mFontCollection->FindFamilyName(
+            settings.fontFamily.c_str(), &familyIndex, &familyExists);
+        if (SUCCEEDED(findResult) && !familyExists)
+        {
+            std::wstring message = L"[TextRenderer] requested font family is missing: ";
+            message += settings.fontFamily;
+            message += L" (DirectWrite fallback will be used)\n";
+            OutputDebugStringW(message.c_str());
+        }
+    }
+
     // DirectWriteでフォント設定を作る
     ComPtr<IDWriteTextFormat> format;
     HRESULT hr = mWriteFactory->CreateTextFormat(
         settings.fontFamily.c_str(), 
-        nullptr,
+        mFontCollection.Get(),
         DWRITE_FONT_WEIGHT_NORMAL,  //通常の太さ
         DWRITE_FONT_STYLE_NORMAL,   //イタリックではない
 		DWRITE_FONT_STRETCH_NORMAL, //通常の幅
@@ -272,6 +515,20 @@ HRESULT TextRenderer::CreateTextTexture(
     return S_OK;
 }
 
+bool TextRenderer::IsFontFamilyAvailable(const std::wstring& fontFamily) const
+{
+    if (fontFamily.empty() || !mFontCollection)
+    {
+        return false;
+    }
+
+    BOOL familyExists = FALSE;
+    UINT32 familyIndex = 0;
+    const HRESULT hr = mFontCollection->FindFamilyName(
+        fontFamily.c_str(), &familyIndex, &familyExists);
+    return SUCCEEDED(hr) && familyExists != FALSE;
+}
+
 void TextRenderer::Shutdown()
 {
     if (mD2DContext)
@@ -285,6 +542,9 @@ void TextRenderer::Shutdown()
     mD2DContext.Reset();
     mD2DDevice.Reset();
     mD2DFactory.Reset();
+    mFontCollection.Reset();
     mWriteFactory.Reset();
     mD3DDevice.Reset();
+
+    UnregisterAssetFonts();
 }

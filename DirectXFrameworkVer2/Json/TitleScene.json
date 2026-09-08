@@ -233,7 +233,7 @@
                     "Type": "RectTransform"
                 },
                 {
-                    "FontFamily": "Meiryo",
+                    "FontFamily": "DotGothic16",
                     "FontSize": 48.0,
                     "Text": "saito",
                     "Type": "UIText"

@@ -73,6 +73,8 @@ int main()
             device.GetAddressOf(), nullptr, nullptr)), "WARP device creation failed");
         Require(renderer.Initialize(device.Get()) == S_OK, "Initialization failed");
         Require(renderer.Initialize(device.Get()) == S_FALSE, "Repeated initialization failed");
+        Require(renderer.IsFontFamilyAvailable(L"DotGothic16"),
+            "Asset font family was not registered");
 
         auto* d2d = renderer.GetD2DContext();
         const auto transform = D2D1::Matrix3x2F::Translation(20.0f, 30.0f);

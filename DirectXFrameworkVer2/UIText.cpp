@@ -167,6 +167,18 @@ void UIText::SetText(const std::string text)
 	mTextDirty = true;
 }
 
+void UIText::SetFontFamily(const std::string fontFamily)
+{
+	const std::wstring convertedFamily = Utf8ToUtf16(fontFamily);
+	if (convertedFamily.empty() || mSettings.fontFamily == convertedFamily)
+	{
+		return;
+	}
+
+	mSettings.fontFamily = convertedFamily;
+	mTextDirty = true;
+}
+
 void UIText::DebugComponent()
 {
 	std::array<char, 2048> textBuffer{};
@@ -176,6 +188,17 @@ void UIText::DebugComponent()
 	{
 		SetText(textBuffer.data());
 	}
+
+	std::array<char, 256> fontFamilyBuffer{};
+	const std::string fontFamily = Utf16ToUtf8(mSettings.fontFamily);
+	strncpy_s(fontFamilyBuffer.data(), fontFamilyBuffer.size(), fontFamily.c_str(), _TRUNCATE);
+	if (ImGui::InputText("Font Family", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
+	{
+		SetFontFamily(fontFamilyBuffer.data());
+	}
+
+	const bool fontAvailable = TextRenderer::GetInstance().IsFontFamilyAvailable(mSettings.fontFamily);
+	ImGui::Text("Font status: %s", fontAvailable ? "loaded" : "fallback");
 
 	float fontSize = mSettings.fontSize;
 	if (ImGui::DragFloat("Font Size", &fontSize, 0.5f, 1.0f, 256.0f))
@@ -191,13 +214,7 @@ void UIText::LoadComponent(const nlohmann::json& compJson)
 
 	if (compJson.contains("FontFamily") && compJson["FontFamily"].is_string())
 	{
-		const std::wstring fontFamily = Utf8ToUtf16(
-			compJson["FontFamily"].get<std::string>());
-		if (!fontFamily.empty())
-		{
-			mSettings.fontFamily = fontFamily;
-			mTextDirty = true;
-		}
+		SetFontFamily(compJson["FontFamily"].get<std::string>());
 	}
 
 	if (compJson.contains("FontSize") && compJson["FontSize"].is_number())

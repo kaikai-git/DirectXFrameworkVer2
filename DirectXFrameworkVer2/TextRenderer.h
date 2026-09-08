@@ -5,11 +5,12 @@
 #include <dwrite.h>
 #include <wrl/client.h>
 #include <string>
+#include <vector>
 
-/** @brief 標準フォントから文字テクスチャを生成するための設定 */
+/** @brief 文字テクスチャを生成するための設定 */
 struct TextRenderSettings
 {
-    std::wstring fontFamily = L"Meiryo"; // インストール済みフォントのファミリー名
+    std::wstring fontFamily = L"DotGothic16"; // assets/Fontに同梱するフォントのファミリー名
     float fontSize = 32.0f;             // 96 DPIで描画するため、この段階ではピクセル相当
     D2D1_COLOR_F color{ 1.0f, 1.0f, 1.0f, 1.0f }; // 各成分は0～1、RGBは乗算前の色
 };
@@ -31,7 +32,8 @@ struct TextTexture
  *
  * 全UITextでFactory・Device・Contextを共有するシングルトン。
  * Renderer::InitDevice()で初期化し、UninitDevice()で解放する。
- * 標準フォントを使い、文字列から透明背景のテクスチャを生成する。
+ * assets/Font内のTTF/OTFをプロセス内フォントとして登録し、
+ * 文字列から透明背景のテクスチャを生成する。
  * Direct2Dの操作は、初期化・描画・終了を行う同じスレッドから順番に実行する。
  */
 class TextRenderer
@@ -100,7 +102,20 @@ public:
         return mD2DContext.Get();
     }
 
+    /**
+     * @brief 指定したファミリー名が、登録済みのDirectWriteコレクションに存在するか確認する
+     * @param fontFamily TTF/OTFのnameテーブルに定義されたファミリー名
+     * @return 存在すればtrue。未初期化、空文字列、未登録の場合はfalse
+     */
+    bool IsFontFamilyAvailable(const std::wstring& fontFamily) const;
+
 private:
+    // assets/Font内のフォントをプロセス内へ登録する（失敗時はシステムフォントへフォールバック）。
+    void RegisterAssetFonts();
+
+    // RegisterAssetFonts()で登録したファイルを解除する。
+    void UnregisterAssetFonts();
+
     // 外部からの生成・破棄を禁止し、GetInstance()経由で利用する。
     TextRenderer() = default;
     ~TextRenderer() = default;
@@ -108,8 +123,12 @@ private:
     // ComPtrがCOMオブジェクトの参照を管理し、Reset()や破棄時に解放する。
     Microsoft::WRL::ComPtr<ID3D11Device> mD3DDevice;           // 文字用テクスチャ・SRVの作成元
     Microsoft::WRL::ComPtr<IDWriteFactory> mWriteFactory;     // フォント設定・文字配置情報の作成元
+    Microsoft::WRL::ComPtr<IDWriteFontCollection> mFontCollection; // 登録済みアセットを含むフォント一覧
     Microsoft::WRL::ComPtr<ID2D1Factory1> mD2DFactory;         // Direct2D Deviceなどの作成元
     Microsoft::WRL::ComPtr<ID2D1Device> mD2DDevice;            // D3D11と接続した2D描画リソースの管理元
     Microsoft::WRL::ComPtr<ID2D1DeviceContext> mD2DContext;    // 描画先や描画状態を保持し、2D描画命令を実行
+
+    // AddFontResourceExWで登録したフォントのパス（Shutdown時に解除する）。
+    std::vector<std::wstring> mRegisteredFontFiles;
 };
 
