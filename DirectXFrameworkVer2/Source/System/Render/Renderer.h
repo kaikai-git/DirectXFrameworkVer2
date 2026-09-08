@@ -7,6 +7,7 @@
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
 #include	<memory>
+#include <vector>
 
 //外部ライブラリ
 #pragma comment(lib,"directxtk.lib")
@@ -38,6 +39,7 @@ enum class DepthState
 
 
 class PostProcess;
+struct SUBSET;
 
 class Renderer
 {
@@ -77,12 +79,18 @@ private:
 
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
+	static ID3D11RasterizerState* m_pRasterizerOutline;
+	static ID3D11VertexShader* m_pOutlineVertexShader;
+	static ID3D11PixelShader* m_pOutlinePixelShader;
+	static ID3D11InputLayout* m_pOutlineInputLayout;
+	static ID3D11Buffer* m_pOutlineConstantBuffer;
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
 	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
+	static HRESULT InitOutlineRendering();
 
 public:
 	Renderer();
@@ -127,6 +135,9 @@ public:
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
 	static void SetDepthState(DepthState state);
+	// 通常描画直後の頂点・インデックス・WVPを再利用する。変更したGPU状態は復元する。
+	void DrawMeshOutline(const std::vector<SUBSET>& subsets, float width,
+		const DirectX::SimpleMath::Color& color);
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
 	static HRESULT CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName);
 

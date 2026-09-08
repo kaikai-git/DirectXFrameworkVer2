@@ -6,6 +6,7 @@ class GameObject;
 class IInteracted 
 {
 public:
+	//void OnShowOutLine();	//アウトライン表示を行う
 	virtual void OnInteracted() = 0;
 	//調べた側のゲームオブジェクトが必要な処理でオーバーライドする
 	virtual void OnInteracted(GameObject* interactor)

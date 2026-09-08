@@ -621,6 +621,9 @@
     <ClInclude Include="Source\System\Mesh\Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Mesh\OutlineGeometry.h">
+      <Filter>System\Mesh</Filter>
+    </ClInclude>
     <ClInclude Include="Source\GameObject\Camera\Camera.h">
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
@@ -930,6 +933,12 @@
     <ClInclude Include="TextRenderer.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\OutlineVertexShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\OutlinePixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
@@ -968,6 +977,9 @@
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+    <None Include="Shader\Outline.hlsli">
+      <Filter>Shader</Filter>
+    </None>
     <None Include="Shader\CommonUI.hlsli">
       <Filter>Shader\UI</Filter>
     </None>

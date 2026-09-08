@@ -393,6 +393,7 @@
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
+    <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
@@ -416,6 +417,14 @@
     <ClInclude Include="UIText.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\OutlineVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\OutlinePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\PostProcessPixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -488,6 +497,7 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shader\Outline.hlsli" />
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
     <FxCompile Include="Shader\CommonModel.hlsli">
