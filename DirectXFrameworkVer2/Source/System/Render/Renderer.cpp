@@ -99,6 +99,19 @@ HRESULT Renderer::InitDevice()
 	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[3]);
 	if (FAILED(hr)) return hr;
 
+	// ブレンド ステート生成 (乗算済みアルファ用)
+	// Direct2Dは文字のRGBをアルファ値で乗算した状態で出力するため、
+	// RGBへアルファを二重に掛けない合成式を使う。
+	BlendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[BS_PREMULTIPLIED_ALPHA]);
+	if (FAILED(hr)) return hr;
+
+	// 次に別のブレンドステートを作る処理が増えても、従来の既定値を維持する。
+	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+
 	SetBlendState(BS_ALPHABLEND);
 
 	// デプスステンシルステート設定

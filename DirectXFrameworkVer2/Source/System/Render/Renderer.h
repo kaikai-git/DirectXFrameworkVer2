@@ -23,6 +23,7 @@ enum EBlendState
 	BS_ALPHABLEND,							// 半透明合成
 	BS_ADDITIVE,							// 加算合成
 	BS_SUBTRACTION,							// 減算合成
+	BS_PREMULTIPLIED_ALPHA,				// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
 	MAX_BLENDSTATE
 };
 
