@@ -1,5 +1,6 @@
 ﻿#include "MeshCollider.h"
 #include "MeshRenderer.h"
+#include "BoxCollider.h"
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -206,6 +207,83 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 	// ローカル空間でも線分上の比率tは変わらないため、ワールド距離へ戻せる。
 	outDistance = ray.distance * nearestT;
 	return true;
+}
+
+bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& boxWorldMatrix) const
+{
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !transform)
+	{
+		return false;
+	}
+
+	const Matrix& meshWorldMatrix = transform->GetWorldMatrix();
+	if (std::fabs(meshWorldMatrix.Determinant()) <= 0.000001f)
+	{
+		return false;
+	}
+
+	//BoxをMeshColliderのローカル空間へ移し、BVHと三角形を同じ座標系で判定する
+	const Vector3 boxHalfSize = boxCollider.GetSize() * 0.5f;
+	DirectX::BoundingOrientedBox localBox(
+		DirectX::XMFLOAT3(boxCollider.GetCenter().x, boxCollider.GetCenter().y, boxCollider.GetCenter().z),
+		DirectX::XMFLOAT3(std::fabs(boxHalfSize.x), std::fabs(boxHalfSize.y), std::fabs(boxHalfSize.z)),
+		DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
+	DirectX::BoundingOrientedBox boxInMeshSpace;
+	localBox.Transform(boxInMeshSpace, boxWorldMatrix * meshWorldMatrix.Invert());
+
+	const auto& vertices = mMesh->GetVertices();
+	std::vector<int> nodeStack;
+	nodeStack.reserve(64);
+	nodeStack.push_back(0);
+
+	while (!nodeStack.empty())
+	{
+		const int nodeIndex = nodeStack.back();
+		nodeStack.pop_back();
+		const BVHNode& node = mBVHNodes[nodeIndex];
+		const Vector3 nodeCenter = (node.boundsMin + node.boundsMax) * 0.5f;
+		const Vector3 nodeExtents = (node.boundsMax - node.boundsMin) * 0.5f;
+		const DirectX::BoundingBox nodeBounds(
+			DirectX::XMFLOAT3(nodeCenter.x, nodeCenter.y, nodeCenter.z),
+			DirectX::XMFLOAT3(nodeExtents.x, nodeExtents.y, nodeExtents.z));
+
+		//BoxがBVHノードへ届かなければ、その配下の三角形をまとめて除外する
+		if (!boxInMeshSpace.Intersects(nodeBounds))
+		{
+			continue;
+		}
+
+		if (!node.IsLeaf())
+		{
+			if (node.leftChild >= 0)
+			{
+				nodeStack.push_back(node.leftChild);
+			}
+			if (node.rightChild >= 0)
+			{
+				nodeStack.push_back(node.rightChild);
+			}
+			continue;
+		}
+
+		const std::size_t triangleEnd = node.firstTriangle + node.triangleCount;
+		for (std::size_t orderIndex = node.firstTriangle; orderIndex < triangleEnd; ++orderIndex)
+		{
+			const CollisionTriangle& triangle = mTriangles[mTriangleOrder[orderIndex]];
+			const Vector3& vertex0 = vertices[triangle.indices[0]].position;
+			const Vector3& vertex1 = vertices[triangle.indices[1]].position;
+			const Vector3& vertex2 = vertices[triangle.indices[2]].position;
+			if (boxInMeshSpace.Intersects(
+				DirectX::XMLoadFloat3(&vertex0),
+				DirectX::XMLoadFloat3(&vertex1),
+				DirectX::XMLoadFloat3(&vertex2)))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
 
 bool MeshCollider::BuildCollisionMesh()
