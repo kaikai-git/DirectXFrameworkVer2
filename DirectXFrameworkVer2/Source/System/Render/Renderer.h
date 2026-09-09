@@ -24,7 +24,7 @@ enum EBlendState
 	BS_ALPHABLEND,							// 半透明合成
 	BS_ADDITIVE,							// 加算合成
 	BS_SUBTRACTION,							// 減算合成
-	BS_PREMULTIPLIED_ALPHA,				// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
+	BS_PREMULTIPLIED_ALPHA,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
 	MAX_BLENDSTATE
 };
 
@@ -146,7 +146,6 @@ public:
 	static bool CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 
 	static bool CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
-	static bool CreateConstantBufferWrite(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
 
 	//=============================================================================
 	// ブレンド ステート設定

@@ -4,20 +4,24 @@
 //=======================================
 //Shader作成
 //=======================================
-void Shader::Create(std::string vs, std::string ps,InputElementType inputElementType)
+HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElementType)
 {
+	m_pVertexShader.Reset();
+	m_pPixelShader.Reset();
+	m_pVertexLayout.Reset();
+	ComPtr<ID3D11VertexShader> vertexShader;
+	ComPtr<ID3D11PixelShader> pixelShader;
+	ComPtr<ID3D11InputLayout> vertexLayout;
 	//頂点データの定義 DIした方が拡張性あるか？
 	std::vector<D3D11_INPUT_ELEMENT_DESC> layout = GetLayoutDescription(inputElementType);
 
 
 	unsigned int numElements = static_cast<unsigned int>(layout.size());
 
-	ID3D11Device* device = Renderer::GetDevice();
-
 	//頂点シェーダーオブジェクトを生成、同時に頂点レイアウトも生成
 	HRESULT hr = Renderer::CreateVertexShader(
-		&m_pVertexShader,
-		&m_pVertexLayout,
+		vertexShader.GetAddressOf(),
+		vertexLayout.GetAddressOf(),
 		layout.data(),
 		numElements,
 		vs.c_str()
@@ -25,25 +29,28 @@ void Shader::Create(std::string vs, std::string ps,InputElementType inputElement
 
 	if (FAILED(hr))
 	{
-		MessageBox(nullptr, "CreateVertexShader error", "error", MB_OK);
-		return;
+		OutputDebugStringA("Shader::Create: CreateVertexShader failed.\n");
+		return hr;
 	}
 
 
 	//ピクセルシェーダーを生成
 	hr = Renderer::CreatePixelShader	//ピクセルシェーダーオブジェクトを生成
 	(
-		&m_pPixelShader,
+		pixelShader.GetAddressOf(),
 		ps.c_str()
 	);
 
 	if (FAILED(hr))
 	{
-		MessageBox(nullptr, "CreatePixelShader error", "error", MB_OK);
-		return;
+		OutputDebugStringA("Shader::Create: CreatePixelShader failed.\n");
+		return hr;
 	}
 
-	return;
+	m_pVertexShader = vertexShader;
+	m_pPixelShader = pixelShader;
+	m_pVertexLayout = vertexLayout;
+	return S_OK;
 }
 
 std::vector<D3D11_INPUT_ELEMENT_DESC> Shader::GetLayoutDescription(InputElementType type)

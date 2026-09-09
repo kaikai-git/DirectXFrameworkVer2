@@ -25,7 +25,10 @@ void NavMeshSurface::Start()
 
 
     // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
-    mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
+    if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+    {
+        return;
+    }
 }
 
 /**
@@ -114,6 +117,8 @@ bool NavMeshSurface::Build()
  */
 void NavMeshSurface::Draw(Renderer* renderer)
 {
+    if (!mDebugShader.IsValid()) return;
+
     // デバッグ頂点はすでにワールド座標なので、
     // 描画時のワールド行列には単位行列を使う
     DirectX::SimpleMath::Matrix identity =  DirectX::SimpleMath::Matrix::Identity;

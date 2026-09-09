@@ -11,15 +11,19 @@ bool LineRenderer::s_IsInitialized = false;
 //以下newしない軽量化
 void LineRenderer::Init()
 {
+	s_IsInitialized = false;
 	s_Vertices.resize(2);
 	s_Indices = { 0, 1 };
 
 	s_VertexBuffer.Create(s_Vertices); // 仮データ
 	s_IndexBuffer.Create(s_Indices);
-	s_Shader.Create(
+	if (FAILED(s_Shader.Create(
 		"Shader/VertexShader.hlsl",
 		"Shader/DebugLinePixelShader.hlsl",
-		InputElementType::MODEL);
+		InputElementType::MODEL)))
+	{
+		return;
+	}
 
 	s_IsInitialized = true;
 
@@ -36,6 +40,7 @@ void LineRenderer::DrawLine(Renderer* renderer, const DirectX::SimpleMath::Vecto
 	if (!s_IsInitialized)
 	{
 		Init();
+		if (!s_IsInitialized) return;
 	}
 
 	s_Vertices[0].position = Vector3(start.x, start.y, start.z);	//始点

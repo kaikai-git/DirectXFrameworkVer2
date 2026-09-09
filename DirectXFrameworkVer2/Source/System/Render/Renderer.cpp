@@ -605,28 +605,36 @@ void Renderer::SetDepthState(DepthState state)
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName)
 {
-	void* ShaderObject;		//バイト列なのでvoid
-	int ShaderObjectSize;
+	void* ShaderObject = nullptr;		//バイト列なのでvoid
+	int ShaderObjectSize = 0;
 
 	//ファイルの拡張子に合わせてコンパイル
 	HRESULT hr = CompileShader(szFileName,"main","vs_5_0",&ShaderObject,&ShaderObjectSize);
-	if (FAILED(hr)) return E_FAIL;
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(ShaderObject));
+	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点シェーダーを作成
 	hr = m_pDevice->CreateVertexShader(ShaderObject, ShaderObjectSize, NULL, ppVertexShader);
+	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点レイアウトを作成
-	m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
-	return S_OK;
+	hr = m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
+	if (FAILED(hr))
+	{
+		(*ppVertexShader)->Release();
+		*ppVertexShader = nullptr;
+	}
+	return hr;
 }
 
 HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const char* szFileName)
 {
-	void* shaderObject;
-	int shaderObjectSize;
+	void* shaderObject = nullptr;
+	int shaderObjectSize = 0;
 
 	//ファイルの拡張子に合わせてコンパイル
 	HRESULT hr = CompileShader(szFileName, "main", "ps_5_0", &shaderObject, &shaderObjectSize);
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(shaderObject));
 	if (FAILED(hr)) return hr;
 
 	//ピクセルシェーダーを作成
@@ -810,28 +818,6 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 	bd.ByteWidth = bytesize;					//バッファの大きさ
 	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;	//コンスタントバッファ
 	bd.CPUAccessFlags = 0;						//CPUアクセス不要
-
-	HRESULT hr = m_pDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
-
-	if (FAILED(hr))
-	{
-		MessageBox(nullptr, "CreateBuffer(constant buffer) error", "Error", MB_OK);
-		return false;
-	}
-	return true;
-}
-
-//CPU書き込み可能なコンスタントバッファを作成
-bool Renderer::CreateConstantBufferWrite(unsigned int bytesize, ID3D11Buffer** pConstantBuffer)
-{
-	//コンスタントバッファ生成
-	D3D11_BUFFER_DESC bd;
-
-	ZeroMemory(&bd, sizeof(bd));
-	bd.Usage = D3D11_USAGE_DEFAULT;				//バッファ使用方法
-	bd.ByteWidth = bytesize;					//バッファの大きさ
-	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;	//コンスタントバッファ
-	bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;	//CPUアクセス不要
 
 	HRESULT hr = m_pDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
 

@@ -30,7 +30,7 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mDrawMesh)
+	if (!mDrawMesh || !mShader.IsValid())
 	{
 		return;
 	}
@@ -155,7 +155,10 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
-	mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL);
+	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL)))
+	{
+		return;
+	}
 
 	//サブセット情報取得
 	mSubsets = mStaticMesh->GetSubsets();

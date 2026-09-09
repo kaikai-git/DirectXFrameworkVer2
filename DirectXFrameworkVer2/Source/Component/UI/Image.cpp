@@ -57,7 +57,10 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	mShader.Create("Shader/UIVertexShader.hlsl", "Shader/UIPixelShader.hlsl", InputElementType::SPRITE);
+	if (FAILED(mShader.Create("Shader/UIVertexShader.hlsl", "Shader/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	{
+		return;
+	}
 }
 
 void Image::Start()
@@ -67,6 +70,8 @@ void Image::Start()
 
 void Image::DrawUI(Renderer* renderer)
 {
+	if (!mShader.IsValid()) return;
+
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 

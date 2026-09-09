@@ -44,10 +44,13 @@ void DebugDraw::DrawCone(Renderer* renderer)
 	static bool shaderCreated = false;
 	if (!shaderCreated)
 	{
-		coneShader.Create(
+		if (FAILED(coneShader.Create(
 			"Shader/VertexShader.hlsl",
 			"Shader/DebugLinePixelShader.hlsl",
-			InputElementType::MODEL);
+			InputElementType::MODEL)))
+		{
+			return;
+		}
 		shaderCreated = true;
 	}
 

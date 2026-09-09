@@ -57,7 +57,10 @@ SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const 
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::SPRITE);
+	if (FAILED(mShader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::SPRITE)))
+	{
+		return;
+	}
 }
 
 SpriteRenderer::~SpriteRenderer()
@@ -71,6 +74,8 @@ void SpriteRenderer::Start()
 
 void SpriteRenderer::Draw(Renderer* renderer)
 {
+	if (!mShader.IsValid()) return;
+
 	ID3D11DeviceContext* deviceContext;
 
 	if (mTexture)

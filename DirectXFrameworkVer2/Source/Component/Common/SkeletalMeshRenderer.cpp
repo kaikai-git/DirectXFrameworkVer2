@@ -82,11 +82,14 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 		materials.push_back(std::move(material));
 	}
 
-	shader.Create(
+	if (FAILED(shader.Create(
 		"Shader/ModelVertexShader.hlsl",
 		"Shader/ModelPixelShader.hlsl",
 		InputElementType::MODEL
-	);
+	)))
+	{
+		return;
+	}
 }
 
 /**
@@ -165,7 +168,7 @@ void SkeletalMeshRenderer::UpdateSkin()
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mesh) return;
+	if (!mesh || !shader.IsValid()) return;
 
 	if (Transform* transform = mOwner->GetComponent<Transform>())
 	{

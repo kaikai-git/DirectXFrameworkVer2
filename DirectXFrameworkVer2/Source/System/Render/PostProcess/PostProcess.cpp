@@ -45,10 +45,13 @@ bool PostProcess::Initialize()
 	mVertexBuffer.Create(mVertices);
 	mIndexBuffer.Create(mIndices);
 
-	mShader.Create(
+	if (FAILED(mShader.Create(
 		"Shader/PostProcessVertexShader.hlsl",
 		"Shader/PostProcessPixelShader.hlsl",
-		InputElementType::SPRITE);
+		InputElementType::SPRITE)))
+	{
+		return false;
+	}
 
 	//GPUに送る定数バッファを作成
 	if (!Renderer::CreateConstantBuffer(sizeof(PostProcessConstantBuffer),mConstantBuffer.GetAddressOf()))
