@@ -39,6 +39,7 @@ enum class DepthState
 
 
 class PostProcess;
+class OutlineRenderer;
 struct SUBSET;
 
 class Renderer
@@ -79,18 +80,13 @@ private:
 
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
-	static ID3D11RasterizerState* m_pRasterizerOutline;
-	static ID3D11VertexShader* m_pOutlineVertexShader;
-	static ID3D11PixelShader* m_pOutlinePixelShader;
-	static ID3D11InputLayout* m_pOutlineInputLayout;
-	static ID3D11Buffer* m_pOutlineConstantBuffer;
+	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
 	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
-	static HRESULT InitOutlineRendering();
 
 public:
 	Renderer();

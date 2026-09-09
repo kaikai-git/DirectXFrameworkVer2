@@ -217,6 +217,9 @@
     <ClCompile Include="Source\System\Render\Renderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Render\OutlineRenderer.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Scene\Base\Scene.cpp">
       <Filter>Scene\Base</Filter>
     </ClCompile>
@@ -565,6 +568,9 @@
       <Filter>System\Platform</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\Renderer.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\OutlineRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\VertexTypes.h">

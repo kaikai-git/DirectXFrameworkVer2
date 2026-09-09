@@ -246,6 +246,7 @@
     <ClCompile Include="Source\System\Meta\main.cpp" />
     <ClCompile Include="Source\Component\Common\MeshRenderer.cpp" />
     <ClCompile Include="Source\System\Render\Renderer.cpp" />
+    <ClCompile Include="Source\System\Render\OutlineRenderer.cpp" />
     <ClCompile Include="Source\System\Image\ResourseManager.cpp" />
     <ClCompile Include="Source\Scene\Base\Scene.cpp" />
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
@@ -388,6 +389,7 @@
     <ClInclude Include="Source\Component\Common\MeshRenderer.h" />
     <ClInclude Include="Source\System\Platform\PlatformWindows.h" />
     <ClInclude Include="Source\System\Render\Renderer.h" />
+    <ClInclude Include="Source\System\Render\OutlineRenderer.h" />
     <ClInclude Include="Source\System\Render\VertexTypes.h" />
     <ClInclude Include="Source\System\Image\ResourseManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />

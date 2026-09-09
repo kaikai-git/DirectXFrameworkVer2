@@ -1,25 +1,11 @@
-﻿#include "Renderer.h"
+#include "Renderer.h"
 #include "Debugger.h"
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
 #include "System/Render/UI/UIDefine.h"
 #include "TextRenderer.h"
-#include "Shader.h"
-#include "Mesh.h"
-#include <cmath>
+#include "OutlineRenderer.h"
 using namespace DirectX::SimpleMath;
-
-namespace
-{
-	struct OutlineConstants
-	{
-		Color color;
-		float width;
-		float padding[3]{};
-	};
-	static_assert(sizeof(OutlineConstants) == 32);
-	constexpr UINT OutlineBufferSlot = 5;
-}
 
 Renderer::Renderer() = default;
 Renderer::~Renderer() = default;
@@ -39,12 +25,7 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
-//アウトライン描画用
-ID3D11RasterizerState* Renderer::m_pRasterizerOutline = nullptr;
-ID3D11VertexShader* Renderer::m_pOutlineVertexShader = nullptr;
-ID3D11PixelShader* Renderer::m_pOutlinePixelShader = nullptr;
-ID3D11InputLayout* Renderer::m_pOutlineInputLayout = nullptr;
-ID3D11Buffer* Renderer::m_pOutlineConstantBuffer = nullptr;
+std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
 
 ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
 
@@ -178,98 +159,19 @@ HRESULT Renderer::InitDevice()
 	m_pDeviceContext->PSSetSamplers(0, 1, &samplerState);
 	samplerState->Release();
 
-	hr = InitOutlineRendering();
+	auto outlineRenderer = std::make_unique<OutlineRenderer>();
+	hr = outlineRenderer->Initialize();
 	if (FAILED(hr)) return hr;
+	mOutlineRenderer = std::move(outlineRenderer);
 	return InitTextRendering();
-}
-
-HRESULT Renderer::InitOutlineRendering()
-{
-	// 全ウィンドウ・全モデルで共通のリソースをデバイス単位で一度だけ作る。
-	D3D11_RASTERIZER_DESC desc{};
-	desc.FillMode = D3D11_FILL_SOLID;
-	desc.CullMode = D3D11_CULL_FRONT;
-	desc.DepthClipEnable = TRUE;
-	HRESULT hr = m_pDevice->CreateRasterizerState(&desc, &m_pRasterizerOutline);
-	if (FAILED(hr)) return hr;
-
-	void* bytecode = nullptr;
-	int bytecodeSize = 0;
-	hr = CompileShader("Shader/OutlineVertexShader.hlsl", "main", "vs_5_0", &bytecode, &bytecodeSize);
-	if (FAILED(hr)) return hr;
-	std::unique_ptr<unsigned char[]> vertexCode(static_cast<unsigned char*>(bytecode));
-	hr = m_pDevice->CreateVertexShader(bytecode, bytecodeSize, nullptr, &m_pOutlineVertexShader);
-	if (FAILED(hr)) return hr;
-
-	Shader shader;
-	auto layout = shader.GetLayoutDescription(InputElementType::MODEL);
-	hr = m_pDevice->CreateInputLayout(layout.data(), static_cast<UINT>(layout.size()),
-		bytecode, bytecodeSize, &m_pOutlineInputLayout);
-	if (FAILED(hr)) return hr;
-
-	hr = CompileShader("Shader/OutlinePixelShader.hlsl", "main", "ps_5_0", &bytecode, &bytecodeSize);
-	if (FAILED(hr)) return hr;
-	std::unique_ptr<unsigned char[]> pixelCode(static_cast<unsigned char*>(bytecode));
-	hr = m_pDevice->CreatePixelShader(bytecode, bytecodeSize, nullptr, &m_pOutlinePixelShader);
-	if (FAILED(hr)) return hr;
-
-	return CreateConstantBuffer(sizeof(OutlineConstants), &m_pOutlineConstantBuffer) ? S_OK : E_FAIL;
 }
 
 void Renderer::DrawMeshOutline(const std::vector<SUBSET>& subsets, float width, const Color& color)
 {
-	if (subsets.empty() || !std::isfinite(width) || width <= 0.0f || color.w <= 0.0f ||
-		!m_pOutlineVertexShader || !m_pOutlinePixelShader || !m_pOutlineInputLayout ||
-		!m_pRasterizerOutline || !m_pOutlineConstantBuffer)
+	if (mOutlineRenderer)
 	{
-		return;
+		mOutlineRenderer->Draw(m_pDeviceContext, subsets, width, color);
 	}
-
-	// 呼び出し時点の状態を保存。後続モデル、デバッグ、UIへ設定を漏らさない。
-	ComPtr<ID3D11RasterizerState> rasterizer;
-	ComPtr<ID3D11DepthStencilState> depth;
-	ComPtr<ID3D11BlendState> blend;
-	ComPtr<ID3D11VertexShader> vertexShader;
-	ComPtr<ID3D11PixelShader> pixelShader;
-	ComPtr<ID3D11InputLayout> inputLayout;
-	ComPtr<ID3D11Buffer> vertexConstants;
-	ComPtr<ID3D11Buffer> pixelConstants;
-	UINT stencilRef = 0;
-	UINT sampleMask = 0;
-	FLOAT blendFactor[4]{};
-	m_pDeviceContext->RSGetState(rasterizer.GetAddressOf());
-	m_pDeviceContext->OMGetDepthStencilState(depth.GetAddressOf(), &stencilRef);
-	m_pDeviceContext->OMGetBlendState(blend.GetAddressOf(), blendFactor, &sampleMask);
-	m_pDeviceContext->VSGetShader(vertexShader.GetAddressOf(), nullptr, nullptr);
-	m_pDeviceContext->PSGetShader(pixelShader.GetAddressOf(), nullptr, nullptr);
-	m_pDeviceContext->IAGetInputLayout(inputLayout.GetAddressOf());
-	m_pDeviceContext->VSGetConstantBuffers(OutlineBufferSlot, 1, vertexConstants.GetAddressOf());
-	m_pDeviceContext->PSGetConstantBuffers(OutlineBufferSlot, 1, pixelConstants.GetAddressOf());
-
-	const OutlineConstants constants{ color, width };
-	m_pDeviceContext->UpdateSubresource(m_pOutlineConstantBuffer, 0, nullptr, &constants, 0, 0);
-	m_pDeviceContext->VSSetConstantBuffers(OutlineBufferSlot, 1, &m_pOutlineConstantBuffer);
-	m_pDeviceContext->PSSetConstantBuffers(OutlineBufferSlot, 1, &m_pOutlineConstantBuffer);
-	m_pDeviceContext->VSSetShader(m_pOutlineVertexShader, nullptr, 0);
-	m_pDeviceContext->PSSetShader(m_pOutlinePixelShader, nullptr, 0);
-	m_pDeviceContext->IASetInputLayout(m_pOutlineInputLayout);
-	m_pDeviceContext->RSSetState(m_pRasterizerOutline);
-	// 通常モデルの深度で内側を隠す。深度を書き込み、後から描く奥の物体による上書きも防ぐ。
-	SetDepthState(DepthState::ReadWrite);
-	SetBlendState(BS_ALPHABLEND);
-	for (const auto& subset : subsets)
-	{
-		m_pDeviceContext->DrawIndexed(subset.indexNum, subset.indexBase, subset.vertexBase);
-	}
-
-	m_pDeviceContext->RSSetState(rasterizer.Get());
-	m_pDeviceContext->OMSetDepthStencilState(depth.Get(), stencilRef);
-	m_pDeviceContext->OMSetBlendState(blend.Get(), blendFactor, sampleMask);
-	m_pDeviceContext->VSSetShader(vertexShader.Get(), nullptr, 0);
-	m_pDeviceContext->PSSetShader(pixelShader.Get(), nullptr, 0);
-	m_pDeviceContext->IASetInputLayout(inputLayout.Get());
-	m_pDeviceContext->VSSetConstantBuffers(OutlineBufferSlot, 1, vertexConstants.GetAddressOf());
-	m_pDeviceContext->PSSetConstantBuffers(OutlineBufferSlot, 1, pixelConstants.GetAddressOf());
 }
 
 HRESULT Renderer::InitTextRendering()
@@ -513,11 +415,7 @@ void Renderer::UninitDevice()
 		m_pDeviceContext->ClearState();
 
 	}
-	SAFE_RELEASE(m_pOutlineConstantBuffer);
-	SAFE_RELEASE(m_pOutlineInputLayout);
-	SAFE_RELEASE(m_pOutlinePixelShader);
-	SAFE_RELEASE(m_pOutlineVertexShader);
-	SAFE_RELEASE(m_pRasterizerOutline);
+	mOutlineRenderer.reset();
 
 	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
 	{
