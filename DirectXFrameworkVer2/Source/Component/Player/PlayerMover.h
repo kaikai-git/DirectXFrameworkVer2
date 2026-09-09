@@ -32,6 +32,7 @@ public :
 
 private:
 	Transform* transform = nullptr;
+	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
 
 	//移動
@@ -52,30 +53,32 @@ private:
 	//しゃがみ
 	bool isSquat = false;				//しゃがみ状態フラグ
 	bool isTransitionSquating = false;	//しゃがみ遷移中フラグ
-	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
-	float squatDownHeight = 4.0f;		//しゃがみで下に下がる高さ
+	float standingHeight = 3.5f;			//立ち状態の身体の高さ
+	float crouchingHeight = 1.5f;			//しゃがみ状態の身体の高さ
+	float squatDuration = 0.3f;			//しゃがみにかかる時間
 	float squatElapsedTime = 0.0f;		//しゃがみにかかっている時間計測用
-	float squatStartHeight = 0.0f;		//しゃがみする前の高さ
-	float squatTargetHeight = 0.0f;		//しゃがみ後の目標の高さ
+	float squatStartHeight = 3.5f;		//遷移開始時の身体の高さ
+	float squatTargetHeight = 1.5f;		//遷移後の身体の高さ
+	float currentHeight = 3.5f;			//現在の身体の高さ
+	float cameraBaseOffsetY = -3.5f;		//立ち状態の高さと既存カメラ位置との差
+	bool cameraBaseInitialized = false;
 
 	//移動時の当たり判定
 	bool mUseCollision = true;			//壁や固定オブジェクトとの衝突を考慮するか
 	float mCollisionRadius = 0.75f;		//プレイヤーを横方向へ膨らませる半径
-	float mCollisionHeight = 3.5f;		//プレイヤーの当たり判定の高さ
 	float mCollisionCenterOffsetY = -1.45f;	//Transform原点から当たり判定中心までの高さ
 	float mCollisionSkinWidth = 0.05f;	//壁へ完全に密着させないための隙間
-	bool mDrawCollisionRays = false;		//移動判定に使用するレイを表示するか
+	bool mDrawCollisionDebug = false;		//カプセルの移動判定をデバッグ表示するか
 
-	//X・Z方向を分けて判定し、壁に沿って移動できる位置を求める
+	//カプセルを移動させ、衝突面に沿って残りの移動量を滑らせる
 	DirectX::SimpleMath::Vector3 ResolveCollision(
 		const DirectX::SimpleMath::Vector3& currentPosition,
 		const DirectX::SimpleMath::Vector3& displacement) const;
 
-	//身体の複数位置からレイを飛ばし、指定方向へ移動可能な距離を求める
-	float GetAllowedMoveDistance(
-		const DirectX::SimpleMath::Vector3& currentPosition,
-		const DirectX::SimpleMath::Vector3& direction,
-		float requestedDistance) const;
+	void ApplyHeight(float height);
+	bool CanReachHeight(float targetHeight) const;
+	float GetCollisionCenterOffsetY() const;
+	void FindCameraTransform();
 
 };
 

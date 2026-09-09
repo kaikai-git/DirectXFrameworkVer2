@@ -72,6 +72,12 @@ public:
 	void DrawDebug(Renderer* renderer)override;				//AABBと三角形の辺を描画する
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;	//レイと最も近い三角形の距離を返す
 	bool IntersectsBox(const BoxCollider& boxCollider, const DirectX::SimpleMath::Matrix& boxWorldMatrix) const; //指定姿勢のBoxColliderとメッシュ三角形が重なるか調べる
+	bool IntersectsCapsule(
+		const DirectX::SimpleMath::Vector3& capsuleBottom,
+		const DirectX::SimpleMath::Vector3& capsuleTop,
+		float capsuleRadius,
+		DirectX::SimpleMath::Vector3* outNormal = nullptr,
+		DirectX::SimpleMath::Vector3* outPosition = nullptr) const;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 	void DebugComponent()override;
