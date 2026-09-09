@@ -17,13 +17,13 @@
                 {
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
-                        "x": -4.470348358154297e-07,
+                        "x": -4.172325134277344e-07,
                         "y": 0.0,
                         "z": -9.5367431640625e-07
                     },
                     "Rotation": {
-                        "w": 0.9483233690261841,
-                        "x": -0.3173055648803711,
+                        "w": 0.9831752777099609,
+                        "x": -0.18266457319259644,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -56,15 +56,15 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -52.85834503173828,
-                        "y": 9.303512573242188,
-                        "z": 61.831886291503906
+                        "x": 55.19557571411133,
+                        "y": 42.66787338256836,
+                        "z": 66.5386962890625
                     },
                     "Rotation": {
-                        "w": 0.6282907724380493,
-                        "x": 0.06631196290254593,
-                        "y": 0.7708657383918762,
-                        "z": -0.08135981857776642
+                        "w": 0.6866465210914612,
+                        "x": 0.16326431930065155,
+                        "y": -0.6892073750495911,
+                        "z": 0.16387321054935455
                     },
                     "Scale": {
                         "x": 1.0,
@@ -89,6 +89,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "Balloon",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
                 },
@@ -125,6 +133,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "Cylinder",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "Cylinder",
                     "Type": "MeshRenderer"
                 },
@@ -175,20 +191,28 @@
                 {
                     "DrawMesh": false,
                     "ModelPass": "Balloon",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "Balloon",
                     "Type": "MeshRenderer"
                 },
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": 43.812557220458984,
+                        "x": 107.71666717529297,
                         "y": 0.0,
-                        "z": 45.546043395996094
+                        "z": 156.33218383789063
                     },
                     "Rotation": {
-                        "w": 0.8089635968208313,
+                        "w": 0.8659839630126953,
                         "x": 0.0,
-                        "y": 0.5878586769104004,
+                        "y": 0.5000717639923096,
                         "z": 0.0
                     },
                     "Scale": {
@@ -216,7 +240,7 @@
                     "Type": "PlayerDetector"
                 },
                 {
-                    "CurrentHealth": 3,
+                    "CurrentHealth": 2,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
                 },
@@ -247,7 +271,7 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Idle",
+                    "AnimationPass": "BagMan_Walk",
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
                     "ModelRotationOffset": {
@@ -262,20 +286,20 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -59.897369384765625,
-                        "y": -4.839875221252441,
-                        "z": 63.40019607543945
+                        "x": -0.2582526206970215,
+                        "y": -4.95993709564209,
+                        "z": 149.4978790283203
                     },
                     "Rotation": {
-                        "w": 0.8044776916503906,
+                        "w": 0.29630833864212036,
                         "x": 0.0,
-                        "y": 0.5939828753471375,
+                        "y": 0.9550923705101013,
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 0.03999914228916168,
-                        "y": 0.03999999910593033,
-                        "z": 0.03999914228916168
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
                     },
                     "Type": "Transform"
                 },
@@ -334,8 +358,16 @@
             "Components": [
                 {
                     "DrawMesh": true,
-                    "ModelPass": "Shagekijyou",
-                    "TexPass": "Shagekijyou",
+                    "ModelPass": "mansion_render",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "mansion_render",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -352,9 +384,9 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
                     },
                     "Type": "Transform"
                 },
@@ -364,16 +396,16 @@
                     "Type": "MeshCollider"
                 },
                 {
-                    "AgentHeight": 8.5,
-                    "AgentMaxClimb": 0.4000000059604645,
-                    "AgentMaxSlope": 45.0,
-                    "AgentRadius": 0.5,
+                    "AgentHeight": 0.0,
+                    "AgentMaxClimb": 0.05000000074505806,
+                    "AgentMaxSlope": 1.0,
+                    "AgentRadius": 0.0,
                     "CellHeight": 0.20000000298023224,
-                    "CellSize": 0.30000001192092896,
+                    "CellSize": 0.20000000298023224,
                     "DetailSampleDistance": 6.0,
                     "DetailSampleMaxError": 1.0,
                     "DrawInputGeometry": false,
-                    "DrawNavMesh": false,
+                    "DrawNavMesh": true,
                     "EdgeMaxError": 1.2999999523162842,
                     "EdgeMaxLength": 12.0,
                     "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
@@ -395,6 +427,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "cylinder",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "cylinder",
                     "Type": "MeshRenderer"
                 },
@@ -770,6 +810,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "lockerbody",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "lockerbody",
                     "Type": "MeshRenderer"
                 },
@@ -806,6 +854,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "lockerdoor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "lockerdoor",
                     "Type": "MeshRenderer"
                 },
@@ -895,6 +951,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "house",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "house",
                     "Type": "MeshRenderer"
                 },
@@ -936,6 +1000,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "cylinder",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "cylinder",
                     "Type": "MeshRenderer"
                 },
@@ -1017,6 +1089,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "cylinder",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "cylinder",
                     "Type": "MeshRenderer"
                 },
@@ -1132,6 +1212,14 @@
                 {
                     "DrawMesh": true,
                     "ModelPass": "bottle",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "bottle",
                     "Type": "MeshRenderer"
                 },

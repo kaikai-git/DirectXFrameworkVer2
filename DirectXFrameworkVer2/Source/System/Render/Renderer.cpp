@@ -38,6 +38,8 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 //ラスタライザ
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
+
+//アウトライン描画用
 ID3D11RasterizerState* Renderer::m_pRasterizerOutline = nullptr;
 ID3D11VertexShader* Renderer::m_pOutlineVertexShader = nullptr;
 ID3D11PixelShader* Renderer::m_pOutlinePixelShader = nullptr;
