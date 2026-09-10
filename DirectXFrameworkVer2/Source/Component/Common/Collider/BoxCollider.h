@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Collider.h"
+#include <DirectXCollision.h>
 
 using namespace DirectX::SimpleMath;
 /// <summary>
@@ -30,6 +31,19 @@ public:
 
 	Vector3 GetSize()const { return size; }
 	Vector3 GetCenter()const { return center; }
+
+	/// <summary>
+	/// 所有者のTransformを使って、ワールド空間のボックスを取得する
+	/// </summary>
+	/// <returns>ワールド空間へ変換されたボックス</returns>
+	DirectX::BoundingOrientedBox GetWorldBox() const;
+
+	/// <summary>
+	/// 指定したワールド行列で、ローカルのボックスを変換する
+	/// </summary>
+	/// <param name="world">ボックスを変換するワールド行列</param>
+	/// <returns>ワールド空間へ変換されたボックス</returns>
+	DirectX::BoundingOrientedBox GetWorldBox(const DirectX::SimpleMath::Matrix& world) const;
 
 	void HitCheckAABB(BoxCollider* targetBC);
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み

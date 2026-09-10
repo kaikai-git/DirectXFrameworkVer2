@@ -176,6 +176,24 @@ void BoxCollider::SetCenter(float x, float y, float z)
     center.z = z;
 }
 
+DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
+{
+    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+    return GetWorldBox(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+}
+
+DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
+{
+    const Vector3 halfSize = size * 0.5f;
+    DirectX::BoundingOrientedBox localBox(
+        DirectX::XMFLOAT3(center.x, center.y, center.z),
+        DirectX::XMFLOAT3(std::fabs(halfSize.x), std::fabs(halfSize.y), std::fabs(halfSize.z)),
+        DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
+    DirectX::BoundingOrientedBox worldBox;
+    localBox.Transform(worldBox, world);
+    return worldBox;
+}
+
 /// <summary>
 /// AABBの当たり判定
 /// </summary>
@@ -219,6 +237,8 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
  */
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
+	Collider::LoadComponent(compJson);
+
     //コライダーサイズ
     if (compJson.contains("Size"))
     {
@@ -237,29 +257,19 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
         center.z = centerJson.value("z", 0.0f);
     }
 
-    //コライダーの描画
-    if (compJson.contains("DrawCollider"))
-    {
-        this->SetDrawCollider(compJson["DrawCollider"].get<bool>());
-    }
 }
 
 
 
 nlohmann::json BoxCollider::SaveComponent()
 {
-    nlohmann::json compJson;
-    compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+    nlohmann::json compJson = Collider::SaveComponent();
 
     // コライダーのサイズ
     compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
 
     // コライダーのセンターオフセット
     compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
-
-    // コライダーを描画するか
-    compJson["DrawCollider"] = this->GetDrawCollider();
-
 
     return compJson;
 }
