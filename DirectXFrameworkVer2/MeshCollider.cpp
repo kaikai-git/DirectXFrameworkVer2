@@ -7,11 +7,240 @@
 #include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <limits>
 #include <numeric>
 
 using namespace DirectX::SimpleMath;
+
+namespace
+{
+	constexpr float CollisionEpsilon = 0.000001f;
+
+	float PointTriangleDistanceSquared(
+		const Vector3& point,
+		const Vector3& a,
+		const Vector3& b,
+		const Vector3& c,
+		Vector3* outClosestPoint)
+	{
+		const Vector3 ab = b - a;
+		const Vector3 ac = c - a;
+		const Vector3 ap = point - a;
+		const float d1 = ab.Dot(ap);
+		const float d2 = ac.Dot(ap);
+		if (d1 <= 0.0f && d2 <= 0.0f)
+		{
+			if (outClosestPoint) *outClosestPoint = a;
+			return (point - a).LengthSquared();
+		}
+
+		const Vector3 bp = point - b;
+		const float d3 = ab.Dot(bp);
+		const float d4 = ac.Dot(bp);
+		if (d3 >= 0.0f && d4 <= d3)
+		{
+			if (outClosestPoint) *outClosestPoint = b;
+			return (point - b).LengthSquared();
+		}
+
+		const float vc = d1 * d4 - d3 * d2;
+		if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f)
+		{
+			const float v = d1 / (d1 - d3);
+			const Vector3 closest = a + ab * v;
+			if (outClosestPoint) *outClosestPoint = closest;
+			return (point - closest).LengthSquared();
+		}
+
+		const Vector3 cp = point - c;
+		const float d5 = ab.Dot(cp);
+		const float d6 = ac.Dot(cp);
+		if (d6 >= 0.0f && d5 <= d6)
+		{
+			if (outClosestPoint) *outClosestPoint = c;
+			return (point - c).LengthSquared();
+		}
+
+		const float vb = d5 * d2 - d1 * d6;
+		if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f)
+		{
+			const float w = d2 / (d2 - d6);
+			const Vector3 closest = a + ac * w;
+			if (outClosestPoint) *outClosestPoint = closest;
+			return (point - closest).LengthSquared();
+		}
+
+		const float va = d3 * d6 - d5 * d4;
+		if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f)
+		{
+			const Vector3 bc = c - b;
+			const float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+			const Vector3 closest = b + bc * w;
+			if (outClosestPoint) *outClosestPoint = closest;
+			return (point - closest).LengthSquared();
+		}
+
+		const float denominator = 1.0f / (va + vb + vc);
+		const float v = vb * denominator;
+		const float w = vc * denominator;
+		const Vector3 closest = a + ab * v + ac * w;
+		if (outClosestPoint) *outClosestPoint = closest;
+		return (point - closest).LengthSquared();
+	}
+
+	float SegmentSegmentDistanceSquared(
+		const Vector3& p1,
+		const Vector3& q1,
+		const Vector3& p2,
+		const Vector3& q2,
+		Vector3* outPoint1,
+		Vector3* outPoint2)
+	{
+		const Vector3 d1 = q1 - p1;
+		const Vector3 d2 = q2 - p2;
+		const Vector3 r = p1 - p2;
+		const float a = d1.Dot(d1);
+		const float e = d2.Dot(d2);
+		const float f = d2.Dot(r);
+		float s = 0.0f;
+		float t = 0.0f;
+
+		if (a <= CollisionEpsilon && e <= CollisionEpsilon)
+		{
+			if (outPoint1) *outPoint1 = p1;
+			if (outPoint2) *outPoint2 = p2;
+			return (p1 - p2).LengthSquared();
+		}
+
+		if (a <= CollisionEpsilon)
+		{
+			t = std::clamp(f / e, 0.0f, 1.0f);
+		}
+		else
+		{
+			const float c = d1.Dot(r);
+			if (e <= CollisionEpsilon)
+			{
+				s = std::clamp(-c / a, 0.0f, 1.0f);
+			}
+			else
+			{
+				const float b = d1.Dot(d2);
+				const float denominator = a * e - b * b;
+				if (denominator > CollisionEpsilon)
+				{
+					s = std::clamp((b * f - c * e) / denominator, 0.0f, 1.0f);
+				}
+				const float tNumerator = b * s + f;
+				if (tNumerator <= 0.0f)
+				{
+					t = 0.0f;
+					s = std::clamp(-c / a, 0.0f, 1.0f);
+				}
+				else if (tNumerator >= e)
+				{
+					t = 1.0f;
+					s = std::clamp((b - c) / a, 0.0f, 1.0f);
+				}
+				else
+				{
+					t = tNumerator / e;
+				}
+			}
+		}
+
+		const Vector3 point1 = p1 + d1 * s;
+		const Vector3 point2 = p2 + d2 * t;
+		if (outPoint1) *outPoint1 = point1;
+		if (outPoint2) *outPoint2 = point2;
+		return (point1 - point2).LengthSquared();
+	}
+
+	float SegmentTriangleDistanceSquared(
+		const Vector3& segmentStart,
+		const Vector3& segmentEnd,
+		const Vector3& a,
+		const Vector3& b,
+		const Vector3& c,
+		Vector3* outSegmentPoint,
+		Vector3* outTrianglePoint)
+	{
+		float nearestDistance = FLT_MAX;
+		Vector3 nearestSegmentPoint = segmentStart;
+		Vector3 nearestTrianglePoint = a;
+		auto update = [&](float distance, const Vector3& segmentPoint, const Vector3& trianglePoint)
+		{
+			if (distance < nearestDistance)
+			{
+				nearestDistance = distance;
+				nearestSegmentPoint = segmentPoint;
+				nearestTrianglePoint = trianglePoint;
+			}
+		};
+
+		const Vector3 triangleNormal = (b - a).Cross(c - a);
+		const float normalLengthSquared = triangleNormal.LengthSquared();
+		if (normalLengthSquared > CollisionEpsilon)
+		{
+			const float startDistance = triangleNormal.Dot(segmentStart - a);
+			const float endDistance = triangleNormal.Dot(segmentEnd - a);
+			if ((startDistance <= 0.0f && endDistance >= 0.0f) ||
+				(startDistance >= 0.0f && endDistance <= 0.0f))
+			{
+				const float denominator = startDistance - endDistance;
+				const float t = std::fabs(denominator) > CollisionEpsilon
+					? std::clamp(startDistance / denominator, 0.0f, 1.0f)
+					: 0.0f;
+				const Vector3 point = Vector3::Lerp(segmentStart, segmentEnd, t);
+				const Vector3 c0 = (b - a).Cross(point - a);
+				const Vector3 c1 = (c - b).Cross(point - b);
+				const Vector3 c2 = (a - c).Cross(point - c);
+				if (c0.Dot(triangleNormal) >= -CollisionEpsilon &&
+					c1.Dot(triangleNormal) >= -CollisionEpsilon &&
+					c2.Dot(triangleNormal) >= -CollisionEpsilon)
+				{
+					if (outSegmentPoint) *outSegmentPoint = point;
+					if (outTrianglePoint) *outTrianglePoint = point;
+					return 0.0f;
+				}
+			}
+		}
+
+		Vector3 trianglePoint;
+		const float startDistance = PointTriangleDistanceSquared(segmentStart, a, b, c, &trianglePoint);
+		update(startDistance, segmentStart, trianglePoint);
+		const float endDistance = PointTriangleDistanceSquared(segmentEnd, a, b, c, &trianglePoint);
+		update(endDistance, segmentEnd, trianglePoint);
+
+		const Vector3 triangleEdges[][2] = { {a, b}, {b, c}, {c, a} };
+		for (const auto& edge : triangleEdges)
+		{
+			Vector3 segmentPoint;
+			Vector3 edgePoint;
+			update(
+				SegmentSegmentDistanceSquared(segmentStart, segmentEnd, edge[0], edge[1], &segmentPoint, &edgePoint),
+				segmentPoint,
+				edgePoint);
+		}
+
+		if (outSegmentPoint) *outSegmentPoint = nearestSegmentPoint;
+		if (outTrianglePoint) *outTrianglePoint = nearestTrianglePoint;
+		return nearestDistance;
+	}
+
+	bool OverlapsAABB(
+		const Vector3& minA,
+		const Vector3& maxA,
+		const Vector3& minB,
+		const Vector3& maxB)
+	{
+		return minA.x <= maxB.x && maxA.x >= minB.x &&
+			minA.y <= maxB.y && maxA.y >= minB.y &&
+			minA.z <= maxB.z && maxA.z >= minB.z;
+	}
+}
 
 MeshCollider::MeshCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
@@ -284,6 +513,133 @@ bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& b
 	}
 
 	return false;
+}
+
+bool MeshCollider::IntersectsCapsule(
+	const Vector3& capsuleBottom,
+	const Vector3& capsuleTop,
+	float capsuleRadius,
+	Vector3* outNormal,
+	Vector3* outPosition) const
+{
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner || capsuleRadius < 0.0f)
+	{
+		return false;
+	}
+
+	Transform* meshTransform = transform ? transform : mOwner->GetComponent<Transform>();
+	if (!meshTransform)
+	{
+		return false;
+	}
+
+	const Matrix& meshWorld = meshTransform->GetWorldMatrix();
+	if (std::fabs(meshWorld.Determinant()) <= CollisionEpsilon)
+	{
+		return false;
+	}
+
+	// 非等方スケールを含むTransformでは、最小軸の倍率で半径をローカルへ
+	// 変換する。保守的な値を使うことで細い面をすり抜けないようにする。
+	const float scaleX = Vector3(meshWorld._11, meshWorld._12, meshWorld._13).Length();
+	const float scaleY = Vector3(meshWorld._21, meshWorld._22, meshWorld._23).Length();
+	const float scaleZ = Vector3(meshWorld._31, meshWorld._32, meshWorld._33).Length();
+	const float minimumScale = (std::min)(scaleX, (std::min)(scaleY, scaleZ));
+	if (minimumScale <= CollisionEpsilon)
+	{
+		return false;
+	}
+
+	const Matrix inverseWorld = meshWorld.Invert();
+	const Vector3 localBottom = Vector3::Transform(capsuleBottom, inverseWorld);
+	const Vector3 localTop = Vector3::Transform(capsuleTop, inverseWorld);
+	const float localRadius = capsuleRadius / minimumScale;
+	const Vector3 localRadiusVector(localRadius, localRadius, localRadius);
+	const Vector3 capsuleBoundsMin = Vector3::Min(localBottom, localTop) - localRadiusVector;
+	const Vector3 capsuleBoundsMax = Vector3::Max(localBottom, localTop) + localRadiusVector;
+
+	const auto& vertices = mMesh->GetVertices();
+	float nearestDistance = FLT_MAX;
+	Vector3 nearestSegmentPoint = localBottom;
+	Vector3 nearestTrianglePoint = localBottom;
+	Vector3 nearestTriangleNormal = Vector3::Up;
+	bool foundHit = false;
+	std::vector<int> nodeStack;
+	nodeStack.reserve(64);
+	nodeStack.push_back(0);
+
+	while (!nodeStack.empty())
+	{
+		const int nodeIndex = nodeStack.back();
+		nodeStack.pop_back();
+		const BVHNode& node = mBVHNodes[nodeIndex];
+		if (!OverlapsAABB(capsuleBoundsMin, capsuleBoundsMax, node.boundsMin, node.boundsMax))
+		{
+			continue;
+		}
+
+		if (!node.IsLeaf())
+		{
+			if (node.leftChild >= 0) nodeStack.push_back(node.leftChild);
+			if (node.rightChild >= 0) nodeStack.push_back(node.rightChild);
+			continue;
+		}
+
+		const std::size_t triangleEnd = node.firstTriangle + node.triangleCount;
+		for (std::size_t orderIndex = node.firstTriangle; orderIndex < triangleEnd; ++orderIndex)
+		{
+			const CollisionTriangle& triangle = mTriangles[mTriangleOrder[orderIndex]];
+			const Vector3& vertex0 = vertices[triangle.indices[0]].position;
+			const Vector3& vertex1 = vertices[triangle.indices[1]].position;
+			const Vector3& vertex2 = vertices[triangle.indices[2]].position;
+			if (!OverlapsAABB(capsuleBoundsMin, capsuleBoundsMax, triangle.boundsMin - localRadiusVector, triangle.boundsMax + localRadiusVector))
+			{
+				continue;
+			}
+
+			Vector3 segmentPoint;
+			Vector3 trianglePoint;
+			const float distance = SegmentTriangleDistanceSquared(
+				localBottom, localTop, vertex0, vertex1, vertex2, &segmentPoint, &trianglePoint);
+			if (distance > localRadius * localRadius || distance >= nearestDistance)
+			{
+				continue;
+			}
+
+			nearestDistance = distance;
+			nearestSegmentPoint = segmentPoint;
+			nearestTrianglePoint = trianglePoint;
+			nearestTriangleNormal = (vertex1 - vertex0).Cross(vertex2 - vertex0);
+			foundHit = true;
+		}
+	}
+
+	if (!foundHit)
+	{
+		return false;
+	}
+
+	if (outPosition)
+	{
+		*outPosition = Vector3::Transform(nearestTrianglePoint, meshWorld);
+	}
+	if (outNormal)
+	{
+		Vector3 localNormal = nearestSegmentPoint - nearestTrianglePoint;
+		if (localNormal.LengthSquared() <= CollisionEpsilon)
+		{
+			localNormal = nearestTriangleNormal;
+		}
+		Vector3 worldNormal = Vector3::TransformNormal(localNormal, meshWorld);
+		if (worldNormal.LengthSquared() <= CollisionEpsilon)
+		{
+			worldNormal = Vector3::Up;
+		}
+		worldNormal.Normalize();
+		*outNormal = worldNormal;
+	}
+
+	return true;
 }
 
 bool MeshCollider::BuildCollisionMesh()

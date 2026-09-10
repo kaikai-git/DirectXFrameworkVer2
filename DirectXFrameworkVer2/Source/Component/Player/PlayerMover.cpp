@@ -2,9 +2,11 @@
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "Camera/FirstPersonCamera.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
+#include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
 #include <DebugInput.h>
@@ -19,6 +21,17 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 void PlayerMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
+	standingHeight = (std::max)(standingHeight, mCollisionRadius * 2.0f);
+	crouchingHeight = std::clamp(crouchingHeight, mCollisionRadius * 2.0f, standingHeight);
+	FindCameraTransform();
+	if (cameraTransform)
+	{
+		// 既存シーンの立ち位置を保ったまま、高さ設定を適用する。
+		cameraBaseOffsetY = cameraTransform->GetLocalPosition().y - standingHeight;
+		cameraBaseInitialized = true;
+	}
+	currentHeight = isSquat ? crouchingHeight : standingHeight;
+	ApplyHeight(currentHeight);
   //  SoundManager::GetInstance().PlayBGM(BGM_LABEL::TITLE);
 
 }
@@ -105,6 +118,88 @@ void PlayerMover::UpdateMove(float deltaTime)
     }
 }
 
+void PlayerMover::FindCameraTransform()
+{
+	if (cameraTransform || !transform)
+	{
+		return;
+	}
+
+	for (Transform* child : transform->GetChildren())
+	{
+		if (child && child->GetOwner() && child->GetOwner()->GetComponent<FirstPersonCamera>())
+		{
+			cameraTransform = child;
+			return;
+		}
+	}
+}
+
+void PlayerMover::ApplyHeight(float height)
+{
+	const float minimumHeight = (std::max)(mCollisionRadius * 2.0f, 0.001f);
+	currentHeight = (std::max)(height, minimumHeight);
+	FindCameraTransform();
+	if (!cameraTransform)
+	{
+		return;
+	}
+	if (!cameraBaseInitialized)
+	{
+		cameraBaseOffsetY = cameraTransform->GetLocalPosition().y - standingHeight;
+		cameraBaseInitialized = true;
+	}
+
+	Vector3 cameraPosition = cameraTransform->GetLocalPosition();
+	cameraPosition.y = cameraBaseOffsetY + currentHeight;
+	cameraTransform->SetLocalPosition(cameraPosition);
+}
+
+float PlayerMover::GetCollisionCenterOffsetY() const
+{
+	const float minimumHeight = (std::max)(mCollisionRadius * 2.0f, 0.001f);
+	const float standingCollisionHeight = (std::max)(standingHeight, minimumHeight);
+	const float activeCollisionHeight = (std::max)(currentHeight, minimumHeight);
+
+	// 立ち状態の足元を基準にし、高さが変わっても底面が動かないように中心を下げる。
+	return mCollisionCenterOffsetY - (standingCollisionHeight - activeCollisionHeight) * 0.5f;
+}
+
+bool PlayerMover::CanReachHeight(float targetHeight) const
+{
+	if (!mUseCollision || !mOwner || targetHeight <= currentHeight + 0.000001f)
+	{
+		return true;
+	}
+
+	const float radius = (std::max)(mCollisionRadius, 0.0f);
+	const float currentCollisionHeight = (std::max)(currentHeight, radius * 2.0f);
+	const float targetCollisionHeight = (std::max)(targetHeight, radius * 2.0f);
+	const float heightDifference = targetCollisionHeight - currentCollisionHeight;
+	const float currentCenterOffset = GetCollisionCenterOffsetY();
+	const float segmentHalfLength = (std::max)(currentCollisionHeight * 0.5f - radius, 0.0f);
+	const Vector3 position = transform ? transform->GetWorldPosition() : Vector3::Zero;
+	Physics::Capsule currentCapsule{};
+	currentCapsule.radius = radius;
+	currentCapsule.bottom = position + Vector3::Up * (currentCenterOffset - segmentHalfLength);
+	currentCapsule.top = position + Vector3::Up * (currentCenterOffset + segmentHalfLength);
+
+	// しゃがみカプセルを立ち上がる高さまで上へSweepする。Rayのサンプル漏れがないため、
+	// 柱や壁の角が頭上にある場合も立ち上がりを拒否できる。床から離れる方向の
+	// 接触はCapsuleCast側で無視されるため、床に立ったままでも立ち上がれる。
+	const Physics::SweepHit hit = Physics::CapsuleCast(
+		currentCapsule, Vector3::Up * heightDifference, mOwner);
+	if (mDrawCollisionDebug)
+	{
+		const Vector3 color = hit.isHit ? Vector3(1.0f, 0.0f, 0.0f) : Vector3(0.0f, 1.0f, 0.0f);
+		DebugDraw::AddSphere(currentCapsule.bottom, radius, color);
+		DebugDraw::AddSphere(currentCapsule.top, radius, color);
+		DebugDraw::AddLine({ currentCapsule.bottom, currentCapsule.top, color });
+		DebugDraw::AddLine({ currentCapsule.bottom + Vector3::Up * heightDifference, currentCapsule.top + Vector3::Up * heightDifference, color });
+	}
+	return !hit.isHit;
+}
+
 
 /**
  * @brief 要求された移動量をX方向とZ方向に分けて、移動可能な座標を求める
@@ -118,103 +213,71 @@ DirectX::SimpleMath::Vector3 PlayerMover::ResolveCollision(
     const DirectX::SimpleMath::Vector3& displacement) const
 {
     Vector3 resolvedPosition = currentPosition;
+    Vector3 remainingMove = displacement;
+    constexpr int MaxSlideIterations = 3;
 
-    //軸ごとに移動することで、片方が壁に阻まれてももう片方の移動を残す。
-    auto moveAlongAxis = [&](const Vector3& axisMove)
+    auto makeCapsule = [&](const Vector3& position)
     {
-        const float requestedDistance = axisMove.Length();
-        if (requestedDistance <= 0.000001f)
-        {
-            return;
-        }
-
-        const Vector3 direction = axisMove / requestedDistance;
-        const float allowedDistance = GetAllowedMoveDistance(
-            resolvedPosition,
-            direction,
-            requestedDistance);
-
-        resolvedPosition += direction * allowedDistance;
+        Physics::Capsule capsule{};
+        const float radius = (std::max)(mCollisionRadius, 0.0f);
+        const float height = (std::max)(currentHeight, radius * 2.0f);
+        const float segmentHalfLength = (std::max)(height * 0.5f - radius, 0.0f);
+        const float centerOffset = GetCollisionCenterOffsetY();
+        capsule.radius = radius;
+        capsule.bottom = position + Vector3::Up * (centerOffset - segmentHalfLength);
+        capsule.top = position + Vector3::Up * (centerOffset + segmentHalfLength);
+        return capsule;
     };
 
-    const Vector3 moveX(displacement.x, 0.0f, 0.0f);
-    const Vector3 moveZ(0.0f, 0.0f, displacement.z);
+    for (int iteration = 0; iteration < MaxSlideIterations; ++iteration)
+    {
+        const float remainingDistance = remainingMove.Length();
+        if (remainingDistance <= 0.000001f)
+        {
+            break;
+        }
 
-    //移動量が大きい軸を先に処理し、斜め移動時の偏りを抑える。
-    if (std::fabs(displacement.x) >= std::fabs(displacement.z))
-    {
-        moveAlongAxis(moveX);
-        moveAlongAxis(moveZ);
-    }
-    else
-    {
-        moveAlongAxis(moveZ);
-        moveAlongAxis(moveX);
+        const Physics::Capsule capsule = makeCapsule(resolvedPosition);
+        const Physics::SweepHit hit = Physics::CapsuleCast(capsule, remainingMove, mOwner);
+        if (mDrawCollisionDebug)
+        {
+            const Vector3 color = hit.isHit ? Vector3(1.0f, 0.0f, 0.0f) : Vector3(0.0f, 1.0f, 0.0f);
+            DebugDraw::AddSphere(capsule.bottom, capsule.radius, color);
+            DebugDraw::AddSphere(capsule.top, capsule.radius, color);
+            DebugDraw::AddLine({ capsule.bottom, capsule.top, color });
+            DebugDraw::AddLine({ resolvedPosition, resolvedPosition + remainingMove, color });
+            if (hit.isHit)
+            {
+                DebugDraw::AddLine({ hit.position, hit.position + hit.normal, Vector3(1.0f, 1.0f, 0.0f) });
+            }
+        }
+
+        if (!hit.isHit)
+        {
+            resolvedPosition += remainingMove;
+            break;
+        }
+
+        const float safeDistance = (std::max)(hit.distance - (std::max)(mCollisionSkinWidth, 0.0f), 0.0f);
+        const float travelDistance = (std::min)(safeDistance, remainingDistance);
+        const Vector3 direction = remainingMove / remainingDistance;
+        resolvedPosition += direction * travelDistance;
+
+        const float leftDistance = remainingDistance - travelDistance;
+        if (leftDistance <= 0.000001f || hit.normal.LengthSquared() <= 0.000001f)
+        {
+            break;
+        }
+
+        remainingMove = direction * leftDistance;
+        const float intoSurface = remainingMove.Dot(hit.normal);
+        if (intoSurface < 0.0f)
+        {
+            remainingMove -= hit.normal * intoSurface;
+        }
     }
 
     return resolvedPosition;
-}
-
-float PlayerMover::GetAllowedMoveDistance(
-    const DirectX::SimpleMath::Vector3& currentPosition,
-    const DirectX::SimpleMath::Vector3& direction,
-    float requestedDistance) const
-{
-    if (!mOwner || requestedDistance <= 0.0f)
-    {
-        return 0.0f;
-    }
-
-    const float radius = (std::max)(mCollisionRadius, 0.0f);
-    const float height = (std::max)(mCollisionHeight, radius * 2.0f);
-    const float skinWidth = (std::max)(mCollisionSkinWidth, 0.0f);
-    const float halfHeight = height * 0.5f;
-    const float verticalExtent = (std::max)(halfHeight - radius, 0.0f);
-
-    //進行方向に対して横向きとなるベクトル。身体の左右からもレイを飛ばす。
-    const Vector3 lateralDirection(-direction.z, 0.0f, direction.x);
-    constexpr int HeightSampleCount = 3;
-    constexpr int LateralSampleCount = 3;
-    float allowedDistance = requestedDistance;
-
-    for (int heightIndex = 0; heightIndex < HeightSampleCount; ++heightIndex)
-    {
-        const float heightRate = static_cast<float>(heightIndex) /
-            static_cast<float>(HeightSampleCount - 1);
-        const float heightOffset = mCollisionCenterOffsetY +
-            std::lerp(-verticalExtent, verticalExtent, heightRate);
-
-        for (int lateralIndex = 0; lateralIndex < LateralSampleCount; ++lateralIndex)
-        {
-            const float lateralRate = static_cast<float>(lateralIndex) /
-                static_cast<float>(LateralSampleCount - 1);
-            const float lateralOffset = std::lerp(-radius, radius, lateralRate);
-
-            Physics::Ray collisionRay{};
-            collisionRay.origin = currentPosition +
-                Vector3::Up * heightOffset +
-                lateralDirection * lateralOffset;
-            collisionRay.direction = direction;
-            collisionRay.distance = requestedDistance + radius + skinWidth;
-
-            const Physics::RaycastHit hit = Physics::Raycast(collisionRay, mOwner);
-            if (mDrawCollisionRays)
-            {
-                Physics::DrawRay( collisionRay, hit.isHit ? Vector3(1.0f, 0.0f, 0.0f) : Vector3(0.0f, 1.0f, 0.0f));
-            }
-
-            if (!hit.isHit)
-            {
-                continue;
-            }
-
-            //表面から半径とSkinWidthを離した位置までを移動可能距離とする。
-            const float distanceBeforeObstacle = hit.distance - radius - skinWidth;
-            allowedDistance = (std::min)( allowedDistance,(std::max)(distanceBeforeObstacle, 0.0f));
-        }
-    }
-
-    return allowedDistance;
 }
 
 void PlayerMover::UpdateFootStepSE(float deltaTime)
@@ -297,6 +360,14 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
+		const bool nextSquatState = !isSquat;
+		const float targetHeight = nextSquatState ? crouchingHeight : standingHeight;
+		if (!nextSquatState && !CanReachHeight(targetHeight))
+		{
+			// 天井がある場合は、しゃがみ状態を維持する。
+			return;
+		}
+
         //音の設定
         SoundEmitRequest squat;
         squat.position = transform->GetWorldPosition();
@@ -308,22 +379,11 @@ void PlayerMover::RequestSquat()
 
 
         isTransitionSquating = true;
-        isSquat = !isSquat;
+        isSquat = nextSquatState;
         squatElapsedTime = 0.0f;
 
-        // 今いる位置を補間開始地点として保存
-        squatStartHeight = transform->GetLocalPosition().y;
-
-        if (isSquat)
-        {
-            // 現在位置から下へ移動
-            squatTargetHeight = squatStartHeight - squatDownHeight;
-        }
-        else
-        {
-            // 現在位置から上へ移動
-            squatTargetHeight = squatStartHeight + squatDownHeight;
-        }
+        squatStartHeight = currentHeight;
+        squatTargetHeight = targetHeight;
     }
 }
 
@@ -342,26 +402,23 @@ void PlayerMover::UpdateSquat(float deltaTime)
     squatElapsedTime += deltaTime;
 
     const float progressRate = std::clamp(
-        squatElapsedTime / squatDurationTime,
+        squatElapsedTime / (std::max)(squatDuration, 0.0001f),
         0.0f,
         1.0f
     );
 
-    Vector3 currentPosition = transform->GetLocalPosition();
-
-    currentPosition.y = std::lerp(
+    currentHeight = std::lerp(
         squatStartHeight,
         squatTargetHeight,
         progressRate
     );
-
-    transform->SetLocalPosition(currentPosition);
+	ApplyHeight(currentHeight);
 
     //遷移終了
     if (progressRate >= 1.0f)
     {
-        currentPosition.y = squatTargetHeight;      //目標位置に補正
-        transform->SetLocalPosition(currentPosition);
+		currentHeight = squatTargetHeight;
+		ApplyHeight(currentHeight);
         isTransitionSquating = false;
         squatElapsedTime = 0.0f;
     }
@@ -373,16 +430,43 @@ void PlayerMover::DebugComponent()
 	ImGui::DragFloat("WalkMoveSpeed", &walkMoveSpeed, 0.1f, 0.0f, 100.0f);
 	ImGui::DragFloat("DashMoveSpeed", &dashMoveSpeed, 0.1f, 0.0f, 100.0f);
 
-    ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
+	bool heightSettingsChanged = false;
+	heightSettingsChanged |= ImGui::DragFloat("Standing Height", &standingHeight, 0.1f, 0.01f, 100.0f);
+	heightSettingsChanged |= ImGui::DragFloat("Crouching Height", &crouchingHeight, 0.1f, 0.01f, 100.0f);
+	heightSettingsChanged |= ImGui::DragFloat("Squat Duration", &squatDuration, 0.01f, 0.01f, 10.0f);
+	ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
+
+	standingHeight = (std::max)(standingHeight, mCollisionRadius * 2.0f);
+	crouchingHeight = std::clamp(crouchingHeight, mCollisionRadius * 2.0f, standingHeight);
+	squatDuration = (std::max)(squatDuration, 0.01f);
+	if (heightSettingsChanged && isTransitionSquating)
+	{
+		squatTargetHeight = isSquat ? crouchingHeight : standingHeight;
+	}
+	else if (heightSettingsChanged && !isTransitionSquating)
+	{
+		const float targetHeight = isSquat ? crouchingHeight : standingHeight;
+		if (isSquat || CanReachHeight(targetHeight))
+		{
+			ApplyHeight(targetHeight);
+		}
+	}
 
     ImGui::SeparatorText("Collision");
     ImGui::Checkbox("Use Collision", &mUseCollision);
-    ImGui::DragFloat("Collision Radius", &mCollisionRadius, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Collision Height", &mCollisionHeight, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Collision Center Y", &mCollisionCenterOffsetY, 0.05f, -20.0f, 20.0f);
+	const bool collisionRadiusChanged = ImGui::DragFloat("Collision Radius", &mCollisionRadius, 0.05f, 0.0f, 10.0f);
+	ImGui::DragFloat("Collision Center Y", &mCollisionCenterOffsetY, 0.05f, -20.0f, 20.0f);
     ImGui::DragFloat("Collision Skin Width", &mCollisionSkinWidth, 0.01f, 0.0f, 1.0f);
-    ImGui::Checkbox("Draw Collision Rays", &mDrawCollisionRays);
+	ImGui::Checkbox("Draw Collision Debug", &mDrawCollisionDebug);
+	if (collisionRadiusChanged)
+	{
+		standingHeight = (std::max)(standingHeight, mCollisionRadius * 2.0f);
+		crouchingHeight = std::clamp(crouchingHeight, mCollisionRadius * 2.0f, standingHeight);
+		if (!isTransitionSquating)
+		{
+			ApplyHeight(isSquat ? crouchingHeight : standingHeight);
+		}
+	}
 
 }
 
@@ -397,15 +481,22 @@ nlohmann::json PlayerMover::SaveComponent()
     //しゃがみ関係
     compJson["SquatMoveSpeed"] = squatMoveSpeed;
 
-    compJson["SquatDownHeight"] = squatDownHeight;
+    compJson["StandingHeight"] = standingHeight;
+    compJson["CrouchingHeight"] = crouchingHeight;
+    compJson["SquatDuration"] = squatDuration;
+
+    // 旧ツールや旧シーンとの互換性を保つため、従来の差分も保存する。
+    compJson["SquatDownHeight"] = standingHeight - crouchingHeight;
 
     //移動時の当たり判定設定
     compJson["UseCollision"] = mUseCollision;
     compJson["CollisionRadius"] = mCollisionRadius;
-    compJson["CollisionHeight"] = mCollisionHeight;
+    compJson["CollisionHeight"] = standingHeight;
     compJson["CollisionCenterOffsetY"] = mCollisionCenterOffsetY;
     compJson["CollisionSkinWidth"] = mCollisionSkinWidth;
-    compJson["DrawCollisionRays"] = mDrawCollisionRays;
+    compJson["DrawCollisionDebug"] = mDrawCollisionDebug;
+    // 旧シーンのキーも残し、既存のデバッグ設定を維持する。
+    compJson["DrawCollisionRays"] = mDrawCollisionDebug;
 
     return compJson;
 }
@@ -419,14 +510,18 @@ void PlayerMover::LoadComponent(const nlohmann::json& compJson)
     dashMoveSpeed = compJson.value("DashMoveSpeed", dashMoveSpeed);
 
 
-    squatDownHeight = compJson.value("SquatDownHeight", squatDownHeight);
-    squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
+	const float legacySquatDownHeight = (std::max)(compJson.value("SquatDownHeight", 2.0f), 0.0f);
+	const float legacyCollisionHeight = (std::max)(compJson.value("CollisionHeight", standingHeight), 0.01f);
+	standingHeight = (std::max)(compJson.value("StandingHeight", legacyCollisionHeight), 0.01f);
+	crouchingHeight = (std::max)(compJson.value("CrouchingHeight", standingHeight - legacySquatDownHeight), 0.01f);
+	squatDuration = (std::max)(compJson.value("SquatDuration", compJson.value("SquatDurationTime", squatDuration)), 0.01f);
+	squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
 
     mUseCollision = compJson.value("UseCollision", mUseCollision);
     mCollisionRadius = (std::max)(compJson.value("CollisionRadius", mCollisionRadius), 0.0f);
-    mCollisionHeight = (std::max)(compJson.value("CollisionHeight", mCollisionHeight), 0.0f);
     mCollisionCenterOffsetY = compJson.value("CollisionCenterOffsetY", mCollisionCenterOffsetY);
     mCollisionSkinWidth = (std::max)(compJson.value("CollisionSkinWidth", mCollisionSkinWidth), 0.0f);
-    mDrawCollisionRays = compJson.value("DrawCollisionRays", mDrawCollisionRays);
-
+	mDrawCollisionDebug = compJson.value("DrawCollisionDebug", compJson.value("DrawCollisionRays", mDrawCollisionDebug));
+	standingHeight = (std::max)(standingHeight, mCollisionRadius * 2.0f);
+	crouchingHeight = std::clamp(crouchingHeight, mCollisionRadius * 2.0f, standingHeight);
 }

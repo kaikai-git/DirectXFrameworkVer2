@@ -1,4 +1,4 @@
-#include "Renderer.h"
+﻿#include "Renderer.h"
 #include "Debugger.h"
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
@@ -442,7 +442,7 @@ void Renderer::DrawStart()
 {
 
 	//画面塗りつぶし色
-	float clearColor[4] = { 0.0f,0.0f,1.0f,1.0f };
+	float clearColor[4] = { 0.1f,0.1f,0.1f,1.0f };
 
 	// ビューポート設定
 	D3D11_VIEWPORT viewport{};
