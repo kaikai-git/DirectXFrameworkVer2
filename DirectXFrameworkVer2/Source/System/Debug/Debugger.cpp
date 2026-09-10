@@ -442,6 +442,14 @@ void Debugger::ShowInspector()
 
         bool isOpen;
 
+        // コンポーネントの開閉状態に関係なく、有効・無効をヘッダーのチェックマークで切り替えられるようにする。
+        bool isComponentEnabled = component->GetEnable();
+        if (ImGui::Checkbox("##ComponentEnabled", &isComponentEnabled))
+        {
+            component->SetEnable(isComponentEnabled);
+        }
+        ImGui::SameLine();
+
         if (isSpatialComponent)
         {
             isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
