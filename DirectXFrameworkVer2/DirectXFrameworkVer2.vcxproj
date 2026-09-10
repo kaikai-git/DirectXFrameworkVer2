@@ -230,6 +230,7 @@
     <ClCompile Include="Source\System\Meta\Application.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
+    <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
@@ -368,6 +369,7 @@
     <ClInclude Include="Source\System\Meta\Application.h" />
     <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h" />
+    <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera2.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />

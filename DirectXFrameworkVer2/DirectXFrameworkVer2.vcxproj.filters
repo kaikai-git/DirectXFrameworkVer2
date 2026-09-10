@@ -349,6 +349,9 @@
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp">
+      <Filter>Component\Common\Collider</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\ImGuizmo\ImGuizmo.cpp">
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
@@ -727,6 +730,9 @@
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h">
+      <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\ImGuizmo\ImGuizmo.h">

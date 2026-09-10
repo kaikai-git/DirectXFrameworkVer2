@@ -8,6 +8,7 @@
 #include "SceneCameraController.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
+#include "CapsuleCollider.h"
 #include "MeshCollider.h"
 #include "Player/PlayerMover.h"
 #include "TestComponent.h"
@@ -48,6 +49,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
     { "SceneCameraController", [](GameObject* g) { return (Component*)g->AddComponent<SceneCameraController>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
+    { "CapsuleCollider", [](GameObject* g) { return (Component*)g->AddComponent<CapsuleCollider>(); } },
     { "MeshCollider",  [](GameObject* g) { return (Component*)g->AddComponent<MeshCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
