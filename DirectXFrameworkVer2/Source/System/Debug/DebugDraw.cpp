@@ -12,6 +12,8 @@
 std::vector<DebugLine> DebugDraw::mDebugLines;
 std::vector<DebugLine> DebugDraw::mTimedDebugLines;
 std::vector<DebugCone> DebugDraw::mDebugCones;
+using DirectX::SimpleMath::Vector3;
+
 
 void DebugDraw::DrawLine(Renderer* renderer)
 {
@@ -312,6 +314,116 @@ void DebugDraw::AddSphere(
 			center + DirectX::SimpleMath::Vector3(0.0f, cos1 * radius, sin1 * radius),
 			color });
 	}
+}
+
+void DebugDraw::AddCapsule(
+	const DirectX::SimpleMath::Vector3& bottom,
+	const DirectX::SimpleMath::Vector3& top,
+	float radius,
+	const DirectX::SimpleMath::Vector3& color,
+	int segmentCount)
+{
+	//半径が存在しないか、セグメント数が3未満で円を近似できない場合は描画しない
+	if (radius <= 0.0f || segmentCount < 3)
+	{
+		return;
+	}
+
+	constexpr float epsilon = 0.000001f;
+	const Vector3 axisVector = top - bottom;
+	const float axisLength = axisVector.Length();
+
+	//カプセルの軸が存在しない場合は球として描画する
+	if (axisLength <= epsilon)
+	{
+		AddSphere(bottom, radius, color, segmentCount);
+		return;
+	}
+
+	const Vector3 axis = axisVector / axisLength;
+	Vector3 reference = Vector3::Up;	// axisに垂直な方向を作るための基準ベクトルとして、まずUpを使用する
+
+	//axis 自身も Up だったら問題があるため、axisとreferanceが平行になってしまい外積が0になるので reference = Vector3::Rightとする
+	if (std::fabs(axis.Dot(reference)) > 0.999f)
+	{
+		reference = Vector3::Right;
+	}
+
+	Vector3 radialX = axis.Cross(reference);	//axis と reference の両方に垂直な方向を作る
+	radialX.Normalize();
+	Vector3 radialY = axis.Cross(radialX);		//axis と radialX の両方に垂直な方向を作る
+	radialY.Normalize();
+
+	const int ringCount = (std::max)(2, segmentCount / 4);	//カプセルの円部分の側面を構成するリングの数
+	const float halfPi = DirectX::XM_PIDIV2;
+	const float twoPi = DirectX::XM_2PI;
+
+	//円周上のある方向を求めるラムダ　
+	auto radialDirection = [&](int segmentIndex)->Vector3
+	{
+		const float angle = twoPi * segmentIndex / segmentCount;
+		return radialX * std::cos(angle) + radialY * std::sin(angle);	//円の式　x = cos(angle);　y = sin(angle)
+	};
+
+	//指定した中心と半径のリングを描画するラムダ
+	auto addRing = [&](const Vector3& center, float ringRadius)
+	{
+		//半径がほぼ0の場合は描画しない
+		if (ringRadius <= epsilon)
+		{
+			return;
+		}
+
+		// 円周上の隣り合う点を線でつないでリングを作る
+		for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+		{
+			const Vector3 first = center + radialDirection(segmentIndex) * ringRadius;
+			const Vector3 second = center + radialDirection((segmentIndex + 1) % segmentCount) * ringRadius;
+			AddLine({ first, second, color });
+		}
+	};
+
+	//カプセルを縦方向に沿った線で描いている
+	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+	{
+		const Vector3 radial = radialDirection(segmentIndex);		//今回描く方向を取得
+		Vector3 previous = bottom - axis * radius;					//カプセルの一番下の点
+
+		//下半球の丸みを何分割かにして描く
+		for (int ringIndex = 1; ringIndex <= ringCount; ++ringIndex)
+		{
+			const float angle = halfPi * ringIndex / ringCount;
+			const Vector3 current = bottom - axis * (std::cos(angle) * radius) + radial * (std::sin(angle) * radius);
+			AddLine({ previous, current, color });
+			previous = current;
+		}
+
+		const Vector3 cylinderEnd = top + radial * radius;
+		AddLine({ previous, cylinderEnd, color });
+
+		previous = cylinderEnd;
+
+		//上の丸みの部分を何分割かにして描く
+		for (int ringIndex = 1; ringIndex <= ringCount; ++ringIndex)
+		{
+			const float angle = halfPi * (1.0f - static_cast<float>(ringIndex) / ringCount);
+			const Vector3 current = top + axis * (std::cos(angle) * radius) + radial * (std::sin(angle) * radius);
+			AddLine({ previous, current, color });
+			previous = current;
+		}
+	}
+
+	//ここで円を書く
+	for (int ringIndex = 1; ringIndex < ringCount; ++ringIndex)
+	{
+		const float angle = halfPi * ringIndex / ringCount;
+		const float ringRadius = std::sin(angle) * radius;
+		addRing(bottom - axis * (std::cos(angle) * radius), ringRadius);
+		addRing(top + axis * (std::cos(angle) * radius), ringRadius);
+	}
+
+	addRing(bottom, radius);
+	addRing(top, radius);
 }
 
 void DebugDraw::AddBox(

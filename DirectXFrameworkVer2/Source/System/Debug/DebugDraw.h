@@ -89,6 +89,21 @@ public:
 		int segmentCount = 32);
 
 	/**
+	 * @brief 軸方向に沿ったワイヤーフレームのカプセルを登録する
+	 * @param bottom カプセルの円柱部分の中心線の下端
+	 * @param top カプセルの円柱部分の中心線の上端
+	 * @param radius カプセルの半径
+	 * @param color 線の色
+	 * @param segmentCount 円周を構成する分割数
+	 */
+	static void AddCapsule(
+		const DirectX::SimpleMath::Vector3& bottom,
+		const DirectX::SimpleMath::Vector3& top,
+		float radius,
+		const DirectX::SimpleMath::Vector3& color,
+		int segmentCount = 16);
+
+	/**
 	 * @brief ワールド行列を反映したワイヤーフレームのBoxを登録する
 	 * @param center Boxのローカル中心
 	 * @param size Boxのローカルサイズ
