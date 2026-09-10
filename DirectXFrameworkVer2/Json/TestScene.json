@@ -18,12 +18,12 @@
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
                         "x": -4.172325134277344e-07,
-                        "y": -2.0,
-                        "z": -9.5367431640625e-07
+                        "y": 3.0,
+                        "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.9950122237205505,
-                        "x": -0.09975333511829376,
+                        "w": 0.9722679257392883,
+                        "x": 0.2338697761297226,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -56,15 +56,15 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -74.06304168701172,
-                        "y": 26.219905853271484,
-                        "z": 78.9155044555664
+                        "x": -11.189437866210938,
+                        "y": 15.693077087402344,
+                        "z": 124.35676574707031
                     },
                     "Rotation": {
-                        "w": 0.568139910697937,
-                        "x": 0.09252647310495377,
-                        "y": -0.8070808053016663,
-                        "z": 0.13144004344940186
+                        "w": 0.4575574994087219,
+                        "x": 0.13705530762672424,
+                        "y": 0.8416091799736023,
+                        "z": -0.2520929276943207
                     },
                     "Scale": {
                         "x": 1.0,
@@ -205,14 +205,14 @@
                 {
                     "ParentUUID": "",
                     "Position": {
-                        "x": -132.4994354248047,
-                        "y": 10.0,
-                        "z": 60.85445022583008
+                        "x": 3.9657905101776123,
+                        "y": 10.898390769958496,
+                        "z": 117.70274353027344
                     },
                     "Rotation": {
-                        "w": 0.06810259819030762,
+                        "w": 0.2726202607154846,
                         "x": 0.0,
-                        "y": -0.9976783394813538,
+                        "y": 0.9621217846870422,
                         "z": 0.0
                     },
                     "Scale": {
@@ -223,21 +223,26 @@
                     "Type": "Transform"
                 },
                 {
-                    "Type": "CapsuleCollider",
-                    "Radius": 0.75,
-                    "Height": 10.0,
-                    "Center": { "x": 0.0, "y": -1.4500000476837158, "z": 0.0 },
-                    "DrawCollider": false
+                    "Center": {
+                        "x": 0.0,
+                        "y": -8.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Height": 15.0,
+                    "Radius": 2.0,
+                    "Type": "CapsuleCollider"
                 },
                 {
                     "CollisionSkinWidth": 0.05000000074505806,
-                    "CrouchingHeight": 1.5,
-                    "DashMoveSpeed": 40.0,
+                    "CrouchingHeight": 4.0,
+                    "DashMoveSpeed": 70.0,
                     "DrawCollisionDebug": false,
                     "DrawCollisionRays": false,
-                    "SquatDownHeight": 8.5,
+                    "SquatDownHeight": 11.0,
                     "SquatDuration": 0.30000001192092896,
-                    "SquatMoveSpeed": 6.0,
+                    "SquatMoveSpeed": 10.0,
+                    "StandingHeight": 15.0,
                     "Type": "PlayerMover",
                     "UseCollision": true,
                     "WalkMoveSpeed": 18.0
