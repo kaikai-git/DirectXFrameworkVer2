@@ -1,6 +1,8 @@
 ﻿#include "Physics.h"
+#include "CollisionMath.h"
 #include "Collider.h"
 #include "BoxCollider.h"
+#include "CapsuleCollider.h"
 #include "MeshCollider.h"
 #include "Transform.h"
 #include <DebugDraw.h>
@@ -28,161 +30,6 @@ namespace
 
         return false;
     }
-	 
-	//BoxColliderのローカル座標上の箱を、ワールド座標上の回転付きBoxへ 変換する DirectXのOBB判定を使用
-	DirectX::BoundingOrientedBox CreateWorldBox(const BoxCollider& collider, const DirectX::SimpleMath::Matrix& worldMatrix)
-	{
-		const DirectX::SimpleMath::Vector3 halfSize = collider.GetSize() * 0.5f;
-		DirectX::BoundingOrientedBox localBox(
-			DirectX::XMFLOAT3(collider.GetCenter().x, collider.GetCenter().y, collider.GetCenter().z),
-			DirectX::XMFLOAT3(std::fabs(halfSize.x), std::fabs(halfSize.y), std::fabs(halfSize.z)),
-			DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
-		DirectX::BoundingOrientedBox worldBox;
-		localBox.Transform(worldBox, worldMatrix);
-		return worldBox;
-	}
-
-	float PointAABBDistanceSquared(
-		const DirectX::SimpleMath::Vector3& point,
-		const DirectX::SimpleMath::Vector3& minBounds,
-		const DirectX::SimpleMath::Vector3& maxBounds,
-		DirectX::SimpleMath::Vector3* outClosestPoint)
-	{
-		DirectX::SimpleMath::Vector3 closest(
-			std::clamp(point.x, minBounds.x, maxBounds.x),
-			std::clamp(point.y, minBounds.y, maxBounds.y),
-			std::clamp(point.z, minBounds.z, maxBounds.z));
-		if (outClosestPoint) *outClosestPoint = closest;
-		return (point - closest).LengthSquared();
-	}
-
-	float SegmentAABBDistanceSquared(
-		const DirectX::SimpleMath::Vector3& start,
-		const DirectX::SimpleMath::Vector3& end,
-		const DirectX::SimpleMath::Vector3& minBounds,
-		const DirectX::SimpleMath::Vector3& maxBounds,
-		float& outSegmentRate,
-		DirectX::SimpleMath::Vector3& outSegmentPoint,
-		DirectX::SimpleMath::Vector3& outBoxPoint)
-	{
-		const DirectX::SimpleMath::Vector3 segment = end - start;
-		float intervalMin = 0.0f;
-		float intervalMax = 1.0f;
-		bool intersects = true;
-		for (int axis = 0; axis < 3; ++axis)
-		{
-			const float origin = axis == 0 ? start.x : (axis == 1 ? start.y : start.z);
-			const float direction = axis == 0 ? segment.x : (axis == 1 ? segment.y : segment.z);
-			const float slabMin = axis == 0 ? minBounds.x : (axis == 1 ? minBounds.y : minBounds.z);
-			const float slabMax = axis == 0 ? maxBounds.x : (axis == 1 ? maxBounds.y : maxBounds.z);
-			if (std::fabs(direction) <= 0.000001f)
-			{
-				if (origin < slabMin || origin > slabMax)
-				{
-					intersects = false;
-					break;
-				}
-				continue;
-			}
-			const float inverseDirection = 1.0f / direction;
-			const float first = (slabMin - origin) * inverseDirection;
-			const float second = (slabMax - origin) * inverseDirection;
-			intervalMin = (std::max)(intervalMin, (std::min)(first, second));
-			intervalMax = (std::min)(intervalMax, (std::max)(first, second));
-			if (intervalMin > intervalMax)
-			{
-				intersects = false;
-				break;
-			}
-		}
-
-		if (intersects)
-		{
-			outSegmentRate = intervalMin;
-			outSegmentPoint = start + segment * intervalMin;
-			PointAABBDistanceSquared(outSegmentPoint, minBounds, maxBounds, &outBoxPoint);
-			return 0.0f;
-		}
-
-		// 点とAABBの距離の二乗は線分上で凸関数なので、三分探索で
-		// 最近点を求める。Rayを複数本飛ばす近似と違い、線分全体を評価する。
-		float left = 0.0f;
-		float right = 1.0f;
-		for (int iteration = 0; iteration < 32; ++iteration)
-		{
-			const float first = left + (right - left) / 3.0f;
-			const float second = right - (right - left) / 3.0f;
-			const float firstDistance = PointAABBDistanceSquared(start + segment * first, minBounds, maxBounds, nullptr);
-			const float secondDistance = PointAABBDistanceSquared(start + segment * second, minBounds, maxBounds, nullptr);
-			if (firstDistance < secondDistance)
-			{
-				right = second;
-			}
-			else
-			{
-				left = first;
-			}
-		}
-
-		outSegmentRate = (left + right) * 0.5f;
-		outSegmentPoint = start + segment * outSegmentRate;
-		return PointAABBDistanceSquared(outSegmentPoint, minBounds, maxBounds, &outBoxPoint);
-	}
-
-	bool CapsuleOverlapsBox(
-		const Physics::Capsule& capsule,
-		const DirectX::BoundingOrientedBox& box,
-		DirectX::SimpleMath::Vector3& outNormal,
-		DirectX::SimpleMath::Vector3& outPosition)
-	{
-		using namespace DirectX::SimpleMath;
-		const Vector3 center(box.Center.x, box.Center.y, box.Center.z);
-		const Quaternion orientation(box.Orientation.x, box.Orientation.y, box.Orientation.z, box.Orientation.w);
-		const Matrix rotation = Matrix::CreateFromQuaternion(orientation);
-		const Matrix inverseRotation = rotation.Transpose();
-		const Vector3 localStart = Vector3::TransformNormal(capsule.bottom - center, inverseRotation);
-		const Vector3 localEnd = Vector3::TransformNormal(capsule.top - center, inverseRotation);
-		const Vector3 extents(box.Extents.x, box.Extents.y, box.Extents.z);
-		const Vector3 minBounds = -extents;
-		const Vector3 maxBounds = extents;
-
-		float segmentRate = 0.0f;
-		Vector3 localSegmentPoint;
-		Vector3 localBoxPoint;
-		const float distanceSquared = SegmentAABBDistanceSquared(
-			localStart, localEnd, minBounds, maxBounds,
-			segmentRate, localSegmentPoint, localBoxPoint);
-		if (distanceSquared > capsule.radius * capsule.radius)
-		{
-			return false;
-		}
-
-		Vector3 localNormal = localSegmentPoint - localBoxPoint;
-		if (localNormal.LengthSquared() <= 0.000001f)
-		{
-			// 線分が箱の内部に入っている場合は最も近い面の外向き法線を使う。
-			const float distances[6] = {
-				localSegmentPoint.x - minBounds.x, maxBounds.x - localSegmentPoint.x,
-				localSegmentPoint.y - minBounds.y, maxBounds.y - localSegmentPoint.y,
-				localSegmentPoint.z - minBounds.z, maxBounds.z - localSegmentPoint.z };
-			int nearestFace = 0;
-			for (int face = 1; face < 6; ++face)
-			{
-				if (distances[face] < distances[nearestFace]) nearestFace = face;
-			}
-			const Vector3 faceNormals[6] = {
-				Vector3(-1.0f, 0.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f),
-				Vector3(0.0f, -1.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f),
-				Vector3(0.0f, 0.0f, -1.0f), Vector3(0.0f, 0.0f, 1.0f) };
-			localNormal = faceNormals[nearestFace];
-		}
-		localNormal.Normalize();
-		outNormal = Vector3::TransformNormal(localNormal, rotation);
-		if (outNormal.LengthSquared() <= 0.000001f) outNormal = Vector3::Up;
-		outNormal.Normalize();
-		outPosition = Vector3::Transform(localBoxPoint, rotation) + center;
-		return true;
-	}
 }
 
 
@@ -238,17 +85,23 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMas
 
 /**
  * @brief 指定された姿勢のColliderと、現在のシーンに存在するColliderとの重なりを調べる
- * 現在の実装では、判定を行う側として使えるのはBoxColliderだけ
- * @param collider
- * @param colliderWorldMatrix
- * @param owner
- * @param layerMask
- * @return 
+* 判定を行う側としてBoxColliderとCapsuleColliderを使用できる
+ * @param collider 判定する側のCollider
+ * @param colliderWorldMatrix 判定する側のワールド行列
+ * @param owner 判定から除外する所有者
+ * @param layerMask 判定対象にするレイヤー
+ * @return 衝突結果
  */
 Physics::CollisionHit Physics::OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner, LayerMask layerMask)
 {
 	CollisionHit result{};
 	//引数で明示されたColliderは形状として使用する。所持中などで無効でも問い合わせ可能にする。
+	if (const auto* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
+	{
+		const auto hit = CapsuleCast(movingCapsule->GetWorldCapsule(colliderWorldMatrix),
+			DirectX::SimpleMath::Vector3::Zero, owner ? owner : collider.GetOwner(), layerMask);
+		return {hit.isHit, hit.hitCollider, hit.hitObject, hit.position};
+	}
 	const BoxCollider* movingBox = dynamic_cast<const BoxCollider*>(&collider);
 	if (!movingBox)
 	{
@@ -262,7 +115,7 @@ Physics::CollisionHit Physics::OverlapCollider(const Collider& collider, const D
 	}
 
 	//BoxColliderをワールド座標のOBBへ変換
-	const DirectX::BoundingOrientedBox movingWorldBox = CreateWorldBox(*movingBox, colliderWorldMatrix);
+	const DirectX::BoundingOrientedBox movingWorldBox = movingBox->GetWorldBox(colliderWorldMatrix);
 
 
 	for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
@@ -292,7 +145,14 @@ Physics::CollisionHit Physics::OverlapCollider(const Collider& collider, const D
 			if (const BoxCollider* targetBox = dynamic_cast<const BoxCollider*>(targetCollider))
 			{
 				Transform* targetTransform = object->GetComponent<Transform>();
-				intersects = targetTransform && movingWorldBox.Intersects(CreateWorldBox(*targetBox, targetTransform->GetWorldMatrix()));
+				intersects = targetTransform && movingWorldBox.Intersects(targetBox->GetWorldBox(targetTransform->GetWorldMatrix()));
+			}
+
+			else if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(targetCollider))
+			{
+				DirectX::SimpleMath::Vector3 normal, position;
+				intersects = object->GetComponent<Transform>() &&
+					CollisionMath::CapsuleOverlapsBox(targetCapsule->GetWorldCapsule(), movingWorldBox, normal, position);
 			}
 
 			//BoxColliderとMeshColliderの場合は、MeshCollider側の判定を呼ぶ
@@ -323,6 +183,12 @@ Physics::CollisionHit Physics::SweepCollider(
 	LayerMask layerMask)
 {
 	CollisionHit result{};
+	if (const auto* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
+	{
+		const auto hit = CapsuleCast(movingCapsule->GetWorldCapsule(startWorldMatrix), movement,
+			owner ? owner : collider.GetOwner(), layerMask);
+		return {hit.isHit, hit.hitCollider, hit.hitObject, hit.position};
+	}
 	const BoxCollider* movingBox = dynamic_cast<const BoxCollider*>(&collider);
 	const float movementDistance = movement.Length();
 	if (!movingBox || movementDistance <= 0.000001f)
@@ -459,12 +325,17 @@ Physics::SweepHit Physics::CapsuleCast(
 					Transform* targetTransform = object->GetComponent<Transform>();
 					if (targetTransform)
 					{
-						intersects = CapsuleOverlapsBox(
+						intersects = CollisionMath::CapsuleOverlapsBox(
 							testCapsule,
-							CreateWorldBox(*targetBox, targetTransform->GetWorldMatrix()),
+							targetBox->GetWorldBox(targetTransform->GetWorldMatrix()),
 							normal,
 							position);
 					}
+				}
+				else if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(targetCollider))
+				{
+					intersects = object->GetComponent<Transform>() && CollisionMath::CapsuleOverlapsCapsule(
+						 testCapsule, targetCapsule->GetWorldCapsule(), normal, position);
 				}
 				else if (const MeshCollider* targetMesh = dynamic_cast<const MeshCollider*>(targetCollider))
 				{

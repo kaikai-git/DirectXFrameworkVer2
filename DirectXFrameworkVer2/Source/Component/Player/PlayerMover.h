@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
 #include "SoundTypes.h"
+#include "GameObjectReference.h"
+
 class Transform;
 /**
 	* @brief  プレイヤーの移動を扱うクラス
@@ -34,7 +36,7 @@ private:
 	Transform* transform = nullptr;
 	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
-
+	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
 	//移動
 	float currentMoveSpeed = 3.0f;
 	float walkMoveSpeed = 3.0f;
@@ -65,8 +67,6 @@ private:
 
 	//移動時の当たり判定
 	bool mUseCollision = true;			//壁や固定オブジェクトとの衝突を考慮するか
-	float mCollisionRadius = 0.75f;		//プレイヤーを横方向へ膨らませる半径
-	float mCollisionCenterOffsetY = -1.45f;	//Transform原点から当たり判定中心までの高さ
 	float mCollisionSkinWidth = 0.05f;	//壁へ完全に密着させないための隙間
 	bool mDrawCollisionDebug = false;		//カプセルの移動判定をデバッグ表示するか
 
@@ -77,9 +77,7 @@ private:
 
 	void ApplyHeight(float height);
 	bool CanReachHeight(float targetHeight) const;
-	float GetCollisionCenterOffsetY() const;
-	void FindCameraTransform();
-
+	float GetCollisionRadius() const;
 };
 
 

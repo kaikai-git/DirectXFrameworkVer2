@@ -49,9 +49,9 @@ public:
 	 */
 	struct Capsule
 	{
-		DirectX::SimpleMath::Vector3 bottom = DirectX::SimpleMath::Vector3::Zero;
-		DirectX::SimpleMath::Vector3 top = DirectX::SimpleMath::Vector3::Zero;
-		float radius = 0.0f;
+		DirectX::SimpleMath::Vector3 bottom = DirectX::SimpleMath::Vector3::Zero;	//下側の半球の中心
+		DirectX::SimpleMath::Vector3 top = DirectX::SimpleMath::Vector3::Zero;		//上側の半球の中心
+		float radius = 0.0f;														//半径
 	};
 
 	/**
@@ -78,7 +78,7 @@ public:
 	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = ALL_LAYER_MASK);
 	static CollisionHit OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //指定姿勢のColliderとシーン内Colliderの重なりを調べる
 	static CollisionHit SweepCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& startWorldMatrix, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //Colliderを移動させ、移動中に最初に衝突する位置を調べる
-	//指定したカプセルを移動させ、Box/OBBまたはMeshColliderとの最初の接触を返す。
+	//指定したカプセルを移動させ、Box/OBB、Capsule、MeshColliderとの最初の接触を返す。
 	//movement がゼロの場合は開始位置の重なり判定として利用できる。
 	static SweepHit CapsuleCast(const Capsule& capsule, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK);
 	//static void DrawRay(Ray3D ray, DirectX::SimpleMath::Vector3 color = DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));	//始点から終点までレイを表示（デフォルトで赤色）

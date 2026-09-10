@@ -889,10 +889,7 @@ bool MeshCollider::IntersectsBounds(
 
 void MeshCollider::LoadComponent(const nlohmann::json& compJson)
 {
-	if (compJson.contains("DrawCollider"))
-	{
-		SetDrawCollider(compJson["DrawCollider"].get<bool>());
-	}
+	Collider::LoadComponent(compJson);
 
 	if (compJson.contains("DrawMeshEdges"))
 	{
@@ -902,9 +899,7 @@ void MeshCollider::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json MeshCollider::SaveComponent()
 {
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-	compJson["DrawCollider"] = GetDrawCollider();
+	nlohmann::json compJson = Collider::SaveComponent();
 	compJson["DrawMeshEdges"] = mDrawMeshEdges;
 	return compJson;
 }
