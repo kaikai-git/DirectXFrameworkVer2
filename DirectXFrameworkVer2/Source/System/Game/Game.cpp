@@ -18,7 +18,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SoundDataBase::GetInstance().Initialize();
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
-    SceneManager::GetInstance().RequestChangeScene(TITLE);  //タイトルシーンから開始する
+    SceneManager::GetInstance().RequestChangeScene(TEST);  //タイトルシーンから開始する
     SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
