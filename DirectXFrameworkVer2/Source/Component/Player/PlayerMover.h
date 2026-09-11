@@ -2,7 +2,7 @@
 #include "Component.h"
 #include "SoundTypes.h"
 #include "GameObjectReference.h"
-
+#include "CapsuleCollider.h"
 class Transform;
 /**
 	* @brief  プレイヤーの移動を扱うクラス
@@ -46,6 +46,7 @@ private:
 	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
+	CapsuleCollider* mCapsuleCollider = nullptr;
 	//移動
 	float currentMoveSpeed = 3.0f;
 	float walkMoveSpeed = 3.0f;
@@ -63,6 +64,14 @@ private:
 	float startSquatHeight = 10.0f;		//遷移前の高さ
 	float finishSquatHeight = 10.0f;	//目指す遷移後の高さ
 	SquatState currentSquatState = SquatState::STANDING;	//初期は立ち
+
+	//コライダー関連
+	float standingCollisionHeight = 10.0f;	//立ち状態のコライダーの高さ
+	float squattingCollisionHeight = 2.0f;	//座り状態のコライダーの高さ
+	float startSquatCollisionHeight = 10.0f;		//遷移前のコライダー高さ
+	float finishSquatCollisionHeight = 10.0f;	//目指す遷移後のコライダー高さ
+	float currentCollisionHeight = 0.0f;	//現状のコライダーの高さ
+
 
 	//足音関係
 	float currentFootstepInterval = 3.0f;

@@ -22,7 +22,9 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 void PlayerMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
-	
+
+    mCapsuleCollider = mOwner->GetComponent<CapsuleCollider>();
+
     //プレイヤーカメラの参照を復元
     if (!mPlayerCam.Resolve())
     {
@@ -209,7 +211,10 @@ void PlayerMover::RequestSquat()
    
         squatElapsedTime = 0.0f;
 
-        startSquatHeight = finishSquatHeight;
+
+        //一旦カメラの立ちとしゃがみの高さを使用
+       // changeHeightOffset = (standingHeight - squatHeight) / 2;   //最終的に変更するオフセットの高さ
+
         switch(currentSquatState)
         {
             //しゃがんでたら立ち上がり
@@ -218,6 +223,9 @@ void PlayerMover::RequestSquat()
                 currentSquatState = SquatState::UPTRANSITION;
                 startSquatHeight = squatHeight;
                 finishSquatHeight = standingHeight;
+                startSquatCollisionHeight = squattingCollisionHeight;
+                finishSquatCollisionHeight = standingCollisionHeight;
+
                 break;
             }
 
@@ -227,6 +235,8 @@ void PlayerMover::RequestSquat()
                 currentSquatState = SquatState::DOWNTRANSITON;
                 startSquatHeight = standingHeight;
                 finishSquatHeight = squatHeight;
+                startSquatCollisionHeight = standingCollisionHeight;
+                finishSquatCollisionHeight = squattingCollisionHeight;
                 break;
             }
        }
@@ -247,6 +257,7 @@ void PlayerMover::UpdateSquat(float deltaTime)
 
     const float progressRate = std::clamp( squatElapsedTime /squatDurationTime, 0.0f, 1.0f);
     currentHeight = std::lerp(startSquatHeight, finishSquatHeight, progressRate);
+    currentCollisionHeight = std::lerp(startSquatCollisionHeight, finishSquatCollisionHeight, progressRate);
     ApplyHeight();
     //遷移終了
     if (progressRate >= 1.0f)
@@ -282,11 +293,21 @@ void PlayerMover::ApplyHeight()
     {
         std::cout << "cameraTransform is Null" << std::endl;
         return;
-    }
+    }    
 
     Vector3 cameraLocalPos =  cameraTransform->GetLocalPosition();
     cameraLocalPos.y = currentHeight;
     cameraTransform->SetLocalPosition(cameraLocalPos);
+
+   /* Vector3 currentCenter = mCapsuleCollider->GetCenter();
+    currentCenter.y = changeHeightOffset;
+
+    mCapsuleCollider->SetCenter(currentCenter);
+    mCapsuleCollider->SetHeight(currentHeight);*/
+
+    mCapsuleCollider->SetRuntimeHeight(currentCollisionHeight);
+   
+
 }
 
 
@@ -301,7 +322,8 @@ void PlayerMover::DebugComponent()
     ImGui::DragFloat("squatHeight", &squatHeight, 0.1f, 0.0f, 100.0f);
 
 
-
+    ImGui::DragFloat("standingCollisionHeight", &standingCollisionHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("squattingCollisionHeight", &squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
     
 }
 
@@ -318,6 +340,10 @@ nlohmann::json PlayerMover::SaveComponent()
 
     compJson["standingHeight"] = standingHeight;
     compJson["squatHeight"] = squatHeight;
+
+    //コライダー関連
+    compJson["standingCollisionHeight"] = standingCollisionHeight;
+    compJson["squattingCollisionHeight"] = squattingCollisionHeight;
 
     compJson["PlayerCamera"] = mPlayerCam.GetUUID();
 
@@ -338,6 +364,9 @@ void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 
     standingHeight = compJson.value("standingHeight", standingHeight);
     squatHeight = compJson.value("squatHeight", squatHeight);
+
+    standingCollisionHeight = compJson.value("standingCollisionHeight", standingCollisionHeight);
+    squattingCollisionHeight = compJson.value("squattingCollisionHeight", squattingCollisionHeight);
 
     mPlayerCam.SetUUID(compJson.value("PlayerCamera", ""));
 

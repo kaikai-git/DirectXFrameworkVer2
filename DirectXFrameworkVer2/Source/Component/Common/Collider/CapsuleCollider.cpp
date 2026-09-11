@@ -52,6 +52,17 @@ void CapsuleCollider::SetCenter(float x, float y, float z)
 }
 
 /**
+ * @brief ローカル座標上の形状中心を設定する
+ * @param x X座標
+ * @param y Y座標
+ * @param z Z座標
+ */
+void CapsuleCollider::SetCenter(Vector3 _center)
+{
+    center = _center;
+}
+
+/**
  * @brief 所有GameObjectのTransformを使ってワールド空間のカプセルを取得する
  * @return ワールド空間上のカプセル
  */

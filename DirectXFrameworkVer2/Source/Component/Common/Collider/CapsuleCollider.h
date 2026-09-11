@@ -46,6 +46,14 @@ public:
      */
     void SetCenter(float x, float y, float z);
 
+
+    /**
+     * @brief ローカル座標上の形状中心を設定する
+     *
+     * @param _center
+     */
+    void SetCenter(DirectX::SimpleMath::Vector3 _center);
+
     /**
      * @brief 保存値を変更せず、実行中だけカプセルの高さを変更する
      * @param value 実行時の高さ
@@ -54,6 +62,7 @@ public:
      * シーンへ保存するheightとは分けて管理する。
      */
     void SetRuntimeHeight(float value) { runtimeHeight = value; }
+
 
     /**
      * @brief 所有GameObjectのTransformを使ってワールド空間のカプセルを取得する
