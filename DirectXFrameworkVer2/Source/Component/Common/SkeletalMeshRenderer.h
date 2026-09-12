@@ -61,9 +61,9 @@ private:
 
 	std::shared_ptr<SkeletalMesh> mesh;
 	SkeletalMesh::AnimationClip animation;
-	std::vector<VERTEX_3D> skinnedVertices;
+	std::vector<Vertex3D> skinnedVertices;
 
-	VertexBuffer<VERTEX_3D> vertexBuffer;
+	VertexBuffer<Vertex3D> vertexBuffer;
 	IndexBuffer indexBuffer;
 	std::vector<std::unique_ptr<Material>> materials;
 	std::vector<SUBSET> subsets;
@@ -74,6 +74,7 @@ private:
 	std::string currentAnimationKey;
 	float animationTime = 0.0f;
 	float playbackSpeed = 1.0f;
+	DirectX::SimpleMath::Vector3 modelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	bool playing = true;
 	bool loop = true;
 };

@@ -23,7 +23,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	{
 		for (auto& v : mv)
 		{
-			VERTEX_3D vertex{};
+			Vertex3D vertex{};
 			vertex.position = DirectX::SimpleMath::Vector3(v.pos.x, v.pos.y, v.pos.z);
 			vertex.normal = DirectX::SimpleMath::Vector3(v.normal.x, v.normal.y, v.normal.z);
 			vertex.uv = DirectX::SimpleMath::Vector2(v.texcoord.x, v.texcoord.y);

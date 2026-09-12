@@ -1,5 +1,6 @@
 ﻿#include "InputAction.h"
 #include "InputSystem.h"
+#include <cmath>
 #include <iostream>
 #include <SimpleMath.h>
 
@@ -11,13 +12,14 @@
 void InputAction::Init(InputSystem* system)
 {
 	inputSystem = system;
+	m_bindings.clear();
 
 
 	//Binding keyjump;
 	//keyjump.actionMap = PLAYER;
 	//keyjump.actionType = BUTTON;
 	//keyjump.bindingValue = ButtonBinding{ VK_SPACE };
-	//keyjump.deviceType = KEYBOARD;
+	//keyjump.deviceType = KEYBOARD_MOUSE;
 	//Bind(JUMP, keyjump);
 
 
@@ -45,7 +47,7 @@ void InputAction::Init(InputSystem* system)
 		keyMove.actionMap = PLAYER;
 		keyMove.actionType = VECTOR2;
 		keyMove.bindingValue = Vector2Binding{ KeyCode::W ,KeyCode::S,KeyCode::A,KeyCode::D};
-		keyMove.deviceType = KEYBOARD;
+		keyMove.deviceType = KEYBOARD_MOUSE;
 		Bind(MOVE, keyMove);
 
 		////ゲームパッド移動
@@ -66,7 +68,7 @@ void InputAction::Init(InputSystem* system)
 		keyDash.actionMap = PLAYER;
 		keyDash.actionType = BUTTON;
 		keyDash.bindingValue = ButtonBinding{ KeyCode::SHIFT_KEY };
-		keyDash.deviceType = KEYBOARD;
+		keyDash.deviceType = KEYBOARD_MOUSE;
 		Bind(DASH, keyDash);
 
 		////ゲームパッドダッシュ
@@ -91,8 +93,22 @@ void InputAction::Init(InputSystem* system)
 			KeyCode::LEFT_KEY,
 			KeyCode::RIGHT_KEY
 		};
-		keyLook.deviceType = KEYBOARD;
+		keyLook.deviceType = KEYBOARD_MOUSE;
 		Bind(LOOK, keyLook);
+
+		//マウスのフレーム間移動量を一人称カメラの視点操作へ割り当てる
+		Binding mouseLook;
+		mouseLook.actionMap = PLAYER;
+		mouseLook.actionType = VECTOR2;
+		mouseLook.bindingValue = Vector2Binding
+		{
+			MouseAxis::MoveY,
+			MouseAxis::MoveY,
+			MouseAxis::MoveX,
+			MouseAxis::MoveX
+		};
+		mouseLook.deviceType = KEYBOARD_MOUSE;
+		Bind(MOUSE_LOOK, mouseLook);
 
 		Binding conLook;
 		conLook.actionMap = PLAYER;
@@ -115,7 +131,7 @@ void InputAction::Init(InputSystem* system)
 		keySquat.actionMap = PLAYER;
 		keySquat.actionType = BUTTON;
 		keySquat.bindingValue = ButtonBinding{ KeyCode::C};
-		keySquat.deviceType = KEYBOARD;
+		keySquat.deviceType = KEYBOARD_MOUSE;
 		Bind(SQUAT, keySquat);
 
 		//パッドしゃがみ
@@ -127,19 +143,144 @@ void InputAction::Init(InputSystem* system)
 		Bind(SQUAT, conSquat);
 	}
 
-	//Binding conMove;
-	//conMove.actionMap = PLAYER;
-	//conMove.actionType = VALUE;
-	//conMove.bindingValue = AxisBinding{ XINPUT_B,XINPUT_LEFT_STICK_X };
-	//conMove.deviceType = GAME_PAD;
-	//Bind(MOVE, conMove);
+	//インタラクト
+	{
+		//キーインタラクト
+		Binding keyInteract;
+		keyInteract.actionMap = PLAYER;
+		keyInteract.actionType = BUTTON;
+		keyInteract.bindingValue = ButtonBinding{ KeyCode::SPACE_KEY };
+		keyInteract.deviceType = KEYBOARD_MOUSE;
+		Bind(INTERACT, keyInteract);
 
-	/*Binding conMove;
-	conMove.actionMap = PLAYER;
-	conMove.actionType = VALUE;
-	keyjump.bindingValue = AxisBinding{ XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER,XINPUT_LEFT_SHOULDER };
-	conMove.deviceType = GAME_PAD;
-	Bind(MOVE, conMove);*/
+		//パッドインタラクト
+		Binding padInteract;
+		padInteract.actionMap = PLAYER;
+		padInteract.actionType = BUTTON;
+		padInteract.bindingValue = ButtonBinding{ GamePadButton::X };
+		padInteract.deviceType = GAME_PAD;
+		Bind(INTERACT, padInteract);
+	}
+
+	//選択中アイテムの使用
+	{
+		Binding mouseUseItem;
+		mouseUseItem.actionMap = PLAYER;
+		mouseUseItem.actionType = BUTTON;
+		mouseUseItem.bindingValue = ButtonBinding{ MouseButton::LEFT };
+		mouseUseItem.deviceType = KEYBOARD_MOUSE;
+		Bind(USE_ITEM, mouseUseItem);
+
+		Binding padUseItem;
+		padUseItem.actionMap = PLAYER;
+		padUseItem.actionType = BUTTON;
+		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RIGHT_SHOULDER };
+		padUseItem.deviceType = GAME_PAD;
+		Bind(USE_ITEM, padUseItem);
+	}
+
+	//選択中アイテムを足元へ置く
+	{
+		Binding keyDropItem;
+		keyDropItem.actionMap = PLAYER;
+		keyDropItem.actionType = BUTTON;
+		keyDropItem.bindingValue = ButtonBinding{ KeyCode::G };
+		keyDropItem.deviceType = KEYBOARD_MOUSE;
+		Bind(DROP_ITEM, keyDropItem);
+
+		Binding padDropItem;
+		padDropItem.actionMap = PLAYER;
+		padDropItem.actionType = BUTTON;
+		padDropItem.bindingValue = ButtonBinding{ GamePadButton::Y };
+		padDropItem.deviceType = GAME_PAD;
+		Bind(DROP_ITEM, padDropItem);
+	}
+
+	//マウスホイールとゲームパッド左右で所持スロットを切り替える
+	{
+		Binding mouseSelectItem;
+		mouseSelectItem.actionMap = PLAYER;
+		mouseSelectItem.actionType = AXIS;
+		mouseSelectItem.bindingValue = AxisBinding{ MouseAxis::Wheel, MouseAxis::Wheel };
+		mouseSelectItem.deviceType = KEYBOARD_MOUSE;
+		Bind(SELECT_ITEM_SLOT, mouseSelectItem);
+
+		Binding padSelectItem;
+		padSelectItem.actionMap = PLAYER;
+		padSelectItem.actionType = AXIS;
+		padSelectItem.bindingValue = AxisBinding{ GamePadButton::LEFT_BUTTON, GamePadButton::RIGHT_BUTTON };
+		padSelectItem.deviceType = GAME_PAD;
+		Bind(SELECT_ITEM_SLOT, padSelectItem);
+	}
+	
+
+	//UIのマウスクリック
+	{
+		Binding playerMouseClick;
+		playerMouseClick.actionMap = PLAYER;
+		playerMouseClick.actionType = BUTTON;
+		playerMouseClick.bindingValue = ButtonBinding{ MouseButton::LEFT };
+		playerMouseClick.deviceType = KEYBOARD_MOUSE;
+		Bind(UI_CLICK, playerMouseClick);
+
+		Binding uiMouseClick = playerMouseClick;
+		uiMouseClick.actionMap = UI;
+		Bind(UI_CLICK, uiMouseClick);
+	}
+
+	//UIのキーボード・ゲームパッド決定
+	{
+		Binding keySubmit;
+		keySubmit.actionMap = UI;
+		keySubmit.actionType = BUTTON;
+		keySubmit.bindingValue = ButtonBinding{ KeyCode::ENTER_KEY };
+		keySubmit.deviceType = KEYBOARD_MOUSE;
+		Bind(DECIDE, keySubmit);
+
+		Binding padSubmit;
+		padSubmit.actionMap = UI;
+		padSubmit.actionType = BUTTON;
+		padSubmit.bindingValue = ButtonBinding{ GamePadButton::A };
+		padSubmit.deviceType = GAME_PAD;
+		Bind(DECIDE, padSubmit);
+	}
+
+	//UIの上下選択
+	{
+		Binding keyVerticalSelection;
+		keyVerticalSelection.actionMap = UI;
+		keyVerticalSelection.actionType = AXIS;
+		keyVerticalSelection.bindingValue = AxisBinding
+		{
+			KeyCode::UP_KEY,
+			KeyCode::DOWN_KEY
+		};
+		keyVerticalSelection.deviceType = KEYBOARD_MOUSE;
+		Bind(SELECT_VERTICAL, keyVerticalSelection);
+
+		Binding padVerticalSelection;
+		padVerticalSelection.actionMap = UI;
+		padVerticalSelection.actionType = AXIS;
+		padVerticalSelection.bindingValue = AxisBinding
+		{
+			GamePadButton::UP,
+			GamePadButton::DOWN
+		};
+		padVerticalSelection.deviceType = GAME_PAD;
+		Bind(SELECT_VERTICAL, padVerticalSelection);
+
+		//左アナログスティックでもUIの上下選択を行えるようにする
+		Binding padAnalogVerticalSelection;
+		padAnalogVerticalSelection.actionMap = UI;
+		padAnalogVerticalSelection.actionType = AXIS;
+		padAnalogVerticalSelection.bindingValue = AxisBinding
+		{
+			GamePadAnalogCode::XINPUT_LEFT_STICK_Y,
+			GamePadAnalogCode::XINPUT_LEFT_STICK_Y
+		};
+		padAnalogVerticalSelection.deviceType = GAME_PAD;
+		Bind(SELECT_VERTICAL, padAnalogVerticalSelection);
+	}
 
 
 }
@@ -227,7 +368,9 @@ float InputAction::GetAxis(Action action)
 {
 	if (!isEnabled)return 0.0f;
 	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return false;
+	if (it == m_bindings.end())return 0.0f;
+
+	float axisValue = 0.0f;
 
 	for (const Binding& b : it->second)
 	{
@@ -240,13 +383,18 @@ float InputAction::GetAxis(Action action)
 
 		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
-			return device->GetAxis(button->negative, button->positive);
+			const float bindingValue = device->GetAxis(button->negative, button->positive);
 
+			//複数の軸入力では、入力値が最も強いものを採用
+			if (std::fabs(bindingValue) > std::fabs(axisValue))
+			{
+				axisValue = bindingValue;
+			}
 		}
 
 	}
 
-	return 0.0f;
+	return axisValue;
 }
 
 DirectX::XMFLOAT2 InputAction::GetVector2(Action action)

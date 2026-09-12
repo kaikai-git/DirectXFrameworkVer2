@@ -122,8 +122,41 @@
     <Filter Include="AI">
       <UniqueIdentifier>{ff794bc6-f697-4165-b6dc-2956241a5d63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Environment">
+      <UniqueIdentifier>{39e17cc4-25d4-470a-ae6f-f53038d2313c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\Render\PostProcess">
+      <UniqueIdentifier>{e7c3395b-4604-42b5-a5d0-c06f62325252}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\PostProcess">
+      <UniqueIdentifier>{3e5293ee-74b9-4bb0-a518-9e1a27a987ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\Item">
+      <UniqueIdentifier>{e1152ef9-e521-4bc9-872c-afa5a3f07756}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\UI">
+      <UniqueIdentifier>{bd3a59bc-c350-4a69-af24-a95a4bccde81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interact">
+      <UniqueIdentifier>{af26090a-d516-4e88-a03b-11f8c9b17fc9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader\UI">
+      <UniqueIdentifier>{12a95846-0ec0-49d7-89f0-ea8281cf02e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="System\Render\UI">
+      <UniqueIdentifier>{e9f97296-5bc1-4a40-8edf-f4bd4961abfb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Component\Item\ItemComponent.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\HealingItem.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -184,6 +217,9 @@
     <ClCompile Include="Source\System\Render\Renderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Render\OutlineRenderer.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Scene\Base\Scene.cpp">
       <Filter>Scene\Base</Filter>
     </ClCompile>
@@ -209,6 +245,9 @@
       <Filter>ThirdParty\ImGui\Backends</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\Debugger.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp">
@@ -237,6 +276,9 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Common\Transform.cpp">
       <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\RectTransform.cpp">
+      <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp">
       <Filter>GameObject\Camera</Filter>
@@ -307,6 +349,9 @@
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp">
+      <Filter>Component\Common\Collider</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\ImGuizmo\ImGuizmo.cpp">
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
@@ -326,6 +371,12 @@
       <Filter>System\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Input\MouseDevice.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp">
@@ -362,6 +413,9 @@
       <Filter>System\GameLoop</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Physics\Physics.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp">
@@ -415,8 +469,68 @@
     <ClCompile Include="Source\AI\PatrolState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="PlayerDetector.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\AlertState.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\AttackState.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshCollider.cpp">
+      <Filter>Component\Common\Collider</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="Source\Component\UI\Image.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\Button.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\PlayerInventory.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Item\BottleItem.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="UIText.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="TextRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Component\Item\ItemTypes.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\IItemUseTarget.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\ItemComponent.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\HealingItem.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClInclude>
@@ -460,6 +574,12 @@
       <Filter>System\Platform</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\Renderer.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\OutlineRenderer.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\VertexTypes.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Base\Scene.h">
@@ -513,6 +633,9 @@
     <ClInclude Include="Source\System\Mesh\Shader.h">
       <Filter>System\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Mesh\OutlineGeometry.h">
+      <Filter>System\Mesh</Filter>
+    </ClInclude>
     <ClInclude Include="Source\GameObject\Camera\Camera.h">
       <Filter>GameObject\Camera</Filter>
     </ClInclude>
@@ -527,6 +650,9 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Common\Transform.h">
       <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\RectTransform.h">
+      <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\GameObject\Camera\Camera2.h">
       <Filter>GameObject\Camera</Filter>
@@ -591,6 +717,9 @@
     <ClInclude Include="Source\GameObject\Layer.h">
       <Filter>GameObject</Filter>
     </ClInclude>
+    <ClInclude Include="Source\GameObject\GameObjectSpace.h">
+      <Filter>GameObject</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\ComponentFactory.h">
       <Filter>Component</Filter>
     </ClInclude>
@@ -604,6 +733,9 @@
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h">
+      <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\ImGuizmo\ImGuizmo.h">
@@ -621,6 +753,9 @@
     <ClInclude Include="Source\System\Input\IInputDevice.h">
       <Filter>System\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Input\IPointerInput.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Input\InputAction.h">
       <Filter>System\Input</Filter>
     </ClInclude>
@@ -628,6 +763,12 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\KeyboardDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\KeyboardMouseDevice.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\MouseDevice.h">
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\IAnalogInput.h">
@@ -678,7 +819,13 @@
     <ClInclude Include="Source\System\Physics\Physics.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Physics\CollisionMath.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Debug\DebugDraw.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\LineRenderer.h">
@@ -751,9 +898,63 @@
     <ClInclude Include="Source\AI\PatrolState.h">
       <Filter>AI</Filter>
     </ClInclude>
+    <ClInclude Include="PlayerDetector.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AlertState.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AttackState.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Player\PlayerHealth.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="GameObjectReference.h" />
+    <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshCollider.h">
+      <Filter>Component\Common\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="IInteracted.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\Image.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\Button.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\TitleMenuController.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\InteractionCursor.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\UI\UIDefine.h">
+      <Filter>System\Render\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\PlayerInventory.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\BottleItem.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="UIText.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="TextRenderer.h" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shader\CommonImage.hlsli">
+    <FxCompile Include="Shader\OutlineVertexShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\OutlinePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
@@ -774,10 +975,32 @@
     <FxCompile Include="Shader\ModelPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\CommonImage.hlsli">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcessPixelShader.hlsl">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcessVertexShader.hlsl">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="PostProcess.hlsli" />
+    <FxCompile Include="Shader\UIPixelShader.hlsl">
+      <Filter>Shader\UI</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\UIVertexShader.hlsl">
+      <Filter>Shader\UI</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\TestScene.json" />
     <None Include="ClassDiagram.cd" />
+    <None Include="Shader\Outline.hlsli">
+      <Filter>Shader</Filter>
+    </None>
+    <None Include="Shader\CommonUI.hlsli">
+      <Filter>Shader\UI</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc">

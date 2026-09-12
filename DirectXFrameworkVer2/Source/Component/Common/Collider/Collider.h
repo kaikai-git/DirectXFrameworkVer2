@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-
+#include "Physics/Physics.h"
 /// <summary>
 /// 当たり判定の基底コンポーネントクラス
 /// </summary>
@@ -20,12 +20,13 @@ public:
 	enum class ColliderShape
 	{
 		Box,
-		Sphere
+		Sphere,
+		Mesh
 	};
 	void Start()override;
 	void Update(float deltaTime)override;
 	void Draw(Renderer* renderer)override;
-
+	virtual bool Raycast(const Physics::Ray& ray, float& outDistance) const = 0;	//各コライダーのレイとの判定
 	bool GetDrawCollider()const { return isDrawDebug; }
 	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }
 

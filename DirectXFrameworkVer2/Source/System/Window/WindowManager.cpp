@@ -4,10 +4,13 @@
 #include <iostream>
 #include "Scene.h"
 #include "Debugger.h"
+#include "InputSystem.h"
+#include <algorithm>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
  bool WindowManager::isOnec = false;
+ std::vector<WindowManager*> WindowManager::sWindows;
 
 bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 {
@@ -90,26 +93,56 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	// ウィンドウにフォーカスを設定
 	SetFocus(m_hWnd);
 
-
 	//描画初期化
 	renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd);
+
+	if (std::find(sWindows.begin(), sWindows.end(), this) == sWindows.end())
+	{
+		sWindows.push_back(this);
+	}
 	
 	
 	return true;
 }
 
+//フォーカス中のウィンドウを取得して、sWindowsの中から一致するものを探す
+WindowManager* WindowManager::GetFocusedWindow()
+{
+	const HWND foregroundWindow = ::GetForegroundWindow();
+	for (WindowManager* window : sWindows)
+	{
+		if (window && window->GetWindowHandle() == foregroundWindow)
+		{
+			return window;
+		}
+	}
+
+	return nullptr;
+}
+
 LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	// Only forward messages expressed in the active ImGui window's coordinates.
+	//具体的な入力デバイスへ直接依存せず、入力システムへメッセージを渡す
+	if (InputSystem* inputSystem = InputSystem::GetCurrent())
+	{
+		inputSystem->ProcessWindowMessage(hWnd, uMsg, wParam, lParam);
+	}
+
+	//座標の基準が一致するよう、操作中のウィンドウから届いたメッセージだけをImGuiへ渡す
 	if (Debugger::GetInstance().IsActiveWindow(hWnd) &&
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 
 	switch (uMsg)
 	{
+	case WM_CLOSE:
+		//閉じるボタンでは、まず対象のWin32ウィンドウを正式に破棄する。
+		DestroyWindow(hWnd);
+		return 0;
+
 	case WM_DESTROY:// ウィンドウ破棄のメッセージ
 		PostQuitMessage(0);// 「WM_QUIT」メッセージを送る　→　アプリ終了
-		break;
+		return 0;
 	default:
 		// 受け取ったメッセージに対してデフォルトの処理を実行、これがなかったらウィンドウ出てこない
 		return DefWindowProc(hWnd, uMsg, wParam, lParam);
@@ -121,16 +154,20 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 
 void WindowManager::UninitWindow()
 {
+	sWindows.erase(
+		std::remove(sWindows.begin(), sWindows.end(), this),
+		sWindows.end());
 
-	//しなくてもいける？？
-
-	//// ウィンドウの登録を解除
-	// if (m_hInst != nullptr)
-	//{
-	//	UnregisterClass(ClassName, m_hInst);
-	//}
-
-	//m_hInst = nullptr;
-	//m_hWnd = nullptr;
+	//ウィンドウ固有のDirectXリソースを先に解放する。
 	renderer.UninitWindow();
+	mTargetCamera = nullptr;
+
+	//閉じるボタンで既に破棄済みの場合は、再度DestroyWindowしない。
+	if (m_hWnd && IsWindow(m_hWnd))
+	{
+		DestroyWindow(m_hWnd);
+	}
+
+	m_hWnd = nullptr;
+	m_hInst = nullptr;
 }

@@ -3,6 +3,11 @@
 #include "Game.h"
 #include "Debugger.h"
 #include "GameLoop/Editor.h"
+#include "SceneManager.h"
+#include "ResourseManager.h"
+#include <iostream>
+#include <iomanip>
+
 
 Application::Application()
 {
@@ -16,7 +21,9 @@ Application::~Application()
 
 bool Application::InitApp()
 {
-    Renderer::InitDevice(); //複数ウィンドウで共通で必要なものを生成 windowの作成で使用するためここで呼ぶ
+    // 文字描画を含む共通描画基盤を、ウィンドウ生成より先に初期化する。
+    const HRESULT hr = Renderer::InitDevice();
+    
 
     WindowDesc windowDesc;
     windowDesc.width = 1920;
@@ -40,16 +47,16 @@ bool Application::InitApp()
     windowManager2.MakeWindow(windowDesc2);
     windowManagers.push_back(&windowManager2);    //リストに追加
 
-    WindowDesc windowDesc3;
-    windowDesc3.width = 1920;
-    windowDesc3.height = 1080;
-    windowDesc3.title = "SceneView2";
-    windowDesc3.resizable = true;
-    windowDesc3.windowType = WindowType::Scene;
+    //WindowDesc windowDesc3;
+    //windowDesc3.width = 1920;
+    //windowDesc3.height = 1080;
+    //windowDesc3.title = "SceneView2";
+    //windowDesc3.resizable = true;
+    //windowDesc3.windowType = WindowType::Scene;
 
-    //ウィンドウを指定条件で作成依頼
-    windowManager3.MakeWindow(windowDesc3);
-    windowManagers.push_back(&windowManager3);    //リストに追加
+    ////ウィンドウを指定条件で作成依頼
+    //windowManager3.MakeWindow(windowDesc3);
+    //windowManagers.push_back(&windowManager3);    //リストに追加
 
     //正常終了
     return true;
@@ -130,18 +137,23 @@ void Application::MainLoop()
 
 void Application::UninitApp()
 {
+    //Scene内コンポーネントを、参照先となる各シングルトンより先に破棄する。
+    SceneManager::GetInstance().Shutdown();
 
-    // ウィンドウの登録を解除
-   /* if (m_hInst != nullptr)
-    {
-        UnregisterClass(ClassName, m_hInst);
-    }
+    //RendererがDeviceを解放する前に、ImGuiのDirectXリソースを破棄する。
+    Debugger::GetInstance().Shutdown();
 
-    m_hInst = nullptr;
-    m_hWnd = nullptr;*/
+    //StaticMeshやTextureなどのキャッシュをDeviceより先に解放する。
+    ResourseManager::Clear();
+
     for (auto& w : windowManagers)
     {
-        w->UninitWindow();
+        if (w)
+        {
+            w->UninitWindow();
+        }
     }
+
     Renderer::UninitDevice();
+    windowManagers.clear();
 }

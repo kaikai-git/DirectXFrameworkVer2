@@ -22,7 +22,8 @@ private:
    
    //描画の貯めの情報（メッシュに関わる情報）
    IndexBuffer             mIndexBuffer;     //インデックスバッファ
-   VertexBuffer<VERTEX_3D> mVertexBuffer;
+   VertexBuffer<Vertex3D> mVertexBuffer;
+   VertexBuffer<Vertex3D> mOutlineVertexBuffer; // 輪郭用の平滑化法線。通常描画とは分離する。
    int                     mIndexNum = 0;    //インデックス数
 
    //描画の貯めの情報（見た目に関わる部分）
@@ -35,6 +36,9 @@ private:
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
    bool mDrawMesh = true;
+   bool mOutlineEnabled = false;
+   float mOutlineWidth = 0.03f; // モデルのローカル座標単位
+   Color mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
    std::shared_ptr<StaticMesh>mStaticMesh;
 
    //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
@@ -52,5 +56,11 @@ public:
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
+    void SetOutlineEnabled(bool enabled) { mOutlineEnabled = enabled; }
+    bool GetOutlineEnabled() const { return mOutlineEnabled; }
+    void SetOutlineWidth(float width);
+    float GetOutlineWidth() const { return mOutlineWidth; }
+    void SetOutlineColor(const Color& color) { mOutlineColor = color; }
+    const Color& GetOutlineColor() const { return mOutlineColor; }
 };
 

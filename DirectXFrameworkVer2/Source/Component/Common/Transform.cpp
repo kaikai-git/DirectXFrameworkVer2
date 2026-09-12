@@ -1,6 +1,7 @@
 ﻿#include "Transform.h"
 #include "SceneManager.h"
 #include "GameObject.h"
+#include <cmath>
 
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -196,12 +197,41 @@ bool Transform::SearchParent(Transform* _parent)
  */
 void Transform::LookAt(const Vector3& target)
 {
-	Vector3 direction = (target - localPosition);
+	const Vector3 worldPosition = GetWorldPosition();
+	Vector3 forward = target - worldPosition;
+	if (forward.LengthSquared() <= 0.000001f)
+	{
+		return;
+	}
+	forward.Normalize();
 
-	Matrix lookAt = Matrix::CreateLookAt(localPosition, target, Vector3::Up);
-	// ビュー変換行列を反転してワールド変換行列にして回転成分を得る
-	Quaternion r = Quaternion::CreateFromRotationMatrix(lookAt.Invert());
-	localRotation = r;
+	//ローカル+Zが目標方向を向くようにワールド回転行列を作る
+	Vector3 up = Vector3::Up;
+	if (std::abs(forward.Dot(up)) > 0.999f)
+	{
+		up = Vector3::Right;
+	}
+	Vector3 right = up.Cross(forward);
+	right.Normalize();
+	up = forward.Cross(right);
+	up.Normalize();
+
+	Matrix desiredWorldMatrix(
+		right.x, right.y, right.z, 0.0f,
+		up.x, up.y, up.z, 0.0f,
+		forward.x, forward.y, forward.z, 0.0f,
+		worldPosition.x, worldPosition.y, worldPosition.z, 1.0f);
+	Matrix desiredLocalMatrix = desiredWorldMatrix;
+	if (parent)
+	{
+		desiredLocalMatrix = desiredWorldMatrix * parent->GetWorldMatrix().Invert();
+	}
+
+	Vector3 resultScale;
+	Quaternion resultRotation;
+	Vector3 resultPosition;
+	DecomposeMatrix(desiredLocalMatrix, resultScale, resultRotation, resultPosition);
+	SetLocalRotation(QuaternionToEuler(resultRotation));
 }
 
 

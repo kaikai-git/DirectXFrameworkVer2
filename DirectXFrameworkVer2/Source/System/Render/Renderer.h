@@ -6,6 +6,8 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
+#include	<memory>
+#include <vector>
 
 //外部ライブラリ
 #pragma comment(lib,"directxtk.lib")
@@ -22,14 +24,29 @@ enum EBlendState
 	BS_ALPHABLEND,							// 半透明合成
 	BS_ADDITIVE,							// 加算合成
 	BS_SUBTRACTION,							// 減算合成
+	BS_PREMULTIPLIED_ALPHA,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
 	MAX_BLENDSTATE
 };
+
+
+enum class DepthState
+{
+	ReadWrite,	//前後関係を判定し、描画したピクセルの深度値も書き込む(通常の3Dオブジェクトに使用)
+	ReadOnly,	//前後関係を判定、新しい深度値は書き込まない(敵の視野範囲やレイなど、壁との前後関係を維持したいデバッグ描画用)
+	Disabled,	//深度による前後関係を判定せず、深度値も書き込まない 描画順だけで前後関係決定(UIやポストプロセスに使用)
+	MAX
+};
+
+
+class PostProcess;
+class OutlineRenderer;
+struct SUBSET;
 
 class Renderer
 {
 
 private:
-
+	std::unique_ptr<PostProcess> mPostProcess;
 	uint32_t width;
 	uint32_t height;
 
@@ -38,17 +55,24 @@ private:
 	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 
 	IDXGISwapChain* m_pSwapChain;					//スワップチェイン	描画した画像を実際の画面に反映させる
-	ID3D11RenderTargetView* m_pRenderTargetView;	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
 	ID3D11DepthStencilView* m_pDepthStencilView;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
+
+
+	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
+	ID3D11RenderTargetView* m_pBackBufferRenderTargetView = nullptr; 	// スワップチェーンが持つ、ウィンドウへ表示する最終的な描画先
+	ID3D11Texture2D* m_pSceneTexture = nullptr;							// ポストプロセス前のシーン描画結果
+	ID3D11RenderTargetView* m_pSceneRenderTargetView = nullptr;			// シーンをm_pSceneTextureへ描画するためのビュー
+	ID3D11ShaderResourceView* m_pSceneShaderResourceView = nullptr;		// m_pSceneTextureをPixelShaderから読み取るためのビュー
+
+
 
 	//後でカメラ側に持たせるかも
 	ID3D11Buffer* m_pWorldBuffer;					//ワールド行列のバッファ
 	ID3D11Buffer* m_pViewBuffer;					//ビュー行列のバッファ
 	ID3D11Buffer* m_pProjectionBuffer;				//プロジェクション行列のバッファ
+	ID3D11Buffer* m_pUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
 
-	static ID3D11DepthStencilState* m_pDepthStateEnable;	// 深度テスト有効
-	static ID3D11DepthStencilState* m_pDepthStateDisable;	// 深度テスト無効　UIとかに使えるんかな？
-
+	static ID3D11DepthStencilState* m_pDepthStates[static_cast<int>(DepthState::MAX)];	//デプスステンシルステート
 
 	static ID3D11BlendState* m_pBlendState[MAX_BLENDSTATE]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
 	static ID3D11BlendState* m_pBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
@@ -56,12 +80,21 @@ private:
 
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
+	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
+
+	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
+	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
+
 public:
+	Renderer();
+	~Renderer();
+
 	static HRESULT InitDevice();	// 全体開始時
-	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd); // ウィンドウ単位
+	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
+	// ウィンドウ単位
 	void UninitWindow();       // ウィンドウ単位
 	static void UninitDevice();// 全体終了時
 
@@ -74,7 +107,6 @@ public:
 	HRESULT ResizeWindow(int width, int height);
 
 
-	static void SetDepthEnable(bool Enable);
 	static void SetATCEnable(bool Enable);
 
 
@@ -87,11 +119,21 @@ public:
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
+	void ApplyPostProcess();
+	void DrawPostProcessDebugWindow();
+
+	void BeginOverlayPass();			//デバッグ描画用にパス切り替え
+	void BeginUIPass();					//UI描画用にパス切り替え
+
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
 	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
+	static void SetDepthState(DepthState state);
+	// 通常描画直後の頂点・インデックス・WVPを再利用する。変更したGPU状態は復元する。
+	void DrawMeshOutline(const std::vector<SUBSET>& subsets, float width,
+		const DirectX::SimpleMath::Color& color);
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
 	static HRESULT CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName);
 
@@ -100,7 +142,6 @@ public:
 	static bool CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 
 	static bool CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
-	static bool CreateConstantBufferWrite(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
 
 	//=============================================================================
 	// ブレンド ステート設定

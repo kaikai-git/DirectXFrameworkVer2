@@ -13,6 +13,7 @@ private:
     // 判断材料
     float suspicion = 0.0f;             //疑念度　0~1の範囲　１になると追跡状態に移行
     float playerIllumination = 0.0f;    //プレイヤーの照度　0~1の範囲　1に近いほどsuspicionがすぐ上がる
+    float playerVisibility = 0.0f;      //視認できているプレイヤーマーカーの割合（0～1）
 public :
 	EnemyAIBlackBoard();
 	void Init();
@@ -28,9 +29,11 @@ public :
    
     float GetSuspicion() const { return suspicion; }
     float GetIllumination() const { return playerIllumination; }
+	float GetVisibility() const { return playerVisibility; }
 	bool IsPlayerDetected() const { return suspicion >= 1.0f; }
     void SetSuspicion(float _suspicion) { suspicion = std::clamp(_suspicion, 0.0f, 1.0f); }
     void SetIllumination(float _illumination) { playerIllumination = std::clamp(_illumination, 0.0f, 1.0f); }
+	void SetVisibility(float visibility) { playerVisibility = std::clamp(visibility, 0.0f, 1.0f); }
 
     // プレイヤーを最後に視認した位置
     DirectX::SimpleMath::Vector3 lastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;

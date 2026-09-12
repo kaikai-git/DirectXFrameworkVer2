@@ -6,6 +6,7 @@
 #include "Renderer.h"
 #include "Component.h"
 #include "SceneManager.h"
+#include "GameObjectSpace.h"
 #include "Layer.h"
 #include "Tag.h"
 #include <iostream>
@@ -13,6 +14,7 @@
 
 
 class Transform;
+class RectTransform;
 
 class GameObject
 {
@@ -20,6 +22,7 @@ private:
     std::string uuid;   //一意なID
     bool isStarted = false; //Startが実施されたか
     bool isDead = false;    //削除フラグ
+	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 protected:
     Layer layer = Layer::GAME_OBJECT;
     Tag tag = Tag::DEFAULT;
@@ -27,7 +30,13 @@ protected:
     bool mSelfActive = true;
     std::string gameObjName = "DefaultName";
 public:
-    GameObject();                                     
+    explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
+
+    GameObjectSpace GetSpace() const
+    {
+        return mSpace;
+    }   
+    
     std::string GetUUID() const { return uuid; }
 
     std::vector<std::unique_ptr<Component>> components;
@@ -44,9 +53,30 @@ public:
          //TransformはGameObjectに必ず1つだけ持たせる
          if constexpr (std::is_same_v<T, Transform>)
          {
+             //UIオブジェクトへTransformを追加しようとすると、生成せずにnullptrを返す
+             if (mSpace != GameObjectSpace::World)
+             {
+                 return nullptr;
+             }
+
+             //すでにTransformを持っていないか確認する
              if (T* transform = GetComponent<T>())
              {
                  return transform;
+             }
+         }
+
+         //RectTransformはUIオブジェクトに必ず1つだけ持たせる
+         if constexpr (std::is_same_v<T, RectTransform>)
+         {
+             if (mSpace != GameObjectSpace::UI)
+             {
+                 return nullptr;
+             }
+
+             if (T* rectTransform = GetComponent<T>())
+             {
+                 return rectTransform;
              }
          }
 
@@ -112,9 +142,9 @@ public:
 
 
     //ゲームオブジェクト生成 GUI用
-    static GameObject* Instantiate(std::string _gameObjName)
+    static GameObject* Instantiate(std::string _gameObjName, GameObjectSpace space = GameObjectSpace::World)
     {
-        auto gameObj = std::make_unique<GameObject>();
+        auto gameObj = std::make_unique<GameObject>(space);
         GameObject* ptr = gameObj.get();
         if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
         //シーンの待機リストに追加
@@ -139,6 +169,7 @@ public:
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);
+    void DrawUIComponents(Renderer* renderer);
     void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();

@@ -57,13 +57,13 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 	resolvedEvent.seLabel = soundEvent.seLabel;
 	resolvedEvent.source = soundEvent.source;
 
-	resolvedEvent.playbackVolume = std::clamp(
-		soundEvent.volumeMultiplier * definition.baseVolume,
+	//基準音量はSoundManager側で適用するため、ここではイベント固有の倍率だけを保持する
+	resolvedEvent.volumeMultiplier = std::clamp(
+		soundEvent.volumeMultiplier,
 		0.0f,
 		1.0f);
 
-	resolvedEvent.affectsGameplay =
-		definition.affectsGameplay;
+	resolvedEvent.affectsGameplay = definition.affectsGameplay;
 
 	resolvedEvent.maxDistance =
 		definition.affectsGameplay
@@ -92,6 +92,7 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 
 void SoundEventSystem::Update(float deltaTime)
 {
+	//todoここ重い
 	Transform* listenerTransform = nullptr;
 
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
@@ -106,21 +107,21 @@ void SoundEventSystem::Update(float deltaTime)
 	{
 		if (soundEvent.seLabel != SE_LABEL::MAX)
 		{
-			float playbackVolume = std::clamp(
-				soundEvent.playbackVolume, 0.0f, 1.0f);
+			float volumeMultiplier = std::clamp(
+				soundEvent.volumeMultiplier, 0.0f, 1.0f);
 
 			if (listenerTransform && soundEvent.affectsGameplay)
 			{
-				playbackVolume = CalculateAttenuatedVolume(
+				volumeMultiplier = CalculateAttenuatedVolume(
 					soundEvent,
 					listenerTransform->GetWorldPosition());
 			}
 
-			if (playbackVolume > 0.0001f)
+			if (volumeMultiplier > 0.0001f)
 			{
 				SoundManager::GetInstance().PlaySE(
 					soundEvent.seLabel,
-					playbackVolume);
+					volumeMultiplier);
 			}
 		}
 	}
@@ -137,13 +138,13 @@ float SoundEventSystem::CalculateAttenuatedVolume(
 	const ResolvedSoundEvent& soundEvent,
 	const DirectX::SimpleMath::Vector3& listenerPosition) const
 {
-	const float baseVolume = std::clamp(
-		soundEvent.playbackVolume, 0.0f, 1.0f);
+	const float volumeMultiplier = std::clamp(
+		soundEvent.volumeMultiplier, 0.0f, 1.0f);
 
 	// maxDistanceが0以下のイベントは距離減衰を使用しない。
 	if (soundEvent.maxDistance <= 0.0f)
 	{
-		return baseVolume;
+		return volumeMultiplier;
 	}
 
 	const float distance =
@@ -164,7 +165,7 @@ float SoundEventSystem::CalculateAttenuatedVolume(
 	const float curvedAttenuation =
 		distanceAttenuation * distanceAttenuation;
 
-	return baseVolume * curvedAttenuation;
+	return volumeMultiplier * curvedAttenuation;
 }
 
 

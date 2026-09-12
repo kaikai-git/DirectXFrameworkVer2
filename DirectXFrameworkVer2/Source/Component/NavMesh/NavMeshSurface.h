@@ -24,18 +24,18 @@ private:
     bool mDrawInputGeometry = true;                    ///< 入力ジオメトリの辺を描画するか
     bool mHasDebugMesh = false;                        ///< 入力ジオメトリ用GPUバッファが生成済みか
     std::vector<unsigned int> mDebugLineIndices;       ///< 入力三角形の辺を表す線分インデックス
-    VertexBuffer<VERTEX_3D> mDebugVertexBuffer;        ///< 入力ジオメトリの頂点バッファ
-    std::vector<VERTEX_3D> mDebugVertices;             ///< 入力ジオメトリのデバッグ描画用頂点
+    VertexBuffer<Vertex3D> mDebugVertexBuffer;        ///< 入力ジオメトリの頂点バッファ
+    std::vector<Vertex3D> mDebugVertices;             ///< 入力ジオメトリのデバッグ描画用頂点
     IndexBuffer mDebugIndexBuffer;                     ///< 入力ジオメトリの線分インデックスバッファ
 
     // Detour NavMeshのデバッグ描画用データ
     bool mDrawNavMesh = true;                          ///< NavMeshのデバッグ形状を描画するか
     bool mHasNavMeshDebugMesh = false;                 ///< NavMesh用GPUバッファが生成済みか
-    std::vector<VERTEX_3D> mNavMeshDebugVertices;      ///< NavMeshのデバッグ描画用頂点
+    std::vector<Vertex3D> mNavMeshDebugVertices;      ///< NavMeshのデバッグ描画用頂点
     std::vector<unsigned int> mNavMeshDebugLineIndices;///< NavMeshポリゴンの輪郭線を表すインデックス
     std::vector<unsigned int> mNavMeshDebugTriangleIndices; ///< NavMeshの塗りつぶし面を表す三角形インデックス
     IndexBuffer mNavMeshDebugTriangleIndexBuffer;      ///< 塗りつぶし面用のインデックスバッファ
-    VertexBuffer<VERTEX_3D> mNavMeshDebugVertexBuffer; ///< NavMeshの頂点バッファ
+    VertexBuffer<Vertex3D> mNavMeshDebugVertexBuffer; ///< NavMeshの頂点バッファ
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
     DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 

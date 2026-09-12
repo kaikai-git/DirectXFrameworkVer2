@@ -12,6 +12,7 @@ struct EnemyAIContext;
     INVESTIGATE,    //音の鳴った方向に進む　 警戒度　低
     SEARCH,         //プレイヤーを見失った 
     ALERT,
+	ATTACK,
 };
 
 /**

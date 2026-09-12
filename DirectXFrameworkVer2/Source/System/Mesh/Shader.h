@@ -15,7 +15,9 @@ class Shader
 {
 public:
 
-	void Create(std::string vs, std::string ps, InputElementType inputElementType);
+	// 失敗時は未初期化状態になり、呼び出し側は描画をスキップする。
+	[[nodiscard]] HRESULT Create(std::string vs, std::string ps, InputElementType inputElementType);
+	bool IsValid() const { return m_pVertexShader && m_pPixelShader && m_pVertexLayout; }
 
 	std::vector<D3D11_INPUT_ELEMENT_DESC> GetLayoutDescription(InputElementType type);
 

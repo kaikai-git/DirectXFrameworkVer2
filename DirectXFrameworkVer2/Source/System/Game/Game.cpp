@@ -18,7 +18,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SoundDataBase::GetInstance().Initialize();
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
-    SceneManager::GetInstance().RequestChangeScene(TEST);   //シーンの指定
+    SceneManager::GetInstance().RequestChangeScene(TEST);  //タイトルシーンから開始する
     SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
 
 	DebugInput::Create();
@@ -31,14 +31,11 @@ void Game::Update()
 {
     // フォーカスされているエンジンウィンドウの種類を入力先として使う。
     // ImGuiの分離ウィンドウなどがフォーカス中の場合は直前の種類を維持する。
-    const HWND foregroundWindow = GetForegroundWindow();
-    for (WindowManager* window : windowManagers)
+    WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
+
+    if (focusedWindow)
     {
-        if (window && window->GetWindowHandle() == foregroundWindow)
-        {
-            activeInputWindow = window;
-            break;
-        }
+        activeInputWindow = focusedWindow;
     }
 
     if (!activeInputWindow && !windowManagers.empty())
@@ -184,7 +181,7 @@ void Game::Draw()
         if (drawDebugger)
         {
             Debugger::GetInstance().SetActiveWindow(w->GetWindowHandle());
-            Debugger::GetInstance().BeginFrame();
+            Debugger::GetInstance().BeginFrame(&renderer);
         }
 
         //描画処理
@@ -195,11 +192,29 @@ void Game::Draw()
             renderer.SetLightData(lightBuffer);
            
 
-            scene->Draw(&renderer);
+           //3Dオブジェクト描画
+            {
 
+                scene->DrawWorld(&renderer);
+                scene->DrawDebug(&renderer);    //コンポーネントのデバッグ描画
+            }
+           
+
+            // シーン画像を加工してバックバッファへ描画
+            renderer.ApplyPostProcess();
+
+            // デバッグ表示を加工後の画面へ重ねる
+            renderer.BeginOverlayPass();
 
             //Physicsなどが予約した一時的なデバッグ線をまとめて描画する。
-            DebugDraw::DrawDebug(&renderer);
+            DebugDraw::DrawDebugPrimitive(&renderer);
+
+           //UI描画
+            renderer.BeginUIPass();
+            scene->DrawUI(&renderer);
+            
+            
+
         }
 
         if (drawDebugger)

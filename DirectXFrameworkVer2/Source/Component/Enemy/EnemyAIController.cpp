@@ -3,6 +3,7 @@
 #include "EnemyMover.h"
 #include "EnemyVision.h"
 #include "EnemyHearing.h"
+#include "EnemyAttack.h"
 #include "Transform.h"
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -18,6 +19,7 @@ void EnemyAIController::Start()
 	enemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
 	enemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
 	enemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
+	enemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
 	enemyAIBlackBoard.Init();
 	enemyStateMachine.Init(&enemyAIContext);
@@ -44,7 +46,7 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 	if (blackboard.canSeePlayer)
 	{
 		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), mMinimumVisibility, 1.0f);
-
+		const float visibilityFactor = blackboard.GetVisibility();
 
 		//プレイヤーの距離による疑念度上昇
 		float distanceFactor = 1.0f;
@@ -61,7 +63,7 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 			distanceFactor = 1.0f - normalizedDistance * (1.0f - mMinimumDistanceFactor);
 		}
 
-		const float increaseSpeed = mBaseSuspicionIncrease * illuminationFactor * distanceFactor;
+		const float increaseSpeed = mBaseSuspicionIncrease * illuminationFactor * distanceFactor * visibilityFactor;
 
 		const float suspicion = blackboard.GetSuspicion() + increaseSpeed * deltaTime;
 		blackboard.SetSuspicion(suspicion);
@@ -89,6 +91,7 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	{
 		enemyAIBlackBoard.canSeePlayer = vision->CanSeeTarget();
 		enemyAIBlackBoard.SetIllumination(vision->GetTargetIllumination());
+		enemyAIBlackBoard.SetVisibility(vision->GetTargetVisibility());
 
 		if (enemyAIBlackBoard.canSeePlayer && enemyAIBlackBoard.player)
 		{
@@ -109,6 +112,7 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	{
 		enemyAIBlackBoard.canSeePlayer = false;
 		enemyAIBlackBoard.SetIllumination(0.0f);
+		enemyAIBlackBoard.SetVisibility(0.0f);
 
 		enemyAIBlackBoard.timeSincePlayerSeen += deltaTime;
 	}
@@ -137,6 +141,7 @@ void EnemyAIController::DebugComponent()
 	ImGui::Text("Heard Sound: %s",
 		enemyAIBlackBoard.heardSound ? "true" : "false");
 	ImGui::Text("Player Illumination: %.3f", enemyAIBlackBoard.GetIllumination());
+	ImGui::Text("Player Visibility: %.3f", enemyAIBlackBoard.GetVisibility());
 	ImGui::Text("Suspicion: %.3f", enemyAIBlackBoard.GetSuspicion());
 	ImGui::ProgressBar(enemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
 	ImGui::DragFloat("Suspicion Increase", &mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
@@ -185,6 +190,9 @@ void EnemyAIController::DebugComponent()
 
 		case EnemyStateType::ALERT:
 			stateName = "Alert";
+			break;
+		case EnemyStateType::ATTACK:
+			stateName = "Attack";
 			break;
 	}
 

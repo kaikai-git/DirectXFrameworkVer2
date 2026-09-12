@@ -3,6 +3,7 @@
 #include "ComponentFactory.h"
 #include <random>
 #include "Transform.h"
+#include "UI/RectTransform.h"
 
 
 /// <summary>
@@ -21,10 +22,20 @@ static std::string GenerateUUID()
 }
 
 
-GameObject::GameObject()
+GameObject::GameObject(GameObjectSpace space) : mSpace(space)
 {
 	uuid = GenerateUUID();
-	AddComponent<Transform>();
+
+	//GmaeOvjectの空間によってTransformかRectTransformを追加する
+	if (mSpace == GameObjectSpace::UI)
+	{
+		layer = Layer::UI;
+		AddComponent<RectTransform>();
+	}
+	else
+	{
+		AddComponent<Transform>();
+	}
 }
 
 
@@ -35,8 +46,8 @@ bool GameObject::RemoveComponent(Component* component)
 		return false;
 	}
 
-	//TransformはすべてのGameObjectに必要なため削除させない
-	if (dynamic_cast<Transform*>(component))
+	//空間を表すコンポーネントはGameObjectに必要なため削除させない
+	if (dynamic_cast<Transform*>(component) || dynamic_cast<RectTransform*>(component))
 	{
 		return false;
 	}
@@ -126,7 +137,10 @@ void GameObject::UpdateComponents(float deltaTime)
 
 	for (auto& comp : components)
 	{
-		comp->Update(deltaTime);
+		if(comp->GetEnable())
+		{
+			comp->Update(deltaTime);
+		}
 	}
 }
 
@@ -142,7 +156,23 @@ void GameObject::DrawComponents(Renderer* renderer)
 
 	for (auto& comp : components)
 	{
-		comp->Draw(renderer);
+		if (comp->GetEnable())
+		{
+			comp->Draw(renderer);
+		}
+	}
+}
+
+void GameObject::DrawUIComponents(Renderer* renderer)
+{
+	if (!GetActive())return;
+
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable())
+		{
+			comp->DrawUI(renderer);
+		}
 	}
 }
 
@@ -152,7 +182,10 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 
 	for (auto& comp : components)
 	{
-		comp->DrawDebug(renderer);
+		if (comp->GetEnable())
+		{
+			comp->DrawDebug(renderer);
+		}
 	}
 }
 
@@ -317,12 +350,15 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
 	objJson["Tag"]	 = static_cast<int>(tag);
 	objJson["Uuid"] = static_cast<std::string>(uuid);
+	objJson["Space"] = static_cast<int>(mSpace);
 
 	//コンポーネントの保存
 	for (const auto& comp : components) 
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
+		// 派生コンポーネントの実装に依存せず、共通の有効状態を必ず保存する。
+		compJson["Enable"] = comp->GetEnable();
 		objJson["Components"].push_back(compJson);
 	}
 
@@ -356,6 +392,8 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 				if (newComp)
 				{
 					newComp->LoadComponent(compJson);
+					// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
+					newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
 				}
 			}
 		}

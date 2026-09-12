@@ -10,7 +10,7 @@ class PlayerColliderMarker : public Component
 private:
 	std::vector<Collider*>childCols;	//子オブジェクトのコライダー
 public:
-	std::vector<Collider*> GetMarkerColls() const{ return childCols; }
+	const std::vector<Collider*>& GetMarkerColls() const { return childCols; }
 	PlayerColliderMarker(GameObject* owner, const int& updateOrder = 1);
 	void CollectCollider();	//このマーカーオブジェクトについているコライダー（マーカーの情報を取得)
 	void Start()override;

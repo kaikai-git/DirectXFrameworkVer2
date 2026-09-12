@@ -3,7 +3,7 @@
         {
             "AffectsGameplay": false,
             "AssetKey": "SE_Squat",
-            "BaseVolume": 0.10100000351667404,
+            "BaseVolume": 0.7889999747276306,
             "EventType": 4,
             "Label": "Squat",
             "Loop": false,
@@ -53,6 +53,87 @@
             "Label": "EnemyDash",
             "Loop": false,
             "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_CloseLocker",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "CloseLocker",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_OpenLocker",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "OpenLocker",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Cancel",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Cancel",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Decide",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Decide",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Select",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Select",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Change",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemChange",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_PickUp",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemPickUp",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Drop",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemDrop",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Grass",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "GlassCrack",
+            "Loop": false,
+            "MaxDistance": 420.29998779296875
         }
     ],
     "Version": 1

@@ -28,9 +28,9 @@ class NavMeshAgent :public Component
 	Shader mDebugShader;
 	bool mDrawPath = true;                              ///< NavMeshの経路を描画するか
 	bool mHasPathDebugMesh = false;                     ///< NavMesh経路用GPUバッファが生成済みか
-	std::vector<VERTEX_3D> mPathDebugVertices;           ///<  経路上の座標と色
+	std::vector<Vertex3D> mPathDebugVertices;           ///<  経路上の座標と色
 	std::vector<unsigned int> mPathDebugLineIndices;     ///<どの頂点同士を線で結ぶか
-	VertexBuffer<VERTEX_3D> mPathDebugVertexBuffer;     ///<GPUへ送る頂点バッファ
+	VertexBuffer<Vertex3D> mPathDebugVertexBuffer;     ///<GPUへ送る頂点バッファ
 	IndexBuffer mPathDebugIndexBuffer;                  ///<GPUへ送る線分インデックス
 	bool CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints);      ///<経路を線分へ変換する
 	void CompletePath();                                ///<経路の最終地点へ到着したときの終了処理

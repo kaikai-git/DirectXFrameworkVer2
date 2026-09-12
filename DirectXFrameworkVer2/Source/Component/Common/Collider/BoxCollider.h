@@ -1,9 +1,6 @@
 ﻿#pragma once
 #include "Collider.h"
-#include "VertexBuffer.h"
-#include "IndexBuffer.h"
-#include "Shader.h"
-#include "Mesh.h"
+#include <DirectXCollision.h>
 
 using namespace DirectX::SimpleMath;
 /// <summary>
@@ -13,27 +10,18 @@ class BoxCollider : public Collider
 {
 
 private:
-	////// =====描画用データ===
-	std::vector<VERTEX_3D> vertices;
-
-	//インデックスデータ
-	std::vector<unsigned int> indices;
-
-	// 描画の為の情報（メッシュに関わる情報）
-	IndexBuffer	 indexBuffer; // インデックスバッファ
-	VertexBuffer<VERTEX_3D>	vertexBuffer; // 頂点バッファ
-
-	// 描画の為の情報（見た目に関わる部分）
-	Shader shader; // シェーダー
-
 	Vector3 size = Vector3(1.0f, 1.0f, 1.0f);	//コライダーの大きさ
 	Vector3 center = Vector3(0.0f,0.0f,0.0f);	//コライダーの中心位置
+	static bool UpdateRayAABBIntersectionInterval(float rayOrigin, float rayDirection, float slabMin, float slabMax, float& tMin, float& tMax);	//レイとAABBの各方向のスラブについて、交差区間を更新する
 
 public:
 	BoxCollider(GameObject* owner, const int& updateOrder = 1);
+
+
 	void Start()override;
 	void Update(float deltaTime)override;
-	void Draw(Renderer* renderer)override;
+	void DrawDebug(Renderer* renderer)override;
+	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;
 
 	void SetSize(float x, float y, float z);
 
@@ -44,10 +32,20 @@ public:
 	Vector3 GetSize()const { return size; }
 	Vector3 GetCenter()const { return center; }
 
-	void UpdateVertexData();
+	/// <summary>
+	/// 所有者のTransformを使って、ワールド空間のボックスを取得する
+	/// </summary>
+	/// <returns>ワールド空間へ変換されたボックス</returns>
+	DirectX::BoundingOrientedBox GetWorldBox() const;
+
+	/// <summary>
+	/// 指定したワールド行列で、ローカルのボックスを変換する
+	/// </summary>
+	/// <param name="world">ボックスを変換するワールド行列</param>
+	/// <returns>ワールド空間へ変換されたボックス</returns>
+	DirectX::BoundingOrientedBox GetWorldBox(const DirectX::SimpleMath::Matrix& world) const;
 
 	void HitCheckAABB(BoxCollider* targetBC);
-
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 	void DebugComponent()override;

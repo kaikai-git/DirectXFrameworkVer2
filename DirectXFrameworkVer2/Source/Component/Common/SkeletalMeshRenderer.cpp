@@ -1,5 +1,6 @@
 ﻿#include "SkeletalMeshRenderer.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "Renderer.h"
 #include "ResourseManager.h"
@@ -81,11 +82,14 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 		materials.push_back(std::move(material));
 	}
 
-	shader.Create(
+	if (FAILED(shader.Create(
 		"Shader/ModelVertexShader.hlsl",
 		"Shader/ModelPixelShader.hlsl",
 		InputElementType::MODEL
-	);
+	)))
+	{
+		return;
+	}
 }
 
 /**
@@ -164,11 +168,16 @@ void SkeletalMeshRenderer::UpdateSkin()
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mesh) return;
+	if (!mesh || !shader.IsValid()) return;
 
 	if (Transform* transform = mOwner->GetComponent<Transform>())
 	{
-		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+		const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
+			DirectX::XMConvertToRadians(modelRotationOffset.y),
+			DirectX::XMConvertToRadians(modelRotationOffset.x),
+			DirectX::XMConvertToRadians(modelRotationOffset.z));
+		Matrix worldMatrix = modelRotation * transform->GetWolrdMatrix();
+		renderer->SetWorldMatrix(&worldMatrix);
 	}
 	else
 	{
@@ -212,33 +221,28 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
-	if (ImGui::BeginCombo("Skeletal Model", currentModelKey.c_str()))
+	std::string selectedModelKey = currentModelKey;
+	if (AssetSelectorGUI::Draw(
+		"Skeletal Model",
+		selectedModelKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (const auto& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			const bool selected = currentModelKey == key;
-			if (ImGui::Selectable(key.c_str(), selected)) SetModel(key);
-			if (selected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetModel(selectedModelKey);
 	}
 
-	const char* animationLabel =
-		currentAnimationKey.empty() ? "None" : currentAnimationKey.c_str();
-	if (ImGui::BeginCombo("Animation", animationLabel))
+	std::string selectedAnimationKey = currentAnimationKey;
+	if (AssetSelectorGUI::Draw(
+		"Animation",
+		selectedAnimationKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (const auto& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			const bool selected = currentAnimationKey == key;
-			if (ImGui::Selectable(key.c_str(), selected)) SetAnimation(key);
-			if (selected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetAnimation(selectedAnimationKey);
 	}
 
 	ImGui::Checkbox("Playing", &playing);
 	ImGui::Checkbox("Loop", &loop);
 	ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.05f, 0.0f, 5.0f);
+	ImGui::DragFloat3("Model Rotation Offset", &modelRotationOffset.x, 1.0f, -180.0f, 180.0f);
 }
 
 /**
@@ -252,6 +256,11 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
 	json["PlaybackSpeed"] = playbackSpeed;
+	json["ModelRotationOffset"] = {
+		{ "x", modelRotationOffset.x },
+		{ "y", modelRotationOffset.y },
+		{ "z", modelRotationOffset.z }
+	};
 	json["Playing"] = playing;
 	json["Loop"] = loop;
 	return json;
@@ -263,6 +272,14 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
+	if (compJson.contains("ModelRotationOffset"))
+	{
+		const auto& rotationOffset = compJson["ModelRotationOffset"];
+		modelRotationOffset.x = rotationOffset.value("x", modelRotationOffset.x);
+		modelRotationOffset.y = rotationOffset.value("y", modelRotationOffset.y);
+		modelRotationOffset.z = rotationOffset.value("z", modelRotationOffset.z);
+	}
+
 	if (compJson.contains("ModelPass"))
 	{
 		SetModel(compJson["ModelPass"].get<std::string>());

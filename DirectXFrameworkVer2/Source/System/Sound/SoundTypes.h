@@ -16,6 +16,15 @@ enum class SE_LABEL
 	SQUAT_WALK,	//しゃがみ歩き音
 	ENEMY_WALK,
 	ENEMY_DASH,	
+	CLOSE_LOCKER,
+	OPEN_LOCKER,
+	CANCEL,
+	DECIDE,
+	SELECT,
+	ITEM_CHANGE,   //所持アイテムの切り替え音
+	ITEM_PICK_UP,  //アイテムの取得音
+	ITEM_DROP,     //アイテムを置く音
+	GLASS_CRACK,
 	MAX
 };
 
@@ -55,6 +64,16 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::SQUAT_WALK:  return "SquatWalk";
 	case SE_LABEL::ENEMY_WALK:  return "EnemyWalk";
 	case SE_LABEL::ENEMY_DASH:  return "EnemyDash";
+	case SE_LABEL::CLOSE_LOCKER:  return "CloseLocker";
+	case SE_LABEL::OPEN_LOCKER:  return "OpenLocker";
+	case SE_LABEL::CANCEL:  return "Cancel";
+	case SE_LABEL::DECIDE:  return "Decide";
+	case SE_LABEL::SELECT:  return "Select";
+	case SE_LABEL::ITEM_CHANGE:  return "ItemChange";
+	case SE_LABEL::ITEM_PICK_UP: return "ItemPickUp";
+	case SE_LABEL::ITEM_DROP:    return "ItemDrop";
+	case SE_LABEL::GLASS_CRACK:  return "GlassCrack";
+
 
 	default:              return "Unknown";
 	}

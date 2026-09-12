@@ -18,6 +18,9 @@ private:
     static std::map<std::string, std::shared_ptr<SkeletalMesh>>mSkeletalMeshCashe;
 
 public:
+	//Deviceを破棄する前に、キャッシュが保持するGPUリソースを解放する
+	static void Clear();
+
 	static std::shared_ptr<Texture> LoadTexture(const std::string& path)
 	{
         auto it = mTextureCashe.find(path);

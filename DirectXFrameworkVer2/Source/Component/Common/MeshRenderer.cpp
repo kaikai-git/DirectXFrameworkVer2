@@ -5,6 +5,9 @@
 #include "ResourseManager.h"
 #include "Renderer.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
+#include "OutlineGeometry.h"
+#include <cmath>
 
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
@@ -27,7 +30,7 @@ void MeshRenderer::Start()
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mDrawMesh)
+	if (!mDrawMesh || !mShader.IsValid())
 	{
 		return;
 	}
@@ -89,7 +92,18 @@ void MeshRenderer::Draw(Renderer* renderer)
 			mSubsets[i].vertexBase
 		);						// 頂点バッファの最初から使う
 	}
+    // 全サブセットの深度が揃ってから、同じモデルの背面を描画する。
+    if (mOutlineEnabled && mOutlineWidth > 0.0f)
+    {
+        mOutlineVertexBuffer.SetGPU();
+        renderer->DrawMeshOutline(mSubsets, mOutlineWidth, mOutlineColor);
+        mVertexBuffer.SetGPU();
+    }
+}
 
+void MeshRenderer::SetOutlineWidth(float width)
+{
+    mOutlineWidth = std::isfinite(width) && width > 0.0f ? width : 0.0f;
 }
 
 /**
@@ -134,12 +148,17 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mSubsets.clear();
 	mTextures.clear();
 
-	auto a = mStaticMesh->GetVertices();
+	const auto& a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
+	// ロード時だけ計算し、共有StaticMeshや照明用法線は変更しない。
+	mOutlineVertexBuffer.Create(OutlineGeometry::BuildVertices(a));
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
-	mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL);
+	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL)))
+	{
+		return;
+	}
 
 	//サブセット情報取得
 	mSubsets = mStaticMesh->GetSubsets();
@@ -167,6 +186,16 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
+    // 既存シーンに設定がない場合は従来どおり通常描画のみ。
+    mOutlineEnabled = compJson.value("OutlineEnabled", false);
+    SetOutlineWidth(compJson.value("OutlineWidth", 0.03f));
+    mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
+    if (compJson.contains("OutlineColor"))
+    {
+        const auto& color = compJson["OutlineColor"];
+        mOutlineColor = Color(color.value("r", 1.0f), color.value("g", 0.8f),
+            color.value("b", 0.0f), color.value("a", 1.0f));
+    }
 	if (compJson.contains("ModelPass"))
 	{
 		currentModelKey = compJson["ModelPass"];
@@ -182,6 +211,12 @@ nlohmann::json MeshRenderer::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 	compJson["DrawMesh"] = mDrawMesh;
+    compJson["OutlineEnabled"] = mOutlineEnabled;
+    compJson["OutlineWidth"] = mOutlineWidth;
+    compJson["OutlineColor"] = {
+        { "r", mOutlineColor.x }, { "g", mOutlineColor.y },
+        { "b", mOutlineColor.z }, { "a", mOutlineColor.w }
+    };
 
 	compJson["ModelPass"] = currentModelKey;
 	compJson["TexPass"] = currentTexKey;
@@ -194,19 +229,20 @@ void MeshRenderer::DebugComponent()
 	ImGui::Checkbox(
 		"Draw Input Geometry",
 		&mDrawMesh);
+    ImGui::Checkbox("Outline Enabled", &mOutlineEnabled);
+    if (ImGui::DragFloat("Outline Width (local units)", &mOutlineWidth, 0.001f, 0.0f, 1.0f))
+    {
+        SetOutlineWidth(mOutlineWidth);
+    }
+    ImGui::ColorEdit4("Outline Color", &mOutlineColor.x);
 
 	// モデル選択
-	if (ImGui::BeginCombo("ModelAll", currentModelKey.c_str()))
+	std::string selectedModelKey = currentModelKey;
+	if (AssetSelectorGUI::Draw(
+		"ModelAll",
+		selectedModelKey,
+		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		for (auto const& [key, path] : AssetRegistry::GetInstance().GetModelMap())
-		{
-			bool isSelected = (currentModelKey == key);
-			if (ImGui::Selectable(key.c_str(), isSelected))
-			{
-				SetModel(key, key); //メッシュに紐づいているテクスチャでロード
-			}
-			if (isSelected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndCombo();
+		SetModel(selectedModelKey, selectedModelKey);
 	}
 }

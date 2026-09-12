@@ -73,6 +73,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -94,6 +95,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\directxtk\lib\Win32\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -109,6 +111,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\directxtk\lib\Win32\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -141,10 +144,27 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\directxtk\lib\x64\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
+    <ClCompile Include="Source\Component\Item\ItemComponent.cpp" />
+    <ClCompile Include="Source\Component\Item\HealingItem.cpp" />
+    <ClCompile Include="Source\Component\Item\PlayerInventory.cpp" />
+    <ClCompile Include="Source\Component\UI\Button.cpp" />
+    <ClCompile Include="Source\Component\UI\Image.cpp" />
+    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp" />
+    <ClCompile Include="Source\Component\UI\InteractionCursor.cpp" />
+    <ClCompile Include="MeshCollider.cpp" />
+    <ClCompile Include="PlayerDetector.cpp" />
+    <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
+    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\AlertState.cpp" />
+    <ClCompile Include="Source\AI\AttackState.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp" />
     <ClCompile Include="Source\AI\PatrolState.cpp" />
     <ClCompile Include="Source\AI\SearchState.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
@@ -156,6 +176,7 @@
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
+    <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
@@ -166,6 +187,7 @@
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
+    <ClCompile Include="TextRenderer.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourCommon.cpp" />
@@ -204,9 +226,12 @@
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
     <ClCompile Include="Source\System\Input\InputSystem.cpp" />
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp" />
+    <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp" />
+    <ClCompile Include="Source\System\Input\MouseDevice.cpp" />
     <ClCompile Include="Source\System\Meta\Application.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
+    <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera2.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
@@ -216,12 +241,14 @@
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
+    <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
     <ClCompile Include="Source\System\Input\DebugInput.cpp" />
     <ClCompile Include="Source\System\Game\Game.cpp" />
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp" />
     <ClCompile Include="Source\System\Meta\main.cpp" />
     <ClCompile Include="Source\Component\Common\MeshRenderer.cpp" />
     <ClCompile Include="Source\System\Render\Renderer.cpp" />
+    <ClCompile Include="Source\System\Render\OutlineRenderer.cpp" />
     <ClCompile Include="Source\System\Image\ResourseManager.cpp" />
     <ClCompile Include="Source\Scene\Base\Scene.cpp" />
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
@@ -238,16 +265,40 @@
     <ClCompile Include="Source\Scene\TestScene2.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
+    <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp" />
     <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp" />
     <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
+    <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="UIText.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GameObjectReference.h" />
+    <ClInclude Include="IInteracted.h" />
+    <ClInclude Include="Source\Component\Item\BottleItem.h" />
+    <ClInclude Include="Source\Component\Item\ItemTypes.h" />
+    <ClInclude Include="Source\Component\Item\IItemUseTarget.h" />
+    <ClInclude Include="Source\Component\Item\ItemComponent.h" />
+    <ClInclude Include="Source\Component\Item\HealingItem.h" />
+    <ClInclude Include="Source\Component\Item\PlayerInventory.h" />
+    <ClInclude Include="Source\Component\UI\Button.h" />
+    <ClInclude Include="Source\Component\UI\Image.h" />
+    <ClInclude Include="Source\Component\UI\TitleMenuController.h" />
+    <ClInclude Include="Source\Component\UI\InteractionCursor.h" />
+    <ClInclude Include="MeshCollider.h" />
+    <ClInclude Include="PlayerDetector.h" />
+    <ClInclude Include="Source\System\Render\UI\UIDefine.h" />
+    <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h" />
+    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
     <ClInclude Include="Source\AI\AlertState.h" />
+    <ClInclude Include="Source\AI\AttackState.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyAttack.h" />
+    <ClInclude Include="Source\Component\Player\PlayerHealth.h" />
     <ClInclude Include="Source\AI\PatrolState.h" />
     <ClInclude Include="Source\AI\SearchState.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
+    <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
     <ClInclude Include="Source\System\GameLoop\Editor.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\IdleState.h" />
@@ -257,6 +308,7 @@
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
+    <ClInclude Include="Source\System\Physics\CollisionMath.h" />
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="resource.h" />
@@ -273,6 +325,7 @@
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h" />
+    <ClInclude Include="TextRenderer.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourCommon.h" />
@@ -308,13 +361,17 @@
     <ClInclude Include="Source\System\Input\IAnalogInput.h" />
     <ClInclude Include="Source\System\Input\IButtonInput.h" />
     <ClInclude Include="Source\System\Input\IInputDevice.h" />
+    <ClInclude Include="Source\System\Input\IPointerInput.h" />
     <ClInclude Include="Source\System\Input\InputAction.h" />
     <ClInclude Include="Source\System\Input\InputSystem.h" />
     <ClInclude Include="Source\System\Input\KeyboardDevice.h" />
+    <ClInclude Include="Source\System\Input\KeyboardMouseDevice.h" />
+    <ClInclude Include="Source\System\Input\MouseDevice.h" />
     <ClInclude Include="Source\System\Input\Mapping.h" />
     <ClInclude Include="Source\System\Meta\Application.h" />
     <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h" />
+    <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera2.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
@@ -329,16 +386,20 @@
     <ClInclude Include="Source\GameObject\Base\GameObject.h" />
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h" />
     <ClInclude Include="Source\GameObject\Layer.h" />
+    <ClInclude Include="Source\GameObject\GameObjectSpace.h" />
     <ClInclude Include="Source\System\Meta\main.h" />
     <ClInclude Include="Source\System\Mesh\Model\Material.h" />
     <ClInclude Include="Source\System\Mesh\Model\Mesh.h" />
     <ClInclude Include="Source\Component\Common\MeshRenderer.h" />
     <ClInclude Include="Source\System\Platform\PlatformWindows.h" />
     <ClInclude Include="Source\System\Render\Renderer.h" />
+    <ClInclude Include="Source\System\Render\OutlineRenderer.h" />
+    <ClInclude Include="Source\System\Render\VertexTypes.h" />
     <ClInclude Include="Source\System\Image\ResourseManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
+    <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
@@ -352,13 +413,36 @@
     <ClInclude Include="Source\Scene\TestScene2.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
+    <ClInclude Include="Source\Component\UI\RectTransform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
     <ClInclude Include="Source\System\Sound\XAudio2Backend.h" />
     <ClInclude Include="Source\System\Sound\SoundManager.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
+    <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="UIText.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\OutlineVertexShader.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\OutlinePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcessPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcessVertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shader\CommonImage.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
@@ -399,6 +483,18 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Shader\UIPixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\UIVertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shader\VertexShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
@@ -407,6 +503,7 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shader\Outline.hlsli" />
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
     <FxCompile Include="Shader\CommonModel.hlsli">
@@ -414,6 +511,14 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
     </FxCompile>
+    <FxCompile Include="PostProcess.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
+    <None Include="Shader\CommonUI.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="DirectXFrameworkVer2.rc" />

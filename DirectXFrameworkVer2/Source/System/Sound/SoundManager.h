@@ -18,7 +18,8 @@ public:
 
 	void SwitchBGM(BGM_LABEL label);
 
-	void PlaySE(SE_LABEL label, float volume = 1.0f);
+	//データベースの基準音量へ、呼び出し側が指定した倍率を掛けてSEを再生する
+	void PlaySE(SE_LABEL label, float volumeMultiplier = 1.0f);
 	void ResumeSE(SE_LABEL label);
 	void StopSE(SE_LABEL label);
 	void Update();

@@ -2,8 +2,13 @@
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "Camera/FirstPersonCamera.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
+#include "Physics/Physics.h"
+#include "CapsuleCollider.h"
+#include "DebugDraw.h"
+#include <algorithm>
 #include <cmath>
 #include <DebugInput.h>
 
@@ -17,13 +22,42 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 void PlayerMover::Start()
 {
 	transform = mOwner->GetComponent<Transform>();
-  //  SoundManager::GetInstance().PlayBGM(BGM_LABEL::TITLE);
+
+    mCapsuleCollider = mOwner->GetComponent<CapsuleCollider>();
+
+    //プレイヤーカメラの参照を復元
+    if (!mPlayerCam.Resolve())
+    {
+        std::cerr << "PlayerMover: PlayerCamera reference could not be resolved. UUID: "
+            << mPlayerCam.GetUUID() << std::endl;
+        return;
+    }
+
+    //カメラの初期化
+    {
+        GameObject* playerCam = mPlayerCam.Get();
+        cameraTransform = playerCam ? playerCam->GetComponent<Transform>() : nullptr;
+
+
+        if (!cameraTransform)
+        {
+            std::cout << "PlayerCameraTransform is Null" << std::endl;
+        }
+
+        //カメラの高さを立っている時の位置にする
+        baseCameraPosY = standingHeight;
+        Vector3 currentPos = cameraTransform->GetLocalPosition();
+        currentPos.y = baseCameraPosY;
+        cameraTransform->SetLocalPosition(currentPos);
+    }
+  
 
 }
 
 void PlayerMover::Update(float deltaTime)
 {
-    
+
+    if (currentMoveState == PlayerMoveState::NONE)return;
 
 
     if (transform == nullptr)
@@ -32,10 +66,10 @@ void PlayerMover::Update(float deltaTime)
     }
 
 
+   
     RequestSquat();
     UpdateSquat(deltaTime);
     UpdateMoveState();
-    //DebugPlaySameSE();
     UpdateMove(deltaTime);
     UpdateFootStepSE(deltaTime);     //足音を鳴らす
    
@@ -81,20 +115,14 @@ void PlayerMover::UpdateMove(float deltaTime)
         mFootstepTimer = currentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
-    const Vector3 nextPosition = transform->GetLocalPosition() + moveDirection * currentMoveSpeed * deltaTime;
-
-    transform->SetLocalPosition(nextPosition);
-
-
-//    //足音を鳴らす
-//    SoundEmitRequest walkSound{};
-//    walkSound.position = transform->GetWorldPosition();
-//    walkSound.seLabel = SE_LABEL::WALK;
-//    walkSound.source = mOwner;
-//    SoundEventSystem::GetInstance().Emit(walkSound);
-//
-//    mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす
+   const Vector3 currentPos = transform->GetWorldPosition();
+   const Vector3 requestedMove = moveDirection * currentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
+   const Vector3 nextPos = currentPos + requestedMove;                           //次の移動先の座標
+   transform->SetWorldPosition(nextPos);
+   
 }
+
+
 
 void PlayerMover::UpdateFootStepSE(float deltaTime)
 {
@@ -104,44 +132,16 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
         return;
     }
 
-    //足音を鳴らす
+    //足音を鳴らす 
     SoundEmitRequest walkSound{};
-    walkSound.position = transform->GetWorldPosition();
-    walkSound.seLabel = currentSeLabel;
-    walkSound.source = mOwner;
+    walkSound.position = transform->GetWorldPosition(); //音源位置を登録
+    walkSound.seLabel = currentSeLabel;                 
+    walkSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
     SoundEventSystem::GetInstance().Emit(walkSound);
 
-    mFootstepTimer = currentFootstepInterval;     //足音を鳴らした時は初期化してもどす
+    mFootstepTimer = currentFootstepInterval;           //足音を鳴らした時は初期化してもどす
 }
 
-/**
- * @brief 同じSEを同一フレームに複数回再生するデバッグ処理
- */
-void PlayerMover::DebugPlaySameSE()
-{
-    if (DebugInput::GetKeyTrigger(VK_P))
-    {
-        SoundEmitRequest firstSound{};
-        firstSound.position = transform->GetWorldPosition();
-        firstSound.seLabel = SE_LABEL::Squat;
-        firstSound.volumeMultiplier = 1.0f;
-        firstSound.source = mOwner;
-        SoundEventSystem::GetInstance().Emit(firstSound);
-
-    }
-
-    if (DebugInput::GetKeyTrigger(VK_O))
-    {
-        SoundEmitRequest secondSound{};
-        secondSound.position = transform->GetWorldPosition();
-        secondSound.seLabel = SE_LABEL::Squat;
-        secondSound.volumeMultiplier = 0.8f;
-        secondSound.source = mOwner;
-        SoundEventSystem::GetInstance().Emit(secondSound);
-
-    }
-
-}
 
 /**
  * @brief 入力としゃがみ状態から現在の移動状態を決定する
@@ -149,7 +149,7 @@ void PlayerMover::DebugPlaySameSE()
 void PlayerMover::UpdateMoveState()
 {
     //しゃがみ中はダッシュ入力よりもしゃがみ歩きを優先する
-    if (isSquat)
+    if (currentSquatState == SquatState::SQUATTING)
     {
         currentMoveState = PlayerMoveState::SQUAT_WALK;
     }
@@ -193,103 +193,138 @@ void PlayerMover::UpdateMoveState()
     }
 }
 
-void PlayerMover::EmitFootstep(float deltaTime)
-{
-
-
-}
-
-
 /**
  * @brief しゃがみオンオフ
  *
  */
 void PlayerMover::RequestSquat()
 {
-    if (isTransitionSquating)return;    //しゃがみ遷移中は入力うけつけない
+    if (currentSquatState == SquatState::UPTRANSITION ||
+        currentSquatState == SquatState::DOWNTRANSITON)return;    //しゃがみ遷移中は入力うけつけない
 
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
+
         //音の設定
-        SoundEmitRequest squat;
-        squat.position = transform->GetWorldPosition();
-        squat.seLabel = SE_LABEL::Squat;
-        squat.source = mOwner;
-
-        SoundEventSystem::GetInstance().Emit(squat);
-
-
-
-        isTransitionSquating = true;
-        isSquat = !isSquat;
+        SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
+   
         squatElapsedTime = 0.0f;
 
-        // 今いる位置を補間開始地点として保存
-        squatStartHeight = transform->GetLocalPosition().y;
 
-        if (isSquat)
+        //一旦カメラの立ちとしゃがみの高さを使用
+       // changeHeightOffset = (standingHeight - squatHeight) / 2;   //最終的に変更するオフセットの高さ
+
+        switch(currentSquatState)
         {
-            // 現在位置から下へ移動
-            squatTargetHeight = squatStartHeight - squatDownHeight;
-        }
-        else
-        {
-            // 現在位置から上へ移動
-            squatTargetHeight = squatStartHeight + squatDownHeight;
-        }
+            //しゃがんでたら立ち上がり
+            case SquatState::SQUATTING:
+            {
+                currentSquatState = SquatState::UPTRANSITION;
+                startSquatHeight = squatHeight;
+                finishSquatHeight = standingHeight;
+                startSquatCollisionHeight = squattingCollisionHeight;
+                finishSquatCollisionHeight = standingCollisionHeight;
+
+                break;
+            }
+
+            //立ってたらしゃがむ
+            case SquatState::STANDING:
+            {
+                currentSquatState = SquatState::DOWNTRANSITON;
+                startSquatHeight = standingHeight;
+                finishSquatHeight = squatHeight;
+                startSquatCollisionHeight = standingCollisionHeight;
+                finishSquatCollisionHeight = squattingCollisionHeight;
+                break;
+            }
+       }
     }
 }
 
 /**
- * @brief しゃがみの
+ * @brief しゃがみ遷移中の高さとカメラ位置を更新する
  *
- * @param deltaTime
+ * @param deltaTime 前フレームからの経過時間
  */
 void PlayerMover::UpdateSquat(float deltaTime)
 {
-    if (!isTransitionSquating)
-    {
-        return;
-    }
-
+    //立ちかしゃがみ状態なら処理しない
+    if (currentSquatState == SquatState::STANDING || currentSquatState == SquatState::SQUATTING)return;
+  
     squatElapsedTime += deltaTime;
 
-    const float progressRate = std::clamp(
-        squatElapsedTime / squatDurationTime,
-        0.0f,
-        1.0f
-    );
-
-    Vector3 currentPosition = transform->GetLocalPosition();
-
-    currentPosition.y = std::lerp(
-        squatStartHeight,
-        squatTargetHeight,
-        progressRate
-    );
-
-    transform->SetLocalPosition(currentPosition);
-
+    const float progressRate = std::clamp( squatElapsedTime /squatDurationTime, 0.0f, 1.0f);
+    currentHeight = std::lerp(startSquatHeight, finishSquatHeight, progressRate);
+    currentCollisionHeight = std::lerp(startSquatCollisionHeight, finishSquatCollisionHeight, progressRate);
+    ApplyHeight();
     //遷移終了
     if (progressRate >= 1.0f)
     {
-        currentPosition.y = squatTargetHeight;      //目標位置に補正
-        transform->SetLocalPosition(currentPosition);
-        isTransitionSquating = false;
+        currentHeight = finishSquatHeight;
         squatElapsedTime = 0.0f;
+
+        switch (currentSquatState)
+        {
+            //しゃがんでたら立ち上がり
+            case SquatState::UPTRANSITION:
+            {
+                currentSquatState = SquatState::STANDING;
+
+                break;
+            }
+
+            //立ってたらしゃがむ
+            case SquatState::DOWNTRANSITON:
+            {
+                currentSquatState = SquatState::SQUATTING;
+          
+                break;
+            }
+        }
     }
+}
+
+
+void PlayerMover::ApplyHeight()
+{
+    if (!cameraTransform)
+    {
+        std::cout << "cameraTransform is Null" << std::endl;
+        return;
+    }    
+
+    Vector3 cameraLocalPos =  cameraTransform->GetLocalPosition();
+    cameraLocalPos.y = currentHeight;
+    cameraTransform->SetLocalPosition(cameraLocalPos);
+
+   /* Vector3 currentCenter = mCapsuleCollider->GetCenter();
+    currentCenter.y = changeHeightOffset;
+
+    mCapsuleCollider->SetCenter(currentCenter);
+    mCapsuleCollider->SetHeight(currentHeight);*/
+
+    mCapsuleCollider->SetRuntimeHeight(currentCollisionHeight);
+   
+
 }
 
 
 void PlayerMover::DebugComponent()
 {
+    mPlayerCam.DebugGUI("Player Camera Object");
+
 	ImGui::DragFloat("WalkMoveSpeed", &walkMoveSpeed, 0.1f, 0.0f, 100.0f);
 	ImGui::DragFloat("DashMoveSpeed", &dashMoveSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("standingHeight", &standingHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("squatHeight", &squatHeight, 0.1f, 0.0f, 100.0f);
 
-    ImGui::DragFloat("SquatDownHeight", &squatDownHeight, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 10.0f);
 
+    ImGui::DragFloat("standingCollisionHeight", &standingCollisionHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("squattingCollisionHeight", &squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+    
 }
 
 
@@ -303,7 +338,17 @@ nlohmann::json PlayerMover::SaveComponent()
     //しゃがみ関係
     compJson["SquatMoveSpeed"] = squatMoveSpeed;
 
-    compJson["SquatDownHeight"] = squatDownHeight;
+    compJson["standingHeight"] = standingHeight;
+    compJson["squatHeight"] = squatHeight;
+
+    //コライダー関連
+    compJson["standingCollisionHeight"] = standingCollisionHeight;
+    compJson["squattingCollisionHeight"] = squattingCollisionHeight;
+
+    compJson["PlayerCamera"] = mPlayerCam.GetUUID();
+
+
+
 
     return compJson;
 }
@@ -313,13 +358,16 @@ nlohmann::json PlayerMover::SaveComponent()
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
     //旧シーンデータのWalkSpeedも読み込めるようにする
-    walkMoveSpeed = compJson.value(
-        "WalkMoveSpeed",
-        compJson.value("WalkSpeed", walkMoveSpeed));
+    walkMoveSpeed = compJson.value("WalkMoveSpeed",compJson.value("WalkSpeed", walkMoveSpeed));
     dashMoveSpeed = compJson.value("DashMoveSpeed", dashMoveSpeed);
-
-
-    squatDownHeight = compJson.value("SquatDownHeight", squatDownHeight);
     squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
+
+    standingHeight = compJson.value("standingHeight", standingHeight);
+    squatHeight = compJson.value("squatHeight", squatHeight);
+
+    standingCollisionHeight = compJson.value("standingCollisionHeight", standingCollisionHeight);
+    squattingCollisionHeight = compJson.value("squattingCollisionHeight", squattingCollisionHeight);
+
+    mPlayerCam.SetUUID(compJson.value("PlayerCamera", ""));
 
 }

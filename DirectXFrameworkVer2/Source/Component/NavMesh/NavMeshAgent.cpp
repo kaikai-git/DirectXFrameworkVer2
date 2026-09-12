@@ -185,7 +185,7 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	//経路座標を描画用頂点へ変換
 	for (const auto& point : pathPoints)
 	{
-		VERTEX_3D vertex{};
+		Vertex3D vertex{};
 		vertex.position = point;
 
 		// NavMesh面との重なりを避けるため少し上げる
@@ -212,7 +212,10 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	//GPUバッファを生成する
 	mPathDebugVertexBuffer.Create(mPathDebugVertices);
 	mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
-	mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
+	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+	{
+		return false;
+	}
 
 	mHasPathDebugMesh = true;
 

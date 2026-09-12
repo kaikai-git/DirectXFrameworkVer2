@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{721A45B0-C963-4DE7-96A7-208A49680585}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <AppDir>$(MSBuildThisFileDirectory)..\DirectXFrameworkVer2\</AppDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\x64\OutlineSmokeTest\</OutDir>
+    <IntDir>$(OutDir)obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(AppDir)Source\System\Render;$(AppDir)ThirdParty\directxtk\include;$(AppDir)ThirdParty\assimp\5.2.5\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalLibraryDirectories>$(AppDir)ThirdParty\assimp\5.2.5\lib;$(AppDir)ThirdParty\directxtk\lib\x64\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Build the application's Debug|x64 project first; test the actual production objects. -->
+  <ItemGroup>
+    <ClCompile Include="OutlineSmokeTest.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="LoadApplicationObjects" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(AppObjectDir)'==''" Text="Pass /p:AppObjectDir= the application's absolute Debug x64 IntDir (see Docs/Outline_Implementation.md)." />
+    <XmlPeek XmlInputPath="$(AppDir)DirectXFrameworkVer2.vcxproj"
+             Namespaces="&lt;Namespace Prefix='p' Uri='http://schemas.microsoft.com/developer/msbuild/2003' /&gt;"
+             Query="/p:Project/p:ItemGroup/p:ClCompile/@Include">
+      <Output TaskParameter="Result" ItemName="AppSources" />
+    </XmlPeek>
+    <ItemGroup>
+      <Object Include="@(AppSources->'$(AppObjectDir)\%(Filename).obj')" Exclude="$(AppObjectDir)\main.obj" />
+    </ItemGroup>
+  </Target>
+</Project>

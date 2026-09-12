@@ -1,5 +1,6 @@
 ﻿#include "SoundDataBase.h"
 #include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -23,6 +24,15 @@ SoundDataBase::SoundDataBase()
 	true,  // isInteractSound
 	8.0f,  // maxDistance
 	SoundEventType::PlayerAction };
+
+	//投げたボトルが割れた位置から発生し、敵の調査対象になる音
+	mDefinitions[static_cast<size_t>(SE_LABEL::GLASS_CRACK)] = {
+	"SE_Grass",
+	1.0f,
+	false,
+	true,
+	30.0f,
+	SoundEventType::ObjectImpact };
 
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
@@ -109,26 +119,12 @@ void SoundDataBase::DrawDefinitionGUI(
 	SE_LABEL label,
 	SoundData& definition)
 {
-	const char* preview = definition.assetKey.empty()? "<Select Sound>" : definition.assetKey.c_str();
-
 	//音データを選択
-	if (ImGui::BeginCombo("Sound Asset", preview))
-	{
-		for (const auto& [assetKey, path] :AssetRegistry::GetInstance().GetSoundMap())
-		{
-			const bool selected = definition.assetKey == assetKey;
-			if (ImGui::Selectable(assetKey.c_str(), selected))
-			{
-				definition.assetKey = assetKey;
-			}
-
-			if (selected)
-			{
-				ImGui::SetItemDefaultFocus();
-			}
-		}
-		ImGui::EndCombo();
-	}
+	AssetSelectorGUI::Draw(
+		"Sound Asset",
+		definition.assetKey,
+		AssetRegistry::GetInstance().GetSoundMap(),
+		"<Select Sound>");
 
 	ImGui::SliderFloat("Base Volume", &definition.baseVolume, 0.0f, 1.0f);
 	ImGui::Checkbox("Loop", &definition.loop);

@@ -26,6 +26,21 @@ enum class GamePadButton : unsigned short
 };
 
 
+enum class MouseButton : unsigned char
+{
+    LEFT,
+    RIGHT,
+    MIDDLE
+};
+
+enum class MouseAxis : unsigned char
+{
+	Wheel,
+	MoveX,
+	MoveY
+};
+
+
 
 
 enum class KeyCode : int
@@ -113,23 +128,30 @@ enum  Action
     MOVE,
     DASH,
     LOOK,
+	MOUSE_LOOK,
     SQUAT,
-
+    INTERACT,
+	USE_ITEM,
+	DROP_ITEM,
+	SELECT_ITEM_SLOT,
 
     //UIの操作
     CLOSE_OPTION,
-    DECIDE,             //タイトルの決定
+    UI_CLICK,           //マウスポインターでの決定
+    DECIDE,             //決定
     CANCEL,             //戻る
     SELECT_VERTICAL,    //横軸の選択
-    SELECT_HORIZONTAL //横軸の選択
+    SELECT_HORIZONTAL, //横軸の選択
 };
 
-
+//ボタン操作のバインディングの種類
 using BindingType = std::variant
 <
     KeyCode,
     GamePadButton,
-    GamePadAnalogCode
+    GamePadAnalogCode,
+	MouseButton,
+	MouseAxis
 >;
 
 

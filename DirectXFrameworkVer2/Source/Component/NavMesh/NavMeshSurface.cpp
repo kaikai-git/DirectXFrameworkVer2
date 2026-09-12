@@ -25,7 +25,10 @@ void NavMeshSurface::Start()
 
 
     // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
-    mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL);
+    if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+    {
+        return;
+    }
 }
 
 /**
@@ -39,7 +42,6 @@ bool NavMeshSurface::Build()
     //シーン内のナビメッシュ元を集める
     std::vector<NavigationBuildSource> source{};
    
-
     const bool correctResult = CollectBuildSource(source);
     if (!correctResult)
     {
@@ -48,11 +50,12 @@ bool NavMeshSurface::Build()
     }
 
     // Recastへ渡す出力配列。
-    std::vector<float> vertices; ///< 頂点座標をx, y, zの順で格納する
-    std::vector<int> indices;    ///< 3要素で1個の三角形を表す
+    std::vector<float> vertices; // 頂点座標をx, y, zの順で格納する
+    std::vector<int> indices;    // 3要素で1個の三角形を表す
 
     //staticMeshをRecast入力形式へ変換
-    const bool result =  NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
+    const bool result = 
+        NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
     if (!result)
     {
         std::cerr << "CollectGeometory failed" << std::endl;
@@ -114,6 +117,8 @@ bool NavMeshSurface::Build()
  */
 void NavMeshSurface::Draw(Renderer* renderer)
 {
+    if (!mDebugShader.IsValid()) return;
+
     // デバッグ頂点はすでにワールド座標なので、
     // 描画時のワールド行列には単位行列を使う
     DirectX::SimpleMath::Matrix identity =  DirectX::SimpleMath::Matrix::Identity;
@@ -241,7 +246,7 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
 
     for (size_t i = 0; i < vertexCount; ++i)
     {
-        VERTEX_3D vertex{};
+        Vertex3D vertex{};
 
         vertex.position = DirectX::SimpleMath::Vector3(
             vertices[i * 3 + 0],
@@ -292,7 +297,7 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
 
     for (size_t i = 0; i < vertexCount; ++i)
     {
-        VERTEX_3D vertex{};
+        Vertex3D vertex{};
 
         vertex.position =
             DirectX::SimpleMath::Vector3(

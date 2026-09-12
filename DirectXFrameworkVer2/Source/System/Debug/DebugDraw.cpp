@@ -12,6 +12,8 @@
 std::vector<DebugLine> DebugDraw::mDebugLines;
 std::vector<DebugLine> DebugDraw::mTimedDebugLines;
 std::vector<DebugCone> DebugDraw::mDebugCones;
+using DirectX::SimpleMath::Vector3;
+
 
 void DebugDraw::DrawLine(Renderer* renderer)
 {
@@ -27,7 +29,7 @@ void DebugDraw::DrawLine(Renderer* renderer)
 	}
 }
 
-void DebugDraw::DrawDebug(Renderer* renderer)
+void DebugDraw::DrawDebugPrimitive(Renderer* renderer)
 {
 	DrawLine(renderer);
 	DrawCone(renderer);
@@ -44,10 +46,13 @@ void DebugDraw::DrawCone(Renderer* renderer)
 	static bool shaderCreated = false;
 	if (!shaderCreated)
 	{
-		coneShader.Create(
+		if (FAILED(coneShader.Create(
 			"Shader/VertexShader.hlsl",
 			"Shader/DebugLinePixelShader.hlsl",
-			InputElementType::MODEL);
+			InputElementType::MODEL)))
+		{
+			return;
+		}
 		shaderCreated = true;
 	}
 
@@ -92,8 +97,8 @@ void DebugDraw::DrawCone(Renderer* renderer)
 			DirectX::XMConvertToRadians(cone.angleDegrees * 0.5f);
 		const float radius = std::tan(halfAngleRadians) * cone.length;
 
-		std::vector<VERTEX_3D> fillVertices;
-		std::vector<VERTEX_3D> lineVertices;
+		std::vector<Vertex3D> fillVertices;
+		std::vector<Vertex3D> lineVertices;
 		std::vector<unsigned int> fillIndices;
 		std::vector<unsigned int> lineIndices;
 		fillVertices.reserve(segmentCount + 2);
@@ -101,13 +106,13 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 		auto addVertex = [&](const DirectX::SimpleMath::Vector3& position)
 		{
-			VERTEX_3D fillVertex{};
+			Vertex3D fillVertex{};
 			fillVertex.position = position;
 			fillVertex.color = DirectX::SimpleMath::Color(
 				cone.color.x, cone.color.y, cone.color.z, cone.alpha);
 			fillVertices.emplace_back(fillVertex);
 
-			VERTEX_3D lineVertex{};
+			Vertex3D lineVertex{};
 			lineVertex.position = position;
 			lineVertex.color = DirectX::SimpleMath::Color(
 				cone.color.x, cone.color.y, cone.color.z, 1.0f);
@@ -154,9 +159,9 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		 DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::CreateWorld(cone.origin, forward, up);
 		renderer->SetWorldMatrix(&world);
 
-		VertexBuffer<VERTEX_3D> fillVertexBuffer;
+		VertexBuffer<Vertex3D> fillVertexBuffer;
 		IndexBuffer fillIndexBuffer;
-		VertexBuffer<VERTEX_3D> lineVertexBuffer;
+		VertexBuffer<Vertex3D> lineVertexBuffer;
 		IndexBuffer lineIndexBuffer;
 		fillVertexBuffer.Create(fillVertices);
 		fillIndexBuffer.Create(fillIndices);
@@ -164,7 +169,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		lineIndexBuffer.Create(lineIndices);
 
 		Renderer::SetBlendState(BS_ALPHABLEND);
-		Renderer::SetDepthEnable(false);
+		//Renderer::SetDepthEnable(false);
 		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		fillVertexBuffer.SetGPU();
 		fillIndexBuffer.SetGPU();
@@ -309,6 +314,176 @@ void DebugDraw::AddSphere(
 			center + DirectX::SimpleMath::Vector3(0.0f, cos1 * radius, sin1 * radius),
 			color });
 	}
+}
+
+void DebugDraw::AddCapsule(
+	const DirectX::SimpleMath::Vector3& bottom,
+	const DirectX::SimpleMath::Vector3& top,
+	float radius,
+	const DirectX::SimpleMath::Vector3& color,
+	int segmentCount)
+{
+	//半径が存在しないか、セグメント数が3未満で円を近似できない場合は描画しない
+	if (radius <= 0.0f || segmentCount < 3)
+	{
+		return;
+	}
+
+	constexpr float epsilon = 0.000001f;
+	const Vector3 axisVector = top - bottom;
+	const float axisLength = axisVector.Length();
+
+	//カプセルの軸が存在しない場合は球として描画する
+	if (axisLength <= epsilon)
+	{
+		AddSphere(bottom, radius, color, segmentCount);
+		return;
+	}
+
+	const Vector3 axis = axisVector / axisLength;
+	Vector3 reference = Vector3::Up;	// axisに垂直な方向を作るための基準ベクトルとして、まずUpを使用する
+
+	//axis 自身も Up だったら問題があるため、axisとreferanceが平行になってしまい外積が0になるので reference = Vector3::Rightとする
+	if (std::fabs(axis.Dot(reference)) > 0.999f)
+	{
+		reference = Vector3::Right;
+	}
+
+	Vector3 radialX = axis.Cross(reference);	//axis と reference の両方に垂直な方向を作る
+	radialX.Normalize();
+	Vector3 radialY = axis.Cross(radialX);		//axis と radialX の両方に垂直な方向を作る
+	radialY.Normalize();
+
+	const int ringCount = (std::max)(2, segmentCount / 4);	//カプセルの円部分の側面を構成するリングの数
+	const float halfPi = DirectX::XM_PIDIV2;
+	const float twoPi = DirectX::XM_2PI;
+
+	//円周上のある方向を求めるラムダ　
+	auto radialDirection = [&](int segmentIndex)->Vector3
+	{
+		const float angle = twoPi * segmentIndex / segmentCount;
+		return radialX * std::cos(angle) + radialY * std::sin(angle);	//円の式　x = cos(angle);　y = sin(angle)
+	};
+
+	//指定した中心と半径のリングを描画するラムダ
+	auto addRing = [&](const Vector3& center, float ringRadius)
+	{
+		//半径がほぼ0の場合は描画しない
+		if (ringRadius <= epsilon)
+		{
+			return;
+		}
+
+		// 円周上の隣り合う点を線でつないでリングを作る
+		for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+		{
+			const Vector3 first = center + radialDirection(segmentIndex) * ringRadius;
+			const Vector3 second = center + radialDirection((segmentIndex + 1) % segmentCount) * ringRadius;
+			AddLine({ first, second, color });
+		}
+	};
+
+	//カプセルを縦方向に沿った線で描いている
+	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
+	{
+		const Vector3 radial = radialDirection(segmentIndex);		//今回描く方向を取得
+		Vector3 previous = bottom - axis * radius;					//カプセルの一番下の点
+
+		//下半球の丸みを何分割かにして描く
+		for (int ringIndex = 1; ringIndex <= ringCount; ++ringIndex)
+		{
+			const float angle = halfPi * ringIndex / ringCount;
+			const Vector3 current = bottom - axis * (std::cos(angle) * radius) + radial * (std::sin(angle) * radius);
+			AddLine({ previous, current, color });
+			previous = current;
+		}
+
+		const Vector3 cylinderEnd = top + radial * radius;
+		AddLine({ previous, cylinderEnd, color });
+
+		previous = cylinderEnd;
+
+		//上の丸みの部分を何分割かにして描く
+		for (int ringIndex = 1; ringIndex <= ringCount; ++ringIndex)
+		{
+			const float angle = halfPi * (1.0f - static_cast<float>(ringIndex) / ringCount);
+			const Vector3 current = top + axis * (std::cos(angle) * radius) + radial * (std::sin(angle) * radius);
+			AddLine({ previous, current, color });
+			previous = current;
+		}
+	}
+
+	//ここで円を書く
+	for (int ringIndex = 1; ringIndex < ringCount; ++ringIndex)
+	{
+		const float angle = halfPi * ringIndex / ringCount;
+		const float ringRadius = std::sin(angle) * radius;
+		addRing(bottom - axis * (std::cos(angle) * radius), ringRadius);
+		addRing(top + axis * (std::cos(angle) * radius), ringRadius);
+	}
+
+	addRing(bottom, radius);
+	addRing(top, radius);
+}
+
+void DebugDraw::AddBox(
+	const DirectX::SimpleMath::Vector3& center,
+	const DirectX::SimpleMath::Vector3& size,
+	const DirectX::SimpleMath::Matrix& worldMatrix,
+	const DirectX::SimpleMath::Vector3& color,
+	float duration)
+{
+	if (size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f)
+	{
+		return;
+	}
+
+	const DirectX::SimpleMath::Vector3 halfSize = size * 0.5f;
+
+	DirectX::SimpleMath::Vector3 corners[8] =
+	{
+		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y, -halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y,  halfSize.z),
+		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y,  halfSize.z)
+	};
+
+	for (DirectX::SimpleMath::Vector3& corner : corners)
+	{
+		corner = DirectX::SimpleMath::Vector3::Transform(corner, worldMatrix);
+	}
+
+	constexpr unsigned int edgeIndices[12][2] =
+	{
+		{ 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 },
+		{ 4, 5 }, { 5, 7 }, { 7, 6 }, { 6, 4 },
+		{ 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
+	};
+
+	for (const auto& edge : edgeIndices)
+	{
+		AddLine(
+			{ corners[edge[0]], corners[edge[1]], color },
+			duration);
+	}
+}
+
+void DebugDraw::AddBox(
+	const DirectX::SimpleMath::Vector3& center,
+	const DirectX::SimpleMath::Vector3& size,
+	const DirectX::SimpleMath::Vector3& color,
+	float duration)
+{
+	AddBox(
+		center,
+		size,
+		DirectX::SimpleMath::Matrix::Identity,
+		color,
+		duration);
 }
 
 void DebugDraw::Clear()

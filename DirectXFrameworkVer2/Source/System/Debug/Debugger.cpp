@@ -13,6 +13,8 @@
 #include <numeric>
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
+#include "Renderer.h"
+#include "UI/RectTransform.h"
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -20,11 +22,7 @@ Debugger::Debugger() : isInitialized(false)
 
 Debugger::~Debugger()
 {
-    if (isInitialized) {
-        ImGui_ImplDX11_Shutdown();
-        ImGui_ImplWin32_Shutdown();
-        ImGui::DestroyContext();
-    }
+    Shutdown();
 }
 
 
@@ -55,6 +53,23 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     isInitialized = true;
 }
 
+void Debugger::Shutdown()
+{
+    if (!isInitialized)
+    {
+        return;
+    }
+
+    //DirectXのDeviceとContextが有効なうちにImGui側のGPUリソースを解放する。
+    ImGui_ImplDX11_Shutdown();
+    ImGui_ImplWin32_Shutdown();
+    ImGui::DestroyContext();
+
+    activeWindow = nullptr;
+    selectedObject = nullptr;
+    isInitialized = false;
+}
+
 /**
  * @brief 、ImGuiが入力を受け取る対象のWin32ウィンドウを、別のHWNDへ切り替える
  *
@@ -73,7 +88,7 @@ void Debugger::SetActiveWindow(HWND hWnd)
 }
 
 
-void Debugger::BeginFrame()
+void Debugger::BeginFrame(Renderer* renderer)
 {
     if (!isInitialized)
     {
@@ -111,6 +126,10 @@ void Debugger::BeginFrame()
     ShowPerformanceWindow();    //パフォーマンスを計測
     SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     LightManager::GetInstance().DebugWindow();
+
+    renderer->DrawPostProcessDebugWindow();     //ポストプロセスのデバッグウィンドウ
+
+
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
@@ -416,16 +435,26 @@ void Debugger::ShowInspector()
 
         ImGui::PushID(component.get());
 
-        const bool isTransform = dynamic_cast<Transform*>(component.get()) != nullptr;
+        const bool isSpatialComponent =
+            dynamic_cast<Transform*>(component.get()) != nullptr ||
+            dynamic_cast<RectTransform*>(component.get()) != nullptr;
         bool keepComponent = true;  //そのコンポーネントを残すかどうか、最初は削除されないのでtrue
 
         bool isOpen;
 
-        if (isTransform)
+        // コンポーネントの開閉状態に関係なく、有効・無効をヘッダーのチェックマークで切り替えられるようにする。
+        bool isComponentEnabled = component->GetEnable();
+        if (ImGui::Checkbox("##ComponentEnabled", &isComponentEnabled))
+        {
+            component->SetEnable(isComponentEnabled);
+        }
+        ImGui::SameLine();
+
+        if (isSpatialComponent)
         {
             isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
         }
-        //Transform以外なら閉じるための「×」を表示
+        //Transform系以外なら閉じるための「×」を表示
         else
         {
             isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
@@ -474,7 +503,6 @@ void Debugger::ShowInspector()
 
 void Debugger::ShowCurrentSceneName()
 {
-
     if (!isInitialized)
     {
         return;
@@ -483,31 +511,71 @@ void Debugger::ShowCurrentSceneName()
     // ImGui ウィンドウ
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(20, 10), ImGuiCond_FirstUseEver);
-    ImGui::Begin("ChangeSceneWindow");
+    ImGui::Begin("SceneList");
 
-    static char currentSceneName[20] = "";
-    ImGui::InputText("currentSceneName", currentSceneName, sizeof(currentSceneName));
+    SceneManager& sceneManager = SceneManager::GetInstance();
+    ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
+    ImGui::Separator();
+
     if (ImGui::Button("TestScene"))
     {
-       SceneManager::GetInstance().RequestChangeScene(TEST);
+       sceneManager.RequestChangeScene(TEST);
     }
     else if (ImGui::Button("TestScene2"))
     {
-        SceneManager::GetInstance().RequestChangeScene(TEST2);
+        sceneManager.RequestChangeScene(TEST2);
+
+    }
+    else if (ImGui::Button("Title"))
+    {
+        sceneManager.RequestChangeScene(TITLE);
 
     }
  
     ImGui::End();
 }
 
+//GUI上からゲームオブジェクトを生成する
 void Debugger::GenerateGameObject()
 {
 
     static char genObjName[64] = "";
+    static GameObjectSpace selectedSpace = GameObjectSpace::World;
+
+    if (ImGui::BeginCombo(
+        "Object Type",
+        GameObjectSpaceToString(selectedSpace)))
+    {
+        for (int index = 0;
+            index < static_cast<int>(GameObjectSpace::MAX);
+            ++index)
+        {
+            const GameObjectSpace space =
+                static_cast<GameObjectSpace>(index);
+            const bool isSelected = selectedSpace == space;
+
+            if (ImGui::Selectable(
+                GameObjectSpaceToString(space),
+                isSelected))
+            {
+                selectedSpace = space;
+            }
+
+            if (isSelected)
+            {
+                ImGui::SetItemDefaultFocus();
+            }
+        }
+
+        ImGui::EndCombo();
+    }
+
     ImGui::InputText("createName", genObjName, sizeof(genObjName));
     if (ImGui::Button("Generate"))
     {
-        GameObject::Instantiate(genObjName);
+        GameObject::Instantiate(genObjName, selectedSpace);
+
+        genObjName[0] = '\0';
     }
 }
 

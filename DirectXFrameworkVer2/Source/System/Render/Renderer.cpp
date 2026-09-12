@@ -1,7 +1,14 @@
 ﻿#include "Renderer.h"
 #include "Debugger.h"
 #include <locale.h>
+#include "PostProcess/PostProcess.h"
+#include "System/Render/UI/UIDefine.h"
+#include "TextRenderer.h"
+#include "OutlineRenderer.h"
 using namespace DirectX::SimpleMath;
+
+Renderer::Renderer() = default;
+Renderer::~Renderer() = default;
 
 //Direct3Dのバージョン
 D3D_FEATURE_LEVEL Renderer::m_FeatureLevel = D3D_FEATURE_LEVEL_11_0;
@@ -10,8 +17,6 @@ ID3D11Device* Renderer::m_pDevice{};
 // コンテキスト＝描画関連を司る機能
 ID3D11DeviceContext* Renderer::m_pDeviceContext{};
 // デプスステンシルステート
-ID3D11DepthStencilState* Renderer::m_pDepthStateEnable{};
-ID3D11DepthStencilState* Renderer::m_pDepthStateDisable{};
 
 ID3D11BlendState* Renderer::m_pBlendState[MAX_BLENDSTATE]; // ブレンドステート配列
 ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
@@ -20,7 +25,9 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
+std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
 
+ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
 
 //--------------------------------------------------------------------------------------
 //全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
@@ -34,7 +41,7 @@ HRESULT Renderer::InitDevice()
 		nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
 		nullptr,
-		0,
+		D3D11_CREATE_DEVICE_BGRA_SUPPORT, // Direct2Dとの連携に必要
 		nullptr,
 		0,
 		D3D11_SDK_VERSION,
@@ -95,27 +102,47 @@ HRESULT Renderer::InitDevice()
 	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[3]);
 	if (FAILED(hr)) return hr;
 
+	// ブレンド ステート生成 (乗算済みアルファ用)
+	// Direct2Dは文字のRGBをアルファ値で乗算した状態で出力するため、
+	// RGBへアルファを二重に掛けない合成式を使う。
+	BlendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[BS_PREMULTIPLIED_ALPHA]);
+	if (FAILED(hr)) return hr;
+
+	// 次に別のブレンドステートを作る処理が増えても、従来の既定値を維持する。
+	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+
 	SetBlendState(BS_ALPHABLEND);
 
 	// デプスステンシルステート設定
-	D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
-	depthStencilDesc.DepthEnable = TRUE;							//DepthEnable 深度テストを有効にする設定 深度テスト:描画するピクセルが既に描かれている物体より手前にあるか、奥にあるかを判定
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;	//DepthWriteMask 描画したピクセルの深度値を、深度バッファへ書き込むかを設定 今回は書き込む
-	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
-	depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
+	{
+		//ReadWriteの場合、深度テストを有効にし、描画したピクセルの深度値も書き込む
+		D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
+		depthStencilDesc.DepthEnable = TRUE;							//DepthEnable 深度テストを有効にする設定 深度テスト:描画するピクセルが既に描かれている物体より手前にあるか、奥にあるかを判定
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;	//DepthWriteMask 描画したピクセルの深度値を、深度バッファへ書き込むかを設定 今回は書き込む
+		depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
+		depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
 
-	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateEnable); //深度有効ステート
-	if (FAILED(hr)) return hr;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadWrite)]); 
+		if (FAILED(hr)) return hr;
 
-	// デバッグ表示やUI向け。既存の3D形状に隠されず、
-	// 後続描画の深度判定にも影響を残さない。
-	depthStencilDesc.DepthEnable = TRUE;
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStateDisable); //深度無効ステート
-	if (FAILED(hr)) return hr;
+		//ReadOnlyの場合、深度テストを有効にするが、描画したピクセルの深度値は書き込まない
+		depthStencilDesc.DepthEnable = TRUE;
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadOnly)]); 
+		if (FAILED(hr)) return hr;
 
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);		//
-
+		//Disabledの場合、深度テストを無効にする。
+		// デバッグ表示やUI向け。既存の3D形状に隠されず、後続描画の深度判定にも影響を残さない。
+		depthStencilDesc.DepthEnable = FALSE;
+		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::Disabled)]);
+		if (FAILED(hr)) return hr;
+	}
+	
 	// サンプラーステート設定
 	D3D11_SAMPLER_DESC smpDesc{};
 	smpDesc.Filter = D3D11_FILTER_ANISOTROPIC;
@@ -132,7 +159,24 @@ HRESULT Renderer::InitDevice()
 	m_pDeviceContext->PSSetSamplers(0, 1, &samplerState);
 	samplerState->Release();
 
-	return S_OK;
+	auto outlineRenderer = std::make_unique<OutlineRenderer>();
+	hr = outlineRenderer->Initialize();
+	if (FAILED(hr)) return hr;
+	mOutlineRenderer = std::move(outlineRenderer);
+	return InitTextRendering();
+}
+
+void Renderer::DrawMeshOutline(const std::vector<SUBSET>& subsets, float width, const Color& color)
+{
+	if (mOutlineRenderer)
+	{
+		mOutlineRenderer->Draw(m_pDeviceContext, subsets, width, color);
+	}
+}
+
+HRESULT Renderer::InitTextRendering()
+{
+	return TextRenderer::GetInstance().Initialize(m_pDevice);
 }
 
 //--------------------------------------------------------------------------------------
@@ -203,12 +247,23 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	if (FAILED(hr)) return hr;
 
 	//ライト用定数バッファ作成
-
-
 	if (!CreateConstantBuffer(sizeof(LightConstantBuffer),&m_pLightConstantBuffer))
 	{
 		return E_FAIL;
 	}	
+
+	//UI用定数バッファ作成
+	if (!CreateConstantBuffer(sizeof(UIScreenConstantBuffer), &m_pUIScreenConstantBuffer))
+	{
+		return E_FAIL;
+	}
+
+	//ポストプロセス作成と初期化
+	mPostProcess = std::make_unique<PostProcess>();
+	if (!mPostProcess->Initialize())
+	{
+		return E_FAIL;
+	}
 
 	// Debuggerの初期化
 	#ifdef _DEBUG
@@ -229,7 +284,7 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	HRESULT hr = m_pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&renderTarget);
 	if (FAILED(hr)) return hr;
 
-	if (renderTarget != nullptr)hr = m_pDevice->CreateRenderTargetView(renderTarget, NULL, &m_pRenderTargetView);
+	if (renderTarget != nullptr)hr = m_pDevice->CreateRenderTargetView(renderTarget, NULL, &m_pBackBufferRenderTargetView);
 	renderTarget->Release();
 	if (FAILED(hr))return hr;
 
@@ -262,8 +317,63 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	if (FAILED(hr)) return hr;
 	depthStencile->Release();
 
+	//オフスクリーン作成
+	hr = CreateOffscreenResources(width, height);
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
 	return S_OK;
 
+}
+
+
+/**
+ * @brief ポストプロセス用のオフスクリーン作成
+ *
+ * @param width
+ * @param height
+ * @return 
+ */
+HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
+{
+	D3D11_TEXTURE2D_DESC textureDesc{};
+	textureDesc.Width = width;
+	textureDesc.Height = height;
+	textureDesc.MipLevels = 1;
+	textureDesc.ArraySize = 1;
+	textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	textureDesc.SampleDesc.Count = 1;
+	textureDesc.SampleDesc.Quality = 0;
+	textureDesc.Usage = D3D11_USAGE_DEFAULT;
+	textureDesc.BindFlags =
+		D3D11_BIND_RENDER_TARGET |
+		D3D11_BIND_SHADER_RESOURCE;
+
+	HRESULT hr = m_pDevice->CreateTexture2D(&textureDesc,nullptr,&m_pSceneTexture);
+
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	hr = m_pDevice->CreateRenderTargetView(
+		m_pSceneTexture,
+		nullptr,
+		&m_pSceneRenderTargetView);
+
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	hr = m_pDevice->CreateShaderResourceView(
+		m_pSceneTexture,
+		nullptr,
+		&m_pSceneShaderResourceView);
+
+	return hr;
 }
 
 
@@ -272,15 +382,23 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 //--------------------------------------------------------------------------------------
 void Renderer::UninitWindow()
 {
-
+	//定数バッファの解放
 	SAFE_RELEASE(m_pWorldBuffer);
 	SAFE_RELEASE(m_pViewBuffer);
 	SAFE_RELEASE(m_pProjectionBuffer);
 	SAFE_RELEASE(m_pLightConstantBuffer);
+	SAFE_RELEASE(m_pUIScreenConstantBuffer);
+
+	mPostProcess.reset();
+
+	SAFE_RELEASE(m_pSceneShaderResourceView);
+	SAFE_RELEASE(m_pSceneRenderTargetView);
+	SAFE_RELEASE(m_pSceneTexture);
+
 	SAFE_RELEASE(m_pDepthStencilView);
-	SAFE_RELEASE(m_pRenderTargetView);
+	SAFE_RELEASE(m_pBackBufferRenderTargetView);
 	SAFE_RELEASE(m_pSwapChain);
-	
+
 
 }
 
@@ -289,15 +407,20 @@ void Renderer::UninitWindow()
 //--------------------------------------------------------------------------------------
 void Renderer::UninitDevice()
 {
+	// D3D11デバイスより先に文字描画基盤を解放する。
+	TextRenderer::GetInstance().Shutdown();
 
 	if (m_pDeviceContext)
 	{
 		m_pDeviceContext->ClearState();
 
 	}
+	mOutlineRenderer.reset();
 
-	SAFE_RELEASE(m_pDepthStateEnable);
-	SAFE_RELEASE(m_pDepthStateDisable);
+	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
+	{
+		SAFE_RELEASE(m_pDepthStates[i]);
+	}
 	for (int i = 0; i < MAX_BLENDSTATE; i++)
 	{
 		SAFE_RELEASE(m_pBlendState[i]);
@@ -319,7 +442,7 @@ void Renderer::DrawStart()
 {
 
 	//画面塗りつぶし色
-	float clearColor[4] = { 0.0f,0.0f,1.0f,1.0f };
+	float clearColor[4] = { 0.1f,0.1f,0.1f,1.0f };
 
 	// ビューポート設定
 	D3D11_VIEWPORT viewport{};
@@ -338,11 +461,13 @@ void Renderer::DrawStart()
 	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
 
 	//描画先のキャンパスと使用する深度バッファを指定する
-	m_pDeviceContext->OMSetRenderTargets(1, &m_pRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
+	m_pDeviceContext->OMSetRenderTargets(1, &m_pSceneRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
 	// 3D描画の前後関係を深度バッファで判定する
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStateEnable, 0);
+	SetDepthState(DepthState::ReadWrite);
+
+
 	//描画先キャンパスを塗りつぶし
-	m_pDeviceContext->ClearRenderTargetView(m_pRenderTargetView, clearColor);
+	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
 	m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH,1.0f,0);
 
@@ -359,19 +484,18 @@ void Renderer::DrawEnd()
 
 //=============================================================================
 // 深度書き込みの切り替え
-// Enable=true  : 深度テスト有効、深度バッファへ書き込む
-// Enable=false : 深度テスト無効、深度バッファへも書き込まない
+
 //=============================================================================
-void Renderer::SetDepthEnable(bool Enable)
+void Renderer::SetDepthState(DepthState state)
 {
 	if (!m_pDeviceContext)
 	{
 		return;
 	}
 
-	m_pDeviceContext->OMSetDepthStencilState(
-		Enable ? m_pDepthStateEnable : m_pDepthStateDisable,
-		0);
+	const int index = static_cast<int>(state);
+
+	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStates[index],0);
 }
 
 //--------------------------------------------------------------------------------------
@@ -379,28 +503,36 @@ void Renderer::SetDepthEnable(bool Enable)
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName)
 {
-	void* ShaderObject;		//バイト列なのでvoid
-	int ShaderObjectSize;
+	void* ShaderObject = nullptr;		//バイト列なのでvoid
+	int ShaderObjectSize = 0;
 
 	//ファイルの拡張子に合わせてコンパイル
 	HRESULT hr = CompileShader(szFileName,"main","vs_5_0",&ShaderObject,&ShaderObjectSize);
-	if (FAILED(hr)) return E_FAIL;
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(ShaderObject));
+	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点シェーダーを作成
 	hr = m_pDevice->CreateVertexShader(ShaderObject, ShaderObjectSize, NULL, ppVertexShader);
+	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点レイアウトを作成
-	m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
-	return S_OK;
+	hr = m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
+	if (FAILED(hr))
+	{
+		(*ppVertexShader)->Release();
+		*ppVertexShader = nullptr;
+	}
+	return hr;
 }
 
 HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const char* szFileName)
 {
-	void* shaderObject;
-	int shaderObjectSize;
+	void* shaderObject = nullptr;
+	int shaderObjectSize = 0;
 
 	//ファイルの拡張子に合わせてコンパイル
 	HRESULT hr = CompileShader(szFileName, "main", "ps_5_0", &shaderObject, &shaderObjectSize);
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(shaderObject));
 	if (FAILED(hr)) return hr;
 
 	//ピクセルシェーダーを作成
@@ -595,28 +727,6 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 	return true;
 }
 
-//CPU書き込み可能なコンスタントバッファを作成
-bool Renderer::CreateConstantBufferWrite(unsigned int bytesize, ID3D11Buffer** pConstantBuffer)
-{
-	//コンスタントバッファ生成
-	D3D11_BUFFER_DESC bd;
-
-	ZeroMemory(&bd, sizeof(bd));
-	bd.Usage = D3D11_USAGE_DEFAULT;				//バッファ使用方法
-	bd.ByteWidth = bytesize;					//バッファの大きさ
-	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;	//コンスタントバッファ
-	bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;	//CPUアクセス不要
-
-	HRESULT hr = m_pDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
-
-	if (FAILED(hr))
-	{
-		MessageBox(nullptr, "CreateBuffer(constant buffer) error", "Error", MB_OK);
-		return false;
-	}
-	return true;
-}
-
 //--------------------------------------------------------------------------------------
 // ワールド行列を設定
 //--------------------------------------------------------------------------------------
@@ -670,4 +780,76 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 		1,
 		&m_pLightConstantBuffer
 	);
+}
+
+
+void Renderer::ApplyPostProcess()
+{
+	// バックバッファへ切り替える
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		nullptr);
+
+	SetDepthState(DepthState::Disabled);
+	SetBlendState(BS_NONE);
+
+	// PostProcessのShader、頂点バッファを設定して描画
+	mPostProcess->Draw(m_pSceneShaderResourceView);
+}
+
+void Renderer::DrawPostProcessDebugWindow()
+{
+	if (mPostProcess)
+	{
+		mPostProcess->DebugWindow();
+	}
+}
+
+/**
+ * @brief デバッグ描画用に描画先を戻す
+ *
+ */
+void Renderer::BeginOverlayPass()
+{
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		m_pDepthStencilView);
+
+	SetDepthState(DepthState::ReadOnly);
+	SetBlendState(BS_ALPHABLEND);
+}
+
+/**
+ * @brief デバッグ描画用に描画先を戻す
+ *
+ */
+void Renderer::BeginUIPass()
+{
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		nullptr);
+
+	SetDepthState(DepthState::Disabled);
+	SetBlendState(BS_ALPHABLEND);
+
+
+	//現在のウィンドウサイズをGPUへ送る
+	UIScreenConstantBuffer screenBuffer{};
+	screenBuffer.screenWidth = static_cast<float>(width);
+	screenBuffer.screenHeight = static_cast<float>(height);
+
+	//定数バッファの中身を更新
+	m_pDeviceContext->UpdateSubresource(
+		m_pUIScreenConstantBuffer,
+		0,
+		nullptr,
+		&screenBuffer,
+		0,
+		0);
+
+	//UI用定数バッファをVSにセット
+	m_pDeviceContext->VSSetConstantBuffers(0,1,&m_pUIScreenConstantBuffer);
 }

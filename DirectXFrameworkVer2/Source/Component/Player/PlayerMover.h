@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
 #include "SoundTypes.h"
+#include "GameObjectReference.h"
+#include "CapsuleCollider.h"
 class Transform;
 /**
 	* @brief  プレイヤーの移動を扱うクラス
@@ -9,9 +11,18 @@ class PlayerMover : public Component
 {
 	enum class PlayerMoveState
 	{
+		NONE,		//移動できない
 		WALK,
 		DASH,
 		SQUAT_WALK,
+	};
+
+	enum class SquatState
+	{
+		SQUATTING,		//しゃがみ
+		UPTRANSITION,	//立ち上がり中
+		DOWNTRANSITON,	//しゃがみこみ中
+		STANDING,		//立ち状態
 	};
 
 public :
@@ -23,8 +34,8 @@ public :
 	void UpdateMove(float deltaTime);			//移動を更新
 	void UpdateFootStepSE(float deltaTime);		//足音を鳴らす
 	void RequestSquat();
-	void UpdateSquat(float deltaTime);
-	void DebugPlaySameSE();
+	void UpdateSquat(float deltaTime);	
+	void ApplyHeight();
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
@@ -32,13 +43,35 @@ public :
 
 private:
 	Transform* transform = nullptr;
+	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
-
+	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
+	CapsuleCollider* mCapsuleCollider = nullptr;
 	//移動
 	float currentMoveSpeed = 3.0f;
 	float walkMoveSpeed = 3.0f;
 	float dashMoveSpeed = 6.0f;
 	float squatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
+
+	//しゃがみ関連
+	float baseCameraPosY = 0.0f;		//カメラの基準の高さ
+	float squatElapsedTime = 0.0f;		//しゃがみの経過時間
+	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
+	float standingHeight = 10.0f;		//立っている高さ
+	float squatHeight = 2.0f;			//しゃがみ時の高さ
+	float currentHeight = 10.0f;		//現在の高さ
+
+	float startSquatHeight = 10.0f;		//遷移前の高さ
+	float finishSquatHeight = 10.0f;	//目指す遷移後の高さ
+	SquatState currentSquatState = SquatState::STANDING;	//初期は立ち
+
+	//コライダー関連
+	float standingCollisionHeight = 10.0f;	//立ち状態のコライダーの高さ
+	float squattingCollisionHeight = 2.0f;	//座り状態のコライダーの高さ
+	float startSquatCollisionHeight = 10.0f;		//遷移前のコライダー高さ
+	float finishSquatCollisionHeight = 10.0f;	//目指す遷移後のコライダー高さ
+	float currentCollisionHeight = 0.0f;	//現状のコライダーの高さ
+
 
 	//足音関係
 	float currentFootstepInterval = 3.0f;
@@ -49,17 +82,9 @@ private:
 	float mFootstepTimer = 0.0f;		//計測用
 	SE_LABEL currentSeLabel = SE_LABEL::WALK;
 
-	//しゃがみ
-	bool isSquat = false;				//しゃがみ状態フラグ
-	bool isTransitionSquating = false;	//しゃがみ遷移中フラグ
-	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
-	float squatDownHeight = 4.0f;		//しゃがみで下に下がる高さ
-	float squatElapsedTime = 0.0f;		//しゃがみにかかっている時間計測用
-	float squatStartHeight = 0.0f;		//しゃがみする前の高さ
-	float squatTargetHeight = 0.0f;		//しゃがみ後の目標の高さ
-
-
-	void EmitFootstep(float deltaTime);
+	
+	
+	
 };
 
 

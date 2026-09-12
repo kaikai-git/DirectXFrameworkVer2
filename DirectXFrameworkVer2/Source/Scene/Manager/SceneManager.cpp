@@ -1,6 +1,21 @@
 ﻿#include "SceneManager.h"
 #include "TestScene.h"
 #include "TestScene2.h"
+#include "TitleScene.h"
+const char* SceneNameToString(SCENE_NAME sceneName)
+{
+    switch (sceneName)
+    {
+    case TITLE:
+        return "Title";
+    case TEST:
+        return "TestScene";
+    case TEST2:
+        return "TestScene2";
+    default:
+        return "Unknown";
+    }
+}
 
 SceneManager::SceneManager()
 {
@@ -8,6 +23,15 @@ SceneManager::SceneManager()
 }
 SceneManager::~SceneManager()
 {
+}
+
+void SceneManager::Shutdown()
+{
+    //LightComponentやEnemyHearingのデストラクタが各管理システムへ
+    //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
+    currentSceneObj.reset();
+    windowManagers.clear();
+    hasPendingSceneChange = false;
 }
 
 /**
@@ -74,6 +98,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
 
     case TEST2:
         return std::make_unique<TestScene2>();
+
+    case TITLE:
+        return std::make_unique<TitleScene>();
 
     default:
         return nullptr;

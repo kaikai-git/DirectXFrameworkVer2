@@ -517,7 +517,7 @@ void SkeletalMesh::EvaluateNodeMatrices(
 void SkeletalMesh::BuildSkinnedVertices(
 	const AnimationClip* clip,
 	float timeSeconds,
-	std::vector<VERTEX_3D>& output
+	std::vector<Vertex3D>& output
 ) const
 {
 	double animationTime = 0.0;
@@ -547,7 +547,7 @@ void SkeletalMesh::BuildSkinnedVertices(
 	for (size_t vertexIndex = 0; vertexIndex < mSkinnedVertices.size(); ++vertexIndex)
 	{
 		const SkinnedVertex& source = mSkinnedVertices[vertexIndex];
-		VERTEX_3D vertex = source.bindVertex;
+		Vertex3D vertex = source.bindVertex;
 		Vector3 position = Vector3::Zero;
 		Vector3 normal = Vector3::Zero;
 

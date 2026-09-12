@@ -66,12 +66,12 @@ void Editor::Draw()
             w->GetTargetCamera()->SetCamera(&renderer);
         }
 
-        Debugger::GetInstance().BeginFrame();
+        Debugger::GetInstance().BeginFrame(&renderer);
 
         //描画処理
         if (auto* scene = SceneManager::GetInstance().GetCurrentScene())
         {
-            scene->Draw(&renderer);
+            scene->DrawWorld(&renderer);
         }
 
         Debugger::GetInstance().EndFrame();

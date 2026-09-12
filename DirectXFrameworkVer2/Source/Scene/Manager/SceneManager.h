@@ -3,9 +3,14 @@
 #include "Scene.h"
 enum SCENE_NAME
 {
+	TITLE,
 	TEST,
 	TEST2,
 };
+
+//シーン識別子をデバッグ表示用の名前へ変換する
+const char* SceneNameToString(SCENE_NAME sceneName);
+
 class SceneManager
 {
 private:
@@ -32,9 +37,11 @@ public:
 
 	void RequestChangeScene(const SCENE_NAME& newScene);	//シーン遷移を予約する
 	void ApplyPendingSceneChange();							//フレームの最後に予約したシーンに遷移する
+	void Shutdown();										//終了前に現在のシーンを明示的に破棄する
 
 
 	Scene* GetCurrentScene();	//現在のシーンを取得
+	SCENE_NAME GetCurrentSceneName() const { return currentScene; }	//現在のシーン識別子を取得
 	void SetWindowManager(std::vector<WindowManager*> _windowManagers) { windowManagers = _windowManagers; }
 };
 

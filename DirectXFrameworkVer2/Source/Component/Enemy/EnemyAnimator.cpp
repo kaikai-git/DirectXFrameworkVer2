@@ -40,6 +40,10 @@ void EnemyAnimator::UpdateAnimation()
 	{
 		desiredAnimationKey = mRunAnimationKey;
 	}
+	else if (state == EnemyStateType::ATTACK)
+	{
+		desiredAnimationKey = mAttackAnimationKey;
+	}
 	else if (state == EnemyStateType::PATROL || state == EnemyStateType::INVESTIGATE || state == EnemyStateType::SEARCH)
 	{
 		desiredAnimationKey = mEnemyMover && mEnemyMover->HasPath() ? mWalkAnimationKey : mIdleAnimationKey;
@@ -60,6 +64,7 @@ void EnemyAnimator::DebugComponent()
 	ImGui::Text("Idle Animation: %s", mIdleAnimationKey.c_str());
 	ImGui::Text("Walk Animation: %s", mWalkAnimationKey.c_str());
 	ImGui::Text("Run Animation: %s", mRunAnimationKey.c_str());
+	ImGui::Text("Attack Animation: %s", mAttackAnimationKey.c_str());
 	ImGui::Text("Current Animation: %s", mCurrentAnimationKey.empty() ? "None" : mCurrentAnimationKey.c_str());
 }
 
@@ -68,6 +73,7 @@ void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
 	mIdleAnimationKey = compJson.value("IdleAnimation", mIdleAnimationKey);
 	mWalkAnimationKey = compJson.value("WalkAnimation", mWalkAnimationKey);
 	mRunAnimationKey = compJson.value("RunAnimation", mRunAnimationKey);
+	mAttackAnimationKey = compJson.value("AttackAnimation", mAttackAnimationKey);
 }
 
 nlohmann::json EnemyAnimator::SaveComponent()
@@ -77,5 +83,6 @@ nlohmann::json EnemyAnimator::SaveComponent()
 	compJson["IdleAnimation"] = mIdleAnimationKey;
 	compJson["WalkAnimation"] = mWalkAnimationKey;
 	compJson["RunAnimation"] = mRunAnimationKey;
+	compJson["AttackAnimation"] = mAttackAnimationKey;
 	return compJson;
 }

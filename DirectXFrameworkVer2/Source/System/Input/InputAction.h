@@ -3,7 +3,6 @@
 #include "Mapping.h"
 #include <variant>
 
-
 class InputAction
 {
 private:

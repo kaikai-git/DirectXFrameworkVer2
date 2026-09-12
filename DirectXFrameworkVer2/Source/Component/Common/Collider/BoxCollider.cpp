@@ -2,6 +2,10 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include "Debugger.h"
+#include "DebugDraw.h"
+#include <algorithm>
+#include <cmath>
+
 
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
@@ -12,127 +16,157 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 void BoxCollider::Start()
 {
-    //デバッグ用メッシュの作成
-    Transform* transform = mOwner->GetComponent<Transform>();
-
-    Vector3 pos = transform->GetLocalPosition();
-
-    Vector3 half = GetSize() / 2;   //当たり判定各軸の半径
-
-    Vector3 frontTopLeft = Vector3(-half.x, half.y, -half.z);
-    Vector3 frontTopRight = Vector3(half.x, half.y, -half.z);
-    Vector3 frontBottomLeft = Vector3(-half.x, -half.y, -half.z);
-    Vector3 frontBottomRight = Vector3(half.x, -half.y, -half.z);
-
-    Vector3 backTopLeft = Vector3(-half.x, half.y, half.z);
-    Vector3 backTopRight = Vector3(half.x, half.y, half.z);
-    Vector3 backBottomLeft = Vector3(-half.x, -half.y, half.z);
-    Vector3 backBottomRight = Vector3(half.x, -half.y, half.z);
-
-
-
-    vertices.resize(8);
-
-    // 上面(+y)
-    vertices[0].position = frontTopLeft;
-    vertices[1].position = frontTopRight;
-    vertices[2].position = frontBottomLeft;
-    vertices[3].position = frontBottomRight;
-
-    // 下面(-y)
-    vertices[4].position = backTopLeft;
-    vertices[5].position = backTopRight;
-    vertices[6].position = backBottomLeft;
-    vertices[7].position = backBottomRight;
-
-    //緑色
-    vertices[0].color = Color(0, 1, 0, 1);
-    vertices[1].color = Color(0, 1, 0, 1);
-    vertices[2].color = Color(0, 1, 0, 1);
-    vertices[3].color = Color(0, 1, 0, 1);
-    vertices[4].color = Color(0, 1, 0, 1);
-    vertices[5].color = Color(0, 1, 0, 1);
-    vertices[6].color = Color(0, 1, 0, 1);
-    vertices[7].color = Color(0, 1, 0, 1);
-
-    // 頂点バッファ生成
-    vertexBuffer.Create(vertices);
-
-    // インデックデータ
-    indices.resize(24);
-
-    indices =
-    {
-        // --- 前面 ---
-        0, 1,
-        1, 3,
-        3, 2,
-        2, 0,
-
-        // --- 背面 ---
-        4, 5,
-        5, 7,
-        7, 6,
-        6, 4,
-
-        // --- 前後をつなぐ ---
-        0, 4,
-        1, 5,
-        2, 6,
-        3, 7
-    };
-
-    // インデックスバッファ生成
-    indexBuffer.Create(indices);
-
-    // シェーダオブジェクト生成
-    shader.Create("Shader/VertexShader.hlsl", "Shader/PixelShader.hlsl", InputElementType::MODEL);
-
 }
 
 void BoxCollider::Update(float deltaTime)
 {
 }
 
-void BoxCollider::Draw(Renderer* renderer)
+void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!isDrawDebug) return;
-    if (!isEnabled)return;
-    if (!Debugger::GetInstance().isDebug)return;
+    if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug)
+    {
+        return;
+    }
 
-    // Transform コンポーネントを取得
-    Transform* transform = mOwner->GetComponent<Transform>();
+    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+    if (!transform)
+    {
+        return;
+    }
 
-    // SRT情報作成
-    Matrix world = transform->GetWolrdMatrix();
-
-
-    //Renderer::SetWireframe(true);
-    renderer->SetWorldMatrix(&world); // GPUにセット
-
-    // 描画の処理
-    ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
-
-    // トポロジーをセット（プリミティブタイプ）
-    devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-    shader.SetGPU();
-    vertexBuffer.SetGPU();
-    indexBuffer.SetGPU();
-
-    devicecontext->DrawIndexed(
-        (UINT)indices.size(),	// 描画するインデックス数
-        0,					// 最初のインデックスバッファの位置
-        0);
-    //Renderer::SetWireframe(false);
+    DebugDraw::AddBox(
+        center,
+        size,
+        transform->GetWolrdMatrix(),
+        Vector3(0.0f, 1.0f, 0.0f));
 }
+
+bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
+{
+    outDistance = 0.0f;
+
+    if (!mOwner || ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+    {
+        return false;
+    }
+
+    Transform* transform = mOwner->GetComponent<Transform>();
+    if (!transform)
+    {
+        return false;
+    }
+
+    const Matrix& world = transform->GetWorldMatrix();
+    if (std::fabs(world.Determinant()) <= 0.000001f)
+    {
+        return false;
+    }
+
+    Vector3 worldDirection = ray.direction;
+    worldDirection.Normalize();
+
+    // レイの始点と終点をBoxのローカル空間へ変換する。
+    // これにより、Transformで回転・拡縮されたBoxも見た目どおりに判定できる。
+    const Matrix inverseWorld = world.Invert();
+    const Vector3 localRayOrigin = Vector3::Transform(ray.origin, inverseWorld);
+    const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
+    const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
+    const Vector3 localRayDirection = localRayEnd - localRayOrigin;
+
+    const Vector3 localHalf(
+        std::fabs(size.x) * 0.5f,
+        std::fabs(size.y) * 0.5f,
+        std::fabs(size.z) * 0.5f);
+    const Vector3 localMin = center - localHalf;
+    const Vector3 localMax = center + localHalf;
+
+    // tはレイ全体を0～1で表し、0が始点、1が指定距離の終点となる。
+    float tMin = 0.0f;
+    float tMax = 1.0f;
+
+    //レイとAABBの各方向のスラブが交差する区間を求める処理 短絡評価でXがfalseならそれ以降の処理はしない
+    const bool intersects =
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.x,
+            localRayDirection.x,
+            localMin.x,
+            localMax.x,
+            tMin,
+            tMax
+        ) &&
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.y,
+            localRayDirection.y,
+            localMin.y,
+            localMax.y,
+            tMin,
+            tMax
+        ) &&
+        UpdateRayAABBIntersectionInterval
+        (
+            localRayOrigin.z,
+            localRayDirection.z,
+            localMin.z,
+            localMax.z,
+            tMin,
+            tMax
+        );
+
+    if (!intersects)
+    {
+        return false;
+    }
+
+    outDistance = ray.distance * tMin;
+    return true;
+}
+
+
+bool BoxCollider::UpdateRayAABBIntersectionInterval(
+    float rayOrigin,
+    float rayDirection,
+    float slabMin,
+    float slabMax,
+    float& tMin,
+    float& tMax)
+{
+
+    // レイがこの軸方向へ進んでいる場合
+    if (std::fabs(rayDirection) > 0.000001f)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
+    {
+        // // スラブの最小面・最大面に到達するtを求める
+        float tx1 = (slabMin - rayOrigin) / rayDirection;
+        float tx2 = (slabMax - rayOrigin) / rayDirection;
+
+        const float tEnter = (std::min)(tx1, tx2);
+        const float tExit = (std::max)(tx1, tx2);
+
+        // X・Y・Zすべてに共通する区間変数へ更新
+        tMin = (std::max)(tMin, tEnter);
+        tMax = (std::min)(tMax, tExit);
+
+        // 共通区間が残っていれば交差可能
+        return tMin <= tMax;
+    }
+
+    // レイがこの軸に平行な場合、
+    // 開始位置がスラブ内ならこの軸では問題ない
+    else
+    {
+        // レイがX軸に平行 → origin.x が min/max の間に無い場合は外れ
+        return (rayOrigin >= slabMin && rayOrigin <= slabMax);
+    }
+}
+
 
 void BoxCollider::SetSize(float x, float y, float z)
 {
-    size.x = x;
-    size.y = y;
-    size.z = z;
-    UpdateVertexData();
+    size.x = std::fabs(x);
+    size.y = std::fabs(y);
+    size.z = std::fabs(z);
 }
 
 void BoxCollider::SetCenter(float x, float y, float z)
@@ -140,31 +174,24 @@ void BoxCollider::SetCenter(float x, float y, float z)
     center.x = x;
     center.y = y;
     center.z = z;
-    UpdateVertexData();
 }
 
-/// <summary>
-/// デバッグ用メッシュの頂点の更新（センターやサイズを変えたとき用）
-/// </summary>
-void BoxCollider::UpdateVertexData()
+DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
 {
-    Transform* transform = mOwner->GetComponent<Transform>();
-    Vector3 half = GetSize() / 2;//当たり判定各軸の半径
-    Vector3 center = GetCenter();
+    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+    return GetWorldBox(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+}
 
-    vertices.resize(8);
-
-    // ローカル空間で生成する（pos を使わない）
-    vertices[0].position = Vector3(center.x - half.x, center.y + half.y, center.z - half.z);  //左上奥
-    vertices[1].position = Vector3(center.x + half.x, center.y + half.y, center.z - half.z);  //右上奥
-    vertices[2].position = Vector3(center.x - half.x, center.y - half.y, center.z - half.z);  //左下奥
-    vertices[3].position = Vector3(center.x + half.x, center.y - half.y, center.z - half.z);  //右下奥
-    vertices[4].position = Vector3(center.x - half.x, center.y + half.y, center.z + half.z);  //左上手前
-    vertices[5].position = Vector3(center.x + half.x, center.y + half.y, center.z + half.z);  //右上手前
-    vertices[6].position = Vector3(center.x - half.x, center.y - half.y, center.z + half.z);  //左下手前
-    vertices[7].position = Vector3(center.x + half.x, center.y - half.y, center.z + half.z);  //右下手前
-
-    vertexBuffer.Create(vertices);
+DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
+{
+    const Vector3 halfSize = size * 0.5f;
+    DirectX::BoundingOrientedBox localBox(
+        DirectX::XMFLOAT3(center.x, center.y, center.z),
+        DirectX::XMFLOAT3(std::fabs(halfSize.x), std::fabs(halfSize.y), std::fabs(halfSize.z)),
+        DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
+    DirectX::BoundingOrientedBox worldBox;
+    localBox.Transform(worldBox, world);
+    return worldBox;
 }
 
 /// <summary>
@@ -210,13 +237,16 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
  */
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
+	Collider::LoadComponent(compJson);
+
     //コライダーサイズ
     if (compJson.contains("Size"))
     {
         auto& sizeJson = compJson["Size"];
-        size.x = sizeJson.value("x", 1.0f);
-        size.y = sizeJson.value("y", 1.0f);
-        size.z = sizeJson.value("z", 1.0f);
+        SetSize(
+            sizeJson.value("x", 1.0f),
+            sizeJson.value("y", 1.0f),
+            sizeJson.value("z", 1.0f));
     }
     //コライダーセンター
     if (compJson.contains("Center"))
@@ -227,29 +257,19 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
         center.z = centerJson.value("z", 0.0f);
     }
 
-    //コライダーの描画
-    if (compJson.contains("DrawCollider"))
-    {
-        this->SetDrawCollider(compJson["DrawCollider"].get<bool>());
-    }
 }
 
 
 
 nlohmann::json BoxCollider::SaveComponent()
 {
-    nlohmann::json compJson;
-    compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
+    nlohmann::json compJson = Collider::SaveComponent();
 
     // コライダーのサイズ
     compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
 
     // コライダーのセンターオフセット
     compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
-
-    // コライダーを描画するか
-    compJson["DrawCollider"] = this->GetDrawCollider();
-
 
     return compJson;
 }
