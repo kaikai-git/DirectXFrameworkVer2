@@ -21,6 +21,7 @@ public:
 	void Start()override;
 	void Update(float deltaTime)override;
 	void DrawDebug(Renderer* renderer)override;
+	ColliderShape GetShape() const override { return ColliderShape::Box; }
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;
 
 	void SetSize(float x, float y, float z);

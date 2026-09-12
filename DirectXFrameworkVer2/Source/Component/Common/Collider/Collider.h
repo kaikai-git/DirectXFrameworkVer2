@@ -20,12 +20,14 @@ public:
 	enum class ColliderShape
 	{
 		Box,
+		Capsule,
 		Sphere,
 		Mesh
 	};
 	void Start()override;
 	void Update(float deltaTime)override;
 	void Draw(Renderer* renderer)override;
+	virtual ColliderShape GetShape() const = 0;
 	virtual bool Raycast(const Physics::Ray& ray, float& outDistance) const = 0;	//各コライダーのレイとの判定
 	bool GetDrawCollider()const { return isDrawDebug; }
 	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }

@@ -83,6 +83,7 @@ public:
      * @param outDistance レイ開始位置から最初の交点までの距離
      * @return レイがカプセルと交差した場合はtrue
      */
+    ColliderShape GetShape() const override { return ColliderShape::Capsule; }
     bool Raycast(const Physics::Ray& ray, float& outDistance) const override;
 
     /** @brief デバッグ表示が有効な場合にワールド空間のカプセルを描画する */
