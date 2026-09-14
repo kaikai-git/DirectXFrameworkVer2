@@ -1,0 +1,290 @@
+[
+  {
+    "a": "GEO_DoorFrame_StudyBedroom_v04",
+    "b": "GEO_Wall_063_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_065_v04",
+    "b": "GEO_DoorFrame_StudyBedroom_Part002_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_LivingWest_v04",
+    "b": "GEO_Wall_048_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_050_v04",
+    "b": "GEO_DoorFrame_LivingWest_Part002_v04",
+    "gap_m": 0.0010771751403808594,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_BedroomHall_v04",
+    "b": "GEO_Wall_068_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_DiningNorthWest_v04",
+    "b": "GEO_Wall_090_v04",
+    "gap_m": 0.0010771751403808594,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_070_v04",
+    "b": "GEO_DoorFrame_BedroomHall_Part002_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_092_v04",
+    "b": "GEO_DoorFrame_DiningNorthWest_Part002_v04",
+    "gap_m": 0.0010771751403808594,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_DiningSouth_v04",
+    "b": "GEO_Wall_020_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_DiningNorthEast_v04",
+    "b": "GEO_Wall_092_v04",
+    "gap_m": 0.0010770559310913086,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_EntryHall_v04",
+    "b": "GEO_Wall_005_v04",
+    "gap_m": 0.0010769963264465332,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_Front_v04",
+    "b": "GEO_Wall_016_v04",
+    "gap_m": 0.0010769963264465332,
+    "area_m2": 0.4968000025868413
+  },
+  {
+    "a": "GEO_Wall_022_v04",
+    "b": "GEO_DoorFrame_DiningSouth_Part002_v04",
+    "gap_m": 0.0010769367218017578,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_094_v04",
+    "b": "GEO_DoorFrame_DiningNorthEast_Part002_v04",
+    "gap_m": 0.0010769367218017578,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_018_v04",
+    "b": "GEO_DoorFrame_Front_Part002_v04",
+    "gap_m": 0.0010772347450256348,
+    "area_m2": 0.4968000025868413
+  },
+  {
+    "a": "GEO_Wall_007_v04",
+    "b": "GEO_DoorFrame_EntryHall_Part002_v04",
+    "gap_m": 0.00107651948928833,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_BathroomHall_v04",
+    "b": "GEO_Wall_072_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_KitchenNorth_v04",
+    "b": "GEO_Wall_095_v04",
+    "gap_m": 0.0010769367218017578,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_074_v04",
+    "b": "GEO_DoorFrame_BathroomHall_Part002_v04",
+    "gap_m": 0.0010769367218017578,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_097_v04",
+    "b": "GEO_DoorFrame_KitchenNorth_Part002_v04",
+    "gap_m": 0.0010764598846435547,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_LaundryHall_v04",
+    "b": "GEO_Wall_075_v04",
+    "gap_m": 0.0010771751403808594,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_077_v04",
+    "b": "GEO_DoorFrame_LaundryHall_Part002_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_BackNorth_v04",
+    "b": "GEO_Wall_078_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_ServiceHall_v04",
+    "b": "GEO_Wall_030_v04",
+    "gap_m": 0.0010786056518554688,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_080_v04",
+    "b": "GEO_DoorFrame_BackNorth_Part002_v04",
+    "gap_m": 0.00107574462890625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_032_v04",
+    "b": "GEO_DoorFrame_ServiceHall_Part002_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_LivingHall_Part002_v04",
+    "b": "GEO_Wall_044_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_ToiletCloset_Part002_v04",
+    "b": "GEO_Wall_159_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_ToiletWest_Part002_v04",
+    "b": "GEO_Wall_036_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_041_v04",
+    "b": "GEO_DoorFrame_LivingHall_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_157_v04",
+    "b": "GEO_DoorFrame_ToiletCloset_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_034_v04",
+    "b": "GEO_DoorFrame_ToiletWest_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_BreakerWest_Part002_v04",
+    "b": "GEO_Wall_106_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_StudyWest_Part002_v04",
+    "b": "GEO_Wall_086_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_104_v04",
+    "b": "GEO_DoorFrame_BreakerWest_v04",
+    "gap_m": 0.0010766983032226562,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_084_v04",
+    "b": "GEO_DoorFrame_StudyWest_v04",
+    "gap_m": 0.00107574462890625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_KitchenEast_Part002_v04",
+    "b": "GEO_Wall_028_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_026_v04",
+    "b": "GEO_DoorFrame_KitchenEast_v04",
+    "gap_m": 0.00107574462890625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_StorageWest_Part002_v04",
+    "b": "GEO_Wall_102_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_WestNorth_Part002_v04",
+    "b": "GEO_Wall_039_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_100_v04",
+    "b": "GEO_DoorFrame_StorageWest_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_037_v04",
+    "b": "GEO_DoorFrame_WestNorth_v04",
+    "gap_m": 0.001079559326171875,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_LaundryBack_Part002_v04",
+    "b": "GEO_Wall_140_v04",
+    "gap_m": 0.001079559326171875,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_BedroomCloset_Part002_v04",
+    "b": "GEO_Wall_120_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_138_v04",
+    "b": "GEO_DoorFrame_LaundryBack_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_DoorFrame_Rear_Part002_v04",
+    "b": "GEO_Wall_143_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_118_v04",
+    "b": "GEO_DoorFrame_BedroomCloset_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  },
+  {
+    "a": "GEO_Wall_141_v04",
+    "b": "GEO_DoorFrame_Rear_v04",
+    "gap_m": 0.0010776519775390625,
+    "area_m2": 0.49679907722475036
+  }
+]
