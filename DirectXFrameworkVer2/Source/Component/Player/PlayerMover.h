@@ -50,6 +50,12 @@ public :
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 private:
+	/**
+	 * @brief しゃがみ姿勢から立ち姿勢へ頭部を広げる空間が空いているか確認する
+	 * @return 立ち上がりを妨げる接触がない場合はtrue
+	 */
+	bool HasStandingClearance() const;
+
 	Transform* transform = nullptr;
 	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;

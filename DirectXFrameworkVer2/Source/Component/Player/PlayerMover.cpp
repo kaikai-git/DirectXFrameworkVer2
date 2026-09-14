@@ -214,8 +214,7 @@ void PlayerMover::UpdateMoveState()
 }
 
 /**
- * @brief しゃがみオンオフ
- *
+ * @brief 頭上の空間を確認し、入力に応じてしゃがみ姿勢の切り替えを開始する
  */
 void PlayerMover::RequestSquat()
 {
@@ -225,6 +224,11 @@ void PlayerMover::RequestSquat()
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
     if (InputAction::Triggered(SQUAT))
     {
+        // 立てない場合は遷移も効果音も開始せず、カメラと衝突形状をしゃがみ姿勢に保つ。
+        if (currentSquatState == SquatState::SQUATTING && !HasStandingClearance())
+        {
+            return;
+        }
 
         //音の設定
         SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
@@ -264,7 +268,7 @@ void PlayerMover::RequestSquat()
 }
 
 /**
- * @brief しゃがみ遷移中の高さとカメラ位置を更新する
+ * @brief 足元を動かさず、頭上の障害物を考慮してしゃがみ遷移中の高さを更新する
  *
  * @param deltaTime 前フレームからの経過時間
  */
@@ -272,6 +276,18 @@ void PlayerMover::UpdateSquat(float deltaTime)
 {
     //立ちかしゃがみ状態なら処理しない
     if (currentSquatState == SquatState::STANDING || currentSquatState == SquatState::SQUATTING)return;
+
+  
+    //しゃがみ状態から立ち上がっている途中で頭上に障害物が見つかったら、立ち上がるのを中断して再びしゃがみに戻す
+    if (currentSquatState == SquatState::UPTRANSITION && !HasStandingClearance())
+    {
+        currentSquatState = SquatState::DOWNTRANSITON;
+        squatElapsedTime = 0.0f;
+        startSquatHeight = currentHeight;
+        finishSquatHeight = squatHeight;
+        startSquatCollisionHeight = currentCollisionHeight;
+        finishSquatCollisionHeight = squattingCollisionHeight;
+    }
   
     squatElapsedTime += deltaTime;
 
@@ -304,6 +320,43 @@ void PlayerMover::UpdateSquat(float deltaTime)
             }
         }
     }
+}
+
+/**
+ * @brief 頭部の移動範囲だけを調べ、接地した床を立ち上がりの障害物と誤認しないようにする
+ * @return 頭部を立ち姿勢まで広げられる場合はtrue
+ */
+bool PlayerMover::HasStandingClearance() const
+{
+    if (!transform || !mCapsuleCollider || !mCapsuleCollider->GetEnable())
+    {
+        return true;
+    }
+
+    // CapsuleColliderと同じ最小高さを使い、球より小さい設定でも判定形状を一致させる。
+    const float diameter = mCapsuleCollider->GetRadius() * 2.0f;
+    const float crouchedHeight = (std::max)(squattingCollisionHeight, diameter);
+    const float uprightHeight = (std::max)(standingCollisionHeight, diameter);
+    if (uprightHeight <= crouchedHeight)
+    {
+        return true;
+    }
+
+    const Matrix world = transform->GetWorldMatrix();
+    const Physics::Capsule capsule = mCapsuleCollider->GetWorldCapsule(world);
+
+    // 高さ変更で固定される下半球の中心を基準に、しゃがみ時の頭部中心を求める。
+    // 遷移中も同じ始点から調べることで、残りの伸長量が微小になっても判定を安定させる。
+    // ローカルの上方向を変換し、プレイヤーの回転・スケールも実際のカプセルにそろえる。
+    const Vector3 headCenter = capsule.bottom +
+        Vector3::TransformNormal(Vector3::Up * (crouchedHeight - diameter), world);
+    const Vector3 headMovement =
+        Vector3::TransformNormal(Vector3::Up * (uprightHeight - crouchedHeight), world);
+
+    // 上半球と同じ半径の球を掃引すると、立ち上がりで新たに占有する範囲を調べられる。
+    // 既存のCastは移動を妨げない接触を除外するため、床や平行な壁への接触でも立てる。
+    const Physics::Capsule head{headCenter, headCenter, capsule.radius};
+    return !Physics::CapsuleCast(head, headMovement, mOwner, ALL_LAYER_MASK).isHit;
 }
 
 
