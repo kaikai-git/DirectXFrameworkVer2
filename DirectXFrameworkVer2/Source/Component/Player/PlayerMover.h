@@ -32,6 +32,14 @@ public :
 
 	void UpdateMoveState();						//現在の移動状態を更新
 	void UpdateMove(float deltaTime);			//移動を更新
+	/**
+	 * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
+	 * @param currentPosition 移動開始時のワールド位置
+	 * @param requestedMove 入力から求めた移動量
+	 * @return 衝突解決後のワールド位置
+	 */
+	DirectX::SimpleMath::Vector3 ResolveCollision(const DirectX::SimpleMath::Vector3& currentPosition,
+		const DirectX::SimpleMath::Vector3& requestedMove);
 	void UpdateFootStepSE(float deltaTime);		//足音を鳴らす
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);	
@@ -47,6 +55,7 @@ private:
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
 	CapsuleCollider* mCapsuleCollider = nullptr;
+	float mCollisionSkinWidth = 0.05f;
 	//移動
 	float currentMoveSpeed = 3.0f;
 	float walkMoveSpeed = 3.0f;

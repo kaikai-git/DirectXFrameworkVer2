@@ -70,14 +70,26 @@ public:
 	void Start()override;										//当たり判定用データを初期構築する
 	void Update(float deltaTime)override;
 	void DrawDebug(Renderer* renderer)override;				//AABBと三角形の辺を描画する
+	ColliderShape GetShape() const override { return ColliderShape::Mesh; }
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;	//レイと最も近い三角形の距離を返す
 	bool IntersectsBox(const BoxCollider& boxCollider, const DirectX::SimpleMath::Matrix& boxWorldMatrix) const; //指定姿勢のBoxColliderとメッシュ三角形が重なるか調べる
+	/**
+	 * @brief カプセルとメッシュ三角形の重なりを調べる
+	 * @param capsuleBottom カプセル中心線の下端
+	 * @param capsuleTop カプセル中心線の上端
+	 * @param capsuleRadius カプセルの半径
+	 * @param outNormal カプセルを分離する法線の出力先
+	 * @param outPosition 最も近い接触位置の出力先
+	 * @param outDepth 重なりを解消するための近似深さの出力先
+	 * @return カプセルとメッシュが重なっている場合はtrue
+	 */
 	bool IntersectsCapsule(
 		const DirectX::SimpleMath::Vector3& capsuleBottom,
 		const DirectX::SimpleMath::Vector3& capsuleTop,
 		float capsuleRadius,
 		DirectX::SimpleMath::Vector3* outNormal = nullptr,
-		DirectX::SimpleMath::Vector3* outPosition = nullptr) const;
+		DirectX::SimpleMath::Vector3* outPosition = nullptr,
+		float* outDepth = nullptr) const;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 	void DebugComponent()override;

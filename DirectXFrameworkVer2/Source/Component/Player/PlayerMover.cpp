@@ -6,6 +6,7 @@
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
+#include "Physics/KinematicMover.h"
 #include "CapsuleCollider.h"
 #include "DebugDraw.h"
 #include <algorithm>
@@ -75,6 +76,10 @@ void PlayerMover::Update(float deltaTime)
    
 }
 
+/**
+ * @brief 入力と現在の移動状態から移動要求を作り、衝突解決後の位置を反映する
+ * @param deltaTime 前フレームからの経過時間
+ */
 void PlayerMover::UpdateMove(float deltaTime)
 {
     // InputActionから2軸の移動入力を取得
@@ -117,12 +122,27 @@ void PlayerMover::UpdateMove(float deltaTime)
 
    const Vector3 currentPos = transform->GetWorldPosition();
    const Vector3 requestedMove = moveDirection * currentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
-   const Vector3 nextPos = currentPos + requestedMove;                           //次の移動先の座標
-   transform->SetWorldPosition(nextPos);
-   
+   transform->SetWorldPosition(ResolveCollision(currentPos, requestedMove));
 }
 
+/**
+ * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
+ * @param currentPosition 移動開始時のワールド位置
+ * @param requestedMove 入力から求めた移動量
+ * @return 衝突解決後のワールド位置
+ */
+Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vector3& requestedMove)
+{
+    // 初期化前は衝突形状を参照できないため、従来どおり要求移動だけを返す。
+    if (!transform || !mCapsuleCollider)
+        return currentPosition + requestedMove;
 
+    // 回転とスケールは保持し、移動判定中だけ位置を仮想的に差し替える。
+    Matrix startWorld = transform->GetWorldMatrix();    //当たり判定で回転とスケールも必要なためMatrixを取得
+    startWorld.Translation(currentPosition);            //位置だけ現在位置に書き換え
+    return KinematicMover::Move(*mCapsuleCollider, startWorld, requestedMove,
+        mOwner, ALL_LAYER_MASK, mCollisionSkinWidth).position;
+}
 
 void PlayerMover::UpdateFootStepSE(float deltaTime)
 {
@@ -289,21 +309,9 @@ void PlayerMover::UpdateSquat(float deltaTime)
 
 void PlayerMover::ApplyHeight()
 {
-    if (!cameraTransform)
-    {
-        std::cout << "cameraTransform is Null" << std::endl;
-        return;
-    }    
-
     Vector3 cameraLocalPos =  cameraTransform->GetLocalPosition();
     cameraLocalPos.y = currentHeight;
     cameraTransform->SetLocalPosition(cameraLocalPos);
-
-   /* Vector3 currentCenter = mCapsuleCollider->GetCenter();
-    currentCenter.y = changeHeightOffset;
-
-    mCapsuleCollider->SetCenter(currentCenter);
-    mCapsuleCollider->SetHeight(currentHeight);*/
 
     mCapsuleCollider->SetRuntimeHeight(currentCollisionHeight);
    
@@ -324,6 +332,8 @@ void PlayerMover::DebugComponent()
 
     ImGui::DragFloat("standingCollisionHeight", &standingCollisionHeight, 0.1f, 0.0f, 100.0f);
     ImGui::DragFloat("squattingCollisionHeight", &squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat("Collision Skin Width", &mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
+    mCollisionSkinWidth = (std::max)(mCollisionSkinWidth, 0.0f);
     
 }
 
@@ -344,6 +354,7 @@ nlohmann::json PlayerMover::SaveComponent()
     //コライダー関連
     compJson["standingCollisionHeight"] = standingCollisionHeight;
     compJson["squattingCollisionHeight"] = squattingCollisionHeight;
+    compJson["CollisionSkinWidth"] = mCollisionSkinWidth;
 
     compJson["PlayerCamera"] = mPlayerCam.GetUUID();
 
@@ -367,6 +378,7 @@ void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 
     standingCollisionHeight = compJson.value("standingCollisionHeight", standingCollisionHeight);
     squattingCollisionHeight = compJson.value("squattingCollisionHeight", squattingCollisionHeight);
+    mCollisionSkinWidth = (std::max)(0.0f, compJson.value("CollisionSkinWidth", mCollisionSkinWidth));
 
     mPlayerCam.SetUUID(compJson.value("PlayerCamera", ""));
 

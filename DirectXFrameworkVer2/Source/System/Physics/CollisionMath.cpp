@@ -1,9 +1,135 @@
 ﻿#include "CollisionMath.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace CollisionMath
 {
+    /**
+     * @brief カプセルとOBBの重なりを解消する押し出し方向と深さを求める
+     * @param capsule 押し出し方向を求めるカプセル
+     * @param box 衝突相手のワールド空間OBB
+     * @param direction capsuleを分離する単位方向の出力先
+     * @param depth 重なりを解消するための距離の出力先
+     * @return カプセルとOBBが重なっている場合はtrue
+     */
+    bool CapsuleBoxPenetration(const Physics::Capsule& capsule,
+        const DirectX::BoundingOrientedBox& box,
+        DirectX::SimpleMath::Vector3& direction, float& depth)
+    {
+        using namespace DirectX::SimpleMath;
+        direction = Vector3::Zero;
+        depth = 0.0f;
+        if (capsule.radius <= 0.0f) return false;
+
+        const Matrix rotation = Matrix::CreateFromQuaternion(Quaternion(box.Orientation));
+        const Vector3 center(box.Center), extents(box.Extents);
+        const Vector3 a = Vector3::TransformNormal(capsule.bottom - center, rotation.Transpose());
+        const Vector3 b = Vector3::TransformNormal(capsule.top - center, rotation.Transpose());
+        float rate;
+        Vector3 segmentPoint, boxPoint;
+        const float distance = std::sqrt(SegmentAABBDistanceSquared(
+            a, b, -extents, extents, rate, segmentPoint, boxPoint));
+        if (distance >= capsule.radius) return false;
+
+        Vector3 localDirection;
+        if (distance > 0.000001f)
+        {
+            // 中心線が箱の外にある場合、最近点の差が分離方向となる。
+            localDirection = (segmentPoint - boxPoint) / distance;
+            depth = capsule.radius - distance;
+        }
+        else
+        {
+            // 中心線が箱を貫く場合は最近点が一致する。箱と線分の差形状の面法線
+            // （箱の3軸と各軸×線分）へ投影し、線分全体と半径を分離できる距離を比較する。
+            // 交点1個から面までの距離では、長いカプセルの反対側が箱内に残ってしまう。
+            const Vector3 segment = b - a;
+            const Vector3 axes[] = { Vector3::UnitX, Vector3::UnitY, Vector3::UnitZ,
+                Vector3::UnitX.Cross(segment), Vector3::UnitY.Cross(segment),
+                Vector3::UnitZ.Cross(segment) };
+            depth = (std::numeric_limits<float>::max)();
+            for (Vector3 axis : axes)
+            {
+                if (axis.LengthSquared() <= 1.0e-12f) continue;
+                // 各軸の投影長を距離として比較できるよう、候補軸を単位ベクトルにそろえる。
+                axis.Normalize();
+                const float boxExtent = std::fabs(axis.x) * extents.x +
+                    std::fabs(axis.y) * extents.y + std::fabs(axis.z) * extents.z;
+                const float p = a.Dot(axis), q = b.Dot(axis);
+                const float positive = boxExtent - (std::min)(p, q) + capsule.radius;
+                const float negative = boxExtent + (std::max)(p, q) + capsule.radius;
+                if (positive < depth) { depth = positive; localDirection = axis; }
+                if (negative < depth) { depth = negative; localDirection = -axis; }
+            }
+        }
+        direction = Vector3::TransformNormal(localDirection, rotation);
+        // Physics側で押し出し距離と独立した方向として扱えるよう、ワールド法線を正規化する。
+        direction.Normalize();
+        return true;
+    }
+
+    /**
+     * @brief 2本のカプセルの重なりを解消する押し出し方向と深さを求める
+     * @param first 押し出し方向を求めるカプセル
+     * @param second 衝突相手のカプセル
+     * @param direction firstを分離する単位方向の出力先
+     * @param depth 重なりを解消するための距離の出力先
+     * @return カプセル同士が重なっている場合はtrue
+     */
+    bool CapsuleCapsulePenetration(const Physics::Capsule& first,
+        const Physics::Capsule& second,
+        DirectX::SimpleMath::Vector3& direction, float& depth)
+    {
+        using namespace DirectX::SimpleMath;
+        direction = Vector3::Zero;
+        depth = 0.0f;
+        if (first.radius < 0.0f || second.radius < 0.0f) return false;
+        Vector3 normal, position;
+        float distance;
+        const float radius = first.radius + second.radius;
+        if (!CapsuleOverlapsCapsule(first, second, normal, position, &distance) ||
+            distance >= radius) return false;
+        if (distance > 0.000001f)
+        {
+            // 重なりの深さを別途計算するため、接触法線を方向だけの値にそろえる。
+            normal.Normalize();
+            direction = normal;
+            depth = radius - distance;
+        }
+        else
+        {
+            // 中心線が交差・一致する場合、両線分に垂直な方向へ分離する。
+            // 平行線や球へ退化した場合も、固定した軸選択でゼロ除算と揺れを避ける。
+            Vector3 a = first.top - first.bottom, b = second.top - second.bottom;
+            // Cross積を純粋な方向として使うため、中心線の向きを単位ベクトルへそろえる。
+            if (a.LengthSquared() > 1.0e-12f) a.Normalize();
+            if (b.LengthSquared() > 1.0e-12f) b.Normalize();
+            direction = a.Cross(b);
+            if (direction.LengthSquared() <= 1.0e-12f)
+            {
+                Vector3 axis = a.LengthSquared() > b.LengthSquared() ? a : b;
+                direction = axis.LengthSquared() <= 1.0e-12f ? Vector3::UnitX :
+                    axis.Cross(std::fabs(axis.x) < 0.8f ? Vector3::UnitX : Vector3::UnitY);
+            }
+            // 投影による深さ計算の基準を一定にするため、選択した分離軸を単位化する。
+            direction.Normalize();
+            // 数値誤差で完全一致しない場合も、投影区間全体を分離する距離を使う。
+            const float firstMin = (std::min)(first.bottom.Dot(direction), first.top.Dot(direction));
+            const float secondMax = (std::max)(second.bottom.Dot(direction), second.top.Dot(direction));
+            depth = radius + secondMax - firstMin;
+        }
+        return true;
+    }
+
+    /**
+     * @brief 点とAABBの最近点間の距離の二乗を求める
+     * @param point 判定する点
+     * @param minBounds AABBの最小座標
+     * @param maxBounds AABBの最大座標
+     * @param outClosestPoint 点からAABBへ下ろした最近点の出力先
+     * @return 点とAABBの最近点間の距離の二乗
+     */
     float PointAABBDistanceSquared(
         const DirectX::SimpleMath::Vector3& point,
         const DirectX::SimpleMath::Vector3& minBounds,
@@ -24,6 +150,17 @@ namespace CollisionMath
         return (point - closest).LengthSquared();
     }
 
+    /**
+     * @brief 線分とAABBの最近点間の距離の二乗を求める
+     * @param start 線分の始点
+     * @param end 線分の終点
+     * @param minBounds AABBの最小座標
+     * @param maxBounds AABBの最大座標
+     * @param outSegmentRate 線分上の最近点の割合
+     * @param outSegmentPoint 線分上の最近点の出力先
+     * @param outBoxPoint AABB上の最近点の出力先
+     * @return 線分とAABBの最近点間の距離の二乗
+     */
     float SegmentAABBDistanceSquared(
         const DirectX::SimpleMath::Vector3& start,
         const DirectX::SimpleMath::Vector3& end,
@@ -104,11 +241,21 @@ namespace CollisionMath
         return PointAABBDistanceSquared(outSegmentPoint, minBounds, maxBounds, &outBoxPoint);
     }
 
+    /**
+     * @brief 2本のカプセルの中心線と半径から重なりを判定する
+     * @param first 1本目のカプセル
+     * @param second 2本目のカプセル
+     * @param outNormal 2本目から1本目へ向かう接触法線の出力先
+     * @param outPosition 2本目側の接触位置の出力先
+     * @param outSegmentDistance 中心線間距離の出力先。不要な場合は省略できる
+     * @return カプセル同士が重なっている場合はtrue
+     */
     bool CapsuleOverlapsCapsule(
         const Physics::Capsule& first,
         const Physics::Capsule& second,
         DirectX::SimpleMath::Vector3& outNormal,
-        DirectX::SimpleMath::Vector3& outPosition)
+        DirectX::SimpleMath::Vector3& outPosition,
+        float* outSegmentDistance)
     {
         using namespace DirectX::SimpleMath;
 
@@ -140,6 +287,7 @@ namespace CollisionMath
         // 最近点間の距離が2つの半径の合計以下なら、膨らませた線分同士が重なっている。
         const Vector3 p1 = first.bottom + d1 * s, p2 = second.bottom + d2 * t;
         outNormal = p1 - p2;
+        if (outSegmentDistance) *outSegmentDistance = outNormal.Length();
         const float radius = first.radius + second.radius;
         if (outNormal.LengthSquared() > radius * radius) return false;
 
@@ -151,6 +299,14 @@ namespace CollisionMath
         return true;
     }
 
+    /**
+     * @brief カプセルと回転付きBoxの重なりを判定する
+     * @param capsule 判定するカプセル
+     * @param box 判定するワールド空間のOBB
+     * @param outNormal Box側からカプセル側へ向かう接触法線の出力先
+     * @param outPosition Box上の接触位置の出力先
+     * @return カプセルとBoxが重なっている場合はtrue
+     */
     bool CapsuleOverlapsBox(
         const Physics::Capsule& capsule,
         const DirectX::BoundingOrientedBox& box,
@@ -236,6 +392,83 @@ namespace CollisionMath
         if (outNormal.LengthSquared() <= 0.000001f) outNormal = Vector3::Up;
         outNormal.Normalize();
         outPosition = Vector3::Transform(localBoxPoint, rotation) + center;
+        return true;
+    }
+
+    /**
+     * @brief レイとカプセルの交差を判定する
+     * @param ray 判定するレイ
+     * @param capsule 判定するワールド空間のカプセル
+     * @param outDistance レイ開始位置から最初の交点までの距離
+     * @return レイがカプセルと交差した場合はtrue
+     */
+    bool RaycastCapsule(
+        const Physics::Ray& ray,
+        const Physics::Capsule& capsule,
+        float& outDistance)
+    {
+        using namespace DirectX::SimpleMath;
+        outDistance = 0.0f;
+        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f ||
+            capsule.radius <= 0.0f)
+        {
+            return false;
+        }
+
+        // 交点パラメータをワールド距離として扱えるよう、レイ方向を単位ベクトルにそろえる。
+        Vector3 direction = ray.direction;
+        direction.Normalize();
+        const Vector3 axis = capsule.top - capsule.bottom;
+        const Vector3 origin = ray.origin - capsule.bottom;
+        const float lengthSquared = axis.LengthSquared();
+
+        // レイ開始点がカプセル内部なら、交点距離は0として即座に返す。
+        const float rate = lengthSquared > 0.000001f
+            ? std::clamp(origin.Dot(axis) / lengthSquared, 0.0f, 1.0f) : 0.0f;
+        if ((origin - axis * rate).LengthSquared() <= capsule.radius * capsule.radius)
+        {
+            return true;
+        }
+
+        float nearest = (std::numeric_limits<float>::max)();
+        auto sphereHit = [&](const Vector3& sphereCenter)
+        {
+            // 上下の半球を球として解き、レイ正方向の最短交点だけを候補にする。
+            const Vector3 offset = ray.origin - sphereCenter;
+            const float b = offset.Dot(direction);
+            const float discriminant = b * b - offset.LengthSquared() + capsule.radius * capsule.radius;
+            if (discriminant >= 0.0f)
+            {
+                const float t = -b - std::sqrt(discriminant);
+                if (t >= 0.0f) nearest = (std::min)(nearest, t);
+            }
+        };
+        sphereHit(capsule.bottom);
+        sphereHit(capsule.top);
+
+        if (lengthSquared > 0.000001f)
+        {
+            // 円柱側は無限円柱との二次方程式を解いた後、中心線の有限区間内だけを採用する。
+            const float axisDirection = axis.Dot(direction);
+            const float axisOrigin = axis.Dot(origin);
+            const float a = lengthSquared - axisDirection * axisDirection;
+            const float b = lengthSquared * origin.Dot(direction) - axisOrigin * axisDirection;
+            const float c = lengthSquared * (origin.LengthSquared() - capsule.radius * capsule.radius) - axisOrigin * axisOrigin;
+            const float discriminant = b * b - a * c;
+            if (a > 0.000001f && discriminant >= 0.0f)
+            {
+                const float t = (-b - std::sqrt(discriminant)) / a;
+                const float alongAxis = axisOrigin + t * axisDirection;
+                if (t >= 0.0f && alongAxis >= 0.0f && alongAxis <= lengthSquared)
+                {
+                    nearest = (std::min)(nearest, t);
+                }
+            }
+        }
+
+        // 指定されたレイ区間の外にある交点は、衝突として扱わない。
+        if (nearest > ray.distance) return false;
+        outDistance = nearest;
         return true;
     }
 }

@@ -45,13 +45,39 @@ namespace CollisionMath
      * @param second 2本目のカプセル
      * @param outNormal 2本目から1本目へ向かう接触法線の出力先
      * @param outPosition 2本目側の接触位置の出力先
+     * @param outSegmentDistance 中心線間距離の出力先。不要な場合は省略できる
      * @return カプセル同士が重なっている場合はtrue
      */
     bool CapsuleOverlapsCapsule(
         const Physics::Capsule& first,
         const Physics::Capsule& second,
         DirectX::SimpleMath::Vector3& outNormal,
-        DirectX::SimpleMath::Vector3& outPosition);
+        DirectX::SimpleMath::Vector3& outPosition,
+        float* outSegmentDistance = nullptr); // 必要な場合だけ中心線間の距離を取得する
+
+    /**
+     * @brief カプセルとOBBの重なりを解消する押し出し方向と深さを求める
+     * @param capsule 押し出し方向を求めるカプセル
+     * @param box 衝突相手のワールド空間OBB
+     * @param direction capsuleを分離する単位方向の出力先
+     * @param depth 重なりを解消するための距離の出力先
+     * @return カプセルとOBBが重なっている場合はtrue
+     */
+    bool CapsuleBoxPenetration(const Physics::Capsule& capsule,
+        const DirectX::BoundingOrientedBox& box,
+        DirectX::SimpleMath::Vector3& direction, float& depth);
+
+    /**
+     * @brief 2本のカプセルの重なりを解消する押し出し方向と深さを求める
+     * @param first 押し出し方向を求めるカプセル
+     * @param second 衝突相手のカプセル
+     * @param direction firstを分離する単位方向の出力先
+     * @param depth 重なりを解消するための距離の出力先
+     * @return カプセル同士が重なっている場合はtrue
+     */
+    bool CapsuleCapsulePenetration(const Physics::Capsule& first,
+        const Physics::Capsule& second,
+        DirectX::SimpleMath::Vector3& direction, float& depth);
 
     /**
      * @brief カプセルと回転付きBoxの重なりを判定する
@@ -66,4 +92,16 @@ namespace CollisionMath
         const DirectX::BoundingOrientedBox& box,
         DirectX::SimpleMath::Vector3& outNormal,
         DirectX::SimpleMath::Vector3& outPosition);
+
+    /**
+     * @brief レイとカプセルの交差を判定する
+     * @param ray 判定するレイ
+     * @param capsule 判定するワールド空間のカプセル
+     * @param outDistance レイ開始位置から最初の交点までの距離
+     * @return レイがカプセルと交差した場合はtrue
+     */
+    bool RaycastCapsule(
+        const Physics::Ray& ray,
+        const Physics::Capsule& capsule,
+        float& outDistance);
 }

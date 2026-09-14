@@ -1,11 +1,11 @@
 ﻿#include "CapsuleCollider.h"
+#include "Physics/CollisionMath.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 using namespace DirectX::SimpleMath;
 
@@ -124,73 +124,15 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    // ワールド形状を作れない状態や、長さを持たないレイは判定対象にならない。
+    // 所有者とTransformが存在しない場合はワールド形状を作れない。
     if (!mOwner || !mOwner->GetComponent<Transform>() || ray.distance <= 0.0f ||
-        ray.direction.LengthSquared() <= 0.000001f) return false;
-    const Physics::Capsule capsule = GetWorldCapsule();
-    if (capsule.radius <= 0.0f) return false;
-
-    // 以降のtを実際の距離として扱えるよう、レイ方向を単位ベクトルにそろえる。
-    Vector3 direction = ray.direction;
-    direction.Normalize();
-
-    const Vector3 axis = capsule.top - capsule.bottom;
-    const Vector3 origin = ray.origin - capsule.bottom;
-    const float lengthSquared = axis.LengthSquared();
-
-    // レイ開始位置からカプセルの中心軸へ下ろした最近点を求める。
-    // 最近点までの距離が半径以内なら、レイは開始時点ですでにカプセル内部にある。
-    const float rate = lengthSquared > 0.000001f
-        ? std::clamp(origin.Dot(axis) / lengthSquared, 0.0f, 1.0f) : 0.0f;
-    if ((origin - axis * rate).LengthSquared() <= capsule.radius * capsule.radius) return true;
-
-    float nearest = (std::numeric_limits<float>::max)();
-
-    // カプセルの上下は球として扱えるため、レイと球の二次方程式を解いて交点を求める。
-    // 判定した交点のうち、レイの正方向にある最も近いものだけを記録する。
-    auto sphereHit = [&](const Vector3& sphereCenter)
+        ray.direction.LengthSquared() <= 0.000001f)
     {
-        const Vector3 offset = ray.origin - sphereCenter;
-        const float b = offset.Dot(direction);
-        const float discriminant = b * b - offset.LengthSquared() + capsule.radius * capsule.radius;
-
-        // 判別式が負の場合は、レイと球の軌道が交差しない。
-        if (discriminant >= 0.0f)
-        {
-            const float t = -b - std::sqrt(discriminant);
-            if (t >= 0.0f) nearest = (std::min)(nearest, t);
-        }
-    };
-    sphereHit(capsule.bottom);
-    sphereHit(capsule.top);
-
-    if (lengthSquared > 0.000001f)
-    {
-        // 中心軸を基準にした無限円柱との交差を二次方程式で求める。
-        // その後、交点が有限な中心線の範囲内にあるかを確認し、円柱の延長部分を除外する。
-        const float axisDirection = axis.Dot(direction);
-        const float axisOrigin = axis.Dot(origin);
-        const float a = lengthSquared - axisDirection * axisDirection;
-        const float b = lengthSquared * origin.Dot(direction) - axisOrigin * axisDirection;
-        const float c = lengthSquared * (origin.LengthSquared() - capsule.radius * capsule.radius) - axisOrigin * axisOrigin;
-        const float discriminant = b * b - a * c;
-
-        // aがほぼ0の場合はレイが中心軸と平行に近く、通常の円柱方程式として安定して解けない。
-        if (a > 0.000001f && discriminant >= 0.0f)
-        {
-            const float t = (-b - std::sqrt(discriminant)) / a;
-            const float alongAxis = axisOrigin + t * axisDirection;
-            if (t >= 0.0f && alongAxis >= 0.0f && alongAxis <= lengthSquared)
-                nearest = (std::min)(nearest, t);
-        }
+        return false;
     }
 
-    // nearestは単位方向のレイ上の距離なので、指定されたレイの長さを超える交点は無効にする。
-    if (nearest > ray.distance) return false;
-    outDistance = nearest;
-    return true;
+    return CollisionMath::RaycastCapsule(ray, GetWorldCapsule(), outDistance);
 }
-
 /**
  * @brief デバッグ表示が有効な場合にワールド空間のカプセルを描画する
  * @param renderer 描画に使用するRenderer

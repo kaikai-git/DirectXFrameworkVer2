@@ -515,13 +515,28 @@ bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& b
 	return false;
 }
 
+/**
+ * @brief カプセルとメッシュ三角形の重なりを調べる
+ * @param capsuleBottom カプセル中心線の下端
+ * @param capsuleTop カプセル中心線の上端
+ * @param capsuleRadius カプセルの半径
+ * @param outNormal カプセルを分離する法線の出力先
+ * @param outPosition 最も近い接触位置の出力先
+ * @param outDepth 重なりを解消するための近似深さの出力先
+ * @return カプセルとメッシュが重なっている場合はtrue
+ */
 bool MeshCollider::IntersectsCapsule(
 	const Vector3& capsuleBottom,
 	const Vector3& capsuleTop,
 	float capsuleRadius,
 	Vector3* outNormal,
-	Vector3* outPosition) const
+	Vector3* outPosition,
+	float* outDepth) const
 {
+	if (outDepth)
+	{
+		*outDepth = 0.0f;
+	}
 	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner || capsuleRadius < 0.0f)
 	{
 		return false;
@@ -617,6 +632,12 @@ bool MeshCollider::IntersectsCapsule(
 	if (!foundHit)
 	{
 		return false;
+	}
+	if (outDepth)
+	{
+		// 最近接距離はMeshのローカル空間で求めているため、
+		// 半径を保守的に変換した倍率でワールド距離へ戻す。
+		*outDepth = (std::max)(capsuleRadius - nearestDistance * minimumScale, 0.0f);
 	}
 
 	if (outPosition)
