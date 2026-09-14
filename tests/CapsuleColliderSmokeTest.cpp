@@ -3,6 +3,7 @@
 #include "ComponentFactory.h"
 #include "Transform.h"
 #include "Player/PlayerMover.h"
+#include "Physics/KinematicMover.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -173,7 +174,7 @@ int main()
         auto* probeBox = probe.AddComponent<BoxCollider>();
         Require(Physics::OverlapCollider(*probeBox, Matrix::CreateTranslation(5,0,0)).isHit, "Box against capsule");
         Require(Physics::Raycast({Vector3::Zero, Vector3::UnitX, 10}).hitObject == target, "Generic raycast target");
-        const auto selfMove = Physics::MoveCollider(*targetCapsule,
+        const auto selfMove = KinematicMover::Move(*targetCapsule,
             target->GetComponent<Transform>()->GetWorldMatrix(), Vector3::UnitX);
         Require(!selfMove.isHit && selfMove.actualMove == Vector3::UnitX,
             "Default owner must exclude moving collider from sweep");
@@ -206,7 +207,7 @@ int main()
             const auto result = playerMover->ResolveCollision(position, movement);
             Matrix virtualWorld = initialWorld;
             virtualWorld.Translation(position);
-            const auto physicsResult = Physics::MoveCollider(*playerCapsule, virtualWorld, movement);
+            const auto physicsResult = KinematicMover::Move(*playerCapsule, virtualWorld, movement);
             Require(physicsResult.isSupported && (physicsResult.position-result).Length() < 0.0001f,
                 "Physics and PlayerMover results differ");
             Require((physicsResult.actualMove-(result-position)).Length() < 0.0001f,
@@ -223,15 +224,15 @@ int main()
         result = resolve(Vector3::Zero, Vector3(8,0,8));
         Require(result.x < 3 && result.x > 2.9f && std::fabs(result.z-8) < 0.003f && Near(result.y,0), "Wall slide");
         secondWall->SetEnable(true);
-        const auto masked = Physics::MoveCollider(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f),
+        const auto masked = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f),
             Vector3(8,0,8), &player, 0);
         Require(masked.isSupported && !masked.isHit && (masked.position-Vector3(11.5f,0,11.5f)).Length() < 0.001f,
             "Layer mask must filter both penetration and sweep");
-        const auto blocked = Physics::MoveCollider(*playerCapsule, Matrix::Identity, Vector3(8,0,8));
+        const auto blocked = KinematicMover::Move(*playerCapsule, Matrix::Identity, Vector3(8,0,8));
         Require(blocked.isHit, "Sweep must set MoveResult isHit");
-        const auto corrected = Physics::MoveCollider(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f), Vector3::Zero);
+        const auto corrected = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f), Vector3::Zero);
         Require(corrected.isHit && corrected.actualMove.LengthSquared() > 0, "Penetration must set MoveResult isHit");
-        const auto unsupported = Physics::MoveCollider(*wall, Matrix::Identity, Vector3::UnitX);
+        const auto unsupported = KinematicMover::Move(*wall, Matrix::Identity, Vector3::UnitX);
         Require(!unsupported.isSupported && !unsupported.isHit && unsupported.actualMove == Vector3::Zero,
             "Unsupported moving collider must be explicit");
         result = resolve(Vector3::Zero, Vector3(8,0,8));
@@ -279,7 +280,7 @@ int main()
         {
             Matrix carpetWorld = initialWorld;
             carpetWorld.Translation(carpetPosition);
-            const auto carpetMove = Physics::MoveCollider(*playerCapsule, carpetWorld,
+            const auto carpetMove = KinematicMover::Move(*playerCapsule, carpetWorld,
                 Vector3(0.25f,0,0), &player);
             if (frame > 0)
             {

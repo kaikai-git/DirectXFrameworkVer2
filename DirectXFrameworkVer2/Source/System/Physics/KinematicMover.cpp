@@ -45,24 +45,50 @@ Physics::MoveResult KinematicMover::Move(
         result.position += requestedMove;
         result.actualMove = requestedMove;
         return result;
-    
+    }
 
     // 省略時も移動元自身をSweepの対象に含めない。
     if (!owner) owner = collider.GetOwner();
-    constexpr int MaxPenetrationIterations = 4; //めり込み補正を行う最大回数
-    constexpr int MaxSlideIterations = 4;       //壁への衝突、スライドを繰り返す最大回数
-    constexpr float MinMoveSquared = 1.0e-10f;  //この移動量や方向ベクトルは、ほぼ0とみなしていいかを判定するための閾値
 
     // 負の値を許すと衝突面へ食い込むため、隙間として使える範囲に制限する。
     skinWidth = (std::max)(skinWidth, 0.0f);
 
-    Vector3 resolvedPosition = startWorld.Translation();    //衝突処理を考慮しながら更新していく、現在の仮想的なプレイヤー位置
-    Matrix virtualWorld = startWorld;                       //衝突判定専用の仮想的なWorldMatrix
-    constexpr float PenetrationEpsilon = 0.0001f;           //どれくらいのめり込みまでなら誤差として無視するか
+    Vector3 resolvedPosition = startWorld.Translation();    //衝突処理を考慮しながら更新していく、現在の仮想的な位置
+
+    ResolveInitialPenetration(*movingCapsule, startWorld, owner, layerMask,
+        skinWidth, resolvedPosition, result);
+    ResolveSweepAndSlide(*movingCapsule, startWorld, requestedMove, owner, layerMask,
+        skinWidth, resolvedPosition, result);
+
+    result.position = resolvedPosition;
+    // 初期めり込みの押し出しも含め、開始位置からの変位を実移動量として返す。
+    result.actualMove = resolvedPosition - startWorld.Translation();
+
+    DrawMoveDebug(result);
+    return result;
+}
+
+/**
+ * @brief 最も深い重なりを選び直しながら、初期めり込みを隙間分だけ外側へ押し出す
+ * @param movingCapsule 移動対象のカプセル
+ * @param startWorld 回転とスケールを引き継ぐ移動開始時のワールド行列
+ * @param owner 自己衝突判定から除外するGameObject
+ * @param layerMask 衝突判定対象のレイヤー
+ * @param skinWidth 押し出し後の再接触を防ぐための非負の隙間
+ * @param resolvedPosition めり込み補正を反映する仮想位置
+ * @param result 衝突情報と補正回数を記録する移動結果
+ */
+void KinematicMover::ResolveInitialPenetration(
+    const CapsuleCollider& movingCapsule, const Matrix& startWorld,
+    GameObject* owner, LayerMask layerMask, float skinWidth,
+    Vector3& resolvedPosition, Physics::MoveResult& result)
+{
+    // 実際のTransformを変更せず、開始姿勢の回転とスケールを使って衝突判定する。
+    Matrix virtualWorld = startWorld;
 
     int penetrationIteration = 0;                           //めり込み補正を何回行ったか
 
-    //プレイヤーが現在位置ですでに壁やオブジェクトへめり込んでいた場合、そのめり込みを解消する
+    // 現在位置のめり込みを解消する。押し出しで別の面へ重なる場合があるため、補正後の位置で反復する。
     while (penetrationIteration < MaxPenetrationIterations)
     {
         Physics::PenetrationHit deepestHit{};
@@ -73,10 +99,10 @@ Physics::MoveResult KinematicMover::Move(
 
         PhysicsColliderVisitor penetrationVisitor = [&](Collider* targetCollider, GameObject*, Transform* targetTransform)
         {
-                //プレイヤーのCapsuleColliderと、相手Colliderが現在めり込んでいるか
-            const auto hit = Physics::ComputePenetration(*movingCapsule, virtualWorld,
+            // 仮想位置のCapsuleColliderと相手Colliderの重なりから、押し出しに必要な深さを調べる。
+            const auto hit = Physics::ComputePenetration(movingCapsule, virtualWorld,
                 *targetCollider, targetTransform->GetWorldMatrix());
-            //補正する必要が無い場合
+            // 浅い重なりや方向が定まらない補正を除外し、丸め誤差による不安定な押し出しを防ぐ。
             if (!hit.isOverlapping || hit.depth <= PenetrationEpsilon ||
                 hit.direction.LengthSquared() <= MinMoveSquared) return true;
 
@@ -103,15 +129,34 @@ Physics::MoveResult KinematicMover::Move(
         result.isHit = true;
         ++penetrationIteration;
     }
+}
 
-
+/**
+ * @brief 残りの水平移動をSweepし、壁への進入成分を除去しながら角までの移動を解決する
+ * @param movingCapsule 移動対象のカプセル
+ * @param startWorld 回転とスケールを引き継ぐ移動開始時のワールド行列
+ * @param requestedMove 水平成分を移動解決に使用する要求移動量
+ * @param owner 自己衝突判定から除外するGameObject
+ * @param layerMask 衝突判定対象のレイヤー
+ * @param skinWidth 衝突面の手前に確保する非負の隙間
+ * @param resolvedPosition 初期めり込み補正後の位置を受け取り、移動結果を反映する仮想位置
+ * @param result 衝突情報とSweep回数を記録する移動結果
+ */
+void KinematicMover::ResolveSweepAndSlide(
+    const CapsuleCollider& movingCapsule, const Matrix& startWorld,
+    const Vector3& requestedMove, GameObject* owner, LayerMask layerMask, float skinWidth,
+    Vector3& resolvedPosition, Physics::MoveResult& result)
+{
+    // 押し出し後も開始姿勢の回転とスケールを維持し、平行移動だけを仮想位置で置き換える。
+    Matrix virtualWorld = startWorld;
     // このMoverは水平移動を担当するため、重力や接地処理のY成分は呼び出し側に残す。
     Vector3 remainingMove = requestedMove;  //まだ消化していない移動量
     remainingMove.y = 0.0f;
     Vector3 contactNormals[MaxSlideIterations]; //接触した壁の法線を覚えておく
     int contactCount = 0;                       //何個の壁法線を保存したか
-	int slideIteration = 0;                     //何回のスライド補正を行ったか
+    int slideIteration = 0;                     //何回のスライド補正を行ったか
 
+    // 壁に沿った残り移動が別の壁に当たる場合も解決するため、移動量を更新しながら反復する。
     while (slideIteration < MaxSlideIterations)
     {
         const float distance = remainingMove.Length();
@@ -120,7 +165,7 @@ Physics::MoveResult KinematicMover::Move(
         virtualWorld.Translation(resolvedPosition);     //現在の仮想位置でCapsuleを作る
 
         //現在の仮想位置・回転・スケールを反映したワールド空間のCapsuleを作成
-        const auto capsule = movingCapsule->GetWorldCapsule(virtualWorld);
+        const auto capsule = movingCapsule.GetWorldCapsule(virtualWorld);
 
         //Capsuleを remainingMove だけ動かしたら、その途中で何かに当たるか？を調差
         const auto hit = Physics::CapsuleCast(capsule, remainingMove, owner, layerMask);
@@ -147,9 +192,10 @@ Physics::MoveResult KinematicMover::Move(
         // 水平成分だけを使い、壁への接触で意図しない上下移動が発生しないようにする。
         Vector3 slideNormal(hit.normal.x, 0.0f, hit.normal.z);
 
-        //水平方向の法線がなければ終了
+        // 床や天井など水平法線が定まらない面では、壁スライド方向を作れないため終了する。
         if (slideNormal.LengthSquared() <= MinMoveSquared) break;
 
+        // Dot値を壁への進入距離として扱えるよう、Y成分を除いた法線を単位長にそろえる。
         slideNormal.Normalize();
         const float intoSurface = remainingMove.Dot(slideNormal);   //残り移動量が壁へどれだけ向かっているか壁スライド用
         // 壁から離れる方向へ移動している場合は、これ以上スライド補正を行わない。
@@ -161,7 +207,7 @@ Physics::MoveResult KinematicMover::Move(
         int normalIndex = 0;
         while (normalIndex < contactCount)
         {
-            if (remainingMove.Dot(contactNormals[normalIndex]) < -1.0e-6f)
+            if (remainingMove.Dot(contactNormals[normalIndex]) < -ContactNormalEpsilon)
             {
                 // 既接触面へ再び進む場合は、2つの面が作る角から抜けないよう移動を止める。
                 remainingMove = Vector3::Zero;
@@ -174,10 +220,17 @@ Physics::MoveResult KinematicMover::Move(
 
         ++slideIteration;   
     }
-    result.position = resolvedPosition;
-    result.actualMove = resolvedPosition - startWorld.Translation();
+}
 
-  /*  if (Debugger::GetInstance().isDebug && result.isHit)
+/**
+ * @brief デバッグ出力が有効な場合に、要求移動・補正移動・接触情報を描画しログへ出力する
+ * @param result 最終位置と実移動量が確定した移動結果
+ */
+void KinematicMover::DrawMoveDebug(const Physics::MoveResult& result)
+{
+    if (!EnableMoveDebug) return;
+
+    if (Debugger::GetInstance().isDebug && result.isHit)
     {
         const Vector3 debugStart = result.startPosition;
         DebugDraw::AddLine({ debugStart, debugStart + result.requestedMove,
@@ -186,12 +239,14 @@ Physics::MoveResult KinematicMover::Move(
             Vector3(0.0f, 1.0f, 0.0f) });
         if (result.penetration.isOverlapping)
         {
+            // 押し出し前の重なり量を比較できるよう、隙間を含めない補正方向と深さを描く。
             DebugDraw::AddLine({ debugStart,
                 debugStart + result.penetration.direction * result.penetration.depth,
                 Vector3(1.0f, 0.0f, 0.0f) });
         }
         if (result.sweep.isHit)
         {
+            // 衝突地点から法線を描き、壁スライドで使用した面の向きを確認できるようにする。
             DebugDraw::AddLine({ result.sweep.position,
                 result.sweep.position + result.sweep.normal,
                 Vector3(0.0f, 0.5f, 1.0f) });
@@ -221,6 +276,5 @@ Physics::MoveResult KinematicMover::Move(
         debugStream << " object="
             << (result.sweep.hitObject ? result.sweep.hitObject->GetName() : "None") << "\n";
         OutputDebugStringA(debugStream.str().c_str());
-    }*/
-    return result;
+    }
 }
