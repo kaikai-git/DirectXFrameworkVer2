@@ -39,8 +39,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.867765486240387,
-                        "x": -0.4969739019870758,
+                        "w": 0.8223921060562134,
+                        "x": -0.5689211487770081,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -233,14 +233,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 103.01912689208984,
-                        "y": 0.0,
-                        "z": 185.15577697753906
+                        "x": 162.87892150878906,
+                        "y": 1.649999976158142,
+                        "z": 162.7173309326172
                     },
                     "Rotation": {
-                        "w": 0.3411150574684143,
+                        "w": 0.2562054395675659,
                         "x": 0.0,
-                        "y": 0.9400215148925781,
+                        "y": 0.9666224122047424,
                         "z": 0.0
                     },
                     "Scale": {
@@ -267,7 +267,7 @@
                     "DashMoveSpeed": 70.0,
                     "Enable": true,
                     "PlayerCamera": "90cb6181-68389275-dcde4a59-1cbe22f0",
-                    "SquatMoveSpeed": 10.0,
+                    "SquatMoveSpeed": 15.0,
                     "Type": "PlayerMover",
                     "WalkMoveSpeed": 18.0,
                     "squatHeight": 2.0,
@@ -411,7 +411,7 @@
                 {
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "mansion_render_002",
+                    "ModelPass": "mansion_render_v03",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -420,7 +420,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_render_002",
+                    "TexPass": "mansion_render_v03",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1251,7 +1251,7 @@
                 {
                     "DrawMesh": true,
                     "Enable": false,
-                    "ModelPass": "mansion_collision",
+                    "ModelPass": "mansion_collision_v03",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1260,7 +1260,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_collision",
+                    "TexPass": "mansion_collision_v03",
                     "Type": "MeshRenderer"
                 },
                 {

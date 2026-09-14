@@ -177,6 +177,8 @@
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
+    <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
+    <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
@@ -309,6 +311,8 @@
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
+    <ClInclude Include="Source\System\Physics\KinematicMover.h" />
+    <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="resource.h" />

@@ -1,0 +1,319 @@
+newmtl MAT_UtilityPaint_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_UtilityPaint_v03.png
+
+newmtl MAT_Stone_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Stone_002.png
+
+newmtl MAT_Glass_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Glass_002.png
+
+newmtl MAT_Bulb_LongHall_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Concrete_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Concrete_v03.png
+
+newmtl MAT_Tile_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Tile_002.png
+
+newmtl MAT_Grass_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Grass_002.png
+
+newmtl MAT_Bulb_NorthHall_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_StudyPaper_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_StudyPaper_v03.png
+
+newmtl MAT_Carpet_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Carpet_002.png
+
+newmtl MAT_Trim_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Trim_002.png
+
+newmtl MAT_DustPlaster_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_DustPlaster_v03.png
+
+newmtl MAT_Brass_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Brass_002.png
+
+newmtl MAT_Grime_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Grime_002.png
+
+newmtl MAT_Wall_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Wall_002.png
+
+newmtl MAT_Ink_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ink_002.png
+
+newmtl MAT_BedroomPaper_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_BedroomPaper_v03.png
+
+newmtl MAT_Bulb_Bathroom_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Ceiling_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceiling_002.png
+
+newmtl MAT_RouteGuide_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Trim_002.png
+
+newmtl MAT_DuctMetal_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_DuctMetal_v03.png
+
+newmtl MAT_WoodFloor_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_WoodFloor_002.png
+
+newmtl MAT_Leather_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Leather_002.png
+
+newmtl MAT_KitchenTile_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_KitchenTile_v03.png
+
+newmtl MAT_Ceramic_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Bulb_Bedroom_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_GuestPaper_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_GuestPaper_v03.png
+
+newmtl MAT_Door_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Door_002.png
+
+newmtl MAT_Metal_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Metal_002.png
+
+newmtl MAT_Bulb_Dining_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_BathTile_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_BathTile_v03.png
+
+newmtl MAT_Paper_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Paper_002.png
+
+newmtl MAT_Fabric_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Fabric_002.png
+
+newmtl MAT_FadedPhoto_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_FadedPhoto_002.png
+
+newmtl MAT_Bulb_Kitchen_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Bulb_Entrance_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_ChildPaper_v03
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_ChildPaper_v03.png
+
+newmtl MAT_Furniture_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Furniture_002.png
+
+newmtl MAT_Red_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Red_002.png
+
+newmtl MAT_Bulb_Living_002
+Kd 1 1 1
+Ka 0.05 0.05 0.05
+Ks 0.02 0.02 0.02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png

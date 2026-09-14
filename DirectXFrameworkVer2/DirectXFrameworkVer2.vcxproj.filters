@@ -418,6 +418,12 @@
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Physics\KinematicMover.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -820,6 +826,12 @@
       <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Physics\CollisionMath.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\KinematicMover.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\PhysicsQuery.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\DebugDraw.h">
