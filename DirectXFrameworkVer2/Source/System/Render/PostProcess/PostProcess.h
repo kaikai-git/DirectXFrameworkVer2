@@ -1,15 +1,16 @@
 ﻿#pragma once
+#include "ColorGrading.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 
 #include <SimpleMath.h>
+#include <cstddef>
 #include <cstdint>
 #include <d3d11.h>
 #include <filesystem>
 #include <vector>
 #include <wrl/client.h>
-
 /**
  * @brief ポストプロセス描画用の頂点
  */
@@ -25,9 +26,17 @@ struct PostProcessVertex
  */
 struct alignas(16) PostProcessConstantBuffer
 {
-	std::uint32_t isEnabled = 1;
+	std::uint32_t postProcessEnabled = 1;
+	// 固有設定をHLSLと同じ16バイト境界から配置する。
 	float padding[3]{};
+	ColorGrading::ColorGradingSettings colorGradingSetting;
 };
+
+static_assert(sizeof(PostProcessConstantBuffer) == 48);
+static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
+static_assert(alignof(PostProcessConstantBuffer) == 16);
+static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
+
 
 /**
  * @brief シーンの描画結果へ画面全体の画像処理を適用する
@@ -44,13 +53,14 @@ private:
 
 	// ポストプロセス専用シェーダー
 	Shader mShader;
+	ColorGrading mColorGrading;
 
 	// 画面端でテクスチャが繰り返されないようにClampするサンプラー
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> mClampSamplerState;
 	Microsoft::WRL::ComPtr<ID3D11Buffer> mConstantBuffer;
 
 	bool mInitialized = false;
-	bool mIsEnabled = true;
+	bool mEnabled = true;
 	std::filesystem::path mSettingsFilePath{ "assets/Data/Rendering/PostProcessSettings.json" };
 
 	void LoadSettings();
@@ -68,6 +78,6 @@ public:
 	void Draw(ID3D11ShaderResourceView* sceneShaderResourceView);
 
 	void DebugWindow();
-	bool IsEnabled() const { return mIsEnabled; }
+	bool IsEnabled() const { return mEnabled; }
 	void SetEnabled(bool isEnabled);
 };

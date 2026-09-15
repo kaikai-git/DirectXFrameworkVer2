@@ -1,4 +1,16 @@
 {
-    "Enabled": false,
-    "Version": 1
+    "ColorGrading": {
+        "Contrast": 1.0,
+        "Enabled": true,
+        "Exposure": 2.190000057220459,
+        "Gamma": 0.27000001072883606,
+        "Saturation": 1.0,
+        "Tint": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    "Enabled": true,
+    "Version": 2
 }

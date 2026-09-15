@@ -84,7 +84,7 @@ bool PostProcess::Initialize()
 }
 
 /**
- * @brief 保存済みのポストプロセス設定を読み込む
+ * @brief 共通設定を読み込み、固有設定の復元を各設定クラスへ委譲する
  */
 void PostProcess::LoadSettings()
 {
@@ -93,28 +93,25 @@ void PostProcess::LoadSettings()
 		return;
 	}
 
-	try
+	
+	std::ifstream file(mSettingsFilePath);
+	if (!file)
 	{
-		std::ifstream file(mSettingsFilePath);
-		if (!file)
-		{
-			std::cerr << "Failed to open post-process settings file." << std::endl;
-			return;
-		}
+		std::cerr << "Failed to open post-process settings file." << std::endl;
+		return;
+	}
 
-		nlohmann::json root;
-		file >> root;
-		mIsEnabled = root.value("Enabled", mIsEnabled);
-	}
-	catch (const std::exception& exception)
-	{
-		std::cerr << "Failed to load post-process settings: "
-			<< exception.what() << std::endl;
-	}
+	nlohmann::json root;
+	file >> root;
+	mEnabled = root.value("Enabled", mEnabled);
+
+	// ColorGradingの設定を復元する
+	mColorGrading.LoadSetting(root);
+	
 }
 
 /**
- * @brief ポストプロセスのオン・オフをファイルへ保存する
+ * @brief 各設定クラスが作成したJSONと共通設定を一つのファイルへ保存する
  *
  * @return 保存に成功した場合はtrue
  */
@@ -138,8 +135,11 @@ bool PostProcess::SaveSettings() const
 	}
 
 	nlohmann::json root;
-	root["Version"] = 1;
-	root["Enabled"] = mIsEnabled;
+	root["Version"] = 2;
+	root["Enabled"] = mEnabled;
+
+	// ColorGradingの設定を保存する
+	mColorGrading.SaveSetting(root);
 
 	std::ofstream file(mSettingsFilePath);
 	if (!file)
@@ -153,14 +153,18 @@ bool PostProcess::SaveSettings() const
 	return static_cast<bool>(file);
 }
 
+/**
+ * @brief ポストプロセス全体の有効状態を更新して保存する
+ * @param isEnabled ポストプロセス全体を有効にするかどうか
+ */
 void PostProcess::SetEnabled(bool isEnabled)
 {
-	if (mIsEnabled == isEnabled)
+	if (mEnabled == isEnabled)
 	{
 		return;
 	}
 
-	mIsEnabled = isEnabled;
+	mEnabled = isEnabled;
 	SaveSettings();
 }
 
@@ -174,7 +178,8 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 	PostProcessConstantBuffer constantBuffer{};
-	constantBuffer.isEnabled = mIsEnabled ? 1u : 0u;
+	constantBuffer.postProcessEnabled = mEnabled ? 1u : 0u;
+	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
 
 	//CPU側の値をGPU上の定数バッファへ転送
 	deviceContext->UpdateSubresource(
@@ -218,11 +223,12 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	ID3D11SamplerState* previousSampler = previousSamplerState.Get();
 	deviceContext->PSSetSamplers(0, 1, &previousSampler);
 }
-
-
+/**
+ * @brief ImGuiからカラーグレーディング設定を編集する
+ */
 void PostProcess::DebugWindow()
 {
-	ImGui::SetNextWindowSize(ImVec2(300.0f, 100.0f), ImGuiCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(340.0f, 320.0f), ImGuiCond_Once);
 
 	if (!ImGui::Begin("PostProcess"))
 	{
@@ -230,12 +236,27 @@ void PostProcess::DebugWindow()
 		return;
 	}
 
-	bool isEnabled = mIsEnabled;
-	if (ImGui::Checkbox("Enable Post Process", &isEnabled))
+	ImGui::SeparatorText("Post Process");
+	bool postProcessEnabled = mEnabled;
+	if (ImGui::Checkbox("Enabled##PostProcess", &postProcessEnabled))
 	{
-		SetEnabled(isEnabled);
+		SetEnabled(postProcessEnabled);
 	}
 
+	//カラーグレーディング設定
+	ImGui::SeparatorText("Color Grading");
+	mColorGrading.DrawImGui();
+
+	ImGui::Separator();
+	if (ImGui::Button("Save"))
+	{
+		SaveSettings();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Load"))
+	{
+		LoadSettings();
+	}
 
 	ImGui::End();
 }
