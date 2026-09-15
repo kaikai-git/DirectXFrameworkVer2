@@ -64,4 +64,3 @@ void ColorGrading::Reset()
 {
     mSettings = ColorGradingSettings{};
 }
-

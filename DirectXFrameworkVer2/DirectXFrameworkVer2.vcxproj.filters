@@ -538,6 +538,9 @@
     <ClCompile Include="TextRenderer.cpp">
       <Filter>System\Render\Text</Filter>
     </ClCompile>
+    <ClCompile Include="Vignette.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -991,6 +994,9 @@
     <ClInclude Include="TextRenderer.h">
       <Filter>System\Render\Text</Filter>
     </ClInclude>
+    <ClInclude Include="Vignette.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">
@@ -1029,12 +1035,17 @@
     <FxCompile Include="Shader\ColorGrading.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="PostProcess.hlsli" />
     <FxCompile Include="Shader\UIPixelShader.hlsl">
       <Filter>Shader\UI</Filter>
     </FxCompile>
     <FxCompile Include="Shader\UIVertexShader.hlsl">
       <Filter>Shader\UI</Filter>
+    </FxCompile>
+    <FxCompile Include="PostProcess.hlsli">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="Vignette.hlsli">
+      <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>

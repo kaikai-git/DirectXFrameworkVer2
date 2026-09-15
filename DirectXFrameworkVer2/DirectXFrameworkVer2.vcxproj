@@ -276,6 +276,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="UIText.cpp" />
+    <ClCompile Include="Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ColorGrading.h" />
@@ -429,6 +430,7 @@
     <ClInclude Include="Source\System\Window\WindowManager.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="UIText.h" />
+    <ClInclude Include="Vignette.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">

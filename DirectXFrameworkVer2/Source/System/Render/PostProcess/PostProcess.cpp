@@ -107,6 +107,7 @@ void PostProcess::LoadSettings()
 
 	// ColorGradingの設定を復元する
 	mColorGrading.LoadSetting(root);
+	mVignette.LoadSetting(root);
 	
 }
 
@@ -140,6 +141,7 @@ bool PostProcess::SaveSettings() const
 
 	// ColorGradingの設定を保存する
 	mColorGrading.SaveSetting(root);
+	mVignette.SaveSetting(root);
 
 	std::ofstream file(mSettingsFilePath);
 	if (!file)
@@ -180,6 +182,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	PostProcessConstantBuffer constantBuffer{};
 	constantBuffer.postProcessEnabled = mEnabled ? 1u : 0u;
 	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
+	constantBuffer.vignette = mVignette.GetSetting();
 
 	//CPU側の値をGPU上の定数バッファへ転送
 	deviceContext->UpdateSubresource(
@@ -224,7 +227,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	deviceContext->PSSetSamplers(0, 1, &previousSampler);
 }
 /**
- * @brief ImGuiからカラーグレーディング設定を編集する
+ * @brief ImGuiからポストプロセス全体と個別エフェクトの設定を編集する
  */
 void PostProcess::DebugWindow()
 {
@@ -246,6 +249,9 @@ void PostProcess::DebugWindow()
 	//カラーグレーディング設定
 	ImGui::SeparatorText("Color Grading");
 	mColorGrading.DrawImGui();
+
+	ImGui::SeparatorText("Vignette");
+	mVignette.DrawImGui();
 
 	ImGui::Separator();
 	if (ImGui::Button("Save"))

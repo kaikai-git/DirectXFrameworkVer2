@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "ColorGrading.h"
+#include "Vignette.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
@@ -30,12 +31,14 @@ struct alignas(16) PostProcessConstantBuffer
 	// 固有設定をHLSLと同じ16バイト境界から配置する。
 	float padding[3]{};
 	ColorGrading::ColorGradingSettings colorGradingSetting;
+	Vignette::VignetteSettings vignette;
 };
 
-static_assert(sizeof(PostProcessConstantBuffer) == 48);
+static_assert(sizeof(PostProcessConstantBuffer) == 64);
 static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
 static_assert(alignof(PostProcessConstantBuffer) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
+static_assert(offsetof(PostProcessConstantBuffer, vignette) == 48);
 
 
 /**
@@ -54,6 +57,7 @@ private:
 	// ポストプロセス専用シェーダー
 	Shader mShader;
 	ColorGrading mColorGrading;
+	Vignette mVignette;
 
 	// 画面端でテクスチャが繰り返されないようにClampするサンプラー
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> mClampSamplerState;
