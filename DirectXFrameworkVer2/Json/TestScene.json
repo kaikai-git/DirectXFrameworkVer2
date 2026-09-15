@@ -411,7 +411,7 @@
                 {
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "mansion_render_v03",
+                    "ModelPass": "mansion_render_v04",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -420,7 +420,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_render_v03",
+                    "TexPass": "mansion_render_v04",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1251,7 +1251,7 @@
                 {
                     "DrawMesh": true,
                     "Enable": false,
-                    "ModelPass": "mansion_collision_v03",
+                    "ModelPass": "mansion_collision_v04",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1260,7 +1260,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_collision_v03",
+                    "TexPass": "mansion_collision_v04",
                     "Type": "MeshRenderer"
                 },
                 {

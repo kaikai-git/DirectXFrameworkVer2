@@ -520,6 +520,7 @@
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="TextRenderer.cpp" />
+    <ClCompile Include="ShadowRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -961,6 +962,7 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="TextRenderer.h" />
+    <ClInclude Include="ShadowRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">
