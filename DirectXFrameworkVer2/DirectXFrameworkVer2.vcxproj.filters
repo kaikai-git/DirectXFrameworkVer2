@@ -521,6 +521,9 @@
     </ClCompile>
     <ClCompile Include="TextRenderer.cpp" />
     <ClCompile Include="ShadowRenderer.cpp" />
+    <ClCompile Include="ColorGrading.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -963,6 +966,9 @@
     </ClInclude>
     <ClInclude Include="TextRenderer.h" />
     <ClInclude Include="ShadowRenderer.h" />
+    <ClInclude Include="ColorGrading.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">
