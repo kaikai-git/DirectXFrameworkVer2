@@ -1,6 +1,7 @@
 ﻿#include "GameObject.h"
 #include "Component.h"
 #include "ComponentFactory.h"
+#include "IShadowCaster.h"
 #include <random>
 #include "Transform.h"
 #include "UI/RectTransform.h"
@@ -159,6 +160,28 @@ void GameObject::DrawComponents(Renderer* renderer)
 		if (comp->GetEnable())
 		{
 			comp->Draw(renderer);
+		}
+	}
+}
+
+void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	if (!GetActive())
+	{
+		return;
+	}
+
+	for (auto& comp : components)
+	{
+		if (!comp->GetEnable())
+		{
+			continue;
+		}
+
+		// 基底ComponentへShadow関数を追加せず、明示的に対応した描画Componentだけを参加させる。
+		if (auto* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
+		{
+			shadowCaster->DrawShadow(shadowRenderer);
 		}
 	}
 }

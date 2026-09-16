@@ -146,6 +146,22 @@ void Scene::DrawWorld(Renderer* renderer)
 	
 }
 
+void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。
+	for (const auto& gameObject : sceneGameObjects)
+	{
+		if (!gameObject ||
+			gameObject->GetIsDestroy() ||
+			gameObject->GetSpace() != GameObjectSpace::World)
+		{
+			continue;
+		}
+
+		gameObject->DrawShadow(shadowRenderer);
+	}
+}
+
 
 /**
  * @brief デバッグ描画

@@ -5,6 +5,7 @@
 #include <map>
 #include "Layer.h"
 class Renderer;
+class ShadowRenderer;
 class GameObject;
 class CameraComponent;
 class WindowManager;
@@ -35,6 +36,11 @@ public:
 	virtual void Init(std::vector<WindowManager*>& windows);
 	void Update(float deltaTime);
 	void DrawWorld(Renderer* renderer);
+	/**
+	 * @brief カメラの可視範囲に依存せず、Shadow対象のWorld Objectを描画する
+	 * @param shadowRenderer Shadow Passの状態を管理するRenderer
+	 */
+	void DrawShadow(ShadowRenderer& shadowRenderer);
 	void DrawDebug(Renderer* renderer);
 	void DrawUI(Renderer* renderer);
 

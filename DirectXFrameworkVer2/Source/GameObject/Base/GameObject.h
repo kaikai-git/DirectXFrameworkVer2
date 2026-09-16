@@ -15,6 +15,7 @@
 
 class Transform;
 class RectTransform;
+class ShadowRenderer;
 
 class GameObject
 {
@@ -169,6 +170,11 @@ public:
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);
+    /**
+     * @brief Shadow描画に対応したComponentだけをShadow Passへ参加させる
+     * @param shadowRenderer Shadow Passの状態を管理するRenderer
+     */
+    void DrawShadow(ShadowRenderer& shadowRenderer);
     void DrawUIComponents(Renderer* renderer);
     void DrawDebugComponents(Renderer* renderer);
 
