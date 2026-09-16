@@ -40,6 +40,7 @@ enum class DepthState
 
 class PostProcess;
 class OutlineRenderer;
+class ShadowRenderer;
 struct SUBSET;
 
 class Renderer
@@ -81,6 +82,7 @@ private:
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
+	static std::unique_ptr<ShadowRenderer> mShadowRenderer; // 全ウィンドウで共有するShadow資源
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
@@ -128,6 +130,7 @@ public:
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
 	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }
+	static ShadowRenderer* GetShadowRenderer(void) { return mShadowRenderer.get(); }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
 	static void SetDepthState(DepthState state);

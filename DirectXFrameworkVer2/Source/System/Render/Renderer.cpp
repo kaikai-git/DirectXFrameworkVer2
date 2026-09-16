@@ -5,6 +5,7 @@
 #include "System/Render/UI/UIDefine.h"
 #include "TextRenderer.h"
 #include "OutlineRenderer.h"
+#include "ShadowRenderer.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -26,6 +27,7 @@ ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
 std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
+std::unique_ptr<ShadowRenderer> Renderer::mShadowRenderer;
 
 ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
 
@@ -163,6 +165,12 @@ HRESULT Renderer::InitDevice()
 	hr = outlineRenderer->Initialize();
 	if (FAILED(hr)) return hr;
 	mOutlineRenderer = std::move(outlineRenderer);
+
+	auto shadowRenderer = std::make_unique<ShadowRenderer>();
+	hr = shadowRenderer->Initialize(m_pDevice, m_pDeviceContext);
+	if (FAILED(hr)) return hr;
+	mShadowRenderer = std::move(shadowRenderer);
+
 	return InitTextRendering();
 }
 
@@ -415,6 +423,7 @@ void Renderer::UninitDevice()
 		m_pDeviceContext->ClearState();
 
 	}
+	mShadowRenderer.reset();
 	mOutlineRenderer.reset();
 
 	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
