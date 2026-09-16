@@ -405,6 +405,8 @@
     <ClInclude Include="Source\System\Render\Renderer.h" />
     <ClInclude Include="Source\System\Render\OutlineRenderer.h" />
     <ClInclude Include="Source\System\Render\VertexTypes.h" />
+    <ClInclude Include="Source\System\Render\ShadowTypes.h" />
+    <ClInclude Include="Source\System\Render\IShadowCaster.h" />
     <ClInclude Include="Source\System\Image\ResourseManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />

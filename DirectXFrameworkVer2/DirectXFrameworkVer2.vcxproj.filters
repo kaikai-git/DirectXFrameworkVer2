@@ -609,6 +609,12 @@
     <ClInclude Include="Source\System\Render\VertexTypes.h">
       <Filter>System\Render</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Render\ShadowTypes.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\IShadowCaster.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Scene\Base\Scene.h">
       <Filter>Scene\Base</Filter>
     </ClInclude>
