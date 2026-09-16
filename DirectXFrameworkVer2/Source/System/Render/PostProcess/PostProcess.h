@@ -34,7 +34,7 @@ struct alignas(16) PostProcessConstantBuffer
 	Vignette::VignetteSettings vignette;
 };
 
-static_assert(sizeof(PostProcessConstantBuffer) == 64);
+static_assert(sizeof(PostProcessConstantBuffer) == 80);
 static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
 static_assert(alignof(PostProcessConstantBuffer) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);

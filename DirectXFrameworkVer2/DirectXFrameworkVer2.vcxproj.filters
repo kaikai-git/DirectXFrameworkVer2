@@ -1041,7 +1041,7 @@
     <FxCompile Include="Shader\UIVertexShader.hlsl">
       <Filter>Shader\UI</Filter>
     </FxCompile>
-    <FxCompile Include="PostProcess.hlsli">
+    <FxCompile Include="Shader\PostProcess.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
     <FxCompile Include="Vignette.hlsli">

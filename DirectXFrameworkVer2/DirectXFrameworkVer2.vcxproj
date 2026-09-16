@@ -276,6 +276,7 @@
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="UIText.cpp" />
+    <ClCompile Include="VHS.cpp" />
     <ClCompile Include="Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -430,6 +431,7 @@
     <ClInclude Include="Source\System\Window\WindowManager.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="UIText.h" />
+    <ClInclude Include="VHS.h" />
     <ClInclude Include="Vignette.h" />
   </ItemGroup>
   <ItemGroup>
@@ -528,7 +530,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
     </FxCompile>
-    <FxCompile Include="PostProcess.hlsli">
+    <FxCompile Include="Shader\PostProcess.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
@@ -537,6 +539,10 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </None>
     <FxCompile Include="Vignette.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
+    <FxCompile Include="VHS.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
     </FxCompile>

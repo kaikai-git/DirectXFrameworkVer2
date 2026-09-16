@@ -15,6 +15,16 @@ void Vignette::LoadSetting(const nlohmann::json& root)
 	settings.smoothness = grading.value("Smoothness", settings.smoothness);
 	settings.radius = grading.value("Radius", settings.radius);
 
+	if (grading.contains("Color") && grading["Color"].is_array() && grading["Color"].size() >= 3)
+	{
+		settings.color =
+		{
+			grading["Color"][0].get<float>(),
+			grading["Color"][1].get<float>(),
+			grading["Color"][2].get<float>()
+		};
+	}
+
 	mSettings = settings;
 }
 
@@ -26,7 +36,8 @@ void Vignette::SaveSetting(nlohmann::json& root) const
 		{ "Enabled", settings.enabled },
 		{ "Intensity", settings.intensity },
 		{ "Smoothness", settings.smoothness },
-		{ "Radius", settings.radius	 }
+		{ "Radius", settings.radius },
+		{ "Color", { settings.color.x, settings.color.y, settings.color.z } }
 	};
 }
 
@@ -41,6 +52,7 @@ void Vignette::DrawImGui()
 	ImGui::DragFloat("Intensity", &mSettings.intensity, 0.01f, 0.0f, 3.0f, "%.2f");
 	ImGui::DragFloat("Smoothness", &mSettings.smoothness, 0.01f, 0.0f, 3.0f, "%.2f");
 	ImGui::DragFloat("Radius", &mSettings.radius, 0.01f, 0.0f, 3.0f, "%.2f");
+	ImGui::ColorEdit3("Color", &mSettings.color.x);
 
 	if (ImGui::Button("Reset"))
 	{

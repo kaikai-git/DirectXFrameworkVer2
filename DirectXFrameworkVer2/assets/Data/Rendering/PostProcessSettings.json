@@ -2,8 +2,8 @@
     "ColorGrading": {
         "Contrast": 1.0,
         "Enabled": true,
-        "Exposure": 2.190000057220459,
-        "Gamma": 0.27000001072883606,
+        "Exposure": 1.0,
+        "Gamma": 1.0,
         "Saturation": 1.0,
         "Tint": [
             1.0,
@@ -12,5 +12,16 @@
         ]
     },
     "Enabled": true,
-    "Version": 2
+    "Version": 2,
+    "Vignette": {
+        "Color": [
+            0.6286919713020325,
+            0.010610844008624554,
+            0.010610844008624554
+        ],
+        "Enabled": 1,
+        "Intensity": 2.0399999618530273,
+        "Radius": 0.9300000071525574,
+        "Smoothness": 0.6000000238418579
+    }
 }

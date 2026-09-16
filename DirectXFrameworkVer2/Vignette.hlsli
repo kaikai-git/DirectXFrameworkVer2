@@ -7,6 +7,7 @@ struct VignetteSettings
     float gIntensity;
     float gSmoothness;
     float gRadius;
+    float3 gColor;
 };
 
 /**
@@ -16,6 +17,7 @@ struct VignetteSettings
  * @param intensity 周辺を暗くする強さ
  * @param smoothness 中央から暗くなるまでの境界の滑らかさ
  * @param radius 暗くなり始める中央からの距離
+ * @param vignetteColor 周辺部へ補間するビネットの色
  * @return ビネット適用後のシーン色
  */
 float3 ApplyVignette(
@@ -23,9 +25,10 @@ float3 ApplyVignette(
     float2 uv,
     float intensity,
     float smoothness,
-    float radius)
+    float radius,
+    float3 vignetteColor)
 {
-    // UVを画面中央が原点になる-1～1の座標へ変換し、中央からの距離を求める。
+    // 中央を(0.5,0.5)から(0,0)へ変換　UVを画面中央が原点になる-1～1の座標へ変換し、中央からの距離を求める。
     const float2 centeredUv = uv * 2.0f - 1.0f;
     const float distanceFromCenter = length(centeredUv);
 
@@ -36,9 +39,11 @@ float3 ApplyVignette(
         radius + edgeWidth,
         distanceFromCenter);
 
-    // 強度を周辺部分だけへ適用し、色を黒方向へ減衰させる。
-    const float attenuation = 1.0f - saturate(edge * intensity);
-    return color * attenuation;
+    // 強度を周辺部分だけへ適用し、黒を含む指定色へ滑らかに補間する。
+    // 初期値を黒にすることで、従来の暗転ビネットと同じ見た目を維持する。
+    const float vignetteAmount = saturate(edge * intensity);
+    float outColor = lerp(color, vignetteColor, vignetteAmount);
+    return outColor;
 }
 
 #endif

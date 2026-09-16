@@ -1,9 +1,6 @@
 ﻿#pragma once
-class Vinette
-{
-};
 
-#include "Vignette.h"
+#include <SimpleMath.h>
 #include <cstdint>
 #include <nlohmann/json.hpp>
 
@@ -20,6 +17,12 @@ public:
         float intensity = 0.35f;   // 暗くする強さ
         float smoothness = 0.5f;   // 中央→周辺への境界の滑らかさ
         float radius = 0.75f;      // 暗くなり始める範囲
+        DirectX::SimpleMath::Vector3 color =
+        {
+            0.0f,
+            0.0f,
+            0.0f
+        }; // 周辺部へ補間する色。黒なら従来の暗転になる。
     };
 
 public:
@@ -44,7 +47,7 @@ public:
     /** @brief 設定をメモリ上で編集し、描画へ即時反映できるようにする */
     void DrawImGui();
 
-    /** @brief Color Grading固有設定だけをニュートラル値へ戻す */
+    /** @brief ビネット固有設定だけを初期値へ戻す */
     void Reset();
 
 

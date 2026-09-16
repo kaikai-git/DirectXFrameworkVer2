@@ -38,7 +38,8 @@ float4 main(VS_OUT input) : SV_TARGET
             input.uv,
             vignette.gIntensity,
             vignette.gSmoothness,
-            vignette.gRadius);
+            vignette.gRadius,
+            vignette.gColor);
     }
     
     return color;

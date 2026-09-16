@@ -231,7 +231,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
  */
 void PostProcess::DebugWindow()
 {
-	ImGui::SetNextWindowSize(ImVec2(340.0f, 320.0f), ImGuiCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(340.0f, 360.0f), ImGuiCond_Once);
 
 	if (!ImGui::Begin("PostProcess"))
 	{
