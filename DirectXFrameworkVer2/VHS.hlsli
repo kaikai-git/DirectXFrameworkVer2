@@ -13,6 +13,8 @@ struct VHSSettings
     float gPadding;
 };
 
+
+
 /**
  * @brief 画面の走査行ごとに揺らぎを加え、VHS風の水平ずれを作る
  * @param uv 画面テクスチャのUV座標
@@ -39,6 +41,38 @@ float2 ApplyVHSDistortion(float2 uv, float distortion, float time)
     return saturate(uv);
 }
 
+
+
+
+/**
+ * @brief VHSの水平歪みと色収差を反映して入力映像を取得する
+ * @param sceneTexture 入力映像のテクスチャ
+ * @param sceneSampler 入力映像のサンプリングに使用するサンプラー
+ * @param uv 歪みを加える前の画面UV座標
+ * @param settings VHS固有の設定
+ * @return 色収差適用後のRGBと、中心サンプルのアルファを保持したシーン色
+ */
+float4 SampleVHS(Texture2D sceneTexture, SamplerState sceneSampler, float2 uv, VHSSettings settings)
+{
+    float2 sampleUv = uv;
+    if (settings.gVHSEnabled != 0)
+    {
+        sampleUv = ApplyVHSDistortion(sampleUv, settings.gDistortion, settings.gTime);
+    }
+
+    // 無効時はUVを変更せず通常サンプルを返すため、呼び出し側で取得経路を重複させる必要がない。
+    float4 color = sceneTexture.Sample(sceneSampler, sampleUv);
+    if (settings.gVHSEnabled != 0 && settings.gChromaticOffset > 0.0f)
+    {
+        // 赤と青を左右へ別々にずらし、アナログ映像の色にじみを作る。
+        const float red = sceneTexture.Sample(sceneSampler, saturate(sampleUv + float2(settings.gChromaticOffset, 0.0f))).r;
+        const float blue = sceneTexture.Sample(sceneSampler, saturate(sampleUv - float2(settings.gChromaticOffset, 0.0f))).b;
+        color.rgb = float3(red, color.g, blue);
+    }
+
+    return color;
+}
+
 /**
  * @brief 走査線と時間変化するアナログノイズを映像へ重ねる
  * @param color 入力映像のRGB色
@@ -49,7 +83,7 @@ float2 ApplyVHSDistortion(float2 uv, float distortion, float time)
  * @param time エフェクト開始からの経過時間
  * @return VHS効果を加えたRGB色
  */
-float3 ApplyVHS(
+float3 ApplyVHSScanlinesAndNoise(
     float3 color,
     float2 uv,
     float noiseIntensity,

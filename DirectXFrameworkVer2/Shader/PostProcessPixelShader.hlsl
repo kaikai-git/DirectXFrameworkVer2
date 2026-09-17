@@ -18,26 +18,23 @@ cbuffer PostProcessBuffer : register(b5)
 
 
 
+/**
+ * @brief 各エフェクトの適用順を管理し、色補正後に走査線とノイズを重ねる従来の見た目を維持する
+ * @param input 全画面描画用の頂点シェーダー出力
+ * @return ポストエフェクト適用後のシーン色
+ */
 float4 main(VS_OUT input) : SV_TARGET
 {
-    float2 sampleUv = input.uv;
-    if (gPostProcessEnabled != 0 && vhs.gVHSEnabled != 0)
+    // ポストプロセス全体が無効なら元映像をそのまま返す。
+    if (gPostProcessEnabled == 0)
     {
-        sampleUv = ApplyVHSDistortion(sampleUv, vhs.gDistortion, vhs.gTime);
+        return gSceneTexture.Sample(gSamplerState, input.uv);
     }
 
-    float4 color = gSceneTexture.Sample(gSamplerState, sampleUv);
-
-    if (gPostProcessEnabled != 0 && vhs.gVHSEnabled != 0 && vhs.gChromaticOffset > 0.0f)
-    {
-        // 赤と青を左右へ別々にずらし、アナログ映像の色にじみを作る。
-        const float red = gSceneTexture.Sample(gSamplerState, saturate(sampleUv + float2(vhs.gChromaticOffset, 0.0f))).r;
-        const float blue = gSceneTexture.Sample(gSamplerState,saturate(sampleUv - float2(vhs.gChromaticOffset, 0.0f))).b;
-        color.rgb = float3(red, color.g, blue);
-    }
+    float4 color = SampleVHS(gSceneTexture, gSamplerState, input.uv, vhs);
 
     //カラーグレーディング
-    if (gPostProcessEnabled != 0 && colorGrading.gColorGradingEnabled != 0)
+    if (colorGrading.gColorGradingEnabled != 0)
     {
         color.rgb = ApplyColorGrading(
             color.rgb,
@@ -49,7 +46,7 @@ float4 main(VS_OUT input) : SV_TARGET
     }
 
     //ビネット
-    if (gPostProcessEnabled != 0 && vignette.gVignetteEnabled != 0)
+    if (vignette.gVignetteEnabled != 0)
     {
         color.rgb = ApplyVignette(
             color.rgb,
@@ -60,10 +57,10 @@ float4 main(VS_OUT input) : SV_TARGET
             vignette.gColor);
     }
 
-    //VHS
-    if (gPostProcessEnabled != 0 && vhs.gVHSEnabled != 0)
+    // 色補正とビネットの後に重ねることで、走査線とノイズ自体はそれらの影響を受けない。
+    if (vhs.gVHSEnabled != 0)
     {
-        color.rgb = ApplyVHS(
+        color.rgb = ApplyVHSScanlinesAndNoise(
             color.rgb,
             input.uv,
             vhs.gNoiseIntensity,
@@ -71,6 +68,6 @@ float4 main(VS_OUT input) : SV_TARGET
             vhs.gScanlineFrequency,
             vhs.gTime);
     }
-    
+
     return color;
 }
