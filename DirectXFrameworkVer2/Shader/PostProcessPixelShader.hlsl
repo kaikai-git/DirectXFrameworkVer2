@@ -9,8 +9,6 @@ SamplerState gSamplerState : register(s0);
 cbuffer PostProcessBuffer : register(b5)
 {
     uint gPostProcessEnabled;
-    // C++側のネストしたColor Gradingデータを16バイト境界から読む。
-    float3 gPostProcessPadding;
     ColorGradingSettings colorGrading;
     VignetteSettings vignette;
     VHSSettings vhs;
@@ -25,13 +23,30 @@ cbuffer PostProcessBuffer : register(b5)
  */
 float4 main(VS_OUT input) : SV_TARGET
 {
-    // ポストプロセス全体が無効なら元映像をそのまま返す。
     if (gPostProcessEnabled == 0)
     {
-        return gSceneTexture.Sample(gSamplerState, input.uv);
+        return gSceneTexture.Sample(
+            gSamplerState,
+            input.uv);
     }
 
-    float4 color = SampleVHS(gSceneTexture, gSamplerState, input.uv, vhs);
+    float4 color;
+
+    if (vhs.gVHSEnabled != 0)
+    {
+        color = SampleVHS(
+            gSceneTexture,
+            gSamplerState,
+            input.uv,
+            vhs);
+    }
+    else
+    {
+        color = gSceneTexture.Sample(
+            gSamplerState,
+            input.uv);
+    }
+   
 
     //カラーグレーディング
     if (colorGrading.gColorGradingEnabled != 0)

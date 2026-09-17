@@ -54,15 +54,12 @@ float2 ApplyVHSDistortion(float2 uv, float distortion, float time)
  */
 float4 SampleVHS(Texture2D sceneTexture, SamplerState sceneSampler, float2 uv, VHSSettings settings)
 {
-    float2 sampleUv = uv;
-    if (settings.gVHSEnabled != 0)
-    {
-        sampleUv = ApplyVHSDistortion(sampleUv, settings.gDistortion, settings.gTime);
-    }
-
-    // 無効時はUVを変更せず通常サンプルを返すため、呼び出し側で取得経路を重複させる必要がない。
-    float4 color = sceneTexture.Sample(sceneSampler, sampleUv);
-    if (settings.gVHSEnabled != 0 && settings.gChromaticOffset > 0.0f)
+    const float2 sampleUv = ApplyVHSDistortion(uv, settings.gDistortion, settings.gTime);
+   
+     // 歪ませたUVを基準として映像を取得する。
+    float4 color =  sceneTexture.Sample(sceneSampler, sampleUv);    
+    
+    if (settings.gChromaticOffset > 0.0f)
     {
         // 赤と青を左右へ別々にずらし、アナログ映像の色にじみを作る。
         const float red = sceneTexture.Sample(sceneSampler, saturate(sampleUv + float2(settings.gChromaticOffset, 0.0f))).r;
