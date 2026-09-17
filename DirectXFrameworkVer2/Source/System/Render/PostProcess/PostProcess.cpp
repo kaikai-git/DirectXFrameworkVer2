@@ -108,6 +108,7 @@ void PostProcess::LoadSettings()
 	// ColorGradingの設定を復元する
 	mColorGrading.LoadSetting(root);
 	mVignette.LoadSetting(root);
+	mVHS.LoadSetting(root);
 	
 }
 
@@ -142,6 +143,7 @@ bool PostProcess::SaveSettings() const
 	// ColorGradingの設定を保存する
 	mColorGrading.SaveSetting(root);
 	mVignette.SaveSetting(root);
+	mVHS.SaveSetting(root);
 
 	std::ofstream file(mSettingsFilePath);
 	if (!file)
@@ -183,6 +185,10 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	constantBuffer.postProcessEnabled = mEnabled ? 1u : 0u;
 	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
 	constantBuffer.vignette = mVignette.GetSetting();
+
+	VHS::VHSSettings vhsSettings = mVHS.GetSetting();
+	vhsSettings.time = std::chrono::duration<float>(std::chrono::steady_clock::now() - mAnimationStartTime).count();
+	constantBuffer.vhs = vhsSettings;
 
 	//CPU側の値をGPU上の定数バッファへ転送
 	deviceContext->UpdateSubresource(
@@ -231,7 +237,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
  */
 void PostProcess::DebugWindow()
 {
-	ImGui::SetNextWindowSize(ImVec2(340.0f, 360.0f), ImGuiCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(420.0f, 600.0f), ImGuiCond_Once);
 
 	if (!ImGui::Begin("PostProcess"))
 	{
@@ -252,6 +258,9 @@ void PostProcess::DebugWindow()
 
 	ImGui::SeparatorText("Vignette");
 	mVignette.DrawImGui();
+
+	ImGui::SeparatorText("VHS");
+	mVHS.DrawImGui();
 
 	ImGui::Separator();
 	if (ImGui::Button("Save"))

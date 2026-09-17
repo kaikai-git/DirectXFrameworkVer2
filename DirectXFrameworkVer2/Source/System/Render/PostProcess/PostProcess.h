@@ -1,11 +1,13 @@
 ﻿#pragma once
 #include "ColorGrading.h"
 #include "Vignette.h"
+#include "VHS.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 
 #include <SimpleMath.h>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <d3d11.h>
@@ -32,13 +34,17 @@ struct alignas(16) PostProcessConstantBuffer
 	float padding[3]{};
 	ColorGrading::ColorGradingSettings colorGradingSetting;
 	Vignette::VignetteSettings vignette;
+	VHS::VHSSettings vhs;
 };
 
-static_assert(sizeof(PostProcessConstantBuffer) == 80);
+static_assert(sizeof(PostProcessConstantBuffer) == 112);
 static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
 static_assert(alignof(PostProcessConstantBuffer) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, vignette) == 48);
+static_assert(offsetof(PostProcessConstantBuffer, vhs) == 80);
+static_assert(sizeof(VHS::VHSSettings) == 32);
+static_assert(alignof(VHS::VHSSettings) == 16);
 
 
 /**
@@ -58,6 +64,7 @@ private:
 	Shader mShader;
 	ColorGrading mColorGrading;
 	Vignette mVignette;
+	VHS mVHS;
 
 	// 画面端でテクスチャが繰り返されないようにClampするサンプラー
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> mClampSamplerState;
@@ -65,6 +72,7 @@ private:
 
 	bool mInitialized = false;
 	bool mEnabled = true;
+	std::chrono::steady_clock::time_point mAnimationStartTime = std::chrono::steady_clock::now();
 	std::filesystem::path mSettingsFilePath{ "assets/Data/Rendering/PostProcessSettings.json" };
 
 	void LoadSettings();
