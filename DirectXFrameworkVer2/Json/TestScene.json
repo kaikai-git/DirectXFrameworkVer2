@@ -213,9 +213,9 @@
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 3.0999999046325684,
-                        "y": 2.799999952316284,
-                        "z": 6.699999809265137
+                        "x": 2.0,
+                        "y": 2.0,
+                        "z": 2.0
                     },
                     "Type": "BoxCollider"
                 }
@@ -238,9 +238,9 @@
                         "z": 162.7173309326172
                     },
                     "Rotation": {
-                        "w": 0.2562054395675659,
+                        "w": 0.2562054991722107,
                         "x": 0.0,
-                        "y": 0.9666224122047424,
+                        "y": 0.9666222929954529,
                         "z": 0.0
                     },
                     "Scale": {
@@ -513,14 +513,14 @@
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 0.5,
                         "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
                         "x": 2.0,
-                        "y": 2.0,
+                        "y": 1.0,
                         "z": 2.0
                     },
                     "Type": "BoxCollider"
@@ -961,16 +961,16 @@
                 },
                 {
                     "Center": {
-                        "x": 0.550000011920929,
-                        "y": 0.0,
-                        "z": -0.10000000149011612
+                        "x": 0.6210860013961792,
+                        "y": -0.0013469457626342773,
+                        "z": 0.03644149750471115
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 1.5,
-                        "y": 4.0,
-                        "z": 0.6000000238418579
+                        "x": 1.2432899475097656,
+                        "y": 3.9432899951934814,
+                        "z": 0.18283100426197052
                     },
                     "Type": "BoxCollider"
                 },
@@ -1064,14 +1064,14 @@
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 0.5,
                         "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
                         "x": 2.0,
-                        "y": 2.0,
+                        "y": 1.0,
                         "z": 2.0
                     },
                     "Type": "BoxCollider"
@@ -1157,14 +1157,14 @@
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 0.5,
                         "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
                         "x": 2.0,
-                        "y": 2.0,
+                        "y": 1.0,
                         "z": 2.0
                     },
                     "Type": "BoxCollider"
@@ -1298,7 +1298,7 @@
             "Uuid": "7df1de9a-ea217a04-60a7bcae-f866fa7"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -1327,6 +1327,67 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "d5233e51-ed518cba-3d67e284-63cd8a37"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "Balloon",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "Balloon",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -0.01042097806930542,
+                        "y": -1.4400334358215332,
+                        "z": 0.00813150405883789
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.595205783843994,
+                        "y": 3.4398069381713867,
+                        "z": 2.6052989959716797
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "rt",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8c5d29d5-e3912a06-ead8ed17-f42d1093"
         }
     ]
 }

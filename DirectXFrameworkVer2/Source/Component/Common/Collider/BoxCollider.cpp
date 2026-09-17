@@ -1,4 +1,5 @@
 ﻿#include "BoxCollider.h"
+#include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include "Debugger.h"
@@ -16,7 +17,25 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 void BoxCollider::Start()
 {
+    Collider::Start();
 }
+
+/**
+ * @brief メッシュローカルBoundsの中心と寸法をBoxColliderの初期値にする
+ *
+ * TransformのScaleをCollider寸法へ混ぜず、後続のワールド変換へ任せることで、
+ * 追加後にScaleを変更してもメッシュとの相対的な覆い方を保つ。
+ * @param bounds メッシュローカル空間の境界
+ */
+void BoxCollider::FitToMeshBounds(const MeshBounds& bounds)
+{
+	const Vector3 boundsCenter = bounds.GetCenter();
+	const Vector3 boundsSize = bounds.GetSize();
+	SetCenter(boundsCenter.x, boundsCenter.y, boundsCenter.z);
+	SetSize(boundsSize.x, boundsSize.y, boundsSize.z);
+}
+
+
 
 void BoxCollider::Update(float deltaTime)
 {

@@ -1,14 +1,32 @@
 ﻿#include "Collider.h"
 
+#include "MeshRenderer.h"
+#include "StaticMesh.h"
+
 Collider::Collider(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 
 }
 
+
 void Collider::Start()
 {
+	MeshRenderer* meshRenderer = mOwner ? mOwner->GetComponent<MeshRenderer>() : nullptr;
+	const std::shared_ptr<StaticMesh> staticMesh = meshRenderer ? meshRenderer->GetStaticMesh() : nullptr;
+	if (!staticMesh || !staticMesh->GetBounds().IsValid())
+	{
+		return;
+	}
+
+	FitToMeshBounds(staticMesh->GetBounds());
 }
+
+void Collider::FitToMeshBounds(const MeshBounds& bounds)
+{
+	(void)bounds;
+}
+
 
 
 void Collider::Update(float deltaTime)

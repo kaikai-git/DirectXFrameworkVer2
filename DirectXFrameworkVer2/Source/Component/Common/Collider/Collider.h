@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include "Physics/Physics.h"
+struct MeshBounds;
 /// <summary>
 /// 当たり判定の基底コンポーネントクラス
 /// </summary>
@@ -12,6 +13,11 @@ private:
 
 protected:
 	bool isDrawDebug = true;	//コライダー描画
+	/**
+	 * @brief 形状Colliderが必要に応じてメッシュ境界を初期寸法へ反映する
+	 * @param bounds メッシュローカル空間の境界
+	 */
+	virtual void FitToMeshBounds(const MeshBounds& bounds);
 
 
 public:

@@ -1,8 +1,25 @@
 ﻿#include "StaticMesh.h"
 #include "AssimpPerse.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
+/**
+ * @brief モデルを読み込み、Colliderや回転中心が共有できるローカルBoundsを確定する
+ * @param fileName 読み込むモデルファイル
+ * @param textureDirectory テクスチャを探すディレクトリ
+ */
 void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 {
+	// 同じStaticMeshを再ロードしても、以前の頂点やBoundsが新しいモデルへ混ざらないようにする。
+	mVertices.clear();
+	mIndices.clear();
+	mSubsets.clear();
+	mMaterials.clear();
+	mTextureNames.clear();
+	mTextures.clear();
+	mBounds = MeshBounds{};
+
 	std::vector<AssimpPerse::SUBSET> subsets{};					//サブセット情報
 	std::vector<std::vector<AssimpPerse::VERTEX>>vertices{};	//頂点データ（メッシュ単位）
 	std::vector<std::vector<unsigned int>> indices{};			//インデックスデータ メッシュ単位
@@ -30,6 +47,43 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 			vertex.color = DirectX::SimpleMath::Color(v.color.r, v.color.g, v.color.b, v.color.a);
 
 			mVertices.emplace_back(vertex);
+		}
+	}
+
+	// Boundsを利用する複数の機能で頂点走査を重複させないよう、読み込み時に一度だけ計算する。
+	if (!mVertices.empty())
+	{
+		mBounds.min = DirectX::SimpleMath::Vector3(
+			(std::numeric_limits<float>::max)(),
+			(std::numeric_limits<float>::max)(),
+			(std::numeric_limits<float>::max)());
+		mBounds.max = DirectX::SimpleMath::Vector3(
+			(std::numeric_limits<float>::lowest)(),
+			(std::numeric_limits<float>::lowest)(),
+			(std::numeric_limits<float>::lowest)());
+
+		for (const Vertex3D& vertex : mVertices)
+		{
+			const auto& position = vertex.position;
+			// 不正な頂点値は境界全体をNaNにし得るため除外し、有効な頂点だけでBoundsを作る。
+			if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z))
+			{
+				continue;
+			}
+
+			mBounds.min.x = (std::min)(mBounds.min.x, position.x);
+			mBounds.min.y = (std::min)(mBounds.min.y, position.y);
+			mBounds.min.z = (std::min)(mBounds.min.z, position.z);
+			mBounds.max.x = (std::max)(mBounds.max.x, position.x);
+			mBounds.max.y = (std::max)(mBounds.max.y, position.y);
+			mBounds.max.z = (std::max)(mBounds.max.z, position.z);
+			mBounds.isValid = true;
+		}
+
+		// 有効な頂点がなければ未初期化の極値を残さず、原点中心の無効Boundsに戻す。
+		if (!mBounds.isValid)
+		{
+			mBounds = MeshBounds{};
 		}
 	}
 

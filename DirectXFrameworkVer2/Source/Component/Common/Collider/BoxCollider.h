@@ -10,6 +10,7 @@ class BoxCollider : public Collider
 {
 
 private:
+	void FitToMeshBounds(const MeshBounds& bounds) override;
 	Vector3 size = Vector3(1.0f, 1.0f, 1.0f);	//コライダーの大きさ
 	Vector3 center = Vector3(0.0f,0.0f,0.0f);	//コライダーの中心位置
 	static bool UpdateRayAABBIntersectionInterval(float rayOrigin, float rayDirection, float slabMin, float slabMax, float& tMin, float& tMax);	//レイとAABBの各方向のスラブについて、交差区間を更新する

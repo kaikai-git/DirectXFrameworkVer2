@@ -1,6 +1,7 @@
 ﻿#include "CapsuleCollider.h"
 #include "Physics/CollisionMath.h"
 #include "GameObject.h"
+#include "StaticMesh.h"
 #include "Transform.h"
 #include "Debugger.h"
 #include "DebugDraw.h"
@@ -13,6 +14,32 @@ CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
     : Collider(owner, updateOrder)
 {
     componentName = "CapsuleCollider";
+}
+
+void CapsuleCollider::Start()
+{
+    Collider::Start();
+}
+
+
+/**
+ * @brief メッシュ全体を包むローカルY軸カプセルの初期寸法を求める
+ *
+ * XZ矩形の対角半分を半径に採用して角まで覆い、上下端を円柱部に含めるために
+ * BoundsのY寸法へ両端分の半径を加えた全高を設定する。
+ * @param bounds メッシュローカル空間の境界
+ */
+void CapsuleCollider::FitToMeshBounds(const MeshBounds& bounds)
+{
+    const Vector3 boundsSize = bounds.GetSize();
+    const Vector3 boundsCenter = bounds.GetCenter();
+    const float halfWidth = boundsSize.x * 0.5f;
+    const float halfDepth = boundsSize.z * 0.5f;
+    const float fittedRadius = std::sqrt(halfWidth * halfWidth + halfDepth * halfDepth);
+
+    SetCenter(boundsCenter);
+    SetRadius(fittedRadius);
+    SetHeight(boundsSize.y + fittedRadius * 2.0f);
 }
 
 /**

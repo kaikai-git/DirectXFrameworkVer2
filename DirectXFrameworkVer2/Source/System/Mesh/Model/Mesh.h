@@ -4,6 +4,28 @@
 #include <string>
 #include "VertexTypes.h"
 
+/**
+ * @brief メッシュローカル空間の軸平行境界を保持する
+ */
+struct MeshBounds
+{
+	DirectX::SimpleMath::Vector3 min = DirectX::SimpleMath::Vector3::Zero;
+	DirectX::SimpleMath::Vector3 max = DirectX::SimpleMath::Vector3::Zero;
+	bool isValid = false;
+
+	DirectX::SimpleMath::Vector3 GetCenter() const
+	{
+		return isValid ? (min + max) * 0.5f : DirectX::SimpleMath::Vector3::Zero;
+	}
+
+	DirectX::SimpleMath::Vector3 GetSize() const
+	{
+		return isValid ? max - min : DirectX::SimpleMath::Vector3::Zero;
+	}
+
+	bool IsValid() const { return isValid; }
+};
+
 //サブセット
 struct SUBSET
 {

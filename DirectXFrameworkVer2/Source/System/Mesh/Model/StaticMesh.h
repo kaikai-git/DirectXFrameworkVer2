@@ -12,10 +12,12 @@ private:
 	std::vector<SUBSET>	  mSubsets;			// サブセット情報
 	std::vector<std::string> mTextureNames;			// テクスチャ名
 	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// テクスチャ群
+	MeshBounds mBounds;										// メッシュローカル空間のBounds
 
 
 public:
 	void Load(std::string fileName, std::string textureDirectory = "");
+	const MeshBounds& GetBounds() const { return mBounds; }
 
 	const std::vector<MATERIAL>& GetMaterials()const
 	{
