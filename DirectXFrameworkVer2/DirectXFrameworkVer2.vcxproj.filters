@@ -526,6 +526,12 @@
     <ClCompile Include="ColorGrading.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
+    <ClCompile Include="VHS.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleRotateStageBehaviour.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
     <ClCompile Include="GameObjectReference.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
@@ -988,6 +994,12 @@
     <ClInclude Include="ColorGrading.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
+    <ClInclude Include="VHS.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleRotateStageBehaviour.h">
+      <Filter>Component</Filter>
+    </ClInclude>
     <ClInclude Include="GameObjectReference.h">
       <Filter>GameObject</Filter>
     </ClInclude>
@@ -1051,6 +1063,9 @@
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
     <FxCompile Include="Vignette.hlsli">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="VHS.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>

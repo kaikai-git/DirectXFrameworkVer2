@@ -9,7 +9,11 @@ struct MeshBounds;
 class Collider : public Component
 {
 private:
-
+	/**
+	 * @brief モデル差し替え後も現在のメッシュからフィット用Boundsを取得する
+	 * @return 所有者のStaticMeshが保持する有効なBounds。取得できない場合はnullptr
+	 */
+	const MeshBounds* GetMeshBoundsForFit() const;
 
 protected:
 	bool isDrawDebug = true;	//コライダー描画

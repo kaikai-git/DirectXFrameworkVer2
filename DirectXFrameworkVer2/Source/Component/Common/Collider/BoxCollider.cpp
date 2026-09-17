@@ -293,8 +293,12 @@ nlohmann::json BoxCollider::SaveComponent()
     return compJson;
 }
 
+/**
+ * @brief メッシュへの再フィットとローカル形状の手動編集をInspectorで行う
+ */
 void BoxCollider::DebugComponent()
 {
+	Collider::DebugComponent();
 
     //コライダーサイズの変更
     {

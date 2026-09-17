@@ -176,10 +176,11 @@ void CapsuleCollider::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief ImGuiからカプセル形状とデバッグ表示を編集する
+ * @brief ImGuiからメッシュへの再フィットとカプセル形状・デバッグ表示の編集を行う
  */
 void CapsuleCollider::DebugComponent()
 {
+    Collider::DebugComponent();
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
     float editedRadius = radius;
     float editedHeight = height;
