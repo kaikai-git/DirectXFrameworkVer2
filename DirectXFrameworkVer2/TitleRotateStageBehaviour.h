@@ -24,15 +24,33 @@ public:
     void Start() override;
 
     /**
-     * @brief モデルの見た目の中心を保ちながらY軸回転させる
+     * @brief 外部からの移動を回転中心に反映し、モデルの見た目の中心を軸にY軸回転させる
      * @param deltaTime 前フレームからの経過時間
      */
     void Update(float deltaTime) override;
+
+    /**
+     * @brief 保存された回転速度と有効状態を復元する
+     * @param compJson コンポーネントの設定JSON
+     */
+    void LoadComponent(const nlohmann::json& compJson) override;
+
+    /**
+     * @brief シーン再読み込み時にコンポーネントと回転速度を復元できる設定を保存する
+     * @return コンポーネントの種類・有効状態・回転速度を含むJSON
+     */
+    nlohmann::json SaveComponent() override;
+
+    /**
+     * @brief Inspectorで回転速度を編集し、実行中の回転へ反映する
+     */
+    void DebugComponent() override;
 
 private:
     Transform* transform = nullptr;
     DirectX::SimpleMath::Vector3 mPivotOffset{};
     DirectX::SimpleMath::Vector3 mPivotPosition{};
+    DirectX::SimpleMath::Vector3 mLastAppliedLocalPosition{}; // 自身の回転補正と外部からの移動を区別する基準位置
     DirectX::SimpleMath::Vector3 mBaseRotationEuler{};
     float mElapsedYawRadians = 0.0f;
     float rotateSpeed = 0.5f; // 回転速度（ラジアン/秒）
