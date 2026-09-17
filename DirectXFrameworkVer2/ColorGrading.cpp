@@ -33,6 +33,8 @@ void ColorGrading::LoadSetting(const nlohmann::json& root)
 
 void ColorGrading::SaveSetting(nlohmann::json& root) const
 {
+	ImGui::PushID("ColorGradingSettings");
+
 	const ColorGradingSettings& settings = mSettings;
 	root["ColorGrading"] =
 	{
@@ -43,6 +45,9 @@ void ColorGrading::SaveSetting(nlohmann::json& root) const
 		{ "Gamma", settings.gamma },
 		{ "Tint", { settings.tint.x, settings.tint.y, settings.tint.z } }
 	};
+
+	ImGui::PopID();
+
 }
 
 void ColorGrading::DrawImGui()

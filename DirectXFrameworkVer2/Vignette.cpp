@@ -43,6 +43,8 @@ void Vignette::SaveSetting(nlohmann::json& root) const
 
 void Vignette::DrawImGui()
 {
+	ImGui::PushID("Vignette");
+
 	bool enabled = mSettings.enabled != 0;
 	if (ImGui::Checkbox("Enabled", &enabled))
 
@@ -58,6 +60,8 @@ void Vignette::DrawImGui()
 	{
 		Reset();
 	}
+	ImGui::PopID();
+
 }
 
 void Vignette::Reset()
