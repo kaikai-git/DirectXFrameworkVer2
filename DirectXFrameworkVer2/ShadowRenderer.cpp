@@ -2,6 +2,7 @@
 
 #include "Renderer.h"
 #include "Shader.h"
+#include "Mesh.h"
 
 #include <utility>
 #include <vector>
@@ -184,6 +185,65 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 
 	mPassActive = true;
 	return true;
+}
+
+
+/**
+ * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
+ * @param world 描画対象のワールド行列
+ * @param subsets インデックス描画範囲の一覧
+ */
+void ShadowRenderer::DrawMesh(
+	const DirectX::SimpleMath::Matrix& world,
+	const std::vector<SUBSET>& subsets)
+{
+	if (!mIsInitialized ||
+		!mPassActive ||
+		!mShadowObjectBuffer)
+	{
+		return;
+	}
+
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
+	if (!context)
+	{
+		return;
+	}
+
+	// このMeshのWorld MatrixをHLSLへ渡すためTransposeする。
+	ShadowObjectConstants gpuObjectConstants{};
+	gpuObjectConstants.world = world.Transpose();
+
+	//VSb0で使用するShadow Object Bufferの中身を更新する。
+	context->UpdateSubresource
+	(
+		mShadowObjectBuffer.Get(),
+		0,
+		nullptr,
+		&gpuObjectConstants,
+		0,
+		0
+	);
+
+	//Shadow Object Bufferをセットする。
+	ID3D11Buffer* shadowObjectBuffer = mShadowObjectBuffer.Get();
+	context->VSSetConstantBuffers
+	(
+		ShadowBinding::ObjectConstantBufferSlot,
+		1,
+		&shadowObjectBuffer
+	);
+
+	//GPUに描画命令
+	for (const SUBSET& subset : subsets)
+	{
+		context->DrawIndexed
+		(
+			subset.indexNum,
+			subset.indexBase,
+			subset.vertexBase
+		);
+	}
 }
 
 /**

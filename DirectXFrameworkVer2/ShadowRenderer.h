@@ -2,10 +2,13 @@
 
 #include <d3d11.h>
 #include <cstdint>
+#include <vector>
 #include <wrl/client.h>
 #include "ShadowTypes.h"
 
 using Microsoft::WRL::ComPtr;
+
+struct SUBSET;
 
 /**
  * @brief ライト視点の深度をShadowMapへ記録するためのRenderer
@@ -36,6 +39,15 @@ public:
 	 * @return 必要なリソースと有効なShadow Lightが揃い、Passを開始した場合はtrue
 	 */
 	bool Begin(const ShadowLightConstants& lightConstants);
+
+	/**
+	 * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
+	 * @param world 描画対象のワールド行列
+	 * @param subsets インデックス描画範囲の一覧
+	 */
+	void DrawMesh(
+		const DirectX::SimpleMath::Matrix& world,
+		const std::vector<SUBSET>& subsets);
 
 	/// 現在のShadowMapの一辺の解像度を返す。
 	std::uint32_t GetResolution() const { return mResolution; }
