@@ -166,10 +166,12 @@ HRESULT Renderer::InitDevice()
 	if (FAILED(hr)) return hr;
 	mOutlineRenderer = std::move(outlineRenderer);
 
-	/*auto shadowRenderer = std::make_unique<ShadowRenderer>();
-	hr = shadowRenderer->Initialize(m_pDevice, m_pDeviceContext);
+
+	auto shadowRenderer = std::make_unique<ShadowRenderer>();
+	hr = shadowRenderer->Initialize();
+
 	if (FAILED(hr)) return hr;
-	mShadowRenderer = std::move(shadowRenderer);*/
+	mShadowRenderer = std::move(shadowRenderer);
 
 	return InitTextRendering();
 }
