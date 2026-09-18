@@ -30,6 +30,13 @@ public:
 	 */
 	bool SetResolution(std::uint32_t resolution);
 
+	/**
+	 * @brief Shadow Pass用の描画状態を設定し、ShadowMapへの深度書き込みを開始する
+	 * @param lightConstants Shadow対象Lightの有効状態、Index、Light View Projection
+	 * @return 必要なリソースと有効なShadow Lightが揃い、Passを開始した場合はtrue
+	 */
+	bool Begin(const ShadowLightConstants& lightConstants);
+
 	/// 現在のShadowMapの一辺の解像度を返す。
 	std::uint32_t GetResolution() const { return mResolution; }
 	/// Scene Passから参照するShadowMapのSRVを返す。
@@ -94,6 +101,9 @@ private:
 	// ShadowMapへ深度を書き込むためのDepthStencil設定。
 	ComPtr<ID3D11DepthStencilState> mShadowDepthStencilState;
 
+	// 色出力を行わないShadow Pass用のBlend設定。
+	ComPtr<ID3D11BlendState> mShadowBlendState;
+
 	// 通常Scene PassでShadowMapの深度比較を行うためのComparison Sampler。
 	ComPtr<ID3D11SamplerState> mShadowSampler;
 
@@ -101,4 +111,6 @@ private:
 	std::uint32_t mResolution = 512;
 	// 必要なGPUリソースがすべて作成済みかを示す。
 	bool mIsInitialized = false;
+	// Shadow Pass中の二重Beginを防ぎ、End()で状態を解除する。
+	bool mPassActive = false;
 };

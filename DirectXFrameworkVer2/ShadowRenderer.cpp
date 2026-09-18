@@ -23,9 +23,10 @@ HRESULT ShadowRenderer::Initialize()
 	mShadowLightBuffer.Reset();
 	mShadowRasterizerState.Reset();
 	mShadowDepthStencilState.Reset();
-	//mShadowBlendState.Reset();
+	mShadowBlendState.Reset();
 	mShadowSampler.Reset();
 
+	//Shadow描画に共通して必要なGPU状態を作成
 	HRESULT hr = CreatePipelineResources();
 	if (FAILED(hr))
 	{
@@ -86,6 +87,105 @@ bool ShadowRenderer::SetResolution(std::uint32_t resolution)
 	return true;
 }
 
+bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
+{
+	if (!mIsInitialized ||
+		mPassActive ||
+		!mShadowMapDSV ||
+		!mShadowVertexShader ||
+		!mShadowInputLayout ||
+		!mShadowObjectBuffer ||
+		!mShadowLightBuffer ||
+		!mShadowRasterizerState ||
+		!mShadowDepthStencilState ||
+		!mShadowBlendState ||
+		lightConstants.shadowEnabled == 0 ||
+		lightConstants.shadowLightIndex < 0)
+	{
+		return false;
+	}
+
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
+	if (!context)
+	{
+		return false;
+	}
+
+	// Scene PassでShadowMapをSRV参照したままだと同じTextureをDSVにできないため、
+	// 書き込み前にPSの該当Slotから解除する。
+	ID3D11ShaderResourceView* nullResources[] = { nullptr };
+	context->PSSetShaderResources(
+		ShadowBinding::ShadowMapTextureSlot,
+		1,
+		nullResources);
+
+	// 色出力を使わずShadowMapだけへ深度を記録する。
+	context->OMSetRenderTargets(
+		0,
+		nullptr,
+		mShadowMapDSV.Get());
+
+	D3D11_VIEWPORT viewport{};
+	viewport.Width = static_cast<float>(mResolution);
+	viewport.Height = static_cast<float>(mResolution);
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0.0f;
+	viewport.TopLeftY = 0.0f;
+	context->RSSetViewports(1, &viewport);
+
+	// 前フレームの深度を残すと、その深度が今フレームの遮蔽判定へ混ざるため、
+	// Shadow Passごとに全画素を未遮蔽の深度へ戻す。
+	context->ClearDepthStencilView(
+		mShadowMapDSV.Get(),
+		D3D11_CLEAR_DEPTH,
+		1.0f,
+		0);
+
+	// Shadow Passが直前のPassのRasterizer / Depth / Blend設定に依存しないよう、
+	// 深度書き込みに必要な状態を明示的に設定する。
+	//todo パスごとのインターフェイスを作成して明示的に切り替えし忘れないほうがいいかも？？？
+	context->RSSetState(mShadowRasterizerState.Get());
+	context->OMSetDepthStencilState(mShadowDepthStencilState.Get(), 0);
+	const FLOAT blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	context->OMSetBlendState(mShadowBlendState.Get(), blendFactor, 0xffffffff);
+
+	// 前の描画Passに残ったShader Stageが頂点処理へ介入しないよう、
+	// 深度生成に使わないStageを明示的に無効化する。
+	context->VSSetShader(mShadowVertexShader.Get(), nullptr, 0);
+	context->PSSetShader(nullptr, nullptr, 0);
+	context->GSSetShader(nullptr, nullptr, 0);
+	context->HSSetShader(nullptr, nullptr, 0);
+	context->DSSetShader(nullptr, nullptr, 0);
+	context->IASetInputLayout(mShadowInputLayout.Get());
+	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// 同じLightVPをPass内の全Casterで使うため、Transposeしてb1へ一度だけ更新する。
+	ShadowLightConstants gpuLightConstants = lightConstants;
+	gpuLightConstants.lightViewProjection = lightConstants.lightViewProjection.Transpose();
+	context->UpdateSubresource(
+		mShadowLightBuffer.Get(),
+		0,
+		nullptr,
+		&gpuLightConstants,
+		0,
+		0);
+
+	ID3D11Buffer* shadowObjectBuffer = mShadowObjectBuffer.Get();
+	context->VSSetConstantBuffers(
+		ShadowBinding::ObjectConstantBufferSlot,
+		1,
+		&shadowObjectBuffer);
+	ID3D11Buffer* shadowLightBuffer = mShadowLightBuffer.Get();
+	context->VSSetConstantBuffers(
+		ShadowBinding::LightConstantBufferSlot,
+		1,
+		&shadowLightBuffer);
+
+	mPassActive = true;
+	return true;
+}
+
 /**
  * @brief Shadow Passで共有するShader、ConstantBuffer、描画Stateを作成する
  * @return GPUリソースの作成に成功した場合はS_OK、それ以外は失敗したHRESULT
@@ -132,6 +232,7 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 		return hr;
 	}
 
+	//影を綺麗に作るために、カリングを表側にして、深度の丸め誤差で描画面自身が影になる現象を抑える。
 	D3D11_RASTERIZER_DESC rasterizerDesc{};
 	rasterizerDesc.FillMode = D3D11_FILL_SOLID;
 	rasterizerDesc.CullMode = D3D11_CULL_FRONT;
@@ -147,6 +248,7 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 		return hr;
 	}
 
+	//ライトから見て一番手前にあるものの深度を記録する
 	D3D11_DEPTH_STENCIL_DESC depthStencilDesc{};
 	// 色を書き出さず、ライトから見た最前面の深度だけをShadowMapへ記録する。
 	depthStencilDesc.DepthEnable = TRUE;
@@ -156,6 +258,20 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 	hr = Renderer::GetDevice()->CreateDepthStencilState(
 		&depthStencilDesc,
 		mShadowDepthStencilState.GetAddressOf());
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	// Shadow PassはRTVを持たないが、後続PassのBlend設定に依存しないようStateを用意する。
+	D3D11_BLEND_DESC blendDesc{};
+	blendDesc.AlphaToCoverageEnable = FALSE;
+	blendDesc.IndependentBlendEnable = FALSE;
+	blendDesc.RenderTarget[0].BlendEnable = FALSE;
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = 0;
+	hr = Renderer::GetDevice()->CreateBlendState(
+		&blendDesc,
+		mShadowBlendState.GetAddressOf());
 	if (FAILED(hr))
 	{
 		return hr;
