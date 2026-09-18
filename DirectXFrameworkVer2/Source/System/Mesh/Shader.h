@@ -8,7 +8,8 @@ using Microsoft::WRL::ComPtr;
 enum class InputElementType
 {
 	SPRITE,
-	MODEL
+	MODEL,
+	SHADOW
 };
 
 class Shader
@@ -19,7 +20,12 @@ public:
 	[[nodiscard]] HRESULT Create(std::string vs, std::string ps, InputElementType inputElementType);
 	bool IsValid() const { return m_pVertexShader && m_pPixelShader && m_pVertexLayout; }
 
-	std::vector<D3D11_INPUT_ELEMENT_DESC> GetLayoutDescription(InputElementType type);
+	/**
+	 * @brief 描画用途に応じた頂点InputLayoutの定義を返す
+	 * @param type 頂点入力の用途
+	 * @return InputLayoutの要素定義
+	 */
+	static std::vector<D3D11_INPUT_ELEMENT_DESC> GetLayoutDescription(InputElementType type);
 
 
 	void SetGPU();
