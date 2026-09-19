@@ -31,6 +31,7 @@
 #include "UIText.h"
 #include "UI/Button.h"
 #include "UI/TitleMenuController.h"
+#include "FadeBehaviour.h"
 #include "TitleRotateStageBehaviour.h"
 #include "UI/InteractionCursor.h"
 #include "Item/ItemComponent.h"
@@ -75,6 +76,7 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "UIText", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<UIText>()); } },
 	{ "Button", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Button>()); } },
 	{ "TitleMenuController", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleMenuController>()); } },
+	{ "FadeBehaviour", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<FadeBehaviour>()); } },
 	{ "TitleRotateStageBehaviour", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleRotateStageBehaviour>()); } },
 	{ "InteractionCursor", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<InteractionCursor>()); } },
 	{ "ItemComponent", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<ItemComponent>()); } },
