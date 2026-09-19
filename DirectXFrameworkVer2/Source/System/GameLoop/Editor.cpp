@@ -56,7 +56,7 @@ void Editor::Draw()
     {
         auto& renderer = w->GetRenderer();
 
-        renderer.DrawStart();
+        renderer.BeginScenePass();
 
         Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 

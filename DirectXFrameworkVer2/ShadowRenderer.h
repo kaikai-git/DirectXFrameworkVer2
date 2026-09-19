@@ -46,6 +46,15 @@ public:
 	void End();
 
 	/**
+	 * @brief 通常Scene Passから参照するShadow用リソースを明示的にバインドする
+	 *
+	 * Shadow Pass終了後も前のPassのGPU状態へ依存しないよう、ShadowMap、比較Sampler、
+	 * Shadow対象Lightの定数バッファをScene Passの開始時にまとめて設定する。
+	 * @return なし
+	 */
+	void BindSceneResources();
+
+	/**
 	 * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
 	 * @param world 描画対象のワールド行列
 	 * @param subsets インデックス描画範囲の一覧

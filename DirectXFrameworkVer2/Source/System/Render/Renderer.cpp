@@ -6,6 +6,7 @@
 #include "TextRenderer.h"
 #include "OutlineRenderer.h"
 #include "ShadowRenderer.h"
+#include "ShadowTypes.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -446,42 +447,93 @@ void Renderer::UninitDevice()
 }
 
 
-//--------------------------------------------------------------------------------------
-//描画開始
-//--------------------------------------------------------------------------------------
-void Renderer::DrawStart()
+
+
+/**
+ * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
+ *
+ * Shadow PassからScene Passへ切り替わる際に、前のPassのViewportやShader Stageへ依存
+ * すると、複数WindowやShadow無効時だけ描画結果が変わる可能性がある。そのため、Mesh
+ * ごとに変わるShaderやInputLayoutは各Rendererへ任せ、Scene全体で共有する状態だけを
+ * この関数で毎回設定する。
+ */
+void Renderer::BeginScenePass()
 {
+	if (!m_pDeviceContext)
+	{
+		return;
+	}
 
 	//画面塗りつぶし色
-	float clearColor[4] = { 0.1f,0.1f,0.1f,1.0f };
+	const float clearColor[4] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
 	// ビューポート設定
+	// Shadow Passで設定された解像度のViewportを、Window描画用の大きさへ戻す。
 	D3D11_VIEWPORT viewport{};
-	viewport.Width = (FLOAT)width;   // ビューポートの幅
-	viewport.Height = (FLOAT)height; // ビューポートの高さ
-	viewport.MinDepth = 0.0f;                          // 深度範囲の最小値
-	viewport.MaxDepth = 1.0f;                          // 深度範囲の最大値
-	viewport.TopLeftX = 0;                             // ビューポートの左上隅のX座標
-	viewport.TopLeftY = 0;                             // ビューポートの左上隅のY座標）
+	viewport.Width = static_cast<FLOAT>(width);   // ビューポートの幅
+	viewport.Height = static_cast<FLOAT>(height); // ビューポートの高さ
+	viewport.MinDepth = 0.0f;                     // 深度範囲の最小値
+	viewport.MaxDepth = 1.0f;                     // 深度範囲の最大値
+	viewport.TopLeftX = 0.0f;                     // ビューポートの左上隅のX座標
+	viewport.TopLeftY = 0.0f;                     // ビューポートの左上隅のY座標
 	m_pDeviceContext->RSSetViewports(1, &viewport);
 
+	//描画先のキャンパスと使用する深度バッファを指定する
+	// Scene Passの描画先を明示し、ShadowMapのDSVが残った状態で描画しないようにする。
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pSceneRenderTargetView,
+		m_pDepthStencilView);
+	//ポストプロセスなどで描画先を切り替える場合も、Scene Pass開始時に元へ戻す。
+
+	// Scene Passで共通する固定機能Stateを設定する。Mesh専用Stateは各Rendererが設定する。
+	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+	// 3D描画の前後関係を深度バッファで判定する
+	SetDepthState(DepthState::ReadWrite);
+	SetBlendState(BS_NONE);
 
 	//ウィンドウごとに定数バッファを指定
+	// 通常の3D頂点Shaderが共有する行列BufferをScene Pass開始時に再バインドする。
 	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
+	// 通常のPixel Shaderが参照するLight BufferもScene共通Stateとして再バインドする。
+	m_pDeviceContext->PSSetConstantBuffers(3, 1, &m_pLightConstantBuffer);
 
-	//描画先のキャンパスと使用する深度バッファを指定する
-	m_pDeviceContext->OMSetRenderTargets(1, &m_pSceneRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
-	// 3D描画の前後関係を深度バッファで判定する
-	SetDepthState(DepthState::ReadWrite);
-
+	// ShadowRendererが保持するScene用リソースを、Shadow Passの実行結果に依存せず設定する。
+	if (mShadowRenderer)
+	{
+		mShadowRenderer->BindSceneResources();
+	}
+	//else
+	//{
+	//	// Rendererだけが存在する初期化途中でも、前の描画で残ったShadow参照を使わない。
+	//	ID3D11ShaderResourceView* nullResource = nullptr;
+	//	ID3D11SamplerState* nullSampler = nullptr;
+	//	ID3D11Buffer* nullBuffer = nullptr;
+	//	m_pDeviceContext->PSSetShaderResources(
+	//		ShadowBinding::ShadowMapTextureSlot,
+	//		1,
+	//		&nullResource);
+	//	m_pDeviceContext->PSSetSamplers(
+	//		ShadowBinding::ShadowSamplerSlot,
+	//		1,
+	//		&nullSampler);
+	//	m_pDeviceContext->PSSetConstantBuffers(
+	//		ShadowBinding::SceneLightConstantBufferSlot,
+	//		1,
+	//		&nullBuffer);
+	//}
 
 	//描画先キャンパスを塗りつぶし
+	// Passの開始時点で前フレームの色を残さない。
 	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
-	m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH,1.0f,0);
-
+	m_pDeviceContext->ClearDepthStencilView(
+		m_pDepthStencilView,
+		D3D11_CLEAR_DEPTH,
+		1.0f,
+		0);
 }
 
 //--------------------------------------------------------------------------------------

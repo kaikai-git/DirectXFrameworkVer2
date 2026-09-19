@@ -90,24 +90,39 @@ bool ShadowRenderer::SetResolution(std::uint32_t resolution)
 
 bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 {
-	if (!mIsInitialized ||
-		mPassActive ||
-		!mShadowMapDSV ||
-		!mShadowVertexShader ||
-		!mShadowInputLayout ||
-		!mShadowObjectBuffer ||
-		!mShadowLightBuffer ||
-		!mShadowRasterizerState ||
-		!mShadowDepthStencilState ||
-		!mShadowBlendState ||
-		lightConstants.shadowEnabled == 0 ||
-		lightConstants.shadowLightIndex < 0)
+	if (!mIsInitialized || mPassActive || !mShadowLightBuffer)
 	{
 		return false;
 	}
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	if (!context)
+	{
+		return false;
+	}
+
+	// Shadow Passを実行しないフレームでもScene PassのPS b4が古いLight情報を参照しないよう、
+	// そのフレームの有効状態を先に更新する。行列のTransposeは通常のShader規約に合わせる。
+	// 同じLightVPをPass内の全Casterで使うため、Transposeしてb1へ一度だけ更新する。
+	ShadowLightConstants gpuLightConstants = lightConstants;
+	gpuLightConstants.lightViewProjection = lightConstants.lightViewProjection.Transpose();
+	context->UpdateSubresource(
+		mShadowLightBuffer.Get(),
+		0,
+		nullptr,
+		&gpuLightConstants,
+		0,
+		0);
+
+	if (!mShadowMapDSV ||
+		!mShadowVertexShader ||
+		!mShadowInputLayout ||
+		!mShadowObjectBuffer ||
+		!mShadowRasterizerState ||
+		!mShadowDepthStencilState ||
+		!mShadowBlendState ||
+		lightConstants.shadowEnabled == 0 ||
+		lightConstants.shadowLightIndex < 0)
 	{
 		return false;
 	}
@@ -160,17 +175,6 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 	context->DSSetShader(nullptr, nullptr, 0);
 	context->IASetInputLayout(mShadowInputLayout.Get());
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	// 同じLightVPをPass内の全Casterで使うため、Transposeしてb1へ一度だけ更新する。
-	ShadowLightConstants gpuLightConstants = lightConstants;
-	gpuLightConstants.lightViewProjection = lightConstants.lightViewProjection.Transpose();
-	context->UpdateSubresource(
-		mShadowLightBuffer.Get(),
-		0,
-		nullptr,
-		&gpuLightConstants,
-		0,
-		0);
 
 	ID3D11Buffer* shadowObjectBuffer = mShadowObjectBuffer.Get();
 	context->VSSetConstantBuffers(
@@ -252,6 +256,40 @@ void ShadowRenderer::DrawMesh(
 void ShadowRenderer::End()
 {
 	mPassActive = false;
+}
+
+/**
+ * @brief 通常Scene Passから参照するShadow用リソースを明示的にバインドする
+ *
+ * Shadow Passでは同じTextureをDSVとして使用するため、Scene PassのShadowMap SRVは
+ * 一度解除される。次のScene Passで確実に再バインドし、SamplerやLight情報だけが
+ * 前のPassの状態に取り残されることを防ぐ。
+ */
+void ShadowRenderer::BindSceneResources()
+{
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
+	if (!context)
+	{
+		return;
+	}
+
+	ID3D11ShaderResourceView* shadowMap = mShadowMapSRV.Get();
+	context->PSSetShaderResources(
+		ShadowBinding::ShadowMapTextureSlot,
+		1,
+		&shadowMap);
+
+	ID3D11SamplerState* shadowSampler = mShadowSampler.Get();
+	context->PSSetSamplers(
+		ShadowBinding::ShadowSamplerSlot,
+		1,
+		&shadowSampler);
+
+	ID3D11Buffer* shadowLightBuffer = mShadowLightBuffer.Get();
+	context->PSSetConstantBuffers(
+		ShadowBinding::SceneLightConstantBufferSlot,
+		1,
+		&shadowLightBuffer);
 }
 
 

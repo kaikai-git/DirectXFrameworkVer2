@@ -129,23 +129,20 @@ void Game::Draw()
     Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 
 	//影とライトデータの構築は、すべてのウィンドウで共通のフレーム結果を使用するため、ここで一度だけ行う。
+	ShadowLightConstants shadowLight{};
+	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
+
+    // ShadowMapはWindowごとではなく、共有Deviceに対してフレームごとに一度だけ生成する。
+    if (ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer())
     {
-        // ライト情報とShadow対象Lightは、複数Windowで同じフレーム結果を共有する。
-        ShadowLightConstants shadowLight{};
-        const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
-
-        // ShadowMapはWindowごとではなく、共有Deviceに対してフレームごとに一度だけ生成する。
-        if (ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer())
+        if (shadowRenderer->Begin(shadowLight))
         {
-            if (shadowRenderer->Begin(shadowLight))
+            if (scene)
             {
-                if (scene)
-                {
-                    scene->DrawShadow(*shadowRenderer);
-                }
-
-                shadowRenderer->End();
+                scene->DrawShadow(*shadowRenderer);
             }
+
+            shadowRenderer->End();
         }
     }
   
@@ -192,7 +189,7 @@ void Game::Draw()
     {
         auto& renderer = w->GetRenderer();
 
-        renderer.DrawStart();
+        renderer.BeginScenePass();
 
         //カメラの行列を各ウィンドウにセット
         if (w->GetTargetCamera())
