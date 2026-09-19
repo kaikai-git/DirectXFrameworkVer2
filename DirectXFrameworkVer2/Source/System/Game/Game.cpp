@@ -11,6 +11,7 @@
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
+#include "ShadowRenderer.h"
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
@@ -125,6 +126,30 @@ void Game::Draw()
 {
     const auto drawStart = std::chrono::steady_clock::now();    //Drawが始まった時間を取得
 
+    Scene* scene = SceneManager::GetInstance().GetCurrentScene();
+
+	//影とライトデータの構築は、すべてのウィンドウで共通のフレーム結果を使用するため、ここで一度だけ行う。
+    {
+        // ライト情報とShadow対象Lightは、複数Windowで同じフレーム結果を共有する。
+        ShadowLightConstants shadowLight{};
+        const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
+
+        // ShadowMapはWindowごとではなく、共有Deviceに対してフレームごとに一度だけ生成する。
+        if (ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer())
+        {
+            if (shadowRenderer->Begin(shadowLight))
+            {
+                if (scene)
+                {
+                    scene->DrawShadow(*shadowRenderer);
+                }
+
+                shadowRenderer->End();
+            }
+        }
+    }
+  
+
     //ImGuiを表示するウィンドウを探す
     WindowManager* debugWindow = nullptr;
     const HWND foregroundWindow = GetForegroundWindow();    //現在ユーザーが操作しているWindowsウィンドウ
@@ -169,8 +194,6 @@ void Game::Draw()
 
         renderer.DrawStart();
 
-        Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-
         //カメラの行列を各ウィンドウにセット
         if (w->GetTargetCamera())
         {
@@ -185,10 +208,9 @@ void Game::Draw()
         }
 
         //描画処理
-        if (auto* scene = SceneManager::GetInstance().GetCurrentScene()) 
+        if (scene)
         {
-            //ライト情報をGPUへ転送
-            const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer();
+            //同じフレームに生成したライト情報を各Windowへ転送する。
             renderer.SetLightData(lightBuffer);
            
 
