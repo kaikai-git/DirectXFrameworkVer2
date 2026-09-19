@@ -5,10 +5,14 @@
 #include "InputAction.h"
 #include "PlatformWindows.h"
 #include "SceneManager.h"
+#include "FadeBehaviour.h"
 
 #include <cmath>
 #include <iostream>
-
+namespace
+{
+	SCENE_NAME gameScene = SCENE_NAME::TEST;	//スタートボタンの押下後に遷移するシーン
+}
 TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -29,16 +33,27 @@ void TitleMenuController::Start()
 	{
 		mExitButton = mExitButtonObject.Get()->GetComponent<Button>();
 	}
+	if (mFadeOverlayObject.Resolve())
+	{
+		mTitleFade = mFadeOverlayObject.Get()->GetComponent<FadeBehaviour>();
+	}
 
 	if (!mStartButton || !mExitButton)
 	{
 		std::cerr << "TitleMenuController: Button reference could not be resolved." << std::endl;
 		return;
 	}
+	if (!mTitleFade)
+	{
+		std::cerr << "TitleMenuController: Fade component could not be resolved." << std::endl;
+		return;
 
-	mStartButton->AddOnClickListener([]
+	}
+
+	//スタートボタンと終了ボタンのクリック処理を登録する
+	mStartButton->AddOnClickListener([this]
 		{
-			SceneManager::GetInstance().RequestChangeScene(TEST);
+			BeginStartTransition();
 		});
 
 	mExitButton->AddOnClickListener([]
@@ -53,6 +68,38 @@ void TitleMenuController::Start()
 void TitleMenuController::Update(float)
 {
 	UpdateButtonSelection();
+}
+
+/**
+ * @brief Startボタンを無効化してフェード開始を依頼し、完了後にゲームシーンへ遷移する
+ */
+void TitleMenuController::BeginStartTransition()
+{
+	if (mIsTransitioning)
+	{
+		return;
+	}
+
+	mIsTransitioning = true;
+	if (mStartButton)
+	{
+		mStartButton->SetInteractable(false);
+	}
+	if (mExitButton)
+	{
+		mExitButton->SetInteractable(false);
+	}
+
+	if (mTitleFade && mTitleFade->BeginFadeOut([]
+		{
+			SceneManager::GetInstance().RequestChangeScene(gameScene);
+		}, FadeType::FadeIn))
+	{
+		return;
+	}
+
+	// フェード用UIが欠けていても、Start操作から先へ進めなくならないようにする。
+	SceneManager::GetInstance().RequestChangeScene(gameScene);
 }
 
 void TitleMenuController::SelectButton(int buttonIndex)
@@ -109,12 +156,14 @@ void TitleMenuController::DebugComponent()
 {
 	mStartButtonObject.DebugGUI("Start Button Object");
 	mExitButtonObject.DebugGUI("Exit Button Object");
+	mFadeOverlayObject.DebugGUI("Fade Overlay Object");
 }
 
 void TitleMenuController::LoadComponent(const nlohmann::json& compJson)
 {
 	mStartButtonObject.SetUUID(compJson.value("StartButtonObject", ""));
 	mExitButtonObject.SetUUID(compJson.value("ExitButtonObject", ""));
+	mFadeOverlayObject.SetUUID(compJson.value("FadeOverlayObject", ""));
 }
 
 nlohmann::json TitleMenuController::SaveComponent()
@@ -123,6 +172,7 @@ nlohmann::json TitleMenuController::SaveComponent()
 	{
 		{ "Type", componentName },
 		{ "StartButtonObject", mStartButtonObject.GetUUID() },
-		{ "ExitButtonObject", mExitButtonObject.GetUUID() }
+		{ "ExitButtonObject", mExitButtonObject.GetUUID() },
+		{ "FadeOverlayObject", mFadeOverlayObject.GetUUID() }
 	};
 }
