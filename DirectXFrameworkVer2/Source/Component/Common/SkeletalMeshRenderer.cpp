@@ -4,6 +4,7 @@
 #include "GameObject.h"
 #include "Renderer.h"
 #include "ResourseManager.h"
+#include "ShadowRenderer.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -170,20 +171,8 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
 	if (!mesh || !shader.IsValid()) return;
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
-	{
-		const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
-			DirectX::XMConvertToRadians(modelRotationOffset.y),
-			DirectX::XMConvertToRadians(modelRotationOffset.x),
-			DirectX::XMConvertToRadians(modelRotationOffset.z));
-		Matrix worldMatrix = modelRotation * transform->GetWolrdMatrix();
-		renderer->SetWorldMatrix(&worldMatrix);
-	}
-	else
-	{
-		Matrix identity = Matrix::Identity;
-		renderer->SetWorldMatrix(&identity);
-	}
+	Matrix worldMatrix = GetRenderWorldMatrix();
+	renderer->SetWorldMatrix(&worldMatrix);
 
 	shader.SetGPU();
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -217,6 +206,49 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
+ * @brief CPUスキニング済み頂点を通常描画と同じ姿勢でShadow Passへ送る
+ * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+ *
+ * Shadow PassではBone Bufferを使わず、UpdateSkin()が更新したVertex3Dをそのまま使用する。
+ * これにより通常描画と影描画で異なるスキニング結果になることを防ぐ。
+ */
+void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	if (!mesh ||
+		!mCastShadow ||
+		subsets.empty())
+	{
+		return;
+	}
+
+	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
+	vertexBuffer.SetGPU();
+	indexBuffer.SetGPU();
+
+	const Matrix world = GetRenderWorldMatrix();
+	shadowRenderer.DrawMesh(world, subsets);
+}
+
+/**
+ * @brief 通常描画と影描画で共有するワールド行列を取得する
+ * @return モデル回転補正を含むワールド行列、またはTransformがない場合の単位行列
+ */
+Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
+{
+	Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
+	if (!transform)
+	{
+		return Matrix::Identity;
+	}
+
+	const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
+		DirectX::XMConvertToRadians(modelRotationOffset.y),
+		DirectX::XMConvertToRadians(modelRotationOffset.x),
+		DirectX::XMConvertToRadians(modelRotationOffset.z));
+	return modelRotation * transform->GetWolrdMatrix();
+}
+
+/**
  * @brief モデル、アニメーションおよび再生設定を編集するGUIを表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
@@ -241,6 +273,7 @@ void SkeletalMeshRenderer::DebugComponent()
 
 	ImGui::Checkbox("Playing", &playing);
 	ImGui::Checkbox("Loop", &loop);
+	ImGui::Checkbox("Cast Shadow", &mCastShadow);
 	ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.05f, 0.0f, 5.0f);
 	ImGui::DragFloat3("Model Rotation Offset", &modelRotationOffset.x, 1.0f, -180.0f, 180.0f);
 }
@@ -256,6 +289,7 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
 	json["PlaybackSpeed"] = playbackSpeed;
+	json["CastShadow"] = mCastShadow;
 	json["ModelRotationOffset"] = {
 		{ "x", modelRotationOffset.x },
 		{ "y", modelRotationOffset.y },
@@ -289,6 +323,7 @@ void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 		SetAnimation(compJson["AnimationPass"].get<std::string>());
 	}
 	playbackSpeed = compJson.value("PlaybackSpeed", playbackSpeed);
+	mCastShadow = compJson.value("CastShadow", true);
 	playing = compJson.value("Playing", playing);
 	loop = compJson.value("Loop", loop);
 }
