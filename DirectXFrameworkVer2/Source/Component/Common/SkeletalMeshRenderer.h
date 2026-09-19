@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+class Transform;
+
 /**
  * @brief スケルタルメッシュのアニメーション更新と描画を行うコンポーネント
  *

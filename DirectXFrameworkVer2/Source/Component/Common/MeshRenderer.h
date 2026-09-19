@@ -19,13 +19,6 @@ class MeshRenderer : public Component, public IShadowCaster
 {
 
 private:
-	/**
-	 * @brief 通常描画と影描画で共有するワールド行列を取得する
-	 * @return Transformのワールド行列、またはTransformがない場合の単位行列
-	 */
-	Matrix GetRenderWorldMatrix();
-
-   
    //描画の貯めの情報（メッシュに関わる情報）
    IndexBuffer             mIndexBuffer;     //インデックスバッファ
    VertexBuffer<Vertex3D> mVertexBuffer;

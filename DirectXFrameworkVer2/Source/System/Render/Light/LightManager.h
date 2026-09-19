@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "LightType.h"
+#include "ShadowTypes.h"
 
 class LightComponent;
 class GameObject;
@@ -47,7 +48,12 @@ public:
 
 
 	void DebugWindow();
-	LightConstantBuffer BuildLightBuffer() const;
+	/**
+	 * @brief 有効なライト一覧とShadow対象Spot Lightの情報を同じフレーム状態から構築する
+	 * @param shadowLight Shadow用Light情報の出力先。不要な場合はnullptr
+	 * @return GPUへ送るライト定数バッファ
+	 */
+	LightConstantBuffer BuildLightBuffer(ShadowLightConstants* shadowLight = nullptr) const;
 	void LoadLightSetting();
 	void SaveLightSetting() const;
 

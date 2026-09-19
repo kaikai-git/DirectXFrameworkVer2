@@ -41,6 +41,7 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
  */
 void SkeletalMeshRenderer::Start()
 {
+	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 }
 
 /**
@@ -235,8 +236,7 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
  */
 Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 {
-	Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-	if (!transform)
+	if (!mTransform)
 	{
 		return Matrix::Identity;
 	}
@@ -245,7 +245,7 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 		DirectX::XMConvertToRadians(modelRotationOffset.y),
 		DirectX::XMConvertToRadians(modelRotationOffset.x),
 		DirectX::XMConvertToRadians(modelRotationOffset.z));
-	return modelRotation * transform->GetWolrdMatrix();
+	return modelRotation * mTransform->GetWolrdMatrix();
 }
 
 /**

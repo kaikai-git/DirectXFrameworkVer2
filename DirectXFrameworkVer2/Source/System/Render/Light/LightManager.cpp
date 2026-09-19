@@ -7,7 +7,31 @@
 #include <iostream>
 #include <system_error>
 #include <algorithm>
+#include <cmath>
 #include "Physics/Physics.h"
+
+namespace
+{
+	// ShadowMap描画時のNear Plane。
+	// ライト位置からこの距離より手前にあるものはShadowMapへ描画しない。
+	constexpr float ShadowNearPlane = 0.1f;
+
+	// ShadowMap描画時に使用する最小のFar Plane距離。
+	// Far PlaneがNear Plane以下になってProjection Matrixが破綻するのを防ぐ。
+	constexpr float MinimumShadowRange = 0.2f;
+
+	// Spot LightのShadow用Projectionに使用する最小FOV。
+	// FOVが0度付近になってPerspective Projectionが不安定になるのを防ぐ。
+	constexpr float MinimumShadowFieldOfView = 0.0174532925f;
+
+	// Spot LightのShadow用Projectionに使用する最大FOV。
+	// FOVが180度付近になってPerspective Projectionが破綻するのを防ぐ。
+	constexpr float MaximumShadowFieldOfView = 3.12413931f;
+
+	// Spot LightのDirectionがほぼゼロベクトルか判定するための閾値。
+	// ゼロに近い方向ベクトルをNormalizeして不正な値になるのを防ぐ。
+	constexpr float ShadowDirectionEpsilonSquared = 1.0e-6f;
+}
 
 LightManager::LightManager()
 {
@@ -20,14 +44,19 @@ LightManager::~LightManager()
 }
 
 /**
- * @brief 登録された有効なLightComponentを集め、GPUへ送れるLightConstantBufferへ変換する
- *
- * @return 
+ * @brief 登録された有効なLightComponentをGPU用ライト情報へ変換し、影用Spot Lightも選択する
+ * @param shadowLight Shadow用Light情報の出力先。不要な場合はnullptr
+ * @return GPUへ送るライト定数バッファ
  */
-LightConstantBuffer LightManager::BuildLightBuffer() const
+LightConstantBuffer LightManager::BuildLightBuffer(ShadowLightConstants* shadowLight) const
 {
 	//GPUへ送るデータ
 	LightConstantBuffer lightBuffer{};
+	if (shadowLight)
+	{
+		// 有効なSpot Lightが見つからない場合は、Shadow Passを実行しない状態で初期化する。
+		*shadowLight = ShadowLightConstants{};
+	}
 
 	//アンビエントのデータを格納
 	lightBuffer.ambientColor = mAmbientColor;
@@ -50,7 +79,49 @@ LightConstantBuffer LightManager::BuildLightBuffer() const
 			break;
 		}
 
-		lightBuffer.lights[lightBuffer.lightCount++] = light->GetLightData();
+		const int lightIndex = lightBuffer.lightCount;
+		const LightData& lightData = light->GetLightData();
+		lightBuffer.lights[lightIndex] = lightData;
+		++lightBuffer.lightCount;
+
+		// ShadowMapはSpot Lightだけを対象にし、LightBuffer上の同じ添字を記録する。
+		if (shadowLight &&
+			shadowLight->shadowEnabled == 0 &&
+			lightData.type == LightType::SPOT_LIGHT &&
+			lightData.intensity > 0.0f &&
+			lightData.range > ShadowNearPlane &&
+			std::isfinite(lightData.outerConeCos) &&
+			lightData.direction.LengthSquared() > ShadowDirectionEpsilonSquared)
+		{
+			DirectX::SimpleMath::Vector3 direction = lightData.direction;
+			direction.Normalize();
+
+			// 光の向きが上方向と平行に近い場合は、LookToの基準Upベクトルを切り替えて退化を防ぐ。
+			DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::UnitY;
+			if (std::abs(direction.Dot(up)) > 0.999f)
+			{
+				up = DirectX::SimpleMath::Vector3::UnitZ;
+			}
+
+			const float clampedOuterConeCos = std::clamp(lightData.outerConeCos,-1.0f,1.0f);
+
+			// outerConeCosは半角の余弦なので、射影FOVは半角を二倍した値にする。
+			const float fieldOfView = std::clamp(2.0f * std::acos(clampedOuterConeCos),MinimumShadowFieldOfView,MaximumShadowFieldOfView);
+
+			//Spot Lightをカメラだと思ったときのView Matrix
+			const DirectX::SimpleMath::Matrix lightView = DirectX::XMMatrixLookToLH(lightData.position,direction,up);
+
+			const DirectX::SimpleMath::Matrix lightProjection =
+				DirectX::XMMatrixPerspectiveFovLH(
+					fieldOfView,
+					1.0f,
+					ShadowNearPlane,
+					(std::max)(lightData.range, MinimumShadowRange));
+
+			shadowLight->lightViewProjection = lightView * lightProjection;
+			shadowLight->shadowLightIndex = lightIndex;
+			shadowLight->shadowEnabled = 1;
+		}
 	}
 
 	return lightBuffer;
