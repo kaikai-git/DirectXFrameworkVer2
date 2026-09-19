@@ -4,6 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
+#include "ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "OutlineGeometry.h"
@@ -25,7 +26,7 @@ MeshRenderer::~MeshRenderer()
 
 void MeshRenderer::Start()
 {
-
+	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 }
 
 void MeshRenderer::Draw(Renderer* renderer)
@@ -34,21 +35,8 @@ void MeshRenderer::Draw(Renderer* renderer)
 	{
 		return;
 	}
-	// Transform コンポーネントを取得
-	Transform* transform = mOwner->GetComponent<Transform>();
-
-
-	// Transform がなければ単位行列を使用
-	if (!transform)
-	{
-		Matrix identity = Matrix::Identity;
-		renderer->SetWorldMatrix(&identity);
-	}
-	else
-	{
-		////親子合成済みワールド行列をそのまま GPU にセット
-		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
-	}
+	Matrix world = mTransform->GetWolrdMatrix();
+	renderer->SetWorldMatrix(&world);
 
 	mShader.SetGPU();
 
@@ -100,6 +88,31 @@ void MeshRenderer::Draw(Renderer* renderer)
         mVertexBuffer.SetGPU();
     }
 }
+
+/**
+ * @brief 通常描画と同じTransform由来の行列を使用して静的メッシュの影を描画する
+ * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+ */
+void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	if (!mDrawMesh ||
+		!mCastShadow ||
+		!mStaticMesh ||
+		mIndexNum <= 0 ||
+		mSubsets.empty())
+	{
+		return;
+	}
+
+	// ShadowRendererがPOSITIONを読む場合も、頂点全体のstrideはVertex3Dのまま維持する。
+	mVertexBuffer.SetGPU();
+	mIndexBuffer.SetGPU();
+
+	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
+	const Matrix world = mTransform->GetWolrdMatrix();
+	shadowRenderer.DrawMesh(world, mSubsets);
+}
+
 
 void MeshRenderer::SetOutlineWidth(float width)
 {
@@ -186,10 +199,11 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
-    // 既存シーンに設定がない場合は従来どおり通常描画のみ。
+    // 旧シーンに設定がない場合は、従来どおりアウトライン描画を無効にする。
     mOutlineEnabled = compJson.value("OutlineEnabled", false);
     SetOutlineWidth(compJson.value("OutlineWidth", 0.03f));
     mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
+	mCastShadow = compJson.value("CastShadow", true);
     if (compJson.contains("OutlineColor"))
     {
         const auto& color = compJson["OutlineColor"];
@@ -211,6 +225,7 @@ nlohmann::json MeshRenderer::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 	compJson["DrawMesh"] = mDrawMesh;
+	compJson["CastShadow"] = mCastShadow;
     compJson["OutlineEnabled"] = mOutlineEnabled;
     compJson["OutlineWidth"] = mOutlineWidth;
     compJson["OutlineColor"] = {
@@ -229,6 +244,7 @@ void MeshRenderer::DebugComponent()
 	ImGui::Checkbox(
 		"Draw Input Geometry",
 		&mDrawMesh);
+	ImGui::Checkbox("Cast Shadow", &mCastShadow);
     ImGui::Checkbox("Outline Enabled", &mOutlineEnabled);
     if (ImGui::DragFloat("Outline Width (local units)", &mOutlineWidth, 0.001f, 0.0f, 1.0f))
     {

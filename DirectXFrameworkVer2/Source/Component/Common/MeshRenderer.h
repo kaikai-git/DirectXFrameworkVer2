@@ -8,17 +8,23 @@
 #include "Material.h"
 
 #include "Texture.h"
+#include "IShadowCaster.h"
 
 using namespace DirectX::SimpleMath;
 
 
 class StaticMesh;
 class Transform;
-class MeshRenderer :
-    public Component
+class MeshRenderer : public Component, public IShadowCaster
 {
 
 private:
+	/**
+	 * @brief 通常描画と影描画で共有するワールド行列を取得する
+	 * @return Transformのワールド行列、またはTransformがない場合の単位行列
+	 */
+	Matrix GetRenderWorldMatrix();
+
    
    //描画の貯めの情報（メッシュに関わる情報）
    IndexBuffer             mIndexBuffer;     //インデックスバッファ
@@ -36,21 +42,25 @@ private:
    std::string currentModelKey = "Default";
    std::string currentTexKey = "Default";
    bool mDrawMesh = true;
+   // 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
+   bool mCastShadow = true;
    bool mOutlineEnabled = false;
    float mOutlineWidth = 0.03f; // モデルのローカル座標単位
    Color mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
    std::shared_ptr<StaticMesh>mStaticMesh;
 
-   //ComPtr<ID3D11ShaderResourceView>srv{};	//シェーダーリソースビュー
-   //std::shared_ptr<Texture> texture;
-
-   //Transform* transform = nullptr;
+   Transform* mTransform = nullptr;
 
 public:
     MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
     ~MeshRenderer();
     void Start()override;
     void Draw(Renderer* renderer)override;
+	/**
+	 * @brief Shadow Passへ静的メッシュの深度を描画する
+	 * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+	 */
+	void DrawShadow(ShadowRenderer& shadowRenderer) override;
     void SetModel(std::string modelFile, std::string texDirectory);
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }

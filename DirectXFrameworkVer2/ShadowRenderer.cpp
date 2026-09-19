@@ -247,6 +247,15 @@ void ShadowRenderer::DrawMesh(
 }
 
 /**
+ * @brief Shadow Passの実行状態を終了する
+ */
+void ShadowRenderer::End()
+{
+	mPassActive = false;
+}
+
+
+/**
  * @brief Shadow Passで共有するShader、ConstantBuffer、描画Stateを作成する
  * @return GPUリソースの作成に成功した場合はS_OK、それ以外は失敗したHRESULT
  */

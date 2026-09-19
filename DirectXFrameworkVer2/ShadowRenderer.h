@@ -41,6 +41,11 @@ public:
 	bool Begin(const ShadowLightConstants& lightConstants);
 
 	/**
+	 * @brief Shadow Passの実行状態を終了する
+	 */
+	void End();
+
+	/**
 	 * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
 	 * @param world 描画対象のワールド行列
 	 * @param subsets インデックス描画範囲の一覧
