@@ -7,7 +7,7 @@ SamplerState g_SamplerState : register(s0);
 SamplerComparisonState g_shadowSampler : register(s1);
 
 
-cbuffer shadowLightConstants
+cbuffer shadowLightConstants : register(b6)
 {
     float4x4 gShadowLightViewProjection;
 

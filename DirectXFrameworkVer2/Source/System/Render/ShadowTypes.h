@@ -7,7 +7,7 @@ namespace ShadowBinding
 {
 	inline constexpr std::uint32_t ObjectConstantBufferSlot = 0;
 	inline constexpr std::uint32_t LightConstantBufferSlot = 1;
-	inline constexpr std::uint32_t SceneLightConstantBufferSlot = 4;
+	inline constexpr std::uint32_t SceneLightConstantBufferSlot = 6;
 	inline constexpr std::uint32_t ShadowMapTextureSlot = 1;
 	inline constexpr std::uint32_t ShadowSamplerSlot = 1;
 }

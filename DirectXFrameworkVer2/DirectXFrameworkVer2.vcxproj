@@ -274,6 +274,7 @@
     <ClCompile Include="Source\System\Sound\XAudio2Backend.cpp" />
     <ClCompile Include="Source\System\Sound\SoundManager.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
+    <ClCompile Include="TitleFade.cpp" />
     <ClCompile Include="TitleRotateStageBehaviour.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="UIText.cpp" />
@@ -432,6 +433,7 @@
     <ClInclude Include="Source\System\Sound\XAudio2Backend.h" />
     <ClInclude Include="Source\System\Sound\SoundManager.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
+    <ClInclude Include="TitleFade.h" />
     <ClInclude Include="TitleRotateStageBehaviour.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="UIText.h" />

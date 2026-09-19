@@ -152,6 +152,9 @@
     <Filter Include="System\Render\Text">
       <UniqueIdentifier>{169b0a26-30e4-488f-892f-8552e85234a8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\UI\Title">
+      <UniqueIdentifier>{a8136729-ca97-49ee-b618-2516a0b9d319}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp">
@@ -508,9 +511,6 @@
     <ClCompile Include="Source\Component\UI\Button.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
-      <Filter>Component\UI</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -546,6 +546,12 @@
     </ClCompile>
     <ClCompile Include="Vignette.cpp">
       <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
+      <Filter>Component\UI\Title</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleFade.cpp">
+      <Filter>Component\UI\Title</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -973,9 +979,6 @@
     <ClInclude Include="Source\Component\UI\Button.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\UI\TitleMenuController.h">
-      <Filter>Component\UI</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Component\UI\InteractionCursor.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
@@ -1014,6 +1017,12 @@
     </ClInclude>
     <ClInclude Include="Vignette.h">
       <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\TitleMenuController.h">
+      <Filter>Component\UI\Title</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleFade.h">
+      <Filter>Component\UI\Title</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
