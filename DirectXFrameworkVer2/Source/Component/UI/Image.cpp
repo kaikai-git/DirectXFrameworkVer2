@@ -6,6 +6,9 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "UIText.h"
+
+#include <imgui.h>
+
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
@@ -149,6 +152,29 @@ void Image::LoadComponent(const nlohmann::json& compJson)
 		std::string imagePass = compJson["ImagePass"];
 		SetImage(imagePass);								//スプライトをセット
 	}
+
+	//// Color未対応の旧シーンも白いTintで表示できるよう、読み込みの基準値を白にする。
+	//SetColor(DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f));
+
+	//const auto color = compJson.find("Color");
+	//if (color == compJson.end() || !color->is_array() || color->size() != 4)
+	//{
+	//	return;
+	//}
+
+	//for (const nlohmann::json& channel : *color)
+	//{
+	//	if (!channel.is_number())
+	//	{
+	//		return;
+	//	}
+	//}
+
+	//SetColor(DirectX::SimpleMath::Color(
+	//	color->at(0).get<float>(),
+	//	color->at(1).get<float>(),
+	//	color->at(2).get<float>(),
+	//	color->at(3).get<float>()));
 }
 
 nlohmann::json Image::SaveComponent()
@@ -156,6 +182,7 @@ nlohmann::json Image::SaveComponent()
 	nlohmann::json compJson;
 	compJson["Type"] = componentName;
 	compJson["ImagePass"] = currentImageKey;
+	compJson["Color"] = { mColor.x, mColor.y, mColor.z, mColor.w };
 	return compJson;
 }
 
@@ -169,5 +196,16 @@ void Image::DebugComponent()
 		AssetRegistry::GetInstance().GetSpriteMap()))
 	{
 		SetImage(selectedImageKey);
+	}
+
+	float selectedColor[4] = { mColor.x, mColor.y, mColor.z, mColor.w };
+	if (ImGui::ColorEdit4("Color", selectedColor))
+	{
+		// 既存の頂点カラー経路へ編集値を反映し、テクスチャへのTintに使う。
+		SetColor(DirectX::SimpleMath::Color(
+			selectedColor[0],
+			selectedColor[1],
+			selectedColor[2],
+			selectedColor[3]));
 	}
 }

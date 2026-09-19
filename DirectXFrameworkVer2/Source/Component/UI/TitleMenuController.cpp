@@ -93,7 +93,7 @@ void TitleMenuController::BeginStartTransition()
 	if (mTitleFade && mTitleFade->BeginFadeOut([]
 		{
 			SceneManager::GetInstance().RequestChangeScene(gameScene);
-		}, FadeType::FadeIn))
+		}, FadeType::FadeOut))
 	{
 		return;
 	}

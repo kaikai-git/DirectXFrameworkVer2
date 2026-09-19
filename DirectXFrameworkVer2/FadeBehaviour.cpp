@@ -1,9 +1,16 @@
 ﻿#include "FadeBehaviour.h"
 #include "GameObject.h"
 
+#include <imgui.h>
+
 #include <algorithm>
 #include <cmath>
 #include <utility>
+
+namespace
+{
+	constexpr float MinimumFadeTimeSeconds = 0.01f;
+}
 
 
 void FadeBehaviour::Start()
@@ -20,6 +27,11 @@ void FadeBehaviour::Start()
 void FadeBehaviour::Update(float deltaTime)
 {
 	if (!mImage)
+	{
+		return;
+	}
+
+	if (!isFading)
 	{
 		return;
 	}
@@ -44,6 +56,15 @@ void FadeBehaviour::Update(float deltaTime)
 	}
 }
 
+void FadeBehaviour::DebugComponent()
+{
+	float fadeTime = mFadeTime;
+	if (ImGui::DragFloat("Fade Duration (sec)", &fadeTime, 0.05f, MinimumFadeTimeSeconds, 10.0f, "%.2f"))
+	{
+		SetFadeTime(fadeTime);
+	}
+}
+
 /**
  * @brief フェード処理を開始する
  *
@@ -58,6 +79,9 @@ bool FadeBehaviour::BeginFadeOut(std::function<void()> onCompleted, FadeType fad
 		return false;
 	}
 
+	if (isFading)return false;
+
+	isFading = true;
 	mProgressRate = 0.0f;
 	mOnFadeCompleted = std::move(onCompleted);
 
@@ -78,9 +102,14 @@ bool FadeBehaviour::BeginFadeOut(std::function<void()> onCompleted, FadeType fad
 	return true;
 }
 
+/**
+ * @brief フェード所要時間を設定し、時間差分の除算がゼロにならない下限を保証する
+ * @param fadeTime フェードにかける時間（秒）
+ */
 void FadeBehaviour::SetFadeTime(float fadeTime)
 {
-	mFadeTime =  (std::max)(fadeTime, 0.0f);
+	// 進行率の計算で時間を除算するため、0秒を許すと無限値が発生する。
+	mFadeTime = (std::max)(fadeTime, MinimumFadeTimeSeconds);
 }
 
 /**
@@ -104,4 +133,3 @@ nlohmann::json FadeBehaviour::SaveComponent()
 		{ "FadeTime", mFadeTime }
 	};
 }
-

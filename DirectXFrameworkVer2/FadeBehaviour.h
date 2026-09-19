@@ -26,6 +26,7 @@ public :
 
 	
 	void Update(float deltaTime) override;
+	void DebugComponent() override;
 	
 	void LoadComponent(const nlohmann::json& compJson) override;
 	
@@ -35,6 +36,7 @@ public :
 
 	void SetFadeTime(float fadeTime);
 private:
+	bool isFading = false;		// フェード中かどうか
 	Image* mImage = nullptr;	// フェード用の黒い幕として使う画像
 	float mFadeTime = 1.5f;		// 透明から不透明へ変化する時間（秒）
 	float mProgressRate = 0.0f;	// フェードの進行率（0.0～1.0）
