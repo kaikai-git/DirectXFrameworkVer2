@@ -88,14 +88,6 @@ private:
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
-	/**
-	 * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
-	 *
-	 * Shadow Passなど直前のPassが残したGPU状態に依存しないよう、描画先、Viewport、
-	 * 固定機能State、Scene共通のConstantBufferとShadowリソースをここで設定する。
-	 * @return なし
-	 */
-	void BeginScenePass();
 	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
 
 public:
@@ -110,7 +102,13 @@ public:
 
 	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
 
-	
+	/**
+	 * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
+	 *
+	 * Shadow Passなど直前のPassが残したGPU状態に依存しないよう、描画先、Viewport、
+	 * 固定機能State、Scene共通のConstantBufferとShadowリソースをここで設定する。
+	 * @return なし
+	 */
 	void BeginScenePass();		
 	void DrawEnd();
 

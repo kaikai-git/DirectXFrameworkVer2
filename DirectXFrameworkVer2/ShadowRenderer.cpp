@@ -387,7 +387,7 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 	D3D11_SAMPLER_DESC samplerDesc{};
 	// UV範囲外を反対側へWrapすると、ShadowMap外の領域が誤って遮蔽されるため、
 	// 境界では光が当たっている深度として扱えるBorder設定を使用する。
-	samplerDesc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_MIP_POINT;
+	samplerDesc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_MIP_POINT;	//ShadowMapなどの深度値を比較しながらサンプリングするためのフィルタ
 	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
 	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
 	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;

@@ -16,6 +16,7 @@
                     "Type": "FirstPersonCamera"
                 },
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "Default",
@@ -39,8 +40,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.7132503986358643,
-                        "x": 0.7009092569351196,
+                        "w": 0.7132525444030762,
+                        "x": 0.7009071111679077,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -73,6 +74,7 @@
                     "Type": "SceneCameraController"
                 },
                 {
+                    "CastShadow": true,
                     "DrawMesh": false,
                     "Enable": true,
                     "ModelPass": "Balloon",
@@ -91,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 90.08322143554688,
-                        "y": 17.915191650390625,
-                        "z": 105.01178741455078
+                        "x": -3.3304898738861084,
+                        "y": 14.828327178955078,
+                        "z": -19.180761337280273
                     },
                     "Rotation": {
-                        "w": -0.587297260761261,
-                        "x": -0.13181476294994354,
-                        "y": -0.7791810631752014,
-                        "z": 0.1748817414045334
+                        "w": -0.978703498840332,
+                        "x": -0.20490773022174835,
+                        "y": 0.012074148282408714,
+                        "z": -0.002527922159060836
                     },
                     "Scale": {
                         "x": 2.0,
@@ -123,6 +125,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "Balloon",
@@ -169,6 +172,7 @@
             "Active": false,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "Cylinder",
@@ -238,10 +242,10 @@
                         "z": 159.2282257080078
                     },
                     "Rotation": {
-                        "w": -0.31532347202301025,
+                        "w": 0.3153235912322998,
                         "x": 0.0,
-                        "y": 0.9489842653274536,
-                        "z": -0.0
+                        "y": -0.9489842057228088,
+                        "z": 0.0
                     },
                     "Scale": {
                         "x": 1.0,
@@ -311,10 +315,11 @@
             "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
                     "AnimationPass": "BagMan_Idle",
+                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
                     "ModelPass": "BagMan_Mesh_Tpose",
@@ -409,6 +414,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "mansion_render_v04",
@@ -475,6 +481,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "cylinder",
@@ -493,9 +500,9 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 98.78447723388672,
-                        "y": -4.199999809265137,
-                        "z": -10.264022827148438
+                        "x": -1.5160000324249268,
+                        "y": -4.099999904632568,
+                        "z": 58.0359992980957
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -878,6 +885,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "lockerbody",
@@ -924,6 +932,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "lockerdoor",
@@ -1026,6 +1035,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "cylinder",
@@ -1119,6 +1129,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "cylinder",
@@ -1249,6 +1260,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": false,
                     "ModelPass": "mansion_collision_v04",
@@ -1332,6 +1344,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "Balloon",
@@ -1350,7 +1363,7 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
+                        "x": -13.5,
                         "y": 0.0,
                         "z": 0.0
                     },

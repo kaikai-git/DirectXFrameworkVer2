@@ -124,7 +124,7 @@ void Game::Update()
 
 void Game::Draw()
 {
-    const auto drawStart = std::chrono::steady_clock::now();    //Drawが始まった時間を取得
+    const auto drawStartTime = std::chrono::steady_clock::now();    //Drawが始まった時間を取得
 
     Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 
@@ -247,7 +247,7 @@ void Game::Draw()
 
     DebugDraw::Clear();
 
-    const float drawTimeMs = std::chrono::duration<float, std::milli>( std::chrono::steady_clock::now() - drawStart).count();   //Draw処理にかかった時間を取得
+    const float drawTimeMs = std::chrono::duration<float, std::milli>( std::chrono::steady_clock::now() - drawStartTime).count();   //Draw処理にかかった時間を取得
     Debugger::GetInstance().RecordDrawTime(drawTimeMs);      //Draw処理にかかった時間を送る
 }
 
