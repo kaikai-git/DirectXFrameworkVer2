@@ -54,10 +54,8 @@ float CalculateShadowVisibility(float3 worldPosition)
        // ShadowMapに保存された深度と、
     // 現在のピクセルのライトからの深度を比較する。
     const float comparisonResult =
-        g_shadowMap.SampleCmpLevelZero(
-            g_shadowSampler,
-            shadowUV,
-            lightNdc.z);
+    //SampleCmpLevelZero( 比較用Sampler, 参照するUV,比較したい深度);
+        g_shadowMap.SampleCmpLevelZero(g_shadowSampler,shadowUV, lightNdc.z);
     
       // shadowStrength = 0なら影なし、
     // 1ならShadowMapの比較結果をそのまま使用する。

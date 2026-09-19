@@ -14,6 +14,7 @@
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
+#include "ShadowRenderer.h"
 #include "UI/RectTransform.h"
 Debugger::Debugger() : isInitialized(false)
 {
@@ -126,6 +127,10 @@ void Debugger::BeginFrame(Renderer* renderer)
     ShowPerformanceWindow();    //パフォーマンスを計測
     SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     LightManager::GetInstance().DebugWindow();
+	if (ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer())
+	{
+		shadowRenderer->DebugWindow();
+	}
 
     renderer->DrawPostProcessDebugWindow();     //ポストプロセスのデバッグウィンドウ
 

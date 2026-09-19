@@ -4,6 +4,9 @@
 #include "Shader.h"
 #include "Mesh.h"
 
+#include <imgui.h>
+
+#include <iterator>
 #include <utility>
 #include <vector>
 
@@ -70,6 +73,11 @@ bool ShadowRenderer::SetResolution(std::uint32_t resolution)
 	{
 		return true;
 	}
+	// Shadow Pass中はDSVが描画先として使われているため、実行中のResource差し替えを拒否する。
+	if (mPassActive)
+	{
+		return false;
+	}
 
 	// 前のScene PassがShadowMapをSRVとして参照している可能性があるため、
 	// 再生成前にSRVを解除してDSVとの同時Bindを避ける。
@@ -81,10 +89,21 @@ bool ShadowRenderer::SetResolution(std::uint32_t resolution)
 
 	if (FAILED(CreateShadowMapResources(resolution)))
 	{
+		// 再生成に失敗した場合は旧Resourceを維持し、Scene Passからも引き続き参照できるように戻す。
+		BindSceneResources();
 		return false;
 	}
 
 	mResolution = resolution;
+	if (ID3D11DeviceContext* context = Renderer::GetDeviceContext())
+	{
+		// 再生成直後の未定義深度が1フレームだけ誤った影として見えないよう、未遮蔽値の１でくりあする
+		context->ClearDepthStencilView(
+			mShadowMapDSV.Get(),
+			D3D11_CLEAR_DEPTH,
+			1.0f,
+			0);
+	}
 	return true;
 }
 
@@ -106,6 +125,13 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 	// 同じLightVPをPass内の全Casterで使うため、Transposeしてb1へ一度だけ更新する。
 	ShadowLightConstants gpuLightConstants = lightConstants;
 	gpuLightConstants.lightViewProjection = lightConstants.lightViewProjection.Transpose();
+	gpuLightConstants.shadowStrength = mShadowStrength;
+	// ImGuiの無効化をScene Passにも反映できるよう、Passを省略する前にGPU用設定へ反映する。
+	if (!mShadowEnabled)
+	{
+		gpuLightConstants.shadowEnabled = 0;
+		gpuLightConstants.shadowLightIndex = -1;
+	}
 	context->UpdateSubresource(
 		mShadowLightBuffer.Get(),
 		0,
@@ -121,8 +147,8 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 		!mShadowRasterizerState ||
 		!mShadowDepthStencilState ||
 		!mShadowBlendState ||
-		lightConstants.shadowEnabled == 0 ||
-		lightConstants.shadowLightIndex < 0)
+		gpuLightConstants.shadowEnabled == 0 ||
+		gpuLightConstants.shadowLightIndex < 0)
 	{
 		return false;
 	}
@@ -241,6 +267,7 @@ void ShadowRenderer::DrawMesh(
 	//GPUに描画命令
 	for (const SUBSET& subset : subsets)
 	{
+		//ShadowMapへポリゴンをかく
 		context->DrawIndexed
 		(
 			subset.indexNum,
@@ -259,11 +286,7 @@ void ShadowRenderer::End()
 }
 
 /**
- * @brief 通常Scene Passから参照するShadow用リソースを明示的にバインドする
- *
- * Shadow Passでは同じTextureをDSVとして使用するため、Scene PassのShadowMap SRVは
- * 一度解除される。次のScene Passで確実に再バインドし、SamplerやLight情報だけが
- * 前のPassの状態に取り残されることを防ぐ。
+ * @brief 通常Scene Passから参照するShadow用リソースをixelShaderへ渡す
  */
 void ShadowRenderer::BindSceneResources()
 {
@@ -290,6 +313,57 @@ void ShadowRenderer::BindSceneResources()
 		ShadowBinding::SceneLightConstantBufferSlot,
 		1,
 		&shadowLightBuffer);
+}
+
+
+/**
+ * @brief Shadow Passの動作設定を操作するデバッグウィンドウを描画する
+ *
+ * 解像度変更時は新しいShadowMapをすぐScene Passへ結び直し、同じフレームで未設定のViewを参照しないようにする。
+ */
+void ShadowRenderer::DebugWindow()
+{
+	ImGui::SetNextWindowSize(ImVec2(320.0f, 180.0f), ImGuiCond_Once);
+	if (!ImGui::Begin("Shadow Settings"))
+	{
+		ImGui::End();
+		return;
+	}
+
+	ImGui::Checkbox("Enable Shadows", &mShadowEnabled);
+	ImGui::SliderFloat("Shadow Strength", &mShadowStrength, 0.0f, 1.0f);
+
+	static constexpr std::uint32_t resolutions[] = { 256, 512, 1024, 2048 };
+	static constexpr const char* resolutionLabels[] = {
+		"256 x 256",
+		"512 x 512",
+		"1024 x 1024",
+		"2048 x 2048"
+	};
+	int selectedResolution = 0;
+	for (int i = 0; i < static_cast<int>(std::size(resolutions)); ++i)
+	{
+		if (resolutions[i] == mResolution)
+		{
+			selectedResolution = i;
+			break;
+		}
+	}
+
+	if (ImGui::Combo(
+		"Shadow Map Resolution",
+		&selectedResolution,
+		resolutionLabels,
+		static_cast<int>(std::size(resolutionLabels))))
+	{
+		if (SetResolution(resolutions[selectedResolution]))
+		{
+			BindSceneResources();
+		}
+	}
+
+	ImGui::Text("Current: %u x %u", mResolution, mResolution);
+	ImGui::End();
 }
 
 

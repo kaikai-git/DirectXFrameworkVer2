@@ -55,6 +55,11 @@ public:
 	void BindSceneResources();
 
 	/**
+	 * @brief Shadow Passの動作設定を操作するデバッグウィンドウを描画する
+	 */
+	void DebugWindow();
+
+	/**
 	 * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
 	 * @param world 描画対象のワールド行列
 	 * @param subsets インデックス描画範囲の一覧
@@ -135,6 +140,10 @@ private:
 
 	// ShadowMapの幅と高さ。対応解像度はSetResolution()で制限する。
 	std::uint32_t mResolution = 512;
+	// ShadowMap生成とScene Passでの影適用を切り替える。
+	bool mShadowEnabled = true;
+	// 遮蔽比較の結果をSceneの直接光へ反映する割合。
+	float mShadowStrength = 1.0f;
 	// 必要なGPUリソースがすべて作成済みかを示す。
 	bool mIsInitialized = false;
 	// Shadow Pass中の二重Beginを防ぎ、End()で状態を解除する。
