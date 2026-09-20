@@ -38,6 +38,8 @@
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
 #include "Item/PlayerInventory.h"
+#include "TitleManager.h"
+
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -83,5 +85,6 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "HealingItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<HealingItem>()); } },
 	{ "BottleItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<BottleItem>()); } },
 	{ "PlayerInventory", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<PlayerInventory>()); } },
+    { "TitleManager", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleManager>()); } },
 
  };

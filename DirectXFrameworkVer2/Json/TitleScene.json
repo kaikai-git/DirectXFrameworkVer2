@@ -21,11 +21,6 @@
                 },
                 {
                     "Enable": true,
-                    "ImagePass": "titlebackground",
-                    "Type": "Image"
-                },
-                {
-                    "Enable": true,
                     "ExitButtonObject": "title-exit-button-0001",
                     "FadeOverlayObject": "title-fade-overlay-0001",
                     "StartButtonObject": "title-start-button-0001",
@@ -58,6 +53,12 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Color": [
+                        0.0,
+                        0.5882351398468018,
+                        1.0,
+                        1.0
+                    ],
                     "Enable": true,
                     "ImagePass": "title_start_button",
                     "Type": "Image"
@@ -118,6 +119,12 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Color": [
+                        0.7200000286102295,
+                        0.7200000286102295,
+                        0.7200000286102295,
+                        1.0
+                    ],
                     "Enable": true,
                     "ImagePass": "title_exit_button",
                     "Type": "Image"
@@ -165,13 +172,13 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 3.5999999046325684,
-                        "y": 0.0,
+                        "x": 0.0,
+                        "y": 0.20000000298023224,
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
+                        "w": 0.9961947202682495,
+                        "x": 0.08715574443340302,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -205,8 +212,8 @@
                         "z": -0.20000000298023224
                     },
                     "Rotation": {
-                        "w": 0.9914448857307434,
-                        "x": 0.13052619993686676,
+                        "w": 1.0,
+                        "x": 0.0,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -232,39 +239,7 @@
             "Active": true,
             "Components": [
                 {
-                    "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 0.0
-                    },
-                    "Enable": true,
-                    "Pivot": {
-                        "x": 0.5,
-                        "y": 0.5
-                    },
-                    "Size": {
-                        "x": 213.0,
-                        "y": 100.0
-                    },
-                    "Type": "RectTransform"
-                },
-                {
-                    "Enable": true,
-                    "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
-                    "Text": "saito",
-                    "Type": "UIText"
-                }
-            ],
-            "Layer": 3,
-            "Name": "TextTest",
-            "Space": 1,
-            "Tag": 0,
-            "Uuid": "8428a512-ed1391eb-2f43f4cb-dc21a379"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
+                    "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
                     "ModelPass": "mansion_static_v04",
@@ -283,14 +258,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.19412994384765625,
-                        "y": 0.0,
-                        "z": 1.3351950645446777
+                        "x": 0.04627472162246704,
+                        "y": -0.30000004172325134,
+                        "z": 2.072510004043579
                     },
                     "Rotation": {
-                        "w": 0.9845139980316162,
+                        "w": 0.015351712703704834,
                         "x": 0.0,
-                        "y": 0.1753058135509491,
+                        "y": 0.9998822212219238,
                         "z": 0.0
                     },
                     "Scale": {
@@ -363,6 +338,12 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
                     "Enable": true,
                     "ImagePass": "default",
                     "Type": "Image"
@@ -378,6 +359,40 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "title-fade-overlay-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleManager",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "330da83d-ceb929f-44ef1227-bd962645"
         }
     ]
 }

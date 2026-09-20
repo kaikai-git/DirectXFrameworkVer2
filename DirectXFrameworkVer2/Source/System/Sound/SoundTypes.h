@@ -4,7 +4,10 @@
 
 enum class BGM_LABEL
 {
-	TITLE,
+	TITLE,		// 既存シーンとの互換性を保つための旧タイトル曲
+	TITLE_A,	// タイトル画面用BGM A
+	TITLE_B,	// タイトル画面用BGM B
+	TITLE_C,	// タイトル画面用BGM C
 	MAX
 };
 
