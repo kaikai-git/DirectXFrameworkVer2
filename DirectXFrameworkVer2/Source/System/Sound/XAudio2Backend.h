@@ -14,10 +14,13 @@ private:
 		bool bLoop;			// trueでループ。通常BGMはture、SEはfalse。
 	} PARAM;
 
-	// サンプルBGM（ループさせるのでtrue設定）
+	// enumの並びと同じ順序で登録し、ラベルから再生するアセットを一意に決める。
 	PARAM m_bgmParam[(int)BGM_LABEL::MAX] =
 	{
 		{"BGM_Test", true},
+		{"BGM_TitleA", true},
+		{"BGM_TitleB", true},
+		{"BGM_TitleC", true},
 	};
 
 	IXAudio2* m_pXAudio2 = NULL;
@@ -35,6 +38,8 @@ private:
 	XAUDIO2_BUFFER m_seBuffer[(int)SE_LABEL::MAX];
 
 	BYTE* m_bgmData[(int)BGM_LABEL::MAX] = {};
+	bool mMediaFoundationInitialized = false;
+	bool mCOMInitialized = false;
 	BYTE* m_seData[(int)SE_LABEL::MAX] = {};
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
