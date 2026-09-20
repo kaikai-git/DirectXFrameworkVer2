@@ -191,7 +191,8 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
         Transform* transform = gameObject->GetComponent<Transform>();
 
-        if (!meshRenderer || !transform)
+        // GameObjectが有効でもMeshRenderer自体が無効なら描画対象ではないため、ベイク形状にも含めない。
+        if (!meshRenderer || !meshRenderer->GetEnable() || !transform)
         {
             continue;
         }
