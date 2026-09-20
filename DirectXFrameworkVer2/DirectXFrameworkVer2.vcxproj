@@ -149,6 +149,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ColorGrading.cpp" />
+    <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="GameObjectReference.cpp" />
     <ClCompile Include="ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
@@ -284,6 +285,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ColorGrading.h" />
+    <ClInclude Include="GameManager.h" />
     <ClInclude Include="GameObjectReference.h" />
     <ClInclude Include="IInteracted.h" />
     <ClInclude Include="ShadowRenderer.h" />

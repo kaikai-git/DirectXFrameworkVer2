@@ -559,6 +559,9 @@
     <ClCompile Include="FadeBehaviour.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="GameManager.cpp">
+      <Filter>Component\Manager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -1032,6 +1035,9 @@
     </ClInclude>
     <ClInclude Include="FadeBehaviour.h">
       <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="GameManager.h">
+      <Filter>Component\Manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

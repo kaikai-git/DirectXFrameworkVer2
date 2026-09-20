@@ -1,5 +1,10 @@
 ﻿#pragma once
 #include "Component.h"
+
+/**
+ * @brief タイトル全体の流れを管理するコンポーネント
+ * 
+ */
 class TitleManager : public Component
 {
 public:

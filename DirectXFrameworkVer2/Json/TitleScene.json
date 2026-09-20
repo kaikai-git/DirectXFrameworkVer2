@@ -38,8 +38,8 @@
             "Components": [
                 {
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 190.0
+                        "x": 265.0,
+                        "y": 0.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -54,14 +54,21 @@
                 },
                 {
                     "Color": [
-                        0.0,
-                        0.5882351398468018,
                         1.0,
+                        0.0,
+                        0.0,
                         1.0
                     ],
-                    "Enable": true,
+                    "Enable": false,
                     "ImagePass": "title_start_button",
                     "Type": "Image"
+                },
+                {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 50.0,
+                    "Text": "Start",
+                    "Type": "UIText"
                 },
                 {
                     "DisabledColor": [
@@ -120,9 +127,9 @@
                 },
                 {
                     "Color": [
-                        0.7200000286102295,
-                        0.7200000286102295,
-                        0.7200000286102295,
+                        1.0,
+                        1.0,
+                        1.0,
                         1.0
                     ],
                     "Enable": true,
@@ -258,14 +265,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.04627472162246704,
+                        "x": 0.37123310565948486,
                         "y": -0.30000004172325134,
-                        "z": 2.072510004043579
+                        "z": 1.8852678537368774
                     },
                     "Rotation": {
-                        "w": 0.015351712703704834,
+                        "w": -0.47562623023986816,
                         "x": 0.0,
-                        "y": 0.9998822212219238,
+                        "y": 0.879647433757782,
                         "z": 0.0
                     },
                     "Scale": {
@@ -383,9 +390,6 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
-                },
-                {
-                    "Enable": true
                 }
             ],
             "Layer": 1,

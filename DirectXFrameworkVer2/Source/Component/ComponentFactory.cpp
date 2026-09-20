@@ -39,7 +39,7 @@
 #include "Item/BottleItem.h"
 #include "Item/PlayerInventory.h"
 #include "TitleManager.h"
-
+#include "GameManager.h"
  /// <summary>
  /// コンポーネントを登録するマップ
  /// </summary>
@@ -54,6 +54,8 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
     { "SceneCameraController", [](GameObject* g) { return (Component*)g->AddComponent<SceneCameraController>(); } },
     { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
     { "CapsuleCollider", [](GameObject* g) { return (Component*)g->AddComponent<CapsuleCollider>(); } },
+    { "GameManager", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<GameManager>()); } },
+
     { "MeshCollider",  [](GameObject* g) { return (Component*)g->AddComponent<MeshCollider>(); } },
     { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
     { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
@@ -87,4 +89,5 @@ std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory:
 	{ "PlayerInventory", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<PlayerInventory>()); } },
     { "TitleManager", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleManager>()); } },
 
+    
  };
