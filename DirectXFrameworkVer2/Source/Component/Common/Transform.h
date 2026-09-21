@@ -53,7 +53,9 @@ public:
     void SetWorldPosition(const Vector3& position);
 
     //ワールド回転
-
+    Quaternion GetWorldRotation();
+    void SetWorldRotation(const Vector3& rotation);
+    void SetWorldRotation(float x, float y, float z);
 
     //ワールドスケーリング
 

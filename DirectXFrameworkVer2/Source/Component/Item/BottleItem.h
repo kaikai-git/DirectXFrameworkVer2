@@ -18,7 +18,9 @@ private:
 
 	BottleState mState = BottleState::WAIT;
 	float mThrowForce = 10.0f; //投げる力
-	float mThrowAngle = 45.0f; //カメラのピッチ角へ加える投擲角度。正の値ほど上向きに投げる
+	float mThrowRotateSpeed = 200.0f; //投げている間の回転速度
+	float mThrowAngle = 45.0f;		 //カメラのピッチ角へ加える投擲角度。正の値ほど上向きに投げる
+
 	float mGravity = 9.81f; //重力加速度
 	float mMaximumFlightTime = 10.0f; //衝突しなかった場合に残り続けることを防ぐ時間
 	float mFlightTime = 0.0f; //投げてから経過した時間

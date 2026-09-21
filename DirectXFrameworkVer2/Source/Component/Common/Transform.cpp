@@ -104,6 +104,86 @@ void Transform::SetWorldPosition(const Vector3& position)
 	SetLocalPosition(local);
 }
 
+Quaternion Transform::GetWorldRotation()
+{
+	Vector3 worldScale;
+	Quaternion rotation;
+	Vector3 worldPosition;
+
+	DecomposeMatrix(
+		GetWorldMatrix(),
+		worldScale,
+		rotation,
+		worldPosition);
+
+	return rotation;
+}
+
+void Transform::SetWorldRotation(const Vector3& rotation)
+{
+	SetWorldRotation(rotation.x, rotation.y, rotation.z);
+}
+
+void Transform::SetWorldRotation(float x, float y, float z)
+{
+	// 親がいなければワールド回転とローカル回転は同じ
+	if (!parent)
+	{
+		SetLocalRotation(x, y, z);
+		return;
+	}
+
+	// 指定されたワールド回転をQuaternionへ変換する
+	const float rx = DirectX::XMConvertToRadians(x);
+	const float ry = DirectX::XMConvertToRadians(y);
+	const float rz = DirectX::XMConvertToRadians(z);
+
+	const Quaternion desiredWorldRotation =
+		Quaternion::CreateFromYawPitchRoll(
+			ry,
+			rx,
+			rz);
+
+	// 親のWorldMatrixから回転成分だけを取得する
+	Vector3 parentWorldScale;
+	Quaternion parentWorldRotation;
+	Vector3 parentWorldPosition;
+
+	DecomposeMatrix(
+		parent->GetWorldMatrix(),
+		parentWorldScale,
+		parentWorldRotation,
+		parentWorldPosition);
+
+	// 回転だけの行列を作る
+	const Matrix desiredWorldRotationMatrix =
+		Matrix::CreateFromQuaternion(desiredWorldRotation);
+
+	const Matrix parentWorldRotationMatrix =
+		Matrix::CreateFromQuaternion(parentWorldRotation);
+
+	// World = Local * Parent
+	// なので
+	// Local = World * inverse(Parent)
+	const Matrix localRotationMatrix = desiredWorldRotationMatrix * parentWorldRotationMatrix.Invert();
+
+	// 求めたLocal回転をQuaternionへ戻す
+	Vector3 resultScale;
+	Quaternion resultRotation;
+	Vector3 resultPosition;
+
+	DecomposeMatrix(
+		localRotationMatrix,
+		resultScale,
+		resultRotation,
+		resultPosition);
+
+	resultRotation.Normalize();
+
+	localRotation = resultRotation;
+	localEulerAngles = QuaternionToEuler(localRotation);
+}
+
 /// <summary>
 /// 親を設定する
 /// </summary>

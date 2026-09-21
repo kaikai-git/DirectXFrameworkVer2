@@ -33,6 +33,10 @@ void TitleMenuController::Start()
 		mStartButton = startButtonObject->GetComponent<Button>();
 		mStartButtonRect = startButtonObject->GetComponent<RectTransform>();
 	}
+	else
+	{
+		std::cout << "StartButtonObject is not resolved." << std::endl;
+	}
 
 	//終了ボタンの参照を取得
 	if (mExitButtonObject.Resolve())
@@ -42,6 +46,10 @@ void TitleMenuController::Start()
 		mExitButton = exitButtonObject->GetComponent<Button>();
 		mExitButtonRect = exitButtonObject->GetComponent<RectTransform>();
 	}
+	else
+	{
+		std::cout << "ExitButtonObject is not resolved." << std::endl;
+	}
 
 	//フェード用UIの参照を取得
 	if (mFadeOverlayObject.Resolve())
@@ -49,6 +57,10 @@ void TitleMenuController::Start()
 		GameObject* fadeObject = mFadeOverlayObject.Get();
 
 		mTitleFade = fadeObject->GetComponent<FadeBehaviour>();
+	}
+	else
+	{
+		std::cout << "FadeOverlayObject is not resolved." << std::endl;
 	}
 
 	//選択中の項目を示す矢印の参照を取得
@@ -61,19 +73,27 @@ void TitleMenuController::Start()
 
 		mSelectionArrowImage = mSelectionArrow->GetComponent<Image>();
 	}
+	else
+	{
+		std::cout << "SelectionArrowObject is not resolved." << std::endl;
+	}
 
 	
 
-	//スタートボタンと終了ボタンのクリック処理を登録する
+	// シーンデータの参照切れがあっても、タイトルの起動時にヌル参照で停止しないよう確認する。
+
 	mStartButton->AddOnClickListener([this]
 		{
 			BeginStartTransition();
 		});
+	
 
+	
 	mExitButton->AddOnClickListener([]
 		{
 			PostQuitMessage(0);
 		});
+	
 
 	//タイトル表示時は「初めから」を最初の選択項目にする
 	SelectButton(0);
@@ -94,22 +114,32 @@ void TitleMenuController::DrawUI(Renderer* renderer)
 		return;
 	}
 
-	Button* selectedButton = nullptr;
+	// 遷移開始時はボタンを無効化して選択状態が解除されるため、矢印も隠して参照先のない位置計算を防ぐ。
+	if (mIsTransitioning)
+	{
+		mSelectionArrowImage->SetEnable(false);
+		return;
+	}
+
 	RectTransform* selectedRect = nullptr;
 
 	// 現在選択されているボタンを取得する
 	if (mStartButton && mStartButton->GetSelected())
 	{
-		selectedButton = mStartButton;
 		selectedRect = mStartButtonRect;
 	}
 	else if (mExitButton && mExitButton->GetSelected())
 	{
-		selectedButton = mExitButton;
 		selectedRect = mExitButtonRect;
 	}
 
+	if (!selectedRect)
+	{
+		mSelectionArrowImage->SetEnable(false);
+		return;
+	}
 
+	mSelectionArrowImage->SetEnable(true);
 
 	constexpr float ArrowGap = 16.0f;
 

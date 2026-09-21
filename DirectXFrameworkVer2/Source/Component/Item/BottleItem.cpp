@@ -199,6 +199,7 @@ void BottleItem::Fly(float deltaTime)
 		const Physics::CollisionHit collisionHit = bottleCollider
 			? Physics::SweepCollider(*bottleCollider, transform->GetWorldMatrix(), displacement, mThrower)
 			: Physics::CollisionHit{};
+
 		if (collisionHit.isHit)
 		{
 			transform->SetWorldPosition(collisionHit.position);
@@ -207,6 +208,22 @@ void BottleItem::Fly(float deltaTime)
 		}
 
 		transform->SetWorldPosition(currentPosition + displacement);
+
+		Quaternion currentQ = transform->GetWorldRotation();
+
+		const float deltaAngle = mThrowRotateSpeed * deltaTime;
+
+		const float deltaRad = DirectX::XMConvertToRadians(deltaAngle);
+
+		Quaternion deltaQ = Quaternion::CreateFromYawPitchRoll(
+			0.0f,
+			0.0,
+			deltaRad);
+
+		Quaternion newQ = currentQ * deltaQ;
+		newQ.Normalize();
+
+		transform->SetWorldRotation(transform->QuaternionToEuler(newQ));
 	}
 
 	//ステージ外へ落下した場合なども、一定時間後には破棄する
@@ -237,6 +254,8 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	mVelocity = initialVelocity;
 	mThrower = context.user;
 	mFlightTime = 0.0f;
+	//mThrowStartRotation = transform->GetWorldRotation();
+
 	mState = BottleState::FLYING;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
 	return ItemUseResult::Released;
