@@ -114,7 +114,7 @@ bool NavMeshSurface::Build()
  * @brief Recast入力形状と完成したNavMeshをデバッグ描画する
  * @param renderer ワールド行列を設定するレンダラー
  */
-void NavMeshSurface::Draw(Renderer* renderer)
+void NavMeshSurface::DrawDebug(Renderer* renderer)
 {
     if (!mDebugShader.IsValid()) return;
 
@@ -141,6 +141,7 @@ void NavMeshSurface::Draw(Renderer* renderer)
     // 完成したNavMeshポリゴンの輪郭を線分として描画する。
     if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
     {
+        Renderer::SetBlendState(BS_ALPHABLEND);
         //// NavMeshを描画
         deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 

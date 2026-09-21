@@ -6,6 +6,8 @@
 #include "PlatformWindows.h"
 #include "SceneManager.h"
 #include "FadeBehaviour.h"
+#include "RectTransform.h"
+#include "Image.h"
 
 #include <cmath>
 #include <iostream>
@@ -23,31 +25,44 @@ void TitleMenuController::Start()
 	//タイトル画面ではUI操作用の入力割り当てを使用する
 	InputAction::ChangeActionMap(UI);
 
+	//スタートボタンの参照を取得
 	if (mStartButtonObject.Resolve())
 	{
-		mStartButton = mStartButtonObject.Get()->GetComponent<Button>();
+		GameObject* startButtonObject = mStartButtonObject.Get();
+
+		mStartButton = startButtonObject->GetComponent<Button>();
+		mStartButtonRect = startButtonObject->GetComponent<RectTransform>();
 	}
 
+	//終了ボタンの参照を取得
 	if (mExitButtonObject.Resolve())
 	{
-		mExitButton = mExitButtonObject.Get()->GetComponent<Button>();
+		GameObject* exitButtonObject = mExitButtonObject.Get();
+
+		mExitButton = exitButtonObject->GetComponent<Button>();
+		mExitButtonRect = exitButtonObject->GetComponent<RectTransform>();
 	}
+
+	//フェード用UIの参照を取得
 	if (mFadeOverlayObject.Resolve())
 	{
-		mTitleFade = mFadeOverlayObject.Get()->GetComponent<FadeBehaviour>();
+		GameObject* fadeObject = mFadeOverlayObject.Get();
+
+		mTitleFade = fadeObject->GetComponent<FadeBehaviour>();
 	}
 
-	if (!mStartButton || !mExitButton)
-	{
-		std::cerr << "TitleMenuController: Button reference could not be resolved." << std::endl;
-		return;
-	}
-	if (!mTitleFade)
-	{
-		std::cerr << "TitleMenuController: Fade component could not be resolved." << std::endl;
-		return;
+	//選択中の項目を示す矢印の参照を取得
 
+	if (mSelectionArrowObject.Resolve())
+	{
+		GameObject* mSelectionArrow = mSelectionArrowObject.Get();
+
+		mSelectionArrowRect = mSelectionArrow->GetComponent<RectTransform>();
+
+		mSelectionArrowImage = mSelectionArrow->GetComponent<Image>();
 	}
+
+	
 
 	//スタートボタンと終了ボタンのクリック処理を登録する
 	mStartButton->AddOnClickListener([this]
@@ -66,7 +81,54 @@ void TitleMenuController::Start()
 
 void TitleMenuController::Update(float)
 {
+	if (mIsTransitioning) return;
 	UpdateButtonSelection();
+}
+
+void TitleMenuController::DrawUI(Renderer* renderer)
+{
+	if (!renderer ||
+		!mSelectionArrowRect ||
+		!mSelectionArrowImage)
+	{
+		return;
+	}
+
+	Button* selectedButton = nullptr;
+	RectTransform* selectedRect = nullptr;
+
+	// 現在選択されているボタンを取得する
+	if (mStartButton && mStartButton->GetSelected())
+	{
+		selectedButton = mStartButton;
+		selectedRect = mStartButtonRect;
+	}
+	else if (mExitButton && mExitButton->GetSelected())
+	{
+		selectedButton = mExitButton;
+		selectedRect = mExitButtonRect;
+	}
+
+
+
+	constexpr float ArrowGap = 16.0f;
+
+	// 選択中のボタンの情報を取得する
+	const auto& position = selectedRect->GetAnchoredPosition();
+	const auto& size = selectedRect->GetSize();
+	const auto& pivot = selectedRect->GetPivot();
+
+	const auto& arrowSize = mSelectionArrowRect->GetSize();
+
+	// 矢印の右端を基準にしてボタンの左側へ配置する
+	mSelectionArrowRect->SetPivot({ 1.0f, 0.0f });
+
+	// 矢印の位置をボタンの左側に設定する
+	mSelectionArrowRect->SetAnchoredPosition(
+		{
+			position.x - size.x * pivot.x - ArrowGap,
+			position.y - size.y * pivot.y + (size.y - arrowSize.y) * 0.5f
+		});
 }
 
 /**
@@ -156,6 +218,7 @@ void TitleMenuController::DebugComponent()
 	mStartButtonObject.DebugGUI("Start Button Object");
 	mExitButtonObject.DebugGUI("Exit Button Object");
 	mFadeOverlayObject.DebugGUI("Fade Overlay Object");
+	mSelectionArrowObject.DebugGUI("Selection Arrow Object");
 }
 
 void TitleMenuController::LoadComponent(const nlohmann::json& compJson)
@@ -163,6 +226,7 @@ void TitleMenuController::LoadComponent(const nlohmann::json& compJson)
 	mStartButtonObject.SetUUID(compJson.value("StartButtonObject", ""));
 	mExitButtonObject.SetUUID(compJson.value("ExitButtonObject", ""));
 	mFadeOverlayObject.SetUUID(compJson.value("FadeOverlayObject", ""));
+	mSelectionArrowObject.SetUUID(compJson.value("SelectionArrowObject", ""));
 }
 
 nlohmann::json TitleMenuController::SaveComponent()
@@ -171,6 +235,7 @@ nlohmann::json TitleMenuController::SaveComponent()
 	{
 		{ "StartButtonObject", mStartButtonObject.GetUUID() },
 		{ "ExitButtonObject", mExitButtonObject.GetUUID() },
-		{ "FadeOverlayObject", mFadeOverlayObject.GetUUID() }
+		{ "FadeOverlayObject", mFadeOverlayObject.GetUUID() },
+		{ "SelectionArrowObject", mSelectionArrowObject.GetUUID() }
 	};
 }

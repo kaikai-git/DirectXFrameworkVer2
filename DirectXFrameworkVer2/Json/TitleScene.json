@@ -24,7 +24,8 @@
                     "ExitButtonObject": "title-exit-button-0001",
                     "FadeOverlayObject": "title-fade-overlay-0001",
                     "StartButtonObject": "title-start-button-0001",
-                    "Type": "TitleMenuController"
+                    "Type": "TitleMenuController",
+                    "SelectionArrowObject": "title-selection-arrow-0001"
                 }
             ],
             "Layer": 3,
@@ -75,8 +76,8 @@
             "Components": [
                 {
                     "AnchoredPosition": {
-                        "x": 265.0,
-                        "y": 0.0
+                        "x": 0.0,
+                        "y": 300.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -84,28 +85,10 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 600.0,
-                        "y": 120.0
+                        "x": 340.0,
+                        "y": 68.0
                     },
                     "Type": "RectTransform"
-                },
-                {
-                    "Color": [
-                        0.0,
-                        0.5882351398468018,
-                        1.0,
-                        1.0
-                    ],
-                    "Enable": false,
-                    "ImagePass": "title_start_button",
-                    "Type": "Image"
-                },
-                {
-                    "Enable": true,
-                    "FontFamily": "DotGothic16",
-                    "FontSize": 50.0,
-                    "Text": "Start",
-                    "Type": "UIText"
                 },
                 {
                     "DisabledColor": [
@@ -135,6 +118,13 @@
                         1.0
                     ],
                     "Type": "Button"
+                },
+                {
+                    "Text": "NEW GAME",
+                    "Enable": true,
+                    "FontSize": 48.0,
+                    "FontFamily": "DotGothic16",
+                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -149,7 +139,7 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
-                        "y": 350.0
+                        "y": 380.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -157,21 +147,10 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 600.0,
-                        "y": 120.0
+                        "x": 340.0,
+                        "y": 68.0
                     },
                     "Type": "RectTransform"
-                },
-                {
-                    "Color": [
-                        0.7200000286102295,
-                        0.7200000286102295,
-                        0.7200000286102295,
-                        1.0
-                    ],
-                    "Enable": true,
-                    "ImagePass": "title_exit_button",
-                    "Type": "Image"
                 },
                 {
                     "DisabledColor": [
@@ -201,6 +180,13 @@
                         1.0
                     ],
                     "Type": "Button"
+                },
+                {
+                    "Text": "QUIT",
+                    "Enable": true,
+                    "FontSize": 48.0,
+                    "FontFamily": "DotGothic16",
+                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -361,6 +347,43 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "f9ecd09b-cf0d2f8-bdf677a-6922bca9"
+        },
+        {
+            "Active": true,
+            "Uuid": "title-selection-arrow-0001",
+            "Name": "TitleSelectionArrow",
+            "Components": [
+                {
+                    "Enable": true,
+                    "AnchoredPosition": {
+                        "x": -186.0,
+                        "y": 266.0
+                    },
+                    "Size": {
+                        "x": 48.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform",
+                    "Pivot": {
+                        "x": 1.0,
+                        "y": 0.0
+                    }
+                },
+                {
+                    "Enable": true,
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "ImagePass": "title_selection_arrow",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Space": 1,
+            "Tag": 0
         },
         {
             "Active": true,
