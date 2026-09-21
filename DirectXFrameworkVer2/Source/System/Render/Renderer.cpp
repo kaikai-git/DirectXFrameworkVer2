@@ -873,7 +873,7 @@ void Renderer::DrawPostProcessDebugWindow()
  * @brief デバッグ描画用に描画先を戻す
  *
  */
-void Renderer::BeginOverlayPass()
+void Renderer::BeginDrawDebugPass()
 {
 	m_pDeviceContext->OMSetRenderTargets(
 		1,

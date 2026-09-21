@@ -40,8 +40,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.870785117149353,
-                        "x": 0.4916638433933258,
+                        "w": 0.8896161317825317,
+                        "x": -0.45670896768569946,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -100.15032958984375,
-                        "y": 7.099145889282227,
-                        "z": 84.68619537353516
+                        "x": -47.79795455932617,
+                        "y": 10.948725700378418,
+                        "z": 157.0387420654297
                     },
                     "Rotation": {
-                        "w": 0.8581792712211609,
-                        "x": 0.15170592069625854,
-                        "y": 0.48293420672416687,
-                        "z": -0.08537141233682632
+                        "w": 0.7136237621307373,
+                        "x": 0.06620056927204132,
+                        "y": 0.6944126486778259,
+                        "z": -0.06441841274499893
                     },
                     "Scale": {
                         "x": 2.0,
@@ -237,14 +237,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -27.29399299621582,
+                        "x": -15.628798484802246,
                         "y": 1.649999976158142,
-                        "z": 161.18043518066406
+                        "z": 160.28134155273438
                     },
                     "Rotation": {
-                        "w": 0.5802685022354126,
+                        "w": 0.521464467048645,
                         "x": 0.0,
-                        "y": 0.8144252300262451,
+                        "y": -0.8532729744911194,
                         "z": 0.0
                     },
                     "Scale": {
@@ -318,7 +318,7 @@
             "Active": false,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Idle",
+                    "AnimationPass": "BagMan_Walk",
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
@@ -1038,7 +1038,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "cylinder",
+                    "ModelPass": "bottle",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1047,7 +1047,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "cylinder",
+                    "TexPass": "bottle",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1073,16 +1073,16 @@
                 },
                 {
                     "Center": {
-                        "x": 0.0,
-                        "y": 0.5,
+                        "x": -9.5367431640625e-07,
+                        "y": 80.83624267578125,
                         "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 2.0,
-                        "y": 1.0,
-                        "z": 2.0
+                        "x": 44.65187072753906,
+                        "y": 160.72802734375,
+                        "z": 44.65187454223633
                     },
                     "Type": "BoxCollider"
                 },
@@ -1484,6 +1484,111 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "e0424098-71a56253-f8564a85-c66b3837"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "bottle",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "bottle",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 5.5,
+                        "z": 159.1999969482422
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -9.5367431640625e-07,
+                        "y": 80.83624267578125,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 44.65187072753906,
+                        "y": 160.72802734375,
+                        "z": 44.65187454223633
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "",
+                    "DisplayName": "Item",
+                    "DrawTrajectory": true,
+                    "Enable": true,
+                    "Gravity": 9.8100004196167,
+                    "HeldPosition": {
+                        "x": 1.0,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "IsHeld": false,
+                    "IsInInventory": false,
+                    "ItemId": "Item",
+                    "ItemType": 3,
+                    "MaximumFlightTime": 10.0,
+                    "ThrowAngle": 45.0,
+                    "ThrowForce": 10.0,
+                    "TrajectoryColor": {
+                        "x": 0.20000000298023224,
+                        "y": 0.800000011920929,
+                        "z": 1.0
+                    },
+                    "TrajectoryDuration": 3.0,
+                    "TrajectoryStepTime": 0.05000000074505806,
+                    "Type": "BottleItem",
+                    "WorldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "Bottle",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7691afc1-1b587163-40db9c9a-29c5a6d0"
         }
     ]
 }

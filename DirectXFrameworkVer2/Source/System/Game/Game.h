@@ -2,6 +2,7 @@
 #include "vector"
 #include "WindowManager.h"
 #include "InputSystem.h"
+#include "RenderPipeline.h"
 /**
  * @brief 本番用ゲームループ
  */
@@ -10,7 +11,8 @@ class Game
 private:
 	 std::vector<WindowManager*> windowManagers;
 	 std::chrono::steady_clock::time_point previousFrameTime = std::chrono::steady_clock::now();
-	 InputSystem inputSystem;
+	InputSystem inputSystem;
+	RenderPipeline mRenderPipeline;
 	 WindowType activeWindowType = WindowType::Game;
 	 WindowManager* activeInputWindow = nullptr;
 public:

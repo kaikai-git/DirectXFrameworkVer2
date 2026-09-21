@@ -562,6 +562,9 @@
     <ClCompile Include="GameManager.cpp">
       <Filter>Component\Manager</Filter>
     </ClCompile>
+    <ClCompile Include="RenderPipeline.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -1038,6 +1041,9 @@
     </ClInclude>
     <ClInclude Include="GameManager.h">
       <Filter>Component\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderPipeline.h">
+      <Filter>System\Render</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

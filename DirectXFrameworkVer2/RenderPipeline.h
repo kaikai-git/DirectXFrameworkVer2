@@ -1,0 +1,89 @@
+﻿#pragma once
+
+#include <vector>
+
+class Scene;
+class WindowManager;
+class Renderer;
+struct LightConstantBuffer;
+struct ShadowLightConstants;
+
+/**
+ * @brief 一フレームの描画Passとウィンドウ別描画の実行順を管理する
+ *
+ * GPUリソースは所有せず、各描画先やPipeline Stateの設定はRendererへ委譲する。
+ */
+class RenderPipeline
+{
+public:
+	/**
+	 * @brief 共通のLightとShadowを準備し、登録された各ウィンドウへ描画する
+	 * @param scene 描画対象のシーン。nullptrでも各ウィンドウのPresentは行う
+	 * @param windows 描画対象となるウィンドウ一覧
+	 */
+	void Render(Scene* scene, const std::vector<WindowManager*>& windows);
+
+private:
+	/**
+	 * @brief フレーム共有のShadowMapを一度だけ生成する
+	 * @param scene 描画対象のシーン
+	 * @param shadowLight LightManagerが選択した影用ライト情報
+	 */
+	void ExecuteShadowPass(Scene* scene, const ShadowLightConstants& shadowLight);
+
+	/**
+	 * @brief 一つのWindowに対して全描画Passを決められた順序で実行する
+	 * @param scene 描画対象のシーン
+	 * @param window 描画先WindowとCameraの組
+	 * @param lightBuffer フレーム内で共有するLight情報
+	 * @param drawDebugger このWindowへImGuiを描画する場合true
+	 */
+	void ExecuteWindowPipeline(
+		Scene* scene,
+		WindowManager* window,
+		const LightConstantBuffer& lightBuffer,
+		bool drawDebugger);
+
+	/**
+	 * @brief Scene描画先とCamera・Lightを設定し、ワールドを描画する
+	 * @param scene 描画対象のシーン
+	 * @param window CameraとWindow情報
+	 * @param renderer Scene Pass状態を設定するRenderer
+	 * @param lightBuffer フレーム内で共有するLight情報
+	 * @param drawDebugger ImGuiフレームを開始するWindowの場合true
+	 */
+	void ExecuteScenePass(
+		Scene* scene,
+		WindowManager* window,
+		Renderer& renderer,
+		const LightConstantBuffer& lightBuffer,
+		bool drawDebugger);
+
+	/**
+	 * @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する
+	 * @param renderer PostProcessを実行するRenderer
+	 */
+	void ExecutePostProcessPass(Renderer& renderer);
+
+	/**
+	 * @brief Sceneと一時的なデバッグ図形を画面上へ重ねる
+	 * @param scene Sceneに属するデバッグ表示
+	 * @param renderer Overlay描画状態を設定するRenderer
+	 */
+	void ExecuteDrawDebugPass(Scene* scene, Renderer& renderer);
+
+	/**
+	 * @brief UIを描画し、対象ウィンドウではImGuiも描画する
+	 * @param scene 描画対象のシーン
+	 * @param renderer UI描画状態を設定するRenderer
+	 * @param drawDebugger ImGuiを描画するWindowの場合true
+	 */
+	void ExecuteUIPass(Scene* scene, Renderer& renderer, bool drawDebugger);
+
+	/**
+	 * @brief ImGuiを表示するウィンドウをフォーカス等から選択する
+	 * @param windows 描画対象となるウィンドウ一覧
+	 * @return 選択されたWindow。対象がない場合はnullptr
+	 */
+	WindowManager* FindDebugWindow(const std::vector<WindowManager*>& windows) const;
+};

@@ -130,7 +130,7 @@ public:
 	void ApplyPostProcess();
 	void DrawPostProcessDebugWindow();
 
-	void BeginOverlayPass();			//デバッグ描画用にパス切り替え
+	void BeginDrawDebugPass();			//デバッグ描画用にパス切り替え
 	void BeginUIPass();					//UI描画用にパス切り替え
 
 
