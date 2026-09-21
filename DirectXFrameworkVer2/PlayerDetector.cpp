@@ -9,7 +9,6 @@
 PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
 	:Component(owner, updateOrder)
 {
-	componentName = "PlayerDetector";
 }
 
 void PlayerDetector::Start()
@@ -109,7 +108,6 @@ void PlayerDetector::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json PlayerDetector::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["DetectRange"] = mDetectRange;
 
 	return compJson;

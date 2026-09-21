@@ -5,6 +5,8 @@
 //投げると割れる瓶のアイテム、音でNPCを引き寄せる
 class BottleItem : public ItemComponent
 {
+	DECLARE_COMPONENT(BottleItem)
+
 	enum BottleState
 	{
 		WAIT,

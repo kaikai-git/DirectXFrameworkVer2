@@ -12,7 +12,6 @@
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "LockerBehaviour";
 }
 
 void LockerBehaviour::Start()
@@ -382,7 +381,6 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json LockerBehaviour::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["OpenAngle"] = mOpenLockerDegree;
 	compJson["CloseAngle"] = mCloseDegree;
 

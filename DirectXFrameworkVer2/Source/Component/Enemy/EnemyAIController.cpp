@@ -8,7 +8,6 @@
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyAIController";
 
 }
 
@@ -215,7 +214,6 @@ void EnemyAIController::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json EnemyAIController::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["SuspicionIncrease"] = mBaseSuspicionIncrease;
 	compJson["SuspicionDecrease"] = mSuspicionDecrease;
 	compJson["MinimumVisibility"] = mMinimumVisibility;

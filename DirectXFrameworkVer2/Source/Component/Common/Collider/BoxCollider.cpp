@@ -11,7 +11,6 @@
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
-	componentName = "BoxCollider";
 
 }
 

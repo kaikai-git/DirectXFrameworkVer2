@@ -11,6 +11,8 @@ class Transform;
  */
 class LightComponent :public Component
 {
+	DECLARE_COMPONENT(LightComponent)
+
 private:
 	Transform* transform = nullptr;
 	LightData lightData;

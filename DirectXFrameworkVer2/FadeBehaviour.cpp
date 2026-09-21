@@ -129,7 +129,6 @@ nlohmann::json FadeBehaviour::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "FadeTime", mFadeTime }
 	};
 }

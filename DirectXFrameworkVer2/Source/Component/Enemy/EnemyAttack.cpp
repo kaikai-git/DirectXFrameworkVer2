@@ -7,7 +7,6 @@
 EnemyAttack::EnemyAttack(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyAttack";
 }
 
 void EnemyAttack::Start()
@@ -67,5 +66,5 @@ void EnemyAttack::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json EnemyAttack::SaveComponent()
 {
-	return { { "Type", componentName }, { "AttackRange", mAttackRange }, { "HitTiming", mHitTiming }, { "AttackDuration", mAttackDuration } };
+	return { { "AttackRange", mAttackRange }, { "HitTiming", mHitTiming }, { "AttackDuration", mAttackDuration } };
 }

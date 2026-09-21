@@ -7,6 +7,8 @@
  */
 class TitleManager : public Component
 {
+	DECLARE_COMPONENT(TitleManager)
+
 public:
 	TitleManager(GameObject* owner, const int& updateOrder = 100);
 

@@ -8,7 +8,6 @@
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyHearing";
 	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
@@ -76,7 +75,6 @@ void EnemyHearing::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json EnemyHearing::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 
 	return compJson;
 }

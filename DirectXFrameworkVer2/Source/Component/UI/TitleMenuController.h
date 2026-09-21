@@ -11,6 +11,8 @@ class FadeBehaviour;
  */
 class TitleMenuController : public Component
 {
+	DECLARE_COMPONENT(TitleMenuController)
+
 private:
 	GameObjectReference mStartButtonObject;	//「初めから」ボタンを持つGameObject
 	GameObjectReference mExitButtonObject;	//「ゲームを終了」ボタンを持つGameObject

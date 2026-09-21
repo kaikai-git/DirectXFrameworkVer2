@@ -10,6 +10,8 @@ class Transform;
 class TitleRotateStageBehaviour :
     public Component
 {
+	DECLARE_COMPONENT(TitleRotateStageBehaviour)
+
 public:
     /**
      * @brief ステージ回転コンポーネントを作成する

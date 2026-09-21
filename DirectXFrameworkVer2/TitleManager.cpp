@@ -4,7 +4,6 @@
 TitleManager::TitleManager(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "TitleManager";
 }
 
 void TitleManager::Start()

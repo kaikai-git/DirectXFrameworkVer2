@@ -59,7 +59,6 @@ Button* Button::sSelectedButton = nullptr;
 Button::Button(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "Button";
 }
 
 Button::~Button()
@@ -307,7 +306,6 @@ nlohmann::json Button::SaveComponent()
 	//実行時に登録されるmOnClickListenersとデバッグ用クリック回数は保存しない
 	return
 	{
-		{ "Type", componentName },
 		{ "Interactable", mInteractable },
 		{ "NormalColor", SaveColor(mNormalColor) },
 		{ "HoveredColor", SaveColor(mHoveredColor) },

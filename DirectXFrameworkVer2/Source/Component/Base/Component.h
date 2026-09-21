@@ -5,6 +5,14 @@
 #include <nlohmann/json.hpp>
 
 class GameObject;
+
+// クラス宣言の先頭に置き、保存名とFactoryの登録名を同じ型名から取得する。
+#define DECLARE_COMPONENT(TYPE) \
+public: \
+    static constexpr const char* TypeName = #TYPE; \
+    const char* GetTypeName() const override { return TypeName; } \
+private:
+
 //コンポーネントの基底抽象クラス
 class Component
 {
@@ -14,7 +22,6 @@ protected:
 	GameObject* mOwner;
 	int mUpdateOrder;// 更新順序小さいほど先に処理
 	bool isEnabled = true;
-	std::string componentName = "DefaultName";
 
 
 public:
@@ -24,8 +31,7 @@ public:
 
 	bool GetEnable()const { return isEnabled; }
 	void SetEnable(bool _isEnabled) { isEnabled = _isEnabled; }
-	std::string GetComponentName()const { return componentName; }
-	void SetComponentName(std::string _componentName) { componentName = _componentName; }
+	virtual const char* GetTypeName() const = 0;
 
 	virtual ~Component();
 	virtual void Awake();

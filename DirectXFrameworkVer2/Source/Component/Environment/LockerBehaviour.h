@@ -23,6 +23,8 @@ enum class LockerState
  */
 class LockerBehaviour : public Component ,public IInteracted
 {
+	DECLARE_COMPONENT(LockerBehaviour)
+
 private:
 	Transform* mTransform = nullptr;
 

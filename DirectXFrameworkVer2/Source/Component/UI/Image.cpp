@@ -12,7 +12,6 @@
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
-	componentName = "Image";
 
 	// キーを保存しておく（デバッグUIで使うため）
 	currentImageKey = assetKey;
@@ -180,7 +179,6 @@ void Image::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json Image::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["ImagePass"] = currentImageKey;
 	compJson["Color"] = { mColor.x, mColor.y, mColor.z, mColor.w };
 	return compJson;

@@ -13,7 +13,6 @@
 NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "NavMeshSurface";
   
 }
 
@@ -425,7 +424,6 @@ void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json NavMeshSurface::SaveComponent()
 {
     nlohmann::json compJson;
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
     compJson["DrawInputGeometry"] = mDrawInputGeometry;
     compJson["DrawNavMesh"] = mDrawNavMesh;
     compJson["NavMeshFilePath"] = mNavMeshFilePath;

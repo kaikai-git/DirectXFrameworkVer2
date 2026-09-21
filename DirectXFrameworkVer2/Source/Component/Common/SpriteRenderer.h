@@ -15,6 +15,8 @@ using namespace DirectX::SimpleMath;
 class Transform;
 class SpriteRenderer : public Component
 {
+	DECLARE_COMPONENT(SpriteRenderer)
+
 
 private:
     //頂点データ

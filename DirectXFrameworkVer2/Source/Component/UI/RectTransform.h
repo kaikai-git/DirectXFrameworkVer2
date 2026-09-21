@@ -20,6 +20,8 @@ struct UIRect
 
 class RectTransform : public Component
 {
+	DECLARE_COMPONENT(RectTransform)
+
 private:
 	DirectX::SimpleMath::Vector2 mAnchoredPosition =
 		DirectX::SimpleMath::Vector2::Zero;

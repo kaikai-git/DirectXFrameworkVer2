@@ -11,6 +11,8 @@ class SkeletalMeshRenderer;
  */
 class EnemyAnimator : public Component
 {
+	DECLARE_COMPONENT(EnemyAnimator)
+
 private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;

@@ -11,7 +11,6 @@ using namespace DirectX::SimpleMath;
 TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "TitleRotateStageBehaviour";
 }
 
 /**
@@ -95,7 +94,6 @@ nlohmann::json TitleRotateStageBehaviour::SaveComponent()
 {
 	// 回転中心や累積角は実行時の状態なので保存せず、ロード後のStartでTransformから初期化する。
 	return {
-		{"Type", componentName},
 		{"RotateSpeed", rotateSpeed}
 	};
 }

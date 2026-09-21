@@ -8,7 +8,6 @@
 LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "LightComponent";
     LightManager::GetInstance().RegisterLightComponent(this);
 }
 
@@ -166,7 +165,6 @@ void LightComponent::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json LightComponent::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;
     compJson["Range"] = lightData.range;
     compJson["Intensity"] = lightData.intensity;
 	compJson["DrawRange"] = mDrawRange;

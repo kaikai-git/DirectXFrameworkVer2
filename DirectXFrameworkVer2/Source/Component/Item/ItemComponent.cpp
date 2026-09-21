@@ -27,7 +27,6 @@ namespace
 ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "ItemComponent";
 }
 
 void ItemComponent::Start()
@@ -242,7 +241,6 @@ void ItemComponent::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json ItemComponent::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["ItemId"] = mItemId;
 	compJson["DisplayName"] = mDisplayName;
 	compJson["Description"] = mDescription;

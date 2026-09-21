@@ -5,6 +5,8 @@
 //使用者の体力を回復し、使用後に消費されるアイテム
 class HealingItem : public ItemComponent
 {
+	DECLARE_COMPONENT(HealingItem)
+
 private:
 	int mHealAmount = 1; //一度の使用で回復する体力
 

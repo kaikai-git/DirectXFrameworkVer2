@@ -9,7 +9,6 @@
 SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
-	componentName = "SpriteRenderer";
 
 	// キーを保存しておく（デバッグUIで使うため）
 	currentSpriteKey = assetKey;
@@ -155,7 +154,6 @@ void SpriteRenderer::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json SpriteRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 
 	compJson["SpritePass"] = currentSpriteKey;
 

@@ -16,7 +16,6 @@
 PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "PlayerMover";
 
 }
 
@@ -394,7 +393,6 @@ void PlayerMover::DebugComponent()
 nlohmann::json PlayerMover::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;
     compJson["WalkMoveSpeed"] = walkMoveSpeed;
     compJson["DashMoveSpeed"] = dashMoveSpeed;
 

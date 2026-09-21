@@ -13,7 +13,6 @@ using namespace DirectX::SimpleMath;
 CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
     : Collider(owner, updateOrder)
 {
-    componentName = "CapsuleCollider";
 }
 
 void CapsuleCollider::Start()

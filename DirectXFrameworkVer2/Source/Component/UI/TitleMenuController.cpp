@@ -16,7 +16,6 @@ namespace
 TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "TitleMenuController";
 }
 
 void TitleMenuController::Start()
@@ -170,7 +169,6 @@ nlohmann::json TitleMenuController::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "StartButtonObject", mStartButtonObject.GetUUID() },
 		{ "ExitButtonObject", mExitButtonObject.GetUUID() },
 		{ "FadeOverlayObject", mFadeOverlayObject.GetUUID() }

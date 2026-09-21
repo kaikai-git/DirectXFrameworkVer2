@@ -3,7 +3,6 @@
 GameManager::GameManager(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "GameManager";
 }
 
 void GameManager::Start()

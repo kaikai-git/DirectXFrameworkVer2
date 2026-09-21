@@ -40,54 +40,67 @@
 #include "Item/PlayerInventory.h"
 #include "TitleManager.h"
 #include "GameManager.h"
- /// <summary>
- /// コンポーネントを登録するマップ
- /// </summary>
-std::map<std::string, std::function<Component* (GameObject*)>> ComponentFactory::componentFactories =
+// 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
+std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
+
+void ComponentFactory::RegisterComponents()
 {
-    { "Transform",      [](GameObject* g) { return (Component*)g->AddComponent<Transform>(); } },
-    { "SpriteRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SpriteRenderer>(); } },
-    { "MeshRenderer",   [](GameObject* g) { return (Component*)g->AddComponent<MeshRenderer>(); } },
-    { "SkeletalMeshRenderer", [](GameObject* g) { return (Component*)g->AddComponent<SkeletalMeshRenderer>(); } },
-    { "CameraComponent",   [](GameObject* g) { return (Component*)g->AddComponent<CameraComponent>(); } },
-    { "FirstPersonCamera", [](GameObject* g) { return (Component*)g->AddComponent<FirstPersonCamera>(); } },
-    { "SceneCameraController", [](GameObject* g) { return (Component*)g->AddComponent<SceneCameraController>(); } },
-    { "BoxCollider",   [](GameObject* g) { return (Component*)g->AddComponent<BoxCollider>(); } },
-    { "CapsuleCollider", [](GameObject* g) { return (Component*)g->AddComponent<CapsuleCollider>(); } },
-    { "GameManager", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<GameManager>()); } },
+    REGISTER_COMPONENT(Transform)
+    REGISTER_COMPONENT(SpriteRenderer)
+    REGISTER_COMPONENT(MeshRenderer)
+    REGISTER_COMPONENT(SkeletalMeshRenderer)
+    REGISTER_COMPONENT(CameraComponent)
+    REGISTER_COMPONENT(FirstPersonCamera)
+    REGISTER_COMPONENT(SceneCameraController)
+    REGISTER_COMPONENT(BoxCollider)
+    REGISTER_COMPONENT(CapsuleCollider)
+    REGISTER_COMPONENT(GameManager)
+    REGISTER_COMPONENT(MeshCollider)
+    REGISTER_COMPONENT(PlayerMover)
+    REGISTER_COMPONENT(PlayerColliderMarker)
+    REGISTER_COMPONENT(PlayerDetector)
+    REGISTER_COMPONENT(PlayerHealth)
+    REGISTER_COMPONENT(PlayerLightExposure)
+    REGISTER_COMPONENT(EnemyMover)
+    REGISTER_COMPONENT(EnemyHearing)
+    REGISTER_COMPONENT(EnemyAIController)
+    REGISTER_COMPONENT(EnemyAnimator)
+    REGISTER_COMPONENT(EnemyVision)
+    REGISTER_COMPONENT(EnemyAttack)
+    REGISTER_COMPONENT(NavMeshSurface)
+    REGISTER_COMPONENT(NavMeshAgent)
+    REGISTER_COMPONENT(LightComponent)
+    REGISTER_COMPONENT(LockerBehaviour)
+    REGISTER_COMPONENT(RectTransform)
+    REGISTER_COMPONENT(Image)
+    REGISTER_COMPONENT(UIText)
+    REGISTER_COMPONENT(Button)
+    REGISTER_COMPONENT(TitleMenuController)
+    REGISTER_COMPONENT(FadeBehaviour)
+    REGISTER_COMPONENT(TitleRotateStageBehaviour)
+    REGISTER_COMPONENT(InteractionCursor)
+    REGISTER_COMPONENT(ItemComponent)
+    REGISTER_COMPONENT(HealingItem)
+    REGISTER_COMPONENT(BottleItem)
+    REGISTER_COMPONENT(PlayerInventory)
+    REGISTER_COMPONENT(TitleManager)
+    REGISTER_COMPONENT(TestComponent)
+}
 
-    { "MeshCollider",  [](GameObject* g) { return (Component*)g->AddComponent<MeshCollider>(); } },
-    { "PlayerMover",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerMover>(); } },
-    { "PlayerColliderMarker",   [](GameObject* g) { return (Component*)g->AddComponent<PlayerColliderMarker>(); } },
-    { "PlayerDetector", [](GameObject* g) { return (Component*)g->AddComponent<PlayerDetector>(); } },
-	{ "PlayerHealth", [](GameObject* g) { return (Component*)g->AddComponent<PlayerHealth>(); } },
+Component* ComponentFactory::CreateComponent(const std::string& typeName, GameObject* gameObject)
+{
+    if (!gameObject) return nullptr;
+    const auto it = componentFactories.find(typeName);
+    return it != componentFactories.end() ? it->second(gameObject) : nullptr;
+}
 
-	{ "PlayerLightExposure", [](GameObject* g) { return (Component*)g->AddComponent<PlayerLightExposure>(); } },
-
-    { "EnemyMover",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyMover>(); } },
-    { "EnemyHearing",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyHearing>(); } },
-
-    { "EnemyAIController",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAIController>(); } },
-    { "EnemyAnimator",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAnimator>(); } },
-    { "EnemyVision",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyVision>(); } },
-	{ "EnemyAttack",   [](GameObject* g) { return (Component*)g->AddComponent<EnemyAttack>(); } },
-    { "NavMeshSurface",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshSurface>(); } },
-    { "NavMeshAgent",   [](GameObject* g) { return (Component*)g->AddComponent<NavMeshAgent>(); } },
-    { "LightComponent",   [](GameObject* g) { return (Component*)g->AddComponent<LightComponent>(); } },
-	{ "LockerBehaviour", [](GameObject* g) { return (Component*)g->AddComponent<LockerBehaviour>(); } },
-	{ "RectTransform", [](GameObject* g) { return (Component*)g->AddComponent<RectTransform>(); } },
-	{ "Image", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Image>()); } },
-	{ "UIText", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<UIText>()); } },
-	{ "Button", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<Button>()); } },
-	{ "TitleMenuController", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleMenuController>()); } },
-	{ "FadeBehaviour", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<FadeBehaviour>()); } },
-	{ "TitleRotateStageBehaviour", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleRotateStageBehaviour>()); } },
-	{ "InteractionCursor", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<InteractionCursor>()); } },
-	{ "ItemComponent", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<ItemComponent>()); } },
-	{ "HealingItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<HealingItem>()); } },
-	{ "BottleItem", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<BottleItem>()); } },
-	{ "PlayerInventory", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<PlayerInventory>()); } },
-    { "TitleManager", [](GameObject* g) { return static_cast<Component*>(g->AddComponent<TitleManager>()); } },
-
-    
- };
+std::vector<std::string> ComponentFactory::GetRegisteredTypeNames()
+{
+    std::vector<std::string> names;
+    names.reserve(componentFactories.size());
+    for (const auto& entry : componentFactories)
+    {
+        names.push_back(entry.first);
+    }
+    return names;
+}

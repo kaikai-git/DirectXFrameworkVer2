@@ -8,6 +8,8 @@ using namespace DirectX::SimpleMath;
 /// </summary>
 class BoxCollider : public Collider
 {
+	DECLARE_COMPONENT(BoxCollider)
+
 
 private:
 	void FitToMeshBounds(const MeshBounds& bounds) override;

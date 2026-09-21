@@ -13,7 +13,6 @@ using namespace DirectX::SimpleMath;
 SceneCameraController::SceneCameraController(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "SceneCameraController";
 }
 
 void SceneCameraController::Start()
@@ -138,7 +137,6 @@ void SceneCameraController::DebugComponent()
 nlohmann::json SceneCameraController::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;
     compJson["MoveSpeed"] = mMoveSpeed;
     compJson["FastMultiplier"] = mFastMultiplier;
     compJson["LookSensitivity"] = mLookSensitivity;

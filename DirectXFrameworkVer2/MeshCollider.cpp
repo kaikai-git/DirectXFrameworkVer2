@@ -245,7 +245,6 @@ namespace
 MeshCollider::MeshCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
-	componentName = "MeshCollider";
 }
 
 void MeshCollider::Start()

@@ -5,6 +5,8 @@ using namespace DirectX::SimpleMath;
 class Transform;
 class CameraComponent : public Component
 {
+	DECLARE_COMPONENT(CameraComponent)
+
 private:
 	//Transform* camTransform = nullptr;
 Matrix m_ViewMatrix{};

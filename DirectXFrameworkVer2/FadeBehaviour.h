@@ -15,10 +15,11 @@ enum class FadeType
  */
 class FadeBehaviour :public Component
 {
+	DECLARE_COMPONENT(FadeBehaviour)
+
 public :
 	FadeBehaviour(GameObject* owner, const int& updateOrder = 100) : Component(owner, updateOrder)
 	{
-		componentName = "FadeBehaviour";
 	}
 	~FadeBehaviour() = default;
 	

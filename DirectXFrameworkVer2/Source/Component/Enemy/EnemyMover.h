@@ -16,6 +16,8 @@ enum class EnemyMoveState
  */
 class EnemyMover : public Component
 {
+	DECLARE_COMPONENT(EnemyMover)
+
 private:
 	NavMeshAgent* navMeshAgent = nullptr;
 	EnemyMoveState currentMoveState = EnemyMoveState::WALK;

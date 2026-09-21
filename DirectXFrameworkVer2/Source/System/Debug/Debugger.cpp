@@ -457,12 +457,12 @@ void Debugger::ShowInspector()
 
         if (isSpatialComponent)
         {
-            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
+            isOpen = ImGui::CollapsingHeader(component->GetTypeName());
         }
         //Transform系以外なら閉じるための「×」を表示
         else
         {
-            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
+            isOpen = ImGui::CollapsingHeader(component->GetTypeName(),&keepComponent);
         }
 
         //削除対象を記録する　削除は後程行う
@@ -584,18 +584,24 @@ void Debugger::GenerateGameObject()
     }
 }
 
+/**
+ * @brief JSON復元と同じ登録一覧を使い、GUIから追加できる型の不一致を防ぐ
+ * @param gameObject 選択したComponentの追加先
+ */
 void Debugger::AddComponentOnGUI(GameObject* gameObject)
 {
     ImGui::Dummy(ImVec2(0, 4));
     ImGui::Separator();
     ImGui::Dummy(ImVec2(0, 4));
+    const auto names = ComponentFactory::GetRegisteredTypeNames();
+    if (names.empty()) return;
     //先頭コンポーネントの名前を取得
-    static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
+    static std::string currentSelected = names.front();
 
     if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
     {
         //選択できるコンポーネントを表示
-        for (auto const& [name, factory] : ComponentFactory::componentFactories)
+        for (const auto& name : names)
         {
             bool is_selected = (currentSelected == name);
             //ユーザーの選択判定
@@ -609,12 +615,8 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
 
     if (ImGui::Button("Add"))
     {
-        auto it = ComponentFactory::componentFactories.find(currentSelected);
-        if (it != ComponentFactory::componentFactories.end())
-        {
-            //オブジェクトに対象コンポーネントを追加
-            it->second(gameObject);
-        }
+        //オブジェクトに対象コンポーネントを追加
+        ComponentFactory::CreateComponent(currentSelected, gameObject);
     }
 }
 

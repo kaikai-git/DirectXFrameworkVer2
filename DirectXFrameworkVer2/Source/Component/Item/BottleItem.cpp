@@ -12,7 +12,6 @@
 BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	componentName = "BottleItem";
 	SetItemType(ItemType::Lure);
 }
 
@@ -300,7 +299,6 @@ void BottleItem::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json BottleItem::SaveComponent()
 {
 	nlohmann::json compJson = ItemComponent::SaveComponent();
-	compJson["Type"] = componentName;
 	compJson["ThrowForce"] = mThrowForce;
 	compJson["ThrowAngle"] = mThrowAngle;
 	compJson["Gravity"] = mGravity;

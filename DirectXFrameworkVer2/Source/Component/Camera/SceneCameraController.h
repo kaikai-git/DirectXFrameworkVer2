@@ -13,6 +13,8 @@ class Transform;
  */
 class SceneCameraController : public Component
 {
+	DECLARE_COMPONENT(SceneCameraController)
+
 public:
     SceneCameraController(GameObject* owner, const int& updateOrder = 0);
 

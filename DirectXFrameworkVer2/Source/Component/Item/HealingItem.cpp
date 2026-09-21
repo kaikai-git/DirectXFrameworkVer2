@@ -7,7 +7,6 @@
 HealingItem::HealingItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	componentName = "HealingItem";
 	SetItemType(ItemType::Healing);
 }
 
@@ -39,7 +38,6 @@ void HealingItem::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json HealingItem::SaveComponent()
 {
 	nlohmann::json compJson = ItemComponent::SaveComponent();
-	compJson["Type"] = componentName;
 	compJson["HealAmount"] = mHealAmount;
 	return compJson;
 }

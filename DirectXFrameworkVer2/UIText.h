@@ -11,6 +11,8 @@
 class RectTransform;
 class UIText : public Component
 {
+	DECLARE_COMPONENT(UIText)
+
 
 private:
 	std::vector<Vertex2D> mVertices;

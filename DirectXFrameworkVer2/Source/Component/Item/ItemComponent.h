@@ -16,6 +16,8 @@ class Transform;
  */
 class ItemComponent : public Component, public IInteracted
 {
+	DECLARE_COMPONENT(ItemComponent)
+
 private:
 	std::string mItemId = "Item";                //アイテムを識別するためのID
 	std::string mDisplayName = "Item";           //画面やインスペクターに表示する名前

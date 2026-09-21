@@ -28,7 +28,6 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 )
 	: Component(owner, updateOrder)
 {
-	componentName = "SkeletalMeshRenderer";
 	SetModel(modelKey);
 	if (!animationKey.empty()) SetAnimation(animationKey);
 }
@@ -285,7 +284,6 @@ void SkeletalMeshRenderer::DebugComponent()
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
 	nlohmann::json json;
-	json["Type"] = componentName;
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
 	json["PlaybackSpeed"] = playbackSpeed;

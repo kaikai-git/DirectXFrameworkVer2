@@ -13,7 +13,6 @@
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
-	componentName = "MeshRenderer";
 
 	SetModel(modelFile, texDirectory);
 	
@@ -223,7 +222,6 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json MeshRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 	compJson["DrawMesh"] = mDrawMesh;
 	compJson["CastShadow"] = mCastShadow;
     compJson["OutlineEnabled"] = mOutlineEnabled;

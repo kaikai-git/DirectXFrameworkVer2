@@ -11,6 +11,8 @@ class Transform;
  */
 class NavMeshAgent :public Component
 {
+	DECLARE_COMPONENT(NavMeshAgent)
+
 	private:
 	Transform* mTransform = nullptr;
 

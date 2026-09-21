@@ -13,6 +13,8 @@ struct NavigationBuildSource;
  */
 class NavMeshSurface : public Component
 {
+	DECLARE_COMPONENT(NavMeshSurface)
+
 
 private:
     std::string mNavMeshFilePath = "assets/NavMesh/Stage.navmesh";

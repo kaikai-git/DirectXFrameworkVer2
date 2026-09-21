@@ -21,6 +21,8 @@ enum class ButtonState
 //RectTransformの範囲に対する入力判定と、Imageの表示状態を管理するUIボタン
 class Button : public Component
 {
+	DECLARE_COMPONENT(Button)
+
 private:
 	//キーボード・ゲームパッドで決定操作を行う対象。
 	//すべてのButtonで1つの選択状態を共有する。

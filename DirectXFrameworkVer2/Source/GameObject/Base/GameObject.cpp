@@ -363,6 +363,10 @@ void GameObject::SetLayer(Layer _layer)
 
 }
 
+/**
+ * @brief 派生Componentの保存実装によらず、復元に必要な型名と有効状態を保存する
+ * @return オブジェクト情報と各Component固有の設定を含むJSON
+ */
 nlohmann::json GameObject::SaveGameObject()
 {
 	nlohmann::json objJson;
@@ -380,7 +384,8 @@ nlohmann::json GameObject::SaveGameObject()
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
-		// 派生コンポーネントの実装に依存せず、共通の有効状態を必ず保存する。
+		// 固有データを保存しないComponentにも、復元に必要な共通情報を付与する。
+		compJson["Type"] = comp->GetTypeName();
 		compJson["Enable"] = comp->GetEnable();
 		objJson["Components"].push_back(compJson);
 	}
@@ -388,6 +393,10 @@ nlohmann::json GameObject::SaveGameObject()
 	return objJson;
 }
 
+/**
+ * @brief GUIと共通のFactoryからComponentを復元し、固有設定と有効状態を読み込む
+ * @param inJson 従来形式の型名とComponent設定を含む保存データ
+ */
 void GameObject::LoadGameObject(const nlohmann::json& inJson)
 {
 	//右の方はデフォルト値
@@ -408,16 +417,12 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 			//Typeでコンポーネントの種類を判別して、適切なクラスのLoadComponentを呼び出す
 			std::string type = compJson.value("Type", "");
 
-			auto it = ComponentFactory::componentFactories.find(type);
-			if (it != ComponentFactory::componentFactories.end())
+			Component* newComp = ComponentFactory::CreateComponent(type, this);
+			if (newComp)
 			{
-				Component* newComp = it->second(this); // 生成と同時にポインタを受け取る
-				if (newComp)
-				{
-					newComp->LoadComponent(compJson);
-					// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
-					newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
-				}
+				newComp->LoadComponent(compJson);
+				// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
+				newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
 			}
 		}
 	}

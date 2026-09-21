@@ -6,6 +6,8 @@
  */
 class PlayerHealth : public Component
 {
+	DECLARE_COMPONENT(PlayerHealth)
+
 private:
 	int mMaxHealth = 3;					//この回数被ダメしたら死亡			
 	int mCurrentHealth = mMaxHealth;

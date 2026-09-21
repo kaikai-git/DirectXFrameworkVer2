@@ -4,6 +4,8 @@
 class Transform;
 class EnemyHearing : public Component , public ISoundObserver
 {
+	DECLARE_COMPONENT(EnemyHearing)
+
 private:
     Transform* mTransform = nullptr;
 	bool mHasNewSound = false; //Blackboardへまだ通知していない音があるか

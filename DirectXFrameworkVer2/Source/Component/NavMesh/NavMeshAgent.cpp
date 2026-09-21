@@ -6,7 +6,6 @@
 NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "NavMeshAgent";
 }
 
 void NavMeshAgent::Start()
@@ -242,7 +241,6 @@ nlohmann::json NavMeshAgent::SaveComponent()
 {
 	nlohmann::json compJson;
 
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 	compJson["MoveSpeed"] = mMoveSpeed;
 	compJson["StoppingDistance"] = mStoppingDistance;
 	compJson["DrawPath"] = mDrawPath;

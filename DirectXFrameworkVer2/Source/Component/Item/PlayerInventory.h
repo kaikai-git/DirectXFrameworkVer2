@@ -15,6 +15,8 @@ class Transform;
  */
 class PlayerInventory : public Component
 {
+	DECLARE_COMPONENT(PlayerInventory)
+
 private:
 	std::vector<GameObjectReference> mSlots;       //各スロットが参照するアイテムのゲームオブジェクト
 	std::vector<std::string> mLoadedSlotUUIDs;    //全オブジェクトの読み込み完了後に解決するスロットUUID

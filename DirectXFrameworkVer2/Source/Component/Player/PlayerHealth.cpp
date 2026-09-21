@@ -7,7 +7,6 @@
 PlayerHealth::PlayerHealth(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "PlayerHealth";
 }
 
 void PlayerHealth::TakeDamage()
@@ -63,5 +62,5 @@ void PlayerHealth::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json PlayerHealth::SaveComponent()
 {
-	return { { "Type", componentName }, { "MaxHealth", mMaxHealth }, { "CurrentHealth", mCurrentHealth } };
+	return { { "MaxHealth", mMaxHealth }, { "CurrentHealth", mCurrentHealth } };
 }

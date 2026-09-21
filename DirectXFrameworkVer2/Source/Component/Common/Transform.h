@@ -9,6 +9,8 @@ using namespace DirectX::SimpleMath;
 /// </summary>
 class Transform :public Component
 {
+	DECLARE_COMPONENT(Transform)
+
     Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
     //Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 

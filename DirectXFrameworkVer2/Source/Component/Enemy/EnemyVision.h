@@ -11,6 +11,8 @@ class PlayerLightExposure;
  */
 class EnemyVision : public Component
 {
+	DECLARE_COMPONENT(EnemyVision)
+
 private:
     Transform* mTransform = nullptr;
     GameObject* mTarget = nullptr;

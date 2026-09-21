@@ -10,7 +10,6 @@ Component::Component(GameObject* owner, const int& updateOrder)
 Component::~Component()
 {
 	//mOwner->RemoveComponent(this);
-	//std::cout << componentName << "を削除しました" << std::endl;
 
 }
 
@@ -49,7 +48,7 @@ void Component::DebugComponent()
 	ImGui::SetNextItemOpen(true, ImGuiCond_Once);
 	ImGui::PushID(this);
 
-	if (ImGui::TreeNode(componentName.c_str()))
+	if (ImGui::TreeNode(GetTypeName()))
 	{
 
 		ImGui::TreePop();
@@ -62,7 +61,7 @@ void Component::DebugComponent()
 
 nlohmann::json Component::SaveComponent()
 {
-	nlohmann::json compJson;
+	nlohmann::json compJson = nlohmann::json::object();
 	
 
 	return compJson; 

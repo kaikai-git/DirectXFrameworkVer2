@@ -9,6 +9,8 @@ class Transform;
 	*/
 class PlayerMover : public Component
 {
+	DECLARE_COMPONENT(PlayerMover)
+
 	enum class PlayerMoveState
 	{
 		NONE,		//移動できない

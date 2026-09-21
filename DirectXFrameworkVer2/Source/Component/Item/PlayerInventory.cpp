@@ -15,7 +15,6 @@
 PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "PlayerInventory";
 }
 
 void PlayerInventory::Start()
@@ -412,7 +411,6 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json PlayerInventory::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["Capacity"] = mCapacity;
 	compJson["SelectedSlot"] = static_cast<int>(mSelectedSlot);
 	compJson["DropForwardDistance"] = mDropForwardDistance;

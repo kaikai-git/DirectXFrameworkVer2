@@ -10,6 +10,8 @@
  */
 class EnemyAIController :public Component
 {
+	DECLARE_COMPONENT(EnemyAIController)
+
 private:
 	EnemyStateMachine enemyStateMachine;
 	EnemyAIBlackBoard enemyAIBlackBoard;

@@ -16,7 +16,6 @@
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "EnemyVision";
 }
 
 void EnemyVision::Start()
@@ -241,7 +240,6 @@ void EnemyVision::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json EnemyVision::SaveComponent()
 {
     nlohmann::json compJson;
-    compJson["Type"] = componentName;
     compJson["ViewDistance"] = mViewDistance;
     compJson["ViewAngle"] = mViewAngle;
     compJson["EyeHeight"] = mEyeHeight;

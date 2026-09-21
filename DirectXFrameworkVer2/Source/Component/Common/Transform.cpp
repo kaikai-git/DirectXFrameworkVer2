@@ -6,7 +6,6 @@
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "Transform";
 }
 
 
@@ -368,7 +367,6 @@ void Transform::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json Transform::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 
 	// Position (Vector3)
 	compJson["Position"] = { {"x", localPosition.x}, {"y", localPosition.y}, {"z", localPosition.z} };

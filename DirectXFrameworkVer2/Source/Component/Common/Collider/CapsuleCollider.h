@@ -9,6 +9,8 @@
  */
 class CapsuleCollider : public Collider
 {
+	DECLARE_COMPONENT(CapsuleCollider)
+
 public:
     /**
      * @brief CapsuleColliderを生成する

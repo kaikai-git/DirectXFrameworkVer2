@@ -21,6 +21,8 @@ class Transform;
  */
 class SkeletalMeshRenderer : public Component, public IShadowCaster
 {
+	DECLARE_COMPONENT(SkeletalMeshRenderer)
+
 public:
 	/**
 	 * @brief コンストラクタ

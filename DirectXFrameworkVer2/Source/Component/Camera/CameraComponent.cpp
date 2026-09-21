@@ -5,7 +5,6 @@
 CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "CameraComponent";
 
 }
 
@@ -77,7 +76,6 @@ void CameraComponent::SetCamera(Renderer* renderere)
 nlohmann::json CameraComponent::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;  
 	return compJson;
 }
 

@@ -5,6 +5,7 @@
 #include "GameLoop/Editor.h"
 #include "SceneManager.h"
 #include "ResourseManager.h"
+#include "ComponentFactory.h"
 #include <iostream>
 #include <iomanip>
 
@@ -21,6 +22,8 @@ Application::~Application()
 
 bool Application::InitApp()
 {
+    // ゲームとエディターのどちらも、シーン復元前に同じ型一覧を利用できるようにする。
+    ComponentFactory::RegisterComponents();
     // 文字描画を含む共通描画基盤を、ウィンドウ生成より先に初期化する。
     const HRESULT hr = Renderer::InitDevice();
     

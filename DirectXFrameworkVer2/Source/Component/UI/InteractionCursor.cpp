@@ -9,7 +9,6 @@
 InteractionCursor::InteractionCursor(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "InteractionCursor";
 }
 
 void InteractionCursor::Start()
@@ -76,7 +75,6 @@ nlohmann::json InteractionCursor::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "DetectorObjectUUID", mDetectorObject.GetUUID() },
 		{ "NormalImageKey", mNormalImageKey },
 		{ "InteractImageKey", mInteractImageKey }

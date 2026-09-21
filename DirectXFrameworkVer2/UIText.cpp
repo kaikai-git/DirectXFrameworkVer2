@@ -58,7 +58,6 @@ namespace
 UIText::UIText(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "UIText";
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
 	mVertices =
@@ -235,7 +234,6 @@ nlohmann::json UIText::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "Text", mText },
 		{ "FontFamily", Utf16ToUtf8(mSettings.fontFamily) },
 		{ "FontSize", mSettings.fontSize }

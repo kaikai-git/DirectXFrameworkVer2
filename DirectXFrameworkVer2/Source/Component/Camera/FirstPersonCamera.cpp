@@ -7,7 +7,6 @@
 FirstPersonCamera::FirstPersonCamera(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "FirstPersonCamera";
 }
 
 void FirstPersonCamera::Start()
@@ -130,7 +129,6 @@ void FirstPersonCamera::DebugComponent()
 nlohmann::json FirstPersonCamera::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["LookSpeed"] = lookSpeed;
 	compJson["MouseLookSensitivity"] = mouseLookSensitivity;
 	compJson["MinPitch"] = minPitch;

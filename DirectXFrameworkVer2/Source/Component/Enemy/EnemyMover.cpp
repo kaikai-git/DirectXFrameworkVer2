@@ -8,7 +8,6 @@
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyMover";
 
 }
 
@@ -188,7 +187,6 @@ void EnemyMover::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json EnemyMover::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["WalkSpeed"] = enemyWalkSpeed;
 	compJson["DashSpeed"] = enemyDashSpeed;
 	compJson["WalkFootstepInterval"] = mFootstepWalkInterval;

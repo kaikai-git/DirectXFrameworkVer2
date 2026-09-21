@@ -6,7 +6,6 @@
 PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, const int& updateOrder)
 	:Component(owner,updateOrder)
 {
-	componentName = "PlayerColliderMarker";
 
 }
 
@@ -39,7 +38,6 @@ void PlayerColliderMarker::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json PlayerColliderMarker::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 
 	return compJson;
 }

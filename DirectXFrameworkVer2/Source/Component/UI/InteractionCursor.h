@@ -12,6 +12,8 @@ class PlayerDetector;
  */
 class InteractionCursor : public Component
 {
+	DECLARE_COMPONENT(InteractionCursor)
+
 private:
 	GameObjectReference mDetectorObject;		//PlayerDetectorを持つゲームオブジェクト
 	PlayerDetector* mPlayerDetector = nullptr;	//正面に調べられる対象があるかを取得するためのコンポーネント

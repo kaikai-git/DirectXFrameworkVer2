@@ -16,6 +16,8 @@ class RectTransform;
 //UIで使用する画像表示用コンポーネント
 class Image : public Component
 {
+	DECLARE_COMPONENT(Image)
+
 private:
 	std::vector<Vertex2D> mVertices;
 	std::vector<unsigned short> mIndices;

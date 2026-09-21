@@ -3,7 +3,6 @@
 RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "RectTransform";
 }
 
 
@@ -79,7 +78,6 @@ nlohmann::json RectTransform::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "AnchoredPosition", { { "x", mAnchoredPosition.x }, { "y", mAnchoredPosition.y } } },
 		{ "Size", { { "x", mSize.x }, { "y", mSize.y } } },
 		{ "Pivot", { { "x", mPivot.x }, { "y", mPivot.y } } }

@@ -6,6 +6,8 @@ class GameObject;
 //調査できるオブジェクトを検出するコンポーネント
 class PlayerDetector :public Component
 {
+	DECLARE_COMPONENT(PlayerDetector)
+
 private:
 	float mDetectRange = 5.0f;	//調査できる長さ
 	GameObject* playerCam;

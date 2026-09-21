@@ -7,7 +7,6 @@
 EnemyAnimator::EnemyAnimator(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyAnimator";
 }
 
 void EnemyAnimator::Start()
@@ -79,7 +78,6 @@ void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json EnemyAnimator::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	compJson["IdleAnimation"] = mIdleAnimationKey;
 	compJson["WalkAnimation"] = mWalkAnimationKey;
 	compJson["RunAnimation"] = mRunAnimationKey;

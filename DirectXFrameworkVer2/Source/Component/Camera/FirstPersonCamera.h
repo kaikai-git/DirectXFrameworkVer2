@@ -8,6 +8,8 @@ class Transform;
  */
 class FirstPersonCamera : public Component
 {
+	DECLARE_COMPONENT(FirstPersonCamera)
+
 public:
 	FirstPersonCamera(GameObject* owner, const int& updateOrder = 0);
 

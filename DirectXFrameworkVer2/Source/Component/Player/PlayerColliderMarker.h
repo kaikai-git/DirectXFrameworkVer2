@@ -7,6 +7,8 @@ class Collider;
  */
 class PlayerColliderMarker : public Component
 {
+	DECLARE_COMPONENT(PlayerColliderMarker)
+
 private:
 	std::vector<Collider*>childCols;	//子オブジェクトのコライダー
 public:

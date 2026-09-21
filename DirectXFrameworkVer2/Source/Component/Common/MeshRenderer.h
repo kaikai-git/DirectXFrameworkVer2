@@ -17,6 +17,8 @@ class StaticMesh;
 class Transform;
 class MeshRenderer : public Component, public IShadowCaster
 {
+	DECLARE_COMPONENT(MeshRenderer)
+
 
 private:
    //描画の貯めの情報（メッシュに関わる情報）

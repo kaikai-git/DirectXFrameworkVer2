@@ -10,7 +10,6 @@ PlayerLightExposure::PlayerLightExposure(
 	const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "PlayerLightExposure";
 }
 
 void PlayerLightExposure::Start()
@@ -76,6 +75,5 @@ void PlayerLightExposure::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json PlayerLightExposure::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;
 	return compJson;
 }

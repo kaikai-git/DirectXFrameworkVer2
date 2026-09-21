@@ -16,6 +16,8 @@ class BoxCollider;
  */
 class MeshCollider : public Collider
 {
+	DECLARE_COMPONENT(MeshCollider)
+
 
 private:
 
