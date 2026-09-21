@@ -138,13 +138,14 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)ThirdParty\ImGui;$(ProjectDir)ThirdParty\ImGuizmo;$(ProjectDir)ThirdParty\ImGui\backends;$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\Game;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)ThirdParty\ImGui;$(ProjectDir)ThirdParty\ImGuizmo;$(ProjectDir)ThirdParty\ImGui\backends;$(ProjectDir)include;$(ProjectDir)ThirdParty\assimp\5.2.5\include;$(ProjectDir)ThirdParty\directxtk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\directxtk\lib\x64\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\assimp\5.2.5\lib;$(ProjectDir)ThirdParty\directxtk\lib\x64\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -562,10 +563,12 @@
     </None>
     <FxCompile Include="Vignette.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
     </FxCompile>
     <FxCompile Include="VHS.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>
     </FxCompile>
   </ItemGroup>

@@ -35,14 +35,16 @@ private:
 	DirectX::SimpleMath::Vector3 CalculateInitialVelocity(const DirectX::SimpleMath::Vector3& forward) const;
 	void UpdateTrajectory();
 public:
+	/**
+	 * @brief BottleItem固有の投擲・軌道予測設定を共通Property一覧へ追加する
+	 * @param owner 所有するGameObject
+	 * @param updateOrder 更新順序
+	 */
 	BottleItem(GameObject* owner, const int& updateOrder = 20);
 	void Update(float deltaTime) override;
 	void Draw(Renderer* renderer) override;
 	void Fly(float deltaTime);
 	ItemUseResult Use(const ItemUseContext& context) override;
 	void Crack();
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };
 

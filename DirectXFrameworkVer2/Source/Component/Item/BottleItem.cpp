@@ -13,6 +13,22 @@ BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
 	SetItemType(ItemType::Lure);
+	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ThrowRotateSpeed", "Throw Rotate Speed", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
+	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);
+	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("MaximumFlightTime", "Maximum Flight Time", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
+	RegisterBoolProperty("DrawTrajectory", "Draw Trajectory", mDrawTrajectory);
+	RegisterFloatProperty("TrajectoryDuration", "Trajectory Duration", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
+	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
+	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
+
+	//// 飛行中の値を調べられるようにするが、実行途中の状態をシーン設定へ持ち込まない。
+	//constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	//RegisterFloatProperty("FlightTime", "Flight Time", mFlightTime, 0.1f, 0.0f, 0.0f, runtimeFlags);
+	//RegisterVector3Property("Velocity", "Velocity", mVelocity, 0.1f, 0.0f, 0.0f, runtimeFlags);
+	/*const char* stateNames[] = { "Wait", "Flying", "Cracked", "End" };
+	RegisterEnumProperty("State", "State", mState, stateNames, 4, runtimeFlags);*/
 }
 
 void BottleItem::Update(float deltaTime)
@@ -278,56 +294,4 @@ void BottleItem::Crack()
 
 	mState = BottleState::END;
 	mOwner->Destroy(); //瓶のゲームオブジェクトを破棄する
-}
-
-
-void BottleItem::DebugComponent()
-{
-	ItemComponent::DebugComponent();
-	ImGui::DragFloat("Throw Force", &mThrowForce, 0.1f, 0.1f, 100.0f);
-	ImGui::DragFloat("Throw Angle", &mThrowAngle, 1.0f, -89.0f, 89.0f);
-	ImGui::DragFloat("Gravity", &mGravity, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("Maximum Flight Time", &mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
-	ImGui::Checkbox("Draw Trajectory", &mDrawTrajectory);
-	ImGui::DragFloat("Trajectory Duration", &mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
-	ImGui::DragFloat("Trajectory Step Time", &mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
-	ImGui::ColorEdit3("Trajectory Color", &mTrajectoryColor.x);
-}
-
-void BottleItem::LoadComponent(const nlohmann::json& compJson)
-{
-	ItemComponent::LoadComponent(compJson);
-	SetItemType(ItemType::Lure);
-	mThrowForce = (std::max)(compJson.value("ThrowForce", mThrowForce), 0.1f);
-	mThrowAngle = std::clamp(compJson.value("ThrowAngle", mThrowAngle), -89.0f, 89.0f);
-	mGravity = (std::max)(compJson.value("Gravity", mGravity), 0.0f);
-	mMaximumFlightTime = (std::max)(compJson.value("MaximumFlightTime", mMaximumFlightTime), 0.1f);
-	mDrawTrajectory = compJson.value("DrawTrajectory", mDrawTrajectory);
-	mTrajectoryDuration = (std::max)(compJson.value("TrajectoryDuration", mTrajectoryDuration), 0.1f);
-	mTrajectoryStepTime = std::clamp(compJson.value("TrajectoryStepTime", mTrajectoryStepTime), 0.01f, 0.5f);
-	if (compJson.contains("TrajectoryColor"))
-	{
-		const auto& colorJson = compJson["TrajectoryColor"];
-		mTrajectoryColor = {
-			colorJson.value("x", mTrajectoryColor.x),
-			colorJson.value("y", mTrajectoryColor.y),
-			colorJson.value("z", mTrajectoryColor.z) };
-	}
-}
-
-nlohmann::json BottleItem::SaveComponent()
-{
-	nlohmann::json compJson = ItemComponent::SaveComponent();
-	compJson["ThrowForce"] = mThrowForce;
-	compJson["ThrowAngle"] = mThrowAngle;
-	compJson["Gravity"] = mGravity;
-	compJson["MaximumFlightTime"] = mMaximumFlightTime;
-	compJson["DrawTrajectory"] = mDrawTrajectory;
-	compJson["TrajectoryDuration"] = mTrajectoryDuration;
-	compJson["TrajectoryStepTime"] = mTrajectoryStepTime;
-	compJson["TrajectoryColor"] = {
-		{ "x", mTrajectoryColor.x },
-		{ "y", mTrajectoryColor.y },
-		{ "z", mTrajectoryColor.z } };
-	return compJson;
 }

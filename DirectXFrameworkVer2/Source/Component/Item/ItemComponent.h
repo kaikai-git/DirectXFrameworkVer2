@@ -39,6 +39,11 @@ protected:
 	void SetColliderEnabled(bool enabled);
 	Transform* transform = nullptr;
 public:
+	/**
+	 * @brief アイテム共通の編集・保存対象をComponentのProperty一覧へ登録する
+	 * @param owner 所有するGameObject
+	 * @param updateOrder 更新順序
+	 */
 	ItemComponent(GameObject* owner, const int& updateOrder = 20);
 
 	void Start() override;
@@ -61,7 +66,4 @@ public:
 	bool IsInInventory() const { return mIsInInventory; }
 	bool IsHeld() const { return mIsHeld; }
 
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };
