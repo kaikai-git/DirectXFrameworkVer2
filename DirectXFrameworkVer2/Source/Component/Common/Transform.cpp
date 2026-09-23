@@ -1,7 +1,9 @@
-﻿#include "Transform.h"
+﻿
+#include "Transform.h"
 #include "SceneManager.h"
 #include "GameObject.h"
 #include <cmath>
+#include <algorithm>
 
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -67,6 +69,13 @@ void Transform::SetLocalRotation(float x, float y, float z)
 	float ry = DirectX::XMConvertToRadians(y);
 	float rz = DirectX::XMConvertToRadians(z);
 	localRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
+}
+
+void Transform::SetLocalRotation(const Quaternion& rotation)
+{
+	localRotation = rotation;
+	localRotation.Normalize();
+	localEulerAngles = QuaternionToEuler(localRotation);
 }
 
 void Transform::SetLocalScale(const Vector3& scale)
@@ -356,7 +365,8 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 	float m20 = 2.0f * (q.x * q.z - q.y * q.w);
 	float m22 = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
 
-	float pitch = asinf(-m12);		//x軸の角度
+	// 正規化済みでも丸め誤差でasinの定義域をわずかに超えるため、直立・倒立付近のNaNを防ぐ。
+	float pitch = asinf(std::clamp(-m12, -1.0f, 1.0f));		//x軸の角度
 	float yaw;						//y軸の角度
 	float roll;						//z軸の角度
 

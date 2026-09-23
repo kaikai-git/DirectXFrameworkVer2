@@ -41,6 +41,7 @@ public:
     Quaternion GetLocalRotation()const { return localRotation; }
     void SetLocalRotation(const Vector3& scale);
     void SetLocalRotation(float x, float y, float z);
+    void SetLocalRotation(const Quaternion& rotation);
 
     //ローカルスケーリング
     Vector3 GetLocalScale()const { return localScale; }

@@ -7,13 +7,14 @@
 #include "GameObject.h"
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 
 BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
 	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ThrowRotateSpeed", "Throw Rotate Speed", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
+	RegisterFloatProperty("ThrowRotateSpeed", "Throw Spin Speed (deg/s)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
 	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);
 	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("MaximumFlightTime", "Maximum Flight Time", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
@@ -193,6 +194,10 @@ void BottleItem::UpdateTrajectory()
 	}
 }
 
+/**
+ * @brief 衝突まで放物運動と投擲時に決めた角速度による回転を進める
+ * @param deltaTime 前フレームからの経過秒数
+ */
 void BottleItem::Fly(float deltaTime)
 {
 	if (mState != BottleState::FLYING)
@@ -224,21 +229,22 @@ void BottleItem::Fly(float deltaTime)
 
 		transform->SetWorldPosition(currentPosition + displacement);
 
-		Quaternion currentQ = transform->GetWorldRotation();
+	}
 
-		const float deltaAngle = mThrowRotateSpeed * deltaTime;
+	// 重力は並進速度にだけ作用させ、空中では投擲時に与えた角速度を保つ。
+	const float angularSpeed = mAngularVelocity.Length();
+	if (angularSpeed > 0.000001f)
+	{
+		// 角速度ベクトルの方向を回転軸、長さをrad/sとして、経過時間分の姿勢変化へ変換する。
+		const DirectX::SimpleMath::Vector3 rotationAxis = mAngularVelocity / angularSpeed;
+		const float deltaAngle = angularSpeed * deltaTime;
+		const Quaternion deltaRotation = Quaternion::CreateFromAxisAngle(rotationAxis, deltaAngle);
 
-		const float deltaRad = DirectX::XMConvertToRadians(deltaAngle);
-
-		Quaternion deltaQ = Quaternion::CreateFromYawPitchRoll(
-			0.0f,
-			0.0,
-			deltaRad);
-
-		Quaternion newQ = currentQ * deltaQ;
-		newQ.Normalize();
-
-		transform->SetWorldRotation(transform->QuaternionToEuler(newQ));
+		// 既存と同じ積順序を保ち、投擲時に定めたワールド空間の回転を姿勢へ重ねる。
+		mFlightRotation *= deltaRotation;
+		mFlightRotation.Normalize();
+		// Useで親子関係を解除しているため、飛行中のローカル姿勢はワールド姿勢と一致する。
+		transform->SetLocalRotation(mFlightRotation);
 	}
 
 	//ステージ外へ落下した場合なども、一定時間後には破棄する
@@ -248,6 +254,11 @@ void BottleItem::Fly(float deltaTime)
 	}
 }
 
+/**
+ * @brief 手持ち姿勢を維持して投擲を開始し、主回転と副回転を角速度として確定する
+ * @param context 使用者と投擲の開始位置・方向
+ * @return 投擲を開始できた場合はReleased、開始できない場合はFailed
+ */
 ItemUseResult BottleItem::Use(const ItemUseContext& context)
 {
 	if ( !context.user || !mOwner)
@@ -269,7 +280,36 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	mVelocity = initialVelocity;
 	mThrower = context.user;
 	mFlightTime = 0.0f;
-	//mThrowStartRotation = transform->GetWorldRotation();
+	DirectX::SimpleMath::Vector3 throwDirection = initialVelocity;
+	throwDirection.Normalize();
+
+	// 上方向との外積で瓶の上側を進行方向へ倒す主軸を作り、毎フレーム軸が流れないよう投擲時に固定する。
+	DirectX::SimpleMath::Vector3 mainSpinAxis =
+		DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
+	if (mainSpinAxis.LengthSquared() <= 0.000001f)
+	{
+		mainSpinAxis = DirectX::SimpleMath::Vector3::UnitX;
+	}
+	else
+	{
+		mainSpinAxis.Normalize();
+	}
+
+	// NavMesh側の乱数生成と同じ標準ライブラリ方式を使い、投擲ごとに一度だけ副回転を変化させる。
+	static thread_local std::mt19937 randomGenerator(std::random_device{}());
+	std::uniform_real_distribution<float> twistRatioDistribution(0.05f, 0.20f);
+	std::bernoulli_distribution reverseTwistDistribution(0.5f);
+	float twistRatio = twistRatioDistribution(randomGenerator);
+	if (reverseTwistDistribution(randomGenerator))
+	{
+		twistRatio = -twistRatio;
+	}
+
+	// 主回転はInspector値、副回転は進行方向まわりへ主回転の5～20%だけ足し、手投げの小さな捻りを表す。
+	const float mainAngularSpeed = DirectX::XMConvertToRadians(mThrowRotateSpeed);
+	const float twistAngularSpeed = mainAngularSpeed * twistRatio;
+	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
+	mFlightRotation = transform->GetWorldRotation();
 
 	mState = BottleState::FLYING;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
