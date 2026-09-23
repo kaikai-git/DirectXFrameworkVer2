@@ -144,6 +144,20 @@ void PropertyRegistry::Load(const nlohmann::json& compJson)
 	}
 }
 
+void PropertyRegistry::RegisterCustom(
+	PropertyFlags flags,
+	std::function<void()> drawDebug,
+	std::function<void(const nlohmann::json&)> load,
+	std::function<void(nlohmann::json&)> save)
+{
+	ComponentProperty property;
+	property.flags = flags;
+	property.drawDebug = std::move(drawDebug);
+	property.load = std::move(load);
+	property.save = std::move(save);
+	mProperties.emplace_back(std::move(property));
+}
+
 /**
  * @brief InspectorとJSONで共通の範囲制約を使う浮動小数点Propertyを登録する
  * @param key JSONに使用するキー

@@ -8,6 +8,173 @@
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	RegisterCustomProperty(
+		PropertyFlags::Debug,
+		[this]
+		{
+			const std::string currentParentName = parent ? parent->GetOwner()->GetName() : "None";
+			if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
+			{
+				if (ImGui::Selectable("None", parent == nullptr))
+				{
+					SetParent(nullptr, true);
+				}
+
+				auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+				for (auto* object : objects)
+				{
+					if (object == mOwner)
+					{
+						continue;
+					}
+
+					Transform* candidate = object->GetComponent<Transform>();
+					// 自分の子孫を親にすると循環するため、候補から除外する。
+					if (!candidate || SearchParent(candidate))
+					{
+						continue;
+					}
+
+					const bool isSelected = parent == candidate;
+					if (ImGui::Selectable(object->GetName().c_str(), isSelected))
+					{
+						SetParent(candidate, true);
+					}
+					if (isSelected)
+					{
+						ImGui::SetItemDefaultFocus();
+					}
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::Separator();
+		});
+
+	RegisterCustomProperty(
+		PropertyFlags::Default,
+		[this]
+		{
+			// PropertyRegistryの編集値を一時保持し、変更時はSetter経由でTransformへ反映する。
+			Vector3 editedPosition = localPosition;
+			if (ImGui::DragFloat3("Position", &editedPosition.x, 0.1f))
+			{
+				SetLocalPosition(editedPosition);
+			}
+			ImGui::Separator();
+		},
+		[this](const nlohmann::json& compJson)
+		{
+			if (!compJson.contains("Position") || !compJson["Position"].is_object())
+			{
+				return;
+			}
+
+			const auto& positionJson = compJson["Position"];
+			SetLocalPosition(
+				positionJson.value("x", 0.0f),
+				positionJson.value("y", 0.0f),
+				positionJson.value("z", 0.0f));
+		},
+		[this](nlohmann::json& compJson)
+		{
+			compJson["Position"] =
+			{
+				{"x", localPosition.x},
+				{"y", localPosition.y},
+				{"z", localPosition.z}
+			};
+		});
+
+	RegisterCustomProperty(
+		PropertyFlags::Default,
+		[this]
+		{
+			// InspectorにはEuler角を見せ、変更時は回転SetterでQuaternionと表示値を同期する。
+			Vector3 editedRotation = localEulerAngles;
+			if (ImGui::DragFloat3("Rotation", &editedRotation.x, 0.1f))
+			{
+				SetLocalRotation(editedRotation);
+			}
+			ImGui::Separator();
+		},
+		[this](const nlohmann::json& compJson)
+		{
+			if (!compJson.contains("Rotation") || !compJson["Rotation"].is_object())
+			{
+				return;
+			}
+
+			const auto& rotationJson = compJson["Rotation"];
+			const Quaternion rotation(
+				rotationJson.value("x", 0.0f),
+				rotationJson.value("y", 0.0f),
+				rotationJson.value("z", 0.0f),
+				rotationJson.value("w", 1.0f));
+			// シーンに保存されたQuaternionを正規化し、Inspector用Euler角も復元する。
+			SetLocalRotation(rotation);
+		},
+		[this](nlohmann::json& compJson)
+		{
+			// Inspector用Euler角へ変換し直さず、既存シーンと同じQuaternion形式を保つ。
+			compJson["Rotation"] =
+			{
+				{"x", localRotation.x},
+				{"y", localRotation.y},
+				{"z", localRotation.z},
+				{"w", localRotation.w}
+			};
+		});
+
+	RegisterCustomProperty(
+		PropertyFlags::Default,
+		[this]
+		{
+			// Positionと同様、一時値をSetterへ渡してTransformの更新経路をそろえる。
+			Vector3 editedScale = localScale;
+			if (ImGui::DragFloat3("Scale", &editedScale.x, 0.1f))
+			{
+				SetLocalScale(editedScale);
+			}
+		},
+		[this](const nlohmann::json& compJson)
+		{
+			if (!compJson.contains("Scale") || !compJson["Scale"].is_object())
+			{
+				return;
+			}
+
+			const auto& scaleJson = compJson["Scale"];
+			SetLocalScale(
+				scaleJson.value("x", 1.0f),
+				scaleJson.value("y", 1.0f),
+				scaleJson.value("z", 1.0f));
+		},
+		[this](nlohmann::json& compJson)
+		{
+			compJson["Scale"] =
+			{
+				{"x", localScale.x},
+				{"y", localScale.y},
+				{"z", localScale.z}
+			};
+		});
+
+	RegisterCustomProperty(
+		PropertyFlags::Serialize,
+		{},
+		[this](const nlohmann::json& compJson)
+		{
+			// ParentUUIDはStart時のResolveParentまで保持し、ロード中に親ポインタは変更しない。
+			if (compJson.contains("ParentUUID") && compJson["ParentUUID"].is_string())
+			{
+				parentUUID = compJson["ParentUUID"].get<std::string>();
+			}
+		},
+		[this](nlohmann::json& compJson)
+		{
+			// 保存時点の親ポインタを正とし、親がなければ従来どおり空文字を保存する。
+			compJson["ParentUUID"] = parent ? parent->GetOwner()->GetUUID() : NONE_PARENT_ID;
+		});
 }
 
 
@@ -187,26 +354,23 @@ void Transform::SetWorldRotation(float x, float y, float z)
 		resultRotation,
 		resultPosition);
 
-	resultRotation.Normalize();
-
-	localRotation = resultRotation;
-	localEulerAngles = QuaternionToEuler(localRotation);
+	SetLocalRotation(resultRotation);
 }
 
-/// <summary>
-/// 親を設定する
-/// </summary>
-/// <param name="_parent"></param>
+/**
+ * @brief 親を設定し、ワールド座標を維持する
+ * @param _parent 新しい親。nullptrを指定すると親を解除する
+ */
 void Transform::SetParent(Transform* _parent)
 {
 	SetParent(_parent,true);
 }
 
-/// <summary>
-/// 親を設定する
-/// </summary>
-/// <param name="_parent">親オブジェクトのTransformコンポ―ネント</param>
-/// <param name="worldPositionStays">ワールド座標を保持するか、falseならワールド情報を破棄</param>
+/**
+ * @brief 親を設定し、指定に応じてワールド座標維持のためのローカル変換を再計算する
+ * @param _parent 新しい親。nullptrを指定すると親を解除する
+ * @param worldPositionStays trueならワールド座標を維持し、falseならローカル値を維持する
+ */
 void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 {
 	if (parent == _parent)return;
@@ -231,8 +395,8 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 		parent = nullptr;
 		parentUUID = NONE_PARENT_ID;
 		DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
-
-		//todo親を解除した時オイラー角度が変わっていない。
+		// 分解で得たQuaternionをSetterへ渡し、Inspector表示用Euler角も同時に更新する。
+		SetLocalRotation(localRotation);
 		return;
 	}
 
@@ -254,6 +418,8 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 		// 新しい親の空間でのローカルに変換
 		Matrix newLocal = oldWorldMatrix * parent->GetWolrdMatrix().Invert();
 		DecomposeMatrix(newLocal, localScale, localRotation, localPosition);
+		// 新しい親の空間へ変換した回転をSetterで正規化し、Euler角と同期する。
+		SetLocalRotation(localRotation);
 	}
 }
 
@@ -319,22 +485,15 @@ void Transform::LookAt(const Vector3& target)
 	Quaternion resultRotation;
 	Vector3 resultPosition;
 	DecomposeMatrix(desiredLocalMatrix, resultScale, resultRotation, resultPosition);
-	SetLocalRotation(QuaternionToEuler(resultRotation));
+	SetLocalRotation(resultRotation);
 }
 
 
-/// <summary>
-/// 行列をSRTに分解
-/// </summary>
-/// <param name="mat">分解する対象の行列</param>
-/// <param name="outScale"></param>
-/// <param name="outRot"></param>
-/// <param name="outPos"></param>
 void Transform::DecomposeMatrix(
 	const Matrix& mat,
 	Vector3& outScale,
 	Quaternion& outRot,
-	Vector3& outPos)
+	Vector3& outPos) const
 {
 	DirectX::XMVECTOR s, r, t;
 
@@ -345,9 +504,6 @@ void Transform::DecomposeMatrix(
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outScale), s);
 	XMStoreFloat4(reinterpret_cast<DirectX::XMFLOAT4*>(&outRot), r);
 	XMStoreFloat3(reinterpret_cast<DirectX::XMFLOAT3*>(&outPos), t);
-
-	//クォータニオンをGUI用にオイラーに変換
-	localEulerAngles = QuaternionToEuler(outRot);
 }
 
 /// <summary>
@@ -408,143 +564,3 @@ void Transform::ResolveParent()
 	SetParent(parentT, false);
 }
 
-/// <summary>
-/// コンポーネントのロード
-/// </summary>
-/// <param name="compJson">コンポーネントの情報</param>
-void Transform::LoadComponent(const nlohmann::json& compJson)
-{
-	// Position のロード
-	if (compJson.contains("Position"))
-	{
-		auto& posJson = compJson["Position"];
-		localPosition.x = posJson.value("x", 0.0f);
-		localPosition.y = posJson.value("y", 0.0f);
-		localPosition.z = posJson.value("z", 0.0f);
-	}
-
-	// Rotation のロード
-	if (compJson.contains("Rotation"))
-	{
-		auto& rotJson = compJson["Rotation"];
-		localRotation.x = rotJson.value("x", 0.0f);
-		localRotation.y = rotJson.value("y", 0.0f);
-		localRotation.z = rotJson.value("z", 0.0f);
-		localRotation.w = rotJson.value("w", 1.0f); // クォータニオンのwはデフォルト1.0
-	}
-
-	// Scale のロード
-	if (compJson.contains("Scale"))
-	{
-		auto& scaJson = compJson["Scale"];
-		localScale.x = scaJson.value("x", 1.0f);
-		localScale.y = scaJson.value("y", 1.0f);
-		localScale.z = scaJson.value("z", 1.0f);
-	}
-
-	//親オブジェクトのIDをロード
-	if (compJson.contains("ParentUUID"))
-	{
-		
-		//if (pendingParentUUID.empty()) return;
-		parentUUID = compJson["ParentUUID"];
-	}
-}
-
-/// <summary>
-/// 座標の保存
-/// </summary>
-nlohmann::json Transform::SaveComponent()
-{
-	nlohmann::json compJson;
-
-	// Position (Vector3)
-	compJson["Position"] = { {"x", localPosition.x}, {"y", localPosition.y}, {"z", localPosition.z} };
-
-	// Rotation (Quaternion)
-	compJson["Rotation"] = { {"x", localRotation.x}, {"y", localRotation.y}, {"z", localRotation.z}, {"w", localRotation.w} };
-
-	// Scale (Vector3)
-	compJson["Scale"] = { {"x", localScale.x}, {"y", localScale.y}, {"z", localScale.z} };
-
-	//親のUUIDを保存
-	compJson["ParentUUID"] = parent ? parent->mOwner->GetUUID() : NONE_PARENT_ID;
-
-	return compJson;
-}
-
-
-void Transform::DebugComponent()
-{
-	//Transformコンポ―ネント
-	// 親選択
-	{
-		std::string currentParentName = parent ? parent->mOwner->GetName() : "None";
-		if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
-		{
-			//親がいれば、その親を選択状態にする
-			if (ImGui::Selectable("None", parent == nullptr))
-			{
-				SetParent(nullptr, true);	//Noneを選択した時親を外す
-			}
-
-			auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
-
-			for (auto* obj : objects)
-			{
-				if (obj == mOwner) continue;	//自分のオブジェクトは除外
-
-				Transform* t = obj->GetComponent<Transform>();
-				if (!t) continue;
-
-				// 自分の子孫なら除外（循環参照防止）
-				if (SearchParent(t))continue;
-
-				bool isSelected = (parent == t);
-				if (ImGui::Selectable(obj->GetName().c_str(), isSelected))	//親オブジェクトはハイライト表示
-				{
-					SetParent(t, true);
-				}
-				if (isSelected) ImGui::SetItemDefaultFocus();
-			}
-			ImGui::EndCombo();
-		}
-		ImGui::Separator();
-	}
-	//インスペクターはローカル空間//
-	{
-		float pos[3] = { this->GetLocalPosition().x, this->GetLocalPosition().y, this->GetLocalPosition().z };
-
-		std::string dragLabel = "Position##";
-		if (ImGui::DragFloat3(dragLabel.c_str(), pos, 0.1f))
-		{
-			this->SetLocalPosition(pos[0], pos[1], pos[2]);
-		}
-
-		ImGui::Separator();	//要素を区切る
-	}
-
-	{
-		float rot[3] = { localEulerAngles.x, localEulerAngles.y, localEulerAngles.z };
-
-		std::string dragLabel = "Rotation##";
-		if (ImGui::DragFloat3(dragLabel.c_str(), rot, 0.1f))
-		{
-			this->SetLocalRotation(rot[0], rot[1], rot[2]);
-		}
-
-		ImGui::Separator();
-	}
-
-	{
-		float scale[3] = { this->GetLocalScale().x, this->GetLocalScale().y, this->GetLocalScale().z };
-
-		std::string dragLabel = "Scale##";
-		if (ImGui::DragFloat3(dragLabel.c_str(), scale, 0.1f))
-		{
-			this->SetLocalScale(scale[0], scale[1], scale[2]);
-		}
-
-
-	}
-}

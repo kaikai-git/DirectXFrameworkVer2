@@ -2,6 +2,7 @@
 #include "ComponentProperty.h"
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -36,6 +37,19 @@ public:
 	 * @param compJson 設定値の書き込み先JSONオブジェクト
 	 */
 	void Save(nlohmann::json& compJson);
+
+	/**
+	 * @brief 独自のInspector表示やJSON形式を使うPropertyを登録する
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param drawDebug Inspector上で値を表示・編集する処理
+	 * @param load JSONから値を読み込む処理
+	 * @param save 値をJSONへ書き込む処理
+	 */
+	void RegisterCustom(
+		PropertyFlags flags,
+		std::function<void()> drawDebug = {},
+		std::function<void(const nlohmann::json&)> load = {},
+		std::function<void(nlohmann::json&)> save = {});
 
 	/**
 	 * @brief 浮動小数点設定をInspectorとJSONで共通に扱うPropertyとして登録する

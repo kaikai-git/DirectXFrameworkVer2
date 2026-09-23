@@ -240,10 +240,8 @@ void BottleItem::Fly(float deltaTime)
 		const float deltaAngle = angularSpeed * deltaTime;
 		const Quaternion deltaRotation = Quaternion::CreateFromAxisAngle(rotationAxis, deltaAngle);
 
-		// 既存と同じ積順序を保ち、投擲時に定めたワールド空間の回転を姿勢へ重ねる。
 		mFlightRotation *= deltaRotation;
 		mFlightRotation.Normalize();
-		// Useで親子関係を解除しているため、飛行中のローカル姿勢はワールド姿勢と一致する。
 		transform->SetLocalRotation(mFlightRotation);
 	}
 

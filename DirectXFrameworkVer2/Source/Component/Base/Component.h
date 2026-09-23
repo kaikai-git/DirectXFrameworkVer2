@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <functional>
 #include <string>
 #include <utility>
 #include "Renderer.h"
@@ -42,6 +43,22 @@ protected:
 	void RegisterVector3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float speed = 0.01f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
 	{
 		mProperties.RegisterVector3(std::move(key), std::move(label), value, speed, minimum, maximum, flags);
+	}
+
+	/**
+	 * @brief InspectorまたはJSONの扱いが標準型と異なるPropertyを登録する
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param drawDebug Inspector上で値を表示・編集する処理
+	 * @param load JSONから値を読み込む処理
+	 * @param save 値をJSONへ書き込む処理
+	 */
+	void RegisterCustomProperty(
+		PropertyFlags flags,
+		std::function<void()> drawDebug = {},
+		std::function<void(const nlohmann::json&)> load = {},
+		std::function<void(nlohmann::json&)> save = {})
+	{
+		mProperties.RegisterCustom(flags, std::move(drawDebug), std::move(load), std::move(save));
 	}
 
 	void RegisterColor3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float minimum = 0.0f, float maximum = 1.0f, PropertyFlags flags = PropertyFlags::Default, bool saveAsArray = false)
