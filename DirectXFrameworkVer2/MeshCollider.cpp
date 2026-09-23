@@ -242,9 +242,17 @@ namespace
 	}
 }
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 MeshCollider::MeshCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("DrawMeshEdges", "Draw Mesh Edges", mDrawMeshEdges);
+
 }
 
 void MeshCollider::Start()
@@ -907,35 +915,12 @@ bool MeshCollider::IntersectsBounds(
 		updateInterval(rayOrigin.z, rayDirection.z, boundsMin.z, boundsMax.z);
 }
 
-void MeshCollider::LoadComponent(const nlohmann::json& compJson)
-{
-	Collider::LoadComponent(compJson);
-
-	if (compJson.contains("DrawMeshEdges"))
-	{
-		mDrawMeshEdges = compJson["DrawMeshEdges"].get<bool>();
-	}
-}
-
-nlohmann::json MeshCollider::SaveComponent()
-{
-	nlohmann::json compJson = Collider::SaveComponent();
-	compJson["DrawMeshEdges"] = mDrawMeshEdges;
-	return compJson;
-}
-
 void MeshCollider::DebugComponent()
 {
-	bool drawCollider = GetDrawCollider();
-	if (ImGui::Checkbox("Draw Collider##MeshCollider", &drawCollider))
-	{
-		SetDrawCollider(drawCollider);
-	}
-
-	ImGui::Checkbox("Draw Mesh Edges##MeshCollider", &mDrawMeshEdges);
+	Component::DebugComponent();
 	ImGui::Text("Collision triangles: %zu", mTriangles.size());
 	ImGui::Text("BVH nodes: %zu", mBVHNodes.size());
-
+	// メッシュ走査とBVHの再構築は明示操作だけで行う。
 	if (ImGui::Button("Rebuild MeshCollider"))
 	{
 		BuildCollisionMesh();

@@ -31,22 +31,8 @@ public:
      */
     void Update(float deltaTime) override;
 
-    /**
-     * @brief 保存された回転速度と有効状態を復元する
-     * @param compJson コンポーネントの設定JSON
-     */
-    void LoadComponent(const nlohmann::json& compJson) override;
 
-    /**
-     * @brief シーン再読み込み時にコンポーネントと回転速度を復元できる設定を保存する
-     * @return コンポーネントの種類・有効状態・回転速度を含むJSON
-     */
-    nlohmann::json SaveComponent() override;
 
-    /**
-     * @brief Inspectorで回転速度を編集し、実行中の回転へ反映する
-     */
-    void DebugComponent() override;
 
 private:
     Transform* transform = nullptr;

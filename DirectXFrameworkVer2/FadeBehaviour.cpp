@@ -13,6 +13,18 @@ namespace
 }
 
 
+/**
+ * @brief フェード時間と実行中の確認値を登録し、完了コールバックは永続化しない
+ * @param owner 所有者
+ * @param updateOrder 更新順
+ */
+FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
+	: Component(owner, updateOrder)
+{
+	RegisterFloatProperty("FadeTime", "Fade Duration (sec)", mFadeTime, 0.05f, MinimumFadeTimeSeconds, 10.0f);
+	RegisterFloatProperty("Progress", "Progress", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+}
+
 void FadeBehaviour::Start()
 {
 	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
@@ -53,15 +65,6 @@ void FadeBehaviour::Update(float deltaTime)
 	if (onCompleted)
 	{
 		onCompleted();
-	}
-}
-
-void FadeBehaviour::DebugComponent()
-{
-	float fadeTime = mFadeTime;
-	if (ImGui::DragFloat("Fade Duration (sec)", &fadeTime, 0.05f, MinimumFadeTimeSeconds, 10.0f, "%.2f"))
-	{
-		SetFadeTime(fadeTime);
 	}
 }
 
@@ -110,25 +113,4 @@ void FadeBehaviour::SetFadeTime(float fadeTime)
 {
 	// 進行率の計算で時間を除算するため、0秒を許すと無限値が発生する。
 	mFadeTime = (std::max)(fadeTime, MinimumFadeTimeSeconds);
-}
-
-/**
- * @brief JSONに保存されたフェード時間を読み込む
- * @param compJson FadeBehaviourの設定データ
- */
-void FadeBehaviour::LoadComponent(const nlohmann::json& compJson)
-{
-	SetFadeTime(compJson.value("FadeTime", mFadeTime));
-}
-
-/**
- * @brief FadeBehaviourの設定をJSON形式で返す
- * @return 保存するコンポーネント設定
- */
-nlohmann::json FadeBehaviour::SaveComponent()
-{
-	return
-	{
-		{ "FadeTime", mFadeTime }
-	};
 }

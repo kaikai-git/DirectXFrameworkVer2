@@ -24,20 +24,3 @@ void PlayerColliderMarker::CollectCollider()
 
 	childCols = thisT->GetComponentsInChildren<Collider>();
 }
-
-
-
-void PlayerColliderMarker::DebugComponent()
-{
-}
-
-void PlayerColliderMarker::LoadComponent(const nlohmann::json& compJson)
-{
-}
-
-nlohmann::json PlayerColliderMarker::SaveComponent()
-{
-	nlohmann::json compJson;
-
-	return compJson;
-}

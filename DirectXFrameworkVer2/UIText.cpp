@@ -55,9 +55,17 @@ namespace
 	}
 }
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 UIText::UIText(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
+
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
 	mVertices =
@@ -181,8 +189,16 @@ void UIText::SetFontFamily(const std::string fontFamily)
 	mTextDirty = true;
 }
 
+/**
+ * @brief 複数行文字列の編集とフォント変更をテクスチャの再生成へ結び付ける
+ */
 void UIText::DebugComponent()
 {
+	const float previousFontSize = mSettings.fontSize;
+	Component::DebugComponent();
+	// フォントサイズ変更時だけテキストテクスチャを再生成する。
+	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
+
 	std::array<char, 2048> textBuffer{};
 	strncpy_s(textBuffer.data(), textBuffer.size(), mText.c_str(), _TRUNCATE);
 	if (ImGui::InputTextMultiline(
@@ -201,41 +217,28 @@ void UIText::DebugComponent()
 
 	const bool fontAvailable = TextRenderer::GetInstance().IsFontFamilyAvailable(mSettings.fontFamily);
 	ImGui::Text("Font status: %s", fontAvailable ? "loaded" : "fallback");
-
-	float fontSize = mSettings.fontSize;
-	if (ImGui::DragFloat("Font Size", &fontSize, 0.5f, 1.0f, 256.0f))
-	{
-		mSettings.fontSize = fontSize;
-		mTextDirty = true;
-	}
 }
 
+/**
+ * @brief 文字コード変換と、文字テクスチャを再生成する必要性を設定変更へ反映する
+ * @param compJson 読込元のComponent設定
+ */
 void UIText::LoadComponent(const nlohmann::json& compJson)
 {
 	SetText(compJson.value("Text", mText));
-
 	if (compJson.contains("FontFamily") && compJson["FontFamily"].is_string())
 	{
 		SetFontFamily(compJson["FontFamily"].get<std::string>());
 	}
-
-	if (compJson.contains("FontSize") && compJson["FontSize"].is_number())
-	{
-		const float fontSize = compJson["FontSize"].get<float>();
-		if (std::isfinite(fontSize) && fontSize > 0.0f)
-		{
-			mSettings.fontSize = fontSize;
-			mTextDirty = true;
-		}
-	}
+	const float previousFontSize = mSettings.fontSize;
+	Component::LoadComponent(compJson);
+	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
 }
 
 nlohmann::json UIText::SaveComponent()
 {
-	return
-	{
-		{ "Text", mText },
-		{ "FontFamily", Utf16ToUtf8(mSettings.fontFamily) },
-		{ "FontSize", mSettings.fontSize }
-	};
+	auto compJson = Component::SaveComponent();
+	compJson["Text"] = mText;
+	compJson["FontFamily"] = Utf16ToUtf8(mSettings.fontFamily);
+	return compJson;
 }

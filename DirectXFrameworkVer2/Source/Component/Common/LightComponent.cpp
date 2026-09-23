@@ -5,9 +5,24 @@
 #include <algorithm>
 #include <cmath>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	const char* lightTypes[] = { "Point", "Spot" };
+	RegisterEnumProperty("LightType", "Light Type", lightData.type, lightTypes, 2);
+	RegisterFloatProperty("Range", "Range", lightData.range, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("Intensity", "Intensity", lightData.intensity, 0.1f, 0.0f, 100.0f);
+	RegisterColor3Property("Color", "Color", lightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
+	RegisterBoolProperty("DrawRange", "Draw Range", mDrawRange);
+	RegisterFloatProperty("InnerAngleDegrees", "InnerAngleDegrees", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("OuterAngleDegrees", "OuterAngleDegrees", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+
     LightManager::GetInstance().RegisterLightComponent(this);
 }
 
@@ -45,13 +60,7 @@ void LightComponent::Update(float deltaTime)
 
 void LightComponent::DebugComponent()
 {
-    int current = static_cast<int>(lightData.type);
-
-    if (ImGui::Combo("Light Type", &current, "Point\0Spot\0"))
-    {
-        lightData.type = static_cast<LightType>(current);
-    }
-
+	Component::DebugComponent();
     // スポットライト方向（ローカル or ワールド）
     if (lightData.type == LightType::SPOT_LIGHT)
     {
@@ -76,12 +85,6 @@ void LightComponent::DebugComponent()
 			UpdateSpotConeCos();
 		}
     }
-
-    ImGui::DragFloat("Range", &lightData.range, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Intensity", &lightData.intensity, 0.1f, 0.0f, 100.0f);
-    ImGui::ColorEdit3("Color", &lightData.color.x);
-    ImGui::Checkbox("Draw Range", &mDrawRange);
-
 }
 
 void LightComponent::DrawDebug(Renderer* renderer)
@@ -131,50 +134,13 @@ void LightComponent::UpdateSpotConeCos()
 	lightData.outerConeCos = std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
 }
 
+/**
+ * @brief 角度の読込後に相互制約とGPU用cos値を更新する
+ * @param compJson 読込元のComponent設定
+ */
 void LightComponent::LoadComponent(const nlohmann::json& compJson)
 {
-    lightData.range = compJson.value("Range", lightData.range);
-    lightData.intensity = compJson.value("Intensity", lightData.intensity);
-	mDrawRange = compJson.value("DrawRange", mDrawRange);
-
-	const int loadedLightType = compJson.value(
-		"LightType",
-		static_cast<int>(lightData.type));
-	if (loadedLightType >= static_cast<int>(LightType::POINT_LIGHT) &&
-		loadedLightType < static_cast<int>(LightType::NUM_TYPES))
-	{
-		lightData.type = static_cast<LightType>(loadedLightType);
-	}
-
-	mInnerAngleDegrees = compJson.value(
-		"InnerAngleDegrees",
-		mInnerAngleDegrees);
-	mOuterAngleDegrees = compJson.value(
-		"OuterAngleDegrees",
-		mOuterAngleDegrees);
+	Component::LoadComponent(compJson);
+	// 角度同士の制約と、GPUへ渡すcos値の更新はライト側でまとめて解決する。
 	UpdateSpotConeCos();
-
-    if (compJson.contains("Color") && compJson["Color"].is_array() &&compJson["Color"].size() >= 3)
-    {
-        lightData.color.x = compJson["Color"][0];
-        lightData.color.y = compJson["Color"][1];
-        lightData.color.z = compJson["Color"][2];
-    }
-}
-
-nlohmann::json LightComponent::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["Range"] = lightData.range;
-    compJson["Intensity"] = lightData.intensity;
-	compJson["DrawRange"] = mDrawRange;
-	compJson["LightType"] = static_cast<int>(lightData.type);
-	compJson["InnerAngleDegrees"] = mInnerAngleDegrees;
-	compJson["OuterAngleDegrees"] = mOuterAngleDegrees;
-    compJson["Color"] = {
-    lightData.color.x,
-    lightData.color.y,
-    lightData.color.z
-    };
-    return compJson;
 }

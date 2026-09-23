@@ -12,7 +12,6 @@
 BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	SetItemType(ItemType::Lure);
 	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
 	RegisterFloatProperty("ThrowRotateSpeed", "Throw Rotate Speed", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
 	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);

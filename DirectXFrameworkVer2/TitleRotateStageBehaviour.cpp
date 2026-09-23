@@ -8,9 +8,17 @@
 
 using namespace DirectX::SimpleMath;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("RotateSpeed", "Rotate Speed (rad/s)", rotateSpeed, 0.01f, 0.0f, 0.0f);
+
 }
 
 /**
@@ -72,38 +80,4 @@ void TitleRotateStageBehaviour::Update(float deltaTime)
 	transform->SetLocalPosition(mPivotPosition - rotatedPivotOffset);
 	// 次フレームでは今回の補正後位置を基準にし、外部移動を重複して加算しない。
 	mLastAppliedLocalPosition = transform->GetLocalPosition();
-}
-
-/**
- * @brief 保存された速度を復元し、速度設定のない旧シーンでは従来の既定値を使用する
- * @param compJson コンポーネントの設定JSON
- */
-void TitleRotateStageBehaviour::LoadComponent(const nlohmann::json& compJson)
-{
-	if (compJson.contains("RotateSpeed"))
-	{
-		rotateSpeed = compJson.value("RotateSpeed", rotateSpeed);
-	}
-}
-
-/**
- * @brief シーン保存後も回転設定を再現できるよう、種類と速度をJSONへ書き出す
- * @return 種類・有効状態・ラジアン毎秒の回転速度を含むJSON
- */
-nlohmann::json TitleRotateStageBehaviour::SaveComponent()
-{
-	// 回転中心や累積角は実行時の状態なので保存せず、ロード後のStartでTransformから初期化する。
-	return {
-		{"RotateSpeed", rotateSpeed}
-	};
-}
-
-/**
- * @brief 回転角をリセットせず、Inspectorから速度と回転方向を調整する
- */
-void TitleRotateStageBehaviour::DebugComponent()
-{
-
-	ImGui::DragFloat("Rotate Speed (rad/s)", &rotateSpeed, 0.01f, 0.0f, 100.0f);
-
 }

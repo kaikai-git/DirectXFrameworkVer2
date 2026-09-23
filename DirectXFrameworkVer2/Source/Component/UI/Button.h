@@ -77,7 +77,6 @@ public:
 	//Inspector表示とJSON入出力
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 
 	//クリック成立時に呼び出す処理を追加・解除する
 	void AddOnClickListener(std::function<void()> listener);

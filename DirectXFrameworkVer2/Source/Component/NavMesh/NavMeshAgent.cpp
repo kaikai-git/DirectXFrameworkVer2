@@ -3,9 +3,19 @@
 #include "GameObject.h"
 #include "NavigationSystem.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("MoveSpeed", "MoveSpeed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("StoppingDistance", "StoppingDistance", mStoppingDistance, 0.1f, 0.1f, 10.0f);
+	RegisterBoolProperty("DrawPath", "Draw Path", mDrawPath);
+
 }
 
 void NavMeshAgent::Start()
@@ -219,31 +229,4 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	mHasPathDebugMesh = true;
 
 	return true;
-}
-
-void NavMeshAgent::DebugComponent()
-{
-	ImGui::DragFloat("MoveSpeed",&mMoveSpeed,0.1f,0.1f,10.0f);
-	ImGui::DragFloat("StoppingDistance", &mStoppingDistance, 0.1f, 0.1f, 10.0f);
-	//経路の描画
-	ImGui::Checkbox("Draw Path", &mDrawPath);
-}
-
-void NavMeshAgent::LoadComponent(const nlohmann::json& compJson)
-{
-	mMoveSpeed = compJson.value("MoveSpeed", mMoveSpeed);
-	mStoppingDistance = compJson.value("StoppingDistance", mStoppingDistance);
-	mDrawPath = compJson.value("DrawPath", mDrawPath);
-
-}
-
-nlohmann::json NavMeshAgent::SaveComponent()
-{
-	nlohmann::json compJson;
-
-	compJson["MoveSpeed"] = mMoveSpeed;
-	compJson["StoppingDistance"] = mStoppingDistance;
-	compJson["DrawPath"] = mDrawPath;
-
-	return compJson;
 }

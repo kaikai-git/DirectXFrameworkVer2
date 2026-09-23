@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Component.h"
 
@@ -21,8 +21,6 @@ public:
 	void Start() override;
 	void Update(float deltaTime) override;
 	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 
 	float GetIllumination() const { return mIllumination; }
 };

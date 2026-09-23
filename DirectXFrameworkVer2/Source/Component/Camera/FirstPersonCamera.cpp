@@ -4,9 +4,24 @@
 #include "GameObject.h"
 #include <algorithm>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 FirstPersonCamera::FirstPersonCamera(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("LookSpeed", "Look Speed", lookSpeed, 1.0f, 1.0f, 720.0f);
+	RegisterFloatProperty("MouseLookSensitivity", "Mouse Look Sensitivity", mouseLookSensitivity, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("MinPitch", "MinPitch", minPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("MaxPitch", "MaxPitch", maxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterBoolProperty("InvertY", "Invert Y", invertY);
+	RegisterFloatProperty("DeathDropDistance", "Death Drop Distance", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("DeathRollAngle", "Death Roll Angle", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("DeathTransitionDuration", "Death Transition Duration", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
+
 }
 
 void FirstPersonCamera::Start()
@@ -116,38 +131,8 @@ void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
 
 void FirstPersonCamera::DebugComponent()
 {
-	ImGui::DragFloat("Look Speed", &lookSpeed, 1.0f, 1.0f, 720.0f);
-	ImGui::DragFloat("Mouse Look Sensitivity", &mouseLookSensitivity, 0.01f, 0.01f, 2.0f);
+	Component::DebugComponent();
+	// 上下の限界角は互いに依存するため、現在値を使う編集制約を維持する。
 	ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
 	ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
-	ImGui::Checkbox("Invert Y", &invertY);
-	ImGui::DragFloat("Death Drop Distance", &mDeathDropDistance, 0.1f, 0.0f, 20.0f);
-	ImGui::DragFloat("Death Roll Angle", &mDeathRollAngle, 1.0f, -180.0f, 180.0f);
-	ImGui::DragFloat("Death Transition Duration", &mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
-}
-
-nlohmann::json FirstPersonCamera::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["LookSpeed"] = lookSpeed;
-	compJson["MouseLookSensitivity"] = mouseLookSensitivity;
-	compJson["MinPitch"] = minPitch;
-	compJson["MaxPitch"] = maxPitch;
-	compJson["InvertY"] = invertY;
-	compJson["DeathDropDistance"] = mDeathDropDistance;
-	compJson["DeathRollAngle"] = mDeathRollAngle;
-	compJson["DeathTransitionDuration"] = mDeathTransitionDuration;
-	return compJson;
-}
-
-void FirstPersonCamera::LoadComponent(const nlohmann::json& compJson)
-{
-	lookSpeed = compJson.value("LookSpeed", lookSpeed);
-	mouseLookSensitivity = (std::max)(compJson.value("MouseLookSensitivity", mouseLookSensitivity), 0.0f);
-	minPitch = compJson.value("MinPitch", minPitch);
-	maxPitch = compJson.value("MaxPitch", maxPitch);
-	invertY = compJson.value("InvertY", invertY);
-	mDeathDropDistance = compJson.value("DeathDropDistance", mDeathDropDistance);
-	mDeathRollAngle = compJson.value("DeathRollAngle", mDeathRollAngle);
-	mDeathTransitionDuration = (std::max)(compJson.value("DeathTransitionDuration", mDeathTransitionDuration), 0.01f);
 }

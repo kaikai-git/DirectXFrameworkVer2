@@ -62,19 +62,3 @@ bool EnemyHearing::ConsumeLastHeardPosition(
 	return true;
 
 }
-
-void EnemyHearing::DebugComponent()
-{
-
-}
-
-void EnemyHearing::LoadComponent(const nlohmann::json& compJson)
-{
-}
-
-nlohmann::json EnemyHearing::SaveComponent()
-{
-	nlohmann::json compJson;
-
-	return compJson;
-}

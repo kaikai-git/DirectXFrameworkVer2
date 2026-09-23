@@ -10,55 +10,26 @@
 
 #include <utility>
 
-namespace
-{
-	//Inspectorへ現在の状態名を表示するため、enumを文字列へ変換する
-	const char* ButtonStateToString(ButtonState state)
-	{
-		switch (state)
-		{
-		case ButtonState::NORMAL:
-			return "Normal";
-		case ButtonState::HOVERED:
-			return "Hovered";
-		case ButtonState::PRESSED:
-			return "Pressed";
-		case ButtonState::DISABLED:
-			return "Disabled";
-		default:
-			return "Unknown";
-		}
-	}
-
-	//JSONに保存されたRGBA配列をColorへ読み込む
-	void LoadColor(
-		const nlohmann::json& json,
-		const char* key,
-		DirectX::SimpleMath::Color& color)
-	{
-		if (!json.contains(key) || !json[key].is_array() || json[key].size() != 4)
-		{
-			return;
-		}
-
-		color.x = json[key][0].get<float>();
-		color.y = json[key][1].get<float>();
-		color.z = json[key][2].get<float>();
-		color.w = json[key][3].get<float>();
-	}
-
-	//ColorをJSONへ保存できるRGBA配列に変換する
-	nlohmann::json SaveColor(const DirectX::SimpleMath::Color& color)
-	{
-		return { color.x, color.y, color.z, color.w };
-	}
-}
-
 Button* Button::sSelectedButton = nullptr;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 Button::Button(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("Interactable", "Interactable", mInteractable, PropertyFlags::Serialize);
+	RegisterColor4Property("NormalColor", "Normal Color", mNormalColor);
+	RegisterColor4Property("HoveredColor", "Hovered Color", mHoveredColor);
+	RegisterColor4Property("PressedColor", "Pressed Color", mPressedColor);
+	RegisterColor4Property("DisabledColor", "Disabled Color", mDisabledColor);
+	RegisterIntProperty("ClickCount", "Click Count", mDebugClickCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	const char* states[] = { "Normal", "Hovered", "Pressed", "Disabled" };
+	RegisterEnumProperty("State", "State", mState, states, 4, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
 }
 
 Button::~Button()
@@ -263,53 +234,37 @@ void Button::InvokeClick()
 	}
 }
 
+/**
+ * @brief 状態色の編集をImageへ反映し、ボタン選択の操作はSetterを経由する
+ */
 void Button::DebugComponent()
 {
-	bool interactable = mInteractable;
-	if (ImGui::Checkbox("Interactable", &interactable))
-	{
-		SetInteractable(interactable);
-	}
-
-	bool selected = GetSelected();
-	if (ImGui::Checkbox("Selected", &selected))
-	{
-		SetSelected(selected);
-	}
-
-	bool colorChanged = false;
-	colorChanged |= ImGui::ColorEdit4("Normal Color", &mNormalColor.x);
-	colorChanged |= ImGui::ColorEdit4("Hovered Color", &mHoveredColor.x);
-	colorChanged |= ImGui::ColorEdit4("Pressed Color", &mPressedColor.x);
-	colorChanged |= ImGui::ColorEdit4("Disabled Color", &mDisabledColor.x);
-	if (colorChanged)
+	const auto normalColor = mNormalColor;
+	const auto hoveredColor = mHoveredColor;
+	const auto pressedColor = mPressedColor;
+	const auto disabledColor = mDisabledColor;
+	Component::DebugComponent();
+	// 編集された色を現在のボタン状態にも反映し、次の状態変更まで古い色が残るのを防ぐ。
+	if (normalColor != mNormalColor || hoveredColor != mHoveredColor ||
+		pressedColor != mPressedColor || disabledColor != mDisabledColor)
 	{
 		ApplyVisualState();
 	}
-
-	ImGui::Text("State: %s", ButtonStateToString(mState));
-	ImGui::Text("Click Count: %d", mDebugClickCount);
+	bool interactable = mInteractable;
+	if (ImGui::Checkbox("Interactable", &interactable)) SetInteractable(interactable);
+	bool selected = GetSelected();
+	// 選択は設定値ではなく他のボタンにも影響する操作なのでSetterを経由する。
+	if (ImGui::Checkbox("Selected", &selected)) SetSelected(selected);
 }
 
+/**
+ * @brief 操作可否に応じた選択解除とImageの表示色更新を設定読込後に行う
+ * @param compJson 読込元のComponent設定
+ */
 void Button::LoadComponent(const nlohmann::json& compJson)
 {
-	//状態ごとの表示色と、操作可能かどうかを復元する
-	LoadColor(compJson, "NormalColor", mNormalColor);
-	LoadColor(compJson, "HoveredColor", mHoveredColor);
-	LoadColor(compJson, "PressedColor", mPressedColor);
-	LoadColor(compJson, "DisabledColor", mDisabledColor);
-	SetInteractable(compJson.value("Interactable", mInteractable));
-}
-
-nlohmann::json Button::SaveComponent()
-{
-	//実行時に登録されるmOnClickListenersとデバッグ用クリック回数は保存しない
-	return
-	{
-		{ "Interactable", mInteractable },
-		{ "NormalColor", SaveColor(mNormalColor) },
-		{ "HoveredColor", SaveColor(mHoveredColor) },
-		{ "PressedColor", SaveColor(mPressedColor) },
-		{ "DisabledColor", SaveColor(mDisabledColor) }
-	};
+	Component::LoadComponent(compJson);
+	// 無効化時の選択解除など、色と操作状態の副作用を既存Setterで反映する。
+	SetInteractable(mInteractable);
+	ApplyVisualState();
 }

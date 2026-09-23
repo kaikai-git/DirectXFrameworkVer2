@@ -10,9 +10,19 @@
 
 using namespace DirectX::SimpleMath;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 SceneCameraController::SceneCameraController(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("MoveSpeed", "Move Speed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("FastMultiplier", "Fast Multiplier", mFastMultiplier, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("LookSensitivity", "Look Sensitivity", mLookSensitivity, 0.01f, 0.01f, 2.0f);
+
 }
 
 void SceneCameraController::Start()
@@ -125,27 +135,9 @@ void SceneCameraController::SetAcceptInput(bool acceptInput)
 
 void SceneCameraController::DebugComponent()
 {
-    ImGui::DragFloat("Move Speed", &mMoveSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Fast Multiplier", &mFastMultiplier, 0.1f, 1.0f, 20.0f);
-    ImGui::DragFloat("Look Sensitivity", &mLookSensitivity, 0.01f, 0.01f, 2.0f);
+	Component::DebugComponent();
     ImGui::TextUnformatted("RMB + Mouse: Look");
     ImGui::TextUnformatted("RMB + WASD: Move");
     ImGui::TextUnformatted("RMB + Q/E: Down/Up");
     ImGui::TextUnformatted("RMB + Shift: Fast Move");
-}
-
-nlohmann::json SceneCameraController::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["MoveSpeed"] = mMoveSpeed;
-    compJson["FastMultiplier"] = mFastMultiplier;
-    compJson["LookSensitivity"] = mLookSensitivity;
-    return compJson;
-}
-
-void SceneCameraController::LoadComponent(const nlohmann::json& compJson)
-{
-    mMoveSpeed = compJson.value("MoveSpeed", mMoveSpeed);
-    mFastMultiplier = compJson.value("FastMultiplier", mFastMultiplier);
-    mLookSensitivity = compJson.value("LookSensitivity", mLookSensitivity);
 }

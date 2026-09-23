@@ -19,9 +19,6 @@ public:
     void Update(float deltaTime) override;
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
-    void DebugComponent() override;
-    void LoadComponent(const nlohmann::json& compJson) override;
-    nlohmann::json SaveComponent() override;
 	bool CanHearSound()const { return mHasNewSound; }
 	bool ConsumeLastHeardPosition(DirectX::SimpleMath::Vector3& outPosition);
 
@@ -30,4 +27,3 @@ public:
          return mLastHeardPosition;
      }
 };
-

@@ -46,11 +46,7 @@ public:
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
 	bool HasArrived() const;
-	void DebugComponent()override;
-	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 	void SetMoveState(EnemyMoveState _newState) { currentMoveState = _newState; }
 
 };
-

@@ -92,9 +92,6 @@ public:
 		DirectX::SimpleMath::Vector3* outNormal = nullptr,
 		DirectX::SimpleMath::Vector3* outPosition = nullptr,
 		float* outDepth = nullptr) const;
-	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 	void DebugComponent()override;
 
 };
-

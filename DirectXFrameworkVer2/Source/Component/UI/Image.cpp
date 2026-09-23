@@ -9,9 +9,18 @@
 
 #include <imgui.h>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ * @param assetKey 初期画像のアセットキー
+ */
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterColor4Property("Color", "Color", mColor, PropertyFlags::Serialize);
+
 
 	// キーを保存しておく（デバッグUIで使うため）
 	currentImageKey = assetKey;
@@ -144,43 +153,26 @@ void Image::SetColor(const DirectX::SimpleMath::Color& color)
 }
 
 
+/**
+ * @brief 色未対応の旧JSONへ白を補い、読み込んだ色を頂点バッファ用の頂点カラーへ反映する
+ * @param compJson 読込元のComponent設定
+ */
 void Image::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("ImagePass"))
 	{
-		std::string imagePass = compJson["ImagePass"];
-		SetImage(imagePass);								//スプライトをセット
+		SetImage(compJson["ImagePass"].get<std::string>());
 	}
-
-	//// Color未対応の旧シーンも白いTintで表示できるよう、読み込みの基準値を白にする。
-	//SetColor(DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f));
-
-	//const auto color = compJson.find("Color");
-	//if (color == compJson.end() || !color->is_array() || color->size() != 4)
-	//{
-	//	return;
-	//}
-
-	//for (const nlohmann::json& channel : *color)
-	//{
-	//	if (!channel.is_number())
-	//	{
-	//		return;
-	//	}
-	//}
-
-	//SetColor(DirectX::SimpleMath::Color(
-	//	color->at(0).get<float>(),
-	//	color->at(1).get<float>(),
-	//	color->at(2).get<float>(),
-	//	color->at(3).get<float>()));
+	// 色未対応の旧シーンは白で読み込み、保存された色は既存の頂点カラーへ反映する。
+	mColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
+	Component::LoadComponent(compJson);
+	SetColor(mColor);
 }
 
 nlohmann::json Image::SaveComponent()
 {
-	nlohmann::json compJson;
+	auto compJson = Component::SaveComponent();
 	compJson["ImagePass"] = currentImageKey;
-	compJson["Color"] = { mColor.x, mColor.y, mColor.z, mColor.w };
 	return compJson;
 }
 

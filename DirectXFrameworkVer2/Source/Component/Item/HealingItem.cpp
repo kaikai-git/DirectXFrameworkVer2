@@ -4,9 +4,17 @@
 #include "Player/PlayerHealth.h"
 #include <algorithm>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 HealingItem::HealingItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterIntProperty("HealAmount", "Heal Amount", mHealAmount, 1.0f, 1, 100);
+
 	SetItemType(ItemType::Healing);
 }
 
@@ -22,22 +30,13 @@ ItemUseResult HealingItem::Use(const ItemUseContext& context)
 	return ItemUseResult::Consumed;
 }
 
-void HealingItem::DebugComponent()
-{
-	ItemComponent::DebugComponent();
-	ImGui::DragInt("Heal Amount", &mHealAmount, 1, 1, 100);
-}
-
+/**
+ * @brief 継承Propertyを読み込んだ後も回復アイテムの種別を保証する
+ * @param compJson 読込元のComponent設定
+ */
 void HealingItem::LoadComponent(const nlohmann::json& compJson)
 {
-	ItemComponent::LoadComponent(compJson);
+	Component::LoadComponent(compJson);
+	// 回復アイテムの種別は保存データの指定によらず固定する。
 	SetItemType(ItemType::Healing);
-	mHealAmount = (std::max)(compJson.value("HealAmount", mHealAmount), 1);
-}
-
-nlohmann::json HealingItem::SaveComponent()
-{
-	nlohmann::json compJson = ItemComponent::SaveComponent();
-	compJson["HealAmount"] = mHealAmount;
-	return compJson;
 }

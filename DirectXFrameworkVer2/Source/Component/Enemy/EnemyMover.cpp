@@ -5,9 +5,20 @@
 #include "SoundEventSystem.h"
 #include <algorithm>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("WalkSpeed", "WalkSpeed", enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashSpeed", "DashSpeed", enemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("WalkFootstepInterval", "WalkFootstepInterval", mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
+	RegisterFloatProperty("DashFootstepInterval", "DashFootstepInterval", mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
+
 
 }
 
@@ -163,34 +174,4 @@ bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 
 	return navMeshAgent->SetDestination(destination);
 
-}
-
-
-void EnemyMover::DebugComponent()
-{
-	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("DashSpeed", &enemyDashSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("WalkFootstepInterval", &mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
-	ImGui::DragFloat("DashFootstepInterval", &mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
-
-}
-
-void EnemyMover::LoadComponent(const nlohmann::json& compJson)
-{
-	enemyWalkSpeed = compJson.value("WalkSpeed", enemyWalkSpeed);
-	enemyDashSpeed = compJson.value("DashSpeed", enemyDashSpeed);
-	mFootstepWalkInterval = compJson.value("WalkFootstepInterval", mFootstepWalkInterval);
-	mFootstepDashInterval = compJson.value("DashFootstepInterval", mFootstepDashInterval);
-
-}
-
-nlohmann::json EnemyMover::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["WalkSpeed"] = enemyWalkSpeed;
-	compJson["DashSpeed"] = enemyDashSpeed;
-	compJson["WalkFootstepInterval"] = mFootstepWalkInterval;
-	compJson["DashFootstepInterval"] = mFootstepDashInterval;
-
-	return compJson;
 }

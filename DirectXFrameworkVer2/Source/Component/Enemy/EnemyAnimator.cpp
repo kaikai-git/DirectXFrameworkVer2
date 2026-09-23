@@ -4,9 +4,21 @@
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyAnimator::EnemyAnimator(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterStringProperty("IdleAnimation", "IdleAnimation", mIdleAnimationKey);
+	RegisterStringProperty("WalkAnimation", "WalkAnimation", mWalkAnimationKey);
+	RegisterStringProperty("RunAnimation", "RunAnimation", mRunAnimationKey);
+	RegisterStringProperty("AttackAnimation", "AttackAnimation", mAttackAnimationKey);
+	RegisterStringProperty("CurrentAnimation", "CurrentAnimation", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
 }
 
 void EnemyAnimator::Start()
@@ -56,31 +68,4 @@ void EnemyAnimator::UpdateAnimation()
 	mSkeletalMeshRenderer->SetAnimation(desiredAnimationKey);
 	mSkeletalMeshRenderer->Play();
 	mCurrentAnimationKey = desiredAnimationKey;
-}
-
-void EnemyAnimator::DebugComponent()
-{
-	ImGui::Text("Idle Animation: %s", mIdleAnimationKey.c_str());
-	ImGui::Text("Walk Animation: %s", mWalkAnimationKey.c_str());
-	ImGui::Text("Run Animation: %s", mRunAnimationKey.c_str());
-	ImGui::Text("Attack Animation: %s", mAttackAnimationKey.c_str());
-	ImGui::Text("Current Animation: %s", mCurrentAnimationKey.empty() ? "None" : mCurrentAnimationKey.c_str());
-}
-
-void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
-{
-	mIdleAnimationKey = compJson.value("IdleAnimation", mIdleAnimationKey);
-	mWalkAnimationKey = compJson.value("WalkAnimation", mWalkAnimationKey);
-	mRunAnimationKey = compJson.value("RunAnimation", mRunAnimationKey);
-	mAttackAnimationKey = compJson.value("AttackAnimation", mAttackAnimationKey);
-}
-
-nlohmann::json EnemyAnimator::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["IdleAnimation"] = mIdleAnimationKey;
-	compJson["WalkAnimation"] = mWalkAnimationKey;
-	compJson["RunAnimation"] = mRunAnimationKey;
-	compJson["AttackAnimation"] = mAttackAnimationKey;
-	return compJson;
 }

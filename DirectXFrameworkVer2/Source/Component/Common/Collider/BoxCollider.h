@@ -51,8 +51,6 @@ public:
 
 	void HitCheckAABB(BoxCollider* targetBC);
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 	void DebugComponent()override;
 
 };
-

@@ -3,9 +3,17 @@
 #include "MeshRenderer.h"
 #include "StaticMesh.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 Collider::Collider(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("DrawCollider", "Draw Collider", isDrawDebug);
+
 
 }
 
@@ -54,28 +62,12 @@ void Collider::Draw(Renderer* renderer)
 {
 }
 
-void Collider::LoadComponent(const nlohmann::json& compJson)
-{
-	// Collider共通の表示設定を読み込み、Componentの有効状態はGameObject側へ委ねる。
-	SetDrawCollider(compJson.value("DrawCollider", GetDrawCollider()));
-}
-
-
-
-nlohmann::json Collider::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["DrawCollider"] = GetDrawCollider();
-
-
-	return compJson;
-}
-
 /**
  * @brief Inspectorから現在のメッシュへ明示的に再フィットするボタンを表示する
  */
 void Collider::DebugComponent()
 {
+	Component::DebugComponent();
 	const MeshBounds* bounds = GetMeshBoundsForFit();
 	ImGui::PushID(this);
 	ImGui::BeginDisabled(bounds == nullptr);

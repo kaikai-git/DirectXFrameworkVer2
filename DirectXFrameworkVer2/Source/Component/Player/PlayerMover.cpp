@@ -13,9 +13,25 @@
 #include <cmath>
 #include <DebugInput.h>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", walkMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", dashMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", squatMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingHeight", "standingHeight", standingHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squatHeight", "squatHeight", squatHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", standingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("CollisionSkinWidth", "Collision Skin Width", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", currentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
 
 }
 
@@ -373,64 +389,32 @@ void PlayerMover::ApplyHeight()
 
 void PlayerMover::DebugComponent()
 {
-    mPlayerCam.DebugGUI("Player Camera Object");
-
-	ImGui::DragFloat("WalkMoveSpeed", &walkMoveSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("DashMoveSpeed", &dashMoveSpeed, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("SquatMoveSpeed", &squatMoveSpeed, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("standingHeight", &standingHeight, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("squatHeight", &squatHeight, 0.1f, 0.0f, 100.0f);
-
-
-    ImGui::DragFloat("standingCollisionHeight", &standingCollisionHeight, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("squattingCollisionHeight", &squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Collision Skin Width", &mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
-    mCollisionSkinWidth = (std::max)(mCollisionSkinWidth, 0.0f);
-    
+	Component::DebugComponent();
+	mPlayerCam.DebugGUI("Player Camera Object");
 }
 
 
 nlohmann::json PlayerMover::SaveComponent()
 {
-    nlohmann::json compJson;
-    compJson["WalkMoveSpeed"] = walkMoveSpeed;
-    compJson["DashMoveSpeed"] = dashMoveSpeed;
-
-    //しゃがみ関係
-    compJson["SquatMoveSpeed"] = squatMoveSpeed;
-
-    compJson["standingHeight"] = standingHeight;
-    compJson["squatHeight"] = squatHeight;
-
-    //コライダー関連
-    compJson["standingCollisionHeight"] = standingCollisionHeight;
-    compJson["squattingCollisionHeight"] = squattingCollisionHeight;
-    compJson["CollisionSkinWidth"] = mCollisionSkinWidth;
-
-    compJson["PlayerCamera"] = mPlayerCam.GetUUID();
-
-
-
-
-    return compJson;
+	auto compJson = Component::SaveComponent();
+	compJson["PlayerCamera"] = mPlayerCam.GetUUID();
+	return compJson;
 }
 
 
 
+/**
+ * @brief 旧WalkSpeedキーとの互換性を維持し、カメラ参照はUUIDで復元する
+ * @param compJson 読込元のComponent設定
+ */
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
-    //旧シーンデータのWalkSpeedも読み込めるようにする
-    walkMoveSpeed = compJson.value("WalkMoveSpeed",compJson.value("WalkSpeed", walkMoveSpeed));
-    dashMoveSpeed = compJson.value("DashMoveSpeed", dashMoveSpeed);
-    squatMoveSpeed = compJson.value("SquatMoveSpeed", squatMoveSpeed);
-
-    standingHeight = compJson.value("standingHeight", standingHeight);
-    squatHeight = compJson.value("squatHeight", squatHeight);
-
-    standingCollisionHeight = compJson.value("standingCollisionHeight", standingCollisionHeight);
-    squattingCollisionHeight = compJson.value("squattingCollisionHeight", squattingCollisionHeight);
-    mCollisionSkinWidth = (std::max)(0.0f, compJson.value("CollisionSkinWidth", mCollisionSkinWidth));
-
-    mPlayerCam.SetUUID(compJson.value("PlayerCamera", ""));
-
+	// 旧シーンのWalkSpeedを現在のPropertyキーへ置き換えてから共通制約を適用する。
+	auto properties = compJson;
+	if (!properties.contains("WalkMoveSpeed") && properties.contains("WalkSpeed"))
+	{
+		properties["WalkMoveSpeed"] = properties["WalkSpeed"];
+	}
+	Component::LoadComponent(properties);
+	mPlayerCam.SetUUID(compJson.value("PlayerCamera", ""));
 }

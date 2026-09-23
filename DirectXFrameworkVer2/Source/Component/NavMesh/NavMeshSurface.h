@@ -51,8 +51,5 @@ public:
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
     void DrawDebug(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する
-    void LoadComponent(const nlohmann::json& compJson) override; ///< JSONから生成設定と表示設定を読み込む
-    nlohmann::json SaveComponent() override; ///< 生成設定と表示設定をJSONへ保存する
     void DebugComponent() override; ///< InspectorへNavMesh設定とビルド操作を表示する
 };
-

@@ -28,6 +28,13 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 )
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("Playing", "Playing", playing);
+	RegisterBoolProperty("Loop", "Loop", loop);
+	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
+	RegisterFloatProperty("PlaybackSpeed", "Playback Speed", playbackSpeed, 0.05f, 0.0f, 5.0f);
+	RegisterVector3Property("ModelRotationOffset", "Model Rotation Offset", modelRotationOffset, 1.0f, -180.0f, 180.0f);
+
 	SetModel(modelKey);
 	if (!animationKey.empty()) SetAnimation(animationKey);
 }
@@ -252,6 +259,7 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
+	Component::DebugComponent();
 	std::string selectedModelKey = currentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"Skeletal Model",
@@ -269,12 +277,6 @@ void SkeletalMeshRenderer::DebugComponent()
 	{
 		SetAnimation(selectedAnimationKey);
 	}
-
-	ImGui::Checkbox("Playing", &playing);
-	ImGui::Checkbox("Loop", &loop);
-	ImGui::Checkbox("Cast Shadow", &mCastShadow);
-	ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.05f, 0.0f, 5.0f);
-	ImGui::DragFloat3("Model Rotation Offset", &modelRotationOffset.x, 1.0f, -180.0f, 180.0f);
 }
 
 /**
@@ -283,18 +285,9 @@ void SkeletalMeshRenderer::DebugComponent()
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
-	nlohmann::json json;
+	auto json = Component::SaveComponent();
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
-	json["PlaybackSpeed"] = playbackSpeed;
-	json["CastShadow"] = mCastShadow;
-	json["ModelRotationOffset"] = {
-		{ "x", modelRotationOffset.x },
-		{ "y", modelRotationOffset.y },
-		{ "z", modelRotationOffset.z }
-	};
-	json["Playing"] = playing;
-	json["Loop"] = loop;
 	return json;
 }
 
@@ -304,24 +297,9 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
-	if (compJson.contains("ModelRotationOffset"))
-	{
-		const auto& rotationOffset = compJson["ModelRotationOffset"];
-		modelRotationOffset.x = rotationOffset.value("x", modelRotationOffset.x);
-		modelRotationOffset.y = rotationOffset.value("y", modelRotationOffset.y);
-		modelRotationOffset.z = rotationOffset.value("z", modelRotationOffset.z);
-	}
-
-	if (compJson.contains("ModelPass"))
-	{
-		SetModel(compJson["ModelPass"].get<std::string>());
-	}
-	if (compJson.contains("AnimationPass"))
-	{
-		SetAnimation(compJson["AnimationPass"].get<std::string>());
-	}
-	playbackSpeed = compJson.value("PlaybackSpeed", playbackSpeed);
-	mCastShadow = compJson.value("CastShadow", true);
-	playing = compJson.value("Playing", playing);
-	loop = compJson.value("Loop", loop);
+	// アセット差し替え時の再生初期化を先に行い、保存された再生設定は最後に復元する。
+	if (compJson.contains("ModelPass")) SetModel(compJson["ModelPass"].get<std::string>());
+	if (compJson.contains("AnimationPass")) SetAnimation(compJson["AnimationPass"].get<std::string>());
+	mCastShadow = true;
+	Component::LoadComponent(compJson);
 }

@@ -13,9 +13,23 @@
 #include "Player/PlayerLightExposure.h"
 #include "DebugDraw.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("ViewDistance", "View Distance", mViewDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ViewAngle", "View Angle", mViewAngle, 1.0f, 1.0f, 179.0f);
+	RegisterFloatProperty("EyeHeight", "Eye Height", mEyeHeight, 0.05f, 0.0f, 20.0f);
+	RegisterBoolProperty("DrawVision", "Draw Vision", mDrawVision);
+	RegisterBoolProperty("CanSeeTarget", "Can See Target", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("VisibleMarkers", "Visible Markers", mVisibleMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("ValidMarkers", "Valid Markers", mValidMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
 }
 
 void EnemyVision::Start()
@@ -216,33 +230,9 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 
 void EnemyVision::DebugComponent()
 {
-    ImGui::DragFloat("View Distance", &mViewDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("View Angle", &mViewAngle, 1.0f, 1.0f, 179.0f);
-    ImGui::DragFloat("Eye Height", &mEyeHeight, 0.05f, 0.0f, 20.0f);
-    ImGui::Checkbox("Draw Vision", &mDrawVision);
-    ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
-	ImGui::Text("Visible Markers: %d / %d", mVisibleMarkerCount, mValidMarkerCount);
+	Component::DebugComponent();
 	ImGui::ProgressBar(mTargetVisibility, ImVec2(-1.0f, 0.0f), "Visibility");
-
-    //プレイヤーがどれくらいライトで照らされているかをデバッグ表示
+	// プレイヤーがどれくらいライトで照らされているかをデバッグ表示する。
 	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
-	ImGui::ProgressBar(mTargetIllumination,ImVec2(-1.0f, 0.0f),"Illumination");
-}
-
-void EnemyVision::LoadComponent(const nlohmann::json& compJson)
-{
-    mViewDistance = compJson.value("ViewDistance", mViewDistance);
-    mViewAngle = compJson.value("ViewAngle", mViewAngle);
-    mEyeHeight = compJson.value("EyeHeight", mEyeHeight);
-    mDrawVision = compJson.value("DrawVision", mDrawVision);
-}
-
-nlohmann::json EnemyVision::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["ViewDistance"] = mViewDistance;
-    compJson["ViewAngle"] = mViewAngle;
-    compJson["EyeHeight"] = mEyeHeight;
-    compJson["DrawVision"] = mDrawVision;
-    return compJson;
+	ImGui::ProgressBar(mTargetIllumination, ImVec2(-1.0f, 0.0f), "Illumination");
 }

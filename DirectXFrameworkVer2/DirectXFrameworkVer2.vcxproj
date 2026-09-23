@@ -246,6 +246,7 @@
     <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
+    <ClCompile Include="Source\Component\Property\PropertyRegistry.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
@@ -397,6 +398,8 @@
     <ClInclude Include="Source\Component\Camera\SceneCameraController.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
+    <ClInclude Include="Source\Component\Property\ComponentProperty.h" />
+    <ClInclude Include="Source\Component\Property\PropertyRegistry.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
     <ClInclude Include="Source\System\Debug\Debugger.h" />
     <ClInclude Include="Source\System\Input\DebugInput.h" />

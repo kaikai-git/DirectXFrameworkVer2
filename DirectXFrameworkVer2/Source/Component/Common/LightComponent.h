@@ -33,10 +33,8 @@ public:
 	void DebugComponent()override;
 	void DrawDebug(Renderer* renderer)override;
 	void LoadComponent(const nlohmann::json& compJson)override;       
-	nlohmann::json SaveComponent()override;			  
 	const LightData& GetLightData() const
 	{
 		return lightData;
 	}
 };
-

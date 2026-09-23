@@ -101,11 +101,6 @@ public:
      */
     void LoadComponent(const nlohmann::json& compJson) override;
 
-    /**
-     * @brief カプセルの設定をJSONへ保存する
-     * @return コンポーネント設定
-     */
-    nlohmann::json SaveComponent() override;
 
 private:
     void FitToMeshBounds(const MeshBounds& bounds) override;

@@ -11,10 +11,21 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterIntProperty("Capacity", "Capacity", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
+	RegisterFloatProperty("DropForwardDistance", "Drop Forward Distance", mDropForwardDistance, 0.1f, 0.0f, 10.0f);
+	RegisterFloatProperty("DropHeight", "Drop Height", mDropHeight, 0.1f, -5.0f, 5.0f);
+
 }
 
 void PlayerInventory::Start()
@@ -327,6 +338,7 @@ void PlayerInventory::RemoveSelectedItem(bool destroyItem)
 
 void PlayerInventory::DebugComponent()
 {
+	Component::DebugComponent();
 	int capacity = mCapacity;
 	if (ImGui::DragInt("Capacity", &capacity, 1, 1, 20))
 	{
@@ -361,8 +373,6 @@ void PlayerInventory::DebugComponent()
 	{
 		ApplySelection();
 	}
-	ImGui::DragFloat("Drop Forward Distance", &mDropForwardDistance, 0.1f, 0.0f, 10.0f);
-	ImGui::DragFloat("Drop Height", &mDropHeight, 0.1f, -5.0f, 5.0f);
 	ImGui::Text("Items: %d / %d", GetItemCount(), mCapacity);
 
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
@@ -391,10 +401,10 @@ void PlayerInventory::DebugComponent()
 
 void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 {
-	mCapacity = (std::max)(compJson.value("Capacity", mCapacity), 1);
+	Component::LoadComponent(compJson);
 	mSelectedSlot = static_cast<std::size_t>((std::max)(compJson.value("SelectedSlot", 0), 0));
-	mDropForwardDistance = (std::max)(compJson.value("DropForwardDistance", mDropForwardDistance), 0.0f);
-	mDropHeight = compJson.value("DropHeight", mDropHeight);
+
+
 	mHoldAnchorReference.SetUUID(compJson.value("HoldAnchorUUID", std::string{}));
 
 	//この時点では他のゲームオブジェクトが未生成の場合があるため、UUIDだけ一時保存する
@@ -410,11 +420,11 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json PlayerInventory::SaveComponent()
 {
-	nlohmann::json compJson;
-	compJson["Capacity"] = mCapacity;
+	auto compJson = Component::SaveComponent();
+
 	compJson["SelectedSlot"] = static_cast<int>(mSelectedSlot);
-	compJson["DropForwardDistance"] = mDropForwardDistance;
-	compJson["DropHeight"] = mDropHeight;
+
+
 	compJson["HoldAnchorUUID"] = mHoldAnchorReference.GetUUID();
 	compJson["Slots"] = nlohmann::json::array();
 	for (const GameObjectReference& slot : mSlots)

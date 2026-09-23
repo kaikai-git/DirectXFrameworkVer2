@@ -42,9 +42,6 @@ public:
 	bool GetDrawCollider()const { return isDrawDebug; }
 	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }
 
-	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
 	void DebugComponent()override;
-	
-};
 
+};

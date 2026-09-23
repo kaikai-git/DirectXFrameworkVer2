@@ -73,12 +73,6 @@ void CameraComponent::SetCamera(Renderer* renderere)
 
 
 
-nlohmann::json CameraComponent::SaveComponent()
-{
-	nlohmann::json compJson;
-	return compJson;
-}
-
 //void CameraComponent::LoadComponent(nlohmann::json compJson)
 //{
 //	

@@ -1,8 +1,18 @@
 ﻿#include "RectTransform.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterVector2Property("AnchoredPosition", "Anchored Position", mAnchoredPosition, 0.5f);
+	RegisterVector2Property("Size", "Size", mSize, 0.5f, 0.0f, 10000.0f);
+	RegisterVector2Property("Pivot", "Pivot", mPivot, 0.01f, 0.0f, 1.0f);
+
 }
 
 
@@ -21,65 +31,4 @@ UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 	rect.left = anchorX + mAnchoredPosition.x - rect.width * mPivot.x;
 	rect.top = anchorY + mAnchoredPosition.y - rect.height * mPivot.y;
 	return rect;
-}
-
-void RectTransform::DebugComponent()
-{
-	float anchoredPosition[2] = { mAnchoredPosition.x, mAnchoredPosition.y };
-	if (ImGui::DragFloat2("Anchored Position", anchoredPosition, 0.5f))
-	{
-		SetAnchoredPosition({ anchoredPosition[0], anchoredPosition[1] });
-	}
-
-	float size[2] = { mSize.x, mSize.y };
-	if (ImGui::DragFloat2("Size", size, 0.5f, 0.0f, 10000.0f))
-	{
-		SetSize({ size[0], size[1] });
-	}
-
-	float pivot[2] = { mPivot.x, mPivot.y };
-	if (ImGui::DragFloat2("Pivot", pivot, 0.01f, 0.0f, 1.0f))
-	{
-		SetPivot({ pivot[0], pivot[1] });
-	}
-}
-
-void RectTransform::LoadComponent(const nlohmann::json& compJson)
-{
-	if (compJson.contains("AnchoredPosition"))
-	{
-		const auto& positionJson = compJson["AnchoredPosition"];
-		SetAnchoredPosition({
-			positionJson.value("x", mAnchoredPosition.x),
-			positionJson.value("y", mAnchoredPosition.y)
-		});
-	}
-
-	if (compJson.contains("Size"))
-	{
-		const auto& sizeJson = compJson["Size"];
-		SetSize({
-			sizeJson.value("x", mSize.x),
-			sizeJson.value("y", mSize.y)
-		});
-	}
-
-	if (compJson.contains("Pivot"))
-	{
-		const auto& pivotJson = compJson["Pivot"];
-		SetPivot({
-			pivotJson.value("x", mPivot.x),
-			pivotJson.value("y", mPivot.y)
-		});
-	}
-}
-
-nlohmann::json RectTransform::SaveComponent()
-{
-	return
-	{
-		{ "AnchoredPosition", { { "x", mAnchoredPosition.x }, { "y", mAnchoredPosition.y } } },
-		{ "Size", { { "x", mSize.x }, { "y", mSize.y } } },
-		{ "Pivot", { { "x", mPivot.x }, { "y", mPivot.y } } }
-	};
 }

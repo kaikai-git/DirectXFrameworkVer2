@@ -62,7 +62,4 @@ public:
 	}
 
 	UIRect ResolveRect(float screenWidth, float screenHeight) const;
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };

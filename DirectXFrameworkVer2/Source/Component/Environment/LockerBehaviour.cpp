@@ -9,9 +9,20 @@
 #include "SoundManager.h"
 
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("OpenAngle", "Open Angle", mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("CloseAngle", "CloseAngle", mCloseDegree, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("OpenDuration", "Open Duration", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("CameraTransitionDuration", "Camera Transition Duration", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
+
 }
 
 void LockerBehaviour::Start()
@@ -325,11 +336,10 @@ void LockerBehaviour::SetPlayerControlEnabled(bool enabled)
 
 void LockerBehaviour::DebugComponent()
 {
+	Component::DebugComponent();
 	mFirstPersonCamObj.DebugGUI("Player Camera Object");
 	mLockerCamTObj.DebugGUI("Locker Camera Object");
 	//ImGui::Text("Camera UUID: %s", mLockerCamTObj.GetUUID().empty() ? "None" : mLockerCamTObj.GetUUID().c_str());
-
-	ImGui::DragFloat("Open Angle", &mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
 
 	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) &&
 		(mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE))
@@ -337,9 +347,6 @@ void LockerBehaviour::DebugComponent()
 		mCurrentDegree = mCloseDegree;
 		mTargetAngle = mCloseDegree;
 	}
-
-	ImGui::DragFloat("Open Duration", &mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
-	ImGui::DragFloat("Camera Transition Duration", &mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
 
 	const char* stateName = "Closed Outside";
 	switch (mLockerState)
@@ -363,31 +370,19 @@ void LockerBehaviour::DebugComponent()
 		OnInteracted();
 	}
 	ImGui::EndDisabled();
-
 }
 
 void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 {
-	mOpenLockerDegree = compJson.value("OpenAngle", mOpenLockerDegree);
-	mCloseDegree = compJson.value("CloseAngle", mCloseDegree);
-
-	mOpenLockerDuration = (std::max)(compJson.value("OpenDuration", mOpenLockerDuration), 0.01f);
-	mCameraTransitionDuration = (std::max)(compJson.value("CameraTransitionDuration", mCameraTransitionDuration), 0.01f);
+	Component::LoadComponent(compJson);
 	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
 	mFirstPersonCamObj.SetUUID(compJson.value("PlayerCamObj", ""));
-
 }
 
 nlohmann::json LockerBehaviour::SaveComponent()
 {
-	nlohmann::json compJson;
-	compJson["OpenAngle"] = mOpenLockerDegree;
-	compJson["CloseAngle"] = mCloseDegree;
-
-	compJson["OpenDuration"] = mOpenLockerDuration;
-	compJson["CameraTransitionDuration"] = mCameraTransitionDuration;
+	auto compJson = Component::SaveComponent();
 	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
 	compJson["PlayerCamObj"] = mFirstPersonCamObj.GetUUID();
-
 	return compJson;
 }

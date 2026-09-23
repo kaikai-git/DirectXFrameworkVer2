@@ -18,21 +18,16 @@ class FadeBehaviour :public Component
 	DECLARE_COMPONENT(FadeBehaviour)
 
 public :
-	FadeBehaviour(GameObject* owner, const int& updateOrder = 100) : Component(owner, updateOrder)
-	{
-	}
+	FadeBehaviour(GameObject* owner, const int& updateOrder = 100);
 	~FadeBehaviour() = default;
-	
+
 	void Start()override;
 
-	
+
 	void Update(float deltaTime) override;
-	void DebugComponent() override;
-	
-	void LoadComponent(const nlohmann::json& compJson) override;
-	
-	nlohmann::json SaveComponent() override;
-	
+
+
+
 	bool BeginFadeOut(std::function<void()> onCompleted, FadeType fadeType);
 
 	void SetFadeTime(float fadeTime);
@@ -49,4 +44,3 @@ private:
 
 
 };
-

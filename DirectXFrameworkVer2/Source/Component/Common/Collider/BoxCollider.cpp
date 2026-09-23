@@ -8,9 +8,18 @@
 #include <cmath>
 
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterVector3Property("Size", "Size", size, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", center, 0.1f);
+
 
 }
 
@@ -255,42 +264,12 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
  */
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
-	Collider::LoadComponent(compJson);
-
-    //コライダーサイズ
-    if (compJson.contains("Size"))
-    {
-        auto& sizeJson = compJson["Size"];
-        SetSize(
-            sizeJson.value("x", 1.0f),
-            sizeJson.value("y", 1.0f),
-            sizeJson.value("z", 1.0f));
-    }
-    //コライダーセンター
-    if (compJson.contains("Center"))
-    {
-        auto& centerJson = compJson["Center"];
-        center.x = centerJson.value("x", 0.0f);
-        center.y = centerJson.value("y", 0.0f);
-        center.z = centerJson.value("z", 0.0f);
-    }
-
+	Component::LoadComponent(compJson);
+	// 描画・衝突計算が参照する寸法を、従来と同じSetterで正にそろえる。
+	SetSize(size.x, size.y, size.z);
 }
 
 
-
-nlohmann::json BoxCollider::SaveComponent()
-{
-    nlohmann::json compJson = Collider::SaveComponent();
-
-    // コライダーのサイズ
-    compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
-
-    // コライダーのセンターオフセット
-    compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
-
-    return compJson;
-}
 
 /**
  * @brief メッシュへの再フィットとローカル形状の手動編集をInspectorで行う
@@ -298,37 +277,10 @@ nlohmann::json BoxCollider::SaveComponent()
 void BoxCollider::DebugComponent()
 {
 	Collider::DebugComponent();
-
-    //コライダーサイズの変更
-    {
-        float size[3] = { this->GetSize().x, this->GetSize().y, this->GetSize().z };
-
-        if (ImGui::DragFloat3("Size##", size, 0.1f))
-        {
-            this->SetSize(size[0], size[1], size[2]);
-
-        }
-    }
-   
-
-    //センター位置の変更
-    {
-        float center[3] = { this->GetCenter().x, this->GetCenter().y, this->GetCenter().z };
-
-        if (ImGui::DragFloat3("Center##", center, 0.1f))
-        {
-            this->SetCenter(center[0], center[1], center[2]);
-
-        }
-    }
-
-    std::string checkboxLabel = "Draw Collider##";
-    bool isDrawDebug = this->GetDrawCollider();
-    if (ImGui::Checkbox(checkboxLabel.c_str(), &isDrawDebug))
-    {
-        this->SetDrawCollider(isDrawDebug);
-    }
-
-    
+	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
+	auto editedSize = size;
+	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
+	{
+		SetSize(editedSize.x, editedSize.y, editedSize.z);
+	}
 }
-

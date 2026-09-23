@@ -41,8 +41,6 @@ public:
     void Update(float deltaTime) override;
     void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
-    void LoadComponent(const nlohmann::json& compJson) override;
-    nlohmann::json SaveComponent() override;
 
     void SetTarget(GameObject* target) { mTarget = target; }
     GameObject* GetTarget() const { return mTarget; }

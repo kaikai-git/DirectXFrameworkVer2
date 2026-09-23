@@ -21,8 +21,6 @@ public:
     void Start() override;
     void Update(float deltaTime) override;
     void DebugComponent() override;
-    nlohmann::json SaveComponent() override;
-    void LoadComponent(const nlohmann::json& compJson) override;
     void SetAcceptInput(bool acceptInput);
 
 private:

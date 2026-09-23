@@ -13,7 +13,5 @@ private:
 public:
 	HealingItem(GameObject* owner, const int& updateOrder = 20);
 	ItemUseResult Use(const ItemUseContext& context) override;
-	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };

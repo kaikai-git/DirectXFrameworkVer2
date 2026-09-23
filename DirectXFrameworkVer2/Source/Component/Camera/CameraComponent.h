@@ -18,10 +18,8 @@ public:
 	void Draw(Renderer* renderer)override;
 	void SetCamera(Renderer* renderere);
 
-	nlohmann::json SaveComponent() override;
 
 	const Matrix& GetViewMatrix() const { return m_ViewMatrix; }
 	const Matrix& GetProjectionMatrix() const { return m_ProjMatrix; }
 	//void LoadComponent(const nlohmann::json& compJson) override;
 };
-

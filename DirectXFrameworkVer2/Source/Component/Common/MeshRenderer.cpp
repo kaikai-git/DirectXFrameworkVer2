@@ -10,9 +10,23 @@
 #include "OutlineGeometry.h"
 #include <cmath>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ * @param modelFile 初期モデルキー
+ * @param texDirectory 初期テクスチャキー
+ */
 MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("DrawMesh", "Draw Input Geometry", mDrawMesh);
+	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
+	RegisterBoolProperty("OutlineEnabled", "Outline Enabled", mOutlineEnabled);
+	RegisterFloatProperty("OutlineWidth", "Outline Width (local units)", mOutlineWidth, 0.001f, 0.0f, 1.0f);
+	RegisterColor4Property("OutlineColor", "Outline Color", mOutlineColor, PropertyFlags::Default, true);
+
 
 	SetModel(modelFile, texDirectory);
 	
@@ -196,60 +210,41 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 }
 
+/**
+ * @brief 旧シーンの輪郭設定の既定値を維持し、アセット差し替えを既存経路で行う
+ * @param compJson 読込元のComponent設定
+ */
 void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
-    // 旧シーンに設定がない場合は、従来どおりアウトライン描画を無効にする。
-    mOutlineEnabled = compJson.value("OutlineEnabled", false);
-    SetOutlineWidth(compJson.value("OutlineWidth", 0.03f));
-    mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
-	mCastShadow = compJson.value("CastShadow", true);
-    if (compJson.contains("OutlineColor"))
-    {
-        const auto& color = compJson["OutlineColor"];
-        mOutlineColor = Color(color.value("r", 1.0f), color.value("g", 0.8f),
-            color.value("b", 0.0f), color.value("a", 1.0f));
-    }
+	// 旧シーンで省略されていた輪郭・影の初期値を維持する。
+	mOutlineEnabled = false;
+	mOutlineWidth = 0.03f;
+	mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
+	mCastShadow = true;
+	Component::LoadComponent(compJson);
+	SetOutlineWidth(mOutlineWidth);
 	if (compJson.contains("ModelPass"))
 	{
 		currentModelKey = compJson["ModelPass"];
-		currentTexKey = compJson["TexPass"];
-		mDrawMesh = compJson.value("DrawMesh", true);
-
-		SetModel(currentModelKey,currentTexKey);								//スプライトをセット
+		currentTexKey = compJson.value("TexPass", currentTexKey);
+		SetModel(currentModelKey, currentTexKey);
 	}
 }
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
-	nlohmann::json compJson;
-	compJson["DrawMesh"] = mDrawMesh;
-	compJson["CastShadow"] = mCastShadow;
-    compJson["OutlineEnabled"] = mOutlineEnabled;
-    compJson["OutlineWidth"] = mOutlineWidth;
-    compJson["OutlineColor"] = {
-        { "r", mOutlineColor.x }, { "g", mOutlineColor.y },
-        { "b", mOutlineColor.z }, { "a", mOutlineColor.w }
-    };
-
+	auto compJson = Component::SaveComponent();
 	compJson["ModelPass"] = currentModelKey;
 	compJson["TexPass"] = currentTexKey;
-
 	return compJson;
 }
 
 void MeshRenderer::DebugComponent()
 {
-	ImGui::Checkbox(
-		"Draw Input Geometry",
-		&mDrawMesh);
-	ImGui::Checkbox("Cast Shadow", &mCastShadow);
-    ImGui::Checkbox("Outline Enabled", &mOutlineEnabled);
-    if (ImGui::DragFloat("Outline Width (local units)", &mOutlineWidth, 0.001f, 0.0f, 1.0f))
-    {
-        SetOutlineWidth(mOutlineWidth);
-    }
-    ImGui::ColorEdit4("Outline Color", &mOutlineColor.x);
-
+	const float previousOutlineWidth = mOutlineWidth;
+	Component::DebugComponent();
+	// 無限値などの防御処理も通常のSetterと同じ経路へそろえる。
+	if (previousOutlineWidth != mOutlineWidth) SetOutlineWidth(mOutlineWidth);
 	// モデル選択
 	std::string selectedModelKey = currentModelKey;
 	if (AssetSelectorGUI::Draw(

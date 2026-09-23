@@ -10,9 +10,19 @@
 
 using namespace DirectX::SimpleMath;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
     : Collider(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("Radius", "Radius", radius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("Height", "Height", height, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", center, 0.1f);
+
 }
 
 void CapsuleCollider::Start()
@@ -185,9 +195,6 @@ void CapsuleCollider::DebugComponent()
     float editedHeight = height;
     if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
     if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
-
-    ImGui::DragFloat3("Center", &center.x, 0.1f);
-    ImGui::Checkbox("Draw Collider", &isDrawDebug);
 }
 
 /**
@@ -196,32 +203,10 @@ void CapsuleCollider::DebugComponent()
  */
 void CapsuleCollider::LoadComponent(const nlohmann::json& compJson)
 {
-    Collider::LoadComponent(compJson);
-
-    // 半径と高さはsetterで読み込むことで、JSONの値が不正でも有効なカプセル寸法に補正する。
-    SetRadius(compJson.value("Radius", radius));
-    SetHeight(compJson.value("Height", height));
-
-    if (compJson.contains("Center"))
-    {
-        const auto& value = compJson["Center"];
-        SetCenter(value.value("x", 0.0f), value.value("y", 0.0f), value.value("z", 0.0f));
-    }
-
-    // 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
-    runtimeHeight = -1.0f;
-}
-
-/**
- * @brief カプセルの設定をJSONへ保存する
- * @return コンポーネント設定
- */
-nlohmann::json CapsuleCollider::SaveComponent()
-{
-    // Collider共通の設定を引き継いだうえで、カプセル固有の形状と表示設定を保存する。
-    auto result = Collider::SaveComponent();
-    result["Radius"] = radius;
-    result["Height"] = height;
-    result["Center"] = {{"x", center.x}, {"y", center.y}, {"z", center.z}};
-    return result;
+	Component::LoadComponent(compJson);
+	// 半径と高さはSetterを通し、球より低いカプセルを作らない。
+	SetRadius(radius);
+	SetHeight(height);
+	// 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
+	runtimeHeight = -1.0f;
 }

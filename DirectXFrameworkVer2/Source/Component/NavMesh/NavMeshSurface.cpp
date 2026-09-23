@@ -13,6 +13,24 @@
 NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
     : Component(owner, updateOrder)
 {
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("DrawInputGeometry", "Draw Input Geometry", mDrawInputGeometry);
+	RegisterBoolProperty("DrawNavMesh", "Draw NavMesh", mDrawNavMesh);
+	RegisterStringProperty("NavMeshFilePath", "NavMeshFilePath", mNavMeshFilePath, PropertyFlags::Serialize);
+	RegisterFloatProperty("CellSize", "CellSize", mBuildSettings.cellSize, .01f, .01f, 2.0f);
+	RegisterFloatProperty("CellHeight", "CellHeight", mBuildSettings.cellHeight, .01f, .01f, 2.0f);
+	RegisterFloatProperty("AgentHeight", "AgentHeight", mBuildSettings.agentHeight, .1f, 0.0f, 10.0f);
+	RegisterFloatProperty("AgentRadius", "AgentRadius", mBuildSettings.agentRadius, .05f, 0.0f, 5.0f);
+	RegisterFloatProperty("AgentMaxClimb", "AgentMaxClimb", mBuildSettings.agentMaxClimb, .05f, 0.0f, 5.0f);
+	RegisterFloatProperty("AgentMaxSlope", "AgentMaxSlope", mBuildSettings.agentMaxSlope, 1.0f, 0.0f, 89.0f);
+	RegisterFloatProperty("RegionMinSize", "RegionMinSize", mBuildSettings.regionMinSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("RegionMergeSize", "RegionMergeSize", mBuildSettings.regionMergeSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("EdgeMaxLength", "EdgeMaxLength", mBuildSettings.edgeMaxLength, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("EdgeMaxError", "EdgeMaxError", mBuildSettings.edgeMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("DetailSampleDistance", "DetailSampleDistance", mBuildSettings.detailSampleDistance, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("DetailSampleMaxError", "DetailSampleMaxError", mBuildSettings.detailSampleMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterIntProperty("VerticesPerPolygon", "VerticesPerPolygon", mBuildSettings.verticesPerPolygon, 1.0f, 0, 0, PropertyFlags::Serialize);
+
   
 }
 
@@ -381,152 +399,14 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
 
 
 /**
- * @brief JSONからNavMesh生成設定とデバッグ表示設定を読み込む
- */
-void NavMeshSurface::LoadComponent(const nlohmann::json& compJson)
-{
-    // 入力形状と完成NavMeshの表示状態を復元する。
-    mDrawInputGeometry = compJson.value("DrawInputGeometry", mDrawInputGeometry);
-    mDrawNavMesh = compJson.value("DrawNavMesh",mDrawNavMesh);
-    mNavMeshFilePath =  compJson.value("NavMeshFilePath",mNavMeshFilePath);
-
-    // Recast設定値を読み込む。キーがない場合は現在の初期値を維持する。
-    mBuildSettings.cellSize =
-        compJson.value("CellSize", mBuildSettings.cellSize);
-    mBuildSettings.cellHeight =
-        compJson.value("CellHeight", mBuildSettings.cellHeight);
-    mBuildSettings.agentHeight =
-        compJson.value("AgentHeight", mBuildSettings.agentHeight);
-    mBuildSettings.agentRadius =
-        compJson.value("AgentRadius", mBuildSettings.agentRadius);
-    mBuildSettings.agentMaxClimb =
-        compJson.value("AgentMaxClimb", mBuildSettings.agentMaxClimb);
-    mBuildSettings.agentMaxSlope =
-        compJson.value("AgentMaxSlope", mBuildSettings.agentMaxSlope);
-    mBuildSettings.regionMinSize =
-        compJson.value("RegionMinSize", mBuildSettings.regionMinSize);
-    mBuildSettings.regionMergeSize =
-        compJson.value("RegionMergeSize", mBuildSettings.regionMergeSize);
-    mBuildSettings.edgeMaxLength =
-        compJson.value("EdgeMaxLength", mBuildSettings.edgeMaxLength);
-    mBuildSettings.edgeMaxError =
-        compJson.value("EdgeMaxError", mBuildSettings.edgeMaxError);
-    mBuildSettings.verticesPerPolygon =
-        compJson.value("VerticesPerPolygon", mBuildSettings.verticesPerPolygon);
-    mBuildSettings.detailSampleDistance =
-        compJson.value("DetailSampleDistance", mBuildSettings.detailSampleDistance);
-    mBuildSettings.detailSampleMaxError =
-        compJson.value("DetailSampleMaxError", mBuildSettings.detailSampleMaxError);
-}
-
-/**
- * @brief NavMesh生成設定とデバッグ表示設定をJSONへ保存する
- */
-nlohmann::json NavMeshSurface::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["DrawInputGeometry"] = mDrawInputGeometry;
-    compJson["DrawNavMesh"] = mDrawNavMesh;
-    compJson["NavMeshFilePath"] = mNavMeshFilePath;
-
-    compJson["CellSize"] = mBuildSettings.cellSize;
-    compJson["CellHeight"] = mBuildSettings.cellHeight;
-    compJson["AgentHeight"] = mBuildSettings.agentHeight;
-    compJson["AgentRadius"] = mBuildSettings.agentRadius;
-    compJson["AgentMaxClimb"] = mBuildSettings.agentMaxClimb;
-    compJson["AgentMaxSlope"] = mBuildSettings.agentMaxSlope;
-    compJson["RegionMinSize"] = mBuildSettings.regionMinSize;
-    compJson["RegionMergeSize"] = mBuildSettings.regionMergeSize;
-    compJson["EdgeMaxLength"] = mBuildSettings.edgeMaxLength;
-    compJson["EdgeMaxError"] = mBuildSettings.edgeMaxError;
-    compJson["VerticesPerPolygon"] = mBuildSettings.verticesPerPolygon;
-    compJson["DetailSampleDistance"] = mBuildSettings.detailSampleDistance;
-    compJson["DetailSampleMaxError"] = mBuildSettings.detailSampleMaxError;
-
-    return compJson;
-}
-
-/**
  * @brief InspectorへNavMeshの表示切替・ビルド操作・生成設定を表示する
  */
 void NavMeshSurface::DebugComponent()
 {
-    // 入力形状の表示
-    ImGui::Checkbox("Draw Input Geometry", &mDrawInputGeometry);
-
-    //完成NavMeshの表示
-    ImGui::Checkbox("Draw NavMesh",&mDrawNavMesh);
-
- /*  
-    if (ImGui::Button("Save NavMesh"))
-    {
-        const bool result = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);
-        CreateNavMeshDebugMesh();
-
-        std::cout << "Save NavMesh: " << std::boolalpha << result<< std::endl;
-    }*/
-
-   /* if (ImGui::Button("Load NavMesh"))
-    {
-        const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
-        CreateNavMeshDebugMesh();
-
-        std::cout
-            << "Load NavMesh: "
-            << std::boolalpha
-            << result
-            << std::endl;
-    }*/
-
-    // 現在のInspector設定でNavMeshを再生成する。
-    if (ImGui::Button("Build NavMesh"))
-    {
-        Build();
-    }
-
-    ImGui::SeparatorText("Agent Settings");
-
-    ImGui::DragFloat(
-        "AgentHeight",
-        &mBuildSettings.agentHeight,
-        0.1f,
-        0.1f,
-        10.0f);
-
-    ImGui::DragFloat(
-        "AgentRadius",
-        &mBuildSettings.agentRadius,
-        0.05f,
-        0.0f,
-        5.0f);
-
-    ImGui::DragFloat(
-        "AgentMaxClimb",
-        &mBuildSettings.agentMaxClimb,
-        0.05f,
-        0.0f,
-        5.0f);
-
-    ImGui::DragFloat(
-        "Agent Max Slope",
-        &mBuildSettings.agentMaxSlope,
-        1.0f,
-        0.0f,
-        89.0f);
-
-    ImGui::SeparatorText("Voxel Settings");
-
-    ImGui::DragFloat(
-        "Cell Size",
-        &mBuildSettings.cellSize,
-        0.01f,
-        0.01f,
-        2.0f);
-
-    ImGui::DragFloat(
-        "Cell Height",
-        &mBuildSettings.cellHeight,
-        0.01f,
-        0.01f,
-        2.0f);
+	Component::DebugComponent();
+	// 設定の編集だけではGPUリソースや経路を破棄せず、明示操作で再生成する。
+	if (ImGui::Button("Build NavMesh"))
+	{
+		Build();
+	}
 }
