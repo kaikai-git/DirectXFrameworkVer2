@@ -5,7 +5,7 @@
 #include "SceneManager.h"
 #include "InputAction.h"
 #include "IInteracted.h"
-
+#include "IHoldInteracted.h"
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -43,21 +43,48 @@ void PlayerDetector::OnInteract()
 	GameObject* detectedObject = FindInteractableObject();
 	mCanInteract = detectedObject != nullptr;
 
-	if (!InputAction::Triggered(INTERACT))return;
 
 	if (!detectedObject)
 	{
 		return;
 	}
 
-	std::cout << detectedObject->GetName() << std::endl;
-
-	//検出したオブジェクトに付いているすべての調査可能コンポーネントへ通知する
 	for (const auto& component : detectedObject->components)
 	{
-		if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
+		// 単発操作
+		if (InputAction::Triggered(INTERACT))
 		{
-			interactable->OnInteracted(mOwner);
+			if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
+			{
+				interactable->OnInteracted(mOwner);
+			}
+		}
+
+		// 長押し開始
+		if (InputAction::Triggered(INTERACT))
+		{
+			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			{
+				holdInteractable->OnInteractStart(mOwner);
+			}
+		}
+
+		// 長押し中
+		if (InputAction::Pressed(INTERACT))
+		{
+			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			{
+				holdInteractable->OnInteracting(mOwner);
+			}
+		}
+
+		// 長押し終了
+		if (InputAction::Released(INTERACT))
+		{
+			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			{
+				holdInteractable->OnInteractEnd(mOwner);
+			}
 		}
 	}
 }
@@ -94,7 +121,7 @@ GameObject* PlayerDetector::FindInteractableObject() const
 	//レイヤー設定だけでなく、実際にインタラクト処理を持つ対象か確認する
 	for (const auto& component : hit.hitObject->components)
 	{
-		if (dynamic_cast<IInteracted*>(component.get()))
+		if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()))
 		{
 			return hit.hitObject;
 		}

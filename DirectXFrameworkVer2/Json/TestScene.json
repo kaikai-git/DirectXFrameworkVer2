@@ -40,8 +40,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.9035223722457886,
-                        "x": 0.4285409450531006,
+                        "w": 0.9035224318504333,
+                        "x": 0.42854082584381104,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -55.767234802246094,
-                        "y": 17.926326751708984,
-                        "z": 57.56775665283203
+                        "x": -124.08505249023438,
+                        "y": 17.641935348510742,
+                        "z": 92.5951919555664
                     },
                     "Rotation": {
-                        "w": 0.9527894258499146,
-                        "x": 0.1903858184814453,
-                        "y": -0.23194316029548645,
-                        "z": 0.046346746385097504
+                        "w": 0.7413396835327148,
+                        "x": 0.17456239461898804,
+                        "y": 0.6307793855667114,
+                        "z": -0.14852888882160187
                     },
                     "Scale": {
                         "x": 2.0,
@@ -237,15 +237,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -99.07577514648438,
+                        "x": -114.81056213378906,
                         "y": 1.649999976158142,
-                        "z": 100.40711212158203
+                        "z": 84.82241821289063
                     },
                     "Rotation": {
-                        "w": -0.7361584305763245,
+                        "w": 0.9946674108505249,
                         "x": 0.0,
-                        "y": 0.6768092513084412,
-                        "z": -0.0
+                        "y": -0.10313455015420914,
+                        "z": 0.0
                     },
                     "Scale": {
                         "x": 1.0,
@@ -1404,7 +1404,7 @@
             "Uuid": "8c5d29d5-e3912a06-ead8ed17-f42d1093"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Color": [
@@ -1591,6 +1591,73 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "ModelPass": "GIMMICK_Door_KitchenNorth",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GIMMICK_Door_KitchenNorth",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -98.0,
+                        "y": -0.289000004529953,
+                        "z": 91.0999984741211
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.125,
+                        "z": -0.5897434949874878
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.06499999761581421,
+                        "y": 2.25,
+                        "z": 1.1794869899749756
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "HingeObject": "f16fc385-3377462c-2eb49a43-ee263987",
+                    "Type": "DoorBehaviour"
+                }
+            ],
+            "Layer": 4,
+            "Name": "Door",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "fcc2f3ee-2f94c6ca-83599078-fcc53e74"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
                     "ModelPass": "Default",
                     "OutlineColor": {
                         "a": 1.0,
@@ -1605,50 +1672,31 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "fcc2f3ee-2f94c6ca-83599078-fcc53e74",
                     "Position": {
-                        "x": -98.0,
-                        "y": 12.111351013183594,
-                        "z": 91.0999984741211
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
                     },
                     "Rotation": {
                         "w": 1.0,
                         "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
+                        "y": 0.0,
+                        "z": -0.0
                     },
                     "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
                     },
                     "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 2.0,
-                        "y": 2.0,
-                        "z": 2.0
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Type": "DoorBehaviour"
                 }
             ],
-            "Layer": 4,
-            "Name": "Door",
+            "Layer": 1,
+            "Name": "DoorHinge",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "fcc2f3ee-2f94c6ca-83599078-fcc53e74"
+            "Uuid": "f16fc385-3377462c-2eb49a43-ee263987"
         }
     ]
 }

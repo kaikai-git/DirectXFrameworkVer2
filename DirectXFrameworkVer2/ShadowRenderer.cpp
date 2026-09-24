@@ -364,7 +364,7 @@ void ShadowRenderer::DebugWindow()
 
 	ImGui::Text("Current: %u x %u", mResolution, mResolution);
 
-	ImGui::Image(GetShadowMapSRV(),ImVec2(256, 256));
+	//ImGui::Image(GetShadowMapSRV(),ImVec2(256, 256));
 	ImGui::End();
 }
 
