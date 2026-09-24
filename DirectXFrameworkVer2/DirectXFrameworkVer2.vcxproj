@@ -164,6 +164,7 @@
     <ClCompile Include="Source\Component\UI\InteractionCursor.cpp" />
     <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="PlayerDetector.cpp" />
+    <ClCompile Include="DoorBehaviour.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\AlertState.cpp" />
@@ -290,7 +291,9 @@
     <ClInclude Include="ColorGrading.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="GameObjectReference.h" />
+    <ClInclude Include="IHoldInteracted.h" />
     <ClInclude Include="IInteracted.h" />
+    <ClInclude Include="DoorBehaviour.h" />
     <ClInclude Include="RenderPipeline.h" />
     <ClInclude Include="ShadowRenderer.h" />
     <ClInclude Include="Source\Component\Item\BottleItem.h" />

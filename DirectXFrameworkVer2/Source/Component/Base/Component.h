@@ -40,6 +40,18 @@ protected:
 		mProperties.RegisterString(std::move(key), std::move(label), value, flags);
 	}
 
+	/**
+	 * @brief 所有するGameObject参照をInspector表示とUUID保存の対象にする
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param reference このComponentが所有する参照
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 */
+	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterGameObjectProperty(std::move(key), std::move(label), reference, flags);
+	}
+
 	void RegisterVector3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float speed = 0.01f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
 	{
 		mProperties.RegisterVector3(std::move(key), std::move(label), value, speed, minimum, maximum, flags);

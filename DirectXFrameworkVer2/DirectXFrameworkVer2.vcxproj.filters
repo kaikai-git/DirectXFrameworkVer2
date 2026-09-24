@@ -496,6 +496,9 @@
     <ClCompile Include="PlayerDetector.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
+    <ClCompile Include="DoorBehaviour.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="Source\AI\AlertState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
@@ -975,6 +978,9 @@
     </ClInclude>
     <ClInclude Include="PlayerDetector.h">
       <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="DoorBehaviour.h">
+      <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\AlertState.h">
       <Filter>AI</Filter>

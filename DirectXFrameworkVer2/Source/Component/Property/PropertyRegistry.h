@@ -10,6 +10,8 @@
 #include <imgui.h>
 #include <SimpleMath.h>
 
+class GameObjectReference;
+
 /**
  * @brief Componentが所有する設定値の登録・Inspector表示・JSON入出力をまとめる
  * @details 登録した値は所有せず参照するため、参照先メンバを所有するComponent内でのみ使用する。
@@ -80,6 +82,15 @@ public:
 	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
 	 */
 	void RegisterString(std::string key, std::string label, std::string& value, PropertyFlags flags = PropertyFlags::Default);
+
+	/**
+	 * @brief GameObject参照のInspector表示とUUIDのJSON入出力を登録する
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param reference Componentが所有する参照への参照
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 */
+	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default);
 
 	/**
 	 * @brief Vector3設定をInspectorとJSONで共通に扱うPropertyとして登録する

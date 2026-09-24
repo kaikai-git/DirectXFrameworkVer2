@@ -15,11 +15,24 @@ namespace
 {
 	SCENE_NAME gameScene = SCENE_NAME::TEST;	//スタートボタンの押下後に遷移するシーン
 }
+/**
+ * @brief タイトル画面の参照先をInspectorとシーン保存の共通Propertyへ登録する
+ * @param owner このComponentを所有するGameObject
+ * @param updateOrder 更新順序
+ */
 TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	RegisterGameObjectProperty("StartButtonObject", "Start Button Object", mStartButtonObject);
+	RegisterGameObjectProperty("ExitButtonObject", "Exit Button Object", mExitButtonObject);
+	RegisterGameObjectProperty("FadeOverlayObject", "Fade Overlay Object", mFadeOverlayObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
+
 }
 
+/**
+ * @brief 登録済みUUIDを実際のUI部品へ解決し、存在するボタンだけに操作を設定する
+ */
 void TitleMenuController::Start()
 {
 	//タイトル画面ではUI操作用の入力割り当てを使用する
@@ -81,19 +94,20 @@ void TitleMenuController::Start()
 	
 
 	// シーンデータの参照切れがあっても、タイトルの起動時にヌル参照で停止しないよう確認する。
-
-	mStartButton->AddOnClickListener([this]
-		{
-			BeginStartTransition();
-		});
-	
-
-	
-	mExitButton->AddOnClickListener([]
-		{
-			PostQuitMessage(0);
-		});
-	
+	if (mStartButton)
+	{
+		mStartButton->AddOnClickListener([this]
+			{
+				BeginStartTransition();
+			});
+	}
+	if (mExitButton)
+	{
+		mExitButton->AddOnClickListener([]
+			{
+				PostQuitMessage(0);
+			});
+	}
 
 	//タイトル表示時は「初めから」を最初の選択項目にする
 	SelectButton(0);
@@ -241,31 +255,4 @@ void TitleMenuController::UpdateButtonSelection()
 	}
 
 	mPreviousVerticalInput = verticalInput;
-}
-
-void TitleMenuController::DebugComponent()
-{
-	mStartButtonObject.DebugGUI("Start Button Object");
-	mExitButtonObject.DebugGUI("Exit Button Object");
-	mFadeOverlayObject.DebugGUI("Fade Overlay Object");
-	mSelectionArrowObject.DebugGUI("Selection Arrow Object");
-}
-
-void TitleMenuController::LoadComponent(const nlohmann::json& compJson)
-{
-	mStartButtonObject.SetUUID(compJson.value("StartButtonObject", ""));
-	mExitButtonObject.SetUUID(compJson.value("ExitButtonObject", ""));
-	mFadeOverlayObject.SetUUID(compJson.value("FadeOverlayObject", ""));
-	mSelectionArrowObject.SetUUID(compJson.value("SelectionArrowObject", ""));
-}
-
-nlohmann::json TitleMenuController::SaveComponent()
-{
-	return
-	{
-		{ "StartButtonObject", mStartButtonObject.GetUUID() },
-		{ "ExitButtonObject", mExitButtonObject.GetUUID() },
-		{ "FadeOverlayObject", mFadeOverlayObject.GetUUID() },
-		{ "SelectionArrowObject", mSelectionArrowObject.GetUUID() }
-	};
 }

@@ -1,4 +1,5 @@
 ﻿#include "PropertyRegistry.h"
+#include "GameObjectReference.h"
 #include <cstring>
 
 namespace
@@ -513,6 +514,40 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 		json[key] = saveAsObject
 			? nlohmann::json{ {"r", valuePointer->x}, {"g", valuePointer->y}, {"b", valuePointer->z}, {"a", valuePointer->w} }
 			: nlohmann::json{ valuePointer->x, valuePointer->y, valuePointer->z, valuePointer->w };
+	};
+	mProperties.emplace_back(std::move(property));
+}
+/**
+ * @brief 参照先の解決は行わず、Component所有の参照をUUIDとして入出力する
+ * @param key JSONに使用するキー
+ * @param label Inspectorに表示する名前
+ * @param reference Componentが所有する参照
+ * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ */
+void PropertyRegistry::RegisterGameObjectProperty(
+	std::string key,
+	std::string label,
+	GameObjectReference& reference,
+	PropertyFlags flags)
+{
+	GameObjectReference* referencePointer = &reference;
+	ComponentProperty property;
+	property.flags = flags;
+	property.drawDebug = [referencePointer, label]
+	{
+		referencePointer->DebugGUI(label.c_str());
+	};
+	property.load = [referencePointer, key](const nlohmann::json& json)
+	{
+		// 不正な型では既存のUUIDを壊さず、参照先の解決はComponent側に任せる。
+		if (json.contains(key) && json[key].is_string())
+		{
+			referencePointer->SetUUID(json[key].get<std::string>());
+		}
+	};
+	property.save = [referencePointer, key](nlohmann::json& json)
+	{
+		json[key] = referencePointer->GetUUID();
 	};
 	mProperties.emplace_back(std::move(property));
 }

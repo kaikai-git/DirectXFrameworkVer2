@@ -18,6 +18,7 @@ private:
 	GameObjectReference mExitButtonObject;	//「ゲームを終了」ボタンを持つGameObject
 	GameObjectReference mFadeOverlayObject;	//フェード表示を持つGameObject
 	GameObjectReference mSelectionArrowObject;	//選択中の項目を示すImageオブジェクト
+
 	Button* mStartButton = nullptr;			//「初めから」ボタン
 	Button* mExitButton = nullptr;			//「ゲームを終了」ボタン
 	RectTransform* mStartButtonRect = nullptr;
@@ -47,7 +48,4 @@ public:
 	 * @param renderer 矢印を表示するUIの描画先
 	 */
 	void DrawUI(Renderer* renderer) override;
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };
