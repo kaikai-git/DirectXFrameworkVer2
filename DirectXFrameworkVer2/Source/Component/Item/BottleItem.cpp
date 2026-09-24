@@ -281,9 +281,10 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	DirectX::SimpleMath::Vector3 throwDirection = initialVelocity;
 	throwDirection.Normalize();
 
-	// 上方向との外積で瓶の上側を進行方向へ倒す主軸を作り、毎フレーム軸が流れないよう投擲時に固定する。
-	DirectX::SimpleMath::Vector3 mainSpinAxis =
-		DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
+	//前方へ回転するような軸を作成
+	DirectX::SimpleMath::Vector3 mainSpinAxis = DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
+
+	//真上に投げてUp × throwDirection = (0, 0, 0)となった時のために一応例外処理
 	if (mainSpinAxis.LengthSquared() <= 0.000001f)
 	{
 		mainSpinAxis = DirectX::SimpleMath::Vector3::UnitX;
@@ -293,19 +294,11 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 		mainSpinAxis.Normalize();
 	}
 
-	// NavMesh側の乱数生成と同じ標準ライブラリ方式を使い、投擲ごとに一度だけ副回転を変化させる。
-	static thread_local std::mt19937 randomGenerator(std::random_device{}());
-	std::uniform_real_distribution<float> twistRatioDistribution(0.05f, 0.20f);
-	std::bernoulli_distribution reverseTwistDistribution(0.5f);
-	float twistRatio = twistRatioDistribution(randomGenerator);
-	if (reverseTwistDistribution(randomGenerator))
-	{
-		twistRatio = -twistRatio;
-	}
-
-	// 主回転はInspector値、副回転は進行方向まわりへ主回転の5～20%だけ足し、手投げの小さな捻りを表す。
+	// 主回転はInspector値、副回転は進行方向まわりへ主回転の5～20%だけ足し、手投げの小さな捻りを表現
 	const float mainAngularSpeed = DirectX::XMConvertToRadians(mThrowRotateSpeed);
-	const float twistAngularSpeed = mainAngularSpeed * twistRatio;
+	constexpr float TwistRatio = 0.3f;								//主回転の30%だけ副回転を加える
+	const float twistAngularSpeed = mainAngularSpeed * TwistRatio;
+
 	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
 	mFlightRotation = transform->GetWorldRotation();
 
