@@ -8,6 +8,7 @@
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	//todo プロパティの恩恵を受けれていないため、ゲッターセッターを引数として渡せる用にした方がいい？
 	RegisterCustomProperty(
 		PropertyFlags::Debug,
 		[this]
@@ -50,40 +51,11 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 			ImGui::Separator();
 		});
 
-	RegisterCustomProperty(
-		PropertyFlags::Default,
-		[this]
-		{
-			// PropertyRegistryの編集値を一時保持し、変更時はSetter経由でTransformへ反映する。
-			Vector3 editedPosition = localPosition;
-			if (ImGui::DragFloat3("Position", &editedPosition.x, 0.1f))
-			{
-				SetLocalPosition(editedPosition);
-			}
-			ImGui::Separator();
-		},
-		[this](const nlohmann::json& compJson)
-		{
-			if (!compJson.contains("Position") || !compJson["Position"].is_object())
-			{
-				return;
-			}
-
-			const auto& positionJson = compJson["Position"];
-			SetLocalPosition(
-				positionJson.value("x", 0.0f),
-				positionJson.value("y", 0.0f),
-				positionJson.value("z", 0.0f));
-		},
-		[this](nlohmann::json& compJson)
-		{
-			compJson["Position"] =
-			{
-				{"x", localPosition.x},
-				{"y", localPosition.y},
-				{"z", localPosition.z}
-			};
-		});
+	RegisterVector3Property(
+		"Position",
+		"Position",
+		localPosition,
+		0.1f);
 
 	RegisterCustomProperty(
 		PropertyFlags::Default,
@@ -125,56 +97,17 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 			};
 		});
 
-	RegisterCustomProperty(
-		PropertyFlags::Default,
-		[this]
-		{
-			// Positionと同様、一時値をSetterへ渡してTransformの更新経路をそろえる。
-			Vector3 editedScale = localScale;
-			if (ImGui::DragFloat3("Scale", &editedScale.x, 0.1f))
-			{
-				SetLocalScale(editedScale);
-			}
-		},
-		[this](const nlohmann::json& compJson)
-		{
-			if (!compJson.contains("Scale") || !compJson["Scale"].is_object())
-			{
-				return;
-			}
+	RegisterVector3Property(
+		"Scale",
+		"Scale",
+		localScale,
+		0.1f);
 
-			const auto& scaleJson = compJson["Scale"];
-			SetLocalScale(
-				scaleJson.value("x", 1.0f),
-				scaleJson.value("y", 1.0f),
-				scaleJson.value("z", 1.0f));
-		},
-		[this](nlohmann::json& compJson)
-		{
-			compJson["Scale"] =
-			{
-				{"x", localScale.x},
-				{"y", localScale.y},
-				{"z", localScale.z}
-			};
-		});
-
-	RegisterCustomProperty(
-		PropertyFlags::Serialize,
-		{},
-		[this](const nlohmann::json& compJson)
-		{
-			// ParentUUIDはStart時のResolveParentまで保持し、ロード中に親ポインタは変更しない。
-			if (compJson.contains("ParentUUID") && compJson["ParentUUID"].is_string())
-			{
-				parentUUID = compJson["ParentUUID"].get<std::string>();
-			}
-		},
-		[this](nlohmann::json& compJson)
-		{
-			// 保存時点の親ポインタを正とし、親がなければ従来どおり空文字を保存する。
-			compJson["ParentUUID"] = parent ? parent->GetOwner()->GetUUID() : NONE_PARENT_ID;
-		});
+	RegisterStringProperty(
+		"ParentUUID",
+		"",
+		parentUUID,
+		PropertyFlags::Serialize);
 }
 
 
@@ -399,9 +332,6 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 		SetLocalRotation(localRotation);
 		return;
 	}
-
-
-	
 
 	//新しい親をセット
 	parent = _parent;
