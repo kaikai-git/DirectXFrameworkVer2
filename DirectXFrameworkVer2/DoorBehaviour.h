@@ -12,6 +12,7 @@ class DoorBehaviour : public Component, public IHoldInteracted
 public:
 	DoorBehaviour(GameObject* owner, const int& updateOrder = 100);
 	void Start()override;
+	void Update(float deltaTime)override;
 
 	void OnInteractStart(GameObject* interactor)override;
 	void OnInteracting(GameObject* interactor)override;
@@ -24,6 +25,7 @@ private:
 
 	float currentOpenAngle = 0.0f;
 	float mGrabStartOpenAngle = 0.0f;
+	float mAngularVelocity = 0.0f;	//現在の角速度
 
 	DirectX::SimpleMath::Vector3 mGrabStartDirection = DirectX::SimpleMath::Vector3::Zero;
 

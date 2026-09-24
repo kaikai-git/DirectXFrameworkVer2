@@ -12,6 +12,53 @@ void DoorBehaviour::Start()
 	mTransform = mOwner->GetComponent<Transform>();
 }
 
+void DoorBehaviour::Update(float deltaTime)
+{
+	//if (mIsInteracting)
+	//{
+	//	// 操作中にどれくらい回転したかから角速度を求める
+	//	mAngularVelocity = (currentOpenAngle - mPreviousOpenAngle) / deltaTime;
+	//	mPreviousOpenAngle = currentOpenAngle;
+	//	return;
+	//}
+
+	//// 離した後、角速度が残っていれば慣性で回す
+	//if (std::fabs(mAngularVelocity) <= 0.01f)
+	//{
+	//	mAngularVelocity = 0.0f;
+	//	return;
+	//}
+
+	//currentOpenAngle += mAngularVelocity * deltaTime;
+
+	//// 摩擦によって徐々に減速
+	//if (mAngularVelocity > 0.0f)
+	//{
+	//	mAngularVelocity -= mAngularDamping * deltaTime;
+
+	//	if (mAngularVelocity < 0.0f)
+	//	{
+	//		mAngularVelocity = 0.0f;
+	//	}
+	//}
+	//else
+	//{
+	//	mAngularVelocity += mAngularDamping * deltaTime;
+
+	//	if (mAngularVelocity > 0.0f)
+	//	{
+	//		mAngularVelocity = 0.0f;
+	//	}
+	//}
+
+	//// 開閉範囲を超えないようにする
+	//const float clampedAngle = std::clamp(currentOpenAngle,0.0f,MAX_OPEN_ANGLE);
+
+
+
+
+}
+
 
 void DoorBehaviour::OnInteractStart(GameObject* interactor)
 {
@@ -36,7 +83,7 @@ void DoorBehaviour::OnInteractStart(GameObject* interactor)
 
 void DoorBehaviour::OnInteracting(GameObject* interactor)
 {
-	Vector3 hingePosition = mTransform->GetWorldPosition();
+	Vector3 hingePosition = mHingeObject.Get()->GetComponent<Transform>()->GetWorldPosition();
 
 	currentOpenAngle = std::clamp(currentOpenAngle, 0.0f, MAX_OPEN_ANGLE);
 

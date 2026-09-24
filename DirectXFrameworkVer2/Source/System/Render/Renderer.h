@@ -48,15 +48,15 @@ class Renderer
 
 private:
 	std::unique_ptr<PostProcess> mPostProcess;
-	uint32_t width;
-	uint32_t height;
+	uint32_t width = 0;
+	uint32_t height = 0;
 
 	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* m_pDevice;					//デバイス リソース作成に必要
 	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 
-	IDXGISwapChain* m_pSwapChain;					//スワップチェイン	描画した画像を実際の画面に反映させる
-	ID3D11DepthStencilView* m_pDepthStencilView;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
+	IDXGISwapChain* m_pSwapChain = nullptr;					//スワップチェイン	描画した画像を実際の画面に反映させる
+	ID3D11DepthStencilView* m_pDepthStencilView = nullptr;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
 
 
 	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
@@ -112,6 +112,12 @@ public:
 	void BeginScenePass();		
 	void DrawEnd();
 
+	/**
+	 * @brief クライアント寸法に合わせてSwapChainと画面サイズ依存の描画先を作り直す
+	 * @param width 新しいクライアント領域の幅
+	 * @param height 新しいクライアント領域の高さ
+	 * @return 再生成に成功した場合はS_OK
+	 */
 	HRESULT ResizeWindow(int width, int height);
 
 

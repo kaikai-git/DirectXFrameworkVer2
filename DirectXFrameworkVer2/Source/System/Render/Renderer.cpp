@@ -190,9 +190,13 @@ HRESULT Renderer::InitTextRendering()
 	return TextRenderer::GetInstance().Initialize(m_pDevice);
 }
 
-//--------------------------------------------------------------------------------------
-//ウィンドウごとの初期化処理（SwapChain,RenderTargetView,DepthStencilView,Viewport,定数バッファ）作成
-//--------------------------------------------------------------------------------------
+/**
+ * @brief ウィンドウごとのSwapChainと描画リソースを初期化する
+ * @param _width 初期クライアント領域の幅
+ * @param _height 初期クライアント領域の高さ
+ * @param hWnd 描画先のウィンドウ
+ * @return 初期化結果
+ */
 HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 {
 	HRESULT hr = S_OK;
@@ -226,6 +230,11 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	adapter->GetParent(__uuidof(IDXGIFactory), (void**)&factory);
 
 	hr = factory->CreateSwapChain(m_pDevice, &swapChainDesc, &m_pSwapChain);
+	if (SUCCEEDED(hr))
+	{
+		// Alt+EnterでDXGIの排他モードへ移行しないよう、切り替えをWin32側へ一本化する。
+		hr = factory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER);
+	}
 
 	dxgiDevice->Release();
 	adapter->Release();
@@ -285,9 +294,12 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 }
 
 
-//--------------------------------------------------------------------------------------
-// レンダーターゲットビュー・デプスステンシルバッファ・デプスステンシルビュー作成
-//--------------------------------------------------------------------------------------
+/**
+ * @brief バックバッファ、深度バッファ、Scene描画先を同じ寸法で作成する
+ * @param width 描画先の幅
+ * @param height 描画先の高さ
+ * @return 作成結果
+ */
 HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height)
 {
 	//レンダーターゲットビュー作成
@@ -324,9 +336,9 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;	//ビューの次元を2Dテクスチャとして設定（2Dテクスチャ用のデプスステンシルビュー）
 	depthStencilViewDesc.Flags = 0; // 特別なフラグは設定しない（デフォルトの動作）
 
-	if (depthStencile != nullptr) m_pDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &m_pDepthStencilView);
-	if (FAILED(hr)) return hr;
+	hr = m_pDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &m_pDepthStencilView);
 	depthStencile->Release();
+	if (FAILED(hr)) return hr;
 
 	//オフスクリーン作成
 	hr = CreateOffscreenResources(width, height);
@@ -385,6 +397,71 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
 		&m_pSceneShaderResourceView);
 
 	return hr;
+}
+
+/**
+ * @brief Win32のクライアント寸法に合わせて画面サイズ依存リソースを再生成する
+ * @param newWidth 新しいクライアント領域の幅
+ * @param newHeight 新しいクライアント領域の高さ
+ * @return 再生成に成功した場合はS_OK
+ */
+HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
+{
+	if (!m_pSwapChain || newWidth <= 0 || newHeight <= 0 ||
+		(width == static_cast<uint32_t>(newWidth) && height == static_cast<uint32_t>(newHeight)))
+	{
+		return S_OK;
+	}
+
+	const uint32_t previousWidth = width;
+	const uint32_t previousHeight = height;
+	const auto releaseSizeResources = [this]()
+	{
+		SAFE_RELEASE(m_pSceneShaderResourceView);
+		SAFE_RELEASE(m_pSceneRenderTargetView);
+		SAFE_RELEASE(m_pSceneTexture);
+		SAFE_RELEASE(m_pDepthStencilView);
+		SAFE_RELEASE(m_pBackBufferRenderTargetView);
+	};
+
+	// ResizeBuffersの前にバックバッファへの参照を外す。共有ContextのSamplerなどは維持する。
+	m_pDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+	ID3D11ShaderResourceView* nullResource = nullptr;
+	m_pDeviceContext->PSSetShaderResources(0, 1, &nullResource);
+	m_pDeviceContext->Flush();
+	releaseSizeResources();
+
+	HRESULT hr = m_pSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
+		static_cast<UINT>(newHeight), DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr))
+	{
+		CreateRenderAndDepethResources(previousWidth, previousHeight);
+		return hr;
+	}
+
+	hr = CreateRenderAndDepethResources(static_cast<uint32_t>(newWidth),
+		static_cast<uint32_t>(newHeight));
+	if (FAILED(hr))
+	{
+		// 再生成が途中で失敗した場合、直前の描画寸法へ戻して描画を継続できるようにする。
+		releaseSizeResources();
+		if (SUCCEEDED(m_pSwapChain->ResizeBuffers(0, previousWidth, previousHeight,
+			DXGI_FORMAT_UNKNOWN, 0)))
+		{
+			CreateRenderAndDepethResources(previousWidth, previousHeight);
+		}
+		return hr;
+	}
+
+	width = static_cast<uint32_t>(newWidth);
+	height = static_cast<uint32_t>(newHeight);
+	D3D11_VIEWPORT viewport{};
+	viewport.Width = static_cast<FLOAT>(width);
+	viewport.Height = static_cast<FLOAT>(height);
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	m_pDeviceContext->RSSetViewports(1, &viewport);
+	return S_OK;
 }
 
 
