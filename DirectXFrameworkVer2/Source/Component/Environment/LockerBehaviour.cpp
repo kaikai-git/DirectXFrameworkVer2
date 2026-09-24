@@ -8,12 +8,6 @@
 #include <iostream>
 #include "SoundManager.h"
 
-
-/**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
- * @param owner 所有するゲームオブジェクト
- * @param updateOrder 更新順序
- */
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -339,7 +333,6 @@ void LockerBehaviour::DebugComponent()
 	Component::DebugComponent();
 	mFirstPersonCamObj.DebugGUI("Player Camera Object");
 	mLockerCamTObj.DebugGUI("Locker Camera Object");
-	//ImGui::Text("Camera UUID: %s", mLockerCamTObj.GetUUID().empty() ? "None" : mLockerCamTObj.GetUUID().c_str());
 
 	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) &&
 		(mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE))

@@ -7,7 +7,7 @@
 
 class GameObject;
 
-// クラス宣言の先頭に置き、保存名とFactoryの登録名を同じ型名から取得する。
+//保存名とFactoryの登録名を同じ型名から取得する。
 #define DECLARE_COMPONENT(TYPE) \
 public: \
     static constexpr const char* TypeName = #TYPE; \
