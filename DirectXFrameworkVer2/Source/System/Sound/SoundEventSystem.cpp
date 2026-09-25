@@ -107,22 +107,18 @@ void SoundEventSystem::Update(float deltaTime)
 	{
 		if (soundEvent.seLabel != SE_LABEL::MAX)
 		{
-			float volumeMultiplier = std::clamp(
-				soundEvent.volumeMultiplier, 0.0f, 1.0f);
+			float volumeMultiplier = std::clamp(soundEvent.volumeMultiplier, 0.0f, 1.0f);
 
 			if (listenerTransform && soundEvent.affectsGameplay)
 			{
-				volumeMultiplier = CalculateAttenuatedVolume(
-					soundEvent,
-					listenerTransform->GetWorldPosition());
+				volumeMultiplier = CalculateAttenuatedVolume(soundEvent,listenerTransform->GetWorldPosition());
 			}
 
-			if (volumeMultiplier > 0.0001f)
-			{
-				SoundManager::GetInstance().PlaySE(
-					soundEvent.seLabel,
-					volumeMultiplier);
-			}
+			// 距離減衰後の音量をそのまま渡し、再生Voiceの生成や管理はSoundManagerに委ねる。
+			SoundManager::GetInstance().PlaySE(
+				soundEvent.seLabel,
+				volumeMultiplier,
+				soundEvent.source);
 		}
 	}
 	mSoundVisualizer.Update(deltaTime);
