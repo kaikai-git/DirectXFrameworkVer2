@@ -14,14 +14,21 @@ namespace
 
 
 /**
- * @brief フェード時間と実行中の確認値を登録し、完了コールバックは永続化しない
+ * @brief 最後に要求されたフェード時間と実行中の確認値をInspector表示専用で登録する
  * @param owner 所有者
  * @param updateOrder 更新順
  */
 FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("FadeTime", "Fade Duration (sec)", mFadeTime, 0.05f, MinimumFadeTimeSeconds, 10.0f);
+	RegisterFloatProperty(
+		"LastRequestedFadeTime",
+		"Last Requested Fade Duration (sec)",
+		mFadeTime,
+		0.05f,
+		0.0f,
+		0.0f,
+		PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("Progress", "Progress", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
@@ -62,6 +69,8 @@ void FadeBehaviour::Update(float deltaTime)
 	// 完全にフェードを完了した後に一度だけ処理を呼び、同じコールバックの再実行を防ぐ。
 	auto onCompleted = std::move(mOnFadeCompleted);
 	mOnFadeCompleted = {};
+	// 完了コールバックから次のフェードを要求できるよう、先に実行中状態を解除する。
+	isFading = false;
 	if (onCompleted)
 	{
 		onCompleted();
@@ -69,21 +78,29 @@ void FadeBehaviour::Update(float deltaTime)
 }
 
 /**
- * @brief フェード処理を開始する
+ * @brief 指定時間でフェード処理を開始する
  *
- * @param onCompleted	フェードが完了した時に呼ばれるコールバック関数
- * @param fadeType		フェードの種類
- * @return 
+ * @param onCompleted フェードが完了した時に呼ばれるコールバック関数
+ * @param fadeType フェードの種類
+ * @param fadeTime フェードにかける時間（秒）
+ * @return フェードを開始できた場合true
  */
-bool FadeBehaviour::BeginFadeOut(std::function<void()> onCompleted, FadeType fadeType)
+bool FadeBehaviour::RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime)
 {
 	if (!mImage)
 	{
 		return false;
 	}
 
-	if (isFading)return false;
+	if (isFading)
+	{
+		return false;
+	}
 
+	// 進行率を時間で割るため、有限値かつ最小時間以上の値にそろえる。
+	mFadeTime = std::isfinite(fadeTime)
+		? (std::max)(fadeTime, MinimumFadeTimeSeconds)
+		: MinimumFadeTimeSeconds;
 	isFading = true;
 	mProgressRate = 0.0f;
 	mOnFadeCompleted = std::move(onCompleted);
@@ -103,14 +120,4 @@ bool FadeBehaviour::BeginFadeOut(std::function<void()> onCompleted, FadeType fad
 	}
 	
 	return true;
-}
-
-/**
- * @brief フェード所要時間を設定し、時間差分の除算がゼロにならない下限を保証する
- * @param fadeTime フェードにかける時間（秒）
- */
-void FadeBehaviour::SetFadeTime(float fadeTime)
-{
-	// 進行率の計算で時間を除算するため、0秒を許すと無限値が発生する。
-	mFadeTime = (std::max)(fadeTime, MinimumFadeTimeSeconds);
 }

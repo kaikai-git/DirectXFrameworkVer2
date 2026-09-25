@@ -28,13 +28,19 @@ public :
 
 
 
-	bool BeginFadeOut(std::function<void()> onCompleted, FadeType fadeType);
+	/**
+	 * @brief 指定された時間でフェードを開始し、完了時にコールバックを呼び出す
+	 * @param onCompleted フェード完了時に呼び出す処理
+	 * @param fadeType フェードの種類
+	 * @param fadeTime フェードにかける時間（秒）
+	 * @return フェードを開始できた場合true
+	 */
+	bool RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime);
 
-	void SetFadeTime(float fadeTime);
 private:
 	bool isFading = false;		// フェード中かどうか
 	Image* mImage = nullptr;	// フェード用の黒い幕として使う画像
-	float mFadeTime = 1.5f;		// 透明から不透明へ変化する時間（秒）
+	float mFadeTime = 0.0f;		// 最後に要求されたフェード時間（秒）
 	float mProgressRate = 0.0f;	// フェードの進行率（0.0～1.0）
 	std::function<void()> mOnFadeCompleted;	// 黒画面に到達した時のシーン遷移処理
 
