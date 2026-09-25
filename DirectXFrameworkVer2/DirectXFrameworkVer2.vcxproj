@@ -152,6 +152,7 @@
     <ClCompile Include="ColorGrading.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="GameObjectReference.cpp" />
+    <ClCompile Include="GameOverManager.cpp" />
     <ClCompile Include="RenderPipeline.cpp" />
     <ClCompile Include="ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
@@ -291,6 +292,7 @@
     <ClInclude Include="ColorGrading.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="GameObjectReference.h" />
+    <ClInclude Include="GameOverManager.h" />
     <ClInclude Include="IHoldInteracted.h" />
     <ClInclude Include="IInteracted.h" />
     <ClInclude Include="DoorBehaviour.h" />

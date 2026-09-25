@@ -417,7 +417,6 @@
                 },
                 {
                     "Enable": true,
-                    "FadeTime": 1.5,
                     "Type": "FadeBehaviour"
                 }
             ],

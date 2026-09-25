@@ -40,8 +40,8 @@
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.8925859332084656,
-                        "x": 0.4508773386478424,
+                        "w": 0.9453763961791992,
+                        "x": -0.3259808421134949,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -124.08505249023438,
-                        "y": 17.641935348510742,
-                        "z": 92.5951919555664
+                        "x": -128.9463653564453,
+                        "y": 20.0812931060791,
+                        "z": 91.80665588378906
                     },
                     "Rotation": {
-                        "w": 0.7413396835327148,
-                        "x": 0.17456239461898804,
-                        "y": 0.6307793855667114,
-                        "z": -0.14852888882160187
+                        "w": 0.7415675520896912,
+                        "x": 0.17359182238578796,
+                        "y": 0.630973219871521,
+                        "z": -0.14770305156707764
                     },
                     "Scale": {
                         "x": 2.0,
@@ -237,14 +237,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -107.00083923339844,
+                        "x": -115.5091781616211,
                         "y": 1.649999976158142,
-                        "z": 91.43177032470703
+                        "z": 91.79301452636719
                     },
                     "Rotation": {
-                        "w": -0.07053422927856445,
-                        "x": -0.0,
-                        "y": -0.9975093603134155,
+                        "w": 0.7579100131988525,
+                        "x": 0.0,
+                        "y": -0.6523590683937073,
                         "z": 0.0
                     },
                     "Scale": {
@@ -335,14 +335,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -131.06158447265625,
+                        "x": -135.94244384765625,
                         "y": -4.900000095367432,
-                        "z": 96.48779296875
+                        "z": 89.53376007080078
                     },
                     "Rotation": {
-                        "w": 0.8209331035614014,
-                        "x": -0.0,
-                        "y": 0.571024477481842,
+                        "w": -0.3012390434741974,
+                        "x": 0.0,
+                        "y": 0.9535486698150635,
                         "z": 0.0
                     },
                     "Scale": {
@@ -1698,6 +1698,247 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "f16fc385-3377462c-2eb49a43-ee263987"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "GameOverTitleObject": "gameover-title-0001",
+                    "OverlayObject": "4e88c6c2-f157c18a-9aedd7fd-83732da9",
+                    "RetryButtonObject": "gameover-retry-0001",
+                    "TitleButtonObject": "gameover-title-button-0001",
+                    "FadeInDuration": 0.6,
+                    "TransitionFadeDuration": 0.25,
+                    "OverlayOpacity": 0.8,
+                    "Type": "GameOverManager"
+                }
+            ],
+            "Layer": 3,
+            "Name": "Canvas",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "1fded43a-f2fe7935-9d0dd1fe-504cff9c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 1920.0,
+                        "y": 1080.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameOverPanel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "4e88c6c2-f157c18a-9aedd7fd-83732da9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -130.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 130.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "Text": "GAME OVER",
+                    "FontSize": 64.0,
+                    "FontFamily": "DotGothic16",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameOverTitle",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameover-title-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 35.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 440.0,
+                        "y": 90.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.18,
+                        0.18,
+                        0.18,
+                        0.95
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "HoveredColor": [
+                        0.35,
+                        0.48,
+                        0.62,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "Interactable": false,
+                    "NormalColor": [
+                        0.18,
+                        0.18,
+                        0.18,
+                        0.95
+                    ],
+                    "PressedColor": [
+                        0.55,
+                        0.62,
+                        0.7,
+                        1.0
+                    ],
+                    "Type": "Button"
+                },
+                {
+                    "Enable": true,
+                    "Text": "リトライ",
+                    "FontSize": 42.0,
+                    "FontFamily": "DotGothic16",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "RetryButton",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameover-retry-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 145.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 560.0,
+                        "y": 90.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.18,
+                        0.18,
+                        0.18,
+                        0.95
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "HoveredColor": [
+                        0.35,
+                        0.48,
+                        0.62,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "Interactable": false,
+                    "NormalColor": [
+                        0.18,
+                        0.18,
+                        0.18,
+                        0.95
+                    ],
+                    "PressedColor": [
+                        0.55,
+                        0.62,
+                        0.7,
+                        1.0
+                    ],
+                    "Type": "Button"
+                },
+                {
+                    "Enable": true,
+                    "Text": "タイトルに戻る",
+                    "FontSize": 42.0,
+                    "FontFamily": "DotGothic16",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "TitleButton",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameover-title-button-0001"
         }
     ]
 }
