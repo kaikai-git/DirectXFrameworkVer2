@@ -508,8 +508,9 @@ void XAudio2Backend::Uninit(void)
 	//SE
 	for (int i = 0; i < (int)SE_LABEL::MAX; i++)
 	{
-		for (IXAudio2SourceVoice* voice : m_seVoices[i])
+		for (const SEVoice& playback : m_seVoices[i])
 		{
+			IXAudio2SourceVoice* voice = playback.voice;
 			if (!voice)
 			{
 				continue;
@@ -644,7 +645,7 @@ void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 //=============================================================================
 // 再生
 //=============================================================================
-void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
+void XAudio2Backend::PlaySE(SE_LABEL label, float volume, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
 	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
@@ -697,7 +698,7 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume)
 		return;
 	}
 
-	m_seVoices[labelIndex].emplace_back(sourceVoice);
+	m_seVoices[labelIndex].push_back({ sourceVoice, ownerKey });
 
 }
 //=============================================================================
@@ -711,13 +712,58 @@ void XAudio2Backend::StopSE(SE_LABEL label)
 		return;
 	}
 
-	for (IXAudio2SourceVoice* voice : m_seVoices[labelIndex])
+	for (const SEVoice& playback : m_seVoices[labelIndex])
 	{
+		IXAudio2SourceVoice* voice = playback.voice;
 		if (voice)
 		{
 			voice->Stop(0);
 		}
 	}
+}
+
+void XAudio2Backend::StopSE(SE_LABEL label, const void* ownerKey)
+{
+	const int labelIndex = static_cast<int>(label);
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	{
+		return;
+	}
+
+	for (const SEVoice& playback : m_seVoices[labelIndex])
+	{
+		if (playback.voice && playback.ownerKey == ownerKey)
+		{
+			playback.voice->Stop(0);
+			playback.voice->FlushSourceBuffers();
+		}
+	}
+}
+
+bool XAudio2Backend::IsSEPlaying(SE_LABEL label, const void* ownerKey) const
+{
+	const int labelIndex = static_cast<int>(label);
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	{
+		return false;
+	}
+
+	for (const SEVoice& playback : m_seVoices[labelIndex])
+	{
+		if (!playback.voice || playback.ownerKey != ownerKey)
+		{
+			continue;
+		}
+
+		XAUDIO2_VOICE_STATE state{};
+		playback.voice->GetState(&state);
+		if (state.BuffersQueued != 0)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 //=============================================================================
@@ -731,8 +777,9 @@ void XAudio2Backend::ResumeSE(SE_LABEL label)
 		return;
 	}
 
-	for (IXAudio2SourceVoice* voice : m_seVoices[labelIndex])
+	for (const SEVoice& playback : m_seVoices[labelIndex])
 	{
+		IXAudio2SourceVoice* voice = playback.voice;
 		if (voice)
 		{
 			voice->Start();
@@ -749,8 +796,9 @@ void XAudio2Backend::CleanupFinishedSEVoices(SE_LABEL label)
 {
 	auto& voices = m_seVoices[static_cast<int>(label)];
 
-	std::erase_if(voices, [](IXAudio2SourceVoice* voice)
+	std::erase_if(voices, [](const SEVoice& playback)
 		{
+			IXAudio2SourceVoice* voice = playback.voice;
 			if (!voice)
 			{
 				return true;

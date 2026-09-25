@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "XAudio2Backend.h"
 
+class GameObject;
+
 class SoundManager
 {
 private:
@@ -20,9 +22,16 @@ public:
 	void SwitchBGM(BGM_LABEL label);
 
 	//データベースの基準音量へ、呼び出し側が指定した倍率を掛けてSEを再生する
-	void PlaySE(SE_LABEL label, float volumeMultiplier = 1.0f);
+	void PlaySE(SE_LABEL label, float volumeMultiplier = 1.0f, const GameObject* source = nullptr);
 	void ResumeSE(SE_LABEL label);
-	void StopSE(SE_LABEL label);
+	void StopSE(SE_LABEL label, const GameObject* source = nullptr);
+	/**
+	 * @brief 指定した発生元が再生中のSEを確認する
+	 * @param label 確認するSEの種類
+	 * @param source 再生元のゲームオブジェクト
+	 * @return 指定した発生元のSEが再生中ならtrue
+	 */
+	bool IsSEPlaying(SE_LABEL label, const GameObject* source) const;
 	void Update();
 
 	void SetMasterVolume(float volume);

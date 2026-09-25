@@ -7,6 +7,12 @@
 
 class XAudio2Backend {
 private:
+	struct SEVoice
+	{
+		IXAudio2SourceVoice* voice = nullptr;
+		const void* ownerKey = nullptr;
+	};
+
 	// パラメータ構造体
 	typedef struct 
 	{
@@ -29,7 +35,7 @@ private:
 	IXAudio2SubmixVoice* m_SESubmix = NULL;
 
 	IXAudio2SourceVoice* m_bgmVoice[(int)BGM_LABEL::MAX] = {};
-	std::vector<IXAudio2SourceVoice*> m_seVoices[static_cast<int>(SE_LABEL::MAX)];	//同じSEを同時に鳴らせるように
+	std::vector<SEVoice> m_seVoices[static_cast<int>(SE_LABEL::MAX)];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
 
 	WAVEFORMATEXTENSIBLE m_bgmWfx[(int)BGM_LABEL::MAX];
 	WAVEFORMATEXTENSIBLE m_seWfx[(int)SE_LABEL::MAX];
@@ -58,9 +64,22 @@ public:
 	void ResumeBGM(BGM_LABEL label);
 	void StopBGM(BGM_LABEL label);
 
-	void PlaySE(SE_LABEL label, float volume = 1.0f);
+	void PlaySE(SE_LABEL label, float volume = 1.0f, const void* ownerKey = nullptr);
 	void ResumeSE(SE_LABEL label);
 	void StopSE(SE_LABEL label);
+	/**
+	 * @brief 指定した発生元のSEだけを停止する
+	 * @param label 停止するSEの種類
+	 * @param ownerKey 再生元を識別するキー
+	 */
+	void StopSE(SE_LABEL label, const void* ownerKey);
+	/**
+	 * @brief 指定した発生元のSEが再生中か確認する
+	 * @param label 確認するSEの種類
+	 * @param ownerKey 再生元を識別するキー
+	 * @return 対応する音声バッファが残っている場合はtrue
+	 */
+	bool IsSEPlaying(SE_LABEL label, const void* ownerKey) const;
 
 	void SetMasterVolume(float volume);
 	void SetBGMVolume(float volume);

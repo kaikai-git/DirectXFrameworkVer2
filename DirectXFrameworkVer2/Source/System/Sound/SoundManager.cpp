@@ -44,7 +44,7 @@ void SoundManager::SwitchBGM(BGM_LABEL label)
 	playingBGMLabel = label;		//更新
 }
 
-void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier)
+void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier, const GameObject* source)
 {
 	if (label == SE_LABEL::MAX)
 	{
@@ -58,7 +58,7 @@ void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier)
 		0.0f,
 		1.0f);
 
-	sound.PlaySE(label, playbackVolume);
+	sound.PlaySE(label, playbackVolume, source);
 }
 void SoundManager::ResumeSE(SE_LABEL label)
 {
@@ -66,10 +66,21 @@ void SoundManager::ResumeSE(SE_LABEL label)
 
 }
 
-void SoundManager::StopSE(SE_LABEL label)
+void SoundManager::StopSE(SE_LABEL label, const GameObject* source)
 {
+	if (source)
+	{
+		sound.StopSE(label, source);
+		return;
+	}
+
 	sound.StopSE(label);
 
+}
+
+bool SoundManager::IsSEPlaying(SE_LABEL label, const GameObject* source) const
+{
+	return source && sound.IsSEPlaying(label, source);
 }
 
 void SoundManager::Update()
