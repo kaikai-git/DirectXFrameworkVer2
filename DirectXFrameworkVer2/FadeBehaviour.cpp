@@ -30,11 +30,19 @@ FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
 		0.0f,
 		PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("Progress", "Progress", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
+	
 }
 
 void FadeBehaviour::Start()
 {
-	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
+	// シーン内のImageはすべて読み込み済みのため、既存のものを優先して重複を防ぐ。
+	mImage = mOwner->GetComponent<Image>();
+	if (!mImage)
+	{
+		mImage = mOwner->AddComponent<Image>();
+	}
+	
 	mProgressRate = 0.0f;
 	if (mImage)
 	{
