@@ -40,17 +40,6 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 }
 
 /**
- * @brief コンポーネント開始処理
- *
- * 現在はモデルの読み込みをコンストラクタと設定復元時に行うため、
- * 開始時に追加の初期化は必要ない。
- */
-void SkeletalMeshRenderer::Start()
-{
-	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-}
-
-/**
  * @brief 描画対象のモデルを読み込み、GPUリソースを再構築する
  * @param modelKey AssetRegistryへ登録されたモデルキー
  *

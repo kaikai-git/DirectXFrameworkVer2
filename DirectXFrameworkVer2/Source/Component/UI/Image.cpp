@@ -74,13 +74,9 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 	}
 }
 
-void Image::Start()
-{
-	rectTransform = mOwner->GetComponent<RectTransform>();
-}
-
 void Image::DrawUI(Renderer* renderer)
 {
+	if (!renderer || !mRectTransform) return;
 	if (!mShader.IsValid()) return;
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
@@ -98,7 +94,7 @@ void Image::DrawUI(Renderer* renderer)
 	}
 
 	{
-		const UIRect rect = rectTransform->ResolveRect(
+		const UIRect rect = mRectTransform->ResolveRect(
 			static_cast<float>(renderer->GetWidth()),
 			static_cast<float>(renderer->GetHeight()));
 

@@ -122,13 +122,13 @@ void BottleItem::UpdateTrajectory()
 	mTrajectoryPoints.clear();
 
 	//予測線を計算できる状態か確認
-	if (!mDrawTrajectory || !IsHeld() || !transform)
+	if (!mDrawTrajectory || !IsHeld() || !mTransform)
 	{
 		return;
 	}
 
 	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
-	Transform* holdAnchor = transform->GetParent();
+	Transform* holdAnchor = mTransform->GetParent();
 	if (!holdAnchor)
 	{
 		return;
@@ -142,7 +142,7 @@ void BottleItem::UpdateTrajectory()
 	}
 
 	//現在のボトル位置を軌道の始点として保存する
-	DirectX::SimpleMath::Vector3 predictedPosition = transform->GetWorldPosition();
+	DirectX::SimpleMath::Vector3 predictedPosition = mTransform->GetWorldPosition();
 	mTrajectoryPoints.emplace_back(predictedPosition);
 
 	//所持中のBottle、カメラ、プレイヤーを予測用の衝突判定対象から除外する
@@ -176,7 +176,7 @@ void BottleItem::UpdateTrajectory()
 		}
 
 		//回転とスケールは実物の行列を維持し、位置だけを現在の予測位置へ置き換える
-		DirectX::SimpleMath::Matrix startWorldMatrix = transform->GetWorldMatrix();
+		DirectX::SimpleMath::Matrix startWorldMatrix = mTransform->GetWorldMatrix();
 		startWorldMatrix.Translation(predictedPosition);
 
 		//現在の予測位置から次の予測位置までColliderを動かし、途中の障害物も含めて調べる
@@ -208,7 +208,7 @@ void BottleItem::Fly(float deltaTime)
 	mFlightTime += deltaTime;
 	mVelocity.y -= mGravity * deltaTime;
 
-	const DirectX::SimpleMath::Vector3 currentPosition = transform->GetWorldPosition();
+	const DirectX::SimpleMath::Vector3 currentPosition = mTransform->GetWorldPosition();
 	const DirectX::SimpleMath::Vector3 displacement = mVelocity * deltaTime;
 	const float moveDistance = displacement.Length();
 
@@ -217,17 +217,17 @@ void BottleItem::Fly(float deltaTime)
 	{
 		BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
 		const Physics::CollisionHit collisionHit = bottleCollider
-			? Physics::SweepCollider(*bottleCollider, transform->GetWorldMatrix(), displacement, mThrower)
+			? Physics::SweepCollider(*bottleCollider, mTransform->GetWorldMatrix(), displacement, mThrower)
 			: Physics::CollisionHit{};
 
 		if (collisionHit.isHit)
 		{
-			transform->SetWorldPosition(collisionHit.position);
+			mTransform->SetWorldPosition(collisionHit.position);
 			mState = BottleState::CRACKED;
 			return;
 		}
 
-		transform->SetWorldPosition(currentPosition + displacement);
+		mTransform->SetWorldPosition(currentPosition + displacement);
 
 	}
 
@@ -242,7 +242,7 @@ void BottleItem::Fly(float deltaTime)
 
 		mFlightRotation *= deltaRotation;
 		mFlightRotation.Normalize();
-		transform->SetLocalRotation(mFlightRotation);
+		mTransform->SetLocalRotation(mFlightRotation);
 	}
 
 	//ステージ外へ落下した場合なども、一定時間後には破棄する
@@ -300,7 +300,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	const float twistAngularSpeed = mainAngularSpeed * TwistRatio;
 
 	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
-	mFlightRotation = transform->GetWorldRotation();
+	mFlightRotation = mTransform->GetWorldRotation();
 
 	mState = BottleState::FLYING;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
@@ -317,7 +317,7 @@ void BottleItem::Crack()
 
 	//足音を鳴らす 
 	SoundEmitRequest clackSound{};
-	clackSound.position = transform ? transform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
+	clackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
 	clackSound.seLabel = SE_LABEL::GLASS_CRACK;
 	clackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
 	SoundEventSystem::GetInstance().Emit(clackSound);

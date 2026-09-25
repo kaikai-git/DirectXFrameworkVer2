@@ -28,8 +28,7 @@ private:
 	//すべてのButtonで1つの選択状態を共有する。
 	static Button* sSelectedButton;
 
-	//同じGameObjectが所有するUIコンポーネントへの非所有ポインター
-	RectTransform* mRectTransform = nullptr;
+	//同じGameObjectが所有するImageへの非所有ポインター
 	Image* mImage = nullptr;
 
 	//現在のボタン状態

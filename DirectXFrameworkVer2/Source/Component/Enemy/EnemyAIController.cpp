@@ -68,13 +68,12 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 
 		//プレイヤーの距離による疑念度上昇
 		float distanceFactor = 1.0f;
-		Transform* enemyTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 		Transform* playerTransform = blackboard.player ? blackboard.player->GetComponent<Transform>() : nullptr;
 		const float viewDistance = enemyAIContext.enemyVision ? enemyAIContext.enemyVision->GetViewDistance() : 0.0f;
 
-		if (enemyTransform && playerTransform && viewDistance > 0.0001f)
+		if (mTransform && playerTransform && viewDistance > 0.0001f)
 		{
-			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - enemyTransform->GetWorldPosition();
+			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - mTransform->GetWorldPosition();
 			const float normalizedDistance = std::clamp(toPlayer.Length() / viewDistance, 0.0f, 1.0f);
 
 			//近距離で1、視界の最遠部でmMinimumDistanceFactorになる

@@ -30,7 +30,6 @@ private:
     ComPtr<ID3D11ShaderResourceView>mSrv{};	//シェーダーリソースビュー
     std::shared_ptr<Texture> mTexture;
 
-    Transform* transform = nullptr;
 
     std::string currentSpriteKey;
 public:

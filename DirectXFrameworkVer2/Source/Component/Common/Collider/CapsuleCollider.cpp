@@ -104,8 +104,7 @@ void CapsuleCollider::SetCenter(Vector3 _center)
  */
 Physics::Capsule CapsuleCollider::GetWorldCapsule() const
 {
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    return GetWorldCapsule(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+    return GetWorldCapsule(mTransform ? mTransform->GetWorldMatrix() : Matrix::Identity);
 }
 
 /**
@@ -161,7 +160,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
     outDistance = 0.0f;
 
     // 所有者とTransformが存在しない場合はワールド形状を作れない。
-    if (!mOwner || !mOwner->GetComponent<Transform>() || ray.distance <= 0.0f ||
+    if (!mTransform || ray.distance <= 0.0f ||
         ray.direction.LengthSquared() <= 0.000001f)
     {
         return false;
@@ -176,7 +175,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 void CapsuleCollider::DrawDebug(Renderer* renderer)
 {
     if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug ||
-        !mOwner || !mOwner->GetComponent<Transform>()) return;
+        !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
     const auto capsule = GetWorldCapsule();

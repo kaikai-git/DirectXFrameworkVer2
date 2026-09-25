@@ -12,7 +12,6 @@ class DoorBehaviour : public Component, public IHoldInteracted
 	DECLARE_COMPONENT(DoorBehaviour)
 public:
 	DoorBehaviour(GameObject* owner, const int& updateOrder = 100);
-	void Start()override;
 	/**
 	 * @brief ドアの慣性回転を更新し、実際の回転に合わせて軋み音を切り替える
 	 * @param deltaTime 前回の更新からの経過時間
@@ -32,7 +31,6 @@ private:
 		SE_LABEL::DOOR_CRACK_C
 	};
 	GameObjectReference mHingeObject;
-	Transform* mTransform = nullptr;
 	bool mIsInteracting = false;
 
 	float currentOpenAngle = 0.0f;

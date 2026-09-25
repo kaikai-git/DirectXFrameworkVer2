@@ -85,11 +85,6 @@ UIText::UIText(GameObject* owner, const int& updateOrder)
 }
 
 
-void UIText::Start()
-{
-	mRectTransform = mOwner ? mOwner->GetComponent<RectTransform>() : nullptr;
-}
-
 void UIText::DrawUI(Renderer* renderer)
 {
 	if (!renderer || !mRectTransform || !mShader.IsValid())

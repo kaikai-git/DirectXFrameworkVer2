@@ -15,7 +15,6 @@ private:
 	float mHitTiming = 0.35f;							//攻撃ステートに入って攻撃判定が出る時間
 	float mAttackDuration = 0.8f;						//ステートを抜ける時間
 
-	Transform* enemyTransform = nullptr;
 public:
 	EnemyAttack(GameObject* owner, const int& updateOrder = 35);
 	void Start()override;

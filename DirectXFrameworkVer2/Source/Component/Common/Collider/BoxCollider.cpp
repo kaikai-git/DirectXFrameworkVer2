@@ -56,8 +56,7 @@ void BoxCollider::DrawDebug(Renderer* renderer)
         return;
     }
 
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    if (!transform)
+    if (!mTransform)
     {
         return;
     }
@@ -65,7 +64,7 @@ void BoxCollider::DrawDebug(Renderer* renderer)
     DebugDraw::AddBox(
         center,
         size,
-        transform->GetWolrdMatrix(),
+        mTransform->GetWolrdMatrix(),
         Vector3(0.0f, 1.0f, 0.0f));
 }
 
@@ -78,13 +77,12 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
         return false;
     }
 
-    Transform* transform = mOwner->GetComponent<Transform>();
-    if (!transform)
+    if (!mTransform)
     {
         return false;
     }
 
-    const Matrix& world = transform->GetWorldMatrix();
+    const Matrix& world = mTransform->GetWorldMatrix();
     if (std::fabs(world.Determinant()) <= 0.000001f)
     {
         return false;
@@ -205,8 +203,7 @@ void BoxCollider::SetCenter(float x, float y, float z)
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
 {
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    return GetWorldBox(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+    return GetWorldBox(mTransform ? mTransform->GetWorldMatrix() : Matrix::Identity);
 }
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const

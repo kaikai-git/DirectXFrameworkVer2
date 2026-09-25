@@ -26,7 +26,6 @@ class LockerBehaviour : public Component ,public IInteracted
 	DECLARE_COMPONENT(LockerBehaviour)
 
 private:
-	Transform* mTransform = nullptr;
 
 	GameObjectReference mLockerCamTObj;								//ロッカー内のカメラのトランスフォーム用空オブジェクトの参照
 	DirectX::SimpleMath::Vector3 mBaseRotationDegree;				//開閉処理で変更しないX・Zのローカル回転

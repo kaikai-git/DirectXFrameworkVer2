@@ -26,13 +26,12 @@ TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, const in
  */
 void TitleRotateStageBehaviour::Start()
 {
-	transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
 
-	mBaseRotationEuler = transform->QuaternionToEuler(transform->GetLocalRotation());
+	mBaseRotationEuler = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 	mPivotOffset = Vector3::Zero;
 
 	MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
@@ -46,8 +45,8 @@ void TitleRotateStageBehaviour::Start()
 	}
 
 	// Transformと同じScale→Rotation順で中心を親空間へ移し、回転中も固定する位置を記録する。
-	const Matrix scaleRotation = Matrix::CreateScale(transform->GetLocalScale()) * Matrix::CreateFromQuaternion(transform->GetLocalRotation());
-	mLastAppliedLocalPosition = transform->GetLocalPosition();
+	const Matrix scaleRotation = Matrix::CreateScale(mTransform->GetLocalScale()) * Matrix::CreateFromQuaternion(mTransform->GetLocalRotation());
+	mLastAppliedLocalPosition = mTransform->GetLocalPosition();
 	mPivotPosition = mLastAppliedLocalPosition + Vector3::TransformNormal(mPivotOffset, scaleRotation);
 }
 
@@ -57,27 +56,27 @@ void TitleRotateStageBehaviour::Start()
  */
 void TitleRotateStageBehaviour::Update(float deltaTime)
 {
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
 
 	// 前回自身が適用した位置との差分だけを外部移動として扱い、回転補正を移動量に含めない。
 	// 両方とも親空間の位置なので、この差分を同じ空間の回転中心へ加えると編集後の位置を維持できる。
-	mPivotPosition += transform->GetLocalPosition() - mLastAppliedLocalPosition;
+	mPivotPosition += mTransform->GetLocalPosition() - mLastAppliedLocalPosition;
 
 	// 長時間動作しても角度の精度が落ちないよう、累積角を一周の範囲へ収める。
 	mElapsedYawRadians = std::fmod(mElapsedYawRadians + rotateSpeed * deltaTime, 6.28318530718f);
 	Vector3 rotationEuler = mBaseRotationEuler;
 	rotationEuler.y += DirectX::XMConvertToDegrees(mElapsedYawRadians);
-	transform->SetLocalRotation(rotationEuler);
+	mTransform->SetLocalRotation(rotationEuler);
 
 	// 回転後の中心ずれ分だけTransformの位置を戻し、頂点境界の中心を同じ場所に保つ。
 	const Matrix scaleRotation =
-		Matrix::CreateScale(transform->GetLocalScale()) *
-		Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+		Matrix::CreateScale(mTransform->GetLocalScale()) *
+		Matrix::CreateFromQuaternion(mTransform->GetLocalRotation());
 	const Vector3 rotatedPivotOffset = Vector3::TransformNormal(mPivotOffset, scaleRotation);
-	transform->SetLocalPosition(mPivotPosition - rotatedPivotOffset);
+	mTransform->SetLocalPosition(mPivotPosition - rotatedPivotOffset);
 	// 次フレームでは今回の補正後位置を基準にし、外部移動を重複して加算しない。
-	mLastAppliedLocalPosition = transform->GetLocalPosition();
+	mLastAppliedLocalPosition = mTransform->GetLocalPosition();
 }

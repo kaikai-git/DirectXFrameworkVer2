@@ -44,12 +44,10 @@ private:
    Color mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
    std::shared_ptr<StaticMesh>mStaticMesh;
 
-   Transform* mTransform = nullptr;
 
 public:
     MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
     ~MeshRenderer();
-    void Start()override;
     void Draw(Renderer* renderer)override;
 	/**
 	 * @brief Shadow Passへ静的メッシュの深度を描画する

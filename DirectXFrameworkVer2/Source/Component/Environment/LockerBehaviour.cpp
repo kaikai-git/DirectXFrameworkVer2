@@ -21,7 +21,6 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 
 void LockerBehaviour::Start()
 {
-	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 	if (!mTransform)
 	{
 		return;

@@ -29,11 +29,9 @@ private:
 	DirectX::SimpleMath::Color mColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
 	std::string currentImageKey;
 	std::shared_ptr<Texture> mTexture;
-	RectTransform* rectTransform = nullptr;
 public:
 	Image(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
 
-	void Start() override;
 	void DrawUI(Renderer* renderer) override;
 	void SetImage(const std::string& imageKey);
 	void SetColor(const DirectX::SimpleMath::Color& color);

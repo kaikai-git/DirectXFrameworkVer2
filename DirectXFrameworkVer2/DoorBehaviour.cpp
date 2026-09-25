@@ -17,11 +17,6 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("AngularDamping", "AngularDamping", mAngularDamping);
 }
 
-void DoorBehaviour::Start()
-{
-	mTransform = mOwner->GetComponent<Transform>();
-}
-
 void DoorBehaviour::Update(float deltaTime)
 {
 	if (mIsInteracting)

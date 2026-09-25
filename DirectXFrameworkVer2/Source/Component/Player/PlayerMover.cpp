@@ -37,7 +37,6 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 
 void PlayerMover::Start()
 {
-	transform = mOwner->GetComponent<Transform>();
 
     mCapsuleCollider = mOwner->GetComponent<CapsuleCollider>();
 
@@ -76,7 +75,7 @@ void PlayerMover::Update(float deltaTime)
     if (currentMoveState == PlayerMoveState::NONE)return;
 
 
-    if (transform == nullptr)
+    if (mTransform == nullptr)
     {
         return;
     }
@@ -101,7 +100,7 @@ void PlayerMover::UpdateMove(float deltaTime)
     const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
 
     // プレイヤーの回転行列を作る
-    const Matrix rotationMatrix = Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+    const Matrix rotationMatrix = Matrix::CreateFromQuaternion(mTransform->GetLocalRotation());
 
     // プレイヤーの正面方向
     Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
@@ -135,9 +134,9 @@ void PlayerMover::UpdateMove(float deltaTime)
         mFootstepTimer = currentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
-   const Vector3 currentPos = transform->GetWorldPosition();
+   const Vector3 currentPos = mTransform->GetWorldPosition();
    const Vector3 requestedMove = moveDirection * currentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
-   transform->SetWorldPosition(ResolveCollision(currentPos, requestedMove));
+   mTransform->SetWorldPosition(ResolveCollision(currentPos, requestedMove));
 }
 
 /**
@@ -149,11 +148,11 @@ void PlayerMover::UpdateMove(float deltaTime)
 Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vector3& requestedMove)
 {
     // 初期化前は衝突形状を参照できないため、従来どおり要求移動だけを返す。
-    if (!transform || !mCapsuleCollider)
+    if (!mTransform || !mCapsuleCollider)
         return currentPosition + requestedMove;
 
     // 回転とスケールは保持し、移動判定中だけ位置を仮想的に差し替える。
-    Matrix startWorld = transform->GetWorldMatrix();    //当たり判定で回転とスケールも必要なためMatrixを取得
+    Matrix startWorld = mTransform->GetWorldMatrix();    //当たり判定で回転とスケールも必要なためMatrixを取得
     startWorld.Translation(currentPosition);            //位置だけ現在位置に書き換え
     return KinematicMover::Move(*mCapsuleCollider, startWorld, requestedMove,
         mOwner, ALL_LAYER_MASK, mCollisionSkinWidth).position;
@@ -169,7 +168,7 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
 
     //足音を鳴らす 
     SoundEmitRequest walkSound{};
-    walkSound.position = transform->GetWorldPosition(); //音源位置を登録
+    walkSound.position = mTransform->GetWorldPosition(); //音源位置を登録
     walkSound.seLabel = currentSeLabel;                 
     walkSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
     SoundEventSystem::GetInstance().Emit(walkSound);
@@ -343,7 +342,7 @@ void PlayerMover::UpdateSquat(float deltaTime)
  */
 bool PlayerMover::HasStandingClearance() const
 {
-    if (!transform || !mCapsuleCollider || !mCapsuleCollider->GetEnable())
+    if (!mTransform || !mCapsuleCollider || !mCapsuleCollider->GetEnable())
     {
         return true;
     }
@@ -357,7 +356,7 @@ bool PlayerMover::HasStandingClearance() const
         return true;
     }
 
-    const Matrix world = transform->GetWorldMatrix();
+    const Matrix world = mTransform->GetWorldMatrix();
     const Physics::Capsule capsule = mCapsuleCollider->GetWorldCapsule(world);
 
     // 高さ変更で固定される下半球の中心を基準に、しゃがみ時の頭部中心を求める。

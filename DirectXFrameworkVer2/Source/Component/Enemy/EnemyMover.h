@@ -29,7 +29,6 @@ private:
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
 	float mFootstepTimer = 0.0f;		//次の足音を発生させるまでの残り時間
 	SE_LABEL mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
-	Transform* transform = nullptr;
 	Transform* targetTransform = nullptr;
 
 	void UpdateMoveState();

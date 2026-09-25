@@ -34,8 +34,7 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 
 void ItemComponent::Start()
 {
-	transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
@@ -49,7 +48,7 @@ void ItemComponent::Start()
 	//ドロップしたときに元の大きさへ戻せるよう、配置時の拡大率を記録する
 	if (!mIsInInventory)
 	{
-		mWorldScale = transform->GetLocalScale();
+		mWorldScale = mTransform->GetLocalScale();
 	}
 }
 
@@ -132,19 +131,19 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 	//所持中のアイテムがレイ判定や移動判定を妨げないようにする
 	SetColliderEnabled(false);
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
+	if (mTransform)
 	{
 		if (holdAnchor)
 		{
 			//カメラの子にすることで、プレイヤーの視点移動へ追従させる
-			transform->SetParent(holdAnchor, false);
+			mTransform->SetParent(holdAnchor, false);
 		}
 
 		if (mIsHeld)
 		{
-			transform->SetLocalPosition(mHeldPosition);
-			transform->SetLocalRotation(mHeldRotation);
-			transform->SetLocalScale(mHeldScale);
+			mTransform->SetLocalPosition(mHeldPosition);
+			mTransform->SetLocalRotation(mHeldRotation);
+			mTransform->SetLocalScale(mHeldScale);
 		}
 	}
 
@@ -159,12 +158,12 @@ void ItemComponent::Drop(const DirectX::SimpleMath::Vector3& worldPosition)
 		return;
 	}
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
+	if (mTransform)
 	{
 		//カメラとの親子関係を解除して、指定されたワールド座標へ置き直す
-		transform->SetParent(nullptr, true);
-		transform->SetWorldPosition(worldPosition);
-		transform->SetLocalScale(mWorldScale);
+		mTransform->SetParent(nullptr, true);
+		mTransform->SetWorldPosition(worldPosition);
+		mTransform->SetLocalScale(mWorldScale);
 	}
 
 	mIsInInventory = false;

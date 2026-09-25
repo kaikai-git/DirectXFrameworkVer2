@@ -38,8 +38,6 @@ public:
 		const std::string& animationKey = ""
 	);
 
-	/** @brief コンポーネント開始処理 */
-	void Start() override;
 	/** @brief 再生時刻を進め、スキニング結果を更新する */
 	void Update(float deltaTime) override;
 	/** @brief 現在のスキニング結果を描画する */
@@ -69,7 +67,7 @@ private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
 	void UpdateSkin();
 
-	Transform* mTransform = nullptr;	
+
 	/**
 	 * @brief 通常描画と影描画で共有するワールド行列を取得する
 	 * @return モデル回転補正を含むワールド行列、またはTransformがない場合の単位行列

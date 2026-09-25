@@ -22,10 +22,9 @@ EnemyAttack::EnemyAttack(GameObject* owner, const int& updateOrder)
 void EnemyAttack::Start()
 {
 	
-	enemyTransform = mOwner->GetComponent<Transform>();
-	if (!enemyTransform)
+	if (!mTransform)
 	{
-		std::cerr << "EnemyAttack : enemyTransform is Null " << std::endl;
+		std::cerr << "EnemyAttack : mTransform is Null " << std::endl;
 		return;
 	}
 //	Transform* targetTransform =  target->GetComponent<Transform>();
@@ -41,7 +40,7 @@ bool EnemyAttack::IsTargetInRange(GameObject* target) const
 {
 	Transform* targetTransform =  target->GetComponent<Transform>();
 	if (!targetTransform) return false;
-	return (targetTransform->GetWorldPosition() - enemyTransform->GetWorldPosition()).LengthSquared() <= mAttackRange * mAttackRange;
+	return (targetTransform->GetWorldPosition() - mTransform->GetWorldPosition()).LengthSquared() <= mAttackRange * mAttackRange;
 }
 
 /**

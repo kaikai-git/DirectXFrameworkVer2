@@ -19,7 +19,6 @@ public:
 	float GetLookSpeed()const { return lookSpeed; }
 	void RequestDeathCamera();
 private:
-	Transform* transform = nullptr;
 	Transform* playerTransform = nullptr;
 	float yaw = 0.0f;
 	float pitch = 0.0f;

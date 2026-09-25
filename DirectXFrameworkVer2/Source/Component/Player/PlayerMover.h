@@ -58,7 +58,6 @@ private:
 	 */
 	bool HasStandingClearance() const;
 
-	Transform* transform = nullptr;
 	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト

@@ -37,17 +37,13 @@ MeshRenderer::~MeshRenderer()
 {
 }
 
-void MeshRenderer::Start()
-{
-	mTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-}
-
 void MeshRenderer::Draw(Renderer* renderer)
 {
 	if (!mDrawMesh || !mShader.IsValid())
 	{
 		return;
 	}
+	if (!mTransform) return;
 	Matrix world = mTransform->GetWolrdMatrix();
 	renderer->SetWorldMatrix(&world);
 
@@ -112,7 +108,8 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		!mCastShadow ||
 		!mStaticMesh ||
 		mIndexNum <= 0 ||
-		mSubsets.empty())
+		mSubsets.empty() ||
+		!mTransform)
 	{
 		return;
 	}

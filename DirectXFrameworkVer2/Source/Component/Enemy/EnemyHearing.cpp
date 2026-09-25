@@ -18,7 +18,6 @@ EnemyHearing::~EnemyHearing()
 
 void EnemyHearing::Start()
 {
-	mTransform = mOwner->GetComponent<Transform>();
 }
 
 void EnemyHearing::Update(float deltaTime)

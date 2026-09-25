@@ -24,7 +24,6 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 
 void EnemyMover::Start()
 {
-	transform = mOwner->GetComponent<Transform>();
 	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
@@ -42,7 +41,7 @@ void EnemyMover::Update(float deltaTime)
 
 void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
@@ -55,11 +54,11 @@ void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 		return;
 	}
 
-	Vector3 currentPosition = transform->GetWorldPosition();
+	Vector3 currentPosition = mTransform->GetWorldPosition();
 
 	Vector3 lookPosition = currentPosition + direction;
 
-	transform->LookAt(lookPosition);
+	mTransform->LookAt(lookPosition);
 }
 
 void EnemyMover::Stop()
@@ -82,7 +81,7 @@ bool EnemyMover::HasArrived() const
 
 void EnemyMover::UpdateFootStepSE(float deltaTime)
 {
-	if (!transform || !navMeshAgent || !navMeshAgent->HasPath() || navMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
+	if (!mTransform || !navMeshAgent || !navMeshAgent->HasPath() || navMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
 	{
 		//停止中は計測せず、次に移動したフレームですぐ最初の一歩を鳴らす
 		mFootstepTimer = 0.0f;
@@ -97,7 +96,7 @@ void EnemyMover::UpdateFootStepSE(float deltaTime)
 
 	//足音を鳴らす
 	SoundEmitRequest walkSound{};
-	walkSound.position = transform->GetWorldPosition();
+	walkSound.position = mTransform->GetWorldPosition();
 	walkSound.seLabel = mCurrentSeLabel;
 	walkSound.source = mOwner;
 	SoundEventSystem::GetInstance().Emit(walkSound);

@@ -24,7 +24,6 @@ private:
 	Shader mShader;
 
 	std::string mText = "Text";	//表示するテキスト
-	RectTransform* mRectTransform = nullptr;
 
 	TextTexture mTextTexture;
 	TextRenderSettings mSettings;
@@ -38,7 +37,6 @@ public:
 
 	UIText(GameObject* owner, const int& updateOrder = 100);
 
-	void Start() override;
 	void DrawUI(Renderer* renderer) override;
 	void SetText(const std::string text);
 	const std::string& GetText() const { return mText; }

@@ -43,8 +43,7 @@ Button::~Button()
 
 void Button::Start()
 {
-	//範囲判定にはRectTransform、状態に応じた色変更にはImageを使用する
-	mRectTransform = mOwner ? mOwner->GetComponent<RectTransform>() : nullptr;
+	//範囲判定は基底Componentが保持するRectTransformを使用する。
 	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
 	ApplyVisualState();
 }

@@ -37,7 +37,6 @@ protected:
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
 	//取得中は当たり判定を無効にし、配置時は再び有効にする
 	void SetColliderEnabled(bool enabled);
-	Transform* transform = nullptr;
 public:
 	/**
 	 * @brief アイテム共通の編集・保存対象をComponentのProperty一覧へ登録する

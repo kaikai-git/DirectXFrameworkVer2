@@ -34,7 +34,6 @@ EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
 
 void EnemyVision::Start()
 {
-    mTransform = mOwner->GetComponent<Transform>();
 
     // 明示的に対象が設定されていない場合は、現在のシーンからPlayerを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())

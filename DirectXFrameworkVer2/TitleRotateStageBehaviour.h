@@ -35,7 +35,6 @@ public:
 
 
 private:
-    Transform* transform = nullptr;
     DirectX::SimpleMath::Vector3 mPivotOffset{};
     DirectX::SimpleMath::Vector3 mPivotPosition{};
     DirectX::SimpleMath::Vector3 mLastAppliedLocalPosition{}; // 自身の回転補正と外部からの移動を区別する基準位置

@@ -14,7 +14,6 @@ class EnemyVision : public Component
 	DECLARE_COMPONENT(EnemyVision)
 
 private:
-    Transform* mTransform = nullptr;
     GameObject* mTarget = nullptr;
     PlayerColliderMarker* mPlayerColliderMarker = nullptr;
 	PlayerLightExposure* mPlayerLightExposure = nullptr;

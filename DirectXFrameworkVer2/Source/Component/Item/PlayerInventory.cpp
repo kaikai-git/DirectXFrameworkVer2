@@ -147,7 +147,6 @@ bool PlayerInventory::UseSelectedItem()
 	//投擲物などがカメラの位置と向きを使用できるよう、使用時の情報を渡す
 	Transform* holdAnchor = ResolveHoldAnchor();
 	Transform* itemTransform = item->GetOwner() ? item->GetOwner()->GetComponent<Transform>() : nullptr;
-	Transform* playerTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 	if (itemTransform)
 	{
 		context.useOrigin = itemTransform->GetWorldPosition();
@@ -156,9 +155,9 @@ bool PlayerInventory::UseSelectedItem()
 	{
 		context.useDirection = holdAnchor->GetForward();
 	}
-	else if (playerTransform)
+	else if (mTransform)
 	{
-		context.useDirection = playerTransform->GetForward();
+		context.useDirection = mTransform->GetForward();
 	}
 
 	const ItemUseResult result = item->Use(context);
@@ -179,14 +178,13 @@ bool PlayerInventory::UseSelectedItem()
 bool PlayerInventory::DropSelectedItem()
 {
 	ItemComponent* item = GetSelectedItem();
-	Transform* playerTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-	if (!item || !playerTransform)
+	if (!item || !mTransform)
 	{
 		return false;
 	}
 
 	//上下方向を無視したプレイヤーの前方を、アイテムの配置方向として使用する
-	DirectX::SimpleMath::Vector3 forward = playerTransform->GetForward();
+	DirectX::SimpleMath::Vector3 forward = mTransform->GetForward();
 	forward.y = 0.0f;
 	if (forward.LengthSquared() <= 0.000001f)
 	{
@@ -198,7 +196,7 @@ bool PlayerInventory::DropSelectedItem()
 	}
 
 	//身体との重なりを避けるため、プレイヤーの少し前方かつ足元付近へ置く
-	const DirectX::SimpleMath::Vector3 dropPosition = playerTransform->GetWorldPosition() +
+	const DirectX::SimpleMath::Vector3 dropPosition = mTransform->GetWorldPosition() +
 		forward * mDropForwardDistance + DirectX::SimpleMath::Vector3::Up * mDropHeight;
 
 	//先にスロット参照を外してから、アイテムをワールド状態へ戻す

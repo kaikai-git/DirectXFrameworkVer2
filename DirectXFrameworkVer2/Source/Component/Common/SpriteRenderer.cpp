@@ -89,13 +89,9 @@ void SpriteRenderer::Draw(Renderer* renderer)
 		deviceContext->PSSetShaderResources(0, 1, nullSRV);	//スロット0のテクスチャ（直前に描画されたテクスチャ）を外す
 	}
 
-	Matrix identity = Matrix::Identity;
-
 	// Transform がなければ単位行列を使用
 
-	transform = mOwner->GetComponent<Transform>();
-
-	if (!transform)
+	if (!mTransform)
 	{
 		Matrix identity = Matrix::Identity;
 		renderer->SetWorldMatrix(&identity);
@@ -103,7 +99,7 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	else
 	{
 		////親子合成済みワールド行列をそのまま GPU にセット
-		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+		renderer->SetWorldMatrix(&mTransform->GetWolrdMatrix());
 
 	}
 
