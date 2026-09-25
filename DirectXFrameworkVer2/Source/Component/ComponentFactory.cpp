@@ -41,6 +41,7 @@
 #include "Item/PlayerInventory.h"
 #include "TitleManager.h"
 #include "GameManager.h"
+#include "GameOverManager.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
 std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
 
@@ -56,6 +57,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(BoxCollider)
     REGISTER_COMPONENT(CapsuleCollider)
     REGISTER_COMPONENT(GameManager)
+    REGISTER_COMPONENT(GameOverManager)
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
     REGISTER_COMPONENT(PlayerColliderMarker)

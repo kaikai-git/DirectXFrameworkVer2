@@ -7,12 +7,10 @@ class GameObjectReference
 {
 private:
 	std::string mUUID = "";
-	GameObject* mObject = nullptr;
 
 public:
 	void Set(GameObject* gameObject);
 
-	bool Resolve();
 	GameObject* Get() const;
 	const std::string& GetUUID() const { return mUUID; }
 	void SetUUID(const std::string& uuid);

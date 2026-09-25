@@ -14,6 +14,7 @@
 namespace
 {
 	SCENE_NAME gameScene = SCENE_NAME::TEST;	//スタートボタンの押下後に遷移するシーン
+	constexpr float TitleStartFadeDurationSeconds = 1.5f;	// タイトルからゲームへ移動する際のフェード時間
 }
 /**
  * @brief タイトル画面の参照先をInspectorとシーン保存の共通Propertyへ登録する
@@ -39,10 +40,8 @@ void TitleMenuController::Start()
 	InputAction::ChangeActionMap(UI);
 
 	//スタートボタンの参照を取得
-	if (mStartButtonObject.Resolve())
+	if (GameObject* startButtonObject = mStartButtonObject.Get())
 	{
-		GameObject* startButtonObject = mStartButtonObject.Get();
-
 		mStartButton = startButtonObject->GetComponent<Button>();
 		mStartButtonRect = startButtonObject->GetComponent<RectTransform>();
 	}
@@ -52,10 +51,8 @@ void TitleMenuController::Start()
 	}
 
 	//終了ボタンの参照を取得
-	if (mExitButtonObject.Resolve())
+	if (GameObject* exitButtonObject = mExitButtonObject.Get())
 	{
-		GameObject* exitButtonObject = mExitButtonObject.Get();
-
 		mExitButton = exitButtonObject->GetComponent<Button>();
 		mExitButtonRect = exitButtonObject->GetComponent<RectTransform>();
 	}
@@ -65,10 +62,8 @@ void TitleMenuController::Start()
 	}
 
 	//フェード用UIの参照を取得
-	if (mFadeOverlayObject.Resolve())
+	if (GameObject* fadeObject = mFadeOverlayObject.Get())
 	{
-		GameObject* fadeObject = mFadeOverlayObject.Get();
-
 		mTitleFade = fadeObject->GetComponent<FadeBehaviour>();
 	}
 	else
@@ -78,13 +73,11 @@ void TitleMenuController::Start()
 
 	//選択中の項目を示す矢印の参照を取得
 
-	if (mSelectionArrowObject.Resolve())
+	if (GameObject* selectionArrow = mSelectionArrowObject.Get())
 	{
-		GameObject* mSelectionArrow = mSelectionArrowObject.Get();
+		mSelectionArrowRect = selectionArrow->GetComponent<RectTransform>();
 
-		mSelectionArrowRect = mSelectionArrow->GetComponent<RectTransform>();
-
-		mSelectionArrowImage = mSelectionArrow->GetComponent<Image>();
+		mSelectionArrowImage = selectionArrow->GetComponent<Image>();
 	}
 	else
 	{
@@ -195,10 +188,10 @@ void TitleMenuController::BeginStartTransition()
 		mExitButton->SetInteractable(false);
 	}
 
-	if (mTitleFade && mTitleFade->BeginFadeOut([]
+	if (mTitleFade && mTitleFade->RequestFade([]
 		{
 			SceneManager::GetInstance().RequestChangeScene(gameScene);
-		}, FadeType::FadeOut))
+		}, FadeType::FadeOut, TitleStartFadeDurationSeconds))
 	{
 		return;
 	}

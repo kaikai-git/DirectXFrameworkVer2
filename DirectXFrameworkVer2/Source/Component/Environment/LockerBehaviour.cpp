@@ -37,14 +37,15 @@ void LockerBehaviour::Start()
 	//カメラ回転に必要な初期化
 	{
 		//ロッカーカメラ座標：保存済みUUIDがない場合は処理返す
-		if (!mLockerCamTObj.Resolve())
+		GameObject* lockerCameraObject = mLockerCamTObj.Get();
+		if (!lockerCameraObject)
 		{
 			std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
 				<< mLockerCamTObj.GetUUID() << std::endl;
 			return;
 		}
 
-		mLockerCameraTransform = mLockerCamTObj.Get()->GetComponent<Transform>();
+		mLockerCameraTransform = lockerCameraObject->GetComponent<Transform>();
 		if (!mLockerCameraTransform)
 		{
 			std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
@@ -54,7 +55,8 @@ void LockerBehaviour::Start()
 
 		//プレイヤーカメラ
 		{
-			if (!mFirstPersonCamObj.Resolve())
+			GameObject* firstPersonCameraObject = mFirstPersonCamObj.Get();
+			if (!firstPersonCameraObject)
 			{
 				std::cerr << "LockerBehaviour: mFirstPersonCamObj reference could not be resolved. UUID: "
 					<< mFirstPersonCamObj.GetUUID() << std::endl;
@@ -62,7 +64,7 @@ void LockerBehaviour::Start()
 			}
 
 			//Transform取得
-			mFirstPersonCamT = mFirstPersonCamObj.Get()->GetComponent<Transform>();
+			mFirstPersonCamT = firstPersonCameraObject->GetComponent<Transform>();
 			if (!mFirstPersonCamT)
 			{
 				std::cerr << "LockerBehaviour:mFirstPersonCamObj Transform is null." << std::endl;
@@ -70,7 +72,7 @@ void LockerBehaviour::Start()
 			}
 			
 			//一人称カメラコンポーネント取得
-			mFirstPersonCamComp = mFirstPersonCamObj.Get()->GetComponent<FirstPersonCamera>();
+			mFirstPersonCamComp = firstPersonCameraObject->GetComponent<FirstPersonCamera>();
 			if (!mFirstPersonCamComp)
 			{
 				std::cerr << "LockerBehaviour:mFirstPersonCamComp FirstPersonCamera is null." << std::endl;

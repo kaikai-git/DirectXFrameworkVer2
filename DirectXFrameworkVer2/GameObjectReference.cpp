@@ -10,39 +10,13 @@ void GameObjectReference::Set(GameObject* gameObject)
 		Clear();
 		return;
 	}
-	mObject = gameObject;
 	mUUID = gameObject->GetUUID();
 }
 
 
 /**
- * @brief UUIDから目的のゲームオブジェクトを取得する
- *
- * @return 
- */
-bool GameObjectReference::Resolve()
-{
-	if (mUUID.empty())
-	{
-		mObject = nullptr;
-		return false;
-	}
-
-	Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
-	if (!currentScene)
-	{
-		mObject = nullptr;
-		return false;
-	}
-
-	mObject = currentScene->FindGameObjectByUUID(mUUID);
-	return mObject != nullptr;
-}
-
-/**
- * @brief 有効なポインタ化を確認して返却
- *
- * @return 
+ * @brief 現在のシーンからUUIDに一致するGameObjectを取得する
+ * @return 参照先が存在する場合はそのGameObject、存在しない場合はnullptr
  */
 GameObject* GameObjectReference::Get() const
 {
@@ -63,13 +37,11 @@ GameObject* GameObjectReference::Get() const
 void GameObjectReference::SetUUID(const std::string& uuid)
 {
 	mUUID = uuid;
-	mObject = nullptr;
 }
 
 void GameObjectReference::Clear()
 {
 	mUUID.clear();
-	mObject = nullptr;
 }
 
 /**

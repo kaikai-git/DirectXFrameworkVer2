@@ -5,8 +5,6 @@
 
 SoundManager::SoundManager()
 {
-
-
 	sound.Init();
 }
 
@@ -14,9 +12,6 @@ SoundManager::~SoundManager()
 {
 	sound.Uninit();
 }
-
-
-//void SoundManage
 
 void SoundManager::PlayBGM(BGM_LABEL label)
 {

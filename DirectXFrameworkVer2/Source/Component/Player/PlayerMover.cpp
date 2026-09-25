@@ -42,7 +42,8 @@ void PlayerMover::Start()
     mCapsuleCollider = mOwner->GetComponent<CapsuleCollider>();
 
     //プレイヤーカメラの参照を復元
-    if (!mPlayerCam.Resolve())
+    GameObject* playerCam = mPlayerCam.Get();
+    if (!playerCam)
     {
         std::cerr << "PlayerMover: PlayerCamera reference could not be resolved. UUID: "
             << mPlayerCam.GetUUID() << std::endl;
@@ -51,13 +52,12 @@ void PlayerMover::Start()
 
     //カメラの初期化
     {
-        GameObject* playerCam = mPlayerCam.Get();
-        cameraTransform = playerCam ? playerCam->GetComponent<Transform>() : nullptr;
-
+        cameraTransform = playerCam->GetComponent<Transform>();
 
         if (!cameraTransform)
         {
             std::cout << "PlayerCameraTransform is Null" << std::endl;
+            return;
         }
 
         //カメラの高さを立っている時の位置にする
