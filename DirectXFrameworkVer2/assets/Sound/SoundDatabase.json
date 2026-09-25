@@ -134,6 +134,33 @@
             "Label": "GlassCrack",
             "Loop": false,
             "MaxDistance": 420.29998779296875
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakA",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakA",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakB",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakB",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakC.",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakC",
+            "Loop": false,
+            "MaxDistance": 30.0
         }
     ],
     "Version": 1

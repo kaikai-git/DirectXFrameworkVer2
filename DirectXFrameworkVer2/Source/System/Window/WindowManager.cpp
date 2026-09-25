@@ -56,9 +56,11 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	// インスタンスハンドル設定
 	m_hInst = hInst;
 
-	// 起動操作中のディスプレイを選び、タスクバーを除いた作業領域を基準にする。
+	//現在のマウスのスクリーン座標を取得
 	POINT cursorPosition{};
 	GetCursorPos(&cursorPosition);
+
+	//カーソルがある位置から、対応するモニターを取得
 	MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
 	const HMONITOR monitor = MonitorFromPoint(cursorPosition, MONITOR_DEFAULTTOPRIMARY);
 	RECT workArea{};

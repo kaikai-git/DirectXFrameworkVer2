@@ -34,6 +34,31 @@ SoundDataBase::SoundDataBase()
 	30.0f,
 	SoundEventType::ObjectImpact };
 
+	// ドア移動中の軋みを複数の短いSEでつなぎ、NPCにもドア音として通知する。
+	mDefinitions[static_cast<size_t>(SE_LABEL::DOOR_CRACK)] = {
+	"SE_DoorCreakA",
+	1.0f,
+	false,
+	true,
+	30.0f,
+	SoundEventType::Door };
+
+	mDefinitions[static_cast<size_t>(SE_LABEL::DOOR_CRACK_B)] = {
+	"SE_DoorCreakB",
+	1.0f,
+	false,
+	true,
+	30.0f,
+	SoundEventType::Door };
+
+	mDefinitions[static_cast<size_t>(SE_LABEL::DOOR_CRACK_C)] = {
+	"SE_DoorCreakC.",
+	1.0f,
+	false,
+	true,
+	30.0f,
+	SoundEventType::Door };
+
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
 

@@ -428,11 +428,13 @@ HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 	m_pDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ID3D11ShaderResourceView* nullResource = nullptr;
 	m_pDeviceContext->PSSetShaderResources(0, 1, &nullResource);
-	m_pDeviceContext->Flush();
-	releaseSizeResources();
+	m_pDeviceContext->Flush();	//Contextに溜まっているGPUコマンドをドライバへ送る
+	releaseSizeResources();	//古いサイズのリソースを解放
 
+	//SwapChainが持っているBackBufferを新しいサイズに変更
 	HRESULT hr = m_pSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
 		static_cast<UINT>(newHeight), DXGI_FORMAT_UNKNOWN, 0);
+
 	if (FAILED(hr))
 	{
 		CreateRenderAndDepethResources(previousWidth, previousHeight);

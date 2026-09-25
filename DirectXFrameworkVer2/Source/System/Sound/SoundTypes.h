@@ -28,6 +28,9 @@ enum class SE_LABEL
 	ITEM_PICK_UP,  //アイテムの取得音
 	ITEM_DROP,     //アイテムを置く音
 	GLASS_CRACK,
+	DOOR_CRACK,	   //ドアの軋み音A
+	DOOR_CRACK_B,	//ドアの軋み音B
+	DOOR_CRACK_C,	//ドアの軋み音C
 	MAX
 };
 
@@ -76,6 +79,9 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::ITEM_PICK_UP: return "ItemPickUp";
 	case SE_LABEL::ITEM_DROP:    return "ItemDrop";
 	case SE_LABEL::GLASS_CRACK:  return "GlassCrack";
+	case SE_LABEL::DOOR_CRACK:   return "DoorCreakA";
+	case SE_LABEL::DOOR_CRACK_B: return "DoorCreakB";
+	case SE_LABEL::DOOR_CRACK_C: return "DoorCreakC";
 
 
 	default:              return "Unknown";

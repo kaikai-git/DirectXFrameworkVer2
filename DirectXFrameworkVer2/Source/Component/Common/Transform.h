@@ -20,7 +20,6 @@ class Transform :public Component
     Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
     Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
 
-
     Matrix worldMatrix;                                  //ワールドでの行列
     Matrix localMatrix;                                  //ローカルでの行列
 
