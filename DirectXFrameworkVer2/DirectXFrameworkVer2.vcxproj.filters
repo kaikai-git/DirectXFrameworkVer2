@@ -427,9 +427,6 @@
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
       <Filter>System\NavMesh</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\GameLoop\Editor.cpp">
-      <Filter>System\GameLoop</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Physics\Physics.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
@@ -574,6 +571,7 @@
     <ClCompile Include="RenderPipeline.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="GameOverManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -885,9 +883,6 @@
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h">
       <Filter>System\NavMesh</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\GameLoop\Editor.h">
-      <Filter>System\GameLoop</Filter>
-    </ClInclude>
     <ClInclude Include="Source\System\Physics\Physics.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
@@ -1063,6 +1058,8 @@
     <ClInclude Include="RenderPipeline.h">
       <Filter>System\Render</Filter>
     </ClInclude>
+    <ClInclude Include="GameOverManager.h" />
+    <ClInclude Include="IHoldInteracted.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">

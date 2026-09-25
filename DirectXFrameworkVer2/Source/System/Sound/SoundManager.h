@@ -18,6 +18,8 @@ public:
 	void PlayBGM(BGM_LABEL label);
 	void ResumeBGM(BGM_LABEL label);
 	void StopBGM(BGM_LABEL label);
+	/** @brief Play停止時などに、再生中の全BGMを停止する */
+	void StopAllBGM();
 
 	void SwitchBGM(BGM_LABEL label);
 

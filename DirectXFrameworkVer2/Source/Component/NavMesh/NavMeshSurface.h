@@ -21,6 +21,9 @@ private:
     NavigationBuildSetting mBuildSettings; ///< RecastでNavMeshを生成するときの各種設定
 
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
+	bool mDebugInitialized = false;
+	/** @brief EditとPlayで共通のNavMesh表示資源を一度だけ準備する */
+	void InitializeDebugVisuals();
 
     // Recastへ渡す入力ジオメトリのデバッグ描画用データ
     bool mDrawInputGeometry = true;                    ///< 入力ジオメトリの辺を描画するか
@@ -48,6 +51,7 @@ private:
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
     void Start()override;
+	void StartEditor() override;
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
     void DrawDebug(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する

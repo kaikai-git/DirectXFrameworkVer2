@@ -8,6 +8,9 @@
 Transform::Transform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	////基底Component構築中は所有者へ未登録のため、Transform自身の参照をここで設定する。
+	//mTransform = this;
+
 	//todo プロパティの恩恵を受けれていないため、ゲッターセッターを引数として渡せる用にした方がいい？
 	RegisterCustomProperty(
 		PropertyFlags::Debug,
@@ -117,6 +120,23 @@ void Transform::Start()
 }
 
 void Transform::Update(float deltaTime)
+{
+	GetWorldMatrix();
+}
+
+/**
+ * @brief 全GameObjectの配置後、保存済みUUIDから親子関係を一度だけ復元する
+ */
+void Transform::StartEditor()
+{
+	ResolveParent();
+}
+
+/**
+ * @brief Edit中の座標変更と後から追加された親を行列へ反映する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void Transform::UpdateEditor(float deltaTime)
 {
 	GetWorldMatrix();
 }

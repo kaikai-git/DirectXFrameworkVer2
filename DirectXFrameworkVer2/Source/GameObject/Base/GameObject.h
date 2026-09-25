@@ -21,9 +21,12 @@ class GameObject
 {
 private:
     std::string uuid;   //一意なID
-    bool isStarted = false; //Startが実施されたか
+    bool isStarted = false; //Play用のStartが実施されたか
+    bool isEditorStarted = false; //Edit用のStartEditorが実施されたか
     bool isDead = false;    //削除フラグ
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
+	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
+	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
 protected:
     Layer layer = Layer::GAME_OBJECT;
     Tag tag = Tag::DEFAULT;
@@ -37,33 +40,40 @@ public:
     {
         return mSpace;
     }   
+
+    Transform* GetTransform() const { return mTransform; }
+    RectTransform* GetRectTransform() const { return mRectTransform; }
     
     std::string GetUUID() const { return uuid; }
 
     std::vector<std::unique_ptr<Component>> components;
 
-     //コンポーネント追加
-                        //Argsで任意の引数の型...で可変長の引数になる
+     /**
+      * @brief Componentを更新順に追加し、開始済みのモードでは対応する開始処理を呼ぶ
+      * @tparam T 追加するComponentの型
+      * @tparam Args コンストラクタ引数の型
+      * @param args Componentへ渡すコンストラクタ引数
+      * @return 追加または既存のComponent。空間区分に合わない場合はnullptr
+      */
      template<typename T,typename...Args>
-                    //Args&&でフォワーディング転送：左辺値か右辺値い関わらずTのコンストラクタに渡せる
      T* AddComponent(Args&&...args)
      {
          //TがComponentを継承しているか検証
          static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-         //TransformはGameObjectに必ず1つだけ持たせる
+         //TransformはWorldオブジェクトに1つだけ持たせる
          if constexpr (std::is_same_v<T, Transform>)
          {
-             //UIオブジェクトへTransformを追加しようとすると、生成せずにnullptrを返す
+             // UIへ追加すると空間用Componentが二重になるため拒否する。
              if (mSpace != GameObjectSpace::World)
              {
                  return nullptr;
              }
 
-             //すでにTransformを持っていないか確認する
-             if (T* transform = GetComponent<T>())
+             //FactoryやJSONから再追加されても、所有するTransformは1つに保つ。
+             if (mTransform)
              {
-                 return transform;
+                 return mTransform;
              }
          }
 
@@ -75,9 +85,9 @@ public:
                  return nullptr;
              }
 
-             if (T* rectTransform = GetComponent<T>())
+             if (mRectTransform)
              {
-                 return rectTransform;
+                 return mRectTransform;
              }
          }
 
@@ -100,12 +110,27 @@ public:
          }
 
          components.insert(iter, std::move(comp));
+         if constexpr (std::is_same_v<T, Transform>)
+         {
+             //構築が完了したTransformだけを、後続Componentが参照できるよう所有者へ公開する。
+             mTransform = compPtr;
+         }
+         if constexpr (std::is_same_v<T, RectTransform>)
+         {
+             //構築が完了したRectTransformだけを、後続のUI Componentへ公開する。
+             mRectTransform = compPtr;
+         }
          
-         //動的なコンポーネント生成時の処理（起動してるオブジェクトはStartとAwake通らないため
-         if (isStarted)
+         // 開始済みのGameObjectへ後から追加したComponentだけ、そのモードの開始処理を呼ぶ。
+         if (isStarted && SceneManager::GetInstance().IsPlaying())
          {
              compPtr->Awake();   // 自己初期化
              compPtr->Start();   // 他コンポーネントとの連携
+         }
+         else if (isEditorStarted && !SceneManager::GetInstance().IsPlaying())
+         {
+             compPtr->Awake();
+             compPtr->StartEditor();
          }
 
          return compPtr;
@@ -162,11 +187,17 @@ public:
     void Awake();               //自分自身の準備
     void AwakeComponents();
 
-    void Start();               //相手との接続
-    void StartComponents();
+    /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
+    void Start();
+	/** @brief Edit用の開始処理をGameObjectごとに一度だけ実行する */
+	void StartEditor();
 
     void Update(float deltaTime);
-    void UpdateComponents(float deltaTime);
+    /**
+     * @brief Edit用の開始処理を終えたComponentを更新する
+     * @param deltaTime 前フレームからの経過時間
+     */
+    void UpdateEditor(float deltaTime);
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);

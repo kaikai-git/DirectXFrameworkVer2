@@ -14,7 +14,6 @@ class NavMeshAgent :public Component
 	DECLARE_COMPONENT(NavMeshAgent)
 
 	private:
-	Transform* mTransform = nullptr;
 
 	std::vector<DirectX::SimpleMath::Vector3> mPath;	//FindPath()で取得した通過地点
 	size_t mCurrentPathIndex = 0;						// 現在向かっている通過地点番号

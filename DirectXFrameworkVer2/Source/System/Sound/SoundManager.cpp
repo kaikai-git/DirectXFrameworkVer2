@@ -30,6 +30,17 @@ void SoundManager::StopBGM(BGM_LABEL label)
 	sound.StopBGM(label);
 }
 
+/**
+ * @brief ラベルごとに保持されるVoiceをすべて停止し、以前のシーンのBGMを残さない
+ */
+void SoundManager::StopAllBGM()
+{
+	for (int index = 0; index < static_cast<int>(BGM_LABEL::MAX); ++index)
+	{
+		sound.StopBGM(static_cast<BGM_LABEL>(index));
+	}
+}
+
 void SoundManager::SwitchBGM(BGM_LABEL label)
 {
 	//BGMを止めて子更新する

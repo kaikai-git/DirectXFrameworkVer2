@@ -2,10 +2,18 @@
 #include "GameObject.h"
 #include <imgui.h>
 
+/**
+ * @brief 所有者の空間区分に応じたTransform参照を保持する
+ * @param owner 所有するGameObject
+ * @param updateOrder 更新順序
+ * WorldではmTransform、UIではmRectTransformが有効となる。
+ */
 Component::Component(GameObject* owner, const int& updateOrder)
 {
 	mOwner = owner;
 	mUpdateOrder = updateOrder;
+	mTransform = mOwner->GetTransform();
+	mRectTransform = mOwner->GetRectTransform();
 }
 
 Component::~Component()
@@ -24,10 +32,18 @@ void Component::Start()
 
 }
 
-
 void Component::Update(float deltaTime)
 {
 
+}
+
+void Component::StartEditor()
+{
+}
+
+void Component::UpdateEditor(float deltaTime)
+{
+	(void)deltaTime;
 }
 
 

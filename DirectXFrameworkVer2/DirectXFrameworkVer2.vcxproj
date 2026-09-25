@@ -175,7 +175,6 @@
     <ClCompile Include="Source\AI\PatrolState.cpp" />
     <ClCompile Include="Source\AI\SearchState.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
-    <ClCompile Include="Source\System\GameLoop\Editor.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\AI\IdleState.cpp" />
     <ClCompile Include="Source\AI\InvestigateState.cpp" />
@@ -321,7 +320,6 @@
     <ClInclude Include="Source\AI\SearchState.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
-    <ClInclude Include="Source\System\GameLoop\Editor.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\IdleState.h" />
     <ClInclude Include="Source\AI\InvestigateState.h" />

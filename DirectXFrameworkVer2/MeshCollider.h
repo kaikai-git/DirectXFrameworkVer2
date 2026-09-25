@@ -42,7 +42,6 @@ private:
 		bool IsLeaf() const { return leftChild < 0 && rightChild < 0; }	  //子ノードを持たない末端ノードか調べる
 	};
 
-	Transform* transform = nullptr;					//コライダーをワールド空間へ配置するTransform
 	std::shared_ptr<const StaticMesh> mMesh;		//当たり判定の生成元となるStaticMesh
 	std::vector<CollisionTriangle> mTriangles;		//StaticMeshから作成した有効な三角形一覧
 	std::vector<std::size_t> mTriangleOrder;		//BVH内で使用する三角形の並び順
@@ -70,7 +69,12 @@ private:
 public:
 	MeshCollider(GameObject* owner, const int& updateOrder = 1);
 	void Start()override;										//当たり判定用データを初期構築する
-	void Update(float deltaTime)override;
+	void StartEditor() override;
+	/**
+	 * @brief Edit中のモデル変更に合わせて当たり判定形状を更新する
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateEditor(float deltaTime) override;
 	void DrawDebug(Renderer* renderer)override;				//AABBと三角形の辺を描画する
 	ColliderShape GetShape() const override { return ColliderShape::Mesh; }
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;	//レイと最も近い三角形の距離を返す

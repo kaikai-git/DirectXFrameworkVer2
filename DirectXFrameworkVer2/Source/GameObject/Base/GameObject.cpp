@@ -23,11 +23,15 @@ static std::string GenerateUUID()
 }
 
 
+/**
+ * @brief 空間区分に応じてTransformかRectTransformを1つだけ生成する
+ * @param space オブジェクトの空間区分
+ */
 GameObject::GameObject(GameObjectSpace space) : mSpace(space)
 {
 	uuid = GenerateUUID();
 
-	//GmaeOvjectの空間によってTransformかRectTransformを追加する
+	//座標系を最初に作成
 	if (mSpace == GameObjectSpace::UI)
 	{
 		layer = Layer::UI;
@@ -80,7 +84,7 @@ bool GameObject::GetActive() const
 	}
 
 	//親オブジェクトが非アクティブなら自分も非アクティブ
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
 		{
@@ -109,38 +113,89 @@ void GameObject::AwakeComponents()
 	}
 }
 
+/**
+ * @brief Play用の開始処理を既存Componentへ一度ずつ実行する
+ * 開始中に追加されたComponentはAddComponentが起動するため、走査対象を先に固定する。
+ */
 void GameObject::Start()
 {
-	//if (!GetActive())return;
+	if (!GetActive())
+	{
+		return;
+	}
+
+	if (isStarted) return;
 	isStarted = true;
-	StartComponents();
-}
 
-
-void GameObject::StartComponents()
-{
-
+	// コンポーネントのStart内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
+	std::vector<Component*> startTargets;
+	startTargets.reserve(components.size());
 	for (auto& comp : components)
 	{
+		startTargets.push_back(comp.get());
+	}
+	for (Component* comp : startTargets)
+	{
 		comp->Start();
+	}
+}
+
+/**
+ * @brief Edit用の開始処理をGameObjectごとに一度だけ実行する
+ * 開始処理中のComponent追加はAddComponentが起動するため、既存の対象だけを先に固定する。
+ */
+void GameObject::StartEditor()
+{
+	if (!GetActive())
+	{
+		return;
+	}
+
+	if (isEditorStarted) return;
+	isEditorStarted = true;
+
+	// StartEditor内でComponentが追加されてもvectorの走査を壊さず、追加分はAddComponentで起動する。
+	std::vector<Component*> startTargets;
+	startTargets.reserve(components.size());
+	for (auto& comp : components)
+	{
+		startTargets.push_back(comp.get());
+	}
+	for (Component* comp : startTargets)
+	{
+		comp->StartEditor();
 	}
 }
 
 void GameObject::Update(float deltaTime)
 {
 	if (!GetActive())return;
-	UpdateComponents(deltaTime);
-}
-
-
-void GameObject::UpdateComponents(float deltaTime)
-{
 
 	for (auto& comp : components)
 	{
-		if(comp->GetEnable())
+		if (comp->GetEnable())
 		{
 			comp->Update(deltaTime);
+		}
+	}
+}
+
+/**
+ * @brief 開始済みのComponentで編集用の表示と操作を更新する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void GameObject::UpdateEditor(float deltaTime)
+{
+	if (!GetActive())
+	{
+		return;
+	}
+
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable())
+		{
+			comp->UpdateEditor(deltaTime);
 		}
 	}
 }
@@ -216,7 +271,7 @@ void GameObject::Destroy()
 {
 	isDead = true;
 	// Transformから親子関係を切る
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		// 親のchildrenリストから自分を削除
 		t->SetParent(nullptr, false);
@@ -233,7 +288,7 @@ void GameObject::Destroy()
 std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 {
 	std::vector<GameObject*> result;
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		for (Transform* child : t->GetChildren())
 		{
@@ -250,7 +305,7 @@ std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 /// <returns></returns>
 GameObject* GameObject::GetParent() const  
 {
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		if (Transform* parent = t->GetParent())
 		{

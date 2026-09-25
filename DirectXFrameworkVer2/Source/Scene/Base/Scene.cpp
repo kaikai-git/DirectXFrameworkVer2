@@ -5,13 +5,21 @@
 #include <fstream>
 #include <iomanip>
 #include "WindowManager.h"
+#include "CameraComponent.h"
+#include "SceneCameraController.h"
 #include "TestObject.h"
 #include "DebugDraw.h"
 #include "Debugger.h"
-void Scene::Init(std::vector<WindowManager*>& windows)
+/**
+ * @brief シーンをディスクまたはPlay開始前の保存状態から構築する
+ * @param windows カメラを割り当てるウィンドウ
+ * @param sceneSnapshot 指定時はディスクの代わりに復元するシーンデータ
+ */
+void Scene::Init(std::vector<WindowManager*>& windows, const nlohmann::json* sceneSnapshot)
 {
-	LoadSceneObj();					//オブジェクト自体のロード
-	AddPendingObjToSceneObj();		//カメラをシーンゲームオブジェクトに追加してウィンドウとバインドする
+	if (sceneSnapshot) LoadSceneFromJson(*sceneSnapshot);
+	else LoadSceneFromFile();
+	AddPendingObjToSceneObj();		//ロード中に生成したGameObjectをシーンへ配置する
 	BindCameraWindow(windows);
 }
 
@@ -39,24 +47,26 @@ void Scene::AddPendingObjToSceneObj()
 		sceneGameObjects.push_back(std::move(pendingObj));
 	}
 
-	//Startを呼ぶ
-	for (auto& o : sceneGameObjects) 
-	{
-		if (!o->GetIsStarted()) // 未開始なら
-		{ 
-			o->Start();         
-		}
-	}
-
 	isRequestSeparateLayer = true;
 
 	pendingSceneGameObjects.clear();
 }
 
-//破壊フラグの立ったシーンオブジェクトを削除
+/**
+ * @brief 破棄対象のEditor選択を解除してからシーンオブジェクトを削除する
+ */
 void Scene::Destroy()
 {
 	size_t beforeDestroySize = sceneGameObjects.size();
+	// Editorが保持する選択対象を破棄前に解除し、次のInspector描画で解放済み領域を読まない。
+	for (const auto& obj : sceneGameObjects)
+	{
+		//今から削除するGameObjectが選択中なら、選択解除しておく
+		if (obj->GetIsDestroy())
+		{
+			Debugger::GetInstance().ClearSelectionIfMatches(obj.get());
+		}
+	}
 
 	sceneGameObjects.erase(
 		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
@@ -105,10 +115,47 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 	return nullptr;
 }
 
-void Scene::Update(float deltaTime)
+void Scene::StartRuntime()
 {
-	//オブジェクト追加処理
 	AddPendingObjToSceneObj();
+	// すべてのGameObjectを先に配置し、Start内の参照解決で生成順に依存しないようにする。
+	for (auto& object : sceneGameObjects)
+	{
+		
+		object->Start();
+		
+	}
+}
+
+/**
+ * @brief 全GameObjectを配置してからEditor用の開始処理を呼ぶ
+ * 親子参照などの解決が生成順に依存しないようにする。
+ */
+void Scene::StartEditor()
+{
+	AddPendingObjToSceneObj();
+	for (auto& object : sceneGameObjects)
+	{
+		
+			object->StartEditor();
+		
+	}
+}
+
+void Scene::UpdateEditor(float deltaTime)
+{
+	StartEditor();
+	for (auto& object : sceneGameObjects)
+	{
+		object->UpdateEditor(deltaTime);
+	}
+	Destroy();
+}
+
+void Scene::UpdateRuntime(float deltaTime)
+{
+	// 未開始のオブジェクトをすべてシーンへ配置してから起動する。
+	StartRuntime();
 
 	//更新処理
 	for (auto& o : sceneGameObjects)
@@ -231,13 +278,7 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 
 void Scene::SaveSceneObj()
 {
-	nlohmann::json sceneJson;
-
-	for (auto& obj : sceneGameObjects)
-	{
-		// 各オブジェクトにJSONを作らせて、配列に追加
-		sceneJson["Objects"].push_back(obj->SaveGameObject());
-	}
+	const nlohmann::json sceneJson = SerializeScene();
 
 	std::ofstream file(sceneJsonPath);
 	if (file.is_open())
@@ -247,10 +288,26 @@ void Scene::SaveSceneObj()
 	}
 }
 
-/// <summary>
-/// JSONから保存したゲームオブジェクト情報を読み出し
-/// </summary>
-void Scene::LoadSceneObj()
+/**
+ * @brief 編集状態を既存のシーン保存形式でメモリに記録する
+ * @return シーン内のGameObjectを含むJSON
+ */
+nlohmann::json Scene::SerializeScene()
+{
+	AddPendingObjToSceneObj();
+	Destroy();
+	nlohmann::json sceneJson;
+	for (auto& obj : sceneGameObjects)
+	{
+		sceneJson["Objects"].push_back(obj->SaveGameObject());
+	}
+	return sceneJson;
+}
+
+/**
+ * @brief sceneJsonPathのファイルからシーンJSONを読み込む
+ */
+void Scene::LoadSceneFromFile()
 {
 	std::ifstream file(sceneJsonPath);
 
@@ -258,6 +315,15 @@ void Scene::LoadSceneObj()
 
 	nlohmann::json sceneJson;
 	file >> sceneJson;
+	LoadSceneFromJson(sceneJson);
+}
+
+/**
+ * @brief JSONのGameObjectを既存のFactoryで生成してシーンへ追加する
+ * @param sceneJson シーン保存形式のJSON
+ */
+void Scene::LoadSceneFromJson(const nlohmann::json& sceneJson)
+{
 	//todoすべてのオブジェクトをロードしてからコンポーネントのロードを
 	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
 	{
@@ -291,7 +357,11 @@ void Scene::LoadSceneObj()
 	}
 }
 
-//ウィンドウとシーンのカメラを紐づける
+/**
+ * @brief 各ウィンドウへカメラを割り当て、SceneView用の操作Componentを補う
+ * @param windows カメラを割り当てるウィンドウ
+ * @return シーンに元から存在したCameraComponentの一覧
+ */
 std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
 {
 	camComps.clear();
@@ -309,17 +379,29 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 	//ウィンドウの数だけカメラコンポーネントがなければ新しく生成
 	for (size_t i = 0; i < windows.size(); ++i) 
 	{
+		CameraComponent* targetCamera = nullptr;
 		if (i < camComps.size()) 
 		{
 			// 既存のカメラを割り当て
-			windows[i]->SetTargetCamera(camComps[i]);
+			targetCamera = camComps[i];
 		}
 		else 
 		{
 			//カメラが足りない場合は新しく生成して割り当て
 			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
-			auto* newCam = camObj->AddComponent<CameraComponent>();
-			windows[i]->SetTargetCamera(newCam);
+			targetCamera = camObj->AddComponent<CameraComponent>();
+		}
+
+		windows[i]->SetTargetCamera(targetCamera);
+
+		//シーンビューの時はシーンカメラ用のコンポーネントを追加
+		if (windows[i]->GetWindowType() == WindowType::Scene)
+		{
+			GameObject* cameraObject = targetCamera->GetOwner();
+			if (!cameraObject->GetComponent<SceneCameraController>())
+			{
+				cameraObject->AddComponent<SceneCameraController>();
+			}
 		}
 	}
 

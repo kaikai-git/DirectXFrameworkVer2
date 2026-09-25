@@ -13,7 +13,7 @@
 
 namespace
 {
-	constexpr int buttonCount = 0;
+	constexpr int buttonCount = 2;
 }
 /**
  * @brief GameOver画面の参照と調整値をPropertyへ登録する
@@ -36,7 +36,8 @@ GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
 void GameOverManager::Start()
 {
 
-	mFadeBehaviour = mFadeObject.Get()->GetComponent<FadeBehaviour>();
+	GameObject* fadeObject = mFadeObject.Get();
+	mFadeBehaviour = fadeObject ? fadeObject->GetComponent<FadeBehaviour>() : nullptr;
 
 	mGameOverTitle = mGameOverTitleObject.Get();
 	if (mGameOverTitle)

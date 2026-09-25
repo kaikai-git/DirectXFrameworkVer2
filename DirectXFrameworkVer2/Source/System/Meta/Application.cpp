@@ -2,7 +2,6 @@
 #include "PlatformWindows.h"
 #include "Game.h"
 #include "Debugger.h"
-#include "GameLoop/Editor.h"
 #include "SceneManager.h"
 #include "ResourseManager.h"
 #include "ComponentFactory.h"

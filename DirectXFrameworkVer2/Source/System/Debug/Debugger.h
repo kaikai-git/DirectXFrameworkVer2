@@ -40,6 +40,8 @@ public:
 
     void ShowSceneObjList(const	std::vector<GameObject*>m_Objects);
     void ShowCurrentSceneName();
+	void ClearSelection() { selectedObject = nullptr; }
+	void ClearSelectionIfMatches(const GameObject* object) { if (selectedObject == object) selectedObject = nullptr; }
     void GenerateGameObject();
 
     void AddComponentOnGUI(GameObject* gameObject );

@@ -261,30 +261,30 @@ void MeshCollider::Start()
 	BuildCollisionMesh();
 }
 
-void MeshCollider::Update(float deltaTime)
+/**
+ * @brief Playと同じ構築処理でEdit中の当たり判定形状を準備する
+ */
+void MeshCollider::StartEditor()
 {
-	/*if (!mOwner)
-	{
-		return;
-	}*/
+	BuildCollisionMesh();
+}
 
-	//MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
-	//const std::shared_ptr<StaticMesh> currentMesh = meshRenderer
-	//	? meshRenderer->GetStaticMesh()
-	//	: nullptr;
-
-	//// GUIなどから描画モデルが変更された場合は、当たり判定も作り直す。
-	//if (currentMesh.get() != mMesh.get())
-	//{
-	//	BuildCollisionMesh();
-	//}
+/**
+ * @brief Edit中のメッシュ追加・差し替え・削除を当たり判定形状へ反映する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void MeshCollider::UpdateEditor(float deltaTime)
+{
+	MeshRenderer* renderer = mOwner ? mOwner->GetComponent<MeshRenderer>() : nullptr;
+	const std::shared_ptr<StaticMesh> sourceMesh = renderer ? renderer->GetStaticMesh() : nullptr;
+	if (sourceMesh.get() != mMesh.get()) BuildCollisionMesh();
 }
 
 void MeshCollider::DrawDebug(Renderer* renderer)
 {
 	//デバッグ描画が無効、またはコライダーが未生成なら何も描画しない。
 	if (!renderer || !isDrawDebug || !isEnabled ||
-		!Debugger::GetInstance().isDebug || !mHasCollisionMesh  || !transform)
+		!Debugger::GetInstance().isDebug || !mHasCollisionMesh  || !mTransform)
 	{
 		std::cerr << "MeshCollider:Cant Draw" << std::endl;
 		return;
@@ -292,7 +292,7 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 
 	
 
-	const Matrix& world = transform->GetWorldMatrix();
+	const Matrix& world = mTransform->GetWorldMatrix();
 	const Vector3 boundsCenter = (mLocalBoundsMin + mLocalBoundsMax) * 0.5f;
 	const Vector3 boundsSize = mLocalBoundsMax - mLocalBoundsMin;
 
@@ -332,13 +332,12 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 		return false;
 	}
 
-	Transform* transform = mOwner->GetComponent<Transform>();
-	if (!transform)
+	if (!mTransform)
 	{
 		return false;
 	}
 
-	const Matrix& world = transform->GetWorldMatrix();
+	const Matrix& world = mTransform->GetWorldMatrix();
 	//逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
 	if (std::fabs(world.Determinant()) <= 0.000001f)
 	{
@@ -447,12 +446,12 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 
 bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& boxWorldMatrix) const
 {
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !transform)
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mTransform)
 	{
 		return false;
 	}
 
-	const Matrix& meshWorldMatrix = transform->GetWorldMatrix();
+	const Matrix& meshWorldMatrix = mTransform->GetWorldMatrix();
 	if (std::fabs(meshWorldMatrix.Determinant()) <= 0.000001f)
 	{
 		return false;
@@ -549,13 +548,12 @@ bool MeshCollider::IntersectsCapsule(
 		return false;
 	}
 
-	Transform* meshTransform = transform ? transform : mOwner->GetComponent<Transform>();
-	if (!meshTransform)
+	if (!mTransform)
 	{
 		return false;
 	}
 
-	const Matrix& meshWorld = meshTransform->GetWorldMatrix();
+	const Matrix& meshWorld = mTransform->GetWorldMatrix();
 	if (std::fabs(meshWorld.Determinant()) <= CollisionEpsilon)
 	{
 		return false;
@@ -685,7 +683,6 @@ bool MeshCollider::BuildCollisionMesh()
 	}
 
 	//同じGameObjectのTransformとMeshRendererを生成元として使用する。
-	transform = mOwner->GetComponent<Transform>();
 	MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
 	if (!meshRenderer)
 	{

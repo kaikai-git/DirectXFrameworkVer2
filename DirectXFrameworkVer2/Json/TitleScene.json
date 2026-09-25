@@ -23,9 +23,9 @@
                     "Enable": true,
                     "ExitButtonObject": "title-exit-button-0001",
                     "FadeOverlayObject": "title-fade-overlay-0001",
+                    "SelectionArrowObject": "title-selection-arrow-0001",
                     "StartButtonObject": "title-start-button-0001",
-                    "Type": "TitleMenuController",
-                    "SelectionArrowObject": "title-selection-arrow-0001"
+                    "Type": "TitleMenuController"
                 }
             ],
             "Layer": 3,
@@ -91,6 +91,13 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 48.0,
+                    "Text": "NEW GAME",
+                    "Type": "UIText"
+                },
+                {
                     "DisabledColor": [
                         0.44117653369903564,
                         1.0,
@@ -118,13 +125,6 @@
                         1.0
                     ],
                     "Type": "Button"
-                },
-                {
-                    "Text": "NEW GAME",
-                    "Enable": true,
-                    "FontSize": 48.0,
-                    "FontFamily": "DotGothic16",
-                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -153,6 +153,13 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 48.0,
+                    "Text": "QUIT",
+                    "Type": "UIText"
+                },
+                {
                     "DisabledColor": [
                         0.4000000059604645,
                         0.4000000059604645,
@@ -180,13 +187,6 @@
                         1.0
                     ],
                     "Type": "Button"
-                },
-                {
-                    "Text": "QUIT",
-                    "Enable": true,
-                    "FontSize": 48.0,
-                    "FontFamily": "DotGothic16",
-                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -293,9 +293,9 @@
                         "z": 2.060072898864746
                     },
                     "Rotation": {
-                        "w": -0.10642510652542114,
+                        "w": -0.10642511397600174,
                         "x": 0.0,
-                        "y": 0.9943206906318665,
+                        "y": 0.9943207502365112,
                         "z": 0.0
                     },
                     "Scale": {
@@ -350,40 +350,40 @@
         },
         {
             "Active": true,
-            "Uuid": "title-selection-arrow-0001",
-            "Name": "TitleSelectionArrow",
             "Components": [
                 {
-                    "Enable": true,
                     "AnchoredPosition": {
                         "x": -186.0,
                         "y": 266.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 1.0,
+                        "y": 0.0
                     },
                     "Size": {
                         "x": 48.0,
                         "y": 48.0
                     },
-                    "Type": "RectTransform",
-                    "Pivot": {
-                        "x": 1.0,
-                        "y": 0.0
-                    }
+                    "Type": "RectTransform"
                 },
                 {
-                    "Enable": true,
                     "Color": [
                         1.0,
                         1.0,
                         1.0,
                         1.0
                     ],
+                    "Enable": true,
                     "ImagePass": "title_selection_arrow",
                     "Type": "Image"
                 }
             ],
             "Layer": 3,
+            "Name": "TitleSelectionArrow",
             "Space": 1,
-            "Tag": 0
+            "Tag": 0,
+            "Uuid": "title-selection-arrow-0001"
         },
         {
             "Active": true,
@@ -460,6 +460,52 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "330da83d-ceb929f-44ef1227-bd962645"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 1.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 40.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7d0aadbb-bc39cde7-df2ab8e2-5b5f2f84"
         }
     ]
 }

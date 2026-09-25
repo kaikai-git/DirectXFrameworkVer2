@@ -13,6 +13,9 @@
 LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
+	// 初期色をEditとPlayで共通にし、保存された色をPlay開始時に上書きしない。
+	lightData.color = Vector3(1.0f, 0.85f, 0.65f);
+
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	const char* lightTypes[] = { "Point", "Spot" };
 	RegisterEnumProperty("LightType", "Light Type", lightData.type, lightTypes, 2);
@@ -33,29 +36,52 @@ LightComponent::~LightComponent()
 
 void LightComponent::Start()
 {
-    transform = mOwner->GetComponent<Transform>();
+    //lightData.color = Vector3(0.0f, 1.0f, 0.0f);
 	UpdateSpotConeCos();
-
-    ////ポイントライト初期化
-    //lightData.position = transform->GetPosition();
-    lightData.color = Vector3(1.0f, 0.85f, 0.65f);
 }
 
 void LightComponent::Update(float deltaTime)
 {
-    if (!transform)
+	UpdateLightTransform();
+}
+
+/**
+ * @brief Edit中に読み込んだスポットライト角度を描画用の値へ変換する
+ */
+void LightComponent::StartEditor()
+{
+   // lightData.color = Vector3(1.0f, 0.0f, 0.0f);
+	UpdateSpotConeCos();
+}
+
+/**
+ * @brief Transformの編集結果からライトの位置と向きを更新する
+ */
+void LightComponent::UpdateLightTransform()
+{
+	if (!mTransform)
     {
         return;
     }
 
-    lightData.position = transform->GetWorldPosition();
+    lightData.position = mTransform->GetWorldPosition();
 
-    lightData.direction = transform->GetForward();
+    lightData.direction = mTransform->GetForward();
 
+    // ゼロ方向を正規化せず、スポットライトの方向として単位ベクトルをGPUへ渡す。
     if (lightData.direction.LengthSquared() > 0.000001f)
     {
         lightData.direction.Normalize();
     }
+}
+
+/**
+ * @brief Edit中もライトの位置と向きをTransformの編集結果へ追従させる
+ * @param deltaTime 前フレームからの経過時間
+ */
+void LightComponent::UpdateEditor(float deltaTime)
+{
+	UpdateLightTransform();
 }
 
 void LightComponent::DebugComponent()

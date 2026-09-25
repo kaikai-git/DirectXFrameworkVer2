@@ -27,11 +27,32 @@ SceneCameraController::SceneCameraController(GameObject* owner, const int& updat
 
 void SceneCameraController::Start()
 {
-    mTransform = mOwner->GetComponent<Transform>();
-    if (!mTransform)
-    {
-        mTransform = mOwner->AddComponent<Transform>();
-    }
+	InitializeView();
+}
+
+/**
+ * @brief Edit中の初回操作前に現在のカメラ角度を復元する
+ */
+void SceneCameraController::StartEditor()
+{
+	InitializeView();
+}
+
+/**
+ * @brief Edit中もSceneViewを移動できるよう、カメラ操作だけを実行する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void SceneCameraController::UpdateEditor(float deltaTime)
+{
+	UpdateViewInput(deltaTime);
+}
+
+/**
+ * @brief 現在の回転から操作角度を復元し、EditからPlayへ移った後の入力で向きが飛ぶのを防ぐ
+ */
+void SceneCameraController::InitializeView()
+{
+	if (!mTransform) return;
 
     const Vector3 euler =  mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 
@@ -40,6 +61,15 @@ void SceneCameraController::Start()
 }
 
 void SceneCameraController::Update(float deltaTime)
+{
+	UpdateViewInput(deltaTime);
+}
+
+/**
+ * @brief SceneViewの入力を移動と回転へ変換する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void SceneCameraController::UpdateViewInput(float deltaTime)
 {
     if (!mTransform)
     {
@@ -95,6 +125,7 @@ void SceneCameraController::Update(float deltaTime)
     const Quaternion rotation = mTransform->GetLocalRotation();
     const Matrix rotationMatrix = Matrix::CreateFromQuaternion(rotation);
 
+    // カメラの向きに沿って移動できるよう、ローカルの前方・右方向をワールド方向へ変換する。
     Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
     Vector3 right = Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
     Vector3 movement = Vector3::Zero;
@@ -106,6 +137,7 @@ void SceneCameraController::Update(float deltaTime)
     if (DebugInput::GetKeyPress(VK_E)) movement += Vector3::UnitY;
     if (DebugInput::GetKeyPress(VK_Q)) movement -= Vector3::UnitY;
 
+    // 入力がないときの正規化を避け、斜め移動だけ速度が増えることも防ぐ。
     if (movement.LengthSquared() <= 0.000001f)
     {
         return;

@@ -18,7 +18,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
     SceneManager::GetInstance().RequestChangeScene(TITLE);  //タイトル画面からゲームを開始できるようにする
-    SceneManager::GetInstance().ApplyPendingSceneChange();  //最初のみ即時反映
+    SceneManager::GetInstance().ApplyPendingChanges();  //最初のみ即時反映
 
 	DebugInput::Create();
     inputSystem.Init();
@@ -50,7 +50,7 @@ void Game::Update()
     const bool isGameWindowActive = activeWindowType == WindowType::Game;
     const bool isSceneWindowActive = activeWindowType == WindowType::Scene;
 
-    InputAction::SetEnabled(isGameWindowActive);
+    InputAction::SetEnabled(isGameWindowActive && SceneManager::GetInstance().IsPlaying());
     DebugInput::SetEnabled(isSceneWindowActive);
 
     GameObject* activeSceneCameraObject = nullptr;
@@ -111,10 +111,22 @@ void Game::Update()
 
     const auto updateStart = std::chrono::steady_clock::now();
 
-    SceneManager::GetInstance().GetCurrentScene()->Update(deltaTime);
-
-    //サウンドイベント更新
-    SoundEventSystem::GetInstance().Update(deltaTime);
+    SceneManager& sceneManager = SceneManager::GetInstance();
+    if (Scene* scene = sceneManager.GetCurrentScene())
+    {
+        if (sceneManager.IsPlaying())
+        {
+            scene->UpdateRuntime(deltaTime);
+            //サウンドイベントはゲーム処理の進行と合わせて更新する。
+            SoundEventSystem::GetInstance().Update(deltaTime);
+        }
+        else
+        {
+            // Edit中に追加されたComponentも、更新前に開始処理を済ませる。
+            scene->StartEditor();
+            scene->UpdateEditor(deltaTime);
+        }
+    }
 
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
     Debugger::GetInstance().RecordUpdateTime(updateTimeMs);     //Update処理にかかった時間を送る
@@ -128,7 +140,7 @@ void Game::Draw()
 
 void Game::EndFrame()
 {
-    SceneManager::GetInstance().ApplyPendingSceneChange();  //シーン変更依頼があった時に処理する
+    SceneManager::GetInstance().ApplyPendingChanges();  //シーン変更とEdit・Play切替をフレーム末尾で適用する
 }
 
 Game::~Game()

@@ -36,6 +36,24 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
 
 void NavMeshSurface::Start()
 {
+	InitializeDebugVisuals();
+}
+
+/**
+ * @brief Edit中の初回描画前に保存済みNavMeshのデバッグ表示を準備する
+ */
+void NavMeshSurface::StartEditor()
+{
+	InitializeDebugVisuals();
+}
+
+/**
+ * @brief RuntimeのStartを呼ばずにNavMesh表示用データを一度だけ準備する
+ */
+void NavMeshSurface::InitializeDebugVisuals()
+{
+	if (mDebugInitialized) return;
+	mDebugInitialized = true;
     //セーブしているNavMeshデータがある場合はそれを呼び出す
     const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
     CreateNavMeshDebugMesh();

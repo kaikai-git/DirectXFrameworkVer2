@@ -6,6 +6,8 @@
 #include "../Property/PropertyRegistry.h"
 
 class GameObject;
+class Transform;
+class RectTransform;
 
 //保存名とFactoryの登録名を同じ型名から取得する。
 #define DECLARE_COMPONENT(TYPE) \
@@ -21,6 +23,9 @@ private:
 	PropertyRegistry mProperties;
 
 protected:
+	Transform* mTransform = nullptr; //所有者のTransformへの非所有参照
+	RectTransform* mRectTransform = nullptr; //所有者のRectTransformへの非所有参照
+
 	GameObject* mOwner;
 	int mUpdateOrder;// 更新順序小さいほど先に処理
 	bool isEnabled = true;
@@ -118,6 +123,13 @@ public:
 	virtual void Awake();
 	virtual void Start();
 	virtual void Update(float deltaTime);
+	/** @brief Edit中に必要な初期化を行う */
+	virtual void StartEditor();
+	/**
+	 * @brief Edit中に必要な表示・操作だけを更新する
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	virtual void UpdateEditor(float deltaTime);
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);

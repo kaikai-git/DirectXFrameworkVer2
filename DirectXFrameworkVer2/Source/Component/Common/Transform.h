@@ -30,6 +30,8 @@ class Transform :public Component
 public:
     void Start()override;
     void Update(float deltaTime)override;
+	void StartEditor() override;
+	void UpdateEditor(float deltaTime) override;
 
     //ローカル座標
     Vector3 GetLocalPosition()const { return localPosition; }

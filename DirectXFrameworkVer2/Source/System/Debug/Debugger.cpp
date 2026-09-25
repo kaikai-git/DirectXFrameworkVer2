@@ -118,7 +118,7 @@ void Debugger::BeginFrame(Renderer* renderer)
 
 
     //Ctrl + sでシーン情報保存
-    if (DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
+    if (!SceneManager::GetInstance().IsPlaying() && DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
@@ -353,7 +353,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     GenerateGameObject();
 
     //ゲームオブジェクトセーブ
-    if (ImGui::Button("Save GameObject"))
+    if (!SceneManager::GetInstance().IsPlaying() && ImGui::Button("Save GameObject"))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
@@ -520,6 +520,15 @@ void Debugger::ShowCurrentSceneName()
 
     SceneManager& sceneManager = SceneManager::GetInstance();
     ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
+	ImGui::Text("Mode: %s", sceneManager.IsPlaying() ? "Play" : "Edit");
+	if (sceneManager.IsPlaying())
+	{
+		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+	}
+	else
+	{
+		if (ImGui::Button("Play")) sceneManager.RequestEnterPlayMode();
+	}
     ImGui::Separator();
 
     if (ImGui::Button("TestScene"))

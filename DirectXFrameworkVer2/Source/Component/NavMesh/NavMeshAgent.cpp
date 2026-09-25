@@ -20,7 +20,6 @@ NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
 
 void NavMeshAgent::Start()
 {
-	mTransform = mOwner->GetComponent<Transform>();
 }
 
 void NavMeshAgent::Update(float deltaTime)

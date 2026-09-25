@@ -8,8 +8,8 @@
 RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	//基底Component構築中は所有者へ未登録のため、RectTransform自身の参照をここで設定する。
-	mRectTransform = this;
+	////基底Component構築中は所有者へ未登録のため、RectTransform自身の参照をここで設定する。
+	//mRectTransform = this;
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterVector2Property("AnchoredPosition", "Anchored Position", mAnchoredPosition, 0.5f);
 	RegisterVector2Property("Size", "Size", mSize, 0.5f, 0.0f, 10000.0f);

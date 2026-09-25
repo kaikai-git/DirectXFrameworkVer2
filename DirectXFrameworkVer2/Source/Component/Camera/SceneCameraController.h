@@ -20,11 +20,19 @@ public:
 
     void Start() override;
     void Update(float deltaTime) override;
+    void StartEditor() override;
+    void UpdateEditor(float deltaTime) override;
     void DebugComponent() override;
     void SetAcceptInput(bool acceptInput);
 
 private:
-    Transform* mTransform = nullptr;
+	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
+	void InitializeView();
+	/**
+	 * @brief SceneViewの入力をカメラの移動と回転へ反映する
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateViewInput(float deltaTime);
 
     float mYaw = 0.0f;
     float mPitch = 0.0f;
