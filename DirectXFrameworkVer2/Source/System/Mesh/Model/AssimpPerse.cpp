@@ -1,7 +1,9 @@
 ﻿#include "AssimpPerse.h"
 #include "Asset/AssetRegistry.h"
+#include <filesystem>
 #include <iostream>
 #include <cassert>
+#include <system_error>
 #pragma comment (lib,"assimp-vc143-mtd.lib")	//ライブラリをリンク
 
 std::vector<std::vector<AssimpPerse::VERTEX>> AssimpPerse::mVertices;
@@ -16,7 +18,11 @@ const std::vector<std::shared_ptr<Texture::TextureType>>& AssimpPerse::GetTextur
 	return mTextures;
 }
 
-//マテリアル情報をassimpを使用して取得する
+/**
+ * @brief Assimpのマテリアルからテクスチャを読み込み、マテリアル情報と一緒に保持する
+ * @param pScene 読み込み済みモデルのシーン情報
+ * @param textureDirectory 外部テクスチャの検索を始めるディレクトリ
+ */
 void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDirectory)
 {
 	//マテリアル数分テクスチャ格納エリアを用意する
@@ -110,21 +116,20 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 				//aiTextureType_DIFFUSEのt番目のテクスチャパス取得	見つかった場合pathにファイルパスが書き込まれる
 				if (AI_SUCCESS == material->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE, t), path))
 				{
-					//テクスチャパス取得
-					std::string texpath = std::string(path.C_Str());
-
-					//テクスチャパスに[:]が含まれていれば絶対パスなのでパスを加工する(C:)
-					if (texpath.find(':') != std::string::npos)
+					// Assimpが返す参照先は絶対パスにも相対パスにもなるため、パスとして扱う。
+					std::filesystem::path referencedTexturePath(path.C_Str());
+					if (referencedTexturePath.is_absolute())
 					{
-						//スラッシュまたはバックスラッシュが最後に現れる位置を探す
-						size_t pos = texpath.find_last_of("/\\");
-
-						if (pos != std::string::npos)
+						// 現在の環境でも有効な絶対パスなら、相対パスへ変換せずそのまま保持する。
+						std::error_code errorCode;
+						if (!std::filesystem::exists(referencedTexturePath, errorCode))
 						{
-							//最後のスラッシュまたはバックスラッシュの次から文字列を返す
-							texpath = texpath.substr(pos + 1);	//substr(pos + 1)でpos + 1文字目から最後までを切り出す（man.pngとかになる）
+							// 他の環境の絶対パスが無効でも、ファイル名を残せばアセット内を探し直せる。
+							referencedTexturePath = referencedTexturePath.filename();
 						}
 					}
+					// この参照名はマテリアル情報にも保存し、GPUへ送るテクスチャとの対応を保つ。
+					const std::string texpath = referencedTexturePath.string();
 					texPaths.push_back(texpath);
 
 					bool sts = false;
@@ -141,15 +146,54 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 							(unsigned char*)tex->pcData,		//先頭アドレス
 							tex->mWidth							//テクスチャサイズ(メモリにある場合幅がサイズ）
 						);
-
-						std::cout << "Embedded" << std::endl;
 					}
 					else
 					{
-						//外部テクスチャファイルの場合
-						std::string texName = textureDirectory + "/" + texpath;
+						// 外部テクスチャは、Assimpが返した参照先から実ファイルの場所を解決する。
+						const std::filesystem::path textureReferencePath(texpath);
+						std::filesystem::path resolvedTexturePath;
 
-						sts = texture->Load(texName);
+						if (textureReferencePath.is_absolute())
+						{
+							// 有効な絶対パスなら、検索ディレクトリを付け足さずそのまま読み込む。
+							resolvedTexturePath = textureReferencePath;
+						}
+						else
+						{
+							std::filesystem::path searchDirectory(textureDirectory);
+							std::error_code errorCode;
+
+							// OBJの隣で見つからない場合は、MTLが置かれた親階層のテクスチャも使えるよう上へたどる。
+							// existsのエラーコード版を使い、候補の存在確認でエラーが起きても次の階層を調べる。
+							while (!searchDirectory.empty())
+							{
+								const std::filesystem::path candidatePath =
+									searchDirectory / textureReferencePath;
+
+								// 最も近い階層で見つかったファイルを採用し、同名ファイルの誤選択を避ける。
+								if (std::filesystem::exists(candidatePath, errorCode))
+								{
+									resolvedTexturePath = candidatePath;
+									break;
+								}
+
+								const std::filesystem::path parentDirectory = searchDirectory.parent_path();
+								// 親が自分自身ならファイルシステムの最上位なので、それ以上は探索できない。
+								if (parentDirectory == searchDirectory)
+								{
+									break;
+								}
+								searchDirectory = parentDirectory;
+							}
+						}
+
+						if (resolvedTexturePath.empty())
+						{
+							// 見つからない場合も従来の検索位置を渡し、下の共通エラー画像処理へ進める。
+							resolvedTexturePath = std::filesystem::path(textureDirectory) / textureReferencePath;
+						}
+
+						sts = texture->Load(resolvedTexturePath.string());
 
 						std::cout << "other Embedded" << std::endl;
 					}
