@@ -21,8 +21,8 @@ public:
 	BoxCollider(GameObject* owner, const int& updateOrder = 1);
 
 
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 	void DrawDebug(Renderer* renderer)override;
 	ColliderShape GetShape() const override { return ColliderShape::Box; }
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;

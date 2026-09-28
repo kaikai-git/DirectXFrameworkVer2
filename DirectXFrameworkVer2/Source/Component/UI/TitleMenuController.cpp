@@ -34,7 +34,7 @@ TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrd
 /**
  * @brief 登録済みUUIDを実際のUI部品へ解決し、存在するボタンだけに操作を設定する
  */
-void TitleMenuController::Start()
+void TitleMenuController::StartRuntime()
 {
 	//タイトル画面ではUI操作用の入力割り当てを使用する
 	InputAction::ChangeActionMap(UI);
@@ -106,7 +106,7 @@ void TitleMenuController::Start()
 	SelectButton(0);
 }
 
-void TitleMenuController::Update(float)
+void TitleMenuController::UpdateRuntime(float)
 {
 	if (mIsTransitioning) return;
 	UpdateButtonSelection();

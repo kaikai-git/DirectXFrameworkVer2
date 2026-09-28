@@ -118,7 +118,7 @@ void Debugger::BeginFrame(Renderer* renderer)
 
 
     //Ctrl + sでシーン情報保存
-    if (!SceneManager::GetInstance().IsPlaying() && DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
+    if (SceneManager::GetInstance().IsEditMode() && DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
@@ -353,7 +353,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     GenerateGameObject();
 
     //ゲームオブジェクトセーブ
-    if (!SceneManager::GetInstance().IsPlaying() && ImGui::Button("Save GameObject"))
+    if (SceneManager::GetInstance().IsEditMode() && ImGui::Button("Save GameObject"))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
@@ -506,6 +506,7 @@ void Debugger::ShowInspector()
 }
 
 
+/** @brief 現在の状態と許可された遷移を表示し、操作結果をフレーム末尾へ予約する */
 void Debugger::ShowCurrentSceneName()
 {
     if (!isInitialized)
@@ -520,14 +521,25 @@ void Debugger::ShowCurrentSceneName()
 
     SceneManager& sceneManager = SceneManager::GetInstance();
     ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
-	ImGui::Text("Mode: %s", sceneManager.IsPlaying() ? "Play" : "Edit");
-	if (sceneManager.IsPlaying())
+	// 遷移可能な操作だけを示し、PauseをEditと取り違えて新しいセッションを開始しない。
+	switch (sceneManager.GetEditorState())
 	{
-		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
-	}
-	else
-	{
+	case EditorState::Edit:
+		ImGui::TextUnformatted("Mode: Edit");
 		if (ImGui::Button("Play")) sceneManager.RequestEnterPlayMode();
+		break;
+	case EditorState::Play:
+		ImGui::TextUnformatted("Mode: Play");
+		if (ImGui::Button("Pause")) sceneManager.RequestPausePlayMode();
+		ImGui::SameLine();
+		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+		break;
+	case EditorState::Pause:
+		ImGui::TextUnformatted("Mode: Pause");
+		if (ImGui::Button("Resume")) sceneManager.RequestResumePlayMode();
+		ImGui::SameLine();
+		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+		break;
 	}
     ImGui::Separator();
 

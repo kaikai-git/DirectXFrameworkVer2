@@ -38,8 +38,8 @@ class NavMeshAgent :public Component
 
 public:
 	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void Draw(Renderer* renderer)override;
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();

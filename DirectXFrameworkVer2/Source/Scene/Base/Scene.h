@@ -49,6 +49,11 @@ public:
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateRuntime(float deltaTime);
+	/**
+	 * @brief Runtimeの進行を止め、追加したオブジェクトの初期化と編集操作だけを行う
+	 * @param deltaTime SceneViewなどの編集操作に使う経過時間
+	 */
+	void UpdatePaused(float deltaTime);
 	void DrawWorld(Renderer* renderer);
 	/**
 	 * @brief カメラの可視範囲に依存せず、Shadow対象のWorld Objectを描画する

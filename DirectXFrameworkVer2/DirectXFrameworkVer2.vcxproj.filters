@@ -158,7 +158,10 @@
     <Filter Include="Component\UI\Title">
       <UniqueIdentifier>{a8136729-ca97-49ee-b618-2516a0b9d319}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Component\Manager">
+    <Filter Include="Component\GameFlow">
+      <UniqueIdentifier>{f4abd67d-fedf-495c-8557-aef5568ba5bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Component\Title">
       <UniqueIdentifier>{a95e6431-3129-49b2-910f-d33f787dacab}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -560,18 +563,23 @@
       <Filter>Component\UI\Title</Filter>
     </ClCompile>
     <ClCompile Include="TitleManager.cpp">
-      <Filter>Component\Manager</Filter>
+      <Filter>Component\Title</Filter>
     </ClCompile>
     <ClCompile Include="FadeBehaviour.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="GameManager.cpp">
-      <Filter>Component\Manager</Filter>
-    </ClCompile>
     <ClCompile Include="RenderPipeline.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="GameOverManager.cpp" />
+    <ClCompile Include="GameClearManager.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="GameManager.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="GameOverManager.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
@@ -1047,19 +1055,24 @@
       <Filter>Component\UI\Title</Filter>
     </ClInclude>
     <ClInclude Include="TitleManager.h">
-      <Filter>Component\Manager</Filter>
+      <Filter>Component\Title</Filter>
     </ClInclude>
     <ClInclude Include="FadeBehaviour.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="GameManager.h">
-      <Filter>Component\Manager</Filter>
-    </ClInclude>
     <ClInclude Include="RenderPipeline.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="GameOverManager.h" />
     <ClInclude Include="IHoldInteracted.h" />
+    <ClInclude Include="GameOverManager.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="GameClearManager.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="GameManager.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">

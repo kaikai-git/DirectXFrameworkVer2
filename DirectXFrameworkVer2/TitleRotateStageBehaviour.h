@@ -23,13 +23,13 @@ public:
     /**
      * @brief Transformとメッシュから回転中心を初期化する
      */
-    void Start() override;
+    void StartRuntime() override;
 
     /**
      * @brief 外部からの移動を回転中心に反映し、モデルの見た目の中心を軸にY軸回転させる
      * @param deltaTime 前フレームからの経過時間
      */
-    void Update(float deltaTime) override;
+    void UpdateRuntime(float deltaTime) override;
 
 
 

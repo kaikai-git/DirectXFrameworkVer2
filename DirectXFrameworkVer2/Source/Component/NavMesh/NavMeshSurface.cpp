@@ -34,7 +34,7 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
   
 }
 
-void NavMeshSurface::Start()
+void NavMeshSurface::StartRuntime()
 {
 	InitializeDebugVisuals();
 }

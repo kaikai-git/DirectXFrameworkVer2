@@ -16,11 +16,11 @@ EnemyHearing::~EnemyHearing()
 	SoundEventSystem::GetInstance().RemoveObserver(this);
 }
 
-void EnemyHearing::Start()
+void EnemyHearing::StartRuntime()
 {
 }
 
-void EnemyHearing::Update(float deltaTime)
+void EnemyHearing::UpdateRuntime(float deltaTime)
 {
 
 }

@@ -20,6 +20,15 @@ public:
 	void StopBGM(BGM_LABEL label);
 	/** @brief Play停止時などに、再生中の全BGMを停止する */
 	void StopAllBGM();
+	/** @brief 全BGM・SEの再生位置を保持して一時停止する */
+	void PauseAll() { sound.PauseAll(); }
+	/**
+	 * @brief 一時停止した音声を続きから再開する
+	 * @return 音声エンジンを再開できた場合はtrue
+	 */
+	bool ResumeAll() { return sound.ResumeAll(); }
+	/** @brief Runtimeセッションで作られた全BGM・SEを破棄する */
+	void StopAll() { sound.StopAll(); }
 
 	void SwitchBGM(BGM_LABEL label);
 

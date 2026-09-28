@@ -91,14 +91,14 @@ int main()
         auto* sideWall = AddBox(*scene, Vector3(1.5f,0,0), Vector3(2,20,20));
         ceiling->SetEnable(false);
         sideWall->SetEnable(false);
-        scene->Update(0.0f);
+        scene->UpdateRuntime(0.0f);
 
         // シーン登録後に追加し、テストが明示的に進める姿勢遷移だけを実行する。
         auto* mover = player->AddComponent<PlayerMover>();
         mover->LoadComponent({{"standingHeight", 2.0f}, {"squatHeight", -1.0f},
             {"standingCollisionHeight", 4.0f}, {"squattingCollisionHeight", 1.0f},
             {"PlayerCamera", camera->GetUUID()}});
-        mover->Start();
+        mover->StartRuntime();
         const auto saved = capsule->SaveComponent();
         auto* playerTransform = player->GetComponent<Transform>();
 

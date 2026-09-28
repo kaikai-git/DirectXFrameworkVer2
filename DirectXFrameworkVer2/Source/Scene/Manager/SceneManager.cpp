@@ -4,6 +4,8 @@
 #include "TitleScene.h"
 #include "Debugger.h"
 #include "SoundManager.h"
+#include "SoundEventSystem.h"
+#include "InputAction.h"
 const char* SceneNameToString(SCENE_NAME sceneName)
 {
     switch (sceneName)
@@ -54,9 +56,29 @@ void SceneManager::RequestEnterPlayMode()
  */
 void SceneManager::RequestStopPlayMode()
 {
-    if (editorState == EditorState::Play)
+    if (IsRuntimeSession())
     {
         pendingEditorState = EditorState::Edit;
+    }
+}
+
+/**
+ * @brief Stop予約を上書きせず、実行中のRuntimeを一時停止する依頼を記録する
+ */
+void SceneManager::RequestPausePlayMode()
+{
+    if (IsSimulationRunning() && pendingEditorState != EditorState::Edit)
+    {
+        pendingEditorState = EditorState::Pause;
+    }
+}
+
+/** @brief Stop予約を上書きせず、一時停止中のRuntimeを再開する依頼を記録する */
+void SceneManager::RequestResumePlayMode()
+{
+    if (IsPaused() && pendingEditorState != EditorState::Edit)
+    {
+        pendingEditorState = EditorState::Play;
     }
 }
 
@@ -79,12 +101,12 @@ void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
 }
 
 /**
- * @brief 予約されたStop、シーン変更、Play開始を描画終了後に順番に適用する
+ * @brief Stopを優先し、シーン変更と3状態の切替を描画終了後に適用する
  * シーン再生成中に描画側が古い参照を使わないよう、変更はフレームの最後に限る。
  */
 void SceneManager::ApplyPendingChanges()
 {
-	// SnapshotがあるStop要求を最優先し、Play中のシーン変更予約をEditへ持ち込まない。
+	// Stop要求を最優先し、Pause中も含めたRuntimeのシーン変更予約をEditへ持ち込まない。
 	if (pendingEditorState == EditorState::Edit && playSceneSnapshot)
 	{
 		ExitPlayMode();
@@ -101,17 +123,32 @@ void SceneManager::ApplyPendingChanges()
 			return;
 		}
 
-		// Play中に別シーンへ遷移したとき、その新しいシーンもRuntimeとして開始
-
-		if (editorState == EditorState::Play)
+		// Pause中のシーン変更でも新しいSceneはRuntimeとして初期化し、更新だけを止める。
+		if (IsRuntimeSession())
 		{
+			// Releaseの初回起動は直接Playになるため、StartRuntime前に復元用の状態を確保する。
+			if (!playSceneSnapshot) SavePlaySnapshot();
 			currentSceneObj->StartRuntime();
 		}
 	}
 
 	if (pendingEditorState == EditorState::Play)
 	{
-		EnterPlayMode();
+		if (IsPaused())
+		{
+			// 再開ではSnapshotも開始済みComponentも触らず、音声の再開成功後に時間を進める。
+			if (SoundManager::GetInstance().ResumeAll()) editorState = EditorState::Play;
+		}
+		else
+		{
+			EnterPlayMode();
+		}
+	}
+	else if (pendingEditorState == EditorState::Pause && IsSimulationRunning())
+	{
+		SoundManager::GetInstance().PauseAll();
+		editorState = EditorState::Pause;
+		InputAction::SetEnabled(false);
 	}
 	pendingEditorState.reset();
 }
@@ -136,20 +173,25 @@ void SceneManager::EnterPlayMode()
  */
 void SceneManager::ExitPlayMode()
 {
-	// 旧Sceneの破棄前にサウンドと選択を解除
-	SoundManager::GetInstance().StopAllBGM();
-	Debugger::GetInstance().ClearSelection();
 	std::unique_ptr<Scene> restoredScene = CreateScene(playStartScene);
-	if (restoredScene)
-	{
-		currentSceneObj.reset();
-		currentSceneObj = std::move(restoredScene);
-		currentScene = playStartScene;
-		// Init中のComponent追加をPlay扱いにしないため、復元前にEditへ切り替える。
-		editorState = EditorState::Edit;
-		currentSceneObj->Init(windowManagers, &*playSceneSnapshot);
-	}
+	if (!restoredScene || !playSceneSnapshot) return;
+
+	// 破棄中に音が流れないよう全体を止め、旧Sceneの終了処理が終わってからVoiceと予約音を捨てる。
+	SoundManager& sound = SoundManager::GetInstance();
+	sound.PauseAll();
+	Debugger::GetInstance().ClearSelection();
+	currentSceneObj.reset();
+	sound.StopAll();
+	SoundEventSystem::GetInstance().Clear();
+	currentSceneObj = std::move(restoredScene);
+	currentScene = playStartScene;
+	// Init中のComponent追加をRuntime扱いにしないため、復元前にEditへ切り替える。
+	editorState = EditorState::Edit;
+	InputAction::SetEnabled(false);
+	currentSceneObj->Init(windowManagers, &*playSceneSnapshot);
 	playSceneSnapshot.reset();
+	// PauseからStopしても、次回Playの音声が停止したままにならないようエンジンを戻す。
+	sound.ResumeAll();
 }
 
 /**

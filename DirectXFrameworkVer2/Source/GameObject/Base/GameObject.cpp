@@ -117,17 +117,20 @@ void GameObject::AwakeComponents()
  * @brief Play用の開始処理を既存Componentへ一度ずつ実行する
  * 開始中に追加されたComponentはAddComponentが起動するため、走査対象を先に固定する。
  */
-void GameObject::Start()
+void GameObject::StartRuntime()
 {
+	if (isRuntimeStarted)
+	{
+		return;
+	}
 	if (!GetActive())
 	{
 		return;
 	}
 
-	if (isStarted) return;
-	isStarted = true;
+	isRuntimeStarted = true;
 
-	// コンポーネントのStart内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
+	// コンポーネントのStartRuntime内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
 	std::vector<Component*> startTargets;
 	startTargets.reserve(components.size());
 	for (auto& comp : components)
@@ -136,7 +139,7 @@ void GameObject::Start()
 	}
 	for (Component* comp : startTargets)
 	{
-		comp->Start();
+		comp->StartRuntime();
 	}
 }
 
@@ -167,7 +170,7 @@ void GameObject::StartEditor()
 	}
 }
 
-void GameObject::Update(float deltaTime)
+void GameObject::UpdateRuntime(float deltaTime)
 {
 	if (!GetActive())return;
 
@@ -175,7 +178,7 @@ void GameObject::Update(float deltaTime)
 	{
 		if (comp->GetEnable())
 		{
-			comp->Update(deltaTime);
+			comp->UpdateRuntime(deltaTime);
 		}
 	}
 }

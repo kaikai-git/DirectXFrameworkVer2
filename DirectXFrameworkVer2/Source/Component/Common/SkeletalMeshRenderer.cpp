@@ -118,7 +118,7 @@ void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey)
  *
  * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
  */
-void SkeletalMeshRenderer::Update(float deltaTime)
+void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
 {
 	if (!mesh) return;
 

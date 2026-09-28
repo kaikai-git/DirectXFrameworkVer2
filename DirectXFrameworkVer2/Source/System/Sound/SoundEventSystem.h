@@ -35,5 +35,7 @@ public:
 
 	void Emit(const SoundEmitRequest& soundEvent);
 	void Update(float deltaTime);
+	/** @brief 旧Runtimeの音イベントと可視化を消し、次回Playでの再生や参照を防ぐ */
+	void Clear();
 };
 

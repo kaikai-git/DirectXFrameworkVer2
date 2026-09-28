@@ -68,10 +68,10 @@ public:
 	~Button() override;
 
 	//RectTransformとImageを同じGameObjectから取得する
-	void Start() override;
+	void StartRuntime() override;
 
 	//マウスと決定入力を調べ、ボタン状態とクリックを更新する
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 
 	//Inspector表示とJSON入出力
 	void DebugComponent() override;

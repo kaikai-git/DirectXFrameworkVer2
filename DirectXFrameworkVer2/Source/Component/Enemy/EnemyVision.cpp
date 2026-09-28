@@ -32,7 +32,7 @@ EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
 
 }
 
-void EnemyVision::Start()
+void EnemyVision::StartRuntime()
 {
 
     // 明示的に対象が設定されていない場合は、現在のシーンからPlayerを探す。
@@ -50,7 +50,7 @@ void EnemyVision::Start()
 	}
 }
 
-void EnemyVision::Update(float deltaTime)
+void EnemyVision::UpdateRuntime(float deltaTime)
 {
 	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
 	mTargetIllumination = mPlayerLightExposure ? mPlayerLightExposure->GetIllumination(): 0.0f;

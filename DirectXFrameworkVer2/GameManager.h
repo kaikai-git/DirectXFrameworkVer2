@@ -11,7 +11,7 @@ class GameManager : public Component
 public:
 	GameManager(GameObject* owner, const int& updateOrder = 100);
 
-	void Start() override;
+	void StartRuntime() override;
 
 };
 

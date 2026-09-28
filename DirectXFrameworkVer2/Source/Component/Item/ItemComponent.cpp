@@ -32,7 +32,7 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	RegisterBoolProperty("IsHeld", "Held", mIsHeld, runtimeFlags);
 }
 
-void ItemComponent::Start()
+void ItemComponent::StartRuntime()
 {
 	if (!mTransform)
 	{

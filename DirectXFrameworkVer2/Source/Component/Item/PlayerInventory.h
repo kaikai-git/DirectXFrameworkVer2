@@ -42,8 +42,8 @@ private:
 public:
 	PlayerInventory(GameObject* owner, const int& updateOrder = 15);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	//空きスロットがあれば指定アイテムを取得する
 	bool TryAddItem(ItemComponent* item);
 	//指定したスロットを選択する

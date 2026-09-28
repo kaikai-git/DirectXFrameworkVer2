@@ -24,7 +24,7 @@ FirstPersonCamera::FirstPersonCamera(GameObject* owner, const int& updateOrder)
 
 }
 
-void FirstPersonCamera::Start()
+void FirstPersonCamera::StartRuntime()
 {
 	if (!mTransform) return;
 
@@ -54,7 +54,7 @@ void FirstPersonCamera::Start()
 	yaw = mTransform->QuaternionToEuler(yawSource).y;
 }
 
-void FirstPersonCamera::Update(float deltaTime)
+void FirstPersonCamera::UpdateRuntime(float deltaTime)
 {
 	if (mIsDeathCameraPlaying)
 	{

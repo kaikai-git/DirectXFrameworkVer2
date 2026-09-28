@@ -50,7 +50,7 @@ private:
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:
     NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
-    void Start()override;
+    void StartRuntime()override;
 	void StartEditor() override;
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する

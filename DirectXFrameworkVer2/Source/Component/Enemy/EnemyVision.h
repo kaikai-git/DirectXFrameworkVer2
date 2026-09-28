@@ -36,8 +36,8 @@ private:
 public:
     EnemyVision(GameObject* owner, const int& updateOrder = 30);
 
-    void Start() override;
-    void Update(float deltaTime) override;
+    void StartRuntime() override;
+    void UpdateRuntime(float deltaTime) override;
     void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
 

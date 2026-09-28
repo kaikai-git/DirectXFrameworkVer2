@@ -11,13 +11,13 @@ InteractionCursor::InteractionCursor(GameObject* owner, const int& updateOrder)
 {
 }
 
-void InteractionCursor::Start()
+void InteractionCursor::StartRuntime()
 {
 	ResolveReferences();
 	ApplyCursorImage(mPlayerDetector->CanInteract());
 }
 
-void InteractionCursor::Update(float)
+void InteractionCursor::UpdateRuntime(float)
 {
 	//参照設定後に対象が生成された場合にも取得できるよう、未取得時は再解決する
 	if (!mImage || !mPlayerDetector)

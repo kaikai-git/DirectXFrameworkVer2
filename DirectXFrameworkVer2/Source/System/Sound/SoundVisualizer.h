@@ -34,6 +34,7 @@ private:
 
 public:
     void Update(float deltaTime);
+    void Clear() { mVisualizations.clear(); }
 
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
 };

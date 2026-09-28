@@ -64,8 +64,8 @@ private:
 	void UpdateTransitionCamera(float deltaTime);
 public:
 	LockerBehaviour(GameObject* owner, const int& updateOrder = 100);
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void ApplyRotation(float deltaTime);
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;

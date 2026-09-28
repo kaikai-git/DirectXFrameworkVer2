@@ -21,7 +21,7 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, const int& updateOrder)
 
 }
 
-void EnemyAnimator::Start()
+void EnemyAnimator::StartRuntime()
 {
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
@@ -29,7 +29,7 @@ void EnemyAnimator::Start()
 	UpdateAnimation();
 }
 
-void EnemyAnimator::Update(float deltaTime)
+void EnemyAnimator::UpdateRuntime(float deltaTime)
 {
 	UpdateAnimation();
 }

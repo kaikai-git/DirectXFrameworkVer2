@@ -128,7 +128,7 @@ int main()
         legacy.LoadGameObject({{"Components", json::array({mover, explicitCapsule})}});
         auto* loadedCapsule = legacy.GetComponent<CapsuleCollider>();
         Require(loadedCapsule && Near(loadedCapsule->GetHeight(), 10), "Explicit capsule loading");
-        legacy.GetComponent<PlayerMover>()->Start();
+        legacy.GetComponent<PlayerMover>()->StartRuntime();
         Require(Near(loadedCapsule->GetWorldCapsule().bottom.y - 0.75f, -6.45f), "PlayerMover integration");
         const json saved = legacy.SaveGameObject();
         GameObject reloaded;
@@ -153,7 +153,7 @@ int main()
         targetCapsule->SetRadius(1);
         targetCapsule->SetHeight(4);
         scene->Instantiate(std::move(targetObject));
-        scene->Update(0);
+        scene->UpdateRuntime(0);
         Physics::Capsule moving{Vector3(0,-1,0), Vector3(0,1,0), 1};
         auto hit = Physics::CapsuleCast(moving, Vector3(10,0,0));
         Require(hit.isHit && hit.hitCollider == targetCapsule && std::fabs(hit.distance - 3) < 0.002f && hit.normal.x < -0.99f, "Capsule cast target");
@@ -192,14 +192,14 @@ int main()
         secondWall->SetSize(40,20,2);
         secondWall->SetEnable(false);
         scene->Instantiate(std::move(secondWallObject));
-        scene->Update(0);
+        scene->UpdateRuntime(0);
 
         GameObject player;
         auto* playerCapsule = player.AddComponent<CapsuleCollider>();
         playerCapsule->SetRadius(1);
         playerCapsule->SetHeight(4);
         auto* playerMover = player.AddComponent<PlayerMover>();
-        playerMover->Start();
+        playerMover->StartRuntime();
         const auto initialWorld = player.GetComponent<Transform>()->GetWorldMatrix();
         const auto originalSettings = playerCapsule->SaveComponent();
         auto resolve = [&](Vector3 position, Vector3 movement)
@@ -273,7 +273,7 @@ int main()
         auto* carpet = carpetObject->AddComponent<BoxCollider>();
         carpet->SetSize(20,0.01f,20);
         scene->Instantiate(std::move(carpetObject));
-        scene->Update(0);
+        scene->UpdateRuntime(0);
         Vector3 carpetPosition = Vector3::Zero;
         float previousCarpetY = 0.0f;
         for (int frame = 0; frame < 6; ++frame)

@@ -27,6 +27,6 @@ private:
 
 public:
 	EnemyAnimator(GameObject* owner, const int& updateOrder = 50);
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 };

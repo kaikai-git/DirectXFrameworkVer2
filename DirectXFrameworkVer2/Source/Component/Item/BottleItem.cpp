@@ -31,7 +31,7 @@ BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	RegisterEnumProperty("State", "State", mState, stateNames, 4, runtimeFlags);*/
 }
 
-void BottleItem::Update(float deltaTime)
+void BottleItem::UpdateRuntime(float deltaTime)
 {
 	switch (mState)
 	{

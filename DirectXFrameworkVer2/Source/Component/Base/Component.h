@@ -121,12 +121,17 @@ public:
 
 	virtual ~Component();
 	virtual void Awake();
-	virtual void Start();
-	virtual void Update(float deltaTime);
+	/** @brief Runtimeセッションの開始時、またはセッション中の追加時に初期化する */
+	virtual void StartRuntime();
+	/**
+	 * @brief Play中だけゲーム処理を進める
+	 * @param deltaTime シミュレーションの経過時間
+	 */
+	virtual void UpdateRuntime(float deltaTime);
 	/** @brief Edit中に必要な初期化を行う */
 	virtual void StartEditor();
 	/**
-	 * @brief Edit中に必要な表示・操作だけを更新する
+	 * @brief Edit・Pause中に必要な表示・操作だけを更新し、ゲームの時間は進めない
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	virtual void UpdateEditor(float deltaTime);

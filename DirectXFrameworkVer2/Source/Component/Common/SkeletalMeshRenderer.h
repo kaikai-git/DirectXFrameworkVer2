@@ -39,7 +39,7 @@ public:
 	);
 
 	/** @brief 再生時刻を進め、スキニング結果を更新する */
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 	/** @brief 現在のスキニング結果を描画する */
 	void Draw(Renderer* renderer) override;
 	/**

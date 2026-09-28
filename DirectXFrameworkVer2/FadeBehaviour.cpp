@@ -34,7 +34,7 @@ FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
 	
 }
 
-void FadeBehaviour::Start()
+void FadeBehaviour::StartRuntime()
 {
 	// シーン内のImageはすべて読み込み済みのため、既存のものを優先して重複を防ぐ。
 	mImage = mOwner->GetComponent<Image>();
@@ -51,7 +51,7 @@ void FadeBehaviour::Start()
 	}
 }
 
-void FadeBehaviour::Update(float deltaTime)
+void FadeBehaviour::UpdateRuntime(float deltaTime)
 {
 	if (!mImage)
 	{

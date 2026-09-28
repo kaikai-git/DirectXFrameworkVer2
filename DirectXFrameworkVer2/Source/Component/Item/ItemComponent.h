@@ -45,7 +45,7 @@ public:
 	 */
 	ItemComponent(GameObject* owner, const int& updateOrder = 20);
 
-	void Start() override;
+	void StartRuntime() override;
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する

@@ -43,7 +43,7 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	BottleItem(GameObject* owner, const int& updateOrder = 20);
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 	void Draw(Renderer* renderer) override;
 	void Fly(float deltaTime);
 	ItemUseResult Use(const ItemUseContext& context) override;

@@ -10,7 +10,7 @@ PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, const int& updateO
 }
 
 
-void PlayerColliderMarker::Start()
+void PlayerColliderMarker::StartRuntime()
 {
 }
 

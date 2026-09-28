@@ -41,14 +41,14 @@ Button::~Button()
 	}
 }
 
-void Button::Start()
+void Button::StartRuntime()
 {
 	//範囲判定は基底Componentが保持するRectTransformを使用する。
 	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
 	ApplyVisualState();
 }
 
-void Button::Update(float)
+void Button::UpdateRuntime(float)
 {
 	//コンポーネントまたはボタンが無効なら入力を受け付けない
 	if (!GetEnable() || !mInteractable)

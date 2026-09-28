@@ -34,13 +34,13 @@ LightComponent::~LightComponent()
     LightManager::GetInstance().UnRegisterLightComponent(this);
 }
 
-void LightComponent::Start()
+void LightComponent::StartRuntime()
 {
     //lightData.color = Vector3(0.0f, 1.0f, 0.0f);
 	UpdateSpotConeCos();
 }
 
-void LightComponent::Update(float deltaTime)
+void LightComponent::UpdateRuntime(float deltaTime)
 {
 	UpdateLightTransform();
 }

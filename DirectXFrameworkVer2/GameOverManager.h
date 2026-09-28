@@ -86,10 +86,10 @@ public:
 	/**
 	 * @brief UI参照とプレイヤー体力を取得して、死亡検知の準備を行う
 	 */
-	void Start() override;
+	void StartRuntime() override;
 	/**
 	 * @brief 死亡検知から暗転・メニュー表示・シーン遷移までの状態を進める
 	 * @param deltaTime 前フレームからの経過時間
 	 */
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 };

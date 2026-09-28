@@ -15,5 +15,5 @@ public:
 	const std::vector<Collider*>& GetMarkerColls() const { return childCols; }
 	PlayerColliderMarker(GameObject* owner, const int& updateOrder = 1);
 	void CollectCollider();	//このマーカーオブジェクトについているコライダー（マーカーの情報を取得)
-	void Start()override;
+	void StartRuntime()override;
 };

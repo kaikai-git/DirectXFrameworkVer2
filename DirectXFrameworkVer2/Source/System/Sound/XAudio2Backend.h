@@ -30,6 +30,7 @@ private:
 	};
 
 	IXAudio2* m_pXAudio2 = NULL;
+	bool mEnginePaused = false;
 	IXAudio2MasteringVoice* m_pMasteringVoice = NULL;
 	IXAudio2SubmixVoice* m_BGMSubmix = NULL;
 	IXAudio2SubmixVoice* m_SESubmix = NULL;
@@ -59,6 +60,15 @@ public:
 	// ゲームループ終了後に呼び出すサウンドの解放処理
 	void Uninit(void);
 	void Update();
+	/** @brief 再生カーソルとバッファを保持したまま、音声エンジン全体を一時停止する */
+	void PauseAll();
+	/**
+	 * @brief 一時停止前の位置から音声エンジンを再開する
+	 * @return 再開できた場合、または一時停止していない場合はtrue
+	 */
+	bool ResumeAll();
+	/** @brief エンジンの一時停止状態を変えずに、全BGM・SEのVoiceを破棄する */
+	void StopAll();
 
 	void PlayBGM(BGM_LABEL label);
 	void ResumeBGM(BGM_LABEL label);

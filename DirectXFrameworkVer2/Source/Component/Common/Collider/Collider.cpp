@@ -38,7 +38,7 @@ const MeshBounds* Collider::GetMeshBoundsForFit() const
 /**
  * @brief 起動時のフィットにもInspectorと同じBounds取得経路を使用する
  */
-void Collider::Start()
+void Collider::StartRuntime()
 {
 	if (const MeshBounds* bounds = GetMeshBoundsForFit())
 	{
@@ -53,7 +53,7 @@ void Collider::FitToMeshBounds(const MeshBounds& bounds)
 
 
 
-void Collider::Update(float deltaTime)
+void Collider::UpdateRuntime(float deltaTime)
 {
 
 }

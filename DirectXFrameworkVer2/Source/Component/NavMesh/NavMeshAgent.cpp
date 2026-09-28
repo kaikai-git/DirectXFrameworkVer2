@@ -18,11 +18,11 @@ NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
 
 }
 
-void NavMeshAgent::Start()
+void NavMeshAgent::StartRuntime()
 {
 }
 
-void NavMeshAgent::Update(float deltaTime)
+void NavMeshAgent::UpdateRuntime(float deltaTime)
 {
 	mMoveDirection = Vector3::Zero;
 

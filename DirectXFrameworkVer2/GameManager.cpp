@@ -5,7 +5,7 @@ GameManager::GameManager(GameObject* owner, const int& updateOrder)
 {
 }
 
-void GameManager::Start()
+void GameManager::StartRuntime()
 {
 	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::TITLE_B);
 }

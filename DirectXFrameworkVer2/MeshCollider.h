@@ -68,7 +68,7 @@ private:
 		float maxT);
 public:
 	MeshCollider(GameObject* owner, const int& updateOrder = 1);
-	void Start()override;										//当たり判定用データを初期構築する
+	void StartRuntime()override;										//当たり判定用データを初期構築する
 	void StartEditor() override;
 	/**
 	 * @brief Edit中のモデル変更に合わせて当たり判定形状を更新する

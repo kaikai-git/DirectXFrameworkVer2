@@ -24,7 +24,7 @@ TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, const in
 /**
  * @brief StaticMeshが保持する共通Boundsから回転中心を取得し、頂点走査の重複を避けて初期化する
  */
-void TitleRotateStageBehaviour::Start()
+void TitleRotateStageBehaviour::StartRuntime()
 {
 	if (!mTransform)
 	{
@@ -54,7 +54,7 @@ void TitleRotateStageBehaviour::Start()
  * @brief 外部からの移動を回転中心に反映し、モデルの見た目の中心を軸にY軸回転させる
  * @param deltaTime 前フレームからの経過時間
  */
-void TitleRotateStageBehaviour::Update(float deltaTime)
+void TitleRotateStageBehaviour::UpdateRuntime(float deltaTime)
 {
 	if (!mTransform)
 	{

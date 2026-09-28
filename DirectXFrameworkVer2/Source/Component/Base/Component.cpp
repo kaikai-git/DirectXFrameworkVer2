@@ -27,12 +27,12 @@ void Component::Awake()
 
 }
 
-void Component::Start()
+void Component::StartRuntime()
 {
 
 }
 
-void Component::Update(float deltaTime)
+void Component::UpdateRuntime(float deltaTime)
 {
 
 }

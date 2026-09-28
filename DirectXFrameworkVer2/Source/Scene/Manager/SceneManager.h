@@ -5,7 +5,8 @@
 enum class EditorState
 {
 	Edit,
-	Play
+	Play,
+	Pause
 };
 enum SCENE_NAME
 {
@@ -43,7 +44,7 @@ private:
 #else
 	EditorState editorState = EditorState::Play;
 #endif
-	std::optional<EditorState> pendingEditorState;	//nulloptは要求なし、Playは開始要求、EditはStop要求
+	std::optional<EditorState> pendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
 	std::optional<nlohmann::json> playSceneSnapshot;//Play開始前のシーンの保存状態
 	SCENE_NAME playStartScene = TEST;				//Play開始したシーンの種類
 
@@ -58,17 +59,24 @@ public:
 	}
 
 	void RequestChangeScene(const SCENE_NAME& newScene);	//シーン遷移を予約する
-	/** @brief フレーム終了時にStop、シーン変更、Play開始の順で予約を適用する */
+	/** @brief フレーム終了時にStopを優先し、シーン変更と開始・一時停止・再開を適用する */
 	void ApplyPendingChanges();
 	void Shutdown();										//終了前に現在のシーンを明示的に破棄する
 
 
 	/** @brief フレーム終了時のPlay開始を予約する */
 	void RequestEnterPlayMode();
+	/** @brief Runtimeの状態を保持したまま、フレーム終了時の一時停止を予約する */
+	void RequestPausePlayMode();
+	/** @brief 初期化をやり直さず、フレーム終了時のRuntime再開を予約する */
+	void RequestResumePlayMode();
 	/** @brief フレーム終了時のEdit復帰を予約する */
 	void RequestStopPlayMode();
 	EditorState GetEditorState() const { return editorState; }
-	bool IsPlaying() const { return editorState == EditorState::Play; }
+	bool IsEditMode() const { return editorState == EditorState::Edit; }
+	bool IsRuntimeSession() const { return editorState == EditorState::Play || editorState == EditorState::Pause; }
+	bool IsSimulationRunning() const { return editorState == EditorState::Play; }
+	bool IsPaused() const { return editorState == EditorState::Pause; }
 
 	Scene* GetCurrentScene();	//現在のシーンを取得
 	SCENE_NAME GetCurrentSceneName() const { return currentScene; }	//現在のシーン識別子を取得

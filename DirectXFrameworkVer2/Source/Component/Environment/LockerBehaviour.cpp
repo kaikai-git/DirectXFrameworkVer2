@@ -19,7 +19,7 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 
 }
 
-void LockerBehaviour::Start()
+void LockerBehaviour::StartRuntime()
 {
 	if (!mTransform)
 	{
@@ -86,7 +86,7 @@ void LockerBehaviour::Start()
 	}
 }
 
-void LockerBehaviour::Update(float deltaTime)
+void LockerBehaviour::UpdateRuntime(float deltaTime)
 {
 	ApplyRotation(deltaTime);
 	UpdateTransitionCamera(deltaTime);

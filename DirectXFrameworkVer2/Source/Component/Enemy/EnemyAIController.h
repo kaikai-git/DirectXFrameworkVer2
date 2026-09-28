@@ -23,8 +23,8 @@ private:
 	float mMinimumDistanceFactor = 0.25f; //視界の最遠部でも残す最低距離係数
 public:
 	EnemyAIController(GameObject* owner, const int& updateOrder = 40);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateSuspicion(float deltaTime);
 	EnemyStateType GetCurrentState() const { return enemyStateMachine.GetCurrentState(); }

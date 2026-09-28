@@ -22,12 +22,12 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 
 }
 
-void EnemyMover::Start()
+void EnemyMover::StartRuntime()
 {
 	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
-void EnemyMover::Update(float deltaTime)
+void EnemyMover::UpdateRuntime(float deltaTime)
 {
 	UpdateMoveState();
 	UpdateFootStepSE(deltaTime);

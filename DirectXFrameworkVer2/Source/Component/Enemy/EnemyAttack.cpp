@@ -19,7 +19,7 @@ EnemyAttack::EnemyAttack(GameObject* owner, const int& updateOrder)
 
 }
 
-void EnemyAttack::Start()
+void EnemyAttack::StartRuntime()
 {
 	
 	if (!mTransform)

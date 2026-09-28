@@ -33,7 +33,7 @@ GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
 }
 
-void GameOverManager::Start()
+void GameOverManager::StartRuntime()
 {
 
 	GameObject* fadeObject = mFadeObject.Get();
@@ -101,7 +101,7 @@ void GameOverManager::Start()
 
 
 
-void GameOverManager::Update(float deltaTime)
+void GameOverManager::UpdateRuntime(float deltaTime)
 {
 	if (mPhase == Phase::WaitingForDeath)
 	{

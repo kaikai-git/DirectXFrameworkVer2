@@ -18,6 +18,6 @@ public:
 	GameObject* FindInteractableObject() const;
 	bool CanInteract() const { return mCanInteract; }
 	PlayerDetector(GameObject* owner, const int& updateOrder = 1);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 };

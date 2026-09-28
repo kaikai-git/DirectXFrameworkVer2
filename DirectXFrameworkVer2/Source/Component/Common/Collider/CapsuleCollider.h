@@ -18,7 +18,7 @@ public:
      * @param updateOrder 更新順
      */
     CapsuleCollider(GameObject* owner, const int& updateOrder = 1);
-    void Start()override;
+    void StartRuntime()override;
 
     /** @brief カプセルの半径を取得する */
     float GetRadius() const { return radius; }

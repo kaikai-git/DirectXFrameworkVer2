@@ -29,8 +29,8 @@ class PlayerMover : public Component
 
 public :
 	PlayerMover(GameObject* owner, const int& updateOrder = 1);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateMoveState();						//現在の移動状態を更新
 	void UpdateMove(float deltaTime);			//移動を更新

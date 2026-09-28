@@ -114,12 +114,12 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 }
 
 
-void Transform::Start()
+void Transform::StartRuntime()
 {
 	ResolveParent();
 }
 
-void Transform::Update(float deltaTime)
+void Transform::UpdateRuntime(float deltaTime)
 {
 	GetWorldMatrix();
 }

@@ -572,6 +572,48 @@ void XAudio2Backend::Update()
 	}
 }
 
+/** @brief Voiceを停止・再作成せず、全BGM・SEの再生位置を保持して出力を止める */
+void XAudio2Backend::PauseAll()
+{
+	if (!m_pXAudio2 || mEnginePaused) return;
+	// エンジン停止なら個別Voiceの停止状態も保持され、Resume時に停止済みの音を誤って再生しない。
+	m_pXAudio2->StopEngine();
+	mEnginePaused = true;
+}
+
+/**
+ * @brief 保持していたバッファとカーソルから全体の再生を再開する
+ * @return エンジンの再開に成功した場合、または再開が不要な場合はtrue
+ */
+bool XAudio2Backend::ResumeAll()
+{
+	if (!m_pXAudio2 || !mEnginePaused) return true;
+	// 再開失敗時はPauseを維持し、無音のままゲーム時間だけが進むことを防ぐ。
+	if (FAILED(m_pXAudio2->StartEngine())) return false;
+	mEnginePaused = false;
+	return true;
+}
+
+/** @brief Runtimeで作られた音声と発生元参照を捨て、Editや次回Playへ持ち越さない */
+void XAudio2Backend::StopAll()
+{
+	// 単なるStopではResume可能なバッファが残るため、セッション終了時はVoice自体を破棄する。
+	for (auto& voice : m_bgmVoice)
+	{
+		if (!voice) continue;
+		voice->DestroyVoice();
+		voice = nullptr;
+	}
+	for (auto& voices : m_seVoices)
+	{
+		for (auto& playback : voices)
+		{
+			if (playback.voice) playback.voice->DestroyVoice();
+		}
+		voices.clear();
+	}
+}
+
 //BGM
 //=============================================================================
 // 再生
@@ -638,7 +680,7 @@ void XAudio2Backend::StopBGM(BGM_LABEL label)
 void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 {
 	IXAudio2SourceVoice*& pSV = m_bgmVoice[(int)label];
-	pSV->Start();
+	if (pSV) pSV->Start();
 }
 
 //BGM

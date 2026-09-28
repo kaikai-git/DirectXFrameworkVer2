@@ -17,7 +17,7 @@ private:
 
 public:
 	EnemyAttack(GameObject* owner, const int& updateOrder = 35);
-	void Start()override;
+	void StartRuntime()override;
 	bool IsTargetInRange(GameObject* target) const;
 	bool TryHit(GameObject* target) const;
 	float GetHitTiming() const { return mHitTiming; }

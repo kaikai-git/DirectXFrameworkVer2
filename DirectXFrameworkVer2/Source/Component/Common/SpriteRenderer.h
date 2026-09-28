@@ -35,7 +35,7 @@ private:
 public:
     SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
     ~SpriteRenderer();
-    void Start()override;
+    void StartRuntime()override;
     void Draw(Renderer* renderer)override;
     void SetSprite();
     void SetSprite(const std::string& filepath);

@@ -21,10 +21,10 @@ public :
 	FadeBehaviour(GameObject* owner, const int& updateOrder = 100);
 	~FadeBehaviour() = default;
 
-	void Start()override;
+	void StartRuntime()override;
 
 
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 
 
 

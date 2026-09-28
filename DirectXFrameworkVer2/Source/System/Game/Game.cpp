@@ -26,6 +26,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     windowManagers = _windowManagers;
 }
 
+/** @brief 入力先を振り分け、Edit・Play・Pauseに対応する更新だけを実行する */
 void Game::Update()
 {
     // フォーカスされているエンジンウィンドウの種類を入力先として使う。
@@ -50,7 +51,7 @@ void Game::Update()
     const bool isGameWindowActive = activeWindowType == WindowType::Game;
     const bool isSceneWindowActive = activeWindowType == WindowType::Scene;
 
-    InputAction::SetEnabled(isGameWindowActive && SceneManager::GetInstance().IsPlaying());
+    InputAction::SetEnabled(isGameWindowActive && SceneManager::GetInstance().IsSimulationRunning());
     DebugInput::SetEnabled(isSceneWindowActive);
 
     GameObject* activeSceneCameraObject = nullptr;
@@ -114,17 +115,20 @@ void Game::Update()
     SceneManager& sceneManager = SceneManager::GetInstance();
     if (Scene* scene = sceneManager.GetCurrentScene())
     {
-        if (sceneManager.IsPlaying())
+        // PauseではRuntime Updateを呼ばず、実時間を編集操作だけに渡す。
+        switch (sceneManager.GetEditorState())
         {
+        case EditorState::Edit:
+            scene->UpdateEditor(deltaTime);
+            break;
+        case EditorState::Play:
             scene->UpdateRuntime(deltaTime);
             //サウンドイベントはゲーム処理の進行と合わせて更新する。
             SoundEventSystem::GetInstance().Update(deltaTime);
-        }
-        else
-        {
-            // Edit中に追加されたComponentも、更新前に開始処理を済ませる。
-            scene->StartEditor();
-            scene->UpdateEditor(deltaTime);
+            break;
+        case EditorState::Pause:
+            scene->UpdatePaused(deltaTime);
+            break;
         }
     }
 
@@ -140,7 +144,7 @@ void Game::Draw()
 
 void Game::EndFrame()
 {
-    SceneManager::GetInstance().ApplyPendingChanges();  //シーン変更とEdit・Play切替をフレーム末尾で適用する
+    SceneManager::GetInstance().ApplyPendingChanges();  //シーン変更とEdit・Play・Pause切替をフレーム末尾で適用する
 }
 
 Game::~Game()

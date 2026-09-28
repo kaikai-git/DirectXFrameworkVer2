@@ -28,7 +28,7 @@ PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
 
 }
 
-void PlayerInventory::Start()
+void PlayerInventory::StartRuntime()
 {
 	//最低1枠を保証し、設定された所持上限に合わせてスロットを作る
 	mCapacity = (std::max)(mCapacity, 1);
@@ -47,7 +47,7 @@ void PlayerInventory::Start()
 	ApplySelection();
 }
 
-void PlayerInventory::Update(float deltaTime)
+void PlayerInventory::UpdateRuntime(float deltaTime)
 {
 	if (!isEnabled || mSlots.empty())
 	{

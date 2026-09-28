@@ -36,8 +36,8 @@ private:
 public:
 
 	EnemyMover(GameObject* owner, const int& updateOrder = 20);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	bool SetDestination(GameObject* gameObject);
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);

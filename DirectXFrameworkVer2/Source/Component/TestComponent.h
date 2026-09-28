@@ -6,6 +6,6 @@ class TestComponent : public Component
 
 public:
 	TestComponent(GameObject* owner, const int& updateOrder = 100);
-	void Update(float deltaTime)override;
+	void UpdateRuntime(float deltaTime)override;
 };
 

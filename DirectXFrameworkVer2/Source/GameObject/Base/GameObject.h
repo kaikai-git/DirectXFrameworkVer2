@@ -21,7 +21,7 @@ class GameObject
 {
 private:
     std::string uuid;   //一意なID
-    bool isStarted = false; //Play用のStartが実施されたか
+    bool isRuntimeStarted = false; //StartRuntimeが実施されたか
     bool isEditorStarted = false; //Edit用のStartEditorが実施されたか
     bool isDead = false;    //削除フラグ
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
@@ -42,6 +42,7 @@ public:
     }   
 
     Transform* GetTransform() const { return mTransform; }
+    bool IsRuntimeStarted() const { return isRuntimeStarted; }
     RectTransform* GetRectTransform() const { return mRectTransform; }
     
     std::string GetUUID() const { return uuid; }
@@ -121,13 +122,13 @@ public:
              mRectTransform = compPtr;
          }
          
-         // 開始済みのGameObjectへ後から追加したComponentだけ、そのモードの開始処理を呼ぶ。
-         if (isStarted && SceneManager::GetInstance().IsPlaying())
+         // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
+         if (isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
          {
              compPtr->Awake();   // 自己初期化
-             compPtr->Start();   // 他コンポーネントとの連携
+             compPtr->StartRuntime();   // 他コンポーネントとの連携
          }
-         else if (isEditorStarted && !SceneManager::GetInstance().IsPlaying())
+         else if (isEditorStarted && SceneManager::GetInstance().IsEditMode())
          {
              compPtr->Awake();
              compPtr->StartEditor();
@@ -188,11 +189,15 @@ public:
     void AwakeComponents();
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
-    void Start();
+    void StartRuntime();
 	/** @brief Edit用の開始処理をGameObjectごとに一度だけ実行する */
 	void StartEditor();
 
-    void Update(float deltaTime);
+    /**
+     * @brief Play中に有効なComponentのゲーム処理を進める
+     * @param deltaTime シミュレーションの経過時間
+     */
+    void UpdateRuntime(float deltaTime);
     /**
      * @brief Edit用の開始処理を終えたComponentを更新する
      * @param deltaTime 前フレームからの経過時間
@@ -211,7 +216,7 @@ public:
 
     void Destroy();
     bool GetIsDestroy()const { return isDead; }
-    bool GetIsStarted()const { return isStarted; }
+    bool GetIsStarted()const { return isRuntimeStarted; }
 
     std::vector<GameObject*> GetChildren() const;
 

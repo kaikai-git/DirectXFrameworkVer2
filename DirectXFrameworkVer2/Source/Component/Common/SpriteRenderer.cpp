@@ -67,7 +67,7 @@ SpriteRenderer::~SpriteRenderer()
 	mSrv.Reset(); // 明示的にSRVを解放
 }
 
-void SpriteRenderer::Start()
+void SpriteRenderer::StartRuntime()
 {
 }
 

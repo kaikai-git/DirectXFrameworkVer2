@@ -13,8 +13,8 @@ class FirstPersonCamera : public Component
 public:
 	FirstPersonCamera(GameObject* owner, const int& updateOrder = 0);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
 	float GetLookSpeed()const { return lookSpeed; }
 	void RequestDeathCamera();

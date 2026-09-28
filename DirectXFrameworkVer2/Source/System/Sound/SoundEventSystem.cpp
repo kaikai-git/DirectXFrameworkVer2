@@ -129,6 +129,13 @@ void SoundEventSystem::Update(float deltaTime)
 }
 
 
+/** @brief 旧Sceneの発生元を含む予約音と表示だけを消し、永続Observerの登録は維持する */
+void SoundEventSystem::Clear()
+{
+	mSoundEvents.clear();
+	mSoundVisualizer.Clear();
+}
+
 //距離減衰を行うクラス。別のクラスにあとから映す
 float SoundEventSystem::CalculateAttenuatedVolume(
 	const ResolvedSoundEvent& soundEvent,

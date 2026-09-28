@@ -14,8 +14,8 @@ private:
 public:
 	EnemyHearing(GameObject* owner, const int& updateOrder = 30);
     ~EnemyHearing();
-    void Start() override;
-    void Update(float deltaTime) override;
+    void StartRuntime() override;
+    void UpdateRuntime(float deltaTime) override;
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
 	bool CanHearSound()const { return mHasNewSound; }

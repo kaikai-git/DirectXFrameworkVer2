@@ -19,13 +19,13 @@ PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
 
 }
 
-void PlayerDetector::Start()
+void PlayerDetector::StartRuntime()
 {
 	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 	playerCam = scene ? scene->FindGameObject("Camera0") : nullptr;
 }
 
-void PlayerDetector::Update(float deltaTime)
+void PlayerDetector::UpdateRuntime(float deltaTime)
 {
 	if (!isEnabled)
 	{

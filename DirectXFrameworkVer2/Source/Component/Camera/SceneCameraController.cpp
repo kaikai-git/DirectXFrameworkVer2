@@ -25,7 +25,7 @@ SceneCameraController::SceneCameraController(GameObject* owner, const int& updat
 
 }
 
-void SceneCameraController::Start()
+void SceneCameraController::StartRuntime()
 {
 	InitializeView();
 }
@@ -60,7 +60,7 @@ void SceneCameraController::InitializeView()
     mYaw = euler.y;
 }
 
-void SceneCameraController::Update(float deltaTime)
+void SceneCameraController::UpdateRuntime(float deltaTime)
 {
 	UpdateViewInput(deltaTime);
 }

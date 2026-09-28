@@ -41,8 +41,8 @@ private:
 public:
 	TitleMenuController(GameObject* owner, const int& updateOrder = 100);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	/**
 	 * @brief 入力更新後の選択状態を参照先のImageへ反映する
 	 * @param renderer 矢印を表示するUIの描画先

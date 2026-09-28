@@ -23,9 +23,9 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 
 }
 
-void BoxCollider::Start()
+void BoxCollider::StartRuntime()
 {
-    Collider::Start();
+    Collider::StartRuntime();
 }
 
 /**
@@ -45,7 +45,7 @@ void BoxCollider::FitToMeshBounds(const MeshBounds& bounds)
 
 
 
-void BoxCollider::Update(float deltaTime)
+void BoxCollider::UpdateRuntime(float deltaTime)
 {
 }
 

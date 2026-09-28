@@ -72,7 +72,8 @@ void Scene::Destroy()
 		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
 			[](const std::unique_ptr<GameObject>& obj)
 			{
-				return obj->GetIsDestroy();
+				return
+					obj->GetIsDestroy();
 			}),
 		sceneGameObjects.end()
 	);
@@ -118,12 +119,10 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 void Scene::StartRuntime()
 {
 	AddPendingObjToSceneObj();
-	// すべてのGameObjectを先に配置し、Start内の参照解決で生成順に依存しないようにする。
+	// すべてのGameObjectを先に配置し、StartRuntime内の参照解決で生成順に依存しないようにする。
 	for (auto& object : sceneGameObjects)
 	{
-		
-		object->Start();
-		
+		object->StartRuntime();
 	}
 }
 
@@ -136,9 +135,7 @@ void Scene::StartEditor()
 	AddPendingObjToSceneObj();
 	for (auto& object : sceneGameObjects)
 	{
-		
-			object->StartEditor();
-		
+		object->StartEditor();
 	}
 }
 
@@ -160,11 +157,32 @@ void Scene::UpdateRuntime(float deltaTime)
 	//更新処理
 	for (auto& o : sceneGameObjects)
 	{
-		o->Update(deltaTime);
+		o->UpdateRuntime(deltaTime);
 
 	}
 
 	//削除処理
+	Destroy();
+}
+
+/**
+ * @brief Pause中の編集をRuntime Sceneへ反映
+ */
+void Scene::UpdatePaused(float deltaTime)
+{
+	AddPendingObjToSceneObj();
+	for (auto& object : sceneGameObjects)
+	{
+		// Pause中の新規生成だけをStartさせる
+		object->StartRuntime();
+		
+	}
+
+	
+	for (auto& object : sceneGameObjects)
+	{
+		object->UpdateEditor(deltaTime);
+	}
 	Destroy();
 }
 

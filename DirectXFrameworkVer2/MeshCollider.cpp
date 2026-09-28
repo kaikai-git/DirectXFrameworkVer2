@@ -255,7 +255,7 @@ MeshCollider::MeshCollider(GameObject* owner, const int& updateOrder)
 
 }
 
-void MeshCollider::Start()
+void MeshCollider::StartRuntime()
 {
 	//MeshRendererのモデルから三角形とBVHを作成する。
 	BuildCollisionMesh();

@@ -28,8 +28,8 @@ private:
 public:
 	InteractionCursor(GameObject* owner, const int& updateOrder = 101);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;

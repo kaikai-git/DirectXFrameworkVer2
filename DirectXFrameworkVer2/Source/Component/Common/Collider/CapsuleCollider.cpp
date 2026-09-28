@@ -25,9 +25,9 @@ CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
 
 }
 
-void CapsuleCollider::Start()
+void CapsuleCollider::StartRuntime()
 {
-    Collider::Start();
+    Collider::StartRuntime();
 }
 
 

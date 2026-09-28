@@ -28,8 +28,8 @@ class Transform :public Component
     Transform* parent = nullptr;                                    //親のTransformコンポ―ネント
     std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
 public:
-    void Start()override;
-    void Update(float deltaTime)override;
+    void StartRuntime()override;
+    void UpdateRuntime(float deltaTime)override;
 	void StartEditor() override;
 	void UpdateEditor(float deltaTime) override;
 

@@ -18,8 +18,8 @@ class SceneCameraController : public Component
 public:
     SceneCameraController(GameObject* owner, const int& updateOrder = 0);
 
-    void Start() override;
-    void Update(float deltaTime) override;
+    void StartRuntime() override;
+    void UpdateRuntime(float deltaTime) override;
     void StartEditor() override;
     void UpdateEditor(float deltaTime) override;
     void DebugComponent() override;

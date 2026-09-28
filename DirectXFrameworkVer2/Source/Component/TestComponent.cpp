@@ -8,7 +8,7 @@ TestComponent::TestComponent(GameObject* owner, const int& updateOrder)
 	
 }
 
-void TestComponent::Update(float deltaTime)
+void TestComponent::UpdateRuntime(float deltaTime)
 {
 	/*if (DebugInput::GetKeyTrigger(VK_V))
 	{

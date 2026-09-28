@@ -6,7 +6,7 @@ TitleManager::TitleManager(GameObject* owner, const int& updateOrder)
 {
 }
 
-void TitleManager::Start()
+void TitleManager::StartRuntime()
 {
 	InputAction::ChangeActionMap(UI);
 	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::TITLE_A);

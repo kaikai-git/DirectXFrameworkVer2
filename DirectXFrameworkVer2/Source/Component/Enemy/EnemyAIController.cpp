@@ -30,7 +30,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 
 }
 
-void EnemyAIController::Start()
+void EnemyAIController::StartRuntime()
 {
 	enemyAIContext.stateMachine = &enemyStateMachine;
 	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
@@ -43,7 +43,7 @@ void EnemyAIController::Start()
 	enemyStateMachine.Init(&enemyAIContext);
 }
 
-void EnemyAIController::Update(float deltaTime)
+void EnemyAIController::UpdateRuntime(float deltaTime)
 {
 	UpdatePerception(deltaTime);
 	UpdateSuspicion(deltaTime);

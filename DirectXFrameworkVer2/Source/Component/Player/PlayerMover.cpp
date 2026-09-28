@@ -35,7 +35,7 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 
 }
 
-void PlayerMover::Start()
+void PlayerMover::StartRuntime()
 {
 
     mCapsuleCollider = mOwner->GetComponent<CapsuleCollider>();
@@ -69,7 +69,7 @@ void PlayerMover::Start()
 
 }
 
-void PlayerMover::Update(float deltaTime)
+void PlayerMover::UpdateRuntime(float deltaTime)
 {
 
     if (currentMoveState == PlayerMoveState::NONE)return;
