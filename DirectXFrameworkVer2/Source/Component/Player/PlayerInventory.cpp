@@ -22,13 +22,7 @@ PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterGameObjectProperty("HoldAnchorUUID", "Hold Anchor", mHoldAnchorReference, PropertyFlags::Serialize);
-	// 所持スロットはScene互換用データとして保持するが、PrefabへScene固有UUIDを持ち込まない。
-    GetProperties().RegisterCustom("Slots", PropertyType::Custom, PropertyFlags::None, {}, {}, {});
-    GetProperties().SetPolicy("Slots", PrefabOverridePolicy::RuntimeOnly);
-    GetProperties().RegisterCustom("SelectedSlot", PropertyType::Custom, PropertyFlags::None, {}, {}, {});
-    GetProperties().SetPolicy("SelectedSlot", PrefabOverridePolicy::RuntimeOnly);
-    RegisterIntProperty("Capacity", "Capacity", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
+	RegisterIntProperty("Capacity", "Capacity", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
 	RegisterFloatProperty("DropForwardDistance", "Drop Forward Distance", mDropForwardDistance, 0.1f, 0.0f, 10.0f);
 	RegisterFloatProperty("DropHeight", "Drop Height", mDropHeight, 0.1f, -5.0f, 5.0f);
 
@@ -370,15 +364,13 @@ void PlayerInventory::DebugComponent()
 				mSelectedSlot = index;
 			}
 		}
-        ApplySelection();
-        GetProperties().NotifyUserEdited("Capacity");
-    }
+		ApplySelection();
+	}
 
-    if (mHoldAnchorReference.DebugGUI("Hold Anchor"))
-    {
-        ApplySelection();
-        GetProperties().NotifyUserEdited("HoldAnchorUUID");
-    }
+	if (mHoldAnchorReference.DebugGUI("Hold Anchor"))
+	{
+		ApplySelection();
+	}
 	ImGui::Text("Items: %d / %d", GetItemCount(), mCapacity);
 
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
@@ -433,14 +425,9 @@ nlohmann::json PlayerInventory::SaveComponent()
 
 	compJson["HoldAnchorUUID"] = mHoldAnchorReference.GetUUID();
 	compJson["Slots"] = nlohmann::json::array();
-    if (mSlots.empty())
-    {
-        // Editロード直後はRuntimeスロットが未展開なので、元の保存UUIDをSnapshotから失わない。
-        for (const auto& uuid : mLoadedSlotUUIDs) compJson["Slots"].push_back(uuid);
-    }
-    else
-    {
-        for (const GameObjectReference& slot : mSlots) compJson["Slots"].push_back(slot.GetUUID());
-    }
+	for (const GameObjectReference& slot : mSlots)
+	{
+		compJson["Slots"].push_back(slot.GetUUID());
+	}
 	return compJson;
 }

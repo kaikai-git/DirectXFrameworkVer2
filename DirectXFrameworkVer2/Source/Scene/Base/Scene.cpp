@@ -10,10 +10,6 @@
 #include "TestObject.h"
 #include "DebugDraw.h"
 #include "Debugger.h"
-#include "Prefab/PrefabManager.h"
-#include "Transform.h"
-#include <atomic>
-#include <set>
 /**
  * @brief シーンをディスクまたはPlay開始前の保存状態から構築する
  * @param windows カメラを割り当てるウィンドウ
@@ -27,26 +23,17 @@ void Scene::Init(std::vector<WindowManager*>& windows, const nlohmann::json* sce
 	BindCameraWindow(windows);
 }
 
-/** @brief Sceneアドレスが再利用されても旧編集予約を識別できる世代を発行する */
 Scene::Scene()
 {
-    static std::atomic<std::uint64_t> sequence{0};
-    mSceneId = ++sequence;
 }
 
 Scene::~Scene()
 {
 	//SaveSceneObj();
 }
-/**
- * @brief Sceneの所有権を先に設定し、構築中だけAwakeを全Object生成後へ保留する
- * @param instantiateGameObj Sceneへ移すObject
- */
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
-	instantiateGameObj->mScene = this;
-    instantiateGameObj->SetDeferredLifecycle(IsBuilding());
-    if (!IsBuilding()) instantiateGameObj->Awake();
+	instantiateGameObj->Awake();
 	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
 }
 
@@ -70,10 +57,7 @@ void Scene::AddPendingObjToSceneObj()
  */
 void Scene::Destroy()
 {
-	AddPendingObjToSceneObj();
-    for (const auto& id : mDestroyedPrefabInstances) prefabInstances.erase(id);
-    mDestroyedPrefabInstances.clear();
-    size_t beforeDestroySize = sceneGameObjects.size();
+	size_t beforeDestroySize = sceneGameObjects.size();
 	// Editorが保持する選択対象を破棄前に解除し、次のInspector描画で解放済み領域を読まない。
 	for (const auto& obj : sceneGameObjects)
 	{
@@ -115,17 +99,18 @@ GameObject* Scene::FindGameObject(std::string objName)
 
 
 /**
- * @brief 追加待ちも含む生存ObjectをUUIDから解決する
- * @param uuid 検索するScene UUID
- * @return 一致するObject。存在しない場合はnullptr
+ * @brief UUIDからゲームオブジェクト取得todo処理負荷対象
+ *
+ * @param label
+ * @return 
  */
 GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 {
-	for (auto* object : GetAllGameObjects())
+	for (auto& object : sceneGameObjects)
 	{
 		if (!object->GetIsDestroy() && object->GetUUID() == uuid)
 		{
-			return object;
+			return  object.get();
 		}
 	}
 	return nullptr;
@@ -311,7 +296,7 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 
 void Scene::SaveSceneObj()
 {
-	const nlohmann::json sceneJson = SerializeSceneFile();
+	const nlohmann::json sceneJson = SerializeScene();
 
 	std::ofstream file(sceneJsonPath);
 	if (file.is_open())
@@ -327,37 +312,14 @@ void Scene::SaveSceneObj()
  */
 nlohmann::json Scene::SerializeScene()
 {
-    return SerializeSceneFile();
-}
-
-/**
- * @brief SceneVersion2として通常ObjectとPrefab接続情報を重複なく保存する
- * @return ディスクSceneデータ
- */
-nlohmann::json Scene::SerializeSceneFile()
-{
-    AddPendingObjToSceneObj();
-    Destroy();
-    nlohmann::json data = { {"SceneVersion", 2}, {"Objects", nlohmann::json::array()}, {"PrefabInstances", nlohmann::json::array()} };
-    for (auto& object : sceneGameObjects)
-        if (!object->IsPrefabInstance()) data["Objects"].push_back(object->SaveGameObject());
-    for (const auto& [id, record] : prefabInstances)
-        if (!record.runtimeCreated) data["PrefabInstances"].push_back(record.Serialize());
-    return data;
-}
-
-/**
- * @brief Play開始時の実体と全RecordをAssetに依存しない完全データで保存する
- * @return 完全Snapshot
- */
-nlohmann::json Scene::SerializePlaySnapshot()
-{
-    AddPendingObjToSceneObj();
-    Destroy();
-    nlohmann::json data = { {"SceneVersion", 2}, {"PlaySnapshot", true}, {"Objects", nlohmann::json::array()}, {"PrefabInstances", nlohmann::json::array()} };
-    for (auto& object : sceneGameObjects) data["Objects"].push_back(object->SaveGameObject());
-    for (const auto& [id, record] : prefabInstances) data["PrefabInstances"].push_back(record.Serialize());
-    return data;
+	AddPendingObjToSceneObj();
+	Destroy();
+	nlohmann::json sceneJson;
+	for (auto& obj : sceneGameObjects)
+	{
+		sceneJson["Objects"].push_back(obj->SaveGameObject());
+	}
+	return sceneJson;
 }
 
 /**
@@ -375,122 +337,42 @@ void Scene::LoadSceneFromFile()
 }
 
 /**
- * @brief Prefab Recordを展開し、全Component・Hierarchy・参照の復元後にAwakeを解禁する
+ * @brief JSONのGameObjectを既存のFactoryで生成してシーンへ追加する
  * @param sceneJson シーン保存形式のJSON
  */
 void Scene::LoadSceneFromJson(const nlohmann::json& sceneJson)
 {
-    std::vector<nlohmann::json> data;
-    if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
-        for (const auto& object : sceneJson["Objects"]) data.push_back(object);
-    if (sceneJson.contains("PrefabInstances"))
-    {
-        for (const auto& saved : sceneJson["PrefabInstances"])
-        {
-            auto record = PrefabInstanceRecord::Deserialize(saved);
-            if (!sceneJson.value("PlaySnapshot", false))
-            {
-                const auto result = PrefabManager::GetInstance().ExpandRecord(record, data);
-                if (!result) std::cerr << result.errorType << ": " << result.message << std::endl;
-            }
-            prefabInstances.insert_or_assign(record.instanceId, std::move(record));
-        }
-    }
-    BeginBuild();
-    try
-    {
-        std::vector<GameObject*> targets;
-        for (const auto& object : data)
-        {
-            const int savedLayer = object.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
-            const int defaultSpace = savedLayer == static_cast<int>(Layer::UI) ? 1 : 0;
-            const auto space = static_cast<GameObjectSpace>(object.value("Space", defaultSpace));
-            auto owned = std::make_unique<GameObject>(space);
-            GameObject* target = owned.get();
-            target->SetDeferredLifecycle(true);
-            target->PrepareDeserialize(object);
-            Instantiate(std::move(owned));
-            targets.push_back(target);
-        }
-        // 全Componentを生成してから値をロードし、参照の復元をObject順から独立させる。
-        for (std::size_t index = 0; index < targets.size(); ++index) targets[index]->FinishDeserialize(data[index]);
-        EndBuild();
-    }
-    catch (...)
-    {
-        // EndBuild後のAwakeが例外を送出した場合は、終了済みの深さを減らして巻き戻さない。
-        if (mBuildDepth != 0) --mBuildDepth;
-        throw;
-    }
-}
+	//todoすべてのオブジェクトをロードしてからコンポーネントのロードを
+	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
+	{
+		for (const auto& objData : sceneJson["Objects"]) 
+		{
+			std::string name = objData.value("Name", "NewObject");
 
-/** @brief 入れ子のPrefab構築でも最外側までLifecycleを保留する */
-void Scene::BeginBuild()
-{
-    ++mBuildDepth;
-}
+			//Spaceを持たない既存データはUIレイヤーから判定する。
+			int defaultSpace = static_cast<int>(GameObjectSpace::World);
 
-/**
- * @brief 非Activeも含むHierarchyと派生値を復元してからAwakeを開始する
- * @param source ロードの更新元
- */
-void Scene::EndBuild(PropertyUpdateSource source)
-{
-    if (mBuildDepth == 0 || --mBuildDepth != 0) return;
-    AddPendingObjToSceneObj();
-    for (auto* object : GetAllGameObjects())
-        if (object->IsDeferredLifecycle() && object->GetTransform()) object->GetTransform()->ResolveParent();
-    const auto objects = GetAllGameObjects();
-    for (auto* object : objects)
-    {
-        if (!object->IsDeferredLifecycle()) continue;
-        for (const auto& component : object->components)
-        {
-            std::vector<std::string> keys;
-            for (const auto& property : component->GetProperties().GetProperties())
-                if (!property.key.empty() && HasFlag(property.flags, PropertyFlags::Serialize)) keys.push_back(property.key);
-            component->OnPropertiesApplied(keys, source);
-        }
-        object->SetDeferredLifecycle(false);
-    }
-    // 全対象の構築を先に完了させ、Awakeから別Objectを参照しても未構築状態を見せない。
-    for (auto* object : objects) object->Awake();
-}
+			//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GAME_OBJECTを使用
+			const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
 
-/**
- * @brief 保存されたRoot IDでRuntime親変更後もRootを認識する
- * @param object 対象Object
- * @return 接続中InstanceのRootならtrue
- */
-bool Scene::IsPrefabRoot(const GameObject& object) const
-{
-    const auto found = prefabInstances.find(object.GetPrefabInstanceId());
-    return found != prefabInstances.end() && found->second.rootObjectId == object.GetPrefabObjectId();
-}
+			//れいやーがUIの場合はSpaceをUIに設定
+			if (savedLayer == static_cast<int>(Layer::UI))
+			{
+				defaultSpace = static_cast<int>(GameObjectSpace::UI);
+			}
 
-/**
- * @brief Instance所属で全対象を先に固定し個別破棄へ渡す
- * @param instanceId 対象Instance
- */
-void Scene::DestroyPrefabInstance(const std::string& instanceId)
-{
-    std::vector<GameObject*> targets;
-    for (auto* object : GetAllGameObjects())
-        if (object->GetPrefabInstanceId() == instanceId) targets.push_back(object);
-    for (auto* object : targets) object->MarkDestroyed();
-    mDestroyedPrefabInstances.push_back(instanceId);
-}
+			const int savedSpace = objData.value("Space", defaultSpace);
+			GameObjectSpace space = GameObjectSpace::World;
+			if (savedSpace == static_cast<int>(GameObjectSpace::UI))
+			{
+				space = GameObjectSpace::UI;
+			}
 
-/**
- * @brief 追加予約中のObjectもUUID解決とInstance破棄の対象へ含める
- * @return 所有Objectへの非所有参照
- */
-std::vector<GameObject*> Scene::GetAllGameObjects() const
-{
-    std::vector<GameObject*> result;
-    for (const auto& object : sceneGameObjects) result.push_back(object.get());
-    for (const auto& object : pendingSceneGameObjects) result.push_back(object.get());
-    return result;
+			GameObject* newObj = GameObject::Instantiate(name, space);
+
+			newObj->LoadGameObject(objData);
+		}
+	}
 }
 
 /**
@@ -512,41 +394,23 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 		}
 	}
 
-    std::set<CameraComponent*> assigned;
-    // Sparse Sceneでは通常ObjectとPrefabの並びが変わるため、用途を優先してカメラを割り当てる。
-	for (size_t i = 0; i < windows.size(); ++i)
+	//ウィンドウの数だけカメラコンポーネントがなければ新しく生成
+	for (size_t i = 0; i < windows.size(); ++i) 
 	{
-        const bool sceneView = windows[i]->GetWindowType() == WindowType::Scene;
 		CameraComponent* targetCamera = nullptr;
-        for (auto* candidate : camComps)
-        {
-            if (assigned.contains(candidate)) continue;
-            const bool editorCamera = candidate->GetOwner()->GetComponent<SceneCameraController>() != nullptr &&
-                !candidate->GetOwner()->IsPrefabInstance();
-            if (editorCamera == sceneView) { targetCamera = candidate; break; }
-        }
-        if (!targetCamera)
-            for (auto* candidate : camComps)
-                if (!assigned.contains(candidate)) { targetCamera = candidate; break; }
-        if (!targetCamera)
-        {
-            // カメラが足りない場合は、Prefabから独立した通常Objectを追加する。
-            GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
-            targetCamera = camObj->AddComponent<CameraComponent>();
-        }
+		if (i < camComps.size()) 
+		{
+			// 既存のカメラを割り当て
+			targetCamera = camComps[i];
+		}
+		else 
+		{
+			//カメラが足りない場合は新しく生成して割り当て
+			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
+			targetCamera = camObj->AddComponent<CameraComponent>();
+		}
 
-        // SceneViewの補助ComponentがPrefabの固定構造へ混入しないよう、操作用Cameraを通常Objectに分ける。
-        if (sceneView && targetCamera->GetOwner()->IsPrefabInstance())
-        {
-            auto cameraObject = std::make_unique<GameObject>();
-            auto* freeCamera = cameraObject->AddComponent<CameraComponent>();
-            cameraObject->GetTransform()->SetLocalPosition(targetCamera->GetOwner()->GetTransform()->GetWorldPosition());
-            cameraObject->GetTransform()->SetLocalRotation(targetCamera->GetOwner()->GetTransform()->GetWorldRotation());
-            Instantiate(std::move(cameraObject));
-            targetCamera = freeCamera;
-        }
 		windows[i]->SetTargetCamera(targetCamera);
-        assigned.insert(targetCamera);
 
 		//シーンビューの時はシーンカメラ用のコンポーネントを追加
 		if (windows[i]->GetWindowType() == WindowType::Scene)

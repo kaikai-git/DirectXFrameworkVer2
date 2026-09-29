@@ -74,14 +74,7 @@ void Collider::DebugComponent()
 	if (ImGui::Button("Fit") && bounds)
 	{
 		// 描画のたびに形状を書き換えず、ボタンを押した時だけ既存のローカル寸法計算を適用する。
-        nlohmann::json before = nlohmann::json::object();
-        for (const auto& property : GetProperties().GetProperties())
-            if (!property.key.empty()) before[property.key] = GetProperties().ReadValue(property.key);
-        FitToMeshBounds(*bounds);
-        // Fitボタンという明示的な編集に限り、実際に変更された登録項目を共通通知する。
-        for (const auto& property : GetProperties().GetProperties())
-            if (!property.key.empty() && before[property.key] != GetProperties().ReadValue(property.key))
-                GetProperties().NotifyUserEdited(property.key);
+		FitToMeshBounds(*bounds);
 	}
 	ImGui::EndDisabled();
 	if (!bounds)

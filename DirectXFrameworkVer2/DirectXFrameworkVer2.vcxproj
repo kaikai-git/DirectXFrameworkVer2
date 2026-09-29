@@ -73,7 +73,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\Environment;$(ProjectDir)Source\Component\GameFlow;$(ProjectDir)Source\Component\Player;$(ProjectDir)Source\Component\Title;$(ProjectDir)Source\Component\UI;$(ProjectDir)Source\Component\UI\Title;$(ProjectDir)Source\Interact;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Render\PostProcess;$(ProjectDir)Source\System\Render\Shadow;$(ProjectDir)Source\System\Render\Text;$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>/utf-8 /FS /MP %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -123,7 +123,6 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\GameObject\Camera;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)ThirdParty\ImGui;$(ProjectDir)ThirdParty\ImGuizmo;$(ProjectDir)ThirdParty\ImGui\backends;$(ProjectDir)include;$(ProjectDir)ThirdParty\assimp\5.2.5\include;$(ProjectDir)ThirdParty\directxtk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <MultiProcessorCompilation>false</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -150,8 +149,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Source\Prefab\PrefabSerializer.cpp" />
-    <ClCompile Include="Source\Prefab\PrefabManager.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp" />
@@ -292,10 +289,6 @@
     <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\Prefab\PrefabPath.h" />
-    <ClInclude Include="Source\Prefab\PrefabTypes.h" />
-    <ClInclude Include="Source\Prefab\PrefabSerializer.h" />
-    <ClInclude Include="Source\Prefab\PrefabManager.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />
     <ClInclude Include="Source\Component\GameFlow\GameManager.h" />

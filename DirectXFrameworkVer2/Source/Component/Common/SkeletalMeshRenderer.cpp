@@ -1,6 +1,4 @@
 ﻿#include "SkeletalMeshRenderer.h"
-#include "SceneManager.h"
-#include "GameObject.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
@@ -251,7 +249,6 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 void SkeletalMeshRenderer::DebugComponent()
 {
 	Component::DebugComponent();
-	ImGui::BeginDisabled(mOwner->IsPrefabInstance() && SceneManager::GetInstance().IsEditMode());
 	std::string selectedModelKey = currentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"Skeletal Model",
@@ -269,7 +266,6 @@ void SkeletalMeshRenderer::DebugComponent()
 	{
 		SetAnimation(selectedAnimationKey);
 	}
-	ImGui::EndDisabled();
 }
 
 /**
