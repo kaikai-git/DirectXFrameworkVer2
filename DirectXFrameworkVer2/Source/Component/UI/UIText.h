@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-#include "TextRenderer.h"
+#include "System/Render/Text/TextRenderer.h"
 #include "VertexTypes.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"

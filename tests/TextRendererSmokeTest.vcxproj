@@ -34,7 +34,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="TextRendererSmokeTest.cpp" />
-    <ClCompile Include="..\DirectXFrameworkVer2\TextRenderer.cpp" />
+    <ClCompile Include="..\DirectXFrameworkVer2\Source\System\Render\Text\TextRenderer.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

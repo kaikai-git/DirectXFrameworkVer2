@@ -27,7 +27,7 @@ int main()
     {
         Require(SUCCEEDED(Renderer::InitDevice()), "Device initialization failed");
         const auto fixtureDirectory = originalDirectory / "../x64/ShaderSmokeTest/fixtures";
-        std::filesystem::create_directories(fixtureDirectory / "Shader");
+        std::filesystem::create_directories(fixtureDirectory / "Shader/PostProcess");
         auto vs = Compile("float4 main(float3 p : POSITION) : SV_POSITION { return float4(p, 1); }", "vs_5_0");
         auto ps = Compile("float4 main() : SV_TARGET { return float4(1, 0, 0, 1); }", "ps_5_0");
         const auto vsPath = fixtureDirectory / "vertex.cso";
@@ -85,8 +85,8 @@ int main()
         }
 
         // A failed Shader::Create must not mark PostProcess initialized; retry must work.
-        const auto postVS = fixtureDirectory / "Shader/PostProcessVertexShader.cso";
-        const auto postPS = fixtureDirectory / "Shader/PostProcessPixelShader.cso";
+        const auto postVS = fixtureDirectory / "Shader/PostProcess/PostProcessVertexShader.cso";
+        const auto postPS = fixtureDirectory / "Shader/PostProcess/PostProcessPixelShader.cso";
         Require(SUCCEEDED(D3DWriteBlobToFile(vs.Get(), postVS.c_str(), TRUE)), "Post VS write failed");
         Require(SUCCEEDED(D3DWriteBlobToFile(vs.Get(), postPS.c_str(), TRUE)), "Invalid post PS write failed");
         std::filesystem::current_path(fixtureDirectory);

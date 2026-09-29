@@ -1,6 +1,6 @@
 ﻿#include "PlayerInventory.h"
 
-#include "ItemComponent.h"
+#include "Component/Item/ItemComponent.h"
 #include "PlayerDetector.h"
 #include "CameraComponent.h"
 #include "GameObject.h"

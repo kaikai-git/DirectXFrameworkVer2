@@ -1,5 +1,5 @@
 ﻿#include "PropertyRegistry.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include <cstring>
 
 namespace

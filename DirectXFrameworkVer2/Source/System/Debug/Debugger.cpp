@@ -14,7 +14,7 @@
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
-#include "ShadowRenderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
 Debugger::Debugger() : isInitialized(false)
 {

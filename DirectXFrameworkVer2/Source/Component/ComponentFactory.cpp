@@ -9,7 +9,7 @@
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
-#include "MeshCollider.h"
+#include "Component/Common/Collider/MeshCollider.h"
 #include "Player/PlayerMover.h"
 #include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
@@ -23,25 +23,26 @@
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
-#include "DoorBehaviour.h"
-#include "PlayerDetector.h"
+#include "Component/Environment/DoorBehaviour.h"
+#include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
 #include "Enemy/EnemyAttack.h"
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
-#include "UIText.h"
+#include "Component/UI/UIText.h"
 #include "UI/Button.h"
-#include "UI/TitleMenuController.h"
-#include "FadeBehaviour.h"
+#include "Component/UI/Title/TitleMenuController.h"
+#include "Component/UI/FadeBehaviour.h"
 #include "TitleRotateStageBehaviour.h"
 #include "UI/InteractionCursor.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
-#include "Item/PlayerInventory.h"
-#include "TitleManager.h"
-#include "GameManager.h"
-#include "GameOverManager.h"
+#include "Component/Player/PlayerInventory.h"
+#include "Component/Title/TitleManager.h"
+#include "Component/GameFlow/GameManager.h"
+#include "Component/GameFlow/GameOverManager.h"
+#include "Component/GameFlow/GameClearManager.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
 std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
 
@@ -58,6 +59,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(CapsuleCollider)
     REGISTER_COMPONENT(GameManager)
     REGISTER_COMPONENT(GameOverManager)
+    REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
     REGISTER_COMPONENT(PlayerColliderMarker)

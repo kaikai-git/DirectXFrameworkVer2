@@ -1,7 +1,7 @@
 #include "PostProcess.hlsli"
 #include "ColorGrading.hlsli"
-#include "../Vignette.hlsli"
-#include "../VHS.hlsli"
+#include "Vignette.hlsli"
+#include "VHS.hlsli"
 
 Texture2D gSceneTexture : register(t0);
 SamplerState gSamplerState : register(s0);

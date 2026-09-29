@@ -2,7 +2,7 @@
 #include "Component.h"
 #include "IHoldInteracted.h"
 #include "Transform.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include "SoundTypes.h"
 /**
  * @brief ドアの開閉を行う。開き具合によって音の軋みを出してNPCを誘導

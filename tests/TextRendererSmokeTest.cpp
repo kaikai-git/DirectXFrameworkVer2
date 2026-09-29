@@ -1,4 +1,4 @@
-#include "../DirectXFrameworkVer2/TextRenderer.h"
+#include "../DirectXFrameworkVer2/Source/System/Render/Text/TextRenderer.h"
 #include <d2d1_1helper.h>
 #include <iostream>
 #include <limits>

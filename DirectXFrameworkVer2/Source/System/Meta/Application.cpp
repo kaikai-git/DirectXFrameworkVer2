@@ -1,6 +1,6 @@
 ﻿#include "Application.h"
 #include "PlatformWindows.h"
-#include "Game.h"
+#include "System/GameLoop/Game.h"
 #include "Debugger.h"
 #include "SceneManager.h"
 #include "ResourseManager.h"

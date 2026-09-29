@@ -3,9 +3,9 @@
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
 #include "System/Render/UI/UIDefine.h"
-#include "TextRenderer.h"
+#include "System/Render/Text/TextRenderer.h"
 #include "OutlineRenderer.h"
-#include "ShadowRenderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
 using namespace DirectX::SimpleMath;
 

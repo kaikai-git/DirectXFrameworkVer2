@@ -46,8 +46,8 @@ bool PostProcess::Initialize()
 	mIndexBuffer.Create(mIndices);
 
 	if (FAILED(mShader.Create(
-		"Shader/PostProcessVertexShader.hlsl",
-		"Shader/PostProcessPixelShader.hlsl",
+		"Shader/PostProcess/PostProcessVertexShader.hlsl",
+		"Shader/PostProcess/PostProcessPixelShader.hlsl",
 		InputElementType::SPRITE)))
 	{
 		return false;

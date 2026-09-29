@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include <cstddef>
 #include <string>
 #include <vector>

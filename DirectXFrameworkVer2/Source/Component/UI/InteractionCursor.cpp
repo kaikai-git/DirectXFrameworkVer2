@@ -4,7 +4,7 @@
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "Image.h"
-#include "PlayerDetector.h"
+#include "Component/Player/PlayerDetector.h"
 
 InteractionCursor::InteractionCursor(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)

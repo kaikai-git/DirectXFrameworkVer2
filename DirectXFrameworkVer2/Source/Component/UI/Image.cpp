@@ -68,7 +68,7 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	if (FAILED(mShader.Create("Shader/UIVertexShader.hlsl", "Shader/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
 	{
 		return;
 	}

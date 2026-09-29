@@ -78,7 +78,7 @@ UIText::UIText(GameObject* owner, const int& updateOrder)
 	mIndices = { 0, 1, 2, 3 };
 	mVertexBuffer.Create(mVertices);
 	mIndexBuffer.Create(mIndices);
-	if (FAILED(mShader.Create("Shader/UIVertexShader.hlsl", "Shader/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
 	{
 		return;
 	}

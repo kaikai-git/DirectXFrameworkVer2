@@ -5,7 +5,7 @@
 #include "InputAction.h"
 #include "PlatformWindows.h"
 #include "SceneManager.h"
-#include "FadeBehaviour.h"
+#include "Component/UI/FadeBehaviour.h"
 #include "RectTransform.h"
 #include "Image.h"
 

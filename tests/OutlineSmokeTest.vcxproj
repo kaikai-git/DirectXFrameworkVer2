@@ -27,7 +27,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(AppDir)Source\System\Render;$(AppDir)ThirdParty\directxtk\include;$(AppDir)ThirdParty\assimp\5.2.5\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\DirectXFrameworkVer2\Source;$(AppDir)Source\System\Render;$(AppDir)ThirdParty\directxtk\include;$(AppDir)ThirdParty\assimp\5.2.5\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

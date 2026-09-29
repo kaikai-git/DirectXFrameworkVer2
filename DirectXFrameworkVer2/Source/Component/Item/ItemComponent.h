@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
-#include "IInteracted.h"
+#include "Interact/IInteracted.h"
 #include "ItemTypes.h"
 #include <SimpleMath.h>
 #include <string>

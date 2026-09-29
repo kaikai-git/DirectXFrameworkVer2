@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ResourseManager.h"
 #include "Renderer.h"
-#include "ShadowRenderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "OutlineGeometry.h"

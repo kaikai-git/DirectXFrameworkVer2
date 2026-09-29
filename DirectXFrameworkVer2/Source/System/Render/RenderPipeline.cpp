@@ -6,7 +6,7 @@
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
 #include "Scene.h"
-#include "ShadowRenderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "WindowManager.h"
 
 #include <Windows.h>

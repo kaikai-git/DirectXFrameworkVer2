@@ -6,8 +6,8 @@
 #include "InputAction.h"
 #include "Source/Component/Player/PlayerHealth.h"
 #include "SceneManager.h"
-#include "UIText.h"
-#include "FadeBehaviour.h"
+#include "Component/UI/UIText.h"
+#include "Component/UI/FadeBehaviour.h"
 #include <algorithm>
 #include <cmath>
 

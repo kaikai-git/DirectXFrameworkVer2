@@ -1,0 +1,265 @@
+#include "../DirectXFrameworkVer2/Source/Component/GameFlow/GameClearManager.h"
+#include "../DirectXFrameworkVer2/Source/Component/GameFlow/GameOverManager.h"
+#include "../DirectXFrameworkVer2/Source/Component/UI/FadeBehaviour.h"
+#include "Source/Component/UI/Image.h"
+#include "../DirectXFrameworkVer2/Source/Component/UI/UIText.h"
+#include "BoxCollider.h"
+#include "CapsuleCollider.h"
+#include "Player/PlayerMover.h"
+#include "Player/PlayerHealth.h"
+#include "Camera/FirstPersonCamera.h"
+#include "Transform.h"
+#include "ComponentFactory.h"
+#include "InputAction.h"
+#include "SceneManager.h"
+#include "Renderer.h"
+#include "Asset/AssetRegistry.h"
+#include <filesystem>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+
+namespace
+{
+    bool decisionHeld = false;
+    bool decisionTriggered = false;
+    ActionMap selectedMap = PLAYER;
+
+    void Require(bool condition, const char* message)
+    {
+        if (!condition) throw std::runtime_error(message);
+    }
+
+    bool Near(float a, float b) { return std::fabs(a - b) < 0.0001f; }
+
+    /**
+     * @brief 実際の参照解決とライフサイクルで検証するため、空シーンに所有権を渡す
+     * @param scene テスト用シーン
+     * @param space ゲームオブジェクトの座標空間
+     * @return 登録したオブジェクト
+     */
+    GameObject* AddObject(Scene& scene, GameObjectSpace space = GameObjectSpace::World)
+    {
+        auto object = std::make_unique<GameObject>(space);
+        GameObject* result = object.get();
+        scene.Instantiate(std::move(object));
+        return result;
+    }
+}
+
+// OS入力だけを置き換え、実際のCollider・FadeBehaviour・SceneManagerを検証する。
+bool InputAction::isEnabled = true;
+void InputAction::Init(InputSystem*) {}
+void InputAction::Bind(Action, const Binding&) {}
+void InputAction::ChangeActionMap(ActionMap map) { selectedMap = map; }
+bool InputAction::Triggered(Action action) { return isEnabled && action == DECIDE && decisionTriggered; }
+bool InputAction::Pressed(Action action) { return isEnabled && action == DECIDE && decisionHeld; }
+bool InputAction::Released(Action) { return false; }
+float InputAction::GetAxis(Action) { return 0.0f; }
+DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return {0.0f, 0.0f}; }
+
+/**
+ * @brief 指定Colliderの接触・暗転完了・Pause・決定入力・遅延シーン遷移を実装本体で検証する
+ * @return すべての検証が成功した場合は0、失敗した場合は1
+ */
+int main()
+{
+    auto& manager = SceneManager::GetInstance();
+    const auto projectDirectory = std::filesystem::current_path();
+    try
+    {
+        Require(SUCCEEDED(Renderer::InitDevice()), "D3D device initialization");
+        ComponentFactory::RegisterComponents();
+        AssetRegistry::GetInstance().Initialize((projectDirectory / "assets").string());
+        const auto fixture = projectDirectory.parent_path() / "x64" / "GameClearTests" / "fixture";
+        std::filesystem::create_directories(fixture);
+        // 本番JSONに依存しない空シーンを生成し、UI生成時は実際のShaderを参照する。
+        std::filesystem::current_path(fixture);
+        manager.RequestChangeScene(TEST2);
+        manager.ApplyPendingChanges();
+        std::filesystem::current_path(projectDirectory);
+        Scene* scene = manager.GetCurrentScene();
+        Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Empty fixture scene");
+
+        GameObject* player = AddObject(*scene);
+        auto* playerCapsule = player->AddComponent<CapsuleCollider>();
+        playerCapsule->SetRadius(1.0f);
+        playerCapsule->SetHeight(4.0f);
+        auto* mover = player->AddComponent<PlayerMover>();
+        GameObject* cameraObject = AddObject(*scene);
+        cameraObject->GetComponent<Transform>()->SetParent(player->GetComponent<Transform>(), false);
+        auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
+        GameObject* goal = AddObject(*scene);
+        auto* goalBox = goal->AddComponent<BoxCollider>();
+        goalBox->SetSize(2.0f, 8.0f, 2.0f);
+        auto* goalTransform = goal->GetComponent<Transform>();
+        goalTransform->SetWorldPosition({10.0f, 0.0f, 0.0f});
+        // 足元など別の接触が存在しても、選択されたゴールだけでクリアを判定する。
+        AddObject(*scene)->AddComponent<BoxCollider>()->SetSize(2.0f, 8.0f, 2.0f);
+        GameObject* panel = AddObject(*scene, GameObjectSpace::UI);
+        auto* image = panel->AddComponent<Image>();
+        image->SetImage("default");
+        auto* fade = panel->AddComponent<FadeBehaviour>();
+        GameObject* titleObject = AddObject(*scene, GameObjectSpace::UI);
+        auto* title = titleObject->AddComponent<UIText>();
+        GameObject* canvas = AddObject(*scene, GameObjectSpace::UI);
+        const auto canvasUUID = canvas->GetUUID();
+        auto* gameOver = canvas->AddComponent<GameOverManager>();
+        auto* clear = dynamic_cast<GameClearManager*>(ComponentFactory::CreateComponent("GameClearManager", canvas));
+        Require(clear != nullptr, "GameClearManager factory registration");
+        nlohmann::json properties = {{"PlayerObject", player->GetUUID()},
+            {"ClearColliderObject", goal->GetUUID()}, {"FadeObject", panel->GetUUID()},
+            {"GameClearTitleObject", titleObject->GetUUID()}, {"FadeOutDuration", 0.6f}, {"ContactMargin", 0.06f}};
+        clear->LoadComponent(properties);
+        Require(clear->SaveComponent().at("ClearColliderObject") == goal->GetUUID(), "Goal reference serialization");
+        scene->StartEditor();
+        const auto snapshot = scene->SerializeScene();
+        manager.RequestEnterPlayMode();
+        manager.ApplyPendingChanges();
+        Require(!title->GetEnable() && title->GetText() == "GameClear", "Clear title initially hidden");
+        // 起動時の初期化で、前のRuntimeから手動要求を持ち越さないことを確認する。
+        clear->RequestGameClear();
+        clear->StartRuntime();
+        clear->UpdateRuntime(1.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f), "Unrelated contact does not clear");
+
+        goalTransform->SetWorldPosition({2.05f, 0.0f, 0.0f});
+        goalBox->SetEnable(false);
+        clear->UpdateRuntime(1.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f), "Disabled goal does not clear");
+        goalBox->SetEnable(true);
+        properties["ContactMargin"] = 0.0f;
+        clear->LoadComponent(properties);
+        clear->UpdateRuntime(1.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f), "No overlap without skin margin");
+        properties["ContactMargin"] = 0.06f;
+        clear->LoadComponent(properties);
+
+        /**
+         * @brief 表示先の不備でクリアを受理できない場合、先に操作を止めないことを確認する
+         * @param message 検証が失敗した場合の説明
+         */
+        const auto requireRejectedClear = [&](const char* message)
+        {
+            clear->UpdateRuntime(0.0f);
+            fade->UpdateRuntime(1.0f);
+            Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable()
+                && mover->GetEnable() && camera->GetEnable() && gameOver->GetEnable()
+                && selectedMap == PLAYER, message);
+        };
+        properties["FadeObject"] = "";
+        clear->LoadComponent(properties);
+        requireRejectedClear("Missing fade leaves controls enabled");
+        properties["FadeObject"] = panel->GetUUID();
+        clear->LoadComponent(properties);
+        fade->SetEnable(false);
+        requireRejectedClear("Disabled fade leaves controls enabled");
+        fade->SetEnable(true);
+        panel->SetActive(false);
+        requireRejectedClear("Inactive fade object leaves controls enabled");
+        panel->SetActive(true);
+        properties["GameClearTitleObject"] = "";
+        clear->LoadComponent(properties);
+        requireRejectedClear("Missing title leaves controls enabled");
+        properties["GameClearTitleObject"] = titleObject->GetUUID();
+        clear->LoadComponent(properties);
+        titleObject->SetActive(false);
+        requireRejectedClear("Inactive title object leaves controls enabled");
+        titleObject->SetActive(true);
+
+        // 死亡判定そのものを検証し、死亡による操作停止をクリア成立と取り違えないようにする。
+        auto* health = player->AddComponent<PlayerHealth>();
+        while (!health->IsDead()) health->TakeDamage();
+        clear->UpdateRuntime(0.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable() && gameOver->GetEnable()
+            && selectedMap == PLAYER, "Dead player cannot clear on contact");
+        player->RemoveComponent(health);
+        mover->SetEnable(true);
+
+        clear->UpdateRuntime(0.0f);
+        Require(selectedMap == UI && !gameOver->GetEnable() && !mover->GetEnable() && !camera->GetEnable(),
+            "Accepted clear stops movement and camera and excludes GameOver");
+        decisionHeld = decisionTriggered = true;
+        fade->UpdateRuntime(0.3f);
+        clear->UpdateRuntime(0.3f);
+        Require(Near(image->GetColor().w, 0.5f) && !title->GetEnable(), "Text hidden during actual fade");
+        manager.ApplyPendingChanges();
+        Require(manager.GetCurrentSceneName() == TEST2, "Decision during fade must not transition");
+
+        manager.RequestPausePlayMode();
+        manager.ApplyPendingChanges();
+        scene->UpdatePaused(10.0f);
+        Require(Near(image->GetColor().w, 0.5f) && !title->GetEnable(), "Pause freezes clear fade");
+        manager.RequestResumePlayMode();
+        manager.ApplyPendingChanges();
+        InputAction::SetEnabled(true);
+        fade->UpdateRuntime(0.31f);
+        Require(Near(image->GetColor().w, 1.0f) && title->GetEnable(), "Resume completes fade before showing text");
+        clear->UpdateRuntime(0.0f);
+        manager.ApplyPendingChanges();
+        Require(manager.GetCurrentSceneName() == TEST2, "Held decision cannot skip clear title");
+        decisionHeld = decisionTriggered = false;
+        clear->UpdateRuntime(0.0f);
+        decisionHeld = decisionTriggered = true;
+        clear->UpdateRuntime(0.0f);
+        Require(manager.GetCurrentSceneName() == TEST2, "Title transition is deferred");
+        std::filesystem::current_path(fixture);
+        manager.ApplyPendingChanges();
+        Require(manager.GetCurrentSceneName() == TITLE, "Fresh decision returns to Title");
+
+        // タイトルへ遷移してもStopはPlay開始前の参照・設定・文字表示状態を復元する。
+        std::filesystem::current_path(projectDirectory);
+        manager.RequestStopPlayMode();
+        manager.ApplyPendingChanges();
+        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == TEST2, "Stop restores original scene");
+        Require(manager.GetCurrentScene()->SerializeScene() == snapshot, "Stop restores clear scene snapshot");
+
+        // ゴール未設定でもGUI要求で同じ演出へ進み、EditやPauseからは開始しない。
+        scene = manager.GetCurrentScene();
+        clear = scene->FindGameObjectByUUID(canvasUUID)->GetComponent<GameClearManager>();
+        properties["ClearColliderObject"] = "";
+        clear->LoadComponent(properties);
+        clear->RequestGameClear();
+        manager.RequestEnterPlayMode();
+        manager.ApplyPendingChanges();
+        fade = scene->FindGameObjectByUUID(properties.at("FadeObject").get<std::string>())->GetComponent<FadeBehaviour>();
+        image = fade->GetOwner()->GetComponent<Image>();
+        title = scene->FindGameObjectByUUID(properties.at("GameClearTitleObject").get<std::string>())->GetComponent<UIText>();
+        clear->UpdateRuntime(0.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f), "Edit request is ignored");
+        manager.RequestPausePlayMode();
+        manager.ApplyPendingChanges();
+        clear->RequestGameClear();
+        manager.RequestResumePlayMode();
+        manager.ApplyPendingChanges();
+        clear->UpdateRuntime(0.0f);
+        fade->UpdateRuntime(1.0f);
+        Require(Near(image->GetColor().w, 0.0f), "Paused request is ignored");
+        clear->RequestGameClear();
+        Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable(), "GUI clear is deferred to Runtime");
+        clear->UpdateRuntime(0.0f);
+        fade->UpdateRuntime(0.3f);
+        clear->RequestGameClear();
+        clear->UpdateRuntime(0.0f);
+        fade->UpdateRuntime(0.31f);
+        Require(Near(image->GetColor().w, 1.0f) && title->GetEnable(), "GUI clear without goal and duplicate requests");
+        manager.Shutdown();
+        Renderer::UninitDevice();
+        std::filesystem::current_path(projectDirectory);
+        std::cout << "PASS: runtime initialization, fade/title guards, dead player, control shutdown, selected collider, skin margin, fade completion, Pause/Resume, decision guard, Title transition, Snapshot, GUI clear\n";
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        manager.Shutdown();
+        Renderer::UninitDevice();
+        std::filesystem::current_path(projectDirectory);
+        std::cerr << "FAIL: " << error.what() << '\n';
+        return 1;
+    }
+}

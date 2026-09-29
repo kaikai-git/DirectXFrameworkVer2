@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include "SoundTypes.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include "CapsuleCollider.h"
 class Transform;
 /**

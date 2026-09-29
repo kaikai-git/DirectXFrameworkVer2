@@ -3,7 +3,7 @@
 #include "Collider.h"
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
-#include "MeshCollider.h"
+#include "Component/Common/Collider/MeshCollider.h"
 #include "Transform.h"
 #include "PhysicsQuery.h"
 #include <DebugDraw.h>

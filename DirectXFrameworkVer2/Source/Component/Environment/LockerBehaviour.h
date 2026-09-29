@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
-#include "IInteracted.h"
-#include "GameObjectReference.h"
+#include "Interact/IInteracted.h"
+#include "GameObject/GameObjectReference.h"
 class Transform;
 class GameObjectReference;
 class FirstPersonCamera;

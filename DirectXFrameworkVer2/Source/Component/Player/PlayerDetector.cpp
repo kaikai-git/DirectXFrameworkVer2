@@ -4,7 +4,7 @@
 #include "Transform.h"
 #include "SceneManager.h"
 #include "InputAction.h"
-#include "IInteracted.h"
+#include "Interact/IInteracted.h"
 #include "IHoldInteracted.h"
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する

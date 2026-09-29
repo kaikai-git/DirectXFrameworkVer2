@@ -1,7 +1,7 @@
 ﻿#include "ItemComponent.h"
 
 #include "IItemUseTarget.h"
-#include "PlayerInventory.h"
+#include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
 #include "GameObject.h"
 #include "SceneManager.h"

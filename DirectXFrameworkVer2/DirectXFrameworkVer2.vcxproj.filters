@@ -322,7 +322,7 @@
     <ClCompile Include="Source\System\Input\DebugInput.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Game\Game.cpp">
+    <ClCompile Include="Source\System\GameLoop\Game.cpp">
       <Filter>System\GameLoop</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
@@ -493,10 +493,10 @@
     <ClCompile Include="Source\AI\PatrolState.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerDetector.cpp">
+    <ClCompile Include="Source\Component\Player\PlayerDetector.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
-    <ClCompile Include="DoorBehaviour.cpp">
+    <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\AlertState.cpp">
@@ -514,7 +514,7 @@
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
-    <ClCompile Include="MeshCollider.cpp">
+    <ClCompile Include="Source\Component\Common\Collider\MeshCollider.cpp">
       <Filter>Component\Common\Collider</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\UI\Image.cpp">
@@ -526,58 +526,58 @@
     <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Item\PlayerInventory.cpp">
+    <ClCompile Include="Source\Component\Player\PlayerInventory.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Item\BottleItem.cpp">
       <Filter>Component\Item</Filter>
     </ClCompile>
-    <ClCompile Include="UIText.cpp">
+    <ClCompile Include="Source\Component\UI\UIText.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="ColorGrading.cpp">
+    <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
-    <ClCompile Include="VHS.cpp">
+    <ClCompile Include="Source\System\Render\PostProcess\VHS.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
-    <ClCompile Include="TitleRotateStageBehaviour.cpp">
+    <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp">
       <Filter>Component</Filter>
     </ClCompile>
-    <ClCompile Include="GameObjectReference.cpp">
+    <ClCompile Include="Source\GameObject\GameObjectReference.cpp">
       <Filter>GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="TitleScene.cpp">
+    <ClCompile Include="Source\Scene\TitleScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
-    <ClCompile Include="ShadowRenderer.cpp">
+    <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp">
       <Filter>System\Render\Shadow</Filter>
     </ClCompile>
-    <ClCompile Include="TextRenderer.cpp">
+    <ClCompile Include="Source\System\Render\Text\TextRenderer.cpp">
       <Filter>System\Render\Text</Filter>
     </ClCompile>
-    <ClCompile Include="Vignette.cpp">
+    <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\UI\TitleMenuController.cpp">
+    <ClCompile Include="Source\Component\UI\Title\TitleMenuController.cpp">
       <Filter>Component\UI\Title</Filter>
     </ClCompile>
-    <ClCompile Include="TitleManager.cpp">
+    <ClCompile Include="Source\Component\Title\TitleManager.cpp">
       <Filter>Component\Title</Filter>
     </ClCompile>
-    <ClCompile Include="FadeBehaviour.cpp">
+    <ClCompile Include="Source\Component\UI\FadeBehaviour.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="RenderPipeline.cpp">
+    <ClCompile Include="Source\System\Render\RenderPipeline.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="GameClearManager.cpp">
+    <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
-    <ClCompile Include="GameManager.cpp">
+    <ClCompile Include="Source\Component\GameFlow\GameManager.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
-    <ClCompile Include="GameOverManager.cpp">
+    <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
   </ItemGroup>
@@ -750,7 +750,7 @@
     <ClInclude Include="Source\System\Input\DebugInput.h">
       <Filter>System\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Game\Game.h">
+    <ClInclude Include="Source\System\GameLoop\Game.h">
       <Filter>System\GameLoop</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
@@ -979,10 +979,10 @@
     <ClInclude Include="Source\AI\PatrolState.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerDetector.h">
+    <ClInclude Include="Source\Component\Player\PlayerDetector.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
-    <ClInclude Include="DoorBehaviour.h">
+    <ClInclude Include="Source\Component\Environment\DoorBehaviour.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\AlertState.h">
@@ -1000,10 +1000,10 @@
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
-    <ClInclude Include="MeshCollider.h">
+    <ClInclude Include="Source\Component\Common\Collider\MeshCollider.h">
       <Filter>Component\Common\Collider</Filter>
     </ClInclude>
-    <ClInclude Include="IInteracted.h">
+    <ClInclude Include="Source\Interact\IInteracted.h">
       <Filter>Interact</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\Image.h">
@@ -1018,59 +1018,59 @@
     <ClInclude Include="Source\System\Render\UI\UIDefine.h">
       <Filter>System\Render\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Item\PlayerInventory.h">
+    <ClInclude Include="Source\Component\Player\PlayerInventory.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Item\BottleItem.h">
       <Filter>Component\Item</Filter>
     </ClInclude>
-    <ClInclude Include="UIText.h">
+    <ClInclude Include="Source\Component\UI\UIText.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="ColorGrading.h">
+    <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
-    <ClInclude Include="VHS.h">
+    <ClInclude Include="Source\System\Render\PostProcess\VHS.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
-    <ClInclude Include="TitleRotateStageBehaviour.h">
+    <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h">
       <Filter>Component</Filter>
     </ClInclude>
-    <ClInclude Include="GameObjectReference.h">
+    <ClInclude Include="Source\GameObject\GameObjectReference.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="TitleScene.h">
+    <ClInclude Include="Source\Scene\TitleScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
-    <ClInclude Include="ShadowRenderer.h">
+    <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h">
       <Filter>System\Render\Shadow</Filter>
     </ClInclude>
-    <ClInclude Include="TextRenderer.h">
+    <ClInclude Include="Source\System\Render\Text\TextRenderer.h">
       <Filter>System\Render\Text</Filter>
     </ClInclude>
-    <ClInclude Include="Vignette.h">
+    <ClInclude Include="Source\System\Render\PostProcess\Vignette.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\UI\TitleMenuController.h">
+    <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h">
       <Filter>Component\UI\Title</Filter>
     </ClInclude>
-    <ClInclude Include="TitleManager.h">
+    <ClInclude Include="Source\Component\Title\TitleManager.h">
       <Filter>Component\Title</Filter>
     </ClInclude>
-    <ClInclude Include="FadeBehaviour.h">
+    <ClInclude Include="Source\Component\UI\FadeBehaviour.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="RenderPipeline.h">
+    <ClInclude Include="Source\System\Render\RenderPipeline.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="IHoldInteracted.h" />
-    <ClInclude Include="GameOverManager.h">
+    <ClInclude Include="Source\Component\GameFlow\GameOverManager.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
-    <ClInclude Include="GameClearManager.h">
+    <ClInclude Include="Source\Component\GameFlow\GameClearManager.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
-    <ClInclude Include="GameManager.h">
+    <ClInclude Include="Source\Component\GameFlow\GameManager.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
   </ItemGroup>
@@ -1105,28 +1105,28 @@
     <FxCompile Include="Shader\CommonImage.hlsli">
       <Filter>Shader</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\PostProcessPixelShader.hlsl">
+    <FxCompile Include="Shader\PostProcess\PostProcessPixelShader.hlsl">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\PostProcessVertexShader.hlsl">
+    <FxCompile Include="Shader\PostProcess\PostProcessVertexShader.hlsl">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\ColorGrading.hlsli">
+    <FxCompile Include="Shader\PostProcess\ColorGrading.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\UIPixelShader.hlsl">
+    <FxCompile Include="Shader\UI\UIPixelShader.hlsl">
       <Filter>Shader\UI</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\UIVertexShader.hlsl">
+    <FxCompile Include="Shader\UI\UIVertexShader.hlsl">
       <Filter>Shader\UI</Filter>
     </FxCompile>
-    <FxCompile Include="Shader\PostProcess.hlsli">
+    <FxCompile Include="Shader\PostProcess\PostProcess.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="Vignette.hlsli">
+    <FxCompile Include="Shader\PostProcess\Vignette.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
-    <FxCompile Include="VHS.hlsli">
+    <FxCompile Include="Shader\PostProcess\VHS.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>
@@ -1136,12 +1136,12 @@
     <None Include="Shader\Outline.hlsli">
       <Filter>Shader</Filter>
     </None>
-    <None Include="Shader\CommonUI.hlsli">
+    <None Include="Shader\UI\CommonUI.hlsli">
       <Filter>Shader\UI</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="DirectXFrameworkVer2.rc">
+    <ResourceCompile Include="Shader\DirectXFrameworkVer2.rc">
       <Filter>Shader</Filter>
     </ResourceCompile>
   </ItemGroup>
