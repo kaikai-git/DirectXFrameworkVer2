@@ -17,7 +17,7 @@ Game::Game(std::vector<WindowManager*> _windowManagers)
     SoundDataBase::GetInstance().Initialize();
     SceneManager::GetInstance().SetWindowManager(_windowManagers);
 
-    SceneManager::GetInstance().RequestChangeScene(TITLE);  //タイトル画面からゲームを開始できるようにする
+    SceneManager::GetInstance().RequestChangeScene(TEST);  //タイトル画面からゲームを開始できるようにする
     SceneManager::GetInstance().ApplyPendingChanges();  //最初のみ即時反映
 
 	DebugInput::Create();
@@ -89,9 +89,6 @@ void Game::Update()
     //入力更新
     DebugInput::Update();       //デバッグ用簡易入力
     inputSystem.Update();
-
-   
-
 
     const auto frameStart = std::chrono::steady_clock::now();
 

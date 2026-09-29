@@ -72,7 +72,6 @@ void GameClearManager::StartRuntime()
 void GameClearManager::UpdateRuntime(float deltaTime)
 {
 	// 演出の経過時間と完了判定はFadeBehaviourが管理し、このComponentは状態遷移だけを扱う。
-	(void)deltaTime;
 	switch (mPhase)
 	{
 	case Phase::WaitingForContact:
@@ -110,7 +109,6 @@ void GameClearManager::UpdateClearVisible()
 	}
 	if (!InputAction::Triggered(DECIDE)) return;
 
-	// Sceneの破棄はフレーム末尾に予約し、同じフレーム中の更新・描画で参照を壊さない。
 	mPhase = Phase::TransitionRequested;
 	SceneManager::GetInstance().RequestChangeScene(TITLE);
 }
