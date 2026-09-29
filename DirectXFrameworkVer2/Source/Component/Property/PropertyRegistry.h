@@ -20,6 +20,9 @@ class PropertyRegistry
 {
 private:
 	std::vector<ComponentProperty> mProperties;
+	std::function<void(const std::string&)> mEdited;
+	std::function<bool(const std::string&)> mCanEdit;
+	std::function<bool(const std::string&)> mIsOverridden;
 
 public:
 	PropertyRegistry() = default;
@@ -39,6 +42,26 @@ public:
 	 * @param compJson 設定値の書き込み先JSONオブジェクト
 	 */
 	void Save(nlohmann::json& compJson);
+	const std::vector<ComponentProperty>& GetProperties() const { return mProperties; }
+	/** @brief 安定した保存キーからPropertyを解決する @param key 保存キー @return 登録情報。未登録ならnullptr */
+	const ComponentProperty* Find(const std::string& key) const;
+	/** @brief 単一Propertyの保存値を取得する @param key 保存キー @return 値。対象がなければnull */
+	nlohmann::json ReadValue(const std::string& key) const;
+	/** @brief 実体を変更せず保存値の型・範囲を検証する @param key 保存キー @param value 候補値 @param error 失敗理由 @return 適用可能ならtrue */
+	bool ValidateValue(const std::string& key, const nlohmann::json& value, std::string& error) const;
+	/** @brief 検証済みの値だけを指定キーへ書き込む @param key 保存キー @param value 検証済み値 */
+	void WriteValue(const std::string& key, const nlohmann::json& value);
+	/** @brief 独自GUIも含む明示的な編集イベントを共通経路へ渡す @param key 編集した保存キー */
+	void NotifyUserEdited(const std::string& key);
+	/** @brief 所有Componentの編集通知と表示制限を接続する @param edited 編集通知 @param canEdit 編集可否 @param overridden Override表示判定 */
+	void SetEditorCallbacks(std::function<void(const std::string&)> edited,
+		std::function<bool(const std::string&)> canEdit, std::function<bool(const std::string&)> overridden);
+	/** @brief 保存属性に関係なくPrefab用途を明示する @param key 保存キー @param policy Prefab用途 */
+	void SetPolicy(const std::string& key, PrefabOverridePolicy policy);
+	/** @brief Custom Propertyにも安定キーと検証型を与える @param key 保存キー @param type 値形式 @param flags 表示・保存属性 @param drawDebug 独自表示 @param load 読込 @param save 保存 */
+	void RegisterCustom(std::string key, PropertyType type, PropertyFlags flags,
+		std::function<void()> drawDebug, std::function<void(const nlohmann::json&)> load,
+		std::function<void(nlohmann::json&)> save);
 
 	/**
 	 * @brief 独自のInspector表示やJSON形式を使うPropertyを登録する
@@ -87,10 +110,11 @@ public:
 	 * @brief GameObject参照のInspector表示とUUIDのJSON入出力を登録する
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
+	 * @param usage 保存する参照か実行時だけ解決する役割かの用途
 	 * @param reference Componentが所有する参照への参照
 	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
 	 */
-	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default);
+	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default, ReferenceUsage usage = ReferenceUsage::Serialized);
 
 	/**
 	 * @brief Vector3設定をInspectorとJSONで共通に扱うPropertyとして登録する
@@ -176,8 +200,11 @@ public:
 		}
 
 		ComponentProperty property;
+		property.key = key;
+		property.type = PropertyType::Enum;
+		property.optionCount = optionNames.size();
 		property.flags = flags;
-		property.drawDebug = [valuePointer, label, optionNames]
+		property.drawDebug = [this, key, valuePointer, label, optionNames]
 		{
 			if (optionNames.empty())
 			{
@@ -196,6 +223,7 @@ public:
 			if (ImGui::Combo(label.c_str(), &selectedIndex, labels.data(), static_cast<int>(labels.size())))
 			{
 				*valuePointer = static_cast<Enum>(selectedIndex);
+				NotifyUserEdited(key);
 			}
 		};
 		property.load = [valuePointer, key, optionCount = static_cast<int>(optionNames.size())](const nlohmann::json& json)

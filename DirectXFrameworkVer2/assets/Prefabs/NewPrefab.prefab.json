@@ -1,0 +1,197 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "PrefabComponentId": "6e469817-4a6e4944-e035ecb4-39c2d1e7",
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Locker",
+            "ObjectId": "47556d2c-580285d3-686c55b6-7a1675c0",
+            "ParentObjectId": "",
+            "Space": 0,
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lockerbody",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "PrefabComponentId": "c17b64bb-5129954b-2a286141-58e0a586",
+                    "TexPass": "lockerbody",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "PrefabComponentId": "61365333-e578ecb1-d27bb97c-8e7f91eb",
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LockerBody",
+            "ObjectId": "450f946a-b0517707-1ce87c82-91bfc309",
+            "ParentObjectId": "47556d2c-580285d3-686c55b6-7a1675c0",
+            "Space": 0,
+            "Tag": 0
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lockerdoor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "PrefabComponentId": "14a39ce1-35d52cb5-693b9b72-2bf79b9c",
+                    "TexPass": "lockerdoor",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "Position": {
+                        "x": -0.6000000238418579,
+                        "y": 0.0,
+                        "z": 0.699999988079071
+                    },
+                    "PrefabComponentId": "f4078af8-30e0e426-10820511-8b4fda55",
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.6210860013961792,
+                        "y": -0.0013469457626342773,
+                        "z": 0.03644149750471115
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "PrefabComponentId": "2ab13354-3f5c5662-38ec8d17-30834082",
+                    "Size": {
+                        "x": 1.2432899475097656,
+                        "y": 3.9432899951934814,
+                        "z": 0.18283100426197052
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "CameraTransitionDuration": 0.5,
+                    "CloseAngle": 0.0,
+                    "Enable": true,
+                    "LockerCamTObj": {
+                        "PrefabObjectId": "704b8d4b-4b9fe610-40459a5-4b6d40a0",
+                        "ReferenceType": "PrefabObject"
+                    },
+                    "OpenAngle": -135.0,
+                    "OpenDuration": 0.5,
+                    "PrefabComponentId": "48c7539b-43d6a877-524c76b5-6118bd5b",
+                    "Type": "LockerBehaviour"
+                }
+            ],
+            "Layer": 4,
+            "Name": "LockerDoor",
+            "ObjectId": "17dd7bc0-6414b683-d8772ae5-7223429b",
+            "ParentObjectId": "47556d2c-580285d3-686c55b6-7a1675c0",
+            "Space": 0,
+            "Tag": 4
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "Position": {
+                        "x": 0.20000000298023224,
+                        "y": 1.5,
+                        "z": -1.399999976158142
+                    },
+                    "PrefabComponentId": "d01cbb4e-a056a043-333dfe44-5bca01dc",
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LockerCameraPos",
+            "ObjectId": "704b8d4b-4b9fe610-40459a5-4b6d40a0",
+            "ParentObjectId": "47556d2c-580285d3-686c55b6-7a1675c0",
+            "Space": 0,
+            "Tag": 0
+        }
+    ],
+    "PrefabVersion": 1,
+    "RootObjectId": "47556d2c-580285d3-686c55b6-7a1675c0"
+}

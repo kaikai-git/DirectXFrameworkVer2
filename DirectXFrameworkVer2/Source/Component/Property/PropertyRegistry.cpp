@@ -1,6 +1,124 @@
 ﻿#include "PropertyRegistry.h"
 #include "GameObject/GameObjectReference.h"
 #include <cstring>
+#include <cmath>
+#include <limits>
+
+const ComponentProperty* PropertyRegistry::Find(const std::string& key) const
+{
+	if (key.empty()) return nullptr;
+	for (const auto& property : mProperties) if (property.key == key) return &property;
+	return nullptr;
+}
+
+nlohmann::json PropertyRegistry::ReadValue(const std::string& key) const
+{
+	const auto* property = Find(key);
+	if (!property || !property->save) return nullptr;
+	nlohmann::json data = nlohmann::json::object();
+	property->save(data);
+	return data.contains(key) ? data[key] : nlohmann::json();
+}
+
+bool PropertyRegistry::ValidateValue(const std::string& key, const nlohmann::json& value, std::string& error) const
+{
+	const auto* property = Find(key);
+	if (!property) { error = "未登録のProperty Keyです"; return false; }
+	const auto number = [property](const nlohmann::json& item)
+	{
+		if (!item.is_number()) return false;
+		const double v = item.get<double>();
+		return std::isfinite(v) && std::abs(v) <= (std::numeric_limits<float>::max)() &&
+			(property->minimum >= property->maximum || (v >= property->minimum && v <= property->maximum));
+	};
+	const auto vector = [&number, &value](const std::vector<std::string>& names)
+	{
+		if (value.is_array())
+		{
+			if (value.size() != names.size()) return false;
+			for (const auto& item : value) if (!number(item)) return false;
+			return true;
+		}
+		if (!value.is_object()) return false;
+		for (const auto& name : names) if (!value.contains(name) || !number(value[name])) return false;
+		return true;
+	};
+	bool valid = false;
+	try
+	{
+		switch (property->type)
+		{
+		case PropertyType::Float: valid = number(value); break;
+		case PropertyType::Int:
+		case PropertyType::Enum:
+			valid = value.is_number_integer() && number(value) && value.get<double>() >= (std::numeric_limits<int>::min)() && value.get<double>() <= (std::numeric_limits<int>::max)();
+			if (valid && property->type == PropertyType::Enum) valid = value.get<int>() >= 0 && static_cast<std::size_t>(value.get<int>()) < property->optionCount;
+			break;
+		case PropertyType::Bool: valid = value.is_boolean(); break;
+		case PropertyType::String:
+		case PropertyType::GameObjectReference: valid = value.is_string(); break;
+		case PropertyType::Vector2: valid = vector({ "x", "y" }); break;
+		case PropertyType::Vector3:
+		case PropertyType::Color3: valid = vector({ "x", "y", "z" }); break;
+		case PropertyType::Color4: valid = vector({ "r", "g", "b", "a" }); break;
+		case PropertyType::Quaternion:
+			valid = value.is_object() && vector({ "x", "y", "z", "w" });
+			if (valid)
+			{
+				double lengthSquared = 0.0;
+				for (const auto* axis : { "x", "y", "z", "w" }) { const double v = value[axis].get<double>(); lengthSquared += v * v; }
+                // 正規化時のゼロ除算とfloatの長さ計算のOverflowを防ぎ、適用後も有効な回転を保つ。
+				valid = std::isfinite(lengthSquared) && lengthSquared > 1.0e-12 &&
+                    lengthSquared <= (std::numeric_limits<float>::max)();
+			}
+			break;
+		default: valid = false; break;
+		}
+	}
+	catch (const nlohmann::json::exception&) { valid = false; }
+	if (!valid) error = "Propertyの型、形式または数値範囲が不正です";
+	return valid;
+}
+
+void PropertyRegistry::WriteValue(const std::string& key, const nlohmann::json& value)
+{
+	const auto* property = Find(key);
+	if (property && property->load) property->load(nlohmann::json{ {key, value} });
+}
+
+void PropertyRegistry::NotifyUserEdited(const std::string& key)
+{
+	if (mEdited && !key.empty()) mEdited(key);
+}
+
+void PropertyRegistry::SetEditorCallbacks(std::function<void(const std::string&)> edited,
+	std::function<bool(const std::string&)> canEdit, std::function<bool(const std::string&)> overridden)
+{
+	mEdited = std::move(edited);
+	mCanEdit = std::move(canEdit);
+	mIsOverridden = std::move(overridden);
+}
+
+void PropertyRegistry::SetPolicy(const std::string& key, PrefabOverridePolicy policy)
+{
+	for (auto& property : mProperties)
+        if (property.key == key)
+        {
+            property.policy = policy;
+            if (policy == PrefabOverridePolicy::RuntimeOnly) property.referenceUsage = ReferenceUsage::RuntimeOnly;
+        }
+}
+
+void PropertyRegistry::RegisterCustom(std::string key, PropertyType type, PropertyFlags flags,
+	std::function<void()> drawDebug, std::function<void(const nlohmann::json&)> load,
+	std::function<void(nlohmann::json&)> save)
+{
+	RegisterCustom(flags, std::move(drawDebug), std::move(load), std::move(save));
+	auto& property = mProperties.back();
+	property.key = std::move(key);
+	property.type = type;
+	property.policy = PrefabOverridePolicy::Overrideable;
+}
 
 namespace
 {
@@ -110,7 +228,12 @@ void PropertyRegistry::DrawDebug()
 		}
 
 		ImGui::PushID(static_cast<int>(propertyIndex));
-		ImGui::BeginDisabled(HasFlag(property.flags, PropertyFlags::ReadOnly));
+		ImGui::BeginDisabled(HasFlag(property.flags, PropertyFlags::ReadOnly) || (mCanEdit && !mCanEdit(property.key)));
+		if (mIsOverridden && mIsOverridden(property.key))
+		{
+			ImGui::TextUnformatted("*");
+			ImGui::SameLine();
+		}
 		property.drawDebug();
 		ImGui::EndDisabled();
 		ImGui::PopID();
@@ -122,7 +245,7 @@ void PropertyRegistry::Save(nlohmann::json& compJson)
 {
 	for (const ComponentProperty& property : mProperties)
 	{
-		if (HasFlag(property.flags, PropertyFlags::Serialize) && property.save)
+		if (HasFlag(property.flags, PropertyFlags::Serialize) && property.referenceUsage != ReferenceUsage::RuntimeOnly && property.save)
 		{
 			property.save(compJson);
 		}
@@ -138,7 +261,7 @@ void PropertyRegistry::Load(const nlohmann::json& compJson)
 
 	for (const ComponentProperty& property : mProperties)
 	{
-		if (HasFlag(property.flags, PropertyFlags::Serialize) && property.load)
+		if (HasFlag(property.flags, PropertyFlags::Serialize) && property.referenceUsage != ReferenceUsage::RuntimeOnly && property.load)
 		{
 			property.load(compJson);
 		}
@@ -153,6 +276,7 @@ void PropertyRegistry::RegisterCustom(
 {
 	ComponentProperty property;
 	property.flags = flags;
+	property.policy = PrefabOverridePolicy::NotOverrideable;
 	property.drawDebug = std::move(drawDebug);
 	property.load = std::move(load);
 	property.save = std::move(save);
@@ -181,8 +305,12 @@ void PropertyRegistry::RegisterFloat(
 	float* valuePointer = &value;
 	const bool hasRange = minimum < maximum;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Float;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
+	property.minimum = minimum;
+	property.maximum = maximum;
+	property.drawDebug = [this, key, valuePointer, label, speed, minimum, maximum, hasRange]
 	{
 		// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
 		if (ImGui::DragFloat(
@@ -193,6 +321,7 @@ void PropertyRegistry::RegisterFloat(
 			hasRange ? maximum : 0.0f))
 		{
 			*valuePointer = ClampPropertyValue(*valuePointer, minimum, maximum);
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
@@ -224,10 +353,12 @@ void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& va
 {
 	bool* valuePointer = &value;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Bool;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label]
+	property.drawDebug = [this, key, valuePointer, label]
 	{
-		ImGui::Checkbox(label.c_str(), valuePointer);
+		if (ImGui::Checkbox(label.c_str(), valuePointer)) NotifyUserEdited(key);
 	};
 	property.load = [valuePointer, key](const nlohmann::json& json)
 	{
@@ -254,14 +385,17 @@ void PropertyRegistry::RegisterString(std::string key, std::string label, std::s
 {
 	std::string* valuePointer = &value;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::String;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label]
+	property.drawDebug = [this, key, valuePointer, label]
 	{
 		char buffer[256]{};
 		strncpy_s(buffer, valuePointer->c_str(), _TRUNCATE);
 		if (ImGui::InputText(label.c_str(), buffer, sizeof(buffer)))
 		{
 			*valuePointer = buffer;
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key](const nlohmann::json& json)
@@ -300,8 +434,12 @@ void PropertyRegistry::RegisterVector3(
 	DirectX::SimpleMath::Vector3* valuePointer = &value;
 	const bool hasRange = minimum < maximum;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Vector3;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
+	property.minimum = minimum;
+	property.maximum = maximum;
+	property.drawDebug = [this, key, valuePointer, label, speed, minimum, maximum, hasRange]
 	{
 		if (ImGui::DragFloat3(
 			label.c_str(),
@@ -311,6 +449,7 @@ void PropertyRegistry::RegisterVector3(
 			hasRange ? maximum : 0.0f))
 		{
 			ClampPropertyValue(*valuePointer, minimum, maximum);
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
@@ -347,12 +486,17 @@ void PropertyRegistry::RegisterColor3(
 {
 	DirectX::SimpleMath::Vector3* valuePointer = &value;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Color3;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label, minimum, maximum]
+	property.minimum = minimum;
+	property.maximum = maximum;
+	property.drawDebug = [this, key, valuePointer, label, minimum, maximum]
 	{
 		if (ImGui::ColorEdit3(label.c_str(), &valuePointer->x))
 		{
 			ClampPropertyValue(*valuePointer, minimum, maximum);
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key, minimum, maximum](const nlohmann::json& json)
@@ -391,8 +535,12 @@ void PropertyRegistry::RegisterInt(
 	int* valuePointer = &value;
 	const bool hasRange = minimum < maximum;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Int;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
+	property.minimum = minimum;
+	property.maximum = maximum;
+	property.drawDebug = [this, key, valuePointer, label, speed, minimum, maximum, hasRange]
 	{
 		// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
 		if (ImGui::DragInt(
@@ -403,6 +551,7 @@ void PropertyRegistry::RegisterInt(
 			hasRange ? maximum : 0))
 		{
 			if (hasRange) *valuePointer = std::clamp(*valuePointer, minimum, maximum);
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
@@ -445,8 +594,12 @@ void PropertyRegistry::RegisterVector2(
 	DirectX::SimpleMath::Vector2* valuePointer = &value;
 	const bool hasRange = minimum < maximum;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Vector2;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
+	property.minimum = minimum;
+	property.maximum = maximum;
+	property.drawDebug = [this, key, valuePointer, label, speed, minimum, maximum, hasRange]
 	{
 		if (ImGui::DragFloat2(
 			label.c_str(),
@@ -456,6 +609,7 @@ void PropertyRegistry::RegisterVector2(
 			hasRange ? maximum : 0.0f))
 		{
 			ClampPropertyValue(*valuePointer, minimum, maximum);
+			NotifyUserEdited(key);
 		}
 	};
 	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
@@ -485,10 +639,12 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 {
 	auto* valuePointer = &value;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::Color4;
 	property.flags = flags;
-	property.drawDebug = [valuePointer, label]
+	property.drawDebug = [this, key, valuePointer, label]
 	{
-		ImGui::ColorEdit4(label.c_str(), &valuePointer->x);
+		if (ImGui::ColorEdit4(label.c_str(), &valuePointer->x)) NotifyUserEdited(key);
 	};
 	property.load = [valuePointer, key](const nlohmann::json& json)
 	{
@@ -522,20 +678,25 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param reference Componentが所有する参照
+ * @param usage 永続化する参照か実行時専用の役割かの用途
  * @param flags Inspector表示・永続化・読み取り専用の用途指定
  */
 void PropertyRegistry::RegisterGameObjectProperty(
 	std::string key,
 	std::string label,
 	GameObjectReference& reference,
-	PropertyFlags flags)
+	PropertyFlags flags, ReferenceUsage usage)
 {
 	GameObjectReference* referencePointer = &reference;
 	ComponentProperty property;
+	property.key = key;
+	property.type = PropertyType::GameObjectReference;
 	property.flags = flags;
-	property.drawDebug = [referencePointer, label]
+	property.referenceUsage = usage;
+	if (usage == ReferenceUsage::RuntimeOnly) property.policy = PrefabOverridePolicy::RuntimeOnly;
+	property.drawDebug = [this, key, referencePointer, label]
 	{
-		referencePointer->DebugGUI(label.c_str());
+		if (referencePointer->DebugGUI(label.c_str())) NotifyUserEdited(key);
 	};
 	property.load = [referencePointer, key](const nlohmann::json& json)
 	{

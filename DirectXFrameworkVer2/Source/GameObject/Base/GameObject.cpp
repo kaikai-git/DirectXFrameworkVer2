@@ -5,6 +5,7 @@
 #include <random>
 #include "Transform.h"
 #include "UI/RectTransform.h"
+#include "Prefab/PrefabManager.h"
 
 
 /// <summary>
@@ -77,7 +78,7 @@ bool GameObject::RemoveComponent(Component* component)
 
 bool GameObject::GetActive() const
 {
-	if (!mSelfActive)
+	if (isDead || !mSelfActive)
 	{
 		return false;
 
@@ -104,12 +105,13 @@ void GameObject::Awake()
 }
 
 
+/** @brief 新規Componentも初回だけAwakeを行い、Reloadやモード開始で再実行しない */
 void GameObject::AwakeComponents()
 {
 
 	for (auto& comp : components)
 	{
-		comp->Awake();
+		comp->InvokeAwake();
 	}
 }
 
@@ -119,6 +121,8 @@ void GameObject::AwakeComponents()
  */
 void GameObject::StartRuntime()
 {
+	if (mDeferredLifecycle || isDead) return;
+	AwakeComponents();
 	if (isRuntimeStarted)
 	{
 		return;
@@ -149,6 +153,8 @@ void GameObject::StartRuntime()
  */
 void GameObject::StartEditor()
 {
+	if (mDeferredLifecycle || isDead) return;
+	AwakeComponents();
 	if (!GetActive())
 	{
 		return;
@@ -270,21 +276,34 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 	}
 }
 
+/**
+ * @brief Gameplayの共通入口からPrefab Rootの全体破棄へ接続する
+ */
 void GameObject::Destroy()
 {
-	isDead = true;
-	// Transformから親子関係を切る
-	if (Transform* t = GetTransform())
-	{
-		// 親のchildrenリストから自分を削除
-		t->SetParent(nullptr, false);
+    if (isDead) return;
+    if (mScene && IsPrefabInstance() && mScene->IsPrefabRoot(*this))
+    {
+        mScene->DestroyPrefabInstance(mPrefabInstanceId);
+        return;
+    }
+    MarkDestroyed();
+}
 
-		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
-		for (Transform* child : t->GetChildren())
-		{
-			child->SetParent(nullptr, false);
-		}
-	}
+/**
+ * @brief 走査対象を固定して単体の親子関係を解除し、解放をSceneへ委ねる
+ */
+void GameObject::MarkDestroyed()
+{
+    if (isDead) return;
+    isDead = true;
+    if (Transform* t = GetTransform())
+    {
+        const auto children = t->GetChildren();
+        // SetParentは親のvectorを変更するため、先にコピーして取りこぼしと無効な反復子を防ぐ。
+        t->SetParent(nullptr, false);
+        for (Transform* child : children) child->SetParent(nullptr, false);
+    }
 }
 
 // GameObject.h
@@ -319,8 +338,13 @@ GameObject* GameObject::GetParent() const
 	return nullptr;
 }
 
+/**
+ * @brief PrefabのEdit制限を表示しRoot削除をフレーム末尾へ予約する
+ */
 void GameObject::DebugGameObject()
 {
+    const bool locked = IsPrefabInstance() && SceneManager::GetInstance().IsEditMode();
+    ImGui::BeginDisabled(locked);
 	//IsActiveフラグ
 	std::string checkboxLabel = "IsActive";
 
@@ -397,17 +421,21 @@ void GameObject::DebugGameObject()
 
 	
 	//アクティブ状態管理
-	bool value = GetActive();
+	bool value = GetSelfActive();
 	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
 	{
 		SetActive(value);
 	}
 
-	//ゲームオブジェクト破棄
-	if (ImGui::Button("Delete GameObject"))
-	{
-		this->Destroy();
-	}
+    ImGui::EndDisabled();
+    // Edit中は内部の子だけを削除できない。RuntimeのDestroy入口にはこのUI制限を適用しない。
+    ImGui::BeginDisabled(locked && (!mScene || !mScene->IsPrefabRoot(*this)));
+    if (ImGui::Button("Delete GameObject"))
+    {
+        if (locked) PrefabManager::GetInstance().Request(*mScene, PrefabOperation::DestroyInstance, mPrefabInstanceId);
+        else Destroy();
+    }
+    ImGui::EndDisabled();
 
 }
 
@@ -436,6 +464,11 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Tag"]	 = static_cast<int>(tag);
 	objJson["Uuid"] = static_cast<std::string>(uuid);
 	objJson["Space"] = static_cast<int>(mSpace);
+    if (IsPrefabInstance())
+    {
+        objJson["PrefabInstanceId"] = mPrefabInstanceId;
+        objJson["PrefabObjectId"] = mPrefabObjectId;
+    }
 
 	//コンポーネントの保存
 	for (const auto& comp : components) 
@@ -445,6 +478,7 @@ nlohmann::json GameObject::SaveGameObject()
 		// 固有データを保存しないComponentにも、復元に必要な共通情報を付与する。
 		compJson["Type"] = comp->GetTypeName();
 		compJson["Enable"] = comp->GetEnable();
+        if (!comp->GetPrefabComponentId().empty()) compJson["PrefabComponentId"] = comp->GetPrefabComponentId();
 		objJson["Components"].push_back(compJson);
 	}
 
@@ -457,32 +491,49 @@ nlohmann::json GameObject::SaveGameObject()
  */
 void GameObject::LoadGameObject(const nlohmann::json& inJson)
 {
-	//右の方はデフォルト値
-	gameObjName = inJson.value("Name", "DefaultName");
-	mSelfActive = inJson.value("Active", true);
-	layer = static_cast<Layer>(inJson.value("Layer", 0));
-	tag = static_cast<Tag>(inJson.value("Tag", 0));
-	uuid = inJson.value("Uuid", uuid); // 保存されたUUIDを復元
+    PrepareDeserialize(inJson);
+    FinishDeserialize(inJson);
+}
 
-	// コンポーネントのロード　Component情報があるかチェック
-	if (inJson.contains("Components") && inJson["Components"].is_array())
-	{
-		//コンポーネントの数だけ取り出してロード
-		for (const auto& compJson : inJson["Components"])
-		{
-			if (compJson.is_null()) continue; 
+/**
+ * @brief Scene UUIDと所属を先に確定し、全Componentの生成段階を分離する
+ * @param inJson 完全Objectデータ
+ */
+void GameObject::PrepareDeserialize(const nlohmann::json& inJson)
+{
+    gameObjName = inJson.value("Name", "DefaultName");
+    mSelfActive = inJson.value("Active", true);
+    layer = static_cast<Layer>(inJson.value("Layer", 0));
+    tag = static_cast<Tag>(inJson.value("Tag", 0));
+    uuid = inJson.value("Uuid", uuid);
+    mPrefabInstanceId = inJson.value("PrefabInstanceId", "");
+    mPrefabObjectId = inJson.value("PrefabObjectId", "");
+    mLoadTargets.clear();
+    if (!inJson.contains("Components")) return;
+    for (const auto& compJson : inJson["Components"])
+    {
+        if (compJson.is_null()) { mLoadTargets.push_back(nullptr); continue; }
+        Component* component = ComponentFactory::CreateComponent(compJson.value("Type", ""), this);
+        if (!component) throw std::runtime_error("未登録または空間に適合しないComponent Typeです");
+        component->SetPrefabComponentId(compJson.value("PrefabComponentId", ""));
+        mLoadTargets.push_back(component);
+    }
+}
 
-			//Typeでコンポーネントの種類を判別して、適切なクラスのLoadComponentを呼び出す
-			std::string type = compJson.value("Type", "");
-
-			Component* newComp = ComponentFactory::CreateComponent(type, this);
-			if (newComp)
-			{
-				newComp->LoadComponent(compJson);
-				// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
-				newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
-			}
-		}
-	}
-
+/**
+ * @brief Factory生成順の対応を使い、同型Componentを取り違えず完全データをロードする
+ * @param inJson 完全Objectデータ
+ */
+void GameObject::FinishDeserialize(const nlohmann::json& inJson)
+{
+    if (!inJson.contains("Components")) return;
+    for (std::size_t index = 0; index < mLoadTargets.size(); ++index)
+    {
+        Component* component = mLoadTargets[index];
+        if (!component) continue;
+        const auto& data = inJson["Components"][index];
+        component->LoadComponent(data);
+        component->SetEnable(data.value("Enable", component->GetEnable()));
+    }
+    mLoadTargets.clear();
 }

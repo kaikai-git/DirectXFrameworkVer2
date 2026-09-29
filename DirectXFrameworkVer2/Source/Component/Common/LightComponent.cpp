@@ -108,8 +108,10 @@ void LightComponent::DebugComponent()
 
 		if (innerChanged || outerChanged)
 		{
-			UpdateSpotConeCos();
-		}
+            UpdateSpotConeCos();
+            if (innerChanged) GetProperties().NotifyUserEdited("InnerAngleDegrees");
+            if (outerChanged) GetProperties().NotifyUserEdited("OuterAngleDegrees");
+        }
     }
 }
 
@@ -169,4 +171,25 @@ void LightComponent::LoadComponent(const nlohmann::json& compJson)
 	Component::LoadComponent(compJson);
 	// 角度同士の制約と、GPUへ渡すcos値の更新はライト側でまとめて解決する。
 	UpdateSpotConeCos();
+}
+
+/** @brief スポットライトの最終角度集合を検証し適用順によるClampを不要にする */
+bool LightComponent::ValidateProperties(const nlohmann::json& values, std::string& error) const
+{
+    const float inner = values.value("InnerAngleDegrees", mInnerAngleDegrees);
+    const float outer = values.value("OuterAngleDegrees", mOuterAngleDegrees);
+    if (outer < 0.1f || outer > 179.0f || inner < 0.0f || inner > outer)
+    {
+        error = "ライト角度は0 <= Inner <= Outerかつ0.1 <= Outer <= 179が必要です";
+        return false;
+    }
+    return true;
+}
+
+/** @brief Batch確定後の検証済み角度から描画用cos値を更新する */
+void LightComponent::OnPropertiesApplied(const std::vector<std::string>& changedKeys, PropertyUpdateSource source)
+{
+    // 相互制約は事前検証済みなので、確定後は入力値をClampせず派生値だけを更新する。
+    lightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
+    lightData.outerConeCos = std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
 }

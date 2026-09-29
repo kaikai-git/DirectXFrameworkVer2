@@ -129,6 +129,21 @@ void FirstPersonCamera::DebugComponent()
 {
 	Component::DebugComponent();
 	// 上下の限界角は互いに依存するため、現在値を使う編集制約を維持する。
-	ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
-	ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
+    const bool minChanged = ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
+    const bool maxChanged = ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
+    if (minChanged) GetProperties().NotifyUserEdited("MinPitch");
+    if (maxChanged) GetProperties().NotifyUserEdited("MaxPitch");
+}
+
+/** @brief 最終の上下角度を検証し、不正な相互範囲を実体へ適用しない */
+bool FirstPersonCamera::ValidateProperties(const nlohmann::json& values, std::string& error) const
+{
+    const float minimum = values.value("MinPitch", minPitch);
+    const float maximum = values.value("MaxPitch", maxPitch);
+    if (minimum < -89.0f || maximum > 89.0f || minimum > maximum)
+    {
+        error = "視点の上下角度範囲が不正です";
+        return false;
+    }
+    return true;
 }

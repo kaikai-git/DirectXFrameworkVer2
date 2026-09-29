@@ -21,6 +21,8 @@ class Component
 {
 private:
 	PropertyRegistry mProperties;
+	std::string mPrefabComponentId;
+	bool mAwakened = false;
 
 protected:
 	Transform* mTransform = nullptr; //所有者のTransformへの非所有参照
@@ -49,12 +51,13 @@ protected:
 	 * @brief 所有するGameObject参照をInspector表示とUUID保存の対象にする
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
+	 * @param usage 保存する参照か実行時だけ解決する役割かの用途
 	 * @param reference このComponentが所有する参照
 	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
 	 */
-	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default)
+	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default, ReferenceUsage usage = ReferenceUsage::Serialized)
 	{
-		mProperties.RegisterGameObjectProperty(std::move(key), std::move(label), reference, flags);
+		mProperties.RegisterGameObjectProperty(std::move(key), std::move(label), reference, flags, usage);
 	}
 
 	void RegisterVector3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float speed = 0.01f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
@@ -76,6 +79,13 @@ protected:
 		std::function<void(nlohmann::json&)> save = {})
 	{
 		mProperties.RegisterCustom(flags, std::move(drawDebug), std::move(load), std::move(save));
+	}
+	/** @brief 独自形式にも保存キーと検証型を与える @param key 保存キー @param type 値形式 @param flags 表示・保存属性 @param drawDebug 表示 @param load 読込 @param save 保存 */
+	void RegisterCustomProperty(std::string key, PropertyType type, PropertyFlags flags,
+		std::function<void()> drawDebug, std::function<void(const nlohmann::json&)> load = {},
+		std::function<void(nlohmann::json&)> save = {})
+	{
+		mProperties.RegisterCustom(std::move(key), type, flags, std::move(drawDebug), std::move(load), std::move(save));
 	}
 
 	void RegisterColor3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float minimum = 0.0f, float maximum = 1.0f, PropertyFlags flags = PropertyFlags::Default, bool saveAsArray = false)
@@ -105,6 +115,16 @@ protected:
 	}
 
 public:
+	PropertyRegistry& GetProperties() { return mProperties; }
+	const PropertyRegistry& GetProperties() const { return mProperties; }
+	const std::string& GetPrefabComponentId() const { return mPrefabComponentId; }
+	void SetPrefabComponentId(std::string id) { mPrefabComponentId = std::move(id); }
+	/** @brief 初回構築と開始後追加でAwakeの二重実行を防ぐ */
+	void InvokeAwake();
+	/** @brief 最終値集合の相互制約を実体変更前に検証する @param values 最終値 @param error 失敗理由 @return 整合していればtrue */
+	virtual bool ValidateProperties(const nlohmann::json& values, std::string& error) const { return true; }
+	/** @brief 最終値確定後に失敗しない派生データ更新を行う @param changedKeys 対象キー @param source 更新元 */
+	virtual void OnPropertiesApplied(const std::vector<std::string>& changedKeys, PropertyUpdateSource source) {}
 	// Propertyが登録元メンバを参照するため、コピーや移動による参照先の取り違えを防ぐ。
 	Component(const Component&) = delete;
 	Component& operator=(const Component&) = delete;

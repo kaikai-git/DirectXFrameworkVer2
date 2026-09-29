@@ -22,6 +22,7 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterGameObjectProperty("PlayerCamera", "Player Camera Object", mPlayerCam);
 	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", walkMoveSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", dashMoveSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", squatMoveSpeed, 0.1f, 0.0f, 100.0f);
@@ -389,7 +390,7 @@ void PlayerMover::ApplyHeight()
 void PlayerMover::DebugComponent()
 {
 	Component::DebugComponent();
-	mPlayerCam.DebugGUI("Player Camera Object");
+
 }
 
 

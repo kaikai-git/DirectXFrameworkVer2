@@ -1,6 +1,16 @@
 ﻿#pragma once
 #include <functional>
+#include <string>
 #include <nlohmann/json.hpp>
+
+/** @brief 保存値の形式を実体変更前に検証するための型区分 */
+enum class PropertyType { Custom, Float, Int, Bool, String, Vector2, Vector3, Color3, Color4, Enum, Quaternion, GameObjectReference };
+/** @brief 保存可否とは別にPrefabでの編集用途を定義する */
+enum class PrefabOverridePolicy { NotOverrideable, Overrideable, RootPlacement, RuntimeOnly };
+/** @brief ユーザー編集とロード・実行時変更を区別する */
+enum class PropertyUpdateSource { UserEdit, SceneLoad, PrefabLoad, Reload, Revert, Runtime };
+/** @brief Componentが実行時に解決する参照を永続化対象から除外する */
+enum class ReferenceUsage { Serialized, RuntimeOnly };
 
 /** @brief 、Property登録のオプション */
 enum class PropertyFlags : unsigned int
@@ -28,6 +38,13 @@ constexpr bool HasFlag(PropertyFlags flags, PropertyFlags flag)
  */
 struct ComponentProperty
 {
+	std::string key;
+	PropertyType type = PropertyType::Custom;
+	PrefabOverridePolicy policy = PrefabOverridePolicy::Overrideable;
+	ReferenceUsage referenceUsage = ReferenceUsage::Serialized;
+	double minimum = 0.0;
+	double maximum = 0.0;
+	std::size_t optionCount = 0;
 	PropertyFlags flags = PropertyFlags::Default;
 	std::function<void()> drawDebug;
 	std::function<void(const nlohmann::json&)> load;

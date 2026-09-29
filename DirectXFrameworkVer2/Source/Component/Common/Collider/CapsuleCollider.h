@@ -19,6 +19,8 @@ public:
      */
     CapsuleCollider(GameObject* owner, const int& updateOrder = 1);
     void StartRuntime()override;
+    bool ValidateProperties(const nlohmann::json& values, std::string& error) const override;
+    void OnPropertiesApplied(const std::vector<std::string>& changedKeys, PropertyUpdateSource source) override;
 
     /** @brief カプセルの半径を取得する */
     float GetRadius() const { return radius; }

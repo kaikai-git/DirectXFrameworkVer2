@@ -1,4 +1,6 @@
 ﻿#include "MeshRenderer.h"
+#include "SceneManager.h"
+#include "GameObject.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
@@ -242,6 +244,7 @@ void MeshRenderer::DebugComponent()
 	Component::DebugComponent();
 	// 無限値などの防御処理も通常のSetterと同じ経路へそろえる。
 	if (previousOutlineWidth != mOutlineWidth) SetOutlineWidth(mOutlineWidth);
+	ImGui::BeginDisabled(mOwner->IsPrefabInstance() && SceneManager::GetInstance().IsEditMode());
 	// モデル選択
 	std::string selectedModelKey = currentModelKey;
 	if (AssetSelectorGUI::Draw(
@@ -251,4 +254,5 @@ void MeshRenderer::DebugComponent()
 	{
 		SetModel(selectedModelKey, selectedModelKey);
 	}
+	ImGui::EndDisabled();
 }

@@ -6,6 +6,7 @@
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
 #include "InputAction.h"
+#include "Prefab/PrefabManager.h"
 const char* SceneNameToString(SCENE_NAME sceneName)
 {
     switch (sceneName)
@@ -33,6 +34,7 @@ void SceneManager::Shutdown()
 {
     //LightComponentやEnemyHearingのデストラクタが各管理システムへ
     //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
+    PrefabManager::GetInstance().ClearRequests();
     currentSceneObj.reset();
     windowManagers.clear();
     hasPendingSceneChange = false;
@@ -109,6 +111,7 @@ void SceneManager::ApplyPendingChanges()
 	// Stop要求を最優先し、Pause中も含めたRuntimeのシーン変更予約をEditへ持ち込まない。
 	if (pendingEditorState == EditorState::Edit && playSceneSnapshot)
 	{
+		PrefabManager::GetInstance().ClearRequests();
 		ExitPlayMode();
 		hasPendingSceneChange = false;
 		pendingEditorState.reset();
@@ -132,8 +135,10 @@ void SceneManager::ApplyPendingChanges()
 		}
 	}
 
-	if (pendingEditorState == EditorState::Play)
-	{
+    // 同FrameのPrefab操作を先に確定し、Apply成功後または失敗時のOverride保持状態をSnapshotへ記録する。
+    PrefabManager::GetInstance().ProcessRequests(currentSceneObj.get());
+    if (pendingEditorState == EditorState::Play)
+    {
 		if (IsPaused())
 		{
 			// 再開ではSnapshotも開始済みComponentも触らず、音声の再開成功後に時間を進める。
@@ -223,7 +228,7 @@ bool SceneManager::ApplySceneChange()
  */
 void SceneManager::SavePlaySnapshot()
 {
-	playSceneSnapshot = currentSceneObj->SerializeScene();
+	playSceneSnapshot = currentSceneObj->SerializePlaySnapshot();
 	playStartScene = currentScene;
 }
 

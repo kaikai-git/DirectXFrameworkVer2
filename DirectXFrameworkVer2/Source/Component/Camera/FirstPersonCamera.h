@@ -16,6 +16,7 @@ public:
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
+	bool ValidateProperties(const nlohmann::json& values, std::string& error) const override;
 	float GetLookSpeed()const { return lookSpeed; }
 	void RequestDeathCamera();
 private:

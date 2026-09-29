@@ -13,7 +13,7 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 
 	//todo プロパティの恩恵を受けれていないため、ゲッターセッターを引数として渡せる用にした方がいい？
 	RegisterCustomProperty(
-		PropertyFlags::Debug,
+		"Parent", PropertyType::Custom, PropertyFlags::Debug,
 		[this]
 		{
 			const std::string currentParentName = parent ? parent->GetOwner()->GetName() : "None";
@@ -34,7 +34,9 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 
 					Transform* candidate = object->GetComponent<Transform>();
 					// 自分の子孫を親にすると循環するため、候補から除外する。
-					if (!candidate || SearchParent(candidate))
+                    // Edit中は通常ObjectからもPrefabへ子を追加できないよう、接続中の親候補を除外する。
+					if (!candidate || SearchParent(candidate) ||
+                        (SceneManager::GetInstance().IsEditMode() && object->IsPrefabInstance()))
 					{
 						continue;
 					}
@@ -61,7 +63,7 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 		0.1f);
 
 	RegisterCustomProperty(
-		PropertyFlags::Default,
+		"Rotation", PropertyType::Quaternion, PropertyFlags::Default,
 		[this]
 		{
 			// InspectorにはEuler角を見せ、変更時は回転SetterでQuaternionと表示値を同期する。
@@ -69,6 +71,7 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 			if (ImGui::DragFloat3("Rotation", &editedRotation.x, 0.1f))
 			{
 				SetLocalRotation(editedRotation);
+				GetProperties().NotifyUserEdited("Rotation");
 			}
 			ImGui::Separator();
 		},
@@ -111,12 +114,12 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 		"",
 		parentUUID,
 		PropertyFlags::Serialize);
+	GetProperties().SetPolicy("ParentUUID", PrefabOverridePolicy::NotOverrideable);
 }
 
 
 void Transform::StartRuntime()
 {
-	ResolveParent();
 }
 
 void Transform::UpdateRuntime(float deltaTime)
@@ -125,11 +128,10 @@ void Transform::UpdateRuntime(float deltaTime)
 }
 
 /**
- * @brief 全GameObjectの配置後、保存済みUUIDから親子関係を一度だけ復元する
+ * @brief Hierarchyは構築段階で復元済みのため、開始時に再解決しない
  */
 void Transform::StartEditor()
 {
-	ResolveParent();
 }
 
 /**
@@ -347,9 +349,13 @@ void Transform::SetParent(Transform* _parent, bool worldPositionStays)
 	{
 		parent = nullptr;
 		parentUUID = NONE_PARENT_ID;
-		DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
-		// 分解で得たQuaternionをSetterへ渡し、Inspector表示用Euler角も同時に更新する。
-		SetLocalRotation(localRotation);
+        // 構築・破棄でローカル維持を指定した場合は、親解除時にも値を再分解して変更しない。
+        if (worldPositionStays)
+        {
+            DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
+            // 分解で得たQuaternionをSetterへ渡し、Inspector表示用Euler角も同時に更新する。
+            SetLocalRotation(localRotation);
+        }
 		return;
 	}
 
@@ -503,7 +509,9 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 void Transform::ResolveParent()
 {
 	if (parentUUID == NONE_PARENT_ID)return;
-	GameObject* parentObj = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(parentUUID);
+	Scene* scene = mOwner->GetScene();
+    if (!scene) return;
+    GameObject* parentObj = scene->FindGameObjectByUUID(parentUUID);
 
 	if (!parentObj)return;
 

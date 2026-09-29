@@ -16,6 +16,8 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("CloseAngle", "CloseAngle", mCloseDegree, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("OpenDuration", "Open Duration", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("CameraTransitionDuration", "Camera Transition Duration", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
+    RegisterGameObjectProperty("LockerCamTObj", "Locker Camera Object", mLockerCamTObj);
+    RegisterGameObjectProperty("PlayerCamObj", "Player Camera Object", mFirstPersonCamObj, PropertyFlags::Debug | PropertyFlags::ReadOnly, ReferenceUsage::RuntimeOnly);
 
 }
 
@@ -55,6 +57,22 @@ void LockerBehaviour::StartRuntime()
 		//プレイヤーカメラ
 		{
 			GameObject* firstPersonCameraObject = mFirstPersonCamObj.Get();
+            // 全Instance共通のPlayer役割はComponent自身が解決し、PrefabへScene固有UUIDを保存しない。
+            if (!firstPersonCameraObject && mOwner->GetScene())
+            {
+                for (auto* candidate : mOwner->GetScene()->GetAllGameObjects())
+                {
+                    if (!candidate->GetComponent<FirstPersonCamera>()) continue;
+                    GameObject* ancestor = candidate;
+                    while (ancestor && ancestor->GetTag() != Tag::PLAYER) ancestor = ancestor->GetParent();
+                    if (ancestor || candidate->GetTag() == Tag::CAMERA)
+                    {
+                        firstPersonCameraObject = candidate;
+                        mFirstPersonCamObj.Set(candidate);
+                        break;
+                    }
+                }
+            }
 			if (!firstPersonCameraObject)
 			{
 				std::cerr << "LockerBehaviour: mFirstPersonCamObj reference could not be resolved. UUID: "
@@ -332,15 +350,16 @@ void LockerBehaviour::SetPlayerControlEnabled(bool enabled)
 void LockerBehaviour::DebugComponent()
 {
 	Component::DebugComponent();
-	mFirstPersonCamObj.DebugGUI("Player Camera Object");
-	mLockerCamTObj.DebugGUI("Locker Camera Object");
 
-	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f) &&
-		(mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE))
-	{
-		mCurrentDegree = mCloseDegree;
-		mTargetAngle = mCloseDegree;
-	}
+    if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
+    {
+        GetProperties().NotifyUserEdited("CloseAngle");
+        if (mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE)
+        {
+            mCurrentDegree = mCloseDegree;
+            mTargetAngle = mCloseDegree;
+        }
+    }
 
 	const char* stateName = "Closed Outside";
 	switch (mLockerState)
@@ -377,6 +396,6 @@ nlohmann::json LockerBehaviour::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
 	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
-	compJson["PlayerCamObj"] = mFirstPersonCamObj.GetUUID();
+
 	return compJson;
 }

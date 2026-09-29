@@ -1,6 +1,7 @@
 ﻿#include "Component.h"
 #include "GameObject.h"
 #include <imgui.h>
+#include "Prefab/PrefabManager.h"
 
 /**
  * @brief 所有者の空間区分に応じたTransform参照を保持する
@@ -14,6 +15,23 @@ Component::Component(GameObject* owner, const int& updateOrder)
 	mUpdateOrder = updateOrder;
 	mTransform = mOwner->GetTransform();
 	mRectTransform = mOwner->GetRectTransform();
+    // 値差分や通常Setterを監視せず、GUIの明示操作だけを派生更新とPrefab記録へ接続する。
+	mProperties.SetEditorCallbacks(
+		[this](const std::string& key)
+		{
+			const auto source = SceneManager::GetInstance().IsEditMode() ? PropertyUpdateSource::UserEdit : PropertyUpdateSource::Runtime;
+            OnPropertiesApplied({ key }, source);
+			PrefabManager::GetInstance().NotifyUserEdited(*this, key);
+		},
+		[this](const std::string& key) { return PrefabManager::GetInstance().CanEditProperty(*this, key); },
+		[this](const std::string& key) { return PrefabManager::GetInstance().HasOverride(*this, key); });
+}
+
+void Component::InvokeAwake()
+{
+	if (mAwakened) return;
+	mAwakened = true;
+	Awake();
 }
 
 Component::~Component()

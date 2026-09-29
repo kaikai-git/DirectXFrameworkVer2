@@ -9,6 +9,7 @@
 #include <array>
 #include <chrono>
 #include <vector>
+#include <string>
 #include "Transform.h"
 
 using Microsoft::WRL::ComPtr;
@@ -40,13 +41,22 @@ public:
 
     void ShowSceneObjList(const	std::vector<GameObject*>m_Objects);
     void ShowCurrentSceneName();
-	void ClearSelection() { selectedObject = nullptr; }
+	void ClearSelection() { selectedObject = nullptr; mSelectedPrefabRecord.clear(); }
 	void ClearSelectionIfMatches(const GameObject* object) { if (selectedObject == object) selectedObject = nullptr; }
     void GenerateGameObject();
 
     void AddComponentOnGUI(GameObject* gameObject );
 
     void DebugDrawRay();
+    enum class TransformGizmoOperation { Translate, Rotate, Scale };
+    /**
+     * @brief Gizmoのワールド変換を親のローカル空間へ戻し、操作した項目だけを確定する
+     * @param transform 対象Transform
+     * @param worldMatrix 操作後のワールド行列
+     * @param operation 操作の種類
+     * @return 変換と書き込みに成功した場合はtrue
+     */
+    bool ApplyTransformGizmo(Transform& transform, const DirectX::SimpleMath::Matrix& worldMatrix, TransformGizmoOperation operation);
     void DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix);
 
     // CPU負荷計測
@@ -65,6 +75,7 @@ private:
     bool isInitialized;
     HWND activeWindow = nullptr;
 
+    std::string mSelectedPrefabRecord;
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector();

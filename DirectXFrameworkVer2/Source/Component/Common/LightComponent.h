@@ -35,7 +35,9 @@ public:
 	void UpdateEditor(float deltaTime) override;
 	void DebugComponent()override;
 	void DrawDebug(Renderer* renderer)override;
-	void LoadComponent(const nlohmann::json& compJson)override;       
+	bool ValidateProperties(const nlohmann::json& values, std::string& error) const override;
+    void OnPropertiesApplied(const std::vector<std::string>& changedKeys, PropertyUpdateSource source) override;
+    void LoadComponent(const nlohmann::json& compJson)override;
 	const LightData& GetLightData() const
 	{
 		return lightData;

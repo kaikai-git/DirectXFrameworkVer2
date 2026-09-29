@@ -156,8 +156,12 @@ nlohmann::json SpriteRenderer::SaveComponent()
 	return compJson;
 }
 
+/**
+ * @brief V1で更新対象外の画像設定はPrefabのEdit中に変更させない
+ */
 void SpriteRenderer::DebugComponent()
 {
+    ImGui::BeginDisabled(mOwner->IsPrefabInstance() && SceneManager::GetInstance().IsEditMode());
 	//プルダウンで差し替え先の画像を選択出来るように
 	std::string selectedSpriteKey = currentSpriteKey;
 	if (AssetSelectorGUI::Draw(
@@ -167,4 +171,5 @@ void SpriteRenderer::DebugComponent()
 	{
 		SetSprite(selectedSpriteKey);
 	}
+    ImGui::EndDisabled();
 }
