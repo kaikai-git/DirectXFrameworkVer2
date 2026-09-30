@@ -125,12 +125,10 @@ public:
          // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
          if (isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
          {
-             compPtr->Awake();   // 自己初期化
              compPtr->StartRuntime();   // 他コンポーネントとの連携
          }
          else if (isEditorStarted && SceneManager::GetInstance().IsEditMode())
          {
-             compPtr->Awake();
              compPtr->StartEditor();
          }
 
@@ -184,9 +182,6 @@ public:
     void SetActive(bool _isActive) { mSelfActive = _isActive; }
     std::string GetName()const { return gameObjName; }
 
-
-    void Awake();               //自分自身の準備
-    void AwakeComponents();
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
     void StartRuntime();

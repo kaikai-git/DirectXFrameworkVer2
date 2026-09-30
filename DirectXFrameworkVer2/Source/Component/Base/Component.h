@@ -120,7 +120,6 @@ public:
 	virtual const char* GetTypeName() const = 0;
 
 	virtual ~Component();
-	virtual void Awake();
 	/** @brief Runtimeセッションの開始時、またはセッション中の追加時に初期化する */
 	virtual void StartRuntime();
 	/**

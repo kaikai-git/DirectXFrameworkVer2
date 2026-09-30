@@ -97,22 +97,6 @@ bool GameObject::GetActive() const
 }
 
 
-void GameObject::Awake()
-{
-	//if (!GetActive())return;
-	AwakeComponents();
-}
-
-
-void GameObject::AwakeComponents()
-{
-
-	for (auto& comp : components)
-	{
-		comp->Awake();
-	}
-}
-
 /**
  * @brief Play用の開始処理を既存Componentへ一度ずつ実行する
  * 開始中に追加されたComponentはAddComponentが起動するため、走査対象を先に固定する。

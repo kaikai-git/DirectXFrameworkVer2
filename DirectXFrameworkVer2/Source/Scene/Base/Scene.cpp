@@ -33,7 +33,6 @@ Scene::~Scene()
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
-	instantiateGameObj->Awake();
 	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
 }
 
