@@ -68,6 +68,13 @@ private:
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector();
+    void ShowPrefabInspector();
+    void SaveSelectedPrefab();
+    std::vector<std::string> prefabNames;
+    std::string prefabSelectionUuid;
+    std::string prefabMessage;
+    char prefabNameBuffer[256]{};
+    int prefabAction = 0;
     void ShowPerformanceWindow();
     void DrawObjectTree(GameObject* obj); // 再帰関数
 

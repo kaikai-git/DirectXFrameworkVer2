@@ -16,6 +16,10 @@
 #include "Renderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
+#include "Prefab/PrefabUtility.h"
+#include "Prefab/PrefabInstance.h"
+
+#pragma execution_character_set("utf-8")
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -43,6 +47,15 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;     // ImGuiウィンドウをゲームウィンドウの外へ分離可能にする
     io.ConfigDpiScaleFonts = true;      //モニターのDPIに合わせて、ImGuiの文字サイズを自動調整します。
     io.ConfigDpiScaleViewports = true;  //モニターのDPIに合わせて、分離されたImGuiウィンドウの大きさや位置を調整する
+
+    // プレハブの確認文と失敗理由を日本語で読めるよう、Windowsの日本語フォントを使う。
+    char windowsDirectory[MAX_PATH]{};
+    GetWindowsDirectoryA(windowsDirectory, MAX_PATH);
+    const std::string fontPath = std::string(windowsDirectory) + "/Fonts/meiryo.ttc";
+    if (GetFileAttributesA(fontPath.c_str()) != INVALID_FILE_ATTRIBUTES)
+    {
+        io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 16.0f);
+    }
 
     ImGui::StyleColorsDark();
 
@@ -326,10 +339,10 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
     
 }
 
-/// <summary>
-/// ヒエラルキーの表示
-/// </summary>
-/// <param name="objects"></param>
+/**
+ * @brief ヒエラルキーと、Edit中だけ使用できるプレハブ生成操作を表示する
+ * @param objects 表示するシーンのオブジェクト一覧
+ */
 void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 {
     // ImGui ウィンドウ
@@ -357,6 +370,34 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
+
+    ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
+    if (ImGui::CollapsingHeader("Prefabs"))
+    {
+        // ファイル走査によるフレーム負荷を避け、明示的な更新と保存成功時だけ一覧を取り直す。
+        if (ImGui::Button("Refresh"))
+        {
+            prefabNames = PrefabUtility::GetPrefabNames();
+        }
+        for (const std::string& name : prefabNames)
+        {
+            ImGui::PushID(name.c_str());
+            ImGui::Text("%s", name.c_str());
+            ImGui::SameLine();
+            if (ImGui::Button("Instantiate"))
+            {
+                GameObject* root = PrefabUtility::InstantiatePrefab(name);
+                if (root)
+                {
+                    selectedObject = root;
+                }
+                prefabMessage = root ? "生成しました" : "生成に失敗しました（ファイル・コンソールを確認）";
+            }
+            ImGui::PopID();
+        }
+        ImGui::Text("%s", prefabMessage.c_str());
+    }
+    ImGui::EndDisabled();
 
     ImGui::End();
 }
@@ -399,9 +440,7 @@ void Debugger::DrawObjectTree(GameObject* obj)
 }
 
 
-/// <summary>
-/// インスペクターを表示
-/// </summary>
+/** @brief 選択中のオブジェクトの設定と、所属するプレハブの保存・更新操作を表示する */
 void Debugger::ShowInspector()
 {
     ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
@@ -415,6 +454,7 @@ void Debugger::ShowInspector()
 
     if (selectedObject == nullptr)
     {
+        prefabSelectionUuid.clear();
         ImGui::Text("No object selected");
         ImGui::End();
         return;
@@ -502,7 +542,149 @@ void Debugger::ShowInspector()
         }
     }
 
+    ShowPrefabInspector();
     ImGui::End();
+}
+
+/** @brief 保存失敗の理由を表示し、成功時だけプレハブ一覧を更新する */
+void Debugger::SaveSelectedPrefab()
+{
+    const std::string name = prefabNameBuffer;
+    if (name.empty() || name.find_first_not_of(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
+    {
+        prefabMessage = "名前が不正です（半角英数字・_・- のみ）";
+    }
+    else if (PrefabUtility::BuildPrefabJson(selectedObject).is_null())
+    {
+        prefabMessage = "入れ子プレハブは保存できません";
+    }
+    else if (!PrefabUtility::SavePrefab(selectedObject, name))
+    {
+        prefabMessage = "書き込みに失敗しました";
+    }
+    else
+    {
+        prefabMessage = "保存しました: " + name;
+        prefabNames = PrefabUtility::GetPrefabNames();
+    }
+}
+
+/** @brief 子からルートへの案内と、確認を伴うプレハブ保存・更新をEdit中に提供する */
+void Debugger::ShowPrefabInspector()
+{
+    const std::string uuid = selectedObject->GetUUID();
+    PrefabInstance* instance = selectedObject->GetComponent<PrefabInstance>();
+    const std::string name = instance ? instance->GetPrefabName() : selectedObject->GetName();
+    if (prefabSelectionUuid != uuid)
+    {
+        prefabSelectionUuid = uuid;
+        strncpy_s(prefabNameBuffer, name.c_str(), _TRUNCATE);
+    }
+    ImGui::Separator();
+    ImGui::PushID(uuid.c_str());
+    const bool isEdit = SceneManager::GetInstance().IsEditMode();
+    ImGui::BeginDisabled(!isEdit);
+    GameObject* root = PrefabUtility::FindInstanceRoot(selectedObject);
+    if (root && root != selectedObject)
+    {
+        ImGui::Text("プレハブ %s のインスタンスの一部です",
+            root->GetComponent<PrefabInstance>()->GetPrefabName().c_str());
+        if (ImGui::Button("Select Prefab Root"))
+        {
+            selectedObject = root;
+        }
+    }
+    else
+    {
+        ImGui::InputText("Prefab Name", prefabNameBuffer, sizeof(prefabNameBuffer));
+        ImGui::Text("半角英数字・_・- のみ");
+        if (ImGui::Button("Save as Prefab"))
+        {
+            // 外部で追加されたファイルも上書き確認できるよう、保存操作時だけ存在を再確認する。
+            const auto currentNames = PrefabUtility::GetPrefabNames();
+            if (std::find(currentNames.begin(), currentNames.end(), prefabNameBuffer) != currentNames.end())
+            {
+                prefabAction = 1;
+                ImGui::OpenPopup("Confirm Prefab");
+            }
+            else
+            {
+                SaveSelectedPrefab();
+            }
+        }
+        if (instance)
+        {
+            ImGui::Text("Prefab: %s", name.c_str());
+            if (ImGui::Button("Revert This Instance"))
+            {
+                prefabAction = 2;
+                ImGui::OpenPopup("Confirm Prefab");
+            }
+            const size_t count = PrefabUtility::FindInstances(name).size();
+            const std::string label = "Update All Instances In Scene (" + std::to_string(count) + ")";
+            if (ImGui::Button(label.c_str()))
+            {
+                prefabAction = 3;
+                ImGui::OpenPopup("Confirm Prefab");
+            }
+        }
+    }
+    ImGui::EndDisabled();
+    if (ImGui::BeginPopupModal("Confirm Prefab", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        const char* messages[] = { "",
+            "上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。",
+            "このインスタンスで変えた値はプレハブの値に戻ります。",
+            "各インスタンスで個別に変えた値はプレハブの値に戻ります。" };
+        ImGui::Text("%s", messages[prefabAction]);
+        ImGui::BeginDisabled(!isEdit);
+        if (ImGui::Button("Confirm") && isEdit)
+        {
+            if (prefabAction == 1)
+            {
+                SaveSelectedPrefab();
+            }
+            else if (prefabAction == 2)
+            {
+                GameObject* replacement = PrefabUtility::UpdateInstance(selectedObject);
+                if (replacement)
+                {
+                    // 更新で旧オブジェクトは破棄されるため、新しく生成されたルートを選び直す。
+                    selectedObject = replacement;
+                }
+                prefabMessage = replacement ? "プレハブの値に戻しました" : "更新に失敗しました（詳細はコンソール）";
+            }
+            else if (prefabAction == 3)
+            {
+                const size_t count = PrefabUtility::FindInstances(name).size();
+                const auto updated = PrefabUtility::UpdateAllInstances(name);
+                // 一括更新でも以前のポインターは使えないため、維持されるUUIDで選択対象を復元する。
+                for (GameObject* replacement : updated)
+                {
+                    if (replacement->GetUUID() == uuid)
+                    {
+                        selectedObject = replacement;
+                    }
+                }
+                prefabMessage = std::to_string(count) + " 個中 " + std::to_string(updated.size()) + " 個を更新しました";
+                if (updated.size() != count)
+                {
+                    prefabMessage += "（詳細はコンソール）";
+                }
+            }
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel"))
+        {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+    ImGui::Text("%s", prefabMessage.c_str());
+    ImGui::PopID();
 }
 
 

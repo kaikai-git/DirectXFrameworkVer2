@@ -84,7 +84,7 @@ int main()
         Require(probe->updateCount == 1 && probe->elapsed == 0.25f, "Runtime advances");
         probe->value = 99;
 
-        sound.PlayBGM(BGM_LABEL::TITLE);
+        sound.PlayBGM(BGM_LABEL::TITLE_A);
         sound.PlaySE(SE_LABEL::WALK, 1.0f, original);
         Require(sound.IsSEPlaying(SE_LABEL::WALK, original), "Runtime SE created");
         InputAction::SetEnabled(true);
