@@ -67,8 +67,6 @@ public:
 	void UpdateRuntime(float deltaTime) override;
 	void ApplyRotation(float deltaTime);
 	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 	void OnInteracted()override;
 	void OnInteracted(GameObject* interactor) override;
 	void SetLockerCameraObject(GameObject* gameObject) { mLockerCamTObj.Set(gameObject); }

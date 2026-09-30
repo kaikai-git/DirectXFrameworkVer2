@@ -17,7 +17,7 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("CloseAngle", "CloseAngle", mCloseDegree, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("OpenDuration", "Open Duration", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("CameraTransitionDuration", "Camera Transition Duration", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
-    RegisterGameObjectProperty("LockerCamTObj", "Locker Camera Object", mLockerCamTObj);
+	RegisterGameObjectProperty("LockerCamTObj", "Locker Camera Object", mLockerCamTObj);
 
 }
 
@@ -366,14 +366,14 @@ void LockerBehaviour::DebugComponent()
 {
 	Component::DebugComponent();
 
-    if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
-    {
-        if (mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE)
-        {
-            mCurrentDegree = mCloseDegree;
-            mTargetAngle = mCloseDegree;
-        }
-    }
+	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
+	{
+		if (mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE)
+		{
+			mCurrentDegree = mCloseDegree;
+			mTargetAngle = mCloseDegree;
+		}
+	}
 
 	const char* stateName = "Closed Outside";
 	switch (mLockerState)
@@ -397,18 +397,4 @@ void LockerBehaviour::DebugComponent()
 		OnInteracted();
 	}
 	ImGui::EndDisabled();
-}
-
-void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
-{
-	Component::LoadComponent(compJson);
-	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
-}
-
-nlohmann::json LockerBehaviour::SaveComponent()
-{
-	auto compJson = Component::SaveComponent();
-	compJson["LockerCamTObj"] = mLockerCamTObj.GetUUID();
-
-	return compJson;
 }
