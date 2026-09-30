@@ -7,11 +7,7 @@
 #include "UI/RectTransform.h"
 
 
-/// <summary>
-/// GameObjectに一意のIDを生成する
-/// </summary>
-/// <returns></returns>
-static std::string GenerateUUID()
+std::string GameObject::GenerateUUID()
 {
 	std::random_device rd;
 	std::mt19937 gen(rd());

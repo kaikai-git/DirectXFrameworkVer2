@@ -358,32 +358,38 @@ void Scene::LoadSceneFromJson(const nlohmann::json& sceneJson)
 	{
 		for (const auto& objData : sceneJson["Objects"]) 
 		{
-			std::string name = objData.value("Name", "NewObject");
-
-			//Spaceを持たない既存データはUIレイヤーから判定する。
-			int defaultSpace = static_cast<int>(GameObjectSpace::World);
-
-			//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GAME_OBJECTを使用
-			const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
-
-			//れいやーがUIの場合はSpaceをUIに設定
-			if (savedLayer == static_cast<int>(Layer::UI))
-			{
-				defaultSpace = static_cast<int>(GameObjectSpace::UI);
-			}
-
-			const int savedSpace = objData.value("Space", defaultSpace);
-			GameObjectSpace space = GameObjectSpace::World;
-			if (savedSpace == static_cast<int>(GameObjectSpace::UI))
-			{
-				space = GameObjectSpace::UI;
-			}
-
-			GameObject* newObj = GameObject::Instantiate(name, space);
-
-			newObj->LoadGameObject(objData);
+			LoadGameObjectFromJson(objData);
 		}
 	}
+}
+
+GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
+{
+	std::string name = objData.value("Name", "NewObject");
+
+	//Spaceを持たない既存データはUIレイヤーから判定する。
+	int defaultSpace = static_cast<int>(GameObjectSpace::World);
+
+	//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GAME_OBJECTを使用
+	const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
+
+	//れいやーがUIの場合はSpaceをUIに設定
+	if (savedLayer == static_cast<int>(Layer::UI))
+	{
+		defaultSpace = static_cast<int>(GameObjectSpace::UI);
+	}
+
+	const int savedSpace = objData.value("Space", defaultSpace);
+	GameObjectSpace space = GameObjectSpace::World;
+	if (savedSpace == static_cast<int>(GameObjectSpace::UI))
+	{
+		space = GameObjectSpace::UI;
+	}
+
+	GameObject* newObj = GameObject::Instantiate(name, space);
+
+	newObj->LoadGameObject(objData);
+	return newObj;
 }
 
 /**

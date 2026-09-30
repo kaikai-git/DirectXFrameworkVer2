@@ -35,6 +35,11 @@ protected:
     std::string gameObjName = "DefaultName";
 public:
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
+	/**
+	 * @brief 新しいGameObjectに割り当てる一意のUUIDを生成する
+	 * @return 生成したUUID
+	 */
+	static std::string GenerateUUID();
 
     GameObjectSpace GetSpace() const
     {

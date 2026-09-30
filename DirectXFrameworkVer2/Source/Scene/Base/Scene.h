@@ -86,6 +86,12 @@ public:
 	 * @param sceneJson シーンデータ
 	 */
 	void LoadSceneFromJson(const nlohmann::json& sceneJson);
+	/**
+	 * @brief シーンとプレハブで共通の形式からGameObjectを生成し、シーンへ追加する
+	 * @param objData 1個のGameObjectの保存データ
+	 * @return 追加したGameObject
+	 */
+	GameObject* LoadGameObjectFromJson(const nlohmann::json& objData);
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
 	std::vector<CameraComponent*> GetSceneCameraComponents() { return  camComps; }

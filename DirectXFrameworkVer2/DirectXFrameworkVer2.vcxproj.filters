@@ -16,6 +16,9 @@
     <Filter Include="Scene">
       <UniqueIdentifier>{294b8eff-4068-41c6-8bfe-8f1f692aac9a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Prefab">
+      <UniqueIdentifier>{b4b04ef8-d781-4148-8e89-63fe210b930c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="System\Render">
       <UniqueIdentifier>{e846d3ef-996e-4dda-a5aa-0863c31dab8a}</UniqueIdentifier>
     </Filter>
@@ -240,6 +243,9 @@
     </ClCompile>
     <ClCompile Include="Source\Scene\Base\Scene.cpp">
       <Filter>Scene\Base</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Prefab\PrefabUtility.cpp">
+      <Filter>Prefab</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\ImGui\imgui.cpp">
       <Filter>ThirdParty\ImGui</Filter>
@@ -656,6 +662,9 @@
     </ClInclude>
     <ClInclude Include="Source\Scene\Base\Scene.h">
       <Filter>Scene\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Prefab\PrefabUtility.h">
+      <Filter>Prefab</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\ImGui\imconfig.h">
       <Filter>ThirdParty\ImGui</Filter>
