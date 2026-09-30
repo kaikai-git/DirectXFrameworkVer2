@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "FirstPersonCamera.h"
 #include "Player/PlayerMover.h"
+#include "SceneManager.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -17,12 +18,19 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("OpenDuration", "Open Duration", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("CameraTransitionDuration", "Camera Transition Duration", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
     RegisterGameObjectProperty("LockerCamTObj", "Locker Camera Object", mLockerCamTObj);
-    RegisterGameObjectProperty("PlayerCamObj", "Player Camera Object", mFirstPersonCamObj, PropertyFlags::Debug | PropertyFlags::ReadOnly, ReferenceUsage::RuntimeOnly);
 
 }
 
+/**
+ * @brief ロッカー側のカメラ位置と扉角度を初期化し、プレイヤー参照は調査時に取得する
+ */
 void LockerBehaviour::StartRuntime()
 {
+	mFirstPersonCamT = nullptr;
+	mFirstPersonCamComp = nullptr;
+	mPlayerMover = nullptr;
+	mLockerCameraTransform = nullptr;
+
 	if (!mTransform)
 	{
 		return;
@@ -35,72 +43,19 @@ void LockerBehaviour::StartRuntime()
 
 	ApplyRotation(0.0f);
 
-	//カメラ回転に必要な初期化
+	//ロッカー内の目標位置は入室前に必要なので、プレイヤーの調査を待たずに解決する。
+	GameObject* lockerCameraObject = mLockerCamTObj.Get();
+	if (!lockerCameraObject)
 	{
-		//ロッカーカメラ座標：保存済みUUIDがない場合は処理返す
-		GameObject* lockerCameraObject = mLockerCamTObj.Get();
-		if (!lockerCameraObject)
-		{
-			std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
-				<< mLockerCamTObj.GetUUID() << std::endl;
-			return;
-		}
+		std::cerr << "LockerBehaviour: LockerCameraPos reference could not be resolved. UUID: "
+			<< mLockerCamTObj.GetUUID() << std::endl;
+		return;
+	}
 
-		mLockerCameraTransform = lockerCameraObject->GetComponent<Transform>();
-		if (!mLockerCameraTransform)
-		{
-			std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
-			return;
-		}
-
-
-		//プレイヤーカメラ
-		{
-			GameObject* firstPersonCameraObject = mFirstPersonCamObj.Get();
-            // 全Instance共通のPlayer役割はComponent自身が解決し、PrefabへScene固有UUIDを保存しない。
-            if (!firstPersonCameraObject && mOwner->GetScene())
-            {
-                for (auto* candidate : mOwner->GetScene()->GetAllGameObjects())
-                {
-                    if (!candidate->GetComponent<FirstPersonCamera>()) continue;
-                    GameObject* ancestor = candidate;
-                    while (ancestor && ancestor->GetTag() != Tag::PLAYER) ancestor = ancestor->GetParent();
-                    if (ancestor || candidate->GetTag() == Tag::CAMERA)
-                    {
-                        firstPersonCameraObject = candidate;
-                        mFirstPersonCamObj.Set(candidate);
-                        break;
-                    }
-                }
-            }
-			if (!firstPersonCameraObject)
-			{
-				std::cerr << "LockerBehaviour: mFirstPersonCamObj reference could not be resolved. UUID: "
-					<< mFirstPersonCamObj.GetUUID() << std::endl;
-				return;
-			}
-
-			//Transform取得
-			mFirstPersonCamT = firstPersonCameraObject->GetComponent<Transform>();
-			if (!mFirstPersonCamT)
-			{
-				std::cerr << "LockerBehaviour:mFirstPersonCamObj Transform is null." << std::endl;
-				return;
-			}
-			
-			//一人称カメラコンポーネント取得
-			mFirstPersonCamComp = firstPersonCameraObject->GetComponent<FirstPersonCamera>();
-			if (!mFirstPersonCamComp)
-			{
-				std::cerr << "LockerBehaviour:mFirstPersonCamComp FirstPersonCamera is null." << std::endl;
-				return;
-			}
-
-			Transform* playerTransform = mFirstPersonCamT->GetParent();
-			mPlayerMover = playerTransform && playerTransform->GetOwner()
-				? playerTransform->GetOwner()->GetComponent<PlayerMover>()
-				: nullptr;
-		}
+	mLockerCameraTransform = lockerCameraObject->GetComponent<Transform>();
+	if (!mLockerCameraTransform)
+	{
+		std::cerr << "LockerBehaviour: LockerCameraPos GameObject is null." << std::endl;
 	}
 }
 
@@ -151,12 +106,71 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 }
 
 /**
- * @brief 目標角度を設定
- *
+ * @brief デバッグ操作では取得済みのプレイヤーを使い、未取得ならシーンから探して調査処理へ渡す
  */
 void LockerBehaviour::OnInteracted()
 {
-	//遷移中の操作は受け付けない
+	GameObject* player = mPlayerMover ? mPlayerMover->GetOwner() : nullptr;
+	if (!player)
+	{
+		//既存の引数なし操作では、ItemComponentと同様にシーン内のプレイヤーを使用者として扱う。
+		if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
+		{
+			player = scene->FindGameObject("Player");
+		}
+	}
+	OnInteracted(player);
+}
+
+/**
+ * @brief 調査したプレイヤーの移動とカメラを取得し、ロッカーの入退出を開始する
+ * @param interactor 調査したプレイヤーのGameObject
+ */
+void LockerBehaviour::OnInteracted(GameObject* interactor)
+{
+	//入室中はカメラと操作の復元先を変えないため、別の調査者が来ても取得済みの参照を保持する。
+	if (mLockerState == LockerState::CLOSED_OUTSIDE)
+	{
+		if (!interactor)
+		{
+			std::cerr << "LockerBehaviour: Player could not be found." << std::endl;
+			return;
+		}
+
+		PlayerMover* playerMover = interactor->GetComponent<PlayerMover>();
+		if (!playerMover)
+		{
+			std::cerr << "LockerBehaviour: PlayerMover could not be found." << std::endl;
+			return;
+		}
+
+		Transform* cameraTransform = nullptr;
+		FirstPersonCamera* cameraComponent = nullptr;
+		//調査者の子だけを見ることで、別プレイヤーのカメラを誤って操作しない。
+		for (GameObject* child : interactor->GetChildren())
+		{
+			FirstPersonCamera* candidate = child->GetComponent<FirstPersonCamera>();
+			if (candidate)
+			{
+				cameraTransform = child->GetComponent<Transform>();
+				cameraComponent = candidate;
+				break;
+			}
+		}
+
+		if (!cameraComponent || !cameraTransform)
+		{
+			std::cerr << "LockerBehaviour: Player camera or Transform could not be found." << std::endl;
+			return;
+		}
+
+		//必要な参照がそろった場合だけ更新し、失敗時は入室状態へ進めない。
+		mPlayerMover = playerMover;
+		mFirstPersonCamT = cameraTransform;
+		mFirstPersonCamComp = cameraComponent;
+	}
+
+	//扉やカメラの遷移中は開始可能な状態ではないため、重複した操作を受け付けない。
 	if (mLockerState == LockerState::CLOSED_OUTSIDE)
 	{
 		if (!mTransform || !mFirstPersonCamT || !mFirstPersonCamComp || !mLockerCameraTransform)
@@ -167,6 +181,7 @@ void LockerBehaviour::OnInteracted()
 
 		SetPlayerControlEnabled(false);
 
+		//退出時に元の視点へ戻せるよう、入室前のカメラ姿勢をワールド座標で保持する。
 		DirectX::SimpleMath::Vector3 outsideScale;
 		DirectX::SimpleMath::Matrix outsideWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
 		outsideWorldMatrix.Decompose(outsideScale, mOutsideCameraRotation, mOutsideCameraPosition);
@@ -389,7 +404,6 @@ void LockerBehaviour::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
 	mLockerCamTObj.SetUUID(compJson.value("LockerCamTObj", ""));
-	mFirstPersonCamObj.SetUUID(compJson.value("PlayerCamObj", ""));
 }
 
 nlohmann::json LockerBehaviour::SaveComponent()

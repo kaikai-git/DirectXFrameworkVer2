@@ -38,7 +38,6 @@ private:
 	LockerState mLockerState = LockerState::CLOSED_OUTSIDE;		//現在のロッカーとプレイヤーの状態
 
 	//プレイヤーカメラ関係
-	GameObjectReference mFirstPersonCamObj;							//一人称カメラオブジェクトの参照
 	Transform* mFirstPersonCamT = nullptr;							//一人称カメラオブジェクトのトランスフォーム 移中に視点入力を停止する
 	FirstPersonCamera* mFirstPersonCamComp = nullptr;				//一人称カメラコンポーネント
 	PlayerMover* mPlayerMover = nullptr;								//ロッカー内で停止するプレイヤー移動コンポーネント
@@ -71,6 +70,7 @@ public:
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;
 	void OnInteracted()override;
+	void OnInteracted(GameObject* interactor) override;
 	void SetLockerCameraObject(GameObject* gameObject) { mLockerCamTObj.Set(gameObject); }
 	GameObject* GetLockerCameraObject() const { return mLockerCamTObj.Get(); }
 	void RequestTransitionCamera();
