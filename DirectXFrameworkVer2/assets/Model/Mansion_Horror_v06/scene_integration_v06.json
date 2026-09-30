@@ -1,0 +1,25 @@
+{
+  "source": "D:\\GitHub\\DirectXFrameworkVer2\\DirectXFrameworkVer2\\Json\\TestScene.json",
+  "source_sha256": "3aacb7bfa48917df69f87aeaa0a541c5f505296002f2fed4c80d79f1516878fe",
+  "new_scene": "D:\\GitHub\\DirectXFrameworkVer2\\DirectXFrameworkVer2\\Json\\TestScene_Mansion_v06.json",
+  "changes": [
+    {
+      "object": "NavTest",
+      "render": "mansion_render_v06"
+    },
+    {
+      "object": "StageCollider",
+      "collision": "mansion_collision_v06"
+    }
+  ],
+  "existing_scene_preserved": true,
+  "prototype_game_objects_kept_at_existing_positions": true,
+  "nav_world_transform": {
+    "scale": 10,
+    "translation": [
+      0,
+      -5,
+      1.2000000476837158
+    ]
+  }
+}

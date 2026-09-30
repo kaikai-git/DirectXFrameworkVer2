@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_v05_files_unchanged": 20,
+  "storeys": 1,
+  "outdoor_paths_remaining": 0,
+  "rooms": 18,
+  "doors_clear": 20,
+  "furniture_assemblies_connected": 51,
+  "distinct_table_chair_base_textures": 17,
+  "remaining_first_floor_ducts": 2,
+  "assimp_obj_files": 46,
+  "standing_tests": 22,
+  "crouching_tests": 24,
+  "significant_architecture_surface_overlaps": 0,
+  "triangles": {
+    "mansion_render_v06.obj": 23850,
+    "mansion_static_v06.obj": 23610,
+    "mansion_interior_v06.obj": 16787,
+    "mansion_exterior_v06.obj": 7063,
+    "mansion_collision_v06.obj": 8448,
+    "nav_input_v06.obj": 8448
+  },
+  "gameplay_manually_tested_in_engine": false
+}

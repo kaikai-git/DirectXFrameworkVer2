@@ -27,6 +27,7 @@ private:
 		{"BGM_TitleA", true},
 		{"BGM_TitleB", true},
 		{"BGM_TitleC", true},
+		{"BGM_Chace", true},
 	};
 
 	IXAudio2* m_pXAudio2 = NULL;

@@ -1,0 +1,22 @@
+{
+  "assimp_validation_v05.json": "5fe6ed9709aa5907797c52f05d96b3dc997ed48a85ca345ac812d2cd763ea2fd",
+  "collider_pairs_v05.json": "568b2779ffaa7411185081f1c2a339cb972ead4fbe935c82faf42500800faeb9",
+  "delivery_validation_v05.json": "ddc7fb31ce9ae7669317190713b4a9a39293cafdfd7679cefaf667c7a5beb49e",
+  "dimension_validation_v05.json": "6f26bb98791d532ea05438d90b9297a8d6d5a0e75c525b3a7415423e0db6b5c6",
+  "door_corner_repair_v05.json": "6cda88214b7ecac8f99674c39e0e1a6887c13fdb281d2d298fd63b014afc3075",
+  "floor_rebuild_v05.json": "8f7a3dba554f76ccfc5c4b0ee0a336cdacdaa284cb565087bce82d86f48a3219",
+  "geometry_validation_v05.json": "43bf9d61ae4eca01bab7c00e07fe9511b8063bbab23f19e84119f599d4d18fb0",
+  "mansion_collision_v05.obj": "224207debc1eaefbbb287bd438262560fadd99517678a27ba6e2a1155729fab3",
+  "mansion_exterior_v05.obj": "ea29612f5241acb5290b9c59e94bc4db391832efc865cf285161abb9ac82f701",
+  "mansion_horror_v05.blend": "aee26df6413a2a431fd79cb31034690f02527276ad981f004700a6201d9daf18",
+  "mansion_interior_v05.obj": "3b2ecb2b79a173cea90c0cf18c8feab941f9e351f870d381dfeee5347aae876d",
+  "mansion_render_v05.obj": "db87c7e22390f31d6a736c1016547b809f794b7adb393420d615a0df3aba9d11",
+  "mansion_static_v05.obj": "515636ab1fa1d81a7be071935f7c528dd9406706ac307e405bdbb9a7e7787d00",
+  "nav_input_v05.obj": "224207debc1eaefbbb287bd438262560fadd99517678a27ba6e2a1155729fab3",
+  "object_history_v05.json": "49570b77bba1b8230c02b59f0c7b6a770ac51129f44fbb9b5fb3246d2fde3f3e",
+  "scene_integration_v05.json": "70b23a133281df555a4f6a5a7eb6ccffbb921e611f448ad72a20e7abca2f90c3",
+  "source_hashes_v04.json": "fb9d72931e23016d7a92328fdf74b62b57cdb9b9650194d53627f79615613d69",
+  "stage_manifest_v05.json": "5524a0e8cf770736782d979665689914ba363e3e1da8ce6088f07fd1c7df075a",
+  "surface_audit_v05.json": "620bb0f4a6eda77a1715404e8b79ba12666cba0dbc6678ccf0070e94d6a2629a",
+  "surface_repairs_v05.json": "31a895d83d1cd1af5a6a41ef497db68223edbaa9834384b21764a976beccf59b"
+}

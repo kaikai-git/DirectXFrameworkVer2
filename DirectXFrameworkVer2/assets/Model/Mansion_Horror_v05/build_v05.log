@@ -1,0 +1,13 @@
+BlenderMCP: cannot start server in background mode (blender -b) - commands would never execute
+BlenderMCP: run Blender with a GUI, or use a virtual display: xvfb-run -a blender
+BlenderMCP addon registered
+TRANSFORMED 4292 rigid 614 max error 2.86102294921875e-06
+SURFACE_AUDIT 97
+Info: Saved as "mansion_horror_v05.blend"
+SAVED_V05 {'mansion_render_v05.obj': 36048, 'mansion_static_v05.obj': 35688, 'mansion_interior_v05.obj': 22990, 'mansion_exterior_v05.obj': 13058, 'mansion_collision_v05.obj': 19152, 'nav_input_v05.obj': 19152}
+BlenderMCP server stopped
+BlenderMCP addon unregistered
+Blender 4.5.13 LTS (hash daeeeca98fb0 built 2026-08-25 01:50:50)
+Read blend: "D:\GitHub\DirectXFrameworkVer2\DirectXFrameworkVer2\assets\Model\Mansion_Horror_v04\mansion_horror_v04.blend"
+
+Blender quit

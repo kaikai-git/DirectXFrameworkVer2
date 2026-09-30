@@ -1,0 +1,1487 @@
+newmtl MAT_Sofa_North_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_0_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Washer_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part003_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_EntranceConsole_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Tile_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Tile_002.png
+
+newmtl MAT_KitchenIsland_1_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_2_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathTile_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_BathTile_v03.png
+
+newmtl MAT_DustPlaster_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_DustPlaster_v03.png
+
+newmtl MAT_Grime_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Grime_002.png
+
+newmtl MAT_Bulb_LongHall_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_StorageLocker_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_DiningSideboard_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Washer_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Clock_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_1_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedFrame_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LaundryCounter_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageLocker_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletWC_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyLowShelf_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W2_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_FadedPhoto_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_FadedPhoto_002.png
+
+newmtl MAT_Bulb_Bedroom_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Ceramic_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_DiningSideboard_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_0_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Washer_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E2_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Clock_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_WoodFloor_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_WoodFloor_002.png
+
+newmtl MAT_KitchenIsland_1_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedFrame_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LaundryCounter_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageLocker_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletWC_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Sofa_North_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyBooks_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyChair_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W2_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathroomWC_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate0_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Breaker_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_N_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Clock_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ClosetShelves_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LaundryCounter_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletWC_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W2_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Fireplace_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyPaper_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_StudyPaper_v03.png
+
+newmtl MAT_BedroomArmchair_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathroomWC_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate0_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Breaker_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_EntranceConsole_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_DuctMetal_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_DuctMetal_v03.png
+
+newmtl MAT_LivingBookcase_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyChair_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedroomArmchair_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate0_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate2_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_EntranceConsole_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E2_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenHideCupboard_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Paper_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Paper_002.png
+
+newmtl MAT_ClosetShelves_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyDesk_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E0_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenTile_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_KitchenTile_v03.png
+
+newmtl MAT_Fabric_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Fabric_002.png
+
+newmtl MAT_Bulb_Bathroom_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Ceiling_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceiling_002.png
+
+newmtl MAT_Dining_E2_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterEast_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Wall_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Wall_002.png
+
+newmtl MAT_KitchenHideCupboard_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ClosetShelves_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LaundryShelves_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletSink_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyBooks_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathVolume_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part002_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterEast_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_2_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LaundryShelves_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletSink_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Sofa_East_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E0_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenHideCupboard_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathVolume_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part002_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Stone_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Stone_002.png
+
+newmtl MAT_Dining_N_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Glass_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Glass_002.png
+
+newmtl MAT_Door_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Door_002.png
+
+newmtl MAT_LaundryShelves_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletSink_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LivingCoffeeTable_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E0_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E1_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathVolume_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathroomWC_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part002_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_S_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Breaker_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LivingBookcase_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E1_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Carpet_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Carpet_002.png
+
+newmtl MAT_Brass_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Brass_002.png
+
+newmtl MAT_KitchenIsland_2_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_S_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_UtilityPaint_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_UtilityPaint_v03.png
+
+newmtl MAT_BathroomVanity_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LivingCoffeeTable_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LivingBookcase_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyLowShelf_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W0_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_N_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate1_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W0_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedroomDresser_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathroomVanity_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterEast_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Furniture_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Furniture_002.png
+
+newmtl MAT_Concrete_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Concrete_v03.png
+
+newmtl MAT_Bulb_Entrance_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Sofa_East_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Fireplace_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_DiningTable_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W0_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterNorth_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedroomDresser_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BathroomVanity_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate2_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_E1_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Piano_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Metal_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Metal_002.png
+
+newmtl MAT_Dryer_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletClosetShelf_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Fireplace_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_DiningTable_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ExteriorPlaster_v04
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_ExteriorPlaster_v04.png
+
+newmtl MAT_BedroomPaper_v03
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_BedroomPaper_v03.png
+
+newmtl MAT_Bulb_NorthHall_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Ceramic_002.png
+
+newmtl MAT_Dining_W1_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterNorth_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedroomDresser_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Piano_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyDesk_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Trim_002
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_Trim_002.png
+
+newmtl MAT_Dining_S_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletClosetShelf_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Sofa_North_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_DiningTable_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W1_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedFrame_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate1_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_RoofShingle_v04
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_RoofShingle_v04.png
+
+newmtl MAT_StudyDesk_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenCounterNorth_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dryer_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_ToiletClosetShelf_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Sofa_East_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_BedroomArmchair_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part003_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_LivingCoffeeTable_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Piano_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_FoundationBrick_v04
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/T_FoundationBrick_v04.png
+
+newmtl MAT_DiningSideboard_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dryer_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyBooks_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyLowShelf_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_Dining_W1_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate1_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StudyChair_2_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_KitchenIsland_0_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_Part003_1_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageShelf_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png
+
+newmtl MAT_StorageCrate2_0_v06
+Kd 1 1 1
+Ka .05 .05 .05
+Ks .02 .02 .02
+Ns 4
+illum 2
+map_Kd textures/FurnitureAtlas_v06.png

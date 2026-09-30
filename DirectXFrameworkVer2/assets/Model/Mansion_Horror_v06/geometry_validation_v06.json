@@ -1,0 +1,112 @@
+{
+  "door_samples": [
+    {
+      "name": "GIMMICK_Door_Front_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_LivingHall_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_StudyWest_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_StudyBedroom_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_DiningSouth_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_DiningNorthWest_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_DiningNorthEast_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_KitchenNorth_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_KitchenEast_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_ServiceHall_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_StorageWest_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_BreakerWest_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_ToiletWest_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_ToiletCloset_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_BedroomHall_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_BedroomCloset_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_BathroomHall_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_LaundryHall_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_LaundryBack_v06",
+      "blocked_samples": []
+    },
+    {
+      "name": "GIMMICK_Door_Rear_v06",
+      "blocked_samples": []
+    }
+  ],
+  "blocked_doors": 0,
+  "corridor_samples": [
+    {
+      "location": "WestPassage",
+      "clear_width_m": 1.7420434951782227,
+      "boundary_objects": [
+        "COL_Wall_084_v06",
+        "COL_Wall_040_v06"
+      ]
+    },
+    {
+      "location": "NorthHall",
+      "clear_width_m": 2.1051214933395386,
+      "boundary_objects": [
+        "COL_Wall_094_v06",
+        "COL_Wall_072_v06"
+      ]
+    },
+    {
+      "location": "EastPassage",
+      "clear_width_m": 2.105118751525879,
+      "boundary_objects": [
+        "COL_Wall_028_v06",
+        "COL_Wall_104_v06"
+      ]
+    }
+  ],
+  "static_collider_count": 430
+}

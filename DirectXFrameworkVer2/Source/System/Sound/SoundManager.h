@@ -7,7 +7,7 @@ class SoundManager
 {
 private:
 	// 初回のSwitchBGMでも停止対象が未初期化にならないよう、既存ラベルで初期化する。
-	BGM_LABEL playingBGMLabel = BGM_LABEL::TITLE;
+	BGM_LABEL playingBGMLabel = BGM_LABEL::ENVIROMENT;
 	SoundManager();
 	~SoundManager();
 	XAudio2Backend sound;

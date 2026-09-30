@@ -1,0 +1,26 @@
+Mode crouching; grid 1018 x 660; polygons 602
+EntranceHall: PASS expected=1 nearest=1040 reachable=1 path=1
+LongHall: PASS expected=1 nearest=1121 reachable=1 path=8
+Living: PASS expected=1 nearest=1196 reachable=1 path=14
+Study: PASS expected=1 nearest=1337 reachable=1 path=28
+WestPassage: PASS expected=1 nearest=1388 reachable=1 path=20
+Dining: PASS expected=1 nearest=1368 reachable=1 path=25
+Kitchen: PASS expected=1 nearest=1379 reachable=1 path=36
+NorthHall: PASS expected=1 nearest=1475 reachable=1 path=29
+Bedroom: PASS expected=1 nearest=1531 reachable=1 path=44
+BedroomCloset: PASS expected=1 nearest=1554 reachable=1 path=42
+Bathroom: PASS expected=1 nearest=1548 reachable=1 path=38
+Laundry: PASS expected=1 nearest=1568 reachable=1 path=41
+BackEntrance: PASS expected=1 nearest=1580 reachable=1 path=43
+Storage: PASS expected=1 nearest=1446 reachable=1 path=44
+EastPassage: PASS expected=1 nearest=1380 reachable=1 path=22
+BreakerRoom: PASS expected=1 nearest=1306 reachable=1 path=25
+Toilet: PASS expected=1 nearest=1161 reachable=1 path=17
+ToiletCloset: PASS expected=1 nearest=1175 reachable=1 path=23
+F1_BathLaundry_0: PASS expected=1 nearest=1607 reachable=1 path=44
+F1_BathLaundry_1: PASS expected=1 nearest=1610 reachable=1 path=45
+F1_StoreBreaker_0: PASS expected=1 nearest=1497 reachable=1 path=33
+F1_StoreBreaker_1: PASS expected=1 nearest=1396 reachable=1 path=30
+DUCT_THROUGH_ROUTE: PASS path=7 from=1608 to=1611
+DUCT_THROUGH_ROUTE: PASS path=7 from=1498 to=1394
+ALL_EXPECTATIONS_MET=true targets=24

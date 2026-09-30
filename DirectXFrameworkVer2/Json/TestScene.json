@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -128.9463653564453,
-                        "y": 20.0812931060791,
-                        "z": 91.80665588378906
+                        "x": -139.06207275390625,
+                        "y": 8.766924858093262,
+                        "z": 120.40199279785156
                     },
                     "Rotation": {
-                        "w": 0.7415675520896912,
-                        "x": 0.17359182238578796,
-                        "y": 0.630973219871521,
-                        "z": -0.14770305156707764
+                        "w": 0.4742807149887085,
+                        "x": 0.045876968652009964,
+                        "y": 0.8750931024551392,
+                        "z": -0.08464737236499786
                     },
                     "Scale": {
                         "x": 2.0,
@@ -142,21 +142,21 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "32a19f05-1b5f1954-42295ae6-298eca7e",
+                    "ParentUUID": "",
                     "Position": {
-                        "x": -17.06277847290039,
-                        "y": -32.09004592895508,
-                        "z": 27.5
+                        "x": -17.937881469726563,
+                        "y": -17.781780242919922,
+                        "z": 27.0
                     },
                     "Rotation": {
-                        "w": 0.6593453884124756,
-                        "x": 1.3510687013607026e-09,
-                        "y": 5.024673122022705e-09,
-                        "z": 0.7518402338027954
+                        "w": 0.8526398539543152,
+                        "x": 9.389390376313145e-10,
+                        "y": 3.491948064038297e-09,
+                        "z": 0.522499144077301
                     },
                     "Scale": {
-                        "x": 1.0000035762786865,
-                        "y": 1.0000035762786865,
+                        "x": 1.000003457069397,
+                        "y": 1.000003457069397,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -167,68 +167,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "2d88d08b-a9413b8e-88ce73e2-f39497fc"
-        },
-        {
-            "Active": false,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "Cylinder",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Cylinder",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 14.300000190734863,
-                        "y": -1.0,
-                        "z": -0.5
-                    },
-                    "Rotation": {
-                        "w": 0.9550199508666992,
-                        "x": -5.328899543854959e-10,
-                        "y": -1.9818373608870843e-09,
-                        "z": -0.29654157161712646
-                    },
-                    "Scale": {
-                        "x": 0.9999998807907104,
-                        "y": 0.9999998807907104,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 2.0,
-                        "y": 2.0,
-                        "z": 2.0
-                    },
-                    "Type": "BoxCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Parent2",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "32a19f05-1b5f1954-42295ae6-298eca7e"
         },
         {
             "Active": true,
@@ -260,7 +198,7 @@
                         "y": 2.5,
                         "z": 0.0
                     },
-                    "DrawCollider": true,
+                    "DrawCollider": false,
                     "Enable": true,
                     "Height": 15.0,
                     "Radius": 2.0,
@@ -296,14 +234,7 @@
                     "Enable": true,
                     "HoldAnchorUUID": "90cb6181-68389275-dcde4a59-1cbe22f0",
                     "SelectedSlot": 0,
-                    "Slots": [
-                        "",
-                        "",
-                        "",
-                        "",
-                        "",
-                        ""
-                    ],
+                    "Slots": [],
                     "Type": "PlayerInventory"
                 }
             ],
@@ -416,7 +347,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "mansion_render_002",
+                    "ModelPass": "mansion_render_v06",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -425,7 +356,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_render_002",
+                    "TexPass": "mansion_render_v06",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -475,68 +406,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "1b469335-8d402349-fefc2e8b-952d4839"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "cylinder",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "cylinder",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -82.81600189208984,
-                        "y": -4.099999904632568,
-                        "z": 94.63600158691406
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 6.0,
-                        "y": 6.0,
-                        "z": 6.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.5,
-                        "z": 0.0
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 2.0,
-                        "y": 1.0,
-                        "z": 2.0
-                    },
-                    "Type": "BoxCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Obstacle",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "3ae0583e-221c7e4a-80a2233-40e03149"
         },
         {
             "Active": true,
@@ -1264,7 +1133,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": false,
-                    "ModelPass": "mansion_collision_v04",
+                    "ModelPass": "mansion_collision_v06",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1273,7 +1142,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_collision_v04",
+                    "TexPass": "mansion_collision_v06",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1311,7 +1180,7 @@
             "Uuid": "7df1de9a-ea217a04-60a7bcae-f866fa7"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
                     "Enable": true,
@@ -1340,68 +1209,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "d5233e51-ed518cba-3d67e284-63cd8a37"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "Balloon",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Balloon",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -41.400001525878906,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": -0.01042097806930542,
-                        "y": -1.4400334358215332,
-                        "z": 0.00813150405883789
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 2.595205783843994,
-                        "y": 3.4398069381713867,
-                        "z": 2.6052989959716797
-                    },
-                    "Type": "BoxCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "rt",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "8c5d29d5-e3912a06-ead8ed17-f42d1093"
         },
         {
             "Active": false,
@@ -1472,6 +1279,10 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "GameManager"
                 }
             ],
             "Layer": 1,
@@ -1720,23 +1531,24 @@
                 },
                 {
                     "Enable": true,
+                    "FadeInDuration": 0.6000000238418579,
+                    "FadeObject": "",
                     "GameOverTitleObject": "gameover-title-0001",
-                    "OverlayObject": "4e88c6c2-f157c18a-9aedd7fd-83732da9",
+                    "OverlayOpacity": 0.800000011920929,
+                    "PlayerObject": "",
                     "RetryButtonObject": "gameover-retry-0001",
                     "TitleButtonObject": "gameover-title-button-0001",
-                    "FadeInDuration": 0.6,
                     "TransitionFadeDuration": 0.25,
-                    "OverlayOpacity": 0.8,
                     "Type": "GameOverManager"
                 },
                 {
-                    "Enable": true,
-                    "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "ClearColliderObject": "",
+                    "ContactMargin": 0.05999999865889549,
+                    "Enable": true,
                     "FadeObject": "gameclear-panel-0001",
+                    "FadeOutDuration": 0.6000000238418579,
                     "GameClearTitleObject": "gameclear-title-0001",
-                    "FadeOutDuration": 0.6,
-                    "ContactMargin": 0.06,
+                    "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Type": "GameClearManager"
                 }
             ],
@@ -1804,9 +1616,9 @@
                 },
                 {
                     "Enable": true,
-                    "Text": "GAME OVER",
-                    "FontSize": 64.0,
                     "FontFamily": "DotGothic16",
+                    "FontSize": 64.0,
+                    "Text": "GAME OVER",
                     "Type": "UIText"
                 }
             ],
@@ -1837,44 +1649,50 @@
                 },
                 {
                     "Color": [
-                        0.18,
-                        0.18,
-                        0.18,
-                        0.95
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.949999988079071
                     ],
                     "Enable": true,
                     "ImagePass": "default",
                     "Type": "Image"
                 },
                 {
-                    "HoveredColor": [
-                        0.35,
-                        0.48,
-                        0.62,
-                        1.0
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 42.0,
+                    "Text": "リトライ",
+                    "Type": "UIText"
+                },
+                {
+                    "DisabledColor": [
+                        0.5,
+                        0.5,
+                        0.5,
+                        0.5
                     ],
                     "Enable": true,
+                    "HoveredColor": [
+                        0.3499999940395355,
+                        0.47999998927116394,
+                        0.6200000047683716,
+                        1.0
+                    ],
                     "Interactable": false,
                     "NormalColor": [
-                        0.18,
-                        0.18,
-                        0.18,
-                        0.95
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.949999988079071
                     ],
                     "PressedColor": [
-                        0.55,
-                        0.62,
-                        0.7,
+                        0.550000011920929,
+                        0.6200000047683716,
+                        0.699999988079071,
                         1.0
                     ],
                     "Type": "Button"
-                },
-                {
-                    "Enable": true,
-                    "Text": "リトライ",
-                    "FontSize": 42.0,
-                    "FontFamily": "DotGothic16",
-                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -1904,44 +1722,50 @@
                 },
                 {
                     "Color": [
-                        0.18,
-                        0.18,
-                        0.18,
-                        0.95
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.949999988079071
                     ],
                     "Enable": true,
                     "ImagePass": "default",
                     "Type": "Image"
                 },
                 {
-                    "HoveredColor": [
-                        0.35,
-                        0.48,
-                        0.62,
-                        1.0
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 42.0,
+                    "Text": "タイトルに戻る",
+                    "Type": "UIText"
+                },
+                {
+                    "DisabledColor": [
+                        0.5,
+                        0.5,
+                        0.5,
+                        0.5
                     ],
                     "Enable": true,
+                    "HoveredColor": [
+                        0.3499999940395355,
+                        0.47999998927116394,
+                        0.6200000047683716,
+                        1.0
+                    ],
                     "Interactable": false,
                     "NormalColor": [
-                        0.18,
-                        0.18,
-                        0.18,
-                        0.95
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.18000000715255737,
+                        0.949999988079071
                     ],
                     "PressedColor": [
-                        0.55,
-                        0.62,
-                        0.7,
+                        0.550000011920929,
+                        0.6200000047683716,
+                        0.699999988079071,
                         1.0
                     ],
                     "Type": "Button"
-                },
-                {
-                    "Enable": true,
-                    "Text": "タイトルに戻る",
-                    "FontSize": 42.0,
-                    "FontFamily": "DotGothic16",
-                    "Type": "UIText"
                 }
             ],
             "Layer": 3,
@@ -1954,14 +1778,28 @@
             "Active": true,
             "Components": [
                 {
-                    "AnchoredPosition": { "x": 0.0, "y": 0.0 },
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
                     "Enable": true,
-                    "Pivot": { "x": 0.5, "y": 0.5 },
-                    "Size": { "x": 1920.0, "y": 1080.0 },
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 1920.0,
+                        "y": 1080.0
+                    },
                     "Type": "RectTransform"
                 },
                 {
-                    "Color": [0.0, 0.0, 0.0, 0.0],
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
                     "Enable": true,
                     "ImagePass": "default",
                     "Type": "Image"
@@ -1981,17 +1819,26 @@
             "Active": true,
             "Components": [
                 {
-                    "AnchoredPosition": { "x": 0.0, "y": 0.0 },
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
                     "Enable": true,
-                    "Pivot": { "x": 0.5, "y": 0.5 },
-                    "Size": { "x": 640.0, "y": 130.0 },
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 130.0
+                    },
                     "Type": "RectTransform"
                 },
                 {
                     "Enable": true,
-                    "Text": "GameClear",
-                    "FontSize": 64.0,
                     "FontFamily": "DotGothic16",
+                    "FontSize": 64.0,
+                    "Text": "GameClear",
                     "Type": "UIText"
                 }
             ],
