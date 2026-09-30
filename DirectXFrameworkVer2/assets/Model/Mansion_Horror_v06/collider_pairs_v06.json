@@ -1,0 +1,6118 @@
+[
+  {
+    "render": "GEO_Floor_EntranceHall_v06",
+    "colliders": [
+      "COL_Floor_EntranceHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_LongHall_v06",
+    "colliders": [
+      "COL_Floor_LongHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Living_v06",
+    "colliders": [
+      "COL_Floor_Living_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Study_v06",
+    "colliders": [
+      "COL_Floor_Study_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_WestPassage_v06",
+    "colliders": [
+      "COL_Floor_WestPassage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Dining_v06",
+    "colliders": [
+      "COL_Floor_Dining_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Kitchen_v06",
+    "colliders": [
+      "COL_Floor_Kitchen_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_NorthHall_v06",
+    "colliders": [
+      "COL_Floor_NorthHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Bedroom_v06",
+    "colliders": [
+      "COL_Floor_Bedroom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_BedroomCloset_v06",
+    "colliders": [
+      "COL_Floor_BedroomCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Bathroom_v06",
+    "colliders": [
+      "COL_Floor_Bathroom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Laundry_v06",
+    "colliders": [
+      "COL_Floor_Laundry_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_BackEntrance_v06",
+    "colliders": [
+      "COL_Floor_BackEntrance_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Storage_v06",
+    "colliders": [
+      "COL_Floor_Storage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_EastPassage_v06",
+    "colliders": [
+      "COL_Floor_EastPassage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_BreakerRoom_v06",
+    "colliders": [
+      "COL_Floor_BreakerRoom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_Toilet_v06",
+    "colliders": [
+      "COL_Floor_Toilet_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Floor_ToiletCloset_v06",
+    "colliders": [
+      "COL_Floor_ToiletCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_001_v06",
+    "colliders": [
+      "COL_Wall_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_001_v06",
+    "colliders": [
+      "COL_Wall_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_001_v06",
+    "colliders": [
+      "COL_Wall_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_v06_v06",
+    "colliders": [
+      "COL_Wall_v06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_v06_Part002_v06",
+    "colliders": [
+      "COL_Wall_v06_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_v06_v06",
+    "colliders": [
+      "COL_Window_v06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_v06_v06",
+    "colliders": [
+      "COL_Window_v06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_003_v06",
+    "colliders": [
+      "COL_Wall_003_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_003_v06",
+    "colliders": [
+      "COL_Wall_003_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_003_v06",
+    "colliders": [
+      "COL_Wall_003_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_004_v06",
+    "colliders": [
+      "COL_Wall_004_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_004_v06",
+    "colliders": [
+      "COL_Wall_004_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_004_v06",
+    "colliders": [
+      "COL_Wall_004_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_005_v06",
+    "colliders": [
+      "COL_Wall_005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_005_v06",
+    "colliders": [
+      "COL_Wall_005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_005_v06",
+    "colliders": [
+      "COL_Wall_005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_006_v06",
+    "colliders": [
+      "COL_Wall_006_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_007_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_007_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_007_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_008_v06",
+    "colliders": [
+      "COL_Wall_008_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_008_v06",
+    "colliders": [
+      "COL_Wall_008_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_008_v06",
+    "colliders": [
+      "COL_Wall_008_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_009_v06",
+    "colliders": [
+      "COL_Wall_009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_009_Part002_v06",
+    "colliders": [
+      "COL_Wall_009_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_009_v06",
+    "colliders": [
+      "COL_Window_009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_009_v06",
+    "colliders": [
+      "COL_Window_009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_010_v06",
+    "colliders": [
+      "COL_Wall_010_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_010_v06",
+    "colliders": [
+      "COL_Wall_010_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_010_v06",
+    "colliders": [
+      "COL_Wall_010_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_011_v06",
+    "colliders": [
+      "COL_Wall_011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_011_v06",
+    "colliders": [
+      "COL_Wall_011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_011_v06",
+    "colliders": [
+      "COL_Wall_011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_012_v06",
+    "colliders": [
+      "COL_Wall_012_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_012_Part002_v06",
+    "colliders": [
+      "COL_Wall_012_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_012_v06",
+    "colliders": [
+      "COL_Window_012_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_012_v06",
+    "colliders": [
+      "COL_Window_012_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_013_v06",
+    "colliders": [
+      "COL_Wall_013_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_013_v06",
+    "colliders": [
+      "COL_Wall_013_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_013_v06",
+    "colliders": [
+      "COL_Wall_013_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_014_v06",
+    "colliders": [
+      "COL_Wall_014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_014_v06",
+    "colliders": [
+      "COL_Wall_014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_014_v06",
+    "colliders": [
+      "COL_Wall_014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_015_v06",
+    "colliders": [
+      "COL_Wall_015_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_015_v06",
+    "colliders": [
+      "COL_Wall_015_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_015_v06",
+    "colliders": [
+      "COL_Wall_015_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_016_v06",
+    "colliders": [
+      "COL_Wall_016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_016_v06",
+    "colliders": [
+      "COL_Wall_016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_016_v06",
+    "colliders": [
+      "COL_Wall_016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_017_v06",
+    "colliders": [
+      "COL_Wall_017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_018_v06",
+    "colliders": [
+      "COL_Wall_018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_018_v06",
+    "colliders": [
+      "COL_Wall_018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_018_v06",
+    "colliders": [
+      "COL_Wall_018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_019_v06",
+    "colliders": [
+      "COL_Wall_019_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_019_v06",
+    "colliders": [
+      "COL_Wall_019_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_019_v06",
+    "colliders": [
+      "COL_Wall_019_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_020_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_020_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_020_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_021_v06",
+    "colliders": [
+      "COL_Wall_021_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_022_v06",
+    "colliders": [
+      "COL_Wall_022_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_022_v06",
+    "colliders": [
+      "COL_Wall_022_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_022_v06",
+    "colliders": [
+      "COL_Wall_022_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_023_v06",
+    "colliders": [
+      "COL_Wall_023_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_023_v06",
+    "colliders": [
+      "COL_Wall_023_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_023_v06",
+    "colliders": [
+      "COL_Wall_023_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_024_v06",
+    "colliders": [
+      "COL_Wall_024_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_024_v06",
+    "colliders": [
+      "COL_Wall_024_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_024_v06",
+    "colliders": [
+      "COL_Wall_024_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_025_v06",
+    "colliders": [
+      "COL_Wall_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_025_v06",
+    "colliders": [
+      "COL_Wall_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_025_v06",
+    "colliders": [
+      "COL_Wall_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_026_v06",
+    "colliders": [
+      "COL_Wall_026_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_026_v06",
+    "colliders": [
+      "COL_Wall_026_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_026_v06",
+    "colliders": [
+      "COL_Wall_026_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_027_v06",
+    "colliders": [
+      "COL_Wall_027_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_028_v06",
+    "colliders": [
+      "COL_Wall_028_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_028_v06",
+    "colliders": [
+      "COL_Wall_028_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_028_v06",
+    "colliders": [
+      "COL_Wall_028_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_029_v06",
+    "colliders": [
+      "COL_Wall_029_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_029_v06",
+    "colliders": [
+      "COL_Wall_029_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_029_v06",
+    "colliders": [
+      "COL_Wall_029_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_030_v06",
+    "colliders": [
+      "COL_Wall_030_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_030_v06",
+    "colliders": [
+      "COL_Wall_030_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_030_v06",
+    "colliders": [
+      "COL_Wall_030_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_031_v06",
+    "colliders": [
+      "COL_Wall_031_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_032_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_032_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_032_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_033_v06",
+    "colliders": [
+      "COL_Wall_033_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_033_v06",
+    "colliders": [
+      "COL_Wall_033_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_033_v06",
+    "colliders": [
+      "COL_Wall_033_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_034_v06",
+    "colliders": [
+      "COL_Wall_034_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_034_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_034_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_035_v06",
+    "colliders": [
+      "COL_Wall_035_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_036_v06",
+    "colliders": [
+      "COL_Wall_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_036_v06",
+    "colliders": [
+      "COL_Wall_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_036_v06",
+    "colliders": [
+      "COL_Wall_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_037_v06",
+    "colliders": [
+      "COL_Wall_037_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_037_v06",
+    "colliders": [
+      "COL_Wall_037_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_037_v06",
+    "colliders": [
+      "COL_Wall_037_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_038_v06",
+    "colliders": [
+      "COL_Wall_038_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_039_v06",
+    "colliders": [
+      "COL_Wall_039_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_039_v06",
+    "colliders": [
+      "COL_Wall_039_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_039_v06",
+    "colliders": [
+      "COL_Wall_039_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_040_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_040_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_040_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_041_v06",
+    "colliders": [
+      "COL_Wall_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_041_v06",
+    "colliders": [
+      "COL_Wall_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_041_v06",
+    "colliders": [
+      "COL_Wall_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_042_v06",
+    "colliders": [
+      "COL_Wall_042_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_043_v06",
+    "colliders": [
+      "COL_Wall_043_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_044_v06",
+    "colliders": [
+      "COL_Wall_044_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_044_v06",
+    "colliders": [
+      "COL_Wall_044_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_044_v06",
+    "colliders": [
+      "COL_Wall_044_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_045_v06",
+    "colliders": [
+      "COL_Wall_045_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_045_v06",
+    "colliders": [
+      "COL_Wall_045_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_045_v06",
+    "colliders": [
+      "COL_Wall_045_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_046_v06",
+    "colliders": [
+      "COL_Wall_046_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_046_v06",
+    "colliders": [
+      "COL_Wall_046_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_046_v06",
+    "colliders": [
+      "COL_Wall_046_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_047_v06",
+    "colliders": [
+      "COL_Wall_047_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_047_v06",
+    "colliders": [
+      "COL_Wall_047_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_047_v06",
+    "colliders": [
+      "COL_Wall_047_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_048_v06",
+    "colliders": [
+      "COL_Wall_048_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_048_v06",
+    "colliders": [
+      "COL_Wall_048_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_048_v06",
+    "colliders": [
+      "COL_Wall_048_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_049_v06",
+    "colliders": [
+      "COL_Wall_049_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_050_v06",
+    "colliders": [
+      "COL_Wall_050_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_050_v06",
+    "colliders": [
+      "COL_Wall_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_050_v06",
+    "colliders": [
+      "COL_Wall_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_051_v06",
+    "colliders": [
+      "COL_Wall_051_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_051_v06",
+    "colliders": [
+      "COL_Wall_051_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_051_v06",
+    "colliders": [
+      "COL_Wall_051_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_052_v06",
+    "colliders": [
+      "COL_Wall_052_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_052_Part002_v06",
+    "colliders": [
+      "COL_Wall_052_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_052_v06",
+    "colliders": [
+      "COL_Window_052_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_052_v06",
+    "colliders": [
+      "COL_Window_052_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_053_v06",
+    "colliders": [
+      "COL_Wall_053_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_053_v06",
+    "colliders": [
+      "COL_Wall_053_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_053_v06",
+    "colliders": [
+      "COL_Wall_053_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_054_v06",
+    "colliders": [
+      "COL_Wall_054_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_054_v06",
+    "colliders": [
+      "COL_Wall_054_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_054_v06",
+    "colliders": [
+      "COL_Wall_054_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_055_v06",
+    "colliders": [
+      "COL_Wall_055_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_055_v06",
+    "colliders": [
+      "COL_Wall_055_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_055_v06",
+    "colliders": [
+      "COL_Wall_055_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_056_v06",
+    "colliders": [
+      "COL_Wall_056_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_056_Part002_v06",
+    "colliders": [
+      "COL_Wall_056_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_056_v06",
+    "colliders": [
+      "COL_Window_056_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_056_v06",
+    "colliders": [
+      "COL_Window_056_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_057_v06",
+    "colliders": [
+      "COL_Wall_057_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_057_v06",
+    "colliders": [
+      "COL_Wall_057_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_057_v06",
+    "colliders": [
+      "COL_Wall_057_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_058_v06",
+    "colliders": [
+      "COL_Wall_058_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_058_v06",
+    "colliders": [
+      "COL_Wall_058_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_058_v06",
+    "colliders": [
+      "COL_Wall_058_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_059_v06",
+    "colliders": [
+      "COL_Wall_059_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_059_Part002_v06",
+    "colliders": [
+      "COL_Wall_059_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_059_v06",
+    "colliders": [
+      "COL_Window_059_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_059_v06",
+    "colliders": [
+      "COL_Window_059_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_060_v06",
+    "colliders": [
+      "COL_Wall_060_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_060_v06",
+    "colliders": [
+      "COL_Wall_060_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_060_v06",
+    "colliders": [
+      "COL_Wall_060_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_061_v06",
+    "colliders": [
+      "COL_Wall_061_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_061_v06",
+    "colliders": [
+      "COL_Wall_061_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_061_v06",
+    "colliders": [
+      "COL_Wall_061_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_062_v06",
+    "colliders": [
+      "COL_Wall_062_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_062_v06",
+    "colliders": [
+      "COL_Wall_062_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_062_v06",
+    "colliders": [
+      "COL_Wall_062_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_063_v06",
+    "colliders": [
+      "COL_Wall_063_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_063_v06",
+    "colliders": [
+      "COL_Wall_063_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_063_v06",
+    "colliders": [
+      "COL_Wall_063_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_064_v06",
+    "colliders": [
+      "COL_Wall_064_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_065_v06",
+    "colliders": [
+      "COL_Wall_065_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_065_v06",
+    "colliders": [
+      "COL_Wall_065_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_065_v06",
+    "colliders": [
+      "COL_Wall_065_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_066_v06",
+    "colliders": [
+      "COL_Wall_066_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_066_v06",
+    "colliders": [
+      "COL_Wall_066_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_066_v06",
+    "colliders": [
+      "COL_Wall_066_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_067_v06",
+    "colliders": [
+      "COL_Wall_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_067_v06",
+    "colliders": [
+      "COL_Wall_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_067_v06",
+    "colliders": [
+      "COL_Wall_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_068_v06",
+    "colliders": [
+      "COL_Wall_068_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_068_v06",
+    "colliders": [
+      "COL_Wall_068_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_068_v06",
+    "colliders": [
+      "COL_Wall_068_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_069_v06",
+    "colliders": [
+      "COL_Wall_069_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_070_v06",
+    "colliders": [
+      "COL_Wall_070_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_070_v06",
+    "colliders": [
+      "COL_Wall_070_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_070_v06",
+    "colliders": [
+      "COL_Wall_070_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_071_v06",
+    "colliders": [
+      "COL_Wall_071_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_071_v06",
+    "colliders": [
+      "COL_Wall_071_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_071_v06",
+    "colliders": [
+      "COL_Wall_071_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_072_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_072_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_072_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_073_v06",
+    "colliders": [
+      "COL_Wall_073_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_074_v06",
+    "colliders": [
+      "COL_Wall_074_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_074_v06",
+    "colliders": [
+      "COL_Wall_074_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_074_v06",
+    "colliders": [
+      "COL_Wall_074_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_075_v06",
+    "colliders": [
+      "COL_Wall_075_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_075_v06",
+    "colliders": [
+      "COL_Wall_075_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_075_v06",
+    "colliders": [
+      "COL_Wall_075_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_076_v06",
+    "colliders": [
+      "COL_Wall_076_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_077_v06",
+    "colliders": [
+      "COL_Wall_077_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_077_v06",
+    "colliders": [
+      "COL_Wall_077_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_077_v06",
+    "colliders": [
+      "COL_Wall_077_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_078_v06",
+    "colliders": [
+      "COL_Wall_078_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_078_v06",
+    "colliders": [
+      "COL_Wall_078_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_078_v06",
+    "colliders": [
+      "COL_Wall_078_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_079_v06",
+    "colliders": [
+      "COL_Wall_079_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_080_v06",
+    "colliders": [
+      "COL_Wall_080_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_080_v06",
+    "colliders": [
+      "COL_Wall_080_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_080_v06",
+    "colliders": [
+      "COL_Wall_080_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_081_v06",
+    "colliders": [
+      "COL_Wall_081_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_081_v06",
+    "colliders": [
+      "COL_Wall_081_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_081_v06",
+    "colliders": [
+      "COL_Wall_081_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_082_v06",
+    "colliders": [
+      "COL_Wall_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_082_v06",
+    "colliders": [
+      "COL_Wall_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_082_v06",
+    "colliders": [
+      "COL_Wall_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_083_v06",
+    "colliders": [
+      "COL_Wall_083_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_083_v06",
+    "colliders": [
+      "COL_Wall_083_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_083_v06",
+    "colliders": [
+      "COL_Wall_083_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_084_v06",
+    "colliders": [
+      "COL_Wall_084_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_084_v06",
+    "colliders": [
+      "COL_Wall_084_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_084_v06",
+    "colliders": [
+      "COL_Wall_084_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_085_v06",
+    "colliders": [
+      "COL_Wall_085_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_086_v06",
+    "colliders": [
+      "COL_Wall_086_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_086_v06",
+    "colliders": [
+      "COL_Wall_086_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_086_v06",
+    "colliders": [
+      "COL_Wall_086_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_087_v06",
+    "colliders": [
+      "COL_Wall_087_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_087_v06",
+    "colliders": [
+      "COL_Wall_087_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_087_v06",
+    "colliders": [
+      "COL_Wall_087_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_088_v06",
+    "colliders": [
+      "COL_Wall_088_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_088_Part002_v06",
+    "colliders": [
+      "COL_Wall_088_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_088_v06",
+    "colliders": [
+      "COL_Window_088_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_088_v06",
+    "colliders": [
+      "COL_Window_088_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_089_v06",
+    "colliders": [
+      "COL_Wall_089_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_089_v06",
+    "colliders": [
+      "COL_Wall_089_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_089_v06",
+    "colliders": [
+      "COL_Wall_089_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_090_v06",
+    "colliders": [
+      "COL_Wall_090_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_090_v06",
+    "colliders": [
+      "COL_Wall_090_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_090_v06",
+    "colliders": [
+      "COL_Wall_090_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_091_v06",
+    "colliders": [
+      "COL_Wall_091_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_092_v06",
+    "colliders": [
+      "COL_Wall_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_092_v06",
+    "colliders": [
+      "COL_Wall_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_092_v06",
+    "colliders": [
+      "COL_Wall_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_093_v06",
+    "colliders": [
+      "COL_Wall_093_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_094_v06",
+    "colliders": [
+      "COL_Wall_094_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_094_v06",
+    "colliders": [
+      "COL_Wall_094_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_094_v06",
+    "colliders": [
+      "COL_Wall_094_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_095_v06",
+    "colliders": [
+      "COL_Wall_095_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_095_v06",
+    "colliders": [
+      "COL_Wall_095_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_095_v06",
+    "colliders": [
+      "COL_Wall_095_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_096_v06",
+    "colliders": [
+      "COL_Wall_096_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_097_v06",
+    "colliders": [
+      "COL_Wall_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_097_v06",
+    "colliders": [
+      "COL_Wall_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_097_v06",
+    "colliders": [
+      "COL_Wall_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_098_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_098_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_098_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_099_v06",
+    "colliders": [
+      "COL_Wall_099_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_099_v06",
+    "colliders": [
+      "COL_Wall_099_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_099_v06",
+    "colliders": [
+      "COL_Wall_099_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_100_v06",
+    "colliders": [
+      "COL_Wall_100_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_100_v06",
+    "colliders": [
+      "COL_Wall_100_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_100_v06",
+    "colliders": [
+      "COL_Wall_100_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_101_v06",
+    "colliders": [
+      "COL_Wall_101_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_102_v06",
+    "colliders": [
+      "COL_Wall_102_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_102_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_102_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_103_v06",
+    "colliders": [
+      "COL_Wall_103_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_103_v06",
+    "colliders": [
+      "COL_Wall_103_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_103_v06",
+    "colliders": [
+      "COL_Wall_103_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_104_v06",
+    "colliders": [
+      "COL_Wall_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_104_v06",
+    "colliders": [
+      "COL_Wall_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_104_v06",
+    "colliders": [
+      "COL_Wall_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_105_v06",
+    "colliders": [
+      "COL_Wall_105_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_106_v06",
+    "colliders": [
+      "COL_Wall_106_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_106_v06",
+    "colliders": [
+      "COL_Wall_106_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_106_v06",
+    "colliders": [
+      "COL_Wall_106_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_107_v06",
+    "colliders": [
+      "COL_Wall_107_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_107_v06",
+    "colliders": [
+      "COL_Wall_107_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_107_v06",
+    "colliders": [
+      "COL_Wall_107_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_108_v06",
+    "colliders": [
+      "COL_Wall_108_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_108_v06",
+    "colliders": [
+      "COL_Wall_108_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_108_v06",
+    "colliders": [
+      "COL_Wall_108_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_109_v06",
+    "colliders": [
+      "COL_Wall_109_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_109_v06",
+    "colliders": [
+      "COL_Wall_109_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_109_v06",
+    "colliders": [
+      "COL_Wall_109_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_110_v06",
+    "colliders": [
+      "COL_Wall_110_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_110_Part002_v06",
+    "colliders": [
+      "COL_Wall_110_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_110_v06",
+    "colliders": [
+      "COL_Window_110_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_110_v06",
+    "colliders": [
+      "COL_Window_110_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_111_v06",
+    "colliders": [
+      "COL_Wall_111_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_111_v06",
+    "colliders": [
+      "COL_Wall_111_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_111_v06",
+    "colliders": [
+      "COL_Wall_111_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_112_v06",
+    "colliders": [
+      "COL_Wall_112_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_112_v06",
+    "colliders": [
+      "COL_Wall_112_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_112_v06",
+    "colliders": [
+      "COL_Wall_112_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_113_v06",
+    "colliders": [
+      "COL_Wall_113_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_113_v06",
+    "colliders": [
+      "COL_Wall_113_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_113_v06",
+    "colliders": [
+      "COL_Wall_113_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_114_v06",
+    "colliders": [
+      "COL_Wall_114_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_114_v06",
+    "colliders": [
+      "COL_Wall_114_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_114_v06",
+    "colliders": [
+      "COL_Wall_114_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_115_v06",
+    "colliders": [
+      "COL_Wall_115_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_115_v06",
+    "colliders": [
+      "COL_Wall_115_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_115_v06",
+    "colliders": [
+      "COL_Wall_115_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_116_v06",
+    "colliders": [
+      "COL_Wall_116_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_116_v06",
+    "colliders": [
+      "COL_Wall_116_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_116_v06",
+    "colliders": [
+      "COL_Wall_116_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_117_v06",
+    "colliders": [
+      "COL_Wall_117_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_117_v06",
+    "colliders": [
+      "COL_Wall_117_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_117_v06",
+    "colliders": [
+      "COL_Wall_117_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_118_v06",
+    "colliders": [
+      "COL_Wall_118_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_118_v06",
+    "colliders": [
+      "COL_Wall_118_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_118_v06",
+    "colliders": [
+      "COL_Wall_118_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_119_v06",
+    "colliders": [
+      "COL_Wall_119_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_120_v06",
+    "colliders": [
+      "COL_Wall_120_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_120_v06",
+    "colliders": [
+      "COL_Wall_120_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_120_v06",
+    "colliders": [
+      "COL_Wall_120_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_121_v06",
+    "colliders": [
+      "COL_Wall_121_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_121_v06",
+    "colliders": [
+      "COL_Wall_121_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_121_v06",
+    "colliders": [
+      "COL_Wall_121_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_122_v06",
+    "colliders": [
+      "COL_Wall_122_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_122_Part002_v06",
+    "colliders": [
+      "COL_Wall_122_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_122_v06",
+    "colliders": [
+      "COL_Window_122_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_122_v06",
+    "colliders": [
+      "COL_Window_122_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_123_v06",
+    "colliders": [
+      "COL_Wall_123_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_123_v06",
+    "colliders": [
+      "COL_Wall_123_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_123_v06",
+    "colliders": [
+      "COL_Wall_123_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_124_v06",
+    "colliders": [
+      "COL_Wall_124_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_124_v06",
+    "colliders": [
+      "COL_Wall_124_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_124_v06",
+    "colliders": [
+      "COL_Wall_124_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_125_v06",
+    "colliders": [
+      "COL_Wall_125_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_125_Part002_v06",
+    "colliders": [
+      "COL_Wall_125_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_125_v06",
+    "colliders": [
+      "COL_Window_125_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_125_v06",
+    "colliders": [
+      "COL_Window_125_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_126_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_127_v06",
+    "colliders": [
+      "COL_Wall_127_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_127_v06",
+    "colliders": [
+      "COL_Wall_127_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_127_v06",
+    "colliders": [
+      "COL_Wall_127_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_128_v06",
+    "colliders": [
+      "COL_Wall_128_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_128_Part002_v06",
+    "colliders": [
+      "COL_Wall_128_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_128_v06",
+    "colliders": [
+      "COL_Window_128_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_128_v06",
+    "colliders": [
+      "COL_Window_128_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_129_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_130_v06",
+    "colliders": [
+      "COL_Wall_130_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_130_v06",
+    "colliders": [
+      "COL_Wall_130_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_130_v06",
+    "colliders": [
+      "COL_Wall_130_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_131_v06",
+    "colliders": [
+      "COL_Wall_131_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_131_v06",
+    "colliders": [
+      "COL_Wall_131_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_131_v06",
+    "colliders": [
+      "COL_Wall_131_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_132_v06",
+    "colliders": [
+      "COL_Wall_132_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_132_v06",
+    "colliders": [
+      "COL_Wall_132_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_132_v06",
+    "colliders": [
+      "COL_Wall_132_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_133_v06",
+    "colliders": [
+      "COL_Wall_133_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_133_v06",
+    "colliders": [
+      "COL_Wall_133_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_133_v06",
+    "colliders": [
+      "COL_Wall_133_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_134_v06",
+    "colliders": [
+      "COL_Wall_134_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_134_v06",
+    "colliders": [
+      "COL_Wall_134_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_134_v06",
+    "colliders": [
+      "COL_Wall_134_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_135_v06",
+    "colliders": [
+      "COL_Wall_135_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_135_v06",
+    "colliders": [
+      "COL_Wall_135_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_135_v06",
+    "colliders": [
+      "COL_Wall_135_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_136_v06",
+    "colliders": [
+      "COL_Wall_136_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_136_v06",
+    "colliders": [
+      "COL_Wall_136_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_136_v06",
+    "colliders": [
+      "COL_Wall_136_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_137_v06",
+    "colliders": [
+      "COL_Wall_137_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_137_v06",
+    "colliders": [
+      "COL_Wall_137_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_137_v06",
+    "colliders": [
+      "COL_Wall_137_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_138_v06",
+    "colliders": [
+      "COL_Wall_138_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_138_v06",
+    "colliders": [
+      "COL_Wall_138_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_138_v06",
+    "colliders": [
+      "COL_Wall_138_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_139_v06",
+    "colliders": [
+      "COL_Wall_139_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_140_v06",
+    "colliders": [
+      "COL_Wall_140_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_140_v06",
+    "colliders": [
+      "COL_Wall_140_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_140_v06",
+    "colliders": [
+      "COL_Wall_140_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_141_v06",
+    "colliders": [
+      "COL_Wall_141_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_141_v06",
+    "colliders": [
+      "COL_Wall_141_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_141_v06",
+    "colliders": [
+      "COL_Wall_141_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_142_v06",
+    "colliders": [
+      "COL_Wall_142_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_143_v06",
+    "colliders": [
+      "COL_Wall_143_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_143_v06",
+    "colliders": [
+      "COL_Wall_143_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_143_v06",
+    "colliders": [
+      "COL_Wall_143_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_144_v06",
+    "colliders": [
+      "COL_Wall_144_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_144_v06",
+    "colliders": [
+      "COL_Wall_144_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_144_v06",
+    "colliders": [
+      "COL_Wall_144_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_145_v06",
+    "colliders": [
+      "COL_Wall_145_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_145_v06",
+    "colliders": [
+      "COL_Wall_145_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_145_v06",
+    "colliders": [
+      "COL_Wall_145_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_146_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_147_v06",
+    "colliders": [
+      "COL_Wall_147_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_147_v06",
+    "colliders": [
+      "COL_Wall_147_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_147_v06",
+    "colliders": [
+      "COL_Wall_147_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_148_v06",
+    "colliders": [
+      "COL_Wall_148_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_148_Part002_v06",
+    "colliders": [
+      "COL_Wall_148_Part002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Window_148_v06",
+    "colliders": [
+      "COL_Window_148_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_WindowSill_148_v06",
+    "colliders": [
+      "COL_Window_148_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_149_v06",
+    "colliders": [
+      "COL_Wall_149_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_149_v06",
+    "colliders": [
+      "COL_Wall_149_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_149_v06",
+    "colliders": [
+      "COL_Wall_149_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_150_v06",
+    "colliders": [
+      "COL_Wall_150_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_150_v06",
+    "colliders": [
+      "COL_Wall_150_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_150_v06",
+    "colliders": [
+      "COL_Wall_150_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_151_v06",
+    "colliders": [
+      "COL_Wall_151_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_151_v06",
+    "colliders": [
+      "COL_Wall_151_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_151_v06",
+    "colliders": [
+      "COL_Wall_151_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_152_v06",
+    "colliders": [
+      "COL_Wall_152_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_152_v06",
+    "colliders": [
+      "COL_Wall_152_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_152_v06",
+    "colliders": [
+      "COL_Wall_152_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_153_v06",
+    "colliders": [
+      "COL_Wall_153_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_153_v06",
+    "colliders": [
+      "COL_Wall_153_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_153_v06",
+    "colliders": [
+      "COL_Wall_153_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_154_v06",
+    "colliders": [
+      "COL_Wall_154_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_154_v06",
+    "colliders": [
+      "COL_Wall_154_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_154_v06",
+    "colliders": [
+      "COL_Wall_154_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_155_v06",
+    "colliders": [
+      "COL_Wall_155_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_155_v06",
+    "colliders": [
+      "COL_Wall_155_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_155_v06",
+    "colliders": [
+      "COL_Wall_155_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_156_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_157_v06",
+    "colliders": [
+      "COL_Wall_157_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_157_v06",
+    "colliders": [
+      "COL_Wall_157_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_157_v06",
+    "colliders": [
+      "COL_Wall_157_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_158_v06",
+    "colliders": [
+      "COL_Wall_158_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_159_v06",
+    "colliders": [
+      "COL_Wall_159_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_159_v06",
+    "colliders": [
+      "COL_Wall_159_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Cornice_159_v06",
+    "colliders": [
+      "COL_Wall_159_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_Front_v06",
+    "colliders": [
+      "COL_Wall_016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_Front_Part002_v06",
+    "colliders": [
+      "COL_Wall_018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_Front_v06",
+    "colliders": [
+      "COL_Wall_017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_EntryHall_v06",
+    "colliders": [
+      "COL_Wall_005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_EntryHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_EntryHall_v06",
+    "colliders": [
+      "COL_Wall_006_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LivingHall_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LivingHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_044_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_LivingHall_v06",
+    "colliders": [
+      "COL_Wall_043_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LivingWest_v06",
+    "colliders": [
+      "COL_Wall_048_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LivingWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_050_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_LivingWest_v06",
+    "colliders": [
+      "COL_Wall_049_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StudyWest_v06",
+    "colliders": [
+      "COL_Wall_084_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StudyWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_086_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_StudyWest_v06",
+    "colliders": [
+      "COL_Wall_085_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_WestNorth_v06",
+    "colliders": [
+      "COL_Wall_037_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_WestNorth_Part002_v06",
+    "colliders": [
+      "COL_Wall_039_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_WestNorth_v06",
+    "colliders": [
+      "COL_Wall_038_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StudyBedroom_v06",
+    "colliders": [
+      "COL_Wall_063_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StudyBedroom_Part002_v06",
+    "colliders": [
+      "COL_Wall_065_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_StudyBedroom_v06",
+    "colliders": [
+      "COL_Wall_064_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningSouth_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningSouth_Part002_v06",
+    "colliders": [
+      "COL_Wall_022_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_DiningSouth_v06",
+    "colliders": [
+      "COL_Wall_021_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningNorthWest_v06",
+    "colliders": [
+      "COL_Wall_090_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningNorthWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_DiningNorthWest_v06",
+    "colliders": [
+      "COL_Wall_091_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningNorthEast_v06",
+    "colliders": [
+      "COL_Wall_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_DiningNorthEast_Part002_v06",
+    "colliders": [
+      "COL_Wall_094_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_DiningNorthEast_v06",
+    "colliders": [
+      "COL_Wall_093_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_KitchenNorth_v06",
+    "colliders": [
+      "COL_Wall_095_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_KitchenNorth_Part002_v06",
+    "colliders": [
+      "COL_Wall_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_KitchenNorth_v06",
+    "colliders": [
+      "COL_Wall_096_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_KitchenEast_v06",
+    "colliders": [
+      "COL_Wall_026_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_KitchenEast_Part002_v06",
+    "colliders": [
+      "COL_Wall_028_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_KitchenEast_v06",
+    "colliders": [
+      "COL_Wall_027_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ServiceHall_v06",
+    "colliders": [
+      "COL_Wall_030_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ServiceHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_ServiceHall_v06",
+    "colliders": [
+      "COL_Wall_031_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StorageWest_v06",
+    "colliders": [
+      "COL_Wall_100_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_StorageWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_StorageWest_v06",
+    "colliders": [
+      "COL_Wall_101_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BreakerWest_v06",
+    "colliders": [
+      "COL_Wall_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BreakerWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_106_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_BreakerWest_v06",
+    "colliders": [
+      "COL_Wall_105_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ToiletWest_v06",
+    "colliders": [
+      "COL_Wall_034_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ToiletWest_Part002_v06",
+    "colliders": [
+      "COL_Wall_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_ToiletWest_v06",
+    "colliders": [
+      "COL_Wall_035_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ToiletCloset_v06",
+    "colliders": [
+      "COL_Wall_157_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_ToiletCloset_Part002_v06",
+    "colliders": [
+      "COL_Wall_159_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_ToiletCloset_v06",
+    "colliders": [
+      "COL_Wall_158_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BedroomHall_v06",
+    "colliders": [
+      "COL_Wall_068_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BedroomHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_070_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_BedroomHall_v06",
+    "colliders": [
+      "COL_Wall_069_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BedroomCloset_v06",
+    "colliders": [
+      "COL_Wall_118_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BedroomCloset_Part002_v06",
+    "colliders": [
+      "COL_Wall_120_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_BedroomCloset_v06",
+    "colliders": [
+      "COL_Wall_119_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BathroomHall_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BathroomHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_074_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_BathroomHall_v06",
+    "colliders": [
+      "COL_Wall_073_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LaundryHall_v06",
+    "colliders": [
+      "COL_Wall_075_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LaundryHall_Part002_v06",
+    "colliders": [
+      "COL_Wall_077_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_LaundryHall_v06",
+    "colliders": [
+      "COL_Wall_076_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LaundryBack_v06",
+    "colliders": [
+      "COL_Wall_138_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_LaundryBack_Part002_v06",
+    "colliders": [
+      "COL_Wall_140_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_LaundryBack_v06",
+    "colliders": [
+      "COL_Wall_139_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BackNorth_v06",
+    "colliders": [
+      "COL_Wall_078_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_BackNorth_Part002_v06",
+    "colliders": [
+      "COL_Wall_080_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_BackNorth_v06",
+    "colliders": [
+      "COL_Wall_079_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_Rear_v06",
+    "colliders": [
+      "COL_Wall_141_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrame_Rear_Part002_v06",
+    "colliders": [
+      "COL_Wall_143_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DoorFrameTop_Rear_v06",
+    "colliders": [
+      "COL_Wall_142_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Rug_Living_v06",
+    "colliders": [
+      "COL_LivingCoffeeTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Rug_Dining_v06",
+    "colliders": [
+      "COL_DiningTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Rug_Bedroom_v06",
+    "colliders": [
+      "COL_BedFrame_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_EntranceRug_v06",
+    "colliders": [
+      "COL_Floor_EntranceHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LongHallRunner_v06",
+    "colliders": [
+      "COL_Floor_LongHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Entrance_v06",
+    "colliders": [
+      "COL_Wall_019_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_NorthHall_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Living_v06",
+    "colliders": [
+      "COL_LivingBookcase_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Kitchen_v06",
+    "colliders": [
+      "COL_Wall_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Dining_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Laundry_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_Storage_v06",
+    "colliders": [
+      "COL_StorageShelf_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Lamp_LongHall_v06",
+    "colliders": [
+      "COL_Wall_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_126_Cut01_v06",
+    "colliders": [
+      "COL_Wall_126_Cut01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_126_Cut02_v06",
+    "colliders": [
+      "COL_Wall_126_Cut02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_126_Cut06_v06",
+    "colliders": [
+      "COL_Wall_126_Cut06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_126_Cut01_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_126_Cut02_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_129_Cut01_v06",
+    "colliders": [
+      "COL_Wall_129_Cut01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_129_Cut02_v06",
+    "colliders": [
+      "COL_Wall_129_Cut02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_129_Cut06_v06",
+    "colliders": [
+      "COL_Wall_129_Cut06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_129_Cut01_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_129_Cut02_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_146_Cut03_v06",
+    "colliders": [
+      "COL_Wall_146_Cut03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_146_Cut04_v06",
+    "colliders": [
+      "COL_Wall_146_Cut04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_146_Cut06_v06",
+    "colliders": [
+      "COL_Wall_146_Cut06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_146_Cut03_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_146_Cut04_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_156_Cut03_v06",
+    "colliders": [
+      "COL_Wall_156_Cut03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_156_Cut04_v06",
+    "colliders": [
+      "COL_Wall_156_Cut04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wall_156_Cut06_v06",
+    "colliders": [
+      "COL_Wall_156_Cut06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_156_Cut03_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Wainscot_156_Cut04_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitFrame_001_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitPhoto_001_v06",
+    "colliders": [
+      "COL_Wall_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitFrame_v06_v06",
+    "colliders": [
+      "COL_Wall_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitPhoto_v06_v06",
+    "colliders": [
+      "COL_Wall_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitFrame_003_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitPhoto_003_v06",
+    "colliders": [
+      "COL_Wall_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitFrame_004_v06",
+    "colliders": [
+      "COL_Wall_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_PortraitPhoto_004_v06",
+    "colliders": [
+      "COL_Wall_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_001_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_v06_v06",
+    "colliders": [
+      "COL_Wall_023_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_003_v06",
+    "colliders": [
+      "COL_Wall_130_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_004_v06",
+    "colliders": [
+      "COL_Wall_153_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_005_v06",
+    "colliders": [
+      "COL_Wall_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DampPatch_006_v06",
+    "colliders": [
+      "COL_LivingBookcase_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_01_L_v06",
+    "colliders": [
+      "COL_Window_110_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_01_R_v06",
+    "colliders": [
+      "COL_Window_110_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_02_L_v06",
+    "colliders": [
+      "COL_Window_v06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_02_R_v06",
+    "colliders": [
+      "COL_Window_v06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_03_L_v06",
+    "colliders": [
+      "COL_Window_128_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_03_R_v06",
+    "colliders": [
+      "COL_Window_128_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_04_L_v06",
+    "colliders": [
+      "COL_Wall_089_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Curtain_04_R_v06",
+    "colliders": [
+      "COL_Wall_087_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingFixture_LongHall_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingBulb_LongHall_v06",
+    "colliders": [
+      "COL_Wall_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingFixture_Entrance_v06",
+    "colliders": [
+      "COL_Wall_017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingBulb_Entrance_v06",
+    "colliders": [
+      "COL_Wall_017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingFixture_NorthHall_v06",
+    "colliders": [
+      "COL_Wall_096_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingBulb_NorthHall_v06",
+    "colliders": [
+      "COL_Wall_096_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingFixture_Bathroom_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingBulb_Bathroom_v06",
+    "colliders": [
+      "COL_Wall_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingFixture_Bedroom_v06",
+    "colliders": [
+      "COL_Wall_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_CeilingBulb_Bedroom_v06",
+    "colliders": [
+      "COL_Wall_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Floor01_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Floor01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Roof01_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Roof01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Floor02_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Floor02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Roof02_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Roof02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Floor03_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Floor03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Roof03_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Roof03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Floor04_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Floor04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Roof04_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Roof04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Floor05_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Floor05_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Roof05_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Roof05_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall001_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall003_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall003_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall005_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall006_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall006_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall007_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall009_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall011_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall013_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall013_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall014_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_BathLaundry_Wall015_v06",
+    "colliders": [
+      "COL_Duct_F1_BathLaundry_Wall015_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Bath-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Bath1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Laundry-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Laundry1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor01_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof01_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof01_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor02_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof02_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof02_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor03_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof03_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof03_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor04_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof04_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof04_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor05_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor05_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof05_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof05_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Floor06_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Floor06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Roof06_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Roof06_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall000_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall000_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall002_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall004_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall004_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall006_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall006_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall007_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall009_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall011_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall012_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall012_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall014_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall016_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall017_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Duct_F1_StoreBreaker_Wall018_v06",
+    "colliders": [
+      "COL_Duct_F1_StoreBreaker_Wall018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Store-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Store1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Breaker-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_VentFrame_Breaker1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Chimney_v06",
+    "colliders": [
+      "COL_Chimney_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ChimneyCrown_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ChimneyFlue_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_0_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_0_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_0_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_0_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_1_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_1_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_1_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_1_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_2_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_2_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_2_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_2_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_3_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_3_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_3_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_3_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_4_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_4_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_4_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_4_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_5_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_5_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_5_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_5_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_6_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_6_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_6_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_6_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_7_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_7_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_7_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_7_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_8_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_8_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_8_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_8_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_9_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_9_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_9_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_9_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_10_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_10_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_10_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_10_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_11_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowJamb_11_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_11_-1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ExteriorWindowRail_11_1_v06",
+    "colliders": [],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LivingCoffeeTable_001_v06",
+    "colliders": [
+      "COL_LivingCoffeeTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LivingCoffeeTable_Clutter_001_v06",
+    "colliders": [
+      "COL_LivingCoffeeTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LivingCoffeeTable_Clutter_002_v06",
+    "colliders": [
+      "COL_LivingCoffeeTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Sofa_North_001_v06",
+    "colliders": [
+      "COL_Sofa_North_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Sofa_East_001_v06",
+    "colliders": [
+      "COL_Sofa_East_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Piano_001_v06",
+    "colliders": [
+      "COL_Piano_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Fireplace_001_v06",
+    "colliders": [
+      "COL_Fireplace_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LivingBookcase_001_v06",
+    "colliders": [
+      "COL_LivingBookcase_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyBooks_001_v06",
+    "colliders": [
+      "COL_StudyBooks_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyDesk_001_v06",
+    "colliders": [
+      "COL_StudyDesk_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyDesk_Clutter_001_v06",
+    "colliders": [
+      "COL_StudyDesk_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyDesk_Clutter_002_v06",
+    "colliders": [
+      "COL_StudyDesk_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyChair_001_v06",
+    "colliders": [
+      "COL_StudyChair_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StudyLowShelf_001_v06",
+    "colliders": [
+      "COL_StudyLowShelf_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DiningTable_001_v06",
+    "colliders": [
+      "COL_DiningTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DiningTable_Plate_001_v06",
+    "colliders": [
+      "COL_DiningTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DiningTable_Plate_002_v06",
+    "colliders": [
+      "COL_DiningTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DiningTable_Plate_003_v06",
+    "colliders": [
+      "COL_DiningTable_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_W0_001_v06",
+    "colliders": [
+      "COL_Dining_W0_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_E0_001_v06",
+    "colliders": [
+      "COL_Dining_E0_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_W1_001_v06",
+    "colliders": [
+      "COL_Dining_W1_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_E1_001_v06",
+    "colliders": [
+      "COL_Dining_E1_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_W2_001_v06",
+    "colliders": [
+      "COL_Dining_W2_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_E2_001_v06",
+    "colliders": [
+      "COL_Dining_E2_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_N_001_v06",
+    "colliders": [
+      "COL_Dining_N_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dining_S_001_v06",
+    "colliders": [
+      "COL_Dining_S_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_DiningSideboard_001_v06",
+    "colliders": [
+      "COL_DiningSideboard_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Clock_001_v06",
+    "colliders": [
+      "COL_Clock_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenCounterNorth_001_v06",
+    "colliders": [
+      "COL_KitchenCounterNorth_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenCounterEast_001_v06",
+    "colliders": [
+      "COL_KitchenCounterEast_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_001_v06",
+    "colliders": [
+      "COL_KitchenIsland_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_Plate_001_v06",
+    "colliders": [
+      "COL_KitchenIsland_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_Plate_002_v06",
+    "colliders": [
+      "COL_KitchenIsland_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_0_001_v06",
+    "colliders": [
+      "COL_KitchenIsland_0_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_1_001_v06",
+    "colliders": [
+      "COL_KitchenIsland_1_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenIsland_2_001_v06",
+    "colliders": [
+      "COL_KitchenIsland_2_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_KitchenHideCupboard_001_v06",
+    "colliders": [
+      "COL_KitchenHideCupboard_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BedFrame_001_v06",
+    "colliders": [
+      "COL_BedFrame_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BedroomDresser_001_v06",
+    "colliders": [
+      "COL_BedroomDresser_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BedroomArmchair_001_v06",
+    "colliders": [
+      "COL_BedroomArmchair_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ClosetShelves_001_v06",
+    "colliders": [
+      "COL_ClosetShelves_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BathVolume_001_v06",
+    "colliders": [
+      "COL_BathVolume_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BathroomVanity_001_v06",
+    "colliders": [
+      "COL_BathroomVanity_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_BathroomWC_001_v06",
+    "colliders": [
+      "COL_BathroomWC_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Washer_001_v06",
+    "colliders": [
+      "COL_Washer_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Dryer_001_v06",
+    "colliders": [
+      "COL_Dryer_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LaundryCounter_001_v06",
+    "colliders": [
+      "COL_LaundryCounter_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_LaundryShelves_001_v06",
+    "colliders": [
+      "COL_LaundryShelves_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageShelf_001_v06",
+    "colliders": [
+      "COL_StorageShelf_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageShelf_Part002_001_v06",
+    "colliders": [
+      "COL_StorageShelf_Part002_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageShelf_Part003_001_v06",
+    "colliders": [
+      "COL_StorageShelf_Part003_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageCrate0_001_v06",
+    "colliders": [
+      "COL_StorageCrate0_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageCrate1_001_v06",
+    "colliders": [
+      "COL_StorageCrate1_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageCrate2_001_v06",
+    "colliders": [
+      "COL_StorageCrate2_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_StorageLocker_001_v06",
+    "colliders": [
+      "COL_StorageLocker_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Breaker_001_v06",
+    "colliders": [
+      "COL_Breaker_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ToiletWC_001_v06",
+    "colliders": [
+      "COL_ToiletWC_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ToiletSink_001_v06",
+    "colliders": [
+      "COL_ToiletSink_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_ToiletClosetShelf_001_v06",
+    "colliders": [
+      "COL_ToiletClosetShelf_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_EntranceConsole_001_v06",
+    "colliders": [
+      "COL_EntranceConsole_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_SingleStoreyRoof_001_v06",
+    "colliders": [
+      "COL_SingleStoreyRoof_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_000_v06",
+    "colliders": [
+      "COL_Eave_000_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_001_v06",
+    "colliders": [
+      "COL_Eave_001_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_002_v06",
+    "colliders": [
+      "COL_Eave_002_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_003_v06",
+    "colliders": [
+      "COL_Eave_003_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_004_v06",
+    "colliders": [
+      "COL_Eave_004_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_005_v06",
+    "colliders": [
+      "COL_Eave_005_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_006_v06",
+    "colliders": [
+      "COL_Eave_006_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_007_v06",
+    "colliders": [
+      "COL_Eave_007_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_008_v06",
+    "colliders": [
+      "COL_Eave_008_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_009_v06",
+    "colliders": [
+      "COL_Eave_009_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_010_v06",
+    "colliders": [
+      "COL_Eave_010_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_011_v06",
+    "colliders": [
+      "COL_Eave_011_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_012_v06",
+    "colliders": [
+      "COL_Eave_012_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_013_v06",
+    "colliders": [
+      "COL_Eave_013_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_014_v06",
+    "colliders": [
+      "COL_Eave_014_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_015_v06",
+    "colliders": [
+      "COL_Eave_015_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_016_v06",
+    "colliders": [
+      "COL_Eave_016_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_017_v06",
+    "colliders": [
+      "COL_Eave_017_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_018_v06",
+    "colliders": [
+      "COL_Eave_018_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_019_v06",
+    "colliders": [
+      "COL_Eave_019_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_020_v06",
+    "colliders": [
+      "COL_Eave_020_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_021_v06",
+    "colliders": [
+      "COL_Eave_021_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_022_v06",
+    "colliders": [
+      "COL_Eave_022_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_023_v06",
+    "colliders": [
+      "COL_Eave_023_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_024_v06",
+    "colliders": [
+      "COL_Eave_024_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_025_v06",
+    "colliders": [
+      "COL_Eave_025_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_026_v06",
+    "colliders": [
+      "COL_Eave_026_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_027_v06",
+    "colliders": [
+      "COL_Eave_027_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_028_v06",
+    "colliders": [
+      "COL_Eave_028_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_029_v06",
+    "colliders": [
+      "COL_Eave_029_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_030_v06",
+    "colliders": [
+      "COL_Eave_030_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_031_v06",
+    "colliders": [
+      "COL_Eave_031_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_032_v06",
+    "colliders": [
+      "COL_Eave_032_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_033_v06",
+    "colliders": [
+      "COL_Eave_033_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_034_v06",
+    "colliders": [
+      "COL_Eave_034_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_035_v06",
+    "colliders": [
+      "COL_Eave_035_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_036_v06",
+    "colliders": [
+      "COL_Eave_036_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_037_v06",
+    "colliders": [
+      "COL_Eave_037_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_038_v06",
+    "colliders": [
+      "COL_Eave_038_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_039_v06",
+    "colliders": [
+      "COL_Eave_039_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_040_v06",
+    "colliders": [
+      "COL_Eave_040_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_041_v06",
+    "colliders": [
+      "COL_Eave_041_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_042_v06",
+    "colliders": [
+      "COL_Eave_042_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_043_v06",
+    "colliders": [
+      "COL_Eave_043_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_044_v06",
+    "colliders": [
+      "COL_Eave_044_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_045_v06",
+    "colliders": [
+      "COL_Eave_045_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_046_v06",
+    "colliders": [
+      "COL_Eave_046_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_047_v06",
+    "colliders": [
+      "COL_Eave_047_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_048_v06",
+    "colliders": [
+      "COL_Eave_048_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_049_v06",
+    "colliders": [
+      "COL_Eave_049_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_050_v06",
+    "colliders": [
+      "COL_Eave_050_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_051_v06",
+    "colliders": [
+      "COL_Eave_051_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_052_v06",
+    "colliders": [
+      "COL_Eave_052_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_053_v06",
+    "colliders": [
+      "COL_Eave_053_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_054_v06",
+    "colliders": [
+      "COL_Eave_054_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_055_v06",
+    "colliders": [
+      "COL_Eave_055_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_056_v06",
+    "colliders": [
+      "COL_Eave_056_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_057_v06",
+    "colliders": [
+      "COL_Eave_057_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_058_v06",
+    "colliders": [
+      "COL_Eave_058_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_059_v06",
+    "colliders": [
+      "COL_Eave_059_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_060_v06",
+    "colliders": [
+      "COL_Eave_060_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_061_v06",
+    "colliders": [
+      "COL_Eave_061_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_062_v06",
+    "colliders": [
+      "COL_Eave_062_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_063_v06",
+    "colliders": [
+      "COL_Eave_063_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_064_v06",
+    "colliders": [
+      "COL_Eave_064_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_065_v06",
+    "colliders": [
+      "COL_Eave_065_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_066_v06",
+    "colliders": [
+      "COL_Eave_066_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_067_v06",
+    "colliders": [
+      "COL_Eave_067_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_068_v06",
+    "colliders": [
+      "COL_Eave_068_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_069_v06",
+    "colliders": [
+      "COL_Eave_069_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_070_v06",
+    "colliders": [
+      "COL_Eave_070_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_071_v06",
+    "colliders": [
+      "COL_Eave_071_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_072_v06",
+    "colliders": [
+      "COL_Eave_072_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_073_v06",
+    "colliders": [
+      "COL_Eave_073_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_074_v06",
+    "colliders": [
+      "COL_Eave_074_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_075_v06",
+    "colliders": [
+      "COL_Eave_075_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_076_v06",
+    "colliders": [
+      "COL_Eave_076_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_077_v06",
+    "colliders": [
+      "COL_Eave_077_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_078_v06",
+    "colliders": [
+      "COL_Eave_078_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_079_v06",
+    "colliders": [
+      "COL_Eave_079_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_080_v06",
+    "colliders": [
+      "COL_Eave_080_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_081_v06",
+    "colliders": [
+      "COL_Eave_081_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_082_v06",
+    "colliders": [
+      "COL_Eave_082_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_083_v06",
+    "colliders": [
+      "COL_Eave_083_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_084_v06",
+    "colliders": [
+      "COL_Eave_084_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_085_v06",
+    "colliders": [
+      "COL_Eave_085_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_086_v06",
+    "colliders": [
+      "COL_Eave_086_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_087_v06",
+    "colliders": [
+      "COL_Eave_087_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_088_v06",
+    "colliders": [
+      "COL_Eave_088_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_089_v06",
+    "colliders": [
+      "COL_Eave_089_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_090_v06",
+    "colliders": [
+      "COL_Eave_090_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_091_v06",
+    "colliders": [
+      "COL_Eave_091_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_092_v06",
+    "colliders": [
+      "COL_Eave_092_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_093_v06",
+    "colliders": [
+      "COL_Eave_093_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_094_v06",
+    "colliders": [
+      "COL_Eave_094_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_095_v06",
+    "colliders": [
+      "COL_Eave_095_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_096_v06",
+    "colliders": [
+      "COL_Eave_096_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_097_v06",
+    "colliders": [
+      "COL_Eave_097_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_098_v06",
+    "colliders": [
+      "COL_Eave_098_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_099_v06",
+    "colliders": [
+      "COL_Eave_099_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_100_v06",
+    "colliders": [
+      "COL_Eave_100_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_101_v06",
+    "colliders": [
+      "COL_Eave_101_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_102_v06",
+    "colliders": [
+      "COL_Eave_102_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_103_v06",
+    "colliders": [
+      "COL_Eave_103_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_104_v06",
+    "colliders": [
+      "COL_Eave_104_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Eave_105_v06",
+    "colliders": [
+      "COL_Eave_105_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_EntranceHall_v06",
+    "colliders": [
+      "COL_Ceiling_EntranceHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_LongHall_v06",
+    "colliders": [
+      "COL_Ceiling_LongHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Living_v06",
+    "colliders": [
+      "COL_Ceiling_Living_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Study_v06",
+    "colliders": [
+      "COL_Ceiling_Study_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_WestPassage_v06",
+    "colliders": [
+      "COL_Ceiling_WestPassage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Dining_v06",
+    "colliders": [
+      "COL_Ceiling_Dining_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Kitchen_v06",
+    "colliders": [
+      "COL_Ceiling_Kitchen_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_NorthHall_v06",
+    "colliders": [
+      "COL_Ceiling_NorthHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Bedroom_v06",
+    "colliders": [
+      "COL_Ceiling_Bedroom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_BedroomCloset_v06",
+    "colliders": [
+      "COL_Ceiling_BedroomCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Bathroom_v06",
+    "colliders": [
+      "COL_Ceiling_Bathroom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Laundry_v06",
+    "colliders": [
+      "COL_Ceiling_Laundry_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_BackEntrance_v06",
+    "colliders": [
+      "COL_Ceiling_BackEntrance_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Storage_v06",
+    "colliders": [
+      "COL_Ceiling_Storage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_EastPassage_v06",
+    "colliders": [
+      "COL_Ceiling_EastPassage_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_BreakerRoom_v06",
+    "colliders": [
+      "COL_Ceiling_BreakerRoom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_Toilet_v06",
+    "colliders": [
+      "COL_Ceiling_Toilet_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GEO_Ceiling_ToiletCloset_v06",
+    "colliders": [
+      "COL_Ceiling_ToiletCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_Front_v06",
+    "colliders": [
+      "COL_Door_Front_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_LivingHall_v06",
+    "colliders": [
+      "COL_Door_LivingHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_StudyWest_v06",
+    "colliders": [
+      "COL_Door_StudyWest_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_StudyBedroom_v06",
+    "colliders": [
+      "COL_Door_StudyBedroom_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_DiningSouth_v06",
+    "colliders": [
+      "COL_Door_DiningSouth_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_DiningNorthWest_v06",
+    "colliders": [
+      "COL_Door_DiningNorthWest_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_DiningNorthEast_v06",
+    "colliders": [
+      "COL_Door_DiningNorthEast_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_KitchenNorth_v06",
+    "colliders": [
+      "COL_Door_KitchenNorth_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_KitchenEast_v06",
+    "colliders": [
+      "COL_Door_KitchenEast_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_ServiceHall_v06",
+    "colliders": [
+      "COL_Door_ServiceHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_StorageWest_v06",
+    "colliders": [
+      "COL_Door_StorageWest_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_BreakerWest_v06",
+    "colliders": [
+      "COL_Door_BreakerWest_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_ToiletWest_v06",
+    "colliders": [
+      "COL_Door_ToiletWest_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_ToiletCloset_v06",
+    "colliders": [
+      "COL_Door_ToiletCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_BedroomHall_v06",
+    "colliders": [
+      "COL_Door_BedroomHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_BedroomCloset_v06",
+    "colliders": [
+      "COL_Door_BedroomCloset_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_BathroomHall_v06",
+    "colliders": [
+      "COL_Door_BathroomHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_LaundryHall_v06",
+    "colliders": [
+      "COL_Door_LaundryHall_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_LaundryBack_v06",
+    "colliders": [
+      "COL_Door_LaundryBack_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  },
+  {
+    "render": "GIMMICK_Door_Rear_v06",
+    "colliders": [
+      "COL_Door_Rear_v06"
+    ],
+    "detail_without_dedicated_collision": false
+  }
+]

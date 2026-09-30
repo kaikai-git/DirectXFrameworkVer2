@@ -16,9 +16,6 @@
 #include "Renderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
-#include "Prefab/PrefabManager.h"
-#include "WindowManager.h"
-#include <cmath>
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -141,7 +138,6 @@ void Debugger::BeginFrame(Renderer* renderer)
     DebugDrawRay();
 
     ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
-    PrefabManager::GetInstance().DrawWindow(selectedObject);
 }
 
 /**
@@ -351,21 +347,6 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
         }
     }
 
-    if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
-    {
-        for (const auto& [id, record] : scene->prefabInstances)
-        {
-            if (record.status == "Ready") continue;
-            ImGui::PushID(id.c_str());
-            const auto label = record.prefabPath + " [" + record.status + "]";
-            if (ImGui::Selectable(label.c_str(), mSelectedPrefabRecord == id))
-            {
-                selectedObject = nullptr;
-                mSelectedPrefabRecord = id;
-            }
-            ImGui::PopID();
-        }
-    }
     ImGui::Separator();
 
     //ゲームオブジェクトをGUIで動的生成
@@ -397,14 +378,12 @@ void Debugger::DrawObjectTree(GameObject* obj)
 
     ImGui::PushID((void*)obj);// 同名オブジェクトが複数いてもIDを区別する
 
-    const std::string label = obj->GetName() + (obj->IsPrefabInstance() ? " [Prefab]" : "");
-    bool isOpen = ImGui::TreeNodeEx(label.c_str(), flags);
+    bool isOpen = ImGui::TreeNodeEx(obj->GetName().c_str(), flags);
 
     // クリックで選択
     if (ImGui::IsItemClicked())
     {
         selectedObject = obj;
-        mSelectedPrefabRecord.clear();
     }
 
     if (isOpen && !children.empty())
@@ -420,9 +399,9 @@ void Debugger::DrawObjectTree(GameObject* obj)
 }
 
 
-/**
- * @brief 選択ObjectまたはMissing Recordを表示し、Edit中のPrefab構造・基本設定を保護する
- */
+/// <summary>
+/// インスペクターを表示
+/// </summary>
 void Debugger::ShowInspector()
 {
     ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
@@ -436,9 +415,7 @@ void Debugger::ShowInspector()
 
     if (selectedObject == nullptr)
     {
-        if (!mSelectedPrefabRecord.empty() && SceneManager::GetInstance().GetCurrentScene())
-            PrefabManager::GetInstance().DrawRecordInspector(*SceneManager::GetInstance().GetCurrentScene(), mSelectedPrefabRecord);
-        else ImGui::Text("No object selected");
+        ImGui::Text("No object selected");
         ImGui::End();
         return;
     }
@@ -447,8 +424,6 @@ void Debugger::ShowInspector()
     ImGui::Text("Name: %s", selectedObject->GetName().c_str());
     ImGui::Separator();
 
-    PrefabManager::GetInstance().DrawInspector(*selectedObject);
-    const bool prefabLocked = selectedObject->IsPrefabInstance() && SceneManager::GetInstance().IsEditMode();
     // ゲームオブジェクトのデバッグ
     selectedObject->DebugGameObject();
 
@@ -474,15 +449,13 @@ void Debugger::ShowInspector()
 
         // コンポーネントの開閉状態に関係なく、有効・無効をヘッダーのチェックマークで切り替えられるようにする。
         bool isComponentEnabled = component->GetEnable();
-        ImGui::BeginDisabled(prefabLocked);
         if (ImGui::Checkbox("##ComponentEnabled", &isComponentEnabled))
         {
             component->SetEnable(isComponentEnabled);
         }
-        ImGui::EndDisabled();
         ImGui::SameLine();
 
-        if (isSpatialComponent || prefabLocked)
+        if (isSpatialComponent)
         {
             isOpen = ImGui::CollapsingHeader(component->GetTypeName());
         }
@@ -514,9 +487,7 @@ void Debugger::ShowInspector()
   
     // コンポーネント追加
     ImGui::Separator();
-    ImGui::BeginDisabled(prefabLocked);
     AddComponentOnGUI(selectedObject);
-    ImGui::EndDisabled();
 
 
     auto transform = selectedObject->GetComponent<Transform>();
@@ -525,11 +496,9 @@ void Debugger::ShowInspector()
         Scene* scene = SceneManager::GetInstance().GetCurrentScene();
         if (scene && !scene->GetSceneCameraComponents().empty())
         {
-            CameraComponent* camera = scene->GetSceneCameraComponents()[0];
-            // 実際に操作しているWindowのカメラを使い、Prefabの展開順でGizmoの視点が変わらないようにする。
-            if (auto* focusedWindow = WindowManager::GetFocusedWindow())
-                if (focusedWindow->GetTargetCamera()) camera = focusedWindow->GetTargetCamera();
-            DrawTransformGizmo(*transform, camera->GetViewMatrix(), camera->GetProjectionMatrix());
+            Matrix view = scene->GetSceneCameraComponents()[0]->GetViewMatrix();
+            Matrix proj = scene->GetSceneCameraComponents()[0]->GetProjectionMatrix();
+            DrawTransformGizmo(*transform, view, proj);
         }
     }
 
@@ -688,55 +657,15 @@ void Debugger::DebugDrawRay()
 }
 
 
-bool Debugger::ApplyTransformGizmo(Transform& transform, const Matrix& worldMatrix, TransformGizmoOperation operation)
-{
-    Matrix localMatrix = worldMatrix;
-    if (auto* parent = transform.GetParent())
-    {
-        const Matrix parentWorld = parent->GetWorldMatrix();
-        const float determinant = parentWorld.Determinant();
-        // ゼロScaleの親では逆変換が成立しないため、NaNをTransformとOverrideへ書き込まない。
-        if (!std::isfinite(determinant) || std::abs(determinant) <= 1.0e-8f) return false;
-        // Gizmoはワールド空間で操作するため、親の変換を除いて保存するローカル値へ戻す。
-        localMatrix = worldMatrix * parentWorld.Invert();
-    }
-    Vector3 position = localMatrix.Translation();
-    Vector3 scale;
-    Quaternion rotation;
-    if (operation != TransformGizmoOperation::Translate && !localMatrix.Decompose(scale, rotation, position)) return false;
-    const auto finite = [](float value) { return std::isfinite(value); };
-    // 分解できても数値が壊れている場合は、書き込みと編集通知の双方を行わない。
-    if (operation == TransformGizmoOperation::Translate)
-    {
-        if (!finite(position.x) || !finite(position.y) || !finite(position.z)) return false;
-        transform.SetLocalPosition(position);
-        transform.GetProperties().NotifyUserEdited("Position");
-    }
-    else if (operation == TransformGizmoOperation::Rotate)
-    {
-        if (!finite(rotation.x) || !finite(rotation.y) || !finite(rotation.z) || !finite(rotation.w)) return false;
-        transform.SetLocalRotation(rotation);
-        transform.GetProperties().NotifyUserEdited("Rotation");
-    }
-    else
-    {
-        if (!finite(scale.x) || !finite(scale.y) || !finite(scale.z)) return false;
-        transform.SetLocalScale(scale);
-        transform.GetProperties().NotifyUserEdited("Scale");
-    }
-    return true;
-}
-
-/**
- * @brief 選択したTransformのワールド位置へGizmoを表示し操作モードごとに値を更新する
- * @param transform 操作対象
- * @param viewMatrix 表示カメラのビュー行列
- * @param projMatrix 表示カメラの射影行列
- */
 void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix)
 {
-    // 親を持つPrefab ChildもScene上の実際の位置で操作できるよう、ワールド行列を渡す。
-    Matrix gizmoWorld = transform.GetWorldMatrix();
+    // 1. 今のTransformから行列を作成
+    Matrix localMatrix = Matrix::CreateScale(transform.GetLocalScale()) *
+        Matrix::CreateFromQuaternion(transform.GetLocalRotation()) *
+        Matrix::CreateTranslation(transform.GetLocalPosition());
+
+    // DirectX(SimpleMath)とImGuizmo(OpenGL形式)の並び順のズレを「転置」で直す
+    Matrix gizmoWorld = localMatrix;
     Matrix gizmoView = Matrix(viewMatrix);
     Matrix gizmoProj = Matrix(projMatrix);
 
@@ -767,17 +696,23 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     if (DebugInput::GetKeyTrigger(VK_E)|| ImGui::Button("Rotate (E)"))currentOp = ImGuizmo::ROTATE;
     ImGui::SameLine();
 
-    if (DebugInput::GetKeyTrigger(VK_R) || ImGui::Button("Scale (R)"))currentOp = ImGuizmo::SCALE;
+    if (DebugInput::GetKeyTrigger(VK_R) || ImGui::Button("Rotate (R)"))currentOp = ImGuizmo::SCALE;
 
-    const bool manipulated = ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
+    ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
 
     // 4. マウス操作をTransformに書き戻す
-    if (manipulated)
+    if (ImGuizmo::IsUsing())
     {
-        Matrix manipulatedWorld;
-        memcpy(&manipulatedWorld, floatWorld, sizeof(floatWorld));
-        const auto operation = currentOp == ImGuizmo::TRANSLATE ? TransformGizmoOperation::Translate :
-            currentOp == ImGuizmo::ROTATE ? TransformGizmoOperation::Rotate : TransformGizmoOperation::Scale;
-        ApplyTransformGizmo(transform, manipulatedWorld, operation);
+        float newPos[3], newRot[3], newScale[3];
+
+        // 変化した行列(floatWorld)から、Pos, Rot(オイラー度数), Scaleを分解抽出
+        ImGuizmo::DecomposeMatrixToComponents(floatWorld, newPos, newRot, newScale);
+
+        //Transform クラスの定義（float 3つを受け取る）に合わせて反映
+        transform.SetLocalPosition(newPos[0], newPos[1], newPos[2]);
+        transform.SetLocalScale(newScale[0], newScale[1], newScale[2]);
+
+        // 回転の反映（度数をラジアンに変換してクォータニオンを再構築）
+        transform.SetLocalRotation(newRot[0], newRot[1], newRot[2]);
     }
 }

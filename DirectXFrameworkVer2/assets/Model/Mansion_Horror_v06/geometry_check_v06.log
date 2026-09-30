@@ -1,0 +1,10 @@
+BlenderMCP: cannot start server in background mode (blender -b) - commands would never execute
+BlenderMCP: run Blender with a GUI, or use a virtual display: xvfb-run -a blender
+BlenderMCP addon registered
+DOORS 0 CORRIDORS [{'location': 'WestPassage', 'clear_width_m': 1.7420434951782227, 'boundary_objects': ['COL_Wall_084_v06', 'COL_Wall_040_v06']}, {'location': 'NorthHall', 'clear_width_m': 2.1051214933395386, 'boundary_objects': ['COL_Wall_094_v06', 'COL_Wall_072_v06']}, {'location': 'EastPassage', 'clear_width_m': 2.105118751525879, 'boundary_objects': ['COL_Wall_028_v06', 'COL_Wall_104_v06']}]
+BlenderMCP server stopped
+BlenderMCP addon unregistered
+Blender 4.5.13 LTS (hash daeeeca98fb0 built 2026-08-25 01:50:50)
+Read blend: "D:\GitHub\DirectXFrameworkVer2\DirectXFrameworkVer2\assets\Model\Mansion_Horror_v06\mansion_horror_v06.blend"
+
+Blender quit

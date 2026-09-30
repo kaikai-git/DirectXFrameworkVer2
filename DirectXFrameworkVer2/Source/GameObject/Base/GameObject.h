@@ -16,17 +16,10 @@
 class Transform;
 class RectTransform;
 class ShadowRenderer;
-class Scene;
 
 class GameObject
 {
 private:
-    friend class Scene;
-    Scene* mScene = nullptr;
-    std::string mPrefabInstanceId;
-    std::string mPrefabObjectId;
-    bool mDeferredLifecycle = false;
-    std::vector<Component*> mLoadTargets;
     std::string uuid;   //一意なID
     bool isRuntimeStarted = false; //StartRuntimeが実施されたか
     bool isEditorStarted = false; //Edit用のStartEditorが実施されたか
@@ -130,14 +123,12 @@ public:
          }
          
          // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
-         if (!mDeferredLifecycle && isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
+         if (isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
          {
-             compPtr->InvokeAwake();   // 自己初期化
              compPtr->StartRuntime();   // 他コンポーネントとの連携
          }
-         else if (!mDeferredLifecycle && isEditorStarted && SceneManager::GetInstance().IsEditMode())
+         else if (isEditorStarted && SceneManager::GetInstance().IsEditMode())
          {
-             compPtr->InvokeAwake();
              compPtr->StartEditor();
          }
 
@@ -187,29 +178,10 @@ public:
         return  ptr;
     }
 
-    Scene* GetScene() const { return mScene; }
-    const std::string& GetPrefabInstanceId() const { return mPrefabInstanceId; }
-    const std::string& GetPrefabObjectId() const { return mPrefabObjectId; }
-    bool IsPrefabInstance() const { return !mPrefabInstanceId.empty(); }
-    void SetPrefabMembership(std::string instanceId, std::string objectId) { mPrefabInstanceId = std::move(instanceId); mPrefabObjectId = std::move(objectId); }
-    void SetDeferredLifecycle(bool deferred) { mDeferredLifecycle = deferred; }
-    bool IsDeferredLifecycle() const { return mDeferredLifecycle; }
-    void SetUUID(std::string value) { uuid = std::move(value); }
-    bool GetSelfActive() const { return mSelfActive; }
-    /** @brief Prefab判定へ再入せず単体を破棄予定にする */
-    void MarkDestroyed();
-    /** @brief 全ComponentをPropertyロードより先に生成する @param data 完全Objectデータ */
-    void PrepareDeserialize(const nlohmann::json& data);
-    /** @brief 生成済みComponentへ完全データを適用する @param data 完全Objectデータ */
-    void FinishDeserialize(const nlohmann::json& data);
-
     bool GetActive()const;
     void SetActive(bool _isActive) { mSelfActive = _isActive; }
     std::string GetName()const { return gameObjName; }
 
-
-    void Awake();               //自分自身の準備
-    void AwakeComponents();
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
     void StartRuntime();

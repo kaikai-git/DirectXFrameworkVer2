@@ -279,18 +279,5 @@ void BoxCollider::DebugComponent()
 	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
 	{
 		SetSize(editedSize.x, editedSize.y, editedSize.z);
-		GetProperties().NotifyUserEdited("Size");
 	}
-}
-
-/** @brief 寸法の最終値を検証しReloadでの暗黙の符号補正を避ける */
-bool BoxCollider::ValidateProperties(const nlohmann::json& values, std::string& error) const
-{
-    if (!values.contains("Size")) return true;
-    const auto& value = values["Size"];
-    const float x = value.is_array() ? value[0].get<float>() : value.at("x").get<float>();
-    const float y = value.is_array() ? value[1].get<float>() : value.at("y").get<float>();
-    const float z = value.is_array() ? value[2].get<float>() : value.at("z").get<float>();
-    if (x < 0 || y < 0 || z < 0) { error = "Box寸法は負にできません"; return false; }
-    return true;
 }

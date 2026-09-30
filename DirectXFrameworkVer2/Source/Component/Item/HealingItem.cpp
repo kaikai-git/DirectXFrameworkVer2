@@ -16,7 +16,6 @@ HealingItem::HealingItem(GameObject* owner, const int& updateOrder)
 	RegisterIntProperty("HealAmount", "Heal Amount", mHealAmount, 1.0f, 1, 100);
 
 	SetItemType(ItemType::Healing);
-	GetProperties().SetPolicy("ItemType", PrefabOverridePolicy::NotOverrideable);
 }
 
 ItemUseResult HealingItem::Use(const ItemUseContext& context)

@@ -1,0 +1,25 @@
+Mode standing; grid 509 x 330; polygons 408
+EntranceHall: PASS expected=1 nearest=527 reachable=1 path=1
+LongHall: PASS expected=1 nearest=600 reachable=1 path=7
+Living: PASS expected=1 nearest=645 reachable=1 path=12
+Study: PASS expected=1 nearest=742 reachable=1 path=24
+WestPassage: PASS expected=1 nearest=733 reachable=1 path=16
+Dining: PASS expected=1 nearest=777 reachable=1 path=20
+Kitchen: PASS expected=1 nearest=768 reachable=1 path=32
+NorthHall: PASS expected=1 nearest=836 reachable=1 path=24
+Bedroom: PASS expected=1 nearest=887 reachable=1 path=31
+BedroomCloset: PASS expected=1 nearest=892 reachable=1 path=38
+Bathroom: PASS expected=1 nearest=902 reachable=1 path=31
+Laundry: PASS expected=1 nearest=874 reachable=1 path=33
+BackEntrance: PASS expected=1 nearest=904 reachable=1 path=37
+Storage: PASS expected=1 nearest=804 reachable=1 path=39
+EastPassage: PASS expected=1 nearest=785 reachable=1 path=19
+BreakerRoom: PASS expected=1 nearest=722 reachable=1 path=20
+Toilet: PASS expected=1 nearest=629 reachable=1 path=16
+ToiletCloset: PASS expected=1 nearest=615 reachable=1 path=20
+F1_BathLaundry_0: PASS expected=0 nearest=0 reachable=0 path=0
+F1_BathLaundry_1: PASS expected=0 nearest=0 reachable=0 path=0
+F1_StoreBreaker_0: PASS expected=0 nearest=0 reachable=0 path=0
+F1_StoreBreaker_1: PASS expected=0 nearest=0 reachable=0 path=0
+SCENE_NAV_EXPORT_AND_RELOAD_PASS DirectXFrameworkVer2/assets/Model/Mansion_Horror_v06/Stage_v06.navmesh
+ALL_EXPECTATIONS_MET=true targets=22

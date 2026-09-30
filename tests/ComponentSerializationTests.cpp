@@ -59,9 +59,9 @@ int main()
             Require(restored && restored->value == 123 && !restored->GetEnable(), "Payload roundtrip");
             Require(loaded.GetComponent<EmptyComponent>() != nullptr, "Empty component roundtrip");
             Require(saved == loaded.SaveGameObject(), "Common metadata roundtrip");
-            Require(!ComponentFactory::CreateComponent("UnknownComponent", &loaded), "Unknown type");
-            Require(!ComponentFactory::CreateComponent("Transform", nullptr), "Null owner");
-            Require(!ComponentFactory::CreateComponent("RectTransform", &loaded), "Wrong object space");
+            Require(!ComponentFactory::Create("UnknownComponent", &loaded), "Unknown type");
+            Require(!ComponentFactory::Create("Transform", nullptr), "Null owner");
+            Require(!ComponentFactory::Create("RectTransform", &loaded), "Wrong object space");
         }
 
         // Image等のコンストラクタがGPUリソースを作るため、描画せずに共通デバイスだけを用意する。
@@ -73,7 +73,7 @@ int main()
             const auto space = name == "RectTransform" || name == "Image" || name == "UIText" || name == "Button"
                 ? GameObjectSpace::UI : GameObjectSpace::World;
             GameObject source(space);
-            Component* component = ComponentFactory::CreateComponent(name, &source);
+            Component* component = ComponentFactory::Create(name, &source);
             Require(component && name == component->GetTypeName(), "Factory type mismatch: " + name);
             // 未指定テクスチャの読込は既存実装が許容しないため、有効な画像で保存経路を検証する。
             if (auto* image = dynamic_cast<Image*>(component)) image->SetImage("default");

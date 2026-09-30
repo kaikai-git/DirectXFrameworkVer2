@@ -4,10 +4,11 @@
 
 enum class BGM_LABEL
 {
-	TITLE,		// 既存シーンとの互換性を保つための旧タイトル曲
+	ENVIROMENT,	//環境音
 	TITLE_A,	// タイトル画面用BGM A
 	TITLE_B,	// タイトル画面用BGM B
 	TITLE_C,	// タイトル画面用BGM C
+	CHASE,		// 敵の追跡中に再生するBGM
 	MAX
 };
 

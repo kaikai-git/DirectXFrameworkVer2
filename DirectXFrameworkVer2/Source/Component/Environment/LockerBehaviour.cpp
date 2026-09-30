@@ -368,7 +368,6 @@ void LockerBehaviour::DebugComponent()
 
     if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
     {
-        GetProperties().NotifyUserEdited("CloseAngle");
         if (mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE)
         {
             mCurrentDegree = mCloseDegree;

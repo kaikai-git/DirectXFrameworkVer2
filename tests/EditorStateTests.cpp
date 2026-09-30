@@ -16,14 +16,12 @@ class LifecycleProbe : public Component
     DECLARE_COMPONENT(LifecycleProbe)
 public:
     explicit LifecycleProbe(GameObject* owner) : Component(owner) {}
-    int awakeCount = 0;
     int startCount = 0;
     int editorStartCount = 0;
     int updateCount = 0;
     int editorUpdateCount = 0;
     float elapsed = 0.0f;
     int value = 7;
-    void Awake() override { ++awakeCount; }
     void StartRuntime() override { ++startCount; }
     void StartEditor() override { ++editorStartCount; }
     void UpdateRuntime(float deltaTime) override { ++updateCount; elapsed += deltaTime; }
@@ -75,7 +73,7 @@ int main()
         scene->UpdateEditor(0.1f);
         const auto snapshot = scene->SerializeScene();
         const auto uuid = original->GetUUID();
-        Require(probe->awakeCount == 1 && probe->editorStartCount == 1 && probe->startCount == 0, "Edit lifecycle");
+        Require(probe->editorStartCount == 1 && probe->startCount == 0, "Edit lifecycle");
 
         manager.RequestEnterPlayMode();
         Require(manager.IsEditMode() && probe->startCount == 0, "Play must be deferred");
@@ -104,12 +102,12 @@ int main()
         Require(probe->updateCount == 1 && probe->elapsed == 0.25f && probe->startCount == 1, "Pause freezes Runtime");
         Require(probe->editorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
         auto* added = original->AddComponent<LifecycleProbe>();
-        Require(added->awakeCount == 1 && added->startCount == 1 && added->editorStartCount == 0, "Paused component uses Runtime lifecycle");
+        Require(added->startCount == 1 && added->editorStartCount == 0, "Paused component uses Runtime lifecycle");
         auto spawned = std::make_unique<GameObject>();
         auto* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
         scene->Instantiate(std::move(spawned));
         scene->UpdatePaused(0.1f);
-        Require(spawnedProbe->awakeCount == 1 && spawnedProbe->startCount == 1 && spawnedProbe->updateCount == 0, "Paused object initializes without updating");
+        Require(spawnedProbe->startCount == 1 && spawnedProbe->updateCount == 0, "Paused object initializes without updating");
 
         manager.RequestEnterPlayMode();
         manager.ApplyPendingChanges();

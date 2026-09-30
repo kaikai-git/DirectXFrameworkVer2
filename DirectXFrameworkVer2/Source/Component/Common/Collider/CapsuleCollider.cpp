@@ -192,18 +192,8 @@ void CapsuleCollider::DebugComponent()
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
     float editedRadius = radius;
     float editedHeight = height;
-    if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f))
-    {
-        const float previousHeight = height;
-        SetRadius(editedRadius);
-        GetProperties().NotifyUserEdited("Radius");
-        if (height != previousHeight) GetProperties().NotifyUserEdited("Height");
-    }
-    if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f))
-    {
-        SetHeight(editedHeight);
-        GetProperties().NotifyUserEdited("Height");
-    }
+    if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
+    if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
 }
 
 /**
@@ -218,23 +208,4 @@ void CapsuleCollider::LoadComponent(const nlohmann::json& compJson)
 	SetHeight(height);
 	// 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
 	runtimeHeight = -1.0f;
-}
-
-/** @brief 半径と高さを一括検証し適用途中のSetter補正を不要にする */
-bool CapsuleCollider::ValidateProperties(const nlohmann::json& values, std::string& error) const
-{
-    const float finalRadius = values.value("Radius", radius);
-    const float finalHeight = values.value("Height", height);
-    if (finalRadius < 0 || finalHeight < finalRadius * 2)
-    {
-        error = "カプセルには非負半径と直径以上の高さが必要です";
-        return false;
-    }
-    return true;
-}
-
-/** @brief 保存された基準寸法を適用した後にRuntime専用高さを初期状態へ戻す */
-void CapsuleCollider::OnPropertiesApplied(const std::vector<std::string>& changedKeys, PropertyUpdateSource source)
-{
-    if (source != PropertyUpdateSource::Runtime) runtimeHeight = -1.0f;
 }
