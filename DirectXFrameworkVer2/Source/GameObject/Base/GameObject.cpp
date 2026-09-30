@@ -260,7 +260,9 @@ void GameObject::Destroy()
 		t->SetParent(nullptr, false);
 
 		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
-		for (Transform* child : t->GetChildren())
+		// SetParentが元のchildrenから要素を消すため、コピーを走査して反復子の無効化を防ぐ。
+		const std::vector<Transform*> children = t->GetChildren();
+		for (Transform* child : children)
 		{
 			child->SetParent(nullptr, false);
 		}
