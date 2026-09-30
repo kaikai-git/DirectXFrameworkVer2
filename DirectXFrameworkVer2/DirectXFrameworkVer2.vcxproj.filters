@@ -247,6 +247,9 @@
     <ClCompile Include="Source\Prefab\PrefabUtility.cpp">
       <Filter>Prefab</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Prefab\PrefabInstance.cpp">
+      <Filter>Prefab</Filter>
+    </ClCompile>
     <ClCompile Include="ThirdParty\ImGui\imgui.cpp">
       <Filter>ThirdParty\ImGui</Filter>
     </ClCompile>
@@ -664,6 +667,9 @@
       <Filter>Scene\Base</Filter>
     </ClInclude>
     <ClInclude Include="Source\Prefab\PrefabUtility.h">
+      <Filter>Prefab</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Prefab\PrefabInstance.h">
       <Filter>Prefab</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\ImGui\imconfig.h">

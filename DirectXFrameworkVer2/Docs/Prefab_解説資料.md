@@ -1,29 +1,32 @@
-# プレハブ基盤（保存・生成） 解説資料
+# プレハブ基盤（保存・生成・インスタンス更新）解説資料
 
 ## 1. この資料の範囲
 
-コミット `1f32069 プレファブの基盤作成` で追加した、プレハブの **保存** と **生成** の仕組みを説明する。
+コミット `1f32069 プレファブの基盤作成` で追加した保存・生成の仕組みと、④-b で追加したインスタンスの記録・更新を説明する。
 
 | 段階 | 内容 | 状態 |
 |---|---|---|
 | 下準備 | Awake削除、ロッカーの外部参照削除、プレイヤー検索のTag化 | 実装済み（付録参照） |
-| **④-a** | **プレハブの保存・生成のコア処理（この資料）** | **実装済み** |
-| ④-b | インスタンスの記録（PrefabInstance）と一括更新 | 未実装 |
+| ④-a | プレハブの保存・生成のコア処理 | 実装済み |
+| **④-b** | **インスタンスの記録（PrefabInstance）と一括更新** | **実装済み** |
 | ④-c | エディタGUI（保存・生成・更新ボタン） | 未実装 |
 
 現時点ではGUIが無いため、プレハブはコード（またはテスト）からのみ扱える。
 
 ## 2. 一言でいうと
 
-**「GameObjectの階層をシーンと同じ形式のJSONに書き出し、読み込むときにUUIDだけを新しく振り直して複製する」** 仕組み。
+**「GameObjectの階層をシーンと同じ形式のJSONに保存し、インスタンスごとの UUID 対応表を使って生成・更新する」** 仕組み。
 
 ```text
-【保存】 シーン上の Locker 階層 ──BuildPrefabJson──▶ Json/Prefabs/Locker.prefab.json
+【保存】 シーン上の Locker 階層 ──SavePrefab──▶ Json/Prefabs/Locker.prefab.json
+                                    └─ 保存元のルートもインスタンスとして記録
 
-【生成】 Locker.prefab.json ──InstantiatePrefabJson──▶ シーンに Locker の複製（UUIDは全部新品）
+【生成】 Locker.prefab.json ──InstantiatePrefab──▶ シーンに Locker の複製と対応表
+
+【更新】 Locker.prefab.json ──UpdateAllInstances──▶ 同じプレハブのインスタンスを再生成
 ```
 
-既存の `SaveGameObject` / `LoadGameObject` をそのまま使っているため、Component側にプレハブ用の処理は一切追加していない。
+各オブジェクトの保存・読込には既存の `SaveGameObject` / `LoadGameObject` を使う。インスタンスの名前と UUID 対応表だけを、ルートの `PrefabInstance` Component に保存する。
 
 ## 3. ファイルと関数の関係
 
@@ -31,21 +34,33 @@
 Source/Prefab/PrefabUtility.h/.cpp（namespace PrefabUtility）
 
   ファイル版（GUI・ゲームコードから呼ぶ）
-  ├─ SavePrefab(root, name) ────────▶ BuildPrefabJson(root)  ──▶ ファイルへ書き出し
-  ├─ InstantiatePrefab(name) ───────▶ ファイル読込 ──▶ InstantiatePrefabJson(json)
+  ├─ SavePrefab(root, name) ────────▶ BuildPrefabJson(root) → ファイルへ書き出し → LinkToPrefab
+  ├─ InstantiatePrefab(name) ───────▶ ファイル読込 → InstantiatePrefabJson(json, name)
+  ├─ UpdateInstance(root) ──────────▶ 記録されたプレハブ名のファイルを読んで更新
+  ├─ UpdateAllInstances(name) ──────▶ ファイルを読んで同名のインスタンスをすべて更新
   └─ GetPrefabNames()                  Json/Prefabs/*.prefab.json の名前一覧
 
-  JSON版（テストから直接呼ぶ）
-  ├─ BuildPrefabJson(root)             階層 → プレハブJSON
-  └─ InstantiatePrefabJson(json)       新UUIDの対応表を作る ──▶ InstantiateWithUuidMap
+  コア関数（テストから直接呼ぶ）
+  ├─ BuildPrefabJson(root)             階層 → プレハブJSON（既存のLocalIdを維持）
+  ├─ InstantiatePrefabJson(json, name) 新UUIDの対応表を作る → InstantiateWithUuidMap
+  ├─ LinkToPrefab(root, name)          保存元をインスタンスとして記録
+  ├─ UpdateInstanceFromJson(root, json) 指定したインスタンスを更新
+  └─ UpdateAllInstancesFromJson(name, json) 同名のインスタンスをすべて更新
 
-  内部の部品（④-b の一括更新でも再利用する）
-  ├─ InstantiateWithUuidMap(json, 対応表)  UUIDを置き換えてシーンへ追加
-  └─ ReplaceStringsInJson(json, 対応表)    JSON内の文字列を完全一致で置き換え
+  補助関数
+  ├─ InstantiateWithUuidMap(json, 対応表, name) UUIDを置き換えてシーンへ追加・記録
+  ├─ ReplaceStringsInJson(json, 対応表)       JSON内の文字列を完全一致で置き換え
+  ├─ FindInstances(name)                     同名のインスタンスのルートを列挙
+  └─ FindInstanceRoot(object)                自分・祖先からインスタンスのルートを探す
+
+Source/Prefab/PrefabInstance.h/.cpp（Component）
+  └─ ルートにプレハブ名と LocalId → シーンUUID の対応表を保存
 
 既存コードの変更
   ├─ GameObject::GenerateUUID()        static関数を公開（新UUIDを作るため）
-  └─ Scene::LoadGameObjectFromJson()   シーン読込の「1オブジェクト分」を切り出し
+  ├─ Scene::LoadGameObjectFromJson()   シーン読込の「1オブジェクト分」を切り出し
+  ├─ GameObject::Destroy()            子の走査前に配列をコピーして反復子無効化を防止
+  └─ ComponentFactory::RegisterComponents()  PrefabInstanceを登録
 ```
 
 ## 4. 保存形式
@@ -65,7 +80,22 @@ Source/Prefab/PrefabUtility.h/.cpp（namespace PrefabUtility）
 ```
 
 ファイル内の各 `"Uuid"` は、プレハブの中でオブジェクトを見分けるための ID（**LocalId**）として扱う。
-シーンに置くときはこの値をそのまま使わず、必ず新しいUUIDへ置き換える。
+新規生成時はこの値をそのまま使わず、新しいシーンUUIDへ置き換える。更新時は条件に応じて既存のシーンUUIDを再利用する。
+
+インスタンスのルートには `PrefabInstance` Component を1つ付け、シーンJSONに次の情報を保存する。プレハブファイルの `Components` には `PrefabInstance` を入れない。
+
+```json
+{
+    "Type": "PrefabInstance",
+    "PrefabName": "Locker",
+    "Objects": [
+        { "LocalId": "ac44be10-...", "Uuid": "7f01aa2c-..." },
+        { "LocalId": "2ca118f-...", "Uuid": "3b9e0d71-..." }
+    ]
+}
+```
+
+この対応表があるため、シーン保存・読込や Play / Stop の復元後も、どのオブジェクトがプレハブ内のどの LocalId に対応するか分かる。プレハブ名が空の `PrefabInstance` を手で追加しても、ゲーム中に特別な処理は起きない。
 
 ## 5. 保存の流れ（BuildPrefabJson）
 
@@ -78,14 +108,26 @@ Locker            (ac44be10)   ← ルート
 └─ LockerCameraPos(1b53bcfa)
 ```
 
-### 手順1：階層を集める
+### 手順1：入れ子チェック
+
+root の祖先、または root 以外の子孫に `PrefabInstance` があれば、入れ子プレハブとなるため保存を中止する。警告を出して null の JSON を返し、ファイル版の `SavePrefab` は `false` を返す。
+
+### 手順2：階層を集める
 `CollectHierarchy` がルートから `GetChildren()` を再帰的にたどり、**親→子の順（行きがけ順）** で並べる。
 ルートが必ず配列の先頭になるので、生成時に「先頭＝ルート」と判断できる。
 
-### 手順2：各オブジェクトを JSON にする
+### 手順3：各オブジェクトを JSON にする
 既存の `GameObject::SaveGameObject()` をそのまま呼ぶ。シーン保存と同じ内容になる。
 
-### 手順3：外部参照を空にする（ClearExternalReferences）
+### 手順4：PrefabInstance を除く
+
+保存した各オブジェクトの JSON から `"Type": "PrefabInstance"` の Component を取り除く。プレハブはインスタンスの記録を持たず、生成または保存元との紐付け時に新しい記録を作るため。
+
+### 手順5：ルートの親を外す
+
+ルートの Transform（UIなら RectTransform）の `ParentUUID` を空にする。どのシーンにもトップレベルのオブジェクトとして置けるようにするため。外部参照の検査より先に空にするので、保存元の親について不要な警告も出ない。
+
+### 手順6：外部参照を空にする（ClearExternalReferences）
 JSON 全体の文字列をたどり、次の **両方** に当てはまるものを空文字 `""` にする。
 
 1. シーン上に存在するオブジェクトの UUID である（`Scene::FindGameObjectByUUID` で見つかる）
@@ -102,14 +144,19 @@ PrefabUtility: 外部参照を削除: Target -> Outside
 
 ロッカーの場合、`LockerCamTObj`（→LockerCameraPos）は階層の内側なので **残る**。
 
-### 手順4：ルートの親を外す
-ルートの Transform（UIなら RectTransform）の `ParentUUID` を空にする。
-どのシーンにもトップレベルのオブジェクトとして置けるようにするため。
+### 手順7：LocalId に戻す
 
-> 注：現在は手順3の後に手順4を行っているため、ルートに親がいると「外部参照を削除: ParentUUID -> 親の名前」という警告が出る。
-> 結果は正しい。④-b で順番を入れ替える予定。
+ルートに `PrefabInstance` があれば、保存済みの対応表を逆引きした「シーンUUID → LocalId」の表を作り、`ReplaceStringsInJson` で JSON 内の文字列を置き換える。対応表に無い、後から追加された子などは、今のシーンUUIDをそのまま新しい LocalId にする。
+
+これにより、**インスタンスからプレハブを上書き保存しても既存オブジェクトの LocalId が変わらない**。別のインスタンスの対応表にも同じ LocalId が残るため、一括更新でその UUID を引き継げる。
+
+外部参照の削除を必ず先に行う。LocalId が元のオブジェクトのシーンUUIDと同じ場合、先に変換すると内部参照を外部参照と誤判定して消すおそれがある。
+
+ファイル版の `SavePrefab` は書き出しに成功した後で `LinkToPrefab` を呼ぶ。最初に保存した元の階層もインスタンスとして記録され、一括更新の対象になる。JSON 版を直接使う場合は、必要に応じて `LinkToPrefab(root, name)` を呼ぶ。
 
 ## 6. 生成の流れ（InstantiatePrefabJson）
+
+`InstantiatePrefabJson(json, prefabName)` は新しい対応表を作り、`InstantiateWithUuidMap(json, 対応表, prefabName)` に渡す。ファイル版の `InstantiatePrefab(name)` は、そのファイル名を `prefabName` として渡す。
 
 ### 手順1：新しいUUIDの対応表を作る
 ファイル内の各 LocalId に `GameObject::GenerateUUID()` で新しい UUID を割り当てる。
@@ -149,6 +196,8 @@ UUID はランダムな一意の値なので、名前などの関係ない文字
 ### 手順4：シーンに追加する
 各オブジェクトを `Scene::LoadGameObjectFromJson` で追加し、先頭（ルート）を返す。
 
+生成したルートには `PrefabInstance` を付け、プレハブ名と LocalId → 新しいシーンUUID の対応表を記録する。これにより後から同じプレハブのインスタンスを探し、既存 UUID を保って更新できる。
+
 ## 7. 親子関係が復元されるタイミング
 
 生成した直後は、まだ親子関係はつながっていない。
@@ -167,27 +216,61 @@ InstantiatePrefabJson
 先に全オブジェクトをシーンへ移してから親を探すため、JSON 内の並び順に関係なく親子関係が復元される。
 テストでも生成後に `scene->UpdateEditor(0.0f)` を1回呼んでから確認している。
 
-## 8. ファイル版の関数
+## 8. インスタンスの更新
+
+### 探し方
+
+`FindInstances(prefabName)` は、シーン上の破棄予定でないオブジェクトを調べ、`PrefabInstance` に記録された名前が一致するルートを返す。`FindInstanceRoot(object)` は自分から親へたどり、最初の `PrefabInstance` を持つオブジェクトを返す。子を選んだ場合にもルートへ移れるようにするための関数で、GUI は④-c で追加する。
+
+### 反映方式と残す値
+
+`UpdateInstanceFromJson(instanceRoot, prefabJson)` は **Edit モードでのみ** 更新する。Play 中、またはルートに `PrefabInstance` が無い場合は何もせず `nullptr` を返す。
+
+更新は既存の階層を丸ごと破棄し、プレハブ JSON から再生成する方式で、インスタンスごとの差分（Override）は管理しない。
+
+| 更新後も残すもの | プレハブの内容へ戻すもの |
+|---|---|
+| ルートの Transform / RectTransform 全体（位置・回転・スケール・親）、ルートの Name と Active、対応する全オブジェクトの UUID | ルートのその他の Component、子の構成と値、各子の Name・Active・Transform など |
+
+インスタンス側で手で追加した子は更新時に破棄される。子をプレハブへ追加したい場合は、その子を含むインスタンスから上書き保存する。
+
+### 更新の順序
+
+1. **破棄する前に**、階層全体、ルートの Transform / RectTransform の Component JSON、Name、Active、PrefabName、LocalId → シーンUUID の対応表を取得する。`Destroy` は親子関係や Transform の値を書き換えるため、後では元の配置を正確に取り出せない。
+2. 新しいプレハブの LocalId ごとに、使うシーンUUIDを決める。旧対応表の UUID が現在もこのインスタンスの階層内にあるか、シーン上に存在しなければ、その UUID を再利用する。外へ移動したオブジェクトが同じ UUID を使っている場合や、新しい LocalId の場合は UUID を新規発行する。外部参照を保ちつつ、シーンに同じ UUID の生存オブジェクトを二つ作らないため。
+3. 旧階層を**子から先に** `Destroy` する。行きがけ順の逆順なら、各オブジェクトを破棄するとき子が残っておらず、親子の付け替えやワールド座標への変換を避けられる。対応表に無い、手で追加した子を消すときは名前を警告に出す。
+4. プレハブ JSON のルートに、退避した Transform / RectTransform の Component JSON、Name、Active を戻す。
+5. `InstantiateWithUuidMap` で新しい対応表を適用して再生成し、新しいルートを返す。新しいルートの `PrefabInstance` も更新した対応表を持つ。
+
+旧オブジェクトは破棄予定、新オブジェクトは追加保留のため、同じフレームだけ同じ UUID が一時的に共存する。`Scene::FindGameObjectByUUID` は破棄予定を無視する。新オブジェクトの親子関係は次の `StartEditor` で追加後に解決されるので、この期間に旧階層へ結び付くことはない。
+
+`UpdateAllInstancesFromJson(prefabName, prefabJson)` は `FindInstances` で見つけたルートをそれぞれ更新し、新しいルートの一覧を返す。ファイル版の `UpdateInstance` と `UpdateAllInstances` は、保存したプレハブ名からファイルを読み、この JSON 版を呼ぶ。
+
+## 9. ファイル版の関数
 
 | 関数 | 動作 |
 |---|---|
-| `SavePrefab(root, name)` | `Json/Prefabs/` が無ければ作り、`BuildPrefabJson` の結果を `std::setw(4)` で書き出す |
-| `InstantiatePrefab(name)` | ファイルを読み、`InstantiatePrefabJson` を呼ぶ。JSONが壊れていれば `nullptr` |
+| `SavePrefab(root, name)` | `Json/Prefabs/` が無ければ作り、`BuildPrefabJson` の結果を `std::setw(4)` で書き出す。成功したら `LinkToPrefab` で保存元を紐付ける |
+| `InstantiatePrefab(name)` | ファイルを読み、`InstantiatePrefabJson(json, name)` を呼ぶ。JSONが壊れていれば `nullptr` |
+| `UpdateInstance(root)` | ルートの `PrefabInstance` にある名前のファイルを読み、このインスタンスを更新する |
+| `UpdateAllInstances(name)` | 指定した名前のファイルを読み、シーン内の同名インスタンスをすべて更新する |
 | `GetPrefabNames()` | `*.prefab.json` の名前（拡張子なし）を昇順で返す |
 
 名前は `IsValidName` で確認し、空・`.`・`..`・`\` `/` `:` を含むものは拒否する。
 `Json/Prefabs` の外にファイルを書かせないため。
 
-## 9. 既存コードへの変更
+## 10. 既存コードへの変更
 
 | 変更 | 内容 | 挙動への影響 |
 |---|---|---|
 | `GameObject::GenerateUUID()` | cpp 内の static 関数を public static として公開 | なし |
 | `Scene::LoadGameObjectFromJson()` | `LoadSceneFromJson` のループ内にあった「Name・Layer・Space を判定して Instantiate → LoadGameObject」を関数に切り出し | なし（シーン読込も同じ関数を使う） |
+| `GameObject::Destroy()` | 子の配列をコピーしてから走査する | 子を親から外して残す既存の挙動を維持し、走査中の配列変更による反復子無効化を防ぐ |
+| `ComponentFactory::RegisterComponents()` | `PrefabInstance` を登録する | シーン読込時にルートの対応表を復元できる |
 
-Component / PropertyRegistry / GameObject のライフサイクルには変更を入れていない。
+Component 基底 / PropertyRegistry / GameObject のライフサイクルには変更を入れていない。
 
-## 10. コードからの使い方
+## 11. コードからの使い方
 
 ```cpp
 #include "Prefab/PrefabUtility.h"
@@ -201,20 +284,35 @@ if (GameObject* locker = PrefabUtility::InstantiatePrefab("Locker"))
     // 生成位置は保存したときと同じなので、必要なら動かす
     locker->GetTransform()->SetLocalPosition(spawnPosition);
 }
+
+// 生成をScene::UpdateEditorで反映した後、Editモードで同名のインスタンスを更新する
+PrefabUtility::UpdateAllInstances("Locker");
+
+// 選んだ子からインスタンスのルートを探し、その1つだけ更新する
+if (GameObject* root = PrefabUtility::FindInstanceRoot(selectedObject))
+{
+    PrefabUtility::UpdateInstance(root);
+}
 ```
 
-## 11. テスト（tests/PrefabTests.cpp）
+インスタンスの変更をプレハブに反映するときは、そのルートを `SavePrefab(root, "Locker")` に渡して上書き保存する。その後 `UpdateAllInstances("Locker")` を呼べば、ほかのインスタンスにも反映できる。
 
-ファイルを書かず、JSON 版の関数だけで確認する。
+## 12. テスト（tests/PrefabTests.cpp）
+
+ファイルを書かず、JSON 版の関数と `LinkToPrefab` で確認する。
 作業ディレクトリを `x64/PrefabTests/fixture` に移すため、既存のシーンファイルも読まない。
 
 テスト専用の `PrefabProbe` Component（GameObject 参照 `Target` と float 値 `Value` を Property 登録）を使う。
 
 | # | 確認内容 |
 |---|---|
-| 1 | 親＋子2つ（子Aの Target が子B）を保存し、2回生成する<br>・元3つ＋複製6つ＝9個の UUID がすべて異なる<br>・複製の子の親が、同じ複製のルートになっている<br>・複製の子Aの Target が、同じ複製の子Bを指す<br>・float 値も復元されている |
-| 2 | 階層の外を Target にしていると、保存時にその参照が空になる |
-| 3 | ルートに親がいても、保存したルートの ParentUUID は空になる |
+| ④-a | 親＋子2つの保存と2回生成、9個の UUID の一意性、親子関係・内部参照・float 値の復元、外部参照の削除、ルートの ParentUUID の消去 |
+| ④-b: 紐付け | 元のルートに `PrefabInstance` が付き、LocalId とシーンUUID の対応が記録される |
+| ④-b: プレハブから反映 | 元の子の値を変えて全インスタンスを更新すると、3つの値がそろい、各 UUID・ルート位置・インスタンス内参照が保たれる |
+| ④-b: インスタンスから反映 | 複製側から上書き保存しても LocalId の集合が変わらず、その値を元と別の複製へ反映できる |
+| ④-b: 外部からの参照 | シーン側の別オブジェクトが子を参照していても、更新後の同じ UUID の子へ解決される |
+| ④-b: 子の増減 | 手で追加した子は更新で消え、追加した子を保存元に含めれば他のインスタンスにも生成される |
+| ④-b: 制限と安全性 | 入れ子の保存を拒否し、Play 中の更新を止める。子を3つ持つ親を Destroy しても全ての子の親を外す。ルートの ParentUUID について不要な警告を出さない |
 
 実行方法（Debug x64 でビルドした後、リポジトリ直下で）：
 
@@ -222,20 +320,21 @@ if (GameObject* locker = PrefabUtility::InstantiatePrefab("Locker"))
 powershell -ExecutionPolicy Bypass -File tests/RunPrefabTests.ps1
 ```
 
-## 12. 現時点の制限・注意点
+## 13. 現時点の制限・注意点
 
 | 項目 | 内容 |
 |---|---|
-| プレハブとのつながり | 生成した時点で切れる。プレハブを直しても置いたものは変わらない（④-b で対応予定） |
+| 更新方式 | 丸ごと置き換え。個別の Override は残らず、インスタンスに手で追加した子も消える |
+| UUID の維持 | 既存の LocalId に対応し、UUID の再利用が安全なオブジェクトだけ維持する。新しい子や、階層外へ移動されたオブジェクトの UUID は新しくなる |
+| 更新できるモード | `UpdateInstanceFromJson` は Edit モードのみ。Play 中の更新は行わない |
 | GUI | まだ無い（④-c で対応予定） |
 | 生成位置 | 保存したときと同じ位置に出る |
-| 入れ子プレハブ | 非対応 |
+| 入れ子プレハブ | 非対応。祖先または root 以外の子孫に `PrefabInstance` がある階層は保存を拒否する |
 | 日本語のプレハブ名 | ファイル名が文字化けする可能性がある。英数字を使う（④-c で入力を制限予定） |
-| 保存時の警告 | ルートに親がいると ParentUUID についての警告が出る（結果は正しい。④-b で解消予定） |
+| 保存時の警告 | 外部参照を削除したときは警告を出す。ルートの親は先に ParentUUID を空にするため、警告の対象にならない |
 
-## 13. 今後の予定
+## 14. 今後の予定
 
-- **④-b**：生成したルートに `PrefabInstance` Component を付け、「どのプレハブから作ったか」と「LocalId ↔ シーンUUID」の対応を記録する。これを使って、シーン内の同じプレハブのインスタンスを丸ごと作り直す「一括更新」を実装する。更新してもルートの位置・親・名前と全オブジェクトの UUID は残る。
 - **④-c**：インスペクタとヒエラルキーに「Save as Prefab」「Instantiate」「Revert This Instance」「Update All Instances In Scene」を追加する。
 
 ## 付録：プレハブの下準備として行った変更

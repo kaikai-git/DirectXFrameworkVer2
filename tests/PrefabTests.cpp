@@ -1,11 +1,15 @@
 #include "Prefab/PrefabUtility.h"
+#include "Prefab/PrefabInstance.h"
 #include "ComponentFactory.h"
 #include "GameObjectReference.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include <array>
 #include <filesystem>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 #include <unordered_set>
 
 class PrefabProbe : public Component
@@ -33,7 +37,10 @@ public:
  */
 static void Require(bool condition, const char* message)
 {
-	if (!condition) throw std::runtime_error(message);
+	if (!condition)
+	{
+		throw std::runtime_error(message);
+	}
 }
 
 /**
@@ -45,12 +52,55 @@ static void Require(bool condition, const char* message)
 static GameObject* FindChild(GameObject* root, const std::string& name)
 {
 	for (GameObject* child : root->GetChildren())
-		if (child->GetName() == name) return child;
+	{
+		if (child->GetName() == name)
+		{
+			return child;
+		}
+	}
 	return nullptr;
 }
 
 /**
- * @brief ファイルを作らず、プレハブJSONのUUID・階層・参照の付け替えを検証する
+ * @brief 更新後もUUID・位置・内部参照が保たれているか確認する
+ * @param root 確認するインスタンス
+ * @param expectedValue 子Aの値
+ * @param expectedX ルートのローカルX座標
+ * @param expectedMap 更新前のLocalIdとUUIDの対応表
+ */
+static void RequireInstanceState(GameObject* root, float expectedValue, float expectedX,
+	const std::unordered_map<std::string, std::string>& expectedMap)
+{
+	Require(root != nullptr, "Updated root must exist");
+	const PrefabInstance* instance = root->GetComponent<PrefabInstance>();
+	Require(instance && instance->GetObjectMap() == expectedMap, "Existing UUID mapping must survive update");
+	Require(root->GetTransform()->GetLocalPosition().x == expectedX, "Root position must survive update");
+	GameObject* childA = FindChild(root, "ChildA");
+	GameObject* childB = FindChild(root, "ChildB");
+	Require(childA && childB && childA->GetParent() == root && childB->GetParent() == root,
+		"Children must stay under their own root");
+	PrefabProbe* probe = childA->GetComponent<PrefabProbe>();
+	Require(probe && probe->value == expectedValue && probe->target.Get() == childB,
+		"Probe value and internal target must match the updated prefab");
+}
+
+/**
+ * @brief プレハブJSONのUuidをLocalId集合として取得する
+ * @param prefabJson 確認するJSON
+ * @return LocalIdの集合
+ */
+static std::unordered_set<std::string> GetLocalIds(const nlohmann::json& prefabJson)
+{
+	std::unordered_set<std::string> ids;
+	for (const auto& object : prefabJson.at("Objects"))
+	{
+		ids.insert(object.at("Uuid").get<std::string>());
+	}
+	return ids;
+}
+
+/**
+ * @brief ファイルを作らず、プレハブの生成・紐付け・一括更新を検証する
  * @return 成功なら0、失敗なら1
  */
 int main()
@@ -82,8 +132,20 @@ int main()
 
 		const auto prefabJson = PrefabUtility::BuildPrefabJson(root);
 		Require(prefabJson["Objects"].size() == 3, "Prefab must contain the root and two children");
-		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefabJson);
-		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefabJson);
+		const auto originalLocalIds = GetLocalIds(prefabJson);
+		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
+		PrefabInstance* originalInstance = root->GetComponent<PrefabInstance>();
+		Require(originalInstance && originalInstance->GetPrefabName() == "ProbePrefab",
+			"Original root must be linked to the prefab");
+		Require(originalInstance->GetObjectMap().size() == 3, "Original link must record three objects");
+		for (GameObject* object : { root, childA, childB })
+		{
+			const auto& map = originalInstance->GetObjectMap();
+			Require(map.at(object->GetUUID()) == object->GetUUID(), "Original LocalId must equal scene UUID");
+		}
+
+		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefabJson, "ProbePrefab");
+		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefabJson, "ProbePrefab");
 		Require(first && second, "Prefab instantiation failed");
 		// StartEditorの親UUID解決は全オブジェクトがシーンへ入った後に行う。
 		scene->UpdateEditor(0.0f);
@@ -95,7 +157,9 @@ int main()
 		Require(firstA && firstB && secondA && secondB, "Generated children were not resolved");
 		std::unordered_set<std::string> uuids;
 		for (GameObject* object : { root, childA, childB, first, firstA, firstB, second, secondA, secondB })
+		{
 			uuids.insert(object->GetUUID());
+		}
 		Require(uuids.size() == 9, "All nine UUIDs must be distinct");
 		Require(firstA->GetParent() == first && firstB->GetParent() == first &&
 			secondA->GetParent() == second && secondB->GetParent() == second,
@@ -104,22 +168,223 @@ int main()
 			secondA->GetComponent<PrefabProbe>()->target.Get() == secondB,
 			"Internal references must stay within each instance");
 		Require(firstA->GetComponent<PrefabProbe>()->value == 2.5f, "Float property was not restored");
+		Require(PrefabUtility::FindInstances("ProbePrefab").size() == 3,
+			"Original and both copies must be discoverable");
+		Require(PrefabUtility::FindInstanceRoot(firstA) == first &&
+			PrefabUtility::FindInstanceRoot(secondB) == second,
+			"A child must resolve to its own instance root");
+
+		std::array<GameObject*, 3> roots = { root, first, second };
+		std::array<std::string, 3> rootIds;
+		std::array<std::unordered_map<std::string, std::string>, 3> objectMaps;
+		const std::array<float, 3> positions = { 10.0f, 20.0f, 30.0f };
+		for (size_t index = 0; index < roots.size(); ++index)
+		{
+			rootIds[index] = roots[index]->GetUUID();
+			objectMaps[index] = roots[index]->GetComponent<PrefabInstance>()->GetObjectMap();
+			roots[index]->GetTransform()->SetLocalPosition(positions[index], 0.0f, 0.0f);
+			RequireInstanceState(roots[index], 2.5f, positions[index], objectMaps[index]);
+		}
+
+		// 元からの保存でも、生成済みの二つの対応表を変えずに同じプレハブを再生成する。
+		originalProbe->value = 7.5f;
+		const auto revisedJson = PrefabUtility::BuildPrefabJson(root);
+		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
+		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", revisedJson).size() == 3,
+			"All three linked roots must update");
+		scene->UpdateEditor(0.0f);
+		for (size_t index = 0; index < roots.size(); ++index)
+		{
+			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
+			RequireInstanceState(roots[index], 7.5f, positions[index], objectMaps[index]);
+		}
+
+		GameObject* externalObserver = GameObject::Instantiate("ExternalObserver");
+		PrefabProbe* observerProbe = externalObserver->AddComponent<PrefabProbe>();
+		scene->UpdateEditor(0.0f);
+		observerProbe->target.Set(FindChild(roots[2], "ChildB"));
+		const std::string observedUuid = observerProbe->target.GetUUID();
+		Require(observerProbe->target.Get() != nullptr, "External reference must resolve before update");
+
+		// インスタンスを保存元にしてもLocalIdを維持し、別インスタンスのUUIDを引き継げるようにする。
+		FindChild(roots[1], "ChildA")->GetComponent<PrefabProbe>()->value = 11.0f;
+		const auto instanceJson = PrefabUtility::BuildPrefabJson(roots[1]);
+		Require(GetLocalIds(instanceJson) == originalLocalIds,
+			"Resaving an instance must preserve its original LocalIds");
+		PrefabUtility::LinkToPrefab(roots[1], "ProbePrefab");
+		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", instanceJson).size() == 3,
+			"A prefab resaved from an instance must update all roots");
+		scene->UpdateEditor(0.0f);
+		for (size_t index = 0; index < roots.size(); ++index)
+		{
+			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
+			RequireInstanceState(roots[index], 11.0f, positions[index], objectMaps[index]);
+		}
+		Require(observerProbe->target.GetUUID() == observedUuid &&
+			observerProbe->target.Get() == FindChild(roots[2], "ChildB"),
+			"External reference to a reused UUID must resolve to the new child");
+
+		GameObject* manualChild = GameObject::Instantiate("ManualChild");
+		manualChild->GetTransform()->SetParent(roots[2]->GetTransform(), false);
+		const std::string manualUuid = manualChild->GetUUID();
+		scene->UpdateEditor(0.0f);
+		Require(PrefabUtility::UpdateInstanceFromJson(roots[2], instanceJson) != nullptr,
+			"Single instance update must succeed");
+		scene->UpdateEditor(0.0f);
+		roots[2] = scene->FindGameObjectByUUID(rootIds[2]);
+		RequireInstanceState(roots[2], 11.0f, positions[2], objectMaps[2]);
+		Require(scene->FindGameObjectByUUID(manualUuid) == nullptr &&
+			FindChild(roots[2], "ManualChild") == nullptr,
+			"A manually added child must be removed by replacement");
+
+		GameObject* addedChild = GameObject::Instantiate("AddedChild");
+		addedChild->GetTransform()->SetParent(roots[1]->GetTransform(), false);
+		PrefabProbe* addedProbe = addedChild->AddComponent<PrefabProbe>();
+		addedProbe->value = 13.0f;
+		addedProbe->target.Set(FindChild(roots[1], "ChildB"));
+		scene->UpdateEditor(0.0f);
+		const auto expandedJson = PrefabUtility::BuildPrefabJson(roots[1]);
+		Require(expandedJson["Objects"].size() == 4, "Expanded prefab must include the added child");
+		PrefabUtility::LinkToPrefab(roots[1], "ProbePrefab");
+		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", expandedJson).size() == 3,
+			"All instances must receive the new child");
+		scene->UpdateEditor(0.0f);
+		for (size_t index = 0; index < roots.size(); ++index)
+		{
+			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
+			GameObject* copiedChild = FindChild(roots[index], "AddedChild");
+			Require(copiedChild && copiedChild->GetParent() == roots[index],
+				"New prefab child must appear under every instance");
+			PrefabProbe* copiedProbe = copiedChild->GetComponent<PrefabProbe>();
+			Require(copiedProbe && copiedProbe->value == 13.0f &&
+				copiedProbe->target.Get() == FindChild(roots[index], "ChildB"),
+				"New child must keep its value and internal reference");
+		}
+
+		GameObject* wrapper = GameObject::Instantiate("Wrapper");
+		scene->UpdateEditor(0.0f);
+		roots[2]->GetTransform()->SetParent(wrapper->GetTransform(), false);
+		Require(PrefabUtility::BuildPrefabJson(wrapper).is_null(),
+			"A prefab root nested beneath another root must not be saved");
+		roots[2]->GetTransform()->SetParent(nullptr, false);
+		Require(PrefabUtility::BuildPrefabJson(FindChild(roots[0], "ChildA")).is_null(),
+			"A child inside a prefab instance must not be saved separately");
+
+		GameObject* destroyParent = GameObject::Instantiate("DestroyParent");
+		std::array<GameObject*, 3> destroyChildren;
+		for (size_t index = 0; index < destroyChildren.size(); ++index)
+		{
+			destroyChildren[index] = GameObject::Instantiate("DestroyChild");
+			destroyChildren[index]->GetTransform()->SetParent(destroyParent->GetTransform(), false);
+		}
+		scene->UpdateEditor(0.0f);
+		destroyParent->Destroy();
+		// 親の破棄でchildrenが変わっても、コピーを走査して3つとも切り離せることを確認する。
+		for (GameObject* child : destroyChildren)
+		{
+			Require(child->GetParent() == nullptr, "Every child must be detached before parent deletion");
+		}
+		scene->UpdateEditor(0.0f);
+		for (GameObject* child : destroyChildren)
+		{
+			Require(child->GetParent() == nullptr, "Detached children must survive parent deletion");
+		}
 
 		GameObject* outside = GameObject::Instantiate("Outside");
+		GameObject* externalRoot = GameObject::Instantiate("ExternalRoot");
+		GameObject* externalChild = GameObject::Instantiate("ExternalChild");
+		externalChild->GetTransform()->SetParent(externalRoot->GetTransform(), false);
+		PrefabProbe* externalProbe = externalChild->AddComponent<PrefabProbe>();
+		externalProbe->target.Set(outside);
+		externalRoot->GetTransform()->SetParent(outside->GetTransform(), false);
 		scene->UpdateEditor(0.0f);
-		originalProbe->target.Set(outside);
-		const auto externalJson = PrefabUtility::BuildPrefabJson(root);
-		bool cleared = false;
-		for (const auto& component : externalJson["Objects"][1]["Components"])
-			if (component.value("Type", "") == "PrefabProbe") cleared = component.value("Target", "missing") == "";
-		Require(cleared, "External target UUID must be cleared");
-
-		root->GetTransform()->SetParent(outside->GetTransform(), false);
-		const auto nestedJson = PrefabUtility::BuildPrefabJson(root);
+		std::ostringstream warnings;
+		std::streambuf* previousBuffer = std::cerr.rdbuf(warnings.rdbuf());
+		nlohmann::json externalJson;
+		try
+		{
+			externalJson = PrefabUtility::BuildPrefabJson(externalRoot);
+		}
+		catch (...)
+		{
+			std::cerr.rdbuf(previousBuffer);
+			throw;
+		}
+		std::cerr.rdbuf(previousBuffer);
+		bool targetCleared = false;
 		bool rootDetached = false;
-		for (const auto& component : nestedJson["Objects"][0]["Components"])
-			if (component.value("Type", "") == "Transform") rootDetached = component.value("ParentUUID", "missing") == "";
-		Require(rootDetached, "Prefab root must not retain its scene parent");
+		for (const auto& component : externalJson["Objects"][1]["Components"])
+		{
+			if (component.value("Type", "") == "PrefabProbe")
+			{
+				targetCleared = component.value("Target", "missing") == "";
+			}
+		}
+		for (const auto& component : externalJson["Objects"][0]["Components"])
+		{
+			if (component.value("Type", "") == "Transform")
+			{
+				rootDetached = component.value("ParentUUID", "missing") == "";
+			}
+		}
+		Require(targetCleared && rootDetached, "External references and root parent must be cleared");
+		Require(warnings.str().find("Target") != std::string::npos &&
+			warnings.str().find("ParentUUID") == std::string::npos,
+			"Clearing the root parent must not report a false external-reference warning");
+
+		// 不正な型を先に検出し、置換前の階層を破棄しないことを確認する。
+		nlohmann::json malformedJson = expandedJson;
+		malformedJson["Objects"][1]["Layer"] = "invalid-layer";
+		GameObject* unchangedRoot = roots[2];
+		GameObject* unchangedA = FindChild(unchangedRoot, "ChildA");
+		GameObject* unchangedB = FindChild(unchangedRoot, "ChildB");
+		Require(PrefabUtility::UpdateInstanceFromJson(unchangedRoot, malformedJson) == nullptr,
+			"Malformed Layer must reject the update");
+		Require(!unchangedRoot->GetIsDestroy() && !unchangedA->GetIsDestroy() &&
+			!unchangedB->GetIsDestroy(), "Rejected update must not destroy the old hierarchy");
+		scene->UpdateEditor(0.0f);
+		Require(scene->FindGameObjectByUUID(rootIds[2]) == unchangedRoot &&
+			FindChild(unchangedRoot, "ChildA") == unchangedA &&
+			FindChild(unchangedRoot, "ChildB") == unchangedB,
+			"Rejected update must leave the old hierarchy in the scene");
+
+		// 親のUUIDがプレハブのLocalIdと一致しても、親はインスタンスの外なので付け替えない。
+		const std::string parentUuid = roots[0]->GetUUID();
+		Require(expandedJson["Objects"][0]["Uuid"] == parentUuid,
+			"Test parent UUID must match the prefab root LocalId");
+		PrefabInstance* parentInstance = roots[0]->GetComponent<PrefabInstance>();
+		Require(parentInstance && roots[0]->RemoveComponent(parentInstance),
+			"Collision test parent must be an unlinked object");
+		roots[1]->GetTransform()->SetParent(roots[0]->GetTransform(), false);
+		const std::string nestedRootUuid = roots[1]->GetUUID();
+		Require(PrefabUtility::UpdateInstanceFromJson(roots[1], expandedJson) != nullptr,
+			"Instance with a colliding external parent UUID must update");
+		scene->UpdateEditor(0.0f);
+		roots[1] = scene->FindGameObjectByUUID(nestedRootUuid);
+		Require(roots[1] && roots[1]->GetParent() == roots[0],
+			"Updated root must retain its external parent despite LocalId collision");
+		const nlohmann::json updatedRootJson = roots[1]->SaveGameObject();
+		bool parentUuidPreserved = false;
+		for (const auto& component : updatedRootJson["Components"])
+		{
+			if (!component.is_object())
+			{
+				continue;
+			}
+			if (component.value("Type", "") == "Transform")
+			{
+				parentUuidPreserved = component.value("ParentUUID", "") == parentUuid;
+			}
+		}
+		Require(parentUuidPreserved, "Updated root ParentUUID must retain the external parent UUID");
+
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+		Require(manager.IsRuntimeSession(), "Play mode must start");
+		Require(PrefabUtility::UpdateInstanceFromJson(roots[1], expandedJson) == nullptr &&
+			!roots[1]->GetIsDestroy(), "Instance updates must be disabled during Play");
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
 
 		manager.Shutdown();
 		std::filesystem::current_path(originalDirectory);

@@ -43,6 +43,7 @@
 #include "Component/GameFlow/GameManager.h"
 #include "Component/GameFlow/GameOverManager.h"
 #include "Component/GameFlow/GameClearManager.h"
+#include "Prefab/PrefabInstance.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
 std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
 
@@ -91,6 +92,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(PlayerInventory)
     REGISTER_COMPONENT(TitleManager)
     REGISTER_COMPONENT(TestComponent)
+    REGISTER_COMPONENT(PrefabInstance)
 }
 
 Component* ComponentFactory::CreateComponent(const std::string& typeName, GameObject* gameObject)

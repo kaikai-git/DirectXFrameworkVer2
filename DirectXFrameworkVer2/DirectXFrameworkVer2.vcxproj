@@ -264,6 +264,7 @@
     <ClCompile Include="Source\System\Image\ResourseManager.cpp" />
     <ClCompile Include="Source\Scene\Base\Scene.cpp" />
     <ClCompile Include="Source\Prefab\PrefabUtility.cpp" />
+    <ClCompile Include="Source\Prefab\PrefabInstance.cpp" />
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
@@ -429,6 +430,7 @@
     <ClInclude Include="Source\System\Image\ResourseManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Prefab\PrefabUtility.h" />
+    <ClInclude Include="Source\Prefab\PrefabInstance.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />

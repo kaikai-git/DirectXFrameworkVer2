@@ -20,9 +20,10 @@ namespace PrefabUtility
 	 * @brief LocalIdとシーンUUIDの対応表を使い、階層内の参照を保って生成する
 	 * @param prefabJson ルートを先頭に置いたプレハブJSON
 	 * @param localToScene LocalIdから生成先UUIDへの対応表
+	 * @param prefabName 元になったプレハブ名
 	 * @return 生成したルート。不正なJSONならnullptr
 	 */
-	GameObject* InstantiateWithUuidMap(const nlohmann::json& prefabJson, const std::unordered_map<std::string, std::string>& localToScene);
+	GameObject* InstantiateWithUuidMap(const nlohmann::json& prefabJson, const std::unordered_map<std::string, std::string>& localToScene, const std::string& prefabName);
 
 	/**
 	 * @brief ルート以下を保存形式へ変換し、階層外への参照を除く
@@ -34,9 +35,61 @@ namespace PrefabUtility
 	/**
 	 * @brief 各LocalIdへ新しいUUIDを割り当ててプレハブを生成する
 	 * @param prefabJson プレハブJSON
+	 * @param prefabName 元になったプレハブ名
 	 * @return 生成したルート。不正なJSONならnullptr
 	 */
-	GameObject* InstantiatePrefabJson(const nlohmann::json& prefabJson);
+	GameObject* InstantiatePrefabJson(const nlohmann::json& prefabJson, const std::string& prefabName);
+
+	/**
+	 * @brief 保存元の階層をプレハブのインスタンスとして紐付ける
+	 * @param root 紐付ける階層のルート
+	 * @param name プレハブ名
+	 */
+	void LinkToPrefab(GameObject* root, const std::string& name);
+
+	/**
+	 * @brief Edit中にインスタンスを置き換え、ルートの設定と既存UUIDを引き継ぐ
+	 * @param instanceRoot 更新するインスタンスのルート
+	 * @param prefabJson 反映するプレハブJSON
+	 * @return 新しいルート。更新できない場合はnullptr
+	 */
+	GameObject* UpdateInstanceFromJson(GameObject* instanceRoot, const nlohmann::json& prefabJson);
+
+	/**
+	 * @brief 現在のシーンにある同名プレハブのインスタンスを探す
+	 * @param prefabName 対象のプレハブ名
+	 * @return 破棄予定ではないインスタンスのルート一覧
+	 */
+	std::vector<GameObject*> FindInstances(const std::string& prefabName);
+
+	/**
+	 * @brief 自分から祖先へたどり、所属する最も近いインスタンスのルートを探す
+	 * @param object 調べるGameObject
+	 * @return 所属するルート。無ければnullptr
+	 */
+	GameObject* FindInstanceRoot(GameObject* object);
+
+	/**
+	 * @brief 同名プレハブの全インスタンスをJSONの内容に置き換える
+	 * @param prefabName 対象のプレハブ名
+	 * @param prefabJson 反映するプレハブJSON
+	 * @return 更新後のルート一覧
+	 */
+	std::vector<GameObject*> UpdateAllInstancesFromJson(const std::string& prefabName, const nlohmann::json& prefabJson);
+
+	/**
+	 * @brief インスタンスに記録された名前のプレハブファイルから更新する
+	 * @param instanceRoot 更新するインスタンスのルート
+	 * @return 更新後のルート。更新できない場合はnullptr
+	 */
+	GameObject* UpdateInstance(GameObject* instanceRoot);
+
+	/**
+	 * @brief 保存済みプレハブの全インスタンスをファイルの内容に置き換える
+	 * @param prefabName 対象のプレハブ名
+	 * @return 更新後のルート一覧
+	 */
+	std::vector<GameObject*> UpdateAllInstances(const std::string& prefabName);
 
 	/**
 	 * @brief プレハブJSONをJson/Prefabsへ保存する
