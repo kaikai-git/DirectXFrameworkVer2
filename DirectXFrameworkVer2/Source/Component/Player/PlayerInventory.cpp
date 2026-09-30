@@ -5,7 +5,6 @@
 #include "CameraComponent.h"
 #include "GameObject.h"
 #include "InputAction.h"
-#include "SceneManager.h"
 #include "SoundManager.h"
 #include "Transform.h"
 #include <algorithm>
@@ -226,6 +225,10 @@ int PlayerInventory::GetItemCount() const
 	return count;
 }
 
+/**
+ * @brief 指定済み参照を優先し、未指定なら所有プレイヤーの子から保持位置を探す
+ * @return アイテムの保持位置。取得できなければnullptr
+ */
 Transform* PlayerInventory::ResolveHoldAnchor()
 {
 	//インスペクターまたはJSONで指定済みの参照を優先する
@@ -234,7 +237,7 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 		return anchorObject->GetComponent<Transform>();
 	}
 
-	//未指定ならプレイヤーの子からCameraComponentを持つオブジェクトを探す
+	//カメラ名が変わっても正しい保持位置を使えるよう、所有プレイヤーの子から探す。
 	if (mOwner)
 	{
 		for (GameObject* child : mOwner->GetChildren())
@@ -247,14 +250,7 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 		}
 	}
 
-	//子から見つからない場合は、従来のCamera0という名前を最後の候補にする
-	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-	GameObject* cameraObject = scene ? scene->FindGameObject("Camera0") : nullptr;
-	if (cameraObject)
-	{
-		mHoldAnchorReference.Set(cameraObject);
-		return cameraObject->GetComponent<Transform>();
-	}
+	std::cerr << "PlayerInventory: CameraComponent was not found among Player children." << std::endl;
 	return nullptr;
 }
 

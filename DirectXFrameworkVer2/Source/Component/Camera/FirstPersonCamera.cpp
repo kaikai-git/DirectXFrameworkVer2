@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include <algorithm>
+#include <iostream>
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -28,8 +29,13 @@ void FirstPersonCamera::StartRuntime()
 {
 	if (!mTransform) return;
 
-	//プレイヤーオブジェクトを探し、そのゲームオブジェクトの子オブジェクトにする
-	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");	//オブジェクト名で検索するの良くないかも
+	//名前が変わっても親子関係を復元できるよう、プレイヤーをTagで特定する。
+	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
+	GameObject* player = scene ? scene->FindGameObjectWithTag(Tag::PLAYER) : nullptr;
+	if (!player)
+	{
+		std::cerr << "FirstPersonCamera: Player with Tag::PLAYER was not found." << std::endl;
+	}
 	if (player)
 	{
 		playerTransform = player->GetComponent<Transform>();

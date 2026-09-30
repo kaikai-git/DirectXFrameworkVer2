@@ -54,11 +54,15 @@ void ItemComponent::StartRuntime()
 
 void ItemComponent::OnInteracted()
 {
-	//引数を渡さない既存の調査処理では、シーン内のプレイヤーを使用者として扱う
+	//引数なしの調査でも名前変更の影響を受けないよう、Tagで使用者を特定する。
 	GameObject* player = nullptr;
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		player = scene->FindGameObject("Player");
+		player = scene->FindGameObjectWithTag(Tag::PLAYER);
+	}
+	if (!player)
+	{
+		std::cerr << "ItemComponent: Player with Tag::PLAYER was not found." << std::endl;
 	}
 	OnInteracted(player);
 }

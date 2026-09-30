@@ -6,6 +6,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include "Physics/Physics.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Collider.h"
@@ -32,21 +33,38 @@ EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
 
 }
 
+/**
+ * @brief 対象プレイヤーと、その階層に属する視覚判定用マーカーを解決する
+ * 外部から対象を指定された場合も、その対象の子を使い、別のプレイヤーのマーカーを参照しない。
+ */
 void EnemyVision::StartRuntime()
 {
 
-    // 明示的に対象が設定されていない場合は、現在のシーンからPlayerを探す。
+    // 明示的に対象が設定されていない場合は、名前変更の影響を受けないTagでプレイヤーを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())
     {
-        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
+        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectWithTag(Tag::PLAYER);
     }
-
-	GameObject* markerObject =
-		SceneManager::GetInstance().GetCurrentScene()->FindGameObject("PlayerMarkerCollider");
-	if (markerObject)
+	if (!mTarget)
 	{
-		mPlayerColliderMarker = markerObject->GetComponent<PlayerColliderMarker>();
-		mPlayerLightExposure = markerObject->GetComponent<PlayerLightExposure>();
+		std::cerr << "EnemyVision: Player with Tag::PLAYER was not found." << std::endl;
+		return;
+	}
+
+	//対象が外部指定された場合も、その子から探して視覚判定の対象をそろえる。
+	for (GameObject* child : mTarget->GetChildren())
+	{
+		PlayerColliderMarker* marker = child ? child->GetComponent<PlayerColliderMarker>() : nullptr;
+		if (marker)
+		{
+			mPlayerColliderMarker = marker;
+			mPlayerLightExposure = child->GetComponent<PlayerLightExposure>();
+			break;
+		}
+	}
+	if (!mPlayerColliderMarker)
+	{
+		std::cerr << "EnemyVision: PlayerColliderMarker was not found among target children." << std::endl;
 	}
 }
 

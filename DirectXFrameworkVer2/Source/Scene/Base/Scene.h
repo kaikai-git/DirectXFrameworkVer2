@@ -5,6 +5,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 #include "Layer.h"
+#include "Tag.h"
 class Renderer;
 class ShadowRenderer;
 class GameObject;
@@ -33,6 +34,12 @@ public:
 	void Destroy();
 	GameObject* FindGameObject(std::string objName);	//オブジェクト名で検索
 	GameObject* FindGameObjectByUUID(const std::string& uuid);	//UUIDで検索
+	/**
+	 * @brief 名前変更の影響を受けずに、指定したTagの破棄予定でない最初のGameObjectを探す
+	 * @param tag 検索するGameObjectのTag
+	 * @return 複数見つかった場合は最初の1つ、見つからなければnullptr
+	 */
+	GameObject* FindGameObjectWithTag(Tag tag);
 
 	virtual void Init(std::vector<WindowManager*>& windows, const nlohmann::json* sceneSnapshot = nullptr);
 	/** @brief Play開始時とPlay中の新規生成時に未開始のGameObjectを起動する */

@@ -97,7 +97,8 @@ void SoundEventSystem::Update(float deltaTime)
 
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		if (GameObject* player = scene->FindGameObject("Player"))
+		//タイトル画面にはプレイヤーがいないため、未検出でも警告せず通常の音量で再生する。
+		if (GameObject* player = scene->FindGameObjectWithTag(Tag::PLAYER))
 		{
 			listenerTransform = player->GetComponent<Transform>();
 		}

@@ -113,10 +113,10 @@ void LockerBehaviour::OnInteracted()
 	GameObject* player = mPlayerMover ? mPlayerMover->GetOwner() : nullptr;
 	if (!player)
 	{
-		//既存の引数なし操作では、ItemComponentと同様にシーン内のプレイヤーを使用者として扱う。
+		//引数なし操作でも名前変更の影響を受けないよう、Tagで使用者を特定する。
 		if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 		{
-			player = scene->FindGameObject("Player");
+			player = scene->FindGameObjectWithTag(Tag::PLAYER);
 		}
 	}
 	OnInteracted(player);

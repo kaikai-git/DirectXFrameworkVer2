@@ -1,11 +1,13 @@
 ﻿#include "PlayerDetector.h"
 #include "Physics/Physics.h"
 #include "GameObject.h"
+#include "CameraComponent.h"
 #include "Transform.h"
-#include "SceneManager.h"
 #include "InputAction.h"
 #include "Interact/IInteracted.h"
 #include "IHoldInteracted.h"
+#include <iostream>
+
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -19,10 +21,28 @@ PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
 
 }
 
+/**
+ * @brief 調査レイに使うカメラを所有プレイヤーの子から取得する
+ * カメラ名が変わっても別のプレイヤーのカメラを拾わないよう、所有者の階層に限定する。
+ */
 void PlayerDetector::StartRuntime()
 {
-	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-	playerCam = scene ? scene->FindGameObject("Camera0") : nullptr;
+	playerCam = nullptr;
+	if (mOwner)
+	{
+		for (GameObject* child : mOwner->GetChildren())
+		{
+			if (child && child->GetComponent<CameraComponent>())
+			{
+				playerCam = child;
+				break;
+			}
+		}
+	}
+	if (!playerCam)
+	{
+		std::cerr << "PlayerDetector: CameraComponent was not found among Player children." << std::endl;
+	}
 }
 
 void PlayerDetector::UpdateRuntime(float deltaTime)

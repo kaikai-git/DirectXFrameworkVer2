@@ -115,6 +115,18 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 	return nullptr;
 }
 
+GameObject* Scene::FindGameObjectWithTag(Tag tag)
+{
+	for (auto& object : sceneGameObjects)
+	{
+		if (!object->GetIsDestroy() && object->GetTag() == tag)
+		{
+			return object.get();
+		}
+	}
+	return nullptr;
+}
+
 void Scene::StartRuntime()
 {
 	AddPendingObjToSceneObj();
