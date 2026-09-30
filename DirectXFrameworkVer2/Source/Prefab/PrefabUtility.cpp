@@ -138,13 +138,14 @@ namespace
 	}
 
 	/**
-	 * @brief 保存名がプレハブ専用ディレクトリの外を指さないか確認する
+	 * @brief パスの逸脱と文字コードによる文字化けを防ぐため、保存名を半角英数字・_・-に限定する
 	 * @param name 拡張子を除いた名前
 	 * @return 保存名として使用できる場合true
 	 */
 	bool IsValidName(const std::string& name)
 	{
-		return !name.empty() && name != "." && name != ".." && name.find_first_of("\\/:") == std::string::npos;
+		return !name.empty() && name.find_first_not_of(
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string::npos;
 	}
 
 	/**
@@ -423,6 +424,15 @@ namespace PrefabUtility
 
 		std::vector<GameObject*> hierarchy;
 		CollectHierarchy(instanceRoot, hierarchy);
+		// 入れ子のインスタンスは再生成の対象に含まれないため、破棄前に更新全体を止める。
+		for (size_t index = 1; index < hierarchy.size(); ++index)
+		{
+			if (hierarchy[index]->GetComponent<PrefabInstance>())
+			{
+				std::cerr << "入れ子のインスタンスがあるため更新できません: " << hierarchy[index]->GetName() << '\n';
+				return nullptr;
+			}
+		}
 		const nlohmann::json rootState = instanceRoot->SaveGameObject();
 		const std::string rootType = instanceRoot->GetSpace() == GameObjectSpace::UI ? "RectTransform" : "Transform";
 		nlohmann::json rootTransform;

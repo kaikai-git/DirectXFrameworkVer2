@@ -131,6 +131,8 @@ int main()
 		scene->UpdateEditor(0.0f);
 
 		const auto prefabJson = PrefabUtility::BuildPrefabJson(root);
+		Require(!PrefabUtility::SavePrefab(root, "ロッカー"),
+			"Japanese prefab names must be rejected before writing a file");
 		Require(prefabJson["Objects"].size() == 3, "Prefab must contain the root and two children");
 		const auto originalLocalIds = GetLocalIds(prefabJson);
 		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
@@ -260,6 +262,24 @@ int main()
 				copiedProbe->target.Get() == FindChild(roots[index], "ChildB"),
 				"New child must keep its value and internal reference");
 		}
+
+		// 入れ子を更新で失わないよう、親子両方のインスタンスとその子が残ることを確認する。
+		roots[2]->GetTransform()->SetParent(roots[1]->GetTransform(), false);
+		Require(PrefabUtility::UpdateInstanceFromJson(roots[1], expandedJson) == nullptr,
+			"An update containing a nested instance must be rejected");
+		for (GameObject* nestedRoot : { roots[1], roots[2] })
+		{
+			Require(!nestedRoot->GetIsDestroy(), "Both nested instance roots must survive rejection");
+			for (GameObject* child : nestedRoot->GetChildren())
+			{
+				Require(!child->GetIsDestroy(), "Nested instance children must survive rejection");
+			}
+		}
+		scene->UpdateEditor(0.0f);
+		Require(scene->FindGameObjectByUUID(rootIds[1]) == roots[1] &&
+			scene->FindGameObjectByUUID(rootIds[2]) == roots[2] && roots[2]->GetParent() == roots[1],
+			"Rejected update must preserve both instances and their parent relationship");
+		roots[2]->GetTransform()->SetParent(nullptr, false);
 
 		GameObject* wrapper = GameObject::Instantiate("Wrapper");
 		scene->UpdateEditor(0.0f);
