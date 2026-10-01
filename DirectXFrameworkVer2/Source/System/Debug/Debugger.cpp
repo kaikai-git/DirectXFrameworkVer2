@@ -550,8 +550,7 @@ void Debugger::ShowInspector()
 void Debugger::SaveSelectedPrefab()
 {
     const std::string name = prefabNameBuffer;
-    if (name.empty() || name.find_first_not_of(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != std::string::npos)
+    if (!PrefabUtility::IsValidPrefabName(name))
     {
         prefabMessage = "名前が不正です（半角英数字・_・- のみ）";
     }

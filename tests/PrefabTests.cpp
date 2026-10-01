@@ -112,6 +112,15 @@ int main()
 	{
 		ComponentFactory::RegisterComponents();
 		REGISTER_COMPONENT(PrefabProbe)
+		Require(PrefabUtility::IsValidPrefabName("Locker") &&
+			PrefabUtility::IsValidPrefabName("Door_01") &&
+			PrefabUtility::IsValidPrefabName("a-b"),
+			"Valid prefab names must be accepted");
+		Require(!PrefabUtility::IsValidPrefabName("") &&
+			!PrefabUtility::IsValidPrefabName("ロッカー") &&
+			!PrefabUtility::IsValidPrefabName("../x") &&
+			!PrefabUtility::IsValidPrefabName("a b"),
+			"Empty, non-ASCII, path, and whitespace prefab names must be rejected");
 		// 既存シーンを読まない空のSceneで、保存ファイルを作らずJSON版だけを試す。
 		const auto fixture = originalDirectory.parent_path() / "x64" / "PrefabTests" / "fixture";
 		std::filesystem::create_directories(fixture);

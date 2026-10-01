@@ -10,6 +10,13 @@ class GameObject;
 namespace PrefabUtility
 {
 	/**
+	 * @brief パスの逸脱や文字化けを防ぐため、プレハブ名に使える文字を検証する
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return 半角英数字・_・-のみで構成されていればtrue
+	 */
+	bool IsValidPrefabName(const std::string& name);
+
+	/**
 	 * @brief JSON内の文字列値を完全一致する対応表に従って再帰的に置き換える
 	 * @param json 置き換え対象のJSON
 	 * @param replaceMap 元の文字列と置き換え先の対応表

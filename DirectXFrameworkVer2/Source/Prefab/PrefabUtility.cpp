@@ -138,24 +138,13 @@ namespace
 	}
 
 	/**
-	 * @brief パスの逸脱と文字コードによる文字化けを防ぐため、保存名を半角英数字・_・-に限定する
-	 * @param name 拡張子を除いた名前
-	 * @return 保存名として使用できる場合true
-	 */
-	bool IsValidName(const std::string& name)
-	{
-		return !name.empty() && name.find_first_not_of(
-			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string::npos;
-	}
-
-	/**
 	 * @brief プレハブファイルを読み、失敗時は空のJSONを返す
 	 * @param name 拡張子を除いたプレハブ名
 	 * @return 読み取ったJSON
 	 */
 	nlohmann::json ReadPrefabFile(const std::string& name)
 	{
-		if (!IsValidName(name))
+		if (!PrefabUtility::IsValidPrefabName(name))
 		{
 			return {};
 		}
@@ -179,6 +168,17 @@ namespace
 
 namespace PrefabUtility
 {
+	/**
+	 * @brief パスの逸脱や文字化けを防ぐため、プレハブ名に使える文字を検証する
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return 半角英数字・_・-のみで構成されていればtrue
+	 */
+	bool IsValidPrefabName(const std::string& name)
+	{
+		return !name.empty() && name.find_first_not_of(
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string::npos;
+	}
+
 	void ReplaceStringsInJson(nlohmann::json& json, const std::unordered_map<std::string, std::string>& replaceMap)
 	{
 		if (json.is_object() || json.is_array())
@@ -389,7 +389,7 @@ namespace PrefabUtility
 
 	bool SavePrefab(GameObject* root, const std::string& name)
 	{
-		if (!root || !IsValidName(name))
+		if (!root || !IsValidPrefabName(name))
 		{
 			return false;
 		}
