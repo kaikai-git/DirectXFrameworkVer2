@@ -2,6 +2,7 @@
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "CursorLock.h"
 #include <algorithm>
 #include <iostream>
 
@@ -71,6 +72,7 @@ void FirstPersonCamera::UpdateRuntime(float deltaTime)
 	{
 		return;
 	}
+	CursorLock::RequestLock();
 
 	if (!GetEnable() || !mTransform)
 	{

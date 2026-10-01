@@ -400,6 +400,9 @@
     <ClCompile Include="Source\System\Input\InputAction.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Input\CursorLock.cpp">
+      <Filter>System\Input</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Input\InputSystem.cpp">
       <Filter>System\Input</Filter>
     </ClCompile>
@@ -853,6 +856,9 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\InputAction.h">
+      <Filter>System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Input\CursorLock.h">
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\InputSystem.h">

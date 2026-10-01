@@ -235,6 +235,7 @@
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
+    <ClCompile Include="Source\System\Input\CursorLock.cpp" />
     <ClCompile Include="Source\System\Input\InputSystem.cpp" />
     <ClCompile Include="Source\System\Input\KeyboardDevice.cpp" />
     <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp" />
@@ -393,6 +394,7 @@
     <ClInclude Include="Source\System\Input\IInputDevice.h" />
     <ClInclude Include="Source\System\Input\IPointerInput.h" />
     <ClInclude Include="Source\System\Input\InputAction.h" />
+    <ClInclude Include="Source\System\Input\CursorLock.h" />
     <ClInclude Include="Source\System\Input\InputSystem.h" />
     <ClInclude Include="Source\System\Input\KeyboardDevice.h" />
     <ClInclude Include="Source\System\Input\KeyboardMouseDevice.h" />

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <iostream>
 #include "SoundManager.h"
+#include "CursorLock.h"
 
 LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -61,6 +62,10 @@ void LockerBehaviour::StartRuntime()
 
 void LockerBehaviour::UpdateRuntime(float deltaTime)
 {
+	if (mLockerState != LockerState::CLOSED_OUTSIDE)
+	{
+		CursorLock::RequestLock();
+	}
 	ApplyRotation(deltaTime);
 	UpdateTransitionCamera(deltaTime);
 }

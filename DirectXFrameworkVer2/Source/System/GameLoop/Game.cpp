@@ -10,6 +10,8 @@
 #include "SceneCameraController.h"
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
+#include "CursorLock.h"
+#include "WindowManager.h"
 #include <chrono>
 Game::Game(std::vector<WindowManager*> _windowManagers)
 {
@@ -129,6 +131,11 @@ void Game::Update()
         }
     }
 
+    WindowManager* cursorWindow = WindowManager::GetFocusedWindow();
+    const bool canLockCursor = sceneManager.IsSimulationRunning() && cursorWindow &&
+        cursorWindow->GetWindowType() == WindowType::Game;
+    CursorLock::Update(canLockCursor);
+
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
     Debugger::GetInstance().RecordUpdateTime(updateTimeMs);     //Update処理にかかった時間を送る
 }
@@ -146,6 +153,7 @@ void Game::EndFrame()
 
 Game::~Game()
 {
+	CursorLock::Release();
 	DebugInput::Release();
     inputSystem.Uninit();
 
