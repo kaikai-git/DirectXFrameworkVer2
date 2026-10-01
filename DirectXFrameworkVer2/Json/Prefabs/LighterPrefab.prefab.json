@@ -54,9 +54,38 @@
                         "z": 0.01300000585615635
                     },
                     "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "火を灯すライター。",
+                    "DisplayName": "Lighter",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    },
+                    "ItemId": "lighter",
+                    "ItemType": 1,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 50.0,
+                        "y": 50.0,
+                        "z": 50.0
+                    }
                 }
             ],
-            "Layer": 1,
+            "Layer": 4,
             "Name": "Lighter",
             "Space": 0,
             "Tag": 0,
