@@ -8,6 +8,7 @@
 #include "imgui_impl_dx11.h"
 #include <array>
 #include <chrono>
+#include <string>
 #include <vector>
 #include "Transform.h"
 
@@ -73,6 +74,10 @@ private:
     std::vector<std::string> prefabNames;
     std::string prefabSelectionUuid;
     std::string prefabMessage;
+    std::string prefabInspectorPrefabName;
+    bool prefabInspectorPrefabFileExists = false;
+    std::string prefabDeleteName;
+    size_t prefabDeleteInstanceCount = 0;
     char prefabNameBuffer[256]{};
     int prefabAction = 0;
     void ShowPerformanceWindow();

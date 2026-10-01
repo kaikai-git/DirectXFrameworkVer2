@@ -419,6 +419,59 @@ namespace PrefabUtility
 		return true;
 	}
 
+	/**
+	 * @brief 有効な名前のプレハブファイルが保存先に存在するか調べる
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return 通常ファイルとして存在すればtrue
+	 */
+	bool PrefabFileExists(const std::string& name)
+	{
+		if (!IsValidPrefabName(name))
+		{
+			return false;
+		}
+		std::error_code error;
+		return std::filesystem::is_regular_file(prefabDirectory / (name + prefabExtension), error) && !error;
+	}
+
+	/**
+	 * @brief ルートからPrefabInstanceだけを外し、GameObjectを残す
+	 * @param root 紐付けを解除するルート
+	 */
+	void UnlinkFromPrefab(GameObject* root)
+	{
+		if (root)
+		{
+			if (PrefabInstance* instance = root->GetComponent<PrefabInstance>())
+			{
+				root->RemoveComponent(instance);
+			}
+		}
+	}
+
+	/**
+	 * @brief プレハブファイルを削除し、現在のシーンにある同名インスタンスの紐付けを外す
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return Edit中にファイル削除と紐付け解除ができた場合true
+	 */
+	bool DeletePrefab(const std::string& name)
+	{
+		if (!SceneManager::GetInstance().IsEditMode() || !IsValidPrefabName(name))
+		{
+			return false;
+		}
+		std::error_code error;
+		if (!std::filesystem::remove(prefabDirectory / (name + prefabExtension), error) || error)
+		{
+			return false;
+		}
+		for (GameObject* instance : FindInstances(name))
+		{
+			UnlinkFromPrefab(instance);
+		}
+		return true;
+	}
+
 	GameObject* InstantiatePrefab(const std::string& name)
 	{
 		return InstantiatePrefabJson(ReadPrefabFile(name), name);

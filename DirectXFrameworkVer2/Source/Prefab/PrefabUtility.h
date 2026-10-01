@@ -107,6 +107,26 @@ namespace PrefabUtility
 	bool SavePrefab(GameObject* root, const std::string& name);
 
 	/**
+	 * @brief 有効な名前のプレハブファイルが保存先に存在するか調べる
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return 通常ファイルとして存在すればtrue
+	 */
+	bool PrefabFileExists(const std::string& name);
+
+	/**
+	 * @brief ルートからPrefabInstanceだけを外し、GameObjectを残す
+	 * @param root 紐付けを解除するルート
+	 */
+	void UnlinkFromPrefab(GameObject* root);
+
+	/**
+	 * @brief プレハブファイルを削除し、現在のシーンにある同名インスタンスの紐付けを外す
+	 * @param name 拡張子を除いたプレハブ名
+	 * @return Edit中にファイル削除と紐付け解除ができた場合true
+	 */
+	bool DeletePrefab(const std::string& name);
+
+	/**
 	 * @brief Json/Prefabsからプレハブを読み、現在のシーンへ生成する
 	 * @param name 拡張子を除いたプレハブ名
 	 * @return 生成したルート。読込や生成に失敗した場合nullptr

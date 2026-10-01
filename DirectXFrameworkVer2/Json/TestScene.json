@@ -1885,29 +1885,6 @@
                         "z": 5.0
                     },
                     "Type": "Transform"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
-                            "Uuid": "53cb8c63-61e4a521-19b767d9-158887df"
-                        },
-                        {
-                            "LocalId": "2ca118f-d9b8f45e-183cdb4e-c8dc036b",
-                            "Uuid": "d3464400-73cd42e5-3a7b598b-16631bd1"
-                        },
-                        {
-                            "LocalId": "ac44be10-adc21048-c89c40c7-af3aed4",
-                            "Uuid": "baa53462-af02874e-fb08692c-2168011a"
-                        },
-                        {
-                            "LocalId": "ac49e3f9-8f47a3dc-d1a15b47-bc4d9ab",
-                            "Uuid": "5e7f327e-91ac1db5-5380f765-2b3b16d4"
-                        }
-                    ],
-                    "PrefabName": "Locker",
-                    "Type": "PrefabInstance"
                 }
             ],
             "Layer": 1,

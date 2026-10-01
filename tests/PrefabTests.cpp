@@ -486,13 +486,54 @@ int main()
 		}
 		Require(parentUuidPreserved, "Updated root ParentUUID must retain the external parent UUID");
 
+		GameObject* deleteSource = GameObject::Instantiate("DeleteProbe");
+		scene->UpdateEditor(0.0f);
+		const std::string deleteSourceUuid = deleteSource->GetUUID();
+		Require(PrefabUtility::SavePrefab(deleteSource, "DeleteProbe") &&
+			PrefabUtility::PrefabFileExists("DeleteProbe"),
+			"Saving a prefab must make its file discoverable");
+		GameObject* deleteCopy = PrefabUtility::InstantiatePrefab("DeleteProbe");
+		Require(deleteCopy != nullptr, "Saved prefab must instantiate before deletion");
+		scene->UpdateEditor(0.0f);
+		const std::string deleteCopyUuid = deleteCopy->GetUUID();
+		Require(PrefabUtility::FindInstances("DeleteProbe").size() == 2,
+			"Saved source and generated copy must both be linked");
+		Require(PrefabUtility::DeletePrefab("DeleteProbe") &&
+			!PrefabUtility::PrefabFileExists("DeleteProbe"),
+			"Deleting a prefab must remove its file");
+		Require(scene->FindGameObjectByUUID(deleteSourceUuid) == deleteSource &&
+			scene->FindGameObjectByUUID(deleteCopyUuid) == deleteCopy &&
+			!deleteSource->GetComponent<PrefabInstance>() && !deleteCopy->GetComponent<PrefabInstance>(),
+			"Deleting a prefab must leave its scene objects and unlink their components");
+
+		GameObject* unlinkRoot = GameObject::Instantiate("UnlinkProbe");
+		scene->UpdateEditor(0.0f);
+		const std::string unlinkRootUuid = unlinkRoot->GetUUID();
+		PrefabUtility::LinkToPrefab(unlinkRoot, "ManualUnlink");
+		Require(unlinkRoot->GetComponent<PrefabInstance>() != nullptr,
+			"LinkToPrefab must add the instance component before unlinking");
+		PrefabUtility::UnlinkFromPrefab(unlinkRoot);
+		Require(scene->FindGameObjectByUUID(unlinkRootUuid) == unlinkRoot &&
+			!unlinkRoot->GetComponent<PrefabInstance>(),
+			"UnlinkFromPrefab must remove only the instance component");
+
+		GameObject* guardedRoot = GameObject::Instantiate("DeleteGuard");
+		scene->UpdateEditor(0.0f);
+		Require(PrefabUtility::SavePrefab(guardedRoot, "DeleteGuard") &&
+			!PrefabUtility::DeletePrefab("../DeleteGuard") && PrefabUtility::PrefabFileExists("DeleteGuard"),
+			"Invalid deletion names must not remove a prefab file");
+
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.IsRuntimeSession(), "Play mode must start");
 		Require(PrefabUtility::UpdateInstanceFromJson(roots[1], expandedJson) == nullptr &&
 			!roots[1]->GetIsDestroy(), "Instance updates must be disabled during Play");
+		Require(!PrefabUtility::DeletePrefab("DeleteGuard") && PrefabUtility::PrefabFileExists("DeleteGuard"),
+			"Prefab deletion must be disabled during Play");
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();
+		Require(PrefabUtility::DeletePrefab("DeleteGuard") && !PrefabUtility::PrefabFileExists("DeleteGuard"),
+			"A guarded prefab file must remain deletable after returning to Edit mode");
 
 		manager.Shutdown();
 		std::filesystem::current_path(originalDirectory);
