@@ -254,6 +254,7 @@
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
+    <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp" />
     <ClCompile Include="Source\System\Input\DebugInput.cpp" />
     <ClCompile Include="Source\System\GameLoop\Game.cpp" />
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp" />
@@ -326,6 +327,7 @@
     <ClInclude Include="Source\AI\SearchState.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
+    <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\IdleState.h" />
     <ClInclude Include="Source\AI\InvestigateState.h" />

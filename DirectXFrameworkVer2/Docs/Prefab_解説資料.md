@@ -40,6 +40,9 @@ Source/Prefab/PrefabUtility.h/.cpp（namespace PrefabUtility）
   ├─ UpdateAllInstances(name) ──────▶ ファイルを読んで同名のインスタンスをすべて更新
   ├─ GetPrefabNames()                  Json/Prefabs/*.prefab.json の名前一覧
   ├─ PrefabFileExists(name)            保存ファイルの有無を確認
+  ├─ CanSaveAsPrefab(root)              入れ子にならず保存できるかを確認
+  ├─ IsValidPrefabName(name)            プレハブ名に使える文字かを確認
+  ├─ UnlinkFromPrefab(root)             ルートの紐付けを解除
   └─ DeletePrefab(name)                ファイルを削除し、シーン内の紐付けを解除
 
   コア関数（テストから直接呼ぶ）
@@ -58,7 +61,21 @@ Source/Prefab/PrefabUtility.h/.cpp（namespace PrefabUtility）
 Source/Prefab/PrefabInstance.h/.cpp（Component）
   └─ ルートにプレハブ名と LocalId → シーンUUID の対応表を保存
 
+Source/System/Debug/PrefabEditorPanel.h/.cpp（GUI）
+  ├─ DrawPrefabList(selectedObject)     一覧の読込・生成・削除を表示
+  └─ DrawInspector(selectedObject)     保存・復元・一括更新・紐付け解除を表示
+```
+
+| クラス | 役割 |
+|---|---|
+| `PrefabUtility` | ImGuiに依存しない保存・生成・更新・削除処理 |
+| `PrefabInstance` | インスタンスの記録 |
+| `PrefabEditorPanel` | プレハブの一覧・ボタン・確認画面・メッセージ |
+| `Debugger` | 画面全体をまとめ、`PrefabEditorPanel`を呼び出す |
+
 既存コードの変更
+
+```text
   ├─ GameObject::GenerateUUID()        static関数を公開（新UUIDを作るため）
   ├─ Scene::LoadGameObjectFromJson()   シーン読込の「1オブジェクト分」を切り出し
   ├─ GameObject::Destroy()            子孫も含めて破棄予定にし、シーンから一括解放
@@ -262,6 +279,8 @@ InstantiatePrefabJson
 | `UpdateAllInstances(name)` | 指定した名前のファイルを読み、シーン内の同名インスタンスをすべて更新する |
 | `GetPrefabNames()` | `*.prefab.json` の名前（拡張子なし）を昇順で返す |
 | `PrefabFileExists(name)` | 名前が有効で、通常ファイルとして保存されているかを返す |
+| `CanSaveAsPrefab(root)` | 祖先または子孫に別のインスタンスが含まれず、プレハブとして保存できる場合に `true` |
+| `IsValidPrefabName(name)` | 1文字以上の半角英数字・`_`・`-` だけで構成される名前を `true` とする |
 | `UnlinkFromPrefab(root)` | ルートの `PrefabInstance` だけを外し、オブジェクトと子孫を残す |
 | `DeletePrefab(name)` | Edit中にファイルを削除し、成功時は現在のシーンの同名インスタンスの紐付けを外す |
 
@@ -353,7 +372,7 @@ powershell -ExecutionPolicy Bypass -File tests/RunPrefabTests.ps1
 ## 15. エディタでの使い方
 
 1. **保存**：Edit モードで TestScene の `Locker`（`LockerDoor` の親）を選び、Inspector 下部の `Prefab Name` を `Locker` にして `Save as Prefab` を押す。成功すると `Json/Prefabs/Locker.prefab.json` ができ、保存元にも `Prefab: Locker` が表示される。名前の初期値は所属プレハブ名、未所属ならオブジェクト名。選択が変わるまで入力を維持する。
-2. **生成・削除**：Hierarchy の `Save GameObject` 付近で `Prefabs` を開く。既存ファイルは `Refresh` で取得し、名前の横の `Instantiate` を押す。生成したルートはプレハブ名になり選択されるので、ギズモで位置を変える。`Delete` を押すと確認が出て、ファイルを削除し、シーン内の同名インスタンスはオブジェクトを残したまま紐付けだけを外す。一覧は Refresh と保存・削除成功時に更新する。
+2. **生成・削除**：Hierarchy の `Save GameObject` 付近で `Prefabs` を初めて開くと、一覧が自動で読み込まれる。`Refresh` で再取得でき、名前の横の `Instantiate` で生成する。生成したルートはプレハブ名になり選択されるので、ギズモで位置を変える。`Delete` を押すと確認が出て、ファイルを削除し、シーン内の同名インスタンスはオブジェクトを残したまま紐付けだけを外す。一覧はRefreshと保存・削除成功時に更新する。
 3. **子の変更を保存**：`LockerDoor` の Open Angle などを編集する。子に表示される `Select Prefab Root` からルートへ戻り、同じ名前で保存する。既存名なら「上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。」を確認して `Confirm` を押す。`Cancel` で中止できる。
 4. **全体へ反映**：`Update All Instances In Scene (N)` を押して確認する。保存元を含めて同名のインスタンスを更新する。ルートの位置・回転・親は保ち、Scaleと子の値・構成は保存内容に戻る。複製側を保存元にしても同様。更新後も同じUUIDのルートを選択する。
 5. **1つだけ戻す**：個別に変更したインスタンスのルートで `Revert This Instance` を押して確認する。プレハブファイルの内容へ戻し、新しいルートを選択する。
@@ -362,7 +381,7 @@ powershell -ExecutionPolicy Bypass -File tests/RunPrefabTests.ps1
 
 結果は操作欄に表示する。不正な名前・入れ子の保存・書き込み失敗は理由を表示し、更新失敗の詳細はコンソールで確認する。一括更新で一部だけ成功した場合は「N 個中 M 個を更新しました（詳細はコンソール）」と表示する。子孫に別インスタンスがあるルートは更新を拒否するが、独立して更新できる他のルートの処理は続ける。
 
-`Door` も同じ手順で保存・複製・更新できる。Play / Pause 中は保存・生成・更新・削除・紐付け解除を無効にする。ファイルの有無は選択変更、保存、削除時に更新し、毎フレームは調べない。初回の既存プレハブ一覧は `Refresh` で取得する。日本語表示には Windows のメイリオを利用する。
+`Door` も同じ手順で保存・複製・更新できる。Play / Pause 中は保存・生成・更新・削除・紐付け解除を無効にする。ファイルの有無は選択変更、保存、削除時に更新し、毎フレームは調べない。Prefabs一覧は初めて開いた時に一度読み込み、その後は `Refresh` で再取得する。日本語表示には Windows のメイリオを利用する。
 
 ## 付録：プレハブの下準備として行った変更
 

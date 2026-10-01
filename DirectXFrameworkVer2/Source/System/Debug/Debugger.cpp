@@ -16,8 +16,7 @@
 #include "Renderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
-#include "Prefab/PrefabUtility.h"
-#include "Prefab/PrefabInstance.h"
+#include "System/Debug/PrefabEditorPanel.h"
 
 #pragma execution_character_set("utf-8")
 Debugger::Debugger() : isInitialized(false)
@@ -371,87 +370,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
 
-    ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
-    if (ImGui::CollapsingHeader("Prefabs"))
-    {
-        if (!hasLoadedPrefabNames)
-        {
-            // 起動直後でも一覧が空にならないよう、初めて開いた時だけ既存ファイルを走査する。
-            prefabNames = PrefabUtility::GetPrefabNames();
-            hasLoadedPrefabNames = true;
-        }
-        // ファイル走査によるフレーム負荷を避け、明示的な更新と保存成功時だけ一覧を取り直す。
-        if (ImGui::Button("Refresh"))
-        {
-            prefabNames = PrefabUtility::GetPrefabNames();
-            hasLoadedPrefabNames = true;
-        }
-        for (const std::string& name : prefabNames)
-        {
-            bool openDeletePopup = false;
-            ImGui::PushID(name.c_str());
-            ImGui::Text("%s", name.c_str());
-            ImGui::SameLine();
-            if (ImGui::Button("Instantiate"))
-            {
-                GameObject* root = PrefabUtility::InstantiatePrefab(name);
-                if (root)
-                {
-                    selectedObject = root;
-                }
-                prefabMessage = root ? "生成しました" : "生成に失敗しました（ファイル・コンソールを確認）";
-            }
-            ImGui::SameLine();
-            if (ImGui::Button("Delete"))
-            {
-                prefabDeleteName = name;
-                prefabDeleteInstanceCount = PrefabUtility::FindInstances(name).size();
-                openDeletePopup = true;
-            }
-            ImGui::PopID();
-            if (openDeletePopup)
-            {
-                // 確認画面は一覧項目のIDスコープ外にあるため、項目IDを外してから開く。
-                ImGui::OpenPopup("Confirm Delete Prefab");
-            }
-        }
-        ImGui::Text("%s", prefabMessage.c_str());
-    }
-    ImGui::EndDisabled();
-
-    if (ImGui::BeginPopupModal("Confirm Delete Prefab", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
-    {
-        const std::string message = "プレハブ " + prefabDeleteName + " を削除します。シーン内の " +
-            std::to_string(prefabDeleteInstanceCount) + " 個のインスタンスは紐付けが外れます（オブジェクト自体は残ります）。";
-        ImGui::TextWrapped("%s", message.c_str());
-        ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
-        if (ImGui::Button("Confirm") && SceneManager::GetInstance().IsEditMode())
-        {
-            const std::string deletingName = prefabDeleteName;
-            if (PrefabUtility::DeletePrefab(deletingName))
-            {
-                prefabNames = PrefabUtility::GetPrefabNames();
-                hasLoadedPrefabNames = true;
-                if (prefabInspectorPrefabName == deletingName)
-                {
-                    prefabInspectorPrefabFileExists = false;
-                }
-                prefabMessage = "削除しました: " + deletingName;
-            }
-            else
-            {
-                prefabMessage = "削除に失敗しました: " + deletingName;
-            }
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndDisabled();
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel"))
-        {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
+    prefabEditorPanel.DrawPrefabList(selectedObject);
 
     ImGui::End();
 }
@@ -508,7 +427,7 @@ void Debugger::ShowInspector()
 
     if (selectedObject == nullptr)
     {
-        prefabSelectionUuid.clear();
+        prefabEditorPanel.DrawInspector(selectedObject);
         ImGui::Text("No object selected");
         ImGui::End();
         return;
@@ -596,168 +515,8 @@ void Debugger::ShowInspector()
         }
     }
 
-    ShowPrefabInspector();
+    prefabEditorPanel.DrawInspector(selectedObject);
     ImGui::End();
-}
-
-/** @brief 保存失敗の理由を表示し、成功時だけプレハブ一覧を更新する */
-void Debugger::SaveSelectedPrefab()
-{
-    const std::string name = prefabNameBuffer;
-    if (!PrefabUtility::IsValidPrefabName(name))
-    {
-        prefabMessage = "名前が不正です（半角英数字・_・- のみ）";
-    }
-    else if (!PrefabUtility::CanSaveAsPrefab(selectedObject))
-    {
-        prefabMessage = "入れ子プレハブは保存できません";
-    }
-    else if (!PrefabUtility::SavePrefab(selectedObject, name))
-    {
-        prefabMessage = "書き込みに失敗しました";
-    }
-    else
-    {
-        prefabMessage = "保存しました: " + name;
-        prefabNames = PrefabUtility::GetPrefabNames();
-        hasLoadedPrefabNames = true;
-        prefabInspectorPrefabName = name;
-        prefabInspectorPrefabFileExists = true;
-    }
-}
-
-/** @brief 子からルートへの案内と、確認を伴うプレハブ保存・更新をEdit中に提供する */
-void Debugger::ShowPrefabInspector()
-{
-    const std::string uuid = selectedObject->GetUUID();
-    PrefabInstance* instance = selectedObject->GetComponent<PrefabInstance>();
-    const std::string name = instance ? instance->GetPrefabName() : selectedObject->GetName();
-    if (prefabSelectionUuid != uuid)
-    {
-        prefabSelectionUuid = uuid;
-        strncpy_s(prefabNameBuffer, name.c_str(), _TRUNCATE);
-        prefabInspectorPrefabName = instance ? name : "";
-        // ファイル走査を毎フレーム繰り返さないよう、選択が変わった時だけ存在状態を更新する。
-        prefabInspectorPrefabFileExists = instance && PrefabUtility::PrefabFileExists(name);
-    }
-    ImGui::Separator();
-    ImGui::PushID(uuid.c_str());
-    const bool isEdit = SceneManager::GetInstance().IsEditMode();
-    ImGui::BeginDisabled(!isEdit);
-    GameObject* root = PrefabUtility::FindInstanceRoot(selectedObject);
-    if (root && root != selectedObject)
-    {
-        ImGui::Text("プレハブ %s のインスタンスの一部です",
-            root->GetComponent<PrefabInstance>()->GetPrefabName().c_str());
-        if (ImGui::Button("Select Prefab Root"))
-        {
-            selectedObject = root;
-        }
-    }
-    else
-    {
-        ImGui::InputText("Prefab Name", prefabNameBuffer, sizeof(prefabNameBuffer));
-        ImGui::Text("半角英数字・_・- のみ");
-        if (ImGui::Button("Save as Prefab"))
-        {
-            // 外部で追加されたファイルも上書き確認できるよう、保存操作時だけ存在を再確認する。
-            const auto currentNames = PrefabUtility::GetPrefabNames();
-            if (std::find(currentNames.begin(), currentNames.end(), prefabNameBuffer) != currentNames.end())
-            {
-                prefabAction = 1;
-                ImGui::OpenPopup("Confirm Prefab");
-            }
-            else
-            {
-                SaveSelectedPrefab();
-            }
-        }
-        if (instance)
-        {
-            if (prefabInspectorPrefabName == name && prefabInspectorPrefabFileExists)
-            {
-                ImGui::Text("Prefab: %s", name.c_str());
-                if (ImGui::Button("Revert This Instance"))
-                {
-                    prefabAction = 2;
-                    ImGui::OpenPopup("Confirm Prefab");
-                }
-                const size_t count = PrefabUtility::FindInstances(name).size();
-                const std::string label = "Update All Instances In Scene (" + std::to_string(count) + ")";
-                if (ImGui::Button(label.c_str()))
-                {
-                    prefabAction = 3;
-                    ImGui::OpenPopup("Confirm Prefab");
-                }
-            }
-            else
-            {
-                ImGui::Text("Prefab: %s（ファイルがありません）", name.c_str());
-                if (ImGui::Button("Unlink"))
-                {
-                    PrefabUtility::UnlinkFromPrefab(selectedObject);
-                    prefabInspectorPrefabName.clear();
-                    prefabInspectorPrefabFileExists = false;
-                    prefabMessage = "プレハブとの紐付けを解除しました";
-                }
-            }
-        }
-    }
-    ImGui::EndDisabled();
-    if (ImGui::BeginPopupModal("Confirm Prefab", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
-    {
-        const char* messages[] = { "",
-            "上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。",
-            "このインスタンスで変えた値はプレハブの値に戻ります。",
-            "各インスタンスで個別に変えた値はプレハブの値に戻ります。" };
-        ImGui::Text("%s", messages[prefabAction]);
-        ImGui::BeginDisabled(!isEdit);
-        if (ImGui::Button("Confirm") && isEdit)
-        {
-            if (prefabAction == 1)
-            {
-                SaveSelectedPrefab();
-            }
-            else if (prefabAction == 2)
-            {
-                GameObject* replacement = PrefabUtility::UpdateInstance(selectedObject);
-                if (replacement)
-                {
-                    // 更新で旧オブジェクトは破棄されるため、新しく生成されたルートを選び直す。
-                    selectedObject = replacement;
-                }
-                prefabMessage = replacement ? "プレハブの値に戻しました" : "更新に失敗しました（詳細はコンソール）";
-            }
-            else if (prefabAction == 3)
-            {
-                const size_t count = PrefabUtility::FindInstances(name).size();
-                const auto updated = PrefabUtility::UpdateAllInstances(name);
-                // 一括更新でも以前のポインターは使えないため、維持されるUUIDで選択対象を復元する。
-                for (GameObject* replacement : updated)
-                {
-                    if (replacement->GetUUID() == uuid)
-                    {
-                        selectedObject = replacement;
-                    }
-                }
-                prefabMessage = std::to_string(count) + " 個中 " + std::to_string(updated.size()) + " 個を更新しました";
-                if (updated.size() != count)
-                {
-                    prefabMessage += "（詳細はコンソール）";
-                }
-            }
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndDisabled();
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel"))
-        {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
-    ImGui::Text("%s", prefabMessage.c_str());
-    ImGui::PopID();
 }
 
 

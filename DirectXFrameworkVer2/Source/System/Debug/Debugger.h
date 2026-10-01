@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include "Transform.h"
+#include "System/Debug/PrefabEditorPanel.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -69,18 +70,7 @@ private:
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector();
-    void ShowPrefabInspector();
-    void SaveSelectedPrefab();
-    std::vector<std::string> prefabNames;
-    bool hasLoadedPrefabNames = false;
-    std::string prefabSelectionUuid;
-    std::string prefabMessage;
-    std::string prefabInspectorPrefabName;
-    bool prefabInspectorPrefabFileExists = false;
-    std::string prefabDeleteName;
-    size_t prefabDeleteInstanceCount = 0;
-    char prefabNameBuffer[256]{};
-    int prefabAction = 0;
+    PrefabEditorPanel prefabEditorPanel;
     void ShowPerformanceWindow();
     void DrawObjectTree(GameObject* obj); // 再帰関数
 

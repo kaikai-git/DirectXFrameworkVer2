@@ -277,6 +277,9 @@
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\GameObject\Base\GameObject.cpp">
       <Filter>GameObject\Base</Filter>
     </ClCompile>
@@ -922,6 +925,9 @@
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\LineRenderer.h">
