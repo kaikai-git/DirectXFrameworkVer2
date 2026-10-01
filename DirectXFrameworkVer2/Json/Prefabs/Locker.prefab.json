@@ -1,0 +1,184 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -7.699999809265137,
+                        "y": 4.900000095367432,
+                        "z": 60.400001525878906
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 6.0,
+                        "y": 6.0,
+                        "z": 6.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Locker",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ac44be10-adc21048-c89c40c7-af3aed4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lockerbody",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "lockerbody",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ac44be10-adc21048-c89c40c7-af3aed4",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LockerBody",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2ca118f-d9b8f45e-183cdb4e-c8dc036b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lockerdoor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "lockerdoor",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ac44be10-adc21048-c89c40c7-af3aed4",
+                    "Position": {
+                        "x": -0.6000000238418579,
+                        "y": 0.0,
+                        "z": 0.699999988079071
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.6210860013961792,
+                        "y": -0.0013469457626342773,
+                        "z": 0.03644149750471115
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.2432899475097656,
+                        "y": 3.9432899951934814,
+                        "z": 0.18283100426197052
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "CameraTransitionDuration": 0.5,
+                    "CloseAngle": 0.0,
+                    "Enable": true,
+                    "LockerCamTObj": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
+                    "OpenAngle": 90.0,
+                    "OpenDuration": 1.0,
+                    "Type": "LockerBehaviour"
+                }
+            ],
+            "Layer": 4,
+            "Name": "LockerDoor",
+            "Space": 0,
+            "Tag": 4,
+            "Uuid": "ac49e3f9-8f47a3dc-d1a15b47-bc4d9ab"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "ac44be10-adc21048-c89c40c7-af3aed4",
+                    "Position": {
+                        "x": 0.20000000298023224,
+                        "y": 1.5,
+                        "z": -1.399999976158142
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LockerCameraPos",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1"
+        }
+    ]
+}
