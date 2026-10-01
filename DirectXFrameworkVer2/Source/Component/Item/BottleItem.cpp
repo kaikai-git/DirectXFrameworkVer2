@@ -271,7 +271,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	}
 
 	//手持ち状態を解除し、投げ始める位置へワールドオブジェクトとして配置する
-	Drop(context.useOrigin);
+	ReleaseToWorld(context.useOrigin);
 	//移動中は自身のコライダーにレイが当たらないよう無効にする
 	SetColliderEnabled(false);
 

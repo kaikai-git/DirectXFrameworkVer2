@@ -11,7 +11,7 @@ class PlayerDetector;
 class Transform;
 
 /**
- * @brief アイテムの所持上限・スロット・選択・使用・ドロップを管理する
+ * @brief アイテムの所持上限・スロット・選択・使用を管理する
  */
 class PlayerInventory : public Component
 {
@@ -23,8 +23,6 @@ private:
 	GameObjectReference mHoldAnchorReference;     //手持ちアイテムを追従させるカメラの参照
 	std::size_t mSelectedSlot = 0;                //現在選択しているスロット番号
 	int mCapacity = 6;                            //インベントリの最大スロット数
-	float mDropForwardDistance = 1.5f;            //プレイヤーから前方へ離して置く距離
-	float mDropHeight = 0.2f;                     //プレイヤー位置からの配置高さ
 
 	//手持ち表示の親となるTransformを参照または自動探索する
 	Transform* ResolveHoldAnchor();
@@ -50,8 +48,6 @@ public:
 	bool SelectSlot(std::size_t slotIndex);
 	//選択中のアイテム固有処理を実行する
 	bool UseSelectedItem();
-	//選択中のアイテムをワールドへ戻す
-	bool DropSelectedItem();
 
 	ItemComponent* GetSelectedItem() const;
 	std::size_t GetSelectedSlot() const { return mSelectedSlot; }

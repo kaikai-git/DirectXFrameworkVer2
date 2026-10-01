@@ -179,23 +179,6 @@ void InputAction::Init(InputSystem* system)
 		Bind(USE_ITEM, padUseItem);
 	}
 
-	//選択中アイテムを足元へ置く
-	{
-		Binding keyDropItem;
-		keyDropItem.actionMap = PLAYER;
-		keyDropItem.actionType = BUTTON;
-		keyDropItem.bindingValue = ButtonBinding{ KeyCode::G };
-		keyDropItem.deviceType = KEYBOARD_MOUSE;
-		Bind(DROP_ITEM, keyDropItem);
-
-		Binding padDropItem;
-		padDropItem.actionMap = PLAYER;
-		padDropItem.actionType = BUTTON;
-		padDropItem.bindingValue = ButtonBinding{ GamePadButton::Y };
-		padDropItem.deviceType = GAME_PAD;
-		Bind(DROP_ITEM, padDropItem);
-	}
-
 	//マウスホイールとゲームパッド左右で所持スロットを切り替える
 	{
 		Binding mouseSelectItem;

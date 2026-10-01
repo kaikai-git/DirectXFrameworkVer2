@@ -45,7 +45,7 @@ void ItemComponent::StartRuntime()
 		mOwner->SetLayer(Layer::Interactable);
 	}
 
-	//ドロップしたときに元の大きさへ戻せるよう、配置時の拡大率を記録する
+	//投擲などでワールドへ戻すときに元の大きさを使えるよう、配置時の拡大率を記録する
 	if (!mIsInInventory)
 	{
 		mWorldScale = mTransform->GetLocalScale();
@@ -155,7 +155,7 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 	mOwner->SetActive(mIsHeld);
 }
 
-void ItemComponent::Drop(const DirectX::SimpleMath::Vector3& worldPosition)
+void ItemComponent::ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosition)
 {
 	if (!mOwner)
 	{

@@ -22,9 +22,6 @@ PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterIntProperty("Capacity", "Capacity", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
-	RegisterFloatProperty("DropForwardDistance", "Drop Forward Distance", mDropForwardDistance, 0.1f, 0.0f, 10.0f);
-	RegisterFloatProperty("DropHeight", "Drop Height", mDropHeight, 0.1f, -5.0f, 5.0f);
-
 }
 
 void PlayerInventory::StartRuntime()
@@ -69,11 +66,6 @@ void PlayerInventory::UpdateRuntime(float deltaTime)
 	{
 		UseSelectedItem();
 	}
-
-	if (InputAction::Triggered(DROP_ITEM))
-	{
-		DropSelectedItem();
-	}
 }
 
 bool PlayerInventory::TryAddItem(ItemComponent* item)
@@ -93,11 +85,11 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 		}
 	}
 
-	//空きがなければワールド上に残し、既存アイテムのドロップを必要とする
+	//空きがなければ取得せず、アイテムをワールド上に残す
 	const int freeSlot = FindFirstFreeSlot();
 	if (freeSlot < 0)
 	{
-		std::cout << "Inventory is full. Drop an item before picking up another one." << std::endl;
+		std::cout << "Inventory is full." << std::endl;
 		return false;
 	}
 
@@ -172,39 +164,6 @@ bool PlayerInventory::UseSelectedItem()
 		RemoveSelectedItem(false);
 	}
 	return result != ItemUseResult::Failed;
-}
-
-bool PlayerInventory::DropSelectedItem()
-{
-	ItemComponent* item = GetSelectedItem();
-	if (!item || !mTransform)
-	{
-		return false;
-	}
-
-	//上下方向を無視したプレイヤーの前方を、アイテムの配置方向として使用する
-	DirectX::SimpleMath::Vector3 forward = mTransform->GetForward();
-	forward.y = 0.0f;
-	if (forward.LengthSquared() <= 0.000001f)
-	{
-		forward = DirectX::SimpleMath::Vector3::UnitZ;
-	}
-	else
-	{
-		forward.Normalize();
-	}
-
-	//身体との重なりを避けるため、プレイヤーの少し前方かつ足元付近へ置く
-	const DirectX::SimpleMath::Vector3 dropPosition = mTransform->GetWorldPosition() +
-		forward * mDropForwardDistance + DirectX::SimpleMath::Vector3::Up * mDropHeight;
-
-	//先にスロット参照を外してから、アイテムをワールド状態へ戻す
-	mSlots[mSelectedSlot].Clear();
-	item->Drop(dropPosition);
-	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_DROP);
-	SelectNextOccupiedSlot(1);
-	std::cout << "Dropped: " << item->GetDisplayName() << std::endl;
-	return true;
 }
 
 ItemComponent* PlayerInventory::GetSelectedItem() const
@@ -385,11 +344,6 @@ void PlayerInventory::DebugComponent()
 	if (ImGui::Button("Use Selected Item"))
 	{
 		UseSelectedItem();
-	}
-	ImGui::SameLine();
-	if (ImGui::Button("Drop Selected Item"))
-	{
-		DropSelectedItem();
 	}
 }
 

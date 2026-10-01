@@ -9,7 +9,7 @@
 class Transform;
 
 /**
- * @brief 取得・所持・使用・配置に共通するアイテムの基底コンポーネント
+ * @brief 取得・所持・使用・投擲に共通するアイテムの基底コンポーネント
  *
  * アイテム自身に固有処理を持たせる場合はUseをオーバーライドする。
  * 扉など使用される側に処理を持たせる場合はIItemUseTargetを実装する。
@@ -35,8 +35,13 @@ private:
 protected:
 	//派生アイテムが自身の分類を固定するために使用する
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
-	//取得中は当たり判定を無効にし、配置時は再び有効にする
+	//取得中は当たり判定を無効にし、ワールドへ戻すときは再び有効にする
 	void SetColliderEnabled(bool enabled);
+	/**
+	 * @brief 投擲などで派生アイテムを所持状態からワールドへ戻す
+	 * @param worldPosition ワールドへ戻す位置
+	 */
+	void ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosition);
 public:
 	/**
 	 * @brief アイテム共通の編集・保存対象をComponentのProperty一覧へ登録する
@@ -55,8 +60,6 @@ public:
 
 	//インベントリ内での選択状態と手持ち表示を反映する
 	void SetInventoryState(bool isSelected, Transform* holdAnchor);
-	//インベントリから取り出してワールドへ再配置する
-	void Drop(const DirectX::SimpleMath::Vector3& worldPosition);
 
 	const std::string& GetItemId() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }

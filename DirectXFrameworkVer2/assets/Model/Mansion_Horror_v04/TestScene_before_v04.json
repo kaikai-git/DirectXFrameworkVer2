@@ -288,8 +288,6 @@
                 },
                 {
                     "Capacity": 6,
-                    "DropForwardDistance": 1.5,
-                    "DropHeight": 0.20000000298023224,
                     "Enable": true,
                     "HoldAnchorUUID": "90cb6181-68389275-dcde4a59-1cbe22f0",
                     "SelectedSlot": 0,
