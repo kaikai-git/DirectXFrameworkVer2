@@ -70,5 +70,6 @@ void ChaseState::UpdateState(float deltaTime)
 
 void ChaseState::ExitState()
 {
+	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT);
 
 }

@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -13.74383544921875,
-                        "y": 17.422290802001953,
-                        "z": 109.33312225341797
+                        "x": -181.8359375,
+                        "y": 79.03434753417969,
+                        "z": 131.42434692382813
                     },
                     "Rotation": {
-                        "w": 0.36277109384536743,
-                        "x": 0.05826888233423233,
-                        "y": 0.9182846546173096,
-                        "z": -0.14749638736248016
+                        "w": 0.3710673153400421,
+                        "x": 0.11344635486602783,
+                        "y": 0.8813786506652832,
+                        "z": -0.26946374773979187
                     },
                     "Scale": {
                         "x": 2.0,
@@ -301,9 +301,9 @@
                 {
                     "DrawVision": true,
                     "Enable": true,
-                    "EyeHeight": 7.0,
+                    "EyeHeight": 19.0,
                     "Type": "EnemyVision",
-                    "ViewAngle": 30.0,
+                    "ViewAngle": 109.0,
                     "ViewDistance": 60.0
                 },
                 {
@@ -321,8 +321,8 @@
                     "Enable": true,
                     "MinimumDistanceFactor": 0.25,
                     "MinimumVisibility": 0.20000000298023224,
-                    "SuspicionDecrease": 0.10000000149011612,
-                    "SuspicionIncrease": 2.0,
+                    "SuspicionDecrease": 0.05000000074505806,
+                    "SuspicionIncrease": 10.0,
                     "Type": "EnemyAIController"
                 },
                 {
@@ -1179,7 +1179,7 @@
             "Uuid": "7df1de9a-ea217a04-60a7bcae-f866fa7"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -2171,6 +2171,79 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "ff0db20f-c59bb9a-e0f8581b-c331b944"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "test_stage_open_area_v02_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "test_stage_open_area_v02_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -55.900001525878906,
+                        "y": 0.0,
+                        "z": 23.399999618530273
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                },
+                {
+                    "AgentHeight": 2.0,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 0.5,
+                    "CellHeight": 0.20000000298023224,
+                    "CellSize": 0.30000001192092896,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": true,
+                    "DrawNavMesh": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "Enable": true,
+                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
+                }
+            ],
+            "Layer": 1,
+            "Name": "TestStage",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ba7f9fe7-2a48fd0e-efba9e21-c6993142"
         }
     ]
 }
