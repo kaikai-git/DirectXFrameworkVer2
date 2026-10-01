@@ -230,9 +230,10 @@ namespace PrefabUtility
 		// UUIDを参照元・参照先の両方で付け替え、同じインスタンス内の関係を保つ。
 		nlohmann::json sceneJson = prefabJson;
 		ReplaceStringsInJson(sceneJson, localToScene);
+
+		//既存インスタンスの更新
 		if (preservedRootState)
 		{
-			// 親UUIDや名前がLocalIdと一致しても、更新前のルート情報を別のUUIDへ置き換えない。
 			auto& rootJson = sceneJson["Objects"][0];
 			rootJson["Name"] = (*preservedRootState)["Name"];
 			rootJson["Active"] = (*preservedRootState)["Active"];
@@ -258,6 +259,13 @@ namespace PrefabUtility
 					}
 				}
 			}
+		}
+
+		//新しいインスタンスの生成時は、プレハブ名をルート名にする
+		else if (!prefabName.empty())
+		{
+			// 新規生成時はルート名をプレハブ名にそろえ、更新時は既存名を上の分岐で保持する。
+			sceneJson["Objects"][0]["Name"] = prefabName;
 		}
 		GameObject* root = nullptr;
 		for (const auto& object : sceneJson["Objects"])

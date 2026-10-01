@@ -150,6 +150,8 @@ int main()
 		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefabJson, "ProbePrefab");
 		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefabJson, "ProbePrefab");
 		Require(first && second, "Prefab instantiation failed");
+		Require(first->GetName() == "ProbePrefab" && second->GetName() == "ProbePrefab",
+			"New prefab instance roots must use the prefab name");
 		// StartEditorの親UUID解決は全オブジェクトがシーンへ入った後に行う。
 		scene->UpdateEditor(0.0f);
 
@@ -218,6 +220,9 @@ int main()
 		for (size_t index = 0; index < roots.size(); ++index)
 		{
 			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
+			const std::string expectedRootName = index == 0 ? "PrefabRoot" : "ProbePrefab";
+			Require(roots[index]->GetName() == expectedRootName,
+				"Prefab updates must preserve each instance root name");
 			RequireInstanceState(roots[index], 7.5f, positions[index], objectMaps[index]);
 			const Transform* transform = roots[index]->GetTransform();
 			const Vector3 actualPosition = transform->GetLocalPosition();

@@ -196,6 +196,8 @@ UUID はランダムな一意の値なので、名前などの関係ない文字
 ### 手順4：シーンに追加する
 各オブジェクトを `Scene::LoadGameObjectFromJson` で追加し、先頭（ルート）を返す。
 
+新規生成ではルート名をプレハブ名にする。保存元のオブジェクト名とは別に、シーン上でどのプレハブから作られたかを分かりやすくするためである。既存インスタンスの更新では、各ルートの現在の名前を保持する。
+
 生成したルートには `PrefabInstance` を付け、プレハブ名と LocalId → 新しいシーンUUID の対応表を記録する。これにより後から同じプレハブのインスタンスを探し、既存 UUID を保って更新できる。
 
 ## 7. 親子関係が復元されるタイミング
@@ -346,7 +348,7 @@ powershell -ExecutionPolicy Bypass -File tests/RunPrefabTests.ps1
 ## 15. エディタでの使い方
 
 1. **保存**：Edit モードで TestScene の `Locker`（`LockerDoor` の親）を選び、Inspector 下部の `Prefab Name` を `Locker` にして `Save as Prefab` を押す。成功すると `Json/Prefabs/Locker.prefab.json` ができ、保存元にも `Prefab: Locker` が表示される。名前の初期値は所属プレハブ名、未所属ならオブジェクト名。選択が変わるまで入力を維持する。
-2. **生成**：Hierarchy の `Save GameObject` 付近で `Prefabs` を開く。既存ファイルは `Refresh` で取得し、名前の横の `Instantiate` を押す。生成したルートが選択されるので、ギズモで位置を変える。一覧は Refresh と保存成功時に更新する。
+2. **生成**：Hierarchy の `Save GameObject` 付近で `Prefabs` を開く。既存ファイルは `Refresh` で取得し、名前の横の `Instantiate` を押す。生成したルートはプレハブ名になり選択されるので、ギズモで位置を変える。一覧は Refresh と保存成功時に更新する。
 3. **子の変更を保存**：`LockerDoor` の Open Angle などを編集する。子に表示される `Select Prefab Root` からルートへ戻り、同じ名前で保存する。既存名なら「上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。」を確認して `Confirm` を押す。`Cancel` で中止できる。
 4. **全体へ反映**：`Update All Instances In Scene (N)` を押して確認する。保存元を含めて同名のインスタンスを更新する。ルートの位置・回転・親は保ち、Scaleと子の値・構成は保存内容に戻る。複製側を保存元にしても同様。更新後も同じUUIDのルートを選択する。
 5. **1つだけ戻す**：個別に変更したインスタンスのルートで `Revert This Instance` を押して確認する。プレハブファイルの内容へ戻し、新しいルートを選択する。
