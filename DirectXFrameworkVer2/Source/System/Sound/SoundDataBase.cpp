@@ -59,6 +59,12 @@ SoundDataBase::SoundDataBase()
 	30.0f,
 	SoundEventType::Door };
 
+	// 設定ファイルに新しい項目がまだ無い場合も、点火と消火の音源を読み込めるようにする。
+	mDefinitions[static_cast<size_t>(SE_LABEL::LIGHTER_OPEN)] = {
+		"SE_LighterOpen", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SE_LABEL::LIGHTER_CLOSE)] = {
+		"SE_LighterClose", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
+
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
 

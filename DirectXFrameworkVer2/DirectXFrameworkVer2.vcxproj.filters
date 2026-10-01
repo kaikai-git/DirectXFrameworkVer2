@@ -550,6 +550,9 @@
     <ClCompile Include="Source\Component\Item\BottleItem.cpp">
       <Filter>Component\Item</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Item\LighterItem.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\UI\UIText.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -1055,6 +1058,9 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Item\BottleItem.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Item\LighterItem.h">
       <Filter>Component\Item</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\UIText.h">

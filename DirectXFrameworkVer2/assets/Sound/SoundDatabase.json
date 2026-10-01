@@ -161,6 +161,24 @@
             "Label": "DoorCreakC",
             "Loop": false,
             "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterOpen",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterOpen",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterClose",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterClose",
+            "Loop": false,
+            "MaxDistance": 10.0
         }
     ],
     "Version": 1

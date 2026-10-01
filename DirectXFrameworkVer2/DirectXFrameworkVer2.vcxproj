@@ -159,6 +159,7 @@
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
+    <ClCompile Include="Source\Component\Item\LighterItem.cpp" />
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp" />
     <ClCompile Include="Source\Component\Item\HealingItem.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp" />
@@ -307,6 +308,7 @@
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
     <ClInclude Include="Source\Component\Item\BottleItem.h" />
+    <ClInclude Include="Source\Component\Item\LighterItem.h" />
     <ClInclude Include="Source\Component\Item\ItemTypes.h" />
     <ClInclude Include="Source\Component\Item\IItemUseTarget.h" />
     <ClInclude Include="Source\Component\Item\ItemComponent.h" />

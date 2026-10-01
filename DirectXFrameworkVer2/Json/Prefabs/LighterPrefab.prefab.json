@@ -77,7 +77,7 @@
                     },
                     "ItemId": "lighter",
                     "ItemType": 1,
-                    "Type": "ItemComponent",
+                    "Type": "LighterItem",
                     "WorldScale": {
                         "x": 50.0,
                         "y": 50.0,
@@ -101,7 +101,7 @@
                         0.058573223650455475
                     ],
                     "DrawRange": true,
-                    "Enable": true,
+                    "Enable": false,
                     "InnerAngleDegrees": 30.0,
                     "Intensity": 12.899999618530273,
                     "LightType": 0,
