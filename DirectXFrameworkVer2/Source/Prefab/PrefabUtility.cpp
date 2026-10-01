@@ -245,7 +245,14 @@ namespace PrefabUtility
 					{
 						if (component.value("Type", "") == type)
 						{
+							const bool hasPrefabScale = type == "Transform" && component.contains("Scale");
+							const nlohmann::json prefabScale = hasPrefabScale ? component["Scale"] : nlohmann::json();
 							component = savedComponent;
+							if (hasPrefabScale)
+							{
+								// 配置ごとの位置・回転・親を保ちながら、ルートの大きさをプレハブにそろえる。
+								component["Scale"] = prefabScale;
+							}
 							break;
 						}
 					}

@@ -5,6 +5,7 @@
 #include "SceneManager.h"
 #include "Transform.h"
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <iostream>
 #include <sstream>
@@ -180,16 +181,35 @@ int main()
 		std::array<std::string, 3> rootIds;
 		std::array<std::unordered_map<std::string, std::string>, 3> objectMaps;
 		const std::array<float, 3> positions = { 10.0f, 20.0f, 30.0f };
+		std::array<Vector3, 3> rootPositions;
+		std::array<Quaternion, 3> rootRotations;
 		for (size_t index = 0; index < roots.size(); ++index)
 		{
+			const float offset = static_cast<float>(index);
+			Transform* transform = roots[index]->GetTransform();
 			rootIds[index] = roots[index]->GetUUID();
 			objectMaps[index] = roots[index]->GetComponent<PrefabInstance>()->GetObjectMap();
-			roots[index]->GetTransform()->SetLocalPosition(positions[index], 0.0f, 0.0f);
+			transform->SetLocalPosition(positions[index], offset + 1.0f, -offset - 2.0f);
+			transform->SetLocalRotation(offset * 7.0f, 15.0f + offset * 10.0f, -offset * 5.0f);
+			transform->SetLocalScale(offset + 2.0f, offset + 3.0f, offset + 4.0f);
+			rootPositions[index] = transform->GetLocalPosition();
+			rootRotations[index] = transform->GetLocalRotation();
 			RequireInstanceState(roots[index], 2.5f, positions[index], objectMaps[index]);
 		}
 
+		// 配置ごとの姿勢を残しながら、保存元の大きさと子のTransformを更新する。
+		const Vector3 prefabRootScale(6.0f, 6.0f, 6.0f);
+		root->GetTransform()->SetLocalScale(prefabRootScale);
+		const Vector3 prefabChildPosition(1.0f, 2.0f, 3.0f);
+		const Vector3 prefabChildScale(2.0f, 3.0f, 4.0f);
+		const Vector3 prefabChildEuler(12.0f, 24.0f, 36.0f);
+		childA->GetTransform()->SetLocalPosition(prefabChildPosition);
+		childA->GetTransform()->SetLocalRotation(prefabChildEuler);
+		childA->GetTransform()->SetLocalScale(prefabChildScale);
+		const Quaternion prefabChildRotation = childA->GetTransform()->GetLocalRotation();
+		FindChild(roots[0], "ChildA")->GetComponent<PrefabProbe>()->value = 7.5f;
+
 		// 元からの保存でも、生成済みの二つの対応表を変えずに同じプレハブを再生成する。
-		originalProbe->value = 7.5f;
 		const auto revisedJson = PrefabUtility::BuildPrefabJson(root);
 		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
 		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", revisedJson).size() == 3,
@@ -199,6 +219,39 @@ int main()
 		{
 			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
 			RequireInstanceState(roots[index], 7.5f, positions[index], objectMaps[index]);
+			const Transform* transform = roots[index]->GetTransform();
+			const Vector3 actualPosition = transform->GetLocalPosition();
+			const Quaternion actualRotation = transform->GetLocalRotation();
+			Require(std::fabs(actualPosition.x - rootPositions[index].x) < 0.00001f &&
+				std::fabs(actualPosition.y - rootPositions[index].y) < 0.00001f &&
+				std::fabs(actualPosition.z - rootPositions[index].z) < 0.00001f,
+				"Each instance root must keep its position");
+			Require(std::fabs(actualRotation.x - rootRotations[index].x) < 0.00001f &&
+				std::fabs(actualRotation.y - rootRotations[index].y) < 0.00001f &&
+				std::fabs(actualRotation.z - rootRotations[index].z) < 0.00001f &&
+				std::fabs(actualRotation.w - rootRotations[index].w) < 0.00001f,
+				"Each instance root must keep its rotation");
+			const Vector3 actualScale = transform->GetLocalScale();
+			Require(std::fabs(actualScale.x - prefabRootScale.x) < 0.00001f &&
+				std::fabs(actualScale.y - prefabRootScale.y) < 0.00001f &&
+				std::fabs(actualScale.z - prefabRootScale.z) < 0.00001f,
+				"Each instance root must use the prefab scale");
+			GameObject* updatedChildA = FindChild(roots[index], "ChildA");
+			const Transform* childTransform = updatedChildA->GetTransform();
+			const Vector3 actualChildPosition = childTransform->GetLocalPosition();
+			const Quaternion actualChildRotation = childTransform->GetLocalRotation();
+			const Vector3 actualChildScale = childTransform->GetLocalScale();
+			Require(std::fabs(actualChildPosition.x - prefabChildPosition.x) < 0.00001f &&
+				std::fabs(actualChildPosition.y - prefabChildPosition.y) < 0.00001f &&
+				std::fabs(actualChildPosition.z - prefabChildPosition.z) < 0.00001f &&
+				std::fabs(actualChildRotation.x - prefabChildRotation.x) < 0.00001f &&
+				std::fabs(actualChildRotation.y - prefabChildRotation.y) < 0.00001f &&
+				std::fabs(actualChildRotation.z - prefabChildRotation.z) < 0.00001f &&
+				std::fabs(actualChildRotation.w - prefabChildRotation.w) < 0.00001f &&
+				std::fabs(actualChildScale.x - prefabChildScale.x) < 0.00001f &&
+				std::fabs(actualChildScale.y - prefabChildScale.y) < 0.00001f &&
+				std::fabs(actualChildScale.z - prefabChildScale.z) < 0.00001f,
+				"Child transforms must use the prefab values");
 		}
 
 		GameObject* externalObserver = GameObject::Instantiate("ExternalObserver");

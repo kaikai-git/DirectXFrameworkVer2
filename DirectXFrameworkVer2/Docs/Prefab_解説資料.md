@@ -232,7 +232,7 @@ InstantiatePrefabJson
 
 | 更新後も残すもの | プレハブの内容へ戻すもの |
 |---|---|
-| ルートの Transform / RectTransform 全体（位置・回転・スケール・親）、ルートの Name と Active、対応する全オブジェクトの UUID | ルートのその他の Component、子の構成と値、各子の Name・Active・Transform など |
+| ルートの Transform の位置・回転・親、ルートの RectTransform 全体、ルートの Name と Active、対応する全オブジェクトの UUID | ルートの Transform の Scale、その他の Component、子の構成と値、各子の Name・Active・Transform など |
 
 インスタンス側で手で追加した子は更新時に破棄される。子をプレハブへ追加したい場合は、その子を含むインスタンスから上書き保存する。
 
@@ -241,7 +241,7 @@ InstantiatePrefabJson
 1. **破棄する前に**、階層全体、ルートの Transform / RectTransform の Component JSON、Name、Active、PrefabName、LocalId → シーンUUID の対応表を取得する。`Destroy` は親子関係や Transform の値を書き換えるため、後では元の配置を正確に取り出せない。
 2. 新しいプレハブの LocalId ごとに、使うシーンUUIDを決める。旧対応表の UUID が現在もこのインスタンスの階層内にあるか、シーン上に存在しなければ、その UUID を再利用する。外へ移動したオブジェクトが同じ UUID を使っている場合や、新しい LocalId の場合は UUID を新規発行する。外部参照を保ちつつ、シーンに同じ UUID の生存オブジェクトを二つ作らないため。
 3. 旧階層を**子から先に** `Destroy` する。行きがけ順の逆順なら、各オブジェクトを破棄するとき子が残っておらず、親子の付け替えやワールド座標への変換を避けられる。対応表に無い、手で追加した子を消すときは名前を警告に出す。
-4. プレハブ JSON のルートに、退避した Transform / RectTransform の Component JSON、Name、Active を戻す。
+4. プレハブ JSON のルートに、退避した Transform / RectTransform の Component JSON、Name、Active を戻す。Transform の場合は位置・回転・ParentUUIDをインスタンスから保ち、Scaleだけプレハブの値を適用する。RectTransformは全体をインスタンスの値にする。
 5. `InstantiateWithUuidMap` で新しい対応表を適用して再生成し、新しいルートを返す。新しいルートの `PrefabInstance` も更新した対応表を持つ。
 
 旧オブジェクトは破棄予定、新オブジェクトは追加保留のため、同じフレームだけ同じ UUID が一時的に共存する。`Scene::FindGameObjectByUUID` は破棄予定を無視する。新オブジェクトの親子関係は次の `StartEditor` で追加後に解決されるので、この期間に旧階層へ結び付くことはない。
@@ -348,7 +348,7 @@ powershell -ExecutionPolicy Bypass -File tests/RunPrefabTests.ps1
 1. **保存**：Edit モードで TestScene の `Locker`（`LockerDoor` の親）を選び、Inspector 下部の `Prefab Name` を `Locker` にして `Save as Prefab` を押す。成功すると `Json/Prefabs/Locker.prefab.json` ができ、保存元にも `Prefab: Locker` が表示される。名前の初期値は所属プレハブ名、未所属ならオブジェクト名。選択が変わるまで入力を維持する。
 2. **生成**：Hierarchy の `Save GameObject` 付近で `Prefabs` を開く。既存ファイルは `Refresh` で取得し、名前の横の `Instantiate` を押す。生成したルートが選択されるので、ギズモで位置を変える。一覧は Refresh と保存成功時に更新する。
 3. **子の変更を保存**：`LockerDoor` の Open Angle などを編集する。子に表示される `Select Prefab Root` からルートへ戻り、同じ名前で保存する。既存名なら「上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。」を確認して `Confirm` を押す。`Cancel` で中止できる。
-4. **全体へ反映**：`Update All Instances In Scene (N)` を押して確認する。保存元を含めて同名のインスタンスを更新する。ルートの位置・回転・スケールなどは保ち、子の値や構成は保存内容に戻る。複製側を保存元にしても同様。更新後も同じUUIDのルートを選択する。
+4. **全体へ反映**：`Update All Instances In Scene (N)` を押して確認する。保存元を含めて同名のインスタンスを更新する。ルートの位置・回転・親は保ち、Scaleと子の値・構成は保存内容に戻る。複製側を保存元にしても同様。更新後も同じUUIDのルートを選択する。
 5. **1つだけ戻す**：個別に変更したインスタンスのルートで `Revert This Instance` を押して確認する。プレハブファイルの内容へ戻し、新しいルートを選択する。
 6. **シーンへ記録**：`Save GameObject` で保存すると、プレハブ名とUUID対応表もシーンに保存される。シーンの再読込や Play / Stop の復元後もインスタンスとして扱える。
 
