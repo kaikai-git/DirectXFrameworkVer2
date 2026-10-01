@@ -94,5 +94,11 @@ public:
 
 	void SetMasterVolume(float volume);
 	void SetBGMVolume(float volume);
+	/**
+	 * @brief 全体のBGM音量を保ったまま指定した曲だけの音量を変える
+	 * @param label 対象のBGM
+	 * @param volume SourceVoiceへ設定する音量
+	 */
+	void SetBGMVoiceVolume(BGM_LABEL label, float volume);
 	void SetSEVolume(float volume);
 };

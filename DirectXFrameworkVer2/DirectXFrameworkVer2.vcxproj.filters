@@ -421,6 +421,9 @@
     <ClCompile Include="Source\System\Sound\SoundManager.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Sound\BGMFader.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -886,6 +889,9 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundManager.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\BGMFader.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h">

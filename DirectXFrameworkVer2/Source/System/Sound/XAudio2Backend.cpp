@@ -876,6 +876,15 @@ void XAudio2Backend::SetBGMVolume(float volume)
 	}
 }
 
+void XAudio2Backend::SetBGMVoiceVolume(BGM_LABEL label, float volume)
+{
+	IXAudio2SourceVoice* voice = m_bgmVoice[static_cast<int>(label)];
+	if (voice)
+	{
+		voice->SetVolume(volume);
+	}
+}
+
 void XAudio2Backend::SetSEVolume(float volume)
 {
 

@@ -123,7 +123,7 @@ void SoundEventSystem::Update(float deltaTime)
 		}
 	}
 	mSoundVisualizer.Update(deltaTime);
-	SoundManager::GetInstance().Update();
+	SoundManager::GetInstance().Update(deltaTime);
 
 	
 	mSoundEvents.clear();
