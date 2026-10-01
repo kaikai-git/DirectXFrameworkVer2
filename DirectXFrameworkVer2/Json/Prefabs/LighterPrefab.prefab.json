@@ -61,6 +61,52 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        0.9915611743927002,
+                        0.10581311583518982,
+                        0.058573223650455475
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 12.899999618530273,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 15.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.20000000298023224,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 0.019999999552965164,
+                        "y": 0.019999999552965164,
+                        "z": 0.019999999552965164
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LighterFire",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "860ccf07-540fa52f-568cf0af-c6345544"
         }
     ]
 }
