@@ -55,6 +55,13 @@ namespace PrefabUtility
 	void LinkToPrefab(GameObject* root, const std::string& name);
 
 	/**
+	 * @brief JSONを作らずに保存階層へ入れ子プレハブが含まれるか調べる
+	 * @param root 保存する階層のルート
+	 * @return 祖先またはルート以外の子孫にPrefabInstanceが無ければtrue
+	 */
+	bool CanSaveAsPrefab(GameObject* root);
+
+	/**
 	 * @brief Edit中にインスタンスを置き換え、ルートの設定と既存UUIDを引き継ぐ
 	 * @param instanceRoot 更新するインスタンスのルート
 	 * @param prefabJson 反映するプレハブJSON

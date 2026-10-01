@@ -296,28 +296,12 @@ namespace PrefabUtility
 
 	nlohmann::json BuildPrefabJson(GameObject* root)
 	{
-		if (!root)
+		if (!CanSaveAsPrefab(root))
 		{
 			return {};
 		}
-		for (GameObject* parent = root->GetParent(); parent; parent = parent->GetParent())
-		{
-			if (parent->GetComponent<PrefabInstance>())
-			{
-				std::cerr << "PrefabUtility: インスタンス内の子は保存できません: " << root->GetName() << '\n';
-				return {};
-			}
-		}
 		std::vector<GameObject*> hierarchy;
 		CollectHierarchy(root, hierarchy);
-		for (size_t index = 1; index < hierarchy.size(); ++index)
-		{
-			if (hierarchy[index]->GetComponent<PrefabInstance>())
-			{
-				std::cerr << "PrefabUtility: 入れ子プレハブは保存できません: " << hierarchy[index]->GetName() << '\n';
-				return {};
-			}
-		}
 		std::unordered_set<std::string> localIds;
 		nlohmann::json prefabJson = { { "Objects", nlohmann::json::array() } };
 		for (GameObject* object : hierarchy)
@@ -361,6 +345,39 @@ namespace PrefabUtility
 			localToScene.emplace(localId, GameObject::GenerateUUID());
 		}
 		return InstantiateWithUuidMap(prefabJson, localToScene, prefabName);
+	}
+
+	/**
+	 * @brief JSONを作らずに保存階層へ入れ子プレハブが含まれるか調べる
+	 * @param root 保存する階層のルート
+	 * @return 祖先またはルート以外の子孫にPrefabInstanceが無ければtrue
+	 */
+	bool CanSaveAsPrefab(GameObject* root)
+	{
+		if (!root)
+		{
+			return false;
+		}
+		for (GameObject* parent = root->GetParent(); parent; parent = parent->GetParent())
+		{
+			if (parent->GetComponent<PrefabInstance>())
+			{
+				std::cerr << "PrefabUtility: インスタンス内の子は保存できません: " << root->GetName() << '\n';
+				return false;
+			}
+		}
+		std::vector<GameObject*> hierarchy;
+		CollectHierarchy(root, hierarchy);
+		// ルート自身は既存プレハブの上書き保存に使えるため、子孫だけを検査する。
+		for (size_t index = 1; index < hierarchy.size(); ++index)
+		{
+			if (hierarchy[index]->GetComponent<PrefabInstance>())
+			{
+				std::cerr << "PrefabUtility: 入れ子プレハブは保存できません: " << hierarchy[index]->GetName() << '\n';
+				return false;
+			}
+		}
+		return true;
 	}
 
 	void LinkToPrefab(GameObject* root, const std::string& name)

@@ -72,6 +72,7 @@ private:
     void ShowPrefabInspector();
     void SaveSelectedPrefab();
     std::vector<std::string> prefabNames;
+    bool hasLoadedPrefabNames = false;
     std::string prefabSelectionUuid;
     std::string prefabMessage;
     std::string prefabInspectorPrefabName;

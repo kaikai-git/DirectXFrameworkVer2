@@ -374,10 +374,17 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
     if (ImGui::CollapsingHeader("Prefabs"))
     {
+        if (!hasLoadedPrefabNames)
+        {
+            // 起動直後でも一覧が空にならないよう、初めて開いた時だけ既存ファイルを走査する。
+            prefabNames = PrefabUtility::GetPrefabNames();
+            hasLoadedPrefabNames = true;
+        }
         // ファイル走査によるフレーム負荷を避け、明示的な更新と保存成功時だけ一覧を取り直す。
         if (ImGui::Button("Refresh"))
         {
             prefabNames = PrefabUtility::GetPrefabNames();
+            hasLoadedPrefabNames = true;
         }
         for (const std::string& name : prefabNames)
         {
@@ -424,6 +431,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
             if (PrefabUtility::DeletePrefab(deletingName))
             {
                 prefabNames = PrefabUtility::GetPrefabNames();
+                hasLoadedPrefabNames = true;
                 if (prefabInspectorPrefabName == deletingName)
                 {
                     prefabInspectorPrefabFileExists = false;
@@ -600,7 +608,7 @@ void Debugger::SaveSelectedPrefab()
     {
         prefabMessage = "名前が不正です（半角英数字・_・- のみ）";
     }
-    else if (PrefabUtility::BuildPrefabJson(selectedObject).is_null())
+    else if (!PrefabUtility::CanSaveAsPrefab(selectedObject))
     {
         prefabMessage = "入れ子プレハブは保存できません";
     }
@@ -612,6 +620,7 @@ void Debugger::SaveSelectedPrefab()
     {
         prefabMessage = "保存しました: " + name;
         prefabNames = PrefabUtility::GetPrefabNames();
+        hasLoadedPrefabNames = true;
         prefabInspectorPrefabName = name;
         prefabInspectorPrefabFileExists = true;
     }

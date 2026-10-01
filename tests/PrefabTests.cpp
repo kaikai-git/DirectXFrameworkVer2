@@ -351,11 +351,14 @@ int main()
 		GameObject* wrapper = GameObject::Instantiate("Wrapper");
 		scene->UpdateEditor(0.0f);
 		roots[2]->GetTransform()->SetParent(wrapper->GetTransform(), false);
-		Require(PrefabUtility::BuildPrefabJson(wrapper).is_null(),
+		Require(!PrefabUtility::CanSaveAsPrefab(wrapper) && PrefabUtility::BuildPrefabJson(wrapper).is_null(),
 			"A prefab root nested beneath another root must not be saved");
 		roots[2]->GetTransform()->SetParent(nullptr, false);
-		Require(PrefabUtility::BuildPrefabJson(FindChild(roots[0], "ChildA")).is_null(),
+		GameObject* prefabChild = FindChild(roots[0], "ChildA");
+		Require(!PrefabUtility::CanSaveAsPrefab(prefabChild) && PrefabUtility::BuildPrefabJson(prefabChild).is_null(),
 			"A child inside a prefab instance must not be saved separately");
+		Require(PrefabUtility::CanSaveAsPrefab(wrapper) && !PrefabUtility::BuildPrefabJson(wrapper).is_null(),
+			"A normal GameObject hierarchy must be eligible for prefab saving");
 
 		GameObject* destroyParent = GameObject::Instantiate("DestroyParent");
 		std::array<GameObject*, 3> destroyChildren;
