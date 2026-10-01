@@ -1,0 +1,66 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lighter_open_v02_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "lighter_open_v02_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 6.900000095367432,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 50.0,
+                        "y": 50.0,
+                        "z": 50.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -0.01538188848644495,
+                        "y": 0.0359928198158741,
+                        "z": 3.026798367500305e-09
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.06876377761363983,
+                        "y": 0.0719856396317482,
+                        "z": 0.01300000585615635
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Lighter",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
+        }
+    ]
+}

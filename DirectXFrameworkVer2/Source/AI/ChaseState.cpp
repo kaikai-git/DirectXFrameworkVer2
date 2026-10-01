@@ -28,7 +28,7 @@ void ChaseState::EnterState()
 	context->enemyMover->SetMoveState(EnemyMoveState::DASH);
 
 	// 更新ごとに曲が先頭へ戻らないよう、追跡状態への遷移時にだけBGMを切り替える。
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::CHASE);
+	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::CHASE,0.2f);
 }
 
 
@@ -70,6 +70,6 @@ void ChaseState::UpdateState(float deltaTime)
 
 void ChaseState::ExitState()
 {
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT);
+	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT,0.8f);
 
 }

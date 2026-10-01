@@ -7,7 +7,7 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 8.199999809265137,
+                        "x": 6.5,
                         "y": 4.900000095367432,
                         "z": 58.599998474121094
                     },
@@ -18,9 +18,9 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 4.0,
-                        "y": 4.0,
-                        "z": 4.0
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
                     },
                     "Type": "Transform"
                 },
@@ -41,7 +41,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "Locker",
+            "Name": "LockerPrefab",
             "Space": 0,
             "Tag": 0,
             "Uuid": "ac44be10-adc21048-c89c40c7-af3aed4"

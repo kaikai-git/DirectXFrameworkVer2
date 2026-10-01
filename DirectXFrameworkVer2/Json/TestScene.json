@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -181.8359375,
-                        "y": 79.03434753417969,
-                        "z": 131.42434692382813
+                        "x": -8.287118911743164,
+                        "y": 41.42596435546875,
+                        "z": 28.23061180114746
                     },
                     "Rotation": {
-                        "w": 0.3710673153400421,
-                        "x": 0.11344635486602783,
-                        "y": 0.8813786506652832,
-                        "z": -0.26946374773979187
+                        "w": 0.30816975235939026,
+                        "x": 0.18152564764022827,
+                        "y": 0.8046344518661499,
+                        "z": -0.4739653468132019
                     },
                     "Scale": {
                         "x": 2.0,
@@ -2244,6 +2244,79 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "ba7f9fe7-2a48fd0e-efba9e21-c6993142"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lighter_open_v02_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "lighter_open_v02_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 6.900000095367432,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 50.0,
+                        "y": 50.0,
+                        "z": 50.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -0.01538188848644495,
+                        "y": 0.0359928198158741,
+                        "z": 3.026798367500305e-09
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.06876377761363983,
+                        "y": 0.0719856396317482,
+                        "z": 0.01300000585615635
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d",
+                            "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
+                        }
+                    ],
+                    "PrefabName": "LighterPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Lighter",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
         }
     ]
 }
