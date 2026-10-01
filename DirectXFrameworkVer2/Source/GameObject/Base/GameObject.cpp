@@ -250,22 +250,31 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 	}
 }
 
+/**
+ * @brief 自身と子孫を破棄予定にし、Sceneの一括解放に備える
+ */
 void GameObject::Destroy()
 {
+	if (isDead)
+	{
+		return;
+	}
+
+	// 子の破棄で親のchildren一覧が変わるため、先にGameObjectの一覧をコピーする。
+	const std::vector<GameObject*> children = GetChildren();
+	for (GameObject* child : children)
+	{
+		if (child)
+		{
+			child->Destroy();	//再帰的に子孫も破棄予定にする
+		}
+	}
+
+	// 子を先に外しておくと、自身の親を外すときに子孫の付け替えが発生しない。
 	isDead = true;
-	// Transformから親子関係を切る
 	if (Transform* t = GetTransform())
 	{
-		// 親のchildrenリストから自分を削除
 		t->SetParent(nullptr, false);
-
-		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
-		// SetParentが元のchildrenから要素を消すため、コピーを走査して反復子の無効化を防ぐ。
-		const std::vector<Transform*> children = t->GetChildren();
-		for (Transform* child : children)
-		{
-			child->SetParent(nullptr, false);
-		}
 	}
 }
 

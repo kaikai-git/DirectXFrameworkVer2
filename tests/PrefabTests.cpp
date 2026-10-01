@@ -297,18 +297,39 @@ int main()
 			destroyChildren[index] = GameObject::Instantiate("DestroyChild");
 			destroyChildren[index]->GetTransform()->SetParent(destroyParent->GetTransform(), false);
 		}
+		GameObject* destroyGrandchild = GameObject::Instantiate("DestroyGrandchild");
+		destroyGrandchild->GetTransform()->SetParent(destroyChildren[0]->GetTransform(), false);
 		scene->UpdateEditor(0.0f);
+		const std::array<GameObject*, 5> destroyHierarchy = {
+			destroyParent, destroyChildren[0], destroyChildren[1], destroyChildren[2], destroyGrandchild
+		};
+		std::array<std::string, 5> destroyUuids;
+		for (size_t index = 0; index < destroyHierarchy.size(); ++index)
+		{
+			destroyUuids[index] = destroyHierarchy[index]->GetUUID();
+		}
 		destroyParent->Destroy();
-		// 親の破棄でchildrenが変わっても、コピーを走査して3つとも切り離せることを確認する。
-		for (GameObject* child : destroyChildren)
+		destroyParent->Destroy();
+		for (GameObject* object : destroyHierarchy)
 		{
-			Require(child->GetParent() == nullptr, "Every child must be detached before parent deletion");
+			Require(object->GetIsDestroy(), "Destroying a parent must mark every descendant for destruction");
 		}
 		scene->UpdateEditor(0.0f);
-		for (GameObject* child : destroyChildren)
+		for (const std::string& uuid : destroyUuids)
 		{
-			Require(child->GetParent() == nullptr, "Detached children must survive parent deletion");
+			Require(scene->FindGameObjectByUUID(uuid) == nullptr,
+				"Destroyed parent and descendants must be removed from the scene");
 		}
+
+		GameObject* destroyLeaf = GameObject::Instantiate("DestroyLeaf");
+		scene->UpdateEditor(0.0f);
+		const std::string destroyLeafUuid = destroyLeaf->GetUUID();
+		destroyLeaf->Destroy();
+		destroyLeaf->Destroy();
+		Require(destroyLeaf->GetIsDestroy(), "Destroying a leaf twice must remain safe");
+		scene->UpdateEditor(0.0f);
+		Require(scene->FindGameObjectByUUID(destroyLeafUuid) == nullptr,
+			"A destroyed leaf must be removed from the scene");
 
 		GameObject* outside = GameObject::Instantiate("Outside");
 		GameObject* externalRoot = GameObject::Instantiate("ExternalRoot");

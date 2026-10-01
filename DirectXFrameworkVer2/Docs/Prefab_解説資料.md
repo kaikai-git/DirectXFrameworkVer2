@@ -59,7 +59,7 @@ Source/Prefab/PrefabInstance.h/.cpp（Component）
 既存コードの変更
   ├─ GameObject::GenerateUUID()        static関数を公開（新UUIDを作るため）
   ├─ Scene::LoadGameObjectFromJson()   シーン読込の「1オブジェクト分」を切り出し
-  ├─ GameObject::Destroy()            子の走査前に配列をコピーして反復子無効化を防止
+  ├─ GameObject::Destroy()            子孫も含めて破棄予定にし、シーンから一括解放
   └─ ComponentFactory::RegisterComponents()  PrefabInstanceを登録
 ```
 
@@ -267,7 +267,7 @@ InstantiatePrefabJson
 |---|---|---|
 | `GameObject::GenerateUUID()` | cpp 内の static 関数を public static として公開 | なし |
 | `Scene::LoadGameObjectFromJson()` | `LoadSceneFromJson` のループ内にあった「Name・Layer・Space を判定して Instantiate → LoadGameObject」を関数に切り出し | なし（シーン読込も同じ関数を使う） |
-| `GameObject::Destroy()` | 子の配列をコピーしてから走査する | 子を親から外して残す既存の挙動を維持し、走査中の配列変更による反復子無効化を防ぐ |
+| `GameObject::Destroy()` | 子の配列をコピーし、子孫を先に破棄予定にしてから自身を破棄予定にする | 親の削除で階層全体を削除し、子をトップレベルに残さない |
 | `ComponentFactory::RegisterComponents()` | `PrefabInstance` を登録する | シーン読込時にルートの対応表を復元できる |
 
 Component 基底 / PropertyRegistry / GameObject のライフサイクルには変更を入れていない。
@@ -314,7 +314,7 @@ if (GameObject* root = PrefabUtility::FindInstanceRoot(selectedObject))
 | ④-b: インスタンスから反映 | 複製側から上書き保存しても LocalId の集合が変わらず、その値を元と別の複製へ反映できる |
 | ④-b: 外部からの参照 | シーン側の別オブジェクトが子を参照していても、更新後の同じ UUID の子へ解決される |
 | ④-b: 子の増減 | 手で追加した子は更新で消え、追加した子を保存元に含めれば他のインスタンスにも生成される |
-| ④-b: 制限と安全性 | 入れ子の保存を拒否し、Play 中の更新を止める。子を3つ持つ親を Destroy しても全ての子の親を外す。ルートの ParentUUID について不要な警告を出さない |
+| ④-b: 制限と安全性 | 入れ子の保存を拒否し、Play 中の更新を止める。子と孫を持つ親を Destroy すると階層全体がシーンから削除され、2回呼んでも安全。ルートの ParentUUID について不要な警告を出さない |
 | ④-c: 事前修正 | 子孫に別インスタンスがある場合の更新を拒否し、両方の階層を維持する。日本語名による保存は書き込み前に拒否する |
 
 実行方法（Debug x64 でビルドした後、リポジトリ直下で）：

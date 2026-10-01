@@ -286,7 +286,6 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 	if (!renderer || !isDrawDebug || !isEnabled ||
 		!Debugger::GetInstance().isDebug || !mHasCollisionMesh  || !mTransform)
 	{
-		std::cerr << "MeshCollider:Cant Draw" << std::endl;
 		return;
 	}
 
