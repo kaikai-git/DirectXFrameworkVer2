@@ -463,6 +463,9 @@
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -937,6 +940,9 @@
       <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\DebugDraw.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\DebugDrawSettings.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">

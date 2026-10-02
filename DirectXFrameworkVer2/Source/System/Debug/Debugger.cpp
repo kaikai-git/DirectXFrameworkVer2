@@ -17,6 +17,7 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
 #include "System/Debug/PrefabEditorPanel.h"
+#include "System/Debug/DebugDrawSettings.h"
 
 #pragma execution_character_set("utf-8")
 Debugger::Debugger() : isInitialized(false)
@@ -554,6 +555,11 @@ void Debugger::ShowCurrentSceneName()
 		ImGui::SameLine();
 		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
 		break;
+	}
+	bool debugDrawEnabled = DebugDrawSettings::IsEnabled();
+	if (ImGui::Checkbox("Debug Draw", &debugDrawEnabled))
+	{
+		DebugDrawSettings::SetEnabled(debugDrawEnabled);
 	}
     ImGui::Separator();
 

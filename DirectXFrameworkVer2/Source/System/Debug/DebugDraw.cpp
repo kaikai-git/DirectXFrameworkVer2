@@ -1,6 +1,7 @@
 ﻿#define NOMINMAX
 
 #include "DebugDraw.h"
+#include "DebugDrawSettings.h"
 #include "LineRenderer.h"
 #include "Renderer.h"
 #include "Mesh.h"
@@ -486,8 +487,16 @@ void DebugDraw::AddBox(
 		duration);
 }
 
+/**
+ * @brief 一時図形をフレーム末尾で消し、一括非表示中は時間指定の線も残さない
+ */
 void DebugDraw::Clear()
 {
 	mDebugLines.clear();
 	mDebugCones.clear();
+	// 非表示中に登録された線が再表示時にまとめて現れないよう、寿命付きの線も破棄する。
+	if (!DebugDrawSettings::IsEnabled())
+	{
+		mTimedDebugLines.clear();
+	}
 }

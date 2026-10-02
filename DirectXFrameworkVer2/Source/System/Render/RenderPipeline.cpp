@@ -2,6 +2,7 @@
 
 #include "CameraComponent.h"
 #include "DebugDraw.h"
+#include "DebugDrawSettings.h"
 #include "Debugger.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
@@ -115,9 +116,19 @@ void RenderPipeline::ExecutePostProcessPass(Renderer& renderer)
 	renderer.ApplyPostProcess();
 }
 
-/** @brief Sceneと一時的なデバッグ図形を画面上へ重ねる */
+/**
+ * @brief 一括表示が有効な場合だけSceneと一時的なデバッグ図形を重ねる
+ * @param scene 描画対象のシーン
+ * @param renderer 描画先のRenderer
+ */
 void RenderPipeline::ExecuteDrawDebugPass(Scene* scene, Renderer& renderer)
 {
+	// 個別の描画設定を保持するため、描画入口だけを一括で止める。
+	if (!DebugDrawSettings::IsEnabled())
+	{
+		return;
+	}
+
 	renderer.BeginDrawDebugPass();
 	if (scene)
 	{
