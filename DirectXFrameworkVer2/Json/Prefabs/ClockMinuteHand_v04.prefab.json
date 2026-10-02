@@ -1,0 +1,95 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.8,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.03,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.112,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.12,
+                        "y": 0.28,
+                        "z": 0.12
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": true,
+                    "Description": "古時計から外れた細い長針。",
+                    "DisplayName": "Clock Minute Hand",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.45,
+                        "y": -0.35,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "ItemId": "clock_minute_hand",
+                    "ItemType": 5,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "ClockMinuteHand_v04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "37559a65-1c1b-427b-a64f-c92b57f24914"
+        }
+    ]
+}

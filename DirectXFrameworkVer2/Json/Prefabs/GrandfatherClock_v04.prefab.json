@@ -1,0 +1,97 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MissingMinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MissingMinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -10.899999618530273,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.0549999475479126,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.6600000262260437,
+                        "y": 2.109999895095825,
+                        "z": 0.41999998688697815
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GrandfatherClock_v04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b7c46d62-2b9a-4bf5-b69c-68282a1ae359"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "b7c46d62-2b9a-4bf5-b69c-68282a1ae359",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 1.718000054359436,
+                        "z": -0.21050000190734863
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GIMMICK_ClockMinuteHandSocket_004",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b"
+        }
+    ]
+}
