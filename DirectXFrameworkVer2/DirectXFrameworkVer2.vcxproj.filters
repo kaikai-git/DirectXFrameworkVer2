@@ -131,6 +131,9 @@
     <Filter Include="Component\Environment">
       <UniqueIdentifier>{39e17cc4-25d4-470a-ae6f-f53038d2313c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Gimmick">
+      <UniqueIdentifier>{bb6ad6a3-9a29-4a4e-89c8-59734e6033c2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="System\Render\PostProcess">
       <UniqueIdentifier>{e7c3395b-4604-42b5-a5d0-c06f62325252}</UniqueIdentifier>
     </Filter>
@@ -519,6 +522,9 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp">
       <Filter>Component\Environment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp">
+      <Filter>Component\Gimmick</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\AlertState.cpp">
       <Filter>AI</Filter>
@@ -1026,6 +1032,9 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h">
       <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h">
+      <Filter>Component\Gimmick</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\AlertState.h">
       <Filter>AI</Filter>

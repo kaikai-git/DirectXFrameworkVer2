@@ -11,11 +11,11 @@
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
-                        "g": 0.8,
+                        "g": 0.800000011920929,
                         "r": 1.0
                     },
                     "OutlineEnabled": false,
-                    "OutlineWidth": 0.03,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "clock_v04_MinuteHand_GEO",
                     "Type": "MeshRenderer"
                 },
@@ -34,24 +34,24 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.112,
+                        "y": 0.1120000034570694,
                         "z": 0.0
                     },
                     "DrawCollider": false,
                     "Enable": true,
                     "Size": {
-                        "x": 0.12,
-                        "y": 0.28,
-                        "z": 0.12
+                        "x": 0.11999999731779099,
+                        "y": 0.2800000011920929,
+                        "z": 0.11999999731779099
                     },
                     "Type": "BoxCollider"
                 },
@@ -61,8 +61,8 @@
                     "DisplayName": "Clock Minute Hand",
                     "Enable": true,
                     "HeldPosition": {
-                        "x": 0.45,
-                        "y": -0.35,
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
                         "z": 2.0
                     },
                     "HeldRotation": {
@@ -71,17 +71,17 @@
                         "z": 0.0
                     },
                     "HeldScale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
                     },
                     "ItemId": "clock_minute_hand",
                     "ItemType": 5,
                     "Type": "ItemComponent",
                     "WorldScale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
                     }
                 }
             ],

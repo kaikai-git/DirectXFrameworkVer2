@@ -34,6 +34,7 @@ enum class SE_LABEL
 	DOOR_CRACK_C,	//ドアの軋み音C
 	LIGHTER_OPEN,	//ライターの点火音
 	LIGHTER_CLOSE,	//ライターの消火音
+	CLOCK_CHIME,	//古時計の分針を取り付けた音
 	MAX
 };
 
@@ -87,6 +88,7 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::DOOR_CRACK_C: return "DoorCreakC";
 	case SE_LABEL::LIGHTER_OPEN: return "LighterOpen";
 	case SE_LABEL::LIGHTER_CLOSE: return "LighterClose";
+	case SE_LABEL::CLOCK_CHIME: return "ClockChime";
 
 
 	default:              return "Unknown";

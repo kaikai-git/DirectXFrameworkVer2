@@ -2394,6 +2394,273 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "860ccf07-540fa52f-568cf0af-c6345544"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MissingMinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MissingMinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -124.0,
+                        "y": 0.0,
+                        "z": 91.80000305175781
+                    },
+                    "Rotation": {
+                        "w": 0.7071067094802856,
+                        "x": 0.0,
+                        "y": -0.7071067690849304,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.0549999475479126,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.6600000262260437,
+                        "y": 2.109999895095825,
+                        "z": 0.41999998688697815
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1cc7d252-d41cf502-b5a7b677-e18db411",
+                            "Uuid": "1cc7d252-d41cf502-b5a7b677-e18db411"
+                        },
+                        {
+                            "LocalId": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b",
+                            "Uuid": "dbd83e4f-7fc89d21-264ede7d-59bd85e"
+                        },
+                        {
+                            "LocalId": "b7c46d62-2b9a-4bf5-b69c-68282a1ae359",
+                            "Uuid": "7470f42b-1b34112d-4db87b5b-bba6fc01"
+                        }
+                    ],
+                    "PrefabName": "GrandfatherClock_v04",
+                    "Type": "PrefabInstance"
+                },
+                {
+                    "Enable": true,
+                    "InstalledHandObject": "1cc7d252-d41cf502-b5a7b677-e18db411",
+                    "IsHandInstalled": false,
+                    "Type": "GrandfatherClock"
+                }
+            ],
+            "Layer": 4,
+            "Name": "GrandfatherClock_v04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7470f42b-1b34112d-4db87b5b-bba6fc01"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7470f42b-1b34112d-4db87b5b-bba6fc01",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 1.718000054359436,
+                        "z": -0.21050000190734863
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GIMMICK_ClockMinuteHandSocket_004",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "dbd83e4f-7fc89d21-264ede7d-59bd85e"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "dbd83e4f-7fc89d21-264ede7d-59bd85e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.8660253882408142,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.5
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "InstalledMinuteHand",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1cc7d252-d41cf502-b5a7b677-e18db411"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -118.0,
+                        "y": 1.0,
+                        "z": 91.80000305175781
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.1120000034570694,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.11999999731779099,
+                        "y": 0.2800000011920929,
+                        "z": 0.11999999731779099
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": true,
+                    "Description": "古時計から外れた細い長針。",
+                    "DisplayName": "Clock Minute Hand",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "ItemId": "clock_minute_hand",
+                    "ItemType": 5,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    }
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "37559a65-1c1b-427b-a64f-c92b57f24914",
+                            "Uuid": "9d221594-31cc96ee-b2c05b99-4a051981"
+                        }
+                    ],
+                    "PrefabName": "ClockMinuteHand_v04",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "ClockMinuteHand_v04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9d221594-31cc96ee-b2c05b99-4a051981"
         }
     ]
 }
