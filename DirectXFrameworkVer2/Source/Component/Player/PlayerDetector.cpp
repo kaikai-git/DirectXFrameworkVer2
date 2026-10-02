@@ -6,6 +6,7 @@
 #include "InputAction.h"
 #include "Interact/IInteracted.h"
 #include "IHoldInteracted.h"
+#include "Component/Item/IItemUseTarget.h"
 #include <iostream>
 
 /**
@@ -138,10 +139,11 @@ GameObject* PlayerDetector::FindInteractableObject() const
 		return nullptr;
 	}
 
-	//レイヤー設定だけでなく、実際にインタラクト処理を持つ対象か確認する
+	//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
 	for (const auto& component : hit.hitObject->components)
 	{
-		if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()))
+		if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
+			dynamic_cast<IItemUseTarget*>(component.get()))
 		{
 			return hit.hitObject;
 		}

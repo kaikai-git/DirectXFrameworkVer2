@@ -1,6 +1,9 @@
 ﻿#include "Component/Gimmick/GrandfatherClock.h"
 #include "ComponentFactory.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Player/PlayerDetector.h"
+#include "Component/Player/PlayerInventory.h"
+#include "CameraComponent.h"
 #include "Asset/AssetRegistry.h"
 #include "SceneManager.h"
 #include "SoundDataBase.h"
@@ -25,7 +28,7 @@ static void Require(bool condition, const char* message)
 }
 
 /**
- * @brief 分針の取り付け・拒否・保存状態の初期表示を音声再生なしで検証する
+ * @brief 分針の取り付け・拒否・保存状態と、視線検出から所持アイテム使用までを音声再生なしで検証する
  * @return すべて成功した場合は0、それ以外は1
  */
 int main()
@@ -109,6 +112,11 @@ int main()
 		const std::string handUuid = savedClock->SaveComponent().at("InstalledHandObject").get<std::string>();
 		GameObject* savedHand = scene->FindGameObjectByUUID(handUuid);
 		Require(savedHand && !savedHand->GetActive(), "Saved clock must have a hidden installed hand");
+		// 非表示の子も階層へ復元されないと、次のプレハブ保存で分針が対象から抜ける。
+		Require(savedHand->GetParent() &&
+			savedHand->GetParent()->GetName() == "GIMMICK_ClockMinuteHandSocket_004" &&
+			PrefabUtility::BuildPrefabJson(savedClockObject)["Objects"].size() == 3,
+			"Hidden installed hand must stay in the prefab hierarchy");
 		ItemUseContext savedContext{};
 		savedContext.target = savedClockObject;
 		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->GetActive(),
@@ -119,6 +127,30 @@ int main()
 			!AssetRegistry::GetInstance().GetModelPath("clock_v04_MinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetSoundPath("SE_Clock").empty(),
 			"Clock models and sound must be registered assets");
+
+		// 保存プレハブを実際の視線判定とインベントリ経由で使用し、対象検出の抜けを防ぐ。
+		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() }, { "IsHandInstalled", false } });
+		savedClock->StartRuntime();
+		savedClockObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 3.0f);
+		GameObject* player = GameObject::Instantiate("ClockTestPlayer");
+		GameObject* camera = GameObject::Instantiate("ClockTestCamera");
+		camera->GetTransform()->SetParent(player->GetTransform(), false);
+		camera->GetTransform()->SetLocalPosition(0.0f, 5.0f, 0.0f);
+		camera->AddComponent<CameraComponent>();
+		PlayerDetector* detector = player->AddComponent<PlayerDetector>();
+		PlayerInventory* inventory = player->AddComponent<PlayerInventory>();
+		scene->StartEditor();
+		detector->StartRuntime();
+		inventory->StartRuntime();
+		Require(detector->FindInteractableObject() == savedClockObject,
+			"Detector must select a clock that only implements IItemUseTarget");
+		savedItem->OnInteracted(player);
+		Require(inventory->GetItemCount() == 1, "Minute hand must enter the inventory");
+		Require(inventory->UseSelectedItem(), "Inventory use must install the selected minute hand");
+		Require(inventory->GetItemCount() == 0 && savedItemObject->GetIsDestroy() && savedHand->GetActive() &&
+			savedClock->SaveComponent().at("IsHandInstalled").get<bool>(),
+			"Installing the hand must consume it and update the clock");
+		SoundEventSystem::GetInstance().Clear();
 
 		manager.Shutdown();
 		std::filesystem::current_path(originalDirectory);

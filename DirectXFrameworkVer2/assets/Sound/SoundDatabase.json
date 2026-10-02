@@ -179,6 +179,15 @@
             "Label": "LighterClose",
             "Loop": false,
             "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Clock",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ClockChime",
+            "Loop": true,
+            "MaxDistance": 60.79999923706055
         }
     ],
     "Version": 1

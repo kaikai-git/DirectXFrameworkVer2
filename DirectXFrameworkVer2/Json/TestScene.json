@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -7.493333339691162,
-                        "y": 25.816450119018555,
-                        "z": 33.0201416015625
+                        "x": -8.777036666870117,
+                        "y": 18.3779239654541,
+                        "z": 40.01029586791992
                     },
                     "Rotation": {
-                        "w": 0.1442050188779831,
-                        "x": 0.04741215705871582,
-                        "y": 0.9389632344245911,
-                        "z": -0.3087151348590851
+                        "w": 0.10211251676082611,
+                        "x": 0.01846492290496826,
+                        "y": 0.9787283539772034,
+                        "z": -0.17698265612125397
                     },
                     "Scale": {
                         "x": 2.0,
@@ -897,7 +897,7 @@
             "Uuid": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "CastShadow": true,
@@ -989,7 +989,7 @@
             "Uuid": "item-test-medicine-0001"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "CastShadow": true,
@@ -2418,14 +2418,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -124.0,
+                        "x": -10.899999618530273,
                         "y": 0.0,
-                        "z": 91.80000305175781
+                        "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.7071067094802856,
+                        "w": 1.0,
                         "x": 0.0,
-                        "y": -0.7071067690849304,
+                        "y": 0.0,
                         "z": 0.0
                     },
                     "Scale": {
@@ -2455,15 +2455,15 @@
                     "Objects": [
                         {
                             "LocalId": "1cc7d252-d41cf502-b5a7b677-e18db411",
-                            "Uuid": "1cc7d252-d41cf502-b5a7b677-e18db411"
+                            "Uuid": "3c05ddb2-e21d20a9-99976a56-e678d223"
                         },
                         {
                             "LocalId": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b",
-                            "Uuid": "dbd83e4f-7fc89d21-264ede7d-59bd85e"
+                            "Uuid": "3b685893-2e5caf36-ce9f6c41-ef765df8"
                         },
                         {
                             "LocalId": "b7c46d62-2b9a-4bf5-b69c-68282a1ae359",
-                            "Uuid": "7470f42b-1b34112d-4db87b5b-bba6fc01"
+                            "Uuid": "4e08f97d-e0bebbfe-ccb0a607-5ca338ae"
                         }
                     ],
                     "PrefabName": "GrandfatherClock_v04",
@@ -2471,7 +2471,7 @@
                 },
                 {
                     "Enable": true,
-                    "InstalledHandObject": "1cc7d252-d41cf502-b5a7b677-e18db411",
+                    "InstalledHandObject": "3c05ddb2-e21d20a9-99976a56-e678d223",
                     "IsHandInstalled": false,
                     "Type": "GrandfatherClock"
                 }
@@ -2480,14 +2480,14 @@
             "Name": "GrandfatherClock_v04",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "7470f42b-1b34112d-4db87b5b-bba6fc01"
+            "Uuid": "4e08f97d-e0bebbfe-ccb0a607-5ca338ae"
         },
         {
             "Active": true,
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "7470f42b-1b34112d-4db87b5b-bba6fc01",
+                    "ParentUUID": "4e08f97d-e0bebbfe-ccb0a607-5ca338ae",
                     "Position": {
                         "x": 0.0,
                         "y": 1.718000054359436,
@@ -2511,7 +2511,7 @@
             "Name": "GIMMICK_ClockMinuteHandSocket_004",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "dbd83e4f-7fc89d21-264ede7d-59bd85e"
+            "Uuid": "3b685893-2e5caf36-ce9f6c41-ef765df8"
         },
         {
             "Active": false,
@@ -2534,7 +2534,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "dbd83e4f-7fc89d21-264ede7d-59bd85e",
+                    "ParentUUID": "3b685893-2e5caf36-ce9f6c41-ef765df8",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -2558,7 +2558,7 @@
             "Name": "InstalledMinuteHand",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "1cc7d252-d41cf502-b5a7b677-e18db411"
+            "Uuid": "3c05ddb2-e21d20a9-99976a56-e678d223"
         },
         {
             "Active": true,
@@ -2583,9 +2583,9 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -118.0,
-                        "y": 1.0,
-                        "z": 91.80000305175781
+                        "x": 0.0,
+                        "y": 8.800000190734863,
+                        "z": 6.900000095367432
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -2594,24 +2594,24 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.0,
-                        "y": 5.0,
-                        "z": 5.0
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.1120000034570694,
-                        "z": 0.0
+                        "y": 0.07450000196695328,
+                        "z": 1.2223608791828156e-08
                     },
-                    "DrawCollider": false,
+                    "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 0.11999999731779099,
-                        "y": 0.2800000011920929,
-                        "z": 0.11999999731779099
+                        "x": 0.019999999552965164,
+                        "y": 0.21899999678134918,
+                        "z": 0.0050000352784991264
                     },
                     "Type": "BoxCollider"
                 },
@@ -2649,7 +2649,7 @@
                     "Objects": [
                         {
                             "LocalId": "37559a65-1c1b-427b-a64f-c92b57f24914",
-                            "Uuid": "9d221594-31cc96ee-b2c05b99-4a051981"
+                            "Uuid": "7543d5b4-61b3f269-76c76da1-b366e53e"
                         }
                     ],
                     "PrefabName": "ClockMinuteHand_v04",
@@ -2660,7 +2660,7 @@
             "Name": "ClockMinuteHand_v04",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "9d221594-31cc96ee-b2c05b99-4a051981"
+            "Uuid": "7543d5b4-61b3f269-76c76da1-b366e53e"
         }
     ]
 }
