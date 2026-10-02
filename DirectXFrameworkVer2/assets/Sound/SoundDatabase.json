@@ -186,7 +186,7 @@
             "BaseVolume": 1.0,
             "EventType": 4,
             "Label": "ClockChime",
-            "Loop": true,
+            "Loop": false,
             "MaxDistance": 60.79999923706055
         }
     ],

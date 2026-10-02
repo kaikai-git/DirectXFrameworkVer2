@@ -34,7 +34,7 @@ enum class SE_LABEL
 	DOOR_CRACK_C,	//ドアの軋み音C
 	LIGHTER_OPEN,	//ライターの点火音
 	LIGHTER_CLOSE,	//ライターの消火音
-	CLOCK_CHIME,	//古時計の分針を取り付けた音
+	CLOCK_CHIME,	//古時計の取付時と定期的な鐘の音
 	MAX
 };
 

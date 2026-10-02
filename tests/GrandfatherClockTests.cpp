@@ -8,6 +8,7 @@
 #include "SceneManager.h"
 #include "SoundDataBase.h"
 #include "SoundEventSystem.h"
+#include "ISoundObserver.h"
 #include "Transform.h"
 #include "Prefab/PrefabUtility.h"
 #include <filesystem>
@@ -28,7 +29,27 @@ static void Require(bool condition, const char* message)
 }
 
 /**
- * @brief 分針の取り付け・拒否・保存状態と、視線検出から所持アイテム使用までを音声再生なしで検証する
+ * @brief 実際の音声再生を起動せず、時計が通知した音イベントを数える
+ */
+struct ClockSoundProbe final : ISoundObserver
+{
+	int chimeCount = 0;
+
+	/**
+	 * @brief 時計以外の音を除き、定期通知の回数を記録する
+	 * @param event 発生した音イベント
+	 */
+	void OnSoundEmitted(const ResolvedSoundEvent& event) override
+	{
+		if (event.seLabel == SE_LABEL::CLOCK_CHIME)
+		{
+			++chimeCount;
+		}
+	}
+};
+
+/**
+ * @brief 分針の取り付け・保存状態・実際の使用経路・定期音イベントを音声再生なしで検証する
  * @return すべて成功した場合は0、それ以外は1
  */
 int main()
@@ -71,10 +92,11 @@ int main()
 		Require(completedHand->GetActive(), "Preinstalled hand must be visible at StartEditor");
 		Require(clock->SaveComponent().at("InstalledHandObject") == installedHand->GetUUID(),
 			"Installed hand reference must be saved by UUID");
+		SoundDataBase::GetInstance().Initialize(originalDirectory / "assets/Sound/SoundDatabase.json");
 		const SoundData& chime = SoundDataBase::GetInstance().GetDefinition(SE_LABEL::CLOCK_CHIME);
-		Require(chime.assetKey == "SE_Clock" && !chime.loop && !chime.affectsGameplay &&
-			chime.baseVolume == 1.0f && chime.maxDistance == 20.0f,
-			"Clock sound must be a non-gameplay one-shot using the WAV asset");
+		Require(chime.assetKey == "SE_Clock" && !chime.loop && chime.affectsGameplay &&
+			chime.baseVolume == 1.0f && chime.maxDistance > 0.0f,
+			"Clock sound must be a one-shot event that reaches enemy hearing");
 
 		ItemUseContext context{};
 		context.target = clockObject;
@@ -109,6 +131,8 @@ int main()
 		ItemComponent* savedItem = savedItemObject->GetComponent<ItemComponent>();
 		Require(savedClock && savedItem && savedClockObject->GetLayer() == Layer::Interactable,
 			"Saved clock must be an interactable item target");
+		Require(savedClock->SaveComponent().at("ChimeIntervalSeconds") == 10.0f,
+			"Existing prefab must use the default chime interval");
 		const std::string handUuid = savedClock->SaveComponent().at("InstalledHandObject").get<std::string>();
 		GameObject* savedHand = scene->FindGameObjectByUUID(handUuid);
 		Require(savedHand && !savedHand->GetActive(), "Saved clock must have a hidden installed hand");
@@ -150,6 +174,36 @@ int main()
 		Require(inventory->GetItemCount() == 0 && savedItemObject->GetIsDestroy() && savedHand->GetActive() &&
 			savedClock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Installing the hand must consume it and update the clock");
+		SoundEventSystem::GetInstance().Clear();
+
+		// 時計の音イベントを監視し、取付前・周期到達・長いフレーム・再取付を区別する。
+		ClockSoundProbe soundProbe;
+		SoundEventSystem::GetInstance().AddObserver(&soundProbe);
+		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() },
+			{ "IsHandInstalled", true }, { "ChimeIntervalSeconds", 2.0f } });
+		savedClock->StartRuntime();
+		Require(savedClock->SaveComponent().at("ChimeIntervalSeconds") == 2.0f,
+			"Chime interval must be saved as a component property");
+		savedClock->UpdateRuntime(1.0f);
+		Require(soundProbe.chimeCount == 0, "Clock must wait for its first full interval");
+		savedClock->UpdateRuntime(1.0f);
+		Require(soundProbe.chimeCount == 1, "Clock must emit at the configured interval");
+		savedClock->UpdateRuntime(4.5f);
+		Require(soundProbe.chimeCount == 2, "A long frame must emit only once");
+		savedClock->UpdateRuntime(1.5f);
+		Require(soundProbe.chimeCount == 3, "Clock must carry fractional time to the next interval");
+		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() },
+			{ "IsHandInstalled", false }, { "ChimeIntervalSeconds", 2.0f } });
+		savedClock->StartRuntime();
+		savedClock->UpdateRuntime(10.0f);
+		Require(soundProbe.chimeCount == 3, "Uninstalled clock must stay silent");
+		Require(savedClock->OnItemUsed(*minuteHand, savedContext) == ItemUseResult::Succeeded &&
+			soundProbe.chimeCount == 4, "Installing the hand must emit immediately");
+		savedClock->UpdateRuntime(1.0f);
+		Require(soundProbe.chimeCount == 4, "Installation must reset the periodic timer");
+		savedClock->UpdateRuntime(1.0f);
+		Require(soundProbe.chimeCount == 5, "Clock must resume periodic emits after installation");
+		SoundEventSystem::GetInstance().RemoveObserver(&soundProbe);
 		SoundEventSystem::GetInstance().Clear();
 
 		manager.Shutdown();

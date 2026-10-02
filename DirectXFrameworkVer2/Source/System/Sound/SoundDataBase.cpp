@@ -64,7 +64,7 @@ SoundDataBase::SoundDataBase()
 		"SE_LighterOpen", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
 	mDefinitions[static_cast<size_t>(SE_LABEL::LIGHTER_CLOSE)] = {
 		"SE_LighterClose", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
-	// 時計の音は演出だけに使い、敵の聴覚へ通知しない。
+	// 設定ファイルがない場合は演出音だけにし、敵への通知は設定ファイル側で選べるようにする。
 	mDefinitions[static_cast<size_t>(SE_LABEL::CLOCK_CHIME)] = {
 		"SE_Clock", 1.0f, false, false, 20.0f, SoundEventType::PlayerAction };
 
