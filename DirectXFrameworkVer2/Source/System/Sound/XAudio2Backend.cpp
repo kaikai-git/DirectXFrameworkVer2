@@ -772,14 +772,20 @@ void XAudio2Backend::StopSE(SE_LABEL label, const void* ownerKey)
 		return;
 	}
 
-	for (const SEVoice& playback : m_seVoices[labelIndex])
-	{
-		if (playback.voice && playback.ownerKey == ownerKey)
+	// 無限ループ中の現在のバッファはFlush後も残り得るため、対象Voice自体を破棄して確実に止める。
+	std::erase_if(m_seVoices[labelIndex], [ownerKey](const SEVoice& playback)
 		{
-			playback.voice->Stop(0);
-			playback.voice->FlushSourceBuffers();
-		}
-	}
+			if (playback.ownerKey != ownerKey)
+			{
+				return false;
+			}
+			if (playback.voice)
+			{
+				playback.voice->Stop(0);
+				playback.voice->DestroyVoice();
+			}
+			return true;
+		});
 }
 
 bool XAudio2Backend::IsSEPlaying(SE_LABEL label, const void* ownerKey) const

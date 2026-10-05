@@ -79,7 +79,7 @@ public:
 	void ResumeSE(SE_LABEL label);
 	void StopSE(SE_LABEL label);
 	/**
-	 * @brief 指定した発生元のSEだけを停止する
+	 * @brief 指定した発生元のSEを停止し、ループ中のVoiceも破棄する
 	 * @param label 停止するSEの種類
 	 * @param ownerKey 再生元を識別するキー
 	 */

@@ -2662,6 +2662,124 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "7543d5b4-61b3f269-76c76da1-b366e53e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -126.0,
+                        "y": 0.0,
+                        "z": 93.5
+                    },
+                    "Rotation": {
+                        "w": 0.64784301017845,
+                        "x": 0.0,
+                        "y": 0.7617738733790526,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_v03_BODY",
+                    "OutlineEnabled": false,
+                    "TexPass": "crt_television_v03_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.3025,
+                        "z": -0.01
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.72,
+                        "y": 0.59,
+                        "z": 0.56
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "IsPoweredOn": false,
+                    "ScreenObject": "431e7654-f5da-45d1-b1e6-987bf0027917",
+                    "Type": "Television"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "fab1e4d2-04f1-40b0-8762-d5a9c9e25013",
+                            "Uuid": "4b6d2eb4-8383-406b-985c-f875f53917c7"
+                        },
+                        {
+                            "LocalId": "70a6df3a-0c15-4ac6-9824-77c0a3b13ed8",
+                            "Uuid": "431e7654-f5da-45d1-b1e6-987bf0027917"
+                        }
+                    ],
+                    "PrefabName": "CRT_Television_v03",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "CRT_Television_v03",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "4b6d2eb4-8383-406b-985c-f875f53917c7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "4b6d2eb4-8383-406b-985c-f875f53917c7",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Brightness": 0.75,
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_v03_SCREEN",
+                    "NoiseFramesPerSecond": 24.0,
+                    "OutlineEnabled": false,
+                    "TexPass": "crt_television_v03_SCREEN",
+                    "Type": "TelevisionScreenRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_CRTTelevisionScreen_003",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "431e7654-f5da-45d1-b1e6-987bf0027917"
         }
     ]
 }

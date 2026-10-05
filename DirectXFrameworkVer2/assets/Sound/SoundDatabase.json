@@ -188,6 +188,15 @@
             "Label": "ClockChime",
             "Loop": false,
             "MaxDistance": 60.79999923706055
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_TV",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "TV",
+            "Loop": true,
+            "MaxDistance": 20.0
         }
     ],
     "Version": 1

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -171,6 +171,8 @@
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
+    <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
+    <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\AlertState.cpp" />
@@ -308,6 +310,8 @@
     <ClInclude Include="Source\Interact\IInteracted.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
+    <ClInclude Include="Source\Component\Gimmick\Television.h" />
+    <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
     <ClInclude Include="Source\Component\Item\BottleItem.h" />
@@ -512,6 +516,10 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\ModelPixelShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>

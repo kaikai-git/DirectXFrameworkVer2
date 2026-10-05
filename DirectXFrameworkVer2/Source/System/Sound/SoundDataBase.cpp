@@ -67,6 +67,9 @@ SoundDataBase::SoundDataBase()
 	// 設定ファイルがない場合は演出音だけにし、敵への通知は設定ファイル側で選べるようにする。
 	mDefinitions[static_cast<size_t>(SE_LABEL::CLOCK_CHIME)] = {
 		"SE_Clock", 1.0f, false, false, 20.0f, SoundEventType::PlayerAction };
+	// 画面が点いている間だけ同じVoiceを鳴らし、消灯時に発生元を指定して停止する。
+	mDefinitions[static_cast<size_t>(SE_LABEL::TV)] = {
+		"SE_TV", 1.0f, true, false, 20.0f, SoundEventType::PlayerAction };
 
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
