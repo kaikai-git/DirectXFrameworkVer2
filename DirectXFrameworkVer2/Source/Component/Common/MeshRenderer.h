@@ -44,6 +44,12 @@ private:
    Color mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
    std::shared_ptr<StaticMesh>mStaticMesh;
 
+protected:
+	/**
+	 * @brief 通常描画のシェーダーを設定し、派生Rendererによる画面専用表現の差し替えを可能にする
+	 * @return 描画を続行できる場合true
+	 */
+	virtual bool BindDrawShader();
 
 public:
     MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");

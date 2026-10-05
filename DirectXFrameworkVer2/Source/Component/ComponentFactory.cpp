@@ -45,6 +45,8 @@
 #include "Component/GameFlow/GameOverManager.h"
 #include "Component/GameFlow/GameClearManager.h"
 #include "Component/Gimmick/GrandfatherClock.h"
+#include "Component/Gimmick/Television.h"
+#include "Component/Gimmick/TelevisionScreenRenderer.h"
 #include "Prefab/PrefabInstance.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
 std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
@@ -64,6 +66,8 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(GameOverManager)
     REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(GrandfatherClock)
+    REGISTER_COMPONENT(Television)
+    REGISTER_COMPONENT(TelevisionScreenRenderer)
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
     REGISTER_COMPONENT(PlayerColliderMarker)

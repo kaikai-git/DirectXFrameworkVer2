@@ -37,6 +37,12 @@ MeshRenderer::~MeshRenderer()
 {
 }
 
+bool MeshRenderer::BindDrawShader()
+{
+	mShader.SetGPU();
+	return true;
+}
+
 void MeshRenderer::Draw(Renderer* renderer)
 {
 	if (!mDrawMesh || !mShader.IsValid())
@@ -47,7 +53,10 @@ void MeshRenderer::Draw(Renderer* renderer)
 	Matrix world = mTransform->GetWolrdMatrix();
 	renderer->SetWorldMatrix(&world);
 
-	mShader.SetGPU();
+	if (!BindDrawShader())
+	{
+		return;
+	}
 
 	ID3D11DeviceContext* devicecontext = Renderer::GetDeviceContext();
 
