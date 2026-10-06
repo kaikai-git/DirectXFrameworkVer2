@@ -32,6 +32,7 @@ public:
 	static DirectX::XMFLOAT2 GetVector2(Action action);
 
 	static void ChangeActionMap(ActionMap _actionMap);
+	static ActionMap GetCurrentActionMap() { return currentActionMap; }
 	static void SetEnabled(bool enabled) { isEnabled = enabled; }
 	static bool GetEnabled() { return isEnabled; }
 

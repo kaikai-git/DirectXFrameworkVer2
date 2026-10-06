@@ -138,18 +138,19 @@ void InputAction::Init(InputSystem* system)
 		Binding conSquat;
 		conSquat.actionMap = PLAYER;
 		conSquat.actionType = BUTTON;
-		conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
+		conSquat.bindingValue = ButtonBinding{ GamePadButton::B };
 		conSquat.deviceType = GAME_PAD;
 		Bind(SQUAT, conSquat);
 	}
 
 	//インタラクト
+	// 取得プロンプトのキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
 	{
 		//キーインタラクト
 		Binding keyInteract;
 		keyInteract.actionMap = PLAYER;
 		keyInteract.actionType = BUTTON;
-		keyInteract.bindingValue = ButtonBinding{ KeyCode::SPACE_KEY };
+		keyInteract.bindingValue = ButtonBinding{ KeyCode::F };
 		keyInteract.deviceType = KEYBOARD_MOUSE;
 		Bind(INTERACT, keyInteract);
 
@@ -157,7 +158,7 @@ void InputAction::Init(InputSystem* system)
 		Binding padInteract;
 		padInteract.actionMap = PLAYER;
 		padInteract.actionType = BUTTON;
-		padInteract.bindingValue = ButtonBinding{ GamePadButton::X };
+		padInteract.bindingValue = ButtonBinding{ GamePadButton::A };
 		padInteract.deviceType = GAME_PAD;
 		Bind(INTERACT, padInteract);
 	}

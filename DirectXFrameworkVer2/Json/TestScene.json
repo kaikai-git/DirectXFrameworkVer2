@@ -1346,7 +1346,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "",
-                    "DisplayName": "Item",
+                    "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
                     "Gravity": 9.8100004196167,
@@ -2780,6 +2780,187 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "431e7654-f5da-45d1-b1e6-987bf0027917"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "item-pickup-prompt-background-0001",
+                    "DetectorObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Enable": true,
+                    "GamepadIconKey": "prompt_pad_a",
+                    "KeyIconObject": "item-pickup-prompt-key-0001",
+                    "KeyboardIconKey": "prompt_key_f",
+                    "MarkerObject": "item-pickup-prompt-marker-0001",
+                    "NameTextObject": "item-pickup-prompt-name-0001",
+                    "Type": "ItemPickupPrompt"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPrompt",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 30.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 360.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_name_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptBackground",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-background-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -24.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 20.0,
+                        "y": 12.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_chevron",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptMarker",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-marker-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 48.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_f",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 44.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 330.0,
+                        "y": 32.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 26.0,
+                    "Text": "アイテム名",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptName",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-name-0001"
         }
     ]
 }
