@@ -13,7 +13,7 @@
 #include <iostream>
 namespace
 {
-	SCENE_NAME gameScene = SCENE_NAME::TEST;	//スタートボタンの押下後に遷移するシーン
+	SCENE_NAME gameScene = SCENE_NAME::ALPHA;	//スタートボタンの押下後に遷移するシーン
 	constexpr float TitleStartFadeDurationSeconds = 1.5f;	// タイトルからゲームへ移動する際のフェード時間
 }
 /**

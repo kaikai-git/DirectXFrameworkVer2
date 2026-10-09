@@ -10,6 +10,7 @@
 #include "GameObject.h"
 #include "Image.h"
 #include "InputAction.h"
+#include "MeshRenderer.h"
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
@@ -63,6 +64,19 @@ int main()
 		bottle->AddComponent<BoxCollider>();
 		auto* item = bottle->AddComponent<ItemComponent>();
 		item->LoadComponent({{"DisplayName", "空き瓶"}});
+		// 見た目を子に分けたアイテムでも全体が縁取られることを確かめるため、子にも描画部品を置く。
+		auto* bottleRenderer = bottle->AddComponent<MeshRenderer>();
+		GameObject* bottleCap = GameObject::Instantiate("BottleCap");
+		bottleCap->GetTransform()->SetParent(bottle->GetTransform(), false);
+		auto* capRenderer = bottleCap->AddComponent<MeshRenderer>();
+		auto isBottleOutlined = [bottleRenderer, capRenderer]
+		{
+			return bottleRenderer->GetOutlineHighlighted() && capRenderer->GetOutlineHighlighted();
+		};
+		auto isBottleOutlineCleared = [bottleRenderer, capRenderer]
+		{
+			return !bottleRenderer->GetOutlineHighlighted() && !capRenderer->GetOutlineHighlighted();
+		};
 		std::ifstream file(projectDir / "Json/TestScene.json");
 		nlohmann::json data;
 		file >> data;
@@ -125,6 +139,8 @@ int main()
 		InputAction::ChangeActionMap(PLAYER);
 		detector->UpdateRuntime(0.0f);
 		Require(detector->CanInteract(), "Fixture ray must hit item");
+		Require(isBottleOutlined() && !bottleRenderer->GetOutlineEnabled(),
+			"Focused item must be outlined without changing the saved outline setting");
 		controller->UpdateRuntime(0.0f);
 		Require(key->GetEnable() && name->GetText() == "空き瓶" && background->GetEnable() && marker->GetEnable(), "Item prompt missing");
 		Require(key->SaveComponent().at("ImagePass") == "prompt_pad_a", "Initial pad icon mismatch");
@@ -134,7 +150,12 @@ int main()
 		InputAction::ChangeActionMap(UI);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->GetEnable() && !name->GetEnable(), "UI action map must hide prompt");
+		// 取得キーが効かない間は、プロンプトと同じく縁取りも消える。
+		detector->UpdateRuntime(0.0f);
+		Require(isBottleOutlineCleared(), "UI action map must remove item outline");
 		InputAction::ChangeActionMap(PLAYER);
+		detector->UpdateRuntime(0.0f);
+		Require(isBottleOutlined(), "Returning to the player map must restore item outline");
 		detector->SetEnable(false);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->GetEnable(), "Disabled detector must hide prompt");
@@ -154,6 +175,7 @@ int main()
 		detector->UpdateRuntime(0.0f);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->GetEnable(), "Looking away must hide prompt");
+		Require(isBottleOutlineCleared(), "Looking away must remove item outline");
 		GameObject* television = GameObject::Instantiate("Television");
 		television->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		television->SetLayer(Layer::Interactable);
@@ -167,16 +189,20 @@ int main()
 		television->SetActive(false);
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		detector->UpdateRuntime(0.0f);
+		Require(isBottleOutlined(), "Looking back at the item must outline it again");
 		item->OnInteracted(player);
 		Require(item->IsInInventory(), "Pickup must still work for disabled ItemComponent");
 		controller->UpdateRuntime(0.0f);
 		Require(!key->GetEnable(), "Pickup must immediately hide prompt");
+		// 手元に移ったアイテムを縁取ったまま表示しない。
+		detector->UpdateRuntime(0.0f);
+		Require(isBottleOutlineCleared(), "Picked-up item must lose its outline");
 		name->GetOwner()->Destroy();
 		key->GetOwner()->Destroy();
 		controller->UpdateRuntime(0.0f);
 		Require(!background->GetEnable() && !marker->GetEnable(), "Destroyed optional parts must be safe");
 		manager.Shutdown();
-		std::cout << "PASS: Edit/Play visibility, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup and destroyed references\n";
+		std::cout << "PASS: Edit/Play visibility, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup, item outline and destroyed references\n";
 		return 0;
 	}
 	catch (const std::exception& error)
