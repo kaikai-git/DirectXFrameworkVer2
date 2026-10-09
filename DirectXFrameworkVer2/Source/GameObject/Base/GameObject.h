@@ -27,6 +27,8 @@ private:
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
+
+	void ResolveParentWhileInactive();
 protected:
     Layer layer = Layer::GAME_OBJECT;
     Tag tag = Tag::DEFAULT;
