@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -50.983558654785156,
-                        "y": 150.860107421875,
-                        "z": -154.36065673828125
+                        "x": 179.7290496826172,
+                        "y": 295.281494140625,
+                        "z": 75.29145050048828
                     },
                     "Rotation": {
-                        "w": -0.9355486631393433,
-                        "x": -0.33589616417884827,
-                        "y": -0.1027674674987793,
-                        "z": 0.03689727932214737
+                        "w": 0.5463356971740723,
+                        "x": 0.5368825793266296,
+                        "y": -0.458523154258728,
+                        "z": 0.45058947801589966
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1048,6 +1048,12 @@
                     "Type": "Transform"
                 },
                 {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                },
+                {
                     "AgentHeight": 2.0,
                     "AgentMaxClimb": 0.4000000059604645,
                     "AgentMaxSlope": 45.0,
@@ -1967,6 +1973,348 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "2ab2b866-fb4669f1-1790561a-56cb16d3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -0.6000000238418579,
+                        "y": -11.0,
+                        "z": 66.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "73a50a25-10c5c04-5dc8f98a-a7044c99",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -35.076393127441406,
+                        "y": -11.0,
+                        "z": 22.00324058532715
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "22dbed1b-137e2be5-583e4e01-a98513e1",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 5.301095962524414,
+                        "y": -11.0,
+                        "z": 121.78488159179688
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "307e4b56-fa74d3cd-702b9c2-68785cdd",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
         }
     ]
 }
