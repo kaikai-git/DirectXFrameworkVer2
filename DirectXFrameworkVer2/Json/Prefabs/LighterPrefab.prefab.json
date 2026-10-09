@@ -23,14 +23,14 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
-                        "y": 6.900000095367432,
-                        "z": 0.0
+                        "x": 171.6173858642578,
+                        "y": 6.899999618530273,
+                        "z": 26.694931030273438
                     },
                     "Rotation": {
                         "w": 1.0,
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": -0.0,
                         "z": 0.0
                     },
                     "Scale": {
@@ -86,7 +86,7 @@
                 }
             ],
             "Layer": 4,
-            "Name": "Lighter",
+            "Name": "LighterPrefab",
             "Space": 0,
             "Tag": 0,
             "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
@@ -101,12 +101,12 @@
                         0.058573223650455475
                     ],
                     "DrawRange": true,
-                    "Enable": false,
+                    "Enable": true,
                     "InnerAngleDegrees": 30.0,
-                    "Intensity": 12.899999618530273,
+                    "Intensity": 2.5999999046325684,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 15.0,
+                    "Range": 36.20000076293945,
                     "Type": "LightComponent"
                 },
                 {
@@ -115,7 +115,7 @@
                     "Position": {
                         "x": 0.0,
                         "y": 0.20000000298023224,
-                        "z": 0.0
+                        "z": -0.10000000149011612
                     },
                     "Rotation": {
                         "w": 1.0,
