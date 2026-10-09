@@ -19,6 +19,10 @@ Application::~Application()
     timeEndPeriod(1); // タイマー精度を元に戻す
 }
 
+/**
+ * @brief 全ウィンドウを作成し、SceneViewをImGuiの固定ホストとして初期化する
+ * @return 初期化が完了した場合true
+ */
 bool Application::InitApp()
 {
     // ゲームとエディターのどちらも、シーン復元前に同じ型一覧を利用できるようにする。
@@ -59,6 +63,21 @@ bool Application::InitApp()
     ////ウィンドウを指定条件で作成依頼
     //windowManager3.MakeWindow(windowDesc3);
     //windowManagers.push_back(&windowManager3);    //リストに追加
+
+#ifdef _DEBUG
+    // SceneViewが作成された後に、そのHWNDを唯一のImGuiホストとして登録する。
+    for (WindowManager* window : windowManagers)
+    {
+        if (window && window->GetWindowType() == WindowType::Scene)
+        {
+            Debugger::GetInstance().Initialize(
+                window->GetWindowHandle(),
+                Renderer::GetDevice(),
+                Renderer::GetDeviceContext());
+            break;
+        }
+    }
+#endif
 
     //正常終了
     return true;

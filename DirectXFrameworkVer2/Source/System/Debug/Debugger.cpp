@@ -32,9 +32,9 @@ Debugger::~Debugger()
 
 
 
-void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context)
+void Debugger::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context)
 {
-    if (isInitialized)
+    if (isInitialized || !hWnd || !device || !context)
     {
         return;
     }
@@ -61,9 +61,9 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
 
     // ImGuiのWindows用バックエンドとDirectX11用バックエンドの初期化をする
     ImGui_ImplWin32_Init(hWnd);
-    ImGui_ImplDX11_Init(device.Get(), context.Get());
+    ImGui_ImplDX11_Init(device, context);
 
-    activeWindow = hWnd;
+    hostWindow = hWnd;
     isInitialized = true;
 }
 
@@ -79,30 +79,12 @@ void Debugger::Shutdown()
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    activeWindow = nullptr;
+    hostWindow = nullptr;
     selectedObject = nullptr;
     isInitialized = false;
 }
 
-/**
- * @brief 、ImGuiが入力を受け取る対象のWin32ウィンドウを、別のHWNDへ切り替える
- *
- * @param hWnd
- */
-void Debugger::SetActiveWindow(HWND hWnd)
-{
-    //初期化できてなく、現在すでに登録されているウィンドウと、新しく渡されたウィンドウが同じ場合しょりしない
-    if (!isInitialized || !hWnd || activeWindow == hWnd)
-    {
-        return;
-    }
-    ImGui_ImplWin32_Shutdown(); //ImGuiのWin32バックエンドを終了
-    ImGui_ImplWin32_Init(hWnd); //新しいウィンドウで再初期化
-    activeWindow = hWnd;
-}
-
-
-void Debugger::BeginFrame(Renderer* renderer)
+void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera)
 {
     if (!isInitialized)
     {
@@ -145,12 +127,16 @@ void Debugger::BeginFrame(Renderer* renderer)
 		shadowRenderer->DebugWindow();
 	}
 
-    renderer->DrawPostProcessDebugWindow();     //ポストプロセスのデバッグウィンドウ
+    if (gameRenderer)
+    {
+        // 設定を編集する対象をGameViewに固定し、SceneViewの表示設定には影響させない。
+        gameRenderer->DrawPostProcessDebugWindow();
+    }
 
 
     DebugDrawRay();
 
-    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
+    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects(), sceneCamera);
 }
 
 /**
@@ -323,7 +309,7 @@ void Debugger::EndFrame()
 }
 
 
-void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
+void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera)
 {
 
     if (!isInitialized)
@@ -331,8 +317,8 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
         return;
     }
 
-    ShowHierarchy(m_Objects);
-    ShowInspector();
+    ShowHierarchy(objects);
+    ShowInspector(sceneCamera);
 
    
 
@@ -414,8 +400,11 @@ void Debugger::DrawObjectTree(GameObject* obj)
 }
 
 
-/** @brief 選択中のオブジェクトの設定と、所属するプレハブの保存・更新操作を表示する */
-void Debugger::ShowInspector()
+/**
+ * @brief 選択中のオブジェクトの設定と、所属するプレハブの保存・更新操作を表示する
+ * @param sceneCamera ギズモの表示に使うSceneViewのカメラ。nullptrならギズモを表示しない
+ */
+void Debugger::ShowInspector(CameraComponent* sceneCamera)
 {
     ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
@@ -507,11 +496,10 @@ void Debugger::ShowInspector()
     auto transform = selectedObject->GetComponent<Transform>();
     if (transform)
     {
-        Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-        if (scene && !scene->GetSceneCameraComponents().empty())
+        if (sceneCamera)
         {
-            Matrix view = scene->GetSceneCameraComponents()[0]->GetViewMatrix();
-            Matrix proj = scene->GetSceneCameraComponents()[0]->GetProjectionMatrix();
+            Matrix view = sceneCamera->GetViewMatrix();
+            Matrix proj = sceneCamera->GetProjectionMatrix();
             DrawTransformGizmo(*transform, view, proj);
         }
     }

@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 194.38978576660156,
-                        "y": 258.95758056640625,
-                        "z": -119.3873291015625
+                        "x": 22.163833618164063,
+                        "y": 145.78973388671875,
+                        "z": -89.97315979003906
                     },
                     "Rotation": {
-                        "w": 0.8310555815696716,
-                        "x": 0.5417582392692566,
-                        "y": -0.10544827580451965,
-                        "z": 0.0687408596277237
+                        "w": 0.9070835113525391,
+                        "x": 0.33239370584487915,
+                        "y": 0.24252036213874817,
+                        "z": -0.08886970579624176
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1046,6 +1046,26 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "AgentHeight": 2.0,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 0.5,
+                    "CellHeight": 0.20000000298023224,
+                    "CellSize": 0.30000001192092896,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": false,
+                    "DrawNavMesh": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "Enable": true,
+                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
                 }
             ],
             "Layer": 1,

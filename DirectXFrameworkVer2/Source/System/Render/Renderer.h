@@ -133,7 +133,11 @@ public:
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
-	void ApplyPostProcess();
+	/**
+	 * @brief Sceneテクスチャをバックバッファへ転送し、必要に応じてポストプロセスを適用する
+	 * @param applyEffects ポストプロセス効果を適用する場合true。falseでも画面転送は行う
+	 */
+	void ApplyPostProcess(bool applyEffects);
 	void DrawPostProcessDebugWindow();
 
 	void BeginDrawDebugPass();			//デバッグ描画用にパス切り替え

@@ -84,10 +84,11 @@ public:
 	bool Initialize();
 
 	/**
-	 * @brief シーンテクスチャをバックバッファ全体へ描画する
+	 * @brief シーンテクスチャをバックバッファへ転送し、指定時だけ画像効果を適用する
 	 * @param sceneShaderResourceView シーン描画結果のSRV
+	 * @param applyEffects 呼び出し元が画像効果を許可する場合true
 	 */
-	void Draw(ID3D11ShaderResourceView* sceneShaderResourceView);
+	void Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool applyEffects);
 
 	void DebugWindow();
 	bool IsEnabled() const { return mEnabled; }

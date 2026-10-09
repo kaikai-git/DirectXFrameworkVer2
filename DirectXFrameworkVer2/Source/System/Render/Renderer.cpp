@@ -1,5 +1,4 @@
 ﻿#include "Renderer.h"
-#include "Debugger.h"
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
 #include "System/Render/UI/UIDefine.h"
@@ -284,11 +283,6 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	{
 		return E_FAIL;
 	}
-
-	// Debuggerの初期化
-	#ifdef _DEBUG
-	Debugger::GetInstance().Initialize(hWnd, m_pDevice, m_pDeviceContext);
-	#endif
 
 	return S_OK;
 }
@@ -925,7 +919,7 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 }
 
 
-void Renderer::ApplyPostProcess()
+void Renderer::ApplyPostProcess(bool applyEffects)
 {
 	// バックバッファへ切り替える
 	m_pDeviceContext->OMSetRenderTargets(
@@ -937,7 +931,7 @@ void Renderer::ApplyPostProcess()
 	SetBlendState(BS_NONE);
 
 	// PostProcessのShader、頂点バッファを設定して描画
-	mPostProcess->Draw(m_pSceneShaderResourceView);
+	mPostProcess->Draw(m_pSceneShaderResourceView, applyEffects);
 }
 
 void Renderer::DrawPostProcessDebugWindow()

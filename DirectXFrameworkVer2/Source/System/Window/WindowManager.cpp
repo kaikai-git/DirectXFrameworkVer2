@@ -256,8 +256,8 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		// ImGuiの複数Viewportにもサイズ通知が必要なので、後続のメッセージ処理へ渡す。
 	}
 
-	//座標の基準が一致するよう、操作中のウィンドウから届いたメッセージだけをImGuiへ渡す
-	if (Debugger::GetInstance().IsActiveWindow(hWnd) &&
+	// SceneViewをホストに固定し、GameViewの入力がImGuiへ混入しないようにする。
+	if (Debugger::GetInstance().IsHostWindow(hWnd) &&
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 

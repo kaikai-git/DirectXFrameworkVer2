@@ -10,24 +10,31 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "WindowManager.h"
 
-#include <Windows.h>
 #include <chrono>
 
 /**
- * @brief 共通のLightとShadowを準備し、登録された各ウィンドウへ描画する
+ * @brief GameViewのRendererを決め、共有LightとShadowを各ウィンドウへ描画する
  * @param scene 描画対象のシーン。nullptrでも各ウィンドウのPresentは行う
  * @param windows 描画対象となるウィンドウ一覧
  */
 void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& windows)
 {
 	const auto drawStartTime = std::chrono::steady_clock::now();
+	Renderer* gameRenderer = nullptr;
+	for (WindowManager* window : windows)
+	{
+		if (window && window->GetWindowType() == WindowType::Game)
+		{
+			gameRenderer = &window->GetRenderer();
+			break;
+		}
+	}
 
 	// 各Windowが同じLight情報とShadowMapを使うよう、共通データはフレームにつき一度構築する。
 	ShadowLightConstants shadowLight{};
 	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
 	ExecuteShadowPass(scene, shadowLight);
 
-	WindowManager* debugWindow = FindDebugWindow(windows);
 	for (WindowManager* window : windows)
 	{
 		if (!window)
@@ -35,7 +42,8 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 			continue;
 		}
 
-		ExecuteWindowPipeline(scene, window, lightBuffer, window == debugWindow);
+		const bool drawDebugger = Debugger::GetInstance().IsHostWindow(window->GetWindowHandle());
+		ExecuteWindowPipeline(scene, window, lightBuffer, gameRenderer, drawDebugger);
 	}
 
 	// 全Windowへの描画後に消去しないと、後続Windowでデバッグ図形が欠落する。
@@ -71,11 +79,12 @@ void RenderPipeline::ExecuteWindowPipeline(
 	Scene* scene,
 	WindowManager* window,
 	const LightConstantBuffer& lightBuffer,
+	Renderer* gameRenderer,
 	bool drawDebugger)
 {
 	Renderer& renderer = window->GetRenderer();
-	ExecuteScenePass(scene, window, renderer, lightBuffer, drawDebugger);
-	ExecutePostProcessPass(renderer);
+	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
+	ExecutePostProcessPass(renderer, window->GetWindowType() == WindowType::Game);
 	ExecuteDrawDebugPass(scene, renderer);
 	ExecuteUIPass(scene, renderer, drawDebugger);
 	renderer.DrawEnd();
@@ -87,6 +96,7 @@ void RenderPipeline::ExecuteScenePass(
 	WindowManager* window,
 	Renderer& renderer,
 	const LightConstantBuffer& lightBuffer,
+	Renderer* gameRenderer,
 	bool drawDebugger)
 {
 	renderer.BeginScenePass();
@@ -100,8 +110,7 @@ void RenderPipeline::ExecuteScenePass(
 
 	if (drawDebugger)
 	{
-		Debugger::GetInstance().SetActiveWindow(window->GetWindowHandle());
-		Debugger::GetInstance().BeginFrame(&renderer);
+		Debugger::GetInstance().BeginFrame(gameRenderer, window->GetTargetCamera());
 	}
 
 	if (scene)
@@ -111,9 +120,9 @@ void RenderPipeline::ExecuteScenePass(
 }
 
 /** @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する */
-void RenderPipeline::ExecutePostProcessPass(Renderer& renderer)
+void RenderPipeline::ExecutePostProcessPass(Renderer& renderer, bool applyEffects)
 {
-	renderer.ApplyPostProcess();
+	renderer.ApplyPostProcess(applyEffects);
 }
 
 /**
@@ -150,37 +159,4 @@ void RenderPipeline::ExecuteUIPass(Scene* scene, Renderer& renderer, bool drawDe
 	{
 		Debugger::GetInstance().EndFrame();
 	}
-}
-
-/** @brief ImGuiを表示するウィンドウをフォーカス等から選択する */
-WindowManager* RenderPipeline::FindDebugWindow(
-	const std::vector<WindowManager*>& windows) const
-{
-	const HWND foregroundWindow = ::GetForegroundWindow();
-	for (WindowManager* window : windows)
-	{
-		if (window && window->GetWindowHandle() == foregroundWindow)
-		{
-			return window;
-		}
-	}
-
-	// 分離したImGuiウィンドウがフォーカス中なら、直前の描画先を維持する。
-	const HWND previousDebugWindowHandle = Debugger::GetInstance().GetActiveWindow();
-	for (WindowManager* window : windows)
-	{
-		if (window && window->GetWindowHandle() == previousDebugWindowHandle)
-		{
-			return window;
-		}
-	}
-
-	for (WindowManager* window : windows)
-	{
-		if (window)
-		{
-			return window;
-		}
-	}
-	return nullptr;
 }

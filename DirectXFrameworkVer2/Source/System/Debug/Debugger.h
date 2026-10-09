@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <Windows.h>
 #include <d3d11.h>
-#include <wrl/client.h>
 #include <DirectXMath.h>
 #include "imgui.h"
 #include "imgui_impl_win32.h"
@@ -13,10 +12,9 @@
 #include "Transform.h"
 #include "System/Debug/PrefabEditorPanel.h"
 
-using Microsoft::WRL::ComPtr;
-
 class GameObject;
 class Renderer;
+class CameraComponent;
 
 class Debugger
 {
@@ -27,20 +25,33 @@ public:
         return instance;
     }
 
-    // 初期化
-    void Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context);
+    /**
+     * @brief SceneViewをホストウィンドウとしてImGuiを初期化する
+     * @param hWnd ImGuiを表示するSceneViewのウィンドウハンドル
+     * @param device 全ウィンドウで共有するDirectXデバイス
+     * @param context 全ウィンドウで共有するDirectXコンテキスト
+     */
+    void Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context);
     void Shutdown();	//ImGuiのWin32・DirectX11バックエンドとContextを安全に終了する
-    void SetActiveWindow(HWND hWnd);
-    HWND GetActiveWindow() const { return activeWindow; }
-    bool IsActiveWindow(HWND hWnd) const { return activeWindow == hWnd; }
+    HWND GetHostWindow() const { return hostWindow; }
+    bool IsHostWindow(HWND hWnd) const { return hostWindow != nullptr && hostWindow == hWnd; }
 
-    // 描画開始前の処理
-    void BeginFrame(Renderer* renderer);
+    /**
+     * @brief SceneView用のImGuiフレームを開始し、GameView設定とSceneViewカメラでデバッグ表示する
+     * @param gameRenderer GameViewのポストプロセス設定を編集するRenderer。存在しない場合はnullptr
+     * @param sceneCamera SceneViewで使用するカメラ。存在しない場合はギズモを表示しない
+     */
+    void BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera);
 
     // 描画終了後の処理
     void EndFrame();
 
-    void ShowSceneObjList(const	std::vector<GameObject*>m_Objects);
+    /**
+     * @brief ヒエラルキーとInspectorを表示し、ギズモへSceneViewのカメラを渡す
+     * @param objects 表示するシーンオブジェクト
+     * @param sceneCamera ギズモの表示に使うSceneViewのカメラ。nullptrならギズモを表示しない
+     */
+    void ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera);
     void ShowCurrentSceneName();
 	void ClearSelection() { selectedObject = nullptr; }
 	void ClearSelectionIfMatches(const GameObject* object) { if (selectedObject == object) selectedObject = nullptr; }
@@ -65,11 +76,11 @@ private:
 
     // 初期化しているかどうかのフラグ
     bool isInitialized;
-    HWND activeWindow = nullptr;
+    HWND hostWindow = nullptr;
 
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
     void ShowHierarchy(const std::vector<GameObject*>& objects);
-    void ShowInspector();
+    void ShowInspector(CameraComponent* sceneCamera);
     PrefabEditorPanel prefabEditorPanel;
     void ShowPerformanceWindow();
     void DrawObjectTree(GameObject* obj); // 再帰関数

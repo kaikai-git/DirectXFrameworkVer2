@@ -172,7 +172,7 @@ void PostProcess::SetEnabled(bool isEnabled)
 	SaveSettings();
 }
 
-void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
+void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool applyEffects)
 {
 	if (!mInitialized || !sceneShaderResourceView)
 	{
@@ -182,7 +182,8 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView)
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 	PostProcessConstantBuffer constantBuffer{};
-	constantBuffer.postProcessEnabled = mEnabled ? 1u : 0u;
+	// SceneViewでもSceneテクスチャは必ず転送し、画像効果だけをウィンドウ種別で切り替える。
+	constantBuffer.postProcessEnabled = (mEnabled && applyEffects) ? 1u : 0u;
 	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
 	constantBuffer.vignette = mVignette.GetSetting();
 
