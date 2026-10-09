@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 179.7290496826172,
-                        "y": 295.281494140625,
-                        "z": 75.29145050048828
+                        "x": 120.33479309082031,
+                        "y": 187.57945251464844,
+                        "z": -172.757568359375
                     },
                     "Rotation": {
-                        "w": 0.5463356971740723,
-                        "x": 0.5368825793266296,
-                        "y": -0.458523154258728,
-                        "z": 0.45058947801589966
+                        "w": -0.9171228408813477,
+                        "x": -0.2629804015159607,
+                        "y": 0.2879408895969391,
+                        "z": -0.08256562054157257
                     },
                     "Scale": {
                         "x": 2.0,
@@ -555,52 +555,6 @@
             "Space": 0,
             "Tag": 3,
             "Uuid": "4fc52a9c-40bd-4152-866e-c049e2c700d4"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": false,
-                    "Enable": true,
-                    "InnerAngleDegrees": 45.0,
-                    "Intensity": 8.100000381469727,
-                    "LightType": 1,
-                    "OuterAngleDegrees": 65.0,
-                    "Range": 75.0,
-                    "Type": "LightComponent"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -120.0,
-                        "y": 25.0,
-                        "z": 82.0
-                    },
-                    "Rotation": {
-                        "w": 0.647905707359314,
-                        "x": 0.28702253103256226,
-                        "y": 0.6451079845428467,
-                        "z": -0.2857831120491028
-                    },
-                    "Scale": {
-                        "x": 0.9999998807907104,
-                        "y": 0.9999998807907104,
-                        "z": 0.9999994039535522
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Light",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "b8dbe2c0-bedb3ab8-2aa90555-c639c2d7"
         },
         {
             "Active": true,
@@ -2315,6 +2269,198 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 48.79999923706055,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -64.3005599975586,
+                        "y": 12.781582832336426,
+                        "z": 53.10919189453125
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BedroomLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a39cc4c6-88f53a8f-ce9ee985-8f3ce0c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DirtyBed_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DirtyBed_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -75.57099914550781,
+                        "y": -14.778162002563477,
+                        "z": 64.66600036621094
+                    },
+                    "Rotation": {
+                        "w": 0.9905346632003784,
+                        "x": 0.0,
+                        "y": 0.13726302981376648,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300009727478027,
+                        "y": 5.300004005432129,
+                        "z": 5.299983978271484
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5201181173324585,
+                        "z": 2.384185791015625e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.709387302398682,
+                        "y": 3.0402371883392334,
+                        "z": 6.318924427032471
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7",
+                            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
+                        }
+                    ],
+                    "PrefabName": "BedPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BedPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_BloodyFridge_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BloodyFridge_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 91.95651245117188,
+                        "y": -10.300241470336914,
+                        "z": 167.69459533691406
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 2.81669020652771,
+                        "z": -0.10283070802688599
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.5037245750427246,
+                        "y": 5.63338041305542,
+                        "z": 2.351713180541992
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "d8fd16e6-3c20-4cc3-a6b6-48f4eb50ed81",
+                            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
+                        }
+                    ],
+                    "PrefabName": "FridgePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "FridgePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
         }
     ]
 }

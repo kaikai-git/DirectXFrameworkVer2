@@ -84,6 +84,16 @@ if (auto* meshRenderer = object->GetComponent<MeshRenderer>())
 既存シーンに設定がない場合は無効として読み込むため、通常描画だけが行われる。
 太さが 0 以下、NaN、無限大の場合も輪郭描画を行わない。
 
+### 取得できるアイテムの照準中の縁取り
+
+プレイヤーが照準を合わせて取得できる状態のアイテムは、`PlayerDetector` が実行時だけ自動で縁取る。
+表示条件は取得プロンプト（F / A で取得）と同じで、`PlayerDetector::GetPickupItem` で判定を共有している。
+照準を外したとき、UI 操作中、アイテムを取得したときは縁取りを消す。
+
+この縁取りは `MeshRenderer::SetOutlineHighlighted` による一時的な状態で、`OutlineEnabled` の保存値は変更しない。
+色と太さは各アイテムの `Outline Color` と `Outline Width (local units)` を使い、アイテムの子オブジェクトの
+`MeshRenderer` にも同じように適用する。
+
 ## 7. 適用範囲と注意点
 
 現在の補正対象は静的モデルの `MeshRenderer` である。アニメーションで頂点が変形する

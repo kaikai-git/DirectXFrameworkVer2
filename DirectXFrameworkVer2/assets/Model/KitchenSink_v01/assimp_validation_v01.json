@@ -1,0 +1,44 @@
+{
+  "COL_KitchenSink_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -2.2950809001922607,
+        -1.651058312290843e-07,
+        -1.013412356376648
+      ],
+      [
+        2.2950809001922607,
+        2.6825623512268066,
+        1.0134128332138062
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_KitchenSink_001.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_KitchenSink_001.fbx": {
+    "status": "PASS",
+    "meshes": 2,
+    "triangles": 998,
+    "bounds_m": [
+      [
+        -2.2950809001922607,
+        -1.3111345253946638e-07,
+        -1.067063331604004
+      ],
+      [
+        2.2950809001922607,
+        3.6458311080932617,
+        1.020864486694336
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_KitchenSink_001.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}
