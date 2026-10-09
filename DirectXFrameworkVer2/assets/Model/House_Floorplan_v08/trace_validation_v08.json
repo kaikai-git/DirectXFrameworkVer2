@@ -1,0 +1,58 @@
+{
+  "boundary_checks": {
+    "Bedroom west": {
+      "expected_source_pixel": 930,
+      "mesh_pixel": 929.9999064497046,
+      "error_pixels": 9.355029544622084e-05
+    },
+    "Bedroom east": {
+      "expected_source_pixel": 2038.5,
+      "mesh_pixel": 2038.4999314900992,
+      "error_pixels": 6.850990075690788e-05
+    },
+    "Bedroom north": {
+      "expected_source_pixel": 837.5,
+      "mesh_pixel": 837.4999647398253,
+      "error_pixels": 3.526017474086984e-05
+    },
+    "Bedroom south": {
+      "expected_source_pixel": 1360.5,
+      "mesh_pixel": 1360.500055648185,
+      "error_pixels": 5.564818502534763e-05
+    },
+    "Upper hall north": {
+      "expected_source_pixel": 527.5,
+      "mesh_pixel": 527.4999938140044,
+      "error_pixels": 6.18599563040334e-06
+    },
+    "Upper hall south": {
+      "expected_source_pixel": 818.5,
+      "mesh_pixel": 818.5000318063271,
+      "error_pixels": 3.180632711519138e-05
+    },
+    "Left hall west": {
+      "expected_source_pixel": 604.5,
+      "mesh_pixel": 604.4999993556255,
+      "error_pixels": 6.443744950956898e-07
+    },
+    "Left hall east": {
+      "expected_source_pixel": 916,
+      "mesh_pixel": 916.000006024902,
+      "error_pixels": 6.024901949785999e-06
+    },
+    "Right hall west": {
+      "expected_source_pixel": 2403.5,
+      "mesh_pixel": 2403.5000001031003,
+      "error_pixels": 1.0310031939297915e-07
+    },
+    "Right hall east": {
+      "expected_source_pixel": 2688.5,
+      "mesh_pixel": 2688.499964430526,
+      "error_pixels": 3.556947422111989e-05
+    }
+  },
+  "window_checks": {
+    "LivingHall": "Visual opening present; collision blocks traversal",
+    "NorthHall": "Visual opening present; collision blocks traversal"
+  }
+}

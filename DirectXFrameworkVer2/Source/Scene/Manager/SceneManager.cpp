@@ -1,6 +1,7 @@
 ﻿#include "SceneManager.h"
 #include "TestScene.h"
 #include "TestScene2.h"
+#include "AlphaScene.h"
 #include "Scene/TitleScene.h"
 #include "Debugger.h"
 #include "SoundManager.h"
@@ -16,6 +17,8 @@ const char* SceneNameToString(SCENE_NAME sceneName)
         return "TestScene";
     case TEST2:
         return "TestScene2";
+    case ALPHA:
+        return "AlphaScene";
     default:
         return "Unknown";
     }
@@ -236,6 +239,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
 
     case TEST2:
         return std::make_unique<TestScene2>();
+
+    case ALPHA:
+        return std::make_unique<AlphaScene>();
 
     case TITLE:
         return std::make_unique<TitleScene>();

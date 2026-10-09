@@ -13,6 +13,7 @@ enum SCENE_NAME
 	TITLE,
 	TEST,
 	TEST2,
+	ALPHA,
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する
@@ -36,8 +37,8 @@ private:
 	/** @brief 現在のシーンをStop時の復元用に記録する */
 	void SavePlaySnapshot();
 
-	SCENE_NAME currentScene = TEST;		// 現在のシーン
-	SCENE_NAME pendingScene = TEST;		// 次に変更するシーン
+	SCENE_NAME currentScene = ALPHA;		// 現在のシーン
+	SCENE_NAME pendingScene = ALPHA;		// 次に変更するシーン
 	bool hasPendingSceneChange = false;	// シーン変更が予約されているか
 #ifdef _DEBUG
 	EditorState editorState = EditorState::Edit;
@@ -46,7 +47,7 @@ private:
 #endif
 	std::optional<EditorState> pendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
 	std::optional<nlohmann::json> playSceneSnapshot;//Play開始前のシーンの保存状態
-	SCENE_NAME playStartScene = TEST;				//Play開始したシーンの種類
+	SCENE_NAME playStartScene = ALPHA;				//Play開始したシーンの種類
 
 public:
 	SceneManager(const SceneManager&) = delete;

@@ -1,0 +1,16 @@
+{
+  "version": "v03",
+  "geometry_and_uv_unchanged": true,
+  "mesh_count": 31,
+  "atlas_pixel_size": [
+    1254,
+    1254
+  ],
+  "style": "coarse raster details, reduced palette, matte diffuse",
+  "note": "Atlas was repainted by built-in imagegen; no image downsampling or Python image editing",
+  "triangles": {
+    "01_HOUSE_GEO_v03": 4718,
+    "02_ROOF_GEO_v03_Toggle_visibility": 5276,
+    "03_COLLISION_v03_Not_for_render": 2216
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "version": "v01",
+  "units": "meters",
+  "wall_height": 2.85,
+  "wall_thickness": 0.18,
+  "door_height": 2.2,
+  "doors": [
+    {
+      "name": "Entrance",
+      "axis": "H",
+      "fixed": 13.35,
+      "a": 4.58,
+      "b": 5.91,
+      "rooms": [
+        "Outside",
+        "Hall"
+      ]
+    },
+    {
+      "name": "WestRoom",
+      "axis": "V",
+      "fixed": 4.1,
+      "a": 9.5,
+      "b": 10.83,
+      "rooms": [
+        "Hall",
+        "West"
+      ]
+    },
+    {
+      "name": "NorthRoom",
+      "axis": "H",
+      "fixed": 3.12,
+      "a": 6.75,
+      "b": 8.08,
+      "rooms": [
+        "Hall",
+        "North"
+      ]
+    },
+    {
+      "name": "CentralRoom",
+      "axis": "V",
+      "fixed": 6.32,
+      "a": 6.52,
+      "b": 7.85,
+      "rooms": [
+        "Hall",
+        "Central"
+      ]
+    },
+    {
+      "name": "SoutheastRoom",
+      "axis": "H",
+      "fixed": 4.86,
+      "a": 14.59,
+      "b": 15.92,
+      "rooms": [
+        "Hall",
+        "Southeast"
+      ]
+    }
+  ],
+  "coordinate_conversion": {
+    "origin_plan_m": [
+      5.245,
+      13.35
+    ],
+    "blender_y": "plan origin y minus plan y"
+  },
+  "rooms": {
+    "West": "dark timber / study wallpaper",
+    "North": "aged pale tiles",
+    "Central": "faded red carpet / bedroom wallpaper",
+    "Southeast": "grimy olive tile / worn green paint",
+    "Hall": "timber / damp plaster"
+  },
+  "stats": {
+    "01_HOUSE_GEO_v01": {
+      "objects": 29,
+      "vertices": 1324,
+      "triangles": 2552
+    },
+    "02_ROOF_GEO_v01_Toggle_visibility": {
+      "objects": 1,
+      "vertices": 2640,
+      "triangles": 5276
+    },
+    "03_COLLISION_v01_Not_for_render": {
+      "objects": 1,
+      "vertices": 1100,
+      "triangles": 2216
+    }
+  },
+  "footprint": "main rectangle plus west and north wings, per reference",
+  "furniture": false,
+  "door_leaves": false,
+  "texture_source": "Mansion_Horror_v06, local images copied with unique keys"
+}

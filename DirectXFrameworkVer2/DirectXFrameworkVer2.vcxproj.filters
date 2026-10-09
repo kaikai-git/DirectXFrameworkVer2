@@ -295,6 +295,9 @@
     <ClCompile Include="Source\Scene\TestScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\AlphaScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
@@ -745,6 +748,9 @@
       <Filter>GameObject</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\TestScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\AlphaScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h">

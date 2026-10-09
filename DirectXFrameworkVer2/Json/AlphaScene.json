@@ -1,0 +1,1058 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DeathDropDistance": 3.0,
+                    "DeathRollAngle": 90.0,
+                    "DeathTransitionDuration": 0.800000011920929,
+                    "Enable": true,
+                    "InvertY": false,
+                    "LookSpeed": 120.0,
+                    "MaxPitch": 89.0,
+                    "MinPitch": -89.0,
+                    "MouseLookSensitivity": 0.15000000596046448,
+                    "Type": "FirstPersonCamera"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "Default",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "Default",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Position": {
+                        "x": -4.172325134277344e-07,
+                        "y": 12.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.9453763961791992,
+                        "x": -0.3259808421134949,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.9999995231628418,
+                        "y": 1.0,
+                        "z": 0.9999995231628418
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "90cb6181-68389275-dcde4a59-1cbe22f0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 30.0,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "Balloon",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "Balloon",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 194.38978576660156,
+                        "y": 258.95758056640625,
+                        "z": -119.3873291015625
+                    },
+                    "Rotation": {
+                        "w": 0.8310555815696716,
+                        "x": 0.5417582392692566,
+                        "y": -0.10544827580451965,
+                        "z": 0.0687408596277237
+                    },
+                    "Scale": {
+                        "x": 2.0,
+                        "y": 2.0,
+                        "z": 2.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e7d44c-a67b9316-f0204c94-58f9573e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 161.1909942626953,
+                        "y": 1.649999976158142,
+                        "z": -6.006999969482422
+                    },
+                    "Rotation": {
+                        "w": 0.7579100131988525,
+                        "x": 0.0,
+                        "y": -0.6523590683937073,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 2.5,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Height": 15.0,
+                    "Radius": 2.0,
+                    "Type": "CapsuleCollider"
+                },
+                {
+                    "CollisionSkinWidth": 0.05000000074505806,
+                    "DashMoveSpeed": 70.0,
+                    "Enable": true,
+                    "PlayerCamera": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "SquatMoveSpeed": 15.0,
+                    "Type": "PlayerMover",
+                    "WalkMoveSpeed": 18.0,
+                    "squatHeight": 2.0,
+                    "squattingCollisionHeight": 5.0,
+                    "standingCollisionHeight": 18.0,
+                    "standingHeight": 12.0
+                },
+                {
+                    "DetectRange": 15.199999809265137,
+                    "Enable": true,
+                    "Type": "PlayerDetector"
+                },
+                {
+                    "Enable": true,
+                    "MaxHealth": 3,
+                    "Type": "PlayerHealth"
+                },
+                {
+                    "Capacity": 6,
+                    "Enable": true,
+                    "HoldAnchorUUID": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "SelectedSlot": 0,
+                    "Slots": [],
+                    "Type": "PlayerInventory"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Player",
+            "Space": 0,
+            "Tag": 1,
+            "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "BagMan_Idle",
+                    "CastShadow": true,
+                    "Enable": true,
+                    "Loop": true,
+                    "ModelPass": "BagMan_Mesh_Tpose",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "PlaybackSpeed": 1.5,
+                    "Playing": true,
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 71.25800323486328,
+                        "y": -4.900000095367432,
+                        "z": 157.03399658203125
+                    },
+                    "Rotation": {
+                        "w": -0.3012390434741974,
+                        "x": 0.0,
+                        "y": 0.9535486698150635,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 0.10000000149011612
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawPath": true,
+                    "Enable": true,
+                    "MoveSpeed": 15.0,
+                    "StoppingDistance": 0.10000000149011612,
+                    "Type": "NavMeshAgent"
+                },
+                {
+                    "DashFootstepInterval": 0.3499999940395355,
+                    "DashSpeed": 34.0,
+                    "Enable": true,
+                    "Type": "EnemyMover",
+                    "WalkFootstepInterval": 0.550000011920929,
+                    "WalkSpeed": 15.0
+                },
+                {
+                    "DrawVision": true,
+                    "Enable": true,
+                    "EyeHeight": 19.0,
+                    "Type": "EnemyVision",
+                    "ViewAngle": 109.0,
+                    "ViewDistance": 60.0
+                },
+                {
+                    "Enable": true,
+                    "Type": "EnemyHearing"
+                },
+                {
+                    "AttackDuration": 0.800000011920929,
+                    "AttackRange": 11.399999618530273,
+                    "Enable": true,
+                    "HitTiming": 0.3499999940395355,
+                    "Type": "EnemyAttack"
+                },
+                {
+                    "Enable": true,
+                    "MinimumDistanceFactor": 0.25,
+                    "MinimumVisibility": 0.20000000298023224,
+                    "SuspicionDecrease": 0.05000000074505806,
+                    "SuspicionIncrease": 10.0,
+                    "Type": "EnemyAIController"
+                },
+                {
+                    "AttackAnimation": "BagMan_Attack",
+                    "Enable": true,
+                    "IdleAnimation": "BagMan_Idle",
+                    "RunAnimation": "BagMan_Run",
+                    "Type": "EnemyAnimator",
+                    "WalkAnimation": "BagMan_Walk"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Enemy",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 53.599998474121094,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -56.31206130981445,
+                        "y": 8.129304885864258,
+                        "z": 49.81399154663086
+                    },
+                    "Rotation": {
+                        "w": 0.6595664620399475,
+                        "x": 0.14773254096508026,
+                        "y": 0.719166100025177,
+                        "z": -0.1610819399356842
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "34a183de-9d38b4bc-3b8385b5-bbafba72"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerColliderMarker"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerLightExposure"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PlayerMarkerCollider",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "28fee0da-3498d3d9-afacc196-2131606d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0000001192092896,
+                        "y": 1.0,
+                        "z": 1.0000001192092896
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HeadMarker",
+            "Space": 0,
+            "Tag": 3,
+            "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": -1.0,
+                        "y": -1.350000023841858,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LeftMarker",
+            "Space": 0,
+            "Tag": 3,
+            "Uuid": "ff8f1cf4-0ca0-4637-b049-af2f61ccd99b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 1.0,
+                        "y": -1.350000023841858,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "RightMarker",
+            "Space": 0,
+            "Tag": 3,
+            "Uuid": "6655d9dc-467e-4d32-b755-7c8aa0170a15"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -2.9000000953674316,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BottomMarker",
+            "Space": 0,
+            "Tag": 3,
+            "Uuid": "4fc52a9c-40bd-4152-866e-c049e2c700d4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 45.0,
+                    "Intensity": 8.100000381469727,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 65.0,
+                    "Range": 75.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -120.0,
+                        "y": 25.0,
+                        "z": 82.0
+                    },
+                    "Rotation": {
+                        "w": 0.647905707359314,
+                        "x": 0.28702253103256226,
+                        "y": 0.6451079845428467,
+                        "z": -0.2857831120491028
+                    },
+                    "Scale": {
+                        "x": 0.9999998807907104,
+                        "y": 0.9999998807907104,
+                        "z": 0.9999994039535522
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b8dbe2c0-bedb3ab8-2aa90555-c639c2d7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 24.0,
+                        "y": 24.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "cursor",
+                    "Type": "Image"
+                },
+                {
+                    "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Enable": true,
+                    "InteractImageKey": "interactCurusor",
+                    "NormalImageKey": "cursor",
+                    "Type": "InteractionCursor"
+                }
+            ],
+            "Layer": 3,
+            "Name": "InteractionCursor",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "interaction-cursor-ui-0001"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 45.0,
+                    "Intensity": 28.600000381469727,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 69.0,
+                    "Range": 23.5,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 5.400000095367432,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0000001192092896,
+                        "y": 1.0,
+                        "z": 1.0000001192092896
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PlayerLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3d500ba5-25a90d11-cbd1ff84-6e20d346"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "item-pickup-prompt-background-0001",
+                    "DetectorObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Enable": true,
+                    "GamepadIconKey": "prompt_pad_a",
+                    "KeyIconObject": "item-pickup-prompt-key-0001",
+                    "KeyboardIconKey": "prompt_key_f",
+                    "MarkerObject": "item-pickup-prompt-marker-0001",
+                    "NameTextObject": "item-pickup-prompt-name-0001",
+                    "Type": "ItemPickupPrompt"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPrompt",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 30.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 360.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_name_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptBackground",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-background-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -24.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 20.0,
+                        "y": 12.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_chevron",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptMarker",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-marker-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 48.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_f",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 44.0,
+                        "y": -60.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 330.0,
+                        "y": 32.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 26.0,
+                    "Text": "アイテム名",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ItemPickupPromptName",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "item-pickup-prompt-name-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "StageRoot",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b98a2062-62a2-41fc-ba7a-9aa607887271"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "b98a2062-62a2-41fc-ba7a-9aa607887271",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+                            "Uuid": "75dddfb8-dd70697d-805ec418-b5b92fb6"
+                        },
+                        {
+                            "LocalId": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                            "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
+                        },
+                        {
+                            "LocalId": "8cd37623-5172524f-3f809cb0-a002ddfa",
+                            "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+                        }
+                    ],
+                    "PrefabName": "houseRoot",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "houseRoot",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "house_floorplan_v08_ROOF",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "house_floorplan_v08_ROOF",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseRoof",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "75dddfb8-dd70697d-805ec418-b5b92fb6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "house_floorplan_v08_BODY",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "house_floorplan_v08_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseBody",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+        }
+    ]
+}

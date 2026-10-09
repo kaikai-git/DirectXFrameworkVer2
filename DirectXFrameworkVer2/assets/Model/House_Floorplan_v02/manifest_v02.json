@@ -1,0 +1,118 @@
+{
+  "version": "v02",
+  "units": "meters",
+  "wall_height": 2.85,
+  "wall_thickness": 0.18,
+  "door_height": 2.2,
+  "doors": [
+    {
+      "name": "Entrance",
+      "axis": "H",
+      "fixed": 13.35,
+      "a": 4.58,
+      "b": 5.91,
+      "rooms": [
+        "Outside",
+        "Hall"
+      ]
+    },
+    {
+      "name": "WestRoom",
+      "axis": "V",
+      "fixed": 4.1,
+      "a": 9.5,
+      "b": 10.83,
+      "rooms": [
+        "Hall",
+        "West"
+      ]
+    },
+    {
+      "name": "NorthRoom",
+      "axis": "H",
+      "fixed": 3.12,
+      "a": 6.75,
+      "b": 8.08,
+      "rooms": [
+        "Hall",
+        "North"
+      ]
+    },
+    {
+      "name": "CentralRoom",
+      "axis": "V",
+      "fixed": 6.32,
+      "a": 6.52,
+      "b": 7.85,
+      "rooms": [
+        "Hall",
+        "Central"
+      ]
+    },
+    {
+      "name": "SoutheastRoom",
+      "axis": "H",
+      "fixed": 4.86,
+      "a": 14.59,
+      "b": 15.92,
+      "rooms": [
+        "Hall",
+        "Southeast"
+      ]
+    }
+  ],
+  "coordinate_conversion": {
+    "origin_plan_m": [
+      5.245,
+      13.35
+    ],
+    "blender_y": "plan origin y minus plan y"
+  },
+  "rooms": {
+    "West": "Living room: walnut planks, floral paper and wood wainscoting",
+    "North": "aged pale tiles",
+    "Central": "faded red carpet / bedroom wallpaper",
+    "Southeast": "Kitchen: aged checker tiles, localized dried blood, ceramic backsplash",
+    "Hall": "timber / damp plaster"
+  },
+  "stats": {
+    "01_HOUSE_GEO_v02": {
+      "triangles": 4718
+    },
+    "02_ROOF_GEO_v02_Toggle_visibility": {
+      "triangles": 5276
+    },
+    "03_COLLISION_v02_Not_for_render": {
+      "triangles": 2216
+    }
+  },
+  "footprint": "main rectangle plus west and north wings, per reference",
+  "furniture": false,
+  "door_leaves": false,
+  "texture_source": "Built-in imagegen atlas plus retained roof/trim/foundation textures from v01",
+  "living_room": "West",
+  "kitchen": "Southeast L-shape",
+  "atlas_size": [
+    1254,
+    1254
+  ],
+  "atlas_grid": "3x3; direct diffuse texture and mesh UVs; no Blender-only mapping node required",
+  "collision_geometry_unchanged": true,
+  "roof_geometry_unchanged": true,
+  "blood_floor_patch_plan_m": {
+    "x": [
+      10.32,
+      14.32
+    ],
+    "y": [
+      7.35,
+      11.35
+    ]
+  },
+  "room_walls_and_doors_moved": false,
+  "triangles": {
+    "01_HOUSE_GEO_v02": 4718,
+    "02_ROOF_GEO_v02_Toggle_visibility": 5276,
+    "03_COLLISION_v02_Not_for_render": 2216
+  }
+}

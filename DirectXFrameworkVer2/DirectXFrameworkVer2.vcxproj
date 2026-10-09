@@ -285,6 +285,7 @@
     <ClCompile Include="Source\GameObject\TestObject2.cpp" />
     <ClCompile Include="Source\Scene\TestScene.cpp" />
     <ClCompile Include="Source\Scene\TestScene2.cpp" />
+    <ClCompile Include="Source\Scene\AlphaScene.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
@@ -462,6 +463,7 @@
     <ClInclude Include="Source\GameObject\TestObject2.h" />
     <ClInclude Include="Source\Scene\TestScene.h" />
     <ClInclude Include="Source\Scene\TestScene2.h" />
+    <ClInclude Include="Source\Scene\AlphaScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\Component\UI\RectTransform.h" />
@@ -584,6 +586,8 @@
     <None Include="Shader\Outline.hlsli" />
     <None Include="ClassDiagram.cd" />
     <None Include="Json\TestScene.json" />
+    <None Include="Json\AlphaScene.json" />
+    <None Include="Json\Prefabs\houseRoot.prefab.json" />
     <FxCompile Include="Shader\CommonModel.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>

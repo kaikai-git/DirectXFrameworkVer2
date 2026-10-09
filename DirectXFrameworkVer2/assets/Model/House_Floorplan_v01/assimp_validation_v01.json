@@ -1,0 +1,87 @@
+{
+  "house_floorplan_v01_BODY.fbx": {
+    "status": "PASS",
+    "meshes": 11,
+    "triangles": 2552,
+    "bounds_m": [
+      [
+        -5.335000038146973,
+        -0.18000219762325287,
+        -0.12550018727779388
+      ],
+      [
+        13.345000267028809,
+        2.8499999046325684,
+        13.4399995803833
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_BathTile_v01.png",
+      "textures/House_BedroomPaper_v01.png",
+      "textures/House_Carpet_v01.png",
+      "textures/House_Exterior_v01.png",
+      "textures/House_Foundation_v01.png",
+      "textures/House_KitchenTile_v01.png",
+      "textures/House_Plaster_v01.png",
+      "textures/House_StudyPaper_v01.png",
+      "textures/House_Trim_v01.png",
+      "textures/House_UtilityPaint_v01.png",
+      "textures/House_WoodFloor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "house_floorplan_v01_COL.fbx": {
+    "status": "PASS",
+    "meshes": 11,
+    "triangles": 2216,
+    "bounds_m": [
+      [
+        -5.335000038146973,
+        -0.18000219762325287,
+        -0.09000003337860107
+      ],
+      [
+        13.345000267028809,
+        2.8499999046325684,
+        13.4399995803833
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_BathTile_v01.png",
+      "textures/House_BedroomPaper_v01.png",
+      "textures/House_Carpet_v01.png",
+      "textures/House_Exterior_v01.png",
+      "textures/House_Foundation_v01.png",
+      "textures/House_KitchenTile_v01.png",
+      "textures/House_Plaster_v01.png",
+      "textures/House_StudyPaper_v01.png",
+      "textures/House_Trim_v01.png",
+      "textures/House_UtilityPaint_v01.png",
+      "textures/House_WoodFloor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "house_floorplan_v01_ROOF.fbx": {
+    "status": "PASS",
+    "meshes": 3,
+    "triangles": 5276,
+    "bounds_m": [
+      [
+        -5.605000019073486,
+        2.8499977588653564,
+        -0.35999953746795654
+      ],
+      [
+        13.614999771118164,
+        5.109999179840088,
+        13.710000991821289
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_Plaster_v01.png",
+      "textures/House_Roof_v01.png",
+      "textures/House_Trim_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

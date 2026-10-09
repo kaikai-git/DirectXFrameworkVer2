@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -4.658849239349365,
-                        "y": 21.85421371459961,
-                        "z": -47.948707580566406
+                        "x": 11.217148780822754,
+                        "y": 16.131135940551758,
+                        "z": -44.7619743347168
                     },
                     "Rotation": {
-                        "w": -0.9787055253982544,
-                        "x": -0.16509611904621124,
-                        "y": 0.12027914822101593,
-                        "z": -0.020289676263928413
+                        "w": 0.9885970950126648,
+                        "x": 0.14686468243598938,
+                        "y": -0.03290393948554993,
+                        "z": 0.004888166207820177
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1088,6 +1088,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1531,6 +1532,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1579,6 +1581,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1616,6 +1619,7 @@
                         "y": -130.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1649,6 +1653,7 @@
                         "y": 35.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1722,6 +1727,7 @@
                         "y": 145.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1795,6 +1801,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -1836,6 +1843,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -2668,6 +2676,28 @@
             "Components": [
                 {
                     "Enable": true,
+                    "IsPoweredOn": false,
+                    "ScreenObject": "431e7654-f5da-45d1-b1e6-987bf0027917",
+                    "Type": "Television"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_v03_BODY",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "crt_television_v03_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
                     "ParentUUID": "",
                     "Position": {
                         "x": -126.0,
@@ -2675,9 +2705,9 @@
                         "z": 93.5
                     },
                     "Rotation": {
-                        "w": 0.64784301017845,
+                        "w": 0.6478430032730103,
                         "x": 0.0,
-                        "y": 0.7617738733790526,
+                        "y": 0.7617738842964172,
                         "z": 0.0
                     },
                     "Scale": {
@@ -2688,45 +2718,30 @@
                     "Type": "Transform"
                 },
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "crt_television_v03_BODY",
-                    "OutlineEnabled": false,
-                    "TexPass": "crt_television_v03_BODY",
-                    "Type": "MeshRenderer"
-                },
-                {
                     "Center": {
                         "x": 0.0,
-                        "y": 0.3025,
-                        "z": -0.01
+                        "y": 0.30250000953674316,
+                        "z": -0.009999999776482582
                     },
                     "DrawCollider": false,
                     "Enable": true,
                     "Size": {
-                        "x": 0.72,
-                        "y": 0.59,
-                        "z": 0.56
+                        "x": 0.7200000286102295,
+                        "y": 0.5899999737739563,
+                        "z": 0.5600000023841858
                     },
                     "Type": "BoxCollider"
                 },
                 {
                     "Enable": true,
-                    "IsPoweredOn": false,
-                    "ScreenObject": "431e7654-f5da-45d1-b1e6-987bf0027917",
-                    "Type": "Television"
-                },
-                {
-                    "Enable": true,
                     "Objects": [
-                        {
-                            "LocalId": "fab1e4d2-04f1-40b0-8762-d5a9c9e25013",
-                            "Uuid": "4b6d2eb4-8383-406b-985c-f875f53917c7"
-                        },
                         {
                             "LocalId": "70a6df3a-0c15-4ac6-9824-77c0a3b13ed8",
                             "Uuid": "431e7654-f5da-45d1-b1e6-987bf0027917"
+                        },
+                        {
+                            "LocalId": "fab1e4d2-04f1-40b0-8762-d5a9c9e25013",
+                            "Uuid": "4b6d2eb4-8383-406b-985c-f875f53917c7"
                         }
                     ],
                     "PrefabName": "CRT_Television_v03",
@@ -2742,6 +2757,24 @@
         {
             "Active": true,
             "Components": [
+                {
+                    "Brightness": 0.75,
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_v03_SCREEN",
+                    "NoiseFramesPerSecond": 24.0,
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "crt_television_v03_SCREEN",
+                    "Type": "TelevisionScreenRenderer"
+                },
                 {
                     "Enable": true,
                     "ParentUUID": "4b6d2eb4-8383-406b-985c-f875f53917c7",
@@ -2762,17 +2795,6 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
-                },
-                {
-                    "Brightness": 0.75,
-                    "CastShadow": false,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "crt_television_v03_SCREEN",
-                    "NoiseFramesPerSecond": 24.0,
-                    "OutlineEnabled": false,
-                    "TexPass": "crt_television_v03_SCREEN",
-                    "Type": "TelevisionScreenRenderer"
                 }
             ],
             "Layer": 1,
@@ -2790,6 +2812,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -2965,6 +2988,162 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "item-pickup-prompt-name-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "houseRoot",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "house_floorplan_v08_ROOF",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "house_floorplan_v08_ROOF",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseRoof",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "75dddfb8-dd70697d-805ec418-b5b92fb6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "house_floorplan_v08_BODY",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "house_floorplan_v08_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseBody",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "StageFurnitures",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "cc7ccf17-8ebf30a3-556b7719-6b3d82aa"
         }
     ]
 }

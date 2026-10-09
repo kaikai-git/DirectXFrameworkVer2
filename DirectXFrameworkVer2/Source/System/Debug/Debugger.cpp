@@ -577,6 +577,10 @@ void Debugger::ShowCurrentSceneName()
         sceneManager.RequestChangeScene(TITLE);
 
     }
+    else if (ImGui::Button("AlphaScene"))
+    {
+        sceneManager.RequestChangeScene(ALPHA);
+    }
  
     ImGui::End();
 }

@@ -1,0 +1,69 @@
+{
+  "house_floorplan_v05_BODY.fbx": {
+    "status": "PASS",
+    "meshes": 11,
+    "triangles": 4718,
+    "bounds_m": [
+      [
+        -19.311513900756836,
+        -2.598001003265381,
+        -7.610532283782959
+      ],
+      [
+        36.366554260253906,
+        6.433297157287598,
+        32.8231315612793
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_Foundation_v03.png",
+      "textures/House_InteriorAtlas_v03.png",
+      "textures/House_Trim_v03.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "house_floorplan_v05_COL.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 2216,
+    "bounds_m": [
+      [
+        -19.311513900756836,
+        -2.598001003265381,
+        -7.5047197341918945
+      ],
+      [
+        36.366554260253906,
+        6.433297634124756,
+        32.82312774658203
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_Trim_v03.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "house_floorplan_v05_ROOF.fbx": {
+    "status": "PASS",
+    "meshes": 3,
+    "triangles": 5276,
+    "bounds_m": [
+      [
+        -20.116283416748047,
+        6.433290958404541,
+        -8.309487342834473
+      ],
+      [
+        37.171321868896484,
+        13.16950798034668,
+        33.627899169921875
+      ]
+    ],
+    "diffuse_images": [
+      "textures/House_Plaster_v03.png",
+      "textures/House_Roof_v03.png",
+      "textures/House_Trim_v03.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}
