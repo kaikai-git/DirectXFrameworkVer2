@@ -2474,11 +2474,12 @@
                             "Uuid": "4e08f97d-e0bebbfe-ccb0a607-5ca338ae"
                         }
                     ],
-                    "PrefabName": "GrandfatherClock_v04",
+                    "PrefabName": "Clock",
                     "Type": "PrefabInstance"
                 },
                 {
-                    "ChimeIntervalSeconds": 10.0,
+                    "CallClockNum": 5,
+                    "ChimeIntervalSeconds": 2.0,
                     "Enable": true,
                     "InstalledHandObject": "3c05ddb2-e21d20a9-99976a56-e678d223",
                     "IsHandInstalled": false,
@@ -2661,7 +2662,7 @@
                             "Uuid": "7543d5b4-61b3f269-76c76da1-b366e53e"
                         }
                     ],
-                    "PrefabName": "ClockMinuteHand_v04",
+                    "PrefabName": "ClockMinuteHand",
                     "Type": "PrefabInstance"
                 }
             ],

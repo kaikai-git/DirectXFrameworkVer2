@@ -93,15 +93,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": -24.50426483154297,
-                        "y": 26.320520401000977,
-                        "z": 91.41793823242188
+                        "x": -67.18402099609375,
+                        "y": 37.12984085083008,
+                        "z": 52.22810363769531
                     },
                     "Rotation": {
-                        "w": 0.5977931618690491,
-                        "x": 0.07022341340780258,
-                        "y": 0.7931151986122131,
-                        "z": -0.09316809475421906
+                        "w": -0.9574517011642456,
+                        "x": -0.2854265570640564,
+                        "y": -0.04086076095700264,
+                        "z": 0.012181028723716736
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1095,54 +1095,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "1601f71a-76478a4-1052a9cf-fd7cd08c",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 0.8660253882408142,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.5
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "InstalledMinuteHand",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "9eb5e050-71173aac-157772ac-a399da48"
-        },
-        {
-            "Active": false,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "clock_v04_MinuteHand_GEO",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "clock_v04_MinuteHand_GEO",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "45ba6f53-19e5de85-f437cfd5-f5dcf4ef",
+                    "ParentUUID": "e7e5576a-f5efc645-a5667cbd-edd6bbdd",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -1224,15 +1177,20 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ChimeIntervalSeconds": 10.0,
+                    "CallClockNum": 5,
+                    "ChimeIntervalSeconds": 2.0,
                     "Enable": true,
-                    "InstalledHandObject": "",
+                    "InstalledHandObject": "93388dd5-1147fe1e-b2f94985-84138c40",
                     "IsHandInstalled": false,
                     "Type": "GrandfatherClock"
                 },
                 {
                     "Enable": true,
                     "Objects": [
+                        {
+                            "LocalId": "1cc7d252-d41cf502-b5a7b677-e18db411",
+                            "Uuid": "93388dd5-1147fe1e-b2f94985-84138c40"
+                        },
                         {
                             "LocalId": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b",
                             "Uuid": "e7e5576a-f5efc645-a5667cbd-edd6bbdd"

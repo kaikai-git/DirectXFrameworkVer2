@@ -56,9 +56,10 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ChimeIntervalSeconds": 10.0,
+                    "CallClockNum": 5,
+                    "ChimeIntervalSeconds": 2.0,
                     "Enable": true,
-                    "InstalledHandObject": "",
+                    "InstalledHandObject": "1cc7d252-d41cf502-b5a7b677-e18db411",
                     "IsHandInstalled": false,
                     "Type": "GrandfatherClock"
                 }
@@ -99,6 +100,53 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "2373f7e6-a955-448d-9ee4-a3aa07f7e09b",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.8660253882408142,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.5
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "InstalledMinuteHand",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1cc7d252-d41cf502-b5a7b677-e18db411"
         }
     ]
 }

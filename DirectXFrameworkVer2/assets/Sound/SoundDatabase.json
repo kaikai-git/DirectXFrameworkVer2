@@ -12,7 +12,7 @@
         {
             "AffectsGameplay": true,
             "AssetKey": "SE_MiddleRun_01",
-            "BaseVolume": 1.0,
+            "BaseVolume": 0.6060000061988831,
             "EventType": 0,
             "Label": "Walk",
             "Loop": false,
@@ -30,7 +30,7 @@
         {
             "AffectsGameplay": false,
             "AssetKey": "SE_Walk_01",
-            "BaseVolume": 1.0,
+            "BaseVolume": 0.30799999833106995,
             "EventType": 0,
             "Label": "SquatWalk",
             "Loop": false,
@@ -187,7 +187,7 @@
             "EventType": 4,
             "Label": "ClockChime",
             "Loop": false,
-            "MaxDistance": 60.79999923706055
+            "MaxDistance": 200.0
         },
         {
             "AffectsGameplay": false,
