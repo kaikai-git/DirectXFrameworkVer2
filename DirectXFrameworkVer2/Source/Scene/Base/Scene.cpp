@@ -260,9 +260,8 @@ void Scene::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief UI描画レイヤーでわけるのは良くないかも
- *
- * @param renderer
+ * @brief UIレイヤーのルートから親子順に描画し、子を親より手前へ重ねる
+ * @param renderer UI描画に使うRenderer
  */
 void Scene::DrawUI(Renderer* renderer)
 {
@@ -274,9 +273,27 @@ void Scene::DrawUI(Renderer* renderer)
 		return;
 	}
 
+	// 親の直後に子孫を描く。
+	auto drawSubtree = [renderer](auto&& self, GameObject* object) -> void
+	{
+		// UI以外の枝や非アクティブな枝は子孫も描画対象にしない。
+		if (!object || object->GetLayer() != Layer::UI || !object->GetActive())
+		{
+			return;
+		}
+		object->DrawUIComponents(renderer);
+		for (GameObject* child : object->GetChildren())
+		{
+			self(self, child);
+		}
+	};
 	for (GameObject* gameObject : uiLayer->second)
 	{
-		gameObject->DrawUIComponents(renderer);
+		// 子は親の再帰処理で描くため、シーン内の並び順からはルートだけを始点にする。
+		if (gameObject->GetParent() == nullptr)
+		{
+			drawSubtree(drawSubtree, gameObject);
+		}
 	}
 }
 

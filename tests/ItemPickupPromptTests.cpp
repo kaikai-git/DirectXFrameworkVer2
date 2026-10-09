@@ -13,11 +13,14 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include "UI/RectTransform.h"
 #include "UIText.h"
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 
 /** @brief 条件不成立時にテストを中断し、失敗した操作を報告する */
 static void Require(bool condition, const char* message)
@@ -28,7 +31,7 @@ static void Require(bool condition, const char* message)
 	}
 }
 
-/** @brief 実際の調査レイとシーン用UIを使い、取得案内の表示条件と参照の再取得を検証する */
+/** @brief 実際の調査レイとシーン用UIを使い、親子構成と取得案内の表示条件を検証する */
 int main()
 {
 	const auto projectDir = std::filesystem::current_path();
@@ -76,6 +79,44 @@ int main()
 		auto* name = scene->FindGameObjectByUUID("item-pickup-prompt-name-0001")->GetComponent<UIText>();
 		auto* background = scene->FindGameObjectByUUID("item-pickup-prompt-background-0001")->GetComponent<Image>();
 		auto* marker = scene->FindGameObjectByUUID("item-pickup-prompt-marker-0001")->GetComponent<Image>();
+		GameObject* promptObject = controller->GetOwner();
+		const std::vector<GameObject*> parts = {
+			background->GetOwner(), marker->GetOwner(), key->GetOwner(), name->GetOwner()
+		};
+		Require(promptObject->GetChildren() == parts, "Pickup UI parts must follow the root in drawing order");
+		for (GameObject* part : parts)
+		{
+			Require(part->GetParent() == promptObject, "Pickup UI part must belong to the prompt root");
+		}
+		auto* promptRect = promptObject->GetRectTransform();
+		const auto originalPosition = promptRect->GetAnchoredPosition();
+		std::vector<UIRect> originalRects;
+		for (GameObject* part : parts)
+		{
+			originalRects.push_back(part->GetRectTransform()->ResolveRect(1280.0f, 720.0f));
+		}
+		// 親子化前の配置座標を基準に、画面上の重なりが変わっていないことを確認する。
+		Require(originalRects[0].left == 670.0f && originalRects[0].top == 276.0f &&
+			originalRects[1].left == 630.0f && originalRects[1].top == 330.0f &&
+			originalRects[2].left == 616.0f && originalRects[2].top == 276.0f &&
+			originalRects[3].left == 684.0f && originalRects[3].top == 284.0f,
+			"Pickup UI layout changed after parenting");
+		// 親の移動量だけ各部品が追従することを確認し、矩形計算の浮動小数点誤差だけ許容する。
+		promptRect->SetAnchoredPosition({ 25.0f, -12.0f });
+		for (size_t index = 0; index < parts.size(); ++index)
+		{
+			const UIRect moved = parts[index]->GetRectTransform()->ResolveRect(1280.0f, 720.0f);
+			Require(std::fabs(moved.left - originalRects[index].left - 25.0f) < 0.001f &&
+				std::fabs(moved.top - originalRects[index].top + 12.0f) < 0.001f,
+				"Pickup UI part must follow root movement");
+		}
+		promptRect->SetAnchoredPosition(originalPosition);
+		promptObject->SetActive(false);
+		for (GameObject* part : parts)
+		{
+			Require(!part->GetActive(), "Inactive prompt root must hide its UI parts");
+		}
+		promptObject->SetActive(true);
 		Require(key->GetEnable() && name->GetEnable() && background->GetEnable() && marker->GetEnable(), "Edit preview hidden");
 		player->StartRuntime();
 		bottle->StartRuntime();

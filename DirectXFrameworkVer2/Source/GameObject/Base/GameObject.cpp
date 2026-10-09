@@ -71,6 +71,10 @@ bool GameObject::RemoveComponent(Component* component)
 
 
 
+/**
+ * @brief 自身とUIまたはWorldの祖先がすべて有効かを判定する
+ * @return 描画・更新できる状態ならtrue
+ */
 bool GameObject::GetActive() const
 {
 	if (!mSelfActive)
@@ -85,6 +89,13 @@ bool GameObject::GetActive() const
 		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
 		{
 			return parentTransform->GetOwner()->GetActive();
+		}
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		if (RectTransform* parentRect = rect->GetParent())
+		{
+			return parentRect->GetOwner()->GetActive();
 		}
 	}
 		
@@ -276,9 +287,17 @@ void GameObject::Destroy()
 	{
 		t->SetParent(nullptr, false);
 	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		// 解放後の子をHierarchyが参照しないよう、破棄予定にした時点で親の一覧から外す。
+		rect->SetParent(nullptr, false);
+	}
 }
 
-// GameObject.h
+/**
+ * @brief 空間に対応するTransformから直接の子を取得する
+ * @return 直接の子GameObjectの一覧
+ */
 std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 {
 	std::vector<GameObject*> result;
@@ -289,19 +308,33 @@ std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 			result.push_back(child->GetOwner());
 		}
 	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		for (RectTransform* child : rect->GetChildren())
+		{
+			result.push_back(child->GetOwner());
+		}
+	}
 		
 	return result;
 }
 
-/// <summary>
-/// Transformコンポーネントから親オブジェクトを取得
-/// </summary>
-/// <returns></returns>
+/**
+ * @brief 空間に対応するTransformから親を取得する
+ * @return 親GameObject。ルートならnullptr
+ */
 GameObject* GameObject::GetParent() const  
 {
 	if (Transform* t = GetTransform())
 	{
 		if (Transform* parent = t->GetParent())
+		{
+			return parent->GetOwner();
+		}
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		if (RectTransform* parent = rect->GetParent())
 		{
 			return parent->GetOwner();
 		}

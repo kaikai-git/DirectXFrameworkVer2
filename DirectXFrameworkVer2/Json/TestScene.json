@@ -2827,6 +2827,7 @@
                         "y": -60.0
                     },
                     "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
                     "Pivot": {
                         "x": 0.0,
                         "y": 0.5
@@ -2864,6 +2865,7 @@
                         "y": -24.0
                     },
                     "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -2901,6 +2903,7 @@
                         "y": -60.0
                     },
                     "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -2938,6 +2941,7 @@
                         "y": -60.0
                     },
                     "Enable": true,
+                    "ParentUUID": "item-pickup-prompt-0001",
                     "Pivot": {
                         "x": 0.0,
                         "y": 0.5

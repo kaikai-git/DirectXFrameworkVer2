@@ -3,6 +3,8 @@
 #include "Component.h"
 #include <SimpleMath.h>
 #include <algorithm>
+#include <string>
+#include <vector>
 
 struct UIRect
 {
@@ -29,9 +31,33 @@ private:
 		DirectX::SimpleMath::Vector2(100.0f, 100.0f);
 	DirectX::SimpleMath::Vector2 mPivot =
 		DirectX::SimpleMath::Vector2(0.5f, 0.5f);
+	std::string mParentUUID;
+	RectTransform* mParent = nullptr;
+	std::vector<RectTransform*> mChildren;
 
 public:
 	RectTransform(GameObject* owner, const int& updateOrder = 1);
+	// シーン全体の解放順は不定なので、破棄時には親子の参照先へ触れない。
+	~RectTransform() override = default;
+	void StartEditor() override;
+	void StartRuntime() override;
+
+	/**
+	 * @brief 親を変更し、必要なら画面上の位置を維持する
+	 * @param parent 新しい親。nullptrなら親を解除する
+	 * @param keepScreenPosition trueなら画面上の位置を維持する
+	 */
+	void SetParent(RectTransform* parent, bool keepScreenPosition = true);
+	RectTransform* GetParent() const { return mParent; }
+	const std::vector<RectTransform*>& GetChildren() const { return mChildren; }
+	/**
+	 * @brief 指定した親の子孫に自身が含まれるかを調べる
+	 * @param ancestor 調べる祖先候補
+	 * @return 同一または子孫ならtrue
+	 */
+	bool IsDescendantOf(const RectTransform* ancestor) const;
+	/** @brief 保存したUUIDから、配置済みのUI親を復元する */
+	void ResolveParent();
 	const DirectX::SimpleMath::Vector2& GetAnchoredPosition() const
 	{
 		return mAnchoredPosition;

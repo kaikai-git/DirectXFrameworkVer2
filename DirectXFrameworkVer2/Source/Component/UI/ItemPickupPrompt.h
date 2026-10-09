@@ -16,12 +16,8 @@ class ItemPickupPrompt : public Component
 	DECLARE_COMPONENT(ItemPickupPrompt)
 
 public:
-	/**
-	 * @brief 表示部品の参照とキー画像をInspector・JSONの設定対象にする
-	 * @param owner 所有するUIオブジェクト
-	 * @param updateOrder 検出処理後に表示を更新するための更新順序
-	 */
-	ItemPickupPrompt(GameObject* owner, const int& updateOrder = 102);
+	
+	ItemPickupPrompt(GameObject* owner, const int& updateOrder = 100);
 	/** @brief Edit用の配置確認表示を、Play開始時には対象未検出として隠す */
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
