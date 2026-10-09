@@ -37,7 +37,8 @@ public:
 private:
 	GameObjectReference mInstalledHandObject;
 	bool mIsHandInstalled = false;
-	float mChimeIntervalSeconds = 10.0f;
+	int mCallClockNum = 5;				//時計がなる回数
+	int currentCallNUm = 0;				//現在の時計がなった回数
 	float mElapsedSinceChime = 0.0f;
 
 	/** @brief 保存状態と針の表示がずれないよう、参照先の有効状態をそろえる */

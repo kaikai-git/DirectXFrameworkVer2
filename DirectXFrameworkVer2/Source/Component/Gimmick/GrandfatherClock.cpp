@@ -17,7 +17,7 @@ GrandfatherClock::GrandfatherClock(GameObject* owner, const int& updateOrder)
 {
 	RegisterGameObjectProperty("InstalledHandObject", "Installed Hand Object", mInstalledHandObject);
 	RegisterBoolProperty("IsHandInstalled", "Is Hand Installed", mIsHandInstalled);
-	RegisterFloatProperty("ChimeIntervalSeconds", "Chime Interval (s)", mChimeIntervalSeconds, 0.5f, 0.1f, 600.0f);
+	RegisterIntProperty("CallClockNum", "CallClockNum", mCallClockNum);
 }
 
 void GrandfatherClock::StartRuntime()
