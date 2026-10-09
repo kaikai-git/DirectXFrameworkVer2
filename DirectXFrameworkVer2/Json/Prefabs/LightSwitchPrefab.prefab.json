@@ -1,0 +1,113 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchBody_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchBody_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -3.5170392990112305,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.7307081818580627,
+                        "x": 0.0,
+                        "y": 0.6826899647712708,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300001621246338,
+                        "y": 5.300000190734863,
+                        "z": 5.300001621246338
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.028315957635641098
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.31296560168266296,
+                        "y": 0.566318690776825,
+                        "z": 0.056631915271282196
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 4,
+            "Name": "WallSwitchPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f25cc6c6-f597-4937-906e-9443904f3dc7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchButton_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchButton_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "f25cc6c6-f597-4937-906e-9443904f3dc7",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.03576749563217163
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_WallSwitchButton_005",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "03712ef9-679d6c84-e7e8ffae-3e298bc3"
+        }
+    ]
+}

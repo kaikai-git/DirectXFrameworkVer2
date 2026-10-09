@@ -1,0 +1,68 @@
+{
+  "COL_WallPowerSwitch_002.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.15648280084133148,
+        -0.2831593453884125,
+        -0.22652752697467804
+      ],
+      [
+        0.15648280084133148,
+        0.28315937519073486,
+        4.613251292084897e-08
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_WallPowerSwitch_002.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_WallSwitchBody_002.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 110,
+    "triangles": 60,
+    "bounds_m": [
+      [
+        -0.15648280084133148,
+        -0.2831593453884125,
+        -0.07451562583446503
+      ],
+      [
+        0.15648280084133148,
+        0.2831593453884125,
+        4.613251292084897e-08
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_WallPowerSwitch_002.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_WallSwitchLever_002.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 54,
+    "triangles": 28,
+    "bounds_m": [
+      [
+        -0.029806246981024742,
+        -0.02581293322145939,
+        -0.1371087282896042
+      ],
+      [
+        0.029806246981024742,
+        0.02581297792494297,
+        2.523278697097453e-09
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_WallPowerSwitch_002.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

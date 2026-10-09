@@ -78,7 +78,7 @@ for path in sorted(OUT.glob('*.fbx')):
             'bounds_m':bounds,'diffuse_images':sorted(set(paths)),'normals_uv_triangles':'PASS'}
     finally:
         dll.aiReleaseImport(imported)
-(OUT / 'assimp_validation_v02.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT / 'assimp_validation_v01.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 
 
