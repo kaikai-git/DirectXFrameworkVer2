@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include <string>
 
 class Image;
@@ -12,6 +12,8 @@ class PlayerDetector;
  */
 class InteractionCursor : public Component
 {
+	DECLARE_COMPONENT(InteractionCursor)
+
 private:
 	GameObjectReference mDetectorObject;		//PlayerDetectorを持つゲームオブジェクト
 	PlayerDetector* mPlayerDetector = nullptr;	//正面に調べられる対象があるかを取得するためのコンポーネント
@@ -26,8 +28,8 @@ private:
 public:
 	InteractionCursor(GameObject* owner, const int& updateOrder = 101);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;

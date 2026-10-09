@@ -138,18 +138,19 @@ void InputAction::Init(InputSystem* system)
 		Binding conSquat;
 		conSquat.actionMap = PLAYER;
 		conSquat.actionType = BUTTON;
-		conSquat.bindingValue = ButtonBinding{ GamePadButton::A };
+		conSquat.bindingValue = ButtonBinding{ GamePadButton::B };
 		conSquat.deviceType = GAME_PAD;
 		Bind(SQUAT, conSquat);
 	}
 
 	//インタラクト
+	// 取得プロンプトのキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
 	{
 		//キーインタラクト
 		Binding keyInteract;
 		keyInteract.actionMap = PLAYER;
 		keyInteract.actionType = BUTTON;
-		keyInteract.bindingValue = ButtonBinding{ KeyCode::SPACE_KEY };
+		keyInteract.bindingValue = ButtonBinding{ KeyCode::F };
 		keyInteract.deviceType = KEYBOARD_MOUSE;
 		Bind(INTERACT, keyInteract);
 
@@ -157,7 +158,7 @@ void InputAction::Init(InputSystem* system)
 		Binding padInteract;
 		padInteract.actionMap = PLAYER;
 		padInteract.actionType = BUTTON;
-		padInteract.bindingValue = ButtonBinding{ GamePadButton::X };
+		padInteract.bindingValue = ButtonBinding{ GamePadButton::A };
 		padInteract.deviceType = GAME_PAD;
 		Bind(INTERACT, padInteract);
 	}
@@ -177,23 +178,6 @@ void InputAction::Init(InputSystem* system)
 		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RIGHT_SHOULDER };
 		padUseItem.deviceType = GAME_PAD;
 		Bind(USE_ITEM, padUseItem);
-	}
-
-	//選択中アイテムを足元へ置く
-	{
-		Binding keyDropItem;
-		keyDropItem.actionMap = PLAYER;
-		keyDropItem.actionType = BUTTON;
-		keyDropItem.bindingValue = ButtonBinding{ KeyCode::G };
-		keyDropItem.deviceType = KEYBOARD_MOUSE;
-		Bind(DROP_ITEM, keyDropItem);
-
-		Binding padDropItem;
-		padDropItem.actionMap = PLAYER;
-		padDropItem.actionType = BUTTON;
-		padDropItem.bindingValue = ButtonBinding{ GamePadButton::Y };
-		padDropItem.deviceType = GAME_PAD;
-		Bind(DROP_ITEM, padDropItem);
 	}
 
 	//マウスホイールとゲームパッド左右で所持スロットを切り替える

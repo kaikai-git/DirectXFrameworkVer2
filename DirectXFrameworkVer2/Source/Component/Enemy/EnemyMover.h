@@ -16,6 +16,8 @@ enum class EnemyMoveState
  */
 class EnemyMover : public Component
 {
+	DECLARE_COMPONENT(EnemyMover)
+
 private:
 	NavMeshAgent* navMeshAgent = nullptr;
 	EnemyMoveState currentMoveState = EnemyMoveState::WALK;
@@ -27,7 +29,6 @@ private:
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
 	float mFootstepTimer = 0.0f;		//次の足音を発生させるまでの残り時間
 	SE_LABEL mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
-	Transform* transform = nullptr;
 	Transform* targetTransform = nullptr;
 
 	void UpdateMoveState();
@@ -35,8 +36,8 @@ private:
 public:
 
 	EnemyMover(GameObject* owner, const int& updateOrder = 20);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	bool SetDestination(GameObject* gameObject);
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
@@ -44,11 +45,7 @@ public:
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
 	bool HasArrived() const;
-	void DebugComponent()override;
-	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 	void SetMoveState(EnemyMoveState _newState) { currentMoveState = _newState; }
 
 };
-

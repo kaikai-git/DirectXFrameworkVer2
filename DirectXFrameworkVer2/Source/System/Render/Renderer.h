@@ -40,6 +40,7 @@ enum class DepthState
 
 class PostProcess;
 class OutlineRenderer;
+class ShadowRenderer;
 struct SUBSET;
 
 class Renderer
@@ -47,15 +48,15 @@ class Renderer
 
 private:
 	std::unique_ptr<PostProcess> mPostProcess;
-	uint32_t width;
-	uint32_t height;
+	uint32_t width = 0;
+	uint32_t height = 0;
 
 	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* m_pDevice;					//デバイス リソース作成に必要
 	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 
-	IDXGISwapChain* m_pSwapChain;					//スワップチェイン	描画した画像を実際の画面に反映させる
-	ID3D11DepthStencilView* m_pDepthStencilView;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
+	IDXGISwapChain* m_pSwapChain = nullptr;					//スワップチェイン	描画した画像を実際の画面に反映させる
+	ID3D11DepthStencilView* m_pDepthStencilView = nullptr;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
 
 
 	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
@@ -81,6 +82,7 @@ private:
 	static ID3D11RasterizerState* m_pRasterizerSolid;
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
+	static std::unique_ptr<ShadowRenderer> mShadowRenderer; // 全ウィンドウで共有するShadow資源
 
 	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
@@ -100,10 +102,22 @@ public:
 
 	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
 
-	
-	void DrawStart();		
+	/**
+	 * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
+	 *
+	 * Shadow Passなど直前のPassが残したGPU状態に依存しないよう、描画先、Viewport、
+	 * 固定機能State、Scene共通のConstantBufferとShadowリソースをここで設定する。
+	 * @return なし
+	 */
+	void BeginScenePass();		
 	void DrawEnd();
 
+	/**
+	 * @brief クライアント寸法に合わせてSwapChainと画面サイズ依存の描画先を作り直す
+	 * @param width 新しいクライアント領域の幅
+	 * @param height 新しいクライアント領域の高さ
+	 * @return 再生成に成功した場合はS_OK
+	 */
 	HRESULT ResizeWindow(int width, int height);
 
 
@@ -119,15 +133,20 @@ public:
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
-	void ApplyPostProcess();
+	/**
+	 * @brief Sceneテクスチャをバックバッファへ転送し、必要に応じてポストプロセスを適用する
+	 * @param applyEffects ポストプロセス効果を適用する場合true。falseでも画面転送は行う
+	 */
+	void ApplyPostProcess(bool applyEffects);
 	void DrawPostProcessDebugWindow();
 
-	void BeginOverlayPass();			//デバッグ描画用にパス切り替え
+	void BeginDrawDebugPass();			//デバッグ描画用にパス切り替え
 	void BeginUIPass();					//UI描画用にパス切り替え
 
 
 	static ID3D11Device* GetDevice(void) { return m_pDevice; }
 	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }
+	static ShadowRenderer* GetShadowRenderer(void) { return mShadowRenderer.get(); }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
 	static void SetDepthState(DepthState state);

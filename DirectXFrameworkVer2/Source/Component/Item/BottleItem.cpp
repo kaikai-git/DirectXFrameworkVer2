@@ -7,16 +7,31 @@
 #include "GameObject.h"
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 
 BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	componentName = "BottleItem";
-	SetItemType(ItemType::Lure);
+	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ThrowRotateSpeed", "Throw Spin Speed (deg/s)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
+	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);
+	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("MaximumFlightTime", "Maximum Flight Time", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
+	RegisterBoolProperty("DrawTrajectory", "Draw Trajectory", mDrawTrajectory);
+	RegisterFloatProperty("TrajectoryDuration", "Trajectory Duration", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
+	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
+	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
+
+	//// 飛行中の値を調べられるようにするが、実行途中の状態をシーン設定へ持ち込まない。
+	//constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	//RegisterFloatProperty("FlightTime", "Flight Time", mFlightTime, 0.1f, 0.0f, 0.0f, runtimeFlags);
+	//RegisterVector3Property("Velocity", "Velocity", mVelocity, 0.1f, 0.0f, 0.0f, runtimeFlags);
+	/*const char* stateNames[] = { "Wait", "Flying", "Cracked", "End" };
+	RegisterEnumProperty("State", "State", mState, stateNames, 4, runtimeFlags);*/
 }
 
-void BottleItem::Update(float deltaTime)
+void BottleItem::UpdateRuntime(float deltaTime)
 {
 	switch (mState)
 	{
@@ -107,13 +122,13 @@ void BottleItem::UpdateTrajectory()
 	mTrajectoryPoints.clear();
 
 	//予測線を計算できる状態か確認
-	if (!mDrawTrajectory || !IsHeld() || !transform)
+	if (!mDrawTrajectory || !IsHeld() || !mTransform)
 	{
 		return;
 	}
 
 	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
-	Transform* holdAnchor = transform->GetParent();
+	Transform* holdAnchor = mTransform->GetParent();
 	if (!holdAnchor)
 	{
 		return;
@@ -127,7 +142,7 @@ void BottleItem::UpdateTrajectory()
 	}
 
 	//現在のボトル位置を軌道の始点として保存する
-	DirectX::SimpleMath::Vector3 predictedPosition = transform->GetWorldPosition();
+	DirectX::SimpleMath::Vector3 predictedPosition = mTransform->GetWorldPosition();
 	mTrajectoryPoints.emplace_back(predictedPosition);
 
 	//所持中のBottle、カメラ、プレイヤーを予測用の衝突判定対象から除外する
@@ -161,7 +176,7 @@ void BottleItem::UpdateTrajectory()
 		}
 
 		//回転とスケールは実物の行列を維持し、位置だけを現在の予測位置へ置き換える
-		DirectX::SimpleMath::Matrix startWorldMatrix = transform->GetWorldMatrix();
+		DirectX::SimpleMath::Matrix startWorldMatrix = mTransform->GetWorldMatrix();
 		startWorldMatrix.Translation(predictedPosition);
 
 		//現在の予測位置から次の予測位置までColliderを動かし、途中の障害物も含めて調べる
@@ -179,6 +194,10 @@ void BottleItem::UpdateTrajectory()
 	}
 }
 
+/**
+ * @brief 衝突まで放物運動と投擲時に決めた角速度による回転を進める
+ * @param deltaTime 前フレームからの経過秒数
+ */
 void BottleItem::Fly(float deltaTime)
 {
 	if (mState != BottleState::FLYING)
@@ -189,7 +208,7 @@ void BottleItem::Fly(float deltaTime)
 	mFlightTime += deltaTime;
 	mVelocity.y -= mGravity * deltaTime;
 
-	const DirectX::SimpleMath::Vector3 currentPosition = transform->GetWorldPosition();
+	const DirectX::SimpleMath::Vector3 currentPosition = mTransform->GetWorldPosition();
 	const DirectX::SimpleMath::Vector3 displacement = mVelocity * deltaTime;
 	const float moveDistance = displacement.Length();
 
@@ -198,16 +217,32 @@ void BottleItem::Fly(float deltaTime)
 	{
 		BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
 		const Physics::CollisionHit collisionHit = bottleCollider
-			? Physics::SweepCollider(*bottleCollider, transform->GetWorldMatrix(), displacement, mThrower)
+			? Physics::SweepCollider(*bottleCollider, mTransform->GetWorldMatrix(), displacement, mThrower)
 			: Physics::CollisionHit{};
+
 		if (collisionHit.isHit)
 		{
-			transform->SetWorldPosition(collisionHit.position);
+			mTransform->SetWorldPosition(collisionHit.position);
 			mState = BottleState::CRACKED;
 			return;
 		}
 
-		transform->SetWorldPosition(currentPosition + displacement);
+		mTransform->SetWorldPosition(currentPosition + displacement);
+
+	}
+
+	// 重力は並進速度にだけ作用させ、空中では投擲時に与えた角速度を保つ。
+	const float angularSpeed = mAngularVelocity.Length();
+	if (angularSpeed > 0.000001f)
+	{
+		// 角速度ベクトルの方向を回転軸、長さをrad/sとして、経過時間分の姿勢変化へ変換する。
+		const DirectX::SimpleMath::Vector3 rotationAxis = mAngularVelocity / angularSpeed;
+		const float deltaAngle = angularSpeed * deltaTime;
+		const Quaternion deltaRotation = Quaternion::CreateFromAxisAngle(rotationAxis, deltaAngle);
+
+		mFlightRotation *= deltaRotation;
+		mFlightRotation.Normalize();
+		mTransform->SetLocalRotation(mFlightRotation);
 	}
 
 	//ステージ外へ落下した場合なども、一定時間後には破棄する
@@ -217,6 +252,11 @@ void BottleItem::Fly(float deltaTime)
 	}
 }
 
+/**
+ * @brief 手持ち姿勢を維持して投擲を開始し、主回転と副回転を角速度として確定する
+ * @param context 使用者と投擲の開始位置・方向
+ * @return 投擲を開始できた場合はReleased、開始できない場合はFailed
+ */
 ItemUseResult BottleItem::Use(const ItemUseContext& context)
 {
 	if ( !context.user || !mOwner)
@@ -231,13 +271,37 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	}
 
 	//手持ち状態を解除し、投げ始める位置へワールドオブジェクトとして配置する
-	Drop(context.useOrigin);
+	ReleaseToWorld(context.useOrigin);
 	//移動中は自身のコライダーにレイが当たらないよう無効にする
 	SetColliderEnabled(false);
 
 	mVelocity = initialVelocity;
 	mThrower = context.user;
 	mFlightTime = 0.0f;
+	DirectX::SimpleMath::Vector3 throwDirection = initialVelocity;
+	throwDirection.Normalize();
+
+	//前方へ回転するような軸を作成
+	DirectX::SimpleMath::Vector3 mainSpinAxis = DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
+
+	//真上に投げてUp × throwDirection = (0, 0, 0)となった時のために一応例外処理
+	if (mainSpinAxis.LengthSquared() <= 0.000001f)
+	{
+		mainSpinAxis = DirectX::SimpleMath::Vector3::UnitX;
+	}
+	else
+	{
+		mainSpinAxis.Normalize();
+	}
+
+	// 主回転はInspector値、副回転は進行方向まわりへ主回転の5～20%だけ足し、手投げの小さな捻りを表現
+	const float mainAngularSpeed = DirectX::XMConvertToRadians(mThrowRotateSpeed);
+	constexpr float TwistRatio = 0.3f;								//主回転の30%だけ副回転を加える
+	const float twistAngularSpeed = mainAngularSpeed * TwistRatio;
+
+	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
+	mFlightRotation = mTransform->GetWorldRotation();
+
 	mState = BottleState::FLYING;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
 	return ItemUseResult::Released;
@@ -253,64 +317,11 @@ void BottleItem::Crack()
 
 	//足音を鳴らす 
 	SoundEmitRequest clackSound{};
-	clackSound.position = transform ? transform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
+	clackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
 	clackSound.seLabel = SE_LABEL::GLASS_CRACK;
 	clackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
 	SoundEventSystem::GetInstance().Emit(clackSound);
 
 	mState = BottleState::END;
 	mOwner->Destroy(); //瓶のゲームオブジェクトを破棄する
-}
-
-
-void BottleItem::DebugComponent()
-{
-	ItemComponent::DebugComponent();
-	ImGui::DragFloat("Throw Force", &mThrowForce, 0.1f, 0.1f, 100.0f);
-	ImGui::DragFloat("Throw Angle", &mThrowAngle, 1.0f, -89.0f, 89.0f);
-	ImGui::DragFloat("Gravity", &mGravity, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("Maximum Flight Time", &mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
-	ImGui::Checkbox("Draw Trajectory", &mDrawTrajectory);
-	ImGui::DragFloat("Trajectory Duration", &mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
-	ImGui::DragFloat("Trajectory Step Time", &mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
-	ImGui::ColorEdit3("Trajectory Color", &mTrajectoryColor.x);
-}
-
-void BottleItem::LoadComponent(const nlohmann::json& compJson)
-{
-	ItemComponent::LoadComponent(compJson);
-	SetItemType(ItemType::Lure);
-	mThrowForce = (std::max)(compJson.value("ThrowForce", mThrowForce), 0.1f);
-	mThrowAngle = std::clamp(compJson.value("ThrowAngle", mThrowAngle), -89.0f, 89.0f);
-	mGravity = (std::max)(compJson.value("Gravity", mGravity), 0.0f);
-	mMaximumFlightTime = (std::max)(compJson.value("MaximumFlightTime", mMaximumFlightTime), 0.1f);
-	mDrawTrajectory = compJson.value("DrawTrajectory", mDrawTrajectory);
-	mTrajectoryDuration = (std::max)(compJson.value("TrajectoryDuration", mTrajectoryDuration), 0.1f);
-	mTrajectoryStepTime = std::clamp(compJson.value("TrajectoryStepTime", mTrajectoryStepTime), 0.01f, 0.5f);
-	if (compJson.contains("TrajectoryColor"))
-	{
-		const auto& colorJson = compJson["TrajectoryColor"];
-		mTrajectoryColor = {
-			colorJson.value("x", mTrajectoryColor.x),
-			colorJson.value("y", mTrajectoryColor.y),
-			colorJson.value("z", mTrajectoryColor.z) };
-	}
-}
-
-nlohmann::json BottleItem::SaveComponent()
-{
-	nlohmann::json compJson = ItemComponent::SaveComponent();
-	compJson["Type"] = componentName;
-	compJson["ThrowForce"] = mThrowForce;
-	compJson["ThrowAngle"] = mThrowAngle;
-	compJson["Gravity"] = mGravity;
-	compJson["MaximumFlightTime"] = mMaximumFlightTime;
-	compJson["DrawTrajectory"] = mDrawTrajectory;
-	compJson["TrajectoryDuration"] = mTrajectoryDuration;
-	compJson["TrajectoryStepTime"] = mTrajectoryStepTime;
-	compJson["TrajectoryColor"] = {
-		{ "x", mTrajectoryColor.x },
-		{ "y", mTrajectoryColor.y },
-		{ "z", mTrajectoryColor.z } };
-	return compJson;
 }

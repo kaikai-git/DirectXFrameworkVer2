@@ -31,15 +31,25 @@ class WindowManager
 private:
     static bool isOnec;// = false;
      static std::vector<WindowManager*> sWindows;   //現在作成されているすべてのWindowManagerを記録する共有リスト
-     HINSTANCE m_hInst;   // インスタンスハンドル
-     HWND m_hWnd;         // ウィンドウハンドル
+     HINSTANCE m_hInst = nullptr;   // インスタンスハンドル
+     HWND m_hWnd = nullptr;         // ウィンドウハンドル
      Renderer renderer;
      WindowDesc windowDesc;
+     RECT mWindowedRect{};
+     DWORD mWindowedStyle = 0;
+     bool mFullscreen = false;
+     bool mRendererReady = false;
 
      CameraComponent* mTargetCamera = nullptr;
 public:
     bool MakeWindow(WindowDesc windowDesc);
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    /**
+     * @brief 現在のモニターに合わせて枠なし表示を切り替え、元のウィンドウ配置を保持する
+     * @param fullscreen 枠なしフルスクリーンにする場合はtrue
+     */
+    void SetFullscreen(bool fullscreen);
+    bool IsFullscreen() const { return mFullscreen; }
     void Draw();
 
     void UninitWindow();

@@ -8,7 +8,6 @@
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyHearing";
 	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
@@ -17,12 +16,11 @@ EnemyHearing::~EnemyHearing()
 	SoundEventSystem::GetInstance().RemoveObserver(this);
 }
 
-void EnemyHearing::Start()
+void EnemyHearing::StartRuntime()
 {
-	mTransform = mOwner->GetComponent<Transform>();
 }
 
-void EnemyHearing::Update(float deltaTime)
+void EnemyHearing::UpdateRuntime(float deltaTime)
 {
 
 }
@@ -62,21 +60,4 @@ bool EnemyHearing::ConsumeLastHeardPosition(
 
 	return true;
 
-}
-
-void EnemyHearing::DebugComponent()
-{
-
-}
-
-void EnemyHearing::LoadComponent(const nlohmann::json& compJson)
-{
-}
-
-nlohmann::json EnemyHearing::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-
-	return compJson;
 }

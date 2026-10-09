@@ -13,18 +13,26 @@ class Transform;
  */
 class SceneCameraController : public Component
 {
+	DECLARE_COMPONENT(SceneCameraController)
+
 public:
     SceneCameraController(GameObject* owner, const int& updateOrder = 0);
 
-    void Start() override;
-    void Update(float deltaTime) override;
+    void StartRuntime() override;
+    void UpdateRuntime(float deltaTime) override;
+    void StartEditor() override;
+    void UpdateEditor(float deltaTime) override;
     void DebugComponent() override;
-    nlohmann::json SaveComponent() override;
-    void LoadComponent(const nlohmann::json& compJson) override;
     void SetAcceptInput(bool acceptInput);
 
 private:
-    Transform* mTransform = nullptr;
+	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
+	void InitializeView();
+	/**
+	 * @brief SceneViewの入力をカメラの移動と回転へ反映する
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateViewInput(float deltaTime);
 
     float mYaw = 0.0f;
     float mPitch = 0.0f;

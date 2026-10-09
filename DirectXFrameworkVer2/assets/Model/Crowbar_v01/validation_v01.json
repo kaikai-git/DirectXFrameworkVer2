@@ -1,0 +1,28 @@
+{
+  "crowbar_v01_COL.fbx": {
+    "vertices": 96,
+    "triangles": 48,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [],
+    "dimensions": [
+      0.156039,
+      0.613818,
+      0.04
+    ],
+    "uv_normals_textures": "COL"
+  },
+  "crowbar_v01_GEO.fbx": {
+    "vertices": 756,
+    "triangles": 252,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [
+      "crowbar_albedo_v01.png"
+    ],
+    "dimensions": [
+      0.117248,
+      0.633483,
+      0.046
+    ],
+    "uv_normals_textures": "PASS"
+  }
+}

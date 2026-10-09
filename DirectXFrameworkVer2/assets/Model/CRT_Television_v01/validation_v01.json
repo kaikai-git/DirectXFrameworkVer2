@@ -1,0 +1,18 @@
+{
+  "crt_television_v01_COL.fbx": {
+    "assimp_vertices": 24,
+    "assimp_triangles": 12,
+    "mesh_count": 1,
+    "diffuse_images": [],
+    "status": "PASS"
+  },
+  "crt_television_v01_GEO.fbx": {
+    "assimp_vertices": 864,
+    "assimp_triangles": 288,
+    "mesh_count": 2,
+    "diffuse_images": [
+      "crt_television_albedo_v01.png"
+    ],
+    "status": "PASS"
+  }
+}

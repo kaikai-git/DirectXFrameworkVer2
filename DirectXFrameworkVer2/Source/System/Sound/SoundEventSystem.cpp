@@ -97,7 +97,8 @@ void SoundEventSystem::Update(float deltaTime)
 
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		if (GameObject* player = scene->FindGameObject("Player"))
+		//タイトル画面にはプレイヤーがいないため、未検出でも警告せず通常の音量で再生する。
+		if (GameObject* player = scene->FindGameObjectWithTag(Tag::PLAYER))
 		{
 			listenerTransform = player->GetComponent<Transform>();
 		}
@@ -107,31 +108,34 @@ void SoundEventSystem::Update(float deltaTime)
 	{
 		if (soundEvent.seLabel != SE_LABEL::MAX)
 		{
-			float volumeMultiplier = std::clamp(
-				soundEvent.volumeMultiplier, 0.0f, 1.0f);
+			float volumeMultiplier = std::clamp(soundEvent.volumeMultiplier, 0.0f, 1.0f);
 
 			if (listenerTransform && soundEvent.affectsGameplay)
 			{
-				volumeMultiplier = CalculateAttenuatedVolume(
-					soundEvent,
-					listenerTransform->GetWorldPosition());
+				volumeMultiplier = CalculateAttenuatedVolume(soundEvent,listenerTransform->GetWorldPosition());
 			}
 
-			if (volumeMultiplier > 0.0001f)
-			{
-				SoundManager::GetInstance().PlaySE(
-					soundEvent.seLabel,
-					volumeMultiplier);
-			}
+			// 距離減衰後の音量をそのまま渡し、再生Voiceの生成や管理はSoundManagerに委ねる。
+			SoundManager::GetInstance().PlaySE(
+				soundEvent.seLabel,
+				volumeMultiplier,
+				soundEvent.source);
 		}
 	}
 	mSoundVisualizer.Update(deltaTime);
-	SoundManager::GetInstance().Update();
+	SoundManager::GetInstance().Update(deltaTime);
 
 	
 	mSoundEvents.clear();
 }
 
+
+/** @brief 旧Sceneの発生元を含む予約音と表示だけを消し、永続Observerの登録は維持する */
+void SoundEventSystem::Clear()
+{
+	mSoundEvents.clear();
+	mSoundVisualizer.Clear();
+}
 
 //距離減衰を行うクラス。別のクラスにあとから映す
 float SoundEventSystem::CalculateAttenuatedVolume(

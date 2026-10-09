@@ -1,0 +1,95 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crowbar_v01_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "crowbar_v01_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.6000000238418579,
+                        "y": 0.800000011920929,
+                        "z": 10.899999618530273
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -0.03948557376861572,
+                        "y": 0.31636208295822144,
+                        "z": 8.940696716308594e-08
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.11724798381328583,
+                        "y": 0.6334831714630127,
+                        "z": 0.04600000008940697
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "釘抜きやこじ開けに使う工具。",
+                    "DisplayName": "Crowbar",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.800000011920929,
+                        "y": -0.550000011920929,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 2.0,
+                        "y": 2.0,
+                        "z": 2.0
+                    },
+                    "ItemId": "crowbar",
+                    "ItemType": 1,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "CrowbarPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247"
+        }
+    ]
+}

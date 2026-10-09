@@ -1,0 +1,4106 @@
+{
+  "metres_per_pixel": 0.036307692307692305,
+  "wall_thickness_m": 0.25488,
+  "wall_height_m": 3.0,
+  "source_image": "../Mansion_Horror_v03/reference_v03.png",
+  "blender_axes": "X east, Y north, Z up; front door origin",
+  "obj_axes": "RH Y-up: (Blender X, Blender Z, -Blender Y)",
+  "engine_axes": "After existing Assimp ConvertToLeftHanded: X east, Y up, Z north",
+  "rooms": {
+    "EntranceHall": [
+      [
+        530,
+        715
+      ],
+      [
+        925,
+        715
+      ],
+      [
+        925,
+        920
+      ],
+      [
+        530,
+        920
+      ]
+    ],
+    "LongHall": [
+      [
+        475,
+        615
+      ],
+      [
+        750,
+        615
+      ],
+      [
+        750,
+        555
+      ],
+      [
+        1080,
+        555
+      ],
+      [
+        1080,
+        575
+      ],
+      [
+        1170,
+        575
+      ],
+      [
+        1170,
+        715
+      ],
+      [
+        475,
+        715
+      ]
+    ],
+    "Living": [
+      [
+        55,
+        478
+      ],
+      [
+        475,
+        478
+      ],
+      [
+        475,
+        745
+      ],
+      [
+        235,
+        745
+      ],
+      [
+        235,
+        715
+      ],
+      [
+        55,
+        715
+      ]
+    ],
+    "Study": [
+      [
+        145,
+        312
+      ],
+      [
+        310,
+        312
+      ],
+      [
+        310,
+        270
+      ],
+      [
+        385,
+        270
+      ],
+      [
+        385,
+        340
+      ],
+      [
+        420,
+        340
+      ],
+      [
+        420,
+        478
+      ],
+      [
+        145,
+        478
+      ]
+    ],
+    "WestPassage": [
+      [
+        420,
+        270
+      ],
+      [
+        475,
+        270
+      ],
+      [
+        475,
+        478
+      ],
+      [
+        420,
+        478
+      ]
+    ],
+    "Dining": [
+      [
+        475,
+        335
+      ],
+      [
+        750,
+        335
+      ],
+      [
+        750,
+        615
+      ],
+      [
+        475,
+        615
+      ]
+    ],
+    "Kitchen": [
+      [
+        750,
+        335
+      ],
+      [
+        1080,
+        335
+      ],
+      [
+        1080,
+        555
+      ],
+      [
+        750,
+        555
+      ]
+    ],
+    "NorthHall": [
+      [
+        475,
+        270
+      ],
+      [
+        1145,
+        270
+      ],
+      [
+        1145,
+        335
+      ],
+      [
+        475,
+        335
+      ]
+    ],
+    "Bedroom": [
+      [
+        270,
+        175
+      ],
+      [
+        365,
+        175
+      ],
+      [
+        365,
+        60
+      ],
+      [
+        575,
+        60
+      ],
+      [
+        575,
+        105
+      ],
+      [
+        640,
+        105
+      ],
+      [
+        640,
+        170
+      ],
+      [
+        550,
+        170
+      ],
+      [
+        550,
+        270
+      ],
+      [
+        270,
+        270
+      ]
+    ],
+    "BedroomCloset": [
+      [
+        550,
+        170
+      ],
+      [
+        640,
+        170
+      ],
+      [
+        640,
+        270
+      ],
+      [
+        550,
+        270
+      ]
+    ],
+    "Bathroom": [
+      [
+        640,
+        95
+      ],
+      [
+        825,
+        95
+      ],
+      [
+        825,
+        270
+      ],
+      [
+        640,
+        270
+      ]
+    ],
+    "Laundry": [
+      [
+        825,
+        95
+      ],
+      [
+        965,
+        95
+      ],
+      [
+        965,
+        115
+      ],
+      [
+        1005,
+        115
+      ],
+      [
+        1005,
+        65
+      ],
+      [
+        1040,
+        65
+      ],
+      [
+        1040,
+        115
+      ],
+      [
+        1050,
+        115
+      ],
+      [
+        1050,
+        270
+      ],
+      [
+        825,
+        270
+      ]
+    ],
+    "BackEntrance": [
+      [
+        1050,
+        115
+      ],
+      [
+        1195,
+        115
+      ],
+      [
+        1195,
+        225
+      ],
+      [
+        1145,
+        225
+      ],
+      [
+        1145,
+        270
+      ],
+      [
+        1050,
+        270
+      ]
+    ],
+    "Storage": [
+      [
+        1145,
+        225
+      ],
+      [
+        1380,
+        225
+      ],
+      [
+        1380,
+        375
+      ],
+      [
+        1145,
+        375
+      ]
+    ],
+    "EastPassage": [
+      [
+        1080,
+        335
+      ],
+      [
+        1145,
+        335
+      ],
+      [
+        1145,
+        525
+      ],
+      [
+        1170,
+        525
+      ],
+      [
+        1170,
+        575
+      ],
+      [
+        1080,
+        575
+      ]
+    ],
+    "BreakerRoom": [
+      [
+        1145,
+        375
+      ],
+      [
+        1310,
+        375
+      ],
+      [
+        1310,
+        525
+      ],
+      [
+        1145,
+        525
+      ]
+    ],
+    "Toilet": [
+      [
+        1170,
+        525
+      ],
+      [
+        1305,
+        525
+      ],
+      [
+        1305,
+        715
+      ],
+      [
+        1170,
+        715
+      ]
+    ],
+    "ToiletCloset": [
+      [
+        1305,
+        525
+      ],
+      [
+        1380,
+        525
+      ],
+      [
+        1380,
+        715
+      ],
+      [
+        1305,
+        715
+      ]
+    ]
+  },
+  "doors": [
+    {
+      "name": "GIMMICK_Door_Front_v05",
+      "room_a": "Exterior",
+      "room_b": "EntranceHall",
+      "clear_width_m": 1.8461538461538463,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        0.0,
+        0.0,
+        0
+      ],
+      "hinge_blender": [
+        -0.9230769276618958,
+        0.0,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_Front_v05.obj",
+      "hinge_engine": [
+        -0.9230769276618958,
+        0.0,
+        0.0
+      ],
+      "source_name_001": "GIMMICK_Door_Front",
+      "collider": "COL_Door_Front_v05",
+      "collider_asset": "doors/COL_Door_Front_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_LivingHall_v05",
+      "room_a": "Living",
+      "room_b": "LongHall",
+      "clear_width_m": 1.6615384615384614,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -8.532307692307691,
+        10.166153846153845,
+        0
+      ],
+      "hinge_blender": [
+        -8.532307624816895,
+        10.996922492980957,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_LivingHall_v05.obj",
+      "hinge_engine": [
+        -8.532307624816895,
+        0.0,
+        10.996922492980957
+      ],
+      "source_name_001": "GIMMICK_Door_LivingHall",
+      "collider": "COL_Door_LivingHall_v05",
+      "collider_asset": "doors/COL_Door_LivingHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_StudyWest_v05",
+      "room_a": "Study",
+      "room_b": "WestPassage",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -10.52923076923077,
+        17.427692307692308,
+        0
+      ],
+      "hinge_blender": [
+        -10.529231071472168,
+        18.1046142578125,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_StudyWest_v05.obj",
+      "hinge_engine": [
+        -10.529231071472168,
+        0.0,
+        18.1046142578125
+      ],
+      "source_name_001": "GIMMICK_Door_StudyWest",
+      "collider": "COL_Door_StudyWest_v05",
+      "collider_asset": "doors/COL_Door_StudyWest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_StudyBedroom_v05",
+      "room_a": "Study",
+      "room_b": "Bedroom",
+      "clear_width_m": 1.2923076923076922,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -13.252307692307692,
+        23.599999999999998,
+        0
+      ],
+      "hinge_blender": [
+        -13.898462295532227,
+        23.600000381469727,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_StudyBedroom_v05.obj",
+      "hinge_engine": [
+        -13.898462295532227,
+        0.0,
+        23.600000381469727
+      ],
+      "source_name_001": "GIMMICK_Door_StudyBedroom",
+      "collider": "COL_Door_StudyBedroom_v05",
+      "collider_asset": "doors/COL_Door_StudyBedroom_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_DiningSouth_v05",
+      "room_a": "Dining",
+      "room_b": "LongHall",
+      "clear_width_m": 1.5999999999999999,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -1.2707692307692307,
+        11.073846153846151,
+        0
+      ],
+      "hinge_blender": [
+        -2.0707693099975586,
+        11.073845863342285,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_DiningSouth_v05.obj",
+      "hinge_engine": [
+        -2.0707693099975586,
+        0.0,
+        11.073845863342285
+      ],
+      "source_name_001": "GIMMICK_Door_DiningSouth",
+      "collider": "COL_Door_DiningSouth_v05",
+      "collider_asset": "doors/COL_Door_DiningSouth_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_DiningNorthWest_v05",
+      "room_a": "Dining",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.4153846153846155,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -6.172307692307691,
+        21.24,
+        0
+      ],
+      "hinge_blender": [
+        -6.880000114440918,
+        21.239999771118164,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_DiningNorthWest_v05.obj",
+      "hinge_engine": [
+        -6.880000114440918,
+        0.0,
+        21.239999771118164
+      ],
+      "source_name_001": "GIMMICK_Door_DiningNorthWest",
+      "collider": "COL_Door_DiningNorthWest_v05",
+      "collider_asset": "doors/COL_Door_DiningNorthWest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_DiningNorthEast_v05",
+      "room_a": "Dining",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.4153846153846155,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -0.726153846153846,
+        21.24,
+        0
+      ],
+      "hinge_blender": [
+        -1.4338462352752686,
+        21.239999771118164,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_DiningNorthEast_v05.obj",
+      "hinge_engine": [
+        -1.4338462352752686,
+        0.0,
+        21.239999771118164
+      ],
+      "source_name_001": "GIMMICK_Door_DiningNorthEast",
+      "collider": "COL_Door_DiningNorthEast_v05",
+      "collider_asset": "doors/COL_Door_DiningNorthEast_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_KitchenNorth_v05",
+      "room_a": "Kitchen",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.4153846153846155,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        3.0861538461538456,
+        21.24,
+        0
+      ],
+      "hinge_blender": [
+        2.3784613609313965,
+        21.239999771118164,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_KitchenNorth_v05.obj",
+      "hinge_engine": [
+        2.3784613609313965,
+        0.0,
+        21.239999771118164
+      ],
+      "source_name_001": "GIMMICK_Door_KitchenNorth",
+      "collider": "COL_Door_KitchenNorth_v05",
+      "collider_asset": "doors/COL_Door_KitchenNorth_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_KitchenEast_v05",
+      "room_a": "Kitchen",
+      "room_b": "EastPassage",
+      "clear_width_m": 1.4153846153846155,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        13.433846153846154,
+        19.96923076923077,
+        0
+      ],
+      "hinge_blender": [
+        13.433847427368164,
+        20.676923751831055,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_KitchenEast_v05.obj",
+      "hinge_engine": [
+        13.433847427368164,
+        0.0,
+        20.676923751831055
+      ],
+      "source_name_001": "GIMMICK_Door_KitchenEast",
+      "collider": "COL_Door_KitchenEast_v05",
+      "collider_asset": "doors/COL_Door_KitchenEast_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_ServiceHall_v05",
+      "room_a": "EastPassage",
+      "room_b": "LongHall",
+      "clear_width_m": 1.476923076923077,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        15.067692307692306,
+        12.526153846153845,
+        0
+      ],
+      "hinge_blender": [
+        14.329231262207031,
+        12.526153564453125,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_ServiceHall_v05.obj",
+      "hinge_engine": [
+        14.329231262207031,
+        0.0,
+        12.526153564453125
+      ],
+      "source_name_001": "GIMMICK_Door_ServiceHall",
+      "collider": "COL_Door_ServiceHall_v05",
+      "collider_asset": "doors/COL_Door_ServiceHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_StorageWest_v05",
+      "room_a": "Storage",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.476923076923077,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        15.793846153846152,
+        22.25661538461538,
+        0
+      ],
+      "hinge_blender": [
+        15.793846130371094,
+        22.99507713317871,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_StorageWest_v05.obj",
+      "hinge_engine": [
+        15.793846130371094,
+        0.0,
+        22.99507713317871
+      ],
+      "source_name_001": "GIMMICK_Door_StorageWest",
+      "collider": "COL_Door_StorageWest_v05",
+      "collider_asset": "doors/COL_Door_StorageWest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_BreakerWest_v05",
+      "room_a": "BreakerRoom",
+      "room_b": "EastPassage",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        15.793846153846152,
+        16.628923076923073,
+        0
+      ],
+      "hinge_blender": [
+        15.793846130371094,
+        17.30584716796875,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_BreakerWest_v05.obj",
+      "hinge_engine": [
+        15.793846130371094,
+        0.0,
+        17.30584716796875
+      ],
+      "source_name_001": "GIMMICK_Door_BreakerWest",
+      "collider": "COL_Door_BreakerWest_v05",
+      "collider_asset": "doors/COL_Door_BreakerWest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_ToiletWest_v05",
+      "room_a": "Toilet",
+      "room_b": "LongHall",
+      "clear_width_m": 1.4153846153846155,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        16.701538461538462,
+        11.436923076923076,
+        0
+      ],
+      "hinge_blender": [
+        16.7015380859375,
+        12.14461612701416,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_ToiletWest_v05.obj",
+      "hinge_engine": [
+        16.7015380859375,
+        0.0,
+        12.14461612701416
+      ],
+      "source_name_001": "GIMMICK_Door_ToiletWest",
+      "collider": "COL_Door_ToiletWest_v05",
+      "collider_asset": "doors/COL_Door_ToiletWest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_ToiletCloset_v05",
+      "room_a": "Toilet",
+      "room_b": "ToiletCloset",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        21.60307692307692,
+        11.18276923076923,
+        0
+      ],
+      "hinge_blender": [
+        21.603078842163086,
+        11.859691619873047,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_ToiletCloset_v05.obj",
+      "hinge_engine": [
+        21.603078842163086,
+        0.0,
+        11.859691619873047
+      ],
+      "source_name_001": "GIMMICK_Door_ToiletCloset",
+      "collider": "COL_Door_ToiletCloset_v05",
+      "collider_asset": "doors/COL_Door_ToiletCloset_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_BedroomHall_v05",
+      "room_a": "Bedroom",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -6.680615384615384,
+        23.599999999999998,
+        0
+      ],
+      "hinge_blender": [
+        -7.357538223266602,
+        23.600000381469727,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_BedroomHall_v05.obj",
+      "hinge_engine": [
+        -7.357538223266602,
+        0.0,
+        23.600000381469727
+      ],
+      "source_name_001": "GIMMICK_Door_BedroomHall",
+      "collider": "COL_Door_BedroomHall_v05",
+      "collider_asset": "doors/COL_Door_BedroomHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_BedroomCloset_v05",
+      "room_a": "Bedroom",
+      "room_b": "BedroomCloset",
+      "clear_width_m": 1.2923076923076922,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        -5.809230769230768,
+        25.596923076923073,
+        0
+      ],
+      "hinge_blender": [
+        -5.809230804443359,
+        26.243078231811523,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_BedroomCloset_v05.obj",
+      "hinge_engine": [
+        -5.809230804443359,
+        0.0,
+        26.243078231811523
+      ],
+      "source_name_001": "GIMMICK_Door_BedroomCloset",
+      "collider": "COL_Door_BedroomCloset_v05",
+      "collider_asset": "doors/COL_Door_BedroomCloset_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_BathroomHall_v05",
+      "room_a": "Bathroom",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        2.6504615384615384,
+        23.599999999999998,
+        0
+      ],
+      "hinge_blender": [
+        1.9735383987426758,
+        23.600000381469727,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_BathroomHall_v05.obj",
+      "hinge_engine": [
+        1.9735383987426758,
+        0.0,
+        23.600000381469727
+      ],
+      "source_name_001": "GIMMICK_Door_BathroomHall",
+      "collider": "COL_Door_BathroomHall_v05",
+      "collider_asset": "doors/COL_Door_BathroomHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_LaundryHall_v05",
+      "room_a": "Laundry",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.3538461538461537,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        5.809230769230768,
+        23.599999999999998,
+        0
+      ],
+      "hinge_blender": [
+        5.132307529449463,
+        23.600000381469727,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_Door_LaundryHall_v05.obj",
+      "hinge_engine": [
+        5.132307529449463,
+        0.0,
+        23.600000381469727
+      ],
+      "source_name_001": "GIMMICK_Door_LaundryHall",
+      "collider": "COL_Door_LaundryHall_v05",
+      "collider_asset": "doors/COL_Door_LaundryHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_LaundryBack_v05",
+      "room_a": "Laundry",
+      "room_b": "BackEntrance",
+      "clear_width_m": 1.2923076923076922,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        12.344615384615382,
+        24.689230769230765,
+        0
+      ],
+      "hinge_blender": [
+        12.34461498260498,
+        25.335384368896484,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_LaundryBack_v05.obj",
+      "hinge_engine": [
+        12.34461498260498,
+        0.0,
+        25.335384368896484
+      ],
+      "source_name_001": "GIMMICK_Door_LaundryBack",
+      "collider": "COL_Door_LaundryBack_v05",
+      "collider_asset": "doors/COL_Door_LaundryBack_v05.obj"
+    },
+    {
+      "name": "GIMMICK_Door_Rear_v05",
+      "room_a": "BackEntrance",
+      "room_b": "Exterior",
+      "clear_width_m": 1.476923076923077,
+      "clear_height_m": 2.3,
+      "center_blender": [
+        17.60923076923077,
+        27.121846153846153,
+        0
+      ],
+      "hinge_blender": [
+        17.609230041503906,
+        27.860305786132812,
+        0.0
+      ],
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_Door_Rear_v05.obj",
+      "hinge_engine": [
+        17.609230041503906,
+        0.0,
+        27.860305786132812
+      ],
+      "source_name_001": "GIMMICK_Door_Rear",
+      "collider": "COL_Door_Rear_v05",
+      "collider_asset": "doors/COL_Door_Rear_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_MasterHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "MasterBedroom",
+      "center_blender": [
+        -10.03,
+        10.974,
+        3.96
+      ],
+      "hinge_blender": [
+        -10.029999732971191,
+        10.27400016784668,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        -10.029999732971191,
+        3.9600000381469727,
+        10.27400016784668
+      ],
+      "clear_width_m": 1.4,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_F2Door_MasterHall_v05.obj",
+      "collider": "COL_F2Door_MasterHall_v05",
+      "collider_asset": "doors/COL_F2Door_MasterHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_Closet_v05",
+      "room_a": "MasterBedroom",
+      "room_b": "WalkInCloset",
+      "center_blender": [
+        -11.504999999999999,
+        17.227999999999998,
+        3.96
+      ],
+      "hinge_blender": [
+        -12.130000114440918,
+        17.22800064086914,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        -12.130000114440918,
+        3.9600000381469727,
+        17.22800064086914
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_F2Door_Closet_v05.obj",
+      "collider": "COL_F2Door_Closet_v05",
+      "collider_asset": "doors/COL_F2Door_Closet_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_ClosetGuest_v05",
+      "room_a": "WalkInCloset",
+      "room_b": "GuestRoom",
+      "center_blender": [
+        -10.03,
+        18.467,
+        3.96
+      ],
+      "hinge_blender": [
+        -10.029999732971191,
+        17.841999053955078,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        -10.029999732971191,
+        3.9600000381469727,
+        17.841999053955078
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_F2Door_ClosetGuest_v05.obj",
+      "collider": "COL_F2Door_ClosetGuest_v05",
+      "collider_asset": "doors/COL_F2Door_ClosetGuest_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_GuestHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "GuestRoom",
+      "center_blender": [
+        -6.254,
+        12.508,
+        3.96
+      ],
+      "hinge_blender": [
+        -6.953999996185303,
+        12.508000373840332,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        -6.953999996185303,
+        3.9600000381469727,
+        12.508000373840332
+      ],
+      "clear_width_m": 1.4,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_F2Door_GuestHall_v05.obj",
+      "collider": "COL_F2Door_GuestHall_v05",
+      "collider_asset": "doors/COL_F2Door_GuestHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_GuestChild_v05",
+      "room_a": "GuestRoom",
+      "room_b": "ChildRoom",
+      "center_blender": [
+        -1.534,
+        16.048,
+        3.96
+      ],
+      "hinge_blender": [
+        -1.534000039100647,
+        15.42300033569336,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        -1.534000039100647,
+        3.9600000381469727,
+        15.42300033569336
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_F2Door_GuestChild_v05.obj",
+      "collider": "COL_F2Door_GuestChild_v05",
+      "collider_asset": "doors/COL_F2Door_GuestChild_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_ChildHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "ChildRoom",
+      "center_blender": [
+        2.36,
+        12.508,
+        3.96
+      ],
+      "hinge_blender": [
+        1.6599998474121094,
+        12.508000373840332,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        1.6599998474121094,
+        3.9600000381469727,
+        12.508000373840332
+      ],
+      "clear_width_m": 1.4,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_F2Door_ChildHall_v05.obj",
+      "collider": "COL_F2Door_ChildHall_v05",
+      "collider_asset": "doors/COL_F2Door_ChildHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_StoreHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "Storage2F",
+      "center_blender": [
+        10.03,
+        12.508,
+        3.96
+      ],
+      "hinge_blender": [
+        9.329999923706055,
+        12.508000373840332,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        9.329999923706055,
+        3.9600000381469727,
+        12.508000373840332
+      ],
+      "clear_width_m": 1.4,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_F2Door_StoreHall_v05.obj",
+      "collider": "COL_F2Door_StoreHall_v05",
+      "collider_asset": "doors/COL_F2Door_StoreHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_StoreAttic_v05",
+      "room_a": "Storage2F",
+      "room_b": "AtticAccess",
+      "center_blender": [
+        12.979999999999999,
+        14.16,
+        3.96
+      ],
+      "hinge_blender": [
+        12.979999542236328,
+        13.53499984741211,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        12.979999542236328,
+        3.9600000381469727,
+        13.53499984741211
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_F2Door_StoreAttic_v05.obj",
+      "collider": "COL_F2Door_StoreAttic_v05",
+      "collider_asset": "doors/COL_F2Door_StoreAttic_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_AtticHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "AtticAccess",
+      "center_blender": [
+        15.104,
+        12.508,
+        3.96
+      ],
+      "hinge_blender": [
+        14.479000091552734,
+        12.508000373840332,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        14.479000091552734,
+        3.9600000381469727,
+        12.508000373840332
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "H",
+      "asset": "doors/GIMMICK_F2Door_AtticHall_v05.obj",
+      "collider": "COL_F2Door_AtticHall_v05",
+      "collider_asset": "doors/COL_F2Door_AtticHall_v05.obj"
+    },
+    {
+      "name": "GIMMICK_F2Door_ToiletHall_v05",
+      "room_a": "Hall2F",
+      "room_b": "Toilet2F",
+      "center_blender": [
+        17.227999999999998,
+        10.974,
+        3.96
+      ],
+      "hinge_blender": [
+        17.22800064086914,
+        10.348999977111816,
+        3.9600000381469727
+      ],
+      "hinge_engine": [
+        17.22800064086914,
+        3.9600000381469727,
+        10.348999977111816
+      ],
+      "clear_width_m": 1.25,
+      "clear_height_m": 2.3,
+      "default_state": "open",
+      "axis": "V",
+      "asset": "doors/GIMMICK_F2Door_ToiletHall_v05.obj",
+      "collider": "COL_F2Door_ToiletHall_v05",
+      "collider_asset": "doors/COL_F2Door_ToiletHall_v05.obj"
+    }
+  ],
+  "hiding_places": [
+    {
+      "name": "HIDE_Living_Fireplace_v05",
+      "type": "behind_fireplace",
+      "position_blender": [
+        -22.91015391540527,
+        13.94215436553955,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        -20.259692307692305,
+        13.579076923076922,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_Study_Bookcase_v05",
+      "type": "behind_bookcase",
+      "position_blender": [
+        -18.771077407836913,
+        17.46399954986572,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        -17.60923076923077,
+        17.572923076923075,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_Kitchen_Cupboard_v05",
+      "type": "cupboard",
+      "position_blender": [
+        11.400615211486816,
+        14.123691719055175,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        9.62153846153846,
+        14.16,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_Bedroom_Closet_v05",
+      "type": "walk_in_closet",
+      "position_blender": [
+        -4.175384450912475,
+        25.08861566162109,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        -4.937846153846154,
+        24.979692307692307,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_Storage_Locker_v05",
+      "type": "locker",
+      "position_blender": [
+        23.30953825378418,
+        22.14769216918945,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        21.784615384615382,
+        22.72861538461538,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_Toilet_Closet_v05",
+      "type": "walk_in_closet",
+      "position_blender": [
+        23.091691268920897,
+        9.439999774932861,
+        0.05000000074505806
+      ],
+      "approach_blender": [
+        22.438153846153845,
+        10.057230769230769,
+        0
+      ]
+    },
+    {
+      "name": "HIDE_F2_MasterCloset_v05",
+      "type": "hide_interaction_marker",
+      "position_blender": [
+        -11.209999999999999,
+        18.408000450134278,
+        3.9600000381469727
+      ],
+      "approach_blender": [
+        -11.209999999999999,
+        18.407999999999998,
+        3.96
+      ]
+    },
+    {
+      "name": "HIDE_F2_StorageShelf_v05",
+      "type": "hide_interaction_marker",
+      "position_blender": [
+        9.67599977493286,
+        16.16599977493286,
+        3.9600000381469727
+      ],
+      "approach_blender": [
+        9.675999999999998,
+        16.165999999999997,
+        3.96
+      ]
+    },
+    {
+      "name": "HIDE_F2_GuestBed_v05",
+      "type": "hide_interaction_marker",
+      "position_blender": [
+        -5.074000225067138,
+        16.28400022506714,
+        3.9600000381469727
+      ],
+      "approach_blender": [
+        -5.074,
+        16.284,
+        3.96
+      ]
+    }
+  ],
+  "triangles": {
+    "mansion_render_v05.obj": 36048,
+    "mansion_static_v05.obj": 35688,
+    "mansion_interior_v05.obj": 22990,
+    "mansion_exterior_v05.obj": 13058,
+    "mansion_collision_v05.obj": 19152,
+    "nav_input_v05.obj": 19152
+  },
+  "recast_recommended": {
+    "standing": {
+      "radius": 0.35,
+      "height": 1.8,
+      "cell_size": 0.1,
+      "cell_height": 0.05
+    },
+    "crouching": {
+      "radius": 0.28,
+      "height": 0.95,
+      "cell_size": 0.05,
+      "cell_height": 0.05
+    }
+  },
+  "limitations": [
+    "Door/posture/ladder interaction requires engine logic.",
+    "Exterior roof replaces roofless v03 presentation.",
+    "All-in-one render already contains ceilings and roof; do not overlay separate interior/exterior or older revisions."
+  ],
+  "open_passages": [
+    {
+      "name": "EntryHall",
+      "room_a": "EntranceHall",
+      "room_b": "LongHall",
+      "clear_width_m": 2.3236923076923075,
+      "clear_height_m": 2.3
+    },
+    {
+      "name": "LivingWest",
+      "room_a": "Living",
+      "room_b": "WestPassage",
+      "clear_width_m": 1.5612307692307692,
+      "clear_height_m": 2.3
+    },
+    {
+      "name": "WestNorth",
+      "room_a": "WestPassage",
+      "room_b": "NorthHall",
+      "clear_width_m": 1.7427692307692308,
+      "clear_height_m": 2.3
+    },
+    {
+      "name": "BackNorth",
+      "room_a": "NorthHall",
+      "room_b": "BackEntrance",
+      "clear_width_m": 2.614153846153846,
+      "clear_height_m": 2.3
+    }
+  ],
+  "revision": "v05",
+  "source_revision": "v04",
+  "added_objects": 731,
+  "collision_pairs": "collider_pairs_v05.json",
+  "object_history": "object_history_v05.json",
+  "texture_style": "Packed diffuse PNGs; 10 new room-specific 256px material families, aged source wood/paper/fabric retained.",
+  "ceilings": "Optional separate mesh, disabled in plan views; enable for interiors",
+  "horizontal_layout_scale": 1.416,
+  "rooms_world_1F": {
+    "EntranceHall": [
+      [
+        -6.535384615384614,
+        7.443076923076922
+      ],
+      [
+        7.806153846153845,
+        7.443076923076922
+      ],
+      [
+        7.806153846153845,
+        0.0
+      ],
+      [
+        -6.535384615384614,
+        0.0
+      ]
+    ],
+    "LongHall": [
+      [
+        -8.532307692307691,
+        11.073846153846151
+      ],
+      [
+        1.452307692307692,
+        11.073846153846151
+      ],
+      [
+        1.452307692307692,
+        13.252307692307692
+      ],
+      [
+        13.433846153846154,
+        13.252307692307692
+      ],
+      [
+        13.433846153846154,
+        12.526153846153845
+      ],
+      [
+        16.701538461538462,
+        12.526153846153845
+      ],
+      [
+        16.701538461538462,
+        7.443076923076922
+      ],
+      [
+        -8.532307692307691,
+        7.443076923076922
+      ]
+    ],
+    "Living": [
+      [
+        -23.78153846153846,
+        16.048
+      ],
+      [
+        -8.532307692307691,
+        16.048
+      ],
+      [
+        -8.532307692307691,
+        6.353846153846153
+      ],
+      [
+        -17.24615384615384,
+        6.353846153846153
+      ],
+      [
+        -17.24615384615384,
+        7.443076923076922
+      ],
+      [
+        -23.78153846153846,
+        7.443076923076922
+      ]
+    ],
+    "Study": [
+      [
+        -20.513846153846153,
+        22.075076923076917
+      ],
+      [
+        -14.523076923076923,
+        22.075076923076917
+      ],
+      [
+        -14.523076923076923,
+        23.599999999999998
+      ],
+      [
+        -11.799999999999999,
+        23.599999999999998
+      ],
+      [
+        -11.799999999999999,
+        21.05846153846154
+      ],
+      [
+        -10.52923076923077,
+        21.05846153846154
+      ],
+      [
+        -10.52923076923077,
+        16.048
+      ],
+      [
+        -20.513846153846153,
+        16.048
+      ]
+    ],
+    "WestPassage": [
+      [
+        -10.52923076923077,
+        23.599999999999998
+      ],
+      [
+        -8.532307692307691,
+        23.599999999999998
+      ],
+      [
+        -8.532307692307691,
+        16.048
+      ],
+      [
+        -10.52923076923077,
+        16.048
+      ]
+    ],
+    "Dining": [
+      [
+        -8.532307692307691,
+        21.24
+      ],
+      [
+        1.452307692307692,
+        21.24
+      ],
+      [
+        1.452307692307692,
+        11.073846153846151
+      ],
+      [
+        -8.532307692307691,
+        11.073846153846151
+      ]
+    ],
+    "Kitchen": [
+      [
+        1.452307692307692,
+        21.24
+      ],
+      [
+        13.433846153846154,
+        21.24
+      ],
+      [
+        13.433846153846154,
+        13.252307692307692
+      ],
+      [
+        1.452307692307692,
+        13.252307692307692
+      ]
+    ],
+    "NorthHall": [
+      [
+        -8.532307692307691,
+        23.599999999999998
+      ],
+      [
+        15.793846153846152,
+        23.599999999999998
+      ],
+      [
+        15.793846153846152,
+        21.24
+      ],
+      [
+        -8.532307692307691,
+        21.24
+      ]
+    ],
+    "Bedroom": [
+      [
+        -15.975384615384614,
+        27.049230769230768
+      ],
+      [
+        -12.526153846153845,
+        27.049230769230768
+      ],
+      [
+        -12.526153846153845,
+        31.22461538461538
+      ],
+      [
+        -4.901538461538462,
+        31.22461538461538
+      ],
+      [
+        -4.901538461538462,
+        29.59076923076923
+      ],
+      [
+        -2.5415384615384613,
+        29.59076923076923
+      ],
+      [
+        -2.5415384615384613,
+        27.23076923076923
+      ],
+      [
+        -5.809230769230768,
+        27.23076923076923
+      ],
+      [
+        -5.809230769230768,
+        23.599999999999998
+      ],
+      [
+        -15.975384615384614,
+        23.599999999999998
+      ]
+    ],
+    "BedroomCloset": [
+      [
+        -5.809230769230768,
+        27.23076923076923
+      ],
+      [
+        -2.5415384615384613,
+        27.23076923076923
+      ],
+      [
+        -2.5415384615384613,
+        23.599999999999998
+      ],
+      [
+        -5.809230769230768,
+        23.599999999999998
+      ]
+    ],
+    "Bathroom": [
+      [
+        -2.5415384615384613,
+        29.95384615384615
+      ],
+      [
+        4.1753846153846155,
+        29.95384615384615
+      ],
+      [
+        4.1753846153846155,
+        23.599999999999998
+      ],
+      [
+        -2.5415384615384613,
+        23.599999999999998
+      ]
+    ],
+    "Laundry": [
+      [
+        4.1753846153846155,
+        29.95384615384615
+      ],
+      [
+        9.258461538461537,
+        29.95384615384615
+      ],
+      [
+        9.258461538461537,
+        29.22769230769231
+      ],
+      [
+        10.71076923076923,
+        29.22769230769231
+      ],
+      [
+        10.71076923076923,
+        31.04307692307692
+      ],
+      [
+        11.98153846153846,
+        31.04307692307692
+      ],
+      [
+        11.98153846153846,
+        29.22769230769231
+      ],
+      [
+        12.344615384615382,
+        29.22769230769231
+      ],
+      [
+        12.344615384615382,
+        23.599999999999998
+      ],
+      [
+        4.1753846153846155,
+        23.599999999999998
+      ]
+    ],
+    "BackEntrance": [
+      [
+        12.344615384615382,
+        29.22769230769231
+      ],
+      [
+        17.60923076923077,
+        29.22769230769231
+      ],
+      [
+        17.60923076923077,
+        25.23384615384615
+      ],
+      [
+        15.793846153846152,
+        25.23384615384615
+      ],
+      [
+        15.793846153846152,
+        23.599999999999998
+      ],
+      [
+        12.344615384615382,
+        23.599999999999998
+      ]
+    ],
+    "Storage": [
+      [
+        15.793846153846152,
+        25.23384615384615
+      ],
+      [
+        24.326153846153844,
+        25.23384615384615
+      ],
+      [
+        24.326153846153844,
+        19.787692307692307
+      ],
+      [
+        15.793846153846152,
+        19.787692307692307
+      ]
+    ],
+    "EastPassage": [
+      [
+        13.433846153846154,
+        21.24
+      ],
+      [
+        15.793846153846152,
+        21.24
+      ],
+      [
+        15.793846153846152,
+        14.34153846153846
+      ],
+      [
+        16.701538461538462,
+        14.34153846153846
+      ],
+      [
+        16.701538461538462,
+        12.526153846153845
+      ],
+      [
+        13.433846153846154,
+        12.526153846153845
+      ]
+    ],
+    "BreakerRoom": [
+      [
+        15.793846153846152,
+        19.787692307692307
+      ],
+      [
+        21.784615384615382,
+        19.787692307692307
+      ],
+      [
+        21.784615384615382,
+        14.34153846153846
+      ],
+      [
+        15.793846153846152,
+        14.34153846153846
+      ]
+    ],
+    "Toilet": [
+      [
+        16.701538461538462,
+        14.34153846153846
+      ],
+      [
+        21.60307692307692,
+        14.34153846153846
+      ],
+      [
+        21.60307692307692,
+        7.443076923076922
+      ],
+      [
+        16.701538461538462,
+        7.443076923076922
+      ]
+    ],
+    "ToiletCloset": [
+      [
+        21.60307692307692,
+        14.34153846153846
+      ],
+      [
+        24.326153846153844,
+        14.34153846153846
+      ],
+      [
+        24.326153846153844,
+        7.443076923076922
+      ],
+      [
+        21.60307692307692,
+        7.443076923076922
+      ]
+    ]
+  },
+  "rooms_world_2F": {
+    "MasterBedroom": [
+      [
+        -19.823999999999998,
+        9.44
+      ],
+      [
+        -10.03,
+        9.44
+      ],
+      [
+        -10.03,
+        17.227999999999998
+      ],
+      [
+        -12.979999999999999,
+        17.227999999999998
+      ],
+      [
+        -12.979999999999999,
+        20.296
+      ],
+      [
+        -19.823999999999998,
+        20.296
+      ]
+    ],
+    "WalkInCloset": [
+      [
+        -12.979999999999999,
+        17.227999999999998
+      ],
+      [
+        -10.03,
+        17.227999999999998
+      ],
+      [
+        -10.03,
+        20.296
+      ],
+      [
+        -12.979999999999999,
+        20.296
+      ]
+    ],
+    "GuestRoom": [
+      [
+        -10.03,
+        12.508
+      ],
+      [
+        -1.534,
+        12.508
+      ],
+      [
+        -1.534,
+        20.296
+      ],
+      [
+        -10.03,
+        20.296
+      ]
+    ],
+    "ChildRoom": [
+      [
+        -1.534,
+        12.508
+      ],
+      [
+        7.67,
+        12.508
+      ],
+      [
+        7.67,
+        20.296
+      ],
+      [
+        -1.534,
+        20.296
+      ]
+    ],
+    "Storage2F": [
+      [
+        7.67,
+        12.508
+      ],
+      [
+        12.979999999999999,
+        12.508
+      ],
+      [
+        12.979999999999999,
+        20.296
+      ],
+      [
+        7.67,
+        20.296
+      ]
+    ],
+    "AtticAccess": [
+      [
+        12.979999999999999,
+        12.508
+      ],
+      [
+        17.227999999999998,
+        12.508
+      ],
+      [
+        17.227999999999998,
+        17.936
+      ],
+      [
+        12.979999999999999,
+        17.936
+      ]
+    ],
+    "Toilet2F": [
+      [
+        17.227999999999998,
+        9.44
+      ],
+      [
+        21.24,
+        9.44
+      ],
+      [
+        21.24,
+        14.16
+      ],
+      [
+        17.227999999999998,
+        14.16
+      ]
+    ],
+    "Hall2F": [
+      [
+        -10.03,
+        9.44
+      ],
+      [
+        17.227999999999998,
+        9.44
+      ],
+      [
+        17.227999999999998,
+        12.508
+      ],
+      [
+        -10.03,
+        12.508
+      ]
+    ]
+  },
+  "second_floor_z": 3.96,
+  "ducts": [
+    {
+      "name": "F1_BathLaundry",
+      "floor_z": 0,
+      "path_blender": [
+        [
+          3.0089999999999995,
+          28.968999999999998,
+          0
+        ],
+        [
+          3.0089999999999995,
+          32.214,
+          0
+        ],
+        [
+          8.26,
+          32.214,
+          0
+        ],
+        [
+          8.26,
+          28.968999999999998,
+          0
+        ]
+      ],
+      "clear_width": 1.1,
+      "clear_height": 1.15,
+      "crouch_only": true
+    },
+    {
+      "name": "F1_StoreBreaker",
+      "floor_z": 0,
+      "path_blender": [
+        [
+          23.599999999999998,
+          23.246,
+          0
+        ],
+        [
+          26.314,
+          23.246,
+          0
+        ],
+        [
+          26.314,
+          18.820999999999998,
+          0
+        ],
+        [
+          21.180999999999997,
+          18.820999999999998,
+          0
+        ]
+      ],
+      "clear_width": 1.1,
+      "clear_height": 1.15,
+      "crouch_only": true
+    },
+    {
+      "name": "F2_ClosetGuest",
+      "floor_z": 3.96,
+      "path_blender": [
+        [
+          -11.209999999999999,
+          19.529,
+          3.96
+        ],
+        [
+          -11.209999999999999,
+          21.948,
+          3.96
+        ],
+        [
+          -7.08,
+          21.948,
+          3.96
+        ],
+        [
+          -7.08,
+          19.529,
+          3.96
+        ]
+      ],
+      "clear_width": 1.1,
+      "clear_height": 1.15,
+      "crouch_only": true
+    },
+    {
+      "name": "F2_StoreAttic",
+      "floor_z": 3.96,
+      "path_blender": [
+        [
+          10.384,
+          19.529,
+          3.96
+        ],
+        [
+          10.384,
+          21.948,
+          3.96
+        ],
+        [
+          18.407999999999998,
+          21.948,
+          3.96
+        ],
+        [
+          18.407999999999998,
+          16.52,
+          3.96
+        ],
+        [
+          16.579,
+          16.52,
+          3.96
+        ]
+      ],
+      "clear_width": 1.1,
+      "clear_height": 1.15,
+      "crouch_only": true
+    }
+  ],
+  "duct_entries": [
+    {
+      "name": "GIMMICK_DuctEntry_Bath_v05",
+      "room": "Bathroom",
+      "floor_z": 0,
+      "center_blender": [
+        3.0089999999999995,
+        29.95384615384615,
+        0
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "H"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Laundry_v05",
+      "room": "Laundry",
+      "floor_z": 0,
+      "center_blender": [
+        8.26,
+        29.95384615384615,
+        0
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "H"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Store_v05",
+      "room": "Storage",
+      "floor_z": 0,
+      "center_blender": [
+        24.326153846153844,
+        23.246,
+        0
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "V"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Breaker_v05",
+      "room": "BreakerRoom",
+      "floor_z": 0,
+      "center_blender": [
+        21.784615384615382,
+        18.820999999999998,
+        0
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "V"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Closet2F_v05",
+      "room": "WalkInCloset",
+      "floor_z": 3.96,
+      "center_blender": [
+        -11.209999999999999,
+        20.296,
+        3.96
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "H"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Guest2F_v05",
+      "room": "GuestRoom",
+      "floor_z": 3.96,
+      "center_blender": [
+        -7.08,
+        20.296,
+        3.96
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "H"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Store2F_v05",
+      "room": "Storage2F",
+      "floor_z": 3.96,
+      "center_blender": [
+        10.384,
+        20.296,
+        3.96
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "H"
+    },
+    {
+      "name": "GIMMICK_DuctEntry_Attic2F_v05",
+      "room": "AtticAccess",
+      "floor_z": 3.96,
+      "center_blender": [
+        17.227999999999998,
+        16.52,
+        3.96
+      ],
+      "width": 1.1,
+      "height": 1.15,
+      "axis": "V"
+    }
+  ],
+  "attic_hatch": {
+    "bottom": [
+      15.812,
+      14.277999999999999,
+      3.96
+    ],
+    "top": [
+      15.812,
+      14.277999999999999,
+      7.140000000000001
+    ],
+    "requires_engine_climb_action": true
+  },
+  "stairs": {
+    "riser": 0.18,
+    "lower_tread": 0.3245,
+    "upper_tread": 0.3894,
+    "width": 1.888,
+    "rise": 3.96,
+    "mid_landing_z": 2.16,
+    "mid_landing_headroom": 1.98,
+    "collision": "two smooth ramps plus landings"
+  },
+  "navigation": {
+    "standing": {
+      "radius": 0.35,
+      "height": 1.8,
+      "cell_size": 0.1,
+      "cell_height": 0.05
+    },
+    "crouching": {
+      "radius": 0.28,
+      "height": 0.95,
+      "cell_size": 0.05,
+      "cell_height": 0.05
+    }
+  },
+  "room_materials": {
+    "walls": {
+      "Living": "Wall",
+      "Study": "StudyPaper",
+      "Dining": "Wall",
+      "Kitchen": "KitchenTile",
+      "Bedroom": "BedroomPaper",
+      "BedroomCloset": "DustPlaster",
+      "Bathroom": "BathTile",
+      "Laundry": "UtilityPaint",
+      "Storage": "DustPlaster",
+      "BreakerRoom": "Concrete",
+      "Toilet": "BathTile",
+      "ToiletCloset": "DustPlaster",
+      "MasterBedroom": "BedroomPaper",
+      "WalkInCloset": "DustPlaster",
+      "GuestRoom": "GuestPaper",
+      "ChildRoom": "ChildPaper",
+      "Storage2F": "DustPlaster",
+      "AtticAccess": "Furniture",
+      "Toilet2F": "BathTile"
+    },
+    "floors": {
+      "Living": "WoodFloor",
+      "Study": "Furniture",
+      "Bedroom": "Carpet",
+      "BedroomCloset": "WoodFloor",
+      "Kitchen": "KitchenTile",
+      "Bathroom": "BathTile",
+      "Laundry": "Concrete",
+      "Storage": "DustPlaster",
+      "BreakerRoom": "Concrete",
+      "Toilet": "BathTile",
+      "MasterBedroom": "Carpet",
+      "WalkInCloset": "WoodFloor",
+      "GuestRoom": "WoodFloor",
+      "ChildRoom": "Fabric",
+      "Storage2F": "DustPlaster",
+      "AtticAccess": "WoodFloor",
+      "Toilet2F": "BathTile",
+      "Hall2F": "WoodFloor"
+    }
+  },
+  "exterior_windows": [
+    {
+      "source": "GEO_Window_v05_v05",
+      "center": [
+        -20.69538478851318,
+        7.4430766201019285,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_009_v05",
+      "center": [
+        12.889230422973633,
+        7.4430766201019285,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_012_v05",
+      "center": [
+        19.424615211486817,
+        7.4430766201019285,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_052_v05",
+      "center": [
+        -13.796922817230223,
+        6.353845634460449,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_056_v05",
+      "center": [
+        -23.781539154052734,
+        12.054153690338135,
+        1.649999976158142
+      ],
+      "external_axis": 0,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_059_v05",
+      "center": [
+        -18.33538478851318,
+        22.07507785797119,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_Window_088_v05",
+      "center": [
+        -20.51384563446045,
+        19.206768226623534,
+        1.649999976158142
+      ],
+      "external_axis": 0,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_110_v05",
+      "center": [
+        -8.604922704696655,
+        31.2246174621582,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_Window_122_v05",
+      "center": [
+        -15.975384788513182,
+        25.197540054321287,
+        1.649999976158142
+      ],
+      "external_axis": 0,
+      "external_sign": -1
+    },
+    {
+      "source": "GEO_Window_125_v05",
+      "center": [
+        0.7987691831588745,
+        29.953847885131836,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_Window_128_v05",
+      "center": [
+        6.353845634460449,
+        29.953847885131836,
+        1.649999976158142
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_Window_148_v05",
+      "center": [
+        24.326154365539548,
+        12.453537578582763,
+        1.649999976158142
+      ],
+      "external_axis": 0,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_F2Window_018_v05",
+      "center": [
+        -16.52,
+        20.296000900268552,
+        5.710000038146973
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_F2Window_022_v05",
+      "center": [
+        -5.8999999999999995,
+        20.296000900268552,
+        5.710000038146973
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_F2Window_025_v05",
+      "center": [
+        2.36,
+        20.296000900268552,
+        5.710000038146973
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    },
+    {
+      "source": "GEO_F2Window_028_v05",
+      "center": [
+        10.03,
+        20.296000900268552,
+        5.710000038146973
+      ],
+      "external_axis": 1,
+      "external_sign": 1
+    }
+  ],
+  "exterior_faces": [
+    {
+      "object": "GEO_Floor_EntranceHall_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Floor_EntranceHall_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_Floor_EntranceHall_v05",
+      "face": 7
+    },
+    {
+      "object": "GEO_Floor_Living_v05",
+      "face": 8
+    },
+    {
+      "object": "GEO_Floor_Living_v05",
+      "face": 9
+    },
+    {
+      "object": "GEO_Floor_Living_v05",
+      "face": 10
+    },
+    {
+      "object": "GEO_Floor_Living_v05",
+      "face": 13
+    },
+    {
+      "object": "GEO_Floor_Study_v05",
+      "face": 14
+    },
+    {
+      "object": "GEO_Floor_Study_v05",
+      "face": 15
+    },
+    {
+      "object": "GEO_Floor_Study_v05",
+      "face": 17
+    },
+    {
+      "object": "GEO_Floor_Study_v05",
+      "face": 18
+    },
+    {
+      "object": "GEO_Floor_Study_v05",
+      "face": 19
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 16
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 20
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 21
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 22
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 23
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 24
+    },
+    {
+      "object": "GEO_Floor_Bedroom_v05",
+      "face": 25
+    },
+    {
+      "object": "GEO_Floor_Bathroom_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 18
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 19
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 20
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 21
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 22
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 23
+    },
+    {
+      "object": "GEO_Floor_Laundry_v05",
+      "face": 24
+    },
+    {
+      "object": "GEO_Floor_BackEntrance_v05",
+      "face": 11
+    },
+    {
+      "object": "GEO_Floor_BackEntrance_v05",
+      "face": 12
+    },
+    {
+      "object": "GEO_Floor_Storage_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_Floor_Storage_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_Floor_BreakerRoom_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_Floor_Toilet_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Floor_ToiletCloset_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Floor_ToiletCloset_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_Floor_ToiletCloset_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_Wall_001_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_001_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_001_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_v05_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_v05_Part002_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_003_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_003_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_003_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_004_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_004_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_004_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_005_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_005_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_005_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_007_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_007_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_007_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_008_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_008_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_008_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_009_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_009_Part002_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_010_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_010_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_010_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_011_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_011_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_011_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_012_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_012_Part002_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_013_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_013_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_013_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_014_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_014_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_014_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_015_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_015_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_015_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_016_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_016_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_016_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_016_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_016_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_016_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_017_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_018_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_018_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_018_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_018_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_018_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_018_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_019_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_019_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_019_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_036_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_036_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_036_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_044_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_044_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_044_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_045_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_045_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_045_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_046_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_046_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_046_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_046_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_046_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_046_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_051_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_051_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_051_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_052_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_052_Part002_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_053_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_053_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_053_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_054_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_054_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_054_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_055_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_055_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_055_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_056_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_056_Part002_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_057_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_057_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_057_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_058_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_058_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_058_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_059_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_059_Part002_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_060_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_060_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_060_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_061_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_061_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_061_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_062_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_062_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_062_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_062_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_062_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_062_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_066_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_066_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_066_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_081_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_081_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_081_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_082_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_082_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_082_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_083_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_083_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_083_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_087_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_087_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_087_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_087_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_087_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_087_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_088_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_088_Part002_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_089_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_089_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_089_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_107_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_107_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_107_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_107_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_107_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_107_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_108_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_108_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_108_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_109_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_109_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_109_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_110_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_110_Part002_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_111_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_111_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_111_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_112_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_112_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_112_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_112_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_112_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_112_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_113_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_113_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_113_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_114_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_114_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_114_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_115_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_115_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_115_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_121_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_121_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_121_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_122_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_122_Part002_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_123_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_123_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_123_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_124_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_124_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_124_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_125_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_125_Part002_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_126_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_127_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_127_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_127_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_128_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_128_Part002_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_129_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_130_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_130_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_130_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_131_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_131_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_131_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_132_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_132_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_132_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_133_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_133_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_133_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_134_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_134_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_134_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_134_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_134_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_134_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_135_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_135_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_135_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_135_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_135_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_135_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_136_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wall_136_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_136_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_136_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Wainscot_136_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_136_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_136_v05",
+      "face": 0
+    },
+    {
+      "object": "GEO_Cornice_136_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_136_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_137_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_137_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_137_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_137_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_137_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_137_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_138_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_138_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_138_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_141_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_141_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_141_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_142_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_143_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_143_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_143_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_145_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wall_145_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_145_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_145_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_145_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_145_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_146_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_147_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_147_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_147_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_148_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_148_Part002_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_149_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_149_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_149_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_150_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_150_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_150_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_151_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_151_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_151_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_153_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_153_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_153_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_154_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wainscot_154_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Cornice_154_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_155_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Wainscot_155_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_155_v05",
+      "face": 1
+    },
+    {
+      "object": "GEO_Cornice_156_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_Wall_159_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_159_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Cornice_159_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_126_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_126_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_126_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wainscot_126_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wainscot_126_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_129_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_129_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_129_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wainscot_129_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wainscot_129_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_Wall_146_Cut03_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_146_Cut04_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_146_Cut06_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_146_Cut03_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_146_Cut04_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_156_Cut03_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_156_Cut04_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wall_156_Cut06_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_156_Cut03_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Wainscot_156_Cut04_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Floor_MasterBedroom_v05",
+      "face": 8
+    },
+    {
+      "object": "GEO_F2Floor_MasterBedroom_v05",
+      "face": 12
+    },
+    {
+      "object": "GEO_F2Floor_MasterBedroom_v05",
+      "face": 13
+    },
+    {
+      "object": "GEO_F2Floor_WalkInCloset_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Floor_GuestRoom_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Floor_ChildRoom_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Floor_Storage2F_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Floor_AtticAccess_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_F2Floor_AtticAccess_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Floor_Toilet2F_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Floor_Toilet2F_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_F2Floor_Toilet2F_v05",
+      "face": 6
+    },
+    {
+      "object": "GEO_F2Wall_001_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_001_0_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_F2Wall_002_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_004_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_005_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_005_0_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_006_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_012_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_016_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_017_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_018_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_018_1_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_019_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_022_1_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_023_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_024_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_025_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_025_1_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_026_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_027_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_028_1_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_030_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_030_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_030_0_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_F2Wall_045_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_046_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_049_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_050_0_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_051_0_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_F2Wall_056_0_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_056_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_057_0_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_058_0_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_020_0_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_020_0_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_020_0_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_021_0_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_021_0_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_022_0_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_022_0_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_028_0_Cut01_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_028_0_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_029_0_Cut02_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_029_0_Cut06_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_055_0_Cut03_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_055_0_Cut04_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_F2Wall_055_0_Cut04_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_F2Wall_055_0_Cut06_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_StairLobbyWall_South_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_StairLobbyWall_South_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_StairLobbyWall_South_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_StairLobbyWall_West_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_StairLobbyWall_East_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_StairLobbyBand_South_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_StairLobbyBand_South_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_StairLobbyBand_South_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_StairLobbyBand_West_v05",
+      "face": 5
+    },
+    {
+      "object": "GEO_StairLobbyBand_East_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Duct_F1_BathLaundry_Wall011_v05",
+      "face": 3
+    },
+    {
+      "object": "GEO_Duct_F1_StoreBreaker_Wall006_v05",
+      "face": 2
+    },
+    {
+      "object": "GEO_AtticWall_N_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_AtticWall_W_v05",
+      "face": 4
+    },
+    {
+      "object": "GEO_AtticWall_E_v05",
+      "face": 3
+    }
+  ],
+  "surface_repairs": "surface_repairs_v05.json",
+  "layout_expansion_from_v04": 1.18,
+  "furniture_dimension_factor": 1.0,
+  "door_dimension_factor": 1.0
+}

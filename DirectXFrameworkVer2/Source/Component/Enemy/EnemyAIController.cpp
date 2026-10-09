@@ -5,14 +5,32 @@
 #include "EnemyHearing.h"
 #include "EnemyAttack.h"
 #include "Transform.h"
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyAIController";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("CanSeePlayer", "Can See Player", enemyAIBlackBoard.canSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("HeardSound", "Heard Sound", enemyAIBlackBoard.heardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSincePlayerSeen", "Time Since Player Seen", enemyAIBlackBoard.timeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSinceSoundHeard", "Time Since Sound Heard", enemyAIBlackBoard.timeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastKnownPlayerPosition", "Last Known Player Position", enemyAIBlackBoard.lastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastHeardPosition", "Last Heard Position", enemyAIBlackBoard.lastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("SuspicionIncrease", "Suspicion Increase", mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("SuspicionDecrease", "Suspicion Decrease", mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("MinimumVisibility", "Minimum Visibility", mMinimumVisibility, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MinimumDistanceFactor", "Minimum Distance Factor", mMinimumDistanceFactor, 0.01f, 0.0f, 1.0f);
+
 
 }
 
-void EnemyAIController::Start()
+void EnemyAIController::StartRuntime()
 {
 	enemyAIContext.stateMachine = &enemyStateMachine;
 	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
@@ -25,7 +43,7 @@ void EnemyAIController::Start()
 	enemyStateMachine.Init(&enemyAIContext);
 }
 
-void EnemyAIController::Update(float deltaTime)
+void EnemyAIController::UpdateRuntime(float deltaTime)
 {
 	UpdatePerception(deltaTime);
 	UpdateSuspicion(deltaTime);
@@ -50,13 +68,12 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 
 		//プレイヤーの距離による疑念度上昇
 		float distanceFactor = 1.0f;
-		Transform* enemyTransform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
 		Transform* playerTransform = blackboard.player ? blackboard.player->GetComponent<Transform>() : nullptr;
 		const float viewDistance = enemyAIContext.enemyVision ? enemyAIContext.enemyVision->GetViewDistance() : 0.0f;
 
-		if (enemyTransform && playerTransform && viewDistance > 0.0001f)
+		if (mTransform && playerTransform && viewDistance > 0.0001f)
 		{
-			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - enemyTransform->GetWorldPosition();
+			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - mTransform->GetWorldPosition();
 			const float normalizedDistance = std::clamp(toPlayer.Length() / viewDistance, 0.0f, 1.0f);
 
 			//近距離で1、視界の最遠部でmMinimumDistanceFactorになる
@@ -136,32 +153,11 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 
 void EnemyAIController::DebugComponent()
 {
-	ImGui::Text("Can See Player: %s",
-		enemyAIBlackBoard.canSeePlayer ? "true" : "false");
-	ImGui::Text("Heard Sound: %s",
-		enemyAIBlackBoard.heardSound ? "true" : "false");
+	Component::DebugComponent();
 	ImGui::Text("Player Illumination: %.3f", enemyAIBlackBoard.GetIllumination());
 	ImGui::Text("Player Visibility: %.3f", enemyAIBlackBoard.GetVisibility());
 	ImGui::Text("Suspicion: %.3f", enemyAIBlackBoard.GetSuspicion());
 	ImGui::ProgressBar(enemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
-	ImGui::DragFloat("Suspicion Increase", &mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
-	ImGui::DragFloat("Suspicion Decrease", &mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
-	ImGui::SliderFloat("Minimum Visibility", &mMinimumVisibility, 0.0f, 1.0f);
-	ImGui::SliderFloat("Minimum Distance Factor", &mMinimumDistanceFactor, 0.0f, 1.0f);
-	ImGui::Text("Time Since Player Seen: %.2f",
-		enemyAIBlackBoard.timeSincePlayerSeen);
-	ImGui::Text("Time Since Sound Heard: %.2f",
-		enemyAIBlackBoard.timeSinceSoundHeard);
-
-	ImGui::Text("Last Known Player Position: %.2f, %.2f, %.2f",
-		enemyAIBlackBoard.lastKnownPlayerPosition.x,
-		enemyAIBlackBoard.lastKnownPlayerPosition.y,
-		enemyAIBlackBoard.lastKnownPlayerPosition.z);
-
-	ImGui::Text("Last Heard Position: %.2f, %.2f, %.2f",
-		enemyAIBlackBoard.lastHeardPosition.x,
-		enemyAIBlackBoard.lastHeardPosition.y,
-		enemyAIBlackBoard.lastHeardPosition.z);
 
 
 	const char* stateName = "Unknown";
@@ -197,29 +193,4 @@ void EnemyAIController::DebugComponent()
 	}
 
 	ImGui::Text("Current State: %s", stateName);
-}
-
-void EnemyAIController::LoadComponent(const nlohmann::json& compJson)
-{
-	mBaseSuspicionIncrease = compJson.value("SuspicionIncrease", mBaseSuspicionIncrease);
-	mSuspicionDecrease = compJson.value("SuspicionDecrease", mSuspicionDecrease);
-	mMinimumVisibility = compJson.value("MinimumVisibility", mMinimumVisibility);
-	mMinimumDistanceFactor = compJson.value("MinimumDistanceFactor", mMinimumDistanceFactor);
-
-	mBaseSuspicionIncrease = (std::max)(mBaseSuspicionIncrease, 0.0f);
-	mSuspicionDecrease = (std::max)(mSuspicionDecrease, 0.0f);
-	mMinimumVisibility = std::clamp(mMinimumVisibility, 0.0f, 1.0f);
-	mMinimumDistanceFactor = std::clamp(mMinimumDistanceFactor, 0.0f, 1.0f);
-}
-
-nlohmann::json EnemyAIController::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-	compJson["SuspicionIncrease"] = mBaseSuspicionIncrease;
-	compJson["SuspicionDecrease"] = mSuspicionDecrease;
-	compJson["MinimumVisibility"] = mMinimumVisibility;
-	compJson["MinimumDistanceFactor"] = mMinimumDistanceFactor;
-
-	return compJson;
 }

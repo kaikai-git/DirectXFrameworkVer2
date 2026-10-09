@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{AABCC17B-8A09-4889-B69A-33FC855DAB75}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <AppDir>$(MSBuildThisFileDirectory)..\DirectXFrameworkVer2\</AppDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\x64\PlayerCrouchClearanceTest\</OutDir>
+    <IntDir>$(OutDir)obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\DirectXFrameworkVer2\Source;$(AppDir)ThirdParty;$(AppDir)Source\System\Sound;$(AppDir);$(AppDir)Source;$(AppDir)Source\Component;$(AppDir)Source\GameObject;$(AppDir)Source\Scene;$(AppDir)Source\System;$(AppDir)Source\Component\Base;$(AppDir)Source\Component\Camera;$(AppDir)Source\Component\Common;$(AppDir)Source\Component\Common\Collider;$(AppDir)Source\GameObject\Base;$(AppDir)Source\GameObject\Camera;$(AppDir)Source\Scene\Base;$(AppDir)Source\Scene\Manager;$(AppDir)Source\System\Debug;$(AppDir)Source\System\GameLoop;$(AppDir)Source\System\Image;$(AppDir)Source\System\Input;$(AppDir)Source\System\Mesh;$(AppDir)Source\System\Meta;$(AppDir)Source\System\Platform;$(AppDir)Source\System\Render;$(AppDir)Source\System\Window;$(AppDir)Source\System\Mesh\Model;$(AppDir)ThirdParty\ImGui;$(AppDir)ThirdParty\ImGuizmo;$(AppDir)ThirdParty\ImGui\backends;$(AppDir)include;$(AppDir)ThirdParty\assimp\5.2.5\include;$(AppDir)ThirdParty\directxtk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalLibraryDirectories>$(AppDir)ThirdParty\assimp\5.2.5\lib;$(AppDir)ThirdParty\directxtk\lib\x64\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- アプリケーションの実オブジェクトを使用し、OS入力だけをテスト用に置き換える。 -->
+  <ItemGroup>
+    <ClCompile Include="PlayerCrouchClearanceTest.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="LoadApplicationObjects" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(AppObjectDir)'==''" Text="Pass /p:AppObjectDir= the application's absolute Debug x64 IntDir containing CapsuleCollider.obj. Run the executable from the repository root, with the application's DLL directory on PATH." />
+    <XmlPeek XmlInputPath="$(AppDir)DirectXFrameworkVer2.vcxproj"
+             Namespaces="&lt;Namespace Prefix='p' Uri='http://schemas.microsoft.com/developer/msbuild/2003' /&gt;"
+             Query="/p:Project/p:ItemGroup/p:ClCompile/@Include">
+      <Output TaskParameter="Result" ItemName="AppSources" />
+    </XmlPeek>
+    <ItemGroup>
+      <Object Include="@(AppSources->'$(AppObjectDir)\%(Filename).obj')" Exclude="$(AppObjectDir)\main.obj;$(AppObjectDir)\InputAction.obj" />
+    </ItemGroup>
+  </Target>
+</Project>

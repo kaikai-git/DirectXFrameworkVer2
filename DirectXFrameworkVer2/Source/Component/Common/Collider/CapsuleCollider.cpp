@@ -1,18 +1,54 @@
 ﻿#include "CapsuleCollider.h"
+#include "Physics/CollisionMath.h"
 #include "GameObject.h"
+#include "StaticMesh.h"
 #include "Transform.h"
 #include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 using namespace DirectX::SimpleMath;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
     : Collider(owner, updateOrder)
 {
-    componentName = "CapsuleCollider";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("Radius", "Radius", radius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("Height", "Height", height, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", center, 0.1f);
+
+}
+
+void CapsuleCollider::StartRuntime()
+{
+    Collider::StartRuntime();
+}
+
+
+/**
+ * @brief メッシュ全体を包むローカルY軸カプセルの初期寸法を求める
+ *
+ * XZ矩形の対角半分を半径に採用して角まで覆い、上下端を円柱部に含めるために
+ * BoundsのY寸法へ両端分の半径を加えた全高を設定する。
+ * @param bounds メッシュローカル空間の境界
+ */
+void CapsuleCollider::FitToMeshBounds(const MeshBounds& bounds)
+{
+    const Vector3 boundsSize = bounds.GetSize();
+    const Vector3 boundsCenter = bounds.GetCenter();
+    const float halfWidth = boundsSize.x * 0.5f;
+    const float halfDepth = boundsSize.z * 0.5f;
+    const float fittedRadius = std::sqrt(halfWidth * halfWidth + halfDepth * halfDepth);
+
+    SetCenter(boundsCenter);
+    SetRadius(fittedRadius);
+    SetHeight(boundsSize.y + fittedRadius * 2.0f);
 }
 
 /**
@@ -68,8 +104,7 @@ void CapsuleCollider::SetCenter(Vector3 _center)
  */
 Physics::Capsule CapsuleCollider::GetWorldCapsule() const
 {
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    return GetWorldCapsule(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+    return GetWorldCapsule(mTransform ? mTransform->GetWorldMatrix() : Matrix::Identity);
 }
 
 /**
@@ -124,73 +159,15 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    // ワールド形状を作れない状態や、長さを持たないレイは判定対象にならない。
-    if (!mOwner || !mOwner->GetComponent<Transform>() || ray.distance <= 0.0f ||
-        ray.direction.LengthSquared() <= 0.000001f) return false;
-    const Physics::Capsule capsule = GetWorldCapsule();
-    if (capsule.radius <= 0.0f) return false;
-
-    // 以降のtを実際の距離として扱えるよう、レイ方向を単位ベクトルにそろえる。
-    Vector3 direction = ray.direction;
-    direction.Normalize();
-
-    const Vector3 axis = capsule.top - capsule.bottom;
-    const Vector3 origin = ray.origin - capsule.bottom;
-    const float lengthSquared = axis.LengthSquared();
-
-    // レイ開始位置からカプセルの中心軸へ下ろした最近点を求める。
-    // 最近点までの距離が半径以内なら、レイは開始時点ですでにカプセル内部にある。
-    const float rate = lengthSquared > 0.000001f
-        ? std::clamp(origin.Dot(axis) / lengthSquared, 0.0f, 1.0f) : 0.0f;
-    if ((origin - axis * rate).LengthSquared() <= capsule.radius * capsule.radius) return true;
-
-    float nearest = (std::numeric_limits<float>::max)();
-
-    // カプセルの上下は球として扱えるため、レイと球の二次方程式を解いて交点を求める。
-    // 判定した交点のうち、レイの正方向にある最も近いものだけを記録する。
-    auto sphereHit = [&](const Vector3& sphereCenter)
+    // 所有者とTransformが存在しない場合はワールド形状を作れない。
+    if (!mTransform || ray.distance <= 0.0f ||
+        ray.direction.LengthSquared() <= 0.000001f)
     {
-        const Vector3 offset = ray.origin - sphereCenter;
-        const float b = offset.Dot(direction);
-        const float discriminant = b * b - offset.LengthSquared() + capsule.radius * capsule.radius;
-
-        // 判別式が負の場合は、レイと球の軌道が交差しない。
-        if (discriminant >= 0.0f)
-        {
-            const float t = -b - std::sqrt(discriminant);
-            if (t >= 0.0f) nearest = (std::min)(nearest, t);
-        }
-    };
-    sphereHit(capsule.bottom);
-    sphereHit(capsule.top);
-
-    if (lengthSquared > 0.000001f)
-    {
-        // 中心軸を基準にした無限円柱との交差を二次方程式で求める。
-        // その後、交点が有限な中心線の範囲内にあるかを確認し、円柱の延長部分を除外する。
-        const float axisDirection = axis.Dot(direction);
-        const float axisOrigin = axis.Dot(origin);
-        const float a = lengthSquared - axisDirection * axisDirection;
-        const float b = lengthSquared * origin.Dot(direction) - axisOrigin * axisDirection;
-        const float c = lengthSquared * (origin.LengthSquared() - capsule.radius * capsule.radius) - axisOrigin * axisOrigin;
-        const float discriminant = b * b - a * c;
-
-        // aがほぼ0の場合はレイが中心軸と平行に近く、通常の円柱方程式として安定して解けない。
-        if (a > 0.000001f && discriminant >= 0.0f)
-        {
-            const float t = (-b - std::sqrt(discriminant)) / a;
-            const float alongAxis = axisOrigin + t * axisDirection;
-            if (t >= 0.0f && alongAxis >= 0.0f && alongAxis <= lengthSquared)
-                nearest = (std::min)(nearest, t);
-        }
+        return false;
     }
 
-    // nearestは単位方向のレイ上の距離なので、指定されたレイの長さを超える交点は無効にする。
-    if (nearest > ray.distance) return false;
-    outDistance = nearest;
-    return true;
+    return CollisionMath::RaycastCapsule(ray, GetWorldCapsule(), outDistance);
 }
-
 /**
  * @brief デバッグ表示が有効な場合にワールド空間のカプセルを描画する
  * @param renderer 描画に使用するRenderer
@@ -198,7 +175,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 void CapsuleCollider::DrawDebug(Renderer* renderer)
 {
     if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug ||
-        !mOwner || !mOwner->GetComponent<Transform>()) return;
+        !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
     const auto capsule = GetWorldCapsule();
@@ -207,18 +184,16 @@ void CapsuleCollider::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief ImGuiからカプセル形状とデバッグ表示を編集する
+ * @brief ImGuiからメッシュへの再フィットとカプセル形状・デバッグ表示の編集を行う
  */
 void CapsuleCollider::DebugComponent()
 {
+    Collider::DebugComponent();
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
     float editedRadius = radius;
     float editedHeight = height;
     if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
     if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
-
-    ImGui::DragFloat3("Center", &center.x, 0.1f);
-    ImGui::Checkbox("Draw Collider", &isDrawDebug);
 }
 
 /**
@@ -227,32 +202,10 @@ void CapsuleCollider::DebugComponent()
  */
 void CapsuleCollider::LoadComponent(const nlohmann::json& compJson)
 {
-    Collider::LoadComponent(compJson);
-
-    // 半径と高さはsetterで読み込むことで、JSONの値が不正でも有効なカプセル寸法に補正する。
-    SetRadius(compJson.value("Radius", radius));
-    SetHeight(compJson.value("Height", height));
-
-    if (compJson.contains("Center"))
-    {
-        const auto& value = compJson["Center"];
-        SetCenter(value.value("x", 0.0f), value.value("y", 0.0f), value.value("z", 0.0f));
-    }
-
-    // 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
-    runtimeHeight = -1.0f;
-}
-
-/**
- * @brief カプセルの設定をJSONへ保存する
- * @return コンポーネント設定
- */
-nlohmann::json CapsuleCollider::SaveComponent()
-{
-    // Collider共通の設定を引き継いだうえで、カプセル固有の形状と表示設定を保存する。
-    auto result = Collider::SaveComponent();
-    result["Radius"] = radius;
-    result["Height"] = height;
-    result["Center"] = {{"x", center.x}, {"y", center.y}, {"z", center.z}};
-    return result;
+	Component::LoadComponent(compJson);
+	// 半径と高さはSetterを通し、球より低いカプセルを作らない。
+	SetRadius(radius);
+	SetHeight(height);
+	// 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
+	runtimeHeight = -1.0f;
 }

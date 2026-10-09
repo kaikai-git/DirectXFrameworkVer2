@@ -1,0 +1,141 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "lighter_open_v02_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "lighter_open_v02_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 6.900000095367432,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 50.0,
+                        "y": 50.0,
+                        "z": 50.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -0.01538188848644495,
+                        "y": 0.0359928198158741,
+                        "z": 3.026798367500305e-09
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.06876377761363983,
+                        "y": 0.0719856396317482,
+                        "z": 0.01300000585615635
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "火を灯すライター。",
+                    "DisplayName": "Lighter",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 10.0
+                    },
+                    "ItemId": "lighter",
+                    "ItemType": 1,
+                    "Type": "LighterItem",
+                    "WorldScale": {
+                        "x": 50.0,
+                        "y": 50.0,
+                        "z": 50.0
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "Lighter",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        0.9915611743927002,
+                        0.10581311583518982,
+                        0.058573223650455475
+                    ],
+                    "DrawRange": true,
+                    "Enable": false,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 12.899999618530273,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 15.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.20000000298023224,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 0.019999999552965164,
+                        "y": 0.019999999552965164,
+                        "z": 0.019999999552965164
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LighterFire",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "860ccf07-540fa52f-568cf0af-c6345544"
+        }
+    ]
+}

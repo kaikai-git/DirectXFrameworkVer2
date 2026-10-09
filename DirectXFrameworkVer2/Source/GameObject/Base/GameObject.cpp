@@ -1,16 +1,13 @@
 ﻿#include "GameObject.h"
 #include "Component.h"
 #include "ComponentFactory.h"
+#include "IShadowCaster.h"
 #include <random>
 #include "Transform.h"
 #include "UI/RectTransform.h"
 
 
-/// <summary>
-/// GameObjectに一意のIDを生成する
-/// </summary>
-/// <returns></returns>
-static std::string GenerateUUID()
+std::string GameObject::GenerateUUID()
 {
 	std::random_device rd;
 	std::mt19937 gen(rd());
@@ -22,11 +19,15 @@ static std::string GenerateUUID()
 }
 
 
+/**
+ * @brief 空間区分に応じてTransformかRectTransformを1つだけ生成する
+ * @param space オブジェクトの空間区分
+ */
 GameObject::GameObject(GameObjectSpace space) : mSpace(space)
 {
 	uuid = GenerateUUID();
 
-	//GmaeOvjectの空間によってTransformかRectTransformを追加する
+	//座標系を最初に作成
 	if (mSpace == GameObjectSpace::UI)
 	{
 		layer = Layer::UI;
@@ -70,6 +71,10 @@ bool GameObject::RemoveComponent(Component* component)
 
 
 
+/**
+ * @brief 自身とUIまたはWorldの祖先がすべて有効かを判定する
+ * @return 描画・更新できる状態ならtrue
+ */
 bool GameObject::GetActive() const
 {
 	if (!mSelfActive)
@@ -79,11 +84,18 @@ bool GameObject::GetActive() const
 	}
 
 	//親オブジェクトが非アクティブなら自分も非アクティブ
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
 		{
 			return parentTransform->GetOwner()->GetActive();
+		}
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		if (RectTransform* parentRect = rect->GetParent())
+		{
+			return parentRect->GetOwner()->GetActive();
 		}
 	}
 		
@@ -92,54 +104,92 @@ bool GameObject::GetActive() const
 }
 
 
-void GameObject::Awake()
+/**
+ * @brief Play用の開始処理を既存Componentへ一度ずつ実行する
+ * 開始中に追加されたComponentはAddComponentが起動するため、走査対象を先に固定する。
+ */
+void GameObject::StartRuntime()
 {
-	//if (!GetActive())return;
-	AwakeComponents();
-}
+	if (isRuntimeStarted)
+	{
+		return;
+	}
+	if (!GetActive())
+	{
+		return;
+	}
 
+	isRuntimeStarted = true;
 
-void GameObject::AwakeComponents()
-{
-
+	// コンポーネントのStartRuntime内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
+	std::vector<Component*> startTargets;
+	startTargets.reserve(components.size());
 	for (auto& comp : components)
 	{
-		comp->Awake();
+		startTargets.push_back(comp.get());
+	}
+	for (Component* comp : startTargets)
+	{
+		comp->StartRuntime();
 	}
 }
 
-void GameObject::Start()
+/**
+ * @brief Edit用の開始処理をGameObjectごとに一度だけ実行する
+ * 開始処理中のComponent追加はAddComponentが起動するため、既存の対象だけを先に固定する。
+ */
+void GameObject::StartEditor()
 {
-	//if (!GetActive())return;
-	isStarted = true;
-	StartComponents();
-}
+	if (!GetActive())
+	{
+		return;
+	}
 
+	if (isEditorStarted) return;
+	isEditorStarted = true;
 
-void GameObject::StartComponents()
-{
-
+	// StartEditor内でComponentが追加されてもvectorの走査を壊さず、追加分はAddComponentで起動する。
+	std::vector<Component*> startTargets;
+	startTargets.reserve(components.size());
 	for (auto& comp : components)
 	{
-		comp->Start();
+		startTargets.push_back(comp.get());
+	}
+	for (Component* comp : startTargets)
+	{
+		comp->StartEditor();
 	}
 }
 
-void GameObject::Update(float deltaTime)
+void GameObject::UpdateRuntime(float deltaTime)
 {
 	if (!GetActive())return;
-	UpdateComponents(deltaTime);
-}
-
-
-void GameObject::UpdateComponents(float deltaTime)
-{
 
 	for (auto& comp : components)
 	{
-		if(comp->GetEnable())
+		if (comp->GetEnable())
 		{
-			comp->Update(deltaTime);
+			comp->UpdateRuntime(deltaTime);
+		}
+	}
+}
+
+/**
+ * @brief 開始済みのComponentで編集用の表示と操作を更新する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void GameObject::UpdateEditor(float deltaTime)
+{
+	if (!GetActive())
+	{
+		return;
+	}
+
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable())
+		{
+			comp->UpdateEditor(deltaTime);
 		}
 	}
 }
@@ -159,6 +209,28 @@ void GameObject::DrawComponents(Renderer* renderer)
 		if (comp->GetEnable())
 		{
 			comp->Draw(renderer);
+		}
+	}
+}
+
+void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	if (!GetActive())
+	{
+		return;
+	}
+
+	for (auto& comp : components)
+	{
+		if (!comp->GetEnable())
+		{
+			continue;
+		}
+
+		// 基底ComponentへShadow関数を追加せず、明示的に対応した描画Componentだけを参加させる。
+		if (auto* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
+		{
+			shadowCaster->DrawShadow(shadowRenderer);
 		}
 	}
 }
@@ -189,30 +261,56 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 	}
 }
 
+/**
+ * @brief 自身と子孫を破棄予定にし、Sceneの一括解放に備える
+ */
 void GameObject::Destroy()
 {
-	isDead = true;
-	// Transformから親子関係を切る
-	if (Transform* t = GetComponent<Transform>())
+	if (isDead)
 	{
-		// 親のchildrenリストから自分を削除
-		t->SetParent(nullptr, false);
+		return;
+	}
 
-		// 自分の子供たちの親も切る（子もダングリングポインタになるため）
-		for (Transform* child : t->GetChildren())
+	// 子の破棄で親のchildren一覧が変わるため、先にGameObjectの一覧をコピーする。
+	const std::vector<GameObject*> children = GetChildren();
+	for (GameObject* child : children)
+	{
+		if (child)
 		{
-			child->SetParent(nullptr, false);
+			child->Destroy();	//再帰的に子孫も破棄予定にする
 		}
+	}
+
+	// 子を先に外しておくと、自身の親を外すときに子孫の付け替えが発生しない。
+	isDead = true;
+	if (Transform* t = GetTransform())
+	{
+		t->SetParent(nullptr, false);
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		// 解放後の子をHierarchyが参照しないよう、破棄予定にした時点で親の一覧から外す。
+		rect->SetParent(nullptr, false);
 	}
 }
 
-// GameObject.h
+/**
+ * @brief 空間に対応するTransformから直接の子を取得する
+ * @return 直接の子GameObjectの一覧
+ */
 std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 {
 	std::vector<GameObject*> result;
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		for (Transform* child : t->GetChildren())
+		{
+			result.push_back(child->GetOwner());
+		}
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		for (RectTransform* child : rect->GetChildren())
 		{
 			result.push_back(child->GetOwner());
 		}
@@ -221,15 +319,22 @@ std::vector<GameObject*> GameObject::GetChildren() const  // 値返しに統一
 	return result;
 }
 
-/// <summary>
-/// Transformコンポーネントから親オブジェクトを取得
-/// </summary>
-/// <returns></returns>
+/**
+ * @brief 空間に対応するTransformから親を取得する
+ * @return 親GameObject。ルートならnullptr
+ */
 GameObject* GameObject::GetParent() const  
 {
-	if (Transform* t = GetComponent<Transform>())
+	if (Transform* t = GetTransform())
 	{
 		if (Transform* parent = t->GetParent())
+		{
+			return parent->GetOwner();
+		}
+	}
+	if (RectTransform* rect = GetRectTransform())
+	{
+		if (RectTransform* parent = rect->GetParent())
 		{
 			return parent->GetOwner();
 		}
@@ -340,6 +445,10 @@ void GameObject::SetLayer(Layer _layer)
 
 }
 
+/**
+ * @brief 派生Componentの保存実装によらず、復元に必要な型名と有効状態を保存する
+ * @return オブジェクト情報と各Component固有の設定を含むJSON
+ */
 nlohmann::json GameObject::SaveGameObject()
 {
 	nlohmann::json objJson;
@@ -357,7 +466,8 @@ nlohmann::json GameObject::SaveGameObject()
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
-		// 派生コンポーネントの実装に依存せず、共通の有効状態を必ず保存する。
+		// 固有データを保存しないComponentにも、復元に必要な共通情報を付与する。
+		compJson["Type"] = comp->GetTypeName();
 		compJson["Enable"] = comp->GetEnable();
 		objJson["Components"].push_back(compJson);
 	}
@@ -365,6 +475,10 @@ nlohmann::json GameObject::SaveGameObject()
 	return objJson;
 }
 
+/**
+ * @brief GUIと共通のFactoryからComponentを復元し、固有設定と有効状態を読み込む
+ * @param inJson 従来形式の型名とComponent設定を含む保存データ
+ */
 void GameObject::LoadGameObject(const nlohmann::json& inJson)
 {
 	//右の方はデフォルト値
@@ -385,16 +499,12 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 			//Typeでコンポーネントの種類を判別して、適切なクラスのLoadComponentを呼び出す
 			std::string type = compJson.value("Type", "");
 
-			auto it = ComponentFactory::componentFactories.find(type);
-			if (it != ComponentFactory::componentFactories.end())
+			Component* newComp = ComponentFactory::CreateComponent(type, this);
+			if (newComp)
 			{
-				Component* newComp = it->second(this); // 生成と同時にポインタを受け取る
-				if (newComp)
-				{
-					newComp->LoadComponent(compJson);
-					// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
-					newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
-				}
+				newComp->LoadComponent(compJson);
+				// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
+				newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
 			}
 		}
 	}

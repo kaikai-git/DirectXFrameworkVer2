@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
 #include <SimpleMath.h>
-#include "IInteracted.h"
-#include "GameObjectReference.h"
+#include "Interact/IInteracted.h"
+#include "GameObject/GameObjectReference.h"
 class Transform;
 class GameObjectReference;
 class FirstPersonCamera;
@@ -23,8 +23,9 @@ enum class LockerState
  */
 class LockerBehaviour : public Component ,public IInteracted
 {
+	DECLARE_COMPONENT(LockerBehaviour)
+
 private:
-	Transform* mTransform = nullptr;
 
 	GameObjectReference mLockerCamTObj;								//ロッカー内のカメラのトランスフォーム用空オブジェクトの参照
 	DirectX::SimpleMath::Vector3 mBaseRotationDegree;				//開閉処理で変更しないX・Zのローカル回転
@@ -37,7 +38,6 @@ private:
 	LockerState mLockerState = LockerState::CLOSED_OUTSIDE;		//現在のロッカーとプレイヤーの状態
 
 	//プレイヤーカメラ関係
-	GameObjectReference mFirstPersonCamObj;							//一人称カメラオブジェクトの参照
 	Transform* mFirstPersonCamT = nullptr;							//一人称カメラオブジェクトのトランスフォーム 移中に視点入力を停止する
 	FirstPersonCamera* mFirstPersonCamComp = nullptr;				//一人称カメラコンポーネント
 	PlayerMover* mPlayerMover = nullptr;								//ロッカー内で停止するプレイヤー移動コンポーネント
@@ -63,13 +63,12 @@ private:
 	void UpdateTransitionCamera(float deltaTime);
 public:
 	LockerBehaviour(GameObject* owner, const int& updateOrder = 100);
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void ApplyRotation(float deltaTime);
 	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 	void OnInteracted()override;
+	void OnInteracted(GameObject* interactor) override;
 	void SetLockerCameraObject(GameObject* gameObject) { mLockerCamTObj.Set(gameObject); }
 	GameObject* GetLockerCameraObject() const { return mLockerCamTObj.Get(); }
 	void RequestTransitionCamera();

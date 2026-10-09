@@ -1,10 +1,11 @@
 ﻿#include "Renderer.h"
-#include "Debugger.h"
 #include <locale.h>
 #include "PostProcess/PostProcess.h"
 #include "System/Render/UI/UIDefine.h"
-#include "TextRenderer.h"
+#include "System/Render/Text/TextRenderer.h"
 #include "OutlineRenderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
+#include "ShadowTypes.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -26,6 +27,7 @@ ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
 std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
+std::unique_ptr<ShadowRenderer> Renderer::mShadowRenderer;
 
 ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
 
@@ -163,6 +165,14 @@ HRESULT Renderer::InitDevice()
 	hr = outlineRenderer->Initialize();
 	if (FAILED(hr)) return hr;
 	mOutlineRenderer = std::move(outlineRenderer);
+
+
+	auto shadowRenderer = std::make_unique<ShadowRenderer>();
+	hr = shadowRenderer->Initialize();
+
+	if (FAILED(hr)) return hr;
+	mShadowRenderer = std::move(shadowRenderer);
+
 	return InitTextRendering();
 }
 
@@ -179,9 +189,13 @@ HRESULT Renderer::InitTextRendering()
 	return TextRenderer::GetInstance().Initialize(m_pDevice);
 }
 
-//--------------------------------------------------------------------------------------
-//ウィンドウごとの初期化処理（SwapChain,RenderTargetView,DepthStencilView,Viewport,定数バッファ）作成
-//--------------------------------------------------------------------------------------
+/**
+ * @brief ウィンドウごとのSwapChainと描画リソースを初期化する
+ * @param _width 初期クライアント領域の幅
+ * @param _height 初期クライアント領域の高さ
+ * @param hWnd 描画先のウィンドウ
+ * @return 初期化結果
+ */
 HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 {
 	HRESULT hr = S_OK;
@@ -215,6 +229,11 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	adapter->GetParent(__uuidof(IDXGIFactory), (void**)&factory);
 
 	hr = factory->CreateSwapChain(m_pDevice, &swapChainDesc, &m_pSwapChain);
+	if (SUCCEEDED(hr))
+	{
+		// Alt+EnterでDXGIの排他モードへ移行しないよう、切り替えをWin32側へ一本化する。
+		hr = factory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER);
+	}
 
 	dxgiDevice->Release();
 	adapter->Release();
@@ -265,18 +284,16 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 		return E_FAIL;
 	}
 
-	// Debuggerの初期化
-	#ifdef _DEBUG
-	Debugger::GetInstance().Initialize(hWnd, m_pDevice, m_pDeviceContext);
-	#endif
-
 	return S_OK;
 }
 
 
-//--------------------------------------------------------------------------------------
-// レンダーターゲットビュー・デプスステンシルバッファ・デプスステンシルビュー作成
-//--------------------------------------------------------------------------------------
+/**
+ * @brief バックバッファ、深度バッファ、Scene描画先を同じ寸法で作成する
+ * @param width 描画先の幅
+ * @param height 描画先の高さ
+ * @return 作成結果
+ */
 HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height)
 {
 	//レンダーターゲットビュー作成
@@ -313,9 +330,9 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;	//ビューの次元を2Dテクスチャとして設定（2Dテクスチャ用のデプスステンシルビュー）
 	depthStencilViewDesc.Flags = 0; // 特別なフラグは設定しない（デフォルトの動作）
 
-	if (depthStencile != nullptr) m_pDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &m_pDepthStencilView);
-	if (FAILED(hr)) return hr;
+	hr = m_pDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &m_pDepthStencilView);
 	depthStencile->Release();
+	if (FAILED(hr)) return hr;
 
 	//オフスクリーン作成
 	hr = CreateOffscreenResources(width, height);
@@ -376,6 +393,73 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
 	return hr;
 }
 
+/**
+ * @brief Win32のクライアント寸法に合わせて画面サイズ依存リソースを再生成する
+ * @param newWidth 新しいクライアント領域の幅
+ * @param newHeight 新しいクライアント領域の高さ
+ * @return 再生成に成功した場合はS_OK
+ */
+HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
+{
+	if (!m_pSwapChain || newWidth <= 0 || newHeight <= 0 ||
+		(width == static_cast<uint32_t>(newWidth) && height == static_cast<uint32_t>(newHeight)))
+	{
+		return S_OK;
+	}
+
+	const uint32_t previousWidth = width;
+	const uint32_t previousHeight = height;
+	const auto releaseSizeResources = [this]()
+	{
+		SAFE_RELEASE(m_pSceneShaderResourceView);
+		SAFE_RELEASE(m_pSceneRenderTargetView);
+		SAFE_RELEASE(m_pSceneTexture);
+		SAFE_RELEASE(m_pDepthStencilView);
+		SAFE_RELEASE(m_pBackBufferRenderTargetView);
+	};
+
+	// ResizeBuffersの前にバックバッファへの参照を外す。共有ContextのSamplerなどは維持する。
+	m_pDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+	ID3D11ShaderResourceView* nullResource = nullptr;
+	m_pDeviceContext->PSSetShaderResources(0, 1, &nullResource);
+	m_pDeviceContext->Flush();	//Contextに溜まっているGPUコマンドをドライバへ送る
+	releaseSizeResources();	//古いサイズのリソースを解放
+
+	//SwapChainが持っているBackBufferを新しいサイズに変更
+	HRESULT hr = m_pSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
+		static_cast<UINT>(newHeight), DXGI_FORMAT_UNKNOWN, 0);
+
+	if (FAILED(hr))
+	{
+		CreateRenderAndDepethResources(previousWidth, previousHeight);
+		return hr;
+	}
+
+	hr = CreateRenderAndDepethResources(static_cast<uint32_t>(newWidth),
+		static_cast<uint32_t>(newHeight));
+	if (FAILED(hr))
+	{
+		// 再生成が途中で失敗した場合、直前の描画寸法へ戻して描画を継続できるようにする。
+		releaseSizeResources();
+		if (SUCCEEDED(m_pSwapChain->ResizeBuffers(0, previousWidth, previousHeight,
+			DXGI_FORMAT_UNKNOWN, 0)))
+		{
+			CreateRenderAndDepethResources(previousWidth, previousHeight);
+		}
+		return hr;
+	}
+
+	width = static_cast<uint32_t>(newWidth);
+	height = static_cast<uint32_t>(newHeight);
+	D3D11_VIEWPORT viewport{};
+	viewport.Width = static_cast<FLOAT>(width);
+	viewport.Height = static_cast<FLOAT>(height);
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	m_pDeviceContext->RSSetViewports(1, &viewport);
+	return S_OK;
+}
+
 
 //--------------------------------------------------------------------------------------
 //ウィンドウの終了処理
@@ -415,6 +499,7 @@ void Renderer::UninitDevice()
 		m_pDeviceContext->ClearState();
 
 	}
+	mShadowRenderer.reset();
 	mOutlineRenderer.reset();
 
 	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
@@ -435,42 +520,93 @@ void Renderer::UninitDevice()
 }
 
 
-//--------------------------------------------------------------------------------------
-//描画開始
-//--------------------------------------------------------------------------------------
-void Renderer::DrawStart()
+
+
+/**
+ * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
+ *
+ * Shadow PassからScene Passへ切り替わる際に、前のPassのViewportやShader Stageへ依存
+ * すると、複数WindowやShadow無効時だけ描画結果が変わる可能性がある。そのため、Mesh
+ * ごとに変わるShaderやInputLayoutは各Rendererへ任せ、Scene全体で共有する状態だけを
+ * この関数で毎回設定する。
+ */
+void Renderer::BeginScenePass()
 {
+	if (!m_pDeviceContext)
+	{
+		return;
+	}
 
 	//画面塗りつぶし色
-	float clearColor[4] = { 0.1f,0.1f,0.1f,1.0f };
+	const float clearColor[4] = { 0.1f, 0.1f, 0.1f, 1.0f };
 
 	// ビューポート設定
+	// Shadow Passで設定された解像度のViewportを、Window描画用の大きさへ戻す。
 	D3D11_VIEWPORT viewport{};
-	viewport.Width = (FLOAT)width;   // ビューポートの幅
-	viewport.Height = (FLOAT)height; // ビューポートの高さ
-	viewport.MinDepth = 0.0f;                          // 深度範囲の最小値
-	viewport.MaxDepth = 1.0f;                          // 深度範囲の最大値
-	viewport.TopLeftX = 0;                             // ビューポートの左上隅のX座標
-	viewport.TopLeftY = 0;                             // ビューポートの左上隅のY座標）
+	viewport.Width = static_cast<FLOAT>(width);   // ビューポートの幅
+	viewport.Height = static_cast<FLOAT>(height); // ビューポートの高さ
+	viewport.MinDepth = 0.0f;                     // 深度範囲の最小値
+	viewport.MaxDepth = 1.0f;                     // 深度範囲の最大値
+	viewport.TopLeftX = 0.0f;                     // ビューポートの左上隅のX座標
+	viewport.TopLeftY = 0.0f;                     // ビューポートの左上隅のY座標
 	m_pDeviceContext->RSSetViewports(1, &viewport);
 
+	//描画先のキャンパスと使用する深度バッファを指定する
+	// Scene Passの描画先を明示し、ShadowMapのDSVが残った状態で描画しないようにする。
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pSceneRenderTargetView,
+		m_pDepthStencilView);
+	//ポストプロセスなどで描画先を切り替える場合も、Scene Pass開始時に元へ戻す。
+
+	// Scene Passで共通する固定機能Stateを設定する。Mesh専用Stateは各Rendererが設定する。
+	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+	// 3D描画の前後関係を深度バッファで判定する
+	SetDepthState(DepthState::ReadWrite);
+	SetBlendState(BS_NONE);
 
 	//ウィンドウごとに定数バッファを指定
+	// 通常の3D頂点Shaderが共有する行列BufferをScene Pass開始時に再バインドする。
 	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
 	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
+	// 通常のPixel Shaderが参照するLight BufferもScene共通Stateとして再バインドする。
+	m_pDeviceContext->PSSetConstantBuffers(3, 1, &m_pLightConstantBuffer);
 
-	//描画先のキャンパスと使用する深度バッファを指定する
-	m_pDeviceContext->OMSetRenderTargets(1, &m_pSceneRenderTargetView, m_pDepthStencilView);	//ポストエフェクトとかする時、1を変えるんかな？
-	// 3D描画の前後関係を深度バッファで判定する
-	SetDepthState(DepthState::ReadWrite);
-
+	// ShadowRendererが保持するScene用リソースを、Shadow Passの実行結果に依存せず設定する。
+	if (mShadowRenderer)
+	{
+		mShadowRenderer->BindSceneResources();
+	}
+	//else
+	//{
+	//	// Rendererだけが存在する初期化途中でも、前の描画で残ったShadow参照を使わない。
+	//	ID3D11ShaderResourceView* nullResource = nullptr;
+	//	ID3D11SamplerState* nullSampler = nullptr;
+	//	ID3D11Buffer* nullBuffer = nullptr;
+	//	m_pDeviceContext->PSSetShaderResources(
+	//		ShadowBinding::ShadowMapTextureSlot,
+	//		1,
+	//		&nullResource);
+	//	m_pDeviceContext->PSSetSamplers(
+	//		ShadowBinding::ShadowSamplerSlot,
+	//		1,
+	//		&nullSampler);
+	//	m_pDeviceContext->PSSetConstantBuffers(
+	//		ShadowBinding::SceneLightConstantBufferSlot,
+	//		1,
+	//		&nullBuffer);
+	//}
 
 	//描画先キャンパスを塗りつぶし
+	// Passの開始時点で前フレームの色を残さない。
 	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
-	m_pDeviceContext->ClearDepthStencilView(m_pDepthStencilView, D3D11_CLEAR_DEPTH,1.0f,0);
-
+	m_pDeviceContext->ClearDepthStencilView(
+		m_pDepthStencilView,
+		D3D11_CLEAR_DEPTH,
+		1.0f,
+		0);
 }
 
 //--------------------------------------------------------------------------------------
@@ -783,7 +919,7 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 }
 
 
-void Renderer::ApplyPostProcess()
+void Renderer::ApplyPostProcess(bool applyEffects)
 {
 	// バックバッファへ切り替える
 	m_pDeviceContext->OMSetRenderTargets(
@@ -795,7 +931,7 @@ void Renderer::ApplyPostProcess()
 	SetBlendState(BS_NONE);
 
 	// PostProcessのShader、頂点バッファを設定して描画
-	mPostProcess->Draw(m_pSceneShaderResourceView);
+	mPostProcess->Draw(m_pSceneShaderResourceView, applyEffects);
 }
 
 void Renderer::DrawPostProcessDebugWindow()
@@ -810,7 +946,7 @@ void Renderer::DrawPostProcessDebugWindow()
  * @brief デバッグ描画用に描画先を戻す
  *
  */
-void Renderer::BeginOverlayPass()
+void Renderer::BeginDrawDebugPass()
 {
 	m_pDeviceContext->OMSetRenderTargets(
 		1,

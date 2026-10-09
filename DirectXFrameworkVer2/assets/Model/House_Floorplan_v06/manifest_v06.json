@@ -1,0 +1,172 @@
+{
+  "version": "v06",
+  "units": "meters",
+  "wall_height": 2.85,
+  "wall_thickness": 0.18,
+  "door_height": 2.2,
+  "doors": [
+    {
+      "name": "Entrance",
+      "axis": "H",
+      "fixed": 13.35,
+      "a": 4.58,
+      "b": 5.91,
+      "rooms": [
+        "Outside",
+        "Hall"
+      ]
+    },
+    {
+      "name": "WestRoom",
+      "axis": "V",
+      "fixed": 4.1,
+      "a": 9.5,
+      "b": 10.83,
+      "rooms": [
+        "Hall",
+        "West"
+      ]
+    },
+    {
+      "name": "NorthRoom",
+      "axis": "H",
+      "fixed": 3.12,
+      "a": 6.75,
+      "b": 8.08,
+      "rooms": [
+        "Hall",
+        "North"
+      ]
+    },
+    {
+      "name": "CentralRoom",
+      "axis": "V",
+      "fixed": 6.32,
+      "a": 6.869999999999999,
+      "b": 8.2,
+      "rooms": [
+        "Hall",
+        "Central"
+      ]
+    },
+    {
+      "name": "SoutheastRoom",
+      "axis": "H",
+      "fixed": 5.21,
+      "a": 14.59,
+      "b": 15.92,
+      "rooms": [
+        "Hall",
+        "Southeast"
+      ]
+    }
+  ],
+  "coordinate_conversion": {
+    "origin_plan_m": [
+      5.245,
+      13.35
+    ],
+    "blender_y": "plan origin y minus plan y"
+  },
+  "rooms": {
+    "West": "Living room: walnut planks, floral paper and wood wainscoting",
+    "North": "aged pale tiles",
+    "Central": "faded red carpet / bedroom wallpaper",
+    "Southeast": "Kitchen: aged checker tiles, localized dried blood, ceramic backsplash",
+    "Hall": "timber / damp plaster"
+  },
+  "stats": {
+    "01_HOUSE_GEO_v03": {
+      "triangles": 4718
+    },
+    "02_ROOF_GEO_v03_Toggle_visibility": {
+      "triangles": 5276
+    },
+    "03_COLLISION_v03_Not_for_render": {
+      "triangles": 2216
+    }
+  },
+  "footprint": "main rectangle plus west and north wings, per reference",
+  "furniture": false,
+  "door_leaves": false,
+  "texture_source": "Built-in imagegen style edit of v02 atlas, coarse raster palette; auxiliary textures retained",
+  "living_room": "West",
+  "kitchen": "Southeast L-shape",
+  "atlas_size": [
+    1254,
+    1254
+  ],
+  "atlas_grid": "3x3; direct diffuse texture and mesh UVs; no Blender-only mapping node required",
+  "collision_geometry_unchanged": false,
+  "roof_geometry_unchanged": true,
+  "blood_floor_patch_plan_m": {
+    "x": [
+      10.32,
+      14.32
+    ],
+    "y": [
+      7.35,
+      11.35
+    ]
+  },
+  "room_walls_and_doors_moved": false,
+  "triangles": {
+    "01_HOUSE_GEO_v03": 4718,
+    "02_ROOF_GEO_v03_Toggle_visibility": 5276,
+    "03_COLLISION_v03_Not_for_render": 2216
+  },
+  "geometry_and_uv_unchanged": true,
+  "mesh_count": 31,
+  "atlas_pixel_size": [
+    1254,
+    1254
+  ],
+  "style": "coarse raster details, reduced palette, matte diffuse",
+  "note": "Atlas was repainted by built-in imagegen; no image downsampling or Python image editing",
+  "layout_revision": {
+    "drawing_coordinates_m": {
+      "bedroom_top": 5.21,
+      "bedroom_bottom": 10.26
+    },
+    "bedroom_clear_depth_before_after": [
+      3.87,
+      4.87
+    ],
+    "north_corridor_clear_width_before_after": [
+      1.91,
+      1.91
+    ],
+    "building_world_matrix_preserved": [
+      [
+        2.9806246757507324,
+        0.0,
+        0.0,
+        -3.409881830215454
+      ],
+      [
+        0.0,
+        2.9806246757507324,
+        0.0,
+        -7.2364630699157715
+      ],
+      [
+        0.0,
+        0.0,
+        2.9806246757507324,
+        -2.0614821910858154
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "note": "Dimensions above are in original design coordinates, before the existing object transform.",
+    "exterior_roof_living_room_unchanged": true,
+    "modified_vertex_counts": {
+      "GEO_House_Floorplan_005": 795,
+      "COL_House_Floorplan_005": 272
+    }
+  }
+}

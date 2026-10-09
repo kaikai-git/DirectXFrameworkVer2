@@ -6,12 +6,11 @@
 PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, const int& updateOrder)
 	:Component(owner,updateOrder)
 {
-	componentName = "PlayerColliderMarker";
 
 }
 
 
-void PlayerColliderMarker::Start()
+void PlayerColliderMarker::StartRuntime()
 {
 }
 
@@ -21,25 +20,5 @@ void PlayerColliderMarker::Start()
  */
 void PlayerColliderMarker::CollectCollider()
 {
-	Transform* thisT = mOwner->GetComponent<Transform>();
-
-	childCols = thisT->GetComponentsInChildren<Collider>();
-}
-
-
-
-void PlayerColliderMarker::DebugComponent()
-{
-}
-
-void PlayerColliderMarker::LoadComponent(const nlohmann::json& compJson)
-{
-}
-
-nlohmann::json PlayerColliderMarker::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-
-	return compJson;
+	childCols = mTransform->GetComponentsInChildren<Collider>();
 }

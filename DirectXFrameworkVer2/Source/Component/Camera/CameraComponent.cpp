@@ -5,25 +5,6 @@
 CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "CameraComponent";
-
-}
-
-void CameraComponent::Start()
-{
-	Transform* t = mOwner->GetComponent<Transform>();
-
-	//Transformガついていた時
-	if (t)
-	{
-		camTransform = t;
-	}
-	//無ければ付ける
-	else
-	{
-		camTransform = mOwner->AddComponent<Transform>();
-	}
-	//camTransform->SetLocalPosition(0,0,-10);
 }
 
 void CameraComponent::Draw(Renderer* renderere)
@@ -42,9 +23,9 @@ void CameraComponent::SetCamera(Renderer* renderere)
 	// 親子関係を含むワールド座標・回転を取得
 	Vector3 pos(0.0f, 0.0f, -10.0f);
 	Quaternion camRot = Quaternion::Identity;
-	if (camTransform)
+	if (mTransform)
 	{
-		Matrix worldMatrix = camTransform->GetWorldMatrix();
+		Matrix worldMatrix = mTransform->GetWorldMatrix();
 		Vector3 worldScale;
 		worldMatrix.Decompose(worldScale, camRot, pos);
 	}
@@ -73,13 +54,6 @@ void CameraComponent::SetCamera(Renderer* renderere)
 }
 
 
-
-nlohmann::json CameraComponent::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;  
-	return compJson;
-}
 
 //void CameraComponent::LoadComponent(nlohmann::json compJson)
 //{

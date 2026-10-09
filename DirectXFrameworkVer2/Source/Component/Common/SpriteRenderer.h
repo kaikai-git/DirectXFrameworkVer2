@@ -15,6 +15,8 @@ using namespace DirectX::SimpleMath;
 class Transform;
 class SpriteRenderer : public Component
 {
+	DECLARE_COMPONENT(SpriteRenderer)
+
 
 private:
     //頂点データ
@@ -28,13 +30,12 @@ private:
     ComPtr<ID3D11ShaderResourceView>mSrv{};	//シェーダーリソースビュー
     std::shared_ptr<Texture> mTexture;
 
-    Transform* transform = nullptr;
 
     std::string currentSpriteKey;
 public:
     SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
     ~SpriteRenderer();
-    void Start()override;
+    void StartRuntime()override;
     void Draw(Renderer* renderer)override;
     void SetSprite();
     void SetSprite(const std::string& filepath);

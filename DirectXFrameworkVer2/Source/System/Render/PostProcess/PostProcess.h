@@ -1,15 +1,19 @@
 ﻿#pragma once
+#include "ColorGrading.h"
+#include "Vignette.h"
+#include "VHS.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 
 #include <SimpleMath.h>
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <d3d11.h>
 #include <filesystem>
 #include <vector>
 #include <wrl/client.h>
-
 /**
  * @brief ポストプロセス描画用の頂点
  */
@@ -25,9 +29,23 @@ struct PostProcessVertex
  */
 struct alignas(16) PostProcessConstantBuffer
 {
-	std::uint32_t isEnabled = 1;
+	std::uint32_t postProcessEnabled = 1;
+	// 固有設定をHLSLと同じ16バイト境界から配置する。
 	float padding[3]{};
+	ColorGrading::ColorGradingSettings colorGradingSetting;
+	Vignette::VignetteSettings vignette;
+	VHS::VHSSettings vhs;
 };
+
+static_assert(sizeof(PostProcessConstantBuffer) == 112);
+static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
+static_assert(alignof(PostProcessConstantBuffer) == 16);
+static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
+static_assert(offsetof(PostProcessConstantBuffer, vignette) == 48);
+static_assert(offsetof(PostProcessConstantBuffer, vhs) == 80);
+static_assert(sizeof(VHS::VHSSettings) == 32);
+static_assert(alignof(VHS::VHSSettings) == 16);
+
 
 /**
  * @brief シーンの描画結果へ画面全体の画像処理を適用する
@@ -44,13 +62,17 @@ private:
 
 	// ポストプロセス専用シェーダー
 	Shader mShader;
+	ColorGrading mColorGrading;
+	Vignette mVignette;
+	VHS mVHS;
 
 	// 画面端でテクスチャが繰り返されないようにClampするサンプラー
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> mClampSamplerState;
 	Microsoft::WRL::ComPtr<ID3D11Buffer> mConstantBuffer;
 
 	bool mInitialized = false;
-	bool mIsEnabled = true;
+	bool mEnabled = true;
+	std::chrono::steady_clock::time_point mAnimationStartTime = std::chrono::steady_clock::now();
 	std::filesystem::path mSettingsFilePath{ "assets/Data/Rendering/PostProcessSettings.json" };
 
 	void LoadSettings();
@@ -62,12 +84,13 @@ public:
 	bool Initialize();
 
 	/**
-	 * @brief シーンテクスチャをバックバッファ全体へ描画する
+	 * @brief シーンテクスチャをバックバッファへ転送し、指定時だけ画像効果を適用する
 	 * @param sceneShaderResourceView シーン描画結果のSRV
+	 * @param applyEffects 呼び出し元が画像効果を許可する場合true
 	 */
-	void Draw(ID3D11ShaderResourceView* sceneShaderResourceView);
+	void Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool applyEffects);
 
 	void DebugWindow();
-	bool IsEnabled() const { return mIsEnabled; }
+	bool IsEnabled() const { return mEnabled; }
 	void SetEnabled(bool isEnabled);
 };

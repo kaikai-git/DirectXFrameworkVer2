@@ -60,12 +60,53 @@ public:
 	struct SweepHit
 	{
 		bool isHit = false;
-		float distance = 0.0f;
-		Collider* hitCollider = nullptr;
-		GameObject* hitObject = nullptr;
+		float distance = 0.0f;														//移動開始位置から、最初に衝突するまでの移動距離
+		Collider* hitCollider = nullptr;											//実際に衝突したColliderそのもの
+		GameObject* hitObject = nullptr;											//衝突したColliderを持っているGameObject
 		DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
-		DirectX::SimpleMath::Vector3 normal = DirectX::SimpleMath::Vector3::Zero;
+		DirectX::SimpleMath::Vector3 normal = DirectX::SimpleMath::Vector3::Zero;	//衝突した面の法線
 	};
+
+	/**
+	 * @brief 2つのColliderの重なりを解消するための押し出し結果
+	 */
+	struct PenetrationHit
+	{
+		bool isOverlapping = false;
+		DirectX::SimpleMath::Vector3 direction = DirectX::SimpleMath::Vector3::Zero; // 第1引数を押し出すワールド方向（単位ベクトル）
+		float depth = 0.0f; // ワールド空間の押し出し距離。接触のみの場合は0
+		const Collider* hitCollider = nullptr;
+	};
+
+	/**
+	 * @brief KinematicMoverによる移動解決の結果
+	 */
+	struct MoveResult
+	{
+		DirectX::SimpleMath::Vector3 startPosition = DirectX::SimpleMath::Vector3::Zero;
+		DirectX::SimpleMath::Vector3 requestedMove = DirectX::SimpleMath::Vector3::Zero;
+		DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
+		DirectX::SimpleMath::Vector3 actualMove = DirectX::SimpleMath::Vector3::Zero; // 初期めり込み補正を含む変位
+		bool isHit = false; // めり込み補正またはSweepで衝突したか
+		bool isSupported = false; // 未対応形状は開始位置のまま返す
+		PenetrationHit penetration{};
+		SweepHit sweep{};
+		int penetrationIterations = 0;
+		int sweepIterations = 0;
+	};
+
+	
+	/**
+	 * @brief 2つのColliderのワールド姿勢から重なりを解消する方向と距離を求める
+	 * @param first 押し出し方向を求めるCollider
+	 * @param firstWorld firstのワールド行列
+	 * @param second 衝突相手のCollider
+	 * @param secondWorld secondのワールド行列
+	 * @return 重なりの有無、押し出し方向、深さを含む結果
+	 */
+	static PenetrationHit ComputePenetration(const Collider& first,
+		const DirectX::SimpleMath::Matrix& firstWorld, const Collider& second,
+		const DirectX::SimpleMath::Matrix& secondWorld);
 
 	
 	//static std::vector<DebugLine> s_DebugLines;
@@ -75,11 +116,24 @@ public:
 		float duration = 0.0f);
 
 	//static std::vector<LineRenderer*> m_debugRays;	//描画するレイ
+	/**
+	 * @brief シーン内のColliderへレイを照射し、最も近い衝突を返す
+	 * @param ray 発射するレイ
+	 * @param owner 自己衝突判定から除外するGameObject
+	 * @param adminLayerMask 衝突判定対象のレイヤー
+	 * @return 最も近いColliderとの衝突結果
+	 */
 	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = ALL_LAYER_MASK);
 	static CollisionHit OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //指定姿勢のColliderとシーン内Colliderの重なりを調べる
 	static CollisionHit SweepCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& startWorldMatrix, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //Colliderを移動させ、移動中に最初に衝突する位置を調べる
-	//指定したカプセルを移動させ、Box/OBB、Capsule、MeshColliderとの最初の接触を返す。
-	//movement がゼロの場合は開始位置の重なり判定として利用できる。
+	/**
+	 * @brief 指定したカプセルを移動させ、最初に接触するColliderを返す
+	 * @param capsule 移動開始時のワールド空間カプセル
+	 * @param movement 移動量
+	 * @param owner 自己衝突判定から除外するGameObject
+	 * @param layerMask 衝突判定対象のレイヤー
+	 * @return Box/OBB、Capsule、MeshColliderとの最初の接触結果
+	 */
 	static SweepHit CapsuleCast(const Capsule& capsule, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK);
 	//static void DrawRay(Ray3D ray, DirectX::SimpleMath::Vector3 color = DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));	//始点から終点までレイを表示（デフォルトで赤色）
 };

@@ -10,19 +10,49 @@
 
 using namespace DirectX::SimpleMath;
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 SceneCameraController::SceneCameraController(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "SceneCameraController";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("MoveSpeed", "Move Speed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("FastMultiplier", "Fast Multiplier", mFastMultiplier, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("LookSensitivity", "Look Sensitivity", mLookSensitivity, 0.01f, 0.01f, 2.0f);
+
 }
 
-void SceneCameraController::Start()
+void SceneCameraController::StartRuntime()
 {
-    mTransform = mOwner->GetComponent<Transform>();
-    if (!mTransform)
-    {
-        mTransform = mOwner->AddComponent<Transform>();
-    }
+	InitializeView();
+}
+
+/**
+ * @brief Edit中の初回操作前に現在のカメラ角度を復元する
+ */
+void SceneCameraController::StartEditor()
+{
+	InitializeView();
+}
+
+/**
+ * @brief Edit中もSceneViewを移動できるよう、カメラ操作だけを実行する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void SceneCameraController::UpdateEditor(float deltaTime)
+{
+	UpdateViewInput(deltaTime);
+}
+
+/**
+ * @brief 現在の回転から操作角度を復元し、EditからPlayへ移った後の入力で向きが飛ぶのを防ぐ
+ */
+void SceneCameraController::InitializeView()
+{
+	if (!mTransform) return;
 
     const Vector3 euler =  mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 
@@ -30,7 +60,16 @@ void SceneCameraController::Start()
     mYaw = euler.y;
 }
 
-void SceneCameraController::Update(float deltaTime)
+void SceneCameraController::UpdateRuntime(float deltaTime)
+{
+	UpdateViewInput(deltaTime);
+}
+
+/**
+ * @brief SceneViewの入力を移動と回転へ変換する
+ * @param deltaTime 前フレームからの経過時間
+ */
+void SceneCameraController::UpdateViewInput(float deltaTime)
 {
     if (!mTransform)
     {
@@ -86,6 +125,7 @@ void SceneCameraController::Update(float deltaTime)
     const Quaternion rotation = mTransform->GetLocalRotation();
     const Matrix rotationMatrix = Matrix::CreateFromQuaternion(rotation);
 
+    // カメラの向きに沿って移動できるよう、ローカルの前方・右方向をワールド方向へ変換する。
     Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
     Vector3 right = Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
     Vector3 movement = Vector3::Zero;
@@ -97,6 +137,7 @@ void SceneCameraController::Update(float deltaTime)
     if (DebugInput::GetKeyPress(VK_E)) movement += Vector3::UnitY;
     if (DebugInput::GetKeyPress(VK_Q)) movement -= Vector3::UnitY;
 
+    // 入力がないときの正規化を避け、斜め移動だけ速度が増えることも防ぐ。
     if (movement.LengthSquared() <= 0.000001f)
     {
         return;
@@ -126,28 +167,9 @@ void SceneCameraController::SetAcceptInput(bool acceptInput)
 
 void SceneCameraController::DebugComponent()
 {
-    ImGui::DragFloat("Move Speed", &mMoveSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Fast Multiplier", &mFastMultiplier, 0.1f, 1.0f, 20.0f);
-    ImGui::DragFloat("Look Sensitivity", &mLookSensitivity, 0.01f, 0.01f, 2.0f);
+	Component::DebugComponent();
     ImGui::TextUnformatted("RMB + Mouse: Look");
     ImGui::TextUnformatted("RMB + WASD: Move");
     ImGui::TextUnformatted("RMB + Q/E: Down/Up");
     ImGui::TextUnformatted("RMB + Shift: Fast Move");
-}
-
-nlohmann::json SceneCameraController::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["Type"] = componentName;
-    compJson["MoveSpeed"] = mMoveSpeed;
-    compJson["FastMultiplier"] = mFastMultiplier;
-    compJson["LookSensitivity"] = mLookSensitivity;
-    return compJson;
-}
-
-void SceneCameraController::LoadComponent(const nlohmann::json& compJson)
-{
-    mMoveSpeed = compJson.value("MoveSpeed", mMoveSpeed);
-    mFastMultiplier = compJson.value("FastMultiplier", mFastMultiplier);
-    mLookSensitivity = compJson.value("LookSensitivity", mLookSensitivity);
 }

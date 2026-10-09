@@ -14,7 +14,12 @@
 #include "SoundDataBase.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "UI/RectTransform.h"
+#include "System/Debug/PrefabEditorPanel.h"
+#include "System/Debug/DebugDrawSettings.h"
+
+#pragma execution_character_set("utf-8")
 Debugger::Debugger() : isInitialized(false)
 {
 
@@ -27,9 +32,9 @@ Debugger::~Debugger()
 
 
 
-void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context)
+void Debugger::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context)
 {
-    if (isInitialized)
+    if (isInitialized || !hWnd || !device || !context)
     {
         return;
     }
@@ -43,13 +48,22 @@ void Debugger::Initialize(HWND hWnd, ComPtr<ID3D11Device> device, ComPtr<ID3D11D
     io.ConfigDpiScaleFonts = true;      //モニターのDPIに合わせて、ImGuiの文字サイズを自動調整します。
     io.ConfigDpiScaleViewports = true;  //モニターのDPIに合わせて、分離されたImGuiウィンドウの大きさや位置を調整する
 
+    // プレハブの確認文と失敗理由を日本語で読めるよう、Windowsの日本語フォントを使う。
+    char windowsDirectory[MAX_PATH]{};
+    GetWindowsDirectoryA(windowsDirectory, MAX_PATH);
+    const std::string fontPath = std::string(windowsDirectory) + "/Fonts/meiryo.ttc";
+    if (GetFileAttributesA(fontPath.c_str()) != INVALID_FILE_ATTRIBUTES)
+    {
+        io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 16.0f);
+    }
+
     ImGui::StyleColorsDark();
 
     // ImGuiのWindows用バックエンドとDirectX11用バックエンドの初期化をする
     ImGui_ImplWin32_Init(hWnd);
-    ImGui_ImplDX11_Init(device.Get(), context.Get());
+    ImGui_ImplDX11_Init(device, context);
 
-    activeWindow = hWnd;
+    hostWindow = hWnd;
     isInitialized = true;
 }
 
@@ -65,30 +79,12 @@ void Debugger::Shutdown()
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    activeWindow = nullptr;
+    hostWindow = nullptr;
     selectedObject = nullptr;
     isInitialized = false;
 }
 
-/**
- * @brief 、ImGuiが入力を受け取る対象のWin32ウィンドウを、別のHWNDへ切り替える
- *
- * @param hWnd
- */
-void Debugger::SetActiveWindow(HWND hWnd)
-{
-    //初期化できてなく、現在すでに登録されているウィンドウと、新しく渡されたウィンドウが同じ場合しょりしない
-    if (!isInitialized || !hWnd || activeWindow == hWnd)
-    {
-        return;
-    }
-    ImGui_ImplWin32_Shutdown(); //ImGuiのWin32バックエンドを終了
-    ImGui_ImplWin32_Init(hWnd); //新しいウィンドウで再初期化
-    activeWindow = hWnd;
-}
-
-
-void Debugger::BeginFrame(Renderer* renderer)
+void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera)
 {
     if (!isInitialized)
     {
@@ -117,7 +113,7 @@ void Debugger::BeginFrame(Renderer* renderer)
 
 
     //Ctrl + sでシーン情報保存
-    if (DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
+    if (SceneManager::GetInstance().IsEditMode() && DebugInput::GetKeyPress(VK_CONTROL) && DebugInput::GetKeyTrigger(VK_S))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
@@ -126,13 +122,21 @@ void Debugger::BeginFrame(Renderer* renderer)
     ShowPerformanceWindow();    //パフォーマンスを計測
     SoundDataBase::GetInstance().DebugWindow();     //サウンドの設定ウィンドウ
     LightManager::GetInstance().DebugWindow();
+	if (ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer())
+	{
+		shadowRenderer->DebugWindow();
+	}
 
-    renderer->DrawPostProcessDebugWindow();     //ポストプロセスのデバッグウィンドウ
+    if (gameRenderer)
+    {
+        // 設定を編集する対象をGameViewに固定し、SceneViewの表示設定には影響させない。
+        gameRenderer->DrawPostProcessDebugWindow();
+    }
 
 
     DebugDrawRay();
 
-    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects());
+    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects(), sceneCamera);
 }
 
 /**
@@ -305,7 +309,7 @@ void Debugger::EndFrame()
 }
 
 
-void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
+void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera)
 {
 
     if (!isInitialized)
@@ -313,18 +317,18 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>m_Objects)
         return;
     }
 
-    ShowHierarchy(m_Objects);
-    ShowInspector();
+    ShowHierarchy(objects);
+    ShowInspector(sceneCamera);
 
    
 
     
 }
 
-/// <summary>
-/// ヒエラルキーの表示
-/// </summary>
-/// <param name="objects"></param>
+/**
+ * @brief ヒエラルキーと、Edit中だけ使用できるプレハブ生成操作を表示する
+ * @param objects 表示するシーンのオブジェクト一覧
+ */
 void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 {
     // ImGui ウィンドウ
@@ -348,10 +352,12 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     GenerateGameObject();
 
     //ゲームオブジェクトセーブ
-    if (ImGui::Button("Save GameObject"))
+    if (SceneManager::GetInstance().IsEditMode() && ImGui::Button("Save GameObject"))
     {
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
+
+    prefabEditorPanel.DrawPrefabList(selectedObject);
 
     ImGui::End();
 }
@@ -394,10 +400,11 @@ void Debugger::DrawObjectTree(GameObject* obj)
 }
 
 
-/// <summary>
-/// インスペクターを表示
-/// </summary>
-void Debugger::ShowInspector()
+/**
+ * @brief 選択中のオブジェクトの設定と、所属するプレハブの保存・更新操作を表示する
+ * @param sceneCamera ギズモの表示に使うSceneViewのカメラ。nullptrならギズモを表示しない
+ */
+void Debugger::ShowInspector(CameraComponent* sceneCamera)
 {
     ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
@@ -410,6 +417,7 @@ void Debugger::ShowInspector()
 
     if (selectedObject == nullptr)
     {
+        prefabEditorPanel.DrawInspector(selectedObject);
         ImGui::Text("No object selected");
         ImGui::End();
         return;
@@ -452,12 +460,12 @@ void Debugger::ShowInspector()
 
         if (isSpatialComponent)
         {
-            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str());
+            isOpen = ImGui::CollapsingHeader(component->GetTypeName());
         }
         //Transform系以外なら閉じるための「×」を表示
         else
         {
-            isOpen = ImGui::CollapsingHeader(component->GetComponentName().c_str(),&keepComponent);
+            isOpen = ImGui::CollapsingHeader(component->GetTypeName(),&keepComponent);
         }
 
         //削除対象を記録する　削除は後程行う
@@ -488,19 +496,20 @@ void Debugger::ShowInspector()
     auto transform = selectedObject->GetComponent<Transform>();
     if (transform)
     {
-        Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-        if (scene && !scene->GetSceneCameraComponents().empty())
+        if (sceneCamera)
         {
-            Matrix view = scene->GetSceneCameraComponents()[0]->GetViewMatrix();
-            Matrix proj = scene->GetSceneCameraComponents()[0]->GetProjectionMatrix();
+            Matrix view = sceneCamera->GetViewMatrix();
+            Matrix proj = sceneCamera->GetProjectionMatrix();
             DrawTransformGizmo(*transform, view, proj);
         }
     }
 
+    prefabEditorPanel.DrawInspector(selectedObject);
     ImGui::End();
 }
 
 
+/** @brief 現在の状態と許可された遷移を表示し、操作結果をフレーム末尾へ予約する */
 void Debugger::ShowCurrentSceneName()
 {
     if (!isInitialized)
@@ -515,6 +524,31 @@ void Debugger::ShowCurrentSceneName()
 
     SceneManager& sceneManager = SceneManager::GetInstance();
     ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
+	// 遷移可能な操作だけを示し、PauseをEditと取り違えて新しいセッションを開始しない。
+	switch (sceneManager.GetEditorState())
+	{
+	case EditorState::Edit:
+		ImGui::TextUnformatted("Mode: Edit");
+		if (ImGui::Button("Play")) sceneManager.RequestEnterPlayMode();
+		break;
+	case EditorState::Play:
+		ImGui::TextUnformatted("Mode: Play");
+		if (ImGui::Button("Pause")) sceneManager.RequestPausePlayMode();
+		ImGui::SameLine();
+		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+		break;
+	case EditorState::Pause:
+		ImGui::TextUnformatted("Mode: Pause");
+		if (ImGui::Button("Resume")) sceneManager.RequestResumePlayMode();
+		ImGui::SameLine();
+		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+		break;
+	}
+	bool debugDrawEnabled = DebugDrawSettings::IsEnabled();
+	if (ImGui::Checkbox("Debug Draw", &debugDrawEnabled))
+	{
+		DebugDrawSettings::SetEnabled(debugDrawEnabled);
+	}
     ImGui::Separator();
 
     if (ImGui::Button("TestScene"))
@@ -530,6 +564,10 @@ void Debugger::ShowCurrentSceneName()
     {
         sceneManager.RequestChangeScene(TITLE);
 
+    }
+    else if (ImGui::Button("AlphaScene"))
+    {
+        sceneManager.RequestChangeScene(ALPHA);
     }
  
     ImGui::End();
@@ -579,18 +617,24 @@ void Debugger::GenerateGameObject()
     }
 }
 
+/**
+ * @brief JSON復元と同じ登録一覧を使い、GUIから追加できる型の不一致を防ぐ
+ * @param gameObject 選択したComponentの追加先
+ */
 void Debugger::AddComponentOnGUI(GameObject* gameObject)
 {
     ImGui::Dummy(ImVec2(0, 4));
     ImGui::Separator();
     ImGui::Dummy(ImVec2(0, 4));
+    const auto names = ComponentFactory::GetRegisteredTypeNames();
+    if (names.empty()) return;
     //先頭コンポーネントの名前を取得
-    static std::string currentSelected = ComponentFactory::componentFactories.begin()->first;
+    static std::string currentSelected = names.front();
 
     if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
     {
         //選択できるコンポーネントを表示
-        for (auto const& [name, factory] : ComponentFactory::componentFactories)
+        for (const auto& name : names)
         {
             bool is_selected = (currentSelected == name);
             //ユーザーの選択判定
@@ -604,12 +648,8 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
 
     if (ImGui::Button("Add"))
     {
-        auto it = ComponentFactory::componentFactories.find(currentSelected);
-        if (it != ComponentFactory::componentFactories.end())
-        {
-            //オブジェクトに対象コンポーネントを追加
-            it->second(gameObject);
-        }
+        //オブジェクトに対象コンポーネントを追加
+        ComponentFactory::CreateComponent(currentSelected, gameObject);
     }
 }
 

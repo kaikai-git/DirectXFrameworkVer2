@@ -134,6 +134,69 @@
             "Label": "GlassCrack",
             "Loop": false,
             "MaxDistance": 420.29998779296875
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakA",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakA",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakB",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakB",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakC.",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakC",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterOpen",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterOpen",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterClose",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterClose",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Clock",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ClockChime",
+            "Loop": false,
+            "MaxDistance": 60.79999923706055
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_TV",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "TV",
+            "Loop": true,
+            "MaxDistance": 20.0
         }
     ],
     "Version": 1

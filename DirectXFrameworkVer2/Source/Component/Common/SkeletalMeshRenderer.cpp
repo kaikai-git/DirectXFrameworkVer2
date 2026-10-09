@@ -4,6 +4,7 @@
 #include "GameObject.h"
 #include "Renderer.h"
 #include "ResourseManager.h"
+#include "System/Render/Shadow/ShadowRenderer.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -27,19 +28,15 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 )
 	: Component(owner, updateOrder)
 {
-	componentName = "SkeletalMeshRenderer";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterBoolProperty("Playing", "Playing", playing);
+	RegisterBoolProperty("Loop", "Loop", loop);
+	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
+	RegisterFloatProperty("PlaybackSpeed", "Playback Speed", playbackSpeed, 0.05f, 0.0f, 5.0f);
+	RegisterVector3Property("ModelRotationOffset", "Model Rotation Offset", modelRotationOffset, 1.0f, -180.0f, 180.0f);
+
 	SetModel(modelKey);
 	if (!animationKey.empty()) SetAnimation(animationKey);
-}
-
-/**
- * @brief コンポーネント開始処理
- *
- * 現在はモデルの読み込みをコンストラクタと設定復元時に行うため、
- * 開始時に追加の初期化は必要ない。
- */
-void SkeletalMeshRenderer::Start()
-{
 }
 
 /**
@@ -121,7 +118,7 @@ void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey)
  *
  * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
  */
-void SkeletalMeshRenderer::Update(float deltaTime)
+void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
 {
 	if (!mesh) return;
 
@@ -170,20 +167,8 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
 	if (!mesh || !shader.IsValid()) return;
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
-	{
-		const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
-			DirectX::XMConvertToRadians(modelRotationOffset.y),
-			DirectX::XMConvertToRadians(modelRotationOffset.x),
-			DirectX::XMConvertToRadians(modelRotationOffset.z));
-		Matrix worldMatrix = modelRotation * transform->GetWolrdMatrix();
-		renderer->SetWorldMatrix(&worldMatrix);
-	}
-	else
-	{
-		Matrix identity = Matrix::Identity;
-		renderer->SetWorldMatrix(&identity);
-	}
+	Matrix worldMatrix = GetRenderWorldMatrix();
+	renderer->SetWorldMatrix(&worldMatrix);
 
 	shader.SetGPU();
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -217,10 +202,53 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
+ * @brief CPUスキニング済み頂点を通常描画と同じ姿勢でShadow Passへ送る
+ * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+ *
+ * Shadow PassではBone Bufferを使わず、UpdateSkin()が更新したVertex3Dをそのまま使用する。
+ * これにより通常描画と影描画で異なるスキニング結果になることを防ぐ。
+ */
+void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
+{
+	if (!mesh ||
+		!mCastShadow ||
+		subsets.empty())
+	{
+		return;
+	}
+
+	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
+	vertexBuffer.SetGPU();
+	indexBuffer.SetGPU();
+
+	const Matrix world = GetRenderWorldMatrix();
+	shadowRenderer.DrawMesh(world, subsets);
+}
+
+/**
+ * @brief 通常描画と影描画で共有するワールド行列を取得する
+ * @return モデル回転補正を含むワールド行列、またはTransformがない場合の単位行列
+ */
+Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
+{
+	if (!mTransform)
+	{
+		return Matrix::Identity;
+	}
+
+	const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
+		DirectX::XMConvertToRadians(modelRotationOffset.y),
+		DirectX::XMConvertToRadians(modelRotationOffset.x),
+		DirectX::XMConvertToRadians(modelRotationOffset.z));
+	return modelRotation * mTransform->GetWolrdMatrix();
+}
+
+/**
  * @brief モデル、アニメーションおよび再生設定を編集するGUIを表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
+	Component::DebugComponent();
 	std::string selectedModelKey = currentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"Skeletal Model",
@@ -238,11 +266,6 @@ void SkeletalMeshRenderer::DebugComponent()
 	{
 		SetAnimation(selectedAnimationKey);
 	}
-
-	ImGui::Checkbox("Playing", &playing);
-	ImGui::Checkbox("Loop", &loop);
-	ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.05f, 0.0f, 5.0f);
-	ImGui::DragFloat3("Model Rotation Offset", &modelRotationOffset.x, 1.0f, -180.0f, 180.0f);
 }
 
 /**
@@ -251,18 +274,9 @@ void SkeletalMeshRenderer::DebugComponent()
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
-	nlohmann::json json;
-	json["Type"] = componentName;
+	auto json = Component::SaveComponent();
 	json["ModelPass"] = currentModelKey;
 	json["AnimationPass"] = currentAnimationKey;
-	json["PlaybackSpeed"] = playbackSpeed;
-	json["ModelRotationOffset"] = {
-		{ "x", modelRotationOffset.x },
-		{ "y", modelRotationOffset.y },
-		{ "z", modelRotationOffset.z }
-	};
-	json["Playing"] = playing;
-	json["Loop"] = loop;
 	return json;
 }
 
@@ -272,23 +286,9 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
-	if (compJson.contains("ModelRotationOffset"))
-	{
-		const auto& rotationOffset = compJson["ModelRotationOffset"];
-		modelRotationOffset.x = rotationOffset.value("x", modelRotationOffset.x);
-		modelRotationOffset.y = rotationOffset.value("y", modelRotationOffset.y);
-		modelRotationOffset.z = rotationOffset.value("z", modelRotationOffset.z);
-	}
-
-	if (compJson.contains("ModelPass"))
-	{
-		SetModel(compJson["ModelPass"].get<std::string>());
-	}
-	if (compJson.contains("AnimationPass"))
-	{
-		SetAnimation(compJson["AnimationPass"].get<std::string>());
-	}
-	playbackSpeed = compJson.value("PlaybackSpeed", playbackSpeed);
-	playing = compJson.value("Playing", playing);
-	loop = compJson.value("Loop", loop);
+	// アセット差し替え時の再生初期化を先に行い、保存された再生設定は最後に復元する。
+	if (compJson.contains("ModelPass")) SetModel(compJson["ModelPass"].get<std::string>());
+	if (compJson.contains("AnimationPass")) SetAnimation(compJson["AnimationPass"].get<std::string>());
+	mCastShadow = true;
+	Component::LoadComponent(compJson);
 }

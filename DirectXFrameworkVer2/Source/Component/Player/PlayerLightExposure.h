@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Component.h"
 
@@ -9,6 +9,8 @@ class PlayerColliderMarker;
  */
 class PlayerLightExposure : public Component
 {
+	DECLARE_COMPONENT(PlayerLightExposure)
+
 private:
 	PlayerColliderMarker* mPlayerColliderMarker = nullptr;
 	float mIllumination = 0.0f; //全PlayerMarkerの平均照度（0.0～1.0）
@@ -16,11 +18,9 @@ private:
 public:
 	PlayerLightExposure(GameObject* owner, const int& updateOrder = 2);
 
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 
 	float GetIllumination() const { return mIllumination; }
 };

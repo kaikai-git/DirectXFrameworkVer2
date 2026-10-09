@@ -1,0 +1,56 @@
+{
+  "meshes": {
+    "GEO_House_Floorplan_005": {
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 0
+    },
+    "GEO_Roof_Floorplan_005": {
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 0
+    },
+    "COL_House_Floorplan_005": {
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "duplicate_faces": 0
+    }
+  },
+  "doors": {
+    "Entrance": {
+      "clear_width_m": 1.33,
+      "tested_height_m": 2.0,
+      "result": "PASS"
+    },
+    "WestRoom": {
+      "clear_width_m": 1.33,
+      "tested_height_m": 2.0,
+      "result": "PASS"
+    },
+    "NorthRoom": {
+      "clear_width_m": 1.24,
+      "tested_height_m": 2.0,
+      "result": "PASS"
+    },
+    "CentralRoom": {
+      "clear_width_m": 1.33,
+      "tested_height_m": 2.0,
+      "result": "PASS"
+    },
+    "SoutheastRoom": {
+      "clear_width_m": 1.33,
+      "tested_height_m": 2.0,
+      "result": "PASS"
+    }
+  },
+  "route_check": {
+    "West": "reachable from entrance",
+    "North": "reachable from entrance",
+    "Central": "reachable from entrance",
+    "Southeast": "reachable from entrance",
+    "RightHall": "reachable from entrance",
+    "agent_radius_m": 0.32,
+    "agent_height_m": 2.0,
+    "note": "Grid clearance test only; actual Recast bake not performed"
+  }
+}

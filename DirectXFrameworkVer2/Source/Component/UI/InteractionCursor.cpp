@@ -4,21 +4,20 @@
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "Image.h"
-#include "PlayerDetector.h"
+#include "Component/Player/PlayerDetector.h"
 
 InteractionCursor::InteractionCursor(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "InteractionCursor";
 }
 
-void InteractionCursor::Start()
+void InteractionCursor::StartRuntime()
 {
 	ResolveReferences();
 	ApplyCursorImage(mPlayerDetector->CanInteract());
 }
 
-void InteractionCursor::Update(float)
+void InteractionCursor::UpdateRuntime(float)
 {
 	//参照設定後に対象が生成された場合にも取得できるよう、未取得時は再解決する
 	if (!mImage || !mPlayerDetector)
@@ -76,7 +75,6 @@ nlohmann::json InteractionCursor::SaveComponent()
 {
 	return
 	{
-		{ "Type", componentName },
 		{ "DetectorObjectUUID", mDetectorObject.GetUUID() },
 		{ "NormalImageKey", mNormalImageKey },
 		{ "InteractImageKey", mInteractImageKey }

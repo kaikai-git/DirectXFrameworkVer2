@@ -9,7 +9,6 @@
 SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
-	componentName = "SpriteRenderer";
 
 	// キーを保存しておく（デバッグUIで使うため）
 	currentSpriteKey = assetKey;
@@ -68,7 +67,7 @@ SpriteRenderer::~SpriteRenderer()
 	mSrv.Reset(); // 明示的にSRVを解放
 }
 
-void SpriteRenderer::Start()
+void SpriteRenderer::StartRuntime()
 {
 }
 
@@ -90,13 +89,9 @@ void SpriteRenderer::Draw(Renderer* renderer)
 		deviceContext->PSSetShaderResources(0, 1, nullSRV);	//スロット0のテクスチャ（直前に描画されたテクスチャ）を外す
 	}
 
-	Matrix identity = Matrix::Identity;
-
 	// Transform がなければ単位行列を使用
 
-	transform = mOwner->GetComponent<Transform>();
-
-	if (!transform)
+	if (!mTransform)
 	{
 		Matrix identity = Matrix::Identity;
 		renderer->SetWorldMatrix(&identity);
@@ -104,7 +99,7 @@ void SpriteRenderer::Draw(Renderer* renderer)
 	else
 	{
 		////親子合成済みワールド行列をそのまま GPU にセット
-		renderer->SetWorldMatrix(&transform->GetWolrdMatrix());
+		renderer->SetWorldMatrix(&mTransform->GetWolrdMatrix());
 
 	}
 
@@ -155,7 +150,6 @@ void SpriteRenderer::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json SpriteRenderer::SaveComponent()
 {
 	nlohmann::json compJson;
-	compJson["Type"] = componentName;	//読み込み時にどのコンポーネントか判別するため
 
 	compJson["SpritePass"] = currentSpriteKey;
 

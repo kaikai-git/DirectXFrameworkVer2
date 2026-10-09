@@ -1,0 +1,95 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 51.20792007446289,
+                        "y": 1.0339181244489737e-07,
+                        "z": 44.90322494506836
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 25.0,
+                        "y": 25.0,
+                        "z": 25.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.1120000034570694,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.11999999731779099,
+                        "y": 0.2800000011920929,
+                        "z": 0.11999999731779099
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": true,
+                    "Description": "古時計から外れた細い長針。",
+                    "DisplayName": "Clock Minute Hand",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "ItemId": "clock_minute_hand",
+                    "ItemType": 5,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "ClockMinuteHand_v04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "37559a65-1c1b-427b-a64f-c92b57f24914"
+        }
+    ]
+}

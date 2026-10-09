@@ -11,8 +11,9 @@ class Transform;
  */
 class NavMeshAgent :public Component
 {
+	DECLARE_COMPONENT(NavMeshAgent)
+
 	private:
-	Transform* mTransform = nullptr;
 
 	std::vector<DirectX::SimpleMath::Vector3> mPath;	//FindPath()で取得した通過地点
 	size_t mCurrentPathIndex = 0;						// 現在向かっている通過地点番号
@@ -37,8 +38,8 @@ class NavMeshAgent :public Component
 
 public:
 	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
-	void Start() override;
-	void Update(float deltaTime) override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 	void Draw(Renderer* renderer)override;
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
@@ -49,8 +50,4 @@ public:
 	{
 		return mMoveDirection;
 	}
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 };
-

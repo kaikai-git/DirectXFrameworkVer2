@@ -6,10 +6,21 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "UIText.h"
+
+#include <imgui.h>
+
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ * @param assetKey 初期画像のアセットキー
+ */
 Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
-	componentName = "Image";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterColor4Property("Color", "Color", mColor, PropertyFlags::Serialize);
+
 
 	// キーを保存しておく（デバッグUIで使うため）
 	currentImageKey = assetKey;
@@ -57,19 +68,15 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	if (FAILED(mShader.Create("Shader/UIVertexShader.hlsl", "Shader/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
 	{
 		return;
 	}
 }
 
-void Image::Start()
-{
-	rectTransform = mOwner->GetComponent<RectTransform>();
-}
-
 void Image::DrawUI(Renderer* renderer)
 {
+	if (!renderer || !mRectTransform) return;
 	if (!mShader.IsValid()) return;
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
@@ -87,7 +94,7 @@ void Image::DrawUI(Renderer* renderer)
 	}
 
 	{
-		const UIRect rect = rectTransform->ResolveRect(
+		const UIRect rect = mRectTransform->ResolveRect(
 			static_cast<float>(renderer->GetWidth()),
 			static_cast<float>(renderer->GetHeight()));
 
@@ -142,19 +149,25 @@ void Image::SetColor(const DirectX::SimpleMath::Color& color)
 }
 
 
+/**
+ * @brief 色未対応の旧JSONへ白を補い、読み込んだ色を頂点バッファ用の頂点カラーへ反映する
+ * @param compJson 読込元のComponent設定
+ */
 void Image::LoadComponent(const nlohmann::json& compJson)
 {
 	if (compJson.contains("ImagePass"))
 	{
-		std::string imagePass = compJson["ImagePass"];
-		SetImage(imagePass);								//スプライトをセット
+		SetImage(compJson["ImagePass"].get<std::string>());
 	}
+	// 色未対応の旧シーンは白で読み込み、保存された色は既存の頂点カラーへ反映する。
+	mColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
+	Component::LoadComponent(compJson);
+	SetColor(mColor);
 }
 
 nlohmann::json Image::SaveComponent()
 {
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
+	auto compJson = Component::SaveComponent();
 	compJson["ImagePass"] = currentImageKey;
 	return compJson;
 }
@@ -169,5 +182,16 @@ void Image::DebugComponent()
 		AssetRegistry::GetInstance().GetSpriteMap()))
 	{
 		SetImage(selectedImageKey);
+	}
+
+	float selectedColor[4] = { mColor.x, mColor.y, mColor.z, mColor.w };
+	if (ImGui::ColorEdit4("Color", selectedColor))
+	{
+		// 既存の頂点カラー経路へ編集値を反映し、テクスチャへのTintに使う。
+		SetColor(DirectX::SimpleMath::Color(
+			selectedColor[0],
+			selectedColor[1],
+			selectedColor[2],
+			selectedColor[3]));
 	}
 }

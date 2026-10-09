@@ -21,13 +21,14 @@ enum class ButtonState
 //RectTransformの範囲に対する入力判定と、Imageの表示状態を管理するUIボタン
 class Button : public Component
 {
+	DECLARE_COMPONENT(Button)
+
 private:
 	//キーボード・ゲームパッドで決定操作を行う対象。
 	//すべてのButtonで1つの選択状態を共有する。
 	static Button* sSelectedButton;
 
-	//同じGameObjectが所有するUIコンポーネントへの非所有ポインター
-	RectTransform* mRectTransform = nullptr;
+	//同じGameObjectが所有するImageへの非所有ポインター
 	Image* mImage = nullptr;
 
 	//現在のボタン状態
@@ -67,15 +68,14 @@ public:
 	~Button() override;
 
 	//RectTransformとImageを同じGameObjectから取得する
-	void Start() override;
+	void StartRuntime() override;
 
 	//マウスと決定入力を調べ、ボタン状態とクリックを更新する
-	void Update(float deltaTime) override;
+	void UpdateRuntime(float deltaTime) override;
 
 	//Inspector表示とJSON入出力
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
 
 	//クリック成立時に呼び出す処理を追加・解除する
 	void AddOnClickListener(std::function<void()> listener);

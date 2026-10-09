@@ -9,6 +9,8 @@
  */
 class CapsuleCollider : public Collider
 {
+	DECLARE_COMPONENT(CapsuleCollider)
+
 public:
     /**
      * @brief CapsuleColliderを生成する
@@ -16,6 +18,7 @@ public:
      * @param updateOrder 更新順
      */
     CapsuleCollider(GameObject* owner, const int& updateOrder = 1);
+    void StartRuntime()override;
 
     /** @brief カプセルの半径を取得する */
     float GetRadius() const { return radius; }
@@ -83,6 +86,7 @@ public:
      * @param outDistance レイ開始位置から最初の交点までの距離
      * @return レイがカプセルと交差した場合はtrue
      */
+    ColliderShape GetShape() const override { return ColliderShape::Capsule; }
     bool Raycast(const Physics::Ray& ray, float& outDistance) const override;
 
     /** @brief デバッグ表示が有効な場合にワールド空間のカプセルを描画する */
@@ -97,13 +101,9 @@ public:
      */
     void LoadComponent(const nlohmann::json& compJson) override;
 
-    /**
-     * @brief カプセルの設定をJSONへ保存する
-     * @return コンポーネント設定
-     */
-    nlohmann::json SaveComponent() override;
 
 private:
+    void FitToMeshBounds(const MeshBounds& bounds) override;
     float radius = 0.75f;                                  // カプセルの半径
     float height = 3.5f;                                   // 保存する基準高さ
     DirectX::SimpleMath::Vector3 center = DirectX::SimpleMath::Vector3::Zero; // ローカル座標上の形状中心

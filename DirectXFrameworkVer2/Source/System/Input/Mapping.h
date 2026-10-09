@@ -132,7 +132,6 @@ enum  Action
     SQUAT,
     INTERACT,
 	USE_ITEM,
-	DROP_ITEM,
 	SELECT_ITEM_SLOT,
 
     //UIの操作

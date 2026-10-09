@@ -1,0 +1,44 @@
+Mode crouching; grid 896 x 622; polygons 792
+EntranceHall: PASS expected=1 nearest=1069 reachable=1 path=3
+LongHall: PASS expected=1 nearest=1138 reachable=1 path=11
+Living: PASS expected=1 nearest=1247 reachable=1 path=19
+Study: PASS expected=1 nearest=1432 reachable=1 path=34
+WestPassage: PASS expected=1 nearest=1518 reachable=1 path=26
+Dining: PASS expected=1 nearest=1480 reachable=1 path=25
+Kitchen: PASS expected=1 nearest=1489 reachable=1 path=38
+NorthHall: PASS expected=1 nearest=1634 reachable=1 path=30
+Bedroom: PASS expected=1 nearest=1717 reachable=1 path=41
+BedroomCloset: PASS expected=1 nearest=1725 reachable=1 path=42
+Bathroom: PASS expected=1 nearest=1739 reachable=1 path=39
+Laundry: PASS expected=1 nearest=1751 reachable=1 path=43
+BackEntrance: PASS expected=1 nearest=1760 reachable=1 path=42
+Storage: PASS expected=1 nearest=1607 reachable=1 path=47
+EastPassage: PASS expected=1 nearest=1500 reachable=1 path=22
+BreakerRoom: PASS expected=1 nearest=1387 reachable=1 path=25
+Toilet: PASS expected=1 nearest=1173 reachable=1 path=18
+ToiletCloset: PASS expected=1 nearest=1241 reachable=1 path=23
+RearExterior: PASS expected=1 nearest=1769 reachable=1 path=48
+F2Master: PASS expected=1 nearest=1206 reachable=1 path=34
+F2Closet: PASS expected=1 nearest=1462 reachable=1 path=42
+F2Guest: PASS expected=1 nearest=1326 reachable=1 path=34
+F2Child: PASS expected=1 nearest=1370 reachable=1 path=28
+F2Storage: PASS expected=1 nearest=1310 reachable=1 path=33
+F2AtticAccess: PASS expected=1 nearest=1408 reachable=1 path=42
+F2Toilet: PASS expected=1 nearest=1238 reachable=1 path=36
+F2Hall: PASS expected=1 nearest=1123 reachable=1 path=24
+StairTop: PASS expected=1 nearest=1063 reachable=1 path=19
+StairMid: PASS expected=1 nearest=1083 reachable=1 path=10
+F1_BathLaundry_0: PASS expected=1 nearest=1789 reachable=1 path=51
+F1_BathLaundry_1: PASS expected=1 nearest=1792 reachable=1 path=47
+F1_StoreBreaker_0: PASS expected=1 nearest=1661 reachable=1 path=33
+F1_StoreBreaker_1: PASS expected=1 nearest=1529 reachable=1 path=30
+F2_ClosetGuest_0: PASS expected=1 nearest=1538 reachable=1 path=46
+F2_ClosetGuest_1: PASS expected=1 nearest=1541 reachable=1 path=42
+F2_StoreAttic_0: PASS expected=1 nearest=1544 reachable=1 path=38
+F2_StoreAttic_1: PASS expected=1 nearest=1449 reachable=1 path=48
+F2_StoreAttic_2: PASS expected=1 nearest=1423 reachable=1 path=45
+DUCT_THROUGH_ROUTE: PASS path=7 from=1790 to=1793
+DUCT_THROUGH_ROUTE: PASS path=7 from=1662 to=1527
+DUCT_THROUGH_ROUTE: PASS path=7 from=1539 to=1542
+DUCT_THROUGH_ROUTE: PASS path=10 from=1545 to=1424
+ALL_EXPECTATIONS_MET=true targets=42

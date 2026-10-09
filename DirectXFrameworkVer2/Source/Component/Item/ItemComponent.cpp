@@ -1,39 +1,40 @@
 ﻿#include "ItemComponent.h"
 
 #include "IItemUseTarget.h"
-#include "PlayerInventory.h"
+#include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
 #include "GameObject.h"
 #include "SceneManager.h"
 #include "Transform.h"
-#include <algorithm>
-#include <cstring>
 #include <iostream>
-
-namespace
-{
-	//std::stringをImGuiの文字列入力欄として編集する
-	void DrawStringInput(const char* label, std::string& value)
-	{
-		char buffer[256]{};
-		strncpy_s(buffer, value.c_str(), _TRUNCATE);
-		if (ImGui::InputText(label, buffer, sizeof(buffer)))
-		{
-			value = buffer;
-		}
-	}
-}
 
 ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "ItemComponent";
+	RegisterStringProperty("ItemId", "Item Id", mItemId);
+	RegisterStringProperty("DisplayName", "Display Name", mDisplayName);
+	RegisterStringProperty("Description", "Description", mDescription);
+	RegisterEnumProperty(
+		"ItemType",
+		"Item Type",
+		mItemType,
+		ITEM_TYPE_NAMES,
+		static_cast<std::size_t>(ItemType::Count));
+	RegisterBoolProperty("ConsumeOnSuccessfulUse", "Consume On Successful Use", mConsumeOnSuccessfulUse);
+	RegisterVector3Property("HeldPosition", "Held Position", mHeldPosition);
+	RegisterVector3Property("HeldRotation", "Held Rotation", mHeldRotation, 1.0f);
+	RegisterVector3Property("HeldScale", "Held Scale", mHeldScale, 0.01f, 0.01f, 10.0f);
+	RegisterVector3Property("WorldScale", "World Scale", mWorldScale);
+
+	// 所持状態はインベントリ操作から決まるため、確認専用としシーンには保存しない。
+	constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, runtimeFlags);
+	RegisterBoolProperty("IsHeld", "Held", mIsHeld, runtimeFlags);
 }
 
-void ItemComponent::Start()
+void ItemComponent::StartRuntime()
 {
-	transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
@@ -44,20 +45,24 @@ void ItemComponent::Start()
 		mOwner->SetLayer(Layer::Interactable);
 	}
 
-	//ドロップしたときに元の大きさへ戻せるよう、配置時の拡大率を記録する
+	//投擲などでワールドへ戻すときに元の大きさを使えるよう、配置時の拡大率を記録する
 	if (!mIsInInventory)
 	{
-		mWorldScale = transform->GetLocalScale();
+		mWorldScale = mTransform->GetLocalScale();
 	}
 }
 
 void ItemComponent::OnInteracted()
 {
-	//引数を渡さない既存の調査処理では、シーン内のプレイヤーを使用者として扱う
+	//引数なしの調査でも名前変更の影響を受けないよう、Tagで使用者を特定する。
 	GameObject* player = nullptr;
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		player = scene->FindGameObject("Player");
+		player = scene->FindGameObjectWithTag(Tag::PLAYER);
+	}
+	if (!player)
+	{
+		std::cerr << "ItemComponent: Player with Tag::PLAYER was not found." << std::endl;
 	}
 	OnInteracted(player);
 }
@@ -130,19 +135,19 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 	//所持中のアイテムがレイ判定や移動判定を妨げないようにする
 	SetColliderEnabled(false);
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
+	if (mTransform)
 	{
 		if (holdAnchor)
 		{
 			//カメラの子にすることで、プレイヤーの視点移動へ追従させる
-			transform->SetParent(holdAnchor, false);
+			mTransform->SetParent(holdAnchor, false);
 		}
 
 		if (mIsHeld)
 		{
-			transform->SetLocalPosition(mHeldPosition);
-			transform->SetLocalRotation(mHeldRotation);
-			transform->SetLocalScale(mHeldScale);
+			mTransform->SetLocalPosition(mHeldPosition);
+			mTransform->SetLocalRotation(mHeldRotation);
+			mTransform->SetLocalScale(mHeldScale);
 		}
 	}
 
@@ -150,19 +155,19 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 	mOwner->SetActive(mIsHeld);
 }
 
-void ItemComponent::Drop(const DirectX::SimpleMath::Vector3& worldPosition)
+void ItemComponent::ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosition)
 {
 	if (!mOwner)
 	{
 		return;
 	}
 
-	if (Transform* transform = mOwner->GetComponent<Transform>())
+	if (mTransform)
 	{
 		//カメラとの親子関係を解除して、指定されたワールド座標へ置き直す
-		transform->SetParent(nullptr, true);
-		transform->SetWorldPosition(worldPosition);
-		transform->SetLocalScale(mWorldScale);
+		mTransform->SetParent(nullptr, true);
+		mTransform->SetWorldPosition(worldPosition);
+		mTransform->SetLocalScale(mWorldScale);
 	}
 
 	mIsInInventory = false;
@@ -187,72 +192,4 @@ void ItemComponent::SetColliderEnabled(bool enabled)
 			collider->SetEnable(enabled);
 		}
 	}
-}
-
-void ItemComponent::DebugComponent()
-{
-	DrawStringInput("Item Id", mItemId);
-	DrawStringInput("Display Name", mDisplayName);
-	DrawStringInput("Description", mDescription);
-
-	int itemTypeIndex = static_cast<int>(mItemType);
-	if (ImGui::Combo("Item Type", &itemTypeIndex, ITEM_TYPE_NAMES, static_cast<int>(ItemType::Count)))
-	{
-		mItemType = static_cast<ItemType>(itemTypeIndex);
-	}
-
-	ImGui::Checkbox("Consume On Successful Use", &mConsumeOnSuccessfulUse);
-	ImGui::DragFloat3("Held Position", &mHeldPosition.x, 0.01f);
-	ImGui::DragFloat3("Held Rotation", &mHeldRotation.x, 1.0f);
-	ImGui::DragFloat3("Held Scale", &mHeldScale.x, 0.01f, 0.01f, 10.0f);
-	ImGui::Text("Inventory: %s", mIsInInventory ? "true" : "false");
-	ImGui::Text("Held: %s", mIsHeld ? "true" : "false");
-}
-
-void ItemComponent::LoadComponent(const nlohmann::json& compJson)
-{
-	mItemId = compJson.value("ItemId", mItemId);
-	mDisplayName = compJson.value("DisplayName", mDisplayName);
-	mDescription = compJson.value("Description", mDescription);
-	mItemType = static_cast<ItemType>(std::clamp(
-		compJson.value("ItemType", static_cast<int>(mItemType)),
-		0,
-		static_cast<int>(ItemType::Count) - 1));
-	mConsumeOnSuccessfulUse = compJson.value("ConsumeOnSuccessfulUse", mConsumeOnSuccessfulUse);
-	mIsInInventory = compJson.value("IsInInventory", false);
-	mIsHeld = compJson.value("IsHeld", false);
-
-	//位置・回転・拡大率に共通するVector3の読み込み処理
-	auto loadVector = [&compJson](const char* key, DirectX::SimpleMath::Vector3& value)
-	{
-		if (!compJson.contains(key))
-		{
-			return;
-		}
-		const auto& json = compJson[key];
-		value = { json.value("x", value.x), json.value("y", value.y), json.value("z", value.z) };
-	};
-
-	loadVector("HeldPosition", mHeldPosition);
-	loadVector("HeldRotation", mHeldRotation);
-	loadVector("HeldScale", mHeldScale);
-	loadVector("WorldScale", mWorldScale);
-}
-
-nlohmann::json ItemComponent::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-	compJson["ItemId"] = mItemId;
-	compJson["DisplayName"] = mDisplayName;
-	compJson["Description"] = mDescription;
-	compJson["ItemType"] = static_cast<int>(mItemType);
-	compJson["ConsumeOnSuccessfulUse"] = mConsumeOnSuccessfulUse;
-	compJson["IsInInventory"] = mIsInInventory;
-	compJson["IsHeld"] = mIsHeld;
-	compJson["HeldPosition"] = { { "x", mHeldPosition.x }, { "y", mHeldPosition.y }, { "z", mHeldPosition.z } };
-	compJson["HeldRotation"] = { { "x", mHeldRotation.x }, { "y", mHeldRotation.y }, { "z", mHeldRotation.z } };
-	compJson["HeldScale"] = { { "x", mHeldScale.x }, { "y", mHeldScale.y }, { "z", mHeldScale.z } };
-	compJson["WorldScale"] = { { "x", mWorldScale.x }, { "y", mWorldScale.y }, { "z", mWorldScale.z } };
-	return compJson;
 }

@@ -1,4 +1,35 @@
 {
+    "ColorGrading": {
+        "Contrast": 1.0,
+        "Enabled": false,
+        "Exposure": 0.0,
+        "Gamma": 1.0,
+        "Saturation": 1.0,
+        "Tint": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
     "Enabled": false,
-    "Version": 1
+    "VHS": {
+        "ChromaticOffset": 0.002199999988079071,
+        "Distortion": 0.000699999975040555,
+        "Enabled": 1,
+        "NoiseIntensity": 0.04500000178813934,
+        "ScanlineFrequency": 600.0,
+        "ScanlineIntensity": 0.0
+    },
+    "Version": 2,
+    "Vignette": {
+        "Color": [
+            0.6286919713020325,
+            0.010610844008624554,
+            0.010610844008624554
+        ],
+        "Enabled": 0,
+        "Intensity": 3.0,
+        "Radius": 0.9300000071525574,
+        "Smoothness": 1.6699999570846558
+    }
 }

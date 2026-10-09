@@ -6,6 +6,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include "Physics/Physics.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Collider.h"
@@ -13,32 +14,61 @@
 #include "Player/PlayerLightExposure.h"
 #include "DebugDraw.h"
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyVision::EnemyVision(GameObject* owner, const int& updateOrder)
     : Component(owner, updateOrder)
 {
-    componentName = "EnemyVision";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("ViewDistance", "View Distance", mViewDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ViewAngle", "View Angle", mViewAngle, 1.0f, 1.0f, 179.0f);
+	RegisterFloatProperty("EyeHeight", "Eye Height", mEyeHeight, 0.05f, 0.0f, 20.0f);
+	RegisterBoolProperty("DrawVision", "Draw Vision", mDrawVision);
+	RegisterBoolProperty("CanSeeTarget", "Can See Target", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("VisibleMarkers", "Visible Markers", mVisibleMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("ValidMarkers", "Valid Markers", mValidMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+
 }
 
-void EnemyVision::Start()
+/**
+ * @brief 対象プレイヤーと、その階層に属する視覚判定用マーカーを解決する
+ * 外部から対象を指定された場合も、その対象の子を使い、別のプレイヤーのマーカーを参照しない。
+ */
+void EnemyVision::StartRuntime()
 {
-    mTransform = mOwner->GetComponent<Transform>();
 
-    // 明示的に対象が設定されていない場合は、現在のシーンからPlayerを探す。
+    // 明示的に対象が設定されていない場合は、名前変更の影響を受けないTagでプレイヤーを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())
     {
-        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");
+        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectWithTag(Tag::PLAYER);
     }
-
-	GameObject* markerObject =
-		SceneManager::GetInstance().GetCurrentScene()->FindGameObject("PlayerMarkerCollider");
-	if (markerObject)
+	if (!mTarget)
 	{
-		mPlayerColliderMarker = markerObject->GetComponent<PlayerColliderMarker>();
-		mPlayerLightExposure = markerObject->GetComponent<PlayerLightExposure>();
+		std::cerr << "EnemyVision: Player with Tag::PLAYER was not found." << std::endl;
+		return;
+	}
+
+	//対象が外部指定された場合も、その子から探して視覚判定の対象をそろえる。
+	for (GameObject* child : mTarget->GetChildren())
+	{
+		PlayerColliderMarker* marker = child ? child->GetComponent<PlayerColliderMarker>() : nullptr;
+		if (marker)
+		{
+			mPlayerColliderMarker = marker;
+			mPlayerLightExposure = child->GetComponent<PlayerLightExposure>();
+			break;
+		}
+	}
+	if (!mPlayerColliderMarker)
+	{
+		std::cerr << "EnemyVision: PlayerColliderMarker was not found among target children." << std::endl;
 	}
 }
 
-void EnemyVision::Update(float deltaTime)
+void EnemyVision::UpdateRuntime(float deltaTime)
 {
 	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
 	mTargetIllumination = mPlayerLightExposure ? mPlayerLightExposure->GetIllumination(): 0.0f;
@@ -217,34 +247,9 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 
 void EnemyVision::DebugComponent()
 {
-    ImGui::DragFloat("View Distance", &mViewDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("View Angle", &mViewAngle, 1.0f, 1.0f, 179.0f);
-    ImGui::DragFloat("Eye Height", &mEyeHeight, 0.05f, 0.0f, 20.0f);
-    ImGui::Checkbox("Draw Vision", &mDrawVision);
-    ImGui::Text("Can See Target: %s", mCanSeeTarget ? "true" : "false");
-	ImGui::Text("Visible Markers: %d / %d", mVisibleMarkerCount, mValidMarkerCount);
+	Component::DebugComponent();
 	ImGui::ProgressBar(mTargetVisibility, ImVec2(-1.0f, 0.0f), "Visibility");
-
-    //プレイヤーがどれくらいライトで照らされているかをデバッグ表示
+	// プレイヤーがどれくらいライトで照らされているかをデバッグ表示する。
 	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
-	ImGui::ProgressBar(mTargetIllumination,ImVec2(-1.0f, 0.0f),"Illumination");
-}
-
-void EnemyVision::LoadComponent(const nlohmann::json& compJson)
-{
-    mViewDistance = compJson.value("ViewDistance", mViewDistance);
-    mViewAngle = compJson.value("ViewAngle", mViewAngle);
-    mEyeHeight = compJson.value("EyeHeight", mEyeHeight);
-    mDrawVision = compJson.value("DrawVision", mDrawVision);
-}
-
-nlohmann::json EnemyVision::SaveComponent()
-{
-    nlohmann::json compJson;
-    compJson["Type"] = componentName;
-    compJson["ViewDistance"] = mViewDistance;
-    compJson["ViewAngle"] = mViewAngle;
-    compJson["EyeHeight"] = mEyeHeight;
-    compJson["DrawVision"] = mDrawVision;
-    return compJson;
+	ImGui::ProgressBar(mTargetIllumination, ImVec2(-1.0f, 0.0f), "Illumination");
 }

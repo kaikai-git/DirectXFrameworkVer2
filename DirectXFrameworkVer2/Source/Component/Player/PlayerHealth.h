@@ -6,10 +6,18 @@
  */
 class PlayerHealth : public Component
 {
+	DECLARE_COMPONENT(PlayerHealth)
+
 private:
 	int mMaxHealth = 3;					//この回数被ダメしたら死亡			
 	int mCurrentHealth = mMaxHealth;
 	bool mDeathRequested = false;
+	bool mPlayerDeath = false;
+
+	/**
+	 * @brief 体力を0にし、プレイヤー操作停止と死亡カメラを一度だけ要求する
+	 */
+	void RequestDeath();
 
 public:
 	PlayerHealth(GameObject* owner, const int& updateOrder = 10);
@@ -18,7 +26,5 @@ public:
 	bool IsDead() const { return mCurrentHealth <= 0; }
 	int GetCurrentHealth() const { return mCurrentHealth; }
 	int GetMaxHealth() const { return mMaxHealth; }
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
+
 };

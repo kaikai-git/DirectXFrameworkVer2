@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include "SoundTypes.h"
-#include "GameObjectReference.h"
+#include "GameObject/GameObjectReference.h"
 #include "CapsuleCollider.h"
 class Transform;
 /**
@@ -9,6 +9,8 @@ class Transform;
 	*/
 class PlayerMover : public Component
 {
+	DECLARE_COMPONENT(PlayerMover)
+
 	enum class PlayerMoveState
 	{
 		NONE,		//移動できない
@@ -27,11 +29,19 @@ class PlayerMover : public Component
 
 public :
 	PlayerMover(GameObject* owner, const int& updateOrder = 1);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateMoveState();						//現在の移動状態を更新
 	void UpdateMove(float deltaTime);			//移動を更新
+	/**
+	 * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
+	 * @param currentPosition 移動開始時のワールド位置
+	 * @param requestedMove 入力から求めた移動量
+	 * @return 衝突解決後のワールド位置
+	 */
+	DirectX::SimpleMath::Vector3 ResolveCollision(const DirectX::SimpleMath::Vector3& currentPosition,
+		const DirectX::SimpleMath::Vector3& requestedMove);
 	void UpdateFootStepSE(float deltaTime);		//足音を鳴らす
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);	
@@ -42,11 +52,17 @@ public :
 	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 private:
-	Transform* transform = nullptr;
+	/**
+	 * @brief しゃがみ姿勢から立ち姿勢へ頭部を広げる空間が空いているか確認する
+	 * @return 立ち上がりを妨げる接触がない場合はtrue
+	 */
+	bool HasStandingClearance() const;
+
 	Transform* cameraTransform = nullptr;
 	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
 	CapsuleCollider* mCapsuleCollider = nullptr;
+	float mCollisionSkinWidth = 0.05f;
 	//移動
 	float currentMoveSpeed = 3.0f;
 	float walkMoveSpeed = 3.0f;

@@ -8,6 +8,7 @@
                         "x": 0.0,
                         "y": 0.0
                     },
+                    "Enable": true,
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -19,11 +20,10 @@
                     "Type": "RectTransform"
                 },
                 {
-                    "ImagePass": "titlebackground",
-                    "Type": "Image"
-                },
-                {
+                    "Enable": true,
                     "ExitButtonObject": "title-exit-button-0001",
+                    "FadeOverlayObject": "title-fade-overlay-0001",
+                    "SelectionArrowObject": "title-selection-arrow-0001",
                     "StartButtonObject": "title-start-button-0001",
                     "Type": "TitleMenuController"
                 }
@@ -40,21 +40,62 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
-                        "y": 190.0
+                        "y": -300.0
                     },
+                    "Enable": true,
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 600.0,
-                        "y": 120.0
+                        "x": 1200.0,
+                        "y": 400.0
                     },
                     "Type": "RectTransform"
                 },
                 {
-                    "ImagePass": "title_start_button",
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "TitleLogo",
                     "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "TitleLogo",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "title-logo-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 300.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 340.0,
+                        "y": 68.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 48.0,
+                    "Text": "NEW GAME",
+                    "Type": "UIText"
                 },
                 {
                     "DisabledColor": [
@@ -63,6 +104,7 @@
                         0.0,
                         0.699999988079071
                     ],
+                    "Enable": true,
                     "HoveredColor": [
                         0.0,
                         0.5882351398468018,
@@ -97,21 +139,25 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
-                        "y": 350.0
+                        "y": 380.0
                     },
+                    "Enable": true,
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 600.0,
-                        "y": 120.0
+                        "x": 340.0,
+                        "y": 68.0
                     },
                     "Type": "RectTransform"
                 },
                 {
-                    "ImagePass": "title_exit_button",
-                    "Type": "Image"
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 48.0,
+                    "Text": "QUIT",
+                    "Type": "UIText"
                 },
                 {
                     "DisabledColor": [
@@ -120,6 +166,7 @@
                         0.4000000059604645,
                         0.699999988079071
                     ],
+                    "Enable": true,
                     "HoveredColor": [
                         1.0,
                         1.0,
@@ -152,15 +199,16 @@
             "Active": true,
             "Components": [
                 {
+                    "Enable": true,
                     "ParentUUID": "",
                     "Position": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 0.20000000298023224,
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
+                        "w": 0.9961947202682495,
+                        "x": 0.08715574443340302,
                         "y": 0.0,
                         "z": 0.0
                     },
@@ -172,6 +220,7 @@
                     "Type": "Transform"
                 },
                 {
+                    "Enable": true,
                     "Type": "CameraComponent"
                 }
             ],
@@ -185,6 +234,203 @@
             "Active": true,
             "Components": [
                 {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.20000000298023224,
+                        "y": 0.6000000238418579,
+                        "z": -0.20000000298023224
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1df0750e-f0926fc6-7ce6d1d9-2cad1d21"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "mansion_static_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "mansion_static_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.1387493908405304,
+                        "y": -0.30000004172325134,
+                        "z": 2.060072898864746
+                    },
+                    "Rotation": {
+                        "w": -0.10642511397600174,
+                        "x": 0.0,
+                        "y": 0.9943207502365112,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.029999999329447746,
+                        "y": 0.029999999329447746,
+                        "z": 0.029999999329447746
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "RotateSpeed": 1.4800000190734863,
+                    "Type": "TitleRotateStageBehaviour"
+                }
+            ],
+            "Layer": 1,
+            "Name": "StageMiniture",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5883c66-d6d96474-9e325a33-9a58a148"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Empty",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f9ecd09b-cf0d2f8-bdf677a-6922bca9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -186.0,
+                        "y": 266.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 1.0,
+                        "y": 0.0
+                    },
+                    "Size": {
+                        "x": 48.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "title_selection_arrow",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "TitleSelectionArrow",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "title-selection-arrow-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 1920.0,
+                        "y": 1080.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "Enable": true,
+                    "Type": "FadeBehaviour"
+                }
+            ],
+            "Layer": 3,
+            "Name": "FadeOverlay",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "title-fade-overlay-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
                     "ParentUUID": "",
                     "Position": {
                         "x": 0.0,
@@ -205,45 +451,61 @@
                     "Type": "Transform"
                 },
                 {
-                    "Type": "CameraComponent"
+                    "Enable": true,
+                    "Type": "TitleManager"
                 }
             ],
             "Layer": 1,
-            "Name": "Camera1",
+            "Name": "TitleManager",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "1df0750e-f0926fc6-7ce6d1d9-2cad1d21"
+            "Uuid": "330da83d-ceb929f-44ef1227-bd962645"
         },
         {
             "Active": true,
             "Components": [
                 {
-                    "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 0.0
-                    },
-                    "Pivot": {
-                        "x": 0.5,
-                        "y": 0.5
-                    },
-                    "Size": {
-                        "x": 213.0,
-                        "y": 100.0
-                    },
-                    "Type": "RectTransform"
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 1.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 40.0,
+                    "Type": "LightComponent"
                 },
                 {
-                    "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
-                    "Text": "saito",
-                    "Type": "UIText"
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
                 }
             ],
-            "Layer": 3,
-            "Name": "TextTest",
-            "Space": 1,
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
             "Tag": 0,
-            "Uuid": "8428a512-ed1391eb-2f43f4cb-dc21a379"
+            "Uuid": "7d0aadbb-bc39cde7-df2ab8e2-5b5f2f84"
         }
     ]
 }

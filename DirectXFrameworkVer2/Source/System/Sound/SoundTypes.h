@@ -4,7 +4,11 @@
 
 enum class BGM_LABEL
 {
-	TITLE,
+	ENVIROMENT,	//環境音
+	TITLE_A,	// タイトル画面用BGM A
+	TITLE_B,	// タイトル画面用BGM B
+	TITLE_C,	// タイトル画面用BGM C
+	CHASE,		// 敵の追跡中に再生するBGM
 	MAX
 };
 
@@ -25,6 +29,13 @@ enum class SE_LABEL
 	ITEM_PICK_UP,  //アイテムの取得音
 	ITEM_DROP,     //アイテムを置く音
 	GLASS_CRACK,
+	DOOR_CRACK,	   //ドアの軋み音A
+	DOOR_CRACK_B,	//ドアの軋み音B
+	DOOR_CRACK_C,	//ドアの軋み音C
+	LIGHTER_OPEN,	//ライターの点火音
+	LIGHTER_CLOSE,	//ライターの消火音
+	CLOCK_CHIME,	//古時計の取付時と定期的な鐘の音
+	TV,			//テレビの点灯中に鳴る音
 	MAX
 };
 
@@ -73,6 +84,13 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::ITEM_PICK_UP: return "ItemPickUp";
 	case SE_LABEL::ITEM_DROP:    return "ItemDrop";
 	case SE_LABEL::GLASS_CRACK:  return "GlassCrack";
+	case SE_LABEL::DOOR_CRACK:   return "DoorCreakA";
+	case SE_LABEL::DOOR_CRACK_B: return "DoorCreakB";
+	case SE_LABEL::DOOR_CRACK_C: return "DoorCreakC";
+	case SE_LABEL::LIGHTER_OPEN: return "LighterOpen";
+	case SE_LABEL::LIGHTER_CLOSE: return "LighterClose";
+	case SE_LABEL::CLOCK_CHIME: return "ClockChime";
+	case SE_LABEL::TV: return "TV";
 
 
 	default:              return "Unknown";

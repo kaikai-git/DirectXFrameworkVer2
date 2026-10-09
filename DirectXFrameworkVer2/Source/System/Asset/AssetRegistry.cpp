@@ -173,8 +173,8 @@ void AssetRegistry::ScanSoundDirectory(
                 return static_cast<char>(std::tolower(character));
             });
 
-        // 現在のXAudio2Backendが直接読み込めるWAVだけを登録する。
-        if (extension == ".wav")
+        // MP3はXAudio2へ渡す前にMedia FoundationでPCMへ変換するため、WAVと同様に登録する。
+        if (extension == ".wav" || extension == ".mp3")
         {
             RegisterSound(path);
         }

@@ -11,8 +11,9 @@ class PlayerLightExposure;
  */
 class EnemyVision : public Component
 {
+	DECLARE_COMPONENT(EnemyVision)
+
 private:
-    Transform* mTransform = nullptr;
     GameObject* mTarget = nullptr;
     PlayerColliderMarker* mPlayerColliderMarker = nullptr;
 	PlayerLightExposure* mPlayerLightExposure = nullptr;
@@ -35,12 +36,10 @@ private:
 public:
     EnemyVision(GameObject* owner, const int& updateOrder = 30);
 
-    void Start() override;
-    void Update(float deltaTime) override;
+    void StartRuntime() override;
+    void UpdateRuntime(float deltaTime) override;
     void DrawDebug(Renderer* renderer) override;
     void DebugComponent() override;
-    void LoadComponent(const nlohmann::json& compJson) override;
-    nlohmann::json SaveComponent() override;
 
     void SetTarget(GameObject* target) { mTarget = target; }
     GameObject* GetTarget() const { return mTarget; }

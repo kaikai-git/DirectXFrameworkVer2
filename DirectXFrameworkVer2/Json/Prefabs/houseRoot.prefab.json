@@ -1,0 +1,129 @@
+{
+  "Objects": [
+    {
+      "Active": true,
+      "Components": [
+        {
+          "Enable": true,
+          "ParentUUID": "",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "houseRoot",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "house_floorplan_v08_ROOF",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "house_floorplan_v08_ROOF",
+          "Type": "MeshRenderer"
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseRoof",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "75dddfb8-dd70697d-805ec418-b5b92fb6"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "house_floorplan_v08_BODY",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "house_floorplan_v08_BODY",
+          "Type": "MeshRenderer"
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseBody",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+    }
+  ]
+}

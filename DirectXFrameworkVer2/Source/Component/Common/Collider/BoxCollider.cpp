@@ -1,4 +1,5 @@
 ﻿#include "BoxCollider.h"
+#include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include "Debugger.h"
@@ -7,18 +8,44 @@
 #include <cmath>
 
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
-	componentName = "BoxCollider";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterVector3Property("Size", "Size", size, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", center, 0.1f);
+
 
 }
 
-void BoxCollider::Start()
+void BoxCollider::StartRuntime()
 {
+    Collider::StartRuntime();
 }
 
-void BoxCollider::Update(float deltaTime)
+/**
+ * @brief メッシュローカルBoundsの中心と寸法をBoxColliderの初期値にする
+ *
+ * TransformのScaleをCollider寸法へ混ぜず、後続のワールド変換へ任せることで、
+ * 追加後にScaleを変更してもメッシュとの相対的な覆い方を保つ。
+ * @param bounds メッシュローカル空間の境界
+ */
+void BoxCollider::FitToMeshBounds(const MeshBounds& bounds)
+{
+	const Vector3 boundsCenter = bounds.GetCenter();
+	const Vector3 boundsSize = bounds.GetSize();
+	SetCenter(boundsCenter.x, boundsCenter.y, boundsCenter.z);
+	SetSize(boundsSize.x, boundsSize.y, boundsSize.z);
+}
+
+
+
+void BoxCollider::UpdateRuntime(float deltaTime)
 {
 }
 
@@ -29,8 +56,7 @@ void BoxCollider::DrawDebug(Renderer* renderer)
         return;
     }
 
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    if (!transform)
+    if (!mTransform)
     {
         return;
     }
@@ -38,7 +64,7 @@ void BoxCollider::DrawDebug(Renderer* renderer)
     DebugDraw::AddBox(
         center,
         size,
-        transform->GetWolrdMatrix(),
+        mTransform->GetWolrdMatrix(),
         Vector3(0.0f, 1.0f, 0.0f));
 }
 
@@ -51,13 +77,12 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
         return false;
     }
 
-    Transform* transform = mOwner->GetComponent<Transform>();
-    if (!transform)
+    if (!mTransform)
     {
         return false;
     }
 
-    const Matrix& world = transform->GetWorldMatrix();
+    const Matrix& world = mTransform->GetWorldMatrix();
     if (std::fabs(world.Determinant()) <= 0.000001f)
     {
         return false;
@@ -178,8 +203,7 @@ void BoxCollider::SetCenter(float x, float y, float z)
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
 {
-    Transform* transform = mOwner ? mOwner->GetComponent<Transform>() : nullptr;
-    return GetWorldBox(transform ? transform->GetWorldMatrix() : Matrix::Identity);
+    return GetWorldBox(mTransform ? mTransform->GetWorldMatrix() : Matrix::Identity);
 }
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
@@ -237,76 +261,23 @@ void BoxCollider::HitCheckAABB(BoxCollider* targetBC)
  */
 void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
-	Collider::LoadComponent(compJson);
-
-    //コライダーサイズ
-    if (compJson.contains("Size"))
-    {
-        auto& sizeJson = compJson["Size"];
-        SetSize(
-            sizeJson.value("x", 1.0f),
-            sizeJson.value("y", 1.0f),
-            sizeJson.value("z", 1.0f));
-    }
-    //コライダーセンター
-    if (compJson.contains("Center"))
-    {
-        auto& centerJson = compJson["Center"];
-        center.x = centerJson.value("x", 0.0f);
-        center.y = centerJson.value("y", 0.0f);
-        center.z = centerJson.value("z", 0.0f);
-    }
-
+	Component::LoadComponent(compJson);
+	// 描画・衝突計算が参照する寸法を、従来と同じSetterで正にそろえる。
+	SetSize(size.x, size.y, size.z);
 }
 
 
 
-nlohmann::json BoxCollider::SaveComponent()
-{
-    nlohmann::json compJson = Collider::SaveComponent();
-
-    // コライダーのサイズ
-    compJson["Size"] = { {"x", size.x}, {"y", size.y}, {"z", size.z} };
-
-    // コライダーのセンターオフセット
-    compJson["Center"] = { {"x", center.x}, {"y", center.y}, {"z", center.z} };
-
-    return compJson;
-}
-
+/**
+ * @brief メッシュへの再フィットとローカル形状の手動編集をInspectorで行う
+ */
 void BoxCollider::DebugComponent()
 {
-
-    //コライダーサイズの変更
-    {
-        float size[3] = { this->GetSize().x, this->GetSize().y, this->GetSize().z };
-
-        if (ImGui::DragFloat3("Size##", size, 0.1f))
-        {
-            this->SetSize(size[0], size[1], size[2]);
-
-        }
-    }
-   
-
-    //センター位置の変更
-    {
-        float center[3] = { this->GetCenter().x, this->GetCenter().y, this->GetCenter().z };
-
-        if (ImGui::DragFloat3("Center##", center, 0.1f))
-        {
-            this->SetCenter(center[0], center[1], center[2]);
-
-        }
-    }
-
-    std::string checkboxLabel = "Draw Collider##";
-    bool isDrawDebug = this->GetDrawCollider();
-    if (ImGui::Checkbox(checkboxLabel.c_str(), &isDrawDebug))
-    {
-        this->SetDrawCollider(isDrawDebug);
-    }
-
-    
+	Collider::DebugComponent();
+	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
+	auto editedSize = size;
+	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
+	{
+		SetSize(editedSize.x, editedSize.y, editedSize.z);
+	}
 }
-

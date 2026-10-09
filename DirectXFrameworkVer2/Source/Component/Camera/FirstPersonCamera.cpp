@@ -2,49 +2,66 @@
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "CursorLock.h"
 #include <algorithm>
+#include <iostream>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 FirstPersonCamera::FirstPersonCamera(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "FirstPersonCamera";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("LookSpeed", "Look Speed", lookSpeed, 1.0f, 1.0f, 720.0f);
+	RegisterFloatProperty("MouseLookSensitivity", "Mouse Look Sensitivity", mouseLookSensitivity, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("MinPitch", "MinPitch", minPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("MaxPitch", "MaxPitch", maxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterBoolProperty("InvertY", "Invert Y", invertY);
+	RegisterFloatProperty("DeathDropDistance", "Death Drop Distance", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("DeathRollAngle", "Death Roll Angle", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("DeathTransitionDuration", "Death Transition Duration", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
+
 }
 
-void FirstPersonCamera::Start()
+void FirstPersonCamera::StartRuntime()
 {
-	transform = mOwner->GetComponent<Transform>();
-	if (!transform)
-	{
-		transform = mOwner->AddComponent<Transform>();
-	}
+	if (!mTransform) return;
 
-	//プレイヤーオブジェクトを探し、そのゲームオブジェクトの子オブジェクトにする
-	GameObject* player = SceneManager::GetInstance().GetCurrentScene()->FindGameObject("Player");	//オブジェクト名で検索するの良くないかも
+	//名前が変わっても親子関係を復元できるよう、プレイヤーをTagで特定する。
+	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
+	GameObject* player = scene ? scene->FindGameObjectWithTag(Tag::PLAYER) : nullptr;
+	if (!player)
+	{
+		std::cerr << "FirstPersonCamera: Player with Tag::PLAYER was not found." << std::endl;
+	}
 	if (player)
 	{
 		playerTransform = player->GetComponent<Transform>();
-		if (playerTransform && transform->GetParent() != playerTransform)
+		if (playerTransform && mTransform->GetParent() != playerTransform)
 		{
-			transform->SetParent(playerTransform,false);
+			mTransform->SetParent(playerTransform,false);
 		}
 	}
 
 	// GUIなどですでに親子設定されている場合はこちらを優先する
-	if (transform->GetParent())
+	if (mTransform->GetParent())
 	{
-		playerTransform = transform->GetParent();
+		playerTransform = mTransform->GetParent();
 	}
 
 	//カメラの上下角度を取得
-	const Vector3 cameraEuler = transform->QuaternionToEuler(transform->GetLocalRotation());
+	const Vector3 cameraEuler = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 	pitch = cameraEuler.x;
 
 	//プレイヤーの左右角度を取得
-	const Quaternion yawSource = playerTransform ? playerTransform->GetLocalRotation() : transform->GetLocalRotation();
-	yaw = transform->QuaternionToEuler(yawSource).y;
+	const Quaternion yawSource = playerTransform ? playerTransform->GetLocalRotation() : mTransform->GetLocalRotation();
+	yaw = mTransform->QuaternionToEuler(yawSource).y;
 }
 
-void FirstPersonCamera::Update(float deltaTime)
+void FirstPersonCamera::UpdateRuntime(float deltaTime)
 {
 	if (mIsDeathCameraPlaying)
 	{
@@ -55,8 +72,9 @@ void FirstPersonCamera::Update(float deltaTime)
 	{
 		return;
 	}
+	CursorLock::RequestLock();
 
-	if (!GetEnable() || !transform)
+	if (!GetEnable() || !mTransform)
 	{
 		return;
 	}
@@ -75,12 +93,12 @@ void FirstPersonCamera::Update(float deltaTime)
 		playerTransform->SetLocalRotation(0.0f, yaw, 0.0f);
 
 		// 上下回転は子カメラだけへ適用する
-		transform->SetLocalRotation(pitch, 0.0f, 0.0f);
+		mTransform->SetLocalRotation(pitch, 0.0f, 0.0f);
 	}
 	else
 	{
 		// 親がない場合も単体の一人称カメラとして動作させる
-		transform->SetLocalRotation(pitch, yaw, 0.0f);
+		mTransform->SetLocalRotation(pitch, yaw, 0.0f);
 	}
 }
 
@@ -90,10 +108,10 @@ void FirstPersonCamera::Update(float deltaTime)
  */
 void FirstPersonCamera::RequestDeathCamera()
 {
-	if (!transform || mIsDeathCameraPlaying || mIsDead) return;
-	mDeathStartPosition = transform->GetLocalPosition();
+	if (!mTransform || mIsDeathCameraPlaying || mIsDead) return;
+	mDeathStartPosition = mTransform->GetLocalPosition();
 	mDeathTargetPosition = mDeathStartPosition + DirectX::SimpleMath::Vector3(0.0f, -mDeathDropDistance, 0.0f);
-	mDeathStartRotation = transform->QuaternionToEuler(transform->GetLocalRotation());
+	mDeathStartRotation = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 	mDeathTargetRotation = mDeathStartRotation;
 	mDeathTargetRotation.z += mDeathRollAngle;
 	mDeathElapsedTime = 0.0f;
@@ -102,12 +120,12 @@ void FirstPersonCamera::RequestDeathCamera()
 
 void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
 {
-	if (!transform) return;
+	if (!mTransform) return;
 	mDeathElapsedTime += deltaTime;
 	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, 0.0001f), 0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	transform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
-	transform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));
+	mTransform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
+	mTransform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));
 	if (progress >= 1.0f)
 	{
 		mIsDeathCameraPlaying = false;
@@ -117,39 +135,8 @@ void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
 
 void FirstPersonCamera::DebugComponent()
 {
-	ImGui::DragFloat("Look Speed", &lookSpeed, 1.0f, 1.0f, 720.0f);
-	ImGui::DragFloat("Mouse Look Sensitivity", &mouseLookSensitivity, 0.01f, 0.01f, 2.0f);
+	Component::DebugComponent();
+	// 上下の限界角は互いに依存するため、現在値を使う編集制約を維持する。
 	ImGui::DragFloat("Min Pitch", &minPitch, 1.0f, -89.0f, maxPitch);
 	ImGui::DragFloat("Max Pitch", &maxPitch, 1.0f, minPitch, 89.0f);
-	ImGui::Checkbox("Invert Y", &invertY);
-	ImGui::DragFloat("Death Drop Distance", &mDeathDropDistance, 0.1f, 0.0f, 20.0f);
-	ImGui::DragFloat("Death Roll Angle", &mDeathRollAngle, 1.0f, -180.0f, 180.0f);
-	ImGui::DragFloat("Death Transition Duration", &mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
-}
-
-nlohmann::json FirstPersonCamera::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-	compJson["LookSpeed"] = lookSpeed;
-	compJson["MouseLookSensitivity"] = mouseLookSensitivity;
-	compJson["MinPitch"] = minPitch;
-	compJson["MaxPitch"] = maxPitch;
-	compJson["InvertY"] = invertY;
-	compJson["DeathDropDistance"] = mDeathDropDistance;
-	compJson["DeathRollAngle"] = mDeathRollAngle;
-	compJson["DeathTransitionDuration"] = mDeathTransitionDuration;
-	return compJson;
-}
-
-void FirstPersonCamera::LoadComponent(const nlohmann::json& compJson)
-{
-	lookSpeed = compJson.value("LookSpeed", lookSpeed);
-	mouseLookSensitivity = (std::max)(compJson.value("MouseLookSensitivity", mouseLookSensitivity), 0.0f);
-	minPitch = compJson.value("MinPitch", minPitch);
-	maxPitch = compJson.value("MaxPitch", maxPitch);
-	invertY = compJson.value("InvertY", invertY);
-	mDeathDropDistance = compJson.value("DeathDropDistance", mDeathDropDistance);
-	mDeathRollAngle = compJson.value("DeathRollAngle", mDeathRollAngle);
-	mDeathTransitionDuration = (std::max)(compJson.value("DeathTransitionDuration", mDeathTransitionDuration), 0.01f);
 }

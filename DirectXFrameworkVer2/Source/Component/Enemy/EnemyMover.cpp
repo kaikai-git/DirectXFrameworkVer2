@@ -5,20 +5,29 @@
 #include "SoundEventSystem.h"
 #include <algorithm>
 
+/**
+ * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @param owner 所有するゲームオブジェクト
+ * @param updateOrder 更新順序
+ */
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	componentName = "EnemyMover";
+	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
+	RegisterFloatProperty("WalkSpeed", "WalkSpeed", enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashSpeed", "DashSpeed", enemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("WalkFootstepInterval", "WalkFootstepInterval", mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
+	RegisterFloatProperty("DashFootstepInterval", "DashFootstepInterval", mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
+
 
 }
 
-void EnemyMover::Start()
+void EnemyMover::StartRuntime()
 {
-	transform = mOwner->GetComponent<Transform>();
 	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
-void EnemyMover::Update(float deltaTime)
+void EnemyMover::UpdateRuntime(float deltaTime)
 {
 	UpdateMoveState();
 	UpdateFootStepSE(deltaTime);
@@ -32,7 +41,7 @@ void EnemyMover::Update(float deltaTime)
 
 void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
-	if (!transform)
+	if (!mTransform)
 	{
 		return;
 	}
@@ -45,11 +54,11 @@ void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 		return;
 	}
 
-	Vector3 currentPosition = transform->GetWorldPosition();
+	Vector3 currentPosition = mTransform->GetWorldPosition();
 
 	Vector3 lookPosition = currentPosition + direction;
 
-	transform->LookAt(lookPosition);
+	mTransform->LookAt(lookPosition);
 }
 
 void EnemyMover::Stop()
@@ -72,7 +81,7 @@ bool EnemyMover::HasArrived() const
 
 void EnemyMover::UpdateFootStepSE(float deltaTime)
 {
-	if (!transform || !navMeshAgent || !navMeshAgent->HasPath() || navMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
+	if (!mTransform || !navMeshAgent || !navMeshAgent->HasPath() || navMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
 	{
 		//停止中は計測せず、次に移動したフレームですぐ最初の一歩を鳴らす
 		mFootstepTimer = 0.0f;
@@ -87,7 +96,7 @@ void EnemyMover::UpdateFootStepSE(float deltaTime)
 
 	//足音を鳴らす
 	SoundEmitRequest walkSound{};
-	walkSound.position = transform->GetWorldPosition();
+	walkSound.position = mTransform->GetWorldPosition();
 	walkSound.seLabel = mCurrentSeLabel;
 	walkSound.source = mOwner;
 	SoundEventSystem::GetInstance().Emit(walkSound);
@@ -164,35 +173,4 @@ bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 
 	return navMeshAgent->SetDestination(destination);
 
-}
-
-
-void EnemyMover::DebugComponent()
-{
-	ImGui::DragFloat("WalkSpeed", &enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("DashSpeed", &enemyDashSpeed, 0.1f, 0.0f, 100.0f);
-	ImGui::DragFloat("WalkFootstepInterval", &mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
-	ImGui::DragFloat("DashFootstepInterval", &mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
-
-}
-
-void EnemyMover::LoadComponent(const nlohmann::json& compJson)
-{
-	enemyWalkSpeed = compJson.value("WalkSpeed", enemyWalkSpeed);
-	enemyDashSpeed = compJson.value("DashSpeed", enemyDashSpeed);
-	mFootstepWalkInterval = compJson.value("WalkFootstepInterval", mFootstepWalkInterval);
-	mFootstepDashInterval = compJson.value("DashFootstepInterval", mFootstepDashInterval);
-
-}
-
-nlohmann::json EnemyMover::SaveComponent()
-{
-	nlohmann::json compJson;
-	compJson["Type"] = componentName;
-	compJson["WalkSpeed"] = enemyWalkSpeed;
-	compJson["DashSpeed"] = enemyDashSpeed;
-	compJson["WalkFootstepInterval"] = mFootstepWalkInterval;
-	compJson["DashFootstepInterval"] = mFootstepDashInterval;
-
-	return compJson;
 }

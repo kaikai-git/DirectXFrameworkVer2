@@ -1,0 +1,2259 @@
+{
+  "assimp": {
+    "mansion_render_v06.obj": {
+      "mesh_count": 147,
+      "triangles": 23850,
+      "bounds_min": [
+        -24.123737335205078,
+        -0.18000000715255737,
+        -0.16991999745368958
+      ],
+      "bounds_max": [
+        26.944000244140625,
+        7.292242050170898,
+        32.84400177001953
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "mansion_static_v06.obj": {
+      "mesh_count": 147,
+      "triangles": 23610,
+      "bounds_min": [
+        -24.123737335205078,
+        -0.18000000715255737,
+        -0.16991999745368958
+      ],
+      "bounds_max": [
+        26.944000244140625,
+        7.292242050170898,
+        32.84400177001953
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "mansion_interior_v06.obj": {
+      "mesh_count": 145,
+      "triangles": 16787,
+      "bounds_min": [
+        -23.993940353393555,
+        -0.18000000715255737,
+        -0.16991999745368958
+      ],
+      "bounds_max": [
+        26.944000244140625,
+        3.0999999046325684,
+        32.84400177001953
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "mansion_exterior_v06.obj": {
+      "mesh_count": 5,
+      "triangles": 7063,
+      "bounds_min": [
+        -24.123737335205078,
+        1.0099999904632568,
+        -0.15000000596046448
+      ],
+      "bounds_max": [
+        24.668354034423828,
+        7.292242050170898,
+        31.566816329956055
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "mansion_collision_v06.obj": {
+      "mesh_count": 11,
+      "triangles": 8448,
+      "bounds_min": [
+        -23.93153953552246,
+        -0.18000000715255737,
+        -0.15000000596046448
+      ],
+      "bounds_max": [
+        26.944000244140625,
+        7.292242050170898,
+        32.84400177001953
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "nav_input_v06.obj": {
+      "mesh_count": 11,
+      "triangles": 8448,
+      "bounds_min": [
+        -23.93153953552246,
+        -0.18000000715255737,
+        -0.15000000596046448
+      ],
+      "bounds_max": [
+        26.944000244140625,
+        7.292242050170898,
+        32.84400177001953
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_Front_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        0.0
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.846153974533081
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_LivingHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.661539077758789,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        -9.999999974752427e-07,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_StudyWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.3538470268249512,
+        0.0,
+        -0.03899800032377243
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.03900099918246269
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_StudyBedroom_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.292309045791626
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_DiningSouth_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        0.0
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.600000023841858
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_DiningNorthWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_DiningNorthEast_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_KitchenNorth_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_KitchenEast_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.41538405418396,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_ServiceHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -9.999999974752427e-07
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.4769220352172852
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_StorageWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.4769229888916016,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_BreakerWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.03900099918246269
+      ],
+      "bounds_max": [
+        1.3538460731506348,
+        2.25,
+        0.03899800032377243
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_ToiletWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.41538405418396,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_ToiletCloset_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.3538479804992676,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_BedroomHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_BedroomCloset_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.29230797290802,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_BathroomHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_LaundryHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_LaundryBack_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.29230797290802,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/GIMMICK_Door_Rear_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.476925015449524,
+        0.0,
+        -0.03899800032377243
+      ],
+      "bounds_max": [
+        -1.9999999949504854e-06,
+        2.25,
+        0.03900099918246269
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_Front_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        0.0
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.846153974533081
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_LivingHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.661539077758789,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        -9.999999974752427e-07,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_StudyWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.3538470268249512,
+        0.0,
+        -0.03899800032377243
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.03900099918246269
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_StudyBedroom_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.292309045791626
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_DiningSouth_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        0.0
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.600000023841858
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_DiningNorthWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_DiningNorthEast_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_KitchenNorth_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -1.41538405418396
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        0.0
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_KitchenEast_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.41538405418396,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_ServiceHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        -9.999999974752427e-07
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.4769220352172852
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_StorageWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.4769229888916016,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_BreakerWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.03900099918246269
+      ],
+      "bounds_max": [
+        1.3538460731506348,
+        2.25,
+        0.03899800032377243
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_ToiletWest_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.41538405418396,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_ToiletCloset_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.3538479804992676,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_BedroomHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_BedroomCloset_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        0.0,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        1.29230797290802,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_BathroomHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_LaundryHall_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -0.039000000804662704,
+        0.0,
+        1.9999999949504854e-06
+      ],
+      "bounds_max": [
+        0.039000000804662704,
+        2.25,
+        1.3538479804992676
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_LaundryBack_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.29230797290802,
+        0.0,
+        -0.039000000804662704
+      ],
+      "bounds_max": [
+        0.0,
+        2.25,
+        0.039000000804662704
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    },
+    "doors/COL_Door_Rear_v06.obj": {
+      "mesh_count": 1,
+      "triangles": 12,
+      "bounds_min": [
+        -1.476925015449524,
+        0.0,
+        -0.03899800032377243
+      ],
+      "bounds_max": [
+        -1.9999999949504854e-06,
+        2.25,
+        0.03900099918246269
+      ],
+      "diffuse_paths": [
+        "textures/FurnitureAtlas_v06.png",
+        "textures/T_BathTile_v03.png",
+        "textures/T_BedroomPaper_v03.png",
+        "textures/T_Brass_002.png",
+        "textures/T_Carpet_002.png",
+        "textures/T_Ceiling_002.png",
+        "textures/T_Ceramic_002.png",
+        "textures/T_Concrete_v03.png",
+        "textures/T_Door_002.png",
+        "textures/T_DuctMetal_v03.png",
+        "textures/T_DustPlaster_v03.png",
+        "textures/T_ExteriorPlaster_v04.png",
+        "textures/T_Fabric_002.png",
+        "textures/T_FadedPhoto_002.png",
+        "textures/T_FoundationBrick_v04.png",
+        "textures/T_Furniture_002.png",
+        "textures/T_Glass_002.png",
+        "textures/T_Grime_002.png",
+        "textures/T_KitchenTile_v03.png",
+        "textures/T_Metal_002.png",
+        "textures/T_Paper_002.png",
+        "textures/T_RoofShingle_v04.png",
+        "textures/T_Stone_002.png",
+        "textures/T_StudyPaper_v03.png",
+        "textures/T_Tile_002.png",
+        "textures/T_Trim_002.png",
+        "textures/T_UtilityPaint_v03.png",
+        "textures/T_Wall_002.png",
+        "textures/T_WoodFloor_002.png"
+      ],
+      "unused_untextured_material_indices": [
+        0
+      ],
+      "normals_uv_triangles": "PASS"
+    }
+  },
+  "clearance": {}
+}

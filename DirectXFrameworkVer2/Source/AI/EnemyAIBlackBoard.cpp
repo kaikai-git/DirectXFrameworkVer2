@@ -1,5 +1,6 @@
 ﻿#include "EnemyAIBlackBoard.h"
 #include "SceneManager.h"
+#include <iostream>
 
 EnemyAIBlackBoard::EnemyAIBlackBoard()
 {
@@ -8,7 +9,11 @@ EnemyAIBlackBoard::EnemyAIBlackBoard()
 void EnemyAIBlackBoard::Init()
 {
 	auto* currentScene = SceneManager::GetInstance().GetCurrentScene();
-	player = currentScene ? currentScene->FindGameObject("Player") : nullptr;
+	player = currentScene ? currentScene->FindGameObjectWithTag(Tag::PLAYER) : nullptr;
+	if (!player)
+	{
+		std::cerr << "EnemyAIBlackBoard: Player with Tag::PLAYER was not found." << std::endl;
+	}
 	ResetPerception();
 }
 

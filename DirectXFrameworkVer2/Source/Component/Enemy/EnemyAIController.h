@@ -10,6 +10,8 @@
  */
 class EnemyAIController :public Component
 {
+	DECLARE_COMPONENT(EnemyAIController)
+
 private:
 	EnemyStateMachine enemyStateMachine;
 	EnemyAIBlackBoard enemyAIBlackBoard;
@@ -21,15 +23,12 @@ private:
 	float mMinimumDistanceFactor = 0.25f; //視界の最遠部でも残す最低距離係数
 public:
 	EnemyAIController(GameObject* owner, const int& updateOrder = 40);
-	void Start()override;
-	void Update(float deltaTime)override;
+	void StartRuntime()override;
+	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateSuspicion(float deltaTime);
 	EnemyStateType GetCurrentState() const { return enemyStateMachine.GetCurrentState(); }
 
 	void DebugComponent()override;
-	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-	nlohmann::json SaveComponent()override;							  //コンポーネント情報の保存
 
 };
-

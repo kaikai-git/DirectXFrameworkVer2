@@ -9,6 +9,8 @@ using namespace DirectX::SimpleMath;
 /// </summary>
 class Transform :public Component
 {
+	DECLARE_COMPONENT(Transform)
+
     Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
     //Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 
@@ -18,7 +20,6 @@ class Transform :public Component
     Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
     Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
 
-
     Matrix worldMatrix;                                  //ワールドでの行列
     Matrix localMatrix;                                  //ローカルでの行列
 
@@ -27,8 +28,10 @@ class Transform :public Component
     Transform* parent = nullptr;                                    //親のTransformコンポ―ネント
     std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
 public:
-    void Start()override;
-    void Update(float deltaTime)override;
+    void StartRuntime()override;
+    void UpdateRuntime(float deltaTime)override;
+	void StartEditor() override;
+	void UpdateEditor(float deltaTime) override;
 
     //ローカル座標
     Vector3 GetLocalPosition()const { return localPosition; }
@@ -39,6 +42,11 @@ public:
     Quaternion GetLocalRotation()const { return localRotation; }
     void SetLocalRotation(const Vector3& scale);
     void SetLocalRotation(float x, float y, float z);
+    /**
+     * @brief Quaternionを正規化して保存し、Inspector用Euler角と同期する
+     * @param rotation 設定するQuaternion
+     */
+    void SetLocalRotation(const Quaternion& rotation);
 
     //ローカルスケーリング
     Vector3 GetLocalScale()const { return localScale; }
@@ -51,7 +59,9 @@ public:
     void SetWorldPosition(const Vector3& position);
 
     //ワールド回転
-
+    Quaternion GetWorldRotation();
+    void SetWorldRotation(const Vector3& rotation);
+    void SetWorldRotation(float x, float y, float z);
 
     //ワールドスケーリング
 
@@ -105,14 +115,24 @@ public:
 
     const std::vector<Transform*>& GetChildren() const { return children; }
 
-    void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos);
+    /**
+     * @brief 行列を分解し、スケール・回転・位置を出力する
+     * @param mat 分解する行列
+     * @param outScale 分解したスケール
+     * @param outRot 分解した回転
+     * @param outPos 分解した位置
+     */
+    void DecomposeMatrix(const Matrix& mat, Vector3& outScale, Quaternion& outRot, Vector3& outPos) const;
     Vector3 QuaternionToEuler(const Quaternion& q);
     void ResolveParent();       //IDから親子関係をセット
 
     
 
-    void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
-    nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
+    /**
+     * @brief Inspectorとシーン保存対象のTransform Propertyを登録する
+     * @param owner このTransformを所有するGameObject
+     * @param updateOrder コンポーネントの更新順序
+     */
     Transform(GameObject* owner, const int& updateOrder = 1);
 
     void SetLocalPosition();
@@ -135,6 +155,5 @@ public:
 
 
 
-    void DebugComponent()override;
 };
 

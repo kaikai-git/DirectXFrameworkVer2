@@ -4,12 +4,16 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
+#include "SoundManager.h"
 
 ChaseState::ChaseState(EnemyAIContext* context)
 	: context(context)
 {
 }
 
+/**
+ * @brief 追跡開始時に移動先を設定し、追跡用BGMへ切り替える
+ */
 void ChaseState::EnterState()
 {
     mRepathTimer = 0.0f;
@@ -23,6 +27,8 @@ void ChaseState::EnterState()
 	}
 	context->enemyMover->SetMoveState(EnemyMoveState::DASH);
 
+	// 更新ごとに曲が先頭へ戻らないよう、追跡状態への遷移時にだけBGMを切り替える。
+	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::CHASE,0.2f);
 }
 
 
@@ -64,5 +70,6 @@ void ChaseState::UpdateState(float deltaTime)
 
 void ChaseState::ExitState()
 {
+	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT,0.8f);
 
 }

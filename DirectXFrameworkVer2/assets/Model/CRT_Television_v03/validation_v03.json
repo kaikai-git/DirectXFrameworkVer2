@@ -1,0 +1,37 @@
+{
+  "crt_television_v03_BODY.fbx": {
+    "assimp_vertices": 672,
+    "assimp_triangles": 224,
+    "mesh_count": 1,
+    "diffuse_images": [
+      "crt_television_albedo_v03.png"
+    ],
+    "status": "PASS"
+  },
+  "crt_television_v03_COL.fbx": {
+    "assimp_vertices": 24,
+    "assimp_triangles": 12,
+    "mesh_count": 1,
+    "diffuse_images": [],
+    "status": "PASS"
+  },
+  "crt_television_v03_GEO.fbx": {
+    "assimp_vertices": 816,
+    "assimp_triangles": 272,
+    "mesh_count": 2,
+    "diffuse_images": [
+      "crt_television_albedo_v03.png",
+      "tv_screen_off_v03.png"
+    ],
+    "status": "PASS"
+  },
+  "crt_television_v03_SCREEN.fbx": {
+    "assimp_vertices": 144,
+    "assimp_triangles": 48,
+    "mesh_count": 1,
+    "diffuse_images": [
+      "tv_screen_off_v03.png"
+    ],
+    "status": "PASS"
+  }
+}

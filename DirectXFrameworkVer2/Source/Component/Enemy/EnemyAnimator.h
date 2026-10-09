@@ -11,6 +11,8 @@ class SkeletalMeshRenderer;
  */
 class EnemyAnimator : public Component
 {
+	DECLARE_COMPONENT(EnemyAnimator)
+
 private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
@@ -25,9 +27,6 @@ private:
 
 public:
 	EnemyAnimator(GameObject* owner, const int& updateOrder = 50);
-	void Start() override;
-	void Update(float deltaTime) override;
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
-	nlohmann::json SaveComponent() override;
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
 };

@@ -1,42 +1,148 @@
 ﻿#pragma once
+#include <functional>
 #include <string>
+#include <utility>
 #include "Renderer.h"
-#include <imgui.h>
-#include <nlohmann/json.hpp>
+#include "../Property/PropertyRegistry.h"
 
 class GameObject;
+class Transform;
+class RectTransform;
+
+//保存名とFactoryの登録名を同じ型名から取得する。
+#define DECLARE_COMPONENT(TYPE) \
+public: \
+    static constexpr const char* TypeName = #TYPE; \
+    const char* GetTypeName() const override { return TypeName; } \
+private:
+
 //コンポーネントの基底抽象クラス
 class Component
 {
 private:
+	PropertyRegistry mProperties;
 
 protected:
+	Transform* mTransform = nullptr; //所有者のTransformへの非所有参照
+	RectTransform* mRectTransform = nullptr; //所有者のRectTransformへの非所有参照
+
 	GameObject* mOwner;
 	int mUpdateOrder;// 更新順序小さいほど先に処理
 	bool isEnabled = true;
-	std::string componentName = "DefaultName";
 
+	void RegisterFloatProperty(std::string key, std::string label, float& value, float speed = 0.1f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterFloat(std::move(key), std::move(label), value, speed, minimum, maximum, flags);
+	}
+
+	void RegisterBoolProperty(std::string key, std::string label, bool& value, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterBool(std::move(key), std::move(label), value, flags);
+	}
+
+	void RegisterStringProperty(std::string key, std::string label, std::string& value, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterString(std::move(key), std::move(label), value, flags);
+	}
+
+	/**
+	 * @brief 所有するGameObject参照をInspector表示とUUID保存の対象にする
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param reference このComponentが所有する参照
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 */
+	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterGameObjectProperty(std::move(key), std::move(label), reference, flags);
+	}
+
+	void RegisterVector3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float speed = 0.01f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterVector3(std::move(key), std::move(label), value, speed, minimum, maximum, flags);
+	}
+
+	/**
+	 * @brief InspectorまたはJSONの扱いが標準型と異なるPropertyを登録する
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param drawDebug Inspector上で値を表示・編集する処理
+	 * @param load JSONから値を読み込む処理
+	 * @param save 値をJSONへ書き込む処理
+	 */
+	void RegisterCustomProperty(
+		PropertyFlags flags,
+		std::function<void()> drawDebug = {},
+		std::function<void(const nlohmann::json&)> load = {},
+		std::function<void(nlohmann::json&)> save = {})
+	{
+		mProperties.RegisterCustom(flags, std::move(drawDebug), std::move(load), std::move(save));
+	}
+
+	void RegisterColor3Property(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float minimum = 0.0f, float maximum = 1.0f, PropertyFlags flags = PropertyFlags::Default, bool saveAsArray = false)
+	{
+		mProperties.RegisterColor3(std::move(key), std::move(label), value, minimum, maximum, flags, saveAsArray);
+	}
+
+	void RegisterIntProperty(std::string key, std::string label, int& value, float speed = 1.0f, int minimum = 0, int maximum = 0, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterInt(std::move(key), std::move(label), value, speed, minimum, maximum, flags);
+	}
+
+	void RegisterVector2Property(std::string key, std::string label, DirectX::SimpleMath::Vector2& value, float speed = 0.1f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterVector2(std::move(key), std::move(label), value, speed, minimum, maximum, flags);
+	}
+
+	void RegisterColor4Property(std::string key, std::string label, DirectX::SimpleMath::Color& value, PropertyFlags flags = PropertyFlags::Default, bool saveAsObject = false)
+	{
+		mProperties.RegisterColor4(std::move(key), std::move(label), value, flags, saveAsObject);
+	}
+
+	template<typename Enum>
+	void RegisterEnumProperty(std::string key, std::string label, Enum& value, const char* const* options, std::size_t optionCount, PropertyFlags flags = PropertyFlags::Default)
+	{
+		mProperties.RegisterEnum(std::move(key), std::move(label), value, options, optionCount, flags);
+	}
 
 public:
+	// Propertyが登録元メンバを参照するため、コピーや移動による参照先の取り違えを防ぐ。
+	Component(const Component&) = delete;
+	Component& operator=(const Component&) = delete;
+	Component(Component&&) = delete;
+	Component& operator=(Component&&) = delete;
+
 	Component(GameObject* owner, const int& updateOrder = 100);//（ コンポーネントの所有者、更新順序）
 
 	GameObject* GetOwner()const { return mOwner; }
 
 	bool GetEnable()const { return isEnabled; }
 	void SetEnable(bool _isEnabled) { isEnabled = _isEnabled; }
-	std::string GetComponentName()const { return componentName; }
-	void SetComponentName(std::string _componentName) { componentName = _componentName; }
+	virtual const char* GetTypeName() const = 0;
 
 	virtual ~Component();
-	virtual void Awake();
-	virtual void Start();
-	virtual void Update(float deltaTime);
+	/** @brief Runtimeセッションの開始時、またはセッション中の追加時に初期化する */
+	virtual void StartRuntime();
+	/**
+	 * @brief Play中だけゲーム処理を進める
+	 * @param deltaTime シミュレーションの経過時間
+	 */
+	virtual void UpdateRuntime(float deltaTime);
+	/** @brief Edit中に必要な初期化を行う */
+	virtual void StartEditor();
+	/**
+	 * @brief Edit・Pause中に必要な表示・操作だけを更新し、ゲームの時間は進めない
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	virtual void UpdateEditor(float deltaTime);
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);
+	/** @brief Debug指定のPropertyだけを表示し、ReadOnly指定では編集を無効にする */
 	virtual void DebugComponent();
 
-	virtual nlohmann::json SaveComponent();	//コンポーネントの情報を保存 継承先でオーバーライドして保存内容を追加する
+	/** @brief Serialize指定のPropertyだけをJSONオブジェクトへ保存する @return Propertyを含むJSONオブジェクト */
+	virtual nlohmann::json SaveComponent();	//非Propertyの追加データがあるComponentは必要に応じて拡張する
+	/** @brief Serialize指定のPropertyだけをJSONから読み込む @param compJson Componentの設定データ */
 	virtual void LoadComponent(const nlohmann::json& compJson);
 
 	int GetUpdateOrder() const { return mUpdateOrder; }
