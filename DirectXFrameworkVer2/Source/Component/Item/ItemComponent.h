@@ -27,7 +27,7 @@ private:
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
 
-	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.45f, -0.35f, 2.0f };  //手に持ったときのカメラ基準位置
+	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持ったときのカメラ基準位置
 	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持ったときのローカル回転
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
