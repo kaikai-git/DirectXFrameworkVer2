@@ -886,14 +886,33 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
 }
 
 /**
- * @brief 指定した座標に最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
- *
+ * @brief 指定座標を中心に、検索範囲内で最も近い通行可能なNavMesh地点とポリゴンを探す
  * @param position 検索の基準となるワールド座標
- * @param outNearestPosition 見つかったナビメッシュ上の最寄り座標を返す
- * @param outPolyRef 見つかったポリゴンの参照IDを返す
- * @return 
+ * @param outNearestPosition 見つかったNavMesh上の最寄り座標
+ * @param outPolyRef 見つかったポリゴンの参照ID
+ * @return 地点を取得できた場合true
  */
-bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& outNearestPosition, dtPolyRef& outPolyRef) const
+bool NavigationSystem::FindNearestPoint(
+    const DirectX::SimpleMath::Vector3& position,
+    DirectX::SimpleMath::Vector3& outNearestPosition,
+    dtPolyRef& outPolyRef) const
+{
+    return FindNearestPointInBounds(position, outNearestPosition, outPolyRef, mSearchExtents);
+}
+
+/**
+ * @brief 指定した検索範囲内で最寄りの通行可能なNavMesh地点を探す
+ * @param position 検索の基準となるワールド座標
+ * @param outNearestPosition 見つかったNavMesh上の最寄り座標
+ * @param outPolyRef 見つかったポリゴンの参照ID
+ * @param searchBounds X・Y・Z各方向の検索範囲
+ * @return 地点を取得できた場合true
+ */
+bool NavigationSystem::FindNearestPointInBounds(
+    const DirectX::SimpleMath::Vector3& position,
+    DirectX::SimpleMath::Vector3& outNearestPosition,
+    dtPolyRef& outPolyRef,
+    const DirectX::SimpleMath::Vector3& searchBounds) const
 {
     outNearestPosition =  DirectX::SimpleMath::Vector3::Zero;
 
@@ -910,12 +929,12 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
     filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグを持つポリゴンだけ含める
     filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
 
-    // 入力位置を中心に、左右・上下・前後をどこまで探すか キャラクターが地面から少し浮いていたりしてもナビメッシュを見つけやすくする
-    const float searchExtents[3] =
+    // 入力位置の周囲だけを検索し、別フロアや遠方のポリゴンへ誤って吸着するのを防ぐ。
+    const float searchBoundsArray[3] =
     {
-        4.0f, // X方向
-        8.0f, // Y方向
-        4.0f  // Z方向
+        searchBounds.x,
+        searchBounds.y,
+        searchBounds.z
     };
 
     //Vector3を3要素のfloat配列のDetour形式へ変換する 
@@ -932,7 +951,7 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
     const dtStatus status = mNavMeshQuery->findNearestPoly
     (
             inputPosition,
-            searchExtents,
+            searchBoundsArray,
             &filter,
             &outPolyRef,
             nearestPosition
@@ -1023,13 +1042,12 @@ bool NavigationSystem::FindRandomPointAround(
 
 /**
  * @brief 開始ポリゴンから目的ポリゴンまでのポリゴン経路を取得
- *
- * @param startPosition  元の開始座標
- * @param endPosition   元の目的座標
- * @param outPolygonPath    通過するNavMeshポリゴンIDの配列
- * @param outNearestStart   NavMesh上へ補正した開始座標
- * @param outNearestEnd     NavMesh上へ補正した目的座標
- * @return 
+ * @param startPosition 元の開始座標
+ * @param endPosition 元の目的座標
+ * @param outPolygonPath 通過するNavMeshポリゴンIDの配列
+ * @param outNearestStart NavMesh上へ補正した開始座標
+ * @param outNearestEnd NavMesh上へ補正した目的座標
+ * @return 経路の両端となるポリゴンを取得できた場合true
  */
 bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd) const
 {
@@ -1053,14 +1071,18 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
         return false;
     }
 
-    //目的地点も補正する
+    // 目的地がNavMeshの端から少し外れても、敵が近くの通行可能地点まで進めるよう通常範囲で先に探す。
     dtPolyRef endPolyRef = 0;
 
     if (!FindNearestPoint(endPosition, outNearestEnd, endPolyRef))
     {
-        std::cerr << "End polygon was not found."<< std::endl;
+        // プレイヤーや音源がNavMesh外に出た場合、目的地だけ検索幅を広げて最寄りの床へ誘導する。
+        if (!FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mFallbackSearchExtents))
+        {
+            std::cerr << "End polygon was not found." << std::endl;
 
-        return false;
+            return false;
+        }
     }
 
   

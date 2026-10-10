@@ -24,6 +24,25 @@ private:
 	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
 	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
 									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
+	// 通常の位置補正は近距離に限定し、別フロアへの誤吸着を防ぐ。
+	DirectX::SimpleMath::Vector3 mSearchExtents = DirectX::SimpleMath::Vector3(14.0f, 18.0f, 14.0f);
+	// 目的地だけはNavMeshの端から外れたターゲットに対応できるよう、再検索範囲を広げる。
+	DirectX::SimpleMath::Vector3 mFallbackSearchExtents = DirectX::SimpleMath::Vector3(20.0f, 20.0f, 20.0f);
+
+	/**
+	 * @brief 指定した検索範囲内で最寄りの通行可能なNavMesh地点を探す
+	 * @param position 検索の基準となるワールド座標
+	 * @param outNearestPosition 見つかったNavMesh上の最寄り座標
+	 * @param outPolyRef 見つかったポリゴンの参照ID
+	 * @param searchBounds X・Y・Z各方向の検索範囲
+	 * @return 地点を取得できた場合true
+	 */
+	bool FindNearestPointInBounds(
+		const DirectX::SimpleMath::Vector3& position,
+		DirectX::SimpleMath::Vector3& outNearestPosition,
+		dtPolyRef& outPolyRef,
+		const DirectX::SimpleMath::Vector3& searchBounds
+	) const;
 public:
 	~NavigationSystem();
 	void Clear();
@@ -54,7 +73,7 @@ public:
 
 	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;
 
-	bool FindNearestPoint(	///< 指定した座標に最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
+	bool FindNearestPoint(	///< 指定範囲内で最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
 		const DirectX::SimpleMath::Vector3& position,
 		DirectX::SimpleMath::Vector3& outNearestPosition,
 		dtPolyRef& outPolyRef	//dtPolyRef : Detour内のNavMeshポリゴンを識別するID

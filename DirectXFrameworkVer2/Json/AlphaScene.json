@@ -198,15 +198,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 54.74497604370117,
-                        "y": 85.52108764648438,
-                        "z": 105.64423370361328
+                        "x": 113.13843536376953,
+                        "y": 168.4598388671875,
+                        "z": 31.67652702331543
                     },
                     "Rotation": {
-                        "w": 0.8465254306793213,
-                        "x": 0.5315393209457397,
-                        "y": -0.02484687976539135,
-                        "z": 0.015601531602442265
+                        "w": -0.6005823016166687,
+                        "x": -0.3335934579372406,
+                        "y": 0.6352324485778809,
+                        "z": -0.3528398871421814
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1097,12 +1097,12 @@
                     "Type": "MeshCollider"
                 },
                 {
-                    "AgentHeight": 2.0,
+                    "AgentHeight": 5.0,
                     "AgentMaxClimb": 0.4000000059604645,
                     "AgentMaxSlope": 45.0,
-                    "AgentRadius": 0.5,
-                    "CellHeight": 0.20000000298023224,
-                    "CellSize": 0.30000001192092896,
+                    "AgentRadius": 3.0,
+                    "CellHeight": 0.30000001192092896,
+                    "CellSize": 1.100000023841858,
                     "DetailSampleDistance": 6.0,
                     "DetailSampleMaxError": 1.0,
                     "DrawInputGeometry": false,
@@ -1124,7 +1124,7 @@
             "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
