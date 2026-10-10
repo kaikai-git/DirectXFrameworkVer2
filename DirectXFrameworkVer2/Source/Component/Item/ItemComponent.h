@@ -37,6 +37,8 @@ protected:
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
 	//取得中は当たり判定を無効にし、ワールドへ戻すときは再び有効にする
 	void SetColliderEnabled(bool enabled);
+	/** @brief 所持解除後に使用するアイテムのスケールを取得する */
+	DirectX::SimpleMath::Vector3 GetWorldItemScale() const { return mWorldScale; }
 	/**
 	 * @brief 投擲などで派生アイテムを所持状態からワールドへ戻す
 	 * @param worldPosition ワールドへ戻す位置

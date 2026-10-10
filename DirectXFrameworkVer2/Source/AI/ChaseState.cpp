@@ -70,6 +70,14 @@ void ChaseState::UpdateState(float deltaTime)
 
 void ChaseState::ExitState()
 {
+	// 状態機械はExitStateの前に遷移先を記録するため、攻撃へ移る場合は追跡BGMを維持する。
+	if (context &&
+		context->stateMachine &&
+		context->stateMachine->GetCurrentState() == EnemyStateType::ATTACK)
+	{
+		return;
+	}
+
 	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT,0.8f);
 
 }

@@ -31,11 +31,13 @@ private:
 	bool mDrawTrajectory = true; //所持中に投擲予測線を表示するか
 	float mTrajectoryDuration = 3.0f; //予測する最大時間
 	float mTrajectoryStepTime = 0.05f; //予測線を分割する時間間隔
+	float mTrajectoryUpdateTimer = 0.0f; //軌道を再計算するまでの経過時間
+	float mTrajectoryUpdateInterval = 0.1f; //軌道を再計算する間隔
 	DirectX::SimpleMath::Vector3 mTrajectoryColor = { 0.2f, 0.8f, 1.0f }; //予測線の色
 	std::vector<DirectX::SimpleMath::Vector3> mTrajectoryPoints; //計算済みの予測線上の点
 
 	DirectX::SimpleMath::Vector3 CalculateInitialVelocity(const DirectX::SimpleMath::Vector3& forward) const;
-	void UpdateTrajectory();
+	void UpdateTrajectory(float deltaTime);
 public:
 	/**
 	 * @brief BottleItem固有の投擲・軌道予測設定を共通Property一覧へ追加する

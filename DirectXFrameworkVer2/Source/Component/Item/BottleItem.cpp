@@ -36,7 +36,7 @@ void BottleItem::UpdateRuntime(float deltaTime)
 	switch (mState)
 	{
 		case BottleState::WAIT:
-			UpdateTrajectory();
+			UpdateTrajectory(deltaTime);
 			break;
 		case BottleState::FLYING:
 			mTrajectoryPoints.clear();
@@ -64,10 +64,18 @@ void BottleItem::Draw(Renderer* renderer)
 		return;
 	}
 
-	//デバッグ表示ではなく通常描画として、すべての描画環境で予測線を表示する
-	for (std::size_t pointIndex = 1; pointIndex < mTrajectoryPoints.size(); ++pointIndex)
+	// 毎フレームの頂点バッファ更新と描画呼び出しを抑えるため、予測点を間引いて線を描く。
+	constexpr std::size_t renderStride = 4;
+	std::size_t pointIndex = renderStride;
+	for (; pointIndex < mTrajectoryPoints.size(); pointIndex += renderStride)
 	{
-		LineRenderer::DrawLine(renderer, mTrajectoryPoints[pointIndex - 1], mTrajectoryPoints[pointIndex], mTrajectoryColor);
+		LineRenderer::DrawLine(renderer, mTrajectoryPoints[pointIndex - renderStride], mTrajectoryPoints[pointIndex], mTrajectoryColor);
+	}
+
+	const std::size_t lastDrawnPoint = pointIndex - renderStride;
+	if (lastDrawnPoint < mTrajectoryPoints.size() - 1)
+	{
+		LineRenderer::DrawLine(renderer, mTrajectoryPoints[lastDrawnPoint], mTrajectoryPoints.back(), mTrajectoryColor);
 	}
 }
 
@@ -114,18 +122,27 @@ DirectX::SimpleMath::Vector3 BottleItem::CalculateInitialVelocity(const DirectX:
 
 /**
  * @brief ボトルの投擲軌道を予測して更新する
- * 重力を一定時間ずつ適用して将来の位置を求め、保存した点をDrawで線として描画する
- * 実際の投擲と同じ初速、重力、Colliderのスイープ判定を使用する
+ * 所持解除後のCollider寸法で一定間隔ごとに軌道を調べ、保存した点をDrawで線として描画する
+ * @param deltaTime 前フレームからの経過時間
  */
-void BottleItem::UpdateTrajectory()
+void BottleItem::UpdateTrajectory(float deltaTime)
 {
-	mTrajectoryPoints.clear();
-
 	//予測線を計算できる状態か確認
 	if (!mDrawTrajectory || !IsHeld() || !mTransform)
 	{
+		mTrajectoryPoints.clear();
+		mTrajectoryUpdateTimer = 0.0f;
 		return;
 	}
+
+	// 物理Sweepを毎フレーム繰り返さず、画面上の照準に十分追従する頻度で更新する。
+	mTrajectoryUpdateTimer += (std::max)(deltaTime, 0.0f);
+	if (mTrajectoryUpdateTimer < mTrajectoryUpdateInterval)
+	{
+		return;
+	}
+	mTrajectoryUpdateTimer = 0.0f;
+	mTrajectoryPoints.clear();
 
 	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
 	Transform* holdAnchor = mTransform->GetParent();
@@ -164,6 +181,12 @@ void BottleItem::UpdateTrajectory()
 		return;
 	}
 
+	// 手持ち表示の倍率ではなく、所持解除後の倍率で予測衝突判定を行う。
+	// 極小ColliderのままではSweep分割数が過剰になり、予測処理だけで負荷が高くなる。
+	DirectX::SimpleMath::Matrix predictedWorldMatrix =
+		DirectX::SimpleMath::Matrix::CreateScale(GetWorldItemScale()) *
+		DirectX::SimpleMath::Matrix::CreateFromQuaternion(mTransform->GetWorldRotation());
+
 	for (int stepIndex = 0; stepIndex < stepCount; ++stepIndex)
 	{
 		//時間の経過に応じて落下速度を加え、現在の速度からこの区間の移動量を計算する
@@ -175,8 +198,8 @@ void BottleItem::UpdateTrajectory()
 			continue;
 		}
 
-		//回転とスケールは実物の行列を維持し、位置だけを現在の予測位置へ置き換える
-		DirectX::SimpleMath::Matrix startWorldMatrix = mTransform->GetWorldMatrix();
+		// 投げ始めの姿勢を維持し、各ステップの予測位置だけを反映する。
+		DirectX::SimpleMath::Matrix startWorldMatrix = predictedWorldMatrix;
 		startWorldMatrix.Translation(predictedPosition);
 
 		//現在の予測位置から次の予測位置までColliderを動かし、途中の障害物も含めて調べる

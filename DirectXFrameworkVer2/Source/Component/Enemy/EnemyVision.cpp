@@ -157,8 +157,11 @@ bool EnemyVision::IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosi
     eyeRay.distance = markerDistance;
 
     const Physics::RaycastHit hit = Physics::Raycast(eyeRay, mOwner);
-    const bool visible = !hit.isHit || 
-        (hit.hitObject && hit.hitObject->GetTag() == Tag::PLAYER_MARKER);//マーカーとのみ判定をとる
+    // 立ち姿勢では検知マーカーより先にプレイヤー本体のカプセルへ当たるため、
+    // 最初の衝突が対象プレイヤーなら、その外形が見えているものとして扱う。
+    // 壁など別のオブジェクトが先に当たった場合は従来どおり視線を遮る。
+    const bool visible = !hit.isHit ||
+        (hit.hitObject && (hit.hitObject == mTarget || hit.hitObject->GetTag() == Tag::PLAYER_MARKER));
 
     //レイのデバッグ描画
     Physics::DrawRay(eyeRay, visible ? DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f) 
