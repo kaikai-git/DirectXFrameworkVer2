@@ -4,6 +4,111 @@
             "Active": true,
             "Components": [
                 {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Editor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1bdb9457-cbacc77d-b37e830b-b8e14fe9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 161.1909942626953,
+                        "y": 1.649999976158142,
+                        "z": -6.006999969482422
+                    },
+                    "Rotation": {
+                        "w": 0.7579100131988525,
+                        "x": 0.0,
+                        "y": -0.6523590683937073,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 2.5,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Height": 15.0,
+                    "Radius": 2.0,
+                    "Type": "CapsuleCollider"
+                },
+                {
+                    "CollisionSkinWidth": 0.05000000074505806,
+                    "DashMoveSpeed": 40.0,
+                    "Enable": true,
+                    "PlayerCamera": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "SquatMoveSpeed": 15.0,
+                    "Type": "PlayerMover",
+                    "WalkMoveSpeed": 18.0,
+                    "squatHeight": 0.0,
+                    "squattingCollisionHeight": 5.0,
+                    "standingCollisionHeight": 18.0,
+                    "standingHeight": 12.0
+                },
+                {
+                    "DetectRange": 15.199999809265137,
+                    "Enable": true,
+                    "Type": "PlayerDetector"
+                },
+                {
+                    "Enable": true,
+                    "MaxHealth": 3,
+                    "Type": "PlayerHealth"
+                },
+                {
+                    "Capacity": 6,
+                    "Enable": true,
+                    "HoldAnchorUUID": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "SelectedSlot": 0,
+                    "Slots": [],
+                    "Type": "PlayerInventory"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Player",
+            "Space": 0,
+            "Tag": 1,
+            "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
                     "DeathDropDistance": 3.0,
                     "DeathRollAngle": 90.0,
                     "DeathTransitionDuration": 0.800000011920929,
@@ -91,17 +196,17 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -203.85888671875,
-                        "y": 250.2573699951172,
-                        "z": 81.80450439453125
+                        "x": 54.74497604370117,
+                        "y": 85.52108764648438,
+                        "z": 105.64423370361328
                     },
                     "Rotation": {
-                        "w": -0.5737676620483398,
-                        "x": -0.27398043870925903,
-                        "y": -0.6964995861053467,
-                        "z": 0.33258628845214844
+                        "w": 0.8465254306793213,
+                        "x": 0.5315393209457397,
+                        "y": -0.02484687976539135,
+                        "z": 0.015601531602442265
                     },
                     "Scale": {
                         "x": 2.0,
@@ -116,180 +221,10 @@
                 }
             ],
             "Layer": 1,
-            "Name": "Camera1",
+            "Name": "SceneCamera_A",
             "Space": 0,
             "Tag": 0,
             "Uuid": "e7d44c-a67b9316-f0204c94-58f9573e"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 161.1909942626953,
-                        "y": 1.649999976158142,
-                        "z": -6.006999969482422
-                    },
-                    "Rotation": {
-                        "w": 0.7579100131988525,
-                        "x": 0.0,
-                        "y": -0.6523590683937073,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 2.5,
-                        "z": 0.0
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Height": 15.0,
-                    "Radius": 2.0,
-                    "Type": "CapsuleCollider"
-                },
-                {
-                    "CollisionSkinWidth": 0.05000000074505806,
-                    "DashMoveSpeed": 70.0,
-                    "Enable": true,
-                    "PlayerCamera": "90cb6181-68389275-dcde4a59-1cbe22f0",
-                    "SquatMoveSpeed": 15.0,
-                    "Type": "PlayerMover",
-                    "WalkMoveSpeed": 18.0,
-                    "squatHeight": 0.0,
-                    "squattingCollisionHeight": 5.0,
-                    "standingCollisionHeight": 18.0,
-                    "standingHeight": 12.0
-                },
-                {
-                    "DetectRange": 15.199999809265137,
-                    "Enable": true,
-                    "Type": "PlayerDetector"
-                },
-                {
-                    "Enable": true,
-                    "MaxHealth": 3,
-                    "Type": "PlayerHealth"
-                },
-                {
-                    "Capacity": 6,
-                    "Enable": true,
-                    "HoldAnchorUUID": "90cb6181-68389275-dcde4a59-1cbe22f0",
-                    "SelectedSlot": 0,
-                    "Slots": [],
-                    "Type": "PlayerInventory"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Player",
-            "Space": 0,
-            "Tag": 1,
-            "Uuid": "c616a1c5-ef96c094-79026e06-6422b563"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "AnimationPass": "BagMan_Idle",
-                    "CastShadow": true,
-                    "Enable": true,
-                    "Loop": true,
-                    "ModelPass": "BagMan_Mesh_Tpose",
-                    "ModelRotationOffset": {
-                        "x": 0.0,
-                        "y": 180.0,
-                        "z": 0.0
-                    },
-                    "PlaybackSpeed": 1.5,
-                    "Playing": true,
-                    "Type": "SkeletalMeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 36.62300109863281,
-                        "y": -10.0,
-                        "z": 143.4648895263672
-                    },
-                    "Rotation": {
-                        "w": 0.9691625237464905,
-                        "x": 0.0,
-                        "y": -0.24642255902290344,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 0.14000000059604645,
-                        "y": 0.14000000059604645,
-                        "z": 0.14000000059604645
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "DrawPath": true,
-                    "Enable": true,
-                    "MoveSpeed": 15.0,
-                    "StoppingDistance": 0.10000000149011612,
-                    "Type": "NavMeshAgent"
-                },
-                {
-                    "DashFootstepInterval": 0.3499999940395355,
-                    "DashSpeed": 34.0,
-                    "Enable": true,
-                    "Type": "EnemyMover",
-                    "WalkFootstepInterval": 0.550000011920929,
-                    "WalkSpeed": 15.0
-                },
-                {
-                    "DrawVision": true,
-                    "Enable": true,
-                    "EyeHeight": 19.0,
-                    "Type": "EnemyVision",
-                    "ViewAngle": 109.0,
-                    "ViewDistance": 60.0
-                },
-                {
-                    "Enable": true,
-                    "Type": "EnemyHearing"
-                },
-                {
-                    "AttackDuration": 0.800000011920929,
-                    "AttackRange": 11.399999618530273,
-                    "Enable": true,
-                    "HitTiming": 0.3499999940395355,
-                    "Type": "EnemyAttack"
-                },
-                {
-                    "Enable": true,
-                    "MinimumDistanceFactor": 0.25,
-                    "MinimumVisibility": 0.20000000298023224,
-                    "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 10.0,
-                    "Type": "EnemyAIController"
-                },
-                {
-                    "AttackAnimation": "BagMan_Attack",
-                    "Enable": true,
-                    "IdleAnimation": "BagMan_Idle",
-                    "RunAnimation": "BagMan_Run",
-                    "Type": "EnemyAnimator",
-                    "WalkAnimation": "BagMan_Walk"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Enemy",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
         },
         {
             "Active": true,
@@ -303,7 +238,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
                         "x": -56.31206130981445,
                         "y": 8.129304885864258,
@@ -328,7 +263,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "Camera2",
+            "Name": "SceneCamera_B",
             "Space": 0,
             "Tag": 0,
             "Uuid": "34a183de-9d38b4bc-3b8385b5-bbafba72"
@@ -557,51 +492,6 @@
             "Uuid": "4fc52a9c-40bd-4152-866e-c049e2c700d4"
         },
         {
-            "Active": true,
-            "Components": [
-                {
-                    "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 0.0
-                    },
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Pivot": {
-                        "x": 0.5,
-                        "y": 0.5
-                    },
-                    "Size": {
-                        "x": 24.0,
-                        "y": 24.0
-                    },
-                    "Type": "RectTransform"
-                },
-                {
-                    "Color": [
-                        1.0,
-                        1.0,
-                        1.0,
-                        1.0
-                    ],
-                    "Enable": true,
-                    "ImagePass": "cursor",
-                    "Type": "Image"
-                },
-                {
-                    "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
-                    "Enable": true,
-                    "InteractImageKey": "interactCurusor",
-                    "NormalImageKey": "cursor",
-                    "Type": "InteractionCursor"
-                }
-            ],
-            "Layer": 3,
-            "Name": "InteractionCursor",
-            "Space": 1,
-            "Tag": 0,
-            "Uuid": "interaction-cursor-ui-0001"
-        },
-        {
             "Active": false,
             "Components": [
                 {
@@ -651,12 +541,180 @@
             "Active": true,
             "Components": [
                 {
+                    "AnimationPass": "BagMan_Idle",
+                    "CastShadow": true,
+                    "Enable": true,
+                    "Loop": true,
+                    "ModelPass": "BagMan_Mesh_Tpose",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "PlaybackSpeed": 1.5,
+                    "Playing": true,
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 36.62300109863281,
+                        "y": -10.0,
+                        "z": 143.4648895263672
+                    },
+                    "Rotation": {
+                        "w": 0.9691625237464905,
+                        "x": 0.0,
+                        "y": -0.24642255902290344,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.14000000059604645,
+                        "y": 0.14000000059604645,
+                        "z": 0.14000000059604645
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawPath": true,
+                    "Enable": true,
+                    "MoveSpeed": 15.0,
+                    "StoppingDistance": 0.10000000149011612,
+                    "Type": "NavMeshAgent"
+                },
+                {
+                    "DashFootstepInterval": 0.3499999940395355,
+                    "DashSpeed": 34.0,
+                    "Enable": true,
+                    "Type": "EnemyMover",
+                    "WalkFootstepInterval": 0.550000011920929,
+                    "WalkSpeed": 15.0
+                },
+                {
+                    "DrawVision": true,
+                    "Enable": true,
+                    "EyeHeight": 19.0,
+                    "Type": "EnemyVision",
+                    "ViewAngle": 109.0,
+                    "ViewDistance": 60.0
+                },
+                {
+                    "Enable": true,
+                    "Type": "EnemyHearing"
+                },
+                {
+                    "AttackDuration": 0.800000011920929,
+                    "AttackRange": 11.399999618530273,
+                    "Enable": true,
+                    "HitTiming": 0.3499999940395355,
+                    "Type": "EnemyAttack"
+                },
+                {
+                    "Enable": true,
+                    "MinimumDistanceFactor": 0.25,
+                    "MinimumVisibility": 0.20000000298023224,
+                    "SuspicionDecrease": 0.05000000074505806,
+                    "SuspicionIncrease": 10.0,
+                    "Type": "EnemyAIController"
+                },
+                {
+                    "AttackAnimation": "BagMan_Attack",
+                    "Enable": true,
+                    "IdleAnimation": "BagMan_Idle",
+                    "RunAnimation": "BagMan_Run",
+                    "Type": "EnemyAnimator",
+                    "WalkAnimation": "BagMan_Walk"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Enemy",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
                     "AnchoredPosition": {
                         "x": 0.0,
                         "y": 0.0
                     },
                     "Enable": true,
                     "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "Type": "RectTransform"
+                }
+            ],
+            "Layer": 3,
+            "Name": "Canvas",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "e174344f-8d9a7b94-21d592cc-aa4a7701"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 24.0,
+                        "y": 24.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "cursor",
+                    "Type": "Image"
+                },
+                {
+                    "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Enable": true,
+                    "InteractImageKey": "interactCurusor",
+                    "NormalImageKey": "cursor",
+                    "Type": "InteractionCursor"
+                }
+            ],
+            "Layer": 3,
+            "Name": "InteractionCursor",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "interaction-cursor-ui-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -851,6 +909,37 @@
                         "z": 0.0
                     },
                     "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Stage",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
                         "x": 5.0,
                         "y": 5.0,
                         "z": 5.0
@@ -909,7 +998,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "houseRoot",
+            "Name": "HouseRoot",
             "Space": 0,
             "Tag": 0,
             "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
@@ -1035,37 +1124,21 @@
             "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "clock_v04_MinuteHand_GEO",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "clock_v04_MinuteHand_GEO",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "e7e5576a-f5efc645-a5667cbd-edd6bbdd",
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
                         "z": 0.0
                     },
                     "Rotation": {
-                        "w": 0.8660253882408142,
+                        "w": 1.0,
                         "x": 0.0,
                         "y": 0.0,
-                        "z": 0.5
+                        "z": 0.0
                     },
                     "Scale": {
                         "x": 1.0,
@@ -1076,10 +1149,934 @@
                 }
             ],
             "Layer": 1,
-            "Name": "InstalledMinuteHand",
+            "Name": "Doors",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "93388dd5-1147fe1e-b2f94985-84138c40"
+            "Uuid": "fac87c11-d0651ec7-9217119b-16af0798"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "Position": {
+                        "x": -0.6000000238418579,
+                        "y": -11.0,
+                        "z": 66.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "73a50a25-10c5c04-5dc8f98a-a7044c99",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "Position": {
+                        "x": -35.076393127441406,
+                        "y": -11.0,
+                        "z": 22.00324058532715
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "22dbed1b-137e2be5-583e4e01-a98513e1",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "Position": {
+                        "x": 5.301095962524414,
+                        "y": -11.0,
+                        "z": 121.78488159179688
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "307e4b56-fa74d3cd-702b9c2-68785cdd",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "Position": {
+                        "x": -26.91196632385254,
+                        "y": -11.00001335144043,
+                        "z": -36.110679626464844
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "dda8a1e4-5ec3ee84-accdcd27-48c3f655",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "Position": {
+                        "x": 122.69196319580078,
+                        "y": -11.0,
+                        "z": 90.53385162353516
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "Uuid": "975ed0c5-cf38e57d-2730250d-c93ce83e"
+                        },
+                        {
+                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "Uuid": "44303d4b-faf260a5-783e91f3-adbf5cd2"
+                        }
+                    ],
+                    "PrefabName": "HouseDoor_Standard",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "44303d4b-faf260a5-783e91f3-adbf5cd2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "44303d4b-faf260a5-783e91f3-adbf5cd2",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "975ed0c5-cf38e57d-2730250d-c93ce83e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Furniture",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6e6d9d8e-471ca1de-2716db10-62eae70b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DirtyBed_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DirtyBed_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
+                    "Position": {
+                        "x": -75.57099914550781,
+                        "y": -14.778162002563477,
+                        "z": 64.66600036621094
+                    },
+                    "Rotation": {
+                        "w": 0.9905346632003784,
+                        "x": 0.0,
+                        "y": 0.13726302981376648,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300009727478027,
+                        "y": 5.300004005432129,
+                        "z": 5.299983978271484
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5201181173324585,
+                        "z": 2.384185791015625e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.709387302398682,
+                        "y": 3.0402371883392334,
+                        "z": 6.318924427032471
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7",
+                            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
+                        }
+                    ],
+                    "PrefabName": "BedPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Bed",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_BloodyFridge_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BloodyFridge_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
+                    "Position": {
+                        "x": 91.95651245117188,
+                        "y": -10.300241470336914,
+                        "z": 167.69459533691406
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 2.81669020652771,
+                        "z": -0.10283070802688599
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.5037245750427246,
+                        "y": 5.63338041305542,
+                        "z": 2.351713180541992
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "d8fd16e6-3c20-4cc3-a6b6-48f4eb50ed81",
+                            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
+                        }
+                    ],
+                    "PrefabName": "FridgePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Fridge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_AntiqueSideTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_AntiqueSideTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
+                    "Position": {
+                        "x": 76.55564880371094,
+                        "y": -10.592159271240234,
+                        "z": 50.071388244628906
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1922500133514404,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.0178825855255127,
+                        "y": 2.384500026702881,
+                        "z": 1.937406063079834
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "92f1024b-dfdc-40c8-9d23-ee1be48d35b1",
+                            "Uuid": "c79cb16a-2fffb058-836b7e85-28f39b2"
+                        }
+                    ],
+                    "PrefabName": "SideTablePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SideTable",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c79cb16a-2fffb058-836b7e85-28f39b2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_KitchenSink_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_KitchenSink_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
+                    "Position": {
+                        "x": 64.74029541015625,
+                        "y": -10.538798332214355,
+                        "z": 165.8105926513672
+                    },
+                    "Rotation": {
+                        "w": 0.9987630248069763,
+                        "x": 0.0,
+                        "y": 0.04972407966852188,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.2999958992004395,
+                        "y": 5.300000190734863,
+                        "z": 5.2999958992004395
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.3412811756134033,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.5901618003845215,
+                        "y": 2.6825623512268066,
+                        "z": 2.026825189590454
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1db1fa64-7a53-4ec2-be73-68dacd9322c3",
+                            "Uuid": "869a07f2-bdaa95b3-de35c594-8fdd16c1"
+                        }
+                    ],
+                    "PrefabName": "KitchenSinkPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenSink",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "869a07f2-bdaa95b3-de35c594-8fdd16c1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Gimmicks",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "4f4e2805-941f5be8-5225370f-b9c24504"
         },
         {
             "Active": true,
@@ -1102,7 +2099,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
                     "Position": {
                         "x": -63.36199951171875,
                         "y": -9.800000190734863,
@@ -1202,11 +2199,58 @@
             "Uuid": "e7e5576a-f5efc645-a5667cbd-edd6bbdd"
         },
         {
+            "Active": false,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "e7e5576a-f5efc645-a5667cbd-edd6bbdd",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.8660253882408142,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.5
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "InstalledMinuteHand",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "93388dd5-1147fe1e-b2f94985-84138c40"
+        },
+        {
             "Active": true,
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
                     "Position": {
                         "x": -71.1534194946289,
                         "y": 4.900007724761963,
@@ -1265,7 +2309,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "LockerPrefab",
+            "Name": "Locker",
             "Space": 0,
             "Tag": 0,
             "Uuid": "19271f90-22eb4768-d8510927-2a969be2"
@@ -1423,154 +2467,6 @@
             "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "clock_v04_MinuteHand_GEO",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "clock_v04_MinuteHand_GEO",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 72.09520721435547,
-                        "y": 2.1885271072387695,
-                        "z": 50.94468307495117
-                    },
-                    "Rotation": {
-                        "w": 0.662111222743988,
-                        "x": 0.6621106863021851,
-                        "y": 0.24821189045906067,
-                        "z": -0.24821168184280396
-                    },
-                    "Scale": {
-                        "x": 25.0,
-                        "y": 24.99999237060547,
-                        "z": 24.9999942779541
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.1120000034570694,
-                        "z": 0.0
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 0.11999999731779099,
-                        "y": 0.2800000011920929,
-                        "z": 0.11999999731779099
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "ConsumeOnSuccessfulUse": true,
-                    "Description": "古時計から外れた細い長針。",
-                    "DisplayName": "Clock Minute Hand",
-                    "Enable": true,
-                    "HeldPosition": {
-                        "x": 0.44999998807907104,
-                        "y": -0.3499999940395355,
-                        "z": 2.0
-                    },
-                    "HeldRotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "HeldScale": {
-                        "x": 5.0,
-                        "y": 5.0,
-                        "z": 5.0
-                    },
-                    "ItemId": "clock_minute_hand",
-                    "ItemType": 5,
-                    "Type": "ItemComponent",
-                    "WorldScale": {
-                        "x": 5.0,
-                        "y": 5.0,
-                        "z": 5.0
-                    }
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "37559a65-1c1b-427b-a64f-c92b57f24914",
-                            "Uuid": "834f4730-67cc9510-e2cecc40-45fb42ee"
-                        }
-                    ],
-                    "PrefabName": "ClockMinuteHand",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "ClockMinuteHand",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "834f4730-67cc9510-e2cecc40-45fb42ee"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": true,
-                    "Enable": true,
-                    "InnerAngleDegrees": 45.0,
-                    "Intensity": 6.800000190734863,
-                    "LightType": 1,
-                    "OuterAngleDegrees": 91.0,
-                    "Range": 79.19999694824219,
-                    "Type": "LightComponent"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 41.331886291503906,
-                        "y": 13.036999702453613,
-                        "z": 180.3470001220703
-                    },
-                    "Rotation": {
-                        "w": -0.04507245868444443,
-                        "x": -0.0020470800809562206,
-                        "y": -0.9979532957077026,
-                        "z": 0.045316677540540695
-                    },
-                    "Scale": {
-                        "x": 0.9999651312828064,
-                        "y": 0.9999980926513672,
-                        "z": 0.999965488910675
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "KitchenLights",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "ed21d9a5-bf00952f-98dd0201-d664ba14"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
                     "Enable": true,
                     "IsPoweredOn": false,
                     "ScreenObject": "36dd418d-383da6ee-28d9a25d-b044f77c",
@@ -1594,7 +2490,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
                     "Position": {
                         "x": 138.2183837890625,
                         "y": 0.0,
@@ -1706,6 +2602,263 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "ModelPass": "GEO_WallSwitchBody_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchBody_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
+                    "Position": {
+                        "x": 22.565689086914063,
+                        "y": 17.911937713623047,
+                        "z": 35.86962127685547
+                    },
+                    "Rotation": {
+                        "w": -1.1920958797873027e-07,
+                        "x": -3.576278118089249e-07,
+                        "y": -1.0,
+                        "z": -3.5762795391747204e-07
+                    },
+                    "Scale": {
+                        "x": 5.299089431762695,
+                        "y": 5.300000190734863,
+                        "z": 5.299089431762695
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.028315957635641098
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.31296560168266296,
+                        "y": 0.566318690776825,
+                        "z": 0.056631915271282196
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "03712ef9-679d6c84-e7e8ffae-3e298bc3",
+                            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
+                        },
+                        {
+                            "LocalId": "f25cc6c6-f597-4937-906e-9443904f3dc7",
+                            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
+                        }
+                    ],
+                    "PrefabName": "LightSwitchPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "WallSwitch",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchButton_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchButton_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "56c13e6f-89b910e6-ae8fd085-a147fe2a",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.03576749563217163
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_WallSwitchButton_005",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Items",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
+                    "Position": {
+                        "x": 72.09520721435547,
+                        "y": 2.1885271072387695,
+                        "z": 50.94468307495117
+                    },
+                    "Rotation": {
+                        "w": 0.662111222743988,
+                        "x": 0.6621106863021851,
+                        "y": 0.24821189045906067,
+                        "z": -0.24821168184280396
+                    },
+                    "Scale": {
+                        "x": 25.0,
+                        "y": 24.99999237060547,
+                        "z": 24.9999942779541
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.1120000034570694,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.11999999731779099,
+                        "y": 0.2800000011920929,
+                        "z": 0.11999999731779099
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": true,
+                    "Description": "古時計から外れた細い長針。",
+                    "DisplayName": "Clock Minute Hand",
+                    "Enable": true,
+                    "HeldPosition": {
+                        "x": 0.44999998807907104,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "ItemId": "clock_minute_hand",
+                    "ItemType": 5,
+                    "Type": "ItemComponent",
+                    "WorldScale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    }
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "37559a65-1c1b-427b-a64f-c92b57f24914",
+                            "Uuid": "834f4730-67cc9510-e2cecc40-45fb42ee"
+                        }
+                    ],
+                    "PrefabName": "ClockMinuteHand",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 4,
+            "Name": "ClockMinuteHand",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "834f4730-67cc9510-e2cecc40-45fb42ee"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
                     "ModelPass": "lighter_open_v02_GEO",
                     "OutlineColor": {
                         "a": 1.0,
@@ -1720,7 +2873,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
                         "x": 171.6173858642578,
                         "y": 6.899999618530273,
@@ -1800,7 +2953,7 @@
                 }
             ],
             "Layer": 4,
-            "Name": "LighterPrefab",
+            "Name": "Lighter",
             "Space": 0,
             "Tag": 0,
             "Uuid": "c9195cfe-2943227c-c2d4d90-57d1d5d5"
@@ -1855,617 +3008,6 @@
             "Active": true,
             "Components": [
                 {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "StageLights",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "778705a7-1249a2b6-1ee5479b-1a24f596"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": true,
-                    "Enable": true,
-                    "InnerAngleDegrees": 30.0,
-                    "Intensity": 1.0,
-                    "LightType": 0,
-                    "OuterAngleDegrees": 45.0,
-                    "Range": 68.80000305175781,
-                    "Type": "LightComponent"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
-                    "Position": {
-                        "x": 166.0668182373047,
-                        "y": 19.15315055847168,
-                        "z": 115.73632049560547
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "HallwayLight",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "2ab2b866-fb4669f1-1790561a-56cb16d3"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -0.6000000238418579,
-                        "y": -11.0,
-                        "z": 66.0
-                    },
-                    "Rotation": {
-                        "w": 0.7071070671081543,
-                        "x": 0.0,
-                        "y": 0.7071065306663513,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 1.9295028448104858,
-                        "y": 3.2786872386932373,
-                        "z": 5.364418029785156e-07
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 3.8590056896209717,
-                        "y": 6.438149929046631,
-                        "z": 0.6682561039924622
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "AngularDamping": 90.0,
-                    "Enable": true,
-                    "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
-                    "Type": "DoorBehaviour"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
-                            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
-                        },
-                        {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
-                            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
-                        }
-                    ],
-                    "PrefabName": "HouseDoor_Standard",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "HouseDoor_Standard",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "73a50a25-10c5c04-5dc8f98a-a7044c99"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "73a50a25-10c5c04-5dc8f98a-a7044c99",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "DoorHinge",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "5c155540-6b8e5edd-2a5c558e-2463e225"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -35.076393127441406,
-                        "y": -11.0,
-                        "z": 22.00324058532715
-                    },
-                    "Rotation": {
-                        "w": 0.7071070671081543,
-                        "x": 0.0,
-                        "y": 0.7071065306663513,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 1.9295028448104858,
-                        "y": 3.2786872386932373,
-                        "z": 5.364418029785156e-07
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 3.8590056896209717,
-                        "y": 6.438149929046631,
-                        "z": 0.6682561039924622
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "AngularDamping": 90.0,
-                    "Enable": true,
-                    "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
-                    "Type": "DoorBehaviour"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
-                            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
-                        },
-                        {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
-                            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
-                        }
-                    ],
-                    "PrefabName": "HouseDoor_Standard",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "HouseDoor_Standard",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "22dbed1b-137e2be5-583e4e01-a98513e1"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "22dbed1b-137e2be5-583e4e01-a98513e1",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "DoorHinge",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "24c4d0de-91585b2e-3ce49a80-91e4f4c8"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 5.301095962524414,
-                        "y": -11.0,
-                        "z": 121.78488159179688
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 1.9295028448104858,
-                        "y": 3.2786872386932373,
-                        "z": 5.364418029785156e-07
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 3.8590056896209717,
-                        "y": 6.438149929046631,
-                        "z": 0.6682561039924622
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "AngularDamping": 90.0,
-                    "Enable": true,
-                    "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
-                    "Type": "DoorBehaviour"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
-                            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
-                        },
-                        {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
-                            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
-                        }
-                    ],
-                    "PrefabName": "HouseDoor_Standard",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "HouseDoor_Standard",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "307e4b56-fa74d3cd-702b9c2-68785cdd"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "307e4b56-fa74d3cd-702b9c2-68785cdd",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "DoorHinge",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "19e9b9b6-2180124d-e6246eb7-313fcc8a"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": true,
-                    "Enable": true,
-                    "InnerAngleDegrees": 30.0,
-                    "Intensity": 4.0,
-                    "LightType": 0,
-                    "OuterAngleDegrees": 45.0,
-                    "Range": 48.79999923706055,
-                    "Type": "LightComponent"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -64.3005599975586,
-                        "y": 12.781582832336426,
-                        "z": 53.10919189453125
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "BedroomLight",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "a39cc4c6-88f53a8f-ce9ee985-8f3ce0c"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_DirtyBed_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_DirtyBed_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": -75.57099914550781,
-                        "y": -14.778162002563477,
-                        "z": 64.66600036621094
-                    },
-                    "Rotation": {
-                        "w": 0.9905346632003784,
-                        "x": 0.0,
-                        "y": 0.13726302981376648,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300009727478027,
-                        "y": 5.300004005432129,
-                        "z": 5.299983978271484
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 1.5201181173324585,
-                        "z": 2.384185791015625e-07
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 4.709387302398682,
-                        "y": 3.0402371883392334,
-                        "z": 6.318924427032471
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7",
-                            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
-                        }
-                    ],
-                    "PrefabName": "BedPrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "BedPrefab",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_BloodyFridge_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_BloodyFridge_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 91.95651245117188,
-                        "y": -10.300241470336914,
-                        "z": 167.69459533691406
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 2.81669020652771,
-                        "z": -0.10283070802688599
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 2.5037245750427246,
-                        "y": 5.63338041305542,
-                        "z": 2.351713180541992
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "d8fd16e6-3c20-4cc3-a6b6-48f4eb50ed81",
-                            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
-                        }
-                    ],
-                    "PrefabName": "FridgePrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "FridgePrefab",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "9496740e-e44adcc4-ddf70d82-1a36f3cf"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
@@ -2483,7 +3025,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
                         "x": 109.41995239257813,
                         "y": -9.425443649291992,
@@ -2559,7 +3101,7 @@
                 }
             ],
             "Layer": 4,
-            "Name": "CrowbarPrefab",
+            "Name": "Crowbar",
             "Space": 0,
             "Tag": 0,
             "Uuid": "6bd3ee7d-f78be419-6c0143d4-1f509378"
@@ -2568,28 +3110,104 @@
             "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
                     },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
-                    "Type": "MeshRenderer"
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Lights",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "778705a7-1249a2b6-1ee5479b-1a24f596"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 45.0,
+                    "Intensity": 6.800000190734863,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 91.0,
+                    "Range": 79.19999694824219,
+                    "Type": "LightComponent"
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
-                        "x": -26.91196632385254,
-                        "y": -11.00001335144043,
-                        "z": -36.110679626464844
+                        "x": 41.331886291503906,
+                        "y": 13.036999702453613,
+                        "z": 180.3470001220703
+                    },
+                    "Rotation": {
+                        "w": -0.04507245868444443,
+                        "x": -0.0020470800809562206,
+                        "y": -0.9979532957077026,
+                        "z": 0.045316677540540695
+                    },
+                    "Scale": {
+                        "x": 0.9999651312828064,
+                        "y": 0.9999980926513672,
+                        "z": 0.999965488910675
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ed21d9a5-bf00952f-98dd0201-d664ba14"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 1.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 68.80000305175781,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
+                    "Position": {
+                        "x": 166.0668182373047,
+                        "y": 19.15315055847168,
+                        "z": 115.73632049560547
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -2598,85 +3216,179 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HallwayLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2ab2b866-fb4669f1-1790561a-56cb16d3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 48.79999923706055,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
+                    "Position": {
+                        "x": -64.3005599975586,
+                        "y": 12.781582832336426,
+                        "z": 53.10919189453125
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BedroomLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a39cc4c6-88f53a8f-ce9ee985-8f3ce0c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "bottle",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "bottle",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 83.13453674316406,
+                        "y": 2.066768169403076,
+                        "z": 52.97314453125
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
-                        "x": 1.9295028448104858,
-                        "y": 3.2786872386932373,
-                        "z": 5.364418029785156e-07
+                        "x": -9.5367431640625e-07,
+                        "y": 80.83624267578125,
+                        "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 3.8590056896209717,
-                        "y": 6.438149929046631,
-                        "z": 0.6682561039924622
+                        "x": 44.65187072753906,
+                        "y": 160.72802734375,
+                        "z": 44.65187454223633
                     },
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "",
+                    "DisplayName": "空き瓶",
+                    "DrawTrajectory": true,
                     "Enable": true,
-                    "HingeObject": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c",
-                    "Type": "DoorBehaviour"
+                    "Gravity": 9.8100004196167,
+                    "HeldPosition": {
+                        "x": 1.0,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "ItemId": "bottle",
+                    "ItemType": 3,
+                    "MaximumFlightTime": 10.0,
+                    "ThrowAngle": 30.0,
+                    "ThrowForce": 100.0,
+                    "ThrowRotateSpeed": 720.0,
+                    "TrajectoryColor": {
+                        "x": 0.20000000298023224,
+                        "y": 0.800000011920929,
+                        "z": 1.0
+                    },
+                    "TrajectoryDuration": 3.0,
+                    "TrajectoryStepTime": 0.05000000074505806,
+                    "Type": "BottleItem",
+                    "WorldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    }
                 },
                 {
                     "Enable": true,
                     "Objects": [
                         {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
-                            "Uuid": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c"
-                        },
-                        {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
-                            "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"
+                            "LocalId": "82bf8cd9-2672-4293-b004-aa3a20f2e131",
+                            "Uuid": "667c7e58-569e8531-6fa046da-e9bb9303"
                         }
                     ],
-                    "PrefabName": "HouseDoor_Standard",
+                    "PrefabName": "BottlePrefab",
                     "Type": "PrefabInstance"
                 }
             ],
             "Layer": 4,
-            "Name": "HouseDoor_Standard",
+            "Name": "BottlePrefab",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "dda8a1e4-5ec3ee84-accdcd27-48c3f655",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "DoorHinge",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c"
+            "Uuid": "667c7e58-569e8531-6fa046da-e9bb9303"
         },
         {
             "Active": true,
@@ -2685,7 +3397,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "ModelPass": "bottle",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2694,16 +3406,16 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "TexPass": "bottle",
                     "Type": "MeshRenderer"
                 },
                 {
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 122.69196319580078,
-                        "y": -11.0,
-                        "z": 90.53385162353516
+                        "x": 73.44485473632813,
+                        "y": 3.900632858276367,
+                        "z": 164.22096252441406
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -2712,355 +3424,86 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
-                        "x": 1.9295028448104858,
-                        "y": 3.2786872386932373,
-                        "z": 5.364418029785156e-07
+                        "x": -9.5367431640625e-07,
+                        "y": 80.83624267578125,
+                        "z": 0.0
                     },
                     "DrawCollider": true,
                     "Enable": true,
                     "Size": {
-                        "x": 3.8590056896209717,
-                        "y": 6.438149929046631,
-                        "z": 0.6682561039924622
+                        "x": 44.65187072753906,
+                        "y": 160.72802734375,
+                        "z": 44.65187454223633
                     },
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "",
+                    "DisplayName": "空き瓶",
+                    "DrawTrajectory": true,
                     "Enable": true,
-                    "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
-                    "Type": "DoorBehaviour"
+                    "Gravity": 9.8100004196167,
+                    "HeldPosition": {
+                        "x": 1.0,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "ItemId": "bottle",
+                    "ItemType": 3,
+                    "MaximumFlightTime": 10.0,
+                    "ThrowAngle": 30.0,
+                    "ThrowForce": 100.0,
+                    "ThrowRotateSpeed": 720.0,
+                    "TrajectoryColor": {
+                        "x": 0.20000000298023224,
+                        "y": 0.800000011920929,
+                        "z": 1.0
+                    },
+                    "TrajectoryDuration": 3.0,
+                    "TrajectoryStepTime": 0.05000000074505806,
+                    "Type": "BottleItem",
+                    "WorldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    }
                 },
                 {
                     "Enable": true,
                     "Objects": [
                         {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
-                            "Uuid": "975ed0c5-cf38e57d-2730250d-c93ce83e"
-                        },
-                        {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
-                            "Uuid": "44303d4b-faf260a5-783e91f3-adbf5cd2"
+                            "LocalId": "82bf8cd9-2672-4293-b004-aa3a20f2e131",
+                            "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
                         }
                     ],
-                    "PrefabName": "HouseDoor_Standard",
+                    "PrefabName": "BottlePrefab",
                     "Type": "PrefabInstance"
                 }
             ],
             "Layer": 4,
-            "Name": "HouseDoor_Standard",
+            "Name": "BottlePrefab",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "44303d4b-faf260a5-783e91f3-adbf5cd2"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "44303d4b-faf260a5-783e91f3-adbf5cd2",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "DoorHinge",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "975ed0c5-cf38e57d-2730250d-c93ce83e"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_AntiqueSideTable_006",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_AntiqueSideTable_006",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 76.55564880371094,
-                        "y": -10.592159271240234,
-                        "z": 50.071388244628906
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 1.1922500133514404,
-                        "z": 0.0
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 3.0178825855255127,
-                        "y": 2.384500026702881,
-                        "z": 1.937406063079834
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "92f1024b-dfdc-40c8-9d23-ee1be48d35b1",
-                            "Uuid": "c79cb16a-2fffb058-836b7e85-28f39b2"
-                        }
-                    ],
-                    "PrefabName": "SideTablePrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "SideTablePrefab",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "c79cb16a-2fffb058-836b7e85-28f39b2"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_KitchenSink_002",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_KitchenSink_002",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 64.74029541015625,
-                        "y": -10.538798332214355,
-                        "z": 165.8105926513672
-                    },
-                    "Rotation": {
-                        "w": 0.9987630248069763,
-                        "x": 0.0,
-                        "y": 0.04972407966852188,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 5.2999958992004395,
-                        "y": 5.300000190734863,
-                        "z": 5.2999958992004395
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 1.3412811756134033,
-                        "z": 0.0
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 4.5901618003845215,
-                        "y": 2.6825623512268066,
-                        "z": 2.026825189590454
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "1db1fa64-7a53-4ec2-be73-68dacd9322c3",
-                            "Uuid": "869a07f2-bdaa95b3-de35c594-8fdd16c1"
-                        }
-                    ],
-                    "PrefabName": "KitchenSinkPrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "KitchenSinkPrefab",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "869a07f2-bdaa95b3-de35c594-8fdd16c1"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchBody_005",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchBody_005",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 22.565689086914063,
-                        "y": 17.911937713623047,
-                        "z": 35.86962127685547
-                    },
-                    "Rotation": {
-                        "w": -1.1920957376787555e-07,
-                        "x": -3.5762778338721546e-07,
-                        "y": -0.9999998807907104,
-                        "z": -3.576278970740532e-07
-                    },
-                    "Scale": {
-                        "x": 5.299089431762695,
-                        "y": 5.300000190734863,
-                        "z": 5.299089431762695
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.028315957635641098
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 0.31296560168266296,
-                        "y": 0.566318690776825,
-                        "z": 0.056631915271282196
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "03712ef9-679d6c84-e7e8ffae-3e298bc3",
-                            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
-                        },
-                        {
-                            "LocalId": "f25cc6c6-f597-4937-906e-9443904f3dc7",
-                            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
-                        }
-                    ],
-                    "PrefabName": "LightSwitchPrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "WallSwitchPrefab",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchButton_005",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchButton_005",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "56c13e6f-89b910e6-ae8fd085-a147fe2a",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.03576749563217163
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "GEO_WallSwitchButton_005",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
+            "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
         }
     ]
 }

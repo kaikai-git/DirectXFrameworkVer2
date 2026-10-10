@@ -1,0 +1,108 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "bottle",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "bottle",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": -9.5367431640625e-07,
+                        "y": 80.83624267578125,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 44.65187072753906,
+                        "y": 160.72802734375,
+                        "z": 44.65187454223633
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ConsumeOnSuccessfulUse": false,
+                    "Description": "",
+                    "DisplayName": "空き瓶",
+                    "DrawTrajectory": true,
+                    "Enable": true,
+                    "Gravity": 9.8100004196167,
+                    "HeldPosition": {
+                        "x": 1.0,
+                        "y": -0.3499999940395355,
+                        "z": 2.0
+                    },
+                    "HeldRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "HeldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    },
+                    "ItemId": "bottle",
+                    "ItemType": 3,
+                    "MaximumFlightTime": 10.0,
+                    "ThrowAngle": 30.0,
+                    "ThrowForce": 100.0,
+                    "ThrowRotateSpeed": 720.0,
+                    "TrajectoryColor": {
+                        "x": 0.20000000298023224,
+                        "y": 0.800000011920929,
+                        "z": 1.0
+                    },
+                    "TrajectoryDuration": 3.0,
+                    "TrajectoryStepTime": 0.05000000074505806,
+                    "Type": "BottleItem",
+                    "WorldScale": {
+                        "x": 0.05000000074505806,
+                        "y": 0.05000000074505806,
+                        "z": 0.05000000074505806
+                    }
+                }
+            ],
+            "Layer": 4,
+            "Name": "BottlePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "82bf8cd9-2672-4293-b004-aa3a20f2e131"
+        }
+    ]
+}
