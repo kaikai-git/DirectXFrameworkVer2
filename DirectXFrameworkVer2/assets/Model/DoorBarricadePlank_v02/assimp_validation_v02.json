@@ -1,0 +1,44 @@
+{
+  "COL_DoorBarricadePlank_002.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -2.332338809967041,
+        -0.28613996505737305,
+        -0.05216098204255104
+      ],
+      [
+        2.332338809967041,
+        0.28613996505737305,
+        0.05216098204255104
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_DoorBarricadePlank_002.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 196,
+    "triangles": 108,
+    "bounds_m": [
+      [
+        -2.324887275695801,
+        -0.28613996505737305,
+        -0.059612520039081573
+      ],
+      [
+        2.3397903442382812,
+        0.27719810605049133,
+        0.04172879084944725
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_Plank_Damaged_002.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "COL_DoorBarricadePlank_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -2.332338809967041,
+        -0.2831593453884125,
+        -0.05067066475749016
+      ],
+      [
+        2.332338809967041,
+        0.2831593453884125,
+        0.05067066475749016
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_DoorBarricadePlank_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 192,
+    "triangles": 108,
+    "bounds_m": [
+      [
+        -2.322726249694824,
+        -0.2831593453884125,
+        -0.0633731484413147
+      ],
+      [
+        2.331221103668213,
+        0.2831593453884125,
+        0.04172879084944725
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_Plank_WornWood_001.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

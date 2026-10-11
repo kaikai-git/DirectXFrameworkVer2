@@ -1,0 +1,30 @@
+{
+  "scale_baked": 2.9806246757507324,
+  "design_dimensions_m": [
+    1.05,
+    0.57,
+    0.78
+  ],
+  "stats": {
+    "GEO_TVStand_001": {
+      "vertices": 60,
+      "polygon_corners": 196,
+      "triangles": 100,
+      "dimensions_blender_xyz": [
+        3.1296558380126953,
+        1.69895601272583,
+        2.324887275695801
+      ]
+    },
+    "COL_TVStand_001": {
+      "vertices": 40,
+      "polygon_corners": 120,
+      "triangles": 60,
+      "dimensions_blender_xyz": [
+        3.1296558380126953,
+        1.69895601272583,
+        2.324887275695801
+      ]
+    }
+  }
+}

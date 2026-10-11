@@ -1,0 +1,33 @@
+{
+  "scale_baked": 2.9806246757507324,
+  "stats": {
+    "GEO_DoorBarricadePlank_002": {
+      "vertices": 64,
+      "triangles": 108,
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "dimensions": [
+        4.664677619934082,
+        0.10134124010801315,
+        0.563338041305542
+      ]
+    },
+    "COL_DoorBarricadePlank_002": {
+      "vertices": 8,
+      "triangles": 12,
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "dimensions": [
+        4.664677619934082,
+        0.10432186722755432,
+        0.5722799301147461
+      ]
+    }
+  },
+  "pry_point_blender": [
+    -2.1758560132980347,
+    0.04172874546051025,
+    -0.1639343571662903
+  ],
+  "texture": "textures/T_Plank_Damaged_002.png"
+}
