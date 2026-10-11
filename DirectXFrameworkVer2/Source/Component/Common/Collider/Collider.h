@@ -37,6 +37,7 @@ public:
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 	void Draw(Renderer* renderer)override;
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Collider; }
 	virtual ColliderShape GetShape() const = 0;
 	virtual bool Raycast(const Physics::Ray& ray, float& outDistance) const = 0;	//各コライダーのレイとの判定
 	bool GetDrawCollider()const { return isDrawDebug; }

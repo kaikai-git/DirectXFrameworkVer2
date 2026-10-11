@@ -13,19 +13,43 @@
 std::vector<DebugLine> DebugDraw::mDebugLines;
 std::vector<DebugLine> DebugDraw::mTimedDebugLines;
 std::vector<DebugCone> DebugDraw::mDebugCones;
+DebugDrawCategory DebugDraw::mCurrentCategory = DebugDrawCategory::Other;
+std::size_t DebugDraw::mViewPassLineCount = 0;
+std::size_t DebugDraw::mViewPassTimedLineCount = 0;
+std::size_t DebugDraw::mViewPassConeCount = 0;
 using DirectX::SimpleMath::Vector3;
+
+DebugDraw::ScopedCategory::ScopedCategory(DebugDrawCategory category)
+	: mPreviousCategory(DebugDraw::mCurrentCategory)
+{
+	DebugDraw::mCurrentCategory = category;
+}
+
+DebugDraw::ScopedCategory::~ScopedCategory()
+{
+	// 入れ子のスコープを抜けたときに外側のカテゴリへ戻し、後続の登録を取り違えないようにする。
+	DebugDraw::mCurrentCategory = mPreviousCategory;
+}
 
 
 void DebugDraw::DrawLine(Renderer* renderer)
 {
-
+	// Update中に登録された線は全ビューで共有されるため、描画時点のビュー設定で絞り込む。
 	for (auto& line : mDebugLines)
 	{
+		if (!DebugDrawSettings::IsCategoryVisible(line.category))
+		{
+			continue;
+		}
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 
 	for (auto& line : mTimedDebugLines)
 	{
+		if (!DebugDrawSettings::IsCategoryVisible(line.category))
+		{
+			continue;
+		}
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 }
@@ -34,6 +58,23 @@ void DebugDraw::DrawDebugPrimitive(Renderer* renderer)
 {
 	DrawLine(renderer);
 	DrawCone(renderer);
+}
+
+void DebugDraw::BeginViewPass()
+{
+	mViewPassLineCount = mDebugLines.size();
+	mViewPassTimedLineCount = mTimedDebugLines.size();
+	mViewPassConeCount = mDebugCones.size();
+}
+
+void DebugDraw::EndViewPass()
+{
+	// DrawDebugはWindowごとに呼ばれるため、Pass中の登録を残すと後続Windowで同じ図形が重複し、
+	// 半透明のコーンが重ね塗りで濃く見える。Pass開始前に登録されたUpdate由来の図形だけを残す。
+	// DrawDebugは毎フレーム呼ばれるため、Pass中に登録された寿命付きの線も同様に破棄する。
+	mDebugLines.resize((std::min)(mDebugLines.size(), mViewPassLineCount));
+	mTimedDebugLines.resize((std::min)(mTimedDebugLines.size(), mViewPassTimedLineCount));
+	mDebugCones.resize((std::min)(mDebugCones.size(), mViewPassConeCount));
 }
 
 void DebugDraw::DrawCone(Renderer* renderer)
@@ -84,6 +125,11 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 	for (const DebugCone& cone : mDebugCones)
 	{
+		if (!DebugDrawSettings::IsCategoryVisible(cone.category))
+		{
+			continue;
+		}
+
 		if (cone.length <= 0.0f ||
 			cone.angleDegrees <= 0.0f ||
 			cone.angleDegrees >= 180.0f ||
@@ -212,6 +258,9 @@ void DebugDraw::Update(float deltaTime)
 
 void DebugDraw::AddLine(DebugLine newLine, float duration)
 {
+	// 呼び出し側が個別にカテゴリを指定しなくても、登録中のComponentやシステムの分類で表示を切り替えられるようにする。
+	newLine.category = mCurrentCategory;
+
 	if (duration > 0.0f)
 	{
 		newLine.remainingTime = duration;
@@ -238,7 +287,8 @@ void DebugDraw::AddCone(
 		angleDegrees,
 		color,
 		alpha,
-		segmentCount });
+		segmentCount,
+		mCurrentCategory });
 }
 
 void DebugDraw::AddCircle(
@@ -495,6 +545,7 @@ void DebugDraw::Clear()
 	mDebugLines.clear();
 	mDebugCones.clear();
 	// 非表示中に登録された線が再表示時にまとめて現れないよう、寿命付きの線も破棄する。
+	// ビュー単位やカテゴリ単位の非表示では、別のビューで表示中の可能性があるため破棄しない。
 	if (!DebugDrawSettings::IsEnabled())
 	{
 		mTimedDebugLines.clear();

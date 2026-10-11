@@ -30,6 +30,8 @@ void SoundVisualizer::Update(float deltaTime)
         return;
     }
 
+    // ゲームループから直接呼ばれ、登録中のComponentカテゴリが存在しないため明示的にSoundとして登録する。
+    DebugDraw::ScopedCategory debugCategory(DebugDrawCategory::Sound);
     for (const SoundVisualization& visualization : mVisualizations)
     {
         DebugDraw::AddCircle(

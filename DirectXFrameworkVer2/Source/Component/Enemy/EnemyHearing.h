@@ -18,6 +18,7 @@ public:
     void UpdateRuntime(float deltaTime) override;
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
+    DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
 	bool CanHearSound()const { return mHasNewSound; }
 	bool ConsumeLastHeardPosition(DirectX::SimpleMath::Vector3& outPosition);
 

@@ -86,8 +86,20 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 	mTransform->SetWorldPosition(currentPosition +toTarget * moveDistance);
 }
 
-void NavMeshAgent::Draw(Renderer* renderer)
+/**
+ * @brief 経路線をDebugDrawを経由せずGPUへ直接デバッグ描画する
+ *
+ * Scene Passで描画するとデバッグ表示の切り替えが効かず、GameViewではポストプロセスもかかるため、
+ * 他のNavMesh表示と同じDebug Passで描画する。
+ * @param renderer ワールド行列を設定するレンダラー
+ */
+void NavMeshAgent::DrawDebug(Renderer* renderer)
 {
+	if (!renderer)
+	{
+		return;
+	}
+
 	// デバッグ頂点はすでにワールド座標なので、
    // 描画時のワールド行列には単位行列を使う
 	DirectX::SimpleMath::Matrix identity = DirectX::SimpleMath::Matrix::Identity;

@@ -55,5 +55,6 @@ public:
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
     void DrawDebug(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する
+    DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::NavMesh; }
     void DebugComponent() override; ///< InspectorへNavMesh設定とビルド操作を表示する
 };

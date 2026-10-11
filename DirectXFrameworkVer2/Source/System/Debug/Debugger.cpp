@@ -549,6 +549,7 @@ void Debugger::ShowCurrentSceneName()
 	{
 		DebugDrawSettings::SetEnabled(debugDrawEnabled);
 	}
+	ShowDebugViewSettings();
     ImGui::Separator();
 
     if (ImGui::Button("TestScene"))
@@ -571,6 +572,70 @@ void Debugger::ShowCurrentSceneName()
     }
  
     ImGui::End();
+}
+
+void Debugger::ShowDebugViewSettings()
+{
+    constexpr DebugView views[] = { DebugView::Scene, DebugView::Game };
+    constexpr int viewCount = IM_ARRAYSIZE(views);
+    constexpr ImGuiTableFlags tableFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit;
+
+    // 全体スイッチがOFFの間はどのビューにも描画されないため、編集しても反映されないことを見た目で示す。
+    ImGui::BeginDisabled(!DebugDrawSettings::IsEnabled());
+    if (ImGui::BeginTable("DebugViewSettings", 1 + viewCount, tableFlags))
+    {
+        ImGui::TableSetupColumn("Category");
+        for (DebugView view : views)
+        {
+            ImGui::TableSetupColumn(DebugDrawSettings::GetViewName(view));
+        }
+        ImGui::TableHeadersRow();
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Visible");
+        for (DebugView view : views)
+        {
+            ImGui::TableNextColumn();
+            // 各列に同じラベルのチェックボックスが並ぶため、ビューごとにIDを分ける。
+            ImGui::PushID(static_cast<int>(view));
+            bool viewEnabled = DebugDrawSettings::IsViewEnabled(view);
+            if (ImGui::Checkbox("##Visible", &viewEnabled))
+            {
+                DebugDrawSettings::SetViewEnabled(view, viewEnabled);
+            }
+            ImGui::PopID();
+        }
+
+        for (int categoryIndex = 0; categoryIndex < static_cast<int>(DebugDrawCategory::Count); ++categoryIndex)
+        {
+            const DebugDrawCategory category = static_cast<DebugDrawCategory>(categoryIndex);
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextUnformatted(DebugDrawSettings::GetCategoryName(category));
+
+            for (DebugView view : views)
+            {
+                ImGui::TableNextColumn();
+                ImGui::PushID(static_cast<int>(view));
+                ImGui::PushID(categoryIndex);
+                // ビュー自体が非表示の間はカテゴリを切り替えても反映されないため操作不可にするが、
+                // 再表示時に元の組み合わせへ戻れるよう値は保持する。
+                ImGui::BeginDisabled(!DebugDrawSettings::IsViewEnabled(view));
+                bool categoryEnabled = DebugDrawSettings::IsCategoryEnabled(view, category);
+                if (ImGui::Checkbox("##Category", &categoryEnabled))
+                {
+                    DebugDrawSettings::SetCategoryEnabled(view, category, categoryEnabled);
+                }
+                ImGui::EndDisabled();
+                ImGui::PopID();
+                ImGui::PopID();
+            }
+        }
+
+        ImGui::EndTable();
+    }
+    ImGui::EndDisabled();
 }
 
 //GUI上からゲームオブジェクトを生成する

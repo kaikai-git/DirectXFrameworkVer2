@@ -83,6 +83,10 @@ private:
     void ShowInspector(CameraComponent* sceneCamera);
     PrefabEditorPanel prefabEditorPanel;
     void ShowPerformanceWindow();
+    /**
+     * @brief Scene/Gameの列で、ビューごとのデバッグ表示とカテゴリ別の表示を切り替える
+     */
+    void ShowDebugViewSettings();
     void DrawObjectTree(GameObject* obj); // 再帰関数
 
     static constexpr size_t PerformanceHistorySize = 180;

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Physics/Physics.h"
+#include "DebugDraw.h"
 
 namespace
 {
@@ -320,7 +321,12 @@ bool LightManager::IsLightVisible(
 
 	const Physics::RaycastHit hit = Physics::Raycast(lightRay,light->GetOwner());
 
-	Physics::DrawRay(lightRay,DirectX::SimpleMath::Vector3(0.0f, 1.0f, 1.0f));
+	{
+		// 呼び出し元のComponent(PlayerLightExposureなど)の分類ではなく照度判定として切り替えられるよう、
+		// Lightカテゴリで登録する。
+		DebugDraw::ScopedCategory debugCategory(DebugDrawCategory::Light);
+		Physics::DrawRay(lightRay,DirectX::SimpleMath::Vector3(0.0f, 1.0f, 1.0f));
+	}
 
 	return hit.isHit && hit.hitObject == targetObject;
 }

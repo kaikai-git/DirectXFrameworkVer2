@@ -1,6 +1,7 @@
 ﻿#include "GameObject.h"
 #include "Component.h"
 #include "ComponentFactory.h"
+#include "DebugDraw.h"
 #include "IShadowCaster.h"
 #include <random>
 #include "Transform.h"
@@ -189,6 +190,10 @@ void GameObject::ResolveParentWhileInactive()
 	}
 }
 
+/**
+ * @brief 有効なComponentのゲーム処理を進める
+ * @param deltaTime シミュレーションの経過時間
+ */
 void GameObject::UpdateRuntime(float deltaTime)
 {
 	if (!GetActive())return;
@@ -197,6 +202,9 @@ void GameObject::UpdateRuntime(float deltaTime)
 	{
 		if (comp->GetEnable())
 		{
+			// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
+			// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
+			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
 			comp->UpdateRuntime(deltaTime);
 		}
 	}
@@ -217,6 +225,8 @@ void GameObject::UpdateEditor(float deltaTime)
 	{
 		if (comp->GetEnable())
 		{
+			// UpdateRuntimeと同様に、編集中に登録されるデバッグ図形もComponentのカテゴリで扱う。
+			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
 			comp->UpdateEditor(deltaTime);
 		}
 	}
@@ -276,16 +286,31 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 	}
 }
 
+/**
+ * @brief 描画中のビューで表示するカテゴリのComponentだけデバッグ描画する
+ * @param renderer デバッグ描画に使うRenderer
+ */
 void GameObject::DrawDebugComponents(Renderer* renderer)
 {
 	if (!GetActive())return;
 
 	for (auto& comp : components)
 	{
-		if (comp->GetEnable())
+		if (!comp->GetEnable())
 		{
-			comp->DrawDebug(renderer);
+			continue;
 		}
+
+		const DebugDrawCategory category = comp->GetDebugDrawCategory();
+		// NavMeshのようにDebugDrawを経由せずGPUへ直接描画するComponentは描画時に絞り込めないため、
+		// 描画中のビューで非表示のカテゴリは呼び出し自体を行わない。
+		if (!DebugDrawSettings::IsCategoryVisible(category))
+		{
+			continue;
+		}
+
+		DebugDraw::ScopedCategory debugCategory(category);
+		comp->DrawDebug(renderer);
 	}
 }
 

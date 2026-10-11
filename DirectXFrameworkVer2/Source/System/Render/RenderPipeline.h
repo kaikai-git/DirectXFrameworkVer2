@@ -7,6 +7,7 @@ class WindowManager;
 class Renderer;
 struct LightConstantBuffer;
 struct ShadowLightConstants;
+enum class DebugView;
 
 /**
  * @brief 一フレームの描画Passとウィンドウ別描画の実行順を管理する
@@ -71,11 +72,12 @@ private:
 	void ExecutePostProcessPass(Renderer& renderer, bool applyEffects);
 
 	/**
-	 * @brief Sceneと一時的なデバッグ図形を画面上へ重ねる
+	 * @brief ビューの表示設定に従い、Sceneと一時的なデバッグ図形を画面上へ重ねる
 	 * @param scene Sceneに属するデバッグ表示
 	 * @param renderer Overlay描画状態を設定するRenderer
+	 * @param view 表示設定の判定に使う描画先のビュー
 	 */
-	void ExecuteDrawDebugPass(Scene* scene, Renderer& renderer);
+	void ExecuteDrawDebugPass(Scene* scene, Renderer& renderer, DebugView view);
 
 	/**
 	 * @brief UIを描画し、対象ウィンドウではImGuiも描画する

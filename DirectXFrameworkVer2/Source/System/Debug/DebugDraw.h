@@ -1,6 +1,8 @@
 ﻿#pragma once
+#include <cstddef>
 #include <vector>
 #include <SimpleMath.h>
+#include "DebugDrawSettings.h"
 
 class Renderer;
 
@@ -17,6 +19,9 @@ struct DebugLine
 	DirectX::SimpleMath::Vector3 end;
 	DirectX::SimpleMath::Vector3 color;
 	float remainingTime = 0.0f;
+	// 登録時点ではどのビューへ描画されるか決まらないため、描画時の表示判定に使うカテゴリを保持する。
+	// AddLineが登録中のカテゴリで上書きする。
+	DebugDrawCategory category = DebugDrawCategory::Other;
 };
 
 struct DebugCone
@@ -28,6 +33,7 @@ struct DebugCone
 	DirectX::SimpleMath::Vector3 color{ 1.0f, 1.0f, 0.0f };
 	float alpha = 0.2f;
 	int segmentCount = 32;
+	DebugDrawCategory category = DebugDrawCategory::Other;	//描画時の表示判定に使うカテゴリ
 };
 
 class DebugDraw
@@ -45,10 +51,48 @@ private:
 	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
 	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
 
+	static DebugDrawCategory mCurrentCategory;	// Add系関数で登録する図形に付与するカテゴリ
+	static std::size_t mViewPassLineCount;		// ビューのPass開始時点で登録済みだった線の数
+	static std::size_t mViewPassTimedLineCount;	// ビューのPass開始時点で登録済みだった寿命付きの線の数
+	static std::size_t mViewPassConeCount;		// ビューのPass開始時点で登録済みだったコーンの数
+
 public:
+	/**
+	 * @brief スコープ内で登録した図形へ指定カテゴリを付与し、抜けるときに元のカテゴリへ戻す
+	 */
+	class ScopedCategory
+	{
+	private:
+		DebugDrawCategory mPreviousCategory;
+
+	public:
+		/**
+		 * @brief 登録カテゴリを切り替える
+		 * @param category スコープ内で登録する図形のカテゴリ
+		 */
+		explicit ScopedCategory(DebugDrawCategory category);
+		~ScopedCategory();
+		ScopedCategory(const ScopedCategory&) = delete;
+		ScopedCategory& operator=(const ScopedCategory&) = delete;
+	};
+
+	/**
+	 * @brief 描画中のビューで表示するカテゴリの図形だけを描画する
+	 * @param renderer 描画先のRenderer
+	 */
 	static void DrawDebugPrimitive(Renderer* renderer);
 	static void Update(float deltaTime);
 	static void Clear();
+
+	/**
+	 * @brief ビューごとのDebug Passの開始時点で、フレーム共有の図形数を記録する
+	 */
+	static void BeginViewPass();
+
+	/**
+	 * @brief ビューのDebug Pass中に登録された図形を破棄し、フレーム共有の図形だけを残す
+	 */
+	static void EndViewPass();
 
 	static void AddLine(DebugLine newLine, float duration = 0.0f);
 	static void AddCone(

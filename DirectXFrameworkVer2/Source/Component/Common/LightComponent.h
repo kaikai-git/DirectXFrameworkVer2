@@ -35,6 +35,7 @@ public:
 	void UpdateEditor(float deltaTime) override;
 	void DebugComponent()override;
 	void DrawDebug(Renderer* renderer)override;
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Light; }
 	void LoadComponent(const nlohmann::json& compJson)override;       
 	const LightData& GetLightData() const
 	{

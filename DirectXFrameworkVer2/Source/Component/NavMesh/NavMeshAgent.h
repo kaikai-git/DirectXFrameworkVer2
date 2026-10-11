@@ -40,7 +40,8 @@ public:
 	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
-	void Draw(Renderer* renderer)override;
+	void DrawDebug(Renderer* renderer)override;
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::NavMesh; }
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }

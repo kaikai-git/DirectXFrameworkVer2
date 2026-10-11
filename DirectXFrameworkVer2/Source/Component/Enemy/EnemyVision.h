@@ -39,6 +39,7 @@ public:
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;
     void DrawDebug(Renderer* renderer) override;
+    DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
     void DebugComponent() override;
 
     void SetTarget(GameObject* target) { mTarget = target; }

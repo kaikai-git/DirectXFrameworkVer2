@@ -3,6 +3,7 @@
 #include <string>
 #include <utility>
 #include "Renderer.h"
+#include "DebugDrawSettings.h"
 #include "../Property/PropertyRegistry.h"
 
 class GameObject;
@@ -137,6 +138,14 @@ public:
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);
+	/**
+	 * @brief Update中とDrawDebug中に登録するデバッグ図形の表示カテゴリを返す
+	 *
+	 * GameObjectはこのカテゴリが描画中のビューで非表示ならDrawDebugを呼ばない。
+	 * DebugDrawを経由せずGPUへ直接描画するComponentも、この判定で表示を切り替えられる。
+	 * @return ビューごとの表示切り替えに使うカテゴリ。既定はOther
+	 */
+	virtual DebugDrawCategory GetDebugDrawCategory() const { return DebugDrawCategory::Other; }
 	/** @brief Debug指定のPropertyだけを表示し、ReadOnly指定では編集を無効にする */
 	virtual void DebugComponent();
 
