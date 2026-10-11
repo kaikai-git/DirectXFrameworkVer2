@@ -86,6 +86,9 @@ void RenderPipeline::ExecuteWindowPipeline(
 	const bool isGameWindow = window->GetWindowType() == WindowType::Game;
 	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
 	ExecutePostProcessPass(renderer, isGameWindow);
+	// ColorGradingなどで色が変わらないようポストプロセスの後に描き、
+	// デバッグ図形はその上に重ねて確認できるようDebug Passより前に描く。
+	ExecuteWorldUIPass(scene, renderer);
 	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
 	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
 	ExecuteUIPass(scene, renderer, drawDebugger);
@@ -125,6 +128,19 @@ void RenderPipeline::ExecuteScenePass(
 void RenderPipeline::ExecutePostProcessPass(Renderer& renderer, bool applyEffects)
 {
 	renderer.ApplyPostProcess(applyEffects);
+}
+
+/** @brief ポストプロセス後の画面へ、ワールド空間のUIを重ねる */
+void RenderPipeline::ExecuteWorldUIPass(Scene* scene, Renderer& renderer)
+{
+	if (!scene)
+	{
+		return;
+	}
+
+	renderer.BeginWorldUIPass();
+	scene->DrawWorldUI(&renderer);
+	renderer.EndWorldUIPass();
 }
 
 /**

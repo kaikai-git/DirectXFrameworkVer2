@@ -87,6 +87,12 @@
                 },
                 {
                     "Enable": true,
+                    "IconKey": "prompt_ring",
+                    "ShowDistance": 15.0,
+                    "Type": "ItemPickupMarker"
+                },
+                {
+                    "Enable": true,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
                 },

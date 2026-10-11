@@ -137,6 +137,14 @@ public:
 	virtual void UpdateEditor(float deltaTime);
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
+	/**
+	 * @brief ポストプロセス後に、ワールド空間へ置くUIを描画する
+	 *
+	 * ColorGradingなどの画面効果を受けず、深度テストも行わず常に手前に描かれるため、
+	 * 物体に隠れる場合に描かないかどうかは、各Componentが描画前に判定する。
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	virtual void DrawWorldUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);
 	/**
 	 * @brief Update中とDrawDebug中に登録するデバッグ図形の表示カテゴリを返す

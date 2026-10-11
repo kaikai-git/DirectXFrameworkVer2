@@ -286,6 +286,19 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 	}
 }
 
+void GameObject::DrawWorldUIComponents(Renderer* renderer)
+{
+	if (!GetActive())return;
+
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable())
+		{
+			comp->DrawWorldUI(renderer);
+		}
+	}
+}
+
 /**
  * @brief 描画中のビューで表示するカテゴリのComponentだけデバッグ描画する
  * @param renderer デバッグ描画に使うRenderer

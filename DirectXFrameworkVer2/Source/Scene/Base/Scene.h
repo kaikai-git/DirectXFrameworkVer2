@@ -67,6 +67,11 @@ public:
 	 * @param shadowRenderer Shadow Passの状態を管理するRenderer
 	 */
 	void DrawShadow(ShadowRenderer& shadowRenderer);
+	/**
+	 * @brief UIレイヤー以外のGameObjectが持つ、ワールド空間のUIを描画する
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	void DrawWorldUI(Renderer* renderer);
 	void DrawDebug(Renderer* renderer);
 	void DrawUI(Renderer* renderer);
 

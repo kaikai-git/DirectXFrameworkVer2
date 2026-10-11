@@ -214,6 +214,11 @@ public:
      */
     void DrawShadow(ShadowRenderer& shadowRenderer);
     void DrawUIComponents(Renderer* renderer);
+    /**
+     * @brief 有効なComponentのワールド空間UIを描画する
+     * @param renderer 描画中ウィンドウのRenderer
+     */
+    void DrawWorldUIComponents(Renderer* renderer);
     void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();

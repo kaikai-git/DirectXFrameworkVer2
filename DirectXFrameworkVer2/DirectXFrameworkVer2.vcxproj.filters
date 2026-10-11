@@ -565,6 +565,9 @@
     <ClCompile Include="Source\Component\UI\ItemPickupPrompt.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\UI\ItemPickupMarker.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
@@ -611,6 +614,9 @@
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp">
@@ -1090,6 +1096,9 @@
     <ClInclude Include="Source\Component\UI\ItemPickupPrompt.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\UI\ItemPickupMarker.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Render\UI\UIDefine.h">
       <Filter>System\Render\UI</Filter>
     </ClInclude>
@@ -1139,6 +1148,9 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\RenderPipeline.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="IHoldInteracted.h" />

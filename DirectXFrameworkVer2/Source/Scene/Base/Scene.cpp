@@ -222,6 +222,24 @@ void Scene::DrawWorld(Renderer* renderer)
 	
 }
 
+void Scene::DrawWorldUI(Renderer* renderer)
+{
+	// レイヤー分けは同じフレームのDrawWorldで済んでいるため、その結果を使う。
+	for (auto& targetLayer : layerGameObjects)
+	{
+		// 画面座標で配置するUIレイヤーは、UI Passで描画する。
+		if (targetLayer.first == Layer::UI)
+		{
+			continue;
+		}
+
+		for (auto& layerGameObject : targetLayer.second)
+		{
+			layerGameObject->DrawWorldUIComponents(renderer);
+		}
+	}
+}
+
 void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
 {
 	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。

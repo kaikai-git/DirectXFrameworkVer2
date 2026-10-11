@@ -72,6 +72,7 @@ private:
 	ID3D11Buffer* m_pViewBuffer;					//ビュー行列のバッファ
 	ID3D11Buffer* m_pProjectionBuffer;				//プロジェクション行列のバッファ
 	ID3D11Buffer* m_pUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
+	DirectX::SimpleMath::Matrix m_ViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
 
 	static ID3D11DepthStencilState* m_pDepthStates[static_cast<int>(DepthState::MAX)];	//デプスステンシルステート
 
@@ -80,6 +81,7 @@ private:
 
 
 	static ID3D11RasterizerState* m_pRasterizerSolid;
+	static ID3D11RasterizerState* m_pRasterizerSolidNoCull;	//板ポリゴンを頂点の並び順に関係なく描くための両面描画
 	static ID3D11RasterizerState* m_pRasterizerWireframe;
 	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
 	static std::unique_ptr<ShadowRenderer> mShadowRenderer; // 全ウィンドウで共有するShadow資源
@@ -130,6 +132,11 @@ public:
 
     void SetViewMatrix(DirectX::SimpleMath::Matrix* ViewMatrix);
     void SetProjectionMatrix(DirectX::SimpleMath::Matrix* ProjectionMatrix);
+	/**
+	 * @brief このウィンドウへ最後に設定したビュー行列を返す
+	 * @return 転置前のビュー行列。ビルボードをこのウィンドウのカメラへ向けるために使う
+	 */
+	const DirectX::SimpleMath::Matrix& GetViewMatrix() const { return m_ViewMatrix; }
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
@@ -140,6 +147,17 @@ public:
 	void ApplyPostProcess(bool applyEffects);
 	void DrawPostProcessDebugWindow();
 
+	/**
+	 * @brief ポストプロセス後のバックバッファへ、ワールド空間に置くUIを描画する状態にする
+	 *
+	 * ColorGradingなどで色が変わらないようポストプロセス後に描く。
+	 * 遮蔽は描画する側がRaycastなどで判定する前提とし、深度テストは行わず常に手前に描く。
+	 */
+	void BeginWorldUIPass();
+	/**
+	 * @brief World UI Passで変更したラスタライザ設定を通常の状態へ戻す
+	 */
+	void EndWorldUIPass();
 	void BeginDrawDebugPass();			//デバッグ描画用にパス切り替え
 	void BeginUIPass();					//UI描画用にパス切り替え
 

@@ -24,6 +24,7 @@ ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテス�
 
 //ラスタライザ
 ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
+ID3D11RasterizerState* Renderer::m_pRasterizerSolidNoCull = nullptr;
 ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
 
 std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
@@ -63,6 +64,13 @@ HRESULT Renderer::InitDevice()
 	rasterizerDesc.DepthClipEnable = TRUE;
 	rasterizerDesc.MultisampleEnable = FALSE;
 	hr = m_pDevice->CreateRasterizerState(&rasterizerDesc, &m_pRasterizerSolid);
+	if (FAILED(hr)) return hr;
+
+	// solid（両面描画）
+	// ビルボードはカメラの向きから板を組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
+	rasterizerDesc.CullMode = D3D11_CULL_NONE;
+	hr = m_pDevice->CreateRasterizerState(&rasterizerDesc, &m_pRasterizerSolidNoCull);
+	if (FAILED(hr)) return hr;
 
 	// wireframe
 	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
@@ -516,6 +524,7 @@ void Renderer::UninitDevice()
 
 	//ラスタライザを解放
 	SAFE_RELEASE(m_pRasterizerSolid);
+	SAFE_RELEASE(m_pRasterizerSolidNoCull);
 	SAFE_RELEASE(m_pRasterizerWireframe);
 }
 
@@ -880,6 +889,9 @@ void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix)
 //--------------------------------------------------------------------------------------
 void Renderer::SetViewMatrix(Matrix* ViewMatrix)
 {
+	// ビルボードをこのウィンドウのカメラへ向けられるよう、GPUへ送る前の行列を保持する。
+	m_ViewMatrix = *ViewMatrix;
+
 	Matrix view;
 	view = ViewMatrix->Transpose(); // 転置
 
@@ -940,6 +952,32 @@ void Renderer::DrawPostProcessDebugWindow()
 	{
 		mPostProcess->DebugWindow();
 	}
+}
+
+void Renderer::BeginWorldUIPass()
+{
+	// ポストプロセス後の画面へ、UIとして常に手前に重ねる。
+	m_pDeviceContext->OMSetRenderTargets(
+		1,
+		&m_pBackBufferRenderTargetView,
+		nullptr);
+
+	// 見えているかどうかは描画前にRaycastで判定済みのため、深度による前後判定は行わない。
+	// 深度で判定すると、近くから見下ろしたときにアイテム自身のモデルの縁にマーカーの一部が隠れる。
+	SetDepthState(DepthState::Disabled);
+	SetBlendState(BS_ALPHABLEND);
+	m_pDeviceContext->RSSetState(m_pRasterizerSolidNoCull);
+
+	// ポストプロセスが頂点Shaderの定数バッファを差し替えても、カメラの行列で描画できるよう再設定する。
+	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
+	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
+	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
+}
+
+void Renderer::EndWorldUIPass()
+{
+	// 両面描画のまま後続のデバッグ描画やUIへ進むと、半透明のコーンなどで裏面まで重ね塗りされる。
+	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
 }
 
 /**
