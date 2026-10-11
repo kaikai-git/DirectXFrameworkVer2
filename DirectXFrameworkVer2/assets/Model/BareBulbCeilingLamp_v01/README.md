@@ -31,4 +31,15 @@ HouseDoor_Standardなどの現在のプレファブと合わせて単独配置�
 
 表示用全体で200頂点以下です。プロジェクトのAssimp DLLと読み込みフラグで、法線、三角形化、表示用UV、Diffuse画像参照を確認しました。Blenderの非多様体辺と面積ゼロの面はともに0です。電球の法線を明示して、少ない面数でもガラスの丸みがつながるようにしています。Blenderのレンダーを確認済み。DirectX実画面での確認は行っていません。
 
-画像は組み込みimage_genで生成しました。最終プロンプトは`imagegen_prompt.txt`です。画像補間はClosest。照明の影響を受ける表示モデルとして作成し、電球マテリアルの自己発光は初期状態で無効です。点灯・周囲への照明にはゲーム側のLightComponent等を設定してください。シーンへの配置・プレファブ・点灯制御は含みません。
+画像は組み込みimage_genで生成しました。最終プロンプトは`imagegen_prompt.txt`です。画像補間はClosest。照明の影響を受ける表示モデルとして作成し、電球マテリアルの自己発光は初期状態で無効です。
+
+## プレファブ
+
+`Json/Prefabs/BareBulbCeilingLampPrefab.prefab.json`に照明のプレファブを用意しました。
+
+- 親`BareBulbCeilingLampPrefab`：表示用モデル・影・BoxCollider・Transform。取付面中央を原点とし、既存家具に合わせたScale 5.3です。
+- 子`BulbLight`：Transform・LightComponent。電球中央付近のローカル座標`(0, -0.29806247, 0)`に配置し、親の移動・回転・拡縮に追従します。
+
+LightComponentは有効なPointライト、暖色`(1.0, 0.85, 0.65)`、Intensity 4.0、Range 23.5を初期値に設定しています。子のInspectorから明るさ・色・範囲を調整できます。Rangeはワールド空間の距離で、親のScaleでは自動拡縮されません。BoxColliderは当たり判定用FBXの範囲を覆う単純な箱です。
+
+同じ倍率の建物の子として配置する場合は、親側で倍率が掛かるためプレファブのローカルScaleを1に変更してください。シーンへの配置やスイッチによる点灯制御は含みません。
