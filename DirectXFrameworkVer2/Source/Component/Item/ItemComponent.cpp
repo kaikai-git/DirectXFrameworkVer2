@@ -1,11 +1,13 @@
 ﻿#include "ItemComponent.h"
 
 #include "IItemUseTarget.h"
+#include "BoxCollider.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
 #include "GameObject.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include <algorithm>
 #include <iostream>
 
 ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
@@ -25,6 +27,11 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	RegisterVector3Property("HeldRotation", "Held Rotation", mHeldRotation, 1.0f);
 	RegisterVector3Property("HeldScale", "Held Scale", mHeldScale, 0.01f, 0.01f, 10.0f);
 	RegisterVector3Property("WorldScale", "World Scale", mWorldScale);
+
+	// アイテムの大きさや置き方に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
+	RegisterBoolProperty("ShowMarker", "Show Marker", mShowMarker);
+	RegisterFloatProperty("MarkerSize", "Marker Size", mMarkerSize, 0.05f, 0.1f, 20.0f);
+	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
 
 	// 所持状態はインベントリ操作から決まるため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
@@ -52,6 +59,52 @@ void ItemComponent::StartRuntime()
 	}
 }
 
+DirectX::SimpleMath::Vector3 ItemComponent::GetMarkerPosition() const
+{
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	// アイテムが回転していてもマーカーは常に真上へ出るよう、オフセットはワールド空間で加える。
+	return top + mMarkerOffset;
+}
+
+DirectX::SimpleMath::Vector3 ItemComponent::GetShapeCenter() const
+{
+	// 底面にある基点へレイを向けると、置かれた棚の面をかすめて遮蔽と誤判定しやすいため、形状の中心を使う。
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	return center;
+}
+
+void ItemComponent::GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const
+{
+	const DirectX::SimpleMath::Vector3 pivot = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero;
+	outCenter = pivot;
+	outTop = pivot;
+
+	// アイテムのモデルは基点が底面にあり、高さも数倍違うため、基点からの固定オフセットでは
+	// 背の高いアイテムでマーカーが埋もれる。取得判定に使うBoxColliderの形状から位置を決める。
+	const BoxCollider* box = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	if (!box)
+	{
+		return;
+	}
+
+	// 回転したBoxでも真上の高さを取れるよう、8頂点のうち最も高いY座標を上端とする。
+	const DirectX::BoundingOrientedBox worldBox = box->GetWorldBox();
+	DirectX::XMFLOAT3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
+	worldBox.GetCorners(corners);
+	float topY = corners[0].y;
+	for (const DirectX::XMFLOAT3& corner : corners)
+	{
+		topY = (std::max)(topY, corner.y);
+	}
+
+	outCenter = DirectX::SimpleMath::Vector3(worldBox.Center);
+	outTop = DirectX::SimpleMath::Vector3(worldBox.Center.x, topY, worldBox.Center.z);
+}
+
 void ItemComponent::OnInteracted()
 {
 	//引数なしの調査でも名前変更の影響を受けないよう、Tagで使用者を特定する。
@@ -69,8 +122,9 @@ void ItemComponent::OnInteracted()
 
 void ItemComponent::OnInteracted(GameObject* interactor)
 {
-	//取得済みのアイテムを二重に登録しない
-	if (mIsInInventory || !interactor)
+	//取得済みのアイテムを二重に登録しない。投擲中など派生アイテムが取得を禁止している間も、
+	//プロンプトやマーカーの表示と食い違わないよう取得させない
+	if (!IsPickupAvailable() || !interactor)
 	{
 		return;
 	}

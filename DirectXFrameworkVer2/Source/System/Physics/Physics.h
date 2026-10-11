@@ -124,6 +124,15 @@ public:
 	 * @return 最も近いColliderとの衝突結果
 	 */
 	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = ALL_LAYER_MASK);
+	/**
+	 * @brief 始点から対象までの区間で、対象以外のColliderにレイが遮られているかを調べる
+	 * @param ray 始点・向きと、対象までの距離を設定したレイ
+	 * @param owner 判定から除外するGameObject。子孫も除外される
+	 * @param target 遮蔽物として扱わないGameObject。子孫のColliderも対象の一部として扱う
+	 * @param tolerance 対象の手前この距離以内で当たったColliderは、遮蔽物として扱わない
+	 * @return 遮られている場合はtrue
+	 */
+	static bool IsOccluded(const Ray& ray, GameObject* owner, const GameObject* target, float tolerance);
 	static CollisionHit OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //指定姿勢のColliderとシーン内Colliderの重なりを調べる
 	static CollisionHit SweepCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& startWorldMatrix, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //Colliderを移動させ、移動中に最初に衝突する位置を調べる
 	/**

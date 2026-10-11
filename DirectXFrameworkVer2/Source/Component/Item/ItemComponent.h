@@ -32,6 +32,18 @@ private:
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
 
+	// 取得できることを示すマーカーの見た目の設定。表示の判定と描画はプレイヤー側のItemPickupMarkerが行う
+	bool mShowMarker = true;                     //取得できる間、白い円のマーカーを表示するか
+	float mMarkerSize = 1.5f;                    //マーカーの直径（ワールド単位）
+	DirectX::SimpleMath::Vector3 mMarkerOffset = { 0.0f, 1.2f, 0.0f }; //形状の上端からマーカーの中心までのワールド空間でのずれ
+
+	/**
+	 * @brief 視線判定とマーカー配置に使う、アイテムの形状の中心と上端を求める
+	 * @param outCenter 形状の中心のワールド座標
+	 * @param outTop 形状の中心の真上にある、形状の上端のワールド座標
+	 */
+	void GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const;
+
 protected:
 	//派生アイテムが自身の分類を固定するために使用する
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
@@ -53,6 +65,25 @@ public:
 	ItemComponent(GameObject* owner, const int& updateOrder = 20);
 
 	void StartRuntime() override;
+	/**
+	 * @brief プレイヤーが今このアイテムを取得できるかを返す
+	 *
+	 * 取得処理・取得プロンプト・マーカー表示はすべてこの判定に従う。
+	 * @return 取得できる場合はtrue
+	 */
+	virtual bool IsPickupAvailable() const { return !mIsInInventory; }
+	bool IsMarkerEnabled() const { return mShowMarker; }
+	float GetMarkerSize() const { return mMarkerSize; }
+	/**
+	 * @brief マーカーを描画するワールド座標を返す
+	 * @return 形状の上端にMarkerOffsetを加えた位置
+	 */
+	DirectX::SimpleMath::Vector3 GetMarkerPosition() const;
+	/**
+	 * @brief 視線判定でレイを向ける、アイテムの形状の中心を返す
+	 * @return BoxColliderの中心のワールド座標。BoxColliderが無い場合はTransformの位置
+	 */
+	DirectX::SimpleMath::Vector3 GetShapeCenter() const;
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する

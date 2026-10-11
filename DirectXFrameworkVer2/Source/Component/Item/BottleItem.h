@@ -46,6 +46,13 @@ public:
 	 */
 	BottleItem(GameObject* owner, const int& updateOrder = 20);
 	void UpdateRuntime(float deltaTime) override;
+	/**
+	 * @brief 投擲前の置かれた瓶だけを取得可能にする
+	 *
+	 * 投げた瓶は所持状態から外れるが、割れて破棄されるまでの間に拾われると投擲が成立しないため取得させない。
+	 * @return 投擲前でインベントリに無い場合はtrue
+	 */
+	bool IsPickupAvailable() const override { return mState == BottleState::WAIT && ItemComponent::IsPickupAvailable(); }
 	void Draw(Renderer* renderer) override;
 	void Fly(float deltaTime);
 	ItemUseResult Use(const ItemUseContext& context) override;

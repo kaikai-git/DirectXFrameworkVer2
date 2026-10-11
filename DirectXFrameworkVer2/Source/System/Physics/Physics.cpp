@@ -326,6 +326,30 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMas
 
     return result;
 }
+
+bool Physics::IsOccluded(const Ray& ray, GameObject* owner, const GameObject* target, float tolerance)
+{
+    // このエンジンにはトリガー用のColliderが無く、移動を遮るものは視線も遮るため、全レイヤーを遮蔽物とする。
+    const RaycastHit hit = Raycast(ray, owner);
+    if (!hit.isHit || !hit.hitObject)
+    {
+        return false;
+    }
+
+    // 対象自身や子のColliderに最初に当たった場合は、対象まで視線が通っている。
+    for (const GameObject* current = hit.hitObject; current; current = current->GetParent())
+    {
+        if (current == target)
+        {
+            return false;
+        }
+    }
+
+    // 壁に少し埋め込まれたスイッチなどでは、対象の表面とほぼ同じ距離で壁の面に当たる。
+    // その面まで遮蔽とすると調査できなくなるため、対象の手前tolerance以内のヒットは無視する。
+    return hit.distance < ray.distance - tolerance;
+}
+
 /**
  * @brief 指定された姿勢のColliderと、現在のシーンに存在するColliderとの重なりを調べる
  * 判定を行う側としてBoxColliderとCapsuleColliderを使用できる

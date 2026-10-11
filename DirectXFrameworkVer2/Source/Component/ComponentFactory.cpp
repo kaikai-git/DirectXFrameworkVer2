@@ -36,6 +36,7 @@
 #include "TitleRotateStageBehaviour.h"
 #include "UI/InteractionCursor.h"
 #include "UI/ItemPickupPrompt.h"
+#include "UI/ItemPickupMarker.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
@@ -95,6 +96,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(TitleRotateStageBehaviour)
     REGISTER_COMPONENT(InteractionCursor)
     REGISTER_COMPONENT(ItemPickupPrompt)
+    REGISTER_COMPONENT(ItemPickupMarker)
     REGISTER_COMPONENT(ItemComponent)
     REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)

@@ -7,6 +7,7 @@
 #include "Interact/IInteracted.h"
 #include "IHoldInteracted.h"
 #include "Component/Item/IItemUseTarget.h"
+#include <cmath>
 #include <iostream>
 
 /**
@@ -140,14 +141,77 @@ GameObject* PlayerDetector::FindInteractableObject() const
 	}
 
 	//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
+	bool isInteractable = false;
 	for (const auto& component : hit.hitObject->components)
 	{
 		if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
 			dynamic_cast<IItemUseTarget*>(component.get()))
 		{
-			return hit.hitObject;
+			isInteractable = true;
+			break;
 		}
 	}
+	if (!isInteractable)
+	{
+		return nullptr;
+	}
 
-	return nullptr;
+	// 候補はInteractableレイヤーだけで選ぶため、そのままでは壁越しの対象も選ばれてしまう。
+	// 候補の表面までの区間を全レイヤーで調べ直し、手前に壁などがあれば調査させない。
+	Physics::Ray sightRay = detactRay;
+	sightRay.distance = hit.distance;
+	if (Physics::IsOccluded(sightRay, mOwner, hit.hitObject, OcclusionTolerance))
+	{
+		return nullptr;
+	}
+
+	return hit.hitObject;
+}
+
+Transform* PlayerDetector::GetViewTransform() const
+{
+	return playerCam ? playerCam->GetComponent<Transform>() : nullptr;
+}
+
+bool PlayerDetector::IsInteractionAvailable() const
+{
+	// UI操作中は調査キーが別の操作に割り当てられるため、調査できない状態として扱う。
+	return isEnabled && mOwner && mOwner->GetActive() &&
+		InputAction::GetCurrentActionMap() == PLAYER;
+}
+
+bool PlayerDetector::IsTargetInView(
+	const GameObject* target,
+	const DirectX::SimpleMath::Vector3& targetPosition,
+	float maxDistance) const
+{
+	Transform* viewTransform = GetViewTransform();
+	if (!target || !viewTransform || maxDistance <= 0.0f)
+	{
+		return false;
+	}
+
+	const DirectX::SimpleMath::Vector3 origin = viewTransform->GetWorldPosition();
+	const DirectX::SimpleMath::Vector3 toTarget = targetPosition - origin;
+	const float distanceSquared = toTarget.LengthSquared();
+	// 平方根を求める前に距離の2乗で範囲外を除外し、負荷の大きいRaycastを行う対象を減らす。
+	if (distanceSquared > maxDistance * maxDistance)
+	{
+		return false;
+	}
+
+	// カメラと対象がほぼ重なっている場合はレイの向きを決められないが、間に遮蔽物も入り得ないため見えている扱いにする。
+	constexpr float overlapDistanceSquaredEpsilon = 0.000001f;
+	if (distanceSquared <= overlapDistanceSquaredEpsilon)
+	{
+		return true;
+	}
+
+	// 各Colliderのレイ判定は単位ベクトルの向きを前提とするため、対象への向きを正規化し、
+	// レイの長さを対象までの距離にそろえる。
+	Physics::Ray sightRay;
+	sightRay.origin = origin;
+	sightRay.distance = std::sqrt(distanceSquared);
+	sightRay.direction = toTarget / sightRay.distance;
+	return !Physics::IsOccluded(sightRay, mOwner, target, OcclusionTolerance);
 }

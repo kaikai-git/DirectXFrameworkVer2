@@ -85,8 +85,8 @@ void ItemPickupPrompt::ResolveReferences()
 ItemComponent* ItemPickupPrompt::FindFocusedItem() const
 {
 	// UI操作中や検出無効時は、実際には使えない取得キーを表示しない。
-	if (!mPlayerDetector || !mPlayerDetector->GetEnable() || !mPlayerDetector->GetOwner()->GetActive() ||
-		InputAction::GetCurrentActionMap() != PLAYER || !mPlayerDetector->CanInteract())
+	// 判定はアイテムのマーカー表示と共通にし、片方だけが表示される状態を防ぐ。
+	if (!mPlayerDetector || !mPlayerDetector->IsInteractionAvailable() || !mPlayerDetector->CanInteract())
 	{
 		return nullptr;
 	}
@@ -94,7 +94,7 @@ ItemComponent* ItemPickupPrompt::FindFocusedItem() const
 	GameObject* target = mPlayerDetector->FindInteractableObject();
 	ItemComponent* item = target ? target->GetComponent<ItemComponent>() : nullptr;
 	// OnInteractedはEnableを条件にしないため、表示側でも無効なアイテムを除外しない。
-	return item && !item->IsInInventory() ? item : nullptr;
+	return item && item->IsPickupAvailable() ? item : nullptr;
 }
 
 void ItemPickupPrompt::SetVisible(bool visible)
