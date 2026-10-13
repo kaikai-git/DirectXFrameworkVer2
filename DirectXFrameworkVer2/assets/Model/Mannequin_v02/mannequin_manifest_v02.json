@@ -1,0 +1,31 @@
+{
+  "stats": {
+    "GEO_Mannequin_002": {
+      "vertices": 196,
+      "polygon_corners": 684,
+      "triangles": 356
+    },
+    "COL_Mannequin_002": {
+      "vertices": 8,
+      "polygon_corners": 24,
+      "triangles": 12
+    }
+  },
+  "scale_baked": 2.9806246757507324,
+  "design_bounds_xyz_m": [
+    [
+      -0.31470319628715515,
+      -0.20924872159957886,
+      0
+    ],
+    [
+      0.32412323355674744,
+      0.129,
+      1.777
+    ]
+  ],
+  "height_design_m": 1.777,
+  "front": "Blender -Y / DirectX -Z",
+  "origin_ja": "床面の両足中央",
+  "pose_ja": "片腕を腹部へ斜めに曲げ、反対の腕を下ろした立ち姿"
+}

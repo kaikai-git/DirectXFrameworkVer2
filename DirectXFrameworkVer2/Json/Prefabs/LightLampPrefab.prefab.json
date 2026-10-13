@@ -11,11 +11,11 @@
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
-                        "g": 0.8,
+                        "g": 0.800000011920929,
                         "r": 1.0
                     },
                     "OutlineEnabled": false,
-                    "OutlineWidth": 0.03,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "GEO_BareBulbCeilingLamp_001",
                     "Type": "MeshRenderer"
                 },
@@ -23,35 +23,35 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
+                        "x": -14.91476058959961,
                         "y": 0.0,
-                        "z": 0.0
+                        "z": 88.2442626953125
                     },
                     "Rotation": {
                         "w": 1.0,
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": -0.0,
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.3,
-                        "y": 5.3,
-                        "z": 5.3
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
                         "x": 0.0,
-                        "y": -0.2160953,
+                        "y": -0.21609529852867126,
                         "z": 0.0
                     },
                     "DrawCollider": false,
                     "Enable": true,
                     "Size": {
-                        "x": 0.447094,
-                        "y": 0.432191,
-                        "z": 0.447094
+                        "x": 0.44709399342536926,
+                        "y": 0.43219101428985596,
+                        "z": 0.44709399342536926
                     },
                     "Type": "BoxCollider"
                 }
@@ -66,11 +66,26 @@
             "Active": true,
             "Components": [
                 {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 23.5,
+                    "Type": "LightComponent"
+                },
+                {
                     "Enable": true,
                     "ParentUUID": "a06b4f30-32f9-4c3e-a0ac-03b72a7a5b91",
                     "Position": {
                         "x": 0.0,
-                        "y": -0.29806246757507324,
+                        "y": -0.2980624735355377,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -85,21 +100,6 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
-                },
-                {
-                    "Color": [
-                        1.0,
-                        0.85,
-                        0.65
-                    ],
-                    "DrawRange": true,
-                    "Enable": true,
-                    "InnerAngleDegrees": 30.0,
-                    "Intensity": 4.0,
-                    "LightType": 0,
-                    "OuterAngleDegrees": 45.0,
-                    "Range": 23.5,
-                    "Type": "LightComponent"
                 }
             ],
             "Layer": 1,

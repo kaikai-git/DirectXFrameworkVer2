@@ -529,6 +529,12 @@
     <ClCompile Include="Source\Component\Gimmick\Television.cpp">
       <Filter>Component\Gimmick</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp">
+      <Filter>Component\Gimmick</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp">
+      <Filter>Component\Gimmick</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp">
       <Filter>Component\Gimmick</Filter>
     </ClCompile>
@@ -1055,6 +1061,12 @@
       <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\Television.h">
+      <Filter>Component\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Gimmick\LightSwitch.h">
+      <Filter>Component\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Gimmick\LightCircuit.h">
       <Filter>Component\Gimmick</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h">

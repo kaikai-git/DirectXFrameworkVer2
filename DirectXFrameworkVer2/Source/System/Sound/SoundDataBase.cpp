@@ -70,6 +70,9 @@ SoundDataBase::SoundDataBase()
 	// 画面が点いている間だけ同じVoiceを鳴らし、消灯時に発生元を指定して停止する。
 	mDefinitions[static_cast<size_t>(SE_LABEL::TV)] = {
 		"SE_TV", 1.0f, true, false, 20.0f, SoundEventType::PlayerAction };
+	// 設定ファイルが無い場合は演出音だけにする。敵へ通知する設定にした場合は、スイッチ付近にだけ届く範囲にする。
+	mDefinitions[static_cast<size_t>(SE_LABEL::LIGHT_SWITCH)] = {
+		"SE_LightSwitch", 1.0f, false, false, 30.0f, SoundEventType::PlayerAction };
 
 	//mDefinitions[static_cast<size_t>(SE_LABEL::WALK)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };

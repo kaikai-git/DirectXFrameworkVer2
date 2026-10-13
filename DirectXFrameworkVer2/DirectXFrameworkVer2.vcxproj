@@ -175,6 +175,8 @@
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
     <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
+    <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
+    <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp" />
     <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
     <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
@@ -315,6 +317,8 @@
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
     <ClInclude Include="Source\Component\Gimmick\Television.h" />
+    <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
+    <ClInclude Include="Source\Component\Gimmick\LightCircuit.h" />
     <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />

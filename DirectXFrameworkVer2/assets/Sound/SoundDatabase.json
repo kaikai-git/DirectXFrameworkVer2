@@ -197,6 +197,15 @@
             "Label": "TV",
             "Loop": true,
             "MaxDistance": 20.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LightSwitch",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LightSwitch",
+            "Loop": false,
+            "MaxDistance": 30.0
         }
     ],
     "Version": 1

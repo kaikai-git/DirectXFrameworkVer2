@@ -87,12 +87,6 @@
                 },
                 {
                     "Enable": true,
-                    "IconKey": "prompt_ring",
-                    "ShowDistance": 15.0,
-                    "Type": "ItemPickupMarker"
-                },
-                {
-                    "Enable": true,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
                 },
@@ -103,6 +97,12 @@
                     "SelectedSlot": 0,
                     "Slots": [],
                     "Type": "PlayerInventory"
+                },
+                {
+                    "Enable": true,
+                    "IconKey": "prompt_ring",
+                    "ShowDistance": 15.0,
+                    "Type": "ItemPickupMarker"
                 }
             ],
             "Layer": 1,
@@ -204,15 +204,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -191.53611755371094,
-                        "y": 202.91317749023438,
-                        "z": 94.29656982421875
+                        "x": -154.73902893066406,
+                        "y": 261.5990295410156,
+                        "z": 57.49932098388672
                     },
                     "Rotation": {
-                        "w": 0.6563746333122253,
-                        "x": 0.2967090904712677,
-                        "y": 0.6320610046386719,
-                        "z": -0.28571829199790955
+                        "w": 0.6811028122901917,
+                        "x": 0.36100631952285767,
+                        "y": 0.5628315210342407,
+                        "z": -0.2983187437057495
                     },
                     "Scale": {
                         "x": 2.0,
@@ -2605,130 +2605,6 @@
             "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchBody_005",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchBody_005",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
-                    "Position": {
-                        "x": 22.565689086914063,
-                        "y": 17.911937713623047,
-                        "z": 35.86962127685547
-                    },
-                    "Rotation": {
-                        "w": -1.1920958797873027e-07,
-                        "x": -3.576278118089249e-07,
-                        "y": -1.0,
-                        "z": -3.5762795391747204e-07
-                    },
-                    "Scale": {
-                        "x": 5.299089431762695,
-                        "y": 5.300000190734863,
-                        "z": 5.299089431762695
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.028315957635641098
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 0.31296560168266296,
-                        "y": 0.566318690776825,
-                        "z": 0.056631915271282196
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "03712ef9-679d6c84-e7e8ffae-3e298bc3",
-                            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
-                        },
-                        {
-                            "LocalId": "f25cc6c6-f597-4937-906e-9443904f3dc7",
-                            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
-                        }
-                    ],
-                    "PrefabName": "LightSwitchPrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 4,
-            "Name": "WallSwitch",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "56c13e6f-89b910e6-ae8fd085-a147fe2a"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchButton_005",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchButton_005",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "56c13e6f-89b910e6-ae8fd085-a147fe2a",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.03576749563217163
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "GEO_WallSwitchButton_005",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "6671cfed-ddcb89f0-554811b0-81a72295"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
                     "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
@@ -2833,6 +2709,13 @@
                     },
                     "ItemId": "clock_minute_hand",
                     "ItemType": 5,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
+                    "ShowMarker": true,
                     "Type": "ItemComponent",
                     "WorldScale": {
                         "x": 5.0,
@@ -2935,6 +2818,13 @@
                     },
                     "ItemId": "lighter",
                     "ItemType": 1,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
+                    "ShowMarker": true,
                     "Type": "LighterItem",
                     "WorldScale": {
                         "x": 50.0,
@@ -3087,6 +2977,13 @@
                     },
                     "ItemId": "crowbar",
                     "ItemType": 1,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
+                    "ShowMarker": true,
                     "Type": "ItemComponent",
                     "WorldScale": {
                         "x": 10.0,
@@ -3360,7 +3257,14 @@
                     },
                     "ItemId": "bottle",
                     "ItemType": 3,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
+                    "ShowMarker": true,
                     "ThrowAngle": 30.0,
                     "ThrowForce": 100.0,
                     "ThrowRotateSpeed": 720.0,
@@ -3475,7 +3379,14 @@
                     },
                     "ItemId": "bottle",
                     "ItemType": 3,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
+                    "ShowMarker": true,
                     "ThrowAngle": 30.0,
                     "ThrowForce": 100.0,
                     "ThrowRotateSpeed": 720.0,
@@ -3510,6 +3421,978 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_RusticShelfTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_RusticShelfTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 71.49121856689453,
+                        "y": -10.191516876220703,
+                        "z": 140.680908203125
+                    },
+                    "Rotation": {
+                        "w": 0.9999250769615173,
+                        "x": 0.0,
+                        "y": -0.012241442687809467,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999713897705,
+                        "y": 5.300000190734863,
+                        "z": 5.299999713897705
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
+                            "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
+                        },
+                        {
+                            "LocalId": "d876ab32-8f51-4f51-8927-f1f0eb6d13ee",
+                            "Uuid": "11b767ae-b275e28b-c5027c53-38d38d17"
+                        }
+                    ],
+                    "PrefabName": "TablePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TablePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_RusticShelfTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "COL_RusticShelfTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "a9fe1599-be01d85c-661275fe-5825b87e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": false,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "COL_RusticShelfTable_006",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "11b767ae-b275e28b-c5027c53-38d38d17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_TVStand_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TVStand_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 137.72988891601563,
+                        "y": -10.492335319519043,
+                        "z": -0.6475484371185303
+                    },
+                    "Rotation": {
+                        "w": 0.752414882183075,
+                        "x": 0.0,
+                        "y": 0.658689558506012,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.2999773025512695,
+                        "y": 5.3000335693359375,
+                        "z": 5.30002498626709
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "19c2e62a-0540-4735-975d-266c818f990b",
+                            "Uuid": "a50de6fa-14222322-d09e8a46-b1f49ac1"
+                        },
+                        {
+                            "LocalId": "a138c96b-0dab-4d71-94d3-417da6c2bbd5",
+                            "Uuid": "7e571ced-ffb6f311-aada6985-360f2aeb"
+                        }
+                    ],
+                    "PrefabName": "TVStandPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TVStandPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7e571ced-ffb6f311-aada6985-360f2aeb"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_TVStand_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "COL_TVStand_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "7e571ced-ffb6f311-aada6985-360f2aeb",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TVStandCollision",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a50de6fa-14222322-d09e8a46-b1f49ac1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_Sofa_TwoSeat_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_Sofa_TwoSeat_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 39.11751174926758,
+                        "y": -10.474039077758789,
+                        "z": 10.873921394348145
+                    },
+                    "Rotation": {
+                        "w": 0.9657921195030212,
+                        "x": 0.0,
+                        "y": -0.25931763648986816,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999713897705,
+                        "y": 5.300000190734863,
+                        "z": 5.299999713897705
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.3114748001098633,
+                        "z": 0.04470956325531006
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.828611850738525,
+                        "y": 2.6229500770568848,
+                        "z": 2.444112777709961
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "90812a16-9eac-4c6f-b137-2cb463dd8223",
+                            "Uuid": "a4f65eab-b330fcdd-39cda94-aba99af0"
+                        }
+                    ],
+                    "PrefabName": "SofaTwoSeatPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SofaTwoSeatPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a4f65eab-b330fcdd-39cda94-aba99af0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_Sofa_OneSeat_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_Sofa_OneSeat_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 42.2134895324707,
+                        "y": -10.360466957092285,
+                        "z": -17.72116470336914
+                    },
+                    "Rotation": {
+                        "w": -0.04118284583091736,
+                        "x": -0.004114862065762281,
+                        "y": -0.9991425275802612,
+                        "z": -0.0011369255371391773
+                    },
+                    "Scale": {
+                        "x": 5.299856185913086,
+                        "y": 5.299996376037598,
+                        "z": 5.299856662750244
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.3114748001098633,
+                        "z": 0.04470956325531006
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.8613996505737305,
+                        "y": 2.6229500770568848,
+                        "z": 2.444112777709961
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "4e1b70b6-6979-45a7-baed-2015b02b026e",
+                            "Uuid": "288089f0-3822d576-c2d7c6da-8146493c"
+                        }
+                    ],
+                    "PrefabName": "SofaOneSeatPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SofaOneSeatPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "288089f0-3822d576-c2d7c6da-8146493c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
+                    "Position": {
+                        "x": 27.706710815429688,
+                        "y": 28.19826316833496,
+                        "z": 53.529823303222656
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CollectChildren": true,
+                    "Enable": true,
+                    "IsOn": false,
+                    "Lights": [],
+                    "Switches": [],
+                    "Type": "LightCircuit"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1d3f5b7d-7e9a1c3e-5b7d9f1b-3e5a7c95",
+                            "Uuid": "e5f60718-293a4b5c-6d7e8f01-12233445"
+                        },
+                        {
+                            "LocalId": "3c5e7a9b-4d6f8a1c-2e4a6c8e-0f1b3d52",
+                            "Uuid": "b2c3d4e5-f6071829-3a4b5c6d-7e8f0112"
+                        },
+                        {
+                            "LocalId": "6e8a0c2e-5f7b9d1f-3a5c7e9a-1c3e5a73",
+                            "Uuid": "c3d4e5f6-0718293a-4b5c6d7e-8f011223"
+                        },
+                        {
+                            "LocalId": "8b0d2f4a-6c8e0a2c-4e6a8c0e-2d4f6b84",
+                            "Uuid": "d4e5f607-18293a4b-5c6d7e8f-01122334"
+                        },
+                        {
+                            "LocalId": "9a1f3c5e-2b4d6f80-1a3c5e7f-9b2d4f61",
+                            "Uuid": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01"
+                        }
+                    ],
+                    "PrefabName": "LightAndSwitchPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 0,
+            "Name": "LightAndSwitchPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": -0.21609529852867126,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.44709399342536926,
+                        "y": 0.43219101428985596,
+                        "z": 0.44709399342536926
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "CeilingLamp",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b2c3d4e5-f6071829-3a4b5c6d-7e8f0112"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 23.5,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "b2c3d4e5-f6071829-3a4b5c6d-7e8f0112",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.2980624735355377,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c3d4e5f6-0718293a-4b5c6d7e-8f011223"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchBody_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchBody_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01",
+                    "Position": {
+                        "x": -5.141021728515625,
+                        "y": -10.286325454711914,
+                        "z": -17.660202026367188
+                    },
+                    "Rotation": {
+                        "w": -1.1920958797873027e-07,
+                        "x": -3.576278118089249e-07,
+                        "y": -1.0,
+                        "z": -3.5762795391747204e-07
+                    },
+                    "Scale": {
+                        "x": 5.299089431762695,
+                        "y": 5.300000190734863,
+                        "z": 5.299089431762695
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.028315957635641098
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.31296560168266296,
+                        "y": 0.566318690776825,
+                        "z": 0.056631915271282196
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ButtonObject": "e5f60718-293a4b5c-6d7e8f01-12233445",
+                    "ButtonOffRotation": {
+                        "x": 10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ButtonOnRotation": {
+                        "x": -10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Enable": true,
+                    "Type": "LightSwitch"
+                }
+            ],
+            "Layer": 4,
+            "Name": "WallSwitch",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d4e5f607-18293a4b-5c6d7e8f-01122334"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchButton_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchButton_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "d4e5f607-18293a4b-5c6d7e8f-01122334",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.03576749563217163
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_WallSwitchButton_005",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e5f60718-293a4b5c-6d7e8f01-12233445"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
+                    "Position": {
+                        "x": -22.068389892578125,
+                        "y": 26.099000930786133,
+                        "z": 121.4186019897461
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CollectChildren": true,
+                    "Enable": true,
+                    "IsOn": false,
+                    "Lights": [],
+                    "Switches": [],
+                    "Type": "LightCircuit"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "0d2f4b6d-2e4a6c8e-0a2c4e6a-8d0f2bea",
+                            "Uuid": "3a4b5c6d-7e8f0112-23344556-6778899a"
+                        },
+                        {
+                            "LocalId": "2b4d6f8b-0c2e4a6c-8e0a2c4e-6b8d0fc8",
+                            "Uuid": "18293a4b-5c6d7e8f-01122334-45566778"
+                        },
+                        {
+                            "LocalId": "4f6b8d0f-8a0c2e4a-6c8e0a2c-4f6b8da6",
+                            "Uuid": "f6071829-3a4b5c6d-7e8f0112-23344556"
+                        },
+                        {
+                            "LocalId": "5c7e9a1c-1d3f5b7d-9f1b3d5f-7c9e1ad9",
+                            "Uuid": "293a4b5c-6d7e8f01-12233445-56677889"
+                        },
+                        {
+                            "LocalId": "7a9c1e3a-9b1d3f5b-7d9f1b3d-5a7c9eb7",
+                            "Uuid": "0718293a-4b5c6d7e-8f011223-34455667"
+                        }
+                    ],
+                    "PrefabName": "WallLightAndSwitchPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 0,
+            "Name": "WallLightAndSwitchPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f6071829-3a4b5c6d-7e8f0112-23344556"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallBracketLamp_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallBracketLamp_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "f6071829-3a4b5c6d-7e8f0112-23344556",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.08147206902503967,
+                        "z": -0.5439639687538147
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.7485760450363159,
+                        "y": 0.6696503162384033,
+                        "z": 1.0879281759262085
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WallLamp",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0718293a-4b5c6d7e-8f011223-34455667"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 23.5,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "0718293a-4b5c6d7e-8f011223-34455667",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.05067062005400658,
+                        "z": -2.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "18293a4b-5c6d7e8f-01122334-45566778"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchBody_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchBody_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "f6071829-3a4b5c6d-7e8f0112-23344556",
+                    "Position": {
+                        "x": 8.001610107421875,
+                        "y": -8.187063217163086,
+                        "z": -0.0786019897461
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.299089431762695,
+                        "y": 5.300000190734863,
+                        "z": 5.299089431762695
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.028315957635641098
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.31296560168266296,
+                        "y": 0.566318690776825,
+                        "z": 0.056631915271282196
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "ButtonObject": "3a4b5c6d-7e8f0112-23344556-6778899a",
+                    "ButtonOffRotation": {
+                        "x": 10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ButtonOnRotation": {
+                        "x": -10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Enable": true,
+                    "Type": "LightSwitch"
+                }
+            ],
+            "Layer": 4,
+            "Name": "WallSwitch",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "293a4b5c-6d7e8f01-12233445-56677889"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallSwitchButton_005",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallSwitchButton_005",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "293a4b5c-6d7e8f01-12233445-56677889",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.03576749563217163
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_WallSwitchButton_005",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3a4b5c6d-7e8f0112-23344556-6778899a"
         }
     ]
 }

@@ -54,6 +54,21 @@
                         "z": 0.056631915271282196
                     },
                     "Type": "BoxCollider"
+                },
+                {
+                    "ButtonObject": "03712ef9-679d6c84-e7e8ffae-3e298bc3",
+                    "ButtonOffRotation": {
+                        "x": 10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ButtonOnRotation": {
+                        "x": -10.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Enable": true,
+                    "Type": "LightSwitch"
                 }
             ],
             "Layer": 4,

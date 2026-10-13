@@ -1,0 +1,46 @@
+{
+  "COL_Mannequin_003.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.9357638359069824,
+        -5.875825692669423e-08,
+        -0.6080474257469177
+      ],
+      [
+        0.9467805624008179,
+        5.29656982421875,
+        0.3606564700603485
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS",
+    "ochre_vertex_color": "N/A"
+  },
+  "GEO_Mannequin_003.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 2388,
+    "triangles": 1240,
+    "bounds_m": [
+      [
+        -0.9357638359069824,
+        4.346506710106723e-09,
+        -0.6080469489097595
+      ],
+      [
+        0.9467805624008179,
+        5.29656982421875,
+        0.360656201839447
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_Mannequin_003.png"
+    ],
+    "normals_uv_triangles": "PASS",
+    "ochre_vertex_color": "PASS"
+  }
+}
