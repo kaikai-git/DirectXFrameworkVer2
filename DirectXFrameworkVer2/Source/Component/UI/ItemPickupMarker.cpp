@@ -3,7 +3,6 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "Component/Item/ItemComponent.h"
-#include "Component/Player/PlayerDetector.h"
 #include "GameObject.h"
 #include "ResourseManager.h"
 #include "SceneManager.h"

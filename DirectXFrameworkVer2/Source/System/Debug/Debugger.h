@@ -79,6 +79,14 @@ private:
     HWND hostWindow = nullptr;
 
     GameObject* selectedObject = nullptr; // 選択中のオブジェクト
+    GameObject* focusRequestObject = nullptr; // このフレームにSceneViewのカメラを寄せる対象。処理後はすぐ空に戻す
+
+    /**
+     * @brief 対象とその子孫の見た目が画面に収まる位置へ、SceneViewのカメラを移動する
+     * @param target 映すオブジェクト
+     * @param sceneCamera 移動するSceneViewのカメラ。SceneCameraControllerを持たない場合は何もしない
+     */
+    void FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera);
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector(CameraComponent* sceneCamera);
     PrefabEditorPanel prefabEditorPanel;

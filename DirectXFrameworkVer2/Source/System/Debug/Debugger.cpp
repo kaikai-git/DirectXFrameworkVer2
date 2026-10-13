@@ -18,6 +18,10 @@
 #include "UI/RectTransform.h"
 #include "System/Debug/PrefabEditorPanel.h"
 #include "System/Debug/DebugDrawSettings.h"
+#include "BoxCollider.h"
+#include "MeshRenderer.h"
+#include "SceneCameraController.h"
+#include "StaticMesh.h"
 
 #pragma execution_character_set("utf-8")
 Debugger::Debugger() : isInitialized(false)
@@ -320,9 +324,102 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
     ShowHierarchy(objects);
     ShowInspector(sceneCamera);
 
-   
+    // SceneViewにフォーカスがある間は、Unityと同じくFキーで選択中のオブジェクトへ寄せる。
+    // 名前などの入力中に文字のFで視点が飛ばないよう、テキスト入力中は受け付けない。
+    if (selectedObject && !ImGui::GetIO().WantTextInput && DebugInput::GetKeyTrigger(VK_F))
+    {
+        focusRequestObject = selectedObject;
+    }
 
-    
+    if (focusRequestObject)
+    {
+        FocusSceneCamera(focusRequestObject, sceneCamera);
+        focusRequestObject = nullptr;
+    }
+}
+
+/**
+ * @brief オブジェクトと子孫の見た目と当たり判定を包むワールド空間の範囲を広げる
+ * @param object 範囲に含めるオブジェクト
+ * @param boundsMin 範囲の最小座標。hasBoundsがfalseの間は未使用
+ * @param boundsMax 範囲の最大座標。hasBoundsがfalseの間は未使用
+ * @param hasBounds 範囲に1点以上含めた場合true
+ */
+static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector3& boundsMax, bool& hasBounds)
+{
+    if (!object || !object->GetActive() || object->GetSpace() != GameObjectSpace::World)
+    {
+        return;
+    }
+
+    auto addPoint = [&](const Vector3& point)
+    {
+        boundsMin = hasBounds ? Vector3::Min(boundsMin, point) : point;
+        boundsMax = hasBounds ? Vector3::Max(boundsMax, point) : point;
+        hasBounds = true;
+    };
+
+    Transform* transform = object->GetTransform();
+    if (MeshRenderer* meshRenderer = object->GetComponent<MeshRenderer>())
+    {
+        const std::shared_ptr<StaticMesh> mesh = meshRenderer->GetStaticMesh();
+        if (transform && mesh && mesh->GetBounds().isValid)
+        {
+            // メッシュの範囲はローカル空間なので、回転・拡大後も包めるよう8頂点をワールドへ移してから広げる。
+            const MeshBounds& bounds = mesh->GetBounds();
+            const Matrix& world = transform->GetWorldMatrix();
+            for (int corner = 0; corner < 8; ++corner)
+            {
+                const Vector3 local(
+                    (corner & 1) ? bounds.max.x : bounds.min.x,
+                    (corner & 2) ? bounds.max.y : bounds.min.y,
+                    (corner & 4) ? bounds.max.z : bounds.min.z);
+                addPoint(Vector3::Transform(local, world));
+            }
+        }
+    }
+
+    // 見た目の無いトリガーなども映せるよう、BoxColliderの範囲も含める。
+    if (BoxCollider* box = object->GetComponent<BoxCollider>())
+    {
+        DirectX::XMFLOAT3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
+        box->GetWorldBox().GetCorners(corners);
+        for (const DirectX::XMFLOAT3& corner : corners)
+        {
+            addPoint(Vector3(corner));
+        }
+    }
+
+    for (GameObject* child : object->GetChildren())
+    {
+        AccumulateFocusBounds(child, boundsMin, boundsMax, hasBounds);
+    }
+}
+
+void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera)
+{
+    if (!target || !sceneCamera || !sceneCamera->GetOwner())
+    {
+        return;
+    }
+
+    auto* controller = sceneCamera->GetOwner()->GetComponent<SceneCameraController>();
+    // UIオブジェクトは画面座標で配置されており、ワールド空間のカメラで寄る位置が無い。
+    if (!controller || target->GetSpace() != GameObjectSpace::World || !target->GetTransform())
+    {
+        return;
+    }
+
+    Vector3 boundsMin;
+    Vector3 boundsMax;
+    bool hasBounds = false;
+    AccumulateFocusBounds(target, boundsMin, boundsMax, hasBounds);
+
+    // 見た目も当たり判定も無い空のオブジェクトは、位置だけを中心に一定の範囲を映す。
+    constexpr float emptyObjectRadius = 2.0f;
+    const Vector3 center = hasBounds ? (boundsMin + boundsMax) * 0.5f : target->GetTransform()->GetWorldPosition();
+    const float radius = hasBounds ? (std::max)((boundsMax - boundsMin).Length() * 0.5f, 0.1f) : emptyObjectRadius;
+    controller->FocusOn(center, radius);
 }
 
 /**
@@ -385,6 +482,14 @@ void Debugger::DrawObjectTree(GameObject* obj)
     if (ImGui::IsItemClicked())
     {
         selectedObject = obj;
+    }
+
+    // Unityと同じく、ダブルクリックしたオブジェクトへSceneViewのカメラを寄せる。
+    // カメラの参照はこの関数に無いため要求だけ記録し、ShowSceneObjListでまとめて処理する。
+    if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+    {
+        selectedObject = obj;
+        focusRequestObject = obj;
     }
 
     if (isOpen && !children.empty())
@@ -734,15 +839,20 @@ void Debugger::DebugDrawRay()
 }
 
 
+/**
+ * @brief 選択中のTransformにギズモを表示し、操作結果をローカル姿勢として書き戻す
+ * @param transform 操作するTransform
+ * @param viewMatrix SceneViewのビュー行列
+ * @param projMatrix SceneViewの射影行列
+ */
 void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix)
 {
-    // 1. 今のTransformから行列を作成
-    Matrix localMatrix = Matrix::CreateScale(transform.GetLocalScale()) *
-        Matrix::CreateFromQuaternion(transform.GetLocalRotation()) *
-        Matrix::CreateTranslation(transform.GetLocalPosition());
+    // 1. ギズモは画面上の見た目の位置に出す必要があるため、親子合成済みのワールド行列を使う。
+    //    ローカル行列を渡すと、子オブジェクトでは親の位置・回転・拡大率の分だけずれて表示される。
+    const Matrix worldMatrix = transform.GetWorldMatrix();
 
-    // DirectX(SimpleMath)とImGuizmo(OpenGL形式)の並び順のズレを「転置」で直す
-    Matrix gizmoWorld = localMatrix;
+    // SimpleMath（行ベクトル・行優先）とImGuizmo（列ベクトル・列優先）はメモリ上の並びが一致するため、転置せずに渡す。
+    Matrix gizmoWorld = worldMatrix;
     Matrix gizmoView = Matrix(viewMatrix);
     Matrix gizmoProj = Matrix(projMatrix);
 
@@ -780,16 +890,28 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     // 4. マウス操作をTransformに書き戻す
     if (ImGuizmo::IsUsing())
     {
-        float newPos[3], newRot[3], newScale[3];
+        // ギズモが返すのはワールド行列なので、Transformが保持するローカル姿勢へ戻す。
+        // 行ベクトル規約では world = local * parentWorld のため、右から親のワールド行列の逆行列を掛ける。
+        Matrix newWorld;
+        memcpy(&newWorld, floatWorld, sizeof(float) * 16);
+        Matrix newLocal = newWorld;
+        if (Transform* parent = transform.GetParent())
+        {
+            newLocal = newWorld * parent->GetWorldMatrix().Invert();
+        }
 
-        // 変化した行列(floatWorld)から、Pos, Rot(オイラー度数), Scaleを分解抽出
-        ImGuizmo::DecomposeMatrixToComponents(floatWorld, newPos, newRot, newScale);
-
-        //Transform クラスの定義（float 3つを受け取る）に合わせて反映
-        transform.SetLocalPosition(newPos[0], newPos[1], newPos[2]);
-        transform.SetLocalScale(newScale[0], newScale[1], newScale[2]);
-
-        // 回転の反映（度数をラジアンに変換してクォータニオンを再構築）
-        transform.SetLocalRotation(newRot[0], newRot[1], newRot[2]);
+        // ImGuizmoが分解するオイラー角はTransformの回転順と異なり、複数軸の回転で姿勢がずれるため、
+        // オイラー角を経由せずクォータニオンへ分解して設定する。
+        Vector3 newScale;
+        Quaternion newRotation;
+        Vector3 newPosition;
+        // 回転した親が軸ごとに異なる拡大率を持つと、ローカル行列がせん断を含み分解できない。
+        // その場合は誤った姿勢を書き込まず、操作前の値を保つ。
+        if (newLocal.Decompose(newScale, newRotation, newPosition))
+        {
+            transform.SetLocalPosition(newPosition);
+            transform.SetLocalScale(newScale);
+            transform.SetLocalRotation(newRotation);
+        }
     }
 }

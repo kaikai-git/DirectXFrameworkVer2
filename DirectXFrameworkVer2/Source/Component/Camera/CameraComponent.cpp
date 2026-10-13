@@ -42,10 +42,10 @@ void CameraComponent::SetCamera(Renderer* renderere)
 	renderere->SetViewMatrix(&m_ViewMatrix);
 
 	//プロジェクション行列の生成
-	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // 視野角
+	constexpr float fieldOfView = DirectX::XMConvertToRadians(FieldOfViewDegrees);    // 視野角
 
 	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// アスペクト比	 //todo渡し方かんがえる
-	float nearPlane = 1.0f;       // ニアクリップ
+	float nearPlane = NearPlane;       // ニアクリップ
 	float farPlane = 1000.0f;      // ファークリップ
 
 	//プロジェクション行列の生成

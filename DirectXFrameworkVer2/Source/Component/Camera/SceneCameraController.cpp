@@ -1,11 +1,13 @@
 ﻿#include "SceneCameraController.h"
 
+#include "CameraComponent.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugInput.h"
 
 #include <SimpleMath.h>
 #include <algorithm>
+#include <cmath>
 #include <imgui.h>
 
 using namespace DirectX::SimpleMath;
@@ -163,6 +165,27 @@ void SceneCameraController::SetAcceptInput(bool acceptInput)
     {
         mIsRotating = false;
     }
+}
+
+void SceneCameraController::FocusOn(const Vector3& center, float radius)
+{
+    if (!mTransform)
+    {
+        return;
+    }
+
+    // 向きを変えると操作中の視点が急に回って位置関係を見失うため、Unityと同じく向きは保ち、前後だけを合わせる。
+    const Matrix rotationMatrix = Matrix::CreateFromQuaternion(mTransform->GetWorldRotation());
+    const Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
+
+    // 縦の視野角の半分をθとすると、半径rの球がちょうど画面に収まる距離は r / sinθ になる。
+    // 画面の端に接しないよう余白を足し、小さな物でもニアクリップで切れない距離は確保する。
+    constexpr float framingMargin = 1.2f;
+    constexpr float minimumDistance = CameraComponent::NearPlane * 3.0f;
+    const float halfFieldOfView = DirectX::XMConvertToRadians(CameraComponent::FieldOfViewDegrees * 0.5f);
+    const float distance = (std::max)(radius / std::sin(halfFieldOfView) * framingMargin, minimumDistance);
+
+    mTransform->SetWorldPosition(center - forward * distance);
 }
 
 void SceneCameraController::DebugComponent()

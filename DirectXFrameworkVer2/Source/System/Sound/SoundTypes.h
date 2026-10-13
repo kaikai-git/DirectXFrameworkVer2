@@ -36,6 +36,8 @@ enum class SE_LABEL
 	LIGHTER_CLOSE,	//ライターの消火音
 	CLOCK_CHIME,	//古時計の取付時と定期的な鐘の音
 	TV,			//テレビの点灯中に鳴る音
+	// SoundDatabase.jsonは並び順で各SEへ対応付けるため、新しいSEは必ず末尾へ追加する
+	LIGHT_SWITCH,	//壁スイッチを切り替える音
 	MAX
 };
 
@@ -91,6 +93,7 @@ inline const char* GetLabelName(SE_LABEL label)
 	case SE_LABEL::LIGHTER_CLOSE: return "LighterClose";
 	case SE_LABEL::CLOCK_CHIME: return "ClockChime";
 	case SE_LABEL::TV: return "TV";
+	case SE_LABEL::LIGHT_SWITCH: return "LightSwitch";
 
 
 	default:              return "Unknown";

@@ -5,8 +5,8 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "Component/Player/PlayerDetector.h"
 
-class PlayerDetector;
 class Texture;
 
 /**
@@ -37,7 +37,7 @@ public:
 	 */
 	ItemPickupMarker(GameObject* owner, const int& updateOrder = 100);
 
-	/** @brief 前のセッションで判定したマーカーを消し、毎フレームの検索を避けるため同じプレイヤーのPlayerDetectorを保持する */
+	/** @brief Play開始時に、前のセッションで判定したマーカーを残さない */
 	void StartRuntime() override;
 	/**
 	 * @brief シーン内の取得可能なアイテムから、プレイヤーに見えているものを集める
@@ -53,13 +53,12 @@ public:
 	const std::vector<Marker>& GetVisibleMarkers() const { return mVisibleMarkers; }
 
 private:
-	// シーンの調査距離(15.2)の内側に収め、マーカーが出ているのに調べられない距離を作らない
+	PlayerDetector* mDetector = nullptr;	
 	float mShowDistance = 15.0f;					//プレイヤーカメラからアイテムの形状の中心までの、表示する最大距離
 	std::string mIconKey = "prompt_ring";			//マーカーに使うスプライトのキー
 	std::shared_ptr<Texture> mIconTexture;			//読み込み済みのマーカー画像
 	std::string mLoadedIconKey;						//mIconTextureの読み込み元のキー。設定変更の検出に使う
 	std::vector<Marker> mVisibleMarkers;			//このフレームに描画するマーカー
-	PlayerDetector* mDetector = nullptr;			//同じプレイヤーのPlayerDetector。所有者が同じため寿命も同じになる
 
 	/**
 	 * @brief マーカー画像のキーが変わった場合だけ画像を読み込み直す

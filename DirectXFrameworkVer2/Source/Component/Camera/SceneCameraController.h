@@ -25,6 +25,13 @@ public:
     void DebugComponent() override;
     void SetAcceptInput(bool acceptInput);
 
+	/**
+	 * @brief 現在の向きを保ったまま、指定した球が画面に収まる位置までカメラを移動する
+	 * @param center 映したい範囲の中心のワールド座標
+	 * @param radius 映したい範囲を包む球の半径
+	 */
+	void FocusOn(const DirectX::SimpleMath::Vector3& center, float radius);
+
 private:
 	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
 	void InitializeView();
