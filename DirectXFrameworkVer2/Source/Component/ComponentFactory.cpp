@@ -48,6 +48,8 @@
 #include "Component/GameFlow/GameClearManager.h"
 #include "Component/Gimmick/GrandfatherClock.h"
 #include "Component/Gimmick/Television.h"
+#include "Component/Gimmick/LightSwitch.h"
+#include "Component/Gimmick/LightCircuit.h"
 #include "Component/Gimmick/TelevisionScreenRenderer.h"
 #include "Prefab/PrefabInstance.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
@@ -69,6 +71,8 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(GrandfatherClock)
     REGISTER_COMPONENT(Television)
+    REGISTER_COMPONENT(LightSwitch)
+    REGISTER_COMPONENT(LightCircuit)
     REGISTER_COMPONENT(TelevisionScreenRenderer)
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
