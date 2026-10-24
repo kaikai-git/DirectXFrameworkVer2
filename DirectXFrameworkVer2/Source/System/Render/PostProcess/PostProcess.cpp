@@ -1,5 +1,6 @@
 ﻿#include "PostProcess.h"
 #include "Renderer.h"
+#include "ScreenEffectState.h"
 #include "imgui.h"
 #include <fstream>
 #include <iostream>
@@ -190,6 +191,14 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	VHS::VHSSettings vhsSettings = mVHS.GetSetting();
 	vhsSettings.time = std::chrono::duration<float>(std::chrono::steady_clock::now() - mAnimationStartTime).count();
 	constantBuffer.vhs = vhsSettings;
+
+	// 視界ぼかしはプレイヤーの見え方を表す演出なので、ゲーム画面だけに適用してSceneViewの確認を妨げない。
+	// 画質設定の一括無効とは独立させ、ポストプロセスを切っていても演出の見え方は変えない。
+	if (applyEffects)
+	{
+		constantBuffer.visionBlur.strength = ScreenEffectState::GetVisionBlurStrength();
+		constantBuffer.visionBlur.maxRadiusPixels = ScreenEffectState::GetVisionBlurRadiusPixels();
+	}
 
 	//CPU側の値をGPU上の定数バッファへ転送
 	deviceContext->UpdateSubresource(

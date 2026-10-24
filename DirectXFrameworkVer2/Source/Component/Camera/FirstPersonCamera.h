@@ -18,6 +18,13 @@ public:
 	void DebugComponent() override;
 	float GetLookSpeed()const { return lookSpeed; }
 	void RequestDeathCamera();
+	/**
+	 * @brief 現在のカメラとプレイヤーの回転から、視点操作の基準になる上下・左右角を取り直す
+	 *
+	 * 演出などで外部からTransformを動かした後に操作を戻す場合に呼ぶ。
+	 * 呼ばずに有効化すると、次の更新で演出前の角度へ視点が戻ってしまう。
+	 */
+	void SyncLookAnglesFromTransform();
 private:
 	Transform* playerTransform = nullptr;
 	float yaw = 0.0f;

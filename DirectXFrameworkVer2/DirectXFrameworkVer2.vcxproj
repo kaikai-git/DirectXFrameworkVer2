@@ -153,6 +153,7 @@
   <ItemGroup>
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
+    <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp" />
     <ClCompile Include="Source\GameObject\GameObjectReference.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp" />
@@ -304,11 +305,13 @@
     <ClCompile Include="Source\Scene\TitleScene.cpp" />
     <ClCompile Include="Source\Component\UI\UIText.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\VHS.cpp" />
+    <ClCompile Include="Source\System\Render\PostProcess\ScreenEffectState.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />
+    <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h" />
     <ClInclude Include="Source\Component\GameFlow\GameManager.h" />
     <ClInclude Include="Source\GameObject\GameObjectReference.h" />
     <ClInclude Include="Source\Component\GameFlow\GameOverManager.h" />
@@ -487,6 +490,7 @@
     <ClInclude Include="Source\Scene\TitleScene.h" />
     <ClInclude Include="Source\Component\UI\UIText.h" />
     <ClInclude Include="Source\System\Render\PostProcess\VHS.h" />
+    <ClInclude Include="Source\System\Render\PostProcess\ScreenEffectState.h" />
     <ClInclude Include="Source\System\Render\PostProcess\Vignette.h" />
   </ItemGroup>
   <ItemGroup>
@@ -503,6 +507,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\PostProcess\PostProcessVertexShader.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
@@ -615,6 +620,11 @@
       <FileType>Document</FileType>
     </FxCompile>
     <FxCompile Include="Shader\PostProcess\VHS.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcess\VisionBlur.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <FileType>Document</FileType>

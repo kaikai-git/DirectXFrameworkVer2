@@ -52,9 +52,17 @@ void FirstPersonCamera::StartRuntime()
 		playerTransform = mTransform->GetParent();
 	}
 
+	SyncLookAnglesFromTransform();
+}
+
+void FirstPersonCamera::SyncLookAnglesFromTransform()
+{
+	if (!mTransform) return;
+
 	//カメラの上下角度を取得
 	const Vector3 cameraEuler = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
-	pitch = cameraEuler.x;
+	// 保存値や演出の角度が上下限を超えていても、操作は許可された範囲内の角度から再開する。
+	pitch = std::clamp(cameraEuler.x, minPitch, maxPitch);
 
 	//プレイヤーの左右角度を取得
 	const Quaternion yawSource = playerTransform ? playerTransform->GetLocalRotation() : mTransform->GetLocalRotation();

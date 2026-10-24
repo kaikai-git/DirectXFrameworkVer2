@@ -25,6 +25,18 @@ struct PostProcessVertex
 };
 
 /**
+ * @brief 演出から渡される視界ぼかしをPixelShaderへ渡す設定
+ *
+ * 保存対象のポストプロセス設定とは別に、ScreenEffectStateの値を毎フレーム詰め直す。
+ */
+struct alignas(16) VisionBlurSettings
+{
+	float strength = 0.0f;			// 0で無効、1で最大のぼかし
+	float maxRadiusPixels = 0.0f;	// 強さ1のときに画面端で周囲を参照する半径（1080p換算のピクセル）
+	float padding[2]{};				// HLSLの定数バッファと同じ16バイト単位にそろえる
+};
+
+/**
  * @brief ポストプロセスの設定をPixelShaderへ渡す定数バッファ
  */
 struct alignas(16) PostProcessConstantBuffer
@@ -35,16 +47,19 @@ struct alignas(16) PostProcessConstantBuffer
 	ColorGrading::ColorGradingSettings colorGradingSetting;
 	Vignette::VignetteSettings vignette;
 	VHS::VHSSettings vhs;
+	VisionBlurSettings visionBlur;
 };
 
-static_assert(sizeof(PostProcessConstantBuffer) == 112);
+static_assert(sizeof(PostProcessConstantBuffer) == 128);
 static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
 static_assert(alignof(PostProcessConstantBuffer) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, vignette) == 48);
 static_assert(offsetof(PostProcessConstantBuffer, vhs) == 80);
+static_assert(offsetof(PostProcessConstantBuffer, visionBlur) == 112);
 static_assert(sizeof(VHS::VHSSettings) == 32);
 static_assert(alignof(VHS::VHSSettings) == 16);
+static_assert(sizeof(VisionBlurSettings) == 16);
 
 
 /**

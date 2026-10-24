@@ -592,6 +592,9 @@
     <ClCompile Include="Source\System\Render\PostProcess\VHS.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Render\PostProcess\ScreenEffectState.cpp">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp">
       <Filter>Component</Filter>
     </ClCompile>
@@ -626,6 +629,9 @@
       <Filter>System\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp">
@@ -1132,6 +1138,9 @@
     <ClInclude Include="Source\System\Render\PostProcess\VHS.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Render\PostProcess\ScreenEffectState.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h">
       <Filter>Component</Filter>
     </ClInclude>
@@ -1170,6 +1179,9 @@
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameManager.h">
@@ -1232,6 +1244,9 @@
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
     <FxCompile Include="Shader\PostProcess\VHS.hlsli">
+      <Filter>Shader\PostProcess</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\PostProcess\VisionBlur.hlsli">
       <Filter>Shader\PostProcess</Filter>
     </FxCompile>
   </ItemGroup>

@@ -46,6 +46,7 @@ public :
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);	
 	void ApplyHeight();
+	float GetStandingHeight() const { return standingHeight; }	//立ち姿勢のカメラの高さ
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み

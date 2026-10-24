@@ -4466,6 +4466,99 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "f1b887dd-d1ed1bc8-a4191764-14007188"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BlackoutFadeDuration": 1.600000023841858,
+                    "BlackoutHoldDuration": 0.6000000238418579,
+                    "BlackoutObject": "wakeup-blackout-0001",
+                    "BreathingAngle": 1.5,
+                    "CameraObject": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "Enable": true,
+                    "FocusPulseDepth": 0.3499999940395355,
+                    "FocusPulseFrequency": 0.6000000238418579,
+                    "HudObject": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "LyingDuration": 2.5999999046325684,
+                    "LyingHeightRatio": 0.07999999821186066,
+                    "LyingPitch": -70.0,
+                    "LyingRoll": 25.0,
+                    "MaxBlurRadiusPixels": 14.0,
+                    "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "SitUpDuration": 1.600000023841858,
+                    "SittingHeightRatio": 0.44999998807907104,
+                    "SittingPitch": 12.0,
+                    "SittingRoll": 6.0,
+                    "StandUpDuration": 1.7999999523162842,
+                    "StandWobbleAngle": 3.0,
+                    "Type": "WakeUpCutscene"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WakeUpCutscene",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "wakeup-cutscene-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 7680.0,
+                        "y": 4320.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WakeUpBlackout",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "wakeup-blackout-0001"
         }
     ]
 }
