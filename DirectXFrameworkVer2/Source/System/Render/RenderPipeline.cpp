@@ -31,8 +31,10 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 	}
 
 	// 各Windowが同じLight情報とShadowMapを使うよう、共通データはフレームにつき一度構築する。
-	ShadowLightConstants shadowLight{};
-	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
+	ShadowFrameData shadowLight{};
+	ShadowRenderer* shadows = Renderer::GetShadowRenderer();
+	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight,
+		shadows ? shadows->GetSpotLimit() : 0, shadows ? shadows->GetPointLimit() : 0);
 	ExecuteShadowPass(scene, shadowLight);
 
 	for (WindowManager* window : windows)
@@ -54,24 +56,43 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 	Debugger::GetInstance().RecordDrawTime(drawTimeMs);
 }
 
-/** @brief フレーム共有のShadowMapを一度だけ生成する */
+/**
+ * @brief 全ウィンドウで共有する影をスポット一面・ポイント六面ずつ生成する
+ * @param scene 描画対象。存在しない場合は前フレームの影を無効化する
+ * @param shadowLight 今フレームの影Pass情報
+ */
 void RenderPipeline::ExecuteShadowPass(
 	Scene* scene,
-	const ShadowLightConstants& shadowLight)
+	const ShadowFrameData& shadowLight)
 {
-	if (!scene)
-	{
-		return;
-	}
-
 	ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer();
-	if (!shadowRenderer || !shadowRenderer->Begin(shadowLight))
+	if (!shadowRenderer)
 	{
 		return;
 	}
-
-	scene->DrawShadow(*shadowRenderer);
-	shadowRenderer->End();
+	// Sceneが無い場合も定数を更新し、以前の影が次のSceneに残らないようにする。
+	shadowRenderer->BeginFrame(scene ? shadowLight : ShadowFrameData{});
+	if (!scene) return;
+	for (int i = 0; i < shadowLight.spotCount; ++i)
+	{
+		if (shadowRenderer->BeginSpotPass(i, shadowLight.spots[i]))
+		{
+			scene->DrawShadow(*shadowRenderer);
+			shadowRenderer->EndPass();
+		}
+	}
+	// ポイントは全方向の遮蔽物が必要なので、各ライトの六面をそれぞれの視錐台で描画する。
+	for (int i = 0; i < shadowLight.pointCount; ++i)
+	{
+		for (int face = 0; face < POINT_SHADOW_FACES; ++face)
+		{
+			if (shadowRenderer->BeginPointFacePass(i, face, shadowLight.points[i].faces[face]))
+			{
+				scene->DrawShadow(*shadowRenderer);
+				shadowRenderer->EndPass();
+			}
+		}
+	}
 }
 
 /** @brief 一つのWindowに対して全描画Passを決められた順序で実行する */

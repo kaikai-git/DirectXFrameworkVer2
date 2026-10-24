@@ -1,175 +1,166 @@
 ﻿#include "ShadowRenderer.h"
-
 #include "Renderer.h"
 #include "Shader.h"
 #include "Mesh.h"
-
 #include <imgui.h>
-
 #include <iterator>
 #include <utility>
 #include <vector>
 
 /**
- * @brief Shadow Passに必要なGPUリソースを作成し、ShadowRendererを利用可能にする
- * @return 初期化に成功した場合はS_OK、それ以外は失敗したHRESULT
+ * @brief 共通GPU状態とスポット・ポイントの影配列を作成する
+ * @return 初期化結果
  */
 HRESULT ShadowRenderer::Initialize()
 {
 	mIsInitialized = false;
-
-	// 再初期化時に古いビューやステートをGetAddressOfへ渡さないよう、
-	// 以前のGPUリソースを先に破棄して作成単位をそろえる。
+	mFrameEnabled = false;
+	mPassActive = false;
+	// 再初期化時に古いビューやステートをGetAddressOfへ渡さないよう、以前のGPUリソースを先に破棄する。
 	ReleaseShadowMapResources();
 	mShadowVertexShader.Reset();
 	mShadowInputLayout.Reset();
 	mShadowObjectBuffer.Reset();
 	mShadowLightBuffer.Reset();
+	mShadowSceneBuffer.Reset();
 	mShadowRasterizerState.Reset();
 	mShadowDepthStencilState.Reset();
 	mShadowBlendState.Reset();
 	mShadowSampler.Reset();
-
-	//Shadow描画に共通して必要なGPU状態を作成
 	HRESULT hr = CreatePipelineResources();
+	if (FAILED(hr)) return hr;
+	hr = CreateShadowMapResources(mSpotResolution, false);
+	if (FAILED(hr)) return hr;
+	hr = CreateShadowMapResources(mPointResolution, true);
 	if (FAILED(hr))
 	{
 		ReleaseShadowMapResources();
 		return hr;
 	}
-
-	// Pipeline Resource作成後にShadowMapを作ることで、途中で失敗した場合も
-	// 不完全なShadowRendererを利用可能状態として公開しない。
-	hr = CreateShadowMapResources(mResolution);
-	if (FAILED(hr))
-	{
-		return hr;
-	}
-
+	// 共通状態と両種類の影配列がすべて揃ってから、利用可能状態として公開する。
 	mIsInitialized = true;
 	return S_OK;
 }
 
-
 /**
- * @brief ShadowMapを指定解像度で再生成する
- * @param resolution ShadowMapの幅と高さに使用する解像度
- * @return 解像度が対応していて、再生成に成功した場合はtrue
+ * @brief 解像度変更を次フレームへ予約し、ウィンドウ間で共有する影の内容を維持する
+ * @param resolution 一辺の解像度
+ * @param point ポイント影の場合true
+ * @return 対応する解像度の場合true
  */
-bool ShadowRenderer::SetResolution(std::uint32_t resolution)
+bool ShadowRenderer::SetResolution(std::uint32_t resolution, bool point)
 {
-	if (!IsSupportedResolution(resolution))
-	{
-		return false;
-	}
-
-	if (!mIsInitialized)
-	{
-		mResolution = resolution;
-		return true;
-	}
-
-	if (mResolution == resolution)
-	{
-		return true;
-	}
-	// Shadow Pass中はDSVが描画先として使われているため、実行中のResource差し替えを拒否する。
-	if (mPassActive)
-	{
-		return false;
-	}
-
-	// 前のScene PassがShadowMapをSRVとして参照している可能性があるため、
-	// 再生成前にSRVを解除してDSVとの同時Bindを避ける。
-	ID3D11ShaderResourceView* nullResources[] = { nullptr };
-	Renderer::GetDeviceContext()->PSSetShaderResources(
-		ShadowBinding::ShadowMapTextureSlot,
-		1,
-		nullResources);
-
-	if (FAILED(CreateShadowMapResources(resolution)))
-	{
-		// 再生成に失敗した場合は旧Resourceを維持し、Scene Passからも引き続き参照できるように戻す。
-		BindSceneResources();
-		return false;
-	}
-
-	mResolution = resolution;
-	if (ID3D11DeviceContext* context = Renderer::GetDeviceContext())
-	{
-		// 再生成直後の未定義深度が1フレームだけ誤った影として見えないよう、未遮蔽値の１でくりあする
-		context->ClearDepthStencilView(
-			mShadowMapDSV.Get(),
-			D3D11_CLEAR_DEPTH,
-			1.0f,
-			0);
-	}
+	if (!IsSupportedResolution(resolution)) return false;
+	(point ? mPointResolution : mSpotResolution) = resolution;
 	return true;
 }
 
-bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
+/**
+ * @brief 影配列の設定を反映し、影が無いフレームもGPU定数と統計を更新する
+ * @param frame 今フレームの影と描画ライト数
+ */
+void ShadowRenderer::BeginFrame(const ShadowFrameData& frame)
 {
-	if (!mIsInitialized || mPassActive || !mShadowLightBuffer)
-	{
-		return false;
-	}
-
+	mPassCount = mDrawCount = mCulledDrawCount = 0;
+	mSpotCount = mPointCount = 0;
+	mRenderLightCount = frame.renderLightCount;
+	mOverflowLightCount = frame.overflowLightCount;
+	mFrameEnabled = false;
+	// 実行中のPassが参照するリソースと定数を、フレーム更新で差し替えない。
+	if (!mIsInitialized || mPassActive) return;
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
-	if (!context)
+	if (!context) return;
+
+	// 前フレームのScene Passによる参照を外し、配列の差し替えとDSV書き込みを安全にする。
+	ID3D11ShaderResourceView* nullResources[2] = { nullptr, nullptr };
+	context->PSSetShaderResources(ShadowBinding::ShadowMapTextureSlot, 2, nullResources);
+	if (mSpotResolution != mSpotMap.resolution || mPointResolution != mPointMap.resolution)
 	{
-		return false;
+		mResolutionFailed = false;
+		// 種類ごとに成功時だけ差し替え、失敗した種類は旧解像度で描画を継続する。
+		if (mSpotResolution != mSpotMap.resolution && FAILED(CreateShadowMapResources(mSpotResolution, false)))
+		{
+			mSpotResolution = mSpotMap.resolution;
+			mResolutionFailed = true;
+		}
+		if (mPointResolution != mPointMap.resolution && FAILED(CreateShadowMapResources(mPointResolution, true)))
+		{
+			mPointResolution = mPointMap.resolution;
+			mResolutionFailed = true;
+		}
 	}
 
-	// Shadow Passを実行しないフレームでもScene PassのPS b4が古いLight情報を参照しないよう、
-	// そのフレームの有効状態を先に更新する。行列のTransposeは通常のShader規約に合わせる。
-	// 同じLightVPをPass内の全Casterで使うため、Transposeしてb1へ一度だけ更新する。
-	ShadowLightConstants gpuLightConstants = lightConstants;
-	gpuLightConstants.lightViewProjection = lightConstants.lightViewProjection.Transpose();
-	gpuLightConstants.shadowStrength = mShadowStrength;
-	// ImGuiの無効化をScene Passにも反映できるよう、Passを省略する前にGPU用設定へ反映する。
-	if (!mShadowEnabled)
-	{
-		gpuLightConstants.shadowEnabled = 0;
-		gpuLightConstants.shadowLightIndex = -1;
-	}
-	context->UpdateSubresource(
-		mShadowLightBuffer.Get(),
-		0,
-		nullptr,
-		&gpuLightConstants,
-		0,
-		0);
+	ShadowSceneConstants constants{};
+	// CPUの行ベクトル行列を、既存HLSLの列優先格納規約へ転置して送る。
+	for (int i = 0; i < frame.spotCount; ++i)
+		constants.spotViewProjection[i] = frame.spots[i].lightViewProjection.Transpose();
+	for (int i = 0; i < frame.pointCount; ++i)
+		constants.pointDepthParams[i] = frame.points[i].depthParams;
+	mFrameEnabled = mShadowEnabled && (frame.spotCount > 0 || frame.pointCount > 0);
+	constants.shadowStrength = mShadowStrength;
+	constants.shadowEnabled = mFrameEnabled ? 1 : 0;
+	// 無効時も更新し、前フレームのライトや影を参照し続けることを防ぐ。
+	context->UpdateSubresource(mShadowSceneBuffer.Get(), 0, nullptr, &constants, 0, 0);
+}
 
-	if (!mShadowMapDSV ||
-		!mShadowVertexShader ||
-		!mShadowInputLayout ||
-		!mShadowObjectBuffer ||
-		!mShadowRasterizerState ||
-		!mShadowDepthStencilState ||
-		!mShadowBlendState ||
-		gpuLightConstants.shadowEnabled == 0 ||
-		gpuLightConstants.shadowLightIndex < 0)
-	{
-		return false;
-	}
+/**
+ * @brief スポット配列の一枚を描画先にする
+ * @param slice 影番号
+ * @param pass 描画とカリングの情報
+ * @return 開始結果
+ */
+bool ShadowRenderer::BeginSpotPass(int slice, const ShadowPassData& pass)
+{
+	if (slice < 0 || slice >= MAX_SPOT_SHADOWS || !mIsInitialized) return false;
+	if (!BeginPass(mSpotMap.dsv[slice].Get(), mSpotMap.resolution, pass)) return false;
+	++mSpotCount;
+	return true;
+}
 
-	// Scene PassでShadowMapをSRV参照したままだと同じTextureをDSVにできないため、
-	// 書き込み前にPSの該当Slotから解除する。
-	ID3D11ShaderResourceView* nullResources[] = { nullptr };
-	context->PSSetShaderResources(
-		ShadowBinding::ShadowMapTextureSlot,
-		1,
-		nullResources);
+/**
+ * @brief キューブ番号と面番号を配列スライスへ対応させる
+ * @param cube 影番号
+ * @param face 面番号
+ * @param pass 描画とカリングの情報
+ * @return 開始結果
+ */
+bool ShadowRenderer::BeginPointFacePass(int cube, int face, const ShadowPassData& pass)
+{
+	if (cube < 0 || cube >= MAX_POINT_SHADOWS || face < 0 || face >= POINT_SHADOW_FACES || !mIsInitialized) return false;
+	// キューブごとに連続する六面を確保し、SRVのキューブ番号とDSVのスライスを対応させる。
+	if (!BeginPass(mPointMap.dsv[cube * POINT_SHADOW_FACES + face].Get(), mPointMap.resolution, pass)) return false;
+	if (face == 0) ++mPointCount;
+	return true;
+}
 
+/**
+ * @brief 深度出力先・視錐台・GPU状態を各影Passへ明示的に設定する
+ * @param dsv このPassだけが書き込む深度ビュー
+ * @param resolution 一辺の解像度
+ * @param pass 描画とカリングの情報
+ * @return 必要な状態が揃い、開始した場合true
+ */
+bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolution, const ShadowPassData& pass)
+{
+	if (!mIsInitialized || !mFrameEnabled || mPassActive || !dsv) return false;
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
+	if (!context) return false;
+	// Scene Passでの読み取りと同じ配列への書き込みが同時に発生しないよう解除する。
+	ID3D11ShaderResourceView* nullResources[2] = { nullptr, nullptr };
+	context->PSSetShaderResources(ShadowBinding::ShadowMapTextureSlot, 2, nullResources);
+	// 同じLightVPをPass内の全Casterで共有し、転置はPassごとに一度だけ行う。
+	const auto lightVP = pass.lightViewProjection.Transpose();
+	context->UpdateSubresource(mShadowLightBuffer.Get(), 0, nullptr, &lightVP, 0, 0);
+	mPassFrustum = pass.worldFrustum;
 	// 色出力を使わずShadowMapだけへ深度を記録する。
 	context->OMSetRenderTargets(
 		0,
 		nullptr,
-		mShadowMapDSV.Get());
+		dsv);
 
 	D3D11_VIEWPORT viewport{};
-	viewport.Width = static_cast<float>(mResolution);
-	viewport.Height = static_cast<float>(mResolution);
+	viewport.Width = static_cast<float>(resolution);
+	viewport.Height = static_cast<float>(resolution);
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0.0f;
@@ -179,7 +170,7 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 	// 前フレームの深度を残すと、その深度が今フレームの遮蔽判定へ混ざるため、
 	// Shadow Passごとに全画素を未遮蔽の深度へ戻す。
 	context->ClearDepthStencilView(
-		mShadowMapDSV.Get(),
+		dsv,
 		D3D11_CLEAR_DEPTH,
 		1.0f,
 		0);
@@ -214,9 +205,9 @@ bool ShadowRenderer::Begin(const ShadowLightConstants& lightConstants)
 		&shadowLightBuffer);
 
 	mPassActive = true;
+	++mPassCount;
 	return true;
 }
-
 
 /**
  * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
@@ -267,7 +258,8 @@ void ShadowRenderer::DrawMesh(
 	//GPUに描画命令
 	for (const SUBSET& subset : subsets)
 	{
-		//ShadowMapへポリゴンをかく
+		// 各サブセットのDrawIndexedを数え、カリング前後を同じ単位で比較する。
+		++mDrawCount;
 		context->DrawIndexed
 		(
 			subset.indexNum,
@@ -277,97 +269,73 @@ void ShadowRenderer::DrawMesh(
 	}
 }
 
-/**
- * @brief Shadow Passの実行状態を終了する
- */
-void ShadowRenderer::End()
+/** @brief 深度出力先を外し、同じ配列を後続のScene Passで参照可能にする */
+void ShadowRenderer::EndPass()
 {
+	if (mPassActive)
+		Renderer::GetDeviceContext()->OMSetRenderTargets(0, nullptr, nullptr);
 	mPassActive = false;
 }
 
 /**
- * @brief 通常Scene Passから参照するShadow用リソースをixelShaderへ渡す
+ * @brief 影の視錐台外にある境界だけを除外する
+ * @param worldBounds ワールドAABB
+ * @return 交差する場合true
  */
+bool ShadowRenderer::IsVisibleInPass(const DirectX::BoundingBox& worldBounds) const
+{
+	// 視錐台と境界が接する物体も描画し、面の境界で影が欠落しないようにする。
+	return !mPassActive || mPassFrustum.Intersects(worldBounds);
+}
+
+/** @brief スポット・ポイントの影配列と比較Sampler、Scene用定数を再設定する */
 void ShadowRenderer::BindSceneResources()
 {
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
-	if (!context)
-	{
-		return;
-	}
-
-	ID3D11ShaderResourceView* shadowMap = mShadowMapSRV.Get();
-	context->PSSetShaderResources(
-		ShadowBinding::ShadowMapTextureSlot,
-		1,
-		&shadowMap);
-
-	ID3D11SamplerState* shadowSampler = mShadowSampler.Get();
-	context->PSSetSamplers(
-		ShadowBinding::ShadowSamplerSlot,
-		1,
-		&shadowSampler);
-
-	ID3D11Buffer* shadowLightBuffer = mShadowLightBuffer.Get();
-	context->PSSetConstantBuffers(
-		ShadowBinding::SceneLightConstantBufferSlot,
-		1,
-		&shadowLightBuffer);
+	if (!context) return;
+	ID3D11ShaderResourceView* maps[2] = { mSpotMap.srv.Get(), mPointMap.srv.Get() };
+	context->PSSetShaderResources(ShadowBinding::ShadowMapTextureSlot, 2, maps);
+	ID3D11SamplerState* sampler = mShadowSampler.Get();
+	context->PSSetSamplers(ShadowBinding::ShadowSamplerSlot, 1, &sampler);
+	ID3D11Buffer* buffer = mShadowSceneBuffer.Get();
+	context->PSSetConstantBuffers(ShadowBinding::SceneLightConstantBufferSlot, 1, &buffer);
 }
 
-
-/**
- * @brief Shadow Passの動作設定を操作するデバッグウィンドウを描画する
- *
- * 解像度変更時は新しいShadowMapをすぐScene Passへ結び直し、同じフレームで未設定のViewを参照しないようにする。
- */
+/** @brief 次フレーム用設定と、現在のフレームで実行した描画統計を表示する */
 void ShadowRenderer::DebugWindow()
 {
-	ImGui::SetNextWindowSize(ImVec2(320.0f, 180.0f), ImGuiCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(420.0f, 360.0f), ImGuiCond_Once);
 	if (!ImGui::Begin("Shadow Settings"))
 	{
 		ImGui::End();
 		return;
 	}
-
 	ImGui::Checkbox("Enable Shadows", &mShadowEnabled);
 	ImGui::SliderFloat("Shadow Strength", &mShadowStrength, 0.0f, 1.0f);
-
-	static constexpr std::uint32_t resolutions[] = { 256, 512, 1024, 2048 };
-	static constexpr const char* resolutionLabels[] = {
-		"256 x 256",
-		"512 x 512",
-		"1024 x 1024",
-		"2048 x 2048"
-	};
-	int selectedResolution = 0;
-	for (int i = 0; i < static_cast<int>(std::size(resolutions)); ++i)
+	ImGui::SliderInt("Spot Shadow Limit", &mSpotLimit, 0, MAX_SPOT_SHADOWS);
+	ImGui::SliderInt("Point Shadow Limit", &mPointLimit, 0, MAX_POINT_SHADOWS);
+	const std::uint32_t resolutions[] = {256, 512, 1024, 2048};
+	const char* labels[] = {"256 x 256", "512 x 512", "1024 x 1024", "2048 x 2048"};
+	for (int kind = 0; kind < 2; ++kind)
 	{
-		if (resolutions[i] == mResolution)
-		{
-			selectedResolution = i;
-			break;
-		}
+		const auto resolution = kind == 0 ? mSpotResolution : mPointResolution;
+		int selected = 0;
+		for (int i = 0; i < static_cast<int>(std::size(resolutions)); ++i)
+			if (resolution == resolutions[i]) selected = i;
+		if (ImGui::Combo(kind == 0 ? "Spot Resolution" : "Point Resolution", &selected, labels, static_cast<int>(std::size(labels))))
+			SetResolution(resolutions[selected], kind == 1);
 	}
-
-	if (ImGui::Combo(
-		"Shadow Map Resolution",
-		&selectedResolution,
-		resolutionLabels,
-		static_cast<int>(std::size(resolutionLabels))))
-	{
-		if (SetResolution(resolutions[selectedResolution]))
-		{
-			BindSceneResources();
-		}
-	}
-
-	ImGui::Text("Current: %u x %u", mResolution, mResolution);
-
-	//ImGui::Image(GetShadowMapSRV(),ImVec2(256, 256));
+	ImGui::Text("Shadow lights: Spot %d / Point %d", mSpotCount, mPointCount);
+	ImGui::Text("Render lights: %d / 32, overflow: %d", mRenderLightCount, mOverflowLightCount);
+	ImGui::Text("Shadow passes: %u", mPassCount);
+	ImGui::Text("Draws before / after culling: %u / %u", mDrawCount + mCulledDrawCount, mDrawCount);
+	// R32の全スライス分をMiBへ換算し、解像度によるメモリ増加を確認できるようにする。
+	const double memoryMiB = (static_cast<double>(mSpotMap.resolution) * mSpotMap.resolution * MAX_SPOT_SHADOWS +
+		static_cast<double>(mPointMap.resolution) * mPointMap.resolution * MAX_POINT_SHADOWS * POINT_SHADOW_FACES) * 4.0 / (1024.0 * 1024.0);
+	ImGui::Text("Shadow textures: %.1f MiB", memoryMiB);
+	if (mResolutionFailed) ImGui::TextWrapped("Resolution allocation failed; previous resolution retained.");
 	ImGui::End();
 }
-
 
 /**
  * @brief Shadow Passで共有するShader、ConstantBuffer、描画Stateを作成する
@@ -405,11 +373,18 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 		return hr;
 	}
 
-	bufferDesc.ByteWidth = sizeof(ShadowLightConstants);
+	bufferDesc.ByteWidth = sizeof(DirectX::SimpleMath::Matrix);
 	hr = Renderer::GetDevice()->CreateBuffer(
 		&bufferDesc,
 		nullptr,
 		mShadowLightBuffer.GetAddressOf());
+	if (FAILED(hr))
+	{
+		return hr;
+	}
+
+	bufferDesc.ByteWidth = sizeof(ShadowSceneConstants);
+	hr = Renderer::GetDevice()->CreateBuffer(&bufferDesc, nullptr, mShadowSceneBuffer.GetAddressOf());
 	if (FAILED(hr))
 	{
 		return hr;
@@ -482,102 +457,76 @@ HRESULT ShadowRenderer::CreatePipelineResources()
 }
 
 /**
- * @brief ShadowMapの深度TextureとDSV、SRVを指定解像度で作成する
- * @param resolution ShadowMapの幅と高さに使用する解像度
- * @return GPUリソースの作成に成功した場合はS_OK、それ以外は失敗したHRESULT
+ * @brief 種類別の深度配列と面ごとのDSVを作成し、全ビュー成功後に差し替える
+ * @param resolution 一辺の解像度
+ * @param point キューブ配列を作る場合true
+ * @return GPUリソースの作成結果
  */
-HRESULT ShadowRenderer::CreateShadowMapResources(std::uint32_t resolution)
+HRESULT ShadowRenderer::CreateShadowMapResources(std::uint32_t resolution, bool point)
 {
-	//解像度が対応しているか調べる
-	if (!IsSupportedResolution(resolution))
-	{
-		return E_INVALIDARG;
-	}
-
+	if (!IsSupportedResolution(resolution)) return E_INVALIDARG;
+	ShadowMapResources resources;
+	resources.resolution = resolution;
 	D3D11_TEXTURE2D_DESC textureDesc{};
-	textureDesc.Width = resolution;
-	textureDesc.Height = resolution;
+	textureDesc.Width = textureDesc.Height = resolution;
 	textureDesc.MipLevels = 1;
-	textureDesc.ArraySize = 1;
-	// DSVとSRVで同じ深度データを共有するため、テクスチャ本体はTypelessにする。
+	textureDesc.ArraySize = point ? MAX_POINT_SHADOWS * POINT_SHADOW_FACES : MAX_SPOT_SHADOWS;
+	// 同じ深度をDSVではD32、SRVではR32として共有するため、本体はTypelessにする。
 	textureDesc.Format = DXGI_FORMAT_R32_TYPELESS;
 	textureDesc.SampleDesc.Count = 1;
 	textureDesc.Usage = D3D11_USAGE_DEFAULT;
-	textureDesc.BindFlags =
-		D3D11_BIND_DEPTH_STENCIL |
-		D3D11_BIND_SHADER_RESOURCE;
+	textureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
+	textureDesc.MiscFlags = point ? D3D11_RESOURCE_MISC_TEXTURECUBE : 0;
+	HRESULT hr = Renderer::GetDevice()->CreateTexture2D(&textureDesc, nullptr, resources.texture.GetAddressOf());
+	if (FAILED(hr)) return hr;
 
-	ComPtr<ID3D11Texture2D> shadowMap;
-	HRESULT hr = Renderer::GetDevice()->CreateTexture2D(
-		&textureDesc,
-		nullptr,
-		shadowMap.GetAddressOf());
-	if (FAILED(hr))
+	resources.dsv.resize(textureDesc.ArraySize);
+	// 各Passが自分の面だけをクリア・描画し、他ライトの深度を上書きしないよう一面ずつビューを作る。
+	for (UINT slice = 0; slice < textureDesc.ArraySize; ++slice)
 	{
-		return hr;
-	}
-
-	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
-	dsvDesc.Format = DXGI_FORMAT_D32_FLOAT;
-	dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-
-	ComPtr<ID3D11DepthStencilView> shadowMapDSV;
-	hr = Renderer::GetDevice()->CreateDepthStencilView(
-		shadowMap.Get(),
-		&dsvDesc,
-		shadowMapDSV.GetAddressOf());
-	if (FAILED(hr))
-	{
-		return hr;
+		D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+		dsvDesc.Format = DXGI_FORMAT_D32_FLOAT;
+		dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2DARRAY;
+		dsvDesc.Texture2DArray.FirstArraySlice = slice;
+		dsvDesc.Texture2DArray.ArraySize = 1;
+		hr = Renderer::GetDevice()->CreateDepthStencilView(resources.texture.Get(), &dsvDesc, resources.dsv[slice].GetAddressOf());
+		if (FAILED(hr)) return hr;
 	}
 
 	D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 	srvDesc.Format = DXGI_FORMAT_R32_FLOAT;
-	srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
-	srvDesc.Texture2D.MipLevels = 1;
-
-	ComPtr<ID3D11ShaderResourceView> shadowMapSRV;
-	hr = Renderer::GetDevice()->CreateShaderResourceView(
-		shadowMap.Get(),
-		&srvDesc,
-		shadowMapSRV.GetAddressOf());
-	if (FAILED(hr))
+	if (point)
 	{
-		return hr;
+		srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURECUBEARRAY;
+		srvDesc.TextureCubeArray.MipLevels = 1;
+		srvDesc.TextureCubeArray.NumCubes = MAX_POINT_SHADOWS;
 	}
-
-	// すべてのView作成が成功した後に差し替え、失敗時は既存ShadowMapを維持する。
-	mShadowMap = std::move(shadowMap);
-	mShadowMapDSV = std::move(shadowMapDSV);
-	mShadowMapSRV = std::move(shadowMapSRV);
+	else
+	{
+		srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2DARRAY;
+		srvDesc.Texture2DArray.MipLevels = 1;
+		srvDesc.Texture2DArray.ArraySize = MAX_SPOT_SHADOWS;
+	}
+	hr = Renderer::GetDevice()->CreateShaderResourceView(resources.texture.Get(), &srvDesc, resources.srv.GetAddressOf());
+	if (FAILED(hr)) return hr;
+	// 作成失敗時は旧配列を維持する。新配列は使用する面を各Passの冒頭でクリアする。
+	(point ? mPointMap : mSpotMap) = std::move(resources);
 	return S_OK;
 }
 
-/**
- * @brief ShadowMap本体と深度・Shader Resource Viewを解放する
- */
+/** @brief 配列が持つ全ビューとテクスチャを解放する */
 void ShadowRenderer::ReleaseShadowMapResources()
 {
-	mShadowMapSRV.Reset();
-	mShadowMapDSV.Reset();
-	mShadowMap.Reset();
+	mSpotMap = ShadowMapResources{};
+	mPointMap = ShadowMapResources{};
 }
 
 /**
- * @brief ShadowMapで使用できる解像度か判定する
- * @param resolution 判定対象の解像度
- * @return 256、512、1024、2048のいずれかであればtrue
+ * @brief 対応解像度を判定する
+ * @param resolution 一辺の解像度
+ * @return 対応していればtrue
  */
 bool ShadowRenderer::IsSupportedResolution(std::uint32_t resolution)
 {
-	switch (resolution)
-	{
-	case 256:
-	case 512:
-	case 1024:
-	case 2048:
-		return true;
-	default:
-		return false;
-	}
+	return resolution == 256 || resolution == 512 || resolution == 1024 || resolution == 2048;
 }

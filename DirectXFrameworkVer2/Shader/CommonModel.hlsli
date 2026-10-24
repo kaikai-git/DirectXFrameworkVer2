@@ -19,7 +19,7 @@ cbuffer ProjectionBuffer : register(b2)
 }
 
 
-#define MAX_RENDER_LIGHTS 4
+#define MAX_RENDER_LIGHTS 32
 
 struct LightData
 {
@@ -34,7 +34,8 @@ struct LightData
 
     float innerConeCos;
     float outerConeCos;
-    float2 padding;
+    int shadowIndex;
+    float padding;
 };
 
 cbuffer LightBuffer : register(b3)

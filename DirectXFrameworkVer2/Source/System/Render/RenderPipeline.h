@@ -6,7 +6,7 @@ class Scene;
 class WindowManager;
 class Renderer;
 struct LightConstantBuffer;
-struct ShadowLightConstants;
+struct ShadowFrameData;
 enum class DebugView;
 
 /**
@@ -30,7 +30,7 @@ private:
 	 * @param scene 描画対象のシーン
 	 * @param shadowLight LightManagerが選択した影用ライト情報
 	 */
-	void ExecuteShadowPass(Scene* scene, const ShadowLightConstants& shadowLight);
+	void ExecuteShadowPass(Scene* scene, const ShadowFrameData& shadowLight);
 
 	/**
 	 * @brief 一つのWindowに対して全描画Passを決められた順序で実行する

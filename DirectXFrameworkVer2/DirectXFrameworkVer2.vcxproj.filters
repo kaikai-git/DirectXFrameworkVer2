@@ -1250,4 +1250,13 @@
       <Filter>Shader</Filter>
     </ResourceCompile>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\tests\ShadowLightSelectionTests.cpp" />
+    <None Include="..\tests\RunShadowLightSelectionTests.ps1" />
+    <None Include="..\tests\ShadowRenderingTests.cpp" />
+    <None Include="..\tests\RunShadowRenderingTests.ps1" />
+    <None Include="..\tests\ShadowSamplingTest.hlsl" />
+    <None Include="..\tests\ShadowValidation.md" />
+    <None Include="Docs\MultipleLightsShadow_解説資料.md" />
+  </ItemGroup>
 </Project>

@@ -49,11 +49,14 @@ public:
 
 	void DebugWindow();
 	/**
-	 * @brief 有効なライト一覧とShadow対象Spot Lightの情報を同じフレーム状態から構築する
-	 * @param shadowLight Shadow用Light情報の出力先。不要な場合はnullptr
+	 * @brief 登録順で最大32灯を収集し、描画用コピーに種類別の影を割り当てる
+	 * @param shadowFrame 影と描画数の出力先。不要な場合はnullptr
+	 * @param spotLimit スポット影の上限。0から10へ制限する
+	 * @param pointLimit ポイント影の上限。0から10へ制限する
 	 * @return GPUへ送るライト定数バッファ
 	 */
-	LightConstantBuffer BuildLightBuffer(ShadowLightConstants* shadowLight = nullptr) const;
+	LightConstantBuffer BuildLightBuffer(ShadowFrameData* shadowFrame = nullptr,
+		int spotLimit = MAX_SPOT_SHADOWS, int pointLimit = MAX_POINT_SHADOWS) const;
 	void LoadLightSetting();
 	void SaveLightSetting() const;
 

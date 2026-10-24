@@ -17,9 +17,6 @@ namespace
 	// ライト位置からこの距離より手前にあるものはShadowMapへ描画しない。
 	constexpr float ShadowNearPlane = 0.1f;
 
-	// ShadowMap描画時に使用する最小のFar Plane距離。
-	// Far PlaneがNear Plane以下になってProjection Matrixが破綻するのを防ぐ。
-	constexpr float MinimumShadowRange = 0.2f;
 
 	// Spot LightのShadow用Projectionに使用する最小FOV。
 	// FOVが0度付近になってPerspective Projectionが不安定になるのを防ぐ。
@@ -44,90 +41,149 @@ LightManager::~LightManager()
 {
 }
 
-/**
- * @brief 登録された有効なLightComponentをGPU用ライト情報へ変換し、影用Spot Lightも選択する
- * @param shadowLight Shadow用Light情報の出力先。不要な場合はnullptr
- * @return GPUへ送るライト定数バッファ
- */
-LightConstantBuffer LightManager::BuildLightBuffer(ShadowLightConstants* shadowLight) const
+namespace
 {
-	//GPUへ送るデータ
-	LightConstantBuffer lightBuffer{};
-	if (shadowLight)
+	/**
+	 * @brief 有限の座標だけを影の行列計算へ渡す
+	 * @param value 検証するベクトル
+	 * @return 全成分が有限の場合true
+	 */
+	bool IsFiniteVector(const DirectX::SimpleMath::Vector3& value)
 	{
-		// 有効なSpot Lightが見つからない場合は、Shadow Passを実行しない状態で初期化する。
-		*shadowLight = ShadowLightConstants{};
+		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
 	}
 
-	//アンビエントのデータを格納
-	lightBuffer.ambientColor = mAmbientColor;
-	lightBuffer.ambientIntensity = mAmbientIntensity;
+	/**
+	 * @brief 描画行列とワールド空間のカリング用視錐台を同じ投影から作る
+	 * @param view ライト視点への変換
+	 * @param projection ライトの透視投影
+	 * @return 一つの影Passに必要なCPU情報
+	 */
+	ShadowPassData MakeShadowPass(const DirectX::SimpleMath::Matrix& view,
+		const DirectX::SimpleMath::Matrix& projection)
+	{
+		ShadowPassData pass{};
+		// 行ベクトル規約でワールドから視点、クリップ空間の順に変換する。
+		pass.lightViewProjection = view * projection;
+		DirectX::BoundingFrustum localFrustum;
+		DirectX::BoundingFrustum::CreateFromMatrix(localFrustum, projection);
+		// 射影由来の視錐台は視点空間なので、逆ViewでワールドAABBと比較できる座標へ戻す。
+		localFrustum.Transform(pass.worldFrustum, view.Invert());
+		return pass;
+	}
 
+	/**
+	 * @brief 描画対象だけに登録順で影を割り当て、ライト収集と影生成の方針を分離する
+	 * @param buffer 登録順に収集済みの描画用ライトコピー
+	 * @param frame 影Passの出力先
+	 * @param spotLimit スポット影の上限
+	 * @param pointLimit ポイント影の上限
+	 */
+	void AssignShadows(LightConstantBuffer& buffer, ShadowFrameData& frame, int spotLimit, int pointLimit)
+	{
+		using namespace DirectX::SimpleMath;
+		spotLimit = std::clamp(spotLimit, 0, MAX_SPOT_SHADOWS);
+		pointLimit = std::clamp(pointLimit, 0, MAX_POINT_SHADOWS);
+		// D3Dのキューブ面順に合わせ、上下の面では上方向を切り替えて視点の退化を防ぐ。
+		const Vector3 directions[POINT_SHADOW_FACES] = {
+			{1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1}};
+		const Vector3 ups[POINT_SHADOW_FACES] = {
+			{0,1,0}, {0,1,0}, {0,0,-1}, {0,0,1}, {0,1,0}, {0,1,0}};
+		for (int i = 0; i < buffer.lightCount; ++i)
+		{
+			LightData& data = buffer.lights[i];
+			data.shadowIndex = -1;
+			// 発光しないライトや退化する透視投影には影の枠を消費させない。
+			if (!IsFiniteVector(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
+				!std::isfinite(data.range) || data.range <= ShadowNearPlane)
+			{
+				continue;
+			}
+			if (data.type == LightType::SPOT_LIGHT && frame.spotCount < spotLimit)
+			{
+				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
+				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
+					!std::isfinite(data.direction.LengthSquared()) ||
+					data.direction.LengthSquared() <= ShadowDirectionEpsilonSquared)
+				{
+					continue;
+				}
+				Vector3 direction = data.direction;
+				// Dotを方向間の余弦として評価し、LookToの基準Upとの平行を判定する。
+				direction.Normalize();
+				Vector3 up = Vector3::UnitY;
+				// 平行なUpでは視点の横軸を作れないため、別の軸を基準にする。
+				if (std::abs(direction.Dot(up)) > 0.999f)
+				{
+					up = Vector3::UnitZ;
+				}
+				// outerConeCosは半角の余弦なので二倍してFOVにし、0度・180度付近の退化を避ける。
+				const float fov = std::clamp(2.0f * std::acos(std::clamp(data.outerConeCos, -1.0f, 1.0f)),
+					MinimumShadowFieldOfView, MaximumShadowFieldOfView);
+				const Matrix view = DirectX::XMMatrixLookToLH(data.position, direction, up);
+				const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(fov, 1.0f, ShadowNearPlane, data.range);
+				data.shadowIndex = frame.spotCount;
+				frame.spots[frame.spotCount++] = MakeShadowPass(view, projection);
+			}
+			else if (data.type == LightType::POINT_LIGHT && frame.pointCount < pointLimit)
+			{
+				data.shadowIndex = frame.pointCount;
+				PointShadowData& point = frame.points[frame.pointCount++];
+				const float n = ShadowNearPlane;
+				const float f = data.range;
+				// キューブの面方向の距離zから、深度バッファと同じ非線形深度A+B/zを復元する。
+				point.depthParams = Vector4(f / (f - n), -f * n / (f - n), n, f);
+				const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PIDIV2, 1.0f, n, f);
+				// 全周の遮蔽物を記録するため、90度の視錐台を六方向へ向けて生成する。
+				for (int face = 0; face < POINT_SHADOW_FACES; ++face)
+				{
+					const Matrix view = DirectX::XMMatrixLookToLH(data.position, directions[face], ups[face]);
+					point.faces[face] = MakeShadowPass(view, projection);
+				}
+			}
+		}
+	}
+}
 
+/**
+ * @brief 有効なライトを登録順に収集し、描画用コピーにだけ影番号を設定する
+ * @param shadowFrame 影Passと描画上限超過数の出力先。不要ならnullptr
+ * @param spotLimit スポット影の上限
+ * @param pointLimit ポイント影の上限
+ * @return 最大32灯のGPU用定数バッファ
+ */
+LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame, int spotLimit, int pointLimit) const
+{
+	LightConstantBuffer buffer{};
+	buffer.ambientColor = mAmbientColor;
+	buffer.ambientIntensity = mAmbientIntensity;
+	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light ||
-			!light->GetEnable() ||
-			!light->GetOwner() ||
-			!light->GetOwner()->GetActive())
+		if (!light || !light->GetEnable() || !light->GetOwner() || !light->GetOwner()->GetActive())
 		{
 			continue;
 		}
-
-		//指定数以上のライトは無視
-		if (lightBuffer.lightCount >= MAX_RENDER_LIGHTS)
+		// 超過をUIへ報告するため、32灯に達しても収集元の走査だけは継続する。
+		if (buffer.lightCount >= MAX_RENDER_LIGHTS)
 		{
-			break;
+			++overflowCount;
+			continue;
 		}
-
-		const int lightIndex = lightBuffer.lightCount;
-		const LightData& lightData = light->GetLightData();
-		lightBuffer.lights[lightIndex] = lightData;
-		++lightBuffer.lightCount;
-
-		// ShadowMapはSpot Lightだけを対象にし、LightBuffer上の同じ添字を記録する。
-		if (shadowLight &&
-			shadowLight->shadowEnabled == 0 &&
-			lightData.type == LightType::SPOT_LIGHT &&
-			lightData.intensity > 0.0f &&
-			lightData.range > ShadowNearPlane &&
-			std::isfinite(lightData.outerConeCos) &&
-			lightData.direction.LengthSquared() > ShadowDirectionEpsilonSquared)
-		{
-			DirectX::SimpleMath::Vector3 direction = lightData.direction;
-			direction.Normalize();
-
-			// 光の向きが上方向と平行に近い場合は、LookToの基準Upベクトルを切り替えて退化を防ぐ。
-			DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::UnitY;
-			if (std::abs(direction.Dot(up)) > 0.999f)
-			{
-				up = DirectX::SimpleMath::Vector3::UnitZ;
-			}
-
-			const float clampedOuterConeCos = std::clamp(lightData.outerConeCos,-1.0f,1.0f);
-
-			// outerConeCosは半角の余弦なので、射影FOVは半角を二倍した値にする。
-			const float fieldOfView = std::clamp(2.0f * std::acos(clampedOuterConeCos),MinimumShadowFieldOfView,MaximumShadowFieldOfView);
-
-			//Spot Lightをカメラだと思ったときのView Matrix
-			const DirectX::SimpleMath::Matrix lightView = DirectX::XMMatrixLookToLH(lightData.position,direction,up);
-
-			const DirectX::SimpleMath::Matrix lightProjection =
-				DirectX::XMMatrixPerspectiveFovLH(
-					fieldOfView,
-					1.0f,
-					ShadowNearPlane,
-					(std::max)(lightData.range, MinimumShadowRange));
-
-			shadowLight->lightViewProjection = lightView * lightProjection;
-			shadowLight->shadowLightIndex = lightIndex;
-			shadowLight->shadowEnabled = 1;
-		}
+		LightData& copy = buffer.lights[buffer.lightCount++];
+		copy = light->GetLightData();
+		// 前フレームやComponentに残る番号を引き継がず、このフレームの影だけを参照する。
+		copy.shadowIndex = -1;
 	}
-
-	return lightBuffer;
+	if (shadowFrame)
+	{
+		*shadowFrame = ShadowFrameData{};
+		shadowFrame->renderLightCount = buffer.lightCount;
+		shadowFrame->overflowLightCount = overflowCount;
+		AssignShadows(buffer, *shadowFrame, spotLimit, pointLimit);
+	}
+	return buffer;
 }
-
 /**
  * @brief 指定した対象位置へ届く明るさを計測
  *		ライトと対象の間に障害物がある場合、そのライトの照度は加算しない

@@ -108,7 +108,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
- * @brief 通常描画と同じTransform由来の行列を使用して静的メッシュの影を描画する
+ * @brief 各ライトの視錐台で静的メッシュをカリングし、通常描画と同じ姿勢で影を描画する
  * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
  */
 void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
@@ -123,12 +123,43 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
+	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
+	const Matrix world = mTransform->GetWolrdMatrix();
+	const MeshBounds& bounds = mStaticMesh->GetBounds();
+	if (bounds.IsValid())
+	{
+		DirectX::BoundingBox localBounds;
+		DirectX::BoundingBox::CreateFromPoints(localBounds, bounds.min, bounds.max);
+		DirectX::XMFLOAT3 corners[DirectX::BoundingBox::CORNER_COUNT];
+		localBounds.GetCorners(corners);
+		bool finite = true;
+		// 回転・負スケール・親の非一様スケールを含めて全八頂点を変換し、保守的なワールドAABBを作る。
+		for (auto& corner : corners)
+		{
+			DirectX::XMStoreFloat3(&corner, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&corner), world));
+			finite = finite && std::isfinite(corner.x) && std::isfinite(corner.y) && std::isfinite(corner.z);
+		}
+		// 不定値の境界を衝突判定へ渡さず、境界を取得できない場合と同じく描画を優先する。
+		if (finite)
+		{
+			DirectX::BoundingBox worldBounds;
+			DirectX::BoundingBox::CreateFromPoints(worldBounds, DirectX::BoundingBox::CORNER_COUNT, corners, sizeof(corners[0]));
+			// 視錐台境界の丸め誤差で影が点滅しないよう、判定境界だけをごく小さく広げる。
+			worldBounds.Extents.x += 0.0001f;
+			worldBounds.Extents.y += 0.0001f;
+			worldBounds.Extents.z += 0.0001f;
+			if (!shadowRenderer.IsVisibleInPass(worldBounds))
+			{
+				shadowRenderer.RecordCulledDraws(static_cast<std::uint32_t>(mSubsets.size()));
+				return;
+			}
+		}
+	}
+
 	// ShadowRendererがPOSITIONを読む場合も、頂点全体のstrideはVertex3Dのまま維持する。
 	mVertexBuffer.SetGPU();
 	mIndexBuffer.SetGPU();
 
-	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
-	const Matrix world = mTransform->GetWolrdMatrix();
 	shadowRenderer.DrawMesh(world, mSubsets);
 }
 
