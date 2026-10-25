@@ -72,6 +72,11 @@ public:
 	 * @param renderer 描画中ウィンドウのRenderer
 	 */
 	void DrawWorldUI(Renderer* renderer);
+	/**
+	 * @brief 不透明描画で分類したUI以外のレイヤーを半透明パスへ送る
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	void DrawTransparent(Renderer* renderer);
 	void DrawDebug(Renderer* renderer);
 	void DrawUI(Renderer* renderer);
 

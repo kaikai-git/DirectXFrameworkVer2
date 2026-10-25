@@ -583,6 +583,9 @@
     <ClCompile Include="Source\Component\Item\LighterItem.cpp">
       <Filter>Component\Item</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Item\LighterFlameRenderer.cpp">
+      <Filter>Component\Item</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\UI\UIText.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -1129,6 +1132,9 @@
     <ClInclude Include="Source\Component\Item\LighterItem.h">
       <Filter>Component\Item</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Item\LighterFlameRenderer.h">
+      <Filter>Component\Item</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\UI\UIText.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
@@ -1214,6 +1220,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FlamePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\ModelPixelShader.hlsl">

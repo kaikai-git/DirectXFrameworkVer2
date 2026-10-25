@@ -954,6 +954,22 @@ void Renderer::DrawPostProcessDebugWindow()
 	}
 }
 
+void Renderer::BeginTransparentPass()
+{
+	// 不透明物体には遮られつつ、炎の黒い余白で後続の炎を遮蔽しないよう深度は読むだけにする。
+	SetDepthState(DepthState::ReadOnly);
+	// カメラへ向けた板の表裏に依存せず描画する。合成方式は各Componentが選ぶ。
+	m_pDeviceContext->RSSetState(m_pRasterizerSolidNoCull);
+}
+
+void Renderer::EndTransparentPass()
+{
+	// Scene Passの既定値へ戻し、後続パスが炎の描画状態を引き継がないようにする。
+	SetDepthState(DepthState::ReadWrite);
+	SetBlendState(BS_NONE);
+	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+}
+
 void Renderer::BeginWorldUIPass()
 {
 	// ポストプロセス後の画面へ、UIとして常に手前に重ねる。

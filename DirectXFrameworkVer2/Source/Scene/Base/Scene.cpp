@@ -240,6 +240,16 @@ void Scene::DrawWorldUI(Renderer* renderer)
 	}
 }
 
+void Scene::DrawTransparent(Renderer* renderer)
+{
+	// 同じScene Pass内のDrawWorldで作った分類を使い、画面座標のUIは後続パスへ残す。
+	for (auto& targetLayer : layerGameObjects)
+	{
+		if (targetLayer.first == Layer::UI) continue;
+		for (auto* object : targetLayer.second) object->DrawTransparentComponents(renderer);
+	}
+}
+
 void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
 {
 	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。

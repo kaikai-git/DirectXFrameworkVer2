@@ -34,6 +34,15 @@ LightComponent::~LightComponent()
     LightManager::GetInstance().UnRegisterLightComponent(this);
 }
 
+/**
+ * @brief 演出から変更する強度もInspectorと同じ範囲に収める
+ * @param intensity 新しい強度。非有限値は0として扱う
+ */
+void LightComponent::SetIntensity(float intensity)
+{
+	lightData.intensity = std::isfinite(intensity) ? std::clamp(intensity, 0.0f, 100.0f) : 0.0f;
+}
+
 void LightComponent::StartRuntime()
 {
     //lightData.color = Vector3(0.0f, 1.0f, 0.0f);

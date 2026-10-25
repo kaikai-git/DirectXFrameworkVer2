@@ -95,6 +95,13 @@ void SpriteQuadRenderer::Draw(
 	{
 		return;
 	}
+	DrawWithShader(renderer, texture, worldMatrix, GetResources().shader);
+}
+
+void SpriteQuadRenderer::DrawWithShader(
+	Renderer* renderer, Texture* texture, const Matrix& worldMatrix, Shader& shader)
+{
+	if (!renderer || !shader.IsValid() || !EnsureResources()) return;
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 	if (texture)
@@ -113,7 +120,7 @@ void SpriteQuadRenderer::Draw(
 
 	SpriteQuadResources& resources = GetResources();
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-	resources.shader.SetGPU();
+	shader.SetGPU();
 	resources.vertexBuffer.SetGPU();
 	resources.indexBuffer.SetGPU();
 	deviceContext->DrawIndexed(4, 0, 0);

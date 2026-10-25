@@ -41,6 +41,7 @@
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
 #include "Item/LighterItem.h"
+#include "Item/LighterFlameRenderer.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/Title/TitleManager.h"
 #include "Component/GameFlow/GameManager.h"
@@ -107,6 +108,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)
     REGISTER_COMPONENT(LighterItem)
+    REGISTER_COMPONENT(LighterFlameRenderer)
     REGISTER_COMPONENT(PlayerInventory)
     REGISTER_COMPONENT(TitleManager)
     REGISTER_COMPONENT(TestComponent)

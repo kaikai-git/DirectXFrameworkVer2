@@ -3,6 +3,7 @@
 
 class Renderer;
 class Texture;
+class Shader;
 
 /**
  * @brief 中心を原点とする一辺1の四角形に画像を貼り、ワールド空間へ描画する
@@ -13,6 +14,15 @@ class Texture;
 class SpriteQuadRenderer
 {
 public:
+	/**
+	 * @brief 共有の四角形を専用シェーダーで描き、既存Spriteのシェーダーを変更せず拡張する
+	 * @param renderer 描画中ウィンドウのRenderer
+	 * @param texture 描画する画像。nullptrなら画像を解除する
+	 * @param worldMatrix 四角形へ適用するワールド行列
+	 * @param shader 呼び出し側が定数を設定済みのシェーダー
+	 */
+	static void DrawWithShader(Renderer* renderer, Texture* texture,
+		const DirectX::SimpleMath::Matrix& worldMatrix, Shader& shader);
 	/**
 	 * @brief 指定したワールド行列で画像を描画する
 	 * @param renderer 描画中ウィンドウのRenderer

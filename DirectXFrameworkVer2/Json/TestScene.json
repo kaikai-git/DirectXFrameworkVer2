@@ -2351,6 +2351,10 @@
                         {
                             "LocalId": "860ccf07-540fa52f-568cf0af-c6345544",
                             "Uuid": "860ccf07-540fa52f-568cf0af-c6345544"
+                        },
+                        {
+                            "LocalId": "92ae34b1-e44e-4b71-a739-240125f2cdfc",
+                            "Uuid": "ead0fd65-ca07-4545-b664-fce59d888528"
                         }
                     ],
                     "PrefabName": "LighterPrefab",
@@ -3151,6 +3155,57 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "cc7ccf17-8ebf30a3-556b7719-6b3d82aa"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d",
+                    "Position": {
+                        "x": 0.0075,
+                        "y": 0.0415,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.018,
+                        "y": 0.032,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BaseAnchorV": 0.9,
+                    "Brightness": 1.0,
+                    "Columns": 4,
+                    "Enable": true,
+                    "FlickerAmount": 0.12,
+                    "FrameCount": 16,
+                    "FramesPerSecond": 18.0,
+                    "IgnitionDuration": 0.12,
+                    "LightFlickerAmount": 0.15,
+                    "MinViewHeightRatio": 0.35,
+                    "Rows": 4,
+                    "SpriteKey": "T_LighterFlame_Sheet_001",
+                    "Tint": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "LighterFlameRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LighterFlame",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ead0fd65-ca07-4545-b664-fce59d888528"
         }
     ]
 }

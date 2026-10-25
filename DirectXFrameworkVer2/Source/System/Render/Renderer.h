@@ -154,6 +154,10 @@ public:
 	 * 遮蔽は描画する側がRaycastなどで判定する前提とし、深度テストは行わず常に手前に描く。
 	 */
 	void BeginWorldUIPass();
+	/** @brief 不透明物体の深度を読み、深度を書かず両面を描く状態へ切り替える */
+	void BeginTransparentPass();
+	/** @brief 半透明描画の状態をScene Pass既定の深度・合成・裏面除去へ戻す */
+	void EndTransparentPass();
 	/**
 	 * @brief World UI Passで変更したラスタライザ設定を通常の状態へ戻す
 	 */

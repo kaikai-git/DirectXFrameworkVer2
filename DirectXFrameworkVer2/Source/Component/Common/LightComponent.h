@@ -37,6 +37,8 @@ public:
 	void DrawDebug(Renderer* renderer)override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Light; }
 	void LoadComponent(const nlohmann::json& compJson)override;       
+	float GetIntensity() const { return lightData.intensity; }
+	void SetIntensity(float intensity);
 	const LightData& GetLightData() const
 	{
 		return lightData;

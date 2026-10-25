@@ -299,6 +299,15 @@ void GameObject::DrawWorldUIComponents(Renderer* renderer)
 	}
 }
 
+void GameObject::DrawTransparentComponents(Renderer* renderer)
+{
+	if (!GetActive()) return;
+	for (auto& comp : components)
+	{
+		if (comp->GetEnable()) comp->DrawTransparent(renderer);
+	}
+}
+
 /**
  * @brief 描画中のビューで表示するカテゴリのComponentだけデバッグ描画する
  * @param renderer デバッグ描画に使うRenderer

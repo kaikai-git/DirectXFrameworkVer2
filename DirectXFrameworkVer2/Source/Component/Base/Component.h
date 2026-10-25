@@ -138,6 +138,14 @@ public:
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	/**
+	 * @brief 不透明描画後・ポストプロセス前に、深度を読み取る半透明物体を描画する
+	 *
+	 * 深度は書き込まず両面を描く。合成方法は各Componentが設定・復元する。
+	 * 加算以外の合成を使う場合、描画順への対応も呼び出し側で行う。
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	virtual void DrawTransparent(Renderer* renderer) {}
+	/**
 	 * @brief ポストプロセス後に、ワールド空間へ置くUIを描画する
 	 *
 	 * ColorGradingなどの画面効果を受けず、深度テストも行わず常に手前に描かれるため、

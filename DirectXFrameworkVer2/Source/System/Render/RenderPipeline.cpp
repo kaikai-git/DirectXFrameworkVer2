@@ -142,6 +142,10 @@ void RenderPipeline::ExecuteScenePass(
 	if (scene)
 	{
 		scene->DrawWorld(&renderer);
+		// 不透明物体の深度がそろった後で炎を加算し、VHSや視界ぼかしにはシーンと一緒に渡す。
+		renderer.BeginTransparentPass();
+		scene->DrawTransparent(&renderer);
+		renderer.EndTransparentPass();
 	}
 }
 

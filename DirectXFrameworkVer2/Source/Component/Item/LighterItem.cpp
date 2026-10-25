@@ -10,40 +10,30 @@ LighterItem::LighterItem(GameObject* owner, const int& updateOrder)
 	SetItemType(ItemType::Tool);
 }
 
+LightComponent* LighterItem::FindFlameLight() const
+{
+    if (!mOwner) return nullptr;
+    for (GameObject* child : mOwner->GetChildren())
+    {
+        auto* light = child ? child->GetComponent<LightComponent>() : nullptr;
+        if (light) return light;
+    }
+    return nullptr;
+}
+
+bool LighterItem::IsLit() const
+{
+    const auto* light = FindFlameLight();
+    return light && light->GetEnable();
+}
+
 ItemUseResult LighterItem::Use(const ItemUseContext&)
 {
-	if (!mOwner)
-	{
-		return ItemUseResult::Failed;
-	}
-
-	for (GameObject* child : mOwner->GetChildren())
-	{
-		LightComponent* flameLight = child ? child->GetComponent<LightComponent>() : nullptr;
-		if (!flameLight)
-		{
-			continue;
-		}
-
-		// 親の表示状態とは独立させ、所持スロットを切り替えても点火状態が残るようにする。
-		const bool isOpen = flameLight->GetEnable();
-
-
-		if (isOpen)
-		{
-			SoundManager::GetInstance().PlaySE(SE_LABEL::LIGHTER_CLOSE);
-		}
-		else
-		{
-			SoundManager::GetInstance().PlaySE(SE_LABEL::LIGHTER_OPEN);
-		}
-		
-
-
-		flameLight->SetEnable(!isOpen);
-		
-		return ItemUseResult::Succeeded;
-	}
-
-	return ItemUseResult::Failed;
+    auto* flameLight = FindFlameLight();
+    if (!flameLight) return ItemUseResult::Failed;
+    // 親の表示状態とは独立させ、所持スロットを切り替えても点火状態が残るようにする。
+    const bool isOpen = flameLight->GetEnable();
+    SoundManager::GetInstance().PlaySE(isOpen ? SE_LABEL::LIGHTER_CLOSE : SE_LABEL::LIGHTER_OPEN);
+    flameLight->SetEnable(!isOpen);
+    return ItemUseResult::Succeeded;
 }

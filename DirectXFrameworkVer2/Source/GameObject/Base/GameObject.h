@@ -219,6 +219,11 @@ public:
      * @param renderer 描画中ウィンドウのRenderer
      */
     void DrawWorldUIComponents(Renderer* renderer);
+    /**
+     * @brief 親を含めて有効なオブジェクトの、有効なComponentだけを半透明描画する
+     * @param renderer 描画中ウィンドウのRenderer
+     */
+    void DrawTransparentComponents(Renderer* renderer);
     void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();

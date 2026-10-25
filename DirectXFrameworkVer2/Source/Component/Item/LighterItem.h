@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ItemComponent.h"
+class LightComponent;
 
 // 使用対象がなくても手元で点火と消火を切り替えられるライター
 class LighterItem : public ItemComponent
@@ -21,5 +22,9 @@ public:
 	 * @return 炎ライトがあれば成功、見つからなければ失敗
 	 */
 	ItemUseResult Use(const ItemUseContext& context) override;
+	/** @brief 炎表示用の子が増えても、従来と同じ最初の子ライトを探す @return 炎ライト。無ければnullptr */
+	LightComponent* FindFlameLight() const;
+	/** @brief 所持・表示状態に依存せず、炎ライトのEnableを点火状態として返す @return 点火中ならtrue */
+	bool IsLit() const;
 
 };
