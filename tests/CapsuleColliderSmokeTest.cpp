@@ -140,9 +140,9 @@ int main()
         Require(reloaded.GetComponent<CapsuleCollider>()->SaveComponent() == loadedCapsule->SaveComponent(), "Capsule round trip");
 
         // Jsonディレクトリに依存せず、描画リソースを作成しない空のシーンで
-        // 実行できるよう、リポジトリルートからTestScene2を使用する。
+        // 実行できるよう、リポジトリルートからDebugSceneを使用する。
         auto& manager = SceneManager::GetInstance();
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(DEBUG_SCENE);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
         Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Run test from repository root");

@@ -292,7 +292,7 @@
     <ClCompile Include="Source\Component\Property\PropertyRegistry.cpp">
       <Filter>Component\Property</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\TestScene.cpp">
+    <ClCompile Include="Source\Scene\DebugScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\AlphaScene.cpp">
@@ -378,9 +378,6 @@
     </ClCompile>
     <ClCompile Include="Source\Component\ComponentFactory.cpp">
       <Filter>Component</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Scene\TestScene2.cpp">
-      <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp">
       <Filter>Component\Common\Collider</Filter>
@@ -524,6 +521,9 @@
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Gimmick\Television.cpp">
@@ -768,7 +768,7 @@
     <ClInclude Include="Source\GameObject\TestObject.h">
       <Filter>GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\TestScene.h">
+    <ClInclude Include="Source\Scene\DebugScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\AlphaScene.h">
@@ -875,9 +875,6 @@
     </ClInclude>
     <ClInclude Include="Source\GameObject\Tag.h">
       <Filter>GameObject</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\TestScene2.h">
-      <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\Collider\Collider.h">
       <Filter>Component\Common\Collider</Filter>
@@ -1067,6 +1064,9 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\Television.h">
@@ -1260,7 +1260,7 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Json\TestScene.json" />
+    <None Include="Json\DebugScene.json" />
     <None Include="ClassDiagram.cd" />
     <None Include="Shader\Outline.hlsli">
       <Filter>Shader</Filter>

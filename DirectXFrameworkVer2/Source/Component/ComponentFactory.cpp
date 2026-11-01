@@ -23,6 +23,7 @@
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
+#include "Environment/RoofVisibilityController.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
@@ -93,6 +94,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(NavMeshAgent)
     REGISTER_COMPONENT(LightComponent)
     REGISTER_COMPONENT(LockerBehaviour)
+    REGISTER_COMPONENT(RoofVisibilityController)
     REGISTER_COMPONENT(DoorBehaviour)
     REGISTER_COMPONENT(RectTransform)
     REGISTER_COMPONENT(Image)

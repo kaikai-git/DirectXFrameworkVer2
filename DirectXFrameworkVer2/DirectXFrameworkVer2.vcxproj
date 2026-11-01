@@ -175,6 +175,7 @@
     <ClCompile Include="Source\Component\Common\Collider\MeshCollider.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
+    <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
     <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
     <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
@@ -289,8 +290,7 @@
     <ClCompile Include="Source\Component\TestComponent.cpp" />
     <ClCompile Include="Source\GameObject\TestObject.cpp" />
     <ClCompile Include="Source\GameObject\TestObject2.cpp" />
-    <ClCompile Include="Source\Scene\TestScene.cpp" />
-    <ClCompile Include="Source\Scene\TestScene2.cpp" />
+    <ClCompile Include="Source\Scene\DebugScene.cpp" />
     <ClCompile Include="Source\Scene\AlphaScene.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
@@ -319,6 +319,7 @@
     <ClInclude Include="IHoldInteracted.h" />
     <ClInclude Include="Source\Interact\IInteracted.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
+    <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
     <ClInclude Include="Source\Component\Gimmick\Television.h" />
     <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
@@ -474,8 +475,7 @@
     <ClInclude Include="Source\Component\TestComponent.h" />
     <ClInclude Include="Source\GameObject\TestObject.h" />
     <ClInclude Include="Source\GameObject\TestObject2.h" />
-    <ClInclude Include="Source\Scene\TestScene.h" />
-    <ClInclude Include="Source\Scene\TestScene2.h" />
+    <ClInclude Include="Source\Scene\DebugScene.h" />
     <ClInclude Include="Source\Scene\AlphaScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
@@ -604,7 +604,7 @@
   <ItemGroup>
     <None Include="Shader\Outline.hlsli" />
     <None Include="ClassDiagram.cd" />
-    <None Include="Json\TestScene.json" />
+    <None Include="Json\DebugScene.json" />
     <None Include="Json\AlphaScene.json" />
     <None Include="Json\Prefabs\houseRoot.prefab.json" />
     <FxCompile Include="Shader\CommonModel.hlsli">

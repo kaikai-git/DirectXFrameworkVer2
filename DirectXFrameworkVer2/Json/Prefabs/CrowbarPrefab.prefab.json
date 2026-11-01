@@ -58,7 +58,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "釘抜きやこじ開けに使う工具。",
-                    "DisplayName": "Crowbar",
+                    "DisplayName": "バール",
                     "Enable": true,
                     "HeldPosition": {
                         "x": 0.949999988079071,

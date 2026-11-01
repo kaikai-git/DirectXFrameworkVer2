@@ -1,4 +1,4 @@
-#include "../DirectXFrameworkVer2/Source/Component/GameFlow/GameClearManager.h"
+﻿#include "../DirectXFrameworkVer2/Source/Component/GameFlow/GameClearManager.h"
 #include "../DirectXFrameworkVer2/Source/Component/GameFlow/GameOverManager.h"
 #include "../DirectXFrameworkVer2/Source/Component/UI/FadeBehaviour.h"
 #include "Source/Component/UI/Image.h"
@@ -75,7 +75,7 @@ int main()
         std::filesystem::create_directories(fixture);
         // 本番JSONに依存しない空シーンを生成し、UI生成時は実際のShaderを参照する。
         std::filesystem::current_path(fixture);
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(DEBUG_SCENE);
         manager.ApplyPendingChanges();
         std::filesystem::current_path(projectDirectory);
         Scene* scene = manager.GetCurrentScene();
@@ -188,7 +188,7 @@ int main()
         clear->UpdateRuntime(0.3f);
         Require(Near(image->GetColor().w, 0.5f) && !title->GetEnable(), "Text hidden during actual fade");
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == TEST2, "Decision during fade must not transition");
+        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Decision during fade must not transition");
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
@@ -201,12 +201,12 @@ int main()
         Require(Near(image->GetColor().w, 1.0f) && title->GetEnable(), "Resume completes fade before showing text");
         clear->UpdateRuntime(0.0f);
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == TEST2, "Held decision cannot skip clear title");
+        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Held decision cannot skip clear title");
         decisionHeld = decisionTriggered = false;
         clear->UpdateRuntime(0.0f);
         decisionHeld = decisionTriggered = true;
         clear->UpdateRuntime(0.0f);
-        Require(manager.GetCurrentSceneName() == TEST2, "Title transition is deferred");
+        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Title transition is deferred");
         std::filesystem::current_path(fixture);
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == TITLE, "Fresh decision returns to Title");
@@ -215,7 +215,7 @@ int main()
         std::filesystem::current_path(projectDirectory);
         manager.RequestStopPlayMode();
         manager.ApplyPendingChanges();
-        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == TEST2, "Stop restores original scene");
+        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == DEBUG_SCENE, "Stop restores original scene");
         Require(manager.GetCurrentScene()->SerializeScene() == snapshot, "Stop restores clear scene snapshot");
 
         // ゴール未設定でもGUI要求で同じ演出へ進み、EditやPauseからは開始しない。

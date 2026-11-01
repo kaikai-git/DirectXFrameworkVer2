@@ -146,7 +146,9 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 		if (progress >= 1.0f)
 		{
-			SceneManager::GetInstance().RequestChangeScene(mReturnToTitle ? TITLE : TEST);
+			// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
+            SceneManager::GetInstance().RequestChangeScene(
+				mReturnToTitle ? TITLE : SceneManager::GetInstance().GetCurrentSceneName());
 			mPhase = Phase::TransitionRequested;
 		}
 	}

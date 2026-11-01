@@ -1079,7 +1079,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "Restores one point of health.",
-                    "DisplayName": "Test Medicine",
+                    "DisplayName": "回復薬",
                     "Enable": true,
                     "HealAmount": 1,
                     "HeldPosition": {
@@ -1171,7 +1171,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "A test key for objects implementing IItemUseTarget.",
-                    "DisplayName": "Test Key",
+                    "DisplayName": "鍵",
                     "Enable": true,
                     "HeldPosition": {
                         "x": 0.44999998807907104,
@@ -1529,7 +1529,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "",
-                    "DisplayName": "Item",
+                    "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
                     "Gravity": 9.8100004196167,

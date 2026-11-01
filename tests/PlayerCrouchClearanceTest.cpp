@@ -1,4 +1,4 @@
-#include "Player/PlayerMover.h"
+﻿#include "Player/PlayerMover.h"
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -70,7 +70,7 @@ int main()
     try
     {
         auto& manager = SceneManager::GetInstance();
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(DEBUG_SCENE);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
         Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Run from repository root");

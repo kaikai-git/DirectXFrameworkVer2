@@ -1,4 +1,4 @@
-#include "ComponentFactory.h"
+﻿#include "ComponentFactory.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include "InputAction.h"
@@ -7,6 +7,7 @@
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
 #include "Asset/AssetRegistry.h"
+#include "Component/Environment/RoofVisibilityController.h"
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -70,16 +71,26 @@ int main()
         GameObject* original = object.get();
         auto* probe = original->AddComponent<LifecycleProbe>();
         scene->Instantiate(std::move(object));
+
+        // 非表示の屋根自身は開始されないため、有効な親から参照してPlay時の表示を切り替える。
+        GameObject* roof = GameObject::Instantiate("RuntimeRoof");
+        roof->GetTransform()->SetParent(original->GetTransform(), false);
+        roof->SetActive(false);
+        const auto roofUuid = roof->GetUUID();
+        auto* roofVisibility = original->AddComponent<RoofVisibilityController>();
+        roofVisibility->LoadComponent({{"RoofObject", roofUuid}});
         scene->UpdateEditor(0.1f);
         const auto snapshot = scene->SerializeScene();
         const auto uuid = original->GetUUID();
         Require(probe->editorStartCount == 1 && probe->startCount == 0, "Edit lifecycle");
+        Require(!roof->GetActive(), "Roof must stay hidden during editing");
 
         manager.RequestEnterPlayMode();
         Require(manager.IsEditMode() && probe->startCount == 0, "Play must be deferred");
         manager.ApplyPendingChanges();
         Require(manager.IsSimulationRunning() && manager.IsRuntimeSession() && !manager.IsPaused(), "Play state");
         Require(probe->startCount == 1, "Play starts components once");
+        Require(roof->GetActive(), "Play must show the roof referenced by its active parent");
         scene->UpdateRuntime(0.25f);
         Require(probe->updateCount == 1 && probe->elapsed == 0.25f, "Runtime advances");
         probe->value = 99;
@@ -101,6 +112,7 @@ int main()
         for (int frame = 0; frame < 5; ++frame) scene->UpdatePaused(0.1f);
         Require(probe->updateCount == 1 && probe->elapsed == 0.25f && probe->startCount == 1, "Pause freezes Runtime");
         Require(probe->editorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
+        Require(roof->GetActive(), "Pause must preserve the runtime roof visibility");
         auto* added = original->AddComponent<LifecycleProbe>();
         Require(added->startCount == 1 && added->editorStartCount == 0, "Paused component uses Runtime lifecycle");
         auto spawned = std::make_unique<GameObject>();
@@ -129,12 +141,13 @@ int main()
         // Stopと競合する再開・Scene変更があっても、Play開始前のSnapshotを優先する。
         manager.RequestStopPlayMode();
         manager.RequestResumePlayMode();
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(DEBUG_SCENE);
         Require(manager.IsPaused(), "Stop must be deferred");
         manager.ApplyPendingChanges();
         scene = manager.GetCurrentScene();
         Require(manager.IsEditMode() && manager.GetCurrentSceneName() == TITLE, "Pause Stop restores original Scene type");
         Require(scene->SerializeScene() == snapshot, "Pause Stop restores complete Snapshot");
+        Require(!scene->FindGameObjectByUUID(roofUuid)->GetActive(), "Stop must restore the hidden editing roof");
         Require(!sound.IsSEPlaying(SE_LABEL::WALK, original), "Stop discards SE voices");
         probe = scene->FindGameObjectByUUID(uuid)->GetComponent<LifecycleProbe>();
         Require(probe->startCount == 0 && probe->value == 7, "Restored Scene has no Runtime Start");
@@ -153,9 +166,9 @@ int main()
         manager.ApplyPendingChanges();
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(DEBUG_SCENE);
         manager.ApplyPendingChanges();
-        Require(manager.IsPaused() && manager.GetCurrentSceneName() == TEST2, "Scene change preserves Pause");
+        Require(manager.IsPaused() && manager.GetCurrentSceneName() == DEBUG_SCENE, "Scene change preserves Pause");
         manager.RequestStopPlayMode();
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == TITLE && manager.GetCurrentScene()->SerializeScene() == snapshot, "Scene change retains original Snapshot");

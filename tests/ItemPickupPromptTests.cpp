@@ -77,7 +77,7 @@ int main()
 		{
 			return !bottleRenderer->GetOutlineHighlighted() && !capRenderer->GetOutlineHighlighted();
 		};
-		std::ifstream file(projectDir / "Json/TestScene.json");
+		std::ifstream file(projectDir / "Json/AlphaScene.json");
 		nlohmann::json data;
 		file >> data;
 		for (const auto& object : data.at("Objects"))

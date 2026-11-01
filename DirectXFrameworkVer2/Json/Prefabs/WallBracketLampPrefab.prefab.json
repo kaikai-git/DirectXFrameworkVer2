@@ -77,7 +77,7 @@
                     "Intensity": 4.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 23.5,
+                    "Range": 60.0,
                     "Type": "LightComponent"
                 },
                 {
@@ -85,7 +85,7 @@
                     "ParentUUID": "67b98a27-c030-47e5-8065-34695dce2854",
                     "Position": {
                         "x": 0,
-                        "y": -0.050670619487762456,
+                        "y": -0.3,
                         "z": -0.6557374286651612
                     },
                     "Rotation": {

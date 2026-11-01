@@ -35,11 +35,11 @@ HouseDoor_Standardなどの現在のプレファブと合わせて単独配置�
 
 ## プレファブ
 
-`Json/Prefabs/BareBulbCeilingLampPrefab.prefab.json`に照明のプレファブを用意しました。
+`Json/Prefabs/LightLampPrefab.prefab.json`に照明のプレファブを用意しました。
 
-- 親`BareBulbCeilingLampPrefab`：表示用モデル・影・BoxCollider・Transform。取付面中央を原点とし、既存家具に合わせたScale 5.3です。
-- 子`BulbLight`：Transform・LightComponent。電球中央付近のローカル座標`(0, -0.29806247, 0)`に配置し、親の移動・回転・拡縮に追従します。
+- 親：表示用モデル・影・BoxCollider・Transform。取付面中央を原点とし、既存家具に合わせたScale 5.3です。
+- 子`BulbLight`：Transform・LightComponent。電球の下にあるローカル座標`(0, -0.46, 0)`に配置し、親の移動・回転・拡縮に追従します。電球中央に光源を置くと、不透明な電球自身のShadow Mapで室内への光が遮られるため、光源を電球の外へ出しています。
 
-LightComponentは有効なPointライト、暖色`(1.0, 0.85, 0.65)`、Intensity 4.0、Range 23.5を初期値に設定しています。子のInspectorから明るさ・色・範囲を調整できます。Rangeはワールド空間の距離で、親のScaleでは自動拡縮されません。BoxColliderは当たり判定用FBXの範囲を覆う単純な箱です。
+LightComponentは有効なPointライト、暖色`(1.0, 0.85, 0.65)`、Intensity 4.0、Range 60.0を初期値に設定しています。AlphaSceneでは光源から床まで約36ワールド単位あるため、床への到達と距離減衰の余裕を確保しています。子のInspectorから明るさ・色・範囲を調整できます。Rangeはワールド空間の距離で、親のScaleでは自動拡縮されません。BoxColliderは当たり判定用FBXの範囲を覆う単純な箱です。
 
 同じ倍率の建物の子として配置する場合は、親側で倍率が掛かるためプレファブのローカルScaleを1に変更してください。シーンへの配置やスイッチによる点灯制御は含みません。

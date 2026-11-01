@@ -657,14 +657,9 @@ void Debugger::ShowCurrentSceneName()
 	ShowDebugViewSettings();
     ImGui::Separator();
 
-    if (ImGui::Button("TestScene"))
+    if (ImGui::Button("DebugScene"))
     {
-       sceneManager.RequestChangeScene(TEST);
-    }
-    else if (ImGui::Button("TestScene2"))
-    {
-        sceneManager.RequestChangeScene(TEST2);
-
+       sceneManager.RequestChangeScene(DEBUG_SCENE);
     }
     else if (ImGui::Button("Title"))
     {

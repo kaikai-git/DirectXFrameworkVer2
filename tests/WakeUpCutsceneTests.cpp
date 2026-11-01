@@ -245,7 +245,7 @@ int main()
 		const auto fixture = projectDir.parent_path() / "x64/WakeUpCutsceneTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TEST2);
+		manager.RequestChangeScene(DEBUG_SCENE);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();

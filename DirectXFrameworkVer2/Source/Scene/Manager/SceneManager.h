@@ -11,9 +11,9 @@ enum class EditorState
 enum SCENE_NAME
 {
 	TITLE,
-	TEST,
-	TEST2,
-	ALPHA,
+	DEBUG_SCENE,
+	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
+	ALPHA = 3,
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する

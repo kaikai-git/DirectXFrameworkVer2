@@ -38,15 +38,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 157.9053192138672,
-                        "y": 1.6499998569488525,
-                        "z": 103.63105010986328
+                        "x": 166.80712890625,
+                        "y": 1.6500020027160645,
+                        "z": 8.70893669128418
                     },
                     "Rotation": {
                         "w": 0.7579101920127869,
-                        "x": 0.0,
+                        "x": -0.0,
                         "y": -0.652358889579773,
-                        "z": 0.0
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 0.9999971389770508,
@@ -63,8 +63,8 @@
                     },
                     "DrawCollider": false,
                     "Enable": true,
-                    "Height": 15.0,
-                    "Radius": 2.0,
+                    "Height": 29.299999237060547,
+                    "Radius": 3.200000047683716,
                     "Type": "CapsuleCollider"
                 },
                 {
@@ -84,6 +84,18 @@
                     "DetectRange": 15.199999809265137,
                     "Enable": true,
                     "Type": "PlayerDetector"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Height": 23.899999618530273,
+                    "Radius": 3.3499999046325684,
+                    "Type": "CapsuleCollider"
                 },
                 {
                     "Enable": true,
@@ -129,7 +141,7 @@
                 {
                     "CastShadow": true,
                     "DrawMesh": true,
-                    "Enable": true,
+                    "Enable": false,
                     "ModelPass": "Default",
                     "OutlineColor": {
                         "a": 1.0,
@@ -204,15 +216,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -54.7991828918457,
-                        "y": 119.71092224121094,
-                        "z": 50.49660110473633
+                        "x": 196.29800415039063,
+                        "y": 70.42430877685547,
+                        "z": 82.16127014160156
                     },
                     "Rotation": {
-                        "w": 0.669295072555542,
-                        "x": 0.33369824290275574,
-                        "y": 0.5940972566604614,
-                        "z": -0.296205997467041
+                        "w": 0.7918305993080139,
+                        "x": 0.4144003987312317,
+                        "y": -0.39749419689178467,
+                        "z": 0.20802651345729828
                     },
                     "Scale": {
                         "x": 2.0,
@@ -583,6 +595,18 @@
                     "Type": "Transform"
                 },
                 {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 105.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Height": 210.0,
+                    "Radius": 25.0,
+                    "Type": "CapsuleCollider"
+                },
+                {
                     "DrawPath": true,
                     "Enable": true,
                     "MoveSpeed": 15.0,
@@ -621,7 +645,7 @@
                     "MinimumDistanceFactor": 0.25,
                     "MinimumVisibility": 0.20000000298023224,
                     "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 10.0,
+                    "SuspicionIncrease": 6.0,
                     "Type": "EnemyAIController"
                 },
                 {
@@ -1001,6 +1025,11 @@
                     ],
                     "PrefabName": "houseRoot",
                     "Type": "PrefabInstance"
+                },
+                {
+                    "Enable": true,
+                    "RoofObject": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+                    "Type": "RoofVisibilityController"
                 }
             ],
             "Layer": 1,
@@ -2690,7 +2719,7 @@
                 {
                     "ConsumeOnSuccessfulUse": true,
                     "Description": "古時計から外れた細い長針。",
-                    "DisplayName": "Clock Minute Hand",
+                    "DisplayName": "時計の長針",
                     "Enable": true,
                     "HeldPosition": {
                         "x": 0.6000000238418579,
@@ -2748,7 +2777,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "lighter_open_v02_GEO",
+                    "ModelPass": "lighter_closed_v02_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2757,7 +2786,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "lighter_open_v02_GEO",
+                    "TexPass": "lighter_closed_v02_GEO",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2765,14 +2794,14 @@
                     "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
                         "x": 171.6173858642578,
-                        "y": 6.899999618530273,
-                        "z": 26.694931030273438
+                        "y": 1.837975263595581,
+                        "z": 113.85440063476563
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 50.0,
@@ -2797,9 +2826,10 @@
                     "Type": "BoxCollider"
                 },
                 {
+                    "ClosedModelKey": "lighter_closed_v02_GEO",
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "火を灯すライター。",
-                    "DisplayName": "Lighter",
+                    "DisplayName": "ライター",
                     "Enable": true,
                     "HeldPosition": {
                         "x": 0.6000000238418579,
@@ -2824,6 +2854,7 @@
                         "z": 0.0
                     },
                     "MarkerSize": 1.5,
+                    "OpenModelKey": "lighter_open_v02_GEO",
                     "ShowMarker": true,
                     "Type": "LighterItem",
                     "WorldScale": {
@@ -2868,7 +2899,7 @@
                         0.058573223650455475
                     ],
                     "DrawRange": true,
-                    "Enable": true,
+                    "Enable": false,
                     "InnerAngleDegrees": 30.0,
                     "Intensity": 1.0,
                     "LightType": 0,
@@ -2962,7 +2993,7 @@
                 {
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "釘抜きやこじ開けに使う工具。",
-                    "DisplayName": "Crowbar",
+                    "DisplayName": "バール",
                     "Enable": true,
                     "HeldPosition": {
                         "x": 0.949999988079071,
@@ -3205,15 +3236,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 83.13453674316406,
-                        "y": 2.066768169403076,
-                        "z": 52.97314453125
+                        "x": 78.38505554199219,
+                        "y": 1.8541979789733887,
+                        "z": 49.7139892578125
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 0.05000000074505806,
@@ -3945,7 +3976,7 @@
                     "Intensity": 4.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 23.5,
+                    "Range": 60.0,
                     "Type": "LightComponent"
                 },
                 {
@@ -3953,7 +3984,7 @@
                     "ParentUUID": "b2c3d4e5-f6071829-3a4b5c6d-7e8f0112",
                     "Position": {
                         "x": 0.0,
-                        "y": -0.2980624735355377,
+                        "y": -0.46000000834465027,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -4243,7 +4274,7 @@
                     "Intensity": 4.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 23.5,
+                    "Range": 60.0,
                     "Type": "LightComponent"
                 },
                 {
@@ -4251,8 +4282,8 @@
                     "ParentUUID": "0718293a-4b5c6d7e-8f011223-34455667",
                     "Position": {
                         "x": 0.0,
-                        "y": -0.05067062005400658,
-                        "z": -2.0
+                        "y": -0.30000001192092896,
+                        "z": -0.6557374000549316
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -4571,8 +4602,8 @@
                     "Enable": true,
                     "ParentUUID": "c9195cfe-2943227c-c2d4d90-57d1d5d5",
                     "Position": {
-                        "x": 0.0075,
-                        "y": 0.0415,
+                        "x": 0.007499999832361937,
+                        "y": 0.04149999842047691,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -4582,23 +4613,23 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 0.018,
-                        "y": 0.032,
+                        "x": 0.017999999225139618,
+                        "y": 0.03200000151991844,
                         "z": 1.0
                     },
                     "Type": "Transform"
                 },
                 {
-                    "BaseAnchorV": 0.9,
+                    "BaseAnchorV": 0.8999999761581421,
                     "Brightness": 1.0,
                     "Columns": 4,
                     "Enable": true,
-                    "FlickerAmount": 0.12,
+                    "FlickerAmount": 0.11999999731779099,
                     "FrameCount": 16,
                     "FramesPerSecond": 18.0,
-                    "IgnitionDuration": 0.12,
-                    "LightFlickerAmount": 0.15,
-                    "MinViewHeightRatio": 0.35,
+                    "IgnitionDuration": 0.11999999731779099,
+                    "LightFlickerAmount": 0.15000000596046448,
+                    "MinViewHeightRatio": 0.3499999940395355,
                     "Rows": 4,
                     "SpriteKey": "T_LighterFlame_Sheet_001",
                     "Tint": {
@@ -4614,6 +4645,202 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "03bb1240-373a-4171-b438-3c26ab08a8b2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_AntiqueSideTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_AntiqueSideTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 168.88967895507813,
+                        "y": -10.59216022491455,
+                        "z": 113.60162353515625
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1922500133514404,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.0178825855255127,
+                        "y": 2.384500026702881,
+                        "z": 1.937406063079834
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "92f1024b-dfdc-40c8-9d23-ee1be48d35b1",
+                            "Uuid": "30b0cdce-8e6ca6a4-9af5d90-3033b2a8"
+                        }
+                    ],
+                    "PrefabName": "SideTablePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SideTablePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "30b0cdce-8e6ca6a4-9af5d90-3033b2a8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallBracketLamp_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallBracketLamp_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 165.04110717773438,
+                        "y": 26.89653968811035,
+                        "z": 121.44013977050781
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.08147206902503967,
+                        "z": -0.5439639687538147
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.7485760450363159,
+                        "y": 0.6696503162384033,
+                        "z": 1.0879281759262085
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1e14193e-7d6f-4b84-ae83-1b47b384f035",
+                            "Uuid": "98892c6-514fe78e-1eaa94f3-ff2339e"
+                        },
+                        {
+                            "LocalId": "9570f50d-a235-418c-8862-2f519bb83d15",
+                            "Uuid": "ecec375e-f331e8be-c8f2bc0-b2385026"
+                        }
+                    ],
+                    "PrefabName": "WallLightPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WallLightPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "98892c6-514fe78e-1eaa94f3-ff2339e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 3.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 40.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "98892c6-514fe78e-1eaa94f3-ff2339e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.30000001192092896,
+                        "z": -0.6557374000549316
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ecec375e-f331e8be-c8f2bc0-b2385026"
         }
     ]
 }
