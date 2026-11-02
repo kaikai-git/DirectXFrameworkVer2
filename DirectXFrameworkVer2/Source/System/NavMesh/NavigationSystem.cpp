@@ -24,13 +24,13 @@ namespace
 
     //Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
        
-    constexpr int NAVMESH_FILE_MAGIC = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
-    constexpr int NAVMESH_FILE_VERSION = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
+    constexpr int NavMeshFileMagic = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
+    constexpr int NavMeshFileVersion = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
 
     //NavMeshファイルの先頭に保存する情報
     struct NavMeshFileHeader
     {
-        int magic;                  //NAVMESH_FILE_MAGICを保存
+        int magic;                  //NavMeshFileMagicを保存
         int version;                //ファイル形式のバージョンを保存
         int tileCount;              //使用中のタイル数
         dtNavMeshParams params;     //DetourのNavMesh全体に関する初期化パラメータ
@@ -115,7 +115,7 @@ bool NavigationSystem::CollectGeometry(
 
         // 各サブセットのローカルインデックスを、
         // StaticMesh全体の頂点を参照するグローバルインデックスへ変換する。
-        // サブセットごとにvertexBaseが異なるため、SUBSET単位で処理する。
+        // サブセットごとにvertexBaseが異なるため、Subset単位で処理する。
         // 例：
         // 床のローカルインデックス   : 0, 1, 2
         // 階段のローカルインデックス : 0, 1, 2
@@ -124,7 +124,7 @@ bool NavigationSystem::CollectGeometry(
         // 床   : 0,   1,   2
         // 階段 : 100, 101, 102
         // にする
-        for (const SUBSET& subset : subsets)
+        for (const Subset& subset : subsets)
         {
             //subsetが使うインデックス範囲の終端を計算  subset.indexBase = 6 subset.indexNum = 3ならindeEnd = 9
             const size_t indexEnd = static_cast<size_t>(subset.indexBase) + subset.indexNum;
@@ -526,8 +526,8 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         //現在のポリゴンがRecastによって歩行可能と判定されたポリゴンかを確認している
         if (polyMesh->areas[i] == RC_WALKABLE_AREA)
         {
-            polyMesh->areas[i] = NAV_AREA_GROUND;
-            polyMesh->flags[i] = NAV_FLAG_WALK;
+            polyMesh->areas[i] = NavAreaGround;
+            polyMesh->flags[i] = NavFlagWalk;
         }
     }
 
@@ -637,7 +637,7 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     //Queryを初期化する
 
-    const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh, MAX_QUERY_NODES);
+    const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh, MaxQueryNodes);
 
     if (dtStatusFailed(queryStatus))
     {
@@ -926,7 +926,7 @@ bool NavigationSystem::FindNearestPointInBounds(
     // 検索対象に含めるポリゴンを設定する
     dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
 
-    filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグを持つポリゴンだけ含める
+    filter.setIncludeFlags(NavFlagWalk);  //NavFlagWalkフラグを持つポリゴンだけ含める
     filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
 
     // 入力位置の周囲だけを検索し、別フロアや遠方のポリゴンへ誤って吸着するのを防ぐ。
@@ -1002,7 +1002,7 @@ bool NavigationSystem::FindRandomPointAround(
 	}
 
 	dtQueryFilter filter;
-	filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグあり → 検索対象
+	filter.setIncludeFlags(NavFlagWalk);  //NavFlagWalkフラグあり → 検索対象
 	filter.setExcludeFlags(0);              //除外フラグ     → なし
 
     //Detour用のfloat[3]座標形式へ変換する
@@ -1088,7 +1088,7 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
   
 
     dtQueryFilter filter;
-    filter.setIncludeFlags(NAV_FLAG_WALK);
+    filter.setIncludeFlags(NavFlagWalk);
     filter.setExcludeFlags(0);
 
     //Detour形式の座標へ変換する
@@ -1108,11 +1108,11 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
 
     //経路を受け取る固定配列を用意
 
-    constexpr int MAX_PATH_POLYGONS = 256;      //経路へ格納出来る最大数
-    dtPolyRef polygonPath[MAX_PATH_POLYGONS]{}; //通過するポリゴンID
+    constexpr int MaxPathPolygons = 256;      //経路へ格納出来る最大数
+    dtPolyRef polygonPath[MaxPathPolygons]{}; //通過するポリゴンID
     int polygonPathCount = 0;                   //実際に取得できたポリゴン数
 
-    //startPolyRefからendPolyRefまでWALKフラグを持つポリゴンだけを通り最大256ポリゴンまで検索する
+    //startPolyRefからendPolyRefまでNavFlagWalkフラグを持つポリゴンだけを通り最大256ポリゴンまで検索する
     const dtStatus status = mNavMeshQuery->findPath
     (
             startPolyRef,
@@ -1122,7 +1122,7 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
             &filter,
             polygonPath,
             &polygonPathCount,
-            MAX_PATH_POLYGONS
+            MaxPathPolygons
     );
 
  /*   std::cout
@@ -1227,13 +1227,13 @@ bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPositio
         nearestEnd.z
     };
 
-    constexpr int MAX_STRAIGHT_PATH_POINTS = 256;
+    constexpr int MaxStraightPathPoints = 256;
 
-    float straightPath[MAX_STRAIGHT_PATH_POINTS * 3]{};             //通過地点の座標
+    float straightPath[MaxStraightPathPoints * 3]{};             //通過地点の座標
 
-    unsigned char straightPathFlags[MAX_STRAIGHT_PATH_POINTS]{};    //開始地点、終了地点、Off-Mesh接続などの種類
+    unsigned char straightPathFlags[MaxStraightPathPoints]{};    //開始地点、終了地点、Off-Mesh接続などの種類
 
-    dtPolyRef straightPathRefs[MAX_STRAIGHT_PATH_POINTS]{};         //各通過地点が所属するポリゴン     
+    dtPolyRef straightPathRefs[MaxStraightPathPoints]{};         //各通過地点が所属するポリゴン     
 
     int straightPathCount = 0;                                      //実際に取得できた通過地点数
 
@@ -1247,7 +1247,7 @@ bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPositio
         straightPathFlags,
         straightPathRefs,
         &straightPathCount,
-        MAX_STRAIGHT_PATH_POINTS,
+        MaxStraightPathPoints,
         0
     );
 
@@ -1322,8 +1322,8 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
 
     //NavMesh全体の基本情報をヘッダー構造体にまとめて、ファイルの先頭へ保存
     NavMeshFileHeader header{};
-    header.magic = NAVMESH_FILE_MAGIC;        
-    header.version = NAVMESH_FILE_VERSION;      
+    header.magic = NavMeshFileMagic;        
+    header.version = NavMeshFileVersion;      
     header.params = *navMesh->getParams();      
 
     //NavMeshTileHeaderは各タイル1個分の情報を保存する
@@ -1388,8 +1388,8 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
 
     //ヘッダーを検証する
     if (!file ||
-        header.magic != NAVMESH_FILE_MAGIC ||
-        header.version != NAVMESH_FILE_VERSION ||
+        header.magic != NavMeshFileMagic ||
+        header.version != NavMeshFileVersion ||
         header.tileCount <= 0)
     {
         return false;
@@ -1473,7 +1473,7 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
     const dtStatus queryStatus = newNavMeshQuery->init
     (
         newNavMesh,
-        MAX_QUERY_NODES
+        MaxQueryNodes
     );
 
     if (dtStatusFailed(queryStatus))

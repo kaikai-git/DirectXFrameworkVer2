@@ -44,10 +44,10 @@ private:
 		std::array<bool, CategoryCount> categoryEnabled{};	//カテゴリごとに描画するか
 	};
 
-	static bool mEnabled;
-	static std::array<ViewSettings, ViewCount> mViewSettings;
-	static DebugView mCurrentView;		//描画中のビュー
-	static bool mHasCurrentView;		//BeginViewからEndViewまでの間か
+	static bool sEnabled;
+	static std::array<ViewSettings, ViewCount> sViewSettings;
+	static DebugView sCurrentView;		//描画中のビュー
+	static bool sHasCurrentView;		//BeginViewからEndViewまでの間か
 
 	/**
 	 * @brief ビルド構成に応じたビューごとの初期設定を作る

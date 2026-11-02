@@ -34,7 +34,7 @@ public:
 
 private:
 	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
-	void InitializeView();
+	void InitView();
 	/**
 	 * @brief SceneViewの入力をカメラの移動と回転へ反映する
 	 * @param deltaTime 前フレームからの経過時間

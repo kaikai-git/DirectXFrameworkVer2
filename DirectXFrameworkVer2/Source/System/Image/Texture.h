@@ -10,10 +10,10 @@ class Texture
 {
 	
 private:
-	ComPtr<ID3D11ShaderResourceView>srv{};		//テクスチャやバッファデータをシェーダーが読み取り可能な形式にラップする
-	int width = 0;	//幅
-	int height = 0;	//高さ
-	int bpp = 0;	//1ピクセルあたりのチャンネル数（色成分の数）
+	ComPtr<ID3D11ShaderResourceView>mSRV{};		//テクスチャやバッファデータをシェーダーが読み取り可能な形式にラップする
+	int mWidth = 0;	//幅
+	int mHeight = 0;	//高さ
+	int mBPP = 0;	//1ピクセルあたりのチャンネル数（色成分の数）
 
 
 public:

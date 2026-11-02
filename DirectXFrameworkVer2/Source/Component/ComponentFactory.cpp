@@ -56,7 +56,7 @@
 #include "Component/Gimmick/TelevisionScreenRenderer.h"
 #include "Prefab/PrefabInstance.h"
 // 一括登録を呼ぶまでは空のままとし、翻訳単位ごとの自動登録は行わない。
-std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::componentFactories;
+std::map<std::string, std::function<Component*(GameObject*)>> ComponentFactory::sComponentFactories;
 
 void ComponentFactory::RegisterComponents()
 {
@@ -120,15 +120,15 @@ void ComponentFactory::RegisterComponents()
 Component* ComponentFactory::CreateComponent(const std::string& typeName, GameObject* gameObject)
 {
     if (!gameObject) return nullptr;
-    const auto it = componentFactories.find(typeName);
-    return it != componentFactories.end() ? it->second(gameObject) : nullptr;
+    const auto it = sComponentFactories.find(typeName);
+    return it != sComponentFactories.end() ? it->second(gameObject) : nullptr;
 }
 
 std::vector<std::string> ComponentFactory::GetRegisteredTypeNames()
 {
     std::vector<std::string> names;
-    names.reserve(componentFactories.size());
-    for (const auto& entry : componentFactories)
+    names.reserve(sComponentFactories.size());
+    for (const auto& entry : sComponentFactories)
     {
         names.push_back(entry.first);
     }

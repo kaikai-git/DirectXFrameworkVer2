@@ -13,9 +13,9 @@ class EnemyAIController :public Component
 	DECLARE_COMPONENT(EnemyAIController)
 
 private:
-	EnemyStateMachine enemyStateMachine;
-	EnemyAIBlackBoard enemyAIBlackBoard;
-	EnemyAIContext enemyAIContext;
+	EnemyStateMachine mEnemyStateMachine;
+	EnemyAIBlackBoard mEnemyAIBlackBoard;
+	EnemyAIContext mEnemyAIContext;
 	float mBaseSuspicionIncrease = 0.1f;//疑念度が上昇する速度
 	float mSuspicionDecrease = 0.1f;    //疑念度が減少する速度
 	void UpdatePerception(float deltaTime);
@@ -27,7 +27,7 @@ public:
 	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateSuspicion(float deltaTime);
-	EnemyStateType GetCurrentState() const { return enemyStateMachine.GetCurrentState(); }
+	EnemyStateType GetCurrentState() const { return mEnemyStateMachine.GetCurrentState(); }
 
 	void DebugComponent()override;
 

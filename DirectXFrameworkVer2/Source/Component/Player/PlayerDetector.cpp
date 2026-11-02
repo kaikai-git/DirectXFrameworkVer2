@@ -29,19 +29,19 @@ PlayerDetector::PlayerDetector(GameObject* owner, const int& updateOrder)
  */
 void PlayerDetector::StartRuntime()
 {
-	playerCam = nullptr;
+	mPlayerCam = nullptr;
 	if (mOwner)
 	{
 		for (GameObject* child : mOwner->GetChildren())
 		{
 			if (child && child->GetComponent<CameraComponent>())
 			{
-				playerCam = child;
+				mPlayerCam = child;
 				break;
 			}
 		}
 	}
-	if (!playerCam)
+	if (!mPlayerCam)
 	{
 		std::cerr << "PlayerDetector: CameraComponent was not found among Player children." << std::endl;
 	}
@@ -49,7 +49,7 @@ void PlayerDetector::StartRuntime()
 
 void PlayerDetector::UpdateRuntime(float deltaTime)
 {
-	if (!isEnabled)
+	if (!mIsEnabled)
 	{
 		mCanInteract = false;
 		return;
@@ -71,10 +71,10 @@ void PlayerDetector::OnInteract()
 		return;
 	}
 
-	for (const auto& component : detectedObject->components)
+	for (const auto& component : detectedObject->mComponents)
 	{
 		// 単発操作
-		if (InputAction::Triggered(INTERACT))
+		if (InputAction::Triggered(Action::Interact))
 		{
 			if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
 			{
@@ -83,7 +83,7 @@ void PlayerDetector::OnInteract()
 		}
 
 		// 長押し開始
-		if (InputAction::Triggered(INTERACT))
+		if (InputAction::Triggered(Action::Interact))
 		{
 			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
@@ -92,7 +92,7 @@ void PlayerDetector::OnInteract()
 		}
 
 		// 長押し中
-		if (InputAction::Pressed(INTERACT))
+		if (InputAction::Pressed(Action::Interact))
 		{
 			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
@@ -101,7 +101,7 @@ void PlayerDetector::OnInteract()
 		}
 
 		// 長押し終了
-		if (InputAction::Released(INTERACT))
+		if (InputAction::Released(Action::Interact))
 		{
 			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
@@ -113,12 +113,12 @@ void PlayerDetector::OnInteract()
 
 GameObject* PlayerDetector::FindInteractableObject() const
 {
-	if (!playerCam)
+	if (!mPlayerCam)
 	{
 		return nullptr;
 	}
 
-	Transform* cameraTransform = playerCam->GetComponent<Transform>();
+	Transform* cameraTransform = mPlayerCam->GetComponent<Transform>();
 	if (!cameraTransform)
 	{
 		return nullptr;
@@ -142,7 +142,7 @@ GameObject* PlayerDetector::FindInteractableObject() const
 
 	//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
 	bool isInteractable = false;
-	for (const auto& component : hit.hitObject->components)
+	for (const auto& component : hit.hitObject->mComponents)
 	{
 		if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
 			dynamic_cast<IItemUseTarget*>(component.get()))
@@ -170,14 +170,14 @@ GameObject* PlayerDetector::FindInteractableObject() const
 
 Transform* PlayerDetector::GetViewTransform() const
 {
-	return playerCam ? playerCam->GetComponent<Transform>() : nullptr;
+	return mPlayerCam ? mPlayerCam->GetComponent<Transform>() : nullptr;
 }
 
 bool PlayerDetector::IsInteractionAvailable() const
 {
 	// UI操作中は調査キーが別の操作に割り当てられるため、調査できない状態として扱う。
-	return isEnabled && mOwner && mOwner->GetActive() &&
-		InputAction::GetCurrentActionMap() == PLAYER;
+	return mIsEnabled && mOwner && mOwner->IsActive() &&
+		InputAction::GetCurrentActionMap() == ActionMap::Player;
 }
 
 bool PlayerDetector::IsTargetInView(
@@ -201,8 +201,8 @@ bool PlayerDetector::IsTargetInView(
 	}
 
 	// カメラと対象がほぼ重なっている場合はレイの向きを決められないが、間に遮蔽物も入り得ないため見えている扱いにする。
-	constexpr float overlapDistanceSquaredEpsilon = 0.000001f;
-	if (distanceSquared <= overlapDistanceSquaredEpsilon)
+	constexpr float OverlapDistanceSquaredEpsilon = 0.000001f;
+	if (distanceSquared <= OverlapDistanceSquaredEpsilon)
 	{
 		return true;
 	}

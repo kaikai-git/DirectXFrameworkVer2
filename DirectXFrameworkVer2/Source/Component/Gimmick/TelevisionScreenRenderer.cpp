@@ -60,7 +60,7 @@ bool TelevisionScreenRenderer::BindDrawShader()
 		// 失敗しても毎フレーム再コンパイルせず、消灯時の通常描画へ戻せる状態を保つ。
 		mTriedCreateShader = true;
 		if (FAILED(mScreenShader.Create("Shader/ModelVertexShader.hlsl",
-			"Shader/TelevisionPixelShader.hlsl", InputElementType::MODEL)) ||
+			"Shader/TelevisionPixelShader.hlsl", InputElementType::Model)) ||
 			!Renderer::CreateConstantBuffer(sizeof(ScreenConstants), mScreenBuffer.GetAddressOf()))
 		{
 			return false;

@@ -27,7 +27,7 @@ private:
 	Shader mShader;
 
 	DirectX::SimpleMath::Color mColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
-	std::string currentImageKey;
+	std::string mCurrentImageKey;
 	std::shared_ptr<Texture> mTexture;
 public:
 	Image(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");

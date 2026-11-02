@@ -7,7 +7,7 @@
 #include "ShadowTypes.h"
 
 using Microsoft::WRL::ComPtr;
-struct SUBSET;
+struct Subset;
 
 /**
  * @brief 種類別の影配列と各PassのGPU状態を管理し、全ウィンドウに同じ影を公開する
@@ -21,7 +21,7 @@ public:
 	 * @brief 影配列と共通GPU状態を初期化する
 	 * @return 作成結果
 	 */
-	HRESULT Initialize();
+	HRESULT Init();
 	/**
 	 * @brief 次フレームから使う解像度を設定し、描画中の共有影を差し替えない
 	 * @param resolution 一辺の解像度
@@ -67,7 +67,7 @@ public:
 	 * @param world ワールド行列
 	 * @param subsets インデックス描画範囲
 	 */
-	void DrawMesh(const DirectX::SimpleMath::Matrix& world, const std::vector<SUBSET>& subsets);
+	void DrawMesh(const DirectX::SimpleMath::Matrix& world, const std::vector<Subset>& subsets);
 
 	int GetSpotLimit() const { return mShadowEnabled ? mSpotLimit : 0; }
 	int GetPointLimit() const { return mShadowEnabled ? mPointLimit : 0; }
@@ -144,8 +144,8 @@ private:
 	bool mShadowEnabled = true;
 	// 遮蔽比較の結果をSceneの直接光へ反映する割合。
 	float mShadowStrength = 1.0f;
-	int mSpotLimit = MAX_SPOT_SHADOWS;
-	int mPointLimit = MAX_POINT_SHADOWS;
+	int mSpotLimit = MaxSpotShadows;
+	int mPointLimit = MaxPointShadows;
 	// 必要なGPUリソースがすべて作成済みかを示す。
 	bool mIsInitialized = false;
 	// UI編集後も、そのフレームで確定した影の状態は各ウィンドウで共有する。

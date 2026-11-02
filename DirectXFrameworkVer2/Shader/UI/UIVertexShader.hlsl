@@ -1,8 +1,8 @@
 #include "CommonUI.hlsli"
 
-PS_IN main(VS_IN input)
+PSInput main(VSInput input)
 {
-    PS_IN output;
+    PSInput output;
     
     float2 ndcPosition;    
     

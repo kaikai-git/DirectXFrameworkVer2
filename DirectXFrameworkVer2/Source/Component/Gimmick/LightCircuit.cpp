@@ -93,12 +93,12 @@ namespace
 			return;
 		}
 
-		for (const auto& component : object->components)
+		for (const auto& component : object->mComponents)
 		{
 			if (auto* light = dynamic_cast<LightComponent*>(component.get()))
 			{
 				// LightManagerは無効なライトを描画と照度判定の両方から外すため、有効状態だけで点灯を表せる。
-				light->SetEnable(enabled);
+				light->SetEnabled(enabled);
 			}
 		}
 

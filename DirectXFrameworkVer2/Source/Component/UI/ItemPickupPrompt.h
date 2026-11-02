@@ -35,7 +35,7 @@ private:
 	UIText* mNameText = nullptr;
 	Image* mBackground = nullptr;
 	Image* mMarker = nullptr;
-	DeviceType mAppliedDevice = GAME_PAD;
+	DeviceType mAppliedDevice = DeviceType::GamePad;
 	std::string mAppliedIconKey;
 	bool mHasAppliedIcon = false;
 

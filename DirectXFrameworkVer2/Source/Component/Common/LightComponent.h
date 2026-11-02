@@ -14,7 +14,7 @@ class LightComponent :public Component
 	DECLARE_COMPONENT(LightComponent)
 
 private:
-	LightData lightData;
+	LightData mLightData;
 	bool mDrawRange = true; //ライトの影響範囲をデバッグ表示するか
 	int mDebugSegmentCount = 32; //影響範囲の球を構成する1円あたりの線分数
 
@@ -37,10 +37,10 @@ public:
 	void DrawDebug(Renderer* renderer)override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Light; }
 	void LoadComponent(const nlohmann::json& compJson)override;       
-	float GetIntensity() const { return lightData.intensity; }
+	float GetIntensity() const { return mLightData.intensity; }
 	void SetIntensity(float intensity);
 	const LightData& GetLightData() const
 	{
-		return lightData;
+		return mLightData;
 	}
 };

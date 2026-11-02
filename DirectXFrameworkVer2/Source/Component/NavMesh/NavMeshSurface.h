@@ -23,7 +23,7 @@ private:
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
 	bool mDebugInitialized = false;
 	/** @brief EditとPlayで共通のNavMesh表示資源を一度だけ準備する */
-	void InitializeDebugVisuals();
+	void InitDebugVisuals();
 
     // Recastへ渡す入力ジオメトリのデバッグ描画用データ
     bool mDrawInputGeometry = true;                    ///< 入力ジオメトリの辺を描画するか
@@ -42,7 +42,7 @@ private:
     IndexBuffer mNavMeshDebugTriangleIndexBuffer;      ///< 塗りつぶし面用のインデックスバッファ
     VertexBuffer<Vertex3D> mNavMeshDebugVertexBuffer; ///< NavMeshの頂点バッファ
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
-    DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
+    DirectX::SimpleMath::Color mNavMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
     bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
 

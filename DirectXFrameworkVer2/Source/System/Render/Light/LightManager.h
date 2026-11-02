@@ -44,7 +44,7 @@ public:
 	float CalculateSpotLightIllumination(const LightData& data, const DirectX::SimpleMath::Vector3& lightToTarget, float distance) const;
 	bool IsLightVisible(const LightComponent* light, const DirectX::SimpleMath::Vector3& worldPosition, const GameObject* targetObject) const;
 	void RegisterLightComponent(LightComponent* light);	//ライトを登録　LightComponent側で呼び出す
-	void UnRegisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
+	void UnregisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
 
 
 	void DebugWindow();
@@ -56,7 +56,7 @@ public:
 	 * @return GPUへ送るライト定数バッファ
 	 */
 	LightConstantBuffer BuildLightBuffer(ShadowFrameData* shadowFrame = nullptr,
-		int spotLimit = MAX_SPOT_SHADOWS, int pointLimit = MAX_POINT_SHADOWS) const;
+		int spotLimit = MaxSpotShadows, int pointLimit = MaxPointShadows) const;
 	void LoadLightSetting();
 	void SaveLightSetting() const;
 

@@ -17,11 +17,11 @@ private:
 	typedef struct 
 	{
 		std::string assetKey;	// AssetRegistryへ登録された音声アセット名
-		bool bLoop;			// trueでループ。通常BGMはture、SEはfalse。
-	} PARAM;
+		bool loop;			// trueでループ。通常BGMはture、SEはfalse。
+	} Param;
 
 	// enumの並びと同じ順序で登録し、ラベルから再生するアセットを一意に決める。
-	PARAM m_bgmParam[(int)BGM_LABEL::MAX] =
+	Param mBGMParam[(int)BGMLabel::Max] =
 	{
 		{"BGM_Test", true},
 		{"BGM_TitleA", true},
@@ -30,29 +30,29 @@ private:
 		{"BGM_Chace", true},
 	};
 
-	IXAudio2* m_pXAudio2 = NULL;
+	IXAudio2* mXAudio2 = NULL;
 	bool mEnginePaused = false;
-	IXAudio2MasteringVoice* m_pMasteringVoice = NULL;
-	IXAudio2SubmixVoice* m_BGMSubmix = NULL;
-	IXAudio2SubmixVoice* m_SESubmix = NULL;
+	IXAudio2MasteringVoice* mMasteringVoice = NULL;
+	IXAudio2SubmixVoice* mBGMSubmix = NULL;
+	IXAudio2SubmixVoice* mSESubmix = NULL;
 
-	IXAudio2SourceVoice* m_bgmVoice[(int)BGM_LABEL::MAX] = {};
-	std::vector<SEVoice> m_seVoices[static_cast<int>(SE_LABEL::MAX)];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
+	IXAudio2SourceVoice* mBGMVoice[(int)BGMLabel::Max] = {};
+	std::vector<SEVoice> mSEVoices[static_cast<int>(SELabel::Max)];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
 
-	WAVEFORMATEXTENSIBLE m_bgmWfx[(int)BGM_LABEL::MAX];
-	WAVEFORMATEXTENSIBLE m_seWfx[(int)SE_LABEL::MAX];
+	WAVEFORMATEXTENSIBLE mBGMWfx[(int)BGMLabel::Max];
+	WAVEFORMATEXTENSIBLE mSEWfx[(int)SELabel::Max];
 
-	XAUDIO2_BUFFER m_bgmBuffer[(int)BGM_LABEL::MAX];
-	XAUDIO2_BUFFER m_seBuffer[(int)SE_LABEL::MAX];
+	XAUDIO2_BUFFER mBGMBuffer[(int)BGMLabel::Max];
+	XAUDIO2_BUFFER mSEBuffer[(int)SELabel::Max];
 
-	BYTE* m_bgmData[(int)BGM_LABEL::MAX] = {};
+	BYTE* mBGMData[(int)BGMLabel::Max] = {};
 	bool mMediaFoundationInitialized = false;
 	bool mCOMInitialized = false;
-	BYTE* m_seData[(int)SE_LABEL::MAX] = {};
+	BYTE* mSEData[(int)SELabel::Max] = {};
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
 	HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);
-	void CleanupFinishedSEVoices(SE_LABEL label);
+	void CleanupFinishedSEVoices(SELabel label);
 
 public:
 	// ゲームループ開始前に呼び出すサウンドの初期化処理
@@ -71,26 +71,26 @@ public:
 	/** @brief エンジンの一時停止状態を変えずに、全BGM・SEのVoiceを破棄する */
 	void StopAll();
 
-	void PlayBGM(BGM_LABEL label);
-	void ResumeBGM(BGM_LABEL label);
-	void StopBGM(BGM_LABEL label);
+	void PlayBGM(BGMLabel label);
+	void ResumeBGM(BGMLabel label);
+	void StopBGM(BGMLabel label);
 
-	void PlaySE(SE_LABEL label, float volume = 1.0f, const void* ownerKey = nullptr);
-	void ResumeSE(SE_LABEL label);
-	void StopSE(SE_LABEL label);
+	void PlaySE(SELabel label, float volume = 1.0f, const void* ownerKey = nullptr);
+	void ResumeSE(SELabel label);
+	void StopSE(SELabel label);
 	/**
 	 * @brief 指定した発生元のSEを停止し、ループ中のVoiceも破棄する
 	 * @param label 停止するSEの種類
 	 * @param ownerKey 再生元を識別するキー
 	 */
-	void StopSE(SE_LABEL label, const void* ownerKey);
+	void StopSE(SELabel label, const void* ownerKey);
 	/**
 	 * @brief 指定した発生元のSEが再生中か確認する
 	 * @param label 確認するSEの種類
 	 * @param ownerKey 再生元を識別するキー
 	 * @return 対応する音声バッファが残っている場合はtrue
 	 */
-	bool IsSEPlaying(SE_LABEL label, const void* ownerKey) const;
+	bool IsSEPlaying(SELabel label, const void* ownerKey) const;
 
 	void SetMasterVolume(float volume);
 	void SetBGMVolume(float volume);
@@ -99,6 +99,6 @@ public:
 	 * @param label 対象のBGM
 	 * @param volume SourceVoiceへ設定する音量
 	 */
-	void SetBGMVoiceVolume(BGM_LABEL label, float volume);
+	void SetBGMVoiceVolume(BGMLabel label, float volume);
 	void SetSEVolume(float volume);
 };

@@ -7,7 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <system_error>
 
-bool PostProcess::Initialize()
+bool PostProcess::Init()
 {
 	// 既に初期化済みなら作り直さない
 	if (mInitialized)
@@ -49,7 +49,7 @@ bool PostProcess::Initialize()
 	if (FAILED(mShader.Create(
 		"Shader/PostProcess/PostProcessVertexShader.hlsl",
 		"Shader/PostProcess/PostProcessPixelShader.hlsl",
-		InputElementType::SPRITE)))
+		InputElementType::Sprite)))
 	{
 		return false;
 	}

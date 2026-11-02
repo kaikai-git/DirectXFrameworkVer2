@@ -6,14 +6,14 @@ cbuffer UIScreenBuffer : register(b0)
     float2 padding;
 };
 
-struct VS_IN
+struct VSInput
 {
     float3 position : POSITION0;
     float4 color : COLOR0;
     float2 uv : TEXCOORD0;
 };
 
-struct PS_IN
+struct PSInput
 {
     float4 position : SV_POSITION;
     float4 color : COLOR0;

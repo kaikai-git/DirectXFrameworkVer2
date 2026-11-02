@@ -34,12 +34,12 @@ int main()
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
-		AssetRegistry::GetInstance().Initialize(projectDir / "assets");
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
 		const auto fixture = projectDir.parent_path() / "x64/LightSwitchTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();
@@ -95,16 +95,16 @@ int main()
 		const Quaternion offRotation = expectedRotation(Vector3(10.0f, 0.0f, 0.0f));
 
 		scene->StartEditor();
-		Require(!bulbLight->GetEnable() && !plainLight->GetEnable(), "Edit start must apply the saved off state, including child lights");
-		Require(otherLight->GetEnable(), "Lights outside the circuit must not change");
+		Require(!bulbLight->IsEnabled() && !plainLight->IsEnabled(), "Edit start must apply the saved off state, including child lights");
+		Require(otherLight->IsEnabled(), "Lights outside the circuit must not change");
 		Require(hasRotation(buttonA, offRotation) && hasRotation(buttonB, offRotation), "Buttons must show the off state");
 
 		scene->StartRuntime();
 		switchA->OnInteracted();
-		Require(circuit->IsOn() && bulbLight->GetEnable() && plainLight->GetEnable(), "Switch A must turn the circuit on");
+		Require(circuit->IsOn() && bulbLight->IsEnabled() && plainLight->IsEnabled(), "Switch A must turn the circuit on");
 		Require(hasRotation(buttonA, onRotation) && hasRotation(buttonB, onRotation), "Every switch in the circuit must show the on state");
 		switchB->OnInteracted();
-		Require(!circuit->IsOn() && !bulbLight->GetEnable() && !plainLight->GetEnable(), "Switch B must turn the same circuit off");
+		Require(!circuit->IsOn() && !bulbLight->IsEnabled() && !plainLight->IsEnabled(), "Switch B must turn the same circuit off");
 
 		// PlayerDetectorと同じ呼び出し口でも切り替わる。
 		static_cast<IInteracted*>(switchA)->OnInteracted(nullptr);
@@ -117,19 +117,19 @@ int main()
 			{"Switches", nlohmann::json::array({ switchA->GetOwner()->GetUUID() })},
 			{"Lights", nlohmann::json::array({ other->GetUUID() })}});
 		scene->StartEditor();
-		Require(!otherLight->GetEnable(), "Hall circuit must start off");
+		Require(!otherLight->IsEnabled(), "Hall circuit must start off");
 		switchA->OnInteracted();
-		Require(!circuit->IsOn() && hallCircuit->IsOn() && otherLight->GetEnable(), "Switch must toggle every circuit that contains it");
+		Require(!circuit->IsOn() && hallCircuit->IsOn() && otherLight->IsEnabled(), "Switch must toggle every circuit that contains it");
 
 		// 無効なスイッチと無効な回路は反応しない。
-		switchA->SetEnable(false);
+		switchA->SetEnabled(false);
 		switchA->OnInteracted();
 		Require(!circuit->IsOn() && hallCircuit->IsOn(), "Disabled switch must not toggle");
-		switchA->SetEnable(true);
-		circuit->SetEnable(false);
+		switchA->SetEnabled(true);
+		circuit->SetEnabled(false);
 		switchB->OnInteracted();
 		Require(!circuit->IsOn(), "Disabled circuit must not toggle");
-		circuit->SetEnable(true);
+		circuit->SetEnabled(true);
 
 		// どの回路にも入っていないスイッチを押しても、何も変わらない。
 		loneSwitch->OnInteracted();
@@ -144,12 +144,12 @@ int main()
 		restored->LoadComponent(saved);
 		Require(restored->ContainsSwitch(switchA->GetOwner()) && restored->ContainsSwitch(switchB->GetOwner()) &&
 			!restored->ContainsSwitch(loneSwitch->GetOwner()), "Restored circuit must keep its switches");
-		restored->SetEnable(false);
+		restored->SetEnabled(false);
 
 		// Edit・Pause中にInspectorで初期状態を変えると、その場でライトへ反映される。
 		circuit->LoadComponent({{"IsOn", true}});
 		circuit->UpdateEditor(0.0f);
-		Require(bulbLight->GetEnable() && plainLight->GetEnable() && hasRotation(buttonA, onRotation), "Inspector change must apply immediately");
+		Require(bulbLight->IsEnabled() && plainLight->IsEnabled() && hasRotation(buttonA, onRotation), "Inspector change must apply immediately");
 
 		// 複合プレハブと同じく、回路の子にランプとスイッチを置くだけで、参照リスト無しに紐付く。
 		GameObject* compositeRoot = GameObject::Instantiate("LightAndSwitch");
@@ -163,11 +163,11 @@ int main()
 		LightSwitch* compositeSwitch = makeSwitch("CompositeSwitch", compositeButton);
 		compositeSwitch->GetOwner()->GetTransform()->SetParent(compositeRoot->GetTransform(), false);
 		scene->StartEditor();
-		Require(!compositeLight->GetEnable() && hasRotation(compositeButton, offRotation), "Child lights and switches must follow the circuit start state");
+		Require(!compositeLight->IsEnabled() && hasRotation(compositeButton, offRotation), "Child lights and switches must follow the circuit start state");
 		Require(compositeCircuit->ContainsSwitch(compositeSwitch->GetOwner()), "Child switch must belong to the parent circuit");
 		const bool kitchenWasOn = circuit->IsOn();
 		compositeSwitch->OnInteracted();
-		Require(compositeCircuit->IsOn() && compositeLight->GetEnable() && hasRotation(compositeButton, onRotation), "Child switch must toggle its parent circuit");
+		Require(compositeCircuit->IsOn() && compositeLight->IsEnabled() && hasRotation(compositeButton, onRotation), "Child switch must toggle its parent circuit");
 		Require(circuit->IsOn() == kitchenWasOn, "Child switch must not toggle other circuits");
 		// 子の自動登録を切ると、親子関係だけでは紐付かない。
 		compositeCircuit->LoadComponent({{"CollectChildren", false}});
@@ -188,12 +188,12 @@ int main()
 				{{"Type", "LightComponent"}} })}});
 		lateCircuit->LoadComponent({{"IsOn", false}, {"Lights", nlohmann::json::array({ "late-lamp-0001" })}});
 		auto* lateLight = lateBulb->GetComponent<LightComponent>();
-		Require(lateLight && lateLight->GetEnable(), "Late light must start enabled before the circuit applies");
+		Require(lateLight && lateLight->IsEnabled(), "Late light must start enabled before the circuit applies");
 		scene->StartRuntime();
 		lateCircuit->UpdateRuntime(0.0f);
-		Require(!lateLight->GetEnable(), "First runtime update must apply the initial state to lights resolved after the circuit started");
+		Require(!lateLight->IsEnabled(), "First runtime update must apply the initial state to lights resolved after the circuit started");
 
-		manager.Shutdown();
+		manager.Uninit();
 		std::cout << "PASS: edit start state, child lights, two switches, button visuals, interactor overload, "
 			"multiple circuits, disabled switch/circuit, unregistered switch, save/load, inspector change, child collection, late hierarchy\n";
 		return 0;

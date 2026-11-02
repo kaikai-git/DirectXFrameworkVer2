@@ -6,7 +6,7 @@
 
 enum class FadeType
 {
-	NONE,
+	None,
 	FadeOut,
 	FadeIn
 };
@@ -38,7 +38,7 @@ public :
 	bool RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime);
 
 private:
-	bool isFading = false;		// フェード中かどうか
+	bool mIsFading = false;		// フェード中かどうか
 	Image* mImage = nullptr;	// フェード用の黒い幕として使う画像
 	float mFadeTime = 0.0f;		// 最後に要求されたフェード時間（秒）
 	float mProgressRate = 0.0f;	// フェードの進行率（0.0～1.0）

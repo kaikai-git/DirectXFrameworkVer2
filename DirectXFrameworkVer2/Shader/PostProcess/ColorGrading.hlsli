@@ -3,12 +3,12 @@
 
 struct ColorGradingSettings
 {
-    uint gColorGradingEnabled;
-    float gExposure;
-    float gContrast;
-    float gSaturation;
-    float gGamma;
-    float3 gTint;
+    uint colorGradingEnabled;
+    float exposure;
+    float contrast;
+    float saturation;
+    float gamma;
+    float3 tint;
 };
 
 /**

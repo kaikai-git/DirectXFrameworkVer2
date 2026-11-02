@@ -5,19 +5,19 @@
 
 class IPointerInput;
 
-enum DeviceType
+enum class DeviceType
 {
-	GAME_PAD,
-	KEYBOARD_MOUSE,
+	GamePad,
+	KeyboardMouse,
 
 };
 class InputSystem
 {
 private:
-	static InputSystem* instance;
-	static DeviceType currentDeviceType;// = GAME_PAD;
-	std::unordered_map<DeviceType, std::unique_ptr<IInputDevice>>device;
-	IPointerInput* pointerInput = nullptr;
+	static InputSystem* sInstance;
+	static DeviceType sCurrentDeviceType;// = DeviceType::GamePad;
+	std::unordered_map<DeviceType, std::unique_ptr<IInputDevice>>mDevice;
+	IPointerInput* mPointerInput = nullptr;
 	void ChangeDevice(DeviceType newDeviceType);
 
 public:
@@ -28,13 +28,13 @@ public:
 	//ウィンドウが受け取った入力メッセージを対応する入力デバイスへ渡す
 	void ProcessWindowMessage(HWND windowHandle, UINT message, WPARAM wParam, LPARAM lParam);
 
-	static InputSystem* GetCurrent() { return instance; }
-	static DeviceType GetActiveDevice() { return currentDeviceType; }
-	const IPointerInput* GetPointerInput() const { return pointerInput; }
+	static InputSystem* GetCurrent() { return sInstance; }
+	static DeviceType GetActiveDevice() { return sCurrentDeviceType; }
+	const IPointerInput* GetPointerInput() const { return mPointerInput; }
 	IInputDevice* GetDevice(DeviceType deviceType) const 
 	{
-		auto it = device.find(deviceType);
-		return (it != device.end()) ? it->second.get() : nullptr;
+		auto it = mDevice.find(deviceType);
+		return (it != mDevice.end()) ? it->second.get() : nullptr;
 	}
 };
 

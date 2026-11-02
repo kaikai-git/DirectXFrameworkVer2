@@ -29,7 +29,7 @@ UI GameObject
 | `Source/System/Input/IPointerInput.h` | UIが利用するポインター情報の抽象インターフェース |
 | `Source/System/Input/KeyboardMouseDevice.h/.cpp` | キーボードとマウスを1つの入力デバイスとして扱う |
 | `Source/System/Input/InputSystem.h/.cpp` | 入力デバイスの更新とアクティブデバイスの切り替えを行う |
-| `Source/System/Input/Mapping.h` | `MouseButton`、`UI_CLICK`などの入力定義を持つ |
+| `Source/System/Input/Mapping.h` | `MouseButton`、`Action::UIClick`などの入力定義を持つ |
 | `Source/System/Input/InputAction.cpp` | マウス・キーボード・ゲームパッドをアクションへ割り当てる |
 | `Source/System/Window/WindowManager.h/.cpp` | フォーカス中のエンジンウィンドウを取得する |
 | `Source/Component/UI/RectTransform.h/.cpp` | UIの矩形を計算する |
@@ -76,10 +76,10 @@ inputSystem.Update();
 入力デバイスの種類は次の2つです。
 
 ```cpp
-enum DeviceType
+enum class DeviceType
 {
-    GAME_PAD,
-    KEYBOARD_MOUSE
+    GamePad,
+    KeyboardMouse
 };
 ```
 
@@ -94,7 +94,7 @@ private:
 };
 ```
 
-この構成により、キーボードからマウスへ持ち替えてもアクティブデバイスは変わりません。ゲームパッドを操作した場合だけ、`GAME_PAD`へ切り替わります。
+この構成により、キーボードからマウスへ持ち替えてもアクティブデバイスは変わりません。ゲームパッドを操作した場合だけ、`DeviceType::GamePad`へ切り替わります。
 
 `KeyboardMouseDevice`は`IPointerInput`も実装しています。Buttonは具体的な`MouseDevice`を取得せず、次の抽象インターフェースから位置、描画範囲、フォーカス状態を取得します。
 
@@ -103,7 +103,7 @@ const IPointerInput* pointer =
     InputSystem::GetCurrent()->GetPointerInput();
 ```
 
-`InputSystem`は`KEYBOARD_MOUSE`を検索して具体型へキャストしません。初期化時にポインター機能を`IPointerInput`として登録して保持します。
+`InputSystem`は`DeviceType::KeyboardMouse`を検索して具体型へキャストしません。初期化時にポインター機能を`IPointerInput`として登録して保持します。
 
 ## 5. MouseDeviceの役割
 
@@ -150,31 +150,31 @@ uiY = clientY * viewportHeight / clientHeight;
 
 Button用入力は、マウスクリックと抽象的な決定操作を分離しています。
 
-### UI_CLICK
+### Action::UIClick
 
 ```text
-UI_CLICK
+Action::UIClick
 └─ マウス左ボタン
 ```
 
-`UI_CLICK`は`PLAYER`と`UI`の両アクションマップへ登録されています。そのため、通常ゲーム中のHUDとタイトル画面の両方でマウス操作できます。
+`Action::UIClick`は`ActionMap::Player`と`ActionMap::UI`の両アクションマップへ登録されています。そのため、通常ゲーム中のHUDとタイトル画面の両方でマウス操作できます。
 
-### DECIDE
+### Action::Decide
 
 ```text
-DECIDE
+Action::Decide
 ├─ Enterキー
 └─ ゲームパッドA
 ```
 
-`DECIDE`は`UI`アクションマップで有効です。タイトルシーンでは`UI`、通常のテストシーンでは`PLAYER`へ切り替えています。
+`Action::Decide`は`ActionMap::UI`アクションマップで有効です。タイトルシーンでは`ActionMap::UI`、通常のテストシーンでは`ActionMap::Player`へ切り替えています。
 
 ```cpp
-InputAction::ChangeActionMap(UI);
-InputAction::ChangeActionMap(PLAYER);
+InputAction::ChangeActionMap(ActionMap::UI);
+InputAction::ChangeActionMap(ActionMap::Player);
 ```
 
-ゲーム中にメニューを開く場合は、メニューを開いたタイミングで`UI`へ変更し、閉じたタイミングで`PLAYER`へ戻します。
+ゲーム中にメニューを開く場合は、メニューを開いたタイミングで`ActionMap::UI`へ変更し、閉じたタイミングで`ActionMap::Player`へ戻します。
 
 ## 7. RectTransformの当たり判定
 
@@ -205,10 +205,10 @@ Buttonは4つの状態を持ちます。
 ```cpp
 enum class ButtonState
 {
-    NORMAL,
-    HOVERED,
-    PRESSED,
-    DISABLED
+    Normal,
+    Hovered,
+    Pressed,
+    Disabled
 };
 ```
 
@@ -216,14 +216,14 @@ enum class ButtonState
                     マウスが入る
        ┌─────────────────────────┐
        │                         ▼
-    NORMAL                    HOVERED
+    Normal                    Hovered
        ▲                         │
        │                         │ 左ボタンを押す
        │                         ▼
-       └───────────────────── PRESSED
+       └───────────────────── Pressed
           外へ出る／ボタンを離す
 
-    Interactable = false → DISABLED
+    Interactable = false → Disabled
 ```
 
 状態に応じてImageへ次の色を設定します。

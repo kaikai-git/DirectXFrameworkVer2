@@ -254,7 +254,7 @@
     <ClCompile Include="Source\System\Input\KeyboardMouseDevice.cpp" />
     <ClCompile Include="Source\System\Input\MouseDevice.cpp" />
     <ClCompile Include="Source\System\Meta\Application.cpp" />
-    <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\AssimpParse.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\BoxCollider.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp" />
     <ClCompile Include="Source\GameObject\Camera\Camera.cpp" />
@@ -276,7 +276,7 @@
     <ClCompile Include="Source\Component\Common\MeshRenderer.cpp" />
     <ClCompile Include="Source\System\Render\Renderer.cpp" />
     <ClCompile Include="Source\System\Render\OutlineRenderer.cpp" />
-    <ClCompile Include="Source\System\Image\ResourseManager.cpp" />
+    <ClCompile Include="Source\System\Image\ResourceManager.cpp" />
     <ClCompile Include="Source\Scene\Base\Scene.cpp" />
     <ClCompile Include="Source\Prefab\PrefabUtility.cpp" />
     <ClCompile Include="Source\Prefab\PrefabInstance.cpp" />
@@ -429,7 +429,7 @@
     <ClInclude Include="Source\System\Input\MouseDevice.h" />
     <ClInclude Include="Source\System\Input\Mapping.h" />
     <ClInclude Include="Source\System\Meta\Application.h" />
-    <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h" />
+    <ClInclude Include="Source\System\Mesh\Model\AssimpParse.h" />
     <ClInclude Include="Source\Component\Common\Collider\BoxCollider.h" />
     <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h" />
     <ClInclude Include="Source\GameObject\Camera\Camera.h" />
@@ -459,7 +459,7 @@
     <ClInclude Include="Source\System\Render\VertexTypes.h" />
     <ClInclude Include="Source\System\Render\ShadowTypes.h" />
     <ClInclude Include="Source\System\Render\IShadowCaster.h" />
-    <ClInclude Include="Source\System\Image\ResourseManager.h" />
+    <ClInclude Include="Source\System\Image\ResourceManager.h" />
     <ClInclude Include="Source\Scene\Base\Scene.h" />
     <ClInclude Include="Source\Prefab\PrefabUtility.h" />
     <ClInclude Include="Source\Prefab\PrefabInstance.h" />

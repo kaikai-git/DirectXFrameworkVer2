@@ -61,7 +61,7 @@ void ItemPickupPrompt::ResolveReferences()
 	{
 		if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 		{
-			detectorObject = scene->FindGameObjectWithTag(Tag::PLAYER);
+			detectorObject = scene->FindGameObjectWithTag(Tag::Player);
 		}
 	}
 	mPlayerDetector = detectorObject ? detectorObject->GetComponent<PlayerDetector>() : nullptr;
@@ -101,19 +101,19 @@ void ItemPickupPrompt::SetVisible(bool visible)
 {
 	if (mKeyIcon)
 	{
-		mKeyIcon->SetEnable(visible);
+		mKeyIcon->SetEnabled(visible);
 	}
 	if (mNameText)
 	{
-		mNameText->SetEnable(visible);
+		mNameText->SetEnabled(visible);
 	}
 	if (mBackground)
 	{
-		mBackground->SetEnable(visible);
+		mBackground->SetEnabled(visible);
 	}
 	if (mMarker)
 	{
-		mMarker->SetEnable(visible);
+		mMarker->SetEnabled(visible);
 	}
 }
 
@@ -124,7 +124,7 @@ void ItemPickupPrompt::ApplyKeyIcon()
 		return;
 	}
 	const DeviceType device = InputSystem::GetActiveDevice();
-	const std::string& key = device == GAME_PAD ? mGamepadIconKey : mKeyboardIconKey;
+	const std::string& key = device == DeviceType::GamePad ? mGamepadIconKey : mKeyboardIconKey;
 	if (mHasAppliedIcon && mAppliedDevice == device && mAppliedIconKey == key)
 	{
 		return;

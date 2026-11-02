@@ -63,18 +63,18 @@
 class DebugInput {
 private:
 	//自身のインスタンス
-	static DebugInput* m_Instance;
-	static bool isEnabled;
+	static DebugInput* sInstance;
+	static bool sIsEnabled;
 
 	//キー入力情報を保存する変数
-	BYTE keyState[256];
-	BYTE keyState_old[256];
+	BYTE mKeyState[256];
+	BYTE mPrevKeyState[256];
 
 	//コントローラー入力情報を保存する変数
-	XINPUT_STATE controllerState;
-	XINPUT_STATE controllerState_old;
+	XINPUT_STATE mControllerState;
+	XINPUT_STATE mPrevControllerState;
 
-	int VibrationTime; //振動継続時間をカウントする変数
+	int mVibrationTime; //振動継続時間をカウントする変数
 
 public:
 
@@ -83,8 +83,8 @@ public:
 	static void Create(); //作成
 	static void Update(); //更新
 	static void Release(); //解放
-	static void SetEnabled(bool enabled) { isEnabled = enabled; }
-	static bool GetEnabled() { return isEnabled; }
+	static void SetEnabled(bool enabled) { sIsEnabled = enabled; }
+	static bool IsEnabled() { return sIsEnabled; }
 
 	//キー入力
 	static bool GetKeyPress(int key);   //プレス(押している間ずっと)

@@ -5,26 +5,26 @@
 #include "Enemy/EnemyHearing.h"
 #include "EnemyStateMachine.h"
 #include "Transform.h"
-AlertState::AlertState(EnemyAIContext* context) : context(context)
+AlertState::AlertState(EnemyAIContext* context) : mContext(context)
 {
 }
 
 void AlertState::EnterState()
 {
-	context->enemyMover->Stop();
-    context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+	mContext->enemyMover->Stop();
+    mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 
 }
 
 void AlertState::UpdateState(float deltaTime)
 {
-	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
-    if (blackboard->player)
+    if (blackboard->mPlayer)
     {
-        Transform* enemyTransform = context->enemyMover->GetOwner() ->GetComponent<Transform>();
+        Transform* enemyTransform = mContext->enemyMover->GetOwner() ->GetComponent<Transform>();
 
-        Transform* playerTransform = blackboard->player->GetComponent<Transform>();
+        Transform* playerTransform = blackboard->mPlayer->GetComponent<Transform>();
 
         if (enemyTransform && playerTransform)
         {
@@ -32,20 +32,20 @@ void AlertState::UpdateState(float deltaTime)
 
             direction.y = 0.0f;
 
-            context->enemyMover->LookAtDirection(direction);
+            mContext->enemyMover->LookAtDirection(direction);
         }
     }
 
 
     if (blackboard->IsPlayerDetected())
     {
-        context->stateMachine->ChangeState(EnemyStateType::CHASE);
+        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
         return;
     }
 
-    if (!blackboard->canSeePlayer && blackboard->GetSuspicion() <= 0.0f)
+    if (!blackboard->mCanSeePlayer && blackboard->GetSuspicion() <= 0.0f)
     {
-        context->stateMachine->ChangeState( EnemyStateType::PATROL);
+        mContext->stateMachine->ChangeState( EnemyStateType::Patrol);
     }
 
 }

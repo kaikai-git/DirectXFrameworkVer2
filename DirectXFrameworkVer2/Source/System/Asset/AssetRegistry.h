@@ -10,7 +10,7 @@ class AssetRegistry
 public:
     static AssetRegistry& GetInstance();
 
-    void Initialize(const std::filesystem::path& assetRoot = "assets");
+    void Init(const std::filesystem::path& assetRoot = "assets");
 
     const std::map<std::string, std::string>& GetModelMap() const;
     const std::map<std::string, std::string>& GetSpriteMap() const;
@@ -30,7 +30,7 @@ private:
     void RegisterSound(const std::filesystem::path& path);
 
 private:
-    std::map<std::string, std::string> modelMap;    /**/
-    std::map<std::string, std::string> spriteMap;
-    std::map<std::string, std::string> soundMap;
+    std::map<std::string, std::string> mModelMap;    /**/
+    std::map<std::string, std::string> mSpriteMap;
+    std::map<std::string, std::string> mSoundMap;
 };

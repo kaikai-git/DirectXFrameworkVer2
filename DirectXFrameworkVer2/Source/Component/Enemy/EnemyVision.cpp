@@ -43,7 +43,7 @@ void EnemyVision::StartRuntime()
     // 明示的に対象が設定されていない場合は、名前変更の影響を受けないTagでプレイヤーを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())
     {
-        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectWithTag(Tag::PLAYER);
+        mTarget = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectWithTag(Tag::Player);
     }
 	if (!mTarget)
 	{
@@ -161,7 +161,7 @@ bool EnemyVision::IsMarkerVisible(const DirectX::SimpleMath::Vector3& markerPosi
     // 最初の衝突が対象プレイヤーなら、その外形が見えているものとして扱う。
     // 壁など別のオブジェクトが先に当たった場合は従来どおり視線を遮る。
     const bool visible = !hit.isHit ||
-        (hit.hitObject && (hit.hitObject == mTarget || hit.hitObject->GetTag() == Tag::PLAYER_MARKER));
+        (hit.hitObject && (hit.hitObject == mTarget || hit.hitObject->GetTag() == Tag::PlayerMarker));
 
     //レイのデバッグ描画
     Physics::DrawRay(eyeRay, visible ? DirectX::SimpleMath::Vector3(0.0f, 1.0f, 0.0f) 
@@ -179,7 +179,7 @@ float EnemyVision::CalculateTargetVisibility()
     mVisibleMarkerCount = 0;        //敵から見えているマーカーの数
     mValidMarkerCount = 0;          //評価するマーカーの総数
 
-    if (!mPlayerColliderMarker || !mTransform || !mTarget || !mTarget->GetActive() || mTarget == mOwner)
+    if (!mPlayerColliderMarker || !mTransform || !mTarget || !mTarget->IsActive() || mTarget == mOwner)
     {
         return 0.0f;
     }
@@ -191,7 +191,7 @@ float EnemyVision::CalculateTargetVisibility()
     {
         GameObject* markerObject = markerCollider ? markerCollider->GetOwner() : nullptr;
         Transform* markerTransform = markerObject ? markerObject->GetComponent<Transform>() : nullptr;
-        if (!markerCollider || !markerCollider->GetEnable() || !markerObject || !markerObject->GetActive() || !markerTransform)
+        if (!markerCollider || !markerCollider->IsEnabled() || !markerObject || !markerObject->IsActive() || !markerTransform)
         {
             continue;
         }
@@ -225,7 +225,7 @@ void EnemyVision::DrawDebug(Renderer* renderer)
     if (!renderer ||
         !mDrawVision ||
         !mTransform ||
-        !Debugger::GetInstance().isDebug)
+        !Debugger::GetInstance().mIsDebug)
     {
         return;
     }

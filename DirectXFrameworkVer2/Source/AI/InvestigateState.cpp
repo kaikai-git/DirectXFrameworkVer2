@@ -6,70 +6,70 @@
 #include "EnemyStateMachine.h"
 
 
-InvestigateState::InvestigateState(EnemyAIContext* context) : context(context)
+InvestigateState::InvestigateState(EnemyAIContext* context) : mContext(context)
 {
 
 }
 
 void InvestigateState::EnterState()
 {
-    if (!context ||
-        !context->enemyAIBlackBoard ||
-        !context->enemyMover)
+    if (!mContext ||
+        !mContext->enemyAIBlackBoard ||
+        !mContext->enemyMover)
     {
         return;
     }
 
-    mInvestigationPosition = context->enemyAIBlackBoard->lastHeardPosition;
+    mInvestigationPosition = mContext->enemyAIBlackBoard->mLastHeardPosition;
 
-    context->enemyMover->SetDestination(mInvestigationPosition);
+    mContext->enemyMover->SetDestination(mInvestigationPosition);
 
 	//調査時間は目的地へ到着してから減らし始める
 	mInvestigationTimer = mInvestigationDuration;
-    context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+    mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 
 }
 
 void InvestigateState::UpdateState(float deltaTime)
 {
-    if (!context ||
-        !context->enemyAIBlackBoard ||
-        !context->enemyMover ||
-        !context->stateMachine)
+    if (!mContext ||
+        !mContext->enemyAIBlackBoard ||
+        !mContext->enemyMover ||
+        !mContext->stateMachine)
     {
         return;
     }
 
-    EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+    EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
     // 調査中に疑念度が最大になり、プレイヤーを発見した
     if (blackboard->IsPlayerDetected())
     {
-        context->stateMachine->ChangeState(EnemyStateType::CHASE);
+        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 
         return;
     }
 
     // 新しい音を聞いたので調査地点を更新
-    if (blackboard->heardSound)
+    if (blackboard->mHeardSound)
     {
-        mInvestigationPosition = blackboard->lastHeardPosition;
+        mInvestigationPosition = blackboard->mLastHeardPosition;
 
-        context->enemyMover->SetDestination(mInvestigationPosition);
+        mContext->enemyMover->SetDestination(mInvestigationPosition);
 
         mInvestigationTimer = mInvestigationDuration;
 		return;
     }
 
 	//経路が見つからず、目的地にも到着していない場合は調査を中断する
-	if (!context->enemyMover->HasPath() &&!context->enemyMover->HasArrived())
+	if (!mContext->enemyMover->HasPath() &&!mContext->enemyMover->HasArrived())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 		return;
 	}
 
 	//音の位置へ移動している間は調査時間を減らさない
-	if (!context->enemyMover->HasArrived())
+	if (!mContext->enemyMover->HasArrived())
 	{
 		return;
 	}
@@ -78,7 +78,7 @@ void InvestigateState::UpdateState(float deltaTime)
 
     if (mInvestigationTimer <= 0.0f)
     {
-        context->stateMachine->ChangeState(EnemyStateType::PATROL);
+        mContext->stateMachine->ChangeState(EnemyStateType::Patrol);
     }
 }
 

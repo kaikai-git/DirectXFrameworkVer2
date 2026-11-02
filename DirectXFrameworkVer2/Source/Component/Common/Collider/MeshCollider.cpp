@@ -283,8 +283,8 @@ void MeshCollider::UpdateEditor(float deltaTime)
 void MeshCollider::DrawDebug(Renderer* renderer)
 {
 	//デバッグ描画が無効、またはコライダーが未生成なら何も描画しない。
-	if (!renderer || !isDrawDebug || !isEnabled ||
-		!Debugger::GetInstance().isDebug || !mHasCollisionMesh  || !mTransform)
+	if (!renderer || !mIsDrawDebug || !mIsEnabled ||
+		!Debugger::GetInstance().mIsDebug || !mHasCollisionMesh  || !mTransform)
 	{
 		return;
 	}
@@ -736,7 +736,7 @@ bool MeshCollider::BuildCollisionMesh()
 	if (!subsets.empty())
 	{
 		//サブセットのインデックスはローカル番号なので、vertexBaseを加算する。
-		for (const SUBSET& subset : subsets)
+		for (const Subset& subset : subsets)
 		{
 			if (subset.indexNum % 3 != 0 ||
 				subset.indexBase > indices.size() ||

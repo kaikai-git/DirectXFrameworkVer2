@@ -4,102 +4,102 @@
 #include <iostream>
 #include <SimpleMath.h>
 
- std::unordered_map<Action, std::vector<InputAction::Binding>> InputAction::m_bindings;
- InputSystem*  InputAction::inputSystem = nullptr;
- ActionMap InputAction::currentActionMap = PLAYER;
- bool InputAction::isEnabled = true;
+ std::unordered_map<Action, std::vector<InputAction::Binding>> InputAction::sBindings;
+ InputSystem*  InputAction::sInputSystem = nullptr;
+ ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
+ bool InputAction::sIsEnabled = true;
 
 void InputAction::Init(InputSystem* system)
 {
-	inputSystem = system;
-	m_bindings.clear();
+	sInputSystem = system;
+	sBindings.clear();
 
 
 	//Binding keyjump;
-	//keyjump.actionMap = PLAYER;
-	//keyjump.actionType = BUTTON;
+	//keyjump.actionMap = ActionMap::Player;
+	//keyjump.actionType = ActionType::Button;
 	//keyjump.bindingValue = ButtonBinding{ VK_SPACE };
-	//keyjump.deviceType = KEYBOARD_MOUSE;
+	//keyjump.deviceType = DeviceType::KeyboardMouse;
 	//Bind(JUMP, keyjump);
 
 
 	//Binding contjump;
-	//contjump.actionMap = PLAYER;
-	//contjump.actionType = BUTTON;
+	//contjump.actionMap = ActionMap::Player;
+	//contjump.actionType = ActionType::Button;
 	//contjump.bindingValue = ButtonBinding{ XINPUT_A };
-	//contjump.deviceType = GAME_PAD;
+	//contjump.deviceType = DeviceType::GamePad;
 	//Bind(JUMP, contjump);
 
 
 
 	/*Binding conMove;
-	conMove.actionMap = PLAYER;
-	conMove.actionType = VECTOR2;
-	conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_RIGHT_TRIGGER,GamePadAnalogCode::XINPUT_LEFT_TRIGGER ,GamePadAnalogCode::XINPUT_LEFT_STICK_X };
-	conMove.deviceType = GAME_PAD;
-	Bind(MOVE, conMove);*/
+	conMove.actionMap = ActionMap::Player;
+	conMove.actionType = ActionType::Vector2;
+	conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::LeftStickY,GamePadAnalogCode::RightTrigger,GamePadAnalogCode::LeftTrigger ,GamePadAnalogCode::LeftStickX };
+	conMove.deviceType = DeviceType::GamePad;
+	Bind(Action::Move, conMove);*/
 	
 	
 	//歩き
 	{
 		//キー移動
 		Binding keyMove;
-		keyMove.actionMap = PLAYER;
-		keyMove.actionType = VECTOR2;
+		keyMove.actionMap = ActionMap::Player;
+		keyMove.actionType = ActionType::Vector2;
 		keyMove.bindingValue = Vector2Binding{ KeyCode::W ,KeyCode::S,KeyCode::A,KeyCode::D};
-		keyMove.deviceType = KEYBOARD_MOUSE;
-		Bind(MOVE, keyMove);
+		keyMove.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Move, keyMove);
 
 		////ゲームパッド移動
 		Binding conMove;
-		conMove.actionMap = PLAYER;
-		conMove.actionType = VECTOR2;
-		conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_LEFT_STICK_Y,GamePadAnalogCode::XINPUT_LEFT_STICK_X ,GamePadAnalogCode::XINPUT_LEFT_STICK_X };
+		conMove.actionMap = ActionMap::Player;
+		conMove.actionType = ActionType::Vector2;
+		conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::LeftStickY,GamePadAnalogCode::LeftStickY,GamePadAnalogCode::LeftStickX ,GamePadAnalogCode::LeftStickX };
 
-		//conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::XINPUT_LEFT_STICK_X , GamePadAnalogCode::XINPUT_LEFT_STICK_X, GamePadAnalogCode::XINPUT_LEFT_STICK_Y , GamePadAnalogCode::XINPUT_LEFT_STICK_Y };
-		conMove.deviceType = GAME_PAD;
-		Bind(MOVE, conMove);
+		//conMove.bindingValue = Vector2Binding{ GamePadAnalogCode::LeftStickX , GamePadAnalogCode::LeftStickX, GamePadAnalogCode::LeftStickY , GamePadAnalogCode::LeftStickY };
+		conMove.deviceType = DeviceType::GamePad;
+		Bind(Action::Move, conMove);
 	}
 
 	//ダッシュ
 	{
 		//キー移動
 		Binding keyDash;
-		keyDash.actionMap = PLAYER;
-		keyDash.actionType = BUTTON;
-		keyDash.bindingValue = ButtonBinding{ KeyCode::SHIFT_KEY };
-		keyDash.deviceType = KEYBOARD_MOUSE;
-		Bind(DASH, keyDash);
+		keyDash.actionMap = ActionMap::Player;
+		keyDash.actionType = ActionType::Button;
+		keyDash.bindingValue = ButtonBinding{ KeyCode::ShiftKey };
+		keyDash.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Dash, keyDash);
 
 		////ゲームパッドダッシュ
 		Binding conDash;
-		conDash.actionMap = PLAYER;
-		conDash.actionType = BUTTON;
-		conDash.bindingValue = ButtonBinding{ GamePadButton::LEFT_SHOULDER };
-		conDash.deviceType = GAME_PAD;
-		Bind(DASH, conDash);
+		conDash.actionMap = ActionMap::Player;
+		conDash.actionType = ActionType::Button;
+		conDash.bindingValue = ButtonBinding{ GamePadButton::LeftShoulder };
+		conDash.deviceType = DeviceType::GamePad;
+		Bind(Action::Dash, conDash);
 	}
 
 
 	// 一人称カメラの視点操作
 	{
 		Binding keyLook;
-		keyLook.actionMap = PLAYER;
-		keyLook.actionType = VECTOR2;
+		keyLook.actionMap = ActionMap::Player;
+		keyLook.actionType = ActionType::Vector2;
 		keyLook.bindingValue = Vector2Binding
 		{
-			KeyCode::UP_KEY,
-			KeyCode::DOWN_KEY,
-			KeyCode::LEFT_KEY,
-			KeyCode::RIGHT_KEY
+			KeyCode::UpKey,
+			KeyCode::DownKey,
+			KeyCode::LeftKey,
+			KeyCode::RightKey
 		};
-		keyLook.deviceType = KEYBOARD_MOUSE;
-		Bind(LOOK, keyLook);
+		keyLook.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Look, keyLook);
 
 		//マウスのフレーム間移動量を一人称カメラの視点操作へ割り当てる
 		Binding mouseLook;
-		mouseLook.actionMap = PLAYER;
-		mouseLook.actionType = VECTOR2;
+		mouseLook.actionMap = ActionMap::Player;
+		mouseLook.actionType = ActionType::Vector2;
 		mouseLook.bindingValue = Vector2Binding
 		{
 			MouseAxis::MoveY,
@@ -107,40 +107,40 @@ void InputAction::Init(InputSystem* system)
 			MouseAxis::MoveX,
 			MouseAxis::MoveX
 		};
-		mouseLook.deviceType = KEYBOARD_MOUSE;
-		Bind(MOUSE_LOOK, mouseLook);
+		mouseLook.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::MouseLook, mouseLook);
 
 		Binding conLook;
-		conLook.actionMap = PLAYER;
-		conLook.actionType = VECTOR2;
+		conLook.actionMap = ActionMap::Player;
+		conLook.actionType = ActionType::Vector2;
 		conLook.bindingValue = Vector2Binding
 		{
-			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
-			GamePadAnalogCode::XINPUT_RIGHT_STICK_Y,
-			GamePadAnalogCode::XINPUT_RIGHT_STICK_X,
-			GamePadAnalogCode::XINPUT_RIGHT_STICK_X
+			GamePadAnalogCode::RightStickY,
+			GamePadAnalogCode::RightStickY,
+			GamePadAnalogCode::RightStickX,
+			GamePadAnalogCode::RightStickX
 		};
-		conLook.deviceType = GAME_PAD;
-		Bind(LOOK, conLook);
+		conLook.deviceType = DeviceType::GamePad;
+		Bind(Action::Look, conLook);
 	}
 	
 	//しゃがみ
 	{
 		//キーしゃがみ
 		Binding keySquat;
-		keySquat.actionMap = PLAYER;
-		keySquat.actionType = BUTTON;
+		keySquat.actionMap = ActionMap::Player;
+		keySquat.actionType = ActionType::Button;
 		keySquat.bindingValue = ButtonBinding{ KeyCode::C};
-		keySquat.deviceType = KEYBOARD_MOUSE;
-		Bind(SQUAT, keySquat);
+		keySquat.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Squat, keySquat);
 
 		//パッドしゃがみ
 		Binding conSquat;
-		conSquat.actionMap = PLAYER;
-		conSquat.actionType = BUTTON;
+		conSquat.actionMap = ActionMap::Player;
+		conSquat.actionType = ActionType::Button;
 		conSquat.bindingValue = ButtonBinding{ GamePadButton::B };
-		conSquat.deviceType = GAME_PAD;
-		Bind(SQUAT, conSquat);
+		conSquat.deviceType = DeviceType::GamePad;
+		Bind(Action::Squat, conSquat);
 	}
 
 	//インタラクト
@@ -148,145 +148,145 @@ void InputAction::Init(InputSystem* system)
 	{
 		//キーインタラクト
 		Binding keyInteract;
-		keyInteract.actionMap = PLAYER;
-		keyInteract.actionType = BUTTON;
+		keyInteract.actionMap = ActionMap::Player;
+		keyInteract.actionType = ActionType::Button;
 		keyInteract.bindingValue = ButtonBinding{ KeyCode::F };
-		keyInteract.deviceType = KEYBOARD_MOUSE;
-		Bind(INTERACT, keyInteract);
+		keyInteract.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Interact, keyInteract);
 
 		//パッドインタラクト
 		Binding padInteract;
-		padInteract.actionMap = PLAYER;
-		padInteract.actionType = BUTTON;
+		padInteract.actionMap = ActionMap::Player;
+		padInteract.actionType = ActionType::Button;
 		padInteract.bindingValue = ButtonBinding{ GamePadButton::A };
-		padInteract.deviceType = GAME_PAD;
-		Bind(INTERACT, padInteract);
+		padInteract.deviceType = DeviceType::GamePad;
+		Bind(Action::Interact, padInteract);
 	}
 
 	//選択中アイテムの使用
 	{
 		Binding mouseUseItem;
-		mouseUseItem.actionMap = PLAYER;
-		mouseUseItem.actionType = BUTTON;
-		mouseUseItem.bindingValue = ButtonBinding{ MouseButton::LEFT };
-		mouseUseItem.deviceType = KEYBOARD_MOUSE;
-		Bind(USE_ITEM, mouseUseItem);
+		mouseUseItem.actionMap = ActionMap::Player;
+		mouseUseItem.actionType = ActionType::Button;
+		mouseUseItem.bindingValue = ButtonBinding{ MouseButton::Left };
+		mouseUseItem.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::UseItem, mouseUseItem);
 
 		Binding padUseItem;
-		padUseItem.actionMap = PLAYER;
-		padUseItem.actionType = BUTTON;
-		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RIGHT_SHOULDER };
-		padUseItem.deviceType = GAME_PAD;
-		Bind(USE_ITEM, padUseItem);
+		padUseItem.actionMap = ActionMap::Player;
+		padUseItem.actionType = ActionType::Button;
+		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RightShoulder };
+		padUseItem.deviceType = DeviceType::GamePad;
+		Bind(Action::UseItem, padUseItem);
 	}
 
 	//マウスホイールとゲームパッド左右で所持スロットを切り替える
 	{
 		Binding mouseSelectItem;
-		mouseSelectItem.actionMap = PLAYER;
-		mouseSelectItem.actionType = AXIS;
+		mouseSelectItem.actionMap = ActionMap::Player;
+		mouseSelectItem.actionType = ActionType::Axis;
 		mouseSelectItem.bindingValue = AxisBinding{ MouseAxis::Wheel, MouseAxis::Wheel };
-		mouseSelectItem.deviceType = KEYBOARD_MOUSE;
-		Bind(SELECT_ITEM_SLOT, mouseSelectItem);
+		mouseSelectItem.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::SelectItemSlot, mouseSelectItem);
 
 		Binding padSelectItem;
-		padSelectItem.actionMap = PLAYER;
-		padSelectItem.actionType = AXIS;
-		padSelectItem.bindingValue = AxisBinding{ GamePadButton::LEFT_BUTTON, GamePadButton::RIGHT_BUTTON };
-		padSelectItem.deviceType = GAME_PAD;
-		Bind(SELECT_ITEM_SLOT, padSelectItem);
+		padSelectItem.actionMap = ActionMap::Player;
+		padSelectItem.actionType = ActionType::Axis;
+		padSelectItem.bindingValue = AxisBinding{ GamePadButton::LeftButton, GamePadButton::RightButton };
+		padSelectItem.deviceType = DeviceType::GamePad;
+		Bind(Action::SelectItemSlot, padSelectItem);
 	}
 	
 
 	//UIのマウスクリック
 	{
 		Binding playerMouseClick;
-		playerMouseClick.actionMap = PLAYER;
-		playerMouseClick.actionType = BUTTON;
-		playerMouseClick.bindingValue = ButtonBinding{ MouseButton::LEFT };
-		playerMouseClick.deviceType = KEYBOARD_MOUSE;
-		Bind(UI_CLICK, playerMouseClick);
+		playerMouseClick.actionMap = ActionMap::Player;
+		playerMouseClick.actionType = ActionType::Button;
+		playerMouseClick.bindingValue = ButtonBinding{ MouseButton::Left };
+		playerMouseClick.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::UIClick, playerMouseClick);
 
 		Binding uiMouseClick = playerMouseClick;
-		uiMouseClick.actionMap = UI;
-		Bind(UI_CLICK, uiMouseClick);
+		uiMouseClick.actionMap = ActionMap::UI;
+		Bind(Action::UIClick, uiMouseClick);
 	}
 
 	//UIのキーボード・ゲームパッド決定
 	{
 		Binding keySubmit;
-		keySubmit.actionMap = UI;
-		keySubmit.actionType = BUTTON;
-		keySubmit.bindingValue = ButtonBinding{ KeyCode::ENTER_KEY };
-		keySubmit.deviceType = KEYBOARD_MOUSE;
-		Bind(DECIDE, keySubmit);
+		keySubmit.actionMap = ActionMap::UI;
+		keySubmit.actionType = ActionType::Button;
+		keySubmit.bindingValue = ButtonBinding{ KeyCode::EnterKey };
+		keySubmit.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Decide, keySubmit);
 
 		Binding padSubmit;
-		padSubmit.actionMap = UI;
-		padSubmit.actionType = BUTTON;
+		padSubmit.actionMap = ActionMap::UI;
+		padSubmit.actionType = ActionType::Button;
 		padSubmit.bindingValue = ButtonBinding{ GamePadButton::A };
-		padSubmit.deviceType = GAME_PAD;
-		Bind(DECIDE, padSubmit);
+		padSubmit.deviceType = DeviceType::GamePad;
+		Bind(Action::Decide, padSubmit);
 	}
 
 	//UIの上下選択
 	{
 		Binding keyVerticalSelection;
-		keyVerticalSelection.actionMap = UI;
-		keyVerticalSelection.actionType = AXIS;
+		keyVerticalSelection.actionMap = ActionMap::UI;
+		keyVerticalSelection.actionType = ActionType::Axis;
 		keyVerticalSelection.bindingValue = AxisBinding
 		{
-			KeyCode::UP_KEY,
-			KeyCode::DOWN_KEY
+			KeyCode::UpKey,
+			KeyCode::DownKey
 		};
-		keyVerticalSelection.deviceType = KEYBOARD_MOUSE;
-		Bind(SELECT_VERTICAL, keyVerticalSelection);
+		keyVerticalSelection.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::SelectVertical, keyVerticalSelection);
 
 		Binding padVerticalSelection;
-		padVerticalSelection.actionMap = UI;
-		padVerticalSelection.actionType = AXIS;
+		padVerticalSelection.actionMap = ActionMap::UI;
+		padVerticalSelection.actionType = ActionType::Axis;
 		padVerticalSelection.bindingValue = AxisBinding
 		{
-			GamePadButton::UP,
-			GamePadButton::DOWN
+			GamePadButton::Up,
+			GamePadButton::Down
 		};
-		padVerticalSelection.deviceType = GAME_PAD;
-		Bind(SELECT_VERTICAL, padVerticalSelection);
+		padVerticalSelection.deviceType = DeviceType::GamePad;
+		Bind(Action::SelectVertical, padVerticalSelection);
 
 		//左アナログスティックでもUIの上下選択を行えるようにする
 		Binding padAnalogVerticalSelection;
-		padAnalogVerticalSelection.actionMap = UI;
-		padAnalogVerticalSelection.actionType = AXIS;
+		padAnalogVerticalSelection.actionMap = ActionMap::UI;
+		padAnalogVerticalSelection.actionType = ActionType::Axis;
 		padAnalogVerticalSelection.bindingValue = AxisBinding
 		{
-			GamePadAnalogCode::XINPUT_LEFT_STICK_Y,
-			GamePadAnalogCode::XINPUT_LEFT_STICK_Y
+			GamePadAnalogCode::LeftStickY,
+			GamePadAnalogCode::LeftStickY
 		};
-		padAnalogVerticalSelection.deviceType = GAME_PAD;
-		Bind(SELECT_VERTICAL, padAnalogVerticalSelection);
+		padAnalogVerticalSelection.deviceType = DeviceType::GamePad;
+		Bind(Action::SelectVertical, padAnalogVerticalSelection);
 	}
 
 
 }
 void InputAction::Bind(Action action, const Binding& binding)
 {
-	m_bindings[action].push_back(binding);
+	sBindings[action].push_back(binding);
 }
 
 bool InputAction::Pressed(Action action)
 {
-	if (!isEnabled)return false;
-	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return false;
+	if (!sIsEnabled)return false;
+	auto it = sBindings.find(action);
+	if (it == sBindings.end())return false;
 
 	for (const Binding& b : it->second)
 	{
-		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
 
 		if (!device) continue;
-		if (b.actionMap != currentActionMap)continue;
-		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
-		if (b.actionType != BUTTON) continue;
+		if (b.actionMap != sCurrentActionMap)continue;
+		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
+		if (b.actionType != ActionType::Button) continue;
 
 		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
 		if (device->IsPressed(button->key))
@@ -300,18 +300,18 @@ bool InputAction::Pressed(Action action)
 
 bool InputAction::Triggered(Action action)
 {
-	if (!isEnabled)return false;
-	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return false;
+	if (!sIsEnabled)return false;
+	auto it = sBindings.find(action);
+	if (it == sBindings.end())return false;
 
 	for (const Binding& b : it->second)
 	{
-		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
 
 		if (!device) continue;
-		if (b.actionMap != currentActionMap)continue;
-		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
-		if (b.actionType != BUTTON) continue;
+		if (b.actionMap != sCurrentActionMap)continue;
+		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
+		if (b.actionType != ActionType::Button) continue;
 
 		if(auto button = std::get_if<ButtonBinding>(&b.bindingValue))
 		if (device->IsTriggered(button->key))
@@ -325,18 +325,18 @@ bool InputAction::Triggered(Action action)
 
 bool InputAction::Released(Action action)
 {
-	if (!isEnabled)return false;
-	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return false;
+	if (!sIsEnabled)return false;
+	auto it = sBindings.find(action);
+	if (it == sBindings.end())return false;
 
 	for (const Binding& b : it->second)
 	{
-		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
 
 		if (!device) continue;
-		if (b.actionMap != currentActionMap)continue;
-		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
-		if (b.actionType != BUTTON) continue;
+		if (b.actionMap != sCurrentActionMap)continue;
+		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
+		if (b.actionType != ActionType::Button) continue;
 
 		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
 		if (device->IsReleased(button->key))
@@ -350,20 +350,20 @@ bool InputAction::Released(Action action)
 
 float InputAction::GetAxis(Action action)
 {
-	if (!isEnabled)return 0.0f;
-	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return 0.0f;
+	if (!sIsEnabled)return 0.0f;
+	auto it = sBindings.find(action);
+	if (it == sBindings.end())return 0.0f;
 
 	float axisValue = 0.0f;
 
 	for (const Binding& b : it->second)
 	{
-		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
 
 		if (!device) continue;
-		if (b.actionMap != currentActionMap)continue;
-		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
-		if (b.actionType != AXIS) continue;
+		if (b.actionMap != sCurrentActionMap)continue;
+		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
+		if (b.actionType != ActionType::Axis) continue;
 
 		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
@@ -384,18 +384,18 @@ float InputAction::GetAxis(Action action)
 DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 {
 	DirectX::XMFLOAT2 out = DirectX::XMFLOAT2(0, 0);
-	if (!isEnabled)return out;
-	auto it = m_bindings.find(action);
-	if (it == m_bindings.end())return out;
+	if (!sIsEnabled)return out;
+	auto it = sBindings.find(action);
+	if (it == sBindings.end())return out;
 
 	for (const Binding& b : it->second)
 	{
-		IInputDevice* device = inputSystem->GetDevice(b.deviceType);
+		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
 
 		if (!device) continue;
-		if (b.actionMap != currentActionMap)continue;
-		if (b.deviceType != inputSystem->GetActiveDevice()) continue;
-		if (b.actionType != VECTOR2) continue;
+		if (b.actionMap != sCurrentActionMap)continue;
+		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
+		if (b.actionType != ActionType::Vector2) continue;
 
 		if (auto button = std::get_if<Vector2Binding>(&b.bindingValue))
 		{
@@ -408,8 +408,8 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 	return out;
 }
 
-void InputAction::ChangeActionMap(ActionMap _actionMap)
+void InputAction::ChangeActionMap(ActionMap actionMap)
 {
-	currentActionMap = _actionMap;
+	sCurrentActionMap = actionMap;
 }
 

@@ -2,7 +2,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "Renderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
@@ -50,7 +50,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		return;
 	}
 	if (!mTransform) return;
-	Matrix world = mTransform->GetWolrdMatrix();
+	Matrix world = mTransform->GetMutableWorldMatrix();
 	renderer->SetWorldMatrix(&world);
 
 	if (!BindDrawShader())
@@ -72,7 +72,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		//マテリアルをセット(サブセット情報にあるマテリアルインデックスを使用)
 		mMaterials[mSubsets[i].materialIdx]->SetGPU();
 
-		if (mMaterials[mSubsets[i].materialIdx]->isTextureEnable())
+		if (mMaterials[mSubsets[i].materialIdx]->IsTextureEnabled())
 		{
 
 
@@ -124,7 +124,7 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 	}
 
 	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
-	const Matrix world = mTransform->GetWolrdMatrix();
+	const Matrix world = mTransform->GetMutableWorldMatrix();
 	const MeshBounds& bounds = mStaticMesh->GetBounds();
 	if (bounds.IsValid())
 	{
@@ -178,10 +178,10 @@ void MeshRenderer::SetOutlineWidth(float width)
 void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
 	////現在のキーを保存
-	currentModelKey = modelKey;
-	currentTexKey = texKey;
+	mCurrentModelKey = modelKey;
+	mCurrentTexKey = texKey;
 
-	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(currentModelKey);
+	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(mCurrentModelKey);
 
 	if (modelPath.empty())
 	{
@@ -197,7 +197,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	const std::string textureDirectory =std::filesystem::path(modelPath).parent_path().generic_string();
 
 	//Meshをロード
-	mStaticMesh = ResourseManager::LoadStaticMesh(modelPath, textureDirectory);
+	mStaticMesh = ResourceManager::LoadStaticMesh(modelPath, textureDirectory);
 
 	if (!mStaticMesh)
 	{
@@ -218,7 +218,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
-	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL)))
+	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::Model)))
 	{
 		return;
 	}
@@ -230,7 +230,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mTextures = mStaticMesh->GetTextures();
 
 	//マテリアル情報取得
-	std::vector<MATERIAL> materials = mStaticMesh->GetMaterials();
+	std::vector<MaterialData> materials = mStaticMesh->GetMaterials();
 
 	//マテリアル数分ループ
 	for (int i = 0; i < materials.size(); i++)
@@ -262,17 +262,17 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 	SetOutlineWidth(mOutlineWidth);
 	if (compJson.contains("ModelPass"))
 	{
-		currentModelKey = compJson["ModelPass"];
-		currentTexKey = compJson.value("TexPass", currentTexKey);
-		SetModel(currentModelKey, currentTexKey);
+		mCurrentModelKey = compJson["ModelPass"];
+		mCurrentTexKey = compJson.value("TexPass", mCurrentTexKey);
+		SetModel(mCurrentModelKey, mCurrentTexKey);
 	}
 }
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
-	compJson["ModelPass"] = currentModelKey;
-	compJson["TexPass"] = currentTexKey;
+	compJson["ModelPass"] = mCurrentModelKey;
+	compJson["TexPass"] = mCurrentTexKey;
 	return compJson;
 }
 
@@ -283,7 +283,7 @@ void MeshRenderer::DebugComponent()
 	// 無限値などの防御処理も通常のSetterと同じ経路へそろえる。
 	if (previousOutlineWidth != mOutlineWidth) SetOutlineWidth(mOutlineWidth);
 	// モデル選択
-	std::string selectedModelKey = currentModelKey;
+	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"ModelAll",
 		selectedModelKey,

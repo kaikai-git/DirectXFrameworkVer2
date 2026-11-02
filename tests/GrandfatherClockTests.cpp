@@ -41,7 +41,7 @@ struct ClockSoundProbe final : ISoundObserver
 	 */
 	void OnSoundEmitted(const ResolvedSoundEvent& event) override
 	{
-		if (event.seLabel == SE_LABEL::CLOCK_CHIME)
+		if (event.seLabel == SELabel::ClockChime)
 		{
 			++chimeCount;
 		}
@@ -62,7 +62,7 @@ int main()
 		const auto fixture = originalDirectory.parent_path() / "x64" / "GrandfatherClockTests" / "fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "Test scene must exist");
@@ -88,12 +88,12 @@ int main()
 		wrongItem->LoadComponent({ { "ItemId", "other_item" } });
 		scene->UpdateEditor(0.0f);
 
-		Require(!installedHand->GetActive(), "Uninstalled hand must start hidden");
-		Require(completedHand->GetActive(), "Preinstalled hand must be visible at StartEditor");
+		Require(!installedHand->IsActive(), "Uninstalled hand must start hidden");
+		Require(completedHand->IsActive(), "Preinstalled hand must be visible at StartEditor");
 		Require(clock->SaveComponent().at("InstalledHandObject") == installedHand->GetUUID(),
 			"Installed hand reference must be saved by UUID");
-		SoundDataBase::GetInstance().Initialize(originalDirectory / "assets/Sound/SoundDatabase.json");
-		const SoundData& chime = SoundDataBase::GetInstance().GetDefinition(SE_LABEL::CLOCK_CHIME);
+		SoundDataBase::GetInstance().Init(originalDirectory / "assets/Sound/SoundDatabase.json");
+		const SoundData& chime = SoundDataBase::GetInstance().GetDefinition(SELabel::ClockChime);
 		Require(chime.assetKey == "SE_Clock" && !chime.loop && chime.affectsGameplay &&
 			chime.baseVolume == 1.0f && chime.maxDistance > 0.0f,
 			"Clock sound must be a one-shot event that reaches enemy hearing");
@@ -102,11 +102,11 @@ int main()
 		context.target = clockObject;
 		Require(clock->OnItemUsed(*wrongItem, context) == ItemUseResult::Failed,
 			"Another item must be rejected");
-		Require(!installedHand->GetActive() && !clock->SaveComponent().at("IsHandInstalled").get<bool>(),
+		Require(!installedHand->IsActive() && !clock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Rejected item must not change the clock");
 		Require(clock->OnItemUsed(*minuteHand, context) == ItemUseResult::Succeeded,
 			"Minute hand must install successfully");
-		Require(installedHand->GetActive() && clock->SaveComponent().at("IsHandInstalled").get<bool>(),
+		Require(installedHand->IsActive() && clock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Successful installation must display and save the hand");
 		Require(clock->OnItemUsed(*minuteHand, context) == ItemUseResult::Failed,
 			"An installed clock must reject another hand");
@@ -119,7 +119,7 @@ int main()
 		SoundEventSystem::GetInstance().Clear();
 		completedHand->SetActive(false);
 		completedClock->StartRuntime();
-		Require(completedHand->GetActive(), "Preinstalled hand must be visible at StartRuntime");
+		Require(completedHand->IsActive(), "Preinstalled hand must be visible at StartRuntime");
 
 		// 保存済みプレハブを読み直し、参照の付け替え後も実際の分針を消費できることを確かめる。
 		std::filesystem::current_path(originalDirectory);
@@ -136,7 +136,7 @@ int main()
 			"Existing prefab must use the default chime count and interval");
 		const std::string handUuid = savedClock->SaveComponent().at("InstalledHandObject").get<std::string>();
 		GameObject* savedHand = scene->FindGameObjectByUUID(handUuid);
-		Require(savedHand && !savedHand->GetActive(), "Saved clock must have a hidden installed hand");
+		Require(savedHand && !savedHand->IsActive(), "Saved clock must have a hidden installed hand");
 		// 非表示の子も階層へ復元されないと、次のプレハブ保存で分針が対象から抜ける。
 		Require(savedHand->GetParent() &&
 			savedHand->GetParent()->GetName() == "GIMMICK_ClockMinuteHandSocket_004" &&
@@ -144,10 +144,10 @@ int main()
 			"Hidden installed hand must stay in the prefab hierarchy");
 		ItemUseContext savedContext{};
 		savedContext.target = savedClockObject;
-		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->GetActive(),
+		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->IsActive(),
 			"Saved minute-hand prefab must install and be consumed");
 		SoundEventSystem::GetInstance().Clear();
-		AssetRegistry::GetInstance().Initialize("assets");
+		AssetRegistry::GetInstance().Init("assets");
 		Require(!AssetRegistry::GetInstance().GetModelPath("clock_v04_MissingMinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetModelPath("clock_v04_MinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetSoundPath("SE_Clock").empty(),
@@ -172,7 +172,7 @@ int main()
 		savedItem->OnInteracted(player);
 		Require(inventory->GetItemCount() == 1, "Minute hand must enter the inventory");
 		Require(inventory->UseSelectedItem(), "Inventory use must install the selected minute hand");
-		Require(inventory->GetItemCount() == 0 && savedItemObject->GetIsDestroy() && savedHand->GetActive() &&
+		Require(inventory->GetItemCount() == 0 && savedItemObject->IsDestroyed() && savedHand->IsActive() &&
 			savedClock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Installing the hand must consume it and update the clock");
 		SoundEventSystem::GetInstance().Clear();
@@ -209,7 +209,7 @@ int main()
 		SoundEventSystem::GetInstance().RemoveObserver(&soundProbe);
 		SoundEventSystem::GetInstance().Clear();
 
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cout << "GrandfatherClockTests passed\n";
 		return 0;
@@ -217,7 +217,7 @@ int main()
 	catch (const std::exception& error)
 	{
 		SoundEventSystem::GetInstance().Clear();
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cerr << "GrandfatherClockTests failed: " << error.what() << '\n';
 		return 1;

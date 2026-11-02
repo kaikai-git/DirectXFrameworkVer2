@@ -95,9 +95,9 @@ int main()
             Renderer renderer;
             auto* device = Renderer::GetDevice();
             auto* context = Renderer::GetDeviceContext();
-            constexpr UINT size = 128;
+            constexpr UINT Size = 128;
             D3D11_TEXTURE2D_DESC textureDesc{};
-            textureDesc.Width = textureDesc.Height = size;
+            textureDesc.Width = textureDesc.Height = Size;
             textureDesc.MipLevels = textureDesc.ArraySize = 1;
             textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
             textureDesc.SampleDesc.Count = 1;
@@ -113,7 +113,7 @@ int main()
             Require(SUCCEEDED(device->CreateTexture2D(&textureDesc, nullptr, &depth)), "Depth failed");
             Require(SUCCEEDED(device->CreateDepthStencilView(depth.Get(), nullptr, &dsv)), "DSV failed");
             context->OMSetRenderTargets(1, rtv.GetAddressOf(), dsv.Get());
-            D3D11_VIEWPORT viewport{ 0, 0, float(size), float(size), 0, 1 };
+            D3D11_VIEWPORT viewport{ 0, 0, float(Size), float(Size), 0, 1 };
             context->RSSetViewports(1, &viewport);
 
             // ロッカーの症状を再現するため、面ごとに異なる法線を持つ箱の角を作る。
@@ -151,7 +151,7 @@ int main()
             context->IASetVertexBuffers(0, 1, vb.GetAddressOf(), &stride, &offset);
             context->IASetIndexBuffer(ib.Get(), DXGI_FORMAT_R32_UINT, 0);
             context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-            std::vector<SUBSET> subsets(2);
+            std::vector<Subset> subsets(2);
             subsets[0].indexNum = 6;
             subsets[1].indexBase = 6;
             subsets[1].indexNum = UINT(std::size(indices)) - 6;
@@ -183,7 +183,7 @@ int main()
             context->PSSetShader(ps.Get(), nullptr, 0);
             context->IASetInputLayout(layout.Get());
             Renderer::SetDepthState(DepthState::ReadWrite);
-            Renderer::SetBlendState(BS_NONE);
+            Renderer::SetBlendState(BlendState::None);
 
             auto readPixels = [&]()
             {
@@ -197,9 +197,9 @@ int main()
                 context->CopyResource(staging.Get(), target.Get());
                 D3D11_MAPPED_SUBRESOURCE mapped{};
                 Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback failed");
-                std::vector<unsigned> pixels(size * size);
-                for (UINT y = 0; y < size; ++y)
-                    memcpy(pixels.data() + y * size, static_cast<const char*>(mapped.pData) + y * mapped.RowPitch, size * 4);
+                std::vector<unsigned> pixels(Size * Size);
+                for (UINT y = 0; y < Size; ++y)
+                    memcpy(pixels.data() + y * Size, static_cast<const char*>(mapped.pData) + y * mapped.RowPitch, Size * 4);
                 context->Unmap(staging.Get(), 0);
                 return pixels;
             };
@@ -212,7 +212,7 @@ int main()
             auto drawNormal = [&]()
             {
                 Renderer::SetDepthState(DepthState::ReadWrite);
-                Renderer::SetBlendState(BS_NONE);
+                Renderer::SetBlendState(BlendState::None);
                 context->DrawIndexed(UINT(std::size(indices)), 0, 0);
             };
             const Color red(1,0,0,1), green(0,1,0,1);
@@ -225,7 +225,7 @@ int main()
             clear();
             drawNormal();
             const auto baseline = readPixels();
-            Require(baseline[size / 2 * size + size / 2] == 0xffff0000u, "Normal cube not visible");
+            Require(baseline[Size / 2 * Size + Size / 2] == 0xffff0000u, "Normal cube not visible");
             // 面ごとの法線をそのまま使う旧方式では、この正面向きの箱に輪郭が出ないことを確認する。
             renderer.DrawMeshOutline(subsets, .10f, red);
             Require(readPixels() == baseline, "Hard-edge regression fixture did not reproduce the missing outline");

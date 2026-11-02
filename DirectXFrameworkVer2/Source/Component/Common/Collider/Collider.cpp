@@ -12,7 +12,7 @@ Collider::Collider(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawCollider", "Draw Collider", isDrawDebug);
+	RegisterBoolProperty("DrawCollider", "Draw Collider", mIsDrawDebug);
 
 
 }

@@ -15,10 +15,10 @@ private:
 		BindingValue bindingValue;
 		DeviceType deviceType;
 	};
-	static InputSystem* inputSystem;
-	static std::unordered_map<Action, std::vector<Binding>> m_bindings;
-	static ActionMap currentActionMap;
-	static bool isEnabled;
+	static InputSystem* sInputSystem;
+	static std::unordered_map<Action, std::vector<Binding>> sBindings;
+	static ActionMap sCurrentActionMap;
+	static bool sIsEnabled;
 public:
 	static void Init(InputSystem* system);
 
@@ -31,10 +31,10 @@ public:
 	static float GetAxis(Action action);
 	static DirectX::XMFLOAT2 GetVector2(Action action);
 
-	static void ChangeActionMap(ActionMap _actionMap);
-	static ActionMap GetCurrentActionMap() { return currentActionMap; }
-	static void SetEnabled(bool enabled) { isEnabled = enabled; }
-	static bool GetEnabled() { return isEnabled; }
+	static void ChangeActionMap(ActionMap actionMap);
+	static ActionMap GetCurrentActionMap() { return sCurrentActionMap; }
+	static void SetEnabled(bool enabled) { sIsEnabled = enabled; }
+	static bool IsEnabled() { return sIsEnabled; }
 
 
 };

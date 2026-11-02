@@ -5,9 +5,9 @@
 
 TestObject::TestObject()
 {
-	layer = Layer::A;
+	mLayer = Layer::A;
 
-	gameObjName = "cylinder";
+	mGameObjName = "cylinder";
 
 	//AddComponent<MeshRenderer>(1);
 	//AddComponent<TestComponent>(1);

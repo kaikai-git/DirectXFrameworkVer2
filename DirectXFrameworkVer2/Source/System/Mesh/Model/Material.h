@@ -9,21 +9,21 @@ private:
 
 	struct ConstantBufferMaterial
 	{
-		MATERIAL material;
+		MaterialData material;
 	};
 
-	MATERIAL mMaterial{};
-	Microsoft::WRL::ComPtr<ID3D11Buffer>constantBufferMaterial;
+	MaterialData mMaterial{};
+	Microsoft::WRL::ComPtr<ID3D11Buffer>mConstantBufferMaterial;
 
 public:
 	Material() {};
-	Material(MATERIAL mtr)
+	Material(MaterialData mtr)
 	{
 		Create(mtr);
 	}
 
 	//GPUにメモリを確保
-	bool Create(MATERIAL mtrl)
+	bool Create(MaterialData mtrl)
 	{
 		ID3D11Device* device;
 		device = Renderer::GetDevice();
@@ -32,7 +32,7 @@ public:
 		bool sts = Renderer::CreateConstantBuffer
 		(
 			sizeof(ConstantBufferMaterial),
-			constantBufferMaterial.GetAddressOf()
+			mConstantBufferMaterial.GetAddressOf()
 		);
 
 		if (!sts)
@@ -46,7 +46,7 @@ public:
 		mMaterial.specular = mtrl.specular;
 		mMaterial.emission = mtrl.emission;
 		mMaterial.shiness = mtrl.shiness;
-		mMaterial.TextureEnable = mtrl.TextureEnable;
+		mMaterial.textureEnable = mtrl.textureEnable;
 
 		Update();
 
@@ -65,7 +65,7 @@ public:
 
 		deviceContext->UpdateSubresource
 		(
-			constantBufferMaterial.Get(),
+			mConstantBufferMaterial.Get(),
 			0,
 			nullptr,
 			&cb,
@@ -74,10 +74,10 @@ public:
 		);
 
 		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
-		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 
 		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
-		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->PSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 
 	}
 
@@ -88,13 +88,13 @@ public:
 		deviceContext = Renderer::GetDeviceContext();
 
 		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
-		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 
 		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
-		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->PSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 	}
 
-	void SetMaterial(const MATERIAL& mtrl)
+	void SetMaterial(const MaterialData& mtrl)
 	{
 		ConstantBufferMaterial cb{};
 
@@ -105,7 +105,7 @@ public:
 
 		deviceContext->UpdateSubresource
 		(
-			constantBufferMaterial.Get(),
+			mConstantBufferMaterial.Get(),
 			0,
 			nullptr,
 			&cb,
@@ -113,13 +113,13 @@ public:
 			0
 		);
 		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
-		deviceContext->VSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 
 		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
-		deviceContext->PSSetConstantBuffers(4, 1, constantBufferMaterial.GetAddressOf());
+		deviceContext->PSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 	}
 
-	bool isTextureEnable() {
-		return mMaterial.TextureEnable == TRUE;
+	bool IsTextureEnabled() {
+		return mMaterial.textureEnable == TRUE;
 	}
 };

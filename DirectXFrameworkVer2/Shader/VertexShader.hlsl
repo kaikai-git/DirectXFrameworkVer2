@@ -1,8 +1,8 @@
 #include "CommonImage.hlsli"
 
-PS_IN main(in VS_IN input)
+PSInput main(in VSInput input)
 {
-    PS_IN output;
+    PSInput output;
     
     matrix wvp;
     wvp = mul(world, view);

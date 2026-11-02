@@ -87,7 +87,7 @@ WakeUpCutscene::WakeUpCutscene(GameObject* owner, const int& updateOrder)
 	// 再生要求はデバッグ操作だけに留め、SceneやSnapshotへ保存しない。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const bool canReplay = SceneManager::GetInstance().IsSimulationRunning() && GetEnable()
+			const bool canReplay = SceneManager::GetInstance().IsSimulationRunning() && IsEnabled()
 				&& !mIsPlaying && !mReplayRequested;
 			ImGui::BeginDisabled(!canReplay);
 			if (ImGui::Button("Replay")) mReplayRequested = true;
@@ -112,7 +112,7 @@ void WakeUpCutscene::StartRuntime()
 
 	// GameObjectは無効なComponentのStartRuntimeも呼ぶため、Enableを外した場合はここで演出を飛ばす。
 	// 暗転用の画像が不透明のまま保存されていても、操作開始時に画面を覆わないよう透明にしておく。
-	if (!GetEnable())
+	if (!IsEnabled())
 	{
 		ResolveTargets();
 		SetBlackoutAlpha(0.0f);
@@ -251,7 +251,7 @@ bool WakeUpCutscene::ResolveTargets()
 	if (!player)
 	{
 		Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-		player = scene ? scene->FindGameObjectWithTag(Tag::PLAYER) : nullptr;
+		player = scene ? scene->FindGameObjectWithTag(Tag::Player) : nullptr;
 	}
 
 	GameObject* cameraObject = mCameraObject.Get();
@@ -302,27 +302,27 @@ void WakeUpCutscene::Begin()
 	// 元から無効にされていたComponentを終了時に勝手に有効化しないよう、開始前の状態を覚えておく。
 	if (mPlayerMover)
 	{
-		mMoverWasEnabled = mPlayerMover->GetEnable();
-		mPlayerMover->SetEnable(false);
+		mMoverWasEnabled = mPlayerMover->IsEnabled();
+		mPlayerMover->SetEnabled(false);
 	}
 	if (mFirstPersonCamera)
 	{
-		mCameraWasEnabled = mFirstPersonCamera->GetEnable();
-		mFirstPersonCamera->SetEnable(false);
+		mCameraWasEnabled = mFirstPersonCamera->IsEnabled();
+		mFirstPersonCamera->SetEnabled(false);
 	}
-	InputAction::ChangeActionMap(UI);
+	InputAction::ChangeActionMap(ActionMap::UI);
 
 	// 照準・取得表示・アイテムの取得マーカーはポストプロセスの後に描かれてぼけないため、
 	// ぼやけた視界の上にくっきり残らないよう演出中は隠す。
 	if (GameObject* hud = mHudObject.Get())
 	{
-		mHudWasActive = hud->GetActive();
+		mHudWasActive = hud->IsActive();
 		hud->SetActive(false);
 	}
 	if (mItemPickupMarker)
 	{
-		mMarkerWasEnabled = mItemPickupMarker->GetEnable();
-		mItemPickupMarker->SetEnable(false);
+		mMarkerWasEnabled = mItemPickupMarker->IsEnabled();
+		mItemPickupMarker->SetEnabled(false);
 	}
 
 	mElapsedTime = 0.0f;
@@ -340,14 +340,14 @@ void WakeUpCutscene::Finish()
 	{
 		// 演出で動かしたカメラの角度を視点操作の基準へ取り込み、操作が戻った瞬間に視点が飛ばないようにする。
 		mFirstPersonCamera->SyncLookAnglesFromTransform();
-		mFirstPersonCamera->SetEnable(mCameraWasEnabled);
+		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
 	}
 	if (mPlayerMover)
 	{
-		mPlayerMover->SetEnable(mMoverWasEnabled);
+		mPlayerMover->SetEnabled(mMoverWasEnabled);
 	}
 	RestoreHud();
-	InputAction::ChangeActionMap(PLAYER);
+	InputAction::ChangeActionMap(ActionMap::Player);
 }
 
 void WakeUpCutscene::AbortForDeath()
@@ -360,7 +360,7 @@ void WakeUpCutscene::AbortForDeath()
 	// 移動はPlayerHealthが止めており、入力の切り替えも死亡後の画面側に任せる。
 	if (mFirstPersonCamera)
 	{
-		mFirstPersonCamera->SetEnable(mCameraWasEnabled);
+		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
 	}
 	RestoreHud();
 }
@@ -373,7 +373,7 @@ void WakeUpCutscene::RestoreHud()
 	}
 	if (mItemPickupMarker)
 	{
-		mItemPickupMarker->SetEnable(mMarkerWasEnabled);
+		mItemPickupMarker->SetEnabled(mMarkerWasEnabled);
 	}
 }
 

@@ -19,7 +19,7 @@ private:
 	// 基準方向を中心に、経過時間から滑らかな見回し方向を計算する
 	void UpdateLookDirection(float deltaTime);
 
-	EnemyAIContext* context = nullptr;
+	EnemyAIContext* mContext = nullptr;
 
 	float mSearchDuration = 5.0f;			// 最終目撃地点へ到着してから捜索を継続する時間
 	float mSearchTimer = 0.0f;				// 捜索終了までの残り時間

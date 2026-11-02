@@ -24,29 +24,29 @@ BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
 
 	//// 飛行中の値を調べられるようにするが、実行途中の状態をシーン設定へ持ち込まない。
-	//constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	//RegisterFloatProperty("FlightTime", "Flight Time", mFlightTime, 0.1f, 0.0f, 0.0f, runtimeFlags);
-	//RegisterVector3Property("Velocity", "Velocity", mVelocity, 0.1f, 0.0f, 0.0f, runtimeFlags);
+	//constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	//RegisterFloatProperty("FlightTime", "Flight Time", mFlightTime, 0.1f, 0.0f, 0.0f, RuntimeFlags);
+	//RegisterVector3Property("Velocity", "Velocity", mVelocity, 0.1f, 0.0f, 0.0f, RuntimeFlags);
 	/*const char* stateNames[] = { "Wait", "Flying", "Cracked", "End" };
-	RegisterEnumProperty("State", "State", mState, stateNames, 4, runtimeFlags);*/
+	RegisterEnumProperty("State", "State", mState, stateNames, 4, RuntimeFlags);*/
 }
 
 void BottleItem::UpdateRuntime(float deltaTime)
 {
 	switch (mState)
 	{
-		case BottleState::WAIT:
+		case BottleState::Wait:
 			UpdateTrajectory(deltaTime);
 			break;
-		case BottleState::FLYING:
+		case BottleState::Flying:
 			mTrajectoryPoints.clear();
 			Fly(deltaTime);
 			break;
-		case BottleState::CRACKED:
+		case BottleState::Cracked:
 			mTrajectoryPoints.clear();
 			Crack();
 			break;
-		case BottleState::END:
+		case BottleState::End:
 			mTrajectoryPoints.clear();
 			break;
 	}
@@ -65,14 +65,14 @@ void BottleItem::Draw(Renderer* renderer)
 	}
 
 	// 毎フレームの頂点バッファ更新と描画呼び出しを抑えるため、予測点を間引いて線を描く。
-	constexpr std::size_t renderStride = 4;
-	std::size_t pointIndex = renderStride;
-	for (; pointIndex < mTrajectoryPoints.size(); pointIndex += renderStride)
+	constexpr std::size_t RenderStride = 4;
+	std::size_t pointIndex = RenderStride;
+	for (; pointIndex < mTrajectoryPoints.size(); pointIndex += RenderStride)
 	{
-		LineRenderer::DrawLine(renderer, mTrajectoryPoints[pointIndex - renderStride], mTrajectoryPoints[pointIndex], mTrajectoryColor);
+		LineRenderer::DrawLine(renderer, mTrajectoryPoints[pointIndex - RenderStride], mTrajectoryPoints[pointIndex], mTrajectoryColor);
 	}
 
-	const std::size_t lastDrawnPoint = pointIndex - renderStride;
+	const std::size_t lastDrawnPoint = pointIndex - RenderStride;
 	if (lastDrawnPoint < mTrajectoryPoints.size() - 1)
 	{
 		LineRenderer::DrawLine(renderer, mTrajectoryPoints[lastDrawnPoint], mTrajectoryPoints.back(), mTrajectoryColor);
@@ -223,7 +223,7 @@ void BottleItem::UpdateTrajectory(float deltaTime)
  */
 void BottleItem::Fly(float deltaTime)
 {
-	if (mState != BottleState::FLYING)
+	if (mState != BottleState::Flying)
 	{
 		return;
 	}
@@ -246,7 +246,7 @@ void BottleItem::Fly(float deltaTime)
 		if (collisionHit.isHit)
 		{
 			mTransform->SetWorldPosition(collisionHit.position);
-			mState = BottleState::CRACKED;
+			mState = BottleState::Cracked;
 			return;
 		}
 
@@ -271,7 +271,7 @@ void BottleItem::Fly(float deltaTime)
 	//ステージ外へ落下した場合なども、一定時間後には破棄する
 	if (mFlightTime >= mMaximumFlightTime)
 	{
-		mState = BottleState::CRACKED;
+		mState = BottleState::Cracked;
 	}
 }
 
@@ -325,14 +325,14 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
 	mFlightRotation = mTransform->GetWorldRotation();
 
-	mState = BottleState::FLYING;
+	mState = BottleState::Flying;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
 	return ItemUseResult::Released;
 }
 
 void BottleItem::Crack()
 {
-	if (mState != BottleState::CRACKED || !mOwner)
+	if (mState != BottleState::Cracked || !mOwner)
 	{
 		return;
 	}
@@ -341,10 +341,10 @@ void BottleItem::Crack()
 	//足音を鳴らす 
 	SoundEmitRequest clackSound{};
 	clackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
-	clackSound.seLabel = SE_LABEL::GLASS_CRACK;
+	clackSound.seLabel = SELabel::GlassCrack;
 	clackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
 	SoundEventSystem::GetInstance().Emit(clackSound);
 
-	mState = BottleState::END;
+	mState = BottleState::End;
 	mOwner->Destroy(); //瓶のゲームオブジェクトを破棄する
 }

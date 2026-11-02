@@ -8,7 +8,7 @@
 
 namespace
 {
-	const float MIN_DOORSTOP_ANGULER_V = 0.0001f;	//音を止める角速度
+	const float MinDoorstopAngularVelocity = 0.0001f;	//音を止める角速度
 }
 DoorBehaviour::DoorBehaviour(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
@@ -22,25 +22,25 @@ void DoorBehaviour::UpdateRuntime(float deltaTime)
 	if (mIsInteracting)
 	{
 		//ドアを離した後の惰性の回転を計算
-		const float angleDelta = currentOpenAngle - mPreviousOpenAngle;
+		const float angleDelta = mCurrentOpenAngle - mPreviousOpenAngle;
 		mAngularVelocity = angleDelta / deltaTime;		//角速度を更新
 
-		mPreviousOpenAngle = currentOpenAngle;
-		UpdateCreakSound(std::fabs(angleDelta) > MIN_DOORSTOP_ANGULER_V);
+		mPreviousOpenAngle = mCurrentOpenAngle;
+		UpdateCreakSound(std::fabs(angleDelta) > MinDoorstopAngularVelocity);
 		return;
 	}
 
 	// 十分遅くなったら停止
-	if (std::fabs(mAngularVelocity) <= MIN_DOORSTOP_ANGULER_V)
+	if (std::fabs(mAngularVelocity) <= MinDoorstopAngularVelocity)
 	{
 		mAngularVelocity = 0.0f;
 		UpdateCreakSound(false);
 		return;
 	}
 
-	const float previousAngle = currentOpenAngle;
+	const float previousAngle = mCurrentOpenAngle;
 	//残っている角速度でドアを回転
-	currentOpenAngle += mAngularVelocity * deltaTime;
+	mCurrentOpenAngle += mAngularVelocity * deltaTime;
 
 	// 摩擦によって徐々に減速　
 	if (mAngularVelocity > 0.0f)
@@ -65,19 +65,19 @@ void DoorBehaviour::UpdateRuntime(float deltaTime)
 	}
 
 	//開閉範囲を制限
-	const float clampedAngle = std::clamp(currentOpenAngle, 0.0f, MAX_OPEN_ANGLE);
+	const float clampedAngle = std::clamp(mCurrentOpenAngle, 0.0f, MaxOpenAngle);
 
-	if (clampedAngle != currentOpenAngle)
+	if (clampedAngle != mCurrentOpenAngle)
 	{
 		//ドアが端に到達したので慣性を止める
 		mAngularVelocity = 0.0f;
 	}
 
-	currentOpenAngle = clampedAngle;
+	mCurrentOpenAngle = clampedAngle;
 
 	// 実際のTransformへ反映
-	mTransform->SetWorldRotation(0.0f,currentOpenAngle,0.0f);
-	UpdateCreakSound(std::fabs(currentOpenAngle - previousAngle) > MIN_DOORSTOP_ANGULER_V);
+	mTransform->SetWorldRotation(0.0f,mCurrentOpenAngle,0.0f);
+	UpdateCreakSound(std::fabs(mCurrentOpenAngle - previousAngle) > MinDoorstopAngularVelocity);
 }
 
 void DoorBehaviour::UpdateCreakSound(bool isRotating)
@@ -87,20 +87,20 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 	{
 		//音を止めて初期化
 		SoundManager::GetInstance().StopSE(mCurrentCreakLabel, mOwner);
-		mCurrentCreakLabel = SE_LABEL::MAX;
+		mCurrentCreakLabel = SELabel::Max;
 		mNextCreakIndex = 0;
 		return;
 	}
 
 	//SEが再生中の時は更新しない
-	if (mCurrentCreakLabel != SE_LABEL::MAX
+	if (mCurrentCreakLabel != SELabel::Max
 		&& SoundManager::GetInstance().IsSEPlaying(mCurrentCreakLabel, mOwner))
 	{
 		return;
 	}
 
-	const SE_LABEL nextLabel = creakLabels[mNextCreakIndex];
-	mNextCreakIndex = (mNextCreakIndex + 1) % static_cast<int>(creakLabels.size());
+	const SELabel nextLabel = CreakLabels[mNextCreakIndex];
+	mNextCreakIndex = (mNextCreakIndex + 1) % static_cast<int>(CreakLabels.size());
 	mCurrentCreakLabel = nextLabel;
 
 
@@ -128,8 +128,8 @@ void DoorBehaviour::OnInteractStart(GameObject* interactor)
 
 	// 掴んだ瞬間の情報を保存
 	mGrabStartDirection = direction;
-	mGrabStartOpenAngle = currentOpenAngle;
-	mPreviousOpenAngle = currentOpenAngle;
+	mGrabStartOpenAngle = mCurrentOpenAngle;
+	mPreviousOpenAngle = mCurrentOpenAngle;
 	mAngularVelocity = 0.0f;
 
 	mIsInteracting = true;
@@ -140,7 +140,7 @@ void DoorBehaviour::OnInteracting(GameObject* interactor)
 {
 	Vector3 hingePosition = mHingeObject.Get()->GetComponent<Transform>()->GetWorldPosition();
 
-	currentOpenAngle = std::clamp(currentOpenAngle, 0.0f, MAX_OPEN_ANGLE);
+	mCurrentOpenAngle = std::clamp(mCurrentOpenAngle, 0.0f, MaxOpenAngle);
 
 	Vector3 currentDirection = mInteractorTransform->GetWorldPosition() - hingePosition;
 
@@ -155,11 +155,11 @@ void DoorBehaviour::OnInteracting(GameObject* interactor)
 
 	const float deltaAngle = DirectX::XMConvertToDegrees(std::atan2(cross.y, dot));
 
-	currentOpenAngle = mGrabStartOpenAngle + deltaAngle;
+	mCurrentOpenAngle = mGrabStartOpenAngle + deltaAngle;
 
-	currentOpenAngle = std::clamp(currentOpenAngle,0.0f,MAX_OPEN_ANGLE);
+	mCurrentOpenAngle = std::clamp(mCurrentOpenAngle,0.0f,MaxOpenAngle);
 
-	mTransform->SetWorldRotation(0.0f,currentOpenAngle,0.0f);
+	mTransform->SetWorldRotation(0.0f,mCurrentOpenAngle,0.0f);
 }
 
 void DoorBehaviour::OnInteractEnd(GameObject* interactor)

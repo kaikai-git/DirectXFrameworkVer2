@@ -12,12 +12,12 @@ void TestComponent::UpdateRuntime(float deltaTime)
 {
 	/*if (DebugInput::GetKeyTrigger(VK_V))
 	{
-		SceneManager::GetInstance().RequestChangeScene(DEBUG_SCENE);
+		SceneManager::GetInstance().RequestChangeScene(SceneName::DebugScene);
 	}
 
 	if (DebugInput::GetKeyTrigger(VK_B))
 	{
-		SceneManager::GetInstance().RequestChangeScene(ALPHA);
+		SceneManager::GetInstance().RequestChangeScene(SceneName::Alpha);
 	}*/
 
 	/*if (DebugInput::GetKeyTrigger(VK_B))

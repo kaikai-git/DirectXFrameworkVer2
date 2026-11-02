@@ -23,7 +23,7 @@ namespace
 {
     bool decisionHeld = false;
     bool decisionTriggered = false;
-    ActionMap selectedMap = PLAYER;
+    ActionMap selectedMap = ActionMap::Player;
 
     void Require(bool condition, const char* message)
     {
@@ -48,12 +48,12 @@ namespace
 }
 
 // OS入力だけを置き換え、実際のCollider・FadeBehaviour・SceneManagerを検証する。
-bool InputAction::isEnabled = true;
+bool InputAction::sIsEnabled = true;
 void InputAction::Init(InputSystem*) {}
 void InputAction::Bind(Action, const Binding&) {}
 void InputAction::ChangeActionMap(ActionMap map) { selectedMap = map; }
-bool InputAction::Triggered(Action action) { return isEnabled && action == DECIDE && decisionTriggered; }
-bool InputAction::Pressed(Action action) { return isEnabled && action == DECIDE && decisionHeld; }
+bool InputAction::Triggered(Action action) { return sIsEnabled && action == Action::Decide && decisionTriggered; }
+bool InputAction::Pressed(Action action) { return sIsEnabled && action == Action::Decide && decisionHeld; }
 bool InputAction::Released(Action) { return false; }
 float InputAction::GetAxis(Action) { return 0.0f; }
 DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return {0.0f, 0.0f}; }
@@ -70,12 +70,12 @@ int main()
     {
         Require(SUCCEEDED(Renderer::InitDevice()), "D3D device initialization");
         ComponentFactory::RegisterComponents();
-        AssetRegistry::GetInstance().Initialize((projectDirectory / "assets").string());
+        AssetRegistry::GetInstance().Init((projectDirectory / "assets").string());
         const auto fixture = projectDirectory.parent_path() / "x64" / "GameClearTests" / "fixture";
         std::filesystem::create_directories(fixture);
         // 本番JSONに依存しない空シーンを生成し、UI生成時は実際のShaderを参照する。
         std::filesystem::current_path(fixture);
-        manager.RequestChangeScene(DEBUG_SCENE);
+        manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingChanges();
         std::filesystem::current_path(projectDirectory);
         Scene* scene = manager.GetCurrentScene();
@@ -116,7 +116,7 @@ int main()
         const auto snapshot = scene->SerializeScene();
         manager.RequestEnterPlayMode();
         manager.ApplyPendingChanges();
-        Require(!title->GetEnable() && title->GetText() == "GameClear", "Clear title initially hidden");
+        Require(!title->IsEnabled() && title->GetText() == "GameClear", "Clear title initially hidden");
         // 起動時の初期化で、前のRuntimeから手動要求を持ち越さないことを確認する。
         clear->RequestGameClear();
         clear->StartRuntime();
@@ -125,11 +125,11 @@ int main()
         Require(Near(image->GetColor().w, 0.0f), "Unrelated contact does not clear");
 
         goalTransform->SetWorldPosition({2.05f, 0.0f, 0.0f});
-        goalBox->SetEnable(false);
+        goalBox->SetEnabled(false);
         clear->UpdateRuntime(1.0f);
         fade->UpdateRuntime(1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Disabled goal does not clear");
-        goalBox->SetEnable(true);
+        goalBox->SetEnabled(true);
         properties["ContactMargin"] = 0.0f;
         clear->LoadComponent(properties);
         clear->UpdateRuntime(1.0f);
@@ -146,18 +146,18 @@ int main()
         {
             clear->UpdateRuntime(0.0f);
             fade->UpdateRuntime(1.0f);
-            Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable()
-                && mover->GetEnable() && camera->GetEnable() && gameOver->GetEnable()
-                && selectedMap == PLAYER, message);
+            Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled()
+                && mover->IsEnabled() && camera->IsEnabled() && gameOver->IsEnabled()
+                && selectedMap == ActionMap::Player, message);
         };
         properties["FadeObject"] = "";
         clear->LoadComponent(properties);
         requireRejectedClear("Missing fade leaves controls enabled");
         properties["FadeObject"] = panel->GetUUID();
         clear->LoadComponent(properties);
-        fade->SetEnable(false);
+        fade->SetEnabled(false);
         requireRejectedClear("Disabled fade leaves controls enabled");
-        fade->SetEnable(true);
+        fade->SetEnabled(true);
         panel->SetActive(false);
         requireRejectedClear("Inactive fade object leaves controls enabled");
         panel->SetActive(true);
@@ -175,47 +175,47 @@ int main()
         while (!health->IsDead()) health->TakeDamage();
         clear->UpdateRuntime(0.0f);
         fade->UpdateRuntime(1.0f);
-        Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable() && gameOver->GetEnable()
-            && selectedMap == PLAYER, "Dead player cannot clear on contact");
+        Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
+            && selectedMap == ActionMap::Player, "Dead player cannot clear on contact");
         player->RemoveComponent(health);
-        mover->SetEnable(true);
+        mover->SetEnabled(true);
 
         clear->UpdateRuntime(0.0f);
-        Require(selectedMap == UI && !gameOver->GetEnable() && !mover->GetEnable() && !camera->GetEnable(),
+        Require(selectedMap == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
         fade->UpdateRuntime(0.3f);
         clear->UpdateRuntime(0.3f);
-        Require(Near(image->GetColor().w, 0.5f) && !title->GetEnable(), "Text hidden during actual fade");
+        Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Text hidden during actual fade");
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Decision during fade must not transition");
+        Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Decision during fade must not transition");
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
         scene->UpdatePaused(10.0f);
-        Require(Near(image->GetColor().w, 0.5f) && !title->GetEnable(), "Pause freezes clear fade");
+        Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Pause freezes clear fade");
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
         InputAction::SetEnabled(true);
         fade->UpdateRuntime(0.31f);
-        Require(Near(image->GetColor().w, 1.0f) && title->GetEnable(), "Resume completes fade before showing text");
+        Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "Resume completes fade before showing text");
         clear->UpdateRuntime(0.0f);
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Held decision cannot skip clear title");
+        Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Held decision cannot skip clear title");
         decisionHeld = decisionTriggered = false;
         clear->UpdateRuntime(0.0f);
         decisionHeld = decisionTriggered = true;
         clear->UpdateRuntime(0.0f);
-        Require(manager.GetCurrentSceneName() == DEBUG_SCENE, "Title transition is deferred");
+        Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Title transition is deferred");
         std::filesystem::current_path(fixture);
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == TITLE, "Fresh decision returns to Title");
+        Require(manager.GetCurrentSceneName() == SceneName::Title, "Fresh decision returns to Title");
 
         // タイトルへ遷移してもStopはPlay開始前の参照・設定・文字表示状態を復元する。
         std::filesystem::current_path(projectDirectory);
         manager.RequestStopPlayMode();
         manager.ApplyPendingChanges();
-        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == DEBUG_SCENE, "Stop restores original scene");
+        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == SceneName::DebugScene, "Stop restores original scene");
         Require(manager.GetCurrentScene()->SerializeScene() == snapshot, "Stop restores clear scene snapshot");
 
         // ゴール未設定でもGUI要求で同じ演出へ進み、EditやPauseからは開始しない。
@@ -241,14 +241,14 @@ int main()
         fade->UpdateRuntime(1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Paused request is ignored");
         clear->RequestGameClear();
-        Require(Near(image->GetColor().w, 0.0f) && !title->GetEnable(), "GUI clear is deferred to Runtime");
+        Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled(), "GUI clear is deferred to Runtime");
         clear->UpdateRuntime(0.0f);
         fade->UpdateRuntime(0.3f);
         clear->RequestGameClear();
         clear->UpdateRuntime(0.0f);
         fade->UpdateRuntime(0.31f);
-        Require(Near(image->GetColor().w, 1.0f) && title->GetEnable(), "GUI clear without goal and duplicate requests");
-        manager.Shutdown();
+        Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "GUI clear without goal and duplicate requests");
+        manager.Uninit();
         Renderer::UninitDevice();
         std::filesystem::current_path(projectDirectory);
         std::cout << "PASS: runtime initialization, fade/title guards, dead player, control shutdown, selected collider, skin margin, fade completion, Pause/Resume, decision guard, Title transition, Snapshot, GUI clear\n";
@@ -256,7 +256,7 @@ int main()
     }
     catch (const std::exception& error)
     {
-        manager.Shutdown();
+        manager.Uninit();
         Renderer::UninitDevice();
         std::filesystem::current_path(projectDirectory);
         std::cerr << "FAIL: " << error.what() << '\n';

@@ -232,7 +232,7 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	//GPUバッファを生成する
 	mPathDebugVertexBuffer.Create(mPathDebugVertices);
 	mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
-	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::Model)))
 	{
 		return false;
 	}

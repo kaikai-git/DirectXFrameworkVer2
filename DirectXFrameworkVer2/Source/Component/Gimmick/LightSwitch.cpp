@@ -19,7 +19,7 @@ LightSwitch::LightSwitch(GameObject* owner, const int& updateOrder)
 void LightSwitch::OnInteracted()
 {
 	// PlayerDetectorはComponentのEnableを見ずに呼ぶため、無効なスイッチはここで反応させない。
-	if (!GetEnable())
+	if (!IsEnabled())
 	{
 		return;
 	}
@@ -34,7 +34,7 @@ void LightSwitch::OnInteracted()
 	// SoundEventSystem経由にしておき、SoundDatabase.jsonでAffectsGameplayを有効にした場合は、
 	// スイッチの位置からの距離減衰と敵の聴覚への通知も行われるようにする。
 	SoundEmitRequest clickSound{};
-	clickSound.seLabel = SE_LABEL::LIGHT_SWITCH;
+	clickSound.seLabel = SELabel::LightSwitch;
 	clickSound.source = mOwner;
 	if (mTransform)
 	{
@@ -47,15 +47,15 @@ void LightSwitch::OnInteracted()
 	bool hasCircuit = false;
 	for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 	{
-		if (!object || !object->GetActive())
+		if (!object || !object->IsActive())
 		{
 			continue;
 		}
 
-		for (const auto& component : object->components)
+		for (const auto& component : object->mComponents)
 		{
 			auto* circuit = dynamic_cast<LightCircuit*>(component.get());
-			if (!circuit || !circuit->GetEnable() || !circuit->ContainsSwitch(mOwner))
+			if (!circuit || !circuit->IsEnabled() || !circuit->ContainsSwitch(mOwner))
 			{
 				continue;
 			}

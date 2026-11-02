@@ -5,46 +5,46 @@
 
 SoundManager::SoundManager()
 {
-	sound.Init();
+	mSound.Init();
 }
 
 SoundManager::~SoundManager()
 {
-	sound.Uninit();
+	mSound.Uninit();
 }
 
-void SoundManager::PlayBGM(BGM_LABEL label, float fadeInSeconds)
+void SoundManager::PlayBGM(BGMLabel label, float fadeInSeconds)
 {
-	playingBGMLabel = label;
-	bgmFader.SetVolumeImmediately(label, 0.0f);
-	sound.PlayBGM(label);
-	bgmPlaying[static_cast<std::size_t>(label)] = true;
-	bgmFader.StartFade(label, 1.0f, fadeInSeconds, false);
-	sound.SetBGMVoiceVolume(label, bgmFader.GetVolume(label));
+	mPlayingBGMLabel = label;
+	mBGMFader.SetVolumeImmediately(label, 0.0f);
+	mSound.PlayBGM(label);
+	mBGMPlaying[static_cast<std::size_t>(label)] = true;
+	mBGMFader.StartFade(label, 1.0f, fadeInSeconds, false);
+	mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
 }
-void SoundManager::ResumeBGM(BGM_LABEL label)
+void SoundManager::ResumeBGM(BGMLabel label)
 {
-	sound.ResumeBGM(label);
-	bgmPlaying[static_cast<std::size_t>(label)] = true;
-	bgmFader.SetVolumeImmediately(label, 1.0f);
-	sound.SetBGMVoiceVolume(label, 1.0f);
+	mSound.ResumeBGM(label);
+	mBGMPlaying[static_cast<std::size_t>(label)] = true;
+	mBGMFader.SetVolumeImmediately(label, 1.0f);
+	mSound.SetBGMVoiceVolume(label, 1.0f);
 }
-void SoundManager::StopBGM(BGM_LABEL label, float fadeOutSeconds)
+void SoundManager::StopBGM(BGMLabel label, float fadeOutSeconds)
 {
-	if (!bgmPlaying[static_cast<std::size_t>(label)])
+	if (!mBGMPlaying[static_cast<std::size_t>(label)])
 	{
 		return;
 	}
 
 	if (fadeOutSeconds <= 0.0f)
 	{
-		sound.StopBGM(label);
-		bgmPlaying[static_cast<std::size_t>(label)] = false;
-		bgmFader.SetVolumeImmediately(label, 0.0f);
+		mSound.StopBGM(label);
+		mBGMPlaying[static_cast<std::size_t>(label)] = false;
+		mBGMFader.SetVolumeImmediately(label, 0.0f);
 		return;
 	}
 
-	bgmFader.StartFade(label, 0.0f, fadeOutSeconds, true);
+	mBGMFader.StartFade(label, 0.0f, fadeOutSeconds, true);
 }
 
 /**
@@ -52,50 +52,50 @@ void SoundManager::StopBGM(BGM_LABEL label, float fadeOutSeconds)
  */
 void SoundManager::StopAllBGM()
 {
-	for (int index = 0; index < static_cast<int>(BGM_LABEL::MAX); ++index)
+	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
 	{
-		sound.StopBGM(static_cast<BGM_LABEL>(index));
+		mSound.StopBGM(static_cast<BGMLabel>(index));
 	}
-	bgmPlaying.fill(false);
-	bgmFader.Reset();
+	mBGMPlaying.fill(false);
+	mBGMFader.Reset();
 }
 
 void SoundManager::StopAll()
 {
-	sound.StopAll();
-	bgmPlaying.fill(false);
-	bgmFader.Reset();
+	mSound.StopAll();
+	mBGMPlaying.fill(false);
+	mBGMFader.Reset();
 }
 
-void SoundManager::SwitchBGM(BGM_LABEL label, float fadeSeconds)
+void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 {
-	if (label == playingBGMLabel && bgmPlaying[static_cast<std::size_t>(label)])
+	if (label == mPlayingBGMLabel && mBGMPlaying[static_cast<std::size_t>(label)])
 	{
-		if (bgmFader.IsStopping(label))
+		if (mBGMFader.IsStopping(label))
 		{
 			// 停止途中の再指定ではVoiceを作り直さず、現在の再生位置と音量から戻す。
-			bgmFader.StartFade(label, 1.0f, fadeSeconds, false);
-			sound.SetBGMVoiceVolume(label, bgmFader.GetVolume(label));
+			mBGMFader.StartFade(label, 1.0f, fadeSeconds, false);
+			mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
 		}
 		return;
 	}
 
 	// 連続した切り替えでも以前の曲が残らないよう、現在鳴っている曲をすべて対象にする。
-	for (int index = 0; index < static_cast<int>(BGM_LABEL::MAX); ++index)
+	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
 	{
-		const BGM_LABEL currentLabel = static_cast<BGM_LABEL>(index);
-		if (currentLabel != label && bgmPlaying[index])
+		const BGMLabel currentLabel = static_cast<BGMLabel>(index);
+		if (currentLabel != label && mBGMPlaying[index])
 		{
 			StopBGM(currentLabel, fadeSeconds);
 		}
 	}
 
-	if (bgmPlaying[static_cast<std::size_t>(label)] && bgmFader.IsStopping(label))
+	if (mBGMPlaying[static_cast<std::size_t>(label)] && mBGMFader.IsStopping(label))
 	{
 		// クロスフェード中の曲へ戻る場合も再生位置を保ち、現在音量から増やす。
-		playingBGMLabel = label;
-		bgmFader.StartFade(label, 1.0f, fadeSeconds, false);
-		sound.SetBGMVoiceVolume(label, bgmFader.GetVolume(label));
+		mPlayingBGMLabel = label;
+		mBGMFader.StartFade(label, 1.0f, fadeSeconds, false);
+		mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
 		return;
 	}
 
@@ -104,18 +104,18 @@ void SoundManager::SwitchBGM(BGM_LABEL label, float fadeSeconds)
 
 void SoundManager::FadeOutAllBGM(float seconds)
 {
-	for (int index = 0; index < static_cast<int>(BGM_LABEL::MAX); ++index)
+	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
 	{
-		if (bgmPlaying[index])
+		if (mBGMPlaying[index])
 		{
-			StopBGM(static_cast<BGM_LABEL>(index), seconds);
+			StopBGM(static_cast<BGMLabel>(index), seconds);
 		}
 	}
 }
 
-void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier, const GameObject* source)
+void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObject* source)
 {
-	if (label == SE_LABEL::MAX)
+	if (label == SELabel::Max)
 	{
 		return;
 	}
@@ -127,63 +127,63 @@ void SoundManager::PlaySE(SE_LABEL label, float volumeMultiplier, const GameObje
 		0.0f,
 		1.0f);
 
-	sound.PlaySE(label, playbackVolume, source);
+	mSound.PlaySE(label, playbackVolume, source);
 }
-void SoundManager::ResumeSE(SE_LABEL label)
+void SoundManager::ResumeSE(SELabel label)
 {
-	sound.ResumeSE(label);
+	mSound.ResumeSE(label);
 
 }
 
-void SoundManager::StopSE(SE_LABEL label, const GameObject* source)
+void SoundManager::StopSE(SELabel label, const GameObject* source)
 {
 	if (source)
 	{
-		sound.StopSE(label, source);
+		mSound.StopSE(label, source);
 		return;
 	}
 
-	sound.StopSE(label);
+	mSound.StopSE(label);
 
 }
 
-bool SoundManager::IsSEPlaying(SE_LABEL label, const GameObject* source) const
+bool SoundManager::IsSEPlaying(SELabel label, const GameObject* source) const
 {
-	return source && sound.IsSEPlaying(label, source);
+	return source && mSound.IsSEPlaying(label, source);
 }
 
 void SoundManager::Update(float deltaTime)
 {
 	// Pause中はSoundEventSystemから呼ばれず音声エンジンも止まるため、再開後に同じ進捗から続ける。
-	bgmFader.Update(deltaTime);
-	for (int index = 0; index < static_cast<int>(BGM_LABEL::MAX); ++index)
+	mBGMFader.Update(deltaTime);
+	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
 	{
-		if (!bgmPlaying[index])
+		if (!mBGMPlaying[index])
 		{
 			continue;
 		}
 
-		const BGM_LABEL label = static_cast<BGM_LABEL>(index);
-		sound.SetBGMVoiceVolume(label, bgmFader.GetVolume(label));
-		if (bgmFader.ConsumeStopRequest(label))
+		const BGMLabel label = static_cast<BGMLabel>(index);
+		mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
+		if (mBGMFader.ConsumeStopRequest(label))
 		{
-			sound.StopBGM(label);
-			bgmPlaying[index] = false;
+			mSound.StopBGM(label);
+			mBGMPlaying[index] = false;
 		}
 	}
-	sound.Update();
+	mSound.Update();
 }
 
 void SoundManager::SetMasterVolume(float volume)
 {
-	sound.SetMasterVolume(volume);
+	mSound.SetMasterVolume(volume);
 }
 void SoundManager::SetBGMVolume(float volume)
 {
-	sound.SetBGMVolume(volume);
+	mSound.SetBGMVolume(volume);
 }
 void SoundManager::SetSEVolume(float volume)
 {
-	sound.SetSEVolume(volume);
+	mSound.SetSEVolume(volume);
 }
 

@@ -6,15 +6,15 @@
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
 #include "InputAction.h"
-const char* SceneNameToString(SCENE_NAME sceneName)
+const char* SceneNameToString(SceneName sceneName)
 {
     switch (sceneName)
     {
-    case TITLE:
+    case SceneName::Title:
         return "Title";
-    case DEBUG_SCENE:
+    case SceneName::DebugScene:
         return "DebugScene";
-    case ALPHA:
+    case SceneName::Alpha:
         return "AlphaScene";
     default:
         return "Unknown";
@@ -29,15 +29,15 @@ SceneManager::~SceneManager()
 {
 }
 
-void SceneManager::Shutdown()
+void SceneManager::Uninit()
 {
     //LightComponentやEnemyHearingのデストラクタが各管理システムへ
     //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
-    currentSceneObj.reset();
-    windowManagers.clear();
-    hasPendingSceneChange = false;
-    pendingEditorState.reset();
-    playSceneSnapshot.reset();
+    mCurrentSceneObj.reset();
+    mWindowManagers.clear();
+    mHasPendingSceneChange = false;
+    mPendingEditorState.reset();
+    mPlaySceneSnapshot.reset();
 }
 
 /**
@@ -45,9 +45,9 @@ void SceneManager::Shutdown()
  */
 void SceneManager::RequestEnterPlayMode()
 {
-    if (editorState == EditorState::Edit)
+    if (mEditorState == EditorState::Edit)
     {
-        pendingEditorState = EditorState::Play;
+        mPendingEditorState = EditorState::Play;
     }
 }
 
@@ -58,7 +58,7 @@ void SceneManager::RequestStopPlayMode()
 {
     if (IsRuntimeSession())
     {
-        pendingEditorState = EditorState::Edit;
+        mPendingEditorState = EditorState::Edit;
     }
 }
 
@@ -67,18 +67,18 @@ void SceneManager::RequestStopPlayMode()
  */
 void SceneManager::RequestPausePlayMode()
 {
-    if (IsSimulationRunning() && pendingEditorState != EditorState::Edit)
+    if (IsSimulationRunning() && mPendingEditorState != EditorState::Edit)
     {
-        pendingEditorState = EditorState::Pause;
+        mPendingEditorState = EditorState::Pause;
     }
 }
 
 /** @brief Stop予約を上書きせず、一時停止中のRuntimeを再開する依頼を記録する */
 void SceneManager::RequestResumePlayMode()
 {
-    if (IsPaused() && pendingEditorState != EditorState::Edit)
+    if (IsPaused() && mPendingEditorState != EditorState::Edit)
     {
-        pendingEditorState = EditorState::Play;
+        mPendingEditorState = EditorState::Play;
     }
 }
 
@@ -87,17 +87,17 @@ void SceneManager::RequestResumePlayMode()
  *依頼のみでフレームの最後でシーンの解放する
  * @param newScene
  */
-void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
+void SceneManager::RequestChangeScene(const SceneName& newScene)
 {
     // 同じシーンがすでに予約されている
-    if (hasPendingSceneChange && pendingScene == newScene)
+    if (mHasPendingSceneChange && mPendingScene == newScene)
     {
         return;
     }
 
     // ここでは削除・生成を行わず、変更先だけを保存する
-    pendingScene = newScene;
-    hasPendingSceneChange = true;
+    mPendingScene = newScene;
+    mHasPendingSceneChange = true;
 }
 
 /**
@@ -107,15 +107,15 @@ void SceneManager::RequestChangeScene(const SCENE_NAME& newScene)
 void SceneManager::ApplyPendingChanges()
 {
 	// Stop要求を最優先し、Pause中も含めたRuntimeのシーン変更予約をEditへ持ち込まない。
-	if (pendingEditorState == EditorState::Edit && playSceneSnapshot)
+	if (mPendingEditorState == EditorState::Edit && mPlaySceneSnapshot)
 	{
 		ExitPlayMode();
-		hasPendingSceneChange = false;
-		pendingEditorState.reset();
+		mHasPendingSceneChange = false;
+		mPendingEditorState.reset();
 		return;
 	}
 
-	if (hasPendingSceneChange)
+	if (mHasPendingSceneChange)
 	{
 		if (!ApplySceneChange())
 		{
@@ -127,30 +127,30 @@ void SceneManager::ApplyPendingChanges()
 		if (IsRuntimeSession())
 		{
 			// Releaseの初回起動は直接Playになるため、StartRuntime前に復元用の状態を確保する。
-			if (!playSceneSnapshot) SavePlaySnapshot();
-			currentSceneObj->StartRuntime();
+			if (!mPlaySceneSnapshot) SavePlaySnapshot();
+			mCurrentSceneObj->StartRuntime();
 		}
 	}
 
-	if (pendingEditorState == EditorState::Play)
+	if (mPendingEditorState == EditorState::Play)
 	{
 		if (IsPaused())
 		{
 			// 再開ではSnapshotも開始済みComponentも触らず、音声の再開成功後に時間を進める。
-			if (SoundManager::GetInstance().ResumeAll()) editorState = EditorState::Play;
+			if (SoundManager::GetInstance().ResumeAll()) mEditorState = EditorState::Play;
 		}
 		else
 		{
 			EnterPlayMode();
 		}
 	}
-	else if (pendingEditorState == EditorState::Pause && IsSimulationRunning())
+	else if (mPendingEditorState == EditorState::Pause && IsSimulationRunning())
 	{
 		SoundManager::GetInstance().PauseAll();
-		editorState = EditorState::Pause;
+		mEditorState = EditorState::Pause;
 		InputAction::SetEnabled(false);
 	}
-	pendingEditorState.reset();
+	mPendingEditorState.reset();
 }
 
 /**
@@ -158,14 +158,14 @@ void SceneManager::ApplyPendingChanges()
  */
 void SceneManager::EnterPlayMode()
 {
-	if (editorState != EditorState::Edit || !currentSceneObj)
+	if (mEditorState != EditorState::Edit || !mCurrentSceneObj)
 	{
 		return;
 	}
 
 	SavePlaySnapshot();
-	editorState = EditorState::Play;
-	currentSceneObj->StartRuntime();
+	mEditorState = EditorState::Play;
+	mCurrentSceneObj->StartRuntime();
 }
 
 /**
@@ -173,23 +173,23 @@ void SceneManager::EnterPlayMode()
  */
 void SceneManager::ExitPlayMode()
 {
-	std::unique_ptr<Scene> restoredScene = CreateScene(playStartScene);
-	if (!restoredScene || !playSceneSnapshot) return;
+	std::unique_ptr<Scene> restoredScene = CreateScene(mPlayStartScene);
+	if (!restoredScene || !mPlaySceneSnapshot) return;
 
 	// 破棄中に音が流れないよう全体を止め、旧Sceneの終了処理が終わってからVoiceと予約音を捨てる。
 	SoundManager& sound = SoundManager::GetInstance();
 	sound.PauseAll();
 	Debugger::GetInstance().ClearSelection();
-	currentSceneObj.reset();
+	mCurrentSceneObj.reset();
 	sound.StopAll();
 	SoundEventSystem::GetInstance().Clear();
-	currentSceneObj = std::move(restoredScene);
-	currentScene = playStartScene;
+	mCurrentSceneObj = std::move(restoredScene);
+	mCurrentScene = mPlayStartScene;
 	// Init中のComponent追加をRuntime扱いにしないため、復元前にEditへ切り替える。
-	editorState = EditorState::Edit;
+	mEditorState = EditorState::Edit;
 	InputAction::SetEnabled(false);
-	currentSceneObj->Init(windowManagers, &*playSceneSnapshot);
-	playSceneSnapshot.reset();
+	mCurrentSceneObj->Init(mWindowManagers, &*mPlaySceneSnapshot);
+	mPlaySceneSnapshot.reset();
 	// PauseからStopしても、次回Playの音声が停止したままにならないようエンジンを戻す。
 	sound.ResumeAll();
 }
@@ -200,8 +200,8 @@ void SceneManager::ExitPlayMode()
  */
 bool SceneManager::ApplySceneChange()
 {
-	const SCENE_NAME nextSceneName = pendingScene;
-	hasPendingSceneChange = false;
+	const SceneName nextSceneName = mPendingScene;
+	mHasPendingSceneChange = false;
 
 	std::unique_ptr<Scene> nextScene = CreateScene(nextSceneName);
 	if (!nextScene)
@@ -211,10 +211,10 @@ bool SceneManager::ApplySceneChange()
 
 	// EndFrameから呼ばれるため、描画側が旧Sceneを参照し終えた後に破棄できる。
 	Debugger::GetInstance().ClearSelection();
-	currentSceneObj.reset();
-	currentSceneObj = std::move(nextScene);
-	currentScene = nextSceneName;
-	currentSceneObj->Init(windowManagers);
+	mCurrentSceneObj.reset();
+	mCurrentSceneObj = std::move(nextScene);
+	mCurrentScene = nextSceneName;
+	mCurrentSceneObj->Init(mWindowManagers);
 	return true;
 }
 
@@ -223,21 +223,21 @@ bool SceneManager::ApplySceneChange()
  */
 void SceneManager::SavePlaySnapshot()
 {
-	playSceneSnapshot = currentSceneObj->SerializeScene();
-	playStartScene = currentScene;
+	mPlaySceneSnapshot = mCurrentSceneObj->SerializeScene();
+	mPlayStartScene = mCurrentScene;
 }
 
-std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
+std::unique_ptr<Scene> SceneManager::CreateScene(SceneName sceneName)
 {
     switch (sceneName)
     {
-    case DEBUG_SCENE:
+    case SceneName::DebugScene:
         return std::make_unique<DebugScene>();
 
-    case ALPHA:
+    case SceneName::Alpha:
         return std::make_unique<AlphaScene>();
 
-    case TITLE:
+    case SceneName::Title:
         return std::make_unique<TitleScene>();
 
     default:
@@ -249,5 +249,5 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SCENE_NAME sceneName)
 
 Scene* SceneManager::GetCurrentScene()
 {
-	return currentSceneObj.get();
+	return mCurrentSceneObj.get();
 }

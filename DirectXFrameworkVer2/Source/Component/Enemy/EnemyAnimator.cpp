@@ -47,15 +47,15 @@ void EnemyAnimator::UpdateAnimation()
 	std::string desiredAnimationKey = mIdleAnimationKey;
 	const EnemyStateType state = mEnemyAIController->GetCurrentState();
 
-	if (state == EnemyStateType::CHASE)
+	if (state == EnemyStateType::Chase)
 	{
 		desiredAnimationKey = mRunAnimationKey;
 	}
-	else if (state == EnemyStateType::ATTACK)
+	else if (state == EnemyStateType::Attack)
 	{
 		desiredAnimationKey = mAttackAnimationKey;
 	}
-	else if (state == EnemyStateType::PATROL || state == EnemyStateType::INVESTIGATE || state == EnemyStateType::SEARCH)
+	else if (state == EnemyStateType::Patrol || state == EnemyStateType::Investigate || state == EnemyStateType::Search)
 	{
 		desiredAnimationKey = mEnemyMover && mEnemyMover->HasPath() ? mWalkAnimationKey : mIdleAnimationKey;
 	}

@@ -20,7 +20,7 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 		"ItemType",
 		"Item Type",
 		mItemType,
-		ITEM_TYPE_NAMES,
+		ItemTypeNames,
 		static_cast<std::size_t>(ItemType::Count));
 	RegisterBoolProperty("ConsumeOnSuccessfulUse", "Consume On Successful Use", mConsumeOnSuccessfulUse);
 	RegisterVector3Property("HeldPosition", "Held Position", mHeldPosition);
@@ -34,9 +34,9 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
 
 	// 所持状態はインベントリ操作から決まるため、確認専用としシーンには保存しない。
-	constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, runtimeFlags);
-	RegisterBoolProperty("IsHeld", "Held", mIsHeld, runtimeFlags);
+	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, RuntimeFlags);
+	RegisterBoolProperty("IsHeld", "Held", mIsHeld, RuntimeFlags);
 }
 
 void ItemComponent::StartRuntime()
@@ -111,7 +111,7 @@ void ItemComponent::OnInteracted()
 	GameObject* player = nullptr;
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		player = scene->FindGameObjectWithTag(Tag::PLAYER);
+		player = scene->FindGameObjectWithTag(Tag::Player);
 	}
 	if (!player)
 	{
@@ -151,7 +151,7 @@ ItemUseResult ItemComponent::Use(const ItemUseContext& context)
 		return ItemUseResult::Failed;
 	}
 
-	for (const auto& component : context.target->components)
+	for (const auto& component : context.target->mComponents)
 	{
 		//使用される側のコンポーネントが、渡されたアイテムを受け付ける
 		IItemUseTarget* target = dynamic_cast<IItemUseTarget*>(component.get());
@@ -239,11 +239,11 @@ void ItemComponent::SetColliderEnabled(bool enabled)
 		return;
 	}
 
-	for (const auto& component : mOwner->components)
+	for (const auto& component : mOwner->mComponents)
 	{
 		if (Collider* collider = dynamic_cast<Collider*>(component.get()))
 		{
-			collider->SetEnable(enabled);
+			collider->SetEnabled(enabled);
 		}
 	}
 }

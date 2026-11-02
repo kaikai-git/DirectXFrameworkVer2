@@ -30,7 +30,7 @@ namespace PrefabUtility
 	 * @param prefabName 元になったプレハブ名
 	 * @return 生成したルート。不正なJSONならnullptr
 	 */
-	GameObject* InstantiateWithUuidMap(const nlohmann::json& prefabJson, const std::unordered_map<std::string, std::string>& localToScene, const std::string& prefabName);
+	GameObject* InstantiateWithUUIDMap(const nlohmann::json& prefabJson, const std::unordered_map<std::string, std::string>& localToScene, const std::string& prefabName);
 
 	/**
 	 * @brief ルート以下を保存形式へ変換し、階層外への参照を除く

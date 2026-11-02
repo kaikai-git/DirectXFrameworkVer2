@@ -4,7 +4,7 @@
 #include "AssetSelectorGUI.h"
 #include "Component/Item/ItemComponent.h"
 #include "GameObject.h"
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "SceneManager.h"
 #include "SpriteQuadRenderer.h"
 
@@ -48,7 +48,7 @@ void ItemPickupMarker::UpdateRuntime(float deltaTime)
 	{
 		// 照準レイはInteractableレイヤーだけを調べるため、それ以外のアイテムはそもそも取得できない。
 		// 所持中で非表示になったアイテムも、ここで除外される。
-		if (!object || !object->GetActive() || object->GetLayer() != Layer::Interactable)
+		if (!object || !object->IsActive() || object->GetLayer() != Layer::Interactable)
 		{
 			continue;
 		}
@@ -103,6 +103,6 @@ void ItemPickupMarker::LoadIconTexture()
 	const std::string path = AssetRegistry::GetInstance().GetSpritePath(mIconKey);
 	if (!path.empty())
 	{
-		mIconTexture = ResourseManager::LoadTexture(path);
+		mIconTexture = ResourceManager::LoadTexture(path);
 	}
 }

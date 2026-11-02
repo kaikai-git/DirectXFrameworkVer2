@@ -15,7 +15,7 @@ Television::~Television()
 {
 	if (mSoundStarted)
 	{
-		SoundManager::GetInstance().StopSE(SE_LABEL::TV, mOwner);
+		SoundManager::GetInstance().StopSE(SELabel::TV, mOwner);
 	}
 }
 
@@ -44,7 +44,7 @@ void Television::UpdateEditor(float)
 
 void Television::OnInteracted()
 {
-	if (!GetEnable())
+	if (!IsEnabled())
 	{
 		return;
 	}
@@ -71,7 +71,7 @@ void Television::SyncScreen()
 
 void Television::SyncSound()
 {
-	const bool shouldPlay = mIsPoweredOn && GetEnable() && mOwner->GetActive() &&
+	const bool shouldPlay = mIsPoweredOn && IsEnabled() && mOwner->IsActive() &&
 		SceneManager::GetInstance().IsRuntimeSession();
 	if (shouldPlay == mSoundStarted)
 	{
@@ -83,10 +83,10 @@ void Television::SyncSound()
 	SoundManager& sound = SoundManager::GetInstance();
 	if (shouldPlay)
 	{
-		sound.PlaySE(SE_LABEL::TV, 1.0f, mOwner);
+		sound.PlaySE(SELabel::TV, 1.0f, mOwner);
 	}
 	else
 	{
-		sound.StopSE(SE_LABEL::TV, mOwner);
+		sound.StopSE(SELabel::TV, mOwner);
 	}
 }

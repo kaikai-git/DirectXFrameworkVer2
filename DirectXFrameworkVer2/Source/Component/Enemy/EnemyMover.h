@@ -7,8 +7,8 @@ class NavMeshAgent;
 
 enum class EnemyMoveState
 {
-	WALK,
-	DASH,
+	Walk,
+	Dash,
 };
 
 /**
@@ -19,17 +19,17 @@ class EnemyMover : public Component
 	DECLARE_COMPONENT(EnemyMover)
 
 private:
-	NavMeshAgent* navMeshAgent = nullptr;
-	EnemyMoveState currentMoveState = EnemyMoveState::WALK;
-	float enemyWalkSpeed = 3.0f;
-	float enemyDashSpeed = 6.0f;
+	NavMeshAgent* mNavMeshAgent = nullptr;
+	EnemyMoveState mCurrentMoveState = EnemyMoveState::Walk;
+	float mEnemyWalkSpeed = 3.0f;
+	float mEnemyDashSpeed = 6.0f;
 	//足音関係
 	float mCurrentFootstepInterval = 0.55f;
 	float mFootstepWalkInterval = 0.55f;	//歩きの足音を発生させる間隔
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
 	float mFootstepTimer = 0.0f;		//次の足音を発生させるまでの残り時間
-	SE_LABEL mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
-	Transform* targetTransform = nullptr;
+	SELabel mCurrentSeLabel = SELabel::EnemyWalk;
+	Transform* mTargetTransform = nullptr;
 
 	void UpdateMoveState();
 	void UpdateFootStepSE(float deltaTime);
@@ -46,6 +46,6 @@ public:
 	bool HasPath() const;
 	bool HasArrived() const;
 
-	void SetMoveState(EnemyMoveState _newState) { currentMoveState = _newState; }
+	void SetMoveState(EnemyMoveState newState) { mCurrentMoveState = newState; }
 
 };

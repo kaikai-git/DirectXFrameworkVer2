@@ -29,13 +29,13 @@ private:
 
    //描画の貯めの情報（見た目に関わる部分）
    std::vector<std::unique_ptr<Material>>mMaterials;
-   std::vector<SUBSET>mSubsets;
+   std::vector<Subset>mSubsets;
    Shader mShader;
    std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //テクスチャ
 
 
-   std::string currentModelKey = "Default";
-   std::string currentTexKey = "Default";
+   std::string mCurrentModelKey = "Default";
+   std::string mCurrentTexKey = "Default";
    bool mDrawMesh = true;
    // 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
    bool mCastShadow = true;
@@ -66,7 +66,7 @@ public:
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
     void SetOutlineEnabled(bool enabled) { mOutlineEnabled = enabled; }
-    bool GetOutlineEnabled() const { return mOutlineEnabled; }
+    bool IsOutlineEnabled() const { return mOutlineEnabled; }
     void SetOutlineWidth(float width);
     float GetOutlineWidth() const { return mOutlineWidth; }
     void SetOutlineColor(const Color& color) { mOutlineColor = color; }

@@ -40,5 +40,5 @@ private:
     DirectX::SimpleMath::Vector3 mLastAppliedLocalPosition{}; // 自身の回転補正と外部からの移動を区別する基準位置
     DirectX::SimpleMath::Vector3 mBaseRotationEuler{};
     float mElapsedYawRadians = 0.0f;
-    float rotateSpeed = 0.5f; // 回転速度（ラジアン/秒）
+    float mRotateSpeed = 0.5f; // 回転速度（ラジアン/秒）
 };

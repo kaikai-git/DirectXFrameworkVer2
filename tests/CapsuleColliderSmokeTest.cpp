@@ -81,7 +81,7 @@ int main()
     {
         CheckPenetration();
         GameObject object;
-        auto* capsule = dynamic_cast<CapsuleCollider*>(ComponentFactory::componentFactories.at("CapsuleCollider")(&object));
+        auto* capsule = dynamic_cast<CapsuleCollider*>(ComponentFactory::sComponentFactories.at("CapsuleCollider")(&object));
         Require(capsule != nullptr, "Factory registration");
         capsule->LoadComponent({{"Radius", 0.75f}, {"Height", 10.0f},
             {"Center", {{"x", 0.0f}, {"y", -1.45f}, {"z", 0.0f}}}, {"DrawCollider", false}});
@@ -134,7 +134,7 @@ int main()
         GameObject reloaded;
         reloaded.LoadGameObject(saved);
         int count = 0;
-        for (const auto& component : reloaded.components)
+        for (const auto& component : reloaded.mComponents)
             if (dynamic_cast<CapsuleCollider*>(component.get())) ++count;
         Require(count == 1, "Duplicate capsule after migration and reload");
         Require(reloaded.GetComponent<CapsuleCollider>()->SaveComponent() == loadedCapsule->SaveComponent(), "Capsule round trip");
@@ -142,7 +142,7 @@ int main()
         // Jsonディレクトリに依存せず、描画リソースを作成しない空のシーンで
         // 実行できるよう、リポジトリルートからDebugSceneを使用する。
         auto& manager = SceneManager::GetInstance();
-        manager.RequestChangeScene(DEBUG_SCENE);
+        manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
         Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Run test from repository root");
@@ -159,9 +159,9 @@ int main()
         Require(hit.isHit && hit.hitCollider == targetCapsule && std::fabs(hit.distance - 3) < 0.002f && hit.normal.x < -0.99f, "Capsule cast target");
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0), target).isHit, "Self exclusion");
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0), nullptr, 0).isHit, "Layer filtering");
-        targetCapsule->SetEnable(false);
+        targetCapsule->SetEnabled(false);
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0)).isHit, "Disabled collider filtering");
-        targetCapsule->SetEnable(true);
+        targetCapsule->SetEnabled(true);
         target->SetActive(false);
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0)).isHit, "Inactive object filtering");
         target->SetActive(true);
@@ -179,7 +179,7 @@ int main()
         Require(!selfMove.isHit && selfMove.actualMove == Vector3::UnitX,
             "Default owner must exclude moving collider from sweep");
 
-        targetCapsule->SetEnable(false);
+        targetCapsule->SetEnabled(false);
         auto wallObject = std::make_unique<GameObject>();
         auto* wallTransform = wallObject->GetComponent<Transform>();
         wallTransform->SetWorldPosition(Vector3(5,0,0));
@@ -190,7 +190,7 @@ int main()
         secondWallObject->GetComponent<Transform>()->SetWorldPosition(Vector3(0,0,5));
         auto* secondWall = secondWallObject->AddComponent<BoxCollider>();
         secondWall->SetSize(40,20,2);
-        secondWall->SetEnable(false);
+        secondWall->SetEnabled(false);
         scene->Instantiate(std::move(secondWallObject));
         scene->UpdateRuntime(0);
 
@@ -223,7 +223,7 @@ int main()
         Require(std::fabs(result.x - 2.95f) < 0.003f && Near(result.y,0), "Wall stop with skin");
         result = resolve(Vector3::Zero, Vector3(8,0,8));
         Require(result.x < 3 && result.x > 2.9f && std::fabs(result.z-8) < 0.003f && Near(result.y,0), "Wall slide");
-        secondWall->SetEnable(true);
+        secondWall->SetEnabled(true);
         const auto masked = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f),
             Vector3(8,0,8), &player, 0);
         Require(masked.isSupported && !masked.isHit && (masked.position-Vector3(11.5f,0,11.5f)).Length() < 0.001f,
@@ -239,20 +239,20 @@ int main()
         Require(result.x < 3 && result.x > 2.9f && result.z < 3 && result.z > 2.9f, "Two wall corner");
         result = resolve(Vector3(3.5f,0,3.5f), Vector3::Zero);
         Require(result.x < 3 && result.z < 3 && Near(result.y,0), "Multiple initial penetrations without input");
-        secondWall->SetEnable(false);
+        secondWall->SetEnabled(false);
         result = resolve(Vector3(3.5f,0,0), Vector3(-1,0,0));
         Require(std::fabs(result.x-1.95f) < 0.003f, "Depenetration then outward movement");
         result = resolve(Vector3(3,0,0), Vector3(0,0,2));
         Require(std::fabs(result.z-2) < 0.003f && Near(result.x,3), "Tangent contact movement");
 
-        wall->SetEnable(false);
-        targetCapsule->SetEnable(true);
+        wall->SetEnabled(false);
+        targetCapsule->SetEnabled(true);
         result = resolve(Vector3::Zero, Vector3(10,0,0));
         Require(std::fabs(result.x-2.95f) < 0.003f, "Capsule target movement");
         result = resolve(Vector3(3.5f,0,0), Vector3::Zero);
         Require(std::fabs(result.x-2.95f) < 0.003f, "Capsule target penetration");
-        targetCapsule->SetEnable(false);
-        wall->SetEnable(true);
+        targetCapsule->SetEnabled(false);
+        wall->SetEnabled(true);
         wallTransform->SetWorldPosition(Vector3(0,2,5));
         wall->SetSize(20,1,2);
         result = resolve(Vector3::Zero, Vector3(0,0,10));
@@ -265,7 +265,7 @@ int main()
         playerMover->LoadComponent({{"CollisionSkinWidth", -1.0f}});
         Require(Near(playerMover->SaveComponent()["CollisionSkinWidth"].get<float>(),0), "Negative skin clamp");
 
-        wall->SetEnable(false);
+        wall->SetEnabled(false);
         playerMover->LoadComponent({{"CollisionSkinWidth", 0.05f}});
         playerCapsule->SetRuntimeHeight(4);
         auto carpetObject = std::make_unique<GameObject>();
@@ -291,7 +291,7 @@ int main()
             previousCarpetY = carpetPosition.y;
         }
         std::cout << "PASS: PlayerMover movement, skin, slide, corner, penetration, crouch, no mutation\n";
-        manager.Shutdown();
+        manager.Uninit();
         std::cout << "CapsuleCollider smoke tests passed\n";
         return 0;
     }

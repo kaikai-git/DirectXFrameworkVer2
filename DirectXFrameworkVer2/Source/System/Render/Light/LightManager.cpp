@@ -82,12 +82,12 @@ namespace
 	void AssignShadows(LightConstantBuffer& buffer, ShadowFrameData& frame, int spotLimit, int pointLimit)
 	{
 		using namespace DirectX::SimpleMath;
-		spotLimit = std::clamp(spotLimit, 0, MAX_SPOT_SHADOWS);
-		pointLimit = std::clamp(pointLimit, 0, MAX_POINT_SHADOWS);
+		spotLimit = std::clamp(spotLimit, 0, MaxSpotShadows);
+		pointLimit = std::clamp(pointLimit, 0, MaxPointShadows);
 		// D3Dのキューブ面順に合わせ、上下の面では上方向を切り替えて視点の退化を防ぐ。
-		const Vector3 directions[POINT_SHADOW_FACES] = {
+		const Vector3 directions[PointShadowFaces] = {
 			{1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1}};
-		const Vector3 ups[POINT_SHADOW_FACES] = {
+		const Vector3 ups[PointShadowFaces] = {
 			{0,1,0}, {0,1,0}, {0,0,-1}, {0,0,1}, {0,1,0}, {0,1,0}};
 		for (int i = 0; i < buffer.lightCount; ++i)
 		{
@@ -99,7 +99,7 @@ namespace
 			{
 				continue;
 			}
-			if (data.type == LightType::SPOT_LIGHT && frame.spotCount < spotLimit)
+			if (data.type == LightType::SpotLight && frame.spotCount < spotLimit)
 			{
 				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
 				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
@@ -125,7 +125,7 @@ namespace
 				data.shadowIndex = frame.spotCount;
 				frame.spots[frame.spotCount++] = MakeShadowPass(view, projection);
 			}
-			else if (data.type == LightType::POINT_LIGHT && frame.pointCount < pointLimit)
+			else if (data.type == LightType::PointLight && frame.pointCount < pointLimit)
 			{
 				data.shadowIndex = frame.pointCount;
 				PointShadowData& point = frame.points[frame.pointCount++];
@@ -135,7 +135,7 @@ namespace
 				point.depthParams = Vector4(f / (f - n), -f * n / (f - n), n, f);
 				const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PIDIV2, 1.0f, n, f);
 				// 全周の遮蔽物を記録するため、90度の視錐台を六方向へ向けて生成する。
-				for (int face = 0; face < POINT_SHADOW_FACES; ++face)
+				for (int face = 0; face < PointShadowFaces; ++face)
 				{
 					const Matrix view = DirectX::XMMatrixLookToLH(data.position, directions[face], ups[face]);
 					point.faces[face] = MakeShadowPass(view, projection);
@@ -160,12 +160,12 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light || !light->GetEnable() || !light->GetOwner() || !light->GetOwner()->GetActive())
+		if (!light || !light->IsEnabled() || !light->GetOwner() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
 		// 超過をUIへ報告するため、32灯に達しても収集元の走査だけは継続する。
-		if (buffer.lightCount >= MAX_RENDER_LIGHTS)
+		if (buffer.lightCount >= MaxRenderLights)
 		{
 			++overflowCount;
 			continue;
@@ -206,9 +206,9 @@ float LightManager::CalculateIllumination(
 	for (LightComponent* light : mLightComponents)
 	{
 		if (!light ||
-			!light->GetEnable() ||
+			!light->IsEnabled() ||
 			!light->GetOwner() ||
-			!light->GetOwner()->GetActive())
+			!light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -234,11 +234,11 @@ float LightManager::CalculateIllumination(
 
 		switch (data.type)
 		{
-		case LightType::POINT_LIGHT:
+		case LightType::PointLight:
 			lightIllumination = CalculatePointLightIllumination(data,distance);
 			break;
 
-		case LightType::SPOT_LIGHT:
+		case LightType::SpotLight:
 			lightIllumination = CalculateSpotLightIllumination(data, toTarget,distance);
 			break;
 
@@ -412,7 +412,7 @@ void LightManager::RegisterLightComponent(LightComponent* light)
  *
  * @param light
  */
-void LightManager::UnRegisterLightComponent(LightComponent* light)
+void LightManager::UnregisterLightComponent(LightComponent* light)
 {
 	std::erase(mLightComponents, light);
 }

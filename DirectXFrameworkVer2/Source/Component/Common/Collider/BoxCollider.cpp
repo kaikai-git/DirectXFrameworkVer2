@@ -17,8 +17,8 @@ BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector3Property("Size", "Size", size, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", center, 0.1f);
+	RegisterVector3Property("Size", "Size", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
 
 
 }
@@ -51,7 +51,7 @@ void BoxCollider::UpdateRuntime(float deltaTime)
 
 void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug)
+    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug)
     {
         return;
     }
@@ -62,9 +62,9 @@ void BoxCollider::DrawDebug(Renderer* renderer)
     }
 
     DebugDraw::AddBox(
-        center,
-        size,
-        mTransform->GetWolrdMatrix(),
+        mCenter,
+        mSize,
+        mTransform->GetMutableWorldMatrix(),
         Vector3(0.0f, 1.0f, 0.0f));
 }
 
@@ -100,11 +100,11 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
     const Vector3 localRayDirection = localRayEnd - localRayOrigin;
 
     const Vector3 localHalf(
-        std::fabs(size.x) * 0.5f,
-        std::fabs(size.y) * 0.5f,
-        std::fabs(size.z) * 0.5f);
-    const Vector3 localMin = center - localHalf;
-    const Vector3 localMax = center + localHalf;
+        std::fabs(mSize.x) * 0.5f,
+        std::fabs(mSize.y) * 0.5f,
+        std::fabs(mSize.z) * 0.5f);
+    const Vector3 localMin = mCenter - localHalf;
+    const Vector3 localMax = mCenter + localHalf;
 
     // tはレイ全体を0～1で表し、0が始点、1が指定距離の終点となる。
     float tMin = 0.0f;
@@ -189,16 +189,16 @@ bool BoxCollider::UpdateRayAABBIntersectionInterval(
 
 void BoxCollider::SetSize(float x, float y, float z)
 {
-    size.x = std::fabs(x);
-    size.y = std::fabs(y);
-    size.z = std::fabs(z);
+    mSize.x = std::fabs(x);
+    mSize.y = std::fabs(y);
+    mSize.z = std::fabs(z);
 }
 
 void BoxCollider::SetCenter(float x, float y, float z)
 {
-    center.x = x;
-    center.y = y;
-    center.z = z;
+    mCenter.x = x;
+    mCenter.y = y;
+    mCenter.z = z;
 }
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
@@ -208,9 +208,9 @@ DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
 {
-    const Vector3 halfSize = size * 0.5f;
+    const Vector3 halfSize = mSize * 0.5f;
     DirectX::BoundingOrientedBox localBox(
-        DirectX::XMFLOAT3(center.x, center.y, center.z),
+        DirectX::XMFLOAT3(mCenter.x, mCenter.y, mCenter.z),
         DirectX::XMFLOAT3(std::fabs(halfSize.x), std::fabs(halfSize.y), std::fabs(halfSize.z)),
         DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
     DirectX::BoundingOrientedBox worldBox;
@@ -263,7 +263,7 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
 	// 描画・衝突計算が参照する寸法を、従来と同じSetterで正にそろえる。
-	SetSize(size.x, size.y, size.z);
+	SetSize(mSize.x, mSize.y, mSize.z);
 }
 
 
@@ -275,7 +275,7 @@ void BoxCollider::DebugComponent()
 {
 	Collider::DebugComponent();
 	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
-	auto editedSize = size;
+	auto editedSize = mSize;
 	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
 	{
 		SetSize(editedSize.x, editedSize.y, editedSize.z);

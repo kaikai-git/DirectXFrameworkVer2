@@ -13,7 +13,7 @@
 
 namespace
 {
-	constexpr int buttonCount = 2;
+	constexpr int ButtonCount = 2;
 }
 /**
  * @brief GameOver画面の参照と調整値をPropertyへ登録する
@@ -44,7 +44,7 @@ void GameOverManager::StartRuntime()
 	{
 		if (UIText* titleText = mGameOverTitle->GetComponent<UIText>())
 		{
-			titleText->SetEnable(false);
+			titleText->SetEnabled(false);
 		}
 	}
 
@@ -54,11 +54,11 @@ void GameOverManager::StartRuntime()
 		mRetryButton = mRetryButtonGameObject->GetComponent<Button>();
 		if (Image* image = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<Image>() : nullptr)
 		{
-			image->SetEnable(false);
+			image->SetEnabled(false);
 		}
 		if (UIText* text = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<UIText>() : nullptr)
 		{
-			text->SetEnable(false);
+			text->SetEnabled(false);
 		}
 		if (mRetryButton)
 		{
@@ -71,11 +71,11 @@ void GameOverManager::StartRuntime()
 	{
 		if (Image* image = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<Image>() : nullptr)
 		{
-			image->SetEnable(false);
+			image->SetEnabled(false);
 		}
 		if (UIText* text = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<UIText>() : nullptr)
 		{
-			text->SetEnable(false);
+			text->SetEnabled(false);
 		}
 
 		mTitleButton = mTitleButtonGameObject->GetComponent<Button>();
@@ -111,7 +111,7 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 		}
 
 		// 死亡後はUI操作へ切り替え、ゲームプレイ中の入力でメニューが動かないようにする。
-		InputAction::ChangeActionMap(UI);
+		InputAction::ChangeActionMap(ActionMap::UI);
 		mPhase = Phase::FadingIn;
 		mElapsedTime = 0.0f;
 		mFadeStartAlpha = 0.0f;
@@ -148,7 +148,7 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 		{
 			// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
             SceneManager::GetInstance().RequestChangeScene(
-				mReturnToTitle ? TITLE : SceneManager::GetInstance().GetCurrentSceneName());
+				mReturnToTitle ? SceneName::Title : SceneManager::GetInstance().GetCurrentSceneName());
 			mPhase = Phase::TransitionRequested;
 		}
 	}
@@ -163,18 +163,18 @@ void GameOverManager::ShowMenu()
 {
 	if (UIText* titleText = mGameOverTitle ? mGameOverTitle->GetComponent<UIText>() : nullptr)
 	{
-		titleText->SetEnable(true);
+		titleText->SetEnabled(true);
 	}
 
 	if (mRetryButton)
 	{
 		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
 		{
-			image->SetEnable(true);
+			image->SetEnabled(true);
 		}
 		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
 		{
-			text->SetEnable(true);
+			text->SetEnabled(true);
 		}
 		mRetryButton->SetInteractable(true);
 	}
@@ -183,11 +183,11 @@ void GameOverManager::ShowMenu()
 	{
 		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
 		{
-			image->SetEnable(true);
+			image->SetEnabled(true);
 		}
 		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
 		{
-			text->SetEnable(true);
+			text->SetEnabled(true);
 		}
 		mTitleButton->SetInteractable(true);
 	}
@@ -201,7 +201,7 @@ void GameOverManager::ShowMenu()
  */
 void GameOverManager::SelectButton(int buttonIndex)
 {
-	mSelectedButtonIndex = (buttonIndex % buttonCount + buttonCount) % buttonCount;
+	mSelectedButtonIndex = (buttonIndex % ButtonCount + ButtonCount) % ButtonCount;
 
 	if (mRetryButton)
 	{
@@ -223,16 +223,16 @@ void GameOverManager::UpdateButtonSelection()
 		return;
 	}
 
-	if (mRetryButton->GetSelected())
+	if (mRetryButton->IsSelected())
 	{
 		mSelectedButtonIndex = 0;
 	}
-	else if (mTitleButton->GetSelected())
+	else if (mTitleButton->IsSelected())
 	{
 		mSelectedButtonIndex = 1;
 	}
 
-	const float verticalInput = InputAction::GetAxis(SELECT_VERTICAL);
+	const float verticalInput = InputAction::GetAxis(Action::SelectVertical);
 	const bool wasNeutral = std::fabs(mPreviousVerticalInput) <= 0.5f;
 	const bool movedUp = wasNeutral && verticalInput < -0.5f;
 	const bool movedDown = wasNeutral && verticalInput > 0.5f;
@@ -268,14 +268,14 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	{
 		mRetryButton->SetInteractable(false);
 		mRetryButton->SetSelected(false);
-		mRetryButton->SetEnable(false);
+		mRetryButton->SetEnabled(false);
 		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
 		{
-			image->SetEnable(false);
+			image->SetEnabled(false);
 		}
 		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
 		{
-			text->SetEnable(false);
+			text->SetEnabled(false);
 		}
 	}
 
@@ -283,20 +283,20 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	{
 		mTitleButton->SetInteractable(false);
 		mTitleButton->SetSelected(false);
-		mTitleButton->SetEnable(false);
+		mTitleButton->SetEnabled(false);
 		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
 		{
-			image->SetEnable(false);
+			image->SetEnabled(false);
 		}
 		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
 		{
-			text->SetEnable(false);
+			text->SetEnabled(false);
 		}
 	}
 
 	if (UIText* titleText = mGameOverTitle ? mGameOverTitle->GetComponent<UIText>() : nullptr)
 	{
-		titleText->SetEnable(false);
+		titleText->SetEnabled(false);
 	}
 }
 

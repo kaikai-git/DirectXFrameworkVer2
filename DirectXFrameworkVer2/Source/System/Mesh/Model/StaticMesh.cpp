@@ -1,5 +1,5 @@
 ﻿#include "StaticMesh.h"
-#include "AssimpPerse.h"
+#include "AssimpParse.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -20,20 +20,20 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	mTextures.clear();
 	mBounds = MeshBounds{};
 
-	std::vector<AssimpPerse::SUBSET> subsets{};					//サブセット情報
-	std::vector<std::vector<AssimpPerse::VERTEX>>vertices{};	//頂点データ（メッシュ単位）
+	std::vector<AssimpParse::Subset> subsets{};					//サブセット情報
+	std::vector<std::vector<AssimpParse::Vertex>>vertices{};	//頂点データ（メッシュ単位）
 	std::vector<std::vector<unsigned int>> indices{};			//インデックスデータ メッシュ単位
-	std::vector<AssimpPerse::MATERIAL>materials{};				//マテリアル
+	std::vector<AssimpParse::MaterialData>materials{};				//マテリアル
 	std::vector<std::unique_ptr<Texture>>embededTextures{};		//内蔵テクスチャ群
 
 	//assimpを使用してモデルデータを取得
-	AssimpPerse::GetModelData(fileName, textureDirectory);
+	AssimpParse::GetModelData(fileName, textureDirectory);
 
-	subsets = AssimpPerse::GetSubsets();	//サブセット情報取得
-	vertices = AssimpPerse::GetVertices();	//頂点データ(メッシュ単位）
-	indices = AssimpPerse::GetIndices();		//インデックスデータ(メッシュ単位）
-	materials = AssimpPerse::GetMaterials();	//マテリアル取得
-	mTextures = AssimpPerse::GetTextures();		//テクスチャ取得
+	subsets = AssimpParse::GetSubsets();	//サブセット情報取得
+	vertices = AssimpParse::GetVertices();	//頂点データ(メッシュ単位）
+	indices = AssimpParse::GetIndices();		//インデックスデータ(メッシュ単位）
+	materials = AssimpParse::GetMaterials();	//マテリアル取得
+	mTextures = AssimpParse::GetTextures();		//テクスチャ取得
 
 	//頂点データ作成
 	for (const auto& mv : vertices)
@@ -99,12 +99,12 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	// サブセットデータ作成
 	for (const auto& sub : subsets)
 	{
-		SUBSET subset{};
+		Subset subset{};
 		subset.vertexBase = sub.vertexBase; // 頂点の開始位置
 		subset.vertexNum = sub.vertexNum; // サブセット内の頂点数
 		subset.indexBase = sub.indexBase;  // インデックスの開始位置
 		subset.indexNum = sub.indexNum; // サブセット内のインデックス数
-		subset.MtrlName = sub.mtrlName; // マテリアル名
+		subset.materialName = sub.mtrlName; // マテリアル名
 		subset.materialIdx = sub.materialIndex; // マテリアル配列のインデックス
 		mSubsets.emplace_back(subset);
 	}
@@ -112,7 +112,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	// マテリアルデータ作成
 	for (const auto& m : materials)
 	{
-		MATERIAL material{};
+		MaterialData material{};
 		material.ambient = DirectX::SimpleMath::Color(
 			m.ambient.r, m.ambient.g, m.ambient.b, m.ambient.a);
 		material.diffuse = DirectX::SimpleMath::Color(
@@ -127,12 +127,12 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 
 		if (m.textureName.empty())	//テクスチャがない場合の処理
 		{
-			material.TextureEnable = FALSE;
+			material.textureEnable = FALSE;
 			mTextureNames.emplace_back("");
 		}
 		else
 		{
-			material.TextureEnable = TRUE;
+			material.textureEnable = TRUE;
 			mTextureNames.emplace_back(m.textureName);
 		}
 

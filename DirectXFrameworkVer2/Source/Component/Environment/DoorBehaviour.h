@@ -24,16 +24,16 @@ public:
 
 private:
 
-	static constexpr std::array<SE_LABEL, 3> creakLabels =
+	static constexpr std::array<SELabel, 3> CreakLabels =
 	{
-		SE_LABEL::DOOR_CRACK,
-		SE_LABEL::DOOR_CRACK_B,
-		SE_LABEL::DOOR_CRACK_C
+		SELabel::DoorCrack,
+		SELabel::DoorCrackB,
+		SELabel::DoorCrackC
 	};
 	GameObjectReference mHingeObject;
 	bool mIsInteracting = false;
 
-	float currentOpenAngle = 0.0f;
+	float mCurrentOpenAngle = 0.0f;
 	float mGrabStartOpenAngle = 0.0f;
 	float mAngularVelocity = 0.0f;		//現在の角速度
 	float mPreviousOpenAngle = 0.0f;	//現在の角速度
@@ -41,10 +41,10 @@ private:
 
 	DirectX::SimpleMath::Vector3 mGrabStartDirection = DirectX::SimpleMath::Vector3::Zero;
 
-	static constexpr float MAX_OPEN_ANGLE = 180.0f;
+	static constexpr float MaxOpenAngle = 180.0f;
 
 	Transform* mInteractorTransform = nullptr;
-	SE_LABEL mCurrentCreakLabel = SE_LABEL::MAX;
+	SELabel mCurrentCreakLabel = SELabel::Max;
 	int mNextCreakIndex = 0;
 
 	/**

@@ -24,21 +24,21 @@
 #include "StaticMesh.h"
 
 #pragma execution_character_set("utf-8")
-Debugger::Debugger() : isInitialized(false)
+Debugger::Debugger() : mIsInitialized(false)
 {
 
 }
 
 Debugger::~Debugger()
 {
-    Shutdown();
+    Uninit();
 }
 
 
 
-void Debugger::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context)
+void Debugger::Init(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context)
 {
-    if (isInitialized || !hWnd || !device || !context)
+    if (mIsInitialized || !hWnd || !device || !context)
     {
         return;
     }
@@ -67,13 +67,13 @@ void Debugger::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* 
     ImGui_ImplWin32_Init(hWnd);
     ImGui_ImplDX11_Init(device, context);
 
-    hostWindow = hWnd;
-    isInitialized = true;
+    mHostWindow = hWnd;
+    mIsInitialized = true;
 }
 
-void Debugger::Shutdown()
+void Debugger::Uninit()
 {
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }
@@ -83,32 +83,32 @@ void Debugger::Shutdown()
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
 
-    hostWindow = nullptr;
-    selectedObject = nullptr;
-    isInitialized = false;
+    mHostWindow = nullptr;
+    mSelectedObject = nullptr;
+    mIsInitialized = false;
 }
 
 void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera)
 {
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }
 
-    if (!isDebug)return;
+    if (!mIsDebug)return;
 
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
 
-    ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_PassthruCentralNode;
+    ImGuiDockNodeFlags dockspaceFlags = ImGuiDockNodeFlags_PassthruCentralNode;
 
 
     // 第1引数 (ImGuiID): 0 （メインビューポートを対象にする場合は 0 でOK）
     // 第2引数 (const ImGuiViewport*): ImGui::GetMainViewport() （メインの画面）
     // 第3引数 (ImGuiDockNodeFlags): 設定したフラグ
-    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspace_flags);
+    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspaceFlags);
 
     ImGuizmo::BeginFrame();
 
@@ -152,12 +152,12 @@ void Debugger::RecordFrameStart()
     const auto now = std::chrono::steady_clock::now();
 
     //前回のフレーム開始時刻と今回のフレーム開始時刻の差を計算
-    if (hasFrameTimestamp)
+    if (mHasFrameTimestamp)
     {
-        latestFrameTimeMs =  std::chrono::duration<float, std::milli>(now - lastFrameTimestamp).count();
+        mLatestFrameTimeMs =  std::chrono::duration<float, std::milli>(now - mLastFrameTimestamp).count();
     }
-    lastFrameTimestamp = now;
-    hasFrameTimestamp = true;   //最初の呼び出しでは前回時刻がないため、hasFrameTimestampがfalseになっており、時間の計算は行わない
+    mLastFrameTimestamp = now;
+    mHasFrameTimestamp = true;   //最初の呼び出しでは前回時刻がないため、mHasFrameTimestampがfalseになっており、時間の計算は行わない
 }
 
 /**
@@ -167,7 +167,7 @@ void Debugger::RecordFrameStart()
  */
 void Debugger::RecordUpdateTime(float milliseconds)
 {
-    latestUpdateTimeMs = milliseconds;
+    mLatestUpdateTimeMs = milliseconds;
 }
 
 /**
@@ -178,16 +178,16 @@ void Debugger::RecordUpdateTime(float milliseconds)
  */
 void Debugger::RecordDrawTime(float milliseconds)
 {
-    latestDrawTimeMs = milliseconds;
+    mLatestDrawTimeMs = milliseconds;
 
-    frameTimeHistory[performanceHistoryOffset] = latestFrameTimeMs;
-    updateTimeHistory[performanceHistoryOffset] = latestUpdateTimeMs;
-    drawTimeHistory[performanceHistoryOffset] = latestDrawTimeMs;
+    mFrameTimeHistory[mPerformanceHistoryOffset] = mLatestFrameTimeMs;
+    mUpdateTimeHistory[mPerformanceHistoryOffset] = mLatestUpdateTimeMs;
+    mDrawTimeHistory[mPerformanceHistoryOffset] = mLatestDrawTimeMs;
 
-    performanceHistoryOffset =
-        (performanceHistoryOffset + 1) % PerformanceHistorySize;
-    performanceHistoryCount =
-        (std::min)(performanceHistoryCount + 1, PerformanceHistorySize);
+    mPerformanceHistoryOffset =
+        (mPerformanceHistoryOffset + 1) % PerformanceHistorySize;
+    mPerformanceHistoryCount =
+        (std::min)(mPerformanceHistoryCount + 1, PerformanceHistorySize);
 }
 
 /**
@@ -204,12 +204,12 @@ void Debugger::ShowPerformanceWindow()
         return;
     }
 
-    const float fps = latestFrameTimeMs > 0.0f ? 1000.0f / latestFrameTimeMs : 0.0f;    //1フレームに書かかれた時間をミリ秒で表した値です
+    const float fps = mLatestFrameTimeMs > 0.0f ? 1000.0f / mLatestFrameTimeMs : 0.0f;    //1フレームに書かかれた時間をミリ秒で表した値です
 
     //履歴データから平均値を求める
     const auto average = [this](const auto& history)
     {
-        if (performanceHistoryCount == 0)
+        if (mPerformanceHistoryCount == 0)
         {
             return 0.0f;
         }
@@ -218,21 +218,21 @@ void Debugger::ShowPerformanceWindow()
         const float total = std::accumulate
         (
             history.begin(),
-            history.begin() + performanceHistoryCount,
+            history.begin() + mPerformanceHistoryCount,
             0.0f
         );
-        return total / static_cast<float>(performanceHistoryCount); //平均を求める
+        return total / static_cast<float>(mPerformanceHistoryCount); //平均を求める
     };
 
 
     ImGui::Text("FPS: %.1f", fps);
-    ImGui::Text("Frame:  %.3f ms (avg %.3f)", latestFrameTimeMs, average(frameTimeHistory));
-    ImGui::Text("Update: %.3f ms (avg %.3f)", latestUpdateTimeMs, average(updateTimeHistory));
-    ImGui::Text("Draw:   %.3f ms (avg %.3f)", latestDrawTimeMs, average(drawTimeHistory));
+    ImGui::Text("Frame:  %.3f ms (avg %.3f)", mLatestFrameTimeMs, average(mFrameTimeHistory));
+    ImGui::Text("Update: %.3f ms (avg %.3f)", mLatestUpdateTimeMs, average(mUpdateTimeHistory));
+    ImGui::Text("Draw:   %.3f ms (avg %.3f)", mLatestDrawTimeMs, average(mDrawTimeHistory));
 
 
-    const float updateAndDrawTimeMs = latestUpdateTimeMs + latestDrawTimeMs;
-    const float cpuUsageInFrame = latestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / latestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
+    const float updateAndDrawTimeMs = mLatestUpdateTimeMs + mLatestDrawTimeMs;
+    const float cpuUsageInFrame = mLatestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / mLatestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
 
     ImGui::Text("CPU work in frame: %.1f%%", cpuUsageInFrame);
 
@@ -240,7 +240,7 @@ void Debugger::ShowPerformanceWindow()
     size_t componentCount = 0;
     for (const auto* object : objects)
     {
-        componentCount += object->components.size();
+        componentCount += object->mComponents.size();
     }
 
     ImGui::Separator();
@@ -250,18 +250,18 @@ void Debugger::ShowPerformanceWindow()
     ImGui::SeparatorText("History (latest 180 frames)");
     const float graphMax = (std::max)({
         16.67f,
-        *std::max_element(frameTimeHistory.begin(), frameTimeHistory.end()),
-        *std::max_element(updateTimeHistory.begin(), updateTimeHistory.end()),
-        *std::max_element(drawTimeHistory.begin(), drawTimeHistory.end())
+        *std::max_element(mFrameTimeHistory.begin(), mFrameTimeHistory.end()),
+        *std::max_element(mUpdateTimeHistory.begin(), mUpdateTimeHistory.end()),
+        *std::max_element(mDrawTimeHistory.begin(), mDrawTimeHistory.end())
     });
-    const int graphOffset = performanceHistoryCount == PerformanceHistorySize
-        ? static_cast<int>(performanceHistoryOffset)
+    const int graphOffset = mPerformanceHistoryCount == PerformanceHistorySize
+        ? static_cast<int>(mPerformanceHistoryOffset)
         : 0;
 
     ImGui::PlotLines(
         "Frame ms",
-        frameTimeHistory.data(),
-        static_cast<int>(performanceHistoryCount),
+        mFrameTimeHistory.data(),
+        static_cast<int>(mPerformanceHistoryCount),
         graphOffset,
         nullptr,
         0.0f,
@@ -269,8 +269,8 @@ void Debugger::ShowPerformanceWindow()
         ImVec2(0.0f, 70.0f));
     ImGui::PlotLines(
         "Update ms",
-        updateTimeHistory.data(),
-        static_cast<int>(performanceHistoryCount),
+        mUpdateTimeHistory.data(),
+        static_cast<int>(mPerformanceHistoryCount),
         graphOffset,
         nullptr,
         0.0f,
@@ -278,8 +278,8 @@ void Debugger::ShowPerformanceWindow()
         ImVec2(0.0f, 70.0f));
     ImGui::PlotLines(
         "Draw ms",
-        drawTimeHistory.data(),
-        static_cast<int>(performanceHistoryCount),
+        mDrawTimeHistory.data(),
+        static_cast<int>(mPerformanceHistoryCount),
         graphOffset,
         nullptr,
         0.0f,
@@ -291,11 +291,11 @@ void Debugger::ShowPerformanceWindow()
 
 void Debugger::EndFrame()
 {
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }
-    if (!isDebug)return;
+    if (!mIsDebug)return;
 
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -305,7 +305,7 @@ void Debugger::EndFrame()
     if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
     {
         // コンテキストのバックアップ（DirectXの現在の状態を保持するため）
-        ID3D11DeviceContext* backup_context = nullptr;
+        ID3D11DeviceContext* backupContext = nullptr;
 
         ImGui::UpdatePlatformWindows();
         ImGui::RenderPlatformWindowsDefault();
@@ -316,7 +316,7 @@ void Debugger::EndFrame()
 void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera)
 {
 
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }
@@ -326,15 +326,15 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
 
     // SceneViewにフォーカスがある間は、Unityと同じくFキーで選択中のオブジェクトへ寄せる。
     // 名前などの入力中に文字のFで視点が飛ばないよう、テキスト入力中は受け付けない。
-    if (selectedObject && !ImGui::GetIO().WantTextInput && DebugInput::GetKeyTrigger(VK_F))
+    if (mSelectedObject && !ImGui::GetIO().WantTextInput && DebugInput::GetKeyTrigger(VK_F))
     {
-        focusRequestObject = selectedObject;
+        mFocusRequestObject = mSelectedObject;
     }
 
-    if (focusRequestObject)
+    if (mFocusRequestObject)
     {
-        FocusSceneCamera(focusRequestObject, sceneCamera);
-        focusRequestObject = nullptr;
+        FocusSceneCamera(mFocusRequestObject, sceneCamera);
+        mFocusRequestObject = nullptr;
     }
 }
 
@@ -347,7 +347,7 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
  */
 static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector3& boundsMax, bool& hasBounds)
 {
-    if (!object || !object->GetActive() || object->GetSpace() != GameObjectSpace::World)
+    if (!object || !object->IsActive() || object->GetSpace() != GameObjectSpace::World)
     {
         return;
     }
@@ -416,9 +416,9 @@ void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera
     AccumulateFocusBounds(target, boundsMin, boundsMax, hasBounds);
 
     // 見た目も当たり判定も無い空のオブジェクトは、位置だけを中心に一定の範囲を映す。
-    constexpr float emptyObjectRadius = 2.0f;
+    constexpr float EmptyObjectRadius = 2.0f;
     const Vector3 center = hasBounds ? (boundsMin + boundsMax) * 0.5f : target->GetTransform()->GetWorldPosition();
-    const float radius = hasBounds ? (std::max)((boundsMax - boundsMin).Length() * 0.5f, 0.1f) : emptyObjectRadius;
+    const float radius = hasBounds ? (std::max)((boundsMax - boundsMin).Length() * 0.5f, 0.1f) : EmptyObjectRadius;
     controller->FocusOn(center, radius);
 }
 
@@ -454,7 +454,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
         SceneManager::GetInstance().GetCurrentScene()->SaveSceneObj();
     }
 
-    prefabEditorPanel.DrawPrefabList(selectedObject);
+    mPrefabEditorPanel.DrawPrefabList(mSelectedObject);
 
     ImGui::End();
 }
@@ -467,7 +467,7 @@ void Debugger::DrawObjectTree(GameObject* obj)
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
 
     // 選択中のオブジェクトを強調表示
-    if (selectedObject == obj)
+    if (mSelectedObject == obj)
         flags |= ImGuiTreeNodeFlags_Selected;
 
     // 子がいないのは末端ノード（矢印を表示しない）
@@ -481,15 +481,15 @@ void Debugger::DrawObjectTree(GameObject* obj)
     // クリックで選択
     if (ImGui::IsItemClicked())
     {
-        selectedObject = obj;
+        mSelectedObject = obj;
     }
 
     // Unityと同じく、ダブルクリックしたオブジェクトへSceneViewのカメラを寄せる。
     // カメラの参照はこの関数に無いため要求だけ記録し、ShowSceneObjListでまとめて処理する。
     if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
     {
-        selectedObject = obj;
-        focusRequestObject = obj;
+        mSelectedObject = obj;
+        mFocusRequestObject = obj;
     }
 
     if (isOpen && !children.empty())
@@ -515,32 +515,32 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
     ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("Inspector");
 
-    if (selectedObject != nullptr && selectedObject->GetIsDestroy())
+    if (mSelectedObject != nullptr && mSelectedObject->IsDestroyed())
     {
-        selectedObject = nullptr;
+        mSelectedObject = nullptr;
     }
 
-    if (selectedObject == nullptr)
+    if (mSelectedObject == nullptr)
     {
-        prefabEditorPanel.DrawInspector(selectedObject);
+        mPrefabEditorPanel.DrawInspector(mSelectedObject);
         ImGui::Text("No object selected");
         ImGui::End();
         return;
     }
 
     // オブジェクト名表示
-    ImGui::Text("Name: %s", selectedObject->GetName().c_str());
+    ImGui::Text("Name: %s", mSelectedObject->GetName().c_str());
     ImGui::Separator();
 
     // ゲームオブジェクトのデバッグ
-    selectedObject->DebugGameObject();
+    mSelectedObject->DebugGameObject();
 
     // Inspector描画中にvectorから削除するとイテレータが無効になるため、
     // 削除対象を記録して一覧の描画後に削除する。
     Component* componentToRemove = nullptr;
 
     // コンポーネントのデバッグ
-    for (auto& component : selectedObject->components)
+    for (auto& component : mSelectedObject->mComponents)
     {
         ImGui::Dummy(ImVec2(0, 2));
         ImGui::Separator();
@@ -556,10 +556,10 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
         bool isOpen;
 
         // コンポーネントの開閉状態に関係なく、有効・無効をヘッダーのチェックマークで切り替えられるようにする。
-        bool isComponentEnabled = component->GetEnable();
+        bool isComponentEnabled = component->IsEnabled();
         if (ImGui::Checkbox("##ComponentEnabled", &isComponentEnabled))
         {
-            component->SetEnable(isComponentEnabled);
+            component->SetEnabled(isComponentEnabled);
         }
         ImGui::SameLine();
 
@@ -589,16 +589,16 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
 
     if (componentToRemove)
     {
-        selectedObject->RemoveComponent(componentToRemove);
+        mSelectedObject->RemoveComponent(componentToRemove);
     }
 
   
     // コンポーネント追加
     ImGui::Separator();
-    AddComponentOnGUI(selectedObject);
+    AddComponentOnGUI(mSelectedObject);
 
 
-    auto transform = selectedObject->GetComponent<Transform>();
+    auto transform = mSelectedObject->GetComponent<Transform>();
     if (transform)
     {
         if (sceneCamera)
@@ -609,7 +609,7 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
         }
     }
 
-    prefabEditorPanel.DrawInspector(selectedObject);
+    mPrefabEditorPanel.DrawInspector(mSelectedObject);
     ImGui::End();
 }
 
@@ -617,7 +617,7 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
 /** @brief 現在の状態と許可された遷移を表示し、操作結果をフレーム末尾へ予約する */
 void Debugger::ShowCurrentSceneName()
 {
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }
@@ -659,16 +659,16 @@ void Debugger::ShowCurrentSceneName()
 
     if (ImGui::Button("DebugScene"))
     {
-       sceneManager.RequestChangeScene(DEBUG_SCENE);
+       sceneManager.RequestChangeScene(SceneName::DebugScene);
     }
     else if (ImGui::Button("Title"))
     {
-        sceneManager.RequestChangeScene(TITLE);
+        sceneManager.RequestChangeScene(SceneName::Title);
 
     }
     else if (ImGui::Button("AlphaScene"))
     {
-        sceneManager.RequestChangeScene(ALPHA);
+        sceneManager.RequestChangeScene(SceneName::Alpha);
     }
  
     ImGui::End();
@@ -676,16 +676,16 @@ void Debugger::ShowCurrentSceneName()
 
 void Debugger::ShowDebugViewSettings()
 {
-    constexpr DebugView views[] = { DebugView::Scene, DebugView::Game };
-    constexpr int viewCount = IM_ARRAYSIZE(views);
-    constexpr ImGuiTableFlags tableFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit;
+    constexpr DebugView Views[] = { DebugView::Scene, DebugView::Game };
+    constexpr int ViewCount = IM_ARRAYSIZE(Views);
+    constexpr ImGuiTableFlags TableFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit;
 
     // 全体スイッチがOFFの間はどのビューにも描画されないため、編集しても反映されないことを見た目で示す。
     ImGui::BeginDisabled(!DebugDrawSettings::IsEnabled());
-    if (ImGui::BeginTable("DebugViewSettings", 1 + viewCount, tableFlags))
+    if (ImGui::BeginTable("DebugViewSettings", 1 + ViewCount, TableFlags))
     {
         ImGui::TableSetupColumn("Category");
-        for (DebugView view : views)
+        for (DebugView view : Views)
         {
             ImGui::TableSetupColumn(DebugDrawSettings::GetViewName(view));
         }
@@ -694,7 +694,7 @@ void Debugger::ShowDebugViewSettings()
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
         ImGui::TextUnformatted("Visible");
-        for (DebugView view : views)
+        for (DebugView view : Views)
         {
             ImGui::TableNextColumn();
             // 各列に同じラベルのチェックボックスが並ぶため、ビューごとにIDを分ける。
@@ -714,7 +714,7 @@ void Debugger::ShowDebugViewSettings()
             ImGui::TableSetColumnIndex(0);
             ImGui::TextUnformatted(DebugDrawSettings::GetCategoryName(category));
 
-            for (DebugView view : views)
+            for (DebugView view : Views)
             {
                 ImGui::TableNextColumn();
                 ImGui::PushID(static_cast<int>(view));
@@ -750,7 +750,7 @@ void Debugger::GenerateGameObject()
         GameObjectSpaceToString(selectedSpace)))
     {
         for (int index = 0;
-            index < static_cast<int>(GameObjectSpace::MAX);
+            index < static_cast<int>(GameObjectSpace::Max);
             ++index)
         {
             const GameObjectSpace space =
@@ -801,9 +801,9 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
         //選択できるコンポーネントを表示
         for (const auto& name : names)
         {
-            bool is_selected = (currentSelected == name);
+            bool isSelected = (currentSelected == name);
             //ユーザーの選択判定
-            if (ImGui::Selectable(name.c_str(), is_selected))
+            if (ImGui::Selectable(name.c_str(), isSelected))
             {
                 currentSelected = name;
             }
@@ -820,7 +820,7 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
 
 void Debugger::DebugDrawRay()
 {
-    if (!isInitialized)
+    if (!mIsInitialized)
     {
         return;
     }

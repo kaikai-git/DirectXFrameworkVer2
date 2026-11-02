@@ -46,9 +46,9 @@ static void PrepareSoundFixture(const std::filesystem::path& projectDir, const s
 				std::filesystem::copy_options::overwrite_existing);
 		}
 	}
-	AssetRegistry::GetInstance().Initialize(assets);
-	SoundDataBase::GetInstance().Initialize(projectDir / "assets/Sound/SoundDatabase.json");
-	const SoundData& tvSound = SoundDataBase::GetInstance().GetDefinition(SE_LABEL::TV);
+	AssetRegistry::GetInstance().Init(assets);
+	SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
+	const SoundData& tvSound = SoundDataBase::GetInstance().GetDefinition(SELabel::TV);
 	Require(tvSound.assetKey == "SE_TV" && tvSound.loop, "TV sound must use looping SE_TV");
 }
 
@@ -85,10 +85,10 @@ static void CheckShader(const std::filesystem::path& projectDir, const std::file
 	ComPtr<ID3D11VertexShader> vs;
 	Require(SUCCEEDED(device->CreatePixelShader(psCode->GetBufferPointer(), psCode->GetBufferSize(), nullptr, &ps)), "PS failed");
 	Require(SUCCEEDED(device->CreateVertexShader(vsCode->GetBufferPointer(), vsCode->GetBufferSize(), nullptr, &vs)), "VS failed");
-	constexpr UINT width = 320, height = 240;
+	constexpr UINT Width = 320, Height = 240;
 	D3D11_TEXTURE2D_DESC desc{};
-	desc.Width = width;
-	desc.Height = height;
+	desc.Width = Width;
+	desc.Height = Height;
 	desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	desc.BindFlags = D3D11_BIND_RENDER_TARGET;
@@ -112,7 +112,7 @@ static void CheckShader(const std::filesystem::path& projectDir, const std::file
 	ComPtr<ID3D11RasterizerState> raster;
 	Require(SUCCEEDED(device->CreateRasterizerState(&rasterDesc, &raster)), "Rasterizer failed");
 	context->RSSetState(raster.Get());
-	const D3D11_VIEWPORT viewport{0, 0, float(width), float(height), 0, 1};
+	const D3D11_VIEWPORT viewport{0, 0, float(Width), float(Height), 0, 1};
 	context->RSSetViewports(1, &viewport);
 	context->OMSetRenderTargets(1, rtv.GetAddressOf(), nullptr);
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -128,11 +128,11 @@ static void CheckShader(const std::filesystem::path& projectDir, const std::file
 		context->CopyResource(staging.Get(), target.Get());
 		D3D11_MAPPED_SUBRESOURCE mapped{};
 		Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Map failed");
-		std::vector<uint32_t> pixels(width * height);
-		for (UINT y = 0; y < height; ++y)
+		std::vector<uint32_t> pixels(Width * Height);
+		for (UINT y = 0; y < Height; ++y)
 		{
-			std::memcpy(pixels.data() + y * width, static_cast<const char*>(mapped.pData) + y * mapped.RowPitch,
-				width * sizeof(uint32_t));
+			std::memcpy(pixels.data() + y * Width, static_cast<const char*>(mapped.pData) + y * mapped.RowPitch,
+				Width * sizeof(uint32_t));
 		}
 		context->Unmap(staging.Get(), 0);
 		return pixels;
@@ -155,7 +155,7 @@ static void CheckShader(const std::filesystem::path& projectDir, const std::file
 	for (const auto& entry : {std::make_pair("static_0.ppm", &first), std::make_pair("static_1.ppm", &later)})
 	{
 		std::ofstream file(outputDir / entry.first, std::ios::binary);
-		file << "P6\n" << width << " " << height << "\n255\n";
+		file << "P6\n" << Width << " " << Height << "\n255\n";
 		for (uint32_t pixel : *entry.second)
 		{
 			const char rgb[3] = {char(pixel & 255), char((pixel >> 8) & 255), char((pixel >> 16) & 255)};
@@ -181,7 +181,7 @@ int main()
 		PrepareSoundFixture(projectDir, fixture);
 		ComponentFactory::RegisterComponents();
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene && manager.IsEditMode(), "Test must begin in Edit");
@@ -216,10 +216,10 @@ int main()
 		tv->OnInteracted();
 		screen->UpdateRuntime(3.0f);
 		Require(!screen->IsPoweredOn() && screen->GetAnimationTime() == 0.0f, "Off must reset and stop animation");
-		tv->SetEnable(false);
+		tv->SetEnabled(false);
 		tv->OnInteracted();
 		Require(!tv->IsPoweredOn(), "Disabled TV must ignore interaction");
-		tv->SetEnable(true);
+		tv->SetEnabled(true);
 		tv->SetPoweredOn(true);
 		screen->UpdateRuntime(std::numeric_limits<float>::quiet_NaN());
 		Require(screen->GetAnimationTime() == 0.0f, "Invalid delta must not poison shader time");
@@ -242,20 +242,20 @@ int main()
 		interaction->OnInteracted(player);
 		Require(screen->IsPoweredOn(), "Player interaction must reach the screen");
 		tv->SetPoweredOn(false);
-		detector->SetEnable(false);
+		detector->SetEnabled(false);
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		tv->OnInteracted();
 		SoundManager& sound = SoundManager::GetInstance();
-		Require(sound.IsSEPlaying(SE_LABEL::TV, root), "Turning on must start TV sound");
+		Require(sound.IsSEPlaying(SELabel::TV, root), "Turning on must start TV sound");
 		otherTv->OnInteracted();
-		Require(sound.IsSEPlaying(SE_LABEL::TV, other), "Each TV must own its loop");
+		Require(sound.IsSEPlaying(SELabel::TV, other), "Each TV must own its loop");
 		tv->OnInteracted();
-		Require(!sound.IsSEPlaying(SE_LABEL::TV, root) && sound.IsSEPlaying(SE_LABEL::TV, other),
+		Require(!sound.IsSEPlaying(SELabel::TV, root) && sound.IsSEPlaying(SELabel::TV, other),
 			"Turning off must stop only that TV sound");
 		tv->OnInteracted();
 		otherTv->OnInteracted();
-		Require(sound.IsSEPlaying(SE_LABEL::TV, root) && !sound.IsSEPlaying(SE_LABEL::TV, other),
+		Require(sound.IsSEPlaying(SELabel::TV, root) && !sound.IsSEPlaying(SELabel::TV, other),
 			"Turning on again must restart one loop");
 		scene->UpdateRuntime(0.25f);
 		const float beforePause = screen->GetAnimationTime();
@@ -281,7 +281,7 @@ int main()
 		tv->LoadComponent({{"ScreenObject", "missing"}, {"IsPoweredOn", false}});
 		tv->OnInteracted();
 		Require(tv->IsPoweredOn(), "Missing screen must not crash power control");
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(projectDir);
 		CheckShader(projectDir, outputDir);
 		std::cout << "TelevisionTests passed\n";
@@ -289,7 +289,7 @@ int main()
 	}
 	catch (const std::exception& error)
 	{
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(projectDir);
 		std::cerr << "TelevisionTests failed: " << error.what() << '\n';
 		return 1;

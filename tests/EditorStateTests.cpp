@@ -17,18 +17,18 @@ class LifecycleProbe : public Component
     DECLARE_COMPONENT(LifecycleProbe)
 public:
     explicit LifecycleProbe(GameObject* owner) : Component(owner) {}
-    int startCount = 0;
-    int editorStartCount = 0;
-    int updateCount = 0;
-    int editorUpdateCount = 0;
-    float elapsed = 0.0f;
-    int value = 7;
-    void StartRuntime() override { ++startCount; }
-    void StartEditor() override { ++editorStartCount; }
-    void UpdateRuntime(float deltaTime) override { ++updateCount; elapsed += deltaTime; }
-    void UpdateEditor(float deltaTime) override { ++editorUpdateCount; }
-    nlohmann::json SaveComponent() override { return { { "Value", value } }; }
-    void LoadComponent(const nlohmann::json& data) override { value = data.at("Value"); }
+    int mStartCount = 0;
+    int mEditorStartCount = 0;
+    int mUpdateCount = 0;
+    int mEditorUpdateCount = 0;
+    float mElapsed = 0.0f;
+    int mValue = 7;
+    void StartRuntime() override { ++mStartCount; }
+    void StartEditor() override { ++mEditorStartCount; }
+    void UpdateRuntime(float deltaTime) override { ++mUpdateCount; mElapsed += deltaTime; }
+    void UpdateEditor(float deltaTime) override { ++mEditorUpdateCount; }
+    nlohmann::json SaveComponent() override { return { { "Value", mValue } }; }
+    void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
 };
 
 static void Require(bool condition, const char* message)
@@ -48,8 +48,8 @@ int main()
     {
         ComponentFactory::RegisterComponents();
         REGISTER_COMPONENT(LifecycleProbe)
-        AssetRegistry::GetInstance().Initialize((projectDirectory / "assets").string());
-        SoundDataBase::GetInstance().Initialize();
+        AssetRegistry::GetInstance().Init((projectDirectory / "assets").string());
+        SoundDataBase::GetInstance().Init();
         SoundManager& sound = SoundManager::GetInstance();
         sound.SetMasterVolume(0.0f);
 
@@ -57,7 +57,7 @@ int main()
         const auto fixture = projectDirectory.parent_path() / "x64" / "EditorStateTests" / "fixture";
         std::filesystem::create_directories(fixture);
         std::filesystem::current_path(fixture);
-        manager.RequestChangeScene(TITLE);
+        manager.RequestChangeScene(SceneName::Title);
         manager.ApplyPendingChanges();
         Scene* scene = manager.GetCurrentScene();
         Require(scene && manager.IsEditMode() && !manager.IsRuntimeSession(), "Initial Edit state");
@@ -82,44 +82,44 @@ int main()
         scene->UpdateEditor(0.1f);
         const auto snapshot = scene->SerializeScene();
         const auto uuid = original->GetUUID();
-        Require(probe->editorStartCount == 1 && probe->startCount == 0, "Edit lifecycle");
-        Require(!roof->GetActive(), "Roof must stay hidden during editing");
+        Require(probe->mEditorStartCount == 1 && probe->mStartCount == 0, "Edit lifecycle");
+        Require(!roof->IsActive(), "Roof must stay hidden during editing");
 
         manager.RequestEnterPlayMode();
-        Require(manager.IsEditMode() && probe->startCount == 0, "Play must be deferred");
+        Require(manager.IsEditMode() && probe->mStartCount == 0, "Play must be deferred");
         manager.ApplyPendingChanges();
         Require(manager.IsSimulationRunning() && manager.IsRuntimeSession() && !manager.IsPaused(), "Play state");
-        Require(probe->startCount == 1, "Play starts components once");
-        Require(roof->GetActive(), "Play must show the roof referenced by its active parent");
+        Require(probe->mStartCount == 1, "Play starts components once");
+        Require(roof->IsActive(), "Play must show the roof referenced by its active parent");
         scene->UpdateRuntime(0.25f);
-        Require(probe->updateCount == 1 && probe->elapsed == 0.25f, "Runtime advances");
-        probe->value = 99;
+        Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f, "Runtime advances");
+        probe->mValue = 99;
 
-        sound.PlayBGM(BGM_LABEL::TITLE_A);
-        sound.PlaySE(SE_LABEL::WALK, 1.0f, original);
-        Require(sound.IsSEPlaying(SE_LABEL::WALK, original), "Runtime SE created");
+        sound.PlayBGM(BGMLabel::TitleA);
+        sound.PlaySE(SELabel::Walk, 1.0f, original);
+        Require(sound.IsSEPlaying(SELabel::Walk, original), "Runtime SE created");
         InputAction::SetEnabled(true);
         DebugInput::SetEnabled(true);
         manager.RequestPausePlayMode();
         Require(manager.IsSimulationRunning(), "Pause must be deferred");
         manager.ApplyPendingChanges();
         Require(manager.IsPaused() && manager.IsRuntimeSession() && !manager.IsEditMode() && !manager.IsSimulationRunning(), "Pause state");
-        Require(!InputAction::GetEnabled() && DebugInput::GetEnabled(), "Game input disabled; editor input retained");
-        Require(!InputAction::Triggered(DECIDE) && InputAction::GetAxis(SELECT_VERTICAL) == 0.0f, "Paused input is neutral");
+        Require(!InputAction::IsEnabled() && DebugInput::IsEnabled(), "Game input disabled; editor input retained");
+        Require(!InputAction::Triggered(Action::Decide) && InputAction::GetAxis(Action::SelectVertical) == 0.0f, "Paused input is neutral");
 
-        const int editorUpdates = probe->editorUpdateCount;
+        const int editorUpdates = probe->mEditorUpdateCount;
         // 複数フレームを経てもゲーム時間とStart回数が変わらず、編集用更新だけが動くことを確認する。
         for (int frame = 0; frame < 5; ++frame) scene->UpdatePaused(0.1f);
-        Require(probe->updateCount == 1 && probe->elapsed == 0.25f && probe->startCount == 1, "Pause freezes Runtime");
-        Require(probe->editorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
-        Require(roof->GetActive(), "Pause must preserve the runtime roof visibility");
+        Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f && probe->mStartCount == 1, "Pause freezes Runtime");
+        Require(probe->mEditorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
+        Require(roof->IsActive(), "Pause must preserve the runtime roof visibility");
         auto* added = original->AddComponent<LifecycleProbe>();
-        Require(added->startCount == 1 && added->editorStartCount == 0, "Paused component uses Runtime lifecycle");
+        Require(added->mStartCount == 1 && added->mEditorStartCount == 0, "Paused component uses Runtime lifecycle");
         auto spawned = std::make_unique<GameObject>();
         auto* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
         scene->Instantiate(std::move(spawned));
         scene->UpdatePaused(0.1f);
-        Require(spawnedProbe->startCount == 1 && spawnedProbe->updateCount == 0, "Paused object initializes without updating");
+        Require(spawnedProbe->mStartCount == 1 && spawnedProbe->mUpdateCount == 0, "Paused object initializes without updating");
 
         manager.RequestEnterPlayMode();
         manager.ApplyPendingChanges();
@@ -128,35 +128,35 @@ int main()
         Require(manager.IsPaused(), "Resume must be deferred");
         manager.ApplyPendingChanges();
         Require(manager.IsSimulationRunning() && manager.GetCurrentScene() == scene, "Resume retains Scene");
-        Require(probe->startCount == 1 && added->startCount == 1, "Resume does not restart components");
+        Require(probe->mStartCount == 1 && added->mStartCount == 1, "Resume does not restart components");
         scene->UpdateRuntime(0.25f);
-        Require(probe->elapsed == 0.5f && probe->startCount == 1, "Resume continues elapsed time");
+        Require(probe->mElapsed == 0.5f && probe->mStartCount == 1, "Resume continues elapsed time");
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
         SoundEmitRequest queuedSound;
-        queuedSound.seLabel = SE_LABEL::WALK;
+        queuedSound.seLabel = SELabel::Walk;
         queuedSound.source = original;
         SoundEventSystem::GetInstance().Emit(queuedSound);
         // Stopと競合する再開・Scene変更があっても、Play開始前のSnapshotを優先する。
         manager.RequestStopPlayMode();
         manager.RequestResumePlayMode();
-        manager.RequestChangeScene(DEBUG_SCENE);
+        manager.RequestChangeScene(SceneName::DebugScene);
         Require(manager.IsPaused(), "Stop must be deferred");
         manager.ApplyPendingChanges();
         scene = manager.GetCurrentScene();
-        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == TITLE, "Pause Stop restores original Scene type");
+        Require(manager.IsEditMode() && manager.GetCurrentSceneName() == SceneName::Title, "Pause Stop restores original Scene type");
         Require(scene->SerializeScene() == snapshot, "Pause Stop restores complete Snapshot");
-        Require(!scene->FindGameObjectByUUID(roofUuid)->GetActive(), "Stop must restore the hidden editing roof");
-        Require(!sound.IsSEPlaying(SE_LABEL::WALK, original), "Stop discards SE voices");
+        Require(!scene->FindGameObjectByUUID(roofUuid)->IsActive(), "Stop must restore the hidden editing roof");
+        Require(!sound.IsSEPlaying(SELabel::Walk, original), "Stop discards SE voices");
         probe = scene->FindGameObjectByUUID(uuid)->GetComponent<LifecycleProbe>();
-        Require(probe->startCount == 0 && probe->value == 7, "Restored Scene has no Runtime Start");
+        Require(probe->mStartCount == 0 && probe->mValue == 7, "Restored Scene has no Runtime Start");
 
         manager.RequestEnterPlayMode();
         manager.ApplyPendingChanges();
-        Require(probe->startCount == 1, "Next Play starts a fresh session");
+        Require(probe->mStartCount == 1, "Next Play starts a fresh session");
         SoundEventSystem::GetInstance().Update(0.1f);
-        Require(!sound.IsSEPlaying(SE_LABEL::WALK, original), "Stop discards pending sound events");
+        Require(!sound.IsSEPlaying(SELabel::Walk, original), "Stop discards pending sound events");
         manager.RequestStopPlayMode();
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
@@ -166,20 +166,20 @@ int main()
         manager.ApplyPendingChanges();
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
-        manager.RequestChangeScene(DEBUG_SCENE);
+        manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingChanges();
-        Require(manager.IsPaused() && manager.GetCurrentSceneName() == DEBUG_SCENE, "Scene change preserves Pause");
+        Require(manager.IsPaused() && manager.GetCurrentSceneName() == SceneName::DebugScene, "Scene change preserves Pause");
         manager.RequestStopPlayMode();
         manager.ApplyPendingChanges();
-        Require(manager.GetCurrentSceneName() == TITLE && manager.GetCurrentScene()->SerializeScene() == snapshot, "Scene change retains original Snapshot");
-        manager.Shutdown();
+        Require(manager.GetCurrentSceneName() == SceneName::Title && manager.GetCurrentScene()->SerializeScene() == snapshot, "Scene change retains original Snapshot");
+        manager.Uninit();
         std::filesystem::current_path(projectDirectory);
         std::cout << "PASS: deferred transitions, paused lifecycle/input, resume, both Stop paths, Snapshot, scene changes, sound cleanup\n";
         return 0;
     }
     catch (const std::exception& error)
     {
-        manager.Shutdown();
+        manager.Uninit();
         std::filesystem::current_path(projectDirectory);
         std::cerr << "FAIL: " << error.what() << '\n';
         return 1;

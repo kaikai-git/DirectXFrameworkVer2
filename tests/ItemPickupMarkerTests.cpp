@@ -34,12 +34,12 @@ int main()
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
-		AssetRegistry::GetInstance().Initialize(projectDir / "assets");
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
 		const auto fixture = projectDir.parent_path() / "x64/ItemPickupMarkerTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();
@@ -73,7 +73,7 @@ int main()
 			return marker->GetVisibleMarkers().size();
 		};
 
-		InputAction::ChangeActionMap(PLAYER);
+		InputAction::ChangeActionMap(ActionMap::Player);
 		Require(countMarkers() == 1, "Unblocked nearby item must show marker");
 		detector->UpdateRuntime(0.0f);
 		Require(detector->CanInteract(), "Unblocked item must be interactable");
@@ -152,12 +152,12 @@ int main()
 		Require(countMarkers() == 1, "Inactive item must not show marker");
 
 		// 取得キーが効かない状態では、拾えるように見せない。
-		InputAction::ChangeActionMap(UI);
+		InputAction::ChangeActionMap(ActionMap::UI);
 		Require(countMarkers() == 0, "UI action map must hide marker");
-		InputAction::ChangeActionMap(PLAYER);
-		detector->SetEnable(false);
+		InputAction::ChangeActionMap(ActionMap::Player);
+		detector->SetEnabled(false);
 		Require(countMarkers() == 0, "Disabled detector must hide marker");
-		detector->SetEnable(true);
+		detector->SetEnabled(true);
 		player->SetActive(false);
 		Require(countMarkers() == 0, "Inactive player must hide marker");
 		player->SetActive(true);
@@ -167,16 +167,16 @@ int main()
 		Require(countMarkers() == 0, "ShowMarker false must hide marker");
 		item->LoadComponent({{"ShowMarker", true}});
 		// 取得処理はEnableを条件にしないため、取得プロンプトと同じく無効なItemComponentにもマーカーを出す。
-		item->SetEnable(false);
+		item->SetEnabled(false);
 		Require(countMarkers() == 1, "Disabled ItemComponent must follow pickup rules");
-		item->SetEnable(true);
+		item->SetEnabled(true);
 
 		// 取得後は、手元に持っていてもマーカーを出さない。
 		item->OnInteracted(player);
 		Require(item->IsInInventory(), "Pickup must succeed");
 		Require(countMarkers() == 0, "Picked-up item must hide marker");
 
-		manager.Shutdown();
+		manager.Uninit();
 		std::cout << "PASS: marker distance, collider-top anchor, item size, off-aim display, wall occlusion, tolerance, "
 			"child collider, multiple items, action map, detector state, ShowMarker, disabled item, pickup\n";
 		return 0;

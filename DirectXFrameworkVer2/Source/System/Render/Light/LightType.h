@@ -5,13 +5,13 @@
 #include <cstdint>      // std::int32_t
 #include <cstddef>
 
-constexpr int MAX_RENDER_LIGHTS = 32;
+constexpr int MaxRenderLights = 32;
 
 enum class LightType : std::int32_t //int32_t : 4バイト列挙型の基底型を32bit符号付き整数に固定する
 {
-    POINT_LIGHT,
-    SPOT_LIGHT,
-    NUM_TYPES
+    PointLight,
+    SpotLight,
+    NumTypes
 };
 
 
@@ -29,7 +29,7 @@ struct alignas(16) LightData
 
     //16バイト
     DirectX::SimpleMath::Vector3 direction{0.0f, 0.0f, -1.0f};
-    LightType type = LightType::POINT_LIGHT;
+    LightType type = LightType::PointLight;
 
 
     //16バイト
@@ -48,7 +48,7 @@ static_assert(offsetof(LightData, type) == 44);
 //定数バッファに送るライトのデータ
 struct alignas(16) LightConstantBuffer
 {
-    LightData lights[MAX_RENDER_LIGHTS]{};
+    LightData lights[MaxRenderLights]{};
 
     DirectX::SimpleMath::Vector3 cameraPosition{};
     int lightCount = 0;

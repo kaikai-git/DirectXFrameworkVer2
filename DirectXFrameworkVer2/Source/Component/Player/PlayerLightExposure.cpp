@@ -41,9 +41,9 @@ void PlayerLightExposure::UpdateRuntime(float deltaTime)
 	for (Collider* markerCollider : markerColliders)
 	{
 		if (!markerCollider ||
-			!markerCollider->GetEnable() ||
+			!markerCollider->IsEnabled() ||
 			!markerCollider->GetOwner() ||
-			!markerCollider->GetOwner()->GetActive())
+			!markerCollider->GetOwner()->IsActive())
 		{
 			continue;
 		}

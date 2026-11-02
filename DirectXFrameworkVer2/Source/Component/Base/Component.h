@@ -29,7 +29,7 @@ protected:
 
 	GameObject* mOwner;
 	int mUpdateOrder;// 更新順序小さいほど先に処理
-	bool isEnabled = true;
+	bool mIsEnabled = true;
 
 	void RegisterFloatProperty(std::string key, std::string label, float& value, float speed = 0.1f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
 	{
@@ -116,8 +116,8 @@ public:
 
 	GameObject* GetOwner()const { return mOwner; }
 
-	bool GetEnable()const { return isEnabled; }
-	void SetEnable(bool _isEnabled) { isEnabled = _isEnabled; }
+	bool IsEnabled()const { return mIsEnabled; }
+	void SetEnabled(bool isEnabled) { mIsEnabled = isEnabled; }
 	virtual const char* GetTypeName() const = 0;
 
 	virtual ~Component();

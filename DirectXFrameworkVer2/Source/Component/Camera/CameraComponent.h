@@ -8,8 +8,8 @@ class CameraComponent : public Component
 	DECLARE_COMPONENT(CameraComponent)
 
 private:
-Matrix m_ViewMatrix{};
-Matrix m_ProjMatrix{};		//プロジェクション行列
+Matrix mViewMatrix{};
+Matrix mProjMatrix{};		//プロジェクション行列
 public:
 	// SceneViewのフォーカス距離の計算でも同じ値を使うため、射影行列の縦の視野角を公開する
 	static constexpr float FieldOfViewDegrees = 45.0f;	//縦の視野角（度）
@@ -20,7 +20,7 @@ public:
 	void SetCamera(Renderer* renderere);
 
 
-	const Matrix& GetViewMatrix() const { return m_ViewMatrix; }
-	const Matrix& GetProjectionMatrix() const { return m_ProjMatrix; }
+	const Matrix& GetViewMatrix() const { return mViewMatrix; }
+	const Matrix& GetProjectionMatrix() const { return mProjMatrix; }
 	//void LoadComponent(const nlohmann::json& compJson) override;
 };

@@ -23,6 +23,6 @@ private:
 	float mArriveWaitTime = 2.0f;			//目的地に到着してから待機する時間
 	float mArriveWaitTimer = 0.0f;		//待機終了までの残り時間
 
-	EnemyAIContext* context = nullptr;
+	EnemyAIContext* mContext = nullptr;
 	DirectX::SimpleMath::Vector3 mPatrolPoint = DirectX::SimpleMath::Vector3::Zero;	//現在設定している巡回地点
 };

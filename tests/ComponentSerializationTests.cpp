@@ -13,9 +13,9 @@ class PayloadComponent : public Component
     DECLARE_COMPONENT(PayloadComponent)
 public:
     explicit PayloadComponent(GameObject* owner) : Component(owner, 100) {}
-    int value = 42;
-    nlohmann::json SaveComponent() override { return { { "Value", value } }; }
-    void LoadComponent(const nlohmann::json& data) override { value = data.at("Value"); }
+    int mValue = 42;
+    nlohmann::json SaveComponent() override { return { { "Value", mValue } }; }
+    void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
 };
 
 class EmptyComponent : public Component
@@ -49,14 +49,14 @@ int main()
         {
             GameObject source;
             auto* payload = source.AddComponent<PayloadComponent>();
-            payload->value = 123;
-            payload->SetEnable(false);
+            payload->mValue = 123;
+            payload->SetEnabled(false);
             source.AddComponent<EmptyComponent>();
             const auto saved = nlohmann::json::parse(source.SaveGameObject().dump());
             GameObject loaded;
             loaded.LoadGameObject(saved);
             auto* restored = loaded.GetComponent<PayloadComponent>();
-            Require(restored && restored->value == 123 && !restored->GetEnable(), "Payload roundtrip");
+            Require(restored && restored->mValue == 123 && !restored->IsEnabled(), "Payload roundtrip");
             Require(loaded.GetComponent<EmptyComponent>() != nullptr, "Empty component roundtrip");
             Require(saved == loaded.SaveGameObject(), "Common metadata roundtrip");
             Require(!ComponentFactory::CreateComponent("UnknownComponent", &loaded), "Unknown type");
@@ -66,7 +66,7 @@ int main()
 
         // Image等のコンストラクタがGPUリソースを作るため、描画せずに共通デバイスだけを用意する。
         Require(SUCCEEDED(Renderer::InitDevice()), "DirectX device initialization");
-        AssetRegistry::GetInstance().Initialize();
+        AssetRegistry::GetInstance().Init();
         for (const auto& name : names)
         {
             std::cout << "Testing " << name << std::endl;
@@ -78,7 +78,7 @@ int main()
             // 未指定テクスチャの読込は既存実装が許容しないため、有効な画像で保存経路を検証する。
             if (auto* image = dynamic_cast<Image*>(component)) image->SetImage("default");
             if (auto* sprite = dynamic_cast<SpriteRenderer*>(component)) sprite->SetSprite("default");
-            component->SetEnable(false);
+            component->SetEnabled(false);
             const auto saved = nlohmann::json::parse(source.SaveGameObject().dump());
             GameObject loaded(space);
             loaded.LoadGameObject(saved);
@@ -92,7 +92,7 @@ int main()
         // 旧形式にEnableがない場合も、生成時の既定値を維持して復元できることを確認する。
         GameObject legacy;
         legacy.LoadGameObject({ { "Components", nlohmann::json::array({ { { "Type", "EmptyComponent" } } }) } });
-        Require(legacy.GetComponent<EmptyComponent>() && legacy.GetComponent<EmptyComponent>()->GetEnable(), "Legacy defaults");
+        Require(legacy.GetComponent<EmptyComponent>() && legacy.GetComponent<EmptyComponent>()->IsEnabled(), "Legacy defaults");
 
         // 既存シーンを読み取り専用で扱い、保存済みの型名と有効状態が欠落しないことを検証する。
         std::ifstream sceneFile("Json/TitleScene.json");

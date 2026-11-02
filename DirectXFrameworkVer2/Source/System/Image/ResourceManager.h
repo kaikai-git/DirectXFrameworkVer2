@@ -10,12 +10,12 @@
 
 
 class Texture;
-class ResourseManager
+class ResourceManager
 {
 private:
-	static std::map<std::string, std::shared_ptr<Texture>>mTextureCashe;
-    static std::map<std::string, std::shared_ptr<StaticMesh>>mStaticMeshCashe;
-    static std::map<std::string, std::shared_ptr<SkeletalMesh>>mSkeletalMeshCashe;
+	static std::map<std::string, std::shared_ptr<Texture>>sTextureCache;
+    static std::map<std::string, std::shared_ptr<StaticMesh>>sStaticMeshCache;
+    static std::map<std::string, std::shared_ptr<SkeletalMesh>>sSkeletalMeshCache;
 
 public:
 	//Deviceを破棄する前に、キャッシュが保持するGPUリソースを解放する
@@ -23,15 +23,15 @@ public:
 
 	static std::shared_ptr<Texture> LoadTexture(const std::string& path)
 	{
-        auto it = mTextureCashe.find(path);
-        if (it != mTextureCashe.end()) return it->second;
+        auto it = sTextureCache.find(path);
+        if (it != sTextureCache.end()) return it->second;
         //キャッシュされていなかったらロード
         auto texture = std::make_shared<Texture>();
 
         // テクスチャロード
         bool sts = texture->Load(path);
         assert(sts == true);
-        mTextureCashe
+        sTextureCache
             
             [path] = texture;
         return texture;
@@ -39,15 +39,15 @@ public:
 
     static std::shared_ptr<StaticMesh>LoadStaticMesh(const std::string& path, const std::string& textureDirectory)
     {
-        auto it = mStaticMeshCashe.find(path);
+        auto it = sStaticMeshCache.find(path);
 
         //見つかれば返す
-        if (it != mStaticMeshCashe.end())return it->second;
+        if (it != sStaticMeshCache.end())return it->second;
 
         auto mesh = std::make_shared<StaticMesh>();
         mesh->Load(path, textureDirectory);
 
-        mStaticMeshCashe[path] = mesh;
+        sStaticMeshCache[path] = mesh;
         return mesh;
     }
 
@@ -62,13 +62,13 @@ public:
         const std::string& textureDirectory
     )
     {
-        auto it = mSkeletalMeshCashe.find(path);
-        if (it != mSkeletalMeshCashe.end()) return it->second;
+        auto it = sSkeletalMeshCache.find(path);
+        if (it != sSkeletalMeshCache.end()) return it->second;
 
         auto mesh = std::make_shared<SkeletalMesh>();
         if (!mesh->Load(path, textureDirectory)) return nullptr;
 
-        mSkeletalMeshCashe[path] = mesh;
+        sSkeletalMeshCache[path] = mesh;
         return mesh;
     }
 

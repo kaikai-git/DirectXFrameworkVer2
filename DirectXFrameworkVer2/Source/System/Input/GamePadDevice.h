@@ -5,13 +5,13 @@ class GamePadDevice : public IInputDevice
 
 private:
 	//コントローラー入力情報を保存する変数
-	 XINPUT_STATE controllerState; 
-	 XINPUT_STATE controllerState_old;
+	 XINPUT_STATE mControllerState; 
+	 XINPUT_STATE mPrevControllerState;
 public:
-	enum Parts
+	enum class Parts
 	{
-		LEFT_STICK,
-		RIGHT_STICK
+		LeftStick,
+		RightStick
 	};
 	void EnterDevice()override;
 	void Update()override;

@@ -47,14 +47,14 @@ private:
 	static void DrawCone(Renderer* renderer);
 
 
-	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
-	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
-	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
+	static std::vector<DebugLine> sDebugLines;     // 線の描画リスト
+	static std::vector<DebugLine> sTimedDebugLines; // 指定時間表示する線の描画リスト
+	static std::vector<DebugCone> sDebugCones; // このフレームに描画するコーン
 
-	static DebugDrawCategory mCurrentCategory;	// Add系関数で登録する図形に付与するカテゴリ
-	static std::size_t mViewPassLineCount;		// ビューのPass開始時点で登録済みだった線の数
-	static std::size_t mViewPassTimedLineCount;	// ビューのPass開始時点で登録済みだった寿命付きの線の数
-	static std::size_t mViewPassConeCount;		// ビューのPass開始時点で登録済みだったコーンの数
+	static DebugDrawCategory sCurrentCategory;	// Add系関数で登録する図形に付与するカテゴリ
+	static std::size_t sViewPassLineCount;		// ビューのPass開始時点で登録済みだった線の数
+	static std::size_t sViewPassTimedLineCount;	// ビューのPass開始時点で登録済みだった寿命付きの線の数
+	static std::size_t sViewPassConeCount;		// ビューのPass開始時点で登録済みだったコーンの数
 
 public:
 	/**

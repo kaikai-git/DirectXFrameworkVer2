@@ -55,9 +55,9 @@ public:
      * @brief 作成済みのD3D11デバイスに接続して文字描画基盤を初期化する
      * @param device BGRA_SUPPORTを指定して作成したD3D11デバイス
      * @return 初期化成功はS_OK、初期化済みはS_FALSE、失敗時はエラーのHRESULT
-     * @note 別のデバイスで作り直す場合は、利用側のリソースを解放してShutdown()を先に呼ぶ。
+     * @note 別のデバイスで作り直す場合は、利用側のリソースを解放してUninit()を先に呼ぶ。
      */
-    HRESULT Initialize(ID3D11Device* device);
+    HRESULT Init(ID3D11Device* device);
 
     /**
      * @brief UTF-16の文字列を透明なBGRAテクスチャへ描画する
@@ -79,7 +79,7 @@ public:
 
     // 利用側の文字描画リソースを解放した後、D3D11デバイスより先に呼ぶ。
     // 未初期化の状態や、複数回の呼び出しでも安全に終了できる。
-    void Shutdown();
+    void Uninit();
 
     // 最後に保持するContextの有無で、初期化がすべて成功したかを判定する。
     bool IsInitialized() const
@@ -95,7 +95,7 @@ public:
     }
 
     // 描画先の設定やDrawTextLayoutなどの描画命令に使うContextを取得する。
-    // 未初期化時はnullptr。Shutdown()後に取得済みのポインターを使用しない。
+    // 未初期化時はnullptr。Uninit()後に取得済みのポインターを使用しない。
     // 所有権は渡さないため、呼び出し側でRelease()しない。
     ID2D1DeviceContext* GetD2DContext() const
     {
@@ -128,7 +128,7 @@ private:
     Microsoft::WRL::ComPtr<ID2D1Device> mD2DDevice;            // D3D11と接続した2D描画リソースの管理元
     Microsoft::WRL::ComPtr<ID2D1DeviceContext> mD2DContext;    // 描画先や描画状態を保持し、2D描画命令を実行
 
-    // AddFontResourceExWで登録したフォントのパス（Shutdown時に解除する）。
+    // AddFontResourceExWで登録したフォントのパス（Uninit時に解除する）。
     std::vector<std::wstring> mRegisteredFontFiles;
 };
 

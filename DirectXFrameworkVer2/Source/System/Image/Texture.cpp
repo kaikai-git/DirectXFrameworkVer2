@@ -11,7 +11,7 @@ Texture::Texture()
 //デストラクタ
 Texture::~Texture()
 {
-	srv.Reset(); // 明示的にSRVを解放
+	mSRV.Reset(); // 明示的にSRVを解放
 }
 
 //テクスチャをロード
@@ -21,7 +21,7 @@ bool Texture::Load(const std::string& fileName)
 	unsigned char* pixels = nullptr;
 
 	//画像読み込み
-	pixels = stbi_load(fileName.c_str(), &width, &height, &bpp, 4);
+	pixels = stbi_load(fileName.c_str(), &mWidth, &mHeight, &mBPP, 4);
 	if (pixels == nullptr)
 	{
 		std::cout << fileName.c_str() << " Load error " << std::endl;
@@ -32,8 +32,8 @@ bool Texture::Load(const std::string& fileName)
 	ComPtr<ID3D11Texture2D>pTexture;
 
 	D3D11_TEXTURE2D_DESC desc{};
-	desc.Width = width;		
-	desc.Height = height;
+	desc.Width = mWidth;		
+	desc.Height = mHeight;
 	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
 	desc.ArraySize = 1;							//単体のテクスチャ
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
@@ -59,7 +59,7 @@ bool Texture::Load(const std::string& fileName)
 	}
 
 	//SRV生成
-	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
+	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, mSRV.GetAddressOf());
 
 	if (FAILED(hr))
 	{
@@ -83,9 +83,9 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 	(
 		data,			//画像データの先頭アドレス
 		len,			//画像データの全バイト数
-		&width,			//画像の幅（ピクセル）
-		&height,		//画像の高さ（ピクセル）
-		&bpp,			//元ファイルに含まれるチャンネル数
+		&mWidth,			//画像の幅（ピクセル）
+		&mHeight,		//画像の高さ（ピクセル）
+		&mBPP,			//元ファイルに含まれるチャンネル数
 		STBI_rgb_alpha	//取得したいチャンネル数
 	);
 
@@ -98,8 +98,8 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 	//0で初期化
 	ZeroMemory(&desc, sizeof(desc));
 
-	desc.Width = width;
-	desc.Height = height;
+	desc.Width = mWidth;
+	desc.Height = mHeight;
 	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
 	desc.ArraySize = 1;							//単体のテクスチャ
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
@@ -127,7 +127,7 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 	}
 
 	//SRV生成
-	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
+	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, mSRV.GetAddressOf());
 	if (FAILED(hr))
 	{
 		std::cout << "LoadFromMemory ERROR: CreateShaderResourceView failed: " << std::hex << hr << std::endl;
@@ -145,5 +145,5 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 void Texture::SetGPU()
 {
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
-	deviceContext->PSSetShaderResources(0,1,srv.GetAddressOf());
+	deviceContext->PSSetShaderResources(0,1,mSRV.GetAddressOf());
 }

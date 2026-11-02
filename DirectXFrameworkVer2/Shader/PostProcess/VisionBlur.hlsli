@@ -3,9 +3,9 @@
 
 struct VisionBlurSettings
 {
-    float gStrength;
-    float gMaxRadiusPixels;
-    float2 gPadding;
+    float strength;
+    float maxRadiusPixels;
+    float2 padding;
 };
 
 // 周囲の参照点の数。演出中だけ実行されるため、輪郭が段にならない程度の数を使う。

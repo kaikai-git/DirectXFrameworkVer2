@@ -3,7 +3,7 @@
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "Renderer.h"
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Transform.h"
 #include <algorithm>
@@ -29,11 +29,11 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("Playing", "Playing", playing);
-	RegisterBoolProperty("Loop", "Loop", loop);
+	RegisterBoolProperty("Playing", "Playing", mPlaying);
+	RegisterBoolProperty("Loop", "Loop", mLoop);
 	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
-	RegisterFloatProperty("PlaybackSpeed", "Playback Speed", playbackSpeed, 0.05f, 0.0f, 5.0f);
-	RegisterVector3Property("ModelRotationOffset", "Model Rotation Offset", modelRotationOffset, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("PlaybackSpeed", "Playback Speed", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
+	RegisterVector3Property("ModelRotationOffset", "Model Rotation Offset", mModelRotationOffset, 1.0f, -180.0f, 180.0f);
 
 	SetModel(modelKey);
 	if (!animationKey.empty()) SetAnimation(animationKey);
@@ -48,41 +48,41 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
  */
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
-	currentModelKey = modelKey;
+	mCurrentModelKey = modelKey;
 	const std::string modelPath = AssetRegistry::GetInstance().GetModelPath(modelKey);
 	if (modelPath.empty())
 	{
-		mesh.reset();
+		mMesh.reset();
 		return;
 	}
 
 	const std::string textureDirectory =
 		std::filesystem::path(modelPath).parent_path().generic_string();
-	mesh = ResourseManager::LoadSkeletalMesh(modelPath, textureDirectory);
-	if (!mesh)
+	mMesh = ResourceManager::LoadSkeletalMesh(modelPath, textureDirectory);
+	if (!mMesh)
 	{
 		std::cerr << "Skeletal model not found: " << modelKey << std::endl;
 		return;
 	}
 
-	mesh->BuildSkinnedVertices(nullptr, 0.0f, skinnedVertices);
-	vertexBuffer.Create(skinnedVertices);
-	indexBuffer.Create(mesh->GetIndices());
-	subsets = mesh->GetSubsets();
-	textures = mesh->GetTextures();
+	mMesh->BuildSkinnedVertices(nullptr, 0.0f, mSkinnedVertices);
+	mVertexBuffer.Create(mSkinnedVertices);
+	mIndexBuffer.Create(mMesh->GetIndices());
+	mSubsets = mMesh->GetSubsets();
+	mTextures = mMesh->GetTextures();
 
-	materials.clear();
-	for (const MATERIAL& source : mesh->GetMaterials())
+	mMaterials.clear();
+	for (const MaterialData& source : mMesh->GetMaterials())
 	{
 		auto material = std::make_unique<Material>();
 		material->Create(source);
-		materials.push_back(std::move(material));
+		mMaterials.push_back(std::move(material));
 	}
 
-	if (FAILED(shader.Create(
+	if (FAILED(mShader.Create(
 		"Shader/ModelVertexShader.hlsl",
 		"Shader/ModelPixelShader.hlsl",
-		InputElementType::MODEL
+		InputElementType::Model
 	)))
 	{
 		return;
@@ -97,16 +97,16 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
  */
 void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey)
 {
-	currentAnimationKey = animationKey;
-	animationTime = 0.0f;
+	mCurrentAnimationKey = animationKey;
+	mAnimationTime = 0.0f;
 
 	const std::string animationPath =
 		AssetRegistry::GetInstance().GetModelPath(animationKey);
-	animation = animationPath.empty()
+	mAnimation = animationPath.empty()
 		? SkeletalMesh::AnimationClip{}
 		: SkeletalMesh::LoadAnimation(animationPath);
 
-	if (!animation.IsValid())
+	if (!mAnimation.IsValid())
 	{
 		std::cerr << "Animation not found: " << animationKey << std::endl;
 	}
@@ -120,23 +120,23 @@ void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey)
  */
 void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
 {
-	if (!mesh) return;
+	if (!mMesh) return;
 
-	if (playing && animation.IsValid())
+	if (mPlaying && mAnimation.IsValid())
 	{
-		animationTime += deltaTime * playbackSpeed;
+		mAnimationTime += deltaTime * mPlaybackSpeed;
 		const float durationSeconds = static_cast<float>(
-			animation.durationTicks / animation.ticksPerSecond
+			mAnimation.durationTicks / mAnimation.ticksPerSecond
 		);
 		if (durationSeconds > 0.0f)
 		{
-			if (loop)
+			if (mLoop)
 			{
-				animationTime = std::fmod(animationTime, durationSeconds);
+				mAnimationTime = std::fmod(mAnimationTime, durationSeconds);
 			}
 			else
 			{
-				animationTime = (std::min)(animationTime, durationSeconds - 0.0001f);
+				mAnimationTime = (std::min)(mAnimationTime, durationSeconds - 0.0001f);
 			}
 		}
 	}
@@ -149,11 +149,11 @@ void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
  */
 void SkeletalMeshRenderer::UpdateSkin()
 {
-	if (!mesh) return;
+	if (!mMesh) return;
 	const SkeletalMesh::AnimationClip* activeClip =
-		animation.IsValid() ? &animation : nullptr;
-	mesh->BuildSkinnedVertices(activeClip, animationTime, skinnedVertices);
-	vertexBuffer.Update(skinnedVertices);
+		mAnimation.IsValid() ? &mAnimation : nullptr;
+	mMesh->BuildSkinnedVertices(activeClip, mAnimationTime, mSkinnedVertices);
+	mVertexBuffer.Update(mSkinnedVertices);
 }
 
 /**
@@ -165,27 +165,27 @@ void SkeletalMeshRenderer::UpdateSkin()
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mesh || !shader.IsValid()) return;
+	if (!mMesh || !mShader.IsValid()) return;
 
 	Matrix worldMatrix = GetRenderWorldMatrix();
 	renderer->SetWorldMatrix(&worldMatrix);
 
-	shader.SetGPU();
+	mShader.SetGPU();
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	vertexBuffer.SetGPU();
-	indexBuffer.SetGPU();
+	mVertexBuffer.SetGPU();
+	mIndexBuffer.SetGPU();
 
-	for (const SUBSET& subset : subsets)
+	for (const Subset& subset : mSubsets)
 	{
-		if (subset.materialIdx >= materials.size()) continue;
-		materials[subset.materialIdx]->SetGPU();
+		if (subset.materialIdx >= mMaterials.size()) continue;
+		mMaterials[subset.materialIdx]->SetGPU();
 
-		if (subset.materialIdx < textures.size() &&
-			textures[subset.materialIdx] &&
-			textures[subset.materialIdx]->diffuse)
+		if (subset.materialIdx < mTextures.size() &&
+			mTextures[subset.materialIdx] &&
+			mTextures[subset.materialIdx]->diffuse)
 		{
-			textures[subset.materialIdx]->diffuse->SetGPU();
+			mTextures[subset.materialIdx]->diffuse->SetGPU();
 		}
 		else
 		{
@@ -210,19 +210,19 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
  */
 void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 {
-	if (!mesh ||
+	if (!mMesh ||
 		!mCastShadow ||
-		subsets.empty())
+		mSubsets.empty())
 	{
 		return;
 	}
 
 	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
-	vertexBuffer.SetGPU();
-	indexBuffer.SetGPU();
+	mVertexBuffer.SetGPU();
+	mIndexBuffer.SetGPU();
 
 	const Matrix world = GetRenderWorldMatrix();
-	shadowRenderer.DrawMesh(world, subsets);
+	shadowRenderer.DrawMesh(world, mSubsets);
 }
 
 /**
@@ -237,10 +237,10 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 	}
 
 	const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
-		DirectX::XMConvertToRadians(modelRotationOffset.y),
-		DirectX::XMConvertToRadians(modelRotationOffset.x),
-		DirectX::XMConvertToRadians(modelRotationOffset.z));
-	return modelRotation * mTransform->GetWolrdMatrix();
+		DirectX::XMConvertToRadians(mModelRotationOffset.y),
+		DirectX::XMConvertToRadians(mModelRotationOffset.x),
+		DirectX::XMConvertToRadians(mModelRotationOffset.z));
+	return modelRotation * mTransform->GetMutableWorldMatrix();
 }
 
 /**
@@ -249,7 +249,7 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 void SkeletalMeshRenderer::DebugComponent()
 {
 	Component::DebugComponent();
-	std::string selectedModelKey = currentModelKey;
+	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"Skeletal Model",
 		selectedModelKey,
@@ -258,7 +258,7 @@ void SkeletalMeshRenderer::DebugComponent()
 		SetModel(selectedModelKey);
 	}
 
-	std::string selectedAnimationKey = currentAnimationKey;
+	std::string selectedAnimationKey = mCurrentAnimationKey;
 	if (AssetSelectorGUI::Draw(
 		"Animation",
 		selectedAnimationKey,
@@ -275,8 +275,8 @@ void SkeletalMeshRenderer::DebugComponent()
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
 	auto json = Component::SaveComponent();
-	json["ModelPass"] = currentModelKey;
-	json["AnimationPass"] = currentAnimationKey;
+	json["ModelPass"] = mCurrentModelKey;
+	json["AnimationPass"] = mCurrentAnimationKey;
 	return json;
 }
 

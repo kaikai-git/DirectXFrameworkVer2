@@ -53,7 +53,7 @@ public:
 	bool IsPlaying() const { return mIsPlaying; }
 
 private:
-	GameObjectReference mPlayerObject;		//未設定ならTag::PLAYERで探す
+	GameObjectReference mPlayerObject;		//未設定ならTag::Playerで探す
 	GameObjectReference mCameraObject;		//未設定ならプレイヤーの子のFirstPersonCameraを使う
 	GameObjectReference mBlackoutObject;	//暗転に使う全画面のImage
 	GameObjectReference mHudObject;			//演出中に隠すHUDのルート。暗転用Imageはこの外に置く

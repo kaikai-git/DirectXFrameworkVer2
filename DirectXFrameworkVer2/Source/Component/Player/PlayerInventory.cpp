@@ -45,24 +45,24 @@ void PlayerInventory::StartRuntime()
 
 void PlayerInventory::UpdateRuntime(float deltaTime)
 {
-	if (!isEnabled || mSlots.empty())
+	if (!mIsEnabled || mSlots.empty())
 	{
 		return;
 	}
 
 	//ホイールまたはゲームパッド左右入力で、所持しているスロットだけを順番に選ぶ
-	const float selectionInput = InputAction::GetAxis(SELECT_ITEM_SLOT);
+	const float selectionInput = InputAction::GetAxis(Action::SelectItemSlot);
 	if (std::fabs(selectionInput) > 0.0001f)
 	{
 		const std::size_t previousSlot = mSelectedSlot;
 		SelectNextOccupiedSlot(selectionInput > 0.0f ? -1 : 1);
 		if (mSelectedSlot != previousSlot)
 		{
-			SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_CHANGE);
+			SoundManager::GetInstance().PlaySE(SELabel::ItemChange);
 		}
 	}
 
-	if (InputAction::Triggered(USE_ITEM))
+	if (InputAction::Triggered(Action::UseItem))
 	{
 		UseSelectedItem();
 	}
@@ -98,7 +98,7 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 	mSelectedSlot = static_cast<std::size_t>(freeSlot);
 
 	ApplySelection();
-	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_PICK_UP);
+	SoundManager::GetInstance().PlaySE(SELabel::ItemPickUp);
 	std::cout << "Picked up: " << item->GetDisplayName() << std::endl;
 	return true;
 }

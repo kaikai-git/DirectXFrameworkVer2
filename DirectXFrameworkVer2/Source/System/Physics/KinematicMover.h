@@ -22,7 +22,7 @@ public:
         const DirectX::SimpleMath::Matrix& startWorld,
         const DirectX::SimpleMath::Vector3& requestedMove,
         GameObject* owner = nullptr,
-        LayerMask layerMask = ALL_LAYER_MASK,
+        LayerMask layerMask = AllLayerMask,
         float skinWidth = 0.05f);
 
 private:

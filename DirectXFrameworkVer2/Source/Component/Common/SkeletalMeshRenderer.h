@@ -59,9 +59,9 @@ public:
 	/** @brief 再生するアニメーションをモデルキーで変更する */
 	void SetAnimation(const std::string& animationKey);
 	/** @brief アニメーション再生を開始する */
-	void Play() { playing = true; }
+	void Play() { mPlaying = true; }
 	/** @brief アニメーション再生を一時停止する */
-	void Pause() { playing = false; }
+	void Pause() { mPlaying = false; }
 
 private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
@@ -74,24 +74,24 @@ private:
 	 */
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
-	std::shared_ptr<SkeletalMesh> mesh;
-	SkeletalMesh::AnimationClip animation;
-	std::vector<Vertex3D> skinnedVertices;
+	std::shared_ptr<SkeletalMesh> mMesh;
+	SkeletalMesh::AnimationClip mAnimation;
+	std::vector<Vertex3D> mSkinnedVertices;
 
-	VertexBuffer<Vertex3D> vertexBuffer;
-	IndexBuffer indexBuffer;
-	std::vector<std::unique_ptr<Material>> materials;
-	std::vector<SUBSET> subsets;
-	std::vector<std::shared_ptr<Texture::TextureType>> textures;
-	Shader shader;
+	VertexBuffer<Vertex3D> mVertexBuffer;
+	IndexBuffer mIndexBuffer;
+	std::vector<std::unique_ptr<Material>> mMaterials;
+	std::vector<Subset> mSubsets;
+	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;
+	Shader mShader;
 
-	std::string currentModelKey = "Default";
-	std::string currentAnimationKey;
-	float animationTime = 0.0f;
-	float playbackSpeed = 1.0f;
-	DirectX::SimpleMath::Vector3 modelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
+	std::string mCurrentModelKey = "Default";
+	std::string mCurrentAnimationKey;
+	float mAnimationTime = 0.0f;
+	float mPlaybackSpeed = 1.0f;
+	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	// 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
 	bool mCastShadow = true;
-	bool playing = true;
-	bool loop = true;
+	bool mPlaying = true;
+	bool mLoop = true;
 };

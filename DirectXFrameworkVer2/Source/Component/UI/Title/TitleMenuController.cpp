@@ -13,7 +13,7 @@
 #include <iostream>
 namespace
 {
-	SCENE_NAME gameScene = SCENE_NAME::ALPHA;	//スタートボタンの押下後に遷移するシーン
+	SceneName gameScene = SceneName::Alpha;	//スタートボタンの押下後に遷移するシーン
 	constexpr float TitleStartFadeDurationSeconds = 1.5f;	// タイトルからゲームへ移動する際のフェード時間
 }
 /**
@@ -37,7 +37,7 @@ TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrd
 void TitleMenuController::StartRuntime()
 {
 	//タイトル画面ではUI操作用の入力割り当てを使用する
-	InputAction::ChangeActionMap(UI);
+	InputAction::ChangeActionMap(ActionMap::UI);
 
 	//スタートボタンの参照を取得
 	if (GameObject* startButtonObject = mStartButtonObject.Get())
@@ -124,29 +124,29 @@ void TitleMenuController::DrawUI(Renderer* renderer)
 	// 遷移開始時はボタンを無効化して選択状態が解除されるため、矢印も隠して参照先のない位置計算を防ぐ。
 	if (mIsTransitioning)
 	{
-		mSelectionArrowImage->SetEnable(false);
+		mSelectionArrowImage->SetEnabled(false);
 		return;
 	}
 
 	RectTransform* selectedRect = nullptr;
 
 	// 現在選択されているボタンを取得する
-	if (mStartButton && mStartButton->GetSelected())
+	if (mStartButton && mStartButton->IsSelected())
 	{
 		selectedRect = mStartButtonRect;
 	}
-	else if (mExitButton && mExitButton->GetSelected())
+	else if (mExitButton && mExitButton->IsSelected())
 	{
 		selectedRect = mExitButtonRect;
 	}
 
 	if (!selectedRect)
 	{
-		mSelectionArrowImage->SetEnable(false);
+		mSelectionArrowImage->SetEnabled(false);
 		return;
 	}
 
-	mSelectionArrowImage->SetEnable(true);
+	mSelectionArrowImage->SetEnabled(true);
 
 	constexpr float ArrowGap = 16.0f;
 
@@ -224,16 +224,16 @@ void TitleMenuController::UpdateButtonSelection()
 	}
 
 	//マウスで選択された場合は、キーボード操作の選択位置も同期する
-	if (mStartButton->GetSelected())
+	if (mStartButton->IsSelected())
 	{
 		mSelectedButtonIndex = 0;
 	}
-	else if (mExitButton->GetSelected())
+	else if (mExitButton->IsSelected())
 	{
 		mSelectedButtonIndex = 1;
 	}
 
-	const float verticalInput = InputAction::GetAxis(SELECT_VERTICAL);
+	const float verticalInput = InputAction::GetAxis(Action::SelectVertical);
 	const bool wasNeutral = std::fabs(mPreviousVerticalInput) <= 0.5f;
 	const bool movedUp = wasNeutral && verticalInput < -0.5f;
 	const bool movedDown = wasNeutral && verticalInput > 0.5f;

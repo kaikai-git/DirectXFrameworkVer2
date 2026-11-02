@@ -10,17 +10,17 @@
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
- bool WindowManager::isOnec = false;
+ bool WindowManager::sIsOnce = false;
  std::vector<WindowManager*> WindowManager::sWindows;
 
 /**
  * @brief 作業領域に収まるクライアントサイズと外寸を求めてウィンドウを生成する
- * @param _windowDesc 希望するクライアントサイズとウィンドウ設定
+ * @param windowDesc 希望するクライアントサイズとウィンドウ設定
  * @return ウィンドウを生成できた場合はtrue
  */
-bool WindowManager::MakeWindow(WindowDesc _windowDesc)
+bool WindowManager::MakeWindow(WindowDesc windowDesc)
 {
-	windowDesc = _windowDesc;
+	mWindowDesc = windowDesc;
 	//インスタンスハンドルを取得
 	auto hInst = GetModuleHandle(nullptr);
 
@@ -29,7 +29,7 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 		return false;
 	}
 
-	std::string className = std::string(windowDesc.title.begin(), windowDesc.title.end());
+	std::string className = std::string(mWindowDesc.title.begin(), mWindowDesc.title.end());
 
 
 	//ウィンドウの設定
@@ -54,7 +54,7 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	}
 
 	// インスタンスハンドル設定
-	m_hInst = hInst;
+	mHInstance = hInst;
 
 	//現在のマウスのスクリーン座標を取得
 	POINT cursorPosition{};
@@ -81,14 +81,14 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	}
 
 	const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
-	constexpr DWORD extendedStyle = 0;
+	constexpr DWORD ExtendedStyle = 0;
 	const int monitorCenterX = workArea.left + workWidth / 2;
 	const int monitorCenterY = workArea.top + workHeight / 2;
 
 	// DPIはウィンドウ作成後に確定するため、対象モニターの中央に非表示で仮作成する。
-	m_hWnd = CreateWindowEx
+	mHwnd = CreateWindowEx
 	(
-		extendedStyle,
+		ExtendedStyle,
 		//        WS_EX_TOPMOST,
 		className.c_str(),
 		className.c_str(),
@@ -99,33 +99,33 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 		1,
 		nullptr,
 		nullptr,
-		m_hInst,
+		mHInstance,
 		this		//ここかえた
 	);
 
-	//SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);	//ここ追加しt
+	//SetWindowLongPtr(mHwnd, GWLP_USERDATA, (LONG_PTR)this);	//ここ追加しt
 
-	if (m_hWnd == nullptr)
+	if (mHwnd == nullptr)
 	{
 		return false;
 	}
 
-	const UINT windowDpi = GetDpiForWindow(m_hWnd);
+	const UINT windowDpi = GetDpiForWindow(mHwnd);
 	const UINT dpi = windowDpi != 0 ? windowDpi : USER_DEFAULT_SCREEN_DPI;
 	RECT unitClient{ 0, 0, 1, 1 };
-	if (!AdjustWindowRectExForDpi(&unitClient, style, FALSE, extendedStyle, dpi))
+	if (!AdjustWindowRectExForDpi(&unitClient, style, FALSE, ExtendedStyle, dpi))
 	{
 		// DPI別の枠計算が失敗した場合も、同じスタイルの枠寸法は取得する。
 		unitClient = { 0, 0, 1, 1 };
-		AdjustWindowRectEx(&unitClient, style, FALSE, extendedStyle);
+		AdjustWindowRectEx(&unitClient, style, FALSE, ExtendedStyle);
 	}
 	const int frameWidth = unitClient.right - unitClient.left - 1;
 	const int frameHeight = unitClient.bottom - unitClient.top - 1;
 	const int margin = MulDiv(48, dpi, USER_DEFAULT_SCREEN_DPI);
 	const int maxClientWidth = (std::max)(1, workWidth - 2 * margin - frameWidth);
 	const int maxClientHeight = (std::max)(1, workHeight - 2 * margin - frameHeight);
-	const uint32_t requestedWidth = (std::max)(1u, windowDesc.width);
-	const uint32_t requestedHeight = (std::max)(1u, windowDesc.height);
+	const uint32_t requestedWidth = (std::max)(1u, mWindowDesc.width);
+	const uint32_t requestedHeight = (std::max)(1u, mWindowDesc.height);
 
 	// 幅と高さを同率で縮め、1920x1080等の希望サイズより小さい画面でも縦横比を保つ。
 	const double scale = (std::min)({
@@ -136,20 +136,20 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 	const int clientWidth = (std::max)(1, static_cast<int>(std::floor(requestedWidth * scale)));
 	const int clientHeight = (std::max)(1, static_cast<int>(std::floor(requestedHeight * scale)));
 	RECT windowRect{ 0, 0, clientWidth, clientHeight };
-	if (!AdjustWindowRectExForDpi(&windowRect, style, FALSE, extendedStyle, dpi))
+	if (!AdjustWindowRectExForDpi(&windowRect, style, FALSE, ExtendedStyle, dpi))
 	{
 		windowRect = { 0, 0, clientWidth, clientHeight };
-		AdjustWindowRectEx(&windowRect, style, FALSE, extendedStyle);
+		AdjustWindowRectEx(&windowRect, style, FALSE, ExtendedStyle);
 	}
 	const int outerWidth = windowRect.right - windowRect.left;
 	const int outerHeight = windowRect.bottom - windowRect.top;
 	// SceneViewを少しずらし、先に作ったGameViewのタイトルバーを操作できるようにする。
-	const int offset = windowDesc.windowType == WindowType::Scene ? margin : 0;
+	const int offset = mWindowDesc.windowType == WindowType::Scene ? margin : 0;
 	const int windowX = std::clamp(workArea.left + (workWidth - outerWidth) / 2 + offset,
 		workArea.left, (std::max)(workArea.left, workArea.right - outerWidth));
 	const int windowY = std::clamp(workArea.top + (workHeight - outerHeight) / 2 + offset,
 		workArea.top, (std::max)(workArea.top, workArea.bottom - outerHeight));
-	if (!SetWindowPos(m_hWnd, nullptr, windowX, windowY, outerWidth, outerHeight,
+	if (!SetWindowPos(mHwnd, nullptr, windowX, windowY, outerWidth, outerHeight,
 		SWP_NOZORDER | SWP_NOACTIVATE))
 	{
 		return false;
@@ -157,24 +157,24 @@ bool WindowManager::MakeWindow(WindowDesc _windowDesc)
 
 	// 実際のクライアント寸法を描画先へ渡し、SwapChainとViewportの大きさを一致させる。
 	RECT actualClient{};
-	if (!GetClientRect(m_hWnd, &actualClient) || actualClient.right <= 0 || actualClient.bottom <= 0)
+	if (!GetClientRect(mHwnd, &actualClient) || actualClient.right <= 0 || actualClient.bottom <= 0)
 	{
 		return false;
 	}
-	windowDesc.width = static_cast<uint32_t>(actualClient.right);
-	windowDesc.height = static_cast<uint32_t>(actualClient.bottom);
+	mWindowDesc.width = static_cast<uint32_t>(actualClient.right);
+	mWindowDesc.height = static_cast<uint32_t>(actualClient.bottom);
 
 	// ウィンドウを表示
-	ShowWindow(m_hWnd, SW_SHOWNORMAL);
+	ShowWindow(mHwnd, SW_SHOWNORMAL);
 
 	// ウィンドウを更新
-	UpdateWindow(m_hWnd);
+	UpdateWindow(mHwnd);
 
 	// ウィンドウにフォーカスを設定
-	SetFocus(m_hWnd);
+	SetFocus(mHwnd);
 
 	//描画初期化
-	if (FAILED(renderer.InitWIndow(windowDesc.width, windowDesc.height, m_hWnd)))
+	if (FAILED(mRenderer.InitWindow(mWindowDesc.width, mWindowDesc.height, mHwnd)))
 	{
 		return false;
 	}
@@ -247,10 +247,10 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		if (GetClientRect(hWnd, &clientRect) && clientRect.right > 0 && clientRect.bottom > 0)
 		{
 			// Win32の実クライアント寸法を唯一の描画サイズとして使う。
-			if (SUCCEEDED(window->renderer.ResizeWindow(clientRect.right, clientRect.bottom)))
+			if (SUCCEEDED(window->mRenderer.ResizeWindow(clientRect.right, clientRect.bottom)))
 			{
-				window->windowDesc.width = static_cast<uint32_t>(clientRect.right);
-				window->windowDesc.height = static_cast<uint32_t>(clientRect.bottom);
+				window->mWindowDesc.width = static_cast<uint32_t>(clientRect.right);
+				window->mWindowDesc.height = static_cast<uint32_t>(clientRect.bottom);
 			}
 		}
 		// ImGuiの複数Viewportにもサイズ通知が必要なので、後続のメッセージ処理へ渡す。
@@ -285,7 +285,7 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
  */
 void WindowManager::SetFullscreen(bool fullscreen)
 {
-	if (!m_hWnd || !mRendererReady || mFullscreen == fullscreen)
+	if (!mHwnd || !mRendererReady || mFullscreen == fullscreen)
 	{
 		return;
 	}
@@ -293,33 +293,33 @@ void WindowManager::SetFullscreen(bool fullscreen)
 	if (fullscreen)
 	{
 		MONITORINFO monitorInfo{ sizeof(MONITORINFO) };
-		if (!GetMonitorInfo(MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo) ||
-			!GetWindowRect(m_hWnd, &mWindowedRect))
+		if (!GetMonitorInfo(MonitorFromWindow(mHwnd, MONITOR_DEFAULTTONEAREST), &monitorInfo) ||
+			!GetWindowRect(mHwnd, &mWindowedRect))
 		{
 			return;
 		}
 
-		mWindowedStyle = static_cast<DWORD>(GetWindowLongPtr(m_hWnd, GWL_STYLE));
+		mWindowedStyle = static_cast<DWORD>(GetWindowLongPtr(mHwnd, GWL_STYLE));
 		// 排他モードへ切り替えず、現在のモニターの画面全体を通常のWin32ウィンドウで覆う。
-		SetWindowLongPtr(m_hWnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+		SetWindowLongPtr(mHwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
 		const RECT& monitorRect = monitorInfo.rcMonitor;
-		if (!SetWindowPos(m_hWnd, nullptr, monitorRect.left, monitorRect.top,
+		if (!SetWindowPos(mHwnd, nullptr, monitorRect.left, monitorRect.top,
 			monitorRect.right - monitorRect.left, monitorRect.bottom - monitorRect.top,
 			SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
 		{
-			SetWindowLongPtr(m_hWnd, GWL_STYLE, mWindowedStyle);
+			SetWindowLongPtr(mHwnd, GWL_STYLE, mWindowedStyle);
 			return;
 		}
 	}
 	else
 	{
-		SetWindowLongPtr(m_hWnd, GWL_STYLE, mWindowedStyle);
-		if (!SetWindowPos(m_hWnd, nullptr, mWindowedRect.left, mWindowedRect.top,
+		SetWindowLongPtr(mHwnd, GWL_STYLE, mWindowedStyle);
+		if (!SetWindowPos(mHwnd, nullptr, mWindowedRect.left, mWindowedRect.top,
 			mWindowedRect.right - mWindowedRect.left,
 			mWindowedRect.bottom - mWindowedRect.top,
 			SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
 		{
-			SetWindowLongPtr(m_hWnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+			SetWindowLongPtr(mHwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
 			return;
 		}
 	}
@@ -339,15 +339,15 @@ void WindowManager::UninitWindow()
 		sWindows.end());
 
 	//ウィンドウ固有のDirectXリソースを先に解放する。
-	renderer.UninitWindow();
+	mRenderer.UninitWindow();
 	mTargetCamera = nullptr;
 
 	//閉じるボタンで既に破棄済みの場合は、再度DestroyWindowしない。
-	if (m_hWnd && IsWindow(m_hWnd))
+	if (mHwnd && IsWindow(mHwnd))
 	{
-		DestroyWindow(m_hWnd);
+		DestroyWindow(mHwnd);
 	}
 
-	m_hWnd = nullptr;
-	m_hInst = nullptr;
+	mHwnd = nullptr;
+	mHInstance = nullptr;
 }

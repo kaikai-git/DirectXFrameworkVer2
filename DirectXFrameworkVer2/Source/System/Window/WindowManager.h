@@ -8,8 +8,8 @@
 #include "CameraComponent.h"
 
 //32bitが便利らしい
-constexpr uint32_t SCREEN_WIDTH = 1280;
-constexpr uint32_t SCREEN_HEIGHT = 720;
+constexpr uint32_t ScreenWidth = 1280;
+constexpr uint32_t ScreenHeight = 720;
 
 enum class WindowType
 {
@@ -29,12 +29,12 @@ struct WindowDesc
 class WindowManager
 {
 private:
-    static bool isOnec;// = false;
+    static bool sIsOnce;// = false;
      static std::vector<WindowManager*> sWindows;   //現在作成されているすべてのWindowManagerを記録する共有リスト
-     HINSTANCE m_hInst = nullptr;   // インスタンスハンドル
-     HWND m_hWnd = nullptr;         // ウィンドウハンドル
-     Renderer renderer;
-     WindowDesc windowDesc;
+     HINSTANCE mHInstance = nullptr;   // インスタンスハンドル
+     HWND mHwnd = nullptr;         // ウィンドウハンドル
+     Renderer mRenderer;
+     WindowDesc mWindowDesc;
      RECT mWindowedRect{};
      DWORD mWindowedStyle = 0;
      bool mFullscreen = false;
@@ -53,10 +53,10 @@ public:
     void Draw();
 
     void UninitWindow();
-    Renderer& GetRenderer()  { return renderer; }
-    HWND GetWindowHandle() const { return m_hWnd; }
-    WindowType GetWindowType() const { return windowDesc.windowType; }
-    std::string GetWindowName()const { return windowDesc.title; }
+    Renderer& GetRenderer()  { return mRenderer; }
+    HWND GetWindowHandle() const { return mHwnd; }
+    WindowType GetWindowType() const { return mWindowDesc.windowType; }
+    std::string GetWindowName()const { return mWindowDesc.title; }
     void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
     CameraComponent* GetTargetCamera() const { return mTargetCamera; }
     static WindowManager* GetFocusedWindow();

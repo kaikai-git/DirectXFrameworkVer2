@@ -20,5 +20,5 @@ void PlayerColliderMarker::StartRuntime()
  */
 void PlayerColliderMarker::CollectCollider()
 {
-	childCols = mTransform->GetComponentsInChildren<Collider>();
+	mChildCols = mTransform->GetComponentsInChildren<Collider>();
 }

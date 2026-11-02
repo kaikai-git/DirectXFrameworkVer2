@@ -94,7 +94,7 @@ public:
 	//インベントリ内での選択状態と手持ち表示を反映する
 	void SetInventoryState(bool isSelected, Transform* holdAnchor);
 
-	const std::string& GetItemId() const { return mItemId; }
+	const std::string& GetItemID() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }
 	const std::string& GetDescription() const { return mDescription; }
 	ItemType GetItemType() const { return mItemType; }

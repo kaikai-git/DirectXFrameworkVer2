@@ -165,7 +165,7 @@ namespace
 
 		// 実行時と同じくHLSLをその場でコンパイルさせ、シェーダーの記述ミスもここで検出する。
 		PostProcess postProcess;
-		Require(postProcess.Initialize(), "PostProcess shader must compile at runtime");
+		Require(postProcess.Init(), "PostProcess shader must compile at runtime");
 
 		auto render = [&](float strength)
 		{
@@ -239,13 +239,13 @@ int main()
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
-		AssetRegistry::GetInstance().Initialize(projectDir / "assets");
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		TestVisionBlurRendering();
 		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
 		const auto fixture = projectDir.parent_path() / "x64/WakeUpCutsceneTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(DEBUG_SCENE);
+		manager.RequestChangeScene(SceneName::DebugScene);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();
@@ -289,8 +289,8 @@ int main()
 		scene->StartRuntime();
 		Transform* cameraTransform = cameraObject->GetTransform();
 		Require(cutscene->IsPlaying(), "Cutscene must start with the runtime");
-		Require(!mover->GetEnable() && !camera->GetEnable() && !marker->GetEnable(), "Player control and world markers must stop");
-		Require(!hud->GetActive() && InputAction::GetCurrentActionMap() == UI, "HUD must hide and gameplay input must switch off");
+		Require(!mover->IsEnabled() && !camera->IsEnabled() && !marker->IsEnabled(), "Player control and world markers must stop");
+		Require(!hud->IsActive() && InputAction::GetCurrentActionMap() == ActionMap::UI, "HUD must hide and gameplay input must switch off");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 1.0f) && Near(blackoutImage->GetColor().w, 1.0f), "Start must be black and blurred");
 		Require(Near(cameraTransform->GetLocalPosition().y, FloorHeight + (StandingHeight - FloorHeight) * 0.08f), "Camera must start near the floor");
 		Require(HasRotation(cameraTransform, -70.0f, 0.0f, 25.0f), "Camera must start looking up with a tilted head");
@@ -303,8 +303,8 @@ int main()
 			++frames;
 		}
 		Require(frames >= 359 && frames <= 361, "Cutscene must take about 6 seconds");
-		Require(mover->GetEnable() && camera->GetEnable() && marker->GetEnable(), "Player control and markers must return");
-		Require(hud->GetActive() && InputAction::GetCurrentActionMap() == PLAYER, "HUD and gameplay input must return");
+		Require(mover->IsEnabled() && camera->IsEnabled() && marker->IsEnabled(), "Player control and markers must return");
+		Require(hud->IsActive() && InputAction::GetCurrentActionMap() == ActionMap::Player, "HUD and gameplay input must return");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Effects must be cleared");
 		Require(Near(cameraTransform->GetLocalPosition().y, StandingHeight), "Camera must end at the standing height");
 		Require(HasRotation(cameraTransform, 0.0f, 0.0f, 0.0f), "Camera must end facing forward");
@@ -318,30 +318,30 @@ int main()
 		blackoutImage->SetColor(Color(0.0f, 0.0f, 0.0f, 1.0f));
 		auto* skipped = GameObject::Instantiate("SkippedWakeUp")->AddComponent<WakeUpCutscene>();
 		skipped->LoadComponent(references);
-		skipped->SetEnable(false);
+		skipped->SetEnabled(false);
 		skipped->StartRuntime();
-		Require(!skipped->IsPlaying() && mover->GetEnable() && Near(blackoutImage->GetColor().w, 0.0f), "Disabled cutscene must not play");
+		Require(!skipped->IsPlaying() && mover->IsEnabled() && Near(blackoutImage->GetColor().w, 0.0f), "Disabled cutscene must not play");
 
 		// 演出中に死亡した場合は画面効果を消し、死亡時のカメラ演出のために視点側だけを戻す。
 		auto* interrupted = GameObject::Instantiate("InterruptedWakeUp")->AddComponent<WakeUpCutscene>();
 		interrupted->LoadComponent(references);
 		interrupted->StartRuntime();
-		Require(interrupted->IsPlaying() && !camera->GetEnable(), "Second cutscene must start");
+		Require(interrupted->IsPlaying() && !camera->IsEnabled(), "Second cutscene must start");
 		for (int i = 0; i < health->GetMaxHealth(); ++i)
 		{
 			health->TakeDamage();
 		}
 		interrupted->UpdateRuntime(FrameTime);
-		Require(!interrupted->IsPlaying() && camera->GetEnable() && !mover->GetEnable(), "Death must abort and leave movement stopped");
+		Require(!interrupted->IsPlaying() && camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Death must clear effects");
-		Require(hud->GetActive() && marker->GetEnable(), "Death must restore the HUD");
+		Require(hud->IsActive() && marker->IsEnabled(), "Death must restore the HUD");
 
 		// 演出の途中でシーンが破棄されても、保存されないぼかしが次のシーンへ残らない。
 		auto* destroyed = GameObject::Instantiate("DestroyedWakeUp")->AddComponent<WakeUpCutscene>();
 		destroyed->LoadComponent({{"CameraObject", cameraObject->GetUUID()}});
 		destroyed->StartRuntime();
 		Require(destroyed->IsPlaying() && ScreenEffectState::GetVisionBlurStrength() > 0.0f, "Third cutscene must blur the view");
-		manager.Shutdown();
+		manager.Uninit();
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f), "Destroying a playing cutscene must clear the blur");
 
 		std::cout << "PASS: blur rendering, pose curve, start pose, control stop/return, look sync, disabled skip, death abort, destroy cleanup\n";

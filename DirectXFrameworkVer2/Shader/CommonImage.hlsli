@@ -18,7 +18,7 @@ cbuffer ProjectionBuffer : register(b2)
 
 
 
-struct VS_IN
+struct VSInput
 {
     float4 pos : POSITION0;
     //float4 nrm : NORMAL0;
@@ -26,7 +26,7 @@ struct VS_IN
     float2 tex : TEXCOORD0;
 };
 
-struct PS_IN
+struct PSInput
 {
     float4 pos : SV_POSITION;
     float4 col : COLOR0;

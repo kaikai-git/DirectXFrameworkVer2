@@ -6,13 +6,13 @@ struct EnemyAIContext;
 
  enum class EnemyStateType
 {
-	PATROL,
-    CHASE,
-    IDLE,
-    INVESTIGATE,    //音の鳴った方向に進む　 警戒度　低
-    SEARCH,         //プレイヤーを見失った 
-    ALERT,
-	ATTACK,
+	Patrol,
+    Chase,
+    Idle,
+    Investigate,    //音の鳴った方向に進む　 警戒度　低
+    Search,         //プレイヤーを見失った 
+    Alert,
+	Attack,
 };
 
 /**
@@ -22,15 +22,15 @@ struct EnemyAIContext;
 class EnemyStateMachine
 {
 public:
-    //void Initialize(EnemyAIContext* context);
+    //void Init(EnemyAIContext* context);
     void Init(EnemyAIContext* newContext);
 
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
-    EnemyStateType GetCurrentState()const { return currentStateType; }
+    EnemyStateType GetCurrentState()const { return mCurrentStateType; }
 private:
-	EnemyStateType initState = EnemyStateType::PATROL;
-	EnemyStateType currentStateType = EnemyStateType::PATROL;
+	EnemyStateType mInitState = EnemyStateType::Patrol;
+	EnemyStateType mCurrentStateType = EnemyStateType::Patrol;
     
     void RegisterStates(EnemyAIContext* newContext);
 
@@ -39,8 +39,8 @@ private:
     std::unordered_map<
         EnemyStateType,
         std::unique_ptr<IEnemyState>
-    > states;
+    > mStates;
 
-    IEnemyState* currentState = nullptr;
+    IEnemyState* mCurrentState = nullptr;
 };
 

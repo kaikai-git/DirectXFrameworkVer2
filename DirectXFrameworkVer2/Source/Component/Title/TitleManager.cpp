@@ -8,6 +8,6 @@ TitleManager::TitleManager(GameObject* owner, const int& updateOrder)
 
 void TitleManager::StartRuntime()
 {
-	InputAction::ChangeActionMap(UI);
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::TITLE_A);
+	InputAction::ChangeActionMap(ActionMap::UI);
+	SoundManager::GetInstance().SwitchBGM(BGMLabel::TitleA);
 }

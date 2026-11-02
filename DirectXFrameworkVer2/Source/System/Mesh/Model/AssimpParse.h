@@ -8,11 +8,11 @@
 #include	"Texture.h"
 
 //モデルデータを解析するクラス
-class AssimpPerse
+class AssimpParse
 {
 public:
 	//メッシュ単位の頂点データ
-	struct VERTEX
+	struct Vertex
 	{
 		std::string meshName;	//メッシュ名
 		aiVector3D  pos;		//位置
@@ -24,7 +24,7 @@ public:
 	};
 	//Meshをポリゴンごとに分割したデータ
 
-	struct SUBSET
+	struct Subset
 	{
 		std::string meshName;	//メッシュ名
 		int	materialIndex;		//マテリアルインデックス
@@ -35,7 +35,7 @@ public:
 		std::string mtrlName;		//マテリアル名
 	};
 
-	struct MATERIAL
+	struct MaterialData
 	{
 		std::string mtrlName;	//マテリアル名
 		aiColor4D	ambient;	//アンビエント
@@ -49,18 +49,18 @@ public:
 	static const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures();
 	static void GetMaterialData(const aiScene* pScene, std::string textureDirectory);
 	static void GetModelData(std::string fileName, std::string texureDirectory);
-	static std::vector<SUBSET>GetSubsets();
-	static std::vector<std::vector<VERTEX>> GetVertices();
+	static std::vector<Subset>GetSubsets();
+	static std::vector<std::vector<Vertex>> GetVertices();
 	static std::vector<std::vector<unsigned int>> GetIndices();
-	static 	std::vector<MATERIAL> GetMaterials();
+	static 	std::vector<MaterialData> GetMaterials();
 
 private:
 	
-	static std::vector <std::vector<VERTEX>>mVertices;				//頂点データ(メッシュ単位)
-	static std::vector <std::vector<unsigned int>>mIndices;			//インデックスデータ
-	static std::vector<SUBSET>	mSubsets;								//サブセット情報
-	static std::vector<MATERIAL> mMaterials;							//マテリアル情報
-	static std::vector<std::shared_ptr<Texture::TextureType>>mTextures;	//テクスチャ群
+	static std::vector <std::vector<Vertex>>sVertices;				//頂点データ(メッシュ単位)
+	static std::vector <std::vector<unsigned int>>sIndices;			//インデックスデータ
+	static std::vector<Subset>	sSubsets;								//サブセット情報
+	static std::vector<MaterialData> sMaterials;							//マテリアル情報
+	static std::vector<std::shared_ptr<Texture::TextureType>>sTextures;	//テクスチャ群
 
 
 

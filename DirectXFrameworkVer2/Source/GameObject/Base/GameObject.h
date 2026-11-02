@@ -20,21 +20,21 @@ class ShadowRenderer;
 class GameObject
 {
 private:
-    std::string uuid;   //一意なID
-    bool isRuntimeStarted = false; //StartRuntimeが実施されたか
-    bool isEditorStarted = false; //Edit用のStartEditorが実施されたか
-    bool isDead = false;    //削除フラグ
+    std::string mUUID;   //一意なID
+    bool mIsRuntimeStarted = false; //StartRuntimeが実施されたか
+    bool mIsEditorStarted = false; //Edit用のStartEditorが実施されたか
+    bool mIsDead = false;    //削除フラグ
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
 
 	void ResolveParentWhileInactive();
 protected:
-    Layer layer = Layer::GAME_OBJECT;
-    Tag tag = Tag::DEFAULT;
+    Layer mLayer = Layer::GameObject;
+    Tag mTag = Tag::Default;
 
     bool mSelfActive = true;
-    std::string gameObjName = "DefaultName";
+    std::string mGameObjName = "DefaultName";
 public:
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
 	/**
@@ -49,12 +49,12 @@ public:
     }   
 
     Transform* GetTransform() const { return mTransform; }
-    bool IsRuntimeStarted() const { return isRuntimeStarted; }
+    bool IsRuntimeStarted() const { return mIsRuntimeStarted; }
     RectTransform* GetRectTransform() const { return mRectTransform; }
     
-    std::string GetUUID() const { return uuid; }
+    std::string GetUUID() const { return mUUID; }
 
-    std::vector<std::unique_ptr<Component>> components;
+    std::vector<std::unique_ptr<Component>> mComponents;
 
      /**
       * @brief Componentを更新順に追加し、開始済みのモードでは対応する開始処理を呼ぶ
@@ -104,11 +104,11 @@ public:
 
          T* compPtr = comp.get();
 
-         std::cout << "追加先オブジェクト" << gameObjName << std::endl;
+         std::cout << "追加先オブジェクト" << mGameObjName << std::endl;
 
          int myOrder = compPtr->GetUpdateOrder();
-         auto iter = components.begin();
-         for (; iter != components.end(); ++iter)
+         auto iter = mComponents.begin();
+         for (; iter != mComponents.end(); ++iter)
          {
              //自分より大きい更新順があれば処理抜ける
              if (myOrder < (*iter)->GetUpdateOrder())
@@ -117,7 +117,7 @@ public:
              }
          }
 
-         components.insert(iter, std::move(comp));
+         mComponents.insert(iter, std::move(comp));
          if constexpr (std::is_same_v<T, Transform>)
          {
              //構築が完了したTransformだけを、後続Componentが参照できるよう所有者へ公開する。
@@ -130,11 +130,11 @@ public:
          }
          
          // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
-         if (isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
+         if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
          {
              compPtr->StartRuntime();   // 他コンポーネントとの連携
          }
-         else if (isEditorStarted && SceneManager::GetInstance().IsEditMode())
+         else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
          {
              compPtr->StartEditor();
          }
@@ -149,7 +149,7 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (const auto& comp : components)
+        for (const auto& comp : mComponents)
         {
             if (T* t = dynamic_cast<T*>(comp.get()))
             {
@@ -174,20 +174,20 @@ public:
 
 
     //ゲームオブジェクト生成 GUI用
-    static GameObject* Instantiate(std::string _gameObjName, GameObjectSpace space = GameObjectSpace::World)
+    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World)
     {
         auto gameObj = std::make_unique<GameObject>(space);
         GameObject* ptr = gameObj.get();
-        if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
+        if(gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
         //シーンの待機リストに追加
         SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
         return  ptr;
     }
 
-    bool GetActive()const;
-    void SetActive(bool _isActive) { mSelfActive = _isActive; }
-    std::string GetName()const { return gameObjName; }
+    bool IsActive()const;
+    void SetActive(bool isActive) { mSelfActive = isActive; }
+    std::string GetName()const { return mGameObjName; }
 
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
@@ -227,19 +227,19 @@ public:
     void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();
-    bool GetIsDestroy()const { return isDead; }
-    bool GetIsStarted()const { return isRuntimeStarted; }
+    bool IsDestroyed()const { return mIsDead; }
+    bool IsStarted()const { return mIsRuntimeStarted; }
 
     std::vector<GameObject*> GetChildren() const;
 
     //ImGUIデバッグ用
     void DebugGameObject();
     //レイヤー
-    Layer GetLayer()const { return layer; }
+    Layer GetLayer()const { return mLayer; }
     void SetLayer(Layer layer);
 
     //タグ
-    Tag GetTag()const { return tag; }
+    Tag GetTag()const { return mTag; }
 
     //セーブとロード
     nlohmann::json SaveGameObject();

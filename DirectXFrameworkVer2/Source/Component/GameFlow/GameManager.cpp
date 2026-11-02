@@ -7,5 +7,5 @@ GameManager::GameManager(GameObject* owner, const int& updateOrder)
 
 void GameManager::StartRuntime()
 {
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT);
+	SoundManager::GetInstance().SwitchBGM(BGMLabel::Environment);
 }

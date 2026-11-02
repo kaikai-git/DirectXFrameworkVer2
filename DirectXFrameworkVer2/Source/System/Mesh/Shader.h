@@ -7,9 +7,9 @@ class Renderer;
 using Microsoft::WRL::ComPtr;
 enum class InputElementType
 {
-	SPRITE,
-	MODEL,
-	SHADOW
+	Sprite,
+	Model,
+	Shadow
 };
 
 class Shader
@@ -18,7 +18,7 @@ public:
 
 	// 失敗時は未初期化状態になり、呼び出し側は描画をスキップする。
 	[[nodiscard]] HRESULT Create(std::string vs, std::string ps, InputElementType inputElementType);
-	bool IsValid() const { return m_pVertexShader && m_pPixelShader && m_pVertexLayout; }
+	bool IsValid() const { return mVertexShader && mPixelShader && mVertexLayout; }
 
 	/**
 	 * @brief 描画用途に応じた頂点InputLayoutの定義を返す
@@ -31,9 +31,9 @@ public:
 	void SetGPU();
 
 private:
-	ComPtr<ID3D11VertexShader>m_pVertexShader;	//頂点シェーダー
-	ComPtr<ID3D11PixelShader> m_pPixelShader;	//ピクセルシェーダー
-	ComPtr<ID3D11InputLayout> m_pVertexLayout;	//頂点レイアウト
+	ComPtr<ID3D11VertexShader>mVertexShader;	//頂点シェーダー
+	ComPtr<ID3D11PixelShader> mPixelShader;	//ピクセルシェーダー
+	ComPtr<ID3D11InputLayout> mVertexLayout;	//頂点レイアウト
 
 };
 

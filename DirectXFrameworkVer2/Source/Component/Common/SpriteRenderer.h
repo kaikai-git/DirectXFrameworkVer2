@@ -21,7 +21,7 @@ private:
     std::shared_ptr<Texture> mTexture;
 
 
-    std::string currentSpriteKey;
+    std::string mCurrentSpriteKey;
 public:
     SpriteRenderer(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
     ~SpriteRenderer();

@@ -11,7 +11,7 @@
  * @brief 共通GPU状態とスポット・ポイントの影配列を作成する
  * @return 初期化結果
  */
-HRESULT ShadowRenderer::Initialize()
+HRESULT ShadowRenderer::Init()
 {
 	mIsInitialized = false;
 	mFrameEnabled = false;
@@ -111,7 +111,7 @@ void ShadowRenderer::BeginFrame(const ShadowFrameData& frame)
  */
 bool ShadowRenderer::BeginSpotPass(int slice, const ShadowPassData& pass)
 {
-	if (slice < 0 || slice >= MAX_SPOT_SHADOWS || !mIsInitialized) return false;
+	if (slice < 0 || slice >= MaxSpotShadows || !mIsInitialized) return false;
 	if (!BeginPass(mSpotMap.dsv[slice].Get(), mSpotMap.resolution, pass)) return false;
 	++mSpotCount;
 	return true;
@@ -126,9 +126,9 @@ bool ShadowRenderer::BeginSpotPass(int slice, const ShadowPassData& pass)
  */
 bool ShadowRenderer::BeginPointFacePass(int cube, int face, const ShadowPassData& pass)
 {
-	if (cube < 0 || cube >= MAX_POINT_SHADOWS || face < 0 || face >= POINT_SHADOW_FACES || !mIsInitialized) return false;
+	if (cube < 0 || cube >= MaxPointShadows || face < 0 || face >= PointShadowFaces || !mIsInitialized) return false;
 	// キューブごとに連続する六面を確保し、SRVのキューブ番号とDSVのスライスを対応させる。
-	if (!BeginPass(mPointMap.dsv[cube * POINT_SHADOW_FACES + face].Get(), mPointMap.resolution, pass)) return false;
+	if (!BeginPass(mPointMap.dsv[cube * PointShadowFaces + face].Get(), mPointMap.resolution, pass)) return false;
 	if (face == 0) ++mPointCount;
 	return true;
 }
@@ -216,7 +216,7 @@ bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolu
  */
 void ShadowRenderer::DrawMesh(
 	const DirectX::SimpleMath::Matrix& world,
-	const std::vector<SUBSET>& subsets)
+	const std::vector<Subset>& subsets)
 {
 	if (!mIsInitialized ||
 		!mPassActive ||
@@ -256,7 +256,7 @@ void ShadowRenderer::DrawMesh(
 	);
 
 	//GPUに描画命令
-	for (const SUBSET& subset : subsets)
+	for (const Subset& subset : subsets)
 	{
 		// 各サブセットのDrawIndexedを数え、カリング前後を同じ単位で比較する。
 		++mDrawCount;
@@ -312,8 +312,8 @@ void ShadowRenderer::DebugWindow()
 	}
 	ImGui::Checkbox("Enable Shadows", &mShadowEnabled);
 	ImGui::SliderFloat("Shadow Strength", &mShadowStrength, 0.0f, 1.0f);
-	ImGui::SliderInt("Spot Shadow Limit", &mSpotLimit, 0, MAX_SPOT_SHADOWS);
-	ImGui::SliderInt("Point Shadow Limit", &mPointLimit, 0, MAX_POINT_SHADOWS);
+	ImGui::SliderInt("Spot Shadow Limit", &mSpotLimit, 0, MaxSpotShadows);
+	ImGui::SliderInt("Point Shadow Limit", &mPointLimit, 0, MaxPointShadows);
 	const std::uint32_t resolutions[] = {256, 512, 1024, 2048};
 	const char* labels[] = {"256 x 256", "512 x 512", "1024 x 1024", "2048 x 2048"};
 	for (int kind = 0; kind < 2; ++kind)
@@ -330,8 +330,8 @@ void ShadowRenderer::DebugWindow()
 	ImGui::Text("Shadow passes: %u", mPassCount);
 	ImGui::Text("Draws before / after culling: %u / %u", mDrawCount + mCulledDrawCount, mDrawCount);
 	// R32の全スライス分をMiBへ換算し、解像度によるメモリ増加を確認できるようにする。
-	const double memoryMiB = (static_cast<double>(mSpotMap.resolution) * mSpotMap.resolution * MAX_SPOT_SHADOWS +
-		static_cast<double>(mPointMap.resolution) * mPointMap.resolution * MAX_POINT_SHADOWS * POINT_SHADOW_FACES) * 4.0 / (1024.0 * 1024.0);
+	const double memoryMiB = (static_cast<double>(mSpotMap.resolution) * mSpotMap.resolution * MaxSpotShadows +
+		static_cast<double>(mPointMap.resolution) * mPointMap.resolution * MaxPointShadows * PointShadowFaces) * 4.0 / (1024.0 * 1024.0);
 	ImGui::Text("Shadow textures: %.1f MiB", memoryMiB);
 	if (mResolutionFailed) ImGui::TextWrapped("Resolution allocation failed; previous resolution retained.");
 	ImGui::End();
@@ -344,7 +344,7 @@ void ShadowRenderer::DebugWindow()
 HRESULT ShadowRenderer::CreatePipelineResources()
 {
 	// Shadow用の頂点入力はShader側で一元管理
-	std::vector<D3D11_INPUT_ELEMENT_DESC> inputLayout = Shader::GetLayoutDescription(InputElementType::SHADOW);
+	std::vector<D3D11_INPUT_ELEMENT_DESC> inputLayout = Shader::GetLayoutDescription(InputElementType::Shadow);
 
 	HRESULT hr = Renderer::CreateVertexShader(
 		mShadowVertexShader.GetAddressOf(),
@@ -470,7 +470,7 @@ HRESULT ShadowRenderer::CreateShadowMapResources(std::uint32_t resolution, bool 
 	D3D11_TEXTURE2D_DESC textureDesc{};
 	textureDesc.Width = textureDesc.Height = resolution;
 	textureDesc.MipLevels = 1;
-	textureDesc.ArraySize = point ? MAX_POINT_SHADOWS * POINT_SHADOW_FACES : MAX_SPOT_SHADOWS;
+	textureDesc.ArraySize = point ? MaxPointShadows * PointShadowFaces : MaxSpotShadows;
 	// 同じ深度をDSVではD32、SRVではR32として共有するため、本体はTypelessにする。
 	textureDesc.Format = DXGI_FORMAT_R32_TYPELESS;
 	textureDesc.SampleDesc.Count = 1;
@@ -499,13 +499,13 @@ HRESULT ShadowRenderer::CreateShadowMapResources(std::uint32_t resolution, bool 
 	{
 		srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURECUBEARRAY;
 		srvDesc.TextureCubeArray.MipLevels = 1;
-		srvDesc.TextureCubeArray.NumCubes = MAX_POINT_SHADOWS;
+		srvDesc.TextureCubeArray.NumCubes = MaxPointShadows;
 	}
 	else
 	{
 		srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2DARRAY;
 		srvDesc.Texture2DArray.MipLevels = 1;
-		srvDesc.Texture2DArray.ArraySize = MAX_SPOT_SHADOWS;
+		srvDesc.Texture2DArray.ArraySize = MaxSpotShadows;
 	}
 	hr = Renderer::GetDevice()->CreateShaderResourceView(resources.texture.Get(), &srvDesc, resources.srv.GetAddressOf());
 	if (FAILED(hr)) return hr;

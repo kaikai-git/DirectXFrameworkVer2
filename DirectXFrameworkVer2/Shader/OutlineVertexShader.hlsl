@@ -1,7 +1,7 @@
 #include "CommonModel.hlsli"
 #include "Outline.hlsli"
 
-float4 main(VS_IN input) : SV_POSITION
+float4 main(VSInput input) : SV_POSITION
 {
     // モデル空間で頂点を押し出し、既存のワールド・ビュー・射影行列はそのまま使用する。
     float normalLength = length(input.nrm);

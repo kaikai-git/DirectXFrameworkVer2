@@ -72,7 +72,7 @@ private:
 	 */
 	void UpdateButtonSelection();
 
-	void RequestSceneTransition(SCENE_NAME sceneName);
+	void RequestSceneTransition(SceneName sceneName);
 
 	/**
 	 * @brief 選択されたシーンへの遷移を始め、入力による二重遷移を防ぐ

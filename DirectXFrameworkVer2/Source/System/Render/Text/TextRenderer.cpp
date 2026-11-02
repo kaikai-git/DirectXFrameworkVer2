@@ -237,7 +237,7 @@ void TextRenderer::UnregisterAssetFonts()
     mRegisteredFontFiles.clear();
 }
 
-HRESULT TextRenderer::Initialize(ID3D11Device* device)
+HRESULT TextRenderer::Init(ID3D11Device* device)
 {
     // 接続先がない場合は、Direct2DのDeviceを作成できない。
     if (!device)
@@ -529,7 +529,7 @@ bool TextRenderer::IsFontFamilyAvailable(const std::wstring& fontFamily) const
     return SUCCEEDED(hr) && familyExists != FALSE;
 }
 
-void TextRenderer::Shutdown()
+void TextRenderer::Uninit()
 {
     if (mD2DContext)
     {

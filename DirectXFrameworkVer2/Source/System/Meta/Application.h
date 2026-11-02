@@ -7,11 +7,11 @@ class Application
 {
 
 private:
-	WindowManager windowManager;
-	WindowManager windowManager2;
-	WindowManager windowManager3;
+	WindowManager mWindowManager;
+	WindowManager mWindowManager2;
+	WindowManager mWindowManager3;
 
-	std::vector<WindowManager*>windowManagers;
+	std::vector<WindowManager*>mWindowManagers;
 public:
 	Application();
 	~Application();

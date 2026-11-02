@@ -1,4 +1,4 @@
-﻿#include "AssimpPerse.h"
+﻿#include "AssimpParse.h"
 #include "Asset/AssetRegistry.h"
 #include <filesystem>
 #include <iostream>
@@ -6,16 +6,16 @@
 #include <system_error>
 #pragma comment (lib,"assimp-vc143-mtd.lib")	//ライブラリをリンク
 
-std::vector<std::vector<AssimpPerse::VERTEX>> AssimpPerse::mVertices;
-std::vector<std::vector<unsigned int>> AssimpPerse::mIndices;
-std::vector<AssimpPerse::SUBSET> AssimpPerse::mSubsets;
-std::vector<AssimpPerse::MATERIAL> AssimpPerse::mMaterials;
-std::vector<std::shared_ptr<Texture::TextureType>> AssimpPerse::mTextures;
+std::vector<std::vector<AssimpParse::Vertex>> AssimpParse::sVertices;
+std::vector<std::vector<unsigned int>> AssimpParse::sIndices;
+std::vector<AssimpParse::Subset> AssimpParse::sSubsets;
+std::vector<AssimpParse::MaterialData> AssimpParse::sMaterials;
+std::vector<std::shared_ptr<Texture::TextureType>> AssimpParse::sTextures;
 
 // ディフューズTxtureコンテナを返す
-const std::vector<std::shared_ptr<Texture::TextureType>>& AssimpPerse::GetTextures()
+const std::vector<std::shared_ptr<Texture::TextureType>>& AssimpParse::GetTextures()
 {
-	return mTextures;
+	return sTextures;
 }
 
 /**
@@ -23,10 +23,10 @@ const std::vector<std::shared_ptr<Texture::TextureType>>& AssimpPerse::GetTextur
  * @param pScene 読み込み済みモデルのシーン情報
  * @param textureDirectory 外部テクスチャの検索を始めるディレクトリ
  */
-void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDirectory)
+void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDirectory)
 {
 	//マテリアル数分テクスチャ格納エリアを用意する
-	mTextures.resize(pScene->mNumMaterials);
+	sTextures.resize(pScene->mNumMaterials);
 
 	//マテリアル数分ループ
 	for (unsigned int m = 0; m < pScene->mNumMaterials; m++)
@@ -99,8 +99,8 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 
 			if (texture->Load(AssetRegistry::GetInstance().GetSpritePath("error")))//エラー用の画像をロード
 			{
-				if (!mTextures[m])mTextures[m] = std::make_unique<Texture::TextureType>();
-				mTextures[m]->diffuse = std::move(texture);
+				if (!sTextures[m])sTextures[m] = std::make_unique<Texture::TextureType>();
+				sTextures[m]->diffuse = std::move(texture);
 
 				texPaths.push_back("error.png");		//エラー画像を追加
 			}
@@ -209,10 +209,10 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 					//最終的に成功していれば格納
 					if (sts)
 					{
-						if (!mTextures[m])mTextures[m] = std::make_unique<Texture::TextureType>();
+						if (!sTextures[m])sTextures[m] = std::make_unique<Texture::TextureType>();
 
 						//ディフューズを更新
-						mTextures[m]->diffuse = std::move(texture);
+						sTextures[m]->diffuse = std::move(texture);
 					}
 
 				}
@@ -222,7 +222,7 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 		}
 
 		// マテリアル情報を保存
-		AssimpPerse::MATERIAL mtrl{};
+		AssimpParse::MaterialData mtrl{};
 		mtrl.mtrlName = mtriName;
 		mtrl.ambient = ambient;
 		mtrl.diffuse = diffuse;
@@ -238,18 +238,18 @@ void AssimpPerse::GetMaterialData(const aiScene* pScene, std::string textureDire
 		{
 			mtrl.textureName = texPaths[0];
 		}
-		mMaterials.push_back(mtrl);
+		sMaterials.push_back(mtrl);
 	}
 }
 
-void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory)
+void AssimpParse::GetModelData(std::string fileName, std::string texureDirectory)
 {
 	//データを一度クリア
-	mVertices.clear();	//頂点データ
-	mIndices.clear();	//インデックスデータ
-	mSubsets.clear();	//サブセット情報
-	mMaterials.clear();	//マテリアル
-	mTextures.clear();	//ディフューズテクスチャ群
+	sVertices.clear();	//頂点データ
+	sIndices.clear();	//インデックスデータ
+	sSubsets.clear();	//サブセット情報
+	sMaterials.clear();	//マテリアル
+	sTextures.clear();	//ディフューズテクスチャ群
 
 
 	//シーン情報構築
@@ -274,7 +274,7 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 	GetMaterialData(pScene, texureDirectory);
 
 	//メッシュ数分ループ（マテリアルごとにメッシュを分割するように指定）
-	mVertices.resize(pScene->mNumMeshes);
+	sVertices.resize(pScene->mNumMeshes);
 
 	for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
 	{
@@ -287,7 +287,7 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 		for (unsigned int vidx = 0; vidx < mesh->mNumVertices; vidx++)
 		{
 			//頂点データ
-			VERTEX v{};
+			Vertex v{};
 			v.meshName = meshName;	//メッシュ名セット
 
 			//座標
@@ -296,7 +296,7 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 			//この頂点が使用しているマテリアルのインデックス番号（メッシュ内の）を使用してマテリアル名をセット
 			v.materialIndex = mesh->mMaterialIndex;
 
-			v.mtrlName = mMaterials[mesh->mMaterialIndex].mtrlName;
+			v.mtrlName = sMaterials[mesh->mMaterialIndex].mtrlName;
 
 			//法線あり?
 			if (mesh->HasNormals())
@@ -329,13 +329,13 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 			}
 
 			//頂点データを追加
-			mVertices[m].push_back(v);
+			sVertices[m].push_back(v);
 		}
 	}
 
 	//メッシュ数分ルーㇷ゚
 	//インデックスデータ作成
-	mIndices.resize(pScene->mNumMeshes);
+	sIndices.resize(pScene->mNumMeshes);
 
 	for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
 	{
@@ -354,59 +354,59 @@ void AssimpPerse::GetModelData(std::string fileName, std::string texureDirectory
 			//インデックスデータを追加
 			for (unsigned int i = 0; i < face.mNumIndices; i++)
 			{
-				mIndices[m].push_back(face.mIndices[i]);
+				sIndices[m].push_back(face.mIndices[i]);
 			}
 		}
 	}
 
 	//サブセット情報を生成
-	mSubsets.resize(pScene->mNumMeshes);
-	for (unsigned int m = 0; m < mSubsets.size(); m++)
+	sSubsets.resize(pScene->mNumMeshes);
+	for (unsigned int m = 0; m < sSubsets.size(); m++)
 	{
-		mSubsets[m].indexNum	= (unsigned int)mIndices[m].size();
-		mSubsets[m].vertexNum	= (unsigned int)mVertices[m].size();
-		mSubsets[m].vertexBase	= 0;
-		mSubsets[m].indexBase	= 0;
-		mSubsets[m].meshName = mVertices[m][0].meshName;
-		mSubsets[m].mtrlName = mVertices[m][0].mtrlName;
-		mSubsets[m].materialIndex = mVertices[m][0].materialIndex;
+		sSubsets[m].indexNum	= (unsigned int)sIndices[m].size();
+		sSubsets[m].vertexNum	= (unsigned int)sVertices[m].size();
+		sSubsets[m].vertexBase	= 0;
+		sSubsets[m].indexBase	= 0;
+		sSubsets[m].meshName = sVertices[m][0].meshName;
+		sSubsets[m].mtrlName = sVertices[m][0].mtrlName;
+		sSubsets[m].materialIndex = sVertices[m][0].materialIndex;
 	}
 
 	//サブセット情報を相対的なものにする
 	int currentVertexOffset = 0;
 	int currentIndexOffset = 0;
 
-	for (int m = 0; m < mSubsets.size(); m++)
+	for (int m = 0; m < sSubsets.size(); m++)
 	{
-		mSubsets[m].vertexBase = currentVertexOffset;
-		mSubsets[m].indexBase = currentIndexOffset;
+		sSubsets[m].vertexBase = currentVertexOffset;
+		sSubsets[m].indexBase = currentIndexOffset;
 
 		//次のメッシュのために、自分の個数を足す。
-		currentVertexOffset += mSubsets[m].vertexNum;
-		currentIndexOffset += mSubsets[m].indexNum;
+		currentVertexOffset += sSubsets[m].vertexNum;
+		currentIndexOffset += sSubsets[m].indexNum;
 	}
 	
 }
 
 //サブセット情報
-std::vector<AssimpPerse::SUBSET> AssimpPerse::GetSubsets()
+std::vector<AssimpParse::Subset> AssimpParse::GetSubsets()
 {
-	return mSubsets;
+	return sSubsets;
 }
 
-std::vector<std::vector<AssimpPerse::VERTEX>> AssimpPerse::GetVertices()
+std::vector<std::vector<AssimpParse::Vertex>> AssimpParse::GetVertices()
 {
-	return mVertices;
+	return sVertices;
 }
 
-std::vector<std::vector<unsigned int>> AssimpPerse::GetIndices()
+std::vector<std::vector<unsigned int>> AssimpParse::GetIndices()
 {
-	return mIndices;
+	return sIndices;
 }
 
-std::vector<AssimpPerse::MATERIAL> AssimpPerse::GetMaterials()
+std::vector<AssimpParse::MaterialData> AssimpParse::GetMaterials()
 {
-	return mMaterials;
+	return sMaterials;
 		
 		; // マテリアル
 }

@@ -28,9 +28,9 @@ class SoundDataBase
 public:
 	static SoundDataBase& GetInstance();
 
-	void Initialize(const std::filesystem::path& filePath = "assets/Sound/SoundDatabase.json");
+	void Init(const std::filesystem::path& filePath = "assets/Sound/SoundDatabase.json");
 
-	const SoundData& GetDefinition(SE_LABEL label) const;
+	const SoundData& GetDefinition(SELabel label) const;
 	void DebugWindow();
 	bool Save() const;
 	bool Load();
@@ -38,8 +38,8 @@ public:
 private:
 	SoundDataBase();
 
-	void DrawDefinitionGUI(SE_LABEL label, SoundData& definition);
+	void DrawDefinitionGUI(SELabel label, SoundData& definition);
 
-	std::array<SoundData, static_cast<size_t>(SE_LABEL::MAX)> mDefinitions;
+	std::array<SoundData, static_cast<size_t>(SELabel::Max)> mDefinitions;
 	std::filesystem::path mFilePath;
 };

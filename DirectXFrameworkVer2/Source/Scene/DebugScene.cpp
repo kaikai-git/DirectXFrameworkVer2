@@ -3,6 +3,6 @@
 
 DebugScene::DebugScene()
 {
-	InputAction::ChangeActionMap(PLAYER);
-	sceneJsonPath = "Json/DebugScene.json";
+	InputAction::ChangeActionMap(ActionMap::Player);
+	mSceneJsonPath = "Json/DebugScene.json";
 }

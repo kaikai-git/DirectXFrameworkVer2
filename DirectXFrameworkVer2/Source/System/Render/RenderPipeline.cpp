@@ -84,7 +84,7 @@ void RenderPipeline::ExecuteShadowPass(
 	// ポイントは全方向の遮蔽物が必要なので、各ライトの六面をそれぞれの視錐台で描画する。
 	for (int i = 0; i < shadowLight.pointCount; ++i)
 	{
-		for (int face = 0; face < POINT_SHADOW_FACES; ++face)
+		for (int face = 0; face < PointShadowFaces; ++face)
 		{
 			if (shadowRenderer->BeginPointFacePass(i, face, shadowLight.points[i].faces[face]))
 			{

@@ -37,7 +37,7 @@ LightComponent* LighterItem::FindFlameLight() const
 bool LighterItem::IsLit() const
 {
     const auto* light = FindFlameLight();
-    return light && light->GetEnable();
+    return light && light->IsEnabled();
 }
 
 ItemUseResult LighterItem::Use(const ItemUseContext&)
@@ -45,7 +45,7 @@ ItemUseResult LighterItem::Use(const ItemUseContext&)
     auto* flameLight = FindFlameLight();
     if (!flameLight) return ItemUseResult::Failed;
     // 親の表示状態とは独立させ、所持スロットを切り替えても点火状態が残るようにする。
-    const bool isOpen = flameLight->GetEnable();
+    const bool isOpen = flameLight->IsEnabled();
     // 閉じた蓋の中から炎が出ないよう、点火・消火と同時に蓋の見た目も切り替える。
     if (auto* meshRenderer = mOwner->GetComponent<MeshRenderer>())
     {
@@ -53,7 +53,7 @@ ItemUseResult LighterItem::Use(const ItemUseContext&)
         // モデルを設定していないプレハブでも、見た目を変えずに点火・消火だけは行えるようにする。
         if (!modelKey.empty()) meshRenderer->SetModel(modelKey, modelKey);
     }
-    SoundManager::GetInstance().PlaySE(isOpen ? SE_LABEL::LIGHTER_CLOSE : SE_LABEL::LIGHTER_OPEN);
-    flameLight->SetEnable(!isOpen);
+    SoundManager::GetInstance().PlaySE(isOpen ? SELabel::LighterClose : SELabel::LighterOpen);
+    flameLight->SetEnabled(!isOpen);
     return ItemUseResult::Succeeded;
 }

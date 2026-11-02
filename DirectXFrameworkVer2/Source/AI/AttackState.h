@@ -9,7 +9,7 @@ struct EnemyAIContext;
 class AttackState : public IEnemyState
 {
 private:
-	EnemyAIContext* context = nullptr;
+	EnemyAIContext* mContext = nullptr;
 	float mElapsedTime = 0.0f;
 	bool mHasAttacked = false;
 

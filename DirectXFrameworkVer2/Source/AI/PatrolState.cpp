@@ -6,7 +6,7 @@
 #include "NavigationSystem.h"
 #include "Transform.h"
 
-PatrolState::PatrolState(EnemyAIContext* context) : context(context)
+PatrolState::PatrolState(EnemyAIContext* context) : mContext(context)
 {
 
 }
@@ -15,52 +15,52 @@ void PatrolState::EnterState()
 {
 	mArriveWaitTimer = mArriveWaitTime;
 
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->enemyMover ||
-		!context->stateMachine)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->enemyMover ||
+		!mContext->stateMachine)
 	{
 		return;
 	}
 
 	if (!TrySetNewPatrolPoint())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 	}
-	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+	mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 }
 
 void PatrolState::UpdateState(float deltaTime)
 {
 
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->enemyMover ||
-		!context->stateMachine)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->enemyMover ||
+		!mContext->stateMachine)
 	{
 		return;
 	}
 
-	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
 	//疑念度が最大になり、プレイヤーを発見したらChase
 	if (blackboard->IsPlayerDetected())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::CHASE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 		return;
 	}
 
 
-	if (blackboard->canSeePlayer)
+	if (blackboard->mCanSeePlayer)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::ALERT);
+		mContext->stateMachine->ChangeState(EnemyStateType::Alert);
 		return;
 	}
 
 	//音を聞いたらInvestigate
-	if (blackboard->heardSound)
+	if (blackboard->mHeardSound)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
 
 		return;
 	}
@@ -68,17 +68,17 @@ void PatrolState::UpdateState(float deltaTime)
 
 
 	//経路が失われた場合は別の巡回地点を探す
-	if (!context->enemyMover->HasPath() && !context->enemyMover->HasArrived())
+	if (!mContext->enemyMover->HasPath() && !mContext->enemyMover->HasArrived())
 	{
 		if (!TrySetNewPatrolPoint())
 		{
-			context->stateMachine->ChangeState(EnemyStateType::IDLE);
+			mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 		}
 		return;
 	}
 
 	//現在の巡回地点へNavMesh移動
-	if (!context->enemyMover->HasArrived())
+	if (!mContext->enemyMover->HasArrived())
 	{
 		return;
 	}
@@ -94,16 +94,16 @@ void PatrolState::UpdateState(float deltaTime)
 
 	if (!TrySetNewPatrolPoint())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 	}
 
 }
 
 void PatrolState::ExitState()
 {
-	if (context && context->enemyMover)
+	if (mContext && mContext->enemyMover)
 	{
-		context->enemyMover->Stop();
+		mContext->enemyMover->Stop();
 	}
 }
 
@@ -113,12 +113,12 @@ void PatrolState::ExitState()
  */
 bool PatrolState::TrySetNewPatrolPoint()
 {
-	if (!context || !context->enemyMover)
+	if (!mContext || !mContext->enemyMover)
 	{
 		return false;
 	}
 
-	GameObject* enemy = context->enemyMover->GetOwner();
+	GameObject* enemy = mContext->enemyMover->GetOwner();
 	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
 	if (!transform)
 	{
@@ -145,7 +145,7 @@ bool PatrolState::TrySetNewPatrolPoint()
 			continue;
 		}
 
-		if (!context->enemyMover->SetDestination(newPatrolPoint))
+		if (!mContext->enemyMover->SetDestination(newPatrolPoint))
 		{
 			continue;
 		}

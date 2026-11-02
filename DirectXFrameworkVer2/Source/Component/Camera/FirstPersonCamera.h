@@ -16,7 +16,7 @@ public:
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	void DebugComponent() override;
-	float GetLookSpeed()const { return lookSpeed; }
+	float GetLookSpeed()const { return mLookSpeed; }
 	void RequestDeathCamera();
 	/**
 	 * @brief 現在のカメラとプレイヤーの回転から、視点操作の基準になる上下・左右角を取り直す
@@ -26,14 +26,14 @@ public:
 	 */
 	void SyncLookAnglesFromTransform();
 private:
-	Transform* playerTransform = nullptr;
-	float yaw = 0.0f;
-	float pitch = 0.0f;
-	float lookSpeed = 120.0f;
-	float mouseLookSensitivity = 0.15f;	//マウスが1ピクセル動いたときの回転角度
-	float minPitch = -89.0f;
-	float maxPitch = 89.0f;
-	bool invertY = false;
+	Transform* mPlayerTransform = nullptr;
+	float mYaw = 0.0f;
+	float mPitch = 0.0f;
+	float mLookSpeed = 120.0f;
+	float mMouseLookSensitivity = 0.15f;	//マウスが1ピクセル動いたときの回転角度
+	float mMinPitch = -89.0f;
+	float mMaxPitch = 89.0f;
+	bool mInvertY = false;
 
 	//死亡時のカメラモーション設定
 	DirectX::SimpleMath::Vector3 mDeathStartPosition;	//死亡時のカメラ座標

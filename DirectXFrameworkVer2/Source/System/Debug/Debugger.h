@@ -31,10 +31,10 @@ public:
      * @param device 全ウィンドウで共有するDirectXデバイス
      * @param context 全ウィンドウで共有するDirectXコンテキスト
      */
-    void Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context);
-    void Shutdown();	//ImGuiのWin32・DirectX11バックエンドとContextを安全に終了する
-    HWND GetHostWindow() const { return hostWindow; }
-    bool IsHostWindow(HWND hWnd) const { return hostWindow != nullptr && hostWindow == hWnd; }
+    void Init(HWND hWnd, ID3D11Device* device, ID3D11DeviceContext* context);
+    void Uninit();	//ImGuiのWin32・DirectX11バックエンドとContextを安全に終了する
+    HWND GetHostWindow() const { return mHostWindow; }
+    bool IsHostWindow(HWND hWnd) const { return mHostWindow != nullptr && mHostWindow == hWnd; }
 
     /**
      * @brief SceneView用のImGuiフレームを開始し、GameView設定とSceneViewカメラでデバッグ表示する
@@ -53,8 +53,8 @@ public:
      */
     void ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera);
     void ShowCurrentSceneName();
-	void ClearSelection() { selectedObject = nullptr; }
-	void ClearSelectionIfMatches(const GameObject* object) { if (selectedObject == object) selectedObject = nullptr; }
+	void ClearSelection() { mSelectedObject = nullptr; }
+	void ClearSelectionIfMatches(const GameObject* object) { if (mSelectedObject == object) mSelectedObject = nullptr; }
     void GenerateGameObject();
 
     void AddComponentOnGUI(GameObject* gameObject );
@@ -67,7 +67,7 @@ public:
     void RecordUpdateTime(float milliseconds);
     void RecordDrawTime(float milliseconds);
 
-    bool isDebug = true;
+    bool mIsDebug = true;
 
 
 private:
@@ -75,11 +75,11 @@ private:
     ~Debugger();
 
     // 初期化しているかどうかのフラグ
-    bool isInitialized;
-    HWND hostWindow = nullptr;
+    bool mIsInitialized;
+    HWND mHostWindow = nullptr;
 
-    GameObject* selectedObject = nullptr; // 選択中のオブジェクト
-    GameObject* focusRequestObject = nullptr; // このフレームにSceneViewのカメラを寄せる対象。処理後はすぐ空に戻す
+    GameObject* mSelectedObject = nullptr; // 選択中のオブジェクト
+    GameObject* mFocusRequestObject = nullptr; // このフレームにSceneViewのカメラを寄せる対象。処理後はすぐ空に戻す
 
     /**
      * @brief 対象とその子孫の見た目が画面に収まる位置へ、SceneViewのカメラを移動する
@@ -89,7 +89,7 @@ private:
     void FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera);
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector(CameraComponent* sceneCamera);
-    PrefabEditorPanel prefabEditorPanel;
+    PrefabEditorPanel mPrefabEditorPanel;
     void ShowPerformanceWindow();
     /**
      * @brief Scene/Gameの列で、ビューごとのデバッグ表示とカテゴリ別の表示を切り替える
@@ -98,15 +98,15 @@ private:
     void DrawObjectTree(GameObject* obj); // 再帰関数
 
     static constexpr size_t PerformanceHistorySize = 180;
-    std::array<float, PerformanceHistorySize> frameTimeHistory{};
-    std::array<float, PerformanceHistorySize> updateTimeHistory{};
-    std::array<float, PerformanceHistorySize> drawTimeHistory{};
-    size_t performanceHistoryOffset = 0;    //パフォーマンス履歴をリングバッファとして管理するための変数
-    size_t performanceHistoryCount = 0;     //履歴が保存されている件数
-    float latestFrameTimeMs = 0.0f;         //直近１フレームにかかった時間を保存する変数
-    float latestUpdateTimeMs = 0.0f;        //更新1フレームにかかった時間
-    float latestDrawTimeMs = 0.0f;          //描画1フレームにかかった時間
-    bool hasFrameTimestamp = false;
-    std::chrono::steady_clock::time_point lastFrameTimestamp;
+    std::array<float, PerformanceHistorySize> mFrameTimeHistory{};
+    std::array<float, PerformanceHistorySize> mUpdateTimeHistory{};
+    std::array<float, PerformanceHistorySize> mDrawTimeHistory{};
+    size_t mPerformanceHistoryOffset = 0;    //パフォーマンス履歴をリングバッファとして管理するための変数
+    size_t mPerformanceHistoryCount = 0;     //履歴が保存されている件数
+    float mLatestFrameTimeMs = 0.0f;         //直近１フレームにかかった時間を保存する変数
+    float mLatestUpdateTimeMs = 0.0f;        //更新1フレームにかかった時間
+    float mLatestDrawTimeMs = 0.0f;          //描画1フレームにかかった時間
+    bool mHasFrameTimestamp = false;
+    std::chrono::steady_clock::time_point mLastFrameTimestamp;
 };
 

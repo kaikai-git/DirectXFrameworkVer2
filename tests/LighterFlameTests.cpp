@@ -38,8 +38,8 @@ namespace
 		DECLARE_COMPONENT(TransparentProbe)
 	public:
 		explicit TransparentProbe(GameObject* owner) : Component(owner) {}
-		int draws = 0;
-		void DrawTransparent(Renderer*) override { ++draws; }
+		int mDraws = 0;
+		void DrawTransparent(Renderer*) override { ++mDraws; }
 	};
 
 	struct Fixture
@@ -63,7 +63,7 @@ namespace
 		auto* lightObject = GameObject::Instantiate("LighterFire");
 		lightObject->GetTransform()->SetParent(f.root->GetTransform(), false);
 		f.light = lightObject->AddComponent<LightComponent>();
-		f.light->SetEnable(false);
+		f.light->SetEnabled(false);
 		f.light->SetIntensity(5.2f);
 		return f;
 	}
@@ -176,17 +176,17 @@ namespace
 		f.light->SetIntensity(-1); Require(Near(f.light->GetIntensity(), 0), "Intensity minimum");
 		auto* probe = f.flameObject->AddComponent<TransparentProbe>();
 		f.flameObject->DrawTransparentComponents(nullptr);
-		Require(probe->draws == 1, "Transparent component dispatch");
+		Require(probe->mDraws == 1, "Transparent component dispatch");
 		f.root->SetActive(false);
 		f.flameObject->DrawTransparentComponents(nullptr);
-		Require(probe->draws == 1 && !f.flame->ShouldDraw(), "Stowed parent excludes flame");
-		f.root->SetActive(true); probe->SetEnable(false);
+		Require(probe->mDraws == 1 && !f.flame->ShouldDraw(), "Stowed parent excludes flame");
+		f.root->SetActive(true); probe->SetEnabled(false);
 		f.flameObject->DrawTransparentComponents(nullptr);
-		Require(probe->draws == 1, "Disabled component excluded");
+		Require(probe->mDraws == 1, "Disabled component excluded");
 		auto* ui = GameObject::Instantiate("UIProbe", GameObjectSpace::UI)->AddComponent<TransparentProbe>();
-		probe->SetEnable(true); scene->StartEditor();
+		probe->SetEnabled(true); scene->StartEditor();
 		scene->DrawWorld(nullptr); scene->DrawTransparent(nullptr);
-		Require(probe->draws == 2 && ui->draws == 0, "Scene transparent excludes UI");
+		Require(probe->mDraws == 2 && ui->mDraws == 0, "Scene transparent excludes UI");
 		f.root->SetActive(false); other.root->SetActive(false);
 	}
 
@@ -203,7 +203,7 @@ namespace
 			0, 0, 256, 256, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Require(window != nullptr, "Hidden window");
 		Renderer renderer;
-		Require(SUCCEEDED(renderer.InitWIndow(256, 256, window)), "Window renderer initialization");
+		Require(SUCCEEDED(renderer.InitWindow(256, 256, window)), "Window renderer initialization");
 		auto* device = Renderer::GetDevice();
 		auto* context = Renderer::GetDeviceContext();
 		D3D11_TEXTURE2D_DESC desc{};
@@ -223,7 +223,7 @@ namespace
 		Require(SUCCEEDED(device->CreateDepthStencilView(depth.Get(), nullptr, &depthView)), "Depth view");
 		auto f = MakeFixture();
 		f.flameObject->GetTransform()->SetLocalScale(2, 2, 1);
-		f.light->SetEnable(true); scene->StartEditor(); f.flame->UpdateEditor(0);
+		f.light->SetEnabled(true); scene->StartEditor(); f.flame->UpdateEditor(0);
 		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(0, 0, -3), Vector3::Zero, Vector3::UnitY);
 		Matrix projection = DirectX::XMMatrixOrthographicLH(4, 4, 0.1f, 10);
 		/** @brief 描画先を読み戻して赤成分の合計を返す。描画なしは厳密にゼロとなる */
@@ -244,7 +244,7 @@ namespace
 				SpriteQuadRenderer::Draw(&renderer, nullptr, wall);
 				renderer.BeginTransparentPass();
 			}
-			Renderer::SetBlendState(BS_ALPHABLEND);
+			Renderer::SetBlendState(BlendState::AlphaBlend);
 			ComPtr<ID3D11BlendState> before, after;
 			context->OMGetBlendState(before.GetAddressOf(), nullptr, nullptr);
 			f.flame->DrawTransparent(&renderer);
@@ -275,8 +275,8 @@ namespace
 		};
 		Require(render(false) > 1000, "Lit flame produces pixels");
 		Require(render(true) == 0, "Opaque wall hides flame");
-		f.light->SetEnable(false); Require(render(false) == 0, "Extinguished flame has no pixels");
-		f.light->SetEnable(true); f.root->SetActive(false);
+		f.light->SetEnabled(false); Require(render(false) == 0, "Extinguished flame has no pixels");
+		f.light->SetEnabled(true); f.root->SetActive(false);
 		Require(render(false) == 0, "Stowed flame has no pixels");
 		context->OMSetRenderTargets(0, nullptr, nullptr);
 		renderer.UninitWindow(); DestroyWindow(window);
@@ -298,7 +298,7 @@ namespace
 		for (auto* candidate : root->GetChildren()) if (candidate->GetName() == "LighterFlame") child = candidate;
 		Require(child && child->GetParent() == root && static_cast<int>(child->GetLayer()) == 1, "Flame parent and layer");
 		auto* flame = child->GetComponent<Flame>();
-		Require(flame && flame->GetEnable(), "Flame component");
+		Require(flame && flame->IsEnabled(), "Flame component");
 		Require(Vector3::Distance(child->GetTransform()->GetLocalPosition(), Vector3(0.0075f, 0.0415f, 0)) < 0.00001f
 			&& Vector3::Distance(child->GetTransform()->GetLocalScale(), Vector3(0.018f, 0.032f, 1)) < 0.00001f, "Wick anchor and dimensions");
 		const auto properties = flame->SaveComponent();
@@ -341,7 +341,7 @@ namespace
 			CheckHierarchy(root, localId);
 			const auto* light = root->GetComponent<LighterItem>()->FindFlameLight();
 			Require(light && Near(light->GetIntensity(), 1.0f)
-				&& !light->GetEnable() && Near(light->GetLightData().range, 60.0f), "Scene-specific light kept and initially unlit");
+				&& !light->IsEnabled() && Near(light->GetLightData().range, 60.0f), "Scene-specific light kept and initially unlit");
 		}
 	}
 }
@@ -356,14 +356,14 @@ int main()
 		TestFrames(); TestWorld();
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
-		AssetRegistry::GetInstance().Initialize(projectDir / "assets");
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		const auto fixture = projectDir.parent_path() / "x64/LighterFlameTests/fixture";
 		std::filesystem::create_directories(fixture); std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(DEBUG_SCENE); manager.ApplyPendingChanges();
+		manager.RequestChangeScene(SceneName::DebugScene); manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		auto* scene = manager.GetCurrentScene(); Require(scene != nullptr, "Fixture scene");
 		TestRuntime(scene); TestRendering(scene); TestAssets(scene);
-		manager.Shutdown();
+		manager.Uninit();
 		std::cout << "PASS: frames/UV/loop, projected billboard/anchor, ignition, flicker/light, edit/pause, item/stow, transparent routing, strict shader, GPU visibility/occlusion/state, prefab and scene hierarchies\n";
 		return 0;
 	}

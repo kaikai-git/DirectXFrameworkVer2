@@ -42,7 +42,7 @@ GameClearManager::GameClearManager(GameObject* owner, const int& updateOrder)
 
 bool GameClearManager::CanRequestClear() const
 {
-	return SceneManager::GetInstance().IsSimulationRunning() && GetEnable() && mOwner->GetActive()
+	return SceneManager::GetInstance().IsSimulationRunning() && IsEnabled() && mOwner->IsActive()
 		&& mPhase == Phase::WaitingForContact && !mClearRequested;
 }
 
@@ -101,16 +101,16 @@ void GameClearManager::UpdateClearVisible()
 	// 暗転中に押された決定を持ち越さず、文字を見てから改めて押した入力で遷移する。
 	if (mWaitingForDecisionRelease)
 	{
-		if (!InputAction::Pressed(DECIDE) && !InputAction::Triggered(DECIDE))
+		if (!InputAction::Pressed(Action::Decide) && !InputAction::Triggered(Action::Decide))
 		{
 			mWaitingForDecisionRelease = false;
 		}
 		return;
 	}
-	if (!InputAction::Triggered(DECIDE)) return;
+	if (!InputAction::Triggered(Action::Decide)) return;
 
 	mPhase = Phase::TransitionRequested;
-	SceneManager::GetInstance().RequestChangeScene(TITLE);
+	SceneManager::GetInstance().RequestChangeScene(SceneName::Title);
 }
 
 UIText* GameClearManager::GetClearTitle() const
@@ -124,7 +124,7 @@ void GameClearManager::SetClearTitleVisible(bool visible)
 {
 	UIText* title = GetClearTitle();
 	if (!title) return;
-	title->SetEnable(visible);
+	title->SetEnabled(visible);
 }
 
 FadeBehaviour* GameClearManager::GetAvailableFade() const
@@ -132,7 +132,7 @@ FadeBehaviour* GameClearManager::GetAvailableFade() const
 	GameObject* fadeObject = mFadeObject.Get();
 	if (!fadeObject) return nullptr;
 	FadeBehaviour* fade = fadeObject->GetComponent<FadeBehaviour>();
-	if (!fade || !fadeObject->GetActive() || !fade->GetEnable()) return nullptr;
+	if (!fade || !fadeObject->IsActive() || !fade->IsEnabled()) return nullptr;
 	return fade;
 }
 
@@ -145,13 +145,13 @@ bool GameClearManager::IsTouchingClearCollider() const
 	GameObject* player = mPlayerObject.Get();
 	GameObject* goal = mClearColliderObject.Get();
 	if (!player || !goal || player == goal) return false;
-	if (!player->GetActive() || !goal->GetActive()) return false;
+	if (!player->IsActive() || !goal->IsActive()) return false;
 	if (const PlayerHealth* health = player->GetComponent<PlayerHealth>(); health && health->IsDead()) return false;
 
 	const CapsuleCollider* playerCollider = player->GetComponent<CapsuleCollider>();
 	const Collider* goalCollider = goal->GetComponent<Collider>();
 	if (!playerCollider || !goalCollider) return false;
-	if (!playerCollider->GetEnable() || !goalCollider->GetEnable()) return false;
+	if (!playerCollider->IsEnabled() || !goalCollider->IsEnabled()) return false;
 	if (!goal->GetTransform()) return false;
 
 	return IsCapsuleTouchingCollider(*playerCollider, *goalCollider);
@@ -188,7 +188,7 @@ void GameClearManager::BeginClear()
 
 	// フェードを受理した後にだけ操作を止め、表示先の不備でゲーム操作を失わないようにする。
 	mPhase = Phase::FadingOut;
-	InputAction::ChangeActionMap(UI);
+	InputAction::ChangeActionMap(ActionMap::UI);
 	StopPlayerMovement();
 	StopFirstPersonCameras();
 	DisableGameOverManagers();
@@ -199,7 +199,7 @@ bool GameClearManager::TryStartClearFade()
 	FadeBehaviour* fade = GetAvailableFade();
 	if (!fade) return false;
 	UIText* title = GetClearTitle();
-	if (!title || !title->GetOwner()->GetActive()) return false;
+	if (!title || !title->GetOwner()->IsActive()) return false;
 
 	GameObjectReference managerObject;
 	managerObject.Set(mOwner);
@@ -220,7 +220,7 @@ void GameClearManager::StopPlayerMovement()
 	if (!player) return;
 	PlayerMover* mover = player->GetComponent<PlayerMover>();
 	if (!mover) return;
-	mover->SetEnable(false);
+	mover->SetEnabled(false);
 }
 
 void GameClearManager::StopFirstPersonCameras()
@@ -231,7 +231,7 @@ void GameClearManager::StopFirstPersonCameras()
 	{
 		FirstPersonCamera* camera = child->GetComponent<FirstPersonCamera>();
 		if (!camera) continue;
-		camera->SetEnable(false);
+		camera->SetEnabled(false);
 	}
 }
 
@@ -244,7 +244,7 @@ void GameClearManager::DisableGameOverManagers()
 	{
 		GameOverManager* gameOver = object->GetComponent<GameOverManager>();
 		if (!gameOver) continue;
-		gameOver->SetEnable(false);
+		gameOver->SetEnabled(false);
 	}
 }
 

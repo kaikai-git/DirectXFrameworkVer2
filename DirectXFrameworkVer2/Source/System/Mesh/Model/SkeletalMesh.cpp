@@ -168,7 +168,7 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 	for (unsigned int materialIndex = 0; materialIndex < scene->mNumMaterials; ++materialIndex)
 	{
 		aiMaterial* source = scene->mMaterials[materialIndex];
-		MATERIAL material{};
+		MaterialData material{};
 		aiColor4D color;
 
 		material.ambient = Color(0, 0, 0, 1);
@@ -176,7 +176,7 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		material.specular = Color(0, 0, 0, 1);
 		material.emission = Color(0, 0, 0, 1);
 		material.shiness = 0.0f;
-		material.TextureEnable = FALSE;
+		material.textureEnable = FALSE;
 
 		if (aiGetMaterialColor(source, AI_MATKEY_COLOR_AMBIENT, &color) == AI_SUCCESS)
 			material.ambient = Color(color.r, color.g, color.b, color.a);
@@ -216,7 +216,7 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			{
 				mTextures[materialIndex] = std::make_shared<Texture::TextureType>();
 				mTextures[materialIndex]->diffuse = std::move(texture);
-				material.TextureEnable = TRUE;
+				material.textureEnable = TRUE;
 			}
 		}
 		mMaterials[materialIndex] = material;
@@ -319,13 +319,13 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			}
 		}
 
-		SUBSET subset{};
+		Subset subset{};
 		subset.vertexBase = vertexBase;
 		subset.vertexNum = mesh->mNumVertices;
 		subset.indexBase = indexBase;
 		subset.indexNum = mesh->mNumFaces * 3;
 		subset.materialIdx = mesh->mMaterialIndex;
-		subset.MtrlName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
+		subset.materialName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
 		mSubsets.push_back(subset);
 
 		vertexBase += mesh->mNumVertices;

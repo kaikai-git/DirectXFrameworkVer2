@@ -6,7 +6,7 @@
 #include "Transform.h"
 #include <cmath>
 
-SearchState::SearchState(EnemyAIContext* context) : context(context)
+SearchState::SearchState(EnemyAIContext* context) : mContext(context)
 {
 }
 
@@ -16,58 +16,58 @@ void SearchState::EnterState()
 	mLookElapsedTime = 0.0f;
 	mIsLookingAround = false;
 
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->enemyMover)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->enemyMover)
 	{
 		return;
 	}
 
 	//最後に見かけた場所に向かう
-	mSearchPosition = context->enemyAIBlackBoard->lastKnownPlayerPosition;
+	mSearchPosition = mContext->enemyAIBlackBoard->mLastKnownPlayerPosition;
 
-	context->enemyMover->SetDestination(mSearchPosition);
-	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+	mContext->enemyMover->SetDestination(mSearchPosition);
+	mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 
 }
 
 void SearchState::UpdateState(float deltaTime)
 {
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->enemyMover ||
-		!context->stateMachine)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->enemyMover ||
+		!mContext->stateMachine)
 	{
 		return;
 	}
 
-	EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
+	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
     // 疑念度が最大になり、プレイヤーを再発見
     if (blackboard->IsPlayerDetected())
     {
-        context->stateMachine->ChangeState(EnemyStateType::CHASE);
+        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
         return;
     }
 
     //// 捜索中に音を聞いた
-    if (blackboard->heardSound)
+    if (blackboard->mHeardSound)
     {
-        context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
+        mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
 
         return;
     }
 
 	// 経路探索失敗
-	if (!context->enemyMover->HasPath() && !context->enemyMover->HasArrived())
+	if (!mContext->enemyMover->HasPath() && !mContext->enemyMover->HasArrived())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::IDLE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 
 		return;
 	}
 
     // 最後に見た位置へ移動中
-    if (!context->enemyMover->HasArrived())
+    if (!mContext->enemyMover->HasArrived())
     {
         return;
     }
@@ -84,15 +84,15 @@ void SearchState::UpdateState(float deltaTime)
 	//首振り探索が終了したら状態遷移
 	if (mSearchTimer <= 0.0f)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::PATROL);
+		mContext->stateMachine->ChangeState(EnemyStateType::Patrol);
 	}
 }
 
 void SearchState::ExitState()
 {
-	if (context && context->enemyMover)
+	if (mContext && mContext->enemyMover)
 	{
-		context->enemyMover->Stop();
+		mContext->enemyMover->Stop();
 	}
 
 	mIsLookingAround = false;
@@ -104,7 +104,7 @@ void SearchState::BeginLookingAround()
 	mSearchTimer = mSearchDuration;
 	mLookElapsedTime = 0.0f;
 
-	GameObject* enemy = context->enemyMover->GetOwner();
+	GameObject* enemy = mContext->enemyMover->GetOwner();
 	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
 
 	if (!transform)
@@ -138,5 +138,5 @@ void SearchState::UpdateLookDirection(float deltaTime)
 
 	const DirectX::SimpleMath::Vector3 lookDirection = DirectX::SimpleMath::Vector3::TransformNormal(mBaseLookDirection, rotation);
 
-	context->enemyMover->LookAtDirection(lookDirection);
+	mContext->enemyMover->LookAtDirection(lookDirection);
 }

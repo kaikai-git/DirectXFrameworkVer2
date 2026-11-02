@@ -29,7 +29,7 @@ SceneCameraController::SceneCameraController(GameObject* owner, const int& updat
 
 void SceneCameraController::StartRuntime()
 {
-	InitializeView();
+	InitView();
 }
 
 /**
@@ -37,7 +37,7 @@ void SceneCameraController::StartRuntime()
  */
 void SceneCameraController::StartEditor()
 {
-	InitializeView();
+	InitView();
 }
 
 /**
@@ -52,7 +52,7 @@ void SceneCameraController::UpdateEditor(float deltaTime)
 /**
  * @brief 現在の回転から操作角度を復元し、EditからPlayへ移った後の入力で向きが飛ぶのを防ぐ
  */
-void SceneCameraController::InitializeView()
+void SceneCameraController::InitView()
 {
 	if (!mTransform) return;
 
@@ -78,7 +78,7 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
-    if (!DebugInput::GetEnabled() || !mAcceptInput)
+    if (!DebugInput::IsEnabled() || !mAcceptInput)
     {
         mIsRotating = false;
         return;
@@ -180,10 +180,10 @@ void SceneCameraController::FocusOn(const Vector3& center, float radius)
 
     // 縦の視野角の半分をθとすると、半径rの球がちょうど画面に収まる距離は r / sinθ になる。
     // 画面の端に接しないよう余白を足し、小さな物でもニアクリップで切れない距離は確保する。
-    constexpr float framingMargin = 1.2f;
-    constexpr float minimumDistance = CameraComponent::NearPlane * 3.0f;
+    constexpr float FramingMargin = 1.2f;
+    constexpr float MinimumDistance = CameraComponent::NearPlane * 3.0f;
     const float halfFieldOfView = DirectX::XMConvertToRadians(CameraComponent::FieldOfViewDegrees * 0.5f);
-    const float distance = (std::max)(radius / std::sin(halfFieldOfView) * framingMargin, minimumDistance);
+    const float distance = (std::max)(radius / std::sin(halfFieldOfView) * FramingMargin, MinimumDistance);
 
     mTransform->SetWorldPosition(center - forward * distance);
 }

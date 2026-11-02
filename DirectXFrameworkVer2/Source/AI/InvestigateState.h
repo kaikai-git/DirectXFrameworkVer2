@@ -15,7 +15,7 @@ public:
 
 private:
 
-	EnemyAIContext* context = nullptr;
+	EnemyAIContext* mContext = nullptr;
 	float mInvestigationDuration = 5.0f;
 	float mInvestigationTimer = 0.0f;
 

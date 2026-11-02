@@ -14,17 +14,17 @@ class WindowManager;
 class Scene
 {
 private:
-	bool isRequestSeparateLayer = true;	//レイヤー分け依頼フラグ
+	bool mIsRequestSeparateLayer = true;	//レイヤー分け依頼フラグ
 	//ゲームオブジェクト配列
-	std::vector<std::unique_ptr<GameObject>> sceneGameObjects;					//シーン内のゲームオブジェクト
-	std::vector<std::unique_ptr<GameObject>> pendingSceneGameObjects;			//次の更新またはPlay開始時にシーンへ追加するゲームオブジェクト
-	std::vector<std::unique_ptr<GameObject>> pendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
+	std::vector<std::unique_ptr<GameObject>> mSceneGameObjects;					//シーン内のゲームオブジェクト
+	std::vector<std::unique_ptr<GameObject>> mPendingSceneGameObjects;			//次の更新またはPlay開始時にシーンへ追加するゲームオブジェクト
+	std::vector<std::unique_ptr<GameObject>> mPendingDestroySceneGameObjects;	//シーン内の破壊待機のゲームオブジェクト予約生成の直前に破壊
 	void AddPendingObjToSceneObj();		//待機オブジェクトをシーンオブジェクトに追加
-	std::map<Layer, std::vector<GameObject*>>layerGameObjects;					//レイヤーごとのゲームオブジェクト
-	std::vector<CameraComponent*> camComps;										//シーン内のカメラコンポーネント
+	std::map<Layer, std::vector<GameObject*>>mLayerGameObjects;					//レイヤーごとのゲームオブジェクト
+	std::vector<CameraComponent*> mCamComps;										//シーン内のカメラコンポーネント
 
 protected:
-	std::string sceneJsonPath = "";		//シーンの保存先のパス
+	std::string mSceneJsonPath = "";		//シーンの保存先のパス
 
 public:
 	Scene();
@@ -81,7 +81,7 @@ public:
 	void DrawUI(Renderer* renderer);
 
 	void SeparateLayer();			//ゲームオブジェクトがどのレイヤーに所属しているか振り分ける
-	//void AddObject(std::unique_ptr<GameObject> obj) { sceneGameObjects.emplace_back(std::move(obj)); }
+	//void AddObject(std::unique_ptr<GameObject> obj) { mSceneGameObjects.emplace_back(std::move(obj)); }
 	std::vector<GameObject*>GetRawCurrentSceneGameObjects ()const;
 	void SaveSceneObj();
 	/**
@@ -89,7 +89,7 @@ public:
 	 * @return 復元可能なシーンデータ
 	 */
 	nlohmann::json SerializeScene();
-	/** @brief sceneJsonPathが指すシーンJSONファイルを読み込む */
+	/** @brief mSceneJsonPathが指すシーンJSONファイルを読み込む */
 	void LoadSceneFromFile();
 	/**
 	 * @brief ファイルまたはPlay開始前の保存状態から得たJSONでシーンを復元する
@@ -103,7 +103,7 @@ public:
 	 */
 	GameObject* LoadGameObjectFromJson(const nlohmann::json& objData);
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
-	void RequestSeparaterLayer() { isRequestSeparateLayer = true; }
-	std::vector<CameraComponent*> GetSceneCameraComponents() { return  camComps; }
+	void RequestSeparateLayer() { mIsRequestSeparateLayer = true; }
+	std::vector<CameraComponent*> GetSceneCameraComponents() { return  mCamComps; }
 };
 

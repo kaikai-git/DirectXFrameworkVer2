@@ -49,7 +49,7 @@ namespace
 	 * @param outDataSize 音声データのバイト数
 	 * @return デコードに成功した場合はS_OK、それ以外は失敗したHRESULT
 	 */
-	HRESULT DecodeMp3ToPcm(
+	HRESULT DecodeMP3ToPCM(
 		const std::string& filePath,
 		WAVEFORMATEXTENSIBLE& outFormat,
 		BYTE*& outData,
@@ -294,24 +294,24 @@ HRESULT XAudio2Backend::Init()
 	mMediaFoundationInitialized = true;
 
 	/**** Create XAudio2 ****/
-	hr = XAudio2Create(&m_pXAudio2, 0);		// 第二引数は､動作フラグ デバッグモードの指定(現在は未使用なので0にする)
+	hr = XAudio2Create(&mXAudio2, 0);		// 第二引数は､動作フラグ デバッグモードの指定(現在は未使用なので0にする)
 	//hr=XAudio2Create(&g_pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR);		// 第三引数は、windowsでは無視
 	if (FAILED(hr)) {
 		return hr;
 	}
 
 	/**** Create Mastering Voice ****/
-	hr = m_pXAudio2->CreateMasteringVoice(&m_pMasteringVoice);			// 今回はＰＣのデフォルト設定に任せている
+	hr = mXAudio2->CreateMasteringVoice(&mMasteringVoice);			// 今回はＰＣのデフォルト設定に任せている
 	/*, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, 0, NULL*/		// 本当６個の引数を持っている
 	if (FAILED(hr)) {
-		if (m_pXAudio2)	m_pXAudio2->Release();
-		m_pXAudio2 = nullptr;
+		if (mXAudio2)	mXAudio2->Release();
+		mXAudio2 = nullptr;
 		return hr;
 	}
 
 	///**** Create SubMixBGM Voice ****/
-	hr = m_pXAudio2->CreateSubmixVoice(
-		&m_BGMSubmix,
+	hr = mXAudio2->CreateSubmixVoice(
+		&mBGMSubmix,
 		2,          // ステレオ
 		44100       // サンプルレート（Waveと合わせる）
 	);
@@ -321,8 +321,8 @@ HRESULT XAudio2Backend::Init()
 	}
 
 	///**** Create SubMixSE Voice ****/
-	hr = m_pXAudio2->CreateSubmixVoice(
-		&m_SESubmix,
+	hr = mXAudio2->CreateSubmixVoice(
+		&mSESubmix,
 		2,          // ステレオ
 		44100       // サンプルレート（Waveと合わせる）
 	);	/*, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, 0, NULL*/		// 本当６個の引数を持っている
@@ -332,13 +332,13 @@ HRESULT XAudio2Backend::Init()
 
 	
 
-	/**** InitalizeBGM Sound ****/
-	for (int i = 0; i < (int)BGM_LABEL::MAX; i++)
+	/**** Initialize BGM Sound ****/
+	for (int i = 0; i < (int)BGMLabel::Max; i++)
 	{
-		memset(&m_bgmWfx[i], 0, sizeof(WAVEFORMATEXTENSIBLE));
-		memset(&m_bgmBuffer[i], 0, sizeof(XAUDIO2_BUFFER));
+		memset(&mBGMWfx[i], 0, sizeof(WAVEFORMATEXTENSIBLE));
+		memset(&mBGMBuffer[i], 0, sizeof(XAUDIO2_BUFFER));
 
-		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(m_bgmParam[i].assetKey);
+		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(mBGMParam[i].assetKey);
 
 		if (soundPath.empty())
 		{
@@ -352,7 +352,7 @@ HRESULT XAudio2Backend::Init()
 			});
 		if (extension == ".mp3")
 		{
-			hr = DecodeMp3ToPcm(soundPath, m_bgmWfx[i], m_bgmData[i], dwChunkSize);
+			hr = DecodeMP3ToPCM(soundPath, mBGMWfx[i], mBGMData[i], dwChunkSize);
 			if (FAILED(hr))
 			{
 				return hr;
@@ -381,11 +381,11 @@ HRESULT XAudio2Backend::Init()
 			}
 
 			FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &m_bgmWfx[i], dwChunkSize, dwChunkPosition);
+			ReadChunkData(hFile, &mBGMWfx[i], dwChunkSize, dwChunkPosition);
 
 			FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-			m_bgmData[i] = new BYTE[dwChunkSize];
-			ReadChunkData(hFile, m_bgmData[i], dwChunkSize, dwChunkPosition);
+			mBGMData[i] = new BYTE[dwChunkSize];
+			ReadChunkData(hFile, mBGMData[i], dwChunkSize, dwChunkPosition);
 			CloseHandle(hFile);
 		}
 		else
@@ -394,15 +394,15 @@ HRESULT XAudio2Backend::Init()
 		}
 
 		// WAVとMP3のデコード結果を同じSourceVoice入力へそろえる。
-		m_bgmBuffer[i].AudioBytes = dwChunkSize;
-		m_bgmBuffer[i].pAudioData = m_bgmData[i];
-		m_bgmBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
-		if (m_bgmParam[i].bLoop)
-			m_bgmBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
+		mBGMBuffer[i].AudioBytes = dwChunkSize;
+		mBGMBuffer[i].pAudioData = mBGMData[i];
+		mBGMBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
+		if (mBGMParam[i].loop)
+			mBGMBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
 		else
-			m_bgmBuffer[i].LoopCount = 0;
+			mBGMBuffer[i].LoopCount = 0;
 
-		hr = m_pXAudio2->CreateSourceVoice(&m_bgmVoice[i], &(m_bgmWfx[i].Format));
+		hr = mXAudio2->CreateSourceVoice(&mBGMVoice[i], &(mBGMWfx[i].Format));
 		if (FAILED(hr))
 		{
 			return hr;
@@ -410,12 +410,12 @@ HRESULT XAudio2Backend::Init()
 	}
 
 	/**** Initialize SE Sound ****/
-	for (int i = 0; i < (int)SE_LABEL::MAX; i++)
+	for (int i = 0; i < (int)SELabel::Max; i++)
 	{
-		ZeroMemory(&m_seWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
-		ZeroMemory(&m_seBuffer[i], sizeof(XAUDIO2_BUFFER));
+		ZeroMemory(&mSEWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
+		ZeroMemory(&mSEBuffer[i], sizeof(XAUDIO2_BUFFER));
 
-		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SE_LABEL>(i));
+		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SELabel>(i));
 		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(soundDefinition.assetKey);
 
 		if (soundPath.empty())
@@ -430,7 +430,7 @@ HRESULT XAudio2Backend::Init()
 			});
 		if (extension == ".mp3")
 		{
-			hr = DecodeMp3ToPcm(soundPath, m_seWfx[i], m_seData[i], dwChunkSize);
+			hr = DecodeMP3ToPCM(soundPath, mSEWfx[i], mSEData[i], dwChunkSize);
 			if (FAILED(hr))
 			{
 				return hr;
@@ -454,11 +454,11 @@ HRESULT XAudio2Backend::Init()
 			}
 
 			FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &m_seWfx[i], dwChunkSize, dwChunkPosition);
+			ReadChunkData(hFile, &mSEWfx[i], dwChunkSize, dwChunkPosition);
 
 			FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-			m_seData[i] = new BYTE[dwChunkSize];
-			ReadChunkData(hFile, m_seData[i], dwChunkSize, dwChunkPosition);
+			mSEData[i] = new BYTE[dwChunkSize];
+			ReadChunkData(hFile, mSEData[i], dwChunkSize, dwChunkPosition);
 			CloseHandle(hFile);
 		}
 		else
@@ -466,18 +466,18 @@ HRESULT XAudio2Backend::Init()
 			return MF_E_UNSUPPORTED_BYTESTREAM_TYPE;
 		}
 
-		m_seBuffer[i].AudioBytes = dwChunkSize;
-		m_seBuffer[i].pAudioData = m_seData[i];
-		m_seBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
+		mSEBuffer[i].AudioBytes = dwChunkSize;
+		mSEBuffer[i].pAudioData = mSEData[i];
+		mSEBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
 
 		if (soundDefinition.loop)
 		{
-			m_seBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
+			mSEBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
 
 		}
 		else
 		{
-			m_seBuffer[i].LoopCount = 0;
+			mSEBuffer[i].LoopCount = 0;
 
 		}
 	}
@@ -491,24 +491,24 @@ HRESULT XAudio2Backend::Init()
 void XAudio2Backend::Uninit(void)
 {
 	//BGM
-	for (int i = 0; i < (int)BGM_LABEL::MAX; i++)
+	for (int i = 0; i < (int)BGMLabel::Max; i++)
 	{
-		if (m_bgmVoice[i])
+		if (mBGMVoice[i])
 		{
-			m_bgmVoice[i]->Stop();
-			m_bgmVoice[i]->FlushSourceBuffers();
-			m_bgmVoice[i]->DestroyVoice();
-			m_bgmVoice[i] = nullptr;
+			mBGMVoice[i]->Stop();
+			mBGMVoice[i]->FlushSourceBuffers();
+			mBGMVoice[i]->DestroyVoice();
+			mBGMVoice[i] = nullptr;
 		}
 
-		delete[] m_bgmData[i];
-		m_bgmData[i] = nullptr;
+		delete[] mBGMData[i];
+		mBGMData[i] = nullptr;
 	}
 
 	//SE
-	for (int i = 0; i < (int)SE_LABEL::MAX; i++)
+	for (int i = 0; i < (int)SELabel::Max; i++)
 	{
-		for (const SEVoice& playback : m_seVoices[i])
+		for (const SEVoice& playback : mSEVoices[i])
 		{
 			IXAudio2SourceVoice* voice = playback.voice;
 			if (!voice)
@@ -520,31 +520,31 @@ void XAudio2Backend::Uninit(void)
 			voice->FlushSourceBuffers();
 			voice->DestroyVoice();
 		}
-		m_seVoices[i].clear();
+		mSEVoices[i].clear();
 
-		delete[] m_seData[i];
-		m_seData[i] = nullptr;
+		delete[] mSEData[i];
+		mSEData[i] = nullptr;
 	}
 
-	if (m_BGMSubmix)
+	if (mBGMSubmix)
 	{
-		m_BGMSubmix->DestroyVoice();
-		m_BGMSubmix = nullptr;
+		mBGMSubmix->DestroyVoice();
+		mBGMSubmix = nullptr;
 	}
-	if (m_SESubmix)
+	if (mSESubmix)
 	{
-		m_SESubmix->DestroyVoice();
-		m_SESubmix = nullptr;
+		mSESubmix->DestroyVoice();
+		mSESubmix = nullptr;
 	}
-	if (m_pMasteringVoice)
+	if (mMasteringVoice)
 	{
-		m_pMasteringVoice->DestroyVoice();
-		m_pMasteringVoice = nullptr;
+		mMasteringVoice->DestroyVoice();
+		mMasteringVoice = nullptr;
 	}
-	if (m_pXAudio2)
+	if (mXAudio2)
 	{
-		m_pXAudio2->Release();
-		m_pXAudio2 = nullptr;
+		mXAudio2->Release();
+		mXAudio2 = nullptr;
 	}
 
 	if (mMediaFoundationInitialized)
@@ -566,18 +566,18 @@ void XAudio2Backend::Uninit(void)
  */
 void XAudio2Backend::Update()
 {
-	for (int i = 0; i < static_cast<int>(SE_LABEL::MAX); ++i)
+	for (int i = 0; i < static_cast<int>(SELabel::Max); ++i)
 	{
-		CleanupFinishedSEVoices(static_cast<SE_LABEL>(i));
+		CleanupFinishedSEVoices(static_cast<SELabel>(i));
 	}
 }
 
 /** @brief Voiceを停止・再作成せず、全BGM・SEの再生位置を保持して出力を止める */
 void XAudio2Backend::PauseAll()
 {
-	if (!m_pXAudio2 || mEnginePaused) return;
+	if (!mXAudio2 || mEnginePaused) return;
 	// エンジン停止なら個別Voiceの停止状態も保持され、Resume時に停止済みの音を誤って再生しない。
-	m_pXAudio2->StopEngine();
+	mXAudio2->StopEngine();
 	mEnginePaused = true;
 }
 
@@ -587,9 +587,9 @@ void XAudio2Backend::PauseAll()
  */
 bool XAudio2Backend::ResumeAll()
 {
-	if (!m_pXAudio2 || !mEnginePaused) return true;
+	if (!mXAudio2 || !mEnginePaused) return true;
 	// 再開失敗時はPauseを維持し、無音のままゲーム時間だけが進むことを防ぐ。
-	if (FAILED(m_pXAudio2->StartEngine())) return false;
+	if (FAILED(mXAudio2->StartEngine())) return false;
 	mEnginePaused = false;
 	return true;
 }
@@ -598,13 +598,13 @@ bool XAudio2Backend::ResumeAll()
 void XAudio2Backend::StopAll()
 {
 	// 単なるStopではResume可能なバッファが残るため、セッション終了時はVoice自体を破棄する。
-	for (auto& voice : m_bgmVoice)
+	for (auto& voice : mBGMVoice)
 	{
 		if (!voice) continue;
 		voice->DestroyVoice();
 		voice = nullptr;
 	}
-	for (auto& voices : m_seVoices)
+	for (auto& voices : mSEVoices)
 	{
 		for (auto& playback : voices)
 		{
@@ -618,9 +618,9 @@ void XAudio2Backend::StopAll()
 //=============================================================================
 // 再生
 //=============================================================================
-void XAudio2Backend::PlayBGM(BGM_LABEL label)
+void XAudio2Backend::PlayBGM(BGMLabel label)
 {
-	IXAudio2SourceVoice*& pSV = m_bgmVoice[(int)label];
+	IXAudio2SourceVoice*& pSV = mBGMVoice[(int)label];
 
 	// 既存ボイスがあれば破棄
 	if (pSV)
@@ -634,16 +634,16 @@ void XAudio2Backend::PlayBGM(BGM_LABEL label)
 	// Submix 接続設定
 	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
 	sendDesc.Flags = 0;
-	sendDesc.pOutputVoice = m_BGMSubmix;
+	sendDesc.pOutputVoice = mBGMSubmix;
 
 	XAUDIO2_VOICE_SENDS sendList = {};
 	sendList.SendCount = 1;
 	sendList.pSends = &sendDesc;
 
 	// SourceVoice 作成（← ここが重要）
-	HRESULT hr = m_pXAudio2->CreateSourceVoice(
+	HRESULT hr = mXAudio2->CreateSourceVoice(
 		&pSV,
-		&(m_bgmWfx[(int)label].Format),
+		&(mBGMWfx[(int)label].Format),
 		0,
 		XAUDIO2_DEFAULT_FREQ_RATIO,
 		nullptr,
@@ -653,7 +653,7 @@ void XAudio2Backend::PlayBGM(BGM_LABEL label)
 	if (FAILED(hr)) return;
 
 	// バッファ投入
-	pSV->SubmitSourceBuffer(&m_bgmBuffer[(int)label]);
+	pSV->SubmitSourceBuffer(&mBGMBuffer[(int)label]);
 
 	// 再生
 	pSV->Start(0);
@@ -662,24 +662,24 @@ void XAudio2Backend::PlayBGM(BGM_LABEL label)
 //=============================================================================
 // 停止
 //=============================================================================
-void XAudio2Backend::StopBGM(BGM_LABEL label)
+void XAudio2Backend::StopBGM(BGMLabel label)
 {
-	if (m_bgmVoice[(int)label] == NULL) return;
+	if (mBGMVoice[(int)label] == NULL) return;
 
 	XAUDIO2_VOICE_STATE xa2state;
-	m_bgmVoice[(int)label]->GetState(&xa2state);
+	mBGMVoice[(int)label]->GetState(&xa2state);
 	if (xa2state.BuffersQueued)
 	{
-		m_bgmVoice[(int)label]->Stop(0);
+		mBGMVoice[(int)label]->Stop(0);
 	}
 }
 
 //=============================================================================
 // 一時停止
 //=============================================================================
-void XAudio2Backend::ResumeBGM(BGM_LABEL label)
+void XAudio2Backend::ResumeBGM(BGMLabel label)
 {
-	IXAudio2SourceVoice*& pSV = m_bgmVoice[(int)label];
+	IXAudio2SourceVoice*& pSV = mBGMVoice[(int)label];
 	if (pSV) pSV->Start();
 }
 
@@ -687,10 +687,10 @@ void XAudio2Backend::ResumeBGM(BGM_LABEL label)
 //=============================================================================
 // 再生
 //=============================================================================
-void XAudio2Backend::PlaySE(SE_LABEL label, float volume, const void* ownerKey)
+void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
 	{
 		return;
 	}
@@ -703,16 +703,16 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume, const void* ownerKey)
 	// Submix 接続設定
 	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
 	sendDesc.Flags = 0;
-	sendDesc.pOutputVoice = m_SESubmix;
+	sendDesc.pOutputVoice = mSESubmix;
 
 	XAUDIO2_VOICE_SENDS sendList = {};
 	sendList.SendCount = 1;
 	sendList.pSends = &sendDesc;
 
 	// SourceVoice 作成（← ここが重要）
-	HRESULT hr = m_pXAudio2->CreateSourceVoice(
+	HRESULT hr = mXAudio2->CreateSourceVoice(
 		&sourceVoice,
-		&(m_seWfx[labelIndex].Format),
+		&(mSEWfx[labelIndex].Format),
 		0,
 		XAUDIO2_DEFAULT_FREQ_RATIO,
 		nullptr,
@@ -725,7 +725,7 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume, const void* ownerKey)
 	sourceVoice->SetVolume(std::clamp(volume, 0.0f, 1.0f));
 
 	// バッファ投入
-	hr = sourceVoice->SubmitSourceBuffer(&m_seBuffer[labelIndex]);
+	hr = sourceVoice->SubmitSourceBuffer(&mSEBuffer[labelIndex]);
 	if (FAILED(hr))
 	{
 		sourceVoice->DestroyVoice();
@@ -740,21 +740,21 @@ void XAudio2Backend::PlaySE(SE_LABEL label, float volume, const void* ownerKey)
 		return;
 	}
 
-	m_seVoices[labelIndex].push_back({ sourceVoice, ownerKey });
+	mSEVoices[labelIndex].push_back({ sourceVoice, ownerKey });
 
 }
 //=============================================================================
 // 停止
 //=============================================================================
-void XAudio2Backend::StopSE(SE_LABEL label)
+void XAudio2Backend::StopSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
 	{
 		return;
 	}
 
-	for (const SEVoice& playback : m_seVoices[labelIndex])
+	for (const SEVoice& playback : mSEVoices[labelIndex])
 	{
 		IXAudio2SourceVoice* voice = playback.voice;
 		if (voice)
@@ -764,16 +764,16 @@ void XAudio2Backend::StopSE(SE_LABEL label)
 	}
 }
 
-void XAudio2Backend::StopSE(SE_LABEL label, const void* ownerKey)
+void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
 	{
 		return;
 	}
 
 	// 無限ループ中の現在のバッファはFlush後も残り得るため、対象Voice自体を破棄して確実に止める。
-	std::erase_if(m_seVoices[labelIndex], [ownerKey](const SEVoice& playback)
+	std::erase_if(mSEVoices[labelIndex], [ownerKey](const SEVoice& playback)
 		{
 			if (playback.ownerKey != ownerKey)
 			{
@@ -788,15 +788,15 @@ void XAudio2Backend::StopSE(SE_LABEL label, const void* ownerKey)
 		});
 }
 
-bool XAudio2Backend::IsSEPlaying(SE_LABEL label, const void* ownerKey) const
+bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
 	{
 		return false;
 	}
 
-	for (const SEVoice& playback : m_seVoices[labelIndex])
+	for (const SEVoice& playback : mSEVoices[labelIndex])
 	{
 		if (!playback.voice || playback.ownerKey != ownerKey)
 		{
@@ -817,15 +817,15 @@ bool XAudio2Backend::IsSEPlaying(SE_LABEL label, const void* ownerKey) const
 //=============================================================================
 // 一時停止
 //=============================================================================
-void XAudio2Backend::ResumeSE(SE_LABEL label)
+void XAudio2Backend::ResumeSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SE_LABEL::MAX))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
 	{
 		return;
 	}
 
-	for (const SEVoice& playback : m_seVoices[labelIndex])
+	for (const SEVoice& playback : mSEVoices[labelIndex])
 	{
 		IXAudio2SourceVoice* voice = playback.voice;
 		if (voice)
@@ -840,9 +840,9 @@ void XAudio2Backend::ResumeSE(SE_LABEL label)
  *
  * @param label 整理するSEの種類
  */
-void XAudio2Backend::CleanupFinishedSEVoices(SE_LABEL label)
+void XAudio2Backend::CleanupFinishedSEVoices(SELabel label)
 {
-	auto& voices = m_seVoices[static_cast<int>(label)];
+	auto& voices = mSEVoices[static_cast<int>(label)];
 
 	std::erase_if(voices, [](const SEVoice& playback)
 		{
@@ -871,20 +871,20 @@ void XAudio2Backend::CleanupFinishedSEVoices(SE_LABEL label)
 void XAudio2Backend::SetMasterVolume(float volume)
 {
 
-	m_pMasteringVoice->SetVolume(volume);
+	mMasteringVoice->SetVolume(volume);
 }
 
 void XAudio2Backend::SetBGMVolume(float volume)
 {
-	if (m_BGMSubmix)
+	if (mBGMSubmix)
 	{
-		m_BGMSubmix->SetVolume(volume);
+		mBGMSubmix->SetVolume(volume);
 	}
 }
 
-void XAudio2Backend::SetBGMVoiceVolume(BGM_LABEL label, float volume)
+void XAudio2Backend::SetBGMVoiceVolume(BGMLabel label, float volume)
 {
-	IXAudio2SourceVoice* voice = m_bgmVoice[static_cast<int>(label)];
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
 	if (voice)
 	{
 		voice->SetVolume(volume);
@@ -894,9 +894,9 @@ void XAudio2Backend::SetBGMVoiceVolume(BGM_LABEL label, float volume)
 void XAudio2Backend::SetSEVolume(float volume)
 {
 
-	if (m_SESubmix)
+	if (mSESubmix)
 	{
-		m_SESubmix->SetVolume(volume);
+		mSESubmix->SetVolume(volume);
 	}
 }
 

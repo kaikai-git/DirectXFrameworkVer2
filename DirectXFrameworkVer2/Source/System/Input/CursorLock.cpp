@@ -37,14 +37,14 @@ void CursorLock::Update(bool allowed)
 	lockRequested = false;
 
 	InputSystem* inputSystem = InputSystem::GetCurrent();
-	IInputDevice* keyboardMouse = inputSystem ? inputSystem->GetDevice(KEYBOARD_MOUSE) : nullptr;
-	if (allowed && isLocked && keyboardMouse && keyboardMouse->IsTriggered(KeyCode::ESCAPE_KEY))
+	IInputDevice* keyboardMouse = inputSystem ? inputSystem->GetDevice(DeviceType::KeyboardMouse) : nullptr;
+	if (allowed && isLocked && keyboardMouse && keyboardMouse->IsTriggered(KeyCode::EscapeKey))
 	{
 		isTemporarilyUnlocked = true;
 	}
 	// Esc解除を同じフレームのクリックで取り消さないよう、再固定判定はEsc操作がない場合だけ行う。
 	else if (allowed && isTemporarilyUnlocked && requestedThisFrame && keyboardMouse &&
-		keyboardMouse->IsTriggered(MouseButton::LEFT))
+		keyboardMouse->IsTriggered(MouseButton::Left))
 	{
 		isTemporarilyUnlocked = false;
 	}

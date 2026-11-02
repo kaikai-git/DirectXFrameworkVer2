@@ -45,7 +45,7 @@ void PlayerHealth::RequestDeath()
 	mDeathRequested = true;
 	if (PlayerMover* playerMover = mOwner->GetComponent<PlayerMover>())
 	{
-		playerMover->SetEnable(false);
+		playerMover->SetEnabled(false);
 	}
 	//todoここで呼び出しはおかしい
 	for (GameObject* child : mOwner->GetChildren())

@@ -1,22 +1,22 @@
 // 一般的な3Dモデルに使用するピクセルシェーダー
 #include "CommonModel.hlsli"
 
-Texture2D g_texture : register(t0);
-Texture2DArray<float> g_shadowMap : register(t1);
-TextureCubeArray<float> g_pointShadowMap : register(t2);
-SamplerState g_SamplerState : register(s0);
-SamplerComparisonState g_shadowSampler : register(s1);
+Texture2D mainTexture : register(t0);
+Texture2DArray<float> shadowMap : register(t1);
+TextureCubeArray<float> pointShadowMap : register(t2);
+SamplerState samplerState : register(s0);
+SamplerComparisonState shadowSampler : register(s1);
 
 
-cbuffer shadowLightConstants : register(b6)
+cbuffer ShadowLightConstants : register(b6)
 {
-    float4x4 gSpotViewProjection[10];
+    float4x4 spotViewProjection[10];
     // x/yは深度式の係数、z/wはnear/far。C++のShadowSceneConstantsと同じ配置にする。
-    float4 gPointDepthParams[10];
+    float4 pointDepthParams[10];
 
-    float gShadowStrength;
-    int gShadowEnabled;
-    float2 gShadowPadding;
+    float shadowStrength;
+    int shadowEnabled;
+    float2 shadowPadding;
 }
 
 /**
@@ -28,7 +28,7 @@ cbuffer shadowLightConstants : register(b6)
 float CalculateSpotShadowVisibility(float3 worldPosition, int slice)
 {
     // ワールド座標をライト視点のクリップ空間へ変換し、記録時と同じ深度を求める。
-    const float4 lightClipPosition = mul(float4(worldPosition, 1.0f), gSpotViewProjection[slice]);
+    const float4 lightClipPosition = mul(float4(worldPosition, 1.0f), spotViewProjection[slice]);
     float visibility = 1.0f;
     // ライトの背後や投影中心付近では透視除算できないため、影の参照を省略する。
     if (lightClipPosition.w > 0.0001f)
@@ -39,11 +39,11 @@ float CalculateSpotShadowVisibility(float3 worldPosition, int slice)
         // 記録されていない投影範囲を遮蔽扱いにせず、直接光を維持する。
         if (all(shadowUV >= 0.0f) && all(shadowUV <= 1.0f) && lightNdc.z >= 0.0f && lightNdc.z <= 1.0f)
         {
-            visibility = g_shadowMap.SampleCmpLevelZero(g_shadowSampler, float3(shadowUV, slice), lightNdc.z);
+            visibility = shadowMap.SampleCmpLevelZero(shadowSampler, float3(shadowUV, slice), lightNdc.z);
         }
     }
     // 強さ0では直接光を維持し、1では深度比較結果をそのまま使う。
-    return lerp(1.0f, visibility, saturate(gShadowStrength));
+    return lerp(1.0f, visibility, saturate(shadowStrength));
 }
 
 /**
@@ -58,16 +58,16 @@ float CalculatePointShadowVisibility(float3 worldPosition, float3 lightPosition,
     const float3 lightToPixel = worldPosition - lightPosition;
     // キューブは最大絶対成分の軸の面を選ぶ。その面の視点深度はユークリッド距離ではなく、この最大成分になる。
     const float z = max(abs(lightToPixel.x), max(abs(lightToPixel.y), abs(lightToPixel.z)));
-    const float4 params = gPointDepthParams[cube];
+    const float4 params = pointDepthParams[cube];
     float visibility = 1.0f;
     // near未満は未記録のため未遮蔽とし、光源上でのゼロ除算も防ぐ。
     if (z >= params.z && z <= params.w && z > 0.0001f)
     {
         // 記録時と同じ左手系透視投影へ変換し、非線形深度同士を比較する。
         const float depth = params.x + params.y / z;
-        visibility = g_pointShadowMap.SampleCmpLevelZero(g_shadowSampler, float4(lightToPixel, cube), depth);
+        visibility = pointShadowMap.SampleCmpLevelZero(shadowSampler, float4(lightToPixel, cube), depth);
     }
-    return lerp(1.0f, visibility, saturate(gShadowStrength));
+    return lerp(1.0f, visibility, saturate(shadowStrength));
 }
 
 /**
@@ -75,10 +75,10 @@ float CalculatePointShadowVisibility(float3 worldPosition, float3 lightPosition,
  * @param input 描画対象の補間済み頂点情報
  * @return 照明を反映した色
  */
-float4 main(in PS_IN input) : SV_TARGET
+float4 main(in PSInput input) : SV_TARGET
 {
     // テクスチャからUV位置のピクセル色を取得する。
-    float4 baseColor = g_texture.Sample(g_SamplerState, input.tex);
+    float4 baseColor = mainTexture.Sample(samplerState, input.tex);
     baseColor *= input.col;
 
     //アンビエントライト適応
@@ -113,7 +113,7 @@ float4 main(in PS_IN input) : SV_TARGET
             attenuation *= attenuation; //二乗して指数的に減衰
 
             float visibility = 1.0f;
-            if (gShadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
+            if (shadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
             {
                 visibility = CalculatePointShadowVisibility(input.worldPosition, lights[i].position, lights[i].shadowIndex);
             }
@@ -148,7 +148,7 @@ float4 main(in PS_IN input) : SV_TARGET
             float visibility = 1.0f;
 
             // ShadowMapを生成したSpot Lightにだけ影を適用する。
-            if (gShadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
+            if (shadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
             {
                 visibility = CalculateSpotShadowVisibility(input.worldPosition, lights[i].shadowIndex);
             }

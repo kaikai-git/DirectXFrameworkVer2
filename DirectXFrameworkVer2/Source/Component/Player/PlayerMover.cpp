@@ -22,15 +22,15 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", walkMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", dashMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", squatMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingHeight", "standingHeight", standingHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squatHeight", "squatHeight", squatHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", standingCollisionHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", squattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", mWalkMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", mDashMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", mSquatMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingHeight", "standingHeight", mStandingHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squatHeight", "squatHeight", mSquatHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("CollisionSkinWidth", "Collision Skin Width", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", currentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 
 }
@@ -51,19 +51,19 @@ void PlayerMover::StartRuntime()
 
     //カメラの初期化
     {
-        cameraTransform = playerCam->GetComponent<Transform>();
+        mCameraTransform = playerCam->GetComponent<Transform>();
 
-        if (!cameraTransform)
+        if (!mCameraTransform)
         {
             std::cout << "PlayerCameraTransform is Null" << std::endl;
             return;
         }
 
         //カメラの高さを立っている時の位置にする
-        baseCameraPosY = standingHeight;
-        Vector3 currentPos = cameraTransform->GetLocalPosition();
-        currentPos.y = baseCameraPosY;
-        cameraTransform->SetLocalPosition(currentPos);
+        mBaseCameraPosY = mStandingHeight;
+        Vector3 currentPos = mCameraTransform->GetLocalPosition();
+        currentPos.y = mBaseCameraPosY;
+        mCameraTransform->SetLocalPosition(currentPos);
     }
   
 
@@ -72,7 +72,7 @@ void PlayerMover::StartRuntime()
 void PlayerMover::UpdateRuntime(float deltaTime)
 {
 
-    if (currentMoveState == PlayerMoveState::NONE)return;
+    if (mCurrentMoveState == PlayerMoveState::None)return;
 
 
     if (mTransform == nullptr)
@@ -97,7 +97,7 @@ void PlayerMover::UpdateRuntime(float deltaTime)
 void PlayerMover::UpdateMove(float deltaTime)
 {
     // InputActionから2軸の移動入力を取得
-    const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(MOVE);
+    const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(Action::Move);
 
     // プレイヤーの回転行列を作る
     const Matrix rotationMatrix = Matrix::CreateFromQuaternion(mTransform->GetLocalRotation());
@@ -131,11 +131,11 @@ void PlayerMover::UpdateMove(float deltaTime)
     //移動量してない場合
     if (moveDirection.LengthSquared() <= 0.0f)
     {
-        mFootstepTimer = currentFootstepInterval; //ちょんちょん移動なら足音ならない
+        mFootstepTimer = mCurrentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
    const Vector3 currentPos = mTransform->GetWorldPosition();
-   const Vector3 requestedMove = moveDirection * currentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
+   const Vector3 requestedMove = moveDirection * mCurrentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
    mTransform->SetWorldPosition(ResolveCollision(currentPos, requestedMove));
 }
 
@@ -155,7 +155,7 @@ Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vect
     Matrix startWorld = mTransform->GetWorldMatrix();    //当たり判定で回転とスケールも必要なためMatrixを取得
     startWorld.Translation(currentPosition);            //位置だけ現在位置に書き換え
     return KinematicMover::Move(*mCapsuleCollider, startWorld, requestedMove,
-        mOwner, ALL_LAYER_MASK, mCollisionSkinWidth).position;
+        mOwner, AllLayerMask, mCollisionSkinWidth).position;
 }
 
 void PlayerMover::UpdateFootStepSE(float deltaTime)
@@ -169,11 +169,11 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
     //足音を鳴らす 
     SoundEmitRequest walkSound{};
     walkSound.position = mTransform->GetWorldPosition(); //音源位置を登録
-    walkSound.seLabel = currentSeLabel;                 
+    walkSound.seLabel = mCurrentSELabel;                 
     walkSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
     SoundEventSystem::GetInstance().Emit(walkSound);
 
-    mFootstepTimer = currentFootstepInterval;           //足音を鳴らした時は初期化してもどす
+    mFootstepTimer = mCurrentFootstepInterval;           //足音を鳴らした時は初期化してもどす
 }
 
 
@@ -183,45 +183,45 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
 void PlayerMover::UpdateMoveState()
 {
     //しゃがみ中はダッシュ入力よりもしゃがみ歩きを優先する
-    if (currentSquatState == SquatState::SQUATTING)
+    if (mCurrentSquatState == SquatState::Squatting)
     {
-        currentMoveState = PlayerMoveState::SQUAT_WALK;
+        mCurrentMoveState = PlayerMoveState::SquatWalk;
     }
-    else if (InputAction::Pressed(DASH))
+    else if (InputAction::Pressed(Action::Dash))
     {
-        currentMoveState = PlayerMoveState::DASH;
+        mCurrentMoveState = PlayerMoveState::Dash;
     }
     else
     {
-        currentMoveState = PlayerMoveState::WALK;
+        mCurrentMoveState = PlayerMoveState::Walk;
     }
 
-    switch (currentMoveState)
+    switch (mCurrentMoveState)
     {
-    case PlayerMoveState::WALK:
-        currentMoveSpeed = walkMoveSpeed;
-        currentFootstepInterval = mFootstepWalkInterval;
-        currentSeLabel = SE_LABEL::WALK;
+    case PlayerMoveState::Walk:
+        mCurrentMoveSpeed = mWalkMoveSpeed;
+        mCurrentFootstepInterval = mFootstepWalkInterval;
+        mCurrentSELabel = SELabel::Walk;
         break;
 
-    case PlayerMoveState::DASH:
-        currentMoveSpeed = dashMoveSpeed;
-        currentFootstepInterval = mFootstepDashInterval;
-        currentSeLabel = SE_LABEL::DASH;
+    case PlayerMoveState::Dash:
+        mCurrentMoveSpeed = mDashMoveSpeed;
+        mCurrentFootstepInterval = mFootstepDashInterval;
+        mCurrentSELabel = SELabel::Dash;
         break;
 
-    case PlayerMoveState::SQUAT_WALK:
-        currentMoveSpeed = squatMoveSpeed;
-        currentFootstepInterval = mSquatWalkInterval;
-        currentSeLabel = SE_LABEL::SQUAT_WALK;
+    case PlayerMoveState::SquatWalk:
+        mCurrentMoveSpeed = mSquatMoveSpeed;
+        mCurrentFootstepInterval = mSquatWalkInterval;
+        mCurrentSELabel = SELabel::SquatWalk;
 
         break;
 
     default:
-        currentMoveState = PlayerMoveState::WALK;
-        currentMoveSpeed = walkMoveSpeed;
-        currentFootstepInterval = mFootstepWalkInterval;
-        currentSeLabel = SE_LABEL::WALK;
+        mCurrentMoveState = PlayerMoveState::Walk;
+        mCurrentMoveSpeed = mWalkMoveSpeed;
+        mCurrentFootstepInterval = mFootstepWalkInterval;
+        mCurrentSELabel = SELabel::Walk;
 
         break;
     }
@@ -232,49 +232,49 @@ void PlayerMover::UpdateMoveState()
  */
 void PlayerMover::RequestSquat()
 {
-    if (currentSquatState == SquatState::UPTRANSITION ||
-        currentSquatState == SquatState::DOWNTRANSITON)return;    //しゃがみ遷移中は入力うけつけない
+    if (mCurrentSquatState == SquatState::UpTransition ||
+        mCurrentSquatState == SquatState::DownTransition)return;    //しゃがみ遷移中は入力うけつけない
 
     // ボタンが押されたら、しゃがみフラグを反転（立ち ⇄ しゃがみ）
-    if (InputAction::Triggered(SQUAT))
+    if (InputAction::Triggered(Action::Squat))
     {
         // 立てない場合は遷移も効果音も開始せず、カメラと衝突形状をしゃがみ姿勢に保つ。
-        if (currentSquatState == SquatState::SQUATTING && !HasStandingClearance())
+        if (mCurrentSquatState == SquatState::Squatting && !HasStandingClearance())
         {
             return;
         }
 
         //音の設定
-        SoundManager::GetInstance().PlaySE(SE_LABEL::Squat);
+        SoundManager::GetInstance().PlaySE(SELabel::Squat);
    
-        squatElapsedTime = 0.0f;
+        mSquatElapsedTime = 0.0f;
 
 
         //一旦カメラの立ちとしゃがみの高さを使用
-       // changeHeightOffset = (standingHeight - squatHeight) / 2;   //最終的に変更するオフセットの高さ
+       // changeHeightOffset = (mStandingHeight - mSquatHeight) / 2;   //最終的に変更するオフセットの高さ
 
-        switch(currentSquatState)
+        switch(mCurrentSquatState)
         {
             //しゃがんでたら立ち上がり
-            case SquatState::SQUATTING:
+            case SquatState::Squatting:
             {
-                currentSquatState = SquatState::UPTRANSITION;
-                startSquatHeight = squatHeight;
-                finishSquatHeight = standingHeight;
-                startSquatCollisionHeight = squattingCollisionHeight;
-                finishSquatCollisionHeight = standingCollisionHeight;
+                mCurrentSquatState = SquatState::UpTransition;
+                mStartSquatHeight = mSquatHeight;
+                mFinishSquatHeight = mStandingHeight;
+                mStartSquatCollisionHeight = mSquattingCollisionHeight;
+                mFinishSquatCollisionHeight = mStandingCollisionHeight;
 
                 break;
             }
 
             //立ってたらしゃがむ
-            case SquatState::STANDING:
+            case SquatState::Standing:
             {
-                currentSquatState = SquatState::DOWNTRANSITON;
-                startSquatHeight = standingHeight;
-                finishSquatHeight = squatHeight;
-                startSquatCollisionHeight = standingCollisionHeight;
-                finishSquatCollisionHeight = squattingCollisionHeight;
+                mCurrentSquatState = SquatState::DownTransition;
+                mStartSquatHeight = mStandingHeight;
+                mFinishSquatHeight = mSquatHeight;
+                mStartSquatCollisionHeight = mStandingCollisionHeight;
+                mFinishSquatCollisionHeight = mSquattingCollisionHeight;
                 break;
             }
        }
@@ -289,46 +289,46 @@ void PlayerMover::RequestSquat()
 void PlayerMover::UpdateSquat(float deltaTime)
 {
     //立ちかしゃがみ状態なら処理しない
-    if (currentSquatState == SquatState::STANDING || currentSquatState == SquatState::SQUATTING)return;
+    if (mCurrentSquatState == SquatState::Standing || mCurrentSquatState == SquatState::Squatting)return;
 
   
     //しゃがみ状態から立ち上がっている途中で頭上に障害物が見つかったら、立ち上がるのを中断して再びしゃがみに戻す
-    if (currentSquatState == SquatState::UPTRANSITION && !HasStandingClearance())
+    if (mCurrentSquatState == SquatState::UpTransition && !HasStandingClearance())
     {
-        currentSquatState = SquatState::DOWNTRANSITON;
-        squatElapsedTime = 0.0f;
-        startSquatHeight = currentHeight;
-        finishSquatHeight = squatHeight;
-        startSquatCollisionHeight = currentCollisionHeight;
-        finishSquatCollisionHeight = squattingCollisionHeight;
+        mCurrentSquatState = SquatState::DownTransition;
+        mSquatElapsedTime = 0.0f;
+        mStartSquatHeight = mCurrentHeight;
+        mFinishSquatHeight = mSquatHeight;
+        mStartSquatCollisionHeight = mCurrentCollisionHeight;
+        mFinishSquatCollisionHeight = mSquattingCollisionHeight;
     }
   
-    squatElapsedTime += deltaTime;
+    mSquatElapsedTime += deltaTime;
 
-    const float progressRate = std::clamp( squatElapsedTime /squatDurationTime, 0.0f, 1.0f);
-    currentHeight = std::lerp(startSquatHeight, finishSquatHeight, progressRate);
-    currentCollisionHeight = std::lerp(startSquatCollisionHeight, finishSquatCollisionHeight, progressRate);
+    const float progressRate = std::clamp( mSquatElapsedTime /mSquatDurationTime, 0.0f, 1.0f);
+    mCurrentHeight = std::lerp(mStartSquatHeight, mFinishSquatHeight, progressRate);
+    mCurrentCollisionHeight = std::lerp(mStartSquatCollisionHeight, mFinishSquatCollisionHeight, progressRate);
     ApplyHeight();
     //遷移終了
     if (progressRate >= 1.0f)
     {
-        currentHeight = finishSquatHeight;
-        squatElapsedTime = 0.0f;
+        mCurrentHeight = mFinishSquatHeight;
+        mSquatElapsedTime = 0.0f;
 
-        switch (currentSquatState)
+        switch (mCurrentSquatState)
         {
             //しゃがんでたら立ち上がり
-            case SquatState::UPTRANSITION:
+            case SquatState::UpTransition:
             {
-                currentSquatState = SquatState::STANDING;
+                mCurrentSquatState = SquatState::Standing;
 
                 break;
             }
 
             //立ってたらしゃがむ
-            case SquatState::DOWNTRANSITON:
+            case SquatState::DownTransition:
             {
-                currentSquatState = SquatState::SQUATTING;
+                mCurrentSquatState = SquatState::Squatting;
           
                 break;
             }
@@ -342,15 +342,15 @@ void PlayerMover::UpdateSquat(float deltaTime)
  */
 bool PlayerMover::HasStandingClearance() const
 {
-    if (!mTransform || !mCapsuleCollider || !mCapsuleCollider->GetEnable())
+    if (!mTransform || !mCapsuleCollider || !mCapsuleCollider->IsEnabled())
     {
         return true;
     }
 
     // CapsuleColliderと同じ最小高さを使い、球より小さい設定でも判定形状を一致させる。
     const float diameter = mCapsuleCollider->GetRadius() * 2.0f;
-    const float crouchedHeight = (std::max)(squattingCollisionHeight, diameter);
-    const float uprightHeight = (std::max)(standingCollisionHeight, diameter);
+    const float crouchedHeight = (std::max)(mSquattingCollisionHeight, diameter);
+    const float uprightHeight = (std::max)(mStandingCollisionHeight, diameter);
     if (uprightHeight <= crouchedHeight)
     {
         return true;
@@ -370,17 +370,17 @@ bool PlayerMover::HasStandingClearance() const
     // 上半球と同じ半径の球を掃引すると、立ち上がりで新たに占有する範囲を調べられる。
     // 既存のCastは移動を妨げない接触を除外するため、床や平行な壁への接触でも立てる。
     const Physics::Capsule head{headCenter, headCenter, capsule.radius};
-    return !Physics::CapsuleCast(head, headMovement, mOwner, ALL_LAYER_MASK).isHit;
+    return !Physics::CapsuleCast(head, headMovement, mOwner, AllLayerMask).isHit;
 }
 
 
 void PlayerMover::ApplyHeight()
 {
-    Vector3 cameraLocalPos =  cameraTransform->GetLocalPosition();
-    cameraLocalPos.y = currentHeight;
-    cameraTransform->SetLocalPosition(cameraLocalPos);
+    Vector3 cameraLocalPos =  mCameraTransform->GetLocalPosition();
+    cameraLocalPos.y = mCurrentHeight;
+    mCameraTransform->SetLocalPosition(cameraLocalPos);
 
-    mCapsuleCollider->SetRuntimeHeight(currentCollisionHeight);
+    mCapsuleCollider->SetRuntimeHeight(mCurrentCollisionHeight);
    
 
 }

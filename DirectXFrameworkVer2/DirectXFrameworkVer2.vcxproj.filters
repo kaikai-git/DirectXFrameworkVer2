@@ -349,7 +349,7 @@
     <ClCompile Include="Source\System\Image\Texture.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Image\ResourseManager.cpp">
+    <ClCompile Include="Source\System\Image\ResourceManager.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Image\StbImageImplementation.cpp">
@@ -361,7 +361,7 @@
     <ClCompile Include="Source\System\Meta\main.cpp">
       <Filter>System\Meta</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Mesh\Model\AssimpPerse.cpp">
+    <ClCompile Include="Source\System\Mesh\Model\AssimpParse.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp">
@@ -831,7 +831,7 @@
     <ClInclude Include="ThirdParty\stb\stb_image.h">
       <Filter>ThirdParty\stb</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Image\ResourseManager.h">
+    <ClInclude Include="Source\System\Image\ResourceManager.h">
       <Filter>System\Image</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Image\Texture.h">
@@ -843,7 +843,7 @@
     <ClInclude Include="Source\System\Meta\main.h">
       <Filter>System\Meta</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Mesh\Model\AssimpPerse.h">
+    <ClInclude Include="Source\System\Mesh\Model\AssimpParse.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\Material.h">

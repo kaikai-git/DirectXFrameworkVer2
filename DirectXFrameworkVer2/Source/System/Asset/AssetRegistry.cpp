@@ -18,11 +18,11 @@ AssetRegistry& AssetRegistry::GetInstance()
  *
  * @param assetRoot 走査対象となるアセットルートフォルダのパス
  */
-void AssetRegistry::Initialize(const std::filesystem::path& assetRoot)
+void AssetRegistry::Init(const std::filesystem::path& assetRoot)
 {
-    modelMap.clear();
-    spriteMap.clear();
-    soundMap.clear();
+    mModelMap.clear();
+    mSpriteMap.clear();
+    mSoundMap.clear();
 
     if (!std::filesystem::exists(assetRoot))
     {
@@ -191,7 +191,7 @@ void AssetRegistry::RegisterModel( const std::filesystem::path& path)
     // 拡張子を除いたファイル名をキーにする assets/Model/Balloon/Balloon.obj -> Balloon
     const std::string assetName = path.stem().string();
 
-    if (modelMap.contains(assetName))
+    if (mModelMap.contains(assetName))
     {
         std::cerr
             << "Duplicate model asset name: "
@@ -201,7 +201,7 @@ void AssetRegistry::RegisterModel( const std::filesystem::path& path)
         return;
     }
 
-    modelMap.emplace(assetName,path.generic_string());
+    mModelMap.emplace(assetName,path.generic_string());
 }
 
 void AssetRegistry::RegisterSprite(
@@ -211,7 +211,7 @@ void AssetRegistry::RegisterSprite(
     const std::string assetName =
         path.stem().string();
 
-    if (spriteMap.contains(assetName))
+    if (mSpriteMap.contains(assetName))
     {
         std::cerr
             << "Duplicate sprite asset name: "
@@ -221,7 +221,7 @@ void AssetRegistry::RegisterSprite(
         return;
     }
 
-    spriteMap.emplace(
+    mSpriteMap.emplace(
         assetName,
         path.generic_string()
     );
@@ -231,7 +231,7 @@ void AssetRegistry::RegisterSound(const std::filesystem::path& path)
 {
     const std::string assetName = path.stem().string();
 
-    if (soundMap.contains(assetName))
+    if (mSoundMap.contains(assetName))
     {
         std::cerr
             << "Duplicate sound asset name: "
@@ -241,25 +241,25 @@ void AssetRegistry::RegisterSound(const std::filesystem::path& path)
         return;
     }
 
-    soundMap.emplace(assetName, path.generic_string());
+    mSoundMap.emplace(assetName, path.generic_string());
 }
 
 const std::map<std::string, std::string>&
 AssetRegistry::GetModelMap() const
 {
-    return modelMap;
+    return mModelMap;
 }
 
 const std::map<std::string, std::string>&
 AssetRegistry::GetSpriteMap() const
 {
-    return spriteMap;
+    return mSpriteMap;
 }
 
 const std::map<std::string, std::string>&
 AssetRegistry::GetSoundMap() const
 {
-    return soundMap;
+    return mSoundMap;
 }
 
 /**
@@ -274,9 +274,9 @@ AssetRegistry::GetSoundMap() const
  */
 std::string AssetRegistry::GetModelPath(const std::string& name) const
 {
-    const auto iterator = modelMap.find(name);
+    const auto iterator = mModelMap.find(name);
 
-    if (iterator == modelMap.end())
+    if (iterator == mModelMap.end())
     {
         return {};
     }
@@ -286,9 +286,9 @@ std::string AssetRegistry::GetModelPath(const std::string& name) const
 
 std::string AssetRegistry::GetSpritePath(const std::string& name) const
 {
-    const auto iterator = spriteMap.find(name);
+    const auto iterator = mSpriteMap.find(name);
 
-    if (iterator == spriteMap.end())
+    if (iterator == mSpriteMap.end())
     {
         return {};
     }
@@ -298,9 +298,9 @@ std::string AssetRegistry::GetSpritePath(const std::string& name) const
 
 std::string AssetRegistry::GetSoundPath(const std::string& name) const
 {
-    const auto iterator = soundMap.find(name);
+    const auto iterator = mSoundMap.find(name);
 
-    if (iterator == soundMap.end())
+    if (iterator == mSoundMap.end())
     {
         return {};
     }

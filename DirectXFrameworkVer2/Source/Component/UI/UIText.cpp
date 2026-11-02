@@ -14,7 +14,7 @@
 namespace
 {
 	//std::string の文字列を、DirectWriteで使える std::wstring に変換
-	std::wstring Utf8ToUtf16(const std::string& text)
+	std::wstring UTF8ToUTF16(const std::string& text)
 	{
 		if (text.empty() || text.size() > static_cast<size_t>((std::numeric_limits<int>::max)())) return {};
 		const int length = MultiByteToWideChar(
@@ -30,7 +30,7 @@ namespace
 	}
 
 	//UTF16の文字列を、std::string のUTF-8に変換する（JSONに保存用)
-	std::string Utf16ToUtf8(const std::wstring& text)
+	std::string UTF16ToUTF8(const std::wstring& text)
 	{
 		if (text.empty() || text.size() > static_cast<size_t>((std::numeric_limits<int>::max)())) return {};
 		const int length = WideCharToMultiByte(
@@ -78,7 +78,7 @@ UIText::UIText(GameObject* owner, const int& updateOrder)
 	mIndices = { 0, 1, 2, 3 };
 	mVertexBuffer.Create(mVertices);
 	mIndexBuffer.Create(mIndices);
-	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::Sprite)))
 	{
 		return;
 	}
@@ -118,7 +118,7 @@ void UIText::DrawUI(Renderer* renderer)
 	{
 		TextTexture newTextTexture;
 		const HRESULT result = TextRenderer::GetInstance().CreateTextTexture(
-			Utf8ToUtf16(mText), textureWidth, textureHeight, newTextTexture, mSettings);
+			UTF8ToUTF16(mText), textureWidth, textureHeight, newTextTexture, mSettings);
 		if (FAILED(result))
 		{
 			// 生成に失敗したフレームは表示をスキップし、保持中のテクスチャは破棄しない。
@@ -148,13 +148,13 @@ void UIText::DrawUI(Renderer* renderer)
 
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 	// TextRendererのD2Dテクスチャは乗算済みアルファなので、専用の合成式を使う。
-	Renderer::SetBlendState(BS_PREMULTIPLIED_ALPHA);
+	Renderer::SetBlendState(BlendState::PremultipliedAlpha);
 	mShader.SetGPU();
 	mVertexBuffer.SetGPU();
 	mIndexBuffer.SetGPU();
 	deviceContext->DrawIndexed(static_cast<UINT>(mIndices.size()), 0, 0);
 	// Imageなど既存UIが前提とする通常のアルファ合成へ戻す。
-	Renderer::SetBlendState(BS_ALPHABLEND);
+	Renderer::SetBlendState(BlendState::AlphaBlend);
 
 	// 次のUIコンポーネントへ文字テクスチャが残らないように解除する。
 	ID3D11ShaderResourceView* nullShaderResourceView = nullptr;
@@ -174,7 +174,7 @@ void UIText::SetText(const std::string text)
 
 void UIText::SetFontFamily(const std::string fontFamily)
 {
-	const std::wstring convertedFamily = Utf8ToUtf16(fontFamily);
+	const std::wstring convertedFamily = UTF8ToUTF16(fontFamily);
 	if (convertedFamily.empty() || mSettings.fontFamily == convertedFamily)
 	{
 		return;
@@ -203,7 +203,7 @@ void UIText::DebugComponent()
 	}
 
 	std::array<char, 256> fontFamilyBuffer{};
-	const std::string fontFamily = Utf16ToUtf8(mSettings.fontFamily);
+	const std::string fontFamily = UTF16ToUTF8(mSettings.fontFamily);
 	strncpy_s(fontFamilyBuffer.data(), fontFamilyBuffer.size(), fontFamily.c_str(), _TRUNCATE);
 	if (ImGui::InputText("Font Family", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
 	{
@@ -234,6 +234,6 @@ nlohmann::json UIText::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
 	compJson["Text"] = mText;
-	compJson["FontFamily"] = Utf16ToUtf8(mSettings.fontFamily);
+	compJson["FontFamily"] = UTF16ToUTF8(mSettings.fontFamily);
 	return compJson;
 }

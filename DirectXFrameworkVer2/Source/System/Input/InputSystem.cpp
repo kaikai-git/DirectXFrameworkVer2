@@ -3,32 +3,32 @@
 #include "KeyboardMouseDevice.h"
 #include "InputAction.h"
 #include <iostream>
- DeviceType InputSystem::currentDeviceType = GAME_PAD;
- InputSystem* InputSystem::instance = nullptr;
+ DeviceType InputSystem::sCurrentDeviceType = DeviceType::GamePad;
+ InputSystem* InputSystem::sInstance = nullptr;
 
 void InputSystem::Init()
 {
-	instance = this;
+	sInstance = this;
 
 	//ストラテジパターンを登録
-	device[GAME_PAD] = std::make_unique<GamePadDevice>();
+	mDevice[DeviceType::GamePad] = std::make_unique<GamePadDevice>();
 	auto keyboardMouseDevice = std::make_unique<KeyboardMouseDevice>();
-	pointerInput = keyboardMouseDevice.get();
-	device[KEYBOARD_MOUSE] = std::move(keyboardMouseDevice);
+	mPointerInput = keyboardMouseDevice.get();
+	mDevice[DeviceType::KeyboardMouse] = std::move(keyboardMouseDevice);
 
-	device[currentDeviceType]->EnterDevice();
+	mDevice[sCurrentDeviceType]->EnterDevice();
 	InputAction::Init(this);
 }
 
 
 void InputSystem::Update()
 {
-	for (auto& [type, dev] : device)
+	for (auto& [type, dev] : mDevice)
 	{
 		dev->Update();	//それぞれのデバイスの入力状態を更新
 	}
 
-	for (auto& [type, Idev] : device)
+	for (auto& [type, Idev] : mDevice)
 	{
 		//入力があったデバイスを７アクティブデバイスに
 		if (Idev->HasAnyInput())
@@ -54,8 +54,8 @@ void InputSystem::ProcessWindowMessage(
 	}
 
 	//キーボード・マウスを管理するデバイスへWin32メッセージを転送する
-	auto deviceIterator = device.find(KEYBOARD_MOUSE);
-	if (deviceIterator == device.end())
+	auto deviceIterator = mDevice.find(DeviceType::KeyboardMouse);
+	if (deviceIterator == mDevice.end())
 	{
 		return;
 	}
@@ -71,23 +71,23 @@ void InputSystem::ProcessWindowMessage(
 void InputSystem::ChangeDevice(DeviceType newDeviceType)
 {
 
-	if (newDeviceType == currentDeviceType)return;
+	if (newDeviceType == sCurrentDeviceType)return;
 
-	device[currentDeviceType]->ExitDevice();
-	currentDeviceType = newDeviceType;
+	mDevice[sCurrentDeviceType]->ExitDevice();
+	sCurrentDeviceType = newDeviceType;
 
-	device[currentDeviceType]->EnterDevice();
-	std::cout << currentDeviceType << std::endl;
+	mDevice[sCurrentDeviceType]->EnterDevice();
+	std::cout << static_cast<int>(sCurrentDeviceType) << std::endl;
 
 }
 
 void InputSystem::Uninit()
 {
-	device[currentDeviceType]->ExitDevice();
-	pointerInput = nullptr;
-	device.clear();
-	if (instance == this)
+	mDevice[sCurrentDeviceType]->ExitDevice();
+	mPointerInput = nullptr;
+	mDevice.clear();
+	if (sInstance == this)
 	{
-		instance = nullptr;
+		sInstance = nullptr;
 	}
 }

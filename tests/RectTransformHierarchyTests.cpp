@@ -87,7 +87,7 @@ int main()
 		const auto fixture = projectDir.parent_path() / "x64/RectTransformHierarchyTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();
@@ -160,13 +160,13 @@ int main()
 			"UI must draw parent before earlier-created child");
 		drawOrder.clear();
 		parentObject->SetActive(false);
-		Require(!childObject->GetActive(), "Inactive parent must disable child");
+		Require(!childObject->IsActive(), "Inactive parent must disable child");
 		scene->DrawUI(nullptr);
 		Require(drawOrder.empty(), "Inactive UI branch was drawn");
 		parentObject->SetActive(true);
 		GameObject* hiddenBranch = GameObject::Instantiate("NonUILayer", GameObjectSpace::UI);
 		GameObject* hiddenChild = GameObject::Instantiate("HiddenChild", GameObjectSpace::UI);
-		hiddenBranch->SetLayer(Layer::GAME_OBJECT);
+		hiddenBranch->SetLayer(Layer::GameObject);
 		hiddenChild->GetRectTransform()->SetParent(hiddenBranch->GetRectTransform(), false);
 		hiddenChild->AddComponent<DrawOrderProbe>(&drawOrder, "hidden");
 		scene->UpdateEditor(0.0f);
@@ -200,11 +200,11 @@ int main()
 		GameObject* nextChild = GameObject::Instantiate("NextChild", GameObjectSpace::UI);
 		nextChild->GetRectTransform()->SetParent(destroyParent->GetRectTransform(), false);
 		destroyParent->Destroy();
-		Require(nextChild->GetIsDestroy(), "Destroying parent must destroy child");
+		Require(nextChild->IsDestroyed(), "Destroying parent must destroy child");
 
 		// 新しいシーンでUUIDを解決し、同一シーン中の元オブジェクトへ誤接続しないことも確認する。
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		scene = manager.GetCurrentScene();
@@ -234,14 +234,14 @@ int main()
 		Require(missingParent->GetParent() == nullptr &&
 			missingParent->GetRectTransform()->SaveComponent().at("ParentUUID") == "missing-ui-parent",
 			"Unresolved parent UUID must be retained");
-		manager.Shutdown();
+		manager.Uninit();
 		std::cout << "PASS: UI rect hierarchy, draw order, lifecycle, serialization and prefab\n";
 		return 0;
 	}
 	catch (const std::exception& error)
 	{
 		std::filesystem::current_path(projectDir);
-		manager.Shutdown();
+		manager.Uninit();
 		std::cerr << "FAIL: " << error.what() << '\n';
 		return 1;
 	}

@@ -12,24 +12,24 @@ using Microsoft::WRL::ComPtr;	//COMオブジェクトの参照カウントを自
 class IndexBuffer
 {
 private:
-	ComPtr<ID3D11Buffer> indexBuffer;
-	DXGI_FORMAT format;
+	ComPtr<ID3D11Buffer> mIndexBuffer;
+	DXGI_FORMAT mFormat;
 public:
 	template<typename T>
 	void Create(const std::vector<T>&indices)
 	{
-		indexBuffer.Reset();
+		mIndexBuffer.Reset();
 
 		//型のサイズをチェックしてフォーマットを決める。
 		//intなら32
 		if (sizeof(T) == sizeof(unsigned int))
 		{
-			format = DXGI_FORMAT_R32_UINT;
+			mFormat = DXGI_FORMAT_R32_UINT;
 		}
 		//unsined shortなら16
 		else
 		{
-			format = DXGI_FORMAT_R16_UINT;
+			mFormat = DXGI_FORMAT_R16_UINT;
 		}
 
 
@@ -43,7 +43,7 @@ public:
 			sizeof(T),							//1つ当たりのサイズ
 			(unsigned int)indices.size(),		//インデックス数
 			(void*)indices.data(),				//インデックスデータ先頭アドレス
-			&indexBuffer						//インデックスバッファ
+			&mIndexBuffer						//インデックスバッファ
 		);
 
 		assert(sts == true); //結果を確認
@@ -57,8 +57,8 @@ public:
 
 		//インデックスバッファをセット									
 		deivceContext->IASetIndexBuffer(
-			indexBuffer.Get(),			//GetでComptrからポインタを取り出す
-			format,		//頂点数は現状4なのでR16 ただしindicesが unsigned short16bitである必要がある
+			mIndexBuffer.Get(),			//GetでComptrからポインタを取り出す
+			mFormat,		//頂点数は現状4なのでR16 ただしindicesが unsigned short16bitである必要がある
 			0							//開始位置通常0
 		);
 	}

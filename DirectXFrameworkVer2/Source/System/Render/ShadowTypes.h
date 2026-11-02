@@ -5,9 +5,9 @@
 #include <cstddef>
 #include <DirectXCollision.h>
 
-inline constexpr int MAX_SPOT_SHADOWS = 10;
-inline constexpr int MAX_POINT_SHADOWS = 10;
-inline constexpr int POINT_SHADOW_FACES = 6;
+inline constexpr int MaxSpotShadows = 10;
+inline constexpr int MaxPointShadows = 10;
+inline constexpr int PointShadowFaces = 6;
 
 namespace ShadowBinding
 {
@@ -33,15 +33,15 @@ struct ShadowPassData
 
 struct PointShadowData
 {
-	ShadowPassData faces[POINT_SHADOW_FACES]{};
+	ShadowPassData faces[PointShadowFaces]{};
 	// x/yは深度式A+B/zの係数、z/wは比較対象を制限するnear/far。
 	DirectX::SimpleMath::Vector4 depthParams{};
 };
 
 struct ShadowFrameData
 {
-	ShadowPassData spots[MAX_SPOT_SHADOWS]{};
-	PointShadowData points[MAX_POINT_SHADOWS]{};
+	ShadowPassData spots[MaxSpotShadows]{};
+	PointShadowData points[MaxPointShadows]{};
 	int spotCount = 0;
 	int pointCount = 0;
 	int renderLightCount = 0;
@@ -51,8 +51,8 @@ struct ShadowFrameData
 // PSのb6専用。VSのb1には各Passの行列だけを渡し、更新頻度を分離する。
 struct ShadowSceneConstants
 {
-	DirectX::SimpleMath::Matrix spotViewProjection[MAX_SPOT_SHADOWS]{};
-	DirectX::SimpleMath::Vector4 pointDepthParams[MAX_POINT_SHADOWS]{};
+	DirectX::SimpleMath::Matrix spotViewProjection[MaxSpotShadows]{};
+	DirectX::SimpleMath::Vector4 pointDepthParams[MaxPointShadows]{};
 	float shadowStrength = 1.0f;
 	int shadowEnabled = 0;
 	float padding[2]{};

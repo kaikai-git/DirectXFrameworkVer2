@@ -2,7 +2,7 @@
 
 #include "GameObject.h"
 #include "RectTransform.h"
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "UIText.h"
@@ -23,14 +23,14 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 
 
 	// キーを保存しておく（デバッグUIで使うため）
-	currentImageKey = assetKey;
+	mCurrentImageKey = assetKey;
 
 	// マップから実際のパスを取得してロードする
 	std::string filePath = AssetRegistry::GetInstance().GetSpritePath(assetKey);
 
 	if (filePath != "")
 	{
-		mTexture = ResourseManager::LoadTexture(filePath);
+		mTexture = ResourceManager::LoadTexture(filePath);
 
 	}
 
@@ -68,7 +68,7 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 
 	//これは外部から渡すようにする
 	//// シェーダオブジェクト生成
-	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::Sprite)))
 	{
 		return;
 	}
@@ -130,12 +130,12 @@ void Image::DrawUI(Renderer* renderer)
 void Image::SetImage(const std::string& imageKey)
 {
 	// キーを保存しておく（デバッグUIで使うため）
-	currentImageKey = imageKey;
+	mCurrentImageKey = imageKey;
 
 	// マップから実際のパスを取得してロードする
 	std::string filePath = AssetRegistry::GetInstance().GetSpritePath(imageKey);
 
-	mTexture = ResourseManager::LoadTexture(filePath);
+	mTexture = ResourceManager::LoadTexture(filePath);
 }
 
 //色を差し替え
@@ -168,14 +168,14 @@ void Image::LoadComponent(const nlohmann::json& compJson)
 nlohmann::json Image::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
-	compJson["ImagePass"] = currentImageKey;
+	compJson["ImagePass"] = mCurrentImageKey;
 	return compJson;
 }
 
 void Image::DebugComponent()
 {
 	//プルダウンで差し替え先の画像を選択出来るように
-	std::string selectedImageKey = currentImageKey;
+	std::string selectedImageKey = mCurrentImageKey;
 	if (AssetSelectorGUI::Draw(
 		"ImageAll",
 		selectedImageKey,

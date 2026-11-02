@@ -30,7 +30,7 @@ float StaticNoise(uint2 cell, uint frame)
  * @param input 分離した画面メッシュの補間済みデータ
  * @return 点灯画面の色
  */
-float4 main(PS_IN input) : SV_TARGET
+float4 main(PSInput input) : SV_TARGET
 {
 	float2 uv = saturate(input.tex);
 	uint frame = (uint)floor(tvTime * tvNoiseFramesPerSecond);

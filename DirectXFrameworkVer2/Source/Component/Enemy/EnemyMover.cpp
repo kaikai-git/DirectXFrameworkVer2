@@ -14,8 +14,8 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkSpeed", "WalkSpeed", enemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashSpeed", "DashSpeed", enemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("WalkFootstepInterval", "WalkFootstepInterval", mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
 	RegisterFloatProperty("DashFootstepInterval", "DashFootstepInterval", mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
 
@@ -24,16 +24,16 @@ EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 
 void EnemyMover::StartRuntime()
 {
-	navMeshAgent = mOwner->GetComponent<NavMeshAgent>();
+	mNavMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
 void EnemyMover::UpdateRuntime(float deltaTime)
 {
 	UpdateMoveState();
 	UpdateFootStepSE(deltaTime);
-	if (navMeshAgent)
+	if (mNavMeshAgent)
 	{
-		LookAtDirection(navMeshAgent->GetMoveDirection());
+		LookAtDirection(mNavMeshAgent->GetMoveDirection());
 	}
 }
 
@@ -63,25 +63,25 @@ void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 
 void EnemyMover::Stop()
 {
-	if (navMeshAgent)
+	if (mNavMeshAgent)
 	{
-		navMeshAgent->Stop();
+		mNavMeshAgent->Stop();
 	}
 }
 
 bool EnemyMover::HasPath() const
 {
-	return navMeshAgent && navMeshAgent->HasPath();
+	return mNavMeshAgent && mNavMeshAgent->HasPath();
 }
 
 bool EnemyMover::HasArrived() const
 {
-	return navMeshAgent && navMeshAgent->HasArrived();
+	return mNavMeshAgent && mNavMeshAgent->HasArrived();
 }
 
 void EnemyMover::UpdateFootStepSE(float deltaTime)
 {
-	if (!mTransform || !navMeshAgent || !navMeshAgent->HasPath() || navMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
+	if (!mTransform || !mNavMeshAgent || !mNavMeshAgent->HasPath() || mNavMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
 	{
 		//停止中は計測せず、次に移動したフレームですぐ最初の一歩を鳴らす
 		mFootstepTimer = 0.0f;
@@ -110,25 +110,25 @@ void EnemyMover::UpdateFootStepSE(float deltaTime)
 void EnemyMover::UpdateMoveState()
 {
 
-	switch (currentMoveState)
+	switch (mCurrentMoveState)
 	{
-	case EnemyMoveState::WALK:
+	case EnemyMoveState::Walk:
 		mCurrentFootstepInterval = mFootstepWalkInterval;
-		mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
-		 navMeshAgent->SetMoveSpeed(enemyWalkSpeed);
+		mCurrentSeLabel = SELabel::EnemyWalk;
+		 mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
 		break;
 
-	case EnemyMoveState::DASH:
+	case EnemyMoveState::Dash:
 		mCurrentFootstepInterval = mFootstepDashInterval;
-		mCurrentSeLabel = SE_LABEL::ENEMY_DASH;
-		navMeshAgent->SetMoveSpeed(enemyDashSpeed);
+		mCurrentSeLabel = SELabel::EnemyDash;
+		mNavMeshAgent->SetMoveSpeed(mEnemyDashSpeed);
 		break;
 
 	default:
-		currentMoveState = EnemyMoveState::WALK;
+		mCurrentMoveState = EnemyMoveState::Walk;
 		mCurrentFootstepInterval = mFootstepWalkInterval;
-		mCurrentSeLabel = SE_LABEL::ENEMY_WALK;
-		navMeshAgent->SetMoveSpeed(enemyWalkSpeed);
+		mCurrentSeLabel = SELabel::EnemyWalk;
+		mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
 
 		break;
 	}
@@ -147,30 +147,30 @@ bool EnemyMover::SetDestination(GameObject* gameObject)
 		return false;
 	}
 
-	if (!navMeshAgent)
+	if (!mNavMeshAgent)
 	{
 		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
 		return false;
 	}
 
-	targetTransform = gameObject->GetComponent<Transform>();
-	if (!targetTransform)
+	mTargetTransform = gameObject->GetComponent<Transform>();
+	if (!mTargetTransform)
 	{
 		std::cerr << "EnemyMover: target Transform not found." << std::endl;
 		return false;
 	}
 
-	return navMeshAgent->SetDestination(targetTransform->GetWorldPosition());
+	return mNavMeshAgent->SetDestination(mTargetTransform->GetWorldPosition());
 }
 
 bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 {
-	if (!navMeshAgent)
+	if (!mNavMeshAgent)
 	{
 		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
 		return false;
 	}
 
-	return navMeshAgent->SetDestination(destination);
+	return mNavMeshAgent->SetDestination(destination);
 
 }

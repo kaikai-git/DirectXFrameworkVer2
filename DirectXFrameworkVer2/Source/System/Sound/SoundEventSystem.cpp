@@ -41,7 +41,7 @@ void SoundEventSystem::RemoveObserver(ISoundObserver* observer)
 
 void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 {
-	if (soundEvent.seLabel == SE_LABEL::MAX)
+	if (soundEvent.seLabel == SELabel::Max)
 	{
 		return;
 	}
@@ -98,7 +98,7 @@ void SoundEventSystem::Update(float deltaTime)
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
 		//タイトル画面にはプレイヤーがいないため、未検出でも警告せず通常の音量で再生する。
-		if (GameObject* player = scene->FindGameObjectWithTag(Tag::PLAYER))
+		if (GameObject* player = scene->FindGameObjectWithTag(Tag::Player))
 		{
 			listenerTransform = player->GetComponent<Transform>();
 		}
@@ -106,7 +106,7 @@ void SoundEventSystem::Update(float deltaTime)
 
 	for (const ResolvedSoundEvent& soundEvent : mSoundEvents)
 	{
-		if (soundEvent.seLabel != SE_LABEL::MAX)
+		if (soundEvent.seLabel != SELabel::Max)
 		{
 			float volumeMultiplier = std::clamp(soundEvent.volumeMultiplier, 0.0f, 1.0f);
 

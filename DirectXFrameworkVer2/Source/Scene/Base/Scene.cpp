@@ -33,22 +33,22 @@ Scene::~Scene()
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
-	pendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
+	mPendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
 }
 
 //待機オブジェクトをシーンオブジェクトに移動
 void Scene::AddPendingObjToSceneObj()
 {
-	if (pendingSceneGameObjects.empty())return;
+	if (mPendingSceneGameObjects.empty())return;
 
-	for (auto& pendingObj : pendingSceneGameObjects)
+	for (auto& pendingObj : mPendingSceneGameObjects)
 	{
-		sceneGameObjects.push_back(std::move(pendingObj));
+		mSceneGameObjects.push_back(std::move(pendingObj));
 	}
 
-	isRequestSeparateLayer = true;
+	mIsRequestSeparateLayer = true;
 
-	pendingSceneGameObjects.clear();
+	mPendingSceneGameObjects.clear();
 }
 
 /**
@@ -56,37 +56,37 @@ void Scene::AddPendingObjToSceneObj()
  */
 void Scene::Destroy()
 {
-	size_t beforeDestroySize = sceneGameObjects.size();
+	size_t beforeDestroySize = mSceneGameObjects.size();
 	// Editorが保持する選択対象を破棄前に解除し、次のInspector描画で解放済み領域を読まない。
-	for (const auto& obj : sceneGameObjects)
+	for (const auto& obj : mSceneGameObjects)
 	{
 		//今から削除するGameObjectが選択中なら、選択解除しておく
-		if (obj->GetIsDestroy())
+		if (obj->IsDestroyed())
 		{
 			Debugger::GetInstance().ClearSelectionIfMatches(obj.get());
 		}
 	}
 
-	sceneGameObjects.erase(
-		std::remove_if(sceneGameObjects.begin(), sceneGameObjects.end(),
+	mSceneGameObjects.erase(
+		std::remove_if(mSceneGameObjects.begin(), mSceneGameObjects.end(),
 			[](const std::unique_ptr<GameObject>& obj)
 			{
 				return
-					obj->GetIsDestroy();
+					obj->IsDestroyed();
 			}),
-		sceneGameObjects.end()
+		mSceneGameObjects.end()
 	);
 
 	//破壊されたオブジェクトがあればレイヤー更新依頼
-	if (beforeDestroySize != sceneGameObjects.size())
+	if (beforeDestroySize != mSceneGameObjects.size())
 	{
-		isRequestSeparateLayer = true;
+		mIsRequestSeparateLayer = true;
 	}
 }
 
 GameObject* Scene::FindGameObject(std::string objName)
 {
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		if (object->GetName() == objName)
 		{
@@ -105,9 +105,9 @@ GameObject* Scene::FindGameObject(std::string objName)
  */
 GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 {
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
-		if (!object->GetIsDestroy() && object->GetUUID() == uuid)
+		if (!object->IsDestroyed() && object->GetUUID() == uuid)
 		{
 			return  object.get();
 		}
@@ -117,9 +117,9 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 
 GameObject* Scene::FindGameObjectWithTag(Tag tag)
 {
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
-		if (!object->GetIsDestroy() && object->GetTag() == tag)
+		if (!object->IsDestroyed() && object->GetTag() == tag)
 		{
 			return object.get();
 		}
@@ -131,7 +131,7 @@ void Scene::StartRuntime()
 {
 	AddPendingObjToSceneObj();
 	// すべてのGameObjectを先に配置し、StartRuntime内の参照解決で生成順に依存しないようにする。
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		object->StartRuntime();
 	}
@@ -144,7 +144,7 @@ void Scene::StartRuntime()
 void Scene::StartEditor()
 {
 	AddPendingObjToSceneObj();
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		object->StartEditor();
 	}
@@ -153,7 +153,7 @@ void Scene::StartEditor()
 void Scene::UpdateEditor(float deltaTime)
 {
 	StartEditor();
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		object->UpdateEditor(deltaTime);
 	}
@@ -166,7 +166,7 @@ void Scene::UpdateRuntime(float deltaTime)
 	StartRuntime();
 
 	//更新処理
-	for (auto& o : sceneGameObjects)
+	for (auto& o : mSceneGameObjects)
 	{
 		o->UpdateRuntime(deltaTime);
 
@@ -182,7 +182,7 @@ void Scene::UpdateRuntime(float deltaTime)
 void Scene::UpdatePaused(float deltaTime)
 {
 	AddPendingObjToSceneObj();
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		// Pause中の新規生成だけをStartさせる
 		object->StartRuntime();
@@ -190,7 +190,7 @@ void Scene::UpdatePaused(float deltaTime)
 	}
 
 	
-	for (auto& object : sceneGameObjects)
+	for (auto& object : mSceneGameObjects)
 	{
 		object->UpdateEditor(deltaTime);
 	}
@@ -204,7 +204,7 @@ void Scene::DrawWorld(Renderer* renderer)
 	SeparateLayer();
 
 	//通常3Dオブジェクトを先に描画
-	for (auto& targetLayer : layerGameObjects)
+	for (auto& targetLayer : mLayerGameObjects)
 	{
 		//UIレイヤーは後で描画するためスキップ
 		if (targetLayer.first == Layer::UI)
@@ -225,7 +225,7 @@ void Scene::DrawWorld(Renderer* renderer)
 void Scene::DrawWorldUI(Renderer* renderer)
 {
 	// レイヤー分けは同じフレームのDrawWorldで済んでいるため、その結果を使う。
-	for (auto& targetLayer : layerGameObjects)
+	for (auto& targetLayer : mLayerGameObjects)
 	{
 		// 画面座標で配置するUIレイヤーは、UI Passで描画する。
 		if (targetLayer.first == Layer::UI)
@@ -243,7 +243,7 @@ void Scene::DrawWorldUI(Renderer* renderer)
 void Scene::DrawTransparent(Renderer* renderer)
 {
 	// 同じScene Pass内のDrawWorldで作った分類を使い、画面座標のUIは後続パスへ残す。
-	for (auto& targetLayer : layerGameObjects)
+	for (auto& targetLayer : mLayerGameObjects)
 	{
 		if (targetLayer.first == Layer::UI) continue;
 		for (auto* object : targetLayer.second) object->DrawTransparentComponents(renderer);
@@ -253,10 +253,10 @@ void Scene::DrawTransparent(Renderer* renderer)
 void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
 {
 	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。
-	for (const auto& gameObject : sceneGameObjects)
+	for (const auto& gameObject : mSceneGameObjects)
 	{
 		if (!gameObject ||
-			gameObject->GetIsDestroy() ||
+			gameObject->IsDestroyed() ||
 			gameObject->GetSpace() != GameObjectSpace::World)
 		{
 			continue;
@@ -274,10 +274,10 @@ void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
  */
 void Scene::DrawDebug(Renderer* renderer)
 {
-	if (Debugger::GetInstance().isDebug)
+	if (Debugger::GetInstance().mIsDebug)
 	{
 		//全3Dオブジェクトの後からデバッグ形状を重ねる
-		for (auto& targetLayer : layerGameObjects)
+		for (auto& targetLayer : mLayerGameObjects)
 		{
 			for (auto& layerGameObject : targetLayer.second)
 			{
@@ -295,8 +295,8 @@ void Scene::DrawUI(Renderer* renderer)
 {
 	SeparateLayer();
 
-	const auto uiLayer = layerGameObjects.find(Layer::UI);
-	if (uiLayer == layerGameObjects.end())
+	const auto uiLayer = mLayerGameObjects.find(Layer::UI);
+	if (uiLayer == mLayerGameObjects.end())
 	{
 		return;
 	}
@@ -305,7 +305,7 @@ void Scene::DrawUI(Renderer* renderer)
 	auto drawSubtree = [renderer](auto&& self, GameObject* object) -> void
 	{
 		// UI以外の枝や非アクティブな枝は子孫も描画対象にしない。
-		if (!object || object->GetLayer() != Layer::UI || !object->GetActive())
+		if (!object || object->GetLayer() != Layer::UI || !object->IsActive())
 		{
 			return;
 		}
@@ -327,23 +327,23 @@ void Scene::DrawUI(Renderer* renderer)
 
 void Scene::SeparateLayer()
 {
-	if (!isRequestSeparateLayer)return;
+	if (!mIsRequestSeparateLayer)return;
 
-	layerGameObjects.clear();
+	mLayerGameObjects.clear();
 
-	for (auto& gameObject : sceneGameObjects)
+	for (auto& gameObject : mSceneGameObjects)
 	{
-		layerGameObjects[gameObject->GetLayer()].emplace_back(gameObject.get());
+		mLayerGameObjects[gameObject->GetLayer()].emplace_back(gameObject.get());
 	}
 
-	isRequestSeparateLayer = false;
+	mIsRequestSeparateLayer = false;
 }
 
 std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 {
 	std::vector<GameObject*>rawGameObjects;
-	rawGameObjects.reserve(sceneGameObjects.size());
-	for (const auto& gameObj : sceneGameObjects)
+	rawGameObjects.reserve(mSceneGameObjects.size());
+	for (const auto& gameObj : mSceneGameObjects)
 	{
 		rawGameObjects.push_back(gameObj.get());
 	}
@@ -354,11 +354,11 @@ void Scene::SaveSceneObj()
 {
 	const nlohmann::json sceneJson = SerializeScene();
 
-	std::ofstream file(sceneJsonPath);
+	std::ofstream file(mSceneJsonPath);
 	if (file.is_open())
 	{
 		file << std::setw(4) << sceneJson << std::endl;
-		std::cout << "Scene saved to " << sceneJsonPath << std::endl;
+		std::cout << "Scene saved to " << mSceneJsonPath << std::endl;
 	}
 }
 
@@ -371,7 +371,7 @@ nlohmann::json Scene::SerializeScene()
 	AddPendingObjToSceneObj();
 	Destroy();
 	nlohmann::json sceneJson;
-	for (auto& obj : sceneGameObjects)
+	for (auto& obj : mSceneGameObjects)
 	{
 		sceneJson["Objects"].push_back(obj->SaveGameObject());
 	}
@@ -379,11 +379,11 @@ nlohmann::json Scene::SerializeScene()
 }
 
 /**
- * @brief sceneJsonPathのファイルからシーンJSONを読み込む
+ * @brief mSceneJsonPathのファイルからシーンJSONを読み込む
  */
 void Scene::LoadSceneFromFile()
 {
-	std::ifstream file(sceneJsonPath);
+	std::ifstream file(mSceneJsonPath);
 
 	if (!file.is_open())return;
 
@@ -415,8 +415,8 @@ GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
 	//Spaceを持たない既存データはUIレイヤーから判定する。
 	int defaultSpace = static_cast<int>(GameObjectSpace::World);
 
-	//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GAME_OBJECTを使用
-	const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GAME_OBJECT));
+	//JSONからLayerを取得 "Layer" が存在しない場合は、Layer::GameObjectを使用
+	const int savedLayer = objData.value("Layer", static_cast<int>(Layer::GameObject));
 
 	//れいやーがUIの場合はSpaceをUIに設定
 	if (savedLayer == static_cast<int>(Layer::UI))
@@ -444,15 +444,15 @@ GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
  */
 std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
 {
-	camComps.clear();
+	mCamComps.clear();
 
-	for (const auto& obj: sceneGameObjects)
+	for (const auto& obj: mSceneGameObjects)
 	{
 		auto camComp = obj->GetComponent<CameraComponent>();
 		if (camComp)
 		{
 			//カメラコンポーネントがついていれば
-			camComps.push_back(camComp);
+			mCamComps.push_back(camComp);
 		}
 	}
 
@@ -460,10 +460,10 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 	for (size_t i = 0; i < windows.size(); ++i) 
 	{
 		CameraComponent* targetCamera = nullptr;
-		if (i < camComps.size()) 
+		if (i < mCamComps.size()) 
 		{
 			// 既存のカメラを割り当て
-			targetCamera = camComps[i];
+			targetCamera = mCamComps[i];
 		}
 		else 
 		{
@@ -485,5 +485,5 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 		}
 	}
 
-	return camComps;
+	return mCamComps;
 }

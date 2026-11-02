@@ -19,9 +19,9 @@ CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
     : Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("Radius", "Radius", radius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("Height", "Height", height, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", center, 0.1f);
+	RegisterFloatProperty("Radius", "Radius", mRadius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("Height", "Height", mHeight, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
 
 }
 
@@ -57,11 +57,11 @@ void CapsuleCollider::FitToMeshBounds(const MeshBounds& bounds)
  */
 void CapsuleCollider::SetRadius(float value)
 {
-    radius =  (std::max)(value, 0.0f);
+    mRadius =  (std::max)(value, 0.0f);
 
     // 高さが半径の直径を下回ると、上下の半球が重なってカプセルの形状定義が崩れる。
     // 半径を後から大きく変更した場合も有効なカプセルを維持するため、高さを同時に引き上げる。
-    height = (std::max)(height, radius * 2.0f);
+    mHeight = (std::max)(mHeight, mRadius * 2.0f);
 }
 
 /**
@@ -73,7 +73,7 @@ void CapsuleCollider::SetHeight(float value)
 
     // 高さは上下の半球の直径以上でなければならない。
     // これを下回る値を許すと、円柱部分の長さが負になり、底面と上面の位置関係を一意に扱えない。
-    height =  (std::max)(value, radius * 2.0f);
+    mHeight =  (std::max)(value, mRadius * 2.0f);
 }
 
 /**
@@ -84,7 +84,7 @@ void CapsuleCollider::SetHeight(float value)
  */
 void CapsuleCollider::SetCenter(float x, float y, float z)
 {
-    center = Vector3(x, y, z);
+    mCenter = Vector3(x, y, z);
 }
 
 /**
@@ -93,9 +93,9 @@ void CapsuleCollider::SetCenter(float x, float y, float z)
  * @param y Y座標
  * @param z Z座標
  */
-void CapsuleCollider::SetCenter(Vector3 _center)
+void CapsuleCollider::SetCenter(Vector3 center)
 {
-    center = _center;
+    mCenter = center;
 }
 
 /**
@@ -114,27 +114,27 @@ Physics::Capsule CapsuleCollider::GetWorldCapsule() const
  */
 Physics::Capsule CapsuleCollider::GetWorldCapsule(const Matrix& world) const
 {
-    // 通常はheightを使い、しゃがみなどの状態遷移中だけruntimeHeightを使う。
-    // runtimeHeightは保存値を汚さずに、移動判定と描画へ同じ一時形状を渡すための値
+    // 通常はmHeightを使い、しゃがみなどの状態遷移中だけmRuntimeHeightを使う。
+    // mRuntimeHeightは保存値を汚さずに、移動判定と描画へ同じ一時形状を渡すための値
     float activeHeight = 0.0f;  //今この瞬間に使うカプセルの高さ
 
-    //しゃがみ中などで runtimeHeight が設定されている場合
-    if (runtimeHeight >= 0.0f)
+    //しゃがみ中などで mRuntimeHeight が設定されている場合
+    if (mRuntimeHeight >= 0.0f)
     {
-        activeHeight = (std::max)(runtimeHeight, radius * 2.0f);
+        activeHeight = (std::max)(mRuntimeHeight, mRadius * 2.0f);
     }
     else
     {
-        activeHeight = height;
+        activeHeight = mHeight;
     }
 
     // 高さを縮めるときに中心を下へ、伸ばすときに中心を上へ移動させることで、
     // カプセルの底面を基準位置に固定する。これにより、しゃがみ中に足元まで動いてしまうのを防ぐ。
-    const Vector3 activeCenter = center + Vector3::Up * ((activeHeight - height) * 0.5f);
+    const Vector3 activeCenter = mCenter + Vector3::Up * ((activeHeight - mHeight) * 0.5f);
 
     // 全高は「中心線の長さ + 上下の半径」なので、中心線の片側の長さは高さの半分から半径を引いて求める。
     // 高さが直径と同じ場合は球になるため、負の長さを0に制限する。
-    const float halfSegment = (std::max)(activeHeight * 0.5f - radius, 0.0f);
+    const float halfSegment = (std::max)(activeHeight * 0.5f - mRadius, 0.0f);
 
     // 非等方スケールでは本来カプセルが楕円体に変形するが、Physics::Capsuleの半径は1つしか持てない。
     // 最大軸の倍率を使うことで、変形後のカプセルが実際の形状より小さくなって判定をすり抜けるのを防ぐ。
@@ -145,7 +145,7 @@ Physics::Capsule CapsuleCollider::GetWorldCapsule(const Matrix& world) const
     // 先にローカル空間で中心線を作り、最後にワールド行列を適用することで、中心・回転・移動を同じ規則で反映する。
     result.bottom = Vector3::Transform(activeCenter - Vector3::Up * halfSegment, world);
     result.top = Vector3::Transform(activeCenter + Vector3::Up * halfSegment, world);
-    result.radius = radius * scale;
+    result.radius = mRadius * scale;
     return result;
 }
 
@@ -174,7 +174,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
  */
 void CapsuleCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug ||
+    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug ||
         !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
@@ -190,8 +190,8 @@ void CapsuleCollider::DebugComponent()
 {
     Collider::DebugComponent();
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
-    float editedRadius = radius;
-    float editedHeight = height;
+    float editedRadius = mRadius;
+    float editedHeight = mHeight;
     if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
     if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
 }
@@ -204,8 +204,8 @@ void CapsuleCollider::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
 	// 半径と高さはSetterを通し、球より低いカプセルを作らない。
-	SetRadius(radius);
-	SetHeight(height);
+	SetRadius(mRadius);
+	SetHeight(mHeight);
 	// 実行時高さはシーンへ持ち越さず、保存されている基準高さから実行を開始する。
-	runtimeHeight = -1.0f;
+	mRuntimeHeight = -1.0f;
 }

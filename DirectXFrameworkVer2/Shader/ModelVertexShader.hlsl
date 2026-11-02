@@ -2,9 +2,9 @@
 
 #include "CommonModel.hlsli"
 
-PS_IN main(in VS_IN input)
+PSInput main(in VSInput input)
 {
-    PS_IN output;
+    PSInput output;
     
     const float4 worldPosition = mul(input.pos, world);
     output.pos = mul(worldPosition, view);

@@ -11,7 +11,7 @@ RoofVisibilityController::RoofVisibilityController(GameObject* owner, const int&
 void RoofVisibilityController::StartRuntime()
 {
 	// GameObjectは無効なComponentにも開始処理を呼ぶため、無効設定時は屋根の表示を変えない。
-	if (!GetEnable())
+	if (!IsEnabled())
 	{
 		return;
 	}

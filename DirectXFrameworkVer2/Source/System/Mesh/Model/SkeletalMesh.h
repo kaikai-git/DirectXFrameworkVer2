@@ -89,9 +89,9 @@ public:
 	) const;
 
 	/** @return サブメッシュ情報 */
-	const std::vector<SUBSET>& GetSubsets() const { return mSubsets; }
+	const std::vector<Subset>& GetSubsets() const { return mSubsets; }
 	/** @return マテリアル情報 */
-	const std::vector<MATERIAL>& GetMaterials() const { return mMaterials; }
+	const std::vector<MaterialData>& GetMaterials() const { return mMaterials; }
 	/** @return マテリアル別テクスチャ */
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures() const { return mTextures; }
 
@@ -141,8 +141,8 @@ private:
 	) const;
 
 	std::vector<SkinnedVertex> mSkinnedVertices;
-	std::vector<SUBSET> mSubsets;
-	std::vector<MATERIAL> mMaterials;
+	std::vector<Subset> mSubsets;
+	std::vector<MaterialData> mMaterials;
 	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;
 	std::vector<Bone> mBones;
 	std::unordered_map<std::string, unsigned int> mBoneMap;

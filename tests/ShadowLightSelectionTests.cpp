@@ -34,7 +34,7 @@ int main()
 		const auto fixture = originalDirectory.parent_path() / "x64/ShadowLightSelectionTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		SceneManager::GetInstance().RequestChangeScene(TITLE);
+		SceneManager::GetInstance().RequestChangeScene(SceneName::Title);
 		SceneManager::GetInstance().ApplyPendingChanges();
 		std::filesystem::current_path(originalDirectory);
 		std::vector<std::unique_ptr<GameObject>> owners;
@@ -71,12 +71,12 @@ int main()
 		manager.BuildLightBuffer(&frame, -1, 100);
 		Require(frame.spotCount == 0 && frame.pointCount == 10, "Limits must clamp to zero through ten");
 
-		lights[0]->SetEnable(false);
+		lights[0]->SetEnabled(false);
 		owners[1]->SetActive(false);
 		buffer = manager.BuildLightBuffer(&frame);
 		Require(buffer.lightCount == 32 && frame.overflowLightCount == 6, "Disabled lights counted");
 		Require(buffer.lights[0].position.x == 98.0f && buffer.lights[31].position.x == 67.0f, "Disabled lights not skipped");
-		lights[0]->SetEnable(true);
+		lights[0]->SetEnabled(true);
 		owners[1]->SetActive(true);
 		lights[0]->LoadComponent({{"Range", 0.05f}});
 		lights[1]->LoadComponent({{"Intensity", 0.0f}});
@@ -120,19 +120,19 @@ int main()
 		manager.BuildLightBuffer(&frame, 0, 0);
 		Require(manager.IsLightVisible(lights[39], targetPosition, target), "Illumination fixture target not visible");
 		Require(manager.CalculateIllumination(targetPosition, target) > 0.0f, "Render cap affected AI illumination");
-		lights[39]->SetEnable(false);
+		lights[39]->SetEnabled(false);
 		Require(manager.CalculateIllumination(targetPosition, target) == 0.0f, "Disabled light still affects AI illumination");
 		owners.clear();
 		buffer = manager.BuildLightBuffer(&frame);
 		Require(buffer.lightCount == 0 && frame.spotCount == 0 && frame.pointCount == 0, "Removed lights retained");
-		SceneManager::GetInstance().Shutdown();
+		SceneManager::GetInstance().Uninit();
 		std::cout << "ShadowLightSelectionTests PASS\n";
 		return 0;
 	}
 	catch (const std::exception& error)
 	{
 		std::filesystem::current_path(originalDirectory);
-		SceneManager::GetInstance().Shutdown();
+		SceneManager::GetInstance().Uninit();
 		std::cerr << error.what() << '\n';
 		return 1;
 	}

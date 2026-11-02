@@ -7,16 +7,16 @@ class BottleItem : public ItemComponent
 {
 	DECLARE_COMPONENT(BottleItem)
 
-	enum BottleState
+	enum class BottleState
 	{
-		WAIT,
-		FLYING,
-		CRACKED	,
-		END,
+		Wait,
+		Flying,
+		Cracked	,
+		End,
 	};
 private:
 
-	BottleState mState = BottleState::WAIT;
+	BottleState mState = BottleState::Wait;
 	float mThrowForce = 10.0f; //投げる力
 	float mThrowRotateSpeed = 720.0f; //投げている間の前転速度（毎秒2回転）
 	float mThrowAngle = 30.0f;		 //カメラのピッチ角へ加える投擲角度。正の値ほど上向きに投げる
@@ -52,7 +52,7 @@ public:
 	 * 投げた瓶は所持状態から外れるが、割れて破棄されるまでの間に拾われると投擲が成立しないため取得させない。
 	 * @return 投擲前でインベントリに無い場合はtrue
 	 */
-	bool IsPickupAvailable() const override { return mState == BottleState::WAIT && ItemComponent::IsPickupAvailable(); }
+	bool IsPickupAvailable() const override { return mState == BottleState::Wait && ItemComponent::IsPickupAvailable(); }
 	void Draw(Renderer* renderer) override;
 	void Fly(float deltaTime);
 	ItemUseResult Use(const ItemUseContext& context) override;

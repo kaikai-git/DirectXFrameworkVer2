@@ -4,7 +4,7 @@
 #include <memory>
 Camera::Camera()
 {
-	gameObjName = "Camera";
+	mGameObjName = "Camera";
 	Transform* t = GetComponent<Transform>();
 	t->SetLocalPosition(0,0,-10);
 	AddComponent<CameraComponent>(1);

@@ -7,7 +7,7 @@
 #include "SoundManager.h"
 
 ChaseState::ChaseState(EnemyAIContext* context)
-	: context(context)
+	: mContext(context)
 {
 }
 
@@ -18,42 +18,42 @@ void ChaseState::EnterState()
 {
     mRepathTimer = 0.0f;
 
-	if (context &&
-		context->enemyAIBlackBoard &&
-		context->enemyMover)
+	if (mContext &&
+		mContext->enemyAIBlackBoard &&
+		mContext->enemyMover)
 	{
-		context->enemyMover->SetDestination(context->enemyAIBlackBoard->lastKnownPlayerPosition);
+		mContext->enemyMover->SetDestination(mContext->enemyAIBlackBoard->mLastKnownPlayerPosition);
 		mRepathTimer = mRepathInterval;
 	}
-	context->enemyMover->SetMoveState(EnemyMoveState::DASH);
+	mContext->enemyMover->SetMoveState(EnemyMoveState::Dash);
 
 	// 更新ごとに曲が先頭へ戻らないよう、追跡状態への遷移時にだけBGMを切り替える。
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::CHASE,0.2f);
+	SoundManager::GetInstance().SwitchBGM(BGMLabel::Chase,0.2f);
 }
 
 
 void ChaseState::UpdateState(float deltaTime)
 {
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->enemyMover ||
-		!context->stateMachine)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->enemyMover ||
+		!mContext->stateMachine)
 	{
 		return;
 	}
 
-    EnemyAIBlackBoard* blackboard = context->enemyAIBlackBoard;
-	if (context->enemyAttack && context->enemyAttack->IsTargetInRange(blackboard->player))
+    EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
+	if (mContext->enemyAttack && mContext->enemyAttack->IsTargetInRange(blackboard->mPlayer))
 	{
-		context->stateMachine->ChangeState(EnemyStateType::ATTACK);
+		mContext->stateMachine->ChangeState(EnemyStateType::Attack);
 		return;
 	}
 
     // プレイヤーを見失った場合は、Searchへ遷移する
 
-	if (!blackboard->canSeePlayer)
+	if (!blackboard->mCanSeePlayer)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::SEARCH);
+		mContext->stateMachine->ChangeState(EnemyStateType::Search);
 
 		return;
 	}
@@ -62,7 +62,7 @@ void ChaseState::UpdateState(float deltaTime)
 
     if (mRepathTimer <= 0.0f)
     {
-        context->enemyMover->SetDestination(blackboard->lastKnownPlayerPosition);
+        mContext->enemyMover->SetDestination(blackboard->mLastKnownPlayerPosition);
 
         mRepathTimer = mRepathInterval;
     }
@@ -71,13 +71,13 @@ void ChaseState::UpdateState(float deltaTime)
 void ChaseState::ExitState()
 {
 	// 状態機械はExitStateの前に遷移先を記録するため、攻撃へ移る場合は追跡BGMを維持する。
-	if (context &&
-		context->stateMachine &&
-		context->stateMachine->GetCurrentState() == EnemyStateType::ATTACK)
+	if (mContext &&
+		mContext->stateMachine &&
+		mContext->stateMachine->GetCurrentState() == EnemyStateType::Attack)
 	{
 		return;
 	}
 
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::ENVIROMENT,0.8f);
+	SoundManager::GetInstance().SwitchBGM(BGMLabel::Environment,0.8f);
 
 }

@@ -24,6 +24,6 @@ private:
 
 
 
-	EnemyAIContext* context = nullptr;
+	EnemyAIContext* mContext = nullptr;
 };
 

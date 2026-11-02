@@ -41,12 +41,12 @@ int main()
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
-		AssetRegistry::GetInstance().Initialize(projectDir / "assets");
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// 本番シーンの敵や演出を起動せず、UIだけを同じJSONから読み込む。
 		const auto fixture = projectDir.parent_path() / "x64/ItemPickupPromptTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		Scene* scene = manager.GetCurrentScene();
@@ -128,53 +128,53 @@ int main()
 		promptObject->SetActive(false);
 		for (GameObject* part : parts)
 		{
-			Require(!part->GetActive(), "Inactive prompt root must hide its UI parts");
+			Require(!part->IsActive(), "Inactive prompt root must hide its UI parts");
 		}
 		promptObject->SetActive(true);
-		Require(key->GetEnable() && name->GetEnable() && background->GetEnable() && marker->GetEnable(), "Edit preview hidden");
+		Require(key->IsEnabled() && name->IsEnabled() && background->IsEnabled() && marker->IsEnabled(), "Edit preview hidden");
 		player->StartRuntime();
 		bottle->StartRuntime();
 		controller->StartRuntime();
-		Require(!key->GetEnable() && !name->GetEnable() && !background->GetEnable() && !marker->GetEnable(), "Play start must hide all parts");
-		InputAction::ChangeActionMap(PLAYER);
+		Require(!key->IsEnabled() && !name->IsEnabled() && !background->IsEnabled() && !marker->IsEnabled(), "Play start must hide all parts");
+		InputAction::ChangeActionMap(ActionMap::Player);
 		detector->UpdateRuntime(0.0f);
 		Require(detector->CanInteract(), "Fixture ray must hit item");
-		Require(isBottleOutlined() && !bottleRenderer->GetOutlineEnabled(),
+		Require(isBottleOutlined() && !bottleRenderer->IsOutlineEnabled(),
 			"Focused item must be outlined without changing the saved outline setting");
 		controller->UpdateRuntime(0.0f);
-		Require(key->GetEnable() && name->GetText() == "空き瓶" && background->GetEnable() && marker->GetEnable(), "Item prompt missing");
+		Require(key->IsEnabled() && name->GetText() == "空き瓶" && background->IsEnabled() && marker->IsEnabled(), "Item prompt missing");
 		Require(key->SaveComponent().at("ImagePass") == "prompt_pad_a", "Initial pad icon mismatch");
-		item->SetEnable(false);
+		item->SetEnabled(false);
 		controller->UpdateRuntime(0.0f);
-		Require(key->GetEnable(), "Item Enable must not differ from pickup rules");
-		InputAction::ChangeActionMap(UI);
+		Require(key->IsEnabled(), "Item Enable must not differ from pickup rules");
+		InputAction::ChangeActionMap(ActionMap::UI);
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable() && !name->GetEnable(), "UI action map must hide prompt");
+		Require(!key->IsEnabled() && !name->IsEnabled(), "UI action map must hide prompt");
 		// 取得キーが効かない間は、プロンプトと同じく縁取りも消える。
 		detector->UpdateRuntime(0.0f);
 		Require(isBottleOutlineCleared(), "UI action map must remove item outline");
-		InputAction::ChangeActionMap(PLAYER);
+		InputAction::ChangeActionMap(ActionMap::Player);
 		detector->UpdateRuntime(0.0f);
 		Require(isBottleOutlined(), "Returning to the player map must restore item outline");
-		detector->SetEnable(false);
+		detector->SetEnabled(false);
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Disabled detector must hide prompt");
-		detector->SetEnable(true);
+		Require(!key->IsEnabled(), "Disabled detector must hide prompt");
+		detector->SetEnabled(true);
 		player->SetActive(false);
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Inactive detector owner must hide prompt");
+		Require(!key->IsEnabled(), "Inactive detector owner must hide prompt");
 		player->SetActive(true);
 		controller->LoadComponent({{"DetectorObject", ""}, {"GamepadIconKey", "prompt_key_f"}});
 		controller->UpdateRuntime(0.0f);
-		Require(key->GetEnable() && key->SaveComponent().at("ImagePass") == "prompt_key_f", "Tag fallback or changed icon key failed");
+		Require(key->IsEnabled() && key->SaveComponent().at("ImagePass") == "prompt_key_f", "Tag fallback or changed icon key failed");
 		controller->LoadComponent({{"DetectorObject", "missing-object"}});
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Missing explicit detector must not fall back");
+		Require(!key->IsEnabled(), "Missing explicit detector must not fall back");
 		controller->LoadComponent({{"DetectorObject", player->GetUUID()}});
 		bottle->GetTransform()->SetLocalPosition(10.0f, 0.0f, 2.0f);
 		detector->UpdateRuntime(0.0f);
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Looking away must hide prompt");
+		Require(!key->IsEnabled(), "Looking away must hide prompt");
 		Require(isBottleOutlineCleared(), "Looking away must remove item outline");
 		GameObject* television = GameObject::Instantiate("Television");
 		television->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
@@ -185,7 +185,7 @@ int main()
 		detector->UpdateRuntime(0.0f);
 		Require(detector->CanInteract(), "TV must remain interactable");
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Non-item interactable must not show pickup prompt");
+		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
 		television->SetActive(false);
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		detector->UpdateRuntime(0.0f);
@@ -193,15 +193,15 @@ int main()
 		item->OnInteracted(player);
 		Require(item->IsInInventory(), "Pickup must still work for disabled ItemComponent");
 		controller->UpdateRuntime(0.0f);
-		Require(!key->GetEnable(), "Pickup must immediately hide prompt");
+		Require(!key->IsEnabled(), "Pickup must immediately hide prompt");
 		// 手元に移ったアイテムを縁取ったまま表示しない。
 		detector->UpdateRuntime(0.0f);
 		Require(isBottleOutlineCleared(), "Picked-up item must lose its outline");
 		name->GetOwner()->Destroy();
 		key->GetOwner()->Destroy();
 		controller->UpdateRuntime(0.0f);
-		Require(!background->GetEnable() && !marker->GetEnable(), "Destroyed optional parts must be safe");
-		manager.Shutdown();
+		Require(!background->IsEnabled() && !marker->IsEnabled(), "Destroyed optional parts must be safe");
+		manager.Uninit();
 		std::cout << "PASS: Edit/Play visibility, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup, item outline and destroyed references\n";
 		return 0;
 	}

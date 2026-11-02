@@ -2,9 +2,9 @@
 #include <algorithm>
 #include <cmath>
 
-void BGMFader::StartFade(BGM_LABEL label, float targetVolume, float seconds, bool stopWhenDone)
+void BGMFader::StartFade(BGMLabel label, float targetVolume, float seconds, bool stopWhenDone)
 {
-	FadeState& state = states[static_cast<std::size_t>(label)];
+	FadeState& state = mStates[static_cast<std::size_t>(label)];
 	state.targetVolume = std::clamp(targetVolume, 0.0f, 1.0f);
 	state.stopWhenDone = stopWhenDone && state.targetVolume == 0.0f;
 	state.stopRequested = false;
@@ -21,9 +21,9 @@ void BGMFader::StartFade(BGM_LABEL label, float targetVolume, float seconds, boo
 	state.changePerSecond = std::fabs(state.targetVolume - state.volume) / seconds;
 }
 
-void BGMFader::SetVolumeImmediately(BGM_LABEL label, float volume)
+void BGMFader::SetVolumeImmediately(BGMLabel label, float volume)
 {
-	FadeState& state = states[static_cast<std::size_t>(label)];
+	FadeState& state = mStates[static_cast<std::size_t>(label)];
 	state.volume = std::clamp(volume, 0.0f, 1.0f);
 	state.targetVolume = state.volume;
 	state.changePerSecond = 0.0f;
@@ -38,7 +38,7 @@ void BGMFader::Update(float deltaTime)
 		return;
 	}
 
-	for (FadeState& state : states)
+	for (FadeState& state : mStates)
 	{
 		if (state.volume == state.targetVolume)
 		{
@@ -63,14 +63,14 @@ void BGMFader::Update(float deltaTime)
 	}
 }
 
-float BGMFader::GetVolume(BGM_LABEL label) const
+float BGMFader::GetVolume(BGMLabel label) const
 {
-	return states[static_cast<std::size_t>(label)].volume;
+	return mStates[static_cast<std::size_t>(label)].volume;
 }
 
-bool BGMFader::ConsumeStopRequest(BGM_LABEL label)
+bool BGMFader::ConsumeStopRequest(BGMLabel label)
 {
-	FadeState& state = states[static_cast<std::size_t>(label)];
+	FadeState& state = mStates[static_cast<std::size_t>(label)];
 	if (!state.stopRequested)
 	{
 		return false;
@@ -81,12 +81,12 @@ bool BGMFader::ConsumeStopRequest(BGM_LABEL label)
 	return true;
 }
 
-bool BGMFader::IsStopping(BGM_LABEL label) const
+bool BGMFader::IsStopping(BGMLabel label) const
 {
-	return states[static_cast<std::size_t>(label)].stopWhenDone;
+	return mStates[static_cast<std::size_t>(label)].stopWhenDone;
 }
 
 void BGMFader::Reset()
 {
-	states = {};
+	mStates = {};
 }

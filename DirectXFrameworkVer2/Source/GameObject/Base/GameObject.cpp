@@ -26,12 +26,12 @@ std::string GameObject::GenerateUUID()
  */
 GameObject::GameObject(GameObjectSpace space) : mSpace(space)
 {
-	uuid = GenerateUUID();
+	mUUID = GenerateUUID();
 
 	//座標系を最初に作成
 	if (mSpace == GameObjectSpace::UI)
 	{
-		layer = Layer::UI;
+		mLayer = Layer::UI;
 		AddComponent<RectTransform>();
 	}
 	else
@@ -54,16 +54,16 @@ bool GameObject::RemoveComponent(Component* component)
 		return false;
 	}
 
-	auto iter = std::find_if(components.begin(),components.end(),
+	auto iter = std::find_if(mComponents.begin(),mComponents.end(),
 		[component](const std::unique_ptr<Component>& ownedComponent)
 		{
 			return ownedComponent.get() == component;
 		});
 
 
-	if (iter != components.end())
+	if (iter != mComponents.end())
 	{
-		components.erase(iter);
+		mComponents.erase(iter);
 		return true;
 	}
 
@@ -76,7 +76,7 @@ bool GameObject::RemoveComponent(Component* component)
  * @brief 自身とUIまたはWorldの祖先がすべて有効かを判定する
  * @return 描画・更新できる状態ならtrue
  */
-bool GameObject::GetActive() const
+bool GameObject::IsActive() const
 {
 	if (!mSelfActive)
 	{
@@ -89,14 +89,14 @@ bool GameObject::GetActive() const
 	{
 		if (Transform* parentTransform = t->GetParent())  // 親のTransformを取得
 		{
-			return parentTransform->GetOwner()->GetActive();
+			return parentTransform->GetOwner()->IsActive();
 		}
 	}
 	if (RectTransform* rect = GetRectTransform())
 	{
 		if (RectTransform* parentRect = rect->GetParent())
 		{
-			return parentRect->GetOwner()->GetActive();
+			return parentRect->GetOwner()->IsActive();
 		}
 	}
 		
@@ -111,11 +111,11 @@ bool GameObject::GetActive() const
  */
 void GameObject::StartRuntime()
 {
-	if (isRuntimeStarted)
+	if (mIsRuntimeStarted)
 	{
 		return;
 	}
-	if (!GetActive())
+	if (!IsActive())
 	{
 		// 非表示の間はComponentを開始しないが、親子関係だけは先に復元する。
 		// 復元しないと、表示した最初のフレームを親の外で描画したり、親の破棄で子が取り残されたりする。
@@ -123,12 +123,12 @@ void GameObject::StartRuntime()
 		return;
 	}
 
-	isRuntimeStarted = true;
+	mIsRuntimeStarted = true;
 
 	// コンポーネントのStartRuntime内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
 	std::vector<Component*> startTargets;
-	startTargets.reserve(components.size());
-	for (auto& comp : components)
+	startTargets.reserve(mComponents.size());
+	for (auto& comp : mComponents)
 	{
 		startTargets.push_back(comp.get());
 	}
@@ -144,7 +144,7 @@ void GameObject::StartRuntime()
  */
 void GameObject::StartEditor()
 {
-	if (!GetActive())
+	if (!IsActive())
 	{
 		// 非表示の子が親の外に置かれたままだと、Hierarchy・プレハブ保存・インスタンス更新の
 		// 親子走査から抜け落ち、親を作り直したときに存在しない親を指す孤立オブジェクトになる。
@@ -152,13 +152,13 @@ void GameObject::StartEditor()
 		return;
 	}
 
-	if (isEditorStarted) return;
-	isEditorStarted = true;
+	if (mIsEditorStarted) return;
+	mIsEditorStarted = true;
 
 	// StartEditor内でComponentが追加されてもvectorの走査を壊さず、追加分はAddComponentで起動する。
 	std::vector<Component*> startTargets;
-	startTargets.reserve(components.size());
-	for (auto& comp : components)
+	startTargets.reserve(mComponents.size());
+	for (auto& comp : mComponents)
 	{
 		startTargets.push_back(comp.get());
 	}
@@ -196,11 +196,11 @@ void GameObject::ResolveParentWhileInactive()
  */
 void GameObject::UpdateRuntime(float deltaTime)
 {
-	if (!GetActive())return;
+	if (!IsActive())return;
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable())
+		if (comp->IsEnabled())
 		{
 			// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
 			// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
@@ -216,14 +216,14 @@ void GameObject::UpdateRuntime(float deltaTime)
  */
 void GameObject::UpdateEditor(float deltaTime)
 {
-	if (!GetActive())
+	if (!IsActive())
 	{
 		return;
 	}
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable())
+		if (comp->IsEnabled())
 		{
 			// UpdateRuntimeと同様に、編集中に登録されるデバッグ図形もComponentのカテゴリで扱う。
 			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
@@ -234,7 +234,7 @@ void GameObject::UpdateEditor(float deltaTime)
 
 void GameObject::Draw(Renderer* renderer)
 {
-	if (!GetActive())return;
+	if (!IsActive())return;
 	DrawComponents(renderer);
 }
 
@@ -242,9 +242,9 @@ void GameObject::Draw(Renderer* renderer)
 void GameObject::DrawComponents(Renderer* renderer)
 {
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable())
+		if (comp->IsEnabled())
 		{
 			comp->Draw(renderer);
 		}
@@ -253,14 +253,14 @@ void GameObject::DrawComponents(Renderer* renderer)
 
 void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 {
-	if (!GetActive())
+	if (!IsActive())
 	{
 		return;
 	}
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (!comp->GetEnable())
+		if (!comp->IsEnabled())
 		{
 			continue;
 		}
@@ -275,11 +275,11 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 
 void GameObject::DrawUIComponents(Renderer* renderer)
 {
-	if (!GetActive())return;
+	if (!IsActive())return;
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable())
+		if (comp->IsEnabled())
 		{
 			comp->DrawUI(renderer);
 		}
@@ -288,11 +288,11 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 
 void GameObject::DrawWorldUIComponents(Renderer* renderer)
 {
-	if (!GetActive())return;
+	if (!IsActive())return;
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable())
+		if (comp->IsEnabled())
 		{
 			comp->DrawWorldUI(renderer);
 		}
@@ -301,10 +301,10 @@ void GameObject::DrawWorldUIComponents(Renderer* renderer)
 
 void GameObject::DrawTransparentComponents(Renderer* renderer)
 {
-	if (!GetActive()) return;
-	for (auto& comp : components)
+	if (!IsActive()) return;
+	for (auto& comp : mComponents)
 	{
-		if (comp->GetEnable()) comp->DrawTransparent(renderer);
+		if (comp->IsEnabled()) comp->DrawTransparent(renderer);
 	}
 }
 
@@ -314,11 +314,11 @@ void GameObject::DrawTransparentComponents(Renderer* renderer)
  */
 void GameObject::DrawDebugComponents(Renderer* renderer)
 {
-	if (!GetActive())return;
+	if (!IsActive())return;
 
-	for (auto& comp : components)
+	for (auto& comp : mComponents)
 	{
-		if (!comp->GetEnable())
+		if (!comp->IsEnabled())
 		{
 			continue;
 		}
@@ -341,7 +341,7 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
  */
 void GameObject::Destroy()
 {
-	if (isDead)
+	if (mIsDead)
 	{
 		return;
 	}
@@ -357,7 +357,7 @@ void GameObject::Destroy()
 	}
 
 	// 子を先に外しておくと、自身の親を外すときに子孫の付け替えが発生しない。
-	isDead = true;
+	mIsDead = true;
 	if (Transform* t = GetTransform())
 	{
 		t->SetParent(nullptr, false);
@@ -432,22 +432,22 @@ void GameObject::DebugGameObject()
 
 	ImGui::SetNextItemWidth(itemWidth);
 
-	std::string currentSelectedTag = TagToString(tag);
+	std::string currentSelectedTag = TagToString(mTag);
 
 	if (ImGui::BeginCombo("Tag", currentSelectedTag.c_str()))
 	{
-		for (int i = 0; i < (int)Tag::MAX; i++)
+		for (int i = 0; i < (int)Tag::Max; i++)
 		{
 			Tag nowSelectedTag = static_cast<Tag>(i);
 			std::string tagName = TagToString(nowSelectedTag);
 
 			//現在のタグのみを強調表示用のフラグ
-			bool isSelected = (tag == nowSelectedTag);
+			bool isSelected = (mTag == nowSelectedTag);
 
 			if (ImGui::Selectable(tagName.c_str(), isSelected))
 			{
 				// ユーザーが選んだものをlayerに代入
-				tag = nowSelectedTag;
+				mTag = nowSelectedTag;
 			}
 
 			// 選択中の項目にフォーカスを当てる
@@ -465,18 +465,18 @@ void GameObject::DebugGameObject()
 
 	// 横幅を指定
 	ImGui::SetNextItemWidth(itemWidth);	
-	std::string currentSelected = LayerToString(layer);
+	std::string currentSelected = LayerToString(mLayer);
 
 	//レイヤープルダウン
 	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
 	{
-		for (int i = 0; i < (int)Layer::MAX; i++)
+		for (int i = 0; i < (int)Layer::Max; i++)
 		{
 			Layer nowSelectedLayer = static_cast<Layer>(i);
 			std::string layerName = LayerToString(nowSelectedLayer);
 
 			//現在のレイヤーのみを強調表示用のフラグ
-			bool isSelected = (layer == nowSelectedLayer);
+			bool isSelected = (mLayer == nowSelectedLayer);
 
 			if (ImGui::Selectable(layerName.c_str(), isSelected))
 			{
@@ -496,7 +496,7 @@ void GameObject::DebugGameObject()
 
 	
 	//アクティブ状態管理
-	bool value = GetActive();
+	bool value = IsActive();
 	if (ImGui::Checkbox(checkboxLabel.c_str(), &value))
 	{
 		SetActive(value);
@@ -510,13 +510,13 @@ void GameObject::DebugGameObject()
 
 }
 
-void GameObject::SetLayer(Layer _layer)
+void GameObject::SetLayer(Layer layer)
 {
 
-	layer = _layer;
+	mLayer = layer;
 
 	//レイヤー更新依頼
-	SceneManager::GetInstance().GetCurrentScene()->RequestSeparaterLayer();
+	SceneManager::GetInstance().GetCurrentScene()->RequestSeparateLayer();
 
 }
 
@@ -529,21 +529,21 @@ nlohmann::json GameObject::SaveGameObject()
 	nlohmann::json objJson;
 
 	//基本情報の保存
-	objJson["Name"] = gameObjName;
+	objJson["Name"] = mGameObjName;
 	objJson["Active"] = mSelfActive;
-	objJson["Layer"] = static_cast<int>(layer); // enumはintで保存
-	objJson["Tag"]	 = static_cast<int>(tag);
-	objJson["Uuid"] = static_cast<std::string>(uuid);
+	objJson["Layer"] = static_cast<int>(mLayer); // enumはintで保存
+	objJson["Tag"]	 = static_cast<int>(mTag);
+	objJson["Uuid"] = static_cast<std::string>(mUUID);
 	objJson["Space"] = static_cast<int>(mSpace);
 
 	//コンポーネントの保存
-	for (const auto& comp : components) 
+	for (const auto& comp : mComponents) 
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
 		// 固有データを保存しないComponentにも、復元に必要な共通情報を付与する。
 		compJson["Type"] = comp->GetTypeName();
-		compJson["Enable"] = comp->GetEnable();
+		compJson["Enable"] = comp->IsEnabled();
 		objJson["Components"].push_back(compJson);
 	}
 
@@ -557,11 +557,11 @@ nlohmann::json GameObject::SaveGameObject()
 void GameObject::LoadGameObject(const nlohmann::json& inJson)
 {
 	//右の方はデフォルト値
-	gameObjName = inJson.value("Name", "DefaultName");
+	mGameObjName = inJson.value("Name", "DefaultName");
 	mSelfActive = inJson.value("Active", true);
-	layer = static_cast<Layer>(inJson.value("Layer", 0));
-	tag = static_cast<Tag>(inJson.value("Tag", 0));
-	uuid = inJson.value("Uuid", uuid); // 保存されたUUIDを復元
+	mLayer = static_cast<Layer>(inJson.value("Layer", 0));
+	mTag = static_cast<Tag>(inJson.value("Tag", 0));
+	mUUID = inJson.value("Uuid", mUUID); // 保存されたUUIDを復元
 
 	// コンポーネントのロード　Component情報があるかチェック
 	if (inJson.contains("Components") && inJson["Components"].is_array())
@@ -579,7 +579,7 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 			{
 				newComp->LoadComponent(compJson);
 				// 旧JSONにEnableがない場合は、生成時の既定値をそのまま使用する。
-				newComp->SetEnable(compJson.value("Enable", newComp->GetEnable()));
+				newComp->SetEnabled(compJson.value("Enable", newComp->IsEnabled()));
 			}
 		}
 	}

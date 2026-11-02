@@ -64,15 +64,15 @@ int main()
         TextTexture output;
         Require(renderer.CreateTextTexture(L"test", 256, 128, output) == E_UNEXPECTED,
             "Uninitialized call must fail");
-        Require(renderer.Initialize(nullptr) == E_INVALIDARG, "Null device must fail");
+        Require(renderer.Init(nullptr) == E_INVALIDARG, "Null device must fail");
 
         // ウィンドウを開かず、ソフトウェアデバイスで実際のDirect2D描画を検証する。
         ComPtr<ID3D11Device> device;
         Require(SUCCEEDED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr,
             D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION,
             device.GetAddressOf(), nullptr, nullptr)), "WARP device creation failed");
-        Require(renderer.Initialize(device.Get()) == S_OK, "Initialization failed");
-        Require(renderer.Initialize(device.Get()) == S_FALSE, "Repeated initialization failed");
+        Require(renderer.Init(device.Get()) == S_OK, "Initialization failed");
+        Require(renderer.Init(device.Get()) == S_FALSE, "Repeated initialization failed");
         Require(renderer.IsFontFamilyAvailable(L"DotGothic16"),
             "Asset font family was not registered");
 
@@ -114,17 +114,17 @@ int main()
         CheckPixels(device.Get(), output, false);
 
         output = {};
-        renderer.Shutdown();
-        renderer.Shutdown();
+        renderer.Uninit();
+        renderer.Uninit();
         Require(!renderer.IsInitialized(), "Shutdown failed");
-        Require(renderer.Initialize(device.Get()) == S_OK, "Reinitialization failed");
-        renderer.Shutdown();
+        Require(renderer.Init(device.Get()) == S_OK, "Reinitialization failed");
+        renderer.Uninit();
         std::cout << "PASS: text pixels, transparency, alpha, resize, validation, context state, lifecycle\n";
         return 0;
     }
     catch (const std::exception& error)
     {
-        renderer.Shutdown();
+        renderer.Uninit();
         std::cerr << "FAIL: " << error.what() << '\n';
         return 1;
     }

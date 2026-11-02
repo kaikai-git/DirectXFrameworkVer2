@@ -56,11 +56,11 @@ static void CheckShaderLayout()
 	D3D11_SHADER_TYPE_DESC member{};
 	lights->GetVariableByName("lights")->GetType()->GetMemberTypeByName("shadowIndex")->GetDesc(&member);
 	Require(member.Offset == offsetof(LightData, shadowIndex), "Shadow index offset mismatch");
-	auto* shadows = reflection->GetConstantBufferByName("shadowLightConstants");
+	auto* shadows = reflection->GetConstantBufferByName("ShadowLightConstants");
 	Require(SUCCEEDED(shadows->GetDesc(&desc)) && desc.Size == sizeof(ShadowSceneConstants), "Shadow constants size mismatch");
-	shadows->GetVariableByName("gPointDepthParams")->GetDesc(&variable);
+	shadows->GetVariableByName("pointDepthParams")->GetDesc(&variable);
 	Require(variable.StartOffset == offsetof(ShadowSceneConstants, pointDepthParams), "Point parameters offset mismatch");
-	shadows->GetVariableByName("gShadowEnabled")->GetDesc(&variable);
+	shadows->GetVariableByName("shadowEnabled")->GetDesc(&variable);
 	Require(variable.StartOffset == offsetof(ShadowSceneConstants, shadowEnabled), "Shadow enable offset mismatch");
 }
 
@@ -176,7 +176,7 @@ int main()
 		const UINT stride = sizeof(Vector3), offset = 0;
 		context->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
 		context->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
-		std::vector<SUBSET> subsets(1);
+		std::vector<Subset> subsets(1);
 		subsets[0].indexNum = 36;
 		const Vector3 positions[] = {{5,0,0}, {-5,0,0}, {0,5,0}, {0,-5,0}, {0,0,5}, {0,0,-5}};
 		/** @brief 六方向の箱を現在の影Passでカリングし、可視な箱だけ描画する */

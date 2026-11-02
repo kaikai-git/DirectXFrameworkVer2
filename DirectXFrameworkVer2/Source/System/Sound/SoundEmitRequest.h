@@ -12,7 +12,7 @@ class GameObject;
 struct SoundEmitRequest
 {
 	DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;	//音源の位置
-	SE_LABEL seLabel = SE_LABEL::MAX;											//鳴らすSE
+	SELabel seLabel = SELabel::Max;											//鳴らすSE
 	float volumeMultiplier = 1.0f;												//データベースの基準音量へ掛ける倍率
 	GameObject* source = nullptr;
 };

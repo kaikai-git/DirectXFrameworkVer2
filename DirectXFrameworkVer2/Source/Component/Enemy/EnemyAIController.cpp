@@ -14,12 +14,12 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("CanSeePlayer", "Can See Player", enemyAIBlackBoard.canSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterBoolProperty("HeardSound", "Heard Sound", enemyAIBlackBoard.heardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("TimeSincePlayerSeen", "Time Since Player Seen", enemyAIBlackBoard.timeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("TimeSinceSoundHeard", "Time Since Sound Heard", enemyAIBlackBoard.timeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterVector3Property("LastKnownPlayerPosition", "Last Known Player Position", enemyAIBlackBoard.lastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterVector3Property("LastHeardPosition", "Last Heard Position", enemyAIBlackBoard.lastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("CanSeePlayer", "Can See Player", mEnemyAIBlackBoard.mCanSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("HeardSound", "Heard Sound", mEnemyAIBlackBoard.mHeardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSincePlayerSeen", "Time Since Player Seen", mEnemyAIBlackBoard.mTimeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSinceSoundHeard", "Time Since Sound Heard", mEnemyAIBlackBoard.mTimeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastKnownPlayerPosition", "Last Known Player Position", mEnemyAIBlackBoard.mLastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastHeardPosition", "Last Heard Position", mEnemyAIBlackBoard.mLastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("SuspicionIncrease", "Suspicion Increase", mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
@@ -32,22 +32,22 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 
 void EnemyAIController::StartRuntime()
 {
-	enemyAIContext.stateMachine = &enemyStateMachine;
-	enemyAIContext.enemyAIBlackBoard = &enemyAIBlackBoard;
-	enemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
-	enemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
-	enemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
-	enemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
+	mEnemyAIContext.stateMachine = &mEnemyStateMachine;
+	mEnemyAIContext.enemyAIBlackBoard = &mEnemyAIBlackBoard;
+	mEnemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
+	mEnemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
+	mEnemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
+	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
-	enemyAIBlackBoard.Init();
-	enemyStateMachine.Init(&enemyAIContext);
+	mEnemyAIBlackBoard.Init();
+	mEnemyStateMachine.Init(&mEnemyAIContext);
 }
 
 void EnemyAIController::UpdateRuntime(float deltaTime)
 {
 	UpdatePerception(deltaTime);
 	UpdateSuspicion(deltaTime);
-	enemyStateMachine.Update(deltaTime);
+	mEnemyStateMachine.Update(deltaTime);
 }
 
 /**
@@ -59,17 +59,17 @@ void EnemyAIController::UpdateRuntime(float deltaTime)
  */
 void EnemyAIController::UpdateSuspicion(float deltaTime)
 {
-	EnemyAIBlackBoard& blackboard = enemyAIBlackBoard;
+	EnemyAIBlackBoard& blackboard = mEnemyAIBlackBoard;
 
-	if (blackboard.canSeePlayer)
+	if (blackboard.mCanSeePlayer)
 	{
 		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), mMinimumVisibility, 1.0f);
 		const float visibilityFactor = blackboard.GetVisibility();
 
 		//プレイヤーの距離による疑念度上昇
 		float distanceFactor = 1.0f;
-		Transform* playerTransform = blackboard.player ? blackboard.player->GetComponent<Transform>() : nullptr;
-		const float viewDistance = enemyAIContext.enemyVision ? enemyAIContext.enemyVision->GetViewDistance() : 0.0f;
+		Transform* playerTransform = blackboard.mPlayer ? blackboard.mPlayer->GetComponent<Transform>() : nullptr;
+		const float viewDistance = mEnemyAIContext.enemyVision ? mEnemyAIContext.enemyVision->GetViewDistance() : 0.0f;
 
 		if (mTransform && playerTransform && viewDistance > 0.0001f)
 		{
@@ -99,95 +99,95 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
  */
 void EnemyAIController::UpdatePerception(float deltaTime)
 {
-	EnemyVision* vision = enemyAIContext.enemyVision;
-	EnemyHearing* hearing = enemyAIContext.enemyHearing;
+	EnemyVision* vision = mEnemyAIContext.enemyVision;
+	EnemyHearing* hearing = mEnemyAIContext.enemyHearing;
 
 	
 	//視覚情報の更新
 	if (vision)
 	{
-		enemyAIBlackBoard.canSeePlayer = vision->CanSeeTarget();
-		enemyAIBlackBoard.SetIllumination(vision->GetTargetIllumination());
-		enemyAIBlackBoard.SetVisibility(vision->GetTargetVisibility());
+		mEnemyAIBlackBoard.mCanSeePlayer = vision->CanSeeTarget();
+		mEnemyAIBlackBoard.SetIllumination(vision->GetTargetIllumination());
+		mEnemyAIBlackBoard.SetVisibility(vision->GetTargetVisibility());
 
-		if (enemyAIBlackBoard.canSeePlayer && enemyAIBlackBoard.player)
+		if (mEnemyAIBlackBoard.mCanSeePlayer && mEnemyAIBlackBoard.mPlayer)
 		{
-			Transform* playerTransform = enemyAIBlackBoard.player->GetComponent<Transform>();
+			Transform* playerTransform = mEnemyAIBlackBoard.mPlayer->GetComponent<Transform>();
 
 			if (playerTransform)
 			{
-				enemyAIBlackBoard.lastKnownPlayerPosition = playerTransform->GetWorldPosition();
-				enemyAIBlackBoard.timeSincePlayerSeen = 0.0f;
+				mEnemyAIBlackBoard.mLastKnownPlayerPosition = playerTransform->GetWorldPosition();
+				mEnemyAIBlackBoard.mTimeSincePlayerSeen = 0.0f;
 			}
 		}
 		else
 		{
-			enemyAIBlackBoard.timeSincePlayerSeen += deltaTime;
+			mEnemyAIBlackBoard.mTimeSincePlayerSeen += deltaTime;
 		}
 	}
 	else
 	{
-		enemyAIBlackBoard.canSeePlayer = false;
-		enemyAIBlackBoard.SetIllumination(0.0f);
-		enemyAIBlackBoard.SetVisibility(0.0f);
+		mEnemyAIBlackBoard.mCanSeePlayer = false;
+		mEnemyAIBlackBoard.SetIllumination(0.0f);
+		mEnemyAIBlackBoard.SetVisibility(0.0f);
 
-		enemyAIBlackBoard.timeSincePlayerSeen += deltaTime;
+		mEnemyAIBlackBoard.mTimeSincePlayerSeen += deltaTime;
 	}
 
 
 	//聴覚情報の更新
 	DirectX::SimpleMath::Vector3 heardPosition;
 	//現在フレームで新しい音を聞いた場合だけtrueにする
-	enemyAIBlackBoard.heardSound = false;
+	mEnemyAIBlackBoard.mHeardSound = false;
 	if (hearing && hearing->ConsumeLastHeardPosition(heardPosition))
 	{
-		enemyAIBlackBoard.heardSound = true;
-		enemyAIBlackBoard.lastHeardPosition = heardPosition;
-		enemyAIBlackBoard.timeSinceSoundHeard = 0.0f;
+		mEnemyAIBlackBoard.mHeardSound = true;
+		mEnemyAIBlackBoard.mLastHeardPosition = heardPosition;
+		mEnemyAIBlackBoard.mTimeSinceSoundHeard = 0.0f;
 	}
 	else
 	{
-		enemyAIBlackBoard.timeSinceSoundHeard += deltaTime;
+		mEnemyAIBlackBoard.mTimeSinceSoundHeard += deltaTime;
 	}
 }
 
 void EnemyAIController::DebugComponent()
 {
 	Component::DebugComponent();
-	ImGui::Text("Player Illumination: %.3f", enemyAIBlackBoard.GetIllumination());
-	ImGui::Text("Player Visibility: %.3f", enemyAIBlackBoard.GetVisibility());
-	ImGui::Text("Suspicion: %.3f", enemyAIBlackBoard.GetSuspicion());
-	ImGui::ProgressBar(enemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
+	ImGui::Text("Player Illumination: %.3f", mEnemyAIBlackBoard.GetIllumination());
+	ImGui::Text("Player Visibility: %.3f", mEnemyAIBlackBoard.GetVisibility());
+	ImGui::Text("Suspicion: %.3f", mEnemyAIBlackBoard.GetSuspicion());
+	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
 
 
 	const char* stateName = "Unknown";
 
-	switch (enemyStateMachine.GetCurrentState())
+	switch (mEnemyStateMachine.GetCurrentState())
 	{
-		case EnemyStateType::PATROL:
+		case EnemyStateType::Patrol:
 			stateName = "Patrol";
 			break;
 
-		case EnemyStateType::IDLE:
+		case EnemyStateType::Idle:
 			stateName = "Idle";
 			break;
 
-		case EnemyStateType::CHASE:
+		case EnemyStateType::Chase:
 			stateName = "Chase";
 			break;
 
-		case EnemyStateType::INVESTIGATE:
+		case EnemyStateType::Investigate:
 			stateName = "Investigate";
 			break;
 
-		case EnemyStateType::SEARCH:
+		case EnemyStateType::Search:
 			stateName = "Search";
 			break;
 
-		case EnemyStateType::ALERT:
+		case EnemyStateType::Alert:
 			stateName = "Alert";
 			break;
-		case EnemyStateType::ATTACK:
+		case EnemyStateType::Attack:
 			stateName = "Attack";
 			break;
 	}

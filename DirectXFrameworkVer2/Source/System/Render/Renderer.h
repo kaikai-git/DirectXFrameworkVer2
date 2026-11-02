@@ -18,14 +18,14 @@
 #define SAFE_RELEASE(p){if(NULL != p){p->Release(); p = NULL;}}
 
 // ブレンドステート
-enum EBlendState 
+enum class BlendState
 {
-	BS_NONE = 0,							// 半透明合成無し
-	BS_ALPHABLEND,							// 半透明合成
-	BS_ADDITIVE,							// 加算合成
-	BS_SUBTRACTION,							// 減算合成
-	BS_PREMULTIPLIED_ALPHA,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
-	MAX_BLENDSTATE
+	None = 0,							// 半透明合成無し
+	AlphaBlend,							// 半透明合成
+	Additive,							// 加算合成
+	Subtraction,							// 減算合成
+	PremultipliedAlpha,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
+	Max
 };
 
 
@@ -34,59 +34,59 @@ enum class DepthState
 	ReadWrite,	//前後関係を判定し、描画したピクセルの深度値も書き込む(通常の3Dオブジェクトに使用)
 	ReadOnly,	//前後関係を判定、新しい深度値は書き込まない(敵の視野範囲やレイなど、壁との前後関係を維持したいデバッグ描画用)
 	Disabled,	//深度による前後関係を判定せず、深度値も書き込まない 描画順だけで前後関係決定(UIやポストプロセスに使用)
-	MAX
+	Max
 };
 
 
 class PostProcess;
 class OutlineRenderer;
 class ShadowRenderer;
-struct SUBSET;
+struct Subset;
 
 class Renderer
 {
 
 private:
 	std::unique_ptr<PostProcess> mPostProcess;
-	uint32_t width = 0;
-	uint32_t height = 0;
+	uint32_t mWidth = 0;
+	uint32_t mHeight = 0;
 
-	static D3D_FEATURE_LEVEL       m_FeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
-	static ID3D11Device* m_pDevice;					//デバイス リソース作成に必要
-	static ID3D11DeviceContext* m_pDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
+	static D3D_FEATURE_LEVEL       sFeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
+	static ID3D11Device* sDevice;					//デバイス リソース作成に必要
+	static ID3D11DeviceContext* sDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 
-	IDXGISwapChain* m_pSwapChain = nullptr;					//スワップチェイン	描画した画像を実際の画面に反映させる
-	ID3D11DepthStencilView* m_pDepthStencilView = nullptr;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
+	IDXGISwapChain* mSwapChain = nullptr;					//スワップチェイン	描画した画像を実際の画面に反映させる
+	ID3D11DepthStencilView* mDepthStencilView = nullptr;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
 
 
 	//レンダーターゲットビュー　描画結果を書き込む先となるメモリ領域を定義
-	ID3D11RenderTargetView* m_pBackBufferRenderTargetView = nullptr; 	// スワップチェーンが持つ、ウィンドウへ表示する最終的な描画先
-	ID3D11Texture2D* m_pSceneTexture = nullptr;							// ポストプロセス前のシーン描画結果
-	ID3D11RenderTargetView* m_pSceneRenderTargetView = nullptr;			// シーンをm_pSceneTextureへ描画するためのビュー
-	ID3D11ShaderResourceView* m_pSceneShaderResourceView = nullptr;		// m_pSceneTextureをPixelShaderから読み取るためのビュー
+	ID3D11RenderTargetView* mBackBufferRenderTargetView = nullptr; 	// スワップチェーンが持つ、ウィンドウへ表示する最終的な描画先
+	ID3D11Texture2D* mSceneTexture = nullptr;							// ポストプロセス前のシーン描画結果
+	ID3D11RenderTargetView* mSceneRenderTargetView = nullptr;			// シーンをmSceneTextureへ描画するためのビュー
+	ID3D11ShaderResourceView* mSceneShaderResourceView = nullptr;		// mSceneTextureをPixelShaderから読み取るためのビュー
 
 
 
 	//後でカメラ側に持たせるかも
-	ID3D11Buffer* m_pWorldBuffer;					//ワールド行列のバッファ
-	ID3D11Buffer* m_pViewBuffer;					//ビュー行列のバッファ
-	ID3D11Buffer* m_pProjectionBuffer;				//プロジェクション行列のバッファ
-	ID3D11Buffer* m_pUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
-	DirectX::SimpleMath::Matrix m_ViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
+	ID3D11Buffer* mWorldBuffer;					//ワールド行列のバッファ
+	ID3D11Buffer* mViewBuffer;					//ビュー行列のバッファ
+	ID3D11Buffer* mProjectionBuffer;				//プロジェクション行列のバッファ
+	ID3D11Buffer* mUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
+	DirectX::SimpleMath::Matrix mViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
 
-	static ID3D11DepthStencilState* m_pDepthStates[static_cast<int>(DepthState::MAX)];	//デプスステンシルステート
+	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(DepthState::Max)];	//デプスステンシルステート
 
-	static ID3D11BlendState* m_pBlendState[MAX_BLENDSTATE]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
-	static ID3D11BlendState* m_pBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
+	static ID3D11BlendState* sBlendState[static_cast<int>(BlendState::Max)]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
+	static ID3D11BlendState* sBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
 
 
-	static ID3D11RasterizerState* m_pRasterizerSolid;
-	static ID3D11RasterizerState* m_pRasterizerSolidNoCull;	//板ポリゴンを頂点の並び順に関係なく描くための両面描画
-	static ID3D11RasterizerState* m_pRasterizerWireframe;
-	static std::unique_ptr<OutlineRenderer> mOutlineRenderer; // 全ウィンドウ・全モデルで共有
-	static std::unique_ptr<ShadowRenderer> mShadowRenderer; // 全ウィンドウで共有するShadow資源
+	static ID3D11RasterizerState* sRasterizerSolid;
+	static ID3D11RasterizerState* sRasterizerSolidNoCull;	//板ポリゴンを頂点の並び順に関係なく描くための両面描画
+	static ID3D11RasterizerState* sRasterizerWireframe;
+	static std::unique_ptr<OutlineRenderer> sOutlineRenderer; // 全ウィンドウ・全モデルで共有
+	static std::unique_ptr<ShadowRenderer> sShadowRenderer; // 全ウィンドウで共有するShadow資源
 
-	ID3D11Buffer* m_pLightConstantBuffer = nullptr;						//ライトの定数バッファ
+	ID3D11Buffer* mLightConstantBuffer = nullptr;						//ライトの定数バッファ
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
@@ -97,12 +97,12 @@ public:
 	~Renderer();
 
 	static HRESULT InitDevice();	// 全体開始時
-	HRESULT InitWIndow(uint32_t width, uint32_t height, HWND hWnd);
+	HRESULT InitWindow(uint32_t width, uint32_t height, HWND hWnd);
 	// ウィンドウ単位
 	void UninitWindow();       // ウィンドウ単位
 	static void UninitDevice();// 全体終了時
 
-	HRESULT CreateRenderAndDepethResources(uint32_t width, uint32_t height);
+	HRESULT CreateRenderAndDepthResources(uint32_t width, uint32_t height);
 
 	/**
 	 * @brief 通常Scene Passで共通して必要な描画状態を明示的に設定する
@@ -123,20 +123,20 @@ public:
 	HRESULT ResizeWindow(int width, int height);
 
 
-	static void SetATCEnable(bool Enable);
+	static void SetATCEnabled(bool enable);
 
 
     void SetWorldViewProjection2D();
-    void SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix);
+    void SetWorldMatrix(DirectX::SimpleMath::Matrix* worldMatrix);
 
 
-    void SetViewMatrix(DirectX::SimpleMath::Matrix* ViewMatrix);
-    void SetProjectionMatrix(DirectX::SimpleMath::Matrix* ProjectionMatrix);
+    void SetViewMatrix(DirectX::SimpleMath::Matrix* viewMatrix);
+    void SetProjectionMatrix(DirectX::SimpleMath::Matrix* projectionMatrix);
 	/**
 	 * @brief このウィンドウへ最後に設定したビュー行列を返す
 	 * @return 転置前のビュー行列。ビルボードをこのウィンドウのカメラへ向けるために使う
 	 */
-	const DirectX::SimpleMath::Matrix& GetViewMatrix() const { return m_ViewMatrix; }
+	const DirectX::SimpleMath::Matrix& GetViewMatrix() const { return mViewMatrix; }
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
@@ -166,17 +166,17 @@ public:
 	void BeginUIPass();					//UI描画用にパス切り替え
 
 
-	static ID3D11Device* GetDevice(void) { return m_pDevice; }
-	static ID3D11DeviceContext* GetDeviceContext(void) { return m_pDeviceContext; }
-	static ShadowRenderer* GetShadowRenderer(void) { return mShadowRenderer.get(); }
+	static ID3D11Device* GetDevice(void) { return sDevice; }
+	static ID3D11DeviceContext* GetDeviceContext(void) { return sDeviceContext; }
+	static ShadowRenderer* GetShadowRenderer(void) { return sShadowRenderer.get(); }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
 	static void SetDepthState(DepthState state);
 	// 通常描画直後の頂点・インデックス・WVPを再利用する。変更したGPU状態は復元する。
-	void DrawMeshOutline(const std::vector<SUBSET>& subsets, float width,
+	void DrawMeshOutline(const std::vector<Subset>& subsets, float width,
 		const DirectX::SimpleMath::Color& color);
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
-	static HRESULT CreatePixelShader(ID3D11PixelShader** PixelShader, const char* FileName);
+	static HRESULT CreatePixelShader(ID3D11PixelShader** pixelShader, const char* fileName);
 
 	static bool CreateVertexBuffer(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 	static bool CreateIndexBuffer(unsigned int stride, unsigned int indexnum, void* indexdata, ID3D11Buffer** pIndexBuffer);
@@ -187,17 +187,19 @@ public:
 	//=============================================================================
 	// ブレンド ステート設定
 	//=============================================================================
-	static void SetBlendState(int nBlendState)
+	static void SetBlendState(BlendState blendState)
 	{
-		if (nBlendState >= 0 && nBlendState < MAX_BLENDSTATE) {
+		// enum classは配列の添字に直接使えないため、範囲確認とアクセスは整数へ変換して行う。
+		const int index = static_cast<int>(blendState);
+		if (index >= 0 && index < static_cast<int>(BlendState::Max)) {
 			float blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-			m_pDeviceContext->OMSetBlendState(m_pBlendState[nBlendState], blendFactor, 0xffffffff);
+			sDeviceContext->OMSetBlendState(sBlendState[index], blendFactor, 0xffffffff);
 		}
 	}
 
 	// 幅を取得
-	uint32_t GetWidth() const { return width; }
+	uint32_t GetWidth() const { return mWidth; }
 	// 高さを取得
-	uint32_t GetHeight() const { return height; }
+	uint32_t GetHeight() const { return mHeight; }
 };
 

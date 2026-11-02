@@ -2,5 +2,5 @@
 
 TitleScene::TitleScene()
 {
-	sceneJsonPath = "Json/TitleScene.json";
+	mSceneJsonPath = "Json/TitleScene.json";
 }

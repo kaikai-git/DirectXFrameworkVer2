@@ -76,7 +76,7 @@ bool SpriteQuadRenderer::EnsureResources()
 	if (FAILED(resources.shader.Create(
 		"Shader/VertexShader.hlsl",
 		"Shader/PixelShader.hlsl",
-		InputElementType::SPRITE)))
+		InputElementType::Sprite)))
 	{
 		resources.hasFailed = true;
 		return false;

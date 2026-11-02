@@ -4,7 +4,7 @@
 #include <memory>
 Camera2::Camera2()
 {
-	gameObjName = "Camera2";
+	mGameObjName = "Camera2";
 	//CameraComponent* cameraComponent = new CameraComponent(this, 1);
 	AddComponent<CameraComponent>(1);
 	Transform* t = GetComponent<Transform>();

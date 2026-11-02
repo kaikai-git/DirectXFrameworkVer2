@@ -31,14 +31,14 @@ private:
 	 */
 	void SaveSelectedPrefab(GameObject* selectedObject);
 
-	std::vector<std::string> m_prefabNames;
-	bool m_hasLoadedPrefabNames = false;
-	std::string m_prefabSelectionUuid;
-	std::string m_prefabMessage;
-	std::string m_prefabInspectorPrefabName;
-	bool m_prefabInspectorPrefabFileExists = false;
-	std::string m_prefabDeleteName;
-	size_t m_prefabDeleteInstanceCount = 0;
-	char m_prefabNameBuffer[256]{};
-	int m_prefabAction = 0;
+	std::vector<std::string> mPrefabNames;
+	bool mHasLoadedPrefabNames = false;
+	std::string mPrefabSelectionUUID;
+	std::string mPrefabMessage;
+	std::string mPrefabInspectorPrefabName;
+	bool mPrefabInspectorPrefabFileExists = false;
+	std::string mPrefabDeleteName;
+	size_t mPrefabDeleteInstanceCount = 0;
+	char mPrefabNameBuffer[256]{};
+	int mPrefabAction = 0;
 };

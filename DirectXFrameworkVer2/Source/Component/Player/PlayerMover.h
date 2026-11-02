@@ -13,18 +13,18 @@ class PlayerMover : public Component
 
 	enum class PlayerMoveState
 	{
-		NONE,		//移動できない
-		WALK,
-		DASH,
-		SQUAT_WALK,
+		None,		//移動できない
+		Walk,
+		Dash,
+		SquatWalk,
 	};
 
 	enum class SquatState
 	{
-		SQUATTING,		//しゃがみ
-		UPTRANSITION,	//立ち上がり中
-		DOWNTRANSITON,	//しゃがみこみ中
-		STANDING,		//立ち状態
+		Squatting,		//しゃがみ
+		UpTransition,	//立ち上がり中
+		DownTransition,	//しゃがみこみ中
+		Standing,		//立ち状態
 	};
 
 public :
@@ -46,7 +46,7 @@ public :
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);	
 	void ApplyHeight();
-	float GetStandingHeight() const { return standingHeight; }	//立ち姿勢のカメラの高さ
+	float GetStandingHeight() const { return mStandingHeight; }	//立ち姿勢のカメラの高さ
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
@@ -59,45 +59,45 @@ private:
 	 */
 	bool HasStandingClearance() const;
 
-	Transform* cameraTransform = nullptr;
-	PlayerMoveState currentMoveState = PlayerMoveState::WALK;
+	Transform* mCameraTransform = nullptr;
+	PlayerMoveState mCurrentMoveState = PlayerMoveState::Walk;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
 	CapsuleCollider* mCapsuleCollider = nullptr;
 	float mCollisionSkinWidth = 0.05f;
 	//移動
-	float currentMoveSpeed = 3.0f;
-	float walkMoveSpeed = 3.0f;
-	float dashMoveSpeed = 6.0f;
-	float squatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
+	float mCurrentMoveSpeed = 3.0f;
+	float mWalkMoveSpeed = 3.0f;
+	float mDashMoveSpeed = 6.0f;
+	float mSquatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
 
 	//しゃがみ関連
-	float baseCameraPosY = 0.0f;		//カメラの基準の高さ
-	float squatElapsedTime = 0.0f;		//しゃがみの経過時間
-	float squatDurationTime = 0.3f;		//しゃがみにかかる時間
-	float standingHeight = 10.0f;		//立っている高さ
-	float squatHeight = 2.0f;			//しゃがみ時の高さ
-	float currentHeight = 10.0f;		//現在の高さ
+	float mBaseCameraPosY = 0.0f;		//カメラの基準の高さ
+	float mSquatElapsedTime = 0.0f;		//しゃがみの経過時間
+	float mSquatDurationTime = 0.3f;		//しゃがみにかかる時間
+	float mStandingHeight = 10.0f;		//立っている高さ
+	float mSquatHeight = 2.0f;			//しゃがみ時の高さ
+	float mCurrentHeight = 10.0f;		//現在の高さ
 
-	float startSquatHeight = 10.0f;		//遷移前の高さ
-	float finishSquatHeight = 10.0f;	//目指す遷移後の高さ
-	SquatState currentSquatState = SquatState::STANDING;	//初期は立ち
+	float mStartSquatHeight = 10.0f;		//遷移前の高さ
+	float mFinishSquatHeight = 10.0f;	//目指す遷移後の高さ
+	SquatState mCurrentSquatState = SquatState::Standing;	//初期は立ち
 
 	//コライダー関連
-	float standingCollisionHeight = 10.0f;	//立ち状態のコライダーの高さ
-	float squattingCollisionHeight = 2.0f;	//座り状態のコライダーの高さ
-	float startSquatCollisionHeight = 10.0f;		//遷移前のコライダー高さ
-	float finishSquatCollisionHeight = 10.0f;	//目指す遷移後のコライダー高さ
-	float currentCollisionHeight = 0.0f;	//現状のコライダーの高さ
+	float mStandingCollisionHeight = 10.0f;	//立ち状態のコライダーの高さ
+	float mSquattingCollisionHeight = 2.0f;	//座り状態のコライダーの高さ
+	float mStartSquatCollisionHeight = 10.0f;		//遷移前のコライダー高さ
+	float mFinishSquatCollisionHeight = 10.0f;	//目指す遷移後のコライダー高さ
+	float mCurrentCollisionHeight = 0.0f;	//現状のコライダーの高さ
 
 
 	//足音関係
-	float currentFootstepInterval = 3.0f;
+	float mCurrentFootstepInterval = 3.0f;
 	float mFootstepWalkInterval = 0.55f;	//歩きの足音を発生させる間隔
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
 	float mSquatWalkInterval = 0.75f;		//しゃがみの足音を発生させる間隔
 
 	float mFootstepTimer = 0.0f;		//計測用
-	SE_LABEL currentSeLabel = SE_LABEL::WALK;
+	SELabel mCurrentSELabel = SELabel::Walk;
 
 	
 	

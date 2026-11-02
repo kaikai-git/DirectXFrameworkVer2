@@ -40,7 +40,7 @@ Physics::MoveResult KinematicMover::Move(
     result.isSupported = true;
 
     // 無効Colliderは衝突対象から外れているため、問い合わせを省略して要求移動を反映する。
-    if (!collider.GetEnable())
+    if (!collider.IsEnabled())
     {
         result.position += requestedMove;
         result.actualMove = requestedMove;
@@ -230,7 +230,7 @@ void KinematicMover::DrawMoveDebug(const Physics::MoveResult& result)
 {
     if (!EnableMoveDebug) return;
 
-    if (Debugger::GetInstance().isDebug && result.isHit)
+    if (Debugger::GetInstance().mIsDebug && result.isHit)
     {
         const Vector3 debugStart = result.startPosition;
         DebugDraw::AddLine({ debugStart, debugStart + result.requestedMove,

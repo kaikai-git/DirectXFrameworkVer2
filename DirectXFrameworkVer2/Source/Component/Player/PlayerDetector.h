@@ -15,7 +15,7 @@ private:
 	static constexpr float OcclusionTolerance = 0.05f;
 
 	float mDetectRange = 5.0f;	//調査できる長さ
-	GameObject* playerCam = nullptr;
+	GameObject* mPlayerCam = nullptr;
 	bool mCanInteract = false;	//現在カメラ正面に調査できる対象があるか
 public:
 	void OnInteract();

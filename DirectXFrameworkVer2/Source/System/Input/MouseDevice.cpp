@@ -12,11 +12,11 @@ namespace
 	{
 		switch (button)
 		{
-		case MouseButton::LEFT:
+		case MouseButton::Left:
 			return VK_LBUTTON;
-		case MouseButton::RIGHT:
+		case MouseButton::Right:
 			return VK_RBUTTON;
-		case MouseButton::MIDDLE:
+		case MouseButton::Middle:
 			return VK_MBUTTON;
 		default:
 			return 0;

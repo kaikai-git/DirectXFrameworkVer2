@@ -5,41 +5,41 @@
 #include "Enemy/EnemyHearing.h"
 #include "EnemyStateMachine.h"
 
-IdleState::IdleState(EnemyAIContext* context) : context(context)
+IdleState::IdleState(EnemyAIContext* context) : mContext(context)
 {
 }
 
 void IdleState::EnterState()
 {
-	if (context && context->enemyMover)
+	if (mContext && mContext->enemyMover)
 	{
-		context->enemyMover->Stop();
+		mContext->enemyMover->Stop();
 	}
-	context->enemyMover->SetMoveState(EnemyMoveState::WALK);
+	mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 
 }
 
 
 void IdleState::UpdateState(float deltaTime)
 {
-	if (!context ||
-		!context->enemyAIBlackBoard ||
-		!context->stateMachine)
+	if (!mContext ||
+		!mContext->enemyAIBlackBoard ||
+		!mContext->stateMachine)
 	{
 		return;
 	}
 
 	//疑念度が最大になり、プレイヤーを発見したら追跡状態にする
-	if (context->enemyAIBlackBoard->IsPlayerDetected())
+	if (mContext->enemyAIBlackBoard->IsPlayerDetected())
 	{
-		context->stateMachine->ChangeState(EnemyStateType::CHASE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 		return;
 	}
 
 	//物音を聞いたらその調査状態に
-	if (context->enemyAIBlackBoard->heardSound)
+	if (mContext->enemyAIBlackBoard->mHeardSound)
 	{
-		context->stateMachine->ChangeState(EnemyStateType::INVESTIGATE);
+		mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
 	}
  
 }

@@ -10,32 +10,32 @@
 #include "IndexBuffer.h"
 #include <algorithm>
 #include <cmath>
-std::vector<DebugLine> DebugDraw::mDebugLines;
-std::vector<DebugLine> DebugDraw::mTimedDebugLines;
-std::vector<DebugCone> DebugDraw::mDebugCones;
-DebugDrawCategory DebugDraw::mCurrentCategory = DebugDrawCategory::Other;
-std::size_t DebugDraw::mViewPassLineCount = 0;
-std::size_t DebugDraw::mViewPassTimedLineCount = 0;
-std::size_t DebugDraw::mViewPassConeCount = 0;
+std::vector<DebugLine> DebugDraw::sDebugLines;
+std::vector<DebugLine> DebugDraw::sTimedDebugLines;
+std::vector<DebugCone> DebugDraw::sDebugCones;
+DebugDrawCategory DebugDraw::sCurrentCategory = DebugDrawCategory::Other;
+std::size_t DebugDraw::sViewPassLineCount = 0;
+std::size_t DebugDraw::sViewPassTimedLineCount = 0;
+std::size_t DebugDraw::sViewPassConeCount = 0;
 using DirectX::SimpleMath::Vector3;
 
 DebugDraw::ScopedCategory::ScopedCategory(DebugDrawCategory category)
-	: mPreviousCategory(DebugDraw::mCurrentCategory)
+	: mPreviousCategory(DebugDraw::sCurrentCategory)
 {
-	DebugDraw::mCurrentCategory = category;
+	DebugDraw::sCurrentCategory = category;
 }
 
 DebugDraw::ScopedCategory::~ScopedCategory()
 {
 	// 入れ子のスコープを抜けたときに外側のカテゴリへ戻し、後続の登録を取り違えないようにする。
-	DebugDraw::mCurrentCategory = mPreviousCategory;
+	DebugDraw::sCurrentCategory = mPreviousCategory;
 }
 
 
 void DebugDraw::DrawLine(Renderer* renderer)
 {
 	// Update中に登録された線は全ビューで共有されるため、描画時点のビュー設定で絞り込む。
-	for (auto& line : mDebugLines)
+	for (auto& line : sDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -44,7 +44,7 @@ void DebugDraw::DrawLine(Renderer* renderer)
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 
-	for (auto& line : mTimedDebugLines)
+	for (auto& line : sTimedDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -62,9 +62,9 @@ void DebugDraw::DrawDebugPrimitive(Renderer* renderer)
 
 void DebugDraw::BeginViewPass()
 {
-	mViewPassLineCount = mDebugLines.size();
-	mViewPassTimedLineCount = mTimedDebugLines.size();
-	mViewPassConeCount = mDebugCones.size();
+	sViewPassLineCount = sDebugLines.size();
+	sViewPassTimedLineCount = sTimedDebugLines.size();
+	sViewPassConeCount = sDebugCones.size();
 }
 
 void DebugDraw::EndViewPass()
@@ -72,14 +72,14 @@ void DebugDraw::EndViewPass()
 	// DrawDebugはWindowごとに呼ばれるため、Pass中の登録を残すと後続Windowで同じ図形が重複し、
 	// 半透明のコーンが重ね塗りで濃く見える。Pass開始前に登録されたUpdate由来の図形だけを残す。
 	// DrawDebugは毎フレーム呼ばれるため、Pass中に登録された寿命付きの線も同様に破棄する。
-	mDebugLines.resize((std::min)(mDebugLines.size(), mViewPassLineCount));
-	mTimedDebugLines.resize((std::min)(mTimedDebugLines.size(), mViewPassTimedLineCount));
-	mDebugCones.resize((std::min)(mDebugCones.size(), mViewPassConeCount));
+	sDebugLines.resize((std::min)(sDebugLines.size(), sViewPassLineCount));
+	sTimedDebugLines.resize((std::min)(sTimedDebugLines.size(), sViewPassTimedLineCount));
+	sDebugCones.resize((std::min)(sDebugCones.size(), sViewPassConeCount));
 }
 
 void DebugDraw::DrawCone(Renderer* renderer)
 {
-	if (!renderer || mDebugCones.empty())
+	if (!renderer || sDebugCones.empty())
 	{
 		return;
 	}
@@ -91,7 +91,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		if (FAILED(coneShader.Create(
 			"Shader/VertexShader.hlsl",
 			"Shader/DebugLinePixelShader.hlsl",
-			InputElementType::MODEL)))
+			InputElementType::Model)))
 		{
 			return;
 		}
@@ -123,7 +123,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 	coneShader.SetGPU();
 
-	for (const DebugCone& cone : mDebugCones)
+	for (const DebugCone& cone : sDebugCones)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(cone.category))
 		{
@@ -167,7 +167,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		};
 
 		addVertex(DirectX::SimpleMath::Vector3::Zero);
-		constexpr unsigned int ringStartIndex = 1;
+		constexpr unsigned int RingStartIndex = 1;
 		for (int i = 0; i < segmentCount; ++i)
 		{
 			const float angle = DirectX::XM_2PI * i / segmentCount;
@@ -183,8 +183,8 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 		for (int i = 0; i < segmentCount; ++i)
 		{
-			const unsigned int current = ringStartIndex + i;
-			const unsigned int next = ringStartIndex + (i + 1) % segmentCount;
+			const unsigned int current = RingStartIndex + i;
+			const unsigned int next = RingStartIndex + (i + 1) % segmentCount;
 			fillIndices.insert(fillIndices.end(), { 0, current, next });
 			fillIndices.insert(fillIndices.end(), { baseCenterIndex, next, current });
 			lineIndices.insert(lineIndices.end(), { current, next });
@@ -193,7 +193,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		const int spokeStep = std::max(1, segmentCount / 8);
 		for (int i = 0; i < segmentCount; i += spokeStep)
 		{
-			lineIndices.insert(lineIndices.end(), { 0, ringStartIndex + i });
+			lineIndices.insert(lineIndices.end(), { 0, RingStartIndex + i });
 		}
 
 		DirectX::SimpleMath::Vector3 forward = cone.forward;
@@ -215,14 +215,14 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		lineVertexBuffer.Create(lineVertices);
 		lineIndexBuffer.Create(lineIndices);
 
-		Renderer::SetBlendState(BS_ALPHABLEND);
+		Renderer::SetBlendState(BlendState::AlphaBlend);
 		//Renderer::SetDepthEnable(false);
 		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		fillVertexBuffer.SetGPU();
 		fillIndexBuffer.SetGPU();
 		deviceContext->DrawIndexed(static_cast<UINT>(fillIndices.size()), 0, 0);
 
-		Renderer::SetBlendState(BS_NONE);
+		Renderer::SetBlendState(BlendState::None);
 		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 		lineVertexBuffer.SetGPU();
 		lineIndexBuffer.SetGPU();
@@ -240,35 +240,35 @@ void DebugDraw::DrawCone(Renderer* renderer)
 
 void DebugDraw::Update(float deltaTime)
 {
-	for (DebugLine& line : mTimedDebugLines)
+	for (DebugLine& line : sTimedDebugLines)
 	{
 		line.remainingTime -= deltaTime;
 	}
 
-	mTimedDebugLines.erase(
+	sTimedDebugLines.erase(
 		std::remove_if(
-			mTimedDebugLines.begin(),
-			mTimedDebugLines.end(),
+			sTimedDebugLines.begin(),
+			sTimedDebugLines.end(),
 			[](const DebugLine& line)
 			{
 				return line.remainingTime <= 0.0f;
 			}),
-		mTimedDebugLines.end());
+		sTimedDebugLines.end());
 }
 
 void DebugDraw::AddLine(DebugLine newLine, float duration)
 {
 	// 呼び出し側が個別にカテゴリを指定しなくても、登録中のComponentやシステムの分類で表示を切り替えられるようにする。
-	newLine.category = mCurrentCategory;
+	newLine.category = sCurrentCategory;
 
 	if (duration > 0.0f)
 	{
 		newLine.remainingTime = duration;
-		mTimedDebugLines.emplace_back(newLine);
+		sTimedDebugLines.emplace_back(newLine);
 		return;
 	}
 
-	mDebugLines.emplace_back(newLine);
+	sDebugLines.emplace_back(newLine);
 }
 
 void DebugDraw::AddCone(
@@ -280,7 +280,7 @@ void DebugDraw::AddCone(
 	float alpha,
 	int segmentCount)
 {
-	mDebugCones.push_back({
+	sDebugCones.push_back({
 		origin,
 		forward,
 		length,
@@ -288,7 +288,7 @@ void DebugDraw::AddCone(
 		color,
 		alpha,
 		segmentCount,
-		mCurrentCategory });
+		sCurrentCategory });
 }
 
 void DebugDraw::AddCircle(
@@ -303,12 +303,12 @@ void DebugDraw::AddCircle(
 		return;
 	}
 
-	constexpr float twoPi = DirectX::XM_2PI;
+	constexpr float TwoPi = DirectX::XM_2PI;
 
 	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
 	{
-		const float angle0 = twoPi * segmentIndex / segmentCount;
-		const float angle1 = twoPi * (segmentIndex + 1) / segmentCount;
+		const float angle0 = TwoPi * segmentIndex / segmentCount;
+		const float angle1 = TwoPi * (segmentIndex + 1) / segmentCount;
 
 		const DirectX::SimpleMath::Vector3 point0(
 			center.x + std::cos(angle0) * radius,
@@ -335,12 +335,12 @@ void DebugDraw::AddSphere(
 		return;
 	}
 
-	constexpr float twoPi = DirectX::XM_2PI;
+	constexpr float TwoPi = DirectX::XM_2PI;
 
 	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
 	{
-		const float angle0 = twoPi * segmentIndex / segmentCount;
-		const float angle1 = twoPi * (segmentIndex + 1) / segmentCount;
+		const float angle0 = TwoPi * segmentIndex / segmentCount;
+		const float angle1 = TwoPi * (segmentIndex + 1) / segmentCount;
 
 		const float cos0 = std::cos(angle0);
 		const float sin0 = std::sin(angle0);
@@ -380,12 +380,12 @@ void DebugDraw::AddCapsule(
 		return;
 	}
 
-	constexpr float epsilon = 0.000001f;
+	constexpr float Epsilon = 0.000001f;
 	const Vector3 axisVector = top - bottom;
 	const float axisLength = axisVector.Length();
 
 	//カプセルの軸が存在しない場合は球として描画する
-	if (axisLength <= epsilon)
+	if (axisLength <= Epsilon)
 	{
 		AddSphere(bottom, radius, color, segmentCount);
 		return;
@@ -420,7 +420,7 @@ void DebugDraw::AddCapsule(
 	auto addRing = [&](const Vector3& center, float ringRadius)
 	{
 		//半径がほぼ0の場合は描画しない
-		if (ringRadius <= epsilon)
+		if (ringRadius <= Epsilon)
 		{
 			return;
 		}
@@ -508,14 +508,14 @@ void DebugDraw::AddBox(
 		corner = DirectX::SimpleMath::Vector3::Transform(corner, worldMatrix);
 	}
 
-	constexpr unsigned int edgeIndices[12][2] =
+	constexpr unsigned int EdgeIndices[12][2] =
 	{
 		{ 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 },
 		{ 4, 5 }, { 5, 7 }, { 7, 6 }, { 6, 4 },
 		{ 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
 	};
 
-	for (const auto& edge : edgeIndices)
+	for (const auto& edge : EdgeIndices)
 	{
 		AddLine(
 			{ corners[edge[0]], corners[edge[1]], color },
@@ -542,12 +542,12 @@ void DebugDraw::AddBox(
  */
 void DebugDraw::Clear()
 {
-	mDebugLines.clear();
-	mDebugCones.clear();
+	sDebugLines.clear();
+	sDebugCones.clear();
 	// 非表示中に登録された線が再表示時にまとめて現れないよう、寿命付きの線も破棄する。
 	// ビュー単位やカテゴリ単位の非表示では、別のビューで表示中の可能性があるため破棄しない。
 	if (!DebugDrawSettings::IsEnabled())
 	{
-		mTimedDebugLines.clear();
+		sTimedDebugLines.clear();
 	}
 }

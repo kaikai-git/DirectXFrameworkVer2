@@ -1,10 +1,10 @@
 ﻿#include "DebugDrawSettings.h"
 
-bool DebugDrawSettings::mEnabled = true;
-std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugDrawSettings::mViewSettings =
+bool DebugDrawSettings::sEnabled = true;
+std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugDrawSettings::sViewSettings =
 	DebugDrawSettings::CreateDefaultViewSettings();
-DebugView DebugDrawSettings::mCurrentView = DebugView::Scene;
-bool DebugDrawSettings::mHasCurrentView = false;
+DebugView DebugDrawSettings::sCurrentView = DebugView::Scene;
+bool DebugDrawSettings::sHasCurrentView = false;
 
 std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugDrawSettings::CreateDefaultViewSettings()
 {
@@ -26,17 +26,17 @@ std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugD
 
 bool DebugDrawSettings::IsEnabled()
 {
-	return mEnabled;
+	return sEnabled;
 }
 
 void DebugDrawSettings::SetEnabled(bool enabled)
 {
-	mEnabled = enabled;
+	sEnabled = enabled;
 }
 
 void DebugDrawSettings::Toggle()
 {
-	mEnabled = !mEnabled;
+	sEnabled = !sEnabled;
 }
 
 bool DebugDrawSettings::IsViewEnabled(DebugView view)
@@ -47,7 +47,7 @@ bool DebugDrawSettings::IsViewEnabled(DebugView view)
 		return false;
 	}
 
-	return mViewSettings[viewIndex].enabled;
+	return sViewSettings[viewIndex].enabled;
 }
 
 void DebugDrawSettings::SetViewEnabled(DebugView view, bool enabled)
@@ -58,7 +58,7 @@ void DebugDrawSettings::SetViewEnabled(DebugView view, bool enabled)
 		return;
 	}
 
-	mViewSettings[viewIndex].enabled = enabled;
+	sViewSettings[viewIndex].enabled = enabled;
 }
 
 bool DebugDrawSettings::IsCategoryEnabled(DebugView view, DebugDrawCategory category)
@@ -70,7 +70,7 @@ bool DebugDrawSettings::IsCategoryEnabled(DebugView view, DebugDrawCategory cate
 		return false;
 	}
 
-	return mViewSettings[viewIndex].categoryEnabled[categoryIndex];
+	return sViewSettings[viewIndex].categoryEnabled[categoryIndex];
 }
 
 void DebugDrawSettings::SetCategoryEnabled(DebugView view, DebugDrawCategory category, bool enabled)
@@ -82,34 +82,34 @@ void DebugDrawSettings::SetCategoryEnabled(DebugView view, DebugDrawCategory cat
 		return;
 	}
 
-	mViewSettings[viewIndex].categoryEnabled[categoryIndex] = enabled;
+	sViewSettings[viewIndex].categoryEnabled[categoryIndex] = enabled;
 }
 
 void DebugDrawSettings::BeginView(DebugView view)
 {
-	mCurrentView = view;
-	mHasCurrentView = true;
+	sCurrentView = view;
+	sHasCurrentView = true;
 }
 
 void DebugDrawSettings::EndView()
 {
-	mHasCurrentView = false;
+	sHasCurrentView = false;
 }
 
 bool DebugDrawSettings::IsCategoryVisible(DebugDrawCategory category)
 {
-	if (!mEnabled)
+	if (!sEnabled)
 	{
 		return false;
 	}
 
 	// ビューの描画外ではどのビュー設定を使うか決まらないため、全体スイッチだけで判定する。
-	if (!mHasCurrentView)
+	if (!sHasCurrentView)
 	{
 		return true;
 	}
 
-	return IsViewEnabled(mCurrentView) && IsCategoryEnabled(mCurrentView, category);
+	return IsViewEnabled(sCurrentView) && IsCategoryEnabled(sCurrentView, category);
 }
 
 const char* DebugDrawSettings::GetCategoryName(DebugDrawCategory category)

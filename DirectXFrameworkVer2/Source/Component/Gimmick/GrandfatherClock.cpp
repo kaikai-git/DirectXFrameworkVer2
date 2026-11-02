@@ -58,7 +58,7 @@ void GrandfatherClock::StartEditor()
 
 ItemUseResult GrandfatherClock::OnItemUsed(ItemComponent& item, const ItemUseContext&)
 {
-	if (mIsHandInstalled || item.GetItemId() != ClockMinuteHandItemId)
+	if (mIsHandInstalled || item.GetItemID() != ClockMinuteHandItemId)
 	{
 		return ItemUseResult::Failed;
 	}
@@ -81,7 +81,7 @@ void GrandfatherClock::EmitChime()
 	--mRemainingChimeCount;
 
 	SoundEmitRequest chime{};
-	chime.seLabel = SE_LABEL::CLOCK_CHIME;
+	chime.seLabel = SELabel::ClockChime;
 	chime.source = mOwner;
 	if (mTransform)
 	{

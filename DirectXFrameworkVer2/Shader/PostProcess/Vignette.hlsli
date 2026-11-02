@@ -3,11 +3,11 @@
 
 struct VignetteSettings
 {
-    uint gVignetteEnabled;
-    float gIntensity;
-    float gSmoothness;
-    float gRadius;
-    float3 gColor;
+    uint vignetteEnabled;
+    float intensity;
+    float smoothness;
+    float radius;
+    float3 color;
 };
 
 /**

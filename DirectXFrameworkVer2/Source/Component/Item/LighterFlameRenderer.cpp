@@ -4,7 +4,7 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "SpriteQuadRenderer.h"
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include <algorithm>
@@ -64,7 +64,7 @@ LighterItem* LighterFlameRenderer::FindLighter() const
 bool LighterFlameRenderer::ShouldDraw() const
 {
 	const auto* lighter = FindLighter();
-	return GetEnable() && mOwner && mOwner->GetActive() && lighter && lighter->IsLit();
+	return IsEnabled() && mOwner && mOwner->IsActive() && lighter && lighter->IsLit();
 }
 
 float LighterFlameRenderer::GetIgnitionProgress() const
@@ -234,13 +234,13 @@ bool LighterFlameRenderer::EnsureResources()
 	{
 		mLoadedSpriteKey = mSpriteKey;
 		const auto path = AssetRegistry::GetInstance().GetSpritePath(mSpriteKey);
-		mTexture = path.empty() ? nullptr : ResourseManager::LoadTexture(path);
+		mTexture = path.empty() ? nullptr : ResourceManager::LoadTexture(path);
 	}
 	if (!mTriedShader)
 	{
 		// 失敗を毎フレーム再試行してエラーを連続表示しないよう、一度だけ生成する。
 		mTriedShader = true;
-		if (FAILED(mShader.Create("Shader/VertexShader.hlsl", "Shader/FlamePixelShader.hlsl", InputElementType::SPRITE)) ||
+		if (FAILED(mShader.Create("Shader/VertexShader.hlsl", "Shader/FlamePixelShader.hlsl", InputElementType::Sprite)) ||
 			!Renderer::CreateConstantBuffer(sizeof(FlameConstants), mFlameBuffer.GetAddressOf())) return false;
 	}
 	return mTexture && mShader.IsValid() && mFlameBuffer;
@@ -274,7 +274,7 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 	UINT sampleMask;
 	context->OMGetBlendState(previousBlend.GetAddressOf(), blendFactor, &sampleMask);
 	// 黒背景を透過相当として扱い、深度を書かない加算なので炎同士を並べ替える必要はない。
-	Renderer::SetBlendState(BS_ADDITIVE);
+	Renderer::SetBlendState(BlendState::Additive);
 	SpriteQuadRenderer::DrawWithShader(renderer, mTexture.get(), world, mShader);
 	context->OMSetBlendState(previousBlend.Get(), blendFactor, sampleMask);
 	context->PSSetConstantBuffers(8, 1, previousBuffer.GetAddressOf());

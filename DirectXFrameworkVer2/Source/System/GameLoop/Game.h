@@ -9,12 +9,12 @@
 class Game
 {
 private:
-	 std::vector<WindowManager*> windowManagers;
-	 std::chrono::steady_clock::time_point previousFrameTime = std::chrono::steady_clock::now();
-	InputSystem inputSystem;
+	 std::vector<WindowManager*> mWindowManagers;
+	 std::chrono::steady_clock::time_point mPreviousFrameTime = std::chrono::steady_clock::now();
+	InputSystem mInputSystem;
 	RenderPipeline mRenderPipeline;
-	 WindowType activeWindowType = WindowType::Game;
-	 WindowManager* activeInputWindow = nullptr;
+	 WindowType mActiveWindowType = WindowType::Game;
+	 WindowManager* mActiveInputWindow = nullptr;
 public:
 	Game(std::vector<WindowManager*> windowManagers);
 	~Game();

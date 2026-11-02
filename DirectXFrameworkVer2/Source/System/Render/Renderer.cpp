@@ -12,25 +12,25 @@ Renderer::Renderer() = default;
 Renderer::~Renderer() = default;
 
 //Direct3Dのバージョン
-D3D_FEATURE_LEVEL Renderer::m_FeatureLevel = D3D_FEATURE_LEVEL_11_0;
+D3D_FEATURE_LEVEL Renderer::sFeatureLevel = D3D_FEATURE_LEVEL_11_0;
 // デバイス＝DirectXの各種機能を作る ※ID3D11で始まるポインタ型の変数は、解放する必要がある
-ID3D11Device* Renderer::m_pDevice{};
+ID3D11Device* Renderer::sDevice{};
 // コンテキスト＝描画関連を司る機能
-ID3D11DeviceContext* Renderer::m_pDeviceContext{};
+ID3D11DeviceContext* Renderer::sDeviceContext{};
 // デプスステンシルステート
 
-ID3D11BlendState* Renderer::m_pBlendState[MAX_BLENDSTATE]; // ブレンドステート配列
-ID3D11BlendState* Renderer::m_pBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
+ID3D11BlendState* Renderer::sBlendState[static_cast<int>(BlendState::Max)]; // ブレンドステート配列
+ID3D11BlendState* Renderer::sBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
 
 //ラスタライザ
-ID3D11RasterizerState* Renderer::m_pRasterizerSolid = nullptr;
-ID3D11RasterizerState* Renderer::m_pRasterizerSolidNoCull = nullptr;
-ID3D11RasterizerState* Renderer::m_pRasterizerWireframe = nullptr;
+ID3D11RasterizerState* Renderer::sRasterizerSolid = nullptr;
+ID3D11RasterizerState* Renderer::sRasterizerSolidNoCull = nullptr;
+ID3D11RasterizerState* Renderer::sRasterizerWireframe = nullptr;
 
-std::unique_ptr<OutlineRenderer> Renderer::mOutlineRenderer;
-std::unique_ptr<ShadowRenderer> Renderer::mShadowRenderer;
+std::unique_ptr<OutlineRenderer> Renderer::sOutlineRenderer;
+std::unique_ptr<ShadowRenderer> Renderer::sShadowRenderer;
 
-ID3D11DepthStencilState* Renderer::m_pDepthStates[static_cast<int>(DepthState::MAX)]{};
+ID3D11DepthStencilState* Renderer::sDepthStates[static_cast<int>(DepthState::Max)]{};
 
 //--------------------------------------------------------------------------------------
 //全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
@@ -48,9 +48,9 @@ HRESULT Renderer::InitDevice()
 		nullptr,
 		0,
 		D3D11_SDK_VERSION,
-		&m_pDevice,
-		&m_FeatureLevel,
-		&m_pDeviceContext
+		&sDevice,
+		&sFeatureLevel,
+		&sDeviceContext
 	);
 
 	if (FAILED(hr)) return hr;
@@ -63,69 +63,69 @@ HRESULT Renderer::InitDevice()
 	rasterizerDesc.CullMode = D3D11_CULL_BACK; //ポリゴン裏をカリング
 	rasterizerDesc.DepthClipEnable = TRUE;
 	rasterizerDesc.MultisampleEnable = FALSE;
-	hr = m_pDevice->CreateRasterizerState(&rasterizerDesc, &m_pRasterizerSolid);
+	hr = sDevice->CreateRasterizerState(&rasterizerDesc, &sRasterizerSolid);
 	if (FAILED(hr)) return hr;
 
 	// solid（両面描画）
 	// ビルボードはカメラの向きから板を組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
 	rasterizerDesc.CullMode = D3D11_CULL_NONE;
-	hr = m_pDevice->CreateRasterizerState(&rasterizerDesc, &m_pRasterizerSolidNoCull);
+	hr = sDevice->CreateRasterizerState(&rasterizerDesc, &sRasterizerSolidNoCull);
 	if (FAILED(hr)) return hr;
 
 	// wireframe
 	rasterizerDesc.FillMode = D3D11_FILL_WIREFRAME;
 	rasterizerDesc.CullMode = D3D11_CULL_NONE; // ワイヤーで見やすくするなら裏面カリング無効
-	m_pDevice->CreateRasterizerState(&rasterizerDesc, &m_pRasterizerWireframe);
+	sDevice->CreateRasterizerState(&rasterizerDesc, &sRasterizerWireframe);
 
 	if (FAILED(hr)) return hr;
-	m_pDeviceContext->RSSetState(m_pRasterizerSolid);	//デフォルトはワイヤーフレーム表示
+	sDeviceContext->RSSetState(sRasterizerSolid);	//デフォルトはワイヤーフレーム表示
 
 
 	// ブレンド ステート生成
-	D3D11_BLEND_DESC BlendDesc{};
-	BlendDesc.AlphaToCoverageEnable = FALSE;                     // アルファ・トゥ・カバレッジを無効化（透明度をカバレッジとして利用しない）
-	BlendDesc.IndependentBlendEnable = TRUE;                     // 各レンダーターゲットに対して個別のブレンド設定を有効化
-	BlendDesc.RenderTarget[0].BlendEnable = FALSE;               // ブレンドを無効に設定（不透明な描画）
-	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;  // ソース（描画するピクセル）のアルファ値を使用
-	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA; // デスティネーション（既存のピクセル）の逆アルファ値を使用
-	BlendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;      // ソースとデスティネーションを加算する操作
-	BlendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;   // ソースのアルファ値をそのまま使用
-	BlendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO; // デスティネーションのアルファ値を無視
-	BlendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD; // アルファ値に対して加算操作を行う
-	BlendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL; // レンダーターゲットのカラーチャンネル書き込みマスク
-	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[0]);
+	D3D11_BLEND_DESC blendDesc{};
+	blendDesc.AlphaToCoverageEnable = FALSE;                     // アルファ・トゥ・カバレッジを無効化（透明度をカバレッジとして利用しない）
+	blendDesc.IndependentBlendEnable = TRUE;                     // 各レンダーターゲットに対して個別のブレンド設定を有効化
+	blendDesc.RenderTarget[0].BlendEnable = FALSE;               // ブレンドを無効に設定（不透明な描画）
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;  // ソース（描画するピクセル）のアルファ値を使用
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA; // デスティネーション（既存のピクセル）の逆アルファ値を使用
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;      // ソースとデスティネーションを加算する操作
+	blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;   // ソースのアルファ値をそのまま使用
+	blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO; // デスティネーションのアルファ値を無視
+	blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD; // アルファ値に対して加算操作を行う
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL; // レンダーターゲットのカラーチャンネル書き込みマスク
+	hr = sDevice->CreateBlendState(&blendDesc, &sBlendState[0]);
 	if (FAILED(hr)) return hr;
 
 	// ブレンド ステート生成 (アルファ ブレンド用)
-	//BlendDesc.AlphaToCoverageEnable = TRUE;
-	BlendDesc.RenderTarget[0].BlendEnable = TRUE;
-	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[1]);
+	//blendDesc.AlphaToCoverageEnable = TRUE;
+	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	hr = sDevice->CreateBlendState(&blendDesc, &sBlendState[1]);
 	if (FAILED(hr)) return hr;
 
 	// ブレンド ステート生成 (加算合成用)
-	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
-	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[2]);
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+	hr = sDevice->CreateBlendState(&blendDesc, &sBlendState[2]);
 	if (FAILED(hr)) return hr;
 
 	// ブレンド ステート生成 (減算合成用)
-	BlendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_REV_SUBTRACT;
-	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[3]);
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_REV_SUBTRACT;
+	hr = sDevice->CreateBlendState(&blendDesc, &sBlendState[3]);
 	if (FAILED(hr)) return hr;
 
 	// ブレンド ステート生成 (乗算済みアルファ用)
 	// Direct2Dは文字のRGBをアルファ値で乗算した状態で出力するため、
 	// RGBへアルファを二重に掛けない合成式を使う。
-	BlendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
-	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-	hr = m_pDevice->CreateBlendState(&BlendDesc, &m_pBlendState[BS_PREMULTIPLIED_ALPHA]);
+	blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+	hr = sDevice->CreateBlendState(&blendDesc, &sBlendState[static_cast<int>(BlendState::PremultipliedAlpha)]);
 	if (FAILED(hr)) return hr;
 
 	// 次に別のブレンドステートを作る処理が増えても、従来の既定値を維持する。
-	BlendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
-	BlendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+	blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
 
-	SetBlendState(BS_ALPHABLEND);
+	SetBlendState(BlendState::AlphaBlend);
 
 	// デプスステンシルステート設定
 	{
@@ -136,20 +136,20 @@ HRESULT Renderer::InitDevice()
 		depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;		//DepthFunc どのような条件なら深度テストを通過させるかを指定
 		depthStencilDesc.StencilEnable = FALSE;							//StencilEnable  ステンシルバッファは画面上の各ピクセルに番号やマスクを記録して、特定の範囲だけ描画するために使う
 
-		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadWrite)]); 
+		hr = sDevice->CreateDepthStencilState(&depthStencilDesc, &sDepthStates[static_cast<int>(DepthState::ReadWrite)]); 
 		if (FAILED(hr)) return hr;
 
 		//ReadOnlyの場合、深度テストを有効にするが、描画したピクセルの深度値は書き込まない
 		depthStencilDesc.DepthEnable = TRUE;
 		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::ReadOnly)]); 
+		hr = sDevice->CreateDepthStencilState(&depthStencilDesc, &sDepthStates[static_cast<int>(DepthState::ReadOnly)]); 
 		if (FAILED(hr)) return hr;
 
 		//Disabledの場合、深度テストを無効にする。
 		// デバッグ表示やUI向け。既存の3D形状に隠されず、後続描画の深度判定にも影響を残さない。
 		depthStencilDesc.DepthEnable = FALSE;
 		depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-		hr = m_pDevice->CreateDepthStencilState(&depthStencilDesc, &m_pDepthStates[static_cast<int>(DepthState::Disabled)]);
+		hr = sDevice->CreateDepthStencilState(&depthStencilDesc, &sDepthStates[static_cast<int>(DepthState::Disabled)]);
 		if (FAILED(hr)) return hr;
 	}
 	
@@ -163,59 +163,59 @@ HRESULT Renderer::InitDevice()
 	smpDesc.MaxLOD = D3D11_FLOAT32_MAX;
 
 	ID3D11SamplerState* samplerState{};
-	hr = m_pDevice->CreateSamplerState(&smpDesc, &samplerState);
+	hr = sDevice->CreateSamplerState(&smpDesc, &samplerState);
 	if (FAILED(hr)) return hr;
 
-	m_pDeviceContext->PSSetSamplers(0, 1, &samplerState);
+	sDeviceContext->PSSetSamplers(0, 1, &samplerState);
 	samplerState->Release();
 
 	auto outlineRenderer = std::make_unique<OutlineRenderer>();
-	hr = outlineRenderer->Initialize();
+	hr = outlineRenderer->Init();
 	if (FAILED(hr)) return hr;
-	mOutlineRenderer = std::move(outlineRenderer);
+	sOutlineRenderer = std::move(outlineRenderer);
 
 
 	auto shadowRenderer = std::make_unique<ShadowRenderer>();
-	hr = shadowRenderer->Initialize();
+	hr = shadowRenderer->Init();
 
 	if (FAILED(hr)) return hr;
-	mShadowRenderer = std::move(shadowRenderer);
+	sShadowRenderer = std::move(shadowRenderer);
 
 	return InitTextRendering();
 }
 
-void Renderer::DrawMeshOutline(const std::vector<SUBSET>& subsets, float width, const Color& color)
+void Renderer::DrawMeshOutline(const std::vector<Subset>& subsets, float width, const Color& color)
 {
-	if (mOutlineRenderer)
+	if (sOutlineRenderer)
 	{
-		mOutlineRenderer->Draw(m_pDeviceContext, subsets, width, color);
+		sOutlineRenderer->Draw(sDeviceContext, subsets, width, color);
 	}
 }
 
 HRESULT Renderer::InitTextRendering()
 {
-	return TextRenderer::GetInstance().Initialize(m_pDevice);
+	return TextRenderer::GetInstance().Init(sDevice);
 }
 
 /**
  * @brief ウィンドウごとのSwapChainと描画リソースを初期化する
- * @param _width 初期クライアント領域の幅
- * @param _height 初期クライアント領域の高さ
+ * @param width 初期クライアント領域の幅
+ * @param height 初期クライアント領域の高さ
  * @param hWnd 描画先のウィンドウ
  * @return 初期化結果
  */
-HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
+HRESULT Renderer::InitWindow(uint32_t width, uint32_t height, HWND hWnd)
 {
 	HRESULT hr = S_OK;
 
-	width = _width;
-	height = _height;
+	mWidth = width;
+	mHeight = height;
 
 	////スワップチェーン作成
 	DXGI_SWAP_CHAIN_DESC swapChainDesc{};
 	swapChainDesc.BufferCount = 1; // バックバッファの数を1に設定（ダブルバッファリング）
-	swapChainDesc.BufferDesc.Width = _width; // バッファの幅をウィンドウサイズに合わせる
-	swapChainDesc.BufferDesc.Height = _height; // バッファの高さをウィンドウサイズに合わせる
+	swapChainDesc.BufferDesc.Width = width; // バッファの幅をウィンドウサイズに合わせる
+	swapChainDesc.BufferDesc.Height = height; // バッファの高さをウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; // バッファのピクセルフォーマットを設定
 	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60; // リフレッシュレートを設定（Hz）
 	swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
@@ -228,7 +228,7 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 
 	// Factory経由でSwapChainを作る。サンプルのままだと個別にswapchainが作れないため
 	IDXGIDevice* dxgiDevice;
-	m_pDevice->QueryInterface(__uuidof(IDXGIDevice), (void**)&dxgiDevice);
+	sDevice->QueryInterface(__uuidof(IDXGIDevice), (void**)&dxgiDevice);
 
 	IDXGIAdapter* adapter;
 	dxgiDevice->GetAdapter(&adapter);
@@ -236,7 +236,7 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	IDXGIFactory* factory;
 	adapter->GetParent(__uuidof(IDXGIFactory), (void**)&factory);
 
-	hr = factory->CreateSwapChain(m_pDevice, &swapChainDesc, &m_pSwapChain);
+	hr = factory->CreateSwapChain(sDevice, &swapChainDesc, &mSwapChain);
 	if (SUCCEEDED(hr))
 	{
 		// Alt+EnterでDXGIの排他モードへ移行しないよう、切り替えをWin32側へ一本化する。
@@ -251,7 +251,7 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 
 
 	//// レンダーターゲットビュー・デプスステンシルバッファ・デプスステンシルビュー作成
-	hr = CreateRenderAndDepethResources(_width, _height);
+	hr = CreateRenderAndDepthResources(width, height);
 	if (FAILED(hr)) return hr;
 
 
@@ -264,30 +264,30 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
 	bufferDesc.MiscFlags = 0;
 	bufferDesc.StructureByteStride = sizeof(float);
 
-	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pWorldBuffer);
+	hr = sDevice->CreateBuffer(&bufferDesc, NULL, &mWorldBuffer);
 	if (FAILED(hr)) return hr;
 
-	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pViewBuffer);
+	hr = sDevice->CreateBuffer(&bufferDesc, NULL, &mViewBuffer);
 	if (FAILED(hr)) return hr;
 
-	hr = m_pDevice->CreateBuffer(&bufferDesc, NULL, &m_pProjectionBuffer);
+	hr = sDevice->CreateBuffer(&bufferDesc, NULL, &mProjectionBuffer);
 	if (FAILED(hr)) return hr;
 
 	//ライト用定数バッファ作成
-	if (!CreateConstantBuffer(sizeof(LightConstantBuffer),&m_pLightConstantBuffer))
+	if (!CreateConstantBuffer(sizeof(LightConstantBuffer),&mLightConstantBuffer))
 	{
 		return E_FAIL;
 	}	
 
 	//UI用定数バッファ作成
-	if (!CreateConstantBuffer(sizeof(UIScreenConstantBuffer), &m_pUIScreenConstantBuffer))
+	if (!CreateConstantBuffer(sizeof(UIScreenConstantBuffer), &mUIScreenConstantBuffer))
 	{
 		return E_FAIL;
 	}
 
 	//ポストプロセス作成と初期化
 	mPostProcess = std::make_unique<PostProcess>();
-	if (!mPostProcess->Initialize())
+	if (!mPostProcess->Init())
 	{
 		return E_FAIL;
 	}
@@ -302,14 +302,14 @@ HRESULT Renderer::InitWIndow(uint32_t _width, uint32_t _height, HWND hWnd)
  * @param height 描画先の高さ
  * @return 作成結果
  */
-HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height)
+HRESULT Renderer::CreateRenderAndDepthResources(uint32_t width, uint32_t height)
 {
 	//レンダーターゲットビュー作成
 	ID3D11Texture2D* renderTarget{};
-	HRESULT hr = m_pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&renderTarget);
+	HRESULT hr = mSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&renderTarget);
 	if (FAILED(hr)) return hr;
 
-	if (renderTarget != nullptr)hr = m_pDevice->CreateRenderTargetView(renderTarget, NULL, &m_pBackBufferRenderTargetView);
+	if (renderTarget != nullptr)hr = sDevice->CreateRenderTargetView(renderTarget, NULL, &mBackBufferRenderTargetView);
 	renderTarget->Release();
 	if (FAILED(hr))return hr;
 
@@ -329,7 +329,7 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	textureDesc.CPUAccessFlags = 0;                       // CPUからのアクセスは不要
 	textureDesc.MiscFlags = 0;                            // その他のフラグは設定なし
 
-	hr = m_pDevice->CreateTexture2D(&textureDesc, NULL, &depthStencile);
+	hr = sDevice->CreateTexture2D(&textureDesc, NULL, &depthStencile);
 	if (FAILED(hr)) return hr;
 
 	//デプスステンシルビュー作成
@@ -338,7 +338,7 @@ HRESULT Renderer::CreateRenderAndDepethResources(uint32_t width, uint32_t height
 	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;	//ビューの次元を2Dテクスチャとして設定（2Dテクスチャ用のデプスステンシルビュー）
 	depthStencilViewDesc.Flags = 0; // 特別なフラグは設定しない（デフォルトの動作）
 
-	hr = m_pDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &m_pDepthStencilView);
+	hr = sDevice->CreateDepthStencilView(depthStencile, &depthStencilViewDesc, &mDepthStencilView);
 	depthStencile->Release();
 	if (FAILED(hr)) return hr;
 
@@ -376,27 +376,27 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
 		D3D11_BIND_RENDER_TARGET |
 		D3D11_BIND_SHADER_RESOURCE;
 
-	HRESULT hr = m_pDevice->CreateTexture2D(&textureDesc,nullptr,&m_pSceneTexture);
+	HRESULT hr = sDevice->CreateTexture2D(&textureDesc,nullptr,&mSceneTexture);
 
 	if (FAILED(hr))
 	{
 		return hr;
 	}
 
-	hr = m_pDevice->CreateRenderTargetView(
-		m_pSceneTexture,
+	hr = sDevice->CreateRenderTargetView(
+		mSceneTexture,
 		nullptr,
-		&m_pSceneRenderTargetView);
+		&mSceneRenderTargetView);
 
 	if (FAILED(hr))
 	{
 		return hr;
 	}
 
-	hr = m_pDevice->CreateShaderResourceView(
-		m_pSceneTexture,
+	hr = sDevice->CreateShaderResourceView(
+		mSceneTexture,
 		nullptr,
-		&m_pSceneShaderResourceView);
+		&mSceneShaderResourceView);
 
 	return hr;
 }
@@ -409,62 +409,62 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
  */
 HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 {
-	if (!m_pSwapChain || newWidth <= 0 || newHeight <= 0 ||
-		(width == static_cast<uint32_t>(newWidth) && height == static_cast<uint32_t>(newHeight)))
+	if (!mSwapChain || newWidth <= 0 || newHeight <= 0 ||
+		(mWidth == static_cast<uint32_t>(newWidth) && mHeight == static_cast<uint32_t>(newHeight)))
 	{
 		return S_OK;
 	}
 
-	const uint32_t previousWidth = width;
-	const uint32_t previousHeight = height;
+	const uint32_t previousWidth = mWidth;
+	const uint32_t previousHeight = mHeight;
 	const auto releaseSizeResources = [this]()
 	{
-		SAFE_RELEASE(m_pSceneShaderResourceView);
-		SAFE_RELEASE(m_pSceneRenderTargetView);
-		SAFE_RELEASE(m_pSceneTexture);
-		SAFE_RELEASE(m_pDepthStencilView);
-		SAFE_RELEASE(m_pBackBufferRenderTargetView);
+		SAFE_RELEASE(mSceneShaderResourceView);
+		SAFE_RELEASE(mSceneRenderTargetView);
+		SAFE_RELEASE(mSceneTexture);
+		SAFE_RELEASE(mDepthStencilView);
+		SAFE_RELEASE(mBackBufferRenderTargetView);
 	};
 
 	// ResizeBuffersの前にバックバッファへの参照を外す。共有ContextのSamplerなどは維持する。
-	m_pDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+	sDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ID3D11ShaderResourceView* nullResource = nullptr;
-	m_pDeviceContext->PSSetShaderResources(0, 1, &nullResource);
-	m_pDeviceContext->Flush();	//Contextに溜まっているGPUコマンドをドライバへ送る
+	sDeviceContext->PSSetShaderResources(0, 1, &nullResource);
+	sDeviceContext->Flush();	//Contextに溜まっているGPUコマンドをドライバへ送る
 	releaseSizeResources();	//古いサイズのリソースを解放
 
 	//SwapChainが持っているBackBufferを新しいサイズに変更
-	HRESULT hr = m_pSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
+	HRESULT hr = mSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
 		static_cast<UINT>(newHeight), DXGI_FORMAT_UNKNOWN, 0);
 
 	if (FAILED(hr))
 	{
-		CreateRenderAndDepethResources(previousWidth, previousHeight);
+		CreateRenderAndDepthResources(previousWidth, previousHeight);
 		return hr;
 	}
 
-	hr = CreateRenderAndDepethResources(static_cast<uint32_t>(newWidth),
+	hr = CreateRenderAndDepthResources(static_cast<uint32_t>(newWidth),
 		static_cast<uint32_t>(newHeight));
 	if (FAILED(hr))
 	{
 		// 再生成が途中で失敗した場合、直前の描画寸法へ戻して描画を継続できるようにする。
 		releaseSizeResources();
-		if (SUCCEEDED(m_pSwapChain->ResizeBuffers(0, previousWidth, previousHeight,
+		if (SUCCEEDED(mSwapChain->ResizeBuffers(0, previousWidth, previousHeight,
 			DXGI_FORMAT_UNKNOWN, 0)))
 		{
-			CreateRenderAndDepethResources(previousWidth, previousHeight);
+			CreateRenderAndDepthResources(previousWidth, previousHeight);
 		}
 		return hr;
 	}
 
-	width = static_cast<uint32_t>(newWidth);
-	height = static_cast<uint32_t>(newHeight);
+	mWidth = static_cast<uint32_t>(newWidth);
+	mHeight = static_cast<uint32_t>(newHeight);
 	D3D11_VIEWPORT viewport{};
-	viewport.Width = static_cast<FLOAT>(width);
-	viewport.Height = static_cast<FLOAT>(height);
+	viewport.Width = static_cast<FLOAT>(mWidth);
+	viewport.Height = static_cast<FLOAT>(mHeight);
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
-	m_pDeviceContext->RSSetViewports(1, &viewport);
+	sDeviceContext->RSSetViewports(1, &viewport);
 	return S_OK;
 }
 
@@ -475,21 +475,21 @@ HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 void Renderer::UninitWindow()
 {
 	//定数バッファの解放
-	SAFE_RELEASE(m_pWorldBuffer);
-	SAFE_RELEASE(m_pViewBuffer);
-	SAFE_RELEASE(m_pProjectionBuffer);
-	SAFE_RELEASE(m_pLightConstantBuffer);
-	SAFE_RELEASE(m_pUIScreenConstantBuffer);
+	SAFE_RELEASE(mWorldBuffer);
+	SAFE_RELEASE(mViewBuffer);
+	SAFE_RELEASE(mProjectionBuffer);
+	SAFE_RELEASE(mLightConstantBuffer);
+	SAFE_RELEASE(mUIScreenConstantBuffer);
 
 	mPostProcess.reset();
 
-	SAFE_RELEASE(m_pSceneShaderResourceView);
-	SAFE_RELEASE(m_pSceneRenderTargetView);
-	SAFE_RELEASE(m_pSceneTexture);
+	SAFE_RELEASE(mSceneShaderResourceView);
+	SAFE_RELEASE(mSceneRenderTargetView);
+	SAFE_RELEASE(mSceneTexture);
 
-	SAFE_RELEASE(m_pDepthStencilView);
-	SAFE_RELEASE(m_pBackBufferRenderTargetView);
-	SAFE_RELEASE(m_pSwapChain);
+	SAFE_RELEASE(mDepthStencilView);
+	SAFE_RELEASE(mBackBufferRenderTargetView);
+	SAFE_RELEASE(mSwapChain);
 
 
 }
@@ -500,32 +500,32 @@ void Renderer::UninitWindow()
 void Renderer::UninitDevice()
 {
 	// D3D11デバイスより先に文字描画基盤を解放する。
-	TextRenderer::GetInstance().Shutdown();
+	TextRenderer::GetInstance().Uninit();
 
-	if (m_pDeviceContext)
+	if (sDeviceContext)
 	{
-		m_pDeviceContext->ClearState();
+		sDeviceContext->ClearState();
 
 	}
-	mShadowRenderer.reset();
-	mOutlineRenderer.reset();
+	sShadowRenderer.reset();
+	sOutlineRenderer.reset();
 
-	for (int i = 0; i < static_cast<int>(DepthState::MAX); i++)
+	for (int i = 0; i < static_cast<int>(DepthState::Max); i++)
 	{
-		SAFE_RELEASE(m_pDepthStates[i]);
+		SAFE_RELEASE(sDepthStates[i]);
 	}
-	for (int i = 0; i < MAX_BLENDSTATE; i++)
+	for (int i = 0; i < static_cast<int>(BlendState::Max); i++)
 	{
-		SAFE_RELEASE(m_pBlendState[i]);
+		SAFE_RELEASE(sBlendState[i]);
 	}
-	SAFE_RELEASE(m_pDeviceContext);
-	SAFE_RELEASE(m_pDevice);
+	SAFE_RELEASE(sDeviceContext);
+	SAFE_RELEASE(sDevice);
 
 
 	//ラスタライザを解放
-	SAFE_RELEASE(m_pRasterizerSolid);
-	SAFE_RELEASE(m_pRasterizerSolidNoCull);
-	SAFE_RELEASE(m_pRasterizerWireframe);
+	SAFE_RELEASE(sRasterizerSolid);
+	SAFE_RELEASE(sRasterizerSolidNoCull);
+	SAFE_RELEASE(sRasterizerWireframe);
 }
 
 
@@ -541,7 +541,7 @@ void Renderer::UninitDevice()
  */
 void Renderer::BeginScenePass()
 {
-	if (!m_pDeviceContext)
+	if (!sDeviceContext)
 	{
 		return;
 	}
@@ -552,40 +552,40 @@ void Renderer::BeginScenePass()
 	// ビューポート設定
 	// Shadow Passで設定された解像度のViewportを、Window描画用の大きさへ戻す。
 	D3D11_VIEWPORT viewport{};
-	viewport.Width = static_cast<FLOAT>(width);   // ビューポートの幅
-	viewport.Height = static_cast<FLOAT>(height); // ビューポートの高さ
+	viewport.Width = static_cast<FLOAT>(mWidth);   // ビューポートの幅
+	viewport.Height = static_cast<FLOAT>(mHeight); // ビューポートの高さ
 	viewport.MinDepth = 0.0f;                     // 深度範囲の最小値
 	viewport.MaxDepth = 1.0f;                     // 深度範囲の最大値
 	viewport.TopLeftX = 0.0f;                     // ビューポートの左上隅のX座標
 	viewport.TopLeftY = 0.0f;                     // ビューポートの左上隅のY座標
-	m_pDeviceContext->RSSetViewports(1, &viewport);
+	sDeviceContext->RSSetViewports(1, &viewport);
 
 	//描画先のキャンパスと使用する深度バッファを指定する
 	// Scene Passの描画先を明示し、ShadowMapのDSVが残った状態で描画しないようにする。
-	m_pDeviceContext->OMSetRenderTargets(
+	sDeviceContext->OMSetRenderTargets(
 		1,
-		&m_pSceneRenderTargetView,
-		m_pDepthStencilView);
+		&mSceneRenderTargetView,
+		mDepthStencilView);
 	//ポストプロセスなどで描画先を切り替える場合も、Scene Pass開始時に元へ戻す。
 
 	// Scene Passで共通する固定機能Stateを設定する。Mesh専用Stateは各Rendererが設定する。
-	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+	sDeviceContext->RSSetState(sRasterizerSolid);
 	// 3D描画の前後関係を深度バッファで判定する
 	SetDepthState(DepthState::ReadWrite);
-	SetBlendState(BS_NONE);
+	SetBlendState(BlendState::None);
 
 	//ウィンドウごとに定数バッファを指定
 	// 通常の3D頂点Shaderが共有する行列BufferをScene Pass開始時に再バインドする。
-	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
+	sDeviceContext->VSSetConstantBuffers(0, 1, &mWorldBuffer);
+	sDeviceContext->VSSetConstantBuffers(1, 1, &mViewBuffer);
+	sDeviceContext->VSSetConstantBuffers(2, 1, &mProjectionBuffer);
 	// 通常のPixel Shaderが参照するLight BufferもScene共通Stateとして再バインドする。
-	m_pDeviceContext->PSSetConstantBuffers(3, 1, &m_pLightConstantBuffer);
+	sDeviceContext->PSSetConstantBuffers(3, 1, &mLightConstantBuffer);
 
 	// ShadowRendererが保持するScene用リソースを、Shadow Passの実行結果に依存せず設定する。
-	if (mShadowRenderer)
+	if (sShadowRenderer)
 	{
-		mShadowRenderer->BindSceneResources();
+		sShadowRenderer->BindSceneResources();
 	}
 	//else
 	//{
@@ -593,15 +593,15 @@ void Renderer::BeginScenePass()
 	//	ID3D11ShaderResourceView* nullResource = nullptr;
 	//	ID3D11SamplerState* nullSampler = nullptr;
 	//	ID3D11Buffer* nullBuffer = nullptr;
-	//	m_pDeviceContext->PSSetShaderResources(
+	//	sDeviceContext->PSSetShaderResources(
 	//		ShadowBinding::ShadowMapTextureSlot,
 	//		1,
 	//		&nullResource);
-	//	m_pDeviceContext->PSSetSamplers(
+	//	sDeviceContext->PSSetSamplers(
 	//		ShadowBinding::ShadowSamplerSlot,
 	//		1,
 	//		&nullSampler);
-	//	m_pDeviceContext->PSSetConstantBuffers(
+	//	sDeviceContext->PSSetConstantBuffers(
 	//		ShadowBinding::SceneLightConstantBufferSlot,
 	//		1,
 	//		&nullBuffer);
@@ -609,10 +609,10 @@ void Renderer::BeginScenePass()
 
 	//描画先キャンパスを塗りつぶし
 	// Passの開始時点で前フレームの色を残さない。
-	m_pDeviceContext->ClearRenderTargetView(m_pSceneRenderTargetView, clearColor);
+	sDeviceContext->ClearRenderTargetView(mSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
-	m_pDeviceContext->ClearDepthStencilView(
-		m_pDepthStencilView,
+	sDeviceContext->ClearDepthStencilView(
+		mDepthStencilView,
 		D3D11_CLEAR_DEPTH,
 		1.0f,
 		0);
@@ -624,7 +624,7 @@ void Renderer::BeginScenePass()
 void Renderer::DrawEnd()
 {
 	// ダブルバッファの切り替えを行い画面を更新する
-	m_pSwapChain->Present(1, 0);
+	mSwapChain->Present(1, 0);
 }
 
 //=============================================================================
@@ -633,14 +633,14 @@ void Renderer::DrawEnd()
 //=============================================================================
 void Renderer::SetDepthState(DepthState state)
 {
-	if (!m_pDeviceContext)
+	if (!sDeviceContext)
 	{
 		return;
 	}
 
 	const int index = static_cast<int>(state);
 
-	m_pDeviceContext->OMSetDepthStencilState(m_pDepthStates[index],0);
+	sDeviceContext->OMSetDepthStencilState(sDepthStates[index],0);
 }
 
 //--------------------------------------------------------------------------------------
@@ -648,20 +648,20 @@ void Renderer::SetDepthState(DepthState state)
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName)
 {
-	void* ShaderObject = nullptr;		//バイト列なのでvoid
-	int ShaderObjectSize = 0;
+	void* shaderObject = nullptr;		//バイト列なのでvoid
+	int shaderObjectSize = 0;
 
 	//ファイルの拡張子に合わせてコンパイル
-	HRESULT hr = CompileShader(szFileName,"main","vs_5_0",&ShaderObject,&ShaderObjectSize);
-	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(ShaderObject));
+	HRESULT hr = CompileShader(szFileName,"main","vs_5_0",&shaderObject,&shaderObjectSize);
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(shaderObject));
 	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点シェーダーを作成
-	hr = m_pDevice->CreateVertexShader(ShaderObject, ShaderObjectSize, NULL, ppVertexShader);
+	hr = sDevice->CreateVertexShader(shaderObject, shaderObjectSize, NULL, ppVertexShader);
 	if (FAILED(hr)) return hr;
 
 	//デバイスを使って頂点レイアウトを作成
-	hr = m_pDevice->CreateInputLayout(pLayout, numElements, ShaderObject, ShaderObjectSize, ppVertexLayout);
+	hr = sDevice->CreateInputLayout(pLayout, numElements, shaderObject, shaderObjectSize, ppVertexLayout);
 	if (FAILED(hr))
 	{
 		(*ppVertexShader)->Release();
@@ -681,7 +681,7 @@ HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const cha
 	if (FAILED(hr)) return hr;
 
 	//ピクセルシェーダーを作成
-	hr = m_pDevice->CreatePixelShader(shaderObject, shaderObjectSize, nullptr, ppPixelShader);
+	hr = sDevice->CreatePixelShader(shaderObject, shaderObjectSize, nullptr, ppPixelShader);
 	if (FAILED(hr)) return hr;
 
 
@@ -812,7 +812,7 @@ bool Renderer::CreateIndexBuffer(
 	ZeroMemory(&initData, sizeof(initData));
 	initData.pSysMem = indexdata;					//GPUにコピーしたい元データの場所を指定
 
-	HRESULT hr = m_pDevice->CreateBuffer(&bd, &initData, pIndexBuffer);
+	HRESULT hr = sDevice->CreateBuffer(&bd, &initData, pIndexBuffer);
 
 	if (FAILED(hr))
 	{
@@ -840,7 +840,7 @@ bool Renderer::CreateVertexBufferWrite(unsigned int stride, unsigned int vertexn
 	ZeroMemory(&initData, sizeof(initData));
 	initData.pSysMem = vertexdata;									//バッファの初期値
 
-	hr = m_pDevice->CreateBuffer(&bd, &initData, pVertexBuffer);	//バッファ生成
+	hr = sDevice->CreateBuffer(&bd, &initData, pVertexBuffer);	//バッファ生成
 
 	if (FAILED(hr))
 	{
@@ -862,7 +862,7 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;	//コンスタントバッファ
 	bd.CPUAccessFlags = 0;						//CPUアクセス不要
 
-	HRESULT hr = m_pDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
+	HRESULT hr = sDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
 
 	if (FAILED(hr))
 	{
@@ -875,47 +875,47 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 //--------------------------------------------------------------------------------------
 // ワールド行列を設定
 //--------------------------------------------------------------------------------------
-void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* WorldMatrix)
+void Renderer::SetWorldMatrix(DirectX::SimpleMath::Matrix* worldMatrix)
 {
 	Matrix world;
-	world = WorldMatrix->Transpose();	//転置
+	world = worldMatrix->Transpose();	//転置
 
 	//ワールドぎょるえつをGPUに送る
-	m_pDeviceContext->UpdateSubresource(m_pWorldBuffer, 0, NULL, &world, 0, 0);
+	sDeviceContext->UpdateSubresource(mWorldBuffer, 0, NULL, &world, 0, 0);
 }
 
 //--------------------------------------------------------------------------------------
 // ビュー行列を設定
 //--------------------------------------------------------------------------------------
-void Renderer::SetViewMatrix(Matrix* ViewMatrix)
+void Renderer::SetViewMatrix(Matrix* viewMatrix)
 {
 	// ビルボードをこのウィンドウのカメラへ向けられるよう、GPUへ送る前の行列を保持する。
-	m_ViewMatrix = *ViewMatrix;
+	mViewMatrix = *viewMatrix;
 
 	Matrix view;
-	view = ViewMatrix->Transpose(); // 転置
+	view = viewMatrix->Transpose(); // 転置
 
 	// ビュー行列をGPU側へ送る
-	m_pDeviceContext->UpdateSubresource(m_pViewBuffer, 0, NULL, &view, 0, 0);
+	sDeviceContext->UpdateSubresource(mViewBuffer, 0, NULL, &view, 0, 0);
 }
 
 //--------------------------------------------------------------------------------------
 // プロジェクション行列を設定
 //--------------------------------------------------------------------------------------
-void Renderer::SetProjectionMatrix(Matrix* ProjectionMatrix)
+void Renderer::SetProjectionMatrix(Matrix* projectionMatrix)
 {
 	Matrix projection;
-	projection = ProjectionMatrix->Transpose(); // 転置
+	projection = projectionMatrix->Transpose(); // 転置
 
 	// プロジェクション行列をGPU側へ送る
-	m_pDeviceContext->UpdateSubresource(m_pProjectionBuffer, 0, NULL, &projection, 0, 0);
+	sDeviceContext->UpdateSubresource(mProjectionBuffer, 0, NULL, &projection, 0, 0);
 }
 
 
 void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 {
-	m_pDeviceContext->UpdateSubresource(
-		m_pLightConstantBuffer,
+	sDeviceContext->UpdateSubresource(
+		mLightConstantBuffer,
 		0,
 		nullptr,
 		&lightBuffer,
@@ -923,10 +923,10 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 		0
 	);
 
-	m_pDeviceContext->PSSetConstantBuffers(
+	sDeviceContext->PSSetConstantBuffers(
 		3,
 		1,
-		&m_pLightConstantBuffer
+		&mLightConstantBuffer
 	);
 }
 
@@ -934,16 +934,16 @@ void Renderer::SetLightData(const LightConstantBuffer& lightBuffer)
 void Renderer::ApplyPostProcess(bool applyEffects)
 {
 	// バックバッファへ切り替える
-	m_pDeviceContext->OMSetRenderTargets(
+	sDeviceContext->OMSetRenderTargets(
 		1,
-		&m_pBackBufferRenderTargetView,
+		&mBackBufferRenderTargetView,
 		nullptr);
 
 	SetDepthState(DepthState::Disabled);
-	SetBlendState(BS_NONE);
+	SetBlendState(BlendState::None);
 
 	// PostProcessのShader、頂点バッファを設定して描画
-	mPostProcess->Draw(m_pSceneShaderResourceView, applyEffects);
+	mPostProcess->Draw(mSceneShaderResourceView, applyEffects);
 }
 
 void Renderer::DrawPostProcessDebugWindow()
@@ -959,41 +959,41 @@ void Renderer::BeginTransparentPass()
 	// 不透明物体には遮られつつ、炎の黒い余白で後続の炎を遮蔽しないよう深度は読むだけにする。
 	SetDepthState(DepthState::ReadOnly);
 	// カメラへ向けた板の表裏に依存せず描画する。合成方式は各Componentが選ぶ。
-	m_pDeviceContext->RSSetState(m_pRasterizerSolidNoCull);
+	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 }
 
 void Renderer::EndTransparentPass()
 {
 	// Scene Passの既定値へ戻し、後続パスが炎の描画状態を引き継がないようにする。
 	SetDepthState(DepthState::ReadWrite);
-	SetBlendState(BS_NONE);
-	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+	SetBlendState(BlendState::None);
+	sDeviceContext->RSSetState(sRasterizerSolid);
 }
 
 void Renderer::BeginWorldUIPass()
 {
 	// ポストプロセス後の画面へ、UIとして常に手前に重ねる。
-	m_pDeviceContext->OMSetRenderTargets(
+	sDeviceContext->OMSetRenderTargets(
 		1,
-		&m_pBackBufferRenderTargetView,
+		&mBackBufferRenderTargetView,
 		nullptr);
 
 	// 見えているかどうかは描画前にRaycastで判定済みのため、深度による前後判定は行わない。
 	// 深度で判定すると、近くから見下ろしたときにアイテム自身のモデルの縁にマーカーの一部が隠れる。
 	SetDepthState(DepthState::Disabled);
-	SetBlendState(BS_ALPHABLEND);
-	m_pDeviceContext->RSSetState(m_pRasterizerSolidNoCull);
+	SetBlendState(BlendState::AlphaBlend);
+	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 
 	// ポストプロセスが頂点Shaderの定数バッファを差し替えても、カメラの行列で描画できるよう再設定する。
-	m_pDeviceContext->VSSetConstantBuffers(0, 1, &m_pWorldBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(1, 1, &m_pViewBuffer);
-	m_pDeviceContext->VSSetConstantBuffers(2, 1, &m_pProjectionBuffer);
+	sDeviceContext->VSSetConstantBuffers(0, 1, &mWorldBuffer);
+	sDeviceContext->VSSetConstantBuffers(1, 1, &mViewBuffer);
+	sDeviceContext->VSSetConstantBuffers(2, 1, &mProjectionBuffer);
 }
 
 void Renderer::EndWorldUIPass()
 {
 	// 両面描画のまま後続のデバッグ描画やUIへ進むと、半透明のコーンなどで裏面まで重ね塗りされる。
-	m_pDeviceContext->RSSetState(m_pRasterizerSolid);
+	sDeviceContext->RSSetState(sRasterizerSolid);
 }
 
 /**
@@ -1002,13 +1002,13 @@ void Renderer::EndWorldUIPass()
  */
 void Renderer::BeginDrawDebugPass()
 {
-	m_pDeviceContext->OMSetRenderTargets(
+	sDeviceContext->OMSetRenderTargets(
 		1,
-		&m_pBackBufferRenderTargetView,
-		m_pDepthStencilView);
+		&mBackBufferRenderTargetView,
+		mDepthStencilView);
 
 	SetDepthState(DepthState::ReadOnly);
-	SetBlendState(BS_ALPHABLEND);
+	SetBlendState(BlendState::AlphaBlend);
 }
 
 /**
@@ -1017,23 +1017,23 @@ void Renderer::BeginDrawDebugPass()
  */
 void Renderer::BeginUIPass()
 {
-	m_pDeviceContext->OMSetRenderTargets(
+	sDeviceContext->OMSetRenderTargets(
 		1,
-		&m_pBackBufferRenderTargetView,
+		&mBackBufferRenderTargetView,
 		nullptr);
 
 	SetDepthState(DepthState::Disabled);
-	SetBlendState(BS_ALPHABLEND);
+	SetBlendState(BlendState::AlphaBlend);
 
 
 	//現在のウィンドウサイズをGPUへ送る
 	UIScreenConstantBuffer screenBuffer{};
-	screenBuffer.screenWidth = static_cast<float>(width);
-	screenBuffer.screenHeight = static_cast<float>(height);
+	screenBuffer.screenWidth = static_cast<float>(mWidth);
+	screenBuffer.screenHeight = static_cast<float>(mHeight);
 
 	//定数バッファの中身を更新
-	m_pDeviceContext->UpdateSubresource(
-		m_pUIScreenConstantBuffer,
+	sDeviceContext->UpdateSubresource(
+		mUIScreenConstantBuffer,
 		0,
 		nullptr,
 		&screenBuffer,
@@ -1041,5 +1041,5 @@ void Renderer::BeginUIPass()
 		0);
 
 	//UI用定数バッファをVSにセット
-	m_pDeviceContext->VSSetConstantBuffers(0,1,&m_pUIScreenConstantBuffer);
+	sDeviceContext->VSSetConstantBuffers(0,1,&mUIScreenConstantBuffer);
 }

@@ -12,8 +12,8 @@
 
 namespace
 {
-	const std::filesystem::path prefabDirectory = std::filesystem::path("Json") / "Prefabs";
-	const std::string prefabExtension = ".prefab.json";
+	const std::filesystem::path PrefabDirectory = std::filesystem::path("Json") / "Prefabs";
+	const std::string PrefabExtension = ".prefab.json";
 
 	/**
 	 * @brief 子孫を親より後に集め、生成時のルート位置を保つ
@@ -148,7 +148,7 @@ namespace
 		{
 			return {};
 		}
-		std::ifstream file(prefabDirectory / (name + prefabExtension));
+		std::ifstream file(PrefabDirectory / (name + PrefabExtension));
 		if (!file)
 		{
 			return {};
@@ -206,7 +206,7 @@ namespace PrefabUtility
 	 * @param preservedRootState 更新前に保存したルート情報。新規生成ならnullptr
 	 * @return 生成したルート。基本形式が不正ならnullptr
 	 */
-	static GameObject* InstantiateWithUuidMap(const nlohmann::json& prefabJson,
+	static GameObject* InstantiateWithUUIDMap(const nlohmann::json& prefabJson,
 		const std::unordered_map<std::string, std::string>& localToScene,
 		const std::string& prefabName, const nlohmann::json* preservedRootState)
 	{
@@ -288,10 +288,10 @@ namespace PrefabUtility
 		return root;
 	}
 
-	GameObject* InstantiateWithUuidMap(const nlohmann::json& prefabJson,
+	GameObject* InstantiateWithUUIDMap(const nlohmann::json& prefabJson,
 		const std::unordered_map<std::string, std::string>& localToScene, const std::string& prefabName)
 	{
-		return InstantiateWithUuidMap(prefabJson, localToScene, prefabName, nullptr);
+		return InstantiateWithUUIDMap(prefabJson, localToScene, prefabName, nullptr);
 	}
 
 	nlohmann::json BuildPrefabJson(GameObject* root)
@@ -344,7 +344,7 @@ namespace PrefabUtility
 			const std::string localId = object["Uuid"].get<std::string>();
 			localToScene.emplace(localId, GameObject::GenerateUUID());
 		}
-		return InstantiateWithUuidMap(prefabJson, localToScene, prefabName);
+		return InstantiateWithUUIDMap(prefabJson, localToScene, prefabName);
 	}
 
 	/**
@@ -416,12 +416,12 @@ namespace PrefabUtility
 			return false;
 		}
 		std::error_code error;
-		std::filesystem::create_directories(prefabDirectory, error);
+		std::filesystem::create_directories(PrefabDirectory, error);
 		if (error)
 		{
 			return false;
 		}
-		std::ofstream file(prefabDirectory / (name + prefabExtension));
+		std::ofstream file(PrefabDirectory / (name + PrefabExtension));
 		if (!file)
 		{
 			return false;
@@ -448,7 +448,7 @@ namespace PrefabUtility
 			return false;
 		}
 		std::error_code error;
-		return std::filesystem::is_regular_file(prefabDirectory / (name + prefabExtension), error) && !error;
+		return std::filesystem::is_regular_file(PrefabDirectory / (name + PrefabExtension), error) && !error;
 	}
 
 	/**
@@ -478,7 +478,7 @@ namespace PrefabUtility
 			return false;
 		}
 		std::error_code error;
-		if (!std::filesystem::remove(prefabDirectory / (name + prefabExtension), error) || error)
+		if (!std::filesystem::remove(PrefabDirectory / (name + PrefabExtension), error) || error)
 		{
 			return false;
 		}
@@ -497,7 +497,7 @@ namespace PrefabUtility
 	GameObject* UpdateInstanceFromJson(GameObject* instanceRoot, const nlohmann::json& prefabJson)
 	{
 		SceneManager& manager = SceneManager::GetInstance();
-		if (!manager.IsEditMode() || !instanceRoot || instanceRoot->GetIsDestroy() || !IsValidPrefabJson(prefabJson))
+		if (!manager.IsEditMode() || !instanceRoot || instanceRoot->IsDestroyed() || !IsValidPrefabJson(prefabJson))
 		{
 			return nullptr;
 		}
@@ -589,7 +589,7 @@ namespace PrefabUtility
 
 		// 同一フレームでは旧・新オブジェクトのUUIDが重なるが、検索は破棄予定を飛ばし、
 		// 新しい親子関係は次のStartEditorで全オブジェクトを追加してから解決される。
-		return InstantiateWithUuidMap(prefabJson, localToScene, prefabName, &rootState);
+		return InstantiateWithUUIDMap(prefabJson, localToScene, prefabName, &rootState);
 	}
 
 	std::vector<GameObject*> FindInstances(const std::string& prefabName)
@@ -602,7 +602,7 @@ namespace PrefabUtility
 		}
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			if (!object->GetIsDestroy())
+			if (!object->IsDestroyed())
 			{
 				PrefabInstance* instance = object->GetComponent<PrefabInstance>();
 				if (instance && instance->GetPrefabName() == prefabName)
@@ -662,7 +662,7 @@ namespace PrefabUtility
 	{
 		std::vector<std::string> names;
 		std::error_code error;
-		std::filesystem::directory_iterator files(prefabDirectory, error);
+		std::filesystem::directory_iterator files(PrefabDirectory, error);
 		if (error)
 		{
 			return names;
@@ -674,9 +674,9 @@ namespace PrefabUtility
 				continue;
 			}
 			const std::string filename = file.path().filename().string();
-			if (filename.ends_with(prefabExtension))
+			if (filename.ends_with(PrefabExtension))
 			{
-				names.push_back(filename.substr(0, filename.size() - prefabExtension.size()));
+				names.push_back(filename.substr(0, filename.size() - PrefabExtension.size()));
 			}
 		}
 		std::sort(names.begin(), names.end());

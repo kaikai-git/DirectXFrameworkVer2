@@ -37,20 +37,20 @@ void CameraComponent::SetCamera(Renderer* renderere)
 
 	Vector3 target = pos + forward;
 
-	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //左手系
+	mViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //左手系
 
-	renderere->SetViewMatrix(&m_ViewMatrix);
+	renderere->SetViewMatrix(&mViewMatrix);
 
 	//プロジェクション行列の生成
-	constexpr float fieldOfView = DirectX::XMConvertToRadians(FieldOfViewDegrees);    // 視野角
+	constexpr float FieldOfView = DirectX::XMConvertToRadians(FieldOfViewDegrees);    // 視野角
 
 	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// アスペクト比	 //todo渡し方かんがえる
 	float nearPlane = NearPlane;       // ニアクリップ
 	float farPlane = 1000.0f;      // ファークリップ
 
 	//プロジェクション行列の生成
-	m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //左手系
-	renderere->SetProjectionMatrix(&m_ProjMatrix);
+	mProjMatrix = DirectX::XMMatrixPerspectiveFovLH(FieldOfView, aspectRatio, nearPlane, farPlane); //左手系
+	renderere->SetProjectionMatrix(&mProjMatrix);
 }
 
 
