@@ -14,7 +14,7 @@ private:
 	// 壁に少し埋め込まれた調査対象でも、表面付近の壁を遮蔽物と見なさない距離
 	static constexpr float OcclusionTolerance = 0.05f;
 
-	float mDetectRange = 5.0f;	//調査できる長さ
+	float mDetectRange = 20.0f;	//調査できる長さ
 	GameObject* mPlayerCam = nullptr;
 	bool mCanInteract = false;	//現在カメラ正面に調査できる対象があるか
 public:
