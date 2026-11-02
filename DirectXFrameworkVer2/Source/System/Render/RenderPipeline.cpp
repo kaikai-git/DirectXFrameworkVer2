@@ -4,6 +4,7 @@
 #include "DebugDraw.h"
 #include "DebugDrawSettings.h"
 #include "Debugger.h"
+#include "Environment/WindowGlassRenderer.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
 #include "Scene.h"
@@ -142,6 +143,12 @@ void RenderPipeline::ExecuteScenePass(
 	if (scene)
 	{
 		scene->DrawWorld(&renderer);
+		// ガラスは描画済みの不透明物体を奥の景色として読むので、シーンカラーがそろった直後に描く。
+		// 炎より先に描くことで、ガラスの手前に持ったライターの炎までガラス越しにぼかさない。
+		renderer.BeginGlassPass();
+		WindowGlassRenderer::DrawAll(&renderer);
+		renderer.EndGlassPass();
+
 		// 不透明物体の深度がそろった後で炎を加算し、VHSや視界ぼかしにはシーンと一緒に渡す。
 		renderer.BeginTransparentPass();
 		scene->DrawTransparent(&renderer);

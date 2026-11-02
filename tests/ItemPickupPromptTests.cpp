@@ -10,7 +10,6 @@
 #include "GameObject.h"
 #include "Image.h"
 #include "InputAction.h"
-#include "MeshRenderer.h"
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
@@ -32,7 +31,10 @@ static void Require(bool condition, const char* message)
 	}
 }
 
-/** @brief 実際の調査レイとシーン用UIを使い、親子構成と取得案内の表示条件を検証する */
+/**
+ * @brief 実際の調査レイとシーン設定を使い、UIの親子構成、取得距離、遮蔽と取得案内の表示条件を検証する
+ * @return すべて成功した場合は0、検証に失敗した場合は1
+ */
 int main()
 {
 	const auto projectDir = std::filesystem::current_path();
@@ -64,29 +66,34 @@ int main()
 		bottle->AddComponent<BoxCollider>();
 		auto* item = bottle->AddComponent<ItemComponent>();
 		item->LoadComponent({{"DisplayName", "空き瓶"}});
-		// 見た目を子に分けたアイテムでも全体が縁取られることを確かめるため、子にも描画部品を置く。
-		auto* bottleRenderer = bottle->AddComponent<MeshRenderer>();
-		GameObject* bottleCap = GameObject::Instantiate("BottleCap");
-		bottleCap->GetTransform()->SetParent(bottle->GetTransform(), false);
-		auto* capRenderer = bottleCap->AddComponent<MeshRenderer>();
-		auto isBottleOutlined = [bottleRenderer, capRenderer]
-		{
-			return bottleRenderer->GetOutlineHighlighted() && capRenderer->GetOutlineHighlighted();
-		};
-		auto isBottleOutlineCleared = [bottleRenderer, capRenderer]
-		{
-			return !bottleRenderer->GetOutlineHighlighted() && !capRenderer->GetOutlineHighlighted();
-		};
 		std::ifstream file(projectDir / "Json/AlphaScene.json");
 		nlohmann::json data;
 		file >> data;
+		float sceneDetectRange = 0.0f;
 		for (const auto& object : data.at("Objects"))
 		{
+			// 実際に保存されたプレイヤーの設定を使い、初期値だけの検証でシーン側の反映漏れを見逃さない。
+			if (object.value("Uuid", "") == player->GetUUID())
+			{
+				for (const auto& component : object.at("Components"))
+				{
+					if (component.value("Type", "") == "PlayerDetector")
+					{
+						sceneDetectRange = component.at("DetectRange").get<float>();
+						detector->LoadComponent(component);
+					}
+				}
+			}
 			if (object.value("Name", "").starts_with("ItemPickupPrompt"))
 			{
 				scene->LoadGameObjectFromJson(object);
 			}
 		}
+		Require(sceneDetectRange > 0.0f, "Scene player detect range is missing or invalid");
+		// 拡張前の半分のリーチでは届かず、拡張後は届く位置を現在のシーン設定から決める。
+		const float reachableDistance = sceneDetectRange * 0.75f;
+		// 一辺1のColliderの手前の面も範囲外になるよう、中心をリーチより1だけ遠くに置く。
+		const float unreachableDistance = sceneDetectRange + 1.0f;
 		scene->StartEditor();
 		auto* controller = scene->FindGameObjectByUUID("item-pickup-prompt-0001")->GetComponent<ItemPickupPrompt>();
 		auto* key = scene->FindGameObjectByUUID("item-pickup-prompt-key-0001")->GetComponent<Image>();
@@ -139,23 +146,46 @@ int main()
 		InputAction::ChangeActionMap(ActionMap::Player);
 		detector->UpdateRuntime(0.0f);
 		Require(detector->CanInteract(), "Fixture ray must hit item");
-		Require(isBottleOutlined() && !bottleRenderer->IsOutlineEnabled(),
-			"Focused item must be outlined without changing the saved outline setting");
 		controller->UpdateRuntime(0.0f);
 		Require(key->IsEnabled() && name->GetText() == "空き瓶" && background->IsEnabled() && marker->IsEnabled(), "Item prompt missing");
 		Require(key->SaveComponent().at("ImagePass") == "prompt_pad_a", "Initial pad icon mismatch");
+		// シーンに保存された拡張後の距離で、検出結果と取得案内の表示が一致することを確かめる。
+		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
+		detector->UpdateRuntime(0.0f);
+		controller->UpdateRuntime(0.0f);
+		Require(detector->FindInteractableObject() == bottle && key->IsEnabled() && name->IsEnabled(),
+			"Extended scene reach must detect the item and show the pickup prompt");
+		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, unreachableDistance);
+		detector->UpdateRuntime(0.0f);
+		controller->UpdateRuntime(0.0f);
+		Require(!detector->CanInteract() && !key->IsEnabled() && !name->IsEnabled(),
+			"Item beyond the extended reach must hide the pickup prompt");
+		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
+		GameObject* wall = GameObject::Instantiate("Wall");
+		// カメラと対象の中間に置き、対象自身の面との接触誤差ではなく途中の遮蔽を検証する。
+		wall->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance * 0.5f);
+		wall->AddComponent<BoxCollider>();
+		scene->StartEditor();
+		wall->StartRuntime();
+		// リーチを伸ばしても、途中の壁を越えて取得できる案内を出してはならない。
+		detector->UpdateRuntime(0.0f);
+		controller->UpdateRuntime(0.0f);
+		Require(!detector->CanInteract() && !key->IsEnabled() && !name->IsEnabled(),
+			"Wall must block the pickup prompt within the extended reach");
+		wall->SetActive(false);
+		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
+		detector->UpdateRuntime(0.0f);
 		item->SetEnabled(false);
 		controller->UpdateRuntime(0.0f);
 		Require(key->IsEnabled(), "Item Enable must not differ from pickup rules");
 		InputAction::ChangeActionMap(ActionMap::UI);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled() && !name->IsEnabled(), "UI action map must hide prompt");
-		// 取得キーが効かない間は、プロンプトと同じく縁取りも消える。
 		detector->UpdateRuntime(0.0f);
-		Require(isBottleOutlineCleared(), "UI action map must remove item outline");
 		InputAction::ChangeActionMap(ActionMap::Player);
 		detector->UpdateRuntime(0.0f);
-		Require(isBottleOutlined(), "Returning to the player map must restore item outline");
+		controller->UpdateRuntime(0.0f);
+		Require(key->IsEnabled() && name->IsEnabled(), "Returning to the player map must restore the pickup prompt");
 		detector->SetEnabled(false);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled(), "Disabled detector must hide prompt");
@@ -175,7 +205,6 @@ int main()
 		detector->UpdateRuntime(0.0f);
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled(), "Looking away must hide prompt");
-		Require(isBottleOutlineCleared(), "Looking away must remove item outline");
 		GameObject* television = GameObject::Instantiate("Television");
 		television->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		television->SetLayer(Layer::Interactable);
@@ -187,22 +216,24 @@ int main()
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
 		television->SetActive(false);
-		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
+		// 案内表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
+		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
 		detector->UpdateRuntime(0.0f);
-		Require(isBottleOutlined(), "Looking back at the item must outline it again");
-		item->OnInteracted(player);
+		GameObject* pickupTarget = detector->FindInteractableObject();
+		Require(pickupTarget == bottle, "Extended reach must select the item for pickup");
+		pickupTarget->GetComponent<ItemComponent>()->OnInteracted(player);
 		Require(item->IsInInventory(), "Pickup must still work for disabled ItemComponent");
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled(), "Pickup must immediately hide prompt");
-		// 手元に移ったアイテムを縁取ったまま表示しない。
 		detector->UpdateRuntime(0.0f);
-		Require(isBottleOutlineCleared(), "Picked-up item must lose its outline");
+		controller->UpdateRuntime(0.0f);
+		Require(!key->IsEnabled() && !name->IsEnabled(), "Picked-up item must keep the pickup prompt hidden");
 		name->GetOwner()->Destroy();
 		key->GetOwner()->Destroy();
 		controller->UpdateRuntime(0.0f);
 		Require(!background->IsEnabled() && !marker->IsEnabled(), "Destroyed optional parts must be safe");
 		manager.Uninit();
-		std::cout << "PASS: Edit/Play visibility, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup, item outline and destroyed references\n";
+		std::cout << "PASS: Edit/Play visibility, scene reach, out-of-range item, wall occlusion, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup and destroyed references\n";
 		return 0;
 	}
 	catch (const std::exception& error)

@@ -419,6 +419,9 @@ HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 	const uint32_t previousHeight = mHeight;
 	const auto releaseSizeResources = [this]()
 	{
+		// コピーは次にガラスを描くときに新しいサイズで作り直される。
+		SAFE_RELEASE(mSceneColorCopyView);
+		SAFE_RELEASE(mSceneColorCopyTexture);
 		SAFE_RELEASE(mSceneShaderResourceView);
 		SAFE_RELEASE(mSceneRenderTargetView);
 		SAFE_RELEASE(mSceneTexture);
@@ -483,6 +486,8 @@ void Renderer::UninitWindow()
 
 	mPostProcess.reset();
 
+	SAFE_RELEASE(mSceneColorCopyView);
+	SAFE_RELEASE(mSceneColorCopyTexture);
 	SAFE_RELEASE(mSceneShaderResourceView);
 	SAFE_RELEASE(mSceneRenderTargetView);
 	SAFE_RELEASE(mSceneTexture);
@@ -606,6 +611,9 @@ void Renderer::BeginScenePass()
 	//		1,
 	//		&nullBuffer);
 	//}
+
+	// 前回のScene Passの景色をガラス越しに見せないよう、次の要求で必ずコピーし直す。
+	mHasSceneColorCopy = false;
 
 	//描画先キャンパスを塗りつぶし
 	// Passの開始時点で前フレームの色を残さない。
@@ -904,6 +912,9 @@ void Renderer::SetViewMatrix(Matrix* viewMatrix)
 //--------------------------------------------------------------------------------------
 void Renderer::SetProjectionMatrix(Matrix* projectionMatrix)
 {
+	// 窓のぼかしを距離に合わせられるよう、GPUへ送る前の行列を保持する。
+	mProjectionMatrix = *projectionMatrix;
+
 	Matrix projection;
 	projection = projectionMatrix->Transpose(); // 転置
 
@@ -952,6 +963,58 @@ void Renderer::DrawPostProcessDebugWindow()
 	{
 		mPostProcess->DebugWindow();
 	}
+}
+
+void Renderer::BeginGlassPass()
+{
+	// 背景の合成はシェーダー内で済ませるので、ブレンドせず不透明物体と同じ深度の扱いで描く。
+	SetDepthState(DepthState::ReadWrite);
+	SetBlendState(BlendState::None);
+	// 板を廊下側からも部屋側からも見られるようにする。
+	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
+}
+
+void Renderer::EndGlassPass()
+{
+	sDeviceContext->RSSetState(sRasterizerSolid);
+}
+
+ID3D11ShaderResourceView* Renderer::GetSceneColorCopy()
+{
+	if (!sDevice || !sDeviceContext || !mSceneTexture)
+	{
+		return nullptr;
+	}
+
+	if (!mSceneColorCopyView)
+	{
+		D3D11_TEXTURE2D_DESC textureDesc{};
+		mSceneTexture->GetDesc(&textureDesc);
+		// 全段のミップを持たせ、ぼかしを広げてもサンプル数を増やさずに滑らかにする。
+		// GenerateMipsはテクスチャをレンダーターゲットとして使うため、そのBindFlagも必要になる。
+		textureDesc.MipLevels = 0;
+		textureDesc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+		textureDesc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
+		if (FAILED(sDevice->CreateTexture2D(&textureDesc, nullptr, &mSceneColorCopyTexture)))
+		{
+			return nullptr;
+		}
+		if (FAILED(sDevice->CreateShaderResourceView(mSceneColorCopyTexture, nullptr, &mSceneColorCopyView)))
+		{
+			SAFE_RELEASE(mSceneColorCopyTexture);
+			return nullptr;
+		}
+		mHasSceneColorCopy = false;
+	}
+
+	if (!mHasSceneColorCopy)
+	{
+		// ミップ段数が元と異なるのでCopyResourceは使えず、最上位の段だけをコピーして残りを生成する。
+		sDeviceContext->CopySubresourceRegion(mSceneColorCopyTexture, 0, 0, 0, 0, mSceneTexture, 0, nullptr);
+		sDeviceContext->GenerateMips(mSceneColorCopyView);
+		mHasSceneColorCopy = true;
+	}
+	return mSceneColorCopyView;
 }
 
 void Renderer::BeginTransparentPass()

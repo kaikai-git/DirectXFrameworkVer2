@@ -64,6 +64,9 @@ private:
 	ID3D11Texture2D* mSceneTexture = nullptr;							// ポストプロセス前のシーン描画結果
 	ID3D11RenderTargetView* mSceneRenderTargetView = nullptr;			// シーンをmSceneTextureへ描画するためのビュー
 	ID3D11ShaderResourceView* mSceneShaderResourceView = nullptr;		// mSceneTextureをPixelShaderから読み取るためのビュー
+	ID3D11Texture2D* mSceneColorCopyTexture = nullptr;					// ガラス越しの景色として読むシーンのコピー ガラスが見えるまで作らない
+	ID3D11ShaderResourceView* mSceneColorCopyView = nullptr;			// mSceneColorCopyTextureをぼかしながら読むためのビュー
+	bool mHasSceneColorCopy = false;									// 今回のScene Passでコピー済みか
 
 
 
@@ -73,6 +76,7 @@ private:
 	ID3D11Buffer* mProjectionBuffer;				//プロジェクション行列のバッファ
 	ID3D11Buffer* mUIScreenConstantBuffer = nullptr;		//UI用の定数バッファ
 	DirectX::SimpleMath::Matrix mViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
+	DirectX::SimpleMath::Matrix mProjectionMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定した投影行列（転置前）
 
 	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(DepthState::Max)];	//デプスステンシルステート
 
@@ -137,6 +141,11 @@ public:
 	 * @return 転置前のビュー行列。ビルボードをこのウィンドウのカメラへ向けるために使う
 	 */
 	const DirectX::SimpleMath::Matrix& GetViewMatrix() const { return mViewMatrix; }
+	/**
+	 * @brief このウィンドウへ最後に設定した投影行列を返す
+	 * @return 転置前の投影行列。窓のぼかしをカメラとの距離に合わせるために使う
+	 */
+	const DirectX::SimpleMath::Matrix& GetProjectionMatrix() const { return mProjectionMatrix; }
 
 	void SetLightData(const LightConstantBuffer& lightBuffer);
 
@@ -154,6 +163,22 @@ public:
 	 * 遮蔽は描画する側がRaycastなどで判定する前提とし、深度テストは行わず常に手前に描く。
 	 */
 	void BeginWorldUIPass();
+	/**
+	 * @brief 不透明物体の後ろの景色を読む窓ガラスを描く状態へ切り替える
+	 *
+	 * 深度を書き込み、ガラスの奥にある炎などが後続の半透明パスでガラスより手前に出ないようにする。
+	 */
+	void BeginGlassPass();
+	/** @brief ガラス描画の裏面除去の設定をScene Pass既定へ戻す */
+	void EndGlassPass();
+	/**
+	 * @brief ここまでのシーン描画結果のコピーを、ぼかし用のミップ付きで返す
+	 *
+	 * ガラスが見えないフレームのコピーを省くため、Scene Passごとに最初の呼び出しでだけコピーする。
+	 * 描画先として使用中のテクスチャはシェーダーから読めないので、コピーが必要になる。
+	 * @return コピーを読むためのビュー。作成に失敗した場合はnullptr
+	 */
+	ID3D11ShaderResourceView* GetSceneColorCopy();
 	/** @brief 不透明物体の深度を読み、深度を書かず両面を描く状態へ切り替える */
 	void BeginTransparentPass();
 	/** @brief 半透明描画の状態をScene Pass既定の深度・合成・裏面除去へ戻す */
