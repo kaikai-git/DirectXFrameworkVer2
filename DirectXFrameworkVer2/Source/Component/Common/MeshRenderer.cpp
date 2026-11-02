@@ -218,7 +218,11 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
-	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::Model)))
+	// シェーダーはモデルに依存しないため、作成済みならモデルを差し替えても作り直さない。
+	// ModelPixelShaderの実行時コンパイルはDebugビルドで数百ミリ秒かかり、
+	// ライターの蓋の開閉のようにプレイ中にモデルを切り替えると、そのたびに画面が止まってしまう。
+	if (!mShader.IsValid() &&
+		FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::Model)))
 	{
 		return;
 	}
