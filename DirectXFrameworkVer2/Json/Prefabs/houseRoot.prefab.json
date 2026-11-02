@@ -90,7 +90,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "house_floorplan_v08_BODY",
+          "ModelPass": "house_floorplan_v10_BODY",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -99,7 +99,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "house_floorplan_v08_BODY",
+          "TexPass": "house_floorplan_v10_BODY",
           "Type": "MeshRenderer"
         },
         {

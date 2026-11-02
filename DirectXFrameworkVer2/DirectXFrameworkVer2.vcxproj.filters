@@ -526,6 +526,9 @@
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Gimmick\Television.cpp">
       <Filter>Component\Gimmick</Filter>
     </ClCompile>
@@ -1069,6 +1072,9 @@
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\Television.h">
       <Filter>Component\Gimmick</Filter>
     </ClInclude>
@@ -1223,6 +1229,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\FlamePixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\ModelPixelShader.hlsl">
