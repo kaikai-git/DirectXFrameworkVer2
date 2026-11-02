@@ -1,11 +1,11 @@
 ﻿#include "EnemyStateMachine.h"
-#include "ChaseState.h"
-#include "IdleState.h"
-#include "InvestigateState.h"
-#include "SearchState.h"
-#include "PatrolState.h"
-#include "AlertState.h"
-#include "AttackState.h"
+#include "StateChase.h"
+#include "StateIdle.h"
+#include "StateInvestigate.h"
+#include "StateSearch.h"
+#include "StatePatrol.h"
+#include "StateAlert.h"
+#include "StateAttack.h"
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext)
 {
@@ -63,17 +63,17 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 {
     mStates.clear();
 
-	mStates.emplace(EnemyStateType::Patrol, std::make_unique<PatrolState>(newContext));
+	mStates.emplace(EnemyStateType::Patrol, std::make_unique<StatePatrol>(newContext));
 
-    mStates.emplace(EnemyStateType::Idle, std::make_unique<IdleState>(newContext));
+    mStates.emplace(EnemyStateType::Idle, std::make_unique<StateIdle>(newContext));
 
-    mStates.emplace(EnemyStateType::Chase,std::make_unique<ChaseState>(newContext));
+    mStates.emplace(EnemyStateType::Chase,std::make_unique<StateChase>(newContext));
 
-    mStates.emplace(EnemyStateType::Investigate, std::make_unique<InvestigateState>(newContext));
+    mStates.emplace(EnemyStateType::Investigate, std::make_unique<StateInvestigate>(newContext));
 
-    mStates.emplace(EnemyStateType::Search,std::make_unique<SearchState>(newContext));
+    mStates.emplace(EnemyStateType::Search,std::make_unique<StateSearch>(newContext));
 
-    mStates.emplace(EnemyStateType::Alert, std::make_unique<AlertState>(newContext));
-	mStates.emplace(EnemyStateType::Attack, std::make_unique<AttackState>(newContext));
+    mStates.emplace(EnemyStateType::Alert, std::make_unique<StateAlert>(newContext));
+	mStates.emplace(EnemyStateType::Attack, std::make_unique<StateAttack>(newContext));
 
 }

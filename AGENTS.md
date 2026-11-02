@@ -272,6 +272,7 @@ C++およびHLSLのコードを追加・変更する際は、以下の命名規�
 * `_`で始まる名前、`__`を含む名前は使わない（C++の予約名と衝突するおそれがある）。
 * 略語は大文字のまま書く（`UIText`、`mCurrentSELabel`、`GetItemID`）。ただし、camelの先頭に来る場合は小文字にする（`uiRect`）。
 * 関数内のstatic変数（シングルトンの`static SceneManager instance;`など）は、ローカル変数と同じくcamelとする。
+* 敵AIの状態クラスは`State` + 状態名とする（`StatePatrol`、`StateChase`）。ファイル名もクラス名に合わせる。
 
 ---
 

@@ -1,4 +1,4 @@
-﻿#include "InvestigateState.h"
+﻿#include "StateInvestigate.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
@@ -6,12 +6,12 @@
 #include "EnemyStateMachine.h"
 
 
-InvestigateState::InvestigateState(EnemyAIContext* context) : mContext(context)
+StateInvestigate::StateInvestigate(EnemyAIContext* context) : mContext(context)
 {
 
 }
 
-void InvestigateState::EnterState()
+void StateInvestigate::EnterState()
 {
     if (!mContext ||
         !mContext->enemyAIBlackBoard ||
@@ -30,7 +30,7 @@ void InvestigateState::EnterState()
 
 }
 
-void InvestigateState::UpdateState(float deltaTime)
+void StateInvestigate::UpdateState(float deltaTime)
 {
     if (!mContext ||
         !mContext->enemyAIBlackBoard ||
@@ -82,6 +82,6 @@ void InvestigateState::UpdateState(float deltaTime)
     }
 }
 
-void InvestigateState::ExitState()
+void StateInvestigate::ExitState()
 {
 }

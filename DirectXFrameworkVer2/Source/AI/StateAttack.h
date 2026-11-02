@@ -6,7 +6,7 @@ struct EnemyAIContext;
 /**
  * @brief 移動を停止してプレイヤーへ一度だけ攻撃する状態
  */
-class AttackState : public IEnemyState
+class StateAttack : public IEnemyState
 {
 private:
 	EnemyAIContext* mContext = nullptr;
@@ -14,7 +14,7 @@ private:
 	bool mHasAttacked = false;
 
 public:
-	explicit AttackState(EnemyAIContext* context);
+	explicit StateAttack(EnemyAIContext* context);
 	void EnterState() override;
 	void UpdateState(float deltaTime) override;
 	void ExitState() override;

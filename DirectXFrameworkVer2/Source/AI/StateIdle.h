@@ -2,11 +2,11 @@
 #include "IEnemyState.h"
 #include "EnemyAIContext.h"
 
-class IdleState : public IEnemyState
+class StateIdle : public IEnemyState
 {
 public:
 
-	explicit IdleState(EnemyAIContext* context);
+	explicit StateIdle(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;

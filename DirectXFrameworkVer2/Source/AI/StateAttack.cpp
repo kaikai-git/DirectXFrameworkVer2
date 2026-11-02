@@ -1,13 +1,13 @@
-﻿#include "AttackState.h"
+﻿#include "StateAttack.h"
 #include "EnemyAIContext.h"
 #include "EnemyAIBlackBoard.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
 #include "Enemy/EnemyMover.h"
 
-AttackState::AttackState(EnemyAIContext* context) : mContext(context) {}
+StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}
 
-void AttackState::EnterState()
+void StateAttack::EnterState()
 {
 	mElapsedTime = 0.0f;
 	mHasAttacked = false;
@@ -19,7 +19,7 @@ void AttackState::EnterState()
  *
  * @param deltaTime
  */
-void AttackState::UpdateState(float deltaTime)
+void StateAttack::UpdateState(float deltaTime)
 {
 	//if (!context || !context->enemyAttack || !context->enemyAIBlackBoard || !context->stateMachine) return;
 	GameObject* player = mContext->enemyAIBlackBoard->mPlayer;
@@ -40,4 +40,4 @@ void AttackState::UpdateState(float deltaTime)
 	}
 }
 
-void AttackState::ExitState() {}
+void StateAttack::ExitState() {}

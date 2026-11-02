@@ -1,22 +1,22 @@
-﻿#include "AlertState.h"
+﻿#include "StateAlert.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyHearing.h"
 #include "EnemyStateMachine.h"
 #include "Transform.h"
-AlertState::AlertState(EnemyAIContext* context) : mContext(context)
+StateAlert::StateAlert(EnemyAIContext* context) : mContext(context)
 {
 }
 
-void AlertState::EnterState()
+void StateAlert::EnterState()
 {
 	mContext->enemyMover->Stop();
     mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 
 }
 
-void AlertState::UpdateState(float deltaTime)
+void StateAlert::UpdateState(float deltaTime)
 {
 	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
@@ -50,6 +50,6 @@ void AlertState::UpdateState(float deltaTime)
 
 }
 
-void AlertState::ExitState()
+void StateAlert::ExitState()
 {
 }

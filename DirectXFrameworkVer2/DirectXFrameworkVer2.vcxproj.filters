@@ -496,7 +496,7 @@
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp">
       <Filter>System\Render\Light</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\ChaseState.cpp">
+    <ClCompile Include="Source\AI\StateChase.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp">
@@ -505,16 +505,16 @@
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\IdleState.cpp">
+    <ClCompile Include="Source\AI\StateIdle.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\InvestigateState.cpp">
+    <ClCompile Include="Source\AI\StateInvestigate.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\SearchState.cpp">
+    <ClCompile Include="Source\AI\StateSearch.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\PatrolState.cpp">
+    <ClCompile Include="Source\AI\StatePatrol.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp">
@@ -541,10 +541,10 @@
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp">
       <Filter>Component\Gimmick</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\AlertState.cpp">
+    <ClCompile Include="Source\AI\StateAlert.cpp">
       <Filter>AI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\AttackState.cpp">
+    <ClCompile Include="Source\AI\StateAttack.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
@@ -1033,7 +1033,7 @@
     <ClInclude Include="Source\System\Render\Light\LightType.h">
       <Filter>System\Render\Light</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\ChaseState.h">
+    <ClInclude Include="Source\AI\StateChase.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\IEnemyState.h">
@@ -1048,16 +1048,16 @@
     <ClInclude Include="Source\AI\EnemyStateMachine.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\IdleState.h">
+    <ClInclude Include="Source\AI\StateIdle.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\InvestigateState.h">
+    <ClInclude Include="Source\AI\StateInvestigate.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\SearchState.h">
+    <ClInclude Include="Source\AI\StateSearch.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\PatrolState.h">
+    <ClInclude Include="Source\AI\StatePatrol.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerDetector.h">
@@ -1084,10 +1084,10 @@
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h">
       <Filter>Component\Gimmick</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\AlertState.h">
+    <ClInclude Include="Source\AI\StateAlert.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\AttackState.h">
+    <ClInclude Include="Source\AI\StateAttack.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">

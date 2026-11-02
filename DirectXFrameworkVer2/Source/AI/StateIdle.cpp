@@ -1,15 +1,15 @@
-﻿#include "IdleState.h"
+﻿#include "StateIdle.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyHearing.h"
 #include "EnemyStateMachine.h"
 
-IdleState::IdleState(EnemyAIContext* context) : mContext(context)
+StateIdle::StateIdle(EnemyAIContext* context) : mContext(context)
 {
 }
 
-void IdleState::EnterState()
+void StateIdle::EnterState()
 {
 	if (mContext && mContext->enemyMover)
 	{
@@ -20,7 +20,7 @@ void IdleState::EnterState()
 }
 
 
-void IdleState::UpdateState(float deltaTime)
+void StateIdle::UpdateState(float deltaTime)
 {
 	if (!mContext ||
 		!mContext->enemyAIBlackBoard ||
@@ -44,7 +44,7 @@ void IdleState::UpdateState(float deltaTime)
  
 }
 
-void IdleState::ExitState()
+void StateIdle::ExitState()
 {
 
 }

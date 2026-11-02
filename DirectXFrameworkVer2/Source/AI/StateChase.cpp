@@ -1,4 +1,4 @@
-﻿#include "ChaseState.h"
+﻿#include "StateChase.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
@@ -6,7 +6,7 @@
 #include "Enemy/EnemyAttack.h"
 #include "SoundManager.h"
 
-ChaseState::ChaseState(EnemyAIContext* context)
+StateChase::StateChase(EnemyAIContext* context)
 	: mContext(context)
 {
 }
@@ -14,7 +14,7 @@ ChaseState::ChaseState(EnemyAIContext* context)
 /**
  * @brief 追跡開始時に移動先を設定し、追跡用BGMへ切り替える
  */
-void ChaseState::EnterState()
+void StateChase::EnterState()
 {
     mRepathTimer = 0.0f;
 
@@ -32,7 +32,7 @@ void ChaseState::EnterState()
 }
 
 
-void ChaseState::UpdateState(float deltaTime)
+void StateChase::UpdateState(float deltaTime)
 {
 	if (!mContext ||
 		!mContext->enemyAIBlackBoard ||
@@ -68,7 +68,7 @@ void ChaseState::UpdateState(float deltaTime)
     }
 }
 
-void ChaseState::ExitState()
+void StateChase::ExitState()
 {
 	// 状態機械はExitStateの前に遷移先を記録するため、攻撃へ移る場合は追跡BGMを維持する。
 	if (mContext &&

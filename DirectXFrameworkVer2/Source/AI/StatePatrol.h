@@ -5,11 +5,11 @@
 /**
  * @brief 巡回ステート
  */
-class PatrolState : public IEnemyState
+class StatePatrol : public IEnemyState
 {
 public:
 
-	explicit PatrolState(EnemyAIContext* context);
+	explicit StatePatrol(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;

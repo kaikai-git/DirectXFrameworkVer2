@@ -6,11 +6,11 @@
 /**
  * @brief 警戒ステート
  */
-class AlertState : public IEnemyState
+class StateAlert : public IEnemyState
 {
 public:
 
-	explicit AlertState(EnemyAIContext* context);
+	explicit StateAlert(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;

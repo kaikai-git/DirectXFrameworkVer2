@@ -1,4 +1,4 @@
-﻿#include "PatrolState.h"
+﻿#include "StatePatrol.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
@@ -6,12 +6,12 @@
 #include "NavigationSystem.h"
 #include "Transform.h"
 
-PatrolState::PatrolState(EnemyAIContext* context) : mContext(context)
+StatePatrol::StatePatrol(EnemyAIContext* context) : mContext(context)
 {
 
 }
 
-void PatrolState::EnterState()
+void StatePatrol::EnterState()
 {
 	mArriveWaitTimer = mArriveWaitTime;
 
@@ -30,7 +30,7 @@ void PatrolState::EnterState()
 	mContext->enemyMover->SetMoveState(EnemyMoveState::Walk);
 }
 
-void PatrolState::UpdateState(float deltaTime)
+void StatePatrol::UpdateState(float deltaTime)
 {
 
 	if (!mContext ||
@@ -99,7 +99,7 @@ void PatrolState::UpdateState(float deltaTime)
 
 }
 
-void PatrolState::ExitState()
+void StatePatrol::ExitState()
 {
 	if (mContext && mContext->enemyMover)
 	{
@@ -111,7 +111,7 @@ void PatrolState::ExitState()
  * @brief 指定回数次の目的地をセットする
  *
  */
-bool PatrolState::TrySetNewPatrolPoint()
+bool StatePatrol::TrySetNewPatrolPoint()
 {
 	if (!mContext || !mContext->enemyMover)
 	{

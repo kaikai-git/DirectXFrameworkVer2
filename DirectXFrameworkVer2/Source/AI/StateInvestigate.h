@@ -3,11 +3,11 @@
 #include "EnemyAIContext.h"
 #include <SimpleMath.h>
 
-class InvestigateState : public IEnemyState
+class StateInvestigate : public IEnemyState
 {
 public:
 
-	explicit InvestigateState(EnemyAIContext* context);
+	explicit StateInvestigate(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;

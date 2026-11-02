@@ -1,4 +1,4 @@
-﻿#include "SearchState.h"
+﻿#include "StateSearch.h"
 #include "GameObject.h"
 #include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyMover.h"
@@ -6,11 +6,11 @@
 #include "Transform.h"
 #include <cmath>
 
-SearchState::SearchState(EnemyAIContext* context) : mContext(context)
+StateSearch::StateSearch(EnemyAIContext* context) : mContext(context)
 {
 }
 
-void SearchState::EnterState()
+void StateSearch::EnterState()
 {
 	mSearchTimer = mSearchDuration;
 	mLookElapsedTime = 0.0f;
@@ -31,7 +31,7 @@ void SearchState::EnterState()
 
 }
 
-void SearchState::UpdateState(float deltaTime)
+void StateSearch::UpdateState(float deltaTime)
 {
 	if (!mContext ||
 		!mContext->enemyAIBlackBoard ||
@@ -88,7 +88,7 @@ void SearchState::UpdateState(float deltaTime)
 	}
 }
 
-void SearchState::ExitState()
+void StateSearch::ExitState()
 {
 	if (mContext && mContext->enemyMover)
 	{
@@ -98,7 +98,7 @@ void SearchState::ExitState()
 	mIsLookingAround = false;
 }
 
-void SearchState::BeginLookingAround()
+void StateSearch::BeginLookingAround()
 {
 	mIsLookingAround = true;
 	mSearchTimer = mSearchDuration;
@@ -125,7 +125,7 @@ void SearchState::BeginLookingAround()
 	}
 }
 
-void SearchState::UpdateLookDirection(float deltaTime)
+void StateSearch::UpdateLookDirection(float deltaTime)
 {
 	mLookElapsedTime += deltaTime;
 

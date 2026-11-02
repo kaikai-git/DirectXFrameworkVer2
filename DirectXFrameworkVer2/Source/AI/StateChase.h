@@ -5,11 +5,11 @@
 /**
  * @brief 敵の追跡ステート
  */
-class ChaseState :public IEnemyState
+class StateChase :public IEnemyState
 {
 public:
 
-	explicit ChaseState(EnemyAIContext* context);
+	explicit StateChase(EnemyAIContext* context);
 
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;
