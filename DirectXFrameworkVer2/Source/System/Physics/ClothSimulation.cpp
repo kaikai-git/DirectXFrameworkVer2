@@ -11,15 +11,13 @@ namespace
 	constexpr float WeldDistance = 0.001f;
 	// 同じ段とみなす高さの差。段の間隔より十分小さければよい。
 	constexpr float RowHeightTolerance = 0.01f;
-	// これより短いバネは2つの粒子が重なっているとみなす。バネの向きを求める割り算で0除算しないための下限。
-	constexpr float MinimumSpringLength = 0.0001f;
+	constexpr float MinimumSpringLength = 0.0001f;	// 粒子が重なったとみなす長さ。0除算を防ぐ
 
 	// 硬さが既定値のときの刻み。これより大きいと布の細かい動きが粗くなる。
 	constexpr float MaximumTimeStep = 1.0f / 120.0f;
 	// 処理落ちで刻みの回数が増え、さらに処理が遅れる悪循環を防ぐ上限。
 	constexpr int MaximumStepsPerFrame = 16;
-	// 1フレームの経過時間として扱う上限。ブレークポイントで止めた後などの長い経過時間を、そのまま計算へ積み上げない。
-	constexpr float MaximumFrameTime = 0.1f;
+	constexpr float MaximumFrameTime = 0.1f;		// 1フレームの経過時間の上限。長い停止後に計算を溜めない
 	// 1つの粒子につながるバネの最大数。格子の内側の粒子で縦横と斜めが8本、1つ飛ばしが4本になる。
 	constexpr float StructuralSpringsPerParticle = 8.0f;
 	constexpr float BendSpringsPerParticle = 4.0f;

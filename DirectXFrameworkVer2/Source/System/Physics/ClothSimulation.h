@@ -117,12 +117,9 @@ private:
 	/** @brief 値が壊れていれば、暴れた形を見せないようモデルの形へ戻す */
 	void RecoverIfBroken();
 
-	// 格子状に並べた粒子。上の段から順に、各段をX座標の小さい順に並べるので、row * mColumnCount + columnの位置に入る。
-	std::vector<Particle> mParticles;
-	// 粒子間のバネ。伸びとつぶれを抑える縦横・斜めのバネと、折れ曲がりを抑える1つ飛ばしのバネをまとめて持つ。
-	std::vector<Spring> mSprings;
-	// モデルの形のときの布全体の向き。描画側で今の向きとの差だけを法線へ足し、モデルのひだの陰影を残すために持つ。
-	std::vector<DirectX::SimpleMath::Vector3> mRestNormals;
+	std::vector<Particle> mParticles;	// 上の段から、各段をXの小さい順に並べた粒子
+	std::vector<Spring> mSprings;		// 縦横・斜め・1つ飛ばしのバネ
+	std::vector<DirectX::SimpleMath::Vector3> mRestNormals;	// モデルの形のときの布の向き。法線の変化量の基準
 	int mRowCount = 0;			// 格子の段数。0段目がレールに固定される
 	int mColumnCount = 0;		// 1段あたりの粒子数
 	float mAccumulator = 0.0f;	// まだ計算していない端数の時間
