@@ -5064,6 +5064,114 @@
             "Active": true,
             "Components": [
                 {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 71.69999694824219,
+                        "y": 25.5,
+                        "z": 120.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BendStiffness": 200.0,
+                    "CastShadow": true,
+                    "Damping": 0.800000011920929,
+                    "Enable": true,
+                    "Gravity": 10.0,
+                    "GustFrequency": 0.15000000596046448,
+                    "GustStrength": 0.800000011920929,
+                    "Mass": 1.0,
+                    "ModelKey": "GEO_Curtain_001",
+                    "PreviewInEditor": true,
+                    "Stiffness": 1500.0,
+                    "Turbulence": 0.5,
+                    "Type": "CurtainRenderer",
+                    "UseWall": true,
+                    "WallDistance": 0.24500000476837158,
+                    "WindDirection": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -1.0
+                    },
+                    "WindStrength": 6.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenCurtainLeft",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b36da9fe-12b748d6-ac926fcc-1ec87e30"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 95.5,
+                        "y": 25.5,
+                        "z": 120.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BendStiffness": 200.0,
+                    "CastShadow": true,
+                    "Damping": 0.800000011920929,
+                    "Enable": true,
+                    "Gravity": 10.0,
+                    "GustFrequency": 0.15000000596046448,
+                    "GustStrength": 0.800000011920929,
+                    "Mass": 1.0,
+                    "ModelKey": "GEO_Curtain_001",
+                    "PreviewInEditor": true,
+                    "Stiffness": 1500.0,
+                    "Turbulence": 0.5,
+                    "Type": "CurtainRenderer",
+                    "UseWall": true,
+                    "WallDistance": 0.24500000476837158,
+                    "WindDirection": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -1.0
+                    },
+                    "WindStrength": 6.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenCurtainRight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "fd36f875-480943e3-ae4b8af7-8cc4ef35"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,

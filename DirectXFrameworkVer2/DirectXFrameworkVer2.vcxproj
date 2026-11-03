@@ -177,6 +177,7 @@
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp" />
+    <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp" />
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
     <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
     <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
@@ -202,6 +203,7 @@
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
     <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp" />
+    <ClCompile Include="Source\System\Physics\ClothSimulation.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
@@ -322,6 +324,7 @@
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h" />
+    <ClInclude Include="Source\Component\Environment\CurtainRenderer.h" />
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
     <ClInclude Include="Source\Component\Gimmick\Television.h" />
     <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
@@ -370,6 +373,7 @@
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
     <ClInclude Include="Source\System\Physics\KinematicMover.h" />
     <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
+    <ClInclude Include="Source\System\Physics\ClothSimulation.h" />
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="resource.h" />

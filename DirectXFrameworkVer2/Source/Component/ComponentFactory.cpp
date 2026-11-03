@@ -25,6 +25,7 @@
 #include "Environment/LockerBehaviour.h"
 #include "Environment/RoofVisibilityController.h"
 #include "Environment/WindowGlassRenderer.h"
+#include "Environment/CurtainRenderer.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
@@ -97,6 +98,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(LockerBehaviour)
     REGISTER_COMPONENT(RoofVisibilityController)
     REGISTER_COMPONENT(WindowGlassRenderer)
+    REGISTER_COMPONENT(CurtainRenderer)
     REGISTER_COMPONENT(DoorBehaviour)
     REGISTER_COMPONENT(RectTransform)
     REGISTER_COMPONENT(Image)

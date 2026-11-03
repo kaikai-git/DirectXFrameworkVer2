@@ -529,6 +529,12 @@
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Physics\ClothSimulation.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Gimmick\Television.cpp">
       <Filter>Component\Gimmick</Filter>
     </ClCompile>
@@ -1074,6 +1080,12 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h">
       <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\CurtainRenderer.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\ClothSimulation.h">
+      <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\Television.h">
       <Filter>Component\Gimmick</Filter>
