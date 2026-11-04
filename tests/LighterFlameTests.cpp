@@ -9,6 +9,7 @@
 #include "Prefab/PrefabUtility.h"
 #include "Prefab/PrefabInstance.h"
 #include "SpriteQuadRenderer.h"
+#include "TestSupport.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -25,11 +26,6 @@ using Flame = LighterFlameRenderer;
 
 namespace
 {
-	/** @brief 条件不成立で検証を止める @param condition 成功条件 @param message 失敗の説明 */
-	void Require(bool condition, const char* message)
-	{
-		if (!condition) throw std::runtime_error(message);
-	}
 	bool Near(float a, float b, float tolerance = 0.0001f) { return std::fabs(a - b) < tolerance; }
 
 	/** @brief 半透明パスの呼出対象をGPUなしで数える */

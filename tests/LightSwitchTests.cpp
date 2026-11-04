@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include "EngineTestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <iostream>
@@ -15,15 +16,6 @@
 
 using DirectX::SimpleMath::Quaternion;
 using DirectX::SimpleMath::Vector3;
-
-/** @brief 条件不成立時にテストを中断し、失敗した操作を報告する */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /** @brief 複数スイッチ・複数ライトの回路で、切り替え・見た目・保存・無効時の扱いを検証する */
 int main()
@@ -35,15 +27,7 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
-		const auto fixture = projectDir.parent_path() / "x64/LightSwitchTests/fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::Title);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Fixture scene missing");
+		Scene* scene = OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/LightSwitchTests/fixture", SceneName::Title);
 
 		// プレハブと同じく、ボタンを子に持つ壁スイッチを作る。
 		auto makeSwitch = [](const std::string& name, GameObject*& outButton)

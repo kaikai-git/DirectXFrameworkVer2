@@ -10,6 +10,8 @@
 #include "Shadow/ShadowRenderer.h"
 #include "Environment/WindowGlassRenderer.h"
 #include "Transform.h"
+#include "RenderTestSupport.h"
+#include "EngineTestSupport.h"
 #include <ScreenGrab.h>
 #include <algorithm>
 #include <cmath>
@@ -30,12 +32,6 @@ using Cloth = ClothSimulation;
 
 namespace
 {
-	/** @brief 条件不成立で検証を止める @param condition 成功条件 @param message 失敗の説明 */
-	void Require(bool condition, const std::string& message)
-	{
-		if (!condition) throw std::runtime_error(message);
-	}
-
 	/**
 	 * @brief 面の角ごとに頂点が分かれたモデルと同じく、同じ位置を重複させた格子の頂点を作る
 	 * @param rows 段数 @param columns 列数
@@ -341,44 +337,19 @@ namespace
 		scene->UpdateEditor(0.0f);
 	}
 
-	/** @brief 描画中のScene Passが使っている描画先を取得する @return シーンのカラーテクスチャ */
-	ComPtr<ID3D11Texture2D> GetBoundTarget()
-	{
-		ComPtr<ID3D11RenderTargetView> view;
-		Renderer::GetDeviceContext()->OMGetRenderTargets(1, view.GetAddressOf(), nullptr);
-		Require(view != nullptr, "Scene render target is not bound");
-		ComPtr<ID3D11Resource> resource;
-		view->GetResource(resource.GetAddressOf());
-		ComPtr<ID3D11Texture2D> texture;
-		Require(SUCCEEDED(resource.As(&texture)), "Scene render target is not a texture");
-		return texture;
-	}
-
 	/** @brief 描画結果を0から1の明るさの配列として読み戻す @param source 読み戻すテクスチャ @return 画素ごとの明るさ */
 	std::vector<float> ReadBrightness(ID3D11Texture2D* source)
 	{
 		D3D11_TEXTURE2D_DESC desc{};
 		source->GetDesc(&desc);
-		desc.Usage = D3D11_USAGE_STAGING;
-		desc.BindFlags = 0;
-		desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-		desc.MiscFlags = 0;
-		ComPtr<ID3D11Texture2D> staging;
-		Require(SUCCEEDED(Renderer::GetDevice()->CreateTexture2D(&desc, nullptr, staging.GetAddressOf())), "Readback texture");
-		auto* context = Renderer::GetDeviceContext();
-		context->CopyResource(staging.Get(), source);
-		D3D11_MAPPED_SUBRESOURCE mapped{};
-		Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback map");
 		std::vector<float> brightness(static_cast<std::size_t>(desc.Width) * desc.Height);
-		for (UINT y = 0; y < desc.Height; ++y)
+		ForEachReadbackRow(source, [&](UINT y, const std::uint8_t* row)
 		{
-			const auto* row = static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(y) * mapped.RowPitch;
 			for (UINT x = 0; x < desc.Width; ++x)
 			{
 				brightness[static_cast<std::size_t>(y) * desc.Width + x] = (row[x * 4] + row[x * 4 + 1] + row[x * 4 + 2]) / (3.0f * 255.0f);
 			}
-		}
-		context->Unmap(staging.Get(), 0);
+		});
 		return brightness;
 	}
 
@@ -492,40 +463,7 @@ namespace
 		/** @brief 本番のパス順で1フレーム描き、画像へ保存して明るさを読み戻す */
 		const auto capture = [&](const wchar_t* fileName)
 		{
-			ShadowFrameData shadowFrame{};
-			ShadowRenderer* shadows = Renderer::GetShadowRenderer();
-			const LightConstantBuffer lights = LightManager::GetInstance().BuildLightBuffer(&shadowFrame, shadows->GetSpotLimit(), shadows->GetPointLimit());
-			shadows->BeginFrame(shadowFrame);
-			for (int i = 0; i < shadowFrame.spotCount; ++i)
-			{
-				if (shadows->BeginSpotPass(i, shadowFrame.spots[i]))
-				{
-					scene->DrawShadow(*shadows);
-					shadows->EndPass();
-				}
-			}
-			for (int i = 0; i < shadowFrame.pointCount; ++i)
-			{
-				for (int face = 0; face < PointShadowFaces; ++face)
-				{
-					if (shadows->BeginPointFacePass(i, face, shadowFrame.points[i].faces[face]))
-					{
-						scene->DrawShadow(*shadows);
-						shadows->EndPass();
-					}
-				}
-			}
-			renderer.BeginScenePass();
-			renderer.SetViewMatrix(&view);
-			renderer.SetProjectionMatrix(&projection);
-			renderer.SetLightData(lights);
-			scene->DrawWorld(&renderer);
-			renderer.BeginGlassPass();
-			WindowGlassRenderer::DrawAll(&renderer);
-			renderer.EndGlassPass();
-			renderer.BeginTransparentPass();
-			scene->DrawTransparent(&renderer);
-			renderer.EndTransparentPass();
+			RenderScenePasses(renderer, scene, view, projection);
 			const ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target.Get(), GUID_ContainerFormatPng, (outputDir / fileName).c_str())), "Save image");
 			return ReadBrightness(target.Get());
@@ -641,16 +579,8 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
 		const auto outputDir = projectDir.parent_path() / "x64/CurtainTests";
-		const auto fixture = outputDir / "fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::DebugScene);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Fixture scene");
+		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestRealCurtain(scene);
 		TestTwoSided(scene);
 		TestAlphaScene(outputDir);

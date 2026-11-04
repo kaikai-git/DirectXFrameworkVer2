@@ -35,22 +35,7 @@ Image::Image(GameObject* owner, const int& updateOrder, const std::string assetK
 	}
 
 	//// 頂点データ
-	mVertices.resize(4);
-
-	mVertices[0].position = DirectX::SimpleMath::Vector3(-0.5f, -0.5f, 0.0f);
-	mVertices[1].position = DirectX::SimpleMath::Vector3(-0.5f, 0.5f, 0.0f);
-	mVertices[2].position = DirectX::SimpleMath::Vector3(0.5f, -0.5f, 0.0f);
-	mVertices[3].position = DirectX::SimpleMath::Vector3(0.5f, 0.5f, 0.0f);
-
-	mVertices[0].color = DirectX::SimpleMath::Color(1, 1, 1, 1);
-	mVertices[1].color = DirectX::SimpleMath::Color(1, 1, 1, 1);
-	mVertices[2].color = DirectX::SimpleMath::Color(1, 1, 1, 1);
-	mVertices[3].color = DirectX::SimpleMath::Color(1, 1, 1, 1);
-
-	mVertices[0].uv = DirectX::SimpleMath::Vector2(0.0f, 1.0f); // 左下
-	mVertices[1].uv = DirectX::SimpleMath::Vector2(0.0f, 0.0f); // 左上
-	mVertices[2].uv = DirectX::SimpleMath::Vector2(1.0f, 1.0f); // 右下
-	mVertices[3].uv = DirectX::SimpleMath::Vector2(1.0f, 0.0f); // 右上
+	mVertices = CreateUnitQuadVertices<Vertex2D>();
 
 	//// 頂点バッファ生成
 	mVertexBuffer.Create(mVertices);

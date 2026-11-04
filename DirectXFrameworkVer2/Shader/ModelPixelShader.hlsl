@@ -94,26 +94,25 @@ float4 main(in PSInput input) : SV_TARGET
             break;
         }
         
+        float3 lightDirection;
+        float attenuation;
+        if (!TryCalculateLightFalloff(i, input.worldPosition, lightDirection, attenuation))
+        {
+            continue;
+        }
+
+        const float diffuse = saturate(dot(normal, lightDirection)); //拡散反射の強さを計算 その面がどれくらいライトの方向を向いているか
+
+        // 基本は影なし。
+        float visibility = 1.0f;
+
+        // ShadowMapを生成したライトにだけ影を適用する。
+        const bool hasShadow = shadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10;
+
         //ポイントライトの処理
         if (lights[i].type == LIGHT_TYPE_POINT)
         {
-            const float3 pixelToLight = lights[i].position - input.worldPosition; //ピクセルからライトまでのベクトルを取得
-            const float distanceToLight = length(pixelToLight);
-
-            if (lights[i].range <= 0.0f || distanceToLight >= lights[i].range)  //影響外のライトは計算しない
-            {
-                continue;
-            }
-
-            const float3 lightDirection = pixelToLight / max(distanceToLight, 0.0001f);
-            const float diffuse = saturate(dot(normal, lightDirection)); //拡散反射の強さを計算 その面がどれくらいライトの方向を向いているか
-
-            //減衰率を計算
-            float attenuation = saturate(1.0f - distanceToLight / lights[i].range);
-            attenuation *= attenuation; //二乗して指数的に減衰
-
-            float visibility = 1.0f;
-            if (shadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
+            if (hasShadow)
             {
                 visibility = CalculatePointShadowVisibility(input.worldPosition, lights[i].position, lights[i].shadowIndex);
             }
@@ -122,33 +121,9 @@ float4 main(in PSInput input) : SV_TARGET
         //スポットライトの処理
         else if (lights[i].type == LIGHT_TYPE_SPOT)
         {
-            const float3 pixelToLight = lights[i].position - input.worldPosition; //ピクセルからライトまでのベクトルを取得
-            const float distanceToLight = length(pixelToLight);
+            const float spotFactor = CalculateSpotFactor(i, lightDirection);
 
-            if (lights[i].range <= 0.0f || distanceToLight >= lights[i].range)  //影響外のライトは計算しない
-            {
-                continue;
-            }
-
-            const float3 lightDirection = pixelToLight / max(distanceToLight, 0.0001f); //正規化
-            const float diffuse = saturate(dot(normal, lightDirection)); //拡散反射の強さを計算 その面がどれくらいライトの方向を向いているか
-
-            //減衰率を計算
-            float attenuation = saturate(1.0f - distanceToLight / lights[i].range);
-            attenuation *= attenuation; //二乗して指数的に減衰
-            
-            // ライトからピクセルへ向かう方向
-            const float3 lightToPixelDirection = -lightDirection;
-
-            const float spotDot = dot(normalize(lights[i].direction),lightToPixelDirection);
-
-            const float spotFactor =smoothstep( lights[i].outerConeCos, lights[i].innerConeCos,spotDot);    //スポットライトの内側と外側を滑らかに減衰させる
-
-            // 基本は影なし。
-            float visibility = 1.0f;
-
-            // ShadowMapを生成したSpot Lightにだけ影を適用する。
-            if (shadowEnabled != 0 && lights[i].shadowIndex >= 0 && lights[i].shadowIndex < 10)
+            if (hasShadow)
             {
                 visibility = CalculateSpotShadowVisibility(input.worldPosition, lights[i].shadowIndex);
             }

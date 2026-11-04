@@ -22,6 +22,7 @@
 #include "MeshCollider.h"
 #include "SkeletalMeshRenderer.h"
 #include "InputAction.h"
+#include "TestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -30,11 +31,6 @@
 
 namespace
 {
-	/** @brief 条件不成立時に検証を中断する @param condition 成功条件 @param message 失敗の説明 */
-	void Require(bool condition, const char* message)
-	{
-		if (!condition) throw std::runtime_error(message);
-	}
 	bool Near(float a, float b) { return std::fabs(a - b) < 0.001f; }
 
 	/**

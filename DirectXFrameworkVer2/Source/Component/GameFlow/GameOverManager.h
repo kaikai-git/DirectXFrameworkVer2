@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
+#include "VerticalButtonMenu.h"
 
 class Button;
 class GameObject;
@@ -46,9 +47,8 @@ private:
 	float mCurrentOverlayAlpha = 0.0f;
 	float mFadeStartAlpha = 0.0f;
 	float mFadeTargetAlpha = 0.0f;
-	float mPreviousVerticalInput = 0.0f;
 	Phase mPhase = Phase::WaitingForDeath;
-	int mSelectedButtonIndex = 0;
+	VerticalButtonMenu mButtonMenu;
 	bool mReturnToTitle = false;
 
 	/**
@@ -60,17 +60,6 @@ private:
 	 * @brief 暗転完了後にメニューを表示し、リトライを初期選択にする
 	 */
 	void ShowMenu();
-
-	/**
-	 * @brief メニューの選択項目を更新する
-	 * @param buttonIndex 選択するボタン番号
-	 */
-	void SelectButton(int buttonIndex);
-
-	/**
-	 * @brief 上下入力とマウス選択をGameOverメニューの選択状態へ反映する
-	 */
-	void UpdateButtonSelection();
 
 	void RequestSceneTransition(SceneName sceneName);
 

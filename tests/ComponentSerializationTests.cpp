@@ -3,6 +3,7 @@
 #include "Asset/AssetRegistry.h"
 #include "UI/Image.h"
 #include "SpriteRenderer.h"
+#include "TestSupport.h"
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -24,11 +25,6 @@ class EmptyComponent : public Component
 public:
     explicit EmptyComponent(GameObject* owner) : Component(owner, 100) {}
 };
-
-static void Require(bool condition, const std::string& message)
-{
-    if (!condition) throw std::runtime_error(message);
-}
 
 /**
  * @brief 保存処理に型名を書かないComponentを含め、実際の生成・保存・復元経路を検証する

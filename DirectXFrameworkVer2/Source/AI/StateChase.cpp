@@ -34,10 +34,7 @@ void StateChase::EnterState()
 
 void StateChase::UpdateState(float deltaTime)
 {
-	if (!mContext ||
-		!mContext->enemyAIBlackBoard ||
-		!mContext->enemyMover ||
-		!mContext->stateMachine)
+	if (!mContext || !mContext->CanUpdateMovingState())
 	{
 		return;
 	}

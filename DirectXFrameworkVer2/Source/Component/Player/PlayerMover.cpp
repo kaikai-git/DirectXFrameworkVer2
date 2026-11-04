@@ -160,20 +160,13 @@ Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vect
 
 void PlayerMover::UpdateFootStepSE(float deltaTime)
 {
-    mFootstepTimer -= deltaTime;
-    if (mFootstepTimer > 0.0f)
-    {
-        return;
-    }
-
-    //足音を鳴らす 
-    SoundEmitRequest walkSound{};
-    walkSound.position = mTransform->GetWorldPosition(); //音源位置を登録
-    walkSound.seLabel = mCurrentSELabel;                 
-    walkSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
-    SoundEventSystem::GetInstance().Emit(walkSound);
-
-    mFootstepTimer = mCurrentFootstepInterval;           //足音を鳴らした時は初期化してもどす
+    SoundEventSystem::GetInstance().EmitFootstepIfDue(
+        mFootstepTimer,
+        deltaTime,
+        mCurrentFootstepInterval,
+        mTransform->GetWorldPosition(),
+        mCurrentSELabel,
+        mOwner);
 }
 
 

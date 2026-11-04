@@ -45,6 +45,8 @@ public:
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
 	bool HasArrived() const;
+	/** @brief 経路探索に失敗した、または経路を失ったまま目的地へ到着していない状態か調べる */
+	bool HasLostPath() const { return !HasPath() && !HasArrived(); }
 
 	void SetMoveState(EnemyMoveState newState) { mCurrentMoveState = newState; }
 

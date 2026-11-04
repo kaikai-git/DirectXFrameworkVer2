@@ -52,6 +52,16 @@ private:
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
 	HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);
+	HRESULT LoadSoundAsset(
+		const std::string& assetKey,
+		bool loop,
+		WAVEFORMATEXTENSIBLE& outFormat,
+		BYTE*& outData,
+		XAUDIO2_BUFFER& outBuffer);
+	HRESULT CreateSubmixedSourceVoice(
+		IXAudio2SourceVoice** outVoice,
+		const WAVEFORMATEX& format,
+		IXAudio2SubmixVoice* submix);
 	void CleanupFinishedSEVoices(SELabel label);
 
 public:

@@ -1,4 +1,5 @@
 ﻿#include "BoxCollider.h"
+#include "Physics/CollisionMath.h"
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -72,32 +73,19 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    if (!mOwner || ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+    if (!mOwner || !mTransform)
     {
         return false;
     }
-
-    if (!mTransform)
-    {
-        return false;
-    }
-
-    const Matrix& world = mTransform->GetWorldMatrix();
-    if (std::fabs(world.Determinant()) <= 0.000001f)
-    {
-        return false;
-    }
-
-    Vector3 worldDirection = ray.direction;
-    worldDirection.Normalize();
 
     // レイの始点と終点をBoxのローカル空間へ変換する。
     // これにより、Transformで回転・拡縮されたBoxも見た目どおりに判定できる。
-    const Matrix inverseWorld = world.Invert();
-    const Vector3 localRayOrigin = Vector3::Transform(ray.origin, inverseWorld);
-    const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
-    const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
-    const Vector3 localRayDirection = localRayEnd - localRayOrigin;
+    Vector3 localRayOrigin;
+    Vector3 localRayDirection;
+    if (!CollisionMath::TryTransformRayToLocal(ray, mTransform->GetWorldMatrix(), localRayOrigin, localRayDirection))
+    {
+        return false;
+    }
 
     const Vector3 localHalf(
         std::fabs(mSize.x) * 0.5f,

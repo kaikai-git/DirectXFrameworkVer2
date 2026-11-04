@@ -105,31 +105,16 @@ bool WindowGlassRenderer::EnsureResources()
 	}
 
 	// 既定のサンプラーはWRAPなので、画面端でぼかすと反対側の端の色が混ざってしまう。
-	D3D11_SAMPLER_DESC samplerDesc{};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-	if (FAILED(Renderer::GetDevice()->CreateSamplerState(&samplerDesc, mSampler.GetAddressOf())))
+	if (FAILED(Renderer::CreateLinearClampSampler(mSampler.GetAddressOf())))
 	{
 		return false;
 	}
 
 	// 中心を原点とする一辺1の板にしておき、Transformで位置・向き・大きさを与える。
-	std::vector<Vertex3D> vertices(4);
-	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
-	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
-	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
-	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
-	vertices[0].uv = Vector2(0.0f, 1.0f);
-	vertices[1].uv = Vector2(0.0f, 0.0f);
-	vertices[2].uv = Vector2(1.0f, 1.0f);
-	vertices[3].uv = Vector2(1.0f, 0.0f);
+	std::vector<Vertex3D> vertices = CreateUnitQuadVertices<Vertex3D>();
 	for (Vertex3D& vertex : vertices)
 	{
 		vertex.normal = Vector3(0.0f, 0.0f, -1.0f);
-		vertex.color = Color(1.0f, 1.0f, 1.0f, 1.0f);
 	}
 	const std::vector<unsigned short> indices = { 0, 1, 2, 2, 1, 3 };
 	mVertexBuffer.Create(vertices);

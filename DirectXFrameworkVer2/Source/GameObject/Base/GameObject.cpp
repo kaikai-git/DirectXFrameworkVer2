@@ -126,16 +126,21 @@ void GameObject::StartRuntime()
 	mIsRuntimeStarted = true;
 
 	// コンポーネントのStartRuntime内でComponentが追加されても走査中のvectorを無効化しないよう、対象を先に固定する。
-	std::vector<Component*> startTargets;
-	startTargets.reserve(mComponents.size());
-	for (auto& comp : mComponents)
-	{
-		startTargets.push_back(comp.get());
-	}
-	for (Component* comp : startTargets)
+	for (Component* comp : SnapshotComponents())
 	{
 		comp->StartRuntime();
 	}
+}
+
+std::vector<Component*> GameObject::SnapshotComponents() const
+{
+	std::vector<Component*> components;
+	components.reserve(mComponents.size());
+	for (const auto& comp : mComponents)
+	{
+		components.push_back(comp.get());
+	}
+	return components;
 }
 
 /**
@@ -156,13 +161,7 @@ void GameObject::StartEditor()
 	mIsEditorStarted = true;
 
 	// StartEditor内でComponentが追加されてもvectorの走査を壊さず、追加分はAddComponentで起動する。
-	std::vector<Component*> startTargets;
-	startTargets.reserve(mComponents.size());
-	for (auto& comp : mComponents)
-	{
-		startTargets.push_back(comp.get());
-	}
-	for (Component* comp : startTargets)
+	for (Component* comp : SnapshotComponents())
 	{
 		comp->StartEditor();
 	}

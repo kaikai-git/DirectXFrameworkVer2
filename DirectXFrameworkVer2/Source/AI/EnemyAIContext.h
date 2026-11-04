@@ -17,5 +17,13 @@ struct  EnemyAIContext
 	EnemyHearing* enemyHearing = nullptr;
 	EnemyAttack* enemyAttack = nullptr;
 
+	/**
+	 * @brief 移動を伴うステートの更新に必要な参照がそろっているか調べる
+	 * @return 感知情報・移動・状態遷移のすべてを利用できる場合はtrue
+	 */
+	bool CanUpdateMovingState() const
+	{
+		return enemyAIBlackBoard && enemyMover && stateMachine;
+	}
 };
 

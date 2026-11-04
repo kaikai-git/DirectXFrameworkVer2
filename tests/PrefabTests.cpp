@@ -4,6 +4,7 @@
 #include "GameObjectReference.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include "TestSupport.h"
 #include <array>
 #include <cmath>
 #include <filesystem>
@@ -30,19 +31,6 @@ public:
 		RegisterFloatProperty("Value", "Value", mValue);
 	}
 };
-
-/**
- * @brief テストの条件が満たされない場合に失敗を報告する
- * @param condition 成功条件
- * @param message 失敗時の説明
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 生成後の同名の子を各インスタンスのルートから探す

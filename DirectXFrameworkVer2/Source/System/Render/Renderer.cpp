@@ -402,6 +402,23 @@ HRESULT Renderer::CreateOffscreenResources(uint32_t width,uint32_t height)
 }
 
 /**
+ * @brief ウィンドウサイズに合わせて作成したリソースを解放する
+ *
+ * リサイズ時の作り直しとウィンドウの終了処理で、解放するリソースをそろえるために共通化している。
+ */
+void Renderer::ReleaseSizeDependentResources()
+{
+	// コピーは次にガラスを描くときに新しいサイズで作り直される。
+	SAFE_RELEASE(mSceneColorCopyView);
+	SAFE_RELEASE(mSceneColorCopyTexture);
+	SAFE_RELEASE(mSceneShaderResourceView);
+	SAFE_RELEASE(mSceneRenderTargetView);
+	SAFE_RELEASE(mSceneTexture);
+	SAFE_RELEASE(mDepthStencilView);
+	SAFE_RELEASE(mBackBufferRenderTargetView);
+}
+
+/**
  * @brief Win32のクライアント寸法に合わせて画面サイズ依存リソースを再生成する
  * @param newWidth 新しいクライアント領域の幅
  * @param newHeight 新しいクライアント領域の高さ
@@ -417,24 +434,13 @@ HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 
 	const uint32_t previousWidth = mWidth;
 	const uint32_t previousHeight = mHeight;
-	const auto releaseSizeResources = [this]()
-	{
-		// コピーは次にガラスを描くときに新しいサイズで作り直される。
-		SAFE_RELEASE(mSceneColorCopyView);
-		SAFE_RELEASE(mSceneColorCopyTexture);
-		SAFE_RELEASE(mSceneShaderResourceView);
-		SAFE_RELEASE(mSceneRenderTargetView);
-		SAFE_RELEASE(mSceneTexture);
-		SAFE_RELEASE(mDepthStencilView);
-		SAFE_RELEASE(mBackBufferRenderTargetView);
-	};
 
 	// ResizeBuffersの前にバックバッファへの参照を外す。共有ContextのSamplerなどは維持する。
 	sDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 	ID3D11ShaderResourceView* nullResource = nullptr;
 	sDeviceContext->PSSetShaderResources(0, 1, &nullResource);
 	sDeviceContext->Flush();	//Contextに溜まっているGPUコマンドをドライバへ送る
-	releaseSizeResources();	//古いサイズのリソースを解放
+	ReleaseSizeDependentResources();	//古いサイズのリソースを解放
 
 	//SwapChainが持っているBackBufferを新しいサイズに変更
 	HRESULT hr = mSwapChain->ResizeBuffers(0, static_cast<UINT>(newWidth),
@@ -451,7 +457,7 @@ HRESULT Renderer::ResizeWindow(int newWidth, int newHeight)
 	if (FAILED(hr))
 	{
 		// 再生成が途中で失敗した場合、直前の描画寸法へ戻して描画を継続できるようにする。
-		releaseSizeResources();
+		ReleaseSizeDependentResources();
 		if (SUCCEEDED(mSwapChain->ResizeBuffers(0, previousWidth, previousHeight,
 			DXGI_FORMAT_UNKNOWN, 0)))
 		{
@@ -486,14 +492,7 @@ void Renderer::UninitWindow()
 
 	mPostProcess.reset();
 
-	SAFE_RELEASE(mSceneColorCopyView);
-	SAFE_RELEASE(mSceneColorCopyTexture);
-	SAFE_RELEASE(mSceneShaderResourceView);
-	SAFE_RELEASE(mSceneRenderTargetView);
-	SAFE_RELEASE(mSceneTexture);
-
-	SAFE_RELEASE(mDepthStencilView);
-	SAFE_RELEASE(mBackBufferRenderTargetView);
+	ReleaseSizeDependentResources();
 	SAFE_RELEASE(mSwapChain);
 
 
@@ -878,6 +877,19 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 		return false;
 	}
 	return true;
+}
+
+HRESULT Renderer::CreateLinearClampSampler(ID3D11SamplerState** samplerState)
+{
+	D3D11_SAMPLER_DESC samplerDesc{};
+	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+	samplerDesc.MinLOD = 0.0f;
+	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+	return sDevice->CreateSamplerState(&samplerDesc, samplerState);
 }
 
 //--------------------------------------------------------------------------------------

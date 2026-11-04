@@ -4,6 +4,7 @@
 #include "LightComponent.h"
 #include "GameObject.h"
 #include "Mesh.h"
+#include "TestSupport.h"
 #include <d3dcompiler.h>
 #include <d3d11shader.h>
 #include <iostream>
@@ -13,16 +14,6 @@
 #include <vector>
 
 using namespace DirectX::SimpleMath;
-
-/**
- * @brief 検証失敗を呼び出し元へ通知する
- * @param condition 検証条件
- * @param message 失敗内容
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition) throw std::runtime_error(message);
-}
 
 /**
  * @brief 本番シェーダーを警告も失敗扱いとしてコンパイルする

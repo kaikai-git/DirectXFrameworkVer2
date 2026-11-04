@@ -1,22 +1,6 @@
 //一般的な画像用の共通データ
 
-
-cbuffer WorldBuffer : register(b0)
-{
-    matrix world;
-}
-
-cbuffer ViewBuffer : register(b1)
-{
-    matrix view;
-}
-
-cbuffer ProjectionBuffer : register(b2)
-{
-    matrix projection;
-}
-
-
+#include "CommonTransform.hlsli"
 
 struct VSInput
 {

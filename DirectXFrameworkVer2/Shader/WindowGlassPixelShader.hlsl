@@ -87,28 +87,23 @@ float3 CalculateSurfaceLighting(PSInput input)
             break;
         }
 
-        const float3 pixelToLight = lights[i].position - input.worldPosition;
-        const float distanceToLight = length(pixelToLight);
+        float3 lightDirection;
+        float attenuation;
         // 影響範囲外のライトは減衰が0になるので計算を省く。
-        if (lights[i].range <= 0.0f || distanceToLight >= lights[i].range)
+        if (!TryCalculateLightFalloff(i, input.worldPosition, lightDirection, attenuation))
         {
             continue;
         }
 
-        const float3 lightDirection = pixelToLight / max(distanceToLight, 0.0001f);
         // 磨りガラスは裏からの光も散乱して明るく見えるため、Dotの絶対値で両面を同じように照らす。
         const float diffuse = abs(dot(normal, lightDirection));
-        float attenuation = saturate(1.0f - distanceToLight / lights[i].range);
-        attenuation *= attenuation;
 
         float spotFactor = 1.0f;
         if (lights[i].type == LIGHT_TYPE_SPOT)
         {
-            // ライトの向きとライトからこの点への向きの余弦を、コーンの内外の範囲で減衰へ変換する。
-            const float spotDot = dot(normalize(lights[i].direction), -lightDirection);
-            spotFactor = smoothstep(lights[i].outerConeCos, lights[i].innerConeCos, spotDot);
+            spotFactor = CalculateSpotFactor(i, lightDirection);
         }
-        lighting += lights[i].color * lights[i].intensity * diffuse * attenuation * spotFactor;
+        lighting +=lights[i].color * lights[i].intensity * diffuse * attenuation * spotFactor;
     }
     return lighting;
 }

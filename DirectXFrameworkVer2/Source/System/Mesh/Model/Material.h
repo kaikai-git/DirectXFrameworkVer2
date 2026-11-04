@@ -57,28 +57,7 @@ public:
 	//GPUへ送るデータの更新
 	void Update()
 	{
-		ConstantBufferMaterial cb{};
-		cb.material = mMaterial;
-
-		ID3D11DeviceContext* deviceContext;
-		deviceContext = Renderer::GetDeviceContext();
-
-		deviceContext->UpdateSubresource
-		(
-			mConstantBufferMaterial.Get(),
-			0,
-			nullptr,
-			&cb,
-			0,
-			0
-		);
-
-		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
-		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
-
-		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
-		deviceContext->PSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
-
+		SetMaterial(mMaterial);
 	}
 
 	//GPUへセット
@@ -112,11 +91,8 @@ public:
 			0,
 			0
 		);
-		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
-		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
 
-		//コンスタントバッファ4をb4レジスタへセット（ピクセルシェーダー用）
-		deviceContext->PSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());
+		SetGPU();
 	}
 
 	bool IsTextureEnabled() {

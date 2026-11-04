@@ -1,4 +1,5 @@
 ﻿#include "Vignette.h"
+#include "PostProcessSettingsJson.h"
 #include "imgui.h"
 #include <nlohmann/json.hpp>
 
@@ -6,24 +7,14 @@ void Vignette::LoadSetting(const nlohmann::json& root)
 {
 	// 読み込み途中の型エラーで設定が一部だけ変化しないよう、成功後にまとめて反映する。
 	VignetteSettings settings = mSettings;
-	const bool hasVignetteSettings = root.contains("Vignette") && root["Vignette"].is_object();
-	const nlohmann::json& grading = hasVignetteSettings ? root["Vignette"] : root;
+	const nlohmann::json& grading = PostProcessSettingsJson::FindSection(root, "Vignette");
 
 	// 旧形式だけはルート直下を参照し、現在の形式では固有設定のみ復元する。
 	settings.enabled = grading.value("Enabled", settings.enabled);
 	settings.intensity = grading.value("Intensity", settings.intensity);
 	settings.smoothness = grading.value("Smoothness", settings.smoothness);
 	settings.radius = grading.value("Radius", settings.radius);
-
-	if (grading.contains("Color") && grading["Color"].is_array() && grading["Color"].size() >= 3)
-	{
-		settings.color =
-		{
-			grading["Color"][0].get<float>(),
-			grading["Color"][1].get<float>(),
-			grading["Color"][2].get<float>()
-		};
-	}
+	PostProcessSettingsJson::ReadColor(grading, "Color", settings.color);
 
 	mSettings = settings;
 }

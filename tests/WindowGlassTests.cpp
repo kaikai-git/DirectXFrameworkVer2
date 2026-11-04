@@ -14,6 +14,8 @@
 #include "SpriteQuadRenderer.h"
 #include "StaticMesh.h"
 #include "Transform.h"
+#include "RenderTestSupport.h"
+#include "EngineTestSupport.h"
 #include <ScreenGrab.h>
 #include <algorithm>
 #include <array>
@@ -38,12 +40,6 @@ using Microsoft::WRL::ComPtr;
 
 namespace
 {
-	/** @brief 条件不成立で検証を止める @param condition 成功条件 @param message 失敗の説明 */
-	void Require(bool condition, const std::string& message)
-	{
-		if (!condition) throw std::runtime_error(message);
-	}
-
 	bool Near(float a, float b, float tolerance = 0.02f) { return std::fabs(a - b) <= tolerance; }
 
 	/** @brief 読み戻した画像の1画素を0から1で取り出す */
@@ -58,44 +54,19 @@ namespace
 		}
 	};
 
-	/** @brief 描画中のScene Passが使っている描画先を取得する @return シーンのカラーテクスチャ */
-	ComPtr<ID3D11Texture2D> GetBoundTarget()
-	{
-		ComPtr<ID3D11RenderTargetView> view;
-		Renderer::GetDeviceContext()->OMGetRenderTargets(1, view.GetAddressOf(), nullptr);
-		Require(view != nullptr, "Scene render target is not bound");
-		ComPtr<ID3D11Resource> resource;
-		view->GetResource(resource.GetAddressOf());
-		ComPtr<ID3D11Texture2D> texture;
-		Require(SUCCEEDED(resource.As(&texture)), "Scene render target is not a texture");
-		return texture;
-	}
-
 	/** @brief 描画結果をCPUへ読み戻す @param source 読み戻す2Dテクスチャ @return RGBA8の画像 */
 	Image ReadBack(ID3D11Texture2D* source)
 	{
 		D3D11_TEXTURE2D_DESC desc{};
 		source->GetDesc(&desc);
-		desc.Usage = D3D11_USAGE_STAGING;
-		desc.BindFlags = 0;
-		desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-		desc.MiscFlags = 0;
-		ComPtr<ID3D11Texture2D> staging;
-		Require(SUCCEEDED(Renderer::GetDevice()->CreateTexture2D(&desc, nullptr, staging.GetAddressOf())), "Readback texture");
-		auto* context = Renderer::GetDeviceContext();
-		context->CopyResource(staging.Get(), source);
-		D3D11_MAPPED_SUBRESOURCE mapped{};
-		Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback map");
 		Image image;
 		image.width = desc.Width;
 		image.height = desc.Height;
 		image.rgba.resize(static_cast<std::size_t>(desc.Width) * desc.Height * 4);
-		for (UINT y = 0; y < desc.Height; ++y)
+		ForEachReadbackRow(source, [&](UINT y, const std::uint8_t* row)
 		{
-			std::copy_n(static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(y) * mapped.RowPitch,
-				desc.Width * 4, image.rgba.data() + static_cast<std::size_t>(y) * desc.Width * 4);
-		}
-		context->Unmap(staging.Get(), 0);
+			std::copy_n(row, desc.Width * 4, image.rgba.data() + static_cast<std::size_t>(y) * desc.Width * 4);
+		});
 		return image;
 	}
 
@@ -563,41 +534,7 @@ namespace
 		const auto capture = [&](const wchar_t* fileName)
 		{
 			scene->UpdateEditor(0.0f);
-			ShadowFrameData shadowFrame{};
-			ShadowRenderer* shadows = Renderer::GetShadowRenderer();
-			const LightConstantBuffer lights = LightManager::GetInstance().BuildLightBuffer(
-				&shadowFrame, shadows->GetSpotLimit(), shadows->GetPointLimit());
-			shadows->BeginFrame(shadowFrame);
-			for (int i = 0; i < shadowFrame.spotCount; ++i)
-			{
-				if (shadows->BeginSpotPass(i, shadowFrame.spots[i]))
-				{
-					scene->DrawShadow(*shadows);
-					shadows->EndPass();
-				}
-			}
-			for (int i = 0; i < shadowFrame.pointCount; ++i)
-			{
-				for (int face = 0; face < PointShadowFaces; ++face)
-				{
-					if (shadows->BeginPointFacePass(i, face, shadowFrame.points[i].faces[face]))
-					{
-						scene->DrawShadow(*shadows);
-						shadows->EndPass();
-					}
-				}
-			}
-			renderer.BeginScenePass();
-			renderer.SetViewMatrix(&view);
-			renderer.SetProjectionMatrix(&projection);
-			renderer.SetLightData(lights);
-			scene->DrawWorld(&renderer);
-			renderer.BeginGlassPass();
-			WindowGlassRenderer::DrawAll(&renderer);
-			renderer.EndGlassPass();
-			renderer.BeginTransparentPass();
-			scene->DrawTransparent(&renderer);
-			renderer.EndTransparentPass();
+			RenderScenePasses(renderer, scene, view, projection);
 			const ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 			const auto path = outputDir / fileName;
 			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target.Get(),
@@ -805,16 +742,8 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		TestSerialization();
-		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
 		const auto outputDir = projectDir.parent_path() / "x64/WindowGlassTests";
-		const auto fixture = outputDir / "fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::DebugScene);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Fixture scene");
+		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestHouseModel(scene);
 		TestRendering();
 		TestAlphaScene(outputDir);

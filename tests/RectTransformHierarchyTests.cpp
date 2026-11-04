@@ -3,6 +3,7 @@
 #include "Prefab/PrefabUtility.h"
 #include "SceneManager.h"
 #include "UI/RectTransform.h"
+#include "EngineTestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <iostream>
@@ -27,19 +28,6 @@ private:
 	std::vector<std::string>* mOrder;
 	std::string mName;
 };
-
-/**
- * @brief 条件が破れた操作を例外で報告する
- * @param condition 成功条件
- * @param message 失敗時の説明
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 浮動小数点の矩形座標を許容差内で比較する
@@ -85,13 +73,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		// 本番シーンに依存しない空の作業ディレクトリでTitleSceneを生成する。
 		const auto fixture = projectDir.parent_path() / "x64/RectTransformHierarchyTests/fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::Title);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Scene was not created");
+		Scene* scene = OpenEmptyScene(projectDir, fixture, SceneName::Title);
 
 		GameObject* childObject = GameObject::Instantiate("Child", GameObjectSpace::UI);
 		GameObject* parentObject = GameObject::Instantiate("Parent", GameObjectSpace::UI);

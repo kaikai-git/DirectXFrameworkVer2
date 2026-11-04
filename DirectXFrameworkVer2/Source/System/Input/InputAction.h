@@ -19,6 +19,31 @@ private:
 	static std::unordered_map<Action, std::vector<Binding>> sBindings;
 	static ActionMap sCurrentActionMap;
 	static bool sIsEnabled;
+
+	/**
+	 * @brief 入力が有効なときだけ、アクションに登録されたバインド一覧を取得する
+	 * @param action 調べるアクション
+	 * @return バインド一覧。入力が無効、または未登録の場合はnullptr
+	 */
+	static const std::vector<Binding>* FindEnabledBindings(Action action);
+
+	/**
+	 * @brief バインドが現在のアクションマップと操作中のデバイスで使える場合に、そのデバイスを返す
+	 * @param binding 判定するバインド
+	 * @param actionType 呼び出し側が読み取りたい入力の種類
+	 * @return 入力を読み取るデバイス。使えない場合はnullptr
+	 */
+	static IInputDevice* ResolveBindingDevice(const Binding& binding, ActionType actionType);
+
+	/**
+	 * @brief 有効なボタンバインドのいずれかが条件を満たすか調べる
+	 * @param action 調べるアクション
+	 * @param isButtonActive デバイスとキーを受け取り、ボタンの状態を返す関数
+	 * @return 条件を満たすボタンが1つでもあればtrue
+	 */
+	template <typename ButtonQuery>
+	static bool IsAnyButtonActive(Action action, ButtonQuery isButtonActive);
+
 public:
 	static void Init(InputSystem* system);
 

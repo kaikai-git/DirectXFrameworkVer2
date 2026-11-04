@@ -1,5 +1,6 @@
 ﻿
 #include "Transform.h"
+#include "ParentSelectCombo.h"
 #include "SceneManager.h"
 #include "GameObject.h"
 #include <cmath>
@@ -16,42 +17,20 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 		PropertyFlags::Debug,
 		[this]
 		{
-			const std::string currentParentName = mParent ? mParent->GetOwner()->GetName() : "None";
-			if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
-			{
-				if (ImGui::Selectable("None", mParent == nullptr))
-				{
-					SetParent(nullptr, true);
-				}
-
-				auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
-				for (auto* object : objects)
+			DrawParentSelectCombo(
+				mParent,
+				[this](GameObject* object) -> Transform*
 				{
 					if (object == mOwner)
 					{
-						continue;
+						return nullptr;
 					}
 
 					Transform* candidate = object->GetComponent<Transform>();
 					// 自分の子孫を親にすると循環するため、候補から除外する。
-					if (!candidate || SearchParent(candidate))
-					{
-						continue;
-					}
-
-					const bool isSelected = mParent == candidate;
-					if (ImGui::Selectable(object->GetName().c_str(), isSelected))
-					{
-						SetParent(candidate, true);
-					}
-					if (isSelected)
-					{
-						ImGui::SetItemDefaultFocus();
-					}
-				}
-				ImGui::EndCombo();
-			}
-			ImGui::Separator();
+					return candidate && !SearchParent(candidate) ? candidate : nullptr;
+				},
+				[this](Transform* parent) { SetParent(parent, true); });
 		});
 
 	RegisterVector3Property(

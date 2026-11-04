@@ -39,6 +39,30 @@ void SoundEventSystem::RemoveObserver(ISoundObserver* observer)
 	std::erase(mObservers, observer);
 }
 
+void SoundEventSystem::EmitFootstepIfDue(
+	float& timer,
+	float deltaTime,
+	float interval,
+	const DirectX::SimpleMath::Vector3& position,
+	SELabel seLabel,
+	GameObject* source)
+{
+	timer -= deltaTime;
+	if (timer > 0.0f)
+	{
+		return;
+	}
+
+	//足音を鳴らす
+	SoundEmitRequest walkSound{};
+	walkSound.position = position;	//音源位置を登録
+	walkSound.seLabel = seLabel;
+	walkSound.source = source;		//発生源のゲームオブジェクトを指定
+	Emit(walkSound);
+
+	timer = interval;				//足音を鳴らした時は初期化してもどす
+}
+
 void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 {
 	if (soundEvent.seLabel == SELabel::Max)

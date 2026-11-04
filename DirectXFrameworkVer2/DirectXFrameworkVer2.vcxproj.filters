@@ -574,6 +574,9 @@
     <ClCompile Include="Source\Component\UI\Button.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -808,6 +811,9 @@
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\Transform.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\ParentSelectCombo.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\RectTransform.h">
@@ -1129,6 +1135,9 @@
     <ClInclude Include="Source\Component\UI\Button.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\UI\InteractionCursor.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
@@ -1181,6 +1190,9 @@
       <Filter>System\Render\Text</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\PostProcess\Vignette.h">
+      <Filter>System\Render\PostProcess</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\PostProcess\PostProcessSettingsJson.h">
       <Filter>System\Render\PostProcess</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h">
@@ -1250,6 +1262,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\CommonImage.hlsli">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\CommonTransform.hlsli">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\PostProcess\PostProcessPixelShader.hlsl">

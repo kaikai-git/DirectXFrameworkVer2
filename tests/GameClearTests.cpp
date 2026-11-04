@@ -14,6 +14,7 @@
 #include "SceneManager.h"
 #include "Renderer.h"
 #include "Asset/AssetRegistry.h"
+#include "TestSupport.h"
 #include <filesystem>
 #include <cmath>
 #include <iostream>
@@ -24,11 +25,6 @@ namespace
     bool decisionHeld = false;
     bool decisionTriggered = false;
     ActionMap selectedMap = ActionMap::Player;
-
-    void Require(bool condition, const char* message)
-    {
-        if (!condition) throw std::runtime_error(message);
-    }
 
     bool Near(float a, float b) { return std::fabs(a - b) < 0.0001f; }
 

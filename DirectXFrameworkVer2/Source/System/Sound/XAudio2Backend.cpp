@@ -1,8 +1,6 @@
 ﻿
 #include "XAudio2Backend.h"
 #include <algorithm>
-#include <cctype>
-#include <filesystem>
 #include <mfapi.h>
 #include <mferror.h>
 #include <mfidl.h>
@@ -275,11 +273,6 @@ HRESULT XAudio2Backend::Init()
 {
 	HRESULT hr;
 
-	HANDLE hFile;
-	DWORD  dwChunkSize;
-	DWORD  dwChunkPosition;
-	DWORD  filetype;
-
 	// COMの初期化
 	hr = CoInitializeEx(NULL, COINIT_MULTITHREADED);
 	if (FAILED(hr)) {
@@ -335,72 +328,12 @@ HRESULT XAudio2Backend::Init()
 	/**** Initialize BGM Sound ****/
 	for (int i = 0; i < (int)BGMLabel::Max; i++)
 	{
-		memset(&mBGMWfx[i], 0, sizeof(WAVEFORMATEXTENSIBLE));
-		memset(&mBGMBuffer[i], 0, sizeof(XAUDIO2_BUFFER));
-
-		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(mBGMParam[i].assetKey);
-
-		if (soundPath.empty())
+		hr = LoadSoundAsset(mBGMParam[i].assetKey, mBGMParam[i].loop, mBGMWfx[i], mBGMData[i], mBGMBuffer[i]);
+		// WAVEではないRIFFファイルで返るS_FALSEも、再生できないので初期化を打ち切る。
+		if (hr != S_OK)
 		{
-			return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+			return hr;
 		}
-
-		std::string extension = std::filesystem::path(soundPath).extension().string();
-		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char value)
-			{
-				return static_cast<char>(std::tolower(value));
-			});
-		if (extension == ".mp3")
-		{
-			hr = DecodeMP3ToPCM(soundPath, mBGMWfx[i], mBGMData[i], dwChunkSize);
-			if (FAILED(hr))
-			{
-				return hr;
-			}
-		}
-		else if (extension == ".wav")
-		{
-			hFile = CreateFileA(soundPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
-				OPEN_EXISTING, 0, NULL);
-			if (hFile == INVALID_HANDLE_VALUE)
-			{
-				return HRESULT_FROM_WIN32(GetLastError());
-			}
-			if (SetFilePointer(hFile, 0, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER)
-			{
-				CloseHandle(hFile);
-				return HRESULT_FROM_WIN32(GetLastError());
-			}
-
-			FindChunk(hFile, fourccRIFF, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &filetype, sizeof(DWORD), dwChunkPosition);
-			if (filetype != fourccWAVE)
-			{
-				CloseHandle(hFile);
-				return S_FALSE;
-			}
-
-			FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &mBGMWfx[i], dwChunkSize, dwChunkPosition);
-
-			FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-			mBGMData[i] = new BYTE[dwChunkSize];
-			ReadChunkData(hFile, mBGMData[i], dwChunkSize, dwChunkPosition);
-			CloseHandle(hFile);
-		}
-		else
-		{
-			return MF_E_UNSUPPORTED_BYTESTREAM_TYPE;
-		}
-
-		// WAVとMP3のデコード結果を同じSourceVoice入力へそろえる。
-		mBGMBuffer[i].AudioBytes = dwChunkSize;
-		mBGMBuffer[i].pAudioData = mBGMData[i];
-		mBGMBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
-		if (mBGMParam[i].loop)
-			mBGMBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
-		else
-			mBGMBuffer[i].LoopCount = 0;
 
 		hr = mXAudio2->CreateSourceVoice(&mBGMVoice[i], &(mBGMWfx[i].Format));
 		if (FAILED(hr))
@@ -412,77 +345,130 @@ HRESULT XAudio2Backend::Init()
 	/**** Initialize SE Sound ****/
 	for (int i = 0; i < (int)SELabel::Max; i++)
 	{
-		ZeroMemory(&mSEWfx[i], sizeof(WAVEFORMATEXTENSIBLE));
-		ZeroMemory(&mSEBuffer[i], sizeof(XAUDIO2_BUFFER));
-
 		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SELabel>(i));
-		const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(soundDefinition.assetKey);
 
-		if (soundPath.empty())
+		hr = LoadSoundAsset(soundDefinition.assetKey, soundDefinition.loop, mSEWfx[i], mSEData[i], mSEBuffer[i]);
+		if (hr != S_OK)
 		{
-			return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
-		}
-
-		std::string extension = std::filesystem::path(soundPath).extension().string();
-		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char value)
-			{
-				return static_cast<char>(std::tolower(value));
-			});
-		if (extension == ".mp3")
-		{
-			hr = DecodeMP3ToPCM(soundPath, mSEWfx[i], mSEData[i], dwChunkSize);
-			if (FAILED(hr))
-			{
-				return hr;
-			}
-		}
-		else if (extension == ".wav")
-		{
-			hFile = CreateFileA(soundPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
-				OPEN_EXISTING, 0, NULL);
-			if (hFile == INVALID_HANDLE_VALUE)
-			{
-				return HRESULT_FROM_WIN32(GetLastError());
-			}
-
-			FindChunk(hFile, fourccRIFF, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &filetype, sizeof(DWORD), dwChunkPosition);
-			if (filetype != fourccWAVE)
-			{
-				CloseHandle(hFile);
-				return S_FALSE;
-			}
-
-			FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
-			ReadChunkData(hFile, &mSEWfx[i], dwChunkSize, dwChunkPosition);
-
-			FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-			mSEData[i] = new BYTE[dwChunkSize];
-			ReadChunkData(hFile, mSEData[i], dwChunkSize, dwChunkPosition);
-			CloseHandle(hFile);
-		}
-		else
-		{
-			return MF_E_UNSUPPORTED_BYTESTREAM_TYPE;
-		}
-
-		mSEBuffer[i].AudioBytes = dwChunkSize;
-		mSEBuffer[i].pAudioData = mSEData[i];
-		mSEBuffer[i].Flags = XAUDIO2_END_OF_STREAM;
-
-		if (soundDefinition.loop)
-		{
-			mSEBuffer[i].LoopCount = XAUDIO2_LOOP_INFINITE;
-
-		}
-		else
-		{
-			mSEBuffer[i].LoopCount = 0;
-
+			return hr;
 		}
 	}
 
 	return hr;
+}
+
+/**
+ * @brief 音声アセットをPCMデータとして読み込み、SourceVoiceへ渡すバッファを設定する
+ * @param assetKey AssetRegistryへ登録された音声アセット名
+ * @param loop 無限ループ再生にする場合はtrue
+ * @param outFormat 音声データの形式の出力先
+ * @param outData 読み込んだ音声データの出力先。解放はUninitで行う
+ * @param outBuffer 再生に使うバッファの出力先
+ * @return 読み込みに成功した場合はS_OK、WAVE以外のRIFFファイルならS_FALSE、それ以外は失敗したHRESULT
+ */
+HRESULT XAudio2Backend::LoadSoundAsset(
+	const std::string& assetKey,
+	bool loop,
+	WAVEFORMATEXTENSIBLE& outFormat,
+	BYTE*& outData,
+	XAUDIO2_BUFFER& outBuffer)
+{
+	ZeroMemory(&outFormat, sizeof(WAVEFORMATEXTENSIBLE));
+	ZeroMemory(&outBuffer, sizeof(XAUDIO2_BUFFER));
+
+	const std::string soundPath = AssetRegistry::GetInstance().GetSoundPath(assetKey);
+
+	if (soundPath.empty())
+	{
+		return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+	}
+
+	DWORD dwChunkSize = 0;
+	const std::string extension = AssetRegistry::GetLowerCaseExtension(soundPath);
+	if (extension == ".mp3")
+	{
+		const HRESULT hr = DecodeMP3ToPCM(soundPath, outFormat, outData, dwChunkSize);
+		if (FAILED(hr))
+		{
+			return hr;
+		}
+	}
+	else if (extension == ".wav")
+	{
+		HANDLE hFile = CreateFileA(soundPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
+			OPEN_EXISTING, 0, NULL);
+		if (hFile == INVALID_HANDLE_VALUE)
+		{
+			return HRESULT_FROM_WIN32(GetLastError());
+		}
+		if (SetFilePointer(hFile, 0, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER)
+		{
+			CloseHandle(hFile);
+			return HRESULT_FROM_WIN32(GetLastError());
+		}
+
+		DWORD dwChunkPosition = 0;
+		DWORD filetype = 0;
+		FindChunk(hFile, fourccRIFF, dwChunkSize, dwChunkPosition);
+		ReadChunkData(hFile, &filetype, sizeof(DWORD), dwChunkPosition);
+		if (filetype != fourccWAVE)
+		{
+			CloseHandle(hFile);
+			return S_FALSE;
+		}
+
+		FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
+		ReadChunkData(hFile, &outFormat, dwChunkSize, dwChunkPosition);
+
+		FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
+		outData = new BYTE[dwChunkSize];
+		ReadChunkData(hFile, outData, dwChunkSize, dwChunkPosition);
+		CloseHandle(hFile);
+	}
+	else
+	{
+		return MF_E_UNSUPPORTED_BYTESTREAM_TYPE;
+	}
+
+	// WAVとMP3のデコード結果を同じSourceVoice入力へそろえる。
+	outBuffer.AudioBytes = dwChunkSize;
+	outBuffer.pAudioData = outData;
+	outBuffer.Flags = XAUDIO2_END_OF_STREAM;
+	outBuffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
+
+	return S_OK;
+}
+
+/**
+ * @brief 出力先をSubmixへ接続したSourceVoiceを作成する
+ * @param outVoice 作成したSourceVoiceの出力先
+ * @param format 再生する音声データの形式
+ * @param submix 接続先のSubmix。BGMとSEの音量を種類ごとにまとめて制御するために使う
+ * @return 作成結果
+ */
+HRESULT XAudio2Backend::CreateSubmixedSourceVoice(
+	IXAudio2SourceVoice** outVoice,
+	const WAVEFORMATEX& format,
+	IXAudio2SubmixVoice* submix)
+{
+	// Submix 接続設定
+	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
+	sendDesc.Flags = 0;
+	sendDesc.pOutputVoice = submix;
+
+	XAUDIO2_VOICE_SENDS sendList = {};
+	sendList.SendCount = 1;
+	sendList.pSends = &sendDesc;
+
+	// SourceVoice 作成（← ここが重要）
+	return mXAudio2->CreateSourceVoice(
+		outVoice,
+		&format,
+		0,
+		XAUDIO2_DEFAULT_FREQ_RATIO,
+		nullptr,
+		&sendList
+	);
 }
 
 /**
@@ -631,24 +617,7 @@ void XAudio2Backend::PlayBGM(BGMLabel label)
 		pSV = nullptr;
 	}
 
-	// Submix 接続設定
-	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
-	sendDesc.Flags = 0;
-	sendDesc.pOutputVoice = mBGMSubmix;
-
-	XAUDIO2_VOICE_SENDS sendList = {};
-	sendList.SendCount = 1;
-	sendList.pSends = &sendDesc;
-
-	// SourceVoice 作成（← ここが重要）
-	HRESULT hr = mXAudio2->CreateSourceVoice(
-		&pSV,
-		&(mBGMWfx[(int)label].Format),
-		0,
-		XAUDIO2_DEFAULT_FREQ_RATIO,
-		nullptr,
-		&sendList
-	);
+	HRESULT hr = CreateSubmixedSourceVoice(&pSV, mBGMWfx[(int)label].Format, mBGMSubmix);
 
 	if (FAILED(hr)) return;
 
@@ -700,24 +669,7 @@ void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 
 	IXAudio2SourceVoice* sourceVoice = nullptr;
 
-	// Submix 接続設定
-	XAUDIO2_SEND_DESCRIPTOR sendDesc = {};
-	sendDesc.Flags = 0;
-	sendDesc.pOutputVoice = mSESubmix;
-
-	XAUDIO2_VOICE_SENDS sendList = {};
-	sendList.SendCount = 1;
-	sendList.pSends = &sendDesc;
-
-	// SourceVoice 作成（← ここが重要）
-	HRESULT hr = mXAudio2->CreateSourceVoice(
-		&sourceVoice,
-		&(mSEWfx[labelIndex].Format),
-		0,
-		XAUDIO2_DEFAULT_FREQ_RATIO,
-		nullptr,
-		&sendList
-	);
+	HRESULT hr = CreateSubmixedSourceVoice(&sourceVoice, mSEWfx[labelIndex].Format, mSESubmix);
 
 	if (FAILED(hr)) return;
 

@@ -8,9 +8,7 @@
 #include "VertexTypes.h"
 #include <vector>
 
-using DirectX::SimpleMath::Color;
 using DirectX::SimpleMath::Matrix;
-using DirectX::SimpleMath::Vector2;
 using DirectX::SimpleMath::Vector3;
 
 namespace
@@ -53,19 +51,7 @@ bool SpriteQuadRenderer::EnsureResources()
 	}
 
 	// 中心を原点とする一辺1の四角形にしておき、描画時のワールド行列で位置・向き・大きさを与える。
-	std::vector<Vertex2D> vertices(4);
-	vertices[0].position = Vector3(-0.5f, -0.5f, 0.0f);
-	vertices[1].position = Vector3(-0.5f, 0.5f, 0.0f);
-	vertices[2].position = Vector3(0.5f, -0.5f, 0.0f);
-	vertices[3].position = Vector3(0.5f, 0.5f, 0.0f);
-	vertices[0].uv = Vector2(0.0f, 1.0f); // 左下
-	vertices[1].uv = Vector2(0.0f, 0.0f); // 左上
-	vertices[2].uv = Vector2(1.0f, 1.0f); // 右下
-	vertices[3].uv = Vector2(1.0f, 0.0f); // 右上
-	for (Vertex2D& vertex : vertices)
-	{
-		vertex.color = Color(1.0f, 1.0f, 1.0f, 1.0f);
-	}
+	const std::vector<Vertex2D> vertices = CreateUnitQuadVertices<Vertex2D>();
 
 	// 4頂点で足りるため、16bitのインデックスにする。
 	const std::vector<unsigned short> indices = { 0, 1, 2, 3 };

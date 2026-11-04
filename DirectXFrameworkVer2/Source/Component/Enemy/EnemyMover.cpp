@@ -88,20 +88,13 @@ void EnemyMover::UpdateFootStepSE(float deltaTime)
 		return;
 	}
 
-	mFootstepTimer -= deltaTime;
-	if (mFootstepTimer > 0.0f)
-	{
-		return;
-	}
-
-	//足音を鳴らす
-	SoundEmitRequest walkSound{};
-	walkSound.position = mTransform->GetWorldPosition();
-	walkSound.seLabel = mCurrentSeLabel;
-	walkSound.source = mOwner;
-	SoundEventSystem::GetInstance().Emit(walkSound);
-
-	mFootstepTimer = mCurrentFootstepInterval;
+	SoundEventSystem::GetInstance().EmitFootstepIfDue(
+		mFootstepTimer,
+		deltaTime,
+		mCurrentFootstepInterval,
+		mTransform->GetWorldPosition(),
+		mCurrentSeLabel,
+		mOwner);
 }
 
 /**

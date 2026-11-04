@@ -1,4 +1,5 @@
 ﻿#include "MeshCollider.h"
+#include "Physics/CollisionMath.h"
 #include "MeshRenderer.h"
 #include "BoxCollider.h"
 #include "StaticMesh.h"
@@ -320,52 +321,15 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 }
 
 
-bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
+/**
+ * @brief BVHをルートからたどり、判定が必要な三角形だけを順に処理する
+ * @param shouldVisitNode ノードを受け取り、配下の三角形を調べる場合はtrueを返す関数
+ * @param visitTriangle 三角形とその頂点を受け取り、探索を続ける場合はtrueを返す関数
+ */
+template <typename NodeFilter, typename TriangleVisitor>
+void MeshCollider::TraverseBVH(NodeFilter shouldVisitNode, TriangleVisitor visitTriangle) const
 {
-	//失敗時に古い距離を残さないよう、最初に出力を初期化する。
-	outDistance = 0.0f;
-
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner ||
-		ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
-	{
-		return false;
-	}
-
-	if (!mTransform)
-	{
-		return false;
-	}
-
-	const Matrix& world = mTransform->GetWorldMatrix();
-	//逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
-	if (std::fabs(world.Determinant()) <= 0.000001f)
-	{
-		return false;
-	}
-
-	Vector3 worldDirection = ray.direction;
-	worldDirection.Normalize();
-
-	// ワールド空間のレイ区間をローカル空間へ移し、StaticMeshの頂点と判定する。
-	const Matrix inverseWorld = world.Invert();
-	const Vector3 localRayOrigin = Vector3::Transform(ray.origin, inverseWorld);
-	const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
-	const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
-	const Vector3 localRaySegment = localRayEnd - localRayOrigin;
-	const float localRayLength = localRaySegment.Length();
-
-	if (localRayLength <= 0.000001f)
-	{
-		return false;
-	}
-
-	const Vector3 localRayDirection = localRaySegment / localRayLength;
-	const Ray localRay(localRayOrigin, localRayDirection);
 	const auto& vertices = mMesh->GetVertices();
-
-	//レイ区間上の比率。0が始点、1がレイの終点を表す。
-	float nearestT = 1.0f;
-	bool foundHit = false;
 
 	//再帰呼び出しを避け、スタックを使ってBVHのルートから探索する。
 	std::vector<int> nodeStack;
@@ -378,13 +342,7 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 		nodeStack.pop_back();
 
 		const BVHNode& node = mBVHNodes[nodeIndex];
-		//ノードのAABBに当たらなければ、その配下の三角形をまとめて除外する。
-		if (!IntersectsBounds(
-			localRayOrigin,
-			localRaySegment,
-			node.boundsMin,
-			node.boundsMax,
-			nearestT))
+		if (!shouldVisitNode(node))
 		{
 			continue;
 		}
@@ -405,33 +363,89 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 
 		const std::size_t triangleEnd = node.firstTriangle + node.triangleCount;
 		//末端ノードに含まれる三角形だけを正確に判定する。
-		for (std::size_t orderIndex = node.firstTriangle;
-			orderIndex < triangleEnd;
-			++orderIndex)
+		for (std::size_t orderIndex = node.firstTriangle; orderIndex < triangleEnd; ++orderIndex)
 		{
 			const CollisionTriangle& triangle = mTriangles[mTriangleOrder[orderIndex]];
-			float localHitDistance = 0.0f;
-
-			if (!localRay.Intersects(
+			if (!visitTriangle(
+				triangle,
 				vertices[triangle.indices[0]].position,
 				vertices[triangle.indices[1]].position,
-				vertices[triangle.indices[2]].position,
-				localHitDistance))
+				vertices[triangle.indices[2]].position))
 			{
-				continue;
+				return;
+			}
+		}
+	}
+}
+
+bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
+{
+	//失敗時に古い距離を残さないよう、最初に出力を初期化する。
+	outDistance = 0.0f;
+
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner)
+	{
+		return false;
+	}
+
+	if (!mTransform)
+	{
+		return false;
+	}
+
+	// ワールド空間のレイ区間をローカル空間へ移し、StaticMeshの頂点と判定する。
+	Vector3 localRayOrigin;
+	Vector3 localRaySegment;
+	if (!CollisionMath::TryTransformRayToLocal(ray, mTransform->GetWorldMatrix(), localRayOrigin, localRaySegment))
+	{
+		return false;
+	}
+
+	const float localRayLength = localRaySegment.Length();
+
+	if (localRayLength <= 0.000001f)
+	{
+		return false;
+	}
+
+	const Vector3 localRayDirection = localRaySegment / localRayLength;
+	const Ray localRay(localRayOrigin, localRayDirection);
+
+	//レイ区間上の比率。0が始点、1がレイの終点を表す。
+	float nearestT = 1.0f;
+	bool foundHit = false;
+
+	TraverseBVH(
+		[&](const BVHNode& node)
+		{
+			//ノードのAABBに当たらなければ、その配下の三角形をまとめて除外する。
+			return IntersectsBounds(
+				localRayOrigin,
+				localRaySegment,
+				node.boundsMin,
+				node.boundsMax,
+				nearestT);
+		},
+		[&](const CollisionTriangle&, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2)
+		{
+			float localHitDistance = 0.0f;
+
+			if (!localRay.Intersects(vertex0, vertex1, vertex2, localHitDistance))
+			{
+				return true;
 			}
 
 			const float hitT = localHitDistance / localRayLength;
 			//レイ区間外の交点と、すでに見つけた交点より遠い結果は使用しない。
 			if (hitT < 0.0f || hitT > nearestT)
 			{
-				continue;
+				return true;
 			}
 
 			nearestT = hitT;
 			foundHit = true;
-		}
-	}
+			return true;
+		});
 
 	if (!foundHit)
 	{
@@ -465,59 +479,31 @@ bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& b
 	DirectX::BoundingOrientedBox boxInMeshSpace;
 	localBox.Transform(boxInMeshSpace, boxWorldMatrix * meshWorldMatrix.Invert());
 
-	const auto& vertices = mMesh->GetVertices();
-	std::vector<int> nodeStack;
-	nodeStack.reserve(64);
-	nodeStack.push_back(0);
-
-	while (!nodeStack.empty())
-	{
-		const int nodeIndex = nodeStack.back();
-		nodeStack.pop_back();
-		const BVHNode& node = mBVHNodes[nodeIndex];
-		const Vector3 nodeCenter = (node.boundsMin + node.boundsMax) * 0.5f;
-		const Vector3 nodeExtents = (node.boundsMax - node.boundsMin) * 0.5f;
-		const DirectX::BoundingBox nodeBounds(
-			DirectX::XMFLOAT3(nodeCenter.x, nodeCenter.y, nodeCenter.z),
-			DirectX::XMFLOAT3(nodeExtents.x, nodeExtents.y, nodeExtents.z));
-
-		//BoxがBVHノードへ届かなければ、その配下の三角形をまとめて除外する
-		if (!boxInMeshSpace.Intersects(nodeBounds))
+	bool foundHit = false;
+	TraverseBVH(
+		[&](const BVHNode& node)
 		{
-			continue;
-		}
+			const Vector3 nodeCenter = (node.boundsMin + node.boundsMax) * 0.5f;
+			const Vector3 nodeExtents = (node.boundsMax - node.boundsMin) * 0.5f;
+			const DirectX::BoundingBox nodeBounds(
+				DirectX::XMFLOAT3(nodeCenter.x, nodeCenter.y, nodeCenter.z),
+				DirectX::XMFLOAT3(nodeExtents.x, nodeExtents.y, nodeExtents.z));
 
-		if (!node.IsLeaf())
+			//BoxがBVHノードへ届かなければ、その配下の三角形をまとめて除外する
+			return boxInMeshSpace.Intersects(nodeBounds);
+		},
+		[&](const CollisionTriangle&, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2)
 		{
-			if (node.leftChild >= 0)
-			{
-				nodeStack.push_back(node.leftChild);
-			}
-			if (node.rightChild >= 0)
-			{
-				nodeStack.push_back(node.rightChild);
-			}
-			continue;
-		}
-
-		const std::size_t triangleEnd = node.firstTriangle + node.triangleCount;
-		for (std::size_t orderIndex = node.firstTriangle; orderIndex < triangleEnd; ++orderIndex)
-		{
-			const CollisionTriangle& triangle = mTriangles[mTriangleOrder[orderIndex]];
-			const Vector3& vertex0 = vertices[triangle.indices[0]].position;
-			const Vector3& vertex1 = vertices[triangle.indices[1]].position;
-			const Vector3& vertex2 = vertices[triangle.indices[2]].position;
-			if (boxInMeshSpace.Intersects(
+			foundHit = boxInMeshSpace.Intersects(
 				DirectX::XMLoadFloat3(&vertex0),
 				DirectX::XMLoadFloat3(&vertex1),
-				DirectX::XMLoadFloat3(&vertex2)))
-			{
-				return true;
-			}
-		}
-	}
+				DirectX::XMLoadFloat3(&vertex2));
 
-	return false;
+			// 重なりの有無だけが分かればよいため、最初の接触で探索を打ち切る。
+			return !foundHit;
+		});
+
+	return foundHit;
 }
 
 /**
@@ -577,43 +563,22 @@ bool MeshCollider::IntersectsCapsule(
 	const Vector3 capsuleBoundsMin = Vector3::Min(localBottom, localTop) - localRadiusVector;
 	const Vector3 capsuleBoundsMax = Vector3::Max(localBottom, localTop) + localRadiusVector;
 
-	const auto& vertices = mMesh->GetVertices();
 	float nearestDistance = FLT_MAX;
 	Vector3 nearestSegmentPoint = localBottom;
 	Vector3 nearestTrianglePoint = localBottom;
 	Vector3 nearestTriangleNormal = Vector3::Up;
 	bool foundHit = false;
-	std::vector<int> nodeStack;
-	nodeStack.reserve(64);
-	nodeStack.push_back(0);
 
-	while (!nodeStack.empty())
-	{
-		const int nodeIndex = nodeStack.back();
-		nodeStack.pop_back();
-		const BVHNode& node = mBVHNodes[nodeIndex];
-		if (!OverlapsAABB(capsuleBoundsMin, capsuleBoundsMax, node.boundsMin, node.boundsMax))
+	TraverseBVH(
+		[&](const BVHNode& node)
 		{
-			continue;
-		}
-
-		if (!node.IsLeaf())
+			return OverlapsAABB(capsuleBoundsMin, capsuleBoundsMax, node.boundsMin, node.boundsMax);
+		},
+		[&](const CollisionTriangle& triangle, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2)
 		{
-			if (node.leftChild >= 0) nodeStack.push_back(node.leftChild);
-			if (node.rightChild >= 0) nodeStack.push_back(node.rightChild);
-			continue;
-		}
-
-		const std::size_t triangleEnd = node.firstTriangle + node.triangleCount;
-		for (std::size_t orderIndex = node.firstTriangle; orderIndex < triangleEnd; ++orderIndex)
-		{
-			const CollisionTriangle& triangle = mTriangles[mTriangleOrder[orderIndex]];
-			const Vector3& vertex0 = vertices[triangle.indices[0]].position;
-			const Vector3& vertex1 = vertices[triangle.indices[1]].position;
-			const Vector3& vertex2 = vertices[triangle.indices[2]].position;
 			if (!OverlapsAABB(capsuleBoundsMin, capsuleBoundsMax, triangle.boundsMin - localRadiusVector, triangle.boundsMax + localRadiusVector))
 			{
-				continue;
+				return true;
 			}
 
 			Vector3 segmentPoint;
@@ -622,7 +587,7 @@ bool MeshCollider::IntersectsCapsule(
 				localBottom, localTop, vertex0, vertex1, vertex2, &segmentPoint, &trianglePoint);
 			if (distance > localRadius * localRadius || distance >= nearestDistance)
 			{
-				continue;
+				return true;
 			}
 
 			nearestDistance = distance;
@@ -630,8 +595,8 @@ bool MeshCollider::IntersectsCapsule(
 			nearestTrianglePoint = trianglePoint;
 			nearestTriangleNormal = (vertex1 - vertex0).Cross(vertex2 - vertex0);
 			foundHit = true;
-		}
-	}
+			return true;
+		});
 
 	if (!foundHit)
 	{

@@ -5,6 +5,38 @@
 
 namespace CollisionMath
 {
+    bool TryTransformRayToLocal(
+        const Physics::Ray& ray,
+        const DirectX::SimpleMath::Matrix& world,
+        DirectX::SimpleMath::Vector3& outLocalOrigin,
+        DirectX::SimpleMath::Vector3& outLocalSegment)
+    {
+        using namespace DirectX::SimpleMath;
+
+        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+        {
+            return false;
+        }
+
+        //逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
+        if (std::fabs(world.Determinant()) <= 0.000001f)
+        {
+            return false;
+        }
+
+        Vector3 worldDirection = ray.direction;
+        worldDirection.Normalize();
+
+        // 方向ではなく始点と終点を変換する。線分上の比率tは変換の前後で変わらないため、
+        // 回転・拡縮されたTransformでもローカル空間の交差結果をワールド距離へ戻せる。
+        const Matrix inverseWorld = world.Invert();
+        outLocalOrigin = Vector3::Transform(ray.origin, inverseWorld);
+        const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
+        const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
+        outLocalSegment = localRayEnd - outLocalOrigin;
+        return true;
+    }
+
     /**
      * @brief カプセルとOBBの重なりを解消する押し出し方向と深さを求める
      * @param capsule 押し出し方向を求めるカプセル

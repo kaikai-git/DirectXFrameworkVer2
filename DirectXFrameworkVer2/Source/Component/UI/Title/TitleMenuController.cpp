@@ -9,7 +9,6 @@
 #include "RectTransform.h"
 #include "Image.h"
 
-#include <cmath>
 #include <iostream>
 namespace
 {
@@ -102,14 +101,16 @@ void TitleMenuController::StartRuntime()
 			});
 	}
 
+	mButtonMenu.SetButtons({ mStartButton, mExitButton });
+
 	//タイトル表示時は「初めから」を最初の選択項目にする
-	SelectButton(0);
+	mButtonMenu.Select(0);
 }
 
 void TitleMenuController::UpdateRuntime(float)
 {
 	if (mIsTransitioning) return;
-	UpdateButtonSelection();
+	mButtonMenu.Update();
 }
 
 void TitleMenuController::DrawUI(Renderer* renderer)
@@ -198,54 +199,4 @@ void TitleMenuController::BeginStartTransition()
 
 	// フェード用UIが欠けていても、Start操作から先へ進めなくならないようにする。
 	SceneManager::GetInstance().RequestChangeScene(gameScene);
-}
-
-void TitleMenuController::SelectButton(int buttonIndex)
-{
-	constexpr int ButtonCount = 2;
-	mSelectedButtonIndex = (buttonIndex % ButtonCount + ButtonCount) % ButtonCount;
-
-	if (mStartButton)
-	{
-		mStartButton->SetSelected(mSelectedButtonIndex == 0);
-	}
-
-	if (mExitButton)
-	{
-		mExitButton->SetSelected(mSelectedButtonIndex == 1);
-	}
-}
-
-void TitleMenuController::UpdateButtonSelection()
-{
-	if (!mStartButton || !mExitButton)
-	{
-		return;
-	}
-
-	//マウスで選択された場合は、キーボード操作の選択位置も同期する
-	if (mStartButton->IsSelected())
-	{
-		mSelectedButtonIndex = 0;
-	}
-	else if (mExitButton->IsSelected())
-	{
-		mSelectedButtonIndex = 1;
-	}
-
-	const float verticalInput = InputAction::GetAxis(Action::SelectVertical);
-	const bool wasNeutral = std::fabs(mPreviousVerticalInput) <= 0.5f;
-	const bool movedUp = wasNeutral && verticalInput < -0.5f;
-	const bool movedDown = wasNeutral && verticalInput > 0.5f;
-
-	if (movedUp)
-	{
-		SelectButton(mSelectedButtonIndex - 1);
-	}
-	else if (movedDown)
-	{
-		SelectButton(mSelectedButtonIndex + 1);
-	}
-
-	mPreviousVerticalInput = verticalInput;
 }

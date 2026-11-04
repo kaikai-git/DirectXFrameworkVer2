@@ -9,21 +9,13 @@
 #include "SoundDataBase.h"
 #include "SoundManager.h"
 #include "Transform.h"
+#include "TestSupport.h"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <cstring>
 #include <limits>
-
-/** @brief 期待する状態が得られなかった時点でテストを中断する */
-static void Require(bool value, const char* message)
-{
-	if (!value)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief モデルを読み込まないテストシーンへ実際のSEだけを用意し、ループ再生を検証可能にする

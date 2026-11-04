@@ -33,10 +33,7 @@ void StateSearch::EnterState()
 
 void StateSearch::UpdateState(float deltaTime)
 {
-	if (!mContext ||
-		!mContext->enemyAIBlackBoard ||
-		!mContext->enemyMover ||
-		!mContext->stateMachine)
+	if (!mContext || !mContext->CanUpdateMovingState())
 	{
 		return;
 	}
@@ -59,7 +56,7 @@ void StateSearch::UpdateState(float deltaTime)
     }
 
 	// 経路探索失敗
-	if (!mContext->enemyMover->HasPath() && !mContext->enemyMover->HasArrived())
+	if (mContext->enemyMover->HasLostPath())
 	{
 		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 

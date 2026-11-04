@@ -104,4 +104,18 @@ namespace CollisionMath
         const Physics::Ray& ray,
         const Physics::Capsule& capsule,
         float& outDistance);
+
+    /**
+     * @brief ワールド空間のレイ区間をTransformのローカル空間の線分へ変換する
+     * @param ray 変換するレイ。距離が0以下や方向が無いレイは変換しない
+     * @param world ローカル空間からワールド空間への変換行列
+     * @param outLocalOrigin ローカル空間でのレイの始点
+     * @param outLocalSegment ローカル空間でのレイの始点から終点までのベクトル
+     * @return 変換できた場合はtrue
+     */
+    bool TryTransformRayToLocal(
+        const Physics::Ray& ray,
+        const DirectX::SimpleMath::Matrix& world,
+        DirectX::SimpleMath::Vector3& outLocalOrigin,
+        DirectX::SimpleMath::Vector3& outLocalSegment);
 }

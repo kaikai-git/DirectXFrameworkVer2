@@ -56,6 +56,12 @@ public:
 
     std::vector<std::unique_ptr<Component>> mComponents;
 
+    /**
+     * @brief 開始処理中のComponent追加で走査中のvectorを無効化しないよう、現在の一覧を固定する
+     * @return この時点で所持しているComponentの一覧
+     */
+    std::vector<Component*> SnapshotComponents() const;
+
      /**
       * @brief Componentを更新順に追加し、開始済みのモードでは対応する開始処理を呼ぶ
       * @tparam T 追加するComponentの型

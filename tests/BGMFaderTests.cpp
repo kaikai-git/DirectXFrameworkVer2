@@ -1,23 +1,11 @@
 ﻿#include "../DirectXFrameworkVer2/Source/System/Sound/BGMFader.h"
+#include "TestSupport.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
 
 namespace
 {
-	/**
-	 * @brief 条件が崩れた場合にテストを失敗として報告する
-	 * @param condition 検証する条件
-	 * @param message 失敗時の説明
-	 */
-	void Require(bool condition, const char* message)
-	{
-		if (!condition)
-		{
-			throw std::runtime_error(message);
-		}
-	}
-
 	/**
 	 * @brief 音量計算の丸め誤差を許容して期待値と比較する
 	 * @param actual 実際の音量

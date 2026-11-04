@@ -32,10 +32,7 @@ void StateInvestigate::EnterState()
 
 void StateInvestigate::UpdateState(float deltaTime)
 {
-    if (!mContext ||
-        !mContext->enemyAIBlackBoard ||
-        !mContext->enemyMover ||
-        !mContext->stateMachine)
+    if (!mContext || !mContext->CanUpdateMovingState())
     {
         return;
     }
@@ -62,7 +59,7 @@ void StateInvestigate::UpdateState(float deltaTime)
     }
 
 	//経路が見つからず、目的地にも到着していない場合は調査を中断する
-	if (!mContext->enemyMover->HasPath() &&!mContext->enemyMover->HasArrived())
+	if (mContext->enemyMover->HasLostPath())
 	{
 		mContext->stateMachine->ChangeState(EnemyStateType::Idle);
 		return;

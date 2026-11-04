@@ -15,10 +15,7 @@ void StatePatrol::EnterState()
 {
 	mArriveWaitTimer = mArriveWaitTime;
 
-	if (!mContext ||
-		!mContext->enemyAIBlackBoard ||
-		!mContext->enemyMover ||
-		!mContext->stateMachine)
+	if (!mContext || !mContext->CanUpdateMovingState())
 	{
 		return;
 	}
@@ -33,10 +30,7 @@ void StatePatrol::EnterState()
 void StatePatrol::UpdateState(float deltaTime)
 {
 
-	if (!mContext ||
-		!mContext->enemyAIBlackBoard ||
-		!mContext->enemyMover ||
-		!mContext->stateMachine)
+	if (!mContext || !mContext->CanUpdateMovingState())
 	{
 		return;
 	}
@@ -68,7 +62,7 @@ void StatePatrol::UpdateState(float deltaTime)
 
 
 	//経路が失われた場合は別の巡回地点を探す
-	if (!mContext->enemyMover->HasPath() && !mContext->enemyMover->HasArrived())
+	if (mContext->enemyMover->HasLostPath())
 	{
 		if (!TrySetNewPatrolPoint())
 		{

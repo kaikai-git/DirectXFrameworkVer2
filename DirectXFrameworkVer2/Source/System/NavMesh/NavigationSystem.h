@@ -6,6 +6,7 @@
 #include <string>
 class dtNavMesh;
 class dtNavMeshQuery;
+class dtQueryFilter;
 /**
  * @brief NavMeshの生成と経路探索を行う
  */
@@ -20,6 +21,12 @@ private:
 
 
 	NavigationSystem() = default;
+
+	/**
+	 * @brief 歩いて通行できるポリゴンだけを検索対象にするフィルターを作成する
+	 * @return 経路探索と位置検索で共通して使うフィルター
+	 */
+	static dtQueryFilter CreateWalkableFilter();
 
 	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
 	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ

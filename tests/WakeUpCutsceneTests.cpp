@@ -14,6 +14,7 @@
 #include "Transform.h"
 #include "UI/Image.h"
 #include "UI/ItemPickupMarker.h"
+#include "EngineTestSupport.h"
 #include <cmath>
 #include <cstdint>
 #include <d3d11.h>
@@ -32,15 +33,6 @@ namespace
 	constexpr float FloorHeight = -5.0f;		//カプセル中心2.5・高さ15の下端
 	constexpr float StandingHeight = 12.0f;
 	constexpr float FrameTime = 1.0f / 60.0f;
-
-	/** @brief 条件不成立時にテストを中断し、失敗した操作を報告する */
-	void Require(bool condition, const char* message)
-	{
-		if (!condition)
-		{
-			throw std::runtime_error(message);
-		}
-	}
 
 	bool Near(float a, float b, float tolerance = 0.0001f)
 	{
@@ -241,15 +233,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		TestVisionBlurRendering();
-		// 本番シーンの敵や演出を起動しないよう、シーンJSONの無い場所で空のシーンを開く。
-		const auto fixture = projectDir.parent_path() / "x64/WakeUpCutsceneTests/fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::DebugScene);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Fixture scene missing");
+		Scene* scene = OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/WakeUpCutsceneTests/fixture", SceneName::DebugScene);
 
 		Require(ComponentFactory::CreateComponent("WakeUpCutscene", GameObject::Instantiate("FactoryCheck")) != nullptr,
 			"WakeUpCutscene must be registered in the factory");

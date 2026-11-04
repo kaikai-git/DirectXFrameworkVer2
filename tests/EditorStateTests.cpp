@@ -8,6 +8,7 @@
 #include "SoundDataBase.h"
 #include "Asset/AssetRegistry.h"
 #include "Component/Environment/RoofVisibilityController.h"
+#include "TestSupport.h"
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -30,11 +31,6 @@ public:
     nlohmann::json SaveComponent() override { return { { "Value", mValue } }; }
     void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
 };
-
-static void Require(bool condition, const char* message)
-{
-    if (!condition) throw std::runtime_error(message);
-}
 
 /**
  * @brief 実際のSceneManagerとComponentを使い、停止・再開・復元のライフサイクルを検証する

@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
+#include "VerticalButtonMenu.h"
 
 class Button;
 class FadeBehaviour;
@@ -27,12 +28,9 @@ private:
 	Image* mSelectionArrowImage = nullptr;
 
 	FadeBehaviour* mTitleFade = nullptr;			//シーン遷移前のフェード
-	int mSelectedButtonIndex = 0;			//現在選択しているボタン番号
-	float mPreviousVerticalInput = 0.0f;	//上下入力を1回ずつ処理するための前フレーム値
+	VerticalButtonMenu mButtonMenu;			//「初めから」「ゲームを終了」の選択状態
 	bool mIsTransitioning = false;			//連続入力による二重遷移を防ぐ
 
-	void SelectButton(int buttonIndex);
-	void UpdateButtonSelection();
 	/**
 	 * @brief Startボタンの連続入力を止め、フェード完了後のシーン遷移を開始する
 	 */

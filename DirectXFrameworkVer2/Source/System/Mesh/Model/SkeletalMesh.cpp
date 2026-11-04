@@ -395,6 +395,42 @@ SkeletalMesh::AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileN
 	return clip;
 }
 
+namespace
+{
+	/**
+	 * @brief 指定時刻を挟む2つのキーを探し、補間した値を返す
+	 * @param keys 補間対象のキー配列。時刻の昇順に並んでいること
+	 * @param time 評価時刻（tick）
+	 * @param fallback キーがない場合の既定値
+	 * @param interpolate 前後のキーの値と補間係数から結果を求める関数
+	 * @return 補間済みの値。キーの範囲外では端のキーの値
+	 */
+	template <typename KeyType, typename ValueType, typename Interpolate>
+	ValueType SampleKeys(
+		const std::vector<KeyType>& keys,
+		double time,
+		const ValueType& fallback,
+		Interpolate interpolate)
+	{
+		if (keys.empty()) return fallback;
+		if (keys.size() == 1 || time <= keys.front().time) return keys.front().value;
+
+		for (size_t i = 0; i + 1 < keys.size(); ++i)
+		{
+			if (time < keys[i + 1].time)
+			{
+				// 同じ時刻のキーが並ぶとspanが0になるため、ゼロ除算せず前のキーの値を使う。
+				const double span = keys[i + 1].time - keys[i].time;
+				const float factor = span > 0.0
+					? static_cast<float>((time - keys[i].time) / span)
+					: 0.0f;
+				return interpolate(keys[i].value, keys[i + 1].value, factor);
+			}
+		}
+		return keys.back().value;
+	}
+}
+
 /**
  * @brief 指定時刻に対応するベクトルキーを線形補間する
  * @param keys 補間対象のキー配列
@@ -408,21 +444,10 @@ Vector3 SkeletalMesh::SampleVector(
 	const Vector3& fallback
 )
 {
-	if (keys.empty()) return fallback;
-	if (keys.size() == 1 || time <= keys.front().time) return keys.front().value;
-
-	for (size_t i = 0; i + 1 < keys.size(); ++i)
-	{
-		if (time < keys[i + 1].time)
+	return SampleKeys(keys, time, fallback, [](const Vector3& from, const Vector3& to, float factor)
 		{
-			const double span = keys[i + 1].time - keys[i].time;
-			const float factor = span > 0.0
-				? static_cast<float>((time - keys[i].time) / span)
-				: 0.0f;
-			return Vector3::Lerp(keys[i].value, keys[i + 1].value, factor);
-		}
-	}
-	return keys.back().value;
+			return Vector3::Lerp(from, to, factor);
+		});
 }
 
 /**
@@ -438,23 +463,12 @@ Quaternion SkeletalMesh::SampleQuaternion(
 	const Quaternion& fallback
 )
 {
-	if (keys.empty()) return fallback;
-	if (keys.size() == 1 || time <= keys.front().time) return keys.front().value;
-
-	for (size_t i = 0; i + 1 < keys.size(); ++i)
-	{
-		if (time < keys[i + 1].time)
+	return SampleKeys(keys, time, fallback, [](const Quaternion& from, const Quaternion& to, float factor)
 		{
-			const double span = keys[i + 1].time - keys[i].time;
-			const float factor = span > 0.0
-				? static_cast<float>((time - keys[i].time) / span)
-				: 0.0f;
-			Quaternion result = Quaternion::Slerp(keys[i].value, keys[i + 1].value, factor);
+			Quaternion result = Quaternion::Slerp(from, to, factor);
 			result.Normalize();
 			return result;
-		}
-	}
-	return keys.back().value;
+		});
 }
 
 /**

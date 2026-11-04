@@ -94,6 +94,7 @@ private:
 
 
 	HRESULT CreateOffscreenResources(uint32_t width, uint32_t height);
+	void ReleaseSizeDependentResources(); // ウィンドウサイズに合わせて作るリソースを解放
 	static HRESULT InitTextRendering(); // 共通のDirect2D・DirectWrite基盤を初期化
 
 public:
@@ -208,6 +209,13 @@ public:
 	static bool CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 
 	static bool CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
+
+	/**
+	 * @brief 画面端で反対側の色を読まないよう、端の色を延ばす線形補間サンプラーを作成する
+	 * @param samplerState 作成したサンプラーの出力先
+	 * @return 作成結果
+	 */
+	static HRESULT CreateLinearClampSampler(ID3D11SamplerState** samplerState);
 
 	//=============================================================================
 	// ブレンド ステート設定

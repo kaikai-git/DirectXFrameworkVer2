@@ -15,21 +15,13 @@
 #include "Transform.h"
 #include "UI/RectTransform.h"
 #include "UIText.h"
+#include "EngineTestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
-
-/** @brief 条件不成立時にテストを中断し、失敗した操作を報告する */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 実際の調査レイとシーン設定を使い、UIの親子構成、取得距離、遮蔽と取得案内の表示条件を検証する
@@ -45,14 +37,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// 本番シーンの敵や演出を起動せず、UIだけを同じJSONから読み込む。
-		const auto fixture = projectDir.parent_path() / "x64/ItemPickupPromptTests/fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(SceneName::Title);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Fixture scene missing");
+		Scene* scene = OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/ItemPickupPromptTests/fixture", SceneName::Title);
 		GameObject* player = GameObject::Instantiate("Player");
 		player->LoadGameObject({{"Name", "Player"}, {"Tag", 1}, {"Uuid", "c616a1c5-ef96c094-79026e06-6422b563"}});
 		auto* detector = player->AddComponent<PlayerDetector>();

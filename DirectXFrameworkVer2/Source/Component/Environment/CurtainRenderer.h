@@ -56,7 +56,7 @@ private:
 	void WriteVertices();
 
 	std::string mModelKey = "GEO_Curtain_001";	// 布として動かすモデルのキー
-	std::string mLoadedModelKey;				// 読み込み済みのキー。変更されたら作り直す
+	std::string mLoadedModelKey;				
 	bool mHasTriedLoad = false;					// 読み込みを試したか。失敗時に毎フレーム再試行しない
 
 	// 布と風の調整値。BuildSettingsで補正して計算へ渡す。単位はモデルのローカル空間
@@ -78,16 +78,16 @@ private:
 	float mPhase = 0.0f;			// 並べたカーテンが同じ動きにならないよう、UUIDから作る位相
 	bool mIsPreviewing = false;		// Editのプレビュー中か。停止時にモデルの形へ戻すために使う
 
-	ClothSimulation mSimulation;			// 布の計算。座標はモデルのローカル空間
-	std::shared_ptr<StaticMesh> mMesh;		// 読み込んだモデル。他と共有するので書き換えない
-	std::vector<Vertex3D> mBaseVertices;	// モデルのままの頂点。UVと、ひだの陰影を持つ法線の元になる
-	std::vector<int> mVertexToParticle;		// 各頂点に対応する粒子番号。空なら布を動かさない
-	std::vector<Vertex3D> mDrawVertices;	// 前半が表、後半が裏の描画用頂点
-	unsigned int mDrawIndexCount = 0;		// 表裏を合わせたインデックス数
+	ClothSimulation mSimulation;			
+	std::shared_ptr<StaticMesh> mMesh;		
+	std::vector<Vertex3D> mBaseVertices;	
+	std::vector<int> mVertexToParticle;		
+	std::vector<Vertex3D> mDrawVertices;
+	unsigned int mDrawIndexCount = 0;		
 
-	VertexBuffer<Vertex3D> mVertexBuffer;	// 毎フレーム更新する動的頂点バッファ。影と共有
-	IndexBuffer mIndexBuffer;				// 表と裏のインデックス。作成時のみ書き込む
-	std::vector<std::unique_ptr<Material>> mMaterials;	// Subset::materialIdxで引くマテリアル
-	std::vector<Subset> mSubsets;			// 表裏をまとめた描画範囲。インデックスは全頂点の通し番号
-	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	// マテリアル番号ごとのテクスチャ
+	VertexBuffer<Vertex3D> mVertexBuffer;	
+	IndexBuffer mIndexBuffer;				
+	std::vector<std::unique_ptr<Material>> mMaterials;	
+	std::vector<Subset> mSubsets;			
+	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;	
 };

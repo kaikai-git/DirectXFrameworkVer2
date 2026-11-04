@@ -3,22 +3,13 @@
 #include "Transform.h"
 #include "Light/LightManager.h"
 #include "Collider/BoxCollider.h"
+#include "TestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <vector>
-
-/**
- * @brief 期待に反する場合にテストを失敗させる
- * @param condition 検証条件
- * @param message 失敗内容
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition) throw std::runtime_error(message);
-}
 
 /**
  * @brief GPUを作らず、登録順・種類別上限・状態更新・六面の投影・照度の独立性を検証する

@@ -258,33 +258,22 @@ void Debugger::ShowPerformanceWindow()
         ? static_cast<int>(mPerformanceHistoryOffset)
         : 0;
 
-    ImGui::PlotLines(
-        "Frame ms",
-        mFrameTimeHistory.data(),
-        static_cast<int>(mPerformanceHistoryCount),
-        graphOffset,
-        nullptr,
-        0.0f,
-        graphMax,
-        ImVec2(0.0f, 70.0f));
-    ImGui::PlotLines(
-        "Update ms",
-        mUpdateTimeHistory.data(),
-        static_cast<int>(mPerformanceHistoryCount),
-        graphOffset,
-        nullptr,
-        0.0f,
-        graphMax,
-        ImVec2(0.0f, 70.0f));
-    ImGui::PlotLines(
-        "Draw ms",
-        mDrawTimeHistory.data(),
-        static_cast<int>(mPerformanceHistoryCount),
-        graphOffset,
-        nullptr,
-        0.0f,
-        graphMax,
-        ImVec2(0.0f, 70.0f));
+    // 3つの履歴を同じ縦軸で描き、処理時間の内訳を見比べられるようにする。
+    const auto plotHistory = [&](const char* label, const float* history)
+    {
+        ImGui::PlotLines(
+            label,
+            history,
+            static_cast<int>(mPerformanceHistoryCount),
+            graphOffset,
+            nullptr,
+            0.0f,
+            graphMax,
+            ImVec2(0.0f, 70.0f));
+    };
+    plotHistory("Frame ms", mFrameTimeHistory.data());
+    plotHistory("Update ms", mUpdateTimeHistory.data());
+    plotHistory("Draw ms", mDrawTimeHistory.data());
 
     ImGui::End();
 }

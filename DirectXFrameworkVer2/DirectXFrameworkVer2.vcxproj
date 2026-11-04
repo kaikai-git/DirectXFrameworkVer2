@@ -167,6 +167,7 @@
     <ClCompile Include="Source\Component\Item\HealingItem.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
+    <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="Source\Component\UI\Title\TitleMenuController.cpp" />
     <ClCompile Include="Source\Component\UI\InteractionCursor.cpp" />
@@ -342,6 +343,7 @@
     <ClInclude Include="Source\Component\Item\HealingItem.h" />
     <ClInclude Include="Source\Component\Player\PlayerInventory.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
+    <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h" />
     <ClInclude Include="Source\Component\UI\InteractionCursor.h" />
@@ -485,6 +487,7 @@
     <ClInclude Include="Source\Scene\AlphaScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
+    <ClInclude Include="Source\Component\Common\ParentSelectCombo.h" />
     <ClInclude Include="Source\Component\UI\RectTransform.h" />
     <ClInclude Include="Source\System\Mesh\Model\Utility.h" />
     <ClInclude Include="Source\System\Mesh\VertexBuffer.h" />
@@ -500,6 +503,7 @@
     <ClInclude Include="Source\System\Render\PostProcess\VHS.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ScreenEffectState.h" />
     <ClInclude Include="Source\System\Render\PostProcess\Vignette.h" />
+    <ClInclude Include="Source\System\Render\PostProcess\PostProcessSettingsJson.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">
@@ -617,6 +621,13 @@
     <None Include="Json\DebugScene.json" />
     <None Include="Json\AlphaScene.json" />
     <None Include="Json\Prefabs\houseRoot.prefab.json" />
+    <FxCompile Include="Shader\CommonTransform.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </FxCompile>
     <FxCompile Include="Shader\CommonModel.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>

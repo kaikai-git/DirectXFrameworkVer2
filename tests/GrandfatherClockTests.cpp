@@ -11,22 +11,10 @@
 #include "ISoundObserver.h"
 #include "Transform.h"
 #include "Prefab/PrefabUtility.h"
+#include "TestSupport.h"
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
-
-/**
- * @brief 古時計の状態が期待どおりでない場合にテストを失敗させる
- * @param condition 成功条件
- * @param message 失敗時に表示する内容
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 実際の音声再生を起動せず、時計が通知した音イベントを数える

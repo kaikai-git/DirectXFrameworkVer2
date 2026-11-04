@@ -273,97 +273,76 @@ void InputAction::Bind(Action action, const Binding& binding)
 	sBindings[action].push_back(binding);
 }
 
-bool InputAction::Pressed(Action action)
+const std::vector<InputAction::Binding>* InputAction::FindEnabledBindings(Action action)
 {
-	if (!sIsEnabled)return false;
+	if (!sIsEnabled)return nullptr;
 	auto it = sBindings.find(action);
-	if (it == sBindings.end())return false;
+	if (it == sBindings.end())return nullptr;
 
-	for (const Binding& b : it->second)
+	return &it->second;
+}
+
+IInputDevice* InputAction::ResolveBindingDevice(const Binding& binding, ActionType actionType)
+{
+	IInputDevice* device = sInputSystem->GetDevice(binding.deviceType);
+
+	if (!device) return nullptr;
+	// UI操作中にゲーム操作が反応しないよう、現在のアクションマップ以外のバインドは読まない。
+	if (binding.actionMap != sCurrentActionMap)return nullptr;
+	// 操作していないデバイスの入力で、表示中の操作ガイドと異なる反応をしないようにする。
+	if (binding.deviceType != sInputSystem->GetActiveDevice()) return nullptr;
+	if (binding.actionType != actionType) return nullptr;
+
+	return device;
+}
+
+template <typename ButtonQuery>
+bool InputAction::IsAnyButtonActive(Action action, ButtonQuery isButtonActive)
+{
+	const std::vector<Binding>* bindings = FindEnabledBindings(action);
+	if (!bindings)return false;
+
+	for (const Binding& b : *bindings)
 	{
-		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
-
+		IInputDevice* device = ResolveBindingDevice(b, ActionType::Button);
 		if (!device) continue;
-		if (b.actionMap != sCurrentActionMap)continue;
-		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
-		if (b.actionType != ActionType::Button) continue;
 
 		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
-		if (device->IsPressed(button->key))
+		if (isButtonActive(*device, button->key))
 		{
 			return true;
 		}
 	}
 
 	return false;
+}
+
+bool InputAction::Pressed(Action action)
+{
+	return IsAnyButtonActive(action, [](const IInputDevice& device, const BindingType& key) { return device.IsPressed(key); });
 }
 
 bool InputAction::Triggered(Action action)
 {
-	if (!sIsEnabled)return false;
-	auto it = sBindings.find(action);
-	if (it == sBindings.end())return false;
-
-	for (const Binding& b : it->second)
-	{
-		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
-
-		if (!device) continue;
-		if (b.actionMap != sCurrentActionMap)continue;
-		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
-		if (b.actionType != ActionType::Button) continue;
-
-		if(auto button = std::get_if<ButtonBinding>(&b.bindingValue))
-		if (device->IsTriggered(button->key))
-		{
-			return true;
-		}
-	}
-
-	return false;
+	return IsAnyButtonActive(action, [](const IInputDevice& device, const BindingType& key) { return device.IsTriggered(key); });
 }
 
 bool InputAction::Released(Action action)
 {
-	if (!sIsEnabled)return false;
-	auto it = sBindings.find(action);
-	if (it == sBindings.end())return false;
-
-	for (const Binding& b : it->second)
-	{
-		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
-
-		if (!device) continue;
-		if (b.actionMap != sCurrentActionMap)continue;
-		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
-		if (b.actionType != ActionType::Button) continue;
-
-		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
-		if (device->IsReleased(button->key))
-		{
-			return true;
-		}
-	}
-
-	return false;
+	return IsAnyButtonActive(action, [](const IInputDevice& device, const BindingType& key) { return device.IsReleased(key); });
 }
 
 float InputAction::GetAxis(Action action)
 {
-	if (!sIsEnabled)return 0.0f;
-	auto it = sBindings.find(action);
-	if (it == sBindings.end())return 0.0f;
+	const std::vector<Binding>* bindings = FindEnabledBindings(action);
+	if (!bindings)return 0.0f;
 
 	float axisValue = 0.0f;
 
-	for (const Binding& b : it->second)
+	for (const Binding& b : *bindings)
 	{
-		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
-
+		IInputDevice* device = ResolveBindingDevice(b, ActionType::Axis);
 		if (!device) continue;
-		if (b.actionMap != sCurrentActionMap)continue;
-		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
-		if (b.actionType != ActionType::Axis) continue;
 
 		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
@@ -384,18 +363,13 @@ float InputAction::GetAxis(Action action)
 DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 {
 	DirectX::XMFLOAT2 out = DirectX::XMFLOAT2(0, 0);
-	if (!sIsEnabled)return out;
-	auto it = sBindings.find(action);
-	if (it == sBindings.end())return out;
+	const std::vector<Binding>* bindings = FindEnabledBindings(action);
+	if (!bindings)return out;
 
-	for (const Binding& b : it->second)
+	for (const Binding& b : *bindings)
 	{
-		IInputDevice* device = sInputSystem->GetDevice(b.deviceType);
-
+		IInputDevice* device = ResolveBindingDevice(b, ActionType::Vector2);
 		if (!device) continue;
-		if (b.actionMap != sCurrentActionMap)continue;
-		if (b.deviceType != sInputSystem->GetActiveDevice()) continue;
-		if (b.actionType != ActionType::Vector2) continue;
 
 		if (auto button = std::get_if<Vector2Binding>(&b.bindingValue))
 		{

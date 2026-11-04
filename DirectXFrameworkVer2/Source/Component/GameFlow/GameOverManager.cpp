@@ -9,11 +9,69 @@
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
 #include <algorithm>
-#include <cmath>
 
 namespace
 {
-	constexpr int ButtonCount = 2;
+	/**
+	 * @brief ボタンの見た目を構成するImageとUITextの表示をまとめて切り替える
+	 * @param buttonObject ボタンを持つGameObject
+	 * @param enabled 表示する場合はtrue
+	 */
+	void SetButtonGraphicsEnabled(GameObject* buttonObject, bool enabled)
+	{
+		if (!buttonObject)
+		{
+			return;
+		}
+		if (Image* image = buttonObject->GetComponent<Image>())
+		{
+			image->SetEnabled(enabled);
+		}
+		if (UIText* text = buttonObject->GetComponent<UIText>())
+		{
+			text->SetEnabled(enabled);
+		}
+	}
+
+	/**
+	 * @brief 死亡前にメニューが見えたり押されたりしないよう、ボタンを隠して操作を止める
+	 * @param buttonObject ボタンを持つGameObject
+	 * @return GameObjectが持つButton。無い場合はnullptr
+	 */
+	Button* ResolveHiddenButton(GameObject* buttonObject)
+	{
+		if (!buttonObject)
+		{
+			return nullptr;
+		}
+
+		SetButtonGraphicsEnabled(buttonObject, false);
+
+		Button* button = buttonObject->GetComponent<Button>();
+		if (button)
+		{
+			button->SetInteractable(false);
+		}
+		return button;
+	}
+
+	/**
+	 * @brief フェード中に再度押されないよう、ボタンの操作と表示を完全に止める
+	 * @param button 無効化するButton
+	 * @param buttonObject ボタンを持つGameObject
+	 */
+	void DisableButton(Button* button, GameObject* buttonObject)
+	{
+		if (!button)
+		{
+			return;
+		}
+
+		button->SetInteractable(false);
+		button->SetSelected(false);
+		button->SetEnabled(false);
+		SetButtonGraphicsEnabled(buttonObject, false);
+	}
 }
 /**
  * @brief GameOver画面の参照と調整値をPropertyへ登録する
@@ -49,41 +107,12 @@ void GameOverManager::StartRuntime()
 	}
 
 	mRetryButtonGameObject = mRetryButtonObject.Get();
-	if (mRetryButtonGameObject)
-	{
-		mRetryButton = mRetryButtonGameObject->GetComponent<Button>();
-		if (Image* image = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<Image>() : nullptr)
-		{
-			image->SetEnabled(false);
-		}
-		if (UIText* text = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<UIText>() : nullptr)
-		{
-			text->SetEnabled(false);
-		}
-		if (mRetryButton)
-		{
-			mRetryButton->SetInteractable(false);
-		}
-	}
+	mRetryButton = ResolveHiddenButton(mRetryButtonGameObject);
 
 	mTitleButtonGameObject = mTitleButtonObject.Get();
-	if (mTitleButtonGameObject)
-	{
-		if (Image* image = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<Image>() : nullptr)
-		{
-			image->SetEnabled(false);
-		}
-		if (UIText* text = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<UIText>() : nullptr)
-		{
-			text->SetEnabled(false);
-		}
+	mTitleButton = ResolveHiddenButton(mTitleButtonGameObject);
 
-		mTitleButton = mTitleButtonGameObject->GetComponent<Button>();
-		if (mTitleButton)
-		{
-			mTitleButton->SetInteractable(false);
-		}
-	}
+	mButtonMenu.SetButtons({ mRetryButton, mTitleButton });
 
 	GameObject* playerObject = mPlayerObject.Get();
 	mPlayerHealth = playerObject ? playerObject->GetComponent<PlayerHealth>() : nullptr;
@@ -134,7 +163,7 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 	if (mPhase == Phase::MenuVisible)
 	{
-		UpdateButtonSelection();
+		mButtonMenu.Update();
 		return;
 	}
 
@@ -168,84 +197,17 @@ void GameOverManager::ShowMenu()
 
 	if (mRetryButton)
 	{
-		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnabled(true);
-		}
-		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnabled(true);
-		}
+		SetButtonGraphicsEnabled(mRetryButtonGameObject, true);
 		mRetryButton->SetInteractable(true);
 	}
 
 	if (mTitleButton)
 	{
-		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnabled(true);
-		}
-		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnabled(true);
-		}
+		SetButtonGraphicsEnabled(mTitleButtonGameObject, true);
 		mTitleButton->SetInteractable(true);
 	}
 
-	SelectButton(0);
-}
-
-/**
- * @brief キーボード・ゲームパッドの選択位置を更新してButtonへ反映する
- * @param buttonIndex 選択するボタン番号
- */
-void GameOverManager::SelectButton(int buttonIndex)
-{
-	mSelectedButtonIndex = (buttonIndex % ButtonCount + ButtonCount) % ButtonCount;
-
-	if (mRetryButton)
-	{
-		mRetryButton->SetSelected(mSelectedButtonIndex == 0);
-	}
-	if (mTitleButton)
-	{
-		mTitleButton->SetSelected(mSelectedButtonIndex == 1);
-	}
-}
-
-/**
- * @brief 上下入力を一回ずつ選択へ反映し、マウス選択時は内部位置を同期する
- */
-void GameOverManager::UpdateButtonSelection()
-{
-	if (!mRetryButton || !mTitleButton)
-	{
-		return;
-	}
-
-	if (mRetryButton->IsSelected())
-	{
-		mSelectedButtonIndex = 0;
-	}
-	else if (mTitleButton->IsSelected())
-	{
-		mSelectedButtonIndex = 1;
-	}
-
-	const float verticalInput = InputAction::GetAxis(Action::SelectVertical);
-	const bool wasNeutral = std::fabs(mPreviousVerticalInput) <= 0.5f;
-	const bool movedUp = wasNeutral && verticalInput < -0.5f;
-	const bool movedDown = wasNeutral && verticalInput > 0.5f;
-	if (movedUp)
-	{
-		SelectButton(mSelectedButtonIndex - 1);
-	}
-	else if (movedDown)
-	{
-		SelectButton(mSelectedButtonIndex + 1);
-	}
-
-	mPreviousVerticalInput = verticalInput;
+	mButtonMenu.Select(0);
 }
 
 /**
@@ -264,35 +226,8 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	mElapsedTime = 0.0f;
 	mFadeStartAlpha = mCurrentOverlayAlpha;
 
-	if (mRetryButton)
-	{
-		mRetryButton->SetInteractable(false);
-		mRetryButton->SetSelected(false);
-		mRetryButton->SetEnabled(false);
-		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnabled(false);
-		}
-		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnabled(false);
-		}
-	}
-
-	if (mTitleButton)
-	{
-		mTitleButton->SetInteractable(false);
-		mTitleButton->SetSelected(false);
-		mTitleButton->SetEnabled(false);
-		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnabled(false);
-		}
-		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnabled(false);
-		}
-	}
+	DisableButton(mRetryButton, mRetryButtonGameObject);
+	DisableButton(mTitleButton, mTitleButtonGameObject);
 
 	if (UIText* titleText = mGameOverTitle ? mGameOverTitle->GetComponent<UIText>() : nullptr)
 	{

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$VsInstall = 'C:\Program Files\Microsoft Visual Studio\2022\Community'
 )
 $ErrorActionPreference = 'Stop'
