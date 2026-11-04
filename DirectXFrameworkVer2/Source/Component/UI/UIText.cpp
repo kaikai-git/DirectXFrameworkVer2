@@ -65,6 +65,7 @@ UIText::UIText(GameObject* owner, const int& updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
+	RegisterBoolProperty("Centered", "Centered", mSettings.isCentered);
 
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
@@ -190,9 +191,10 @@ void UIText::SetFontFamily(const std::string fontFamily)
 void UIText::DebugComponent()
 {
 	const float previousFontSize = mSettings.fontSize;
+	const bool previousCentered = mSettings.isCentered;
 	Component::DebugComponent();
-	// フォントサイズ変更時だけテキストテクスチャを再生成する。
-	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
+	// 文字の見た目に関わる設定の変更時だけテキストテクスチャを再生成する。
+	if (previousFontSize != mSettings.fontSize || previousCentered != mSettings.isCentered) mTextDirty = true;
 
 	std::array<char, 2048> textBuffer{};
 	strncpy_s(textBuffer.data(), textBuffer.size(), mText.c_str(), _TRUNCATE);
@@ -226,8 +228,9 @@ void UIText::LoadComponent(const nlohmann::json& compJson)
 		SetFontFamily(compJson["FontFamily"].get<std::string>());
 	}
 	const float previousFontSize = mSettings.fontSize;
+	const bool previousCentered = mSettings.isCentered;
 	Component::LoadComponent(compJson);
-	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
+	if (previousFontSize != mSettings.fontSize || previousCentered != mSettings.isCentered) mTextDirty = true;
 }
 
 nlohmann::json UIText::SaveComponent()

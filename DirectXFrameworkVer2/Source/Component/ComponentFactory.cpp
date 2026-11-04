@@ -27,6 +27,7 @@
 #include "Environment/WindowGlassRenderer.h"
 #include "Environment/CurtainRenderer.h"
 #include "Component/Environment/DoorBehaviour.h"
+#include "Component/Environment/DoorBarricade.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
 #include "Enemy/EnemyAttack.h"
@@ -40,6 +41,7 @@
 #include "UI/InteractionCursor.h"
 #include "UI/ItemPickupPrompt.h"
 #include "UI/ItemPickupMarker.h"
+#include "UI/HoldProgressPrompt.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
@@ -100,6 +102,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(WindowGlassRenderer)
     REGISTER_COMPONENT(CurtainRenderer)
     REGISTER_COMPONENT(DoorBehaviour)
+    REGISTER_COMPONENT(DoorBarricade)
     REGISTER_COMPONENT(RectTransform)
     REGISTER_COMPONENT(Image)
     REGISTER_COMPONENT(UIText)
@@ -110,6 +113,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(InteractionCursor)
     REGISTER_COMPONENT(ItemPickupPrompt)
     REGISTER_COMPONENT(ItemPickupMarker)
+    REGISTER_COMPONENT(HoldProgressPrompt)
     REGISTER_COMPONENT(ItemComponent)
     REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)

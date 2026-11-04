@@ -13,6 +13,7 @@ struct TextRenderSettings
     std::wstring fontFamily = L"DotGothic16"; // assets/Fontに同梱するフォントのファミリー名
     float fontSize = 32.0f;             // 96 DPIで描画するため、この段階ではピクセル相当
     D2D1_COLOR_F color{ 1.0f, 1.0f, 1.0f, 1.0f }; // 各成分は0～1、RGBは乗算前の色
+    bool isCentered = false;           // 文字列の配置先をテクスチャの中央にするか。falseは左上揃え
 };
 
 /**
@@ -65,7 +66,7 @@ public:
      * @param width テクスチャの横幅（ピクセル、1以上）
      * @param height テクスチャの高さ（ピクセル、1以上）
      * @param output 成功時に置き換える描画結果。失敗時は以前の結果を保持する。
-     * @param settings フォントと色の設定。左上揃えで折り返し、領域外はクリップする。
+     * @param settings フォントと色の設定。既定は左上揃えで折り返し、領域外はクリップする。
      * @return 成功時はS_OK、未初期化ならE_UNEXPECTED、引数不正ならE_INVALIDARG
      * @note 描画スレッドから、Direct2DのBeginDraw～EndDrawの外で呼ぶ。
      *       毎回新しいテクスチャを作るため、毎フレームの呼び出しは不要。

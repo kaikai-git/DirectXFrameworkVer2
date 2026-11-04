@@ -22,6 +22,13 @@ public:
 	void OnInteracting(GameObject* interactor)override;
 	void OnInteractEnd(GameObject* interactor)override;
 
+	/**
+	 * @brief 板で打ち付けられている間など、プレイヤーがドアを動かせない状態を切り替える
+	 * @param isLocked 動かせないようにする場合true
+	 */
+	void SetLocked(bool isLocked);
+	bool IsLocked() const { return mIsLocked; }
+
 private:
 
 	static constexpr std::array<SELabel, 3> CreakLabels =
@@ -32,6 +39,7 @@ private:
 	};
 	GameObjectReference mHingeObject;
 	bool mIsInteracting = false;
+	bool mIsLocked = false;				//プレイヤーが動かせない状態か。封鎖するComponentが実行時に切り替える
 
 	float mCurrentOpenAngle = 0.0f;
 	float mGrabStartOpenAngle = 0.0f;

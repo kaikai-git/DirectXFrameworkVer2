@@ -8,6 +8,20 @@
 #include "UIText.h"
 
 #include <imgui.h>
+#include <algorithm>
+
+namespace
+{
+	// UIRadialFillPixelShaderのb8と一致させる。
+	struct RadialFillConstants
+	{
+		float fillRatio;
+		float padding[3];
+	};
+	static_assert(sizeof(RadialFillConstants) == 16);
+
+	constexpr UINT RadialFillBufferSlot = 8;
+}
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -63,6 +77,7 @@ void Image::DrawUI(Renderer* renderer)
 {
 	if (!renderer || !mRectTransform) return;
 	if (!mShader.IsValid()) return;
+	if (mRadialFill <= 0.0f) return;
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
@@ -99,7 +114,22 @@ void Image::DrawUI(Renderer* renderer)
 
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
-	mShader.SetGPU();
+	// 全体を描く場合は通常のシェーダーで足りるため、残量表示を使わない画像には資源を作らない。
+	const bool useRadialFill = mRadialFill < 1.0f && EnsureRadialFillResources();
+	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
+	if (useRadialFill)
+	{
+		const RadialFillConstants constants{ mRadialFill, { 0.0f, 0.0f, 0.0f } };
+		deviceContext->UpdateSubresource(mRadialFillBuffer.Get(), 0, nullptr, &constants, 0, 0);
+		// b8は半透明描画などでも使うため、描画後に元の定数バッファへ戻す。
+		deviceContext->PSGetConstantBuffers(RadialFillBufferSlot, 1, previousBuffer.GetAddressOf());
+		deviceContext->PSSetConstantBuffers(RadialFillBufferSlot, 1, mRadialFillBuffer.GetAddressOf());
+		mRadialFillShader.SetGPU();
+	}
+	else
+	{
+		mShader.SetGPU();
+	}
 	mVertexBuffer.SetGPU();
 	mIndexBuffer.SetGPU();
 
@@ -107,6 +137,31 @@ void Image::DrawUI(Renderer* renderer)
 		static_cast<UINT>(mIndices.size()),
 		0,
 		0);
+
+	if (useRadialFill)
+	{
+		deviceContext->PSSetConstantBuffers(RadialFillBufferSlot, 1, previousBuffer.GetAddressOf());
+	}
+}
+
+void Image::SetRadialFill(float ratio)
+{
+	mRadialFill = std::clamp(ratio, 0.0f, 1.0f);
+}
+
+bool Image::EnsureRadialFillResources()
+{
+	if (!mHasTriedRadialFillResources)
+	{
+		// 失敗を毎フレーム再試行してエラーを連続表示しないよう、一度だけ作成する。
+		mHasTriedRadialFillResources = true;
+		if (FAILED(mRadialFillShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIRadialFillPixelShader.hlsl", InputElementType::Sprite)) ||
+			!Renderer::CreateConstantBuffer(sizeof(RadialFillConstants), mRadialFillBuffer.GetAddressOf()))
+		{
+			return false;
+		}
+	}
+	return mRadialFillShader.IsValid() && mRadialFillBuffer;
 }
 
 

@@ -15,6 +15,20 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, const int& updateOrder)
 {
 	RegisterGameObjectProperty("HingeObject", "HingeObject", mHingeObject);
 	RegisterFloatProperty("AngularDamping", "AngularDamping", mAngularDamping);
+	// 施錠状態は封鎖するComponentが実行時に決めるため、確認専用としシーンには保存しない。
+	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+}
+
+void DoorBehaviour::SetLocked(bool isLocked)
+{
+	mIsLocked = isLocked;
+	if (mIsLocked)
+	{
+		// 掴んでいる途中で施錠された場合も、手を離すまで回り続けないよう操作と惰性を打ち切る。
+		mIsInteracting = false;
+		mInteractorTransform = nullptr;
+		mAngularVelocity = 0.0f;
+	}
 }
 
 void DoorBehaviour::UpdateRuntime(float deltaTime)
@@ -115,6 +129,11 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 
 void DoorBehaviour::OnInteractStart(GameObject* interactor)
 {
+	if (mIsLocked)
+	{
+		return;
+	}
+
 	mInteractorTransform = interactor->GetComponent<Transform>();
 
 	Vector3 hingePosition = mHingeObject.Get()->GetComponent<Transform>()->GetWorldPosition();
@@ -138,6 +157,13 @@ void DoorBehaviour::OnInteractStart(GameObject* interactor)
 
 void DoorBehaviour::OnInteracting(GameObject* interactor)
 {
+	// 長押しのまま板が外れた場合など、OnInteractStartを経ずに呼ばれると掴んだ基準が無いため、
+	// 押し直して掴むまでは動かさない。
+	if (mIsLocked || !mIsInteracting)
+	{
+		return;
+	}
+
 	Vector3 hingePosition = mHingeObject.Get()->GetComponent<Transform>()->GetWorldPosition();
 
 	mCurrentOpenAngle = std::clamp(mCurrentOpenAngle, 0.0f, MaxOpenAngle);

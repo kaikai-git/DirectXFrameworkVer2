@@ -159,6 +159,7 @@
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp" />
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp" />
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp" />
+    <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
     <ClCompile Include="Source\Component\Item\LighterItem.cpp" />
@@ -176,6 +177,7 @@
     <ClCompile Include="Source\Component\Common\Collider\MeshCollider.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
+    <ClCompile Include="Source\Component\Environment\DoorBarricade.cpp" />
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp" />
     <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp" />
@@ -323,6 +325,7 @@
     <ClInclude Include="IHoldInteracted.h" />
     <ClInclude Include="Source\Interact\IInteracted.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
+    <ClInclude Include="Source\Component\Environment\DoorBarricade.h" />
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h" />
     <ClInclude Include="Source\Component\Environment\CurtainRenderer.h" />
@@ -333,6 +336,8 @@
     <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
+    <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
+    <ClInclude Include="Source\Interact\IHoldProgressTarget.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
     <ClInclude Include="Source\Component\Item\BottleItem.h" />
     <ClInclude Include="Source\Component\Item\LighterItem.h" />
@@ -547,6 +552,10 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\UI\UIRadialFillPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>

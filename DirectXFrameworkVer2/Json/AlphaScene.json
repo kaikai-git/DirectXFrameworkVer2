@@ -925,6 +925,172 @@
             "Active": true,
             "Components": [
                 {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "DetectorObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "Enable": true,
+                    "HoldTextObject": "hold-progress-prompt-text-0001",
+                    "NameTextObject": "hold-progress-prompt-name-0001",
+                    "RingObject": "hold-progress-prompt-ring-0001",
+                    "Type": "HoldProgressPrompt"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
+                            "Uuid": "hold-progress-prompt-0001"
+                        },
+                        {
+                            "LocalId": "c8d05f3a-6e21-4b79-a4d3-9f1b72e60c33",
+                            "Uuid": "hold-progress-prompt-ring-0001"
+                        },
+                        {
+                            "LocalId": "e3a1c7d4-52b8-4f06-8c19-7d2ea40b6f11",
+                            "Uuid": "hold-progress-prompt-text-0001"
+                        },
+                        {
+                            "LocalId": "f49b2e68-0c7d-4a13-b5e2-16c8d93a7f22",
+                            "Uuid": "hold-progress-prompt-name-0001"
+                        }
+                    ],
+                    "PrefabName": "HoldProgressPrompt",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressPrompt",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "hold-progress-prompt-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "hold-progress-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 160.0,
+                        "y": 160.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_ring",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressRing",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "hold-progress-prompt-ring-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 28.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "hold-progress-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 120.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 32.0,
+                    "Text": "HOLD",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressText",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "hold-progress-prompt-text-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 90.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "hold-progress-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 400.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 26.0,
+                    "Text": "対象名",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressName",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "hold-progress-prompt-name-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
@@ -1552,7 +1718,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "fac87c11-d0651ec7-9217119b-16af0798",
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
                         "x": -26.91196632385254,
                         "y": -11.00001335144043,
@@ -1594,22 +1760,38 @@
                 },
                 {
                     "Enable": true,
+                    "PlankCount": 3,
+                    "PlankLayoutCenter": {
+                        "x": 1.9299999475479126,
+                        "y": 3.5999999046325684,
+                        "z": 0.10599999874830246
+                    },
+                    "PlankLayoutHeight": 3.5999999046325684,
+                    "PlankTiltDegrees": 5.0,
+                    "Planks": [],
+                    "PromptName": "打ち付けられた板",
+                    "PryDuration": 6.0,
+                    "RequiredItemId": "crowbar",
+                    "Type": "DoorBarricade"
+                },
+                {
+                    "Enable": true,
                     "Objects": [
                         {
-                            "LocalId": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                            "LocalId": "7c1e4a52-3f0b-4d7e-9a26-5b8c2f6d1e03",
                             "Uuid": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c"
                         },
                         {
-                            "LocalId": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                            "LocalId": "b4f2d9a6-81c3-4e57-a0d4-2e96c7f13a58",
                             "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"
                         }
                     ],
-                    "PrefabName": "HouseDoor_Standard",
+                    "PrefabName": "HouseDoor_Barricaded",
                     "Type": "PrefabInstance"
                 }
             ],
             "Layer": 4,
-            "Name": "HouseDoor_Standard",
+            "Name": "HouseDoor_Barricaded",
             "Space": 0,
             "Tag": 0,
             "Uuid": "dda8a1e4-5ec3ee84-accdcd27-48c3f655"

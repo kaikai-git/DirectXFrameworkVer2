@@ -520,6 +520,9 @@
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Environment\DoorBarricade.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
@@ -639,6 +642,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp">
       <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp">
+      <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
       <Filter>System\Render</Filter>
@@ -1078,6 +1084,9 @@
     <ClInclude Include="Source\Component\Player\PlayerDetector.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Environment\DoorBarricade.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
@@ -1207,6 +1216,12 @@
     <ClInclude Include="Source\System\Render\RenderPipeline.h">
       <Filter>System\Render</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Interact\IHoldProgressTarget.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
@@ -1250,6 +1265,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\UI\UIRadialFillPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\FlamePixelShader.hlsl">
