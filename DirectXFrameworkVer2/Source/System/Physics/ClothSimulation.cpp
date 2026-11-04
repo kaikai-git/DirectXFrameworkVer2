@@ -28,8 +28,6 @@ namespace
 
 	// 値がこの距離を超えて離れたら計算が破綻したと判断する。
 	constexpr float BrokenDistance = 1000.0f;
-
-	constexpr float TwoPi = 6.28318531f;
 }
 
 bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::vector<int>& vertexToParticle)
@@ -230,17 +228,6 @@ float ClothSimulation::CalculateTimeStep(const Settings& settings)
 	return (std::min)(MaximumTimeStep, StabilitySafety * 2.0f / angularFrequency);
 }
 
-float ClothSimulation::CalculateGust(double time, float frequency, float gustStrength, float phase)
-{
-	const double angle = static_cast<double>(TwoPi) * frequency * time + phase;
-	// 周期の合わない3つの波を重ね、同じ強弱の繰り返しに見えないようにする。重みの合計は1。
-	const float wave = static_cast<float>(0.5 * std::sin(angle) + 0.3 * std::sin(1.7 * angle + 1.3) + 0.2 * std::sin(0.43 * angle + 2.9));
-	// 波の低い部分を0へ切り捨てて、風の止まる時間を作る。
-	const float t = std::clamp((wave + 0.1f) / 0.65f, 0.0f, 1.0f);
-	const float envelope = t * t * (3.0f - 2.0f * t);
-	return 1.0f + (envelope - 1.0f) * std::clamp(gustStrength, 0.0f, 1.0f);
-}
-
 void ClothSimulation::StepOnce(float timeStep, const Settings& settings)
 {
 	mTime += timeStep;
@@ -256,13 +243,6 @@ void ClothSimulation::StepOnce(float timeStep, const Settings& settings)
 		// 先に速度を更新し、新しい速度で位置を動かす。古い速度で動かす方法より発散しにくい。
 		particle.velocity += particle.force / settings.mass * timeStep;
 		particle.position += particle.velocity * timeStep;
-
-		// 壁を越えた粒子を壁の面へ戻し、壁へ向かう速度だけを消して面に沿った動きは残す。
-		if (settings.useWall && particle.position.z > settings.wallDistance)
-		{
-			particle.position.z = settings.wallDistance;
-			particle.velocity.z = (std::min)(particle.velocity.z, 0.0f);
-		}
 	}
 }
 
@@ -270,13 +250,11 @@ void ClothSimulation::ApplyParticleForces(const Settings& settings)
 {
 	Vector3 windDirection = settings.windDirection;
 	const bool hasWind = settings.windStrength > 0.0f && windDirection.LengthSquared() > 0.0f;
-	float gust = 0.0f;
 	Vector3 windSide = Vector3::Zero;
 	if (hasWind)
 	{
 		// 正規化して、強さをwindStrengthだけで調整できるようにする。
 		windDirection.Normalize();
-		gust = CalculateGust(mTime, settings.gustFrequency, settings.gustStrength, settings.phase);
 		// 真上とのCrossで、風に直交する水平方向を作る。真上や真下へ吹く風では横揺れを加えない。
 		windSide = Vector3::UnitY.Cross(windDirection);
 	}
@@ -294,7 +272,7 @@ void ClothSimulation::ApplyParticleForces(const Settings& settings)
 		// 場所によって風の強さをずらし、布全体が同時に動かず波が伝わって見えるようにする。
 		const float ripple = std::sin(particle.rest.x * 1.3f + particle.rest.y * 0.9f - time * 3.1f + settings.phase);
 		const float sway = std::cos(particle.rest.y * 0.7f - time * 1.9f + settings.phase);
-		const float speed = settings.windStrength * gust * (1.0f + settings.turbulence * ripple);
+		const float speed = settings.windStrength * (1.0f + settings.turbulence * ripple);
 		const Vector3 wind = windDirection * speed + windSide * (speed * settings.turbulence * 0.35f * sway);
 
 		// 布は面に垂直な成分でだけ風を受ける。法線とのDotで面を押す成分を取り出し、

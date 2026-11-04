@@ -20,12 +20,8 @@ public:
 		float mass = 1.0f;				// 粒子1個の質量
 		float gravity = 10.0f;			// 重力加速度
 		DirectX::SimpleMath::Vector3 windDirection = DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f);	// 風の向き
-		float windStrength = 6.0f;		// 風の速さ。布との相対速度が面を押す力になる
-		float gustStrength = 0.8f;		// 突風の強弱の深さ。0で一定の風、1で風の止まる時間ができる
-		float gustFrequency = 0.15f;	// 突風の頻度（毎秒）
+		float windStrength = 3.0f;		// 風の速さ。布との相対速度が面を押す力になる
 		float turbulence = 0.5f;		// 場所による風のむら。大きいほど布が細かく波打つ
-		bool useWall = true;			// 布の裏側の壁を使うか
-		float wallDistance = 0.6f;		// 原点から+Z方向の壁までの距離
 		float phase = 0.0f;				// 同じ設定の布が同じ動きにならないようにずらす位相
 	};
 
@@ -93,15 +89,6 @@ public:
 	 * @return 刻みの秒数
 	 */
 	static float CalculateTimeStep(const Settings& settings);
-	/**
-	 * @brief 周期の合わない波を重ね、静かな時間のあとに強まる風の倍率を求める
-	 * @param time 経過秒
-	 * @param frequency 突風の頻度（毎秒）
-	 * @param gustStrength 強弱の深さ
-	 * @param phase 位相
-	 * @return 0から1の倍率
-	 */
-	static float CalculateGust(double time, float frequency, float gustStrength, float phase);
 
 private:
 	/**

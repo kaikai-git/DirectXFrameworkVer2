@@ -116,7 +116,6 @@ namespace
 		BuildCloth(cloth);
 		Cloth::Settings settings;
 		settings.windStrength = 0.0f;
-		settings.useWall = false;
 		Run(cloth, settings, 8.0f);
 		float maximumStretch = 0.0f;
 		for (const auto& spring : cloth.GetSprings())
@@ -137,8 +136,6 @@ namespace
 	void TestWind()
 	{
 		Cloth::Settings settings;
-		settings.gustStrength = 0.0f;
-		settings.useWall = false;
 		Cloth cloth;
 		BuildCloth(cloth);
 		Run(cloth, settings, 3.0f);
@@ -157,55 +154,20 @@ namespace
 		Run(cloth, settings, 3.0f);
 		Require(std::fabs(HemDepth(cloth)) < 0.001f, "Zero direction means no wind");
 
-		// 風の強弱で裾が動き続け、止まった形に収束しない。
+		// 風のむらで裾が動き続け、止まった形に収束しない。
+		// 吹き始めの大きな動きを含めると判定にならないので、布が風に乗ってから測る。
 		settings = Cloth::Settings{};
-		settings.useWall = false;
 		cloth.Reset();
+		Run(cloth, settings, 5.0f);
 		float minimum = (std::numeric_limits<float>::max)(), maximum = (std::numeric_limits<float>::lowest)();
-		for (int second = 0; second < 40; ++second)
+		for (int sample = 0; sample < 40; ++sample)
 		{
 			Run(cloth, settings, 0.5f);
 			minimum = (std::min)(minimum, HemDepth(cloth));
 			maximum = (std::max)(maximum, HemDepth(cloth));
 		}
-		std::cout << "Gusty wind: hem depth range=" << minimum << " to " << maximum << "\n";
-		Require(maximum - minimum > 0.3f, "Gusts keep the cloth moving");
-	}
-
-	/** @brief 突風の倍率が範囲に収まり、静かな時間と強い時間の両方があることを検証する */
-	void TestGust()
-	{
-		float minimum = 1.0f, maximum = 0.0f;
-		for (int step = 0; step < 20000; ++step)
-		{
-			const float gust = Cloth::CalculateGust(step * 0.01, 0.15f, 1.0f, 0.3f);
-			Require(gust >= 0.0f && gust <= 1.0f, "Gust stays in range");
-			minimum = (std::min)(minimum, gust);
-			maximum = (std::max)(maximum, gust);
-		}
-		Require(minimum < 0.01f && maximum > 0.9f, "Gust has calm and strong moments");
-		Require(Cloth::CalculateGust(12.3, 0.15f, 0.0f, 0.0f) == 1.0f, "Zero strength keeps constant wind");
-		Require(std::fabs(Cloth::CalculateGust(12.3, 0.15f, 0.5f, 0.0f) - 1.0f) <= 0.5f, "Partial strength keeps part of the wind");
-	}
-
-	/** @brief 壁の向こうへ吹かれても粒子が壁を越えないことを検証する */
-	void TestWall()
-	{
-		Cloth::Settings settings;
-		settings.windDirection = Vector3::UnitZ;
-		settings.gustStrength = 0.0f;
-		settings.wallDistance = 0.2f;
-		Cloth cloth;
-		BuildCloth(cloth);
-		for (int frame = 0; frame < 300; ++frame)
-		{
-			cloth.Step(1.0f / 60.0f, settings);
-			for (const auto& particle : cloth.GetParticles())
-			{
-				Require(particle.position.z <= 0.2f + 0.0001f, "Particles stay in front of the wall");
-			}
-		}
-		Require(HemDepth(cloth) > 0.15f, "Cloth is pressed against the wall");
+		std::cout << "Steady wind: hem depth range=" << minimum << " to " << maximum << "\n";
+		Require(maximum - minimum > 0.02f, "Uneven wind keeps the cloth moving");
 	}
 
 	/** @brief 最も硬い設定や異常な経過時間でも発散しないことを検証する */
@@ -217,7 +179,6 @@ namespace
 		hard.mass = 0.5f;
 		hard.windStrength = 100.0f;
 		hard.turbulence = 1.0f;
-		hard.useWall = false;
 		Require(Cloth::CalculateTimeStep(hard) < Cloth::CalculateTimeStep(Cloth::Settings{}), "Stiffer cloth uses a smaller step");
 		Require(Cloth::CalculateTimeStep(Cloth::Settings{}) <= 1.0f / 120.0f, "Default step");
 
@@ -246,7 +207,6 @@ namespace
 	void TestFrameRateAndReset()
 	{
 		Cloth::Settings settings;
-		settings.useWall = false;
 		Cloth slow, fast;
 		BuildCloth(slow);
 		BuildCloth(fast);
@@ -313,14 +273,13 @@ namespace
 		settings["Stiffness"] = 800.0f;
 		settings["WindStrength"] = 22.0f;
 		settings["WindDirection"] = { {"x", 0.5f}, {"y", 0.0f}, {"z", -1.0f} };
-		settings["UseWall"] = false;
-		settings["WallDistance"] = 1.5f;
 		settings["CastShadow"] = false;
 		curtain->LoadComponent(settings);
 		const nlohmann::json saved = curtain->SaveComponent();
 		Require(saved.at("ModelKey") == "GEO_Curtain_001", "Model key");
-		Require(saved.at("Stiffness") == 800.0f && saved.at("WindStrength") == 22.0f && saved.at("WallDistance") == 1.5f, "Float properties");
-		Require(saved.at("UseWall") == false && saved.at("CastShadow") == false, "Bool properties");
+		Require(saved.at("Stiffness") == 800.0f && saved.at("WindStrength") == 22.0f, "Float properties");
+		Require(saved.at("CastShadow") == false, "Bool properties");
+		Require(!saved.contains("UseWall") && !saved.contains("WallDistance"), "Wall settings are gone");
 		Require(saved.at("WindDirection") == settings["WindDirection"], "Vector property");
 		GameObject restored;
 		auto* copy = restored.AddComponent<CurtainRenderer>();
@@ -432,18 +391,14 @@ namespace
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
-		// 窓の両側の廊下側へ吊る。壁の廊下側の面はz=121.3で、布の中心からの距離をモデルの単位へ直して壁とする。
+		// 窓の両側の廊下側へ吊る。
 		/** @brief テスト用のカーテンを1枚置く */
 		const auto addCurtain = [&](const char* name, float x)
 		{
 			GameObject* object = GameObject::Instantiate(name);
 			object->GetTransform()->SetLocalPosition(x, 25.5f, 120.0f);
 			object->GetTransform()->SetLocalScale(5.3f, 5.3f, 5.3f);
-			auto* curtain = object->AddComponent<CurtainRenderer>();
-			nlohmann::json settings = curtain->SaveComponent();
-			settings["WallDistance"] = 0.245f;
-			curtain->LoadComponent(settings);
-			return curtain;
+			return object->AddComponent<CurtainRenderer>();
 		};
 		auto* left = addCurtain("TestCurtainLeft", 71.7f);
 		auto* right = addCurtain("TestCurtainRight", 95.5f);
@@ -489,7 +444,7 @@ namespace
 				right->UpdateRuntime(1.0f / 60.0f);
 			}
 		};
-		// 突風の周期はおよそ数秒なので、間隔を空けて複数の瞬間を残す。
+		// 風のむらで形が少しずつ変わるので、間隔を空けて複数の瞬間を残す。
 		advance(1.5f);
 		const auto first = capture(L"curtain_1.png");
 		advance(1.5f);
@@ -508,14 +463,30 @@ namespace
 		std::cout << "AlphaScene curtains: hem depth left=" << leftDepth << " right=" << rightDepth << "\n";
 		Require(std::fabs(leftDepth - rightDepth) > 0.0001f, "Curtains do not move in sync");
 
-		// 壁を越えていない。
-		for (const auto* curtain : { left, right })
+		// 壁との当たり判定は無いので、シーンの壁をどれだけ越えるかを記録する。
+		// 壁の廊下側の面はz=121.3なので、布の中心(z=120)からの距離をモデルの単位へ直すと0.245になる。
+		// 風が当たる前の垂れた状態が最も壁に近いので、開始直後から含めて最大値を見る。
+		constexpr float SceneWallDepth = 0.245f;
+		left->StartRuntime();
+		right->StartRuntime();
+		float deepest = (std::numeric_limits<float>::lowest)();
+		int crossingParticles = 0;
+		for (float time = 0.0f; time < 30.0f; time += 1.0f / 60.0f)
 		{
-			for (const auto& particle : curtain->GetSimulation().GetParticles())
+			left->UpdateRuntime(1.0f / 60.0f);
+			right->UpdateRuntime(1.0f / 60.0f);
+			int crossingNow = 0;
+			for (const auto* curtain : { left, right })
 			{
-				Require(particle.position.z <= 0.245f + 0.0001f, "Curtains stay in front of the wall");
+				for (const auto& particle : curtain->GetSimulation().GetParticles())
+				{
+					deepest = (std::max)(deepest, particle.position.z);
+					crossingNow += particle.position.z > SceneWallDepth ? 1 : 0;
+				}
 			}
+			crossingParticles = (std::max)(crossingParticles, crossingNow);
 		}
+		std::cout << "AlphaScene curtains: deepest z=" << deepest << " (wall=" << SceneWallDepth << "), most particles past wall=" << crossingParticles << " of 126\n";
 
 		// シーンに保存されたカーテンが読み込めて、保存された照明のままで揺れることを確かめる。
 		left->SetEnabled(false);
@@ -571,8 +542,6 @@ int main()
 		TestBuild();
 		TestHanging();
 		TestWind();
-		TestGust();
-		TestWall();
 		TestStability();
 		TestFrameRateAndReset();
 
@@ -585,7 +554,7 @@ int main()
 		TestTwoSided(scene);
 		TestAlphaScene(outputDir);
 		manager.Uninit();
-		std::cout << "PASS: grid build, hanging, wind, gust, wall, stability, frame rate, real curtain model, serialization, two sided drawing, AlphaScene motion\n";
+		std::cout << "PASS: grid build, hanging, wind, stability, frame rate, real curtain model, serialization, two sided drawing, AlphaScene motion\n";
 		return 0;
 	}
 	catch (const std::exception& error)

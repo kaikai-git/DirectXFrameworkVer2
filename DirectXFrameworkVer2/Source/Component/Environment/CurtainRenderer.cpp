@@ -77,11 +77,7 @@ CurtainRenderer::CurtainRenderer(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 40.0f);
 	RegisterVector3Property("WindDirection", "Wind Direction (local)", mWindDirection, 0.01f, -1.0f, 1.0f);
 	RegisterFloatProperty("WindStrength", "Wind Strength", mWindStrength, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("GustStrength", "Gust Strength", mGustStrength, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("GustFrequency", "Gust Frequency", mGustFrequency, 0.01f, 0.0f, 2.0f);
 	RegisterFloatProperty("Turbulence", "Turbulence", mTurbulence, 0.01f, 0.0f, 1.0f);
-	RegisterBoolProperty("UseWall", "Use Wall", mUseWall);
-	RegisterFloatProperty("WallDistance", "Wall Distance (local)", mWallDistance, 0.01f, 0.0f, 10.0f);
 	RegisterBoolProperty("PreviewInEditor", "Preview In Editor", mPreviewInEditor);
 	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
 }
@@ -247,11 +243,7 @@ ClothSimulation::Settings CurtainRenderer::BuildSettings() const
 	settings.gravity = std::clamp(Finite(mGravity, settings.gravity), 0.0f, 40.0f);
 	settings.windDirection = Vector3(Finite(mWindDirection.x, 0.0f), Finite(mWindDirection.y, 0.0f), Finite(mWindDirection.z, 0.0f));
 	settings.windStrength = std::clamp(Finite(mWindStrength, settings.windStrength), 0.0f, 100.0f);
-	settings.gustStrength = std::clamp(Finite(mGustStrength, settings.gustStrength), 0.0f, 1.0f);
-	settings.gustFrequency = std::clamp(Finite(mGustFrequency, settings.gustFrequency), 0.0f, 2.0f);
 	settings.turbulence = std::clamp(Finite(mTurbulence, settings.turbulence), 0.0f, 1.0f);
-	settings.useWall = mUseWall;
-	settings.wallDistance = (std::max)(Finite(mWallDistance, settings.wallDistance), 0.0f);
 	settings.phase = mPhase;
 	return settings;
 }

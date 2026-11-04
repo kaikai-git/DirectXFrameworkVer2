@@ -66,12 +66,8 @@ private:
 	float mMass = 1.0f;				// 粒子1個の質量。重いほど風に押されにくい
 	float mGravity = 10.0f;			// 重力加速度
 	DirectX::SimpleMath::Vector3 mWindDirection = DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f);	// 風の向き。正規化して使う
-	float mWindStrength = 6.0f;		// 風の速さ
-	float mGustStrength = 0.8f;		// 突風の強弱。0で一定、1で風の止む時間ができる
-	float mGustFrequency = 0.15f;	// 突風の頻度（毎秒）
+	float mWindStrength = 3.0f;		// 風の速さ
 	float mTurbulence = 0.5f;		// 場所による風のむら。大きいほど細かく波打つ
-	bool mUseWall = true;			// 裏側の壁で布の突き抜けを防ぐか
-	float mWallDistance = 0.6f;		// 原点から+Z方向の壁までの距離
 	bool mPreviewInEditor = true;	// Editでも揺れをプレビューするか
 	bool mCastShadow = true;		// 他の描画Componentと同じく、既定で影を落とす
 
