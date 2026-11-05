@@ -15,11 +15,13 @@ namespace
 	 * @brief スケルタルメッシュ読み込み時にAssimpへ指定する後処理フラグ
 	 *
 	 * 座標系をDirectX向けへ変換し、面を三角形化する。
+	 * 同一の属性を持つ重複頂点をまとめ、FBXの面ごとの分割によるCPUスキニング負荷を抑える。
 	 * aiProcess_PreTransformVerticesはボーン階層を失うため使用しない。
 	 */
 	constexpr unsigned int ImportFlags =
 		aiProcess_ConvertToLeftHanded |
 		aiProcess_Triangulate |
+		aiProcess_JoinIdenticalVertices |
 		aiProcess_LimitBoneWeights;
 }
 
@@ -558,25 +560,40 @@ void SkeletalMesh::BuildSkinnedVertices(
 	}
 
 	output.resize(mSkinnedVertices.size());
+	const SkinnedVertex* sourceVertices = mSkinnedVertices.data();
+	const Matrix* matrices = boneMatrices.data();
+	Vertex3D* outputVertices = output.data();
 	for (size_t vertexIndex = 0; vertexIndex < mSkinnedVertices.size(); ++vertexIndex)
 	{
-		const SkinnedVertex& source = mSkinnedVertices[vertexIndex];
+		const SkinnedVertex& source = sourceVertices[vertexIndex];
 		Vertex3D vertex = source.bindVertex;
-		Vector3 position = Vector3::Zero;
-		Vector3 normal = Vector3::Zero;
+		// 同じバインド頂点を各ボーンで変形するため、位置と法線を一度だけSIMDレジスタへ読み込む。
+		const auto bindPosition = DirectX::XMLoadFloat3(&source.bindVertex.position);
+		const auto bindNormal = DirectX::XMLoadFloat3(&source.bindVertex.normal);
+		const float* weights = source.boneWeights.data();
+		const unsigned int* indices = source.boneIndices.data();
+		auto position = DirectX::XMVectorZero();
+		auto normal = DirectX::XMVectorZero();
 
 		for (size_t influence = 0; influence < MaxBoneInfluences; ++influence)
 		{
-			const float weight = source.boneWeights[influence];
+			const float weight = weights[influence];
 			if (weight <= 0.0f) continue;
-			const Matrix& boneMatrix = boneMatrices[source.boneIndices[influence]];
-			position += Vector3::Transform(source.bindVertex.position, boneMatrix) * weight;
-			normal += Vector3::TransformNormal(source.bindVertex.normal, boneMatrix) * weight;
+			const auto boneMatrix = DirectX::XMLoadFloat4x4(&matrices[indices[influence]]);
+			const auto weightVector = DirectX::XMVectorReplicate(weight);
+			position = DirectX::XMVectorMultiplyAdd(
+				DirectX::XMVector3TransformCoord(bindPosition, boneMatrix), weightVector, position);
+			normal = DirectX::XMVectorMultiplyAdd(
+				DirectX::XMVector3TransformNormal(bindNormal, boneMatrix), weightVector, normal);
 		}
 
-		vertex.position = position;
-		if (normal.LengthSquared() > 0.0f) normal.Normalize();
-		vertex.normal = normal;
-		output[vertexIndex] = vertex;
+		DirectX::XMStoreFloat3(&vertex.position, position);
+		// ボーンの拡大縮小や混合で法線の長さが変わるため、照明へ渡す前に単位長へ戻す。
+		if (DirectX::XMVector3Greater(DirectX::XMVector3LengthSq(normal), DirectX::XMVectorZero()))
+		{
+			normal = DirectX::XMVector3Normalize(normal);
+		}
+		DirectX::XMStoreFloat3(&vertex.normal, normal);
+		outputVertices[vertexIndex] = vertex;
 	}
 }

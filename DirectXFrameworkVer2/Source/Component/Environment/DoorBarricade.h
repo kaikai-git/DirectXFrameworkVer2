@@ -30,15 +30,8 @@ public:
 
 	/** @brief Play開始時に進行を初期状態へ戻し、板が残っている間はドアを動かせなくする */
 	void StartRuntime() override;
-	/**
-	 * @brief 調べ続けられていれば進行を進める
-	 * @param deltaTime シミュレーションの経過時間
-	 */
+
 	void UpdateRuntime(float deltaTime) override;
-	/**
-	 * @brief Edit中だけ、Inspectorで変更された枚数に合わせて板を増減する
-	 * @param deltaTime 前フレームからの経過時間
-	 */
 	void UpdateEditor(float deltaTime) override;
 
 	void OnInteractStart(GameObject* interactor) override;

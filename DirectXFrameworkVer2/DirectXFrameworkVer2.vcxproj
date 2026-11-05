@@ -291,7 +291,12 @@
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
-    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
+      <!-- 高密度な敵の頂点変形を毎フレーム行うため、Debugでもスキニングの数値計算を最適化する。 -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+    </ClCompile>
     <ClCompile Include="Source\System\Image\StbImageImplementation.cpp" />
     <ClCompile Include="Source\Component\TestComponent.cpp" />
     <ClCompile Include="Source\GameObject\TestObject.cpp" />
