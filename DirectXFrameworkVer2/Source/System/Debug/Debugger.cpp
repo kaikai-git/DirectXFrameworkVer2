@@ -659,7 +659,11 @@ void Debugger::ShowCurrentSceneName()
     {
         sceneManager.RequestChangeScene(SceneName::Alpha);
     }
- 
+    else if (ImGui::Button("LoadingScene"))
+    {
+        sceneManager.RequestChangeScene(SceneName::Loading);
+    }
+
     ImGui::End();
 }
 
