@@ -41,6 +41,12 @@ public:
 	void SetText(const std::string text);
 	const std::string& GetText() const { return mText; }
 	void SetFontFamily(const std::string fontFamily);
+	/**
+	 * @brief 文字テクスチャを作り直さずに文字全体の不透明度を変える
+	 * @param opacity 不透明度（0～1）
+	 */
+	void SetOpacity(float opacity);
+	float GetOpacity() const { return mVertices[0].color.w; }
 	void DebugComponent() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	nlohmann::json SaveComponent() override;

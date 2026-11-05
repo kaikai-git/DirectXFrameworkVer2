@@ -185,6 +185,16 @@ void UIText::SetFontFamily(const std::string fontFamily)
 	mTextDirty = true;
 }
 
+void UIText::SetOpacity(float opacity)
+{
+	// 文字テクスチャは乗算済みアルファなので、RGBも同じ割合で弱めないと透明にならず光って見える。
+	const float clampedOpacity = std::clamp(opacity, 0.0f, 1.0f);
+	for (Vertex2D& vertex : mVertices)
+	{
+		vertex.color = DirectX::SimpleMath::Color(clampedOpacity, clampedOpacity, clampedOpacity, clampedOpacity);
+	}
+}
+
 /**
  * @brief 複数行文字列の編集とフォント変更をテクスチャの再生成へ結び付ける
  */
