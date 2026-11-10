@@ -17,16 +17,20 @@ private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
 	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
-	std::string mIdleAnimationKey = "BagMan_Idle";
-	std::string mWalkAnimationKey = "BagMan_Walk";
-	std::string mRunAnimationKey = "BagMan_Run";
-	std::string mAttackAnimationKey = "BagMan_Attack";
+	std::string mIdleAnimationKey = "Warden_Idle_v26";
+	std::string mWalkAnimationKey = "Warden_Walk_v26";
+	std::string mRunAnimationKey = "Warden_LongStride_v26";
+	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
 	std::string mCurrentAnimationKey;
 
 	void UpdateAnimation();
+	/** @brief AIが使用する全クリップをゲーム進行前にキャッシュへ読み込む */
+	void PreloadAnimations();
 
 public:
 	EnemyAnimator(GameObject* owner, const int& updateOrder = 50);
 	void StartRuntime() override;
+	void StartEditor() override;
+	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime(float deltaTime) override;
 };

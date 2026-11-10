@@ -58,6 +58,9 @@ public:
 	void SetModel(const std::string& modelKey);
 	/** @brief 再生するアニメーションをモデルキーで変更する */
 	void SetAnimation(const std::string& animationKey);
+
+	/** @brief 攻撃などの単発モーションが終端で再開しないよう再生方式を設定する */
+	void SetLoop(bool loop) { mLoop = loop; }
 	/** @brief アニメーション再生を開始する */
 	void Play() { mPlaying = true; }
 	/** @brief アニメーション再生を一時停止する */
@@ -75,7 +78,7 @@ private:
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
 	std::shared_ptr<SkeletalMesh> mMesh;
-	SkeletalMesh::AnimationClip mAnimation;
+	std::shared_ptr<const SkeletalMesh::AnimationClip> mAnimation;
 	std::vector<Vertex3D> mSkinnedVertices;
 
 	VertexBuffer<Vertex3D> mVertexBuffer;

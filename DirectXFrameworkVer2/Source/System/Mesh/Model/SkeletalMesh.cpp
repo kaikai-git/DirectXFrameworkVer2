@@ -53,6 +53,8 @@ int SkeletalMesh::AddNodeRecursive(const aiNode* source, int parent)
 	Node node;
 	node.name = source->mName.C_Str();
 	node.bindLocal = ConvertMatrix(source->mTransformation);
+	// バインド姿勢はモデル読込後に変わらないため、毎フレームの行列分解を省く。
+	node.bindLocal.Decompose(node.bindScale, node.bindRotation, node.bindTranslation);
 	node.parent = parent;
 	mNodes.push_back(node);
 	mNodeMap[node.name] = index;
@@ -334,6 +336,12 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		indexBase += subset.indexNum;
 	}
 
+	// ボーン名から階層ノードへの対応は固定なので、フレームごとの文字列検索を避ける。
+	for (Bone& bone : mBones)
+	{
+		const auto found = mNodeMap.find(bone.nodeName);
+		bone.nodeIndex = found != mNodeMap.end() ? found->second : -1;
+	}
 	return !mSkinnedVertices.empty();
 }
 
@@ -417,19 +425,17 @@ namespace
 		if (keys.empty()) return fallback;
 		if (keys.size() == 1 || time <= keys.front().time) return keys.front().value;
 
-		for (size_t i = 0; i + 1 < keys.size(); ++i)
-		{
-			if (time < keys[i + 1].time)
-			{
-				// 同じ時刻のキーが並ぶとspanが0になるため、ゼロ除算せず前のキーの値を使う。
-				const double span = keys[i + 1].time - keys[i].time;
-				const float factor = span > 0.0
-					? static_cast<float>((time - keys[i].time) / span)
-					: 0.0f;
-				return interpolate(keys[i].value, keys[i + 1].value, factor);
-			}
-		}
-		return keys.back().value;
+		// ベイク済みの長いクリップでも、終盤ほどキー探索が重くならないよう二分探索する。
+		// 同時刻のキーがある場合は、従来と同じくその時刻の最後のキーから補間する。
+		const KeyType* end = keys.data() + keys.size();
+		const KeyType* next = std::upper_bound(keys.data(), end, time,
+			[](double value, const KeyType& key) { return value < key.time; });
+		if (next == end) return keys.back().value;
+		const KeyType* previous = next - 1;
+		const double span = next->time - previous->time;
+		// 同じ時刻のキーに対してはゼロ除算せず、前の値を使う。
+		const float factor = span > 0.0 ? static_cast<float>((time - previous->time) / span) : 0.0f;
+		return interpolate(previous->value, next->value, factor);
 	}
 }
 
@@ -498,16 +504,11 @@ void SkeletalMesh::EvaluateNodeMatrices(
 			auto channelIt = clip->channels.find(node.name);
 			if (channelIt != clip->channels.end())
 			{
-				Vector3 bindScale;
-				Quaternion bindRotation;
-				Vector3 bindTranslation;
-				Matrix bindCopy = node.bindLocal;
-				bindCopy.Decompose(bindScale, bindRotation, bindTranslation);
 
 				const AnimationChannel& channel = channelIt->second;
-				const Vector3 scale = SampleVector(channel.scales, animationTime, bindScale);
-				const Quaternion rotation = SampleQuaternion(channel.rotations, animationTime, bindRotation);
-				const Vector3 translation = SampleVector(channel.positions, animationTime, bindTranslation);
+				const Vector3 scale = SampleVector(channel.scales, animationTime, node.bindScale);
+				const Quaternion rotation = SampleQuaternion(channel.rotations, animationTime, node.bindRotation);
+				const Vector3 translation = SampleVector(channel.positions, animationTime, node.bindTranslation);
 				local =
 					Matrix::CreateScale(scale) *
 					Matrix::CreateFromQuaternion(rotation) *
@@ -549,12 +550,12 @@ void SkeletalMesh::BuildSkinnedVertices(
 	std::vector<Matrix> boneMatrices(mBones.size(), Matrix::Identity);
 	for (size_t boneIndex = 0; boneIndex < mBones.size(); ++boneIndex)
 	{
-		auto nodeIt = mNodeMap.find(mBones[boneIndex].nodeName);
-		if (nodeIt != mNodeMap.end())
+		const int nodeIndex = mBones[boneIndex].nodeIndex;
+		if (nodeIndex >= 0)
 		{
 			boneMatrices[boneIndex] =
 				mBones[boneIndex].offset *
-				nodeGlobals[nodeIt->second] *
+				nodeGlobals[nodeIndex] *
 				mGlobalInverse;
 		}
 	}

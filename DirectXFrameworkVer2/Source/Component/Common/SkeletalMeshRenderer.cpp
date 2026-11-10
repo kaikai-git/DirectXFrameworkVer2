@@ -90,7 +90,7 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 }
 
 /**
- * @brief 再生するアニメーションを読み込む
+ * @brief 共有済みのアニメーションへ切り替え、再生位置を先頭へ戻す
  * @param animationKey AssetRegistryへ登録されたアニメーションキー
  *
  * アニメーション変更時には再生位置を先頭へ戻す。
@@ -102,11 +102,10 @@ void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey)
 
 	const std::string animationPath =
 		AssetRegistry::GetInstance().GetModelPath(animationKey);
-	mAnimation = animationPath.empty()
-		? SkeletalMesh::AnimationClip{}
-		: SkeletalMesh::LoadAnimation(animationPath);
+	// キーデータは共有し、切替時の同期インポートと全キーのコピーを避ける。
+	mAnimation = ResourceManager::LoadAnimation(animationPath);
 
-	if (!mAnimation.IsValid())
+	if (!mAnimation)
 	{
 		std::cerr << "Animation not found: " << animationKey << std::endl;
 	}
@@ -122,11 +121,11 @@ void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
 {
 	if (!mMesh) return;
 
-	if (mPlaying && mAnimation.IsValid())
+	if (mPlaying && mAnimation)
 	{
 		mAnimationTime += deltaTime * mPlaybackSpeed;
 		const float durationSeconds = static_cast<float>(
-			mAnimation.durationTicks / mAnimation.ticksPerSecond
+			mAnimation->durationTicks / mAnimation->ticksPerSecond
 		);
 		if (durationSeconds > 0.0f)
 		{
@@ -151,7 +150,7 @@ void SkeletalMeshRenderer::UpdateSkin()
 {
 	if (!mMesh) return;
 	const SkeletalMesh::AnimationClip* activeClip =
-		mAnimation.IsValid() ? &mAnimation : nullptr;
+		mAnimation.get();
 	mMesh->BuildSkinnedVertices(activeClip, mAnimationTime, mSkinnedVertices);
 	mVertexBuffer.Update(mSkinnedVertices);
 }

@@ -101,6 +101,7 @@ private:
 	{
 		std::string nodeName;
 		DirectX::SimpleMath::Matrix offset = DirectX::SimpleMath::Matrix::Identity;
+		int nodeIndex = -1;
 	};
 
 	/** @brief モデルのノード階層情報 */
@@ -108,6 +109,9 @@ private:
 	{
 		std::string name;
 		DirectX::SimpleMath::Matrix bindLocal = DirectX::SimpleMath::Matrix::Identity;
+		DirectX::SimpleMath::Vector3 bindScale;
+		DirectX::SimpleMath::Quaternion bindRotation;
+		DirectX::SimpleMath::Vector3 bindTranslation;
 		int parent = -1;
 		std::vector<int> children;
 	};
