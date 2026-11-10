@@ -1,13 +1,24 @@
 ﻿#include "BottleItem.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
-#include "LineRenderer.h"
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include <algorithm>
+#include <array>
+#include <cfloat>
 #include <cmath>
-#include <random>
+#include <utility>
+
+namespace
+{
+	// 手前から見下ろすと放物線の頂点付近で区間が縮んで折れ目が目立つため、予測の刻みよりも細かく点を打つ。
+	constexpr int RibbonSegmentsPerStep = 4;
+	// 長さの二乗がこれ以下のベクトルは向きを決められないとみなす。正規化すると向きが定まらず、NaNや極端な値になるため。
+	constexpr float DirectionLengthSquaredEpsilon = 0.000001f;
+	// 移動距離や回転速度がこれ以下なら動いていないとみなす。この値で割る計算や、移動量0のSweepを行わないため。
+	constexpr float MotionEpsilon = 0.000001f;
+}
 
 
 BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
@@ -22,145 +33,233 @@ BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("TrajectoryDuration", "Trajectory Duration", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
 	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
 	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
-
-	//// 飛行中の値を調べられるようにするが、実行途中の状態をシーン設定へ持ち込まない。
-	//constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	//RegisterFloatProperty("FlightTime", "Flight Time", mFlightTime, 0.1f, 0.0f, 0.0f, RuntimeFlags);
-	//RegisterVector3Property("Velocity", "Velocity", mVelocity, 0.1f, 0.0f, 0.0f, RuntimeFlags);
-	/*const char* stateNames[] = { "Wait", "Flying", "Cracked", "End" };
-	RegisterEnumProperty("State", "State", mState, stateNames, 4, RuntimeFlags);*/
+	RegisterFloatProperty("TrajectoryOpacity", "Trajectory Opacity", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("TrajectoryStartWidth", "Trajectory Start Width", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("TrajectoryEndWidth", "Trajectory End Width", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("ImpactMarkerSize", "Impact Marker Size", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
 }
 
 void BottleItem::UpdateRuntime(float deltaTime)
 {
+	// 予測線は構えている間だけのものなので、投げた後は構えていた最後の点を残さない。
+	if (mState != BottleState::Wait)
+	{
+		mTrajectoryPoints.clear();
+	}
+
 	switch (mState)
 	{
 		case BottleState::Wait:
 			UpdateTrajectory(deltaTime);
 			break;
 		case BottleState::Flying:
-			mTrajectoryPoints.clear();
 			Fly(deltaTime);
 			break;
 		case BottleState::Cracked:
-			mTrajectoryPoints.clear();
 			Crack();
 			break;
 		case BottleState::End:
-			mTrajectoryPoints.clear();
 			break;
 	}
 }
 
-/**
- * @brief 予測線の描画
- *
- * @param renderer
- */
-void BottleItem::Draw(Renderer* renderer)
+void BottleItem::DrawWorldUI(Renderer* renderer)
 {
-	if (!renderer || !mDrawTrajectory || !IsHeld() || mTrajectoryPoints.size() < 2)
+	if (!renderer || !IsTrajectoryVisible())
 	{
 		return;
 	}
 
-	// 毎フレームの頂点バッファ更新と描画呼び出しを抑えるため、予測点を間引いて線を描く。
-	constexpr std::size_t RenderStride = 4;
-	std::size_t pointIndex = RenderStride;
-	for (; pointIndex < mTrajectoryPoints.size(); pointIndex += RenderStride)
-	{
-		LineRenderer::DrawLine(renderer, mTrajectoryPoints[pointIndex - RenderStride], mTrajectoryPoints[pointIndex], mTrajectoryColor);
-	}
+	// 描画はすべての更新の後に行われるため、ここで作り直すことでカメラの更新順によらず視点の動きへ遅れず追従する。
+	RebuildTrajectoryPoints();
 
-	const std::size_t lastDrawnPoint = pointIndex - RenderStride;
-	if (lastDrawnPoint < mTrajectoryPoints.size() - 1)
-	{
-		LineRenderer::DrawLine(renderer, mTrajectoryPoints[lastDrawnPoint], mTrajectoryPoints.back(), mTrajectoryColor);
-	}
+	// 見た目の設定は保存済みのシーンとPropertyのキーで結び付いているため瓶側で持ち、描画のたびに渡す。
+	TrajectoryRibbonRenderer::Style style{};
+	style.color = DirectX::SimpleMath::Color(mTrajectoryColor.x, mTrajectoryColor.y, mTrajectoryColor.z, mTrajectoryOpacity);
+	style.startWidth = mTrajectoryStartWidth;
+	style.endWidth = mTrajectoryEndWidth;
+	style.impactMarkerSize = mImpactMarkerSize;
+	mTrajectoryRenderer.Draw(renderer, mTrajectoryPoints, mHasPredictedImpact, style);
 }
 
 /**
- * @brief カメラの向きと投擲設定から、ボトルを投げ始める瞬間の速度を計算する
+ * @brief 現在の投擲設定で、ボトルを投げ始める瞬間の速度を求める
+ *
+ * 予測線と実際の投擲が必ず同じ設定値で初速を求めるよう、投擲設定の受け渡しをここへ集める。
  * @param forward カメラまたは手持ち位置の前方向。Y成分をカメラのピッチとして使用する
  * @return 投擲開始時の速度。前方向を取得できない場合はゼロベクトル
  */
 DirectX::SimpleMath::Vector3 BottleItem::CalculateInitialVelocity(const DirectX::SimpleMath::Vector3& forward) const
 {
-	//前方向を正規化し、Transformのスケールなどによって投げる速度が変化しないようにする
-	DirectX::SimpleMath::Vector3 normalizedForward = forward;
-	if (normalizedForward.LengthSquared() <= 0.000001f)
-	{
-		return DirectX::SimpleMath::Vector3::Zero;
-	}
-	normalizedForward.Normalize();
+	return ProjectileMath::CalculateInitialVelocity(forward, mThrowAngle, mThrowForce);
+}
 
-	//XとZだけを残した方向は水平方向、Y成分はカメラが上下を向いている角度の計算に使用する
-	DirectX::SimpleMath::Vector3 horizontalForward = normalizedForward;
-	horizontalForward.y = 0.0f;
-	if (horizontalForward.LengthSquared() <= 0.000001f)
+bool BottleItem::IsTrajectoryVisible() const
+{
+	return mDrawTrajectory && mState == BottleState::Wait && IsHeld() && mTransform;
+}
+
+bool BottleItem::TryGetReleaseData(ProjectileMath::ProjectileData& outData) const
+{
+	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
+	Transform* holdAnchor = mTransform ? mTransform->GetParent() : nullptr;
+	if (!holdAnchor)
 	{
-		//真上または真下では水平方向を決められないため、+Zを補助方向として使用する
-		horizontalForward = DirectX::SimpleMath::Vector3::UnitZ;
-	}
-	else
-	{
-		horizontalForward.Normalize();
+		return false;
 	}
 
-	//正規化した前方向のY成分から、カメラが水平面に対して向いているピッチ角を求める
-	const float cameraPitchRadians = std::asin(std::clamp(normalizedForward.y, -1.0f, 1.0f));
-	const float angleOffsetRadians = DirectX::XMConvertToRadians(mThrowAngle);
-	const float minimumPitchRadians = DirectX::XMConvertToRadians(-89.0f);
-	const float maximumPitchRadians = DirectX::XMConvertToRadians(89.0f);
-	const float throwPitchRadians = std::clamp(cameraPitchRadians + angleOffsetRadians, minimumPitchRadians, maximumPitchRadians);
+	//実際に投げるときと同じ関数を使い、予測線と本番の軌道で初速がずれないようにする
+	outData.velocity = CalculateInitialVelocity(holdAnchor->GetForward());
+	if (outData.velocity.LengthSquared() <= DirectionLengthSquaredEpsilon)
+	{
+		return false;
+	}
 
-	//カメラのピッチを含む投擲角度を水平成分と垂直成分へ分解し、それぞれに投げる力を掛ける
-	const DirectX::SimpleMath::Vector3 horizontalVelocity = horizontalForward * (std::cos(throwPitchRadians) * mThrowForce);
-	const DirectX::SimpleMath::Vector3 verticalVelocity = DirectX::SimpleMath::Vector3::Up * (std::sin(throwPitchRadians) * mThrowForce);
-	return horizontalVelocity + verticalVelocity;
+	//現在のボトル位置を軌道の始点とする
+	outData.position = mTransform->GetWorldPosition();
+	return true;
+}
+
+DirectX::SimpleMath::Matrix BottleItem::CreateFlightColliderMatrix(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation) const
+{
+	// 手持ち表示の倍率ではなく、所持解除後の倍率で衝突判定を行う。
+	// 極小ColliderのままではSweep分割数が過剰になり、予測処理だけで負荷が高くなる。
+	DirectX::SimpleMath::Matrix worldMatrix =
+		DirectX::SimpleMath::Matrix::CreateScale(GetWorldItemScale()) *
+		DirectX::SimpleMath::Matrix::CreateFromQuaternion(rotation);
+	worldMatrix.Translation(position);
+	return worldMatrix;
+}
+
+Physics::CollisionHit BottleItem::SweepFlightPath(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Vector3& displacement, const DirectX::SimpleMath::Quaternion& rotation, GameObject* ignoredObject) const
+{
+	//点ではなく実際のボトルの大きさで障害物との衝突を調べるため、BoxColliderを使用する
+	BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	if (!bottleCollider)
+	{
+		return {};
+	}
+
+	//現在の位置から次の位置までColliderを動かし、途中の障害物も含めて調べる
+	return Physics::SweepCollider(*bottleCollider, CreateFlightColliderMatrix(position, rotation), displacement, ignoredObject);
+}
+
+bool BottleItem::TryFindImpactPoint(const DirectX::SimpleMath::Vector3& breakPosition, const DirectX::SimpleMath::Quaternion& rotation, const DirectX::SimpleMath::Vector3& velocity, const GameObject* hitObject, GameObject* ignoredObject, DirectX::SimpleMath::Vector3& outImpactPoint) const
+{
+	const BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	if (!bottleCollider)
+	{
+		return false;
+	}
+
+	const DirectX::BoundingOrientedBox worldBox = bottleCollider->GetWorldBox(CreateFlightColliderMatrix(breakPosition, rotation));
+	const DirectX::SimpleMath::Vector3 center(worldBox.Center);
+	const DirectX::SimpleMath::Vector3 extents(worldBox.Extents);
+	const DirectX::SimpleMath::Matrix axes = DirectX::SimpleMath::Matrix::CreateFromQuaternion(rotation);
+	const DirectX::SimpleMath::Vector3 axisX(axes._11, axes._12, axes._13);
+	const DirectX::SimpleMath::Vector3 axisY(axes._21, axes._22, axes._23);
+	const DirectX::SimpleMath::Vector3 axisZ(axes._31, axes._32, axes._33);
+
+	DirectX::SimpleMath::Vector3 moveDirection = velocity;
+	moveDirection.Normalize();
+
+	// Sweepの探索誤差や面の傾きがあっても届くよう、最短辺の半分だけレイを延ばす。
+	const float searchMargin = (std::min)({ extents.x, extents.y, extents.z });
+
+	// 予測線は瓶の基点の経路なので、基点がそのまま進んだ先の面上の点を終点にすると、線が素直に面へつながる。
+	// 壁の正面へ投げたときに中心からのレイで探すと瓶の中心の高さが選ばれ、手元より上に着弾点が出る。
+	// 近い壁ではそのずれを見上げる角度が大きく、着弾点が画面の上へ外れるため、まずこちらで探す。
+	// 天井へ瓶の上端が先に触れた場合のように、触れた部分が基点から離れていても届くよう、Boxの対角線の長さまで探す。
+	if (velocity.LengthSquared() > DirectionLengthSquaredEpsilon)
+	{
+		const float boxDiagonal = extents.Length() * 2.0f;
+		const Physics::Ray forwardRay{ breakPosition, moveDirection, boxDiagonal + searchMargin };
+		const Physics::RaycastHit forwardHit = Physics::Raycast(forwardRay, ignoredObject);
+		// Sweepが当たった物と別の物に届いた場合は、瓶が触れた面ではないので使わない。
+		if (forwardHit.isHit && forwardHit.hitObject == hitObject)
+		{
+			outImpactPoint = breakPosition + moveDirection * forwardHit.distance;
+			return true;
+		}
+	}
+
+	// 進む方向に面が無いときは、壁をかすめたように瓶の側面が触れている。
+	// どの面が触れたかは分からないので、進行方向とBoxの各面の向きへ中心からレイを飛ばして調べる。
+	const std::array<std::pair<DirectX::SimpleMath::Vector3, float>, 7> probes = { {
+		{ moveDirection, extents.Length() },
+		{ axisX, extents.x }, { -axisX, extents.x },
+		{ axisY, extents.y }, { -axisY, extents.y },
+		{ axisZ, extents.z }, { -axisZ, extents.z },
+	} };
+
+	bool isFound = false;
+	float smallestGap = FLT_MAX;
+	for (const auto& [direction, reach] : probes)
+	{
+		if (direction.LengthSquared() <= DirectionLengthSquaredEpsilon)
+		{
+			continue;
+		}
+
+		const Physics::Ray ray{ center, direction, reach + searchMargin };
+		const Physics::RaycastHit hit = Physics::Raycast(ray, ignoredObject);
+		if (!hit.isHit)
+		{
+			continue;
+		}
+
+		// Boxの表面から面までの隙間が最も小さいレイが、実際に触れた面を指している。
+		const float gap = hit.distance - reach;
+		if (gap < smallestGap)
+		{
+			smallestGap = gap;
+			outImpactPoint = center + direction * hit.distance;
+			isFound = true;
+		}
+	}
+	return isFound;
 }
 
 /**
  * @brief ボトルの投擲軌道を予測して更新する
- * 所持解除後のCollider寸法で一定間隔ごとに軌道を調べ、保存した点をDrawで線として描画する
+ * 衝突判定は重いため一定間隔で行い、軌道の形は衝突時刻を使って毎フレーム作り直す
  * @param deltaTime 前フレームからの経過時間
  */
 void BottleItem::UpdateTrajectory(float deltaTime)
 {
 	//予測線を計算できる状態か確認
-	if (!mDrawTrajectory || !IsHeld() || !mTransform)
+	if (!IsTrajectoryVisible())
 	{
 		mTrajectoryPoints.clear();
-		mTrajectoryUpdateTimer = 0.0f;
+		mHasPredictedImpact = false;
+		mTrajectoryUpdateTimer = mTrajectoryUpdateInterval;
 		return;
 	}
 
 	// 物理Sweepを毎フレーム繰り返さず、画面上の照準に十分追従する頻度で更新する。
 	mTrajectoryUpdateTimer += (std::max)(deltaTime, 0.0f);
-	if (mTrajectoryUpdateTimer < mTrajectoryUpdateInterval)
+	if (mTrajectoryUpdateTimer >= mTrajectoryUpdateInterval)
+	{
+		mTrajectoryUpdateTimer = 0.0f;
+		UpdatePredictedImpact();
+	}
+
+	RebuildTrajectoryPoints();
+}
+
+void BottleItem::UpdatePredictedImpact()
+{
+	//予測時間を実際の最大飛行時間以内に制限する
+	const float predictionDuration = (std::min)((std::max)(mTrajectoryDuration, 0.0f), mMaximumFlightTime);
+	mPredictedFlightTime = predictionDuration;
+	mHasPredictedImpact = false;
+	mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Zero;
+
+	ProjectileMath::ProjectileData projectileData{};
+	if (!TryGetReleaseData(projectileData))
 	{
 		return;
 	}
-	mTrajectoryUpdateTimer = 0.0f;
-	mTrajectoryPoints.clear();
-
-	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
-	Transform* holdAnchor = mTransform->GetParent();
-	if (!holdAnchor)
-	{
-		return;
-	}
-
-	//実際に投げるときと同じ関数を使い、予測線と本番の軌道で初速がずれないようにする
-	DirectX::SimpleMath::Vector3 predictedVelocity = CalculateInitialVelocity(holdAnchor->GetForward());
-	if (predictedVelocity.LengthSquared() <= 0.000001f)
-	{
-		return;
-	}
-
-	//現在のボトル位置を軌道の始点として保存する
-	DirectX::SimpleMath::Vector3 predictedPosition = mTransform->GetWorldPosition();
-	mTrajectoryPoints.emplace_back(predictedPosition);
 
 	//所持中のBottle、カメラ、プレイヤーを予測用の衝突判定対象から除外する
 	GameObject* ignoredObject = mOwner;
@@ -169,79 +268,104 @@ void BottleItem::UpdateTrajectory(float deltaTime)
 		ignoredObject = ignoredObject->GetParent();
 	}
 
-	//予測時間を実際の最大飛行時間以内に制限し、時間間隔からシミュレーション回数を求める
-	const float predictionDuration = (std::min)((std::max)(mTrajectoryDuration, 0.0f), mMaximumFlightTime);
+	//時間間隔からシミュレーション回数を求める
 	const float stepTime = (std::max)(mTrajectoryStepTime, 0.01f);
 	const int stepCount = static_cast<int>(std::ceil(predictionDuration / stepTime));
 
-	//点ではなく実際のボトルの大きさで障害物との衝突を予測するため、BoxColliderを使用する
-	BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
-	if (!bottleCollider)
+	// 投げ始めの姿勢を維持し、各ステップの予測位置だけを反映する。
+	const DirectX::SimpleMath::Quaternion releaseRotation = mTransform->GetWorldRotation();
+
+	for (int stepIndex = 0; stepIndex < stepCount; ++stepIndex)
+	{
+		//実際の飛行と同じ計算で次の位置を求め、この区間の移動量を計算する
+		const ProjectileMath::ProjectileData nextData = ProjectileMath::AdvanceFlight(projectileData, mGravity, stepTime);
+		const DirectX::SimpleMath::Vector3 displacement = nextData.position - projectileData.position;
+		const float moveDistance = displacement.Length();
+		if (moveDistance <= MotionEpsilon)
+		{
+			projectileData = nextData;
+			continue;
+		}
+
+		const Physics::CollisionHit collisionHit = SweepFlightPath(projectileData.position, displacement, releaseRotation, ignoredObject);
+		if (collisionHit.isHit)
+		{
+			// Sweepは区間を直線で調べるので、区間内で進んだ割合から衝突した時刻を求める。障害物より先の予測は行わない。
+			const float hitRate = std::clamp((collisionHit.position - projectileData.position).Length() / moveDistance, 0.0f, 1.0f);
+			mPredictedFlightTime = stepTime * (static_cast<float>(stepIndex) + hitRate);
+			mHasPredictedImpact = true;
+			mPredictedBreakPosition = collisionHit.position;
+
+			DirectX::SimpleMath::Vector3 impactPoint;
+			if (TryFindImpactPoint(collisionHit.position, releaseRotation, nextData.velocity, collisionHit.hitObject, ignoredObject, impactPoint))
+			{
+				// 手持ち位置の回転の逆を掛け、ワールドでのずれを手持ち位置から見た向きへ直して保持する。
+				DirectX::SimpleMath::Quaternion worldToHand;
+				mTransform->GetParent()->GetWorldRotation().Inverse(worldToHand);
+				mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Transform(impactPoint - collisionHit.position, worldToHand);
+			}
+			return;
+		}
+
+		//衝突しなければ次の位置へ進める
+		projectileData = nextData;
+	}
+}
+
+void BottleItem::RebuildTrajectoryPoints()
+{
+	mTrajectoryPoints.clear();
+
+	ProjectileMath::ProjectileData releaseData{};
+	if (!TryGetReleaseData(releaseData))
 	{
 		return;
 	}
 
-	// 手持ち表示の倍率ではなく、所持解除後の倍率で予測衝突判定を行う。
-	// 極小ColliderのままではSweep分割数が過剰になり、予測処理だけで負荷が高くなる。
-	DirectX::SimpleMath::Matrix predictedWorldMatrix =
-		DirectX::SimpleMath::Matrix::CreateScale(GetWorldItemScale()) *
-		DirectX::SimpleMath::Matrix::CreateFromQuaternion(mTransform->GetWorldRotation());
+	const float stepTime = (std::max)(mTrajectoryStepTime, 0.01f);
+	const int segmentCount = (std::max)(1, static_cast<int>(std::ceil(mPredictedFlightTime / stepTime)) * RibbonSegmentsPerStep);
+	mTrajectoryPoints.reserve(static_cast<std::size_t>(segmentCount) + 1);
 
-	for (int stepIndex = 0; stepIndex < stepCount; ++stepIndex)
+	// 手持ち位置から見た向きで保持していたずれを、現在の手持ち位置の向きでワールドへ戻す。
+	// TryGetReleaseDataが成功しているので、手持ち位置は必ず存在する。
+	const DirectX::SimpleMath::Vector3 impactOffset =
+		DirectX::SimpleMath::Vector3::Transform(mPredictedImpactOffsetInHand, mTransform->GetParent()->GetWorldRotation());
+
+	for (int pointIndex = 0; pointIndex <= segmentCount; ++pointIndex)
 	{
-		//時間の経過に応じて落下速度を加え、現在の速度からこの区間の移動量を計算する
-		predictedVelocity.y -= mGravity * stepTime;
-		const DirectX::SimpleMath::Vector3 displacement = predictedVelocity * stepTime;
-		const float moveDistance = displacement.Length();
-		if (moveDistance <= 0.000001f)
-		{
-			continue;
-		}
+		const float progress = static_cast<float>(pointIndex) / static_cast<float>(segmentCount);
+		const ProjectileMath::ProjectileData projectileData = ProjectileMath::AdvanceFlight(releaseData, mGravity, mPredictedFlightTime * progress);
 
-		// 投げ始めの姿勢を維持し、各ステップの予測位置だけを反映する。
-		DirectX::SimpleMath::Matrix startWorldMatrix = predictedWorldMatrix;
-		startWorldMatrix.Translation(predictedPosition);
-
-		//現在の予測位置から次の予測位置までColliderを動かし、途中の障害物も含めて調べる
-		const Physics::CollisionHit collisionHit = Physics::SweepCollider(*bottleCollider, startWorldMatrix, displacement, ignoredObject);
-		if (collisionHit.isHit)
-		{
-			//最初に衝突した位置を軌道の終点として追加し、障害物より先の予測は行わない
-			mTrajectoryPoints.emplace_back(collisionHit.position);
-			break;
-		}
-
-		//衝突しなければ次の位置へ進め、Drawで結ぶための軌道点として保存する
-		predictedPosition += displacement;
-		mTrajectoryPoints.emplace_back(predictedPosition);
+		// 飛行経路は瓶の基点の動きだが、着弾点は基点から離れた面上にある。
+		// 進み具合に比例してずらすと、始点は手元の瓶、終点は着弾点に合ったまま、ずらし方そのものは曲がりを生まないので、
+		// 線の曲がり方は重力による放物線と同じに保てる。
+		// 終盤へ寄せてずらす（進み具合の二乗を掛けるなど）と、ずらし方が余分な曲がりを生む。天井に当てたときのように、
+		// 瓶の高さ分のずれが短い経路の重力の曲がりより大きいと、曲線が逆向きに曲がって見えるため、一定の割合でずらす。
+		mTrajectoryPoints.emplace_back(projectileData.position + impactOffset * progress);
 	}
 }
 
 /**
  * @brief 衝突まで放物運動と投擲時に決めた角速度による回転を進める
+ *
+ * 飛行中の状態でだけUpdateRuntimeから呼ばれる。衝突するか最大飛行時間を過ぎるとCrackedへ移る。
  * @param deltaTime 前フレームからの経過秒数
  */
 void BottleItem::Fly(float deltaTime)
 {
-	if (mState != BottleState::Flying)
-	{
-		return;
-	}
-
 	mFlightTime += deltaTime;
-	mVelocity.y -= mGravity * deltaTime;
 
 	const DirectX::SimpleMath::Vector3 currentPosition = mTransform->GetWorldPosition();
-	const DirectX::SimpleMath::Vector3 displacement = mVelocity * deltaTime;
+	const ProjectileMath::ProjectileData nextData = ProjectileMath::AdvanceFlight({ currentPosition, mVelocity }, mGravity, deltaTime);
+	const DirectX::SimpleMath::Vector3 displacement = nextData.position - currentPosition;
 	const float moveDistance = displacement.Length();
+	mVelocity = nextData.velocity;
 
 	//現在位置から次の位置までボトルのColliderを動かし、ステージ側のColliderと判定する
-	if (moveDistance > 0.000001f)
+	if (moveDistance > MotionEpsilon)
 	{
-		BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
-		const Physics::CollisionHit collisionHit = bottleCollider
-			? Physics::SweepCollider(*bottleCollider, mTransform->GetWorldMatrix(), displacement, mThrower)
-			: Physics::CollisionHit{};
+		// 回転中の姿勢で判定すると当たる位置がフレームごとの向きに左右されて予測線とずれるため、投擲時の姿勢で判定する。
+		const Physics::CollisionHit collisionHit = SweepFlightPath(currentPosition, displacement, mCollisionRotation, mThrower);
 
 		if (collisionHit.isHit)
 		{
@@ -250,13 +374,13 @@ void BottleItem::Fly(float deltaTime)
 			return;
 		}
 
-		mTransform->SetWorldPosition(currentPosition + displacement);
+		mTransform->SetWorldPosition(nextData.position);
 
 	}
 
 	// 重力は並進速度にだけ作用させ、空中では投擲時に与えた角速度を保つ。
 	const float angularSpeed = mAngularVelocity.Length();
-	if (angularSpeed > 0.000001f)
+	if (angularSpeed > MotionEpsilon)
 	{
 		// 角速度ベクトルの方向を回転軸、長さをrad/sとして、経過時間分の姿勢変化へ変換する。
 		const DirectX::SimpleMath::Vector3 rotationAxis = mAngularVelocity / angularSpeed;
@@ -288,7 +412,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	}
 
 	const DirectX::SimpleMath::Vector3 initialVelocity = CalculateInitialVelocity(context.useDirection);
-	if (initialVelocity.LengthSquared() <= 0.000001f)
+	if (initialVelocity.LengthSquared() <= DirectionLengthSquaredEpsilon)
 	{
 		return ItemUseResult::Failed;
 	}
@@ -308,7 +432,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	DirectX::SimpleMath::Vector3 mainSpinAxis = DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
 
 	//真上に投げてUp × throwDirection = (0, 0, 0)となった時のために一応例外処理
-	if (mainSpinAxis.LengthSquared() <= 0.000001f)
+	if (mainSpinAxis.LengthSquared() <= DirectionLengthSquaredEpsilon)
 	{
 		mainSpinAxis = DirectX::SimpleMath::Vector3::UnitX;
 	}
@@ -317,33 +441,38 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 		mainSpinAxis.Normalize();
 	}
 
-	// 主回転はInspector値、副回転は進行方向まわりへ主回転の5～20%だけ足し、手投げの小さな捻りを表現
+	// 主回転はInspector値、副回転は進行方向まわりへ主回転のTwistRatio分だけ足し、手投げの小さな捻りを表現
 	const float mainAngularSpeed = DirectX::XMConvertToRadians(mThrowRotateSpeed);
 	constexpr float TwistRatio = 0.3f;								//主回転の30%だけ副回転を加える
 	const float twistAngularSpeed = mainAngularSpeed * TwistRatio;
 
 	mAngularVelocity = mainSpinAxis * mainAngularSpeed + throwDirection * twistAngularSpeed;
 	mFlightRotation = mTransform->GetWorldRotation();
+	mCollisionRotation = mFlightRotation;
 
 	mState = BottleState::Flying;
 	//ボトルは消滅させずにインベントリから取り出し、飛翔中のオブジェクトとして残す
 	return ItemUseResult::Released;
 }
 
+/**
+ * @brief 割れた音を鳴らし、瓶のGameObjectを破棄する
+ *
+ * Crackedの状態でだけUpdateRuntimeから呼ばれ、一度鳴らしたらEndへ移って二重に鳴らさない。
+ */
 void BottleItem::Crack()
 {
-	if (mState != BottleState::Cracked || !mOwner)
+	if (!mOwner)
 	{
 		return;
 	}
 
-
-	//足音を鳴らす 
-	SoundEmitRequest clackSound{};
-	clackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
-	clackSound.seLabel = SELabel::GlassCrack;
-	clackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
-	SoundEventSystem::GetInstance().Emit(clackSound);
+	//割れた音を周囲へ知らせ、聞こえた敵が音のした場所を調べに来るようにする
+	SoundEmitRequest crackSound{};
+	crackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
+	crackSound.seLabel = SELabel::GlassCrack;
+	crackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
+	SoundEventSystem::GetInstance().Emit(crackSound);
 
 	mState = BottleState::End;
 	mOwner->Destroy(); //瓶のゲームオブジェクトを破棄する
