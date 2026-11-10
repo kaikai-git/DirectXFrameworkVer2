@@ -1,0 +1,25 @@
+{
+  "GEO_Bottle_002.fbx": {
+    "status": "PASS",
+    "meshes": 2,
+    "vertices": 144,
+    "triangles": 76,
+    "bounds_m": [
+      [
+        -22.325937271118164,
+        0.4722272753715515,
+        -22.325937271118164
+      ],
+      [
+        22.32593536376953,
+        161.20025634765625,
+        22.325950622558594
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_Bottle_Back_002.jpg",
+      "textures/T_Bottle_Front_002.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}
