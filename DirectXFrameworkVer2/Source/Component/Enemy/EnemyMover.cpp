@@ -2,8 +2,17 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "NavMeshAgent.h"
+#include "Physics/Physics.h"
 #include "SoundEventSystem.h"
 #include <algorithm>
+
+namespace
+{
+	// 床で鳴った音は基点が床へわずかに食い込むことがあり、その位置からでは床を見逃すため、この高さだけ上からレイを飛ばす。
+	constexpr float RayStartHeight = 1.0f;
+	// 音源の真下の床を探す距離の上限。高い天井で鳴った音でも真下の床まで届くよう、十分に長くとる。
+	constexpr float MaximumFloorDistance = 500.0f;
+}
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -166,4 +175,22 @@ bool EnemyMover::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 
 	return mNavMeshAgent->SetDestination(destination);
 
+}
+
+bool EnemyMover::SetDestinationNear(const DirectX::SimpleMath::Vector3& position)
+{
+	if (!mNavMeshAgent)
+	{
+		std::cerr << "EnemyMover: NavMeshAgent not found." << std::endl;
+		return false;
+	}
+
+	// 壁や天井で鳴った音の位置は床から大きく離れており、そのままではNavMeshの検索範囲に入らない。
+	// 天井のすぐ上にある別の階の床へ吸着しないよう、音源の真下にある面を基準に経路を探す。
+	const Physics::Ray floorRay{ position + Vector3::Up * RayStartHeight, Vector3::Down, MaximumFloorDistance };
+	const Physics::RaycastHit floorHit = Physics::Raycast(floorRay, mOwner);
+
+	// 真下に何も無い屋外などでは音源の位置のまま渡し、NavMesh側の広い検索へ任せる。
+	const Vector3 target = floorHit.isHit ? floorRay.origin + floorRay.direction * floorHit.distance : position;
+	return mNavMeshAgent->SetDestinationNear(target);
 }

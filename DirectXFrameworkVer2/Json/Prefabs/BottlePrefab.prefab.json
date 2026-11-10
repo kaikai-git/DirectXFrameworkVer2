@@ -7,7 +7,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "bottle",
+                    "ModelPass": "GEO_Bottle_002",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +16,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "bottle",
+                    "TexPass": "GEO_Bottle_002",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -61,7 +61,7 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
-                    "Gravity": 9.8100004196167,
+                    "Gravity": 150.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -80,13 +80,13 @@
                     "ItemId": "bottle",
                     "ItemType": 3,
                     "MaximumFlightTime": 10.0,
-                    "ThrowAngle": 30.0,
-                    "ThrowForce": 100.0,
+                    "ThrowAngle": 10.0,
+                    "ThrowForce": 130.0,
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
-                        "x": 0.20000000298023224,
-                        "y": 0.800000011920929,
-                        "z": 1.0
+                        "x": 0.9200000166893005,
+                        "y": 0.9200000166893005,
+                        "z": 0.8799999952316284
                     },
                     "TrajectoryDuration": 3.0,
                     "TrajectoryStepTime": 0.05000000074505806,

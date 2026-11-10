@@ -22,7 +22,8 @@ void StateInvestigate::EnterState()
 
     mInvestigationPosition = mContext->enemyAIBlackBoard->mLastHeardPosition;
 
-    mContext->enemyMover->SetDestination(mInvestigationPosition);
+    // 音は壁や天井でも鳴り、その位置へ直接は歩いて行けないため、到達できる範囲で音源に近い地点を調べる。
+    mContext->enemyMover->SetDestinationNear(mInvestigationPosition);
 
 	//調査時間は目的地へ到着してから減らし始める
 	mInvestigationTimer = mInvestigationDuration;
@@ -52,7 +53,7 @@ void StateInvestigate::UpdateState(float deltaTime)
     {
         mInvestigationPosition = blackboard->mLastHeardPosition;
 
-        mContext->enemyMover->SetDestination(mInvestigationPosition);
+        mContext->enemyMover->SetDestinationNear(mInvestigationPosition);
 
         mInvestigationTimer = mInvestigationDuration;
 		return;

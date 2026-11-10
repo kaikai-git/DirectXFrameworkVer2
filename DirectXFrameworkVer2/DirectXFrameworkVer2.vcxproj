@@ -159,6 +159,7 @@
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp" />
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp" />
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp" />
+    <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
@@ -198,12 +199,14 @@
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
+    <ClCompile Include="Source\AI\StateCook.cpp" />
     <ClCompile Include="Source\AI\StateInvestigate.cpp" />
     <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
+    <ClCompile Include="Source\System\Physics\ProjectileMath.cpp" />
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
     <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp" />
     <ClCompile Include="Source\System\Physics\ClothSimulation.cpp" />
@@ -341,6 +344,7 @@
     <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
+    <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
     <ClInclude Include="Source\Interact\IHoldProgressTarget.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
@@ -376,6 +380,7 @@
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\AI\StateIdle.h" />
+    <ClInclude Include="Source\AI\StateCook.h" />
     <ClInclude Include="Source\AI\StateInvestigate.h" />
     <ClInclude Include="Source\Component\Common\LightComponent.h" />
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
@@ -383,6 +388,7 @@
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
+    <ClInclude Include="Source\System\Physics\ProjectileMath.h" />
     <ClInclude Include="Source\System\Physics\KinematicMover.h" />
     <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
     <ClInclude Include="Source\System\Physics\ClothSimulation.h" />

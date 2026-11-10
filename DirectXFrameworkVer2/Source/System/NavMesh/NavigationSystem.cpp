@@ -997,9 +997,10 @@ bool NavigationSystem::FindRandomPointAround(
  * @param outPolygonPath 通過するNavMeshポリゴンIDの配列
  * @param outNearestStart NavMesh上へ補正した開始座標
  * @param outNearestEnd NavMesh上へ補正した目的座標
+ * @param policy 目的地へそのまま到達できない場合の扱い
  * @return 経路の両端となるポリゴンを取得できた場合true
  */
-bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd) const
+bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd, PathGoalPolicy policy) const
 {
     outPolygonPath.clear();
 
@@ -1027,7 +1028,12 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
     if (!FindNearestPoint(endPosition, outNearestEnd, endPolyRef))
     {
         // プレイヤーや音源がNavMesh外に出た場合、目的地だけ検索幅を広げて最寄りの床へ誘導する。
-        if (!FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mFallbackSearchExtents))
+        // ClosestReachableでは目的地の周囲に床が無くても諦めず、聞こえる距離の範囲で最寄りの床を探す。
+        const bool isEndPolygonFound =
+            FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mFallbackSearchExtents) ||
+            (policy == PathGoalPolicy::ClosestReachable &&
+                FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mReachableSearchExtents));
+        if (!isEndPolygonFound)
         {
             std::cerr << "End polygon was not found." << std::endl;
 
@@ -1107,9 +1113,23 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
     //findPathで得られたポリゴン経路が、本当に目的地のポリゴンまで到達しているか確認
     if (polygonPath[polygonPathCount - 1] != endPolyRef)
     {
-        std::cerr << "Only a partial polygon path was found."<< std::endl;
+        if (policy != PathGoalPolicy::ClosestReachable)
+        {
+            std::cerr << "Only a partial polygon path was found."<< std::endl;
 
-        return false;
+            return false;
+        }
+
+        // 家具の上面など通路とつながっていないポリゴンが選ばれた場合、Detourは到達できた範囲で最も近い所までの経路を返す。
+        // 終点が経路の外に残るとfindStraightPathが正しい座標列を作れないため、最後のポリゴン上へ移す。
+        float reachableEnd[3]{};
+        if (dtStatusFailed(mNavMeshQuery->closestPointOnPoly(polygonPath[polygonPathCount - 1], nearestEnd.data(), reachableEnd, nullptr)))
+        {
+            std::cerr << "Closest reachable point was not found." << std::endl;
+
+            return false;
+        }
+        outNearestEnd = DirectX::SimpleMath::Vector3(reachableEnd[0], reachableEnd[1], reachableEnd[2]);
     }
 
     //polygonPath配列の先頭からpolygonPathCount個の要素をoutPolygonPathへコピーする
@@ -1128,6 +1148,16 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
  */
 bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
 {
+    return FindPathWithPolicy(startPosition, endPosition, PathGoalPolicy::Exact, outPath);
+}
+
+bool NavigationSystem::FindPathToClosestReachablePoint(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
+{
+    return FindPathWithPolicy(startPosition, endPosition, PathGoalPolicy::ClosestReachable, outPath);
+}
+
+bool NavigationSystem::FindPathWithPolicy(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, PathGoalPolicy policy, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
+{
     outPath.clear();
     if (!mNavMesh || !mNavMeshQuery)
     {
@@ -1144,7 +1174,8 @@ bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPositio
         endPosition,
         polygonPath,
         nearestStart,
-        nearestEnd))
+        nearestEnd,
+        policy))
     {
         return false;
     }

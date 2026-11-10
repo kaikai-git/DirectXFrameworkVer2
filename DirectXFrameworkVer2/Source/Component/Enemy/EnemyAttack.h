@@ -12,8 +12,8 @@ class EnemyAttack : public Component
 
 private:
 	float mAttackRange = 3.0f;							//攻撃範囲
-	float mHitTiming = 0.35f;							//攻撃ステートに入って攻撃判定が出る時間
-	float mAttackDuration = 0.8f;						//ステートを抜ける時間
+	float mHitTiming = 64.0f / 60.0f;							//攻撃ステートに入って攻撃判定が出る時間
+	float mAttackDuration = 2.5f;						//ステートを抜ける時間
 
 public:
 	EnemyAttack(GameObject* owner, const int& updateOrder = 35);

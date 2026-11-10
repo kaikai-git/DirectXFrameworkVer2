@@ -13,6 +13,7 @@ struct EnemyAIContext;
     Search,         //プレイヤーを見失った 
     Alert,
 	Attack,
+	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて調査へ移る
 };
 
 /**
@@ -23,13 +24,17 @@ class EnemyStateMachine
 {
 public:
     //void Init(EnemyAIContext* context);
-    void Init(EnemyAIContext* newContext);
+    /**
+     * @brief ステートを登録し、最初のステートを開始する
+     * @param newContext 各ステートが参照する敵の情報
+     * @param initialState 最初に開始するステート。調理から始める敵のように、敵ごとに異なる
+     */
+    void Init(EnemyAIContext* newContext, EnemyStateType initialState);
 
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
     EnemyStateType GetCurrentState()const { return mCurrentStateType; }
 private:
-	EnemyStateType mInitState = EnemyStateType::Patrol;
 	EnemyStateType mCurrentStateType = EnemyStateType::Patrol;
     
     void RegisterStates(EnemyAIContext* newContext);

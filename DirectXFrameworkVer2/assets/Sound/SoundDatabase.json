@@ -206,6 +206,24 @@
             "Label": "LightSwitch",
             "Loop": false,
             "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_CuttingA",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "CuttingA",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_CuttingB",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "CuttingB",
+            "Loop": false,
+            "MaxDistance": 150.0
         }
     ],
     "Version": 1

@@ -552,6 +552,11 @@ namespace
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
+		// AlphaSceneの敵はキッチンで調理しており、古時計の鐘にしか反応しない。
+		// ここでは瓶の音へ向かう動きを確かめるため、Play開始前に巡回から始める設定へ切り替える。調理中の反応はEnemyCookingTestsで確かめる。
+		GameObject* sceneEnemy = scene->FindGameObject("Enemy");
+		Require(sceneEnemy && sceneEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy");
+		sceneEnemy->GetComponent<EnemyAIController>()->LoadComponent({ { "StartCooking", false } });
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		// 屋根はPlay開始時に有効になり、次の開始処理でColliderが構築される。

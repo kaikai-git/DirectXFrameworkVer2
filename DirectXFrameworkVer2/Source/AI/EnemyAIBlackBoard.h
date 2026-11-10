@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <SimpleMath.h>
 #include <algorithm>
+#include "SoundTypes.h"
 
 class GameObject;
 /**
@@ -40,6 +41,9 @@ public :
 
     // 最後に聞こえた音の位置
     DirectX::SimpleMath::Vector3 mLastHeardPosition =  DirectX::SimpleMath::Vector3::Zero;
+
+    // 最後に聞こえた音の種類。調理中のように、特定の音にだけ反応する状態が聞き分けに使う
+    SELabel mLastHeardLabel = SELabel::Max;
 
     // 知覚してから経過した時間
     float mTimeSincePlayerSeen = 0.0f;

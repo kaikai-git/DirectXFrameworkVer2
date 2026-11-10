@@ -559,17 +559,17 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Idle",
+                    "AnimationPass": "Warden_Kitchen_Work_Loop_v26",
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "BagMan_Mesh_Tpose",
+                    "ModelPass": "Warden_Mesh_v26",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.5,
+                    "PlaybackSpeed": 1.0,
                     "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
@@ -577,20 +577,20 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 84.6427993774414,
+                        "x": 62.439998626708984,
                         "y": -10.0,
-                        "z": 151.7830352783203
+                        "z": 155.0
                     },
                     "Rotation": {
-                        "w": 0.99994295835495,
-                        "x": -0.0,
-                        "y": 0.01068482268601656,
-                        "z": -0.0
+                        "w": 0.9987630248069763,
+                        "x": 0.0,
+                        "y": 0.04972407966852188,
+                        "z": 0.0
                     },
                     "Scale": {
-                        "x": 0.14000046253204346,
-                        "y": 0.14000000059604645,
-                        "z": 0.14000046253204346
+                        "x": 0.154,
+                        "y": 0.154,
+                        "z": 0.154
                     },
                     "Type": "Transform"
                 },
@@ -614,12 +614,12 @@
                     "Type": "NavMeshAgent"
                 },
                 {
-                    "DashFootstepInterval": 0.3499999940395355,
-                    "DashSpeed": 30.0,
+                    "DashFootstepInterval": 0.65,
+                    "DashSpeed": 17.66159681173471,
                     "Enable": true,
                     "Type": "EnemyMover",
-                    "WalkFootstepInterval": 0.550000011920929,
-                    "WalkSpeed": 10.0
+                    "WalkFootstepInterval": 0.6,
+                    "WalkSpeed": 14.000046253204346
                 },
                 {
                     "DrawVision": true,
@@ -634,27 +634,29 @@
                     "Type": "EnemyHearing"
                 },
                 {
-                    "AttackDuration": 0.800000011920929,
+                    "AttackDuration": 2.5,
                     "AttackRange": 11.399999618530273,
                     "Enable": true,
-                    "HitTiming": 0.3499999940395355,
+                    "HitTiming": 1.0666666666666667,
                     "Type": "EnemyAttack"
                 },
                 {
                     "Enable": true,
                     "MinimumDistanceFactor": 0.25,
                     "MinimumVisibility": 0.20000000298023224,
+                    "StartCooking": true,
                     "SuspicionDecrease": 0.05000000074505806,
                     "SuspicionIncrease": 6.0,
                     "Type": "EnemyAIController"
                 },
                 {
-                    "AttackAnimation": "BagMan_Attack",
+                    "AttackAnimation": "Warden_Player_Overhead_v26",
+                    "CookAnimation": "Warden_Kitchen_Work_Loop_v26",
                     "Enable": true,
-                    "IdleAnimation": "BagMan_Idle",
-                    "RunAnimation": "BagMan_Run",
+                    "IdleAnimation": "Warden_Idle_v26",
+                    "RunAnimation": "Warden_LongStride_v26",
                     "Type": "EnemyAnimator",
-                    "WalkAnimation": "BagMan_Walk"
+                    "WalkAnimation": "Warden_Walk_v26"
                 }
             ],
             "Layer": 1,
@@ -705,8 +707,8 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 24.0,
-                        "y": 24.0
+                        "x": 9.6,
+                        "y": 9.6
                     },
                     "Type": "RectTransform"
                 },
@@ -725,7 +727,9 @@
                     "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Enable": true,
                     "InteractImageKey": "interactCurusor",
+                    "InteractSize": 24.0,
                     "NormalImageKey": "cursor",
+                    "NormalSize": 9.6,
                     "Type": "InteractionCursor"
                 }
             ],
@@ -1243,6 +1247,12 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
                 }
             ],
             "Layer": 1,
@@ -3402,7 +3412,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "bottle",
+                    "ModelPass": "GEO_Bottle_002",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -3411,7 +3421,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "bottle",
+                    "TexPass": "GEO_Bottle_002",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -3456,7 +3466,7 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
-                    "Gravity": 9.8100004196167,
+                    "Gravity": 150.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -3482,13 +3492,13 @@
                     "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
                     "ShowMarker": true,
-                    "ThrowAngle": 30.0,
-                    "ThrowForce": 100.0,
+                    "ThrowAngle": 10.0,
+                    "ThrowForce": 130.0,
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
-                        "x": 0.20000000298023224,
-                        "y": 0.800000011920929,
-                        "z": 1.0
+                        "x": 0.9200000166893005,
+                        "y": 0.9200000166893005,
+                        "z": 0.8799999952316284
                     },
                     "TrajectoryDuration": 3.0,
                     "TrajectoryStepTime": 0.05000000074505806,
@@ -3524,7 +3534,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "bottle",
+                    "ModelPass": "GEO_Bottle_002",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -3533,7 +3543,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "bottle",
+                    "TexPass": "GEO_Bottle_002",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -3578,7 +3588,7 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
-                    "Gravity": 9.8100004196167,
+                    "Gravity": 150.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -3604,13 +3614,13 @@
                     "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
                     "ShowMarker": true,
-                    "ThrowAngle": 30.0,
-                    "ThrowForce": 100.0,
+                    "ThrowAngle": 10.0,
+                    "ThrowForce": 130.0,
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
-                        "x": 0.20000000298023224,
-                        "y": 0.800000011920929,
-                        "z": 1.0
+                        "x": 0.9200000166893005,
+                        "y": 0.9200000166893005,
+                        "z": 0.8799999952316284
                     },
                     "TrajectoryDuration": 3.0,
                     "TrajectoryStepTime": 0.05000000074505806,

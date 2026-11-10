@@ -457,6 +457,9 @@
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Physics\ProjectileMath.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
@@ -506,6 +509,9 @@
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\StateIdle.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateCook.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\StateInvestigate.cpp">
@@ -647,6 +653,9 @@
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp">
@@ -993,6 +1002,9 @@
     <ClInclude Include="Source\System\Physics\CollisionMath.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Physics\ProjectileMath.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Physics\KinematicMover.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
@@ -1070,6 +1082,9 @@
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateIdle.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateCook.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateInvestigate.h">
@@ -1223,6 +1238,9 @@
       <Filter>Interact</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="IHoldInteracted.h" />

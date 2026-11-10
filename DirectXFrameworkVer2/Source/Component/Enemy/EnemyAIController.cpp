@@ -26,7 +26,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("SuspicionDecrease", "Suspicion Decrease", mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
 	RegisterFloatProperty("MinimumVisibility", "Minimum Visibility", mMinimumVisibility, 0.01f, 0.0f, 1.0f);
 	RegisterFloatProperty("MinimumDistanceFactor", "Minimum Distance Factor", mMinimumDistanceFactor, 0.01f, 0.0f, 1.0f);
-
+	RegisterBoolProperty("StartCooking", "Start Cooking", mStartCooking);
 
 }
 
@@ -40,7 +40,8 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
 	mEnemyAIBlackBoard.Init();
-	mEnemyStateMachine.Init(&mEnemyAIContext);
+	// 調理する敵はキッチンに置かれた場所と向きのまま作業させ、それ以外の敵は従来どおり巡回から始める。
+	mEnemyStateMachine.Init(&mEnemyAIContext, mStartCooking ? EnemyStateType::Cook : EnemyStateType::Patrol);
 }
 
 void EnemyAIController::UpdateRuntime(float deltaTime)
@@ -137,12 +138,14 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 
 	//聴覚情報の更新
 	DirectX::SimpleMath::Vector3 heardPosition;
+	SELabel heardLabel = SELabel::Max;
 	//現在フレームで新しい音を聞いた場合だけtrueにする
 	mEnemyAIBlackBoard.mHeardSound = false;
-	if (hearing && hearing->ConsumeLastHeardPosition(heardPosition))
+	if (hearing && hearing->ConsumeLastHeardSound(heardPosition, heardLabel))
 	{
 		mEnemyAIBlackBoard.mHeardSound = true;
 		mEnemyAIBlackBoard.mLastHeardPosition = heardPosition;
+		mEnemyAIBlackBoard.mLastHeardLabel = heardLabel;
 		mEnemyAIBlackBoard.mTimeSinceSoundHeard = 0.0f;
 	}
 	else
@@ -189,6 +192,9 @@ void EnemyAIController::DebugComponent()
 			break;
 		case EnemyStateType::Attack:
 			stateName = "Attack";
+			break;
+		case EnemyStateType::Cook:
+			stateName = "Cook";
 			break;
 	}
 

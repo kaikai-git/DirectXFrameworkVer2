@@ -65,6 +65,8 @@ public:
 	void Play() { mPlaying = true; }
 	/** @brief アニメーション再生を一時停止する */
 	void Pause() { mPlaying = false; }
+	/** @brief 現在の再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
+	float GetAnimationTime() const { return mAnimationTime; }
 
 private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */

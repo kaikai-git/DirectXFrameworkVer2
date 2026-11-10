@@ -35,6 +35,13 @@ class NavMeshAgent :public Component
 	IndexBuffer mPathDebugIndexBuffer;                  ///<GPUへ送る線分インデックス
 	bool CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Vector3>& pathPoints);      ///<経路を線分へ変換する
 	void CompletePath();                                ///<経路の最終地点へ到着したときの終了処理
+	/**
+	 * @brief 現在地から目的地までの経路を求めて追従を始める
+	 * @param destination 目的地
+	 * @param allowClosestReachable 目的地へ届かない場合に、到達できる範囲で目的地の近くの地点を代わりに使うか
+	 * @return 経路を設定できた場合はtrue
+	 */
+	bool StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable);
 
 public:
 	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
@@ -43,6 +50,12 @@ public:
 	void DrawDebug(Renderer* renderer)override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::NavMesh; }
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
+	/**
+	 * @brief 目的地へ届かない場合でも、到達できる範囲で目的地の近くの地点へ向かう
+	 * @param destination 向かいたい座標。NavMeshの上とは限らない
+	 * @return 経路を設定できた場合はtrue
+	 */
+	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }
 	bool HasPath() const{return mHasPath;}

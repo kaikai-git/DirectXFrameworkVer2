@@ -661,7 +661,7 @@ void Debugger::ShowCurrentSceneName()
     }
     else if (ImGui::Button("LoadingScene"))
     {
-        sceneManager.RequestChangeScene(SceneName::Loading);
+       // sceneManager.RequestChangeScene(SceneName::Loading);
     }
 
     ImGui::End();

@@ -43,12 +43,13 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 	//todo 距離減衰と遮蔽物判定も入れる
 
 	mLastHeardPosition = soundEvent.position;
+	mLastHeardLabel = soundEvent.seLabel;
 	mHasNewSound = true;
 
 }
 
-bool EnemyHearing::ConsumeLastHeardPosition(
-	DirectX::SimpleMath::Vector3& outPosition)
+bool EnemyHearing::ConsumeLastHeardSound(
+	DirectX::SimpleMath::Vector3& outPosition, SELabel& outLabel)
 {
 	if (!mHasNewSound)
 	{
@@ -56,6 +57,7 @@ bool EnemyHearing::ConsumeLastHeardPosition(
 	}
 
 	outPosition = mLastHeardPosition;
+	outLabel = mLastHeardLabel;
 	mHasNewSound = false;
 
 	return true;

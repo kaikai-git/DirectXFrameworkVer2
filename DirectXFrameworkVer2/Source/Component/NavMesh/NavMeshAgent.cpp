@@ -123,6 +123,16 @@ void NavMeshAgent::DrawDebug(Renderer* renderer)
 
 bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 {
+	return StartPath(destination, false);
+}
+
+bool NavMeshAgent::SetDestinationNear(const DirectX::SimpleMath::Vector3& destination)
+{
+	return StartPath(destination, true);
+}
+
+bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable)
+{
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
@@ -136,7 +146,10 @@ bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destinatio
 	const Vector3 startPosition =mTransform->GetWorldPosition();
 
 	//目的地があればその経路をmPathに入れる
-	const bool found = NavigationSystem::GetInstance().FindPath(startPosition, destination, mPath);
+	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
+	const bool found = allowClosestReachable
+		? navigationSystem.FindPathToClosestReachablePoint(startPosition, destination, mPath)
+		: navigationSystem.FindPath(startPosition, destination, mPath);
 	if (found)
 	{
 		if (!CreatePathDebugMesh(mPath))

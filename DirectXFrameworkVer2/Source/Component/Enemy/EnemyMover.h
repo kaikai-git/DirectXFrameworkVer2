@@ -41,6 +41,14 @@ public:
 
 	bool SetDestination(GameObject* gameObject);
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
+	/**
+	 * @brief 音源のように床の上とは限らない地点の近くへ向かう
+	 *
+	 * 真下の面を基準に経路を探し、そこへ届かない場合も到達できる範囲でその近くまで進む。
+	 * @param position 向かいたいワールド座標
+	 * @return 経路を設定できた場合はtrue
+	 */
+	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& position);
 	void Stop();
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;

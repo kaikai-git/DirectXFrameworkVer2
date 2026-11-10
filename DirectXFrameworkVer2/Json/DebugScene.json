@@ -312,17 +312,17 @@
             "Active": true,
             "Components": [
                 {
-                    "AnimationPass": "BagMan_Idle",
+                    "AnimationPass": "Warden_Idle_v26",
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "BagMan_Mesh_Tpose",
+                    "ModelPass": "Warden_Mesh_v26",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.5,
+                    "PlaybackSpeed": 1.0,
                     "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
@@ -367,12 +367,12 @@
                     "Type": "NavMeshAgent"
                 },
                 {
-                    "DashFootstepInterval": 0.3499999940395355,
-                    "DashSpeed": 30.0,
+                    "DashFootstepInterval": 0.65,
+                    "DashSpeed": 17.6613148359152,
                     "Enable": true,
                     "Type": "EnemyMover",
-                    "WalkFootstepInterval": 0.550000011920929,
-                    "WalkSpeed": 10.0
+                    "WalkFootstepInterval": 0.6,
+                    "WalkSpeed": 13.999822735786438
                 },
                 {
                     "DrawVision": true,
@@ -387,10 +387,10 @@
                     "Type": "EnemyHearing"
                 },
                 {
-                    "AttackDuration": 0.800000011920929,
+                    "AttackDuration": 2.5,
                     "AttackRange": 11.399999618530273,
                     "Enable": true,
-                    "HitTiming": 0.3499999940395355,
+                    "HitTiming": 1.0666666666666667,
                     "Type": "EnemyAttack"
                 },
                 {
@@ -402,12 +402,12 @@
                     "Type": "EnemyAIController"
                 },
                 {
-                    "AttackAnimation": "BagMan_Attack",
+                    "AttackAnimation": "Warden_Player_Overhead_v26",
                     "Enable": true,
-                    "IdleAnimation": "BagMan_Idle",
-                    "RunAnimation": "BagMan_Run",
+                    "IdleAnimation": "Warden_Idle_v26",
+                    "RunAnimation": "Warden_LongStride_v26",
                     "Type": "EnemyAnimator",
-                    "WalkAnimation": "BagMan_Walk"
+                    "WalkAnimation": "Warden_Walk_v26"
                 }
             ],
             "Layer": 1,

@@ -38,6 +38,8 @@ enum class SELabel
 	TV,			//テレビの点灯中に鳴る音
 	// SoundDatabase.jsonは並び順で各SEへ対応付けるため、新しいSEは必ず末尾へ追加する
 	LightSwitch,	//壁スイッチを切り替える音
+	CuttingA,	//調理中の敵が鉈をまな板へ振り下ろす音A。Bと交互に鳴らして同じ音の繰り返しに聞こえにくくする
+	CuttingB,	//調理中の敵が鉈をまな板へ振り下ろす音B
 	Max
 };
 
@@ -94,6 +96,8 @@ inline const char* GetLabelName(SELabel label)
 	case SELabel::ClockChime: return "ClockChime";
 	case SELabel::TV: return "TV";
 	case SELabel::LightSwitch: return "LightSwitch";
+	case SELabel::CuttingA: return "CuttingA";
+	case SELabel::CuttingB: return "CuttingB";
 
 
 	default:              return "Unknown";

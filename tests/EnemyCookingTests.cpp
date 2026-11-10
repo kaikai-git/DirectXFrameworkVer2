@@ -1,0 +1,290 @@
+﻿#include "Component/Enemy/EnemyAIController.h"
+#include "Component/Enemy/EnemyAnimator.h"
+#include "Component/Enemy/EnemyMover.h"
+#include "Component/Gimmick/GrandfatherClock.h"
+#include "Component/Item/ItemComponent.h"
+#include "Component/NavMesh/NavMeshAgent.h"
+#include "Asset/AssetRegistry.h"
+#include "CameraComponent.h"
+#include "ComponentFactory.h"
+#include "GameObject.h"
+#include "ISoundObserver.h"
+#include "NavigationSystem.h"
+#include "RenderTestSupport.h"
+#include "Renderer.h"
+#include "ResolvedSoundEvent.h"
+#include "SceneManager.h"
+#include "SkeletalMeshRenderer.h"
+#include "SoundDataBase.h"
+#include "SoundEventSystem.h"
+#include "Transform.h"
+#include "EngineTestSupport.h"
+#include <ScreenGrab.h>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <wincodec.h>
+#pragma comment(lib, "windowscodecs.lib")
+
+using namespace DirectX::SimpleMath;
+
+namespace
+{
+	constexpr const char* CookAnimation = "Warden_Kitchen_Work_Loop_v26";
+	constexpr const char* WalkAnimation = "Warden_Walk_v26";
+	constexpr float FrameTime = 1.0f / 60.0f;
+	// 調理アニメーションで鉈がまな板に当たる時刻（秒）。アニメーションの鉈のボーンが最も低くなるtickから求めた値。
+	constexpr float ExpectedChopTimes[] = { 104.0f / 60.0f, 198.0f / 60.0f, 288.0f / 60.0f, 532.0f / 60.0f };
+
+	/** @brief 発生した音を、発生した時刻と一緒に記録する */
+	class SoundRecorder : public ISoundObserver
+	{
+	public:
+		struct Record
+		{
+			ResolvedSoundEvent soundEvent;
+			float time = 0.0f;	//記録を始めてからの経過時間
+		};
+		std::vector<Record> records;
+		float currentTime = 0.0f;
+		void OnSoundEmitted(const ResolvedSoundEvent& soundEvent) override { records.push_back({ soundEvent, currentTime }); }
+	};
+
+	/** @brief 検証に使う敵のComponent一式 */
+	struct EnemyParts
+	{
+		GameObject* object = nullptr;
+		EnemyAIController* ai = nullptr;
+		EnemyAnimator* animator = nullptr;
+		EnemyMover* mover = nullptr;
+		NavMeshAgent* agent = nullptr;
+		SkeletalMeshRenderer* renderer = nullptr;
+
+		/**
+		 * @brief ゲームと同じ順に1フレーム分だけ敵を更新する
+		 * @param deltaTime 経過時間
+		 */
+		void Update(float deltaTime) const
+		{
+			renderer->UpdateRuntime(deltaTime);
+			ai->UpdateRuntime(deltaTime);
+			mover->UpdateRuntime(deltaTime);
+			agent->UpdateRuntime(deltaTime);
+			animator->UpdateRuntime(deltaTime);
+		}
+	};
+
+	/**
+	 * @brief 本番のパス順で1フレーム描いて画像に保存する
+	 * @param renderer 描画先のRenderer
+	 * @param scene 描画するシーン
+	 * @param eye カメラの位置
+	 * @param target カメラの注視点
+	 * @param filePath 保存先
+	 */
+	void Capture(Renderer& renderer, Scene* scene, const Vector3& eye, const Vector3& target, const std::filesystem::path& filePath)
+	{
+		Matrix view = DirectX::XMMatrixLookAtLH(eye, target, Vector3::UnitY);
+		Matrix projection = DirectX::XMMatrixPerspectiveFovLH(
+			DirectX::XMConvertToRadians(CameraComponent::FieldOfViewDegrees), 1280.0f / 720.0f, 0.1f, 1000.0f);
+		RenderScenePasses(renderer, scene, view, projection);
+		renderer.ApplyPostProcess(true);
+		const Microsoft::WRL::ComPtr<ID3D11Texture2D> target2D = GetBoundTarget();
+		Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target2D.Get(),
+			GUID_ContainerFormatPng, filePath.c_str())), "Save image");
+	}
+
+	/**
+	 * @brief AlphaSceneで、キッチンの敵が調理を続け、包丁の音を鳴らし、古時計の鐘にだけ気付いて向かうことを確かめる
+	 * @param outputDir 確認用の画像の保存先
+	 */
+	void TestKitchenCookingAndClock(const std::filesystem::path& outputDir)
+	{
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Alpha);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		scene->StartEditor();
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+		scene->UpdateRuntime(0.0f);
+		scene->UpdateRuntime(0.0f);
+		Require(NavigationSystem::GetInstance().IsReady(), "AlphaScene navigation must load");
+
+		EnemyParts enemy;
+		enemy.object = scene->FindGameObject("Enemy");
+		Require(enemy.object != nullptr, "AlphaScene must contain the enemy");
+		enemy.ai = enemy.object->GetComponent<EnemyAIController>();
+		enemy.animator = enemy.object->GetComponent<EnemyAnimator>();
+		enemy.mover = enemy.object->GetComponent<EnemyMover>();
+		enemy.agent = enemy.object->GetComponent<NavMeshAgent>();
+		enemy.renderer = enemy.object->GetComponent<SkeletalMeshRenderer>();
+		Require(enemy.ai && enemy.animator && enemy.mover && enemy.agent && enemy.renderer, "Enemy must have its AI, animation and movement");
+
+		// プレイヤーが視界に入って追跡へ移らないよう、検証中は家の外の遠くへ離しておく。
+		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
+		Require(player != nullptr, "AlphaScene must contain the player");
+		player->GetTransform()->SetWorldPosition(Vector3(0.0f, -1000.0f, 0.0f));
+
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Cook, "Kitchen enemy must start cooking");
+		Require(enemy.animator->GetCurrentAnimationKey() == CookAnimation, "Cooking enemy must play the kitchen work loop");
+		Require(!enemy.mover->HasPath(), "Cooking enemy must stay at its spot");
+		const Vector3 cookingPosition = enemy.object->GetTransform()->GetWorldPosition();
+
+		// 1ループ（10秒）より少し長く調理させ、振り下ろしの時刻にAとBの音が交互に鳴ることを確かめる。
+		SoundRecorder recorder;
+		SoundEventSystem::GetInstance().AddObserver(&recorder);
+		for (int frame = 0; frame < 630; ++frame)
+		{
+			recorder.currentTime = (frame + 1) * FrameTime;
+			enemy.Update(FrameTime);
+		}
+		std::vector<SoundRecorder::Record> cuts;
+		for (const SoundRecorder::Record& record : recorder.records)
+		{
+			if (record.soundEvent.seLabel == SELabel::CuttingA || record.soundEvent.seLabel == SELabel::CuttingB)
+			{
+				cuts.push_back(record);
+			}
+		}
+		Require(cuts.size() == 4, "One loop must chop four times, got " + std::to_string(cuts.size()));
+		for (std::size_t index = 0; index < cuts.size(); ++index)
+		{
+			const SELabel expectedLabel = index % 2 == 0 ? SELabel::CuttingA : SELabel::CuttingB;
+			Require(cuts[index].soundEvent.seLabel == expectedLabel, "Chops must alternate between CuttingA and CuttingB");
+			// 時刻を通過したフレームで鳴るので、予定の時刻から1フレーム以内に鳴る。
+			const float delay = cuts[index].time - ExpectedChopTimes[index];
+			Require(delay >= 0.0f && delay <= FrameTime + 0.0001f,
+				"Chop " + std::to_string(index) + " must sound when the cleaver hits, at " + std::to_string(cuts[index].time));
+			Require(cuts[index].soundEvent.source == enemy.object, "Chop sound must come from the enemy");
+			Require(cuts[index].soundEvent.affectsGameplay && cuts[index].soundEvent.maxDistance > 0.0f,
+				"Chop sound must fade with distance for the player");
+		}
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Cook, "Enemy must not react to its own chopping");
+
+		// 次に鉈がまな板に当たる瞬間まで進め、その姿を肩越しと横から描いて残す。
+		const std::size_t recordedBeforeChop = recorder.records.size();
+		for (int frame = 0; frame < 180 && recorder.records.size() == recordedBeforeChop; ++frame)
+		{
+			enemy.Update(FrameTime);
+		}
+		Require(recorder.records.size() > recordedBeforeChop, "Next chop must come within the loop");
+		constexpr UINT Width = 1280;
+		constexpr UINT Height = 720;
+		HWND window = CreateWindowExW(0, L"STATIC", L"Enemy cooking test", WS_OVERLAPPEDWINDOW, 0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Require(window != nullptr, "Hidden window");
+		Renderer renderer;
+		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
+		Vector3 forward = enemy.object->GetTransform()->GetForward();
+		forward.y = 0.0f;
+		forward.Normalize();
+		const Vector3 right = Vector3::UnitY.Cross(forward);
+		const Vector3 chest = cookingPosition + Vector3::UnitY * 18.0f;
+		std::cout << "Cooking position (" << cookingPosition.x << ", " << cookingPosition.y << ", " << cookingPosition.z
+			<< ") forward (" << forward.x << ", " << forward.z << ")\n";
+		Capture(renderer, scene, chest - forward * 22.0f + right * 8.0f + Vector3::UnitY * 10.0f, chest + forward * 8.0f, outputDir / "enemy_cooking_back.png");
+		Capture(renderer, scene, chest + right * 30.0f + forward * 6.0f + Vector3::UnitY * 4.0f, chest + forward * 4.0f, outputDir / "enemy_cooking_side.png");
+		renderer.UninitWindow();
+		DestroyWindow(window);
+
+		// 調理に集中しているので、近くで瓶が割れても、走る足音がしても持ち場を離れない。
+		for (const SELabel label : { SELabel::GlassCrack, SELabel::Dash })
+		{
+			SoundEmitRequest noise{};
+			noise.seLabel = label;
+			noise.position = cookingPosition + Vector3(10.0f, 0.0f, 0.0f);
+			SoundEventSystem::GetInstance().Emit(noise);
+			enemy.Update(FrameTime);
+			Require(enemy.ai->GetCurrentState() == EnemyStateType::Cook && !enemy.mover->HasPath(),
+				std::string("Cooking enemy must ignore ") + GetLabelName(label));
+		}
+
+		// プレイヤーが古時計に分針を取り付けると鐘が鳴り、敵はそれに気付いて時計へ向かう。
+		GameObject* clockObject = scene->FindGameObject("Clock");
+		GameObject* minuteHandObject = scene->FindGameObject("ClockMinuteHand");
+		Require(clockObject && minuteHandObject, "AlphaScene must contain the clock and its minute hand");
+		auto* clock = clockObject->GetComponent<GrandfatherClock>();
+		auto* minuteHand = minuteHandObject->GetComponent<ItemComponent>();
+		Require(clock && minuteHand, "Clock must accept the minute hand");
+		ItemUseContext context{};
+		context.user = player;
+		context.target = clockObject;
+		recorder.records.clear();
+		Require(minuteHand->Use(context) == ItemUseResult::Consumed, "Installing the minute hand must succeed");
+		Require(!recorder.records.empty() && recorder.records.front().soundEvent.seLabel == SELabel::ClockChime, "Installing the minute hand must ring the clock");
+
+		enemy.Update(FrameTime);
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Cooking enemy must notice the clock chime");
+		Require(enemy.mover->HasPath(), "Enemy must find a path toward the clock");
+
+		// 時計まで歩かせる。続けて鳴る鐘も時計の位置なので、行き先は変わらない。
+		const Vector3 clockPosition = clockObject->GetTransform()->GetWorldPosition();
+		bool hasWalked = false;
+		for (int frame = 0; frame < 60 * 60 && !enemy.mover->HasArrived(); ++frame)
+		{
+			clock->UpdateRuntime(FrameTime);
+			enemy.Update(FrameTime);
+			hasWalked = hasWalked || enemy.animator->GetCurrentAnimationKey() == WalkAnimation;
+			Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Enemy must keep heading to the clock");
+		}
+		Require(enemy.mover->HasArrived(), "Enemy must reach the clock");
+		Require(hasWalked, "Enemy must walk to the clock");
+		Vector3 gap = enemy.object->GetTransform()->GetWorldPosition() - clockPosition;
+		gap.y = 0.0f;
+		std::cout << "Enemy stopped " << gap.Length() << " from the clock\n";
+		Require(gap.Length() < 40.0f, "Enemy must stop near the clock, distance " + std::to_string(gap.Length()));
+
+		// 調べ終えたら巡回へ移り、キッチンへは戻らない。
+		for (int frame = 0; frame < 60 * 10 && enemy.ai->GetCurrentState() == EnemyStateType::Investigate; ++frame)
+		{
+			enemy.Update(FrameTime);
+		}
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Patrol, "Enemy must patrol after investigating the clock");
+
+		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
+		SoundEventSystem::GetInstance().Clear();
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+}
+
+/** @brief キッチンで調理する敵の、アニメーション・包丁の音・物音への反応・古時計への移動を検証する */
+int main()
+{
+	const auto projectDir = std::filesystem::current_path();
+	auto& manager = SceneManager::GetInstance();
+	try
+	{
+		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
+		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
+		ComponentFactory::RegisterComponents();
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
+		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
+		Require(!AssetRegistry::GetInstance().GetSoundPath("SE_CuttingA").empty() &&
+			!AssetRegistry::GetInstance().GetSoundPath("SE_CuttingB").empty(), "Cutting sounds must be registered assets");
+		Require(SoundDataBase::GetInstance().GetDefinition(SELabel::CuttingA).assetKey == "SE_CuttingA" &&
+			SoundDataBase::GetInstance().GetDefinition(SELabel::CuttingB).assetKey == "SE_CuttingB",
+			"Sound database must map the cutting labels to their sounds");
+
+		const auto outputDir = projectDir.parent_path() / "x64/EnemyCookingTests";
+		std::filesystem::create_directories(outputDir);
+		TestKitchenCookingAndClock(outputDir);
+
+		manager.Uninit();
+		std::cout << "PASS: kitchen cooking animation, alternating chop sounds, ignoring other noises, walking to the clock and patrolling\n";
+		return 0;
+	}
+	catch (const std::exception& error)
+	{
+		std::filesystem::current_path(projectDir);
+		std::cerr << "FAIL: " << error.what() << '\n';
+		std::cerr.flush();
+		// シーンを残したまま静的オブジェクトの破棄へ進むとプロセスが終了しない場合があるため、ここで終える。
+		std::_Exit(1);
+	}
+}
