@@ -7,8 +7,9 @@
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
 #include "InputAction.h"
-#include "ScenePreloader.h"
+#include "SceneBuilder.h"
 #include "Shader.h"
+#include <cassert>
 #include <chrono>
 #include <iostream>
 const char* SceneNameToString(SceneName sceneName)
@@ -29,7 +30,7 @@ const char* SceneNameToString(SceneName sceneName)
 }
 
 SceneManager::SceneManager()
-    : mScenePreloader(std::make_unique<ScenePreloader>())
+    : mSceneBuilder(std::make_unique<SceneBuilder>())
 {
 
 }
@@ -39,7 +40,7 @@ SceneManager::~SceneManager()
 
 void SceneManager::Uninit()
 {
-    //ワーカーはDeviceとResourceManagerを使うため、それらの解放より前に止める。
+    //ワーカーはDeviceとResourceManagerを使い、作りかけのシーンもGPUリソースを持つため、それらの解放より前に止めて破棄する。
     CancelSceneLoad();
     //LightComponentやEnemyHearingのデストラクタが各管理システムへ
     //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
@@ -125,12 +126,12 @@ bool SceneManager::IsSceneLoading() const
 
 bool SceneManager::IsSceneLoadReady() const
 {
-    return mIsSceneLoading && mScenePreloader->IsFinished();
+    return mIsSceneLoading && mSceneBuilder->IsFinished();
 }
 
 float SceneManager::GetSceneLoadProgress() const
 {
-    return mIsSceneLoading ? mScenePreloader->GetProgress() : 0.0f;
+    return mIsSceneLoading ? mSceneBuilder->GetProgress() : 0.0f;
 }
 
 /**
@@ -148,26 +149,37 @@ void SceneManager::ApplyPendingChanges()
 		return;
 	}
 
-	QueueLoadedSceneChange();
-
-	if (mHasPendingSceneChange)
+	// 新しい遷移の要求がある場合はCanActivateBuiltSceneがfalseを返し、下の要求の処理が優先される。
+	const bool activateBuiltScene = CanActivateBuiltScene();
+	if (activateBuiltScene || mHasPendingSceneChange)
 	{
-		// 新しい遷移の要求は、進行中の読み込みより優先する。完了済みならワーカーの後始末だけで済む。
-		CancelSceneLoad();
-
 		const auto changeStartTime = std::chrono::steady_clock::now();
 
-		// Editでは更新が止まりロード画面を動かせないため、ロード画面の要求でも同期で切り替える。
-		const bool useLoadingScreen = mPendingUsesLoadingScreen && IsRuntimeSession();
-		mPendingUsesLoadingScreen = false;
-		if (!(useLoadingScreen ? BeginSceneLoad() : ApplySceneChange()))
+		bool useLoadingScreen = false;
+		bool isChanged = false;
+		if (activateBuiltScene)
+		{
+			// ロード画面が暗転した後なので、配置と開始の間メインスレッドが止まっても見えない。
+			isChanged = ActivateBuiltScene();
+		}
+		else
+		{
+			// 新しい遷移の要求は、進行中の生成より優先する。完了済みならワーカーの後始末と、使わなくなったシーンの破棄だけで済む。
+			CancelSceneLoad();
+
+			// Editでは更新が止まりロード画面を動かせないため、ロード画面の要求でも同期で切り替える。
+			useLoadingScreen = mPendingUsesLoadingScreen && IsRuntimeSession();
+			mPendingUsesLoadingScreen = false;
+			isChanged = useLoadingScreen ? BeginSceneLoad() : ApplySceneChange();
+		}
+		if (!isChanged)
 		{
 			// 遷移先を作れなかった場合は、従来どおりモード切替要求を次フレームに残す。
 			return;
 		}
 
 		// Pause中のシーン変更でも新しいSceneはRuntimeとして初期化し、更新だけを止める。
-		// ロード画面を使う場合は、先読みが終わった後のシーン変更で同じ処理を行う。
+		// ロード画面を使う場合は、生成が終わった後のActivateBuiltSceneの後で同じ処理を行う。
 		if (!useLoadingScreen && IsRuntimeSession())
 		{
 			// Releaseの初回起動は直接Playになるため、StartRuntime前に復元用の状態を確保する。
@@ -175,7 +187,7 @@ void SceneManager::ApplyPendingChanges()
 			mCurrentSceneObj->StartRuntime();
 		}
 
-		// シーン変更でメインスレッドが止まる長さの目安。組み立てもロード画面で行うべきかの判断に使う。
+		// シーン変更でメインスレッドが止まる長さの目安。ロード画面の後は、配置とStartRuntimeだけにかかった時間になる。
 		const std::chrono::duration<float, std::milli> changeTime = std::chrono::steady_clock::now() - changeStartTime;
 		std::cout << "SceneManager: changed to " << SceneNameToString(mCurrentScene) << " in " << changeTime.count() << "ms" << std::endl;
 	}
@@ -283,8 +295,8 @@ bool SceneManager::BeginSceneLoad()
 	mHasPendingSceneChange = false;
 
 	std::unique_ptr<Scene> loadingScene = CreateScene(SceneName::Loading);
-	// JSONのパスを得るためだけに作る。GameObjectは先読みの後のシーン変更で、改めて作り直したシーンへ生成する。
-	const std::unique_ptr<Scene> targetScene = CreateScene(targetSceneName);
+	// 遷移先のシーンはここで作ってワーカーへ渡し、GameObjectを生成させる。現在のシーンになるのは生成が終わった後。
+	std::unique_ptr<Scene> targetScene = CreateScene(targetSceneName);
 	if (!loadingScene || !targetScene)
 	{
 		return false;
@@ -302,24 +314,40 @@ bool SceneManager::BeginSceneLoad()
 	mCurrentSceneObj->Init(mWindowManagers);
 	mCurrentSceneObj->StartRuntime();
 
-	// ResourceManagerとShaderはロックを持たないため、ロード画面の読み込みがすべて終わってからワーカーを起動する。
+	// キャッシュはmutexで守られているので順序は安全性に関係しないが、ロード画面の表示に使うアセットを先に読み終え、
+	// ワーカーの読み込みと取り合わずに最初のフレームからロード画面を描けるよう、開始処理の後でワーカーを起動する。
 	mIsSceneLoading = true;
-	mScenePreloader->Begin(targetScene->GetSceneJsonPath());
+	mSceneBuilder->Begin(std::move(targetScene));
 	return true;
 }
 
-void SceneManager::QueueLoadedSceneChange()
+bool SceneManager::CanActivateBuiltScene() const
 {
 	// 別の遷移が予約済みならそちらを優先する。Pause中はロード画面も止まるので、切替もResumeまで待つ。
-	if (!IsSceneLoadReady() || mIsSceneLoadCompletionHeld || mHasPendingSceneChange || !IsSimulationRunning())
+	return IsSceneLoadReady() && !mIsSceneLoadCompletionHeld && !mHasPendingSceneChange && IsSimulationRunning();
+}
+
+bool SceneManager::ActivateBuiltScene()
+{
+	// 壊れたシーンデータでTakeBuiltSceneが例外を投げても、読み込み中のまま残らないよう先に終了扱いにする。
+	mIsSceneLoading = false;
+	mIsSceneLoadCompletionHeld = false;
+	std::unique_ptr<Scene> builtScene = mSceneBuilder->TakeBuiltScene();
+	if (!builtScene)
 	{
-		return;
+		return false;
 	}
 
-	// 既存のシーン変更と同じ経路で生成する。ロード画面が暗転した後なので、生成中に止まっても見えない。
-	mPendingScene = mSceneLoadTarget;
-	mHasPendingSceneChange = true;
-	mPendingUsesLoadingScreen = false;
+	// EndFrameから呼ばれるため、描画側がロード画面を参照し終えた後に破棄できる。
+	Debugger::GetInstance().ClearSelection();
+	mCurrentSceneObj.reset();
+	mCurrentSceneObj = std::move(builtScene);
+	mCurrentScene = mSceneLoadTarget;
+
+	// 足りないカメラはGameObject::Instantiateで現在のシーンへ補われるため、現在のシーンにしてから配置する。
+	// ワーカーで登録を遅らせたライトなどは、この後のStartRuntimeで登録される。
+	mCurrentSceneObj->Attach(mWindowManagers);
+	return true;
 }
 
 void SceneManager::CancelSceneLoad()
@@ -328,7 +356,8 @@ void SceneManager::CancelSceneLoad()
 	{
 		return;
 	}
-	mScenePreloader->Cancel();
+	// ワーカーの終了を待ってから、作りかけのシーンをこのメインスレッドで破棄する。
+	mSceneBuilder->Cancel();
 	mIsSceneLoading = false;
 	mIsSceneLoadCompletionHeld = false;
 }
@@ -367,5 +396,8 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneName sceneName)
 
 Scene* SceneManager::GetCurrentScene()
 {
+	// ワーカーが生成中のGameObjectから呼ぶと、ロード画面のシーンを触ってしまい、メインスレッドとも競合する。
+	// 生成先はScene::LoadGameObjectFromJsonが直接指定しているので、ここに来た場合は不具合としてDebugビルドで止める。
+	assert(!SceneBuilder::IsBuildingOnThisThread());
 	return mCurrentSceneObj.get();
 }

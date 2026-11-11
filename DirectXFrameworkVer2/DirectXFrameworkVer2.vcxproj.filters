@@ -346,7 +346,7 @@
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\Manager\ScenePreloader.cpp">
+    <ClCompile Include="Source\Scene\Manager\SceneBuilder.cpp">
       <Filter>Scene\Manager</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Image\Texture.cpp">
@@ -870,7 +870,7 @@
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\Manager\ScenePreloader.h">
+    <ClInclude Include="Source\Scene\Manager\SceneBuilder.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\stb\stb_image.h">

@@ -75,6 +75,13 @@
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\Environment;$(ProjectDir)Source\Component\GameFlow;$(ProjectDir)Source\Component\Player;$(ProjectDir)Source\Component\Title;$(ProjectDir)Source\Component\UI;$(ProjectDir)Source\Component\UI\Title;$(ProjectDir)Source\Interact;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Render\PostProcess;$(ProjectDir)Source\System\Render\Shadow;$(ProjectDir)Source\System\Render\Text;$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <!-- 実行時はRenderer::CompileShaderがHLSLの隣の.csoを読み込むため、同じ場所へ出力する。
+         実行時のコンパイル（vs_5_0/ps_5_0）と同じ結果になるよう、シェーダーモデルとエントリポイントを全シェーダーでそろえる。 -->
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <ObjectFileOutput>$(ProjectDir)%(RelativeDir)%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
   </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(LibraryPath)</LibraryPath>
@@ -290,7 +297,7 @@
     <ClCompile Include="Source\Prefab\PrefabUtility.cpp" />
     <ClCompile Include="Source\Prefab\PrefabInstance.cpp" />
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
-    <ClCompile Include="Source\Scene\Manager\ScenePreloader.cpp" />
+    <ClCompile Include="Source\Scene\Manager\SceneBuilder.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
@@ -492,7 +499,7 @@
     <ClInclude Include="Source\Prefab\PrefabUtility.h" />
     <ClInclude Include="Source\Prefab\PrefabInstance.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
-    <ClInclude Include="Source\Scene\Manager\ScenePreloader.h" />
+    <ClInclude Include="Source\Scene\Manager\SceneBuilder.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />

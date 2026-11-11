@@ -20,7 +20,7 @@ enum class SceneName
 //シーン識別子をデバッグ表示用の名前へ変換する
 const char* SceneNameToString(SceneName sceneName);
 
-class ScenePreloader;
+class SceneBuilder;
 
 class SceneManager
 {
@@ -40,13 +40,23 @@ private:
 	/** @brief 現在のシーンをStop時の復元用に記録する */
 	void SavePlaySnapshot();
 	/**
-	 * @brief 現在のシーンをロード画面へ切り替え、予約されたシーンの先読みを始める
+	 * @brief 現在のシーンをロード画面へ切り替え、予約されたシーンのGameObjectをワーカーで生成し始める
 	 * @return ロード画面と遷移先のシーンを作れた場合はtrue
 	 */
 	bool BeginSceneLoad();
-	/** @brief 先読みとロード画面の表示が終わっていれば、遷移先へのシーン変更を予約する */
-	void QueueLoadedSceneChange();
-	/** @brief 先読みを中断する。読み込み中でなければ何もしない */
+	/**
+	 * @brief ワーカーで生成したシーンへ、今のフレームで切り替えてよいかを返す
+	 * @return 生成とロード画面の表示が終わり、ほかの遷移要求も無い場合はtrue
+	 */
+	bool CanActivateBuiltScene() const;
+	/**
+	 * @brief ワーカーで生成したシーンを受け取ってロード画面と入れ替え、シーンへ配置する
+	 *
+	 * 生成中に例外が起きていた場合は、読み込みを終えた状態にしてから投げ直す。
+	 * @return 切り替えた場合はtrue
+	 */
+	bool ActivateBuiltScene();
+	/** @brief シーンの生成を中断し、作りかけのシーンを破棄する。読み込み中でなければ何もしない */
 	void CancelSceneLoad();
 
 	SceneName mCurrentScene = SceneName::Alpha;		// 現在のシーン
@@ -54,8 +64,8 @@ private:
 	bool mHasPendingSceneChange = false;	// シーン変更が予約されているか
 	bool mPendingUsesLoadingScreen = false;	// 予約されたシーン変更でロード画面を表示するか
 
-	std::unique_ptr<ScenePreloader> mScenePreloader;	// ロード画面の裏で次のシーンのアセットを読み込む
-	bool mIsSceneLoading = false;			// ロード画面を表示して次のシーンを読み込んでいる最中か
+	std::unique_ptr<SceneBuilder> mSceneBuilder;	// ロード画面の裏で次のシーンのGameObjectを生成する
+	bool mIsSceneLoading = false;			// ロード画面を表示して次のシーンを生成している最中か
 	SceneName mSceneLoadTarget = SceneName::Alpha;	// ロード画面の後に切り替えるシーン
 	bool mIsSceneLoadCompletionHeld = false;	// ロード画面が切替を待たせているか
 #ifdef _DEBUG
@@ -87,9 +97,9 @@ public:
 	void RequestChangeSceneWithLoading(const SceneName& newScene);
 	/** @brief ロード画面を表示して次のシーンを読み込んでいる最中か @return 読み込み中ならtrue */
 	bool IsSceneLoading() const;
-	/** @brief 先読みが終わり、切替を待つだけの状態か @return 切替可能ならtrue */
+	/** @brief シーンの生成が終わり、切替を待つだけの状態か @return 切替可能ならtrue */
 	bool IsSceneLoadReady() const;
-	/** @brief 先読みの進み具合を返す @return 0～1の割合。読み込み中でなければ0 */
+	/** @brief シーンの生成の進み具合を返す @return 0～1の割合。読み込み中でなければ0 */
 	float GetSceneLoadProgress() const;
 	/**
 	 * @brief 読み込みが終わってもロード画面の表示を続けるかを設定する
@@ -118,7 +128,14 @@ public:
 	bool IsSimulationRunning() const { return mEditorState == EditorState::Play; }
 	bool IsPaused() const { return mEditorState == EditorState::Pause; }
 
-	Scene* GetCurrentScene();	//現在のシーンを取得
+	/**
+	 * @brief 現在のシーンを取得する
+	 *
+	 * ロード中の現在のシーンはロード画面なので、ワーカーが生成中のGameObjectからは呼んではならない。
+	 * Debugビルドでは、生成中のワーカーから呼ばれるとassertで止まる。
+	 * @return 現在のシーン
+	 */
+	Scene* GetCurrentScene();
 	SceneName GetCurrentSceneName() const { return mCurrentScene; }	//現在のシーン識別子を取得
 	void SetWindowManager(std::vector<WindowManager*> windowManagers) { mWindowManagers = windowManagers; }
 };

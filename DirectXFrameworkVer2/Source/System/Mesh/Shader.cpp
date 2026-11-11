@@ -2,6 +2,7 @@
 #include "Renderer.h"
 
 #include <map>
+#include <mutex>
 
 namespace
 {
@@ -13,8 +14,10 @@ namespace
 	};
 
 	// シェーダーの組み合わせごとのコンパイル結果。
-	// ロックを持たないため、ロード用ワーカーの動作中はメインスレッドからCreateを呼ばない（ScenePreloader参照）。
+	// ロード画面の裏でワーカーがシーンを生成している間は、メインスレッドとワーカーの両方からCreateが呼ばれる（SceneBuilder参照）。
 	std::map<std::string, CompiledShader> shaderCache;
+	// shaderCacheのmapを守る。コンパイル自体はロックの外で行う。
+	std::mutex shaderCacheMutex;
 }
 
 //=======================================
@@ -26,17 +29,23 @@ HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElem
 	mPixelShader.Reset();
 	mVertexLayout.Reset();
 
-	// HLSLのコンパイルは1回で数百ミリ秒かかることがあり、Componentの個体ごとに行うとロードの大半を占める。
-	// 同じ組み合わせはGPUオブジェクトを共有して、コンパイルを一度だけにする。
+	// 通常はビルド時に出力した.csoを読むだけだが、HLSLを編集した直後は実行時のコンパイルになり数百ミリ秒かかる。
+	// どちらの場合もComponentの個体ごとに作り直さないよう、同じ組み合わせはGPUオブジェクトを共有して一度だけ作る。
 	const std::string cacheKey = vs + '|' + ps + '|' + std::to_string(static_cast<int>(inputElementType));
-	const auto found = shaderCache.find(cacheKey);
-	if (found != shaderCache.end())
 	{
-		mVertexShader = found->second.vertexShader;
-		mPixelShader = found->second.pixelShader;
-		mVertexLayout = found->second.vertexLayout;
-		return S_OK;
+		std::lock_guard<std::mutex> lock(shaderCacheMutex);
+		const auto found = shaderCache.find(cacheKey);
+		if (found != shaderCache.end())
+		{
+			mVertexShader = found->second.vertexShader;
+			mPixelShader = found->second.pixelShader;
+			mVertexLayout = found->second.vertexLayout;
+			return S_OK;
+		}
 	}
+
+	// 実行時のコンパイルになった場合は数百ミリ秒かかるため、ロックを外して作成する。
+	// ロックしたままだと、ワーカーのコンパイル中にメインスレッドの別のシェーダー取得まで止まってしまう。
 
 	ComPtr<ID3D11VertexShader> vertexShader;
 	ComPtr<ID3D11PixelShader> pixelShader;
@@ -76,16 +85,19 @@ HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElem
 		return hr;
 	}
 
-	mVertexShader = vertexShader;
-	mPixelShader = pixelShader;
-	mVertexLayout = vertexLayout;
-
-	shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, pixelShader, vertexLayout });
+	std::lock_guard<std::mutex> lock(shaderCacheMutex);
+	// ロックを外している間に別のスレッドが同じ組み合わせを登録していた場合は、そちらを使って全員で同じGPUオブジェクトを共有する。
+	const auto inserted = shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, pixelShader, vertexLayout });
+	const CompiledShader& shared = inserted.first->second;
+	mVertexShader = shared.vertexShader;
+	mPixelShader = shared.pixelShader;
+	mVertexLayout = shared.vertexLayout;
 	return S_OK;
 }
 
 void Shader::ClearCache()
 {
+	std::lock_guard<std::mutex> lock(shaderCacheMutex);
 	shaderCache.clear();
 }
 
