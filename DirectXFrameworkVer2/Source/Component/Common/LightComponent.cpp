@@ -2,6 +2,7 @@
 #include "Transform.h"
 #include "Light/LightManager.h"
 #include "DebugDraw.h"
+#include "SceneBuilder.h"
 #include <algorithm>
 #include <cmath>
 
@@ -26,7 +27,12 @@ LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("InnerAngleDegrees", "InnerAngleDegrees", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("OuterAngleDegrees", "OuterAngleDegrees", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 
-    LightManager::GetInstance().RegisterLightComponent(this);
+	// ロード画面の裏で生成中のシーンは、まだ描画されないうえ、LightManagerはロックを持たない。
+	// ワーカーから登録すると描画中のメインスレッドとぶつかるため、その場合は有効化時のStartまで登録を遅らせる。
+	if (!SceneBuilder::IsBuildingOnThisThread())
+	{
+		LightManager::GetInstance().RegisterLightComponent(this);
+	}
 }
 
 LightComponent::~LightComponent()
@@ -45,6 +51,8 @@ void LightComponent::SetIntensity(float intensity)
 
 void LightComponent::StartRuntime()
 {
+	// ワーカーで生成されたライトは、シーンが有効化されるここで初めて登録される。登録済みなら何もしない。
+	LightManager::GetInstance().RegisterLightComponent(this);
     //mLightData.color = Vector3(0.0f, 1.0f, 0.0f);
 	UpdateSpotConeCos();
 }
@@ -59,6 +67,8 @@ void LightComponent::UpdateRuntime(float deltaTime)
  */
 void LightComponent::StartEditor()
 {
+	// StartRuntimeと同じく、ワーカーで生成されたライトの登録を補う。登録済みなら何もしない。
+	LightManager::GetInstance().RegisterLightComponent(this);
    // mLightData.color = Vector3(1.0f, 0.0f, 0.0f);
 	UpdateSpotConeCos();
 }

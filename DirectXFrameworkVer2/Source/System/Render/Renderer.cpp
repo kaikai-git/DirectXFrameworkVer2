@@ -7,7 +7,69 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
 #include "Shader.h"
+#include <filesystem>
 using namespace DirectX::SimpleMath;
+
+namespace
+{
+	/**
+	 * @brief ビルド時に出力した.csoが、元のHLSLとインクルードファイルの変更をすべて反映しているかを調べる
+	 *
+	 * HLSLを編集した直後は、ビルドするまで.csoが古いままになる。
+	 * その場合も編集内容をすぐ確かめられるよう、古い.csoは使わずに実行時にコンパイルさせる。
+	 * @param hlslPath 元のHLSLファイル
+	 * @param csoPath ビルド時に出力されたファイル
+	 * @return .csoをそのまま読み込んでよい場合はtrue
+	 */
+	bool IsCompiledShaderUpToDate(const std::filesystem::path& hlslPath, const std::filesystem::path& csoPath)
+	{
+		std::error_code errorCode;
+		const auto csoTime = std::filesystem::last_write_time(csoPath, errorCode);
+		if (errorCode)
+		{
+			return false;
+		}
+		const auto hlslTime = std::filesystem::last_write_time(hlslPath, errorCode);
+		// HLSLを同梱しない配布物では比べる相手が無いので、.csoをそのまま使う。
+		if (errorCode)
+		{
+			return true;
+		}
+		if (hlslTime > csoTime)
+		{
+			return false;
+		}
+
+		// インクルードファイルだけを編集した場合も.csoは古くなる。どのファイルを読み込むかは解析せず、
+		// シェーダーフォルダ内の.hlsliをすべて比べる。ファイル数が少なく、.csoの読み込みより十分軽い。
+		// 相対パスなら先頭のフォルダ（Shader）全体を、それ以外ならHLSLと同じフォルダだけを調べ、作業フォルダ全体を走査しないようにする。
+		if (!hlslPath.has_parent_path())
+		{
+			return true;
+		}
+		std::filesystem::path searchRoot = hlslPath.is_relative() ? *hlslPath.begin() : hlslPath.parent_path();
+		if (searchRoot == "." || searchRoot == "..")
+		{
+			searchRoot = hlslPath.parent_path();
+		}
+		try
+		{
+			for (const auto& entry : std::filesystem::recursive_directory_iterator(searchRoot))
+			{
+				if (entry.path().extension() == ".hlsli" && entry.last_write_time() > csoTime)
+				{
+					return false;
+				}
+			}
+		}
+		catch (const std::filesystem::filesystem_error&)
+		{
+			// 調べられない場合は古い.csoを使う危険を避け、実行時にコンパイルする。
+			return false;
+		}
+		return true;
+	}
+}
 
 Renderer::Renderer() = default;
 Renderer::~Renderer() = default;
@@ -18,6 +80,7 @@ D3D_FEATURE_LEVEL Renderer::sFeatureLevel = D3D_FEATURE_LEVEL_11_0;
 ID3D11Device* Renderer::sDevice{};
 // コンテキスト＝描画関連を司る機能
 ID3D11DeviceContext* Renderer::sDeviceContext{};
+std::thread::id Renderer::sDeviceContextThreadId{};
 // デプスステンシルステート
 
 ID3D11BlendState* Renderer::sBlendState[static_cast<int>(BlendState::Max)]; // ブレンドステート配列
@@ -55,6 +118,7 @@ HRESULT Renderer::InitDevice()
 	);
 
 	if (FAILED(hr)) return hr;
+	sDeviceContextThreadId = std::this_thread::get_id();
 
 
 	// ラスタライザステート設定
@@ -700,6 +764,7 @@ HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const cha
 
 //--------------------------------------------------------------------------------------
 // シェーダーをファイル拡張子に合わせてコンパイル
+// ビルド時に出力した最新のcsoがあれば読み込み、無いか古い場合だけHLSLを実行時にコンパイルする
 //--------------------------------------------------------------------------------------
 HRESULT Renderer::CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize)
 {
@@ -719,9 +784,12 @@ HRESULT Renderer::CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPC
 	}
 	strcat(csoFileName, ".cso");// ".cso" 拡張子を付加（strcatは文字列を結合）
 
-	//csoファイルがあれば開く
-	FILE* fp;
-	int ret = fopen_s(&fp, csoFileName, "rb");//rbでバイナリファイルとして読み込み専用で開く
+	//ビルド時にコンパイルしたcsoファイルが最新なら開く
+	// HLSLのコンパイルは1組で数百ミリ秒かかり、描画中に初めて作るとその場で止まる。
+	// csoならバイナリを読むだけで済むので、どのタイミングで作っても止まらない。
+	FILE* fp = nullptr;
+	const bool isCompiledShaderUsable = IsCompiledShaderUpToDate(szFileName, csoFileName);
+	int ret = isCompiledShaderUsable ? fopen_s(&fp, csoFileName, "rb") : 1;//rbでバイナリファイルとして読み込み専用で開く
 	if (ret == 0)	//成功時
 	{
 		//ファイルサイズを取得
@@ -861,7 +929,7 @@ bool Renderer::CreateVertexBufferWrite(unsigned int stride, unsigned int vertexn
 }
 
 //CPU書き込み不可能なコンスタントバッファを作成
-bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer)
+bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer, const void* initialData)
 {
 	//コンスタントバッファ生成
 	D3D11_BUFFER_DESC bd;
@@ -872,7 +940,11 @@ bool Renderer::CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConst
 	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;	//コンスタントバッファ
 	bd.CPUAccessFlags = 0;						//CPUアクセス不要
 
-	HRESULT hr = sDevice->CreateBuffer(&bd, nullptr, pConstantBuffer);
+	// Deviceの生成関数はスレッドをまたいで呼べるが、UpdateSubresourceは描画用コンテキストを使う。
+	// 初期値は生成時に渡し、ワーカーから作成してもコンテキストに触れないようにする。
+	D3D11_SUBRESOURCE_DATA initData{};
+	initData.pSysMem = initialData;
+	HRESULT hr = sDevice->CreateBuffer(&bd, initialData ? &initData : nullptr, pConstantBuffer);
 
 	if (FAILED(hr))
 	{

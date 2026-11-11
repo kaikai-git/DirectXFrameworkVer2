@@ -5,10 +5,16 @@
 #include "ResolvedSoundEvent.h"
 #include "SoundEventSystem.h"
 #include "Enemy/EnemyMover.h"
+#include "SceneBuilder.h"
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
-	SoundEventSystem::GetInstance().AddObserver(this);
+	// ロード画面の裏で生成中のシーンの敵は、まだ音を聞く必要がない。
+	// SoundEventSystemはロックを持たず、ワーカーから登録すると更新中のメインスレッドとぶつかるため、有効化時のStartRuntimeまで遅らせる。
+	if (!SceneBuilder::IsBuildingOnThisThread())
+	{
+		SoundEventSystem::GetInstance().AddObserver(this);
+	}
 }
 
 EnemyHearing::~EnemyHearing()
@@ -18,6 +24,8 @@ EnemyHearing::~EnemyHearing()
 
 void EnemyHearing::StartRuntime()
 {
+	// ワーカーで生成された敵は、シーンが有効化されるここで初めて登録される。登録済みなら何もしない。
+	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
 void EnemyHearing::UpdateRuntime(float deltaTime)

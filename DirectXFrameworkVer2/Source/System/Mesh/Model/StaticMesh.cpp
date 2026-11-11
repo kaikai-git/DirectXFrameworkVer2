@@ -4,6 +4,15 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <mutex>
+
+namespace
+{
+	// AssimpParseは解析結果をstatic変数に置き、getterで取り出す作りになっている。
+	// ロード画面の裏のワーカーとメインスレッドが同時に解析すると、互いの結果を上書きしてしまうため、
+	// 解析から取り出しまでを1人ずつ行わせる。
+	std::mutex assimpParseMutex;
+}
 
 /**
  * @brief モデルを読み込み、Colliderや回転中心が共有できるローカルBoundsを確定する
@@ -28,14 +37,18 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	std::vector<AssimpParse::MaterialData>materials{};				//マテリアル
 	std::vector<std::unique_ptr<Texture>>embededTextures{};		//内蔵テクスチャ群
 
-	//assimpを使用してモデルデータを取得
-	AssimpParse::GetModelData(fileName, textureDirectory);
+	{
+		std::lock_guard<std::mutex> lock(assimpParseMutex);
 
-	subsets = AssimpParse::GetSubsets();	//サブセット情報取得
-	vertices = AssimpParse::GetVertices();	//頂点データ(メッシュ単位）
-	indices = AssimpParse::GetIndices();		//インデックスデータ(メッシュ単位）
-	materials = AssimpParse::GetMaterials();	//マテリアル取得
-	mTextures = AssimpParse::GetTextures();		//テクスチャ取得
+		//assimpを使用してモデルデータを取得
+		AssimpParse::GetModelData(fileName, textureDirectory);
+
+		subsets = AssimpParse::GetSubsets();	//サブセット情報取得
+		vertices = AssimpParse::GetVertices();	//頂点データ(メッシュ単位）
+		indices = AssimpParse::GetIndices();		//インデックスデータ(メッシュ単位）
+		materials = AssimpParse::GetMaterials();	//マテリアル取得
+		mTextures = AssimpParse::GetTextures();		//テクスチャ取得
+	}
 
 	//頂点データ作成
 	for (const auto& mv : vertices)

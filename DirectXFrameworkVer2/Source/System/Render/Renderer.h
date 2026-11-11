@@ -6,7 +6,9 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
+#include	<cassert>
 #include	<memory>
+#include <thread>
 #include <vector>
 
 //外部ライブラリ
@@ -54,6 +56,7 @@ private:
 	static D3D_FEATURE_LEVEL       sFeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* sDevice;					//デバイス リソース作成に必要
 	static ID3D11DeviceContext* sDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
+	static std::thread::id sDeviceContextThreadId;	//コンテキストを作成したスレッド。コンテキストはこのスレッドだけが使ってよい
 
 	IDXGISwapChain* mSwapChain = nullptr;					//スワップチェイン	描画した画像を実際の画面に反映させる
 	ID3D11DepthStencilView* mDepthStencilView = nullptr;	//デプスステンシルビュー　深度ステンシルテスト中に深度バッファにアクセスするためのインタフェイス
@@ -193,7 +196,18 @@ public:
 
 
 	static ID3D11Device* GetDevice(void) { return sDevice; }
-	static ID3D11DeviceContext* GetDeviceContext(void) { return sDeviceContext; }
+	/**
+	 * @brief 描画用コンテキストを返す
+	 *
+	 * immediate contextはスレッドセーフではなく、ワーカーから使うと描画中のメインスレッドとぶつかる。
+	 * ロード画面の裏でシーンを生成する処理が誤って使った場合に気づけるよう、Debugビルドでは作成したスレッド以外からの取得を止める。
+	 * @return 描画用コンテキスト
+	 */
+	static ID3D11DeviceContext* GetDeviceContext(void)
+	{
+		assert(sDeviceContextThreadId == std::thread::id{} || sDeviceContextThreadId == std::this_thread::get_id());
+		return sDeviceContext;
+	}
 	static ShadowRenderer* GetShadowRenderer(void) { return sShadowRenderer.get(); }
 
 	static HRESULT CompileShader(const char* szFileName, LPCSTR szEntryPoint, LPCSTR szShaderModel, void** ppShaderObject, int* pShaderObjectSize);
@@ -208,7 +222,17 @@ public:
 	static bool CreateIndexBuffer(unsigned int stride, unsigned int indexnum, void* indexdata, ID3D11Buffer** pIndexBuffer);
 	static bool CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 
-	static bool CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer);
+	/**
+	 * @brief CPUから書き込めない定数バッファを作成する
+	 *
+	 * 初期データを渡すと、描画用コンテキストを使わずに中身を設定できる。
+	 * ロード画面の裏のワーカーから呼んでも、描画中のメインスレッドとぶつからない。
+	 * @param bytesize バッファの大きさ（バイト）
+	 * @param pConstantBuffer 作成したバッファの格納先
+	 * @param initialData 作成時に書き込むデータ。nullptrなら中身は未設定
+	 * @return 作成できた場合はtrue
+	 */
+	static bool CreateConstantBuffer(unsigned int bytesize, ID3D11Buffer** pConstantBuffer, const void* initialData = nullptr);
 
 	/**
 	 * @brief 画面端で反対側の色を読まないよう、端の色を延ばす線形補間サンプラーを作成する

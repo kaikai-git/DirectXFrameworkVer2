@@ -19,6 +19,11 @@ void Scene::Init(std::vector<WindowManager*>& windows, const nlohmann::json* sce
 {
 	if (sceneSnapshot) LoadSceneFromJson(*sceneSnapshot);
 	else LoadSceneFromFile();
+	Attach(windows);
+}
+
+void Scene::Attach(std::vector<WindowManager*>& windows)
+{
 	AddPendingObjToSceneObj();		//ロード中に生成したGameObjectをシーンへ配置する
 	BindCameraWindow(windows);
 }
@@ -130,6 +135,19 @@ GameObject* Scene::FindGameObjectWithTag(Tag tag)
 void Scene::StartRuntime()
 {
 	AddPendingObjToSceneObj();
+
+	// 親子関係は各オブジェクトのTransform::StartRuntimeで復元されるため、そのまま順に開始すると、
+	// 子より前に保存された親のStartRuntimeでは子がまだ見つからない（PlayerDetectorが子のカメラを探せず、アイテムを取得できなくなる）。
+	// EditからのPlayではStartEditorで復元済みなので、タイトルやロード画面から直接開始する場合も、開始前に同じ状態へそろえる。
+	for (auto& object : mSceneGameObjects)
+	{
+		// 開始済みのオブジェクトは親子関係も復元済みなので、毎フレームの呼び出しで検索し直さない。
+		if (!object->IsRuntimeStarted())
+		{
+			object->ResolveSavedParent();
+		}
+	}
+
 	// すべてのGameObjectを先に配置し、StartRuntime内の参照解決で生成順に依存しないようにする。
 	for (auto& object : mSceneGameObjects)
 	{
@@ -393,24 +411,31 @@ void Scene::LoadSceneFromFile()
 }
 
 /**
- * @brief JSONのGameObjectを既存のFactoryで生成してシーンへ追加する
+ * @brief JSONのGameObjectを既存のFactoryで生成してシーンの待機リストへ追加する
  * @param sceneJson シーン保存形式のJSON
+ * @param beforeEachObject 各GameObjectの生成前に呼ぶ処理。falseを返すとそこで生成をやめる
  */
-void Scene::LoadSceneFromJson(const nlohmann::json& sceneJson)
+void Scene::LoadSceneFromJson(const nlohmann::json& sceneJson, const std::function<bool(size_t objectIndex)>& beforeEachObject)
 {
 	//todoすべてのオブジェクトをロードしてからコンポーネントのロードを
 	if (sceneJson.contains("Objects") && sceneJson["Objects"].is_array())
 	{
-		for (const auto& objData : sceneJson["Objects"]) 
+		const nlohmann::json& objects = sceneJson["Objects"];
+		for (size_t objectIndex = 0; objectIndex < objects.size(); ++objectIndex)
 		{
-			LoadGameObjectFromJson(objData);
+			// ワーカーで生成する場合は、ここで中断要求を確かめる。1個のGameObjectの生成は途中で止められないため、その手前で区切る。
+			if (beforeEachObject && !beforeEachObject(objectIndex))
+			{
+				return;
+			}
+			LoadGameObjectFromJson(objects[objectIndex]);
 		}
 	}
 }
 
 GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
 {
-	std::string name = objData.value("Name", "NewObject");
+	//名前はLoadGameObjectがJSONから設定するため、ここでは空間区分だけを決める。
 
 	//Spaceを持たない既存データはUIレイヤーから判定する。
 	int defaultSpace = static_cast<int>(GameObjectSpace::World);
@@ -431,7 +456,10 @@ GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
 		space = GameObjectSpace::UI;
 	}
 
-	GameObject* newObj = GameObject::Instantiate(name, space);
+	// ロード中の現在のシーンはロード画面なので、ワーカーで生成中のシーンへ確実に追加されるよう、このシーンの待機リストへ直接入れる。
+	auto gameObj = std::make_unique<GameObject>(space);
+	GameObject* newObj = gameObj.get();
+	Instantiate(std::move(gameObj));
 
 	newObj->LoadGameObject(objData);
 	return newObj;

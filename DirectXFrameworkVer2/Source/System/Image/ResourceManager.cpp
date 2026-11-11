@@ -1,15 +1,53 @@
 ﻿#include "ResourceManager.h"
 #include <cassert>
+#include <utility>
 
 // static メンバの定義
 std::map<std::string, std::shared_ptr<Texture>> ResourceManager::sTextureCache;
 std::map<std::string, std::shared_ptr<StaticMesh>> ResourceManager::sStaticMeshCache;
 std::map<std::string, std::shared_ptr<SkeletalMesh>> ResourceManager::sSkeletalMeshCache;
 std::map<std::string, std::shared_ptr<const SkeletalMesh::AnimationClip>> ResourceManager::sAnimationCache;
+std::mutex ResourceManager::sCacheMutex;
+
+namespace
+{
+	/**
+	 * @brief キャッシュから共有リソースを探し、無ければ読み込んで登録する
+	 * @param cache 探す対象のキャッシュ
+	 * @param cacheMutex キャッシュのmapを守るmutex
+	 * @param path キャッシュのキーになるファイルパス
+	 * @param load キャッシュに無かった場合に呼ぶ読み込み処理。失敗時はnullptrを返す
+	 * @return 共有リソース。読み込みに失敗した場合はnullptr
+	 */
+	template<typename T, typename LoadFunction>
+	std::shared_ptr<T> FindOrLoad(
+		std::map<std::string, std::shared_ptr<T>>& cache,
+		std::mutex& cacheMutex,
+		const std::string& path,
+		LoadFunction load)
+	{
+		{
+			std::lock_guard<std::mutex> lock(cacheMutex);
+			const auto found = cache.find(path);
+			if (found != cache.end()) return found->second;
+		}
+
+		// モデルの解析は1ファイルで数秒かかることがあるため、ロックを外して読み込む。
+		// ロックしたままだと、ロード画面を描画するメインスレッドが別のリソースを求めたときに、この読み込みが終わるまで止まってしまう。
+		std::shared_ptr<T> loaded = load();
+		if (!loaded) return nullptr;
+
+		std::lock_guard<std::mutex> lock(cacheMutex);
+		// ロックを外している間に別のスレッドが同じパスを登録していた場合は、そちらを返して全員が同じインスタンスを共有する。
+		// こちらの読み込みは無駄になるが、同じファイルを同時に求めることはまれなので、待ち合わせの仕組みより単純さを優先する。
+		return cache.try_emplace(path, std::move(loaded)).first->second;
+	}
+}
 
 /** @brief Deviceを破棄する前に、キャッシュが保持するGPUリソースを解放する */
 void ResourceManager::Clear()
 {
+	std::lock_guard<std::mutex> lock(sCacheMutex);
 	sTextureCache.clear();
 	sStaticMeshCache.clear();
 	sSkeletalMeshCache.clear();
@@ -23,16 +61,14 @@ void ResourceManager::Clear()
  */
 std::shared_ptr<Texture> ResourceManager::LoadTexture(const std::string& path)
 {
-	auto it = sTextureCache.find(path);
-	if (it != sTextureCache.end()) return it->second;
-	// キャッシュされていなかったらロード
-	auto texture = std::make_shared<Texture>();
-
-	// テクスチャロード
-	bool sts = texture->Load(path);
-	assert(sts == true);
-	sTextureCache[path] = texture;
-	return texture;
+	return FindOrLoad(sTextureCache, sCacheMutex, path, [&path]
+		{
+			auto texture = std::make_shared<Texture>();
+			// テクスチャロード
+			bool sts = texture->Load(path);
+			assert(sts == true);
+			return texture;
+		});
 }
 
 /**
@@ -43,16 +79,12 @@ std::shared_ptr<Texture> ResourceManager::LoadTexture(const std::string& path)
  */
 std::shared_ptr<StaticMesh> ResourceManager::LoadStaticMesh(const std::string& path, const std::string& textureDirectory)
 {
-	auto it = sStaticMeshCache.find(path);
-
-	// 見つかれば返す
-	if (it != sStaticMeshCache.end()) return it->second;
-
-	auto mesh = std::make_shared<StaticMesh>();
-	mesh->Load(path, textureDirectory);
-
-	sStaticMeshCache[path] = mesh;
-	return mesh;
+	return FindOrLoad(sStaticMeshCache, sCacheMutex, path, [&path, &textureDirectory]
+		{
+			auto mesh = std::make_shared<StaticMesh>();
+			mesh->Load(path, textureDirectory);
+			return mesh;
+		});
 }
 
 /**
@@ -63,14 +95,12 @@ std::shared_ptr<StaticMesh> ResourceManager::LoadStaticMesh(const std::string& p
  */
 std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory)
 {
-	auto it = sSkeletalMeshCache.find(path);
-	if (it != sSkeletalMeshCache.end()) return it->second;
-
-	auto mesh = std::make_shared<SkeletalMesh>();
-	if (!mesh->Load(path, textureDirectory)) return nullptr;
-
-	sSkeletalMeshCache[path] = mesh;
-	return mesh;
+	return FindOrLoad(sSkeletalMeshCache, sCacheMutex, path, [&path, &textureDirectory]() -> std::shared_ptr<SkeletalMesh>
+		{
+			auto mesh = std::make_shared<SkeletalMesh>();
+			if (!mesh->Load(path, textureDirectory)) return nullptr;
+			return mesh;
+		});
 }
 
 /**
@@ -81,11 +111,10 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
 std::shared_ptr<const SkeletalMesh::AnimationClip> ResourceManager::LoadAnimation(const std::string& path)
 {
 	if (path.empty()) return nullptr;
-	const auto found = sAnimationCache.find(path);
-	if (found != sAnimationCache.end()) return found->second;
-
-	auto clip = std::make_shared<SkeletalMesh::AnimationClip>(SkeletalMesh::LoadAnimation(path));
-	if (!clip->IsValid()) return nullptr;
-	sAnimationCache.emplace(path, clip);
-	return clip;
+	return FindOrLoad(sAnimationCache, sCacheMutex, path, [&path]() -> std::shared_ptr<const SkeletalMesh::AnimationClip>
+		{
+			auto clip = std::make_shared<SkeletalMesh::AnimationClip>(SkeletalMesh::LoadAnimation(path));
+			if (!clip->IsValid()) return nullptr;
+			return clip;
+		});
 }

@@ -2,6 +2,7 @@
 
 
 #include <SimpleMath.h>
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -44,6 +45,8 @@ public:
 	float CalculateSpotLightIllumination(const LightData& data, const DirectX::SimpleMath::Vector3& lightToTarget, float distance) const;
 	bool IsLightVisible(const LightComponent* light, const DirectX::SimpleMath::Vector3& worldPosition, const GameObject* targetObject) const;
 	void RegisterLightComponent(LightComponent* light);	//ライトを登録　LightComponent側で呼び出す
+	/** @brief ライトが登録済みかを返す @param light 調べるライト @return 登録済みならtrue */
+	bool IsRegistered(const LightComponent* light) const { return std::find(mLightComponents.begin(), mLightComponents.end(), light) != mLightComponents.end(); }
 	void UnregisterLightComponent(LightComponent* light);	//ライトの登録を解除　LightComponent側で呼び出す
 
 

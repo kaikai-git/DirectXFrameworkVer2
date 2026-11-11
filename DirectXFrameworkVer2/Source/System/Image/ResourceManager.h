@@ -1,18 +1,14 @@
 ﻿#pragma once
 #include <memory>
 #include <map>
+#include <mutex>
 #include <string>
 #include "Texture.h"
 #include "StaticMesh.h"
 #include "SkeletalMesh.h"
 
-<<<<<<< Updated upstream
-=======
-
-
-class Texture;
-// ロックを持たないため、ロード用ワーカーの動作中はメインスレッドから読み込まない（ScenePreloader参照）。
->>>>>>> Stashed changes
+// ロード画面の裏でワーカーがシーンを生成するため、キャッシュはメインスレッドとワーカーの両方から使われる。
+// mapの読み書きはsCacheMutexで守り、時間のかかるファイルの読み込みはロックの外で行う（SceneBuilder参照）。
 class ResourceManager
 {
 private:
@@ -20,6 +16,7 @@ private:
 	static std::map<std::string, std::shared_ptr<StaticMesh>> sStaticMeshCache;
 	static std::map<std::string, std::shared_ptr<SkeletalMesh>> sSkeletalMeshCache;
 	static std::map<std::string, std::shared_ptr<const SkeletalMesh::AnimationClip>> sAnimationCache;
+	static std::mutex sCacheMutex;	// 4つのキャッシュのmapを、スレッドをまたいだ同時アクセスから守る
 
 public:
 	/** @brief Deviceを破棄する前に、キャッシュが保持するGPUリソースを解放する */
