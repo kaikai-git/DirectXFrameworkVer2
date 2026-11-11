@@ -175,9 +175,17 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 		if (progress >= 1.0f)
 		{
-			// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
-            SceneManager::GetInstance().RequestChangeScene(
-				mReturnToTitle ? SceneName::Title : SceneManager::GetInstance().GetCurrentSceneName());
+			SceneManager& sceneManager = SceneManager::GetInstance();
+			if (mReturnToTitle)
+			{
+				// タイトルは読み込むものが少なく、ロード画面を挟むと読み込みより待ち時間の方が長くなる。
+				sceneManager.RequestChangeScene(SceneName::Title);
+			}
+			else
+			{
+				// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
+				sceneManager.RequestChangeSceneWithLoading(sceneManager.GetCurrentSceneName());
+			}
 			mPhase = Phase::TransitionRequested;
 		}
 	}

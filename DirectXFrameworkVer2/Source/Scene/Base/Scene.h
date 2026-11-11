@@ -105,5 +105,6 @@ public:
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparateLayer() { mIsRequestSeparateLayer = true; }
 	std::vector<CameraComponent*> GetSceneCameraComponents() { return  mCamComps; }
+	const std::string& GetSceneJsonPath() const { return mSceneJsonPath; }
 };
 

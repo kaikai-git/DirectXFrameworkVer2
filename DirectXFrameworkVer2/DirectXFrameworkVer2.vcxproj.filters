@@ -346,6 +346,9 @@
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp">
       <Filter>Scene\Manager</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\Manager\ScenePreloader.cpp">
+      <Filter>Scene\Manager</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Image\Texture.cpp">
       <Filter>System\Image</Filter>
     </ClCompile>
@@ -628,6 +631,9 @@
     <ClCompile Include="Source\Scene\TitleScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\LoadingScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp">
       <Filter>System\Render\Shadow</Filter>
     </ClCompile>
@@ -644,6 +650,12 @@
       <Filter>Component\Title</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\UI\FadeBehaviour.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\LoadingScreenController.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\LoadingTipPicker.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp">
@@ -856,6 +868,9 @@
       <Filter>System\GameLoop</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
+      <Filter>Scene\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\Manager\ScenePreloader.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\stb\stb_image.h">
@@ -1207,6 +1222,9 @@
     <ClInclude Include="Source\Scene\TitleScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Scene\LoadingScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h">
       <Filter>System\Render\Shadow</Filter>
     </ClInclude>
@@ -1226,6 +1244,12 @@
       <Filter>Component\Title</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\FadeBehaviour.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\LoadingScreenController.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\LoadingTipPicker.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\RenderPipeline.h">

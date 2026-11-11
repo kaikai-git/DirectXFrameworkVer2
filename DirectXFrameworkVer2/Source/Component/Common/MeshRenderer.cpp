@@ -7,7 +7,6 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
-#include "OutlineGeometry.h"
 #include <cmath>
 
 /**
@@ -213,8 +212,8 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 	const auto& a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
-	// ロード時だけ計算し、共有StaticMeshや照明用法線は変更しない。
-	mOutlineVertexBuffer.Create(OutlineGeometry::BuildVertices(a));
+	// 輪郭用の頂点はStaticMeshの読み込み時に求めたものを共有し、照明用法線は変更しない。
+	mOutlineVertexBuffer.Create(mStaticMesh->GetOutlineVertices());
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 

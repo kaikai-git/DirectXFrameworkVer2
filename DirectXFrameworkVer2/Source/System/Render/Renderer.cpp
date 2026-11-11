@@ -6,6 +6,7 @@
 #include "OutlineRenderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
+#include "Shader.h"
 using namespace DirectX::SimpleMath;
 
 Renderer::Renderer() = default;
@@ -505,6 +506,8 @@ void Renderer::UninitDevice()
 {
 	// D3D11デバイスより先に文字描画基盤を解放する。
 	TextRenderer::GetInstance().Uninit();
+	// 共有シェーダーは旧デバイスの資源なので、デバイスを作り直しても再利用されないよう捨てる。
+	Shader::ClearCache();
 
 	if (sDeviceContext)
 	{

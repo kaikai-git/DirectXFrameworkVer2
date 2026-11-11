@@ -14,10 +14,13 @@ enum class SceneName
 	DebugScene,
 	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
 	Alpha = 3,
+	Loading = 4,
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する
 const char* SceneNameToString(SceneName sceneName);
+
+class ScenePreloader;
 
 class SceneManager
 {
@@ -36,14 +39,29 @@ private:
 	bool ApplySceneChange();
 	/** @brief 現在のシーンをStop時の復元用に記録する */
 	void SavePlaySnapshot();
+	/**
+	 * @brief 現在のシーンをロード画面へ切り替え、予約されたシーンの先読みを始める
+	 * @return ロード画面と遷移先のシーンを作れた場合はtrue
+	 */
+	bool BeginSceneLoad();
+	/** @brief 先読みとロード画面の表示が終わっていれば、遷移先へのシーン変更を予約する */
+	void QueueLoadedSceneChange();
+	/** @brief 先読みを中断する。読み込み中でなければ何もしない */
+	void CancelSceneLoad();
 
 	SceneName mCurrentScene = SceneName::Alpha;		// 現在のシーン
 	SceneName mPendingScene = SceneName::Alpha;		// 次に変更するシーン
 	bool mHasPendingSceneChange = false;	// シーン変更が予約されているか
+	bool mPendingUsesLoadingScreen = false;	// 予約されたシーン変更でロード画面を表示するか
+
+	std::unique_ptr<ScenePreloader> mScenePreloader;	// ロード画面の裏で次のシーンのアセットを読み込む
+	bool mIsSceneLoading = false;			// ロード画面を表示して次のシーンを読み込んでいる最中か
+	SceneName mSceneLoadTarget = SceneName::Alpha;	// ロード画面の後に切り替えるシーン
+	bool mIsSceneLoadCompletionHeld = false;	// ロード画面が切替を待たせているか
 #ifdef _DEBUG
 	EditorState mEditorState = EditorState::Edit;
 #else
-	EditorState editorState = EditorState::Play;
+	EditorState mEditorState = EditorState::Play;
 #endif
 	std::optional<EditorState> mPendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
 	std::optional<nlohmann::json> mPlaySceneSnapshot;//Play開始前のシーンの保存状態
@@ -60,6 +78,27 @@ public:
 	}
 
 	void RequestChangeScene(const SceneName& newScene);	//シーン遷移を予約する
+	/**
+	 * @brief ロード画面を挟むシーン遷移を予約する
+	 *
+	 * Editでは更新が止まってロード画面を動かせないため、RequestChangeSceneと同じく即座に切り替える。
+	 * @param newScene 遷移先のシーン
+	 */
+	void RequestChangeSceneWithLoading(const SceneName& newScene);
+	/** @brief ロード画面を表示して次のシーンを読み込んでいる最中か @return 読み込み中ならtrue */
+	bool IsSceneLoading() const;
+	/** @brief 先読みが終わり、切替を待つだけの状態か @return 切替可能ならtrue */
+	bool IsSceneLoadReady() const;
+	/** @brief 先読みの進み具合を返す @return 0～1の割合。読み込み中でなければ0 */
+	float GetSceneLoadProgress() const;
+	/**
+	 * @brief 読み込みが終わってもロード画面の表示を続けるかを設定する
+	 *
+	 * ロード画面のComponentが最低表示時間とフェードを終えるまで切替を待たせるために使う。
+	 * 待たせるComponentが無いシーンでは、読み込みが終わり次第切り替わる。
+	 * @param isHeld 切替を待たせる場合true
+	 */
+	void SetSceneLoadCompletionHeld(bool isHeld) { mIsSceneLoadCompletionHeld = isHeld; }
 	/** @brief フレーム終了時にStopを優先し、シーン変更と開始・一時停止・再開を適用する */
 	void ApplyPendingChanges();
 	void Uninit();										//終了前に現在のシーンを明示的に破棄する

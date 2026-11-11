@@ -191,12 +191,12 @@ void TitleMenuController::BeginStartTransition()
 
 	if (mTitleFade && mTitleFade->RequestFade([]
 		{
-			SceneManager::GetInstance().RequestChangeScene(gameScene);
+			SceneManager::GetInstance().RequestChangeSceneWithLoading(gameScene);
 		}, FadeType::FadeOut, TitleStartFadeDurationSeconds))
 	{
 		return;
 	}
 
 	// フェード用UIが欠けていても、Start操作から先へ進めなくならないようにする。
-	SceneManager::GetInstance().RequestChangeScene(gameScene);
+	SceneManager::GetInstance().RequestChangeSceneWithLoading(gameScene);
 }

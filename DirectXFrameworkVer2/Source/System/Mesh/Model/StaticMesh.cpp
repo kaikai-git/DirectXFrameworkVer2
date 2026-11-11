@@ -1,5 +1,6 @@
 ﻿#include "StaticMesh.h"
 #include "AssimpParse.h"
+#include "OutlineGeometry.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -19,6 +20,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	mTextureNames.clear();
 	mTextures.clear();
 	mBounds = MeshBounds{};
+	mOutlineVertices.clear();
 
 	std::vector<AssimpParse::Subset> subsets{};					//サブセット情報
 	std::vector<std::vector<AssimpParse::Vertex>>vertices{};	//頂点データ（メッシュ単位）
@@ -86,6 +88,10 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 			mBounds = MeshBounds{};
 		}
 	}
+
+	// 頂点数が多いモデルでは時間がかかるため、MeshRendererの個体ごとではなく読み込み時に一度だけ求める。
+	// こうするとロード用ワーカーの中で計算を済ませられ、シーン生成の時間も短くなる。
+	mOutlineVertices = OutlineGeometry::BuildVertices(mVertices);
 
 	// インデックスデータ作成
 	for (const auto& mi : indices)

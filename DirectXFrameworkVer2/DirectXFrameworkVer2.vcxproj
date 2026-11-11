@@ -290,6 +290,7 @@
     <ClCompile Include="Source\Prefab\PrefabUtility.cpp" />
     <ClCompile Include="Source\Prefab\PrefabInstance.cpp" />
     <ClCompile Include="Source\Scene\Manager\SceneManager.cpp" />
+    <ClCompile Include="Source\Scene\Manager\ScenePreloader.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
@@ -315,9 +316,12 @@
     <ClCompile Include="Source\System\Sound\BGMFader.cpp" />
     <ClCompile Include="Source\System\Window\WindowManager.cpp" />
     <ClCompile Include="Source\Component\UI\FadeBehaviour.cpp" />
+    <ClCompile Include="Source\Component\UI\LoadingScreenController.cpp" />
+    <ClCompile Include="Source\Component\UI\LoadingTipPicker.cpp" />
     <ClCompile Include="Source\Component\Title\TitleManager.cpp" />
     <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp" />
     <ClCompile Include="Source\Scene\TitleScene.cpp" />
+    <ClCompile Include="Source\Scene\LoadingScene.cpp" />
     <ClCompile Include="Source\Component\UI\UIText.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\VHS.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\ScreenEffectState.cpp" />
@@ -488,6 +492,7 @@
     <ClInclude Include="Source\Prefab\PrefabUtility.h" />
     <ClInclude Include="Source\Prefab\PrefabInstance.h" />
     <ClInclude Include="Source\Scene\Manager\SceneManager.h" />
+    <ClInclude Include="Source\Scene\Manager\ScenePreloader.h" />
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
@@ -512,9 +517,12 @@
     <ClInclude Include="Source\System\Sound\BGMFader.h" />
     <ClInclude Include="Source\System\Window\WindowManager.h" />
     <ClInclude Include="Source\Component\UI\FadeBehaviour.h" />
+    <ClInclude Include="Source\Component\UI\LoadingScreenController.h" />
+    <ClInclude Include="Source\Component\UI\LoadingTipPicker.h" />
     <ClInclude Include="Source\Component\Title\TitleManager.h" />
     <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h" />
     <ClInclude Include="Source\Scene\TitleScene.h" />
+    <ClInclude Include="Source\Scene\LoadingScene.h" />
     <ClInclude Include="Source\Component\UI\UIText.h" />
     <ClInclude Include="Source\System\Render\PostProcess\VHS.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ScreenEffectState.h" />

@@ -27,6 +27,13 @@ public:
 	 */
 	static std::vector<D3D11_INPUT_ELEMENT_DESC> GetLayoutDescription(InputElementType type);
 
+	/**
+	 * @brief コンパイル済みシェーダーの共有キャッシュを空にする
+	 *
+	 * 作成済みのShaderは自身の参照で動き続ける。
+	 * デバイスの破棄前と、編集したHLSLを次のCreateへ反映したいときに呼ぶ。
+	 */
+	static void ClearCache();
 
 	void SetGPU();
 

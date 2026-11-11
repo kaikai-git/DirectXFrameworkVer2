@@ -1,6 +1,22 @@
 ﻿#include "Shader.h"
 #include "Renderer.h"
 
+#include <map>
+
+namespace
+{
+	struct CompiledShader
+	{
+		ComPtr<ID3D11VertexShader> vertexShader;
+		ComPtr<ID3D11PixelShader> pixelShader;
+		ComPtr<ID3D11InputLayout> vertexLayout;
+	};
+
+	// シェーダーの組み合わせごとのコンパイル結果。
+	// ロックを持たないため、ロード用ワーカーの動作中はメインスレッドからCreateを呼ばない（ScenePreloader参照）。
+	std::map<std::string, CompiledShader> shaderCache;
+}
+
 //=======================================
 //Shader作成
 //=======================================
@@ -9,6 +25,19 @@ HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElem
 	mVertexShader.Reset();
 	mPixelShader.Reset();
 	mVertexLayout.Reset();
+
+	// HLSLのコンパイルは1回で数百ミリ秒かかることがあり、Componentの個体ごとに行うとロードの大半を占める。
+	// 同じ組み合わせはGPUオブジェクトを共有して、コンパイルを一度だけにする。
+	const std::string cacheKey = vs + '|' + ps + '|' + std::to_string(static_cast<int>(inputElementType));
+	const auto found = shaderCache.find(cacheKey);
+	if (found != shaderCache.end())
+	{
+		mVertexShader = found->second.vertexShader;
+		mPixelShader = found->second.pixelShader;
+		mVertexLayout = found->second.vertexLayout;
+		return S_OK;
+	}
+
 	ComPtr<ID3D11VertexShader> vertexShader;
 	ComPtr<ID3D11PixelShader> pixelShader;
 	ComPtr<ID3D11InputLayout> vertexLayout;
@@ -50,7 +79,14 @@ HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElem
 	mVertexShader = vertexShader;
 	mPixelShader = pixelShader;
 	mVertexLayout = vertexLayout;
+
+	shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, pixelShader, vertexLayout });
 	return S_OK;
+}
+
+void Shader::ClearCache()
+{
+	shaderCache.clear();
 }
 
 std::vector<D3D11_INPUT_ELEMENT_DESC> Shader::GetLayoutDescription(InputElementType type)

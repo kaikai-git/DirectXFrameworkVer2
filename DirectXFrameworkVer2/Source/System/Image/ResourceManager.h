@@ -6,6 +6,13 @@
 #include "StaticMesh.h"
 #include "SkeletalMesh.h"
 
+<<<<<<< Updated upstream
+=======
+
+
+class Texture;
+// ロックを持たないため、ロード用ワーカーの動作中はメインスレッドから読み込まない（ScenePreloader参照）。
+>>>>>>> Stashed changes
 class ResourceManager
 {
 private:
