@@ -28,7 +28,6 @@ private:
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
 
-	void ResolveParentWhileInactive();
 protected:
     Layer mLayer = Layer::GameObject;
     Tag mTag = Tag::Default;
@@ -50,6 +49,13 @@ public:
 
     Transform* GetTransform() const { return mTransform; }
     bool IsRuntimeStarted() const { return mIsRuntimeStarted; }
+    /**
+     * @brief Componentの開始処理を待たずに、保存済みUUIDから親子関係だけを復元する
+     *
+     * 非表示で開始を保留している間と、シーンが全オブジェクトを開始する前の一括復元に使う。
+     * 親がすでに設定済みなら何もしない。
+     */
+    void ResolveSavedParent();
     RectTransform* GetRectTransform() const { return mRectTransform; }
     
     std::string GetUUID() const { return mUUID; }

@@ -119,7 +119,7 @@ void GameObject::StartRuntime()
 	{
 		// 非表示の間はComponentを開始しないが、親子関係だけは先に復元する。
 		// 復元しないと、表示した最初のフレームを親の外で描画したり、親の破棄で子が取り残されたりする。
-		ResolveParentWhileInactive();
+		ResolveSavedParent();
 		return;
 	}
 
@@ -153,7 +153,7 @@ void GameObject::StartEditor()
 	{
 		// 非表示の子が親の外に置かれたままだと、Hierarchy・プレハブ保存・インスタンス更新の
 		// 親子走査から抜け落ち、親を作り直したときに存在しない親を指す孤立オブジェクトになる。
-		ResolveParentWhileInactive();
+		ResolveSavedParent();
 		return;
 	}
 
@@ -168,11 +168,11 @@ void GameObject::StartEditor()
 }
 
 /**
- * @brief 非表示のためStartを保留しているオブジェクトでも、保存済みUUIDから親子関係だけを復元する
+ * @brief 非表示のためStartを保留しているオブジェクトや、開始前のオブジェクトの親子関係だけを保存済みUUIDから復元する
  */
-void GameObject::ResolveParentWhileInactive()
+void GameObject::ResolveSavedParent()
 {
-	// 非表示の間はSceneから毎フレーム呼ばれるため、親が未解決のときだけUUID検索を行う。
+	// 非表示の間や開始前はSceneから毎フレーム呼ばれるため、親が未解決のときだけUUID検索を行う。
 	if (Transform* t = GetTransform())
 	{
 		if (!t->GetParent())

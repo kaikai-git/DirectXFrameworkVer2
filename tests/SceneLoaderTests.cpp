@@ -1,7 +1,10 @@
 ﻿#include "ComponentFactory.h"
 #include "SceneManager.h"
-#include "ScenePreloader.h"
+#include "SceneBuilder.h"
 #include "Shader.h"
+#include "Light/LightManager.h"
+#include "LightComponent.h"
+#include "PlayerDetector.h"
 #include "Renderer.h"
 #include "GameObject.h"
 #include "ResourceManager.h"
@@ -16,7 +19,11 @@
 #include "TestSupport.h"
 
 #include <ScreenGrab.h>
+#include <d3d11shader.h>
+#include <d3dcompiler.h>
+#include <wrl/client.h>
 #include <algorithm>
+#include <iterator>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -129,34 +136,58 @@ namespace
 		Require(LoadingTipPicker::LoadFromFile(brokenPath.string()).empty(), "Broken tip file is safe");
 	}
 
-	/** @brief シーンJSONからモデルだけを重複なく集めることを確認する */
-	void TestModelCollection()
+	/** @brief テスト用のJSONを読み込ませるためのシーン */
+	class FixtureScene : public Scene
 	{
+	public:
+		explicit FixtureScene(const std::string& sceneJsonPath) { mSceneJsonPath = sceneJsonPath; }
+	};
+
+	/**
+	 * @brief ワーカーで生成したライトは、有効化されるまでLightManagerに登録されないことを確認する
+	 *
+	 * 生成中に現在のシーンや描画用コンテキストを使うとDebugビルドのassertで止まるため、通ればそれらに触れていないことも確かめられる。
+	 * @param fixture テスト用のJSONを置くフォルダー
+	 */
+	void TestBuilderDefersRegistration(const std::filesystem::path& fixture)
+	{
+		const auto jsonPath = fixture / "builder_scene.json";
 		const nlohmann::json sceneJson = {
 			{ "Objects", nlohmann::json::array({
-				{ { "Components", nlohmann::json::array({
-					{ { "Type", "MeshRenderer" }, { "ModelPass", "Default" } },
-					{ { "Type", "MeshRenderer" }, { "ModelPass", "Default" } },
-					{ { "Type", "MeshRenderer" }, { "ModelPass", "no_such_asset" } },
-					{ { "Type", "Transform" }, { "ModelPass", "Default" } },
-					{ { "Type", "Image" }, { "ImagePass", "default" } },
-					nullptr }) } },
-				{ { "Name", "NoComponents" } } }) } };
-		const auto models = ScenePreloader::CollectModels(sceneJson);
-		Require(models.size() == 1, "Collection must deduplicate and skip unknown keys");
-		Require(!models[0].isSkeletal && models[0].weight > 0, "Static mesh with file size");
-		Require(ScenePreloader::CollectModels(nlohmann::json{}).empty(), "Scene without objects has no models");
+				{ { "Name", "BuiltLight" }, { "Components", nlohmann::json::array({ { { "Type", "LightComponent" } } }) } },
+				{ { "Name", "BuiltMesh" }, { "Components", nlohmann::json::array({ { { "Type", "MeshRenderer" }, { "ModelPass", "Default" } } }) } } }) } };
+		std::ofstream(jsonPath) << sceneJson.dump();
 
-		std::ifstream alphaFile("Json/AlphaScene.json");
-		nlohmann::json alphaJson;
-		alphaFile >> alphaJson;
-		const auto alphaModels = ScenePreloader::CollectModels(alphaJson);
-		const auto hasSkeletal = [&alphaModels](bool isSkeletal)
+		SceneBuilder builder;
+		builder.Begin(std::make_unique<FixtureScene>(jsonPath.string()));
+		const auto startTime = std::chrono::steady_clock::now();
+		while (!builder.IsFinished())
 		{
-			return std::any_of(alphaModels.begin(), alphaModels.end(),
-				[isSkeletal](const PreloadModel& model) { return model.isSkeletal == isSkeletal; });
-		};
-		Require(hasSkeletal(false) && hasSkeletal(true), "AlphaScene must expose static and skeletal models to preload");
+			const std::chrono::duration<float> elapsed = std::chrono::steady_clock::now() - startTime;
+			Require(elapsed.count() < LoadTimeoutSeconds, "Builder timed out");
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+		Require(builder.GetProgress() == 1.0f, "Progress reaches 1 only after the build");
+		std::unique_ptr<Scene> scene = builder.TakeBuiltScene();
+		Require(scene != nullptr, "Builder hands over the built scene");
+		Require(builder.TakeBuiltScene() == nullptr, "The built scene is handed over only once");
+
+		// ウィンドウを渡さなければカメラは補われないので、現在のシーンにしなくても配置だけを確かめられる。
+		std::vector<WindowManager*> noWindows;
+		scene->Attach(noWindows);
+		GameObject* lightObject = scene->FindGameObject("BuiltLight");
+		Require(lightObject && scene->FindGameObject("BuiltMesh"), "Builder creates every object");
+		LightComponent* light = lightObject->GetComponent<LightComponent>();
+		Require(light != nullptr, "Builder creates components");
+		Require(!LightManager::GetInstance().IsRegistered(light), "A light built on the worker waits for activation");
+		scene->StartEditor();
+		Require(LightManager::GetInstance().IsRegistered(light), "Activation registers the light");
+		scene.reset();
+
+		// メインスレッドで作ったライトは、従来どおり生成した時点で登録される。
+		auto mainThreadObject = std::make_unique<GameObject>(GameObjectSpace::World);
+		LightComponent* mainThreadLight = mainThreadObject->AddComponent<LightComponent>();
+		Require(LightManager::GetInstance().IsRegistered(mainThreadLight), "Lights created on the main thread register immediately");
 	}
 
 	/**
@@ -187,6 +218,80 @@ namespace
 		Require(!isLayoutShared, "A different input layout needs its own entry");
 		Require(!isClearedCompiled, "ClearCache must force recompilation");
 		Require(compiled.IsValid(), "Existing shaders survive ClearCache");
+	}
+
+	/**
+	 * @brief すべてのHLSLが、ビルド時にシェーダーモデル5.0で隣の.csoへコンパイルされていることを確認する
+	 *
+	 * ビルド設定に入っていないシェーダーは実行時のコンパイルになり、初めて描画した瞬間に止まる。
+	 * 新しいシェーダーを追加したときの設定漏れを、ここで検出する。
+	 */
+	void TestBuiltShaders()
+	{
+		int shaderCount = 0;
+		for (const auto& entry : std::filesystem::recursive_directory_iterator("Shader"))
+		{
+			if (entry.path().extension() != ".hlsl")
+			{
+				continue;
+			}
+			++shaderCount;
+			const std::string name = entry.path().generic_string();
+			const auto csoPath = std::filesystem::path(entry.path()).replace_extension(".cso");
+			Require(std::filesystem::exists(csoPath), "Shader must be compiled at build time: " + name);
+			Require(std::filesystem::last_write_time(csoPath) >= entry.last_write_time(), "Compiled shader is older than its HLSL: " + name);
+
+			std::ifstream file(csoPath, std::ios::binary);
+			const std::vector<char> bytecode((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			Microsoft::WRL::ComPtr<ID3D11ShaderReflection> reflection;
+			Require(SUCCEEDED(D3DReflect(bytecode.data(), bytecode.size(), IID_PPV_ARGS(reflection.GetAddressOf()))), "Compiled shader is valid bytecode: " + name);
+			D3D11_SHADER_DESC desc{};
+			Require(SUCCEEDED(reflection->GetDesc(&desc)), "Compiled shader description: " + name);
+			// 実行時のコンパイル（vs_5_0/ps_5_0）と違うモデルだと、使える機能や結果が変わる。
+			Require(D3D11_SHVER_GET_MAJOR(desc.Version) == 5 && D3D11_SHVER_GET_MINOR(desc.Version) == 0, "Compiled shader must use shader model 5.0: " + name);
+		}
+		Require(shaderCount > 0, "Shader folder found");
+	}
+
+	/**
+	 * @brief 最新の.csoは読み込むだけにし、HLSLやインクルードファイルの方が新しいときは実行時にコンパイルすることを確認する
+	 * @param fixture テスト用のシェーダーを置くフォルダー
+	 */
+	void TestCompiledShaderPreference(const std::filesystem::path& fixture)
+	{
+		const auto directory = fixture / "shader_probe";
+		std::filesystem::create_directories(directory);
+		const auto hlslPath = directory / "ProbePixelShader.hlsl";
+		const auto includePath = directory / "Probe.hlsli";
+		const auto csoPath = directory / "ProbePixelShader.cso";
+		std::ofstream(includePath) << "float4 ProbeColor() { return float4(1, 0, 0, 1); }\n";
+		std::ofstream(hlslPath) << "#include \"Probe.hlsli\"\nfloat4 main() : SV_TARGET { return ProbeColor(); }\n";
+		// 中身を区別できるよう、正しいバイトコードではない目印を.csoとして置く。
+		const std::string marker = "PROBECSO";
+		std::ofstream(csoPath, std::ios::binary) << marker;
+
+		const auto now = std::filesystem::file_time_type::clock::now();
+		const auto readShader = [&]
+		{
+			void* bytes = nullptr;
+			int size = 0;
+			Require(SUCCEEDED(Renderer::CompileShader(hlslPath.string().c_str(), "main", "ps_5_0", &bytes, &size)), "Probe shader loads");
+			const std::string head(static_cast<const char*>(bytes), (std::min)(size, 8));
+			delete[] static_cast<unsigned char*>(bytes);
+			return head;
+		};
+
+		std::filesystem::last_write_time(includePath, now - std::chrono::hours(2));
+		std::filesystem::last_write_time(hlslPath, now - std::chrono::hours(2));
+		std::filesystem::last_write_time(csoPath, now - std::chrono::hours(1));
+		Require(readShader() == marker, "An up-to-date .cso is read without compiling");
+
+		std::filesystem::last_write_time(hlslPath, now);
+		Require(readShader().rfind("DXBC", 0) == 0, "An edited HLSL is compiled at runtime");
+
+		std::filesystem::last_write_time(hlslPath, now - std::chrono::hours(2));
+		std::filesystem::last_write_time(includePath, now);
+		Require(readShader().rfind("DXBC", 0) == 0, "An edited include file is compiled at runtime");
 	}
 
 	/**
@@ -244,6 +349,12 @@ namespace
 			}
 			++frameCount;
 			Require(manager.GetCurrentScene() == loadingScene, "Loading screen stays current while the target is built");
+
+			// ワーカーがGameObjectを生成している間も、メインスレッドから共有キャッシュを安全に使えることを確かめる。
+			Require(ResourceManager::LoadTexture("assets/Image/default.png") != nullptr, "Main thread can load textures during the build");
+			Shader probeShader;
+			Require(SUCCEEDED(probeShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::Sprite)),
+				"Main thread can create shaders during the build");
 			Require(!loadingScene->FindGameObject(targetObjectName) &&
 				loadingScene->GetRawCurrentSceneGameObjects().size() == loadingObjectCount,
 				"Target objects must not leak into the loading screen");
@@ -283,7 +394,32 @@ namespace
 		Require(targetObject != nullptr, "Target scene is built");
 		Require(targetObject->IsRuntimeStarted(), "Target scene starts in Runtime");
 		Require(!targetSceneObject->FindGameObject("LoadingBackground"), "Loading screen objects are gone");
+		// ワーカーで登録を遅らせたライトも、開始したオブジェクトでは有効化の時点で登録されている。
+		for (GameObject* object : targetSceneObject->GetRawCurrentSceneGameObjects())
+		{
+			const LightComponent* light = object->GetComponent<LightComponent>();
+			if (light && object->IsRuntimeStarted())
+			{
+				Require(LightManager::GetInstance().IsRegistered(light), "Started lights of the built scene are registered");
+			}
+		}
 		return frameCount;
+	}
+
+	/**
+	 * @brief Editを経ずにStartRuntimeから始まったシーンでも、プレイヤーがアイテムを調べられることを確認する
+	 *
+	 * AlphaSceneではカメラがPlayerより後ろに保存されているため、親子関係の復元が開始順に依存すると、
+	 * PlayerDetectorが子のカメラを見つけられず、アイテムを取得できなくなる。
+	 * @param manager シーン管理
+	 */
+	void RequirePlayerCanDetect(SceneManager& manager)
+	{
+		GameObject* player = manager.GetCurrentScene()->FindGameObject("Player");
+		Require(player != nullptr, "Player exists");
+		const auto* detector = player->GetComponent<PlayerDetector>();
+		Require(detector != nullptr, "Player detector exists");
+		Require(detector->GetViewTransform() != nullptr, "Player detector must find the camera under the player to pick up items");
 	}
 
 	/** @brief GPUから読み戻した描画結果。上から順に並んだRGBA8の画素を持つ */
@@ -592,8 +728,10 @@ int main()
 		TestDisplayedProgress();
 		TestTipOpacity();
 		TestTipPicker(fixture);
-		TestModelCollection();
 		TestShaderCache(projectDirectory, fixture);
+		TestBuiltShaders();
+		TestCompiledShaderPreference(fixture);
+		TestBuilderDefersRegistration(fixture);
 
 		TestEditFallback(manager);
 
@@ -616,11 +754,15 @@ int main()
 		TestLoadWithoutScreen(manager, projectDirectory, fixture);
 		TestBrokenSceneData(manager, projectDirectory, fixture);
 
-		// 本番で最も重いシーンを通し、ログへ出る計測値も確認できるようにする。
+		// 本番で最も重いシーンを、実際の遊び方と同じくタイトルからPlayで通し、ログへ出る計測値も確認できるようにする。
+		manager.RequestChangeScene(SceneName::Title);
+		manager.ApplyPendingChanges();
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
+		Require(manager.GetCurrentSceneName() == SceneName::Title && manager.IsSimulationRunning(), "Play starts from the title");
 		const int alphaFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
 		std::cout << "Alpha load: " << alphaFrames << " frames on the loading screen\n";
+		RequirePlayerCanDetect(manager);
 		// 2回目はキャッシュが効くので、最低表示時間の範囲で終わることを確かめる。
 		const auto retryStart = std::chrono::steady_clock::now();
 		const int retryFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
@@ -632,7 +774,7 @@ int main()
 		TestUninitDuringLoad(manager);
 		ResourceManager::Clear();
 		Renderer::UninitDevice();
-		std::cout << "PASS: progress/tip math, tip picker, model collection, shader cache, Edit fallback, loading screen rendering, loading flow, Stop/scene change/Pause/Uninit during load, broken data\n";
+		std::cout << "PASS: progress/tip math, tip picker, shader cache, build-time shaders and stale detection, worker build and deferred registration, Edit fallback, loading screen rendering, loading flow, Stop/scene change/Pause/Uninit during load, broken data\n";
 		return 0;
 	}
 	catch (const std::exception& error)
