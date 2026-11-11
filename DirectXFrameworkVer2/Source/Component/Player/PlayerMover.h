@@ -4,6 +4,7 @@
 #include "GameObject/GameObjectReference.h"
 #include "CapsuleCollider.h"
 class Transform;
+class FirstPersonCamera;
 /**
 	* @brief  プレイヤーの移動を扱うクラス
 	*/
@@ -32,8 +33,8 @@ public :
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 
-	void UpdateMoveState();						//現在の移動状態を更新
-	void UpdateMove(float deltaTime);			//移動を更新
+	void UpdateMoveState(const DirectX::XMFLOAT2& moveInput);			//現在の移動状態を更新
+	void UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime);	//移動を更新
 	/**
 	 * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
 	 * @param currentPosition 移動開始時のワールド位置
@@ -46,6 +47,14 @@ public :
 	void RequestSquat();
 	void UpdateSquat(float deltaTime);	
 	void ApplyHeight();
+	/**
+	 * @brief 左右のリーン入力に追従してカメラを横へずらし、傾ける
+	 *
+	 * 動かすのはカメラだけで、CapsuleColliderや敵の視線判定に使うマーカーはその場に残す。
+	 * そのため、物陰から体を出さずに視点だけで向こう側を確認できる。
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateLean(float deltaTime);
 	float GetStandingHeight() const { return mStandingHeight; }	//立ち姿勢のカメラの高さ
 	//しゃがみ
 	void DebugComponent()override;
@@ -58,8 +67,16 @@ private:
 	 * @return 立ち上がりを妨げる接触がない場合はtrue
 	 */
 	bool HasStandingClearance() const;
+	/**
+	 * @brief 指定した側へ最大までリーンした場合に、カメラが壁へめり込まずに進める割合を求める
+	 * @param leanSide リーンする向き。-1で左、1で右
+	 * @return 最大リーン距離に対して実際に移動できる割合（0～1）
+	 */
+	float ComputeLeanClearanceRate(float leanSide) const;
+	void ApplyLean();		//現在のリーン量をカメラの横位置と傾きへ反映する
 
 	Transform* mCameraTransform = nullptr;
+	FirstPersonCamera* mFirstPersonCamera = nullptr;	//リーンの傾きを渡す視点操作コンポーネント
 	PlayerMoveState mCurrentMoveState = PlayerMoveState::Walk;
 	GameObjectReference mPlayerCam;		//プレイヤーカメラのTransformを持つゲームオブジェクト
 	CapsuleCollider* mCapsuleCollider = nullptr;
@@ -69,6 +86,7 @@ private:
 	float mWalkMoveSpeed = 3.0f;
 	float mDashMoveSpeed = 6.0f;
 	float mSquatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
+	bool mIsDashLatched = false;		//StartDashで始めたダッシュを、移動入力が途切れるまで続けているか
 
 	//しゃがみ関連
 	float mBaseCameraPosY = 0.0f;		//カメラの基準の高さ
@@ -88,6 +106,15 @@ private:
 	float mStartSquatCollisionHeight = 10.0f;		//遷移前のコライダー高さ
 	float mFinishSquatCollisionHeight = 10.0f;	//目指す遷移後のコライダー高さ
 	float mCurrentCollisionHeight = 0.0f;	//現状のコライダーの高さ
+
+	//リーン関連
+	float mLeanDistance = 3.5f;			//最大までリーンした時にカメラを横へずらす距離
+	float mLeanRollAngle = 12.0f;		//最大までリーンした時のカメラの傾き（度）
+	float mLeanSpeed = 5.0f;			//1秒あたりのリーン量の変化。逆数が直立から最大までにかかる秒数
+	float mLeanCollisionRadius = 1.5f;	//壁へのめり込みを調べる、カメラを包む球の半径
+	float mLeanAmount = 0.0f;			//入力に追従するリーン量。-1で左最大、1で右最大
+	float mAppliedLean = 0.0f;			//壁で制限した後、実際にカメラへ反映しているリーン量
+	float mBaseCameraPosX = 0.0f;		//リーンしていない時のカメラの横位置
 
 
 	//足音関係

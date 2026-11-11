@@ -71,13 +71,15 @@ void InputAction::Init(InputSystem* system)
 		keyDash.deviceType = DeviceType::KeyboardMouse;
 		Bind(Action::Dash, keyDash);
 
-		////ゲームパッドダッシュ
+		//ゲームパッドダッシュ
+		// 移動中のスティックから指を離さずに押せる左スティック押し込みで走り始め、
+		// スティックを戻すまで走り続けられるよう、押し続ける必要のないStartDashへ割り当てる。
 		Binding conDash;
 		conDash.actionMap = ActionMap::Player;
 		conDash.actionType = ActionType::Button;
-		conDash.bindingValue = ButtonBinding{ GamePadButton::LeftShoulder };
+		conDash.bindingValue = ButtonBinding{ GamePadButton::LeftThumb };
 		conDash.deviceType = DeviceType::GamePad;
-		Bind(Action::Dash, conDash);
+		Bind(Action::StartDash, conDash);
 	}
 
 
@@ -172,10 +174,11 @@ void InputAction::Init(InputSystem* system)
 		mouseUseItem.deviceType = DeviceType::KeyboardMouse;
 		Bind(Action::UseItem, mouseUseItem);
 
+		// RB/LBは左右のリーンに使うため、アイテム使用は空いているXボタンへ割り当てる。
 		Binding padUseItem;
 		padUseItem.actionMap = ActionMap::Player;
 		padUseItem.actionType = ActionType::Button;
-		padUseItem.bindingValue = ButtonBinding{ GamePadButton::RightShoulder };
+		padUseItem.bindingValue = ButtonBinding{ GamePadButton::X };
 		padUseItem.deviceType = DeviceType::GamePad;
 		Bind(Action::UseItem, padUseItem);
 	}
@@ -196,7 +199,25 @@ void InputAction::Init(InputSystem* system)
 		padSelectItem.deviceType = DeviceType::GamePad;
 		Bind(Action::SelectItemSlot, padSelectItem);
 	}
-	
+
+	//リーン
+	// 左右を1本の軸にまとめ、両方を同時に押した場合は打ち消し合って直立に戻るようにする。
+	{
+		Binding keyLean;
+		keyLean.actionMap = ActionMap::Player;
+		keyLean.actionType = ActionType::Axis;
+		keyLean.bindingValue = AxisBinding{ KeyCode::Q, KeyCode::E };
+		keyLean.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::Lean, keyLean);
+
+		Binding padLean;
+		padLean.actionMap = ActionMap::Player;
+		padLean.actionType = ActionType::Axis;
+		padLean.bindingValue = AxisBinding{ GamePadButton::LeftShoulder, GamePadButton::RightShoulder };
+		padLean.deviceType = DeviceType::GamePad;
+		Bind(Action::Lean, padLean);
+	}
+
 
 	//UIのマウスクリック
 	{

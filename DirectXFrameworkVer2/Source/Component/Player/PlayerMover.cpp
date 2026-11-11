@@ -30,6 +30,10 @@ PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("CollisionSkinWidth", "Collision Skin Width", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("LeanDistance", "Lean Distance", mLeanDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("LeanRollAngle", "Lean Roll Angle", mLeanRollAngle, 0.5f, 0.0f, 45.0f);
+	RegisterFloatProperty("LeanSpeed", "Lean Speed", mLeanSpeed, 0.1f, 0.1f, 30.0f);
+	RegisterFloatProperty("LeanCollisionRadius", "Lean Collision Radius", mLeanCollisionRadius, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 
@@ -52,6 +56,7 @@ void PlayerMover::StartRuntime()
     //カメラの初期化
     {
         mCameraTransform = playerCam->GetComponent<Transform>();
+        mFirstPersonCamera = playerCam->GetComponent<FirstPersonCamera>();
 
         if (!mCameraTransform)
         {
@@ -82,23 +87,26 @@ void PlayerMover::UpdateRuntime(float deltaTime)
 
 
    
+    // 移動状態の判定と実際の移動で同じフレームの入力を使い、ダッシュ判定と移動量を食い違わせない。
+    const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(Action::Move);
+
     RequestSquat();
     UpdateSquat(deltaTime);
-    UpdateMoveState();
-    UpdateMove(deltaTime);
+    UpdateMoveState(moveInput);
+    UpdateMove(moveInput, deltaTime);
+    // 壁との距離はこのフレームの移動後の位置で調べるため、移動の解決より後に行う。
+    UpdateLean(deltaTime);
     UpdateFootStepSE(deltaTime);     //足音を鳴らす
    
 }
 
 /**
  * @brief 入力と現在の移動状態から移動要求を作り、衝突解決後の位置を反映する
+ * @param moveInput このフレームの2軸移動入力
  * @param deltaTime 前フレームからの経過時間
  */
-void PlayerMover::UpdateMove(float deltaTime)
+void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime)
 {
-    // InputActionから2軸の移動入力を取得
-    const DirectX::XMFLOAT2 moveInput = InputAction::GetVector2(Action::Move);
-
     // プレイヤーの回転行列を作る
     const Matrix rotationMatrix = Matrix::CreateFromQuaternion(mTransform->GetLocalRotation());
 
@@ -172,21 +180,44 @@ void PlayerMover::UpdateFootStepSE(float deltaTime)
 
 /**
  * @brief 入力としゃがみ状態から現在の移動状態を決定する
+ *
+ * Dashは押している間だけ走る。StartDashは押した時点から、移動入力が途切れるまで走り続ける。
+ * @param moveInput このフレームの2軸移動入力
  */
-void PlayerMover::UpdateMoveState()
+void PlayerMover::UpdateMoveState(const DirectX::XMFLOAT2& moveInput)
 {
+    // スティックはデッドゾーン内の軸が0になるため、両軸とも0なら移動の意思がないとみなせる。
+    const bool hasMoveInput = moveInput.x != 0.0f || moveInput.y != 0.0f;
+
     //しゃがみ中はダッシュ入力よりもしゃがみ歩きを優先する
     if (mCurrentSquatState == SquatState::Squatting)
     {
+        // しゃがみでダッシュを中断したまま、立ち上がった瞬間に再び走り出さないよう継続状態を解除する。
+        mIsDashLatched = false;
         mCurrentMoveState = PlayerMoveState::SquatWalk;
-    }
-    else if (InputAction::Pressed(Action::Dash))
-    {
-        mCurrentMoveState = PlayerMoveState::Dash;
     }
     else
     {
-        mCurrentMoveState = PlayerMoveState::Walk;
+        // 止まっている時の押し込みは走り出す操作とみなさず、移動中の押し込みだけでダッシュを始める。
+        if (hasMoveInput && InputAction::Triggered(Action::StartDash))
+        {
+            mIsDashLatched = true;
+        }
+        // スティックを戻して止まったらダッシュを終え、次に動き出す時は歩きから始める。
+        // 入力無効化やUI操作への切り替え中も移動入力が0になるため、ここで同様に解除される。
+        else if (!hasMoveInput)
+        {
+            mIsDashLatched = false;
+        }
+
+        if (mIsDashLatched || InputAction::Pressed(Action::Dash))
+        {
+            mCurrentMoveState = PlayerMoveState::Dash;
+        }
+        else
+        {
+            mCurrentMoveState = PlayerMoveState::Walk;
+        }
     }
 
     switch (mCurrentMoveState)
@@ -374,8 +405,115 @@ void PlayerMover::ApplyHeight()
     mCameraTransform->SetLocalPosition(cameraLocalPos);
 
     mCapsuleCollider->SetRuntimeHeight(mCurrentCollisionHeight);
-   
 
+
+}
+
+void PlayerMover::UpdateLean(float deltaTime)
+{
+    if (!mCameraTransform)
+    {
+        return;
+    }
+
+    // 走りながら覗き込むと視界が大きく揺れ、安全確認の操作としても成り立たないため、ダッシュ中は直立へ戻す。
+    const float leanInput = (mCurrentMoveState == PlayerMoveState::Dash)
+        ? 0.0f
+        : std::clamp(InputAction::GetAxis(Action::Lean), -1.0f, 1.0f);
+
+    // 押した瞬間に視点が瞬間移動すると自分の位置を見失うため、一定の速さで目標のリーン量へ近づける。
+    // 左右を素早く切り替えた場合も、一度直立を通ってから反対側へ傾く。
+    const float maxStep = mLeanSpeed * deltaTime;
+    mLeanAmount += std::clamp(leanInput - mLeanAmount, -maxStep, maxStep);
+
+    // 直立のまま変化がないフレームはカメラへ書き込まず、起床演出などが設定した姿勢を上書きしない。
+    // 目標との差が1フレームの変化量以下になると差分をそのまま加えるため、直立へ戻ると厳密に0になり、等値比較で判定できる。
+    if (mLeanAmount == 0.0f && mAppliedLean == 0.0f)
+    {
+        return;
+    }
+
+    // 直立から傾き始める時点の横位置を基準にし、演出などでカメラが動いた後でも元の位置へ戻れるようにする。
+    if (mAppliedLean == 0.0f)
+    {
+        mBaseCameraPosX = mCameraTransform->GetLocalPosition().x;
+    }
+
+    // 一定速度で変化する量をsmoothstepで曲線にし、動き出しと止まり際の視点移動を滑らかにする。
+    const float leanRate = std::abs(mLeanAmount);
+    const float easedRate = leanRate * leanRate * (3.0f - 2.0f * leanRate);
+    const float leanSide = (mLeanAmount < 0.0f) ? -1.0f : 1.0f;
+
+    // 壁際で最大まで傾けると壁の内側が映るため、カメラが壁の手前まで進める割合で打ち切る。
+    // 直立へ戻り切ったフレームは移動がないので、Castを省く。
+    float allowedRate = easedRate;
+    if (allowedRate > 0.0f)
+    {
+        allowedRate = (std::min)(allowedRate, ComputeLeanClearanceRate(leanSide));
+    }
+
+    mAppliedLean = leanSide * allowedRate;
+    ApplyLean();
+}
+
+/**
+ * @brief 指定した側へ最大までリーンした場合に、カメラが壁へめり込まずに進める割合を求める
+ * @param leanSide リーンする向き。-1で左、1で右
+ * @return 最大リーン距離に対して実際に移動できる割合（0～1）
+ */
+float PlayerMover::ComputeLeanClearanceRate(float leanSide) const
+{
+    if (!mCameraTransform || mLeanDistance <= 0.0f || mLeanCollisionRadius <= 0.0f)
+    {
+        return 1.0f;
+    }
+
+    // カメラはプレイヤーの子なので、ローカル座標を親の行列で変換して判定用のワールド座標を求める。
+    // 親の回転とスケールも含めて変換するため、プレイヤーの向きに対する真横を実際の距離で調べられる。
+    Transform* parent = mCameraTransform->GetParent();
+    const Matrix parentWorld = parent ? parent->GetWorldMatrix() : Matrix::Identity;
+
+    Vector3 uprightLocal = mCameraTransform->GetLocalPosition();
+    uprightLocal.x = mBaseCameraPosX;
+    Vector3 leanedLocal = uprightLocal;
+    leanedLocal.x += leanSide * mLeanDistance;
+
+    const Vector3 uprightWorld = Vector3::Transform(uprightLocal, parentWorld);
+    const Vector3 leanMovement = Vector3::Transform(leanedLocal, parentWorld) - uprightWorld;
+    const float leanLength = leanMovement.Length();
+    // 親のスケールが0の場合などは横へ動かないため、制限する必要もない。
+    if (leanLength <= 0.0f)
+    {
+        return 1.0f;
+    }
+
+    // 点ではなくカメラを包む球を直立位置から掃引し、ニアクリップ面ごと壁へ入り込まない位置を求める。
+    // 開始時点で天井などに触れていても、Castはリーン方向を妨げない接触を除外するため横へは傾けられる。
+    // 傾ける側の壁にすでに触れている場合は距離0の衝突となり、その側へはリーンしない。
+    const Physics::Capsule head{ uprightWorld, uprightWorld, mLeanCollisionRadius };
+    const Physics::SweepHit hit = Physics::CapsuleCast(head, leanMovement, mOwner, AllLayerMask);
+    if (!hit.isHit)
+    {
+        return 1.0f;
+    }
+
+    // 衝突面まで進めると数値誤差によって壁の内側が映る可能性があるため、
+    // 移動と同じskinWidth分だけ手前を実際に進める距離とする。
+    const float allowedDistance = std::clamp(hit.distance - mCollisionSkinWidth, 0.0f, leanLength);
+    return allowedDistance / leanLength;
+}
+
+void PlayerMover::ApplyLean()
+{
+    Vector3 cameraLocalPos = mCameraTransform->GetLocalPosition();
+    cameraLocalPos.x = mBaseCameraPosX + mAppliedLean * mLeanDistance;
+    mCameraTransform->SetLocalPosition(cameraLocalPos);
+
+    // カメラのロールは正の値で頭が左へ傾くため、右へのリーン（正）では符号を反転して頭を右へ傾ける。
+    if (mFirstPersonCamera)
+    {
+        mFirstPersonCamera->SetLeanRoll(-mAppliedLean * mLeanRollAngle);
+    }
 }
 
 

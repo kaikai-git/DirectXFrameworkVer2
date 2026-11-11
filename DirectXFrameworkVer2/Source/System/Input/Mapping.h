@@ -126,13 +126,15 @@ enum class Action
 {
     //ゲーム部分のキャラ操作
     Move,
-    Dash,
+    Dash,               //押している間だけダッシュする
+    StartDash,          //押した後は移動入力が途切れるまでダッシュを続ける
     Look,
 	MouseLook,
     Squat,
     Interact,
 	UseItem,
 	SelectItemSlot,
+    Lean,               //左右へのリーン。負の値が左、正の値が右
 
     //UIの操作
     CloseOption,

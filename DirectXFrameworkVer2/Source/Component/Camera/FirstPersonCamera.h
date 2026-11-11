@@ -25,6 +25,14 @@ public:
 	 * 呼ばずに有効化すると、次の更新で演出前の角度へ視点が戻ってしまう。
 	 */
 	void SyncLookAnglesFromTransform();
+	/**
+	 * @brief リーンによる視線方向まわりの傾きを設定する
+	 *
+	 * 上下・左右の回転は毎フレームこのコンポーネントが書き戻すため、
+	 * 外部からTransformへ傾きを直接書くと打ち消される。傾きはこの関数で渡すこと。
+	 * @param degrees 傾ける角度（度）。正の値で頭が左へ、負の値で右へ傾く
+	 */
+	void SetLeanRoll(float degrees) { mLeanRoll = degrees; }
 private:
 	Transform* mPlayerTransform = nullptr;
 	float mYaw = 0.0f;
@@ -34,6 +42,7 @@ private:
 	float mMinPitch = -89.0f;
 	float mMaxPitch = 89.0f;
 	bool mInvertY = false;
+	float mLeanRoll = 0.0f;			//リーンによる視線方向まわりの傾き（度）
 
 	//死亡時のカメラモーション設定
 	DirectX::SimpleMath::Vector3 mDeathStartPosition;	//死亡時のカメラ座標

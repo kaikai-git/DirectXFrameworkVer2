@@ -101,12 +101,14 @@ void FirstPersonCamera::UpdateRuntime(float deltaTime)
 		mPlayerTransform->SetLocalRotation(0.0f, mYaw, 0.0f);
 
 		// 上下回転は子カメラだけへ適用する
-		mTransform->SetLocalRotation(mPitch, 0.0f, 0.0f);
+		// SetLocalRotationは傾き→上下→左右の順に回転するため、リーンの傾きは
+		// 上下を向いた後の視線方向を軸にかかり、見上げ・見下ろし中も画面が素直に傾く。
+		mTransform->SetLocalRotation(mPitch, 0.0f, mLeanRoll);
 	}
 	else
 	{
 		// 親がない場合も単体の一人称カメラとして動作させる
-		mTransform->SetLocalRotation(mPitch, mYaw, 0.0f);
+		mTransform->SetLocalRotation(mPitch, mYaw, mLeanRoll);
 	}
 }
 
