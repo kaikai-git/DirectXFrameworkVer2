@@ -192,12 +192,21 @@ void InputAction::Init(InputSystem* system)
 		mouseSelectItem.deviceType = DeviceType::KeyboardMouse;
 		Bind(Action::SelectItemSlot, mouseSelectItem);
 
-		Binding padSelectItem;
-		padSelectItem.actionMap = ActionMap::Player;
-		padSelectItem.actionType = ActionType::Axis;
-		padSelectItem.bindingValue = AxisBinding{ GamePadButton::LeftButton, GamePadButton::RightButton };
-		padSelectItem.deviceType = DeviceType::GamePad;
-		Bind(Action::SelectItemSlot, padSelectItem);
+		// 十字キーを軸として読むと押している間ずっと値が入り、毎フレーム切り替わってしまう。
+		// 1回押すごとに1スロットだけ動かすため、前後を別々のボタンアクションにしてトリガーで判定する。
+		Binding padSelectPreviousItem;
+		padSelectPreviousItem.actionMap = ActionMap::Player;
+		padSelectPreviousItem.actionType = ActionType::Button;
+		padSelectPreviousItem.bindingValue = ButtonBinding{ GamePadButton::LeftButton };
+		padSelectPreviousItem.deviceType = DeviceType::GamePad;
+		Bind(Action::SelectPreviousItemSlot, padSelectPreviousItem);
+
+		Binding padSelectNextItem;
+		padSelectNextItem.actionMap = ActionMap::Player;
+		padSelectNextItem.actionType = ActionType::Button;
+		padSelectNextItem.bindingValue = ButtonBinding{ GamePadButton::RightButton };
+		padSelectNextItem.deviceType = DeviceType::GamePad;
+		Bind(Action::SelectNextItemSlot, padSelectNextItem);
 	}
 
 	//リーン

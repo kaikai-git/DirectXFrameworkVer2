@@ -51,11 +51,11 @@ void PlayerInventory::UpdateRuntime(float deltaTime)
 	}
 
 	//ホイールまたはゲームパッド左右入力で、所持しているスロットだけを順番に選ぶ
-	const float selectionInput = InputAction::GetAxis(Action::SelectItemSlot);
-	if (std::fabs(selectionInput) > 0.0001f)
+	const int selectionDirection = ReadSlotSelectionDirection();
+	if (selectionDirection != 0)
 	{
 		const std::size_t previousSlot = mSelectedSlot;
-		SelectNextOccupiedSlot(selectionInput > 0.0f ? -1 : 1);
+		SelectNextOccupiedSlot(selectionDirection);
 		if (mSelectedSlot != previousSlot)
 		{
 			SoundManager::GetInstance().PlaySE(SELabel::ItemChange);
@@ -211,6 +211,32 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 
 	std::cerr << "PlayerInventory: CameraComponent was not found among Player children." << std::endl;
 	return nullptr;
+}
+
+/**
+ * @brief ホイールと十字キーの入力から、今フレームに選択スロットを動かす方向を求める
+ * @return 前のスロットへ動かすなら-1、次のスロットへ動かすなら1、入力が無ければ0
+ */
+int PlayerInventory::ReadSlotSelectionDirection() const
+{
+	// ホイールは回したフレームにだけ回転量が入るため、連続で回した分もそのまま切り替えに使える。
+	// ホイールを奥へ回すと正の値になり、前のスロットへ戻す操作として扱う。
+	const float wheelInput = InputAction::GetAxis(Action::SelectItemSlot);
+	if (std::fabs(wheelInput) > 0.0001f)
+	{
+		return wheelInput > 0.0f ? -1 : 1;
+	}
+
+	// 十字キーは押し続けても1回だけ切り替わるよう、押した瞬間だけを入力として扱う。
+	if (InputAction::Triggered(Action::SelectPreviousItemSlot))
+	{
+		return -1;
+	}
+	if (InputAction::Triggered(Action::SelectNextItemSlot))
+	{
+		return 1;
+	}
+	return 0;
 }
 
 ItemComponent* PlayerInventory::GetItemAt(std::size_t slotIndex) const

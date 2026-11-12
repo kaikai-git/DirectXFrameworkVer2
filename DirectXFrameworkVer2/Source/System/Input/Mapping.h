@@ -133,8 +133,10 @@ enum class Action
     Squat,
     Interact,
 	UseItem,
-	SelectItemSlot,
-    Lean,               //左右へのリーン。負の値が左、正の値が右
+	SelectItemSlot,     //ホイールの回転量で所持スロットを切り替える
+	SelectPreviousItemSlot, //押した瞬間だけ前の所持スロットへ切り替える
+	SelectNextItemSlot,     //押した瞬間だけ次の所持スロットへ切り替える
+    Lean,              //左右へのリーン。負の値が左、正の値が右
 
     //UIの操作
     CloseOption,

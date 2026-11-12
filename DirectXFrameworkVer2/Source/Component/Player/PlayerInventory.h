@@ -26,6 +26,8 @@ private:
 
 	//手持ち表示の親となるTransformを参照または自動探索する
 	Transform* ResolveHoldAnchor();
+	//ホイールと十字キーの入力から、選択スロットを動かす方向を求める
+	int ReadSlotSelectionDirection() const;
 	//指定したスロットが参照しているItemComponentを取得する
 	ItemComponent* GetItemAt(std::size_t slotIndex) const;
 	//参照先が存在しない最初の空きスロットを探す
