@@ -128,7 +128,6 @@ private:
 	float mCurrentFootstepInterval = 3.0f;
 	float mFootstepWalkInterval = 0.55f;	//歩きの足音を発生させる間隔
 	float mFootstepDashInterval = 0.35f;	//走りの足音を発生させる間隔
-	float mSquatWalkInterval = 0.75f;		//しゃがみの足音を発生させる間隔
 
 	float mFootstepTimer = 0.0f;		//計測用
 	SELabel mCurrentSELabel = SELabel::Walk;

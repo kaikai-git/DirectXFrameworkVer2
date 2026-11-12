@@ -169,8 +169,20 @@ Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vect
         mOwner, AllLayerMask, mCollisionSkinWidth).position;
 }
 
+/**
+ * @brief 移動状態に応じた間隔で足音を鳴らす。しゃがみ歩き中は鳴らさない
+ * @param deltaTime 前フレームからの経過時間
+ */
 void PlayerMover::UpdateFootStepSE(float deltaTime)
 {
+    // しゃがみ歩きは忍び足として扱い、足音を鳴らさない。
+    // 残り時間を持ち越したまま立ち上がると歩き出した直後に鳴ってしまうため、歩きの一歩分に戻しておく。
+    if (mCurrentMoveState == PlayerMoveState::SquatWalk)
+    {
+        mFootstepTimer = mFootstepWalkInterval;
+        return;
+    }
+
     SoundEventSystem::GetInstance().EmitFootstepIfDue(
         mFootstepTimer,
         deltaTime,
@@ -238,10 +250,8 @@ void PlayerMover::UpdateMoveState(const DirectX::XMFLOAT2& moveInput)
         break;
 
     case PlayerMoveState::SquatWalk:
+        // しゃがみ歩きはUpdateFootStepSEで足音を鳴らさないため、足音の間隔とSEは設定しない。
         mCurrentMoveSpeed = mSquatMoveSpeed;
-        mCurrentFootstepInterval = mSquatWalkInterval;
-        mCurrentSELabel = SELabel::SquatWalk;
-
         break;
 
     default:
