@@ -1,8 +1,33 @@
 ﻿#include "EnemyAttack.h"
+#include "CapsuleCollider.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "Player/PlayerHealth.h"
 #include <algorithm>
+#include <cmath>
+
+namespace
+{
+	/**
+	 * @brief GameObjectの足元の高さを求める
+	 *
+	 * プレイヤーのようにTransformの原点が足元に無いキャラクターもいるため、
+	 * 最初のCapsuleCollider（移動の衝突判定に使うもの）の下端を足元とみなす。カプセルが無い場合は原点の高さを使う。
+	 * @param object 足元を求めるGameObject
+	 * @param transform objectのTransform
+	 * @return 足元のワールド座標の高さ
+	 */
+	float GetFootHeight(const GameObject& object, Transform& transform)
+	{
+		if (const CapsuleCollider* capsule = object.GetComponent<CapsuleCollider>())
+		{
+			const Physics::Capsule worldCapsule = capsule->GetWorldCapsule();
+			// bottomは下側の半球の中心なので、半径の分だけ下げた位置が実際の足元になる。
+			return worldCapsule.bottom.y - worldCapsule.radius;
+		}
+		return transform.GetWorldPosition().y;
+	}
+}
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -14,6 +39,7 @@ EnemyAttack::EnemyAttack(GameObject* owner, const int& updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("AttackRange", "Attack Range", mAttackRange, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("AttackHeightRange", "Attack Height Range", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("AttackDuration", "Attack Duration", mAttackDuration, 0.01f, 0.01f, 10.0f);
 	RegisterFloatProperty("HitTiming", "HitTiming", mHitTiming, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 
@@ -30,17 +56,22 @@ void EnemyAttack::StartRuntime()
 //	Transform* targetTransform =  target->GetComponent<Transform>();
 }
 
-/**
- * @brief	プレイヤーが攻撃範囲内にいるか調べる
- *
- * @param target
- * @return 
- */
 bool EnemyAttack::IsTargetInRange(GameObject* target) const
 {
+	if (!target || !mTransform) return false;
 	Transform* targetTransform =  target->GetComponent<Transform>();
 	if (!targetTransform) return false;
-	return (targetTransform->GetWorldPosition() - mTransform->GetWorldPosition()).LengthSquared() <= mAttackRange * mAttackRange;
+
+	// プレイヤーの原点は敵の足元より約12高く、原点同士の3D距離では高さの差だけで攻撃範囲を超えてしまう。
+	// 届くかどうかは水平距離で判定し、高さは下で足元同士を比べる。
+	DirectX::SimpleMath::Vector3 toTarget = targetTransform->GetWorldPosition() - mTransform->GetWorldPosition();
+	toTarget.y = 0.0f;
+	if (toTarget.LengthSquared() > mAttackRange * mAttackRange) return false;
+
+	// 水平には近くても、床を挟んだ上下の階にいる相手には届かないため攻撃しない。
+	const float footHeightDifference =
+		std::abs(GetFootHeight(*target, *targetTransform) - GetFootHeight(*mOwner, *mTransform));
+	return footHeightDifference <= mAttackHeightRange;
 }
 
 /**
