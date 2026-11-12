@@ -55,6 +55,12 @@ public :
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateLean(float deltaTime);
+	bool IsDashing() const { return mCurrentMoveState == PlayerMoveState::Dash; }
+	const DirectX::SimpleMath::Vector3& GetResolvedMove() const { return mResolvedMove; }
+	/** @brief カメラの高さ遷移を立ち姿勢からしゃがみ姿勢までの割合で取得する
+	 * @return 立位で0、しゃがみで1の姿勢進行率
+	 */
+	float GetCrouchAmount() const;
 	float GetStandingHeight() const { return mStandingHeight; }	//立ち姿勢のカメラの高さ
 	//しゃがみ
 	void DebugComponent()override;
@@ -75,6 +81,7 @@ private:
 	float ComputeLeanClearanceRate(float leanSide) const;
 	void ApplyLean();		//現在のリーン量をカメラの横位置と傾きへ反映する
 
+	DirectX::SimpleMath::Vector3 mResolvedMove = DirectX::SimpleMath::Vector3::Zero;
 	Transform* mCameraTransform = nullptr;
 	FirstPersonCamera* mFirstPersonCamera = nullptr;	//リーンの傾きを渡す視点操作コンポーネント
 	PlayerMoveState mCurrentMoveState = PlayerMoveState::Walk;

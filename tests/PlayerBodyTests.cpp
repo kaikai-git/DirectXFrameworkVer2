@@ -1,10 +1,11 @@
 ﻿#include "Asset/AssetRegistry.h"
-#include "Component/Player/PlayerBodyRenderer.h"
+#include "Component/Player/PlayerAnimator.h"
 #include "Component/Player/PlayerMover.h"
 #include "CapsuleCollider.h"
 #include "GameObject.h"
 #include "RenderTestSupport.h"
 #include "ResourceManager.h"
+#include "SkeletalMeshRenderer.h"
 #include "Transform.h"
 #include "ComponentFactory.h"
 #include "Camera/FirstPersonCamera.h"
@@ -107,7 +108,8 @@ namespace
 		ComponentFactory::RegisterComponents();
 		auto* scene = OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/PlayerBodyTests/fixture", SceneName::DebugScene);
 		auto* player = GameObject::Instantiate("Player");
-		player->SetTag(Tag::Player);
+		// FirstPersonCameraはタグでプレイヤーを探す。タグの設定関数は無いため、シーン読込と同じ経路で名前とレイヤーを保ったまま設定する。
+		player->LoadGameObject({ {"Name", player->GetName()}, {"Layer", static_cast<int>(player->GetLayer())}, {"Tag", static_cast<int>(Tag::Player)} });
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x",0.0f},{"y",2.5f},{"z",0.0f}}}, {"Height",29.3f}, {"Radius",3.2f}});
 		auto* camera = GameObject::Instantiate("Camera");
@@ -115,7 +117,9 @@ namespace
 		camera->AddComponent<FirstPersonCamera>();
 		auto* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({{"PlayerCamera",camera->GetUUID()}, {"standingHeight",12.0f}, {"squatHeight",0.0f}});
-		auto* body = player->AddComponent<PlayerBodyRenderer>();
+		// 本番のシーンと同じく、全身の描画とモーション制御を別のComponentとして組み合わせる。
+		auto* body = player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		player->AddComponent<PlayerAnimator>();
 		scene->StartRuntime();
 		constexpr float FrameTime = 1.0f / 60.0f;
 		// 各入力変更後に本番と同じ順に更新し、描画コンポーネントが実際に選んだ登録名を検査する。
@@ -159,8 +163,10 @@ namespace
 		GameObject player;
 		auto* capsule = player.AddComponent<CapsuleCollider>();
 		auto* mover = player.AddComponent<PlayerMover>();
-		auto* body = player.AddComponent<PlayerBodyRenderer>();
-		bool configured = false;
+		auto* body = player.AddComponent<SkeletalMeshRenderer>();
+		auto* animator = player.AddComponent<PlayerAnimator>();
+		bool configuredBody = false;
+		bool configuredAnimator = false;
 		for (const auto& object : scene.at("Objects"))
 		{
 			if (object.at("Name") != "Player") continue;
@@ -173,16 +179,23 @@ namespace
 					loadedCapsule = true;
 				}
 				if (component.at("Type") == "PlayerMover") mover->LoadComponent(component);
-				if (component.at("Type") == "PlayerBodyRenderer")
+				if (component.at("Type") == "SkeletalMeshRenderer")
 				{
 					body->LoadComponent(component);
-					configured = true;
+					configuredBody = true;
+				}
+				if (component.at("Type") == "PlayerAnimator")
+				{
+					animator->LoadComponent(component);
+					configuredAnimator = true;
 				}
 			}
 		}
-		Require(configured, "Playable scene includes body");
-		body->StartRuntime();
+		Require(configuredBody && configuredAnimator, "Playable scene includes body");
+		animator->StartRuntime();
+		// 本番と同じく、描画側が再生時刻を進めた後にモーション制御が姿勢と配置を決める。
 		body->UpdateRuntime(1.0f / 60.0f);
+		animator->UpdateRuntime(1.0f / 60.0f);
 		HWND window = CreateWindowExW(0, L"STATIC", L"Player body test", WS_OVERLAPPEDWINDOW,
 			0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Renderer renderer;
@@ -199,7 +212,6 @@ namespace
 			renderer.SetLightData(light);
 			return Measure([&]() { body->Draw(&renderer); });
 		};
-		renderer.SetFirstPersonView(true);
 		const auto down = drawView();
 		Require(down.triangles > 0 && down.samples > 1000, "Body visible when looking down");
 		const auto dir = std::filesystem::absolute("../x64/PlayerBodyTests");
@@ -207,13 +219,10 @@ namespace
 			GUID_ContainerFormatPng, (dir / "first_person_down.png").c_str())), "First-person capture");
 		view = DirectX::XMMatrixLookAtLH(eye, eye + Vector3::UnitZ, Vector3::UnitY);
 		Require(drawView().samples == 0, "Unobstructed forward view");
-		body->SetHeadVisible(true);
-		const auto full = drawView();
-		body->SetHeadVisible(false);
-		renderer.SetFirstPersonView(false);
+		// 頭部は影だけを落とす設定なので、ゲームビューとシーンビューを区別せず、外から見ても通常描画には含めない。
 		view = DirectX::XMMatrixLookAtLH(Vector3(0, 1, 45), Vector3(0, 1, 0), Vector3::UnitY);
 		const auto exterior = drawView();
-		Require(full.triangles > down.triangles && exterior.triangles == full.triangles && exterior.samples > 1000, "Head restored for debug and exterior");
+		Require(exterior.triangles == down.triangles && exterior.samples > 1000, "Head omitted from every view");
 		auto& shadow = *Renderer::GetShadowRenderer();
 		ShadowFrameData frame{}; frame.spotCount = 1;
 		// 横から全身を収め、同じ姿勢が影マップの上端付近（頭の高さ）にも書かれることを確認する。
@@ -222,7 +231,7 @@ namespace
 		Require(shadow.BeginSpotPass(0, frame.spots[0]), "Shadow pass");
 		const auto cast = Measure([&]() { body->DrawShadow(shadow); });
 		shadow.EndPass();
-		Require(cast.triangles == full.triangles && cast.samples > 1000, "Full skinned shadow");
+		Require(cast.triangles > exterior.triangles && cast.samples > 1000, "Shadow includes the head");
 		ComPtr<ID3D11Resource> resource;
 		shadow.GetShadowMapSRV()->GetResource(resource.GetAddressOf());
 		ComPtr<ID3D11Texture2D> texture;
@@ -238,7 +247,7 @@ namespace
 				if (depth[x] < 1.0f) ++headPixels;
 		});
 		Require(headPixels > 5, "Head silhouette writes shadow depth");
-		std::cout << "GPU first-person/full/shadow triangles: " << down.triangles << "/" << full.triangles << "/" << cast.triangles
+		std::cout << "GPU first-person/exterior/shadow triangles: " << down.triangles << "/" << exterior.triangles << "/" << cast.triangles
 			<< ", down samples: " << down.samples << ", head depth pixels: " << headPixels << '\n';
 		renderer.UninitWindow(); DestroyWindow(window);
 	}

@@ -77,6 +77,7 @@ void PlayerMover::StartRuntime()
 void PlayerMover::UpdateRuntime(float deltaTime)
 {
 
+    mResolvedMove = Vector3::Zero;
     if (mCurrentMoveState == PlayerMoveState::None)return;
 
 
@@ -144,7 +145,9 @@ void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime
 
    const Vector3 currentPos = mTransform->GetWorldPosition();
    const Vector3 requestedMove = moveDirection * mCurrentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
-   mTransform->SetWorldPosition(ResolveCollision(currentPos, requestedMove));
+   const Vector3 nextPosition = ResolveCollision(currentPos, requestedMove);
+   mResolvedMove = nextPosition - currentPos;
+   mTransform->SetWorldPosition(nextPosition);
 }
 
 /**
@@ -397,6 +400,16 @@ bool PlayerMover::HasStandingClearance() const
     return !Physics::CapsuleCast(head, headMovement, mOwner, AllLayerMask).isHit;
 }
 
+
+float PlayerMover::GetCrouchAmount() const
+{
+	if (mCurrentSquatState == SquatState::Standing) return 0.0f;
+	if (mCurrentSquatState == SquatState::Squatting) return 1.0f;
+	// 頭上が塞がれて途中で反転しても、実際の視点高に対応する姿勢から再開する。
+	const float range = mStandingHeight - mSquatHeight;
+	if (range == 0.0f) return 0.0f;
+	return std::clamp((mStandingHeight - mCurrentHeight) / range, 0.0f, 1.0f);
+}
 
 void PlayerMover::ApplyHeight()
 {

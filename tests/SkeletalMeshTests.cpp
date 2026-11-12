@@ -1,4 +1,5 @@
-﻿#include "Asset/AssetRegistry.h"
+﻿#include "AnimationBlender.h"
+#include "Asset/AssetRegistry.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "SkeletalMesh.h"
@@ -188,6 +189,246 @@ namespace
 		Require(pose == bindPose, "Out-of-range subtree transform must change nothing");
 		Require(mesh.FindNodeIndex("no_such_node") == -1, "Unknown node lookup must fail");
 	}
+
+	/** @brief 浮動小数点の計算誤差を許して2つの値を比べる */
+	bool Near(float actual, float expected, float tolerance = 1.0e-5f)
+	{
+		return std::fabs(actual - expected) <= tolerance;
+	}
+
+	/**
+	 * @brief AnimationBlenderが混ぜた姿勢を親子で掛け合わせ、EvaluatePoseの結果と比べられる姿勢行列にする
+	 * @param mesh 姿勢を求めるモデル
+	 * @param blender 評価する再生状態
+	 * @return ノード番号順の姿勢行列
+	 */
+	std::vector<Matrix> EvaluateBlender(const SkeletalMesh& mesh, const AnimationBlender& blender)
+	{
+		std::vector<SkeletalMesh::NodeTransform> localPose;
+		std::vector<Matrix> pose;
+		blender.EvaluateLocalPose(mesh, localPose);
+		mesh.BuildModelPose(localPose, pose);
+		return pose;
+	}
+
+	/** @return 混ぜている全クリップの重みの合計 */
+	float SumWeights(const AnimationBlender& blender)
+	{
+		float total = 0.0f;
+		for (int trackIndex = 0; trackIndex < blender.GetTrackCount(); ++trackIndex)
+		{
+			total += blender.GetTrackWeight(trackIndex);
+		}
+		return total;
+	}
+
+	/**
+	 * @brief 1つのクリップだけを再生している間は、EvaluatePoseとまったく同じ姿勢になることを確かめる
+	 *
+	 * クロスフェードを導入しても、切り替えていない間の見た目が従来から変わらないことを保証する。
+	 * @param mesh 検証するモデル
+	 * @param walk 再生するクリップ
+	 */
+	void TestSingleClipMatchesEvaluatePose(const SkeletalMesh& mesh, const std::shared_ptr<const AnimationClip>& walk)
+	{
+		AnimationBlender blender;
+		blender.Play(walk);
+		std::vector<Matrix> expected;
+		for (const float step : { 0.0f, 0.37f, 1.1f, 5.0f })
+		{
+			blender.Update(step, 1.0f, true, true);
+			mesh.EvaluatePose(walk.get(), blender.GetTime(), expected);
+			Require(EvaluateBlender(mesh, blender) == expected, "Single clip pose must match EvaluatePose after step " + std::to_string(step));
+		}
+		Require(blender.GetTime() < walk->GetDurationSeconds(), "Looping time must wrap within the clip");
+
+		blender.Play(nullptr);
+		mesh.EvaluatePose(nullptr, 0.0f, expected);
+		Require(EvaluateBlender(mesh, blender) == expected, "Playing no clip must show the bind pose");
+	}
+
+	/**
+	 * @brief クロスフェードの開始時は前のクリップ、中間では半分ずつ、完了後は新しいクリップの姿勢になることを確かめる
+	 * @param mesh 検証するモデル
+	 * @param idle 切り替え前のクリップ
+	 * @param walk 切り替え後のクリップ
+	 */
+	void TestCrossFadeEndpoints(
+		const SkeletalMesh& mesh,
+		const std::shared_ptr<const AnimationClip>& idle,
+		const std::shared_ptr<const AnimationClip>& walk)
+	{
+		AnimationBlender blender;
+		blender.Play(idle);
+		blender.Update(0.4f, 1.0f, true, true);
+		const float idleTime = blender.GetTime();
+		std::vector<Matrix> expected;
+		mesh.EvaluatePose(idle.get(), idleTime, expected);
+
+		blender.CrossFade(walk, 0.2f);
+		Require(blender.IsCrossFading() && blender.GetTrackCount() == 2, "Cross fade must keep the previous clip");
+		Require(blender.GetTrackWeight(0) == 1.0f && blender.GetTrackWeight(1) == 0.0f, "Cross fade must start from the previous clip");
+		Require(EvaluateBlender(mesh, blender) == expected, "Pose must not jump when a cross fade starts");
+		Require(blender.GetClip() == walk.get() && blender.GetTime() == 0.0f, "New clip must start from its beginning");
+
+		// 0.2秒の補間のちょうど中間。両端をなめらかにした進行度でも、中間では0.5になる。
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(Near(blender.GetTrackWeight(0), 0.5f) && Near(blender.GetTrackWeight(1), 0.5f), "Halfway weights must be equal");
+		const float expectedIdleTime = std::fmod(idleTime + 0.1f, static_cast<float>(idle->GetDurationSeconds()));
+		Require(Near(blender.GetTrackTime(0), expectedIdleTime), "Previous clip must keep playing while fading out");
+
+		std::vector<SkeletalMesh::NodeTransform> localPose;
+		blender.EvaluateLocalPose(mesh, localPose);
+		for (const SkeletalMesh::NodeTransform& transform : localPose)
+		{
+			Require(Near(transform.rotation.Length(), 1.0f), "Blended rotations must be unit quaternions");
+		}
+
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(!blender.IsCrossFading() && blender.GetTrackCount() == 1, "Fading clip must be dropped once the cross fade completes");
+		mesh.EvaluatePose(walk.get(), blender.GetTime(), expected);
+		Require(EvaluateBlender(mesh, blender) == expected, "Pose must equal the new clip once the cross fade completes");
+	}
+
+	/**
+	 * @brief 混ぜた回転が2つの回転の中間になり、符号が逆の表現でも遠回りしないことを確かめる
+	 *
+	 * 頭だけにキーを持つクリップを作り、期待値を独立に組み立てられるようにする。
+	 * @param mesh 検証するモデル
+	 */
+	void TestBlendInterpolatesBoneTransform(const SkeletalMesh& mesh)
+	{
+		const int head = mesh.FindNodeIndex("head");
+		Require(head >= 0, "Warden must have a head node");
+
+		const auto makeClip = [](const Vector3& position, const Quaternion& rotation)
+			{
+				auto clip = std::make_shared<AnimationClip>();
+				clip->ticksPerSecond = 10.0;
+				clip->durationTicks = 20.0;
+				AnimationClip::Channel& channel = clip->channels["head"];
+				channel.positions = { { 0.0, position } };
+				channel.rotations = { { 0.0, rotation } };
+				channel.scales = { { 0.0, Vector3::One } };
+				return std::shared_ptr<const AnimationClip>(clip);
+			};
+		const Quaternion quarterTurn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PIDIV2);
+		const Quaternion eighthTurn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PIDIV4);
+		const auto from = makeClip(Vector3(0.0f, 1.0f, 0.0f), Quaternion::Identity);
+
+		// qと-qは同じ回転なので、どちらの表現を混ぜても0°と90°の中間の45°になる必要がある。
+		for (const Quaternion& target : { quarterTurn, -quarterTurn })
+		{
+			AnimationBlender blender;
+			blender.Play(from);
+			blender.CrossFade(makeClip(Vector3(0.0f, 3.0f, 2.0f), target), 0.2f);
+			blender.Update(0.1f, 1.0f, true, true);
+
+			std::vector<SkeletalMesh::NodeTransform> localPose;
+			blender.EvaluateLocalPose(mesh, localPose);
+			const SkeletalMesh::NodeTransform& blended = localPose[head];
+			Require(!blended.isBindPose, "Animated node must use the blended components");
+			Require(Vector3::Distance(blended.translation, Vector3(0.0f, 2.0f, 1.0f)) < 1.0e-5f, "Blended position must be the midpoint");
+			Require(std::fabs(blended.rotation.Dot(eighthTurn)) > 1.0f - 1.0e-6f, "Blended rotation must be halfway along the short arc");
+			Require(localPose[mesh.GetParentNodeIndex(head)].isBindPose, "Nodes without keys must keep the loaded bind matrix");
+		}
+	}
+
+	/**
+	 * @brief 補間の途中で切り替えても姿勢が飛ばず、重みを引き継いで次の補間が完了することを確かめる
+	 * @param mesh 検証するモデル
+	 * @param idle 最初のクリップ
+	 * @param walk 1回目の切り替え先
+	 * @param run 補間の途中で切り替える2回目の切り替え先
+	 */
+	void TestInterruptedCrossFade(
+		const SkeletalMesh& mesh,
+		const std::shared_ptr<const AnimationClip>& idle,
+		const std::shared_ptr<const AnimationClip>& walk,
+		const std::shared_ptr<const AnimationClip>& run)
+	{
+		AnimationBlender blender;
+		blender.Play(idle);
+		blender.CrossFade(walk, 0.4f);
+		blender.Update(0.1f, 1.0f, true, true);
+		const float idleWeight = blender.GetTrackWeight(0);
+		const float walkWeight = blender.GetTrackWeight(1);
+		Require(idleWeight > 0.0f && walkWeight > 0.0f, "Both clips must contribute during the first cross fade");
+		const std::vector<Matrix> before = EvaluateBlender(mesh, blender);
+
+		blender.CrossFade(run, 0.3f);
+		Require(blender.GetTrackCount() == 3, "Interrupting must keep every clip that still contributes");
+		Require(Near(blender.GetTrackWeight(0), idleWeight) && Near(blender.GetTrackWeight(1), walkWeight) && blender.GetTrackWeight(2) == 0.0f,
+			"Interrupting must start from the current weights");
+		const std::vector<Matrix> after = EvaluateBlender(mesh, blender);
+		for (size_t node = 0; node < before.size(); ++node)
+		{
+			Require(NearlyEqual(after[node], before[node]), "Pose must not jump when a cross fade is interrupted, node " + std::to_string(node));
+		}
+
+		blender.Update(0.15f, 1.0f, true, true);
+		Require(Near(SumWeights(blender), 1.0f) && Near(blender.GetTrackWeight(2), 0.5f), "Weights must stay normalized while fading");
+		blender.Update(0.15f, 1.0f, true, true);
+		Require(blender.GetTrackCount() == 1 && blender.GetClip() == run.get(), "Interrupted cross fade must finish on the latest clip");
+	}
+
+	/**
+	 * @brief 切り替えを連打しても、混ぜるクリップの数が上限を超えず、重みの合計が1に保たれることを確かめる
+	 * @param walk 交互に切り替えるクリップ
+	 * @param run 交互に切り替えるクリップ
+	 */
+	void TestTrackLimit(const std::shared_ptr<const AnimationClip>& walk, const std::shared_ptr<const AnimationClip>& run)
+	{
+		AnimationBlender blender;
+		blender.Play(walk);
+		for (int count = 0; count < 12; ++count)
+		{
+			blender.CrossFade(count % 2 == 0 ? run : walk, 0.5f);
+			blender.Update(0.05f, 1.0f, true, true);
+			Require(static_cast<size_t>(blender.GetTrackCount()) <= AnimationBlender::MaxTracks, "Track count must stay within the limit");
+			Require(Near(SumWeights(blender), 1.0f), "Weights must sum to 1 after repeated switching");
+		}
+	}
+
+	/**
+	 * @brief 補間で消えていくクリップは、切り替え前の再生方式（ループ・停止）のまま進むことを確かめる
+	 *
+	 * 敵は攻撃から戻るとき、ループの設定を先に戻してから切り替えるため、終わった攻撃が先頭から再生し直されないことが必要。
+	 * @param attack ループしない単発のクリップ
+	 * @param walk ループするクリップ
+	 * @param idle 停止中のクリップからの切り替え先
+	 */
+	void TestFadingClipKeepsPlaybackMode(
+		const std::shared_ptr<const AnimationClip>& attack,
+		const std::shared_ptr<const AnimationClip>& walk,
+		const std::shared_ptr<const AnimationClip>& idle)
+	{
+		AnimationBlender blender;
+		blender.Play(attack);
+		const float duration = static_cast<float>(attack->GetDurationSeconds());
+		blender.Update(duration + 1.0f, 1.0f, true, false);
+		const float endTime = blender.GetTime();
+		Require(endTime < duration && endTime > duration - 0.01f, "Non-looping clip must stop at its end");
+
+		blender.CrossFade(walk, 0.3f);
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(blender.GetTrackTime(0) == endTime, "Finished one-shot clip must not restart while fading out");
+		Require(Near(blender.GetTime(), 0.1f), "New clip must advance from its beginning");
+
+		// 足運びを外部から指定するプレイヤーは停止したまま切り替えるため、停止中も補間だけは進む必要がある。
+		blender.Play(walk);
+		blender.SetNormalizedTime(0.25f);
+		blender.Update(0.0f, 1.0f, false, true);
+		const float pausedTime = blender.GetTime();
+		Require(Near(pausedTime, static_cast<float>(walk->GetDurationSeconds()) * 0.25f), "Normalized time must map to the clip length");
+		blender.CrossFade(idle, 0.2f);
+		blender.Update(0.1f, 1.0f, false, true);
+		Require(blender.GetTrackTime(0) == pausedTime, "Paused clip must stay paused while fading out");
+		Require(Near(blender.GetTrackWeight(1), 0.5f), "Cross fade must progress while paused");
+
+		blender.SetNormalizedTime(1.0f);
+		Require(blender.GetTime() < static_cast<float>(idle->GetDurationSeconds()), "Normalized time 1 must stay before the wrap point");
+	}
 }
 
 /** @brief スケルタルメッシュの姿勢計算・スキニング・部分木の変換を検証する */
@@ -208,12 +449,24 @@ int main()
 		const auto walk = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Walk_v26"));
 		Require(walk != nullptr && walk->IsValid() && walk->GetDurationSeconds() > 0.0, "Warden walk clip must load");
 
+		const auto idle = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Idle_v26"));
+		const auto run = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Run_v26"));
+		const auto attack = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Player_Overhead_v26"));
+		Require(idle && run && attack, "Warden idle, run and attack clips must load");
+
 		TestSplitPipelineMatchesBuild(*mesh, *walk);
 		TestBindPose(*mesh);
 		TestKeyInterpolation(*mesh);
 		TestTransformNodeSubtree(*mesh);
+		TestSingleClipMatchesEvaluatePose(*mesh, walk);
+		TestCrossFadeEndpoints(*mesh, idle, walk);
+		TestBlendInterpolatesBoneTransform(*mesh);
+		TestInterruptedCrossFade(*mesh, idle, walk, run);
+		TestTrackLimit(walk, run);
+		TestFadingClipKeepsPlaybackMode(attack, walk, idle);
 
-		std::cout << "PASS: split skinning pipeline, bind pose, key interpolation and wrapping, subtree transforms\n";
+		std::cout << "PASS: split skinning pipeline, bind pose, key interpolation and wrapping, subtree transforms, "
+			"single clip playback, cross fade endpoints, bone blending, interrupted cross fade, track limit, fading playback mode\n";
 		return 0;
 	}
 	catch (const std::exception& error)
