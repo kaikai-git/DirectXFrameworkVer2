@@ -24,7 +24,6 @@ namespace
 {
     bool decisionHeld = false;
     bool decisionTriggered = false;
-    ActionMap selectedMap = ActionMap::Player;
 
     bool Near(float a, float b) { return std::fabs(a - b) < 0.0001f; }
 
@@ -44,10 +43,12 @@ namespace
 }
 
 // OS入力だけを置き換え、実際のCollider・FadeBehaviour・SceneManagerを検証する。
+// PlayerDetectorはGetCurrentActionMapで操作中のマップを読むため、切り替え先は本物と同じ静的メンバへ保存する。
+ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
 bool InputAction::sIsEnabled = true;
 void InputAction::Init(InputSystem*) {}
 void InputAction::Bind(Action, const Binding&) {}
-void InputAction::ChangeActionMap(ActionMap map) { selectedMap = map; }
+void InputAction::ChangeActionMap(ActionMap map) { sCurrentActionMap = map; }
 bool InputAction::Triggered(Action action) { return sIsEnabled && action == Action::Decide && decisionTriggered; }
 bool InputAction::Pressed(Action action) { return sIsEnabled && action == Action::Decide && decisionHeld; }
 bool InputAction::Released(Action) { return false; }
@@ -144,7 +145,7 @@ int main()
             fade->UpdateRuntime(1.0f);
             Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled()
                 && mover->IsEnabled() && camera->IsEnabled() && gameOver->IsEnabled()
-                && selectedMap == ActionMap::Player, message);
+                && InputAction::GetCurrentActionMap() == ActionMap::Player, message);
         };
         properties["FadeObject"] = "";
         clear->LoadComponent(properties);
@@ -172,12 +173,12 @@ int main()
         clear->UpdateRuntime(0.0f);
         fade->UpdateRuntime(1.0f);
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
-            && selectedMap == ActionMap::Player, "Dead player cannot clear on contact");
+            && InputAction::GetCurrentActionMap() == ActionMap::Player, "Dead player cannot clear on contact");
         player->RemoveComponent(health);
         mover->SetEnabled(true);
 
         clear->UpdateRuntime(0.0f);
-        Require(selectedMap == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
+        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
         fade->UpdateRuntime(0.3f);
