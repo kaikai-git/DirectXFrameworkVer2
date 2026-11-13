@@ -664,6 +664,12 @@
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
@@ -674,6 +680,9 @@
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\GameFlow\CrouchTutorialTrigger.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp">
@@ -1270,6 +1279,12 @@
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\UI\ActionHintBanner.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Interact\IHoldProgressTarget.h">
       <Filter>Interact</Filter>
     </ClInclude>
@@ -1287,6 +1302,9 @@
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\GameFlow\CrouchTutorialTrigger.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameManager.h">

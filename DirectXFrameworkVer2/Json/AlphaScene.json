@@ -148,7 +148,12 @@
                         "y": 0.0,
                         "z": 0.0
                     },
+                    "DeathSpreadDuration": 1.5,
                     "Enable": true,
+                    "HeartbeatIntensity": 0.4000000059604645,
+                    "HeartbeatRadiusShift": 0.07999999821186066,
+                    "HeartbeatRateMax": 130.0,
+                    "HeartbeatRateMin": 60.0,
                     "HitFlashDuration": 0.5,
                     "HitFlashIntensity": 0.6000000238418579,
                     "LevelChangeSpeed": 1.5,
@@ -264,15 +269,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -1.3279708623886108,
-                        "y": 72.66301727294922,
-                        "z": 174.47987365722656
+                        "x": 78.02421569824219,
+                        "y": 121.23662567138672,
+                        "z": 78.0614013671875
                     },
                     "Rotation": {
-                        "w": 0.5788217782974243,
-                        "x": 0.2121061235666275,
-                        "y": 0.7393109202384949,
-                        "z": -0.27091655135154724
+                        "w": 0.8195645809173584,
+                        "x": 0.5701459646224976,
+                        "y": 0.046780310571193695,
+                        "z": -0.03254362940788269
                     },
                     "Scale": {
                         "x": 2.0,
@@ -1006,7 +1011,10 @@
                 {
                     "DetectorObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Enable": true,
+                    "GamepadIconKey": "prompt_pad_a",
                     "HoldTextObject": "hold-progress-prompt-text-0001",
+                    "KeyIconObject": "hold-progress-prompt-key-0001",
+                    "KeyboardIconKey": "prompt_key_f",
                     "NameTextObject": "hold-progress-prompt-name-0001",
                     "RingObject": "hold-progress-prompt-ring-0001",
                     "Type": "HoldProgressPrompt"
@@ -1017,6 +1025,10 @@
                         {
                             "LocalId": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
                             "Uuid": "hold-progress-prompt-0001"
+                        },
+                        {
+                            "LocalId": "b6e4d19a-7c25-4f83-9a1e-5d0c3f72e844",
+                            "Uuid": "hold-progress-prompt-key-0001"
                         },
                         {
                             "LocalId": "c8d05f3a-6e21-4b79-a4d3-9f1b72e60c33",
@@ -1078,6 +1090,44 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "hold-progress-prompt-ring-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -14.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "hold-progress-prompt-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 40.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_f",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "hold-progress-prompt-key-0001"
         },
         {
             "Active": true,
@@ -1148,6 +1198,216 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "hold-progress-prompt-name-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -335.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "action-hint-banner-band-0001",
+                    "Enable": true,
+                    "FadeInDuration": 0.25,
+                    "FadeOutDuration": 0.4000000059604645,
+                    "KeyIconObject": "action-hint-banner-key-0001",
+                    "LabelTextObject": "action-hint-banner-label-0001",
+                    "Type": "ActionHintBanner"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "5b1e9c42-7a3d-4f68-9e21-c4d8a06f3b17",
+                            "Uuid": "action-hint-banner-0001"
+                        },
+                        {
+                            "LocalId": "8d2f4a61-0c5e-4b93-a7f8-1e6b39d05c24",
+                            "Uuid": "action-hint-banner-band-0001"
+                        },
+                        {
+                            "LocalId": "a47c0e95-3b18-4d2a-8f6e-72d1c5b9e831",
+                            "Uuid": "action-hint-banner-key-0001"
+                        },
+                        {
+                            "LocalId": "e93b6d07-58a4-4c1f-b2e9-0d7f46a1c358",
+                            "Uuid": "action-hint-banner-label-0001"
+                        }
+                    ],
+                    "PrefabName": "ActionHintBanner",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintBanner",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "action-hint-banner-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "action-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 56.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "action-hint-banner-band-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -62.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "action-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 40.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_c",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "action-hint-banner-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -30.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "action-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 240.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 28.0,
+                    "Text": "しゃがむ",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "action-hint-banner-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BannerObject": "action-hint-banner-0001",
+                    "Enable": true,
+                    "GamepadIconKey": "prompt_pad_r3",
+                    "HideDelayAfterCrouch": 0.5,
+                    "KeyboardIconKey": "prompt_key_c",
+                    "Label": "しゃがむ",
+                    "MaxDisplayTime": 12.0,
+                    "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "ShowDelay": 0.5,
+                    "Type": "CrouchTutorialTrigger",
+                    "VentCoverObject": "3e784b2b-da29-4945-8bac-66a6c8a29917"
+                }
+            ],
+            "Layer": 3,
+            "Name": "CrouchTutorial",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "crouch-tutorial-trigger-0001"
         },
         {
             "Active": true,
@@ -4832,6 +5092,42 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "wakeup-cutscene-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BGMFadeInDuration": 3.0,
+                    "Enable": true,
+                    "Type": "GameManager"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GameManager",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "game-manager-0001"
         },
         {
             "Active": true,
@@ -10616,6 +10912,7 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "DeathBGMFadeOutDuration": 2.0,
                     "Enable": true,
                     "FadeInDuration": 0.6000000238418579,
                     "FadeObject": "",
@@ -10819,6 +11116,64 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "gameover-title-button-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_MincedMeat_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_MincedMeat_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
+                    "Position": {
+                        "x": 88.88606262207031,
+                        "y": 3.6787776947021484,
+                        "z": 181.16748046875
+                    },
+                    "Rotation": {
+                        "w": 0.9999151229858398,
+                        "x": -0.0,
+                        "y": -0.013031307607889175,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 14.999999046325684,
+                        "y": 15.0,
+                        "z": 14.999999046325684
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "6c4ddd34-11d4-4d7a-be1d-548de54e8aad",
+                            "Uuid": "6d1c5ac6-ecbd-4223-8af0-07941697e56e"
+                        }
+                    ],
+                    "PrefabName": "MincedMeatPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "MincedMeat",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6d1c5ac6-ecbd-4223-8af0-07941697e56e"
         }
     ]
 }

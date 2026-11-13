@@ -161,6 +161,7 @@
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
     <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp" />
+    <ClCompile Include="Source\Component\GameFlow\CrouchTutorialTrigger.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp" />
     <ClCompile Include="Source\GameObject\GameObjectReference.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp" />
@@ -168,6 +169,8 @@
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp" />
     <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
+    <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp" />
+    <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
     <ClCompile Include="Source\Component\Item\LighterItem.cpp" />
@@ -339,6 +342,7 @@
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />
     <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h" />
+    <ClInclude Include="Source\Component\GameFlow\CrouchTutorialTrigger.h" />
     <ClInclude Include="Source\Component\GameFlow\GameManager.h" />
     <ClInclude Include="Source\GameObject\GameObjectReference.h" />
     <ClInclude Include="Source\Component\GameFlow\GameOverManager.h" />
@@ -360,6 +364,8 @@
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
+    <ClInclude Include="Source\Component\UI\ActionHintBanner.h" />
+    <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h" />
     <ClInclude Include="Source\Interact\IHoldProgressTarget.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
     <ClInclude Include="Source\Component\Item\BottleItem.h" />

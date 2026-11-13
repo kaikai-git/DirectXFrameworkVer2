@@ -11,11 +11,11 @@
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
-                        "g": 0.8,
+                        "g": 0.800000011920929,
                         "r": 1.0
                     },
                     "OutlineEnabled": false,
-                    "OutlineWidth": 0.03,
+                    "OutlineWidth": 0.029999999329447746,
                     "TexPass": "GEO_MincedMeat_001",
                     "Type": "MeshRenderer"
                 },
@@ -23,75 +23,29 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "x": 88.88606262207031,
+                        "y": 3.6787776947021484,
+                        "z": 181.16748046875
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.9999151229858398,
+                        "x": -0.0,
+                        "y": -0.013031307607889175,
+                        "z": -0.0
                     },
                     "Scale": {
-                        "x": 5.3,
-                        "y": 5.3,
-                        "z": 5.3
+                        "x": 14.999999046325684,
+                        "y": 15.0,
+                        "z": 14.999999046325684
                     },
                     "Type": "Transform"
                 }
             ],
             "Layer": 1,
-            "Name": "MincedMeatPrefab",
+            "Name": "MincedMeat",
             "Space": 0,
             "Tag": 0,
             "Uuid": "6c4ddd34-11d4-4d7a-be1d-548de54e8aad"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": false,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "ModelPass": "COL_MincedMeat_001",
-                    "OutlineEnabled": false,
-                    "TexPass": "COL_MincedMeat_001",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "6c4ddd34-11d4-4d7a-be1d-548de54e8aad",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "DrawCollider": false,
-                    "DrawMeshEdges": false,
-                    "Enable": true,
-                    "Type": "MeshCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "MincedMeatCollision",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "0dc54774-6754-4800-a4fd-3c866d65c487"
         }
     ]
 }
