@@ -206,6 +206,22 @@ DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
     return worldBox;
 }
 
+void BoxCollider::GetWorldCenterAndTop(Vector3& outCenter, Vector3& outTop) const
+{
+    // 回転したBoxでも真上の高さを取れるよう、8頂点のうち最も高いY座標を上端とする。
+    const DirectX::BoundingOrientedBox worldBox = GetWorldBox();
+    DirectX::XMFLOAT3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
+    worldBox.GetCorners(corners);
+    float topY = corners[0].y;
+    for (const DirectX::XMFLOAT3& corner : corners)
+    {
+        topY = (std::max)(topY, corner.y);
+    }
+
+    outCenter = Vector3(worldBox.Center);
+    outTop = Vector3(worldBox.Center.x, topY, worldBox.Center.z);
+}
+
 /// <summary>
 /// AABBの当たり判定
 /// </summary>

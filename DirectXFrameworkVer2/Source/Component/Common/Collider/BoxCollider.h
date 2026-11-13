@@ -49,6 +49,13 @@ public:
 	/// <returns>ワールド空間へ変換されたボックス</returns>
 	DirectX::BoundingOrientedBox GetWorldBox(const DirectX::SimpleMath::Matrix& world) const;
 
+	/**
+	 * @brief ワールド空間のボックスの中心と、その真上にあるボックスの上端の位置を求める
+	 * @param outCenter ボックスの中心のワールド座標
+	 * @param outTop ボックスの中心の真上で、ボックスの最も高い位置のワールド座標
+	 */
+	void GetWorldCenterAndTop(Vector3& outCenter, Vector3& outTop) const;
+
 	void HitCheckAABB(BoxCollider* targetBC);
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
 	void DebugComponent()override;
