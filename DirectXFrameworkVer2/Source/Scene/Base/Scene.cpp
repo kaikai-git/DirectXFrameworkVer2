@@ -7,7 +7,6 @@
 #include "WindowManager.h"
 #include "CameraComponent.h"
 #include "SceneCameraController.h"
-#include "TestObject.h"
 #include "DebugDraw.h"
 #include "Debugger.h"
 /**

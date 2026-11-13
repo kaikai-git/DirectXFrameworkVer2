@@ -12,7 +12,6 @@
 #include "Component/Common/Collider/MeshCollider.h"
 #include "Player/PlayerMover.h"
 #include "Player/PlayerAnimator.h"
-#include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
 #include "Enemy/EnemyAnimator.h"
@@ -125,7 +124,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(LighterFlameRenderer)
     REGISTER_COMPONENT(PlayerInventory)
     REGISTER_COMPONENT(TitleManager)
-    REGISTER_COMPONENT(TestComponent)
     REGISTER_COMPONENT(PrefabInstance)
 }
 

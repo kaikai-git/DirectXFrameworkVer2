@@ -49,9 +49,6 @@
     <Filter Include="Component\Camera">
       <UniqueIdentifier>{a7cfff58-caf0-4c08-8061-705737968576}</UniqueIdentifier>
     </Filter>
-    <Filter Include="GameObject\Camera">
-      <UniqueIdentifier>{8a6ff417-dd26-4bf1-afc7-7ce1ddc4208d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Component\Common">
       <UniqueIdentifier>{f49f366f-b4ae-4a41-888a-f7f6add3e31a}</UniqueIdentifier>
     </Filter>
@@ -301,9 +298,6 @@
     <ClCompile Include="Source\System\Mesh\Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Source\GameObject\Camera\Camera.cpp">
-      <Filter>GameObject\Camera</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Component\Common\MeshRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -319,9 +313,6 @@
     <ClCompile Include="Source\Component\UI\RectTransform.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Source\GameObject\Camera\Camera2.cpp">
-      <Filter>GameObject\Camera</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
@@ -330,12 +321,6 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp">
       <Filter>Component\Camera</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\GameObject\TestObject.cpp">
-      <Filter>GameObject</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\TestComponent.cpp">
-      <Filter>Component</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Input\DebugInput.cpp">
       <Filter>System\Input</Filter>
@@ -381,12 +366,6 @@
     </ClCompile>
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp">
       <Filter>System\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\System\Mesh\Model\Utility.cpp">
-      <Filter>System\Mesh\Model</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\GameObject\TestObject2.cpp">
-      <Filter>GameObject</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\ComponentFactory.cpp">
       <Filter>Component</Filter>
@@ -822,9 +801,6 @@
     <ClInclude Include="Source\Component\Property\PropertyRegistry.h">
       <Filter>Component\Property</Filter>
     </ClInclude>
-    <ClInclude Include="Source\GameObject\TestObject.h">
-      <Filter>GameObject</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Scene\DebugScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
@@ -842,9 +818,6 @@
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h">
       <Filter>System\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\GameObject\Camera\Camera.h">
-      <Filter>GameObject\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\MeshRenderer.h">
       <Filter>Component\Common</Filter>
@@ -864,9 +837,6 @@
     <ClInclude Include="Source\Component\UI\RectTransform.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\GameObject\Camera\Camera2.h">
-      <Filter>GameObject\Camera</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Component\Camera\CameraComponent.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
@@ -875,9 +845,6 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Camera\SceneCameraController.h">
       <Filter>Component\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\TestComponent.h">
-      <Filter>Component</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\DebugInput.h">
       <Filter>System\Input</Filter>
@@ -935,12 +902,6 @@
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h">
       <Filter>System\Mesh\Model</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\System\Mesh\Model\Utility.h">
-      <Filter>System\Mesh\Model</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\GameObject\TestObject2.h">
-      <Filter>GameObject</Filter>
     </ClInclude>
     <ClInclude Include="Source\GameObject\Layer.h">
       <Filter>GameObject</Filter>
