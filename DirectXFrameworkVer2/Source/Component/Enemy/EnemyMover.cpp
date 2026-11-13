@@ -5,6 +5,8 @@
 #include "Physics/Physics.h"
 #include "SoundEventSystem.h"
 #include <algorithm>
+#include <cctype>
+#include <string_view>
 
 namespace
 {
@@ -12,6 +14,40 @@ namespace
 	constexpr float RayStartHeight = 1.0f;
 	// 音源の真下の床を探す距離の上限。高い天井で鳴った音でも真下の床まで届くよう、十分に長くとる。
 	constexpr float MaximumFloorDistance = 500.0f;
+
+	/**
+	 * @brief カンマ区切りのSEの名前を、鳴らせるSEの一覧へ直す
+	 *
+	 * Inspectorで手入力するため、名前の前後の空白は無視する。存在しない名前は鳴らせないので除く。
+	 * @param names SEの名前をカンマで区切った文字列
+	 * @return 鳴らせるSEの一覧
+	 */
+	std::vector<SELabel> ParseSoundLabels(const std::string& names)
+	{
+		std::vector<SELabel> labels;
+		size_t start = 0;
+		while (start <= names.size())
+		{
+			const size_t end = (std::min)(names.find(',', start), names.size());
+			std::string_view name(names.data() + start, end - start);
+			while (!name.empty() && std::isspace(static_cast<unsigned char>(name.front())))
+			{
+				name.remove_prefix(1);
+			}
+			while (!name.empty() && std::isspace(static_cast<unsigned char>(name.back())))
+			{
+				name.remove_suffix(1);
+			}
+
+			const SELabel label = FindSELabel(name);
+			if (label != SELabel::Max)
+			{
+				labels.push_back(label);
+			}
+			start = end + 1;
+		}
+		return labels;
+	}
 }
 
 /**
@@ -21,14 +57,14 @@ namespace
  */
 EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
+	, mRandom(std::random_device{}())
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("WalkFootstepInterval", "WalkFootstepInterval", mFootstepWalkInterval, 0.01f, 0.05f, 2.0f);
-	RegisterFloatProperty("DashFootstepInterval", "DashFootstepInterval", mFootstepDashInterval, 0.01f, 0.05f, 2.0f);
-
-
+	RegisterStringProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
+	RegisterStringProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
+	RegisterFloatProperty("FootstepVolumeVariation", "Footstep Volume Variation", mFootstepVolumeVariation, 0.01f, 0.0f, 1.0f);
 }
 
 void EnemyMover::StartRuntime()
@@ -39,7 +75,6 @@ void EnemyMover::StartRuntime()
 void EnemyMover::UpdateRuntime(float deltaTime)
 {
 	UpdateMoveState();
-	UpdateFootStepSE(deltaTime);
 	if (mNavMeshAgent)
 	{
 		LookAtDirection(mNavMeshAgent->GetMoveDirection());
@@ -88,22 +123,63 @@ bool EnemyMover::HasArrived() const
 	return mNavMeshAgent && mNavMeshAgent->HasArrived();
 }
 
-void EnemyMover::UpdateFootStepSE(float deltaTime)
+void EnemyMover::OnAnimationEvent(const AnimationEventInfo& info)
 {
-	if (!mTransform || !mNavMeshAgent || !mNavMeshAgent->HasPath() || mNavMeshAgent->GetMoveDirection().LengthSquared() <= 0.0001f)
+	if (info.animationEvent.name != FootstepEventName)
 	{
-		//停止中は計測せず、次に移動したフレームですぐ最初の一歩を鳴らす
-		mFootstepTimer = 0.0f;
+		return;
+	}
+	EmitFootstep();
+}
+
+void EnemyMover::EmitFootstep()
+{
+	if (!mTransform)
+	{
 		return;
 	}
 
-	SoundEventSystem::GetInstance().EmitFootstepIfDue(
-		mFootstepTimer,
-		deltaTime,
-		mCurrentFootstepInterval,
-		mTransform->GetWorldPosition(),
-		mCurrentSeLabel,
-		mOwner);
+	// 追跡中だけが走りで、聞こえる範囲の広い走りの足音にする。歩きと走りで敵の接近の気付きやすさが変わる。
+	const bool isDashing = mCurrentMoveState == EnemyMoveState::Dash;
+	std::vector<SELabel> candidates = ParseSoundLabels(isDashing ? mDashFootstepSounds : mWalkFootstepSounds);
+	if (candidates.empty())
+	{
+		candidates.push_back(isDashing ? SELabel::EnemyDash : SELabel::EnemyWalk);
+	}
+
+	// 音量は下げる方向にだけ揺らし、データベースで決めた基準音量より大きくならないようにする。
+	const float variation = std::clamp(mFootstepVolumeVariation, 0.0f, 1.0f);
+	std::uniform_real_distribution<float> volumeDistribution(1.0f - variation, 1.0f);
+
+	SoundEmitRequest footstep{};
+	footstep.seLabel = ChooseFootstepLabel(candidates);
+	footstep.position = mTransform->GetWorldPosition();
+	footstep.volumeMultiplier = volumeDistribution(mRandom);
+	// 発生源を自分にし、自分の聴覚が自分の足音を物音として拾わないようにする。
+	footstep.source = mOwner;
+	SoundEventSystem::GetInstance().Emit(footstep);
+	mLastFootstepLabel = footstep.seLabel;
+}
+
+SELabel EnemyMover::ChooseFootstepLabel(const std::vector<SELabel>& candidates)
+{
+	// 同じ音が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
+	std::vector<SELabel> choices;
+	for (const SELabel label : candidates)
+	{
+		if (candidates.size() == 1 || label != mLastFootstepLabel)
+		{
+			choices.push_back(label);
+		}
+	}
+	// 候補がすべて直前と同じ音だった場合は、除くと選べなくなるため元の候補から選ぶ。
+	if (choices.empty())
+	{
+		choices = candidates;
+	}
+
+	std::uniform_int_distribution<size_t> distribution(0, choices.size() - 1);
+	return choices[distribution(mRandom)];
 }
 
 /**
@@ -115,21 +191,15 @@ void EnemyMover::UpdateMoveState()
 	switch (mCurrentMoveState)
 	{
 	case EnemyMoveState::Walk:
-		mCurrentFootstepInterval = mFootstepWalkInterval;
-		mCurrentSeLabel = SELabel::EnemyWalk;
 		 mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
 		break;
 
 	case EnemyMoveState::Dash:
-		mCurrentFootstepInterval = mFootstepDashInterval;
-		mCurrentSeLabel = SELabel::EnemyDash;
 		mNavMeshAgent->SetMoveSpeed(mEnemyDashSpeed);
 		break;
 
 	default:
 		mCurrentMoveState = EnemyMoveState::Walk;
-		mCurrentFootstepInterval = mFootstepWalkInterval;
-		mCurrentSeLabel = SELabel::EnemyWalk;
 		mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
 
 		break;

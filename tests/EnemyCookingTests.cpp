@@ -225,8 +225,16 @@ namespace
 		// 時計まで歩かせる。続けて鳴る鐘も時計の位置なので、行き先は変わらない。
 		const Vector3 clockPosition = clockObject->GetTransform()->GetWorldPosition();
 		bool hasWalked = false;
+		recorder.records.clear();
+		// 足音の候補を2つにし、直前と違う音を選ぶので交互に鳴ることを確かめる。
+		// 手入力を想定して前後に空白を入れ、存在しない名前も混ぜて、それらが無視されることも合わせて確かめる。
+		enemy.mover->LoadComponent({ { "WalkFootstepSounds", " EnemyWalk , Walk ,NotASound" } });
+		// 歩きのクリップだけを1.5倍速にし、足運びに合わせて足音の間隔も縮むことを確かめる。
+		constexpr float WalkAnimationSpeed = 1.5f;
+		enemy.animator->LoadComponent({ { "WalkAnimationSpeed", WalkAnimationSpeed } });
 		for (int frame = 0; frame < 60 * 60 && !enemy.mover->HasArrived(); ++frame)
 		{
+			recorder.currentTime = (frame + 1) * FrameTime;
 			clock->UpdateRuntime(FrameTime);
 			enemy.Update(FrameTime);
 			hasWalked = hasWalked || enemy.animator->GetCurrentAnimationKey() == WalkAnimation;
@@ -234,6 +242,39 @@ namespace
 		}
 		Require(enemy.mover->HasArrived(), "Enemy must reach the clock");
 		Require(hasWalked, "Enemy must walk to the clock");
+
+		// 足音は歩きのクリップに置いたFootstepイベントで鳴る。左右の足が着く0秒と0.6秒に置いてあるので、
+		// 同じ足音が二重に鳴らなければ、足音の間隔は半周期をクリップの再生速度で割った長さより短くならない。
+		const float stepInterval = 0.6f / WalkAnimationSpeed;
+		std::vector<SoundRecorder::Record> footsteps;
+		for (const SoundRecorder::Record& record : recorder.records)
+		{
+			if (record.soundEvent.seLabel == SELabel::EnemyWalk || record.soundEvent.seLabel == SELabel::Walk ||
+				record.soundEvent.seLabel == SELabel::EnemyDash)
+			{
+				footsteps.push_back(record);
+			}
+		}
+		std::cout << "Enemy made " << footsteps.size() << " footsteps on the way to the clock\n";
+		Require(footsteps.size() >= 3, "Walking enemy must make footsteps, got " + std::to_string(footsteps.size()));
+		bool hasHalfCycleStep = false;
+		for (std::size_t index = 0; index < footsteps.size(); ++index)
+		{
+			const ResolvedSoundEvent& footstep = footsteps[index].soundEvent;
+			Require(footstep.seLabel != SELabel::EnemyDash, "Investigating enemy must make walking footsteps");
+			Require(footstep.source == enemy.object, "Footstep must come from the enemy");
+			// 音量は基準から既定の15%以内だけ下げて揺らすため、同じ音の繰り返しでも大きさが少しずつ変わる。
+			Require(footstep.volumeMultiplier >= 0.85f - 0.0001f && footstep.volumeMultiplier <= 1.0f, "Footstep volume must vary only slightly");
+			if (index == 0)
+			{
+				continue;
+			}
+			Require(footstep.seLabel != footsteps[index - 1].soundEvent.seLabel, "Footsteps must alternate between the two candidates");
+			const float interval = footsteps[index].time - footsteps[index - 1].time;
+			Require(interval >= stepInterval - 2.0f * FrameTime, "Footsteps must not repeat within half a walk cycle, got " + std::to_string(interval));
+			hasHalfCycleStep = hasHalfCycleStep || std::fabs(interval - stepInterval) <= FrameTime + 0.0001f;
+		}
+		Require(hasHalfCycleStep, "Steady walking must step every half walk cycle at the walk animation speed");
 		Vector3 gap = enemy.object->GetTransform()->GetWorldPosition() - clockPosition;
 		gap.y = 0.0f;
 		std::cout << "Enemy stopped " << gap.Length() << " from the clock\n";
@@ -276,7 +317,7 @@ int main()
 		TestKitchenCookingAndClock(outputDir);
 
 		manager.Uninit();
-		std::cout << "PASS: kitchen cooking animation, alternating chop sounds, ignoring other noises, walking to the clock and patrolling\n";
+		std::cout << "PASS: kitchen cooking animation, alternating chop sounds, ignoring other noises, walking to the clock with footstep events and patrolling\n";
 		return 0;
 	}
 	catch (const std::exception& error)
