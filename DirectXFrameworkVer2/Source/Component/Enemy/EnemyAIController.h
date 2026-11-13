@@ -28,6 +28,16 @@ public:
 	void UpdateRuntime(float deltaTime)override;
 
 	void UpdateSuspicion(float deltaTime);
+
+	/**
+	 * @brief デバッグ用に、現在のステートに関係なく巡回ステートへ切り替える
+	 *
+	 * 調理中のように、古時計の鐘などのきっかけが無いと巡回へ移らない状態から、巡回の動きをすぐに確かめるために使う。
+	 * 疑念度や聞いた音などの知覚の蓄積は捨て、何にも気付いていない状態から巡回を始めさせる。
+	 * Play開始前は切り替えるステートが無いため何もしない。
+	 */
+	void ForcePatrol();
+
 	EnemyStateType GetCurrentState() const { return mEnemyStateMachine.GetCurrentState(); }
 	const EnemyAIBlackBoard& GetBlackBoard() const { return mEnemyAIBlackBoard; }
 

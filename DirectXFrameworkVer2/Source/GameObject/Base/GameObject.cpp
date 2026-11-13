@@ -3,6 +3,8 @@
 #include "ComponentFactory.h"
 #include "DebugDraw.h"
 #include "IShadowCaster.h"
+#include <algorithm>
+#include <cmath>
 #include <random>
 #include "Transform.h"
 #include "UI/RectTransform.h"
@@ -189,22 +191,37 @@ void GameObject::ResolveSavedParent()
 	}
 }
 
+void GameObject::SetTimeScale(float timeScale)
+{
+	mTimeScale = std::clamp(timeScale, 0.0f, MaxTimeScale);
+}
+
 /**
- * @brief 有効なComponentのゲーム処理を進める
+ * @brief 有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
  * @param deltaTime シミュレーションの経過時間
  */
 void GameObject::UpdateRuntime(float deltaTime)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	// 倍率を掛けた経過時間を一度に渡すと、1回の移動量が大きくなって壁をすり抜けたり、
+	// 到着判定の距離を飛び越えて目的地を通り過ぎたりする。
+	// 1回あたりの経過時間が元の1フレーム分を超えない回数に分割し、通常速度と同じ刻み幅で更新を繰り返す。
+	// 倍率0でも1回は更新し、経過時間0のまま知覚やデバッグ設定の反映だけは続けさせる。
+	const int stepCount = (std::max)(1, static_cast<int>(std::ceil(mTimeScale)));
+	const float stepDeltaTime = deltaTime * mTimeScale / static_cast<float>(stepCount);
+
+	for (int step = 0; step < stepCount; ++step)
 	{
-		if (comp->IsEnabled())
+		for (auto& comp : mComponents)
 		{
-			// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
-			// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
-			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
-			comp->UpdateRuntime(deltaTime);
+			if (comp->IsEnabled())
+			{
+				// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
+				// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
+				DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
+				comp->UpdateRuntime(stepDeltaTime);
+			}
 		}
 	}
 }

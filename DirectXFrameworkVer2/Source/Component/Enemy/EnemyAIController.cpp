@@ -6,7 +6,10 @@
 #include "EnemyAttack.h"
 #include "Transform.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
+#include "System/Debug/EnemyBehaviorDebugSettings.h"
+#include <cstdio>
 #include <imgui.h>
+#include <iterator>
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -26,14 +29,58 @@ EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 			{
 				EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(isPlayerVisionBlocked);
 			}
-			ImGui::SetItemTooltip("Enemies cannot find the player by sight.");
+			ImGui::SetItemTooltip("The enemy cannot find the player by sight.");
 
 			bool isHearingMuted = EnemyPerceptionDebugSettings::IsHearingMuted();
 			if (ImGui::Checkbox("Mute Enemy Hearing", &isHearingMuted))
 			{
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
-			ImGui::SetItemTooltip("Enemies ignore every sound, including the clock chime.");
+			ImGui::SetItemTooltip("The enemy ignores every sound, including the clock chime.");
+		});
+
+	// 調理や巡回の流れを、きっかけや移動を待たずに短時間で確かめるためのデバッグ用操作。
+	// 行動速度と調理の省略は知覚の無効化と同じ理由で、EnemyBehaviorDebugSettingsのstaticに持たせてJSONへ保存しない。
+	RegisterCustomProperty(PropertyFlags::Debug, [this]
+		{
+			float timeScale = EnemyBehaviorDebugSettings::GetTimeScale();
+			if (ImGui::SliderFloat("Enemy Time Scale", &timeScale, 0.0f, GameObject::MaxTimeScale, "x%.2f"))
+			{
+				EnemyBehaviorDebugSettings::SetTimeScale(timeScale);
+			}
+			ImGui::SetItemTooltip("Multiplies the enemy's movement, animation and AI timers. 0 freezes it. Ctrl+Click to type a value.");
+
+			// スライダーでは1倍ちょうどへ戻しにくいため、よく使う倍率をボタンで選べるようにする。
+			constexpr float TimeScalePresets[] = { 0.5f, 1.0f, 2.0f, 5.0f, 10.0f };
+			for (std::size_t index = 0; index < std::size(TimeScalePresets); ++index)
+			{
+				if (index > 0)
+				{
+					ImGui::SameLine();
+				}
+				char label[16];
+				std::snprintf(label, sizeof(label), "x%g", TimeScalePresets[index]);
+				if (ImGui::SmallButton(label))
+				{
+					EnemyBehaviorDebugSettings::SetTimeScale(TimeScalePresets[index]);
+				}
+			}
+
+			bool isCookingSkipped = EnemyBehaviorDebugSettings::IsCookingSkipped();
+			if (ImGui::Checkbox("Skip Cooking On Play", &isCookingSkipped))
+			{
+				EnemyBehaviorDebugSettings::SetCookingSkipped(isCookingSkipped);
+			}
+			ImGui::SetItemTooltip("Even with Start Cooking on, the enemy begins by patrolling when Play starts.");
+
+			// ステートはPlay開始時に作られるため、Edit中は切り替える対象が無い。
+			ImGui::BeginDisabled(!mOwner->IsRuntimeStarted());
+			if (ImGui::Button("Start Patrol Now"))
+			{
+				ForcePatrol();
+			}
+			ImGui::EndDisabled();
+			ImGui::SetItemTooltip("Switches the enemy to Patrol and clears its suspicion. Available during Play.");
 		});
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -62,16 +109,40 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
+	// デバッグ用の行動速度を、AIだけでなく移動・アニメーション・攻撃など敵のComponent全体へまとめて掛ける。
+	// AIのタイマーだけ速めると移動やアニメーションと食い違うため、GameObjectの時間倍率として渡す。
+	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());
+
 	mEnemyAIBlackBoard.Init();
-	// 調理する敵はキッチンに置かれた場所と向きのまま作業させ、それ以外の敵は従来どおり巡回から始める。
-	mEnemyStateMachine.Init(&mEnemyAIContext, mStartCooking ? EnemyStateType::Cook : EnemyStateType::Patrol);
+	// Start Cookingが有効ならキッチンに置かれた場所と向きのまま作業させ、無効なら従来どおり巡回から始める。
+	// 調理中は古時計の鐘が鳴るまで巡回へ移らないため、巡回を確かめるときはデバッグ設定で調理を飛ばせるようにする。
+	const bool isCookingAtStart = mStartCooking && !EnemyBehaviorDebugSettings::IsCookingSkipped();
+	mEnemyStateMachine.Init(&mEnemyAIContext, isCookingAtStart ? EnemyStateType::Cook : EnemyStateType::Patrol);
 }
 
 void EnemyAIController::UpdateRuntime(float deltaTime)
 {
+	// Play中にInspectorで変えた行動速度を反映する。
+	// GameObjectは更新を始める前に倍率を読むため、変更は次のフレームの更新から効く。
+	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());
+
 	UpdatePerception(deltaTime);
 	UpdateSuspicion(deltaTime);
 	mEnemyStateMachine.Update(deltaTime);
+}
+
+void EnemyAIController::ForcePatrol()
+{
+	// ContextとステートはStartRuntimeで用意されるため、それより前は切り替える対象が無い。
+	if (!mOwner->IsRuntimeStarted())
+	{
+		return;
+	}
+
+	// 疑念度や聞いた音が残っていると、巡回の最初の更新で追跡や調査へ戻ってしまい巡回を観察できない。
+	// 知覚の蓄積を捨ててから切り替える。プレイヤーが視界に入っていれば、次の知覚の更新で改めて気付く。
+	mEnemyAIBlackBoard.ResetPerception();
+	mEnemyStateMachine.ChangeState(EnemyStateType::Patrol);
 }
 
 /**

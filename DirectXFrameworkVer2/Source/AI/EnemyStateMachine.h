@@ -27,7 +27,7 @@ public:
     /**
      * @brief ステートを登録し、最初のステートを開始する
      * @param newContext 各ステートが参照する敵の情報
-     * @param initialState 最初に開始するステート。調理から始める敵のように、敵ごとに異なる
+     * @param initialState 最初に開始するステート。調理から始めるかどうかなど、敵の設定によって異なる
      */
     void Init(EnemyAIContext* newContext, EnemyStateType initialState);
 

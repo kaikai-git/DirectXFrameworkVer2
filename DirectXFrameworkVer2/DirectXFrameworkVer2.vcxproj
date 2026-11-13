@@ -205,6 +205,7 @@
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp" />
     <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp" />
+    <ClCompile Include="Source\System\Debug\EnemyBehaviorDebugSettings.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
     <ClCompile Include="Source\AI\StateCook.cpp" />
@@ -394,6 +395,7 @@
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\DebugDrawSettings.h" />
     <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h" />
+    <ClInclude Include="Source\System\Debug\EnemyBehaviorDebugSettings.h" />
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />

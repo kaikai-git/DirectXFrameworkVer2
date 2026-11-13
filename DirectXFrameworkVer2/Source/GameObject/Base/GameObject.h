@@ -27,6 +27,7 @@ private:
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
+	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
 
 protected:
     Layer mLayer = Layer::GameObject;
@@ -35,6 +36,9 @@ protected:
     bool mSelfActive = true;
     std::string mGameObjName = "DefaultName";
 public:
+	// 倍率が大きいほど1フレームの分割更新の回数が増えるため、処理が際限なく重くならないよう上限を設ける。
+	static constexpr float MaxTimeScale = 10.0f;
+
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
 	/**
 	 * @brief 新しいGameObjectに割り当てる一意のUUIDを生成する
@@ -49,6 +53,16 @@ public:
 
     Transform* GetTransform() const { return mTransform; }
     bool IsRuntimeStarted() const { return mIsRuntimeStarted; }
+
+    /**
+     * @brief Play中にこのGameObjectのComponentへ渡す経過時間の倍率を設定する
+     *
+     * 敵の動きを早送り・スローで観察するなど、特定のオブジェクトだけ時間の進みを変えるために使う。
+     * Edit・Pause中の更新には影響しない。シーンには保存しない。
+     * @param timeScale 経過時間の倍率。0で停止し、0～MaxTimeScaleの範囲に収める
+     */
+    void SetTimeScale(float timeScale);
+    float GetTimeScale() const { return mTimeScale; }
     /**
      * @brief Componentの開始処理を待たずに、保存済みUUIDから親子関係だけを復元する
      *
@@ -208,7 +222,9 @@ public:
 	void StartEditor();
 
     /**
-     * @brief Play中に有効なComponentのゲーム処理を進める
+     * @brief Play中に有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
+     *
+     * 倍率が1を超える場合は、1回の経過時間が元の1フレーム分を超えないよう分割して複数回更新する。
      * @param deltaTime シミュレーションの経過時間
      */
     void UpdateRuntime(float deltaTime);

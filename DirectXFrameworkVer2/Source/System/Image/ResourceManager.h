@@ -40,7 +40,7 @@ public:
 	 * @brief アニメーションクリップを一度だけ読み込み、全描画インスタンスで共有する
 	 *
 	 * 動作切替中のFBX再解析と大量のキーデータのコピーを避ける。
-	 * 再生時刻は描画コンポーネント側に保持し、敵ごとの再生位置を独立させる。
+	 * 再生時刻は描画コンポーネント側に保持し、同じクリップを使う描画インスタンスごとに再生位置を独立させる。
 	 */
 	static std::shared_ptr<const AnimationClip> LoadAnimation(const std::string& path);
 };
