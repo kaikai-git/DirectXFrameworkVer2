@@ -9,7 +9,7 @@ enum class BGMLabel
 	TitleA,	// タイトル画面用BGM A
 	TitleB,	// タイトル画面用BGM B
 	TitleC,	// タイトル画面用BGM C
-	Chase,		// 敵の追跡中に再生するBGM
+	Chase,		// 敵の追跡用BGM。発見時はSELabel::Discoveryを鳴らす形に変えたためゲーム中では再生しない
 	Max
 };
 
@@ -41,6 +41,7 @@ enum class SELabel
 	LightSwitch,	//壁スイッチを切り替える音
 	CuttingA,	//調理中の敵が鉈をまな板へ振り下ろす音A。Bと交互に鳴らして同じ音の繰り返しに聞こえにくくする
 	CuttingB,	//調理中の敵が鉈をまな板へ振り下ろす音B
+	Discovery,	//敵がプレイヤーを発見して追跡を始めたときに鳴らす音
 	Max
 };
 
@@ -99,6 +100,7 @@ inline const char* GetLabelName(SELabel label)
 	case SELabel::LightSwitch: return "LightSwitch";
 	case SELabel::CuttingA: return "CuttingA";
 	case SELabel::CuttingB: return "CuttingB";
+	case SELabel::Discovery: return "Discovery";
 
 
 	default:              return "Unknown";
