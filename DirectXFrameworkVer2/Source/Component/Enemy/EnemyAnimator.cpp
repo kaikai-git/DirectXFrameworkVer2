@@ -1,20 +1,19 @@
 ﻿#include "EnemyAnimator.h"
 #include "EnemyAIController.h"
 #include "EnemyMover.h"
+#include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "ResourceManager.h"
-#include "SoundEventSystem.h"
 #include "Transform.h"
-#include <array>
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
-	// Warden_Kitchen_Work_Loop_v26（60tick毎秒、600tick＝10秒のループ）で、鉈がまな板に当たる時刻（秒）。1ループに4回振り下ろす。
-	// 鉈のボーン（prop_cleaver）が振り上げた後に最も低くなるtickを、エンジンと同じく先頭を0秒として秒へ直した値。
-	// 調理アニメーションを別のクリップへ差し替えた場合は、そのクリップに合わせて求め直す必要がある。
-	constexpr std::array<float, 4> CookChopTimes = { 104.0f / 60.0f, 198.0f / 60.0f, 288.0f / 60.0f, 532.0f / 60.0f };
+	// 補間率がこれ以下なら、見た目上はアニメーション本来の向きと区別できないため視線制御を止める。
+	constexpr float LookWeightEpsilon = 0.001f;
 }
 
 /**
@@ -32,7 +31,23 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, const int& updateOrder)
 	RegisterStringProperty("AttackAnimation", "AttackAnimation", mAttackAnimationKey);
 	RegisterStringProperty("CookAnimation", "CookAnimation", mCookAnimationKey);
 	RegisterStringProperty("CurrentAnimation", "CurrentAnimation", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("CrossFadeSeconds", "Cross Fade Seconds", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("AttackCrossFadeSeconds", "Attack Cross Fade Seconds", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("IdleAnimationSpeed", "Idle Animation Speed", mIdleAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("WalkAnimationSpeed", "Walk Animation Speed", mWalkAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("RunAnimationSpeed", "Run Animation Speed", mRunAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("AttackAnimationSpeed", "Attack Animation Speed", mAttackAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("CookAnimationSpeed", "Cook Animation Speed", mCookAnimationSpeed, 0.01f, 0.0f, 3.0f);
 
+	RegisterStringProperty("NeckBone", "Neck Bone", mLookAtSettings.neckNodeName);
+	RegisterStringProperty("HeadBone", "Head Bone", mLookAtSettings.headNodeName);
+	RegisterFloatProperty("NeckLookShare", "Neck Look Share", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MaxLookYaw", "Max Look Yaw", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
+	RegisterFloatProperty("MaxLookPitch", "Max Look Pitch", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
+	RegisterFloatProperty("LookBlendSpeed", "Look Blend Speed", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("LookFollowSpeed", "Look Follow Speed", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("SuspicionForFullLook", "Suspicion For Full Look", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LookWeight", "Look Weight", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 /** @brief シーン読込中に全候補を準備し、最初の追跡・攻撃でもFBX読込を発生させない */
@@ -70,7 +85,7 @@ void EnemyAnimator::StartRuntime()
 void EnemyAnimator::UpdateRuntime(float deltaTime)
 {
 	UpdateAnimation();
-	EmitCookingCuts();
+	UpdateHeadLook(deltaTime);
 }
 
 /**
@@ -84,68 +99,158 @@ void EnemyAnimator::UpdateAnimation()
 	}
 
 	std::string desiredAnimationKey = mIdleAnimationKey;
+	float desiredSpeed = mIdleAnimationSpeed;
 	const EnemyStateType state = mEnemyAIController->GetCurrentState();
 
 	if (state == EnemyStateType::Chase)
 	{
 		desiredAnimationKey = mRunAnimationKey;
+		desiredSpeed = mRunAnimationSpeed;
 	}
 	else if (state == EnemyStateType::Attack)
 	{
 		desiredAnimationKey = mAttackAnimationKey;
+		desiredSpeed = mAttackAnimationSpeed;
 	}
 	else if (state == EnemyStateType::Patrol || state == EnemyStateType::Investigate || state == EnemyStateType::Search)
 	{
-		desiredAnimationKey = mEnemyMover && mEnemyMover->HasPath() ? mWalkAnimationKey : mIdleAnimationKey;
+		const bool isWalking = mEnemyMover && mEnemyMover->HasPath();
+		desiredAnimationKey = isWalking ? mWalkAnimationKey : mIdleAnimationKey;
+		desiredSpeed = isWalking ? mWalkAnimationSpeed : mIdleAnimationSpeed;
 	}
 	else if (state == EnemyStateType::Cook)
 	{
 		desiredAnimationKey = mCookAnimationKey;
+		desiredSpeed = mCookAnimationSpeed;
 	}
 
-	if (desiredAnimationKey.empty() || desiredAnimationKey == mCurrentAnimationKey)
+	if (desiredAnimationKey.empty())
 	{
+		return;
+	}
+	if (desiredAnimationKey == mCurrentAnimationKey)
+	{
+		// Inspectorで速度を調整したときに再生中のモーションへすぐ反映されるよう、切り替えが無くても毎フレーム設定し直す。
+		mSkeletalMeshRenderer->SetAnimationSpeed(desiredSpeed);
 		return;
 	}
 
 	// 振り下ろしと立て直しを一度だけ再生し、移動・待機へ戻ったらループを復元する。
+	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
 	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack);
-	mSkeletalMeshRenderer->SetAnimation(desiredAnimationKey);
+	if (mCurrentAnimationKey.empty())
+	{
+		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。
+		mSkeletalMeshRenderer->SetAnimation(desiredAnimationKey, desiredSpeed);
+	}
+	else
+	{
+		const float fadeSeconds = state == EnemyStateType::Attack ? mAttackCrossFadeSeconds : mCrossFadeSeconds;
+		mSkeletalMeshRenderer->BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
+	}
 	mSkeletalMeshRenderer->Play();
 	mCurrentAnimationKey = desiredAnimationKey;
-	// クリップを切り替えると再生時刻が先頭へ戻るので、振り下ろしの判定も先頭から数え直す。
-	mPreviousCookTime = 0.0f;
 }
 
-void EnemyAnimator::EmitCookingCuts()
+void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
-	if (!mSkeletalMeshRenderer || mCurrentAnimationKey.empty() || mCurrentAnimationKey != mCookAnimationKey)
+	if (!mSkeletalMeshRenderer)
 	{
 		return;
 	}
 
-	const float currentTime = mSkeletalMeshRenderer->GetAnimationTime();
-	// ループの終わりから先頭へ折り返すと、再生時刻は前回より小さくなる。
-	const bool hasWrapped = currentTime < mPreviousCookTime;
-	for (const float chopTime : CookChopTimes)
-	{
-		// 前回から今回までの間に振り下ろしの時刻が入っていれば鳴らす。
-		// 折り返した場合は、前回からループの終わりまでと、先頭から今回までの両方を調べる。
-		const bool hasPassed = hasWrapped
-			? (chopTime > mPreviousCookTime || chopTime <= currentTime)
-			: (chopTime > mPreviousCookTime && chopTime <= currentTime);
-		if (!hasPassed)
-		{
-			continue;
-		}
+	// 注目対象が無い間も、顔を戻し終えるまでは最後に見ていた位置を見たまま補間率だけを下げる。
+	DirectX::SimpleMath::Vector3 targetPosition = mLookPosition;
+	const float targetWeight = DecideLookTarget(targetPosition);
 
-		SoundEmitRequest cutSound{};
-		cutSound.seLabel = mNextCutIsA ? SELabel::CuttingA : SELabel::CuttingB;
-		cutSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero;
-		// 発生源を自分にし、自分の聴覚が包丁の音を物音として拾わないようにする。
-		cutSound.source = mOwner;
-		SoundEventSystem::GetInstance().Emit(cutSound);
-		mNextCutIsA = !mNextCutIsA;
+	// 顔を向け始める時点の見る位置は前回の注目対象のまま古いため、新しい注目対象へ直接合わせる。
+	// 補間率は0から上がっていくので、見る位置を飛ばしても首の向きは滑らかに変わる。
+	if (mLookWeight <= LookWeightEpsilon)
+	{
+		mLookPosition = targetPosition;
 	}
-	mPreviousCookTime = currentTime;
+	else
+	{
+		// 1-exp(-速さ×経過時間)を補間係数にすると、フレームレートによらず同じ時間で目標へ近づく。
+		const float followRate = 1.0f - std::exp(-mLookFollowSpeed * deltaTime);
+		mLookPosition = DirectX::SimpleMath::Vector3::Lerp(mLookPosition, targetPosition, followRate);
+	}
+
+	const float blendRate = 1.0f - std::exp(-mLookBlendSpeed * deltaTime);
+	mLookWeight += (targetWeight - mLookWeight) * blendRate;
+
+	// 補間率がほぼ0の間は、首の姿勢を書き換えずアニメーションのまま描画させる。
+	if (mLookWeight <= LookWeightEpsilon)
+	{
+		return;
+	}
+	mSkeletalMeshRenderer->SetLookAt(mLookPosition, mLookWeight, mLookAtSettings);
+}
+
+float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPosition)
+{
+	if (!mEnemyAIController)
+	{
+		return 0.0f;
+	}
+
+	const EnemyAIBlackBoard& blackboard = mEnemyAIController->GetBlackBoard();
+	const EnemyStateType state = mEnemyAIController->GetCurrentState();
+	DirectX::SimpleMath::Vector3 playerEyePosition;
+	const bool hasPlayer = TryGetPlayerEyePosition(blackboard, playerEyePosition);
+
+	// 追跡・攻撃・警戒中はプレイヤーを狙っているので、物陰で一瞬視線が切れても顔を向け続ける。
+	if (hasPlayer &&
+		(state == EnemyStateType::Chase || state == EnemyStateType::Attack || state == EnemyStateType::Alert))
+	{
+		targetPosition = playerEyePosition;
+		return 1.0f;
+	}
+
+	// 調理などの途中で姿が見えた場合は、疑念度が高まるほど顔を向け、気付かれかけていることをプレイヤーへ伝える。
+	if (hasPlayer && blackboard.mCanSeePlayer)
+	{
+		targetPosition = playerEyePosition;
+		// 0以下の設定値で割らないよう、その場合は見えた瞬間に完全に顔を向ける。
+		return mSuspicionForFullLook > 0.0f
+			? std::clamp(blackboard.GetSuspicion() / mSuspicionForFullLook, 0.0f, 1.0f)
+			: 1.0f;
+	}
+
+	// 物音を調べに行く間は音のした位置を見て、何に反応して動いているのかを分かるようにする。
+	if (state == EnemyStateType::Investigate)
+	{
+		targetPosition = blackboard.mLastHeardPosition;
+		return 1.0f;
+	}
+	return 0.0f;
+}
+
+bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition)
+{
+	GameObject* player = blackboard.mPlayer;
+	Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
+	if (!playerTransform)
+	{
+		return false;
+	}
+
+	// 子の一覧は値で返り毎回確保されるため、プレイヤーが替わったときだけ一人称カメラを探す。
+	if (player != mEyeSearchedPlayer)
+	{
+		mEyeSearchedPlayer = player;
+		mPlayerEyeTransform = nullptr;
+		for (GameObject* child : player->GetChildren())
+		{
+			if (child && child->GetComponent<FirstPersonCamera>())
+			{
+				mPlayerEyeTransform = child->GetComponent<Transform>();
+				break;
+			}
+		}
+	}
+
+	// しゃがみでカメラの高さが変わっても目を見続けられるよう、足元ではなく一人称カメラの位置を使う。
+	eyePosition = mPlayerEyeTransform ? mPlayerEyeTransform->GetWorldPosition() : playerTransform->GetWorldPosition();
+	return true;
 }
