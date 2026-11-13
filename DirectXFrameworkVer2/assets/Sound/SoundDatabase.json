@@ -224,6 +224,15 @@
             "Label": "CuttingB",
             "Loop": false,
             "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Discavary",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "Discovery",
+            "Loop": false,
+            "MaxDistance": 0.0
         }
     ],
     "Version": 1

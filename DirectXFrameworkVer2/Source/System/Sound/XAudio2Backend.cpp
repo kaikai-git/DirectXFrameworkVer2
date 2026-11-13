@@ -40,14 +40,16 @@ namespace
 	using Microsoft::WRL::ComPtr;
 
 	/**
-	 * @brief Media FoundationでMP3をPCMデータへデコードする
-	 * @param filePath MP3ファイルのパス
+	 * @brief Media Foundationで音声ファイルを16bitのPCMデータへデコードする
+	 *
+	 * MP3のほか、XAudio2がそのままでは受け付けない24bitなどのWAVも同じ形式へそろえるために使う。
+	 * @param filePath 音声ファイルのパス
 	 * @param outFormat デコード後のPCM形式
 	 * @param outData XAudio2へ渡す音声データ
 	 * @param outDataSize 音声データのバイト数
 	 * @return デコードに成功した場合はS_OK、それ以外は失敗したHRESULT
 	 */
-	HRESULT DecodeMP3ToPCM(
+	HRESULT DecodeToPCM16(
 		const std::string& filePath,
 		WAVEFORMATEXTENSIBLE& outFormat,
 		BYTE*& outData,
@@ -387,7 +389,7 @@ HRESULT XAudio2Backend::LoadSoundAsset(
 	const std::string extension = AssetRegistry::GetLowerCaseExtension(soundPath);
 	if (extension == ".mp3")
 	{
-		const HRESULT hr = DecodeMP3ToPCM(soundPath, outFormat, outData, dwChunkSize);
+		const HRESULT hr = DecodeToPCM16(soundPath, outFormat, outData, dwChunkSize);
 		if (FAILED(hr))
 		{
 			return hr;
@@ -420,10 +422,25 @@ HRESULT XAudio2Backend::LoadSoundAsset(
 		FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
 		ReadChunkData(hFile, &outFormat, dwChunkSize, dwChunkPosition);
 
-		FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-		outData = new BYTE[dwChunkSize];
-		ReadChunkData(hFile, outData, dwChunkSize, dwChunkPosition);
-		CloseHandle(hFile);
+		// fmtチャンクがPCMのタグのまま8bit・16bit以外を示すWAVは、XAudio2がVoiceを作れず音が鳴らない。
+		// 24bitのような高音質の素材も鳴らせるよう、MP3と同じくMedia Foundationで16bitへ変換して読み込む。
+		const WORD bitsPerSample = outFormat.Format.wBitsPerSample;
+		if (outFormat.Format.wFormatTag == WAVE_FORMAT_PCM && bitsPerSample != 8 && bitsPerSample != 16)
+		{
+			CloseHandle(hFile);
+			const HRESULT hr = DecodeToPCM16(soundPath, outFormat, outData, dwChunkSize);
+			if (FAILED(hr))
+			{
+				return hr;
+			}
+		}
+		else
+		{
+			FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
+			outData = new BYTE[dwChunkSize];
+			ReadChunkData(hFile, outData, dwChunkSize, dwChunkPosition);
+			CloseHandle(hFile);
+		}
 	}
 	else
 	{

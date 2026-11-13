@@ -18,6 +18,7 @@ public:
 private:
 	float mRepathInterval = 0.3f;
 	float mRepathTimer = 0.0f;
+	bool mIsResumingAfterAttack = false;	//攻撃へ移るために追跡を抜けたか。攻撃後に戻ったとき発見音を鳴らし直さないために使う
 
 	//攻撃関連
 

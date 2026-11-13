@@ -12,7 +12,7 @@ StateChase::StateChase(EnemyAIContext* context)
 }
 
 /**
- * @brief 追跡開始時に移動先を設定し、追跡用BGMへ切り替える
+ * @brief 追跡開始時に移動先を設定し、プレイヤーを発見したときは発見音を鳴らす
  */
 void StateChase::EnterState()
 {
@@ -27,8 +27,22 @@ void StateChase::EnterState()
 	}
 	mContext->enemyMover->SetMoveState(EnemyMoveState::Dash);
 
-	// 更新ごとに曲が先頭へ戻らないよう、追跡状態への遷移時にだけBGMを切り替える。
-	SoundManager::GetInstance().SwitchBGM(BGMLabel::Chase,0.2f);
+	// 攻撃を終えて追跡へ戻っただけの場合は、発見が続いているので鳴らさない。
+	const bool isResumingAfterAttack = mIsResumingAfterAttack;
+	mIsResumingAfterAttack = false;
+	if (isResumingAfterAttack)
+	{
+		return;
+	}
+
+	// 視線が一瞬途切れてすぐ再発見した場合に同じ音が重なって鳴らないよう、
+	// この敵の発見音が鳴っている間は鳴らし直さない。
+	const GameObject* enemy = mContext->enemyMover->GetOwner();
+	SoundManager& sound = SoundManager::GetInstance();
+	if (!sound.IsSEPlaying(SELabel::Discovery, enemy))
+	{
+		sound.PlaySE(SELabel::Discovery, 1.0f, enemy);
+	}
 }
 
 
@@ -67,14 +81,10 @@ void StateChase::UpdateState(float deltaTime)
 
 void StateChase::ExitState()
 {
-	// 状態機械はExitStateの前に遷移先を記録するため、攻撃へ移る場合は追跡BGMを維持する。
-	if (mContext &&
+	// 状態機械はExitStateの前に遷移先を記録するため、ここで攻撃へ移るかどうかを判定できる。
+	// 攻撃の後は必ず追跡へ戻るので、そのときに発見音を鳴らし直さないよう覚えておく。
+	mIsResumingAfterAttack =
+		mContext &&
 		mContext->stateMachine &&
-		mContext->stateMachine->GetCurrentState() == EnemyStateType::Attack)
-	{
-		return;
-	}
-
-	SoundManager::GetInstance().SwitchBGM(BGMLabel::Environment,0.8f);
-
+		mContext->stateMachine->GetCurrentState() == EnemyStateType::Attack;
 }
