@@ -19,6 +19,14 @@ PlayerHealth::PlayerHealth(GameObject* owner, const int& updateOrder)
 
 }
 
+void PlayerHealth::StartRuntime()
+{
+	// 現在の体力は保存しないため、メンバ初期化子で入る既定の最大体力のままだと、
+	// シーンデータで最大体力を変えても開始時の体力が変わらない。読み込み後の最大体力で満タンにする。
+	// Play開始時はシーンを読み直さないため、Edit中にInspectorで変えた最大体力もここで反映される。
+	mCurrentHealth = mMaxHealth;
+}
+
 /**
  * @brief 体力を1減らし、体力が尽きた場合に死亡処理を要求する
  */

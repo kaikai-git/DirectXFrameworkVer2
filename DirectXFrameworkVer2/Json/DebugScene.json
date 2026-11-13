@@ -142,6 +142,10 @@
                     "Enable": true,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerDamageVignette"
                 }
             ],
             "Layer": 1,

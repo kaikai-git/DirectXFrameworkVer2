@@ -200,6 +200,7 @@
     <ClCompile Include="Source\AI\StateAttack.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerHealth.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp" />
     <ClCompile Include="Source\AI\StatePatrol.cpp" />
     <ClCompile Include="Source\AI\StateSearch.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
@@ -384,6 +385,7 @@
     <ClInclude Include="Source\AI\StateAttack.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h" />
     <ClInclude Include="Source\Component\Player\PlayerHealth.h" />
+    <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h" />
     <ClInclude Include="Source\AI\StatePatrol.h" />
     <ClInclude Include="Source\AI\StateSearch.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />

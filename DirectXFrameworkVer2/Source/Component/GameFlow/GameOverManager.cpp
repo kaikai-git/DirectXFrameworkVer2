@@ -8,10 +8,36 @@
 #include "SceneManager.h"
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
+#include "Camera/FirstPersonCamera.h"
+#include "Player/PlayerDamageVignette.h"
+#include "UI/ItemPickupMarker.h"
 #include <algorithm>
 
 namespace
 {
+	/**
+	 * @brief プレイヤーの子から、死亡時に倒れ込む一人称カメラを探す
+	 *
+	 * Sceneは全GameObjectの親子関係を復元してからStartRuntimeを呼ぶため、StartRuntime内で子を探せる。
+	 * @param player プレイヤーのGameObject
+	 * @return 見つかったFirstPersonCamera。無い場合はnullptr
+	 */
+	FirstPersonCamera* FindPlayerCamera(GameObject* player)
+	{
+		if (!player)
+		{
+			return nullptr;
+		}
+		for (GameObject* child : player->GetChildren())
+		{
+			if (FirstPersonCamera* camera = child ? child->GetComponent<FirstPersonCamera>() : nullptr)
+			{
+				return camera;
+			}
+		}
+		return nullptr;
+	}
+
 	/**
 	 * @brief ボタンの見た目を構成するImageとUITextの表示をまとめて切り替える
 	 * @param buttonObject ボタンを持つGameObject
@@ -86,6 +112,7 @@ GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
 	RegisterGameObjectProperty("GameOverTitleObject", "Game Over Title Object", mGameOverTitleObject);
 	RegisterGameObjectProperty("RetryButtonObject", "Retry Button Object", mRetryButtonObject);
 	RegisterGameObjectProperty("TitleButtonObject", "Title Button Object", mTitleButtonObject);
+	RegisterGameObjectProperty("HudObject", "HUD Object", mHUDObject);
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
@@ -116,6 +143,9 @@ void GameOverManager::StartRuntime()
 
 	GameObject* playerObject = mPlayerObject.Get();
 	mPlayerHealth = playerObject ? playerObject->GetComponent<PlayerHealth>() : nullptr;
+	mDamageVignette = playerObject ? playerObject->GetComponent<PlayerDamageVignette>() : nullptr;
+	mDeathCamera = FindPlayerCamera(playerObject);
+	mItemPickupMarker = playerObject ? playerObject->GetComponent<ItemPickupMarker>() : nullptr;
 
 	//ボタンを推した際の処理を登録
 	if (mRetryButton)
@@ -141,10 +171,41 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 		// 死亡後はUI操作へ切り替え、ゲームプレイ中の入力でメニューが動かないようにする。
 		InputAction::ChangeActionMap(ActionMap::UI);
-		mPhase = Phase::FadingIn;
-		mElapsedTime = 0.0f;
-		mFadeStartAlpha = 0.0f;
-		mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+		mPhase = Phase::WaitingForDeathCamera;
+	}
+
+	// 照準や取得表示は倒れ込みや赤い画面、ゲームオーバーのメニューの上に残ると邪魔になるため、死亡後は隠し続ける。
+	HideHUD();
+
+	if (mPhase == Phase::WaitingForDeathCamera)
+	{
+		// 倒れ込みはPlayerHealthが死亡と同時に要求するため、この時点で再生中になっている。
+		// 床に倒れきってから赤みを広げ、倒れる動きと画面が赤く染まる動きを順番に見せる。
+		if (mDeathCamera && mDeathCamera->IsDeathCameraPlaying())
+		{
+			return;
+		}
+
+		// 無効なComponentは更新されず広がりが進まないため、待ち続けないよう段階ごと飛ばす。
+		if (mDamageVignette && mDamageVignette->IsEnabled())
+		{
+			mDamageVignette->BeginDeathSpread();
+			mPhase = Phase::SpreadingDeathVignette;
+		}
+		else
+		{
+			BeginFadeIn();
+		}
+	}
+
+	if (mPhase == Phase::SpreadingDeathVignette)
+	{
+		// 赤みが画面中央まで広がりきってから、メニューを出す段階へ進める。
+		if (mDamageVignette && mDamageVignette->IsEnabled() && !mDamageVignette->IsDeathSpreadFinished())
+		{
+			return;
+		}
+		BeginFadeIn();
 	}
 
 	if (mPhase == Phase::FadingIn)
@@ -192,6 +253,30 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 }
 
 
+
+/**
+ * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
+ */
+void GameOverManager::BeginFadeIn()
+{
+	mPhase = Phase::FadingIn;
+	mElapsedTime = 0.0f;
+	mFadeStartAlpha = 0.0f;
+	mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+}
+
+void GameOverManager::HideHUD()
+{
+	if (GameObject* hud = mHUDObject.Get(); hud && hud->IsActive())
+	{
+		hud->SetActive(false);
+	}
+	// 取得マーカーはワールド空間のUIとしてHUDとは別に描かれるため、HUDを隠しても残ってしまう。
+	if (mItemPickupMarker && mItemPickupMarker->IsEnabled())
+	{
+		mItemPickupMarker->SetEnabled(false);
+	}
+}
 
 /**
  * @brief 暗転完了後にタイトルとボタンを表示し、リトライを初期選択にする

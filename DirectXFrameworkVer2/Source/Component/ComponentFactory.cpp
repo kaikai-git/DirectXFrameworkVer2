@@ -31,6 +31,7 @@
 #include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
+#include "Player/PlayerDamageVignette.h"
 #include "Enemy/EnemyAttack.h"
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
@@ -89,6 +90,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(PlayerColliderMarker)
     REGISTER_COMPONENT(PlayerDetector)
     REGISTER_COMPONENT(PlayerHealth)
+    REGISTER_COMPONENT(PlayerDamageVignette)
     REGISTER_COMPONENT(PlayerLightExposure)
     REGISTER_COMPONENT(EnemyMover)
     REGISTER_COMPONENT(EnemyHearing)

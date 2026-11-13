@@ -19,6 +19,14 @@ public:
 	float GetLookSpeed()const { return mLookSpeed; }
 	void RequestDeathCamera();
 	/**
+	 * @brief 死亡時に床へ倒れ込むカメラの動きが再生中か調べる
+	 *
+	 * RequestDeathCameraを呼んだ直後からtrueになり、倒れ込みが終わるとfalseに戻る。
+	 * ゲームオーバーの演出を倒れ込みの後に始めるために使う。
+	 * @return 倒れ込みの再生中ならtrue
+	 */
+	bool IsDeathCameraPlaying() const { return mIsDeathCameraPlaying; }
+	/**
 	 * @brief 現在のカメラとプレイヤーの回転から、視点操作の基準になる上下・左右角を取り直す
 	 *
 	 * 演出などで外部からTransformを動かした後に操作を戻す場合に呼ぶ。

@@ -574,6 +574,9 @@
     <ClCompile Include="Source\Component\Player\PlayerHealth.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
@@ -1163,6 +1166,9 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerHealth.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">

@@ -5,12 +5,19 @@
 #include "VerticalButtonMenu.h"
 
 class Button;
+class FirstPersonCamera;
 class GameObject;
 class Image;
+class ItemPickupMarker;
+class PlayerDamageVignette;
 class PlayerHealth;
 class FadeBehaviour;
 /**
- * @brief プレイヤー死亡後の暗転とリトライ・タイトル遷移を管理する
+ * @brief プレイヤー死亡後の演出とリトライ・タイトル遷移を管理する
+ *
+ * 死亡すると、床への倒れ込み → 赤みが画面中央まで広がる → メニュー表示の順に進める。
+ * プレイヤーにFirstPersonCameraの子やPlayerDamageVignetteが無い場合は、その段階を飛ばす。
+ * 死亡後は照準・取得表示などのHUDとアイテムの取得マーカーを隠し、ゲームオーバーの画面だけを見せる。
  */
 class GameOverManager : public Component
 {
@@ -20,6 +27,8 @@ private:
 	enum class Phase
 	{
 		WaitingForDeath,
+		WaitingForDeathCamera,	//床へ倒れ込むカメラの動きが終わるのを待つ
+		SpreadingDeathVignette,	//赤みが画面中央まで広がりきるのを待つ
 		FadingIn,
 		MenuVisible,
 		Transitioning,
@@ -31,9 +40,13 @@ private:
 	GameObjectReference mGameOverTitleObject;
 	GameObjectReference mRetryButtonObject;
 	GameObjectReference mTitleButtonObject;
+	GameObjectReference mHUDObject;		//死亡後に隠すHUDのルート。ゲームオーバーのUIはこの外に置く
 
 	FadeBehaviour* mFadeBehaviour = nullptr;
 	PlayerHealth* mPlayerHealth = nullptr;
+	PlayerDamageVignette* mDamageVignette = nullptr;
+	FirstPersonCamera* mDeathCamera = nullptr;	//プレイヤーの子の一人称カメラ。倒れ込みの完了を待つために使う
+	ItemPickupMarker* mItemPickupMarker = nullptr;	//プレイヤーのアイテム取得マーカー。HUDの外で描かれるため個別に隠す
 	GameObject* mGameOverTitle = nullptr;
 	GameObject* mRetryButtonGameObject = nullptr;
 	GameObject* mTitleButtonGameObject = nullptr;
@@ -57,6 +70,18 @@ private:
 	void ResolveUIObjects();
 
 	/**
+	 * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
+	 */
+	void BeginFadeIn();
+
+	/**
+	 * @brief HUDとアイテムの取得マーカーを隠す
+	 *
+	 * 起床演出の途中で死亡すると、起床演出が打ち切り時にHUDを表示し直すため、死亡後は毎フレーム呼ぶ。
+	 */
+	void HideHUD();
+
+	/**
 	 * @brief 暗転完了後にメニューを表示し、リトライを初期選択にする
 	 */
 	void ShowMenu();
@@ -77,7 +102,7 @@ public:
 	 */
 	void StartRuntime() override;
 	/**
-	 * @brief 死亡検知から暗転・メニュー表示・シーン遷移までの状態を進める
+	 * @brief 死亡検知から倒れ込み・赤みの広がり・メニュー表示・シーン遷移までの状態を進める
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateRuntime(float deltaTime) override;
