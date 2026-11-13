@@ -6925,66 +6925,35 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.575,
+                        "z": -0.145
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.55,
+                        "y": 3.15,
+                        "z": 0.41
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "PromptName": "通気口のカバー",
+                    "RemoveDuration": 3.0,
+                    "RequiredItemId": "",
+                    "Type": "VentCoverBehaviour"
                 }
             ],
-            "Layer": 1,
+            "Layer": 4,
             "Name": "ContainmentDuctEntranceLouver",
             "Space": 0,
             "Tag": 0,
             "Uuid": "3e784b2b-da29-4945-8bac-66a6c8a29917"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": false,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "ModelPass": "COL_DuctLouver_v03",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "COL_DuctLouver_v03",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "3e784b2b-da29-4945-8bac-66a6c8a29917",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "DrawCollider": false,
-                    "DrawMeshEdges": false,
-                    "Enable": true,
-                    "Type": "MeshCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "ContainmentDuctEntranceLouverCollision",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "9a5502d6-4dad-40e7-9176-3bfd3309f1ba"
         },
         {
             "Active": true,
@@ -7025,66 +6994,35 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.575,
+                        "z": -0.145
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.55,
+                        "y": 3.15,
+                        "z": 0.41
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "PromptName": "通気口のカバー",
+                    "RemoveDuration": 3.0,
+                    "RequiredItemId": "",
+                    "Type": "VentCoverBehaviour"
                 }
             ],
-            "Layer": 1,
+            "Layer": 4,
             "Name": "ContainmentDuctExitLouver",
             "Space": 0,
             "Tag": 0,
             "Uuid": "4ad4d2a3-d7c3-4c86-9c24-ea82bc86157d"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": false,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "ModelPass": "COL_DuctLouver_v03",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "COL_DuctLouver_v03",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "4ad4d2a3-d7c3-4c86-9c24-ea82bc86157d",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "DrawCollider": false,
-                    "DrawMeshEdges": false,
-                    "Enable": true,
-                    "Type": "MeshCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "ContainmentDuctExitLouverCollision",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "2d202b80-0c07-44ad-978c-a8b52b5bdb36"
         },
         {
             "Active": true,

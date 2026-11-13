@@ -547,6 +547,9 @@
     <ClCompile Include="Source\Component\Environment\DoorBarricade.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Environment\VentCoverBehaviour.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
@@ -1148,6 +1151,9 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Environment\DoorBarricade.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\VentCoverBehaviour.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h">
