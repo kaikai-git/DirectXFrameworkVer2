@@ -16,6 +16,7 @@ class FadeBehaviour;
  * @brief プレイヤー死亡後の演出とリトライ・タイトル遷移を管理する
  *
  * 死亡すると、床への倒れ込み → 赤みが画面中央まで広がる → メニュー表示の順に進める。
+ * 死亡と同時にBGMのフェードアウトも始め、メニューが出るころには無音にする。
  * プレイヤーにFirstPersonCameraの子やPlayerDamageVignetteが無い場合は、その段階を飛ばす。
  * 死亡後は照準・取得表示などのHUDとアイテムの取得マーカーを隠し、ゲームオーバーの画面だけを見せる。
  */
@@ -56,6 +57,8 @@ private:
 	float mFadeInDuration = 0.6f;
 	float mTransitionFadeDuration = 0.25f;
 	float mOverlayOpacity = 0.8f;
+	// 倒れ込み（0.8秒）と赤みの広がり（1.5秒）の間に下げきり、メニュー表示より前に無音にする長さ
+	float mDeathBGMFadeOutDuration = 2.0f;	//死亡してからBGMが無音になって止まるまでの秒数
 	float mElapsedTime = 0.0f;
 	float mCurrentOverlayAlpha = 0.0f;
 	float mFadeStartAlpha = 0.0f;

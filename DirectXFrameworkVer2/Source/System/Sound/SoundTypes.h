@@ -5,11 +5,12 @@
 
 enum class BGMLabel
 {
-	Environment,	//環境音
+	Environment,	//仮の環境音（BGM_Test）。ゲーム中はGameを流すため現在は再生しない
 	TitleA,	// タイトル画面用BGM A
 	TitleB,	// タイトル画面用BGM B
 	TitleC,	// タイトル画面用BGM C
 	Chase,		// 敵の追跡用BGM。発見時はSELabel::Discoveryを鳴らす形に変えたためゲーム中では再生しない
+	Game,		// ゲーム中に流すBGM。枯れた森を風が吹き抜けるホラーの環境音
 	Max
 };
 

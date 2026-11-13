@@ -1,0 +1,97 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.8,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.03,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "aa3c9793-598c-42ab-b2d3-3042b09c19d4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_WornDresser_002",
+                    "OutlineEnabled": false,
+                    "TexPass": "COL_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": false,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserCollision",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0c0b49bc-d035-43ce-a4b1-8bd173bfb75d"
+        }
+    ]
+}

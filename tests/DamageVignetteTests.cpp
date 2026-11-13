@@ -14,6 +14,8 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "ScreenEffectState.h"
+#include "SoundDataBase.h"
+#include "SoundManager.h"
 #include "EngineTestSupport.h"
 #include <algorithm>
 #include <cmath>
@@ -190,9 +192,9 @@ namespace
 	}
 
 	/**
-	 * @brief 死亡から倒れ込み・赤みの広がり・ゲームオーバーメニュー表示までが順番に進むことを検証する
+	 * @brief 死亡から倒れ込み・赤みの広がり・ゲームオーバーメニュー表示までが順番に進み、BGMがメニューより前に消えることを検証する
 	 *
-	 * 各段階の長さは既定値（倒れ込み0.8秒、広がり1.5秒、メニューまでの待ち0.6秒）を使う。
+	 * 各段階の長さは既定値（倒れ込み0.8秒、広がり1.5秒、メニューまでの待ち0.6秒、BGMのフェードアウト2秒）を使う。
 	 */
 	void TestDeathSequence()
 	{
@@ -230,7 +232,14 @@ namespace
 		SceneManager::GetInstance().GetCurrentScene()->StartRuntime();
 		Require(!titleText->IsEnabled() && !retryButton->IsInteractable(), "Menu must start hidden");
 
+		// ゲーム中のBGMが流れている状態から死亡させる。
+		SoundManager& sound = SoundManager::GetInstance();
+		sound.SwitchBGM(BGMLabel::Game);
+		auto bgmVolume = [&] { return sound.GetBGMVolume(BGMLabel::Game); };
+		Require(sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 1.0f), "Game BGM must play before death");
+
 		// 他のテストのプレイヤーと共有の画面効果を奪い合わないよう、対象のComponentだけを更新する。
+		// BGMの音量はゲームループと同じくSoundManagerの更新で進むため、一緒に進める。
 		auto step = [&](float seconds)
 		{
 			const int frames = static_cast<int>(std::lround(seconds / FrameTime));
@@ -239,13 +248,15 @@ namespace
 				camera->UpdateRuntime(FrameTime);
 				damageVignette->UpdateRuntime(FrameTime);
 				manager->UpdateRuntime(FrameTime);
+				sound.Update(FrameTime);
 			}
 		};
 		auto radius = [] { return ScreenEffectState::GetDamageVignette().radius; };
 
-		// 生存中はHUDも取得マーカーも隠さない。
+		// 生存中はHUDも取得マーカーも隠さず、BGMも下げない。
 		step(0.1f);
 		Require(hud->IsActive() && marker->IsEnabled(), "HUD must stay visible while alive");
+		Require(sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 1.0f), "BGM must keep its volume while alive");
 
 		while (!health->IsDead())
 		{
@@ -253,9 +264,10 @@ namespace
 		}
 		Require(camera->IsDeathCameraPlaying(), "Death must start the fall");
 
-		// 死亡を検知した時点でHUDと取得マーカーを隠す。
+		// 死亡を検知した時点でHUDと取得マーカーを隠し、BGMを下げ始める。
 		step(FrameTime);
 		Require(!hud->IsActive() && !marker->IsEnabled(), "Death must hide the HUD and the pickup marker");
+		Require(sound.IsBGMPlaying(BGMLabel::Game) && bgmVolume() < 1.0f && bgmVolume() > 0.9f, "Death must start fading the BGM");
 
 		// 起床演出の打ち切りのように他の処理がHUDを表示し直しても、次の更新で隠し直す。
 		hud->SetActive(true);
@@ -268,6 +280,8 @@ namespace
 		Require(camera->IsDeathCameraPlaying(), "Fall must still be playing");
 		Require(radius() > 0.5f && !damageVignette->IsDeathSpreadFinished(), "Red must not spread during the fall");
 		Require(!titleText->IsEnabled(), "Menu must stay hidden during the fall");
+		// 2秒で無音にする一定の速さで下がるため、死亡から約0.7秒では3分の2ほど残っている。
+		Require(sound.IsBGMPlaying(BGMLabel::Game) && bgmVolume() > 0.55f && bgmVolume() < 0.75f, "BGM must fade gradually during the fall");
 
 		// 倒れ込みが終わると赤みが中央へ広がり始める。
 		step(0.8f);
@@ -281,6 +295,8 @@ namespace
 		Require(damageVignette->IsDeathSpreadFinished(), "Spread must finish");
 		Require(Near(radius(), -0.85f) && ScreenEffectState::GetDamageVignette().intensity >= 1.0f, "Red must cover the center after the spread");
 		Require(!titleText->IsEnabled(), "Menu must wait after the spread");
+		// メニューが出るより前に無音になり、BGMの再生も止まっている。
+		Require(!sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 0.0f), "BGM must be stopped before the menu appears");
 
 		step(0.6f);
 		Require(titleText->IsEnabled() && retryButton->IsInteractable(), "Menu must appear after the spread");
@@ -404,6 +420,8 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
+		// 被弾音などで音声が初期化される前に、ゲームの起動時と同じくSEの定義を読み込んでおく。
+		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 		TestDamageVignetteRendering();
 		TestComponent(projectDir);
 		TestDeathSequence();
@@ -412,7 +430,7 @@ int main()
 		manager.Uninit();
 		Require(Near(ScreenEffectState::GetDamageVignette().intensity, 0.0f), "Destroying the component must clear the vignette");
 
-		std::cout << "PASS: damage vignette rendering, scene view exclusion, loaded max health, health-based intensity, heartbeat pulse and rate, hit flash, heal fade, restart, death fall -> spread -> menu, HUD hiding, destroy cleanup\n";
+		std::cout << "PASS: damage vignette rendering, scene view exclusion, loaded max health, health-based intensity, heartbeat pulse and rate, hit flash, heal fade, restart, death fall -> spread -> menu, HUD hiding, death BGM fade out, destroy cleanup\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

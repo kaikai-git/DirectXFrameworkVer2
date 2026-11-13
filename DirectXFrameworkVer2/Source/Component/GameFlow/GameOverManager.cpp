@@ -6,6 +6,7 @@
 #include "InputAction.h"
 #include "Source/Component/Player/PlayerHealth.h"
 #include "SceneManager.h"
+#include "SoundManager.h"
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
 #include "Camera/FirstPersonCamera.h"
@@ -116,6 +117,7 @@ GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("DeathBGMFadeOutDuration", "Death BGM Fade Out Duration", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
 }
 
 void GameOverManager::StartRuntime()
@@ -171,6 +173,9 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 		// 死亡後はUI操作へ切り替え、ゲームプレイ中の入力でメニューが動かないようにする。
 		InputAction::ChangeActionMap(ActionMap::UI);
+		// 死亡と同時に曲を切ると唐突に聞こえるため、倒れ込みと赤みの広がりに合わせて徐々に下げてから止める。
+		// 死亡の検知は一度だけ通るため、フェードの要求が毎フレーム重なることはない。
+		SoundManager::GetInstance().FadeOutAllBGM(mDeathBGMFadeOutDuration);
 		mPhase = Phase::WaitingForDeathCamera;
 	}
 

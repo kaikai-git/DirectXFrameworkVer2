@@ -59,6 +59,8 @@ public:
 	 * @param seconds 停止までの秒数
 	 */
 	void FadeOutAllBGM(float seconds);
+	bool IsBGMPlaying(BGMLabel label) const { return mBGMPlaying[static_cast<std::size_t>(label)]; }	//フェードアウト中も含め、停止していないか
+	float GetBGMVolume(BGMLabel label) const { return mBGMFader.GetVolume(label); }	//フェードによる現在の曲ごとの音量（0～1）
 
 	//データベースの基準音量へ、呼び出し側が指定した倍率を掛けてSEを再生する
 	void PlaySE(SELabel label, float volumeMultiplier = 1.0f, const GameObject* source = nullptr);
