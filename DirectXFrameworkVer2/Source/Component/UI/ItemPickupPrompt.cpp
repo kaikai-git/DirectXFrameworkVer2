@@ -33,7 +33,7 @@ ItemPickupPrompt::ItemPickupPrompt(GameObject* owner, const int& updateOrder)
 void ItemPickupPrompt::StartRuntime()
 {
 	ResolveReferences();
-	mHasAppliedIcon = false;
+	mKeyIconApplier.Reset();
 	mHasAnchor = false;
 	mShowName = false;
 	SetVisible(false);
@@ -58,7 +58,7 @@ void ItemPickupPrompt::UpdateRuntime(float)
 	{
 		mNameText->SetText(name);
 	}
-	ApplyKeyIcon();
+	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
 	SetVisible(true);
 }
 
@@ -147,13 +147,8 @@ void ItemPickupPrompt::ResolveReferences()
 	mPlayerDetector = detectorObject ? detectorObject->GetComponent<PlayerDetector>() : nullptr;
 
 	GameObject* keyObject = mKeyIconObject.Get();
-	Image* keyIcon = keyObject ? keyObject->GetComponent<Image>() : nullptr;
-	// 旧ポインタは参照せず、表示先の差し替え時には同じ画像キーでも新しい部品へ適用する。
-	if (keyIcon != mKeyIcon)
-	{
-		mHasAppliedIcon = false;
-	}
-	mKeyIcon = keyIcon;
+	// 表示先が差し替わった場合は、DeviceKeyIconが同じ画像キーでも新しい部品へ設定し直す。
+	mKeyIcon = keyObject ? keyObject->GetComponent<Image>() : nullptr;
 	GameObject* nameObject = mNameTextObject.Get();
 	mNameText = nameObject ? nameObject->GetComponent<UIText>() : nullptr;
 	GameObject* backgroundObject = mBackgroundObject.Get();
@@ -197,22 +192,4 @@ void ItemPickupPrompt::SetVisible(bool visible)
 	{
 		mMarker->SetEnabled(visible);
 	}
-}
-
-void ItemPickupPrompt::ApplyKeyIcon()
-{
-	if (!mKeyIcon)
-	{
-		return;
-	}
-	const DeviceType device = InputSystem::GetActiveDevice();
-	const std::string& key = device == DeviceType::GamePad ? mGamepadIconKey : mKeyboardIconKey;
-	if (mHasAppliedIcon && mAppliedDevice == device && mAppliedIconKey == key)
-	{
-		return;
-	}
-	mKeyIcon->SetImage(key);
-	mAppliedDevice = device;
-	mAppliedIconKey = key;
-	mHasAppliedIcon = true;
 }

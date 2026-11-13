@@ -44,6 +44,7 @@
 #include "UI/ItemPickupPrompt.h"
 #include "UI/ItemPickupMarker.h"
 #include "UI/HoldProgressPrompt.h"
+#include "UI/ActionHintBanner.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
@@ -55,6 +56,7 @@
 #include "Component/GameFlow/GameOverManager.h"
 #include "Component/GameFlow/GameClearManager.h"
 #include "Component/GameFlow/WakeUpCutscene.h"
+#include "Component/GameFlow/CrouchTutorialTrigger.h"
 #include "Component/Gimmick/GrandfatherClock.h"
 #include "Component/Gimmick/Television.h"
 #include "Component/Gimmick/LightSwitch.h"
@@ -79,6 +81,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(GameOverManager)
     REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(WakeUpCutscene)
+    REGISTER_COMPONENT(CrouchTutorialTrigger)
     REGISTER_COMPONENT(GrandfatherClock)
     REGISTER_COMPONENT(Television)
     REGISTER_COMPONENT(LightSwitch)
@@ -119,6 +122,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(ItemPickupPrompt)
     REGISTER_COMPONENT(ItemPickupMarker)
     REGISTER_COMPONENT(HoldProgressPrompt)
+    REGISTER_COMPONENT(ActionHintBanner)
     REGISTER_COMPONENT(ItemComponent)
     REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)

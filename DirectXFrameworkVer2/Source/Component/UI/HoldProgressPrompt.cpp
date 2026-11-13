@@ -1,5 +1,7 @@
 ﻿#include "HoldProgressPrompt.h"
 
+#include "Asset/AssetRegistry.h"
+#include "AssetSelectorGUI.h"
 #include "Component/Player/PlayerDetector.h"
 #include "GameObject.h"
 #include "Image.h"
@@ -14,11 +16,21 @@ HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, const int& updateOrder
 	RegisterGameObjectProperty("RingObject", "Ring Object", mRingObject);
 	RegisterGameObjectProperty("HoldTextObject", "Hold Text Object", mHoldTextObject);
 	RegisterGameObjectProperty("NameTextObject", "Name Text Object", mNameTextObject);
+	RegisterGameObjectProperty("KeyIconObject", "Key Icon Object", mKeyIconObject);
+	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mKeyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mGamepadIconKey, PropertyFlags::Serialize);
+	RegisterCustomProperty(PropertyFlags::Debug, [this]
+		{
+			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
+			AssetSelectorGUI::Draw("Keyboard Icon", mKeyboardIconKey, images);
+			AssetSelectorGUI::Draw("Gamepad Icon", mGamepadIconKey, images);
+		});
 }
 
 void HoldProgressPrompt::StartRuntime()
 {
 	ResolveReferences();
+	mKeyIconApplier.Reset();
 	SetVisible(false);
 }
 
@@ -39,6 +51,8 @@ void HoldProgressPrompt::UpdateRuntime(float)
 	{
 		mNameText->SetText(target->GetHoldPromptName());
 	}
+	// 案内を出している間にキーボードとゲームパッドを持ち替えても、押すべきキーの画像がすぐ追従するよう毎回確認する。
+	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
 	SetVisible(true);
 }
 
@@ -61,6 +75,8 @@ void HoldProgressPrompt::ResolveReferences()
 	mHoldText = holdTextObject ? holdTextObject->GetComponent<UIText>() : nullptr;
 	GameObject* nameTextObject = mNameTextObject.Get();
 	mNameText = nameTextObject ? nameTextObject->GetComponent<UIText>() : nullptr;
+	GameObject* keyIconObject = mKeyIconObject.Get();
+	mKeyIcon = keyIconObject ? keyIconObject->GetComponent<Image>() : nullptr;
 }
 
 const IHoldProgressTarget* HoldProgressPrompt::FindFocusedTarget() const
@@ -102,5 +118,9 @@ void HoldProgressPrompt::SetVisible(bool visible)
 	if (mNameText)
 	{
 		mNameText->SetEnabled(visible);
+	}
+	if (mKeyIcon)
+	{
+		mKeyIcon->SetEnabled(visible);
 	}
 }

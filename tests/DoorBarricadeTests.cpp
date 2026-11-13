@@ -65,6 +65,7 @@ namespace
 		GameObject* root = nullptr;
 		HoldProgressPrompt* prompt = nullptr;
 		Image* ring = nullptr;
+		Image* keyIcon = nullptr;
 		UIText* holdText = nullptr;
 		UIText* nameText = nullptr;
 	};
@@ -86,12 +87,19 @@ namespace
 		GameObject* ringObject = scene->FindGameObject("HoldProgressRing");
 		GameObject* holdTextObject = scene->FindGameObject("HoldProgressText");
 		GameObject* nameTextObject = scene->FindGameObject("HoldProgressName");
-		Require(fixture.prompt && ringObject && holdTextObject && nameTextObject, "Hold prompt prefab must contain its parts");
+		GameObject* keyIconObject = scene->FindGameObject("HoldProgressKeyIcon");
+		Require(fixture.prompt && ringObject && holdTextObject && nameTextObject && keyIconObject, "Hold prompt prefab must contain its parts");
 		fixture.ring = ringObject->GetComponent<Image>();
+		fixture.keyIcon = keyIconObject->GetComponent<Image>();
 		fixture.holdText = holdTextObject->GetComponent<UIText>();
 		fixture.nameText = nameTextObject->GetComponent<UIText>();
-		Require(fixture.ring && fixture.holdText && fixture.nameText, "Hold prompt parts must draw with Image and UIText");
-		Require(fixture.ring->IsEnabled(), "Prompt must stay visible in Edit for layout");
+		Require(fixture.ring && fixture.keyIcon && fixture.holdText && fixture.nameText, "Hold prompt parts must draw with Image and UIText");
+		Require(fixture.ring->IsEnabled() && fixture.keyIcon->IsEnabled(), "Prompt must stay visible in Edit for layout");
+		// キー画像は輪の手前に描くため、描画順の早い輪より後ろに並べる。
+		const auto& parts = fixture.root->GetChildren();
+		const auto ringOrder = std::find(parts.begin(), parts.end(), ringObject);
+		const auto keyOrder = std::find(parts.begin(), parts.end(), keyIconObject);
+		Require(ringOrder != parts.end() && keyOrder != parts.end() && ringOrder < keyOrder, "Key icon must be drawn over the ring");
 		fixture.root->StartRuntime();
 		return fixture;
 	}
@@ -315,10 +323,13 @@ namespace
 		ItemComponent* crowbar = GiveItem(scene, playerFixture, "crowbar");
 		Require(crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar, "Crowbar must be in hand");
 		Require(isPromptShown(), "Prompt must appear when aiming with the tool");
-		Require(promptFixture.ring->IsEnabled() && promptFixture.holdText->IsEnabled() && promptFixture.nameText->IsEnabled(),
-			"Prompt must show all of its parts");
+		Require(promptFixture.ring->IsEnabled() && promptFixture.keyIcon->IsEnabled() && promptFixture.holdText->IsEnabled() &&
+			promptFixture.nameText->IsEnabled(), "Prompt must show all of its parts");
 		Require(std::fabs(promptFixture.ring->GetRadialFill() - 1.0f) < Epsilon, "Ring must start full");
 		Require(promptFixture.holdText->GetText() == "HOLD", "Prompt must tell the player to hold");
+		// どのキーを押し続ければよいか分かるよう、調べる操作のキーを出す。テストではInputSystemを初期化しないため既定のゲームパッドになる。
+		Require(InputSystem::GetActiveDevice() == DeviceType::GamePad, "Test expects the default gamepad device");
+		Require(promptFixture.keyIcon->SaveComponent().at("ImagePass") == "prompt_pad_a", "Prompt must show the interact button to hold");
 		Require(promptFixture.nameText->GetText() == barricade->GetHoldPromptName(), "Prompt must show the target name");
 
 		// 持ち替えると所持していても進まず、案内も消える。
@@ -388,8 +399,8 @@ namespace
 		Require(barricade->GetRemainingRatio() == 0.0f, "Ring must be empty when cleared");
 		Require(!door->IsLocked(), "Door must unlock when cleared");
 		Require(!isPromptShown(), "Prompt must hide when cleared");
-		Require(!promptFixture.ring->IsEnabled() && !promptFixture.holdText->IsEnabled() && !promptFixture.nameText->IsEnabled(),
-			"Prompt must hide all of its parts");
+		Require(!promptFixture.ring->IsEnabled() && !promptFixture.keyIcon->IsEnabled() && !promptFixture.holdText->IsEnabled() &&
+			!promptFixture.nameText->IsEnabled(), "Prompt must hide all of its parts");
 		door->OnInteracting(player);
 		Require(std::fabs(doorFixture.door->GetTransform()->GetWorldRotation().Dot(closedRotation)) > 0.9999f, "Door must wait for a new grab");
 
@@ -793,6 +804,9 @@ namespace
 		auto* prompt = promptObject->GetComponent<HoldProgressPrompt>();
 		GameObject* ringObject = scene->FindGameObjectByUUID("hold-progress-prompt-ring-0001");
 		Require(prompt && ringObject && ringObject->GetParent() == promptObject, "Hold prompt must keep its hierarchy");
+		GameObject* keyIconObject = scene->FindGameObjectByUUID("hold-progress-prompt-key-0001");
+		Require(keyIconObject && keyIconObject->GetParent() == promptObject && keyIconObject->GetComponent<Image>(),
+			"Scene hold prompt must contain the key icon");
 		auto* ring = ringObject->GetComponent<Image>();
 		Require(ring != nullptr, "Hold prompt ring must be an Image");
 

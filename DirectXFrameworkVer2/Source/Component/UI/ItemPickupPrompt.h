@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Component.h"
+#include "DeviceKeyIcon.h"
 #include "GameObject/GameObjectReference.h"
-#include "InputSystem.h"
 #include <SimpleMath.h>
 #include <string>
 
@@ -72,9 +72,7 @@ private:
 	UIText* mNameText = nullptr;
 	Image* mBackground = nullptr;
 	Image* mMarker = nullptr;
-	DeviceType mAppliedDevice = DeviceType::GamePad;
-	std::string mAppliedIconKey;
-	bool mHasAppliedIcon = false;
+	DeviceKeyIcon mKeyIconApplier;	//操作デバイスに合わせてキー画像を差し替える
 	// 案内を出す対象のマーカー位置。対象はDrawUIまでに破棄され得るため、ポインタではなく座標だけを保持する
 	DirectX::SimpleMath::Vector3 mAnchorWorldPosition = DirectX::SimpleMath::Vector3::Zero;
 	bool mHasAnchor = false;	//このフレームに案内を出す対象があるか
@@ -94,6 +92,4 @@ private:
 	 * @param visible 表示する場合true
 	 */
 	void SetVisible(bool visible);
-	/** @brief デバイス・画像設定・表示先が変わった場合だけ画像を差し替える */
-	void ApplyKeyIcon();
 };
