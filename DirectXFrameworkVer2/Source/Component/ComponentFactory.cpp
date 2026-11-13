@@ -11,6 +11,7 @@
 #include "CapsuleCollider.h"
 #include "Component/Common/Collider/MeshCollider.h"
 #include "Player/PlayerMover.h"
+#include "Player/PlayerAnimator.h"
 #include "TestComponent.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
@@ -84,6 +85,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(TelevisionScreenRenderer)
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
+    REGISTER_COMPONENT(PlayerAnimator)
     REGISTER_COMPONENT(PlayerColliderMarker)
     REGISTER_COMPONENT(PlayerDetector)
     REGISTER_COMPONENT(PlayerHealth)
