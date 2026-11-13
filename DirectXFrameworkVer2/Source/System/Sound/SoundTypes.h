@@ -17,7 +17,7 @@ enum class SELabel
 	Squat,		//しゃがみ音
 	Walk,		//歩き音
 	Dash,		//走り音
-	SquatWalk,	//しゃがみ歩き音
+	SquatWalk,	//しゃがみ歩き音。しゃがみ歩きは無音にしたため鳴らさないが、SoundDatabase.jsonの並び順を保つため残す
 	EnemyWalk,
 	EnemyDash,	
 	CloseLocker,
