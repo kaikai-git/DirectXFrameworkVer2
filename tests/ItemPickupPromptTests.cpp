@@ -3,6 +3,7 @@
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/Gimmick/Television.h"
+#include "Component/Gimmick/LightSwitch.h"
 #include "Asset/AssetRegistry.h"
 #include "BoxCollider.h"
 #include "CameraComponent.h"
@@ -201,6 +202,23 @@ int main()
 		controller->UpdateRuntime(0.0f);
 		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
 		television->SetActive(false);
+
+		// 電気のスイッチにも案内を出すが、名前を持たないためキーと矢印だけにし、空の帯は出さない。
+		GameObject* lightSwitchObject = GameObject::Instantiate("LightSwitch");
+		lightSwitchObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
+		lightSwitchObject->SetLayer(Layer::Interactable);
+		lightSwitchObject->AddComponent<BoxCollider>();
+		auto* lightSwitch = lightSwitchObject->AddComponent<LightSwitch>();
+		scene->StartEditor();
+		detector->UpdateRuntime(0.0f);
+		controller->UpdateRuntime(0.0f);
+		Require(key->IsEnabled() && marker->IsEnabled() && !name->IsEnabled() && !background->IsEnabled(),
+			"Light switch must show only the key and chevron");
+		// 押しても反応しない無効なスイッチには、押せるように見える案内を出さない。
+		lightSwitch->SetEnabled(false);
+		controller->UpdateRuntime(0.0f);
+		Require(!key->IsEnabled() && !marker->IsEnabled(), "Disabled light switch must not show the prompt");
+		lightSwitchObject->SetActive(false);
 		// 案内表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
 		detector->UpdateRuntime(0.0f);
@@ -217,8 +235,42 @@ int main()
 		key->GetOwner()->Destroy();
 		controller->UpdateRuntime(0.0f);
 		Require(!background->IsEnabled() && !marker->IsEnabled(), "Destroyed optional parts must be safe");
+
+		// 案内はアイテムの位置へ追従させるため、ワールド座標を親の中心基準のUI座標へ正しく変換できることを確かめる。
+		// エンジンのカメラと同じ左手系の行列で、原点から+Zを向くカメラを作る。
+		{
+			using DirectX::SimpleMath::Matrix;
+			using DirectX::SimpleMath::Vector2;
+			using DirectX::SimpleMath::Vector3;
+			const Matrix view = DirectX::XMMatrixLookAtLH(
+				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+			const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PIDIV4, 1280.0f / 720.0f, 1.0f, 1000.0f);
+			const Vector2 screenCenter(640.0f, 360.0f);
+			Vector2 projected;
+			// カメラの真正面の点は、親の中心と同じ位置になる。
+			Require(ItemPickupPrompt::TryProjectToAnchoredPosition(Vector3(0.0f, 0.0f, 10.0f), view, projection,
+				1280.0f, 720.0f, screenCenter, projected) &&
+				std::fabs(projected.x) < 0.01f && std::fabs(projected.y) < 0.01f,
+				"Point straight ahead must project to the parent center");
+			// UIは下向きが正のため、右上にある点は右（正）と上（負）の位置になる。
+			Require(ItemPickupPrompt::TryProjectToAnchoredPosition(Vector3(2.0f, 1.0f, 10.0f), view, projection,
+				1280.0f, 720.0f, screenCenter, projected) && projected.x > 0.0f && projected.y < 0.0f,
+				"Up-right point must move the prompt right and up");
+			// 親の中心が画面中心からずれている場合は、そのずれを差し引いた相対位置になる。
+			Require(ItemPickupPrompt::TryProjectToAnchoredPosition(Vector3(0.0f, 0.0f, 10.0f), view, projection,
+				1280.0f, 720.0f, Vector2(600.0f, 300.0f), projected) &&
+				std::fabs(projected.x - 40.0f) < 0.01f && std::fabs(projected.y - 60.0f) < 0.01f,
+				"Projection must be relative to the parent center");
+			// カメラの背後の点は、透視除算で反対側へ映り込まないよう変換しない。
+			Require(!ItemPickupPrompt::TryProjectToAnchoredPosition(Vector3(0.0f, 0.0f, -10.0f), view, projection,
+				1280.0f, 720.0f, screenCenter, projected),
+				"Point behind the camera must not be projected");
+		}
+
 		manager.Uninit();
-		std::cout << "PASS: Edit/Play visibility, scene reach, out-of-range item, wall occlusion, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, pickup and destroyed references\n";
+		std::cout << "PASS: Edit/Play visibility, scene reach, out-of-range item, wall occlusion, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, light switch, pickup, destroyed references and world anchoring\n";
 		return 0;
 	}
 	catch (const std::exception& error)

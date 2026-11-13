@@ -1,5 +1,6 @@
 ﻿#include "LightSwitch.h"
 
+#include "BoxCollider.h"
 #include "GameObject.h"
 #include "LightCircuit.h"
 #include "SceneManager.h"
@@ -14,6 +15,44 @@ LightSwitch::LightSwitch(GameObject* owner, const int& updateOrder)
 	RegisterGameObjectProperty("ButtonObject", "Button Object", mButtonObject);
 	RegisterVector3Property("ButtonOnRotation", "Button On Rotation", mButtonOnRotation, 1.0f);
 	RegisterVector3Property("ButtonOffRotation", "Button Off Rotation", mButtonOffRotation, 1.0f);
+
+	// スイッチの大きさや取り付け位置に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
+	RegisterBoolProperty("ShowMarker", "Show Marker", mShowMarker);
+	RegisterFloatProperty("MarkerSize", "Marker Size", mMarkerSize, 0.05f, 0.1f, 20.0f);
+	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
+}
+
+DirectX::SimpleMath::Vector3 LightSwitch::GetMarkerPosition() const
+{
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	// 壁の向きによらずマーカーと案内が常に真上へ出るよう、オフセットはワールド空間で加える。
+	return top + mMarkerOffset;
+}
+
+DirectX::SimpleMath::Vector3 LightSwitch::GetShapeCenter() const
+{
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	return center;
+}
+
+void LightSwitch::GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const
+{
+	const DirectX::SimpleMath::Vector3 pivot = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero;
+	outCenter = pivot;
+	outTop = pivot;
+
+	// 調べる操作の照準が当たるBoxColliderの形状から位置を決め、見た目と判定の位置をそろえる。
+	const BoxCollider* box = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	if (!box)
+	{
+		return;
+	}
+
+	box->GetWorldCenterAndTop(outCenter, outTop);
 }
 
 void LightSwitch::OnInteracted()

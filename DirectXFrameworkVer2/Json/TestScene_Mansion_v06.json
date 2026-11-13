@@ -1233,15 +1233,6 @@
                     "Enable": true,
                     "ImagePass": "cursor",
                     "Type": "Image"
-                },
-                {
-                    "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
-                    "Enable": true,
-                    "InteractImageKey": "interactCurusor",
-                    "InteractSize": 24.0,
-                    "NormalImageKey": "cursor",
-                    "NormalSize": 9.6,
-                    "Type": "InteractionCursor"
                 }
             ],
             "Layer": 3,

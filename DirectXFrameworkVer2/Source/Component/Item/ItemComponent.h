@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "Interact/IInteracted.h"
+#include "Interact/IInteractionMarker.h"
 #include "ItemTypes.h"
 #include <SimpleMath.h>
 #include <string>
@@ -14,7 +15,7 @@ class Transform;
  * アイテム自身に固有処理を持たせる場合はUseをオーバーライドする。
  * 扉など使用される側に処理を持たせる場合はIItemUseTargetを実装する。
  */
-class ItemComponent : public Component, public IInteracted
+class ItemComponent : public Component, public IInteracted, public IInteractionMarker
 {
 	DECLARE_COMPONENT(ItemComponent)
 
@@ -72,18 +73,27 @@ public:
 	 * @return 取得できる場合はtrue
 	 */
 	virtual bool IsPickupAvailable() const { return !mIsInInventory; }
-	bool IsMarkerEnabled() const { return mShowMarker; }
-	float GetMarkerSize() const { return mMarkerSize; }
+	/**
+	 * @brief 取得できる間だけ、白い円とキー・名前の案内を出す
+	 *
+	 * 取得処理はItemComponentのEnableを条件にしないため、案内もEnableを見ずに取得の可否だけで決める。
+	 * @return 取得できる場合はtrue
+	 */
+	bool IsInteractionPromptAvailable() const override { return IsPickupAvailable(); }
+	bool IsMarkerEnabled() const override { return mShowMarker; }
+	float GetMarkerSize() const override { return mMarkerSize; }
 	/**
 	 * @brief マーカーを描画するワールド座標を返す
 	 * @return 形状の上端にMarkerOffsetを加えた位置
 	 */
-	DirectX::SimpleMath::Vector3 GetMarkerPosition() const;
+	DirectX::SimpleMath::Vector3 GetMarkerPosition() const override;
 	/**
 	 * @brief 視線判定でレイを向ける、アイテムの形状の中心を返す
 	 * @return BoxColliderの中心のワールド座標。BoxColliderが無い場合はTransformの位置
 	 */
-	DirectX::SimpleMath::Vector3 GetShapeCenter() const;
+	DirectX::SimpleMath::Vector3 GetShapeCenter() const override;
+	/** @brief 案内にはアイテムの表示名を添える */
+	std::string GetPromptName() const override { return mDisplayName; }
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する

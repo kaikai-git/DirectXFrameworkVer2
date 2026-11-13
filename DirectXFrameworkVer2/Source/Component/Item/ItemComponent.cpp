@@ -91,18 +91,7 @@ void ItemComponent::GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, Dir
 		return;
 	}
 
-	// 回転したBoxでも真上の高さを取れるよう、8頂点のうち最も高いY座標を上端とする。
-	const DirectX::BoundingOrientedBox worldBox = box->GetWorldBox();
-	DirectX::XMFLOAT3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
-	worldBox.GetCorners(corners);
-	float topY = corners[0].y;
-	for (const DirectX::XMFLOAT3& corner : corners)
-	{
-		topY = (std::max)(topY, corner.y);
-	}
-
-	outCenter = DirectX::SimpleMath::Vector3(worldBox.Center);
-	outTop = DirectX::SimpleMath::Vector3(worldBox.Center.x, topY, worldBox.Center.z);
+	box->GetWorldCenterAndTop(outCenter, outTop);
 }
 
 void ItemComponent::OnInteracted()
