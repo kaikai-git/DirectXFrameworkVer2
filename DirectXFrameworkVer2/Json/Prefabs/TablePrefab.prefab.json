@@ -1,104 +1,66 @@
 {
-  "Objects": [
-    {
-      "Active": true,
-      "Components": [
+    "Objects": [
         {
-          "CastShadow": true,
-          "DrawMesh": true,
-          "Enable": true,
-          "ModelPass": "GEO_RusticShelfTable_006",
-          "OutlineColor": {
-            "a": 1.0,
-            "b": 0.0,
-            "g": 0.800000011920929,
-            "r": 1.0
-          },
-          "OutlineEnabled": false,
-          "OutlineWidth": 0.029999999329447746,
-          "TexPass": "GEO_RusticShelfTable_006",
-          "Type": "MeshRenderer"
-        },
-        {
-          "Enable": true,
-          "ParentUUID": "",
-          "Position": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "Rotation": {
-            "w": 1.0,
-            "x": 0.0,
-            "y": -0.0,
-            "z": 0.0
-          },
-          "Scale": {
-            "x": 5.3,
-            "y": 5.3,
-            "z": 5.3
-          },
-          "Type": "Transform"
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_RusticShelfTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_RusticShelfTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 71.69100189208984,
+                        "y": -10.191516876220703,
+                        "z": 144.9810028076172
+                    },
+                    "Rotation": {
+                        "w": 0.9999250769615173,
+                        "x": 0.0,
+                        "y": -0.012241442687809467,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999713897705,
+                        "y": 5.300000190734863,
+                        "z": 5.299999713897705
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1177341938018799,
+                        "z": 3.5762786865234375e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.023843288421631,
+                        "y": 2.235468864440918,
+                        "z": 2.5335309505462646
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Table",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b"
         }
-      ],
-      "Layer": 1,
-      "Name": "TablePrefab",
-      "Space": 0,
-      "Tag": 0,
-      "Uuid": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b"
-    },
-    {
-      "Active": true,
-      "Components": [
-        {
-          "CastShadow": false,
-          "DrawMesh": false,
-          "Enable": true,
-          "ModelPass": "COL_RusticShelfTable_006",
-          "OutlineColor": {
-            "a": 1.0,
-            "b": 0.0,
-            "g": 0.800000011920929,
-            "r": 1.0
-          },
-          "OutlineEnabled": false,
-          "OutlineWidth": 0.029999999329447746,
-          "TexPass": "COL_RusticShelfTable_006",
-          "Type": "MeshRenderer"
-        },
-        {
-          "Enable": true,
-          "ParentUUID": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
-          "Position": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "Rotation": {
-            "w": 1.0,
-            "x": 0.0,
-            "y": -0.0,
-            "z": 0.0
-          },
-          "Scale": {
-            "x": 1.0,
-            "y": 1.0,
-            "z": 1.0
-          },
-          "Type": "Transform"
-        },
-        {
-          "Type": "MeshCollider",
-          "Enable": true,
-          "DrawCollider": false,
-          "DrawMeshEdges": false
-        }
-      ],
-      "Layer": 1,
-      "Name": "COL_RusticShelfTable_006",
-      "Space": 0,
-      "Tag": 0,
-      "Uuid": "d876ab32-8f51-4f51-8927-f1f0eb6d13ee"
-    }
-  ]
+    ]
 }

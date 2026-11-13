@@ -856,8 +856,22 @@ void XAudio2Backend::SetBGMVoiceVolume(BGMLabel label, float volume)
 	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
 	if (voice)
 	{
-		voice->SetVolume(volume);
+		// フェードは0～1のまま進め、曲ごとの基準音量はここで掛ける。
+		// こうすることで、フェードの長さや全体のBGM音量（Submix）の調整と、曲ごとの音量差を別々に扱える。
+		voice->SetVolume(volume * mBGMParam[static_cast<int>(label)].baseVolume);
 	}
+}
+
+float XAudio2Backend::GetBGMVoiceVolume(BGMLabel label) const
+{
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
+	if (!voice)
+	{
+		return 0.0f;
+	}
+	float volume = 0.0f;
+	voice->GetVolume(&volume);
+	return volume;
 }
 
 void XAudio2Backend::SetSEVolume(float volume)

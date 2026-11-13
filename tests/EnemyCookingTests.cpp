@@ -110,6 +110,11 @@ namespace
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
+		// AlphaSceneでは敵を巡回から始める設定にしているため、調理の振る舞いを確かめるこのテストでは、
+		// Play前に調理から始める設定へ切り替える。キッチンでの位置と向きはシーンに置かれたものをそのまま使う。
+		GameObject* kitchenEnemy = scene->FindGameObject("Enemy");
+		Require(kitchenEnemy != nullptr && kitchenEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy AI");
+		kitchenEnemy->GetComponent<EnemyAIController>()->LoadComponent({ {"StartCooking", true} });
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		scene->UpdateRuntime(0.0f);

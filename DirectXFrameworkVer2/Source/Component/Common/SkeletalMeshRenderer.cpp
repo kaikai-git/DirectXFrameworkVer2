@@ -464,7 +464,7 @@ void SkeletalMeshRenderer::ApplyLookAt()
 
 Vector3 SkeletalMeshRenderer::CalculateNodeLocalForward(int nodeIndex, const Vector3& bodyForward, const Matrix& worldToRoot) const
 {
-	// 体の正面をルート空間へ戻し、さらにバインドポーズのノードの空間へ戻すと、ノードから見た正面方向になる。
+	//体の正面方向を頭のノード空間へ変換
 	const Vector3 bodyForwardInRoot = Vector3::TransformNormal(bodyForward, worldToRoot);
 	return Vector3::TransformNormal(bodyForwardInRoot, mMesh->GetBindNodeMatrix(nodeIndex).Invert());
 }
@@ -493,6 +493,7 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 	// 遅れるのはアニメーションと首の動きの1フレーム分だけになり、移動・回転の分は体とずれない。
 	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
 	const Matrix nodeToWorld = mNodePose[nodeIndex] * rootToWorld;
+
 	position = nodeToWorld.Translation();
 	forward = Vector3::TransformNormal(CalculateNodeLocalForward(nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
 

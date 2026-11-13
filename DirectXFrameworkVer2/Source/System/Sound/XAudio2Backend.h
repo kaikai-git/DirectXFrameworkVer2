@@ -14,11 +14,14 @@ private:
 	};
 
 	// パラメータ構造体
-	typedef struct 
+	// 既定値付きのメンバーを持たせるため、typedefの無名構造体ではなく名前付きの構造体にする
+	struct Param
 	{
 		std::string assetKey;	// AssetRegistryへ登録された音声アセット名
 		bool loop;			// trueでループ。通常BGMはture、SEはfalse。
-	} Param;
+		// 素材ごとの音量差をそろえる倍率。フェードによる0～1の音量にこの値を掛けて再生する
+		float baseVolume = 1.0f;
+	};
 
 	// enumの並びと同じ順序で登録し、ラベルから再生するアセットを一意に決める。
 	Param mBGMParam[(int)BGMLabel::Max] =
@@ -28,7 +31,7 @@ private:
 		{"BGM_TitleB", true},
 		{"BGM_TitleC", true},
 		{"BGM_Chace", true},
-		{"BGM_Game", true},
+		{"BGM_Game", true, 0.3f},	
 	};
 
 	IXAudio2* mXAudio2 = NULL;
@@ -108,8 +111,14 @@ public:
 	/**
 	 * @brief 全体のBGM音量を保ったまま指定した曲だけの音量を変える
 	 * @param label 対象のBGM
-	 * @param volume SourceVoiceへ設定する音量
+	 * @param volume フェードによる音量（0～1）。曲ごとの基準音量を掛けてSourceVoiceへ設定する
 	 */
 	void SetBGMVoiceVolume(BGMLabel label, float volume);
+	/**
+	 * @brief 指定した曲のSourceVoiceへ実際に設定されている音量を取得する
+	 * @param label 対象のBGM
+	 * @return 基準音量を掛けた後の音量。Voiceが無ければ0
+	 */
+	float GetBGMVoiceVolume(BGMLabel label) const;
 	void SetSEVolume(float volume);
 };

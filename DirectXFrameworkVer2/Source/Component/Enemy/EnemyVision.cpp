@@ -105,7 +105,7 @@ bool EnemyVision::TryCalculateEyePose(EyePose& eye) const
     DirectX::SimpleMath::Vector3 headForward;
     if (mEnemyAnimator && mEnemyAnimator->TryGetHeadPose(headPosition, headForward))
     {
-        // 調理や攻撃のモーションで頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。
+        //頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。
         eye.position = headPosition;
 
         // 視野は水平面上で判定するため、頭の正面の水平成分だけを視線方向に使う。
@@ -127,12 +127,7 @@ bool EnemyVision::TryCalculateEyePose(EyePose& eye) const
     return true;
 }
 
-/**
- * @brief 指定した点が敵の視距離と視野角の内側にあるか(円錐内か）判定する
- * @param eye 視線の起点と向き
- * @param targetPosition 判定するワールド座標
- * @return 視野内ならtrue
- */
+
 bool EnemyVision::IsPointInsideVision(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const
 {
     DirectX::SimpleMath::Vector3 toTarget = targetPosition - eye.position;

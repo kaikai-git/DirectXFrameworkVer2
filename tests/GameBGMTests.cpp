@@ -2,6 +2,7 @@
 #include "SoundDataBase.h"
 #include "TestSupport.h"
 #include "XAudio2Backend.h"
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -53,7 +54,16 @@ namespace
 		const HRESULT hr = backend.Init();
 		Require(SUCCEEDED(hr), "Sound initialization must load every BGM including BGM_Game (HRESULT " + std::to_string(static_cast<long>(hr)) + ")");
 		backend.PlayBGM(BGMLabel::Game);
+		// 環境音として足音や物音を聞き取れるよう、フェードしきった状態でもほかの曲の半分の音量で鳴らす。
 		backend.SetBGMVoiceVolume(BGMLabel::Game, 1.0f);
+		Require(std::fabs(backend.GetBGMVoiceVolume(BGMLabel::Game) - 0.5f) < 0.001f, "Game BGM must play at half volume");
+		backend.SetBGMVoiceVolume(BGMLabel::Game, 0.5f);
+		Require(std::fabs(backend.GetBGMVoiceVolume(BGMLabel::Game) - 0.25f) < 0.001f, "Fades must scale the halved volume");
+		// ほかの曲の音量は変えない。
+		backend.PlayBGM(BGMLabel::TitleA);
+		backend.SetBGMVoiceVolume(BGMLabel::TitleA, 1.0f);
+		Require(std::fabs(backend.GetBGMVoiceVolume(BGMLabel::TitleA) - 1.0f) < 0.001f, "Other BGM must keep full volume");
+		backend.StopBGM(BGMLabel::TitleA);
 		backend.Update();
 		backend.StopBGM(BGMLabel::Game);
 		backend.Uninit();
@@ -77,7 +87,7 @@ int main()
 		TestAlphaSceneHasGameManager(projectDir);
 		TestGameBGMLoads();
 
-		std::cout << "PASS: AlphaScene GameManager, BGM_Game load and playback\n";
+		std::cout << "PASS: AlphaScene GameManager, BGM_Game load and playback, half volume\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

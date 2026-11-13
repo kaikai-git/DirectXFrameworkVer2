@@ -26,6 +26,37 @@
                 }
             ],
             "Layer": 1,
+            "Name": "Systems",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "systems-root-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
             "Name": "Editor",
             "Space": 0,
             "Tag": 0,
@@ -102,7 +133,7 @@
                 },
                 {
                     "AimAssistRadius": 1.5,
-                    "DetectRange": 60.79999923706055,
+                    "DetectRange": 30.0,
                     "Enable": true,
                     "Type": "PlayerDetector"
                 },
@@ -269,15 +300,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 78.02421569824219,
-                        "y": 121.23662567138672,
-                        "z": 78.0614013671875
+                        "x": 37.283512115478516,
+                        "y": 72.96109771728516,
+                        "z": 162.63003540039063
                     },
                     "Rotation": {
-                        "w": 0.8195645809173584,
-                        "x": 0.5701459646224976,
-                        "y": 0.046780310571193695,
-                        "z": -0.03254362940788269
+                        "w": -0.5134111046791077,
+                        "x": -0.2669801712036133,
+                        "y": -0.7235707640647888,
+                        "z": 0.37626582384109497
                     },
                     "Scale": {
                         "x": 2.0,
@@ -631,9 +662,9 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 78.39826965332031,
+                        "x": 78.83560943603516,
                         "y": -10.0,
-                        "z": 153.23606872558594
+                        "z": 157.61727905273438
                     },
                     "Rotation": {
                         "w": 0.9987629652023315,
@@ -740,12 +771,70 @@
             "Active": true,
             "Components": [
                 {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Stage",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
                     "AnchoredPosition": {
                         "x": 0.0,
                         "y": 0.0
                     },
                     "Enable": true,
                     "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                }
+            ],
+            "Layer": 3,
+            "Name": "UI",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "ui-root-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "ui-root-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -758,7 +847,7 @@
                 }
             ],
             "Layer": 3,
-            "Name": "Canvas",
+            "Name": "HUD",
             "Space": 1,
             "Tag": 0,
             "Uuid": "e174344f-8d9a7b94-21d592cc-aa4a7701"
@@ -1414,37 +1503,6 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Stage",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
                         "x": 0.0,
@@ -1626,12 +1684,12 @@
                     "Type": "MeshCollider"
                 },
                 {
-                    "AgentHeight": 5.0,
+                    "AgentHeight": 6.0,
                     "AgentMaxClimb": 0.4000000059604645,
                     "AgentMaxSlope": 45.0,
-                    "AgentRadius": 3.0,
-                    "CellHeight": 0.30000001192092896,
-                    "CellSize": 1.100000023841858,
+                    "AgentRadius": 5.0,
+                    "CellHeight": 0.6899999976158142,
+                    "CellSize": 1.3700000047683716,
                     "DetailSampleDistance": 6.0,
                     "DetailSampleMaxError": 1.0,
                     "DrawInputGeometry": false,
@@ -2400,9 +2458,9 @@
                     "Enable": true,
                     "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
-                        "x": 56.79746627807617,
+                        "x": 50.48469924926758,
                         "y": -10.300241470336914,
-                        "z": 167.69459533691406
+                        "z": 182.57252502441406
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -2518,7 +2576,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "SideTable",
+            "Name": "SideTable_01",
             "Space": 0,
             "Tag": 0,
             "Uuid": "c79cb16a-2fffb058-836b7e85-28f39b2"
@@ -3748,7 +3806,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
                         "x": 78.38505554199219,
                         "y": 1.8541979789733887,
@@ -3848,7 +3906,7 @@
                 }
             ],
             "Layer": 4,
-            "Name": "BottlePrefab",
+            "Name": "Bottle_01",
             "Space": 0,
             "Tag": 0,
             "Uuid": "667c7e58-569e8531-6fa046da-e9bb9303"
@@ -3874,17 +3932,17 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
-                        "x": 73.44485473632813,
+                        "x": 64.64893341064453,
                         "y": 3.900632858276367,
-                        "z": 164.22096252441406
+                        "z": 143.04428100585938
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 0.05000000074505806,
@@ -3974,7 +4032,7 @@
                 }
             ],
             "Layer": 4,
-            "Name": "BottlePrefab",
+            "Name": "Bottle_02",
             "Space": 0,
             "Tag": 0,
             "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
@@ -4000,11 +4058,11 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
-                        "x": 71.49121856689453,
+                        "x": 71.69100189208984,
                         "y": -10.191516876220703,
-                        "z": 140.680908203125
+                        "z": 144.9810028076172
                     },
                     "Rotation": {
                         "w": 0.9999250769615173,
@@ -4020,15 +4078,26 @@
                     "Type": "Transform"
                 },
                 {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1177341938018799,
+                        "z": 3.5762786865234375e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.023843288421631,
+                        "y": 2.235468864440918,
+                        "z": 2.5335309505462646
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
                     "Enable": true,
                     "Objects": [
                         {
                             "LocalId": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
                             "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
-                        },
-                        {
-                            "LocalId": "d876ab32-8f51-4f51-8927-f1f0eb6d13ee",
-                            "Uuid": "11b767ae-b275e28b-c5027c53-38d38d17"
                         }
                     ],
                     "PrefabName": "TablePrefab",
@@ -4036,63 +4105,10 @@
                 }
             ],
             "Layer": 1,
-            "Name": "TablePrefab",
+            "Name": "Table",
             "Space": 0,
             "Tag": 0,
             "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": false,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "ModelPass": "COL_RusticShelfTable_006",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "COL_RusticShelfTable_006",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "a9fe1599-be01d85c-661275fe-5825b87e",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "DrawCollider": false,
-                    "DrawMeshEdges": false,
-                    "Enable": true,
-                    "Type": "MeshCollider"
-                }
-            ],
-            "Layer": 1,
-            "Name": "COL_RusticShelfTable_006",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "11b767ae-b275e28b-c5027c53-38d38d17"
         },
         {
             "Active": true,
@@ -4115,7 +4131,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 137.72988891601563,
                         "y": -10.492335319519043,
@@ -4151,7 +4167,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "TVStandPrefab",
+            "Name": "TVStand_01",
             "Space": 0,
             "Tag": 0,
             "Uuid": "7e571ced-ffb6f311-aada6985-360f2aeb"
@@ -4230,7 +4246,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 39.11751174926758,
                         "y": -10.474039077758789,
@@ -4277,7 +4293,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "SofaTwoSeatPrefab",
+            "Name": "SofaTwoSeat",
             "Space": 0,
             "Tag": 0,
             "Uuid": "a4f65eab-b330fcdd-39cda94-aba99af0"
@@ -4303,7 +4319,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 42.2134895324707,
                         "y": -10.360466957092285,
@@ -4350,7 +4366,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "SofaOneSeatPrefab",
+            "Name": "SofaOneSeat",
             "Space": 0,
             "Tag": 0,
             "Uuid": "288089f0-3822d576-c2d7c6da-8146493c"
@@ -4416,7 +4432,7 @@
                 }
             ],
             "Layer": 0,
-            "Name": "LightAndSwitchPrefab",
+            "Name": "CeilingLightCircuit",
             "Space": 0,
             "Tag": 0,
             "Uuid": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01"
@@ -4721,7 +4737,7 @@
                 }
             ],
             "Layer": 0,
-            "Name": "WallLightAndSwitchPrefab",
+            "Name": "WallLightCircuit",
             "Space": 0,
             "Tag": 0,
             "Uuid": "f6071829-3a4b5c6d-7e8f0112-23344556"
@@ -4986,7 +5002,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 104.53909301757813,
                         "y": -10.270699501037598,
@@ -5033,7 +5049,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "MannequinPrefab",
+            "Name": "Mannequin",
             "Space": 0,
             "Tag": 0,
             "Uuid": "f1b887dd-d1ed1bc8-a4191764-14007188"
@@ -5043,7 +5059,7 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "systems-root-0001",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -5098,7 +5114,7 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "systems-root-0001",
                     "Position": {
                         "x": 0.0,
                         "y": 0.0,
@@ -5138,7 +5154,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ui-root-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -5239,7 +5255,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 168.88967895507813,
                         "y": -10.59216022491455,
@@ -5286,7 +5302,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "SideTablePrefab",
+            "Name": "SideTable_02",
             "Space": 0,
             "Tag": 0,
             "Uuid": "30b0cdce-8e6ca6a4-9af5d90-3033b2a8"
@@ -5312,7 +5328,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
                         "x": 165.04110717773438,
                         "y": 26.89653968811035,
@@ -5363,7 +5379,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "WallLightPrefab",
+            "Name": "WallBracketLamp",
             "Space": 0,
             "Tag": 0,
             "Uuid": "98892c6-514fe78e-1eaa94f3-ff2339e"
@@ -5420,6 +5436,37 @@
                 {
                     "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Windows",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "stage-windows-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "stage-windows-0001",
                     "Position": {
                         "x": 77.29882049560547,
                         "y": 16.697999954223633,
@@ -5482,7 +5529,7 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "ParentUUID": "stage-windows-0001",
                     "Position": {
                         "x": -34.16999816894531,
                         "y": 12.050000190734863,
@@ -5637,7 +5684,7 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "ParentUUID": "stage-windows-0001",
                     "Position": {
                         "x": 50.81717300415039,
                         "y": 31.899999618530273,
@@ -5687,7 +5734,7 @@
             "Components": [
                 {
                     "Enable": true,
-                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "ParentUUID": "stage-windows-0001",
                     "Position": {
                         "x": 103.80538177490234,
                         "y": 31.899999618530273,
@@ -5753,7 +5800,7 @@
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
                         "x": 70.13642883300781,
                         "y": -10.677297592163086,
@@ -5789,7 +5836,7 @@
                 }
             ],
             "Layer": 1,
-            "Name": "TVStandPrefab",
+            "Name": "TVStand_02",
             "Space": 0,
             "Tag": 0,
             "Uuid": "553af9c3-cb2056d2-a00178dc-62937d95"
@@ -10900,7 +10947,7 @@
                         "y": 0.0
                     },
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "ui-root-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -10941,7 +10988,7 @@
                         "y": -130.0
                     },
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "gameover-manager-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -10976,7 +11023,7 @@
                         "y": 35.0
                     },
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "gameover-manager-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -11051,7 +11098,7 @@
                         "y": 145.0
                     },
                     "Enable": true,
-                    "ParentUUID": "",
+                    "ParentUUID": "gameover-manager-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5

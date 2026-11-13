@@ -8,7 +8,7 @@ class PlayerColliderMarker;
 class PlayerLightExposure;
 class EnemyAnimator;
 /**
- * @brief Tests whether a target is inside the enemy's view range and angle.
+ * @brief 敵の視界を担う。プレイヤーが視界内にイルカを判定
  */
 class EnemyVision : public Component
 {
