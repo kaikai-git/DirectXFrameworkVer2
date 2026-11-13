@@ -14,6 +14,7 @@ cbuffer PostProcessBuffer : register(b5)
     VignetteSettings vignette;
     VHSSettings vhs;
     VisionBlurSettings visionBlur;
+    DamageVignetteSettings damageVignette;
 }
 
 /**
@@ -99,40 +100,54 @@ float4 main(VSOutput input) : SV_TARGET
     const bool isPostProcessEnabled = postProcessEnabled != 0;
 
     // 視界ぼかしはゲーム演出の一部なので、画質設定でポストプロセスを切っていても適用する。
-    // 画像効果が無効な場合はVHSを使わず、従来どおりシーン色をそのまま返す。
+    // 画像効果が無効な場合はVHSの歪みと色収差を使わず、シーン色をそのまま取得する。
     float4 color = SampleSceneWithVisionBlur(input, isPostProcessEnabled && vhs.vhsEnabled != 0);
-    if (!isPostProcessEnabled)
+
+    // 画質設定で切り替える画像効果。無効時は被ダメージの演出だけを加えたシーン色を返す。
+    if (isPostProcessEnabled)
     {
-        return color;
+        //カラーグレーディング
+        if (colorGrading.colorGradingEnabled != 0)
+        {
+            color.rgb = ApplyColorGrading(
+                color.rgb,
+                colorGrading.exposure,
+                colorGrading.contrast,
+                colorGrading.saturation,
+                colorGrading.gamma,
+                colorGrading.tint);
+        }
+
+        //ビネット
+        if (vignette.vignetteEnabled != 0)
+        {
+            color.rgb = ApplyVignette(
+                color.rgb,
+                input.uv,
+                vignette.intensity,
+                vignette.smoothness,
+                vignette.radius,
+                vignette.color);
+        }
     }
 
-    //カラーグレーディング
-    if (colorGrading.colorGradingEnabled != 0)
-    {
-        color.rgb = ApplyColorGrading(
-            color.rgb,
-            colorGrading.exposure,
-            colorGrading.contrast,
-            colorGrading.saturation,
-            colorGrading.gamma,
-            colorGrading.tint);
-    }
-
-    //ビネット
-    if (vignette.vignetteEnabled != 0)
+    // 被ダメージのビネットは残り体力を伝えるゲーム演出なので、視界ぼかしと同じく画質設定に関係なく適用する。
+    // 通常のビネットの後に重ね、暗くした周辺部の上からでも赤みがはっきり見えるようにする。
+    // 強さは定数バッファの値で全ピクセル共通のため、無傷の間は分岐ごと処理を省ける。
+    if (damageVignette.intensity > 0.0f)
     {
         color.rgb = ApplyVignette(
             color.rgb,
             input.uv,
-            vignette.intensity,
-            vignette.smoothness,
-            vignette.radius,
-            vignette.color);
+            damageVignette.intensity,
+            damageVignette.smoothness,
+            damageVignette.radius,
+            damageVignette.color);
     }
 
     // 色補正とビネットの後に重ねることで、走査線とノイズ自体はそれらの影響を受けない。
     // ぼかしの後に重ねるため、ノイズの粒はぼけずに残り、映像の質感を保てる。
-    if (vhs.vhsEnabled != 0)
+    if (isPostProcessEnabled && vhs.vhsEnabled != 0)
     {
         color.rgb = ApplyVHSScanlinesAndNoise(
             color.rgb,

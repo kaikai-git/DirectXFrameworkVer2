@@ -37,6 +37,20 @@ struct alignas(16) VisionBlurSettings
 };
 
 /**
+ * @brief 被ダメージを表す色付きビネットをPixelShaderへ渡す設定
+ *
+ * 視界ぼかしと同じく保存しない演出用の値なので、ScreenEffectStateの値を毎フレーム詰め直す。
+ */
+struct alignas(16) DamageVignetteSettings
+{
+	DirectX::SimpleMath::Vector3 color{};	// 画面端へ近づける色
+	float intensity = 0.0f;					// 0で無効。HLSLのfloat3の直後に詰まる位置へ置く
+	float radius = 0.0f;					// 色が付き始める画面中央からの距離。負の値で中央まで色が付く
+	float smoothness = 0.0f;				// 色が付き始めてから最大になるまでの距離の幅
+	float padding[2]{};						// HLSLの定数バッファと同じ16バイト単位にそろえる
+};
+
+/**
  * @brief ポストプロセスの設定をPixelShaderへ渡す定数バッファ
  */
 struct alignas(16) PostProcessConstantBuffer
@@ -48,9 +62,10 @@ struct alignas(16) PostProcessConstantBuffer
 	Vignette::VignetteSettings vignette;
 	VHS::VHSSettings vhs;
 	VisionBlurSettings visionBlur;
+	DamageVignetteSettings damageVignette;
 };
 
-static_assert(sizeof(PostProcessConstantBuffer) == 128);
+static_assert(sizeof(PostProcessConstantBuffer) == 160);
 static_assert(offsetof(PostProcessConstantBuffer, postProcessEnabled) == 0);
 static_assert(alignof(PostProcessConstantBuffer) == 16);
 static_assert(offsetof(PostProcessConstantBuffer, colorGradingSetting) == 16);
@@ -60,6 +75,9 @@ static_assert(offsetof(PostProcessConstantBuffer, visionBlur) == 112);
 static_assert(sizeof(VHS::VHSSettings) == 32);
 static_assert(alignof(VHS::VHSSettings) == 16);
 static_assert(sizeof(VisionBlurSettings) == 16);
+static_assert(offsetof(PostProcessConstantBuffer, damageVignette) == 128);
+static_assert(sizeof(DamageVignetteSettings) == 32);
+static_assert(offsetof(DamageVignetteSettings, intensity) == 12);
 
 
 /**
