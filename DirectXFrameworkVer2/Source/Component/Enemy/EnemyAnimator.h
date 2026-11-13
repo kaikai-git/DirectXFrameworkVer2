@@ -81,4 +81,15 @@ public:
 	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime(float deltaTime) override;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
+
+	/**
+	 * @brief 首の向きを反映した頭の位置と正面方向を取得する
+	 *
+	 * 視覚が見た目の顔と同じ方向を見るよう、首を回すボーンの設定（Head Bone）をそのまま使う。
+	 * 姿勢は前のフレームで描画したものになる。
+	 * @param position 頭のワールド座標の格納先
+	 * @param forward 顔の正面方向の単位ベクトルの格納先
+	 * @return 実行前やスキニング前で頭の姿勢がまだ無い場合はfalse
+	 */
+	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const;
 };

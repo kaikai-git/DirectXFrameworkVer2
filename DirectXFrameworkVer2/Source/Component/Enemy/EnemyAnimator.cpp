@@ -226,6 +226,12 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 	return 0.0f;
 }
 
+bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const
+{
+	return mSkeletalMeshRenderer &&
+		mSkeletalMeshRenderer->TryGetNodeWorldPose(mLookAtSettings.headNodeName, position, forward);
+}
+
 bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition)
 {
 	GameObject* player = blackboard.mPlayer;

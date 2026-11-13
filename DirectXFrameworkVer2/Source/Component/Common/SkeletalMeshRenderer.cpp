@@ -162,6 +162,8 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
 	mCurrentModelKey = modelKey;
+	// 前のモデルの姿勢はノードの並びが異なるため、次のスキニングまでTryGetNodeWorldPoseが返さないよう捨てる。
+	mNodePose.clear();
 	const std::string modelPath = AssetRegistry::GetInstance().GetModelPath(modelKey);
 	if (modelPath.empty())
 	{
@@ -390,11 +392,7 @@ void SkeletalMeshRenderer::ApplyLookAt()
 	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
 	const Matrix worldToRoot = rootToWorld.Invert();
 
-	// 頭の正面を表すローカル軸を、バインドポーズの頭が体の正面を向いていたものとして求める。
-	// 体の正面をルート空間へ戻し、さらにバインドポーズの頭の空間へ戻すと、頭から見た正面方向になる。
-	const Vector3 bodyForwardInRoot = Vector3::TransformNormal(bodyForward, worldToRoot);
-	const Vector3 headLocalForward =
-		Vector3::TransformNormal(bodyForwardInRoot, mMesh->GetBindNodeMatrix(headIndex).Invert());
+	const Vector3 headLocalForward = CalculateNodeLocalForward(headIndex, bodyForward, worldToRoot);
 
 	// 首を回すと頭の位置と向きも変わるため、各ボーンを回すたびに最新の姿勢から頭の視線を取り直す。
 	const auto getHeadLook = [&](Vector3& position, Vector3& direction)
@@ -462,6 +460,49 @@ void SkeletalMeshRenderer::ApplyLookAt()
 		// 姿勢行列へ後から掛けられるよう、ワールド空間の回転を「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直す。
 		mMesh->TransformNodeSubtree(bone.nodeIndex, rootToWorld * worldRotation * worldToRoot, mNodePose);
 	}
+}
+
+Vector3 SkeletalMeshRenderer::CalculateNodeLocalForward(int nodeIndex, const Vector3& bodyForward, const Matrix& worldToRoot) const
+{
+	// 体の正面をルート空間へ戻し、さらにバインドポーズのノードの空間へ戻すと、ノードから見た正面方向になる。
+	const Vector3 bodyForwardInRoot = Vector3::TransformNormal(bodyForward, worldToRoot);
+	return Vector3::TransformNormal(bodyForwardInRoot, mMesh->GetBindNodeMatrix(nodeIndex).Invert());
+}
+
+bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward)
+{
+	if (!mMesh || !mTransform)
+	{
+		return false;
+	}
+
+	const int nodeIndex = mMesh->FindNodeIndex(nodeName);
+	// 一度も描画されていない間は姿勢行列がまだ無い。
+	if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= mNodePose.size())
+	{
+		return false;
+	}
+
+	Vector3 bodyForward;
+	if (!TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
+	{
+		return false;
+	}
+
+	// 姿勢行列は前回のスキニング時のルート空間の値だが、ワールド空間へは現在の描画行列で変換する。
+	// 遅れるのはアニメーションと首の動きの1フレーム分だけになり、移動・回転の分は体とずれない。
+	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
+	const Matrix nodeToWorld = mNodePose[nodeIndex] * rootToWorld;
+	position = nodeToWorld.Translation();
+	forward = Vector3::TransformNormal(CalculateNodeLocalForward(nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
+
+	// モデルの拡大率が掛かった長さのままだと、呼び出し側でDot積を角度の比較に使えないため単位ベクトルにそろえる。
+	if (forward.LengthSquared() <= DirectionEpsilon)
+	{
+		return false;
+	}
+	forward.Normalize();
+	return true;
 }
 
 /**

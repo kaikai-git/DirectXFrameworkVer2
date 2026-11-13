@@ -135,6 +135,20 @@ public:
 	void SetLookAt(const DirectX::SimpleMath::Vector3& targetPosition, float weight, const LookAtSettings& settings);
 
 	/**
+	 * @brief 直前のスキニングで求めた姿勢から、ノードのワールド座標と正面方向を取得する
+	 *
+	 * 視線制御で首を回した後の姿勢なので、AIの視覚のように見た目の顔の向きと合わせたい処理に使う。
+	 * 姿勢は描画直前のスキニングで更新されるため、Update中に呼ぶと前のフレームで描画した姿勢になる。
+	 * ワールド空間へは現在のTransformで変換するため、描画後に移動・回転した分は遅れずに反映される。
+	 * 正面方向は、視線制御と同じくバインドポーズでノードが体の正面を向いていたものとして求める。
+	 * @param nodeName ノード名
+	 * @param position ワールド座標の格納先
+	 * @param forward 正面方向の単位ベクトルの格納先（ワールド空間）
+	 * @return まだ一度もスキニングしていない、またはノードが見つからない場合はfalse
+	 */
+	bool TryGetNodeWorldPose(const std::string& nodeName, DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward);
+
+	/**
 	 * @brief Transformを動かさずにモデルだけをずらす配置行列を設定する
 	 *
 	 * 視点に合わせて体の位置・縮尺・ひねりを変えるなど、当たり判定やカメラの基準になるTransformとは別に
@@ -169,6 +183,18 @@ private:
 	 * バインドポーズで頭が体の正面を向いていたことを基準に頭の正面方向を求める。
 	 */
 	void ApplyLookAt();
+
+	/**
+	 * @brief ノードの正面を表すローカル軸を求める
+	 *
+	 * ボーンのローカル軸はモデルごとに異なるため、バインドポーズでノードが体の正面を向いていたものとして逆算する。
+	 * @param nodeIndex ノード番号
+	 * @param bodyForward 体の正面の水平な単位ベクトル（ワールド空間）
+	 * @param worldToRoot ワールド空間から姿勢行列のルート空間への変換行列
+	 * @return ノード空間での正面方向。モデルの拡大率が掛かるため単位ベクトルとは限らない
+	 */
+	DirectX::SimpleMath::Vector3 CalculateNodeLocalForward(
+		int nodeIndex, const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot) const;
 
 	/**
 	 * @brief 登録名からアニメーションクリップを取得する
