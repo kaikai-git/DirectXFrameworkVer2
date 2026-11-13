@@ -5,6 +5,8 @@
 #include "EnemyHearing.h"
 #include "EnemyAttack.h"
 #include "Transform.h"
+#include "System/Debug/EnemyPerceptionDebugSettings.h"
+#include <imgui.h>
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -13,6 +15,27 @@
 EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
+	// Play中に敵へ気付かれないまま確認作業を続けるためのデバッグ用スイッチ。
+	// 値はこのComponentではなくEnemyPerceptionDebugSettingsのstaticに持たせてJSONへ保存しない。
+	// Stopやリトライでシーンが作り直されても効き続け、かつ無効化したままの状態がシーンデータに残らないようにするため。
+	// 切り替えの効果を直下のCan See Player / Heard Soundで確かめられるよう、確認専用値より先に登録する。
+	RegisterCustomProperty(PropertyFlags::Debug, []
+		{
+			bool isPlayerVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
+			if (ImGui::Checkbox("Block Player Vision", &isPlayerVisionBlocked))
+			{
+				EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(isPlayerVisionBlocked);
+			}
+			ImGui::SetItemTooltip("Enemies cannot find the player by sight.");
+
+			bool isHearingMuted = EnemyPerceptionDebugSettings::IsHearingMuted();
+			if (ImGui::Checkbox("Mute Enemy Hearing", &isHearingMuted))
+			{
+				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
+			}
+			ImGui::SetItemTooltip("Enemies ignore every sound, including the clock chime.");
+		});
+
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterBoolProperty("CanSeePlayer", "Can See Player", mEnemyAIBlackBoard.mCanSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterBoolProperty("HeardSound", "Heard Sound", mEnemyAIBlackBoard.mHeardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
@@ -105,7 +128,11 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 
 	
 	//視覚情報の更新
-	if (vision)
+	// デバッグ設定で視覚を無効にしている間は、視覚Componentが無い場合と同じく「見えていない」として集約する。
+	// 状態遷移・疑念度・アニメーションはすべてBlackboardを参照するため、ここで止めれば全ての反応が止まる。
+	// EnemyVision自体は計算を続けさせ、視線RayやInspectorの値から本来なら見つかっていたかを確認できるようにする。
+	const bool isVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
+	if (vision && !isVisionBlocked)
 	{
 		mEnemyAIBlackBoard.mCanSeePlayer = vision->CanSeeTarget();
 		mEnemyAIBlackBoard.SetIllumination(vision->GetTargetIllumination());

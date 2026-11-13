@@ -1,0 +1,40 @@
+﻿#pragma once
+
+/**
+ * @brief 敵の知覚をデバッグ用に無効化する設定を、全ての敵で共有して保持する
+ *
+ * 敵に気付かれずにステージを歩き回ったり、知覚に邪魔されずに巡回や調理を観察したりするための設定。
+ * 敵ごとに切り替えると全員を選び直す手間がかかるため、全ての敵へ一括で適用する。
+ * シーンのJSONには保存せず、Play/Stopをまたいでも値を保持する。
+ */
+class EnemyPerceptionDebugSettings
+{
+private:
+	static bool sIsPlayerVisionBlocked;	//敵が視覚でプレイヤーを見つけられないようにするか
+	static bool sIsHearingMuted;		//敵が全ての音を聞かないようにするか
+
+public:
+	/**
+	 * @brief 敵が視覚でプレイヤーを見つけられない状態かを返す
+	 * @return 視覚によるプレイヤーの発見を無効にしている場合はtrue
+	 */
+	static bool IsPlayerVisionBlocked();
+
+	/**
+	 * @brief 敵が視覚でプレイヤーを見つけられるかを切り替える
+	 * @param isBlocked 視覚によるプレイヤーの発見を無効にする場合はtrue
+	 */
+	static void SetPlayerVisionBlocked(bool isBlocked);
+
+	/**
+	 * @brief 敵が音を一切聞かない状態かを返す
+	 * @return 聴覚を無効にしている場合はtrue
+	 */
+	static bool IsHearingMuted();
+
+	/**
+	 * @brief 敵が音を聞くかを切り替える
+	 * @param isMuted 聴覚を無効にする場合はtrue
+	 */
+	static void SetHearingMuted(bool isMuted);
+};

@@ -29,6 +29,7 @@ public:
 
 	void UpdateSuspicion(float deltaTime);
 	EnemyStateType GetCurrentState() const { return mEnemyStateMachine.GetCurrentState(); }
+	const EnemyAIBlackBoard& GetBlackBoard() const { return mEnemyAIBlackBoard; }
 
 	void DebugComponent()override;
 

@@ -6,6 +6,7 @@
 #include "SoundEventSystem.h"
 #include "Enemy/EnemyMover.h"
 #include "SceneBuilder.h"
+#include "System/Debug/EnemyPerceptionDebugSettings.h"
 EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
 	: Component(owner, updateOrder)
 {
@@ -38,6 +39,14 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 	//遮蔽物を考慮しない距離での音判断
 
 	if (!mTransform || soundEvent.source == mOwner)return;	//自分の出した音は無視する
+
+	// デバッグ設定で聴覚を無効にしている間は、音を記録しない。
+	// 記録してしまうと無効中に聞いた音が残り、無効化を解除した直後にその古い音へ反応して調べに行ってしまう。
+	if (EnemyPerceptionDebugSettings::IsHearingMuted())
+	{
+		return;
+	}
+
 	const Vector3 enemyPosition = mTransform->GetWorldPosition();
 	const Vector3 toEnemyFromSoundPos = enemyPosition - soundEvent.position;
 

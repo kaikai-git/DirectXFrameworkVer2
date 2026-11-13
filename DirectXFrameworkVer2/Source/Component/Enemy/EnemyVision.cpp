@@ -13,6 +13,7 @@
 #include "Light/LightManager.h"
 #include "Player/PlayerLightExposure.h"
 #include "DebugDraw.h"
+#include "System/Debug/EnemyPerceptionDebugSettings.h"
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -238,12 +239,18 @@ void EnemyVision::DrawDebug(Renderer* renderer)
             0.0f
         );
 
+    // デバッグ設定で視覚によるプレイヤーの発見を無効にしている間は、視線の計算自体は続くため、
+    // コーンを灰色にして、見えていてもAIが反応しない状態だと画面上で区別できるようにする。
+    const DirectX::SimpleMath::Vector3 coneColor = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked()
+        ? DirectX::SimpleMath::Vector3(0.5f, 0.5f, 0.5f)
+        : DirectX::SimpleMath::Vector3(1.0f, 1.0f, 0.0f);
+
     DebugDraw::AddCone(
         eyePosition,
         mTransform->GetForward(),
         mViewDistance,
         mViewAngle,
-        DirectX::SimpleMath::Vector3(1.0f, 1.0f, 0.0f),
+        coneColor,
         0.2f,
         mDebugSegmentCount);
 }
@@ -251,6 +258,11 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 void EnemyVision::DebugComponent()
 {
 	Component::DebugComponent();
+	// Inspectorの値は無効化前の視線計算の結果なので、AIが実際には反応していないことを明示する。
+	if (EnemyPerceptionDebugSettings::IsPlayerVisionBlocked())
+	{
+		ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Player Vision Blocked (AI ignores this result)");
+	}
 	ImGui::ProgressBar(mTargetVisibility, ImVec2(-1.0f, 0.0f), "Visibility");
 	// プレイヤーがどれくらいライトで照らされているかをデバッグ表示する。
 	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
