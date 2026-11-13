@@ -127,6 +127,7 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 	//しゃがみ
+	// しゃがみ操作の案内（CrouchTutorialTrigger）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
 	{
 		//キーしゃがみ
 		Binding keySquat;
@@ -137,16 +138,17 @@ void InputAction::Init(InputSystem* system)
 		Bind(Action::Squat, keySquat);
 
 		//パッドしゃがみ
+		// 視点操作中の右スティックから指を離さずに押せるよう、右スティック押し込みへ割り当てる。
 		Binding conSquat;
 		conSquat.actionMap = ActionMap::Player;
 		conSquat.actionType = ActionType::Button;
-		conSquat.bindingValue = ButtonBinding{ GamePadButton::B };
+		conSquat.bindingValue = ButtonBinding{ GamePadButton::RightThumb };
 		conSquat.deviceType = DeviceType::GamePad;
 		Bind(Action::Squat, conSquat);
 	}
 
 	//インタラクト
-	// 取得プロンプトのキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
+	// 取得プロンプトと長押しの案内（HoldProgressPrompt）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
 	{
 		//キーインタラクト
 		Binding keyInteract;
