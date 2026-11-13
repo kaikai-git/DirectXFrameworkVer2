@@ -179,7 +179,6 @@
     <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="Source\Component\UI\Title\TitleMenuController.cpp" />
-    <ClCompile Include="Source\Component\UI\InteractionCursor.cpp" />
     <ClCompile Include="Source\Component\UI\ItemPickupPrompt.cpp" />
     <ClCompile Include="Source\Component\UI\ItemPickupMarker.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\MeshCollider.cpp" />
@@ -204,6 +203,7 @@
     <ClCompile Include="Source\AI\StateSearch.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp" />
+    <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
     <ClCompile Include="Source\AI\StateCook.cpp" />
@@ -261,6 +261,7 @@
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
@@ -302,6 +303,9 @@
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
+    <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <!-- 高密度な敵の頂点変形を毎フレーム行うため、Debugでもスキニングの数値計算を最適化する。 -->
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
@@ -343,6 +347,7 @@
     <ClInclude Include="Source\Component\GameFlow\GameOverManager.h" />
     <ClInclude Include="IHoldInteracted.h" />
     <ClInclude Include="Source\Interact\IInteracted.h" />
+    <ClInclude Include="Source\Interact\IInteractionMarker.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\DoorBarricade.h" />
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
@@ -371,7 +376,6 @@
     <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h" />
-    <ClInclude Include="Source\Component\UI\InteractionCursor.h" />
     <ClInclude Include="Source\Component\UI\ItemPickupPrompt.h" />
     <ClInclude Include="Source\Component\UI\ItemPickupMarker.h" />
     <ClInclude Include="Source\Component\Common\Collider\MeshCollider.h" />
@@ -387,6 +391,7 @@
     <ClInclude Include="Source\AI\StateSearch.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\DebugDrawSettings.h" />
+    <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h" />
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
@@ -450,6 +455,7 @@
     <ClInclude Include="Source\AI\EnemyStateMachine.h" />
     <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
+    <ClInclude Include="Source\Component\Player\PlayerAnimator.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />
     <ClInclude Include="Source\System\Input\IAnalogInput.h" />
@@ -506,6 +512,11 @@
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
+    <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
+    <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
+    <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />
+    <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h" />
     <ClInclude Include="ThirdParty\stb\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Component\TestComponent.h" />

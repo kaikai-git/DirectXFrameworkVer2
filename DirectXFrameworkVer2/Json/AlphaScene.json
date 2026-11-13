@@ -35,6 +35,22 @@
             "Active": true,
             "Components": [
                 {
+                    "AnimationPass": "Captive_Idle_v01",
+                    "CastShadow": true,
+                    "Enable": true,
+                    "Loop": true,
+                    "ModelPass": "Captive_Mesh_v01",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "ShadowOnlyMaterial": "CaptiveHead",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
@@ -71,6 +87,10 @@
                     "CollisionSkinWidth": 0.05000000074505806,
                     "DashMoveSpeed": 40.0,
                     "Enable": true,
+                    "LeanCollisionRadius": 1.5,
+                    "LeanDistance": 5.0,
+                    "LeanRollAngle": 0.0,
+                    "LeanSpeed": 3.0,
                     "PlayerCamera": "90cb6181-68389275-dcde4a59-1cbe22f0",
                     "SquatMoveSpeed": 15.0,
                     "Type": "PlayerMover",
@@ -81,6 +101,7 @@
                     "standingHeight": 12.0
                 },
                 {
+                    "AimAssistRadius": 1.5,
                     "DetectRange": 60.79999923706055,
                     "Enable": true,
                     "Type": "PlayerDetector"
@@ -98,6 +119,17 @@
                     "Type": "CapsuleCollider"
                 },
                 {
+                    "CrossFadeSeconds": 0.11999999731779099,
+                    "CrouchIdleAnimation": "Captive_CrouchIdle_v01",
+                    "CrouchTransitionAnimation": "Captive_Lower_v01",
+                    "CrouchWalkAnimation": "Captive_CrouchWalk_v01",
+                    "Enable": true,
+                    "IdleAnimation": "Captive_Idle_v01",
+                    "RunAnimation": "Captive_Run_v01",
+                    "Type": "PlayerAnimator",
+                    "WalkAnimation": "Captive_Walk_v01"
+                },
+                {
                     "Enable": true,
                     "MaxHealth": 3,
                     "Type": "PlayerHealth"
@@ -113,7 +145,8 @@
                 {
                     "Enable": true,
                     "IconKey": "prompt_ring",
-                    "ShowDistance": 15.0,
+                    "ShowAngle": 30.0,
+                    "ShowDistance": 90.0,
                     "Type": "ItemPickupMarker"
                 }
             ],
@@ -216,15 +249,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -36.28544616699219,
-                        "y": 176.2859649658203,
-                        "z": 114.37515258789063
+                        "x": -1.3279708623886108,
+                        "y": 72.66301727294922,
+                        "z": 174.47987365722656
                     },
                     "Rotation": {
-                        "w": 0.5088731646537781,
-                        "x": 0.2570505142211914,
-                        "y": 0.7333194017410278,
-                        "z": -0.3704265356063843
+                        "w": 0.5788217186927795,
+                        "x": 0.2121061086654663,
+                        "y": 0.7393108606338501,
+                        "z": -0.27091652154922485
                     },
                     "Scale": {
                         "x": 2.0,
@@ -571,26 +604,27 @@
                     },
                     "PlaybackSpeed": 1.0,
                     "Playing": true,
+                    "ShadowOnlyMaterial": "",
                     "Type": "SkeletalMeshRenderer"
                 },
                 {
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 62.439998626708984,
+                        "x": 78.39826965332031,
                         "y": -10.0,
-                        "z": 155.0
+                        "z": 153.23606872558594
                     },
                     "Rotation": {
-                        "w": 0.9987630248069763,
-                        "x": 0.0,
-                        "y": 0.04972407966852188,
-                        "z": 0.0
+                        "w": 0.9987629652023315,
+                        "x": -0.0,
+                        "y": 0.049724142998456955,
+                        "z": -0.0
                     },
                     "Scale": {
-                        "x": 0.154,
-                        "y": 0.154,
-                        "z": 0.154
+                        "x": 0.15399999916553497,
+                        "y": 0.15399999916553497,
+                        "z": 0.15399999916553497
                     },
                     "Type": "Transform"
                 },
@@ -614,12 +648,13 @@
                     "Type": "NavMeshAgent"
                 },
                 {
-                    "DashFootstepInterval": 0.65,
-                    "DashSpeed": 17.66159681173471,
+                    "DashFootstepSounds": "EnemyDash",
+                    "DashSpeed": 17.661596298217773,
                     "Enable": true,
+                    "FootstepVolumeVariation": 0.15000000596046448,
                     "Type": "EnemyMover",
-                    "WalkFootstepInterval": 0.6,
-                    "WalkSpeed": 14.000046253204346
+                    "WalkFootstepSounds": "EnemyWalk",
+                    "WalkSpeed": 14.000045776367188
                 },
                 {
                     "DrawVision": true,
@@ -635,9 +670,10 @@
                 },
                 {
                     "AttackDuration": 2.5,
+                    "AttackHeightRange": 15.0,
                     "AttackRange": 11.399999618530273,
                     "Enable": true,
-                    "HitTiming": 1.0666666666666667,
+                    "HitTiming": 1.0666667222976685,
                     "Type": "EnemyAttack"
                 },
                 {
@@ -651,12 +687,27 @@
                 },
                 {
                     "AttackAnimation": "Warden_Player_Overhead_v26",
+                    "AttackAnimationSpeed": 1.0,
+                    "AttackCrossFadeSeconds": 0.10000000149011612,
                     "CookAnimation": "Warden_Kitchen_Work_Loop_v26",
+                    "CookAnimationSpeed": 1.0,
+                    "CrossFadeSeconds": 0.25,
                     "Enable": true,
+                    "HeadBone": "head",
                     "IdleAnimation": "Warden_Idle_v26",
+                    "IdleAnimationSpeed": 1.0,
+                    "LookBlendSpeed": 4.0,
+                    "LookFollowSpeed": 6.0,
+                    "MaxLookPitch": 40.0,
+                    "MaxLookYaw": 70.0,
+                    "NeckBone": "neck",
+                    "NeckLookShare": 0.4000000059604645,
                     "RunAnimation": "Warden_LongStride_v26",
+                    "RunAnimationSpeed": 1.0,
+                    "SuspicionForFullLook": 0.5,
                     "Type": "EnemyAnimator",
-                    "WalkAnimation": "Warden_Walk_v26"
+                    "WalkAnimation": "Warden_Walk_v26",
+                    "WalkAnimationSpeed": 1.0
                 }
             ],
             "Layer": 1,
@@ -707,8 +758,8 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 9.6,
-                        "y": 9.6
+                        "x": 9.600000381469727,
+                        "y": 9.600000381469727
                     },
                     "Type": "RectTransform"
                 },
@@ -722,15 +773,6 @@
                     "Enable": true,
                     "ImagePass": "cursor",
                     "Type": "Image"
-                },
-                {
-                    "DetectorObjectUUID": "c616a1c5-ef96c094-79026e06-6422b563",
-                    "Enable": true,
-                    "InteractImageKey": "interactCurusor",
-                    "InteractSize": 24.0,
-                    "NormalImageKey": "cursor",
-                    "NormalSize": 9.6,
-                    "Type": "InteractionCursor"
                 }
             ],
             "Layer": 3,
@@ -912,6 +954,7 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Centered": false,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
                     "FontSize": 26.0,
@@ -1215,7 +1258,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "house_floorplan_v08_ROOF",
+                    "ModelPass": "house_floorplan_v13_Kitchen_ROOF",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1224,7 +1267,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "house_floorplan_v08_ROOF",
+                    "TexPass": "house_floorplan_v13_Kitchen_ROOF",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1268,7 +1311,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "house_floorplan_v10_BODY",
+                    "ModelPass": "house_floorplan_v14_Kitchen_BODY",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1277,7 +1320,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "house_floorplan_v10_BODY",
+                    "TexPass": "house_floorplan_v14_Kitchen_BODY",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1321,7 +1364,7 @@
                     "EdgeMaxError": 1.2999999523162842,
                     "EdgeMaxLength": 12.0,
                     "Enable": true,
-                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "NavMeshFilePath": "assets/NavMesh/Alpha_Kitchen_v13.navmesh",
                     "RegionMergeSize": 20.0,
                     "RegionMinSize": 8.0,
                     "Type": "NavMeshSurface",
@@ -1778,7 +1821,11 @@
                     },
                     "PlankLayoutHeight": 3.5999999046325684,
                     "PlankTiltDegrees": 5.0,
-                    "Planks": [],
+                    "Planks": [
+                        "3415a3dc-309643d7-4445d8a6-ac184266",
+                        "d8c31279-c244ef96-8300ee77-98eee7d3",
+                        "fa0674fb-1bb9c9f0-e951e0e4-1fbd94aa"
+                    ],
                     "PromptName": "打ち付けられた板",
                     "PryDuration": 6.0,
                     "RequiredItemId": "crowbar",
@@ -2078,15 +2125,15 @@
                     "Enable": true,
                     "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
-                        "x": 91.95651245117188,
+                        "x": 56.79746627807617,
                         "y": -10.300241470336914,
                         "z": 167.69459533691406
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 5.300000190734863,
@@ -2224,20 +2271,20 @@
                     "Enable": true,
                     "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
-                        "x": 64.74029541015625,
-                        "y": -10.538798332214355,
-                        "z": 165.8105926513672
+                        "x": 82.86083984375,
+                        "y": -10.538802146911621,
+                        "z": 180.85487365722656
                     },
                     "Rotation": {
-                        "w": 0.9987630248069763,
-                        "x": 0.0,
-                        "y": 0.04972407966852188,
-                        "z": 0.0
+                        "w": 0.9999151229858398,
+                        "x": -0.0,
+                        "y": -0.0130313066765666,
+                        "z": -0.0
                     },
                     "Scale": {
-                        "x": 5.2999958992004395,
+                        "x": 5.299994945526123,
                         "y": 5.300000190734863,
-                        "z": 5.2999958992004395
+                        "z": 5.299994945526123
                     },
                     "Type": "Transform"
                 },
@@ -3237,7 +3284,7 @@
             "Uuid": "6bd3ee7d-f78be419-6c0143d4-1f509378"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
                     "Enable": true,
@@ -3290,7 +3337,7 @@
                     "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
                         "x": 41.331886291503906,
-                        "y": 13.036999702453613,
+                        "y": 14.63700008392334,
                         "z": 180.3470001220703
                     },
                     "Rotation": {
@@ -3466,7 +3513,7 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
-                    "Gravity": 150.0,
+                    "Gravity": 100.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -3482,6 +3529,7 @@
                         "y": 0.009999999776482582,
                         "z": 0.009999999776482582
                     },
+                    "ImpactMarkerSize": 0.2199999988079071,
                     "ItemId": "bottle",
                     "ItemType": 3,
                     "MarkerOffset": {
@@ -3493,7 +3541,7 @@
                     "MaximumFlightTime": 10.0,
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
-                    "ThrowForce": 130.0,
+                    "ThrowForce": 100.0,
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
                         "x": 0.9200000166893005,
@@ -3501,6 +3549,9 @@
                         "z": 0.8799999952316284
                     },
                     "TrajectoryDuration": 3.0,
+                    "TrajectoryEndWidth": 0.003000000026077032,
+                    "TrajectoryOpacity": 0.8500000238418579,
+                    "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
                     "Type": "BottleItem",
                     "WorldScale": {
@@ -3588,7 +3639,7 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
-                    "Gravity": 150.0,
+                    "Gravity": 100.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -3604,6 +3655,7 @@
                         "y": 0.009999999776482582,
                         "z": 0.009999999776482582
                     },
+                    "ImpactMarkerSize": 0.2199999988079071,
                     "ItemId": "bottle",
                     "ItemType": 3,
                     "MarkerOffset": {
@@ -3615,7 +3667,7 @@
                     "MaximumFlightTime": 10.0,
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
-                    "ThrowForce": 130.0,
+                    "ThrowForce": 100.0,
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
                         "x": 0.9200000166893005,
@@ -3623,6 +3675,9 @@
                         "z": 0.8799999952316284
                     },
                     "TrajectoryDuration": 3.0,
+                    "TrajectoryEndWidth": 0.003000000026077032,
+                    "TrajectoryOpacity": 0.8500000238418579,
+                    "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
                     "Type": "BottleItem",
                     "WorldScale": {
@@ -4267,6 +4322,13 @@
                         "z": 0.0
                     },
                     "Enable": true,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
+                    "ShowMarker": true,
                     "Type": "LightSwitch"
                 }
             ],
@@ -4565,6 +4627,13 @@
                         "z": 0.0
                     },
                     "Enable": true,
+                    "MarkerOffset": {
+                        "x": 0.0,
+                        "y": 1.2000000476837158,
+                        "z": 0.0
+                    },
+                    "MarkerSize": 1.5,
+                    "ShowMarker": true,
                     "Type": "LightSwitch"
                 }
             ],
@@ -5041,8 +5110,8 @@
                     "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
-                        "x": 83.58753967285156,
-                        "y": 12.050000190734863,
+                        "x": 77.29882049560547,
+                        "y": 16.698000297546386,
                         "z": 122.2275390625
                     },
                     "Rotation": {
@@ -5052,8 +5121,8 @@
                         "z": -0.0
                     },
                     "Scale": {
-                        "x": 20.0,
-                        "y": 16.600000381469727,
+                        "x": 49.5,
+                        "y": 25.896000595092772,
                         "z": 1.0
                     },
                     "Type": "Transform"
@@ -5161,7 +5230,7 @@
             "Uuid": "7b3e91d4-2a6f4c18-9e05d7b3-c41f8a62"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Color": [
@@ -5172,30 +5241,30 @@
                     "DrawRange": true,
                     "Enable": true,
                     "InnerAngleDegrees": 30.0,
-                    "Intensity": 7.300000190734863,
+                    "Intensity": 26.700000762939453,
                     "LightType": 1,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 91.4000015258789,
+                    "Range": 99.5,
                     "Type": "LightComponent"
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
-                        "x": 79.71023559570313,
-                        "y": 23.080007553100586,
-                        "z": 173.64810180664063
+                        "x": 81.27461242675781,
+                        "y": 20.065021514892578,
+                        "z": 171.5794677734375
                     },
                     "Rotation": {
-                        "w": 0.006564637646079063,
-                        "x": 0.001150253345258534,
-                        "y": 0.9849721789360046,
-                        "z": -0.17258445918560028
+                        "w": 0.006611024495214224,
+                        "x": 0.0008436784846708179,
+                        "y": 0.9919334053993225,
+                        "z": -0.1265849471092224
                     },
                     "Scale": {
-                        "x": 1.0000159740447998,
+                        "x": 1.0000194311141968,
                         "y": 1.0,
-                        "z": 1.0000191926956177
+                        "z": 1.0000238418579102
                     },
                     "Type": "Transform"
                 }
@@ -5217,20 +5286,20 @@
                     ],
                     "DrawRange": false,
                     "Enable": true,
-                    "InnerAngleDegrees": 40.0,
-                    "Intensity": 12.0,
+                    "InnerAngleDegrees": 33.0,
+                    "Intensity": 62.400001525878906,
                     "LightType": 1,
-                    "OuterAngleDegrees": 60.0,
+                    "OuterAngleDegrees": 64.0,
                     "Range": 100.0,
                     "Type": "LightComponent"
                 },
                 {
                     "Enable": true,
-                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
-                        "x": 83.5999984741211,
-                        "y": 5.0,
-                        "z": 165.0
+                        "x": 80.00054931640625,
+                        "y": 18.325271606445313,
+                        "z": 181.68724060058594
                     },
                     "Rotation": {
                         "w": 0.0,
@@ -5259,8 +5328,8 @@
                     "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
-                        "x": 71.69999694824219,
-                        "y": 25.5,
+                        "x": 50.81717312371004,
+                        "y": 31.9,
                         "z": 120.0
                     },
                     "Rotation": {
@@ -5309,8 +5378,8 @@
                     "Enable": true,
                     "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
                     "Position": {
-                        "x": 95.5,
-                        "y": 25.5,
+                        "x": 103.80538440964946,
+                        "y": 31.9,
                         "z": 120.0
                     },
                     "Rotation": {
@@ -5466,6 +5535,4912 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "ae50e95b-dd151d14-3d357060-2aeccc2c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DoorBarricadePlank_003",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DoorBarricadePlank_003",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "dda8a1e4-5ec3ee84-accdcd27-48c3f655",
+                    "Position": {
+                        "x": 1.9299999475479126,
+                        "y": 4.799999713897705,
+                        "z": 0.10599999874830246
+                    },
+                    "Rotation": {
+                        "w": -1.1909584429758979e-07,
+                        "x": 0.04361938685178757,
+                        "y": 0.9990482330322266,
+                        "z": -5.1998365613314945e-09
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.003725767135620117,
+                        "y": 0.0,
+                        "z": -0.0037257689982652664
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.672129154205322,
+                        "y": 0.5722799301147461,
+                        "z": 0.11177350580692291
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WoodPlankPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3415a3dc-309643d7-4445d8a6-ac184266"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DoorBarricadePlank_003",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DoorBarricadePlank_003",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "dda8a1e4-5ec3ee84-accdcd27-48c3f655",
+                    "Position": {
+                        "x": 1.9299999475479126,
+                        "y": 3.5999999046325684,
+                        "z": 0.10599999874830246
+                    },
+                    "Rotation": {
+                        "w": -1.1909584429758979e-07,
+                        "x": -0.04361938685178757,
+                        "y": 0.9990482330322266,
+                        "z": 5.1998365613314945e-09
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.003725767135620117,
+                        "y": 0.0,
+                        "z": -0.0037257689982652664
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.672129154205322,
+                        "y": 0.5722799301147461,
+                        "z": 0.11177350580692291
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WoodPlankPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d8c31279-c244ef96-8300ee77-98eee7d3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DoorBarricadePlank_003",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DoorBarricadePlank_003",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "dda8a1e4-5ec3ee84-accdcd27-48c3f655",
+                    "Position": {
+                        "x": 1.9299999475479126,
+                        "y": 2.4000000953674316,
+                        "z": 0.10599999874830246
+                    },
+                    "Rotation": {
+                        "w": -1.1909584429758979e-07,
+                        "x": 0.04361938685178757,
+                        "y": 0.9990482330322266,
+                        "z": -5.1998365613314945e-09
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.003725767135620117,
+                        "y": 0.0,
+                        "z": -0.0037257689982652664
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.672129154205322,
+                        "y": 0.5722799301147461,
+                        "z": 0.11177350580692291
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WoodPlankPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "fa0674fb-1bb9c9f0-e951e0e4-1fbd94aa"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentRoot",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellShell_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellShell_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentShell",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2ae85b92-040e-55f2-9ca1-77c370134596"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellSouth_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellSouth_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentOpenings",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ed4542fe-e388-501d-b787-ca6ab749b138"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellRoof_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellRoof_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentCeiling",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7075549e-4c1b-599a-b44a-d595d201aa6c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundSecurityDoor_v06",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundSecurityDoor_v06",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentSecurityDoor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1eda8cb7-6af7-568f-85eb-6e675012180c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellPortal_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellPortal_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDoorFrame",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7159eac7-e44f-59fd-8641-9a9af0c08151"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellLamp_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellLamp_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentBulkhead",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9662395c-09ff-5f73-9a48-64472e6827c4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDuctDeck_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDuctDeck_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDuct",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "851c9a45-34ca-59b2-b505-36b464f8dbf7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDuctCover_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDuctCover_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDuctCanopy",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a71f0a9d-d31d-5ac1-b99c-6994ac07a697"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_GroundWing_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "COL_GroundWing_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": false,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentCollision",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3d40afd6-70cc-5ae1-b777-160e35d9cc8e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.6899999976158142,
+                        0.41999998688697815
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 38.0,
+                    "Intensity": 2.6500000953674316,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 68.0,
+                    "Range": 55.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 36.95000076293945,
+                        "y": 5.139999866485596,
+                        "z": 21.71500015258789
+                    },
+                    "Rotation": {
+                        "w": 0.6608456969261169,
+                        "x": 0.6683147549629211,
+                        "y": 0.34152355790138245,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentBulkheadLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "bb15d4a0-93d2-5daf-be27-5f5d6d92d175"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellWest_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellWest_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentWestWall",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3b2f0490-53ce-51ff-8bb0-e63a8aacdda3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDoorHinges_v06",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDoorHinges_v06",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDoorHinges",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8cbfa04b-ba67-5f20-8950-6ace22f04c26"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDoorDrawbolts_v06",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDoorDrawbolts_v06",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDoorDrawbolts",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "cee6f764-c1ce-5c9a-9fe9-8925942363cf"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDoorKeepers_v06",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDoorKeepers_v06",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDoorKeepers",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "717bab86-85b5-5a21-8fdf-ccea3a8e2e9a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundCellCollar_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundCellCollar_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentCellCollar",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "01cee17c-a99c-5652-81a1-8120a3b1511d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServiceShell_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServiceShell_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceShell",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0080b8be-b4b3-56b8-9bec-b12a3ca0e4a2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServiceEast_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServiceEast_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceEastWall",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a9239ca9-03df-5636-b728-4b2f60ae5546"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServiceWest_v05",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServiceWest_v05",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceWestWall",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f96e146b-d9a6-589c-a705-63aad1e4daed"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServicePortal_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServicePortal_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceDoorFrame",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ecdd7edf-879e-5f8c-b87b-b439c6f909ec"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServiceCollar_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServiceCollar_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceCollar",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "382b6b78-8d63-552d-bb24-4d3a93b0493f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundServiceRoof_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundServiceRoof_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentServiceRoof",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6fce9436-0e62-56f7-8e2a-dfbf9f71de7d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDuctLining_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDuctLining_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDuctLining",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d84ecab5-3bd1-56b2-9123-9d890e8de93f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDuctCasing_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDuctCasing_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDuctCasing",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "251cc3a7-f026-520c-8066-597924d56b6e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_GroundDuctSoffit_v04",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_GroundDuctSoffit_v04",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDuctSoffit",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f1373cd8-6a41-582c-ba32-ffff74815e55"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "b98a2062-62a2-41fc-ba7a-9aa607887271",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "MountainForest",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ffadce50-b44b-5afa-8e73-414187aeabd7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestFloor_v01",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestFloor_v01",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -2.47,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestFloor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e9c5c76c-f6b4-5a1c-b184-5490236e6a18"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 70.0606,
+                        "y": -2.47,
+                        "z": 10.9361
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9991957953695305,
+                        "z": 0.0,
+                        "w": 0.040096914043992786
+                    },
+                    "Scale": {
+                        "x": 1.0468,
+                        "y": 1.0468,
+                        "z": 1.0468
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce01",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c30a1c47-15e2-5fec-a1cd-b9ceb0f8dbab"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 69.7248,
+                        "y": -2.47,
+                        "z": 18.9483
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.07973789332371581,
+                        "z": 0.0,
+                        "w": 0.9968158648257439
+                    },
+                    "Scale": {
+                        "x": 1.1511,
+                        "y": 1.1511,
+                        "z": 1.1511
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock02",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "efd26bf3-eb7e-513e-a837-87cfdcdc39d3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 72.4003,
+                        "y": -2.47,
+                        "z": 25.4979
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.19576643393109738,
+                        "z": 0.0,
+                        "w": -0.980650551086319
+                    },
+                    "Scale": {
+                        "x": 1.1919,
+                        "y": 1.1919,
+                        "z": 1.1919
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce03",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5498c0e8-f7b7-55ab-a05c-828f37648afb"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 67.4205,
+                        "y": -2.47,
+                        "z": 32.5798
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.5929481756274408,
+                        "z": 0.0,
+                        "w": -0.8052406230562946
+                    },
+                    "Scale": {
+                        "x": 0.9807,
+                        "y": 0.9807,
+                        "z": 0.9807
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce04",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d9570de4-d629-503f-bfe6-ac16baec3904"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 67.3475,
+                        "y": -2.47,
+                        "z": 33.5956
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7519951413054404,
+                        "z": 0.0,
+                        "w": 0.659168648718225
+                    },
+                    "Scale": {
+                        "x": 1.1635,
+                        "y": 1.1635,
+                        "z": 1.1635
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock05",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a75d5d4d-14e6-5e1b-837a-e5754b4f676b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 55.0389,
+                        "y": -2.47,
+                        "z": 39.4106
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9371967892938353,
+                        "z": 0.0,
+                        "w": -0.34880105810809464
+                    },
+                    "Scale": {
+                        "x": 0.8218,
+                        "y": 0.8218,
+                        "z": 0.8218
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock06",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "83616003-952e-5925-907e-ac27267d4126"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 52.8041,
+                        "y": -2.47,
+                        "z": 38.2514
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.4330377745291295,
+                        "z": 0.0,
+                        "w": 0.9013757739316377
+                    },
+                    "Scale": {
+                        "x": 0.8012,
+                        "y": 0.8012,
+                        "z": 0.8012
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag07",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9aceb46c-f09e-5126-90fe-4e33793a65f6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 40.7066,
+                        "y": -2.47,
+                        "z": 48.4031
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.43143242772127677,
+                        "z": 0.0,
+                        "w": -0.9021452545519071
+                    },
+                    "Scale": {
+                        "x": 0.8606,
+                        "y": 0.8606,
+                        "z": 0.8606
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce08",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ac675dde-ce75-5909-8b7d-1a900ef0b244"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 31.4604,
+                        "y": -2.47,
+                        "z": 56.463
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7726283205714216,
+                        "z": 0.0,
+                        "w": -0.6348586285551963
+                    },
+                    "Scale": {
+                        "x": 0.7618,
+                        "y": 0.7618,
+                        "z": 0.7618
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock09",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "54063197-a87b-53be-9456-c197936e32ac"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 23.7298,
+                        "y": -2.47,
+                        "z": 56.7792
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.23645660136646737,
+                        "z": 0.0,
+                        "w": -0.9716420512051851
+                    },
+                    "Scale": {
+                        "x": 0.8037,
+                        "y": 0.8037,
+                        "z": 0.8037
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce10",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b6baab45-16f0-586d-8c4d-46cd965848fb"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 12.4761,
+                        "y": -2.47,
+                        "z": 58.9371
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9581228928381096,
+                        "z": 0.0,
+                        "w": 0.28635733309893147
+                    },
+                    "Scale": {
+                        "x": 0.8698,
+                        "y": 0.8698,
+                        "z": 0.8698
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock11",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e6b23e1c-eaf4-5927-85fb-bbe130ef626a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 5.7682,
+                        "y": -2.47,
+                        "z": 55.2923
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9939446651046275,
+                        "z": 0.0,
+                        "w": -0.10988176695908074
+                    },
+                    "Scale": {
+                        "x": 1.2146,
+                        "y": 1.2146,
+                        "z": 1.2146
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag12",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "68504c0d-f468-5528-bf6c-23a26b0323ba"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -1.0315,
+                        "y": -2.47,
+                        "z": 51.8206
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7653371982860703,
+                        "z": 0.0,
+                        "w": -0.6436295308013985
+                    },
+                    "Scale": {
+                        "x": 0.7891,
+                        "y": 0.7891,
+                        "z": 0.7891
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock13",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9348522c-e55b-59c4-a3c5-fcf8a46081ef"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -10.3473,
+                        "y": -2.47,
+                        "z": 52.3289
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.960010773526623,
+                        "z": 0.0,
+                        "w": -0.2799630595503897
+                    },
+                    "Scale": {
+                        "x": 1.0972,
+                        "y": 1.0972,
+                        "z": 1.0972
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock14",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6ff4a91d-4f05-547d-962a-e03ceec08b86"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -21.7621,
+                        "y": -2.47,
+                        "z": 43.6255
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.6017941147170514,
+                        "z": 0.0,
+                        "w": 0.7986512652540659
+                    },
+                    "Scale": {
+                        "x": 1.2674,
+                        "y": 1.2674,
+                        "z": 1.2674
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock15",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "be577310-fe50-5922-bb8b-d1d68d183b77"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -25.5363,
+                        "y": -2.47,
+                        "z": 41.4482
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.41075863534662715,
+                        "z": 0.0,
+                        "w": 0.9117441217184659
+                    },
+                    "Scale": {
+                        "x": 1.264,
+                        "y": 1.264,
+                        "z": 1.264
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag16",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "122a2800-b188-526a-ba38-4f5f245b4521"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -38.846,
+                        "y": -2.47,
+                        "z": 32.3487
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7554648050879982,
+                        "z": 0.0,
+                        "w": 0.6551892308893308
+                    },
+                    "Scale": {
+                        "x": 1.0357,
+                        "y": 1.0357,
+                        "z": 1.0357
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock17",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f881bf01-7d7f-5d9c-8203-f7960288ecac"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -41.729,
+                        "y": -2.47,
+                        "z": 29.462
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.511270586694597,
+                        "z": 0.0,
+                        "w": 0.8594197968286293
+                    },
+                    "Scale": {
+                        "x": 0.9842,
+                        "y": 0.9842,
+                        "z": 0.9842
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce18",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8d20d916-3038-5663-8f14-3a704d1ff5d1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -43.6946,
+                        "y": -2.47,
+                        "z": 26.2968
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.21706151464020426,
+                        "z": 0.0,
+                        "w": 0.976157927213676
+                    },
+                    "Scale": {
+                        "x": 0.9283,
+                        "y": 0.9283,
+                        "z": 0.9283
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock19",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "81cecddb-2e04-5c22-b5eb-8a0f46718b5c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -44.756,
+                        "y": -2.47,
+                        "z": 19.4956
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9225145140763596,
+                        "z": 0.0,
+                        "w": -0.3859623962492435
+                    },
+                    "Scale": {
+                        "x": 1.0102,
+                        "y": 1.0102,
+                        "z": 1.0102
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce20",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "10289838-fc6b-5c2a-a109-2ff8d11cfaa8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -43.1547,
+                        "y": -2.47,
+                        "z": 12.8411
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.0026005376543116496,
+                        "z": 0.0,
+                        "w": 0.9999966185962373
+                    },
+                    "Scale": {
+                        "x": 0.9529,
+                        "y": 0.9529,
+                        "z": 0.9529
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce21",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8269fd22-efa8-5f33-8f73-ddd65f014431"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -40.2599,
+                        "y": -2.47,
+                        "z": 6.3293
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9987007468214448,
+                        "z": 0.0,
+                        "w": 0.05095898643309574
+                    },
+                    "Scale": {
+                        "x": 1.1674,
+                        "y": 1.1674,
+                        "z": 1.1674
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock22",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b8706bba-2f19-5057-81bd-98b5e1b81356"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -31.8363,
+                        "y": -2.47,
+                        "z": -1.1152
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9985559554052429,
+                        "z": 0.0,
+                        "w": 0.05372154060265418
+                    },
+                    "Scale": {
+                        "x": 1.1393,
+                        "y": 1.1393,
+                        "z": 1.1393
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce23",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1cb39964-7234-5baf-9119-6656ec9e264d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -34.0756,
+                        "y": -2.47,
+                        "z": -5.7269
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.5583678690796089,
+                        "z": 0.0,
+                        "w": 0.8295934683804452
+                    },
+                    "Scale": {
+                        "x": 1.1218,
+                        "y": 1.1218,
+                        "z": 1.1218
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag24",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ddfd79fe-f5e5-5a69-b945-bd21c96bc710"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -27.3145,
+                        "y": -2.47,
+                        "z": -11.2614
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7180959321555749,
+                        "z": 0.0,
+                        "w": -0.6959441301006971
+                    },
+                    "Scale": {
+                        "x": 0.9428,
+                        "y": 0.9428,
+                        "z": 0.9428
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce25",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "698cb7a3-46bd-5512-86c7-ee42a868bd1b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -24.3839,
+                        "y": -2.47,
+                        "z": -16.2804
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.6492622267158588,
+                        "z": 0.0,
+                        "w": 0.7605646329931237
+                    },
+                    "Scale": {
+                        "x": 1.0169,
+                        "y": 1.0169,
+                        "z": 1.0169
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce26",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "18e29a39-b3be-5928-950e-b2353f241825"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -19.0997,
+                        "y": -2.47,
+                        "z": -17.5235
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.4237252099043345,
+                        "z": 0.0,
+                        "w": -0.9057907851659387
+                    },
+                    "Scale": {
+                        "x": 0.9982,
+                        "y": 0.9982,
+                        "z": 0.9982
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock27",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b27032f3-53f0-5157-a327-ee28aea3a51e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 13.3121,
+                        "y": -2.47,
+                        "z": -35.9565
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.45884340977397414,
+                        "z": 0.0,
+                        "w": 0.8885171496977382
+                    },
+                    "Scale": {
+                        "x": 0.8458,
+                        "y": 0.8458,
+                        "z": 0.8458
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce28",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ec7279f7-9049-51c1-8362-5e3fc4a4cb08"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 23.0642,
+                        "y": -2.47,
+                        "z": -37.7712
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.5204806787211896,
+                        "z": 0.0,
+                        "w": 0.8538734467577322
+                    },
+                    "Scale": {
+                        "x": 0.7907,
+                        "y": 0.7907,
+                        "z": 0.7907
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce29",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c65de639-39e1-5ae3-92f3-368847c76790"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 31.7883,
+                        "y": -2.47,
+                        "z": -29.6464
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9780185925931912,
+                        "z": 0.0,
+                        "w": 0.20851770318616458
+                    },
+                    "Scale": {
+                        "x": 0.8884,
+                        "y": 0.8884,
+                        "z": 0.8884
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock30",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "667dd682-77a6-5047-9591-9dfd5c1b456c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 39.6777,
+                        "y": -2.47,
+                        "z": -26.0245
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9890055419081949,
+                        "z": 0.0,
+                        "w": -0.1478784571020325
+                    },
+                    "Scale": {
+                        "x": 1.2503,
+                        "y": 1.2503,
+                        "z": 1.2503
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock31",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "599d3ea4-82bf-5ef2-8d5e-15f47f70a9d0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 45.3953,
+                        "y": -2.47,
+                        "z": -17.4945
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.11892386757644154,
+                        "z": 0.0,
+                        "w": -0.9929033758229755
+                    },
+                    "Scale": {
+                        "x": 0.8193,
+                        "y": 0.8193,
+                        "z": 0.8193
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag32",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d5f024cf-041f-5289-b7e7-6bbb0d3c34a7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 46.1957,
+                        "y": -2.47,
+                        "z": -13.9628
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9930314824871325,
+                        "z": 0.0,
+                        "w": 0.11784937330935598
+                    },
+                    "Scale": {
+                        "x": 1.0568,
+                        "y": 1.0568,
+                        "z": 1.0568
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce33",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "924d3425-1b1a-55a8-8be3-ae8ad1140722"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 53.4958,
+                        "y": -2.47,
+                        "z": -14.5668
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.16987411637483602,
+                        "z": 0.0,
+                        "w": 0.9854657703775757
+                    },
+                    "Scale": {
+                        "x": 1.1849,
+                        "y": 1.1849,
+                        "z": 1.1849
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce34",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "35361f55-869f-5f3d-9728-5ea1ccdc2a4a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 67.7497,
+                        "y": -2.47,
+                        "z": 3.4657
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.8094527702560007,
+                        "z": 0.0,
+                        "w": -0.5871849902074184
+                    },
+                    "Scale": {
+                        "x": 1.0519,
+                        "y": 1.0519,
+                        "z": 1.0519
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag35",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "70e07f70-c67e-5d12-abba-5eca4aeeaa4f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -25,
+                        "y": -2.47,
+                        "z": -6
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.8191520442889918,
+                        "z": 0.0,
+                        "w": 0.573576436351046
+                    },
+                    "Scale": {
+                        "x": 0.93,
+                        "y": 0.93,
+                        "z": 0.93
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag36",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d34ee5be-18f4-5b46-97c5-6e213997dec7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -26.8,
+                        "y": -2.47,
+                        "z": 3
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.29237170472273677,
+                        "z": 0.0,
+                        "w": 0.9563047559630354
+                    },
+                    "Scale": {
+                        "x": 1.04,
+                        "y": 1.04,
+                        "z": 1.04
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock37",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "14d2ff75-3174-549a-9e08-c8d31fb3cdc6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 4,
+                        "y": -2.47,
+                        "z": -25
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.6293203910498374,
+                        "z": 0.0,
+                        "w": 0.7771459614569709
+                    },
+                    "Scale": {
+                        "x": 0.82,
+                        "y": 0.82,
+                        "z": 0.82
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSpruce38",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6cff08dc-a58c-5dac-963b-f73f9362c038"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 28,
+                        "y": -2.47,
+                        "z": 48
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9981347984218669,
+                        "z": 0.0,
+                        "w": 0.06104853953485691
+                    },
+                    "Scale": {
+                        "x": 1.07,
+                        "y": 1.07,
+                        "z": 1.07
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestHemlock39",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3c3fedb5-bdb7-5886-9d19-9dcf4eb15c2f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestSnag_v02",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSnag_v02",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 64,
+                        "y": -2.47,
+                        "z": 10
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9862856015372313,
+                        "z": 0.0,
+                        "w": 0.16504760586067782
+                    },
+                    "Scale": {
+                        "x": 0.82,
+                        "y": 0.82,
+                        "z": 0.82
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestSnag40",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "96e75a73-fdb5-524a-b704-245956434f50"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 92.3603,
+                        "y": -2.47,
+                        "z": 9.7106
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7510855583816002,
+                        "z": 0.0,
+                        "w": 0.6602048803141339
+                    },
+                    "Scale": {
+                        "x": 1.0155,
+                        "y": 1.0155,
+                        "z": 1.0155
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine41",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "dd469c51-27a6-5ba9-82c9-f9a3cd22d589"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 96.9257,
+                        "y": -2.47,
+                        "z": 25.9062
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7532305682793408,
+                        "z": 0.0,
+                        "w": 0.6577565742807755
+                    },
+                    "Scale": {
+                        "x": 1.0613,
+                        "y": 1.0613,
+                        "z": 1.0613
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine42",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "aa9e4721-886e-55a2-bc16-3226e8820ff5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 91.4347,
+                        "y": -2.47,
+                        "z": 35.6243
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7831728108260403,
+                        "z": 0.0,
+                        "w": 0.6218041077243213
+                    },
+                    "Scale": {
+                        "x": 1.3396,
+                        "y": 1.3396,
+                        "z": 1.3396
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine43",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "68be2f50-5171-54ba-9c8a-e886afd7ce63"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 89.5832,
+                        "y": -2.47,
+                        "z": 45.0091
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.8873772394796009,
+                        "z": 0.0,
+                        "w": 0.4610440704027794
+                    },
+                    "Scale": {
+                        "x": 1.001,
+                        "y": 1.001,
+                        "z": 1.001
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine44",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2d3e6dff-be03-5c3a-a6b6-6c55edcd0058"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 69.5385,
+                        "y": -2.47,
+                        "z": 60.162
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.8746027835583131,
+                        "z": 0.0,
+                        "w": 0.4848401499381527
+                    },
+                    "Scale": {
+                        "x": 1.2453,
+                        "y": 1.2453,
+                        "z": 1.2453
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine45",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9106d04b-38df-56dc-b945-dcbf33dc722a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 62.8402,
+                        "y": -2.47,
+                        "z": 68.7752
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9735310558261365,
+                        "z": 0.0,
+                        "w": 0.22855477098946717
+                    },
+                    "Scale": {
+                        "x": 1.1175,
+                        "y": 1.1175,
+                        "z": 1.1175
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine46",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "48595ade-aa6b-5b33-8baa-953a4b06fcf9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 52.94,
+                        "y": -2.47,
+                        "z": 75.2403
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9864664845991115,
+                        "z": 0.0,
+                        "w": 0.16396302864570128
+                    },
+                    "Scale": {
+                        "x": 1.3427,
+                        "y": 1.3427,
+                        "z": 1.3427
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine47",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3fcca23e-450c-5989-bf8a-bfdfcadd9bc8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 34.5661,
+                        "y": -2.47,
+                        "z": 78.7003
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.968435415050143,
+                        "z": 0.0,
+                        "w": 0.24926461216277238
+                    },
+                    "Scale": {
+                        "x": 0.925,
+                        "y": 0.925,
+                        "z": 0.925
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine48",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "347f125d-5275-5a47-a0d2-1671974a763b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 21.2376,
+                        "y": -2.47,
+                        "z": 82.3632
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9995961026273579,
+                        "z": 0.0,
+                        "w": -0.028418860149497287
+                    },
+                    "Scale": {
+                        "x": 1.0135,
+                        "y": 1.0135,
+                        "z": 1.0135
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine49",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d0f4cfc8-df03-5a41-bb7c-0b10adf4700a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 4.0532,
+                        "y": -2.47,
+                        "z": 86.6064
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9997682678595458,
+                        "z": 0.0,
+                        "w": -0.02152697333866592
+                    },
+                    "Scale": {
+                        "x": 0.933,
+                        "y": 0.933,
+                        "z": 0.933
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine50",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3893e6d9-f63b-5b11-bf74-5a9ed2b5d16b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -8.3447,
+                        "y": -2.47,
+                        "z": 74.0976
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9909902138566778,
+                        "z": 0.0,
+                        "w": -0.13393429747564964
+                    },
+                    "Scale": {
+                        "x": 0.9825,
+                        "y": 0.9825,
+                        "z": 0.9825
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine51",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d4a4cb29-344d-5054-aaea-5171ebf4cc03"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -23.606,
+                        "y": -2.47,
+                        "z": 71.0078
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9421861874943005,
+                        "z": 0.0,
+                        "w": -0.3350898209360511
+                    },
+                    "Scale": {
+                        "x": 1.127,
+                        "y": 1.127,
+                        "z": 1.127
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine52",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8de1f9aa-b9a6-5fc3-b3ac-083e4ee2f2a5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -33.359,
+                        "y": -2.47,
+                        "z": 71.1599
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.9485477077181201,
+                        "z": 0.0,
+                        "w": -0.31663424669908913
+                    },
+                    "Scale": {
+                        "x": 1.3076,
+                        "y": 1.3076,
+                        "z": 1.3076
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine53",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e69f810a-d1c2-5a11-8a53-4bd3139b3fda"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -47.7118,
+                        "y": -2.47,
+                        "z": 57.0901
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.943786529273857,
+                        "z": 0.0,
+                        "w": -0.3305555734838049
+                    },
+                    "Scale": {
+                        "x": 1.0478,
+                        "y": 1.0478,
+                        "z": 1.0478
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine54",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d4c5cbc5-5856-5835-8df8-32e4d1a6c770"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -60.1626,
+                        "y": -2.47,
+                        "z": 49.6574
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.8948175166201331,
+                        "z": 0.0,
+                        "w": -0.4464320910841624
+                    },
+                    "Scale": {
+                        "x": 1.168,
+                        "y": 1.168,
+                        "z": 1.168
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine55",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "13dc955f-3127-51a9-821f-9cbf6c7f05d6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -56.1397,
+                        "y": -2.47,
+                        "z": 35.6982
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.812551762030089,
+                        "z": 0.0,
+                        "w": -0.582889040917564
+                    },
+                    "Scale": {
+                        "x": 0.9605,
+                        "y": 0.9605,
+                        "z": 0.9605
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine56",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2814c179-c6f1-5a3b-b094-7dc3e43593cd"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -71.4443,
+                        "y": -2.47,
+                        "z": 23.467
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.7692211474243899,
+                        "z": 0.0,
+                        "w": -0.6389826494945736
+                    },
+                    "Scale": {
+                        "x": 1.3332,
+                        "y": 1.3332,
+                        "z": 1.3332
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine57",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3b82815e-2aeb-58cc-a34e-e0cda05d1ef2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -60.9143,
+                        "y": -2.47,
+                        "z": 11.8875
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.6442371010470404,
+                        "z": 0.0,
+                        "w": -0.764825834837256
+                    },
+                    "Scale": {
+                        "x": 1.1047,
+                        "y": 1.1047,
+                        "z": 1.1047
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine58",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8b446db0-f039-5d54-b855-80149e94b647"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -63.8297,
+                        "y": -2.47,
+                        "z": -3.3496
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.6267670217819941,
+                        "z": 0.0,
+                        "w": -0.7792067122442731
+                    },
+                    "Scale": {
+                        "x": 0.9176,
+                        "y": 0.9176,
+                        "z": 0.9176
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine59",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3c03f9bc-dc93-5ec2-81bb-d92f61aeeb96"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -57.6228,
+                        "y": -2.47,
+                        "z": -11.6486
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.655505621758008,
+                        "z": 0.0,
+                        "w": -0.7551902937959726
+                    },
+                    "Scale": {
+                        "x": 1.2244,
+                        "y": 1.2244,
+                        "z": 1.2244
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine60",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "21622d73-3fca-553a-85bd-aaf6b1726051"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -56.6467,
+                        "y": -2.47,
+                        "z": -25.3682
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.5365854979905391,
+                        "z": 0.0,
+                        "w": -0.8438459594891979
+                    },
+                    "Scale": {
+                        "x": 1.1597,
+                        "y": 1.1597,
+                        "z": 1.1597
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine61",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "874561d0-5d7c-522a-8308-dad8dbcd4c0d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -42.2685,
+                        "y": -2.47,
+                        "z": -35.0018
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.3421021456741953,
+                        "z": 0.0,
+                        "w": -0.9396627703198163
+                    },
+                    "Scale": {
+                        "x": 1.0358,
+                        "y": 1.0358,
+                        "z": 1.0358
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine62",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "42f9def6-b4cd-56b8-9fb3-8bf4546b5305"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -35.0093,
+                        "y": -2.47,
+                        "z": -41.0472
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.3022367972790309,
+                        "z": 0.0,
+                        "w": -0.9532328773025582
+                    },
+                    "Scale": {
+                        "x": 1.2019,
+                        "y": 1.2019,
+                        "z": 1.2019
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine63",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "e9718289-365c-5fd5-ab1f-125b28a088cd"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -21.346,
+                        "y": -2.47,
+                        "z": -52.1018
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.11015065084331423,
+                        "z": 0.0,
+                        "w": -0.9939149028557698
+                    },
+                    "Scale": {
+                        "x": 0.9313,
+                        "y": 0.9313,
+                        "z": 0.9313
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine64",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "72585357-5722-5233-9b5d-3048adafa1af"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": -10.7394,
+                        "y": -2.47,
+                        "z": -50.1633
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.11113070757438326,
+                        "z": 0.0,
+                        "w": -0.9938057988530842
+                    },
+                    "Scale": {
+                        "x": 1.13,
+                        "y": 1.13,
+                        "z": 1.13
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine65",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "cd655bb3-ca31-59ac-bb54-0392b2931d8f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 6.9458,
+                        "y": -2.47,
+                        "z": -55.5812
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.08043378259063862,
+                        "z": 0.0,
+                        "w": -0.9967599543612102
+                    },
+                    "Scale": {
+                        "x": 1.1211,
+                        "y": 1.1211,
+                        "z": 1.1211
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine66",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a0c60a62-6718-554b-8f8e-50283c2c7525"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 21.3847,
+                        "y": -2.47,
+                        "z": -52.8141
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": -0.08407785445096874,
+                        "z": 0.0,
+                        "w": -0.9964591885225013
+                    },
+                    "Scale": {
+                        "x": 1.0354,
+                        "y": 1.0354,
+                        "z": 1.0354
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine67",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "dcd99c78-2601-5149-9a55-a5014ca740b7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 35.1988,
+                        "y": -2.47,
+                        "z": -55.842
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.17585641480332045,
+                        "z": 0.0,
+                        "w": -0.9844158274695315
+                    },
+                    "Scale": {
+                        "x": 1.1099,
+                        "y": 1.1099,
+                        "z": 1.1099
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine68",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f37a6fd9-0b9a-5548-9806-2765a7ab0ee1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 51.5077,
+                        "y": -2.47,
+                        "z": -53.9204
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.29281397610131027,
+                        "z": 0.0,
+                        "w": -0.9561694281871499
+                    },
+                    "Scale": {
+                        "x": 1.185,
+                        "y": 1.185,
+                        "z": 1.185
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine69",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "db9ae49c-f9b0-5c93-b7bd-edbe733f70d4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 63.1981,
+                        "y": -2.47,
+                        "z": -43.8105
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.40499797110675506,
+                        "z": 0.0,
+                        "w": -0.9143175834464806
+                    },
+                    "Scale": {
+                        "x": 1.3165,
+                        "y": 1.3165,
+                        "z": 1.3165
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine70",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d9e3b76d-3dc6-5368-8d4d-d7b1ebaad7ce"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 71.3046,
+                        "y": -2.47,
+                        "z": -33.0429
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.2827767506306845,
+                        "z": 0.0,
+                        "w": -0.9591857532838733
+                    },
+                    "Scale": {
+                        "x": 1.0088,
+                        "y": 1.0088,
+                        "z": 1.0088
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine71",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9366b2e4-40c2-58ff-91a7-ceaacb6663a5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 87.0795,
+                        "y": -2.47,
+                        "z": -25.4001
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.5785269114287918,
+                        "z": 0.0,
+                        "w": -0.815663296190691
+                    },
+                    "Scale": {
+                        "x": 1.1067,
+                        "y": 1.1067,
+                        "z": 1.1067
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine72",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c75e7041-cb19-5c89-8627-2da6984400b5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 86.6035,
+                        "y": -2.47,
+                        "z": -11.6176
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.6374979507733395,
+                        "z": 0.0,
+                        "w": -0.7704520509154303
+                    },
+                    "Scale": {
+                        "x": 1.28,
+                        "y": 1.28,
+                        "z": 1.28
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine73",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2c52d750-b0de-5076-bcbb-c21c84502b92"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "ffadce50-b44b-5afa-8e73-414187aeabd7",
+                    "Position": {
+                        "x": 95.2435,
+                        "y": -2.47,
+                        "z": 2.2368
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.6887595937887601,
+                        "z": 0.0,
+                        "w": -0.7249898081793579
+                    },
+                    "Scale": {
+                        "x": 1.3244,
+                        "y": 1.3244,
+                        "z": 1.3244
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ForestTreeLine74",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1e11c480-8c83-5b7b-8881-9fb592da568a"
         }
     ]
 }

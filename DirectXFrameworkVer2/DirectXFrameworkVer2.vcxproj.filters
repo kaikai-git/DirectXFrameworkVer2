@@ -373,6 +373,15 @@
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\Utility.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
@@ -395,6 +404,9 @@
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp">
@@ -473,6 +485,9 @@
       <Filter>System\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp">
@@ -587,9 +602,6 @@
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp">
-      <Filter>Component\UI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\UI\InteractionCursor.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\UI\ItemPickupPrompt.cpp">
@@ -900,6 +912,21 @@
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\AnimationEventEditor.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
@@ -934,6 +961,9 @@
       <Filter>ThirdParty\ImGuizmo</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerMover.h">
+      <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Player\PlayerAnimator.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Asset\AssetRegistry.h">
@@ -1030,6 +1060,9 @@
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\DebugDrawSettings.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
@@ -1168,6 +1201,9 @@
     <ClInclude Include="Source\Interact\IInteracted.h">
       <Filter>Interact</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Interact\IInteractionMarker.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\UI\Image.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
@@ -1175,9 +1211,6 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h">
-      <Filter>Component\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\UI\InteractionCursor.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\ItemPickupPrompt.h">
