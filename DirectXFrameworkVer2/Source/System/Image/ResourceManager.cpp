@@ -1,4 +1,5 @@
 ﻿#include "ResourceManager.h"
+#include "AnimationEvent.h"
 #include <cassert>
 #include <utility>
 
@@ -6,7 +7,7 @@
 std::map<std::string, std::shared_ptr<Texture>> ResourceManager::sTextureCache;
 std::map<std::string, std::shared_ptr<StaticMesh>> ResourceManager::sStaticMeshCache;
 std::map<std::string, std::shared_ptr<SkeletalMesh>> ResourceManager::sSkeletalMeshCache;
-std::map<std::string, std::shared_ptr<const SkeletalMesh::AnimationClip>> ResourceManager::sAnimationCache;
+std::map<std::string, std::shared_ptr<const AnimationClip>> ResourceManager::sAnimationCache;
 std::mutex ResourceManager::sCacheMutex;
 
 namespace
@@ -107,14 +108,20 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
  * @brief FBXから読み込んだ不変のキーデータをパス単位で再利用する
  * @param path アニメーションFBXのパス
  * @return 共有クリップ。失敗したアセットはキャッシュせずnullptrを返す
+ *
+ * クリップの隣にあるイベントのJSONも一緒に読み込む。イベントもクリップ単位で共有されるため、
+ * エディターで編集すると同じクリップを再生中の全キャラクターへすぐに反映される。
  */
-std::shared_ptr<const SkeletalMesh::AnimationClip> ResourceManager::LoadAnimation(const std::string& path)
+std::shared_ptr<const AnimationClip> ResourceManager::LoadAnimation(const std::string& path)
 {
 	if (path.empty()) return nullptr;
-	return FindOrLoad(sAnimationCache, sCacheMutex, path, [&path]() -> std::shared_ptr<const SkeletalMesh::AnimationClip>
+	return FindOrLoad(sAnimationCache, sCacheMutex, path, [&path]() -> std::shared_ptr<const AnimationClip>
 		{
-			auto clip = std::make_shared<SkeletalMesh::AnimationClip>(SkeletalMesh::LoadAnimation(path));
+			auto clip = std::make_shared<AnimationClip>(SkeletalMesh::LoadAnimation(path));
 			if (!clip->IsValid()) return nullptr;
+			// イベントを置いていないクリップにもエディターから追加できるよう、ファイルが無くても空の一覧を持たせる。
+			clip->events = std::make_shared<AnimationEventTable>(AnimationEventTable::MakeFilePath(path));
+			clip->events->Load();
 			return clip;
 		});
 }

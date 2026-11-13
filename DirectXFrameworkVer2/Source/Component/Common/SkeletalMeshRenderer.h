@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "AnimationBlender.h"
+#include "AnimationEventEditor.h"
 #include "Component.h"
 #include "IndexBuffer.h"
 #include "Material.h"
@@ -25,6 +27,18 @@ class SkeletalMeshRenderer : public Component, public IShadowCaster
 
 public:
 	/**
+	 * @brief 首と頭を目標へ向ける視線制御の設定
+	 */
+	struct LookAtSettings
+	{
+		std::string neckNodeName = "neck";	///< 首のノード名。空の場合は頭だけを回す
+		std::string headNodeName = "head";	///< 頭のノード名。このノードの正面を視線とみなす
+		float neckShare = 0.4f;				///< 向きを変える角度のうち首が受け持つ割合（0～1）。残りを頭が受け持つ
+		float maxYawDegrees = 70.0f;		///< 体の正面から左右へ向けられる最大角度
+		float maxPitchDegrees = 40.0f;		///< 水平から上下へ向けられる最大角度
+	};
+
+	/**
 	 * @brief コンストラクタ
 	 * @param owner 所有するゲームオブジェクト
 	 * @param updateOrder 更新順序
@@ -38,8 +52,19 @@ public:
 		const std::string& animationKey = ""
 	);
 
-	/** @brief 再生時刻を進め、スキニング結果を更新する */
+	/**
+	 * @brief 再生時刻を進めて通過したアニメーションイベントを通知し、次の描画前にスキニングし直すよう印を付ける
+	 *
+	 * スキニング自体は描画直前に行い、同じフレームで後から更新された移動・回転・視線の指定も反映させる。
+	 * イベントは組み込みのPlaySEを処理した後、同じGameObjectのIAnimationEventReceiverへ時刻順に通知する。
+	 */
 	void UpdateRuntime(float deltaTime) override;
+	/**
+	 * @brief イベント編集のプレビュー再生中だけ、Edit・Pause中も再生時刻を進める
+	 *
+	 * ゲーム側の処理は動いていないため受け取り側へは通知せず、PlaySEのSEだけを鳴らしてタイミングを確かめられるようにする。
+	 */
+	void UpdateEditor(float deltaTime) override;
 	/** @brief 現在のスキニング結果を描画する */
 	void Draw(Renderer* renderer) override;
 	/**
@@ -56,32 +81,118 @@ public:
 
 	/** @brief 描画するスケルタルモデルをモデルキーで変更する */
 	void SetModel(const std::string& modelKey);
-	/** @brief 再生するアニメーションをモデルキーで変更する */
-	void SetAnimation(const std::string& animationKey);
+	/**
+	 * @brief 再生するアニメーションをモデルキーで変更する。補間せずに切り替え、先頭から再生する
+	 * @param animationKey 再生するクリップの登録名
+	 * @param speed このクリップだけに掛ける再生速度の倍率。Playback Speedと掛け合わせる
+	 */
+	void SetAnimation(const std::string& animationKey, float speed = 1.0f);
+	/**
+	 * @brief モーションを切り替え、直前の姿勢から短時間でつなぐ
+	 *
+	 * 切り替え前のモーションも補間が終わるまで、それぞれの再生速度のまま再生を続け、ボーンごとの姿勢を混ぜる。
+	 * 補間中に再度切り替えた場合も、その時点の混ざった姿勢から次のモーションへつなぐ。
+	 * @param animationKey 次に再生するクリップの登録名
+	 * @param duration 補間する秒数。0以下の場合はSetAnimationと同じく即座に切り替える
+	 * @param speed 次のクリップだけに掛ける再生速度の倍率。Playback Speedと掛け合わせる
+	 */
+	void BlendToAnimation(const std::string& animationKey, float duration, float speed = 1.0f);
+	/**
+	 * @brief 現在のクリップだけの再生速度の倍率を変える
+	 *
+	 * 歩きと走りで足運びの速さを別々に合わせるために使う。全クリップに共通の倍率はPlayback Speedで設定する。
+	 * @param speed 再生速度の倍率。0未満は0として扱う
+	 */
+	void SetAnimationSpeed(float speed);
+	/**
+	 * @brief 足運びや姿勢遷移を外部の進行量に同期させる
+	 * @param phase 現在のクリップの先頭を0、終端を1とする進行率
+	 */
+	void SetAnimationPhase(float phase);
 
-	/** @brief 攻撃などの単発モーションが終端で再開しないよう再生方式を設定する */
+	/**
+	 * @brief 攻撃などの単発モーションが終端で再開しないよう再生方式を設定する
+	 *
+	 * 現在のクリップと以降に切り替えるクリップに適用される。補間で消えていくクリップの再生方式は変わらない。
+	 */
 	void SetLoop(bool loop) { mLoop = loop; }
 	/** @brief アニメーション再生を開始する */
 	void Play() { mPlaying = true; }
 	/** @brief アニメーション再生を一時停止する */
 	void Pause() { mPlaying = false; }
-	/** @brief 現在の再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
-	float GetAnimationTime() const { return mAnimationTime; }
+	/** @brief 現在のクリップの再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
+	float GetAnimationTime() const { return mAnimationBlender.GetTime(); }
+
+	/**
+	 * @brief 次のスキニングで、アニメーションの姿勢に加えて首と頭を指定位置へ向ける
+	 *
+	 * 指定はUpdateRuntime後の最初の描画前のスキニングで1度だけ使われる。向け続ける間は毎フレーム呼び、
+	 * 呼ばれなくなればアニメーション本来の向きに戻る。
+	 * @param targetPosition 見る位置（ワールド座標）
+	 * @param weight アニメーション本来の向きから目標の向きへの補間率（0～1）
+	 * @param settings 回すボーンと可動範囲
+	 */
+	void SetLookAt(const DirectX::SimpleMath::Vector3& targetPosition, float weight, const LookAtSettings& settings);
+
+	/**
+	 * @brief Transformを動かさずにモデルだけをずらす配置行列を設定する
+	 *
+	 * 視点に合わせて体の位置・縮尺・ひねりを変えるなど、当たり判定やカメラの基準になるTransformとは別に
+	 * 見た目だけを動かすために使う。通常描画・影描画・視線制御のすべてで同じ行列が使われる。
+	 * 保存はされないため、必要な間は設定元のComponentが毎フレーム更新する。
+	 * @param matrix ModelRotationOffsetで正面を補正した後のモデル空間から、Transformの空間への行列
+	 */
+	void SetLocalRenderMatrix(const DirectX::SimpleMath::Matrix& matrix) { mLocalRenderMatrix = matrix; }
 
 private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
 	void UpdateSkin();
 
+	/** @brief 直前の再生で通過したイベントのうちPlaySEを処理し、全イベントを同じGameObjectの受け取り側へ通知する */
+	void DispatchAnimationEvents();
 
 	/**
-	 * @brief 通常描画と影描画で共有するワールド行列を取得する
-	 * @return モデル回転補正を含むワールド行列、またはTransformがない場合の単位行列
+	 * @brief PlaySEイベントで指定されたSEを、このGameObjectを発生源として鳴らす
+	 *
+	 * ゲームに影響する音として発生させるため、距離による減衰やプレイヤー・他の敵の聴覚にも反映される。
+	 * @param animationEvent stringParameterにSEの名前を持つイベント
+	 */
+	void EmitEventSound(const AnimationEvent& animationEvent);
+
+	/** @brief モデルとアニメーションの選択より下に、現在のクリップのイベント編集GUIを表示する */
+	void DrawAnimationEventEditor();
+
+	/**
+	 * @brief SetLookAtの指定に従い、評価済みの姿勢の首と頭を目標へ回す
+	 *
+	 * ボーンのローカル軸はモデルごとに異なるため、軸を決め打ちせず、
+	 * バインドポーズで頭が体の正面を向いていたことを基準に頭の正面方向を求める。
+	 */
+	void ApplyLookAt();
+
+	/**
+	 * @brief 登録名からアニメーションクリップを取得する
+	 * @param animationKey AssetRegistryへ登録されたアニメーションキー
+	 * @return 共有済みのクリップ。見つからない場合はnullptr
+	 */
+	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
+
+	/**
+	 * @brief 通常描画・影描画・視線制御で共有するワールド行列を取得する
+	 * @return モデル回転補正と配置行列を含むワールド行列、またはTransformがない場合の単位行列
 	 */
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
 	std::shared_ptr<SkeletalMesh> mMesh;
-	std::shared_ptr<const SkeletalMesh::AnimationClip> mAnimation;
+	AnimationBlender mAnimationBlender;	//再生中のクリップと、クロスフェード中の各クリップの重み
 	std::vector<Vertex3D> mSkinnedVertices;
+	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	//クリップを混ぜたローカル姿勢。毎フレームの確保を避けるため保持する
+	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	//スキニング前に首の向きを書き換えるための姿勢行列。毎フレームの確保を避けるため保持する
+	std::vector<DirectX::SimpleMath::Matrix> mBoneMatrices;	//姿勢から求めたスキニング行列。毎フレームの確保を避けるため保持する
+
+	LookAtSettings mLookAtSettings;
+	DirectX::SimpleMath::Vector3 mLookAtTarget = DirectX::SimpleMath::Vector3::Zero;
+	float mLookAtWeight = 0.0f;	//0の間は視線制御を行わない。スキニングのたびに0へ戻す
 
 	VertexBuffer<Vertex3D> mVertexBuffer;
 	IndexBuffer mIndexBuffer;
@@ -92,11 +203,15 @@ private:
 
 	std::string mCurrentModelKey = "Default";
 	std::string mCurrentAnimationKey;
-	float mAnimationTime = 0.0f;
 	float mPlaybackSpeed = 1.0f;
+	float mDebugCrossFadeSeconds = 0.2f;	//Inspectorでアニメーションを選び直したときの補間秒数。ブレンドの見た目を確認するためのもので保存しない
+	AnimationEventEditor mAnimationEventEditor;	//Inspectorで現在のクリップのイベントを編集するGUI。選択状態だけを持ち、保存しない
 	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
+	DirectX::SimpleMath::Matrix mLocalRenderMatrix = DirectX::SimpleMath::Matrix::Identity;	//正面補正の後、Transformの前に掛けるモデルだけの配置。SetLocalRenderMatrixで外部から指定し、保存しない
+	std::string mShadowOnlyMaterial;	//通常描画では描かず、影だけを落とすマテリアル名。一人称の視点が入り込む頭部などに使う。空なら全部位を描く
 	// 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
 	bool mCastShadow = true;
 	bool mPlaying = true;
 	bool mLoop = true;
+	bool mIsSkinDirty = false;	//UpdateRuntime後にまだスキニングしていないか。影と複数ビューの描画で重複してスキニングしないために使う
 };

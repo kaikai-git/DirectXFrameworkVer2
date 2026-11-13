@@ -429,6 +429,213 @@ namespace
 		blender.SetNormalizedTime(1.0f);
 		Require(blender.GetTime() < static_cast<float>(idle->GetDurationSeconds()), "Normalized time 1 must stay before the wrap point");
 	}
+
+	/**
+	 * @brief イベントの検証用に、キーを持たず長さとイベントだけを持つクリップを作る
+	 * @param durationSeconds クリップの長さ（秒）
+	 * @param events クリップに置くイベント
+	 * @return 作ったクリップ
+	 */
+	std::shared_ptr<const AnimationClip> MakeEventClip(float durationSeconds, std::vector<AnimationEvent> events)
+	{
+		auto clip = std::make_shared<AnimationClip>();
+		clip->name = "EventTestClip";
+		clip->ticksPerSecond = 100.0;
+		clip->durationTicks = static_cast<double>(durationSeconds) * clip->ticksPerSecond;
+		clip->events = std::make_shared<AnimationEventTable>();
+		clip->events->GetEvents() = std::move(events);
+		return clip;
+	}
+
+	/**
+	 * @brief 名前と時刻だけを指定したイベントを作る
+	 * @param time クリップ先頭からの秒数
+	 * @param name イベント名。検証では発火したイベントの見分けに使う
+	 * @param alwaysFire クロスフェード中に重みが最大でなくても発火させるか
+	 * @return 作ったイベント
+	 */
+	AnimationEvent MakeEvent(float time, const char* name, bool alwaysFire = false)
+	{
+		AnimationEvent animationEvent;
+		animationEvent.time = time;
+		animationEvent.name = name;
+		animationEvent.alwaysFire = alwaysFire;
+		return animationEvent;
+	}
+
+	/**
+	 * @brief 直前のUpdateで発火したイベントの名前を、発火した順に取り出す
+	 * @param blender 調べるブレンダー
+	 * @return イベント名の一覧
+	 */
+	std::vector<std::string> FiredNames(const AnimationBlender& blender)
+	{
+		std::vector<std::string> names;
+		for (const AnimationEventInfo& info : blender.GetFiredEvents())
+		{
+			names.push_back(info.animationEvent.name);
+		}
+		return names;
+	}
+
+	/**
+	 * @brief ループするクリップで、通過したイベントが鳴らし漏れも二重発火も無く時刻順に発火することを確かめる
+	 *
+	 * 先頭（時刻0）、区間の終端ちょうど、ループの継ぎ目、1フレームで1周以上進んだ場合、停止中、時刻を飛ばした場合を調べる。
+	 */
+	void TestEventsFireWhenPassed()
+	{
+		// 一覧の並びが時刻順でなくても、発火は時刻順になる必要がある。
+		const auto clip = MakeEventClip(1.0f, { MakeEvent(0.9f, "Late"), MakeEvent(0.0f, "Start"), MakeEvent(0.5f, "Mid") });
+		const std::vector<std::string> none;
+		AnimationBlender blender;
+		blender.Play(clip);
+
+		blender.Update(0.25f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "Start" }, "Event at time 0 must fire when playback starts");
+		blender.Update(0.25f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "Mid" }, "Event exactly at the reached time must fire");
+		blender.Update(0.25f, 1.0f, true, true);
+		Require(FiredNames(blender) == none, "Event already fired must not fire again");
+		blender.Update(0.5f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "Late", "Start" }, "Wrapping must fire the end of the loop, then its start");
+		Require(Near(blender.GetTime(), 0.25f), "Looping clip must wrap its time");
+
+		blender.Update(0.0f, 1.0f, true, true);
+		Require(FiredNames(blender) == none, "Zero time step must not fire events");
+		blender.Update(2.5f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "Start", "Mid", "Late" }, "Advancing more than a loop must fire each event once");
+		blender.Update(0.3f, 1.0f, false, true);
+		Require(FiredNames(blender) == none, "Paused clip must not fire events");
+
+		// 外部から時刻を飛ばした区間は通過していないので、Midも先頭のStartも鳴らない。
+		blender.Play(clip);
+		blender.SetNormalizedTime(0.6f);
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(FiredNames(blender) == none, "Time skipped by SetNormalizedTime must not fire events");
+	}
+
+	/**
+	 * @brief ループしないクリップの終端ちょうどのイベントが、止まった後も繰り返さず1度だけ発火することを確かめる
+	 */
+	void TestNonLoopingEndEventFiresOnce()
+	{
+		const auto clip = MakeEventClip(1.0f, { MakeEvent(0.5f, "Mid"), MakeEvent(1.0f, "End") });
+		AnimationBlender blender;
+		blender.Play(clip);
+		blender.Update(0.6f, 1.0f, true, false);
+		Require(FiredNames(blender) == std::vector<std::string>{ "Mid" }, "Event before the end must fire");
+		blender.Update(0.6f, 1.0f, true, false);
+		Require(FiredNames(blender) == std::vector<std::string>{ "End" }, "Event exactly at the end must fire when reaching the end");
+		blender.Update(0.6f, 1.0f, true, false);
+		Require(FiredNames(blender).empty(), "Stopped clip must not repeat its end event");
+	}
+
+	/**
+	 * @brief クロスフェード中、通常のイベントは最も重いクリップからだけ、alwaysFireのイベントは全クリップから発火することを確かめる
+	 */
+	void TestCrossFadeFiresDominantClipEvents()
+	{
+		const auto first = MakeEventClip(1.0f, { MakeEvent(0.1f, "A"), MakeEvent(0.12f, "AHit", true), MakeEvent(0.5f, "ALate") });
+		const auto second = MakeEventClip(1.0f, { MakeEvent(0.05f, "B"), MakeEvent(0.06f, "BAlways", true), MakeEvent(0.4f, "BLate") });
+		AnimationBlender blender;
+		blender.Play(first);
+		blender.Update(0.05f, 1.0f, true, true);
+		Require(FiredNames(blender).empty(), "No event must fire before its time");
+
+		// 補間の序盤は消えていく側が重いため、新しいクリップの通常のイベントは鳴らず、alwaysFireだけが鳴る。
+		blender.CrossFade(second, 1.0f);
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "A", "AHit", "BAlways" },
+			"Only the heaviest clip must fire normal events, and always-fire events must fire from every clip");
+		const AnimationEventInfo& lightEvent = blender.GetFiredEvents().back();
+		Require(lightEvent.clip == second.get() && Near(lightEvent.weight, 0.028f), "Fired event must carry its clip and weight");
+
+		// 補間の後半は新しいクリップが最も重くなり、消えていく側の通常のイベントは鳴らなくなる。
+		blender.Update(0.5f, 1.0f, true, true);
+		Require(FiredNames(blender) == std::vector<std::string>{ "BLate" }, "Normal events must switch to the new clip once it is heavier");
+	}
+
+	/**
+	 * @brief クリップごとの再生速度が全体の速度と掛け合わされ、補間で消えていくクリップは自分の速度を保つことを確かめる
+	 */
+	void TestPerTrackSpeed()
+	{
+		const auto first = MakeEventClip(1.0f, { MakeEvent(0.5f, "Half") });
+		const auto second = MakeEventClip(1.0f, {});
+		AnimationBlender blender;
+
+		blender.Play(first, 2.0f);
+		blender.Update(0.25f, 1.0f, true, true);
+		Require(Near(blender.GetTime(), 0.5f), "Clip speed must scale the playback time");
+		Require(FiredNames(blender) == std::vector<std::string>{ "Half" }, "Events must fire at the scaled playback time");
+
+		blender.SetSpeed(0.5f);
+		blender.Update(0.1f, 2.0f, true, true);
+		Require(Near(blender.GetTime(), 0.6f), "Clip speed must multiply the shared playback speed");
+
+		// 消えていく側は切り替え前の速さのまま進み、新しいクリップは指定した速さで進む。
+		blender.CrossFade(second, 0.3f, 1.5f);
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(Near(blender.GetTrackTime(0), 0.65f) && Near(blender.GetTrackSpeed(0), 0.5f), "Fading clip must keep its own speed");
+		Require(Near(blender.GetTrackTime(1), 0.15f) && Near(blender.GetTrackSpeed(1), 1.5f), "New clip must play at its own speed");
+
+		// 逆再生は扱わないため、負の速度は停止として扱う。
+		blender.SetSpeed(-1.0f);
+		const float stoppedTime = blender.GetTime();
+		blender.Update(0.1f, 1.0f, true, true);
+		Require(blender.GetTrackSpeed(1) == 0.0f && blender.GetTime() == stoppedTime, "Negative speed must stop the clip instead of reversing it");
+	}
+
+	/**
+	 * @brief イベントの保存先の名前付けと、JSONへの書き出し・読み込みで内容が失われないことを確かめる
+	 */
+	void TestEventTableSaveLoad()
+	{
+		Require(AnimationEventTable::MakeFilePath("assets/Model/Enemy/Clip_v26.fbx") == "assets/Model/Enemy/Clip_v26.events.json",
+			"Event file must sit next to the clip with the .events.json extension");
+
+		const std::filesystem::path filePath = std::filesystem::temp_directory_path() / "SkeletalMeshTests.events.json";
+		AnimationEventTable table(filePath.generic_string());
+		AnimationEvent detailed = MakeEvent(104.0f / 60.0f, "PlaySE", true);
+		detailed.stringParameter = "CuttingA";
+		detailed.floatParameter = 0.5f;
+		detailed.intParameter = 3;
+		table.GetEvents() = { MakeEvent(3.0f, "Later"), detailed };
+		table.MarkDirty();
+		Require(table.Save() && !table.IsDirty(), "Event table must save and clear its dirty flag");
+		Require(table.GetEvents().front().name == "Later", "Saving must not reorder the events being edited");
+
+		AnimationEventTable loaded(filePath.generic_string());
+		Require(loaded.Load(), "Saved event table must load");
+		const std::vector<AnimationEvent>& events = loaded.GetEvents();
+		Require(events.size() == 2 && events[0].name == "PlaySE" && events[1].name == "Later", "Saved events must be in time order");
+		// フレームの区切りに置いたイベントが1フレームずれないよう、時刻はfloatの値がそのまま戻る必要がある。
+		Require(events[0].time == 104.0f / 60.0f, "Event time must round-trip exactly");
+		Require(events[0].stringParameter == "CuttingA" && events[0].floatParameter == 0.5f && events[0].intParameter == 3 && events[0].alwaysFire,
+			"Event parameters must round-trip");
+		std::filesystem::remove(filePath);
+
+		AnimationEventTable missing((std::filesystem::temp_directory_path() / "SkeletalMeshTestsMissing.events.json").generic_string());
+		Require(!missing.Load() && missing.GetEvents().empty(), "Missing event file must leave the table empty");
+	}
+
+	/**
+	 * @brief ResourceManagerで読み込んだ調理クリップが、隣のJSONから包丁の音のイベントを持つことを確かめる
+	 * @param cook 調理クリップ
+	 */
+	void TestClipLoadsEventFile(const AnimationClip& cook)
+	{
+		Require(cook.events != nullptr, "Clips loaded through ResourceManager must have an event table");
+		const std::vector<AnimationEvent>& events = cook.events->GetEvents();
+		Require(events.size() == 4, "Cooking clip must have four chop events");
+		for (std::size_t index = 0; index < events.size(); ++index)
+		{
+			Require(events[index].name == PlaySEEventName, "Chop events must play an SE");
+			// 1ループに4回なので、AとBを交互に置けばループをまたいでも交互の順が保たれる。
+			Require(events[index].stringParameter == (index % 2 == 0 ? "CuttingA" : "CuttingB"), "Chop events must alternate CuttingA and CuttingB");
+		}
+	}
 }
 
 /** @brief スケルタルメッシュの姿勢計算・スキニング・部分木の変換を検証する */
@@ -453,6 +660,8 @@ int main()
 		const auto run = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Run_v26"));
 		const auto attack = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Player_Overhead_v26"));
 		Require(idle && run && attack, "Warden idle, run and attack clips must load");
+		const auto cook = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Kitchen_Work_Loop_v26"));
+		Require(cook != nullptr, "Warden cooking clip must load");
 
 		TestSplitPipelineMatchesBuild(*mesh, *walk);
 		TestBindPose(*mesh);
@@ -464,9 +673,16 @@ int main()
 		TestInterruptedCrossFade(*mesh, idle, walk, run);
 		TestTrackLimit(walk, run);
 		TestFadingClipKeepsPlaybackMode(attack, walk, idle);
+		TestEventsFireWhenPassed();
+		TestNonLoopingEndEventFiresOnce();
+		TestCrossFadeFiresDominantClipEvents();
+		TestPerTrackSpeed();
+		TestEventTableSaveLoad();
+		TestClipLoadsEventFile(*cook);
 
 		std::cout << "PASS: split skinning pipeline, bind pose, key interpolation and wrapping, subtree transforms, "
-			"single clip playback, cross fade endpoints, bone blending, interrupted cross fade, track limit, fading playback mode\n";
+			"single clip playback, cross fade endpoints, bone blending, interrupted cross fade, track limit, fading playback mode, "
+			"event firing, non-looping end event, cross fade events, per-clip speed, event file round trip, clip event file\n";
 		return 0;
 	}
 	catch (const std::exception& error)

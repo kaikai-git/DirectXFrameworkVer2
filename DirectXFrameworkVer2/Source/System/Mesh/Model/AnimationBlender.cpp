@@ -25,7 +25,7 @@ namespace
 	}
 }
 
-void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip)
+void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip, float speed)
 {
 	// 再生と停止・ループの設定は直前のクリップから引き継ぎ、次のUpdateで呼び出し側の設定に置き換わる。
 	Track track;
@@ -35,6 +35,8 @@ void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip)
 		track.loop = mTracks.back().loop;
 	}
 	track.clip = std::move(clip);
+	// 逆向きに進めるとイベントの通過判定と終端での停止が成り立たないため、逆再生は扱わない。
+	track.speed = (std::max)(speed, 0.0f);
 
 	mTracks.clear();
 	mTracks.push_back(std::move(track));
@@ -42,11 +44,11 @@ void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip)
 	mFadeElapsed = 0.0f;
 }
 
-void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, float duration)
+void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, float duration, float speed)
 {
 	if (duration <= 0.0f || mTracks.empty())
 	{
-		Play(std::move(clip));
+		Play(std::move(clip), speed);
 		return;
 	}
 
@@ -89,6 +91,7 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 
 	Track track;
 	track.clip = std::move(clip);
+	track.speed = (std::max)(speed, 0.0f);
 	track.isPlaying = isPlaying;
 	track.loop = loop;
 	mTracks.push_back(std::move(track));
@@ -96,8 +99,18 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 	mFadeElapsed = 0.0f;
 }
 
+void AnimationBlender::SetSpeed(float speed)
+{
+	if (mTracks.empty())
+	{
+		return;
+	}
+	mTracks.back().speed = (std::max)(speed, 0.0f);
+}
+
 void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlaying, bool loop)
 {
+	mFiredEvents.clear();
 	if (mTracks.empty())
 	{
 		return;
@@ -107,26 +120,43 @@ void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlayi
 	current.isPlaying = isPlaying;
 	current.loop = loop;
 
-	const float playbackDelta = deltaTime * playbackSpeed;
-	for (Track& track : mTracks)
+	// 補間は再生速度や一時停止に関係なく実時間で進める。
+	// 足運びを外部から指定するために停止している間も、クリップの切り替えは完了させる必要がある。
+	// イベントにはこのフレームの重みを添えるため、時刻を進める前に補間を進めておく。
+	if (mTracks.size() > 1)
 	{
-		if (track.isPlaying)
+		mFadeElapsed += deltaTime;
+	}
+
+	// 歩きから走りへの補間中に両方の足音が鳴るなど、同じ役割のイベントが重ならないよう、
+	// 通常のイベントは最も重いクリップからだけ発火させる。重みが等しい場合は、後から再生した新しいクリップを優先する。
+	size_t dominantIndex = 0;
+	float dominantWeight = -1.0f;
+	for (size_t trackIndex = 0; trackIndex < mTracks.size(); ++trackIndex)
+	{
+		const float weight = GetTrackWeight(static_cast<int>(trackIndex));
+		if (weight >= dominantWeight)
 		{
-			AdvanceTrack(track, playbackDelta);
+			dominantWeight = weight;
+			dominantIndex = trackIndex;
 		}
 	}
 
-	if (mTracks.size() > 1)
+	const float playbackDelta = deltaTime * playbackSpeed;
+	for (size_t trackIndex = 0; trackIndex < mTracks.size(); ++trackIndex)
 	{
-		// 補間は再生速度や一時停止に関係なく実時間で進める。
-		// 足運びを外部から指定するために停止している間も、クリップの切り替えは完了させる必要がある。
-		mFadeElapsed += deltaTime;
-		if (mFadeElapsed >= mFadeDuration)
+		Track& track = mTracks[trackIndex];
+		if (track.isPlaying)
 		{
-			mTracks.erase(mTracks.begin(), mTracks.end() - 1);
-			mFadeDuration = 0.0f;
-			mFadeElapsed = 0.0f;
+			AdvanceTrack(track, playbackDelta * track.speed, GetTrackWeight(static_cast<int>(trackIndex)), trackIndex == dominantIndex);
 		}
+	}
+
+	if (mTracks.size() > 1 && mFadeElapsed >= mFadeDuration)
+	{
+		mTracks.erase(mTracks.begin(), mTracks.end() - 1);
+		mFadeDuration = 0.0f;
+		mFadeElapsed = 0.0f;
 	}
 }
 
@@ -141,6 +171,9 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
 	// 評価側は終端で先頭に折り返すため、しゃがみ切った姿勢を指定するときは終端の直前を採る。
 	current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
+	// 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
+	// 先頭を指定した場合も、時刻0のイベントを改めて鳴らさない。
+	current.hasAdvanced = true;
 }
 
 float AnimationBlender::GetTime() const
@@ -169,6 +202,15 @@ float AnimationBlender::GetTrackTime(int trackIndex) const
 		return 0.0f;
 	}
 	return mTracks[trackIndex].time;
+}
+
+float AnimationBlender::GetTrackSpeed(int trackIndex) const
+{
+	if (trackIndex < 0 || static_cast<size_t>(trackIndex) >= mTracks.size())
+	{
+		return 0.0f;
+	}
+	return mTracks[trackIndex].speed;
 }
 
 /**
@@ -208,19 +250,24 @@ float AnimationBlender::CalculateFadeProgress() const
 }
 
 /**
- * @brief 再生時刻を進め、ループ設定に応じて終端で折り返すか止める
+ * @brief 再生時刻を進め、ループ設定に応じて終端で折り返すか止め、通過したイベントを集める
  * @param track 進めるクリップ
  * @param deltaTime 再生速度を掛けた経過時間（秒）
+ * @param weight このクリップの現在の重み。イベントの通知に含める
+ * @param isDominant このクリップが最も重いか。falseならalwaysFireのイベントだけを集める
  *
  * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
+ * イベントは「前回の時刻を含まず、今回の時刻を含む」区間で判定し、フレームの区切りと時刻がずれても鳴らし漏れや二重発火が無いようにする。
  */
-void AnimationBlender::AdvanceTrack(Track& track, float deltaTime)
+void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight, bool isDominant)
 {
 	if (!track.clip)
 	{
 		return;
 	}
 
+	const float previousTime = track.time;
+	const bool includeStart = !track.hasAdvanced;
 	track.time += deltaTime;
 	const float durationSeconds = static_cast<float>(track.clip->GetDurationSeconds());
 	if (durationSeconds <= 0.0f)
@@ -228,15 +275,85 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime)
 		return;
 	}
 
+	// 時刻が進んでいなければ何も通過していない。先頭のイベントは、実際に再生が進んだフレームで拾う。
+	const bool hasMoved = deltaTime > 0.0f;
+	if (hasMoved)
+	{
+		track.hasAdvanced = true;
+	}
+
 	if (track.loop)
 	{
-		track.time = std::fmod(track.time, durationSeconds);
+		const float unwrappedTime = track.time;
+		track.time = std::fmod(unwrappedTime, durationSeconds);
+		if (!hasMoved)
+		{
+			return;
+		}
+
+		if (deltaTime >= durationSeconds)
+		{
+			// 長い停止の後などで1フレームに1周以上進んだ場合は、同じイベントを何度も鳴らさないよう1周分だけ発火させる。
+			CollectPassedEvents(track, 0.0f, durationSeconds, true, weight, isDominant);
+		}
+		else if (unwrappedTime >= durationSeconds)
+		{
+			// 終端を越えて先頭へ戻った場合は、前回から終端までと、先頭から今回までの2つの区間を順に調べる。
+			// 先頭側は時刻0ちょうども含め、ループの継ぎ目に置いたイベントを取りこぼさない。
+			CollectPassedEvents(track, previousTime, durationSeconds, includeStart, weight, isDominant);
+			CollectPassedEvents(track, 0.0f, track.time, true, weight, isDominant);
+		}
+		else
+		{
+			CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
+		}
 	}
 	else
 	{
 		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
-		track.time = (std::min)(track.time, durationSeconds - 0.0001f);
+		const float stopTime = durationSeconds - 0.0001f;
+		const bool wasStopped = previousTime >= stopTime;
+		track.time = (std::min)(track.time, stopTime);
+		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
+		if (!hasMoved || wasStopped)
+		{
+			return;
+		}
+
+		// 止める位置は終端のわずかに手前だが、終端ちょうどに置いたイベントも1度だけ鳴らすため、終端までを通過区間とする。
+		CollectPassedEvents(track, previousTime, (std::min)(previousTime + deltaTime, durationSeconds), includeStart, weight, isDominant);
 	}
+}
+
+void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, float endTime, bool includeStart, float weight, bool isDominant)
+{
+	if (!track.clip || !track.clip->events)
+	{
+		return;
+	}
+
+	const size_t firstIndex = mFiredEvents.size();
+	for (const AnimationEvent& animationEvent : track.clip->events->GetEvents())
+	{
+		if (!isDominant && !animationEvent.alwaysFire)
+		{
+			continue;
+		}
+
+		// 開始時刻ちょうどのイベントは前回のUpdateの区間の終端として発火済みなので、通常は含めない。
+		const bool isAfterStart = includeStart ? animationEvent.time >= startTime : animationEvent.time > startTime;
+		if (isAfterStart && animationEvent.time <= endTime)
+		{
+			mFiredEvents.push_back({ animationEvent, track.clip.get(), weight });
+		}
+	}
+
+	// 一覧は時刻順とは限らないため、1フレームで複数のイベントを通過したときも受け取り側が時刻順に処理できるよう並べ直す。
+	std::stable_sort(mFiredEvents.begin() + firstIndex, mFiredEvents.end(),
+		[](const AnimationEventInfo& left, const AnimationEventInfo& right)
+		{
+			return left.animationEvent.time < right.animationEvent.time;
+		});
 }
 
 /**

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cstddef>
+#include <string_view>
 
 enum class BGMLabel
 {
@@ -102,6 +103,27 @@ inline const char* GetLabelName(SELabel label)
 
 	default:              return "Unknown";
 	}
+}
+
+/**
+ * @brief GetLabelNameが返す名前からSELabelを求める
+ *
+ * アニメーションイベントのように、SEを名前で保存するデータから読み戻すために使う。
+ * 番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため名前で対応付ける。
+ * @param name GetLabelNameが返す名前
+ * @return 対応するSELabel。見つからない場合はSELabel::Max
+ */
+inline SELabel FindSELabel(std::string_view name)
+{
+	for (int index = 0; index < static_cast<int>(SELabel::Max); ++index)
+	{
+		const SELabel label = static_cast<SELabel>(index);
+		if (name == GetLabelName(label))
+		{
+			return label;
+		}
+	}
+	return SELabel::Max;
 }
 
 inline const char* GetEventTypeName(SoundEventType eventType)

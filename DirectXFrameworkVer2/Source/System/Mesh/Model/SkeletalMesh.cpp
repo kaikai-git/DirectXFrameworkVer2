@@ -2,6 +2,7 @@
 #include "Asset/AssetRegistry.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
+#include <assimp/scene.h>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -23,22 +24,47 @@ namespace
 		aiProcess_Triangulate |
 		aiProcess_JoinIdenticalVertices |
 		aiProcess_LimitBoneWeights;
-}
 
-/**
- * @brief Assimpの行列をSimpleMathの行列へ変換する
- * @param m 変換元のAssimp行列
- * @return DirectXの行ベクトル規約に合わせて転置した行列
- */
-Matrix SkeletalMesh::ConvertMatrix(const aiMatrix4x4& m)
-{
-	// Convert Assimp's column-vector matrix to DirectX's row-vector matrix.
-	return Matrix(
-		m.a1, m.b1, m.c1, m.d1,
-		m.a2, m.b2, m.c2, m.d2,
-		m.a3, m.b3, m.c3, m.d3,
-		m.a4, m.b4, m.c4, m.d4
-	);
+	/**
+	 * @brief Assimpの行列をSimpleMathの行列へ変換する
+	 * @param m 変換元のAssimp行列
+	 * @return DirectXの行ベクトル規約に合わせて転置した行列
+	 */
+	Matrix ConvertMatrix(const aiMatrix4x4& m)
+	{
+		// Assimpは「行列×列ベクトル」、DirectXは「行ベクトル×行列」の順で掛けるため、
+		// 転置して同じ変換になるよう並びをそろえる。
+		return Matrix(
+			m.a1, m.b1, m.c1, m.d1,
+			m.a2, m.b2, m.c2, m.d2,
+			m.a3, m.b3, m.c3, m.d3,
+			m.a4, m.b4, m.c4, m.d4
+		);
+	}
+
+	/**
+	 * @brief 各メッシュを所有するノード名を収集する
+	 * @param node 探索を開始するノード
+	 * @param meshNodeNames メッシュ番号に対応するノード名の格納先
+	 *
+	 * ボーンを持たない剛体パーツも、FBX内の所有ノードへ追従させるために使用する。
+	 */
+	void MapMeshNodes(const aiNode* node, std::vector<std::string>& meshNodeNames)
+	{
+		for (unsigned int i = 0; i < node->mNumMeshes; ++i)
+		{
+			const unsigned int meshIndex = node->mMeshes[i];
+			if (meshIndex < meshNodeNames.size())
+			{
+				meshNodeNames[meshIndex] = node->mName.C_Str();
+			}
+		}
+
+		for (unsigned int i = 0; i < node->mNumChildren; ++i)
+		{
+			MapMeshNodes(node->mChildren[i], meshNodeNames);
+		}
+	}
 }
 
 /**
@@ -46,6 +72,9 @@ Matrix SkeletalMesh::ConvertMatrix(const aiMatrix4x4& m)
  * @param source 登録するAssimpノード
  * @param parent 親ノードの内部インデックス。ルートの場合は-1
  * @return 登録したノードの内部インデックス
+ *
+ * 自分を登録してから子を登録する（行きがけ順）。そのため親の番号は必ず子より小さく、
+ * あるノードの子孫は、そのノードの直後に連続した番号で並ぶ。
  */
 int SkeletalMesh::AddNodeRecursive(const aiNode* source, int parent)
 {
@@ -59,40 +88,14 @@ int SkeletalMesh::AddNodeRecursive(const aiNode* source, int parent)
 	mNodes.push_back(node);
 	mNodeMap[node.name] = index;
 
-	if (parent >= 0)
-	{
-		mNodes[parent].children.push_back(index);
-	}
-
 	for (unsigned int i = 0; i < source->mNumChildren; ++i)
 	{
 		AddNodeRecursive(source->mChildren[i], index);
 	}
+	// 子孫をすべて登録し終えた時点の末尾が、自分の子孫の範囲の終わりになる。
+	// 子孫へまとめて変換を掛けるとき、子の一覧をたどらず範囲のループで済ませるために記録する。
+	mNodes[index].subtreeEnd = static_cast<int>(mNodes.size());
 	return index;
-}
-
-/**
- * @brief 各メッシュを所有するノード名を収集する
- * @param node 探索を開始するノード
- * @param meshNodeNames メッシュ番号に対応するノード名の格納先
- *
- * ボーンを持たない剛体パーツも、FBX内の所有ノードへ追従させるために使用する。
- */
-void SkeletalMesh::MapMeshNodes(const aiNode* node, std::vector<std::string>& meshNodeNames) const
-{
-	for (unsigned int i = 0; i < node->mNumMeshes; ++i)
-	{
-		const unsigned int meshIndex = node->mMeshes[i];
-		if (meshIndex < meshNodeNames.size())
-		{
-			meshNodeNames[meshIndex] = node->mName.C_Str();
-		}
-	}
-
-	for (unsigned int i = 0; i < node->mNumChildren; ++i)
-	{
-		MapMeshNodes(node->mChildren[i], meshNodeNames);
-	}
 }
 
 /**
@@ -152,6 +155,7 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 	mBoneMap.clear();
 	mNodes.clear();
 	mNodeMap.clear();
+	mBindNodeMatrices.clear();
 
 	Assimp::Importer importer;
 	const aiScene* scene = importer.ReadFile(fileName, ImportFlags);
@@ -163,6 +167,10 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 
 	AddNodeRecursive(scene->mRootNode, -1);
 	mGlobalInverse = ConvertMatrix(scene->mRootNode->mTransformation).Invert();
+	// 首を目標へ向けるとき、頭の正面がどの軸かをバインドポーズとの差から求めるため保持しておく。
+	std::vector<NodeTransform> bindLocalPose;
+	SampleLocalPoseAtTicks(nullptr, 0.0, bindLocalPose);
+	BuildModelPose(bindLocalPose, mBindNodeMatrices);
 
 	std::vector<std::string> meshNodeNames(scene->mNumMeshes);
 	MapMeshNodes(scene->mRootNode, meshNodeNames);
@@ -284,7 +292,8 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			}
 		}
 
-		// Attach an unskinned rigid mesh to the node that owns it.
+		// ボーンの影響を持たない剛体パーツは、そのままでは姿勢に追従せず取り残されるため、
+		// メッシュを所有するノードを仮想ボーンとして追加し、重み1で結び付ける。
 		unsigned int rigidBoneIndex = 0;
 		bool rigidBoneCreated = false;
 		for (SkinnedVertex& vertex : localVertices)
@@ -350,7 +359,7 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
  * @param fileName アニメーションを含むFBXファイル
  * @return ノード名別の移動、回転、拡縮キーを保持するクリップ
  */
-SkeletalMesh::AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileName)
+AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileName)
 {
 	AnimationClip clip;
 	Assimp::Importer importer;
@@ -371,7 +380,7 @@ SkeletalMesh::AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileN
 	for (unsigned int channelIndex = 0; channelIndex < animation->mNumChannels; ++channelIndex)
 	{
 		const aiNodeAnim* source = animation->mChannels[channelIndex];
-		AnimationChannel channel;
+		AnimationClip::Channel channel;
 		channel.positions.reserve(source->mNumPositionKeys);
 		channel.rotations.reserve(source->mNumRotationKeys);
 		channel.scales.reserve(source->mNumScalingKeys);
@@ -447,7 +456,7 @@ namespace
  * @return 補間済みのベクトル
  */
 Vector3 SkeletalMesh::SampleVector(
-	const std::vector<VectorKey>& keys,
+	const std::vector<AnimationClip::VectorKey>& keys,
 	double time,
 	const Vector3& fallback
 )
@@ -466,7 +475,7 @@ Vector3 SkeletalMesh::SampleVector(
  * @return 正規化された補間済みクォータニオン
  */
 Quaternion SkeletalMesh::SampleQuaternion(
-	const std::vector<QuaternionKey>& keys,
+	const std::vector<AnimationClip::QuaternionKey>& keys,
 	double time,
 	const Quaternion& fallback
 )
@@ -480,44 +489,98 @@ Quaternion SkeletalMesh::SampleQuaternion(
 }
 
 /**
- * @brief 現在のアニメーション姿勢から全ノードのグローバル行列を計算する
+ * @brief 指定時刻における全ノードのローカル姿勢を求める
  * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
  * @param animationTime 評価時刻（tick）
- * @param globalMatrices 計算結果の格納先
+ * @param localPose 計算結果の格納先
  *
  * チャンネルが存在しないノードには、FBXから読み込んだバインド姿勢を使用する。
+ * そのチャンネルに無い成分（拡大キーが無いなど）も、バインド姿勢の成分で補う。
  */
-void SkeletalMesh::EvaluateNodeMatrices(
+void SkeletalMesh::SampleLocalPoseAtTicks(
 	const AnimationClip* clip,
 	double animationTime,
-	std::vector<Matrix>& globalMatrices
+	std::vector<NodeTransform>& localPose
 ) const
 {
-	globalMatrices.resize(mNodes.size(), Matrix::Identity);
+	localPose.resize(mNodes.size());
 	for (size_t nodeIndex = 0; nodeIndex < mNodes.size(); ++nodeIndex)
 	{
 		const Node& node = mNodes[nodeIndex];
-		Matrix local = node.bindLocal;
-
+		NodeTransform& transform = localPose[nodeIndex];
+		const AnimationClip::Channel* channel = nullptr;
 		if (clip)
 		{
-			auto channelIt = clip->channels.find(node.name);
+			const auto channelIt = clip->channels.find(node.name);
 			if (channelIt != clip->channels.end())
 			{
-
-				const AnimationChannel& channel = channelIt->second;
-				const Vector3 scale = SampleVector(channel.scales, animationTime, node.bindScale);
-				const Quaternion rotation = SampleQuaternion(channel.rotations, animationTime, node.bindRotation);
-				const Vector3 translation = SampleVector(channel.positions, animationTime, node.bindTranslation);
-				local =
-					Matrix::CreateScale(scale) *
-					Matrix::CreateFromQuaternion(rotation) *
-					Matrix::CreateTranslation(translation);
+				channel = &channelIt->second;
 			}
 		}
 
-		globalMatrices[nodeIndex] = node.parent >= 0
-			? local * globalMatrices[node.parent]
+		if (!channel)
+		{
+			// 他のクリップの姿勢と混ぜる場合に備え、成分にもバインド姿勢を入れておく。
+			transform.scale = node.bindScale;
+			transform.rotation = node.bindRotation;
+			transform.translation = node.bindTranslation;
+			transform.isBindPose = true;
+			continue;
+		}
+
+		transform.scale = SampleVector(channel->scales, animationTime, node.bindScale);
+		transform.rotation = SampleQuaternion(channel->rotations, animationTime, node.bindRotation);
+		transform.translation = SampleVector(channel->positions, animationTime, node.bindTranslation);
+		transform.isBindPose = false;
+	}
+}
+
+void SkeletalMesh::SampleLocalPose(
+	const AnimationClip* clip,
+	float timeSeconds,
+	std::vector<NodeTransform>& localPose
+) const
+{
+	double animationTime = 0.0;
+	if (clip && clip->IsValid())
+	{
+		const double ticks = static_cast<double>(timeSeconds) * clip->ticksPerSecond;
+		animationTime = std::fmod(ticks, clip->durationTicks);
+	}
+	SampleLocalPoseAtTicks(clip, animationTime, localPose);
+}
+
+/**
+ * @brief ローカル姿勢から全ノードの姿勢行列を計算する
+ * @param localPose ノード番号順のローカル姿勢
+ * @param nodeMatrices 計算結果の格納先
+ *
+ * ノードは親が子より前に並ぶため、先頭から順に親の姿勢行列を掛ければ一度の走査で全ノードが求まる。
+ */
+void SkeletalMesh::BuildModelPose(
+	const std::vector<NodeTransform>& localPose,
+	std::vector<Matrix>& nodeMatrices
+) const
+{
+	nodeMatrices.resize(mNodes.size(), Matrix::Identity);
+	if (localPose.size() < mNodes.size())
+	{
+		return;
+	}
+
+	for (size_t nodeIndex = 0; nodeIndex < mNodes.size(); ++nodeIndex)
+	{
+		const Node& node = mNodes[nodeIndex];
+		const NodeTransform& transform = localPose[nodeIndex];
+		// 行ベクトルへ右から掛けるため、拡大→回転→移動の順に適用される並びで合成する。
+		const Matrix local = transform.isBindPose
+			? node.bindLocal
+			: Matrix::CreateScale(transform.scale) *
+				Matrix::CreateFromQuaternion(transform.rotation) *
+				Matrix::CreateTranslation(transform.translation);
+
+		nodeMatrices[nodeIndex] = node.parent >= 0
+			? local * nodeMatrices[node.parent]
 			: local;
 	}
 }
@@ -527,9 +590,6 @@ void SkeletalMesh::EvaluateNodeMatrices(
  * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
  * @param timeSeconds 評価時刻（秒）
  * @param output 描画用頂点の格納先
- *
- * 各ボーンのオフセット行列、現在のノード行列、ルート逆行列から
- * スキニング行列を作成し、頂点位置と法線へウェイト付きで適用する。
  */
 void SkeletalMesh::BuildSkinnedVertices(
 	const AnimationClip* clip,
@@ -537,17 +597,90 @@ void SkeletalMesh::BuildSkinnedVertices(
 	std::vector<Vertex3D>& output
 ) const
 {
-	double animationTime = 0.0;
-	if (clip && clip->IsValid())
+	std::vector<Matrix> nodeMatrices;
+	std::vector<Matrix> boneMatrices;
+	EvaluatePose(clip, timeSeconds, nodeMatrices);
+	BuildBoneMatrices(nodeMatrices, boneMatrices);
+	SkinVertices(boneMatrices, output);
+}
+
+void SkeletalMesh::EvaluatePose(
+	const AnimationClip* clip,
+	float timeSeconds,
+	std::vector<Matrix>& nodeMatrices
+) const
+{
+	std::vector<NodeTransform> localPose;
+	SampleLocalPose(clip, timeSeconds, localPose);
+	BuildModelPose(localPose, nodeMatrices);
+}
+
+void SkeletalMesh::TransformNodeSubtree(
+	int nodeIndex,
+	const Matrix& transform,
+	std::vector<Matrix>& nodeMatrices
+) const
+{
+	if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= mNodes.size() || nodeMatrices.size() < mNodes.size())
 	{
-		const double ticks = static_cast<double>(timeSeconds) * clip->ticksPerSecond;
-		animationTime = std::fmod(ticks, clip->durationTicks);
+		return;
 	}
 
-	std::vector<Matrix> nodeGlobals;
-	EvaluateNodeMatrices(clip, animationTime, nodeGlobals);
+	// 子孫の姿勢行列は「子のローカル行列 × … × 起点ノードの行列」で求めてあるため、
+	// 起点ノードへ後から掛けた変換は、子孫へも同じ変換を後から掛ければそのまま伝わる。
+	// 子孫は起点ノードの直後に連続して並んでいるので、その範囲だけを順に書き換える。
+	const int subtreeEnd = mNodes[nodeIndex].subtreeEnd;
+	for (int current = nodeIndex; current < subtreeEnd; ++current)
+	{
+		nodeMatrices[current] = nodeMatrices[current] * transform;
+	}
+}
 
-	std::vector<Matrix> boneMatrices(mBones.size(), Matrix::Identity);
+int SkeletalMesh::FindNodeIndex(const std::string& nodeName) const
+{
+	const auto found = mNodeMap.find(nodeName);
+	return found != mNodeMap.end() ? found->second : -1;
+}
+
+int SkeletalMesh::GetParentNodeIndex(int nodeIndex) const
+{
+	if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= mNodes.size())
+	{
+		return -1;
+	}
+	return mNodes[nodeIndex].parent;
+}
+
+Matrix SkeletalMesh::GetBindNodeMatrix(int nodeIndex) const
+{
+	if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= mBindNodeMatrices.size())
+	{
+		return Matrix::Identity;
+	}
+	return mBindNodeMatrices[nodeIndex];
+}
+
+/**
+ * @brief 姿勢行列から各ボーンのスキニング行列を求める
+ * @param nodeMatrices 全ノードの姿勢行列
+ * @param boneMatrices ボーン番号順のスキニング行列の格納先
+ *
+ * オフセット行列で頂点をバインドポーズのボーンから見た位置へ戻し、
+ * 現在のノード行列で今のボーンの位置・向きへ置き直し、ルート逆行列でモデル空間の値にする。
+ */
+void SkeletalMesh::BuildBoneMatrices(
+	const std::vector<Matrix>& nodeMatrices,
+	std::vector<Matrix>& boneMatrices
+) const
+{
+	// 対応するノードが見つからないボーンは、頂点を動かさないよう単位行列のままにする。
+	// assignは容量が足りていれば再確保しないため、持ち回した配列なら毎フレームの確保が起きない。
+	boneMatrices.assign(mBones.size(), Matrix::Identity);
+	if (nodeMatrices.size() < mNodes.size())
+	{
+		return;
+	}
+
 	for (size_t boneIndex = 0; boneIndex < mBones.size(); ++boneIndex)
 	{
 		const int nodeIndex = mBones[boneIndex].nodeIndex;
@@ -555,9 +688,27 @@ void SkeletalMesh::BuildSkinnedVertices(
 		{
 			boneMatrices[boneIndex] =
 				mBones[boneIndex].offset *
-				nodeGlobals[nodeIndex] *
+				nodeMatrices[nodeIndex] *
 				mGlobalInverse;
 		}
+	}
+}
+
+/**
+ * @brief スキニング行列からCPUスキニング結果を生成する
+ * @param boneMatrices ボーン番号順のスキニング行列
+ * @param output 描画用頂点の格納先
+ *
+ * 各頂点を、影響を受けるボーンのスキニング行列で変換し、ウェイト付きで足し合わせる。
+ */
+void SkeletalMesh::SkinVertices(
+	const std::vector<Matrix>& boneMatrices,
+	std::vector<Vertex3D>& output
+) const
+{
+	if (boneMatrices.size() < mBones.size())
+	{
+		return;
 	}
 
 	output.resize(mSkinnedVertices.size());

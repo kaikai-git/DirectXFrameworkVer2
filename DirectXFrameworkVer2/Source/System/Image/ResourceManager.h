@@ -15,7 +15,7 @@ private:
 	static std::map<std::string, std::shared_ptr<Texture>> sTextureCache;
 	static std::map<std::string, std::shared_ptr<StaticMesh>> sStaticMeshCache;
 	static std::map<std::string, std::shared_ptr<SkeletalMesh>> sSkeletalMeshCache;
-	static std::map<std::string, std::shared_ptr<const SkeletalMesh::AnimationClip>> sAnimationCache;
+	static std::map<std::string, std::shared_ptr<const AnimationClip>> sAnimationCache;
 	static std::mutex sCacheMutex;	// 4つのキャッシュのmapを、スレッドをまたいだ同時アクセスから守る
 
 public:
@@ -42,5 +42,5 @@ public:
 	 * 動作切替中のFBX再解析と大量のキーデータのコピーを避ける。
 	 * 再生時刻は描画コンポーネント側に保持し、敵ごとの再生位置を独立させる。
 	 */
-	static std::shared_ptr<const SkeletalMesh::AnimationClip> LoadAnimation(const std::string& path);
+	static std::shared_ptr<const AnimationClip> LoadAnimation(const std::string& path);
 };
