@@ -13,6 +13,15 @@ class LightComponent;
 class GameObject;
 
 /**
+ * @brief 環境光の色と強さの組
+ */
+struct AmbientSetting
+{
+	DirectX::SimpleMath::Vector3 color{ 0.05f, 0.05f, 0.07f };
+	float intensity = 1.0f;
+};
+
+/**
  * @brief シーン内のライトを収集・選択するシングルトンクラス
  */
 class LightManager
@@ -21,8 +30,9 @@ private:
 	LightManager();
 	~LightManager();
 
-	DirectX::SimpleMath::Vector3 mAmbientColor{ 0.05f, 0.05f, 0.07f };
-	float mAmbientIntensity = 1.0f;
+	// 編集中は配置を確認しやすい明るさ、ゲーム中は本番の明るさで描画できるよう、環境光を二組持つ。
+	AmbientSetting mEditorAmbient;	// Edit中に使う環境光
+	AmbientSetting mGameAmbient;	// Play開始時から使う環境光。Releaseは起動直後からPlayなので常にこちら
 	std::filesystem::path mFilePath{ "assets/Data/Lighting/LightSettings.json" };
 	std::string mLastFileResult;
 	std::vector<LightComponent*> mLightComponents;
@@ -63,8 +73,13 @@ public:
 	void LoadLightSetting();
 	void SaveLightSetting() const;
 
-	const DirectX::SimpleMath::Vector3& GetAmbientColor() const { return mAmbientColor; }
-	float GetAmbientIntensity() const { return mAmbientIntensity; }
+	/**
+	 * @brief 現在の実行状態で描画に使う環境光を返す
+	 * @return Play・Pause中はゲーム用、Edit中は編集用の環境光
+	 */
+	const AmbientSetting& GetActiveAmbient() const;
+	const DirectX::SimpleMath::Vector3& GetAmbientColor() const { return GetActiveAmbient().color; }
+	float GetAmbientIntensity() const { return GetActiveAmbient().intensity; }
 
 };
 

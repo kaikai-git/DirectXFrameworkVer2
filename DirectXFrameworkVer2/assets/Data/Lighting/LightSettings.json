@@ -4,6 +4,12 @@
         0.32156863808631897,
         0.2862745225429535
     ],
-    "AmbientIntensity": 1.7000000476837158,
+    "AmbientIntensity": 2.0,
+    "GameAmbientColor": [
+        0.3294117748737335,
+        0.32156863808631897,
+        0.2862745225429535
+    ],
+    "GameAmbientIntensity": 0.5,
     "Version": 1
 }

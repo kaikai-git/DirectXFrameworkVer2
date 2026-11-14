@@ -10,6 +10,7 @@
 #include <cmath>
 #include "Physics/Physics.h"
 #include "DebugDraw.h"
+#include "SceneManager.h"
 
 namespace
 {
@@ -155,8 +156,9 @@ namespace
 LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame, int spotLimit, int pointLimit) const
 {
 	LightConstantBuffer buffer{};
-	buffer.ambientColor = mAmbientColor;
-	buffer.ambientIntensity = mAmbientIntensity;
+	const AmbientSetting& ambient = GetActiveAmbient();
+	buffer.ambientColor = ambient.color;
+	buffer.ambientIntensity = ambient.intensity;
 	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
@@ -417,6 +419,87 @@ void LightManager::UnregisterLightComponent(LightComponent* light)
 	std::erase(mLightComponents, light);
 }
 
+namespace
+{
+	/**
+	 * @brief 設定ファイルに環境光のキーがあれば読み込み、無い項目は現在の値を残す
+	 * @param root 設定ファイルのルート
+	 * @param colorKey 色のキー
+	 * @param intensityKey 強さのキー
+	 * @param ambient 読み込み先
+	 */
+	void ReadAmbientSetting(const nlohmann::json& root, const char* colorKey,
+		const char* intensityKey, AmbientSetting& ambient)
+	{
+		if (root.contains(colorKey) &&
+			root.at(colorKey).is_array() &&
+			root.at(colorKey).size() >= 3)
+		{
+			const nlohmann::json& color = root.at(colorKey);
+			ambient.color.x = color[0].get<float>();
+			ambient.color.y = color[1].get<float>();
+			ambient.color.z = color[2].get<float>();
+		}
+
+		ambient.intensity = root.value(intensityKey, ambient.intensity);
+		// 負の強さはシェーダーで光を打ち消して画面を不自然に暗くするため、0未満にはしない。
+		ambient.intensity = (std::max)(ambient.intensity, 0.0f);
+	}
+
+	/**
+	 * @brief 環境光を設定ファイルへ書き込む
+	 * @param root 書き込み先のルート
+	 * @param colorKey 色のキー
+	 * @param intensityKey 強さのキー
+	 * @param ambient 書き込む環境光
+	 */
+	void WriteAmbientSetting(nlohmann::json& root, const char* colorKey,
+		const char* intensityKey, const AmbientSetting& ambient)
+	{
+		root[colorKey] = {
+			ambient.color.x,
+			ambient.color.y,
+			ambient.color.z
+		};
+		root[intensityKey] = ambient.intensity;
+	}
+
+	/**
+	 * @brief 環境光一組分の編集欄を描画する
+	 * @param label 見出し。二組の欄でImGuiのIDが衝突しないようIDにも使う
+	 * @param ambient 編集する環境光
+	 * @param isActive 現在の描画に使われている場合true
+	 */
+	void DrawAmbientSettingEditor(const char* label, AmbientSetting& ambient, bool isActive)
+	{
+		ImGui::PushID(label);
+		// 編集しても画面が変わらない側を触って戸惑わないよう、今の描画に使われている側を示す。
+		if (isActive)
+		{
+			ImGui::Text("%s (Active)", label);
+		}
+		else
+		{
+			ImGui::TextDisabled("%s", label);
+		}
+		ImGui::ColorEdit3("Color", &ambient.color.x);
+		ImGui::DragFloat("Intensity", &ambient.intensity, 0.01f, 0.0f, 10.0f);
+		ImGui::PopID();
+	}
+}
+
+const AmbientSetting& LightManager::GetActiveAmbient() const
+{
+	// 保存した値を書き換えずに実行状態から選ぶことで、Play開始でゲーム用へ切り替わり、
+	// Stopでは復元処理を持たなくても編集用へ戻る。
+	// Pause中もゲームの見た目のまま止めて確認できるよう、Runtimeの間はゲーム用を使い続ける。
+	if (SceneManager::GetInstance().IsRuntimeSession())
+	{
+		return mGameAmbient;
+	}
+	return mEditorAmbient;
+}
+
 /**
  * @brief 環境ライト情報をロード
  *
@@ -441,17 +524,11 @@ void LightManager::LoadLightSetting()
 		nlohmann::json root;
 		file >> root;
 		//アンビエント情報ロード
-		if (root.contains("AmbientColor") &&
-			root["AmbientColor"].is_array() &&
-			root["AmbientColor"].size() >= 3)
-		{
-			mAmbientColor.x = root["AmbientColor"][0].get<float>();
-			mAmbientColor.y = root["AmbientColor"][1].get<float>();
-			mAmbientColor.z = root["AmbientColor"][2].get<float>();
-		}
-
-		mAmbientIntensity = root.value("AmbientIntensity", mAmbientIntensity);
-		mAmbientIntensity = (std::max)(mAmbientIntensity, 0.0f);
+		// 編集用は従来のキーを使い、ゲーム用を追加する前の設定ファイルもそのまま読めるようにする。
+		ReadAmbientSetting(root, "AmbientColor", "AmbientIntensity", mEditorAmbient);
+		// ゲーム用のキーが無い古い設定では、Play開始で明るさが変わらないよう編集用と同じ値から始める。
+		mGameAmbient = mEditorAmbient;
+		ReadAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
 		mLastFileResult = "Light settings loaded.";
 	}
 	catch (const std::exception& exception)
@@ -464,8 +541,9 @@ void LightManager::LoadLightSetting()
 
 
 /**
- * @brief 環境ライト情報を保存　現状はGUIで値をかえたときに変更
+ * @brief 環境ライト情報を保存　現状はLightSettingウィンドウのSaveボタンで呼ぶ
  *
+ * Play中に保存しても、編集用とゲーム用をそれぞれのキーへ書き込むため互いを上書きしない。
  */
 void LightManager::SaveLightSetting() const
 {
@@ -488,12 +566,8 @@ void LightManager::SaveLightSetting() const
 
 	nlohmann::json root;
 	root["Version"] = 1;
-	root["AmbientColor"] = {
-		mAmbientColor.x,
-		mAmbientColor.y,
-		mAmbientColor.z
-	};
-	root["AmbientIntensity"] = mAmbientIntensity;
+	WriteAmbientSetting(root, "AmbientColor", "AmbientIntensity", mEditorAmbient);
+	WriteAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
 
 	std::ofstream file(mFilePath);
 	if (!file)
@@ -509,8 +583,8 @@ void LightManager::SaveLightSetting() const
 
 void LightManager::DebugWindow()
 {
-	// 以前保存された極小サイズのウィンドウでも操作できる大きさに戻す。
-	ImGui::SetNextWindowSize(ImVec2(350.0f, 220.0f), ImGuiCond_Once);
+	// 以前保存された極小サイズのウィンドウでも、編集用とゲーム用の両方を操作できる大きさに戻す。
+	ImGui::SetNextWindowSize(ImVec2(350.0f, 300.0f), ImGuiCond_Once);
 
 	if (!ImGui::Begin("LightSetting"))
 	{
@@ -520,14 +594,12 @@ void LightManager::DebugWindow()
 
 	ImGui::TextUnformatted("Lighting Settings");
 	ImGui::Separator();
-	ImGui::ColorEdit3("Ambient Color", &mAmbientColor.x);
-	ImGui::DragFloat(
-		"Ambient Intensity",
-		&mAmbientIntensity,
-		0.01f,
-		0.0f,
-		10.0f
-	);
+	const bool isGameAmbientActive = SceneManager::GetInstance().IsRuntimeSession();
+	DrawAmbientSettingEditor("Editor Ambient", mEditorAmbient, !isGameAmbientActive);
+	ImGui::Spacing();
+	// Play開始時に切り替わる値であることを、欄の名前だけで判断できるようにする。
+	DrawAmbientSettingEditor("Game Ambient (Play Start)", mGameAmbient, isGameAmbientActive);
+	ImGui::Separator();
 
 	if (ImGui::Button("Save Light Settings"))
 	{
