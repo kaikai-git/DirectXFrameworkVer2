@@ -1348,6 +1348,9 @@
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\UnlitModelPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\ModelPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>

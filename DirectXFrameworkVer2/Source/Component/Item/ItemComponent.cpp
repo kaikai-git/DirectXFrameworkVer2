@@ -5,6 +5,7 @@
 #include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
 #include "GameObject.h"
+#include "MeshRenderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include <algorithm>
@@ -194,6 +195,8 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 		}
 	}
 
+	ApplyHeldLighting();
+
 	//選択中のアイテムだけを有効にして、画面右下へ3Dモデルとして表示する
 	mOwner->SetActive(mIsHeld);
 }
@@ -215,10 +218,21 @@ void ItemComponent::ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosi
 
 	mIsInInventory = false;
 	mIsHeld = false;
+	ApplyHeldLighting();
 
 	//再び調べて拾えるワールドアイテムの状態へ戻す
 	SetColliderEnabled(true);
 	mOwner->SetActive(true);
+}
+
+void ItemComponent::ApplyHeldLighting()
+{
+	// 手元のアイテムは暗い部屋でも形を見分けられるようUnlitにする。
+	// ワールドに置いてある間や投げている途中は、暗がりで光って見えないよう通常のライティングに戻す。
+	if (auto* meshRenderer = mOwner->GetComponent<MeshRenderer>())
+	{
+		meshRenderer->SetUnlit(mIsHeld);
+	}
 }
 
 void ItemComponent::SetColliderEnabled(bool enabled)

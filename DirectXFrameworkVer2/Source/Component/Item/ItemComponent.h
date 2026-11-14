@@ -45,6 +45,13 @@ private:
 	 */
 	void GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const;
 
+	/**
+	 * @brief 手に持っている間だけ、モデルをライトと影の影響を受けない表示にする
+	 *
+	 * mIsHeldを更新した後に呼ぶ。
+	 */
+	void ApplyHeldLighting();
+
 protected:
 	//派生アイテムが自身の分類を固定するために使用する
 	void SetItemType(ItemType itemType) { mItemType = itemType; }

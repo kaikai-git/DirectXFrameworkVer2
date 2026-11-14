@@ -85,20 +85,20 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 166.80712890625,
-                        "y": 1.6500020027160645,
-                        "z": 8.70893669128418
+                        "x": 207.22396850585938,
+                        "y": 1.649997591972351,
+                        "z": 106.7193832397461
                     },
                     "Rotation": {
-                        "w": 0.7579101920127869,
-                        "x": -0.0,
-                        "y": -0.652358889579773,
-                        "z": -0.0
+                        "w": 0.5484496355056763,
+                        "x": 0.0,
+                        "y": 0.8361836075782776,
+                        "z": 0.0
                     },
                     "Scale": {
-                        "x": 0.9999971389770508,
+                        "x": 1.0,
                         "y": 1.0,
-                        "z": 0.9999971389770508
+                        "z": 1.0
                     },
                     "Type": "Transform"
                 },
@@ -288,15 +288,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 54.43873977661133,
-                        "y": 16.49864959716797,
-                        "z": 145.45497131347656
+                        "x": 152.36422729492188,
+                        "y": 59.98230743408203,
+                        "z": 100.33930969238281
                     },
                     "Rotation": {
-                        "w": 0.5846117734909058,
-                        "x": 0.20817121863365173,
-                        "y": 0.7387157678604126,
-                        "z": -0.2630452811717987
+                        "w": -0.6189718842506409,
+                        "x": -0.18100003898143768,
+                        "y": -0.7335530519485474,
+                        "z": 0.21450591087341309
                     },
                     "Scale": {
                         "x": 2.0,
@@ -11137,6 +11137,129 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "7ba0f5ad-201799f7-4632266-dbfa0f56"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 245.78121948242188,
+                        "y": 32.00689697265625,
+                        "z": 96.30361938476563
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": -0.21609529852867126,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.44709399342536926,
+                        "y": 0.43219101428985596,
+                        "z": 0.44709399342536926
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "279cbd03-c010-42a5-a08a-ed0476cb4b68",
+                            "Uuid": "afc2975e-ea453722-dbe135e6-e1d6161e"
+                        },
+                        {
+                            "LocalId": "a06b4f30-32f9-4c3e-a0ac-03b72a7a5b91",
+                            "Uuid": "6f75b760-af744113-7d1bfd34-7df74f58"
+                        }
+                    ],
+                    "PrefabName": "LightLampPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LightLampPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6f75b760-af744113-7d1bfd34-7df74f58"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 60.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "6f75b760-af744113-7d1bfd34-7df74f58",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.46000000834465027,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "afc2975e-ea453722-dbe135e6-e1d6161e"
         }
     ]
 }

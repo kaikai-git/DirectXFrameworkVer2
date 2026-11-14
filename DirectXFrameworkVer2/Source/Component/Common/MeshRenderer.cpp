@@ -38,8 +38,38 @@ MeshRenderer::~MeshRenderer()
 
 bool MeshRenderer::BindDrawShader()
 {
+	// 手に持っている間は周囲が暗くても見分けられるよう、ライトと影を計算しないシェーダーに差し替える。
+	// Unlit用の作成に失敗していた場合は、アイテムが映らなくなるより通常のライティングで描くほうを選ぶ。
+	if (mIsUnlit && mUnlitShader.IsValid())
+	{
+		mUnlitShader.SetGPU();
+		return true;
+	}
 	mShader.SetGPU();
 	return true;
+}
+
+/**
+ * @brief ライトと影を無視して素材の色のまま描画するかを切り替える
+ *
+ * Unlit用のシェーダーは、初めてtrueを指定したときに作成する。
+ * 作成に失敗した場合は、通常のライティングで描画を続ける。
+ * @param unlit ライティングを無視する場合はtrue
+ */
+void MeshRenderer::SetUnlit(bool unlit)
+{
+	mIsUnlit = unlit;
+
+	// Unlitを使うのは手に持ったアイテムだけなので、全MeshRendererで用意せずに初めて必要になったときに作る。
+	// 通常はビルド時に出力した.csoを読むだけで済むため、プレイ中に拾った瞬間に作っても描画は止まらない。
+	if (!unlit || mUnlitShader.IsValid())
+	{
+		return;
+	}
+	if (FAILED(mUnlitShader.Create("Shader/ModelVertexShader.hlsl", "Shader/UnlitModelPixelShader.hlsl", InputElementType::Model)))
+	{
+		std::cerr << "MeshRenderer: Unlit shader creation failed." << std::endl;
+	}
 }
 
 void MeshRenderer::Draw(Renderer* renderer)

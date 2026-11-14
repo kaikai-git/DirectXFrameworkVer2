@@ -214,7 +214,7 @@
             "EventType": 2,
             "Label": "CuttingA",
             "Loop": false,
-            "MaxDistance": 150.0
+            "MaxDistance": 200.0
         },
         {
             "AffectsGameplay": true,
@@ -223,7 +223,7 @@
             "EventType": 2,
             "Label": "CuttingB",
             "Loop": false,
-            "MaxDistance": 150.0
+            "MaxDistance": 200.0
         },
         {
             "AffectsGameplay": false,
