@@ -288,15 +288,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 37.283512115478516,
-                        "y": 72.96109771728516,
-                        "z": 162.63003540039063
+                        "x": 54.43873977661133,
+                        "y": 16.49864959716797,
+                        "z": 145.45497131347656
                     },
                     "Rotation": {
-                        "w": -0.5134111046791077,
-                        "x": -0.2669801712036133,
-                        "y": -0.7235707640647888,
-                        "z": 0.37626582384109497
+                        "w": 0.5846117734909058,
+                        "x": 0.20817121863365173,
+                        "y": 0.7387157678604126,
+                        "z": -0.2630452811717987
                     },
                     "Scale": {
                         "x": 2.0,
@@ -719,7 +719,7 @@
                     "Enable": true,
                     "MinimumDistanceFactor": 0.25,
                     "MinimumVisibility": 0.20000000298023224,
-                    "StartCooking": false,
+                    "StartCooking": true,
                     "SuspicionDecrease": 0.05000000074505806,
                     "SuspicionIncrease": 6.0,
                     "Type": "EnemyAIController"
@@ -1675,7 +1675,7 @@
                     "AgentHeight": 6.0,
                     "AgentMaxClimb": 0.4000000059604645,
                     "AgentMaxSlope": 45.0,
-                    "AgentRadius": 5.0,
+                    "AgentRadius": 4.0,
                     "CellHeight": 0.6899999976158142,
                     "CellSize": 1.3700000047683716,
                     "DetailSampleDistance": 6.0,
@@ -2373,20 +2373,20 @@
                     "Enable": true,
                     "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
                     "Position": {
-                        "x": -67.68193054199219,
+                        "x": -64.85358428955078,
                         "y": -14.778154373168945,
-                        "z": 56.20527648925781
+                        "z": 55.91118621826172
                     },
                     "Rotation": {
                         "w": 0.9985457062721252,
                         "x": -0.0,
-                        "y": 0.05391229689121246,
+                        "y": 0.05391230434179306,
                         "z": -0.0
                     },
                     "Scale": {
-                        "x": 6.0,
-                        "y": 6.0,
-                        "z": 6.0
+                        "x": 7.0,
+                        "y": 8.0,
+                        "z": 7.0
                     },
                     "Type": "Transform"
                 },
@@ -2839,224 +2839,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "93388dd5-1147fe1e-b2f94985-84138c40"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "4f4e2805-941f5be8-5225370f-b9c24504",
-                    "Position": {
-                        "x": -71.1534194946289,
-                        "y": 4.900007724761963,
-                        "z": -12.856389999389648
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": -0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 7.0,
-                        "y": 7.0,
-                        "z": 7.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
-                            "Uuid": "e2ce788b-d2dde17a-457c7de2-2a652a37"
-                        },
-                        {
-                            "LocalId": "2ca118f-d9b8f45e-183cdb4e-c8dc036b",
-                            "Uuid": "a9c5e01e-a9aef2e8-2c050bab-ab1fa806"
-                        },
-                        {
-                            "LocalId": "ac44be10-adc21048-c89c40c7-af3aed4",
-                            "Uuid": "19271f90-22eb4768-d8510927-2a969be2"
-                        },
-                        {
-                            "LocalId": "ac49e3f9-8f47a3dc-d1a15b47-bc4d9ab",
-                            "Uuid": "f01eb8b0-1f1238fa-e9b3d368-2be051ee"
-                        }
-                    ],
-                    "PrefabName": "LockerPrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Locker",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "19271f90-22eb4768-d8510927-2a969be2"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "lockerbody",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "lockerbody",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "19271f90-22eb4768-d8510927-2a969be2",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": -0.0,
-                        "y": 0.0,
-                        "z": -0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "LockerBody",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "a9c5e01e-a9aef2e8-2c050bab-ab1fa806"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "lockerdoor",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "lockerdoor",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "19271f90-22eb4768-d8510927-2a969be2",
-                    "Position": {
-                        "x": -0.6000000238418579,
-                        "y": 0.0,
-                        "z": 0.699999988079071
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.6210860013961792,
-                        "y": -0.0013469457626342773,
-                        "z": 0.03644149750471115
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Size": {
-                        "x": 1.2432899475097656,
-                        "y": 3.9432899951934814,
-                        "z": 0.18283100426197052
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "CameraTransitionDuration": 0.5,
-                    "CloseAngle": 0.0,
-                    "Enable": true,
-                    "LockerCamTObj": "e2ce788b-d2dde17a-457c7de2-2a652a37",
-                    "OpenAngle": -90.0,
-                    "OpenDuration": 0.5,
-                    "Type": "LockerBehaviour"
-                }
-            ],
-            "Layer": 4,
-            "Name": "LockerDoor",
-            "Space": 0,
-            "Tag": 4,
-            "Uuid": "f01eb8b0-1f1238fa-e9b3d368-2be051ee"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "19271f90-22eb4768-d8510927-2a969be2",
-                    "Position": {
-                        "x": 0.20000000298023224,
-                        "y": 1.5,
-                        "z": -0.20000000298023224
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "LockerCameraPos",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "e2ce788b-d2dde17a-457c7de2-2a652a37"
         },
         {
             "Active": true,
@@ -3923,7 +3705,7 @@
                     "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
                         "x": 64.64893341064453,
-                        "y": 3.900632858276367,
+                        "y": 1.718079924583435,
                         "z": 143.04428100585938
                     },
                     "Rotation": {
@@ -11209,6 +10991,152 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "6d1c5ac6-ecbd-4223-8af0-07941697e56e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 61.985469818115234,
+                        "y": -9.805233001708984,
+                        "z": 81.05868530273438
+                    },
+                    "Rotation": {
+                        "w": 0.9998482465744019,
+                        "x": -0.0,
+                        "y": -0.01742059364914894,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999237060547,
+                        "y": 5.300000190734863,
+                        "z": 5.299999237060547
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5081961154937744,
+                        "z": -0.01043170690536499
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.648284673690796,
+                        "y": 3.016392707824707,
+                        "z": 1.6721304655075073
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
+                            "Uuid": "9900a48a-691287b3-e7483606-9b376c63"
+                        }
+                    ],
+                    "PrefabName": "WornDresserPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9900a48a-691287b3-e7483606-9b376c63"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -66.45733642578125,
+                        "y": -10.452295303344727,
+                        "z": 3.7269864082336426
+                    },
+                    "Rotation": {
+                        "w": -0.08409088850021362,
+                        "x": 0.0,
+                        "y": 0.996458113193512,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300013542175293,
+                        "y": 5.300000190734863,
+                        "z": 5.300013542175293
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5081961154937744,
+                        "z": -0.01043170690536499
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.648284673690796,
+                        "y": 3.016392707824707,
+                        "z": 1.6721304655075073
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
+                            "Uuid": "7ba0f5ad-201799f7-4632266-dbfa0f56"
+                        }
+                    ],
+                    "PrefabName": "WornDresserPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7ba0f5ad-201799f7-4632266-dbfa0f56"
         }
     ]
 }
