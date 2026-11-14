@@ -7,7 +7,11 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
 #include "Shader.h"
+#include <dxgi1_6.h>
 #include <filesystem>
+#include <iostream>
+#include <wrl/client.h>
+#pragma comment(lib, "dxgi.lib")	// GPUを選ぶためのDXGIファクトリー作成に必要
 using namespace DirectX::SimpleMath;
 
 namespace
@@ -69,6 +73,75 @@ namespace
 		}
 		return true;
 	}
+
+	/**
+	 * @brief 内蔵GPUと外部GPUを積んだPCで、描画性能の高いGPUのアダプターを選ぶ
+	 *
+	 * D3D11CreateDeviceへアダプターを指定しないと既定のアダプターが使われ、
+	 * ノートPCでは描画性能の低い内蔵GPUで動いてしまうことがある。
+	 * @return 高性能GPUのアダプター。選べない環境ではnullptr
+	 */
+	Microsoft::WRL::ComPtr<IDXGIAdapter1> FindHighPerformanceAdapter()
+	{
+		Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
+		if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()))))
+		{
+			return nullptr;
+		}
+		// GPUの性能順での列挙はIDXGIFactory6（Windows 10 1803以降）にしか無いため、
+		// 使えない環境では従来どおり既定のアダプターに任せる。
+		Microsoft::WRL::ComPtr<IDXGIFactory6> factory6;
+		if (FAILED(factory.As(&factory6)))
+		{
+			return nullptr;
+		}
+		Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
+		for (UINT index = 0;
+			SUCCEEDED(factory6->EnumAdapterByGpuPreference(
+				index, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(adapter.ReleaseAndGetAddressOf())));
+			++index)
+		{
+			DXGI_ADAPTER_DESC1 desc{};
+			if (FAILED(adapter->GetDesc1(&desc)))
+			{
+				continue;
+			}
+			// Microsoft Basic Render DriverなどのソフトウェアはGPUより遅いため、高性能側に並んでいても選ばない。
+			if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
+			{
+				continue;
+			}
+			return adapter;
+		}
+		return nullptr;
+	}
+
+	/**
+	 * @brief デバイスが実際に使っているGPU名をコンソールへ出力する
+	 * @param device 作成済みのデバイス
+	 *
+	 * 高性能GPUを選べずに既定のアダプターへ戻った場合も、起動ログから気付けるようにする。
+	 */
+	void LogDeviceAdapter(ID3D11Device* device)
+	{
+		Microsoft::WRL::ComPtr<IDXGIDevice> dxgiDevice;
+		Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
+		DXGI_ADAPTER_DESC desc{};
+		if (FAILED(device->QueryInterface(IID_PPV_ARGS(dxgiDevice.GetAddressOf()))) ||
+			FAILED(dxgiDevice->GetAdapter(adapter.GetAddressOf())) ||
+			FAILED(adapter->GetDesc(&desc)))
+		{
+			return;
+		}
+		// コンソールは他のログと同じナロー文字列で出力しているため、GPU名もシステムの文字コードへ変換する。
+		// DescriptionはWCHAR128文字なので、1文字2バイトの文字コードでも収まる大きさを確保する。
+		char name[256]{};
+		if (WideCharToMultiByte(CP_ACP, 0, desc.Description, -1, name, static_cast<int>(sizeof(name)), nullptr, nullptr) == 0)
+		{
+			return;
+		}
+		std::cout << "Renderer: GPU = " << name << std::endl;
+	}
 }
 
 Renderer::Renderer() = default;
@@ -104,21 +177,44 @@ HRESULT Renderer::InitDevice()
 	HRESULT hr = S_OK;
 
 	////DeviceとContextだけ作る
-	hr = D3D11CreateDevice(
-		nullptr,
-		D3D_DRIVER_TYPE_HARDWARE,
-		nullptr,
-		D3D11_CREATE_DEVICE_BGRA_SUPPORT, // Direct2Dとの連携に必要
-		nullptr,
-		0,
-		D3D11_SDK_VERSION,
-		&sDevice,
-		&sFeatureLevel,
-		&sDeviceContext
-	);
+	// 内蔵GPUと外部GPUを積んだノートPCでも描画性能の高いGPUで動かすため、アダプターを明示的に選ぶ。
+	const Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter = FindHighPerformanceAdapter();
+	if (adapter)
+	{
+		// アダプターを指定する場合、ドライバー種別はUNKNOWNにしないとD3D11CreateDeviceが失敗する。
+		hr = D3D11CreateDevice(
+			adapter.Get(),
+			D3D_DRIVER_TYPE_UNKNOWN,
+			nullptr,
+			D3D11_CREATE_DEVICE_BGRA_SUPPORT, // Direct2Dとの連携に必要
+			nullptr,
+			0,
+			D3D11_SDK_VERSION,
+			&sDevice,
+			&sFeatureLevel,
+			&sDeviceContext
+		);
+	}
+	// 選んだGPUでデバイスを作れない場合も起動できるよう、従来どおり既定のアダプターで作り直す。
+	if (!adapter || FAILED(hr))
+	{
+		hr = D3D11CreateDevice(
+			nullptr,
+			D3D_DRIVER_TYPE_HARDWARE,
+			nullptr,
+			D3D11_CREATE_DEVICE_BGRA_SUPPORT, // Direct2Dとの連携に必要
+			nullptr,
+			0,
+			D3D11_SDK_VERSION,
+			&sDevice,
+			&sFeatureLevel,
+			&sDeviceContext
+		);
+	}
 
 	if (FAILED(hr)) return hr;
 	sDeviceContextThreadId = std::this_thread::get_id();
+	LogDeviceAdapter(sDevice);
 
 
 	// ラスタライザステート設定
