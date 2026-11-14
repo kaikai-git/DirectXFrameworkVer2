@@ -108,7 +108,7 @@
                         "y": 2.5,
                         "z": 0.0
                     },
-                    "DrawCollider": false,
+                    "DrawCollider": true,
                     "Enable": true,
                     "Height": 29.299999237060547,
                     "Radius": 3.200000047683716,
@@ -136,18 +136,6 @@
                     "DetectRange": 30.0,
                     "Enable": true,
                     "Type": "PlayerDetector"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "DrawCollider": true,
-                    "Enable": true,
-                    "Height": 23.899999618530273,
-                    "Radius": 3.3499999046325684,
-                    "Type": "CapsuleCollider"
                 },
                 {
                     "CrossFadeSeconds": 0.11999999731779099,
@@ -417,7 +405,7 @@
                     "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
                     "Position": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 12.0,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -462,8 +450,8 @@
                     "Enable": true,
                     "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
                     "Position": {
-                        "x": -1.0,
-                        "y": -1.350000023841858,
+                        "x": -2.700000047683716,
+                        "y": 2.5,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -508,8 +496,8 @@
                     "Enable": true,
                     "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
                     "Position": {
-                        "x": 1.0,
-                        "y": -1.350000023841858,
+                        "x": 2.700000047683716,
+                        "y": 2.5,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -555,7 +543,7 @@
                     "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
                     "Position": {
                         "x": 0.0,
-                        "y": -2.9000000953674316,
+                        "y": -8.949999809265137,
                         "z": 0.0
                     },
                     "Rotation": {

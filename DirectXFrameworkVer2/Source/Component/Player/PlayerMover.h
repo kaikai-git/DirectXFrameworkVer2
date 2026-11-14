@@ -62,6 +62,7 @@ public :
 	 */
 	float GetCrouchAmount() const;
 	float GetStandingHeight() const { return mStandingHeight; }	//立ち姿勢のカメラの高さ
+	float GetSquatHeight() const { return mSquatHeight; }		//しゃがみ姿勢のカメラの高さ
 	//しゃがみ
 	void DebugComponent()override;
 	void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
