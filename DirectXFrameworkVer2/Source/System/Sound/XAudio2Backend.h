@@ -31,7 +31,7 @@ private:
 		{"BGM_TitleB", true},
 		{"BGM_TitleC", true},
 		{"BGM_Chace", true},
-		{"BGM_Game", true, 0.3f},	
+		{"BGM_Game", true, 0.1f},	
 	};
 
 	IXAudio2* mXAudio2 = NULL;

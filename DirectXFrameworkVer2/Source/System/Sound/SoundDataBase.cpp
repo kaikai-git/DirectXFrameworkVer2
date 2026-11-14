@@ -82,6 +82,10 @@ SoundDataBase::SoundDataBase()
 	// 見つかったことをプレイヤーへ知らせる演出音なので、距離で減衰させず、敵の聴覚にも届けない。
 	mDefinitions[static_cast<size_t>(SELabel::Discovery)] = {
 		"SE_Discavary", 1.0f, false, false, 0.0f, SoundEventType::PlayerAction };
+	// 取り外しにかかる秒数は通気口ごとに変えられるため、音源より長く調べ続けても途切れないようループさせ、
+	// 手を離した時や外れた時に発生元を指定して停止する。
+	mDefinitions[static_cast<size_t>(SELabel::VentCover)] = {
+		"SE_VentCover", 1.0f, true, false, 10.0f, SoundEventType::PlayerAction };
 
 	//mDefinitions[static_cast<size_t>(SELabel::Walk)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };

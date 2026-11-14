@@ -27,6 +27,11 @@ VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, const int& updateOrder
 	RegisterBoolProperty("IsRemoved", "Removed", mIsRemoved, RuntimeFlags);
 }
 
+VentCoverBehaviour::~VentCoverBehaviour()
+{
+	SetRemoveSoundPlaying(false);
+}
+
 void VentCoverBehaviour::StartRuntime()
 {
 	if (mOwner->GetLayer() != Layer::Interactable)
@@ -38,6 +43,7 @@ void VentCoverBehaviour::StartRuntime()
 	mElapsedTime = 0.0f;
 	mIsRemoved = false;
 	mIsHoldRequested = false;
+	SetRemoveSoundPlaying(false);
 }
 
 void VentCoverBehaviour::UpdateRuntime(float deltaTime)
@@ -46,6 +52,9 @@ void VentCoverBehaviour::UpdateRuntime(float deltaTime)
 	// 記録を毎回消費することで、終了通知の有無によらず調べていないフレームには進行しない。
 	const bool isHoldRequested = mIsHoldRequested;
 	mIsHoldRequested = false;
+	// 進行が進むフレームだけ作業音を鳴らす。視線を外した場合は終了通知が届かないため、
+	// 記録の有無で毎フレーム判定し、調べるのをやめた時点で止める。
+	SetRemoveSoundPlaying(isHoldRequested && !mIsRemoved);
 	if (!isHoldRequested || mIsRemoved)
 	{
 		return;
@@ -57,6 +66,8 @@ void VentCoverBehaviour::UpdateRuntime(float deltaTime)
 	if (mElapsedTime >= duration)
 	{
 		mIsRemoved = true;
+		// 非アクティブにすると以降の更新が呼ばれず作業音を止められないため、先に止めてから外れた音へ切り替える。
+		SetRemoveSoundPlaying(false);
 		SoundManager::GetInstance().PlaySE(SELabel::ItemDrop);
 		// 非アクティブなGameObjectは描画・移動の当たり判定・調査レイのすべてから外れるため、これだけでダクトを通れるようになる。
 		// 外れた後にこのComponentが行う処理は無いので、自身の更新が止まっても問題ない。
@@ -81,6 +92,29 @@ void VentCoverBehaviour::OnInteracting(GameObject* interactor)
 void VentCoverBehaviour::OnInteractEnd(GameObject*)
 {
 	mIsHoldRequested = false;
+	// 手を離した直後に無効化・非アクティブ化されると更新で止められないため、終了通知の時点でも止める。
+	SetRemoveSoundPlaying(false);
+}
+
+void VentCoverBehaviour::SetRemoveSoundPlaying(bool shouldPlay)
+{
+	if (shouldPlay == mIsRemoveSoundPlaying)
+	{
+		return;
+	}
+
+	// ループするSEなので、毎フレームPlaySEを呼ぶとVoiceが重なり、停止後も音が残ってしまう。
+	// 状態が切り替わった時だけ再生・停止し、発生元を指定して他の通気口の音を止めないようにする。
+	mIsRemoveSoundPlaying = shouldPlay;
+	SoundManager& sound = SoundManager::GetInstance();
+	if (shouldPlay)
+	{
+		sound.PlaySE(SELabel::VentCover, 1.0f, mOwner);
+	}
+	else
+	{
+		sound.StopSE(SELabel::VentCover, mOwner);
+	}
 }
 
 bool VentCoverBehaviour::CanHoldProgress(const GameObject* interactor) const

@@ -233,6 +233,15 @@
             "Label": "Discovery",
             "Loop": false,
             "MaxDistance": 0.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_VentCover",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "VentCover",
+            "Loop": true,
+            "MaxDistance": 10.0
         }
     ],
     "Version": 1

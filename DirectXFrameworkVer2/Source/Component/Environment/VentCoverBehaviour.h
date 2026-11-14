@@ -19,6 +19,8 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	VentCoverBehaviour(GameObject* owner, const int& updateOrder = 100);
+	/** @brief 外している途中でシーンが破棄されても、ループする作業音を残さないよう停止する */
+	~VentCoverBehaviour() override;
 
 	/** @brief Play開始時に進行を初期状態へ戻し、調査レイの対象レイヤーへ登録する */
 	void StartRuntime() override;
@@ -47,6 +49,13 @@ private:
 	float mElapsedTime = 0.0f;						//調べ続けた累計秒数。手を離しても戻さない
 	bool mIsRemoved = false;						//カバーが外れたか
 	bool mIsHoldRequested = false;					//OnInteractingで調べられ、次の更新で進行を進めるか
+	bool mIsRemoveSoundPlaying = false;				//外している間の作業音を鳴らしているか
+
+	/**
+	 * @brief 外している間の作業音を、状態が変わった時だけ再生・停止する
+	 * @param shouldPlay 作業音を鳴らすべき場合はtrue
+	 */
+	void SetRemoveSoundPlaying(bool shouldPlay);
 
 	/**
 	 * @brief 調べている相手が必要な工具を手に持っているかを判定する

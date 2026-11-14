@@ -43,6 +43,7 @@ enum class SELabel
 	CuttingA,	//調理中の敵が鉈をまな板へ振り下ろす音A。Bと交互に鳴らして同じ音の繰り返しに聞こえにくくする
 	CuttingB,	//調理中の敵が鉈をまな板へ振り下ろす音B
 	Discovery,	//敵がプレイヤーを発見して追跡を始めたときに鳴らす音
+	VentCover,	//通気口のカバーを外している間に鳴らす作業音
 	Max
 };
 
@@ -102,6 +103,7 @@ inline const char* GetLabelName(SELabel label)
 	case SELabel::CuttingA: return "CuttingA";
 	case SELabel::CuttingB: return "CuttingB";
 	case SELabel::Discovery: return "Discovery";
+	case SELabel::VentCover: return "VentCover";
 
 
 	default:              return "Unknown";

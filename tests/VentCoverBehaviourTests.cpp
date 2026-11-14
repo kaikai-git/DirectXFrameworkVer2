@@ -12,6 +12,8 @@
 #include "Physics/Physics.h"
 #include "Renderer.h"
 #include "SceneManager.h"
+#include "SoundDataBase.h"
+#include "SoundManager.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
 #include <cmath>
@@ -126,26 +128,39 @@ namespace
 		playerFixture.detector->UpdateRuntime(0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == coverFixture.object, "Aim ray must find the cover");
 
+		// 作業音は発生元ごとに管理されるため、カバーのGameObjectを指定して鳴っているかを調べる。
+		SoundManager& sound = SoundManager::GetInstance();
+		const auto isRemoveSoundPlaying = [&]() { return sound.IsSEPlaying(SELabel::VentCover, coverFixture.object); };
+		Require(!isRemoveSoundPlaying(), "Remove sound must not play before holding");
+
 		// 1秒調べると残量が1/3減り、手を離しても進行は残る。
 		cover->OnInteractStart(player);
 		HoldOneFrame(cover, player, 1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Remaining ratio must follow the elapsed time");
+		Require(isRemoveSoundPlaying(), "Remove sound must play while holding");
 		cover->OnInteractEnd(player);
+		Require(!isRemoveSoundPlaying(), "Releasing must stop the remove sound");
 		cover->UpdateRuntime(1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Releasing must keep the progress but not advance it");
+		Require(!isRemoveSoundPlaying(), "Remove sound must stay stopped after releasing");
 
-		// 視線を外すと終了通知が来なくても進まない。
+		// 視線を外すと終了通知が来なくても進まず、作業音も止まる。
 		HoldOneFrame(cover, player, 0.0f);
+		Require(isRemoveSoundPlaying(), "Holding again must restart the remove sound");
 		cover->UpdateRuntime(1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Frames without OnInteracting must not advance");
+		Require(!isRemoveSoundPlaying(), "Looking away must stop the remove sound");
 		Require(!cover->IsRemoved(), "Cover must stay attached before the duration");
 		Require(coverFixture.object->IsActive(), "Cover must stay in place before removal");
 
 		// 残りの2秒を調べ切ると外れ、GameObjectごと非アクティブになる。
 		HoldOneFrame(cover, player, 1.9f);
 		Require(!cover->IsRemoved(), "Cover must not come off before the duration");
+		Require(isRemoveSoundPlaying(), "Remove sound must keep playing until the cover comes off");
 		HoldOneFrame(cover, player, 0.2f);
 		Require(cover->IsRemoved(), "Cover must come off after the duration");
+		// 非アクティブになると更新で止められないため、外れた時点で止まっている必要がある。
+		Require(!isRemoveSoundPlaying(), "Removing the cover must stop the remove sound");
 		Require(std::fabs(cover->GetRemainingRatio()) < Epsilon, "Removed cover must report an empty ratio");
 		Require(!coverFixture.object->IsActive(), "Removed cover must be deactivated");
 		Require(!cover->CanHoldProgress(player), "Removed cover must not show the hold prompt");
@@ -162,6 +177,18 @@ namespace
 		player->Destroy();
 		coverFixture.object->Destroy();
 		scene->UpdateEditor(0.0f);
+	}
+
+	/**
+	 * @brief 作業音の定義が、追加した音源と調べ続ける間途切れないループ設定で読み込まれていることを確認する
+	 */
+	void TestRemoveSoundDefinition()
+	{
+		Require(FindSELabel("VentCover") == SELabel::VentCover, "VentCover must be found by name");
+		const SoundData& definition = SoundDataBase::GetInstance().GetDefinition(SELabel::VentCover);
+		Require(definition.assetKey == "SE_VentCover", "VentCover must use SE_VentCover");
+		Require(definition.loop, "VentCover must loop so long removals do not go silent");
+		Require(!AssetRegistry::GetInstance().GetSoundPath("SE_VentCover").empty(), "SE_VentCover must be registered as a sound asset");
 	}
 
 	/**
@@ -303,16 +330,19 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
+		// SoundManagerは最初の利用時に全SEを読み込むため、その前に定義を読み込んでおく。
+		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 		const auto outputDir = projectDir.parent_path() / "x64/VentCoverBehaviourTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
+		TestRemoveSoundDefinition();
 		TestRemoval(scene);
 		TestRequiredItem(scene);
 		TestSerialization(scene);
 		TestAlphaScene();
 
 		manager.Uninit();
-		std::cout << "PASS: hold progress, release behaviour, removal, required tool, serialization, AlphaScene duct openings\n";
+		std::cout << "PASS: remove sound, hold progress, release behaviour, removal, required tool, serialization, AlphaScene duct openings\n";
 		std::cout.flush();
 		// AlphaSceneを開いた後は静的オブジェクトの破棄でプロセスが終わらない場合があるため、ここで終える。
 		std::_Exit(0);
