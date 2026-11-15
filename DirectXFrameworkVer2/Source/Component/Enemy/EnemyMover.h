@@ -37,8 +37,29 @@ private:
 	SELabel mLastFootstepLabel = SELabel::Max;	//直前に鳴らした足音。候補が複数ある場合に同じ音が続かないようにする
 	std::mt19937 mRandom;	//足音の選択と音量の揺らぎに使う乱数
 	Transform* mTargetTransform = nullptr;
+	//旋回関係
+	float mTurnSpeedDegrees = 180.0f;	//体の向きを変える速さ（度/秒）。背後の物音や視界の端での発見に対して、振り向き終えるまでの猶予をプレイヤーへ与える
+	DirectX::SimpleMath::Vector3 mDesiredDirection = DirectX::SimpleMath::Vector3::Zero;	//向き終えたい水平方向の単位ベクトル。mHasDesiredDirectionがtrueの間だけ有効
+	bool mHasDesiredDirection = false;	//向き終えていない目標の向きがあるか
 
 	void UpdateMoveState();
+
+	/**
+	 * @brief 目標の向きへ、旋回速度を上限として体を回す
+	 *
+	 * 目標の向きに届いたら目標を手放し、次にLookAtDirectionが呼ばれるまで向きを変えない。
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateTurn(float deltaTime);
+
+	/**
+	 * @brief 体の向きと進行方向のずれに応じた、移動速度の倍率を求める
+	 *
+	 * 旋回に時間がかかるようになったため、振り向き終える前に進むと後ろ向きや横向きのまま滑って見える。
+	 * 進行方向を向くほど速く、真横より後ろを向いている間は止まるようにする。
+	 * @return 移動速度へ掛ける倍率（0.0～1.0）
+	 */
+	float CalculateFacingSpeedScale() const;
 
 	/**
 	 * @brief 移動状態に応じた足音を候補からランダムに選び、音量を揺らして鳴らす
@@ -70,6 +91,13 @@ public:
 	 */
 	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& position);
 	void Stop();
+	/**
+	 * @brief 体を向けたい方向を指定する
+	 *
+	 * 呼んだ時点では向きを変えず、以降の更新で旋回速度を上限に少しずつ向ける。
+	 * 向き終える前に別の方向を指定した場合は、新しい方向へ向け直す。
+	 * @param direction 向けたい方向。水平成分だけを使い、長さは問わない
+	 */
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
 	bool HasPath() const;
 	bool HasArrived() const;

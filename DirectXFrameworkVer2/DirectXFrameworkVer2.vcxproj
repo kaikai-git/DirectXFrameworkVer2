@@ -158,6 +158,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="DestinationPoint.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
     <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp" />
@@ -342,6 +343,7 @@
     <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DestinationPoint.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />
     <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h" />

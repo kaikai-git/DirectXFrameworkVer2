@@ -14,6 +14,8 @@ namespace
 	constexpr float RayStartHeight = 1.0f;
 	// 音源の真下の床を探す距離の上限。高い天井で鳴った音でも真下の床まで届くよう、十分に長くとる。
 	constexpr float MaximumFloorDistance = 500.0f;
+	// これより短い水平ベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
+	constexpr float DirectionEpsilon = 0.0001f;
 
 	/**
 	 * @brief カンマ区切りのSEの名前を、鳴らせるSEの一覧へ直す
@@ -62,6 +64,7 @@ EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("TurnSpeed", "Turn Speed", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
 	RegisterStringProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
 	RegisterStringProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
 	RegisterFloatProperty("FootstepVolumeVariation", "Footstep Volume Variation", mFootstepVolumeVariation, 0.01f, 0.0f, 1.0f);
@@ -74,35 +77,105 @@ void EnemyMover::StartRuntime()
 
 void EnemyMover::UpdateRuntime(float deltaTime)
 {
-	UpdateMoveState();
+	// 移動中は進行方向を目標の向きにする。止まっている間は、ステートが指定した向きをそのまま使う。
 	if (mNavMeshAgent)
 	{
 		LookAtDirection(mNavMeshAgent->GetMoveDirection());
 	}
+	UpdateTurn(deltaTime);
+	// 移動速度は体の向きに応じて抑えるため、このフレームの旋回を終えてから決める。
+	UpdateMoveState();
 }
 
 
 
 void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
-	if (!mTransform)
-	{
-		return;
-	}
-
 	Vector3 direction = moveDirection;
 	direction.y = 0.0f;
 
-	if (direction.LengthSquared() <= 0.0001f)
+	// 向きが定まらない指定では、それまでの目標を保ったまま旋回を続ける。
+	if (direction.LengthSquared() <= DirectionEpsilon)
 	{
 		return;
 	}
 
-	Vector3 currentPosition = mTransform->GetWorldPosition();
+	// UpdateTurnでDot値を角度の余弦として扱えるよう、単位ベクトルで覚える。
+	direction.Normalize();
+	mDesiredDirection = direction;
+	mHasDesiredDirection = true;
+}
 
-	Vector3 lookPosition = currentPosition + direction;
+void EnemyMover::UpdateTurn(float deltaTime)
+{
+	if (!mTransform || !mHasDesiredDirection)
+	{
+		return;
+	}
 
-	mTransform->LookAt(lookPosition);
+	Vector3 currentForward = mTransform->GetForward();
+	currentForward.y = 0.0f;
+	// 真上や真下を向いていて水平の向きが定まらない場合は、回す基準が無いため目標へ直接向ける。
+	if (currentForward.LengthSquared() <= DirectionEpsilon)
+	{
+		mTransform->LookAt(mTransform->GetWorldPosition() + mDesiredDirection);
+		mHasDesiredDirection = false;
+		return;
+	}
+	currentForward.Normalize();
+
+	// どちらも単位ベクトルなので、Dot値は現在の向きと目標の向きがなす角の余弦になる。
+	// 誤差で範囲をわずかに超えるとacosがNaNを返すため、-1～1に収める。
+	const float cosAngle = std::clamp(currentForward.Dot(mDesiredDirection), -1.0f, 1.0f);
+	const float remainingAngle = std::acos(cosAngle);
+	const float maxStepAngle = DirectX::XMConvertToRadians(mTurnSpeedDegrees) * deltaTime;
+
+	// このフレームで回せる角度に収まるなら、行き過ぎないよう目標の向きちょうどに合わせて旋回を終える。
+	if (remainingAngle <= maxStepAngle)
+	{
+		mTransform->LookAt(mTransform->GetWorldPosition() + mDesiredDirection);
+		mHasDesiredDirection = false;
+		return;
+	}
+
+	// 目標の向きから現在の向きに沿った成分を除き、現在の向きに直交する「回っていく側」の水平方向を求める。
+	// 回転行列を使わずに済ませ、左右どちら回りが近いかの符号判定を不要にする。
+	Vector3 turnSide = mDesiredDirection - currentForward * cosAngle;
+	if (turnSide.LengthSquared() <= DirectionEpsilon)
+	{
+		// 真後ろへ向く場合は直交成分が残らず回る側が決まらないため、Cross積で求めた真横を回る側にする。
+		turnSide = Vector3::Up.Cross(currentForward);
+	}
+	turnSide.Normalize();
+
+	// 直交する2つの単位ベクトルをcosとsinで合成し、現在の向きを回る側へ上限の角度だけ回した向きを作る。
+	const Vector3 steppedForward = currentForward * std::cos(maxStepAngle) + turnSide * std::sin(maxStepAngle);
+	mTransform->LookAt(mTransform->GetWorldPosition() + steppedForward);
+}
+
+float EnemyMover::CalculateFacingSpeedScale() const
+{
+	if (!mTransform || !mNavMeshAgent)
+	{
+		return 1.0f;
+	}
+
+	Vector3 moveDirection = mNavMeshAgent->GetMoveDirection();
+	moveDirection.y = 0.0f;
+	Vector3 currentForward = mTransform->GetForward();
+	currentForward.y = 0.0f;
+	// 止まっている、または向きが定まらない場合は比べる方向が無いため、速度を抑えない。
+	if (moveDirection.LengthSquared() <= DirectionEpsilon || currentForward.LengthSquared() <= DirectionEpsilon)
+	{
+		return 1.0f;
+	}
+	// 後続のDot値を向きのずれの余弦として扱えるよう、どちらも単位ベクトルにそろえる。
+	moveDirection.Normalize();
+	currentForward.Normalize();
+
+	// Dot値は進行方向を向いていれば1、真横で0、後ろ向きで負になる。
+	// 負を0に切り上げ、進行方向へ体が向くまではその場で旋回だけを行わせる。
+	return std::clamp(currentForward.Dot(moveDirection), 0.0f, 1.0f);
 }
 
 void EnemyMover::Stop()
@@ -183,24 +256,26 @@ SELabel EnemyMover::ChooseFootstepLabel(const std::vector<SELabel>& candidates)
 }
 
 /**
- * @brief 入力としゃがみ状態から現在の移動状態を決定する
+ * @brief 移動状態と体の向きから、このフレームの移動速度を決める
  */
 void EnemyMover::UpdateMoveState()
 {
+	// 振り向いている途中は進行方向へ向くほど速くし、後ろ向きのまま滑るように進まないようにする。
+	const float facingSpeedScale = CalculateFacingSpeedScale();
 
 	switch (mCurrentMoveState)
 	{
 	case EnemyMoveState::Walk:
-		 mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
+		 mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed * facingSpeedScale);
 		break;
 
 	case EnemyMoveState::Dash:
-		mNavMeshAgent->SetMoveSpeed(mEnemyDashSpeed);
+		mNavMeshAgent->SetMoveSpeed(mEnemyDashSpeed * facingSpeedScale);
 		break;
 
 	default:
 		mCurrentMoveState = EnemyMoveState::Walk;
-		mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed);
+		mNavMeshAgent->SetMoveSpeed(mEnemyWalkSpeed * facingSpeedScale);
 
 		break;
 	}
