@@ -25,6 +25,7 @@ public :
     // 現在の知覚情報
     bool mCanSeePlayer = false;
     bool mHeardSound = false;
+    bool mWasTouched = false;           //このフレームに体へ物が当たったか
 
   
    
@@ -45,8 +46,15 @@ public :
     // 最後に聞こえた音の種類。調理中のように、特定の音にだけ反応する状態が聞き分けに使う
     SELabel mLastHeardLabel = SELabel::Max;
 
+    // 最後に体へ当たった物が飛んできた、敵から見た水平方向の単位ベクトル。向きを決められなかった場合はゼロ
+    DirectX::SimpleMath::Vector3 mLastTouchDirection = DirectX::SimpleMath::Vector3::Zero;
+
+    // 最後に体へ当たった物のワールド座標
+    DirectX::SimpleMath::Vector3 mLastTouchPosition = DirectX::SimpleMath::Vector3::Zero;
+
     // 知覚してから経過した時間
     float mTimeSincePlayerSeen = 0.0f;
     float mTimeSinceSoundHeard = 0.0f;
+    float mTimeSinceTouched = 0.0f;
 };
 

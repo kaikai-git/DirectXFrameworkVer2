@@ -708,6 +708,10 @@
                     "Type": "EnemyHearing"
                 },
                 {
+                    "Enable": true,
+                    "Type": "EnemyTouch"
+                },
+                {
                     "AttackDuration": 2.5,
                     "AttackHeightRange": 15.0,
                     "AttackRange": 11.399999618530273,

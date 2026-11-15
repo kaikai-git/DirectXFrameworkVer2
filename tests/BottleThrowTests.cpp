@@ -1,9 +1,12 @@
 ﻿#include "Component/Enemy/EnemyAIController.h"
 #include "Component/Enemy/EnemyHearing.h"
 #include "Component/Enemy/EnemyMover.h"
+#include "EnemyTouch.h"
 #include "Component/Item/BottleItem.h"
 #include "Component/NavMesh/NavMeshAgent.h"
 #include "Component/Player/PlayerInventory.h"
+#include "Component/Player/PlayerMover.h"
+#include "CapsuleCollider.h"
 #include "Asset/AssetRegistry.h"
 #include "BoxCollider.h"
 #include "CameraComponent.h"
@@ -470,6 +473,163 @@ namespace
 		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
 	}
 
+	/** @brief 敵に瓶を当てると、足元で割れた音を調べに行かず、瓶が飛んできた方向へ振り向くことを確認する */
+	void TestBottleHitsEnemy(Scene* scene)
+	{
+		RoomFixture room = MakeRoom(scene);
+		// 部屋に最初から居る敵は触覚も当たり判定も持たないので、瓶を当てる相手として作り直す。
+		room.enemy->Destroy();
+		scene->UpdateEditor(0.0f);
+
+		const Vector3 enemyPosition(0.0f, 0.0f, 30.0f);
+		room.enemy = GameObject::Instantiate("Enemy");
+		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
+		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
+		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
+		auto* body = room.enemy->AddComponent<BoxCollider>();
+		body->SetSize(8.0f, 30.0f, 8.0f);
+		body->SetCenter(0.0f, 15.0f, 0.0f);
+		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
+		room.enemyMover = room.enemy->AddComponent<EnemyMover>();
+		room.enemyHearing = room.enemy->AddComponent<EnemyHearing>();
+		room.enemy->AddComponent<EnemyTouch>();
+		room.enemyAI = room.enemy->AddComponent<EnemyAIController>();
+		scene->StartEditor();
+		room.enemy->StartRuntime();
+		Require(room.enemy->GetTransform()->GetForward().Dot(Vector3::UnitZ) > 0.99f, "Enemy must start with its back to the player");
+
+		SoundRecorder recorder;
+		SoundEventSystem::GetInstance().AddObserver(&recorder);
+
+		BottleItem* bottle = MakeHeldBottle(room, scene);
+		Transform* cameraTransform = room.camera->GetTransform();
+		const Vector3 eye = cameraTransform->GetWorldPosition();
+		cameraTransform->LookAt(eye + Vector3(AimSkew, -0.1f, 1.0f));
+
+		ItemUseContext context{};
+		context.user = room.player;
+		context.useOrigin = bottle->GetOwner()->GetTransform()->GetWorldPosition();
+		context.useDirection = cameraTransform->GetForward();
+		Require(bottle->Use(context) == ItemUseResult::Released, "Throw at the enemy must start");
+
+		room.enemyAI->UpdateRuntime(0.0f);
+		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react before the bottle arrives");
+
+		// 実際の更新順と同じく、瓶を進めてから敵のAIを更新する。割れる音は当たった次の更新で鳴る。
+		constexpr float FlightFrameTime = 1.0f / 60.0f;
+		for (int frame = 0; frame < 2000 && recorder.events.empty(); ++frame)
+		{
+			bottle->UpdateRuntime(FlightFrameTime);
+			room.enemyAI->UpdateRuntime(FlightFrameTime);
+		}
+		Require(recorder.events.size() == 1 && recorder.events.front().seLabel == SELabel::GlassCrack, "Bottle must break once");
+		Vector3 breakGap = recorder.events.front().position - enemyPosition;
+		breakGap.y = 0.0f;
+		Require(breakGap.Length() < 12.0f, "Bottle must break on the enemy, distance " + std::to_string(breakGap.Length()));
+
+		// 割れた音は敵の足元で鳴るが、調査へは移らずに立ち止まって振り向く。
+		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Touched, "Hit enemy must turn instead of investigating the crack at its feet");
+		Require(!room.enemyMover->HasPath(), "Hit enemy must stop walking");
+
+		Vector3 toThrower = eye - enemyPosition;
+		toThrower.y = 0.0f;
+		toThrower.Normalize();
+
+		constexpr float FrameTime = 1.0f / 30.0f;
+		for (int frame = 0; frame < 120 && room.enemyMover->IsTurning(); ++frame)
+		{
+			room.enemyAI->UpdateRuntime(FrameTime);
+			room.enemyMover->UpdateRuntime(FrameTime);
+			room.enemyAgent->UpdateRuntime(FrameTime);
+		}
+		Require(!room.enemyMover->IsTurning(), "Hit enemy must finish turning");
+		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Touched, "Enemy must keep looking after it finished turning");
+		const float facing = room.enemy->GetTransform()->GetForward().Dot(toThrower);
+		Require(facing > 0.99f, "Hit enemy must face where the bottle came from, dot " + std::to_string(facing));
+
+		// しばらく見ても誰も見えなければ、足元の音を調べ直すことなく巡回へ戻る。
+		for (int frame = 0; frame < 300 && room.enemyAI->GetCurrentState() == EnemyStateType::Touched; ++frame)
+		{
+			room.enemyAI->UpdateRuntime(FrameTime);
+		}
+		const EnemyStateType finalState = room.enemyAI->GetCurrentState();
+		// 巡回地点を決められなかった場合は、巡回の開始時に待機へ移る。
+		Require(finalState == EnemyStateType::Patrol || finalState == EnemyStateType::Idle, "Enemy must go back to patrolling after looking around");
+
+		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
+	}
+
+	/** @brief プレイヤーが敵の体へ歩いて触れると、敵がプレイヤーのいる方向へ振り向くことを確認する */
+	void TestPlayerBumpsEnemy(Scene* scene)
+	{
+		RoomFixture room = MakeRoom(scene);
+		// 部屋に最初から居る敵は触覚も当たり判定も持たないので、触れる相手として作り直す。
+		room.enemy->Destroy();
+		scene->UpdateEditor(0.0f);
+
+		const Vector3 enemyPosition(0.0f, 0.0f, 30.0f);
+		room.enemy = GameObject::Instantiate("Enemy");
+		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
+		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
+		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
+		auto* body = room.enemy->AddComponent<BoxCollider>();
+		body->SetSize(8.0f, 30.0f, 8.0f);
+		body->SetCenter(0.0f, 15.0f, 0.0f);
+		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
+		room.enemyMover = room.enemy->AddComponent<EnemyMover>();
+		room.enemy->AddComponent<EnemyTouch>();
+		room.enemyAI = room.enemy->AddComponent<EnemyAIController>();
+
+		// 床に触れない高さのカプセルにし、敵の体だけが移動を止める相手になるようにする。
+		auto* playerCapsule = room.player->AddComponent<CapsuleCollider>();
+		playerCapsule->SetRadius(3.0f);
+		playerCapsule->SetHeight(12.0f);
+		auto* playerMover = room.player->AddComponent<PlayerMover>();
+		scene->StartEditor();
+		room.enemy->StartRuntime();
+		// カメラの参照は設定していないので警告が出るが、衝突解決に使うカプセルは取得される。
+		playerMover->StartRuntime();
+
+		room.enemyAI->UpdateRuntime(0.0f);
+		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react before the player touches it");
+
+		// 敵の斜め後ろから、敵の体を突き抜ける距離だけ進もうとする。
+		const Vector3 playerStart(6.0f, 12.0f, 10.0f);
+		room.player->GetTransform()->SetWorldPosition(playerStart);
+		const Vector3 stoppedPosition = playerMover->ResolveCollision(playerStart, Vector3(-6.0f, 0.0f, 40.0f));
+		Require(stoppedPosition.z < enemyPosition.z, "Player must be stopped by the enemy's body, z " + std::to_string(stoppedPosition.z));
+		room.player->GetTransform()->SetWorldPosition(stoppedPosition);
+
+		room.enemyAI->UpdateRuntime(0.0f);
+		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Touched, "Touched enemy must turn toward the player");
+
+		Vector3 toPlayer = stoppedPosition - enemyPosition;
+		toPlayer.y = 0.0f;
+		toPlayer.Normalize();
+
+		constexpr float FrameTime = 1.0f / 30.0f;
+		for (int frame = 0; frame < 120 && room.enemyMover->IsTurning(); ++frame)
+		{
+			room.enemyAI->UpdateRuntime(FrameTime);
+			room.enemyMover->UpdateRuntime(FrameTime);
+			room.enemyAgent->UpdateRuntime(FrameTime);
+		}
+		Require(!room.enemyMover->IsTurning(), "Touched enemy must finish turning");
+		const float facing = room.enemy->GetTransform()->GetForward().Dot(toPlayer);
+		Require(facing > 0.99f, "Touched enemy must face the player, dot " + std::to_string(facing));
+
+		// 壁のように受け取り手の居ない物へ当たっても、敵は反応しない。
+		for (int frame = 0; frame < 300 && room.enemyAI->GetCurrentState() == EnemyStateType::Touched; ++frame)
+		{
+			room.enemyAI->UpdateRuntime(FrameTime);
+		}
+		const Vector3 nearWall(60.0f, 12.0f, 40.0f);
+		const Vector3 wallStop = playerMover->ResolveCollision(nearWall, Vector3(0.0f, 0.0f, 30.0f));
+		Require(wallStop.z < WallFaceZ, "Player must be stopped by the wall");
+		room.enemyAI->UpdateRuntime(0.0f);
+		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react when the player touches a wall");
+	}
+
 	/** @brief 予測線が構えている間だけ出ること、衝突判定の間隔に関係なく視点へ追従することを確認する */
 	void TestHeldVisibilityAndFollow(Scene* scene)
 	{
@@ -845,11 +1005,15 @@ int main()
 		TestThrowsOnEverySurface(scene);
 		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestHeldVisibilityAndFollow(scene);
+		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
+		TestBottleHitsEnemy(scene);
+		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
+		TestPlayerBumpsEnemy(scene);
 
 		TestAlphaScene(outputDir);
 
 		manager.Uninit();
-		std::cout << "PASS: flight step independence, ribbon geometry, floor/wall/ceiling/furniture throws with enemy reaction, "
+		std::cout << "PASS: flight step independence, ribbon geometry, floor/wall/ceiling/furniture throws with enemy reaction, enemy turning toward a bottle that hit it and toward a player who bumped into it, "
 			"held visibility and view follow, AlphaScene ceiling collision, path reachability and dark scene rendering\n";
 		return 0;
 	}

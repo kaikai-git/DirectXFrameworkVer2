@@ -22,29 +22,16 @@ void StateIdle::EnterState()
 
 void StateIdle::UpdateState(float deltaTime)
 {
-	if (!mContext ||
-		!mContext->enemyAIBlackBoard ||
-		!mContext->stateMachine)
-	{
-		return;
-	}
-
-	//疑念度が最大になり、プレイヤーを発見したら追跡状態にする
-	if (mContext->enemyAIBlackBoard->IsPlayerDetected())
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
-		return;
-	}
-
-	//物音を聞いたらその調査状態に
-	if (mContext->enemyAIBlackBoard->mHeardSound)
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
-	}
- 
+	// 待機中は自分からは何もせず、知覚による割り込み（AcceptsInterrupt）でだけ他のステートへ移る。
 }
 
 void StateIdle::ExitState()
 {
 
+}
+
+bool StateIdle::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 疑念度が最大になり、プレイヤーを発見したら追跡状態に、物が当たったら振り向き、物音を聞いたら調査状態にする。
+	return true;
 }

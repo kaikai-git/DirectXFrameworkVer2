@@ -20,6 +20,7 @@
 #include "NavMeshAgent.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Enemy/EnemyHearing.h"
+#include "EnemyTouch.h"
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
@@ -99,6 +100,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(PlayerLightExposure)
     REGISTER_COMPONENT(EnemyMover)
     REGISTER_COMPONENT(EnemyHearing)
+    REGISTER_COMPONENT(EnemyTouch)
     REGISTER_COMPONENT(EnemyAIController)
     REGISTER_COMPONENT(EnemyAnimator)
     REGISTER_COMPONENT(EnemyVision)

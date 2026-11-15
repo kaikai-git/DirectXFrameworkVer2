@@ -14,6 +14,7 @@ struct EnemyAIContext;
     Alert,
 	Attack,
 	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて調査へ移る
+	Touched,        //体に物が当たり、飛んできた方向へ振り向いて様子をうかがう
 };
 
 /**
@@ -31,6 +32,10 @@ public:
      */
     void Init(EnemyAIContext* newContext, EnemyStateType initialState);
 
+    /**
+     * @brief 知覚による割り込みを先に評価し、割り込みが無ければ現在のステートを更新する
+     * @param deltaTime 前フレームからの経過時間
+     */
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
     EnemyStateType GetCurrentState()const { return mCurrentStateType; }
@@ -39,7 +44,13 @@ private:
     
     void RegisterStates(EnemyAIContext* newContext);
 
-    //EnemyAIContext* context = nullptr;
+    /**
+     * @brief 起きている割り込みを優先度の高い順に調べ、現在のステートが受け付けたものへ遷移する
+     * @return 割り込みによって遷移した場合はtrue
+     */
+    bool TryInterrupt();
+
+    EnemyAIContext* mContext = nullptr; //割り込みの判定でBlackboardの知覚を読むために保持する
 
     std::unordered_map<
         EnemyStateType,

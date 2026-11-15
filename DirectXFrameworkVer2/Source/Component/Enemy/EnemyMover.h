@@ -99,6 +99,8 @@ public:
 	 * @param direction 向けたい方向。水平成分だけを使い、長さは問わない
 	 */
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
+	/** @brief LookAtDirectionで指定した向きへ、まだ向き終えていないか調べる */
+	bool IsTurning() const { return mHasDesiredDirection; }
 	bool HasPath() const;
 	bool HasArrived() const;
 	/** @brief 経路探索に失敗した、または経路を失ったまま目的地へ到着していない状態か調べる */

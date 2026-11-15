@@ -3,6 +3,7 @@
 #include "SoundTypes.h"
 #include "GameObject/GameObjectReference.h"
 #include "CapsuleCollider.h"
+#include "Physics/Physics.h"
 class Transform;
 class FirstPersonCamera;
 /**
@@ -37,6 +38,8 @@ public :
 	void UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime);	//移動を更新
 	/**
 	 * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
+	 *
+	 * 移動中に敵などの体へ触れた場合は、その相手へ接触を知らせる。
 	 * @param currentPosition 移動開始時のワールド位置
 	 * @param requestedMove 入力から求めた移動量
 	 * @return 衝突解決後のワールド位置
@@ -81,6 +84,14 @@ private:
 	 */
 	float ComputeLeanClearanceRate(float leanSide) const;
 	void ApplyLean();		//現在のリーン量をカメラの横位置と傾きへ反映する
+	/**
+	 * @brief 移動の衝突解決で触れた相手に、プレイヤーの体が当たったことを知らせる
+	 *
+	 * 衝突判定はプレイヤーが自分の移動をSweepして行うため、触れられた敵は接触に気付けない。
+	 * 敵がプレイヤーのいる方向へ振り向けるよう、移動後の位置をプレイヤーから渡す。
+	 * @param result 衝突解決の結果。進もうとして当たった相手と、重なっていて押し出された相手を含む
+	 */
+	void NotifyTouch(const Physics::MoveResult& result) const;
 
 	DirectX::SimpleMath::Vector3 mResolvedMove = DirectX::SimpleMath::Vector3::Zero;
 	Transform* mCameraTransform = nullptr;

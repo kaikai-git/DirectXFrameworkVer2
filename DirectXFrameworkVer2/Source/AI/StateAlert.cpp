@@ -37,12 +37,6 @@ void StateAlert::UpdateState(float deltaTime)
     }
 
 
-    if (blackboard->IsPlayerDetected())
-    {
-        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
-        return;
-    }
-
     if (!blackboard->mCanSeePlayer && blackboard->GetSuspicion() <= 0.0f)
     {
         mContext->stateMachine->ChangeState( EnemyStateType::Patrol);
@@ -52,4 +46,11 @@ void StateAlert::UpdateState(float deltaTime)
 
 void StateAlert::ExitState()
 {
+}
+
+bool StateAlert::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 警戒中はすでにプレイヤーの姿を捉えて見続けているので、物が当たったり音がしたりしても目を離さない。
+	// 疑念度が最大になって発見に至った場合だけ、追跡へ移る。
+	return interrupt == EnemyInterrupt::PlayerDetected;
 }

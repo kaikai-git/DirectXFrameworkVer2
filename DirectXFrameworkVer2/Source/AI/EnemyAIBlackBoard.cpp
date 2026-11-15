@@ -21,6 +21,7 @@ void EnemyAIBlackBoard::ResetPerception()
 {
 	mCanSeePlayer = false;
 	mHeardSound = false;
+	mWasTouched = false;
 	mSuspicion = 0.0f;
 	mPlayerIllumination = 0.0f;
 	mPlayerVisibility = 0.0f;
@@ -29,4 +30,7 @@ void EnemyAIBlackBoard::ResetPerception()
 	mLastHeardLabel = SELabel::Max;
 	mTimeSincePlayerSeen = 0.0f;
 	mTimeSinceSoundHeard = 0.0f;
+	mLastTouchDirection = DirectX::SimpleMath::Vector3::Zero;
+	mLastTouchPosition = DirectX::SimpleMath::Vector3::Zero;
+	mTimeSinceTouched = 0.0f;
 }

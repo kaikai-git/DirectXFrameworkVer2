@@ -12,6 +12,7 @@ public:
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;
 	void ExitState()override;
+	bool AcceptsInterrupt(EnemyInterrupt interrupt) const override;
 
 private:
 	// 最終目撃地点へ到着したとき、見回し処理を開始する

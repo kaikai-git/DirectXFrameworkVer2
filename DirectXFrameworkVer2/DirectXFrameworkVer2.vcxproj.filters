@@ -517,6 +517,9 @@
     <ClCompile Include="Source\AI\StateCook.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\AI\StateTouched.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\AI\StateInvestigate.cpp">
       <Filter>AI</Filter>
     </ClCompile>
@@ -1128,6 +1131,12 @@
     </ClInclude>
     <ClInclude Include="Source\AI\StateCook.h">
       <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateTouched.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\ITouchReceiver.h">
+      <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateInvestigate.h">
       <Filter>AI</Filter>

@@ -38,23 +38,6 @@ void StateSearch::UpdateState(float deltaTime)
 		return;
 	}
 
-	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-
-    // 疑念度が最大になり、プレイヤーを再発見
-    if (blackboard->IsPlayerDetected())
-    {
-        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
-        return;
-    }
-
-    //// 捜索中に音を聞いた
-    if (blackboard->mHeardSound)
-    {
-        mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
-
-        return;
-    }
-
 	// 経路探索失敗
 	if (mContext->enemyMover->HasLostPath())
 	{
@@ -93,6 +76,13 @@ void StateSearch::ExitState()
 	}
 
 	mIsLookingAround = false;
+}
+
+bool StateSearch::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 疑念度が最大になり、プレイヤーを再発見したら追跡へ戻る。
+	// 捜索中に物が当たった場合や音を聞いた場合は、より新しい手掛かりであるそちらを優先して捜索を打ち切る。
+	return true;
 }
 
 void StateSearch::BeginLookingAround()

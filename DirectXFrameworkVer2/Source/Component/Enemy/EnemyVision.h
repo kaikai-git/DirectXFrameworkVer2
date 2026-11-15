@@ -8,7 +8,7 @@ class PlayerColliderMarker;
 class PlayerLightExposure;
 class EnemyAnimator;
 /**
- * @brief 敵の視界を担う。プレイヤーが視界内にイルカを判定
+ * @brief 敵の視界を担う。プレイヤーが視界内にいるかを判定
  */
 class EnemyVision : public Component
 {

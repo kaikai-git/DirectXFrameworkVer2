@@ -98,6 +98,14 @@ class BottleItem : public ItemComponent
 	/** @brief 現在の構えと求めておいた衝突時刻から、描画する予測線の点を作り直す */
 	void RebuildTrajectoryPoints();
 	void Fly(float deltaTime);
+	/**
+	 * @brief 飛行中の瓶が当たった相手に、体へ物が当たったことを知らせる
+	 *
+	 * 衝突判定は瓶が自分の移動をSweepして行うため、当てられた側は接触に気付けない。
+	 * 敵が飛んできた方向へ振り向けるよう、当たった瞬間の位置と速度を瓶から渡す。
+	 * @param collisionHit 飛行中のSweepで得た衝突結果
+	 */
+	void NotifyTouch(const Physics::CollisionHit& collisionHit) const;
 	void Crack();
 public:
 	/**

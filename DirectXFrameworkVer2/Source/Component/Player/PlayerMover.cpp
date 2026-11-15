@@ -7,6 +7,7 @@
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
 #include "Physics/KinematicMover.h"
+#include "Physics/ITouchReceiver.h"
 #include "CapsuleCollider.h"
 #include "DebugDraw.h"
 #include <algorithm>
@@ -152,6 +153,8 @@ void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime
 
 /**
  * @brief 要求された水平移動を衝突解決し、次のワールド位置を返す
+ *
+ * 移動中に敵などの体へ触れた場合は、その相手へ接触を知らせる。
  * @param currentPosition 移動開始時のワールド位置
  * @param requestedMove 入力から求めた移動量
  * @return 衝突解決後のワールド位置
@@ -165,8 +168,33 @@ Vector3 PlayerMover::ResolveCollision(const Vector3& currentPosition, const Vect
     // 回転とスケールは保持し、移動判定中だけ位置を仮想的に差し替える。
     Matrix startWorld = mTransform->GetWorldMatrix();    //当たり判定で回転とスケールも必要なためMatrixを取得
     startWorld.Translation(currentPosition);            //位置だけ現在位置に書き換え
-    return KinematicMover::Move(*mCapsuleCollider, startWorld, requestedMove,
-        mOwner, AllLayerMask, mCollisionSkinWidth).position;
+    const Physics::MoveResult result = KinematicMover::Move(*mCapsuleCollider, startWorld, requestedMove,
+        mOwner, AllLayerMask, mCollisionSkinWidth);
+    NotifyTouch(result);
+    return result.position;
+}
+
+void PlayerMover::NotifyTouch(const Physics::MoveResult& result) const
+{
+    TouchEvent touchEvent{};
+    touchEvent.position = result.position;
+    // 敵の体に沿って滑っている間は、進む向きがプレイヤーのいる方向と一致しない。
+    // 速度をゼロで渡し、受け取った側にプレイヤーの位置から向きを求めさせる。
+    touchEvent.velocity = Vector3::Zero;
+    touchEvent.source = mOwner;
+
+    // 進もうとして相手に当たった場合。押し続けている間は毎フレーム知らせるので、敵は押されている間こちらを向き続ける。
+    const GameObject* sweptObject = result.sweep.isHit ? result.sweep.hitObject : nullptr;
+    ITouchReceiver::Send(sweptObject, touchEvent);
+
+    // 敵の方から歩いてきて重なった場合は、プレイヤーが動いていなくても押し出しの対象として見つかる。
+    // 進もうとして当たった相手と同じなら、すでに知らせているので繰り返さない。
+    const GameObject* overlappedObject = result.penetration.isOverlapping && result.penetration.hitCollider
+        ? result.penetration.hitCollider->GetOwner() : nullptr;
+    if (overlappedObject != sweptObject)
+    {
+        ITouchReceiver::Send(overlappedObject, touchEvent);
+    }
 }
 
 /**

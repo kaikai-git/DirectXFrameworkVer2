@@ -4,6 +4,7 @@
 #include "EnemyVision.h"
 #include "EnemyHearing.h"
 #include "EnemyAttack.h"
+#include "EnemyTouch.h"
 #include "Transform.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
 #include "System/Debug/EnemyBehaviorDebugSettings.h"
@@ -106,6 +107,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterBoolProperty("CanSeePlayer", "Can See Player", mEnemyAIBlackBoard.mCanSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterBoolProperty("HeardSound", "Heard Sound", mEnemyAIBlackBoard.mHeardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("WasTouched", "Was Touched", mEnemyAIBlackBoard.mWasTouched, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("TimeSincePlayerSeen", "Time Since Player Seen", mEnemyAIBlackBoard.mTimeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("TimeSinceSoundHeard", "Time Since Sound Heard", mEnemyAIBlackBoard.mTimeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterVector3Property("LastKnownPlayerPosition", "Last Known Player Position", mEnemyAIBlackBoard.mLastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
@@ -127,6 +129,7 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyMover = mOwner->GetComponent<EnemyMover>();
 	mEnemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
 	mEnemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
+	mEnemyAIContext.enemyTouch = mOwner->GetComponent<EnemyTouch>();
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
 	// デバッグ用の行動速度を、AIだけでなく移動・アニメーション・攻撃など敵のComponent全体へまとめて掛ける。
@@ -209,7 +212,7 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 }
 
 /**
- * @brief 視覚・聴覚Componentが取得した知覚情報をBlackboardへ集約する
+ * @brief 視覚・聴覚・触覚Componentが取得した知覚情報をBlackboardへ集約する
  * @param deltaTime 前フレームからの経過時間
  */
 void EnemyAIController::UpdatePerception(float deltaTime)
@@ -270,6 +273,24 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	{
 		mEnemyAIBlackBoard.mTimeSinceSoundHeard += deltaTime;
 	}
+
+	//触覚情報の更新
+	EnemyTouch* touch = mEnemyAIContext.enemyTouch;
+	DirectX::SimpleMath::Vector3 touchDirection;
+	DirectX::SimpleMath::Vector3 touchPosition;
+	//聴覚と同じく、現在フレームで新しく物が当たった場合だけtrueにする
+	mEnemyAIBlackBoard.mWasTouched = false;
+	if (touch && touch->ConsumeLastTouch(touchDirection, touchPosition))
+	{
+		mEnemyAIBlackBoard.mWasTouched = true;
+		mEnemyAIBlackBoard.mLastTouchDirection = touchDirection;
+		mEnemyAIBlackBoard.mLastTouchPosition = touchPosition;
+		mEnemyAIBlackBoard.mTimeSinceTouched = 0.0f;
+	}
+	else
+	{
+		mEnemyAIBlackBoard.mTimeSinceTouched += deltaTime;
+	}
 }
 
 void EnemyAIController::DebugComponent()
@@ -313,6 +334,9 @@ void EnemyAIController::DebugComponent()
 			break;
 		case EnemyStateType::Cook:
 			stateName = "Cook";
+			break;
+		case EnemyStateType::Touched:
+			stateName = "Touched";
 			break;
 	}
 

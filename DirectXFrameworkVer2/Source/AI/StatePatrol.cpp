@@ -37,29 +37,13 @@ void StatePatrol::UpdateState(float deltaTime)
 
 	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
-	//疑念度が最大になり、プレイヤーを発見したらChase
-	if (blackboard->IsPlayerDetected())
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
-		return;
-	}
-
-
+	// 発見・接触・物音による遷移は、EnemyStateMachineが割り込みとして先に処理する。
+	// 姿が見えただけで発見に至っていない場合の警戒は、巡回中だけの反応なのでここで扱う。
 	if (blackboard->mCanSeePlayer)
 	{
 		mContext->stateMachine->ChangeState(EnemyStateType::Alert);
 		return;
 	}
-
-	//音を聞いたらInvestigate
-	if (blackboard->mHeardSound)
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Investigate);
-
-		return;
-	}
-
-
 
 	//経路が失われた場合は別の巡回地点を探す
 	if (mContext->enemyMover->HasLostPath())
@@ -99,6 +83,13 @@ void StatePatrol::ExitState()
 	{
 		mContext->enemyMover->Stop();
 	}
+}
+
+bool StatePatrol::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 巡回中は周囲へ注意を払っているので、疑念度が最大になりプレイヤーを発見したら追跡、
+	// 物が当たったら振り向き、音を聞いたら調査へ移る。
+	return true;
 }
 
 /**

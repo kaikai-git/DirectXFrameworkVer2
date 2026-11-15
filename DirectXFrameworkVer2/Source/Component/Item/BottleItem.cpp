@@ -1,6 +1,7 @@
 ﻿#include "BottleItem.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
+#include "Physics/ITouchReceiver.h"
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -370,6 +371,9 @@ void BottleItem::Fly(float deltaTime)
 		if (collisionHit.isHit)
 		{
 			mTransform->SetWorldPosition(collisionHit.position);
+			// 割れる音は次の更新のCrackで鳴る。接触を先に伝えることで、
+			// 当てられた敵が足元で鳴るその音を調べに行く前に、飛んできた方向へ振り向き始められる。
+			NotifyTouch(collisionHit);
 			mState = BottleState::Cracked;
 			return;
 		}
@@ -397,6 +401,15 @@ void BottleItem::Fly(float deltaTime)
 	{
 		mState = BottleState::Cracked;
 	}
+}
+
+void BottleItem::NotifyTouch(const Physics::CollisionHit& collisionHit) const
+{
+	TouchEvent touchEvent{};
+	touchEvent.position = collisionHit.position;
+	touchEvent.velocity = mVelocity;
+	touchEvent.source = mOwner;
+	ITouchReceiver::Send(collisionHit.hitObject, touchEvent);
 }
 
 /**

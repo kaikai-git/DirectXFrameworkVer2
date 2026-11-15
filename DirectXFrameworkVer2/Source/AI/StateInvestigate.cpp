@@ -40,14 +40,6 @@ void StateInvestigate::UpdateState(float deltaTime)
 
     EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 
-    // 調査中に疑念度が最大になり、プレイヤーを発見した
-    if (blackboard->IsPlayerDetected())
-    {
-        mContext->stateMachine->ChangeState(EnemyStateType::Chase);
-
-        return;
-    }
-
     // 新しい音を聞いたので調査地点を更新
     if (blackboard->mHeardSound)
     {
@@ -82,4 +74,11 @@ void StateInvestigate::UpdateState(float deltaTime)
 
 void StateInvestigate::ExitState()
 {
+}
+
+bool StateInvestigate::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 調査中に疑念度が最大になり、プレイヤーを発見した場合と、体に物が当たった場合は調査を中断する。
+	// 新しい物音は調査をやめるのではなく調査地点の更新として扱うため、割り込みにせずUpdateStateで処理する。
+	return interrupt != EnemyInterrupt::HeardSound;
 }

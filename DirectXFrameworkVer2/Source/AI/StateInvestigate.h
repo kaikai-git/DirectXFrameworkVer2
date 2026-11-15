@@ -12,6 +12,7 @@ public:
 	void EnterState()override;
 	void UpdateState(float deltaTime)override;
 	void ExitState()override;
+	bool AcceptsInterrupt(EnemyInterrupt interrupt) const override;
 
 private:
 
