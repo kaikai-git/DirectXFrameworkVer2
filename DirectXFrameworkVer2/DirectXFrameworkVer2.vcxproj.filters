@@ -661,6 +661,9 @@
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Render\RenderViewFilter.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -1277,6 +1280,9 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\RenderPipeline.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\RenderViewFilter.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h">

@@ -167,6 +167,7 @@
     <ClCompile Include="Source\GameObject\GameObjectReference.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp" />
     <ClCompile Include="Source\System\Render\RenderPipeline.cpp" />
+    <ClCompile Include="Source\System\Render\RenderViewFilter.cpp" />
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp" />
     <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
@@ -363,6 +364,7 @@
     <ClInclude Include="Source\Component\Gimmick\LightCircuit.h" />
     <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
+    <ClInclude Include="Source\System\Render\RenderViewFilter.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
