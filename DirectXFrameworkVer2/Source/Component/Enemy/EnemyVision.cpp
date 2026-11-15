@@ -14,7 +14,7 @@
 #include "Player/PlayerLightExposure.h"
 #include "DebugDraw.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
-#include "System/Render/RenderViewFilter.h"
+#include "Renderer.h"
 #include "Enemy/EnemyAnimator.h"
 
 namespace
@@ -263,7 +263,7 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 
     // 自分が視点になっているビューでは、目の位置から広がるコーンが画面全体を覆って景色を隠すため描かない。
     // GameViewや他の敵のコーンはそのまま描く。
-    if (RenderViewFilter::IsHidden(mOwner))
+    if (renderer->GetViewFilter().IsHidden(mOwner))
     {
         return;
     }

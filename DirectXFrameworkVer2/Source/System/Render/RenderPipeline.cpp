@@ -7,7 +7,6 @@
 #include "Enemy/EnemyVision.h"
 #include "GameObject.h"
 #include "System/Debug/EnemyViewDebugSettings.h"
-#include "System/Render/RenderViewFilter.h"
 #include "Environment/WindowGlassRenderer.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
@@ -111,10 +110,17 @@ void RenderPipeline::ExecuteWindowPipeline(
 	Renderer& renderer = window->GetRenderer();
 	const bool isGameWindow = window->GetWindowType() == WindowType::Game;
 
+	// 隠す対象は描画のたびに決め直すため、前回の対象を残さないよう先に空にする。
+	RenderViewFilter& viewFilter = renderer.GetViewFilter();
+	viewFilter.Clear();
+
 	// Update後の頭の姿勢で映せるよう、カメラ行列を作るScene Passの直前に敵視点を反映する。
-	// 視点にした敵の非表示はワールド描画だけでなく視界コーンなどのデバッグ図形にも効かせるため、
-	// このウィンドウの全Passを囲み、DrawEndの前に必ず解除して次のウィンドウへ持ち越さない。
-	RenderViewFilter::BeginView(ApplyEnemyViewOverride(scene, window));
+	// 視点は頭の中にあるため、このウィンドウでは本人のメッシュや視界コーンを描かず視界を確保する。
+	// フィルターはこのウィンドウのRendererが持つので、GameViewなど他のウィンドウには影響しない。
+	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window))
+	{
+		viewFilter.Hide(viewingEnemy);
+	}
 
 	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
 	ExecutePostProcessPass(renderer, isGameWindow);
@@ -124,8 +130,6 @@ void RenderPipeline::ExecuteWindowPipeline(
 	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
 	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
 	ExecuteUIPass(scene, renderer, drawDebugger);
-
-	RenderViewFilter::EndView();
 	renderer.DrawEnd();
 }
 

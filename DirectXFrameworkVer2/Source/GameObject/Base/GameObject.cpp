@@ -3,7 +3,7 @@
 #include "ComponentFactory.h"
 #include "DebugDraw.h"
 #include "IShadowCaster.h"
-#include "System/Render/RenderViewFilter.h"
+#include "Renderer.h"
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -253,7 +253,7 @@ void GameObject::Draw(Renderer* renderer)
 {
 	if (!IsActive())return;
 	// 描画中のウィンドウのカメラが頭の中にある場合など、視界を塞ぐ本人の階層はこのウィンドウでだけ描かない。
-	if (RenderViewFilter::IsHidden(this)) return;
+	if (renderer && renderer->GetViewFilter().IsHidden(this)) return;
 	DrawComponents(renderer);
 }
 
@@ -322,7 +322,7 @@ void GameObject::DrawTransparentComponents(Renderer* renderer)
 {
 	if (!IsActive()) return;
 	// 手に持った炎なども不透明物体と同じく視界を塞ぐため、Drawと同じ条件で外す。
-	if (RenderViewFilter::IsHidden(this)) return;
+	if (renderer && renderer->GetViewFilter().IsHidden(this)) return;
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled()) comp->DrawTransparent(renderer);

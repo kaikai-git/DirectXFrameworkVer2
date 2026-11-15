@@ -6,6 +6,7 @@
 #include	<DirectXMath.h>
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
+#include "RenderViewFilter.h"
 #include	<cassert>
 #include	<memory>
 #include <thread>
@@ -52,6 +53,7 @@ private:
 	std::unique_ptr<PostProcess> mPostProcess;
 	uint32_t mWidth = 0;
 	uint32_t mHeight = 0;
+	RenderViewFilter mViewFilter;	//このウィンドウでだけ描画から外すGameObjectの階層
 
 	static D3D_FEATURE_LEVEL       sFeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* sDevice;					//デバイス リソース作成に必要
@@ -258,5 +260,8 @@ public:
 	uint32_t GetWidth() const { return mWidth; }
 	// 高さを取得
 	uint32_t GetHeight() const { return mHeight; }
+
+	RenderViewFilter& GetViewFilter() { return mViewFilter; }
+	const RenderViewFilter& GetViewFilter() const { return mViewFilter; }
 };
 
