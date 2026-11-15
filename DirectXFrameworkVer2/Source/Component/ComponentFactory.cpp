@@ -21,6 +21,8 @@
 #include "Player/PlayerColliderMarker.h"
 #include "Enemy/EnemyHearing.h"
 #include "EnemyTouch.h"
+#include "Enemy/PatrolPointComponent.h"
+#include "Enemy/PatrolRouteComponent.h"
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
@@ -101,6 +103,8 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(EnemyMover)
     REGISTER_COMPONENT(EnemyHearing)
     REGISTER_COMPONENT(EnemyTouch)
+    REGISTER_COMPONENT(PatrolPointComponent)
+    REGISTER_COMPONENT(PatrolRouteComponent)
     REGISTER_COMPONENT(EnemyAIController)
     REGISTER_COMPONENT(EnemyAnimator)
     REGISTER_COMPONENT(EnemyVision)

@@ -5,6 +5,7 @@ class EnemyMover;
 class EnemyVision;
 class EnemyHearing;
 class EnemyTouch;
+class PatrolRouteComponent;
 class EnemyAttack;
 /**
  * @brief 各ステートが必要とするオブジェクトへの参照をまとめた構造体
@@ -17,6 +18,7 @@ struct  EnemyAIContext
 	EnemyVision* enemyVision = nullptr;
 	EnemyHearing* enemyHearing = nullptr;
 	EnemyTouch* enemyTouch = nullptr;
+	PatrolRouteComponent* patrolRoute = nullptr;	//巡回する地点の順番。付いていない敵は巡回できず待機する
 	EnemyAttack* enemyAttack = nullptr;
 
 	/**

@@ -122,6 +122,15 @@ public:
 	static bool IsCategoryVisible(DebugDrawCategory category);
 
 	/**
+	 * @brief 指定したビューを今描画しているところかを判定する
+	 *
+	 * 配置用の目印のように、設定に関係なく特定のビューには出したくない図形を、DrawDebugの中で描き分けるために使う。
+	 * @param view 調べるビュー
+	 * @return BeginViewからEndViewまでの間で、描画中のビューが一致する場合はtrue
+	 */
+	static bool IsDrawingView(DebugView view);
+
+	/**
 	 * @brief UI表示用のカテゴリ名を返す
 	 * @param category 対象のカテゴリ
 	 * @return カテゴリ名。範囲外の場合は"Unknown"

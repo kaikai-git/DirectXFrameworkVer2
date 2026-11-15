@@ -5,6 +5,7 @@
 #include "EnemyHearing.h"
 #include "EnemyAttack.h"
 #include "EnemyTouch.h"
+#include "PatrolRouteComponent.h"
 #include "Transform.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
 #include "System/Debug/EnemyBehaviorDebugSettings.h"
@@ -130,6 +131,7 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyVision = mOwner->GetComponent<EnemyVision>();
 	mEnemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
 	mEnemyAIContext.enemyTouch = mOwner->GetComponent<EnemyTouch>();
+	mEnemyAIContext.patrolRoute = mOwner->GetComponent<PatrolRouteComponent>();
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 
 	// デバッグ用の行動速度を、AIだけでなく移動・アニメーション・攻撃など敵のComponent全体へまとめて掛ける。

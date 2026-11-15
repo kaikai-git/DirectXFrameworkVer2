@@ -2,8 +2,17 @@
 #include "IEnemyState.h"
 #include "EnemyAIContext.h"
 #include <SimpleMath.h>
+#include <cstddef>
+
+class PatrolPointComponent;
+
 /**
  * @brief 巡回ステート
+ *
+ * 敵のPatrolRouteComponentに登録された地点を、登録順に回る。
+ * 今どの地点を目指しているかはPatrolRouteComponentが持つため、追跡や調査で中断されても、
+ * 復帰したときは中断前に目指していた地点から再開する。
+ * 使える地点が1つも無い場合は待機ステートへ移る。
  */
 class StatePatrol : public IEnemyState
 {
@@ -17,13 +26,29 @@ public:
 	bool AcceptsInterrupt(EnemyInterrupt interrupt) const override;
 
 private:
-	bool TrySetNewPatrolPoint();
+	/**
+	 * @brief 今目指している地点から順に、使える最初の地点へ移動を始める
+	 *
+	 * 削除された地点、無効な地点、経路を作れない地点は飛ばす。すでにその地点に居る場合は、移動せずに待機を始める。
+	 * @return 移動または待機を始められた場合はtrue。使える地点が1つも無い場合はfalse
+	 */
+	bool TryMoveToUsablePoint();
 
-	int mTrySetNewPatrolPointCount = 5;	//新しい経路の設定を試みる最大回数
-	float mPatrolRadius = 10.0f;			//現在位置から巡回地点を探す半径
-	float mArriveWaitTime = 2.0f;			//目的地に到着してから待機する時間
-	float mArriveWaitTimer = 0.0f;		//待機終了までの残り時間
+	/**
+	 * @brief 指定した地点に、経路探索を行わなくてよいほど近くに居るか調べる
+	 * @param point 調べる巡回地点
+	 * @return すでに地点に居るとみなせる場合はtrue
+	 */
+	bool IsAtPoint(const PatrolPointComponent& point) const;
+
+	/**
+	 * @brief 到着した地点で、その地点に設定された時間の待機を始める
+	 * @param point 到着した巡回地点
+	 */
+	void BeginWaiting(const PatrolPointComponent& point);
 
 	EnemyAIContext* mContext = nullptr;
-	DirectX::SimpleMath::Vector3 mPatrolPoint = DirectX::SimpleMath::Vector3::Zero;	//現在設定している巡回地点
+	float mWaitTimer = 0.0f;			//待機終了までの残り時間
+	bool mIsWaiting = false;			//地点に到着して待機しているか。falseの間は地点へ移動している
+	std::size_t mPathLossCount = 0;		//地点へ到着できないまま、経路を続けて失った回数
 };

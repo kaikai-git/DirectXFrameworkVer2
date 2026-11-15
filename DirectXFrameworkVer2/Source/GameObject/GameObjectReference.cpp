@@ -47,10 +47,11 @@ void GameObjectReference::Clear()
 /**
  * @brief GUIでオブジェクトを選択
  *
- * @param label
- * @return 
+ * @param label GUIに表示する項目名
+ * @param filter 候補に出すGameObjectを絞り込む条件。空の場合は全てのGameObjectを出す
+ * @return 参照先が変更された場合true
  */
-bool GameObjectReference::DebugGUI(const char* label)
+bool GameObjectReference::DebugGUI(const char* label, const std::function<bool(const GameObject*)>& filter)
 {
 	if (!label)
 	{
@@ -88,6 +89,13 @@ bool GameObjectReference::DebugGUI(const char* label)
 		for (GameObject* gameObject : currentScene->GetRawCurrentSceneGameObjects())
 		{
 			if (!gameObject)
+			{
+				continue;
+			}
+
+			// 巡回地点のように特定のComponentを持つGameObjectだけを選ばせたい項目では、条件に合わないものを一覧から外す。
+			// すでに選ばれている参照先は条件に合わなくても上の表示名に出るので、設定の誤りには気付ける。
+			if (filter && !filter(gameObject))
 			{
 				continue;
 			}
