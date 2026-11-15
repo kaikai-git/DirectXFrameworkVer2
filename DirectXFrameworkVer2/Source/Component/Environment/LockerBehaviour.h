@@ -61,7 +61,7 @@ private:
 	void SetPlayerControlEnabled(bool enabled);
 	void UpdateTransitionCamera(float deltaTime);
 public:
-	LockerBehaviour(GameObject* owner, const int& updateOrder = 100);
+	LockerBehaviour(GameObject* owner, int updateOrder = 100);
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	void ApplyRotation(float deltaTime);

@@ -42,7 +42,7 @@ private:
 	 */
 	bool EnsureRadialFillResources();
 public:
-	Image(GameObject* owner, const int& updateOrder = 100, const std::string assetKey = "Default");
+	Image(GameObject* owner, int updateOrder = 100, const std::string assetKey = "Default");
 
 	void DrawUI(Renderer* renderer) override;
 	void SetImage(const std::string& imageKey);

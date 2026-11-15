@@ -40,7 +40,7 @@ private:
 	void RemoveSelectedItem(bool destroyItem);
 
 public:
-	PlayerInventory(GameObject* owner, const int& updateOrder = 15);
+	PlayerInventory(GameObject* owner, int updateOrder = 15);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

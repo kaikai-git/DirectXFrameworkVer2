@@ -4,7 +4,7 @@
 #include "SceneManager.h"
 #include "SoundManager.h"
 
-Television::Television(GameObject* owner, const int& updateOrder)
+Television::Television(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("ScreenObject", "Screen Object", mScreenObject);

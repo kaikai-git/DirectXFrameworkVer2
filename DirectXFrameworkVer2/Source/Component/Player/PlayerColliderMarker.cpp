@@ -15,7 +15,7 @@ namespace
 	constexpr float MinStandingEyeHeight = 0.0001f;
 }
 
-PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, const int& updateOrder)
+PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, int updateOrder)
 	:Component(owner,updateOrder)
 {
 

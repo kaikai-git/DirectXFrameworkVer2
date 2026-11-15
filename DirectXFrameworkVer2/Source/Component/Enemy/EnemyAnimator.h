@@ -75,7 +75,7 @@ private:
 	bool TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition);
 
 public:
-	EnemyAnimator(GameObject* owner, const int& updateOrder = 50);
+	EnemyAnimator(GameObject* owner, int updateOrder = 50);
 	void StartRuntime() override;
 	void StartEditor() override;
 	void LoadComponent(const nlohmann::json& compJson) override;

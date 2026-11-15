@@ -22,7 +22,7 @@ class ActionHintBanner : public Component
 
 public:
 
-	ActionHintBanner(GameObject* owner, const int& updateOrder = 100);
+	ActionHintBanner(GameObject* owner, int updateOrder = 100);
 	/** @brief Edit用の配置確認表示を、Play開始時には未表示の状態として隠す */
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

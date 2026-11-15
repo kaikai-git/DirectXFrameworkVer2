@@ -36,7 +36,7 @@ private:
 	std::vector<RectTransform*> mChildren;
 
 public:
-	RectTransform(GameObject* owner, const int& updateOrder = 1);
+	RectTransform(GameObject* owner, int updateOrder = 1);
 	// シーン全体の解放順は不定なので、破棄時には親子の参照先へ触れない。
 	~RectTransform() override = default;
 	void StartEditor() override;

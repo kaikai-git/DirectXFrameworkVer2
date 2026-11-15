@@ -22,7 +22,7 @@ class HoldProgressPrompt : public Component
 
 public:
 
-	HoldProgressPrompt(GameObject* owner, const int& updateOrder = 100);
+	HoldProgressPrompt(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

@@ -11,7 +11,7 @@ class DoorBehaviour : public Component, public IHoldInteracted
 {
 	DECLARE_COMPONENT(DoorBehaviour)
 public:
-	DoorBehaviour(GameObject* owner, const int& updateOrder = 100);
+	DoorBehaviour(GameObject* owner, int updateOrder = 100);
 	/**
 	 * @brief ドアの慣性回転を更新し、実際の回転に合わせて軋み音を切り替える
 	 * @param deltaTime 前回の更新からの経過時間

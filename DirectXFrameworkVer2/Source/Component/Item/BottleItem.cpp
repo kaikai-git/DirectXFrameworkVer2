@@ -21,7 +21,7 @@ namespace
 }
 
 
-BottleItem::BottleItem(GameObject* owner, const int& updateOrder)
+BottleItem::BottleItem(GameObject* owner, int updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
 	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);

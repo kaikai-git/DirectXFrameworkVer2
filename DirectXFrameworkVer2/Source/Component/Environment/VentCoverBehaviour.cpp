@@ -11,7 +11,7 @@ namespace
 	constexpr float MinRemoveDuration = 0.1f;	//0秒での除算を避けるための、調べる秒数の下限
 }
 
-VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, const int& updateOrder)
+VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。

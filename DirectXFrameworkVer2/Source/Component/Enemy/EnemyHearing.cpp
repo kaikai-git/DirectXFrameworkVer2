@@ -7,7 +7,7 @@
 #include "Enemy/EnemyMover.h"
 #include "SceneBuilder.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
-EnemyHearing::EnemyHearing(GameObject* owner, const int& updateOrder)
+EnemyHearing::EnemyHearing(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// ロード画面の裏で生成中のシーンの敵は、まだ音を聞く必要がない。

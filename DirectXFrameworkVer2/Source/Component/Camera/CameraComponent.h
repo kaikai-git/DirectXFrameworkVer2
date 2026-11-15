@@ -15,7 +15,7 @@ public:
 	static constexpr float FieldOfViewDegrees = 45.0f;	//縦の視野角（度）
 	static constexpr float NearPlane = 1.0f;			//ニアクリップまでの距離
 
-	CameraComponent(GameObject* owner, const int& updateOrder = 100);
+	CameraComponent(GameObject* owner, int updateOrder = 100);
 	void Draw(Renderer* renderer)override;
 	void SetCamera(Renderer* renderere);
 

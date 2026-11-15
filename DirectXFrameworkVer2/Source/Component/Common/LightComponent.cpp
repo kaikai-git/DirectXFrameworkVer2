@@ -11,7 +11,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
+LightComponent::LightComponent(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 初期色をEditとPlayで共通にし、保存された色をPlay開始時に上書きしない。

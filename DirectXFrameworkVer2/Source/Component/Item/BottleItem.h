@@ -105,7 +105,7 @@ public:
 	 * @param owner 所有するGameObject
 	 * @param updateOrder 更新順序
 	 */
-	BottleItem(GameObject* owner, const int& updateOrder = 20);
+	BottleItem(GameObject* owner, int updateOrder = 20);
 	void UpdateRuntime(float deltaTime) override;
 	/**
 	 * @brief 投擲前の置かれた瓶だけを取得可能にする

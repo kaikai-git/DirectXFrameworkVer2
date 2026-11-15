@@ -46,7 +46,7 @@ namespace
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-PlayerDamageVignette::PlayerDamageVignette(GameObject* owner, const int& updateOrder)
+PlayerDamageVignette::PlayerDamageVignette(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterColor3Property("Color", "Color", mColor);

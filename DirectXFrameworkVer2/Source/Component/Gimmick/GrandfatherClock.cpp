@@ -12,7 +12,7 @@ namespace
 	constexpr const char* ClockMinuteHandItemId = "clock_minute_hand";
 }
 
-GrandfatherClock::GrandfatherClock(GameObject* owner, const int& updateOrder)
+GrandfatherClock::GrandfatherClock(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("InstalledHandObject", "Installed Hand Object", mInstalledHandObject);

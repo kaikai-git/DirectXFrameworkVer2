@@ -10,7 +10,7 @@ namespace
 {
 	const float MinDoorstopAngularVelocity = 0.0001f;	//音を止める角速度
 }
-DoorBehaviour::DoorBehaviour(GameObject* owner, const int& updateOrder)
+DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("HingeObject", "HingeObject", mHingeObject);

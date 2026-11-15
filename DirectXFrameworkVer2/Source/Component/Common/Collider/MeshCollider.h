@@ -70,7 +70,7 @@ private:
 	template <typename NodeFilter, typename TriangleVisitor>
 	void TraverseBVH(NodeFilter shouldVisitNode, TriangleVisitor visitTriangle) const;	//判定が必要な三角形をBVHから順に処理する
 public:
-	MeshCollider(GameObject* owner, const int& updateOrder = 1);
+	MeshCollider(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;										//当たり判定用データを初期構築する
 	void StartEditor() override;
 	/**

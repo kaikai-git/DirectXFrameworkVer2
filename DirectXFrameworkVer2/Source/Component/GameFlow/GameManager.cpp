@@ -1,6 +1,6 @@
 ﻿#include "GameManager.h"
 #include "SoundManager.h"
-GameManager::GameManager(GameObject* owner, const int& updateOrder)
+GameManager::GameManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterFloatProperty("BGMFadeInDuration", "BGM Fade In Duration", mBGMFadeInDuration, 0.1f, 0.0f, 30.0f);

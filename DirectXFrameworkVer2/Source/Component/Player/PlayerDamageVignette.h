@@ -53,7 +53,7 @@ private:
 	float CalculateTargetDamageLevel() const;
 
 public:
-	PlayerDamageVignette(GameObject* owner, const int& updateOrder = 100);
+	PlayerDamageVignette(GameObject* owner, int updateOrder = 100);
 	/** @brief Stopやシーン変更で破棄されても、保存されない赤いビネットを画面に残さない */
 	~PlayerDamageVignette() override;
 

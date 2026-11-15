@@ -2,7 +2,7 @@
 
 #include "GameObject.h"
 
-RoofVisibilityController::RoofVisibilityController(GameObject* owner, const int& updateOrder)
+RoofVisibilityController::RoofVisibilityController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("RoofObject", "Roof Object", mRoofObject);

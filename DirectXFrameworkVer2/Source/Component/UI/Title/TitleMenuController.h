@@ -37,7 +37,7 @@ private:
 	void BeginStartTransition();
 
 public:
-	TitleMenuController(GameObject* owner, const int& updateOrder = 100);
+	TitleMenuController(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

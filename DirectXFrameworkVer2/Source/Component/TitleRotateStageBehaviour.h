@@ -18,7 +18,7 @@ public:
      * @param owner コンポーネントを所有するゲームオブジェクト
      * @param updateOrder コンポーネントの更新順
      */
-    TitleRotateStageBehaviour(GameObject* owner, const int& updateOrder = 2);
+    TitleRotateStageBehaviour(GameObject* owner, int updateOrder = 2);
 
     /**
      * @brief Transformとメッシュから回転中心を初期化する

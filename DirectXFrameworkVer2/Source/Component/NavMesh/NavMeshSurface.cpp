@@ -10,7 +10,7 @@
  * @param owner NavMesh生成元となるGameObject
  * @param updateOrder ステージ描画後にNavMeshを重ねるための描画順
  */
-NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
+NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

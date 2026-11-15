@@ -98,7 +98,7 @@ private:
 	void BeginSceneTransition(bool returnToTitle);
 
 public:
-	GameOverManager(GameObject* owner, const int& updateOrder = 100);
+	GameOverManager(GameObject* owner, int updateOrder = 100);
 
 	/**
 	 * @brief UI参照とプレイヤー体力を取得して、死亡検知の準備を行う

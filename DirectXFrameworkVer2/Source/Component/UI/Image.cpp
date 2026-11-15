@@ -29,7 +29,7 @@ namespace
  * @param updateOrder 更新順序
  * @param assetKey 初期画像のアセットキー
  */
-Image::Image(GameObject* owner, const int& updateOrder, const std::string assetKey)
+Image::Image(GameObject* owner, int updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

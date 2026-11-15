@@ -42,7 +42,7 @@ public:
 	 * @param owner 窓の板の位置と大きさを持つGameObject
 	 * @param updateOrder 更新順序
 	 */
-	WindowGlassRenderer(GameObject* owner, const int& updateOrder = 100);
+	WindowGlassRenderer(GameObject* owner, int updateOrder = 100);
 	/** @brief 破棄された窓を描かないよう、描画対象の一覧から外す */
 	~WindowGlassRenderer() override;
 

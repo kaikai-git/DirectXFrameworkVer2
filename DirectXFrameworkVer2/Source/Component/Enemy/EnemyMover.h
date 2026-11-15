@@ -55,7 +55,7 @@ private:
 	SELabel ChooseFootstepLabel(const std::vector<SELabel>& candidates);
 public:
 
-	EnemyMover(GameObject* owner, const int& updateOrder = 20);
+	EnemyMover(GameObject* owner, int updateOrder = 20);
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 

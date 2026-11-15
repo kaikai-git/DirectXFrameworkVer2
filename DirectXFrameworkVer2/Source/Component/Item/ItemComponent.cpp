@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <iostream>
 
-ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
+ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterStringProperty("ItemId", "Item Id", mItemId);

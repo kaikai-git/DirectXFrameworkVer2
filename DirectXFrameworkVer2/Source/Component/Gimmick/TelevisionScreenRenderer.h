@@ -15,7 +15,7 @@ public:
 	 * @param owner 画面メッシュを持つオブジェクト
 	 * @param updateOrder 更新順序
 	 */
-	TelevisionScreenRenderer(GameObject* owner, const int& updateOrder = 0);
+	TelevisionScreenRenderer(GameObject* owner, int updateOrder = 0);
 	void StartRuntime() override;
 	/** @brief Play中だけ経過時間を進め、Pause・Editで砂嵐が勝手に動くことを防ぐ */
 	void UpdateRuntime(float deltaTime) override;

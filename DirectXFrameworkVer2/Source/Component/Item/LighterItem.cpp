@@ -7,7 +7,7 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 
-LighterItem::LighterItem(GameObject* owner, const int& updateOrder)
+LighterItem::LighterItem(GameObject* owner, int updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
 	SetItemType(ItemType::Tool);

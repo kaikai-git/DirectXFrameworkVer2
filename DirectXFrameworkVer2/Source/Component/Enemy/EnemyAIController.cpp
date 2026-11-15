@@ -15,7 +15,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-EnemyAIController::EnemyAIController(GameObject* owner, const int& updateOrder)
+EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// Play中に敵へ気付かれないまま確認作業を続けるためのデバッグ用スイッチ。

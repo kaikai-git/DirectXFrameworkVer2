@@ -32,7 +32,7 @@ namespace
 	}
 }
 
-LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, const int& updateOrder)
+LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,

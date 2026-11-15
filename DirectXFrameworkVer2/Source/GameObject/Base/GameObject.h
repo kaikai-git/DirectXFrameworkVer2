@@ -72,7 +72,7 @@ public:
     void ResolveSavedParent();
     RectTransform* GetRectTransform() const { return mRectTransform; }
     
-    std::string GetUUID() const { return mUUID; }
+    const std::string& GetUUID() const { return mUUID; }
 
     std::vector<std::unique_ptr<Component>> mComponents;
 
@@ -213,7 +213,7 @@ public:
 
     bool IsActive()const;
     void SetActive(bool isActive) { mSelfActive = isActive; }
-    std::string GetName()const { return mGameObjName; }
+    const std::string& GetName()const { return mGameObjName; }
 
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */

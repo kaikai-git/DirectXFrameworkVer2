@@ -47,7 +47,7 @@ public:
 	 */
 	SkeletalMeshRenderer(
 		GameObject* owner,
-		const int& updateOrder = 0,
+		int updateOrder = 0,
 		const std::string& modelKey = "Default",
 		const std::string& animationKey = ""
 	);

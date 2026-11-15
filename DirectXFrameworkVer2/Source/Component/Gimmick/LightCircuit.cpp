@@ -133,7 +133,7 @@ namespace
 	}
 }
 
-LightCircuit::LightCircuit(GameObject* owner, const int& updateOrder)
+LightCircuit::LightCircuit(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterBoolProperty("IsOn", "Is On", mIsOn);

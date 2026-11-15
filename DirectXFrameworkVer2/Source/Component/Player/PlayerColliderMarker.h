@@ -28,7 +28,7 @@ private:
 	void ApplyCrouchPose();
 public:
 	const std::vector<Collider*>& GetMarkerColls() const { return mChildCols; }
-	PlayerColliderMarker(GameObject* owner, const int& updateOrder = 1);
+	PlayerColliderMarker(GameObject* owner, int updateOrder = 1);
 	/**
 	 * @brief 子のマーカーのコライダーを回収し、現在のしゃがみ姿勢に合わせた位置へそろえ
 	 */

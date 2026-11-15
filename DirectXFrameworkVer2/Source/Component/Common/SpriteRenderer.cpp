@@ -16,7 +16,7 @@
  * @param updateOrder 更新順序
  * @param assetKey 表示する画像のスプライトキー
  */
-SpriteRenderer::SpriteRenderer(GameObject* owner, const int& updateOrder, const std::string assetKey)
+SpriteRenderer::SpriteRenderer(GameObject* owner, int updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
 

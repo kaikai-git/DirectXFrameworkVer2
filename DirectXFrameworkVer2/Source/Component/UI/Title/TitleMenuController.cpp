@@ -20,7 +20,7 @@ namespace
  * @param owner このComponentを所有するGameObject
  * @param updateOrder 更新順序
  */
-TitleMenuController::TitleMenuController(GameObject* owner, const int& updateOrder)
+TitleMenuController::TitleMenuController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("StartButtonObject", "Start Button Object", mStartButtonObject);

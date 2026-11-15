@@ -11,7 +11,7 @@ class FirstPersonCamera : public Component
 	DECLARE_COMPONENT(FirstPersonCamera)
 
 public:
-	FirstPersonCamera(GameObject* owner, const int& updateOrder = 0);
+	FirstPersonCamera(GameObject* owner, int updateOrder = 0);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

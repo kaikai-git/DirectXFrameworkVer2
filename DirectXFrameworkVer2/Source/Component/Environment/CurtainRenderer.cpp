@@ -63,7 +63,7 @@ namespace
 	}
 }
 
-CurtainRenderer::CurtainRenderer(GameObject* owner, const int& updateOrder)
+CurtainRenderer::CurtainRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,

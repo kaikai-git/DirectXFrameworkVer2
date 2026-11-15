@@ -2,7 +2,7 @@
 #include "Transform.h"
 #include "GameObject.h"
 
-CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
+CameraComponent::CameraComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 }

@@ -134,7 +134,7 @@ namespace
  */
 SkeletalMeshRenderer::SkeletalMeshRenderer(
 	GameObject* owner,
-	const int& updateOrder,
+	int updateOrder,
 	const std::string& modelKey,
 	const std::string& animationKey
 )

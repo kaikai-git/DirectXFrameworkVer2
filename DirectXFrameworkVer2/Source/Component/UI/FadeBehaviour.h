@@ -18,7 +18,7 @@ class FadeBehaviour :public Component
 	DECLARE_COMPONENT(FadeBehaviour)
 
 public :
-	FadeBehaviour(GameObject* owner, const int& updateOrder = 100);
+	FadeBehaviour(GameObject* owner, int updateOrder = 100);
 	~FadeBehaviour() = default;
 
 	void StartRuntime()override;

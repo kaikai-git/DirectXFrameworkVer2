@@ -20,7 +20,7 @@ private:
 	void RequestDeath();
 
 public:
-	PlayerHealth(GameObject* owner, const int& updateOrder = 10);
+	PlayerHealth(GameObject* owner, int updateOrder = 10);
 
 	/**
 	 * @brief Play開始時に、シーンデータやInspectorで設定した最大体力まで体力を戻す

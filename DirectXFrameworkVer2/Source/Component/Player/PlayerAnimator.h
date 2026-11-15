@@ -18,7 +18,7 @@ class PlayerAnimator : public Component
 
 public:
 
-	PlayerAnimator(GameObject* owner, const int& updateOrder = 5);
+	PlayerAnimator(GameObject* owner, int updateOrder = 5);
 	void StartEditor() override;
 	void StartRuntime() override;
 	

@@ -8,7 +8,7 @@
 #include "GameObject.h"
 #include "SceneManager.h"
 
-CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, const int& updateOrder)
+CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。

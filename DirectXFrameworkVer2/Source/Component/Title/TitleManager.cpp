@@ -1,7 +1,7 @@
 ﻿#include "TitleManager.h"
 #include "InputAction.h"
 #include "SoundManager.h"
-TitleManager::TitleManager(GameObject* owner, const int& updateOrder)
+TitleManager::TitleManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 }

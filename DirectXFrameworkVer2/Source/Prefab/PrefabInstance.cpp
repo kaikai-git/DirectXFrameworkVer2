@@ -2,7 +2,7 @@
 #include <imgui.h>
 #include <map>
 
-PrefabInstance::PrefabInstance(GameObject* owner, const int& updateOrder)
+PrefabInstance::PrefabInstance(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 }

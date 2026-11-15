@@ -9,7 +9,7 @@
 #include "SceneManager.h"
 #include "UIText.h"
 
-HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, const int& updateOrder)
+HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("DetectorObject", "Detector Object", mDetectorObject);

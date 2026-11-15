@@ -77,7 +77,7 @@ public:
 	 */
 	static IInteractionMarker* FindInteractionMarker(const GameObject* object);
 
-	PlayerDetector(GameObject* owner, const int& updateOrder = 1);
+	PlayerDetector(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 };

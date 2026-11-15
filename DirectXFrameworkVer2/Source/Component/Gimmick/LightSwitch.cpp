@@ -9,7 +9,7 @@
 #include "Transform.h"
 #include <iostream>
 
-LightSwitch::LightSwitch(GameObject* owner, const int& updateOrder)
+LightSwitch::LightSwitch(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("ButtonObject", "Button Object", mButtonObject);

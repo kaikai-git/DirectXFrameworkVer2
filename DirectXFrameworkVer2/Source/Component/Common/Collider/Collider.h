@@ -25,7 +25,7 @@ protected:
 
 
 public:
-	Collider(GameObject* owner, const int& updateOrder);
+	Collider(GameObject* owner, int updateOrder);
 
 	enum class ColliderShape
 	{

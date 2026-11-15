@@ -16,7 +16,7 @@ class SceneCameraController : public Component
 	DECLARE_COMPONENT(SceneCameraController)
 
 public:
-    SceneCameraController(GameObject* owner, const int& updateOrder = 0);
+    SceneCameraController(GameObject* owner, int updateOrder = 0);
 
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;

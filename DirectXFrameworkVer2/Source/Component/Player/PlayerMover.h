@@ -29,7 +29,7 @@ class PlayerMover : public Component
 	};
 
 public :
-	PlayerMover(GameObject* owner, const int& updateOrder = 1);
+	PlayerMover(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 

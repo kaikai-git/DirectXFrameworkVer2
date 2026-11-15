@@ -18,7 +18,7 @@ public:
 	 * @param owner 所有するGameObject。カバーのMeshRendererとBoxColliderを持つ想定
 	 * @param updateOrder 更新順序
 	 */
-	VentCoverBehaviour(GameObject* owner, const int& updateOrder = 100);
+	VentCoverBehaviour(GameObject* owner, int updateOrder = 100);
 	/** @brief 外している途中でシーンが破棄されても、ループする作業音を残さないよう停止する */
 	~VentCoverBehaviour() override;
 

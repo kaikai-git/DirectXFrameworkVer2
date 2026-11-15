@@ -26,7 +26,7 @@ private:
 	/** @brief EditとPlayで共通のライト位置と方向をTransformから取得する */
 	void UpdateLightTransform();
 public:
-	LightComponent(GameObject* owner, const int& updateOrder = 0);
+	LightComponent(GameObject* owner, int updateOrder = 0);
 	~LightComponent() override;
 
 	void StartRuntime()override;

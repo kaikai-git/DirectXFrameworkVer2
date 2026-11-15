@@ -18,7 +18,7 @@ namespace
  * @param owner 所有者
  * @param updateOrder 更新順
  */
-FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
+FadeBehaviour::FadeBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterFloatProperty(

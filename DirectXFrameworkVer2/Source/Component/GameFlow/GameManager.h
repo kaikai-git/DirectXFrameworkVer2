@@ -9,7 +9,7 @@ class GameManager : public Component
 	DECLARE_COMPONENT(GameManager)
 
 public:
-	GameManager(GameObject* owner, const int& updateOrder = 100);
+	GameManager(GameObject* owner, int updateOrder = 100);
 
 	/**
 	 * @brief ゲーム中のBGMを流し始める

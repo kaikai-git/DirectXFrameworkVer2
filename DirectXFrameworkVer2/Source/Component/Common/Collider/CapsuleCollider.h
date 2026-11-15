@@ -17,7 +17,7 @@ public:
      * @param owner 所有するGameObject
      * @param updateOrder 更新順
      */
-    CapsuleCollider(GameObject* owner, const int& updateOrder = 1);
+    CapsuleCollider(GameObject* owner, int updateOrder = 1);
     void StartRuntime()override;
 
     /** @brief カプセルの半径を取得する */

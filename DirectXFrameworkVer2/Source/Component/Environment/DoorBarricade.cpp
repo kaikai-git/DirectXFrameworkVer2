@@ -21,7 +21,7 @@ namespace
 	constexpr float MinPryDuration = 0.1f;					//0秒での除算を避けるための、調べる秒数の下限
 }
 
-DoorBarricade::DoorBarricade(GameObject* owner, const int& updateOrder)
+DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。

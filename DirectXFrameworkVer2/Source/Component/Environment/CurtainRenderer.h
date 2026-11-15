@@ -29,7 +29,7 @@ public:
 	 * @param owner カーテンのレール中央の位置を持つGameObject
 	 * @param updateOrder 更新順序
 	 */
-	CurtainRenderer(GameObject* owner, const int& updateOrder = 100);
+	CurtainRenderer(GameObject* owner, int updateOrder = 100);
 
 	/** @brief Playの開始時に布を垂らした状態から始める */
 	void StartRuntime() override;

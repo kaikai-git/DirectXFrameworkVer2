@@ -9,7 +9,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
+RectTransform::RectTransform(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	////基底Component構築中は所有者へ未登録のため、RectTransform自身の参照をここで設定する。

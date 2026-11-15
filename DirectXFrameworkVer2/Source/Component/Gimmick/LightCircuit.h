@@ -22,7 +22,7 @@ public:
 	 * @param owner 回路を表すGameObject
 	 * @param updateOrder 更新順序
 	 */
-	LightCircuit(GameObject* owner, const int& updateOrder = 100);
+	LightCircuit(GameObject* owner, int updateOrder = 100);
 
 	/** @brief Edit中もライトとスイッチの見た目を保存済みの状態にそろえる */
 	void StartEditor() override;

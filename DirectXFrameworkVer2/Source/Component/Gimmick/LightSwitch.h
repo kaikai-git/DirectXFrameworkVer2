@@ -24,7 +24,7 @@ public:
 	 * @param owner スイッチ本体
 	 * @param updateOrder 更新順序
 	 */
-	LightSwitch(GameObject* owner, const int& updateOrder = 100);
+	LightSwitch(GameObject* owner, int updateOrder = 100);
 
 	/** @brief スイッチ音を鳴らし、自分を含むすべての回路の点灯状態を反転する */
 	void OnInteracted() override;

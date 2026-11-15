@@ -112,7 +112,7 @@ public:
 	Component(Component&&) = delete;
 	Component& operator=(Component&&) = delete;
 
-	Component(GameObject* owner, const int& updateOrder = 100);//（ コンポーネントの所有者、更新順序）
+	Component(GameObject* owner, int updateOrder = 100);//（ コンポーネントの所有者、更新順序）
 
 	GameObject* GetOwner()const { return mOwner; }
 

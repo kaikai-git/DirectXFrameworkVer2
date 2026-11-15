@@ -18,7 +18,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-PlayerMover::PlayerMover(GameObject* owner, const int& updateOrder)
+PlayerMover::PlayerMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

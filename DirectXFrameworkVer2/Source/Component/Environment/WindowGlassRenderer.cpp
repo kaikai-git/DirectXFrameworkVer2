@@ -23,7 +23,7 @@ namespace
 
 std::vector<WindowGlassRenderer*> WindowGlassRenderer::sInstances;
 
-WindowGlassRenderer::WindowGlassRenderer(GameObject* owner, const int& updateOrder)
+WindowGlassRenderer::WindowGlassRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	sInstances.push_back(this);

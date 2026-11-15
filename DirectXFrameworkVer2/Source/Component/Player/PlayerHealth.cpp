@@ -9,7 +9,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-PlayerHealth::PlayerHealth(GameObject* owner, const int& updateOrder)
+PlayerHealth::PlayerHealth(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

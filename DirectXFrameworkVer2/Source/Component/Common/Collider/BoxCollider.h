@@ -18,7 +18,7 @@ private:
 	static bool UpdateRayAABBIntersectionInterval(float rayOrigin, float rayDirection, float slabMin, float slabMax, float& tMin, float& tMax);	//レイとAABBの各方向のスラブについて、交差区間を更新する
 
 public:
-	BoxCollider(GameObject* owner, const int& updateOrder = 1);
+	BoxCollider(GameObject* owner, int updateOrder = 1);
 
 
 	void StartRuntime()override;

@@ -27,7 +27,7 @@ namespace
  * @param owner このComponentを所有するGameObject
  * @param updateOrder 更新順序
  */
-LoadingScreenController::LoadingScreenController(GameObject* owner, const int& updateOrder)
+LoadingScreenController::LoadingScreenController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("ProgressFillObject", "Progress Fill Object", mProgressFillObject);

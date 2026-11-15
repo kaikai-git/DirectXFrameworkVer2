@@ -16,7 +16,7 @@
  * @param modelFile 初期モデルキー
  * @param texDirectory 初期テクスチャキー
  */
-MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
+MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

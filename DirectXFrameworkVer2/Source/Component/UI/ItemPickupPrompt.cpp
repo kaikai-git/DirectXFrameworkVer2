@@ -12,7 +12,7 @@
 #include "UI/RectTransform.h"
 #include "UIText.h"
 
-ItemPickupPrompt::ItemPickupPrompt(GameObject* owner, const int& updateOrder)
+ItemPickupPrompt::ItemPickupPrompt(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("DetectorObject", "Detector Object", mDetectorObject);

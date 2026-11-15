@@ -58,7 +58,7 @@ protected:
 	virtual bool BindDrawShader();
 
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
+    MeshRenderer(GameObject* owner, int updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
     ~MeshRenderer();
     void Draw(Renderer* renderer)override;
 	/**

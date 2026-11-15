@@ -52,7 +52,7 @@ private:
 	float CalculateTargetVisibility();
 
 public:
-    EnemyVision(GameObject* owner, const int& updateOrder = 30);
+    EnemyVision(GameObject* owner, int updateOrder = 30);
 
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;

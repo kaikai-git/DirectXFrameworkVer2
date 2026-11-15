@@ -64,7 +64,7 @@ private:
 	void InvokeClick();
 
 public:
-	Button(GameObject* owner, const int& updateOrder = 200);
+	Button(GameObject* owner, int updateOrder = 200);
 	~Button() override;
 
 	//RectTransformとImageを同じGameObjectから取得する

@@ -11,7 +11,7 @@ namespace
 	constexpr float MinFadeDuration = 0.01f;	//0秒での除算を避けるための、フェード時間の下限
 }
 
-ActionHintBanner::ActionHintBanner(GameObject* owner, const int& updateOrder)
+ActionHintBanner::ActionHintBanner(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("BackgroundObject", "Background Object", mBackgroundObject);

@@ -17,7 +17,7 @@ public:
 	 * @param owner 時計のルートオブジェクト
 	 * @param updateOrder Componentの更新順序
 	 */
-	GrandfatherClock(GameObject* owner, const int& updateOrder = 100);
+	GrandfatherClock(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;

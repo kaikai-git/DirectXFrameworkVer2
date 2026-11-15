@@ -87,7 +87,7 @@ private:
 	void ShowClearTitle();
 
 public:
-	GameClearManager(GameObject* owner, const int& updateOrder = 100);
+	GameClearManager(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	

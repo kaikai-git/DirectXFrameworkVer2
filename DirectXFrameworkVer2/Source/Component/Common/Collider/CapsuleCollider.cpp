@@ -15,7 +15,7 @@ using namespace DirectX::SimpleMath;
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-CapsuleCollider::CapsuleCollider(GameObject* owner, const int& updateOrder)
+CapsuleCollider::CapsuleCollider(GameObject* owner, int updateOrder)
     : Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

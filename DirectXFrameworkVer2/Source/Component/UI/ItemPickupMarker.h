@@ -39,7 +39,7 @@ public:
 	 * @param owner 所有するGameObject。PlayerDetectorを持つプレイヤーを想定する
 	 * @param updateOrder 更新順序。取得処理の後に判定するため、PlayerDetectorより大きくする
 	 */
-	ItemPickupMarker(GameObject* owner, const int& updateOrder = 100);
+	ItemPickupMarker(GameObject* owner, int updateOrder = 100);
 
 	/** @brief Play開始時に、前のセッションで判定したマーカーを残さない */
 	void StartRuntime() override;

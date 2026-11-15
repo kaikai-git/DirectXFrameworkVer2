@@ -27,7 +27,7 @@ public:
 	 * @param owner 所有するGameObject。ActionHintBannerを同じオブジェクトに置く想定
 	 * @param updateOrder 更新順序
 	 */
-	CrouchTutorialTrigger(GameObject* owner, const int& updateOrder = 100);
+	CrouchTutorialTrigger(GameObject* owner, int updateOrder = 100);
 
 	/** @brief 参照先を取得し、カバーが外れるのを待つ状態から始める */
 	void StartRuntime() override;

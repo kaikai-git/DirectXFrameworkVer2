@@ -18,7 +18,7 @@ public:
 	 * @param owner 屋根の表示を制御する有効なGameObject
 	 * @param updateOrder 更新順序
 	 */
-	RoofVisibilityController(GameObject* owner, const int& updateOrder = 100);
+	RoofVisibilityController(GameObject* owner, int updateOrder = 100);
 
 	/** @brief 編集時の非表示状態にかかわらず、参照先の屋根をPlay開始時に有効化する */
 	void StartRuntime() override;

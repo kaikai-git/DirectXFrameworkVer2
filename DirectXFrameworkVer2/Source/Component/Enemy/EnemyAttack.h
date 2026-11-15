@@ -17,7 +17,7 @@ private:
 	float mAttackDuration = 2.5f;						//ステートを抜ける時間
 
 public:
-	EnemyAttack(GameObject* owner, const int& updateOrder = 35);
+	EnemyAttack(GameObject* owner, int updateOrder = 35);
 	void StartRuntime()override;
 	/**
 	 * @brief 対象が攻撃の届く範囲にいるか調べる

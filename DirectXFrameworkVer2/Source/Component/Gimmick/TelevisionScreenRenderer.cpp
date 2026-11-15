@@ -15,7 +15,7 @@ namespace
 	static_assert(sizeof(ScreenConstants) == 16);
 }
 
-TelevisionScreenRenderer::TelevisionScreenRenderer(GameObject* owner, const int& updateOrder)
+TelevisionScreenRenderer::TelevisionScreenRenderer(GameObject* owner, int updateOrder)
 	: MeshRenderer(owner, updateOrder)
 {
 	RegisterFloatProperty("Brightness", "Screen Brightness", mBrightness, 0.01f, 0.0f, 2.0f);

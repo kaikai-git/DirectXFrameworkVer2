@@ -55,7 +55,7 @@ namespace
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-EnemyMover::EnemyMover(GameObject* owner, const int& updateOrder)
+EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 	, mRandom(std::random_device{}())
 {

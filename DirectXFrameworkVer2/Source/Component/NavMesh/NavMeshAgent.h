@@ -44,7 +44,7 @@ class NavMeshAgent :public Component
 	bool StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable);
 
 public:
-	NavMeshAgent(GameObject* owner,const int& updateOrder = 10);
+	NavMeshAgent(GameObject* owner,int updateOrder = 10);
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	void DrawDebug(Renderer* renderer)override;

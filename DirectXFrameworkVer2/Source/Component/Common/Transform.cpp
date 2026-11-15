@@ -6,7 +6,7 @@
 #include <cmath>
 #include <algorithm>
 
-Transform::Transform(GameObject* owner, const int& updateOrder)
+Transform::Transform(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	////基底Component構築中は所有者へ未登録のため、Transform自身の参照をここで設定する。

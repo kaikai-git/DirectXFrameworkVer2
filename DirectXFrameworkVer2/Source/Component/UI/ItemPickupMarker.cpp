@@ -10,7 +10,7 @@
 #include "Transform.h"
 #include <cmath>
 
-ItemPickupMarker::ItemPickupMarker(GameObject* owner, const int& updateOrder)
+ItemPickupMarker::ItemPickupMarker(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterFloatProperty("ShowDistance", "Show Distance", mShowDistance, 0.1f, 0.1f, 100.0f);

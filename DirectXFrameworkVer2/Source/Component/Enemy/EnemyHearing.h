@@ -15,7 +15,7 @@ private:
     //最後に聞こえた音の種類
     SELabel mLastHeardLabel = SELabel::Max;
 public:
-	EnemyHearing(GameObject* owner, const int& updateOrder = 30);
+	EnemyHearing(GameObject* owner, int updateOrder = 30);
     ~EnemyHearing();
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;

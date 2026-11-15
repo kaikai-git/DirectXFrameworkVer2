@@ -105,7 +105,7 @@ namespace
  * @param owner このComponentを所有するGameObject
  * @param updateOrder 更新順序
  */
-GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
+GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("PlayerObject", "PlayerObject",mPlayerObject);

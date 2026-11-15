@@ -26,7 +26,7 @@ public:
 	 * @param owner 所有するGameObject。DoorBehaviourを持つドアを想定する
 	 * @param updateOrder 更新順序
 	 */
-	DoorBarricade(GameObject* owner, const int& updateOrder = 100);
+	DoorBarricade(GameObject* owner, int updateOrder = 100);
 
 	/** @brief Play開始時に進行を初期状態へ戻し、板が残っている間はドアを動かせなくする */
 	void StartRuntime() override;

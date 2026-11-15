@@ -134,7 +134,7 @@ public:
      * @param owner このTransformを所有するGameObject
      * @param updateOrder コンポーネントの更新順序
      */
-    Transform(GameObject* owner, const int& updateOrder = 1);
+    Transform(GameObject* owner, int updateOrder = 1);
 
     void SetLocalPosition();
     const Matrix& GetWorldMatrix();

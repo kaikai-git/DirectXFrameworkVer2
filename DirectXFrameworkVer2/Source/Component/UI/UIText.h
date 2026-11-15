@@ -35,7 +35,7 @@ private:
 
 public:
 
-	UIText(GameObject* owner, const int& updateOrder = 100);
+	UIText(GameObject* owner, int updateOrder = 100);
 
 	void DrawUI(Renderer* renderer) override;
 	void SetText(const std::string text);

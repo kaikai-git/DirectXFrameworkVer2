@@ -70,7 +70,7 @@ public:
 	 * @param owner 所有するGameObject
 	 * @param updateOrder 更新順序
 	 */
-	ItemComponent(GameObject* owner, const int& updateOrder = 20);
+	ItemComponent(GameObject* owner, int updateOrder = 20);
 
 	void StartRuntime() override;
 	/**

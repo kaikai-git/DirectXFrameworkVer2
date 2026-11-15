@@ -55,7 +55,7 @@ namespace
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-WakeUpCutscene::WakeUpCutscene(GameObject* owner, const int& updateOrder)
+WakeUpCutscene::WakeUpCutscene(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);

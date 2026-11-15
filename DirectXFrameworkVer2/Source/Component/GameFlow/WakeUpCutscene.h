@@ -32,7 +32,7 @@ public:
 		float blackoutAlpha = 0.0f;	// 0～1の暗転の不透明度
 	};
 
-	WakeUpCutscene(GameObject* owner, const int& updateOrder = 100);
+	WakeUpCutscene(GameObject* owner, int updateOrder = 100);
 	/** @brief 演出の途中でStopやシーン変更が起きても、保存されない視界ぼかしを残さない */
 	~WakeUpCutscene() override;
 

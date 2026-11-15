@@ -18,7 +18,7 @@ public:
 	 * @param owner 所有するGameObject
 	 * @param updateOrder 更新順序
 	 */
-	LighterItem(GameObject* owner, const int& updateOrder = 20);
+	LighterItem(GameObject* owner, int updateOrder = 20);
 
 	/**
 	 * @brief 使用対象に関係なく、プレハブで設定した蓋のモデル・子の炎ライト・対応する効果音を切り替える

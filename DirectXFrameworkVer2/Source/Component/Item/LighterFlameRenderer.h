@@ -20,7 +20,7 @@ public:
 		DirectX::SimpleMath::Vector2 uvA, uvB, uvScale;
 	};
 	/** @brief 炎の調整項目と確認専用値を登録する @param owner 所有者 @param updateOrder 更新順序 */
-	LighterFlameRenderer(GameObject* owner, const int& updateOrder = 100);
+	LighterFlameRenderer(GameObject* owner, int updateOrder = 100);
 	/** @brief シーンごとのライト強度を基準値として記録し、点火演出を初期化する */
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
