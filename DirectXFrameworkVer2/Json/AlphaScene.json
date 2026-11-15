@@ -687,13 +687,19 @@
                     "Type": "NavMeshAgent"
                 },
                 {
-                    "DashFootstepSounds": "EnemyDash",
+                    "DashFootstepSounds": "EnemyFootstep05,EnemyFootstep06,EnemyFootstep07,EnemyFootstep08",
+                    "DashWeaponDragInterval": 0.45,
+                    "DashWeaponDragSounds": "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07",
+                    "DashWeaponDragVolume": 1.0,
                     "DashSpeed": 17.661596298217773,
                     "Enable": true,
                     "FootstepVolumeVariation": 0.15000000596046448,
                     "Type": "EnemyMover",
-                    "WalkFootstepSounds": "EnemyWalk",
-                    "WalkSpeed": 14.000045776367188
+                    "WalkFootstepSounds": "EnemyFootstep01,EnemyFootstep02,EnemyFootstep03,EnemyFootstep04",
+                    "WalkSpeed": 14.000045776367188,
+                    "WalkWeaponDragInterval": 0.6,
+                    "WalkWeaponDragSounds": "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07",
+                    "WalkWeaponDragVolume": 0.85
                 },
                 {
                     "DrawVision": true,
@@ -751,6 +757,16 @@
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0
+                },
+                {
+                    "Enable": true,
+                    "PatrolPoints": [
+                        "d7c532fc-ef43cfc-ba881f56-f8fc5e9d",
+                        "9869c0ec-2a2903d6-763cae42-699b8a5f",
+                        "b0c46e27-1904f777-e2d12d5a-2515be75",
+                        "7eb0c5df-4b7480f-e838aec7-43c39030"
+                    ],
+                    "Type": "PatrolRouteComponent"
                 }
             ],
             "Layer": 1,
@@ -5537,8 +5553,8 @@
                     "LyingPitch": -70.0,
                     "LyingRoll": 25.0,
                     "MaxBlurRadiusPixels": 14.0,
-                    "MessageCharacterInterval": 0.06,
                     "MessageBackgroundObject": "wakeup-message-band-0001",
+                    "MessageCharacterInterval": 0.06,
                     "MessageDelay": 0.3,
                     "MessageFadeDuration": 0.5,
                     "MessageHoldDuration": 3.0,
@@ -6569,6 +6585,858 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "ModelPass": "GEO_CellBentAnchor_v08",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellBentAnchor_v08",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.58,
+                        "y": 1.95,
+                        "z": 24.251
+                    },
+                    "Rotation": {
+                        "w": 0.9915618896484375,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.12963414192199707
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_WallAnchor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f61f981f-8c1f-53f6-a28f-523637fe5ca1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.58,
+                        "y": 1.762,
+                        "z": 23.919
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_HangingChain1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6a588aac-8342-50a5-a0ff-1767d7466d0c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.58,
+                        "y": 1.014,
+                        "z": 23.919
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_HangingChain2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d8a65262-a66c-5a40-bd45-b5093fea292e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.58,
+                        "y": 0.266,
+                        "z": 23.919
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_HangingChain3",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "17533491-a91a-5a99-8a28-529c56c8902a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.58,
+                        "y": -0.48199999999999976,
+                        "z": 23.919
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_HangingChain4",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6662c16f-c329-5a32-ad60-050bfd72172b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellIronCuff_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellIronCuff_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 45.595,
+                        "y": -1.295,
+                        "z": 23.919
+                    },
+                    "Rotation": {
+                        "w": 0.9928086400032043,
+                        "x": 0.0,
+                        "y": 0.1197122111916542,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_HangingCuff",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3b796ae3-f606-5794-b2f8-0cb81c37af1c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 51.13117218017578,
+                        "y": -1.9224799871444702,
+                        "z": 21.94532585144043
+                    },
+                    "Rotation": {
+                        "w": 0.6556180119514465,
+                        "x": 0.44499674439430237,
+                        "y": 0.26488688588142395,
+                        "z": -0.549525260925293
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a795778f-c16a-59fd-b3ec-ca0e3a55762d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 50.44935989379883,
+                        "y": -1.9224799871444702,
+                        "z": 21.66362190246582
+                    },
+                    "Rotation": {
+                        "w": 0.6903455257415771,
+                        "x": 0.5533875226974487,
+                        "y": 0.1530459225177765,
+                        "z": -0.4401843547821045
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2ce89861-adcf-50d9-abdf-6c251c099b3b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 49.96183395385742,
+                        "y": -1.9224799871444702,
+                        "z": 21.130817413330078
+                    },
+                    "Rotation": {
+                        "w": 0.7025613784790039,
+                        "x": 0.6532815098762512,
+                        "y": -0.08004676550626755,
+                        "z": -0.27059808373451233
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain3",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "efea1ead-a5e1-550b-b93a-4853184df74a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 49.90629577636719,
+                        "y": -1.9224799871444702,
+                        "z": 20.432964324951172
+                    },
+                    "Rotation": {
+                        "w": 0.6184495091438293,
+                        "x": 0.7061377167701721,
+                        "y": -0.342812180519104,
+                        "z": 0.03700708597898483
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain4",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7f307c45-da69-5362-837a-77029b01a684"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 50.39012908935547,
+                        "y": -1.9224799871444702,
+                        "z": 19.970252990722656
+                    },
+                    "Rotation": {
+                        "w": 0.33740219473838806,
+                        "x": 0.5963677763938904,
+                        "y": -0.6214175820350647,
+                        "z": 0.3799281418323517
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain5",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "ced57e57-e070-53d6-871b-3ae133005c7c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 51.077293395996094,
+                        "y": -1.9224799871444702,
+                        "z": 20.146148681640625
+                    },
+                    "Rotation": {
+                        "w": 0.10451702773571014,
+                        "x": 0.40050971508026123,
+                        "y": -0.6993398070335388,
+                        "z": 0.5827452540397644
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain6",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1efe11e5-cbd5-56f5-80e8-616d724fbfa2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 51.623451232910156,
+                        "y": -1.9224799871444702,
+                        "z": 20.647098541259766
+                    },
+                    "Rotation": {
+                        "w": 0.194905087351799,
+                        "x": 0.5,
+                        "y": -0.6797146797180176,
+                        "z": 0.5
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain7",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "68847fc1-a897-5131-9033-59f5a3651e0a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellChainPair_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellChainPair_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 52.297027587890625,
+                        "y": -1.9224799871444702,
+                        "z": 20.880197525024414
+                    },
+                    "Rotation": {
+                        "w": 0.43533843755722046,
+                        "x": 0.6355433464050293,
+                        "y": -0.5572077631950378,
+                        "z": 0.30997520685195923
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorChain8",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b8157d3f-922d-5af3-af73-35ea184811d8"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellIronCuff_v07",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellIronCuff_v07",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 53.1000862121582,
+                        "y": -1.91048002243042,
+                        "z": 20.709503173828125
+                    },
+                    "Rotation": {
+                        "w": 0.44499671459198,
+                        "x": -0.44499671459198,
+                        "y": 0.5495252013206482,
+                        "z": 0.5495252013206482
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorCuff",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "04fad7c3-abac-56ad-9f3d-598fff2bc1c2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellFallenBody_v08",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellFallenBody_v08",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 48.0,
+                        "y": -2.06148,
+                        "z": 22.5
+                    },
+                    "Rotation": {
+                        "w": 0.9969173073768616,
+                        "x": -0.0,
+                        "y": -0.07845912873744965,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FallenBody",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c053d31f-ab94-5346-9dbb-12fc7d435ed1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_CellFallenBody_v08",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "COL_CellFallenBody_v08",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 48.0,
+                        "y": -2.06148,
+                        "z": 22.5
+                    },
+                    "Rotation": {
+                        "w": 0.9969173073768616,
+                        "x": -0.0,
+                        "y": -0.07845912873744965,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": false,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_BodyCollision",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "650fa641-38e8-51c2-96b7-ebbed1ca1ab9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellScuffedDeck_v08",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellScuffedDeck_v08",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
+                    "Position": {
+                        "x": 43.2,
+                        "y": -2.05648,
+                        "z": 19.2
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Cell08_FloorScuffs",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "14ee7923-85cc-5676-bb86-42594e5376ef"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
                     "ModelPass": "GEO_GroundCellShell_v05",
                     "OutlineColor": {
                         "a": 1.0,
@@ -6710,7 +7578,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_GroundSecurityDoor_v06",
+                    "ModelPass": "GEO_GroundSecurityDoor_v08",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -6719,7 +7587,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_GroundSecurityDoor_v06",
+                    "TexPass": "GEO_GroundSecurityDoor_v08",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -7138,7 +8006,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_GroundDoorDrawbolts_v06",
+                    "ModelPass": "GEO_GroundDoorDrawbolts_v08",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -7147,7 +8015,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_GroundDoorDrawbolts_v06",
+                    "TexPass": "GEO_GroundDoorDrawbolts_v08",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -7185,7 +8053,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_GroundDoorKeepers_v06",
+                    "ModelPass": "GEO_GroundDoorKeepers_v08",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -7194,7 +8062,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_GroundDoorKeepers_v06",
+                    "TexPass": "GEO_GroundDoorKeepers_v08",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -12014,6 +12882,185 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "3d3cf1d3-2e364e6c-a50dc5d8-55936638"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoints",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c4b0790f-4921b7cb-e975e7a3-ad778d86"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
+                    "Position": {
+                        "x": 32.56098556518555,
+                        "y": -9.948158264160156,
+                        "z": 21.913677215576172
+                    },
+                    "Rotation": {
+                        "w": 0.5655502080917358,
+                        "x": 0.0,
+                        "y": 0.8247138857841492,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0000001192092896,
+                        "y": 1.0,
+                        "z": 1.0000001192092896
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "PatrolEnabled": true,
+                    "Type": "PatrolPointComponent",
+                    "WaitTime": 2.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoint1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "d7c532fc-ef43cfc-ba881f56-f8fc5e9d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
+                    "Position": {
+                        "x": 161.88294982910156,
+                        "y": -9.948158264160156,
+                        "z": -28.036741256713867
+                    },
+                    "Rotation": {
+                        "w": 0.9777660369873047,
+                        "x": -0.0,
+                        "y": -0.20969893038272858,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "PatrolEnabled": true,
+                    "Type": "PatrolPointComponent",
+                    "WaitTime": 2.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoint2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9869c0ec-2a2903d6-763cae42-699b8a5f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
+                    "Position": {
+                        "x": 97.7008285522461,
+                        "y": -9.948158264160156,
+                        "z": 114.71220397949219
+                    },
+                    "Rotation": {
+                        "w": 0.7120077013969421,
+                        "x": -0.0,
+                        "y": -0.7021717429161072,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "PatrolEnabled": true,
+                    "Type": "PatrolPointComponent",
+                    "WaitTime": 2.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoint3",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b0c46e27-1904f777-e2d12d5a-2515be75"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
+                    "Position": {
+                        "x": -13.870687484741211,
+                        "y": -9.948158264160156,
+                        "z": 116.2643051147461
+                    },
+                    "Rotation": {
+                        "w": 0.22667376697063446,
+                        "x": 0.0,
+                        "y": 0.9739707708358765,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0000001192092896,
+                        "y": 1.0,
+                        "z": 1.0000001192092896
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "PatrolEnabled": true,
+                    "Type": "PatrolPointComponent",
+                    "WaitTime": 2.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoint4",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7eb0c5df-4b7480f-e838aec7-43c39030"
         }
     ]
 }

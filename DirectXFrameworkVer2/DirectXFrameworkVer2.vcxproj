@@ -216,6 +216,8 @@
     <ClCompile Include="Source\System\Debug\EnemyViewDebugSettings.cpp" />
     <ClCompile Include="Source\System\Debug\EnemyBehaviorDebugSettings.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
+    <ClCompile Include="Source\Component\Enemy\PatrolPointComponent.cpp" />
+    <ClCompile Include="Source\Component\Enemy\PatrolRouteComponent.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
     <ClCompile Include="Source\AI\StateCook.cpp" />
     <ClCompile Include="Source\AI\StateTouched.cpp" />
@@ -412,6 +414,8 @@
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
+    <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h" />
+    <ClInclude Include="Source\Component\Enemy\PatrolRouteComponent.h" />
     <ClInclude Include="Source\AI\StateIdle.h" />
     <ClInclude Include="Source\AI\StateCook.h" />
     <ClInclude Include="Source\AI\StateTouched.h" />

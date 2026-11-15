@@ -487,6 +487,12 @@
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\PatrolPointComponent.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\PatrolRouteComponent.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
@@ -1078,6 +1084,12 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\PatrolRouteComponent.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="resource.h" />
