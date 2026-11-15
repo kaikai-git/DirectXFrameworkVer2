@@ -14,7 +14,7 @@ class EnemyVision : public Component
 {
 	DECLARE_COMPONENT(EnemyVision)
 
-private:
+public:
     /** @brief 視線の起点と向き */
     struct EyePose
     {
@@ -22,6 +22,7 @@ private:
         DirectX::SimpleMath::Vector3 forward;	//水平面上の視線方向の単位ベクトル
     };
 
+private:
     GameObject* mTarget = nullptr;
     PlayerColliderMarker* mPlayerColliderMarker = nullptr;
 	PlayerLightExposure* mPlayerLightExposure = nullptr;
@@ -38,15 +39,6 @@ private:
     int mDebugSegmentCount = 32;
     bool mDrawVision = true;
 
-	/**
-	 * @brief 顔の位置と向きから視線を求める
-	 *
-	 * 首を回して振り向いた方向が見えるよう、体の正面ではなく頭のボーンの姿勢を使う。
-	 * 頭の姿勢が取れない間は、体の正面とEyeHeightで代用する。
-	 * @param eye 視線の格納先
-	 * @return 水平面上の向きが定まらない場合はfalse
-	 */
-	bool TryCalculateEyePose(EyePose& eye) const;
 	bool IsPointInsideVision(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const;
 	bool IsMarkerVisible(const EyePose& eye, const DirectX::SimpleMath::Vector3& markerPosition) const;
 	float CalculateTargetVisibility();
@@ -66,4 +58,16 @@ public:
 	float GetTargetVisibility() const { return mTargetVisibility; }
 	float GetTargetIllumination() const { return mTargetIllumination; }
 	float GetViewDistance() const { return mViewDistance; }
+	float GetViewAngle() const { return mViewAngle; }
+
+	/**
+	 * @brief 顔の位置と向きから視線を求める
+	 *
+	 * 首を回して振り向いた方向が見えるよう、体の正面ではなく頭のボーンの姿勢を使う。
+	 * 頭の姿勢が取れない間は、体の正面とEyeHeightで代用する。
+	 * 視覚判定・視界コーンの描画・敵視点のデバッグカメラが同じ視線を使うよう、外部にも公開する。
+	 * @param eye 視線の格納先
+	 * @return 水平面上の向きが定まらない場合はfalse
+	 */
+	bool TryGetEyePose(EyePose& eye) const;
 };

@@ -91,7 +91,7 @@ void EnemyVision::UpdateRuntime(float deltaTime)
 
 }
 
-bool EnemyVision::TryCalculateEyePose(EyePose& eye) const
+bool EnemyVision::TryGetEyePose(EyePose& eye) const
 {
     if (!mTransform)
     {
@@ -209,7 +209,7 @@ float EnemyVision::CalculateTargetVisibility()
 
     // 頭の姿勢はこのフレームの間変わらないため、マーカーごとに求め直さず1度だけ求める。
     EyePose eye;
-    if (!TryCalculateEyePose(eye))
+    if (!TryGetEyePose(eye))
     {
         return 0.0f;
     }
@@ -262,7 +262,7 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 
     // 判定と同じ視線で描き、首を振ったときにコーンも顔と一緒に振れることを画面で確かめられるようにする。
     EyePose eye;
-    if (!TryCalculateEyePose(eye))
+    if (!TryGetEyePose(eye))
     {
         return;
     }
