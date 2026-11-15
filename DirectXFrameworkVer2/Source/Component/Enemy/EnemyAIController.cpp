@@ -7,6 +7,7 @@
 #include "Transform.h"
 #include "System/Debug/EnemyPerceptionDebugSettings.h"
 #include "System/Debug/EnemyBehaviorDebugSettings.h"
+#include "System/Debug/EnemyViewDebugSettings.h"
 #include <cstdio>
 #include <imgui.h>
 #include <iterator>
@@ -37,6 +38,25 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
 			ImGui::SetItemTooltip("The enemy ignores every sound, including the clock chime.");
+		});
+
+	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。
+	// 視点にする敵は知覚の無効化と同じ理由でEnemyViewDebugSettingsのstaticに持たせ、Stopやリトライをまたいで維持する。
+	RegisterCustomProperty(PropertyFlags::Debug, [this]
+		{
+			const bool isViewTarget = EnemyViewDebugSettings::IsTarget(mOwner->GetUUID());
+			if (ImGui::Button(isViewTarget ? "Exit Enemy View" : "View From This Enemy"))
+			{
+				if (isViewTarget)
+				{
+					EnemyViewDebugSettings::Clear();
+				}
+				else
+				{
+					EnemyViewDebugSettings::SetTarget(mOwner->GetUUID());
+				}
+			}
+			ImGui::SetItemTooltip("Shows the Scene view from this enemy's eyes. The screen's left and right edges match View Angle.");
 		});
 
 	// 調理や巡回の流れを、きっかけや移動を待たずに短時間で確かめるためのデバッグ用操作。

@@ -469,6 +469,9 @@
     <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\EnemyViewDebugSettings.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\EnemyBehaviorDebugSettings.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -1048,6 +1051,9 @@
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\EnemyViewDebugSettings.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\EnemyBehaviorDebugSettings.h">

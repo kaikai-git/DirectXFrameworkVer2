@@ -84,6 +84,14 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
+    // 敵視点の間は画面がTransformと無関係な視点を映しているため、
+    // 見えないままカメラが動いて、解除したときに位置を見失うのを防ぐ。
+    if (IsShowingEnemyView())
+    {
+        mIsRotating = false;
+        return;
+    }
+
     const bool rightMouseDown =
         (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
 
@@ -158,6 +166,14 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         movement * currentSpeed * deltaTime);
 }
 
+bool SceneCameraController::IsShowingEnemyView() const
+{
+    // 敵視点の設定が残っていても、対象の敵が見つからない間は通常のカメラで描かれるため、
+    // 設定ではなく実際にカメラが上書きされているかで判定し、普段どおり操作できるようにする。
+    const CameraComponent* camera = mOwner->GetComponent<CameraComponent>();
+    return camera && camera->HasViewOverride();
+}
+
 void SceneCameraController::SetAcceptInput(bool acceptInput)
 {
     mAcceptInput = acceptInput;
@@ -191,6 +207,11 @@ void SceneCameraController::FocusOn(const Vector3& center, float radius)
 void SceneCameraController::DebugComponent()
 {
 	Component::DebugComponent();
+    // 操作を受け付けない理由がInspectorから分かるようにする。
+    if (IsShowingEnemyView())
+    {
+        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Enemy View active (camera input disabled)");
+    }
     ImGui::TextUnformatted("RMB + Mouse: Look");
     ImGui::TextUnformatted("RMB + WASD: Move");
     ImGui::TextUnformatted("RMB + Q/E: Down/Up");

@@ -3,6 +3,7 @@
 #include <vector>
 
 class Scene;
+class GameObject;
 class WindowManager;
 class Renderer;
 struct LightConstantBuffer;
@@ -63,6 +64,14 @@ private:
 		const LightConstantBuffer& lightBuffer,
 		Renderer* gameRenderer,
 		bool drawDebugger);
+
+	/**
+	 * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
+	 * @param scene 視点にする敵を探すシーン
+	 * @param window 描画中のウィンドウ
+	 * @return 視点にした敵。上書きしなかった場合はnullptr
+	 */
+	const GameObject* ApplyEnemyViewOverride(Scene* scene, WindowManager* window);
 
 	/**
 	 * @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する

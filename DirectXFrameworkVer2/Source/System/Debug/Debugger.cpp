@@ -392,6 +392,12 @@ void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera
         return;
     }
 
+    // 敵視点の間はカメラを動かしても画面に反映されず、解除後に意図しない位置へ飛んでしまうため寄せない。
+    if (sceneCamera->HasViewOverride())
+    {
+        return;
+    }
+
     auto* controller = sceneCamera->GetOwner()->GetComponent<SceneCameraController>();
     // UIオブジェクトは画面座標で配置されており、ワールド空間のカメラで寄る位置が無い。
     if (!controller || target->GetSpace() != GameObjectSpace::World || !target->GetTransform())

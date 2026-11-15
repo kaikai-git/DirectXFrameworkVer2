@@ -4,6 +4,10 @@
 #include "DebugDraw.h"
 #include "DebugDrawSettings.h"
 #include "Debugger.h"
+#include "Enemy/EnemyVision.h"
+#include "GameObject.h"
+#include "System/Debug/EnemyViewDebugSettings.h"
+#include "System/Render/RenderViewFilter.h"
 #include "Environment/WindowGlassRenderer.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
@@ -106,6 +110,12 @@ void RenderPipeline::ExecuteWindowPipeline(
 {
 	Renderer& renderer = window->GetRenderer();
 	const bool isGameWindow = window->GetWindowType() == WindowType::Game;
+
+	// Update後の頭の姿勢で映せるよう、カメラ行列を作るScene Passの直前に敵視点を反映する。
+	// 視点にした敵の非表示はワールド描画だけでなく視界コーンなどのデバッグ図形にも効かせるため、
+	// このウィンドウの全Passを囲み、DrawEndの前に必ず解除して次のウィンドウへ持ち越さない。
+	RenderViewFilter::BeginView(ApplyEnemyViewOverride(scene, window));
+
 	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
 	ExecutePostProcessPass(renderer, isGameWindow);
 	// ColorGradingなどで色が変わらないようポストプロセスの後に描き、
@@ -114,7 +124,50 @@ void RenderPipeline::ExecuteWindowPipeline(
 	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
 	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
 	ExecuteUIPass(scene, renderer, drawDebugger);
+
+	RenderViewFilter::EndView();
 	renderer.DrawEnd();
+}
+
+/**
+ * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
+ *
+ * 敵視点が無効なとき、GameViewのとき、視点にする敵や視線が得られないときは上書きを解除し、通常のカメラで描画させる。
+ * @param scene 視点にする敵を探すシーン
+ * @param window 描画中のウィンドウ
+ * @return 視点にした敵。上書きしなかった場合はnullptr
+ */
+const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window)
+{
+	// 壁際でも手前の壁がニアクリップで切れて向こう側が透けないよう、通常のカメラより大幅に近づける。
+	constexpr float EnemyViewNearPlane = 0.1f;
+
+	CameraComponent* camera = window->GetTargetCamera();
+	if (!camera)
+	{
+		return nullptr;
+	}
+	// 条件を満たさず途中で抜けた場合も前フレームの敵視点が残らないよう、先に解除しておく。
+	camera->ClearViewOverride();
+
+	// GameViewはプレイヤー視点のまま操作できるよう、敵視点にするのはSceneViewだけにする。
+	if (!scene || window->GetWindowType() != WindowType::Scene || !EnemyViewDebugSettings::IsEnabled())
+	{
+		return nullptr;
+	}
+
+	GameObject* enemy = scene->FindGameObjectByUUID(EnemyViewDebugSettings::GetTargetUUID());
+	EnemyVision* vision = (enemy && enemy->IsActive()) ? enemy->GetComponent<EnemyVision>() : nullptr;
+	EnemyVision::EyePose eye;
+	if (!vision || !vision->TryGetEyePose(eye))
+	{
+		return nullptr;
+	}
+
+	// 視野角の判定は水平面上で行われるため、水平な視線と水平視野角をそのまま渡すと、
+	// 画面の左右端が視野角の境界に一致し、映っている範囲がそのまま視野角内になる。
+	camera->SetViewOverride(eye.position, eye.forward, vision->GetViewAngle(), EnemyViewNearPlane);
+	return enemy;
 }
 
 /** @brief Sceneの描画先とCamera・Lightを設定し、ワールドを描画する */

@@ -40,6 +40,11 @@ private:
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateViewInput(float deltaTime);
+	/**
+	 * @brief 同じGameObjectのカメラが、敵視点などで表示専用の視点に上書きされているかを返す
+	 * @return 上書き中で、Transformを動かしても画面に反映されない場合はtrue
+	 */
+	bool IsShowingEnemyView() const;
 
     float mYaw = 0.0f;
     float mPitch = 0.0f;
