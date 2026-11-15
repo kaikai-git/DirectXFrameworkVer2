@@ -19,6 +19,7 @@
 #include "SoundEventSystem.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
+#include "PatrolTestSupport.h"
 #include <ScreenGrab.h>
 #include <cmath>
 #include <cstdlib>
@@ -115,6 +116,12 @@ namespace
 		GameObject* kitchenEnemy = scene->FindGameObject("Enemy");
 		Require(kitchenEnemy != nullptr && kitchenEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy AI");
 		kitchenEnemy->GetComponent<EnemyAIController>()->LoadComponent({ {"StartCooking", true} });
+		// AlphaSceneの敵には巡回地点が配置されていない。古時計を調べ終えた後に巡回へ移ることを確かめるため、検証用の経路を与える。
+		// 経路のComponentはAIの開始時に取得されるので、Play前に追加しておく。
+		if (!kitchenEnemy->GetComponent<PatrolRouteComponent>())
+		{
+			kitchenEnemy->AddComponent<PatrolRouteComponent>();
+		}
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		scene->UpdateRuntime(0.0f);
@@ -124,6 +131,8 @@ namespace
 		EnemyParts enemy;
 		enemy.object = scene->FindGameObject("Enemy");
 		Require(enemy.object != nullptr, "AlphaScene must contain the enemy");
+		// 地点はNavMeshの上から選ぶため、NavMeshが読み込まれた後に置く。敵は調理から始まるので、巡回へ移る前に間に合う。
+		AddPatrolPointsAroundEnemy(enemy.object, 2);
 		enemy.ai = enemy.object->GetComponent<EnemyAIController>();
 		enemy.animator = enemy.object->GetComponent<EnemyAnimator>();
 		enemy.mover = enemy.object->GetComponent<EnemyMover>();

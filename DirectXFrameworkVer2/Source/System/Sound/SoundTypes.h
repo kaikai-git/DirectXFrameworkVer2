@@ -45,6 +45,23 @@ enum class SELabel
 	Discovery,	//敵がプレイヤーを発見して追跡を始めたときに鳴らす音
 	VentCover,	//通気口のカバーを外している間に鳴らす作業音
 	TypeWrite,	//文字送りの進行中にだけ鳴らす演出音
+	// 敵の移動状態に合わせて自然な足音と重い足音を選べるよう、素材ごとにラベルを分ける。
+	EnemyFootstep01,
+	EnemyFootstep02,
+	EnemyFootstep03,
+	EnemyFootstep04,
+	EnemyFootstep05,
+	EnemyFootstep06,
+	EnemyFootstep07,
+	EnemyFootstep08,
+	// 歩行アニメーションのFootstepイベントに重ねる、鉈を引きずる音のバリエーション。
+	EnemyWeaponDrag01,
+	EnemyWeaponDrag02,
+	EnemyWeaponDrag03,
+	EnemyWeaponDrag04,
+	EnemyWeaponDrag05,
+	EnemyWeaponDrag06,
+	EnemyWeaponDrag07,
 	Max
 };
 
@@ -106,6 +123,21 @@ inline const char* GetLabelName(SELabel label)
 	case SELabel::Discovery: return "Discovery";
 	case SELabel::VentCover: return "VentCover";
 	case SELabel::TypeWrite: return "TypeWrite";
+	case SELabel::EnemyFootstep01: return "EnemyFootstep01";
+	case SELabel::EnemyFootstep02: return "EnemyFootstep02";
+	case SELabel::EnemyFootstep03: return "EnemyFootstep03";
+	case SELabel::EnemyFootstep04: return "EnemyFootstep04";
+	case SELabel::EnemyFootstep05: return "EnemyFootstep05";
+	case SELabel::EnemyFootstep06: return "EnemyFootstep06";
+	case SELabel::EnemyFootstep07: return "EnemyFootstep07";
+	case SELabel::EnemyFootstep08: return "EnemyFootstep08";
+	case SELabel::EnemyWeaponDrag01: return "EnemyWeaponDrag01";
+	case SELabel::EnemyWeaponDrag02: return "EnemyWeaponDrag02";
+	case SELabel::EnemyWeaponDrag03: return "EnemyWeaponDrag03";
+	case SELabel::EnemyWeaponDrag04: return "EnemyWeaponDrag04";
+	case SELabel::EnemyWeaponDrag05: return "EnemyWeaponDrag05";
+	case SELabel::EnemyWeaponDrag06: return "EnemyWeaponDrag06";
+	case SELabel::EnemyWeaponDrag07: return "EnemyWeaponDrag07";
 
 
 	default:              return "Unknown";

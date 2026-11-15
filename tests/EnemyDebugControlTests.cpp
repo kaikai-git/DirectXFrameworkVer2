@@ -10,6 +10,7 @@
 #include "Transform.h"
 #include "System/Debug/EnemyBehaviorDebugSettings.h"
 #include "TestSupport.h"
+#include "PatrolTestSupport.h"
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -54,6 +55,19 @@ namespace
 		GameObject* kitchenEnemy = scene->FindGameObject("Enemy");
 		Require(kitchenEnemy != nullptr && kitchenEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy AI");
 		kitchenEnemy->GetComponent<EnemyAIController>()->LoadComponent({ {"StartCooking", true} });
+		// AlphaSceneの敵には巡回地点が配置されていない。巡回へ移った後の動きを確かめるため、検証用の経路を与える。
+		// 経路のComponentはAIの開始時に取得されるので、Play前に追加しておく。
+		if (!kitchenEnemy->GetComponent<PatrolRouteComponent>())
+		{
+			kitchenEnemy->AddComponent<PatrolRouteComponent>();
+		}
+		// 調理を飛ばす設定ではPlay開始と同時に巡回が始まるため、地点もPlay前に必要になる。
+		// 地点はNavMeshの上から選ぶので、前回のPlayで読み込んだNavMeshが残っている場合だけPlay前に置ける。
+		const bool canPlacePointsBeforePlay = NavigationSystem::GetInstance().IsReady();
+		if (canPlacePointsBeforePlay)
+		{
+			AddPatrolPointsAroundEnemy(kitchenEnemy, 2);
+		}
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		scene = manager.GetCurrentScene();
@@ -63,6 +77,11 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
+		// 最初のPlayではNavMeshがここで初めて読み込まれる。敵は調理から始まるので、巡回へ移る前に地点を置けば間に合う。
+		if (!canPlacePointsBeforePlay)
+		{
+			AddPatrolPointsAroundEnemy(enemy, 2);
+		}
 		Require(enemy->GetComponent<EnemyAIController>() && enemy->GetComponent<EnemyMover>(), "Enemy must have its AI and movement");
 
 		// プレイヤーが視界に入って追跡や警戒へ移らないよう、検証中は家の外の遠くへ離しておく。

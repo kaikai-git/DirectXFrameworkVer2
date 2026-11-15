@@ -67,6 +67,12 @@ EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("TurnSpeed", "Turn Speed", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
 	RegisterStringProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
 	RegisterStringProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
+	RegisterStringProperty("WalkWeaponDragSounds", "Walk Weapon Drag Sounds", mWalkWeaponDragSounds);
+	RegisterStringProperty("DashWeaponDragSounds", "Dash Weapon Drag Sounds", mDashWeaponDragSounds);
+	RegisterFloatProperty("WalkWeaponDragInterval", "Walk Weapon Drag Interval", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("DashWeaponDragInterval", "Dash Weapon Drag Interval", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("WalkWeaponDragVolume", "Walk Weapon Drag Volume", mWalkWeaponDragVolume, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("DashWeaponDragVolume", "Dash Weapon Drag Volume", mDashWeaponDragVolume, 0.05f, 0.0f, 1.0f);
 	RegisterFloatProperty("FootstepVolumeVariation", "Footstep Volume Variation", mFootstepVolumeVariation, 0.01f, 0.0f, 1.0f);
 }
 
@@ -85,6 +91,7 @@ void EnemyMover::UpdateRuntime(float deltaTime)
 	UpdateTurn(deltaTime);
 	// 移動速度は体の向きに応じて抑えるため、このフレームの旋回を終えてから決める。
 	UpdateMoveState();
+	UpdateWeaponDrag(deltaTime);
 }
 
 
@@ -225,7 +232,7 @@ void EnemyMover::EmitFootstep()
 	std::uniform_real_distribution<float> volumeDistribution(1.0f - variation, 1.0f);
 
 	SoundEmitRequest footstep{};
-	footstep.seLabel = ChooseFootstepLabel(candidates);
+	footstep.seLabel = ChooseSoundLabel(candidates, mLastFootstepLabel);
 	footstep.position = mTransform->GetWorldPosition();
 	footstep.volumeMultiplier = volumeDistribution(mRandom);
 	// 発生源を自分にし、自分の聴覚が自分の足音を物音として拾わないようにする。
@@ -234,13 +241,79 @@ void EnemyMover::EmitFootstep()
 	mLastFootstepLabel = footstep.seLabel;
 }
 
-SELabel EnemyMover::ChooseFootstepLabel(const std::vector<SELabel>& candidates)
+
+void EnemyMover::UpdateWeaponDrag(float deltaTime)
 {
-	// 同じ音が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
+	// NavMeshAgentは移動方向を単位化しているため、長さの2乗をepsilonと比べて停止中の微小値を除く。
+	const bool isMoving = mNavMeshAgent &&
+		mNavMeshAgent->GetMoveDirection().LengthSquared() > DirectionEpsilon;
+
+	// 実移動が止まったら鉈音も止め、次の歩き出し・走り出しでは待たずに鳴らす。
+	if (!isMoving)
+	{
+		mWeaponDragTimer = 0.0f;
+		return;
+	}
+
+	// 歩行・走行の状態が変わった瞬間は間隔を戻し、速さに合う音へすぐ切り替える。
+	if (mCurrentMoveState != mLastWeaponDragMoveState)
+	{
+		mWeaponDragTimer = 0.0f;
+		mLastWeaponDragMoveState = mCurrentMoveState;
+	}
+
+	mWeaponDragTimer -= deltaTime;
+	if (mWeaponDragTimer > 0.0f)
+	{
+		return;
+	}
+
+	EmitWeaponDrag();
+	const float interval = mCurrentMoveState == EnemyMoveState::Dash
+		? mDashWeaponDragInterval
+		: mWalkWeaponDragInterval;
+	// JSONやInspectorの値が範囲外でも、連続発音や長すぎる無音にならないよう再生間隔を制限する。
+	mWeaponDragTimer = std::clamp(interval, 0.1f, 2.0f);
+}
+
+void EnemyMover::EmitWeaponDrag()
+{
+	if (!mTransform)
+	{
+		return;
+	}
+
+	const bool isDashing = mCurrentMoveState == EnemyMoveState::Dash;
+	const std::vector<SELabel> candidates = ParseSoundLabels(
+		isDashing ? mDashWeaponDragSounds : mWalkWeaponDragSounds);
+	if (candidates.empty())
+	{
+		return;
+	}
+
+	SoundEmitRequest weaponDrag{};
+	weaponDrag.seLabel = ChooseSoundLabel(candidates, mLastWeaponDragLabel);
+	weaponDrag.position = mTransform->GetWorldPosition();
+	const float variation = std::clamp(mFootstepVolumeVariation, 0.0f, 1.0f);
+	std::uniform_real_distribution<float> volumeDistribution(1.0f - variation, 1.0f);
+	const float stateVolume = std::clamp(
+		isDashing ? mDashWeaponDragVolume : mWalkWeaponDragVolume,
+		0.0f,
+		1.0f);
+	weaponDrag.volumeMultiplier = stateVolume * volumeDistribution(mRandom);
+	// 足音と同じく発生元を設定し、鉈を持つ敵自身が自分の音を物音として拾わないようにする。
+	weaponDrag.source = mOwner;
+	SoundEventSystem::GetInstance().Emit(weaponDrag);
+	mLastWeaponDragLabel = weaponDrag.seLabel;
+}
+
+SELabel EnemyMover::ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel)
+{
+	// 同じ素材が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
 	std::vector<SELabel> choices;
 	for (const SELabel label : candidates)
 	{
-		if (candidates.size() == 1 || label != mLastFootstepLabel)
+		if (candidates.size() == 1 || label != lastLabel)
 		{
 			choices.push_back(label);
 		}
