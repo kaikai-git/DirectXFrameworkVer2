@@ -685,6 +685,9 @@
     <ClCompile Include="Source\Component\GameFlow\CrouchTutorialTrigger.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\GameFlow\MoveTutorialTrigger.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
@@ -1305,6 +1308,9 @@
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\CrouchTutorialTrigger.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\GameFlow\MoveTutorialTrigger.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameManager.h">

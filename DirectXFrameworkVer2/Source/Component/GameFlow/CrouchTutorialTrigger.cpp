@@ -12,22 +12,24 @@ CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。
-	mLabel = reinterpret_cast<const char*>(u8"しゃがむ");
+	mHint.label = reinterpret_cast<const char*>(u8"しゃがむ");
+	mHint.keyboardIconKey = "prompt_key_c";
+	mHint.gamepadIconKey = "prompt_pad_r3";
 
 	RegisterGameObjectProperty("VentCoverObject", "Vent Cover Object", mVentCoverObject);
 	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("BannerObject", "Banner Object", mBannerObject);
+	RegisterGameObjectProperty("BannerObject", "Banner Object", mHint.bannerObject);
 	RegisterFloatProperty("ShowDelay", "Show Delay", mShowDelay, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("HideDelayAfterCrouch", "Hide Delay After Crouch", mHideDelayAfterCrouch, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("MaxDisplayTime", "Max Display Time", mMaxDisplayTime, 0.1f, 0.1f, 120.0f);
-	RegisterStringProperty("Label", "Label", mLabel);
-	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mKeyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mGamepadIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("Label", "Label", mHint.label);
+	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
-			AssetSelectorGUI::Draw("Keyboard Icon", mKeyboardIconKey, images);
-			AssetSelectorGUI::Draw("Gamepad Icon", mGamepadIconKey, images);
+			AssetSelectorGUI::Draw("Keyboard Icon", mHint.keyboardIconKey, images);
+			AssetSelectorGUI::Draw("Gamepad Icon", mHint.gamepadIconKey, images);
 		});
 }
 
@@ -64,10 +66,7 @@ void CrouchTutorialTrigger::UpdateRuntime(float deltaTime)
 			ChangeState(TutorialState::Finished);
 			break;
 		}
-		if (mBanner)
-		{
-			mBanner->Show(mLabel, mKeyboardIconKey, mGamepadIconKey);
-		}
+		mHint.Show();
 		ChangeState(TutorialState::Showing);
 		break;
 
@@ -80,10 +79,7 @@ void CrouchTutorialTrigger::UpdateRuntime(float deltaTime)
 		// しゃがまずに別の場所へ向かった場合も、案内が画面に残り続けて視界を遮らないよう時間で打ち切る。
 		if (mStateElapsedTime >= mMaxDisplayTime)
 		{
-			if (mBanner)
-			{
-				mBanner->Hide();
-			}
+			mHint.Hide();
 			ChangeState(TutorialState::Finished);
 		}
 		break;
@@ -93,10 +89,7 @@ void CrouchTutorialTrigger::UpdateRuntime(float deltaTime)
 		// 待っている間に立ち上がっても案内は役目を終えているので、再表示はしない。
 		if (mStateElapsedTime >= mHideDelayAfterCrouch)
 		{
-			if (mBanner)
-			{
-				mBanner->Hide();
-			}
+			mHint.Hide();
 			ChangeState(TutorialState::Finished);
 		}
 		break;
@@ -122,8 +115,7 @@ void CrouchTutorialTrigger::ResolveReferences()
 	}
 	mPlayerMover = playerObject ? playerObject->GetComponent<PlayerMover>() : nullptr;
 
-	GameObject* bannerObject = mBannerObject.GetUUID().empty() ? mOwner : mBannerObject.Get();
-	mBanner = bannerObject ? bannerObject->GetComponent<ActionHintBanner>() : nullptr;
+	mHint.ResolveBanner(mOwner);
 }
 
 bool CrouchTutorialTrigger::IsPlayerCrouched() const

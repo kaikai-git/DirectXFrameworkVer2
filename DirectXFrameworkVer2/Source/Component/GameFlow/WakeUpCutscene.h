@@ -15,8 +15,9 @@ class UIText;
  * @brief Play開始時に、床に倒れた状態から目覚めて起き上がる一人称の演出を再生する
  *
  * 再生中はプレイヤーの移動と視点操作を止め、カメラの高さ・角度・暗転・視界ぼかしを
- * 経過時間から毎フレーム求め直す。終了時に視点操作の角度を同期してから操作を戻す。
- * 正常終了後は操作を妨げずに独白を文字送りし、読み終える時間を置いてから消す。
+ * 経過時間から毎フレーム求め直す。
+ * 起き上がった後は操作を止めたまま独白を文字送りし、読み終える時間を置いて消してから、
+ * 視点操作の角度を同期して操作を戻す。
  * Enableを外してPlayすると演出を飛ばして通常どおり開始できる。
  */
 class WakeUpCutscene : public Component
@@ -40,7 +41,7 @@ public:
 
 	void StartRuntime() override;
 	/**
-	 * @brief 起き上がりを進め、操作復帰後も独白の表示終了まで更新する
+	 * @brief 起き上がりを進め、その後は独白が消えて操作を返すまで更新する
 	 * @param deltaTime シミュレーションの経過時間（秒）
 	 */
 	void UpdateRuntime(float deltaTime) override;
@@ -57,6 +58,8 @@ public:
 	/** @return 倒れている時間・上体を起こす時間・立ち上がる時間を合わせた演出全体の長さ（秒） */
 	float GetTotalDuration() const;
 	bool IsPlaying() const { return mIsPlaying; }
+	/** @return 起き上がりか独白の途中で、プレイヤーの操作を止めている間はtrue。操作案内はこれがfalseになってから出す */
+	bool IsControlLocked() const { return mIsControlLocked; }
 
 private:
 	GameObjectReference mPlayerObject;		//未設定ならTag::Playerで探す
@@ -64,8 +67,9 @@ private:
 	GameObjectReference mBlackoutObject;	//暗転に使う全画面のImage
 	GameObjectReference mHudObject;			//演出中に隠すHUDのルート。暗転用Imageはこの外に置く
 	GameObjectReference mMessageTextObject;	//独白を描くUIText。HUDの配下に置く
+	GameObjectReference mMessageBackgroundObject;	//独白の裏に敷く帯のImage。明るい背景でも文字を読めるようにする。未設定なら文字だけを出す
 	std::string mMessageText;				//起き上がった後に表示する独白（UTF-8）。空なら表示しない
-	float mMessageDelay = 0.3f;				//操作を返してから独白を出し始めるまでの時間
+	float mMessageDelay = 0.3f;				//起き上がってから独白を出し始めるまでの時間
 	float mMessageCharacterInterval = 0.06f;	//独白を1文字ずつ出す間隔
 	float mMessageHoldDuration = 3.0f;		//全文が出てから消し始めるまでの、読むための時間
 	float mMessageFadeDuration = 0.5f;		//独白を透明にしていく時間。0なら即座に消す
@@ -103,7 +107,8 @@ private:
 	float mFloorHeight = 0.0f;
 	float mStandingHeight = 0.0f;
 	float mElapsedTime = 0.0f;
-	bool mIsPlaying = false;
+	bool mIsPlaying = false;				//起き上がりのカメラ演出を再生中か
+	bool mIsControlLocked = false;			//移動・視点操作を止めているか。起き上がりの後も独白が消えるまで続く
 	bool mReplayRequested = false;
 	bool mCameraWasEnabled = true;
 	bool mMoverWasEnabled = true;
@@ -114,7 +119,7 @@ private:
 	enum class MessageState
 	{
 		Hidden,		//表示していない。死亡や再再生での打ち切り先でもある
-		Waiting,	//操作を返した直後。mMessageDelayが過ぎるのを待つ
+		Waiting,	//起き上がった直後。mMessageDelayが過ぎるのを待つ
 		Typing,		//UITextが文字送りをしている
 		Holding,	//全文を表示したまま読む時間を取っている
 		FadingOut,	//不透明度を下げて消している
@@ -123,10 +128,17 @@ private:
 	float mMessageElapsedTime = 0.0f;		//現在の段階に入ってからの経過時間（秒）。段階が変わるたびに0へ戻す
 
 	UIText* GetMessageText() const;
+	/**
+	 * @brief 独白の文字と裏の帯を同じ不透明度にそろえ、帯だけが残ったり先に消えたりしないようにする
+	 * @param opacity 0で非表示、1で完全に表示。0の時は描画自体も止める
+	 */
+	void SetMessageOpacity(float opacity);
 	/** @brief 独白の再生状態と描画を消し、演出の再再生や死亡時に文章を残さない */
 	void HideMessage();
+	/** @brief 独白を消し、止めていたプレイヤーの操作を返す。独白を最後まで見せた時と表示できない時に使う */
+	void FinishMessage();
 	/**
-	 * @brief 起き上がり後の待機・全文表示の保持・フェードを進める
+	 * @brief 起き上がり後の待機・全文表示の保持・フェードを進め、消え終わったら操作を返す
 	 * @param deltaTime シミュレーションの経過時間（秒）
 	 */
 	void UpdateMessage(float deltaTime);
@@ -145,8 +157,11 @@ private:
 	/** @brief 操作を止めて最初の姿勢を適用し、演出を開始する */
 	void Begin();
 
-	/** @brief 最後の姿勢を確定させ、操作を戻してから独白の表示待機を始める */
+	/** @brief 最後の姿勢を確定させてHUDを戻し、操作は止めたまま独白の表示待機を始める */
 	void Finish();
+
+	/** @brief 視点角度を同期し、移動・視点操作とプレイヤー用の入力を演出の開始前の状態へ戻す */
+	void ReturnControl();
 
 	/** @brief 死亡時のカメラ演出を優先するため、画面効果だけを消して演出を打ち切る */
 	void AbortForDeath();

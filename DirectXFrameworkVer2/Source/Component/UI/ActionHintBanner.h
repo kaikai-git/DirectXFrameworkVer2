@@ -79,3 +79,28 @@ private:
 	 */
 	void ApplyOpacity(float opacity);
 };
+
+/**
+ * @brief 1つの操作の案内に必要な設定（出す帯・操作名・キー画像）をまとめたもの
+ *
+ * 案内を出すタイミングはTriggerごとに違うが、何をどの帯に出すかの持ち方は同じになる。
+ * しゃがみ・歩き・走りなど案内の種類が増えても各Triggerで同じ変数を並べ直さずに済むよう、ここで共有する。
+ */
+struct ActionHint
+{
+	GameObjectReference bannerObject;	//案内を出すActionHintBannerのオブジェクト
+	std::string label;					//帯に表示する操作名（UTF-8）
+	std::string keyboardIconKey;		//キーボード・マウス操作中に表示するキー画像
+	std::string gamepadIconKey;			//ゲームパッド操作中に表示するボタン画像
+	ActionHintBanner* banner = nullptr;	//ResolveBannerで取得した表示先。見つからなければnullptr
+
+	/**
+	 * @brief bannerObjectから表示先のActionHintBannerを取得する
+	 * @param fallbackObject bannerObjectが未設定の時に代わりに使うオブジェクト。nullptrなら代わりは使わない
+	 */
+	void ResolveBanner(GameObject* fallbackObject = nullptr);
+	/** @brief この案内の内容で帯のフェードインを始める。表示先が無ければ何もしない */
+	void Show() const;
+	/** @brief 帯をフェードアウトさせる。表示先が無ければ何もしない */
+	void Hide() const;
+};

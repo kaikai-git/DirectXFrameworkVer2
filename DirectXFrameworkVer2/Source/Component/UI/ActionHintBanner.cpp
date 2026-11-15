@@ -146,3 +146,26 @@ void ActionHintBanner::ApplyOpacity(float opacity)
 		mLabelText->SetOpacity(opacity);
 	}
 }
+
+void ActionHint::ResolveBanner(GameObject* fallbackObject)
+{
+	// 指定先が消えた場合は別の帯へ乗り換えず、未設定の場合だけ代わりのオブジェクトで補う。
+	GameObject* object = bannerObject.GetUUID().empty() ? fallbackObject : bannerObject.Get();
+	banner = object ? object->GetComponent<ActionHintBanner>() : nullptr;
+}
+
+void ActionHint::Show() const
+{
+	if (banner)
+	{
+		banner->Show(label, keyboardIconKey, gamepadIconKey);
+	}
+}
+
+void ActionHint::Hide() const
+{
+	if (banner)
+	{
+		banner->Hide();
+	}
+}

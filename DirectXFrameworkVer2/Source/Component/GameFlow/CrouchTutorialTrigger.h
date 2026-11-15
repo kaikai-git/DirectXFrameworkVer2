@@ -1,10 +1,9 @@
 ﻿#pragma once
 
 #include "Component.h"
+#include "Component/UI/ActionHintBanner.h"
 #include "GameObject/GameObjectReference.h"
-#include <string>
 
-class ActionHintBanner;
 class PlayerMover;
 class VentCoverBehaviour;
 
@@ -45,18 +44,15 @@ private:
 
 	GameObjectReference mVentCoverObject;		//監視するダクト入口のカバー
 	GameObjectReference mPlayerObject;			//しゃがみを確認するプレイヤー。未設定ならTagで探す
-	GameObjectReference mBannerObject;			//案内を出すActionHintBannerのオブジェクト。未設定なら自身のものを使う
 	float mShowDelay = 0.5f;					//カバーが外れてから案内を出すまでの秒数
 	float mHideDelayAfterCrouch = 0.5f;			//しゃがみきってから案内を消し始めるまでの秒数
 	float mMaxDisplayTime = 12.0f;				//しゃがまない場合に案内を出し続ける最大秒数
-	std::string mLabel;							//帯に表示する操作名（UTF-8）
+	// 帯のオブジェクトが未設定なら自身のActionHintBannerを使う。
 	// キー画像はInputActionのAction::Squatの割り当てを案内するため、割り当てを変えた場合は画像も合わせる
-	std::string mKeyboardIconKey = "prompt_key_c";
-	std::string mGamepadIconKey = "prompt_pad_r3";
+	ActionHint mHint;
 
 	VentCoverBehaviour* mVentCover = nullptr;
 	PlayerMover* mPlayerMover = nullptr;
-	ActionHintBanner* mBanner = nullptr;
 
 	TutorialState mState = TutorialState::WaitingForCoverRemoval;
 	float mStateElapsedTime = 0.0f;				//現在の状態に入ってからの経過秒数

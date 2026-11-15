@@ -650,7 +650,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		auto& assets = AssetRegistry::GetInstance();
 
-		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v26");
+		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v28");
 		const auto mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Warden mesh must load");
 		const auto walk = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Walk_v26"));

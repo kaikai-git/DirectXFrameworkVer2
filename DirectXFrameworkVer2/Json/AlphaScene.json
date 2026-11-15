@@ -635,7 +635,7 @@
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "Warden_Mesh_v26",
+                    "ModelPass": "Warden_Mesh_v28",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
@@ -846,6 +846,44 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
+                        "y": 250.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 960.0,
+                        "y": 64.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        0.0
+                    ],
+                    "Enable": false,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WakeUpMessageBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "wakeup-message-band-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 64.0,
                         "y": 250.0
                     },
                     "Enable": true,
@@ -1520,6 +1558,341 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "crouch-tutorial-trigger-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -335.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "walk-hint-banner-band-0001",
+                    "Enable": true,
+                    "FadeInDuration": 0.25,
+                    "FadeOutDuration": 0.4000000059604645,
+                    "KeyIconObject": "walk-hint-banner-key-0001",
+                    "LabelTextObject": "walk-hint-banner-label-0001",
+                    "Type": "ActionHintBanner"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WalkHintBanner",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "walk-hint-banner-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "walk-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 56.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WalkHintBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "walk-hint-banner-band-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -82.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "walk-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 80.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_wasd",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WalkHintKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "walk-hint-banner-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -30.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "walk-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 240.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 28.0,
+                    "Text": "歩く",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WalkHintLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "walk-hint-banner-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -271.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "dash-hint-banner-band-0001",
+                    "Enable": true,
+                    "FadeInDuration": 0.25,
+                    "FadeOutDuration": 0.4000000059604645,
+                    "KeyIconObject": "dash-hint-banner-key-0001",
+                    "LabelTextObject": "dash-hint-banner-label-0001",
+                    "Type": "ActionHintBanner"
+                }
+            ],
+            "Layer": 3,
+            "Name": "DashHintBanner",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "dash-hint-banner-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "dash-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 56.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "DashHintBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "dash-hint-banner-band-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -82.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "dash-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 80.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_shift",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "DashHintKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "dash-hint-banner-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -30.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "dash-hint-banner-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 240.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 28.0,
+                    "Text": "走る",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "DashHintLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "dash-hint-banner-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "CutsceneObject": "wakeup-cutscene-0001",
+                    "DashBannerObject": "dash-hint-banner-0001",
+                    "DashGamepadIconKey": "prompt_pad_l3",
+                    "DashKeyboardIconKey": "prompt_key_shift",
+                    "DashLabel": "走る",
+                    "DisplayTime": 8.0,
+                    "Enable": true,
+                    "Type": "MoveTutorialTrigger",
+                    "WalkBannerObject": "walk-hint-banner-0001",
+                    "WalkGamepadIconKey": "prompt_pad_ls",
+                    "WalkKeyboardIconKey": "prompt_key_wasd",
+                    "WalkLabel": "歩く"
+                }
+            ],
+            "Layer": 3,
+            "Name": "MoveTutorial",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "move-tutorial-trigger-0001"
         },
         {
             "Active": true,
@@ -5161,6 +5534,7 @@
                     "LyingRoll": 25.0,
                     "MaxBlurRadiusPixels": 14.0,
                     "MessageCharacterInterval": 0.06,
+                    "MessageBackgroundObject": "wakeup-message-band-0001",
                     "MessageDelay": 0.3,
                     "MessageFadeDuration": 0.5,
                     "MessageHoldDuration": 3.0,

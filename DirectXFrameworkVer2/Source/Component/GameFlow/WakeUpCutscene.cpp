@@ -68,6 +68,7 @@ WakeUpCutscene::WakeUpCutscene(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("BlackoutObject", "Blackout Object", mBlackoutObject);
 	RegisterGameObjectProperty("HudObject", "Hud Object", mHudObject);
 	RegisterGameObjectProperty("MessageTextObject", "Message Text Object", mMessageTextObject);
+	RegisterGameObjectProperty("MessageBackgroundObject", "Message Background Object", mMessageBackgroundObject);
 	RegisterStringProperty("MessageText", "Message Text", mMessageText);
 	RegisterFloatProperty("MessageDelay", "Message Delay", mMessageDelay, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("MessageCharacterInterval", "Message Character Interval", mMessageCharacterInterval, 0.01f, 0.0f, 1.0f);
@@ -127,6 +128,8 @@ void WakeUpCutscene::StartRuntime()
 	{
 		HideMessage();
 		ResolveTargets();
+		// 操作を止めている途中で無効にしてやり直した場合も、演出を飛ばす以上は操作を返す。
+		ReturnControl();
 		SetBlackoutAlpha(0.0f);
 		return;
 	}
@@ -142,9 +145,20 @@ void WakeUpCutscene::UpdateRuntime(float deltaTime)
 		mReplayRequested = false;
 		Begin();
 	}
-	// 操作を返した後も文章の保持とフェードは続くため、カメラ演出とは別に更新する。
+	// 起き上がった後も独白が消えるまでは操作を止めたままにするため、カメラ演出とは別に更新する。
 	if (!mIsPlaying)
 	{
+		if (mIsControlLocked)
+		{
+			// 独白の途中で死亡した場合も、起き上がり中と同じく死亡時のカメラ演出を優先する。
+			if (mPlayerHealth && mPlayerHealth->IsDead())
+			{
+				AbortForDeath();
+				return;
+			}
+			// 視点操作はまだ止めているため、起き上がり中と同じくカーソルの固定を代わりに要求する。
+			CursorLock::RequestLock();
+		}
 		UpdateMessage(deltaTime);
 		return;
 	}
@@ -303,6 +317,8 @@ void WakeUpCutscene::Begin()
 	{
 		// カメラが無いまま操作だけを止めると、プレイヤーが動けなくなるため演出自体を行わない。
 		std::cerr << "WakeUpCutscene: Camera was not found. The cutscene was skipped." << std::endl;
+		// 独白の途中からの再生し直しでここへ来た場合も、止めたままにせず操作を返す。
+		ReturnControl();
 		SetBlackoutAlpha(0.0f);
 		return;
 	}
@@ -318,14 +334,16 @@ void WakeUpCutscene::Begin()
 
 	// 演出中の入力で移動・視点操作・アイテム操作が行われないよう、操作を止めてUI用の入力へ切り替える。
 	// 元から無効にされていたComponentを終了時に勝手に有効化しないよう、開始前の状態を覚えておく。
+	// 独白の途中でInspectorから再生し直した場合は、すでにこの演出が操作を止めている。
+	// その無効状態を「元から無効だった」と覚えてしまうと操作が戻らなくなるため、最初に止めた時の記録を残す。
 	if (mPlayerMover)
 	{
-		mMoverWasEnabled = mPlayerMover->IsEnabled();
+		if (!mIsControlLocked) mMoverWasEnabled = mPlayerMover->IsEnabled();
 		mPlayerMover->SetEnabled(false);
 	}
 	if (mFirstPersonCamera)
 	{
-		mCameraWasEnabled = mFirstPersonCamera->IsEnabled();
+		if (!mIsControlLocked) mCameraWasEnabled = mFirstPersonCamera->IsEnabled();
 		mFirstPersonCamera->SetEnabled(false);
 	}
 	InputAction::ChangeActionMap(ActionMap::UI);
@@ -345,6 +363,7 @@ void WakeUpCutscene::Begin()
 
 	mElapsedTime = 0.0f;
 	mIsPlaying = true;
+	mIsControlLocked = true;
 	ApplyPose(EvaluatePose(0.0f, mFloorHeight, mStandingHeight));
 }
 
@@ -353,6 +372,21 @@ void WakeUpCutscene::Finish()
 	mIsPlaying = false;
 	mElapsedTime = GetTotalDuration();
 	ApplyPose(EvaluatePose(mElapsedTime, mFloorHeight, mStandingHeight));
+
+	// 独白のUITextはHUDの配下にあるため、操作を返すより先にHUDだけを戻す。
+	RestoreHud();
+	// 正常終了だけを独白の起点にし、死亡による中断や無効化では表示しない。
+	mMessageState = MessageState::Waiting;
+	mMessageElapsedTime = 0.0f;
+	// 表示先や文章が無い場合は待つものが無いため、同じフレームのうちに判定して操作を返す。
+	UpdateMessage(0.0f);
+}
+
+void WakeUpCutscene::ReturnControl()
+{
+	// 演出を再生していない時や返した後に呼ばれても、他の処理が切り替えた入力や有効状態を上書きしない。
+	if (!mIsControlLocked) return;
+	mIsControlLocked = false;
 
 	if (mFirstPersonCamera)
 	{
@@ -364,16 +398,14 @@ void WakeUpCutscene::Finish()
 	{
 		mPlayerMover->SetEnabled(mMoverWasEnabled);
 	}
-	RestoreHud();
 	InputAction::ChangeActionMap(ActionMap::Player);
-	// 正常終了だけを独白の起点にし、死亡による中断や無効化では表示しない。
-	mMessageState = MessageState::Waiting;
-	mMessageElapsedTime = 0.0f;
 }
 
 void WakeUpCutscene::AbortForDeath()
 {
 	mIsPlaying = false;
+	// 以降の操作はPlayerHealthと死亡後の画面が管理するため、独白の終了で操作を返さないようにする。
+	mIsControlLocked = false;
 	HideMessage();
 	ScreenEffectState::ClearVisionBlur();
 	SetBlackoutAlpha(0.0f);
@@ -400,10 +432,36 @@ void WakeUpCutscene::HideMessage()
 	if (UIText* text = GetMessageText())
 	{
 		text->CompleteTypewriter();
-		text->SetOpacity(0.0f);
-		// GameObjectまで無効にすると開始処理が遅れるため、描画・文字送りのComponentだけを止める。
-		text->SetEnabled(false);
 	}
+	SetMessageOpacity(0.0f);
+}
+
+void WakeUpCutscene::SetMessageOpacity(float opacity)
+{
+	const float clampedOpacity = std::clamp(opacity, 0.0f, 1.0f);
+	// GameObjectまで無効にすると開始処理が遅れるため、描画・文字送りのComponentだけを止める。
+	const bool isVisible = clampedOpacity > 0.0f;
+	if (UIText* text = GetMessageText())
+	{
+		text->SetOpacity(clampedOpacity);
+		text->SetEnabled(isVisible);
+	}
+
+	GameObject* backgroundObject = mMessageBackgroundObject.Get();
+	if (Image* background = backgroundObject ? backgroundObject->GetComponent<Image>() : nullptr)
+	{
+		// 帯の濃さは画像側で決めているため、色はシーンの設定を残して不透明度だけを文字に合わせる。
+		DirectX::SimpleMath::Color color = background->GetColor();
+		color.w = clampedOpacity;
+		background->SetColor(color);
+		background->SetEnabled(isVisible);
+	}
+}
+
+void WakeUpCutscene::FinishMessage()
+{
+	HideMessage();
+	ReturnControl();
 }
 
 void WakeUpCutscene::UpdateMessage(float deltaTime)
@@ -411,9 +469,10 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 	if (mMessageState == MessageState::Hidden) return;
 	UIText* text = GetMessageText();
 	// 表示先が失われたり死亡でHUDが隠れたりした後に、独白だけが再び現れないよう打ち切る。
+	// 表示できない独白を待ち続けて操作不能のままにならないよう、打ち切る時も操作は返す。
 	if (!text || !text->GetOwner()->IsActive() || mMessageText.empty() || (mPlayerHealth && mPlayerHealth->IsDead()))
 	{
-		HideMessage();
+		FinishMessage();
 		return;
 	}
 	const float frameTime = std::isfinite(deltaTime) ? (std::max)(deltaTime, 0.0f) : 0.0f;
@@ -425,8 +484,8 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 		if (mMessageElapsedTime >= mMessageDelay)
 		{
 			text->SetText(mMessageText);
-			text->SetOpacity(1.0f);
-			text->SetEnabled(true);
+			// 文字が出始める前に帯を敷いておき、1文字目から背景に埋もれずに読めるようにする。
+			SetMessageOpacity(1.0f);
 			text->StartTypewriter(mMessageCharacterInterval);
 			mMessageState = MessageState::Typing;
 			mMessageElapsedTime = 0.0f;
@@ -445,17 +504,17 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 		{
 			mMessageState = MessageState::FadingOut;
 			mMessageElapsedTime = 0.0f;
-			if (mMessageFadeDuration <= 0.0f) HideMessage();
+			if (mMessageFadeDuration <= 0.0f) FinishMessage();
 		}
 		break;
 	case MessageState::FadingOut:
 		if (mMessageElapsedTime >= mMessageFadeDuration)
 		{
-			HideMessage();
+			FinishMessage();
 			break;
 		}
 		// 全文の可読時間を終えてから不透明度を下げ、読みかけの文字が消えないようにする。
-		text->SetOpacity(1.0f - mMessageElapsedTime / mMessageFadeDuration);
+		SetMessageOpacity(1.0f - mMessageElapsedTime / mMessageFadeDuration);
 		break;
 	default:
 		break;

@@ -57,6 +57,7 @@
 #include "Component/GameFlow/GameClearManager.h"
 #include "Component/GameFlow/WakeUpCutscene.h"
 #include "Component/GameFlow/CrouchTutorialTrigger.h"
+#include "Component/GameFlow/MoveTutorialTrigger.h"
 #include "Component/Gimmick/GrandfatherClock.h"
 #include "Component/Gimmick/Television.h"
 #include "Component/Gimmick/LightSwitch.h"
@@ -82,6 +83,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(WakeUpCutscene)
     REGISTER_COMPONENT(CrouchTutorialTrigger)
+    REGISTER_COMPONENT(MoveTutorialTrigger)
     REGISTER_COMPONENT(GrandfatherClock)
     REGISTER_COMPONENT(Television)
     REGISTER_COMPONENT(LightSwitch)
