@@ -320,7 +320,7 @@
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "Warden_Mesh_v28",
+                    "ModelPass": "Warden_Mesh_v30",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
@@ -409,9 +409,9 @@
                     "AttackAnimation": "Warden_Player_Overhead_v26",
                     "Enable": true,
                     "IdleAnimation": "Warden_Idle_v26",
-                    "RunAnimation": "Warden_LongStride_v26",
+                    "RunAnimation": "Warden_DragStride_v30",
                     "Type": "EnemyAnimator",
-                    "WalkAnimation": "Warden_Walk_v26"
+                    "WalkAnimation": "Warden_DragWalk_v30"
                 }
             ],
             "Layer": 1,

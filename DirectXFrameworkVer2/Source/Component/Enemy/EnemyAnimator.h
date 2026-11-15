@@ -25,8 +25,8 @@ private:
 	EnemyMover* mEnemyMover = nullptr;
 	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
 	std::string mIdleAnimationKey = "Warden_Idle_v26";
-	std::string mWalkAnimationKey = "Warden_Walk_v26";
-	std::string mRunAnimationKey = "Warden_LongStride_v26";
+	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
+	std::string mRunAnimationKey = "Warden_DragStride_v30";
 	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
 	std::string mCookAnimationKey = "Warden_Kitchen_Work_Loop_v26";
 	std::string mCurrentAnimationKey;

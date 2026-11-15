@@ -650,14 +650,14 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		auto& assets = AssetRegistry::GetInstance();
 
-		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v28");
+		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v30");
 		const auto mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Warden mesh must load");
-		const auto walk = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Walk_v26"));
+		const auto walk = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_DragWalk_v30"));
 		Require(walk != nullptr && walk->IsValid() && walk->GetDurationSeconds() > 0.0, "Warden walk clip must load");
 
 		const auto idle = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Idle_v26"));
-		const auto run = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Run_v26"));
+		const auto run = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_DragStride_v30"));
 		const auto attack = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Player_Overhead_v26"));
 		Require(idle && run && attack, "Warden idle, run and attack clips must load");
 		const auto cook = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Kitchen_Work_Loop_v26"));

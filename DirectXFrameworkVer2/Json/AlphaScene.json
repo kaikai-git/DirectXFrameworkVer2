@@ -635,7 +635,7 @@
                     "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "Warden_Mesh_v28",
+                    "ModelPass": "Warden_Mesh_v30",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
@@ -741,11 +741,11 @@
                     "MaxLookYaw": 70.0,
                     "NeckBone": "neck",
                     "NeckLookShare": 0.4000000059604645,
-                    "RunAnimation": "Warden_LongStride_v26",
+                    "RunAnimation": "Warden_DragStride_v30",
                     "RunAnimationSpeed": 1.0,
                     "SuspicionForFullLook": 0.5,
                     "Type": "EnemyAnimator",
-                    "WalkAnimation": "Warden_Walk_v26",
+                    "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0
                 }
             ],

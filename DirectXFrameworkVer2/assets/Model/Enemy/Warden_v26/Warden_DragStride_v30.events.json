@@ -1,0 +1,20 @@
+{
+    "Events": [
+        {
+            "Time": 0.0,
+            "Name": "Footstep",
+            "StringParameter": "Left",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 0.6499999761581421,
+            "Name": "Footstep",
+            "StringParameter": "Right",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        }
+    ]
+}

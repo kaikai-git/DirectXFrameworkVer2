@@ -35,7 +35,7 @@ using namespace DirectX::SimpleMath;
 namespace
 {
 	constexpr const char* CookAnimation = "Warden_Kitchen_Work_Loop_v26";
-	constexpr const char* WalkAnimation = "Warden_Walk_v26";
+	constexpr const char* WalkAnimation = "Warden_DragWalk_v30";
 	constexpr float FrameTime = 1.0f / 60.0f;
 	// 調理アニメーションで鉈がまな板に当たる時刻（秒）。アニメーションの鉈のボーンが最も低くなるtickから求めた値。
 	constexpr float ExpectedChopTimes[] = { 104.0f / 60.0f, 198.0f / 60.0f, 288.0f / 60.0f, 532.0f / 60.0f };
