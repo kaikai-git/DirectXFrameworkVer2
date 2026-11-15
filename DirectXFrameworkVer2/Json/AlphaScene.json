@@ -846,6 +846,41 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
+                        "y": 250.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 800.0,
+                        "y": 52.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": false,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 32.0,
+                    "Text": "",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "WakeUpMessage",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "wakeup-message-text-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
                         "y": 0.0
                     },
                     "Enable": true,
@@ -5125,6 +5160,12 @@
                     "LyingPitch": -70.0,
                     "LyingRoll": 25.0,
                     "MaxBlurRadiusPixels": 14.0,
+                    "MessageCharacterInterval": 0.06,
+                    "MessageDelay": 0.3,
+                    "MessageFadeDuration": 0.5,
+                    "MessageHoldDuration": 3.0,
+                    "MessageText": "ここはどこだ、はやくここから脱出しなければ",
+                    "MessageTextObject": "wakeup-message-text-0001",
                     "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "SitUpDuration": 1.600000023841858,
                     "SittingHeightRatio": 0.44999998807907104,

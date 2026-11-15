@@ -14,6 +14,8 @@
 #include "Transform.h"
 #include "UI/Image.h"
 #include "UI/ItemPickupMarker.h"
+#include "UI/RectTransform.h"
+#include "UI/UIText.h"
 #include "EngineTestSupport.h"
 #include <cmath>
 #include <cstdint>
@@ -254,6 +256,10 @@ int main()
 		auto* marker = player->AddComponent<ItemPickupMarker>();
 
 		GameObject* hud = GameObject::Instantiate("Hud", GameObjectSpace::UI);
+		GameObject* messageObject = GameObject::Instantiate("WakeUpMessage", GameObjectSpace::UI);
+		messageObject->GetRectTransform()->SetParent(hud->GetRectTransform(), false);
+		auto* messageText = messageObject->AddComponent<UIText>();
+		messageText->LoadComponent({{"Text", "配置確認用の文章"}, {"TypewriterSoundEnabled", false}});
 		GameObject* blackout = GameObject::Instantiate("Blackout", GameObjectSpace::UI);
 		auto* blackoutImage = blackout->AddComponent<Image>();
 		blackoutImage->SetImage("default");
@@ -263,7 +269,8 @@ int main()
 		const nlohmann::json references = {
 			{"PlayerObject", player->GetUUID()},
 			{"BlackoutObject", blackout->GetUUID()},
-			{"HudObject", hud->GetUUID()}};
+			{"HudObject", hud->GetUUID()},
+			{"MessageTextObject", messageObject->GetUUID()}};
 		GameObject* cutsceneObject = GameObject::Instantiate("WakeUp");
 		auto* cutscene = cutsceneObject->AddComponent<WakeUpCutscene>();
 		cutscene->LoadComponent(references);
@@ -275,6 +282,7 @@ int main()
 		Require(cutscene->IsPlaying(), "Cutscene must start with the runtime");
 		Require(!mover->IsEnabled() && !camera->IsEnabled() && !marker->IsEnabled(), "Player control and world markers must stop");
 		Require(!hud->IsActive() && InputAction::GetCurrentActionMap() == ActionMap::UI, "HUD must hide and gameplay input must switch off");
+		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Message must hide during the cutscene");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 1.0f) && Near(blackoutImage->GetColor().w, 1.0f), "Start must be black and blurred");
 		Require(Near(cameraTransform->GetLocalPosition().y, FloorHeight + (StandingHeight - FloorHeight) * 0.08f), "Camera must start near the floor");
 		Require(HasRotation(cameraTransform, -70.0f, 0.0f, 25.0f), "Camera must start looking up with a tilted head");
@@ -298,6 +306,39 @@ int main()
 		Require(HasRotation(cameraTransform, 0.0f, 0.0f, 0.0f), "First look update must not snap back to the old pitch");
 		Require(HasRotation(player->GetTransform(), 0.0f, 40.0f, 0.0f), "Player yaw must be kept");
 
+		// 操作を返した後に一度だけ文字送りし、全文が出てから保持・フェードを始める。
+		Require(!messageText->IsEnabled(), "Message must wait after standing up");
+		cutscene->UpdateRuntime(0.3f);
+		Require(messageText->IsEnabled() && messageText->IsTyping() && messageText->GetDisplayedText().empty(),
+			"Message must start empty after its delay");
+		Require(messageText->GetText() == "ここはどこだ、はやくここから脱出しなければ", "Opening message must match the requested text");
+		Require(mover->IsEnabled() && camera->IsEnabled(), "Reading must keep player control enabled");
+		for (int frame = 0; frame < 300 && messageText->IsTyping(); ++frame)
+		{
+			messageText->UpdateRuntime(FrameTime);
+			cutscene->UpdateRuntime(FrameTime);
+		}
+		Require(!messageText->IsTyping() && messageText->GetDisplayedText() == messageText->GetText(), "Message must reach the full text");
+		cutscene->UpdateRuntime(2.5f);
+		Require(Near(messageText->GetOpacity(), 1.0f), "Full text must remain readable during the hold");
+		cutscene->UpdateRuntime(0.5f);
+		cutscene->UpdateRuntime(0.25f);
+		Require(Near(messageText->GetOpacity(), 0.5f), "Message must fade after the hold");
+		cutscene->UpdateRuntime(0.25f);
+		Require(!messageText->IsEnabled() && Near(messageText->GetOpacity(), 0.0f), "Message must disappear after fading");
+		cutscene->UpdateRuntime(10.0f);
+		Require(!messageText->IsEnabled(), "Completed message must not replay on its own");
+
+		// 再再生した演出でも文章を出し直せ、再生途中からやり直しても古い文字を残さない。
+		cutscene->StartRuntime();
+		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
+		cutscene->UpdateRuntime(0.3f);
+		messageText->UpdateRuntime(0.06f);
+		Require(messageText->IsTyping() && !messageText->GetDisplayedText().empty(), "Replay must start the message again");
+		cutscene->StartRuntime();
+		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Restart must cancel the previous message");
+		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
+
 		// Enableを外した演出は再生せず、保存時に不透明だった暗転用の画像も透明にする。
 		blackoutImage->SetColor(Color(0.0f, 0.0f, 0.0f, 1.0f));
 		auto* skipped = GameObject::Instantiate("SkippedWakeUp")->AddComponent<WakeUpCutscene>();
@@ -305,6 +346,8 @@ int main()
 		skipped->SetEnabled(false);
 		skipped->StartRuntime();
 		Require(!skipped->IsPlaying() && mover->IsEnabled() && Near(blackoutImage->GetColor().w, 0.0f), "Disabled cutscene must not play");
+		skipped->UpdateRuntime(10.0f);
+		Require(!messageText->IsEnabled(), "Disabled cutscene must not show the opening message");
 
 		// 演出中に死亡した場合は画面効果を消し、死亡時のカメラ演出のために視点側だけを戻す。
 		auto* interrupted = GameObject::Instantiate("InterruptedWakeUp")->AddComponent<WakeUpCutscene>();
@@ -319,6 +362,8 @@ int main()
 		Require(!interrupted->IsPlaying() && camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Death must clear effects");
 		Require(hud->IsActive() && marker->IsEnabled(), "Death must restore the HUD");
+		interrupted->UpdateRuntime(10.0f);
+		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Death abort must not show the message");
 
 		// 演出の途中でシーンが破棄されても、保存されないぼかしが次のシーンへ残らない。
 		auto* destroyed = GameObject::Instantiate("DestroyedWakeUp")->AddComponent<WakeUpCutscene>();
@@ -328,7 +373,7 @@ int main()
 		manager.Uninit();
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f), "Destroying a playing cutscene must clear the blur");
 
-		std::cout << "PASS: blur rendering, pose curve, start pose, control stop/return, look sync, disabled skip, death abort, destroy cleanup\n";
+		std::cout << "PASS: blur rendering, pose curve, control stop/return, look sync, opening message, hold/fade, replay, disabled skip, death abort, destroy cleanup\n";
 		return 0;
 	}
 	catch (const std::exception& error)
