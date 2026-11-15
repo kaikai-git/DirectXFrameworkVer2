@@ -9,13 +9,6 @@ CameraComponent::CameraComponent(GameObject* owner, int updateOrder)
 {
 }
 
-void CameraComponent::Draw(Renderer* renderere)
-{
-	//SetCamera(renderere);
-
-}
-
-
 
 //=======================================
 //描画処理
@@ -73,7 +66,6 @@ void CameraComponent::SetViewOverride(const Vector3& position, const Vector3& fo
 {
 	mViewOverride.position = position;
 	mViewOverride.forward = forward;
-	// 極端に短い視線を渡されても、注視点（視点＋視線）が視点に重なってLookAtの軸が不安定にならないよう、長さを1にそろえる。
 	mViewOverride.forward.Normalize();
 	mViewOverride.horizontalFovDegrees = (std::min)(horizontalFovDegrees, MaxOverrideHorizontalFovDegrees);
 	mViewOverride.nearPlane = nearPlane;
@@ -82,14 +74,7 @@ void CameraComponent::SetViewOverride(const Vector3& position, const Vector3& fo
 
 float CameraComponent::CalculateVerticalFov(float horizontalFovRadians, float aspectRatio)
 {
-	// ニアクリップ面の半分の幅は tan(水平/2)、半分の高さは tan(縦/2) に比例し、その比がアスペクト比になる。
-	// そのため tan(縦/2) = tan(水平/2) / アスペクト比 から縦の視野角を逆算する。
+	// ニアクリップ面の半分の幅は tan(水平/2)、半分の高さは tan(縦/2) に比例し、その比がアスペクト比になる
+	// そのため tan(縦/2) = tan(水平/2) / アスペクト比 から縦の視野角を逆算する
 	return 2.0f * std::atan(std::tan(horizontalFovRadians * 0.5f) / aspectRatio);
 }
-
-
-
-//void CameraComponent::LoadComponent(nlohmann::json compJson)
-//{
-//	
-//}

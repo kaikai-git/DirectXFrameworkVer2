@@ -3,6 +3,11 @@
 #include	<SimpleMath.h>
 using namespace DirectX::SimpleMath;
 class Transform;
+
+
+/**
+ * @brief カメラ
+ */
 class CameraComponent : public Component
 {
 	DECLARE_COMPONENT(CameraComponent)
@@ -29,7 +34,6 @@ public:
 	static constexpr float MaxOverrideHorizontalFovDegrees = 150.0f;
 
 	CameraComponent(GameObject* owner, int updateOrder = 100);
-	void Draw(Renderer* renderer)override;
 	void SetCamera(Renderer* renderere);
 
 	/**
@@ -38,7 +42,7 @@ public:
 	 * 敵の視点などを一時的に映すためのもの。Transformは変更しないため、解除すれば元の視点へ戻る。
 	 * 視線が真上・真下を向く場合は上方向が定まらないため、水平に近い視線で使うこと。
 	 * @param position 視点のワールド座標
-	 * @param forward 視線方向。長さは問わないが、ゼロベクトルは不可
+	 * @param forward 視線方向。長さは問わないが、ゼロベクトル不可
 	 * @param horizontalFovDegrees 画面の左右端に対応させる水平視野角（度）。MaxOverrideHorizontalFovDegreesを超える分は切り詰める
 	 * @param nearPlane ニアクリップまでの距離
 	 */
