@@ -9,12 +9,14 @@ class ItemPickupMarker;
 class PlayerHealth;
 class PlayerMover;
 class Transform;
+class UIText;
 
 /**
  * @brief Play開始時に、床に倒れた状態から目覚めて起き上がる一人称の演出を再生する
  *
  * 再生中はプレイヤーの移動と視点操作を止め、カメラの高さ・角度・暗転・視界ぼかしを
  * 経過時間から毎フレーム求め直す。終了時に視点操作の角度を同期してから操作を戻す。
+ * 正常終了後は操作を妨げずに独白を文字送りし、読み終える時間を置いてから消す。
  * Enableを外してPlayすると演出を飛ばして通常どおり開始できる。
  */
 class WakeUpCutscene : public Component
@@ -37,6 +39,10 @@ public:
 	~WakeUpCutscene() override;
 
 	void StartRuntime() override;
+	/**
+	 * @brief 起き上がりを進め、操作復帰後も独白の表示終了まで更新する
+	 * @param deltaTime シミュレーションの経過時間（秒）
+	 */
 	void UpdateRuntime(float deltaTime) override;
 
 	/**
@@ -57,6 +63,12 @@ private:
 	GameObjectReference mCameraObject;		//未設定ならプレイヤーの子のFirstPersonCameraを使う
 	GameObjectReference mBlackoutObject;	//暗転に使う全画面のImage
 	GameObjectReference mHudObject;			//演出中に隠すHUDのルート。暗転用Imageはこの外に置く
+	GameObjectReference mMessageTextObject;	//独白を描くUIText。HUDの配下に置く
+	std::string mMessageText;				//起き上がった後に表示する独白（UTF-8）。空なら表示しない
+	float mMessageDelay = 0.3f;				//操作を返してから独白を出し始めるまでの時間
+	float mMessageCharacterInterval = 0.06f;	//独白を1文字ずつ出す間隔
+	float mMessageHoldDuration = 3.0f;		//全文が出てから消し始めるまでの、読むための時間
+	float mMessageFadeDuration = 0.5f;		//独白を透明にしていく時間。0なら即座に消す
 
 	//時間（秒）
 	float mLyingDuration = 2.6f;			//倒れたままでいる時間
@@ -98,6 +110,27 @@ private:
 	bool mHudWasActive = true;
 	bool mMarkerWasEnabled = true;
 
+	//独白の表示段階。起き上がりの正常終了でWaitingに入り、上から順に進んでHiddenへ戻る
+	enum class MessageState
+	{
+		Hidden,		//表示していない。死亡や再再生での打ち切り先でもある
+		Waiting,	//操作を返した直後。mMessageDelayが過ぎるのを待つ
+		Typing,		//UITextが文字送りをしている
+		Holding,	//全文を表示したまま読む時間を取っている
+		FadingOut,	//不透明度を下げて消している
+	};
+	MessageState mMessageState = MessageState::Hidden;
+	float mMessageElapsedTime = 0.0f;		//現在の段階に入ってからの経過時間（秒）。段階が変わるたびに0へ戻す
+
+	UIText* GetMessageText() const;
+	/** @brief 独白の再生状態と描画を消し、演出の再再生や死亡時に文章を残さない */
+	void HideMessage();
+	/**
+	 * @brief 起き上がり後の待機・全文表示の保持・フェードを進める
+	 * @param deltaTime シミュレーションの経過時間（秒）
+	 */
+	void UpdateMessage(float deltaTime);
+
 	/**
 	 * @brief 照準・取得表示・取得マーカーを、演出の開始前の表示状態へ戻す
 	 */
@@ -112,7 +145,7 @@ private:
 	/** @brief 操作を止めて最初の姿勢を適用し、演出を開始する */
 	void Begin();
 
-	/** @brief 最後の姿勢を確定させ、視点角度を同期してから操作を戻す */
+	/** @brief 最後の姿勢を確定させ、操作を戻してから独白の表示待機を始める */
 	void Finish();
 
 	/** @brief 死亡時のカメラ演出を優先するため、画面効果だけを消して演出を打ち切る */

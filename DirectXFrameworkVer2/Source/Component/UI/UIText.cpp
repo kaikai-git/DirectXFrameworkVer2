@@ -2,6 +2,7 @@
 
 #include "GameObject.h"
 #include "UI/RectTransform.h"
+#include "SoundManager.h"
 
 #include <Windows.h>
 #include <algorithm>
@@ -66,6 +67,7 @@ UIText::UIText(GameObject* owner, int updateOrder)
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
 	RegisterBoolProperty("Centered", "Centered", mSettings.isCentered);
+	RegisterBoolProperty("TypewriterSoundEnabled", "Typewriter Sound Enabled", mTypewriterSoundEnabled);
 
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
@@ -85,6 +87,38 @@ UIText::UIText(GameObject* owner, int updateOrder)
 	}
 }
 
+UIText::~UIText()
+{
+	CompleteTypewriter();
+}
+
+/**
+ * @brief 経過時間に応じてUTF-8の文字境界まで表示範囲を進める
+ * @param deltaTime シミュレーションの経過時間（秒）
+ */
+void UIText::UpdateRuntime(float deltaTime)
+{
+	if (!mIsTyping || !std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
+
+	mTypewriterTimer += deltaTime;
+	// 低いフレームレートでも同じ速さで読めるよう、たまった時間の分だけ文字をまとめて進める。
+	// 進めた分の間隔を引いて端数だけを持ち越すため、文章が長くても時間の値が大きくならない。
+	while (mIsTyping && mTypewriterTimer >= mCharacterInterval)
+	{
+		mTypewriterTimer -= mCharacterInterval;
+		// 継続バイト（10xxxxxx）の途中で切ると日本語や補助文字が壊れるため、次の文字の先頭まで進める。
+		++mVisibleByteCount;
+		while (mVisibleByteCount < mText.size() && (static_cast<unsigned char>(mText[mVisibleByteCount]) & 0xc0) == 0x80)
+		{
+			++mVisibleByteCount;
+		}
+		mTextDirty = true;
+		if (mVisibleByteCount >= mText.size())
+		{
+			CompleteTypewriter();
+		}
+	}
+}
 
 void UIText::DrawUI(Renderer* renderer)
 {
@@ -119,7 +153,7 @@ void UIText::DrawUI(Renderer* renderer)
 	{
 		TextTexture newTextTexture;
 		const HRESULT result = TextRenderer::GetInstance().CreateTextTexture(
-			UTF8ToUTF16(mText), textureWidth, textureHeight, newTextTexture, mSettings);
+			UTF8ToUTF16(GetDisplayedText()), textureWidth, textureHeight, newTextTexture, mSettings);
 		if (FAILED(result))
 		{
 			// 生成に失敗したフレームは表示をスキップし、保持中のテクスチャは破棄しない。
@@ -170,7 +204,41 @@ void UIText::SetText(const std::string text)
 	}
 
 	mText = text;
+	CompleteTypewriter();
+}
+
+void UIText::StartTypewriter(float characterInterval)
+{
+	CompleteTypewriter();
+	if (!std::isfinite(characterInterval) || characterInterval <= 0.0f || mText.empty()) return;
+	// 不正なUTF-8では描画側も変換できないため、途中のバイト列を表示する再生状態へ入れない。
+	if (UTF8ToUTF16(mText).empty()) return;
+
+	mCharacterInterval = characterInterval;
+	mIsTyping = true;
+	// 音源はループする打鍵音なので、文字ごとに鳴らさず文字送りの間だけ一つのVoiceを鳴らし続ける。
+	if (mTypewriterSoundEnabled)
+	{
+		SoundManager::GetInstance().PlaySE(SELabel::TypeWrite, 1.0f, mOwner);
+	}
+}
+
+void UIText::CompleteTypewriter()
+{
+	// 再生中に打鍵音の設定を切り替えられてもVoiceが残らないよう、設定に関係なく止める。
+	if (mIsTyping)
+	{
+		SoundManager::GetInstance().StopSE(SELabel::TypeWrite, mOwner);
+	}
+	mIsTyping = false;
+	mVisibleByteCount = 0;
+	mTypewriterTimer = 0.0f;
 	mTextDirty = true;
+}
+
+std::string UIText::GetDisplayedText() const
+{
+	return mIsTyping ? mText.substr(0, mVisibleByteCount) : mText;
 }
 
 void UIText::SetFontFamily(const std::string fontFamily)

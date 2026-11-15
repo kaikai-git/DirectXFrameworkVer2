@@ -86,6 +86,10 @@ SoundDataBase::SoundDataBase()
 	// 手を離した時や外れた時に発生元を指定して停止する。
 	mDefinitions[static_cast<size_t>(SELabel::VentCover)] = {
 		"SE_VentCover", 1.0f, true, false, 10.0f, SoundEventType::PlayerAction };
+	// 長い文章でも文字送りの間だけ継続できるようループさせ、停止はUITextの再生状態に合わせる。
+	// 独白を読ませるための音なので、距離減衰や敵の聴覚への通知は行わない。
+	mDefinitions[static_cast<size_t>(SELabel::TypeWrite)] = {
+		"SE_TypeWrite", 0.5f, true, false, 0.0f, SoundEventType::PlayerAction };
 
 	//mDefinitions[static_cast<size_t>(SELabel::Walk)] = {
 	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
