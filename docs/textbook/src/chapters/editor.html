@@ -1,0 +1,34 @@
+<p>レシピの選択・編集・保存のボタンをまとめた部品です。じょうろ（ParticleEmitter）と鉈のスイッチ（WeaponSparkEmitter）のどちらのInspectorにも、同じパネルを出すために使います。同じ画面を2か所に別々に書くと、片方だけ直し忘れることがあるからです。</p>
+
+  <h3 id="sec-1">{{ch:editor}}-1　パネルが覚えていること</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.h"-->
+  <div class="explain">
+    <p>パネルが覚えているのは、「別名で保存」の入力欄の文字<code>mNewName</code>と、直前の保存の結果のメッセージ<code>mStatus</code>だけです。レシピの値そのものは図書室が持っているので、パネルは持ちません。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:editor}}-2　レシピを選ぶ欄</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.cpp" start='#include "ParticleEffectEditor.h"' before='if (ImGui::TreeNodeEx("Effect Settings"'-->
+  <div class="explain">
+    <ul>
+      <li><code>ImGui::PushID(label)</code>〜<code>PopID()</code>：ImGuiは、部品を名前で見分けます。鉈のスイッチのように1つの画面に2つのパネル（火花と光）を出すと、同じ名前のボタンが2つになり、どちらが押されたか分からなくなります。そこで、パネルごとに名前の前に札を付けて区別します。</li>
+      <li><code>BeginCombo</code>：レシピを選ぶ欄。開いている間だけフォルダの一覧を読みます。毎フレームファイルを調べると無駄が多いからです。</li>
+      <li>選ばれた名前が今の名前と違えば、<code>isNameChanged</code>を<code>true</code>にします。</li>
+      <li>図書室から借りられない名前（使えない文字が入っている名前）なら、注意の文を出して帰ります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">{{ch:editor}}-3　編集・保存のボタン</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.cpp" start='if (ImGui::TreeNodeEx("Effect Settings"' until="}"-->
+  <div class="explain">
+    <ul>
+      <li><code>TreeNodeEx(…, DefaultOpen)</code>：開け閉めできる見出し。最初から開いた状態にしています。</li>
+      <li>「このレシピを使っている全員に反映されます」という注意を出してから、{{ref:effect}}の<code>DrawInspector</code>でつまみを並べます。</li>
+      <li><strong>Save</strong>：図書室の<code>Save</code>を呼び、結果のメッセージを表示します。</li>
+      <li><strong>Reload</strong>：保存していない変更を捨てて、ファイルから読み直します。</li>
+      <li><strong>Save As</strong>：入力した名前で保存し、成功したら、このパネルが使うレシピも新しい名前に切り替えます。続けて新しいレシピを編集できるようにするためです。</li>
+    </ul>
+  </div>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>Play中にInspectorで値を変えると、Stopしたときにシーンは元に戻りますが、図書室のレシピは戻りません（シーンとは別の場所にあるからです）。ただしファイルには、<strong>Saveを押すまで書き込まれません</strong>。ゲームを終える前に、気に入った値はSaveしましょう。</p>
+  </div>

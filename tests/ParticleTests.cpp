@@ -1,6 +1,10 @@
 #include "Component/Enemy/WeaponSparkEmitter.h"
+#include "Component/Enemy/EnemyAttack.h"
+#include "Component/Item/BottleItem.h"
 #include "Asset/AssetRegistry.h"
 #include "BoxCollider.h"
+#include "CameraComponent.h"
+#include "Player/PlayerHealth.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "MeshRenderer.h"
@@ -375,6 +379,224 @@ namespace
 	}
 
 	/**
+	 * @brief 画像をタイルに分ける設定の保存と補正、粒ごとのタイルの選び方、UVの移し方を確かめる
+	 */
+	void TestTextureTiles()
+	{
+		ParticleEffect effect;
+		effect.textureColumns = 4;
+		effect.textureRows = 2;
+		// 画像を使わない設定では、計算で描く形がUV全体を使うため、タイルの数を指定しても1つとして扱う。
+		Require(effect.GetTextureTileCount() == 1, "Tiles need a texture");
+		effect.textureKey = "T_GlassShard_Sheet_001";
+		Require(effect.GetTextureTileCount() == 8, "4 x 2 tiles");
+
+		ParticleEffect loaded;
+		loaded.Load(effect.Save());
+		Require(loaded.textureColumns == 4 && loaded.textureRows == 2, "Tiles survive a JSON round trip");
+		loaded.Load(nlohmann::json{ { "TextureColumns", 0 }, { "TextureRows", 99 } });
+		Require(loaded.textureColumns == 1 && loaded.textureRows == 16, "Tile counts are clamped");
+
+		// 5番のタイルは2行目の2列目なので、Uは0.25～0.5、Vは0.5～1になる。番号はタイルの数（8）で折り返す。
+		const Vector3 cameraPosition(0.0f, 0.0f, -10.0f);
+		for (int variant : { 5, 13 })
+		{
+			ParticleSystem::Particle particle = MakeParticle(Vector3::Zero, Vector3::Zero, 1.0f);
+			particle.variant = variant;
+			std::vector<Vertex2D> vertices;
+			ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, Vector3::UnitX, Vector3::UnitY, vertices);
+			Require(vertices.size() == 6, "Tiled billboard makes two triangles");
+			float minimumU = FLT_MAX, maximumU = -FLT_MAX, minimumV = FLT_MAX, maximumV = -FLT_MAX;
+			for (const Vertex2D& vertex : vertices)
+			{
+				minimumU = (std::min)(minimumU, vertex.uv.x);
+				maximumU = (std::max)(maximumU, vertex.uv.x);
+				minimumV = (std::min)(minimumV, vertex.uv.y);
+				maximumV = (std::max)(maximumV, vertex.uv.y);
+			}
+			Require(Near(minimumU, 0.25f) && Near(maximumU, 0.5f) && Near(minimumV, 0.5f) && Near(maximumV, 1.0f), "Variant picks its tile");
+		}
+
+		// 発生させた粒はタイルの範囲の番号を持ち、同じ形ばかりにならない。
+		ParticleSystem system(128);
+		system.SetEffect(std::make_shared<ParticleEffect>(effect));
+		for (int index = 0; index < 128; ++index)
+		{
+			system.Emit(Vector3::Zero, Vector3::Up);
+		}
+		std::vector<int> usage(8, 0);
+		for (const auto& particle : system.GetParticles())
+		{
+			Require(particle.variant >= 0 && particle.variant < 8, "Variant stays within the tiles");
+			++usage[particle.variant];
+		}
+		Require(std::count_if(usage.begin(), usage.end(), [](int count) { return count > 0; }) >= 4, "Particles use several tiles");
+	}
+
+	/** @brief 床で跳ねた粒は、床に沿った速さと同じ割合で回転も弱まり、空中では弱まらないことを確かめる */
+	void TestBounceDampsRotation()
+	{
+		ParticleSystem system(4);
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, true));
+		ParticleSystem::Particle landing = MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(0.0f, -20.0f, 0.0f), 1.0f, 0.0f);
+		landing.angularSpeed = 4.0f;
+		ParticleSystem::Particle airborne = MakeParticle(Vector3(0.0f, 50.0f, 0.0f), Vector3(0.0f, -20.0f, 0.0f), 1.0f, 0.0f);
+		airborne.angularSpeed = 4.0f;
+		system.EmitParticle(landing);
+		system.EmitParticle(airborne);
+		system.Update(0.1f);
+		// 跳ね返りの摩擦は0.5なので、床に当たった粒の回転は半分になる。
+		Require(Near(system.GetParticles()[0].angularSpeed, 2.0f), "Bounce damps rotation by the friction");
+		Require(Near(system.GetParticles()[1].angularSpeed, 4.0f), "Airborne particles keep spinning");
+	}
+
+	/** @brief 名前で使い捨ての発生元を探す @return 見つからない場合はnullptr */
+	ParticleEmitter* FindBurst(Scene* scene, const std::string& name)
+	{
+		GameObject* object = scene->FindGameObject(name);
+		return object ? object->GetComponent<ParticleEmitter>() : nullptr;
+	}
+
+	/**
+	 * @brief 使い捨ての発生元が、Play中だけ作られ、1回まとめて出し、全て消えたら自分ごと消えることを確かめる。
+	 * 続けて、瓶を床へ投げて割ると破片ときらめきが出ることを確かめる
+	 */
+	void TestBurstAndBottle()
+	{
+		constexpr float DeltaTime = 1.0f / 60.0f;
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Particle);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr && manager.IsEditMode(), "ParticleScene must load in Edit");
+		scene->StartEditor();
+		// Edit中に作るとPlayされないまま残り、シーンと一緒に保存されてしまうため作らない。
+		Require(ParticleEmitter::SpawnBurst("GlassShard", Vector3(0.0f, 5.0f, 0.0f), Vector3::Up, 10) == nullptr, "No bursts in Edit");
+
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+		ParticleEmitter* burst = ParticleEmitter::SpawnBurst("GlassShard", Vector3(0.0f, 5.0f, 0.0f), Vector3::Up, 10, 0.5f);
+		Require(burst != nullptr, "Burst can be spawned in Play");
+		// 作ったGameObjectは次のシーンの更新で加わり、そこでPlayして1回だけまとめて出す。
+		scene->UpdateRuntime(DeltaTime);
+		Require(burst->GetParticleSystem().GetParticles().size() == 10, "Burst emits once when it joins the scene");
+		bool isFinished = false;
+		for (int frame = 0; frame < 300 && !isFinished; ++frame)
+		{
+			ParticleEmitter* alive = FindBurst(scene, "Particle_GlassShard");
+			if (!alive)
+			{
+				isFinished = true;
+				break;
+			}
+			for (const auto& shard : alive->GetParticleSystem().GetParticles())
+			{
+				// 床と跳ね返る設定なので、シーンの床（上の面が高さ0）より下へは落ちない。
+				Require(shard.position.y >= -0.01f, "Shards bounce on the floor");
+			}
+			scene->UpdateRuntime(DeltaTime);
+		}
+		// 破片の寿命の上限は2秒なので、5秒以内に全て消えて、発生元も破棄される。
+		Require(isFinished, "Finished burst destroys itself");
+
+		// 練習場のカメラに瓶を持たせ、前方の床へ投げる。
+		GameObject* camera = scene->FindGameObject("GameCamera");
+		Require(camera != nullptr, "ParticleScene must contain the game camera");
+		GameObject* bottleObject = GameObject::Instantiate("Bottle");
+		auto* collider = bottleObject->AddComponent<BoxCollider>();
+		collider->SetSize(2.2f, 8.0f, 2.2f);
+		collider->SetCenter(0.0f, 4.0f, 0.0f);
+		auto* bottle = bottleObject->AddComponent<BottleItem>();
+		scene->UpdateRuntime(0.0f);
+		bottle->SetInventoryState(true, camera->GetTransform());
+		ItemUseContext context{};
+		context.user = camera;
+		context.useOrigin = bottleObject->GetTransform()->GetWorldPosition();
+		context.useDirection = camera->GetTransform()->GetForward();
+		Require(bottle->Use(context) == ItemUseResult::Released, "Bottle throw must start");
+
+		// 割れると瓶のGameObjectは破棄されるため、瓶への参照ではなく名前で割れたかを調べる。
+		bool isBroken = false;
+		for (int frame = 0; frame < 600 && !isBroken; ++frame)
+		{
+			scene->UpdateRuntime(DeltaTime);
+			isBroken = scene->FindGameObject("Bottle") == nullptr;
+		}
+		Require(isBroken, "Thrown bottle must break on the floor");
+		// 割れたフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+		scene->UpdateRuntime(DeltaTime);
+		ParticleEmitter* shards = FindBurst(scene, "Particle_GlassShard");
+		ParticleEmitter* glints = FindBurst(scene, "Particle_GlassGlint");
+		Require(shards && glints, "Breaking the bottle spawns shards and glints");
+		std::cout << "bottle break: shards " << shards->GetParticleSystem().GetParticles().size()
+			<< ", glints " << glints->GetParticleSystem().GetParticles().size() << '\n';
+		Require(shards->GetParticleSystem().GetParticles().size() == 24 && !glints->GetParticleSystem().GetParticles().empty(),
+			"Bottle shards use the bottle's counts");
+		// 破片の設定が指す画像が見つからないと、計算で描く丸に置き換わって破片の形にならない。
+		const std::shared_ptr<const ParticleEffect>& shardEffect = shards->GetParticleSystem().GetEffect();
+		Require(shardEffect && !AssetRegistry::GetInstance().GetSpritePath(shardEffect->textureKey).empty(), "Shard sheet is registered as a sprite");
+
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+
+	/**
+	 * @brief AlphaSceneの敵の攻撃がプレイヤーに当たると、プレイヤーの視界の中に血しぶきと血の霧が出ることを確かめる
+	 */
+	void TestAttackBlood()
+	{
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Alpha);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		scene->StartEditor();
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+
+		GameObject* enemy = scene->FindGameObject("Enemy");
+		GameObject* player = scene->FindGameObject("Player");
+		Require(enemy && player, "AlphaScene must contain the enemy and the player");
+		auto* attack = enemy->GetComponent<EnemyAttack>();
+		auto* health = player->GetComponent<PlayerHealth>();
+		const CameraComponent* camera = player->GetComponentInChildren<CameraComponent>();
+		Require(attack && health && camera, "Attack, health and the first-person camera");
+
+		// 敵の正面、攻撃の届く距離へプレイヤーを置く。どちらも原点が足元なので、高さは敵にそろえる。
+		Vector3 forward = enemy->GetTransform()->GetForward();
+		forward.y = 0.0f;
+		forward.Normalize();
+		player->GetTransform()->SetWorldPosition(enemy->GetTransform()->GetWorldPosition() + forward * 5.0f);
+		const int healthBefore = health->GetCurrentHealth();
+		Require(attack->TryHit(player), "Attack in range must hit");
+		Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
+
+		// 当たったフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+		const Vector3 eye = camera->GetOwner()->GetTransform()->GetWorldPosition();
+		scene->UpdateRuntime(0.0f);
+		ParticleEmitter* blood = FindBurst(scene, "Particle_BloodSplatter");
+		ParticleEmitter* mist = FindBurst(scene, "Particle_BloodMist");
+		Require(blood && mist, "Hit must spawn blood and mist");
+		Require(blood->GetParticleSystem().GetParticles().size() == 40 && mist->GetParticleSystem().GetParticles().size() == 6,
+			"Blood uses the attack's counts");
+
+		// 一人称の視点からは自分の体が見えないため、視点の前方、敵の方向の視野の中から出る。
+		Vector3 toEnemy = enemy->GetTransform()->GetWorldPosition() - eye;
+		toEnemy.y = 0.0f;
+		toEnemy.Normalize();
+		for (const auto& drop : blood->GetParticleSystem().GetParticles())
+		{
+			Vector3 fromEye = drop.position - eye;
+			Require(fromEye.Length() < 4.0f, "Blood starts close to the eye");
+			fromEye.Normalize();
+			Require(fromEye.Dot(toEnemy) > std::cos(DirectX::XMConvertToRadians(30.0f)), "Blood starts inside the view toward the enemy");
+		}
+
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+
+	/**
 	 * @brief 指定フレーム数だけ敵を動かし、毎フレーム描画して刃の姿勢を更新してから火花を更新する
 	 * @param enemy 動かす敵
 	 * @param renderer スキニングに使うRenderer
@@ -554,6 +776,8 @@ int main()
 		TestEmitRanges();
 		TestVertices();
 		TestComponentMath();
+		TestTextureTiles();
+		TestBounceDampsRotation();
 
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -570,11 +794,14 @@ int main()
 
 		TestEnemyDragSparks(renderer);
 		TestParticleScene(renderer);
+		TestBurstAndBottle();
+		TestAttackBlood();
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
 		manager.Uninit();
-		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, enemy drag sparks, particle scene\n";
+		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, texture tiles, bounce rotation, "
+			"enemy drag sparks, particle scene, burst emitters and bottle shards, attack blood\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

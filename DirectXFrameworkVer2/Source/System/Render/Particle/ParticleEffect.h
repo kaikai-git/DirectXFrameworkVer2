@@ -50,6 +50,8 @@ struct ParticleEffect
 	ParticleRenderMode renderMode = ParticleRenderMode::Billboard;
 	ParticleBlendMode blendMode = ParticleBlendMode::Additive;
 	std::string textureKey;			//AssetRegistryのスプライト名。空なら中心ほど明るい柔らかい形を計算で描く
+	int textureColumns = 1;			//画像を横に何列のタイルへ分けるか。粒ごとにランダムなタイルを使い、破片の形などをばらつかせる
+	int textureRows = 1;			//画像を縦に何行のタイルへ分けるか
 	float streakSeconds = 0.04f;	//Streakで速度に掛けて尾の長さにする秒数。速い粒ほど長い線になる
 	DirectX::SimpleMath::Color startColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);	//発生直後の色と不透明度
 	DirectX::SimpleMath::Color endColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);	//消える直前の色と不透明度
@@ -83,4 +85,10 @@ struct ParticleEffect
 	 * @return 0～1の倍率。寿命の終わりでは0になる
 	 */
 	float CalculateFade(float lifeRatio) const;
+
+	/**
+	 * @brief 粒ごとに選べる画像のタイルの数を返す
+	 * @return 画像を使う場合は列数×行数。画像を使わない場合は、計算で描く形がUV全体を前提にしているため1
+	 */
+	int GetTextureTileCount() const;
 };

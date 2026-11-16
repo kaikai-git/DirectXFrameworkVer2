@@ -661,9 +661,9 @@
                         "z": -0.0
                     },
                     "Scale": {
-                        "x": 0.15399999916553497,
-                        "y": 0.15399999916553497,
-                        "z": 0.15399999916553497
+                        "x": 0.1694,
+                        "y": 0.1694,
+                        "z": 0.1694
                     },
                     "Type": "Transform"
                 },
@@ -792,6 +792,10 @@
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0
+                },
+                {
+                    "Enable": true,
+                    "Type": "WeaponSparkEmitter"
                 }
             ],
             "Layer": 1,

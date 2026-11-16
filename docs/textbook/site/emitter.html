@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第8章 じょうろ ParticleEmitter｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第8章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html" aria-current="page"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第8章</div>
+      <h1 class="chapter-title">じょうろ ParticleEmitter</h1>
+<p><code>ParticleEmitter</code>（エミッター＝放出するもの）は、ゲームの中の物（GameObject）に取り付けて使う<strong>コンポーネント</strong>です。コンポーネントは、物に付ける「部品」で、付けた物の位置から粒を出します。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>じょうろやスプリンクラーです。水（粒）の性質はレシピで決まっていて、じょうろは「1秒に何滴」「歩いた距離に合わせて何滴」「ときどきまとめてドバッと」「どの向きに」を決めます。</p>
+  </div>
+  <p>粒の出し方は3種類あり、組み合わせて使えます。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>設定</th><th>出し方</th><th>使い道</th></tr></thead>
+      <tbody>
+        <tr><td><code>RatePerSecond</code></td><td>1秒あたりの数</td><td>たき火の火の粉、蛇口の水</td></tr>
+        <tr><td><code>RatePerDistance</code></td><td>動いた距離1単位あたりの数</td><td>走ったときの砂ぼこり、引きずった跡</td></tr>
+        <tr><td><code>BurstCount</code>・<code>BurstInterval</code></td><td>まとめて何個を、何秒ごとに</td><td>爆発、ボトルが割れたときの破片</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="sec-1">8-1　クラスの説明</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h">ParticleEmitter.h</span><span class="code-lines">1〜19行目</span></figcaption><pre><code class="language-cpp">#pragma once
+#include "Component.h"
+#include "Render/Particle/ParticleEffect.h"
+#include "Render/Particle/ParticleEffectEditor.h"
+#include "Render/Particle/ParticleSystem.h"
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+/**
+ * @brief GameObjectの位置から、時間・移動距離・一定間隔のまとめ出しでパーティクルを出す汎用の発生元
+ *
+ * 粒の動きと見た目は名前で選ぶParticleEffect（assets/Data/Particle）に任せ、このComponentは
+ * いつ・どこから・どの向きへ出すかだけを持つ。煙・破片・光など用途ごとに設定を作り分けて使い回す。
+ * 刃が床に触れている間だけ出すといった用途ごとの条件は、Play・Stop・Emitを呼ぶ別のComponentで決める。
+ * PreviewInEditを有効にするとEdit中も粒を出し続け、Playせずに見た目を調整できる。
+ */
+class ParticleEmitter : public Component
+{
+	DECLARE_COMPONENT(ParticleEmitter)</code></pre></figure>
+  <div class="explain">
+    <p><code>: public Component</code>は「Componentという親クラスの性質を受け継ぐ（継承する）」という意味です。こうすると、ゲームのエンジンが「Play開始時」「毎フレーム」「描くとき」などに、決まった名前の関数を自動で呼んでくれます。<code>DECLARE_COMPONENT</code>は、シーンのファイルに保存するときの名前を登録する、このプロジェクトの決まり文句です。</p>
+    <p>コメントには、もう1つ大事なことが書いてあります。「刃が床にふれている間だけ出す」のような<strong>用途ごとの条件は、別のコンポーネントで決める</strong>ということです。じょうろは汎用の道具なので、特別な条件は持ちません。</p>
+  </div>
+
+  <h3 id="sec-2">8-2　外から使える機能</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h">ParticleEmitter.h</span><span class="code-lines">21〜60行目</span></figcaption><pre><code class="language-cpp">public:
+	/**
+	 * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+	 * @param owner 所有するゲームオブジェクト
+	 * @param updateOrder 更新順序
+	 */
+	ParticleEmitter(GameObject* owner, int updateOrder = 100);
+
+	/** @brief Edit中のプレビューの粒を捨て、PlayOnStartなら発生を始める */
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
+	/** @brief 前回のプレビューやPlayの粒と発生の記録を捨てる */
+	void StartEditor() override;
+	/** @brief PreviewInEditが有効な間だけ、Edit中も粒を出して動かす。Pause中はゲームの時間に合わせて止める */
+	void UpdateEditor(float deltaTime) override;
+	void DrawTransparent(Renderer* renderer) override;
+	/** @brief 発生方向と発生範囲を表示し、Transformの向きとShape Radiusの調整に使えるようにする */
+	void DrawDebug(Renderer* renderer) override;
+	/** @brief 登録した設定に加え、パーティクル設定の選択・編集・保存と、まとめ出しのボタンを表示する */
+	void DebugComponent() override;
+
+	/** @brief 時間と移動距離による発生を始め、Burst Countの粒をまとめて出す */
+	void Play();
+	/** @brief 新しい粒の発生を止める。出ている粒は寿命まで残す */
+	void Stop() { mIsPlaying = false; }
+	bool IsPlaying() const { return mIsPlaying; }
+
+	/**
+	 * @brief 今の位置と向きから指定数の粒をまとめて出す。Playしていなくても出す
+	 * @param count 出す粒の数
+	 */
+	void Emit(int count);
+
+	/** @brief 出ている粒をすべて消す */
+	void Clear() { mSystem.Clear(); }
+
+	const ParticleSystem&amp; GetParticleSystem() const { return mSystem; }
+	const std::string&amp; GetEffectName() const { return mEffectName; }
+	/** @brief 使う設定を名前で変える。次の更新で読み込み、出ている粒の見た目も新しい設定になる */
+	void SetEffectName(const std::string&amp; effectName) { mEffectName = effectName; }</code></pre></figure>
+  <div class="explain">
+    <p><code>override</code>が付いているのは、エンジンから呼ばれる決まった仕事です。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>関数</th><th>いつ呼ばれる？</th></tr></thead>
+        <tbody>
+          <tr><td><code>StartRuntime</code></td><td>Playボタンを押したとき（ゲーム開始）</td></tr>
+          <tr><td><code>UpdateRuntime</code></td><td>Play中の毎フレーム</td></tr>
+          <tr><td><code>StartEditor</code></td><td>エディタで編集を始めたとき</td></tr>
+          <tr><td><code>UpdateEditor</code></td><td>編集中・一時停止中の毎フレーム</td></tr>
+          <tr><td><code>DrawTransparent</code></td><td>半透明の物を描く順番が来たとき</td></tr>
+          <tr><td><code>DrawDebug</code></td><td>デバッグ表示（確認用の線）を描くとき</td></tr>
+          <tr><td><code>DebugComponent</code></td><td>Inspectorにこの部品の設定を表示するとき</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>ほかのプログラムからは、<code>Play</code>（出し始める）、<code>Stop</code>（止める。出ている粒は寿命まで残る）、<code>Emit(個数)</code>（今すぐまとめて出す）、<code>Clear</code>（全部消す）、<code>SetEffectName</code>（レシピを変える）を使えます。</p>
+  </div>
+
+  <h3 id="sec-3">8-3　中で使う関数</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h">ParticleEmitter.h</span><span class="code-lines">81〜109行目</span></figcaption><pre><code class="language-cpp">private:
+	/** @brief 設定名が変わっていればParticleEffectLibraryから取得し直し、粒の上限数も設定値へ合わせる */
+	void EnsureEffect();
+
+	/**
+	 * @brief 粒を動かし、許可されていれば時間・移動距離・一定間隔の分だけ新しい粒を出す
+	 * @param deltaTime 経過時間
+	 * @param allowEmission 新しい粒を出してよいか。止めている間も出ている粒は動かす
+	 */
+	void Simulate(float deltaTime, bool allowEmission);
+
+	/**
+	 * @brief 指定数の粒を、このフレームの移動線分上と発生範囲の中へ散らして出す
+	 * @param count 出す粒の数
+	 * @param position 今の発生元のワールド座標
+	 * @param frameMove このフレームに発生元が動いた量。0なら全て今の位置から出す
+	 * @param velocity 発生元の速度。Inherit Velocityを掛けて粒へ引き継ぐ
+	 */
+	void EmitBatch(int count, const DirectX::SimpleMath::Vector3&amp; position, const DirectX::SimpleMath::Vector3&amp; frameMove, const DirectX::SimpleMath::Vector3&amp; velocity);
+
+	/**
+	 * @brief 発生位置の真下の床の高さを調べる
+	 * @param position 発生位置（ワールド座標）
+	 * @return 床の高さ。見つからない場合はParticleSystem::NoFloor
+	 */
+	float FindFloorHeight(const DirectX::SimpleMath::Vector3&amp; position) const;
+
+	/** @brief 粒と発生の記録を捨て、次のフレームを最初のフレームとして扱う */
+	void ResetEmission();</code></pre></figure>
+  <div class="explain">
+    <p>中だけで使う関数です。<code>Simulate</code>は、Play中の更新とエディタでのプレビューの両方で使う、共通の「動かして出す」処理です。<code>allowEmission</code>（出してよいか）だけを変えて呼び分けます。同じ処理を2か所に書くと、片方だけ直し忘れることがあるので、1つにまとめています。</p>
+  </div>
+
+  <h3 id="sec-4">8-4　設定と、動いている間の記録</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h">ParticleEmitter.h</span><span class="code-lines">117〜143行目</span></figcaption><pre><code class="language-cpp">	// 設定値
+	std::string mEffectName = "Default";	//使うパーティクル設定の名前
+	bool mPlayOnStart = true;			//Play開始時に発生を始めるか
+	bool mPreviewInEdit = false;		//Edit中も粒を出し続けるか。見た目の調整用で、ゲーム本編の発生元では無効にする
+	float mRatePerSecond = 10.0f;		//1秒あたりに出す粒の平均数
+	float mRatePerDistance = 0.0f;		//発生元が1単位動くごとに出す粒の平均数
+	int mBurstCount = 0;				//Play時と一定間隔ごとにまとめて出す粒の数
+	float mBurstInterval = 0.0f;		//まとめて出す間隔（秒）。0ならPlay時の1回だけ
+	float mShapeRadius = 0.0f;			//発生位置を散らす球の半径（ワールド単位）。0なら発生元の1点から出す
+	DirectX::SimpleMath::Vector3 mDirection = DirectX::SimpleMath::Vector3::Up;	//粒を飛ばす向きの軸（ローカル空間）。Transformの回転に合わせて向きを変える
+	float mInheritVelocity = 0.0f;		//発生元の速度を粒へ引き継ぐ割合。負の値にすると進む向きと逆へ流れる
+	int mMaxParticles = 256;			//同時に存在できる粒の数
+	bool mDestroyWhenFinished = false;	//Play中、粒を出し終えて全て消えたらGameObjectごと破棄するか。使い捨ての発生元で使う
+
+	// 実行時の状態
+	ParticleSystem mSystem;
+	std::shared_ptr&lt;ParticleEffect&gt; mEffect;
+	std::string mLoadedEffectName;		//mEffectの取得に使った名前。Inspectorで変えられたら取得し直す
+	ParticleEffectEditor mEffectEditor;	//Inspectorの設定編集欄の入力状態
+	bool mIsPlaying = false;			//時間と移動距離による発生を行うか
+	float mEmitBudget = 0.0f;			//時間と移動距離から求めた、まだ出していない粒の端数
+	float mBurstTimer = 0.0f;			//前回まとめて出してからの秒数
+	DirectX::SimpleMath::Vector3 mPreviousPosition = DirectX::SimpleMath::Vector3::Zero;
+	bool mHasPreviousPosition = false;	//前フレームの位置があるか。無ければ移動量を求められないため、そのフレームは移動による発生を行わない
+	bool mHasEmitted = false;			//一度でも粒を出したか。出す前に「全て消えた」と判断して破棄しないために使う
+	int mDebugParticleCount = 0;		//Inspectorで確認する、現在存在する粒の数
+};</code></pre></figure>
+  <div class="explain">
+    <p>「設定値」はInspectorで変えられてシーンのファイルに保存される値、「実行時の状態」は動かしている間だけ使う記録です。</p>
+    <ul>
+      <li><code>mPreviewInEdit</code>：エディタで編集中も粒を出し続けるか。練習場ではONにして、Playを押さなくても見た目を確かめられるようにしています。ゲーム本編ではOFFにします。</li>
+      <li><code>mDirection</code>：粒を出す向き。物の回転に合わせて向きも回ります。</li>
+      <li><code>mInheritVelocity</code>：じょうろが動く速さを、粒に何割引き継ぐか。マイナスにすると、進む向きと逆に流れます。</li>
+      <li><code>mEmitBudget</code>：まだ出していない粒の「端数」。下の<a href="#sec-9">8-9</a>の貯金箱の話で説明します。</li>
+      <li><code>mPreviousPosition</code>：前のフレームの位置。今の位置との差から、動いた距離と速さを計算します。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-5">8-5　cppファイルの準備と決まった数</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">1〜31行目</span></figcaption><pre><code class="language-cpp">#include "ParticleEmitter.h"
+#include "Debugger.h"
+#include "DebugDraw.h"
+#include "GameObject.h"
+#include "SceneManager.h"
+#include "Transform.h"
+#include "Physics/MathUtility.h"
+#include "Physics/Physics.h"
+#include "Physics/RandomUtility.h"
+#include "Render/Particle/ParticleEffectLibrary.h"
+#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;imgui.h&gt;
+
+using DirectX::SimpleMath::Vector3;
+
+namespace
+{
+	// 処理落ちやEdit中のギズモ操作で大きく動いたフレームでも、粒が塊で大量に出ないよう、1フレームに出す数の上限とする。
+	constexpr int MaxEmitPerFrame = 128;
+	// 同時に存在できる粒の数の上限。Inspectorの誤入力で巨大な領域を確保しないようにする。
+	constexpr int MaxParticleCapacity = 4096;
+	// 発生元が床へわずかに埋まっていても床を見つけられるよう、この高さだけ上からレイを飛ばす。
+	constexpr float FloorRayStartHeight = 1.0f;
+	// 発生元からこの距離より下の床は、粒が届く前に寿命が尽きるとみなして探さない。
+	constexpr float FloorSearchDistance = 100.0f;
+	// 発生方向の確認用に表示する線の長さ（ワールド単位）。
+	constexpr float DebugDirectionLength = 3.0f;
+	// Inspectorの「Burst」ボタンでBurst Countが0のときに出す数。まとめ出しを設定していない発生元でも見た目を確かめられるようにする。
+	constexpr int DefaultManualBurstCount = 10;
+}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>MaxEmitPerFrame = 128</code>：1フレームに出す数の上限。ゲームが一瞬止まった後や、エディタで物を大きくドラッグしたときに、粒がかたまりで大量に出ないようにします。</li>
+      <li><code>MaxParticleCapacity = 4096</code>：設定できる上限数の最大。入力ミスで巨大なメモリを取らないようにします。</li>
+      <li><code>FloorRayStartHeight = 1</code>・<code>FloorSearchDistance = 100</code>：床を探す光線（レイ）の始まりの高さと、探す距離。</li>
+      <li><code>DebugDirectionLength = 3</code>：確認用に表示する向きの線の長さ。</li>
+      <li><code>DefaultManualBurstCount = 10</code>：Inspectorの「Burst」ボタンで、まとめ出しの数が0のときに出す数。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">8-6　コンストラクタ：設定をInspectorとファイルに登録する</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">33〜51行目</span></figcaption><pre><code class="language-cpp">ParticleEmitter::ParticleEmitter(GameObject* owner, int updateOrder)
+	: Component(owner, updateOrder)
+	, mSystem(static_cast&lt;std::size_t&gt;(mMaxParticles))
+{
+	// 設定名はInspectorでは一覧から選ばせるため、保存だけを登録して文字列の入力欄は出さない。
+	RegisterStringProperty("Effect", "Effect", mEffectName, PropertyFlags::Serialize);
+	RegisterBoolProperty("PlayOnStart", "Play On Start", mPlayOnStart);
+	RegisterBoolProperty("PreviewInEdit", "Preview In Edit", mPreviewInEdit);
+	RegisterFloatProperty("RatePerSecond", "Rate / Second", mRatePerSecond, 0.5f, 0.0f, 1000.0f);
+	RegisterFloatProperty("RatePerDistance", "Rate / Distance", mRatePerDistance, 0.05f, 0.0f, 100.0f);
+	RegisterIntProperty("BurstCount", "Burst Count", mBurstCount, 1.0f, 0, MaxEmitPerFrame);
+	RegisterFloatProperty("BurstInterval", "Burst Interval", mBurstInterval, 0.05f, 0.0f, 60.0f);
+	RegisterFloatProperty("ShapeRadius", "Shape Radius", mShapeRadius, 0.05f, 0.0f, 100.0f);
+	RegisterVector3Property("Direction", "Direction", mDirection, 0.01f, -1.0f, 1.0f);
+	RegisterFloatProperty("InheritVelocity", "Inherit Velocity", mInheritVelocity, 0.01f, -5.0f, 5.0f);
+	RegisterIntProperty("MaxParticles", "Max Particles", mMaxParticles, 1.0f, 1, MaxParticleCapacity);
+	RegisterBoolProperty("DestroyWhenFinished", "Destroy When Finished", mDestroyWhenFinished);
+	RegisterIntProperty("ParticleCount", "Particle Count", mDebugParticleCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>RegisterFloatProperty("キー", "表示名", 変数, ドラッグの速さ, 最小, 最大)</code>のように登録すると、このプロジェクトの仕組みが、Inspectorへの表示とシーンファイルへの保存・読み込みを自動でやってくれます。キー（<code>"RatePerSecond"</code>など）は、シーンのJSONに書かれる名前です。</p>
+    <p>レシピの名前<code>"Effect"</code>は<code>PropertyFlags::Serialize</code>（保存だけ）で登録しています。Inspectorには、文字を打つ欄ではなく、一覧から選ぶ欄（<a href="editor.html">第9章</a>）を出したいからです。<code>ParticleCount</code>は逆に、表示だけして保存しない、読み取り専用の値です。</p>
+  </div>
+
+  <h3 id="sec-7">8-7　Play・編集の始まりと毎フレームの更新</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">53〜87行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::StartRuntime()
+{
+	ResetEmission();
+	mIsPlaying = false;
+	if (mPlayOnStart)
+	{
+		Play();
+	}
+}
+
+void ParticleEmitter::UpdateRuntime(float deltaTime)
+{
+	Simulate(deltaTime, mIsPlaying);
+	// 使い捨ての発生元は、粒が残っている間に消すと飛んでいる途中の粒まで消えるため、全て消えてから破棄する。
+	if (mDestroyWhenFinished &amp;&amp; mOwner &amp;&amp; IsFinished())
+	{
+		mOwner-&gt;Destroy();
+	}
+}
+
+void ParticleEmitter::StartEditor()
+{
+	ResetEmission();
+	mIsPlaying = false;
+}
+
+void ParticleEmitter::UpdateEditor(float deltaTime)
+{
+	// Pause中もここが呼ばれるが、ゲームの時間が止まっているので粒も止めたままにする。
+	if (!SceneManager::GetInstance().IsEditMode())
+	{
+		return;
+	}
+	Simulate(deltaTime, mPreviewInEdit);
+}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>StartRuntime</code>：前の粒や記録を捨て、<code>mPlayOnStart</code>なら出し始めます。</li>
+      <li><code>UpdateRuntime</code>：Play中は、<code>mIsPlaying</code>（出している最中か）に合わせて<code>Simulate</code>します。</li>
+      <li><code>StartEditor</code>：編集を始めたときも、記録を捨てます。</li>
+      <li><code>UpdateEditor</code>：編集中は、<code>mPreviewInEdit</code>がONのときだけ粒を出します。ただし、一時停止中（Pause）にもこの関数は呼ばれるので、そのときは何もしません。ゲームの時間が止まっているのに粒だけ動くのはおかしいからです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-8">8-8　Play・Emit・レシピの用意</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">89〜120行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::Play()
+{
+	mIsPlaying = true;
+	mEmitBudget = 0.0f;
+	mBurstTimer = 0.0f;
+	Emit(mBurstCount);
+}
+
+void ParticleEmitter::Emit(int count)
+{
+	if (count &lt;= 0 || !mTransform)
+	{
+		return;
+	}
+	EnsureEffect();
+	EmitBatch(count, mTransform-&gt;GetWorldPosition(), Vector3::Zero, Vector3::Zero);
+}
+
+void ParticleEmitter::EnsureEffect()
+{
+	if (!mEffect || mEffectName != mLoadedEffectName)
+	{
+		mLoadedEffectName = mEffectName;
+		mEffect = ParticleEffectLibrary::GetInstance().Get(mEffectName);
+		mSystem.SetEffect(mEffect);
+	}
+	const std::size_t capacity = static_cast&lt;std::size_t&gt;(std::clamp(mMaxParticles, 1, MaxParticleCapacity));
+	if (mSystem.GetCapacity() != capacity)
+	{
+		mSystem.SetCapacity(capacity);
+	}
+}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>Play</code>：出している状態にして、貯金とタイマーを0に戻し、<code>mBurstCount</code>個をまとめて出します。</li>
+      <li><code>Emit(count)</code>：今の位置からcount個を出します。Playしていなくても出せるので、「割れた瞬間に破片を20個」のような使い方ができます。</li>
+      <li><code>EnsureEffect</code>：レシピがまだ無いか、Inspectorで名前が変わっていたら、図書室から借り直して飼育係に渡します。上限数も設定に合わせます。名前を毎フレーム比べるだけなので、ファイルを読むのは名前が変わったときだけです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-9">8-9　Simulate：動かして、出す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">122〜172行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::Simulate(float deltaTime, bool allowEmission)
+{
+	EnsureEffect();
+	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
+	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
+	mSystem.Update(dt);
+
+	if (!mTransform)
+	{
+		mDebugParticleCount = static_cast&lt;int&gt;(mSystem.GetParticles().size());
+		return;
+	}
+	const Vector3 position = mTransform-&gt;GetWorldPosition();
+	Vector3 frameMove = Vector3::Zero;
+	Vector3 velocity = Vector3::Zero;
+	if (mHasPreviousPosition &amp;&amp; dt &gt; 0.0f)
+	{
+		frameMove = position - mPreviousPosition;
+		velocity = frameMove / dt;
+	}
+
+	if (allowEmission &amp;&amp; dt &gt; 0.0f)
+	{
+		const float distance = frameMove.Length();
+		mEmitBudget += (std::max)(mRatePerSecond, 0.0f) * dt + (std::max)(mRatePerDistance, 0.0f) * distance;
+		const int count = (std::min)(static_cast&lt;int&gt;(mEmitBudget), MaxEmitPerFrame);
+		// 上限で出せなかった分は捨て、処理落ちの後に何フレームも多く出し続けないようにする。
+		mEmitBudget = (std::min)(mEmitBudget - static_cast&lt;float&gt;(count), 1.0f);
+		EmitBatch(count, position, frameMove, velocity);
+
+		if (mBurstInterval &gt; 0.0f)
+		{
+			mBurstTimer += dt;
+			// 処理落ちで何回分も過ぎていても、まとめ出しを何回も重ねると塊が目立つため1回だけ出して残りは捨てる。
+			if (mBurstTimer &gt;= mBurstInterval)
+			{
+				mBurstTimer = std::fmod(mBurstTimer, mBurstInterval);
+				EmitBatch(mBurstCount, position, Vector3::Zero, velocity);
+			}
+		}
+	}
+	else
+	{
+		// 止めている間に端数を持ち越すと、再開した瞬間に溜まった分がまとめて出るため捨てる。
+		mEmitBudget = 0.0f;
+	}
+
+	mPreviousPosition = position;
+	mHasPreviousPosition = true;
+	mDebugParticleCount = static_cast&lt;int&gt;(mSystem.GetParticles().size());
+}</code></pre></figure>
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>先に動かす</dt><dd>新しい粒を出す<strong>前に</strong>、今いる粒を動かします。逆にすると、生まれたばかりの粒がすぐに1フレーム分進んでしまい、出る位置がずれるからです。</dd></div>
+      <div><dt>動いた量</dt><dd>今の位置 − 前の位置 ＝ このフレームで動いた量<code>frameMove</code>。それを時間で割ると速度になります。最初のフレームは前の位置が無いので0にします。</dd></div>
+      <div><dt>貯金する</dt><dd>「1秒あたりの数 × 時間 ＋ 1単位あたりの数 × 動いた距離」を<code>mEmitBudget</code>に足します。</dd></div>
+      <div><dt>出す</dt><dd>貯金の整数部分だけ粒を出し（上限128）、出した分を引きます。残りの貯金が1を超えていたら1に減らします。ゲームが重くて上限で出しきれなかった分を、次のフレームに持ち越して出し続けないためです。</dd></div>
+      <div><dt>まとめ出し</dt><dd><code>mBurstTimer</code>に時間を足し、間隔を超えたら<code>BurstCount</code>個を出します。<code>fmod</code>（割り算の余り）でタイマーを戻します。何回分も時間が過ぎていても1回分だけ出すのは、かたまりで大量に出るのを防ぐためです。</dd></div>
+      <div><dt>止まっている間</dt><dd>貯金を0にします。止まっている間の端数を持ち越すと、再開した瞬間にたまった分がまとめて出てしまうからです。</dd></div>
+    </dl>
+  </div>
+  <div class="box tatoe">
+    <span class="box-label">たとえると：貯金箱</span>
+    <p>1秒に10個出したいとき、1フレーム（1/60秒）では10÷60＝0.166…個です。粒を0.166個だけ出すことはできません。そこで、端数を貯金箱にためていき、1個分たまったら1個出します。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>フレーム</th><th>足す量</th><th>貯金</th><th>出す数</th><th>残り</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">0</td><td class="num">0.167</td></tr>
+        <tr><td class="num">2</td><td class="num">0.167</td><td class="num">0.333</td><td class="num">0</td><td class="num">0.333</td></tr>
+        <tr><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+        <tr><td class="num">6</td><td class="num">0.167</td><td class="num">1.000</td><td class="num">1</td><td class="num">0.000</td></tr>
+        <tr><td class="num">7</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">0</td><td class="num">0.167</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">表8-1　1秒に10個（1フレームに約0.167個）のときの貯金箱。6フレームに1個ずつ出て、1秒（60フレーム）でちょうど10個になります。</p>
+
+  <h3 id="sec-10">8-10　EmitBatch：まとめて出す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">174〜202行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::EmitBatch(int count, const Vector3&amp; position, const Vector3&amp; frameMove, const Vector3&amp; velocity)
+{
+	if (count &lt;= 0 || !mEffect || !mTransform)
+	{
+		return;
+	}
+
+	// 向きの軸はローカル空間で持ち、発生元を回転させれば飛ぶ向きも一緒に回るようにする。
+	const Vector3 direction = Vector3::Transform(mDirection, mTransform-&gt;GetWorldRotation());
+	// 床の高さはまとめて出す粒で共通にし、粒ごとにレイを飛ばさずに済ませる。
+	const float floorHeight = mEffect-&gt;collideWithFloor ? FindFloorHeight(position) : ParticleSystem::NoFloor;
+	const Vector3 inherited = velocity * MathUtility::FiniteOr(mInheritVelocity, 0.0f);
+	const float radius = (std::max)(MathUtility::FiniteOr(mShapeRadius, 0.0f), 0.0f);
+
+	mHasEmitted = true;
+	for (int index = 0; index &lt; count; ++index)
+	{
+		// このフレームに発生元が通った線分上へ散らし、速く動く発生元やフレームレートが低い場合でも粒が1点から塊で出ないようにする。
+		Vector3 spawnPosition = position - frameMove * RandomUtility::Float01();
+		if (radius &gt; 0.0f)
+		{
+			// 全方向の円錐から向きを選び、半径は体積で一様になるよう乱数の3乗根を掛けて、球の中心に粒が集まらないようにする。
+			const Vector3 offsetDirection = ParticleSystem::CalculateConeDirection(
+				Vector3::Up, DirectX::XM_PI, RandomUtility::Float01(), RandomUtility::Float01());
+			spawnPosition += offsetDirection * (radius * std::cbrt(RandomUtility::Float01()));
+		}
+		mSystem.Emit(spawnPosition, direction, floorHeight, inherited);
+	}
+}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><strong>向き</strong>：<code>Vector3::Transform(mDirection, 回転)</code>で、設定の向きを物の回転に合わせて回します。物を傾ければ、粒の向きも傾きます。</li>
+      <li><strong>床</strong>：レシピが床ではね返る設定のときだけ、床の高さを調べます。まとめて出す粒は同じ床を使うので、調べるのは1回だけです。</li>
+      <li><strong>引き継ぐ速度</strong>：じょうろの速度 × <code>mInheritVelocity</code>。</li>
+      <li><strong>出す位置1</strong>：<code>position − frameMove × サイコロ</code>で、このフレームにじょうろが通った線の上のどこかにします。速く動いているときに、粒が1か所からかたまって出るのを防ぎます。</li>
+      <li><strong>出す位置2</strong>：<code>ShapeRadius</code>が0より大きければ、その半径の球の中に散らします。向きは全方向（180度の円すい）から選び、距離は「半径 × サイコロの3乗根（<code>cbrt</code>）」にします。ふつうにサイコロを掛けると、球の中心の近くに粒が集まりすぎるからです。球の体積は半径の3乗に比例するので、3乗根を取ると、どの場所にも同じ割合で散らばります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-11">8-11　床を探す・記録を捨てる</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">204〜279行目</span></figcaption><pre><code class="language-cpp">float ParticleEmitter::FindFloorHeight(const Vector3&amp; position) const
+{
+	// 発生元より少し上から、床を探す距離の分だけ下へ届くレイを飛ばす。自分自身のColliderには当てない。
+	const Physics::Ray floorRay{ position + Vector3::Up * FloorRayStartHeight, Vector3::Down, FloorRayStartHeight + FloorSearchDistance };
+	const Physics::RaycastHit hit = Physics::Raycast(floorRay, mOwner);
+	if (!hit.isHit)
+	{
+		return ParticleSystem::NoFloor;
+	}
+	return floorRay.origin.y - hit.distance;
+}
+
+void ParticleEmitter::ResetEmission()
+{
+	mSystem.Clear();
+	mEmitBudget = 0.0f;
+	mBurstTimer = 0.0f;
+	mHasPreviousPosition = false;
+	mHasEmitted = false;
+	mDebugParticleCount = 0;
+}
+
+bool ParticleEmitter::IsFinished() const
+{
+	// 名前に使えない文字が入っていて設定を取得できない場合は、待っても粒は出ないため終わったものとして扱う。
+	if (!mEffect)
+	{
+		return true;
+	}
+	if (!mHasEmitted || !mSystem.GetParticles().empty())
+	{
+		return false;
+	}
+	// 止めてあるか、時間・移動距離・一定間隔のどれでも新しく出さない設定なら、これ以上粒は増えない。
+	const bool canEmitMore = mRatePerSecond &gt; 0.0f || mRatePerDistance &gt; 0.0f || (mBurstInterval &gt; 0.0f &amp;&amp; mBurstCount &gt; 0);
+	return !mIsPlaying || !canEmitMore;
+}
+
+ParticleEmitter* ParticleEmitter::SpawnBurst(
+	const std::string&amp; effectName,
+	const Vector3&amp; position,
+	const Vector3&amp; direction,
+	int count,
+	float shapeRadius)
+{
+	SceneManager&amp; sceneManager = SceneManager::GetInstance();
+	// Edit中に作るとPlayされないまま残り、シーンを保存したときに使い捨てのGameObjectまで保存されてしまうため、Play・Pause中に限る。
+	if (count &lt;= 0 || !sceneManager.IsRuntimeSession() || !sceneManager.GetCurrentScene())
+	{
+		return nullptr;
+	}
+
+	GameObject* object = GameObject::Instantiate("Particle_" + effectName);
+	if (!object || !object-&gt;GetTransform())
+	{
+		return nullptr;
+	}
+	object-&gt;GetTransform()-&gt;SetWorldPosition(position);
+
+	ParticleEmitter* emitter = object-&gt;AddComponent&lt;ParticleEmitter&gt;();
+	emitter-&gt;mEffectName = effectName;
+	// シーンへ加わったときのStartRuntimeでPlayさせ、その時点の位置からBurst Countの分を1回だけ出す。
+	// 作った直後に出すと、加わる前に呼ばれるStartRuntimeが粒を捨ててしまうため、出すのはPlayに任せる。
+	emitter-&gt;mPlayOnStart = true;
+	emitter-&gt;mPreviewInEdit = false;
+	emitter-&gt;mRatePerSecond = 0.0f;
+	emitter-&gt;mRatePerDistance = 0.0f;
+	emitter-&gt;mBurstCount = (std::min)(count, MaxParticleCapacity);
+	emitter-&gt;mBurstInterval = 0.0f;
+	emitter-&gt;mShapeRadius = (std::max)(MathUtility::FiniteOr(shapeRadius, 0.0f), 0.0f);
+	// 作ったGameObjectは回転させていないため、ローカルの向きの軸がそのままワールドの向きになる。
+	emitter-&gt;mDirection = direction;
+	emitter-&gt;mMaxParticles = (std::max)(emitter-&gt;mBurstCount, 1);
+	emitter-&gt;mDestroyWhenFinished = true;
+	return emitter;
+}</code></pre></figure>
+  <div class="explain">
+    <p><strong>レイキャスト</strong>は、見えない光線をまっすぐ飛ばして、何かに当たるかを調べる方法です。じょうろより1単位上から、真下へ101単位の光線を飛ばします。少し上から始めるのは、じょうろが床にわずかに埋まっていても床を見つけるためです。当たったら、始まりの高さ − 当たるまでの距離 ＝ 床の高さです。当たらなければ<code>NoFloor</code>を返します。第2引数の<code>mOwner</code>は「自分自身には当たらないで」という指定です。</p>
+    <p><code>ResetEmission</code>は、粒・貯金・タイマー・前の位置の記録をすべて捨てます。</p>
+  </div>
+
+  <h3 id="sec-12">8-12　描く・確認用の線を描く</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">281〜311行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::DrawTransparent(Renderer* renderer)
+{
+	if (!IsEnabled())
+	{
+		return;
+	}
+	mSystem.Draw(renderer);
+}
+
+void ParticleEmitter::DrawDebug(Renderer* renderer)
+{
+	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+	{
+		return;
+	}
+	const Vector3 position = mTransform-&gt;GetWorldPosition();
+	Vector3 direction = Vector3::Transform(mDirection, mTransform-&gt;GetWorldRotation());
+	if (direction.LengthSquared() &gt; MathUtility::ZeroEpsilon)
+	{
+		direction.Normalize();
+		DebugLine line;
+		line.start = position;
+		line.end = position + direction * DebugDirectionLength;
+		line.color = Vector3(1.0f, 0.8f, 0.2f);
+		DebugDraw::AddLine(line);
+	}
+	if (mShapeRadius &gt; 0.0f)
+	{
+		DebugDraw::AddSphere(position, mShapeRadius, Vector3(1.0f, 0.8f, 0.2f), 16);
+	}
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>DrawTransparent</code>は、この部品が有効なときに飼育係に描かせるだけです。<code>DrawDebug</code>は、デバッグ表示がONのときに、粒を出す向きを黄色い線で、<code>ShapeRadius</code>の範囲を球で表示します。Inspectorで向きや範囲を調整するときに、画面で確かめられます。</p>
+  </div>
+
+  <h3 id="sec-13">8-13　Inspectorの表示</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp">ParticleEmitter.cpp</span><span class="code-lines">313〜330行目</span></figcaption><pre><code class="language-cpp">void ParticleEmitter::DebugComponent()
+{
+	Component::DebugComponent();
+
+	ImGui::SeparatorText("Particle Effect");
+	mEffectEditor.Draw("Effect", mEffectName);
+
+	ImGui::Separator();
+	if (ImGui::Button("Burst"))
+	{
+		Emit(mBurstCount &gt; 0 ? mBurstCount : DefaultManualBurstCount);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Clear"))
+	{
+		Clear();
+	}
+}</code></pre></figure>
+  <div class="explain">
+    <p>まず<code>Component::DebugComponent()</code>（親クラスの処理）で、<a href="#sec-6">8-6</a>で登録した設定を表示します。その下に、<a href="editor.html">第9章</a>の調整パネルと、「Burst」（まとめて出してみる）・「Clear」（全部消す）のボタンを並べます。<code>ImGui::Button</code>は、押されたフレームだけ<code>true</code>を返します。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="shaders.html"><span class="pager-dir">← 前の章</span><span>第7章　絵筆 シェーダー</span></a><a class="next" href="editor.html"><span class="pager-dir">次の章 →</span><span>第9章　調整パネル ParticleEffectEditor</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

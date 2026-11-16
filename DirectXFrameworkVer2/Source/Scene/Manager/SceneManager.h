@@ -15,6 +15,7 @@ enum class SceneName
 	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
 	Alpha = 3,
 	Loading = 4,
+	Particle = 5,	// パーティクルの見た目を調整するためのシーン
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する

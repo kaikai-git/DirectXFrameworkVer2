@@ -52,6 +52,10 @@ class BottleItem : public ItemComponent
 	DirectX::SimpleMath::Vector3 mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Zero;
 	std::vector<DirectX::SimpleMath::Vector3> mTrajectoryPoints; //描画する予測線上の点。最後の点が着弾点になる
 	TrajectoryRibbonRenderer mTrajectoryRenderer; //予測線の点列を帯と着弾点の光として描く
+	std::string mShardEffectName = "GlassShard"; //割れたときに飛び散る破片のパーティクル設定の名前
+	int mShardCount = 24; //割れたときに出す破片の数
+	std::string mGlintEffectName = "GlassGlint"; //破片と一緒に出す、ガラスが光を反射するきらめきのパーティクル設定の名前
+	int mGlintCount = 8; //割れたときに出すきらめきの数
 
 	DirectX::SimpleMath::Vector3 CalculateInitialVelocity(const DirectX::SimpleMath::Vector3& forward) const;
 	/** @brief 予測線を表示する状態か調べる @return 構えていて投擲前の場合はtrue */
@@ -107,6 +111,13 @@ class BottleItem : public ItemComponent
 	 */
 	void NotifyTouch(const Physics::CollisionHit& collisionHit) const;
 	void Crack();
+	/**
+	 * @brief 割れた位置から破片ときらめきを飛び散らせる
+	 *
+	 * 瓶のGameObjectは割れた直後に破棄されるため、粒は瓶に持たせず、使い捨ての発生元を別に作って出す。
+	 * @param breakPosition 割れた瞬間の瓶の基点のワールド座標
+	 */
+	void SpawnBreakParticles(const DirectX::SimpleMath::Vector3& breakPosition) const;
 public:
 	/**
 	 * @brief BottleItem固有の投擲・軌道予測設定を共通Property一覧へ追加する

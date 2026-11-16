@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第4章 レシピ ParticleEffect｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第4章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html" aria-current="page"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第4章</div>
+      <h1 class="chapter-title">レシピ ParticleEffect</h1>
+<p><code>ParticleEffect</code>は、<strong>1粒がどう生まれ、どう動き、どう見えるか</strong>を決めた設定のかたまりです。「いつ・どこから出すか」はここには入っていません。だから同じレシピを、敵の鉈からでも、テスト用の噴水からでも使えます。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>料理のレシピです。「卵2〜3個、砂糖は大さじ1、焼き時間は3分」のように、材料の量と作り方が書いてあります。レシピ自体は料理をしません。料理をする人（ParticleSystem）がレシピを見ながら作ります。</p>
+  </div>
+
+  <h3 id="sec-1">4-1　選択肢：板の向きと色の重ね方</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h">ParticleEffect.h</span><span class="code-lines">1〜18行目</span></figcaption><pre><code class="language-cpp">#pragma once
+#include &lt;SimpleMath.h&gt;
+#include &lt;nlohmann/json.hpp&gt;
+#include &lt;string&gt;
+
+/** @brief 粒の板をどの向きに張るか */
+enum class ParticleRenderMode
+{
+	Billboard,	//常にカメラの方を向く板。煙・光のにじみ・破片などに使う
+	Streak,		//速度の向きへ伸びる板。火花のように速く飛ぶ粒の軌跡に使う
+};
+
+/** @brief 粒の色を画面へどう重ねるか */
+enum class ParticleBlendMode
+{
+	Additive,	//背景へ足し込む。光る粒に使い、前後の並べ替えが要らない
+	AlphaBlend,	//不透明度で背景と混ぜる。煙や破片に使い、奥から順に描く
+};</code></pre></figure>
+  <div class="explain">
+    <p>最初の<code>#pragma once</code>は「このファイルを2回読み込まないで」という合図です。<code>#include</code>は、ほかのファイルに書かれた道具を使えるようにする命令です。<code>SimpleMath.h</code>はベクトルや色、<code>nlohmann/json.hpp</code>はJSONファイルを読み書きする道具です。</p>
+    <p><code>enum class</code>で、2つの選択肢を作っています。</p>
+    <ul>
+      <li><code>ParticleRenderMode</code>（板の向き）：<code>Billboard</code>は、いつもカメラの方を正面に向ける板です。<code>Streak</code>は、飛んでいる向きに細長く伸びる板です。図は<a href="system.html">第6章</a>の図6-4にあります。</li>
+      <li><code>ParticleBlendMode</code>（色の重ね方）：<code>Additive</code>（加算）は、背景の色に粒の色を<strong>足し算</strong>します。光は重なるほど明るくなるので、火花や光に向いています。<code>AlphaBlend</code>（半透明）は、背景を粒で<strong>隠す</strong>重ね方です。煙や破片に向いています。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-2">4-2　設定その1：生まれるときの値</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h">ParticleEffect.h</span><span class="code-lines">20〜40行目</span></figcaption><pre><code class="language-cpp">/**
+ * @brief 1粒のパーティクルの発生時の値の範囲・動き方・見た目をまとめた設定
+ *
+ * どこから・いつ出すかは持たず、出た後の1粒がどう振る舞いどう見えるかだけを表す。
+ * 出すタイミングは ParticleEmitter や鉈の火花のような用途ごとのComponentが決めるため、
+ * 同じ設定を複数の場所から使い回せる。ParticleEffectLibrary が assets/Data/Particle のJSONと対応付けて共有する。
+ */
+struct ParticleEffect
+{
+	// 発生時の値。粒ごとに範囲内から乱数で選ぶ
+	float minLifetime = 0.5f;		//消えるまでの秒数の下限
+	float maxLifetime = 1.0f;		//消えるまでの秒数の上限
+	float minSpeed = 2.0f;			//初速の下限（ワールド単位/秒）
+	float maxSpeed = 5.0f;			//初速の上限（ワールド単位/秒）
+	float spreadAngle = 30.0f;		//発生方向を軸として向きをばらつかせる円錐の半角（度）。180で全方向
+	float minSize = 0.3f;			//板の幅の下限（ワールド単位）。Billboardでは直径、Streakでは線の太さ
+	float maxSize = 0.5f;			//板の幅の上限（ワールド単位）
+	float endSizeScale = 1.0f;		//寿命の終わりの大きさの倍率。発生時の大きさから寿命に比例して近づける
+	bool randomRotation = true;		//Billboardの発生時の向きを乱数で決めるか。丸い光では見た目が変わらない
+	float minAngularSpeed = 0.0f;	//Billboardの回転速度の下限（度/秒）。向きは粒ごとに乱数で決める
+	float maxAngularSpeed = 0.0f;	//Billboardの回転速度の上限（度/秒）</code></pre></figure>
+  <div class="explain">
+    <p><code>struct ParticleEffect</code>の中に、設定の値が並んでいます。各行の<code>= 0.5f</code>などは、何も指定しなかったときの値（<strong>初期値</strong>）です。</p>
+    <p>多くの設定が<code>min</code>（下限）と<code>max</code>（上限）の2つセットになっています。粒が生まれるたびに、その間からサイコロで値を選ぶので、粒ごとに少しずつ違う見た目になります。</p>
+    <ul>
+      <li><code>minLifetime</code>/<code>maxLifetime</code>：寿命（秒）。</li>
+      <li><code>minSpeed</code>/<code>maxSpeed</code>：飛び出す速さ（ワールド単位/秒）。</li>
+      <li><code>spreadAngle</code>：飛び出す向きのばらつき。「出す向き」を中心にした<strong>円すい</strong>の、軸から縁までの角度です。0なら全部まっすぐ、180ならあらゆる方向に飛びます（図6-5）。</li>
+      <li><code>minSize</code>/<code>maxSize</code>：板の大きさ。Billboardでは丸の直径、Streakでは線の太さです。</li>
+      <li><code>endSizeScale</code>：寿命の終わりに何倍の大きさになるか。煙のように広がるものは2.5倍などにします。</li>
+      <li><code>randomRotation</code>：生まれたときの傾きをランダムにするか。<code>minAngularSpeed</code>/<code>maxAngularSpeed</code>：くるくる回る速さ（度/秒）。破片の表現に使います。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">4-3　設定その2：動き方</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h">ParticleEffect.h</span><span class="code-lines">42〜47行目</span></figcaption><pre><code class="language-cpp">	// 動き
+	float gravity = 0.0f;			//下向きの加速度（ワールド単位/秒^2）。1単位がおよそ7cmなので、現実の重力に近いのは150前後
+	float airDrag = 0.0f;			//速度の減衰率（1/秒）
+	bool collideWithFloor = false;	//発生時に渡された床の高さで跳ね返すか
+	float bounceRestitution = 0.35f;	//床へ向かう速さのうち、跳ね返りで残す割合
+	float bounceFriction = 0.6f;	//床に沿った速さのうち、跳ね返りで残す割合</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>gravity</code>：下向きに引っぱる強さ。毎秒、速さがこの値だけ下向きに増えます。マイナスにすると上へ浮かびます（煙に使えます）。</li>
+      <li><code>airDrag</code>：空気の抵抗。大きいほど早く減速します（<a href="toolbox.html">第3章</a>のexp）。</li>
+      <li><code>collideWithFloor</code>：床ではね返るかどうか。</li>
+      <li><code>bounceRestitution</code>（はね返り係数）：床に当たったとき、下向きの速さを何割残して上向きにするか。0.35なら35%の速さで跳ね上がります。ボールを落としたときに、はねる高さが毎回低くなるのと同じです。</li>
+      <li><code>bounceFriction</code>（摩擦）：床に当たったとき、横向きの速さを何割残すか。0.6なら60%に減ります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-4">4-4　設定その3：見た目</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h">ParticleEffect.h</span><span class="code-lines">49〜60行目</span></figcaption><pre><code class="language-cpp">	// 見た目
+	ParticleRenderMode renderMode = ParticleRenderMode::Billboard;
+	ParticleBlendMode blendMode = ParticleBlendMode::Additive;
+	std::string textureKey;			//AssetRegistryのスプライト名。空なら中心ほど明るい柔らかい形を計算で描く
+	int textureColumns = 1;			//画像を横に何列のタイルへ分けるか。粒ごとにランダムなタイルを使い、破片の形などをばらつかせる
+	int textureRows = 1;			//画像を縦に何行のタイルへ分けるか
+	float streakSeconds = 0.04f;	//Streakで速度に掛けて尾の長さにする秒数。速い粒ほど長い線になる
+	DirectX::SimpleMath::Color startColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);	//発生直後の色と不透明度
+	DirectX::SimpleMath::Color endColor = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);	//消える直前の色と不透明度
+	float brightness = 1.0f;		//色に掛ける倍率。描画先はUNORMで1に丸められるため、1を超えると芯が白く飛ぶ
+	float fadeInRatio = 0.0f;		//寿命のうち、不透明度を0から上げていく割合。大きな粒が突然現れて見えないようにする
+	float fadeOutExponent = 1.0f;	//終盤の消え方。不透明度へ「1 - 寿命比^この値」を掛け、大きいほど最後まで明るさを保つ</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>renderMode</code>/<code>blendMode</code>：<a href="#sec-1">4-1</a>で作った選択肢を、ここで1つ選びます。</li>
+      <li><code>textureKey</code>：貼りたい画像の名前。空っぽなら、画像を使わずに計算で柔らかい形を描きます。</li>
+      <li><code>streakSeconds</code>：Streakの尾の長さ。「速さ × この秒数」が尾の長さになるので、速い粒ほど長い線になります。カメラのシャッターを少し開けっぱなしにすると、動くものが線に写る（ブレる）のと同じ考え方です。</li>
+      <li><code>startColor</code>/<code>endColor</code>：生まれたときと消える直前の色。<code>Color(赤, 緑, 青, 不透明度)</code>の4つを0〜1で表します。寿命に合わせて、だんだん色が変わります。</li>
+      <li><code>brightness</code>：色に掛ける明るさの倍率。画面の色は1（いちばん明るい）までしか表せないので、1を超えた分は1で止まります。黄色っぽい色に2.2を掛けると、赤・緑・青のどれも1を超えて<strong>真っ白</strong>になります。高温の火花の芯が白く光って見えるのは、この仕組みのおかげです。</li>
+      <li><code>fadeInRatio</code>：寿命の最初のどれくらいの割合をかけて、0からふわっと現れるか。</li>
+      <li><code>fadeOutExponent</code>：消え方の曲線の<code>p</code>（図1-2）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-5">4-5　レシピの仕事（関数の宣言）</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h">ParticleEffect.h</span><span class="code-lines">62〜94行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief JSONから設定を読み込む
+	 *
+	 * 含まれないキーは現在の値のまま残し、古いファイルへ後から項目を足しても読めるようにする。
+	 * @param json 設定を含むJSONオブジェクト
+	 */
+	void Load(const nlohmann::json&amp; json);
+
+	/** @return 全ての設定を含むJSONオブジェクト */
+	nlohmann::json Save() const;
+
+	/**
+	 * @brief 設定をImGuiで編集する
+	 * @return 値を変更した場合はtrue
+	 */
+	bool DrawInspector();
+
+	/** @brief 下限と上限の逆転や負の値などを、計算が破綻しない範囲へ直す */
+	void Sanitize();
+
+	/**
+	 * @brief 寿命の経過に応じて不透明度に掛ける倍率を求める
+	 * @param lifeRatio 発生時を0、寿命の終わりを1とする経過の割合
+	 * @return 0～1の倍率。寿命の終わりでは0になる
+	 */
+	float CalculateFade(float lifeRatio) const;
+
+	/**
+	 * @brief 粒ごとに選べる画像のタイルの数を返す
+	 * @return 画像を使う場合は列数×行数。画像を使わない場合は、計算で描く形がUV全体を前提にしているため1
+	 */
+	int GetTextureTileCount() const;
+};</code></pre></figure>
+  <div class="explain">
+    <p>ここには関数の「名前と使い方」だけが書いてあります（<strong>宣言</strong>）。中身は<code>.cpp</code>ファイルにあります。</p>
+    <ul>
+      <li><code>Load</code>：JSONファイルの中身から設定を読み込む。</li>
+      <li><code>Save</code>：設定をJSONに書き出す。<code>const</code>が付いているのは「保存するだけで、設定は変えません」という約束です。</li>
+      <li><code>DrawInspector</code>：エディタの画面に、設定を変えるつまみを並べる。</li>
+      <li><code>Sanitize</code>：おかしな値を直す（英語で「消毒する」）。</li>
+      <li><code>CalculateFade</code>：寿命の割合から、明るさに掛ける倍率を計算する。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">4-6　cppファイルの準備</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">1〜21行目</span></figcaption><pre><code class="language-cpp">#include "ParticleEffect.h"
+#include "Physics/MathUtility.h"
+#include &lt;imgui.h&gt;
+#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;cstring&gt;
+#include &lt;iterator&gt;
+#include &lt;utility&gt;
+
+using DirectX::SimpleMath::Color;
+
+namespace
+{
+	const char* const RenderModeNames[] = { "Billboard", "Streak" };
+	const char* const BlendModeNames[] = { "Additive", "Alpha Blend" };
+	// 終盤の消え方の指数がこれより小さいと、発生直後から一気に暗くなり粒がほとんど見えなくなるため下限とする。
+	constexpr float MinFadeOutExponent = 0.1f;
+	// 寿命が0に近い粒は1フレームも描かれずに消えるため、編集中に0へ寄せても見える長さを残す。
+	constexpr float MinLifetime = 0.01f;
+	// 画像を分けるタイルの数の上限。細かく分けすぎると1枚が数ピクセルになり、形として見分けられないため。
+	constexpr int MaxTextureTiles = 16;</code></pre></figure>
+  <div class="explain">
+    <p><code>using DirectX::SimpleMath::Color;</code>は、「<code>Color</code>と書いたら<code>DirectX::SimpleMath::Color</code>のことです」という省略の宣言です。</p>
+    <p><code>namespace {</code>から下は、このファイルの中だけで使う道具箱です。</p>
+    <ul>
+      <li><code>RenderModeNames</code>/<code>BlendModeNames</code>：エディタの選択欄に表示する文字。<code>enum</code>の順番と同じ並びにしてあります。</li>
+      <li><code>MinFadeOutExponent = 0.1f</code>：消え方の<code>p</code>の下限。<code>p</code>が0に近いと、生まれた直後から一気に暗くなり、粒がほとんど見えなくなるからです。</li>
+      <li><code>MinLifetime = 0.01f</code>：寿命の下限。寿命が0に近い粒は、1フレームも描かれないうちに消えてしまうからです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-7">4-7　JSONから1つずつ読む道具</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">23〜63行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief JSONに有限な数値があるときだけ読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い・壊れた値の場合は変更しない
+	 */
+	void ReadFloat(const nlohmann::json&amp; json, const char* key, float&amp; value)
+	{
+		if (json.contains(key) &amp;&amp; json[key].is_number())
+		{
+			value = MathUtility::FiniteOr(json[key].get&lt;float&gt;(), value);
+		}
+	}
+
+	/**
+	 * @brief JSONに真偽値があるときだけ読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い場合は変更しない
+	 */
+	void ReadBool(const nlohmann::json&amp; json, const char* key, bool&amp; value)
+	{
+		if (json.contains(key) &amp;&amp; json[key].is_boolean())
+		{
+			value = json[key].get&lt;bool&gt;();
+		}
+	}
+
+	/**
+	 * @brief JSONに整数があるときだけ読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い場合は変更しない
+	 */
+	void ReadInt(const nlohmann::json&amp; json, const char* key, int&amp; value)
+	{
+		if (json.contains(key) &amp;&amp; json[key].is_number_integer())
+		{
+			value = json[key].get&lt;int&gt;();
+		}
+	}</code></pre></figure>
+  <div class="explain">
+    <p><code>ReadFloat</code>は、JSONの中に<code>key</code>という名前の値があり、しかも数字だったときだけ、<code>value</code>へ読み込みます。<code>value</code>は<code>float&amp;</code>（参照）なので、呼び出した側の変数が直接書き換わります。</p>
+    <p>「あるときだけ読む」ようにしているのは、手で書いたJSONに書き間違いや書き忘れがあっても、ゲームが止まらないようにするためです。無い項目は今の値（初期値）のまま残ります。さらに<code>FiniteOr</code>で、NaN（数ではない数）や無限大のような壊れた数も入らないようにしています。</p>
+    <p><code>ReadBool</code>は、同じことを「はい/いいえ」の値で行います。</p>
+  </div>
+
+  <h3 id="sec-8">4-8　色を読む道具</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">65〜87行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief RGBAの4要素の配列を色として読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い・要素が足りない場合は変更しない
+	 */
+	void ReadColor(const nlohmann::json&amp; json, const char* key, Color&amp; value)
+	{
+		if (!json.contains(key) || !json[key].is_array() || json[key].size() &lt; 4)
+		{
+			return;
+		}
+		const nlohmann::json&amp; array = json[key];
+		float channels[4] = { value.R(), value.G(), value.B(), value.A() };
+		for (std::size_t index = 0; index &lt; 4; ++index)
+		{
+			if (array[index].is_number())
+			{
+				channels[index] = MathUtility::FiniteOr(array[index].get&lt;float&gt;(), channels[index]);
+			}
+		}
+		value = Color(channels[0], channels[1], channels[2], channels[3]);
+	}</code></pre></figure>
+  <div class="explain">
+    <p>色はJSONの中で<code>[1.0, 0.92, 0.65, 1.0]</code>のような4つの数の並び（配列）で保存しています。</p>
+    <ol>
+      <li>キーが無い、配列でない、4つ未満なら、何もせずに帰ります（<code>return</code>）。</li>
+      <li><code>channels</code>に今の色の4つの値を入れておきます。</li>
+      <li><code>for</code>で4回くり返し、数字が入っている所だけを上書きします。</li>
+      <li>最後に4つの値から<code>Color</code>を作り直します。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-9">4-9　選択肢と色の保存の道具</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">89〜109行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief 選択肢の番号として保存したenumを読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い場合は変更しない
+	 * @param optionCount 選択肢の数。範囲外の番号は端の値へ丸める
+	 */
+	template&lt;typename Enum&gt;
+	void ReadEnum(const nlohmann::json&amp; json, const char* key, Enum&amp; value, int optionCount)
+	{
+		if (json.contains(key) &amp;&amp; json[key].is_number_integer())
+		{
+			value = static_cast&lt;Enum&gt;(std::clamp(json[key].get&lt;int&gt;(), 0, optionCount - 1));
+		}
+	}
+
+	/** @return RGBAの4要素の配列 */
+	nlohmann::json SaveColor(const Color&amp; color)
+	{
+		return nlohmann::json{ color.R(), color.G(), color.B(), color.A() };
+	}</code></pre></figure>
+  <div class="explain">
+    <p><code>ReadEnum</code>の上にある<code>template&lt;typename Enum&gt;</code>は「<code>Enum</code>の部分には、あとでどんな選択肢の型でも入れられます」という意味です。1つの関数で、板の向きにも色の重ね方にも使えます。</p>
+    <p>JSONには選択肢を番号（0や1）で保存します。<code>std::clamp(番号, 0, 選択肢の数 − 1)</code>で、99のようなありえない番号が書いてあっても、いちばん端の選択肢に直します。</p>
+    <p><code>SaveColor</code>は逆に、色を4つの数の配列にして返します。</p>
+  </div>
+
+  <h3 id="sec-10">4-10　下限と上限をそろえる道具</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">111〜125行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief 下限と上限を0以上にそろえ、逆転していれば入れ替える
+	 * @param minimum 下限
+	 * @param maximum 上限
+	 * @param lowest 下限・上限に許す最小値
+	 */
+	void SanitizeRange(float&amp; minimum, float&amp; maximum, float lowest)
+	{
+		minimum = (std::max)(MathUtility::FiniteOr(minimum, lowest), lowest);
+		maximum = (std::max)(MathUtility::FiniteOr(maximum, lowest), lowest);
+		if (minimum &gt; maximum)
+		{
+			std::swap(minimum, maximum);
+		}
+	}</code></pre></figure>
+  <div class="explain">
+    <p>まず、下限と上限のどちらも<code>lowest</code>より小さくならないようにします（寿命や速さがマイナスにならないように）。次に、もし下限の方が大きければ<code>std::swap</code>で2つを入れ替えます。「12〜40」と書くつもりで「40〜12」と書いてしまっても、正しく直ります。</p>
+  </div>
+
+  <h3 id="sec-11">4-11　選択肢をエディタに表示する道具</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">127〜146行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief enumをImGuiのComboで編集する
+	 * @param label 表示名
+	 * @param value 編集するenum
+	 * @param names 選択肢の表示名
+	 * @param count 選択肢の数
+	 * @return 変更した場合はtrue
+	 */
+	template&lt;typename Enum&gt;
+	bool ComboEnum(const char* label, Enum&amp; value, const char* const* names, int count)
+	{
+		int index = std::clamp(static_cast&lt;int&gt;(value), 0, count - 1);
+		if (ImGui::Combo(label, &amp;index, names, count))
+		{
+			value = static_cast&lt;Enum&gt;(index);
+			return true;
+		}
+		return false;
+	}
+}</code></pre></figure>
+  <div class="explain">
+    <p><strong>ImGui</strong>（アイエムジーユーアイ）は、ボタンやつまみを簡単に画面に出せる道具です。<code>ImGui::Combo</code>は、クリックすると選択肢が開く欄を出し、選び直されたら<code>true</code>を返します。そのときだけ、選ばれた番号を<code>enum</code>に変換して書き込みます。最後の<code>}</code>で、道具箱（<code>namespace</code>）が閉じます。</p>
+  </div>
+
+  <h3 id="sec-12">4-12　Load：JSONから全部読み込む</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">148〜183行目</span></figcaption><pre><code class="language-cpp">void ParticleEffect::Load(const nlohmann::json&amp; json)
+{
+	ReadFloat(json, "MinLifetime", minLifetime);
+	ReadFloat(json, "MaxLifetime", maxLifetime);
+	ReadFloat(json, "MinSpeed", minSpeed);
+	ReadFloat(json, "MaxSpeed", maxSpeed);
+	ReadFloat(json, "SpreadAngle", spreadAngle);
+	ReadFloat(json, "MinSize", minSize);
+	ReadFloat(json, "MaxSize", maxSize);
+	ReadFloat(json, "EndSizeScale", endSizeScale);
+	ReadBool(json, "RandomRotation", randomRotation);
+	ReadFloat(json, "MinAngularSpeed", minAngularSpeed);
+	ReadFloat(json, "MaxAngularSpeed", maxAngularSpeed);
+
+	ReadFloat(json, "Gravity", gravity);
+	ReadFloat(json, "AirDrag", airDrag);
+	ReadBool(json, "CollideWithFloor", collideWithFloor);
+	ReadFloat(json, "BounceRestitution", bounceRestitution);
+	ReadFloat(json, "BounceFriction", bounceFriction);
+
+	ReadEnum(json, "RenderMode", renderMode, static_cast&lt;int&gt;(std::size(RenderModeNames)));
+	ReadEnum(json, "BlendMode", blendMode, static_cast&lt;int&gt;(std::size(BlendModeNames)));
+	if (json.contains("Texture") &amp;&amp; json["Texture"].is_string())
+	{
+		textureKey = json["Texture"].get&lt;std::string&gt;();
+	}
+	ReadInt(json, "TextureColumns", textureColumns);
+	ReadInt(json, "TextureRows", textureRows);
+	ReadFloat(json, "StreakSeconds", streakSeconds);
+	ReadColor(json, "StartColor", startColor);
+	ReadColor(json, "EndColor", endColor);
+	ReadFloat(json, "Brightness", brightness);
+	ReadFloat(json, "FadeInRatio", fadeInRatio);
+	ReadFloat(json, "FadeOutExponent", fadeOutExponent);
+	Sanitize();
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>ParticleEffect::Load</code>の<code>::</code>は「ParticleEffectの持ち物の」という意味です。<a href="#sec-7">4-7</a>〜<a href="#sec-9">4-9</a>で作った道具を使って、設定を1つずつ読み込んでいます。JSONのキー名（<code>"MinLifetime"</code>など）は、設定の名前の先頭を大文字にしたものです。</p>
+    <p><code>std::size(RenderModeNames)</code>は、選択肢の配列の個数（2）です。画像の名前だけは文字列なので、その場で<code>is_string()</code>を確かめて読んでいます。</p>
+    <p>最後に<code>Sanitize()</code>を呼び、ファイルにおかしな値が書いてあっても、計算が壊れない範囲に直してから使います。</p>
+  </div>
+
+  <h3 id="sec-13">4-13　Save：全部をJSONに書き出す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">185〜218行目</span></figcaption><pre><code class="language-cpp">nlohmann::json ParticleEffect::Save() const
+{
+	nlohmann::json json;
+	json["MinLifetime"] = minLifetime;
+	json["MaxLifetime"] = maxLifetime;
+	json["MinSpeed"] = minSpeed;
+	json["MaxSpeed"] = maxSpeed;
+	json["SpreadAngle"] = spreadAngle;
+	json["MinSize"] = minSize;
+	json["MaxSize"] = maxSize;
+	json["EndSizeScale"] = endSizeScale;
+	json["RandomRotation"] = randomRotation;
+	json["MinAngularSpeed"] = minAngularSpeed;
+	json["MaxAngularSpeed"] = maxAngularSpeed;
+
+	json["Gravity"] = gravity;
+	json["AirDrag"] = airDrag;
+	json["CollideWithFloor"] = collideWithFloor;
+	json["BounceRestitution"] = bounceRestitution;
+	json["BounceFriction"] = bounceFriction;
+
+	json["RenderMode"] = static_cast&lt;int&gt;(renderMode);
+	json["BlendMode"] = static_cast&lt;int&gt;(blendMode);
+	json["Texture"] = textureKey;
+	json["TextureColumns"] = textureColumns;
+	json["TextureRows"] = textureRows;
+	json["StreakSeconds"] = streakSeconds;
+	json["StartColor"] = SaveColor(startColor);
+	json["EndColor"] = SaveColor(endColor);
+	json["Brightness"] = brightness;
+	json["FadeInRatio"] = fadeInRatio;
+	json["FadeOutExponent"] = fadeOutExponent;
+	return json;
+}</code></pre></figure>
+  <div class="explain">
+    <p>Loadのちょうど逆です。<code>json["キー"] = 値;</code>と書くと、その名前で値が入ります。選択肢は<code>static_cast&lt;int&gt;</code>で番号に変えて保存します。<code>static_cast</code>は「この型として扱ってください」という型の変換です。</p>
+  </div>
+
+  <h3 id="sec-14">4-14　DrawInspector：設定を変えるつまみを並べる</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">220〜274行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffect::DrawInspector()
+{
+	bool changed = false;
+
+	ImGui::SeparatorText("Spawn");
+	changed |= ImGui::DragFloatRange2("Lifetime", &amp;minLifetime, &amp;maxLifetime, 0.01f, MinLifetime, 10.0f, "%.2f s");
+	changed |= ImGui::DragFloatRange2("Speed", &amp;minSpeed, &amp;maxSpeed, 0.5f, 0.0f, 500.0f, "%.1f");
+	changed |= ImGui::DragFloat("Spread Angle", &amp;spreadAngle, 0.5f, 0.0f, 180.0f, "%.1f deg");
+	changed |= ImGui::DragFloatRange2("Size", &amp;minSize, &amp;maxSize, 0.005f, 0.0f, 50.0f, "%.3f");
+	changed |= ImGui::DragFloat("End Size Scale", &amp;endSizeScale, 0.01f, 0.0f, 20.0f, "%.2f");
+	changed |= ImGui::Checkbox("Random Rotation", &amp;randomRotation);
+	changed |= ImGui::DragFloatRange2("Angular Speed", &amp;minAngularSpeed, &amp;maxAngularSpeed, 1.0f, 0.0f, 3600.0f, "%.0f deg/s");
+
+	ImGui::SeparatorText("Motion");
+	changed |= ImGui::DragFloat("Gravity", &amp;gravity, 1.0f, -1000.0f, 1000.0f, "%.1f");
+	changed |= ImGui::DragFloat("Air Drag", &amp;airDrag, 0.05f, 0.0f, 50.0f, "%.2f");
+	changed |= ImGui::Checkbox("Collide With Floor", &amp;collideWithFloor);
+	// 床と跳ね返らない間は使われない値なので、編集しても見た目が変わらないことを無効表示で示す。
+	ImGui::BeginDisabled(!collideWithFloor);
+	changed |= ImGui::SliderFloat("Bounce Restitution", &amp;bounceRestitution, 0.0f, 1.0f);
+	changed |= ImGui::SliderFloat("Bounce Friction", &amp;bounceFriction, 0.0f, 1.0f);
+	ImGui::EndDisabled();
+
+	ImGui::SeparatorText("Appearance");
+	changed |= ComboEnum("Render Mode", renderMode, RenderModeNames, static_cast&lt;int&gt;(std::size(RenderModeNames)));
+	ImGui::BeginDisabled(renderMode != ParticleRenderMode::Streak);
+	changed |= ImGui::DragFloat("Streak Seconds", &amp;streakSeconds, 0.001f, 0.0f, 0.5f, "%.3f s");
+	ImGui::EndDisabled();
+	changed |= ComboEnum("Blend Mode", blendMode, BlendModeNames, static_cast&lt;int&gt;(std::size(BlendModeNames)));
+	char textureBuffer[256]{};
+	strncpy_s(textureBuffer, textureKey.c_str(), _TRUNCATE);
+	if (ImGui::InputText("Texture", textureBuffer, sizeof(textureBuffer)))
+	{
+		textureKey = textureBuffer;
+		changed = true;
+	}
+	// タイルは画像を貼るときだけ使われるため、画像が無い間は編集しても見た目が変わらないことを無効表示で示す。
+	ImGui::BeginDisabled(textureKey.empty());
+	changed |= ImGui::DragInt("Texture Columns", &amp;textureColumns, 0.05f, 1, MaxTextureTiles);
+	changed |= ImGui::DragInt("Texture Rows", &amp;textureRows, 0.05f, 1, MaxTextureTiles);
+	ImGui::EndDisabled();
+	// 加算では1を超える色で芯を白く飛ばすため、色の上限を設けずに編集できるようにする。
+	constexpr ImGuiColorEditFlags ColorFlags = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_AlphaBar;
+	changed |= ImGui::ColorEdit4("Start Color", &amp;startColor.x, ColorFlags);
+	changed |= ImGui::ColorEdit4("End Color", &amp;endColor.x, ColorFlags);
+	changed |= ImGui::DragFloat("Brightness", &amp;brightness, 0.05f, 0.0f, 20.0f, "%.2f");
+	changed |= ImGui::SliderFloat("Fade In Ratio", &amp;fadeInRatio, 0.0f, 1.0f);
+	changed |= ImGui::DragFloat("Fade Out Exponent", &amp;fadeOutExponent, 0.05f, MinFadeOutExponent, 20.0f, "%.2f");
+
+	if (changed)
+	{
+		Sanitize();
+	}
+	return changed;
+}</code></pre></figure>
+  <div class="explain">
+    <p>エディタの画面（Inspector）に、設定を変える部品を上から順に並べます。</p>
+    <ul>
+      <li><code>ImGui::SeparatorText("Spawn")</code>：見出し付きの区切り線。Spawn（発生）・Motion（動き）・Appearance（見た目）の3グループに分けています。</li>
+      <li><code>DragFloatRange2</code>：下限と上限の2つのつまみ。マウスで左右にドラッグして値を変えます。2つ目のつまみが1つ目より小さくならないよう、ImGuiが自動で守ってくれます。</li>
+      <li><code>DragFloat</code>/<code>SliderFloat</code>/<code>Checkbox</code>/<code>ColorEdit4</code>：数のつまみ・スライダー・チェックボックス・色の選択。</li>
+      <li><code>BeginDisabled(条件)</code>〜<code>EndDisabled()</code>：条件が正しい間、その部品を灰色にして触れなくします。「床ではね返らない」設定のときに、はね返り係数を変えても意味がないことを見た目で伝えます。</li>
+      <li>画像の名前は文字の入力欄です。ImGuiは決まった大きさの文字の箱（<code>char textureBuffer[256]</code>）を使うので、<code>strncpy_s</code>で名前を箱にコピーしてから表示し、変わったら箱の中身を名前に戻します。</li>
+    </ul>
+    <p><code>changed |= …</code>は「<code>changed = changed | …</code>」の省略で、「どれか1つでも<code>true</code>（変更あり）を返したら、<code>changed</code>は<code>true</code>のまま」という意味です。最後に、何か変わっていたら<code>Sanitize()</code>でおかしな値を直します。</p>
+    <p>色の部品に<code>ImGuiColorEditFlags_Float</code>を付けているのは、1を超える明るい色も入力できるようにするためです。</p>
+  </div>
+
+  <h3 id="sec-15">4-15　Sanitize：おかしな値を直す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">276〜294行目</span></figcaption><pre><code class="language-cpp">void ParticleEffect::Sanitize()
+{
+	SanitizeRange(minLifetime, maxLifetime, MinLifetime);
+	SanitizeRange(minSpeed, maxSpeed, 0.0f);
+	SanitizeRange(minSize, maxSize, 0.0f);
+	SanitizeRange(minAngularSpeed, maxAngularSpeed, 0.0f);
+	spreadAngle = std::clamp(MathUtility::FiniteOr(spreadAngle, 0.0f), 0.0f, 180.0f);
+	endSizeScale = (std::max)(MathUtility::FiniteOr(endSizeScale, 1.0f), 0.0f);
+	gravity = MathUtility::FiniteOr(gravity, 0.0f);
+	airDrag = (std::max)(MathUtility::FiniteOr(airDrag, 0.0f), 0.0f);
+	bounceRestitution = std::clamp(MathUtility::FiniteOr(bounceRestitution, 0.0f), 0.0f, 1.0f);
+	bounceFriction = std::clamp(MathUtility::FiniteOr(bounceFriction, 0.0f), 0.0f, 1.0f);
+	textureColumns = std::clamp(textureColumns, 1, MaxTextureTiles);
+	textureRows = std::clamp(textureRows, 1, MaxTextureTiles);
+	streakSeconds = (std::max)(MathUtility::FiniteOr(streakSeconds, 0.0f), 0.0f);
+	brightness = (std::max)(MathUtility::FiniteOr(brightness, 1.0f), 0.0f);
+	fadeInRatio = std::clamp(MathUtility::FiniteOr(fadeInRatio, 0.0f), 0.0f, 1.0f);
+	fadeOutExponent = (std::max)(MathUtility::FiniteOr(fadeOutExponent, 1.0f), MinFadeOutExponent);
+}</code></pre></figure>
+  <div class="explain">
+    <p>設定ごとに「正しい範囲」に収めます。</p>
+    <ul>
+      <li>寿命・速さ・大きさ・回転速度：<a href="#sec-10">4-10</a>の道具で、下限と上限をそろえます。寿命の最小は0.01秒です。</li>
+      <li>広がる角度：0〜180度。180度より大きい円すいはありません。</li>
+      <li>はね返り係数と摩擦：0〜1。1を超えると、はねるたびに速くなってしまうからです。</li>
+      <li>重力だけは下限がありません。マイナスにすると上に浮かぶ（煙など）ので、わざと許しています。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-16">4-16　CalculateFade：明るさの倍率を計算する</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp">ParticleEffect.cpp</span><span class="code-lines">296〜308行目</span></figcaption><pre><code class="language-cpp">float ParticleEffect::CalculateFade(float lifeRatio) const
+{
+	const float ratio = std::clamp(MathUtility::FiniteOr(lifeRatio, 1.0f), 0.0f, 1.0f);
+	float fadeIn = 1.0f;
+	// 割合が0の場合は割り算できないため、発生直後から不透明にする。
+	if (fadeInRatio &gt; MathUtility::ZeroEpsilon)
+	{
+		fadeIn = (std::min)(ratio / fadeInRatio, 1.0f);
+	}
+	// 寿命の終わりで必ず0になる曲線にし、指数で途中の明るさの保ち方だけを変える。
+	const float fadeOut = 1.0f - std::pow(ratio, (std::max)(fadeOutExponent, MinFadeOutExponent));
+	return fadeIn * (std::max)(fadeOut, 0.0f);
+}</code></pre></figure>
+  <div class="explain">
+    <p>寿命の割合<code>ratio</code>（生まれた時0、消える時1）から、明るさに掛ける数を作ります。2つの部分の掛け算です。</p>
+    <ul>
+      <li><strong>現れ方</strong>（<code>fadeIn</code>）：<code>ratio ÷ fadeInRatio</code>。たとえば<code>fadeInRatio</code>が0.2なら、寿命の最初の20%をかけて0から1まで上がり、その後は1のままです（<code>std::min</code>で1を超えないようにします）。<code>fadeInRatio</code>が0のときは割り算ができないので、最初から1にします。</li>
+      <li><strong>消え方</strong>（<code>fadeOut</code>）：<code>1 − ratio<sup>p</sup></code>。<code>std::pow(a, b)</code>は「aのb乗」です。ratioが1（寿命の終わり）なら、何乗しても1なので、必ず0になります。</li>
+    </ul>
+    <p>計算の例：<code>fadeInRatio = 0.2</code>、<code>p = 2</code>で、ratioが0.1のとき → 現れ方は0.1÷0.2＝0.5、消え方は1−0.1²＝0.99。掛けて<strong>0.495</strong>です（<a href="tests.html">第12章</a>のテストで、この値を確かめています）。</p>
+  </div>
+
+  <h3 id="sec-17">4-17　レシピのファイル（JSON）</h3>
+  <p>レシピは<code>assets/Data/Particle/</code>にJSONファイルとして保存しています。JSONは「名前: 値」を並べた、人間にもコンピューターにも読みやすい書き方です。今あるレシピは3つです。</p>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/assets/Data/Particle/CleaverSpark.json">CleaverSpark.json</span><span class="code-lines">全37行</span></figcaption><pre><code class="language-json">{
+    "AirDrag": 1.5,
+    "BlendMode": 0,
+    "BounceFriction": 0.6,
+    "BounceRestitution": 0.35,
+    "Brightness": 2.2,
+    "CollideWithFloor": true,
+    "EndColor": [
+        1.0,
+        0.35,
+        0.06,
+        1.0
+    ],
+    "EndSizeScale": 1.0,
+    "FadeInRatio": 0.0,
+    "FadeOutExponent": 2.0,
+    "Gravity": 150.0,
+    "MaxAngularSpeed": 0.0,
+    "MaxLifetime": 0.55,
+    "MaxSize": 0.22,
+    "MaxSpeed": 40.0,
+    "MinAngularSpeed": 0.0,
+    "MinLifetime": 0.22,
+    "MinSize": 0.14,
+    "MinSpeed": 12.0,
+    "RandomRotation": false,
+    "RenderMode": 1,
+    "SpreadAngle": 35.0,
+    "StartColor": [
+        1.0,
+        0.92,
+        0.65,
+        1.0
+    ],
+    "StreakSeconds": 0.04,
+    "Texture": ""
+}</code></pre></figure>
+  <div class="explain">
+    <p><strong>CleaverSpark（鉈の火花）</strong>：<code>RenderMode: 1</code>（Streak＝線）、<code>BlendMode: 0</code>（加算）です。寿命0.22〜0.55秒、速さ12〜40、重力150、床ではね返ります。色は白っぽい黄色<code>[1, 0.92, 0.65]</code>から、冷えたオレンジ<code>[1, 0.35, 0.06]</code>へ変わります。明るさ2.2で、芯が白く飛びます。<code>FadeOutExponent: 2</code>なので、最後まで明るさを保ってから消えます。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/assets/Data/Particle/CleaverSparkGlow.json">CleaverSparkGlow.json</span><span class="code-lines">全37行</span></figcaption><pre><code class="language-json">{
+    "AirDrag": 0.0,
+    "BlendMode": 0,
+    "BounceFriction": 0.6,
+    "BounceRestitution": 0.35,
+    "Brightness": 1.5,
+    "CollideWithFloor": false,
+    "EndColor": [
+        1.0,
+        0.55,
+        0.2,
+        1.0
+    ],
+    "EndSizeScale": 1.0,
+    "FadeInRatio": 0.0,
+    "FadeOutExponent": 1.0,
+    "Gravity": 0.0,
+    "MaxAngularSpeed": 0.0,
+    "MaxLifetime": 0.09,
+    "MaxSize": 1.3,
+    "MaxSpeed": 0.0,
+    "MinAngularSpeed": 0.0,
+    "MinLifetime": 0.04,
+    "MinSize": 0.7,
+    "MinSpeed": 0.0,
+    "RandomRotation": false,
+    "RenderMode": 0,
+    "SpreadAngle": 0.0,
+    "StartColor": [
+        1.0,
+        0.92,
+        0.65,
+        1.0
+    ],
+    "StreakSeconds": 0.04,
+    "Texture": ""
+}</code></pre></figure>
+  <div class="explain">
+    <p><strong>CleaverSparkGlow（刃と床がこすれる所の光）</strong>：<code>RenderMode: 0</code>（Billboard＝丸）、速さ0（その場から動かない）、寿命0.04〜0.09秒という、とても短い命の光です。大きさが0.7〜1.3と毎回ばらばらなので、次々に生まれ変わる光が重なって、ゆらゆら揺らめいて見えます。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/assets/Data/Particle/DustPuff.json">DustPuff.json</span><span class="code-lines">全37行</span></figcaption><pre><code class="language-json">{
+    "AirDrag": 1.5,
+    "BlendMode": 1,
+    "BounceFriction": 0.6,
+    "BounceRestitution": 0.35,
+    "Brightness": 1.0,
+    "CollideWithFloor": false,
+    "EndColor": [
+        0.5,
+        0.48,
+        0.45,
+        0.0
+    ],
+    "EndSizeScale": 2.5,
+    "FadeInRatio": 0.2,
+    "FadeOutExponent": 1.0,
+    "Gravity": -2.0,
+    "MaxAngularSpeed": 40.0,
+    "MaxLifetime": 2.0,
+    "MaxSize": 1.6,
+    "MaxSpeed": 3.0,
+    "MinAngularSpeed": 10.0,
+    "MinLifetime": 1.2,
+    "MinSize": 1.0,
+    "MinSpeed": 1.0,
+    "RandomRotation": true,
+    "RenderMode": 0,
+    "SpreadAngle": 60.0,
+    "StartColor": [
+        0.55,
+        0.5,
+        0.45,
+        0.5
+    ],
+    "StreakSeconds": 0.04,
+    "Texture": ""
+}</code></pre></figure>
+  <div class="explain">
+    <p><strong>DustPuff（砂ぼこりの見本）</strong>：<code>BlendMode: 1</code>（半透明）の例です。重力が<code>-2</code>なので、ゆっくり上に浮かびます。<code>EndSizeScale: 2.5</code>で、消えるまでに2.5倍に広がります。<code>FadeInRatio: 0.2</code>でふわっと現れ、<code>EndColor</code>の不透明度を0にして、だんだん透明になります。<code>MinAngularSpeed</code>〜<code>MaxAngularSpeed</code>でゆっくり回ります。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>設定</th><th>火花</th><th>接点の光</th><th>砂ぼこり</th></tr></thead>
+      <tbody>
+        <tr><td>形</td><td>線（Streak）</td><td>丸（Billboard）</td><td>丸（Billboard）</td></tr>
+        <tr><td>重ね方</td><td>加算</td><td>加算</td><td>半透明</td></tr>
+        <tr><td>寿命</td><td class="num">0.22〜0.55秒</td><td class="num">0.04〜0.09秒</td><td class="num">1.2〜2.0秒</td></tr>
+        <tr><td>速さ</td><td class="num">12〜40</td><td class="num">0</td><td class="num">1〜3</td></tr>
+        <tr><td>重力</td><td class="num">150</td><td class="num">0</td><td class="num">−2（浮く）</td></tr>
+        <tr><td>床ではね返る</td><td>はい</td><td>いいえ</td><td>いいえ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box try">
+    <span class="box-label">やってみよう</span>
+    <p>DustPuff.json の<code>Gravity</code>を<code>-2</code>から<code>30</code>にすると、砂ぼこりはどう動くでしょう？ <code>EndSizeScale</code>を<code>0.2</code>にしたら？ 予想してから、<a href="particle-scene.html">第11章</a>の練習場で確かめてみましょう。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="toolbox.html"><span class="pager-dir">← 前の章</span><span>第3章　読むための道具箱（C++とベクトル）</span></a><a class="next" href="library.html"><span class="pager-dir">次の章 →</span><span>第5章　図書室 ParticleEffectLibrary</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

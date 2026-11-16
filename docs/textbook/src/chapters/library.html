@@ -1,0 +1,112 @@
+<p>レシピを名前で探して貸し出し、ファイルへの保存や読み直しも受け持つのが<code>ParticleEffectLibrary</code>です。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>学校の図書室です。「CleaverSparkの本をください」と言うと、図書室に1冊しかない本を見せてくれます。同じ本を何人もが同時に読むので、だれかが本に書き込むと（Inspectorで値を変えると）、ほかの人が読んでいるページにもすぐ反映されます。練習場で火花の色を変えると、同じレシピを使っている敵の火花の色もその場で変わるのはこのためです。</p>
+  </div>
+
+  <h3 id="sec-1">{{ch:library}}-1　図書室の入口</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h" start="#pragma once" until="\tstatic ParticleEffectLibrary& GetInstance();"-->
+  <div class="explain">
+    <p><code>GetInstance()</code>は、ゲーム全体で1つだけの図書室を返します。このように「1つだけ作って、みんなで使う」設計を<strong>シングルトン</strong>と呼びます。</p>
+    <p>コメントにある「排他（はいた）して行う」は大事です。このゲームは、ロード画面の裏で次のシーンを別の作業員（ワーカースレッド）が組み立てます。2人が同時に図書室の名簿を書き換えると名簿が壊れるので、順番待ちをさせます（{{sec:library:4}}）。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:library}}-2　借りる・保存する・コピーする・読み直す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h" start="std::shared_ptr<ParticleEffect> Get(" until="\tstd::vector<std::string> GetEffectNames()"-->
+  <div class="explain">
+    <ul>
+      <li><code>Get(名前)</code>：レシピを借ります。初めての名前なら、ファイルから読み込みます。ファイルが無い名前でも、初期値のレシピを作って渡します。調整してから保存すれば、新しいファイルになります。返す型は<code>std::shared_ptr&lt;ParticleEffect&gt;</code>（共有の持ち物）です。</li>
+      <li><code>Save(名前)</code>：今のレシピをファイルに書き込みます。</li>
+      <li><code>SaveAs(元の名前, 新しい名前)</code>：別の名前で保存します。今あるレシピを元に、新しいレシピを作るときに使います。</li>
+      <li><code>Reload(名前)</code>：ファイルから読み直し、保存していない変更を捨てます。</li>
+      <li><code>GetEffectNames()</code>：保存されているレシピの名前の一覧を返します。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">{{ch:library}}-3　保存場所と名前のルール</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h" start="void SetDirectory(" until="\tstatic bool IsValidName("-->
+  <div class="explain">
+    <p><code>SetDirectory</code>は保存するフォルダを変えます。テストで、本物のレシピを汚さないよう一時フォルダに保存を試すために使います。<code>IsValidName</code>は、名前に使える文字（半角の英字・数字・<code>_</code>・<code>-</code>）だけでできているかを調べます。<code>static</code>が付いているので、図書室を取り出さなくても呼べます。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:library}}-4　図書室の中（private）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h" start="private:" until="};"-->
+  <div class="explain">
+    <p><code>ParticleEffectLibrary() = default;</code>が<code>private:</code>の下にあるので、外から新しい図書室を作ることはできません。<code>GetInstance()</code>経由でしか手に入らないので、図書室は必ず1つになります。</p>
+    <p>名前の最後に<code>Locked</code>が付いた3つの関数は、「順番待ちの札を持っている人だけが呼んでよい」という約束の印です。</p>
+    <ul>
+      <li><code>std::mutex mMutex</code>：順番待ちの札（ミューテックス）。札を持っている人だけが名簿をさわれます。<code>mutable</code>は「<code>const</code>な関数の中でも札の受け渡しはしてよい」という印です。</li>
+      <li><code>mDirectory</code>：保存フォルダ。最初は<code>assets/Data/Particle</code>です。</li>
+      <li><code>mEffects</code>：名簿。名前からレシピを探せる<code>std::map</code>です。</li>
+    </ul>
+    <p>メンバ変数の名前が<code>m</code>で始まるのは、このプロジェクトの決まり（<code>m</code>＋大文字で始める）です。</p>
+  </div>
+
+  <h3 id="sec-5">{{ch:library}}-5　GetInstance：1つだけ作る</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start='#include "ParticleEffectLibrary.h"' before="std::shared_ptr<ParticleEffect> ParticleEffectLibrary::Get("-->
+  <div class="explain">
+    <p>関数の中の<code>static</code>な変数は、最初に通ったときに1回だけ作られ、ゲームが終わるまで残ります。何回<code>GetInstance()</code>を呼んでも、同じ<code>instance</code>が返ってきます。</p>
+  </div>
+
+  <h3 id="sec-6">{{ch:library}}-6　Get：レシピを借りる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="std::shared_ptr<ParticleEffect> ParticleEffectLibrary::Get(" end="block"-->
+  <div class="explain">
+    <ol>
+      <li>名前に使えない文字があれば、<code>nullptr</code>（何もない）を返します。</li>
+      <li><code>std::lock_guard</code>で順番待ちの札を取ります。この関数を出るときに、自動で札を返してくれます。</li>
+      <li><code>mEffects.find(name)</code>で名簿を探します。見つかれば（<code>found != mEffects.end()</code>）、その本を返します。</li>
+      <li>見つからなければ<code>std::make_shared</code>で新しいレシピを作り、ファイルから読み込みます。読み込みに失敗しても、ファイル自体が無いなら何も言いません（新しい名前のときは普通のことなので）。ファイルはあるのに読めないときだけ、<code>std::cerr</code>で警告を出します。</li>
+      <li><code>mEffects.emplace</code>で名簿に登録してから返します。次からは同じ1冊が返ります。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-7">{{ch:library}}-7　Save：保存する</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="bool ParticleEffectLibrary::Save(" end="block"-->
+  <div class="explain">
+    <p>名簿にある（一度借りた）レシピだけを保存できます。<code>found-&gt;second</code>は、名簿の「名前と本」の組のうちの「本」の方です。<code>*</code>を付けると、共有の持ち物の中身そのものになります。</p>
+  </div>
+
+  <h3 id="sec-8">{{ch:library}}-8　SaveAs：別の名前で保存する</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="bool ParticleEffectLibrary::SaveAs(" end="block"-->
+  <div class="explain">
+    <p>元のレシピを<strong>コピー</strong>してから、新しい名前で保存します。コピーせずに同じ本を2つの名前で登録すると、片方を書き換えたときにもう片方も変わってしまうからです。</p>
+    <p>新しい名前がすでに名簿にあった場合（だれかがその名前を借りている場合）は、新しい本に取り替えるのではなく、<strong>今ある本の中身を書き換えます</strong>（<code>*existing-&gt;second = *copied;</code>）。こうすると、その本を読んでいた人も、すぐ新しい内容を見られます。</p>
+  </div>
+
+  <h3 id="sec-9">{{ch:library}}-9　Reload：読み直す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="bool ParticleEffectLibrary::Reload(" end="block"-->
+  <div class="explain">
+    <p>まず別の入れ物<code>loaded</code>に読み込んで、成功したときだけ本の中身と入れ替えます。いきなり本に読み込むと、途中で失敗したときに、編集中の値が半分だけ書き換わった変な状態になってしまうからです。</p>
+  </div>
+
+  <h3 id="sec-10">{{ch:library}}-10　GetEffectNames：一覧を作る</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="std::vector<std::string> ParticleEffectLibrary::GetEffectNames()" end="block"-->
+  <div class="explain">
+    <p><code>std::filesystem::directory_iterator</code>で、フォルダの中のファイルを1つずつ見ていきます。普通のファイルで、拡張子が<code>.json</code>のものだけを選び、<code>stem()</code>（拡張子を除いた名前）を一覧に入れます。最後に<code>std::sort</code>でABC順に並べます。<code>errorCode</code>を渡しているので、フォルダが無くてもゲームは止まらず、空の一覧になります。</p>
+  </div>
+
+  <h3 id="sec-11">{{ch:library}}-11　フォルダの変更と取得</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="void ParticleEffectLibrary::SetDirectory(" before="bool ParticleEffectLibrary::IsValidName("-->
+  <div class="explain">
+    <p>フォルダを変えたら、名簿（<code>mEffects</code>）を空にします。前のフォルダから読んだレシピを持ったままだと、新しいフォルダのファイルが読まれないからです。</p>
+  </div>
+
+  <h3 id="sec-12">{{ch:library}}-12　IsValidName：名前のチェック</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="bool ParticleEffectLibrary::IsValidName(" end="block"-->
+  <div class="explain">
+    <p><code>std::all_of</code>は「全部の文字が条件を満たすか」を調べます。条件は小さな関数（ラムダ式）で書いてあり、英数字（<code>isalnum</code>）か<code>_</code>か<code>-</code>なら合格です。</p>
+    <p>なぜ厳しくするのでしょう？ もし名前に<code>../</code>を入れられると、保存フォルダの外にファイルを書けてしまいます。また日本語の名前は、パソコンによって文字化けすることがあります。それを防ぐためです。</p>
+  </div>
+
+  <h3 id="sec-13">{{ch:library}}-13　ファイルの場所と読み込み</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="std::filesystem::path ParticleEffectLibrary::GetPathLocked(" before="bool ParticleEffectLibrary::SaveFileLocked("-->
+  <div class="explain">
+    <p><code>mDirectory / (name + ".json")</code>の<code>/</code>は割り算ではなく、「フォルダとファイル名をつなぐ」という意味です。</p>
+    <p><code>nlohmann::json::parse(file, nullptr, false)</code>の最後の<code>false</code>は、「書き方がまちがっていても例外（プログラムを止めるエラー）を出さないで」という指定です。まちがっていると<code>is_discarded()</code>が<code>true</code>になるので、そのときは読み込み失敗として帰ります。</p>
+  </div>
+
+  <h3 id="sec-14">{{ch:library}}-14　ファイルへの書き込み</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp" start="bool ParticleEffectLibrary::SaveFileLocked(" end="block"-->
+  <div class="explain">
+    <p>フォルダが無ければ<code>create_directories</code>で作ってから、<code>std::ofstream</code>でファイルを開いて書き込みます。<code>dump(4)</code>は、JSONを4文字ずつ字下げした読みやすい形にする指定です。最後の<code>static_cast&lt;bool&gt;(file)</code>で、書き込みがうまくいったかを返します。</p>
+  </div>

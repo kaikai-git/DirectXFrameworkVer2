@@ -149,6 +149,20 @@ public:
 	bool TryGetNodeWorldPose(const std::string& nodeName, DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward);
 
 	/**
+	 * @brief 直前のスキニングで求めた姿勢から、ノード空間をワールド空間へ移す行列を取得する
+	 *
+	 * SkeletalMesh::CollectNodeVertexPositionsで集めたノード空間の位置へ掛けると、描画中の頂点と同じワールド座標になる。
+	 * 姿勢の更新時期とTransformの扱いはTryGetNodeWorldPoseと同じで、遅れるのはアニメーションの1フレーム分だけになる。
+	 * @param nodeName ノード名
+	 * @param nodeToWorld ノード空間からワールド空間への変換行列の格納先
+	 * @return まだ一度もスキニングしていない、またはノードが見つからない場合はfalse
+	 */
+	bool TryGetNodeWorldMatrix(const std::string& nodeName, DirectX::SimpleMath::Matrix& nodeToWorld);
+
+	/** @return 描画中のスケルタルモデル。モデルが未設定または読み込みに失敗した場合はnullptr */
+	const SkeletalMesh* GetMesh() const { return mMesh.get(); }
+
+	/**
 	 * @brief Transformを動かさずにモデルだけをずらす配置行列を設定する
 	 *
 	 * 視点に合わせて体の位置・縮尺・ひねりを変えるなど、当たり判定やカメラの基準になるTransformとは別に

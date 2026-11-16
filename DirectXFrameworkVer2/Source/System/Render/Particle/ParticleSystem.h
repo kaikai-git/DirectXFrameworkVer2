@@ -38,6 +38,7 @@ public:
 		float rotation = 0.0f;		//Billboardの板の回転角（ラジアン）
 		float angularSpeed = 0.0f;	//Billboardの板の回転速度（ラジアン/秒）
 		float floorHeight = NoFloor;	//跳ね返る床の高さ。毎フレーム床を探さずに済むよう、発生時の床の高さを持ち続ける
+		int variant = 0;			//画像をタイルに分けた設定で、この粒が使うタイルの番号（左上から右へ数える）
 	};
 
 	/**
@@ -116,7 +117,8 @@ public:
 	 * @param cameraPosition カメラのワールド座標
 	 * @param cameraRight カメラの右方向
 	 * @param cameraUp カメラの上方向
-	 * @param outVertices 頂点の追加先。Billboardは中心を(0.5, 0.5)とするUV、Streakは幅方向をX・先端0から尾1をYとするUV
+	 * @param outVertices 頂点の追加先。Billboardは中心を(0.5, 0.5)とするUV、Streakは幅方向をX・先端0から尾1をYとするUV。
+	 *                    画像をタイルに分けた設定では、そのUVを粒のvariantのタイルの範囲へ縮めて移す
 	 */
 	static void AppendParticleVertices(
 		const Particle& particle,

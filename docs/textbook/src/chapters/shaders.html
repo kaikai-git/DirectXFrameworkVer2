@@ -1,0 +1,42 @@
+<p><strong>ピクセルシェーダー</strong>は、板の上の1つ1つの点（ピクセル）を何色にするかを決める、GPUで動く小さなプログラムです。HLSLという、C++によく似た言葉で書きます。画面の何十万個ものピクセルに対して、同時に（並んで）実行されます。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>塗り絵の係が、画面のピクセルの数だけいると考えてください。全員が同じ指示書（シェーダー）を持っていて、「自分の場所が板の真ん中なら明るく、端なら暗く」と、自分の担当の1点だけを塗ります。</p>
+  </div>
+
+  <h3 id="sec-1">{{ch:shaders}}-1　シェーダーに届く情報</h3>
+  <!--CODE path="DirectXFrameworkVer2/Shader/CommonImage.hlsli" start="struct PSInput" end="block"-->
+  <div class="explain">
+    <p>これは以前からある共通のファイルの一部です。シェーダーには、頂点に入れた値が、板の上の場所に合わせてなめらかに混ぜられて届きます。</p>
+    <ul>
+      <li><code>col</code>：頂点の色。{{ref:system}}で作った「乗算済み」の色が入っています。</li>
+      <li><code>tex</code>：UV。板の中のどこを塗っているか（0〜1）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-2">{{ch:shaders}}-2　光の線（Streak用）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Shader/ParticleStreakPixelShader.hlsl"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>幅の方向</dt><dd><code>tex.x * 2 − 1</code>で、UVの0〜1を−1〜1に直します。<code>abs</code>（絶対値）を取って1から引くと、真ん中で1、両端で0になります。これを2乗すると、真ん中だけが明るい細い光の芯になり、四角い板の輪郭が見えなくなります。</dd></div>
+      <div><dt>長さの方向</dt><dd><code>1 − tex.y</code>。先頭（V＝0）で1、尾（V＝1）で0。尾に行くほど暗く、冷めていく軌跡に見えます。</dd></div>
+      <div><dt>結果</dt><dd>頂点の色に「幅 × 長さ」を掛けて返します。色もαも乗算済みなので、両方に同じ数を掛ければ正しい重ね方のままです。</dd></div>
+    </dl>
+  </div>
+
+  <h3 id="sec-3">{{ch:shaders}}-3　柔らかい丸（Billboard用）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Shader/ParticleSoftPixelShader.hlsl"-->
+  <div class="explain">
+    <p><code>tex * 2 − 1</code>で、板の中心が(0, 0)、端が−1や1になるように直し、<code>length</code>で中心からの距離を測ります。距離0（中心）で1、距離1（縁の真ん中）で0になるように<code>1 − 距離</code>を計算し、<code>saturate</code>（0〜1に収める）で、四隅の外側をマイナスにしないようにします。2乗しているのは、まっすぐ減らすと丸の縁がくっきり見えてしまうので、ふんわり消えるようにするためです。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:shaders}}-4　画像を貼る</h3>
+  <!--CODE path="DirectXFrameworkVer2/Shader/ParticleTexturePixelShader.hlsl"-->
+  <div class="explain">
+    <p><code>mainTexture.Sample</code>で、UVの場所の画像の色を取り出します（<code>register(t0)</code>は画像を置く棚の番号、<code>s0</code>は取り出し方の設定の番号です）。</p>
+    <p>ふつうの画像は、色と透明度が別々に保存されています。乗算済みの重ね方に合わせるため、色に透明度<code>sampled.a</code>を掛けてから、頂点の色を掛けます。αも画像の透明度と頂点のαを掛け合わせます。</p>
+  </div>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>3つのシェーダーは、どれも「乗算済みの色を返す」という同じ約束を守っています。だから重ね方の設定は1種類（乗算済みアルファ）で済み、加算か半透明かは頂点のα（0かどうか）だけで決まります。</p>
+  </div>

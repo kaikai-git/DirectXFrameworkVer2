@@ -1,0 +1,206 @@
+<p><code>ParticleEffect</code>は、<strong>1粒がどう生まれ、どう動き、どう見えるか</strong>を決めた設定のかたまりです。「いつ・どこから出すか」はここには入っていません。だから同じレシピを、敵の鉈からでも、テスト用の噴水からでも使えます。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>料理のレシピです。「卵2〜3個、砂糖は大さじ1、焼き時間は3分」のように、材料の量と作り方が書いてあります。レシピ自体は料理をしません。料理をする人（ParticleSystem）がレシピを見ながら作ります。</p>
+  </div>
+
+  <h3 id="sec-1">{{ch:effect}}-1　選択肢：板の向きと色の重ね方</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h" start="#pragma once" before="struct ParticleEffect"-->
+  <div class="explain">
+    <p>最初の<code>#pragma once</code>は「このファイルを2回読み込まないで」という合図です。<code>#include</code>は、ほかのファイルに書かれた道具を使えるようにする命令です。<code>SimpleMath.h</code>はベクトルや色、<code>nlohmann/json.hpp</code>はJSONファイルを読み書きする道具です。</p>
+    <p><code>enum class</code>で、2つの選択肢を作っています。</p>
+    <ul>
+      <li><code>ParticleRenderMode</code>（板の向き）：<code>Billboard</code>は、いつもカメラの方を正面に向ける板です。<code>Streak</code>は、飛んでいる向きに細長く伸びる板です。図は{{ref:system}}の図{{ch:system}}-4にあります。</li>
+      <li><code>ParticleBlendMode</code>（色の重ね方）：<code>Additive</code>（加算）は、背景の色に粒の色を<strong>足し算</strong>します。光は重なるほど明るくなるので、火花や光に向いています。<code>AlphaBlend</code>（半透明）は、背景を粒で<strong>隠す</strong>重ね方です。煙や破片に向いています。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-2">{{ch:effect}}-2　設定その1：生まれるときの値</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h" start="struct ParticleEffect" before="// 動き"-->
+  <div class="explain">
+    <p><code>struct ParticleEffect</code>の中に、設定の値が並んでいます。各行の<code>= 0.5f</code>などは、何も指定しなかったときの値（<strong>初期値</strong>）です。</p>
+    <p>多くの設定が<code>min</code>（下限）と<code>max</code>（上限）の2つセットになっています。粒が生まれるたびに、その間からサイコロで値を選ぶので、粒ごとに少しずつ違う見た目になります。</p>
+    <ul>
+      <li><code>minLifetime</code>/<code>maxLifetime</code>：寿命（秒）。</li>
+      <li><code>minSpeed</code>/<code>maxSpeed</code>：飛び出す速さ（ワールド単位/秒）。</li>
+      <li><code>spreadAngle</code>：飛び出す向きのばらつき。「出す向き」を中心にした<strong>円すい</strong>の、軸から縁までの角度です。0なら全部まっすぐ、180ならあらゆる方向に飛びます（図{{ch:system}}-5）。</li>
+      <li><code>minSize</code>/<code>maxSize</code>：板の大きさ。Billboardでは丸の直径、Streakでは線の太さです。</li>
+      <li><code>endSizeScale</code>：寿命の終わりに何倍の大きさになるか。煙のように広がるものは2.5倍などにします。</li>
+      <li><code>randomRotation</code>：生まれたときの傾きをランダムにするか。<code>minAngularSpeed</code>/<code>maxAngularSpeed</code>：くるくる回る速さ（度/秒）。破片の表現に使います。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">{{ch:effect}}-3　設定その2：動き方</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h" start="// 動き" before="// 見た目"-->
+  <div class="explain">
+    <ul>
+      <li><code>gravity</code>：下向きに引っぱる強さ。毎秒、速さがこの値だけ下向きに増えます。マイナスにすると上へ浮かびます（煙に使えます）。</li>
+      <li><code>airDrag</code>：空気の抵抗。大きいほど早く減速します（{{ref:toolbox}}のexp）。</li>
+      <li><code>collideWithFloor</code>：床ではね返るかどうか。</li>
+      <li><code>bounceRestitution</code>（はね返り係数）：床に当たったとき、下向きの速さを何割残して上向きにするか。0.35なら35%の速さで跳ね上がります。ボールを落としたときに、はねる高さが毎回低くなるのと同じです。</li>
+      <li><code>bounceFriction</code>（摩擦）：床に当たったとき、横向きの速さを何割残すか。0.6なら60%に減ります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-4">{{ch:effect}}-4　設定その3：見た目</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h" start="// 見た目" before="void Load("-->
+  <div class="explain">
+    <ul>
+      <li><code>renderMode</code>/<code>blendMode</code>：{{sec:effect:1}}で作った選択肢を、ここで1つ選びます。</li>
+      <li><code>textureKey</code>：貼りたい画像の名前。空っぽなら、画像を使わずに計算で柔らかい形を描きます。</li>
+      <li><code>streakSeconds</code>：Streakの尾の長さ。「速さ × この秒数」が尾の長さになるので、速い粒ほど長い線になります。カメラのシャッターを少し開けっぱなしにすると、動くものが線に写る（ブレる）のと同じ考え方です。</li>
+      <li><code>startColor</code>/<code>endColor</code>：生まれたときと消える直前の色。<code>Color(赤, 緑, 青, 不透明度)</code>の4つを0〜1で表します。寿命に合わせて、だんだん色が変わります。</li>
+      <li><code>brightness</code>：色に掛ける明るさの倍率。画面の色は1（いちばん明るい）までしか表せないので、1を超えた分は1で止まります。黄色っぽい色に2.2を掛けると、赤・緑・青のどれも1を超えて<strong>真っ白</strong>になります。高温の火花の芯が白く光って見えるのは、この仕組みのおかげです。</li>
+      <li><code>fadeInRatio</code>：寿命の最初のどれくらいの割合をかけて、0からふわっと現れるか。</li>
+      <li><code>fadeOutExponent</code>：消え方の曲線の<code>p</code>（図{{ch:particles}}-2）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-5">{{ch:effect}}-5　レシピの仕事（関数の宣言）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.h" start="void Load(" end="eof"-->
+  <div class="explain">
+    <p>ここには関数の「名前と使い方」だけが書いてあります（<strong>宣言</strong>）。中身は<code>.cpp</code>ファイルにあります。</p>
+    <ul>
+      <li><code>Load</code>：JSONファイルの中身から設定を読み込む。</li>
+      <li><code>Save</code>：設定をJSONに書き出す。<code>const</code>が付いているのは「保存するだけで、設定は変えません」という約束です。</li>
+      <li><code>DrawInspector</code>：エディタの画面に、設定を変えるつまみを並べる。</li>
+      <li><code>Sanitize</code>：おかしな値を直す（英語で「消毒する」）。</li>
+      <li><code>CalculateFade</code>：寿命の割合から、明るさに掛ける倍率を計算する。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">{{ch:effect}}-6　cppファイルの準備</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start='#include "ParticleEffect.h"' before="void ReadFloat("-->
+  <div class="explain">
+    <p><code>using DirectX::SimpleMath::Color;</code>は、「<code>Color</code>と書いたら<code>DirectX::SimpleMath::Color</code>のことです」という省略の宣言です。</p>
+    <p><code>namespace {</code>から下は、このファイルの中だけで使う道具箱です。</p>
+    <ul>
+      <li><code>RenderModeNames</code>/<code>BlendModeNames</code>：エディタの選択欄に表示する文字。<code>enum</code>の順番と同じ並びにしてあります。</li>
+      <li><code>MinFadeOutExponent = 0.1f</code>：消え方の<code>p</code>の下限。<code>p</code>が0に近いと、生まれた直後から一気に暗くなり、粒がほとんど見えなくなるからです。</li>
+      <li><code>MinLifetime = 0.01f</code>：寿命の下限。寿命が0に近い粒は、1フレームも描かれないうちに消えてしまうからです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-7">{{ch:effect}}-7　JSONから1つずつ読む道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="void ReadFloat(" before="void ReadColor("-->
+  <div class="explain">
+    <p><code>ReadFloat</code>は、JSONの中に<code>key</code>という名前の値があり、しかも数字だったときだけ、<code>value</code>へ読み込みます。<code>value</code>は<code>float&amp;</code>（参照）なので、呼び出した側の変数が直接書き換わります。</p>
+    <p>「あるときだけ読む」ようにしているのは、手で書いたJSONに書き間違いや書き忘れがあっても、ゲームが止まらないようにするためです。無い項目は今の値（初期値）のまま残ります。さらに<code>FiniteOr</code>で、NaN（数ではない数）や無限大のような壊れた数も入らないようにしています。</p>
+    <p><code>ReadBool</code>は、同じことを「はい/いいえ」の値で行います。</p>
+  </div>
+
+  <h3 id="sec-8">{{ch:effect}}-8　色を読む道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="void ReadColor(" end="block"-->
+  <div class="explain">
+    <p>色はJSONの中で<code>[1.0, 0.92, 0.65, 1.0]</code>のような4つの数の並び（配列）で保存しています。</p>
+    <ol>
+      <li>キーが無い、配列でない、4つ未満なら、何もせずに帰ります（<code>return</code>）。</li>
+      <li><code>channels</code>に今の色の4つの値を入れておきます。</li>
+      <li><code>for</code>で4回くり返し、数字が入っている所だけを上書きします。</li>
+      <li>最後に4つの値から<code>Color</code>を作り直します。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-9">{{ch:effect}}-9　選択肢と色の保存の道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="template<typename Enum>" before="void SanitizeRange("-->
+  <div class="explain">
+    <p><code>ReadEnum</code>の上にある<code>template&lt;typename Enum&gt;</code>は「<code>Enum</code>の部分には、あとでどんな選択肢の型でも入れられます」という意味です。1つの関数で、板の向きにも色の重ね方にも使えます。</p>
+    <p>JSONには選択肢を番号（0や1）で保存します。<code>std::clamp(番号, 0, 選択肢の数 − 1)</code>で、99のようなありえない番号が書いてあっても、いちばん端の選択肢に直します。</p>
+    <p><code>SaveColor</code>は逆に、色を4つの数の配列にして返します。</p>
+  </div>
+
+  <h3 id="sec-10">{{ch:effect}}-10　下限と上限をそろえる道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="void SanitizeRange(" end="block"-->
+  <div class="explain">
+    <p>まず、下限と上限のどちらも<code>lowest</code>より小さくならないようにします（寿命や速さがマイナスにならないように）。次に、もし下限の方が大きければ<code>std::swap</code>で2つを入れ替えます。「12〜40」と書くつもりで「40〜12」と書いてしまっても、正しく直ります。</p>
+  </div>
+
+  <h3 id="sec-11">{{ch:effect}}-11　選択肢をエディタに表示する道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="template<typename Enum>" nth="2" until="}"-->
+  <div class="explain">
+    <p><strong>ImGui</strong>（アイエムジーユーアイ）は、ボタンやつまみを簡単に画面に出せる道具です。<code>ImGui::Combo</code>は、クリックすると選択肢が開く欄を出し、選び直されたら<code>true</code>を返します。そのときだけ、選ばれた番号を<code>enum</code>に変換して書き込みます。最後の<code>}</code>で、道具箱（<code>namespace</code>）が閉じます。</p>
+  </div>
+
+  <h3 id="sec-12">{{ch:effect}}-12　Load：JSONから全部読み込む</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="void ParticleEffect::Load(" end="block"-->
+  <div class="explain">
+    <p><code>ParticleEffect::Load</code>の<code>::</code>は「ParticleEffectの持ち物の」という意味です。{{sec:effect:7}}〜{{sec:effect:9}}で作った道具を使って、設定を1つずつ読み込んでいます。JSONのキー名（<code>"MinLifetime"</code>など）は、設定の名前の先頭を大文字にしたものです。</p>
+    <p><code>std::size(RenderModeNames)</code>は、選択肢の配列の個数（2）です。画像の名前だけは文字列なので、その場で<code>is_string()</code>を確かめて読んでいます。</p>
+    <p>最後に<code>Sanitize()</code>を呼び、ファイルにおかしな値が書いてあっても、計算が壊れない範囲に直してから使います。</p>
+  </div>
+
+  <h3 id="sec-13">{{ch:effect}}-13　Save：全部をJSONに書き出す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="nlohmann::json ParticleEffect::Save()" end="block"-->
+  <div class="explain">
+    <p>Loadのちょうど逆です。<code>json["キー"] = 値;</code>と書くと、その名前で値が入ります。選択肢は<code>static_cast&lt;int&gt;</code>で番号に変えて保存します。<code>static_cast</code>は「この型として扱ってください」という型の変換です。</p>
+  </div>
+
+  <h3 id="sec-14">{{ch:effect}}-14　DrawInspector：設定を変えるつまみを並べる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="bool ParticleEffect::DrawInspector()" end="block"-->
+  <div class="explain">
+    <p>エディタの画面（Inspector）に、設定を変える部品を上から順に並べます。</p>
+    <ul>
+      <li><code>ImGui::SeparatorText("Spawn")</code>：見出し付きの区切り線。Spawn（発生）・Motion（動き）・Appearance（見た目）の3グループに分けています。</li>
+      <li><code>DragFloatRange2</code>：下限と上限の2つのつまみ。マウスで左右にドラッグして値を変えます。2つ目のつまみが1つ目より小さくならないよう、ImGuiが自動で守ってくれます。</li>
+      <li><code>DragFloat</code>/<code>SliderFloat</code>/<code>Checkbox</code>/<code>ColorEdit4</code>：数のつまみ・スライダー・チェックボックス・色の選択。</li>
+      <li><code>BeginDisabled(条件)</code>〜<code>EndDisabled()</code>：条件が正しい間、その部品を灰色にして触れなくします。「床ではね返らない」設定のときに、はね返り係数を変えても意味がないことを見た目で伝えます。</li>
+      <li>画像の名前は文字の入力欄です。ImGuiは決まった大きさの文字の箱（<code>char textureBuffer[256]</code>）を使うので、<code>strncpy_s</code>で名前を箱にコピーしてから表示し、変わったら箱の中身を名前に戻します。</li>
+    </ul>
+    <p><code>changed |= …</code>は「<code>changed = changed | …</code>」の省略で、「どれか1つでも<code>true</code>（変更あり）を返したら、<code>changed</code>は<code>true</code>のまま」という意味です。最後に、何か変わっていたら<code>Sanitize()</code>でおかしな値を直します。</p>
+    <p>色の部品に<code>ImGuiColorEditFlags_Float</code>を付けているのは、1を超える明るい色も入力できるようにするためです。</p>
+  </div>
+
+  <h3 id="sec-15">{{ch:effect}}-15　Sanitize：おかしな値を直す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="void ParticleEffect::Sanitize()" end="block"-->
+  <div class="explain">
+    <p>設定ごとに「正しい範囲」に収めます。</p>
+    <ul>
+      <li>寿命・速さ・大きさ・回転速度：{{sec:effect:10}}の道具で、下限と上限をそろえます。寿命の最小は0.01秒です。</li>
+      <li>広がる角度：0〜180度。180度より大きい円すいはありません。</li>
+      <li>はね返り係数と摩擦：0〜1。1を超えると、はねるたびに速くなってしまうからです。</li>
+      <li>重力だけは下限がありません。マイナスにすると上に浮かぶ（煙など）ので、わざと許しています。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-16">{{ch:effect}}-16　CalculateFade：明るさの倍率を計算する</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffect.cpp" start="float ParticleEffect::CalculateFade(" end="block"-->
+  <div class="explain">
+    <p>寿命の割合<code>ratio</code>（生まれた時0、消える時1）から、明るさに掛ける数を作ります。2つの部分の掛け算です。</p>
+    <ul>
+      <li><strong>現れ方</strong>（<code>fadeIn</code>）：<code>ratio ÷ fadeInRatio</code>。たとえば<code>fadeInRatio</code>が0.2なら、寿命の最初の20%をかけて0から1まで上がり、その後は1のままです（<code>std::min</code>で1を超えないようにします）。<code>fadeInRatio</code>が0のときは割り算ができないので、最初から1にします。</li>
+      <li><strong>消え方</strong>（<code>fadeOut</code>）：<code>1 − ratio<sup>p</sup></code>。<code>std::pow(a, b)</code>は「aのb乗」です。ratioが1（寿命の終わり）なら、何乗しても1なので、必ず0になります。</li>
+    </ul>
+    <p>計算の例：<code>fadeInRatio = 0.2</code>、<code>p = 2</code>で、ratioが0.1のとき → 現れ方は0.1÷0.2＝0.5、消え方は1−0.1²＝0.99。掛けて<strong>0.495</strong>です（{{ref:tests}}のテストで、この値を確かめています）。</p>
+  </div>
+
+  <h3 id="sec-17">{{ch:effect}}-17　レシピのファイル（JSON）</h3>
+  <p>レシピは<code>assets/Data/Particle/</code>にJSONファイルとして保存しています。JSONは「名前: 値」を並べた、人間にもコンピューターにも読みやすい書き方です。今あるレシピは3つです。</p>
+  <!--CODE path="DirectXFrameworkVer2/assets/Data/Particle/CleaverSpark.json"-->
+  <div class="explain">
+    <p><strong>CleaverSpark（鉈の火花）</strong>：<code>RenderMode: 1</code>（Streak＝線）、<code>BlendMode: 0</code>（加算）です。寿命0.22〜0.55秒、速さ12〜40、重力150、床ではね返ります。色は白っぽい黄色<code>[1, 0.92, 0.65]</code>から、冷えたオレンジ<code>[1, 0.35, 0.06]</code>へ変わります。明るさ2.2で、芯が白く飛びます。<code>FadeOutExponent: 2</code>なので、最後まで明るさを保ってから消えます。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/assets/Data/Particle/CleaverSparkGlow.json"-->
+  <div class="explain">
+    <p><strong>CleaverSparkGlow（刃と床がこすれる所の光）</strong>：<code>RenderMode: 0</code>（Billboard＝丸）、速さ0（その場から動かない）、寿命0.04〜0.09秒という、とても短い命の光です。大きさが0.7〜1.3と毎回ばらばらなので、次々に生まれ変わる光が重なって、ゆらゆら揺らめいて見えます。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/assets/Data/Particle/DustPuff.json"-->
+  <div class="explain">
+    <p><strong>DustPuff（砂ぼこりの見本）</strong>：<code>BlendMode: 1</code>（半透明）の例です。重力が<code>-2</code>なので、ゆっくり上に浮かびます。<code>EndSizeScale: 2.5</code>で、消えるまでに2.5倍に広がります。<code>FadeInRatio: 0.2</code>でふわっと現れ、<code>EndColor</code>の不透明度を0にして、だんだん透明になります。<code>MinAngularSpeed</code>〜<code>MaxAngularSpeed</code>でゆっくり回ります。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>設定</th><th>火花</th><th>接点の光</th><th>砂ぼこり</th></tr></thead>
+      <tbody>
+        <tr><td>形</td><td>線（Streak）</td><td>丸（Billboard）</td><td>丸（Billboard）</td></tr>
+        <tr><td>重ね方</td><td>加算</td><td>加算</td><td>半透明</td></tr>
+        <tr><td>寿命</td><td class="num">0.22〜0.55秒</td><td class="num">0.04〜0.09秒</td><td class="num">1.2〜2.0秒</td></tr>
+        <tr><td>速さ</td><td class="num">12〜40</td><td class="num">0</td><td class="num">1〜3</td></tr>
+        <tr><td>重力</td><td class="num">150</td><td class="num">0</td><td class="num">−2（浮く）</td></tr>
+        <tr><td>床ではね返る</td><td>はい</td><td>いいえ</td><td>いいえ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box try">
+    <span class="box-label">やってみよう</span>
+    <p>DustPuff.json の<code>Gravity</code>を<code>-2</code>から<code>30</code>にすると、砂ぼこりはどう動くでしょう？ <code>EndSizeScale</code>を<code>0.2</code>にしたら？ 予想してから、{{ref:particle-scene}}の練習場で確かめてみましょう。</p>
+  </div>

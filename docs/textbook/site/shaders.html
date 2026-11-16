@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第7章 絵筆 シェーダー｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第7章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html" aria-current="page"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第7章</div>
+      <h1 class="chapter-title">絵筆 シェーダー</h1>
+<p><strong>ピクセルシェーダー</strong>は、板の上の1つ1つの点（ピクセル）を何色にするかを決める、GPUで動く小さなプログラムです。HLSLという、C++によく似た言葉で書きます。画面の何十万個ものピクセルに対して、同時に（並んで）実行されます。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>塗り絵の係が、画面のピクセルの数だけいると考えてください。全員が同じ指示書（シェーダー）を持っていて、「自分の場所が板の真ん中なら明るく、端なら暗く」と、自分の担当の1点だけを塗ります。</p>
+  </div>
+
+  <h3 id="sec-1">7-1　シェーダーに届く情報</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Shader/CommonImage.hlsli">CommonImage.hlsli</span><span class="code-lines">13〜18行目</span></figcaption><pre><code class="language-cpp">struct PSInput
+{
+    float4 pos : SV_POSITION;
+    float4 col : COLOR0;
+    float2 tex : TEXCOORD0;
+};</code></pre></figure>
+  <div class="explain">
+    <p>これは以前からある共通のファイルの一部です。シェーダーには、頂点に入れた値が、板の上の場所に合わせてなめらかに混ぜられて届きます。</p>
+    <ul>
+      <li><code>col</code>：頂点の色。<a href="system.html">第6章</a>で作った「乗算済み」の色が入っています。</li>
+      <li><code>tex</code>：UV。板の中のどこを塗っているか（0〜1）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-2">7-2　光の線（Streak用）</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Shader/ParticleStreakPixelShader.hlsl">ParticleStreakPixelShader.hlsl</span><span class="code-lines">全18行</span></figcaption><pre><code class="language-cpp">#include "CommonImage.hlsli"
+
+/**
+ * @brief 速度の向きへ伸びた板を、芯が明るく縁と尾へ向けて消える光の線として塗る
+ * @param input 乗算済みの頂点色と、幅方向をX・先端0から尾1をYとするUV
+ * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算の粒はalphaが0になる
+ */
+float4 main(PSInput input) : SV_TARGET
+{
+    // 幅の中心で1、縁で0になる値を2乗し、四角い板の輪郭を見せずに細い光の芯だけを残す。
+    float across = 1.0 - abs(input.tex.x * 2.0 - 1.0);
+    across *= across;
+    // 先端ほど明るく尾へ向けて消すことで、移動してきた軌跡が冷めていくように見せる。
+    float along = 1.0 - input.tex.y;
+    // 色もalphaも乗算済みなので、形の濃さを両方へ同じだけ掛ける。
+    // 描画先はUNORMで出力が1に丸められるため、明るさの倍率で1を超えた芯は白く飛び、高温の光らしく見える。
+    return input.col * (across * along);
+}</code></pre></figure>
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>幅の方向</dt><dd><code>tex.x * 2 − 1</code>で、UVの0〜1を−1〜1に直します。<code>abs</code>（絶対値）を取って1から引くと、真ん中で1、両端で0になります。これを2乗すると、真ん中だけが明るい細い光の芯になり、四角い板の輪郭が見えなくなります。</dd></div>
+      <div><dt>長さの方向</dt><dd><code>1 − tex.y</code>。先頭（V＝0）で1、尾（V＝1）で0。尾に行くほど暗く、冷めていく軌跡に見えます。</dd></div>
+      <div><dt>結果</dt><dd>頂点の色に「幅 × 長さ」を掛けて返します。色もαも乗算済みなので、両方に同じ数を掛ければ正しい重ね方のままです。</dd></div>
+    </dl>
+  </div>
+
+  <h3 id="sec-3">7-3　柔らかい丸（Billboard用）</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Shader/ParticleSoftPixelShader.hlsl">ParticleSoftPixelShader.hlsl</span><span class="code-lines">全16行</span></figcaption><pre><code class="language-cpp">#include "CommonImage.hlsli"
+
+/**
+ * @brief カメラを向いた板を、中心ほど濃く縁で消える丸として塗る
+ * @param input 乗算済みの頂点色と、中心を(0.5, 0.5)とするUV
+ * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算の粒はalphaが0になる
+ */
+float4 main(PSInput input) : SV_TARGET
+{
+    // 板の中心からの距離を、縁の中点で1になるよう測る。四隅は1を超えるため、丸の外として塗らない。
+    float distanceFromCenter = length(input.tex * 2.0 - 1.0);
+    // 直線的に消すと縁がくっきり見えるため2乗し、中心の明るさを保ったまま縁へ向けて柔らかく消す。
+    float strength = saturate(1.0 - distanceFromCenter);
+    strength *= strength;
+    return input.col * strength;
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>tex * 2 − 1</code>で、板の中心が(0, 0)、端が−1や1になるように直し、<code>length</code>で中心からの距離を測ります。距離0（中心）で1、距離1（縁の真ん中）で0になるように<code>1 − 距離</code>を計算し、<code>saturate</code>（0〜1に収める）で、四隅の外側をマイナスにしないようにします。2乗しているのは、まっすぐ減らすと丸の縁がくっきり見えてしまうので、ふんわり消えるようにするためです。</p>
+  </div>
+
+  <h3 id="sec-4">7-4　画像を貼る</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Shader/ParticleTexturePixelShader.hlsl">ParticleTexturePixelShader.hlsl</span><span class="code-lines">全16行</span></figcaption><pre><code class="language-cpp">#include "CommonImage.hlsli"
+
+Texture2D mainTexture : register(t0);
+SamplerState samplerState : register(s0);
+
+/**
+ * @brief 板へスプライトの画像を貼り、頂点色で色と不透明度を付ける
+ * @param input 乗算済みの頂点色とUV
+ * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算の粒はalphaが0になる
+ */
+float4 main(PSInput input) : SV_TARGET
+{
+    float4 sampled = mainTexture.Sample(samplerState, input.tex);
+    // 画像は透過を色へ掛けていない形式で保存されているため、ここで掛けて頂点色と同じ乗算済みの形にそろえる。
+    return float4(sampled.rgb * sampled.a * input.col.rgb, sampled.a * input.col.a);
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>mainTexture.Sample</code>で、UVの場所の画像の色を取り出します（<code>register(t0)</code>は画像を置く棚の番号、<code>s0</code>は取り出し方の設定の番号です）。</p>
+    <p>ふつうの画像は、色と透明度が別々に保存されています。乗算済みの重ね方に合わせるため、色に透明度<code>sampled.a</code>を掛けてから、頂点の色を掛けます。αも画像の透明度と頂点のαを掛け合わせます。</p>
+  </div>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>3つのシェーダーは、どれも「乗算済みの色を返す」という同じ約束を守っています。だから重ね方の設定は1種類（乗算済みアルファ）で済み、加算か半透明かは頂点のα（0かどうか）だけで決まります。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="system.html"><span class="pager-dir">← 前の章</span><span>第6章　飼育係 ParticleSystem</span></a><a class="next" href="emitter.html"><span class="pager-dir">次の章 →</span><span>第8章　じょうろ ParticleEmitter</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

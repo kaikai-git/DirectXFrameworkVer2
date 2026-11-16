@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div class="eyebrow">DirectXFrameworkVer2 ／ 汎用パーティクルの実装解説 ／ 全コード掲載</div>
+    <h1>火花で学ぶ<span class="spark-word">パーティクル</span></h1>
+    <p class="lead">敵が鉈（なた）を床に引きずると、刃のところから火花が散ります。この教科書では、その火花を作るプログラムを最初から最後まで、全部のコードを見ながら読んでいきます。数学やC++の言葉も、出てきたところで1つずつ説明します。</p>
+    <figure class="screen" aria-label="鉈の火花のシミュレーション">
+      <canvas id="hero-canvas" height="220"></canvas>
+      <div class="screen-bar">
+        <span>実際のプリセット CleaverSpark と同じ数値で動いています（目盛り1つ＝10単位≒70cm）</span>
+        <button type="button" id="hero-toggle">一時停止</button>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<div class="cover">
+  <section aria-labelledby="chapters-heading">
+    <h2 id="chapters-heading">目次</h2>
+    <p>はじめての人は<a href="intro.html">第0章「この教科書の読み方」</a>から順に読んでください。C++やベクトルに自信がない人は、<a href="toolbox.html">第3章「読むための道具箱（C++とベクトル）」</a>を先に読むと楽になります。</p>
+    <ol class="chapter-list">
+      <li><a href="intro.html"><span class="num">第0章</span><span class="name">この教科書の読み方</span><span class="summary">作ったものと読み方のコツ、ゲームの世界の長さと速さ</span></a></li>
+      <li><a href="particles.html"><span class="num">第1章</span><span class="name">パーティクルってなに？</span><span class="summary">粒が覚えていること、1フレームの仕事、ComputeShaderを使わない理由</span></a></li>
+      <li><a href="map.html"><span class="num">第2章</span><span class="name">全体の地図</span><span class="summary">部品どうしの関係と、ファイルの置き場所</span></a></li>
+      <li><a href="toolbox.html"><span class="num">第3章</span><span class="name">読むための道具箱（C++とベクトル）</span><span class="summary">C++の読み方、ベクトル・内積・外積・行列・乱数・exp</span></a></li>
+      <li><a href="effect.html"><span class="num">第4章</span><span class="name">レシピ ParticleEffect</span><span class="summary">1粒の生まれ方・動き方・見た目の設定と、JSONのプリセット</span></a></li>
+      <li><a href="library.html"><span class="num">第5章</span><span class="name">図書室 ParticleEffectLibrary</span><span class="summary">レシピを名前で共有し、保存・読み直しをする仕組み</span></a></li>
+      <li><a href="system.html"><span class="num">第6章</span><span class="name">飼育係 ParticleSystem</span><span class="summary">粒を生まれさせ、動かし、消し、まとめて描く本体と実験室</span></a></li>
+      <li><a href="shaders.html"><span class="num">第7章</span><span class="name">絵筆 シェーダー</span><span class="summary">光の線・柔らかい丸・画像の3つの塗り方</span></a></li>
+      <li><a href="emitter.html"><span class="num">第8章</span><span class="name">じょうろ ParticleEmitter</span><span class="summary">いつ・どこから・どの向きに出すかを決める汎用の部品</span></a></li>
+      <li><a href="editor.html"><span class="num">第9章</span><span class="name">調整パネル ParticleEffectEditor</span><span class="summary">Inspectorでレシピを選び、編集して保存する画面</span></a></li>
+      <li><a href="weapon-spark.html"><span class="num">第10章</span><span class="name">鉈の火花 WeaponSparkEmitter</span><span class="summary">刃のいちばん低い点と光線で、床をこすったときだけ火花を出す</span></a></li>
+      <li><a href="particle-scene.html"><span class="num">第11章</span><span class="name">練習場 ParticleScene</span><span class="summary">見た目を調整するシーンと、敵を往復させる部品</span></a></li>
+      <li><a href="tests.html"><span class="num">第12章</span><span class="name">小テスト ParticleTests</span><span class="summary">正しく動くかを自動で確かめるテスト</span></a></li>
+      <li><a href="summary.html"><span class="num">第13章</span><span class="name">まとめと用語集</span><span class="summary">学んだことのまとめ、用語集、発展問題</span></a></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="changelog-heading">
+    <h2 id="changelog-heading">更新履歴</h2>
+    <dl class="changelog">
+      <dt>2026-11-17</dt><dd>1ページの教科書を、章ごとのページに分けたサイトにしました。コードはビルドのたびにリポジトリの最新のソースから取り込みます。</dd>
+      <dt>2026-11-16</dt><dd>初版。汎用パーティクルと鉈の火花の全14章。</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

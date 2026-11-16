@@ -36,6 +36,9 @@
 #include "Player/PlayerHealth.h"
 #include "Player/PlayerDamageVignette.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/WeaponSparkEmitter.h"
+#include "ParticleEmitter.h"
+#include "PingPongMover.h"
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
 #include "Component/UI/UIText.h"
@@ -109,9 +112,12 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(EnemyAnimator)
     REGISTER_COMPONENT(EnemyVision)
     REGISTER_COMPONENT(EnemyAttack)
+    REGISTER_COMPONENT(WeaponSparkEmitter)
     REGISTER_COMPONENT(NavMeshSurface)
     REGISTER_COMPONENT(NavMeshAgent)
     REGISTER_COMPONENT(LightComponent)
+    REGISTER_COMPONENT(ParticleEmitter)
+    REGISTER_COMPONENT(PingPongMover)
     REGISTER_COMPONENT(LockerBehaviour)
     REGISTER_COMPONENT(RoofVisibilityController)
     REGISTER_COMPONENT(WindowGlassRenderer)

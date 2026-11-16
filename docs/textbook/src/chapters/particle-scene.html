@@ -1,0 +1,110 @@
+<p>火花の色や量は、実際に見ながら決めるのがいちばんです。そこで、見た目を調整するためだけのシーンを作りました。白い床の上に、次のものを置いています。</p>
+  <ul>
+    <li><strong>SparkPreview</strong>（左）：火花のレシピを1秒に40個出し続ける噴水。</li>
+    <li><strong>GlowPreview</strong>（中央）：こすれる所の光を出し続ける。</li>
+    <li><strong>DustPreview</strong>（右）：砂ぼこりを1.5秒ごとに12個まとめて出す。</li>
+    <li><strong>WardenDragPreview</strong>（奥）：鉈を引きずって往復する敵。Playを押すと歩き出し、本物の火花が出ます。</li>
+  </ul>
+  <p>3つの噴水は<code>PreviewInEdit</code>がONなので、Playを押さなくても粒が出続けます。Inspectorで値を変えると、その場で見た目が変わります。</p>
+
+  <h3 id="sec-1">{{ch:particle-scene}}-1　シーンのクラス</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Scene/ParticleScene.h"-->
+  <!--CODE path="DirectXFrameworkVer2/Source/Scene/ParticleScene.cpp"-->
+  <div class="explain">
+    <p>シーンのクラスは、どのJSONファイルから物を並べるか（<code>mSceneJsonPath</code>）を決めるだけです。操作するプレイヤーがいないので、入力の割り当てをUI用（<code>ActionMap::UI</code>）にしています。ゲーム用にすると、マウスが視点の操作に取られてしまうからです。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:particle-scene}}-2　シーンを選べるようにする</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.h" start="enum class SceneName" end="block"-->
+  <div class="explain">
+    <p>シーンの名前の一覧に<code>Particle = 5</code>を追加しました。番号を書いているのは、保存されたデータと番号がずれないようにするためです。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.cpp" start="const char* SceneNameToString(" end="block"-->
+  <!--CODE path="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.cpp" start="std::unique_ptr<Scene> SceneManager::CreateScene(" end="block"-->
+  <div class="explain">
+    <p>1つ目は、シーンの名前を画面に表示する文字に変える関数、2つ目は、名前から本物のシーンを作る関数です。どちらも<code>switch</code>（名前ごとの分かれ道）に<code>Particle</code>の場合を足しました。<code>std::make_unique</code>は、新しいシーンを作って、持ち主を1人に決めた状態で渡す命令です。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Debug/Debugger.cpp" start='else if (ImGui::Button("AlphaScene"))' before='else if (ImGui::Button("LoadingScene"))'-->
+  <div class="explain">
+    <p>デバッグ用のウィンドウに「ParticleScene」ボタンを追加しました。押すと、練習場に切り替わります。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/ComponentFactory.cpp" start='#include "Enemy/WeaponSparkEmitter.h"' lines="3"-->
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/ComponentFactory.cpp" start="REGISTER_COMPONENT(WeaponSparkEmitter)" lines="6"-->
+  <div class="explain">
+    <p><code>ComponentFactory</code>（部品工場）に、新しい部品を登録しました。シーンのJSONに<code>"Type": "ParticleEmitter"</code>と書いてあると、工場がこの名前を見て部品を作ります。登録を忘れると、シーンを読み込んでも部品が付きません。</p>
+  </div>
+
+  <h3 id="sec-3">{{ch:particle-scene}}-3　敵を往復させる PingPongMover</h3>
+  <p>敵のAIを動かすと、プレイヤーを探して歩き回ってしまい、見たい所を歩いてくれません。そこで、決まった道をまっすぐ往復するだけの部品を作りました。卓球（ピンポン）の球のように、端まで行ったら折り返します。</p>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.h"-->
+  <div class="explain">
+    <p>更新の順番<code>updateOrder</code>を10にして、ほかの部品（初期値は100）より先に動くようにしています。後から動く鉈のスイッチが、移動した後の位置を使えるようにするためです。<code>AdvanceTravel</code>は計算だけをする<code>static</code>関数なので、テストから直接確かめられます。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.cpp" start='#include "PingPongMover.h"' before="void PingPongMover::UpdateRuntime("-->
+  <div class="explain">
+    <p>Play開始時に、今の位置と向きを「出発点」として覚えます。進む向きは、置いた向きの正面（+Z）です。<code>y</code>を0にして水平にするのは、歩かせる部品なので、少し傾けて置いても空中へ歩いていかないようにするためです。真上や真下を向けて置かれていて水平の向きが作れないときは、+Zに進みます。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.cpp" start="void PingPongMover::UpdateRuntime(" end="eof"-->
+  <div class="explain">
+    <p><code>UpdateRuntime</code>は、「進む距離 ＝ 速さ × 時間」を<code>AdvanceTravel</code>に渡して、出発点からの距離を進めます。位置は「出発点 ＋ 向き × 距離」です。進む向きが変わったフレームだけ、体の向きを変えます。戻るときは、出発時の向きから真上を軸に半回転（180度）させます。</p>
+    <p><code>AdvanceTravel</code>は、端を越えた分だけ折り返します。たとえば往復の距離が10で、今の位置が8から5進むと13になり、越えた3だけ戻って<strong>7</strong>、向きは「戻る」になります。端でいったん止まらないので、一定の速さで往復します。最後の<code>std::clamp</code>は、1フレームで往復の距離より長く進んでも、道の外に出ないための安全装置です。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:particle-scene}}-4　シーンのデータ（ParticleScene.json）</h3>
+  <p>シーンに置く物と、その部品の設定は、JSONファイルに書いてあります。ファイルの先頭の<code>"Objects": [</code>から始まる一覧の中で、1つの<code>{ }</code>が1つの物（GameObject）です。ここでは、教科書を書いた時点の8つを順に見ます。</p>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "GameCamera"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>GameCamera</strong>：ゲーム画面のカメラ。床から高さ14、手前40の所から、15度だけ見下ろしています。<code>Rotation</code>はクォータニオンという、回転を4つの数で表す方法で書かれています（x＝sin(7.5°)、w＝cos(7.5°)で、x軸まわりに15度）。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "SceneCamera"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>SceneCamera</strong>：エディタで自由に飛び回れるカメラ（<code>SceneCameraController</code>付き）。シーンの中で2番目のカメラが、エディタ用の画面に割り当てられます。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "Floor"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>Floor</strong>：床。1辺2の立方体のモデルを、横に60倍・縦に0.5倍した、120×1×120の平たい箱です。中心を0.5下げているので、上の面がちょうど高さ0になります。<code>BoxCollider</code>（当たり判定の箱）も同じ大きさなので、火花の床探しの光線が当たります。モデルは、{{sec:particle-scene:5}}の白い床です。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "Light"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>Light</strong>：高さ30に置いた電球（<code>LightType: 0</code>＝点光源）。届く距離は90です。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "WardenDragPreview"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>WardenDragPreview</strong>：敵のモデルと、鉈を引きずって歩くアニメーション<code>Warden_DragWalk_v30</code>を、くり返し再生します。大きさ0.14倍は、本編の敵と同じです。<code>Rotation</code>のy＝0.707、w＝0.707は「y軸まわりに90度」で、正面が+Xを向きます。<code>PingPongMover</code>で、速さ14（本編の歩く速さ）、片道40を往復します。<code>WeaponSparkEmitter</code>は設定を書いていないので、すべて初期値です。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "SparkPreview"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>SparkPreview</strong>：火花のレシピを、1秒に40個、左上向き（<code>Direction</code>が x＝−0.5、y＝1）に出し続けます。床から0.2の高さに置いて、床ではね返る様子も見られるようにしています。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "GlowPreview"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>GlowPreview</strong>：こすれる所の光を、1秒に40個出し続けます。光は寿命が短いので、上限は32個で足ります。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/Json/ParticleScene.json" start='"Name": "DustPreview"' end="enclosing"-->
+  <div class="explain">
+    <p><strong>DustPreview</strong>：砂ぼこりを、1秒あたりの数は0、1.5秒ごとに12個まとめて、半径1の球の中に散らして出します。</p>
+  </div>
+
+  <h3 id="sec-5">{{ch:particle-scene}}-5　白い床のモデル</h3>
+  <p>最初は、何も貼っていない立方体のモデルを床にしていました。ところが、このゲームのモデル用シェーダーは「画像の色 × 照明」で色を決めるので、画像が無いと<strong>真っ黒</strong>になります。そこで、白い画像（4×4ピクセルの真っ白なPNG）を貼った練習場専用の床を作りました。</p>
+  <!--CODE path="DirectXFrameworkVer2/assets/Model/ParticleTestFloor/ParticleTestFloor.mtl"-->
+  <div class="explain">
+    <p>MTLは、モデルの材質（色やつや）を書くファイルです。<code>Kd</code>は基本の色（白）、<code>map_Kd</code>は貼る画像のファイル名です。<code>Ks 0</code>でつやを消しています。</p>
+  </div>
+  <!--CODE path="DirectXFrameworkVer2/assets/Model/ParticleTestFloor/ParticleTestFloor.obj"-->
+  <div class="explain">
+    <p>OBJは、モデルの形を書くファイルです。<code>v</code>は頂点の位置（立方体の8つの角）、<code>vt</code>はUV、<code>vn</code>は面の向き（法線）、<code>f</code>は「どの頂点をつないで面を作るか」です。中身は元の<code>Default.obj</code>と同じ立方体で、<code>mtllib</code>と<code>usemtl</code>だけを、白い床の材質に変えています。</p>
+  </div>
+
+  <h3 id="sec-6">{{ch:particle-scene}}-6　練習場の使い方</h3>
+  <ol>
+    <li>デバッグウィンドウの「<strong>ParticleScene</strong>」ボタンを押す。</li>
+    <li>Hierarchyで<strong>SparkPreview</strong>を選ぶ。Inspectorの「Effect Settings」で色や速さを変えると、その場で反映されます。</li>
+    <li>気に入ったら「<strong>Save</strong>」を押す。<code>assets/Data/Particle/CleaverSpark.json</code>に保存され、本編の敵の火花も同じ見た目になります。</li>
+    <li>敵の歩きながらの火花を見たいときは「<strong>Play</strong>」を押す。</li>
+    <li>新しいレシピを作るときは、「New Name」に名前を入れて「<strong>Save As</strong>」を押す。</li>
+  </ol>
+  <div class="box point">
+    <span class="box-label">気をつけよう</span>
+    <p>火花や光は「加算」で描くので、白い床の上では、背景と同じ白になって見えにくくなります。火花の見た目を細かく確かめるときは、ライトの<code>Intensity</code>を下げて床を暗くすると見やすくなります。</p>
+  </div>

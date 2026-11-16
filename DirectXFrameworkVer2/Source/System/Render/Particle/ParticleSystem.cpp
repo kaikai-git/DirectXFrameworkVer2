@@ -101,6 +101,33 @@ namespace
 			outVertices.push_back(MakeVertex(corners[index], color, uvs[index]));
 		}
 	}
+
+	/**
+	 * @brief 板全体を表す0～1のUVを、画像をタイルに分けたうちの1枚の範囲へ縮めて移す
+	 *
+	 * 列数×行数が1の設定や画像を使わない設定では、計算で描く形がUV全体を前提にしているため何もしない。
+	 * @param uvs 板の4隅のUV。変換結果で上書きする
+	 * @param effect タイルの分け方を持つ設定
+	 * @param variant 使うタイルの番号。左上から右へ数え、行の端で次の行へ進む
+	 */
+	void MapUVsToTile(Vector2 (&uvs)[4], const ParticleEffect& effect, int variant)
+	{
+		const int tileCount = effect.GetTextureTileCount();
+		if (tileCount <= 1)
+		{
+			return;
+		}
+		const int columns = (std::max)(effect.textureColumns, 1);
+		const int rows = (std::max)(effect.textureRows, 1);
+		// 設定を後から減らしても範囲外のタイルを読まないよう、番号をタイルの数で折り返す。
+		const int tile = ((variant % tileCount) + tileCount) % tileCount;
+		const Vector2 tileSize(1.0f / static_cast<float>(columns), 1.0f / static_cast<float>(rows));
+		const Vector2 tileOrigin(static_cast<float>(tile % columns) * tileSize.x, static_cast<float>(tile / columns) * tileSize.y);
+		for (Vector2& uv : uvs)
+		{
+			uv = tileOrigin + uv * tileSize;
+		}
+	}
 }
 
 ParticleSystem::ParticleSystem(std::size_t capacity)
@@ -151,6 +178,9 @@ bool ParticleSystem::Emit(const Vector3& position, const Vector3& direction, flo
 	const float angularSign = RandomUtility::Float01() < 0.5f ? -1.0f : 1.0f;
 	particle.angularSpeed = DirectX::XMConvertToRadians(RandomUtility::Between(effect.minAngularSpeed, effect.maxAngularSpeed)) * angularSign;
 	particle.floorHeight = floorHeight;
+	// 破片のように1枚の画像へ複数の形を並べた設定では、粒ごとに違うタイルを使い、同じ形が並んで見えないようにする。
+	const int tileCount = effect.GetTextureTileCount();
+	particle.variant = tileCount > 1 ? static_cast<int>(RandomUtility::Index(static_cast<std::size_t>(tileCount))) : 0;
 	return EmitParticle(particle);
 }
 
@@ -205,6 +235,8 @@ void ParticleSystem::Update(float deltaTime)
 			particle.velocity.y = -particle.velocity.y * restitution;
 			particle.velocity.x *= friction;
 			particle.velocity.z *= friction;
+			// 床をこすって転がりが弱まるのと同じだけ回転も弱め、着地した破片がいつまでもその場で回り続けないようにする。
+			particle.angularSpeed *= friction;
 		}
 		++index;
 	}
@@ -262,7 +294,8 @@ void ParticleSystem::AppendParticleVertices(
 			particle.position - right - up,
 			particle.position + right - up,
 		};
-		const Vector2 uvs[4] = { Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(1.0f, 1.0f) };
+		Vector2 uvs[4] = { Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(1.0f, 1.0f) };
+		MapUVsToTile(uvs, effect, particle.variant);
 		AppendQuad(corners, uvs, color, outVertices);
 		return;
 	}
@@ -296,7 +329,8 @@ void ParticleSystem::AppendParticleVertices(
 	const Vector3 head = particle.position;
 	const Vector3 tail = particle.position - direction * length;
 	const Vector3 corners[4] = { head - side, head + side, tail - side, tail + side };
-	const Vector2 uvs[4] = { Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(1.0f, 1.0f) };
+	Vector2 uvs[4] = { Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(1.0f, 1.0f) };
+	MapUVsToTile(uvs, effect, particle.variant);
 	AppendQuad(corners, uvs, color, outVertices);
 }
 

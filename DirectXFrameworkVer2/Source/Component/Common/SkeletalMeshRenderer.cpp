@@ -435,7 +435,7 @@ Vector3 SkeletalMeshRenderer::CalculateNodeLocalForward(int nodeIndex, const Vec
 	return Vector3::TransformNormal(bodyForwardInRoot, mMesh->GetBindNodeMatrix(nodeIndex).Invert());
 }
 
-bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward)
+bool SkeletalMeshRenderer::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld)
 {
 	if (!mMesh || !mTransform)
 	{
@@ -449,16 +449,29 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 		return false;
 	}
 
+	// 姿勢行列は前回のスキニング時のルート空間の値だが、ワールド空間へは現在の描画行列で変換する。
+	// 遅れるのはアニメーションと首の動きの1フレーム分だけになり、移動・回転の分は体とずれない。
+	nodeToWorld = mNodePose[nodeIndex] * mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
+	return true;
+}
+
+bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward)
+{
+	Matrix nodeToWorld;
+	if (!TryGetNodeWorldMatrix(nodeName, nodeToWorld))
+	{
+		return false;
+	}
+
 	Vector3 bodyForward;
 	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
 	{
 		return false;
 	}
 
-	// 姿勢行列は前回のスキニング時のルート空間の値だが、ワールド空間へは現在の描画行列で変換する。
-	// 遅れるのはアニメーションと首の動きの1フレーム分だけになり、移動・回転の分は体とずれない。
+	// 正面方向の基準となる体の向きをルート空間へ戻すため、ノード行列と同じルート→ワールド変換の逆を使う。
+	const int nodeIndex = mMesh->FindNodeIndex(nodeName);
 	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-	const Matrix nodeToWorld = mNodePose[nodeIndex] * rootToWorld;
 
 	position = nodeToWorld.Translation();
 	forward = Vector3::TransformNormal(CalculateNodeLocalForward(nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);

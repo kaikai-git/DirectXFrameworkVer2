@@ -172,6 +172,10 @@
     <ClCompile Include="Source\System\Render\RenderViewFilter.cpp" />
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp" />
     <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp" />
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffect.cpp" />
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffectEditor.cpp" />
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffectLibrary.cpp" />
+    <ClCompile Include="Source\System\Render\Particle\ParticleSystem.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
     <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp" />
     <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp" />
@@ -223,6 +227,8 @@
     <ClCompile Include="Source\AI\StateTouched.cpp" />
     <ClCompile Include="Source\AI\StateInvestigate.cpp" />
     <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
+    <ClCompile Include="Source\Component\Common\ParticleEmitter.cpp" />
+    <ClCompile Include="Source\Component\Common\PingPongMover.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
@@ -274,6 +280,7 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
+    <ClCompile Include="Source\Component\Enemy\WeaponSparkEmitter.cpp" />
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp" />
@@ -329,6 +336,7 @@
     <ClCompile Include="Source\System\Image\StbImageImplementation.cpp" />
     <ClCompile Include="Source\Scene\DebugScene.cpp" />
     <ClCompile Include="Source\Scene\AlphaScene.cpp" />
+    <ClCompile Include="Source\Scene\ParticleScene.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
@@ -377,6 +385,10 @@
     <ClInclude Include="Source\System\Render\RenderViewFilter.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h" />
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffect.h" />
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffectEditor.h" />
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffectLibrary.h" />
+    <ClInclude Include="Source\System\Render\Particle\ParticleSystem.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
     <ClInclude Include="Source\Component\UI\ActionHintBanner.h" />
     <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h" />
@@ -425,6 +437,8 @@
     <ClInclude Include="Source\System\Physics\ITouchReceiver.h" />
     <ClInclude Include="Source\AI\StateInvestigate.h" />
     <ClInclude Include="Source\Component\Common\LightComponent.h" />
+    <ClInclude Include="Source\Component\Common\ParticleEmitter.h" />
+    <ClInclude Include="Source\Component\Common\PingPongMover.h" />
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
@@ -481,6 +495,7 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
+    <ClInclude Include="Source\Component\Enemy\WeaponSparkEmitter.h" />
     <ClInclude Include="Source\AI\EnemyStateMachine.h" />
     <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
@@ -548,6 +563,7 @@
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Scene\DebugScene.h" />
     <ClInclude Include="Source\Scene\AlphaScene.h" />
+    <ClInclude Include="Source\Scene\ParticleScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\Component\Common\ParentSelectCombo.h" />
@@ -623,6 +639,18 @@
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Shader\ParticleSoftPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\ParticleStreakPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\ParticleTexturePixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
@@ -693,6 +721,7 @@
     <None Include="ClassDiagram.cd" />
     <None Include="Json\DebugScene.json" />
     <None Include="Json\AlphaScene.json" />
+    <None Include="Json\ParticleScene.json" />
     <None Include="Json\Prefabs\houseRoot.prefab.json" />
     <FxCompile Include="Shader\CommonTransform.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>

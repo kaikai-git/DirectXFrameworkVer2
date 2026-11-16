@@ -298,6 +298,9 @@
     <ClCompile Include="Source\Scene\AlphaScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\ParticleScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
@@ -427,6 +430,9 @@
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\WeaponSparkEmitter.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -509,6 +515,12 @@
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Common\LightComponent.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Common\ParticleEmitter.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Common\PingPongMover.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp">
@@ -694,6 +706,18 @@
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffect.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffectEditor.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Render\Particle\ParticleEffectLibrary.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Render\Particle\ParticleSystem.cpp">
+      <Filter>System\Render</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
@@ -841,6 +865,9 @@
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\AlphaScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\ParticleScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h">
@@ -1020,6 +1047,9 @@
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\WeaponSparkEmitter.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
@@ -1130,6 +1160,12 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\LightComponent.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\ParticleEmitter.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\PingPongMover.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\ISoundObserver.h">
@@ -1345,6 +1381,18 @@
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffect.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffectEditor.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\Particle\ParticleEffectLibrary.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Render\Particle\ParticleSystem.h">
+      <Filter>System\Render</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
@@ -1402,6 +1450,15 @@
     <FxCompile Include="Shader\FlamePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\ParticleSoftPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\ParticleStreakPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\ParticleTexturePixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
@@ -1447,6 +1504,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Json\DebugScene.json" />
+    <None Include="Json\ParticleScene.json" />
     <None Include="ClassDiagram.cd" />
     <None Include="Shader\Outline.hlsli">
       <Filter>Shader</Filter>

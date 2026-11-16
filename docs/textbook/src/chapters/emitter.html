@@ -1,0 +1,164 @@
+<p><code>ParticleEmitter</code>（エミッター＝放出するもの）は、ゲームの中の物（GameObject）に取り付けて使う<strong>コンポーネント</strong>です。コンポーネントは、物に付ける「部品」で、付けた物の位置から粒を出します。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>じょうろやスプリンクラーです。水（粒）の性質はレシピで決まっていて、じょうろは「1秒に何滴」「歩いた距離に合わせて何滴」「ときどきまとめてドバッと」「どの向きに」を決めます。</p>
+  </div>
+  <p>粒の出し方は3種類あり、組み合わせて使えます。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>設定</th><th>出し方</th><th>使い道</th></tr></thead>
+      <tbody>
+        <tr><td><code>RatePerSecond</code></td><td>1秒あたりの数</td><td>たき火の火の粉、蛇口の水</td></tr>
+        <tr><td><code>RatePerDistance</code></td><td>動いた距離1単位あたりの数</td><td>走ったときの砂ぼこり、引きずった跡</td></tr>
+        <tr><td><code>BurstCount</code>・<code>BurstInterval</code></td><td>まとめて何個を、何秒ごとに</td><td>爆発、ボトルが割れたときの破片</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="sec-1">{{ch:emitter}}-1　クラスの説明</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h" start="#pragma once" until="\tDECLARE_COMPONENT(ParticleEmitter)"-->
+  <div class="explain">
+    <p><code>: public Component</code>は「Componentという親クラスの性質を受け継ぐ（継承する）」という意味です。こうすると、ゲームのエンジンが「Play開始時」「毎フレーム」「描くとき」などに、決まった名前の関数を自動で呼んでくれます。<code>DECLARE_COMPONENT</code>は、シーンのファイルに保存するときの名前を登録する、このプロジェクトの決まり文句です。</p>
+    <p>コメントには、もう1つ大事なことが書いてあります。「刃が床にふれている間だけ出す」のような<strong>用途ごとの条件は、別のコンポーネントで決める</strong>ということです。じょうろは汎用の道具なので、特別な条件は持ちません。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:emitter}}-2　外から使える機能</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h" start="public:" until="\tvoid SetEffectName("-->
+  <div class="explain">
+    <p><code>override</code>が付いているのは、エンジンから呼ばれる決まった仕事です。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>関数</th><th>いつ呼ばれる？</th></tr></thead>
+        <tbody>
+          <tr><td><code>StartRuntime</code></td><td>Playボタンを押したとき（ゲーム開始）</td></tr>
+          <tr><td><code>UpdateRuntime</code></td><td>Play中の毎フレーム</td></tr>
+          <tr><td><code>StartEditor</code></td><td>エディタで編集を始めたとき</td></tr>
+          <tr><td><code>UpdateEditor</code></td><td>編集中・一時停止中の毎フレーム</td></tr>
+          <tr><td><code>DrawTransparent</code></td><td>半透明の物を描く順番が来たとき</td></tr>
+          <tr><td><code>DrawDebug</code></td><td>デバッグ表示（確認用の線）を描くとき</td></tr>
+          <tr><td><code>DebugComponent</code></td><td>Inspectorにこの部品の設定を表示するとき</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>ほかのプログラムからは、<code>Play</code>（出し始める）、<code>Stop</code>（止める。出ている粒は寿命まで残る）、<code>Emit(個数)</code>（今すぐまとめて出す）、<code>Clear</code>（全部消す）、<code>SetEffectName</code>（レシピを変える）を使えます。</p>
+  </div>
+
+  <h3 id="sec-3">{{ch:emitter}}-3　中で使う関数</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h" start="private:" until="\tvoid ResetEmission();"-->
+  <div class="explain">
+    <p>中だけで使う関数です。<code>Simulate</code>は、Play中の更新とエディタでのプレビューの両方で使う、共通の「動かして出す」処理です。<code>allowEmission</code>（出してよいか）だけを変えて呼び分けます。同じ処理を2か所に書くと、片方だけ直し忘れることがあるので、1つにまとめています。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:emitter}}-4　設定と、動いている間の記録</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.h" start="// 設定値" until="};"-->
+  <div class="explain">
+    <p>「設定値」はInspectorで変えられてシーンのファイルに保存される値、「実行時の状態」は動かしている間だけ使う記録です。</p>
+    <ul>
+      <li><code>mPreviewInEdit</code>：エディタで編集中も粒を出し続けるか。練習場ではONにして、Playを押さなくても見た目を確かめられるようにしています。ゲーム本編ではOFFにします。</li>
+      <li><code>mDirection</code>：粒を出す向き。物の回転に合わせて向きも回ります。</li>
+      <li><code>mInheritVelocity</code>：じょうろが動く速さを、粒に何割引き継ぐか。マイナスにすると、進む向きと逆に流れます。</li>
+      <li><code>mEmitBudget</code>：まだ出していない粒の「端数」。下の{{sec:emitter:9}}の貯金箱の話で説明します。</li>
+      <li><code>mPreviousPosition</code>：前のフレームの位置。今の位置との差から、動いた距離と速さを計算します。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-5">{{ch:emitter}}-5　cppファイルの準備と決まった数</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start='#include "ParticleEmitter.h"' until="}"-->
+  <div class="explain">
+    <ul>
+      <li><code>MaxEmitPerFrame = 128</code>：1フレームに出す数の上限。ゲームが一瞬止まった後や、エディタで物を大きくドラッグしたときに、粒がかたまりで大量に出ないようにします。</li>
+      <li><code>MaxParticleCapacity = 4096</code>：設定できる上限数の最大。入力ミスで巨大なメモリを取らないようにします。</li>
+      <li><code>FloorRayStartHeight = 1</code>・<code>FloorSearchDistance = 100</code>：床を探す光線（レイ）の始まりの高さと、探す距離。</li>
+      <li><code>DebugDirectionLength = 3</code>：確認用に表示する向きの線の長さ。</li>
+      <li><code>DefaultManualBurstCount = 10</code>：Inspectorの「Burst」ボタンで、まとめ出しの数が0のときに出す数。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">{{ch:emitter}}-6　コンストラクタ：設定をInspectorとファイルに登録する</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="ParticleEmitter::ParticleEmitter(" end="block"-->
+  <div class="explain">
+    <p><code>RegisterFloatProperty("キー", "表示名", 変数, ドラッグの速さ, 最小, 最大)</code>のように登録すると、このプロジェクトの仕組みが、Inspectorへの表示とシーンファイルへの保存・読み込みを自動でやってくれます。キー（<code>"RatePerSecond"</code>など）は、シーンのJSONに書かれる名前です。</p>
+    <p>レシピの名前<code>"Effect"</code>は<code>PropertyFlags::Serialize</code>（保存だけ）で登録しています。Inspectorには、文字を打つ欄ではなく、一覧から選ぶ欄（{{ref:editor}}）を出したいからです。<code>ParticleCount</code>は逆に、表示だけして保存しない、読み取り専用の値です。</p>
+  </div>
+
+  <h3 id="sec-7">{{ch:emitter}}-7　Play・編集の始まりと毎フレームの更新</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::StartRuntime()" before="void ParticleEmitter::Play()"-->
+  <div class="explain">
+    <ul>
+      <li><code>StartRuntime</code>：前の粒や記録を捨て、<code>mPlayOnStart</code>なら出し始めます。</li>
+      <li><code>UpdateRuntime</code>：Play中は、<code>mIsPlaying</code>（出している最中か）に合わせて<code>Simulate</code>します。</li>
+      <li><code>StartEditor</code>：編集を始めたときも、記録を捨てます。</li>
+      <li><code>UpdateEditor</code>：編集中は、<code>mPreviewInEdit</code>がONのときだけ粒を出します。ただし、一時停止中（Pause）にもこの関数は呼ばれるので、そのときは何もしません。ゲームの時間が止まっているのに粒だけ動くのはおかしいからです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-8">{{ch:emitter}}-8　Play・Emit・レシピの用意</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::Play()" before="void ParticleEmitter::Simulate("-->
+  <div class="explain">
+    <ul>
+      <li><code>Play</code>：出している状態にして、貯金とタイマーを0に戻し、<code>mBurstCount</code>個をまとめて出します。</li>
+      <li><code>Emit(count)</code>：今の位置からcount個を出します。Playしていなくても出せるので、「割れた瞬間に破片を20個」のような使い方ができます。</li>
+      <li><code>EnsureEffect</code>：レシピがまだ無いか、Inspectorで名前が変わっていたら、図書室から借り直して飼育係に渡します。上限数も設定に合わせます。名前を毎フレーム比べるだけなので、ファイルを読むのは名前が変わったときだけです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-9">{{ch:emitter}}-9　Simulate：動かして、出す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::Simulate(" end="block"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>先に動かす</dt><dd>新しい粒を出す<strong>前に</strong>、今いる粒を動かします。逆にすると、生まれたばかりの粒がすぐに1フレーム分進んでしまい、出る位置がずれるからです。</dd></div>
+      <div><dt>動いた量</dt><dd>今の位置 − 前の位置 ＝ このフレームで動いた量<code>frameMove</code>。それを時間で割ると速度になります。最初のフレームは前の位置が無いので0にします。</dd></div>
+      <div><dt>貯金する</dt><dd>「1秒あたりの数 × 時間 ＋ 1単位あたりの数 × 動いた距離」を<code>mEmitBudget</code>に足します。</dd></div>
+      <div><dt>出す</dt><dd>貯金の整数部分だけ粒を出し（上限128）、出した分を引きます。残りの貯金が1を超えていたら1に減らします。ゲームが重くて上限で出しきれなかった分を、次のフレームに持ち越して出し続けないためです。</dd></div>
+      <div><dt>まとめ出し</dt><dd><code>mBurstTimer</code>に時間を足し、間隔を超えたら<code>BurstCount</code>個を出します。<code>fmod</code>（割り算の余り）でタイマーを戻します。何回分も時間が過ぎていても1回分だけ出すのは、かたまりで大量に出るのを防ぐためです。</dd></div>
+      <div><dt>止まっている間</dt><dd>貯金を0にします。止まっている間の端数を持ち越すと、再開した瞬間にたまった分がまとめて出てしまうからです。</dd></div>
+    </dl>
+  </div>
+  <div class="box tatoe">
+    <span class="box-label">たとえると：貯金箱</span>
+    <p>1秒に10個出したいとき、1フレーム（1/60秒）では10÷60＝0.166…個です。粒を0.166個だけ出すことはできません。そこで、端数を貯金箱にためていき、1個分たまったら1個出します。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>フレーム</th><th>足す量</th><th>貯金</th><th>出す数</th><th>残り</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">0</td><td class="num">0.167</td></tr>
+        <tr><td class="num">2</td><td class="num">0.167</td><td class="num">0.333</td><td class="num">0</td><td class="num">0.333</td></tr>
+        <tr><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+        <tr><td class="num">6</td><td class="num">0.167</td><td class="num">1.000</td><td class="num">1</td><td class="num">0.000</td></tr>
+        <tr><td class="num">7</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">0</td><td class="num">0.167</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">表{{ch:emitter}}-1　1秒に10個（1フレームに約0.167個）のときの貯金箱。6フレームに1個ずつ出て、1秒（60フレーム）でちょうど10個になります。</p>
+
+  <h3 id="sec-10">{{ch:emitter}}-10　EmitBatch：まとめて出す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::EmitBatch(" end="block"-->
+  <div class="explain">
+    <ul>
+      <li><strong>向き</strong>：<code>Vector3::Transform(mDirection, 回転)</code>で、設定の向きを物の回転に合わせて回します。物を傾ければ、粒の向きも傾きます。</li>
+      <li><strong>床</strong>：レシピが床ではね返る設定のときだけ、床の高さを調べます。まとめて出す粒は同じ床を使うので、調べるのは1回だけです。</li>
+      <li><strong>引き継ぐ速度</strong>：じょうろの速度 × <code>mInheritVelocity</code>。</li>
+      <li><strong>出す位置1</strong>：<code>position − frameMove × サイコロ</code>で、このフレームにじょうろが通った線の上のどこかにします。速く動いているときに、粒が1か所からかたまって出るのを防ぎます。</li>
+      <li><strong>出す位置2</strong>：<code>ShapeRadius</code>が0より大きければ、その半径の球の中に散らします。向きは全方向（180度の円すい）から選び、距離は「半径 × サイコロの3乗根（<code>cbrt</code>）」にします。ふつうにサイコロを掛けると、球の中心の近くに粒が集まりすぎるからです。球の体積は半径の3乗に比例するので、3乗根を取ると、どの場所にも同じ割合で散らばります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-11">{{ch:emitter}}-11　床を探す・記録を捨てる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="float ParticleEmitter::FindFloorHeight(" before="void ParticleEmitter::DrawTransparent("-->
+  <div class="explain">
+    <p><strong>レイキャスト</strong>は、見えない光線をまっすぐ飛ばして、何かに当たるかを調べる方法です。じょうろより1単位上から、真下へ101単位の光線を飛ばします。少し上から始めるのは、じょうろが床にわずかに埋まっていても床を見つけるためです。当たったら、始まりの高さ − 当たるまでの距離 ＝ 床の高さです。当たらなければ<code>NoFloor</code>を返します。第2引数の<code>mOwner</code>は「自分自身には当たらないで」という指定です。</p>
+    <p><code>ResetEmission</code>は、粒・貯金・タイマー・前の位置の記録をすべて捨てます。</p>
+  </div>
+
+  <h3 id="sec-12">{{ch:emitter}}-12　描く・確認用の線を描く</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::DrawTransparent(" before="void ParticleEmitter::DebugComponent()"-->
+  <div class="explain">
+    <p><code>DrawTransparent</code>は、この部品が有効なときに飼育係に描かせるだけです。<code>DrawDebug</code>は、デバッグ表示がONのときに、粒を出す向きを黄色い線で、<code>ShapeRadius</code>の範囲を球で表示します。Inspectorで向きや範囲を調整するときに、画面で確かめられます。</p>
+  </div>
+
+  <h3 id="sec-13">{{ch:emitter}}-13　Inspectorの表示</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/ParticleEmitter.cpp" start="void ParticleEmitter::DebugComponent()" end="block"-->
+  <div class="explain">
+    <p>まず<code>Component::DebugComponent()</code>（親クラスの処理）で、{{sec:emitter:6}}で登録した設定を表示します。その下に、{{ref:editor}}の調整パネルと、「Burst」（まとめて出してみる）・「Clear」（全部消す）のボタンを並べます。<code>ImGui::Button</code>は、押されたフレームだけ<code>true</code>を返します。</p>
+  </div>

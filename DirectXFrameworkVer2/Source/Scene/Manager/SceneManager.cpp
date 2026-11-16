@@ -3,6 +3,7 @@
 #include "AlphaScene.h"
 #include "Scene/TitleScene.h"
 #include "Scene/LoadingScene.h"
+#include "Scene/ParticleScene.h"
 #include "Debugger.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
@@ -24,6 +25,8 @@ const char* SceneNameToString(SceneName sceneName)
         return "AlphaScene";
     case SceneName::Loading:
         return "LoadingScene";
+    case SceneName::Particle:
+        return "ParticleScene";
     default:
         return "Unknown";
     }
@@ -386,6 +389,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneName sceneName)
 
     case SceneName::Loading:
         return std::make_unique<LoadingScene>();
+
+    case SceneName::Particle:
+        return std::make_unique<ParticleScene>();
 
     default:
         return nullptr;

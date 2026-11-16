@@ -412,6 +412,10 @@
                     "RunAnimation": "Warden_DragStride_v30",
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30"
+                },
+                {
+                    "Enable": true,
+                    "Type": "WeaponSparkEmitter"
                 }
             ],
             "Layer": 1,

@@ -6,6 +6,7 @@
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include "ParticleEmitter.h"
 #include <algorithm>
 #include <array>
 #include <cfloat>
@@ -34,6 +35,10 @@ BottleItem::BottleItem(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
 	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
 	RegisterFloatProperty("TrajectoryOpacity", "Trajectory Opacity", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
+	RegisterStringProperty("ShardEffect", "Shard Effect", mShardEffectName);
+	RegisterIntProperty("ShardCount", "Shard Count", mShardCount, 1.0f, 0, 128);
+	RegisterStringProperty("GlintEffect", "Glint Effect", mGlintEffectName);
+	RegisterIntProperty("GlintCount", "Glint Count", mGlintCount, 1.0f, 0, 128);
 	RegisterFloatProperty("TrajectoryStartWidth", "Trajectory Start Width", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
 	RegisterFloatProperty("TrajectoryEndWidth", "Trajectory End Width", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
 	RegisterFloatProperty("ImpactMarkerSize", "Impact Marker Size", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
@@ -485,7 +490,31 @@ void BottleItem::Crack()
 	crackSound.seLabel = SELabel::GlassCrack;
 	crackSound.source = mOwner;                          //発生源のゲームオブジェクトを指定
 	SoundEventSystem::GetInstance().Emit(crackSound);
+	SpawnBreakParticles(crackSound.position);
 
 	mState = BottleState::End;
 	mOwner->Destroy(); //瓶のゲームオブジェクトを破棄する
+}
+
+void BottleItem::SpawnBreakParticles(const DirectX::SimpleMath::Vector3& breakPosition) const
+{
+	// 瓶の基点は底にあり、床で割れたときは床の面と同じ高さになる。そこから出すと半分の破片が床の下から始まるため、
+	// 瓶の胴の高さだけ持ち上げた位置を中心にし、さらに胴の太さほどの球の中へ散らして、瓶の形から崩れたように見せる。
+	constexpr float BreakCenterHeight = 1.5f;
+	constexpr float BreakSpreadRadius = 0.8f;
+	// 破片は当たった面から跳ね返るように、飛んできた向きの逆へ傾けて上へ飛ばす。
+	// 面の向きは衝突結果に含まれないため、壁でも床でも手前の上側へ散る向きとして、来た向きの逆と真上を混ぜる。
+	constexpr float BackwardBias = 0.6f;
+
+	DirectX::SimpleMath::Vector3 incoming = mVelocity;
+	DirectX::SimpleMath::Vector3 scatterDirection = DirectX::SimpleMath::Vector3::Up;
+	if (incoming.LengthSquared() > MathUtility::ZeroEpsilon)
+	{
+		incoming.Normalize();
+		scatterDirection = DirectX::SimpleMath::Vector3::Up - incoming * BackwardBias;
+	}
+
+	const DirectX::SimpleMath::Vector3 center = breakPosition + DirectX::SimpleMath::Vector3::Up * BreakCenterHeight;
+	ParticleEmitter::SpawnBurst(mShardEffectName, center, scatterDirection, mShardCount, BreakSpreadRadius);
+	ParticleEmitter::SpawnBurst(mGlintEffectName, center, scatterDirection, mGlintCount, BreakSpreadRadius);
 }

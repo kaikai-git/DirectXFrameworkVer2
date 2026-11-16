@@ -1,0 +1,348 @@
+<p><code>ParticleSystem</code>は、パーティクルの心臓部です。粒を生まれさせ、毎フレーム動かし、寿命が来たら消し、最後に全部をまとめて描きます。1つのシステムは1つのレシピだけを使います。火花と光のように別のレシピを使いたいときは、システムを2つ用意します。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>金魚すくいの屋台の飼育係です。係の人は、水そう（配列）に入れられる金魚の数（上限）を決めていて、新しい金魚を入れ、毎日世話をし、寿命が来た金魚を水そうから出します。どこから金魚を仕入れるか（いつ粒を出すか）は、お店の人（じょうろやスイッチ）が決めます。</p>
+  </div>
+
+  <h3 id="sec-1">{{ch:system}}-1　クラスの説明</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="#pragma once" until="{"-->
+  <div class="explain">
+    <p><code>class Renderer;</code>のように名前だけを書く行は<strong>前方宣言</strong>です。「こういう名前のクラスがあります。中身はあとで」という予告で、ヘッダーの読み込みを減らしてビルドを速くします。コメントには、{{ref:particles}}で説明した「CPUで計算して、まとめて1回で描く」という方針が書かれています。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:system}}-2　床が無いことを表す数と、1粒の状態</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="public:" until="\t};"-->
+  <div class="explain">
+    <p><code>NoFloor = -FLT_MAX</code>：<code>FLT_MAX</code>はfloatで表せるいちばん大きい数です。マイナスを付けると、いちばん小さい数になります。床の高さをこの数にしておけば、どんな粒もそれより下には行かないので、決してはね返りません。「床なし」を特別な場合分けなしで表せる工夫です。</p>
+    <p><code>struct Particle</code>は、{{ref:particles}}の表で紹介した1粒の情報です。床の高さ<code>floorHeight</code>を粒ごとに持っているのは、毎フレーム粒ごとに床を探す（光線を飛ばす）と時間がかかるので、生まれたときに調べた高さを覚えておくためです。</p>
+  </div>
+
+  <h3 id="sec-3">{{ch:system}}-3　作り方と設定の入れ替え</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="explicit ParticleSystem(" until="\tstd::size_t GetCapacity()"-->
+  <div class="explain">
+    <ul>
+      <li>コンストラクタ（クラスと同じ名前の関数）は、作るときに呼ばれます。<code>capacity = 256</code>は「何も言わなければ256粒まで」という意味です。<code>explicit</code>は、数字が勝手にParticleSystemに変換されるのを防ぐ印です。</li>
+      <li><code>SetEffect</code>：使うレシピを入れ替えます。<code>std::move</code>は「コピーせずに中身を引っ越しさせる」という意味です。<code>const ParticleEffect</code>なので、飼育係はレシピを読むだけで、書き換えません。</li>
+      <li><code>SetCapacity</code>：水そうの大きさ（同時に存在できる数）を変えます。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-4">{{ch:system}}-4　粒を出す・動かす・描く</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="bool Emit(" until="\tvoid Draw(Renderer* renderer);"-->
+  <div class="explain">
+    <ul>
+      <li><code>Emit</code>：レシピの範囲からサイコロで値を選んで、1粒を出します。<code>direction</code>は「だいたいこの向き」で、そこからレシピの<code>spreadAngle</code>の分だけばらつきます。<code>baseVelocity</code>は、動いている物から出すときに、その動きを粒に引き継ぐための速度です。</li>
+      <li><code>EmitParticle</code>：状態を全部自分で決めた粒を出します。テストで、決まった動きを確かめるときに便利です。</li>
+      <li><code>Update</code>：全部の粒を動かします。</li>
+      <li><code>Clear</code>：全部消します。<code>GetParticles</code>：今いる粒の一覧を見せます。</li>
+      <li><code>Draw</code>：全部描きます。半透明（AlphaBlend）のときは、奥にある粒から順番に描きます（{{sec:system:20}}）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-5">{{ch:system}}-5　計算だけをする2つの関数</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="static void AppendParticleVertices(" until="\t\tfloat randomAngle);"-->
+  <div class="explain">
+    <p>この2つには<code>static</code>が付いています。特定の飼育係に関係なく、渡された値だけで計算する関数なので、テストから直接呼んで確かめられます。</p>
+    <ul>
+      <li><code>AppendParticleVertices</code>：1粒を「三角形2枚でできた四角い板」にして、頂点の列に追加します。コメントにある「乗算済み」の考え方は{{sec:system:15}}でくわしく説明します。</li>
+      <li><code>CalculateConeDirection</code>：円すいの中から、ランダムな向きを1つ選びます（{{sec:system:18}}）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">{{ch:system}}-6　飼育係が持っているもの</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.h" start="private:" until="};"-->
+  <div class="explain">
+    <ul>
+      <li><code>mEffect</code>：今使っているレシピ。</li>
+      <li><code>mParticles</code>：生きている粒の列（水そう）。</li>
+      <li><code>mCapacity</code>：水そうの大きさ。</li>
+      <li><code>mVertices</code>：描くための頂点の列。毎フレーム作り直しますが、入れ物自体は捨てずに使い回します。毎回新しく作ると、メモリを用意する時間がかかるからです。</li>
+      <li><code>mDrawOrder</code>：奥から描くための順番表。</li>
+      <li><code>mTexture</code>/<code>mLoadedTextureKey</code>：画像と、その画像を読み込んだときの名前。名前が変わったら読み直します。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-7">{{ch:system}}-7　cppファイルの準備と、1回に進める時間の上限</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start='#include "ParticleSystem.h"' until="\tconstexpr float MaxSimulationStep"-->
+  <div class="explain">
+    <p><code>MaxSimulationStep = 0.1f</code>は、1回の更新で進める時間の上限です。ゲームの読み込み直後などは、1フレームが2秒かかることもあります。そのまま2秒分を1回で進めると、粒が床を突き抜けて遠くへ飛んでいってしまいます。そこで、どんなに時間がたっていても、1回で進めるのは0.1秒までにしています。</p>
+  </div>
+
+  <h3 id="sec-8">{{ch:system}}-8　シェーダーは1回だけ作る</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="struct LazyShader" end="block"-->
+  <div class="explain">
+    <p><strong>シェーダー</strong>は、GPUで動く「色の塗り方」のプログラムです（{{ref:shaders}}）。作るのに時間がかかるので、<code>LazyShader</code>（怠け者のシェーダー）は、<strong>初めて使うときに1回だけ</strong>作ります。</p>
+    <p>作るのに失敗したら<code>hasFailed</code>を<code>true</code>にして、二度と作り直しません。失敗するたびに毎フレーム作り直すと、エラーが1秒に60回も出て、ゲームが重くなるからです。そのときは粒を描くのをあきらめます。</p>
+  </div>
+
+  <h3 id="sec-9">{{ch:system}}-9　みんなで使う道具置き場</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="struct ParticleRenderResources" before="Vertex2D MakeVertex("-->
+  <div class="explain">
+    <p>シェーダー3種類と、頂点を入れる箱（頂点バッファ）を、すべての飼育係で共有します。敵が3体いて、それぞれが火花の飼育係を持っていても、シェーダーは1回しか作られません。関数の中の<code>static</code>変数なので、最初に呼ばれたときに1回だけ作られます（{{sec:library:5}}と同じ仕組み）。</p>
+  </div>
+
+  <h3 id="sec-10">{{ch:system}}-10　頂点を作る道具と、四角を三角形2枚にする道具</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="Vertex2D MakeVertex(" until="}"-->
+  <div class="explain">
+    <p><strong>頂点</strong>は、板の角の点です。<code>Vertex2D</code>には、位置・色・<strong>UV</strong>の3つを入れます。UVは「板の中のどこか」を表す座標で、左上が(0, 0)、右下が(1, 1)です。シェーダーはUVを見て、「ここは板の真ん中だから明るく」「ここは端だから暗く」と塗り分けます。</p>
+    <p>GPUは三角形しか描けないので、四角い板は三角形2枚に分けます。<code>AppendQuad</code>は、4つの角を<code>{0, 1, 2, 1, 3, 2}</code>の順に並べて、6個の頂点を追加します。</p>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 420 190" width="420" role="img" aria-label="四角い板を三角形2枚に分ける図。左上0、右上1、左下2、右下3。三角形は0-1-2と{{ch:particles}}-3-2">
+        <polygon points="80,30 260,30 80,160" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+        <polygon points="260,30 260,160 80,160" class="fill-spark-soft stroke-spark" stroke-width="2"/>
+        <circle cx="80" cy="30" r="5" class="ink"/><circle cx="260" cy="30" r="5" class="ink"/>
+        <circle cx="80" cy="160" r="5" class="ink"/><circle cx="260" cy="160" r="5" class="ink"/>
+        <text x="66" y="24" text-anchor="end" class="ink mono">0 (0,0)</text>
+        <text x="274" y="24" class="ink mono">1 (1,0)</text>
+        <text x="66" y="176" text-anchor="end" class="ink mono">2 (0,1)</text>
+        <text x="274" y="176" class="ink mono">3 (1,1)</text>
+        <text x="130" y="80" class="fill-accent">三角形 0-1-2</text>
+        <text x="170" y="130" class="fill-spark">三角形 1-3-2</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:system}}-1　板の4つの角（番号とUV）と、2枚の三角形。</figcaption>
+  </figure>
+
+  <h3 id="sec-11">{{ch:system}}-11　作るときに水そうを用意する</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="ParticleSystem::ParticleSystem(" before="bool ParticleSystem::Emit("-->
+  <div class="explain">
+    <p><code>SetCapacity</code>は、今いる粒が新しい上限より多ければ、末尾の分を捨てます（<code>resize</code>）。そして<code>reserve</code>で、上限の数まで先に場所を確保します。<code>std::vector</code>は、場所が足りなくなるたびに大きな場所へ引っ越しをするので、最初に広い場所を取っておけば、粒が増えても引っ越しが起きません。</p>
+  </div>
+
+  <h3 id="sec-12">{{ch:system}}-12　Emit：1粒を生まれさせる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="bool ParticleSystem::Emit(" end="block"-->
+  <div class="explain">
+    <ol>
+      <li>レシピが無ければ出しません。</li>
+      <li>向き<code>direction</code>を<code>axis</code>（軸）にコピーし、長さがほぼ0なら真上にします。そして<code>Normalize()</code>で長さを1にします。長さ1にしておかないと、次の円すいの計算が正しくできないからです。</li>
+      <li><code>CalculateConeDirection</code>で、軸を中心にした円すいの中からランダムな向きを1つ選びます。角度は度からラジアンに変換して渡します（<code>XMConvertToRadians</code>。180度＝3.14ラジアン）。</li>
+      <li>速度＝「選んだ向き × ランダムな速さ ＋ 引き継ぐ速度」。引き継ぐ速度も<code>FiniteOr</code>で壊れた数を防ぎます。</li>
+      <li>寿命・大きさもレシピの範囲からランダムに選びます。</li>
+      <li>傾き：<code>randomRotation</code>なら0〜2π（360度）のどこか、そうでなければ0。</li>
+      <li>回る向き：サイコロが0.5未満なら左回り、それ以外は右回り。全部の破片が同じ向きに回ると不自然だからです。</li>
+      <li>最後に<code>EmitParticle</code>で水そうに入れます。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-13">{{ch:system}}-13　EmitParticle：水そうに入れる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="bool ParticleSystem::EmitParticle(" end="block"-->
+  <div class="explain">
+    <p>水そうがいっぱいなら入れません。古い粒を追い出して入れ替える方法もありますが、尾を引いて飛んでいる途中の線が突然消えると目立つので、新しい方をあきらめます。寿命が0以下の粒も、1フレームも見えないので入れません。</p>
+    <p><code>!(particle.lifetime &gt; 0.0f)</code>と書いているのは、寿命がNaN（壊れた数）のときも「入れない」側に入れるためです。NaNは、どんな比べ方をしても<code>false</code>になる不思議な数なので、「0より大きい」が<code>false</code>なら入れない、と書くと安全です。</p>
+  </div>
+
+  <h3 id="sec-14">{{ch:system}}-14　Update：全部の粒を動かす</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="void ParticleSystem::Update(" end="block"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>時間を決める</dt><dd>経過時間を0〜0.1秒の間に収めた<code>step</code>を使います（{{sec:system:7}}）。0なら何もしません。</dd></div>
+      <div><dt>空気抵抗</dt><dd><code>dragScale = exp(−airDrag × step)</code>。速さに毎回この数を掛けると、{{ref:toolbox}}のexpの減り方になります。</dd></div>
+      <div><dt>年を取る</dt><dd>まず<code>age</code>に<code>step</code>を足します。寿命を超えたら、その粒を消します（下の図{{ch:system}}-2）。</dd></div>
+      <div><dt>重力</dt><dd><code>velocity.y -= gravity × step</code>。下向きの速さが、毎秒<code>gravity</code>ずつ増えます。</dd></div>
+      <div><dt>空気抵抗</dt><dd>速度に<code>dragScale</code>を掛けて、少し遅くします。</dd></div>
+      <div><dt>移動</dt><dd><code>position += velocity × step</code>。速度を先に変えてから位置を動かすと、計算が安定します（ゲームでよく使う方法です）。</dd></div>
+      <div><dt>回転</dt><dd>回転速度の分だけ傾きを進めます。</dd></div>
+      <div><dt>床ではね返る</dt><dd>床ではね返る設定で、床より下に行き、しかも下へ向かっているときだけ、位置を床の上に戻し、下向きの速さを反転して<code>restitution</code>倍、横向きの速さを<code>friction</code>倍にします。「下へ向かっているとき」に限っているのは、はね上がった直後の上向きの速さを、もう一度ひっくり返さないためです。</dd></div>
+    </dl>
+    <p>計算の例（テストと同じ数）：重力10、高さ10、横向きの速さ10の粒を0.1秒動かすと、下向きの速さは10×0.1＝1、高さは10−1×0.1＝<strong>9.9</strong>、横の位置は10×0.1＝<strong>1</strong>になります。</p>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 520 200" width="520" role="img" aria-label="寿命が来た粒を末尾の粒と入れ替えて消す図">
+        <text x="10" y="22" class="ink">① 2番の粒（C）の寿命が来た</text>
+        <g class="mono">
+          <rect x="40" y="34" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="75" y="57" text-anchor="middle" class="ink">A</text>
+          <rect x="120" y="34" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="155" y="57" text-anchor="middle" class="ink">B</text>
+          <rect x="200" y="34" width="70" height="36" rx="6" class="fill-spark-soft stroke-spark" stroke-width="2"/><text x="235" y="57" text-anchor="middle" class="fill-spark">C ✕</text>
+          <rect x="280" y="34" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="315" y="57" text-anchor="middle" class="ink">D</text>
+          <rect x="360" y="34" width="70" height="36" rx="6" class="fill-accent-soft stroke-accent" stroke-width="2"/><text x="395" y="57" text-anchor="middle" class="fill-accent">E</text>
+          <path d="M395,74 C395,100 235,100 235,78" class="fill-none stroke-accent" stroke-width="2" marker-end="url(#arrow-accent)"/>
+        </g>
+        <text x="10" y="128" class="ink">② 末尾のEをCの席へ移し、末尾を消す。番号は進めず、次はEを更新する</text>
+        <g class="mono">
+          <rect x="40" y="142" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="75" y="165" text-anchor="middle" class="ink">A</text>
+          <rect x="120" y="142" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="155" y="165" text-anchor="middle" class="ink">B</text>
+          <rect x="200" y="142" width="70" height="36" rx="6" class="fill-accent-soft stroke-accent" stroke-width="2"/><text x="235" y="165" text-anchor="middle" class="fill-accent">E</text>
+          <rect x="280" y="142" width="70" height="36" rx="6" class="fill-paper stroke-rule" stroke-width="1.5"/><text x="315" y="165" text-anchor="middle" class="ink">D</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>図{{ch:system}}-2　席替えで消す方法。真ん中の粒を消して後ろを1つずつ詰めると、後ろの粒全部を動かすことになります。末尾の粒を空いた席に移すだけなら、1回で済みます。</figcaption>
+  </figure>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>このくり返しが<code>for</code>ではなく<code>while</code>なのは、粒を消したときに<strong>番号（index）を進めない</strong>ためです。移ってきたEはまだ更新していないので、同じ番号をもう一度処理します（<code>continue</code>で、<code>++index</code>を飛ばしています）。順番が入れ替わっても、加算の粒は描く順番で見た目が変わらず、半透明の粒は描く前に並べ替えるので問題ありません。</p>
+  </div>
+
+  <h3 id="sec-15">{{ch:system}}-15　板を作る（共通の準備）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="void ParticleSystem::AppendParticleVertices(" until="\tconst float halfSize"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>寿命の割合</dt><dd><code>lifeRatio = age ÷ lifetime</code>（0〜1）。</dd></div>
+      <div><dt>大きさ</dt><dd>1倍から<code>endSizeScale</code>倍へ、寿命に比例して変えます。式は「1 ＋ （終わりの倍率 − 1）× 割合」。半分の時点で終わりの倍率が3なら、1＋2×0.5＝2倍です。</dd></div>
+      <div><dt>色</dt><dd><code>Color::Lerp(start, end, 割合)</code>で、始めの色と終わりの色の間の色を作ります。Lerp（ラープ）は「2つの間を割合で混ぜる」計算です。</dd></div>
+      <div><dt>不透明度</dt><dd>色の不透明度 × 消え方（<code>CalculateFade</code>）。大きさか不透明度が0なら描きません。</dd></div>
+      <div><dt>頂点の色</dt><dd>下の「乗算済み」の説明を見てください。</dd></div>
+      <div><dt>カメラへの向き</dt><dd>粒からカメラへ向かう矢印<code>toCamera</code>を作り、長さ1にします。カメラと粒が重なっていると向きが決まらないので描きません。</dd></div>
+    </dl>
+  </div>
+  <div class="box point">
+    <span class="box-label">ここがポイント：乗算済みアルファ</span>
+    <p>画面に粒を重ねる式を、加算と半透明で1つにまとめる工夫です。GPUには「<strong>結果 ＝ 粒の色 ＋ 背景の色 ×（1 − 粒のα）</strong>」という計算をさせます（αは不透明度）。</p>
+    <ul>
+      <li><strong>半透明</strong>のとき：粒の色には先に不透明度を掛けておき（これを「乗算済み」と呼びます）、αに不透明度を入れます。不透明度0.4なら「粒の色×0.4 ＋ 背景×0.6」になり、背景が6割見えます。</li>
+      <li><strong>加算</strong>のとき：αを<strong>0</strong>にします。すると「粒の色 ＋ 背景×1」になり、背景をそのまま残して色を足すだけになります。</li>
+    </ul>
+    <p>コードの<code>colorScale</code>が「明るさ×不透明度」、<code>coverage</code>が「背景を隠す割合」（加算なら0）です。</p>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 540 170" width="540" role="img" aria-label="加算と半透明の重ね方の比較">
+        <text x="135" y="22" text-anchor="middle" class="ink">加算（α＝0）</text>
+        <rect x="20" y="36" width="60" height="60" rx="6" fill="#28324a"/>
+        <text x="50" y="114" text-anchor="middle" class="muted-fill">背景</text>
+        <text x="96" y="72" text-anchor="middle" class="ink">＋</text>
+        <rect x="112" y="36" width="60" height="60" rx="6" fill="#d9772a"/>
+        <text x="142" y="114" text-anchor="middle" class="muted-fill">粒の色</text>
+        <text x="188" y="72" text-anchor="middle" class="ink">＝</text>
+        <rect x="204" y="36" width="60" height="60" rx="6" fill="#ffa954"/>
+        <text x="234" y="114" text-anchor="middle" class="muted-fill">明るくなる</text>
+        <text x="405" y="22" text-anchor="middle" class="ink">半透明（α＝0.6）</text>
+        <rect x="290" y="36" width="60" height="60" rx="6" fill="#28324a"/>
+        <text x="320" y="114" text-anchor="middle" class="muted-fill">背景×0.4</text>
+        <text x="366" y="72" text-anchor="middle" class="ink">＋</text>
+        <rect x="382" y="36" width="60" height="60" rx="6" fill="#8f8a84"/>
+        <text x="412" y="114" text-anchor="middle" class="muted-fill">粒の色×0.6</text>
+        <text x="458" y="72" text-anchor="middle" class="ink">＝</text>
+        <rect x="474" y="36" width="60" height="60" rx="6" fill="#66676d"/>
+        <text x="504" y="114" text-anchor="middle" class="muted-fill">混ざる</text>
+        <text x="270" y="152" text-anchor="middle" class="ink mono">結果 ＝ 粒の色（乗算済み） ＋ 背景 ×（1 − α）</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:system}}-3　同じ1つの式で、αを0にすると加算、αに不透明度を入れると半透明になります。</figcaption>
+  </figure>
+
+  <h3 id="sec-16">{{ch:system}}-16　カメラを向いた板（Billboard）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="if (effect.renderMode == ParticleRenderMode::Billboard)" end="block"-->
+  <div class="explain">
+    <p>Billboard（ビルボード）は「看板」という意味です。道路わきの看板のように、いつも見ている人の方を向きます。カメラの右方向<code>cameraRight</code>と上方向<code>cameraUp</code>を使って板を張れば、板は必ず画面と平行になります。</p>
+    <p>傾けるときは、右と上の矢印を回転角だけ回します。<code>right = cameraRight × cos ＋ cameraUp × sin</code>、<code>up = cameraUp × cos − cameraRight × sin</code>は、2本の矢印をそろって回す、円の公式（cos・sin）を使った計算です。角度が0なら元のまま、90度なら「右」が「上」に変わります。最後に半分の大きさ<code>halfSize</code>を掛けて、中心から角までの長さにしています。</p>
+  </div>
+
+  <h3 id="sec-17">{{ch:system}}-17　飛ぶ向きに伸びる板（Streak）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="// 尾は速度と逆向きに伸ばし" until="}"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>尾の長さ</dt><dd><code>streak = velocity × streakSeconds</code>。速さ40、0.04秒なら長さ1.6の尾です。</dd></div>
+      <div><dt>向き</dt><dd>尾の矢印を長さで割って、長さ1の向きにします。止まりかけて長さがほぼ0なら、向きが決まらないので、画面の上方向を使います。</dd></div>
+      <div><dt>最低の長さ</dt><dd>遅い粒でも、線の太さより短くしません。短すぎるとつぶれた板になるので、点に見えるようにします。</dd></div>
+      <div><dt>幅の向き</dt><dd><code>side = direction.Cross(toCamera)</code>。飛ぶ向きとカメラへの向きの<strong>両方に直角</strong>な向き（外積）に幅を取ると、板の面がいつもカメラの方を向きます。粒がカメラへまっすぐ飛んでくると外積が0になるので、そのときは画面の横方向を使います。</dd></div>
+      <div><dt>角</dt><dd>先頭<code>head</code>は今の位置、尾<code>tail</code>は飛んできた方向へ戻った位置です。UVは、幅の向きが0〜1、先頭が0で尾が1です。</dd></div>
+    </dl>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 540 210" width="540" role="img" aria-label="ビルボードとストリークの板の形とUV">
+        <text x="120" y="22" text-anchor="middle" class="ink">Billboard（丸い光・煙）</text>
+        <rect x="60" y="40" width="120" height="120" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+        <circle cx="120" cy="100" r="58" class="fill-none stroke-spark" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="120" cy="100" r="4" class="fill-spark"/>
+        <text x="120" y="120" text-anchor="middle" class="ink mono">(0.5, 0.5)</text>
+        <text x="60" y="178" class="muted-fill mono">(0,1)</text>
+        <text x="180" y="36" text-anchor="end" class="muted-fill mono">(1,0)</text>
+        <text x="120" y="200" text-anchor="middle" class="muted-fill">画面とずっと平行</text>
+        <text x="390" y="22" text-anchor="middle" class="ink">Streak（火花）</text>
+        <polygon points="452,54 470,68 330,178 312,164" class="fill-spark-soft stroke-spark" stroke-width="2"/>
+        <line x1="461" y1="61" x2="321" y2="171" class="stroke-spark" stroke-width="1" stroke-dasharray="4 4"/>
+        <circle cx="461" cy="61" r="5" class="fill-spark"/>
+        <text x="476" y="56" class="ink">先頭（今いる所）V＝0</text>
+        <text x="306" y="194" class="ink">尾 V＝1</text>
+        <line x1="400" y1="150" x2="490" y2="80" class="stroke-accent" stroke-width="2" marker-end="url(#arrow-accent)"/>
+        <text x="420" y="168" class="fill-accent">飛ぶ向き</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:system}}-4　2種類の板。Streakは「速さ × 秒数」だけ、飛んできた方向へ尾を伸ばします。</figcaption>
+  </figure>
+
+  <h3 id="sec-18">{{ch:system}}-18　円すいの中から向きを選ぶ</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="Vector3 ParticleSystem::CalculateConeDirection(" end="block"-->
+  <div class="explain">
+    <p>アイスクリームのコーンを逆さにした形を考えます。軸からの角度が<code>spreadAngle</code>以内の向きを、かたよりなく選ぶ関数です。</p>
+    <ol>
+      <li><strong>軸からの傾き</strong>：「軸方向の成分（cos）」を、1から<code>cos(広がり)</code>までの間で一様に選びます。角度そのものを一様に選ぶと、軸のまわりに向きが集まってしまうからです（地球儀で、緯度の線を同じ間隔で引くと、北極の近くほど細かくなるのと同じです）。</li>
+      <li><strong>軸のまわりの向き</strong>：0〜360度のどこかを選びます（<code>around</code>）。</li>
+      <li><strong>軸に直角な2本の矢印</strong>を作ります。軸と平行でない補助の矢印（ふつうは真上、軸が真上に近いときは右）との外積で<code>tangent</code>を、さらに軸と<code>tangent</code>の外積で<code>bitangent</code>を作ります。3本がおたがいに直角な、自分専用の目盛りができます。</li>
+      <li>「軸 × cos ＋（tangent × cos(around) ＋ bitangent × sin(around)）× sin」で向きを組み立て、長さ1にします。</li>
+    </ol>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 420 220" width="420" role="img" aria-label="軸と広がりの角度でできる円すいと、その中のランダムな向き">
+        <ellipse cx="210" cy="60" rx="92" ry="20" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+        <line x1="210" y1="190" x2="118" y2="60" class="stroke-accent" stroke-width="1.5"/>
+        <line x1="210" y1="190" x2="302" y2="60" class="stroke-accent" stroke-width="1.5"/>
+        <line x1="210" y1="190" x2="210" y2="30" class="stroke-ink" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+        <line x1="210" y1="190" x2="170" y2="78" class="stroke-spark" stroke-width="2" marker-end="url(#arrow-spark)"/>
+        <line x1="210" y1="190" x2="262" y2="66" class="stroke-spark" stroke-width="2" marker-end="url(#arrow-spark)"/>
+        <line x1="210" y1="190" x2="226" y2="52" class="stroke-spark" stroke-width="2" marker-end="url(#arrow-spark)"/>
+        <path d="M210,150 A40,40 0 0 1 233,157" class="fill-none stroke-ink" stroke-width="1.5"/>
+        <text x="238" y="150" class="ink mono">spreadAngle</text>
+        <text x="216" y="26" class="ink">軸（出す向き）</text>
+        <text x="300" y="100" class="fill-spark">選ばれた向き</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:system}}-5　軸のまわりに広がる円すい。火花のレシピは35度です。</figcaption>
+  </figure>
+
+  <h3 id="sec-19">{{ch:system}}-19　画像を読み込む</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="Texture* ParticleSystem::EnsureTexture(" end="block"-->
+  <div class="explain">
+    <p>レシピの画像の名前が、前回読み込んだ名前と違うときだけ読み直します。名前から本当のファイルの場所を<code>AssetRegistry</code>（アセットの住所録）で調べ、<code>ResourceManager::LoadTexture</code>で読み込みます。見つからなければ警告を出し、画像の代わりに計算で描く柔らかい形を使います。警告は名前が変わったときだけ出すので、毎フレーム同じ警告が出続けることはありません。</p>
+  </div>
+
+  <h3 id="sec-20">{{ch:system}}-20　Draw その1：カメラを調べて、頂点を作る</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="void ParticleSystem::Draw(" before="ParticleRenderResources& resources = GetParticleRenderResources();"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>カメラの情報</dt><dd><strong>ビュー行列</strong>は「世界をカメラから見た形に直す表」です。その逆の行列（<code>Invert()</code>）は、カメラ自身の位置と向きの表になります。1行目がカメラの右、2行目が上、4行目（<code>Translation()</code>）が位置です。右と上は長さ1にそろえます。カメラに拡大が入っていても、粒の大きさが変わらないようにするためです。</dd></div>
+      <div><dt>描く順番</dt><dd>まず順番表を0, 1, 2, …と並べます。半透明のときだけ、<code>std::sort</code>でカメラから<strong>遠い順</strong>に並べ替えます。手前の粒が奥の粒を隠すので、絵の具を塗るときと同じく奥から描く必要があるからです（画家のアルゴリズム）。距離は√を省いた2乗のまま比べています。比べるだけなら大小関係は同じだからです。</dd></div>
+      <div><dt>頂点を作る</dt><dd>順番表の順に、{{sec:system:15}}〜{{sec:system:17}}の関数で板を作ります。1つもできなければ帰ります。</dd></div>
+    </dl>
+  </div>
+
+  <h3 id="sec-21">{{ch:system}}-21　Draw その2：まとめて1回で描く</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleSystem.cpp" start="ParticleRenderResources& resources = GetParticleRenderResources();" until="}"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>筆を選ぶ</dt><dd>画像があれば画像用、Streakなら線用、それ以外は丸用のシェーダーを使います（{{ref:shaders}}）。</dd></div>
+      <div><dt>箱の大きさ</dt><dd>頂点が箱に入りきらないときは、<strong>必要な数の2倍</strong>の箱を作り直します。粒の数は毎フレーム変わるので、ぴったりの大きさにすると、少し増えるたびに作り直しになってしまうからです。</dd></div>
+      <div><dt>中身を送る</dt><dd><code>vertexBuffer.Update</code>で、今回の頂点をGPUの箱に送ります。</dd></div>
+      <div><dt>ワールド行列</dt><dd>頂点はすでに世界の座標で作ってあるので、「何もしない」行列（単位行列）を渡します。</dd></div>
+      <div><dt>重ね方</dt><dd>今の重ね方の設定を覚えておき、乗算済みアルファの重ね方に変えてから描き、最後に元に戻します。ほかの物の描き方を変えてしまわないためです。</dd></div>
+      <div><dt>描く</dt><dd><code>TRIANGLELIST</code>は「頂点を3つずつ区切って三角形にしてね」という指定です。<code>context-&gt;Draw</code>の<strong>1回</strong>で、全部の粒を描きます。</dd></div>
+    </dl>
+  </div>
+
+  <h3>実験室：数字を変えて火花を観察しよう</h3>
+  <p>下の画面は、ParticleSystemと同じ計算（重力・空気抵抗・床でのはね返り・Streakの尾・消え方）を、このページの中で再現したものです。スライダーを動かすと、その場で火花の様子が変わります。</p>
+  <figure class="screen" aria-label="火花の実験室">
+    <canvas id="lab-canvas" height="220"></canvas>
+    <div class="controls" style="background: var(--paper-raised);">
+      <label for="lab-gravity">重力 Gravity <span class="value" id="lab-gravity-value"></span><input type="range" id="lab-gravity" min="0" max="400" step="5" value="150"></label>
+      <label for="lab-spread">広がる角度 Spread Angle <span class="value" id="lab-spread-value"></span><input type="range" id="lab-spread" min="0" max="90" step="1" value="35"></label>
+      <label for="lab-streak">尾の長さ Streak Seconds <span class="value" id="lab-streak-value"></span><input type="range" id="lab-streak" min="0" max="0.12" step="0.005" value="0.04"></label>
+      <label for="lab-bounce">はね返り Bounce Restitution <span class="value" id="lab-bounce-value"></span><input type="range" id="lab-bounce" min="0" max="1" step="0.05" value="0.35"></label>
+      <label for="lab-rate">量 Sparks / Distance <span class="value" id="lab-rate-value"></span><input type="range" id="lab-rate" min="0" max="10" step="0.5" value="4"></label>
+      <label for="lab-bright">明るさ Brightness <span class="value" id="lab-bright-value"></span><input type="range" id="lab-bright" min="0.5" max="4" step="0.1" value="2.2"></label>
+    </div>
+  </figure>
+  <div class="box try">
+    <span class="box-label">やってみよう</span>
+    <ul>
+      <li>重力を0にすると、火花はどう飛ぶでしょう？ 宇宙空間の火花のようになります。</li>
+      <li>はね返りを1にすると？ 1を超える値をエディタが入れさせないのはなぜか、考えてみましょう（{{sec:effect:15}}）。</li>
+      <li>明るさを1未満にすると、芯が白く光らなくなります。なぜでしょう？（{{sec:effect:4}}）</li>
+    </ul>
+  </div>

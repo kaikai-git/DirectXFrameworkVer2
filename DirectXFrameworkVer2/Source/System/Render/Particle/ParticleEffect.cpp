@@ -17,6 +17,8 @@ namespace
 	constexpr float MinFadeOutExponent = 0.1f;
 	// 寿命が0に近い粒は1フレームも描かれずに消えるため、編集中に0へ寄せても見える長さを残す。
 	constexpr float MinLifetime = 0.01f;
+	// 画像を分けるタイルの数の上限。細かく分けすぎると1枚が数ピクセルになり、形として見分けられないため。
+	constexpr int MaxTextureTiles = 16;
 
 	/**
 	 * @brief JSONに有限な数値があるときだけ読み込む
@@ -43,6 +45,20 @@ namespace
 		if (json.contains(key) && json[key].is_boolean())
 		{
 			value = json[key].get<bool>();
+		}
+	}
+
+	/**
+	 * @brief JSONに整数があるときだけ読み込む
+	 * @param json 読み込み元
+	 * @param key キー
+	 * @param value 読み込み先。キーが無い場合は変更しない
+	 */
+	void ReadInt(const nlohmann::json& json, const char* key, int& value)
+	{
+		if (json.contains(key) && json[key].is_number_integer())
+		{
+			value = json[key].get<int>();
 		}
 	}
 
@@ -155,6 +171,8 @@ void ParticleEffect::Load(const nlohmann::json& json)
 	{
 		textureKey = json["Texture"].get<std::string>();
 	}
+	ReadInt(json, "TextureColumns", textureColumns);
+	ReadInt(json, "TextureRows", textureRows);
 	ReadFloat(json, "StreakSeconds", streakSeconds);
 	ReadColor(json, "StartColor", startColor);
 	ReadColor(json, "EndColor", endColor);
@@ -188,6 +206,8 @@ nlohmann::json ParticleEffect::Save() const
 	json["RenderMode"] = static_cast<int>(renderMode);
 	json["BlendMode"] = static_cast<int>(blendMode);
 	json["Texture"] = textureKey;
+	json["TextureColumns"] = textureColumns;
+	json["TextureRows"] = textureRows;
 	json["StreakSeconds"] = streakSeconds;
 	json["StartColor"] = SaveColor(startColor);
 	json["EndColor"] = SaveColor(endColor);
@@ -233,6 +253,11 @@ bool ParticleEffect::DrawInspector()
 		textureKey = textureBuffer;
 		changed = true;
 	}
+	// タイルは画像を貼るときだけ使われるため、画像が無い間は編集しても見た目が変わらないことを無効表示で示す。
+	ImGui::BeginDisabled(textureKey.empty());
+	changed |= ImGui::DragInt("Texture Columns", &textureColumns, 0.05f, 1, MaxTextureTiles);
+	changed |= ImGui::DragInt("Texture Rows", &textureRows, 0.05f, 1, MaxTextureTiles);
+	ImGui::EndDisabled();
 	// 加算では1を超える色で芯を白く飛ばすため、色の上限を設けずに編集できるようにする。
 	constexpr ImGuiColorEditFlags ColorFlags = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_AlphaBar;
 	changed |= ImGui::ColorEdit4("Start Color", &startColor.x, ColorFlags);
@@ -260,6 +285,8 @@ void ParticleEffect::Sanitize()
 	airDrag = (std::max)(MathUtility::FiniteOr(airDrag, 0.0f), 0.0f);
 	bounceRestitution = std::clamp(MathUtility::FiniteOr(bounceRestitution, 0.0f), 0.0f, 1.0f);
 	bounceFriction = std::clamp(MathUtility::FiniteOr(bounceFriction, 0.0f), 0.0f, 1.0f);
+	textureColumns = std::clamp(textureColumns, 1, MaxTextureTiles);
+	textureRows = std::clamp(textureRows, 1, MaxTextureTiles);
 	streakSeconds = (std::max)(MathUtility::FiniteOr(streakSeconds, 0.0f), 0.0f);
 	brightness = (std::max)(MathUtility::FiniteOr(brightness, 1.0f), 0.0f);
 	fadeInRatio = std::clamp(MathUtility::FiniteOr(fadeInRatio, 0.0f), 0.0f, 1.0f);
@@ -278,4 +305,13 @@ float ParticleEffect::CalculateFade(float lifeRatio) const
 	// 寿命の終わりで必ず0になる曲線にし、指数で途中の明るさの保ち方だけを変える。
 	const float fadeOut = 1.0f - std::pow(ratio, (std::max)(fadeOutExponent, MinFadeOutExponent));
 	return fadeIn * (std::max)(fadeOut, 0.0f);
+}
+
+int ParticleEffect::GetTextureTileCount() const
+{
+	if (textureKey.empty())
+	{
+		return 1;
+	}
+	return std::clamp(textureColumns, 1, MaxTextureTiles) * std::clamp(textureRows, 1, MaxTextureTiles);
 }
