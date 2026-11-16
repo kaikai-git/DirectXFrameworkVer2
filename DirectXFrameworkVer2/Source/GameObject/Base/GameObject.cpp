@@ -437,6 +437,22 @@ GameObject* GameObject::GetParent() const
 	return nullptr;
 }
 
+bool GameObject::IsSelfOrDescendantOf(const GameObject* ancestor) const
+{
+	if (!ancestor)
+	{
+		return false;
+	}
+	for (const GameObject* current = this; current; current = current->GetParent())
+	{
+		if (current == ancestor)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void GameObject::DebugGameObject()
 {
 	//IsActiveフラグ

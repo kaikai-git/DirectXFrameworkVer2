@@ -297,5 +297,15 @@ public:
 
     //親子関連
     GameObject* GetParent() const;
+
+    /**
+     * @brief このGameObjectが指定したGameObject自身か、その子孫かを調べる
+     *
+     * 体の部位や当たり判定は子のGameObjectに分けて置かれることがあるため、
+     * 当たった相手が対象の一部かどうかを親をたどって判定するときに使う。
+     * @param ancestor 祖先として比べるGameObject。nullptrなら常にfalse
+     * @return 自身がancestorか、ancestorの子孫ならtrue
+     */
+    bool IsSelfOrDescendantOf(const GameObject* ancestor) const;
 };
 

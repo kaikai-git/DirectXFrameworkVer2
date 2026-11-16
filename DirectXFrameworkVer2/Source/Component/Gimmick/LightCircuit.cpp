@@ -139,15 +139,10 @@ bool LightCircuit::ContainsSwitch(const GameObject* switchObject) const
 	}
 
 	// プレハブ内のスイッチはUUIDがインスタンスごとに変わるため、参照ではなく親子関係で回路の一員と判定する。
-	if (mCollectChildren)
+	// 回路のオブジェクト自身はスイッチではないため、子孫だけを一員とみなす。
+	if (mCollectChildren && switchObject != mOwner)
 	{
-		for (const GameObject* current = switchObject->GetParent(); current; current = current->GetParent())
-		{
-			if (current == mOwner)
-			{
-				return true;
-			}
-		}
+		return switchObject->IsSelfOrDescendantOf(mOwner);
 	}
 	return false;
 }

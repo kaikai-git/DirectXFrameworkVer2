@@ -288,15 +288,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 9.216038703918457,
-                        "y": 22.233192443847656,
-                        "z": 99.9278564453125
+                        "x": 54.84944152832031,
+                        "y": 35.6417236328125,
+                        "z": -53.951263427734375
                     },
                     "Rotation": {
-                        "w": 0.7099032402038574,
-                        "x": 0.163894921541214,
-                        "y": -0.6674084067344666,
-                        "z": 0.15408417582511902
+                        "w": 0.8275036811828613,
+                        "x": 0.22327862679958344,
+                        "y": -0.4973675310611725,
+                        "z": 0.13420064747333527
                     },
                     "Scale": {
                         "x": 2.0,
@@ -694,7 +694,7 @@
                         "EnemyFootstep08"
                     ],
                     "DashSpeed": 17.661596298217773,
-                    "DashWeaponDragInterval": 0.45,
+                    "DashWeaponDragInterval": 0.44999998807907104,
                     "DashWeaponDragSounds": [
                         "EnemyWeaponDrag01",
                         "EnemyWeaponDrag02",
@@ -705,6 +705,7 @@
                         "EnemyWeaponDrag07"
                     ],
                     "Enable": true,
+                    "TurnSpeed": 180.0,
                     "Type": "EnemyMover",
                     "WalkFootstepSounds": [
                         "EnemyFootstep01",
@@ -713,7 +714,7 @@
                         "EnemyFootstep04"
                     ],
                     "WalkSpeed": 14.000045776367188,
-                    "WalkWeaponDragInterval": 0.6,
+                    "WalkWeaponDragInterval": 0.6000000238418579,
                     "WalkWeaponDragSounds": [
                         "EnemyWeaponDrag01",
                         "EnemyWeaponDrag02",
@@ -740,6 +741,16 @@
                 {
                     "Enable": true,
                     "Type": "EnemyTouch"
+                },
+                {
+                    "Enable": true,
+                    "PatrolPoints": [
+                        "d7c532fc-ef43cfc-ba881f56-f8fc5e9d",
+                        "9869c0ec-2a2903d6-763cae42-699b8a5f",
+                        "b0c46e27-1904f777-e2d12d5a-2515be75",
+                        "7eb0c5df-4b7480f-e838aec7-43c39030"
+                    ],
+                    "Type": "PatrolRouteComponent"
                 },
                 {
                     "AttackDuration": 2.5,
@@ -781,16 +792,6 @@
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0
-                },
-                {
-                    "Enable": true,
-                    "PatrolPoints": [
-                        "d7c532fc-ef43cfc-ba881f56-f8fc5e9d",
-                        "9869c0ec-2a2903d6-763cae42-699b8a5f",
-                        "b0c46e27-1904f777-e2d12d5a-2515be75",
-                        "7eb0c5df-4b7480f-e838aec7-43c39030"
-                    ],
-                    "Type": "PatrolRouteComponent"
                 }
             ],
             "Layer": 1,
@@ -948,7 +949,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 32.0,
                     "Text": "",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1173,7 +1175,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 26.0,
                     "Text": "アイテム名",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1349,7 +1352,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 32.0,
                     "Text": "HOLD",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1384,7 +1388,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 26.0,
                     "Text": "対象名",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1420,7 +1425,8 @@
                     "FadeOutDuration": 0.4000000059604645,
                     "KeyIconObject": "action-hint-banner-key-0001",
                     "LabelTextObject": "action-hint-banner-label-0001",
-                    "Type": "ActionHintBanner"
+                    "Type": "ActionHintBanner",
+                    "VisibleActionMap": 0
                 },
                 {
                     "Enable": true,
@@ -1554,7 +1560,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 28.0,
                     "Text": "しゃがむ",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1630,7 +1637,8 @@
                     "FadeOutDuration": 0.4000000059604645,
                     "KeyIconObject": "walk-hint-banner-key-0001",
                     "LabelTextObject": "walk-hint-banner-label-0001",
-                    "Type": "ActionHintBanner"
+                    "Type": "ActionHintBanner",
+                    "VisibleActionMap": 0
                 }
             ],
             "Layer": 3,
@@ -1741,7 +1749,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 28.0,
                     "Text": "歩く",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -1777,7 +1786,8 @@
                     "FadeOutDuration": 0.4000000059604645,
                     "KeyIconObject": "dash-hint-banner-key-0001",
                     "LabelTextObject": "dash-hint-banner-label-0001",
-                    "Type": "ActionHintBanner"
+                    "Type": "ActionHintBanner",
+                    "VisibleActionMap": 0
                 }
             ],
             "Layer": 3,
@@ -1888,7 +1898,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 28.0,
                     "Text": "走る",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -2151,7 +2162,7 @@
             "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
         },
         {
-            "Active": false,
+            "Active": true,
             "Components": [
                 {
                     "Enable": true,
@@ -2238,8 +2249,16 @@
                 },
                 {
                     "AngularDamping": 90.0,
+                    "CreakSounds": [
+                        "DoorCreakA",
+                        "DoorCreakB",
+                        "DoorCreakC"
+                    ],
                     "Enable": true,
                     "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
+                    "MaxOpenAngle": 90.0,
+                    "MinOpenAngle": -90.0,
+                    "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2352,8 +2371,16 @@
                 },
                 {
                     "AngularDamping": 90.0,
+                    "CreakSounds": [
+                        "DoorCreakA",
+                        "DoorCreakB",
+                        "DoorCreakC"
+                    ],
                     "Enable": true,
                     "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
+                    "MaxOpenAngle": 90.0,
+                    "MinOpenAngle": -90.0,
+                    "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2466,8 +2493,16 @@
                 },
                 {
                     "AngularDamping": 90.0,
+                    "CreakSounds": [
+                        "DoorCreakA",
+                        "DoorCreakB",
+                        "DoorCreakC"
+                    ],
                     "Enable": true,
                     "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
+                    "MaxOpenAngle": 90.0,
+                    "MinOpenAngle": -60.0,
+                    "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2580,8 +2615,16 @@
                 },
                 {
                     "AngularDamping": 90.0,
+                    "CreakSounds": [
+                        "DoorCreakA",
+                        "DoorCreakB",
+                        "DoorCreakC"
+                    ],
                     "Enable": true,
                     "HingeObject": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c",
+                    "MaxOpenAngle": 90.0,
+                    "MinOpenAngle": -90.0,
+                    "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2714,8 +2757,16 @@
                 },
                 {
                     "AngularDamping": 90.0,
+                    "CreakSounds": [
+                        "DoorCreakA",
+                        "DoorCreakB",
+                        "DoorCreakC"
+                    ],
                     "Enable": true,
                     "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
+                    "MaxOpenAngle": 90.0,
+                    "MinOpenAngle": -90.0,
+                    "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -5578,8 +5629,8 @@
                     "LyingRoll": 25.0,
                     "MaxBlurRadiusPixels": 14.0,
                     "MessageBackgroundObject": "wakeup-message-band-0001",
-                    "MessageCharacterInterval": 0.06,
-                    "MessageDelay": 0.3,
+                    "MessageCharacterInterval": 0.05999999865889549,
+                    "MessageDelay": 0.30000001192092896,
                     "MessageFadeDuration": 0.5,
                     "MessageHoldDuration": 3.0,
                     "MessageText": "ここはどこだ、はやくここから脱出しなければ",
@@ -6625,9 +6676,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.58,
-                        "y": 1.95,
-                        "z": 24.251
+                        "x": 45.58000183105469,
+                        "y": 1.9500000476837158,
+                        "z": 24.250999450683594
                     },
                     "Rotation": {
                         "w": 0.9915618896484375,
@@ -6672,9 +6723,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.58,
-                        "y": 1.762,
-                        "z": 23.919
+                        "x": 45.58000183105469,
+                        "y": 1.7619999647140503,
+                        "z": 23.91900062561035
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -6719,9 +6770,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.58,
-                        "y": 1.014,
-                        "z": 23.919
+                        "x": 45.58000183105469,
+                        "y": 1.0140000581741333,
+                        "z": 23.91900062561035
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -6766,9 +6817,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.58,
-                        "y": 0.266,
-                        "z": 23.919
+                        "x": 45.58000183105469,
+                        "y": 0.26600000262260437,
+                        "z": 23.91900062561035
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -6813,9 +6864,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.58,
-                        "y": -0.48199999999999976,
-                        "z": 23.919
+                        "x": 45.58000183105469,
+                        "y": -0.4819999933242798,
+                        "z": 23.91900062561035
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -6860,9 +6911,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 45.595,
-                        "y": -1.295,
-                        "z": 23.919
+                        "x": 45.595001220703125,
+                        "y": -1.2949999570846558,
+                        "z": 23.91900062561035
                     },
                     "Rotation": {
                         "w": 0.9928086400032043,
@@ -6912,10 +6963,10 @@
                         "z": 21.94532585144043
                     },
                     "Rotation": {
-                        "w": 0.6556180119514465,
-                        "x": 0.44499674439430237,
-                        "y": 0.26488688588142395,
-                        "z": -0.549525260925293
+                        "w": 0.6556179523468018,
+                        "x": 0.4449966847896576,
+                        "y": 0.26488685607910156,
+                        "z": -0.5495252013206482
                     },
                     "Scale": {
                         "x": 1.0,
@@ -7331,13 +7382,13 @@
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
                         "x": 48.0,
-                        "y": -2.06148,
+                        "y": -2.0614800453186035,
                         "z": 22.5
                     },
                     "Rotation": {
-                        "w": 0.9969173073768616,
+                        "w": 0.9969173669815063,
                         "x": -0.0,
-                        "y": -0.07845912873744965,
+                        "y": -0.07845913618803024,
                         "z": -0.0
                     },
                     "Scale": {
@@ -7378,13 +7429,13 @@
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
                         "x": 48.0,
-                        "y": -2.06148,
+                        "y": -2.0614800453186035,
                         "z": 22.5
                     },
                     "Rotation": {
-                        "w": 0.9969173073768616,
+                        "w": 0.9969173669815063,
                         "x": -0.0,
-                        "y": -0.07845912873744965,
+                        "y": -0.07845913618803024,
                         "z": -0.0
                     },
                     "Scale": {
@@ -7430,9 +7481,9 @@
                     "Enable": true,
                     "ParentUUID": "3b5b5f5c-35ff-594d-9932-7a5c8fb99812",
                     "Position": {
-                        "x": 43.2,
-                        "y": -2.05648,
-                        "z": 19.2
+                        "x": 43.20000076293945,
+                        "y": -2.0564799308776855,
+                        "z": 19.200000762939453
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -12349,7 +12400,8 @@
                     "FontFamily": "DotGothic16",
                     "FontSize": 64.0,
                     "Text": "GAME OVER",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 }
             ],
             "Layer": 3,
@@ -12379,11 +12431,13 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Centered": false,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
                     "FontSize": 48.0,
                     "Text": "リトライ",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 },
                 {
                     "DisabledColor": [
@@ -12442,11 +12496,13 @@
                     "Type": "RectTransform"
                 },
                 {
+                    "Centered": false,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
                     "FontSize": 48.0,
                     "Text": "タイトルに戻る",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 },
                 {
                     "DisabledColor": [
@@ -12521,6 +12577,320 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "gameover-selection-arrow-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "ui-root-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "ClearColliderObject": "gameclear-exit-trigger-0001",
+                    "ContactMargin": 0.05999999865889549,
+                    "Enable": true,
+                    "FadeObject": "gameclear-fade-0001",
+                    "FadeOutDuration": 1.0,
+                    "GameClearTitleObject": "gameclear-title-0001",
+                    "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "ReturnGamepadIconKey": "prompt_pad_a_wide",
+                    "ReturnHintBannerObject": "gameclear-return-hint-0001",
+                    "ReturnHintLabel": "タイトルに戻る",
+                    "ReturnKeyboardIconKey": "prompt_key_enter",
+                    "Type": "GameClearManager"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClear",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-manager-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-manager-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 1920.0,
+                        "y": 1080.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "Enable": true,
+                    "Type": "FadeBehaviour"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearFade",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-fade-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-manager-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 130.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 64.0,
+                    "Text": "GameClear",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearTitle",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-title-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 120.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-manager-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "gameclear-return-hint-band-0001",
+                    "Enable": true,
+                    "FadeInDuration": 0.25,
+                    "FadeOutDuration": 0.4000000059604645,
+                    "KeyIconObject": "gameclear-return-hint-key-0001",
+                    "LabelTextObject": "gameclear-return-hint-label-0001",
+                    "Type": "ActionHintBanner",
+                    "VisibleActionMap": 1
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearReturnHint",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-return-hint-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-return-hint-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 56.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearReturnHintBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-return-hint-band-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -82.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-return-hint-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 80.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_enter",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearReturnHintKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-return-hint-key-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -30.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameclear-return-hint-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 240.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 28.0,
+                    "Text": "タイトルに戻る",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameClearReturnHintLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameclear-return-hint-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -16.700000762939453,
+                        "y": 0.0,
+                        "z": -44.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 44.599998474121094,
+                        "y": 45.900001525878906,
+                        "z": 11.699999809265137
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GameClearExitTrigger",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "gameclear-exit-trigger-0001"
         },
         {
             "Active": true,

@@ -768,7 +768,7 @@ namespace
 		scene->UpdateEditor(0.0f);
 		scene->UpdateEditor(0.0f);
 
-		// 封鎖するのは玄関の1枚だけ。Doorsグループは非アクティブなので、玄関はその外へ置いて有効にしている。
+		// 封鎖するのは玄関の1枚だけ。玄関は普通のドアをまとめたDoorsグループの外に置いている。
 		constexpr const char* EntranceDoorId = "dda8a1e4-5ec3ee84-accdcd27-48c3f655";
 		int barricadeCount = 0;
 		ItemComponent* crowbar = nullptr;
