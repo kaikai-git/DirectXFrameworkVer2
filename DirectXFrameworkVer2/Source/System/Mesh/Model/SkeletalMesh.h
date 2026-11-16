@@ -156,6 +156,22 @@ public:
 	 */
 	int FindNodeIndex(const std::string& nodeName) const;
 
+	/**
+	 * @brief 指定ノードのボーンが主に動かす頂点を、バインドポーズからノード空間の位置へ変換して集める
+	 *
+	 * 手に持った鉈のように1つのボーンへ固定された部位の形を、アニメーション中の姿勢行列だけから復元するために使う。
+	 * 集めた位置へ姿勢行列・GetGlobalInverse・描画のワールド行列の順に掛けると、スキニング結果と同じ位置になる。
+	 * @param nodeName ボーンとして頂点を動かすノードの名前
+	 * @param minimumWeight 頂点を含めるのに必要なそのボーンの影響度。他の部位との境目で一部だけ動かされる頂点を除く
+	 * @param nodePositions ノード空間での頂点位置の格納先。既存の内容は消す
+	 * @return ボーンが見つかり、1つ以上の頂点を集められた場合はtrue
+	 */
+	bool CollectNodeVertexPositions(
+		const std::string& nodeName,
+		float minimumWeight,
+		std::vector<DirectX::SimpleMath::Vector3>& nodePositions
+	) const;
+
 	/** @return ノード数 */
 	int GetNodeCount() const { return static_cast<int>(mNodes.size()); }
 	/** @return 親ノードの番号。ルートまたは範囲外の番号では-1 */

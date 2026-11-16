@@ -5,6 +5,7 @@
 #include "SkeletalMesh.h"
 #include "TestSupport.h"
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -194,6 +195,86 @@ namespace
 	bool Near(float actual, float expected, float tolerance = 1.0e-5f)
 	{
 		return std::fabs(actual - expected) <= tolerance;
+	}
+
+	/**
+	 * @brief 鉈のボーンへ固定された頂点を姿勢行列から復元した位置が、CPUスキニングの結果と一致することを確かめる
+	 *
+	 * 火花の発生位置は描画用の頂点を読まずにこの復元で求めるため、両者がずれると火花が刃から離れて見える。
+	 * また、引きずり歩きでは刃が床に届き、攻撃の振りかぶりでは床から大きく離れることも確かめ、
+	 * 「最も低い頂点の高さ」で接地を判定できる前提が実際のモーションで成り立つことを保証する。
+	 * @param mesh 検証するモデル
+	 * @param dragWalk 鉈を引きずって歩くクリップ
+	 * @param attack 鉈を振り上げる攻撃のクリップ
+	 */
+	void TestNodeVertexPositions(const SkeletalMesh& mesh, const AnimationClip& dragWalk, const AnimationClip& attack)
+	{
+		std::vector<Vector3> cleaverPositions;
+		Require(mesh.CollectNodeVertexPositions("prop_cleaver", 1.0f, cleaverPositions), "Warden must have vertices fixed to prop_cleaver");
+		const int cleaver = mesh.FindNodeIndex("prop_cleaver");
+		Require(cleaver >= 0, "Warden must have a prop_cleaver node");
+
+		std::vector<Vector3> unused;
+		Require(!mesh.CollectNodeVertexPositions("no_such_node", 0.5f, unused) && unused.empty(), "Unknown bone must collect nothing");
+
+		// 影響度1の頂点は鉈のボーンだけで動くため、復元した位置はスキニング結果のいずれかの頂点と一致するはず。
+		std::vector<Matrix> pose;
+		std::vector<Vertex3D> skinned;
+		const float sampleTime = static_cast<float>(dragWalk.GetDurationSeconds() * 0.3);
+		mesh.EvaluatePose(&dragWalk, sampleTime, pose);
+		mesh.BuildSkinnedVertices(&dragWalk, sampleTime, skinned);
+		const Matrix cleaverToModel = pose[cleaver] * mesh.GetGlobalInverse();
+		for (std::size_t index = 0; index < cleaverPositions.size(); index += (std::max<std::size_t>)(1, cleaverPositions.size() / 16))
+		{
+			const Vector3 restored = Vector3::Transform(cleaverPositions[index], cleaverToModel);
+			const bool matched = std::any_of(skinned.begin(), skinned.end(), [&](const Vertex3D& vertex)
+				{
+					return (Vector3(vertex.position) - restored).LengthSquared() < 1.0e-4f;
+				});
+			Require(matched, "Restored cleaver vertex must match a skinned vertex");
+		}
+
+		// モデル空間の床の高さとして、バインドポーズで最も低い頂点（足の裏）を使う。
+		std::vector<Vertex3D> bindVertices;
+		mesh.BuildSkinnedVertices(nullptr, 0.0f, bindVertices);
+		float floorHeight = bindVertices.front().position.y;
+		float bodyHeight = floorHeight;
+		for (const Vertex3D& vertex : bindVertices)
+		{
+			floorHeight = (std::min)(floorHeight, vertex.position.y);
+			bodyHeight = (std::max)(bodyHeight, vertex.position.y);
+		}
+		bodyHeight -= floorHeight;
+
+		// クリップ全体を細かく区切り、鉈の最も低い点の高さが取る最小値と最大値を調べる。
+		const auto measureLowest = [&](const AnimationClip& clip, float& minimum, float& maximum)
+			{
+				minimum = FLT_MAX;
+				maximum = -FLT_MAX;
+				constexpr int SampleCount = 64;
+				for (int sample = 0; sample < SampleCount; ++sample)
+				{
+					mesh.EvaluatePose(&clip, static_cast<float>(clip.GetDurationSeconds() * sample / SampleCount), pose);
+					const Matrix toModel = pose[cleaver] * mesh.GetGlobalInverse();
+					float lowest = FLT_MAX;
+					for (const Vector3& position : cleaverPositions)
+					{
+						lowest = (std::min)(lowest, Vector3::Transform(position, toModel).y);
+					}
+					minimum = (std::min)(minimum, lowest - floorHeight);
+					maximum = (std::max)(maximum, lowest - floorHeight);
+				}
+			};
+		float walkMinimum, walkMaximum, attackMinimum, attackMaximum;
+		measureLowest(dragWalk, walkMinimum, walkMaximum);
+		measureLowest(attack, attackMinimum, attackMaximum);
+		std::cout << "cleaver vertices=" << cleaverPositions.size() << " body height=" << bodyHeight
+			<< " drag walk lowest=[" << walkMinimum << ", " << walkMaximum << "]"
+			<< " attack lowest=[" << attackMinimum << ", " << attackMaximum << "]\n";
+
+		// 身長に対する割合で比べ、モデルの単位（cmかmか）に左右されない基準にする。
+		Require(walkMinimum < bodyHeight * 0.03f, "Dragged cleaver must reach the floor during the drag walk");
+		Require(attackMaximum > bodyHeight * 0.3f, "Cleaver must leave the floor during the attack swing");
 	}
 
 	/**
@@ -679,10 +760,12 @@ int main()
 		TestPerTrackSpeed();
 		TestEventTableSaveLoad();
 		TestClipLoadsEventFile(*cook);
+		TestNodeVertexPositions(*mesh, *walk, *attack);
 
 		std::cout << "PASS: split skinning pipeline, bind pose, key interpolation and wrapping, subtree transforms, "
 			"single clip playback, cross fade endpoints, bone blending, interrupted cross fade, track limit, fading playback mode, "
-			"event firing, non-looping end event, cross fade events, per-clip speed, event file round trip, clip event file\n";
+			"event firing, non-looping end event, cross fade events, per-clip speed, event file round trip, clip event file, "
+			"node vertex positions\n";
 		return 0;
 	}
 	catch (const std::exception& error)

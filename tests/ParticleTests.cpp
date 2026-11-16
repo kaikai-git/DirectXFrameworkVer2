@@ -1,0 +1,589 @@
+#include "Component/Enemy/WeaponSparkEmitter.h"
+#include "Asset/AssetRegistry.h"
+#include "BoxCollider.h"
+#include "ComponentFactory.h"
+#include "GameObject.h"
+#include "MeshRenderer.h"
+#include "ParticleEmitter.h"
+#include "PingPongMover.h"
+#include "Render/Particle/ParticleEffect.h"
+#include "Render/Particle/ParticleEffectLibrary.h"
+#include "Render/Particle/ParticleSystem.h"
+#include "Renderer.h"
+#include "ResourceManager.h"
+#include "SceneManager.h"
+#include "SkeletalMeshRenderer.h"
+#include "SoundDataBase.h"
+#include "Transform.h"
+#include "EngineTestSupport.h"
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <iostream>
+#include <limits>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace DirectX::SimpleMath;
+
+namespace
+{
+	/** @brief 浮動小数点の計算誤差を許して2つの値を比べる */
+	bool Near(float actual, float expected, float tolerance = 1.0e-4f)
+	{
+		return std::fabs(actual - expected) <= tolerance;
+	}
+
+	/** @brief 重力と空気抵抗を個別に確かめられるよう、指定した値以外を動きに影響しない値にした設定を作る */
+	std::shared_ptr<ParticleEffect> MakeMotionEffect(float gravity, float airDrag, bool collideWithFloor = false)
+	{
+		auto effect = std::make_shared<ParticleEffect>();
+		effect->gravity = gravity;
+		effect->airDrag = airDrag;
+		effect->collideWithFloor = collideWithFloor;
+		effect->bounceRestitution = 0.5f;
+		effect->bounceFriction = 0.5f;
+		return effect;
+	}
+
+	/** @brief 位置・速度・寿命・床の高さを指定した粒を作る */
+	ParticleSystem::Particle MakeParticle(const Vector3& position, const Vector3& velocity, float lifetime, float floorHeight = ParticleSystem::NoFloor)
+	{
+		ParticleSystem::Particle particle;
+		particle.position = position;
+		particle.velocity = velocity;
+		particle.lifetime = lifetime;
+		particle.size = 1.0f;
+		particle.floorHeight = floorHeight;
+		return particle;
+	}
+
+	/** @brief 頂点の位置の範囲を求める */
+	void GetBounds(const std::vector<Vertex2D>& vertices, Vector3& minimum, Vector3& maximum)
+	{
+		minimum = Vector3(FLT_MAX, FLT_MAX, FLT_MAX);
+		maximum = Vector3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+		for (const Vertex2D& vertex : vertices)
+		{
+			minimum = Vector3::Min(minimum, vertex.position);
+			maximum = Vector3::Max(maximum, vertex.position);
+		}
+	}
+
+	/**
+	 * @brief 設定のJSONの往復・不正な値の補正・不透明度の曲線を確かめる
+	 */
+	void TestEffectSettings()
+	{
+		ParticleEffect source;
+		source.minLifetime = 0.3f;
+		source.maxSpeed = 42.0f;
+		source.renderMode = ParticleRenderMode::Streak;
+		source.blendMode = ParticleBlendMode::AlphaBlend;
+		source.textureKey = "Smoke";
+		source.startColor = Color(0.1f, 0.2f, 0.3f, 0.4f);
+		source.collideWithFloor = true;
+		ParticleEffect loaded;
+		loaded.Load(source.Save());
+		Require(Near(loaded.minLifetime, 0.3f) && Near(loaded.maxSpeed, 42.0f) && loaded.renderMode == ParticleRenderMode::Streak &&
+			loaded.blendMode == ParticleBlendMode::AlphaBlend && loaded.textureKey == "Smoke" && Near(loaded.startColor.A(), 0.4f) &&
+			loaded.collideWithFloor, "Effect survives a JSON round trip");
+
+		// 含まれないキーは今の値を残し、古いファイルへ後から項目を足しても読める。
+		ParticleEffect partial;
+		partial.gravity = 7.0f;
+		partial.Load(nlohmann::json{ { "Brightness", 3.0f } });
+		Require(Near(partial.gravity, 7.0f) && Near(partial.brightness, 3.0f), "Missing keys keep the current values");
+
+		// 下限と上限が逆なら入れ替え、範囲外の値は計算が破綻しない範囲へ直す。
+		ParticleEffect broken;
+		broken.Load(nlohmann::json{ { "MinSpeed", 9.0f }, { "MaxSpeed", 3.0f }, { "SpreadAngle", 400.0f }, { "MinLifetime", -1.0f }, { "RenderMode", 99 } });
+		Require(Near(broken.minSpeed, 3.0f) && Near(broken.maxSpeed, 9.0f) && Near(broken.spreadAngle, 180.0f) &&
+			broken.minLifetime > 0.0f && broken.renderMode == ParticleRenderMode::Streak, "Broken values are sanitized");
+
+		// 終盤の消え方は1-比^指数で、寿命の終わりで必ず0になる。
+		ParticleEffect fade;
+		fade.fadeOutExponent = 2.0f;
+		Require(Near(fade.CalculateFade(0.0f), 1.0f) && Near(fade.CalculateFade(0.5f), 0.75f) && Near(fade.CalculateFade(1.0f), 0.0f), "Fade out curve");
+		// 出始めの割合の間は0から上がっていく。
+		fade.fadeInRatio = 0.2f;
+		Require(Near(fade.CalculateFade(0.0f), 0.0f) && Near(fade.CalculateFade(0.1f), 0.5f * (1.0f - 0.01f)), "Fade in curve");
+	}
+
+	/**
+	 * @brief 名前の設定の共有・保存・別名保存・読み込み直しを、一時フォルダで確かめる
+	 */
+	void TestEffectLibrary()
+	{
+		ParticleEffectLibrary& library = ParticleEffectLibrary::GetInstance();
+		const std::filesystem::path originalDirectory = library.GetDirectory();
+		const std::filesystem::path directory = std::filesystem::temp_directory_path() / "ParticleEffectLibraryTest";
+		std::filesystem::remove_all(directory);
+		library.SetDirectory(directory);
+
+		Require(library.Get("../Escape") == nullptr && library.Get("") == nullptr, "Names that leave the folder are rejected");
+		const std::shared_ptr<ParticleEffect> effect = library.Get("Test_Effect");
+		Require(effect != nullptr && library.Get("Test_Effect") == effect, "The same name shares one effect");
+		Require(!std::filesystem::exists(directory / "Test_Effect.json"), "Getting a missing effect does not create a file");
+
+		effect->brightness = 4.5f;
+		Require(library.Save("Test_Effect") && std::filesystem::exists(directory / "Test_Effect.json"), "Save writes the file");
+		Require(library.GetEffectNames() == std::vector<std::string>{ "Test_Effect" }, "Saved effects are listed");
+
+		// 保存していない編集は読み込み直すと捨てられ、取得済みの参照にも保存した値が戻る。
+		effect->brightness = 1.0f;
+		Require(library.Reload("Test_Effect") && Near(effect->brightness, 4.5f), "Reload discards unsaved edits in place");
+
+		// 別名で保存した設定は、元の設定と別々に編集できる。
+		Require(library.SaveAs("Test_Effect", "Copied") && !library.SaveAs("Test_Effect", "bad name"), "Save As validates the new name");
+		const std::shared_ptr<ParticleEffect> copied = library.Get("Copied");
+		copied->brightness = 2.0f;
+		Require(copied != effect && Near(effect->brightness, 4.5f), "Save As makes an independent effect");
+
+		// フォルダを変えると読み込み済みの設定を捨て、次の取得でファイルから読み込む。
+		library.SetDirectory(directory);
+		Require(Near(library.Get("Test_Effect")->brightness, 4.5f), "Saved values are loaded from the file");
+
+		library.SetDirectory(originalDirectory);
+		std::filesystem::remove_all(directory);
+	}
+
+	/**
+	 * @brief 重力・空気抵抗・回転・寿命・床での跳ね返り・上限数・不正な経過時間の扱いを確かめる
+	 */
+	void TestSimulation()
+	{
+		ParticleSystem system(8);
+		Require(!system.Emit(Vector3::Zero, Vector3::Up), "No effect means no particles");
+
+		// 速度を先に更新してから位置を進めるため、0.1秒後の高さは「10 - 重力で増えた落下速度1 × 0.1秒」になる。
+		system.SetEffect(MakeMotionEffect(10.0f, 0.0f));
+		Require(system.EmitParticle(MakeParticle(Vector3(0.0f, 10.0f, 0.0f), Vector3(10.0f, 0.0f, 0.0f), 1.0f)), "Emit within capacity");
+		system.Update(0.1f);
+		const auto& moved = system.GetParticles().front();
+		Require(Near(moved.velocity.y, -1.0f) && Near(moved.position.x, 1.0f) && Near(moved.position.y, 9.9f), "Gravity integration");
+
+		// 空気抵抗は経過時間の指数で減衰させるため、0.1秒・減衰率2なら速さはexp(-0.2)倍になる。
+		system.Clear();
+		system.SetEffect(MakeMotionEffect(0.0f, 2.0f));
+		ParticleSystem::Particle spinning = MakeParticle(Vector3::Zero, Vector3(10.0f, 0.0f, 0.0f), 1.0f);
+		spinning.angularSpeed = 2.0f;
+		system.EmitParticle(spinning);
+		system.Update(0.1f);
+		Require(Near(system.GetParticles().front().velocity.x, 10.0f * std::exp(-0.2f)) && Near(system.GetParticles().front().rotation, 0.2f),
+			"Air drag decay and rotation");
+
+		// 寿命の短い粒が前後にあっても、残る粒は詰めた後も正しく更新される。
+		system.Clear();
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f));
+		system.EmitParticle(MakeParticle(Vector3::Zero, Vector3::Zero, 0.05f));
+		system.EmitParticle(MakeParticle(Vector3(1.0f, 0.0f, 0.0f), Vector3::Zero, 1.0f));
+		system.EmitParticle(MakeParticle(Vector3::Zero, Vector3::Zero, 0.05f));
+		system.Update(0.1f);
+		Require(system.GetParticles().size() == 1 && Near(system.GetParticles().front().position.x, 1.0f) &&
+			Near(system.GetParticles().front().age, 0.1f), "Expired particles are removed and the survivor is updated once");
+
+		// 床を突き抜ける位置は床の高さへ戻し、床へ向かう速さと床に沿った速さをそれぞれの割合で弱めて反転する。
+		system.Clear();
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, true));
+		system.EmitParticle(MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(10.0f, -20.0f, 0.0f), 1.0f, 0.0f));
+		system.Update(0.1f);
+		const auto& bounced = system.GetParticles().front();
+		Require(Near(bounced.position.y, 0.0f) && Near(bounced.velocity.y, 10.0f) && Near(bounced.velocity.x, 5.0f), "Floor bounce");
+
+		// 床と跳ね返らない設定や、床が無い粒はそのまま落ちる。
+		system.Clear();
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, false));
+		system.EmitParticle(MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(0.0f, -20.0f, 0.0f), 1.0f, 0.0f));
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, true));
+		system.EmitParticle(MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(0.0f, -20.0f, 0.0f), 1.0f));
+		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, false));
+		system.Update(0.1f);
+		Require(system.GetParticles()[0].position.y < 0.0f && system.GetParticles()[1].position.y < 0.0f, "Without floor collision particles fall through");
+
+		// 処理落ちの長いフレームでも0.1秒分しか進めず、寿命1秒の粒が一度に消えたり遠くへ飛んだりしない。
+		system.Clear();
+		system.EmitParticle(MakeParticle(Vector3::Zero, Vector3(10.0f, 0.0f, 0.0f), 1.0f));
+		system.Update(5.0f);
+		Require(system.GetParticles().size() == 1 && Near(system.GetParticles().front().age, 0.1f), "Long frame is clamped");
+		system.Update(std::numeric_limits<float>::quiet_NaN());
+		Require(Near(system.GetParticles().front().age, 0.1f), "NaN frame time is ignored");
+
+		// 上限に達したら新しい粒は出さず、上限を下げたら超えた分を捨てる。
+		ParticleSystem limited(2);
+		limited.SetEffect(MakeMotionEffect(0.0f, 0.0f));
+		Require(limited.Emit(Vector3::Zero, Vector3::Up) && limited.Emit(Vector3::Zero, Vector3::Up), "Fill capacity");
+		Require(!limited.Emit(Vector3::Zero, Vector3::Up), "Emit beyond capacity is rejected");
+		limited.SetCapacity(1);
+		Require(limited.GetParticles().size() == 1 && limited.GetCapacity() == 1, "Lowering capacity trims particles");
+		// 寿命0の粒は1フレームも見えないため、空きがあっても出さない。
+		ParticleSystem empty(2);
+		Require(!empty.EmitParticle(MakeParticle(Vector3::Zero, Vector3::Zero, 0.0f)) && empty.GetParticles().empty(), "Zero lifetime is rejected");
+	}
+
+	/**
+	 * @brief Emitが設定の範囲から速さ・寿命・大きさを選び、発生元の速度を引き継ぐことを確かめる
+	 */
+	void TestEmitRanges()
+	{
+		auto effect = std::make_shared<ParticleEffect>();
+		effect->minSpeed = 5.0f;
+		effect->maxSpeed = 5.0f;
+		effect->spreadAngle = 0.0f;
+		effect->minLifetime = 0.4f;
+		effect->maxLifetime = 0.6f;
+		effect->minSize = 0.2f;
+		effect->maxSize = 0.3f;
+		ParticleSystem system(64);
+		system.SetEffect(effect);
+		for (int index = 0; index < 32; ++index)
+		{
+			Require(system.Emit(Vector3::Zero, Vector3(0.0f, 0.0f, 3.0f), 1.0f, Vector3(1.0f, 0.0f, 0.0f)), "Emit with effect");
+		}
+		for (const auto& particle : system.GetParticles())
+		{
+			// 広がり0なら軸の向きへ設定の速さで飛び、そこへ発生元の速度が足される。
+			Require(Near(particle.velocity.x, 1.0f) && Near(particle.velocity.z, 5.0f) && Near(particle.velocity.y, 0.0f), "Speed along the axis plus inherited velocity");
+			Require(particle.lifetime >= 0.4f && particle.lifetime <= 0.6f && particle.size >= 0.2f && particle.size <= 0.3f, "Lifetime and size stay in range");
+			Require(Near(particle.floorHeight, 1.0f), "Floor height is kept");
+		}
+
+		// 円錐の向きは軸から広がりの角度以内に収まり、乱数の端では円錐の縁になる。
+		const Vector3 axis = Vector3::UnitX;
+		const float spread = DirectX::XMConvertToRadians(30.0f);
+		Require(Near(ParticleSystem::CalculateConeDirection(axis, spread, 0.0f, 0.3f).Dot(axis), 1.0f), "Zero height stays on the axis");
+		Require(Near(ParticleSystem::CalculateConeDirection(axis, spread, 1.0f, 0.7f).Dot(axis), std::cos(spread)), "Full height reaches the rim");
+		for (int index = 0; index <= 10; ++index)
+		{
+			const Vector3 direction = ParticleSystem::CalculateConeDirection(Vector3::UnitY, DirectX::XM_PI, index / 10.0f, index / 7.0f);
+			Require(Near(direction.Length(), 1.0f), "Cone directions are unit vectors");
+		}
+	}
+
+	/**
+	 * @brief カメラを向いた板・速度へ伸びる板の頂点と、乗算済みの頂点色を確かめる
+	 */
+	void TestVertices()
+	{
+		// カメラは原点の手前（-Z）から+Zを向き、右方向は+X、上方向は+Y。
+		const Vector3 cameraPosition(0.0f, 0.0f, -10.0f);
+		const Vector3 cameraRight(1.0f, 0.0f, 0.0f);
+		const Vector3 cameraUp(0.0f, 1.0f, 0.0f);
+		ParticleEffect effect;
+		effect.renderMode = ParticleRenderMode::Billboard;
+		effect.startColor = Color(1.0f, 0.5f, 0.25f, 0.8f);
+		effect.endColor = effect.startColor;
+		effect.brightness = 2.0f;
+		effect.fadeOutExponent = 1.0f;
+
+		ParticleSystem::Particle particle = MakeParticle(Vector3::Zero, Vector3::Zero, 1.0f);
+		std::vector<Vertex2D> vertices;
+		ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+		Require(vertices.size() == 6, "One particle makes two triangles");
+		Vector3 minimum, maximum;
+		GetBounds(vertices, minimum, maximum);
+		Require(Near(minimum.x, -0.5f) && Near(maximum.x, 0.5f) && Near(minimum.y, -0.5f) && Near(maximum.y, 0.5f) &&
+			Near(minimum.z, 0.0f) && Near(maximum.z, 0.0f), "Billboard faces the camera with the particle size");
+		// 加算では色へ明るさと不透明度を掛け、背景を隠さないようalphaを0にする。
+		Require(Near(vertices.front().color.R(), 1.6f) && Near(vertices.front().color.G(), 0.8f) && Near(vertices.front().color.A(), 0.0f),
+			"Additive color is premultiplied with zero coverage");
+
+		// 半透明ではalphaに不透明度を入れ、寿命の半分では大きさの倍率も半分だけ近づく。
+		effect.blendMode = ParticleBlendMode::AlphaBlend;
+		effect.endSizeScale = 3.0f;
+		particle.age = 0.5f;
+		vertices.clear();
+		ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+		GetBounds(vertices, minimum, maximum);
+		Require(Near(vertices.front().color.A(), 0.4f) && Near(vertices.front().color.R(), 0.8f), "Alpha blend keeps coverage in alpha");
+		Require(Near(maximum.x - minimum.x, 2.0f), "Size scales over the lifetime");
+
+		// 90度回した板は、UVの右方向が画面の上を向く。
+		effect.endSizeScale = 1.0f;
+		particle.age = 0.0f;
+		particle.rotation = DirectX::XM_PIDIV2;
+		vertices.clear();
+		ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+		Require(Near(vertices[1].position.y - vertices[0].position.y, 1.0f) && Near(vertices[1].position.x, vertices[0].position.x),
+			"Rotation turns the billboard");
+
+		// 上へ速さ40で飛ぶ粒は、0.025秒分の長さ1だけ下へ尾を引き、幅は画面の横方向へ0.1になる。
+		effect.renderMode = ParticleRenderMode::Streak;
+		effect.streakSeconds = 0.025f;
+		particle = MakeParticle(Vector3::Zero, Vector3(0.0f, 40.0f, 0.0f), 1.0f);
+		particle.size = 0.1f;
+		vertices.clear();
+		ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+		GetBounds(vertices, minimum, maximum);
+		Require(Near(minimum.y, -1.0f) && Near(maximum.y, 0.0f) && Near(minimum.x, -0.05f) && Near(maximum.x, 0.05f), "Streak size");
+		for (const Vertex2D& vertex : vertices)
+		{
+			// 先端（現在位置）がV=0、尾がV=1で、シェーダーが先端ほど明るく塗る。
+			Require(Near(vertex.uv.y, vertex.position.y >= -0.5f ? 0.0f : 1.0f), "Head has V=0 and tail has V=1");
+		}
+
+		// カメラへ真っすぐ飛ぶ粒や止まった粒でも、NaNを出さずに板を作る。
+		for (const Vector3& velocity : { Vector3(0.0f, 0.0f, -40.0f), Vector3::Zero })
+		{
+			vertices.clear();
+			particle.velocity = velocity;
+			ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+			Require(vertices.size() == 6, "Degenerate direction still makes a streak");
+			for (const Vertex2D& vertex : vertices)
+			{
+				Require(std::isfinite(vertex.position.x) && std::isfinite(vertex.position.y) && std::isfinite(vertex.position.z), "Finite vertices");
+			}
+		}
+
+		// 寿命の終わりでは不透明度が0になり、何も描かない。
+		vertices.clear();
+		particle.age = particle.lifetime;
+		ParticleSystem::AppendParticleVertices(particle, effect, cameraPosition, cameraRight, cameraUp, vertices);
+		Require(vertices.empty(), "Expired particle is invisible");
+	}
+
+	/** @brief 刃の最も低い点の探索・火花の向きの軸・往復の折り返しを確かめる */
+	void TestComponentMath()
+	{
+		const std::vector<Vector3> positions = { Vector3(0.0f, 1.0f, 0.0f), Vector3(0.0f, -2.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f) };
+		Vector3 lowest;
+		Require(WeaponSparkEmitter::TryFindLowestPoint(positions, Matrix::CreateTranslation(0.0f, 10.0f, 0.0f), lowest) &&
+			lowest == Vector3(0.0f, 8.0f, 0.0f), "Lowest point after translation");
+		// 上下を反転すると、ノード空間で最も高かった点が最も低くなる。
+		Require(WeaponSparkEmitter::TryFindLowestPoint(positions, Matrix::CreateRotationZ(DirectX::XM_PI), lowest) &&
+			Near(lowest.y, -1.0f), "Lowest point after rotation");
+		Require(!WeaponSparkEmitter::TryFindLowestPoint({}, Matrix::Identity, lowest), "No vertices means no contact");
+
+		const Vector3 direction = WeaponSparkEmitter::CalculateSparkDirection(Vector3::UnitX, 1.0f, 1.0f);
+		Require(Near(direction.Length(), 1.0f) && Near(direction.x, -std::sqrt(0.5f)) && Near(direction.y, std::sqrt(0.5f)),
+			"Spark axis points up and behind the drag direction");
+		Require(WeaponSparkEmitter::CalculateSparkDirection(Vector3::UnitX, 0.0f, 0.0f) == Vector3::Up, "Zero weights fall back to straight up");
+
+		// 端を越えた分は折り返した向きへ進む。
+		float travel = 0.0f;
+		float sign = 1.0f;
+		PingPongMover::AdvanceTravel(travel, sign, 15.0f, 10.0f);
+		Require(Near(travel, 5.0f) && sign < 0.0f, "Turns around at the far end");
+		PingPongMover::AdvanceTravel(travel, sign, 7.0f, 10.0f);
+		Require(Near(travel, 2.0f) && sign > 0.0f, "Turns around at the start");
+		PingPongMover::AdvanceTravel(travel, sign, 1000.0f, 10.0f);
+		Require(travel >= 0.0f && travel <= 10.0f, "Huge steps stay on the path");
+	}
+
+	/**
+	 * @brief 指定フレーム数だけ敵を動かし、毎フレーム描画して刃の姿勢を更新してから火花を更新する
+	 * @param enemy 動かす敵
+	 * @param renderer スキニングに使うRenderer
+	 * @param velocity 1秒あたりの移動量
+	 * @param frameCount 進めるフレーム数
+	 * @return 期間中に同時に存在した火花の最大数
+	 */
+	std::size_t StepEnemy(GameObject* enemy, Renderer& renderer, const Vector3& velocity, int frameCount)
+	{
+		constexpr float DeltaTime = 1.0f / 60.0f;
+		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		auto* emitter = enemy->GetComponent<WeaponSparkEmitter>();
+		Transform* transform = enemy->GetTransform();
+		std::size_t maximumCount = 0;
+		for (int frame = 0; frame < frameCount; ++frame)
+		{
+			transform->SetWorldPosition(transform->GetWorldPosition() + velocity * DeltaTime);
+			meshRenderer->UpdateRuntime(DeltaTime);
+			meshRenderer->Draw(&renderer);
+			emitter->UpdateRuntime(DeltaTime);
+			maximumCount = (std::max)(maximumCount, emitter->GetSparks().GetParticles().size());
+		}
+		return maximumCount;
+	}
+
+	/**
+	 * @brief AlphaSceneの敵が、鉈を引きずって歩く間だけ床から火花と光を出すことを確かめる
+	 *
+	 * 敵を周りに何も無い場所の床の上へ移し、AIを動かさずにアニメーションと移動だけを進める。
+	 * 歩くと刃が床をこすって火花が出て、止まる・床から離れると新しい火花が出なくなり、残った火花も寿命で消える。
+	 * @param renderer スキニングに使うRenderer
+	 */
+	void TestEnemyDragSparks(Renderer& renderer)
+	{
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Alpha);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		scene->StartEditor();
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+
+		GameObject* enemy = scene->FindGameObject("Enemy");
+		Require(enemy != nullptr, "AlphaScene must contain the enemy");
+		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		auto* emitter = enemy->GetComponent<WeaponSparkEmitter>();
+		Require(meshRenderer && emitter, "Enemy must have its skeletal mesh and the weapon spark emitter");
+
+		// 家の床や壁に当たらないよう、ステージから離れた場所に十分広い床を置く。
+		const Vector3 enemyPosition(0.0f, -1000.0f, 0.0f);
+		GameObject* floor = GameObject::Instantiate("SparkTestFloor");
+		floor->GetTransform()->SetLocalPosition(enemyPosition - Vector3(0.0f, 0.5f, 0.0f));
+		floor->AddComponent<BoxCollider>()->SetSize(400.0f, 1.0f, 400.0f);
+		// 生成したGameObjectは次の更新でシーンへ加わり、それまではレイ判定の対象にならない。
+		scene->UpdateRuntime(0.0f);
+		enemy->GetTransform()->SetWorldPosition(enemyPosition);
+		Vector3 forward = enemy->GetTransform()->GetForward();
+		forward.y = 0.0f;
+		forward.Normalize();
+
+		meshRenderer->SetLoop(true);
+		meshRenderer->SetAnimation("Warden_DragWalk_v30");
+		meshRenderer->Play();
+		emitter->StartRuntime();
+
+		// シーンの歩く速さ（14単位/秒）で1秒歩くと、刃が床をこすって火花と光が出る。
+		const std::size_t walkingCount = StepEnemy(enemy, renderer, forward * 14.0f, 60);
+		std::cout << "sparks while walking: max " << walkingCount << ", glows " << emitter->GetGlows().GetParticles().size() << '\n';
+		Require(emitter->IsTouchingFloor(), "Dragged cleaver must touch the floor");
+		Require(walkingCount > 0, "Dragging the cleaver must emit sparks");
+		Require(!emitter->GetGlows().GetParticles().empty(), "Dragging the cleaver must light the contact point");
+		for (const auto& spark : emitter->GetSparks().GetParticles())
+		{
+			Require(spark.position.y >= enemyPosition.y - 0.01f, "Sparks must stay above the floor");
+			Require((spark.position - enemy->GetTransform()->GetWorldPosition()).Length() < 40.0f, "Sparks must start near the enemy");
+		}
+
+		// アニメーションも移動も止めると刃先が動かないため、新しい粒は出ず、残りも寿命の上限0.55秒を過ぎて消える。
+		meshRenderer->Pause();
+		StepEnemy(enemy, renderer, Vector3::Zero, 40);
+		Require(emitter->IsTouchingFloor() && emitter->GetSparks().GetParticles().empty() && emitter->GetGlows().GetParticles().empty(),
+			"Standing still must stop the sparks and the glow");
+
+		// 床の上10単位へ浮かせて歩くと、刃が床に届かないため粒は出ない。
+		meshRenderer->Play();
+		enemy->GetTransform()->SetWorldPosition(enemyPosition + Vector3(0.0f, 10.0f, 0.0f));
+		const std::size_t liftedCount = StepEnemy(enemy, renderer, forward * 14.0f, 40);
+		Require(!emitter->IsTouchingFloor() && liftedCount == 0 && emitter->GetGlows().GetParticles().empty(), "Cleaver above the floor must not emit");
+
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+
+	/**
+	 * @brief ParticleSceneがEdit中から粒を出し、Play中は往復する敵の鉈から火花が出ることを確かめる
+	 * @param renderer スキニングに使うRenderer
+	 */
+	void TestParticleScene(Renderer& renderer)
+	{
+		constexpr float DeltaTime = 1.0f / 60.0f;
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Particle);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr && manager.IsEditMode(), "ParticleScene must load in Edit");
+		scene->StartEditor();
+
+		// 床の材質はテクスチャの色に照明を掛けて描かれ、テクスチャが無いと黒くなるため、白いテクスチャ付きで読み込めることを確かめる。
+		const std::string floorModelPath = AssetRegistry::GetInstance().GetModelPath("ParticleTestFloor");
+		Require(!floorModelPath.empty() && scene->FindGameObject("Floor") && scene->FindGameObject("Floor")->GetComponent<MeshRenderer>(),
+			"ParticleScene floor uses its own model");
+		const auto floorMesh = ResourceManager::LoadStaticMesh(floorModelPath, std::filesystem::path(floorModelPath).parent_path().generic_string());
+		Require(floorMesh && !floorMesh->GetMaterials().empty() && floorMesh->GetMaterials().front().textureEnable &&
+			!floorMesh->GetTextures().empty() && floorMesh->GetTextures().front() && floorMesh->GetTextures().front()->diffuse,
+			"ParticleScene floor has the white texture");
+
+		GameObject* sparkPreview = scene->FindGameObject("SparkPreview");
+		GameObject* dustPreview = scene->FindGameObject("DustPreview");
+		Require(sparkPreview && dustPreview, "ParticleScene must contain the previews");
+		auto* sparkEmitter = sparkPreview->GetComponent<ParticleEmitter>();
+		auto* dustEmitter = dustPreview->GetComponent<ParticleEmitter>();
+		Require(sparkEmitter && dustEmitter && sparkEmitter->GetEffectName() == "CleaverSpark", "Previews use the saved effects");
+
+		// Edit中もPreviewInEditの発生元は粒を出し続ける。煙は1.5秒ごとに12粒まとめて出し、時間による発生は無い。
+		for (int frame = 0; frame < 100; ++frame)
+		{
+			sparkEmitter->UpdateEditor(DeltaTime);
+			dustEmitter->UpdateEditor(DeltaTime);
+		}
+		std::cout << "edit preview: sparks " << sparkEmitter->GetParticleSystem().GetParticles().size()
+			<< ", dust " << dustEmitter->GetParticleSystem().GetParticles().size() << '\n';
+		Require(!sparkEmitter->GetParticleSystem().GetParticles().empty(), "Spark preview emits in Edit");
+		Require(dustEmitter->GetParticleSystem().GetParticles().size() == 12, "Dust preview bursts on its interval");
+		for (const auto& spark : sparkEmitter->GetParticleSystem().GetParticles())
+		{
+			// 床と跳ね返る設定なので、発生元の下の床（高さ0）より下へは落ちない。
+			Require(spark.position.y >= -0.01f, "Preview sparks bounce on the scene floor");
+		}
+
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+		GameObject* warden = scene->FindGameObject("WardenDragPreview");
+		Require(warden != nullptr, "ParticleScene must contain the dragging enemy");
+		auto* meshRenderer = warden->GetComponent<SkeletalMeshRenderer>();
+		auto* weaponEmitter = warden->GetComponent<WeaponSparkEmitter>();
+		Require(meshRenderer && weaponEmitter && warden->GetComponent<PingPongMover>(), "Dragging enemy components");
+		const Vector3 startPosition = warden->GetTransform()->GetWorldPosition();
+
+		std::size_t maximumSparks = 0;
+		for (int frame = 0; frame < 90; ++frame)
+		{
+			scene->UpdateRuntime(DeltaTime);
+			meshRenderer->Draw(&renderer);
+			maximumSparks = (std::max)(maximumSparks, weaponEmitter->GetSparks().GetParticles().size());
+		}
+		const float traveled = (warden->GetTransform()->GetWorldPosition() - startPosition).Length();
+		std::cout << "particle scene: enemy moved " << traveled << ", sparks max " << maximumSparks << '\n';
+		Require(Near(traveled, 14.0f * 1.5f, 0.5f), "Enemy walks back and forth at the walking speed");
+		Require(maximumSparks > 0, "Dragging enemy emits sparks in the particle scene");
+
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+}
+
+/** @brief 汎用パーティクルの設定・動き・頂点と、鉈の火花・調整用シーンの発生条件を検証する */
+int main()
+{
+	const auto projectDir = std::filesystem::current_path();
+	auto& manager = SceneManager::GetInstance();
+	try
+	{
+		TestEffectSettings();
+		TestEffectLibrary();
+		TestSimulation();
+		TestEmitRanges();
+		TestVertices();
+		TestComponentMath();
+
+		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
+		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
+		ComponentFactory::RegisterComponents();
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
+		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
+
+		constexpr UINT Width = 320;
+		constexpr UINT Height = 180;
+		HWND window = CreateWindowExW(0, L"STATIC", L"Particle test", WS_OVERLAPPEDWINDOW, 0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Require(window != nullptr, "Hidden window");
+		Renderer renderer;
+		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
+
+		TestEnemyDragSparks(renderer);
+		TestParticleScene(renderer);
+
+		renderer.UninitWindow();
+		DestroyWindow(window);
+		manager.Uninit();
+		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, enemy drag sparks, particle scene\n";
+		std::cout.flush();
+		std::_Exit(0);
+	}
+	catch (const std::exception& error)
+	{
+		std::filesystem::current_path(projectDir);
+		std::cerr << "FAIL: " << error.what() << '\n';
+		std::cerr.flush();
+		// シーンを残したまま静的オブジェクトの破棄へ進むとプロセスが終了しない場合があるため、ここで終える。
+		std::_Exit(1);
+	}
+}

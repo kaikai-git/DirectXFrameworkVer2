@@ -1,5 +1,6 @@
 ﻿#include "SkeletalMesh.h"
 #include "Asset/AssetRegistry.h"
+#include "Physics/MathUtility.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
@@ -640,6 +641,40 @@ int SkeletalMesh::FindNodeIndex(const std::string& nodeName) const
 {
 	const auto found = mNodeMap.find(nodeName);
 	return found != mNodeMap.end() ? found->second : -1;
+}
+
+bool SkeletalMesh::CollectNodeVertexPositions(
+	const std::string& nodeName,
+	float minimumWeight,
+	std::vector<Vector3>& nodePositions
+) const
+{
+	nodePositions.clear();
+	const auto found = mBoneMap.find(nodeName);
+	if (found == mBoneMap.end())
+	{
+		return false;
+	}
+
+	const unsigned int boneIndex = found->second;
+	// オフセット行列はバインドポーズのメッシュ空間からボーン空間への変換なので、
+	// 掛けた結果はアニメーションに左右されない、そのボーンに固定された位置になる。
+	const Matrix& offset = mBones[boneIndex].offset;
+	// 影響度0の枠はボーン番号が0のまま残っているため、0以下の指定でも影響度0の頂点を拾わないよう下限を設ける。
+	const float requiredWeight = (std::max)(minimumWeight, MathUtility::ZeroEpsilon);
+	for (const SkinnedVertex& vertex : mSkinnedVertices)
+	{
+		for (size_t influence = 0; influence < MaxBoneInfluences; ++influence)
+		{
+			if (vertex.boneIndices[influence] == boneIndex && vertex.boneWeights[influence] >= requiredWeight)
+			{
+				nodePositions.push_back(Vector3::Transform(vertex.bindVertex.position, offset));
+				// 同じボーンは1頂点の影響の枠に1度しか入らないため、見つけたら同じ頂点を重ねて追加しないよう次の頂点へ進む。
+				break;
+			}
+		}
+	}
+	return !nodePositions.empty();
 }
 
 int SkeletalMesh::GetParentNodeIndex(int nodeIndex) const

@@ -49,6 +49,21 @@ namespace RandomUtility
 	}
 
 	/**
+	 * @brief 2つの値の間から一様に選んだ乱数を返す
+	 *
+	 * InspectorやJSONで下限と上限が逆に設定されても範囲外の値を返さないよう、小さい順に並べ替えてから補間する。
+	 * @param first 範囲の一端
+	 * @param second 範囲のもう一端
+	 * @return 2つの値の間の乱数
+	 */
+	inline float Between(float first, float second)
+	{
+		const float minimum = first < second ? first : second;
+		const float maximum = first < second ? second : first;
+		return minimum + (maximum - minimum) * Float01();
+	}
+
+	/**
 	 * @brief 32ビットの範囲全体から一様に選んだ乱数を返す
 	 * @return 符号なし32ビット整数
 	 */

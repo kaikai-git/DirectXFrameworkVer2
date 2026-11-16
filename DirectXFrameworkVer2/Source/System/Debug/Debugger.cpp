@@ -665,6 +665,10 @@ void Debugger::ShowCurrentSceneName()
     {
         sceneManager.RequestChangeScene(SceneName::Alpha);
     }
+    else if (ImGui::Button("ParticleScene"))
+    {
+        sceneManager.RequestChangeScene(SceneName::Particle);
+    }
     else if (ImGui::Button("LoadingScene"))
     {
        // sceneManager.RequestChangeScene(SceneName::Loading);
