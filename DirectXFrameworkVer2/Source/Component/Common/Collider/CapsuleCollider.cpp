@@ -1,4 +1,5 @@
 ﻿#include "CapsuleCollider.h"
+#include "Physics/MathUtility.h"
 #include "Physics/CollisionMath.h"
 #include "GameObject.h"
 #include "StaticMesh.h"
@@ -161,7 +162,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 
     // 所有者とTransformが存在しない場合はワールド形状を作れない。
     if (!mTransform || ray.distance <= 0.0f ||
-        ray.direction.LengthSquared() <= 0.000001f)
+        ray.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return false;
     }

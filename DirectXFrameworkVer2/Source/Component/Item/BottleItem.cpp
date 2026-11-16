@@ -1,4 +1,5 @@
 ﻿#include "BottleItem.h"
+#include "Physics/MathUtility.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
 #include "Physics/ITouchReceiver.h"
@@ -15,10 +16,8 @@ namespace
 {
 	// 手前から見下ろすと放物線の頂点付近で区間が縮んで折れ目が目立つため、予測の刻みよりも細かく点を打つ。
 	constexpr int RibbonSegmentsPerStep = 4;
-	// 長さの二乗がこれ以下のベクトルは向きを決められないとみなす。正規化すると向きが定まらず、NaNや極端な値になるため。
-	constexpr float DirectionLengthSquaredEpsilon = 0.000001f;
-	// 移動距離や回転速度がこれ以下なら動いていないとみなす。この値で割る計算や、移動量0のSweepを行わないため。
-	constexpr float MotionEpsilon = 0.000001f;
+	// 向きを決められない短いベクトルの判定にはMathUtility::ZeroEpsilonを使う。
+	// 移動距離や回転速度がMathUtility::ZeroEpsilon以下なら動いていないとみなし、その値で割る計算や、移動量0のSweepを行わない。
 }
 
 
@@ -111,7 +110,7 @@ bool BottleItem::TryGetReleaseData(ProjectileMath::ProjectileData& outData) cons
 
 	//実際に投げるときと同じ関数を使い、予測線と本番の軌道で初速がずれないようにする
 	outData.velocity = CalculateInitialVelocity(holdAnchor->GetForward());
-	if (outData.velocity.LengthSquared() <= DirectionLengthSquaredEpsilon)
+	if (outData.velocity.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -171,7 +170,7 @@ bool BottleItem::TryFindImpactPoint(const DirectX::SimpleMath::Vector3& breakPos
 	// 壁の正面へ投げたときに中心からのレイで探すと瓶の中心の高さが選ばれ、手元より上に着弾点が出る。
 	// 近い壁ではそのずれを見上げる角度が大きく、着弾点が画面の上へ外れるため、まずこちらで探す。
 	// 天井へ瓶の上端が先に触れた場合のように、触れた部分が基点から離れていても届くよう、Boxの対角線の長さまで探す。
-	if (velocity.LengthSquared() > DirectionLengthSquaredEpsilon)
+	if (velocity.LengthSquared() > MathUtility::ZeroEpsilon)
 	{
 		const float boxDiagonal = extents.Length() * 2.0f;
 		const Physics::Ray forwardRay{ breakPosition, moveDirection, boxDiagonal + searchMargin };
@@ -197,7 +196,7 @@ bool BottleItem::TryFindImpactPoint(const DirectX::SimpleMath::Vector3& breakPos
 	float smallestGap = FLT_MAX;
 	for (const auto& [direction, reach] : probes)
 	{
-		if (direction.LengthSquared() <= DirectionLengthSquaredEpsilon)
+		if (direction.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			continue;
 		}
@@ -282,7 +281,7 @@ void BottleItem::UpdatePredictedImpact()
 		const ProjectileMath::ProjectileData nextData = ProjectileMath::AdvanceFlight(projectileData, mGravity, stepTime);
 		const DirectX::SimpleMath::Vector3 displacement = nextData.position - projectileData.position;
 		const float moveDistance = displacement.Length();
-		if (moveDistance <= MotionEpsilon)
+		if (moveDistance <= MathUtility::ZeroEpsilon)
 		{
 			projectileData = nextData;
 			continue;
@@ -363,7 +362,7 @@ void BottleItem::Fly(float deltaTime)
 	mVelocity = nextData.velocity;
 
 	//現在位置から次の位置までボトルのColliderを動かし、ステージ側のColliderと判定する
-	if (moveDistance > MotionEpsilon)
+	if (moveDistance > MathUtility::ZeroEpsilon)
 	{
 		// 回転中の姿勢で判定すると当たる位置がフレームごとの向きに左右されて予測線とずれるため、投擲時の姿勢で判定する。
 		const Physics::CollisionHit collisionHit = SweepFlightPath(currentPosition, displacement, mCollisionRotation, mThrower);
@@ -384,7 +383,7 @@ void BottleItem::Fly(float deltaTime)
 
 	// 重力は並進速度にだけ作用させ、空中では投擲時に与えた角速度を保つ。
 	const float angularSpeed = mAngularVelocity.Length();
-	if (angularSpeed > MotionEpsilon)
+	if (angularSpeed > MathUtility::ZeroEpsilon)
 	{
 		// 角速度ベクトルの方向を回転軸、長さをrad/sとして、経過時間分の姿勢変化へ変換する。
 		const DirectX::SimpleMath::Vector3 rotationAxis = mAngularVelocity / angularSpeed;
@@ -425,7 +424,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	}
 
 	const DirectX::SimpleMath::Vector3 initialVelocity = CalculateInitialVelocity(context.useDirection);
-	if (initialVelocity.LengthSquared() <= DirectionLengthSquaredEpsilon)
+	if (initialVelocity.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return ItemUseResult::Failed;
 	}
@@ -445,7 +444,7 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 	DirectX::SimpleMath::Vector3 mainSpinAxis = DirectX::SimpleMath::Vector3::Up.Cross(throwDirection);
 
 	//真上に投げてUp × throwDirection = (0, 0, 0)となった時のために一応例外処理
-	if (mainSpinAxis.LengthSquared() <= DirectionLengthSquaredEpsilon)
+	if (mainSpinAxis.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		mainSpinAxis = DirectX::SimpleMath::Vector3::UnitX;
 	}

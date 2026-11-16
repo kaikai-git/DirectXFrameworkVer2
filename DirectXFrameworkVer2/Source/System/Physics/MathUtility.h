@@ -12,8 +12,11 @@
  */
 namespace MathUtility
 {
-	// これより短い水平ベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
-	constexpr float DirectionEpsilonSquared = 1.0e-6f;
+	// 絶対値がこれ以下の値はゼロとみなす。ゲーム内で使う0.001以下のしきい値・許容誤差はすべてこの値にまとめている。
+	// ・長さや長さの2乗：ほぼ長さが無く、正規化すると誤差が拡大されてNaNや極端な向きになるベクトルを除く
+	// ・距離・時間・行列式・係数：ほぼゼロの値で割って結果が発散するのを防ぐ
+	// ・速さ・重み・角度の差：動いていない、影響が無い、到着しているとみなす
+	constexpr float ZeroEpsilon = 1.0e-6f;
 
 	/**
 	 * @brief 方向ベクトルを水平面へ投影し、単位ベクトルにする
@@ -30,7 +33,7 @@ namespace MathUtility
 	{
 		const float lengthSquared = direction.x * direction.x + direction.z * direction.z;
 		// ほぼゼロの長さで割ると誤差が大きく拡大されて向きが信用できなくなるため、割らずに失敗として返す。
-		if (lengthSquared <= DirectionEpsilonSquared)
+		if (lengthSquared <= ZeroEpsilon)
 		{
 			horizontal = DirectX::SimpleMath::Vector3::Zero;
 			return false;

@@ -15,8 +15,6 @@ namespace
 	constexpr float RayStartHeight = 1.0f;
 	// 音源の真下の床を探す距離の上限。高い天井で鳴った音でも真下の床まで届くよう、十分に長くとる。
 	constexpr float MaximumFloorDistance = 500.0f;
-	// これより短い水平ベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
-	constexpr float DirectionEpsilon = 0.0001f;
 }
 
 /**
@@ -125,7 +123,7 @@ void EnemyMover::UpdateTurn(float deltaTime)
 	// 目標の向きから現在の向きに沿った成分を除き、現在の向きに直交する「回っていく側」の水平方向を求める。
 	// 回転行列を使わずに済ませ、左右どちら回りが近いかの符号判定を不要にする。
 	Vector3 turnSide = mDesiredDirection - currentForward * cosAngle;
-	if (turnSide.LengthSquared() <= DirectionEpsilon)
+	if (turnSide.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		// 真後ろへ向く場合は直交成分が残らず回る側が決まらないため、Cross積で求めた真横を回る側にする。
 		turnSide = Vector3::Up.Cross(currentForward);
@@ -223,7 +221,7 @@ void EnemyMover::UpdateWeaponDrag(float deltaTime)
 {
 	// NavMeshAgentは移動方向を単位化しているため、長さの2乗をepsilonと比べて停止中の微小値を除く。
 	const bool isMoving = mNavMeshAgent &&
-		mNavMeshAgent->GetMoveDirection().LengthSquared() > DirectionEpsilon;
+		mNavMeshAgent->GetMoveDirection().LengthSquared() > MathUtility::ZeroEpsilon;
 
 	// 実移動が止まったら鉈音も止め、次の歩き出し・走り出しでは待たずに鳴らす。
 	if (!isMoving)

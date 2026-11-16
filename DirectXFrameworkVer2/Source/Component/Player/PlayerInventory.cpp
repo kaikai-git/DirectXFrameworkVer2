@@ -1,4 +1,5 @@
 ﻿#include "PlayerInventory.h"
+#include "Physics/MathUtility.h"
 
 #include "Component/Item/ItemComponent.h"
 #include "PlayerDetector.h"
@@ -222,7 +223,7 @@ int PlayerInventory::ReadSlotSelectionDirection() const
 	// ホイールは回したフレームにだけ回転量が入るため、連続で回した分もそのまま切り替えに使える。
 	// ホイールを奥へ回すと正の値になり、前のスロットへ戻す操作として扱う。
 	const float wheelInput = InputAction::GetAxis(Action::SelectItemSlot);
-	if (std::fabs(wheelInput) > 0.0001f)
+	if (std::fabs(wheelInput) > MathUtility::ZeroEpsilon)
 	{
 		return wheelInput > 0.0f ? -1 : 1;
 	}

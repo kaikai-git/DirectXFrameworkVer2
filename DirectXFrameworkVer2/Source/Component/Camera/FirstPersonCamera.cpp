@@ -1,4 +1,5 @@
 ﻿#include "FirstPersonCamera.h"
+#include "Physics/MathUtility.h"
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -132,7 +133,7 @@ void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
 {
 	if (!mTransform) return;
 	mDeathElapsedTime += deltaTime;
-	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, 0.0001f), 0.0f, 1.0f);
+	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, MathUtility::ZeroEpsilon), 0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
 	mTransform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
 	mTransform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));

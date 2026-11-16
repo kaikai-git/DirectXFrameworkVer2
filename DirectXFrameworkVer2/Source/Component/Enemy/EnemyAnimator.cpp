@@ -11,11 +11,6 @@
 #include <cmath>
 #include "Physics/MathUtility.h"
 
-namespace
-{
-	// 補間率がこれ以下なら、見た目上はアニメーション本来の向きと区別できないため視線制御を止める。
-	constexpr float LookWeightEpsilon = 0.001f;
-}
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
@@ -166,7 +161,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 
 	// 顔を向け始める時点の見る位置は前回の注目対象のまま古いため、新しい注目対象へ直接合わせる。
 	// 補間率は0から上がっていくので、見る位置を飛ばしても首の向きは滑らかに変わる。
-	if (mLookWeight <= LookWeightEpsilon)
+	if (mLookWeight <= MathUtility::ZeroEpsilon)
 	{
 		mLookPosition = targetPosition;
 	}
@@ -181,7 +176,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	mLookWeight += (targetWeight - mLookWeight) * blendRate;
 
 	// 補間率がほぼ0の間は、首の姿勢を書き換えずアニメーションのまま描画させる。
-	if (mLookWeight <= LookWeightEpsilon)
+	if (mLookWeight <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}

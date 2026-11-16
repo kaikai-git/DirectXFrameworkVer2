@@ -1,4 +1,5 @@
 ﻿#include "LockerBehaviour.h"
+#include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "FirstPersonCamera.h"
 #include "Player/PlayerMover.h"
@@ -102,7 +103,7 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	mTransform->SetLocalRotation(rotation);
 
 	// 到着判定
-	if (std::abs(mTargetAngle - mCurrentDegree) <= 0.001f)
+	if (std::abs(mTargetAngle - mCurrentDegree) <= MathUtility::ZeroEpsilon)
 	{
 		mCurrentDegree = mTargetAngle;
 		CompleteDoorTransition();
@@ -214,7 +215,7 @@ void LockerBehaviour::BeginDoorTransition(float targetAngle, LockerState transit
 {
 	mTargetAngle = targetAngle;
 	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) /
-		(std::max)(mOpenLockerDuration, 0.00001f);
+		(std::max)(mOpenLockerDuration, MathUtility::ZeroEpsilon);
 	mLockerState = transitionState;
 
 	const bool isOpening = transitionState == LockerState::OpeningForEntry ||
@@ -299,7 +300,7 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 	}
 
 	mCameraTransitionElapsedTime += deltaTime;
-	const float duration = (std::max)(mCameraTransitionDuration, 0.0001f);
+	const float duration = (std::max)(mCameraTransitionDuration, MathUtility::ZeroEpsilon);
 	const float progress = std::clamp(mCameraTransitionElapsedTime / duration, 0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
 

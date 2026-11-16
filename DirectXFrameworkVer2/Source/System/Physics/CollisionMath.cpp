@@ -1,4 +1,5 @@
 ﻿#include "CollisionMath.h"
+#include "MathUtility.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -13,13 +14,13 @@ namespace CollisionMath
     {
         using namespace DirectX::SimpleMath;
 
-        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
         {
             return false;
         }
 
         //逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
-        if (std::fabs(world.Determinant()) <= 0.000001f)
+        if (std::fabs(world.Determinant()) <= MathUtility::ZeroEpsilon)
         {
             return false;
         }
@@ -65,7 +66,7 @@ namespace CollisionMath
         if (distance >= capsule.radius) return false;
 
         Vector3 localDirection;
-        if (distance > 0.000001f)
+        if (distance > MathUtility::ZeroEpsilon)
         {
             // 中心線が箱の外にある場合、最近点の差が分離方向となる。
             localDirection = (segmentPoint - boxPoint) / distance;
@@ -83,7 +84,7 @@ namespace CollisionMath
             depth = (std::numeric_limits<float>::max)();
             for (Vector3 axis : axes)
             {
-                if (axis.LengthSquared() <= 1.0e-12f) continue;
+                if (axis.LengthSquared() <= MathUtility::ZeroEpsilon) continue;
                 // 各軸の投影長を距離として比較できるよう、候補軸を単位ベクトルにそろえる。
                 axis.Normalize();
                 const float boxExtent = std::fabs(axis.x) * extents.x +
@@ -122,7 +123,7 @@ namespace CollisionMath
         const float radius = first.radius + second.radius;
         if (!CapsuleOverlapsCapsule(first, second, normal, position, &distance) ||
             distance >= radius) return false;
-        if (distance > 0.000001f)
+        if (distance > MathUtility::ZeroEpsilon)
         {
             // 重なりの深さを別途計算するため、接触法線を方向だけの値にそろえる。
             normal.Normalize();
@@ -135,13 +136,13 @@ namespace CollisionMath
             // 平行線や球へ退化した場合も、固定した軸選択でゼロ除算と揺れを避ける。
             Vector3 a = first.top - first.bottom, b = second.top - second.bottom;
             // Cross積を純粋な方向として使うため、中心線の向きを単位ベクトルへそろえる。
-            if (a.LengthSquared() > 1.0e-12f) a.Normalize();
-            if (b.LengthSquared() > 1.0e-12f) b.Normalize();
+            if (a.LengthSquared() > MathUtility::ZeroEpsilon) a.Normalize();
+            if (b.LengthSquared() > MathUtility::ZeroEpsilon) b.Normalize();
             direction = a.Cross(b);
-            if (direction.LengthSquared() <= 1.0e-12f)
+            if (direction.LengthSquared() <= MathUtility::ZeroEpsilon)
             {
                 Vector3 axis = a.LengthSquared() > b.LengthSquared() ? a : b;
-                direction = axis.LengthSquared() <= 1.0e-12f ? Vector3::UnitX :
+                direction = axis.LengthSquared() <= MathUtility::ZeroEpsilon ? Vector3::UnitX :
                     axis.Cross(std::fabs(axis.x) < 0.8f ? Vector3::UnitX : Vector3::UnitY);
             }
             // 投影による深さ計算の基準を一定にするため、選択した分離軸を単位化する。
@@ -214,7 +215,7 @@ namespace CollisionMath
             const float direction = axis == 0 ? segment.x : (axis == 1 ? segment.y : segment.z);
             const float slabMin = axis == 0 ? minBounds.x : (axis == 1 ? minBounds.y : minBounds.z);
             const float slabMax = axis == 0 ? maxBounds.x : (axis == 1 ? maxBounds.y : maxBounds.z);
-            if (std::fabs(direction) <= 0.000001f)
+            if (std::fabs(direction) <= MathUtility::ZeroEpsilon)
             {
                 // この軸へほぼ平行な線分は軸方向に広がらないため、始点がスラブ外なら交差しない。
                 if (origin < slabMin || origin > slabMax)
@@ -300,17 +301,17 @@ namespace CollisionMath
         const float a = d1.Dot(d1), e = d2.Dot(d2), b = d1.Dot(d2);
         const float c = d1.Dot(offset), f = d2.Dot(offset);
         float s = 0.0f, t = 0.0f;
-        if (a <= 0.000001f)
+        if (a <= MathUtility::ZeroEpsilon)
         {
             // 1本目がほぼ点に退化している場合は、2本目側だけを最適化する。
-            if (e > 0.000001f) t = std::clamp(f / e, 0.0f, 1.0f);
+            if (e > MathUtility::ZeroEpsilon) t = std::clamp(f / e, 0.0f, 1.0f);
         }
-        else if (e <= 0.000001f) s = std::clamp(-c / a, 0.0f, 1.0f);
+        else if (e <= MathUtility::ZeroEpsilon) s = std::clamp(-c / a, 0.0f, 1.0f);
         else
         {
             // denominatorが0に近いと線分が平行で割合を一意に決められないため、端点制約を優先する。
             const float denominator = a * e - b * b;
-            if (denominator > 0.000001f) s = std::clamp((b * f - c * e) / denominator, 0.0f, 1.0f);
+            if (denominator > MathUtility::ZeroEpsilon) s = std::clamp((b * f - c * e) / denominator, 0.0f, 1.0f);
             t = (b * s + f) / e;
             if (t < 0.0f) { t = 0.0f; s = std::clamp(-c / a, 0.0f, 1.0f); }
             else if (t > 1.0f) { t = 1.0f; s = std::clamp((b - c) / a, 0.0f, 1.0f); }
@@ -324,7 +325,7 @@ namespace CollisionMath
         if (outNormal.LengthSquared() > radius * radius) return false;
 
         // 中心線が完全に重なる場合は方向を定義できないため、ゼロの法線をそのまま扱う。
-        if (outNormal.LengthSquared() > 0.000001f) outNormal.Normalize();
+        if (outNormal.LengthSquared() > MathUtility::ZeroEpsilon) outNormal.Normalize();
 
         // 接触位置は2本目の中心線上の最近点から、2本目の半径分だけ法線方向へ移動した位置とする。
         outPosition = p2 + outNormal * second.radius;
@@ -374,7 +375,7 @@ namespace CollisionMath
 
         Vector3 localNormal = localSegmentPoint - localBoxPoint;
         // 線分が箱の内部に入っている場合は最も近い面の外向き法線を使う。
-        if (localNormal.LengthSquared() <= 0.000001f)
+        if (localNormal.LengthSquared() <= MathUtility::ZeroEpsilon)
         {
             // 中心線分が箱の内部にあると最近点同士が一致して法線を作れないため、
             // 6面までの距離を比較して最も近い面の外向き法線を選ぶ。
@@ -421,7 +422,7 @@ namespace CollisionMath
         // 判定はBoxローカル空間で行ったため、法線と接触位置をワールド空間へ戻して呼び出し側へ返す。
         localNormal.Normalize();
         outNormal = Vector3::TransformNormal(localNormal, rotation);
-        if (outNormal.LengthSquared() <= 0.000001f) outNormal = Vector3::Up;
+        if (outNormal.LengthSquared() <= MathUtility::ZeroEpsilon) outNormal = Vector3::Up;
         outNormal.Normalize();
         outPosition = Vector3::Transform(localBoxPoint, rotation) + center;
         return true;
@@ -441,7 +442,7 @@ namespace CollisionMath
     {
         using namespace DirectX::SimpleMath;
         outDistance = 0.0f;
-        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f ||
+        if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= MathUtility::ZeroEpsilon ||
             capsule.radius <= 0.0f)
         {
             return false;
@@ -455,7 +456,7 @@ namespace CollisionMath
         const float lengthSquared = axis.LengthSquared();
 
         // レイ開始点がカプセル内部なら、交点距離は0として即座に返す。
-        const float rate = lengthSquared > 0.000001f
+        const float rate = lengthSquared > MathUtility::ZeroEpsilon
             ? std::clamp(origin.Dot(axis) / lengthSquared, 0.0f, 1.0f) : 0.0f;
         if ((origin - axis * rate).LengthSquared() <= capsule.radius * capsule.radius)
         {
@@ -478,7 +479,7 @@ namespace CollisionMath
         sphereHit(capsule.bottom);
         sphereHit(capsule.top);
 
-        if (lengthSquared > 0.000001f)
+        if (lengthSquared > MathUtility::ZeroEpsilon)
         {
             // 円柱側は無限円柱との二次方程式を解いた後、中心線の有限区間内だけを採用する。
             const float axisDirection = axis.Dot(direction);
@@ -487,7 +488,7 @@ namespace CollisionMath
             const float b = lengthSquared * origin.Dot(direction) - axisOrigin * axisDirection;
             const float c = lengthSquared * (origin.LengthSquared() - capsule.radius * capsule.radius) - axisOrigin * axisOrigin;
             const float discriminant = b * b - a * c;
-            if (a > 0.000001f && discriminant >= 0.0f)
+            if (a > MathUtility::ZeroEpsilon && discriminant >= 0.0f)
             {
                 const float t = (-b - std::sqrt(discriminant)) / a;
                 const float alongAxis = axisOrigin + t * axisDirection;

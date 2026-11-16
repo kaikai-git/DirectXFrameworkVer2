@@ -20,9 +20,6 @@
 
 namespace
 {
-	// これより短いベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
-	constexpr float DirectionEpsilon = 0.000001f;
-
 	// 頭の正面を水平面へ落とした長さの2乗の下限。単位ベクトルの水平成分はcos(上下の角度)なので、
 	// 約80度より真下・真上に近いと、わずかな首の揺れで水平の向きが大きく振れるため頭の向きを使わない。
 	constexpr float MinHeadHorizontalLengthSquared = 0.03f;
@@ -132,7 +129,7 @@ bool EnemyVision::IsPointInsideVision(const EyePose& eye, const DirectX::SimpleM
 	toTarget.y = 0.0f;
 
     //近すぎる場合は、以降の方向ベクトルを正規化できないため除外する。
-    if (toTarget.LengthSquared() <= DirectionEpsilon)
+    if (toTarget.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return false;
     }
@@ -167,7 +164,7 @@ bool EnemyVision::IsMarkerVisible(const EyePose& eye, const DirectX::SimpleMath:
     const DirectX::SimpleMath::Vector3 toMarker = markerPosition - eyePosition;
 
     const float markerDistance = toMarker.Length();
-    if (markerDistance <= 0.0001f)
+    if (markerDistance <= MathUtility::ZeroEpsilon)
     {
         return false;
     }

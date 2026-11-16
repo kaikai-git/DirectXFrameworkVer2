@@ -1,4 +1,5 @@
 ﻿#include "ItemPickupPrompt.h"
+#include "Physics/MathUtility.h"
 
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
@@ -117,8 +118,7 @@ bool ItemPickupPrompt::TryProjectToAnchoredPosition(
 
 	// 透視投影のwはカメラ前方への距離に相当する。0以下（カメラの真横や背後）では透視除算で符号が反転し、
 	// 画面上の誤った位置へ出てしまうため、変換できないものとして扱う。0に極めて近い場合も除算が発散するため除外する。
-	constexpr float MinClipW = 0.0001f;
-	if (clip.w <= MinClipW)
+	if (clip.w <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}

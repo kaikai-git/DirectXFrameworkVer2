@@ -6,6 +6,7 @@
 #include "Component/Common/Collider/MeshCollider.h"
 #include "Transform.h"
 #include "PhysicsQuery.h"
+#include "MathUtility.h"
 #include <DebugDraw.h>
 #include <algorithm>
 #include <cfloat>
@@ -14,14 +15,6 @@ using namespace DirectX::SimpleMath;
 
 namespace
 {
-    // 長さと長さの二乗は用途が異なるため、従来同値だった閾値も別名で管理する。
-    constexpr float DirectionLengthSquaredEpsilon = 0.000001f;
-    constexpr float MinimumSweepMovement = 0.000001f;
-    // 浅いメッシュ重なりを押し出し対象から外し、誤差による位置補正を防ぐ。
-    constexpr float MeshPenetrationEpsilon = 0.0001f;
-    // 接線方向の接触と、候補の寄与率がほぼ同じ場合を区別して扱う。
-    constexpr float ContactApproachEpsilon = 0.0001f;
-    constexpr float ContactSelectionEpsilon = 0.000001f;
     // 小さな形状で分割幅が極小になることを防ぎつつ、形状の大きさに応じて経路を調べる。
     constexpr float MinimumSweepStepDistance = 0.01f;
     constexpr float BoxSweepStepFraction = 0.5f;
@@ -84,7 +77,7 @@ namespace
         testCapsule.top += offset;
         const float movementLengthSquared = movement.LengthSquared();
         // 移動距離によらず接触の妨げる割合を比較するため、方向だけを単位長にそろえる。
-        const Vector3 movementDirection = movementLengthSquared > DirectionLengthSquaredEpsilon
+        const Vector3 movementDirection = movementLengthSquared > MathUtility::ZeroEpsilon
             ? movement / std::sqrt(movementLengthSquared) : Vector3::Zero;
         float bestApproach = -FLT_MAX;
         bool foundCandidate = false;
@@ -102,11 +95,11 @@ namespace
                 return true;
             }
 
-            if (normal.LengthSquared() <= DirectionLengthSquaredEpsilon)
+            if (normal.LengthSquared() <= MathUtility::ZeroEpsilon)
             {
                 // 完全に同心のCapsuleなどは接触法線を幾何的に決められない。
                 // OverlapColliderでは結果だけが必要なため、固定軸を使用する。
-                normal = movementLengthSquared > DirectionLengthSquaredEpsilon
+                normal = movementLengthSquared > MathUtility::ZeroEpsilon
                     ? movementDirection * -1.0f : Vector3::Up;
             }
             // 形状ごとの法線の長さが候補の優先順位に影響しないよう、単位法線で比較する。
@@ -115,16 +108,16 @@ namespace
             // 開始時から接触している床や、壁に沿うだけの接線方向の
             // 接触は移動を阻害しない。移動方向への寄与率で判定することで、
             // ダッシュ距離に応じて判定の閾値が変わらないようにする。
-            const float approach = movementLengthSquared > DirectionLengthSquaredEpsilon
+            const float approach = movementLengthSquared > MathUtility::ZeroEpsilon
                 ? -normal.Dot(movementDirection) : 0.0f;
-            if (movementLengthSquared > DirectionLengthSquaredEpsilon && approach <= ContactApproachEpsilon)
+            if (movementLengthSquared > MathUtility::ZeroEpsilon && approach <= MathUtility::ZeroEpsilon)
             {
                 return true;
             }
 
             // 同じサンプル位置で複数Colliderに接触した場合は、
             // 最も移動を妨げる法線を優先する。同程度の寄与率なら先に見つかった候補を維持する。
-            if (foundCandidate && approach <= bestApproach + ContactSelectionEpsilon)
+            if (foundCandidate && approach <= bestApproach + MathUtility::ZeroEpsilon)
             {
                 return true;
             }
@@ -157,7 +150,7 @@ namespace
         Physics::CollisionHit result{};
         const float movementDistance = movement.Length();
         // Boxの静止Sweepは従来どおり問い合わせを省略し、静止Overlapとは区別する。
-        if (movementDistance <= MinimumSweepMovement)
+        if (movementDistance <= MathUtility::ZeroEpsilon)
         {
             return result;
         }
@@ -271,7 +264,7 @@ Physics::PenetrationHit Physics::ComputePenetration(const Collider& first,
             float depth = 0.0f;
             const Physics::Capsule worldCapsule = capsuleA->GetWorldCapsule(firstWorld);
             if (meshB->IntersectsCapsule(worldCapsule.bottom, worldCapsule.top,
-                worldCapsule.radius, &normal, &position, &depth) && depth > MeshPenetrationEpsilon)
+                worldCapsule.radius, &normal, &position, &depth) && depth > MathUtility::ZeroEpsilon)
             {
                 result.isOverlapping = true;
                 result.direction = normal;
@@ -303,7 +296,7 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMas
     RaycastHit result{};
     result.distance = ray.distance;
 
-    if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= DirectionLengthSquaredEpsilon)
+    if (ray.distance <= 0.0f || ray.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return result;
     }
@@ -474,7 +467,7 @@ Physics::SweepHit Physics::CapsuleCast(
 	{
 		return startHit;
 	}
-	if (movementDistance <= MinimumSweepMovement)
+	if (movementDistance <= MathUtility::ZeroEpsilon)
 	{
 		return result;
 	}
@@ -536,7 +529,7 @@ void Physics::DrawRay(
     float duration)
 {
     DirectX::SimpleMath::Vector3 direction = ray.direction;
-    if (direction.LengthSquared() <= DirectionLengthSquaredEpsilon)
+    if (direction.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return;
     }

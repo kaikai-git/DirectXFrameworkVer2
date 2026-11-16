@@ -1,4 +1,5 @@
 ﻿#include "PlayerDetector.h"
+#include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
 #include "GameObject.h"
 #include "CameraComponent.h"
@@ -339,8 +340,7 @@ bool PlayerDetector::IsTargetInView(
 	}
 
 	// カメラと対象がほぼ重なっている場合はレイの向きを決められないが、間に遮蔽物も入り得ないため見えている扱いにする。
-	constexpr float OverlapDistanceSquaredEpsilon = 0.000001f;
-	if (distanceSquared <= OverlapDistanceSquaredEpsilon)
+	if (distanceSquared <= MathUtility::ZeroEpsilon)
 	{
 		return true;
 	}

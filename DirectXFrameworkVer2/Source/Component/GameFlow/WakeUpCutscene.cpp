@@ -22,8 +22,6 @@
 
 namespace
 {
-	constexpr float Pi = 3.14159265359f;
-	constexpr float TwoPi = Pi * 2.0f;
 	constexpr float MinimumPhaseDuration = 0.01f;
 	constexpr float MaxFrameStep = 0.1f;			//読み込み直後などの長いフレームで演出を飛ばさないための上限
 	constexpr float BreathingFrequency = 0.3f;		//1呼吸がおよそ3秒になる周期
@@ -239,13 +237,13 @@ WakeUpCutscene::Pose WakeUpCutscene::EvaluatePose(float elapsedTime, float floor
 
 		// sin(π×進行率)を掛けて区間の始点と終点で揺れを0にし、
 		// 座った姿勢から入る瞬間と操作へ戻る瞬間に首の傾きが飛ばないようにする。
-		const float wobbleEnvelope = std::sin(progress * Pi);
-		pose.roll += mStandWobbleAngle * std::sin(TwoPi * StandWobbleFrequency * (time - standUpStart)) * wobbleEnvelope;
+		const float wobbleEnvelope = std::sin(progress * DirectX::XM_PI);
+		pose.roll += mStandWobbleAngle * std::sin(DirectX::XM_2PI * StandWobbleFrequency * (time - standUpStart)) * wobbleEnvelope;
 	}
 
 	// 呼吸の位相は区間ではなく演出全体の経過時間から求め、区間の境目でも揺れを連続させる。
 	// 開始時刻ではsinが0になるため、最初のフレームは設定した倒れた角度そのものになる。
-	pose.pitch += mBreathingAngle * std::sin(TwoPi * BreathingFrequency * time) * breathingWeight;
+	pose.pitch += mBreathingAngle * std::sin(DirectX::XM_2PI * BreathingFrequency * time) * breathingWeight;
 
 	// 目を閉じている間は真っ黒に保ち、その後に暗転を明けて目を開けた様子にする。
 	const float blackoutHold = (std::max)(mBlackoutHoldDuration, 0.0f);
@@ -260,7 +258,7 @@ WakeUpCutscene::Pose WakeUpCutscene::EvaluatePose(float elapsedTime, float floor
 	// 余弦で0から始まる脈動を作り、ピントが合いかけてはまたぼやける寝起きの見え方にする。
 	// 全体の強さに掛けるため終了に近づくほど揺れも小さくなり、最後は必ず0になる。
 	const float focusTime = (std::max)(time - blurStart, 0.0f);
-	const float focusPulse = 0.5f - 0.5f * std::cos(TwoPi * mFocusPulseFrequency * focusTime);
+	const float focusPulse = 0.5f - 0.5f * std::cos(DirectX::XM_2PI * mFocusPulseFrequency * focusTime);
 	pose.blurStrength = baseBlur * (1.0f - std::clamp(mFocusPulseDepth, 0.0f, 1.0f) * focusPulse);
 	return pose;
 }

@@ -1,4 +1,5 @@
 ﻿#include "LightComponent.h"
+#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "Light/LightManager.h"
 #include "DebugDraw.h"
@@ -88,7 +89,7 @@ void LightComponent::UpdateLightTransform()
     mLightData.direction = mTransform->GetForward();
 
     // ゼロ方向を正規化せず、スポットライトの方向として単位ベクトルをGPUへ渡す。
-    if (mLightData.direction.LengthSquared() > 0.000001f)
+    if (mLightData.direction.LengthSquared() > MathUtility::ZeroEpsilon)
     {
         mLightData.direction.Normalize();
     }

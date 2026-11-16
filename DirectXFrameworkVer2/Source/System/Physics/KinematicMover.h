@@ -29,11 +29,7 @@ private:
     // 複数面の補正を許しつつ、解消できない重なりや角で反復し続けないようにする。
     static constexpr int MaxPenetrationIterations = 4;
     static constexpr int MaxSlideIterations = 4;
-    // 極小の移動・方向や浅い重なりを誤差として扱い、補正の不安定化を防ぐ。
-    static constexpr float MinMoveSquared = 1.0e-10f;
-    static constexpr float PenetrationEpsilon = 0.0001f;
-    // 既接触面への進入判定では、射影後の丸め誤差だけで角停止しないようにする。
-    static constexpr float ContactNormalEpsilon = 1.0e-6f;
+    // 極小の移動・方向・浅い重なりは、MathUtility::ZeroEpsilon以下を誤差として扱い、補正の不安定化を防ぐ。
     // 従来コメントアウトされていた描画・ログは、分割後も無効のまま維持する。
     static constexpr bool EnableMoveDebug = false;
 

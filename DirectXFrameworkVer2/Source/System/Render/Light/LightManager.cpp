@@ -1,4 +1,5 @@
 ﻿#include "LightManager.h"
+#include "Physics/MathUtility.h"
 #include <imgui.h>
 #include "GameObject.h"
 #include "LightComponent.h"
@@ -26,10 +27,6 @@ namespace
 	// Spot LightのShadow用Projectionに使用する最大FOV。
 	// FOVが180度付近になってPerspective Projectionが破綻するのを防ぐ。
 	constexpr float MaximumShadowFieldOfView = 3.12413931f;
-
-	// Spot LightのDirectionがほぼゼロベクトルか判定するための閾値。
-	// ゼロに近い方向ベクトルをNormalizeして不正な値になるのを防ぐ。
-	constexpr float ShadowDirectionEpsilonSquared = 1.0e-6f;
 }
 
 LightManager::LightManager()
@@ -103,9 +100,10 @@ namespace
 			if (data.type == LightType::SpotLight && frame.spotCount < spotLimit)
 			{
 				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
+				// Spot LightのDirectionがほぼゼロベクトルかは、長さの2乗で判定する。
 				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
 					!std::isfinite(data.direction.LengthSquared()) ||
-					data.direction.LengthSquared() <= ShadowDirectionEpsilonSquared)
+					data.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
 				{
 					continue;
 				}
@@ -227,7 +225,7 @@ float LightManager::CalculateIllumination(
 		const float distance = toTarget.Length();
 
 		//距離が短すぎる、またはライトの範囲外なら処理しない
-		if (distance <= 0.0001f || distance >= data.range)
+		if (distance <= MathUtility::ZeroEpsilon || distance >= data.range)
 		{
 			continue;
 		}
@@ -306,7 +304,7 @@ float LightManager::CalculateSpotLightIllumination(
 	DirectX::SimpleMath::Vector3 targetDirection = lightToTarget / distance; //ライトから対象へ向かうベクトルを正規化
 	DirectX::SimpleMath::Vector3 lightDirection = data.direction;
 
-	if (lightDirection.LengthSquared() <= 0.000001f)
+	if (lightDirection.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return 0.0f;
 	}
@@ -320,7 +318,7 @@ float LightManager::CalculateSpotLightIllumination(
 	float spotFactor = 0.0f;	//角度による光の影響度 1.0：内側のコーン内  0～1：内側と外側の間 0.0：外側のコーンより外
 
 	//内側と外側の角度がほぼ同じ場合の処理
-	if (coneWidth <= 0.000001f)
+	if (coneWidth <= MathUtility::ZeroEpsilon)
 	{
 		spotFactor = spotDot >= data.innerConeCos ? 1.0f : 0.0f;	//境界の内側なら1、外側なら0
 	}
@@ -367,7 +365,7 @@ bool LightManager::IsLightVisible(
 
 	const float distance = toTarget.Length();
 
-	if (distance <= 0.0001f)
+	if (distance <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}

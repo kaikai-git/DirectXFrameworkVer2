@@ -1,4 +1,5 @@
 ﻿#include "MouseDevice.h"
+#include "Physics/MathUtility.h"
 #include "WindowManager.h"
 
 #include <algorithm>
@@ -126,9 +127,9 @@ void MouseDevice::ExitDevice()
 
 bool MouseDevice::HasAnyInput() const
 {
-	if (std::fabs(mWheelDelta) > 0.0001f ||
-		std::fabs(mMovementDelta.x) > 0.0001f ||
-		std::fabs(mMovementDelta.y) > 0.0001f)
+	if (std::fabs(mWheelDelta) > MathUtility::ZeroEpsilon ||
+		std::fabs(mMovementDelta.x) > MathUtility::ZeroEpsilon ||
+		std::fabs(mMovementDelta.y) > MathUtility::ZeroEpsilon)
 	{
 		return true;
 	}

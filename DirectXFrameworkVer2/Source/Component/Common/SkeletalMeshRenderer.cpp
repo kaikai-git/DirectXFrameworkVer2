@@ -21,9 +21,6 @@ using namespace DirectX::SimpleMath;
 
 namespace
 {
-	// これより短いベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
-	constexpr float DirectionEpsilon = 1.0e-6f;
-
 	/**
 	 * @brief 単位ベクトルの水平面からの高さ角を求める
 	 * @param direction 単位ベクトル
@@ -379,7 +376,7 @@ void SkeletalMeshRenderer::ApplyLookAt()
 
 	Vector3 toTarget = mLookAtTarget - headPosition;
 	// 目標が頭とほぼ同じ位置では、向くべき方向が定まらない。
-	if (toTarget.LengthSquared() <= DirectionEpsilon)
+	if (toTarget.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
@@ -467,7 +464,7 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 	forward = Vector3::TransformNormal(CalculateNodeLocalForward(nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
 
 	// モデルの拡大率が掛かった長さのままだと、呼び出し側でDot積を角度の比較に使えないため単位ベクトルにそろえる。
-	if (forward.LengthSquared() <= DirectionEpsilon)
+	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}

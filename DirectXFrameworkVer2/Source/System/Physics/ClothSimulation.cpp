@@ -1,4 +1,5 @@
 ﻿#include "ClothSimulation.h"
+#include "MathUtility.h"
 #include <algorithm>
 #include <cmath>
 #include <numeric>
@@ -7,11 +8,8 @@ using namespace DirectX::SimpleMath;
 
 namespace
 {
-	// 同じ位置とみなす距離。モデルの頂点は同じ値で書き出されるので、誤差の分だけ許容する。
-	constexpr float WeldDistance = 0.001f;
 	// 同じ段とみなす高さの差。段の間隔より十分小さければよい。
 	constexpr float RowHeightTolerance = 0.01f;
-	constexpr float MinimumSpringLength = 0.0001f;	// 粒子が重なったとみなす長さ。0除算を防ぐ
 
 	// 硬さが既定値のときの刻み。これより大きいと布の細かい動きが粗くなる。
 	constexpr float MaximumTimeStep = 1.0f / 120.0f;
@@ -45,7 +43,11 @@ bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::ve
 	for (std::size_t vertex = 0; vertex < vertexPositions.size(); ++vertex)
 	{
 		const auto found = std::find_if(unique.begin(), unique.end(), [&](const Vector3& position)
-			{ return Vector3::DistanceSquared(position, vertexPositions[vertex]) <= WeldDistance * WeldDistance; });
+			{
+				// モデルの頂点は同じ値で書き出されるので、誤差の分だけ許容して同じ位置とみなす。
+				// 距離の2乗で比べるため、ZeroEpsilon(0.001の2乗)以下は距離0.001以内にあたる。
+				return Vector3::DistanceSquared(position, vertexPositions[vertex]) <= MathUtility::ZeroEpsilon;
+			});
 		vertexToUnique[vertex] = static_cast<int>(found - unique.begin());
 		if (found == unique.end())
 		{
@@ -294,7 +296,7 @@ void ClothSimulation::ApplySpringForces(const Settings& settings)
 		const Vector3 offset = b.position - a.position;
 		const float length = offset.Length();
 		// 2つの粒子が重なると向きが定まらず、0で割ってしまう。
-		if (length < MinimumSpringLength)
+		if (length <= MathUtility::ZeroEpsilon)
 		{
 			continue;
 		}

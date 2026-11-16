@@ -163,20 +163,19 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 {
 	Vector3 normal = cameraWorld.Translation() - anchor;
 	// カメラと根元が重なった場合は視線の逆向きを使い、ゼロ長の正規化によるNaNを防ぐ。
-	constexpr float EpsilonSquared = 0.00000001f;
-	if (normal.LengthSquared() < EpsilonSquared)
+	if (normal.LengthSquared() < MathUtility::ZeroEpsilon)
 		normal = -Vector3(cameraWorld._31, cameraWorld._32, cameraWorld._33);
-	if (normal.LengthSquared() < EpsilonSquared) normal = Vector3::UnitZ;
+	if (normal.LengthSquared() < MathUtility::ZeroEpsilon) normal = Vector3::UnitZ;
 	normal.Normalize();
 	// 単位視線へのDotで真上の視線方向成分を取り除き、板の面内で最も上向きになる軸を得る。
 	Vector3 up = Vector3::UnitY - normal * Vector3::UnitY.Dot(normal);
 	const float projectionLength = up.Length();
-	if (up.LengthSquared() < EpsilonSquared)
+	if (up.LengthSquared() < MathUtility::ZeroEpsilon)
 	{
 		// 真上・真下では真上の投影が消えるため、カメラの上を同じ面へ投影して向きを安定させる。
 		const Vector3 cameraUp(cameraWorld._21, cameraWorld._22, cameraWorld._23);
 		up = cameraUp - normal * cameraUp.Dot(normal);
-		if (up.LengthSquared() < EpsilonSquared)
+		if (up.LengthSquared() < MathUtility::ZeroEpsilon)
 		{
 			// 不正なカメラ上軸にも備え、真上視線と平行にならないワールドZを代わりに使う。
 			up = Vector3::UnitZ - normal * Vector3::UnitZ.Dot(normal);

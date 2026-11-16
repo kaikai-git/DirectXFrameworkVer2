@@ -1,4 +1,5 @@
 ﻿#include "TrajectoryRibbonRenderer.h"
+#include "Physics/MathUtility.h"
 #include "Renderer.h"
 #include "Shader.h"
 #include "VertexBuffer.h"
@@ -20,8 +21,6 @@ namespace
 	constexpr float RibbonFadeInRange = 0.06f;
 	// 着弾点が無い軌道では、全長に対するこの割合から先を徐々に消し、そこが着弾点だと誤解されないようにする。
 	constexpr float RibbonFadeOutStart = 0.6f;
-	// 接線と視線がほぼ平行だと外積の向きが定まらないため、外積の長さの二乗がこれ以下なら前の点の向きを使う。
-	constexpr float RibbonSideEpsilon = 0.0001f;
 
 	// 光の半径を1とした同心円。中心へ向けて急激に明るくすることで、芯のある淡い光に見せる。
 	// 芯は半径の1割ほどに小さく保ち、その外側の淡い部分を広く取って、着弾点の周りに大きく霞がかかって見えるようにする。
@@ -181,7 +180,7 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 	{
 		totalLength += (points[pointIndex] - points[pointIndex - 1]).Length();
 	}
-	if (totalLength <= 0.000001f)
+	if (totalLength <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
@@ -209,7 +208,8 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 
 		// 接線と視線の両方に垂直な向きへ広げることで、どの角度から見ても帯の面をカメラへ向ける。
 		DirectX::SimpleMath::Vector3 side = tangent.Cross(toCamera);
-		if (side.LengthSquared() > RibbonSideEpsilon)
+		// 接線と視線がほぼ平行だと外積の向きが定まらないため、外積の長さの二乗がほぼ0なら前の点の向きを使う。
+		if (side.LengthSquared() > MathUtility::ZeroEpsilon)
 		{
 			side.Normalize();
 			// 視線と接線の位置関係が入れ替わると外積の符号が反転して帯がねじれるため、前の点の向きへそろえる。
@@ -226,7 +226,7 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 		}
 
 		// 向きが定まる点が現れるまでは、断面を作れないため帯を始めない。
-		if (side.LengthSquared() <= 0.000001f)
+		if (side.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			continue;
 		}

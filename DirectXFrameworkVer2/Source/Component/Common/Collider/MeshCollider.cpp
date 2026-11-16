@@ -1,4 +1,5 @@
 ﻿#include "MeshCollider.h"
+#include "Physics/MathUtility.h"
 #include "Physics/CollisionMath.h"
 #include "MeshRenderer.h"
 #include "BoxCollider.h"
@@ -17,8 +18,6 @@ using namespace DirectX::SimpleMath;
 
 namespace
 {
-	constexpr float CollisionEpsilon = 0.000001f;
-
 	float PointTriangleDistanceSquared(
 		const Vector3& point,
 		const Vector3& a,
@@ -108,21 +107,21 @@ namespace
 		float s = 0.0f;
 		float t = 0.0f;
 
-		if (a <= CollisionEpsilon && e <= CollisionEpsilon)
+		if (a <= MathUtility::ZeroEpsilon && e <= MathUtility::ZeroEpsilon)
 		{
 			if (outPoint1) *outPoint1 = p1;
 			if (outPoint2) *outPoint2 = p2;
 			return (p1 - p2).LengthSquared();
 		}
 
-		if (a <= CollisionEpsilon)
+		if (a <= MathUtility::ZeroEpsilon)
 		{
 			t = std::clamp(f / e, 0.0f, 1.0f);
 		}
 		else
 		{
 			const float c = d1.Dot(r);
-			if (e <= CollisionEpsilon)
+			if (e <= MathUtility::ZeroEpsilon)
 			{
 				s = std::clamp(-c / a, 0.0f, 1.0f);
 			}
@@ -130,7 +129,7 @@ namespace
 			{
 				const float b = d1.Dot(d2);
 				const float denominator = a * e - b * b;
-				if (denominator > CollisionEpsilon)
+				if (denominator > MathUtility::ZeroEpsilon)
 				{
 					s = std::clamp((b * f - c * e) / denominator, 0.0f, 1.0f);
 				}
@@ -183,7 +182,7 @@ namespace
 
 		const Vector3 triangleNormal = (b - a).Cross(c - a);
 		const float normalLengthSquared = triangleNormal.LengthSquared();
-		if (normalLengthSquared > CollisionEpsilon)
+		if (normalLengthSquared > MathUtility::ZeroEpsilon)
 		{
 			const float startDistance = triangleNormal.Dot(segmentStart - a);
 			const float endDistance = triangleNormal.Dot(segmentEnd - a);
@@ -191,16 +190,16 @@ namespace
 				(startDistance >= 0.0f && endDistance <= 0.0f))
 			{
 				const float denominator = startDistance - endDistance;
-				const float t = std::fabs(denominator) > CollisionEpsilon
+				const float t = std::fabs(denominator) > MathUtility::ZeroEpsilon
 					? std::clamp(startDistance / denominator, 0.0f, 1.0f)
 					: 0.0f;
 				const Vector3 point = Vector3::Lerp(segmentStart, segmentEnd, t);
 				const Vector3 c0 = (b - a).Cross(point - a);
 				const Vector3 c1 = (c - b).Cross(point - b);
 				const Vector3 c2 = (a - c).Cross(point - c);
-				if (c0.Dot(triangleNormal) >= -CollisionEpsilon &&
-					c1.Dot(triangleNormal) >= -CollisionEpsilon &&
-					c2.Dot(triangleNormal) >= -CollisionEpsilon)
+				if (c0.Dot(triangleNormal) >= -MathUtility::ZeroEpsilon &&
+					c1.Dot(triangleNormal) >= -MathUtility::ZeroEpsilon &&
+					c2.Dot(triangleNormal) >= -MathUtility::ZeroEpsilon)
 				{
 					if (outSegmentPoint) *outSegmentPoint = point;
 					if (outTrianglePoint) *outTrianglePoint = point;
@@ -403,7 +402,7 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 
 	const float localRayLength = localRaySegment.Length();
 
-	if (localRayLength <= 0.000001f)
+	if (localRayLength <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -465,7 +464,7 @@ bool MeshCollider::IntersectsBox(const BoxCollider& boxCollider, const Matrix& b
 	}
 
 	const Matrix& meshWorldMatrix = mTransform->GetWorldMatrix();
-	if (std::fabs(meshWorldMatrix.Determinant()) <= 0.000001f)
+	if (std::fabs(meshWorldMatrix.Determinant()) <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -539,7 +538,7 @@ bool MeshCollider::IntersectsCapsule(
 	}
 
 	const Matrix& meshWorld = mTransform->GetWorldMatrix();
-	if (std::fabs(meshWorld.Determinant()) <= CollisionEpsilon)
+	if (std::fabs(meshWorld.Determinant()) <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -550,7 +549,7 @@ bool MeshCollider::IntersectsCapsule(
 	const float scaleY = Vector3(meshWorld._21, meshWorld._22, meshWorld._23).Length();
 	const float scaleZ = Vector3(meshWorld._31, meshWorld._32, meshWorld._33).Length();
 	const float minimumScale = (std::min)(scaleX, (std::min)(scaleY, scaleZ));
-	if (minimumScale <= CollisionEpsilon)
+	if (minimumScale <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -616,12 +615,12 @@ bool MeshCollider::IntersectsCapsule(
 	if (outNormal)
 	{
 		Vector3 localNormal = nearestSegmentPoint - nearestTrianglePoint;
-		if (localNormal.LengthSquared() <= CollisionEpsilon)
+		if (localNormal.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			localNormal = nearestTriangleNormal;
 		}
 		Vector3 worldNormal = Vector3::TransformNormal(localNormal, meshWorld);
-		if (worldNormal.LengthSquared() <= CollisionEpsilon)
+		if (worldNormal.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			worldNormal = Vector3::Up;
 		}
@@ -682,7 +681,7 @@ bool MeshCollider::BuildCollisionMesh()
 		const Vector3& vertex2 = vertices[index2].position;
 
 		// 面積を持たない三角形はレイ判定に使用しない。
-		if ((vertex1 - vertex0).Cross(vertex2 - vertex0).LengthSquared() <= 0.000001f)
+		if ((vertex1 - vertex0).Cross(vertex2 - vertex0).LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			return true;
 		}
@@ -811,7 +810,7 @@ int MeshCollider::BuildBVHNode(std::size_t firstTriangle, std::size_t triangleCo
 	const float splitExtent = splitAxis == 0
 		? centerExtent.x
 		: (splitAxis == 1 ? centerExtent.y : centerExtent.z);
-	if (splitExtent <= 0.000001f)
+	if (splitExtent <= MathUtility::ZeroEpsilon)
 	{
 		return nodeIndex;
 	}
@@ -858,7 +857,7 @@ bool MeshCollider::IntersectsBounds(
 	//X、Y、Zの各軸について、レイがAABB内に存在する区間を狭める。
 	auto updateInterval = [&](float origin, float direction, float slabMin, float slabMax)
 	{
-		if (std::fabs(direction) <= 0.000001f)
+		if (std::fabs(direction) <= MathUtility::ZeroEpsilon)
 		{
 			return origin >= slabMin && origin <= slabMax;
 		}

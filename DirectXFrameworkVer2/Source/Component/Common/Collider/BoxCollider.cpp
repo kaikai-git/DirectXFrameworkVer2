@@ -1,4 +1,5 @@
 ﻿#include "BoxCollider.h"
+#include "Physics/MathUtility.h"
 #include "Physics/CollisionMath.h"
 #include "StaticMesh.h"
 #include "Transform.h"
@@ -148,7 +149,7 @@ bool BoxCollider::UpdateRayAABBIntersectionInterval(
 {
 
     // レイがこの軸方向へ進んでいる場合
-    if (std::fabs(rayDirection) > 0.000001f)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
+    if (std::fabs(rayDirection) > MathUtility::ZeroEpsilon)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
     {
         // // スラブの最小面・最大面に到達するtを求める
         float tx1 = (slabMin - rayOrigin) / rayDirection;

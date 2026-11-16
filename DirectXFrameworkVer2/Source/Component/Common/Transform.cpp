@@ -1,5 +1,6 @@
 ﻿
 #include "Transform.h"
+#include "Physics/MathUtility.h"
 #include "ParentSelectCombo.h"
 #include "SceneManager.h"
 #include "GameObject.h"
@@ -382,7 +383,7 @@ void Transform::LookAt(const Vector3& target)
 {
 	const Vector3 worldPosition = GetWorldPosition();
 	Vector3 forward = target - worldPosition;
-	if (forward.LengthSquared() <= 0.000001f)
+	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
@@ -455,7 +456,7 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 	float yaw;						//y軸の角度
 	float roll;						//z軸の角度
 
-	if (fabsf(cosf(pitch)) > 0.0001f)
+	if (fabsf(cosf(pitch)) > MathUtility::ZeroEpsilon)
 	{
 		yaw = atan2f(m02, m22);
 		roll = atan2f(m10, m11);

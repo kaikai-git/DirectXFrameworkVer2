@@ -1,4 +1,5 @@
 ﻿#include "EnemyAIController.h"
+#include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "EnemyMover.h"
 #include "EnemyVision.h"
@@ -191,7 +192,7 @@ void EnemyAIController::UpdateSuspicion(float deltaTime)
 		Transform* playerTransform = blackboard.mPlayer ? blackboard.mPlayer->GetComponent<Transform>() : nullptr;
 		const float viewDistance = mEnemyAIContext.enemyVision ? mEnemyAIContext.enemyVision->GetViewDistance() : 0.0f;
 
-		if (mTransform && playerTransform && viewDistance > 0.0001f)
+		if (mTransform && playerTransform && viewDistance > MathUtility::ZeroEpsilon)
 		{
 			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - mTransform->GetWorldPosition();
 			const float normalizedDistance = std::clamp(toPlayer.Length() / viewDistance, 0.0f, 1.0f);

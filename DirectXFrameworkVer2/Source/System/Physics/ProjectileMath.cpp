@@ -1,4 +1,5 @@
 ﻿#include "ProjectileMath.h"
+#include "MathUtility.h"
 #include <algorithm>
 #include <cmath>
 
@@ -11,7 +12,7 @@ namespace ProjectileMath
     {
         //前方向を正規化し、Transformのスケールなどによって投げる速度が変化しないようにする
         DirectX::SimpleMath::Vector3 normalizedForward = forward;
-        if (normalizedForward.LengthSquared() <= 0.000001f)
+        if (normalizedForward.LengthSquared() <= MathUtility::ZeroEpsilon)
         {
             return DirectX::SimpleMath::Vector3::Zero;
         }
@@ -20,7 +21,7 @@ namespace ProjectileMath
         //XとZだけを残した方向は水平方向、Y成分は上下を向いている角度の計算に使用する
         DirectX::SimpleMath::Vector3 horizontalForward = normalizedForward;
         horizontalForward.y = 0.0f;
-        if (horizontalForward.LengthSquared() <= 0.000001f)
+        if (horizontalForward.LengthSquared() <= MathUtility::ZeroEpsilon)
         {
             //真上または真下では水平方向を決められないため、+Zを補助方向として使用する
             horizontalForward = DirectX::SimpleMath::Vector3::UnitZ;

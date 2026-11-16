@@ -1,4 +1,5 @@
 ﻿#include "ItemPickupMarker.h"
+#include "Physics/MathUtility.h"
 
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
@@ -88,8 +89,7 @@ void ItemPickupMarker::UpdateRuntime(float deltaTime)
 		const DirectX::SimpleMath::Vector3 shapeCenter = target->GetShapeCenter();
 		DirectX::SimpleMath::Vector3 toTarget = shapeCenter - viewPosition;
 		// カメラと対象がほぼ重なっている場合は向きを決められないため、角度の判定を省いて正面にあるものとして扱う。
-		constexpr float OverlapDistanceSquaredEpsilon = 0.000001f;
-		if (toTarget.LengthSquared() > OverlapDistanceSquaredEpsilon)
+		if (toTarget.LengthSquared() > MathUtility::ZeroEpsilon)
 		{
 			// Dot積を角度のcosとして扱うため、対象への向きを単位ベクトルにそろえる。
 			toTarget.Normalize();

@@ -1,4 +1,5 @@
 ﻿#include "PlayerColliderMarker.h"
+#include "Physics/MathUtility.h"
 #include "Collider.h"
 #include "CapsuleCollider.h"
 #include "GameObject.h"
@@ -9,11 +10,6 @@
 
 using DirectX::SimpleMath::Vector3;
 
-namespace
-{
-	// 足元から立ち姿勢の視点までの高さがこれ以下だと、しゃがみの比率を求める割り算が不安定になるため姿勢を反映しない。
-	constexpr float MinStandingEyeHeight = 0.0001f;
-}
 
 PlayerColliderMarker::PlayerColliderMarker(GameObject* owner, int updateOrder)
 	:Component(owner,updateOrder)
@@ -82,7 +78,8 @@ void PlayerColliderMarker::ApplyCrouchPose()
 	const float standingEyeHeight = mPlayerMover->GetStandingHeight() - mFloorHeight;
 	const float crouchedEyeHeight = mPlayerMover->GetSquatHeight() - mFloorHeight;
 	float heightRate = 1.0f;
-	if (standingEyeHeight > MinStandingEyeHeight)
+	// 足元から立ち姿勢の視点までの高さがほぼ0だと、しゃがみの比率を求める割り算が発散するため姿勢を反映しない。
+	if (standingEyeHeight > MathUtility::ZeroEpsilon)
 	{
 		// 視点が足元より下になる設定でもマーカーが床下へ反転しないよう、比率は0で止める。
 		const float crouchedRate = (std::max)(crouchedEyeHeight / standingEyeHeight, 0.0f);

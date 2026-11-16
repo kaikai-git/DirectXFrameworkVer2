@@ -1,6 +1,7 @@
 ﻿#define NOMINMAX
 
 #include "DebugDraw.h"
+#include "Physics/MathUtility.h"
 #include "DebugDrawSettings.h"
 #include "LineRenderer.h"
 #include "Renderer.h"
@@ -203,7 +204,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 			cone.angleDegrees <= 0.0f ||
 			cone.angleDegrees >= 180.0f ||
 			cone.segmentCount < 3 ||
-			cone.forward.LengthSquared() <= 0.000001f)
+			cone.forward.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			continue;
 		}
@@ -372,12 +373,10 @@ void DebugDraw::AddCircle(
 		return;
 	}
 
-	constexpr float TwoPi = DirectX::XM_2PI;
-
 	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
 	{
-		const float angle0 = TwoPi * segmentIndex / segmentCount;
-		const float angle1 = TwoPi * (segmentIndex + 1) / segmentCount;
+		const float angle0 = DirectX::XM_2PI * segmentIndex / segmentCount;
+		const float angle1 = DirectX::XM_2PI * (segmentIndex + 1) / segmentCount;
 
 		const DirectX::SimpleMath::Vector3 point0(
 			center.x + std::cos(angle0) * radius,
@@ -426,12 +425,10 @@ void DebugDraw::AddSphere(
 		return;
 	}
 
-	constexpr float TwoPi = DirectX::XM_2PI;
-
 	for (int segmentIndex = 0; segmentIndex < segmentCount; ++segmentIndex)
 	{
-		const float angle0 = TwoPi * segmentIndex / segmentCount;
-		const float angle1 = TwoPi * (segmentIndex + 1) / segmentCount;
+		const float angle0 = DirectX::XM_2PI * segmentIndex / segmentCount;
+		const float angle1 = DirectX::XM_2PI * (segmentIndex + 1) / segmentCount;
 
 		const float cos0 = std::cos(angle0);
 		const float sin0 = std::sin(angle0);
@@ -471,12 +468,11 @@ void DebugDraw::AddCapsule(
 		return;
 	}
 
-	constexpr float Epsilon = 0.000001f;
 	const Vector3 axisVector = top - bottom;
 	const float axisLength = axisVector.Length();
 
 	//カプセルの軸が存在しない場合は球として描画する
-	if (axisLength <= Epsilon)
+	if (axisLength <= MathUtility::ZeroEpsilon)
 	{
 		AddSphere(bottom, radius, color, segmentCount);
 		return;
@@ -511,7 +507,7 @@ void DebugDraw::AddCapsule(
 	auto addRing = [&](const Vector3& center, float ringRadius)
 	{
 		//半径がほぼ0の場合は描画しない
-		if (ringRadius <= Epsilon)
+		if (ringRadius <= MathUtility::ZeroEpsilon)
 		{
 			return;
 		}

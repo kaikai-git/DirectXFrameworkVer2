@@ -1,4 +1,5 @@
 ﻿#include "NavMeshAgent.h"
+#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
@@ -58,7 +59,7 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 		distance = toTarget.Length();
 	}
 
-	if (distance <= 0.0001f)
+	if (distance <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}

@@ -6,14 +6,6 @@
 
 using namespace DirectX::SimpleMath;
 
-namespace
-{
-	// これより小さい重みのクリップは見た目に影響しないため、切り替え時に破棄して評価の負荷を抑える。
-	constexpr float MinTrackWeight = 0.001f;
-	// 合成した回転の長さの2乗がこれ以下なら、向きが定まらないものとして扱う。
-	constexpr float RotationEpsilon = 1.0e-8f;
-
-}
 
 void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip, float speed)
 {
@@ -58,8 +50,9 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 		mTracks[trackIndex].fadeStartWeight = weights[trackIndex];
 	}
 
+	// ほぼ重みの無いクリップは見た目に影響しないため、切り替え時に破棄して評価の負荷を抑える。
 	// 重みの合計は1なので、少なくとも1つは破棄されずに残る。
-	std::erase_if(mTracks, [](const Track& track) { return track.fadeStartWeight < MinTrackWeight; });
+	std::erase_if(mTracks, [](const Track& track) { return track.fadeStartWeight <= MathUtility::ZeroEpsilon; });
 	// 新しいクリップの枠を空けるため、上限に達していれば重みの最も小さいクリップから破棄する。
 	while (mTracks.size() >= MaxTracks)
 	{
@@ -302,7 +295,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 	else
 	{
 		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
-		const float stopTime = durationSeconds - 0.0001f;
+		const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
 		const bool wasStopped = previousTime >= stopTime;
 		track.time = (std::min)(track.time, stopTime);
 		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
@@ -424,7 +417,7 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	// 重み付きで足した回転は単位長でなくなるため、回転として使えるよう単位長へ戻す。
 	for (SkeletalMesh::NodeTransform& transform : localPose)
 	{
-		if (transform.rotation.LengthSquared() > RotationEpsilon)
+		if (transform.rotation.LengthSquared() > MathUtility::ZeroEpsilon)
 		{
 			transform.rotation.Normalize();
 		}

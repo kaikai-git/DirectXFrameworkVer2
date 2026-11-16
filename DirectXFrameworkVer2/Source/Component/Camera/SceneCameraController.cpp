@@ -1,4 +1,5 @@
 ﻿#include "SceneCameraController.h"
+#include "Physics/MathUtility.h"
 
 #include "CameraComponent.h"
 #include "GameObject.h"
@@ -148,7 +149,7 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
     if (DebugInput::GetKeyPress(VK_Q)) movement -= Vector3::UnitY;
 
     // 入力がないときの正規化を避け、斜め移動だけ速度が増えることも防ぐ。
-    if (movement.LengthSquared() <= 0.000001f)
+    if (movement.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return;
     }
