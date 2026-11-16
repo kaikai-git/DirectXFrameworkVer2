@@ -29,6 +29,15 @@ GameClearManager::GameClearManager(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("ClearColliderObject", "Clear Collider Object", mClearColliderObject);
 	RegisterGameObjectProperty("FadeObject", "Fade Object", mFadeObject);
 	RegisterGameObjectProperty("GameClearTitleObject", "Game Clear Title Object", mGameClearTitleObject);
+	// タイトルへ戻る操作はUIの決定なので、キーボードはEnter、ゲームパッドはAの画像を既定にする。
+	// 案内の帯はデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
+	mReturnHint.label = reinterpret_cast<const char*>(u8"タイトルに戻る");
+	mReturnHint.keyboardIconKey = "prompt_key_enter";
+	mReturnHint.gamepadIconKey = "prompt_pad_a_wide";
+	RegisterGameObjectProperty("ReturnHintBannerObject", "Return Hint Banner Object", mReturnHint.bannerObject);
+	RegisterStringProperty("ReturnHintLabel", "Return Hint Label", mReturnHint.label);
+	RegisterStringProperty("ReturnKeyboardIconKey", "Return Keyboard Icon", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("ReturnGamepadIconKey", "Return Gamepad Icon", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("ContactMargin", "Contact Margin", mContactMargin, 0.01f, 0.0f, 1.0f);
 	// 手動クリアはデバッグ操作だけに留め、SceneやSnapshotへ要求を保存しない。
@@ -58,6 +67,8 @@ void GameClearManager::StartRuntime()
 	mPhase = Phase::WaitingForContact;
 	mClearRequested = false;
 	mWaitingForDecisionRelease = true;
+	// 案内の帯は自身のStartRuntimeで非表示から始まるため、ここでは表示先を取得するだけでよい。
+	mReturnHint.ResolveBanner();
 
 	UIText* title = GetClearTitle();
 	if (!title) return;
@@ -253,6 +264,8 @@ void GameClearManager::ShowClearTitle()
 {
 	if (mPhase != Phase::FadingOut) return;
 	SetClearTitleVisible(true);
+	// 黒い画面で何を押せば進めるか分からないまま止まらないよう、クリアの文字と同時に戻る操作のキーを案内する。
+	mReturnHint.Show();
 	mWaitingForDecisionRelease = true;
 	mPhase = Phase::ClearVisible;
 }

@@ -19,6 +19,8 @@ ActionHintBanner::ActionHintBanner(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("LabelTextObject", "Label Text Object", mLabelTextObject);
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
 	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
+	RegisterEnumProperty("VisibleActionMap", "Visible Action Map", mVisibleActionMap,
+		ActionMapNames, static_cast<std::size_t>(ActionMap::Count));
 }
 
 void ActionHintBanner::StartRuntime()
@@ -40,10 +42,16 @@ void ActionHintBanner::UpdateRuntime(float deltaTime)
 	}
 
 	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
-	// UI操作中は案内しているキーを押しても反応しないため、見た目だけ隠す。
-	// 状態とフェードはそのまま進め、プレイヤー操作へ戻った時に案内の続きを出せるようにする。
-	const bool isPlayerInputActive = InputAction::GetCurrentActionMap() == ActionMap::Player;
-	ApplyOpacity(isPlayerInputActive ? mOpacity : 0.0f);
+	// 案内しているキーが反応しない操作の割り当て中は、見た目だけ隠す。
+	// 状態とフェードはそのまま進め、案内する割り当てへ戻った時に案内の続きを出せるようにする。
+	if (InputAction::GetCurrentActionMap() == mVisibleActionMap)
+	{
+		ApplyOpacity(mOpacity);
+	}
+	else
+	{
+		ApplyOpacity(0.0f);
+	}
 }
 
 void ActionHintBanner::Show(const std::string& label, const std::string& keyboardIconKey, const std::string& gamepadIconKey)

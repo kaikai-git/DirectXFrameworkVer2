@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "DeviceKeyIcon.h"
+#include "Mapping.h"
 #include "GameObject/GameObjectReference.h"
 #include <SimpleMath.h>
 #include <string>
@@ -52,6 +53,9 @@ private:
 	GameObjectReference mLabelTextObject;	//操作名を描くUITextのオブジェクト
 	float mFadeInDuration = 0.25f;			//フェードインにかける秒数
 	float mFadeOutDuration = 0.4f;			//フェードアウトにかける秒数
+	// この操作の割り当て中だけ案内を見せる。別の割り当て中は案内しているキーを押しても反応しないため、見た目だけ隠す。
+	// ゲーム中の操作案内はPlayer、クリア後のタイトルへ戻る案内のようにUI操作のキーを示す場合はUIにする。
+	ActionMap mVisibleActionMap = ActionMap::Player;
 
 	Image* mBackground = nullptr;
 	Image* mKeyIcon = nullptr;
