@@ -55,7 +55,9 @@ public:
 	void AddPoint(GameObject* pointObject);
 
 	/**
-	 * @brief 地点の番号、巡回順の線、今目指している地点の目印をSceneViewへ描く
+	 * @brief 地点の番号、巡回順の線、今目指している地点の目印を描く
+	 *
+	 * どのビューに出すかは、デバッグ描画のAIカテゴリの設定に従う。
 	 * @param renderer 描画中ウィンドウのRenderer。番号をカメラへ向けるためにビュー行列を使う
 	 */
 	void DrawDebug(Renderer* renderer) override;

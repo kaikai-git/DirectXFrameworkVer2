@@ -112,11 +112,6 @@ bool DebugDrawSettings::IsCategoryVisible(DebugDrawCategory category)
 	return IsViewEnabled(sCurrentView) && IsCategoryEnabled(sCurrentView, category);
 }
 
-bool DebugDrawSettings::IsDrawingView(DebugView view)
-{
-	return sHasCurrentView && sCurrentView == view;
-}
-
 const char* DebugDrawSettings::GetCategoryName(DebugDrawCategory category)
 {
 	switch (category)

@@ -38,8 +38,9 @@ public:
 	DirectX::SimpleMath::Vector3 GetFacingDirection() const;
 
 	/**
-	 * @brief 地点の位置と正面方向を示すマーカーをSceneViewへ描く
+	 * @brief 地点の位置と正面方向を示すマーカーを描く
 	 *
+	 * どのビューに出すかは、デバッグ描画のAIカテゴリの設定に従う。
 	 * どの経路にも登録していない地点も配置を確かめられるよう、地点自身が描く。
 	 * 番号と順路の線は順番を知っているPatrolRouteComponentが描く。
 	 * @param renderer 描画中ウィンドウのRenderer

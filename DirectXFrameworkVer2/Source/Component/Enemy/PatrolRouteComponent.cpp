@@ -186,12 +186,6 @@ void PatrolRouteComponent::DrawDebug(Renderer* renderer)
 		return;
 	}
 
-	// 巡回経路は配置のための目印なので、プレイヤーが見るGameViewには出さない。
-	if (DebugDrawSettings::IsDrawingView(DebugView::Game))
-	{
-		return;
-	}
-
 	// ビュー行列の逆行列はカメラのワールド行列なので、その右方向と上方向に沿って番号を描くと、
 	// どの角度から見ても番号がカメラの方を向いて読める。
 	const Matrix cameraWorld = renderer->GetViewMatrix().Invert();

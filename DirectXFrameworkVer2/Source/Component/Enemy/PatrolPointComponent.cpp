@@ -43,12 +43,6 @@ void PatrolPointComponent::DrawDebug(Renderer* renderer)
 		return;
 	}
 
-	// 巡回地点は配置のための目印なので、プレイヤーが見るGameViewには出さない。
-	if (DebugDrawSettings::IsDrawingView(DebugView::Game))
-	{
-		return;
-	}
-
 	// 巡回に使わない設定の地点は灰色にし、経路から飛ばされることを配置中に見分けられるようにする。
 	const Vector3 color = mIsPatrolEnabled ? Vector3(0.2f, 0.8f, 1.0f) : Vector3(0.5f, 0.5f, 0.5f);
 	const Vector3 position = GetPosition();
