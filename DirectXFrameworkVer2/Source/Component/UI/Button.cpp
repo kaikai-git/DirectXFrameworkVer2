@@ -27,8 +27,8 @@ Button::Button(GameObject* owner, int updateOrder)
 	RegisterColor4Property("PressedColor", "Pressed Color", mPressedColor);
 	RegisterColor4Property("DisabledColor", "Disabled Color", mDisabledColor);
 	RegisterIntProperty("ClickCount", "Click Count", mDebugClickCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	const char* states[] = { "Normal", "Hovered", "Pressed", "Disabled" };
-	RegisterEnumProperty("State", "State", mState, states, 4, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterEnumProperty("State", "State", mState, ButtonStateNames, static_cast<std::size_t>(ButtonState::Count),
+		PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 }
 

@@ -3,6 +3,7 @@
 #include "Component.h"
 #include <SimpleMath.h>
 
+#include <cstddef>
 #include <functional>
 #include <vector>
 
@@ -15,8 +16,23 @@ enum class ButtonState
 	Normal,	//通常状態
 	Hovered,	//マウスポインターがボタン上にある状態
 	Pressed,	//ボタン上でマウスボタンを押している状態
-	Disabled	//操作を受け付けない状態
+	Disabled,	//操作を受け付けない状態
+	Count
 };
+
+// Inspectorに表示するButtonStateの名前。ButtonStateの並び順と一致させる。
+inline constexpr const char* ButtonStateNames[] =
+{
+	"Normal",
+	"Hovered",
+	"Pressed",
+	"Disabled"
+};
+
+// 状態を追加して名前を書き忘れると、Inspectorの表示と値がずれるため、要素数をそろえる。
+static_assert(
+	(sizeof(ButtonStateNames) / sizeof(ButtonStateNames[0])) ==
+	static_cast<std::size_t>(ButtonState::Count));
 
 //RectTransformの範囲に対する入力判定と、Imageの表示状態を管理するUIボタン
 class Button : public Component

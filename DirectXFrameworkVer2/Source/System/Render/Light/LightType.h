@@ -14,6 +14,18 @@ enum class LightType : std::int32_t //int32_t : 4バイト列挙型の基底型�
     NumTypes
 };
 
+// Inspectorの選択肢に表示するLightTypeの名前。LightTypeの並び順と一致させる。
+inline constexpr const char* LightTypeNames[] =
+{
+    "Point",
+    "Spot"
+};
+
+// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
+static_assert(
+    (sizeof(LightTypeNames) / sizeof(LightTypeNames[0])) ==
+    static_cast<std::size_t>(LightType::NumTypes));
+
 
 //ライト一つ当たりのデータ
 struct alignas(16) LightData
@@ -66,6 +78,3 @@ static_assert(sizeof(LightConstantBuffer) == 2080);
 static_assert(offsetof(LightConstantBuffer, cameraPosition) == 2048);
 static_assert(offsetof(LightConstantBuffer, lightCount) == 2060);
 static_assert(offsetof(LightConstantBuffer, ambientColor) == 2064);
-
-inline constexpr std::array<std::string_view, 2>
-LightTypeNames{"Point","Spot"};
