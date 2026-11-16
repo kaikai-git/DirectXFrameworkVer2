@@ -6,19 +6,17 @@
 #include "Renderer.h"
 #include <algorithm>
 #include <cmath>
-#include <random>
+#include "Physics/RandomUtility.h"
 #include "Transform.h"
 #include "UI/RectTransform.h"
 
 
 std::string GameObject::GenerateUUID()
 {
-	std::random_device rd;
-	std::mt19937 gen(rd());
-
-	std::uniform_int_distribution<uint32_t> dis;
 	std::ostringstream ss;
-	ss << std::hex << dis(gen) << "-" << dis(gen) << "-" << dis(gen) << "-" << dis(gen);//乱数を4つ生成し、16進数で - 区切りに連結した文字列を返す
+	//乱数を4つ生成し、16進数で - 区切りに連結した文字列を返す
+	ss << std::hex << RandomUtility::UInt32() << "-" << RandomUtility::UInt32() << "-"
+		<< RandomUtility::UInt32() << "-" << RandomUtility::UInt32();
 	return ss.str();
 }
 

@@ -4,6 +4,7 @@
 #include "Transform.h"
 #include "GameObject/GameObjectReference.h"
 #include "SoundTypes.h"
+#include <vector>
 /**
  * @brief ドアの開閉を行う。開き具合によって音の軋みを出してNPCを誘導
  */
@@ -31,12 +32,7 @@ public:
 
 private:
 
-	static constexpr std::array<SELabel, 3> CreakLabels =
-	{
-		SELabel::DoorCrack,
-		SELabel::DoorCrackB,
-		SELabel::DoorCrackC
-	};
+	std::vector<SELabel> mCreakSounds = { SELabel::DoorCrack, SELabel::DoorCrackB, SELabel::DoorCrackC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
 	GameObjectReference mHingeObject;
 	bool mIsInteracting = false;
 	bool mIsLocked = false;				//プレイヤーが動かせない状態か。封鎖するComponentが実行時に切り替える
@@ -52,8 +48,8 @@ private:
 	static constexpr float MaxOpenAngle = 180.0f;
 
 	Transform* mInteractorTransform = nullptr;
-	SELabel mCurrentCreakLabel = SELabel::Max;
-	int mNextCreakIndex = 0;
+	SELabel mCurrentCreakLabel = SELabel::Max;	//再生中の軋み音。鳴らしていない間はSELabel::Max
+	SELabel mLastCreakLabel = SELabel::Max;		//直前に鳴らした軋み音。回転を止めても覚えておき、次に同じ音が続かないようにする
 
 	/**
 	 * @brief ドアの回転中に軋み音を再生し、回転停止時にこのドアの音だけを止める

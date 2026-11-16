@@ -7,6 +7,7 @@
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
 #include "Physics/KinematicMover.h"
+#include "Physics/MathUtility.h"
 #include "Physics/ITouchReceiver.h"
 #include "CapsuleCollider.h"
 #include "DebugDraw.h"
@@ -119,16 +120,9 @@ void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime
     Vector3 right = Vector3::TransformNormal(Vector3::UnitX, rotationMatrix);
 
     // 見上げ・見下ろしをしても地面と平行に移動する
-    forward.y = 0.0f;
-    right.y = 0.0f;
-    if (forward.LengthSquared() > 0.0f)
-    {
-        forward.Normalize();
-    }
-    if (right.LengthSquared() > 0.0f)
-    {
-        right.Normalize();
-    }
+    // 水平の向きが定まらない軸はゼロベクトルになり、その軸の入力は移動に寄与しない。
+    MathUtility::TryGetHorizontalDirection(forward, forward);
+    MathUtility::TryGetHorizontalDirection(right, right);
 
     Vector3 moveDirection = right * moveInput.x + forward * moveInput.y;
 

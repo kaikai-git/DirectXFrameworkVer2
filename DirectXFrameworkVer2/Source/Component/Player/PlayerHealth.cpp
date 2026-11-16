@@ -56,13 +56,9 @@ void PlayerHealth::RequestDeath()
 		playerMover->SetEnabled(false);
 	}
 	//todoここで呼び出しはおかしい
-	for (GameObject* child : mOwner->GetChildren())
+	if (FirstPersonCamera* camera = mOwner->GetComponentInChildren<FirstPersonCamera>())
 	{
-		if (FirstPersonCamera* camera = child ? child->GetComponent<FirstPersonCamera>() : nullptr)
-		{
-			camera->RequestDeathCamera();
-			break;
-		}
+		camera->RequestDeathCamera();
 	}
 }
 

@@ -1,10 +1,11 @@
 ﻿#include "SoundLabelUtility.h"
+#include "Physics/RandomUtility.h"
 #include <cstddef>
 #include <utility>
 
 namespace SoundLabelUtility
 {
-	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel, std::mt19937& random)
+	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel)
 	{
 		// 同じ素材が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
 		std::vector<SELabel> choices;
@@ -21,8 +22,7 @@ namespace SoundLabelUtility
 			choices = candidates;
 		}
 
-		std::uniform_int_distribution<size_t> distribution(0, choices.size() - 1);
-		return choices[distribution(random)];
+		return choices[RandomUtility::Index(choices.size())];
 	}
 
 	void LoadSoundLabels(const nlohmann::json& componentJson, const std::string& key, std::vector<SELabel>& sounds)

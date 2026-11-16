@@ -29,14 +29,7 @@ namespace
 		{
 			return nullptr;
 		}
-		for (GameObject* child : player->GetChildren())
-		{
-			if (FirstPersonCamera* camera = child ? child->GetComponent<FirstPersonCamera>() : nullptr)
-			{
-				return camera;
-			}
-		}
-		return nullptr;
+		return player->GetComponentInChildren<FirstPersonCamera>();
 	}
 
 	/**

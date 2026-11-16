@@ -9,79 +9,6 @@
 namespace
 {
 	/**
-	 * @brief 参照リストをInspectorで追加・変更・削除できるように表示する
-	 * @param label 一覧の見出し
-	 * @param references 編集する参照リスト
-	 */
-	void DrawReferenceList(const char* label, std::vector<GameObjectReference>& references)
-	{
-		ImGui::PushID(label);
-		ImGui::TextUnformatted(label);
-		for (std::size_t index = 0; index < references.size(); ++index)
-		{
-			// 同じ見た目の選択欄と削除ボタンが並ぶため、要素ごとにIDを分ける。
-			ImGui::PushID(static_cast<int>(index));
-			references[index].DebugGUI("##Reference");
-			ImGui::SameLine();
-			const bool removeRequested = ImGui::Button("Remove");
-			ImGui::PopID();
-
-			// 削除で後続の要素が前へ詰まるため、このフレームの表示はここで打ち切る。
-			if (removeRequested)
-			{
-				references.erase(references.begin() + static_cast<std::ptrdiff_t>(index));
-				break;
-			}
-		}
-
-		if (ImGui::Button("Add"))
-		{
-			references.emplace_back();
-		}
-		ImGui::PopID();
-	}
-
-	/**
-	 * @brief JSONのUUID配列から参照リストを読み込む
-	 * @param json Componentの保存データ
-	 * @param key 参照リストのキー
-	 * @param references 読み込み先の参照リスト
-	 */
-	void LoadReferenceList(const nlohmann::json& json, const char* key, std::vector<GameObjectReference>& references)
-	{
-		// キーが無い古いデータでは、現在の設定をそのまま残す。
-		if (!json.contains(key) || !json[key].is_array())
-		{
-			return;
-		}
-
-		references.clear();
-		for (const auto& uuidJson : json[key])
-		{
-			GameObjectReference reference;
-			// 参照先は使用時にUUIDで探すため、読み込み順に関係なくUUIDだけを先に保持してよい。
-			reference.SetUUID(uuidJson.is_string() ? uuidJson.get<std::string>() : std::string{});
-			references.push_back(reference);
-		}
-	}
-
-	/**
-	 * @brief 参照リストをUUIDの配列としてJSONへ保存する
-	 * @param json Componentの保存データ
-	 * @param key 参照リストのキー
-	 * @param references 保存する参照リスト
-	 */
-	void SaveReferenceList(nlohmann::json& json, const char* key, const std::vector<GameObjectReference>& references)
-	{
-		nlohmann::json uuids = nlohmann::json::array();
-		for (const GameObjectReference& reference : references)
-		{
-			uuids.push_back(reference.GetUUID());
-		}
-		json[key] = uuids;
-	}
-
-	/**
 	 * @brief 指定したオブジェクトとその子孫にあるLightComponentの有効状態をそろえる
 	 * @param object 起点のGameObject
 	 * @param enabled ライトを点ける場合true
@@ -142,18 +69,18 @@ LightCircuit::LightCircuit(GameObject* owner, int updateOrder)
 		PropertyFlags::Default,
 		[this]
 		{
-			DrawReferenceList("Switches", mSwitches);
-			DrawReferenceList("Lights", mLights);
+			GameObjectReferenceList::DrawGUI("Switches", mSwitches);
+			GameObjectReferenceList::DrawGUI("Lights", mLights);
 		},
 		[this](const nlohmann::json& json)
 		{
-			LoadReferenceList(json, "Switches", mSwitches);
-			LoadReferenceList(json, "Lights", mLights);
+			GameObjectReferenceList::Load(json, "Switches", mSwitches);
+			GameObjectReferenceList::Load(json, "Lights", mLights);
 		},
 		[this](nlohmann::json& json)
 		{
-			SaveReferenceList(json, "Switches", mSwitches);
-			SaveReferenceList(json, "Lights", mLights);
+			GameObjectReferenceList::Save(json, "Switches", mSwitches);
+			GameObjectReferenceList::Save(json, "Lights", mLights);
 		});
 }
 

@@ -1050,6 +1050,12 @@
     <ClInclude Include="Source\System\Physics\CollisionMath.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Physics\MathUtility.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\RandomUtility.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Physics\ProjectileMath.h">
       <Filter>System\Physics</Filter>
     </ClInclude>

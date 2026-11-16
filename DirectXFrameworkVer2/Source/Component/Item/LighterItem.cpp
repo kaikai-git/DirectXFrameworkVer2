@@ -26,12 +26,7 @@ LighterItem::LighterItem(GameObject* owner, int updateOrder)
 LightComponent* LighterItem::FindFlameLight() const
 {
     if (!mOwner) return nullptr;
-    for (GameObject* child : mOwner->GetChildren())
-    {
-        auto* light = child ? child->GetComponent<LightComponent>() : nullptr;
-        if (light) return light;
-    }
-    return nullptr;
+    return mOwner->GetComponentInChildren<LightComponent>();
 }
 
 bool LighterItem::IsLit() const

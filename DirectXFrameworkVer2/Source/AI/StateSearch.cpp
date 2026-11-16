@@ -4,6 +4,7 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Transform.h"
+#include "Physics/MathUtility.h"
 #include <cmath>
 
 StateSearch::StateSearch(EnemyAIContext* context) : mContext(context)
@@ -99,16 +100,10 @@ void StateSearch::BeginLookingAround()
 		return;
 	}
 
-	mBaseLookDirection = transform->GetForward();
-	mBaseLookDirection.y = 0.0f;
-
-	if (mBaseLookDirection.LengthSquared() <= 0.0001f)
+	// 見回しの基準は水平な向きで持つ。真上・真下を向いていて水平の向きが定まらない場合は、既定の正面を基準にする。
+	if (!MathUtility::TryGetHorizontalDirection(transform->GetForward(), mBaseLookDirection))
 	{
 		mBaseLookDirection = DirectX::SimpleMath::Vector3::Forward;
-	}
-	else
-	{
-		mBaseLookDirection.Normalize();
 	}
 }
 

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -13,12 +14,6 @@ namespace
 
 	constexpr int SceneColorSamplerSlot = 2;
 	constexpr int GlassConstantBufferSlot = 8;
-
-	/** @brief JSONやInspectorからの非有限値を描画計算へ流さない @param value 設定値 @param fallback 代替値 @return 有限の設定値 */
-	float Finite(float value, float fallback)
-	{
-		return std::isfinite(value) ? value : fallback;
-	}
 }
 
 std::vector<WindowGlassRenderer*> WindowGlassRenderer::sInstances;
@@ -148,10 +143,10 @@ void WindowGlassRenderer::DrawGlass(Renderer* renderer)
 	GlassConstants constants{};
 	constants.viewPosition = cameraWorld.Translation();
 	constants.viewForward = Vector3(cameraWorld._31, cameraWorld._32, cameraWorld._33);
-	constants.transparency = std::clamp(Finite(mTransparency, 0.78f), 0.0f, 1.0f);
-	constants.blurRadius = (std::max)(Finite(mBlurRadius, 0.8f), 0.0f);
+	constants.transparency = std::clamp(MathUtility::FiniteOr(mTransparency, 0.78f), 0.0f, 1.0f);
+	constants.blurRadius = (std::max)(MathUtility::FiniteOr(mBlurRadius, 0.8f), 0.0f);
 	constants.tintColor = mTintColor;
-	constants.grain = std::clamp(Finite(mGrain, 0.35f), 0.0f, 1.0f);
+	constants.grain = std::clamp(MathUtility::FiniteOr(mGrain, 0.35f), 0.0f, 1.0f);
 	constants.surfaceColor = mSurfaceColor;
 	constants.viewportSize = Vector2(static_cast<float>(renderer->GetWidth()), static_cast<float>(renderer->GetHeight()));
 	// 投影行列の対角成分は、視点からの距離1あたりの世界の長さをNDCへ変換する倍率になっている。

@@ -185,6 +185,28 @@ public:
         return nullptr;
     }
 
+    /**
+     * @brief 直下の子が持つコンポーネントを探す
+     *
+     * プレイヤーの子にあるカメラのように、親から決まった役割の子を引くために使う。孫以下はたどらない。
+     * @return 子の並び順で最初に見つかったコンポーネント。どの子も持っていない場合はnullptr
+     */
+    template<typename T> T* GetComponentInChildren() const
+    {
+        for (GameObject* child : GetChildren())
+        {
+            if (!child)
+            {
+                continue;
+            }
+            if (T* component = child->GetComponent<T>())
+            {
+                return component;
+            }
+        }
+        return nullptr;
+    }
+
     //ゲームオブジェクト生成
     template<typename T>static T* Instantiate()
     {

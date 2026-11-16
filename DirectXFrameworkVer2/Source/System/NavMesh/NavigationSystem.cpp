@@ -12,18 +12,10 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <random>
+#include "Physics/RandomUtility.h"
 
 namespace
 {
-	// Detourのランダム地点検索へ渡す0以上1未満の乱数を生成する
-	float RandomFloat()
-	{
-		static thread_local std::mt19937 generator(std::random_device{}());
-		static thread_local std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
-		return distribution(generator); //おおむね0.0～1.0へ変換
-	}
-
     //Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
        
     constexpr int NavMeshFileMagic = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
@@ -973,7 +965,8 @@ bool NavigationSystem::FindRandomPointAround(
 		center.data(),
 		radius,
 		&filter,
-		RandomFloat,
+		// Detourは地点の選択に0以上1未満の乱数を返す関数を要求するため、共有の乱数をそのまま渡す。
+		RandomUtility::Float01,
 		&randomPolyRef,
 		randomPosition);
 

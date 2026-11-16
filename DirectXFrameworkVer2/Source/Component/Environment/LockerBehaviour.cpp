@@ -152,15 +152,10 @@ void LockerBehaviour::OnInteracted(GameObject* interactor)
 		Transform* cameraTransform = nullptr;
 		FirstPersonCamera* cameraComponent = nullptr;
 		//調査者の子だけを見ることで、別プレイヤーのカメラを誤って操作しない。
-		for (GameObject* child : interactor->GetChildren())
+		cameraComponent = interactor->GetComponentInChildren<FirstPersonCamera>();
+		if (cameraComponent)
 		{
-			FirstPersonCamera* candidate = child->GetComponent<FirstPersonCamera>();
-			if (candidate)
-			{
-				cameraTransform = child->GetComponent<Transform>();
-				cameraComponent = candidate;
-				break;
-			}
+			cameraTransform = cameraComponent->GetOwner()->GetComponent<Transform>();
 		}
 
 		if (!cameraComponent || !cameraTransform)

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <iostream>
 #include "Physics/Physics.h"
+#include "Physics/MathUtility.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Collider.h"
 #include "Light/LightManager.h"
@@ -66,15 +67,11 @@ void EnemyVision::StartRuntime()
 	}
 
 	//対象が外部指定された場合も、その子から探して視覚判定の対象をそろえる。
-	for (GameObject* child : mTarget->GetChildren())
+	if (PlayerColliderMarker* marker = mTarget->GetComponentInChildren<PlayerColliderMarker>())
 	{
-		PlayerColliderMarker* marker = child ? child->GetComponent<PlayerColliderMarker>() : nullptr;
-		if (marker)
-		{
-			mPlayerColliderMarker = marker;
-			mPlayerLightExposure = child->GetComponent<PlayerLightExposure>();
-			break;
-		}
+		mPlayerColliderMarker = marker;
+		// 光の当たり具合はマーカーと同じ子に付いているため、見つけたマーカーの持ち主から取る。
+		mPlayerLightExposure = marker->GetOwner()->GetComponent<PlayerLightExposure>();
 	}
 	if (!mPlayerColliderMarker)
 	{
@@ -117,14 +114,14 @@ bool EnemyVision::TryGetEyePose(EyePose& eye) const
         }
     }
 
-    lookDirection.y = 0.0f;
-    if (lookDirection.LengthSquared() <= DirectionEpsilon)
+    // 後続のDot積を正面軸に沿った距離・視野角の余弦として扱えるよう、水平な単位ベクトルにそろえる。
+    // 真上・真下を向いていて水平の向きが定まらない場合は、視野を作れないため失敗として返す。
+    DirectX::SimpleMath::Vector3 horizontalLook;
+    if (!MathUtility::TryGetHorizontalDirection(lookDirection, horizontalLook))
     {
         return false;
     }
-    // 後続のDot積を正面軸に沿った距離・視野角の余弦として扱えるよう、単位ベクトルにそろえる。
-    lookDirection.Normalize();
-    eye.forward = lookDirection;
+    eye.forward = horizontalLook;
     return true;
 }
 

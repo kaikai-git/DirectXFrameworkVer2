@@ -2,7 +2,6 @@
 #include "Component.h"
 #include "IAnimationEventReceiver.h"
 #include "SoundTypes.h"
-#include <random>
 #include <string>
 #include <vector>
 
@@ -44,7 +43,6 @@ private:
 	SELabel mLastWeaponDragLabel = SELabel::Max;	//直前に鳴らした鉈の音。同じ音が続かないようにする
 	EnemyMoveState mLastWeaponDragMoveState = EnemyMoveState::Walk;	//鉈音の間隔を移動状態の切替時にリセットするための直前の状態
 	float mWeaponDragTimer = 0.0f;	//移動状態に合わせて鉈音を鳴らすための残り時間
-	std::mt19937 mRandom;	//足音と鉈音を候補から選ぶための乱数
 	Transform* mTargetTransform = nullptr;
 	//旋回関係
 	float mTurnSpeedDegrees = 180.0f;	//体の向きを変える速さ（度/秒）。背後の物音や視界の端での発見に対して、振り向き終えるまでの猶予をプレイヤーへ与える
@@ -56,7 +54,7 @@ private:
 	/**
 	 * @brief 音の候補の一覧を、Inspectorで編集できJSONへ保存されるPropertyとして登録する
 	 *
-	 * JSONにはSEの名前の配列で保存する。番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため。
+	 * 歩き・走りの足音と鉈音の4つの一覧を同じ手順で登録するためにまとめている。
 	 * @param key JSONのキー
 	 * @param label Inspectorに表示する名前
 	 * @param sounds 登録する候補の一覧。このコンポーネントのメンバであること

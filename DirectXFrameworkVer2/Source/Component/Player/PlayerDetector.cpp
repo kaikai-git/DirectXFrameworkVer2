@@ -78,13 +78,9 @@ void PlayerDetector::StartRuntime()
 	mPlayerCam = nullptr;
 	if (mOwner)
 	{
-		for (GameObject* child : mOwner->GetChildren())
+		if (CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
 		{
-			if (child && child->GetComponent<CameraComponent>())
-			{
-				mPlayerCam = child;
-				break;
-			}
+			mPlayerCam = camera->GetOwner();
 		}
 	}
 	if (!mPlayerCam)

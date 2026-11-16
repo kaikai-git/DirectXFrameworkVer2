@@ -9,6 +9,7 @@
 #include "SoundEventSystem.h"
 #include "SoundManager.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
+#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "imgui.h"
 #include <algorithm>
@@ -22,38 +23,6 @@ namespace
 {
 	// これより短いベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
 	constexpr float DirectionEpsilon = 1.0e-6f;
-
-	/**
-	 * @brief 方向ベクトルを水平面へ投影し、単位ベクトルにする
-	 * @param direction 投影する方向
-	 * @param horizontal 水平な単位ベクトルの格納先
-	 * @return ほぼ真上・真下を向いていて水平の向きが定まらない場合はfalse
-	 */
-	bool TryGetHorizontalDirection(const Vector3& direction, Vector3& horizontal)
-	{
-		horizontal = Vector3(direction.x, 0.0f, direction.z);
-		const float lengthSquared = horizontal.LengthSquared();
-		if (lengthSquared <= DirectionEpsilon)
-		{
-			return false;
-		}
-		horizontal /= std::sqrt(lengthSquared);
-		return true;
-	}
-
-	/**
-	 * @brief 水平な2方向の間の、上方向まわりの符号付き角度を求める
-	 *
-	 * Cross積のY成分が回す向きと角度の正弦、Dot積が余弦にあたるため、atan2で-π～πの角度が得られる。
-	 * この角度で上方向まわりに回転させると、fromがtoに重なる。
-	 * @param from 基準の水平な単位ベクトル
-	 * @param to 目標の水平な単位ベクトル
-	 * @return 角度（ラジアン）
-	 */
-	float CalculateYawAngle(const Vector3& from, const Vector3& to)
-	{
-		return std::atan2(from.Cross(to).y, from.Dot(to));
-	}
 
 	/**
 	 * @brief 単位ベクトルの水平面からの高さ角を求める
@@ -78,13 +47,13 @@ namespace
 	{
 		Vector3 horizontal;
 		// 真上・真下の目標は左右の向きが定まらないため、体の正面方向で上下だけを向く。
-		if (!TryGetHorizontalDirection(direction, horizontal))
+		if (!MathUtility::TryGetHorizontalDirection(direction, horizontal))
 		{
 			horizontal = bodyForward;
 		}
 
 		// 首が真後ろまで回ると不自然なため、体の正面からの角度を制限してから方向を組み立て直す。
-		const float yaw = std::clamp(CalculateYawAngle(bodyForward, horizontal), -maxYaw, maxYaw);
+		const float yaw = std::clamp(MathUtility::CalculateYawAngle(bodyForward, horizontal), -maxYaw, maxYaw);
 		const float pitch = std::clamp(CalculateElevationAngle(direction), -maxPitch, maxPitch);
 		const Vector3 clampedHorizontal = Vector3::TransformNormal(bodyForward, Matrix::CreateRotationY(yaw));
 		return clampedHorizontal * std::cos(pitch) + Vector3::Up * std::sin(pitch);
@@ -105,13 +74,13 @@ namespace
 		Vector3 fromHorizontal;
 		Vector3 toHorizontal;
 		// 真上・真下を向いていると左右の向きが定まらず、回転が暴れるため回さない。
-		if (!TryGetHorizontalDirection(from, fromHorizontal) || !TryGetHorizontalDirection(to, toHorizontal))
+		if (!MathUtility::TryGetHorizontalDirection(from, fromHorizontal) || !MathUtility::TryGetHorizontalDirection(to, toHorizontal))
 		{
 			return Matrix::Identity;
 		}
 
 		const Matrix yawRotation =
-			Matrix::CreateRotationY(CalculateYawAngle(fromHorizontal, toHorizontal) * fraction);
+			Matrix::CreateRotationY(MathUtility::CalculateYawAngle(fromHorizontal, toHorizontal) * fraction);
 
 		// 上方向まわりの回転は高さ角を変えないため、ヨー回転後の視線の高さ角はfromのまま。
 		// 水平な視線と上方向の外積は視線の左右軸になり、その軸まわりに回すと高さ角だけが変わる。
@@ -382,7 +351,7 @@ void SkeletalMeshRenderer::ApplyLookAt()
 		: mMesh->FindNodeIndex(mLookAtSettings.neckNodeName);
 
 	Vector3 bodyForward;
-	if (!TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
+	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
 	{
 		return;
 	}
@@ -484,7 +453,7 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 	}
 
 	Vector3 bodyForward;
-	if (!TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
+	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
 	{
 		return false;
 	}

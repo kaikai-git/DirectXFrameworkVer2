@@ -123,30 +123,12 @@ PatrolRouteComponent::PatrolRouteComponent(GameObject* owner, int updateOrder)
 		},
 		[this](const nlohmann::json& json)
 		{
-			// キーが無い古いデータでは、現在の設定をそのまま残す。
-			if (!json.contains(PointsKey) || !json[PointsKey].is_array())
-			{
-				return;
-			}
-
-			mPoints.clear();
-			for (const auto& uuidJson : json[PointsKey])
-			{
-				GameObjectReference reference;
-				// 参照先は使用時にUUIDで探すため、読み込み順に関係なくUUIDだけを先に保持してよい。
-				// 文字列でない要素も空の参照として残し、巡回順の番号がずれないようにする。巡回時には飛ばされる。
-				reference.SetUUID(uuidJson.is_string() ? uuidJson.get<std::string>() : std::string{});
-				mPoints.push_back(reference);
-			}
+			// 文字列でない要素も空の参照として読み込まれ、巡回順の番号はずれない。空の参照は巡回時に飛ばされる。
+			GameObjectReferenceList::Load(json, PointsKey, mPoints);
 		},
 		[this](nlohmann::json& json)
 		{
-			nlohmann::json uuids = nlohmann::json::array();
-			for (const GameObjectReference& reference : mPoints)
-			{
-				uuids.push_back(reference.GetUUID());
-			}
-			json[PointsKey] = uuids;
+			GameObjectReferenceList::Save(json, PointsKey, mPoints);
 		});
 }
 

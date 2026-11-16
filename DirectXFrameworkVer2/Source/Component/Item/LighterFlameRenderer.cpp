@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -24,12 +25,6 @@ namespace
 		float padding;
 	};
 	static_assert(sizeof(FlameConstants) == 48);
-
-	/** @brief JSONやInspectorからの非有限値を描画計算へ流さない @param value 設定値 @param fallback 代替値 @return 有限の設定値 */
-	float Finite(float value, float fallback)
-	{
-		return std::isfinite(value) ? value : fallback;
-	}
 }
 
 LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
@@ -79,7 +74,7 @@ LighterFlameRenderer::FrameSample LighterFlameRenderer::GetFrameSample() const
 {
 	// 停止中は前後コマの混合も止め、必ず最初のコマだけを確認できるようにする。
 	const int capacity = std::clamp(mColumns, 1, 256) * std::clamp(mRows, 1, 256);
-	const float fps = std::clamp(Finite(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
+	const float fps = std::clamp(MathUtility::FiniteOr(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
 	// 形の揺れも個体ごとにずれるよう、UUID由来の位相をアニメーション周期内の秒数へ換算する。
 	const float phaseTime = fps > 0.0f ? (mPhase / DirectX::XM_2PI) * std::clamp(mFrameCount, 1, capacity) / fps : 0.0f;
 	return CalculateFrames(mPreview ? 0.0f : mAnimationTime + phaseTime, fps, mColumns, mRows, mFrameCount);
@@ -104,7 +99,7 @@ void LighterFlameRenderer::UpdateRuntime(float deltaTime)
 	auto* lighter = FindLighter();
 	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
 	const bool lit = lighter && lighter->IsLit();
-	const float dt = (std::max)(Finite(deltaTime, 0.0f), 0.0f);
+	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	if (lit != mWasLit)
 	{
 		// 新しい点火はゼロから始め、消火の残像や前回の大きさを引き継がない。
@@ -113,12 +108,12 @@ void LighterFlameRenderer::UpdateRuntime(float deltaTime)
 	}
 	else if (lit)
 	{
-		mIgnitionTime = (std::min)(mIgnitionTime + dt, (std::max)(Finite(mIgnitionDuration, 0.12f), 0.0f));
+		mIgnitionTime = (std::min)(mIgnitionTime + dt, (std::max)(MathUtility::FiniteOr(mIgnitionDuration, 0.12f), 0.0f));
 	}
 	if (lit)
 	{
 		const int capacity = std::clamp(mColumns, 1, 256) * std::clamp(mRows, 1, 256);
-		const float fps = std::clamp(Finite(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
+		const float fps = std::clamp(MathUtility::FiniteOr(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
 		// アニメーション自身の周期で折り返し、長時間の実行でもコマ境界の精度を保つ。
 		const float period = fps > 0.0f ? std::clamp(mFrameCount, 1, capacity) / fps : 1.0f;
 		mAnimationTime = std::fmod(mAnimationTime + std::fmod(dt, period), period);
@@ -127,7 +122,7 @@ void LighterFlameRenderer::UpdateRuntime(float deltaTime)
 	}
 	if (light && mHasBaseLight)
 	{
-		const float amount = std::clamp(Finite(mLightFlickerAmount, 0.15f), 0.0f, 1.0f);
+		const float amount = std::clamp(MathUtility::FiniteOr(mLightFlickerAmount, 0.15f), 0.0f, 1.0f);
 		// 現在の強度へ乗算し続けると減衰・増幅が蓄積するため、開始時の基準値から毎回計算する。
 		const float flicker = lit ? CalculateFlicker(mFlickerTime, mPhase) : 0.0f;
 		light->SetIntensity(mBaseLightIntensity * (1.0f + amount * flicker));
@@ -150,8 +145,8 @@ LighterFlameRenderer::FrameSample LighterFlameRenderer::CalculateFrames(
 	columns = std::clamp(columns, 1, 256);
 	rows = std::clamp(rows, 1, 256);
 	count = std::clamp(count, 1, columns * rows);
-	const double frame = std::fmod(static_cast<double>((std::max)(Finite(time, 0.0f), 0.0f)) *
-		std::clamp(Finite(fps, 18.0f), 0.0f, 120.0f), static_cast<double>(count));
+	const double frame = std::fmod(static_cast<double>((std::max)(MathUtility::FiniteOr(time, 0.0f), 0.0f)) *
+		std::clamp(MathUtility::FiniteOr(fps, 18.0f), 0.0f, 120.0f), static_cast<double>(count));
 	FrameSample sample;
 	sample.frameA = static_cast<int>(frame);
 	sample.frameB = (sample.frameA + 1) % count;
@@ -193,28 +188,28 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 	right.Normalize();
 	up = normal.Cross(right);
 	// 投影の長さだけ縦を縮めるが、真上からも小さな炎の塊が残るよう下限を設ける。
-	const float ratio = std::clamp(projectionLength, std::clamp(Finite(minRatio, 0.35f), 0.01f, 1.0f), 1.0f);
+	const float ratio = std::clamp(projectionLength, std::clamp(MathUtility::FiniteOr(minRatio, 0.35f), 0.01f, 1.0f), 1.0f);
 	const Vector3 vertical = up * (size.y * ratio);
 	Matrix world(right * size.x, vertical, normal);
 	// 元の板は中心原点なので、画像の根元Vの位置が芯へ一致するよう縮小後の縦軸で中心をずらす。
-	world.Translation(anchor + vertical * (std::clamp(Finite(baseAnchorV, 0.9f), 0.0f, 1.0f) - 0.5f));
+	world.Translation(anchor + vertical * (std::clamp(MathUtility::FiniteOr(baseAnchorV, 0.9f), 0.0f, 1.0f) - 0.5f));
 	return world;
 }
 
 float LighterFlameRenderer::CalculateIgnition(bool lit, float elapsed, float duration)
 {
 	if (!lit) return 0.0f;
-	duration = (std::max)(Finite(duration, 0.12f), 0.0f);
+	duration = (std::max)(MathUtility::FiniteOr(duration, 0.12f), 0.0f);
 	// 期間ゼロは即点火とし、ゼロ除算を避ける。
 	if (duration == 0.0f) return 1.0f;
-	const float t = std::clamp(Finite(elapsed, 0.0f) / duration, 0.0f, 1.0f);
+	const float t = std::clamp(MathUtility::FiniteOr(elapsed, 0.0f) / duration, 0.0f, 1.0f);
 	return 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
 }
 
 float LighterFlameRenderer::CalculateFlicker(float time, float phase)
 {
-	const float t = std::fmod(Finite(time, 0.0f), 60.0f) * DirectX::XM_2PI / 60.0f;
-	phase = Finite(phase, 0.0f);
+	const float t = std::fmod(MathUtility::FiniteOr(time, 0.0f), 60.0f) * DirectX::XM_2PI / 60.0f;
+	phase = MathUtility::FiniteOr(phase, 0.0f);
 	// 重みの合計を1にし、周期が異なる三波を重ねても必ず±1以内に収める。
 	return 0.5f * std::sin(t * 73.0f + phase) + 0.3f * std::sin(t * 131.0f + phase * 2.0f)
 		+ 0.2f * std::sin(t * 211.0f + phase * 3.0f);
@@ -253,7 +248,7 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 	const float ignition = GetIgnitionProgress();
 	if (ignition <= 0.0f) return;
 	const float flicker = mPreview ? 0.0f : CalculateFlicker(mFlickerTime, mPhase);
-	const float amount = std::clamp(Finite(mFlickerAmount, 0.12f), 0.0f, 1.0f);
+	const float amount = std::clamp(MathUtility::FiniteOr(mFlickerAmount, 0.12f), 0.0f, 1.0f);
 	const Matrix& transform = mTransform->GetWorldMatrix();
 	// 親子行列の軸長から実寸を取り、所持時・床置き時のスケールと回転の両方へ追従する。
 	const float width = Vector3(transform._11, transform._12, transform._13).Length();
@@ -263,7 +258,7 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 		renderer->GetViewMatrix().Invert(), mBaseAnchorV, mMinViewHeightRatio);
 	const auto frame = GetFrameSample();
 	const FlameConstants constants{ frame.uvScale, frame.uvA, frame.uvB, frame.blend,
-		std::clamp(Finite(mBrightness, 1.0f), 0.0f, 4.0f) * ignition * (1.0f + amount * flicker), mTint, 0.0f };
+		std::clamp(MathUtility::FiniteOr(mBrightness, 1.0f), 0.0f, 4.0f) * ignition * (1.0f + amount * flicker), mTint, 0.0f };
 	auto* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mFlameBuffer.Get(), 0, nullptr, &constants, 0, 0);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;

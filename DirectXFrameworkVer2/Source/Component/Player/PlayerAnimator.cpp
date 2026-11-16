@@ -9,6 +9,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -122,8 +123,8 @@ void PlayerAnimator::UpdateRuntime(float deltaTime)
 	// 後退中は横成分の符号を反転させ、後ろ向きに斜め移動しても腰が進行側と逆へねじれないようにする。
 	const float direction = localMove.z < 0.0f ? -1.0f : 1.0f;
 	const float desiredYaw = moving ? std::atan2(localMove.x * direction, std::abs(localMove.z)) : 0.0f;
-	// 1-exp(-速さ×経過時間)を補間係数にすると、フレームレートによらず同じ時間で目標へ近づく。
-	mBodyYaw = std::lerp(mBodyYaw, std::clamp(desiredYaw, -MaxBodyYaw, MaxBodyYaw), 1.0f - std::exp(-BodyTurnSpeed * deltaTime));
+	// フレームレートによらず同じ時間で目標へ近づくよう、経過時間から補間係数を求める。
+	mBodyYaw = std::lerp(mBodyYaw, std::clamp(desiredYaw, -MaxBodyYaw, MaxBodyYaw), MathUtility::CalculateFollowRate(BodyTurnSpeed, deltaTime));
 
 	ApplyBodyPlacement();
 }

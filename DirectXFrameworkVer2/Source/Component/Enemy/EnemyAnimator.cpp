@@ -9,6 +9,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include "Physics/MathUtility.h"
 
 namespace
 {
@@ -171,12 +172,12 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	}
 	else
 	{
-		// 1-exp(-速さ×経過時間)を補間係数にすると、フレームレートによらず同じ時間で目標へ近づく。
-		const float followRate = 1.0f - std::exp(-mLookFollowSpeed * deltaTime);
+		// フレームレートによらず同じ時間で目標へ近づくよう、経過時間から補間係数を求める。
+		const float followRate = MathUtility::CalculateFollowRate(mLookFollowSpeed, deltaTime);
 		mLookPosition = DirectX::SimpleMath::Vector3::Lerp(mLookPosition, targetPosition, followRate);
 	}
 
-	const float blendRate = 1.0f - std::exp(-mLookBlendSpeed * deltaTime);
+	const float blendRate = MathUtility::CalculateFollowRate(mLookBlendSpeed, deltaTime);
 	mLookWeight += (targetWeight - mLookWeight) * blendRate;
 
 	// 補間率がほぼ0の間は、首の姿勢を書き換えずアニメーションのまま描画させる。
@@ -246,13 +247,9 @@ bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard,
 	{
 		mEyeSearchedPlayer = player;
 		mPlayerEyeTransform = nullptr;
-		for (GameObject* child : player->GetChildren())
+		if (FirstPersonCamera* camera = player->GetComponentInChildren<FirstPersonCamera>())
 		{
-			if (child && child->GetComponent<FirstPersonCamera>())
-			{
-				mPlayerEyeTransform = child->GetComponent<Transform>();
-				break;
-			}
+			mPlayerEyeTransform = camera->GetOwner()->GetComponent<Transform>();
 		}
 	}
 

@@ -18,6 +18,7 @@
 #include <imgui.h>
 #include <iostream>
 #include <string_view>
+#include "Physics/MathUtility.h"
 
 namespace
 {
@@ -27,17 +28,6 @@ namespace
 	constexpr float MaxFrameStep = 0.1f;			//読み込み直後などの長いフレームで演出を飛ばさないための上限
 	constexpr float BreathingFrequency = 0.3f;		//1呼吸がおよそ3秒になる周期
 	constexpr float StandWobbleFrequency = 1.1f;	//立ち上がりの間に1～2回ふらつく周期
-
-	/**
-	 * @brief 区間の始点と終点で変化の速さが0になる補間係数を求める
-	 * @param progress 0～1の区間の進行率
-	 * @return 0～1の補間係数
-	 */
-	float SmoothStep(float progress)
-	{
-		const float t = std::clamp(progress, 0.0f, 1.0f);
-		return t * t * (3.0f - 2.0f * t);
-	}
 
 	/**
 	 * @brief 指定した区間の中での進行率を求める
@@ -232,7 +222,7 @@ WakeUpCutscene::Pose WakeUpCutscene::EvaluatePose(float elapsedTime, float floor
 	else if (time < standUpStart)
 	{
 		// 区間の始点と終点で動きを止め、倒れた姿勢から座った姿勢へ力を入れて起き上がる緩急を付ける。
-		const float blend = SmoothStep(PhaseProgress(time, sitUpStart, sitUpDuration));
+		const float blend = MathUtility::SmoothStep(PhaseProgress(time, sitUpStart, sitUpDuration));
 		pose.cameraHeight = std::lerp(lyingHeight, sittingHeight, blend);
 		pose.pitch = std::lerp(mLyingPitch, mSittingPitch, blend);
 		pose.roll = std::lerp(mLyingRoll, mSittingRoll, blend);
@@ -242,7 +232,7 @@ WakeUpCutscene::Pose WakeUpCutscene::EvaluatePose(float elapsedTime, float floor
 	else
 	{
 		const float progress = PhaseProgress(time, standUpStart, standUpDuration);
-		const float blend = SmoothStep(progress);
+		const float blend = MathUtility::SmoothStep(progress);
 		pose.cameraHeight = std::lerp(sittingHeight, standingHeight, blend);
 		pose.pitch = std::lerp(mSittingPitch, 0.0f, blend);
 		pose.roll = std::lerp(mSittingRoll, 0.0f, blend);
@@ -259,13 +249,13 @@ WakeUpCutscene::Pose WakeUpCutscene::EvaluatePose(float elapsedTime, float floor
 
 	// 目を閉じている間は真っ黒に保ち、その後に暗転を明けて目を開けた様子にする。
 	const float blackoutHold = (std::max)(mBlackoutHoldDuration, 0.0f);
-	pose.blackoutAlpha = 1.0f - SmoothStep(PhaseProgress(time, blackoutHold, mBlackoutFadeDuration));
+	pose.blackoutAlpha = 1.0f - MathUtility::SmoothStep(PhaseProgress(time, blackoutHold, mBlackoutFadeDuration));
 
 	// 暗転が明け始めてから演出の終了までをかけて、最大のぼかしから徐々に視界をクリアにする。
 	// 暗転中に弱め始めると、目を開けた瞬間にすでにピントが合いかけて見えるため、開始時刻をそろえる。
 	const float blurStart = (std::min)(blackoutHold, totalDuration);
 	const float blurProgress = PhaseProgress(time, blurStart, totalDuration - blurStart);
-	const float baseBlur = 1.0f - SmoothStep(blurProgress);
+	const float baseBlur = 1.0f - MathUtility::SmoothStep(blurProgress);
 
 	// 余弦で0から始まる脈動を作り、ピントが合いかけてはまたぼやける寝起きの見え方にする。
 	// 全体の強さに掛けるため終了に近づくほど揺れも小さくなり、最後は必ず0になる。
@@ -288,13 +278,9 @@ bool WakeUpCutscene::ResolveTargets()
 	GameObject* cameraObject = mCameraObject.Get();
 	if (!cameraObject && player)
 	{
-		for (GameObject* child : player->GetChildren())
+		if (FirstPersonCamera* camera = player->GetComponentInChildren<FirstPersonCamera>())
 		{
-			if (child && child->GetComponent<FirstPersonCamera>())
-			{
-				cameraObject = child;
-				break;
-			}
+			cameraObject = camera->GetOwner();
 		}
 	}
 

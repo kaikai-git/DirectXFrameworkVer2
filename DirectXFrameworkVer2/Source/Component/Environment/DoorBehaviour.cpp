@@ -2,7 +2,9 @@
 #include "GameObject.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
-#include <array>
+#include "SoundLabelUtility.h"
+#include "SoundLabelGUI.h"
+#include "Physics/MathUtility.h"
 #include <cmath>
 #include <algorithm>
 
@@ -14,6 +16,21 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("HingeObject", "HingeObject", mHingeObject);
+	// 軋み音の候補はSEの名前の配列で保存する。番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため。
+	RegisterCustomProperty(
+		PropertyFlags::Default,
+		[this]
+		{
+			SoundLabelGUI::DrawList("Creak Sounds", mCreakSounds);
+		},
+		[this](const nlohmann::json& compJson)
+		{
+			SoundLabelUtility::LoadSoundLabels(compJson, "CreakSounds", mCreakSounds);
+		},
+		[this](nlohmann::json& compJson)
+		{
+			SoundLabelUtility::SaveSoundLabels(compJson, "CreakSounds", mCreakSounds);
+		});
 	RegisterFloatProperty("AngularDamping", "AngularDamping", mAngularDamping);
 	// 施錠状態は封鎖するComponentが実行時に決めるため、確認専用としシーンには保存しない。
 	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
@@ -102,7 +119,6 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 		//音を止めて初期化
 		SoundManager::GetInstance().StopSE(mCurrentCreakLabel, mOwner);
 		mCurrentCreakLabel = SELabel::Max;
-		mNextCreakIndex = 0;
 		return;
 	}
 
@@ -113,9 +129,16 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 		return;
 	}
 
-	const SELabel nextLabel = CreakLabels[mNextCreakIndex];
-	mNextCreakIndex = (mNextCreakIndex + 1) % static_cast<int>(CreakLabels.size());
+	// 候補をすべて外した場合は選べる音が無いため、軋み音を鳴らさない。
+	if (mCreakSounds.empty())
+	{
+		return;
+	}
+
+	// 敵の足音と同じく、同じ素材が続いて機械的に聞こえないよう直前と違う音を選ぶ。
+	const SELabel nextLabel = SoundLabelUtility::ChooseSoundLabel(mCreakSounds, mLastCreakLabel);
 	mCurrentCreakLabel = nextLabel;
+	mLastCreakLabel = nextLabel;
 
 
 	//ドアのサウンド発生依頼
@@ -138,12 +161,14 @@ void DoorBehaviour::OnInteractStart(GameObject* interactor)
 
 	Vector3 hingePosition = mHingeObject.Get()->GetComponent<Transform>()->GetWorldPosition();
 
-	Vector3 direction = mInteractorTransform->GetWorldPosition() - hingePosition;
-
-	// 高さ方向は無視
-	direction.y = 0.0f;
-	// 単位ベクトルにそろえ、後続の外積から角度差だけを取り出す。
-	direction.Normalize();
+	// 高さ方向は無視し、単位ベクトルにそろえて、後続の外積から角度差だけを取り出せるようにする。
+	// 蝶番の真上・真下にいると水平の向きが定まらず、開き角度の基準を作れないため掴ませない。
+	Vector3 direction;
+	if (!MathUtility::TryGetHorizontalDirection(mInteractorTransform->GetWorldPosition() - hingePosition, direction))
+	{
+		mInteractorTransform = nullptr;
+		return;
+	}
 
 	// 掴んだ瞬間の情報を保存
 	mGrabStartDirection = direction;
@@ -168,18 +193,17 @@ void DoorBehaviour::OnInteracting(GameObject* interactor)
 
 	mCurrentOpenAngle = std::clamp(mCurrentOpenAngle, 0.0f, MaxOpenAngle);
 
-	Vector3 currentDirection = mInteractorTransform->GetWorldPosition() - hingePosition;
+	// 距離による影響を除き、両ベクトル間の角度をDot/Crossから求められるよう水平な単位ベクトルにする。
+	// 蝶番の真上・真下を通る瞬間は向きが定まらないため、このフレームは開き角度を変えない。
+	Vector3 currentDirection;
+	if (!MathUtility::TryGetHorizontalDirection(mInteractorTransform->GetWorldPosition() - hingePosition, currentDirection))
+	{
+		return;
+	}
 
-	currentDirection.y = 0.0f;
-	// 距離による影響を除き、両ベクトル間の角度をDot/Crossから求められるようにする。
-	currentDirection.Normalize();
-
-	// Dotは角度の余弦、CrossのY成分はXZ平面での回転方向を表すため、atan2で符号付き角度を復元する。
-	const float dot = std::clamp(mGrabStartDirection.Dot(currentDirection),-1.0f,1.0f);
-
-	Vector3 cross = mGrabStartDirection.Cross(currentDirection);
-
-	const float deltaAngle = DirectX::XMConvertToDegrees(std::atan2(cross.y, dot));
+	// 掴んだ瞬間の向きから現在の向きまでの、上方向まわりの符号付き角度だけドアを回す。
+	const float deltaAngle = DirectX::XMConvertToDegrees(
+		MathUtility::CalculateYawAngle(mGrabStartDirection, currentDirection));
 
 	mCurrentOpenAngle = mGrabStartOpenAngle + deltaAngle;
 

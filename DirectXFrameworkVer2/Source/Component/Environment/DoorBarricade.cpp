@@ -55,27 +55,11 @@ DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 		[this](const nlohmann::json& json)
 		{
 			// キーが無い場合は現在の板を保持し、Propertyだけの部分的な読み込みで板を失わないようにする。
-			if (!json.contains("Planks") || !json["Planks"].is_array())
-			{
-				return;
-			}
-			mPlanks.clear();
-			for (const auto& uuidJson : json["Planks"])
-			{
-				GameObjectReference reference;
-				// 読み込み時は板が未生成の場合があるため、使用時に解決するUUIDだけを保持する。
-				reference.SetUUID(uuidJson.is_string() ? uuidJson.get<std::string>() : std::string{});
-				mPlanks.push_back(reference);
-			}
+			GameObjectReferenceList::Load(json, "Planks", mPlanks);
 		},
 		[this](nlohmann::json& json)
 		{
-			nlohmann::json uuids = nlohmann::json::array();
-			for (const GameObjectReference& reference : mPlanks)
-			{
-				uuids.push_back(reference.GetUUID());
-			}
-			json["Planks"] = uuids;
+			GameObjectReferenceList::Save(json, "Planks", mPlanks);
 		});
 
 	// 進行はPlayごとに最初からやり直すため、確認専用としシーンには保存しない。

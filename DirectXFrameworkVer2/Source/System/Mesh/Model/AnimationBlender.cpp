@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -12,17 +13,6 @@ namespace
 	// 合成した回転の長さの2乗がこれ以下なら、向きが定まらないものとして扱う。
 	constexpr float RotationEpsilon = 1.0e-8f;
 
-	/**
-	 * @brief 補間の進行度を、始めと終わりがなめらかになるよう変換する
-	 *
-	 * 線形のままだと補間の開始と終了の瞬間に動きの速さが急に変わって関節がカクつくため、両端での変化の傾きを0にする。
-	 * @param t 線形の進行度（0～1）
-	 * @return なめらかにした進行度（0～1）
-	 */
-	float SmoothStep(float t)
-	{
-		return t * t * (3.0f - 2.0f * t);
-	}
 }
 
 void AnimationBlender::Play(std::shared_ptr<const AnimationClip> clip, float speed)
@@ -246,7 +236,8 @@ float AnimationBlender::CalculateFadeProgress() const
 	{
 		return 1.0f;
 	}
-	return SmoothStep(std::clamp(mFadeElapsed / mFadeDuration, 0.0f, 1.0f));
+	// 線形のままだと補間の開始と終了の瞬間に動きの速さが急に変わって関節がカクつくため、両端での変化の傾きを0にする。
+	return MathUtility::SmoothStep(mFadeElapsed / mFadeDuration);
 }
 
 /**

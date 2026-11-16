@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "NavMeshAgent.h"
 #include "Physics/Physics.h"
+#include "Physics/MathUtility.h"
 #include "SoundEventSystem.h"
 #include "SoundLabelUtility.h"
 #include "SoundLabelGUI.h"
@@ -25,7 +26,6 @@ namespace
  */
 EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
-	, mRandom(std::random_device{}())
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
@@ -81,17 +81,13 @@ void EnemyMover::UpdateRuntime(float deltaTime)
 
 void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 {
-	Vector3 direction = moveDirection;
-	direction.y = 0.0f;
-
+	// UpdateTurnでDot値を角度の余弦として扱えるよう、水平な単位ベクトルで覚える。
 	// 向きが定まらない指定では、それまでの目標を保ったまま旋回を続ける。
-	if (direction.LengthSquared() <= DirectionEpsilon)
+	Vector3 direction;
+	if (!MathUtility::TryGetHorizontalDirection(moveDirection, direction))
 	{
 		return;
 	}
-
-	// UpdateTurnでDot値を角度の余弦として扱えるよう、単位ベクトルで覚える。
-	direction.Normalize();
 	mDesiredDirection = direction;
 	mHasDesiredDirection = true;
 }
@@ -103,16 +99,14 @@ void EnemyMover::UpdateTurn(float deltaTime)
 		return;
 	}
 
-	Vector3 currentForward = mTransform->GetForward();
-	currentForward.y = 0.0f;
+	Vector3 currentForward;
 	// 真上や真下を向いていて水平の向きが定まらない場合は、回す基準が無いため目標へ直接向ける。
-	if (currentForward.LengthSquared() <= DirectionEpsilon)
+	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), currentForward))
 	{
 		mTransform->LookAt(mTransform->GetWorldPosition() + mDesiredDirection);
 		mHasDesiredDirection = false;
 		return;
 	}
-	currentForward.Normalize();
 
 	// どちらも単位ベクトルなので、Dot値は現在の向きと目標の向きがなす角の余弦になる。
 	// 誤差で範囲をわずかに超えるとacosがNaNを返すため、-1～1に収める。
@@ -150,18 +144,15 @@ float EnemyMover::CalculateFacingSpeedScale() const
 		return 1.0f;
 	}
 
-	Vector3 moveDirection = mNavMeshAgent->GetMoveDirection();
-	moveDirection.y = 0.0f;
-	Vector3 currentForward = mTransform->GetForward();
-	currentForward.y = 0.0f;
+	// 後続のDot値を向きのずれの余弦として扱えるよう、どちらも水平な単位ベクトルにそろえる。
 	// 止まっている、または向きが定まらない場合は比べる方向が無いため、速度を抑えない。
-	if (moveDirection.LengthSquared() <= DirectionEpsilon || currentForward.LengthSquared() <= DirectionEpsilon)
+	Vector3 moveDirection;
+	Vector3 currentForward;
+	if (!MathUtility::TryGetHorizontalDirection(mNavMeshAgent->GetMoveDirection(), moveDirection) ||
+		!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), currentForward))
 	{
 		return 1.0f;
 	}
-	// 後続のDot値を向きのずれの余弦として扱えるよう、どちらも単位ベクトルにそろえる。
-	moveDirection.Normalize();
-	currentForward.Normalize();
 
 	// Dot値は進行方向を向いていれば1、真横で0、後ろ向きで負になる。
 	// 負を0に切り上げ、進行方向へ体が向くまではその場で旋回だけを行わせる。
@@ -214,7 +205,7 @@ void EnemyMover::EmitFootstep()
 	// 候補が1つも無い場合は選べないため、上で入れた既定の足音をそのまま鳴らす。
 	if (!candidates->empty())
 	{
-		footstepLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastFootstepLabel, mRandom);
+		footstepLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastFootstepLabel);
 	}
 
 	// 音量倍率は指定せず、データベースで決めた基準音量のまま鳴らす。
@@ -281,7 +272,7 @@ void EnemyMover::EmitWeaponDrag()
 	}
 
 	SoundEmitRequest weaponDrag{};
-	weaponDrag.seLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastWeaponDragLabel, mRandom);
+	weaponDrag.seLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastWeaponDragLabel);
 	weaponDrag.position = mTransform->GetWorldPosition();
 	// JSONやInspectorの値が範囲外でも、データベースで決めた基準音量より大きくならないよう制限する。
 	weaponDrag.volumeMultiplier = std::clamp(mWeaponDragVolume, 0.0f, 1.0f);

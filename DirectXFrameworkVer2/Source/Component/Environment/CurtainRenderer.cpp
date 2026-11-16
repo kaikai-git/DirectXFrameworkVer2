@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <iostream>
+#include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -24,12 +25,6 @@ namespace
 	// 裏面を法線の反対側へずらす距離（ローカル単位）。表と裏が同じ位置にあると、
 	// 光に対して裏向きの面だけを描く影のパスで布が自分自身を遮り、表面に黒い点が出る。
 	constexpr float BackSideOffset = 0.02f;
-
-	/** @brief JSONやInspectorからの非有限値を計算へ流さない @param value 設定値 @param fallback 代替値 @return 有限の設定値 */
-	float Finite(float value, float fallback)
-	{
-		return std::isfinite(value) ? value : fallback;
-	}
 
 	/**
 	 * @brief 全カーテンで共有するモデル用シェーダーを返す
@@ -236,14 +231,14 @@ bool CurtainRenderer::EnsureResources()
 ClothSimulation::Settings CurtainRenderer::BuildSettings() const
 {
 	ClothSimulation::Settings settings;
-	settings.stiffness = std::clamp(Finite(mStiffness, settings.stiffness), 0.0f, 3000.0f);
-	settings.bendStiffness = std::clamp(Finite(mBendStiffness, settings.bendStiffness), 0.0f, 1000.0f);
-	settings.damping = std::clamp(Finite(mDamping, settings.damping), 0.0f, 10.0f);
-	settings.mass = std::clamp(Finite(mMass, settings.mass), 0.5f, 10.0f);
-	settings.gravity = std::clamp(Finite(mGravity, settings.gravity), 0.0f, 40.0f);
-	settings.windDirection = Vector3(Finite(mWindDirection.x, 0.0f), Finite(mWindDirection.y, 0.0f), Finite(mWindDirection.z, 0.0f));
-	settings.windStrength = std::clamp(Finite(mWindStrength, settings.windStrength), 0.0f, 100.0f);
-	settings.turbulence = std::clamp(Finite(mTurbulence, settings.turbulence), 0.0f, 1.0f);
+	settings.stiffness = std::clamp(MathUtility::FiniteOr(mStiffness, settings.stiffness), 0.0f, 3000.0f);
+	settings.bendStiffness = std::clamp(MathUtility::FiniteOr(mBendStiffness, settings.bendStiffness), 0.0f, 1000.0f);
+	settings.damping = std::clamp(MathUtility::FiniteOr(mDamping, settings.damping), 0.0f, 10.0f);
+	settings.mass = std::clamp(MathUtility::FiniteOr(mMass, settings.mass), 0.5f, 10.0f);
+	settings.gravity = std::clamp(MathUtility::FiniteOr(mGravity, settings.gravity), 0.0f, 40.0f);
+	settings.windDirection = Vector3(MathUtility::FiniteOr(mWindDirection.x, 0.0f), MathUtility::FiniteOr(mWindDirection.y, 0.0f), MathUtility::FiniteOr(mWindDirection.z, 0.0f));
+	settings.windStrength = std::clamp(MathUtility::FiniteOr(mWindStrength, settings.windStrength), 0.0f, 100.0f);
+	settings.turbulence = std::clamp(MathUtility::FiniteOr(mTurbulence, settings.turbulence), 0.0f, 1.0f);
 	settings.phase = mPhase;
 	return settings;
 }
