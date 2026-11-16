@@ -6,6 +6,7 @@
 class GameObject;
 /**
  * @brief AIが保持している情報を保有する
+ * AIの記憶領域の部分
  */
 class EnemyAIBlackBoard
 {
@@ -52,9 +53,9 @@ public :
     // 最後に体へ当たった物のワールド座標
     DirectX::SimpleMath::Vector3 mLastTouchPosition = DirectX::SimpleMath::Vector3::Zero;
 
-    // 知覚してから経過した時間
-    float mTimeSincePlayerSeen = 0.0f;
-    float mTimeSinceSoundHeard = 0.0f;
-    float mTimeSinceTouched = 0.0f;
+   
+    float mTimeSincePlayerSeen = 0.0f;   //最後にプレイヤを視野に入れてから経過した時間
+    float mTimeSinceSoundHeard = 0.0f;   //最後に自分以外の音を聞いてから経過した時間
+    float mTimeSinceTouched = 0.0f;     //最後に何かに接触してから経過した時間
 };
 

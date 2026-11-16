@@ -13,7 +13,7 @@ struct EnemyAIContext;
     Search,         //プレイヤーを見失った 
     Alert,
 	Attack,
-	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて調査へ移る
+	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて徘徊へ移る
 	Touched,        //体に物が当たり、飛んできた方向へ振り向いて様子をうかがう
 };
 
@@ -24,7 +24,6 @@ struct EnemyAIContext;
 class EnemyStateMachine
 {
 public:
-    //void Init(EnemyAIContext* context);
     /**
      * @brief ステートを登録し、最初のステートを開始する
      * @param newContext 各ステートが参照する敵の情報
@@ -52,11 +51,8 @@ private:
 
     EnemyAIContext* mContext = nullptr; //割り込みの判定でBlackboardの知覚を読むために保持する
 
-    std::unordered_map<
-        EnemyStateType,
-        std::unique_ptr<IEnemyState>
-    > mStates;
+    std::unordered_map<EnemyStateType, std::unique_ptr<IEnemyState>> mStates;
 
-    IEnemyState* mCurrentState = nullptr;
+    IEnemyState* mCurrentState = nullptr;   //現在のステート
 };
 

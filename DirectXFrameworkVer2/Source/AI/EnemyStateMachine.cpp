@@ -20,6 +20,27 @@ void EnemyStateMachine::Init(EnemyAIContext* newContext, EnemyStateType initialS
     ChangeState(initialState);
 }
 
+/**
+ * @brief 敵が遷移するステートを登録する
+ *
+ */
+void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
+{
+	mStates.clear();
+
+	mStates.emplace(EnemyStateType::Patrol, std::make_unique<StatePatrol>(newContext));
+	mStates.emplace(EnemyStateType::Idle, std::make_unique<StateIdle>(newContext));
+	mStates.emplace(EnemyStateType::Chase, std::make_unique<StateChase>(newContext));
+	mStates.emplace(EnemyStateType::Investigate, std::make_unique<StateInvestigate>(newContext));
+	mStates.emplace(EnemyStateType::Search, std::make_unique<StateSearch>(newContext));
+	mStates.emplace(EnemyStateType::Alert, std::make_unique<StateAlert>(newContext));
+	mStates.emplace(EnemyStateType::Attack, std::make_unique<StateAttack>(newContext));
+	mStates.emplace(EnemyStateType::Cook, std::make_unique<StateCook>(newContext));
+	mStates.emplace(EnemyStateType::Touched, std::make_unique<StateTouched>(newContext));
+
+}
+
+
 void EnemyStateMachine::Update(float deltaTime)
 {
 	if (!mCurrentState)
@@ -113,27 +134,3 @@ void EnemyStateMachine::ChangeState(EnemyStateType nextStateType)
     mCurrentState->EnterState();
 }
 
-/**
- * @brief 敵が遷移するステートを登録する
- *
- */
-void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
-{
-    mStates.clear();
-
-	mStates.emplace(EnemyStateType::Patrol, std::make_unique<StatePatrol>(newContext));
-
-    mStates.emplace(EnemyStateType::Idle, std::make_unique<StateIdle>(newContext));
-
-    mStates.emplace(EnemyStateType::Chase,std::make_unique<StateChase>(newContext));
-
-    mStates.emplace(EnemyStateType::Investigate, std::make_unique<StateInvestigate>(newContext));
-
-    mStates.emplace(EnemyStateType::Search,std::make_unique<StateSearch>(newContext));
-
-    mStates.emplace(EnemyStateType::Alert, std::make_unique<StateAlert>(newContext));
-	mStates.emplace(EnemyStateType::Attack, std::make_unique<StateAttack>(newContext));
-	mStates.emplace(EnemyStateType::Cook, std::make_unique<StateCook>(newContext));
-	mStates.emplace(EnemyStateType::Touched, std::make_unique<StateTouched>(newContext));
-
-}
