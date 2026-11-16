@@ -6,8 +6,6 @@
 #include "DebugDraw.h"
 #include "Debugger.h"
 #include <imgui.h>
-#include <string>
-#include <utility>
 
 using DirectX::SimpleMath::Matrix;
 using DirectX::SimpleMath::Vector3;
@@ -20,9 +18,6 @@ namespace
 	const Vector3 TargetColor(1.0f, 0.5f, 0.0f);	//今目指している地点の色
 	constexpr float LineHeightOffset = 0.3f;		//床の面と重なってちらつかないよう、順路の線を浮かせる高さ
 	constexpr float NumberHeight = 6.0f;			//地点から番号の下端までの高さ
-	constexpr float DigitHeight = 3.0f;				//番号の数字1つの高さ
-	constexpr float DigitWidth = 1.5f;				//番号の数字1つの幅
-	constexpr float DigitSpacing = 0.6f;			//数字と数字の間隔
 	constexpr float TargetMarkerRadius = 2.5f;		//今目指している地点を囲む円の半径
 
 	/**
@@ -33,82 +28,6 @@ namespace
 	bool IsPatrolPointObject(const GameObject* object)
 	{
 		return object && object->GetComponent<PatrolPointComponent>() != nullptr;
-	}
-
-	/**
-	 * @brief 7セグメント表示の要領で、1桁の数字を線で描く
-	 *
-	 * ワールド空間へ文字を描く仕組みが無いため、既存の線のデバッグ描画だけで番号を表す。
-	 * @param digit 描く数字（0～9）
-	 * @param origin 数字の左下のワールド座標
-	 * @param right 数字の横方向の単位ベクトル
-	 * @param up 数字の縦方向の単位ベクトル
-	 * @param color 線の色
-	 */
-	void AddDigit(int digit, const Vector3& origin, const Vector3& right, const Vector3& up, const Vector3& color)
-	{
-		// セグメントの並びは 上・右上・右下・下・左下・左上・中央。数字ごとに点灯するものを1にする。
-		constexpr bool Segments[10][7] =
-		{
-			{ 1, 1, 1, 1, 1, 1, 0 },	//0
-			{ 0, 1, 1, 0, 0, 0, 0 },	//1
-			{ 1, 1, 0, 1, 1, 0, 1 },	//2
-			{ 1, 1, 1, 1, 0, 0, 1 },	//3
-			{ 0, 1, 1, 0, 0, 1, 1 },	//4
-			{ 1, 0, 1, 1, 0, 1, 1 },	//5
-			{ 1, 0, 1, 1, 1, 1, 1 },	//6
-			{ 1, 1, 1, 0, 0, 0, 0 },	//7
-			{ 1, 1, 1, 1, 1, 1, 1 },	//8
-			{ 1, 1, 1, 1, 0, 1, 1 },	//9
-		};
-
-		// 数字の枠の角と、左右の辺の中点。各セグメントはこの6点のうち2点を結ぶ線になる。
-		const Vector3 bottomLeft = origin;
-		const Vector3 bottomRight = origin + right * DigitWidth;
-		const Vector3 middleLeft = origin + up * (DigitHeight * 0.5f);
-		const Vector3 middleRight = middleLeft + right * DigitWidth;
-		const Vector3 topLeft = origin + up * DigitHeight;
-		const Vector3 topRight = topLeft + right * DigitWidth;
-
-		const std::pair<Vector3, Vector3> segmentLines[7] =
-		{
-			{ topLeft, topRight },
-			{ topRight, middleRight },
-			{ middleRight, bottomRight },
-			{ bottomLeft, bottomRight },
-			{ middleLeft, bottomLeft },
-			{ topLeft, middleLeft },
-			{ middleLeft, middleRight },
-		};
-
-		for (int segment = 0; segment < 7; ++segment)
-		{
-			if (Segments[digit][segment])
-			{
-				DebugDraw::AddLine({ segmentLines[segment].first, segmentLines[segment].second, color });
-			}
-		}
-	}
-
-	/**
-	 * @brief 指定した位置を中心に、カメラの方を向いた番号を線で描く
-	 * @param number 描く番号（1以上）
-	 * @param center 番号の下端中央のワールド座標
-	 * @param right カメラの右方向
-	 * @param up カメラの上方向
-	 * @param color 線の色
-	 */
-	void AddNumber(std::size_t number, const Vector3& center, const Vector3& right, const Vector3& up, const Vector3& color)
-	{
-		const std::string digits = std::to_string(number);
-		// 桁数が変わっても番号全体が地点の真上に来るよう、全体の幅の半分だけ左から描き始める。
-		const float totalWidth = static_cast<float>(digits.size()) * DigitWidth + static_cast<float>(digits.size() - 1) * DigitSpacing;
-		Vector3 origin = center - right * (totalWidth * 0.5f);
-		for (const char digit : digits)
-		{
-			AddDigit(digit - '0', origin, right, up, color);
-			origin += right * (DigitWidth + DigitSpacing);
-		}
 	}
 }
 
@@ -303,7 +222,7 @@ void PatrolRouteComponent::DrawDebug(Renderer* renderer)
 		const Vector3 color = isCurrentTarget ? TargetColor : RouteColor;
 
 		// 同じ地点を経路に2回入れている場合は番号が重なるが、線のつながりから順番を読み取れる。
-		AddNumber(index + 1, position + Vector3::Up * NumberHeight, cameraRight, cameraUp, color);
+		DebugDraw::AddNumber(index + 1, position + Vector3::Up * NumberHeight, cameraRight, cameraUp, color);
 
 		if (isCurrentTarget)
 		{

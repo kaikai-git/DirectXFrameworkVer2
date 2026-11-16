@@ -10,6 +10,8 @@
 #include "IndexBuffer.h"
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <utility>
 std::vector<DebugLine> DebugDraw::sDebugLines;
 std::vector<DebugLine> DebugDraw::sTimedDebugLines;
 std::vector<DebugCone> DebugDraw::sDebugCones;
@@ -18,6 +20,73 @@ std::size_t DebugDraw::sViewPassLineCount = 0;
 std::size_t DebugDraw::sViewPassTimedLineCount = 0;
 std::size_t DebugDraw::sViewPassConeCount = 0;
 using DirectX::SimpleMath::Vector3;
+
+namespace
+{
+	/**
+	 * @brief 7セグメント表示の要領で、1桁の数字を線で描く
+	 *
+	 * ワールド空間へ文字を描く仕組みが無いため、線のデバッグ描画だけで数字を表す。
+	 * @param digit 描く数字（0～9）
+	 * @param origin 数字の左下のワールド座標
+	 * @param right 数字の横方向の単位ベクトル
+	 * @param up 数字の縦方向の単位ベクトル
+	 * @param color 線の色
+	 * @param digitWidth 数字1つの幅
+	 * @param digitHeight 数字1つの高さ
+	 */
+	void AddDigit(
+		int digit,
+		const Vector3& origin,
+		const Vector3& right,
+		const Vector3& up,
+		const Vector3& color,
+		float digitWidth,
+		float digitHeight)
+	{
+		// セグメントの並びは 上・右上・右下・下・左下・左上・中央。数字ごとに点灯するものを1にする。
+		constexpr bool Segments[10][7] =
+		{
+			{ 1, 1, 1, 1, 1, 1, 0 },	//0
+			{ 0, 1, 1, 0, 0, 0, 0 },	//1
+			{ 1, 1, 0, 1, 1, 0, 1 },	//2
+			{ 1, 1, 1, 1, 0, 0, 1 },	//3
+			{ 0, 1, 1, 0, 0, 1, 1 },	//4
+			{ 1, 0, 1, 1, 0, 1, 1 },	//5
+			{ 1, 0, 1, 1, 1, 1, 1 },	//6
+			{ 1, 1, 1, 0, 0, 0, 0 },	//7
+			{ 1, 1, 1, 1, 1, 1, 1 },	//8
+			{ 1, 1, 1, 1, 0, 1, 1 },	//9
+		};
+
+		// 数字の枠の角と、左右の辺の中点。各セグメントはこの6点のうち2点を結ぶ線になる。
+		const Vector3 bottomLeft = origin;
+		const Vector3 bottomRight = origin + right * digitWidth;
+		const Vector3 middleLeft = origin + up * (digitHeight * 0.5f);
+		const Vector3 middleRight = middleLeft + right * digitWidth;
+		const Vector3 topLeft = origin + up * digitHeight;
+		const Vector3 topRight = topLeft + right * digitWidth;
+
+		const std::pair<Vector3, Vector3> segmentLines[7] =
+		{
+			{ topLeft, topRight },
+			{ topRight, middleRight },
+			{ middleRight, bottomRight },
+			{ bottomLeft, bottomRight },
+			{ middleLeft, bottomLeft },
+			{ topLeft, middleLeft },
+			{ middleLeft, middleRight },
+		};
+
+		for (int segment = 0; segment < 7; ++segment)
+		{
+			if (Segments[digit][segment])
+			{
+				DebugDraw::AddLine({ segmentLines[segment].first, segmentLines[segment].second, color });
+			}
+		}
+	}
+}
 
 DebugDraw::ScopedCategory::ScopedCategory(DebugDrawCategory category)
 	: mPreviousCategory(DebugDraw::sCurrentCategory)
@@ -321,6 +390,28 @@ void DebugDraw::AddCircle(
 			center.z + std::sin(angle1) * radius);
 
 		AddLine({ point0, point1, color });
+	}
+}
+
+void DebugDraw::AddNumber(
+	std::size_t number,
+	const DirectX::SimpleMath::Vector3& bottomCenter,
+	const DirectX::SimpleMath::Vector3& right,
+	const DirectX::SimpleMath::Vector3& up,
+	const DirectX::SimpleMath::Vector3& color,
+	float digitHeight,
+	float digitWidth,
+	float digitSpacing)
+{
+	const std::string digits = std::to_string(number);
+	// 桁数が変わっても番号全体が指定位置の真上に来るよう、全体の幅の半分だけ左から描き始める。
+	const float totalWidth =
+		static_cast<float>(digits.size()) * digitWidth + static_cast<float>(digits.size() - 1) * digitSpacing;
+	Vector3 origin = bottomCenter - right * (totalWidth * 0.5f);
+	for (const char digit : digits)
+	{
+		AddDigit(digit - '0', origin, right, up, color, digitWidth, digitHeight);
+		origin += right * (digitWidth + digitSpacing);
 	}
 }
 

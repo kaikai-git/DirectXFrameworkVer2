@@ -120,6 +120,30 @@ public:
 		float heightOffset = 0.05f);
 
 	/**
+	 * @brief 0以上の整数を、7セグメント表示の要領で線を組み合わせて描く
+	 *
+	 * ワールド空間へ文字を描く仕組みが無いため、巡回地点の番号のような数字だけの目印をこれで描く。
+	 * rightとupにカメラの右方向・上方向を渡すと、どの角度から見ても数字がカメラの方を向いて読める。
+	 * @param number 描く数
+	 * @param bottomCenter 数字全体の下端中央のワールド座標
+	 * @param right 数字の横方向の単位ベクトル
+	 * @param up 数字の縦方向の単位ベクトル
+	 * @param color 線の色
+	 * @param digitHeight 数字1つの高さ
+	 * @param digitWidth 数字1つの幅
+	 * @param digitSpacing 数字と数字の間隔
+	 */
+	static void AddNumber(
+		std::size_t number,
+		const DirectX::SimpleMath::Vector3& bottomCenter,
+		const DirectX::SimpleMath::Vector3& right,
+		const DirectX::SimpleMath::Vector3& up,
+		const DirectX::SimpleMath::Vector3& color,
+		float digitHeight = 3.0f,
+		float digitWidth = 1.5f,
+		float digitSpacing = 0.6f);
+
+	/**
 	 * @brief 3つの大円を使ってワイヤーフレーム球を描画する線を登録する
 	 * @param center 球の中心
 	 * @param radius 球の半径
