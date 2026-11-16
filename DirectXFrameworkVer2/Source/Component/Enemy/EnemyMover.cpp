@@ -4,9 +4,9 @@
 #include "NavMeshAgent.h"
 #include "Physics/Physics.h"
 #include "SoundEventSystem.h"
+#include "SoundLabelUtility.h"
+#include "SoundLabelGUI.h"
 #include <algorithm>
-#include <cctype>
-#include <string_view>
 
 namespace
 {
@@ -16,40 +16,6 @@ namespace
 	constexpr float MaximumFloorDistance = 500.0f;
 	// これより短い水平ベクトルは向きが定まらないものとして扱う。長さの2乗と比べる。
 	constexpr float DirectionEpsilon = 0.0001f;
-
-	/**
-	 * @brief カンマ区切りのSEの名前を、鳴らせるSEの一覧へ直す
-	 *
-	 * Inspectorで手入力するため、名前の前後の空白は無視する。存在しない名前は鳴らせないので除く。
-	 * @param names SEの名前をカンマで区切った文字列
-	 * @return 鳴らせるSEの一覧
-	 */
-	std::vector<SELabel> ParseSoundLabels(const std::string& names)
-	{
-		std::vector<SELabel> labels;
-		size_t start = 0;
-		while (start <= names.size())
-		{
-			const size_t end = (std::min)(names.find(',', start), names.size());
-			std::string_view name(names.data() + start, end - start);
-			while (!name.empty() && std::isspace(static_cast<unsigned char>(name.front())))
-			{
-				name.remove_prefix(1);
-			}
-			while (!name.empty() && std::isspace(static_cast<unsigned char>(name.back())))
-			{
-				name.remove_suffix(1);
-			}
-
-			const SELabel label = FindSELabel(name);
-			if (label != SELabel::Max)
-			{
-				labels.push_back(label);
-			}
-			start = end + 1;
-		}
-		return labels;
-	}
 }
 
 /**
@@ -65,15 +31,32 @@ EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("TurnSpeed", "Turn Speed", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
-	RegisterStringProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
-	RegisterStringProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
-	RegisterStringProperty("WalkWeaponDragSounds", "Walk Weapon Drag Sounds", mWalkWeaponDragSounds);
-	RegisterStringProperty("DashWeaponDragSounds", "Dash Weapon Drag Sounds", mDashWeaponDragSounds);
+	RegisterSoundListProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
+	RegisterSoundListProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
+	RegisterSoundListProperty("WalkWeaponDragSounds", "Walk Weapon Drag Sounds", mWalkWeaponDragSounds);
+	RegisterSoundListProperty("DashWeaponDragSounds", "Dash Weapon Drag Sounds", mDashWeaponDragSounds);
 	RegisterFloatProperty("WalkWeaponDragInterval", "Walk Weapon Drag Interval", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
 	RegisterFloatProperty("DashWeaponDragInterval", "Dash Weapon Drag Interval", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
-	RegisterFloatProperty("WalkWeaponDragVolume", "Walk Weapon Drag Volume", mWalkWeaponDragVolume, 0.05f, 0.0f, 1.0f);
-	RegisterFloatProperty("DashWeaponDragVolume", "Dash Weapon Drag Volume", mDashWeaponDragVolume, 0.05f, 0.0f, 1.0f);
-	RegisterFloatProperty("FootstepVolumeVariation", "Footstep Volume Variation", mFootstepVolumeVariation, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("WeaponDragVolume", "Weapon Drag Volume", mWeaponDragVolume, 0.05f, 0.0f, 1.0f);
+}
+
+void EnemyMover::RegisterSoundListProperty(const char* key, const char* label, std::vector<SELabel>& sounds)
+{
+	// keyとlabelは登録後も使い続けるため、呼び出し元の文字列の寿命に頼らないよう複製して持つ。
+	RegisterCustomProperty(
+		PropertyFlags::Default,
+		[label = std::string(label), &sounds]
+		{
+			SoundLabelGUI::DrawList(label.c_str(), sounds);
+		},
+		[key = std::string(key), &sounds](const nlohmann::json& compJson)
+		{
+			SoundLabelUtility::LoadSoundLabels(compJson, key, sounds);
+		},
+		[key = std::string(key), &sounds](nlohmann::json& compJson)
+		{
+			SoundLabelUtility::SaveSoundLabels(compJson, key, sounds);
+		});
 }
 
 void EnemyMover::StartRuntime()
@@ -221,20 +204,23 @@ void EnemyMover::EmitFootstep()
 
 	// 追跡中だけが走りで、聞こえる範囲の広い走りの足音にする。歩きと走りで敵の接近の気付きやすさが変わる。
 	const bool isDashing = mCurrentMoveState == EnemyMoveState::Dash;
-	std::vector<SELabel> candidates = ParseSoundLabels(isDashing ? mDashFootstepSounds : mWalkFootstepSounds);
-	if (candidates.empty())
+	const std::vector<SELabel>* candidates = &mWalkFootstepSounds;
+	SELabel footstepLabel = SELabel::EnemyWalk;
+	if (isDashing)
 	{
-		candidates.push_back(isDashing ? SELabel::EnemyDash : SELabel::EnemyWalk);
+		candidates = &mDashFootstepSounds;
+		footstepLabel = SELabel::EnemyDash;
+	}
+	// 候補が1つも無い場合は選べないため、上で入れた既定の足音をそのまま鳴らす。
+	if (!candidates->empty())
+	{
+		footstepLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastFootstepLabel, mRandom);
 	}
 
-	// 音量は下げる方向にだけ揺らし、データベースで決めた基準音量より大きくならないようにする。
-	const float variation = std::clamp(mFootstepVolumeVariation, 0.0f, 1.0f);
-	std::uniform_real_distribution<float> volumeDistribution(1.0f - variation, 1.0f);
-
+	// 音量倍率は指定せず、データベースで決めた基準音量のまま鳴らす。
 	SoundEmitRequest footstep{};
-	footstep.seLabel = ChooseSoundLabel(candidates, mLastFootstepLabel);
+	footstep.seLabel = footstepLabel;
 	footstep.position = mTransform->GetWorldPosition();
-	footstep.volumeMultiplier = volumeDistribution(mRandom);
 	// 発生源を自分にし、自分の聴覚が自分の足音を物音として拾わないようにする。
 	footstep.source = mOwner;
 	SoundEventSystem::GetInstance().Emit(footstep);
@@ -273,7 +259,7 @@ void EnemyMover::UpdateWeaponDrag(float deltaTime)
 		? mDashWeaponDragInterval
 		: mWalkWeaponDragInterval;
 	// JSONやInspectorの値が範囲外でも、連続発音や長すぎる無音にならないよう再生間隔を制限する。
-	mWeaponDragTimer = std::clamp(interval, 0.1f, 2.0f);
+	mWeaponDragTimer = std::clamp(interval, 0.1f, 1.0f);
 }
 
 void EnemyMover::EmitWeaponDrag()
@@ -284,48 +270,25 @@ void EnemyMover::EmitWeaponDrag()
 	}
 
 	const bool isDashing = mCurrentMoveState == EnemyMoveState::Dash;
-	const std::vector<SELabel> candidates = ParseSoundLabels(
-		isDashing ? mDashWeaponDragSounds : mWalkWeaponDragSounds);
-	if (candidates.empty())
+	const std::vector<SELabel>* candidates = &mWalkWeaponDragSounds;
+	if (isDashing)
+	{
+		candidates = &mDashWeaponDragSounds;
+	}
+	if (candidates->empty())
 	{
 		return;
 	}
 
 	SoundEmitRequest weaponDrag{};
-	weaponDrag.seLabel = ChooseSoundLabel(candidates, mLastWeaponDragLabel);
+	weaponDrag.seLabel = SoundLabelUtility::ChooseSoundLabel(*candidates, mLastWeaponDragLabel, mRandom);
 	weaponDrag.position = mTransform->GetWorldPosition();
-	const float variation = std::clamp(mFootstepVolumeVariation, 0.0f, 1.0f);
-	std::uniform_real_distribution<float> volumeDistribution(1.0f - variation, 1.0f);
-	const float stateVolume = std::clamp(
-		isDashing ? mDashWeaponDragVolume : mWalkWeaponDragVolume,
-		0.0f,
-		1.0f);
-	weaponDrag.volumeMultiplier = stateVolume * volumeDistribution(mRandom);
+	// JSONやInspectorの値が範囲外でも、データベースで決めた基準音量より大きくならないよう制限する。
+	weaponDrag.volumeMultiplier = std::clamp(mWeaponDragVolume, 0.0f, 1.0f);
 	// 足音と同じく発生元を設定し、鉈を持つ敵自身が自分の音を物音として拾わないようにする。
 	weaponDrag.source = mOwner;
 	SoundEventSystem::GetInstance().Emit(weaponDrag);
 	mLastWeaponDragLabel = weaponDrag.seLabel;
-}
-
-SELabel EnemyMover::ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel)
-{
-	// 同じ素材が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
-	std::vector<SELabel> choices;
-	for (const SELabel label : candidates)
-	{
-		if (candidates.size() == 1 || label != lastLabel)
-		{
-			choices.push_back(label);
-		}
-	}
-	// 候補がすべて直前と同じ音だった場合は、除くと選べなくなるため元の候補から選ぶ。
-	if (choices.empty())
-	{
-		choices = candidates;
-	}
-
-	std::uniform_int_distribution<size_t> distribution(0, choices.size() - 1);
-	return choices[distribution(mRandom)];
 }
 
 /**

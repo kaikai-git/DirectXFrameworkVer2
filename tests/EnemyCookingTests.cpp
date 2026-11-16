@@ -241,8 +241,14 @@ namespace
 		bool hasWalked = false;
 		recorder.records.clear();
 		// 足音の候補を2つにし、直前と違う音を選ぶので交互に鳴ることを確かめる。
-		// 手入力を想定して前後に空白を入れ、存在しない名前も混ぜて、それらが無視されることも合わせて確かめる。
-		enemy.mover->LoadComponent({ { "WalkFootstepSounds", " EnemyWalk , Walk ,NotASound" } });
+		// SEが削除・改名された場合を想定して存在しない名前も混ぜ、それが無視されることも合わせて確かめる。
+		enemy.mover->LoadComponent({ { "WalkFootstepSounds", nlohmann::json::array({ "EnemyWalk", "Walk", "NotASound" }) } });
+		// 保存すると鳴らせる名前だけの配列になる。それを読み戻した候補で以降の足音を鳴らし、保存と読み込みで候補が変わらないことを確かめる。
+		const nlohmann::json savedMover = enemy.mover->SaveComponent();
+		Require(savedMover.contains("WalkFootstepSounds") &&
+			savedMover["WalkFootstepSounds"] == nlohmann::json::array({ "EnemyWalk", "Walk" }),
+			"Footstep candidates must be saved as an array of SE names");
+		enemy.mover->LoadComponent(savedMover);
 		// 歩きのクリップだけを1.5倍速にし、足運びに合わせて足音の間隔も縮むことを確かめる。
 		constexpr float WalkAnimationSpeed = 1.5f;
 		enemy.animator->LoadComponent({ { "WalkAnimationSpeed", WalkAnimationSpeed } });
@@ -277,8 +283,8 @@ namespace
 			const ResolvedSoundEvent& footstep = footsteps[index].soundEvent;
 			Require(footstep.seLabel != SELabel::EnemyDash, "Investigating enemy must make walking footsteps");
 			Require(footstep.source == enemy.object, "Footstep must come from the enemy");
-			// 音量は基準から既定の15%以内だけ下げて揺らすため、同じ音の繰り返しでも大きさが少しずつ変わる。
-			Require(footstep.volumeMultiplier >= 0.85f - 0.0001f && footstep.volumeMultiplier <= 1.0f, "Footstep volume must vary only slightly");
+			// 足音の音量は揺らさず、データベースで決めた基準音量のまま鳴らす。
+			Require(footstep.volumeMultiplier == 1.0f, "Footstep volume must stay at the database volume");
 			if (index == 0)
 			{
 				continue;

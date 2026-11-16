@@ -236,6 +236,7 @@
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
+    <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
@@ -297,6 +298,7 @@
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
+    <ClCompile Include="Source\System\Debug\SoundLabelGUI.cpp" />
     <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp" />
     <ClCompile Include="Source\System\Input\DebugInput.cpp" />
     <ClCompile Include="Source\System\GameLoop\Game.cpp" />
@@ -412,6 +414,7 @@
     <ClInclude Include="Source\System\Debug\EnemyViewDebugSettings.h" />
     <ClInclude Include="Source\System\Debug\EnemyBehaviorDebugSettings.h" />
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h" />
+    <ClInclude Include="Source\System\Debug\SoundLabelGUI.h" />
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h" />
@@ -441,6 +444,7 @@
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
     <ClInclude Include="Source\System\Sound\SoundTypes.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
+    <ClInclude Include="Source\System\Sound\SoundLabelUtility.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />

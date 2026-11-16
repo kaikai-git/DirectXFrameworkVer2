@@ -32,20 +32,19 @@ private:
 	float mEnemyWalkSpeed = 3.0f;
 	float mEnemyDashSpeed = 6.0f;
 	//足音関係
-	std::string mWalkFootstepSounds = "EnemyFootstep01,EnemyFootstep02,EnemyFootstep03,EnemyFootstep04";	//歩きの足音の候補。SEの名前をカンマで区切って並べ、鳴らすたびにこの中から選ぶ
-	std::string mDashFootstepSounds = "EnemyFootstep05,EnemyFootstep06,EnemyFootstep07,EnemyFootstep08";	//走りの足音の候補。書き方は歩きと同じ
-	std::string mWalkWeaponDragSounds = "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07";	//歩行時の鉈の引きずり音の候補
-	std::string mDashWeaponDragSounds = "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07";	//走行時の鉈の引きずり音の候補
+	//音の候補は読み込み時にSELabelへ直して持ち、鳴らすたびに名前を解析し直さずに済むようにする
+	std::vector<SELabel> mWalkFootstepSounds = { SELabel::EnemyFootstep01, SELabel::EnemyFootstep02, SELabel::EnemyFootstep03, SELabel::EnemyFootstep04 };	//歩きの足音の候補。鳴らすたびにこの中から選ぶ
+	std::vector<SELabel> mDashFootstepSounds = { SELabel::EnemyFootstep05, SELabel::EnemyFootstep06, SELabel::EnemyFootstep07, SELabel::EnemyFootstep08 };	//走りの足音の候補
+	std::vector<SELabel> mWalkWeaponDragSounds = { SELabel::EnemyWeaponDrag01, SELabel::EnemyWeaponDrag02, SELabel::EnemyWeaponDrag03, SELabel::EnemyWeaponDrag04, SELabel::EnemyWeaponDrag05, SELabel::EnemyWeaponDrag06, SELabel::EnemyWeaponDrag07 };	//歩行時の鉈の引きずり音の候補
+	std::vector<SELabel> mDashWeaponDragSounds = { SELabel::EnemyWeaponDrag01, SELabel::EnemyWeaponDrag02, SELabel::EnemyWeaponDrag03, SELabel::EnemyWeaponDrag04, SELabel::EnemyWeaponDrag05, SELabel::EnemyWeaponDrag06, SELabel::EnemyWeaponDrag07 };	//走行時の鉈の引きずり音の候補
 	float mWalkWeaponDragInterval = 0.6f;	//歩行時に鉈音を鳴らす間隔
 	float mDashWeaponDragInterval = 0.45f;	//走行時は動きが速いため、鉈音の間隔を短くする
-	float mWalkWeaponDragVolume = 0.85f;	//歩行時の鉈音の音量倍率
-	float mDashWeaponDragVolume = 1.0f;	//走行時は接近に気付きやすいよう鉈音を強める
-	float mFootstepVolumeVariation = 0.15f;	//足音の音量を基準からこの割合まで下げる範囲で毎回ランダムに変え、同じ音の繰り返しに聞こえにくくする
+	float mWeaponDragVolume = 1.0f;	//鉈音の音量倍率。歩行と走行で共通にし、速さの違いは鳴らす間隔だけで表す
 	SELabel mLastFootstepLabel = SELabel::Max;	//直前に鳴らした足音。候補が複数ある場合に同じ音が続かないようにする
 	SELabel mLastWeaponDragLabel = SELabel::Max;	//直前に鳴らした鉈の音。同じ音が続かないようにする
 	EnemyMoveState mLastWeaponDragMoveState = EnemyMoveState::Walk;	//鉈音の間隔を移動状態の切替時にリセットするための直前の状態
 	float mWeaponDragTimer = 0.0f;	//移動状態に合わせて鉈音を鳴らすための残り時間
-	std::mt19937 mRandom;	//足音の選択と音量の揺らぎに使う乱数
+	std::mt19937 mRandom;	//足音と鉈音を候補から選ぶための乱数
 	Transform* mTargetTransform = nullptr;
 	//旋回関係
 	float mTurnSpeedDegrees = 180.0f;	//体の向きを変える速さ（度/秒）。背後の物音や視界の端での発見に対して、振り向き終えるまでの猶予をプレイヤーへ与える
@@ -53,6 +52,16 @@ private:
 	bool mHasDesiredDirection = false;	//向き終えていない目標の向きがあるか
 
 	void UpdateMoveState();
+
+	/**
+	 * @brief 音の候補の一覧を、Inspectorで編集できJSONへ保存されるPropertyとして登録する
+	 *
+	 * JSONにはSEの名前の配列で保存する。番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため。
+	 * @param key JSONのキー
+	 * @param label Inspectorに表示する名前
+	 * @param sounds 登録する候補の一覧。このコンポーネントのメンバであること
+	 */
+	void RegisterSoundListProperty(const char* key, const char* label, std::vector<SELabel>& sounds);
 
 	/**
 	 * @brief 目標の向きへ、旋回速度を上限として体を回す
@@ -74,11 +83,11 @@ private:
 	/**
 	 * @brief 移動状態に応じた足音を鳴らす
 	 *
-	 * 候補の名前を1つも鳴らせない場合も、足音が消えて敵の接近に気付けなくならないよう既定の足音を鳴らす。
+	 * 候補が1つも無い場合も、足音が消えて敵の接近に気付けなくならないよう既定の足音を鳴らす。
 	 */
 	void EmitFootstep();
 	/**
-	 * @brief 実際に移動している間、状態別の間隔と音量で鉈の音を鳴らす
+	 * @brief 実際に移動している間、状態別の間隔で鉈の音を鳴らす
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateWeaponDrag(float deltaTime);
@@ -86,14 +95,6 @@ private:
 	 * @brief 現在の移動状態に合う鉈の音候補を選び、敵の位置から発生する音として送る
 	 */
 	void EmitWeaponDrag();
-
-	/**
-	 * @brief 候補の中から、直前と違う音をランダムに選ぶ
-	 * @param candidates 鳴らせる音。空であってはならない
-	 * @param lastLabel 直前に鳴らした音
-	 * @return 選んだ音
-	 */
-	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel);
 public:
 
 	EnemyMover(GameObject* owner, int updateOrder = 20);

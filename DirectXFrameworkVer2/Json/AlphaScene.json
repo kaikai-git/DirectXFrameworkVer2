@@ -687,19 +687,43 @@
                     "Type": "NavMeshAgent"
                 },
                 {
-                    "DashFootstepSounds": "EnemyFootstep05,EnemyFootstep06,EnemyFootstep07,EnemyFootstep08",
-                    "DashWeaponDragInterval": 0.45,
-                    "DashWeaponDragSounds": "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07",
-                    "DashWeaponDragVolume": 1.0,
+                    "DashFootstepSounds": [
+                        "EnemyFootstep05",
+                        "EnemyFootstep06",
+                        "EnemyFootstep07",
+                        "EnemyFootstep08"
+                    ],
                     "DashSpeed": 17.661596298217773,
+                    "DashWeaponDragInterval": 0.45,
+                    "DashWeaponDragSounds": [
+                        "EnemyWeaponDrag01",
+                        "EnemyWeaponDrag02",
+                        "EnemyWeaponDrag03",
+                        "EnemyWeaponDrag04",
+                        "EnemyWeaponDrag05",
+                        "EnemyWeaponDrag06",
+                        "EnemyWeaponDrag07"
+                    ],
                     "Enable": true,
-                    "FootstepVolumeVariation": 0.15000000596046448,
                     "Type": "EnemyMover",
-                    "WalkFootstepSounds": "EnemyFootstep01,EnemyFootstep02,EnemyFootstep03,EnemyFootstep04",
+                    "WalkFootstepSounds": [
+                        "EnemyFootstep01",
+                        "EnemyFootstep02",
+                        "EnemyFootstep03",
+                        "EnemyFootstep04"
+                    ],
                     "WalkSpeed": 14.000045776367188,
                     "WalkWeaponDragInterval": 0.6,
-                    "WalkWeaponDragSounds": "EnemyWeaponDrag01,EnemyWeaponDrag02,EnemyWeaponDrag03,EnemyWeaponDrag04,EnemyWeaponDrag05,EnemyWeaponDrag06,EnemyWeaponDrag07",
-                    "WalkWeaponDragVolume": 0.85
+                    "WalkWeaponDragSounds": [
+                        "EnemyWeaponDrag01",
+                        "EnemyWeaponDrag02",
+                        "EnemyWeaponDrag03",
+                        "EnemyWeaponDrag04",
+                        "EnemyWeaponDrag05",
+                        "EnemyWeaponDrag06",
+                        "EnemyWeaponDrag07"
+                    ],
+                    "WeaponDragVolume": 1.0
                 },
                 {
                     "DrawVision": true,

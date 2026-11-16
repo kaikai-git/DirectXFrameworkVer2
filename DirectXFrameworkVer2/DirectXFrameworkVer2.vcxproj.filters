@@ -277,6 +277,9 @@
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\SoundLabelGUI.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -497,6 +500,9 @@
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp">
@@ -1071,6 +1077,9 @@
     <ClInclude Include="Source\System\Debug\AssetSelectorGUI.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Debug\SoundLabelGUI.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
@@ -1103,6 +1112,9 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SoundLabelUtility.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundDataBase.h">

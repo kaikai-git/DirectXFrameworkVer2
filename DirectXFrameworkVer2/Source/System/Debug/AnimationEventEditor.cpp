@@ -2,6 +2,7 @@
 #include "AnimationClip.h"
 #include "AnimationEvent.h"
 #include "SoundManager.h"
+#include "SoundLabelGUI.h"
 #include "imgui.h"
 #include <algorithm>
 #include <cmath>
@@ -355,18 +356,11 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 		const SELabel currentLabel = FindSELabel(animationEvent.stringParameter);
 		const char* preview = currentLabel != SELabel::Max ? GetLabelName(currentLabel)
 			: animationEvent.stringParameter.empty() ? "(none)" : animationEvent.stringParameter.c_str();
-		if (ImGui::BeginCombo("SE", preview))
+		const SELabel pickedLabel = SoundLabelGUI::DrawCombo("SE", preview, currentLabel);
+		if (pickedLabel != SELabel::Max)
 		{
-			for (int labelIndex = 0; labelIndex < static_cast<int>(SELabel::Max); ++labelIndex)
-			{
-				const SELabel label = static_cast<SELabel>(labelIndex);
-				if (ImGui::Selectable(GetLabelName(label), label == currentLabel))
-				{
-					animationEvent.stringParameter = GetLabelName(label);
-					hasChanged = true;
-				}
-			}
-			ImGui::EndCombo();
+			animationEvent.stringParameter = GetLabelName(pickedLabel);
+			hasChanged = true;
 		}
 		ImGui::SameLine();
 		if (ImGui::SmallButton("Test"))
