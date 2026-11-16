@@ -1,7 +1,10 @@
 ﻿#include "VerticalButtonMenu.h"
 
 #include "Button.h"
+#include "GameObject.h"
+#include "Image.h"
 #include "InputAction.h"
+#include "RectTransform.h"
 
 #include <algorithm>
 #include <cmath>
@@ -66,4 +69,64 @@ void VerticalButtonMenu::Update()
 	}
 
 	mPreviousVerticalInput = verticalInput;
+}
+
+void VerticalButtonMenu::SetSelectionArrow(GameObject* arrowObject)
+{
+	mSelectionArrowRect = arrowObject ? arrowObject->GetComponent<RectTransform>() : nullptr;
+	mSelectionArrowImage = arrowObject ? arrowObject->GetComponent<Image>() : nullptr;
+}
+
+void VerticalButtonMenu::UpdateSelectionArrow()
+{
+	if (!mSelectionArrowRect || !mSelectionArrowImage)
+	{
+		return;
+	}
+
+	RectTransform* selectedRect = nullptr;
+	for (Button* button : mButtons)
+	{
+		if (button && button->IsSelected())
+		{
+			selectedRect = button->GetOwner()->GetComponent<RectTransform>();
+			break;
+		}
+	}
+
+	// 無効化したボタンは選択が解除されるため、メニューを閉じた後や遷移中は矢印を出さない。
+	if (!selectedRect)
+	{
+		mSelectionArrowImage->SetEnabled(false);
+		return;
+	}
+
+	mSelectionArrowImage->SetEnabled(true);
+
+	// ボタンの左端と矢印の右端の間に空ける距離
+	constexpr float ArrowGap = 16.0f;
+
+	const auto& position = selectedRect->GetAnchoredPosition();
+	const auto& size = selectedRect->GetSize();
+	const auto& pivot = selectedRect->GetPivot();
+	const auto& arrowSize = mSelectionArrowRect->GetSize();
+
+	// 矢印の右下を基準点にし、ボタンの左端から隙間だけ離した位置へ右端をそろえる。
+	mSelectionArrowRect->SetPivot({ 1.0f, 0.0f });
+
+	// ボタンの基準点の座標からピボット分を引いてボタンの左下を求め、
+	// 縦はボタンと矢印の高さの差の半分だけずらして、ボタンの上下中央に矢印をそろえる。
+	mSelectionArrowRect->SetAnchoredPosition(
+		{
+			position.x - size.x * pivot.x - ArrowGap,
+			position.y - size.y * pivot.y + (size.y - arrowSize.y) * 0.5f
+		});
+}
+
+void VerticalButtonMenu::HideSelectionArrow()
+{
+	if (mSelectionArrowImage)
+	{
+		mSelectionArrowImage->SetEnabled(false);
+	}
 }

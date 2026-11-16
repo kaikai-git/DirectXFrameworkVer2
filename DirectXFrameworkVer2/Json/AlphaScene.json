@@ -12311,6 +12311,7 @@
                     "OverlayOpacity": 0.800000011920929,
                     "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "RetryButtonObject": "gameover-retry-0001",
+                    "SelectionArrowObject": "gameover-selection-arrow-0001",
                     "TitleButtonObject": "gameover-title-button-0001",
                     "TransitionFadeDuration": 0.25,
                     "Type": "GameOverManager"
@@ -12372,27 +12373,15 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 440.0,
-                        "y": 90.0
+                        "x": 340.0,
+                        "y": 68.0
                     },
                     "Type": "RectTransform"
                 },
                 {
-                    "Color": [
-                        0.18000000715255737,
-                        0.18000000715255737,
-                        0.18000000715255737,
-                        0.949999988079071
-                    ],
-                    "Enable": true,
-                    "ImagePass": "default",
-                    "Type": "Image"
-                },
-                {
-                    "Centered": true,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 42.0,
+                    "FontSize": 48.0,
                     "Text": "リトライ",
                     "Type": "UIText"
                 },
@@ -12438,7 +12427,7 @@
                 {
                     "AnchoredPosition": {
                         "x": 0.0,
-                        "y": 145.0
+                        "y": 115.0
                     },
                     "Enable": true,
                     "ParentUUID": "gameover-manager-0001",
@@ -12447,27 +12436,15 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 560.0,
-                        "y": 90.0
+                        "x": 340.0,
+                        "y": 68.0
                     },
                     "Type": "RectTransform"
                 },
                 {
-                    "Color": [
-                        0.18000000715255737,
-                        0.18000000715255737,
-                        0.18000000715255737,
-                        0.949999988079071
-                    ],
-                    "Enable": true,
-                    "ImagePass": "default",
-                    "Type": "Image"
-                },
-                {
-                    "Centered": true,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 42.0,
+                    "FontSize": 48.0,
                     "Text": "タイトルに戻る",
                     "Type": "UIText"
                 },
@@ -12506,6 +12483,44 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "gameover-title-button-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -186.0,
+                        "y": 11.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "gameover-manager-0001",
+                    "Pivot": {
+                        "x": 1.0,
+                        "y": 0.0
+                    },
+                    "Size": {
+                        "x": 48.0,
+                        "y": 48.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "title_selection_arrow",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameOverSelectionArrow",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameover-selection-arrow-0001"
         },
         {
             "Active": true,

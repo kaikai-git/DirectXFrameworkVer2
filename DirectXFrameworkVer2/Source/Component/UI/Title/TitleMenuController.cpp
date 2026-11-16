@@ -6,8 +6,6 @@
 #include "PlatformWindows.h"
 #include "SceneManager.h"
 #include "Component/UI/FadeBehaviour.h"
-#include "RectTransform.h"
-#include "Image.h"
 
 #include <iostream>
 namespace
@@ -42,7 +40,6 @@ void TitleMenuController::StartRuntime()
 	if (GameObject* startButtonObject = mStartButtonObject.Get())
 	{
 		mStartButton = startButtonObject->GetComponent<Button>();
-		mStartButtonRect = startButtonObject->GetComponent<RectTransform>();
 	}
 	else
 	{
@@ -53,7 +50,6 @@ void TitleMenuController::StartRuntime()
 	if (GameObject* exitButtonObject = mExitButtonObject.Get())
 	{
 		mExitButton = exitButtonObject->GetComponent<Button>();
-		mExitButtonRect = exitButtonObject->GetComponent<RectTransform>();
 	}
 	else
 	{
@@ -71,19 +67,13 @@ void TitleMenuController::StartRuntime()
 	}
 
 	//選択中の項目を示す矢印の参照を取得
-
-	if (GameObject* selectionArrow = mSelectionArrowObject.Get())
-	{
-		mSelectionArrowRect = selectionArrow->GetComponent<RectTransform>();
-
-		mSelectionArrowImage = selectionArrow->GetComponent<Image>();
-	}
-	else
+	GameObject* selectionArrow = mSelectionArrowObject.Get();
+	if (!selectionArrow)
 	{
 		std::cout << "SelectionArrowObject is not resolved." << std::endl;
 	}
+	mButtonMenu.SetSelectionArrow(selectionArrow);
 
-	
 
 	// シーンデータの参照切れがあっても、タイトルの起動時にヌル参照で停止しないよう確認する。
 	if (mStartButton)
@@ -113,60 +103,15 @@ void TitleMenuController::UpdateRuntime(float)
 	mButtonMenu.Update();
 }
 
-void TitleMenuController::DrawUI(Renderer* renderer)
+void TitleMenuController::DrawUI(Renderer*)
 {
-	if (!renderer ||
-		!mSelectionArrowRect ||
-		!mSelectionArrowImage)
-	{
-		return;
-	}
-
-	// 遷移開始時はボタンを無効化して選択状態が解除されるため、矢印も隠して参照先のない位置計算を防ぐ。
+	// 遷移開始時はボタンを無効化して選択状態が解除されるため、矢印も隠す。
 	if (mIsTransitioning)
 	{
-		mSelectionArrowImage->SetEnabled(false);
+		mButtonMenu.HideSelectionArrow();
 		return;
 	}
-
-	RectTransform* selectedRect = nullptr;
-
-	// 現在選択されているボタンを取得する
-	if (mStartButton && mStartButton->IsSelected())
-	{
-		selectedRect = mStartButtonRect;
-	}
-	else if (mExitButton && mExitButton->IsSelected())
-	{
-		selectedRect = mExitButtonRect;
-	}
-
-	if (!selectedRect)
-	{
-		mSelectionArrowImage->SetEnabled(false);
-		return;
-	}
-
-	mSelectionArrowImage->SetEnabled(true);
-
-	constexpr float ArrowGap = 16.0f;
-
-	// 選択中のボタンの情報を取得する
-	const auto& position = selectedRect->GetAnchoredPosition();
-	const auto& size = selectedRect->GetSize();
-	const auto& pivot = selectedRect->GetPivot();
-
-	const auto& arrowSize = mSelectionArrowRect->GetSize();
-
-	// 矢印の右端を基準にしてボタンの左側へ配置する
-	mSelectionArrowRect->SetPivot({ 1.0f, 0.0f });
-
-	// 矢印の位置をボタンの左側に設定する
-	mSelectionArrowRect->SetAnchoredPosition(
-		{
-			position.x - size.x * pivot.x - ArrowGap,
-			position.y - size.y * pivot.y + (size.y - arrowSize.y) * 0.5f
-		});
+	mButtonMenu.UpdateSelectionArrow();
 }
 
 /**

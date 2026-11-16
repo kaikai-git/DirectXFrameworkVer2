@@ -10,6 +10,7 @@
 #include "UI/Button.h"
 #include "UI/Image.h"
 #include "UI/ItemPickupMarker.h"
+#include "UI/RectTransform.h"
 #include "PostProcess/PostProcess.h"
 #include "Renderer.h"
 #include "SceneManager.h"
@@ -216,7 +217,16 @@ namespace
 		GameObject* toTitle = GameObject::Instantiate("TitleButton", GameObjectSpace::UI);
 		toTitle->AddComponent<Image>()->SetImage("default");
 		toTitle->AddComponent<UIText>();
-		toTitle->AddComponent<Button>();
+		auto* toTitleButton = toTitle->AddComponent<Button>();
+		// タイトル画面と同じく、選択中の項目は左に出る矢印で示す。ボタンはAlphaSceneと同じ大きさと間隔で縦に並べる。
+		retry->GetRectTransform()->SetSize({ 340.0f, 68.0f });
+		retry->GetRectTransform()->SetAnchoredPosition({ 0.0f, 35.0f });
+		toTitle->GetRectTransform()->SetSize({ 340.0f, 68.0f });
+		toTitle->GetRectTransform()->SetAnchoredPosition({ 0.0f, 115.0f });
+		GameObject* arrow = GameObject::Instantiate("GameOverSelectionArrow", GameObjectSpace::UI);
+		arrow->GetRectTransform()->SetSize({ 48.0f, 48.0f });
+		auto* arrowImage = arrow->AddComponent<Image>();
+		arrowImage->SetImage("default");
 
 		GameObject* managerObject = GameObject::Instantiate("GameOver", GameObjectSpace::UI);
 		auto* manager = managerObject->AddComponent<GameOverManager>();
@@ -225,12 +235,14 @@ namespace
 			{"GameOverTitleObject", title->GetUUID()},
 			{"RetryButtonObject", retry->GetUUID()},
 			{"TitleButtonObject", toTitle->GetUUID()},
+			{"SelectionArrowObject", arrow->GetUUID()},
 			{"HudObject", hud->GetUUID()}});
 
 		// 開始済みのシーンへ後から生成したGameObjectは保留されているため、
 		// シーンの開始処理で配置と親子関係の復元を済ませてから各Componentを開始させる。
 		SceneManager::GetInstance().GetCurrentScene()->StartRuntime();
 		Require(!titleText->IsEnabled() && !retryButton->IsInteractable(), "Menu must start hidden");
+		Require(!arrowImage->IsEnabled(), "Selection arrow must start hidden");
 
 		// ゲーム中のBGMが流れている状態から死亡させる。
 		SoundManager& sound = SoundManager::GetInstance();
@@ -248,6 +260,8 @@ namespace
 				camera->UpdateRuntime(FrameTime);
 				damageVignette->UpdateRuntime(FrameTime);
 				manager->UpdateRuntime(FrameTime);
+				// 矢印は全Componentの更新後の選択状態に合わせるため、ゲームループと同じく更新の後に描画処理を呼ぶ。
+				manager->DrawUI(nullptr);
 				sound.Update(FrameTime);
 			}
 		};
@@ -295,12 +309,24 @@ namespace
 		Require(damageVignette->IsDeathSpreadFinished(), "Spread must finish");
 		Require(Near(radius(), -0.85f) && ScreenEffectState::GetDamageVignette().intensity >= 1.0f, "Red must cover the center after the spread");
 		Require(!titleText->IsEnabled(), "Menu must wait after the spread");
+		Require(!arrowImage->IsEnabled(), "Selection arrow must stay hidden until the menu appears");
 		// メニューが出るより前に無音になり、BGMの再生も止まっている。
 		Require(!sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 0.0f), "BGM must be stopped before the menu appears");
 
 		step(0.6f);
 		Require(titleText->IsEnabled() && retryButton->IsInteractable(), "Menu must appear after the spread");
 		Require(!hud->IsActive() && !marker->IsEnabled(), "HUD must stay hidden behind the menu");
+
+		// メニューが出るとリトライが選ばれ、矢印はその左へ、ボタンの上下中央にそろえて出る。
+		// 340幅のボタンの左端は-170で、そこから隙間16だけ離す。下端は35-34=1で、高さの差20の半分を足す。
+		const auto arrowPosition = [&] { return arrow->GetRectTransform()->GetAnchoredPosition(); };
+		Require(arrowImage->IsEnabled(), "Selection arrow must appear with the menu");
+		Require(Near(arrowPosition().x, -186.0f) && Near(arrowPosition().y, 11.0f), "Selection arrow must point at the retry button");
+
+		// マウスでもう一方を選ぶと、矢印も次の描画でそちらへ移る。
+		toTitleButton->SetSelected(true);
+		manager->DrawUI(nullptr);
+		Require(Near(arrowPosition().x, -186.0f) && Near(arrowPosition().y, 91.0f), "Selection arrow must follow the selected button");
 	}
 
 	/** @brief 失った体力に応じた強さ、鼓動、被弾時の上乗せ、回復時の減衰、開始時の解除を検証する */

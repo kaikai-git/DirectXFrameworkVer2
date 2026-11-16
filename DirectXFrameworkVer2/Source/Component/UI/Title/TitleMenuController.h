@@ -6,7 +6,6 @@
 
 class Button;
 class FadeBehaviour;
-class Image;
 /**
  * @brief タイトルメニューの選択とボタン動作を管理するコンポーネント
  */
@@ -22,10 +21,6 @@ private:
 
 	Button* mStartButton = nullptr;			//「初めから」ボタン
 	Button* mExitButton = nullptr;			//「ゲームを終了」ボタン
-	RectTransform* mStartButtonRect = nullptr;
-	RectTransform* mExitButtonRect = nullptr;
-	RectTransform* mSelectionArrowRect = nullptr;
-	Image* mSelectionArrowImage = nullptr;
 
 	FadeBehaviour* mTitleFade = nullptr;			//シーン遷移前のフェード
 	VerticalButtonMenu mButtonMenu;			//「初めから」「ゲームを終了」の選択状態
@@ -42,8 +37,9 @@ public:
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	/**
-	 * @brief 入力更新後の選択状態を参照先のImageへ反映する
-	 * @param renderer 矢印を表示するUIの描画先
+	 * @brief 全Componentの更新後の選択状態に合わせて、矢印を選択中の項目へ移す
+	 *
+	 * マウスによる選択はButtonの更新で変わるため、更新順に左右されないよう描画時に反映する。
 	 */
 	void DrawUI(Renderer* renderer) override;
 };

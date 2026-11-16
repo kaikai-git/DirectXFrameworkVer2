@@ -41,6 +41,7 @@ private:
 	GameObjectReference mGameOverTitleObject;
 	GameObjectReference mRetryButtonObject;
 	GameObjectReference mTitleButtonObject;
+	GameObjectReference mSelectionArrowObject;	//選択中の項目を示す矢印。タイトル画面と同じ見せ方にする
 	GameObjectReference mHUDObject;		//死亡後に隠すHUDのルート。ゲームオーバーのUIはこの外に置く
 
 	FadeBehaviour* mFadeBehaviour = nullptr;
@@ -109,4 +110,10 @@ public:
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateRuntime(float deltaTime) override;
+	/**
+	 * @brief メニュー表示中だけ、全Componentの更新後の選択状態に合わせて矢印を選択中の項目へ移す
+	 *
+	 * マウスによる選択はButtonの更新で変わるため、更新順に左右されないよう描画時に反映する。
+	 */
+	void DrawUI(Renderer* renderer) override;
 };

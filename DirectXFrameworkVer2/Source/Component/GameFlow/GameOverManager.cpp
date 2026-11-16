@@ -106,6 +106,7 @@ GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("GameOverTitleObject", "Game Over Title Object", mGameOverTitleObject);
 	RegisterGameObjectProperty("RetryButtonObject", "Retry Button Object", mRetryButtonObject);
 	RegisterGameObjectProperty("TitleButtonObject", "Title Button Object", mTitleButtonObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
 	RegisterGameObjectProperty("HudObject", "HUD Object", mHUDObject);
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
@@ -135,6 +136,9 @@ void GameOverManager::StartRuntime()
 	mTitleButton = ResolveHiddenButton(mTitleButtonGameObject);
 
 	mButtonMenu.SetButtons({ mRetryButton, mTitleButton });
+	mButtonMenu.SetSelectionArrow(mSelectionArrowObject.Get());
+	// DrawUIの順番によっては最初のフレームに矢印が描かれてしまうため、死亡するまでは最初から隠しておく。
+	mButtonMenu.HideSelectionArrow();
 
 	GameObject* playerObject = mPlayerObject.Get();
 	mPlayerHealth = playerObject ? playerObject->GetComponent<PlayerHealth>() : nullptr;
@@ -251,6 +255,17 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 }
 
 
+
+void GameOverManager::DrawUI(Renderer*)
+{
+	// メニューを出す前と、項目を決定してシーンを切り替えている間は、矢印だけが残らないよう隠す。
+	if (mPhase != Phase::MenuVisible)
+	{
+		mButtonMenu.HideSelectionArrow();
+		return;
+	}
+	mButtonMenu.UpdateSelectionArrow();
+}
 
 /**
  * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
