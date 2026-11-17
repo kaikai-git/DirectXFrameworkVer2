@@ -96,7 +96,9 @@ void NavigationSystem::Clear()
         mNavMesh = nullptr;
     }
 
-
+    // BuildとLoadNavMeshは新しいNavMeshへ差し替える直前に必ずここを通るため、
+    // 破棄と差し替えの両方をこの1か所で派生データの作り直しのきっかけにできる。
+    ++mNavMeshGeneration;
 }
 /**
  * @brief StaticMeshをRecastが受け取れる形式へ変換・統合する
@@ -919,6 +921,228 @@ bool NavigationSystem::FindNearestPointInBounds(
             nearestPosition[2]);
 
     return true;
+}
+
+bool NavigationSystem::GetNavMeshBounds(DirectX::SimpleMath::Vector3& outMin, DirectX::SimpleMath::Vector3& outMax) const
+{
+    outMin = DirectX::SimpleMath::Vector3::Zero;
+    outMax = DirectX::SimpleMath::Vector3::Zero;
+
+    if (!mNavMesh)
+    {
+        return false;
+    }
+
+    const dtNavMesh* navMesh = mNavMesh;
+    bool hasTile = false;
+
+    for (int tileIndex = 0; tileIndex < navMesh->getMaxTiles(); ++tileIndex)
+    {
+        const dtMeshTile* tile = navMesh->getTile(tileIndex);
+
+        // 未使用のタイルや、ポリゴンを持たないタイルの範囲を含めると、歩けない場所までグリッドが広がるため除外する。
+        if (!tile || !tile->header || tile->header->polyCount <= 0)
+        {
+            continue;
+        }
+
+        const DirectX::SimpleMath::Vector3 tileMin(tile->header->bmin[0], tile->header->bmin[1], tile->header->bmin[2]);
+        const DirectX::SimpleMath::Vector3 tileMax(tile->header->bmax[0], tile->header->bmax[1], tile->header->bmax[2]);
+
+        if (!hasTile)
+        {
+            outMin = tileMin;
+            outMax = tileMax;
+            hasTile = true;
+            continue;
+        }
+
+        outMin = DirectX::SimpleMath::Vector3::Min(outMin, tileMin);
+        outMax = DirectX::SimpleMath::Vector3::Max(outMax, tileMax);
+    }
+
+    return hasTile;
+}
+
+bool NavigationSystem::FindNearestPointWithinExtents(
+    const DirectX::SimpleMath::Vector3& position,
+    const DirectX::SimpleMath::Vector3& halfExtents,
+    DirectX::SimpleMath::Vector3& outNearestPosition) const
+{
+    // 呼び出し側にDetourのポリゴンIDを見せないよう、IDは内部で受け取って捨てる。
+    dtPolyRef polyRef = 0;
+    return FindNearestPointInBounds(position, outNearestPosition, polyRef, halfExtents);
+}
+
+bool NavigationSystem::IsStraightWalkable(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to) const
+{
+    if (!mNavMesh || !mNavMeshQuery)
+    {
+        return false;
+    }
+
+    // Detourの直進判定は開始ポリゴンを起点にたどるため、開始座標が属するポリゴンを先に求める。
+    DirectX::SimpleMath::Vector3 startPosition;
+    dtPolyRef startRef = 0;
+    if (!FindNearestPointInBounds(from, startPosition, startRef, mSearchExtents))
+    {
+        return false;
+    }
+
+    const dtQueryFilter filter = CreateWalkableFilter();
+    const std::array<float, 3> start = ToDetourPosition(startPosition);
+    const std::array<float, 3> end = ToDetourPosition(to);
+
+    float hitParameter = 0.0f;
+    float hitNormal[3]{};
+    std::array<dtPolyRef, MaxStraightWalkPolygons> visitedPolygons{};
+    int visitedCount = 0;
+
+    const dtStatus status = mNavMeshQuery->raycast(
+        startRef,
+        start.data(),
+        end.data(),
+        &filter,
+        &hitParameter,
+        hitNormal,
+        visitedPolygons.data(),
+        &visitedCount,
+        MaxStraightWalkPolygons);
+
+    // 通過したポリゴンを記録しきれなかった場合は、最後に到達したポリゴンが分からず面の確認ができないため直進できない扱いにする。
+    if (dtStatusFailed(status) || dtStatusDetail(status, DT_BUFFER_TOO_SMALL) || visitedCount <= 0)
+    {
+        return false;
+    }
+
+    // Detourは縁にぶつからず目的座標まで届いた場合だけ、衝突位置の割合にFLT_MAXを返す。
+    // Windowsのmaxマクロに置き換えられないよう、関数名を括弧で囲む。
+    if (hitParameter < (std::numeric_limits<float>::max)())
+    {
+        return false;
+    }
+
+    // Detourの直進判定は水平面上で行われるため、目的座標の真下や真上にある別の面へ届いたことになる場合がある。
+    // 最後に通過したポリゴン上で目的座標に最も近い点の高さを比べ、同じ面へ届いたかを確かめる。
+    const dtPolyRef lastRef = visitedPolygons[visitedCount - 1];
+    float closestOnLast[3]{};
+    if (dtStatusFailed(mNavMeshQuery->closestPointOnPoly(lastRef, end.data(), closestOnLast, nullptr)))
+    {
+        return false;
+    }
+
+    const dtMeshTile* lastTile = nullptr;
+    const dtPoly* lastPoly = nullptr;
+    if (dtStatusFailed(mNavMesh->getTileAndPolyByRef(lastRef, &lastTile, &lastPoly)) || !lastTile->header)
+    {
+        return false;
+    }
+
+    // 上下に重なる2つの面は、下の面を歩けるようエージェントの高さ以上離れている。
+    // その半分を超える高低差があれば、目的座標とは別の面へ届いたと判断する。
+    const float maxHeightGap = lastTile->header->walkableHeight * 0.5f;
+    return std::fabs(closestOnLast[1] - to.y) <= maxHeightGap;
+}
+
+bool NavigationSystem::IsWalkableWithin(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to, float maxPathLength) const
+{
+    if (!mNavMesh || !mNavMeshQuery || maxPathLength <= 0.0f)
+    {
+        return false;
+    }
+
+    DirectX::SimpleMath::Vector3 startPosition;
+    DirectX::SimpleMath::Vector3 endPosition;
+    dtPolyRef startRef = 0;
+    dtPolyRef endRef = 0;
+    if (!FindNearestPointInBounds(from, startPosition, startRef, mSearchExtents) ||
+        !FindNearestPointInBounds(to, endPosition, endRef, mSearchExtents))
+    {
+        return false;
+    }
+
+    const dtQueryFilter filter = CreateWalkableFilter();
+    const std::array<float, 3> start = ToDetourPosition(startPosition);
+    const std::array<float, 3> end = ToDetourPosition(endPosition);
+
+    // findPathは目的のポリゴンへ届かないと、つながっている範囲をすべて調べてから諦めるため、壁の向こう側の判定が重くなる。
+    // 長さmaxPathLength以内の経路は開始座標から半径maxPathLengthの円を出ないので、
+    // 先に円の内側だけをたどり、目的のポリゴンが見つからなければ経路探索をせずに打ち切る。
+    std::array<dtPolyRef, MaxNearbyPolygons> nearbyPolygons{};
+    int nearbyCount = 0;
+    const dtStatus aroundStatus = mNavMeshQuery->findPolysAroundCircle(
+        startRef,
+        start.data(),
+        maxPathLength,
+        &filter,
+        nearbyPolygons.data(),
+        nullptr,
+        nullptr,
+        &nearbyCount,
+        MaxNearbyPolygons);
+    if (dtStatusFailed(aroundStatus))
+    {
+        return false;
+    }
+
+    bool isEndNearby = false;
+    for (int index = 0; index < nearbyCount && !isEndNearby; ++index)
+    {
+        isEndNearby = nearbyPolygons[index] == endRef;
+    }
+
+    // 記録しきれずに打ち切られた場合は、円の内側にあっても見落としている可能性があるため、経路探索で確かめる。
+    if (!isEndNearby && !dtStatusDetail(aroundStatus, DT_BUFFER_TOO_SMALL))
+    {
+        return false;
+    }
+
+    std::array<dtPolyRef, MaxShortPathPolygons> polygonPath{};
+    int polygonCount = 0;
+    const dtStatus pathStatus = mNavMeshQuery->findPath(
+        startRef,
+        endRef,
+        start.data(),
+        end.data(),
+        &filter,
+        polygonPath.data(),
+        &polygonCount,
+        MaxShortPathPolygons);
+
+    // 目的のポリゴンの手前で止まった途中までの経路は、目的座標へ移動できることを表さない。
+    if (dtStatusFailed(pathStatus) || polygonCount <= 0 || polygonPath[polygonCount - 1] != endRef)
+    {
+        return false;
+    }
+
+    // ポリゴンの並びだけでは実際に歩く長さが分からないため、角を結ぶ通過点の列に直して長さを測る。
+    std::array<float, MaxShortPathPolygons * 3> straightPath{};
+    int straightCount = 0;
+    const dtStatus straightStatus = mNavMeshQuery->findStraightPath(
+        start.data(),
+        end.data(),
+        polygonPath.data(),
+        polygonCount,
+        straightPath.data(),
+        nullptr,
+        nullptr,
+        &straightCount,
+        MaxShortPathPolygons);
+    // 通過点を記録しきれなかった場合は途中までの長さしか測れず短く見積もってしまうため、許容距離を超える経路とみなす。
+    if (dtStatusFailed(straightStatus) || dtStatusDetail(straightStatus, DT_BUFFER_TOO_SMALL) || straightCount <= 0)
+    {
+        return false;
+    }
+
+    float pathLength = 0.0f;
+    for (int index = 1; index < straightCount; ++index)
+    {
+        const DirectX::SimpleMath::Vector3 previous(straightPath[(index - 1) * 3 + 0], straightPath[(index - 1) * 3 + 1], straightPath[(index - 1) * 3 + 2]);
+        const DirectX::SimpleMath::Vector3 current(straightPath[index * 3 + 0], straightPath[index * 3 + 1], straightPath[index * 3 + 2]);
+        pathLength += DirectX::SimpleMath::Vector3::Distance(previous, current);
+    }
+
+    return pathLength <= maxPathLength;
 }
 
 /**

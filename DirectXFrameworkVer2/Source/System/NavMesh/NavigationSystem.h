@@ -28,6 +28,13 @@ private:
 	static constexpr int MaxQueryNodes = 2048;	// 経路を探す途中で調査・記録できる量
 	static constexpr unsigned short NavFlagWalk = 0x01; //歩いて通行可能であることを表す 検索フィルタ
 	static constexpr unsigned char NavAreaGround = 0;        //通常の地面を表すAreaID
+	// IsStraightWalkableで直進中に通過したポリゴンを記録できる数。
+	// グリッドの隣接ノード同士のような短い区間の判定に使うため、これを超える区間は直進できないものとして扱う。
+	static constexpr int MaxStraightWalkPolygons = 64;
+	// IsWalkableWithinで、許容距離の円内から記録できるポリゴンの数。超えた分は経路探索で確かめる。
+	static constexpr int MaxNearbyPolygons = 256;
+	// IsWalkableWithinの経路に記録できるポリゴンと通過点の数。短い経路だけを調べるため、超える経路は許容距離を超えるとみなす。
+	static constexpr int MaxShortPathPolygons = 64;
 
 
 	NavigationSystem() = default;
@@ -41,6 +48,9 @@ private:
 	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
 	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
 									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
+	// NavMeshを破棄・差し替えるたびに増やす番号。
+	// NavMeshから派生データを作るComponentが、焼き直しやシーンの読み込み直しを検知して作り直すために使う。
+	unsigned int mNavMeshGeneration = 0;
 	// 通常の位置補正は近距離に限定し、別フロアへの誤吸着を防ぐ。
 	DirectX::SimpleMath::Vector3 mSearchExtents = DirectX::SimpleMath::Vector3(14.0f, 18.0f, 14.0f);
 	// 目的地だけはNavMeshの端から外れたターゲットに対応できるよう、再検索範囲を広げる。
@@ -85,6 +95,59 @@ public:
 	{
 		return mNavMesh != nullptr && mNavMeshQuery != nullptr;
 	}
+
+	/**
+	 * @brief NavMeshを破棄・差し替えるたびに変わる番号を返す
+	 *
+	 * 前回取得した値と異なれば、NavMeshが焼き直されたか別のNavMeshが読み込まれている。
+	 * @return 現在のNavMeshの世代番号
+	 */
+	unsigned int GetNavMeshGeneration() const { return mNavMeshGeneration; }
+
+	/**
+	 * @brief 読み込み済みNavMeshの全タイルを囲む範囲を求める
+	 * @param outMin 範囲の最小座標
+	 * @param outMax 範囲の最大座標
+	 * @return NavMeshが無い、またはポリゴンを持つタイルが1枚も無い場合はfalse
+	 */
+	bool GetNavMeshBounds(DirectX::SimpleMath::Vector3& outMin, DirectX::SimpleMath::Vector3& outMax) const;
+
+	/**
+	 * @brief 指定した直方体の範囲に重なるポリゴンの中から、基準座標に最も近いNavMesh上の点を探す
+	 *
+	 * FindNearestPointより狭い範囲や縦長の範囲など、呼び出し側が検索範囲を決めたい場合に使う。
+	 * @param position 検索の基準となるワールド座標
+	 * @param halfExtents 基準座標からX・Y・Z各方向へ検索する距離
+	 * @param outNearestPosition 見つかったNavMesh上の座標
+	 * @return 範囲内に通行可能なポリゴンが無い場合はfalse
+	 */
+	bool FindNearestPointWithinExtents(
+		const DirectX::SimpleMath::Vector3& position,
+		const DirectX::SimpleMath::Vector3& halfExtents,
+		DirectX::SimpleMath::Vector3& outNearestPosition
+	) const;
+
+	/**
+	 * @brief NavMeshの表面に沿って、開始座標から目的座標まで縁にぶつからずに直進できるか調べる
+	 *
+	 * 壁を挟んだ2点は、間のNavMeshが壁から削られて途切れているため直進できない。
+	 * @param from 直進を始めるNavMesh上の座標
+	 * @param to 直進の目的となるNavMesh上の座標
+	 * @return 目的座標と同じ面まで直進できる場合はtrue
+	 */
+	bool IsStraightWalkable(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to) const;
+
+	/**
+	 * @brief 開始座標から目的座標まで、指定した長さ以内の経路でNavMesh上を移動できるか調べる
+	 *
+	 * FindPathと異なり、届かない場合でも許容距離の範囲より先は探索せず、ログも出さない。
+	 * 壁の向こう側のように近くても遠回りが必要な2点を、短い時間で「直接は移動できない」と判定するために使う。
+	 * @param from 開始座標
+	 * @param to 目的座標
+	 * @param maxPathLength 許容する経路の長さ
+	 * @return 目的座標のポリゴンまで、maxPathLength以内の経路がある場合はtrue
+	 */
+	bool IsWalkableWithin(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to, float maxPathLength) const;
 	static NavigationSystem& GetInstance()
 	{
 		static NavigationSystem instance;

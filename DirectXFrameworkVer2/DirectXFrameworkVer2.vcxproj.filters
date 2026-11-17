@@ -436,6 +436,9 @@
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyAreaAwareness.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -551,6 +554,12 @@
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\StateSearch.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\AreaAwarenessGridBuilder.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\AreaAwarenessMap.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\StatePatrol.cpp">
@@ -1056,6 +1065,9 @@
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyAreaAwareness.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAIController.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
@@ -1214,6 +1226,12 @@
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateSearch.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AreaAwarenessGridBuilder.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\AreaAwarenessMap.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StatePatrol.h">

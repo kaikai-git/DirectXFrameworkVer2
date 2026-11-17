@@ -16,6 +16,7 @@
 #include "Enemy/EnemyAIController.h"
 #include "Enemy/EnemyAnimator.h"
 #include "Enemy/EnemyVision.h"
+#include "Enemy/EnemyAreaAwareness.h"
 #include "NavMeshSurface.h"
 #include "NavMeshAgent.h"
 #include "Player/PlayerColliderMarker.h"
@@ -112,6 +113,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(EnemyAIController)
     REGISTER_COMPONENT(EnemyAnimator)
     REGISTER_COMPONENT(EnemyVision)
+    REGISTER_COMPONENT(EnemyAreaAwareness)
     REGISTER_COMPONENT(EnemyAttack)
     REGISTER_COMPONENT(WeaponSparkEmitter)
     REGISTER_COMPONENT(NavMeshSurface)

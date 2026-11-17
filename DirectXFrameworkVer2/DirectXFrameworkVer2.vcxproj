@@ -214,6 +214,8 @@
     <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp" />
     <ClCompile Include="Source\AI\StatePatrol.cpp" />
     <ClCompile Include="Source\AI\StateSearch.cpp" />
+    <ClCompile Include="Source\AI\AreaAwarenessGridBuilder.cpp" />
+    <ClCompile Include="Source\AI\AreaAwarenessMap.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp" />
     <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp" />
@@ -245,6 +247,7 @@
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
     <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyAreaAwareness.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
@@ -421,6 +424,8 @@
     <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h" />
     <ClInclude Include="Source\AI\StatePatrol.h" />
     <ClInclude Include="Source\AI\StateSearch.h" />
+    <ClInclude Include="Source\AI\AreaAwarenessGridBuilder.h" />
+    <ClInclude Include="Source\AI\AreaAwarenessMap.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\DebugDrawSettings.h" />
     <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h" />
@@ -464,6 +469,7 @@
     <ClInclude Include="Source\System\Physics\RandomUtility.h" />
     <ClInclude Include="Source\System\Sound\SoundLabelUtility.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyAreaAwareness.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
