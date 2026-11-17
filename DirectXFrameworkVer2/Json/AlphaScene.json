@@ -195,13 +195,13 @@
                     "Enable": true,
                     "MistCount": 6,
                     "MistEffect": "BloodMist",
-                    "SpreadRadius": 0.3,
+                    "SpreadRadius": 0.30000001192092896,
                     "TowardTargetBias": 0.5,
                     "Type": "BloodEmitter",
                     "UpwardBias": 1.0,
                     "WoundOffset": {
                         "x": 0.0,
-                        "y": -0.8,
+                        "y": -0.800000011920929,
                         "z": 3.0
                     },
                     "WoundSpace": 2
@@ -306,15 +306,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 54.84944152832031,
-                        "y": 35.6417236328125,
-                        "z": -53.951263427734375
+                        "x": 101.36631774902344,
+                        "y": 263.2102355957031,
+                        "z": -36.62885665893555
                     },
                     "Rotation": {
-                        "w": 0.8275036811828613,
-                        "x": 0.22327862679958344,
-                        "y": -0.4973675310611725,
-                        "z": 0.13420064747333527
+                        "w": 0.920587420463562,
+                        "x": 0.38745206594467163,
+                        "y": -0.045150112360715866,
+                        "z": 0.01900254376232624
                     },
                     "Scale": {
                         "x": 2.0,
@@ -679,9 +679,9 @@
                         "z": -0.0
                     },
                     "Scale": {
-                        "x": 0.1694,
-                        "y": 0.1694,
-                        "z": 0.1694
+                        "x": 0.16940000653266907,
+                        "y": 0.16940000653266907,
+                        "z": 0.16940000653266907
                     },
                     "Type": "Transform"
                 },
@@ -780,6 +780,13 @@
                     "Type": "EnemyAttack"
                 },
                 {
+                    "DrawEdges": true,
+                    "DrawNodes": true,
+                    "Enable": true,
+                    "NodeSpacing": 16.0,
+                    "Type": "EnemyAreaAwareness"
+                },
+                {
                     "Enable": true,
                     "MinimumDistanceFactor": 0.25,
                     "MinimumVisibility": 0.20000000298023224,
@@ -813,8 +820,19 @@
                     "WalkAnimationSpeed": 1.0
                 },
                 {
+                    "BackwardBias": 0.699999988079071,
+                    "BladeNode": "prop_cleaver",
+                    "ContactHeight": 0.6000000238418579,
+                    "DrawContact": true,
                     "Enable": true,
-                    "Type": "WeaponSparkEmitter"
+                    "GlowEffect": "CleaverSparkGlow",
+                    "GlowRate": 40.0,
+                    "MaxSparks": 256,
+                    "MinDragSpeed": 2.0,
+                    "SparkEffect": "CleaverSpark",
+                    "SparksPerDistance": 4.0,
+                    "Type": "WeaponSparkEmitter",
+                    "UpwardBias": 1.0
                 }
             ],
             "Layer": 1,
@@ -4404,6 +4422,8 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
+                    "GlintCount": 8,
+                    "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
@@ -4430,6 +4450,8 @@
                     },
                     "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
+                    "ShardCount": 24,
+                    "ShardEffect": "GlassShard",
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
                     "ThrowForce": 100.0,
@@ -4530,6 +4552,8 @@
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
                     "Enable": true,
+                    "GlintCount": 8,
+                    "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
                     "HeldPosition": {
                         "x": 1.149999976158142,
@@ -4556,6 +4580,8 @@
                     },
                     "MarkerSize": 1.5,
                     "MaximumFlightTime": 10.0,
+                    "ShardCount": 24,
+                    "ShardEffect": "GlassShard",
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
                     "ThrowForce": 100.0,
@@ -6987,7 +7013,7 @@
                     },
                     "Rotation": {
                         "w": 0.6556179523468018,
-                        "x": 0.4449966847896576,
+                        "x": 0.4449966549873352,
                         "y": 0.26488685607910156,
                         "z": -0.5495252013206482
                     },
@@ -12967,9 +12993,9 @@
                     "Type": "BloodEmitter",
                     "UpwardBias": 1.0,
                     "WoundOffset": {
-                        "x": -2.08,
-                        "y": 3.62,
-                        "z": 4.15
+                        "x": -2.0799999237060547,
+                        "y": 3.619999885559082,
+                        "z": 4.150000095367432
                     },
                     "WoundSpace": 0
                 },
