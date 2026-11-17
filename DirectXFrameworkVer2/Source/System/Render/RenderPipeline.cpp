@@ -4,6 +4,10 @@
 #include "DebugDraw.h"
 #include "DebugDrawSettings.h"
 #include "Debugger.h"
+#include "Enemy/EnemyVision.h"
+#include "GameObject.h"
+#include "System/Debug/EnemyViewDebugSettings.h"
+#include "Environment/WindowGlassRenderer.h"
 #include "Render/Light/LightManager.h"
 #include "Renderer.h"
 #include "Scene.h"
@@ -31,8 +35,10 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 	}
 
 	// 各Windowが同じLight情報とShadowMapを使うよう、共通データはフレームにつき一度構築する。
-	ShadowLightConstants shadowLight{};
-	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight);
+	ShadowFrameData shadowLight{};
+	ShadowRenderer* shadows = Renderer::GetShadowRenderer();
+	const LightConstantBuffer lightBuffer = LightManager::GetInstance().BuildLightBuffer(&shadowLight,
+		shadows ? shadows->GetSpotLimit() : 0, shadows ? shadows->GetPointLimit() : 0);
 	ExecuteShadowPass(scene, shadowLight);
 
 	for (WindowManager* window : windows)
@@ -54,24 +60,43 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 	Debugger::GetInstance().RecordDrawTime(drawTimeMs);
 }
 
-/** @brief フレーム共有のShadowMapを一度だけ生成する */
+/**
+ * @brief 全ウィンドウで共有する影をスポット一面・ポイント六面ずつ生成する
+ * @param scene 描画対象。存在しない場合は前フレームの影を無効化する
+ * @param shadowLight 今フレームの影Pass情報
+ */
 void RenderPipeline::ExecuteShadowPass(
 	Scene* scene,
-	const ShadowLightConstants& shadowLight)
+	const ShadowFrameData& shadowLight)
 {
-	if (!scene)
-	{
-		return;
-	}
-
 	ShadowRenderer* shadowRenderer = Renderer::GetShadowRenderer();
-	if (!shadowRenderer || !shadowRenderer->Begin(shadowLight))
+	if (!shadowRenderer)
 	{
 		return;
 	}
-
-	scene->DrawShadow(*shadowRenderer);
-	shadowRenderer->End();
+	// Sceneが無い場合も定数を更新し、以前の影が次のSceneに残らないようにする。
+	shadowRenderer->BeginFrame(scene ? shadowLight : ShadowFrameData{});
+	if (!scene) return;
+	for (int i = 0; i < shadowLight.spotCount; ++i)
+	{
+		if (shadowRenderer->BeginSpotPass(i, shadowLight.spots[i]))
+		{
+			scene->DrawShadow(*shadowRenderer);
+			shadowRenderer->EndPass();
+		}
+	}
+	// ポイントは全方向の遮蔽物が必要なので、各ライトの六面をそれぞれの視錐台で描画する。
+	for (int i = 0; i < shadowLight.pointCount; ++i)
+	{
+		for (int face = 0; face < PointShadowFaces; ++face)
+		{
+			if (shadowRenderer->BeginPointFacePass(i, face, shadowLight.points[i].faces[face]))
+			{
+				scene->DrawShadow(*shadowRenderer);
+				shadowRenderer->EndPass();
+			}
+		}
+	}
 }
 
 /** @brief 一つのWindowに対して全描画Passを決められた順序で実行する */
@@ -83,11 +108,70 @@ void RenderPipeline::ExecuteWindowPipeline(
 	bool drawDebugger)
 {
 	Renderer& renderer = window->GetRenderer();
+	const bool isGameWindow = window->GetWindowType() == WindowType::Game;
+
+	// 隠す対象は描画のたびに決め直すため、前回の対象を残さないよう先に空にする。
+	RenderViewFilter& viewFilter = renderer.GetViewFilter();
+	viewFilter.Clear();
+
+	// Update後の頭の姿勢で映せるよう、カメラ行列を作るScene Passの直前に敵視点を反映する。
+	// 視点は頭の中にあるため、このウィンドウでは本人のメッシュや視界コーンを描かず視界を確保する。
+	// フィルターはこのウィンドウのRendererが持つので、GameViewなど他のウィンドウには影響しない。
+	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window))
+	{
+		viewFilter.Hide(viewingEnemy);
+	}
+
 	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
-	ExecutePostProcessPass(renderer, window->GetWindowType() == WindowType::Game);
-	ExecuteDrawDebugPass(scene, renderer);
+	ExecutePostProcessPass(renderer, isGameWindow);
+	// ColorGradingなどで色が変わらないようポストプロセスの後に描き、
+	// デバッグ図形はその上に重ねて確認できるようDebug Passより前に描く。
+	ExecuteWorldUIPass(scene, renderer);
+	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
+	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
 	ExecuteUIPass(scene, renderer, drawDebugger);
 	renderer.DrawEnd();
+}
+
+/**
+ * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
+ *
+ * 敵視点が無効なとき、GameViewのとき、視点にする敵や視線が得られないときは上書きを解除し、通常のカメラで描画させる。
+ * @param scene 視点にする敵を探すシーン
+ * @param window 描画中のウィンドウ
+ * @return 視点にした敵。上書きしなかった場合はnullptr
+ */
+const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window)
+{
+	// 壁際でも手前の壁がニアクリップで切れて向こう側が透けないよう、通常のカメラより大幅に近づける。
+	constexpr float EnemyViewNearPlane = 0.1f;
+
+	CameraComponent* camera = window->GetTargetCamera();
+	if (!camera)
+	{
+		return nullptr;
+	}
+	// 条件を満たさず途中で抜けた場合も前フレームの敵視点が残らないよう、先に解除しておく。
+	camera->ClearViewOverride();
+
+	// GameViewはプレイヤー視点のまま操作できるよう、敵視点にするのはSceneViewだけにする。
+	if (!scene || window->GetWindowType() != WindowType::Scene || !EnemyViewDebugSettings::IsEnabled())
+	{
+		return nullptr;
+	}
+
+	GameObject* enemy = scene->FindGameObjectByUUID(EnemyViewDebugSettings::GetTargetUUID());
+	EnemyVision* vision = (enemy && enemy->IsActive()) ? enemy->GetComponent<EnemyVision>() : nullptr;
+	EnemyVision::EyePose eye;
+	if (!vision || !vision->TryGetEyePose(eye))
+	{
+		return nullptr;
+	}
+
+	// 視野角の判定は水平面上で行われるため、水平な視線と水平視野角をそのまま渡すと、
+	// 画面の左右端が視野角の境界に一致し、映っている範囲がそのまま視野角内になる。
+	camera->SetViewOverride(eye.position, eye.forward, vision->GetViewAngle(), EnemyViewNearPlane);
+	return enemy;
 }
 
 /** @brief Sceneの描画先とCamera・Lightを設定し、ワールドを描画する */
@@ -116,6 +200,16 @@ void RenderPipeline::ExecuteScenePass(
 	if (scene)
 	{
 		scene->DrawWorld(&renderer);
+		// ガラスは描画済みの不透明物体を奥の景色として読むので、シーンカラーがそろった直後に描く。
+		// 炎より先に描くことで、ガラスの手前に持ったライターの炎までガラス越しにぼかさない。
+		renderer.BeginGlassPass();
+		WindowGlassRenderer::DrawAll(&renderer);
+		renderer.EndGlassPass();
+
+		// 不透明物体の深度がそろった後で炎を加算し、VHSや視界ぼかしにはシーンと一緒に渡す。
+		renderer.BeginTransparentPass();
+		scene->DrawTransparent(&renderer);
+		renderer.EndTransparentPass();
 	}
 }
 
@@ -125,18 +219,37 @@ void RenderPipeline::ExecutePostProcessPass(Renderer& renderer, bool applyEffect
 	renderer.ApplyPostProcess(applyEffects);
 }
 
-/**
- * @brief 一括表示が有効な場合だけSceneと一時的なデバッグ図形を重ねる
- * @param scene 描画対象のシーン
- * @param renderer 描画先のRenderer
- */
-void RenderPipeline::ExecuteDrawDebugPass(Scene* scene, Renderer& renderer)
+/** @brief ポストプロセス後の画面へ、ワールド空間のUIを重ねる */
+void RenderPipeline::ExecuteWorldUIPass(Scene* scene, Renderer& renderer)
 {
-	// 個別の描画設定を保持するため、描画入口だけを一括で止める。
-	if (!DebugDrawSettings::IsEnabled())
+	if (!scene)
 	{
 		return;
 	}
+
+	renderer.BeginWorldUIPass();
+	scene->DrawWorldUI(&renderer);
+	renderer.EndWorldUIPass();
+}
+
+/**
+ * @brief 一括表示とビューの表示が有効な場合だけ、Sceneと一時的なデバッグ図形を重ねる
+ * @param scene 描画対象のシーン
+ * @param renderer 描画先のRenderer
+ * @param view 表示設定の判定に使う描画先のビュー
+ */
+void RenderPipeline::ExecuteDrawDebugPass(Scene* scene, Renderer& renderer, DebugView view)
+{
+	// 個別の描画設定を保持するため、描画入口だけを一括で止める。
+	// ビュー単位の非表示も同様に入口で止め、カテゴリ別の設定は保持したままにする。
+	if (!DebugDrawSettings::IsEnabled() || !DebugDrawSettings::IsViewEnabled(view))
+	{
+		return;
+	}
+
+	// Component側とDebugDraw側のカテゴリ判定が、このウィンドウのビュー設定を参照するようにする。
+	DebugDrawSettings::BeginView(view);
+	DebugDraw::BeginViewPass();
 
 	renderer.BeginDrawDebugPass();
 	if (scene)
@@ -144,6 +257,9 @@ void RenderPipeline::ExecuteDrawDebugPass(Scene* scene, Renderer& renderer)
 		scene->DrawDebug(&renderer);
 	}
 	DebugDraw::DrawDebugPrimitive(&renderer);
+
+	DebugDraw::EndViewPass();
+	DebugDrawSettings::EndView();
 }
 
 /** @brief UIを描画し、対象ウィンドウではImGuiも描画する */

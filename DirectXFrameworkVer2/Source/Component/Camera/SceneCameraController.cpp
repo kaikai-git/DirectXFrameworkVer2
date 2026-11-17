@@ -1,11 +1,14 @@
 ﻿#include "SceneCameraController.h"
+#include "Physics/MathUtility.h"
 
+#include "CameraComponent.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugInput.h"
 
 #include <SimpleMath.h>
 #include <algorithm>
+#include <cmath>
 #include <imgui.h>
 
 using namespace DirectX::SimpleMath;
@@ -15,7 +18,7 @@ using namespace DirectX::SimpleMath;
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-SceneCameraController::SceneCameraController(GameObject* owner, const int& updateOrder)
+SceneCameraController::SceneCameraController(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -27,7 +30,7 @@ SceneCameraController::SceneCameraController(GameObject* owner, const int& updat
 
 void SceneCameraController::StartRuntime()
 {
-	InitializeView();
+	InitView();
 }
 
 /**
@@ -35,7 +38,7 @@ void SceneCameraController::StartRuntime()
  */
 void SceneCameraController::StartEditor()
 {
-	InitializeView();
+	InitView();
 }
 
 /**
@@ -50,7 +53,7 @@ void SceneCameraController::UpdateEditor(float deltaTime)
 /**
  * @brief 現在の回転から操作角度を復元し、EditからPlayへ移った後の入力で向きが飛ぶのを防ぐ
  */
-void SceneCameraController::InitializeView()
+void SceneCameraController::InitView()
 {
 	if (!mTransform) return;
 
@@ -76,7 +79,15 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
-    if (!DebugInput::GetEnabled() || !mAcceptInput)
+    if (!DebugInput::IsEnabled() || !mAcceptInput)
+    {
+        mIsRotating = false;
+        return;
+    }
+
+    // 敵視点の間は画面がTransformと無関係な視点を映しているため、
+    // 見えないままカメラが動いて、解除したときに位置を見失うのを防ぐ。
+    if (IsShowingEnemyView())
     {
         mIsRotating = false;
         return;
@@ -138,7 +149,7 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
     if (DebugInput::GetKeyPress(VK_Q)) movement -= Vector3::UnitY;
 
     // 入力がないときの正規化を避け、斜め移動だけ速度が増えることも防ぐ。
-    if (movement.LengthSquared() <= 0.000001f)
+    if (movement.LengthSquared() <= MathUtility::ZeroEpsilon)
     {
         return;
     }
@@ -156,6 +167,14 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         movement * currentSpeed * deltaTime);
 }
 
+bool SceneCameraController::IsShowingEnemyView() const
+{
+    // 敵視点の設定が残っていても、対象の敵が見つからない間は通常のカメラで描かれるため、
+    // 設定ではなく実際にカメラが上書きされているかで判定し、普段どおり操作できるようにする。
+    const CameraComponent* camera = mOwner->GetComponent<CameraComponent>();
+    return camera && camera->HasViewOverride();
+}
+
 void SceneCameraController::SetAcceptInput(bool acceptInput)
 {
     mAcceptInput = acceptInput;
@@ -165,9 +184,35 @@ void SceneCameraController::SetAcceptInput(bool acceptInput)
     }
 }
 
+void SceneCameraController::FocusOn(const Vector3& center, float radius)
+{
+    if (!mTransform)
+    {
+        return;
+    }
+
+    // 向きを変えると操作中の視点が急に回って位置関係を見失うため、Unityと同じく向きは保ち、前後だけを合わせる。
+    const Matrix rotationMatrix = Matrix::CreateFromQuaternion(mTransform->GetWorldRotation());
+    const Vector3 forward = Vector3::TransformNormal(Vector3::UnitZ, rotationMatrix);
+
+    // 縦の視野角の半分をθとすると、半径rの球がちょうど画面に収まる距離は r / sinθ になる。
+    // 画面の端に接しないよう余白を足し、小さな物でもニアクリップで切れない距離は確保する。
+    constexpr float FramingMargin = 1.2f;
+    constexpr float MinimumDistance = CameraComponent::NearPlane * 3.0f;
+    const float halfFieldOfView = DirectX::XMConvertToRadians(CameraComponent::FieldOfViewDegrees * 0.5f);
+    const float distance = (std::max)(radius / std::sin(halfFieldOfView) * FramingMargin, MinimumDistance);
+
+    mTransform->SetWorldPosition(center - forward * distance);
+}
+
 void SceneCameraController::DebugComponent()
 {
 	Component::DebugComponent();
+    // 操作を受け付けない理由がInspectorから分かるようにする。
+    if (IsShowingEnemyView())
+    {
+        ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Enemy View active (camera input disabled)");
+    }
     ImGui::TextUnformatted("RMB + Mouse: Look");
     ImGui::TextUnformatted("RMB + WASD: Move");
     ImGui::TextUnformatted("RMB + Q/E: Down/Up");

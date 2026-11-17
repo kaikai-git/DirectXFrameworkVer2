@@ -3,6 +3,7 @@
 #include "Prefab/PrefabUtility.h"
 #include "SceneManager.h"
 #include "UI/RectTransform.h"
+#include "EngineTestSupport.h"
 #include <cmath>
 #include <filesystem>
 #include <iostream>
@@ -27,19 +28,6 @@ private:
 	std::vector<std::string>* mOrder;
 	std::string mName;
 };
-
-/**
- * @brief 条件が破れた操作を例外で報告する
- * @param condition 成功条件
- * @param message 失敗時の説明
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 浮動小数点の矩形座標を許容差内で比較する
@@ -85,13 +73,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		// 本番シーンに依存しない空の作業ディレクトリでTitleSceneを生成する。
 		const auto fixture = projectDir.parent_path() / "x64/RectTransformHierarchyTests/fixture";
-		std::filesystem::create_directories(fixture);
-		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
-		manager.ApplyPendingChanges();
-		std::filesystem::current_path(projectDir);
-		Scene* scene = manager.GetCurrentScene();
-		Require(scene != nullptr, "Scene was not created");
+		Scene* scene = OpenEmptyScene(projectDir, fixture, SceneName::Title);
 
 		GameObject* childObject = GameObject::Instantiate("Child", GameObjectSpace::UI);
 		GameObject* parentObject = GameObject::Instantiate("Parent", GameObjectSpace::UI);
@@ -160,13 +142,13 @@ int main()
 			"UI must draw parent before earlier-created child");
 		drawOrder.clear();
 		parentObject->SetActive(false);
-		Require(!childObject->GetActive(), "Inactive parent must disable child");
+		Require(!childObject->IsActive(), "Inactive parent must disable child");
 		scene->DrawUI(nullptr);
 		Require(drawOrder.empty(), "Inactive UI branch was drawn");
 		parentObject->SetActive(true);
 		GameObject* hiddenBranch = GameObject::Instantiate("NonUILayer", GameObjectSpace::UI);
 		GameObject* hiddenChild = GameObject::Instantiate("HiddenChild", GameObjectSpace::UI);
-		hiddenBranch->SetLayer(Layer::GAME_OBJECT);
+		hiddenBranch->SetLayer(Layer::GameObject);
 		hiddenChild->GetRectTransform()->SetParent(hiddenBranch->GetRectTransform(), false);
 		hiddenChild->AddComponent<DrawOrderProbe>(&drawOrder, "hidden");
 		scene->UpdateEditor(0.0f);
@@ -200,11 +182,11 @@ int main()
 		GameObject* nextChild = GameObject::Instantiate("NextChild", GameObjectSpace::UI);
 		nextChild->GetRectTransform()->SetParent(destroyParent->GetRectTransform(), false);
 		destroyParent->Destroy();
-		Require(nextChild->GetIsDestroy(), "Destroying parent must destroy child");
+		Require(nextChild->IsDestroyed(), "Destroying parent must destroy child");
 
 		// 新しいシーンでUUIDを解決し、同一シーン中の元オブジェクトへ誤接続しないことも確認する。
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
 		scene = manager.GetCurrentScene();
@@ -234,14 +216,14 @@ int main()
 		Require(missingParent->GetParent() == nullptr &&
 			missingParent->GetRectTransform()->SaveComponent().at("ParentUUID") == "missing-ui-parent",
 			"Unresolved parent UUID must be retained");
-		manager.Shutdown();
+		manager.Uninit();
 		std::cout << "PASS: UI rect hierarchy, draw order, lifecycle, serialization and prefab\n";
 		return 0;
 	}
 	catch (const std::exception& error)
 	{
 		std::filesystem::current_path(projectDir);
-		manager.Shutdown();
+		manager.Uninit();
 		std::cerr << "FAIL: " << error.what() << '\n';
 		return 1;
 	}

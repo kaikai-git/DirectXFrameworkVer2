@@ -1,0 +1,37 @@
+{
+    "AirDrag": 1.5,
+    "BlendMode": 0,
+    "BounceFriction": 0.6,
+    "BounceRestitution": 0.35,
+    "Brightness": 2.2,
+    "CollideWithFloor": true,
+    "EndColor": [
+        1.0,
+        0.35,
+        0.06,
+        1.0
+    ],
+    "EndSizeScale": 1.0,
+    "FadeInRatio": 0.0,
+    "FadeOutExponent": 2.0,
+    "Gravity": 150.0,
+    "MaxAngularSpeed": 0.0,
+    "MaxLifetime": 0.55,
+    "MaxSize": 0.22,
+    "MaxSpeed": 40.0,
+    "MinAngularSpeed": 0.0,
+    "MinLifetime": 0.22,
+    "MinSize": 0.14,
+    "MinSpeed": 12.0,
+    "RandomRotation": false,
+    "RenderMode": 1,
+    "SpreadAngle": 35.0,
+    "StartColor": [
+        1.0,
+        0.92,
+        0.65,
+        1.0
+    ],
+    "StreakSeconds": 0.04,
+    "Texture": ""
+}

@@ -1,14 +1,17 @@
 ﻿#include "ItemComponent.h"
 
 #include "IItemUseTarget.h"
+#include "BoxCollider.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
 #include "GameObject.h"
+#include "MeshRenderer.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include <algorithm>
 #include <iostream>
 
-ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
+ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterStringProperty("ItemId", "Item Id", mItemId);
@@ -18,7 +21,7 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 		"ItemType",
 		"Item Type",
 		mItemType,
-		ITEM_TYPE_NAMES,
+		ItemTypeNames,
 		static_cast<std::size_t>(ItemType::Count));
 	RegisterBoolProperty("ConsumeOnSuccessfulUse", "Consume On Successful Use", mConsumeOnSuccessfulUse);
 	RegisterVector3Property("HeldPosition", "Held Position", mHeldPosition);
@@ -26,10 +29,15 @@ ItemComponent::ItemComponent(GameObject* owner, const int& updateOrder)
 	RegisterVector3Property("HeldScale", "Held Scale", mHeldScale, 0.01f, 0.01f, 10.0f);
 	RegisterVector3Property("WorldScale", "World Scale", mWorldScale);
 
+	// アイテムの大きさや置き方に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
+	RegisterBoolProperty("ShowMarker", "Show Marker", mShowMarker);
+	RegisterFloatProperty("MarkerSize", "Marker Size", mMarkerSize, 0.05f, 0.1f, 20.0f);
+	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
+
 	// 所持状態はインベントリ操作から決まるため、確認専用としシーンには保存しない。
-	constexpr PropertyFlags runtimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, runtimeFlags);
-	RegisterBoolProperty("IsHeld", "Held", mIsHeld, runtimeFlags);
+	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, RuntimeFlags);
+	RegisterBoolProperty("IsHeld", "Held", mIsHeld, RuntimeFlags);
 }
 
 void ItemComponent::StartRuntime()
@@ -52,13 +60,48 @@ void ItemComponent::StartRuntime()
 	}
 }
 
+DirectX::SimpleMath::Vector3 ItemComponent::GetMarkerPosition() const
+{
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	// アイテムが回転していてもマーカーは常に真上へ出るよう、オフセットはワールド空間で加える。
+	return top + mMarkerOffset;
+}
+
+DirectX::SimpleMath::Vector3 ItemComponent::GetShapeCenter() const
+{
+	// 底面にある基点へレイを向けると、置かれた棚の面をかすめて遮蔽と誤判定しやすいため、形状の中心を使う。
+	DirectX::SimpleMath::Vector3 center;
+	DirectX::SimpleMath::Vector3 top;
+	GetMarkerAnchor(center, top);
+	return center;
+}
+
+void ItemComponent::GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const
+{
+	const DirectX::SimpleMath::Vector3 pivot = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero;
+	outCenter = pivot;
+	outTop = pivot;
+
+	// アイテムのモデルは基点が底面にあり、高さも数倍違うため、基点からの固定オフセットでは
+	// 背の高いアイテムでマーカーが埋もれる。取得判定に使うBoxColliderの形状から位置を決める。
+	const BoxCollider* box = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	if (!box)
+	{
+		return;
+	}
+
+	box->GetWorldCenterAndTop(outCenter, outTop);
+}
+
 void ItemComponent::OnInteracted()
 {
 	//引数なしの調査でも名前変更の影響を受けないよう、Tagで使用者を特定する。
 	GameObject* player = nullptr;
 	if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 	{
-		player = scene->FindGameObjectWithTag(Tag::PLAYER);
+		player = scene->FindGameObjectWithTag(Tag::Player);
 	}
 	if (!player)
 	{
@@ -69,8 +112,9 @@ void ItemComponent::OnInteracted()
 
 void ItemComponent::OnInteracted(GameObject* interactor)
 {
-	//取得済みのアイテムを二重に登録しない
-	if (mIsInInventory || !interactor)
+	//取得済みのアイテムを二重に登録しない。投擲中など派生アイテムが取得を禁止している間も、
+	//プロンプトやマーカーの表示と食い違わないよう取得させない
+	if (!IsPickupAvailable() || !interactor)
 	{
 		return;
 	}
@@ -97,7 +141,7 @@ ItemUseResult ItemComponent::Use(const ItemUseContext& context)
 		return ItemUseResult::Failed;
 	}
 
-	for (const auto& component : context.target->components)
+	for (const auto& component : context.target->mComponents)
 	{
 		//使用される側のコンポーネントが、渡されたアイテムを受け付ける
 		IItemUseTarget* target = dynamic_cast<IItemUseTarget*>(component.get());
@@ -151,6 +195,8 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 		}
 	}
 
+	ApplyHeldLighting();
+
 	//選択中のアイテムだけを有効にして、画面右下へ3Dモデルとして表示する
 	mOwner->SetActive(mIsHeld);
 }
@@ -172,10 +218,21 @@ void ItemComponent::ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosi
 
 	mIsInInventory = false;
 	mIsHeld = false;
+	ApplyHeldLighting();
 
 	//再び調べて拾えるワールドアイテムの状態へ戻す
 	SetColliderEnabled(true);
 	mOwner->SetActive(true);
+}
+
+void ItemComponent::ApplyHeldLighting()
+{
+	// 手元のアイテムは暗い部屋でも形を見分けられるようUnlitにする。
+	// ワールドに置いてある間や投げている途中は、暗がりで光って見えないよう通常のライティングに戻す。
+	if (auto* meshRenderer = mOwner->GetComponent<MeshRenderer>())
+	{
+		meshRenderer->SetUnlit(mIsHeld);
+	}
 }
 
 void ItemComponent::SetColliderEnabled(bool enabled)
@@ -185,11 +242,11 @@ void ItemComponent::SetColliderEnabled(bool enabled)
 		return;
 	}
 
-	for (const auto& component : mOwner->components)
+	for (const auto& component : mOwner->mComponents)
 	{
 		if (Collider* collider = dynamic_cast<Collider*>(component.get()))
 		{
-			collider->SetEnable(enabled);
+			collider->SetEnabled(enabled);
 		}
 	}
 }

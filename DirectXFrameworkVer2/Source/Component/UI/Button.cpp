@@ -17,7 +17,7 @@ Button* Button::sSelectedButton = nullptr;
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-Button::Button(GameObject* owner, const int& updateOrder)
+Button::Button(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -27,8 +27,8 @@ Button::Button(GameObject* owner, const int& updateOrder)
 	RegisterColor4Property("PressedColor", "Pressed Color", mPressedColor);
 	RegisterColor4Property("DisabledColor", "Disabled Color", mDisabledColor);
 	RegisterIntProperty("ClickCount", "Click Count", mDebugClickCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	const char* states[] = { "Normal", "Hovered", "Pressed", "Disabled" };
-	RegisterEnumProperty("State", "State", mState, states, 4, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterEnumProperty("State", "State", mState, ButtonStateNames, static_cast<std::size_t>(ButtonState::Count),
+		PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 }
 
@@ -51,10 +51,10 @@ void Button::StartRuntime()
 void Button::UpdateRuntime(float)
 {
 	//コンポーネントまたはボタンが無効なら入力を受け付けない
-	if (!GetEnable() || !mInteractable)
+	if (!IsEnabled() || !mInteractable)
 	{
 		mPressedInside = false;
-		SetState(ButtonState::DISABLED);
+		SetState(ButtonState::Disabled);
 		return;
 	}
 
@@ -69,7 +69,7 @@ void Button::UpdateRuntime(float)
 	{
 		mPressedInside = false;
 		mPointerWasInside = false;
-		SetState(ButtonState::NORMAL);
+		SetState(ButtonState::Normal);
 		return;
 	}
 
@@ -91,20 +91,20 @@ void Button::UpdateRuntime(float)
 	{
 		SetSelected(true);
 		SoundEmitRequest selectSound{};
-		selectSound.seLabel = SE_LABEL::SELECT;
+		selectSound.seLabel = SELabel::Select;
 		SoundEventSystem::GetInstance().Emit(selectSound);
 	}
 	mPointerWasInside = isPointerInside;
 
 	//ボタン範囲内で押し始めたことを記録し、決定入力の対象にも設定する
-	if (InputAction::Triggered(UI_CLICK) && isPointerInside)
+	if (InputAction::Triggered(Action::UIClick) && isPointerInside)
 	{
 		mPressedInside = true;
 		SetSelected(true);
 	}
 
 	//範囲内で押し始め、範囲内で離した場合だけマウスクリックを成立させる
-	const bool pointerReleased = InputAction::Released(UI_CLICK);
+	const bool pointerReleased = InputAction::Released(Action::UIClick);
 	const bool pointerClicked = pointerReleased && mPressedInside && isPointerInside;
 	if (pointerReleased)
 	{
@@ -112,19 +112,19 @@ void Button::UpdateRuntime(float)
 	}
 
 	//現在のマウス状態に合わせて表示状態を更新する
-	if (mPressedInside && InputAction::Pressed(UI_CLICK))
+	if (mPressedInside && InputAction::Pressed(Action::UIClick))
 	{
-		SetState(ButtonState::PRESSED);
+		SetState(ButtonState::Pressed);
 	}
 	else
 	{
 		//マウスが重なっている場合に加え、キーボード・ゲームパッドで
 		//選択されている場合も選択中の色を表示する
-		SetState(isPointerInside || GetSelected() ? ButtonState::HOVERED : ButtonState::NORMAL);
+		SetState(isPointerInside || IsSelected() ? ButtonState::Hovered : ButtonState::Normal);
 	}
 
 	//選択中のボタンでは、Enterやゲームパッドの決定操作でもクリックを成立させる
-	const bool submitClicked = GetSelected() && InputAction::Triggered(DECIDE);
+	const bool submitClicked = IsSelected() && InputAction::Triggered(Action::Decide);
 	if (pointerClicked || submitClicked)
 	{
 		InvokeClick();
@@ -153,22 +153,22 @@ void Button::SetInteractable(bool interactable)
 	if (!mInteractable)
 	{
 		mPressedInside = false;
-		if (GetSelected())
+		if (IsSelected())
 		{
 			SetSelected(false);
 		}
-		SetState(ButtonState::DISABLED);
+		SetState(ButtonState::Disabled);
 	}
 	else
 	{
-		SetState(ButtonState::NORMAL);
+		SetState(ButtonState::Normal);
 	}
 }
 
 void Button::SetSelected(bool selected)
 {
 	//新しいボタンを選択すると、共有ポインターがそのボタンを指す。
-	//以前選択されていたボタンはGetSelected()が自動的にfalseになる。
+	//以前選択されていたボタンはIsSelected()が自動的にfalseになる。
 	if (selected)
 	{
 		sSelectedButton = this;
@@ -201,16 +201,16 @@ void Button::ApplyVisualState()
 
 	switch (mState)
 	{
-	case ButtonState::NORMAL:
+	case ButtonState::Normal:
 		mImage->SetColor(mNormalColor);
 		break;
-	case ButtonState::HOVERED:
+	case ButtonState::Hovered:
 		mImage->SetColor(mHoveredColor);
 		break;
-	case ButtonState::PRESSED:
+	case ButtonState::Pressed:
 		mImage->SetColor(mPressedColor);
 		break;
-	case ButtonState::DISABLED:
+	case ButtonState::Disabled:
 		mImage->SetColor(mDisabledColor);
 		break;
 	}
@@ -219,7 +219,7 @@ void Button::ApplyVisualState()
 void Button::InvokeClick()
 {
 	SoundEmitRequest decideSound{};
-	decideSound.seLabel = SE_LABEL::DECIDE;
+	decideSound.seLabel = SELabel::Decide;
 	SoundEventSystem::GetInstance().Emit(decideSound);
 
 	//動作確認用の回数を更新してから、登録順に処理を実行する
@@ -251,7 +251,7 @@ void Button::DebugComponent()
 	}
 	bool interactable = mInteractable;
 	if (ImGui::Checkbox("Interactable", &interactable)) SetInteractable(interactable);
-	bool selected = GetSelected();
+	bool selected = IsSelected();
 	// 選択は設定値ではなく他のボタンにも影響する操作なのでSetterを経由する。
 	if (ImGui::Checkbox("Selected", &selected)) SetSelected(selected);
 }

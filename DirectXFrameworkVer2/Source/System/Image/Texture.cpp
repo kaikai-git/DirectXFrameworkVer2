@@ -11,29 +11,63 @@ Texture::Texture()
 //デストラクタ
 Texture::~Texture()
 {
-	srv.Reset(); // 明示的にSRVを解放
+	mSRV.Reset(); // 明示的にSRVを解放
 }
 
 //テクスチャをロード
 bool Texture::Load(const std::string& fileName)
 {
-	bool sts = true;
-	unsigned char* pixels = nullptr;
-
 	//画像読み込み
-	pixels = stbi_load(fileName.c_str(), &width, &height, &bpp, 4);
+	unsigned char* pixels = stbi_load(fileName.c_str(), &mWidth, &mHeight, &mBPP, 4);
 	if (pixels == nullptr)
 	{
 		std::cout << fileName.c_str() << " Load error " << std::endl;
 		return false;
 	}
 
+	const bool isCreated = CreateFromPixels(pixels);
+
+	//ピクセルイメージ解放
+	stbi_image_free(pixels);
+
+	return isCreated;
+}
+
+bool Texture::LoadFromMemory(const unsigned char* data, int len)
+{
+	//画像読み込み
+	unsigned char* pixels = stbi_load_from_memory
+	(
+		data,			//画像データの先頭アドレス
+		len,			//画像データの全バイト数
+		&mWidth,			//画像の幅（ピクセル）
+		&mHeight,		//画像の高さ（ピクセル）
+		&mBPP,			//元ファイルに含まれるチャンネル数
+		STBI_rgb_alpha	//取得したいチャンネル数
+	);
+	if (pixels == nullptr)
+	{
+		std::cout << "LoadFromMemory ERROR : decode failed" << std::endl;
+		return false;
+	}
+
+	const bool isCreated = CreateFromPixels(pixels);
+
+	//ピクセルイメージ解放
+	stbi_image_free(pixels);
+
+	return isCreated;
+}
+
+bool Texture::CreateFromPixels(const unsigned char* pixels)
+{
 	//テクスチャ2Dリソース生成
 	ComPtr<ID3D11Texture2D>pTexture;
 
+	//GPUに対しての画像の情報を作成
 	D3D11_TEXTURE2D_DESC desc{};
-	desc.Width = width;		
-	desc.Height = height;
+	desc.Width = mWidth;
+	desc.Height = mHeight;
 	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
 	desc.ArraySize = 1;							//単体のテクスチャ
 	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
@@ -50,93 +84,22 @@ bool Texture::Load(const std::string& fileName)
 
 	ID3D11Device* device = Renderer::GetDevice();
 
-	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());
-
-	if (FAILED(hr))
-	{
-		stbi_image_free(pixels);
-		return false;
-	}
-
-	//SRV生成
-	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
-
-	if (FAILED(hr))
-	{
-		stbi_image_free(pixels);
-		return false;
-	}
-
-	//ピクセルイメージ解放
-	stbi_image_free(pixels);
-
-	return true;
-}
-
-bool Texture::LoadFromMemory(const unsigned char* data, int len)
-{
-	bool sts = true;
-	unsigned char* pixels;
-
-	//画像読み込み
-	pixels = stbi_load_from_memory
-	(
-		data,			//画像データの先頭アドレス
-		len,			//画像データの全バイト数
-		&width,			//画像の幅（ピクセル）
-		&height,		//画像の高さ（ピクセル）
-		&bpp,			//元ファイルに含まれるチャンネル数
-		STBI_rgb_alpha	//取得したいチャンネル数
-	);
-
-	//テクスチャの2Dリソース生成
-	ComPtr<ID3D11Texture2D>pTexture;
-
-	//GPUに対しての画像の情報を作成
-	D3D11_TEXTURE2D_DESC desc;
-
-	//0で初期化
-	ZeroMemory(&desc, sizeof(desc));
-
-	desc.Width = width;
-	desc.Height = height;
-	desc.MipLevels = 1;							//みっぷマップの数縮小版を作らない
-	desc.ArraySize = 1;							//単体のテクスチャ
-	desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;	//RGBA
-	desc.SampleDesc.Count = 1;					//アンチエイリアス無効
-	desc.Usage = D3D11_USAGE_DEFAULT;			//メモリの読み書き権限GPUメイン
-	desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;//用途の宣言
-	desc.CPUAccessFlags = 0;					//CPUからは触らない
-
-	//GPUにコピーするデータをCOUのどこに保存されているかの構造体
-	D3D11_SUBRESOURCE_DATA	subResource{};
-	subResource.pSysMem = pixels;				//初期データへのポインタ
-	subResource.SysMemPitch = desc.Width * 4;	//テクスチャの１行目の先頭から次の行までの距離 *4はRGBAの1バイト* 4だから
-	subResource.SysMemSlicePitch = 0;			//1つの深度レベルの先頭から次の深さレベルまでの距離　2D画像では0でいい
-
-	ID3D11Device* device = Renderer::GetDevice();
-
 	HRESULT hr = device->CreateTexture2D(&desc, &subResource, pTexture.GetAddressOf());		//2次元画像を生成
 
 	if (FAILED(hr))
 	{
 		//HRESULTが16進数で表記されているためhexで16進数に直す
-		std::cout << "LoadFromMemory ERROR : CreateTexture2D failed:" << std::hex << hr << std::endl;
-		stbi_image_free(pixels);
+		std::cout << "Texture ERROR : CreateTexture2D failed:" << std::hex << hr << std::endl;
 		return false;
 	}
 
 	//SRV生成
-	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, srv.GetAddressOf());
+	hr = device->CreateShaderResourceView(pTexture.Get(), nullptr, mSRV.GetAddressOf());
 	if (FAILED(hr))
 	{
-		std::cout << "LoadFromMemory ERROR: CreateShaderResourceView failed: " << std::hex << hr << std::endl;
-		stbi_image_free(pixels);
+		std::cout << "Texture ERROR: CreateShaderResourceView failed: " << std::hex << hr << std::endl;
 		return false;
 	}
-
-	//ピクセルイメージ解放
-	stbi_image_free(pixels);
 
 	return true;
 }
@@ -145,5 +108,5 @@ bool Texture::LoadFromMemory(const unsigned char* data, int len)
 void Texture::SetGPU()
 {
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
-	deviceContext->PSSetShaderResources(0,1,srv.GetAddressOf());
+	deviceContext->PSSetShaderResources(0,1,mSRV.GetAddressOf());
 }

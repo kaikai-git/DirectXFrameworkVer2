@@ -8,7 +8,7 @@
  * @param updateOrder 更新順序
  * WorldではmTransform、UIではmRectTransformが有効となる。
  */
-Component::Component(GameObject* owner, const int& updateOrder)
+Component::Component(GameObject* owner, int updateOrder)
 {
 	mOwner = owner;
 	mUpdateOrder = updateOrder;

@@ -4,6 +4,7 @@
 #include <vector>
 
 class Collider;
+struct PhysicsQueryFilter;
 
 
 class Physics
@@ -123,9 +124,27 @@ public:
 	 * @param adminLayerMask 衝突判定対象のレイヤー
 	 * @return 最も近いColliderとの衝突結果
 	 */
-	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = ALL_LAYER_MASK);
-	static CollisionHit OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //指定姿勢のColliderとシーン内Colliderの重なりを調べる
-	static CollisionHit SweepCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& startWorldMatrix, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK); //Colliderを移動させ、移動中に最初に衝突する位置を調べる
+	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = AllLayerMask);
+	/**
+	 * @brief 除外条件を指定してシーン内のColliderへレイを照射し、最も近い衝突を返す
+	 *
+	 * 自分（子も含む）とは別に、もう1つのGameObjectも判定から外したい場合に使う。
+	 * @param ray 発射するレイ
+	 * @param filter 自己衝突・個別除外・レイヤーの条件
+	 * @return 最も近いColliderとの衝突結果
+	 */
+	static RaycastHit Raycast(const Ray& ray, const PhysicsQueryFilter& filter);
+	/**
+	 * @brief 始点から対象までの区間で、対象以外のColliderにレイが遮られているかを調べる
+	 * @param ray 始点・向きと、対象までの距離を設定したレイ
+	 * @param owner 判定から除外するGameObject。子孫も除外される
+	 * @param target 遮蔽物として扱わないGameObject。子孫のColliderも対象の一部として扱う
+	 * @param tolerance 対象の手前この距離以内で当たったColliderは、遮蔽物として扱わない
+	 * @return 遮られている場合はtrue
+	 */
+	static bool IsOccluded(const Ray& ray, GameObject* owner, const GameObject* target, float tolerance);
+	static CollisionHit OverlapCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& colliderWorldMatrix, GameObject* owner = nullptr, LayerMask layerMask = AllLayerMask); //指定姿勢のColliderとシーン内Colliderの重なりを調べる
+	static CollisionHit SweepCollider(const Collider& collider, const DirectX::SimpleMath::Matrix& startWorldMatrix, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = AllLayerMask); //Colliderを移動させ、移動中に最初に衝突する位置を調べる
 	/**
 	 * @brief 指定したカプセルを移動させ、最初に接触するColliderを返す
 	 * @param capsule 移動開始時のワールド空間カプセル
@@ -134,7 +153,7 @@ public:
 	 * @param layerMask 衝突判定対象のレイヤー
 	 * @return Box/OBB、Capsule、MeshColliderとの最初の接触結果
 	 */
-	static SweepHit CapsuleCast(const Capsule& capsule, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = ALL_LAYER_MASK);
+	static SweepHit CapsuleCast(const Capsule& capsule, const DirectX::SimpleMath::Vector3& movement, GameObject* owner = nullptr, LayerMask layerMask = AllLayerMask);
 	//static void DrawRay(Ray3D ray, DirectX::SimpleMath::Vector3 color = DirectX::SimpleMath::Vector3(1.0f, 0.0f, 0.0f));	//始点から終点までレイを表示（デフォルトで赤色）
 };
 

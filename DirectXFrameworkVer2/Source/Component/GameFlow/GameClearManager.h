@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
+#include "Component/UI/ActionHintBanner.h"
 
 class CapsuleCollider;
 class Collider;
@@ -29,6 +30,8 @@ private:
 	GameObjectReference mClearColliderObject;
 	GameObjectReference mFadeObject;
 	GameObjectReference mGameClearTitleObject;
+	// クリアの文字と一緒に出す、タイトルへ戻るために押すキーの案内。操作中のデバイスに合わせてキー画像を切り替える
+	ActionHint mReturnHint;
 	float mFadeOutDuration = DefaultFadeOutDuration;
 	float mContactMargin = DefaultContactMargin;
 	Phase mPhase = Phase::WaitingForContact;
@@ -87,7 +90,7 @@ private:
 	void ShowClearTitle();
 
 public:
-	GameClearManager(GameObject* owner, const int& updateOrder = 100);
+	GameClearManager(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	

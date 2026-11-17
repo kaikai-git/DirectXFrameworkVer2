@@ -23,7 +23,7 @@ private:
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
 	bool mDebugInitialized = false;
 	/** @brief EditとPlayで共通のNavMesh表示資源を一度だけ準備する */
-	void InitializeDebugVisuals();
+	void InitDebugVisuals();
 
     // Recastへ渡す入力ジオメトリのデバッグ描画用データ
     bool mDrawInputGeometry = true;                    ///< 入力ジオメトリの辺を描画するか
@@ -42,18 +42,19 @@ private:
     IndexBuffer mNavMeshDebugTriangleIndexBuffer;      ///< 塗りつぶし面用のインデックスバッファ
     VertexBuffer<Vertex3D> mNavMeshDebugVertexBuffer; ///< NavMeshの頂点バッファ
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
-    DirectX::SimpleMath::Color navMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
+    DirectX::SimpleMath::Color mNavMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
     bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
 
     bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:
-    NavMeshSurface(GameObject* owner, const int& updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
+    NavMeshSurface(GameObject* owner, int updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
     void StartRuntime()override;
 	void StartEditor() override;
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する
     bool Build(); ///< 所有GameObjectのメッシュからRecast／Detour NavMeshを生成する
     void DrawDebug(Renderer* renderer) override; ///< 入力形状およびNavMeshをデバッグ描画する
+    DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::NavMesh; }
     void DebugComponent() override; ///< InspectorへNavMesh設定とビルド操作を表示する
 };

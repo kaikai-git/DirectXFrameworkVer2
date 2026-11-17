@@ -10,7 +10,7 @@
  * @param owner NavMesh生成元となるGameObject
  * @param updateOrder ステージ描画後にNavMeshを重ねるための描画順
  */
-NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
+NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -36,7 +36,7 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,const int& updateOrder)
 
 void NavMeshSurface::StartRuntime()
 {
-	InitializeDebugVisuals();
+	InitDebugVisuals();
 }
 
 /**
@@ -44,13 +44,13 @@ void NavMeshSurface::StartRuntime()
  */
 void NavMeshSurface::StartEditor()
 {
-	InitializeDebugVisuals();
+	InitDebugVisuals();
 }
 
 /**
  * @brief RuntimeのStartを呼ばずにNavMesh表示用データを一度だけ準備する
  */
-void NavMeshSurface::InitializeDebugVisuals()
+void NavMeshSurface::InitDebugVisuals()
 {
 	if (mDebugInitialized) return;
 	mDebugInitialized = true;
@@ -60,7 +60,7 @@ void NavMeshSurface::InitializeDebugVisuals()
 
 
     // テクスチャを使用せず、頂点カラーだけを出力するデバッグ線用シェーダー
-    if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+    if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::Model)))
     {
         return;
     }
@@ -177,7 +177,7 @@ void NavMeshSurface::DrawDebug(Renderer* renderer)
     // 完成したNavMeshポリゴンの輪郭を線分として描画する。
     if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
     {
-        Renderer::SetBlendState(BS_ALPHABLEND);
+        Renderer::SetBlendState(BlendState::AlphaBlend);
         //// NavMeshを描画
         deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
@@ -219,7 +219,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
 
     for (GameObject* gameObject : gameObjects)
     {
-        if(!gameObject->GetActive())
+        if(!gameObject->IsActive())
         {
             continue;
         }
@@ -228,7 +228,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         Transform* transform = gameObject->GetComponent<Transform>();
 
         // GameObjectが有効でもMeshRenderer自体が無効なら描画対象ではないため、ベイク形状にも含めない。
-        if (!meshRenderer || !meshRenderer->GetEnable() || !transform)
+        if (!meshRenderer || !meshRenderer->IsEnabled() || !transform)
         {
             continue;
         }
@@ -237,7 +237,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
 
         NavigationBuildSource source{};
         source.mesh = staticMesh;
-        source.worldMatrix = transform->GetWolrdMatrix();
+        source.worldMatrix = transform->GetMutableWorldMatrix();
         outSources.push_back(source);
     }
 
@@ -292,7 +292,7 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
         );
 
         //NavMeshは水色で表示
-        vertex.color = navMeshColor;
+        vertex.color = mNavMeshColor;
 
         mNavMeshDebugVertices.push_back(vertex);
     }

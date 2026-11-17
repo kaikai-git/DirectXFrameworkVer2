@@ -1,13 +1,13 @@
 ﻿#include "TitleManager.h"
 #include "InputAction.h"
 #include "SoundManager.h"
-TitleManager::TitleManager(GameObject* owner, const int& updateOrder)
+TitleManager::TitleManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 }
 
 void TitleManager::StartRuntime()
 {
-	InputAction::ChangeActionMap(UI);
-	SoundManager::GetInstance().SwitchBGM(BGM_LABEL::TITLE_A);
+	InputAction::ChangeActionMap(ActionMap::UI);
+	SoundManager::GetInstance().SwitchBGM(BGMLabel::TitleA);
 }

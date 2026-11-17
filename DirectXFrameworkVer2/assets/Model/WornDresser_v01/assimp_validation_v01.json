@@ -1,0 +1,46 @@
+{
+  "COL_WornDresser_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 48,
+    "triangles": 24,
+    "bounds_engine_units": [
+      [
+        -1.824142336845398,
+        -1.3451270319819741e-07,
+        -1.2876296043395996
+      ],
+      [
+        1.824142336845398,
+        3.016392469406128,
+        0.8256335258483887
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_WornDresser_001.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_WornDresser_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 192,
+    "triangles": 102,
+    "bounds_engine_units": [
+      [
+        -1.824142336845398,
+        -1.2819982941891794e-07,
+        -1.2917228937149048
+      ],
+      [
+        1.824142336845398,
+        3.016392469406128,
+        0.8256335258483887
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_WornDresser_001.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

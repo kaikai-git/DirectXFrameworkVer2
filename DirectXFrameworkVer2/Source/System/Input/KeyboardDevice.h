@@ -7,8 +7,8 @@ class KeyboardDevice : public IInputDevice
 
 private:
 	//キー入力情報を保存する変数
-	BYTE keyState[256];
-	BYTE keyState_old[256];
+	BYTE mKeyState[256];
+	BYTE mPrevKeyState[256];
 public:
 	void EnterDevice()override;
 	void Update()override;

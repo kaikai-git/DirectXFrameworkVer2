@@ -11,7 +11,7 @@ private:
 	int mHealAmount = 1; //一度の使用で回復する体力
 
 public:
-	HealingItem(GameObject* owner, const int& updateOrder = 20);
+	HealingItem(GameObject* owner, int updateOrder = 20);
 	ItemUseResult Use(const ItemUseContext& context) override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 };

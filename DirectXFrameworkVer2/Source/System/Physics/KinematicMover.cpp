@@ -1,4 +1,5 @@
 ﻿#include "KinematicMover.h"
+#include "MathUtility.h"
 #include "Collider.h"
 #include "CapsuleCollider.h"
 #include "Transform.h"
@@ -40,7 +41,7 @@ Physics::MoveResult KinematicMover::Move(
     result.isSupported = true;
 
     // 無効Colliderは衝突対象から外れているため、問い合わせを省略して要求移動を反映する。
-    if (!collider.GetEnable())
+    if (!collider.IsEnabled())
     {
         result.position += requestedMove;
         result.actualMove = requestedMove;
@@ -103,8 +104,8 @@ void KinematicMover::ResolveInitialPenetration(
             const auto hit = Physics::ComputePenetration(movingCapsule, virtualWorld,
                 *targetCollider, targetTransform->GetWorldMatrix());
             // 浅い重なりや方向が定まらない補正を除外し、丸め誤差による不安定な押し出しを防ぐ。
-            if (!hit.isOverlapping || hit.depth <= PenetrationEpsilon ||
-                hit.direction.LengthSquared() <= MinMoveSquared) return true;
+            if (!hit.isOverlapping || hit.depth <= MathUtility::ZeroEpsilon ||
+                hit.direction.LengthSquared() <= MathUtility::ZeroEpsilon) return true;
 
 
             // 同じ姿勢で複数Colliderに重なっている場合は、順番に全てを押すと
@@ -161,7 +162,7 @@ void KinematicMover::ResolveSweepAndSlide(
     {
         const float distance = remainingMove.Length();
         // 極小の移動を再Sweepすると丸め誤差で反復が不安定になるため終了する。
-        if (remainingMove.LengthSquared() <= MinMoveSquared) break;
+        if (remainingMove.LengthSquared() <= MathUtility::ZeroEpsilon) break;
         virtualWorld.Translation(resolvedPosition);     //現在の仮想位置でCapsuleを作る
 
         //現在の仮想位置・回転・スケールを反映したワールド空間のCapsuleを作成
@@ -193,7 +194,7 @@ void KinematicMover::ResolveSweepAndSlide(
         Vector3 slideNormal(hit.normal.x, 0.0f, hit.normal.z);
 
         // 床や天井など水平法線が定まらない面では、壁スライド方向を作れないため終了する。
-        if (slideNormal.LengthSquared() <= MinMoveSquared) break;
+        if (slideNormal.LengthSquared() <= MathUtility::ZeroEpsilon) break;
 
         // Dot値を壁への進入距離として扱えるよう、Y成分を除いた法線を単位長にそろえる。
         slideNormal.Normalize();
@@ -207,7 +208,8 @@ void KinematicMover::ResolveSweepAndSlide(
         int normalIndex = 0;
         while (normalIndex < contactCount)
         {
-            if (remainingMove.Dot(contactNormals[normalIndex]) < -ContactNormalEpsilon)
+            // 射影後の丸め誤差だけで角停止しないよう、わずかに負の値は進入とみなさない。
+            if (remainingMove.Dot(contactNormals[normalIndex]) < -MathUtility::ZeroEpsilon)
             {
                 // 既接触面へ再び進む場合は、2つの面が作る角から抜けないよう移動を止める。
                 remainingMove = Vector3::Zero;
@@ -230,7 +232,7 @@ void KinematicMover::DrawMoveDebug(const Physics::MoveResult& result)
 {
     if (!EnableMoveDebug) return;
 
-    if (Debugger::GetInstance().isDebug && result.isHit)
+    if (Debugger::GetInstance().mIsDebug && result.isHit)
     {
         const Vector3 debugStart = result.startPosition;
         DebugDraw::AddLine({ debugStart, debugStart + result.requestedMove,

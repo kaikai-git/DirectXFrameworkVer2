@@ -9,8 +9,8 @@ EnemyAIBlackBoard::EnemyAIBlackBoard()
 void EnemyAIBlackBoard::Init()
 {
 	auto* currentScene = SceneManager::GetInstance().GetCurrentScene();
-	player = currentScene ? currentScene->FindGameObjectWithTag(Tag::PLAYER) : nullptr;
-	if (!player)
+	mPlayer = currentScene ? currentScene->FindGameObjectWithTag(Tag::Player) : nullptr;
+	if (!mPlayer)
 	{
 		std::cerr << "EnemyAIBlackBoard: Player with Tag::PLAYER was not found." << std::endl;
 	}
@@ -19,13 +19,18 @@ void EnemyAIBlackBoard::Init()
 
 void EnemyAIBlackBoard::ResetPerception()
 {
-	canSeePlayer = false;
-	heardSound = false;
-	suspicion = 0.0f;
-	playerIllumination = 0.0f;
-	playerVisibility = 0.0f;
-	lastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;
-	lastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
-	timeSincePlayerSeen = 0.0f;
-	timeSinceSoundHeard = 0.0f;
+	mCanSeePlayer = false;
+	mHeardSound = false;
+	mWasTouched = false;
+	mSuspicion = 0.0f;
+	mPlayerIllumination = 0.0f;
+	mPlayerVisibility = 0.0f;
+	mLastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;
+	mLastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
+	mLastHeardLabel = SELabel::Max;
+	mTimeSincePlayerSeen = 0.0f;
+	mTimeSinceSoundHeard = 0.0f;
+	mLastTouchDirection = DirectX::SimpleMath::Vector3::Zero;
+	mLastTouchPosition = DirectX::SimpleMath::Vector3::Zero;
+	mTimeSinceTouched = 0.0f;
 }

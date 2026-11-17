@@ -10,7 +10,7 @@ class AssetRegistry
 public:
     static AssetRegistry& GetInstance();
 
-    void Initialize(const std::filesystem::path& assetRoot = "assets");
+    void Init(const std::filesystem::path& assetRoot = "assets");
 
     const std::map<std::string, std::string>& GetModelMap() const;
     const std::map<std::string, std::string>& GetSpriteMap() const;
@@ -20,17 +20,18 @@ public:
     std::string GetSpritePath(const std::string& name) const;
     std::string GetSoundPath(const std::string& name) const;
 
-private:
-    AssetRegistry() = default;
-    void ScanModelDirectory( const std::filesystem::path& directory);   //Modelフォルダ内からファイルを登録
-    void ScanSpriteDirectory(const std::filesystem::path& directory);    //Imageフォルダ内からファイルを登録
-    void ScanSoundDirectory(const std::filesystem::path& directory);    //Soundフォルダ内からファイルを登録
-    void RegisterModel(const std::filesystem::path& path);
-    void RegisterSprite(const std::filesystem::path& path);
-    void RegisterSound(const std::filesystem::path& path);
+    /**
+     * @brief 大文字小文字を区別せずに形式を判定できるよう、拡張子を小文字で取得する
+     * @param path 拡張子を取得するファイルのパス
+     * @return 先頭のドットを含む小文字の拡張子
+     */
+    static std::string GetLowerCaseExtension(const std::filesystem::path& path);
 
 private:
-    std::map<std::string, std::string> modelMap;    /**/
-    std::map<std::string, std::string> spriteMap;
-    std::map<std::string, std::string> soundMap;
+    AssetRegistry() = default;
+
+private:
+    std::map<std::string, std::string> mModelMap;    /**/
+    std::map<std::string, std::string> mSpriteMap;
+    std::map<std::string, std::string> mSoundMap;
 };

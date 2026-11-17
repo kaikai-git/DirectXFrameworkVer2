@@ -1,23 +1,11 @@
 ﻿#include "../DirectXFrameworkVer2/Source/System/Sound/BGMFader.h"
+#include "TestSupport.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
 
 namespace
 {
-	/**
-	 * @brief 条件が崩れた場合にテストを失敗として報告する
-	 * @param condition 検証する条件
-	 * @param message 失敗時の説明
-	 */
-	void Require(bool condition, const char* message)
-	{
-		if (!condition)
-		{
-			throw std::runtime_error(message);
-		}
-	}
-
 	/**
 	 * @brief 音量計算の丸め誤差を許容して期待値と比較する
 	 * @param actual 実際の音量
@@ -39,48 +27,48 @@ int main()
 	try
 	{
 		BGMFader fader;
-		constexpr BGM_LABEL title = BGM_LABEL::TITLE_A;
-		constexpr BGM_LABEL chase = BGM_LABEL::CHASE;
+		constexpr BGMLabel Title = BGMLabel::TitleA;
+		constexpr BGMLabel Chase = BGMLabel::Chase;
 
-		fader.StartFade(title, 1.0f, 1.0f, false);
+		fader.StartFade(Title, 1.0f, 1.0f, false);
 		fader.Update(0.5f);
-		Require(Near(fader.GetVolume(title), 0.5f), "1秒フェードの中間音量");
+		Require(Near(fader.GetVolume(Title), 0.5f), "1秒フェードの中間音量");
 		fader.Update(0.5f);
-		Require(Near(fader.GetVolume(title), 1.0f), "1秒フェードの終点");
+		Require(Near(fader.GetVolume(Title), 1.0f), "1秒フェードの終点");
 		fader.Update(1.0f);
-		Require(Near(fader.GetVolume(title), 1.0f), "目標音量を超えない");
+		Require(Near(fader.GetVolume(Title), 1.0f), "目標音量を超えない");
 
-		fader.StartFade(title, 0.0f, 1.0f, true);
+		fader.StartFade(Title, 0.0f, 1.0f, true);
 		fader.Update(0.5f);
-		Require(!fader.ConsumeStopRequest(title), "無音になる前は停止しない");
+		Require(!fader.ConsumeStopRequest(Title), "無音になる前は停止しない");
 		fader.Update(0.5f);
-		Require(Near(fader.GetVolume(title), 0.0f), "停止時は無音になる");
-		Require(fader.ConsumeStopRequest(title), "無音で停止を通知する");
-		Require(!fader.ConsumeStopRequest(title), "停止通知は一度だけ");
+		Require(Near(fader.GetVolume(Title), 0.0f), "停止時は無音になる");
+		Require(fader.ConsumeStopRequest(Title), "無音で停止を通知する");
+		Require(!fader.ConsumeStopRequest(Title), "停止通知は一度だけ");
 		fader.Update(1.0f);
-		Require(!fader.ConsumeStopRequest(title), "停止通知は再発しない");
+		Require(!fader.ConsumeStopRequest(Title), "停止通知は再発しない");
 
-		fader.StartFade(chase, 1.0f, 0.0f, false);
-		Require(Near(fader.GetVolume(chase), 1.0f), "0秒フェードは即時反映する");
-		fader.StartFade(chase, 0.0f, 0.0f, true);
-		Require(Near(fader.GetVolume(chase), 0.0f), "0秒フェードアウトは即時反映する");
-		Require(fader.ConsumeStopRequest(chase), "0秒でも停止を通知する");
+		fader.StartFade(Chase, 1.0f, 0.0f, false);
+		Require(Near(fader.GetVolume(Chase), 1.0f), "0秒フェードは即時反映する");
+		fader.StartFade(Chase, 0.0f, 0.0f, true);
+		Require(Near(fader.GetVolume(Chase), 0.0f), "0秒フェードアウトは即時反映する");
+		Require(fader.ConsumeStopRequest(Chase), "0秒でも停止を通知する");
 
-		fader.SetVolumeImmediately(title, 1.0f);
-		fader.StartFade(title, 0.0f, 1.0f, true);
+		fader.SetVolumeImmediately(Title, 1.0f);
+		fader.StartFade(Title, 0.0f, 1.0f, true);
 		fader.Update(0.5f);
-		fader.StartFade(title, 1.0f, 1.0f, false);
-		Require(Near(fader.GetVolume(title), 0.5f), "再フェード時に現在音量を保つ");
+		fader.StartFade(Title, 1.0f, 1.0f, false);
+		Require(Near(fader.GetVolume(Title), 0.5f), "再フェード時に現在音量を保つ");
 		fader.Update(0.25f);
-		Require(Near(fader.GetVolume(title), 0.625f), "現在音量から上昇する");
-		Require(!fader.ConsumeStopRequest(title), "フェードの反転で停止予約を消す");
+		Require(Near(fader.GetVolume(Title), 0.625f), "現在音量から上昇する");
+		Require(!fader.ConsumeStopRequest(Title), "フェードの反転で停止予約を消す");
 
-		fader.StartFade(chase, 0.0f, 1.0f, true);
+		fader.StartFade(Chase, 0.0f, 1.0f, true);
 		fader.Reset();
-		Require(Near(fader.GetVolume(title), 0.0f), "Resetはタイトルの音量を消す");
-		Require(Near(fader.GetVolume(chase), 0.0f), "Resetは追跡の音量を消す");
-		Require(!fader.IsStopping(chase), "Resetは停止予約を消す");
-		Require(!fader.ConsumeStopRequest(chase), "Reset後に停止通知は出ない");
+		Require(Near(fader.GetVolume(Title), 0.0f), "Resetはタイトルの音量を消す");
+		Require(Near(fader.GetVolume(Chase), 0.0f), "Resetは追跡の音量を消す");
+		Require(!fader.IsStopping(Chase), "Resetは停止予約を消す");
+		Require(!fader.ConsumeStopRequest(Chase), "Reset後に停止通知は出ない");
 		std::cout << "BGMFaderTests passed\n";
 		return 0;
 	}

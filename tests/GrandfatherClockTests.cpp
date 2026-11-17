@@ -11,22 +11,10 @@
 #include "ISoundObserver.h"
 #include "Transform.h"
 #include "Prefab/PrefabUtility.h"
+#include "TestSupport.h"
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
-
-/**
- * @brief 古時計の状態が期待どおりでない場合にテストを失敗させる
- * @param condition 成功条件
- * @param message 失敗時に表示する内容
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 実際の音声再生を起動せず、時計が通知した音イベントを数える
@@ -36,12 +24,12 @@ struct ClockSoundProbe final : ISoundObserver
 	int chimeCount = 0;
 
 	/**
-	 * @brief 時計以外の音を除き、定期通知の回数を記録する
+	 * @brief 時計以外の音を除き、時計の演出音が通知された回数を記録する
 	 * @param event 発生した音イベント
 	 */
 	void OnSoundEmitted(const ResolvedSoundEvent& event) override
 	{
-		if (event.seLabel == SE_LABEL::CLOCK_CHIME)
+		if (event.seLabel == SELabel::ClockChime)
 		{
 			++chimeCount;
 		}
@@ -49,7 +37,7 @@ struct ClockSoundProbe final : ISoundObserver
 };
 
 /**
- * @brief 分針の取り付け・保存状態・実際の使用経路・定期音イベントを音声再生なしで検証する
+ * @brief 分針の取り付け・保存状態・実際の使用経路・取り付け時に続けて鳴る音イベントを音声再生なしで検証する
  * @return すべて成功した場合は0、それ以外は1
  */
 int main()
@@ -62,7 +50,7 @@ int main()
 		const auto fixture = originalDirectory.parent_path() / "x64" / "GrandfatherClockTests" / "fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "Test scene must exist");
@@ -88,12 +76,12 @@ int main()
 		wrongItem->LoadComponent({ { "ItemId", "other_item" } });
 		scene->UpdateEditor(0.0f);
 
-		Require(!installedHand->GetActive(), "Uninstalled hand must start hidden");
-		Require(completedHand->GetActive(), "Preinstalled hand must be visible at StartEditor");
+		Require(!installedHand->IsActive(), "Uninstalled hand must start hidden");
+		Require(completedHand->IsActive(), "Preinstalled hand must be visible at StartEditor");
 		Require(clock->SaveComponent().at("InstalledHandObject") == installedHand->GetUUID(),
 			"Installed hand reference must be saved by UUID");
-		SoundDataBase::GetInstance().Initialize(originalDirectory / "assets/Sound/SoundDatabase.json");
-		const SoundData& chime = SoundDataBase::GetInstance().GetDefinition(SE_LABEL::CLOCK_CHIME);
+		SoundDataBase::GetInstance().Init(originalDirectory / "assets/Sound/SoundDatabase.json");
+		const SoundData& chime = SoundDataBase::GetInstance().GetDefinition(SELabel::ClockChime);
 		Require(chime.assetKey == "SE_Clock" && !chime.loop && chime.affectsGameplay &&
 			chime.baseVolume == 1.0f && chime.maxDistance > 0.0f,
 			"Clock sound must be a one-shot event that reaches enemy hearing");
@@ -102,11 +90,11 @@ int main()
 		context.target = clockObject;
 		Require(clock->OnItemUsed(*wrongItem, context) == ItemUseResult::Failed,
 			"Another item must be rejected");
-		Require(!installedHand->GetActive() && !clock->SaveComponent().at("IsHandInstalled").get<bool>(),
+		Require(!installedHand->IsActive() && !clock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Rejected item must not change the clock");
 		Require(clock->OnItemUsed(*minuteHand, context) == ItemUseResult::Succeeded,
 			"Minute hand must install successfully");
-		Require(installedHand->GetActive() && clock->SaveComponent().at("IsHandInstalled").get<bool>(),
+		Require(installedHand->IsActive() && clock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Successful installation must display and save the hand");
 		Require(clock->OnItemUsed(*minuteHand, context) == ItemUseResult::Failed,
 			"An installed clock must reject another hand");
@@ -119,23 +107,24 @@ int main()
 		SoundEventSystem::GetInstance().Clear();
 		completedHand->SetActive(false);
 		completedClock->StartRuntime();
-		Require(completedHand->GetActive(), "Preinstalled hand must be visible at StartRuntime");
+		Require(completedHand->IsActive(), "Preinstalled hand must be visible at StartRuntime");
 
 		// 保存済みプレハブを読み直し、参照の付け替え後も実際の分針を消費できることを確かめる。
 		std::filesystem::current_path(originalDirectory);
-		GameObject* savedClockObject = PrefabUtility::InstantiatePrefab("GrandfatherClock_v04");
-		GameObject* savedItemObject = PrefabUtility::InstantiatePrefab("ClockMinuteHand_v04");
+		GameObject* savedClockObject = PrefabUtility::InstantiatePrefab("Clock");
+		GameObject* savedItemObject = PrefabUtility::InstantiatePrefab("ClockMinuteHand");
 		Require(savedClockObject && savedItemObject, "Saved clock prefabs must instantiate");
 		scene->StartEditor();
 		GrandfatherClock* savedClock = savedClockObject->GetComponent<GrandfatherClock>();
 		ItemComponent* savedItem = savedItemObject->GetComponent<ItemComponent>();
 		Require(savedClock && savedItem && savedClockObject->GetLayer() == Layer::Interactable,
 			"Saved clock must be an interactable item target");
-		Require(savedClock->SaveComponent().at("ChimeIntervalSeconds") == 10.0f,
-			"Existing prefab must use the default chime interval");
+		Require(savedClock->SaveComponent().at("CallClockNum") == 5 &&
+			savedClock->SaveComponent().at("ChimeIntervalSeconds") == 2.0f,
+			"Existing prefab must use the default chime count and interval");
 		const std::string handUuid = savedClock->SaveComponent().at("InstalledHandObject").get<std::string>();
 		GameObject* savedHand = scene->FindGameObjectByUUID(handUuid);
-		Require(savedHand && !savedHand->GetActive(), "Saved clock must have a hidden installed hand");
+		Require(savedHand && !savedHand->IsActive(), "Saved clock must have a hidden installed hand");
 		// 非表示の子も階層へ復元されないと、次のプレハブ保存で分針が対象から抜ける。
 		Require(savedHand->GetParent() &&
 			savedHand->GetParent()->GetName() == "GIMMICK_ClockMinuteHandSocket_004" &&
@@ -143,10 +132,10 @@ int main()
 			"Hidden installed hand must stay in the prefab hierarchy");
 		ItemUseContext savedContext{};
 		savedContext.target = savedClockObject;
-		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->GetActive(),
+		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->IsActive(),
 			"Saved minute-hand prefab must install and be consumed");
 		SoundEventSystem::GetInstance().Clear();
-		AssetRegistry::GetInstance().Initialize("assets");
+		AssetRegistry::GetInstance().Init("assets");
 		Require(!AssetRegistry::GetInstance().GetModelPath("clock_v04_MissingMinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetModelPath("clock_v04_MinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetSoundPath("SE_Clock").empty(),
@@ -171,42 +160,44 @@ int main()
 		savedItem->OnInteracted(player);
 		Require(inventory->GetItemCount() == 1, "Minute hand must enter the inventory");
 		Require(inventory->UseSelectedItem(), "Inventory use must install the selected minute hand");
-		Require(inventory->GetItemCount() == 0 && savedItemObject->GetIsDestroy() && savedHand->GetActive() &&
+		Require(inventory->GetItemCount() == 0 && savedItemObject->IsDestroyed() && savedHand->IsActive() &&
 			savedClock->SaveComponent().at("IsHandInstalled").get<bool>(),
 			"Installing the hand must consume it and update the clock");
 		SoundEventSystem::GetInstance().Clear();
 
-		// 時計の音イベントを監視し、取付前・周期到達・長いフレーム・再取付を区別する。
+		// 時計の音イベントを監視し、保存済みの取付状態・取付前・連続音の間隔・長いフレーム・回数到達を区別する。
 		ClockSoundProbe soundProbe;
 		SoundEventSystem::GetInstance().AddObserver(&soundProbe);
 		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() },
-			{ "IsHandInstalled", true }, { "ChimeIntervalSeconds", 2.0f } });
+			{ "IsHandInstalled", true }, { "CallClockNum", 4 }, { "ChimeIntervalSeconds", 2.0f } });
 		savedClock->StartRuntime();
-		Require(savedClock->SaveComponent().at("ChimeIntervalSeconds") == 2.0f,
-			"Chime interval must be saved as a component property");
-		savedClock->UpdateRuntime(1.0f);
-		Require(soundProbe.chimeCount == 0, "Clock must wait for its first full interval");
-		savedClock->UpdateRuntime(1.0f);
-		Require(soundProbe.chimeCount == 1, "Clock must emit at the configured interval");
-		savedClock->UpdateRuntime(4.5f);
-		Require(soundProbe.chimeCount == 2, "A long frame must emit only once");
-		savedClock->UpdateRuntime(1.5f);
-		Require(soundProbe.chimeCount == 3, "Clock must carry fractional time to the next interval");
+		Require(savedClock->SaveComponent().at("CallClockNum") == 4 &&
+			savedClock->SaveComponent().at("ChimeIntervalSeconds") == 2.0f,
+			"Chime count and interval must be saved as component properties");
+		savedClock->UpdateRuntime(10.0f);
+		Require(soundProbe.chimeCount == 0, "A clock loaded as installed must not chime again at Play start");
 		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() },
-			{ "IsHandInstalled", false }, { "ChimeIntervalSeconds", 2.0f } });
+			{ "IsHandInstalled", false }, { "CallClockNum", 4 }, { "ChimeIntervalSeconds", 2.0f } });
 		savedClock->StartRuntime();
 		savedClock->UpdateRuntime(10.0f);
-		Require(soundProbe.chimeCount == 3, "Uninstalled clock must stay silent");
+		Require(soundProbe.chimeCount == 0, "Uninstalled clock must stay silent");
 		Require(savedClock->OnItemUsed(*minuteHand, savedContext) == ItemUseResult::Succeeded &&
-			soundProbe.chimeCount == 4, "Installing the hand must emit immediately");
+			soundProbe.chimeCount == 1, "Installing the hand must emit the first chime immediately");
 		savedClock->UpdateRuntime(1.0f);
-		Require(soundProbe.chimeCount == 4, "Installation must reset the periodic timer");
+		Require(soundProbe.chimeCount == 1, "The next chime must wait for the configured interval");
 		savedClock->UpdateRuntime(1.0f);
-		Require(soundProbe.chimeCount == 5, "Clock must resume periodic emits after installation");
+		Require(soundProbe.chimeCount == 2, "Clock must emit the next chime at the configured interval");
+		savedClock->UpdateRuntime(4.5f);
+		Require(soundProbe.chimeCount == 3, "A long frame must emit only once");
+		savedClock->UpdateRuntime(1.5f);
+		Require(soundProbe.chimeCount == 4, "Clock must carry fractional time to the next chime");
+		savedClock->UpdateRuntime(10.0f);
+		savedClock->UpdateRuntime(10.0f);
+		Require(soundProbe.chimeCount == 4, "Clock must stop after chiming CallClockNum times");
 		SoundEventSystem::GetInstance().RemoveObserver(&soundProbe);
 		SoundEventSystem::GetInstance().Clear();
 
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cout << "GrandfatherClockTests passed\n";
 		return 0;
@@ -214,7 +205,7 @@ int main()
 	catch (const std::exception& error)
 	{
 		SoundEventSystem::GetInstance().Clear();
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cerr << "GrandfatherClockTests failed: " << error.what() << '\n';
 		return 1;

@@ -1,0 +1,34 @@
+{{svg_defs}}
+<header class="page-head">
+  <div class="page-head-inner">
+    <div class="eyebrow">DirectXFrameworkVer2 ／ 汎用パーティクルの実装解説 ／ 全コード掲載</div>
+    <h1>火花で学ぶ<span class="spark-word">パーティクル</span></h1>
+    <p class="lead">敵が鉈（なた）を床に引きずると、刃のところから火花が散ります。この教科書では、その火花を作るプログラムを最初から最後まで、全部のコードを見ながら読んでいきます。数学やC++の言葉も、出てきたところで1つずつ説明します。</p>
+    <figure class="screen" aria-label="鉈の火花のシミュレーション">
+      <canvas id="hero-canvas" height="220"></canvas>
+      <div class="screen-bar">
+        <span>実際のプリセット CleaverSpark と同じ数値で動いています（目盛り1つ＝10単位≒70cm）</span>
+        <button type="button" id="hero-toggle">一時停止</button>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<div class="cover">
+  <section aria-labelledby="chapters-heading">
+    <h2 id="chapters-heading">目次</h2>
+    <p>はじめての人は{{link:intro}}から順に読んでください。C++やベクトルに自信がない人は、{{link:toolbox}}を先に読むと楽になります。</p>
+    {{chapter_list}}
+  </section>
+
+  <section aria-labelledby="changelog-heading">
+    <h2 id="changelog-heading">更新履歴</h2>
+    <dl class="changelog">
+      <dt>2026-11-17</dt><dd>1ページの教科書を、章ごとのページに分けたサイトにしました。コードはビルドのたびにリポジトリの最新のソースから取り込みます。</dd>
+      <dt>2026-11-16</dt><dd>初版。汎用パーティクルと鉈の火花の全14章。</dd>
+    </dl>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>

@@ -1,0 +1,94 @@
+<p>コードを読む前に、よく出てくる言葉と数学の道具をまとめておきます。全部を覚えなくても、コードの中で出てきたときにここへ戻ってくれば大丈夫です。</p>
+
+  <h3 id="sec-1">{{ch:toolbox}}-1　C++の読み方ミニ講座</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>書き方</th><th>意味</th><th>たとえ</th></tr></thead>
+      <tbody>
+        <tr><td><code>// …</code>　<code>/** … */</code></td><td>コメント。コンピューターは読まない。<code>/** */</code>の中の<code>@brief</code>は「短い説明」、<code>@param</code>は「受け取る値の説明」、<code>@return</code>は「返す値の説明」</td><td>教科書の欄外のメモ</td></tr>
+        <tr><td><code>float</code> <code>int</code> <code>bool</code></td><td>小数・整数・はい/いいえ（<code>true</code>/<code>false</code>）の入れ物</td><td>中身の種類が決まった箱</td></tr>
+        <tr><td><code>0.5f</code></td><td>最後の<code>f</code>は「float（小数）の数です」という印</td><td></td></tr>
+        <tr><td><code>std::string</code></td><td>文字列（文字の並び）</td><td>名札</td></tr>
+        <tr><td><code>const</code></td><td>「この値は変えません」という約束</td><td>油性ペンで書いた字</td></tr>
+        <tr><td><code>型&amp; 名前</code></td><td>参照。コピーを作らず、本物をそのまま渡す</td><td>本人に直接会う</td></tr>
+        <tr><td><code>型* 名前</code></td><td>ポインタ。ものが置いてある「住所」。<code>nullptr</code>は「住所なし」</td><td>住所を書いたメモ</td></tr>
+        <tr><td><code>struct</code> / <code>class</code></td><td>データと処理をひとまとめにした設計図。<code>public:</code>は外から使える部分、<code>private:</code>は中だけで使う部分</td><td>ロボットの設計図と操作パネル</td></tr>
+        <tr><td><code>enum class</code></td><td>選択肢に名前を付けたもの</td><td>アンケートの選択肢</td></tr>
+        <tr><td><code>std::vector&lt;T&gt;</code></td><td>のびちぢみする配列。<code>push_back</code>で末尾に追加、<code>size()</code>で個数</td><td>何人でも並べる列</td></tr>
+        <tr><td><code>std::shared_ptr&lt;T&gt;</code></td><td>みんなで共有する持ち物。最後の1人が手放したら自動で片付く</td><td>図書室の本</td></tr>
+        <tr><td><code>std::map&lt;名前, 物&gt;</code></td><td>名前から物を探せる辞書</td><td>五十音順の名簿</td></tr>
+        <tr><td><code>namespace { … }</code></td><td>このファイルの中だけで使う道具をしまう箱</td><td>自分の机の引き出し</td></tr>
+        <tr><td><code>constexpr</code></td><td>プログラムを動かす前から決まっている数（定数）</td><td>教室の決まり</td></tr>
+        <tr><td><code>static</code></td><td>クラスに付く場合は「オブジェクトがいなくても使える」。関数の中の変数に付く場合は「1回だけ作られ、ずっと残る」</td><td>学校に1つしかない設備</td></tr>
+        <tr><td><code>override</code></td><td>親クラスで決められた仕事を、自分用に書き直したという印</td><td>決まった係の仕事を自分のやり方でやる</td></tr>
+        <tr><td><code>if</code> <code>for</code> <code>while</code></td><td>条件分岐・決まった回数のくり返し・条件が続く間のくり返し</td><td></td></tr>
+        <tr><td><code>break</code> / <code>continue</code></td><td>くり返しを途中でやめる / 今回の分を飛ばして次へ進む</td><td></td></tr>
+        <tr><td><code>a ? b : c</code></td><td>aが正しければb、違えばc</td><td>「晴れなら外、雨なら体育館」</td></tr>
+        <tr><td><code>[&amp;](…) { … }</code></td><td>ラムダ式。その場で作る小さな関数</td><td>その場で書く付せん</td></tr>
+        <tr><td><code>template&lt;typename T&gt;</code></td><td>型をあとから決められる関数のひな形</td><td>型紙</td></tr>
+        <tr><td><code>(std::max)(a, b)</code></td><td>大きい方。名前をかっこで囲むのは、Windowsの<code>max</code>という別の名前とぶつからないようにするため</td><td></td></tr>
+        <tr><td><code>std::clamp(x, a, b)</code></td><td>xがaより小さければa、bより大きければbにする</td><td>柵（さく）の中に戻す</td></tr>
+        <tr><td><code>MathUtility::FiniteOr(x, y)</code></td><td>xが壊れた数（NaNや無限大）ならyを使う。このプロジェクトの道具</td><td>「読めない字なら代わりの字」</td></tr>
+        <tr><td><code>MathUtility::ZeroEpsilon</code></td><td>0.000001。「ほぼ0か」を調べるときに使う。コンピューターの小数はぴったり0になりにくいため</td><td>はかりの誤差</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="sec-2">{{ch:toolbox}}-2　ベクトルは「矢印」</h3>
+  <p><strong>ベクトル</strong>は、向きと長さを持った矢印です。3Dのゲームでは<code>Vector3(x, y, z)</code>の3つの数で表します。このゲームでは<strong>yが上</strong>です。位置（原点からの矢印）にも、速度（1秒でどっちへどれだけ進むか）にも使います。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>道具</th><th>コード</th><th>やること</th></tr></thead>
+      <tbody>
+        <tr><td>足し算・引き算</td><td><code>a + b</code>　<code>a - b</code></td><td>矢印をつなぐ。<code>b - a</code>は「aからbへ向かう矢印」</td></tr>
+        <tr><td>数を掛ける</td><td><code>v * 2.0f</code></td><td>向きはそのまま、長さを2倍にする</td></tr>
+        <tr><td>長さ</td><td><code>v.Length()</code></td><td>矢印の長さ。三平方の定理 √(x²+y²+z²) で求める</td></tr>
+        <tr><td>長さの2乗</td><td><code>v.LengthSquared()</code></td><td>√を計算しない分速い。「0に近いか」を調べるだけならこれで十分</td></tr>
+        <tr><td>正規化</td><td><code>v.Normalize()</code></td><td>長さを1にそろえて「向きだけ」にする（単位ベクトル）</td></tr>
+        <tr><td>内積</td><td><code>a.Dot(b)</code></td><td>2つの矢印がどれくらい同じ向きか。長さ1どうしなら、同じ向きで1、直角で0、逆向きで−1</td></tr>
+        <tr><td>外積</td><td><code>a.Cross(b)</code></td><td>aとbの<strong>両方に直角</strong>な矢印を作る。板をカメラに向けるときに大活躍する</td></tr>
+        <tr><td>変換</td><td><code>Vector3::Transform(p, m)</code></td><td>行列mで、点pを動かす・回す・大きくする</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 560 200" width="560" role="img" aria-label="内積と外積の図。左は2本の矢印の間の角度、右は2本の矢印の両方に直角な3本目の矢印">
+        <text x="130" y="22" text-anchor="middle" class="ink">内積：どれくらい同じ向き？</text>
+        <line x1="40" y1="160" x2="220" y2="160" class="stroke-ink" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+        <line x1="40" y1="160" x2="170" y2="60" class="stroke-accent" stroke-width="2.5" marker-end="url(#arrow-accent)"/>
+        <path d="M80,160 A40,40 0 0 0 72,136" class="fill-none stroke-spark" stroke-width="2"/>
+        <text x="92" y="146" class="fill-spark mono">θ</text>
+        <text x="222" y="178" class="ink mono">a</text>
+        <text x="174" y="56" class="fill-accent mono">b</text>
+        <text x="130" y="194" text-anchor="middle" class="muted-fill">長さ1どうしなら a·b ＝ cos θ</text>
+        <text x="420" y="22" text-anchor="middle" class="ink">外積：両方に直角な矢印</text>
+        <line x1="360" y1="150" x2="500" y2="150" class="stroke-ink" stroke-width="2.5" marker-end="url(#arrow-ink)"/>
+        <line x1="360" y1="150" x2="300" y2="185" class="stroke-accent" stroke-width="2.5" marker-end="url(#arrow-accent)"/>
+        <line x1="360" y1="150" x2="360" y2="45" class="stroke-spark" stroke-width="2.5" marker-end="url(#arrow-spark)"/>
+        <text x="502" y="168" class="ink mono">a</text>
+        <text x="282" y="186" class="fill-accent mono">b</text>
+        <text x="368" y="52" class="fill-spark mono">a × b</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:toolbox}}-1　内積と外積。外積は、床の上の2本の矢印から「上向き」の矢印を作るような計算です。</figcaption>
+  </figure>
+
+  <h3 id="sec-3">{{ch:toolbox}}-3　行列は「変換の表」</h3>
+  <p><strong>行列</strong>（<code>Matrix</code>）は、「動かす・回す・大きくする」をまとめて書いた表です。点に行列を掛けると、その変換をした後の点が求まります。行列どうしを掛けると、変換を順番に続けた1つの表になります。このプロジェクトでは<code>A * B</code>が「先にA、次にB」の順番です。</p>
+
+  <h3 id="sec-4">{{ch:toolbox}}-4　サイコロ（乱数）</h3>
+  <p>粒が全部同じ向き・同じ速さで飛ぶと、機械的でつまらない見た目になります。そこで<strong>乱数</strong>（ランダムな数）で少しずつばらつかせます。このプロジェクトには乱数の道具がまとまった<code>RandomUtility</code>があり、今回<code>Between</code>という関数を追加しました。</p>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Physics/RandomUtility.h" start="inline float Between(" end="block"-->
+  <div class="explain">
+    <p><code>Float01()</code>は「0以上1未満」の数を返すサイコロです。<code>Between(first, second)</code>は、その結果を2つの数の間に広げます。たとえば<code>Between(12, 40)</code>なら、12〜40の間のどこかの数が出ます。</p>
+    <p>式は「小さい方 ＋ （大きい方 − 小さい方）× サイコロ」です。サイコロが0なら小さい方、1に近いほど大きい方になります。</p>
+    <p>最初に<code>first &lt; second ? first : second</code>で小さい方と大きい方を決め直しているのは、設定画面で「下限40・上限12」のように逆に入れられても、範囲の外の数を返さないためです。</p>
+  </div>
+
+  <h3 id="sec-5">{{ch:toolbox}}-5　指数関数 exp（だんだん減る）</h3>
+  <p>空気の抵抗で速さが落ちる様子は、<code>std::exp(-k × 時間)</code>という式で表します。exp（エクスポネンシャル）は「同じ時間がたつと、同じ<strong>割合</strong>だけ減る」減り方です。たとえば k＝1.5 なら、1秒ごとに速さが約22%に減ります。</p>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>「毎フレーム速さを0.98倍にする」と書くと、1秒60フレームのパソコンと30フレームのパソコンで減り方が変わってしまいます。expを使うと、フレームの数に関係なく「1秒たてば同じだけ減る」ようになります。</p>
+  </div>

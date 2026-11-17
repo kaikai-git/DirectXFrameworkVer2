@@ -1,0 +1,63 @@
+Blender 4.5.13 LTS (hash daeeeca98fb0 built 2026-08-25 01:50:50)
+Fra:1 Mem:10.53M (Peak 10.53M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Synchronizing object | GEO_KitchenSink_002
+Fra:1 Mem:10.53M (Peak 10.53M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Synchronizing object | PREVIEW_Fill
+Fra:1 Mem:10.54M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Initializing
+Fra:1 Mem:10.34M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Waiting for render to start
+Fra:1 Mem:10.34M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Scene
+Fra:1 Mem:10.34M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Shaders
+Fra:1 Mem:10.34M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Procedurals
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Background
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Camera
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Objects
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Particle Systems
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Meshes
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | KitchenSink_v02, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | KitchenSink_v02, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | KitchenSink_v02, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | KitchenSink_v02, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:10.42M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:10.43M (Peak 10.54M) | Time:00:00.00 | Mem:0.01M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:10.43M (Peak 10.54M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Objects Flags
+Fra:1 Mem:10.43M (Peak 10.54M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:10.43M (Peak 10.54M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Images
+Fra:1 Mem:10.43M (Peak 10.54M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | KitchenSink_v02, ViewLayer | Updating Images | Loading T_KitchenSink_002.png
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.02M, Peak:6.02M | KitchenSink_v02, ViewLayer | Updating Camera Volume
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.02M, Peak:6.02M | KitchenSink_v02, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Lights
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Integrator
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Film
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.02M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Baking
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:16.44M (Peak 16.44M) | Time:00:00.04 | Mem:6.10M, Peak:6.10M | KitchenSink_v02, ViewLayer | Sample 0/24
+Fra:1 Mem:92.38M (Peak 92.38M) | Time:00:00.23 | Remaining:00:04.40 | Mem:81.85M, Peak:81.85M | KitchenSink_v02, ViewLayer | Sample 1/24
+Fra:1 Mem:124.27M (Peak 172.11M) | Time:00:09.04 | Mem:81.85M, Peak:81.85M | KitchenSink_v02, ViewLayer | Sample 24/24
+Fra:1 Mem:124.27M (Peak 172.11M) | Time:00:09.04 | Mem:81.85M, Peak:81.85M | KitchenSink_v02, ViewLayer | Finished
+Saved: 'D:\GitHub\DirectXFrameworkVer2\DirectXFrameworkVer2\assets\Model\KitchenSink_v02\preview_kitchen_sink_v02.png'
+Time: 00:09.30 (Saving: 00:00.25)
+
+BlenderMCP: cannot start server in background mode (blender -b) - commands would never execute
+BlenderMCP: run Blender with a GUI, or use a virtual display: xvfb-run -a blender
+BlenderMCP addon registered
+BlenderMCP server stopped
+BlenderMCP addon unregistered
+
+FBX export starting... 'D:\\GitHub\\DirectXFrameworkVer2\\DirectXFrameworkVer2\\assets\\Model\\KitchenSink_v02\\GEO_KitchenSink_002.fbx'
+export finished in 0.0060 sec.
+
+FBX export starting... 'D:\\GitHub\\DirectXFrameworkVer2\\DirectXFrameworkVer2\\assets\\Model\\KitchenSink_v02\\COL_KitchenSink_002.fbx'
+export finished in 0.0056 sec.
+Info: Saved as "kitchen_sink_v02.blend"
+Info: Saved as "kitchen_sink_v02.blend"
+SINK_V02_COMPLETE {"GEO_KitchenSink_002": {"vertices": 84, "triangles": 100, "dimensions_blender_xyz": [4.5901618003845215, 2.0909082889556885, 3.6574037075042725]}, "COL_KitchenSink_002": {"vertices": 8, "triangles": 12, "dimensions_blender_xyz": [4.5901618003845215, 2.026824712753296, 2.6825621128082275]}}
+
+Blender quit

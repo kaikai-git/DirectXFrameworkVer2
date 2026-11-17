@@ -1,12 +1,13 @@
 ﻿#include "PostProcess.h"
 #include "Renderer.h"
+#include "ScreenEffectState.h"
 #include "imgui.h"
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <system_error>
 
-bool PostProcess::Initialize()
+bool PostProcess::Init()
 {
 	// 既に初期化済みなら作り直さない
 	if (mInitialized)
@@ -48,7 +49,7 @@ bool PostProcess::Initialize()
 	if (FAILED(mShader.Create(
 		"Shader/PostProcess/PostProcessVertexShader.hlsl",
 		"Shader/PostProcess/PostProcessPixelShader.hlsl",
-		InputElementType::SPRITE)))
+		InputElementType::Sprite)))
 	{
 		return false;
 	}
@@ -60,20 +61,7 @@ bool PostProcess::Initialize()
 	}
 
 	// ポストプロセス用のClampサンプラーを作成
-	D3D11_SAMPLER_DESC samplerDesc{};
-	samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-	samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-	samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-	samplerDesc.MinLOD = 0.0f;
-	samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-	const HRESULT result = Renderer::GetDevice()->CreateSamplerState(
-		&samplerDesc,
-		mClampSamplerState.GetAddressOf());
-
-	if (FAILED(result))
+	if (FAILED(Renderer::CreateLinearClampSampler(mClampSamplerState.GetAddressOf())))
 	{
 		return false;
 	}
@@ -190,6 +178,21 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	VHS::VHSSettings vhsSettings = mVHS.GetSetting();
 	vhsSettings.time = std::chrono::duration<float>(std::chrono::steady_clock::now() - mAnimationStartTime).count();
 	constantBuffer.vhs = vhsSettings;
+
+	// 視界ぼかしはプレイヤーの見え方を表す演出なので、ゲーム画面だけに適用してSceneViewの確認を妨げない。
+	// 画質設定の一括無効とは独立させ、ポストプロセスを切っていても演出の見え方は変えない。
+	if (applyEffects)
+	{
+		constantBuffer.visionBlur.strength = ScreenEffectState::GetVisionBlurStrength();
+		constantBuffer.visionBlur.maxRadiusPixels = ScreenEffectState::GetVisionBlurRadiusPixels();
+
+		// 被ダメージのビネットも同じ理由で、ゲーム画面だけに画質設定とは独立して適用する。
+		const ScreenEffectState::DamageVignette& damageVignette = ScreenEffectState::GetDamageVignette();
+		constantBuffer.damageVignette.color = damageVignette.color;
+		constantBuffer.damageVignette.intensity = damageVignette.intensity;
+		constantBuffer.damageVignette.radius = damageVignette.radius;
+		constantBuffer.damageVignette.smoothness = damageVignette.smoothness;
+	}
 
 	//CPU側の値をGPU上の定数バッファへ転送
 	deviceContext->UpdateSubresource(

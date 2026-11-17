@@ -15,7 +15,7 @@ namespace
 	static_assert(sizeof(ScreenConstants) == 16);
 }
 
-TelevisionScreenRenderer::TelevisionScreenRenderer(GameObject* owner, const int& updateOrder)
+TelevisionScreenRenderer::TelevisionScreenRenderer(GameObject* owner, int updateOrder)
 	: MeshRenderer(owner, updateOrder)
 {
 	RegisterFloatProperty("Brightness", "Screen Brightness", mBrightness, 0.01f, 0.0f, 2.0f);
@@ -60,7 +60,7 @@ bool TelevisionScreenRenderer::BindDrawShader()
 		// 失敗しても毎フレーム再コンパイルせず、消灯時の通常描画へ戻せる状態を保つ。
 		mTriedCreateShader = true;
 		if (FAILED(mScreenShader.Create("Shader/ModelVertexShader.hlsl",
-			"Shader/TelevisionPixelShader.hlsl", InputElementType::MODEL)) ||
+			"Shader/TelevisionPixelShader.hlsl", InputElementType::Model)) ||
 			!Renderer::CreateConstantBuffer(sizeof(ScreenConstants), mScreenBuffer.GetAddressOf()))
 		{
 			return false;

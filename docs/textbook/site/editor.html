@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第9章 調整パネル ParticleEffectEditor｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第9章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html" aria-current="page"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第9章</div>
+      <h1 class="chapter-title">調整パネル ParticleEffectEditor</h1>
+<p>レシピの選択・編集・保存のボタンをまとめた部品です。じょうろ（ParticleEmitter）と鉈のスイッチ（WeaponSparkEmitter）のどちらのInspectorにも、同じパネルを出すために使います。同じ画面を2か所に別々に書くと、片方だけ直し忘れることがあるからです。</p>
+
+  <h3 id="sec-1">9-1　パネルが覚えていること</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.h">ParticleEffectEditor.h</span><span class="code-lines">全25行</span></figcaption><pre><code class="language-cpp">#pragma once
+#include &lt;string&gt;
+
+/**
+ * @brief パーティクル設定の選択・編集・保存を行うInspector用のGUI
+ *
+ * 設定はParticleEffectLibraryで共有しているため、ここで値を変えると同じ設定を使う全ての粒へその場で反映される。
+ * ParticleEmitterと用途ごとのComponent（鉈の火花など）のどちらからも同じ操作で調整できるよう、GUIをここへまとめる。
+ * 保持するのは別名保存の入力欄だけで、設定の値は持たない。
+ */
+class ParticleEffectEditor
+{
+public:
+	/**
+	 * @brief 設定名の選択欄と、選んだ設定の編集欄・保存ボタンを表示する
+	 * @param label 見出しとImGuiのIDに使う名前。同じComponentで複数表示する場合は別の名前にする
+	 * @param effectName 選択中の設定名。別の設定を選ぶか別名で保存すると書き換わる
+	 * @return 設定名を変えた場合はtrue
+	 */
+	bool Draw(const char* label, std::string&amp; effectName);
+
+private:
+	char mNewName[64]{};	//別名で保存するときの入力中の名前
+	std::string mStatus;	//直前の保存・読み込みの結果。成功したかを画面で確かめられるように表示する
+};</code></pre></figure>
+  <div class="explain">
+    <p>パネルが覚えているのは、「別名で保存」の入力欄の文字<code>mNewName</code>と、直前の保存の結果のメッセージ<code>mStatus</code>だけです。レシピの値そのものは図書室が持っているので、パネルは持ちません。</p>
+  </div>
+
+  <h3 id="sec-2">9-2　レシピを選ぶ欄</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.cpp">ParticleEffectEditor.cpp</span><span class="code-lines">1〜32行目</span></figcaption><pre><code class="language-cpp">#include "ParticleEffectEditor.h"
+#include "ParticleEffectLibrary.h"
+#include &lt;imgui.h&gt;
+
+bool ParticleEffectEditor::Draw(const char* label, std::string&amp; effectName)
+{
+	bool isNameChanged = false;
+	ImGui::PushID(label);
+
+	ParticleEffectLibrary&amp; library = ParticleEffectLibrary::GetInstance();
+	if (ImGui::BeginCombo(label, effectName.c_str()))
+	{
+		// フォルダの一覧は開いている間だけ読み、Inspectorを表示しているだけで毎フレームファイルを走査しないようにする。
+		for (const std::string&amp; name : library.GetEffectNames())
+		{
+			const bool isSelected = name == effectName;
+			if (ImGui::Selectable(name.c_str(), isSelected))
+			{
+				isNameChanged = !isSelected;
+				effectName = name;
+			}
+		}
+		ImGui::EndCombo();
+	}
+
+	const std::shared_ptr&lt;ParticleEffect&gt; effect = library.Get(effectName);
+	if (!effect)
+	{
+		ImGui::TextDisabled("Invalid effect name. Use letters, digits, '_' or '-'.");
+		ImGui::PopID();
+		return isNameChanged;
+	}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>ImGui::PushID(label)</code>〜<code>PopID()</code>：ImGuiは、部品を名前で見分けます。鉈のスイッチのように1つの画面に2つのパネル（火花と光）を出すと、同じ名前のボタンが2つになり、どちらが押されたか分からなくなります。そこで、パネルごとに名前の前に札を付けて区別します。</li>
+      <li><code>BeginCombo</code>：レシピを選ぶ欄。開いている間だけフォルダの一覧を読みます。毎フレームファイルを調べると無駄が多いからです。</li>
+      <li>選ばれた名前が今の名前と違えば、<code>isNameChanged</code>を<code>true</code>にします。</li>
+      <li>図書室から借りられない名前（使えない文字が入っている名前）なら、注意の文を出して帰ります。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">9-3　編集・保存のボタン</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectEditor.cpp">ParticleEffectEditor.cpp</span><span class="code-lines">34〜77行目</span></figcaption><pre><code class="language-cpp">	if (ImGui::TreeNodeEx("Effect Settings", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::TextDisabled("Shared by every user of '%s'.", effectName.c_str());
+		effect-&gt;DrawInspector();
+
+		ImGui::Separator();
+		if (ImGui::Button("Save"))
+		{
+			mStatus = library.Save(effectName) ? "Saved." : "Save failed.";
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Reload"))
+		{
+			mStatus = library.Reload(effectName) ? "Reloaded." : "No saved file to reload.";
+		}
+
+		ImGui::InputText("New Name", mNewName, sizeof(mNewName));
+		ImGui::SameLine();
+		if (ImGui::Button("Save As"))
+		{
+			const std::string newName = mNewName;
+			if (library.SaveAs(effectName, newName))
+			{
+				// 別名で保存した後は新しい設定を編集できるよう、この利用者の参照先も切り替える。
+				effectName = newName;
+				isNameChanged = true;
+				mNewName[0] = '\0';
+				mStatus = "Saved as a new effect.";
+			}
+			else
+			{
+				mStatus = "Save As failed. Use letters, digits, '_' or '-'.";
+			}
+		}
+		if (!mStatus.empty())
+		{
+			ImGui::TextDisabled("%s", mStatus.c_str());
+		}
+		ImGui::TreePop();
+	}
+
+	ImGui::PopID();
+	return isNameChanged;
+}</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>TreeNodeEx(…, DefaultOpen)</code>：開け閉めできる見出し。最初から開いた状態にしています。</li>
+      <li>「このレシピを使っている全員に反映されます」という注意を出してから、<a href="effect.html">第4章</a>の<code>DrawInspector</code>でつまみを並べます。</li>
+      <li><strong>Save</strong>：図書室の<code>Save</code>を呼び、結果のメッセージを表示します。</li>
+      <li><strong>Reload</strong>：保存していない変更を捨てて、ファイルから読み直します。</li>
+      <li><strong>Save As</strong>：入力した名前で保存し、成功したら、このパネルが使うレシピも新しい名前に切り替えます。続けて新しいレシピを編集できるようにするためです。</li>
+    </ul>
+  </div>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>Play中にInspectorで値を変えると、Stopしたときにシーンは元に戻りますが、図書室のレシピは戻りません（シーンとは別の場所にあるからです）。ただしファイルには、<strong>Saveを押すまで書き込まれません</strong>。ゲームを終える前に、気に入った値はSaveしましょう。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="emitter.html"><span class="pager-dir">← 前の章</span><span>第8章　じょうろ ParticleEmitter</span></a><a class="next" href="weapon-spark.html"><span class="pager-dir">次の章 →</span><span>第10章　鉈の火花 WeaponSparkEmitter</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

@@ -7,20 +7,20 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 6.5,
-                        "y": 4.900000095367432,
-                        "z": 58.599998474121094
+                        "x": -71.1534194946289,
+                        "y": 4.900007724761963,
+                        "z": -12.856389999389648
                     },
                     "Rotation": {
                         "w": 1.0,
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": -0.0,
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.0,
-                        "y": 5.0,
-                        "z": 5.0
+                        "x": 7.0,
+                        "y": 7.0,
+                        "z": 7.0
                     },
                     "Type": "Transform"
                 },
@@ -153,8 +153,8 @@
                     "CloseAngle": 0.0,
                     "Enable": true,
                     "LockerCamTObj": "1b53bcfa-cf08d046-8c1e9e1d-bcba9fd1",
-                    "OpenAngle": 90.0,
-                    "OpenDuration": 1.0,
+                    "OpenAngle": -90.0,
+                    "OpenDuration": 0.5,
                     "Type": "LockerBehaviour"
                 }
             ],
@@ -173,7 +173,7 @@
                     "Position": {
                         "x": 0.20000000298023224,
                         "y": 1.5,
-                        "z": -1.399999976158142
+                        "z": -0.20000000298023224
                     },
                     "Rotation": {
                         "w": 1.0,

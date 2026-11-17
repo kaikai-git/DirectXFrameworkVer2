@@ -1,0 +1,66 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DoorBarricadePlank_003",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.8,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.03,
+                    "TexPass": "GEO_DoorBarricadePlank_003",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.003725767135620117,
+                        "y": 0.0,
+                        "z": -0.0037257689982652664
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.672129154205322,
+                        "y": 0.5722799301147461,
+                        "z": 0.11177350208163261
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WoodPlankPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0d9d3f20-1300-43a0-9e2b-3982b02c1be1"
+        }
+    ]
+}

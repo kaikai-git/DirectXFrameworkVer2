@@ -4,7 +4,7 @@ enum class GameObjectSpace
 {
 	World,
 	UI,
-	MAX
+	Max
 };
 
 inline const char* GameObjectSpaceToString(GameObjectSpace space)

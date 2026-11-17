@@ -1,18 +1,13 @@
 ﻿#include "CameraComponent.h"
 #include "Transform.h"
 #include "GameObject.h"
+#include <algorithm>
+#include <cmath>
 
-CameraComponent::CameraComponent(GameObject* owner, const int& updateOrder)
+CameraComponent::CameraComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 }
-
-void CameraComponent::Draw(Renderer* renderere)
-{
-	//SetCamera(renderere);
-
-}
-
 
 
 //=======================================
@@ -35,27 +30,51 @@ void CameraComponent::SetCamera(Renderer* renderere)
 	Vector3 forward = Vector3::TransformNormal(Vector3(0.0f, 0.0f, 1.0f), rotMatrix);
 	Vector3 up = Vector3::TransformNormal(Vector3(0.0f, 1.0f, 0.0f), rotMatrix);
 
+	// 上書きがある間はTransformを無視し、指定された視点から映す。
+	// 上方向をワールドの真上に固定し、敵の視野角を水平面で判定しているのと同じ傾きの無い画面にする。
+	if (mHasViewOverride)
+	{
+		pos = mViewOverride.position;
+		forward = mViewOverride.forward;
+		up = Vector3::UnitY;
+	}
+
 	Vector3 target = pos + forward;
 
-	m_ViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //左手系
+	mViewMatrix = DirectX::XMMatrixLookAtLH(pos, target, up); //左手系
 
-	renderere->SetViewMatrix(&m_ViewMatrix);
-
-	//プロジェクション行列の生成
-	constexpr float fieldOfView = DirectX::XMConvertToRadians(45.0f);    // 視野角
+	renderere->SetViewMatrix(&mViewMatrix);
 
 	float aspectRatio = static_cast<float>(renderere->GetWidth()) / static_cast<float>(renderere->GetHeight());	// アスペクト比	 //todo渡し方かんがえる
-	float nearPlane = 1.0f;       // ニアクリップ
+
+	float fieldOfView = DirectX::XMConvertToRadians(FieldOfViewDegrees);    // 縦の視野角
+	float nearPlane = NearPlane;       // ニアクリップ
 	float farPlane = 1000.0f;      // ファークリップ
+	// 上書きは水平視野角で指定されるため、このウィンドウのアスペクト比で縦の視野角へ換算する。
+	if (mHasViewOverride)
+	{
+		fieldOfView = CalculateVerticalFov(DirectX::XMConvertToRadians(mViewOverride.horizontalFovDegrees), aspectRatio);
+		nearPlane = mViewOverride.nearPlane;
+	}
 
 	//プロジェクション行列の生成
-	m_ProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //左手系
-	renderere->SetProjectionMatrix(&m_ProjMatrix);
+	mProjMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane, farPlane); //左手系
+	renderere->SetProjectionMatrix(&mProjMatrix);
 }
 
+void CameraComponent::SetViewOverride(const Vector3& position, const Vector3& forward, float horizontalFovDegrees, float nearPlane)
+{
+	mViewOverride.position = position;
+	mViewOverride.forward = forward;
+	mViewOverride.forward.Normalize();
+	mViewOverride.horizontalFovDegrees = (std::min)(horizontalFovDegrees, MaxOverrideHorizontalFovDegrees);
+	mViewOverride.nearPlane = nearPlane;
+	mHasViewOverride = true;
+}
 
-
-//void CameraComponent::LoadComponent(nlohmann::json compJson)
-//{
-//	
-//}
+float CameraComponent::CalculateVerticalFov(float horizontalFovRadians, float aspectRatio)
+{
+	// ニアクリップ面の半分の幅は tan(水平/2)、半分の高さは tan(縦/2) に比例し、その比がアスペクト比になる
+	// そのため tan(縦/2) = tan(水平/2) / アスペクト比 から縦の視野角を逆算する
+	return 2.0f * std::atan(std::tan(horizontalFovRadians * 0.5f) / aspectRatio);
+}

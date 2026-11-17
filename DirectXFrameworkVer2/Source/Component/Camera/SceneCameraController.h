@@ -16,7 +16,7 @@ class SceneCameraController : public Component
 	DECLARE_COMPONENT(SceneCameraController)
 
 public:
-    SceneCameraController(GameObject* owner, const int& updateOrder = 0);
+    SceneCameraController(GameObject* owner, int updateOrder = 0);
 
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;
@@ -25,14 +25,26 @@ public:
     void DebugComponent() override;
     void SetAcceptInput(bool acceptInput);
 
+	/**
+	 * @brief 現在の向きを保ったまま、指定した球が画面に収まる位置までカメラを移動する
+	 * @param center 映したい範囲の中心のワールド座標
+	 * @param radius 映したい範囲を包む球の半径
+	 */
+	void FocusOn(const DirectX::SimpleMath::Vector3& center, float radius);
+
 private:
 	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
-	void InitializeView();
+	void InitView();
 	/**
 	 * @brief SceneViewの入力をカメラの移動と回転へ反映する
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateViewInput(float deltaTime);
+	/**
+	 * @brief 同じGameObjectのカメラが、敵視点などで表示専用の視点に上書きされているかを返す
+	 * @return 上書き中で、Transformを動かしても画面に反映されない場合はtrue
+	 */
+	bool IsShowingEnemyView() const;
 
     float mYaw = 0.0f;
     float mPitch = 0.0f;

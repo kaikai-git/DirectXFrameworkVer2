@@ -1,0 +1,151 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -335.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "8d2f4a61-0c5e-4b93-a7f8-1e6b39d05c24",
+                    "Enable": true,
+                    "FadeInDuration": 0.25,
+                    "FadeOutDuration": 0.4000000059604645,
+                    "KeyIconObject": "a47c0e95-3b18-4d2a-8f6e-72d1c5b9e831",
+                    "LabelTextObject": "e93b6d07-58a4-4c1f-b2e9-0d7f46a1c358",
+                    "Type": "ActionHintBanner"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintBanner",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "5b1e9c42-7a3d-4f68-9e21-c4d8a06f3b17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "5b1e9c42-7a3d-4f68-9e21-c4d8a06f3b17",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 640.0,
+                        "y": 56.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "hint_band",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintBand",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "8d2f4a61-0c5e-4b93-a7f8-1e6b39d05c24"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -62.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "5b1e9c42-7a3d-4f68-9e21-c4d8a06f3b17",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 40.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_c",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "a47c0e95-3b18-4d2a-8f6e-72d1c5b9e831"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -30.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "5b1e9c42-7a3d-4f68-9e21-c4d8a06f3b17",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 240.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 28.0,
+                    "Text": "しゃがむ",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ActionHintLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "e93b6d07-58a4-4c1f-b2e9-0d7f46a1c358"
+        }
+    ]
+}

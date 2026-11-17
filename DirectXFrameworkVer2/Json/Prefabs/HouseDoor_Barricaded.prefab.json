@@ -1,0 +1,119 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 90.0,
+                    "Enable": true,
+                    "HingeObject": "7c1e4a52-3f0b-4d7e-9a26-5b8c2f6d1e03",
+                    "Type": "DoorBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "PlankCount": 3,
+                    "PlankLayoutCenter": {
+                        "x": 1.9299999475479126,
+                        "y": 3.5999999046325684,
+                        "z": 0.10599999874830246
+                    },
+                    "PlankLayoutHeight": 3.5999999046325684,
+                    "PlankTiltDegrees": 5.0,
+                    "Planks": [],
+                    "PromptName": "打ち付けられた板",
+                    "PryDuration": 6.0,
+                    "RequiredItemId": "crowbar",
+                    "Type": "DoorBarricade"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Barricaded",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b4f2d9a6-81c3-4e57-a0d4-2e96c7f13a58"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "b4f2d9a6-81c3-4e57-a0d4-2e96c7f13a58",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7c1e4a52-3f0b-4d7e-9a26-5b8c2f6d1e03"
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-#include "Player/PlayerMover.h"
+﻿#include "Player/PlayerMover.h"
 #include "BoxCollider.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -51,11 +51,11 @@ namespace
 }
 
 // OS入力だけを置き換え、PlayerMoverとPhysicsはアプリケーションと同じオブジェクトを使う。
-bool InputAction::isEnabled = true;
+bool InputAction::sIsEnabled = true;
 void InputAction::Init(InputSystem*) {}
 void InputAction::Bind(Action, const Binding&) {}
 void InputAction::ChangeActionMap(ActionMap) {}
-bool InputAction::Triggered(Action action) { return action == SQUAT && squatRequested; }
+bool InputAction::Triggered(Action action) { return action == Action::Squat && squatRequested; }
 bool InputAction::Pressed(Action) { return false; }
 bool InputAction::Released(Action) { return false; }
 float InputAction::GetAxis(Action) { return 0.0f; }
@@ -70,7 +70,7 @@ int main()
     try
     {
         auto& manager = SceneManager::GetInstance();
-        manager.RequestChangeScene(TEST2);
+        manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
         Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Run from repository root");
@@ -89,8 +89,8 @@ int main()
         AddBox(*scene, Vector3(0,-2.5f,0), Vector3(40,1,40));
         auto* ceiling = AddBox(*scene, Vector3(0,1,0), Vector3(4,1,4));
         auto* sideWall = AddBox(*scene, Vector3(1.5f,0,0), Vector3(2,20,20));
-        ceiling->SetEnable(false);
-        sideWall->SetEnable(false);
+        ceiling->SetEnabled(false);
+        sideWall->SetEnabled(false);
         scene->UpdateRuntime(0.0f);
 
         // シーン登録後に追加し、テストが明示的に進める姿勢遷移だけを実行する。
@@ -105,7 +105,7 @@ int main()
         ToggleSquat(*mover);
         Require(Near(capsule->GetWorldCapsule().top.y + 0.5f, -1.0f), "Crouch height");
         Require(Near(cameraTransform->GetLocalPosition().y, -1.0f), "Crouch camera");
-        ceiling->SetEnable(true);
+        ceiling->SetEnabled(true);
         for (int attempt = 0; attempt < 3; ++attempt)
             ToggleSquat(*mover);
         Require(Near(capsule->GetWorldCapsule().top.y + 0.5f, -1.0f), "Ceiling must block standing");
@@ -126,19 +126,19 @@ int main()
         ToggleSquat(*mover);
         Require(Near(cameraTransform->GetLocalPosition().y, -1.0f), "Off-center overhang");
 
-        ceiling->SetEnable(false);
-        sideWall->SetEnable(true);
+        ceiling->SetEnabled(false);
+        sideWall->SetEnabled(true);
         ToggleSquat(*mover);
         Require(Near(cameraTransform->GetLocalPosition().y, 2.0f), "Floor and tangent wall must allow standing");
         ToggleSquat(*mover);
-        sideWall->SetEnable(false);
+        sideWall->SetEnabled(false);
 
         ToggleSquat(*mover, 0.1f);
         const float intermediateCamera = cameraTransform->GetLocalPosition().y;
         Require(intermediateCamera > -1.0f && intermediateCamera < 2.0f, "Rising transition");
         ceilingTransform->SetWorldPosition(Vector3(0,1,0));
         ceiling->SetSize(4,1,4);
-        ceiling->SetEnable(true);
+        ceiling->SetEnabled(true);
         mover->UpdateSquat(0.05f);
         Require(cameraTransform->GetLocalPosition().y < intermediateCamera, "Interrupted rise must reverse");
         mover->UpdateSquat(1.0f);
@@ -150,7 +150,7 @@ int main()
         Require(Near(cameraTransform->GetLocalPosition().y, 2.0f), "Inactive ceiling must not block");
         Require(capsule->SaveComponent() == saved, "Runtime queries must not change saved collider settings");
         Require(playerTransform->GetWorldPosition() == Vector3::Zero, "Posture must not move the player");
-        manager.Shutdown();
+        manager.Uninit();
         std::cout << "PASS: ceiling, repeated input, floor, tangent wall, self exclusion, overhang, clearance recovery, interrupted rise, disabled/inactive ceiling, camera and feet\n";
         return 0;
     }

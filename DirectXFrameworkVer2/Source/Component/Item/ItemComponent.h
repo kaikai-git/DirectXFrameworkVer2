@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "Interact/IInteracted.h"
+#include "Interact/IInteractionMarker.h"
 #include "ItemTypes.h"
 #include <SimpleMath.h>
 #include <string>
@@ -14,7 +15,7 @@ class Transform;
  * アイテム自身に固有処理を持たせる場合はUseをオーバーライドする。
  * 扉など使用される側に処理を持たせる場合はIItemUseTargetを実装する。
  */
-class ItemComponent : public Component, public IInteracted
+class ItemComponent : public Component, public IInteracted, public IInteractionMarker
 {
 	DECLARE_COMPONENT(ItemComponent)
 
@@ -27,16 +28,37 @@ private:
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
 
-	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.45f, -0.35f, 2.0f };  //手に持ったときのカメラ基準位置
+	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持ったときのカメラ基準位置
 	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持ったときのローカル回転
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
+
+	// 取得できることを示すマーカーの見た目の設定。表示の判定と描画はプレイヤー側のItemPickupMarkerが行う
+	bool mShowMarker = true;                     //取得できる間、白い円のマーカーを表示するか
+	float mMarkerSize = 1.5f;                    //マーカーの直径（ワールド単位）
+	DirectX::SimpleMath::Vector3 mMarkerOffset = { 0.0f, 1.2f, 0.0f }; //形状の上端からマーカーの中心までのワールド空間でのずれ
+
+	/**
+	 * @brief 視線判定とマーカー配置に使う、アイテムの形状の中心と上端を求める
+	 * @param outCenter 形状の中心のワールド座標
+	 * @param outTop 形状の中心の真上にある、形状の上端のワールド座標
+	 */
+	void GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, DirectX::SimpleMath::Vector3& outTop) const;
+
+	/**
+	 * @brief 手に持っている間だけ、モデルをライトと影の影響を受けない表示にする
+	 *
+	 * mIsHeldを更新した後に呼ぶ。
+	 */
+	void ApplyHeldLighting();
 
 protected:
 	//派生アイテムが自身の分類を固定するために使用する
 	void SetItemType(ItemType itemType) { mItemType = itemType; }
 	//取得中は当たり判定を無効にし、ワールドへ戻すときは再び有効にする
 	void SetColliderEnabled(bool enabled);
+	/** @brief 所持解除後に使用するアイテムのスケールを取得する */
+	DirectX::SimpleMath::Vector3 GetWorldItemScale() const { return mWorldScale; }
 	/**
 	 * @brief 投擲などで派生アイテムを所持状態からワールドへ戻す
 	 * @param worldPosition ワールドへ戻す位置
@@ -48,9 +70,37 @@ public:
 	 * @param owner 所有するGameObject
 	 * @param updateOrder 更新順序
 	 */
-	ItemComponent(GameObject* owner, const int& updateOrder = 20);
+	ItemComponent(GameObject* owner, int updateOrder = 20);
 
 	void StartRuntime() override;
+	/**
+	 * @brief プレイヤーが今このアイテムを取得できるかを返す
+	 *
+	 * 取得処理・取得プロンプト・マーカー表示はすべてこの判定に従う。
+	 * @return 取得できる場合はtrue
+	 */
+	virtual bool IsPickupAvailable() const { return !mIsInInventory; }
+	/**
+	 * @brief 取得できる間だけ、白い円とキー・名前の案内を出す
+	 *
+	 * 取得処理はItemComponentのEnableを条件にしないため、案内もEnableを見ずに取得の可否だけで決める。
+	 * @return 取得できる場合はtrue
+	 */
+	bool IsInteractionPromptAvailable() const override { return IsPickupAvailable(); }
+	bool IsMarkerEnabled() const override { return mShowMarker; }
+	float GetMarkerSize() const override { return mMarkerSize; }
+	/**
+	 * @brief マーカーを描画するワールド座標を返す
+	 * @return 形状の上端にMarkerOffsetを加えた位置
+	 */
+	DirectX::SimpleMath::Vector3 GetMarkerPosition() const override;
+	/**
+	 * @brief 視線判定でレイを向ける、アイテムの形状の中心を返す
+	 * @return BoxColliderの中心のワールド座標。BoxColliderが無い場合はTransformの位置
+	 */
+	DirectX::SimpleMath::Vector3 GetShapeCenter() const override;
+	/** @brief 案内にはアイテムの表示名を添える */
+	std::string GetPromptName() const override { return mDisplayName; }
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する
@@ -61,7 +111,7 @@ public:
 	//インベントリ内での選択状態と手持ち表示を反映する
 	void SetInventoryState(bool isSelected, Transform* holdAnchor);
 
-	const std::string& GetItemId() const { return mItemId; }
+	const std::string& GetItemID() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }
 	const std::string& GetDescription() const { return mDescription; }
 	ItemType GetItemType() const { return mItemType; }

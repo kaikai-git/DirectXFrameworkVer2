@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstddef>
 #include <vector>
 #include <unordered_map>
 #include <variant>
@@ -10,27 +11,27 @@ enum class GamePadButton : unsigned short
     X = 0x4000,
     Y = 0x8000,
 
-    UP = 0x0001,
-    DOWN = 0x0002,
-    LEFT_BUTTON = 0x0004,
-    RIGHT_BUTTON = 0x0008,
+    Up = 0x0001,
+    Down = 0x0002,
+    LeftButton = 0x0004,
+    RightButton = 0x0008,
 
-    START = 0x0010,
-    BACK = 0x0020,
+    Start = 0x0010,
+    Back = 0x0020,
 
-    LEFT_THUMB = 0x0040, // 左スティック押し込み
-    RIGHT_THUMB = 0x0080, // 右スティック押し込み
+    LeftThumb = 0x0040, // 左スティック押し込み
+    RightThumb = 0x0080, // 右スティック押し込み
 
-    LEFT_SHOULDER = 0x0100, // LB
-    RIGHT_SHOULDER = 0x0200, // RB
+    LeftShoulder = 0x0100, // LB
+    RightShoulder = 0x0200, // RB
 };
 
 
 enum class MouseButton : unsigned char
 {
-    LEFT,
-    RIGHT,
-    MIDDLE
+    Left,
+    Right,
+    Middle
 };
 
 enum class MouseAxis : unsigned char
@@ -82,65 +83,82 @@ enum class KeyCode : int
     X = 0x58,
     Y = 0x59,
     Z = 0x5A,
-    LEFT_KEY =  0x25,
-    UP_KEY   =  0x26,
-    RIGHT_KEY = 0x27,
-    DOWN_KEY  = 0x28,
-    SPACE_KEY = 0x20,
-    ENTER_KEY = 0x0D,
-    BACK_KEY =  0x08,
-    TAB_KEY = 0x09,
-    ESCAPE_KEY = 0x1B,
-    SHIFT_KEY = 0x10
+    LeftKey =  0x25,
+    UpKey   =  0x26,
+    RightKey = 0x27,
+    DownKey  = 0x28,
+    SpaceKey = 0x20,
+    EnterKey = 0x0D,
+    BackKey =  0x08,
+    TabKey = 0x09,
+    EscapeKey = 0x1B,
+    ShiftKey = 0x10
 };
 
 enum class GamePadAnalogCode : int
 {
-    XINPUT_LEFT_STICK_X,
-    XINPUT_LEFT_STICK_Y,
-    XINPUT_RIGHT_STICK_X,
-    XINPUT_RIGHT_STICK_Y,
-    XINPUT_LEFT_TRIGGER,
-    XINPUT_RIGHT_TRIGGER
+    LeftStickX,
+    LeftStickY,
+    RightStickX,
+    RightStickY,
+    LeftTrigger,
+    RightTrigger
 };
 
 enum class GamePadAnalogCodeType
 {
-    STICK,
-    TRIGGER
+    Stick,
+    Trigger
 };
 
 
-enum  ActionMap
+enum class ActionMap
 {
-    PLAYER,
+    Player,
     UI,
+    Count
 };
-enum ActionType
+
+// Inspectorの選択肢に表示するActionMapの名前。ActionMapの並び順と一致させる。
+inline constexpr const char* ActionMapNames[] =
 {
-    BUTTON,
-    AXIS,
-    VECTOR2,
+    "Player",
+    "UI"
 };
-enum  Action
+
+// ActionMapを追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
+static_assert(
+    (sizeof(ActionMapNames) / sizeof(ActionMapNames[0])) ==
+    static_cast<std::size_t>(ActionMap::Count));
+enum class ActionType
+{
+    Button,
+    Axis,
+    Vector2,
+};
+enum class Action
 {
     //ゲーム部分のキャラ操作
-    MOVE,
-    DASH,
-    LOOK,
-	MOUSE_LOOK,
-    SQUAT,
-    INTERACT,
-	USE_ITEM,
-	SELECT_ITEM_SLOT,
+    Move,
+    Dash,               //押している間だけダッシュする
+    StartDash,          //押した後は移動入力が途切れるまでダッシュを続ける
+    Look,
+	MouseLook,
+    Squat,
+    Interact,
+	UseItem,
+	SelectItemSlot,     //ホイールの回転量で所持スロットを切り替える
+	SelectPreviousItemSlot, //押した瞬間だけ前の所持スロットへ切り替える
+	SelectNextItemSlot,     //押した瞬間だけ次の所持スロットへ切り替える
+    Lean,              //左右へのリーン。負の値が左、正の値が右
 
     //UIの操作
-    CLOSE_OPTION,
-    UI_CLICK,           //マウスポインターでの決定
-    DECIDE,             //決定
-    CANCEL,             //戻る
-    SELECT_VERTICAL,    //横軸の選択
-    SELECT_HORIZONTAL, //横軸の選択
+    CloseOption,
+    UIClick,           //マウスポインターでの決定
+    Decide,             //決定
+    Cancel,             //戻る
+    SelectVertical,    //横軸の選択
+    SelectHorizontal, //横軸の選択
 };
 
 //ボタン操作のバインディングの種類

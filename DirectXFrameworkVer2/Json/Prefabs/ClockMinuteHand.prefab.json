@@ -58,11 +58,11 @@
                 {
                     "ConsumeOnSuccessfulUse": true,
                     "Description": "古時計から外れた細い長針。",
-                    "DisplayName": "Clock Minute Hand",
+                    "DisplayName": "時計の長針",
                     "Enable": true,
                     "HeldPosition": {
-                        "x": 0.44999998807907104,
-                        "y": -0.3499999940395355,
+                        "x": 0.6000000238418579,
+                        "y": -0.44999998807907104,
                         "z": 2.0
                     },
                     "HeldRotation": {

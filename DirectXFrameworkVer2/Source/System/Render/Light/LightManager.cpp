@@ -1,4 +1,5 @@
 ﻿#include "LightManager.h"
+#include "Physics/MathUtility.h"
 #include <imgui.h>
 #include "GameObject.h"
 #include "LightComponent.h"
@@ -9,6 +10,8 @@
 #include <algorithm>
 #include <cmath>
 #include "Physics/Physics.h"
+#include "DebugDraw.h"
+#include "SceneManager.h"
 
 namespace
 {
@@ -16,9 +19,6 @@ namespace
 	// ライト位置からこの距離より手前にあるものはShadowMapへ描画しない。
 	constexpr float ShadowNearPlane = 0.1f;
 
-	// ShadowMap描画時に使用する最小のFar Plane距離。
-	// Far PlaneがNear Plane以下になってProjection Matrixが破綻するのを防ぐ。
-	constexpr float MinimumShadowRange = 0.2f;
 
 	// Spot LightのShadow用Projectionに使用する最小FOV。
 	// FOVが0度付近になってPerspective Projectionが不安定になるのを防ぐ。
@@ -27,10 +27,6 @@ namespace
 	// Spot LightのShadow用Projectionに使用する最大FOV。
 	// FOVが180度付近になってPerspective Projectionが破綻するのを防ぐ。
 	constexpr float MaximumShadowFieldOfView = 3.12413931f;
-
-	// Spot LightのDirectionがほぼゼロベクトルか判定するための閾値。
-	// ゼロに近い方向ベクトルをNormalizeして不正な値になるのを防ぐ。
-	constexpr float ShadowDirectionEpsilonSquared = 1.0e-6f;
 }
 
 LightManager::LightManager()
@@ -43,90 +39,151 @@ LightManager::~LightManager()
 {
 }
 
-/**
- * @brief 登録された有効なLightComponentをGPU用ライト情報へ変換し、影用Spot Lightも選択する
- * @param shadowLight Shadow用Light情報の出力先。不要な場合はnullptr
- * @return GPUへ送るライト定数バッファ
- */
-LightConstantBuffer LightManager::BuildLightBuffer(ShadowLightConstants* shadowLight) const
+namespace
 {
-	//GPUへ送るデータ
-	LightConstantBuffer lightBuffer{};
-	if (shadowLight)
+	/**
+	 * @brief 有限の座標だけを影の行列計算へ渡す
+	 * @param value 検証するベクトル
+	 * @return 全成分が有限の場合true
+	 */
+	bool IsFiniteVector(const DirectX::SimpleMath::Vector3& value)
 	{
-		// 有効なSpot Lightが見つからない場合は、Shadow Passを実行しない状態で初期化する。
-		*shadowLight = ShadowLightConstants{};
+		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
 	}
 
-	//アンビエントのデータを格納
-	lightBuffer.ambientColor = mAmbientColor;
-	lightBuffer.ambientIntensity = mAmbientIntensity;
+	/**
+	 * @brief 描画行列とワールド空間のカリング用視錐台を同じ投影から作る
+	 * @param view ライト視点への変換
+	 * @param projection ライトの透視投影
+	 * @return 一つの影Passに必要なCPU情報
+	 */
+	ShadowPassData MakeShadowPass(const DirectX::SimpleMath::Matrix& view,
+		const DirectX::SimpleMath::Matrix& projection)
+	{
+		ShadowPassData pass{};
+		// 行ベクトル規約でワールドから視点、クリップ空間の順に変換する。
+		pass.lightViewProjection = view * projection;
+		DirectX::BoundingFrustum localFrustum;
+		DirectX::BoundingFrustum::CreateFromMatrix(localFrustum, projection);
+		// 射影由来の視錐台は視点空間なので、逆ViewでワールドAABBと比較できる座標へ戻す。
+		localFrustum.Transform(pass.worldFrustum, view.Invert());
+		return pass;
+	}
 
+	/**
+	 * @brief 描画対象だけに登録順で影を割り当て、ライト収集と影生成の方針を分離する
+	 * @param buffer 登録順に収集済みの描画用ライトコピー
+	 * @param frame 影Passの出力先
+	 * @param spotLimit スポット影の上限
+	 * @param pointLimit ポイント影の上限
+	 */
+	void AssignShadows(LightConstantBuffer& buffer, ShadowFrameData& frame, int spotLimit, int pointLimit)
+	{
+		using namespace DirectX::SimpleMath;
+		spotLimit = std::clamp(spotLimit, 0, MaxSpotShadows);
+		pointLimit = std::clamp(pointLimit, 0, MaxPointShadows);
+		// D3Dのキューブ面順に合わせ、上下の面では上方向を切り替えて視点の退化を防ぐ。
+		const Vector3 directions[PointShadowFaces] = {
+			{1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1}};
+		const Vector3 ups[PointShadowFaces] = {
+			{0,1,0}, {0,1,0}, {0,0,-1}, {0,0,1}, {0,1,0}, {0,1,0}};
+		for (int i = 0; i < buffer.lightCount; ++i)
+		{
+			LightData& data = buffer.lights[i];
+			data.shadowIndex = -1;
+			// 発光しないライトや退化する透視投影には影の枠を消費させない。
+			if (!IsFiniteVector(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
+				!std::isfinite(data.range) || data.range <= ShadowNearPlane)
+			{
+				continue;
+			}
+			if (data.type == LightType::SpotLight && frame.spotCount < spotLimit)
+			{
+				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
+				// Spot LightのDirectionがほぼゼロベクトルかは、長さの2乗で判定する。
+				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
+					!std::isfinite(data.direction.LengthSquared()) ||
+					data.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
+				{
+					continue;
+				}
+				Vector3 direction = data.direction;
+				// Dotを方向間の余弦として評価し、LookToの基準Upとの平行を判定する。
+				direction.Normalize();
+				Vector3 up = Vector3::UnitY;
+				// 平行なUpでは視点の横軸を作れないため、別の軸を基準にする。
+				if (std::abs(direction.Dot(up)) > 0.999f)
+				{
+					up = Vector3::UnitZ;
+				}
+				// outerConeCosは半角の余弦なので二倍してFOVにし、0度・180度付近の退化を避ける。
+				const float fov = std::clamp(2.0f * std::acos(std::clamp(data.outerConeCos, -1.0f, 1.0f)),
+					MinimumShadowFieldOfView, MaximumShadowFieldOfView);
+				const Matrix view = DirectX::XMMatrixLookToLH(data.position, direction, up);
+				const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(fov, 1.0f, ShadowNearPlane, data.range);
+				data.shadowIndex = frame.spotCount;
+				frame.spots[frame.spotCount++] = MakeShadowPass(view, projection);
+			}
+			else if (data.type == LightType::PointLight && frame.pointCount < pointLimit)
+			{
+				data.shadowIndex = frame.pointCount;
+				PointShadowData& point = frame.points[frame.pointCount++];
+				const float n = ShadowNearPlane;
+				const float f = data.range;
+				// キューブの面方向の距離zから、深度バッファと同じ非線形深度A+B/zを復元する。
+				point.depthParams = Vector4(f / (f - n), -f * n / (f - n), n, f);
+				const Matrix projection = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PIDIV2, 1.0f, n, f);
+				// 全周の遮蔽物を記録するため、90度の視錐台を六方向へ向けて生成する。
+				for (int face = 0; face < PointShadowFaces; ++face)
+				{
+					const Matrix view = DirectX::XMMatrixLookToLH(data.position, directions[face], ups[face]);
+					point.faces[face] = MakeShadowPass(view, projection);
+				}
+			}
+		}
+	}
+}
 
+/**
+ * @brief 有効なライトを登録順に収集し、描画用コピーにだけ影番号を設定する
+ * @param shadowFrame 影Passと描画上限超過数の出力先。不要ならnullptr
+ * @param spotLimit スポット影の上限
+ * @param pointLimit ポイント影の上限
+ * @return 最大32灯のGPU用定数バッファ
+ */
+LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame, int spotLimit, int pointLimit) const
+{
+	LightConstantBuffer buffer{};
+	const AmbientSetting& ambient = GetActiveAmbient();
+	buffer.ambientColor = ambient.color;
+	buffer.ambientIntensity = ambient.intensity;
+	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light ||
-			!light->GetEnable() ||
-			!light->GetOwner() ||
-			!light->GetOwner()->GetActive())
+		if (!light || !light->IsEnabled() || !light->GetOwner() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
-
-		//指定数以上のライトは無視
-		if (lightBuffer.lightCount >= MAX_RENDER_LIGHTS)
+		// 超過をUIへ報告するため、32灯に達しても収集元の走査だけは継続する。
+		if (buffer.lightCount >= MaxRenderLights)
 		{
-			break;
+			++overflowCount;
+			continue;
 		}
-
-		const int lightIndex = lightBuffer.lightCount;
-		const LightData& lightData = light->GetLightData();
-		lightBuffer.lights[lightIndex] = lightData;
-		++lightBuffer.lightCount;
-
-		// ShadowMapはSpot Lightだけを対象にし、LightBuffer上の同じ添字を記録する。
-		if (shadowLight &&
-			shadowLight->shadowEnabled == 0 &&
-			lightData.type == LightType::SPOT_LIGHT &&
-			lightData.intensity > 0.0f &&
-			lightData.range > ShadowNearPlane &&
-			std::isfinite(lightData.outerConeCos) &&
-			lightData.direction.LengthSquared() > ShadowDirectionEpsilonSquared)
-		{
-			DirectX::SimpleMath::Vector3 direction = lightData.direction;
-			direction.Normalize();
-
-			// 光の向きが上方向と平行に近い場合は、LookToの基準Upベクトルを切り替えて退化を防ぐ。
-			DirectX::SimpleMath::Vector3 up = DirectX::SimpleMath::Vector3::UnitY;
-			if (std::abs(direction.Dot(up)) > 0.999f)
-			{
-				up = DirectX::SimpleMath::Vector3::UnitZ;
-			}
-
-			const float clampedOuterConeCos = std::clamp(lightData.outerConeCos,-1.0f,1.0f);
-
-			// outerConeCosは半角の余弦なので、射影FOVは半角を二倍した値にする。
-			const float fieldOfView = std::clamp(2.0f * std::acos(clampedOuterConeCos),MinimumShadowFieldOfView,MaximumShadowFieldOfView);
-
-			//Spot Lightをカメラだと思ったときのView Matrix
-			const DirectX::SimpleMath::Matrix lightView = DirectX::XMMatrixLookToLH(lightData.position,direction,up);
-
-			const DirectX::SimpleMath::Matrix lightProjection =
-				DirectX::XMMatrixPerspectiveFovLH(
-					fieldOfView,
-					1.0f,
-					ShadowNearPlane,
-					(std::max)(lightData.range, MinimumShadowRange));
-
-			shadowLight->lightViewProjection = lightView * lightProjection;
-			shadowLight->shadowLightIndex = lightIndex;
-			shadowLight->shadowEnabled = 1;
-		}
+		LightData& copy = buffer.lights[buffer.lightCount++];
+		copy = light->GetLightData();
+		// 前フレームやComponentに残る番号を引き継がず、このフレームの影だけを参照する。
+		copy.shadowIndex = -1;
 	}
-
-	return lightBuffer;
+	if (shadowFrame)
+	{
+		*shadowFrame = ShadowFrameData{};
+		shadowFrame->renderLightCount = buffer.lightCount;
+		shadowFrame->overflowLightCount = overflowCount;
+		AssignShadows(buffer, *shadowFrame, spotLimit, pointLimit);
+	}
+	return buffer;
 }
-
 /**
  * @brief 指定した対象位置へ届く明るさを計測
  *		ライトと対象の間に障害物がある場合、そのライトの照度は加算しない
@@ -149,9 +206,9 @@ float LightManager::CalculateIllumination(
 	for (LightComponent* light : mLightComponents)
 	{
 		if (!light ||
-			!light->GetEnable() ||
+			!light->IsEnabled() ||
 			!light->GetOwner() ||
-			!light->GetOwner()->GetActive())
+			!light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -168,7 +225,7 @@ float LightManager::CalculateIllumination(
 		const float distance = toTarget.Length();
 
 		//距離が短すぎる、またはライトの範囲外なら処理しない
-		if (distance <= 0.0001f || distance >= data.range)
+		if (distance <= MathUtility::ZeroEpsilon || distance >= data.range)
 		{
 			continue;
 		}
@@ -177,11 +234,11 @@ float LightManager::CalculateIllumination(
 
 		switch (data.type)
 		{
-		case LightType::POINT_LIGHT:
+		case LightType::PointLight:
 			lightIllumination = CalculatePointLightIllumination(data,distance);
 			break;
 
-		case LightType::SPOT_LIGHT:
+		case LightType::SpotLight:
 			lightIllumination = CalculateSpotLightIllumination(data, toTarget,distance);
 			break;
 
@@ -247,7 +304,7 @@ float LightManager::CalculateSpotLightIllumination(
 	DirectX::SimpleMath::Vector3 targetDirection = lightToTarget / distance; //ライトから対象へ向かうベクトルを正規化
 	DirectX::SimpleMath::Vector3 lightDirection = data.direction;
 
-	if (lightDirection.LengthSquared() <= 0.000001f)
+	if (lightDirection.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return 0.0f;
 	}
@@ -261,7 +318,7 @@ float LightManager::CalculateSpotLightIllumination(
 	float spotFactor = 0.0f;	//角度による光の影響度 1.0：内側のコーン内  0～1：内側と外側の間 0.0：外側のコーンより外
 
 	//内側と外側の角度がほぼ同じ場合の処理
-	if (coneWidth <= 0.000001f)
+	if (coneWidth <= MathUtility::ZeroEpsilon)
 	{
 		spotFactor = spotDot >= data.innerConeCos ? 1.0f : 0.0f;	//境界の内側なら1、外側なら0
 	}
@@ -308,7 +365,7 @@ bool LightManager::IsLightVisible(
 
 	const float distance = toTarget.Length();
 
-	if (distance <= 0.0001f)
+	if (distance <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
@@ -320,7 +377,12 @@ bool LightManager::IsLightVisible(
 
 	const Physics::RaycastHit hit = Physics::Raycast(lightRay,light->GetOwner());
 
-	Physics::DrawRay(lightRay,DirectX::SimpleMath::Vector3(0.0f, 1.0f, 1.0f));
+	{
+		// 呼び出し元のComponent(PlayerLightExposureなど)の分類ではなく照度判定として切り替えられるよう、
+		// Lightカテゴリで登録する。
+		DebugDraw::ScopedCategory debugCategory(DebugDrawCategory::Light);
+		Physics::DrawRay(lightRay,DirectX::SimpleMath::Vector3(0.0f, 1.0f, 1.0f));
+	}
 
 	return hit.isHit && hit.hitObject == targetObject;
 }
@@ -350,9 +412,90 @@ void LightManager::RegisterLightComponent(LightComponent* light)
  *
  * @param light
  */
-void LightManager::UnRegisterLightComponent(LightComponent* light)
+void LightManager::UnregisterLightComponent(LightComponent* light)
 {
 	std::erase(mLightComponents, light);
+}
+
+namespace
+{
+	/**
+	 * @brief 設定ファイルに環境光のキーがあれば読み込み、無い項目は現在の値を残す
+	 * @param root 設定ファイルのルート
+	 * @param colorKey 色のキー
+	 * @param intensityKey 強さのキー
+	 * @param ambient 読み込み先
+	 */
+	void ReadAmbientSetting(const nlohmann::json& root, const char* colorKey,
+		const char* intensityKey, AmbientSetting& ambient)
+	{
+		if (root.contains(colorKey) &&
+			root.at(colorKey).is_array() &&
+			root.at(colorKey).size() >= 3)
+		{
+			const nlohmann::json& color = root.at(colorKey);
+			ambient.color.x = color[0].get<float>();
+			ambient.color.y = color[1].get<float>();
+			ambient.color.z = color[2].get<float>();
+		}
+
+		ambient.intensity = root.value(intensityKey, ambient.intensity);
+		// 負の強さはシェーダーで光を打ち消して画面を不自然に暗くするため、0未満にはしない。
+		ambient.intensity = (std::max)(ambient.intensity, 0.0f);
+	}
+
+	/**
+	 * @brief 環境光を設定ファイルへ書き込む
+	 * @param root 書き込み先のルート
+	 * @param colorKey 色のキー
+	 * @param intensityKey 強さのキー
+	 * @param ambient 書き込む環境光
+	 */
+	void WriteAmbientSetting(nlohmann::json& root, const char* colorKey,
+		const char* intensityKey, const AmbientSetting& ambient)
+	{
+		root[colorKey] = {
+			ambient.color.x,
+			ambient.color.y,
+			ambient.color.z
+		};
+		root[intensityKey] = ambient.intensity;
+	}
+
+	/**
+	 * @brief 環境光一組分の編集欄を描画する
+	 * @param label 見出し。二組の欄でImGuiのIDが衝突しないようIDにも使う
+	 * @param ambient 編集する環境光
+	 * @param isActive 現在の描画に使われている場合true
+	 */
+	void DrawAmbientSettingEditor(const char* label, AmbientSetting& ambient, bool isActive)
+	{
+		ImGui::PushID(label);
+		// 編集しても画面が変わらない側を触って戸惑わないよう、今の描画に使われている側を示す。
+		if (isActive)
+		{
+			ImGui::Text("%s (Active)", label);
+		}
+		else
+		{
+			ImGui::TextDisabled("%s", label);
+		}
+		ImGui::ColorEdit3("Color", &ambient.color.x);
+		ImGui::DragFloat("Intensity", &ambient.intensity, 0.01f, 0.0f, 10.0f);
+		ImGui::PopID();
+	}
+}
+
+const AmbientSetting& LightManager::GetActiveAmbient() const
+{
+	// 保存した値を書き換えずに実行状態から選ぶことで、Play開始でゲーム用へ切り替わり、
+	// Stopでは復元処理を持たなくても編集用へ戻る。
+	// Pause中もゲームの見た目のまま止めて確認できるよう、Runtimeの間はゲーム用を使い続ける。
+	if (SceneManager::GetInstance().IsRuntimeSession())
+	{
+		return mGameAmbient;
+	}
+	return mEditorAmbient;
 }
 
 /**
@@ -379,17 +522,11 @@ void LightManager::LoadLightSetting()
 		nlohmann::json root;
 		file >> root;
 		//アンビエント情報ロード
-		if (root.contains("AmbientColor") &&
-			root["AmbientColor"].is_array() &&
-			root["AmbientColor"].size() >= 3)
-		{
-			mAmbientColor.x = root["AmbientColor"][0].get<float>();
-			mAmbientColor.y = root["AmbientColor"][1].get<float>();
-			mAmbientColor.z = root["AmbientColor"][2].get<float>();
-		}
-
-		mAmbientIntensity = root.value("AmbientIntensity", mAmbientIntensity);
-		mAmbientIntensity = (std::max)(mAmbientIntensity, 0.0f);
+		// 編集用は従来のキーを使い、ゲーム用を追加する前の設定ファイルもそのまま読めるようにする。
+		ReadAmbientSetting(root, "AmbientColor", "AmbientIntensity", mEditorAmbient);
+		// ゲーム用のキーが無い古い設定では、Play開始で明るさが変わらないよう編集用と同じ値から始める。
+		mGameAmbient = mEditorAmbient;
+		ReadAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
 		mLastFileResult = "Light settings loaded.";
 	}
 	catch (const std::exception& exception)
@@ -402,8 +539,9 @@ void LightManager::LoadLightSetting()
 
 
 /**
- * @brief 環境ライト情報を保存　現状はGUIで値をかえたときに変更
+ * @brief 環境ライト情報を保存　現状はLightSettingウィンドウのSaveボタンで呼ぶ
  *
+ * Play中に保存しても、編集用とゲーム用をそれぞれのキーへ書き込むため互いを上書きしない。
  */
 void LightManager::SaveLightSetting() const
 {
@@ -426,12 +564,8 @@ void LightManager::SaveLightSetting() const
 
 	nlohmann::json root;
 	root["Version"] = 1;
-	root["AmbientColor"] = {
-		mAmbientColor.x,
-		mAmbientColor.y,
-		mAmbientColor.z
-	};
-	root["AmbientIntensity"] = mAmbientIntensity;
+	WriteAmbientSetting(root, "AmbientColor", "AmbientIntensity", mEditorAmbient);
+	WriteAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
 
 	std::ofstream file(mFilePath);
 	if (!file)
@@ -447,8 +581,8 @@ void LightManager::SaveLightSetting() const
 
 void LightManager::DebugWindow()
 {
-	// 以前保存された極小サイズのウィンドウでも操作できる大きさに戻す。
-	ImGui::SetNextWindowSize(ImVec2(350.0f, 220.0f), ImGuiCond_Once);
+	// 以前保存された極小サイズのウィンドウでも、編集用とゲーム用の両方を操作できる大きさに戻す。
+	ImGui::SetNextWindowSize(ImVec2(350.0f, 300.0f), ImGuiCond_Once);
 
 	if (!ImGui::Begin("LightSetting"))
 	{
@@ -458,14 +592,12 @@ void LightManager::DebugWindow()
 
 	ImGui::TextUnformatted("Lighting Settings");
 	ImGui::Separator();
-	ImGui::ColorEdit3("Ambient Color", &mAmbientColor.x);
-	ImGui::DragFloat(
-		"Ambient Intensity",
-		&mAmbientIntensity,
-		0.01f,
-		0.0f,
-		10.0f
-	);
+	const bool isGameAmbientActive = SceneManager::GetInstance().IsRuntimeSession();
+	DrawAmbientSettingEditor("Editor Ambient", mEditorAmbient, !isGameAmbientActive);
+	ImGui::Spacing();
+	// Play開始時に切り替わる値であることを、欄の名前だけで判断できるようにする。
+	DrawAmbientSettingEditor("Game Ambient (Play Start)", mGameAmbient, isGameAmbientActive);
+	ImGui::Separator();
 
 	if (ImGui::Button("Save Light Settings"))
 	{

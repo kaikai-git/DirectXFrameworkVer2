@@ -12,13 +12,13 @@ using Microsoft::WRL::ComPtr;
 //-----------------------------------------------------------------------------
 template<typename T> class VertexBuffer
 {
-	ComPtr<ID3D11Buffer> vertexBuffer;
+	ComPtr<ID3D11Buffer> mVertexBuffer;
 
 public:
 
 	void Create(const std::vector<T>& vertices)
 	{
-		vertexBuffer.Reset();
+		mVertexBuffer.Reset();
 
 		//デバイス取得
 		ID3D11Device* device = nullptr;
@@ -30,7 +30,7 @@ public:
 			sizeof(T),						//頂点当たりバイト数
 			(unsigned int)vertices.size(),	//頂点数
 			(void*)vertices.data(),			//頂点バッファデータ格納メモリ先頭アドレス
-			&vertexBuffer					//頂点バッファ
+			&mVertexBuffer					//頂点バッファ
 		);
 
 		assert(sts == true);	//結果を確認
@@ -49,7 +49,7 @@ public:
 		deviceContext->IASetVertexBuffers(
 			0,								//スロット0にセット
 			1,								//バッファ数1
-			vertexBuffer.GetAddressOf(),	//バッファ
+			mVertexBuffer.GetAddressOf(),	//バッファ
 			&stride,						//1頂点のサイズ
 			&offset							//先頭開始位置(0バイト目)
 		);
@@ -61,12 +61,12 @@ public:
 	 */
 	void Update(const std::vector<T>& vertices)
 	{
-		if (!vertexBuffer || vertices.empty()) return;
+		if (!mVertexBuffer || vertices.empty()) return;
 
 		D3D11_MAPPED_SUBRESOURCE mapped{};
 		ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 		const HRESULT result = deviceContext->Map(
-			vertexBuffer.Get(),
+			mVertexBuffer.Get(),
 			0,
 			D3D11_MAP_WRITE_DISCARD,
 			0,
@@ -75,6 +75,6 @@ public:
 		if (FAILED(result)) return;
 
 		memcpy(mapped.pData, vertices.data(), sizeof(T) * vertices.size());
-		deviceContext->Unmap(vertexBuffer.Get(), 0);
+		deviceContext->Unmap(mVertexBuffer.Get(), 0);
 	}
 };

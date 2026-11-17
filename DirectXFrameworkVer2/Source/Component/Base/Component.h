@@ -3,6 +3,7 @@
 #include <string>
 #include <utility>
 #include "Renderer.h"
+#include "DebugDrawSettings.h"
 #include "../Property/PropertyRegistry.h"
 
 class GameObject;
@@ -28,7 +29,7 @@ protected:
 
 	GameObject* mOwner;
 	int mUpdateOrder;// 更新順序小さいほど先に処理
-	bool isEnabled = true;
+	bool mIsEnabled = true;
 
 	void RegisterFloatProperty(std::string key, std::string label, float& value, float speed = 0.1f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default)
 	{
@@ -111,12 +112,12 @@ public:
 	Component(Component&&) = delete;
 	Component& operator=(Component&&) = delete;
 
-	Component(GameObject* owner, const int& updateOrder = 100);//（ コンポーネントの所有者、更新順序）
+	Component(GameObject* owner, int updateOrder = 100);//（ コンポーネントの所有者、更新順序）
 
 	GameObject* GetOwner()const { return mOwner; }
 
-	bool GetEnable()const { return isEnabled; }
-	void SetEnable(bool _isEnabled) { isEnabled = _isEnabled; }
+	bool IsEnabled()const { return mIsEnabled; }
+	void SetEnabled(bool isEnabled) { mIsEnabled = isEnabled; }
 	virtual const char* GetTypeName() const = 0;
 
 	virtual ~Component();
@@ -136,7 +137,31 @@ public:
 	virtual void UpdateEditor(float deltaTime);
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
+	/**
+	 * @brief 不透明描画後・ポストプロセス前に、深度を読み取る半透明物体を描画する
+	 *
+	 * 深度は書き込まず両面を描く。合成方法は各Componentが設定・復元する。
+	 * 加算以外の合成を使う場合、描画順への対応も呼び出し側で行う。
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	virtual void DrawTransparent(Renderer* renderer) {}
+	/**
+	 * @brief ポストプロセス後に、ワールド空間へ置くUIを描画する
+	 *
+	 * ColorGradingなどの画面効果を受けず、深度テストも行わず常に手前に描かれるため、
+	 * 物体に隠れる場合に描かないかどうかは、各Componentが描画前に判定する。
+	 * @param renderer 描画中ウィンドウのRenderer
+	 */
+	virtual void DrawWorldUI(Renderer* renderer) {}
 	virtual void DrawDebug(Renderer* renderer);
+	/**
+	 * @brief Update中とDrawDebug中に登録するデバッグ図形の表示カテゴリを返す
+	 *
+	 * GameObjectはこのカテゴリが描画中のビューで非表示ならDrawDebugを呼ばない。
+	 * DebugDrawを経由せずGPUへ直接描画するComponentも、この判定で表示を切り替えられる。
+	 * @return ビューごとの表示切り替えに使うカテゴリ。既定はOther
+	 */
+	virtual DebugDrawCategory GetDebugDrawCategory() const { return DebugDrawCategory::Other; }
 	/** @brief Debug指定のPropertyだけを表示し、ReadOnly指定では編集を無効にする */
 	virtual void DebugComponent();
 

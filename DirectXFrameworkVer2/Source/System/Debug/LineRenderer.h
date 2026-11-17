@@ -8,18 +8,18 @@ using namespace DirectX::SimpleMath;
 class LineRenderer
 {
 	//頂点データ
-	static std::vector<Vertex3D> s_Vertices;
+	static std::vector<Vertex3D> sVertices;
 
 	//インデックスデータ
-	static std::vector<unsigned int> s_Indices;
+	static std::vector<unsigned int> sIndices;
 
 	// 描画の為の情報（メッシュに関わる情報）
-	static IndexBuffer	 s_IndexBuffer; // インデックスバッファ
-	static VertexBuffer<Vertex3D>	s_VertexBuffer; // 頂点バッファ
+	static IndexBuffer	 sIndexBuffer; // インデックスバッファ
+	static VertexBuffer<Vertex3D>	sVertexBuffer; // 頂点バッファ
 
 	// 描画の為の情報（見た目に関わる部分）
-	static Shader s_Shader; // シェーダー
-	static bool s_IsInitialized;
+	static Shader sShader; // シェーダー
+	static bool sIsInitialized;
 
 public:
 	static void Init();

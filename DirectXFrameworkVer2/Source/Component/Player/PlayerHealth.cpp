@@ -9,7 +9,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-PlayerHealth::PlayerHealth(GameObject* owner, const int& updateOrder)
+PlayerHealth::PlayerHealth(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -17,6 +17,14 @@ PlayerHealth::PlayerHealth(GameObject* owner, const int& updateOrder)
 	RegisterIntProperty("CurrentHealth", "Current Health", mCurrentHealth, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterBoolProperty("PlayerDeath", "Player Death", mPlayerDeath, PropertyFlags::Debug);
 
+}
+
+void PlayerHealth::StartRuntime()
+{
+	// 現在の体力は保存しないため、メンバ初期化子で入る既定の最大体力のままだと、
+	// シーンデータで最大体力を変えても開始時の体力が変わらない。読み込み後の最大体力で満タンにする。
+	// Play開始時はシーンを読み直さないため、Edit中にInspectorで変えた最大体力もここで反映される。
+	mCurrentHealth = mMaxHealth;
 }
 
 /**
@@ -45,16 +53,12 @@ void PlayerHealth::RequestDeath()
 	mDeathRequested = true;
 	if (PlayerMover* playerMover = mOwner->GetComponent<PlayerMover>())
 	{
-		playerMover->SetEnable(false);
+		playerMover->SetEnabled(false);
 	}
 	//todoここで呼び出しはおかしい
-	for (GameObject* child : mOwner->GetChildren())
+	if (FirstPersonCamera* camera = mOwner->GetComponentInChildren<FirstPersonCamera>())
 	{
-		if (FirstPersonCamera* camera = child ? child->GetComponent<FirstPersonCamera>() : nullptr)
-		{
-			camera->RequestDeathCamera();
-			break;
-		}
+		camera->RequestDeathCamera();
 	}
 }
 

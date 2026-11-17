@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第1章 パーティクルってなに？｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第1章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html" aria-current="page"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第1章</div>
+      <h1 class="chapter-title">パーティクルってなに？</h1>
+<p>パーティクルは英語で「粒（つぶ）」という意味です。ゲームでは、小さな粒をたくさん出して、それぞれを少しの時間だけ動かしてから消すことで、火花・煙・水しぶき・砂ぼこりなどを表します。1つ1つの粒はとても単純なのに、たくさん集まると本物らしく見えるのがポイントです。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>花火大会の花火を思い出してください。1つ1つの火の粉は「飛び出して、重力で落ちて、色が変わって、消える」だけです。でも何百個も同時に光ると、大きな花火に見えます。パーティクルはこれをコンピューターでまねする仕組みです。</p>
+  </div>
+  <h3>1つの粒が覚えていること</h3>
+  <p>粒は自分のことを少しだけ覚えています。この実装では、1粒が次の情報を持っています（くわしくは<a href="system.html">第6章</a>）。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>情報</th><th>コードでの名前</th><th>たとえ</th></tr></thead>
+      <tbody>
+        <tr><td>いまどこにいるか</td><td><code>position</code></td><td>住所</td></tr>
+        <tr><td>どの向きにどれくらいの速さで動いているか</td><td><code>velocity</code></td><td>矢印（向きと強さ）</td></tr>
+        <tr><td>生まれてから何秒たったか</td><td><code>age</code></td><td>年齢</td></tr>
+        <tr><td>何秒で消えるか</td><td><code>lifetime</code></td><td>寿命</td></tr>
+        <tr><td>板の大きさ</td><td><code>size</code></td><td>体の大きさ</td></tr>
+        <tr><td>板の傾きと、回る速さ</td><td><code>rotation</code> / <code>angularSpeed</code></td><td>こまの向きと回転</td></tr>
+        <tr><td>はね返る床の高さ</td><td><code>floorHeight</code></td><td>足もとの地面の高さ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>1フレームごとにすること</h3>
+  <p>ゲームは1秒に約60回、画面を作り直します。この1回分を<strong>フレーム</strong>と呼びます。パーティクルは、毎フレーム次の3つをくり返します。</p>
+  <ol>
+    <li><strong>動かす</strong>：今いる粒を、重力や空気の抵抗に合わせて少しだけ動かす。寿命が来た粒は消す。</li>
+    <li><strong>出す</strong>：条件を満たしていれば、新しい粒を生まれさせる。</li>
+    <li><strong>描く</strong>：全部の粒を、画面に向いた四角い板として描く。</li>
+  </ol>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 640 170" width="640" role="img" aria-label="フレームの始まりから、動かす、出す条件の判断、出す、描くの順に進み、次のフレームへ戻る流れ図">
+        <rect x="10" y="48" width="100" height="44" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+        <text x="60" y="75" text-anchor="middle" class="ink">フレーム開始</text>
+        <rect x="135" y="48" width="100" height="44" rx="8" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+        <text x="185" y="67" text-anchor="middle" class="ink">① 動かす</text>
+        <text x="185" y="84" text-anchor="middle" class="muted-fill mono">Update</text>
+        <polygon points="250,70 310,38 370,70 310,102" class="fill-paper stroke-muted" stroke-width="1.5"/>
+        <text x="310" y="66" text-anchor="middle" class="ink">出す条件を</text>
+        <text x="310" y="83" text-anchor="middle" class="ink">満たす？</text>
+        <rect x="400" y="48" width="90" height="44" rx="8" class="fill-spark-soft stroke-spark" stroke-width="1.5"/>
+        <text x="445" y="67" text-anchor="middle" class="ink">② 出す</text>
+        <text x="445" y="84" text-anchor="middle" class="muted-fill mono">Emit</text>
+        <rect x="520" y="48" width="100" height="44" rx="8" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+        <text x="570" y="67" text-anchor="middle" class="ink">③ 描く</text>
+        <text x="570" y="84" text-anchor="middle" class="muted-fill mono">Draw</text>
+        <line x1="110" y1="70" x2="133" y2="70" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <line x1="235" y1="70" x2="248" y2="70" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <line x1="370" y1="70" x2="398" y2="70" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="384" y="62" text-anchor="middle" class="ink">はい</text>
+        <line x1="490" y1="70" x2="518" y2="70" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <path d="M310,38 C310,6 570,6 570,46" class="fill-none stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="440" y="18" text-anchor="middle" class="ink">いいえ</text>
+        <path d="M570,92 L570,135 L60,135 L60,94" class="fill-none stroke-muted" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-ink)"/>
+        <text x="315" y="156" text-anchor="middle" class="muted-fill">次のフレームへ（1秒に約60回くり返す）</text>
+      </svg>
+    </div>
+    <figcaption>図1-1　毎フレームくり返す3つの仕事。この順番にも理由があります（<a href="emitter.html">第8章</a>）。</figcaption>
+  </figure>
+  <h3>粒の一生と「消え方」</h3>
+  <p>粒は生まれてから寿命まで、だんだん色を変えながら消えていきます。いきなりパッと消えると不自然なので、明るさ（不透明度）を少しずつ下げます。下のグラフは、この実装で使っている消え方の式「<strong>1 − 寿命の割合<sup>p</sup></strong>」です。<code>p</code>を大きくするほど、最後まで明るいまま粘って、寿命の直前で一気に消えます。火花は<code>p = 2</code>を使っています。</p>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 360 230" width="360" role="img" aria-label="消え方のグラフ。横軸が寿命の割合0から1、縦軸が明るさ0から1。p=1は直線、p=2とp=4は上にふくらんだ曲線">
+        <line x1="50" y1="20" x2="50" y2="180" class="stroke-muted" stroke-width="1"/>
+        <line x1="50" y1="180" x2="330" y2="180" class="stroke-muted" stroke-width="1"/>
+        <line x1="50" y1="20" x2="330" y2="20" class="stroke-rule" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="190" y1="20" x2="190" y2="180" class="stroke-rule" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="330" y1="20" x2="330" y2="180" class="stroke-rule" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="44" y="24" text-anchor="end" class="muted-fill mono">1</text>
+        <text x="44" y="184" text-anchor="end" class="muted-fill mono">0</text>
+        <text x="50" y="198" text-anchor="middle" class="muted-fill mono">0</text>
+        <text x="190" y="198" text-anchor="middle" class="muted-fill mono">0.5</text>
+        <text x="330" y="198" text-anchor="middle" class="muted-fill mono">1</text>
+        <text x="190" y="220" text-anchor="middle" class="ink">寿命の割合（生まれた時0、消える時1）</text>
+        <text x="16" y="100" text-anchor="middle" class="ink" transform="rotate(-90 16 100)">明るさ</text>
+        <polyline class="fill-none stroke-muted" stroke-width="2" points="50,20 330,180"/>
+        <polyline class="fill-none stroke-accent" stroke-width="2.5" points="50,20 78,21.6 106,26.4 134,34.4 162,45.6 190,60 218,77.6 246,98.4 274,122.4 302,149.6 330,180"/>
+        <polyline class="fill-none stroke-spark" stroke-width="2.5" points="50,20 78,20 106,20.3 134,21.3 162,24.1 190,30 218,40.7 246,58.4 274,85.5 302,125 330,180"/>
+        <text x="236" y="128" class="muted-fill mono">p=1</text>
+        <text x="200" y="95" class="fill-accent mono">p=2（火花）</text>
+        <text x="270" y="60" class="fill-spark mono">p=4</text>
+      </svg>
+    </div>
+    <figcaption>図1-2　消え方の曲線。寿命の半分（0.5）の時点で、p=1は明るさ0.5、p=2は0.75、p=4は0.94残っています。</figcaption>
+  </figure>
+  <h3>なぜ ComputeShader を使わないの？</h3>
+  <p>パーティクルの計算は、グラフィックボード（GPU）にやらせる方法もあります。ComputeShader（コンピュートシェーダー）という仕組みです。数万〜数百万個の粒を動かすなら、その方が速くなります。</p>
+  <p>でも鉈の火花は、同時に出ている数が多くても数十〜数百個です。この程度ならCPU（パソコンの頭脳）で計算しても、1フレームの時間のほんの少ししか使いません。GPUを使う仕組みは作るのも直すのも大変なので、<strong>必要になるまでは単純な方法を選ぶ</strong>ことにしました。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>クラスの30人分のプリントを配るのに、大型トラックは要りません。手で配った方が早く終わります。トラック（GPU）は、町じゅうに何万枚も配るときに使えばよいのです。</p>
+  </div>
+  <h3>描くのは1回にまとめる</h3>
+  <p>CPUで計算するときに大事なのは、<strong>描く命令の回数を減らす</strong>ことです。粒ごとに「この板を描いて」とGPUに頼むと、200粒なら200回お願いすることになり、そのたびに準備の時間がかかります。そこで、全部の粒の板の頂点（角の点）を1つの大きな箱（頂点バッファ）に詰めて、<strong>1回の命令でまとめて描きます</strong>。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>友だち200人に手紙を送るとき、1通ずつ郵便局に持っていくより、全部まとめて1回で出した方が早いのと同じです。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="intro.html"><span class="pager-dir">← 前の章</span><span>第0章　この教科書の読み方</span></a><a class="next" href="map.html"><span class="pager-dir">次の章 →</span><span>第2章　全体の地図</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

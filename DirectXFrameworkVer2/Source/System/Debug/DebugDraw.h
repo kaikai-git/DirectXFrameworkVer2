@@ -1,6 +1,8 @@
 ﻿#pragma once
+#include <cstddef>
 #include <vector>
 #include <SimpleMath.h>
+#include "DebugDrawSettings.h"
 
 class Renderer;
 
@@ -17,6 +19,9 @@ struct DebugLine
 	DirectX::SimpleMath::Vector3 end;
 	DirectX::SimpleMath::Vector3 color;
 	float remainingTime = 0.0f;
+	// 登録時点ではどのビューへ描画されるか決まらないため、描画時の表示判定に使うカテゴリを保持する。
+	// AddLineが登録中のカテゴリで上書きする。
+	DebugDrawCategory category = DebugDrawCategory::Other;
 };
 
 struct DebugCone
@@ -28,6 +33,7 @@ struct DebugCone
 	DirectX::SimpleMath::Vector3 color{ 1.0f, 1.0f, 0.0f };
 	float alpha = 0.2f;
 	int segmentCount = 32;
+	DebugDrawCategory category = DebugDrawCategory::Other;	//描画時の表示判定に使うカテゴリ
 };
 
 class DebugDraw
@@ -41,14 +47,52 @@ private:
 	static void DrawCone(Renderer* renderer);
 
 
-	static std::vector<DebugLine> mDebugLines;     // 線の描画リスト
-	static std::vector<DebugLine> mTimedDebugLines; // 指定時間表示する線の描画リスト
-	static std::vector<DebugCone> mDebugCones; // このフレームに描画するコーン
+	static std::vector<DebugLine> sDebugLines;     // 線の描画リスト
+	static std::vector<DebugLine> sTimedDebugLines; // 指定時間表示する線の描画リスト
+	static std::vector<DebugCone> sDebugCones; // このフレームに描画するコーン
+
+	static DebugDrawCategory sCurrentCategory;	// Add系関数で登録する図形に付与するカテゴリ
+	static std::size_t sViewPassLineCount;		// ビューのPass開始時点で登録済みだった線の数
+	static std::size_t sViewPassTimedLineCount;	// ビューのPass開始時点で登録済みだった寿命付きの線の数
+	static std::size_t sViewPassConeCount;		// ビューのPass開始時点で登録済みだったコーンの数
 
 public:
+	/**
+	 * @brief スコープ内で登録した図形へ指定カテゴリを付与し、抜けるときに元のカテゴリへ戻す
+	 */
+	class ScopedCategory
+	{
+	private:
+		DebugDrawCategory mPreviousCategory;
+
+	public:
+		/**
+		 * @brief 登録カテゴリを切り替える
+		 * @param category スコープ内で登録する図形のカテゴリ
+		 */
+		explicit ScopedCategory(DebugDrawCategory category);
+		~ScopedCategory();
+		ScopedCategory(const ScopedCategory&) = delete;
+		ScopedCategory& operator=(const ScopedCategory&) = delete;
+	};
+
+	/**
+	 * @brief 描画中のビューで表示するカテゴリの図形だけを描画する
+	 * @param renderer 描画先のRenderer
+	 */
 	static void DrawDebugPrimitive(Renderer* renderer);
 	static void Update(float deltaTime);
 	static void Clear();
+
+	/**
+	 * @brief ビューごとのDebug Passの開始時点で、フレーム共有の図形数を記録する
+	 */
+	static void BeginViewPass();
+
+	/**
+	 * @brief ビューのDebug Pass中に登録された図形を破棄し、フレーム共有の図形だけを残す
+	 */
+	static void EndViewPass();
 
 	static void AddLine(DebugLine newLine, float duration = 0.0f);
 	static void AddCone(
@@ -74,6 +118,30 @@ public:
 		const DirectX::SimpleMath::Vector3& color,
 		int segmentCount = 32,
 		float heightOffset = 0.05f);
+
+	/**
+	 * @brief 0以上の整数を、7セグメント表示の要領で線を組み合わせて描く
+	 *
+	 * ワールド空間へ文字を描く仕組みが無いため、巡回地点の番号のような数字だけの目印をこれで描く。
+	 * rightとupにカメラの右方向・上方向を渡すと、どの角度から見ても数字がカメラの方を向いて読める。
+	 * @param number 描く数
+	 * @param bottomCenter 数字全体の下端中央のワールド座標
+	 * @param right 数字の横方向の単位ベクトル
+	 * @param up 数字の縦方向の単位ベクトル
+	 * @param color 線の色
+	 * @param digitHeight 数字1つの高さ
+	 * @param digitWidth 数字1つの幅
+	 * @param digitSpacing 数字と数字の間隔
+	 */
+	static void AddNumber(
+		std::size_t number,
+		const DirectX::SimpleMath::Vector3& bottomCenter,
+		const DirectX::SimpleMath::Vector3& right,
+		const DirectX::SimpleMath::Vector3& up,
+		const DirectX::SimpleMath::Vector3& color,
+		float digitHeight = 3.0f,
+		float digitWidth = 1.5f,
+		float digitSpacing = 0.6f);
 
 	/**
 	 * @brief 3つの大円を使ってワイヤーフレーム球を描画する線を登録する

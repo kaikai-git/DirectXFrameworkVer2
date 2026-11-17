@@ -23,6 +23,11 @@
             "z": 1.0
           },
           "Type": "Transform"
+        },
+        {
+          "Enable": true,
+          "RoofObject": "75dddfb8-dd70697d-805ec418-b5b92fb6",
+          "Type": "RoofVisibilityController"
         }
       ],
       "Layer": 1,
@@ -32,7 +37,7 @@
       "Uuid": "7df6a8c3-e03d2c7d-76b4f54a-4872c18e"
     },
     {
-      "Active": true,
+      "Active": false,
       "Components": [
         {
           "CastShadow": true,
@@ -85,7 +90,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "house_floorplan_v08_BODY",
+          "ModelPass": "house_floorplan_v10_BODY",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -94,7 +99,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "house_floorplan_v08_BODY",
+          "TexPass": "house_floorplan_v10_BODY",
           "Type": "MeshRenderer"
         },
         {

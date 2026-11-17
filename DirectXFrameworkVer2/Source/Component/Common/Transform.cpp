@@ -1,11 +1,13 @@
 ﻿
 #include "Transform.h"
+#include "Physics/MathUtility.h"
+#include "ParentSelectCombo.h"
 #include "SceneManager.h"
 #include "GameObject.h"
 #include <cmath>
 #include <algorithm>
 
-Transform::Transform(GameObject* owner, const int& updateOrder)
+Transform::Transform(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	////基底Component構築中は所有者へ未登録のため、Transform自身の参照をここで設定する。
@@ -16,48 +18,26 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 		PropertyFlags::Debug,
 		[this]
 		{
-			const std::string currentParentName = parent ? parent->GetOwner()->GetName() : "None";
-			if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
-			{
-				if (ImGui::Selectable("None", parent == nullptr))
-				{
-					SetParent(nullptr, true);
-				}
-
-				auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
-				for (auto* object : objects)
+			DrawParentSelectCombo(
+				mParent,
+				[this](GameObject* object) -> Transform*
 				{
 					if (object == mOwner)
 					{
-						continue;
+						return nullptr;
 					}
 
 					Transform* candidate = object->GetComponent<Transform>();
 					// 自分の子孫を親にすると循環するため、候補から除外する。
-					if (!candidate || SearchParent(candidate))
-					{
-						continue;
-					}
-
-					const bool isSelected = parent == candidate;
-					if (ImGui::Selectable(object->GetName().c_str(), isSelected))
-					{
-						SetParent(candidate, true);
-					}
-					if (isSelected)
-					{
-						ImGui::SetItemDefaultFocus();
-					}
-				}
-				ImGui::EndCombo();
-			}
-			ImGui::Separator();
+					return candidate && !SearchParent(candidate) ? candidate : nullptr;
+				},
+				[this](Transform* parent) { SetParent(parent, true); });
 		});
 
 	RegisterVector3Property(
 		"Position",
 		"Position",
-		localPosition,
+		mLocalPosition,
 		0.1f);
 
 	RegisterCustomProperty(
@@ -65,7 +45,7 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 		[this]
 		{
 			// InspectorにはEuler角を見せ、変更時は回転SetterでQuaternionと表示値を同期する。
-			Vector3 editedRotation = localEulerAngles;
+			Vector3 editedRotation = mLocalEulerAngles;
 			if (ImGui::DragFloat3("Rotation", &editedRotation.x, 0.1f))
 			{
 				SetLocalRotation(editedRotation);
@@ -93,23 +73,23 @@ Transform::Transform(GameObject* owner, const int& updateOrder)
 			// Inspector用Euler角へ変換し直さず、既存シーンと同じQuaternion形式を保つ。
 			compJson["Rotation"] =
 			{
-				{"x", localRotation.x},
-				{"y", localRotation.y},
-				{"z", localRotation.z},
-				{"w", localRotation.w}
+				{"x", mLocalRotation.x},
+				{"y", mLocalRotation.y},
+				{"z", mLocalRotation.z},
+				{"w", mLocalRotation.w}
 			};
 		});
 
 	RegisterVector3Property(
 		"Scale",
 		"Scale",
-		localScale,
+		mLocalScale,
 		0.1f);
 
 	RegisterStringProperty(
 		"ParentUUID",
 		"",
-		parentUUID,
+		mParentUUID,
 		PropertyFlags::Serialize);
 }
 
@@ -144,23 +124,23 @@ void Transform::UpdateEditor(float deltaTime)
 const Matrix& Transform::GetWorldMatrix()
 {
 	//ローカル行列を作成
-	Matrix localScaleMatrix = Matrix::CreateScale(localScale);
-	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(localRotation);
-	Matrix localPositionMatrix = Matrix::CreateTranslation(localPosition);
+	Matrix localScaleMatrix = Matrix::CreateScale(mLocalScale);
+	Matrix localRotationMatrix = Matrix::CreateFromQuaternion(mLocalRotation);
+	Matrix localPositionMatrix = Matrix::CreateTranslation(mLocalPosition);
 
-	localMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
+	mLocalMatrix = localScaleMatrix * localRotationMatrix * localPositionMatrix;
 
-	if (parent)
+	if (mParent)
 	{
 		// 親の最新状態から計算することで、GameObjectの更新順に依存させない
-		worldMatrix = localMatrix * parent->GetWorldMatrix();
+		mWorldMatrix = mLocalMatrix * mParent->GetWorldMatrix();
 	}
 	else
 	{
-		worldMatrix = localMatrix;
+		mWorldMatrix = mLocalMatrix;
 	}
 
-	return worldMatrix;
+	return mWorldMatrix;
 }
 
 
@@ -171,9 +151,9 @@ void Transform::SetLocalPosition(const Vector3& pos)
 
 void Transform::SetLocalPosition(float x, float y, float z)
 {
-	localPosition.x = x;
-	localPosition.y = y;
-	localPosition.z = z;
+	mLocalPosition.x = x;
+	mLocalPosition.y = y;
+	mLocalPosition.z = z;
 
 }
 
@@ -184,18 +164,18 @@ void Transform::SetLocalRotation(const Vector3& rotate)
 
 void Transform::SetLocalRotation(float x, float y, float z)
 {
-	localEulerAngles = Vector3(x, y, z);
+	mLocalEulerAngles = Vector3(x, y, z);
 	float rx = DirectX::XMConvertToRadians(x);
 	float ry = DirectX::XMConvertToRadians(y);
 	float rz = DirectX::XMConvertToRadians(z);
-	localRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
+	mLocalRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
 }
 
 void Transform::SetLocalRotation(const Quaternion& rotation)
 {
-	localRotation = rotation;
-	localRotation.Normalize();
-	localEulerAngles = QuaternionToEuler(localRotation);
+	mLocalRotation = rotation;
+	mLocalRotation.Normalize();
+	mLocalEulerAngles = QuaternionToEuler(mLocalRotation);
 }
 
 void Transform::SetLocalScale(const Vector3& scale)
@@ -206,9 +186,9 @@ void Transform::SetLocalScale(const Vector3& scale)
 
 void Transform::SetLocalScale(float x, float y, float z)
 {
-	localScale.x = x;
-	localScale.y = y;
-	localScale.z = z;
+	mLocalScale.x = x;
+	mLocalScale.y = y;
+	mLocalScale.z = z;
 }
 
 Vector3 Transform::GetWorldPosition()
@@ -221,14 +201,14 @@ Vector3 Transform::GetWorldPosition()
 void Transform::SetWorldPosition(const Vector3& position)
 {
 
-	if (!parent)
+	if (!mParent)
 	{
 		SetLocalPosition(position);
 		return;
 	}
 
 	// ワールド座標を親のローカル空間へ変換する
-	const Matrix inverseParentMatrix =parent->GetWorldMatrix().Invert();
+	const Matrix inverseParentMatrix =mParent->GetWorldMatrix().Invert();
 	const Vector3 local = Vector3::Transform(position,inverseParentMatrix);
 	SetLocalPosition(local);
 }
@@ -256,7 +236,7 @@ void Transform::SetWorldRotation(const Vector3& rotation)
 void Transform::SetWorldRotation(float x, float y, float z)
 {
 	// 親がいなければワールド回転とローカル回転は同じ
-	if (!parent)
+	if (!mParent)
 	{
 		SetLocalRotation(x, y, z);
 		return;
@@ -279,7 +259,7 @@ void Transform::SetWorldRotation(float x, float y, float z)
 	Vector3 parentWorldPosition;
 
 	DecomposeMatrix(
-		parent->GetWorldMatrix(),
+		mParent->GetWorldMatrix(),
 		parentWorldScale,
 		parentWorldRotation,
 		parentWorldPosition);
@@ -312,82 +292,82 @@ void Transform::SetWorldRotation(float x, float y, float z)
 
 /**
  * @brief 親を設定し、ワールド座標を維持する
- * @param _parent 新しい親。nullptrを指定すると親を解除する
+ * @param parent 新しい親。nullptrを指定すると親を解除する
  */
-void Transform::SetParent(Transform* _parent)
+void Transform::SetParent(Transform* parent)
 {
-	SetParent(_parent,true);
+	SetParent(parent,true);
 }
 
 /**
  * @brief 親を設定し、指定に応じてワールド座標維持のためのローカル変換を再計算する
- * @param _parent 新しい親。nullptrを指定すると親を解除する
+ * @param parent 新しい親。nullptrを指定すると親を解除する
  * @param worldPositionStays trueならワールド座標を維持し、falseならローカル値を維持する
  */
-void Transform::SetParent(Transform* _parent, bool worldPositionStays)
+void Transform::SetParent(Transform* parent, bool worldPositionStays)
 {
-	if (parent == _parent)return;
+	if (mParent == parent)return;
 
 	//親にするオブジェクトがすでに自分の子供か確認（循環になるの阻止）
-	if (SearchParent(_parent))return;
+	if (SearchParent(parent))return;
 
 	//親を変える前にワールド行列を保存
-	Matrix oldWorldMatrix = GetWolrdMatrix();
+	Matrix oldWorldMatrix = GetMutableWorldMatrix();
 
 	//旧親のchildrenリストから自分を削除
-	if (parent)
+	if (mParent)
 	{
-		parent->children.erase(std::remove(parent->children.begin(), parent->children.end(), this),
-			parent->children.end()
+		mParent->mChildren.erase(std::remove(mParent->mChildren.begin(), mParent->mChildren.end(), this),
+			mParent->mChildren.end()
 		);
 	}
 
 	//親を解除処理
-	if (_parent == nullptr)
+	if (parent == nullptr)
 	{
-		parent = nullptr;
-		parentUUID = NONE_PARENT_ID;
-		DecomposeMatrix(oldWorldMatrix, localScale, localRotation, localPosition);
+		mParent = nullptr;
+		mParentUUID = NoneParentID;
+		DecomposeMatrix(oldWorldMatrix, mLocalScale, mLocalRotation, mLocalPosition);
 		// 分解で得たQuaternionをSetterへ渡し、Inspector表示用Euler角も同時に更新する。
-		SetLocalRotation(localRotation);
+		SetLocalRotation(mLocalRotation);
 		return;
 	}
 
 	//新しい親をセット
-	parent = _parent;
-	parentUUID = parent->mOwner->GetUUID();
+	mParent = parent;
+	mParentUUID = mParent->mOwner->GetUUID();
 
-	if (parent)
+	if (mParent)
 	{
-		parent->children.push_back(this);	//親側にこのオブジェクトを追加
+		mParent->mChildren.push_back(this);	//親側にこのオブジェクトを追加
 	}
 
 	//ワールドを維持する場合、ローカルSRTを再計算
 	if (worldPositionStays)
 	{
 		// 新しい親の空間でのローカルに変換
-		Matrix newLocal = oldWorldMatrix * parent->GetWolrdMatrix().Invert();
-		DecomposeMatrix(newLocal, localScale, localRotation, localPosition);
+		Matrix newLocal = oldWorldMatrix * mParent->GetMutableWorldMatrix().Invert();
+		DecomposeMatrix(newLocal, mLocalScale, mLocalRotation, mLocalPosition);
 		// 新しい親の空間へ変換した回転をSetterで正規化し、Euler角と同期する。
-		SetLocalRotation(localRotation);
+		SetLocalRotation(mLocalRotation);
 	}
 }
 
 /// <summary>
 /// 
 /// </summary>
-/// <param name="_parent"></param>
+/// <param name="parent"></param>
 /// <returns>自分の子供ならtrue</returns>
-bool Transform::SearchParent(Transform* _parent)
+bool Transform::SearchParent(Transform* parent)
 {
-	Transform* check = _parent;
+	Transform* check = parent;
 	while (check != nullptr)
 	{
 		if (check == this)
 		{
 			return true;
 		}
-		check = check->parent;
+		check = check->mParent;
 	}
 
 	return false;
@@ -403,7 +383,7 @@ void Transform::LookAt(const Vector3& target)
 {
 	const Vector3 worldPosition = GetWorldPosition();
 	Vector3 forward = target - worldPosition;
-	if (forward.LengthSquared() <= 0.000001f)
+	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
@@ -426,9 +406,9 @@ void Transform::LookAt(const Vector3& target)
 		forward.x, forward.y, forward.z, 0.0f,
 		worldPosition.x, worldPosition.y, worldPosition.z, 1.0f);
 	Matrix desiredLocalMatrix = desiredWorldMatrix;
-	if (parent)
+	if (mParent)
 	{
-		desiredLocalMatrix = desiredWorldMatrix * parent->GetWorldMatrix().Invert();
+		desiredLocalMatrix = desiredWorldMatrix * mParent->GetWorldMatrix().Invert();
 	}
 
 	Vector3 resultScale;
@@ -476,7 +456,7 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 	float yaw;						//y軸の角度
 	float roll;						//z軸の角度
 
-	if (fabsf(cosf(pitch)) > 0.0001f)
+	if (fabsf(cosf(pitch)) > MathUtility::ZeroEpsilon)
 	{
 		yaw = atan2f(m02, m22);
 		roll = atan2f(m10, m11);
@@ -502,8 +482,8 @@ Vector3 Transform::QuaternionToEuler(const Quaternion& q)
 /// </summary>
 void Transform::ResolveParent()
 {
-	if (parentUUID == NONE_PARENT_ID)return;
-	GameObject* parentObj = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(parentUUID);
+	if (mParentUUID == NoneParentID)return;
+	GameObject* parentObj = SceneManager::GetInstance().GetCurrentScene()->FindGameObjectByUUID(mParentUUID);
 
 	if (!parentObj)return;
 

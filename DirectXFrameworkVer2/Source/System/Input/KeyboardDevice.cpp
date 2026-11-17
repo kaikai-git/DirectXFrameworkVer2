@@ -12,11 +12,11 @@ void KeyboardDevice::Update()
     //1フレーム前の入力を記録しておく
     for (int i = 0; i < 256; i++) 
     {
-      keyState_old[i] = keyState[i];
+      mPrevKeyState[i] = mKeyState[i];
     }
 
     //キー入力を更新
-    BOOL hr = GetKeyboardState(keyState);
+    BOOL hr = GetKeyboardState(mKeyState);
 }
 
 void KeyboardDevice::ExitDevice()
@@ -50,7 +50,7 @@ bool KeyboardDevice::IsTriggered(const BindingType& code) const
 
     int vk = static_cast<int>(std::get<KeyCode>(code));
 
-    return (keyState[vk] & 0x80) && !(keyState_old[vk] & 0x80);
+    return (mKeyState[vk] & 0x80) && !(mPrevKeyState[vk] & 0x80);
 }
 
 bool KeyboardDevice::IsPressed(const BindingType& code) const
@@ -59,7 +59,7 @@ bool KeyboardDevice::IsPressed(const BindingType& code) const
 
     int vk = static_cast<int>(std::get<KeyCode>(code));
 
-    return   keyState[vk] & 0x80;
+    return   mKeyState[vk] & 0x80;
 }
 
 bool KeyboardDevice::IsReleased(const BindingType& code) const
@@ -68,7 +68,7 @@ bool KeyboardDevice::IsReleased(const BindingType& code) const
 
     int vk = static_cast<int>(std::get<KeyCode>(code));
 
-    return !(keyState[vk] & 0x80) && (keyState_old[vk] & 0x80);;
+    return !(mKeyState[vk] & 0x80) && (mPrevKeyState[vk] & 0x80);;
 }
 
 float KeyboardDevice::GetAxis(const BindingType& negativeCode, const BindingType& positiveCode) const

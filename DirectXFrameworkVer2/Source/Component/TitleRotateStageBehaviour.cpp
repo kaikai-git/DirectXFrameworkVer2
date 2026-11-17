@@ -13,11 +13,11 @@ using namespace DirectX::SimpleMath;
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, const int& updateOrder)
+TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("RotateSpeed", "Rotate Speed (rad/s)", rotateSpeed, 0.01f, 0.0f, 0.0f);
+	RegisterFloatProperty("RotateSpeed", "Rotate Speed (rad/s)", mRotateSpeed, 0.01f, 0.0f, 0.0f);
 
 }
 
@@ -66,7 +66,7 @@ void TitleRotateStageBehaviour::UpdateRuntime(float deltaTime)
 	mPivotPosition += mTransform->GetLocalPosition() - mLastAppliedLocalPosition;
 
 	// 長時間動作しても角度の精度が落ちないよう、累積角を一周の範囲へ収める。
-	mElapsedYawRadians = std::fmod(mElapsedYawRadians + rotateSpeed * deltaTime, 6.28318530718f);
+	mElapsedYawRadians = std::fmod(mElapsedYawRadians + mRotateSpeed * deltaTime, 6.28318530718f);
 	Vector3 rotationEuler = mBaseRotationEuler;
 	rotationEuler.y += DirectX::XMConvertToDegrees(mElapsedYawRadians);
 	mTransform->SetLocalRotation(rotationEuler);

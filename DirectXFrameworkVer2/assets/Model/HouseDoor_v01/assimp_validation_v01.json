@@ -1,0 +1,86 @@
+{
+  "COL_HouseDoor_NorthRoom_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.0,
+        0.05961250513792038,
+        -0.052160922437906265
+      ],
+      [
+        3.7052080631256104,
+        6.4977617263793945,
+        0.052161991596221924
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_HouseDoor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "COL_HouseDoor_Standard_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.0,
+        0.05961250513792038,
+        -0.052160922437906265
+      ],
+      [
+        3.8590054512023926,
+        6.4977617263793945,
+        0.052161991596221924
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_HouseDoor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_HouseDoor_NorthRoom_001.fbx": {
+    "status": "PASS",
+    "meshes": 2,
+    "triangles": 364,
+    "bounds_m": [
+      [
+        0.0,
+        0.05961243063211441,
+        -0.3341275155544281
+      ],
+      [
+        3.7052078247070312,
+        6.497762203216553,
+        0.33412858843803406
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_HouseDoor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_HouseDoor_Standard_001.fbx": {
+    "status": "PASS",
+    "meshes": 2,
+    "triangles": 364,
+    "bounds_m": [
+      [
+        0.0,
+        0.05961243063211441,
+        -0.3341275155544281
+      ],
+      [
+        3.8590056896209717,
+        6.497762203216553,
+        0.33412858843803406
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_HouseDoor_v01.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

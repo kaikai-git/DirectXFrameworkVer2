@@ -29,16 +29,20 @@ private:
 
    //描画の貯めの情報（見た目に関わる部分）
    std::vector<std::unique_ptr<Material>>mMaterials;
-   std::vector<SUBSET>mSubsets;
+   std::vector<Subset>mSubsets;
    Shader mShader;
+   Shader mUnlitShader; // 手に持ったアイテム用。使うRendererは限られるため、SetUnlitで必要になったときだけ作る
    std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //テクスチャ
 
 
-   std::string currentModelKey = "Default";
-   std::string currentTexKey = "Default";
+   std::string mCurrentModelKey = "Default";
+   std::string mCurrentTexKey = "Default";
    bool mDrawMesh = true;
    // 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
    bool mCastShadow = true;
+   // 手に持っている間だけItemComponentが切り替える、実行中だけの状態。
+   // シーンに保存すると拾う前から周囲の暗さを無視して見えてしまうため、Propertyには登録しない。
+   bool mIsUnlit = false;
    bool mOutlineEnabled = false;
    float mOutlineWidth = 0.03f; // モデルのローカル座標単位
    Color mOutlineColor = Color(1.0f, 0.8f, 0.0f, 1.0f);
@@ -47,12 +51,14 @@ private:
 protected:
 	/**
 	 * @brief 通常描画のシェーダーを設定し、派生Rendererによる画面専用表現の差し替えを可能にする
+	 *
+	 * Unlitが指定されている間は、ライトと影を計算しないシェーダーを設定する。
 	 * @return 描画を続行できる場合true
 	 */
 	virtual bool BindDrawShader();
 
 public:
-    MeshRenderer(GameObject* owner, const int& updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
+    MeshRenderer(GameObject* owner, int updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
     ~MeshRenderer();
     void Draw(Renderer* renderer)override;
 	/**
@@ -65,8 +71,10 @@ public:
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
+    void SetUnlit(bool unlit);
+    bool IsUnlit() const { return mIsUnlit; }
     void SetOutlineEnabled(bool enabled) { mOutlineEnabled = enabled; }
-    bool GetOutlineEnabled() const { return mOutlineEnabled; }
+    bool IsOutlineEnabled() const { return mOutlineEnabled; }
     void SetOutlineWidth(float width);
     float GetOutlineWidth() const { return mOutlineWidth; }
     void SetOutlineColor(const Color& color) { mOutlineColor = color; }

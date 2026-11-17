@@ -1,0 +1,2 @@
+Built-in image_gen tool; stylized-concept diffuse atlas.
+Flat orthographic four-panel dark umber wooden door face, worn olive-brown varnish, broad scuffs, chipped edges, dark moisture at the bottom; deliberately chunky low-resolution pixel clusters and restrained dither. No photorealism, fine grain, shiny highlights, baked knobs, hinges, keyholes, text, blood or perspective. Utility regions for worn plain wood and tarnished brass. Generated atlas actually places the face in the left two-thirds, upper-right wood, lower-right tarnished brass; UVs follow this inspected layout.

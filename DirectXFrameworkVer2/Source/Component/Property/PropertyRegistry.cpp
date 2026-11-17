@@ -4,9 +4,19 @@
 
 namespace
 {
-	float ClampPropertyValue(float value, float minimum, float maximum)
+	/**
+	 * @brief Inspectorと読込で同じ範囲制約を適用し、範囲未指定では値を保持する
+	 * @param value 制約を適用する値
+	 * @param minimum 最小値
+	 * @param maximum 最大値
+	 */
+	template <typename ScalarType>
+	void ClampPropertyValue(ScalarType& value, ScalarType minimum, ScalarType maximum)
 	{
-		return minimum < maximum ? std::clamp(value, minimum, maximum) : value;
+		if (minimum < maximum)
+		{
+			value = std::clamp(value, minimum, maximum);
+		}
 	}
 
 	/**
@@ -65,8 +75,8 @@ namespace
 	/** @brief UI座標の各成分に同じ編集・読込制約を適用する */
 	void ClampPropertyValue(DirectX::SimpleMath::Vector2& value, float minimum, float maximum)
 	{
-		value.x = ClampPropertyValue(value.x, minimum, maximum);
-		value.y = ClampPropertyValue(value.y, minimum, maximum);
+		ClampPropertyValue(value.x, minimum, maximum);
+		ClampPropertyValue(value.y, minimum, maximum);
 	}
 
 	/**
@@ -96,6 +106,63 @@ namespace
 		return { { "x", value.x }, { "y", value.y } };
 	}
 
+	/**
+	 * @brief ドラッグ編集と読込で同じ範囲制約を使うPropertyを組み立てる
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param value 設定値への参照
+	 * @param speed Inspectorのドラッグ速度
+	 * @param minimum 制限する場合の最小値。maximum以上なら制限しない
+	 * @param maximum 制限する場合の最大値
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param drag 表示名・値・速度・最小値・最大値を受け取り、編集されたらtrueを返すImGui呼び出し
+	 * @param tryRead JSONの値を読み込み、対応する形式ならtrueを返す関数
+	 * @param save 値を保存用のJSONへ変換する関数
+	 * @return 登録するProperty
+	 */
+	template <typename ValueType, typename RangeType, typename DragFunction, typename ReadFunction, typename SaveFunction>
+	ComponentProperty MakeRangedProperty(
+		const std::string& key,
+		const std::string& label,
+		ValueType& value,
+		float speed,
+		RangeType minimum,
+		RangeType maximum,
+		PropertyFlags flags,
+		DragFunction drag,
+		ReadFunction tryRead,
+		SaveFunction save)
+	{
+		ValueType* valuePointer = &value;
+		const bool hasRange = minimum < maximum;
+		ComponentProperty property;
+		property.flags = flags;
+		property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange, drag]
+		{
+			// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
+			if (drag(
+				label.c_str(),
+				valuePointer,
+				speed,
+				hasRange ? minimum : RangeType{},
+				hasRange ? maximum : RangeType{}))
+			{
+				ClampPropertyValue(*valuePointer, minimum, maximum);
+			}
+		};
+		property.load = [valuePointer, key, minimum, maximum, tryRead](const nlohmann::json& json)
+		{
+			if (json.contains(key) && tryRead(json[key], *valuePointer))
+			{
+				ClampPropertyValue(*valuePointer, minimum, maximum);
+			}
+		};
+		property.save = [valuePointer, key, save](nlohmann::json& json)
+		{
+			json[key] = save(*valuePointer);
+		};
+		return property;
+	}
 }
 void PropertyRegistry::DrawDebug()
 {
@@ -178,39 +245,22 @@ void PropertyRegistry::RegisterFloat(
 	float maximum,
 	PropertyFlags flags)
 {
-	float* valuePointer = &value;
-	const bool hasRange = minimum < maximum;
-	ComponentProperty property;
-	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
-	{
-		// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
-		if (ImGui::DragFloat(
-			label.c_str(),
-			valuePointer,
-			speed,
-			hasRange ? minimum : 0.0f,
-			hasRange ? maximum : 0.0f))
+	mProperties.emplace_back(MakeRangedProperty(
+		key, label, value, speed, minimum, maximum, flags,
+		[](const char* text, float* target, float dragSpeed, float low, float high)
 		{
-			*valuePointer = ClampPropertyValue(*valuePointer, minimum, maximum);
-		}
-	};
-	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
-	{
-		if (json.contains(key) && json[key].is_number())
+			return ImGui::DragFloat(text, target, dragSpeed, low, high);
+		},
+		[](const nlohmann::json& json, float& target)
 		{
-			*valuePointer = json[key].get<float>();
-			if (hasRange)
+			if (!json.is_number())
 			{
-				*valuePointer = std::clamp(*valuePointer, minimum, maximum);
+				return false;
 			}
-		}
-	};
-	property.save = [valuePointer, key](nlohmann::json& json)
-	{
-		json[key] = *valuePointer;
-	};
-	mProperties.emplace_back(std::move(property));
+			target = json.get<float>();
+			return true;
+		},
+		[](float target) { return nlohmann::json(target); }));
 }
 
 /**
@@ -297,34 +347,14 @@ void PropertyRegistry::RegisterVector3(
 	float maximum,
 	PropertyFlags flags)
 {
-	DirectX::SimpleMath::Vector3* valuePointer = &value;
-	const bool hasRange = minimum < maximum;
-	ComponentProperty property;
-	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
-	{
-		if (ImGui::DragFloat3(
-			label.c_str(),
-			&valuePointer->x,
-			speed,
-			hasRange ? minimum : 0.0f,
-			hasRange ? maximum : 0.0f))
+	mProperties.emplace_back(MakeRangedProperty(
+		key, label, value, speed, minimum, maximum, flags,
+		[](const char* text, DirectX::SimpleMath::Vector3* target, float dragSpeed, float low, float high)
 		{
-			ClampPropertyValue(*valuePointer, minimum, maximum);
-		}
-	};
-	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
-	{
-		if (json.contains(key) && TryReadVector3(json[key], *valuePointer) && hasRange)
-		{
-			ClampPropertyValue(*valuePointer, minimum, maximum);
-		}
-	};
-	property.save = [valuePointer, key](nlohmann::json& json)
-	{
-		json[key] = SaveVector3(*valuePointer);
-	};
-	mProperties.emplace_back(std::move(property));
+			return ImGui::DragFloat3(text, &target->x, dragSpeed, low, high);
+		},
+		TryReadVector3,
+		SaveVector3));
 }
 
 /**
@@ -388,39 +418,22 @@ void PropertyRegistry::RegisterInt(
 	int maximum,
 	PropertyFlags flags)
 {
-	int* valuePointer = &value;
-	const bool hasRange = minimum < maximum;
-	ComponentProperty property;
-	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
-	{
-		// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
-		if (ImGui::DragInt(
-			label.c_str(),
-			valuePointer,
-			speed,
-			hasRange ? minimum : 0,
-			hasRange ? maximum : 0))
+	mProperties.emplace_back(MakeRangedProperty(
+		key, label, value, speed, minimum, maximum, flags,
+		[](const char* text, int* target, float dragSpeed, int low, int high)
 		{
-			if (hasRange) *valuePointer = std::clamp(*valuePointer, minimum, maximum);
-		}
-	};
-	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
-	{
-		if (json.contains(key) && json[key].is_number_integer())
+			return ImGui::DragInt(text, target, dragSpeed, low, high);
+		},
+		[](const nlohmann::json& json, int& target)
 		{
-			*valuePointer = json[key].get<int>();
-			if (hasRange)
+			if (!json.is_number_integer())
 			{
-				*valuePointer = std::clamp(*valuePointer, minimum, maximum);
+				return false;
 			}
-		}
-	};
-	property.save = [valuePointer, key](nlohmann::json& json)
-	{
-		json[key] = *valuePointer;
-	};
-	mProperties.emplace_back(std::move(property));
+			target = json.get<int>();
+			return true;
+		},
+		[](int target) { return nlohmann::json(target); }));
 }
 
 /**
@@ -442,34 +455,14 @@ void PropertyRegistry::RegisterVector2(
 	float maximum,
 	PropertyFlags flags)
 {
-	DirectX::SimpleMath::Vector2* valuePointer = &value;
-	const bool hasRange = minimum < maximum;
-	ComponentProperty property;
-	property.flags = flags;
-	property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange]
-	{
-		if (ImGui::DragFloat2(
-			label.c_str(),
-			&valuePointer->x,
-			speed,
-			hasRange ? minimum : 0.0f,
-			hasRange ? maximum : 0.0f))
+	mProperties.emplace_back(MakeRangedProperty(
+		key, label, value, speed, minimum, maximum, flags,
+		[](const char* text, DirectX::SimpleMath::Vector2* target, float dragSpeed, float low, float high)
 		{
-			ClampPropertyValue(*valuePointer, minimum, maximum);
-		}
-	};
-	property.load = [valuePointer, key, minimum, maximum, hasRange](const nlohmann::json& json)
-	{
-		if (json.contains(key) && TryReadVector2(json[key], *valuePointer) && hasRange)
-		{
-			ClampPropertyValue(*valuePointer, minimum, maximum);
-		}
-	};
-	property.save = [valuePointer, key](nlohmann::json& json)
-	{
-		json[key] = SaveVector2(*valuePointer);
-	};
-	mProperties.emplace_back(std::move(property));
+			return ImGui::DragFloat2(text, &target->x, dragSpeed, low, high);
+		},
+		TryReadVector2,
+		SaveVector2));
 }
 
 /**

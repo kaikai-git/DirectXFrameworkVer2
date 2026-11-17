@@ -10,7 +10,7 @@ class PlayerHealth : public Component
 
 private:
 	int mMaxHealth = 3;					//この回数被ダメしたら死亡			
-	int mCurrentHealth = mMaxHealth;
+	int mCurrentHealth = mMaxHealth;	//最大体力の読み込み前に評価されるため、StartRuntimeで合わせ直す
 	bool mDeathRequested = false;
 	bool mPlayerDeath = false;
 
@@ -20,7 +20,15 @@ private:
 	void RequestDeath();
 
 public:
-	PlayerHealth(GameObject* owner, const int& updateOrder = 10);
+	PlayerHealth(GameObject* owner, int updateOrder = 10);
+
+	/**
+	 * @brief Play開始時に、シーンデータやInspectorで設定した最大体力まで体力を戻す
+	 *
+	 * 更新順が小さいため、同じGameObjectで体力を参照するComponentより先に呼ばれる。
+	 */
+	void StartRuntime() override;
+
 	void TakeDamage();
 	bool Heal(int amount);
 	bool IsDead() const { return mCurrentHealth <= 0; }

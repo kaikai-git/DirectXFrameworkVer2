@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第5章 図書室 ParticleEffectLibrary｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第5章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html" aria-current="page"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第5章</div>
+      <h1 class="chapter-title">図書室 ParticleEffectLibrary</h1>
+<p>レシピを名前で探して貸し出し、ファイルへの保存や読み直しも受け持つのが<code>ParticleEffectLibrary</code>です。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>学校の図書室です。「CleaverSparkの本をください」と言うと、図書室に1冊しかない本を見せてくれます。同じ本を何人もが同時に読むので、だれかが本に書き込むと（Inspectorで値を変えると）、ほかの人が読んでいるページにもすぐ反映されます。練習場で火花の色を変えると、同じレシピを使っている敵の火花の色もその場で変わるのはこのためです。</p>
+  </div>
+
+  <h3 id="sec-1">5-1　図書室の入口</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h">ParticleEffectLibrary.h</span><span class="code-lines">1〜21行目</span></figcaption><pre><code class="language-cpp">#pragma once
+#include "ParticleEffect.h"
+#include &lt;filesystem&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+/**
+ * @brief 名前で指定したパーティクルの設定を、assets/Data/Particle のJSONと対応付けて共有する
+ *
+ * 同じ名前の設定は1つのインスタンスを全ての利用者で共有する。
+ * テスト用シーンなどでInspectorから値を変えると、同じ設定を使う全ての粒へその場で反映され、
+ * 保存するとゲーム本編の敵などもその見た目を使う。
+ * シーンの生成はロード画面の裏のワーカーで行われるため、取得と保存は排他して行う。
+ */
+class ParticleEffectLibrary
+{
+public:
+	static ParticleEffectLibrary&amp; GetInstance();</code></pre></figure>
+  <div class="explain">
+    <p><code>GetInstance()</code>は、ゲーム全体で1つだけの図書室を返します。このように「1つだけ作って、みんなで使う」設計を<strong>シングルトン</strong>と呼びます。</p>
+    <p>コメントにある「排他（はいた）して行う」は大事です。このゲームは、ロード画面の裏で次のシーンを別の作業員（ワーカースレッド）が組み立てます。2人が同時に図書室の名簿を書き換えると名簿が壊れるので、順番待ちをさせます（<a href="#sec-4">5-4</a>）。</p>
+  </div>
+
+  <h3 id="sec-2">5-2　借りる・保存する・コピーする・読み直す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h">ParticleEffectLibrary.h</span><span class="code-lines">23〜59行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief 名前の設定を取得する。初めて使う名前ならJSONから読み込む
+	 *
+	 * ファイルが無い名前も既定値の設定として作って返し、保存すれば新しいファイルになる。
+	 * @param name 拡張子を除いた設定名
+	 * @return 共有している設定。名前に使えない文字を含む場合はnullptr
+	 */
+	std::shared_ptr&lt;ParticleEffect&gt; Get(const std::string&amp; name);
+
+	/**
+	 * @brief 共有している設定をJSONへ保存する
+	 * @param name 拡張子を除いた設定名
+	 * @return 保存できた場合はtrue。まだ一度も取得していない名前ならfalse
+	 */
+	bool Save(const std::string&amp; name);
+
+	/**
+	 * @brief 別の名前で保存し、その名前でも同じ値の設定を取得できるようにする
+	 *
+	 * 既存の設定を元に新しい見た目を作るために使う。保存後の2つの設定は別々に編集できる。
+	 * @param sourceName 元にする設定名
+	 * @param newName 保存先の設定名
+	 * @return 保存できた場合はtrue
+	 */
+	bool SaveAs(const std::string&amp; sourceName, const std::string&amp; newName);
+
+	/**
+	 * @brief JSONを読み込み直し、保存していない編集を捨てる
+	 *
+	 * 共有中のインスタンスの値を書き換えるため、取得済みの利用者にもそのまま反映される。
+	 * @param name 拡張子を除いた設定名
+	 * @return ファイルを読み込めた場合はtrue
+	 */
+	bool Reload(const std::string&amp; name);
+
+	/** @return 保存先にあるJSONの設定名を昇順に並べた一覧 */
+	std::vector&lt;std::string&gt; GetEffectNames() const;</code></pre></figure>
+  <div class="explain">
+    <ul>
+      <li><code>Get(名前)</code>：レシピを借ります。初めての名前なら、ファイルから読み込みます。ファイルが無い名前でも、初期値のレシピを作って渡します。調整してから保存すれば、新しいファイルになります。返す型は<code>std::shared_ptr&lt;ParticleEffect&gt;</code>（共有の持ち物）です。</li>
+      <li><code>Save(名前)</code>：今のレシピをファイルに書き込みます。</li>
+      <li><code>SaveAs(元の名前, 新しい名前)</code>：別の名前で保存します。今あるレシピを元に、新しいレシピを作るときに使います。</li>
+      <li><code>Reload(名前)</code>：ファイルから読み直し、保存していない変更を捨てます。</li>
+      <li><code>GetEffectNames()</code>：保存されているレシピの名前の一覧を返します。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">5-3　保存場所と名前のルール</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h">ParticleEffectLibrary.h</span><span class="code-lines">61〜75行目</span></figcaption><pre><code class="language-cpp">	/**
+	 * @brief 保存先のフォルダを変える。読み込み済みの設定は捨てる
+	 *
+	 * テストで一時フォルダへ保存を確かめるために使う。
+	 * @param directory 設定のJSONを置くフォルダ
+	 */
+	void SetDirectory(const std::filesystem::path&amp; directory);
+	std::filesystem::path GetDirectory() const;
+
+	/**
+	 * @brief パスの逸脱や文字化けを防ぐため、設定名に使える文字かを調べる
+	 * @param name 拡張子を除いた設定名
+	 * @return 空でなく、半角英数字・_・-だけで構成されていればtrue
+	 */
+	static bool IsValidName(const std::string&amp; name);</code></pre></figure>
+  <div class="explain">
+    <p><code>SetDirectory</code>は保存するフォルダを変えます。テストで、本物のレシピを汚さないよう一時フォルダに保存を試すために使います。<code>IsValidName</code>は、名前に使える文字（半角の英字・数字・<code>_</code>・<code>-</code>）だけでできているかを調べます。<code>static</code>が付いているので、図書室を取り出さなくても呼べます。</p>
+  </div>
+
+  <h3 id="sec-4">5-4　図書室の中（private）</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.h">ParticleEffectLibrary.h</span><span class="code-lines">77〜106行目</span></figcaption><pre><code class="language-cpp">private:
+	ParticleEffectLibrary() = default;
+
+	/**
+	 * @brief 設定名からJSONのパスを求める。排他した状態で呼ぶこと
+	 * @param name 拡張子を除いた設定名
+	 * @return JSONファイルのパス
+	 */
+	std::filesystem::path GetPathLocked(const std::string&amp; name) const;
+
+	/**
+	 * @brief JSONを読み込んで設定へ反映する。排他した状態で呼ぶこと
+	 * @param name 拡張子を除いた設定名
+	 * @param effect 読み込み先
+	 * @return 読み込めた場合はtrue
+	 */
+	bool LoadFileLocked(const std::string&amp; name, ParticleEffect&amp; effect) const;
+
+	/**
+	 * @brief 設定をJSONへ書き込む。排他した状態で呼ぶこと
+	 * @param name 拡張子を除いた設定名
+	 * @param effect 書き込む設定
+	 * @return 書き込めた場合はtrue
+	 */
+	bool SaveFileLocked(const std::string&amp; name, const ParticleEffect&amp; effect) const;
+
+	mutable std::mutex mMutex;
+	std::filesystem::path mDirectory = "assets/Data/Particle";
+	std::map&lt;std::string, std::shared_ptr&lt;ParticleEffect&gt;&gt; mEffects;	//取得済みの設定。名前ごとに1つを共有する
+};</code></pre></figure>
+  <div class="explain">
+    <p><code>ParticleEffectLibrary() = default;</code>が<code>private:</code>の下にあるので、外から新しい図書室を作ることはできません。<code>GetInstance()</code>経由でしか手に入らないので、図書室は必ず1つになります。</p>
+    <p>名前の最後に<code>Locked</code>が付いた3つの関数は、「順番待ちの札を持っている人だけが呼んでよい」という約束の印です。</p>
+    <ul>
+      <li><code>std::mutex mMutex</code>：順番待ちの札（ミューテックス）。札を持っている人だけが名簿をさわれます。<code>mutable</code>は「<code>const</code>な関数の中でも札の受け渡しはしてよい」という印です。</li>
+      <li><code>mDirectory</code>：保存フォルダ。最初は<code>assets/Data/Particle</code>です。</li>
+      <li><code>mEffects</code>：名簿。名前からレシピを探せる<code>std::map</code>です。</li>
+    </ul>
+    <p>メンバ変数の名前が<code>m</code>で始まるのは、このプロジェクトの決まり（<code>m</code>＋大文字で始める）です。</p>
+  </div>
+
+  <h3 id="sec-5">5-5　GetInstance：1つだけ作る</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">1〜11行目</span></figcaption><pre><code class="language-cpp">#include "ParticleEffectLibrary.h"
+#include &lt;algorithm&gt;
+#include &lt;cctype&gt;
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+
+ParticleEffectLibrary&amp; ParticleEffectLibrary::GetInstance()
+{
+	static ParticleEffectLibrary instance;
+	return instance;
+}</code></pre></figure>
+  <div class="explain">
+    <p>関数の中の<code>static</code>な変数は、最初に通ったときに1回だけ作られ、ゲームが終わるまで残ります。何回<code>GetInstance()</code>を呼んでも、同じ<code>instance</code>が返ってきます。</p>
+  </div>
+
+  <h3 id="sec-6">5-6　Get：レシピを借りる</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">13〜35行目</span></figcaption><pre><code class="language-cpp">std::shared_ptr&lt;ParticleEffect&gt; ParticleEffectLibrary::Get(const std::string&amp; name)
+{
+	if (!IsValidName(name))
+	{
+		return nullptr;
+	}
+
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	auto found = mEffects.find(name);
+	if (found != mEffects.end())
+	{
+		return found-&gt;second;
+	}
+
+	auto effect = std::make_shared&lt;ParticleEffect&gt;();
+	// ファイルが無い名前でも既定値で使い始められるようにし、Inspectorで調整してから保存できるようにする。
+	if (!LoadFileLocked(name, *effect) &amp;&amp; std::filesystem::exists(GetPathLocked(name)))
+	{
+		std::cerr &lt;&lt; "ParticleEffectLibrary: failed to read '" &lt;&lt; name &lt;&lt; "'. Using default values." &lt;&lt; std::endl;
+	}
+	mEffects.emplace(name, effect);
+	return effect;
+}</code></pre></figure>
+  <div class="explain">
+    <ol>
+      <li>名前に使えない文字があれば、<code>nullptr</code>（何もない）を返します。</li>
+      <li><code>std::lock_guard</code>で順番待ちの札を取ります。この関数を出るときに、自動で札を返してくれます。</li>
+      <li><code>mEffects.find(name)</code>で名簿を探します。見つかれば（<code>found != mEffects.end()</code>）、その本を返します。</li>
+      <li>見つからなければ<code>std::make_shared</code>で新しいレシピを作り、ファイルから読み込みます。読み込みに失敗しても、ファイル自体が無いなら何も言いません（新しい名前のときは普通のことなので）。ファイルはあるのに読めないときだけ、<code>std::cerr</code>で警告を出します。</li>
+      <li><code>mEffects.emplace</code>で名簿に登録してから返します。次からは同じ1冊が返ります。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-7">5-7　Save：保存する</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">37〜46行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffectLibrary::Save(const std::string&amp; name)
+{
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	auto found = mEffects.find(name);
+	if (found == mEffects.end())
+	{
+		return false;
+	}
+	return SaveFileLocked(name, *found-&gt;second);
+}</code></pre></figure>
+  <div class="explain">
+    <p>名簿にある（一度借りた）レシピだけを保存できます。<code>found-&gt;second</code>は、名簿の「名前と本」の組のうちの「本」の方です。<code>*</code>を付けると、共有の持ち物の中身そのものになります。</p>
+  </div>
+
+  <h3 id="sec-8">5-8　SaveAs：別の名前で保存する</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">48〜79行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffectLibrary::SaveAs(const std::string&amp; sourceName, const std::string&amp; newName)
+{
+	if (!IsValidName(newName))
+	{
+		return false;
+	}
+
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	auto source = mEffects.find(sourceName);
+	if (source == mEffects.end())
+	{
+		return false;
+	}
+	// 元の設定と同じインスタンスを登録すると、片方の編集がもう片方にも反映されてしまうため複製する。
+	auto copied = std::make_shared&lt;ParticleEffect&gt;(*source-&gt;second);
+	if (!SaveFileLocked(newName, *copied))
+	{
+		return false;
+	}
+
+	auto existing = mEffects.find(newName);
+	if (existing != mEffects.end())
+	{
+		// 既に誰かが使っている名前へ上書き保存した場合も、取得済みの利用者が新しい値を見るよう中身を書き換える。
+		*existing-&gt;second = *copied;
+	}
+	else
+	{
+		mEffects.emplace(newName, copied);
+	}
+	return true;
+}</code></pre></figure>
+  <div class="explain">
+    <p>元のレシピを<strong>コピー</strong>してから、新しい名前で保存します。コピーせずに同じ本を2つの名前で登録すると、片方を書き換えたときにもう片方も変わってしまうからです。</p>
+    <p>新しい名前がすでに名簿にあった場合（だれかがその名前を借りている場合）は、新しい本に取り替えるのではなく、<strong>今ある本の中身を書き換えます</strong>（<code>*existing-&gt;second = *copied;</code>）。こうすると、その本を読んでいた人も、すぐ新しい内容を見られます。</p>
+  </div>
+
+  <h3 id="sec-9">5-9　Reload：読み直す</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">81〜97行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffectLibrary::Reload(const std::string&amp; name)
+{
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	auto found = mEffects.find(name);
+	if (found == mEffects.end())
+	{
+		return false;
+	}
+	// 途中で読み込みに失敗しても編集中の値を壊さないよう、別の領域へ読み込んでから入れ替える。
+	ParticleEffect loaded;
+	if (!LoadFileLocked(name, loaded))
+	{
+		return false;
+	}
+	*found-&gt;second = loaded;
+	return true;
+}</code></pre></figure>
+  <div class="explain">
+    <p>まず別の入れ物<code>loaded</code>に読み込んで、成功したときだけ本の中身と入れ替えます。いきなり本に読み込むと、途中で失敗したときに、編集中の値が半分だけ書き換わった変な状態になってしまうからです。</p>
+  </div>
+
+  <h3 id="sec-10">5-10　GetEffectNames：一覧を作る</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">99〜118行目</span></figcaption><pre><code class="language-cpp">std::vector&lt;std::string&gt; ParticleEffectLibrary::GetEffectNames() const
+{
+	std::vector&lt;std::string&gt; names;
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	std::error_code errorCode;
+	for (const auto&amp; entry : std::filesystem::directory_iterator(mDirectory, errorCode))
+	{
+		if (!entry.is_regular_file() || entry.path().extension() != ".json")
+		{
+			continue;
+		}
+		const std::string name = entry.path().stem().string();
+		if (IsValidName(name))
+		{
+			names.push_back(name);
+		}
+	}
+	std::sort(names.begin(), names.end());
+	return names;
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>std::filesystem::directory_iterator</code>で、フォルダの中のファイルを1つずつ見ていきます。普通のファイルで、拡張子が<code>.json</code>のものだけを選び、<code>stem()</code>（拡張子を除いた名前）を一覧に入れます。最後に<code>std::sort</code>でABC順に並べます。<code>errorCode</code>を渡しているので、フォルダが無くてもゲームは止まらず、空の一覧になります。</p>
+  </div>
+
+  <h3 id="sec-11">5-11　フォルダの変更と取得</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">120〜131行目</span></figcaption><pre><code class="language-cpp">void ParticleEffectLibrary::SetDirectory(const std::filesystem::path&amp; directory)
+{
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	mDirectory = directory;
+	mEffects.clear();
+}
+
+std::filesystem::path ParticleEffectLibrary::GetDirectory() const
+{
+	std::lock_guard&lt;std::mutex&gt; lock(mMutex);
+	return mDirectory;
+}</code></pre></figure>
+  <div class="explain">
+    <p>フォルダを変えたら、名簿（<code>mEffects</code>）を空にします。前のフォルダから読んだレシピを持ったままだと、新しいフォルダのファイルが読まれないからです。</p>
+  </div>
+
+  <h3 id="sec-12">5-12　IsValidName：名前のチェック</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">133〜144行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffectLibrary::IsValidName(const std::string&amp; name)
+{
+	if (name.empty())
+	{
+		return false;
+	}
+	return std::all_of(name.begin(), name.end(), [](char character)
+	{
+		const unsigned char code = static_cast&lt;unsigned char&gt;(character);
+		return std::isalnum(code) || character == '_' || character == '-';
+	});
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>std::all_of</code>は「全部の文字が条件を満たすか」を調べます。条件は小さな関数（ラムダ式）で書いてあり、英数字（<code>isalnum</code>）か<code>_</code>か<code>-</code>なら合格です。</p>
+    <p>なぜ厳しくするのでしょう？ もし名前に<code>../</code>を入れられると、保存フォルダの外にファイルを書けてしまいます。また日本語の名前は、パソコンによって文字化けすることがあります。それを防ぐためです。</p>
+  </div>
+
+  <h3 id="sec-13">5-13　ファイルの場所と読み込み</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">146〜166行目</span></figcaption><pre><code class="language-cpp">std::filesystem::path ParticleEffectLibrary::GetPathLocked(const std::string&amp; name) const
+{
+	return mDirectory / (name + ".json");
+}
+
+bool ParticleEffectLibrary::LoadFileLocked(const std::string&amp; name, ParticleEffect&amp; effect) const
+{
+	std::ifstream file(GetPathLocked(name));
+	if (!file)
+	{
+		return false;
+	}
+	// 手で編集したJSONの書き間違いでゲームを止めないよう、例外を出さずに読み込み失敗として扱う。
+	const nlohmann::json json = nlohmann::json::parse(file, nullptr, false);
+	if (json.is_discarded() || !json.is_object())
+	{
+		return false;
+	}
+	effect.Load(json);
+	return true;
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>mDirectory / (name + ".json")</code>の<code>/</code>は割り算ではなく、「フォルダとファイル名をつなぐ」という意味です。</p>
+    <p><code>nlohmann::json::parse(file, nullptr, false)</code>の最後の<code>false</code>は、「書き方がまちがっていても例外（プログラムを止めるエラー）を出さないで」という指定です。まちがっていると<code>is_discarded()</code>が<code>true</code>になるので、そのときは読み込み失敗として帰ります。</p>
+  </div>
+
+  <h3 id="sec-14">5-14　ファイルへの書き込み</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Render/Particle/ParticleEffectLibrary.cpp">ParticleEffectLibrary.cpp</span><span class="code-lines">168〜186行目</span></figcaption><pre><code class="language-cpp">bool ParticleEffectLibrary::SaveFileLocked(const std::string&amp; name, const ParticleEffect&amp; effect) const
+{
+	std::error_code errorCode;
+	std::filesystem::create_directories(mDirectory, errorCode);
+	if (errorCode)
+	{
+		std::cerr &lt;&lt; "ParticleEffectLibrary: failed to create '" &lt;&lt; mDirectory.string() &lt;&lt; "': " &lt;&lt; errorCode.message() &lt;&lt; std::endl;
+		return false;
+	}
+
+	std::ofstream file(GetPathLocked(name));
+	if (!file)
+	{
+		std::cerr &lt;&lt; "ParticleEffectLibrary: failed to write '" &lt;&lt; name &lt;&lt; "'." &lt;&lt; std::endl;
+		return false;
+	}
+	file &lt;&lt; effect.Save().dump(4);
+	return static_cast&lt;bool&gt;(file);
+}</code></pre></figure>
+  <div class="explain">
+    <p>フォルダが無ければ<code>create_directories</code>で作ってから、<code>std::ofstream</code>でファイルを開いて書き込みます。<code>dump(4)</code>は、JSONを4文字ずつ字下げした読みやすい形にする指定です。最後の<code>static_cast&lt;bool&gt;(file)</code>で、書き込みがうまくいったかを返します。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="effect.html"><span class="pager-dir">← 前の章</span><span>第4章　レシピ ParticleEffect</span></a><a class="next" href="system.html"><span class="pager-dir">次の章 →</span><span>第6章　飼育係 ParticleSystem</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

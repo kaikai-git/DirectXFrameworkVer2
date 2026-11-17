@@ -27,9 +27,9 @@ struct MeshBounds
 };
 
 //サブセット
-struct SUBSET
+struct Subset
 {
-	std::string MtrlName;		//マテリアル名
+	std::string materialName;		//マテリアル名
 	unsigned int indexNum = 0;	//インデックス数
 	unsigned int vertexNum = 0;	//頂点数
 	unsigned int indexBase = 0;	//開始インデックス
@@ -38,15 +38,15 @@ struct SUBSET
 };
 
 //マテリアル
-struct MATERIAL
+struct MaterialData
 {
 	DirectX::SimpleMath::Color ambient;	//環境反射
 	DirectX::SimpleMath::Color diffuse;	//拡散反射
 	DirectX::SimpleMath::Color specular;//鏡面反射
 	DirectX::SimpleMath::Color emission;//発光
 	float shiness;						//光沢の滑らかさ
-	BOOL TextureEnable;				//テクスチャを使うか否かのフラグ
-	BOOL Dummy[2];
+	BOOL textureEnable;				//テクスチャを使うか否かのフラグ
+	BOOL dummy[2];
 };
 
 //3Dの形として最小情報のみ定義

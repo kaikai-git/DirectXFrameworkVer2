@@ -2,6 +2,7 @@
 
 #include "GameObject.h"
 #include "UI/RectTransform.h"
+#include "SoundManager.h"
 
 #include <Windows.h>
 #include <algorithm>
@@ -14,7 +15,7 @@
 namespace
 {
 	//std::string の文字列を、DirectWriteで使える std::wstring に変換
-	std::wstring Utf8ToUtf16(const std::string& text)
+	std::wstring UTF8ToUTF16(const std::string& text)
 	{
 		if (text.empty() || text.size() > static_cast<size_t>((std::numeric_limits<int>::max)())) return {};
 		const int length = MultiByteToWideChar(
@@ -30,7 +31,7 @@ namespace
 	}
 
 	//UTF16の文字列を、std::string のUTF-8に変換する（JSONに保存用)
-	std::string Utf16ToUtf8(const std::wstring& text)
+	std::string UTF16ToUTF8(const std::wstring& text)
 	{
 		if (text.empty() || text.size() > static_cast<size_t>((std::numeric_limits<int>::max)())) return {};
 		const int length = WideCharToMultiByte(
@@ -60,11 +61,13 @@ namespace
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-UIText::UIText(GameObject* owner, const int& updateOrder)
+UIText::UIText(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
+	RegisterBoolProperty("Centered", "Centered", mSettings.isCentered);
+	RegisterBoolProperty("TypewriterSoundEnabled", "Typewriter Sound Enabled", mTypewriterSoundEnabled);
 
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
@@ -78,12 +81,44 @@ UIText::UIText(GameObject* owner, const int& updateOrder)
 	mIndices = { 0, 1, 2, 3 };
 	mVertexBuffer.Create(mVertices);
 	mIndexBuffer.Create(mIndices);
-	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::SPRITE)))
+	if (FAILED(mShader.Create("Shader/UI/UIVertexShader.hlsl", "Shader/UI/UIPixelShader.hlsl", InputElementType::Sprite)))
 	{
 		return;
 	}
 }
 
+UIText::~UIText()
+{
+	CompleteTypewriter();
+}
+
+/**
+ * @brief 経過時間に応じてUTF-8の文字境界まで表示範囲を進める
+ * @param deltaTime シミュレーションの経過時間（秒）
+ */
+void UIText::UpdateRuntime(float deltaTime)
+{
+	if (!mIsTyping || !std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
+
+	mTypewriterTimer += deltaTime;
+	// 低いフレームレートでも同じ速さで読めるよう、たまった時間の分だけ文字をまとめて進める。
+	// 進めた分の間隔を引いて端数だけを持ち越すため、文章が長くても時間の値が大きくならない。
+	while (mIsTyping && mTypewriterTimer >= mCharacterInterval)
+	{
+		mTypewriterTimer -= mCharacterInterval;
+		// 継続バイト（10xxxxxx）の途中で切ると日本語や補助文字が壊れるため、次の文字の先頭まで進める。
+		++mVisibleByteCount;
+		while (mVisibleByteCount < mText.size() && (static_cast<unsigned char>(mText[mVisibleByteCount]) & 0xc0) == 0x80)
+		{
+			++mVisibleByteCount;
+		}
+		mTextDirty = true;
+		if (mVisibleByteCount >= mText.size())
+		{
+			CompleteTypewriter();
+		}
+	}
+}
 
 void UIText::DrawUI(Renderer* renderer)
 {
@@ -118,7 +153,7 @@ void UIText::DrawUI(Renderer* renderer)
 	{
 		TextTexture newTextTexture;
 		const HRESULT result = TextRenderer::GetInstance().CreateTextTexture(
-			Utf8ToUtf16(mText), textureWidth, textureHeight, newTextTexture, mSettings);
+			UTF8ToUTF16(GetDisplayedText()), textureWidth, textureHeight, newTextTexture, mSettings);
 		if (FAILED(result))
 		{
 			// 生成に失敗したフレームは表示をスキップし、保持中のテクスチャは破棄しない。
@@ -148,13 +183,13 @@ void UIText::DrawUI(Renderer* renderer)
 
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 	// TextRendererのD2Dテクスチャは乗算済みアルファなので、専用の合成式を使う。
-	Renderer::SetBlendState(BS_PREMULTIPLIED_ALPHA);
+	Renderer::SetBlendState(BlendState::PremultipliedAlpha);
 	mShader.SetGPU();
 	mVertexBuffer.SetGPU();
 	mIndexBuffer.SetGPU();
 	deviceContext->DrawIndexed(static_cast<UINT>(mIndices.size()), 0, 0);
 	// Imageなど既存UIが前提とする通常のアルファ合成へ戻す。
-	Renderer::SetBlendState(BS_ALPHABLEND);
+	Renderer::SetBlendState(BlendState::AlphaBlend);
 
 	// 次のUIコンポーネントへ文字テクスチャが残らないように解除する。
 	ID3D11ShaderResourceView* nullShaderResourceView = nullptr;
@@ -169,12 +204,46 @@ void UIText::SetText(const std::string text)
 	}
 
 	mText = text;
+	CompleteTypewriter();
+}
+
+void UIText::StartTypewriter(float characterInterval)
+{
+	CompleteTypewriter();
+	if (!std::isfinite(characterInterval) || characterInterval <= 0.0f || mText.empty()) return;
+	// 不正なUTF-8では描画側も変換できないため、途中のバイト列を表示する再生状態へ入れない。
+	if (UTF8ToUTF16(mText).empty()) return;
+
+	mCharacterInterval = characterInterval;
+	mIsTyping = true;
+	// 音源はループする打鍵音なので、文字ごとに鳴らさず文字送りの間だけ一つのVoiceを鳴らし続ける。
+	if (mTypewriterSoundEnabled)
+	{
+		SoundManager::GetInstance().PlaySE(SELabel::TypeWrite, 1.0f, mOwner);
+	}
+}
+
+void UIText::CompleteTypewriter()
+{
+	// 再生中に打鍵音の設定を切り替えられてもVoiceが残らないよう、設定に関係なく止める。
+	if (mIsTyping)
+	{
+		SoundManager::GetInstance().StopSE(SELabel::TypeWrite, mOwner);
+	}
+	mIsTyping = false;
+	mVisibleByteCount = 0;
+	mTypewriterTimer = 0.0f;
 	mTextDirty = true;
+}
+
+std::string UIText::GetDisplayedText() const
+{
+	return mIsTyping ? mText.substr(0, mVisibleByteCount) : mText;
 }
 
 void UIText::SetFontFamily(const std::string fontFamily)
 {
-	const std::wstring convertedFamily = Utf8ToUtf16(fontFamily);
+	const std::wstring convertedFamily = UTF8ToUTF16(fontFamily);
 	if (convertedFamily.empty() || mSettings.fontFamily == convertedFamily)
 	{
 		return;
@@ -184,15 +253,26 @@ void UIText::SetFontFamily(const std::string fontFamily)
 	mTextDirty = true;
 }
 
+void UIText::SetOpacity(float opacity)
+{
+	// 文字テクスチャは乗算済みアルファなので、RGBも同じ割合で弱めないと透明にならず光って見える。
+	const float clampedOpacity = std::clamp(opacity, 0.0f, 1.0f);
+	for (Vertex2D& vertex : mVertices)
+	{
+		vertex.color = DirectX::SimpleMath::Color(clampedOpacity, clampedOpacity, clampedOpacity, clampedOpacity);
+	}
+}
+
 /**
  * @brief 複数行文字列の編集とフォント変更をテクスチャの再生成へ結び付ける
  */
 void UIText::DebugComponent()
 {
 	const float previousFontSize = mSettings.fontSize;
+	const bool previousCentered = mSettings.isCentered;
 	Component::DebugComponent();
-	// フォントサイズ変更時だけテキストテクスチャを再生成する。
-	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
+	// 文字の見た目に関わる設定の変更時だけテキストテクスチャを再生成する。
+	if (previousFontSize != mSettings.fontSize || previousCentered != mSettings.isCentered) mTextDirty = true;
 
 	std::array<char, 2048> textBuffer{};
 	strncpy_s(textBuffer.data(), textBuffer.size(), mText.c_str(), _TRUNCATE);
@@ -203,7 +283,7 @@ void UIText::DebugComponent()
 	}
 
 	std::array<char, 256> fontFamilyBuffer{};
-	const std::string fontFamily = Utf16ToUtf8(mSettings.fontFamily);
+	const std::string fontFamily = UTF16ToUTF8(mSettings.fontFamily);
 	strncpy_s(fontFamilyBuffer.data(), fontFamilyBuffer.size(), fontFamily.c_str(), _TRUNCATE);
 	if (ImGui::InputText("Font Family", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
 	{
@@ -226,14 +306,15 @@ void UIText::LoadComponent(const nlohmann::json& compJson)
 		SetFontFamily(compJson["FontFamily"].get<std::string>());
 	}
 	const float previousFontSize = mSettings.fontSize;
+	const bool previousCentered = mSettings.isCentered;
 	Component::LoadComponent(compJson);
-	if (previousFontSize != mSettings.fontSize) mTextDirty = true;
+	if (previousFontSize != mSettings.fontSize || previousCentered != mSettings.isCentered) mTextDirty = true;
 }
 
 nlohmann::json UIText::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
 	compJson["Text"] = mText;
-	compJson["FontFamily"] = Utf16ToUtf8(mSettings.fontFamily);
+	compJson["FontFamily"] = UTF16ToUTF8(mSettings.fontFamily);
 	return compJson;
 }

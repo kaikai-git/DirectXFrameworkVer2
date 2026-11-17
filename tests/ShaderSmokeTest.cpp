@@ -78,10 +78,10 @@ int main()
         {
             Shader shader;
             Require(!shader.IsValid(), "New shader is valid");
-            Require(SUCCEEDED(shader.Create(vsFile, psFile, InputElementType::MODEL)) && shader.IsValid(), "Shader initialization failed");
-            Require(shader.Create(psFile, psFile, InputElementType::MODEL) == vsError && !shader.IsValid(), "Shader hid VS failure");
-            Require(shader.Create(vsFile, vsFile, InputElementType::MODEL) == psError && !shader.IsValid(), "Shader hid PS failure");
-            Require(SUCCEEDED(shader.Create(vsFile, psFile, InputElementType::MODEL)) && shader.IsValid(), "Shader retry failed");
+            Require(SUCCEEDED(shader.Create(vsFile, psFile, InputElementType::Model)) && shader.IsValid(), "Shader initialization failed");
+            Require(shader.Create(psFile, psFile, InputElementType::Model) == vsError && !shader.IsValid(), "Shader hid VS failure");
+            Require(shader.Create(vsFile, vsFile, InputElementType::Model) == psError && !shader.IsValid(), "Shader hid PS failure");
+            Require(SUCCEEDED(shader.Create(vsFile, psFile, InputElementType::Model)) && shader.IsValid(), "Shader retry failed");
         }
 
         // A failed Shader::Create must not mark PostProcess initialized; retry must work.
@@ -92,9 +92,9 @@ int main()
         std::filesystem::current_path(fixtureDirectory);
         {
             PostProcess post;
-            Require(!post.Initialize(), "PostProcess hid shader failure");
+            Require(!post.Init(), "PostProcess hid shader failure");
             Require(SUCCEEDED(D3DWriteBlobToFile(ps.Get(), postPS.c_str(), TRUE)), "Post PS repair failed");
-            Require(post.Initialize(), "PostProcess retry failed");
+            Require(post.Init(), "PostProcess retry failed");
         }
         std::filesystem::current_path(originalDirectory);
         Renderer::UninitDevice();

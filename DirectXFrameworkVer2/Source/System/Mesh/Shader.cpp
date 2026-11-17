@@ -1,14 +1,52 @@
 ﻿#include "Shader.h"
 #include "Renderer.h"
 
+#include <map>
+#include <mutex>
+
+namespace
+{
+	struct CompiledShader
+	{
+		ComPtr<ID3D11VertexShader> vertexShader;
+		ComPtr<ID3D11PixelShader> pixelShader;
+		ComPtr<ID3D11InputLayout> vertexLayout;
+	};
+
+	// シェーダーの組み合わせごとのコンパイル結果。
+	// ロード画面の裏でワーカーがシーンを生成している間は、メインスレッドとワーカーの両方からCreateが呼ばれる（SceneBuilder参照）。
+	std::map<std::string, CompiledShader> shaderCache;
+	// shaderCacheのmapを守る。コンパイル自体はロックの外で行う。
+	std::mutex shaderCacheMutex;
+}
+
 //=======================================
 //Shader作成
 //=======================================
 HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElementType)
 {
-	m_pVertexShader.Reset();
-	m_pPixelShader.Reset();
-	m_pVertexLayout.Reset();
+	mVertexShader.Reset();
+	mPixelShader.Reset();
+	mVertexLayout.Reset();
+
+	// 通常はビルド時に出力した.csoを読むだけだが、HLSLを編集した直後は実行時のコンパイルになり数百ミリ秒かかる。
+	// どちらの場合もComponentの個体ごとに作り直さないよう、同じ組み合わせはGPUオブジェクトを共有して一度だけ作る。
+	const std::string cacheKey = vs + '|' + ps + '|' + std::to_string(static_cast<int>(inputElementType));
+	{
+		std::lock_guard<std::mutex> lock(shaderCacheMutex);
+		const auto found = shaderCache.find(cacheKey);
+		if (found != shaderCache.end())
+		{
+			mVertexShader = found->second.vertexShader;
+			mPixelShader = found->second.pixelShader;
+			mVertexLayout = found->second.vertexLayout;
+			return S_OK;
+		}
+	}
+
+	// 実行時のコンパイルになった場合は数百ミリ秒かかるため、ロックを外して作成する。
+	// ロックしたままだと、ワーカーのコンパイル中にメインスレッドの別のシェーダー取得まで止まってしまう。
+
 	ComPtr<ID3D11VertexShader> vertexShader;
 	ComPtr<ID3D11PixelShader> pixelShader;
 	ComPtr<ID3D11InputLayout> vertexLayout;
@@ -47,29 +85,39 @@ HRESULT Shader::Create(std::string vs, std::string ps,InputElementType inputElem
 		return hr;
 	}
 
-	m_pVertexShader = vertexShader;
-	m_pPixelShader = pixelShader;
-	m_pVertexLayout = vertexLayout;
+	std::lock_guard<std::mutex> lock(shaderCacheMutex);
+	// ロックを外している間に別のスレッドが同じ組み合わせを登録していた場合は、そちらを使って全員で同じGPUオブジェクトを共有する。
+	const auto inserted = shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, pixelShader, vertexLayout });
+	const CompiledShader& shared = inserted.first->second;
+	mVertexShader = shared.vertexShader;
+	mPixelShader = shared.pixelShader;
+	mVertexLayout = shared.vertexLayout;
 	return S_OK;
+}
+
+void Shader::ClearCache()
+{
+	std::lock_guard<std::mutex> lock(shaderCacheMutex);
+	shaderCache.clear();
 }
 
 std::vector<D3D11_INPUT_ELEMENT_DESC> Shader::GetLayoutDescription(InputElementType type)
 {
 	switch (type)
 	{
-	case InputElementType::SPRITE: // 2D用
+	case InputElementType::Sprite: // 2D用
 		return {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 }
 		};
 
-	case InputElementType::SHADOW: // Shadow Passは位置だけを使用する
+	case InputElementType::Shadow: // Shadow Passは位置だけを使用する
 		return {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 }
 		};
 
-	case InputElementType::MODEL: // 3D用
+	case InputElementType::Model: // 3D用
 	default:
 		return {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT,    0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -88,9 +136,9 @@ void Shader::SetGPU()
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 	//レンダリングパイプラインにセット
-	deviceContext->VSSetShader(m_pVertexShader.Get(), nullptr, 0);	//頂点シェーダーをセット
-	deviceContext->PSSetShader(m_pPixelShader.Get(), nullptr, 0);	//ピクセルシェーダーをセット
-	deviceContext->IASetInputLayout(m_pVertexLayout.Get());	//頂点シェーダーをセット
+	deviceContext->VSSetShader(mVertexShader.Get(), nullptr, 0);	//頂点シェーダーをセット
+	deviceContext->PSSetShader(mPixelShader.Get(), nullptr, 0);	//ピクセルシェーダーをセット
+	deviceContext->IASetInputLayout(mVertexLayout.Get());	//頂点シェーダーをセット
 
 
 }

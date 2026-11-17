@@ -1,0 +1,92 @@
+<p>プログラムを直したときに、前に動いていた所がこわれていないかを、毎回人の目で確かめるのは大変です。そこで、<strong>自動テスト</strong>を書きました。テストは「この計算をしたら、答えはこうなるはず」をたくさん並べたプログラムで、1つでも違えば「FAIL（失敗）」と教えてくれます。</p>
+  <div class="box tatoe">
+    <span class="box-label">たとえると</span>
+    <p>答え付きの計算ドリルです。プログラムが問題を解き、テストが答え合わせをします。</p>
+  </div>
+
+  <h3 id="sec-1">{{ch:tests}}-1　テストの準備と、便利な道具</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start='#include "Component/Enemy/WeaponSparkEmitter.h"' before="void TestEffectSettings()"-->
+  <div class="explain">
+    <ul>
+      <li><code>Near(実際, 予想, 許す誤差)</code>：小数はぴったり同じにならないことが多いので、差が0.0001以下なら「同じ」とみなします。</li>
+      <li><code>MakeMotionEffect</code>：重力や空気抵抗など、確かめたい値だけを決めたレシピを作ります。</li>
+      <li><code>MakeParticle</code>：位置・速度・寿命・床を決めた粒を作ります。</li>
+      <li><code>GetBounds</code>：頂点の中で、x・y・zのいちばん小さい値と大きい値を求めます。板の大きさを確かめるのに使います。</li>
+    </ul>
+    <p>テストの中の<code>Require(条件, "メッセージ")</code>は、条件が正しくなければ、そのメッセージを付けて失敗させる道具です（<code>EngineTestSupport.h</code>にあります）。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:tests}}-2　レシピのテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestEffectSettings()" end="block"-->
+  <div class="explain">
+    <ul>
+      <li>保存して読み込むと、同じ値に戻るか。</li>
+      <li>JSONに無い項目は、今の値のまま残るか。</li>
+      <li>下限と上限が逆、180度を超える角度、マイナスの寿命、ありえない番号が、正しく直されるか。</li>
+      <li>消え方の曲線：p＝2のとき、0→1、0.5→0.75、1→0になるか。現れ方を足すと、0.1のときに0.5×0.99になるか（{{sec:effect:16}}の計算の例）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">{{ch:tests}}-3　図書室のテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestEffectLibrary()" end="block"-->
+  <div class="explain">
+    <p>本物のレシピを汚さないよう、パソコンの一時フォルダに保存先を変えてから試します。フォルダの外へ出る名前（<code>../Escape</code>）や空の名前が断られるか、同じ名前で同じ1冊が返るか、借りただけではファイルができないか、保存・読み直し・別名保存が正しく動くかを確かめ、最後に保存先を元に戻して一時フォルダを消します。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:tests}}-4　動きのテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestSimulation()" end="block"-->
+  <div class="explain">
+    <p>{{ref:system}}のUpdateの計算を、答えが分かる数で確かめます。重力（高さ9.9）、空気抵抗（exp(−0.2)倍）、回転（0.2ラジアン）、寿命が来た粒の席替え（図{{ch:system}}-2）、床ではね返り（下向き20が上向き10に、横向き10が5に）、床ではね返らない設定、長すぎるフレームが0.1秒に縮められること、NaNの時間が無視されること、上限数、寿命0の粒が断られることです。</p>
+  </div>
+
+  <h3 id="sec-5">{{ch:tests}}-5　出し方のテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestEmitRanges()" end="block"-->
+  <div class="explain">
+    <p>広がり0のレシピで32個出し、全部が「軸の向き × 速さ5 ＋ 引き継いだ速度(1, 0, 0)」で飛ぶか、寿命と大きさが範囲に入っているか、床の高さが覚えられているかを確かめます。円すいの関数は、サイコロが0なら軸の上、1なら円すいの縁（内積が<code>cos(30°)</code>）になるか、どの向きも長さ1かを確かめます。</p>
+  </div>
+
+  <h3 id="sec-6">{{ch:tests}}-6　板の形のテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestVertices()" end="block"-->
+  <div class="explain">
+    <p>カメラを手前（z＝−10）に置いて、板の頂点を確かめます。Billboardが大きさ1の正方形でカメラを向いているか、加算の色が「色×明るさ×不透明度」でαが0か、半透明でαに不透明度が入るか、寿命の半分で大きさが2倍（終わりの倍率3のとき）か、90度回すと右が上になるか。Streakでは、上へ速さ40で飛ぶ粒が長さ1・幅0.1の線になり、先頭がV＝0、尾がV＝1か。カメラへ飛んでくる粒や止まった粒でも壊れた数が出ないか。寿命の終わりでは何も描かないか、です。</p>
+  </div>
+
+  <h3 id="sec-7">{{ch:tests}}-7　部品の計算のテスト</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestComponentMath()" end="block"-->
+  <div class="explain">
+    <p>いちばん低い点の探索（平行移動・回転・頂点なし）、火花の向きの軸（上と後ろが同じ強さなら45度）、往復の折り返し（{{sec:particle-scene:3}}の例と同じ計算）を確かめます。</p>
+  </div>
+
+  <h3 id="sec-8">{{ch:tests}}-8　本物の敵で確かめる</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="std::size_t StepEnemy(" before="void TestParticleScene("-->
+  <div class="explain">
+    <p><code>StepEnemy</code>は、敵を少し動かし、アニメーションを進め、描いて（骨の姿勢を計算して）から、鉈のスイッチを更新することを、決めたフレーム数くり返します。</p>
+    <p><code>TestEnemyDragSparks</code>では、本編のAlphaSceneを読み込み、ステージから遠く離れた場所に広い床を置いて、敵をそこへ移します。</p>
+    <ol>
+      <li>歩く速さで1秒歩かせる → 床をこすり、火花と光が出て、火花が床より下に行かないか。</li>
+      <li>止める → 0.67秒後には、火花も光も全部消えているか（寿命の最大は0.55秒）。</li>
+      <li>床から10浮かせて歩かせる → 刃が床に届かないので、何も出ないか。</li>
+    </ol>
+    <p>床を作った後に<code>scene-&gt;UpdateRuntime(0.0f)</code>を1回呼んでいるのは、Play中に作った物は、次の更新までシーンに加わらず、光線が当たらないからです。</p>
+  </div>
+
+  <h3 id="sec-9">{{ch:tests}}-9　練習場で確かめる</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="void TestParticleScene(" until="}"-->
+  <div class="explain">
+    <ol>
+      <li>床のモデルが、白い画像付きで読み込めるか（画像が無いと黒くなるため）。</li>
+      <li>編集中に100フレーム（約1.67秒）進めると、火花の噴水から粒が出ているか。砂ぼこりは1.5秒に1回のまとめ出しなので、ちょうど<strong>12個</strong>か。火花が床（高さ0）より下へ行かないか。</li>
+      <li>Playして1.5秒進めると、敵が14×1.5＝<strong>21</strong>単位歩き、火花が出るか。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec-10">{{ch:tests}}-10　テストを動かす</h3>
+  <!--CODE path="tests/ParticleTests.cpp" start="int main()" end="block"-->
+  <div class="explain">
+    <p><code>main</code>は、計算だけのテストを先に行い、その後でGPU・部品工場・アセットの住所録・音のデータベースを準備して、本物の敵と練習場のテストを行います。全部通れば「PASS」、どこかで<code>Require</code>が失敗すると、その理由を付けて「FAIL」と表示します。</p>
+  </div>
+  <!--CODE path="tests/RunParticleTests.ps1"-->
+  <div class="explain">
+    <p>テストを動かすためのPowerShellのスクリプトです。共通の手順（<code>TestCommon.ps1</code>）を使って、テストをビルドして実行します。プロジェクトのフォルダで次のように実行します。</p>
+    <p><code>powershell -ExecutionPolicy Bypass -File ..\tests\RunParticleTests.ps1</code></p>
+  </div>

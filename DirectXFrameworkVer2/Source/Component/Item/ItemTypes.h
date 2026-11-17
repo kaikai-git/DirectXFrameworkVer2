@@ -36,7 +36,7 @@ struct ItemUseContext
 };
 
 //インスペクターでアイテム分類を選択するための表示名
-inline constexpr const char* ITEM_TYPE_NAMES[] =
+inline constexpr const char* ItemTypeNames[] =
 {
 	"Key",
 	"Tool",
@@ -49,5 +49,5 @@ inline constexpr const char* ITEM_TYPE_NAMES[] =
 
 //分類を追加した際に表示名の追加漏れをコンパイル時に検出する
 static_assert(
-	(sizeof(ITEM_TYPE_NAMES) / sizeof(ITEM_TYPE_NAMES[0])) ==
+	(sizeof(ItemTypeNames) / sizeof(ItemTypeNames[0])) ==
 	static_cast<int>(ItemType::Count));

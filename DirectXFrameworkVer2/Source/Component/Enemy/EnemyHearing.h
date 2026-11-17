@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Component.h"
 #include "ISoundObserver.h"
+#include "SoundTypes.h"
 class Transform;
 class EnemyHearing : public Component , public ISoundObserver
 {
@@ -11,15 +12,24 @@ private:
 
     //最後に聞こえた音の位置
     DirectX::SimpleMath::Vector3 mLastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
+    //最後に聞こえた音の種類
+    SELabel mLastHeardLabel = SELabel::Max;
 public:
-	EnemyHearing(GameObject* owner, const int& updateOrder = 30);
+	EnemyHearing(GameObject* owner, int updateOrder = 30);
     ~EnemyHearing();
     void StartRuntime() override;
     void UpdateRuntime(float deltaTime) override;
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
+    DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
 	bool CanHearSound()const { return mHasNewSound; }
-	bool ConsumeLastHeardPosition(DirectX::SimpleMath::Vector3& outPosition);
+	/**
+	 * @brief まだBlackboardへ渡していない音があれば、その位置と種類を取り出す
+	 * @param outPosition 最後に聞こえた音の位置
+	 * @param outLabel 最後に聞こえた音の種類
+	 * @return 新しい音を聞いていた場合はtrue。取り出した音は次の呼び出しでは返さない
+	 */
+	bool ConsumeLastHeardSound(DirectX::SimpleMath::Vector3& outPosition, SELabel& outLabel);
 
      const DirectX::SimpleMath::Vector3& GetLastHeardPosition() const
      {

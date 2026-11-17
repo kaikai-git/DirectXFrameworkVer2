@@ -4,6 +4,7 @@
 #include "GameObjectReference.h"
 #include "SceneManager.h"
 #include "Transform.h"
+#include "TestSupport.h"
 #include <array>
 #include <cmath>
 #include <filesystem>
@@ -17,8 +18,8 @@ class PrefabProbe : public Component
 {
 	DECLARE_COMPONENT(PrefabProbe)
 public:
-	GameObjectReference target;
-	float value = 0.0f;
+	GameObjectReference mTarget;
+	float mValue = 0.0f;
 
 	/**
 	 * @brief UUID参照と値のProperty保存・復元をプレハブ経由で検証できるよう登録する
@@ -26,23 +27,10 @@ public:
 	 */
 	explicit PrefabProbe(GameObject* owner) : Component(owner)
 	{
-		RegisterGameObjectProperty("Target", "Target", target);
-		RegisterFloatProperty("Value", "Value", value);
+		RegisterGameObjectProperty("Target", "Target", mTarget);
+		RegisterFloatProperty("Value", "Value", mValue);
 	}
 };
-
-/**
- * @brief テストの条件が満たされない場合に失敗を報告する
- * @param condition 成功条件
- * @param message 失敗時の説明
- */
-static void Require(bool condition, const char* message)
-{
-	if (!condition)
-	{
-		throw std::runtime_error(message);
-	}
-}
 
 /**
  * @brief 生成後の同名の子を各インスタンスのルートから探す
@@ -81,7 +69,7 @@ static void RequireInstanceState(GameObject* root, float expectedValue, float ex
 	Require(childA && childB && childA->GetParent() == root && childB->GetParent() == root,
 		"Children must stay under their own root");
 	PrefabProbe* probe = childA->GetComponent<PrefabProbe>();
-	Require(probe && probe->value == expectedValue && probe->target.Get() == childB,
+	Require(probe && probe->mValue == expectedValue && probe->mTarget.Get() == childB,
 		"Probe value and internal target must match the updated prefab");
 }
 
@@ -90,7 +78,7 @@ static void RequireInstanceState(GameObject* root, float expectedValue, float ex
  * @param prefabJson 確認するJSON
  * @return LocalIdの集合
  */
-static std::unordered_set<std::string> GetLocalIds(const nlohmann::json& prefabJson)
+static std::unordered_set<std::string> GetLocalIDs(const nlohmann::json& prefabJson)
 {
 	std::unordered_set<std::string> ids;
 	for (const auto& object : prefabJson.at("Objects"))
@@ -125,7 +113,7 @@ int main()
 		const auto fixture = originalDirectory.parent_path() / "x64" / "PrefabTests" / "fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
-		manager.RequestChangeScene(TITLE);
+		manager.RequestChangeScene(SceneName::Title);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "Scene was not created");
@@ -136,15 +124,15 @@ int main()
 		childA->GetTransform()->SetParent(root->GetTransform(), false);
 		childB->GetTransform()->SetParent(root->GetTransform(), false);
 		PrefabProbe* originalProbe = childA->AddComponent<PrefabProbe>();
-		originalProbe->target.Set(childB);
-		originalProbe->value = 2.5f;
+		originalProbe->mTarget.Set(childB);
+		originalProbe->mValue = 2.5f;
 		scene->UpdateEditor(0.0f);
 
 		const auto prefabJson = PrefabUtility::BuildPrefabJson(root);
 		Require(!PrefabUtility::SavePrefab(root, "ロッカー"),
 			"Japanese prefab names must be rejected before writing a file");
 		Require(prefabJson["Objects"].size() == 3, "Prefab must contain the root and two children");
-		const auto originalLocalIds = GetLocalIds(prefabJson);
+		const auto originalLocalIds = GetLocalIDs(prefabJson);
 		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
 		PrefabInstance* originalInstance = root->GetComponent<PrefabInstance>();
 		Require(originalInstance && originalInstance->GetPrefabName() == "ProbePrefab",
@@ -178,10 +166,10 @@ int main()
 		Require(firstA->GetParent() == first && firstB->GetParent() == first &&
 			secondA->GetParent() == second && secondB->GetParent() == second,
 			"Each child must belong to its own root");
-		Require(firstA->GetComponent<PrefabProbe>()->target.Get() == firstB &&
-			secondA->GetComponent<PrefabProbe>()->target.Get() == secondB,
+		Require(firstA->GetComponent<PrefabProbe>()->mTarget.Get() == firstB &&
+			secondA->GetComponent<PrefabProbe>()->mTarget.Get() == secondB,
 			"Internal references must stay within each instance");
-		Require(firstA->GetComponent<PrefabProbe>()->value == 2.5f, "Float property was not restored");
+		Require(firstA->GetComponent<PrefabProbe>()->mValue == 2.5f, "Float property was not restored");
 		Require(PrefabUtility::FindInstances("ProbePrefab").size() == 3,
 			"Original and both copies must be discoverable");
 		Require(PrefabUtility::FindInstanceRoot(firstA) == first &&
@@ -218,7 +206,7 @@ int main()
 		childA->GetTransform()->SetLocalRotation(prefabChildEuler);
 		childA->GetTransform()->SetLocalScale(prefabChildScale);
 		const Quaternion prefabChildRotation = childA->GetTransform()->GetLocalRotation();
-		FindChild(roots[0], "ChildA")->GetComponent<PrefabProbe>()->value = 7.5f;
+		FindChild(roots[0], "ChildA")->GetComponent<PrefabProbe>()->mValue = 7.5f;
 
 		// 元からの保存でも、生成済みの二つの対応表を変えずに同じプレハブを再生成する。
 		const auto revisedJson = PrefabUtility::BuildPrefabJson(root);
@@ -271,14 +259,14 @@ int main()
 		GameObject* externalObserver = GameObject::Instantiate("ExternalObserver");
 		PrefabProbe* observerProbe = externalObserver->AddComponent<PrefabProbe>();
 		scene->UpdateEditor(0.0f);
-		observerProbe->target.Set(FindChild(roots[2], "ChildB"));
-		const std::string observedUuid = observerProbe->target.GetUUID();
-		Require(observerProbe->target.Get() != nullptr, "External reference must resolve before update");
+		observerProbe->mTarget.Set(FindChild(roots[2], "ChildB"));
+		const std::string observedUuid = observerProbe->mTarget.GetUUID();
+		Require(observerProbe->mTarget.Get() != nullptr, "External reference must resolve before update");
 
 		// インスタンスを保存元にしてもLocalIdを維持し、別インスタンスのUUIDを引き継げるようにする。
-		FindChild(roots[1], "ChildA")->GetComponent<PrefabProbe>()->value = 11.0f;
+		FindChild(roots[1], "ChildA")->GetComponent<PrefabProbe>()->mValue = 11.0f;
 		const auto instanceJson = PrefabUtility::BuildPrefabJson(roots[1]);
-		Require(GetLocalIds(instanceJson) == originalLocalIds,
+		Require(GetLocalIDs(instanceJson) == originalLocalIds,
 			"Resaving an instance must preserve its original LocalIds");
 		PrefabUtility::LinkToPrefab(roots[1], "ProbePrefab");
 		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", instanceJson).size() == 3,
@@ -289,8 +277,8 @@ int main()
 			roots[index] = scene->FindGameObjectByUUID(rootIds[index]);
 			RequireInstanceState(roots[index], 11.0f, positions[index], objectMaps[index]);
 		}
-		Require(observerProbe->target.GetUUID() == observedUuid &&
-			observerProbe->target.Get() == FindChild(roots[2], "ChildB"),
+		Require(observerProbe->mTarget.GetUUID() == observedUuid &&
+			observerProbe->mTarget.Get() == FindChild(roots[2], "ChildB"),
 			"External reference to a reused UUID must resolve to the new child");
 
 		GameObject* manualChild = GameObject::Instantiate("ManualChild");
@@ -309,8 +297,8 @@ int main()
 		GameObject* addedChild = GameObject::Instantiate("AddedChild");
 		addedChild->GetTransform()->SetParent(roots[1]->GetTransform(), false);
 		PrefabProbe* addedProbe = addedChild->AddComponent<PrefabProbe>();
-		addedProbe->value = 13.0f;
-		addedProbe->target.Set(FindChild(roots[1], "ChildB"));
+		addedProbe->mValue = 13.0f;
+		addedProbe->mTarget.Set(FindChild(roots[1], "ChildB"));
 		scene->UpdateEditor(0.0f);
 		const auto expandedJson = PrefabUtility::BuildPrefabJson(roots[1]);
 		Require(expandedJson["Objects"].size() == 4, "Expanded prefab must include the added child");
@@ -325,8 +313,8 @@ int main()
 			Require(copiedChild && copiedChild->GetParent() == roots[index],
 				"New prefab child must appear under every instance");
 			PrefabProbe* copiedProbe = copiedChild->GetComponent<PrefabProbe>();
-			Require(copiedProbe && copiedProbe->value == 13.0f &&
-				copiedProbe->target.Get() == FindChild(roots[index], "ChildB"),
+			Require(copiedProbe && copiedProbe->mValue == 13.0f &&
+				copiedProbe->mTarget.Get() == FindChild(roots[index], "ChildB"),
 				"New child must keep its value and internal reference");
 		}
 
@@ -336,10 +324,10 @@ int main()
 			"An update containing a nested instance must be rejected");
 		for (GameObject* nestedRoot : { roots[1], roots[2] })
 		{
-			Require(!nestedRoot->GetIsDestroy(), "Both nested instance roots must survive rejection");
+			Require(!nestedRoot->IsDestroyed(), "Both nested instance roots must survive rejection");
 			for (GameObject* child : nestedRoot->GetChildren())
 			{
-				Require(!child->GetIsDestroy(), "Nested instance children must survive rejection");
+				Require(!child->IsDestroyed(), "Nested instance children must survive rejection");
 			}
 		}
 		scene->UpdateEditor(0.0f);
@@ -382,7 +370,7 @@ int main()
 		destroyParent->Destroy();
 		for (GameObject* object : destroyHierarchy)
 		{
-			Require(object->GetIsDestroy(), "Destroying a parent must mark every descendant for destruction");
+			Require(object->IsDestroyed(), "Destroying a parent must mark every descendant for destruction");
 		}
 		scene->UpdateEditor(0.0f);
 		for (const std::string& uuid : destroyUuids)
@@ -396,7 +384,7 @@ int main()
 		const std::string destroyLeafUuid = destroyLeaf->GetUUID();
 		destroyLeaf->Destroy();
 		destroyLeaf->Destroy();
-		Require(destroyLeaf->GetIsDestroy(), "Destroying a leaf twice must remain safe");
+		Require(destroyLeaf->IsDestroyed(), "Destroying a leaf twice must remain safe");
 		scene->UpdateEditor(0.0f);
 		Require(scene->FindGameObjectByUUID(destroyLeafUuid) == nullptr,
 			"A destroyed leaf must be removed from the scene");
@@ -406,7 +394,7 @@ int main()
 		GameObject* externalChild = GameObject::Instantiate("ExternalChild");
 		externalChild->GetTransform()->SetParent(externalRoot->GetTransform(), false);
 		PrefabProbe* externalProbe = externalChild->AddComponent<PrefabProbe>();
-		externalProbe->target.Set(outside);
+		externalProbe->mTarget.Set(outside);
 		externalRoot->GetTransform()->SetParent(outside->GetTransform(), false);
 		scene->UpdateEditor(0.0f);
 		std::ostringstream warnings;
@@ -451,8 +439,8 @@ int main()
 		GameObject* unchangedB = FindChild(unchangedRoot, "ChildB");
 		Require(PrefabUtility::UpdateInstanceFromJson(unchangedRoot, malformedJson) == nullptr,
 			"Malformed Layer must reject the update");
-		Require(!unchangedRoot->GetIsDestroy() && !unchangedA->GetIsDestroy() &&
-			!unchangedB->GetIsDestroy(), "Rejected update must not destroy the old hierarchy");
+		Require(!unchangedRoot->IsDestroyed() && !unchangedA->IsDestroyed() &&
+			!unchangedB->IsDestroyed(), "Rejected update must not destroy the old hierarchy");
 		scene->UpdateEditor(0.0f);
 		Require(scene->FindGameObjectByUUID(rootIds[2]) == unchangedRoot &&
 			FindChild(unchangedRoot, "ChildA") == unchangedA &&
@@ -530,7 +518,7 @@ int main()
 		manager.ApplyPendingChanges();
 		Require(manager.IsRuntimeSession(), "Play mode must start");
 		Require(PrefabUtility::UpdateInstanceFromJson(roots[1], expandedJson) == nullptr &&
-			!roots[1]->GetIsDestroy(), "Instance updates must be disabled during Play");
+			!roots[1]->IsDestroyed(), "Instance updates must be disabled during Play");
 		Require(!PrefabUtility::DeletePrefab("DeleteGuard") && PrefabUtility::PrefabFileExists("DeleteGuard"),
 			"Prefab deletion must be disabled during Play");
 		manager.RequestStopPlayMode();
@@ -538,14 +526,14 @@ int main()
 		Require(PrefabUtility::DeletePrefab("DeleteGuard") && !PrefabUtility::PrefabFileExists("DeleteGuard"),
 			"A guarded prefab file must remain deletable after returning to Edit mode");
 
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cout << "PrefabTests passed\n";
 		return 0;
 	}
 	catch (const std::exception& error)
 	{
-		manager.Shutdown();
+		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);
 		std::cerr << "PrefabTests failed: " << error.what() << '\n';
 		return 1;

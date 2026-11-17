@@ -11,22 +11,23 @@ class Transform :public Component
 {
 	DECLARE_COMPONENT(Transform)
 
-    Vector3 localPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
+    Vector3 mLocalPosition = Vector3(0.0f,0.0f,0.0f);     //ローカル座標
     //Vector3 worldPosition = Vector3(0.0f, 0.0f, 0.0f);   //ワールド座標
 
-    Quaternion localRotation = Quaternion::Identity;        //ローカル回転
-    Quaternion worldRotation = Quaternion::Identity;        //ワールド回転
-    Vector3 localEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //オイラー角度度数法
-    Vector3 localScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
-    Vector3 worldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
+    Quaternion mLocalRotation = Quaternion::Identity;        //ローカル回転
+    Quaternion mWorldRotation = Quaternion::Identity;        //ワールド回転
+    Vector3 mLocalEulerAngles = Vector3(0.0f, 0.0f, 0.0f);   //オイラー角度度数法
+    Vector3 mLocalScale = Vector3(1.0f, 1.0f, 1.0f);         //ローカルスケール
+    Vector3 mWorldScale = Vector3(1.0f, 1.0f, 1.0f);         //ワールドスケール
 
-    Matrix worldMatrix;                                  //ワールドでの行列
-    Matrix localMatrix;                                  //ローカルでの行列
+    Matrix mWorldMatrix;                                  //ワールドでの行列
+    Matrix mLocalMatrix;                                  //ローカルでの行列
 
-    const std::string NONE_PARENT_ID = "";
-    std::string parentUUID = NONE_PARENT_ID;                         //親オブジェクトのID
-    Transform* parent = nullptr;                                    //親のTransformコンポ―ネント
-    std::vector<Transform*>children;                     //子供のTrasformコンポ―ネント
+    // 親を持たないことを表す共通の値なので、インスタンスごとではなくクラスで1つだけ持つ。
+    static inline const std::string NoneParentID = "";
+    std::string mParentUUID = NoneParentID;                         //親オブジェクトのID
+    Transform* mParent = nullptr;                                    //親のTransformコンポ―ネント
+    std::vector<Transform*>mChildren;                     //子供のTrasformコンポ―ネント
 public:
     void StartRuntime()override;
     void UpdateRuntime(float deltaTime)override;
@@ -34,12 +35,12 @@ public:
 	void UpdateEditor(float deltaTime) override;
 
     //ローカル座標
-    Vector3 GetLocalPosition()const { return localPosition; }
+    Vector3 GetLocalPosition()const { return mLocalPosition; }
     void SetLocalPosition(const Vector3& pos);
     void SetLocalPosition(float x,float y,float z);
 
     //ローカル回転
-    Quaternion GetLocalRotation()const { return localRotation; }
+    Quaternion GetLocalRotation()const { return mLocalRotation; }
     void SetLocalRotation(const Vector3& scale);
     void SetLocalRotation(float x, float y, float z);
     /**
@@ -49,7 +50,7 @@ public:
     void SetLocalRotation(const Quaternion& rotation);
 
     //ローカルスケーリング
-    Vector3 GetLocalScale()const { return localScale; }
+    Vector3 GetLocalScale()const { return mLocalScale; }
     void SetLocalScale(const Vector3& scale);
     void SetLocalScale(float x, float y, float z);
 
@@ -68,8 +69,8 @@ public:
     //親子セット
     void SetParent(Transform* parent);
     void SetParent(Transform* parent, bool worldPositionStays);
-	Transform* GetParent()const { return parent; }
-    bool SearchParent(Transform* _parent);
+	Transform* GetParent()const { return mParent; }
+    bool SearchParent(Transform* parent);
 
     /**
      * @brief 自身の子オブジェクトから指定のコンポーネントが着いたオブジェクトを探索
@@ -81,7 +82,7 @@ public:
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
         std::vector<T*> result;
-        for (Transform* child : children)
+        for (Transform* child : mChildren)
         {
             if (!child)
             {
@@ -113,7 +114,7 @@ public:
 
     void LookAt(const DirectX::SimpleMath::Vector3& target);    
 
-    const std::vector<Transform*>& GetChildren() const { return children; }
+    const std::vector<Transform*>& GetChildren() const { return mChildren; }
 
     /**
      * @brief 行列を分解し、スケール・回転・位置を出力する
@@ -133,14 +134,14 @@ public:
      * @param owner このTransformを所有するGameObject
      * @param updateOrder コンポーネントの更新順序
      */
-    Transform(GameObject* owner, const int& updateOrder = 1);
+    Transform(GameObject* owner, int updateOrder = 1);
 
     void SetLocalPosition();
     const Matrix& GetWorldMatrix();
-    Matrix& GetWolrdMatrix()
+    Matrix& GetMutableWorldMatrix()
     {
         GetWorldMatrix();
-        return worldMatrix;
+        return mWorldMatrix;
     }
 
     //前方ベクトルの取得

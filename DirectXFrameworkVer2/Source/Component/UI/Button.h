@@ -3,6 +3,7 @@
 #include "Component.h"
 #include <SimpleMath.h>
 
+#include <cstddef>
 #include <functional>
 #include <vector>
 
@@ -12,11 +13,26 @@ class RectTransform;
 //ボタンの見た目と入力受付状態
 enum class ButtonState
 {
-	NORMAL,	//通常状態
-	HOVERED,	//マウスポインターがボタン上にある状態
-	PRESSED,	//ボタン上でマウスボタンを押している状態
-	DISABLED	//操作を受け付けない状態
+	Normal,	//通常状態
+	Hovered,	//マウスポインターがボタン上にある状態
+	Pressed,	//ボタン上でマウスボタンを押している状態
+	Disabled,	//操作を受け付けない状態
+	Count
 };
+
+// Inspectorに表示するButtonStateの名前。ButtonStateの並び順と一致させる。
+inline constexpr const char* ButtonStateNames[] =
+{
+	"Normal",
+	"Hovered",
+	"Pressed",
+	"Disabled"
+};
+
+// 状態を追加して名前を書き忘れると、Inspectorの表示と値がずれるため、要素数をそろえる。
+static_assert(
+	(sizeof(ButtonStateNames) / sizeof(ButtonStateNames[0])) ==
+	static_cast<std::size_t>(ButtonState::Count));
 
 //RectTransformの範囲に対する入力判定と、Imageの表示状態を管理するUIボタン
 class Button : public Component
@@ -32,9 +48,9 @@ private:
 	Image* mImage = nullptr;
 
 	//現在のボタン状態
-	ButtonState mState = ButtonState::NORMAL;
+	ButtonState mState = ButtonState::Normal;
 
-	//falseの場合は入力を処理せず、DISABLED表示にする
+	//falseの場合は入力を処理せず、Disabled表示にする
 	bool mInteractable = true;
 
 	//ボタン範囲内で押し始めたかを記録する。
@@ -64,7 +80,7 @@ private:
 	void InvokeClick();
 
 public:
-	Button(GameObject* owner, const int& updateOrder = 200);
+	Button(GameObject* owner, int updateOrder = 200);
 	~Button() override;
 
 	//RectTransformとImageを同じGameObjectから取得する
@@ -83,10 +99,10 @@ public:
 
 	//ボタンの入力受付を切り替える
 	void SetInteractable(bool interactable);
-	bool GetInteractable() const { return mInteractable; }
+	bool IsInteractable() const { return mInteractable; }
 	ButtonState GetState() const { return mState; }
 
 	//キーボード・ゲームパッドの決定入力を受け取るボタンを設定する
 	void SetSelected(bool selected);
-	bool GetSelected() const { return sSelectedButton == this; }
+	bool IsSelected() const { return sSelectedButton == this; }
 };

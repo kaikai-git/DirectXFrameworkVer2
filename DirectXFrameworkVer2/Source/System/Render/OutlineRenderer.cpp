@@ -18,7 +18,7 @@ namespace
 	constexpr UINT OutlineBufferSlot = 5;
 }
 
-HRESULT OutlineRenderer::Initialize()
+HRESULT OutlineRenderer::Init()
 {
 	// 全ウィンドウ・全モデルで共通のリソースをデバイス単位で一度だけ作る。
 	D3D11_RASTERIZER_DESC desc{};
@@ -29,7 +29,7 @@ HRESULT OutlineRenderer::Initialize()
 	if (FAILED(hr)) return hr;
 
 	Shader shader;
-	auto layout = shader.GetLayoutDescription(InputElementType::MODEL);
+	auto layout = shader.GetLayoutDescription(InputElementType::Model);
 	hr = Renderer::CreateVertexShader(mVertexShader.GetAddressOf(), mInputLayout.GetAddressOf(),
 		layout.data(), static_cast<UINT>(layout.size()), "Shader/OutlineVertexShader.hlsl");
 	if (FAILED(hr)) return hr;
@@ -40,7 +40,7 @@ HRESULT OutlineRenderer::Initialize()
 	return Renderer::CreateConstantBuffer(sizeof(OutlineConstants), mConstantBuffer.GetAddressOf()) ? S_OK : E_FAIL;
 }
 
-void OutlineRenderer::Draw(ID3D11DeviceContext* context, const std::vector<SUBSET>& subsets, float width, const Color& color)
+void OutlineRenderer::Draw(ID3D11DeviceContext* context, const std::vector<Subset>& subsets, float width, const Color& color)
 {
 	if (subsets.empty() || !std::isfinite(width) || width <= 0.0f || color.w <= 0.0f ||
 		!mVertexShader || !mPixelShader || !mInputLayout ||
@@ -80,7 +80,7 @@ void OutlineRenderer::Draw(ID3D11DeviceContext* context, const std::vector<SUBSE
 	context->RSSetState(mRasterizerState.Get());
 	// 通常モデルの深度で内側を隠す。深度を書き込み、後から描く奥の物体による上書きも防ぐ。
 	Renderer::SetDepthState(DepthState::ReadWrite);
-	Renderer::SetBlendState(BS_ALPHABLEND);
+	Renderer::SetBlendState(BlendState::AlphaBlend);
 	for (const auto& subset : subsets)
 	{
 		context->DrawIndexed(subset.indexNum, subset.indexBase, subset.vertexBase);

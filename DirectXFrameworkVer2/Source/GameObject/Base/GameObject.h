@@ -20,20 +20,25 @@ class ShadowRenderer;
 class GameObject
 {
 private:
-    std::string uuid;   //一意なID
-    bool isRuntimeStarted = false; //StartRuntimeが実施されたか
-    bool isEditorStarted = false; //Edit用のStartEditorが実施されたか
-    bool isDead = false;    //削除フラグ
+    std::string mUUID;   //一意なID
+    bool mIsRuntimeStarted = false; //StartRuntimeが実施されたか
+    bool mIsEditorStarted = false; //Edit用のStartEditorが実施されたか
+    bool mIsDead = false;    //削除フラグ
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
+	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
+
 protected:
-    Layer layer = Layer::GAME_OBJECT;
-    Tag tag = Tag::DEFAULT;
+    Layer mLayer = Layer::GameObject;
+    Tag mTag = Tag::Default;
 
     bool mSelfActive = true;
-    std::string gameObjName = "DefaultName";
+    std::string mGameObjName = "DefaultName";
 public:
+	// 倍率が大きいほど1フレームの分割更新の回数が増えるため、処理が際限なく重くならないよう上限を設ける。
+	static constexpr float MaxTimeScale = 10.0f;
+
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
 	/**
 	 * @brief 新しいGameObjectに割り当てる一意のUUIDを生成する
@@ -47,12 +52,35 @@ public:
     }   
 
     Transform* GetTransform() const { return mTransform; }
-    bool IsRuntimeStarted() const { return isRuntimeStarted; }
+    bool IsRuntimeStarted() const { return mIsRuntimeStarted; }
+
+    /**
+     * @brief Play中にこのGameObjectのComponentへ渡す経過時間の倍率を設定する
+     *
+     * 敵の動きを早送り・スローで観察するなど、特定のオブジェクトだけ時間の進みを変えるために使う。
+     * Edit・Pause中の更新には影響しない。シーンには保存しない。
+     * @param timeScale 経過時間の倍率。0で停止し、0～MaxTimeScaleの範囲に収める
+     */
+    void SetTimeScale(float timeScale);
+    float GetTimeScale() const { return mTimeScale; }
+    /**
+     * @brief Componentの開始処理を待たずに、保存済みUUIDから親子関係だけを復元する
+     *
+     * 非表示で開始を保留している間と、シーンが全オブジェクトを開始する前の一括復元に使う。
+     * 親がすでに設定済みなら何もしない。
+     */
+    void ResolveSavedParent();
     RectTransform* GetRectTransform() const { return mRectTransform; }
     
-    std::string GetUUID() const { return uuid; }
+    const std::string& GetUUID() const { return mUUID; }
 
-    std::vector<std::unique_ptr<Component>> components;
+    std::vector<std::unique_ptr<Component>> mComponents;
+
+    /**
+     * @brief 開始処理中のComponent追加で走査中のvectorを無効化しないよう、現在の一覧を固定する
+     * @return この時点で所持しているComponentの一覧
+     */
+    std::vector<Component*> SnapshotComponents() const;
 
      /**
       * @brief Componentを更新順に追加し、開始済みのモードでは対応する開始処理を呼ぶ
@@ -102,11 +130,11 @@ public:
 
          T* compPtr = comp.get();
 
-         std::cout << "追加先オブジェクト" << gameObjName << std::endl;
+         std::cout << "追加先オブジェクト" << mGameObjName << std::endl;
 
          int myOrder = compPtr->GetUpdateOrder();
-         auto iter = components.begin();
-         for (; iter != components.end(); ++iter)
+         auto iter = mComponents.begin();
+         for (; iter != mComponents.end(); ++iter)
          {
              //自分より大きい更新順があれば処理抜ける
              if (myOrder < (*iter)->GetUpdateOrder())
@@ -115,7 +143,7 @@ public:
              }
          }
 
-         components.insert(iter, std::move(comp));
+         mComponents.insert(iter, std::move(comp));
          if constexpr (std::is_same_v<T, Transform>)
          {
              //構築が完了したTransformだけを、後続Componentが参照できるよう所有者へ公開する。
@@ -128,11 +156,11 @@ public:
          }
          
          // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
-         if (isRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
+         if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
          {
              compPtr->StartRuntime();   // 他コンポーネントとの連携
          }
-         else if (isEditorStarted && SceneManager::GetInstance().IsEditMode())
+         else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
          {
              compPtr->StartEditor();
          }
@@ -147,11 +175,33 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (const auto& comp : components)
+        for (const auto& comp : mComponents)
         {
             if (T* t = dynamic_cast<T*>(comp.get()))
             {
                 return t;
+            }
+        }
+        return nullptr;
+    }
+
+    /**
+     * @brief 直下の子が持つコンポーネントを探す
+     *
+     * プレイヤーの子にあるカメラのように、親から決まった役割の子を引くために使う。孫以下はたどらない。
+     * @return 子の並び順で最初に見つかったコンポーネント。どの子も持っていない場合はnullptr
+     */
+    template<typename T> T* GetComponentInChildren() const
+    {
+        for (GameObject* child : GetChildren())
+        {
+            if (!child)
+            {
+                continue;
+            }
+            if (T* component = child->GetComponent<T>())
+            {
+                return component;
             }
         }
         return nullptr;
@@ -172,20 +222,20 @@ public:
 
 
     //ゲームオブジェクト生成 GUI用
-    static GameObject* Instantiate(std::string _gameObjName, GameObjectSpace space = GameObjectSpace::World)
+    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World)
     {
         auto gameObj = std::make_unique<GameObject>(space);
         GameObject* ptr = gameObj.get();
-        if(_gameObjName != "")ptr->gameObjName = _gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
+        if(gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
         //シーンの待機リストに追加
         SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
 
         return  ptr;
     }
 
-    bool GetActive()const;
-    void SetActive(bool _isActive) { mSelfActive = _isActive; }
-    std::string GetName()const { return gameObjName; }
+    bool IsActive()const;
+    void SetActive(bool isActive) { mSelfActive = isActive; }
+    const std::string& GetName()const { return mGameObjName; }
 
 
     /** @brief Play用の開始処理をGameObjectごとに一度だけ実行する */
@@ -194,7 +244,9 @@ public:
 	void StartEditor();
 
     /**
-     * @brief Play中に有効なComponentのゲーム処理を進める
+     * @brief Play中に有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
+     *
+     * 倍率が1を超える場合は、1回の経過時間が元の1フレーム分を超えないよう分割して複数回更新する。
      * @param deltaTime シミュレーションの経過時間
      */
     void UpdateRuntime(float deltaTime);
@@ -212,22 +264,32 @@ public:
      */
     void DrawShadow(ShadowRenderer& shadowRenderer);
     void DrawUIComponents(Renderer* renderer);
+    /**
+     * @brief 有効なComponentのワールド空間UIを描画する
+     * @param renderer 描画中ウィンドウのRenderer
+     */
+    void DrawWorldUIComponents(Renderer* renderer);
+    /**
+     * @brief 親を含めて有効なオブジェクトの、有効なComponentだけを半透明描画する
+     * @param renderer 描画中ウィンドウのRenderer
+     */
+    void DrawTransparentComponents(Renderer* renderer);
     void DrawDebugComponents(Renderer* renderer);
 
     void Destroy();
-    bool GetIsDestroy()const { return isDead; }
-    bool GetIsStarted()const { return isRuntimeStarted; }
+    bool IsDestroyed()const { return mIsDead; }
+    bool IsStarted()const { return mIsRuntimeStarted; }
 
     std::vector<GameObject*> GetChildren() const;
 
     //ImGUIデバッグ用
     void DebugGameObject();
     //レイヤー
-    Layer GetLayer()const { return layer; }
+    Layer GetLayer()const { return mLayer; }
     void SetLayer(Layer layer);
 
     //タグ
-    Tag GetTag()const { return tag; }
+    Tag GetTag()const { return mTag; }
 
     //セーブとロード
     nlohmann::json SaveGameObject();
@@ -235,5 +297,15 @@ public:
 
     //親子関連
     GameObject* GetParent() const;
+
+    /**
+     * @brief このGameObjectが指定したGameObject自身か、その子孫かを調べる
+     *
+     * 体の部位や当たり判定は子のGameObjectに分けて置かれることがあるため、
+     * 当たった相手が対象の一部かどうかを親をたどって判定するときに使う。
+     * @param ancestor 祖先として比べるGameObject。nullptrなら常にfalse
+     * @return 自身がancestorか、ancestorの子孫ならtrue
+     */
+    bool IsSelfOrDescendantOf(const GameObject* ancestor) const;
 };
 

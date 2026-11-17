@@ -1,6 +1,7 @@
 ﻿#include "RectTransform.h"
 
 #include "GameObject.h"
+#include "ParentSelectCombo.h"
 #include "SceneManager.h"
 
 /**
@@ -8,7 +9,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
+RectTransform::RectTransform(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	////基底Component構築中は所有者へ未登録のため、RectTransform自身の参照をここで設定する。
@@ -17,36 +18,15 @@ RectTransform::RectTransform(GameObject* owner, const int& updateOrder)
 		PropertyFlags::Debug,
 		[this]
 		{
-			const std::string currentParentName = mParent ? mParent->GetOwner()->GetName() : "None";
-			if (ImGui::BeginCombo("Parent", currentParentName.c_str()))
-			{
-				if (ImGui::Selectable("None", mParent == nullptr))
-				{
-					SetParent(nullptr, true);
-				}
-
-				for (GameObject* object : SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects())
+			DrawParentSelectCombo(
+				mParent,
+				[this](GameObject* object) -> RectTransform*
 				{
 					RectTransform* candidate = object->GetRectTransform();
 					// 子孫を親候補にすると循環し、矩形計算と階層描画が終わらなくなる。
-					if (!candidate || candidate == this || candidate->IsDescendantOf(this))
-					{
-						continue;
-					}
-
-					const bool isSelected = mParent == candidate;
-					if (ImGui::Selectable(object->GetName().c_str(), isSelected))
-					{
-						SetParent(candidate, true);
-					}
-					if (isSelected)
-					{
-						ImGui::SetItemDefaultFocus();
-					}
-				}
-				ImGui::EndCombo();
-			}
-			ImGui::Separator();
+					return candidate && candidate != this && !candidate->IsDescendantOf(this) ? candidate : nullptr;
+				},
+				[this](RectTransform* parent) { SetParent(parent, true); });
 		});
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterVector2Property("AnchoredPosition", "Anchored Position", mAnchoredPosition, 0.5f);

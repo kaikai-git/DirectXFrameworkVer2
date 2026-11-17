@@ -3,7 +3,7 @@
 #include "System/GameLoop/Game.h"
 #include "Debugger.h"
 #include "SceneManager.h"
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "ComponentFactory.h"
 #include <iostream>
 #include <iomanip>
@@ -39,8 +39,8 @@ bool Application::InitApp()
     windowDesc.windowType = WindowType::Game;
 
     //ウィンドウを指定条件で作成依頼
-    windowManager.MakeWindow(windowDesc);
-    windowManagers.push_back(&windowManager);    //リストに追加
+    mWindowManager.MakeWindow(windowDesc);
+    mWindowManagers.push_back(&mWindowManager);    //リストに追加
 
     WindowDesc windowDesc2;
     windowDesc2.width = 1920;
@@ -50,8 +50,8 @@ bool Application::InitApp()
     windowDesc2.windowType = WindowType::Scene;
 
     ////ウィンドウを指定条件で作成依頼
-    windowManager2.MakeWindow(windowDesc2);
-    windowManagers.push_back(&windowManager2);    //リストに追加
+    mWindowManager2.MakeWindow(windowDesc2);
+    mWindowManagers.push_back(&mWindowManager2);    //リストに追加
 
     //WindowDesc windowDesc3;
     //windowDesc3.width = 1920;
@@ -61,16 +61,16 @@ bool Application::InitApp()
     //windowDesc3.windowType = WindowType::Scene;
 
     ////ウィンドウを指定条件で作成依頼
-    //windowManager3.MakeWindow(windowDesc3);
-    //windowManagers.push_back(&windowManager3);    //リストに追加
+    //mWindowManager3.MakeWindow(windowDesc3);
+    //mWindowManagers.push_back(&mWindowManager3);    //リストに追加
 
 #ifdef _DEBUG
     // SceneViewが作成された後に、そのHWNDを唯一のImGuiホストとして登録する。
-    for (WindowManager* window : windowManagers)
+    for (WindowManager* window : mWindowManagers)
     {
         if (window && window->GetWindowType() == WindowType::Scene)
         {
-            Debugger::GetInstance().Initialize(
+            Debugger::GetInstance().Init(
                 window->GetWindowHandle(),
                 Renderer::GetDevice(),
                 Renderer::GetDeviceContext());
@@ -122,7 +122,7 @@ void Application::MainLoop()
     long long nowCount = oldCount;// 今回計測時の時間
 
 
-    Game game(windowManagers);//本番用ゲームループ
+    Game game(mWindowManagers);//本番用ゲームループ
 
 
     while (msg.message != WM_QUIT)
@@ -159,15 +159,15 @@ void Application::MainLoop()
 void Application::UninitApp()
 {
     //Scene内コンポーネントを、参照先となる各シングルトンより先に破棄する。
-    SceneManager::GetInstance().Shutdown();
+    SceneManager::GetInstance().Uninit();
 
     //RendererがDeviceを解放する前に、ImGuiのDirectXリソースを破棄する。
-    Debugger::GetInstance().Shutdown();
+    Debugger::GetInstance().Uninit();
 
     //StaticMeshやTextureなどのキャッシュをDeviceより先に解放する。
-    ResourseManager::Clear();
+    ResourceManager::Clear();
 
-    for (auto& w : windowManagers)
+    for (auto& w : mWindowManagers)
     {
         if (w)
         {
@@ -176,5 +176,5 @@ void Application::UninitApp()
     }
 
     Renderer::UninitDevice();
-    windowManagers.clear();
+    mWindowManagers.clear();
 }

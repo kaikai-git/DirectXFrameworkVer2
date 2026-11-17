@@ -1,24 +1,8 @@
 //一般的な画像用の共通データ
 
+#include "CommonTransform.hlsli"
 
-cbuffer WorldBuffer : register(b0)
-{
-    matrix world;
-}
-
-cbuffer ViewBuffer : register(b1)
-{
-    matrix view;
-}
-
-cbuffer ProjectionBuffer : register(b2)
-{
-    matrix projection;
-}
-
-
-
-struct VS_IN
+struct VSInput
 {
     float4 pos : POSITION0;
     //float4 nrm : NORMAL0;
@@ -26,7 +10,7 @@ struct VS_IN
     float2 tex : TEXCOORD0;
 };
 
-struct PS_IN
+struct PSInput
 {
     float4 pos : SV_POSITION;
     float4 col : COLOR0;

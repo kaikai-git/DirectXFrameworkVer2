@@ -1,0 +1,66 @@
+{
+  "Objects": [
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "GEO_Mannequin_004",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.8,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.03,
+          "TexPass": "GEO_Mannequin_004",
+          "Type": "MeshRenderer"
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Scale": {
+            "x": 5.3,
+            "y": 5.3,
+            "z": 5.3
+          },
+          "Type": "Transform"
+        },
+        {
+          "Center": {
+            "x": 0.012956470251083374,
+            "y": 2.648284912109375,
+            "z": -0.1361149549484253
+          },
+          "DrawCollider": false,
+          "Enable": true,
+          "Size": {
+            "x": 1.4028258919715881,
+            "y": 5.29656982421875,
+            "z": 0.9041233062744141
+          },
+          "Type": "BoxCollider"
+        }
+      ],
+      "Layer": 1,
+      "Name": "MannequinPrefab",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "88c8b255-bc34-4016-90d0-6acc9f62a61f"
+    }
+  ]
+}

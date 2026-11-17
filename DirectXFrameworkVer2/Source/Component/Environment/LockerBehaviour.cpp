@@ -1,4 +1,5 @@
 ﻿#include "LockerBehaviour.h"
+#include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "FirstPersonCamera.h"
 #include "Player/PlayerMover.h"
@@ -10,7 +11,7 @@
 #include "SoundManager.h"
 #include "CursorLock.h"
 
-LockerBehaviour::LockerBehaviour(GameObject* owner, const int& updateOrder)
+LockerBehaviour::LockerBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -40,7 +41,7 @@ void LockerBehaviour::StartRuntime()
 	mBaseRotationDegree = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
 	mCurrentDegree = mCloseDegree;
 	mTargetAngle = mCloseDegree;
-	mLockerState = LockerState::CLOSED_OUTSIDE;
+	mLockerState = LockerState::ClosedOutside;
 
 	ApplyRotation(0.0f);
 
@@ -62,7 +63,7 @@ void LockerBehaviour::StartRuntime()
 
 void LockerBehaviour::UpdateRuntime(float deltaTime)
 {
-	if (mLockerState != LockerState::CLOSED_OUTSIDE)
+	if (mLockerState != LockerState::ClosedOutside)
 	{
 		CursorLock::RequestLock();
 	}
@@ -102,7 +103,7 @@ void LockerBehaviour::ApplyRotation(float deltaTime)
 	mTransform->SetLocalRotation(rotation);
 
 	// 到着判定
-	if (std::abs(mTargetAngle - mCurrentDegree) <= 0.001f)
+	if (std::abs(mTargetAngle - mCurrentDegree) <= MathUtility::ZeroEpsilon)
 	{
 		mCurrentDegree = mTargetAngle;
 		CompleteDoorTransition();
@@ -121,7 +122,7 @@ void LockerBehaviour::OnInteracted()
 		//引数なし操作でも名前変更の影響を受けないよう、Tagで使用者を特定する。
 		if (Scene* scene = SceneManager::GetInstance().GetCurrentScene())
 		{
-			player = scene->FindGameObjectWithTag(Tag::PLAYER);
+			player = scene->FindGameObjectWithTag(Tag::Player);
 		}
 	}
 	OnInteracted(player);
@@ -134,7 +135,7 @@ void LockerBehaviour::OnInteracted()
 void LockerBehaviour::OnInteracted(GameObject* interactor)
 {
 	//入室中はカメラと操作の復元先を変えないため、別の調査者が来ても取得済みの参照を保持する。
-	if (mLockerState == LockerState::CLOSED_OUTSIDE)
+	if (mLockerState == LockerState::ClosedOutside)
 	{
 		if (!interactor)
 		{
@@ -152,15 +153,10 @@ void LockerBehaviour::OnInteracted(GameObject* interactor)
 		Transform* cameraTransform = nullptr;
 		FirstPersonCamera* cameraComponent = nullptr;
 		//調査者の子だけを見ることで、別プレイヤーのカメラを誤って操作しない。
-		for (GameObject* child : interactor->GetChildren())
+		cameraComponent = interactor->GetComponentInChildren<FirstPersonCamera>();
+		if (cameraComponent)
 		{
-			FirstPersonCamera* candidate = child->GetComponent<FirstPersonCamera>();
-			if (candidate)
-			{
-				cameraTransform = child->GetComponent<Transform>();
-				cameraComponent = candidate;
-				break;
-			}
+			cameraTransform = cameraComponent->GetOwner()->GetComponent<Transform>();
 		}
 
 		if (!cameraComponent || !cameraTransform)
@@ -176,7 +172,7 @@ void LockerBehaviour::OnInteracted(GameObject* interactor)
 	}
 
 	//扉やカメラの遷移中は開始可能な状態ではないため、重複した操作を受け付けない。
-	if (mLockerState == LockerState::CLOSED_OUTSIDE)
+	if (mLockerState == LockerState::ClosedOutside)
 	{
 		if (!mTransform || !mFirstPersonCamT || !mFirstPersonCamComp || !mLockerCameraTransform)
 		{
@@ -191,40 +187,40 @@ void LockerBehaviour::OnInteracted(GameObject* interactor)
 		DirectX::SimpleMath::Matrix outsideWorldMatrix = mFirstPersonCamT->GetWorldMatrix();
 		outsideWorldMatrix.Decompose(outsideScale, mOutsideCameraRotation, mOutsideCameraPosition);
 
-		BeginDoorTransition(mOpenLockerDegree, LockerState::OPENING_FOR_ENTRY);
+		BeginDoorTransition(mOpenLockerDegree, LockerState::OpeningForEntry);
 		return;
 	}
 
-	if (mLockerState == LockerState::CLOSED_INSIDE)
+	if (mLockerState == LockerState::ClosedInside)
 	{
-		BeginDoorTransition(mOpenLockerDegree, LockerState::OPENING_FOR_EXIT);
+		BeginDoorTransition(mOpenLockerDegree, LockerState::OpeningForExit);
 	}
 }
 
 bool LockerBehaviour::IsDoorTransitioning() const
 {
-	return mLockerState == LockerState::OPENING_FOR_ENTRY ||
-		mLockerState == LockerState::CLOSING_AFTER_ENTRY ||
-		mLockerState == LockerState::OPENING_FOR_EXIT ||
-		mLockerState == LockerState::CLOSING_AFTER_EXIT;
+	return mLockerState == LockerState::OpeningForEntry ||
+		mLockerState == LockerState::ClosingAfterEntry ||
+		mLockerState == LockerState::OpeningForExit ||
+		mLockerState == LockerState::ClosingAfterExit;
 }
 
 bool LockerBehaviour::IsCameraTransitioning() const
 {
-	return mLockerState == LockerState::MOVING_INSIDE ||
-		mLockerState == LockerState::MOVING_OUTSIDE;
+	return mLockerState == LockerState::MovingInside ||
+		mLockerState == LockerState::MovingOutside;
 }
 
 void LockerBehaviour::BeginDoorTransition(float targetAngle, LockerState transitionState)
 {
 	mTargetAngle = targetAngle;
 	mAngularSpeed = std::abs(mOpenLockerDegree - mCloseDegree) /
-		(std::max)(mOpenLockerDuration, 0.00001f);
+		(std::max)(mOpenLockerDuration, MathUtility::ZeroEpsilon);
 	mLockerState = transitionState;
 
-	const bool isOpening = transitionState == LockerState::OPENING_FOR_ENTRY ||
-		transitionState == LockerState::OPENING_FOR_EXIT;
-	const SE_LABEL soundLabel = isOpening ? SE_LABEL::OPEN_LOCKER : SE_LABEL::CLOSE_LOCKER;
+	const bool isOpening = transitionState == LockerState::OpeningForEntry ||
+		transitionState == LockerState::OpeningForExit;
+	const SELabel soundLabel = isOpening ? SELabel::OpenLocker : SELabel::CloseLocker;
 	SoundManager::GetInstance().PlaySE(soundLabel);
 }
 
@@ -232,20 +228,20 @@ void LockerBehaviour::CompleteDoorTransition()
 {
 	switch (mLockerState)
 	{
-	case LockerState::OPENING_FOR_ENTRY:
+	case LockerState::OpeningForEntry:
 		BeginCameraTransition(false);
 		break;
 
-	case LockerState::CLOSING_AFTER_ENTRY:
-		mLockerState = LockerState::CLOSED_INSIDE;
+	case LockerState::ClosingAfterEntry:
+		mLockerState = LockerState::ClosedInside;
 		break;
 
-	case LockerState::OPENING_FOR_EXIT:
+	case LockerState::OpeningForExit:
 		BeginCameraTransition(true);
 		break;
 
-	case LockerState::CLOSING_AFTER_EXIT:
-		mLockerState = LockerState::CLOSED_OUTSIDE;
+	case LockerState::ClosingAfterExit:
+		mLockerState = LockerState::ClosedOutside;
 		SetPlayerControlEnabled(true);
 		break;
 
@@ -260,7 +256,7 @@ void LockerBehaviour::CompleteDoorTransition()
  */
 void LockerBehaviour::RequestTransitionCamera()
 {
-	if (mLockerState != LockerState::CLOSED_OUTSIDE)
+	if (mLockerState != LockerState::ClosedOutside)
 	{
 		return;
 	}
@@ -283,14 +279,14 @@ void LockerBehaviour::BeginCameraTransition(bool moveOutside)
 	{
 		mCameraTransitionTargetPosition = mOutsideCameraPosition;
 		mCameraTransitionTargetRotation = mOutsideCameraRotation;
-		mLockerState = LockerState::MOVING_OUTSIDE;
+		mLockerState = LockerState::MovingOutside;
 	}
 	else
 	{
 		DirectX::SimpleMath::Vector3 targetScale;
 		DirectX::SimpleMath::Matrix targetWorldMatrix = mLockerCameraTransform->GetWorldMatrix();
 		targetWorldMatrix.Decompose(targetScale, mCameraTransitionTargetRotation, mCameraTransitionTargetPosition);
-		mLockerState = LockerState::MOVING_INSIDE;
+		mLockerState = LockerState::MovingInside;
 	}
 
 	mCameraTransitionElapsedTime = 0.0f;
@@ -304,7 +300,7 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 	}
 
 	mCameraTransitionElapsedTime += deltaTime;
-	const float duration = (std::max)(mCameraTransitionDuration, 0.0001f);
+	const float duration = (std::max)(mCameraTransitionDuration, MathUtility::ZeroEpsilon);
 	const float progress = std::clamp(mCameraTransitionElapsedTime / duration, 0.0f, 1.0f);
 	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
 
@@ -343,13 +339,13 @@ void LockerBehaviour::UpdateTransitionCamera(float deltaTime)
 
 void LockerBehaviour::CompleteCameraTransition()
 {
-	if (mLockerState == LockerState::MOVING_INSIDE)
+	if (mLockerState == LockerState::MovingInside)
 	{
-		BeginDoorTransition(mCloseDegree, LockerState::CLOSING_AFTER_ENTRY);
+		BeginDoorTransition(mCloseDegree, LockerState::ClosingAfterEntry);
 	}
-	else if (mLockerState == LockerState::MOVING_OUTSIDE)
+	else if (mLockerState == LockerState::MovingOutside)
 	{
-		BeginDoorTransition(mCloseDegree, LockerState::CLOSING_AFTER_EXIT);
+		BeginDoorTransition(mCloseDegree, LockerState::ClosingAfterExit);
 	}
 }
 
@@ -357,12 +353,12 @@ void LockerBehaviour::SetPlayerControlEnabled(bool enabled)
 {
 	if (mFirstPersonCamComp)
 	{
-		mFirstPersonCamComp->SetEnable(enabled);
+		mFirstPersonCamComp->SetEnabled(enabled);
 	}
 
 	if (mPlayerMover)
 	{
-		mPlayerMover->SetEnable(enabled);
+		mPlayerMover->SetEnabled(enabled);
 	}
 }
 
@@ -373,7 +369,7 @@ void LockerBehaviour::DebugComponent()
 
 	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
 	{
-		if (mLockerState == LockerState::CLOSED_OUTSIDE || mLockerState == LockerState::CLOSED_INSIDE)
+		if (mLockerState == LockerState::ClosedOutside || mLockerState == LockerState::ClosedInside)
 		{
 			mCurrentDegree = mCloseDegree;
 			mTargetAngle = mCloseDegree;
@@ -383,21 +379,21 @@ void LockerBehaviour::DebugComponent()
 	const char* stateName = "Closed Outside";
 	switch (mLockerState)
 	{
-	case LockerState::OPENING_FOR_ENTRY: stateName = "Opening For Entry"; break;
-	case LockerState::MOVING_INSIDE: stateName = "Moving Inside"; break;
-	case LockerState::CLOSING_AFTER_ENTRY: stateName = "Closing After Entry"; break;
-	case LockerState::CLOSED_INSIDE: stateName = "Closed Inside"; break;
-	case LockerState::OPENING_FOR_EXIT: stateName = "Opening For Exit"; break;
-	case LockerState::MOVING_OUTSIDE: stateName = "Moving Outside"; break;
-	case LockerState::CLOSING_AFTER_EXIT: stateName = "Closing After Exit"; break;
+	case LockerState::OpeningForEntry: stateName = "Opening For Entry"; break;
+	case LockerState::MovingInside: stateName = "Moving Inside"; break;
+	case LockerState::ClosingAfterEntry: stateName = "Closing After Entry"; break;
+	case LockerState::ClosedInside: stateName = "Closed Inside"; break;
+	case LockerState::OpeningForExit: stateName = "Opening For Exit"; break;
+	case LockerState::MovingOutside: stateName = "Moving Outside"; break;
+	case LockerState::ClosingAfterExit: stateName = "Closing After Exit"; break;
 	default: break;
 	}
 	ImGui::Text("State: %s", stateName);
 
-	const bool canInteract = mLockerState == LockerState::CLOSED_OUTSIDE ||
-		mLockerState == LockerState::CLOSED_INSIDE;
+	const bool canInteract = mLockerState == LockerState::ClosedOutside ||
+		mLockerState == LockerState::ClosedInside;
 	ImGui::BeginDisabled(!canInteract);
-	if (ImGui::Button(mLockerState == LockerState::CLOSED_INSIDE ? "Exit Locker" : "Enter Locker"))
+	if (ImGui::Button(mLockerState == LockerState::ClosedInside ? "Exit Locker" : "Enter Locker"))
 	{
 		OnInteracted();
 	}

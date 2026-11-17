@@ -1,4 +1,5 @@
 ﻿#include "MouseDevice.h"
+#include "Physics/MathUtility.h"
 #include "WindowManager.h"
 
 #include <algorithm>
@@ -12,11 +13,11 @@ namespace
 	{
 		switch (button)
 		{
-		case MouseButton::LEFT:
+		case MouseButton::Left:
 			return VK_LBUTTON;
-		case MouseButton::RIGHT:
+		case MouseButton::Right:
 			return VK_RBUTTON;
-		case MouseButton::MIDDLE:
+		case MouseButton::Middle:
 			return VK_MBUTTON;
 		default:
 			return 0;
@@ -126,9 +127,9 @@ void MouseDevice::ExitDevice()
 
 bool MouseDevice::HasAnyInput() const
 {
-	if (std::fabs(mWheelDelta) > 0.0001f ||
-		std::fabs(mMovementDelta.x) > 0.0001f ||
-		std::fabs(mMovementDelta.y) > 0.0001f)
+	if (std::fabs(mWheelDelta) > MathUtility::ZeroEpsilon ||
+		std::fabs(mMovementDelta.x) > MathUtility::ZeroEpsilon ||
+		std::fabs(mMovementDelta.y) > MathUtility::ZeroEpsilon)
 	{
 		return true;
 	}

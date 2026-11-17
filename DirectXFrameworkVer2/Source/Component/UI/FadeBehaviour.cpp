@@ -18,7 +18,7 @@ namespace
  * @param owner 所有者
  * @param updateOrder 更新順
  */
-FadeBehaviour::FadeBehaviour(GameObject* owner, const int& updateOrder)
+FadeBehaviour::FadeBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterFloatProperty(
@@ -58,7 +58,7 @@ void FadeBehaviour::UpdateRuntime(float deltaTime)
 		return;
 	}
 
-	if (!isFading)
+	if (!mIsFading)
 	{
 		return;
 	}
@@ -78,7 +78,7 @@ void FadeBehaviour::UpdateRuntime(float deltaTime)
 	auto onCompleted = std::move(mOnFadeCompleted);
 	mOnFadeCompleted = {};
 	// 完了コールバックから次のフェードを要求できるよう、先に実行中状態を解除する。
-	isFading = false;
+	mIsFading = false;
 	if (onCompleted)
 	{
 		onCompleted();
@@ -100,7 +100,7 @@ bool FadeBehaviour::RequestFade(std::function<void()> onCompleted, FadeType fade
 		return false;
 	}
 
-	if (isFading)
+	if (mIsFading)
 	{
 		return false;
 	}
@@ -109,7 +109,7 @@ bool FadeBehaviour::RequestFade(std::function<void()> onCompleted, FadeType fade
 	mFadeTime = std::isfinite(fadeTime)
 		? (std::max)(fadeTime, MinimumFadeTimeSeconds)
 		: MinimumFadeTimeSeconds;
-	isFading = true;
+	mIsFading = true;
 	mProgressRate = 0.0f;
 	mOnFadeCompleted = std::move(onCompleted);
 

@@ -16,7 +16,7 @@ private:
 	const MeshBounds* GetMeshBoundsForFit() const;
 
 protected:
-	bool isDrawDebug = true;	//コライダー描画
+	bool mIsDrawDebug = true;	//コライダー描画
 	/**
 	 * @brief 形状Colliderが必要に応じてメッシュ境界を初期寸法へ反映する
 	 * @param bounds メッシュローカル空間の境界
@@ -25,7 +25,7 @@ protected:
 
 
 public:
-	Collider(GameObject* owner, const int& updateOrder);
+	Collider(GameObject* owner, int updateOrder);
 
 	enum class ColliderShape
 	{
@@ -37,10 +37,11 @@ public:
 	void StartRuntime()override;
 	void UpdateRuntime(float deltaTime)override;
 	void Draw(Renderer* renderer)override;
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Collider; }
 	virtual ColliderShape GetShape() const = 0;
 	virtual bool Raycast(const Physics::Ray& ray, float& outDistance) const = 0;	//各コライダーのレイとの判定
-	bool GetDrawCollider()const { return isDrawDebug; }
-	void SetDrawCollider(bool _isDrawDebug) { isDrawDebug = _isDrawDebug; }
+	bool IsDrawColliderEnabled()const { return mIsDrawDebug; }
+	void SetDrawColliderEnabled(bool isDrawDebug) { mIsDrawDebug = isDrawDebug; }
 
 	void DebugComponent()override;
 

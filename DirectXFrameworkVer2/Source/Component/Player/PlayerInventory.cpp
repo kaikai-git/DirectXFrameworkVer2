@@ -1,4 +1,5 @@
 ﻿#include "PlayerInventory.h"
+#include "Physics/MathUtility.h"
 
 #include "Component/Item/ItemComponent.h"
 #include "PlayerDetector.h"
@@ -17,7 +18,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-PlayerInventory::PlayerInventory(GameObject* owner, const int& updateOrder)
+PlayerInventory::PlayerInventory(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -45,24 +46,24 @@ void PlayerInventory::StartRuntime()
 
 void PlayerInventory::UpdateRuntime(float deltaTime)
 {
-	if (!isEnabled || mSlots.empty())
+	if (!mIsEnabled || mSlots.empty())
 	{
 		return;
 	}
 
 	//ホイールまたはゲームパッド左右入力で、所持しているスロットだけを順番に選ぶ
-	const float selectionInput = InputAction::GetAxis(SELECT_ITEM_SLOT);
-	if (std::fabs(selectionInput) > 0.0001f)
+	const int selectionDirection = ReadSlotSelectionDirection();
+	if (selectionDirection != 0)
 	{
 		const std::size_t previousSlot = mSelectedSlot;
-		SelectNextOccupiedSlot(selectionInput > 0.0f ? -1 : 1);
+		SelectNextOccupiedSlot(selectionDirection);
 		if (mSelectedSlot != previousSlot)
 		{
-			SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_CHANGE);
+			SoundManager::GetInstance().PlaySE(SELabel::ItemChange);
 		}
 	}
 
-	if (InputAction::Triggered(USE_ITEM))
+	if (InputAction::Triggered(Action::UseItem))
 	{
 		UseSelectedItem();
 	}
@@ -98,7 +99,7 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 	mSelectedSlot = static_cast<std::size_t>(freeSlot);
 
 	ApplySelection();
-	SoundManager::GetInstance().PlaySE(SE_LABEL::ITEM_PICK_UP);
+	SoundManager::GetInstance().PlaySE(SELabel::ItemPickUp);
 	std::cout << "Picked up: " << item->GetDisplayName() << std::endl;
 	return true;
 }
@@ -211,6 +212,32 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 
 	std::cerr << "PlayerInventory: CameraComponent was not found among Player children." << std::endl;
 	return nullptr;
+}
+
+/**
+ * @brief ホイールと十字キーの入力から、今フレームに選択スロットを動かす方向を求める
+ * @return 前のスロットへ動かすなら-1、次のスロットへ動かすなら1、入力が無ければ0
+ */
+int PlayerInventory::ReadSlotSelectionDirection() const
+{
+	// ホイールは回したフレームにだけ回転量が入るため、連続で回した分もそのまま切り替えに使える。
+	// ホイールを奥へ回すと正の値になり、前のスロットへ戻す操作として扱う。
+	const float wheelInput = InputAction::GetAxis(Action::SelectItemSlot);
+	if (std::fabs(wheelInput) > MathUtility::ZeroEpsilon)
+	{
+		return wheelInput > 0.0f ? -1 : 1;
+	}
+
+	// 十字キーは押し続けても1回だけ切り替わるよう、押した瞬間だけを入力として扱う。
+	if (InputAction::Triggered(Action::SelectPreviousItemSlot))
+	{
+		return -1;
+	}
+	if (InputAction::Triggered(Action::SelectNextItemSlot))
+	{
+		return 1;
+	}
+	return 0;
 }
 
 ItemComponent* PlayerInventory::GetItemAt(std::size_t slotIndex) const

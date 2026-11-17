@@ -13,19 +13,20 @@
 #include "CursorLock.h"
 #include "WindowManager.h"
 #include <chrono>
-Game::Game(std::vector<WindowManager*> _windowManagers)
+Game::Game(std::vector<WindowManager*> windowManagers)
 {
-    AssetRegistry::GetInstance().Initialize("assets");
-    SoundDataBase::GetInstance().Initialize();
-    SceneManager::GetInstance().SetWindowManager(_windowManagers);
+    AssetRegistry::GetInstance().Init("assets");
+    SoundDataBase::GetInstance().Init();
+    SceneManager::GetInstance().SetWindowManager(windowManagers);
 
-    SceneManager::GetInstance().RequestChangeScene(ALPHA);  //タイトル画面からゲームを開始できるようにする
+    //Releaseは起動直後からPlayなのでロード画面を表示し、Editで始まるDebugは同期で読み込む
+    SceneManager::GetInstance().RequestChangeSceneWithLoading(SceneName::Alpha);  //タイトル画面からゲームを開始できるようにする
     SceneManager::GetInstance().ApplyPendingChanges();  //最初のみ即時反映
 
 	DebugInput::Create();
-    inputSystem.Init();
+    mInputSystem.Init();
 
-    windowManagers = _windowManagers;
+    mWindowManagers = windowManagers;
 }
 
 /** @brief 入力先を振り分け、Edit・Play・Pauseに対応する更新だけを実行する */
@@ -37,36 +38,36 @@ void Game::Update()
 
     if (focusedWindow)
     {
-        activeInputWindow = focusedWindow;
+        mActiveInputWindow = focusedWindow;
     }
 
-    if (!activeInputWindow && !windowManagers.empty())
+    if (!mActiveInputWindow && !mWindowManagers.empty())
     {
-        activeInputWindow = windowManagers.front();
+        mActiveInputWindow = mWindowManagers.front();
     }
 
-    if (activeInputWindow)
+    if (mActiveInputWindow)
     {
-        activeWindowType = activeInputWindow->GetWindowType();
+        mActiveWindowType = mActiveInputWindow->GetWindowType();
     }
 
-    const bool isGameWindowActive = activeWindowType == WindowType::Game;
-    const bool isSceneWindowActive = activeWindowType == WindowType::Scene;
+    const bool isGameWindowActive = mActiveWindowType == WindowType::Game;
+    const bool isSceneWindowActive = mActiveWindowType == WindowType::Scene;
 
     InputAction::SetEnabled(isGameWindowActive && SceneManager::GetInstance().IsSimulationRunning());
     DebugInput::SetEnabled(isSceneWindowActive);
 
     GameObject* activeSceneCameraObject = nullptr;
     if (isSceneWindowActive &&
-        activeInputWindow &&
-        activeInputWindow->GetTargetCamera())
+        mActiveInputWindow &&
+        mActiveInputWindow->GetTargetCamera())
     {
-        activeSceneCameraObject = activeInputWindow->GetTargetCamera()->GetOwner();
+        activeSceneCameraObject = mActiveInputWindow->GetTargetCamera()->GetOwner();
     }
 
     // SceneCameraControllerは、アクティブなSceneウィンドウに
     // 割り当てられたカメラだけ入力を受け取る
-    for (WindowManager* window : windowManagers)
+    for (WindowManager* window : mWindowManagers)
     {
         if (!window || !window->GetTargetCamera())
         {
@@ -90,14 +91,14 @@ void Game::Update()
 
     //入力更新
     DebugInput::Update();       //デバッグ用簡易入力
-    inputSystem.Update();
+    mInputSystem.Update();
 
     const auto frameStart = std::chrono::steady_clock::now();
 
     //前回のUpdate開始から今回のUpdate開始までの経過時間
-    float deltaTime =std::chrono::duration<float>(frameStart - previousFrameTime).count();
+    float deltaTime =std::chrono::duration<float>(frameStart - mPreviousFrameTime).count();
 
-    previousFrameTime = frameStart;
+    mPreviousFrameTime = frameStart;
 
     //ブレークポイントやウィンドウ移動などで、
     // 極端に大きい値になるのを防ぐ
@@ -143,7 +144,7 @@ void Game::Update()
 void Game::Draw()
 {
     Scene* scene = SceneManager::GetInstance().GetCurrentScene();
-    mRenderPipeline.Render(scene, windowManagers);
+    mRenderPipeline.Render(scene, mWindowManagers);
 }
 
 void Game::EndFrame()
@@ -155,6 +156,6 @@ Game::~Game()
 {
 	CursorLock::Release();
 	DebugInput::Release();
-    inputSystem.Uninit();
+    mInputSystem.Uninit();
 
 }

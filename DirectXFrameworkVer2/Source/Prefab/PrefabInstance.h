@@ -23,7 +23,7 @@ public:
 	 * @param owner 所有するGameObject
 	 * @param updateOrder 更新順序
 	 */
-	PrefabInstance(GameObject* owner, const int& updateOrder = 100);
+	PrefabInstance(GameObject* owner, int updateOrder = 100);
 
 	const std::string& GetPrefabName() const { return mPrefabName; }
 	const std::unordered_map<std::string, std::string>& GetObjectMap() const { return mObjectMap; }

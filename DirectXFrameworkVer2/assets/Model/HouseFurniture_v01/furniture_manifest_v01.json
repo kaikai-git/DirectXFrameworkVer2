@@ -1,0 +1,54 @@
+{
+  "version": "v01",
+  "stage_scale_baked": 2.9806246757507324,
+  "stats": {
+    "GEO_BloodyFridge_001": {
+      "vertices": 216,
+      "triangles": 396,
+      "dimensions": [
+        2.5037,
+        2.3517,
+        5.6334
+      ]
+    },
+    "GEO_DirtyBed_001": {
+      "vertices": 288,
+      "triangles": 510,
+      "dimensions": [
+        4.7094,
+        6.3189,
+        3.0402
+      ]
+    },
+    "COL_BloodyFridge_001": {
+      "vertices": 8,
+      "triangles": 12,
+      "dimensions": [
+        2.5633,
+        2.2653,
+        5.8122
+      ]
+    },
+    "COL_DirtyBed_001": {
+      "vertices": 8,
+      "triangles": 12,
+      "dimensions": [
+        4.6498,
+        6.2593,
+        2.5633
+      ]
+    }
+  },
+  "assets": {
+    "refrigerator": {
+      "render": "GEO_BloodyFridge_001.fbx",
+      "collision": "COL_BloodyFridge_001.fbx",
+      "texture": "textures/T_BloodyFridge_v01.png"
+    },
+    "bed": {
+      "render": "GEO_DirtyBed_001.fbx",
+      "collision": "COL_DirtyBed_001.fbx",
+      "texture": "textures/T_DirtyBed_v01.png"
+    }
+  }
+}

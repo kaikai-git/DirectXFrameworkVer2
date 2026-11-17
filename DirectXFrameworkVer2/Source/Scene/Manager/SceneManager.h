@@ -8,16 +8,20 @@ enum class EditorState
 	Play,
 	Pause
 };
-enum SCENE_NAME
+enum class SceneName
 {
-	TITLE,
-	TEST,
-	TEST2,
-	ALPHA,
+	Title,
+	DebugScene,
+	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
+	Alpha = 3,
+	Loading = 4,
+	Particle = 5,	// パーティクルの見た目を調整するためのシーン
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する
-const char* SceneNameToString(SCENE_NAME sceneName);
+const char* SceneNameToString(SceneName sceneName);
+
+class SceneBuilder;
 
 class SceneManager
 {
@@ -25,9 +29,9 @@ private:
 	SceneManager();
 	~SceneManager();
 
-	std::unique_ptr<Scene> currentSceneObj;   // 通常シーン
-	std::vector<WindowManager*> windowManagers;
-	std::unique_ptr<Scene> CreateScene(SCENE_NAME sceneName);
+	std::unique_ptr<Scene> mCurrentSceneObj;   // 通常シーン
+	std::vector<WindowManager*> mWindowManagers;
+	std::unique_ptr<Scene> CreateScene(SceneName sceneName);
 	/** @brief Playへ切り替える前に現在のシーン状態を記録して起動する */
 	void EnterPlayMode();
 	/** @brief Play開始前の状態へシーンを復元してEditへ戻す */
@@ -36,18 +40,43 @@ private:
 	bool ApplySceneChange();
 	/** @brief 現在のシーンをStop時の復元用に記録する */
 	void SavePlaySnapshot();
+	/**
+	 * @brief 現在のシーンをロード画面へ切り替え、予約されたシーンのGameObjectをワーカーで生成し始める
+	 * @return ロード画面と遷移先のシーンを作れた場合はtrue
+	 */
+	bool BeginSceneLoad();
+	/**
+	 * @brief ワーカーで生成したシーンへ、今のフレームで切り替えてよいかを返す
+	 * @return 生成とロード画面の表示が終わり、ほかの遷移要求も無い場合はtrue
+	 */
+	bool CanActivateBuiltScene() const;
+	/**
+	 * @brief ワーカーで生成したシーンを受け取ってロード画面と入れ替え、シーンへ配置する
+	 *
+	 * 生成中に例外が起きていた場合は、読み込みを終えた状態にしてから投げ直す。
+	 * @return 切り替えた場合はtrue
+	 */
+	bool ActivateBuiltScene();
+	/** @brief シーンの生成を中断し、作りかけのシーンを破棄する。読み込み中でなければ何もしない */
+	void CancelSceneLoad();
 
-	SCENE_NAME currentScene = ALPHA;		// 現在のシーン
-	SCENE_NAME pendingScene = ALPHA;		// 次に変更するシーン
-	bool hasPendingSceneChange = false;	// シーン変更が予約されているか
+	SceneName mCurrentScene = SceneName::Alpha;		// 現在のシーン
+	SceneName mPendingScene = SceneName::Alpha;		// 次に変更するシーン
+	bool mHasPendingSceneChange = false;	// シーン変更が予約されているか
+	bool mPendingUsesLoadingScreen = false;	// 予約されたシーン変更でロード画面を表示するか
+
+	std::unique_ptr<SceneBuilder> mSceneBuilder;	// ロード画面の裏で次のシーンのGameObjectを生成する
+	bool mIsSceneLoading = false;			// ロード画面を表示して次のシーンを生成している最中か
+	SceneName mSceneLoadTarget = SceneName::Alpha;	// ロード画面の後に切り替えるシーン
+	bool mIsSceneLoadCompletionHeld = false;	// ロード画面が切替を待たせているか
 #ifdef _DEBUG
-	EditorState editorState = EditorState::Edit;
+	EditorState mEditorState = EditorState::Edit;
 #else
-	EditorState editorState = EditorState::Play;
+	EditorState mEditorState = EditorState::Play;
 #endif
-	std::optional<EditorState> pendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
-	std::optional<nlohmann::json> playSceneSnapshot;//Play開始前のシーンの保存状態
-	SCENE_NAME playStartScene = ALPHA;				//Play開始したシーンの種類
+	std::optional<EditorState> mPendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
+	std::optional<nlohmann::json> mPlaySceneSnapshot;//Play開始前のシーンの保存状態
+	SceneName mPlayStartScene = SceneName::Alpha;				//Play開始したシーンの種類
 
 public:
 	SceneManager(const SceneManager&) = delete;
@@ -59,10 +88,31 @@ public:
 		return instance;
 	}
 
-	void RequestChangeScene(const SCENE_NAME& newScene);	//シーン遷移を予約する
+	void RequestChangeScene(const SceneName& newScene);	//シーン遷移を予約する
+	/**
+	 * @brief ロード画面を挟むシーン遷移を予約する
+	 *
+	 * Editでは更新が止まってロード画面を動かせないため、RequestChangeSceneと同じく即座に切り替える。
+	 * @param newScene 遷移先のシーン
+	 */
+	void RequestChangeSceneWithLoading(const SceneName& newScene);
+	/** @brief ロード画面を表示して次のシーンを読み込んでいる最中か @return 読み込み中ならtrue */
+	bool IsSceneLoading() const;
+	/** @brief シーンの生成が終わり、切替を待つだけの状態か @return 切替可能ならtrue */
+	bool IsSceneLoadReady() const;
+	/** @brief シーンの生成の進み具合を返す @return 0～1の割合。読み込み中でなければ0 */
+	float GetSceneLoadProgress() const;
+	/**
+	 * @brief 読み込みが終わってもロード画面の表示を続けるかを設定する
+	 *
+	 * ロード画面のComponentが最低表示時間とフェードを終えるまで切替を待たせるために使う。
+	 * 待たせるComponentが無いシーンでは、読み込みが終わり次第切り替わる。
+	 * @param isHeld 切替を待たせる場合true
+	 */
+	void SetSceneLoadCompletionHeld(bool isHeld) { mIsSceneLoadCompletionHeld = isHeld; }
 	/** @brief フレーム終了時にStopを優先し、シーン変更と開始・一時停止・再開を適用する */
 	void ApplyPendingChanges();
-	void Shutdown();										//終了前に現在のシーンを明示的に破棄する
+	void Uninit();										//終了前に現在のシーンを明示的に破棄する
 
 
 	/** @brief フレーム終了時のPlay開始を予約する */
@@ -73,14 +123,21 @@ public:
 	void RequestResumePlayMode();
 	/** @brief フレーム終了時のEdit復帰を予約する */
 	void RequestStopPlayMode();
-	EditorState GetEditorState() const { return editorState; }
-	bool IsEditMode() const { return editorState == EditorState::Edit; }
-	bool IsRuntimeSession() const { return editorState == EditorState::Play || editorState == EditorState::Pause; }
-	bool IsSimulationRunning() const { return editorState == EditorState::Play; }
-	bool IsPaused() const { return editorState == EditorState::Pause; }
+	EditorState GetEditorState() const { return mEditorState; }
+	bool IsEditMode() const { return mEditorState == EditorState::Edit; }
+	bool IsRuntimeSession() const { return mEditorState == EditorState::Play || mEditorState == EditorState::Pause; }
+	bool IsSimulationRunning() const { return mEditorState == EditorState::Play; }
+	bool IsPaused() const { return mEditorState == EditorState::Pause; }
 
-	Scene* GetCurrentScene();	//現在のシーンを取得
-	SCENE_NAME GetCurrentSceneName() const { return currentScene; }	//現在のシーン識別子を取得
-	void SetWindowManager(std::vector<WindowManager*> _windowManagers) { windowManagers = _windowManagers; }
+	/**
+	 * @brief 現在のシーンを取得する
+	 *
+	 * ロード中の現在のシーンはロード画面なので、ワーカーが生成中のGameObjectからは呼んではならない。
+	 * Debugビルドでは、生成中のワーカーから呼ばれるとassertで止まる。
+	 * @return 現在のシーン
+	 */
+	Scene* GetCurrentScene();
+	SceneName GetCurrentSceneName() const { return mCurrentScene; }	//現在のシーン識別子を取得
+	void SetWindowManager(std::vector<WindowManager*> windowManagers) { mWindowManagers = windowManagers; }
 };
 

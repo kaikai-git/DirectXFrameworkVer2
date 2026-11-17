@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "../Render/VertexTypes.h"
+#include "Physics/MathUtility.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -28,13 +29,13 @@ namespace OutlineGeometry
         {
             auto& group = groups[positionKey(vertex.position)];
             const float lengthSquared = vertex.normal.LengthSquared();
-            if (!std::isfinite(lengthSquared) || lengthSquared <= 1.0e-12f) continue;
+            if (!std::isfinite(lengthSquared) || lengthSquared <= MathUtility::ZeroEpsilon) continue;
             const Vector3 normal = vertex.normal / std::sqrt(lengthSquared);
 
             // Assimp は三角形分割や UV 境界で法線を複製する場合があるため、
             // 同じ方向の法線は一度だけ数え、押し出し方向が偏らないようにする。
             const bool duplicate = std::any_of(group.directions.begin(), group.directions.end(),
-                [&normal](const Vector3& n) { return (n - normal).LengthSquared() < 1.0e-8f; });
+                [&normal](const Vector3& n) { return (n - normal).LengthSquared() < MathUtility::ZeroEpsilon; });
             if (!duplicate)
             {
                 group.directions.push_back(normal);
@@ -46,7 +47,7 @@ namespace OutlineGeometry
             auto& normal = entry.second.smooth;
             // 正反対の法線や法線がない頂点は外向き方向を決められないため、
             // グループ全体を押し出さない。ゼロベクトルも正規化しない。
-            if (normal.LengthSquared() > 1.0e-12f) normal.Normalize();
+            if (normal.LengthSquared() > MathUtility::ZeroEpsilon) normal.Normalize();
             else normal = Vector3::Zero;
         }
 

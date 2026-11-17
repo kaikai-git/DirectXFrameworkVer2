@@ -17,17 +17,17 @@ public:
      * @param owner 所有するGameObject
      * @param updateOrder 更新順
      */
-    CapsuleCollider(GameObject* owner, const int& updateOrder = 1);
+    CapsuleCollider(GameObject* owner, int updateOrder = 1);
     void StartRuntime()override;
 
     /** @brief カプセルの半径を取得する */
-    float GetRadius() const { return radius; }
+    float GetRadius() const { return mRadius; }
 
     /** @brief 保存されている基準高さを取得する */
-    float GetHeight() const { return height; }
+    float GetHeight() const { return mHeight; }
 
     /** @brief ローカル座標上の形状中心を取得する */
-    DirectX::SimpleMath::Vector3 GetCenter() const { return center; }
+    DirectX::SimpleMath::Vector3 GetCenter() const { return mCenter; }
 
     /**
      * @brief カプセルの半径を設定する
@@ -53,9 +53,9 @@ public:
     /**
      * @brief ローカル座標上の形状中心を設定する
      *
-     * @param _center
+     * @param center
      */
-    void SetCenter(DirectX::SimpleMath::Vector3 _center);
+    void SetCenter(DirectX::SimpleMath::Vector3 center);
 
     /**
      * @brief 保存値を変更せず、実行中だけカプセルの高さを変更する
@@ -64,7 +64,7 @@ public:
      * しゃがみのような状態遷移では一時的な形状変更が必要になるため、
      * シーンへ保存するheightとは分けて管理する。
      */
-    void SetRuntimeHeight(float value) { runtimeHeight = value; }
+    void SetRuntimeHeight(float value) { mRuntimeHeight = value; }
 
 
     /**
@@ -104,8 +104,8 @@ public:
 
 private:
     void FitToMeshBounds(const MeshBounds& bounds) override;
-    float radius = 0.75f;                                  // カプセルの半径
-    float height = 3.5f;                                   // 保存する基準高さ
-    DirectX::SimpleMath::Vector3 center = DirectX::SimpleMath::Vector3::Zero; // ローカル座標上の形状中心
-    float runtimeHeight = -1.0f;                           // 0以上の場合だけ一時的な高さとして使用する
+    float mRadius = 0.75f;                                  // カプセルの半径
+    float mHeight = 3.5f;                                   // 保存する基準高さ
+    DirectX::SimpleMath::Vector3 mCenter = DirectX::SimpleMath::Vector3::Zero; // ローカル座標上の形状中心
+    float mRuntimeHeight = -1.0f;                           // 0以上の場合だけ一時的な高さとして使用する
 };

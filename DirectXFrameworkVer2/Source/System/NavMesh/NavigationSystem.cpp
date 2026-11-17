@@ -8,29 +8,23 @@
 #include "DetourNavMesh.h"
 #include "DetourNavMeshBuilder.h"
 #include "DetourNavMeshQuery.h"
+#include <array>
 #include <filesystem>
 #include <fstream>
-#include <random>
+#include <memory>
+#include "Physics/RandomUtility.h"
 
 namespace
 {
-	// Detourのランダム地点検索へ渡す0以上1未満の乱数を生成する
-	float RandomFloat()
-	{
-		static thread_local std::mt19937 generator(std::random_device{}());
-		static thread_local std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
-		return distribution(generator); //おおむね0.0～1.0へ変換
-	}
-
     //Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
        
-    constexpr int NAVMESH_FILE_MAGIC = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
-    constexpr int NAVMESH_FILE_VERSION = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
+    constexpr int NavMeshFileMagic = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
+    constexpr int NavMeshFileVersion = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
 
     //NavMeshファイルの先頭に保存する情報
     struct NavMeshFileHeader
     {
-        int magic;                  //NAVMESH_FILE_MAGICを保存
+        int magic;                  //NavMeshFileMagicを保存
         int version;                //ファイル形式のバージョンを保存
         int tileCount;              //使用中のタイル数
         dtNavMeshParams params;     //DetourのNavMesh全体に関する初期化パラメータ
@@ -42,8 +36,46 @@ namespace
         dtTileRef tileRef;          //Detourがタイルを識別するための参照値
         int dataSize;               //タイルのバイナリデータが何バイトか
     };
+
+    /**
+     * @brief Recast・Detourのオブジェクトを対応する解放関数で解放する
+     *
+     * NavMesh生成は途中で失敗する箇所が多く、その都度解放すると漏れやすいため、スコープの終了時に任せる。
+     */
+    template <auto FreeFunction>
+    struct NavObjectDeleter
+    {
+        template <typename ObjectType>
+        void operator()(ObjectType* object) const
+        {
+            FreeFunction(object);
+        }
+    };
+
+    template <typename ObjectType, auto FreeFunction>
+    using NavObjectPtr = std::unique_ptr<ObjectType, NavObjectDeleter<FreeFunction>>;
+
+    /**
+     * @brief Vector3をDetourのfloat[3]座標形式へ変換する
+     * @param position 変換する座標
+     * @return x, y, zの順に並んだ配列
+     */
+    std::array<float, 3> ToDetourPosition(const DirectX::SimpleMath::Vector3& position)
+    {
+        return { position.x, position.y, position.z };
+    }
 }
 
+
+dtQueryFilter NavigationSystem::CreateWalkableFilter()
+{
+    dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
+
+    filter.setIncludeFlags(NavFlagWalk);  //NavFlagWalkフラグを持つポリゴンだけ含める
+    filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
+
+    return filter;
+}
 
 NavigationSystem::~NavigationSystem()
 {
@@ -115,7 +147,7 @@ bool NavigationSystem::CollectGeometry(
 
         // 各サブセットのローカルインデックスを、
         // StaticMesh全体の頂点を参照するグローバルインデックスへ変換する。
-        // サブセットごとにvertexBaseが異なるため、SUBSET単位で処理する。
+        // サブセットごとにvertexBaseが異なるため、Subset単位で処理する。
         // 例：
         // 床のローカルインデックス   : 0, 1, 2
         // 階段のローカルインデックス : 0, 1, 2
@@ -124,7 +156,7 @@ bool NavigationSystem::CollectGeometry(
         // 床   : 0,   1,   2
         // 階段 : 100, 101, 102
         // にする
-        for (const SUBSET& subset : subsets)
+        for (const Subset& subset : subsets)
         {
             //subsetが使うインデックス範囲の終端を計算  subset.indexBase = 6 subset.indexNum = 3ならindeEnd = 9
             const size_t indexEnd = static_cast<size_t>(subset.indexBase) + subset.indexNum;
@@ -210,8 +242,8 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     rcContext context{};    //Recastのログや処理時間計測に使う
 
-    rcHeightfield* heightfield =   //最初に三角形をボクセル化したデータ
-        rcAllocHeightfield();
+    NavObjectPtr<rcHeightfield, rcFreeHeightField> heightfield(   //最初に三角形をボクセル化したデータ
+        rcAllocHeightfield());
 
     if (!heightfield)
     {
@@ -237,7 +269,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
             << "Failed to create heightfield."
             << std::endl;
 
-        rcFreeHeightField(heightfield); //確保していたHeightfieldのメモリを解放
         return false;
     }
 
@@ -291,7 +322,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
             << "Failed to rasterize triangles."
             << std::endl;
 
-        rcFreeHeightField(heightfield);
         return false;
     }
 
@@ -310,11 +340,10 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     //Compact Heightfieldを確保
     //CompactHeightField　Recastでナビメッシュを生成する途中に使われる、キャラクターが通れる空間だけを効率よくまとめたデータ
     //HeightFieldとの違い：rcRasterizeTrianglesによって作られるrcHeightfieldは、三角形モデルをボクセル化し、各マスに「物体が存在する高さ」を記録している
-    rcCompactHeightfield* compactHeightfield = rcAllocCompactHeightfield();
+    NavObjectPtr<rcCompactHeightfield, rcFreeCompactHeightfield> compactHeightfield(rcAllocCompactHeightfield());
 
     if (!compactHeightfield)
     {
-        rcFreeHeightField(heightfield);
         return false;
     }
 
@@ -326,14 +355,10 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         *heightfield,
         *compactHeightfield))
     {
-        rcFreeCompactHeightfield(compactHeightfield);
-
-        rcFreeHeightField(heightfield);
         return false;
     }
     //Compact Heightfieldを生成後は元のHeightField削除
-    rcFreeHeightField(heightfield);
-    heightfield = nullptr;
+    heightfield.reset();
 
     //壁からエージェント半径分離す
     if (!rcErodeWalkableArea
@@ -343,7 +368,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         *compactHeightfield
     ))
     {
-        rcFreeCompactHeightfield(compactHeightfield);
         return false;
     }
 
@@ -358,8 +382,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     if (!rcBuildDistanceField(&context, *compactHeightfield))
     {
         std::cerr << "Failed to build distance field" << std::endl;
-
-        rcFreeCompactHeightfield(compactHeightfield);
 
         return false;
     }
@@ -378,20 +400,16 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     {
         std::cerr << "Failed to build regions." << std::endl;
 
-        rcFreeCompactHeightfield(compactHeightfield);
-
         return false;
     }
     std::cout << "Region build succeeded." << std::endl;
 
     //ContourSetを確保する
     //ContourSetとは、Recastでナビメッシュを生成する途中に使われる、歩行可能な各Regionの外周を、頂点と線で表したデータの集合
-    rcContourSet* contourSet = rcAllocContourSet();
+    NavObjectPtr<rcContourSet, rcFreeContourSet> contourSet(rcAllocContourSet());
     if (!contourSet)
     {
         std::cerr << "Failed to allocate contour set" << std::endl;
-
-        rcFreeCompactHeightfield(compactHeightfield);
 
         return false;
     }
@@ -408,10 +426,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
             << "Failed to build contours."
             << std::endl;
 
-        rcFreeContourSet(contourSet);
-        rcFreeCompactHeightfield(
-            compactHeightfield);
-
         return false;
     }
     //生成したら輪郭数を表示する
@@ -427,14 +441,11 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     //rcPolyMeshを確保する
     //rcPolyMesh：rcContourSetの輪郭線をポリゴンに変換したデータ
-    rcPolyMesh* polyMesh = rcAllocPolyMesh();
+    NavObjectPtr<rcPolyMesh, rcFreePolyMesh> polyMesh(rcAllocPolyMesh());
 
     if (!polyMesh)
     {
         std::cerr << "Failed to allocate poly mesh." << std::endl;
-
-        rcFreeContourSet(contourSet);
-        rcFreeCompactHeightfield(compactHeightfield);
 
         return false;
     }
@@ -448,10 +459,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     {
         std::cerr << "Failed to build poly mesh." << std::endl;
 
-        rcFreePolyMesh(polyMesh);
-        rcFreeContourSet(contourSet);
-        rcFreeCompactHeightfield(compactHeightfield);
-
         return false;
     }
 
@@ -463,18 +470,14 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     std::cout << "Poly mesh polygons: " << polyMesh->npolys << std::endl;    //npolysが最終的なNavMeshポリゴン数
 
     // PolyMesh生成後はContourSetを使用しないため解放する
-    rcFreeContourSet(contourSet);
-    contourSet = nullptr;
+    contourSet.reset();
 
     //rcPolyMeshDetailを確保する
-    rcPolyMeshDetail* detailMesh = rcAllocPolyMeshDetail();
+    NavObjectPtr<rcPolyMeshDetail, rcFreePolyMeshDetail> detailMesh(rcAllocPolyMeshDetail());
 
     if (!detailMesh)
     {
         std::cerr << "Failed to allocate detail mesh" << std::endl;
-
-        rcFreePolyMesh(polyMesh);
-        rcFreeCompactHeightfield(compactHeightfield);
 
         return false;
     }
@@ -491,10 +494,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     ))
     {
         std::cerr << "Failed to build detail mesh" << std::endl;
-
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
-        rcFreeCompactHeightfield(compactHeightfield);
 
         return false;
     }
@@ -526,8 +525,8 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         //現在のポリゴンがRecastによって歩行可能と判定されたポリゴンかを確認している
         if (polyMesh->areas[i] == RC_WALKABLE_AREA)
         {
-            polyMesh->areas[i] = NAV_AREA_GROUND;
-            polyMesh->flags[i] = NAV_FLAG_WALK;
+            polyMesh->areas[i] = NavAreaGround;
+            polyMesh->flags[i] = NavFlagWalk;
         }
     }
 
@@ -579,25 +578,17 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     {
         std::cerr << "Failed to create Detour navmesh data" << std::endl;
 
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
-
         return false;
     }
 
     //dtNavMeshを生成する
     //dtNavMesh:Detourがゲーム実行中に使用する、完成したナビめしゅを保持・管理するクラス
     //Detourバイナリを管理し、利用できる状態にするクラス
-    dtNavMesh* newNavMesh = dtAllocNavMesh();
+    NavObjectPtr<dtNavMesh, dtFreeNavMesh> newNavMesh(dtAllocNavMesh());
 
     if (!newNavMesh)
     {
         dtFree(navData);
-
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
 
         return false;
     }
@@ -607,59 +598,37 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     if (dtStatusFailed(status))
     {
+        // init失敗時はnewNavMeshへ所有権が移っていないため、ここで解放する
         dtFree(navData);
-        dtFreeNavMesh(newNavMesh);
-
-        //Recast側の中間データを解放
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
 
         return false;
     }
 
     //Queryを作成
-    dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
+    NavObjectPtr<dtNavMeshQuery, dtFreeNavMeshQuery> newNavMeshQuery(dtAllocNavMeshQuery());
 
     if (!newNavMeshQuery)
     {
         std::cerr  << "Failed to allocate Detour navmesh query." << std::endl;
-
-        //init成功後なのでnavdataもnewNavMeshが所有している
-        dtFreeNavMesh(newNavMesh);
-
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
 
         return false;
     }
 
     //Queryを初期化する
 
-    const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh, MAX_QUERY_NODES);
+    const dtStatus queryStatus = newNavMeshQuery->init(newNavMesh.get(), MaxQueryNodes);
 
     if (dtStatusFailed(queryStatus))
     {
         std::cerr << "Failed to initialize Detour navmesh query" << std::endl;
-
-        dtFreeNavMeshQuery(newNavMeshQuery);
-        dtFreeNavMesh(newNavMesh);
-
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreePolyMeshDetail(detailMesh);
-        rcFreePolyMesh(polyMesh);
 
         return false;
     }
 
     //両方成功してからメンバーへ移す
       Clear();
-    mNavMesh = newNavMesh;
-    mNavMeshQuery = newNavMeshQuery;
-
-    newNavMesh = nullptr;
-    newNavMeshQuery = nullptr;
+    mNavMesh = newNavMesh.release();
+    mNavMeshQuery = newNavMeshQuery.release();
 
     std::cout
         << "Detour navmesh query initialization succeeded."
@@ -673,13 +642,6 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     std::cout << "Detour navmesh build succeeded."<< std::endl;
 
     std::cout << "Detour navmesh data size: "  << navDataSize  << " bytes" << std::endl;
-
-    //Recastの中間データ削除
-    rcFreeCompactHeightfield(compactHeightfield);
-    rcFreePolyMeshDetail(detailMesh);
-    rcFreePolyMesh(polyMesh);
-
-
 
     return true;
 
@@ -886,14 +848,33 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
 }
 
 /**
- * @brief 指定した座標に最も近いナビメッシュ上の地点と、その地点が属するポリゴンを探す
- *
+ * @brief 指定座標を中心に、検索範囲内で最も近い通行可能なNavMesh地点とポリゴンを探す
  * @param position 検索の基準となるワールド座標
- * @param outNearestPosition 見つかったナビメッシュ上の最寄り座標を返す
- * @param outPolyRef 見つかったポリゴンの参照IDを返す
- * @return 
+ * @param outNearestPosition 見つかったNavMesh上の最寄り座標
+ * @param outPolyRef 見つかったポリゴンの参照ID
+ * @return 地点を取得できた場合true
  */
-bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& outNearestPosition, dtPolyRef& outPolyRef) const
+bool NavigationSystem::FindNearestPoint(
+    const DirectX::SimpleMath::Vector3& position,
+    DirectX::SimpleMath::Vector3& outNearestPosition,
+    dtPolyRef& outPolyRef) const
+{
+    return FindNearestPointInBounds(position, outNearestPosition, outPolyRef, mSearchExtents);
+}
+
+/**
+ * @brief 指定した検索範囲内で最寄りの通行可能なNavMesh地点を探す
+ * @param position 検索の基準となるワールド座標
+ * @param outNearestPosition 見つかったNavMesh上の最寄り座標
+ * @param outPolyRef 見つかったポリゴンの参照ID
+ * @param searchBounds X・Y・Z各方向の検索範囲
+ * @return 地点を取得できた場合true
+ */
+bool NavigationSystem::FindNearestPointInBounds(
+    const DirectX::SimpleMath::Vector3& position,
+    DirectX::SimpleMath::Vector3& outNearestPosition,
+    dtPolyRef& outPolyRef,
+    const DirectX::SimpleMath::Vector3& searchBounds) const
 {
     outNearestPosition =  DirectX::SimpleMath::Vector3::Zero;
 
@@ -905,34 +886,21 @@ bool NavigationSystem::FindNearestPoint(const DirectX::SimpleMath::Vector3& posi
     }
 
     // 検索対象に含めるポリゴンを設定する
-    dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
+    const dtQueryFilter filter = CreateWalkableFilter();
 
-    filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグを持つポリゴンだけ含める
-    filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
+    // 入力位置の周囲だけを検索し、別フロアや遠方のポリゴンへ誤って吸着するのを防ぐ。
+    const std::array<float, 3> searchBoundsArray = ToDetourPosition(searchBounds);
 
-    // 入力位置を中心に、左右・上下・前後をどこまで探すか キャラクターが地面から少し浮いていたりしてもナビメッシュを見つけやすくする
-    const float searchExtents[3] =
-    {
-        4.0f, // X方向
-        8.0f, // Y方向
-        4.0f  // Z方向
-    };
-
-    //Vector3を3要素のfloat配列のDetour形式へ変換する 
-    const float inputPosition[3] =
-    {
-        position.x,
-        position.y,
-        position.z
-    };
+    //Vector3を3要素のfloat配列のDetour形式へ変換する
+    const std::array<float, 3> inputPosition = ToDetourPosition(position);
 
     float nearestPosition[3]{}; //最寄り座標を受け取る配列を用意
 
     //最寄りポリゴンを検索する
     const dtStatus status = mNavMeshQuery->findNearestPoly
     (
-            inputPosition,
-            searchExtents,
+            inputPosition.data(),
+            searchBoundsArray.data(),
             &filter,
             &outPolyRef,
             nearestPosition
@@ -982,17 +950,10 @@ bool NavigationSystem::FindRandomPointAround(
 		return false;
 	}
 
-	dtQueryFilter filter;
-	filter.setIncludeFlags(NAV_FLAG_WALK);  //WALKフラグあり → 検索対象
-	filter.setExcludeFlags(0);              //除外フラグ     → なし
+	const dtQueryFilter filter = CreateWalkableFilter();
 
     //Detour用のfloat[3]座標形式へ変換する
-	const float center[3] =
-	{
-		nearestCenter.x,
-		nearestCenter.y,
-		nearestCenter.z
-	};
+	const std::array<float, 3> center = ToDetourPosition(nearestCenter);
 
     //検索結果を受け取る変数
 	dtPolyRef randomPolyRef = 0;    //見つかった地点が所属するNavMeshポリゴンのID格納
@@ -1001,10 +962,11 @@ bool NavigationSystem::FindRandomPointAround(
     //findRandomPointAroundCircle:単純な円内の座標ではなく、開始ポリゴンから到達可能なNavMesh領域をたどって地点を選ぶ
 	const dtStatus status = mNavMeshQuery->findRandomPointAroundCircle(
 		startPolyRef,
-		center,
+		center.data(),
 		radius,
 		&filter,
-		RandomFloat,
+		// Detourは地点の選択に0以上1未満の乱数を返す関数を要求するため、共有の乱数をそのまま渡す。
+		RandomUtility::Float01,
 		&randomPolyRef,
 		randomPosition);
 
@@ -1023,15 +985,15 @@ bool NavigationSystem::FindRandomPointAround(
 
 /**
  * @brief 開始ポリゴンから目的ポリゴンまでのポリゴン経路を取得
- *
- * @param startPosition  元の開始座標
- * @param endPosition   元の目的座標
- * @param outPolygonPath    通過するNavMeshポリゴンIDの配列
- * @param outNearestStart   NavMesh上へ補正した開始座標
- * @param outNearestEnd     NavMesh上へ補正した目的座標
- * @return 
+ * @param startPosition 元の開始座標
+ * @param endPosition 元の目的座標
+ * @param outPolygonPath 通過するNavMeshポリゴンIDの配列
+ * @param outNearestStart NavMesh上へ補正した開始座標
+ * @param outNearestEnd NavMesh上へ補正した目的座標
+ * @param policy 目的地へそのまま到達できない場合の扱い
+ * @return 経路の両端となるポリゴンを取得できた場合true
  */
-bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd) const
+bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<dtPolyRef>& outPolygonPath, DirectX::SimpleMath::Vector3& outNearestStart, DirectX::SimpleMath::Vector3& outNearestEnd, PathGoalPolicy policy) const
 {
     outPolygonPath.clear();
 
@@ -1053,54 +1015,50 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
         return false;
     }
 
-    //目的地点も補正する
+    // 目的地がNavMeshの端から少し外れても、敵が近くの通行可能地点まで進めるよう通常範囲で先に探す。
     dtPolyRef endPolyRef = 0;
 
     if (!FindNearestPoint(endPosition, outNearestEnd, endPolyRef))
     {
-        std::cerr << "End polygon was not found."<< std::endl;
+        // プレイヤーや音源がNavMesh外に出た場合、目的地だけ検索幅を広げて最寄りの床へ誘導する。
+        // ClosestReachableでは目的地の周囲に床が無くても諦めず、聞こえる距離の範囲で最寄りの床を探す。
+        const bool isEndPolygonFound =
+            FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mFallbackSearchExtents) ||
+            (policy == PathGoalPolicy::ClosestReachable &&
+                FindNearestPointInBounds(endPosition, outNearestEnd, endPolyRef, mReachableSearchExtents));
+        if (!isEndPolygonFound)
+        {
+            std::cerr << "End polygon was not found." << std::endl;
 
-        return false;
+            return false;
+        }
     }
 
   
 
-    dtQueryFilter filter;
-    filter.setIncludeFlags(NAV_FLAG_WALK);
-    filter.setExcludeFlags(0);
+    const dtQueryFilter filter = CreateWalkableFilter();
 
     //Detour形式の座標へ変換する
-    const float nearestStart[3] =
-    {
-        outNearestStart.x,
-        outNearestStart.y,
-        outNearestStart.z
-    };
-
-    const float nearestEnd[3] =
-    {
-        outNearestEnd.x,
-        outNearestEnd.y,
-        outNearestEnd.z
-    };
+    const std::array<float, 3> nearestStart = ToDetourPosition(outNearestStart);
+    const std::array<float, 3> nearestEnd = ToDetourPosition(outNearestEnd);
 
     //経路を受け取る固定配列を用意
 
-    constexpr int MAX_PATH_POLYGONS = 256;      //経路へ格納出来る最大数
-    dtPolyRef polygonPath[MAX_PATH_POLYGONS]{}; //通過するポリゴンID
+    constexpr int MaxPathPolygons = 256;      //経路へ格納出来る最大数
+    dtPolyRef polygonPath[MaxPathPolygons]{}; //通過するポリゴンID
     int polygonPathCount = 0;                   //実際に取得できたポリゴン数
 
-    //startPolyRefからendPolyRefまでWALKフラグを持つポリゴンだけを通り最大256ポリゴンまで検索する
+    //startPolyRefからendPolyRefまでNavFlagWalkフラグを持つポリゴンだけを通り最大256ポリゴンまで検索する
     const dtStatus status = mNavMeshQuery->findPath
     (
             startPolyRef,
             endPolyRef,
-            nearestStart,
-            nearestEnd,
+            nearestStart.data(),
+            nearestEnd.data(),
             &filter,
             polygonPath,
             &polygonPathCount,
-            MAX_PATH_POLYGONS
+            MaxPathPolygons
     );
 
  /*   std::cout
@@ -1148,9 +1106,23 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
     //findPathで得られたポリゴン経路が、本当に目的地のポリゴンまで到達しているか確認
     if (polygonPath[polygonPathCount - 1] != endPolyRef)
     {
-        std::cerr << "Only a partial polygon path was found."<< std::endl;
+        if (policy != PathGoalPolicy::ClosestReachable)
+        {
+            std::cerr << "Only a partial polygon path was found."<< std::endl;
 
-        return false;
+            return false;
+        }
+
+        // 家具の上面など通路とつながっていないポリゴンが選ばれた場合、Detourは到達できた範囲で最も近い所までの経路を返す。
+        // 終点が経路の外に残るとfindStraightPathが正しい座標列を作れないため、最後のポリゴン上へ移す。
+        float reachableEnd[3]{};
+        if (dtStatusFailed(mNavMeshQuery->closestPointOnPoly(polygonPath[polygonPathCount - 1], nearestEnd.data(), reachableEnd, nullptr)))
+        {
+            std::cerr << "Closest reachable point was not found." << std::endl;
+
+            return false;
+        }
+        outNearestEnd = DirectX::SimpleMath::Vector3(reachableEnd[0], reachableEnd[1], reachableEnd[2]);
     }
 
     //polygonPath配列の先頭からpolygonPathCount個の要素をoutPolygonPathへコピーする
@@ -1169,6 +1141,16 @@ bool NavigationSystem::FindPolygonPath(const DirectX::SimpleMath::Vector3& start
  */
 bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
 {
+    return FindPathWithPolicy(startPosition, endPosition, PathGoalPolicy::Exact, outPath);
+}
+
+bool NavigationSystem::FindPathToClosestReachablePoint(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
+{
+    return FindPathWithPolicy(startPosition, endPosition, PathGoalPolicy::ClosestReachable, outPath);
+}
+
+bool NavigationSystem::FindPathWithPolicy(const DirectX::SimpleMath::Vector3& startPosition, const DirectX::SimpleMath::Vector3& endPosition, PathGoalPolicy policy, std::vector<DirectX::SimpleMath::Vector3>& outPath) const
+{
     outPath.clear();
     if (!mNavMesh || !mNavMeshQuery)
     {
@@ -1185,47 +1167,37 @@ bool NavigationSystem::FindPath(const DirectX::SimpleMath::Vector3& startPositio
         endPosition,
         polygonPath,
         nearestStart,
-        nearestEnd))
+        nearestEnd,
+        policy))
     {
         return false;
     }
 
     //Detour形式の座標へ変換する
-    const float start[3] =
-    {
-        nearestStart.x,
-        nearestStart.y,
-        nearestStart.z
-    };
+    const std::array<float, 3> start = ToDetourPosition(nearestStart);
+    const std::array<float, 3> end = ToDetourPosition(nearestEnd);
 
-    const float end[3] =
-    {
-        nearestEnd.x,
-        nearestEnd.y,
-        nearestEnd.z
-    };
+    constexpr int MaxStraightPathPoints = 256;
 
-    constexpr int MAX_STRAIGHT_PATH_POINTS = 256;
+    float straightPath[MaxStraightPathPoints * 3]{};             //通過地点の座標
 
-    float straightPath[MAX_STRAIGHT_PATH_POINTS * 3]{};             //通過地点の座標
+    unsigned char straightPathFlags[MaxStraightPathPoints]{};    //開始地点、終了地点、Off-Mesh接続などの種類
 
-    unsigned char straightPathFlags[MAX_STRAIGHT_PATH_POINTS]{};    //開始地点、終了地点、Off-Mesh接続などの種類
-
-    dtPolyRef straightPathRefs[MAX_STRAIGHT_PATH_POINTS]{};         //各通過地点が所属するポリゴン     
+    dtPolyRef straightPathRefs[MaxStraightPathPoints]{};         //各通過地点が所属するポリゴン     
 
     int straightPathCount = 0;                                      //実際に取得できた通過地点数
 
     const dtStatus status = mNavMeshQuery->findStraightPath         //ポリゴンの通過経路を、キャラクターが実際に移動するための座標列へ変換する関数
     (
-        start,
-        end,
+        start.data(),
+        end.data(),
         polygonPath.data(),
         static_cast<int>(polygonPath.size()),
         straightPath,
         straightPathFlags,
         straightPathRefs,
         &straightPathCount,
-        MAX_STRAIGHT_PATH_POINTS,
+        MaxStraightPathPoints,
         0
     );
 
@@ -1300,8 +1272,8 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
 
     //NavMesh全体の基本情報をヘッダー構造体にまとめて、ファイルの先頭へ保存
     NavMeshFileHeader header{};
-    header.magic = NAVMESH_FILE_MAGIC;        
-    header.version = NAVMESH_FILE_VERSION;      
+    header.magic = NavMeshFileMagic;        
+    header.version = NavMeshFileVersion;      
     header.params = *navMesh->getParams();      
 
     //NavMeshTileHeaderは各タイル1個分の情報を保存する
@@ -1366,8 +1338,8 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
 
     //ヘッダーを検証する
     if (!file ||
-        header.magic != NAVMESH_FILE_MAGIC ||
-        header.version != NAVMESH_FILE_VERSION ||
+        header.magic != NavMeshFileMagic ||
+        header.version != NavMeshFileVersion ||
         header.tileCount <= 0)
     {
         return false;
@@ -1451,7 +1423,7 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
     const dtStatus queryStatus = newNavMeshQuery->init
     (
         newNavMesh,
-        MAX_QUERY_NODES
+        MaxQueryNodes
     );
 
     if (dtStatusFailed(queryStatus))

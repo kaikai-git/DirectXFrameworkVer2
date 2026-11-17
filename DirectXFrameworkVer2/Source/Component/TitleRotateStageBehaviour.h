@@ -18,7 +18,7 @@ public:
      * @param owner コンポーネントを所有するゲームオブジェクト
      * @param updateOrder コンポーネントの更新順
      */
-    TitleRotateStageBehaviour(GameObject* owner, const int& updateOrder = 2);
+    TitleRotateStageBehaviour(GameObject* owner, int updateOrder = 2);
 
     /**
      * @brief Transformとメッシュから回転中心を初期化する
@@ -40,5 +40,5 @@ private:
     DirectX::SimpleMath::Vector3 mLastAppliedLocalPosition{}; // 自身の回転補正と外部からの移動を区別する基準位置
     DirectX::SimpleMath::Vector3 mBaseRotationEuler{};
     float mElapsedYawRadians = 0.0f;
-    float rotateSpeed = 0.5f; // 回転速度（ラジアン/秒）
+    float mRotateSpeed = 0.5f; // 回転速度（ラジアン/秒）
 };

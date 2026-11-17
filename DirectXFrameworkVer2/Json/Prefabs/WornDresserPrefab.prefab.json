@@ -1,0 +1,66 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 61.985469818115234,
+                        "y": 3.814697265625e-06,
+                        "z": 81.05868530273438
+                    },
+                    "Rotation": {
+                        "w": 0.9998482465744019,
+                        "x": -0.0,
+                        "y": -0.01742059364914894,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999237060547,
+                        "y": 5.300000190734863,
+                        "z": 5.299999237060547
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5081961154937744,
+                        "z": -0.01043170690536499
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.648284673690796,
+                        "y": 3.016392707824707,
+                        "z": 1.6721304655075073
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "aa3c9793-598c-42ab-b2d3-3042b09c19d4"
+        }
+    ]
+}

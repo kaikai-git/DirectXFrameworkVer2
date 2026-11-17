@@ -11,7 +11,7 @@ struct PhysicsQueryFilter
 {
  GameObject* ignoredRoot = nullptr;
  GameObject* ignoredObject = nullptr;
- LayerMask layerMask = ALL_LAYER_MASK;
+ LayerMask layerMask = AllLayerMask;
 };
 
 //PhysicsでColliderを順番に見て回るときに実行する関数型

@@ -6,13 +6,15 @@ struct EnemyAIContext;
 
  enum class EnemyStateType
 {
-	PATROL,
-    CHASE,
-    IDLE,
-    INVESTIGATE,    //音の鳴った方向に進む　 警戒度　低
-    SEARCH,         //プレイヤーを見失った 
-    ALERT,
-	ATTACK,
+	Patrol,
+    Chase,
+    Idle,
+    Investigate,    //音の鳴った方向に進む　 警戒度　低
+    Search,         //プレイヤーを見失った 
+    Alert,
+	Attack,
+	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて徘徊へ移る
+	Touched,        //体に物が当たり、飛んできた方向へ振り向いて様子をうかがう
 };
 
 /**
@@ -22,25 +24,35 @@ struct EnemyAIContext;
 class EnemyStateMachine
 {
 public:
-    //void Initialize(EnemyAIContext* context);
-    void Init(EnemyAIContext* newContext);
+    /**
+     * @brief ステートを登録し、最初のステートを開始する
+     * @param newContext 各ステートが参照する敵の情報
+     * @param initialState 最初に開始するステート。調理から始めるかどうかなど、敵の設定によって異なる
+     */
+    void Init(EnemyAIContext* newContext, EnemyStateType initialState);
 
+    /**
+     * @brief 知覚による割り込みを先に評価し、割り込みが無ければ現在のステートを更新する
+     * @param deltaTime 前フレームからの経過時間
+     */
     void Update(float deltaTime);
     void ChangeState(EnemyStateType nextState);
-    EnemyStateType GetCurrentState()const { return currentStateType; }
+    EnemyStateType GetCurrentState()const { return mCurrentStateType; }
 private:
-	EnemyStateType initState = EnemyStateType::PATROL;
-	EnemyStateType currentStateType = EnemyStateType::PATROL;
+	EnemyStateType mCurrentStateType = EnemyStateType::Patrol;
     
     void RegisterStates(EnemyAIContext* newContext);
 
-    //EnemyAIContext* context = nullptr;
+    /**
+     * @brief 起きている割り込みを優先度の高い順に調べ、現在のステートが受け付けたものへ遷移する
+     * @return 割り込みによって遷移した場合はtrue
+     */
+    bool TryInterrupt();
 
-    std::unordered_map<
-        EnemyStateType,
-        std::unique_ptr<IEnemyState>
-    > states;
+    EnemyAIContext* mContext = nullptr; //割り込みの判定でBlackboardの知覚を読むために保持する
 
-    IEnemyState* currentState = nullptr;
+    std::unordered_map<EnemyStateType, std::unique_ptr<IEnemyState>> mStates;
+
+    IEnemyState* mCurrentState = nullptr;   //現在のステート
 };
 

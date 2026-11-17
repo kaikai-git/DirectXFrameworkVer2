@@ -7,8 +7,8 @@ void GamePadDevice::EnterDevice()
 
 void GamePadDevice::Update()
 {
-   controllerState_old = controllerState;
-    XInputGetState(0, &controllerState);
+   mPrevControllerState = mControllerState;
+    XInputGetState(0, &mControllerState);
 }
 
 void GamePadDevice::ExitDevice()
@@ -17,7 +17,7 @@ void GamePadDevice::ExitDevice()
 
 bool GamePadDevice::HasAnyInput() const
 {
-    const XINPUT_GAMEPAD& pad = controllerState.Gamepad;
+    const XINPUT_GAMEPAD& pad = mControllerState.Gamepad;
 
     //ボタン
     if (pad.wButtons != 0)
@@ -62,7 +62,7 @@ bool GamePadDevice::IsTriggered(const BindingType& code) const
 
     int vk = static_cast<int>(std::get<GamePadButton>(code));
 
-    return (controllerState.Gamepad.wButtons & vk) != 0 && (controllerState_old.Gamepad.wButtons & vk) == 0;
+    return (mControllerState.Gamepad.wButtons & vk) != 0 && (mPrevControllerState.Gamepad.wButtons & vk) == 0;
 }
 
 bool GamePadDevice::IsPressed(const BindingType& code) const
@@ -70,7 +70,7 @@ bool GamePadDevice::IsPressed(const BindingType& code) const
     if (!std::holds_alternative<GamePadButton>(code)) return false;
 
     int vk = static_cast<int>(std::get<GamePadButton>(code));
-    return (controllerState.Gamepad.wButtons & vk) != 0;
+    return (mControllerState.Gamepad.wButtons & vk) != 0;
 }
 
 bool GamePadDevice::IsReleased(const BindingType& code) const
@@ -78,7 +78,7 @@ bool GamePadDevice::IsReleased(const BindingType& code) const
     if (!std::holds_alternative<GamePadButton>(code)) return false;
 
     int vk = static_cast<int>(std::get<GamePadButton>(code));
-    return (controllerState.Gamepad.wButtons & vk) == 0 && (controllerState_old.Gamepad.wButtons & vk) != 0;
+    return (mControllerState.Gamepad.wButtons & vk) == 0 && (mPrevControllerState.Gamepad.wButtons & vk) != 0;
 }
 
 float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
@@ -87,47 +87,47 @@ float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
     if (!std::holds_alternative<GamePadAnalogCode>(code))  return 0.0f;
 
     GamePadAnalogCode analog = std::get<GamePadAnalogCode>(code);
-    GamePadAnalogCodeType analogType = GamePadAnalogCodeType::STICK;
+    GamePadAnalogCodeType analogType = GamePadAnalogCodeType::Stick;
     SHORT v = 0;
     SHORT dead = 0;
 
     switch (analog)
     {
         //スティック
-    case GamePadAnalogCode::XINPUT_LEFT_STICK_X:
-        v = controllerState.Gamepad.sThumbLX;
+    case GamePadAnalogCode::LeftStickX:
+        v = mControllerState.Gamepad.sThumbLX;
 
         dead = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE;
         break;
 
-    case GamePadAnalogCode::XINPUT_LEFT_STICK_Y:
-        v = controllerState.Gamepad.sThumbLY;
+    case GamePadAnalogCode::LeftStickY:
+        v = mControllerState.Gamepad.sThumbLY;
         dead = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE;
         break;
 
-    case GamePadAnalogCode::XINPUT_RIGHT_STICK_X:
-        v = controllerState.Gamepad.sThumbRX;
+    case GamePadAnalogCode::RightStickX:
+        v = mControllerState.Gamepad.sThumbRX;
         dead = XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
         break;
 
-    case GamePadAnalogCode::XINPUT_RIGHT_STICK_Y:
-        v = controllerState.Gamepad.sThumbRY;
+    case GamePadAnalogCode::RightStickY:
+        v = mControllerState.Gamepad.sThumbRY;
         dead = XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
         break;
 
         //トリガー
-    case GamePadAnalogCode::XINPUT_LEFT_TRIGGER:
-        v = controllerState.Gamepad.bLeftTrigger;
+    case GamePadAnalogCode::LeftTrigger:
+        v = mControllerState.Gamepad.bLeftTrigger;
         dead = XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
-        analogType = GamePadAnalogCodeType::TRIGGER;
+        analogType = GamePadAnalogCodeType::Trigger;
 
 
         break;
 
-    case GamePadAnalogCode::XINPUT_RIGHT_TRIGGER:
-        v = controllerState.Gamepad.bRightTrigger;
+    case GamePadAnalogCode::RightTrigger:
+        v = mControllerState.Gamepad.bRightTrigger;
         dead = XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
-        analogType = GamePadAnalogCodeType::TRIGGER;
+        analogType = GamePadAnalogCodeType::Trigger;
 
         break;
 
@@ -145,14 +145,14 @@ float GamePadDevice::AnalogCodeProcess(const BindingType& code)const
 
     }
 
-    if (analogType == GamePadAnalogCodeType::STICK)
+    if (analogType == GamePadAnalogCodeType::Stick)
     {
         float val = std::clamp(v / 32767.0f, -1.0f, 1.0f);
 
         return val;
 
     }
-    else if (analogType == GamePadAnalogCodeType::TRIGGER)
+    else if (analogType == GamePadAnalogCodeType::Trigger)
     {
         return std::clamp(v / 255.0f, 0.0f, 1.0f);
     }
@@ -175,8 +175,8 @@ float GamePadDevice::GetAxis(const BindingType&  negativeCode, const BindingType
         const float analogValue = AnalogCodeProcess(negativeCode);
 
         //XInputのY軸は上が正だが、UIの上下軸は上を負として扱う
-        if (analogCode == GamePadAnalogCode::XINPUT_LEFT_STICK_Y ||
-            analogCode == GamePadAnalogCode::XINPUT_RIGHT_STICK_Y)
+        if (analogCode == GamePadAnalogCode::LeftStickY ||
+            analogCode == GamePadAnalogCode::RightStickY)
         {
             return -analogValue;
         }

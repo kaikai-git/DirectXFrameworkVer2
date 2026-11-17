@@ -1,0 +1,16 @@
+[
+    { "slug": "intro", "title": "この教科書の読み方", "summary": "作ったものと読み方のコツ、ゲームの世界の長さと速さ" },
+    { "slug": "particles", "title": "パーティクルってなに？", "summary": "粒が覚えていること、1フレームの仕事、ComputeShaderを使わない理由" },
+    { "slug": "map", "title": "全体の地図", "summary": "部品どうしの関係と、ファイルの置き場所" },
+    { "slug": "toolbox", "title": "読むための道具箱（C++とベクトル）", "summary": "C++の読み方、ベクトル・内積・外積・行列・乱数・exp" },
+    { "slug": "effect", "title": "レシピ ParticleEffect", "summary": "1粒の生まれ方・動き方・見た目の設定と、JSONのプリセット" },
+    { "slug": "library", "title": "図書室 ParticleEffectLibrary", "summary": "レシピを名前で共有し、保存・読み直しをする仕組み" },
+    { "slug": "system", "title": "飼育係 ParticleSystem", "summary": "粒を生まれさせ、動かし、消し、まとめて描く本体と実験室" },
+    { "slug": "shaders", "title": "絵筆 シェーダー", "summary": "光の線・柔らかい丸・画像の3つの塗り方" },
+    { "slug": "emitter", "title": "じょうろ ParticleEmitter", "summary": "いつ・どこから・どの向きに出すかを決める汎用の部品" },
+    { "slug": "editor", "title": "調整パネル ParticleEffectEditor", "summary": "Inspectorでレシピを選び、編集して保存する画面" },
+    { "slug": "weapon-spark", "title": "鉈の火花 WeaponSparkEmitter", "summary": "刃のいちばん低い点と光線で、床をこすったときだけ火花を出す" },
+    { "slug": "particle-scene", "title": "練習場 ParticleScene", "summary": "見た目を調整するシーンと、敵を往復させる部品" },
+    { "slug": "tests", "title": "小テスト ParticleTests", "summary": "正しく動くかを自動で確かめるテスト" },
+    { "slug": "summary", "title": "まとめと用語集", "summary": "学んだことのまとめ、用語集、発展問題" }
+]

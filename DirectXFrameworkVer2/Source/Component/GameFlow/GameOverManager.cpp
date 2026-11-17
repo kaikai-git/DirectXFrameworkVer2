@@ -6,21 +6,99 @@
 #include "InputAction.h"
 #include "Source/Component/Player/PlayerHealth.h"
 #include "SceneManager.h"
+#include "SoundManager.h"
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
+#include "Camera/FirstPersonCamera.h"
+#include "Player/PlayerDamageVignette.h"
+#include "UI/ItemPickupMarker.h"
 #include <algorithm>
-#include <cmath>
 
 namespace
 {
-	constexpr int buttonCount = 2;
+	/**
+	 * @brief プレイヤーの子から、死亡時に倒れ込む一人称カメラを探す
+	 *
+	 * Sceneは全GameObjectの親子関係を復元してからStartRuntimeを呼ぶため、StartRuntime内で子を探せる。
+	 * @param player プレイヤーのGameObject
+	 * @return 見つかったFirstPersonCamera。無い場合はnullptr
+	 */
+	FirstPersonCamera* FindPlayerCamera(GameObject* player)
+	{
+		if (!player)
+		{
+			return nullptr;
+		}
+		return player->GetComponentInChildren<FirstPersonCamera>();
+	}
+
+	/**
+	 * @brief ボタンの見た目を構成するImageとUITextの表示をまとめて切り替える
+	 * @param buttonObject ボタンを持つGameObject
+	 * @param enabled 表示する場合はtrue
+	 */
+	void SetButtonGraphicsEnabled(GameObject* buttonObject, bool enabled)
+	{
+		if (!buttonObject)
+		{
+			return;
+		}
+		if (Image* image = buttonObject->GetComponent<Image>())
+		{
+			image->SetEnabled(enabled);
+		}
+		if (UIText* text = buttonObject->GetComponent<UIText>())
+		{
+			text->SetEnabled(enabled);
+		}
+	}
+
+	/**
+	 * @brief 死亡前にメニューが見えたり押されたりしないよう、ボタンを隠して操作を止める
+	 * @param buttonObject ボタンを持つGameObject
+	 * @return GameObjectが持つButton。無い場合はnullptr
+	 */
+	Button* ResolveHiddenButton(GameObject* buttonObject)
+	{
+		if (!buttonObject)
+		{
+			return nullptr;
+		}
+
+		SetButtonGraphicsEnabled(buttonObject, false);
+
+		Button* button = buttonObject->GetComponent<Button>();
+		if (button)
+		{
+			button->SetInteractable(false);
+		}
+		return button;
+	}
+
+	/**
+	 * @brief フェード中に再度押されないよう、ボタンの操作と表示を完全に止める
+	 * @param button 無効化するButton
+	 * @param buttonObject ボタンを持つGameObject
+	 */
+	void DisableButton(Button* button, GameObject* buttonObject)
+	{
+		if (!button)
+		{
+			return;
+		}
+
+		button->SetInteractable(false);
+		button->SetSelected(false);
+		button->SetEnabled(false);
+		SetButtonGraphicsEnabled(buttonObject, false);
+	}
 }
 /**
  * @brief GameOver画面の参照と調整値をPropertyへ登録する
  * @param owner このComponentを所有するGameObject
  * @param updateOrder 更新順序
  */
-GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
+GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterGameObjectProperty("PlayerObject", "PlayerObject",mPlayerObject);
@@ -28,9 +106,12 @@ GameOverManager::GameOverManager(GameObject* owner, const int& updateOrder)
 	RegisterGameObjectProperty("GameOverTitleObject", "Game Over Title Object", mGameOverTitleObject);
 	RegisterGameObjectProperty("RetryButtonObject", "Retry Button Object", mRetryButtonObject);
 	RegisterGameObjectProperty("TitleButtonObject", "Title Button Object", mTitleButtonObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
+	RegisterGameObjectProperty("HudObject", "HUD Object", mHUDObject);
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("DeathBGMFadeOutDuration", "Death BGM Fade Out Duration", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
 }
 
 void GameOverManager::StartRuntime()
@@ -44,49 +125,26 @@ void GameOverManager::StartRuntime()
 	{
 		if (UIText* titleText = mGameOverTitle->GetComponent<UIText>())
 		{
-			titleText->SetEnable(false);
+			titleText->SetEnabled(false);
 		}
 	}
 
 	mRetryButtonGameObject = mRetryButtonObject.Get();
-	if (mRetryButtonGameObject)
-	{
-		mRetryButton = mRetryButtonGameObject->GetComponent<Button>();
-		if (Image* image = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<Image>() : nullptr)
-		{
-			image->SetEnable(false);
-		}
-		if (UIText* text = mRetryButtonGameObject ? mRetryButtonGameObject->GetComponent<UIText>() : nullptr)
-		{
-			text->SetEnable(false);
-		}
-		if (mRetryButton)
-		{
-			mRetryButton->SetInteractable(false);
-		}
-	}
+	mRetryButton = ResolveHiddenButton(mRetryButtonGameObject);
 
 	mTitleButtonGameObject = mTitleButtonObject.Get();
-	if (mTitleButtonGameObject)
-	{
-		if (Image* image = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<Image>() : nullptr)
-		{
-			image->SetEnable(false);
-		}
-		if (UIText* text = mTitleButtonGameObject ? mTitleButtonGameObject->GetComponent<UIText>() : nullptr)
-		{
-			text->SetEnable(false);
-		}
+	mTitleButton = ResolveHiddenButton(mTitleButtonGameObject);
 
-		mTitleButton = mTitleButtonGameObject->GetComponent<Button>();
-		if (mTitleButton)
-		{
-			mTitleButton->SetInteractable(false);
-		}
-	}
+	mButtonMenu.SetButtons({ mRetryButton, mTitleButton });
+	mButtonMenu.SetSelectionArrow(mSelectionArrowObject.Get());
+	// DrawUIの順番によっては最初のフレームに矢印が描かれてしまうため、死亡するまでは最初から隠しておく。
+	mButtonMenu.HideSelectionArrow();
 
 	GameObject* playerObject = mPlayerObject.Get();
 	mPlayerHealth = playerObject ? playerObject->GetComponent<PlayerHealth>() : nullptr;
+	mDamageVignette = playerObject ? playerObject->GetComponent<PlayerDamageVignette>() : nullptr;
+	mDeathCamera = FindPlayerCamera(playerObject);
+	mItemPickupMarker = playerObject ? playerObject->GetComponent<ItemPickupMarker>() : nullptr;
 
 	//ボタンを推した際の処理を登録
 	if (mRetryButton)
@@ -111,11 +169,45 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 		}
 
 		// 死亡後はUI操作へ切り替え、ゲームプレイ中の入力でメニューが動かないようにする。
-		InputAction::ChangeActionMap(UI);
-		mPhase = Phase::FadingIn;
-		mElapsedTime = 0.0f;
-		mFadeStartAlpha = 0.0f;
-		mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+		InputAction::ChangeActionMap(ActionMap::UI);
+		// 死亡と同時に曲を切ると唐突に聞こえるため、倒れ込みと赤みの広がりに合わせて徐々に下げてから止める。
+		// 死亡の検知は一度だけ通るため、フェードの要求が毎フレーム重なることはない。
+		SoundManager::GetInstance().FadeOutAllBGM(mDeathBGMFadeOutDuration);
+		mPhase = Phase::WaitingForDeathCamera;
+	}
+
+	// 照準や取得表示は倒れ込みや赤い画面、ゲームオーバーのメニューの上に残ると邪魔になるため、死亡後は隠し続ける。
+	HideHUD();
+
+	if (mPhase == Phase::WaitingForDeathCamera)
+	{
+		// 倒れ込みはPlayerHealthが死亡と同時に要求するため、この時点で再生中になっている。
+		// 床に倒れきってから赤みを広げ、倒れる動きと画面が赤く染まる動きを順番に見せる。
+		if (mDeathCamera && mDeathCamera->IsDeathCameraPlaying())
+		{
+			return;
+		}
+
+		// 無効なComponentは更新されず広がりが進まないため、待ち続けないよう段階ごと飛ばす。
+		if (mDamageVignette && mDamageVignette->IsEnabled())
+		{
+			mDamageVignette->BeginDeathSpread();
+			mPhase = Phase::SpreadingDeathVignette;
+		}
+		else
+		{
+			BeginFadeIn();
+		}
+	}
+
+	if (mPhase == Phase::SpreadingDeathVignette)
+	{
+		// 赤みが画面中央まで広がりきってから、メニューを出す段階へ進める。
+		if (mDamageVignette && mDamageVignette->IsEnabled() && !mDamageVignette->IsDeathSpreadFinished())
+		{
+			return;
+		}
+		BeginFadeIn();
 	}
 
 	if (mPhase == Phase::FadingIn)
@@ -134,7 +226,7 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 	if (mPhase == Phase::MenuVisible)
 	{
-		UpdateButtonSelection();
+		mButtonMenu.Update();
 		return;
 	}
 
@@ -146,13 +238,58 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 		if (progress >= 1.0f)
 		{
-			SceneManager::GetInstance().RequestChangeScene(mReturnToTitle ? TITLE : TEST);
+			SceneManager& sceneManager = SceneManager::GetInstance();
+			if (mReturnToTitle)
+			{
+				// タイトルは読み込むものが少なく、ロード画面を挟むと読み込みより待ち時間の方が長くなる。
+				sceneManager.RequestChangeScene(SceneName::Title);
+			}
+			else
+			{
+				// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
+				sceneManager.RequestChangeSceneWithLoading(sceneManager.GetCurrentSceneName());
+			}
 			mPhase = Phase::TransitionRequested;
 		}
 	}
 }
 
 
+
+void GameOverManager::DrawUI(Renderer*)
+{
+	// メニューを出す前と、項目を決定してシーンを切り替えている間は、矢印だけが残らないよう隠す。
+	if (mPhase != Phase::MenuVisible)
+	{
+		mButtonMenu.HideSelectionArrow();
+		return;
+	}
+	mButtonMenu.UpdateSelectionArrow();
+}
+
+/**
+ * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
+ */
+void GameOverManager::BeginFadeIn()
+{
+	mPhase = Phase::FadingIn;
+	mElapsedTime = 0.0f;
+	mFadeStartAlpha = 0.0f;
+	mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+}
+
+void GameOverManager::HideHUD()
+{
+	if (GameObject* hud = mHUDObject.Get(); hud && hud->IsActive())
+	{
+		hud->SetActive(false);
+	}
+	// 取得マーカーはワールド空間のUIとしてHUDとは別に描かれるため、HUDを隠しても残ってしまう。
+	if (mItemPickupMarker && mItemPickupMarker->IsEnabled())
+	{
+		mItemPickupMarker->SetEnabled(false);
+	}
+}
 
 /**
  * @brief 暗転完了後にタイトルとボタンを表示し、リトライを初期選択にする
@@ -161,89 +298,22 @@ void GameOverManager::ShowMenu()
 {
 	if (UIText* titleText = mGameOverTitle ? mGameOverTitle->GetComponent<UIText>() : nullptr)
 	{
-		titleText->SetEnable(true);
+		titleText->SetEnabled(true);
 	}
 
 	if (mRetryButton)
 	{
-		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnable(true);
-		}
-		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnable(true);
-		}
+		SetButtonGraphicsEnabled(mRetryButtonGameObject, true);
 		mRetryButton->SetInteractable(true);
 	}
 
 	if (mTitleButton)
 	{
-		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnable(true);
-		}
-		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnable(true);
-		}
+		SetButtonGraphicsEnabled(mTitleButtonGameObject, true);
 		mTitleButton->SetInteractable(true);
 	}
 
-	SelectButton(0);
-}
-
-/**
- * @brief キーボード・ゲームパッドの選択位置を更新してButtonへ反映する
- * @param buttonIndex 選択するボタン番号
- */
-void GameOverManager::SelectButton(int buttonIndex)
-{
-	mSelectedButtonIndex = (buttonIndex % buttonCount + buttonCount) % buttonCount;
-
-	if (mRetryButton)
-	{
-		mRetryButton->SetSelected(mSelectedButtonIndex == 0);
-	}
-	if (mTitleButton)
-	{
-		mTitleButton->SetSelected(mSelectedButtonIndex == 1);
-	}
-}
-
-/**
- * @brief 上下入力を一回ずつ選択へ反映し、マウス選択時は内部位置を同期する
- */
-void GameOverManager::UpdateButtonSelection()
-{
-	if (!mRetryButton || !mTitleButton)
-	{
-		return;
-	}
-
-	if (mRetryButton->GetSelected())
-	{
-		mSelectedButtonIndex = 0;
-	}
-	else if (mTitleButton->GetSelected())
-	{
-		mSelectedButtonIndex = 1;
-	}
-
-	const float verticalInput = InputAction::GetAxis(SELECT_VERTICAL);
-	const bool wasNeutral = std::fabs(mPreviousVerticalInput) <= 0.5f;
-	const bool movedUp = wasNeutral && verticalInput < -0.5f;
-	const bool movedDown = wasNeutral && verticalInput > 0.5f;
-	if (movedUp)
-	{
-		SelectButton(mSelectedButtonIndex - 1);
-	}
-	else if (movedDown)
-	{
-		SelectButton(mSelectedButtonIndex + 1);
-	}
-
-	mPreviousVerticalInput = verticalInput;
+	mButtonMenu.Select(0);
 }
 
 /**
@@ -262,39 +332,12 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	mElapsedTime = 0.0f;
 	mFadeStartAlpha = mCurrentOverlayAlpha;
 
-	if (mRetryButton)
-	{
-		mRetryButton->SetInteractable(false);
-		mRetryButton->SetSelected(false);
-		mRetryButton->SetEnable(false);
-		if (Image* image = mRetryButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnable(false);
-		}
-		if (UIText* text = mRetryButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnable(false);
-		}
-	}
-
-	if (mTitleButton)
-	{
-		mTitleButton->SetInteractable(false);
-		mTitleButton->SetSelected(false);
-		mTitleButton->SetEnable(false);
-		if (Image* image = mTitleButtonGameObject->GetComponent<Image>())
-		{
-			image->SetEnable(false);
-		}
-		if (UIText* text = mTitleButtonGameObject->GetComponent<UIText>())
-		{
-			text->SetEnable(false);
-		}
-	}
+	DisableButton(mRetryButton, mRetryButtonGameObject);
+	DisableButton(mTitleButton, mTitleButtonGameObject);
 
 	if (UIText* titleText = mGameOverTitle ? mGameOverTitle->GetComponent<UIText>() : nullptr)
 	{
-		titleText->SetEnable(false);
+		titleText->SetEnabled(false);
 	}
 }
 

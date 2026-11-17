@@ -1,0 +1,172 @@
+<p>いよいよ、敵の鉈から火花を出す部品です。この部品が決めるのは「<strong>いつ・どこから・どの向きに</strong>」だけです。粒の動きと見た目は、レシピ<code>CleaverSpark</code>（火花）と<code>CleaverSparkGlow</code>（こすれる所の光）に任せます。</p>
+
+  <h3 id="sec-1">{{ch:weapon-spark}}-1　考え方：刃のいちばん低い点を探す</h3>
+  <p>敵のモデルは、骨（ボーン）と皮（メッシュ）でできています。アニメーションでは骨が動き、皮は骨にくっついて一緒に動きます。鉈は<code>prop_cleaver</code>という名前の骨にくっついた「皮」の一部です。</p>
+  <p>そこで、<strong>鉈の骨にくっついている頂点だけを最初に集めておき</strong>、毎フレーム、骨の今の姿勢でそれらを動かして、<strong>いちばん低い点</strong>を探します。その点が床に十分近ければ「床をこすっている」とみなし、その点が床に沿って動いた距離に合わせて火花を出します。</p>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 520 230" width="520" role="img" aria-label="鉈の刃のいちばん低い点と、その上から真下へ飛ばす光線、床までの高さのしきい値を示す図">
+        <line x1="20" y1="180" x2="500" y2="180" class="stroke-ink" stroke-width="2.5"/>
+        <text x="24" y="202" class="muted-fill">床</text>
+        <rect x="20" y="166" width="480" height="14" class="fill-spark-soft"/>
+        <text x="24" y="160" class="fill-spark mono">ContactHeight＝0.6</text>
+        <polygon points="120,40 140,34 300,150 330,176 290,170 108,58" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+        <line x1="70" y1="20" x2="120" y2="44" class="stroke-muted" stroke-width="6" stroke-linecap="round"/>
+        <text x="40" y="16" class="muted-fill">柄（腕につながる）</text>
+        <circle cx="330" cy="176" r="6" class="fill-spark"/>
+        <text x="342" y="172" class="fill-spark">いちばん低い頂点＝接点</text>
+        <line x1="330" y1="100" x2="330" y2="186" class="stroke-ink" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-ink)"/>
+        <text x="340" y="112" class="ink">接点の2単位上から真下へレイ</text>
+        <text x="340" y="130" class="muted-fill">長さ＝2＋0.6。床に当たれば「こすっている」</text>
+        <line x1="420" y1="196" x2="480" y2="196" class="stroke-accent" stroke-width="2" marker-end="url(#arrow-accent)"/>
+        <text x="420" y="220" class="fill-accent">刃が床に沿って動いた距離 × 4個</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:weapon-spark}}-1　接点の見つけ方。刃の向きや長さを数字で設定しなくても、モーションを変えたときに本当に床に届いている所から火花が出ます。</figcaption>
+  </figure>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>「歩いているときだけ出す」とは書いていません。<strong>刃先が実際に床に沿って動いたかどうか</strong>だけで決めています。だから、立ち止まっているとき・攻撃で刃を振り上げているときは、何も特別なことを書かなくても火花が出ません。</p>
+  </div>
+
+  <h3 id="sec-2">{{ch:weapon-spark}}-2　骨にくっついた頂点を集める（SkeletalMeshに追加した関数）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Mesh/Model/SkeletalMesh.h" start="bool CollectNodeVertexPositions(" until="\t) const;"-->
+  <!--CODE path="DirectXFrameworkVer2/Source/System/Mesh/Model/SkeletalMesh.cpp" start="bool SkeletalMesh::CollectNodeVertexPositions(" end="block"-->
+  <div class="explain">
+    <p>この関数は、モデルを読み込むクラス<code>SkeletalMesh</code>に追加しました。</p>
+    <ul>
+      <li><strong>バインドポーズ</strong>：モデルを作ったときの、両手を広げたような基本の姿勢です。頂点の位置<code>bindVertex.position</code>はこの姿勢での位置です。</li>
+      <li><strong>オフセット行列</strong><code>offset</code>：基本の姿勢の頂点を、「骨から見た位置」に直す表です。骨から見た位置は、骨がどれだけ動いても変わりません（鉈の先は、いつも骨から同じ場所にあります）。だから最初に1回だけ計算しておけます。</li>
+      <li><strong>影響度</strong><code>boneWeights</code>：1つの頂点は、最大でいくつかの骨に引っぱられます。その引っぱる強さです。手首と鉈の境目の頂点は、手首にも引っぱられて形がずれるので、<code>minimumWeight</code>（鉈では0.99）以上の強さで鉈の骨だけに引っぱられる頂点に限ります。</li>
+      <li>下限を<code>ZeroEpsilon</code>より小さくしないのは、使っていない枠が「骨の番号0・強さ0」で残っているからです。0を指定されたときに、関係ない頂点を拾わないようにしています。</li>
+      <li>1つの頂点の枠に同じ骨は1回しか入らないので、見つかったら<code>break</code>で次の頂点へ進みます。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-3">{{ch:weapon-spark}}-3　骨の今の姿勢を世界の座標で取り出す（SkeletalMeshRendererに追加した関数）</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/SkeletalMeshRenderer.h" start="bool TryGetNodeWorldMatrix(" until="\tconst SkeletalMesh* GetMesh()"-->
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Common/SkeletalMeshRenderer.cpp" start="bool SkeletalMeshRenderer::TryGetNodeWorldMatrix(" end="block"-->
+  <div class="explain">
+    <p>骨から見た位置を、ゲームの世界の位置に直す行列を作ります。3つの変換を順番につなげています。</p>
+    <ol>
+      <li><code>mNodePose[nodeIndex]</code>：骨の、今のアニメーションでの姿勢（モデルの根元から見た位置と向き）。</li>
+      <li><code>GetGlobalInverse()</code>：モデルファイル全体にかかっている向きや大きさの補正。</li>
+      <li><code>GetRenderWorldMatrix()</code>：その敵が世界のどこに、どの向きで立っているか。</li>
+    </ol>
+    <p>まだ一度も描かれていない間は姿勢が無いので<code>false</code>を返します。姿勢は描く直前に計算されるため、1フレーム前のアニメーションの姿勢になりますが、立っている位置と向きは今の値を使うので、体と刃がずれることはありません。前からあった<code>TryGetNodeWorldPose</code>（頭の向きを調べる関数）も、この新しい関数を使うように整理しました。</p>
+    <p><code>GetMesh()</code>は、今描いているモデルを返すだけの関数です。モデルが変わったら頂点を集め直すために使います。</p>
+  </div>
+
+  <h3 id="sec-4">{{ch:weapon-spark}}-4　クラスの説明</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.h" start="#pragma once" until="\tDECLARE_COMPONENT(WeaponSparkEmitter)"-->
+  <div class="explain">
+    <p>コメントに、この章の{{sec:weapon-spark:1}}で説明した考え方がまとめて書いてあります。<code>class SkeletalMeshRenderer;</code>は前方宣言です（{{sec:system:1}}）。</p>
+  </div>
+
+  <h3 id="sec-5">{{ch:weapon-spark}}-5　外から使える機能</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.h" start="public:" until="\t\tfloat backwardBias);"-->
+  <div class="explain">
+    <ul>
+      <li><code>IsTouchingFloor</code>・<code>GetSparks</code>・<code>GetGlows</code>：テストから状態を見るための関数です。</li>
+      <li><code>TryFindLowestPoint</code>：集めた頂点を行列で動かして、いちばん低い点を探します（{{sec:weapon-spark:14}}）。</li>
+      <li><code>CalculateSparkDirection</code>：火花を出す向きの軸を決めます。軸のまわりのばらつきは、レシピの広がる角度で付けます（{{sec:weapon-spark:14}}）。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-6">{{ch:weapon-spark}}-6　中で使う関数</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.h" start="private:" until="\tvoid EmitSparks("-->
+  <div class="explain">
+    <p>レシピの用意（<code>EnsureEffects</code>）、刃の頂点の用意（<code>EnsureBladeVertices</code>）、接点の更新（<code>UpdateContact</code>）、火花と光を出す（<code>EmitSparks</code>）の4つです。</p>
+  </div>
+
+  <h3 id="sec-7">{{ch:weapon-spark}}-7　設定と記録</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.h" start="SkeletalMeshRenderer* mMeshRenderer" until="};"-->
+  <div class="explain">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>設定</th><th>初期値</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td><code>mBladeNodeName</code></td><td class="num">prop_cleaver</td><td>鉈の骨の名前</td></tr>
+          <tr><td><code>mContactHeight</code></td><td class="num">0.6</td><td>床からこの高さ以内なら「こすっている」（約4cm）</td></tr>
+          <tr><td><code>mMinDragSpeed</code></td><td class="num">2.0</td><td>刃先がこれより遅いと出さない（息をして刃が少しゆれる程度では出さない）</td></tr>
+          <tr><td><code>mSparksPerDistance</code></td><td class="num">4.0</td><td>刃先が1単位動くごとの火花の数。歩く速さ14なら毎秒約56個</td></tr>
+          <tr><td><code>mUpwardBias</code>・<code>mBackwardBias</code></td><td class="num">1.0・0.7</td><td>火花を上へ・刃の後ろへ向ける強さ</td></tr>
+          <tr><td><code>mGlowRate</code></td><td class="num">40</td><td>こすれる所の光を1秒に出す数</td></tr>
+          <tr><td><code>mMaxSparks</code></td><td class="num">256</td><td>同時に存在できる火花の数</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>火花用と光用で、飼育係（<code>ParticleSystem</code>）を2つ持っています。1つの飼育係は1つのレシピしか使わないからです。調整パネルも2つ持っています。</p>
+  </div>
+
+  <h3 id="sec-8">{{ch:weapon-spark}}-8　cppファイルの準備と決まった数</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start='#include "WeaponSparkEmitter.h"' until="}"-->
+  <div class="explain">
+    <ul>
+      <li><code>RayStartHeight = 2</code>：刃は床にわずかにめり込むことがあります（引きずり歩きで約0.15単位）。めり込んだ点から光線を出すと床を見逃すので、2単位上から出します。</li>
+      <li><code>BladeVertexMinimumWeight = 0.99</code>：鉈の骨だけでほぼ動く頂点に限る強さ（{{sec:weapon-spark:2}}）。</li>
+      <li><code>MaxSparksPerFrame = 24</code>・<code>MaxGlowsPerFrame = 4</code>：1フレームに出す数の上限。</li>
+      <li><code>GlowCapacity = 32</code>：光は寿命が短く数も少ないので、32個まであれば足ります。</li>
+      <li><code>MaxPlausibleTipSpeed = 200</code>：刃先がこれより速く動いたフレームは、ワープやモーションの急な切り替えとみなして、こすった距離に数えません。</li>
+      <li><code>GlowLiftRatio = 0.3</code>：光の中心を床から少し浮かせる割合。床の上に置いたままだと、カメラを向いた丸い板の下半分が床に隠れて、いちばん明るい中心が縁になってしまうからです。</li>
+    </ul>
+  </div>
+
+  <h3 id="sec-9">{{ch:weapon-spark}}-9　コンストラクタとPlay開始</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="WeaponSparkEmitter::WeaponSparkEmitter(" before="void WeaponSparkEmitter::UpdateRuntime("-->
+  <div class="explain">
+    <p>コンストラクタの<code>: Component(…), mSparks(…), mGlows(…)</code>の部分は<strong>初期化リスト</strong>です。本体の<code>{}</code>が始まる前に、親クラスと2つの飼育係を作ります。火花の飼育係は<code>mMaxSparks</code>個、光の飼育係は32個の水そうで作ります。</p>
+    <p>本体では、Inspectorとファイルに出す設定を登録します。レシピの名前は、{{ref:emitter}}と同じ理由で保存だけ登録します。最後の2つは、表示だけの読み取り専用の値です。</p>
+    <p><code>StartRuntime</code>では、同じ物についている<code>SkeletalMeshRenderer</code>（敵の見た目を描く部品）を探し、前回のPlayの粒や記録を全部捨てます。<code>mLoadedMesh = nullptr</code>にして、刃の頂点を必ず集め直させます。</p>
+  </div>
+
+  <h3 id="sec-10">{{ch:weapon-spark}}-10　UpdateRuntime：毎フレームの判断</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="void WeaponSparkEmitter::UpdateRuntime(" end="block"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>動かす</dt><dd>まず火花と光の粒を動かします（先に動かす理由は{{sec:emitter:9}}と同じ）。</dd></div>
+      <div><dt>接点を調べる</dt><dd><code>UpdateContact</code>で、刃のいちばん低い点と真下の床を調べます。刃の姿勢が取れなかったら（モデルが無い、まだ描かれていない）、前の接点の記録も捨てて帰ります。古い接点を残すと、次に取れたときに、その間の移動をまとめて「こすった」と数えてしまうからです。</dd></div>
+      <div><dt>こすった量</dt><dd>床をこすっていて、前の接点があるとき、今の接点 − 前の接点 を求め、<strong>高さの変化（y）を0にします</strong>。床をこする量に数えるのは、床に沿った動きだけだからです。</dd></div>
+      <div><dt>出す条件</dt><dd>動いた距離が「ほぼ0より大きい」「最低の速さ×時間以上」「ありえない速さ×時間以下」のとき、接点を床の上に戻した位置<code>origin</code>から火花と光を出します。</dd></div>
+      <div><dt>こすっていない</dt><dd>貯金を0にします。持ち越すと、次に床にふれた瞬間に、たまった分がまとめて出てしまうからです。</dd></div>
+    </dl>
+  </div>
+
+  <h3 id="sec-11">{{ch:weapon-spark}}-11　レシピの用意と、刃の頂点の用意</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="void WeaponSparkEmitter::EnsureEffects()" before="bool WeaponSparkEmitter::UpdateContact("-->
+  <div class="explain">
+    <p><code>EnsureEffects</code>は、ParticleEmitterの<code>EnsureEffect</code>（{{sec:emitter:8}}）と同じ考え方で、火花と光の2つのレシピを用意します。</p>
+    <p><code>EnsureBladeVertices</code>は、描いているモデルか骨の名前が前回と変わったときだけ、刃の頂点を集め直します。頂点が1つも見つからなければ警告を出します。警告は変わったときだけ出るので、何度も同じ警告が出ることはありません。</p>
+  </div>
+
+  <h3 id="sec-12">{{ch:weapon-spark}}-12　UpdateContact：接点と床を調べる</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="bool WeaponSparkEmitter::UpdateContact(" end="block"-->
+  <div class="explain">
+    <p>3つの準備（頂点・骨の行列・いちばん低い点）のどれかに失敗したら、<code>false</code>を返します。<code>||</code>は「または」で、左から順に調べ、どれか1つでも失敗すれば、そこで止まります。</p>
+    <p>光線は、接点の2単位上から、真下へ「2 ＋ ContactHeight」の長さで飛ばします。こうすると、<strong>当たった時点で「床が接点からContactHeight以内にある」</strong>ことが分かり、高さを別に比べなくて済みます（図{{ch:weapon-spark}}-1）。当たったら床の高さを計算し、「こすっている」にします。</p>
+  </div>
+
+  <h3 id="sec-13">{{ch:weapon-spark}}-13　EmitSparks：火花と光を出す</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="void WeaponSparkEmitter::EmitSparks(" end="block"-->
+  <div class="explain">
+    <dl class="walk">
+      <div><dt>引きずる向き</dt><dd>動いた量を距離で割って、長さ1の向きにします。距離がほぼ0の場合は呼ぶ前に除いてあるので、0で割ることはありません。</dd></div>
+      <div><dt>火花の数</dt><dd>「距離 × 1単位あたりの数 × サイコロ×2」を貯金します。サイコロ×2の平均は1なので、長い目で見れば決めた数どおりですが、フレームごとにばらつくので、火花が<strong>途切れ途切れ</strong>に散って本物らしくなります。</dd></div>
+      <div><dt>向きの軸</dt><dd><code>CalculateSparkDirection</code>で「上と、引きずる向きの逆」を混ぜた軸を作ります（下の{{sec:weapon-spark:14}}）。</dd></div>
+      <div><dt>出す位置</dt><dd>このフレームに刃先が通った線の上のどこか（{{sec:emitter:10}}と同じ工夫）。</dd></div>
+      <div><dt>光</dt><dd>光は距離ではなく<strong>時間</strong>に比例して出します（1秒に40個）。こすっている間ずっと光らせたいからです。大きさの違う短い命の光が入れ替わり続けるので、揺らめいて見えます。光は、レシピの最大の大きさの半分 × 0.3 だけ上に浮かせて出します。</dd></div>
+    </dl>
+  </div>
+
+  <h3 id="sec-14">{{ch:weapon-spark}}-14　いちばん低い点と、火花の向きの軸</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="bool WeaponSparkEmitter::TryFindLowestPoint(" before="void WeaponSparkEmitter::DrawTransparent("-->
+  <div class="explain">
+    <p><code>TryFindLowestPoint</code>は、全部の頂点を行列で世界の位置に直し、yがいちばん小さいものを探す、シンプルなくり返しです。最初の「いちばん低い高さ」を<code>FLT_MAX</code>（とても大きい数）にしておくと、1つ目の頂点で必ず置き換わります。鉈の頂点は約200個なので、毎フレーム全部調べても軽い計算です。</p>
+    <p><code>CalculateSparkDirection</code>は「上 × 上への強さ − 引きずる向き × 後ろへの強さ」です。引きずる向きを<strong>引く</strong>ので、刃の後ろ側に向きます。強さ1と0.7なら、真上から約35度後ろに傾いた軸になります。合計してから長さ1にすることで、強さの比だけが傾きを決め、速さには影響しないようにしています。両方0で向きが作れないときは真上にします。</p>
+  </div>
+
+  <h3 id="sec-15">{{ch:weapon-spark}}-15　描く・確認用の球・Inspector</h3>
+  <!--CODE path="DirectXFrameworkVer2/Source/Component/Enemy/WeaponSparkEmitter.cpp" start="void WeaponSparkEmitter::DrawTransparent(" end="eof"-->
+  <div class="explain">
+    <p>光を先に、火花を後に描きます（加算なので順番で見た目は変わりませんが、読む人に「光の上に火花」と伝わる順にしています）。デバッグ表示がONなら、接点に小さな球を描き、こすっている間は<strong>オレンジ</strong>、離れている間は<strong>灰色</strong>にします。ContactHeightを調整するときに、画面で確かめられます。Inspectorには、火花と光の2つの調整パネルを出します。</p>
+  </div>

@@ -1,0 +1,84 @@
+<p>パーティクルの仕組みは、役目ごとにいくつかの部品に分かれています。最初は火花専用に作っていましたが、「火花にしか使えない」作りだったので、どんな粒にも使えるよう次のように分け直しました。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>部品（クラス）</th><th>たとえ</th><th>役目</th><th>章</th></tr></thead>
+      <tbody>
+        <tr><td><code>ParticleEffect</code></td><td>料理のレシピ</td><td>1粒の動き方と見た目の設定。JSONファイルに保存する</td><td>{{ref:effect}}</td></tr>
+        <tr><td><code>ParticleEffectLibrary</code></td><td>学校の図書室</td><td>レシピを名前で貸し出す。同じ名前ならみんなで同じ1冊を読む</td><td>{{ref:library}}</td></tr>
+        <tr><td><code>ParticleSystem</code></td><td>飼育係</td><td>粒を生まれさせ、動かし、寿命で消し、絵にする</td><td>{{ref:system}}</td></tr>
+        <tr><td>シェーダー3つ</td><td>絵筆</td><td>板の上をどんな形・明るさで塗るか</td><td>{{ref:shaders}}</td></tr>
+        <tr><td><code>ParticleEmitter</code></td><td>じょうろ</td><td>いつ・どこから・どの向きに粒を出すか。どのオブジェクトにも付けられる</td><td>{{ref:emitter}}</td></tr>
+        <tr><td><code>ParticleEffectEditor</code></td><td>調整パネル</td><td>エディタの画面でレシピを変えて保存する</td><td>{{ref:editor}}</td></tr>
+        <tr><td><code>WeaponSparkEmitter</code></td><td>鉈専用のスイッチ</td><td>刃が床をこすったときだけ火花を出す</td><td>{{ref:weapon-spark}}</td></tr>
+        <tr><td><code>PingPongMover</code>・<code>ParticleScene</code></td><td>練習場</td><td>敵を往復させ、見た目を確かめる場所</td><td>{{ref:particle-scene}}</td></tr>
+        <tr><td><code>ParticleTests</code></td><td>小テスト</td><td>正しく動くかを自動で確かめる</td><td>{{ref:tests}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="diagram">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 720 320" width="720" role="img" aria-label="部品の関係図。JSONファイルと図書室が読み書きし合い、図書室のレシピを飼育係が読む。じょうろと鉈のスイッチが飼育係に粒を出させ、飼育係が絵筆に頂点を渡す。調整パネルが図書室のレシピを編集・保存する">
+        <g>
+          <rect x="20" y="30" width="150" height="50" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+          <text x="95" y="51" text-anchor="middle" class="ink">JSONファイル</text>
+          <text x="95" y="68" text-anchor="middle" class="muted-fill mono">assets/Data/Particle</text>
+          <rect x="285" y="30" width="150" height="50" rx="8" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+          <text x="360" y="51" text-anchor="middle" class="ink">図書室</text>
+          <text x="360" y="68" text-anchor="middle" class="muted-fill mono">ParticleEffectLibrary</text>
+          <rect x="550" y="30" width="150" height="50" rx="8" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+          <text x="625" y="51" text-anchor="middle" class="ink">レシピ</text>
+          <text x="625" y="68" text-anchor="middle" class="muted-fill mono">ParticleEffect</text>
+          <rect x="20" y="140" width="150" height="50" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+          <text x="95" y="161" text-anchor="middle" class="ink">調整パネル</text>
+          <text x="95" y="178" text-anchor="middle" class="muted-fill mono">ParticleEffectEditor</text>
+          <rect x="285" y="140" width="150" height="50" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+          <text x="360" y="161" text-anchor="middle" class="ink">じょうろ</text>
+          <text x="360" y="178" text-anchor="middle" class="muted-fill mono">ParticleEmitter</text>
+          <rect x="550" y="140" width="150" height="50" rx="8" class="fill-spark-soft stroke-spark" stroke-width="2"/>
+          <text x="625" y="161" text-anchor="middle" class="ink">飼育係</text>
+          <text x="625" y="178" text-anchor="middle" class="muted-fill mono">ParticleSystem</text>
+          <rect x="285" y="250" width="150" height="50" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+          <text x="360" y="271" text-anchor="middle" class="ink">鉈のスイッチ</text>
+          <text x="360" y="288" text-anchor="middle" class="muted-fill mono">WeaponSparkEmitter</text>
+          <rect x="550" y="250" width="150" height="50" rx="8" class="fill-paper stroke-muted" stroke-width="1.5"/>
+          <text x="625" y="271" text-anchor="middle" class="ink">絵筆</text>
+          <text x="625" y="288" text-anchor="middle" class="muted-fill mono">シェーダー</text>
+        </g>
+        <line x1="172" y1="55" x2="283" y2="55" class="stroke-ink" stroke-width="1.5" marker-start="url(#arrow-ink)" marker-end="url(#arrow-ink)"/>
+        <text x="227" y="47" text-anchor="middle" class="ink">読む・保存</text>
+        <line x1="435" y1="55" x2="548" y2="55" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="492" y="47" text-anchor="middle" class="ink">共有する</text>
+        <line x1="625" y1="80" x2="625" y2="138" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="633" y="114" class="ink">設定を読む</text>
+        <line x1="170" y1="150" x2="283" y2="80" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="190" y="108" class="ink">編集・保存</text>
+        <line x1="435" y1="165" x2="548" y2="165" class="stroke-spark" stroke-width="1.5" marker-end="url(#arrow-spark)"/>
+        <text x="492" y="157" text-anchor="middle" class="fill-spark">Emit</text>
+        <line x1="435" y1="270" x2="548" y2="185" class="stroke-spark" stroke-width="1.5" marker-end="url(#arrow-spark)"/>
+        <text x="500" y="244" class="fill-spark">Emit</text>
+        <line x1="625" y1="190" x2="625" y2="248" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+        <text x="633" y="224" class="ink">頂点を渡す</text>
+      </svg>
+    </div>
+    <figcaption>図{{ch:map}}-1　部品どうしの関係。じょうろ（ParticleEmitter）も鉈のスイッチ（WeaponSparkEmitter）も、同じ飼育係（ParticleSystem）に「粒を出して」と頼むだけです。</figcaption>
+  </figure>
+  <div class="box point">
+    <span class="box-label">ここがポイント</span>
+    <p>「<strong>いつ・どこから出すか</strong>」と「<strong>出た粒がどう動き、どう見えるか</strong>」を、別々の部品に分けたのが一番大事な設計です。前の実装では、鉈のプログラムの中に火花の色や太さまで書いてありました。分けたおかげで、たとえばボトルが割れたときの破片も、「割れたら出す」部品と「破片のレシピ」を用意するだけで作れます。</p>
+  </div>
+  <h3>ファイルの置き場所</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>場所</th><th>入っているもの</th></tr></thead>
+      <tbody>
+        <tr><td><code>Source/System/Render/Particle/</code></td><td>ParticleEffect・ParticleEffectLibrary・ParticleEffectEditor・ParticleSystem</td></tr>
+        <tr><td><code>Shader/</code></td><td>ParticleStreakPixelShader・ParticleSoftPixelShader・ParticleTexturePixelShader</td></tr>
+        <tr><td><code>Source/Component/Common/</code></td><td>ParticleEmitter・PingPongMover</td></tr>
+        <tr><td><code>Source/Component/Enemy/</code></td><td>WeaponSparkEmitter</td></tr>
+        <tr><td><code>Source/Scene/</code>・<code>Json/</code></td><td>ParticleScene と、そのシーンデータ ParticleScene.json</td></tr>
+        <tr><td><code>assets/Data/Particle/</code></td><td>レシピのファイル CleaverSpark.json・CleaverSparkGlow.json・DustPuff.json</td></tr>
+        <tr><td><code>assets/Model/ParticleTestFloor/</code></td><td>練習場の白い床のモデル</td></tr>
+        <tr><td><code>tests/</code></td><td>ParticleTests.cpp と、それを動かす RunParticleTests.ps1</td></tr>
+      </tbody>
+    </table>
+  </div>

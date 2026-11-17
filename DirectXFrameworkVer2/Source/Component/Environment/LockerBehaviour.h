@@ -9,14 +9,14 @@ class FirstPersonCamera;
 class PlayerMover;
 enum class LockerState
 {
-	CLOSED_OUTSIDE,		//プレイヤーが外にいて扉が閉じている
-	OPENING_FOR_ENTRY,	//入るために扉を開いている
-	MOVING_INSIDE,		//カメラをロッカー内へ移動している
-	CLOSING_AFTER_ENTRY,//入った後に扉を閉じている
-	CLOSED_INSIDE,		//プレイヤーが中にいて扉が閉じている
-	OPENING_FOR_EXIT,	//出るために扉を開いている
-	MOVING_OUTSIDE,		//カメラを元の位置へ戻している
-	CLOSING_AFTER_EXIT	//出た後に扉を閉じている
+	ClosedOutside,		//プレイヤーが外にいて扉が閉じている
+	OpeningForEntry,	//入るために扉を開いている
+	MovingInside,		//カメラをロッカー内へ移動している
+	ClosingAfterEntry,//入った後に扉を閉じている
+	ClosedInside,		//プレイヤーが中にいて扉が閉じている
+	OpeningForExit,	//出るために扉を開いている
+	MovingOutside,		//カメラを元の位置へ戻している
+	ClosingAfterExit	//出た後に扉を閉じている
 };
 /**
  * @brief ロッカーの開閉を行うクラス
@@ -35,7 +35,7 @@ private:
 	float mCurrentDegree = 0.0f;									//ロッカーの現在の角度
 	float mAngularSpeed = 0.0f;										//1秒あたりの回転速度
 	float mTargetAngle = 0.0f;										//現在目指している開閉角度
-	LockerState mLockerState = LockerState::CLOSED_OUTSIDE;		//現在のロッカーとプレイヤーの状態
+	LockerState mLockerState = LockerState::ClosedOutside;		//現在のロッカーとプレイヤーの状態
 
 	//プレイヤーカメラ関係
 	Transform* mFirstPersonCamT = nullptr;							//一人称カメラオブジェクトのトランスフォーム 移中に視点入力を停止する
@@ -54,7 +54,6 @@ private:
 	float mCameraTransitionElapsedTime = 0.0f;					//カメラ遷移の経過時間
 
 	bool IsDoorTransitioning() const;
-	bool IsCameraTransitioning() const;
 	void BeginDoorTransition(float targetAngle, LockerState transitionState);
 	void BeginCameraTransition(bool moveOutside);
 	void CompleteDoorTransition();
@@ -62,7 +61,7 @@ private:
 	void SetPlayerControlEnabled(bool enabled);
 	void UpdateTransitionCamera(float deltaTime);
 public:
-	LockerBehaviour(GameObject* owner, const int& updateOrder = 100);
+	LockerBehaviour(GameObject* owner, int updateOrder = 100);
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	void ApplyRotation(float deltaTime);
@@ -72,5 +71,5 @@ public:
 	void SetLockerCameraObject(GameObject* gameObject) { mLockerCamTObj.Set(gameObject); }
 	GameObject* GetLockerCameraObject() const { return mLockerCamTObj.Get(); }
 	void RequestTransitionCamera();
-	bool GetIsCameraTransitioning() const { return IsCameraTransitioning(); }
+	bool IsCameraTransitioning() const;
 };

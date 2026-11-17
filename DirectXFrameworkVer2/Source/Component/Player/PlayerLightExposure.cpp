@@ -12,7 +12,7 @@
  */
 PlayerLightExposure::PlayerLightExposure(
 	GameObject* owner,
-	const int& updateOrder)
+	int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -41,9 +41,9 @@ void PlayerLightExposure::UpdateRuntime(float deltaTime)
 	for (Collider* markerCollider : markerColliders)
 	{
 		if (!markerCollider ||
-			!markerCollider->GetEnable() ||
+			!markerCollider->IsEnabled() ||
 			!markerCollider->GetOwner() ||
-			!markerCollider->GetOwner()->GetActive())
+			!markerCollider->GetOwner()->IsActive())
 		{
 			continue;
 		}

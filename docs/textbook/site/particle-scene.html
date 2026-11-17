@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第11章 練習場 ParticleScene｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第11章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html" aria-current="page"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第11章</div>
+      <h1 class="chapter-title">練習場 ParticleScene</h1>
+<p>火花の色や量は、実際に見ながら決めるのがいちばんです。そこで、見た目を調整するためだけのシーンを作りました。白い床の上に、次のものを置いています。</p>
+  <ul>
+    <li><strong>SparkPreview</strong>（左）：火花のレシピを1秒に40個出し続ける噴水。</li>
+    <li><strong>GlowPreview</strong>（中央）：こすれる所の光を出し続ける。</li>
+    <li><strong>DustPreview</strong>（右）：砂ぼこりを1.5秒ごとに12個まとめて出す。</li>
+    <li><strong>WardenDragPreview</strong>（奥）：鉈を引きずって往復する敵。Playを押すと歩き出し、本物の火花が出ます。</li>
+  </ul>
+  <p>3つの噴水は<code>PreviewInEdit</code>がONなので、Playを押さなくても粒が出続けます。Inspectorで値を変えると、その場で見た目が変わります。</p>
+
+  <h3 id="sec-1">11-1　シーンのクラス</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Scene/ParticleScene.h">ParticleScene.h</span><span class="code-lines">全18行</span></figcaption><pre><code class="language-cpp">#pragma once
+#include "Scene.h"
+
+/**
+ * @brief パーティクルの見た目を調整するためのシーン
+ *
+ * 白い床の上に、設定ごとの発生元（火花・光・煙・血しぶき・ガラス片）と、鉈を引きずって往復する敵を置く。
+ * ParticleEmitterはEdit中も粒を出し続けるため、Inspectorで値を変えながらその場で見た目を確かめられる。
+ * 血しぶきとガラス片は、本編の攻撃や瓶と同じく一定間隔でまとめて出し、出た瞬間から消えるまでをくり返し見られるようにする。
+ * 敵の火花はPlay中に往復させたときだけ出る。調整した設定は各Inspectorの「Save」でassets/Data/Particleへ保存され、
+ * ゲーム本編でも同じ名前の設定を使う発生元へ反映される。
+ */
+class ParticleScene : public Scene
+{
+public:
+	/** @brief 操作するプレイヤーがいないためUI用の入力へ切り替え、ParticleScene用のシーンデータを指定する */
+	ParticleScene();
+};</code></pre></figure>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Scene/ParticleScene.cpp">ParticleScene.cpp</span><span class="code-lines">全9行</span></figcaption><pre><code class="language-cpp">#include "ParticleScene.h"
+#include "InputAction.h"
+
+ParticleScene::ParticleScene()
+{
+	// 視点を操作するプレイヤーがいないため、ゲーム操作用の入力割り当てでマウスを取られないようにする。
+	InputAction::ChangeActionMap(ActionMap::UI);
+	mSceneJsonPath = "Json/ParticleScene.json";
+}</code></pre></figure>
+  <div class="explain">
+    <p>シーンのクラスは、どのJSONファイルから物を並べるか（<code>mSceneJsonPath</code>）を決めるだけです。操作するプレイヤーがいないので、入力の割り当てをUI用（<code>ActionMap::UI</code>）にしています。ゲーム用にすると、マウスが視点の操作に取られてしまうからです。</p>
+  </div>
+
+  <h3 id="sec-2">11-2　シーンを選べるようにする</h3>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.h">SceneManager.h</span><span class="code-lines">11〜19行目</span></figcaption><pre><code class="language-cpp">enum class SceneName
+{
+	Title,
+	DebugScene,
+	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
+	Alpha = 3,
+	Loading = 4,
+	Particle = 5,	// パーティクルの見た目を調整するためのシーン
+};</code></pre></figure>
+  <div class="explain">
+    <p>シーンの名前の一覧に<code>Particle = 5</code>を追加しました。番号を書いているのは、保存されたデータと番号がずれないようにするためです。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.cpp">SceneManager.cpp</span><span class="code-lines">16〜33行目</span></figcaption><pre><code class="language-cpp">const char* SceneNameToString(SceneName sceneName)
+{
+    switch (sceneName)
+    {
+    case SceneName::Title:
+        return "Title";
+    case SceneName::DebugScene:
+        return "DebugScene";
+    case SceneName::Alpha:
+        return "AlphaScene";
+    case SceneName::Loading:
+        return "LoadingScene";
+    case SceneName::Particle:
+        return "ParticleScene";
+    default:
+        return "Unknown";
+    }
+}</code></pre></figure>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Scene/Manager/SceneManager.cpp">SceneManager.cpp</span><span class="code-lines">377〜399行目</span></figcaption><pre><code class="language-cpp">std::unique_ptr&lt;Scene&gt; SceneManager::CreateScene(SceneName sceneName)
+{
+    switch (sceneName)
+    {
+    case SceneName::DebugScene:
+        return std::make_unique&lt;DebugScene&gt;();
+
+    case SceneName::Alpha:
+        return std::make_unique&lt;AlphaScene&gt;();
+
+    case SceneName::Title:
+        return std::make_unique&lt;TitleScene&gt;();
+
+    case SceneName::Loading:
+        return std::make_unique&lt;LoadingScene&gt;();
+
+    case SceneName::Particle:
+        return std::make_unique&lt;ParticleScene&gt;();
+
+    default:
+        return nullptr;
+    }
+}</code></pre></figure>
+  <div class="explain">
+    <p>1つ目は、シーンの名前を画面に表示する文字に変える関数、2つ目は、名前から本物のシーンを作る関数です。どちらも<code>switch</code>（名前ごとの分かれ道）に<code>Particle</code>の場合を足しました。<code>std::make_unique</code>は、新しいシーンを作って、持ち主を1人に決めた状態で渡す命令です。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/System/Debug/Debugger.cpp">Debugger.cpp</span><span class="code-lines">664〜671行目</span></figcaption><pre><code class="language-cpp">    else if (ImGui::Button("AlphaScene"))
+    {
+        sceneManager.RequestChangeScene(SceneName::Alpha);
+    }
+    else if (ImGui::Button("ParticleScene"))
+    {
+        sceneManager.RequestChangeScene(SceneName::Particle);
+    }</code></pre></figure>
+  <div class="explain">
+    <p>デバッグ用のウィンドウに「ParticleScene」ボタンを追加しました。押すと、練習場に切り替わります。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/ComponentFactory.cpp">ComponentFactory.cpp</span><span class="code-lines">39〜41行目</span></figcaption><pre><code class="language-cpp">#include "Enemy/WeaponSparkEmitter.h"
+#include "ParticleEmitter.h"
+#include "PingPongMover.h"</code></pre></figure>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/ComponentFactory.cpp">ComponentFactory.cpp</span><span class="code-lines">115〜120行目</span></figcaption><pre><code class="language-cpp">    REGISTER_COMPONENT(WeaponSparkEmitter)
+    REGISTER_COMPONENT(NavMeshSurface)
+    REGISTER_COMPONENT(NavMeshAgent)
+    REGISTER_COMPONENT(LightComponent)
+    REGISTER_COMPONENT(ParticleEmitter)
+    REGISTER_COMPONENT(PingPongMover)</code></pre></figure>
+  <div class="explain">
+    <p><code>ComponentFactory</code>（部品工場）に、新しい部品を登録しました。シーンのJSONに<code>"Type": "ParticleEmitter"</code>と書いてあると、工場がこの名前を見て部品を作ります。登録を忘れると、シーンを読み込んでも部品が付きません。</p>
+  </div>
+
+  <h3 id="sec-3">11-3　敵を往復させる PingPongMover</h3>
+  <p>敵のAIを動かすと、プレイヤーを探して歩き回ってしまい、見たい所を歩いてくれません。そこで、決まった道をまっすぐ往復するだけの部品を作りました。卓球（ピンポン）の球のように、端まで行ったら折り返します。</p>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.h">PingPongMover.h</span><span class="code-lines">全47行</span></figcaption><pre><code class="language-cpp">#pragma once
+#include "Component.h"
+#include &lt;SimpleMath.h&gt;
+
+/**
+ * @brief Play中、開始時の正面（+Z）へ一定の速さで往復させる
+ *
+ * AIや入力を持たないGameObjectを動かし、歩きながら出す火花のように「動いていないと見えない」演出を
+ * テスト用シーンで確かめるために使う。折り返すときは向きを180度変え、進む向きを向いたまま歩かせる。
+ * 移動は親に対するローカル空間で行うため、親を動かしても往復の経路は親と一緒に動く。
+ */
+class PingPongMover : public Component
+{
+	DECLARE_COMPONENT(PingPongMover)
+
+public:
+	/**
+	 * @brief 設定値を登録し、InspectorとJSONで定義を共有する
+	 * @param owner 所有するゲームオブジェクト
+	 * @param updateOrder 更新順序。後から更新するComponentが移動後の位置を使えるよう、既定では先に更新する
+	 */
+	PingPongMover(GameObject* owner, int updateOrder = 10);
+
+	/** @brief Play開始時の位置と向きを往復の起点として記録する */
+	void StartRuntime() override;
+	void UpdateRuntime(float deltaTime) override;
+
+	/**
+	 * @brief 起点からの移動量を、端で折り返しながら進める
+	 * @param travel 起点からの移動量。0～distanceの範囲で更新する
+	 * @param directionSign 進む向き。+1で起点から離れ、-1で起点へ戻る。折り返すと反転する
+	 * @param step このフレームに進む距離
+	 * @param distance 往復する片道の距離
+	 */
+	static void AdvanceTravel(float&amp; travel, float&amp; directionSign, float step, float distance);
+
+private:
+	float mDistance = 40.0f;		//往復する片道の距離（ワールド単位）
+	float mSpeed = 14.0f;			//進む速さ（ワールド単位/秒）。既定値は敵の歩く速さに合わせている
+	bool mFaceMoveDirection = true;	//折り返すときに向きを180度変え、進む向きを向かせるか
+
+	DirectX::SimpleMath::Vector3 mStartPosition = DirectX::SimpleMath::Vector3::Zero;	//往復の起点のローカル座標
+	DirectX::SimpleMath::Quaternion mStartRotation = DirectX::SimpleMath::Quaternion::Identity;	//起点での向き
+	DirectX::SimpleMath::Vector3 mMoveDirection = DirectX::SimpleMath::Vector3::UnitZ;	//起点から離れる水平な単位ベクトル（ローカル空間）
+	float mTravel = 0.0f;			//起点からの移動量
+	float mDirectionSign = 1.0f;	//+1で起点から離れ、-1で起点へ戻る
+};</code></pre></figure>
+  <div class="explain">
+    <p>更新の順番<code>updateOrder</code>を10にして、ほかの部品（初期値は100）より先に動くようにしています。後から動く鉈のスイッチが、移動した後の位置を使えるようにするためです。<code>AdvanceTravel</code>は計算だけをする<code>static</code>関数なので、テストから直接確かめられます。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.cpp">PingPongMover.cpp</span><span class="code-lines">1〜36行目</span></figcaption><pre><code class="language-cpp">#include "PingPongMover.h"
+#include "Transform.h"
+#include "Physics/MathUtility.h"
+#include &lt;algorithm&gt;
+
+using DirectX::SimpleMath::Quaternion;
+using DirectX::SimpleMath::Vector3;
+
+PingPongMover::PingPongMover(GameObject* owner, int updateOrder)
+	: Component(owner, updateOrder)
+{
+	RegisterFloatProperty("Distance", "Distance", mDistance, 0.5f, 0.0f, 1000.0f);
+	RegisterFloatProperty("Speed", "Speed", mSpeed, 0.5f, 0.0f, 500.0f);
+	RegisterBoolProperty("FaceMoveDirection", "Face Move Direction", mFaceMoveDirection);
+}
+
+void PingPongMover::StartRuntime()
+{
+	mTravel = 0.0f;
+	mDirectionSign = 1.0f;
+	if (!mTransform)
+	{
+		return;
+	}
+	mStartPosition = mTransform-&gt;GetLocalPosition();
+	mStartRotation = mTransform-&gt;GetLocalRotation();
+	// 歩かせる用途なので、傾いて置かれていても上下へは動かさず、正面を水平面へ投影した向きへ進める。
+	mMoveDirection = Vector3::Transform(Vector3::UnitZ, mStartRotation);
+	mMoveDirection.y = 0.0f;
+	// 真上や真下を向けて置かれていると水平な正面が無いため、ローカルの+Zへ進める。
+	if (mMoveDirection.LengthSquared() &lt;= MathUtility::ZeroEpsilon)
+	{
+		mMoveDirection = Vector3::UnitZ;
+	}
+	mMoveDirection.Normalize();
+}</code></pre></figure>
+  <div class="explain">
+    <p>Play開始時に、今の位置と向きを「出発点」として覚えます。進む向きは、置いた向きの正面（+Z）です。<code>y</code>を0にして水平にするのは、歩かせる部品なので、少し傾けて置いても空中へ歩いていかないようにするためです。真上や真下を向けて置かれていて水平の向きが作れないときは、+Zに進みます。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Source/Component/Common/PingPongMover.cpp">PingPongMover.cpp</span><span class="code-lines">38〜76行目</span></figcaption><pre><code class="language-cpp">void PingPongMover::UpdateRuntime(float deltaTime)
+{
+	const float distance = (std::max)(MathUtility::FiniteOr(mDistance, 0.0f), 0.0f);
+	if (!mTransform || distance &lt;= MathUtility::ZeroEpsilon)
+	{
+		return;
+	}
+
+	const float step = (std::max)(MathUtility::FiniteOr(mSpeed, 0.0f), 0.0f) * (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
+	const float previousSign = mDirectionSign;
+	AdvanceTravel(mTravel, mDirectionSign, step, distance);
+	mTransform-&gt;SetLocalPosition(mStartPosition + mMoveDirection * mTravel);
+
+	if (mFaceMoveDirection &amp;&amp; mDirectionSign != previousSign)
+	{
+		// 戻る間は起点での向きから真上を軸に半回転させ、進む向きを向かせる。
+		// 起点の向きの後に回すため、起点で傾けて置いていてもその傾きを保ったまま向きだけが反転する。
+		const Quaternion turn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PI);
+		mTransform-&gt;SetLocalRotation(mDirectionSign &gt; 0.0f ? mStartRotation : mStartRotation * turn);
+	}
+}
+
+void PingPongMover::AdvanceTravel(float&amp; travel, float&amp; directionSign, float step, float distance)
+{
+	travel += directionSign * step;
+	// 端を越えた分は折り返した向きへ進め、端で一瞬止まらず一定の速さで往復させる。
+	if (travel &gt;= distance)
+	{
+		travel = distance - (travel - distance);
+		directionSign = -1.0f;
+	}
+	else if (travel &lt;= 0.0f)
+	{
+		travel = -travel;
+		directionSign = 1.0f;
+	}
+	// 1フレームで往復の距離より長く進んだ場合も、経路の外へ出ないよう範囲内へ収める。
+	travel = std::clamp(travel, 0.0f, distance);
+}</code></pre></figure>
+  <div class="explain">
+    <p><code>UpdateRuntime</code>は、「進む距離 ＝ 速さ × 時間」を<code>AdvanceTravel</code>に渡して、出発点からの距離を進めます。位置は「出発点 ＋ 向き × 距離」です。進む向きが変わったフレームだけ、体の向きを変えます。戻るときは、出発時の向きから真上を軸に半回転（180度）させます。</p>
+    <p><code>AdvanceTravel</code>は、端を越えた分だけ折り返します。たとえば往復の距離が10で、今の位置が8から5進むと13になり、越えた3だけ戻って<strong>7</strong>、向きは「戻る」になります。端でいったん止まらないので、一定の速さで往復します。最後の<code>std::clamp</code>は、1フレームで往復の距離より長く進んでも、道の外に出ないための安全装置です。</p>
+  </div>
+
+  <h3 id="sec-4">11-4　シーンのデータ（ParticleScene.json）</h3>
+  <p>シーンに置く物と、その部品の設定は、JSONファイルに書いてあります。ファイルの先頭の<code>"Objects": [</code>から始まる一覧の中で、1つの<code>{ }</code>が1つの物（GameObject）です。ここでは、教科書を書いた時点の8つを順に見ます。</p>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">3〜37行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 14.0,
+                        "z": -40.0
+                    },
+                    "Rotation": {
+                        "w": 0.9914448613738104,
+                        "x": 0.13052619222005157,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GameCamera",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "502b8b25-0f442f1f-93be33a8-0e121097"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>GameCamera</strong>：ゲーム画面のカメラ。床から高さ14、手前40の所から、15度だけ見下ろしています。<code>Rotation</code>はクォータニオンという、回転を4つの数で表す方法で書かれています（x＝sin(7.5°)、w＝cos(7.5°)で、x軸まわりに15度）。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">38〜79行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 30.0,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 20.0,
+                        "z": -55.0
+                    },
+                    "Rotation": {
+                        "w": 0.9876883405951378,
+                        "x": 0.15643446504023087,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SceneCamera",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "47963b4e-8d35e827-0975d2bb-3bb05644"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>SceneCamera</strong>：エディタで自由に飛び回れるカメラ（<code>SceneCameraController</code>付き）。シーンの中で2番目のカメラが、エディタ用の画面に割り当てられます。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">80〜141行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "ParticleTestFloor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "ParticleTestFloor",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.5,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 60.0,
+                        "y": 0.5,
+                        "z": 60.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.0,
+                        "y": 2.0,
+                        "z": 2.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Floor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9e438256-8ef36a0c-110ab499-a4a2a23d"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>Floor</strong>：床。1辺2の立方体のモデルを、横に60倍・縦に0.5倍した、120×1×120の平たい箱です。中心を0.5下げているので、上の面がちょうど高さ0になります。<code>BoxCollider</code>（当たり判定の箱）も同じ大きさなので、火花の床探しの光線が当たります。モデルは、<a href="#sec-5">11-5</a>の白い床です。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">142〜187行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.9399999976158142,
+                        0.8500000238418579
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 2.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 90.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 30.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "134a33c5-9c08af7f-926d343e-ae9cd9f0"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>Light</strong>：高さ30に置いた電球（<code>LightType: 0</code>＝点光源）。届く距離は90です。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">188〜244行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "Warden_DragWalk_v30",
+                    "CastShadow": true,
+                    "Enable": true,
+                    "Loop": true,
+                    "ModelPass": "Warden_Mesh_v30",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -20.0,
+                        "y": 0.0,
+                        "z": 20.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071067811865476,
+                        "x": 0.0,
+                        "y": 0.7071067811865476,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.14,
+                        "y": 0.14,
+                        "z": 0.14
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Distance": 40.0,
+                    "Enable": true,
+                    "FaceMoveDirection": true,
+                    "Speed": 14.0,
+                    "Type": "PingPongMover"
+                },
+                {
+                    "Enable": true,
+                    "Type": "WeaponSparkEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WardenDragPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1b3f1767-011ca20c-22663611-0497be5e"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>WardenDragPreview</strong>：敵のモデルと、鉈を引きずって歩くアニメーション<code>Warden_DragWalk_v30</code>を、くり返し再生します。大きさ0.14倍は、本編の敵と同じです。<code>Rotation</code>のy＝0.707、w＝0.707は「y軸まわりに90度」で、正面が+Xを向きます。<code>PingPongMover</code>で、速さ14（本編の歩く速さ）、片道40を往復します。<code>WeaponSparkEmitter</code>は設定を書いていないので、すべて初期値です。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">245〜294行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -10.0,
+                        "y": 0.2,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "Direction": {
+                        "x": -0.5,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "CleaverSpark",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 256,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 40.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SparkPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0278aec7-a26976fa-accced5a-6e89b1ed"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>SparkPreview</strong>：火花のレシピを、1秒に40個、左上向き（<code>Direction</code>が x＝−0.5、y＝1）に出し続けます。床から0.2の高さに置いて、床ではね返る様子も見られるようにしています。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">295〜344行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.2,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "CleaverSparkGlow",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 32,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 40.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GlowPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1123612c-11886899-625ad761-346f855a"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>GlowPreview</strong>：こすれる所の光を、1秒に40個出し続けます。光は寿命が短いので、上限は32個で足ります。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/Json/ParticleScene.json">ParticleScene.json</span><span class="code-lines">345〜394行目</span></figcaption><pre><code class="language-json">        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 10.0,
+                        "y": 0.5,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 12,
+                    "BurstInterval": 1.5,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "DustPuff",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 128,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 1.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DustPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "4c00d5e2-a9c769e6-6a718a77-4c09f6e9"
+        },</code></pre></figure>
+  <div class="explain">
+    <p><strong>DustPreview</strong>：砂ぼこりを、1秒あたりの数は0、1.5秒ごとに12個まとめて、半径1の球の中に散らして出します。</p>
+  </div>
+
+  <h3 id="sec-5">11-5　白い床のモデル</h3>
+  <p>最初は、何も貼っていない立方体のモデルを床にしていました。ところが、このゲームのモデル用シェーダーは「画像の色 × 照明」で色を決めるので、画像が無いと<strong>真っ黒</strong>になります。そこで、白い画像（4×4ピクセルの真っ白なPNG）を貼った練習場専用の床を作りました。</p>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/assets/Model/ParticleTestFloor/ParticleTestFloor.mtl">ParticleTestFloor.mtl</span><span class="code-lines">全9行</span></figcaption><pre><code class="language-plaintext">newmtl FloorWhite
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ns 0.000000
+d 1.000000
+illum 1
+map_Kd ParticleTestFloor_White.png</code></pre></figure>
+  <div class="explain">
+    <p>MTLは、モデルの材質（色やつや）を書くファイルです。<code>Kd</code>は基本の色（白）、<code>map_Kd</code>は貼る画像のファイル名です。<code>Ks 0</code>でつやを消しています。</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-file" title="DirectXFrameworkVer2/assets/Model/ParticleTestFloor/ParticleTestFloor.obj">ParticleTestFloor.obj</span><span class="code-lines">全38行</span></figcaption><pre><code class="language-plaintext">mtllib ParticleTestFloor.mtl
+o ParticleTestFloor
+v 1.000000 1.000000 -1.000000
+v 1.000000 -1.000000 -1.000000
+v 1.000000 1.000000 1.000000
+v 1.000000 -1.000000 1.000000
+v -1.000000 1.000000 -1.000000
+v -1.000000 -1.000000 -1.000000
+v -1.000000 1.000000 1.000000
+v -1.000000 -1.000000 1.000000
+vt 0.625000 0.500000
+vt 0.875000 0.500000
+vt 0.875000 0.750000
+vt 0.625000 0.750000
+vt 0.375000 0.750000
+vt 0.625000 1.000000
+vt 0.375000 1.000000
+vt 0.375000 0.000000
+vt 0.625000 0.000000
+vt 0.625000 0.250000
+vt 0.375000 0.250000
+vt 0.125000 0.500000
+vt 0.375000 0.500000
+vt 0.125000 0.750000
+vn 0.0000 1.0000 0.0000
+vn 0.0000 0.0000 1.0000
+vn -1.0000 0.0000 0.0000
+vn 0.0000 -1.0000 0.0000
+vn 1.0000 0.0000 0.0000
+vn 0.0000 0.0000 -1.0000
+usemtl FloorWhite
+s off
+f 1/1/1 5/2/1 7/3/1 3/4/1
+f 4/5/2 3/4/2 7/6/2 8/7/2
+f 8/8/3 7/9/3 5/10/3 6/11/3
+f 6/12/4 2/13/4 4/5/4 8/14/4
+f 2/13/5 1/1/5 3/4/5 4/5/5
+f 6/11/6 5/10/6 1/1/6 2/13/6</code></pre></figure>
+  <div class="explain">
+    <p>OBJは、モデルの形を書くファイルです。<code>v</code>は頂点の位置（立方体の8つの角）、<code>vt</code>はUV、<code>vn</code>は面の向き（法線）、<code>f</code>は「どの頂点をつないで面を作るか」です。中身は元の<code>Default.obj</code>と同じ立方体で、<code>mtllib</code>と<code>usemtl</code>だけを、白い床の材質に変えています。</p>
+  </div>
+
+  <h3 id="sec-6">11-6　練習場の使い方</h3>
+  <ol>
+    <li>デバッグウィンドウの「<strong>ParticleScene</strong>」ボタンを押す。</li>
+    <li>Hierarchyで<strong>SparkPreview</strong>を選ぶ。Inspectorの「Effect Settings」で色や速さを変えると、その場で反映されます。</li>
+    <li>気に入ったら「<strong>Save</strong>」を押す。<code>assets/Data/Particle/CleaverSpark.json</code>に保存され、本編の敵の火花も同じ見た目になります。</li>
+    <li>敵の歩きながらの火花を見たいときは「<strong>Play</strong>」を押す。</li>
+    <li>新しいレシピを作るときは、「New Name」に名前を入れて「<strong>Save As</strong>」を押す。</li>
+  </ol>
+  <div class="box point">
+    <span class="box-label">気をつけよう</span>
+    <p>火花や光は「加算」で描くので、白い床の上では、背景と同じ白になって見えにくくなります。火花の見た目を細かく確かめるときは、ライトの<code>Intensity</code>を下げて床を暗くすると見やすくなります。</p>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="weapon-spark.html"><span class="pager-dir">← 前の章</span><span>第10章　鉈の火花 WeaponSparkEmitter</span></a><a class="next" href="tests.html"><span class="pager-dir">次の章 →</span><span>第12章　小テスト ParticleTests</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

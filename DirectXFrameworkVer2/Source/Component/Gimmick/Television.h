@@ -17,7 +17,7 @@ public:
 	 * @param owner テレビ本体
 	 * @param updateOrder 更新順序
 	 */
-	Television(GameObject* owner, const int& updateOrder = -10);
+	Television(GameObject* owner, int updateOrder = -10);
 	/** @brief テレビが破棄された際に、この個体が鳴らしているループ音を止める */
 	~Television() override;
 	/** @brief 最初から点灯しているテレビでもPlay開始時に画面と音をそろえる */

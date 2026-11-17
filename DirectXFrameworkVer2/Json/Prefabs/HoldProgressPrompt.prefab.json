@@ -1,0 +1,188 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "DetectorObject": "",
+                    "Enable": true,
+                    "GamepadIconKey": "prompt_pad_a",
+                    "HoldTextObject": "e3a1c7d4-52b8-4f06-8c19-7d2ea40b6f11",
+                    "KeyIconObject": "b6e4d19a-7c25-4f83-9a1e-5d0c3f72e844",
+                    "KeyboardIconKey": "prompt_key_f",
+                    "NameTextObject": "f49b2e68-0c7d-4a13-b5e2-16c8d93a7f22",
+                    "RingObject": "c8d05f3a-6e21-4b79-a4d3-9f1b72e60c33",
+                    "Type": "HoldProgressPrompt"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressPrompt",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 160.0,
+                        "y": 160.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_ring",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressRing",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "c8d05f3a-6e21-4b79-a4d3-9f1b72e60c33"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": -14.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 40.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "prompt_key_f",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressKeyIcon",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "b6e4d19a-7c25-4f83-9a1e-5d0c3f72e844"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 28.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 120.0,
+                        "y": 40.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 32.0,
+                    "Text": "HOLD",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressText",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "e3a1c7d4-52b8-4f06-8c19-7d2ea40b6f11"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 90.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "a72f6d19-3b84-4c5e-91d7-40e8b6c2f544",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 400.0,
+                        "y": 36.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 26.0,
+                    "Text": "対象名",
+                    "Type": "UIText"
+                }
+            ],
+            "Layer": 3,
+            "Name": "HoldProgressName",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "f49b2e68-0c7d-4a13-b5e2-16c8d93a7f22"
+        }
+    ]
+}

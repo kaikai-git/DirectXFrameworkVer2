@@ -3,10 +3,12 @@
 #include <vector>
 
 class Scene;
+class GameObject;
 class WindowManager;
 class Renderer;
 struct LightConstantBuffer;
-struct ShadowLightConstants;
+struct ShadowFrameData;
+enum class DebugView;
 
 /**
  * @brief 一フレームの描画Passとウィンドウ別描画の実行順を管理する
@@ -29,7 +31,7 @@ private:
 	 * @param scene 描画対象のシーン
 	 * @param shadowLight LightManagerが選択した影用ライト情報
 	 */
-	void ExecuteShadowPass(Scene* scene, const ShadowLightConstants& shadowLight);
+	void ExecuteShadowPass(Scene* scene, const ShadowFrameData& shadowLight);
 
 	/**
 	 * @brief 一つのWindowに対して全描画Passを決められた順序で実行する
@@ -64,6 +66,14 @@ private:
 		bool drawDebugger);
 
 	/**
+	 * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
+	 * @param scene 視点にする敵を探すシーン
+	 * @param window 描画中のウィンドウ
+	 * @return 視点にした敵。上書きしなかった場合はnullptr
+	 */
+	const GameObject* ApplyEnemyViewOverride(Scene* scene, WindowManager* window);
+
+	/**
 	 * @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する
 	 * @param renderer PostProcessを実行するRenderer
 	 * @param applyEffects GameViewの場合true。falseでもSceneテクスチャの転送は行う
@@ -71,11 +81,19 @@ private:
 	void ExecutePostProcessPass(Renderer& renderer, bool applyEffects);
 
 	/**
-	 * @brief Sceneと一時的なデバッグ図形を画面上へ重ねる
+	 * @brief ポストプロセス後の画面へ、アイテムのマーカーなどワールド空間のUIを重ねる
+	 * @param scene 描画対象のシーン
+	 * @param renderer World UI Passの状態を設定するRenderer
+	 */
+	void ExecuteWorldUIPass(Scene* scene, Renderer& renderer);
+
+	/**
+	 * @brief ビューの表示設定に従い、Sceneと一時的なデバッグ図形を画面上へ重ねる
 	 * @param scene Sceneに属するデバッグ表示
 	 * @param renderer Overlay描画状態を設定するRenderer
+	 * @param view 表示設定の判定に使う描画先のビュー
 	 */
-	void ExecuteDrawDebugPass(Scene* scene, Renderer& renderer);
+	void ExecuteDrawDebugPass(Scene* scene, Renderer& renderer, DebugView view);
 
 	/**
 	 * @brief UIを描画し、対象ウィンドウではImGuiも描画する

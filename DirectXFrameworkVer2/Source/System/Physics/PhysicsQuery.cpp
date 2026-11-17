@@ -2,33 +2,6 @@
 #include "Collider.h"
 #include "Transform.h"
 
-namespace
-{
-    /**
-     * @brief 指定したオブジェクトが所有者自身またはその子孫か判定する
-     * @param object 判定対象のGameObject
-     * @param owner 除外対象のルートGameObject
-     * @return owner配下にobjectが含まれる場合はtrue
-     */
-    bool IsOwnerOrDescendant(GameObject* object, GameObject* owner)
-    {
-        if (!object || !owner)
-        {
-            return false;
-        }
-
-        for (GameObject* current = object; current; current = current->GetParent())
-        {
-            if (current == owner)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-}
-
 /**
  * @brief 共通フィルターを適用したColliderを列挙し、個別の衝突判定へ渡す
  * @param filter Active、owner、LayerMaskなどの問い合わせ条件
@@ -51,9 +24,9 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
     for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
     {
         // 無効なObjectや自己階層を判定対象に含めると、移動元自身との衝突が発生する。
-        if (!object || !object->GetActive() ||
+        if (!object || !object->IsActive() ||
             object == filter.ignoredObject ||
-            IsOwnerOrDescendant(object, filter.ignoredRoot))
+            object->IsSelfOrDescendantOf(filter.ignoredRoot))
         {
             continue;
         }
@@ -74,11 +47,11 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
         }
 
         // 1つのGameObjectに複数Colliderがある場合も、各問い合わせへ個別に通知する。
-        for (const auto& component : object->components)
+        for (const auto& component : object->mComponents)
         {
             Collider* collider = dynamic_cast<Collider*>(component.get());
             // Collider以外のComponentと無効化されたColliderは物理問い合わせから除外する。
-            if (!collider || !collider->GetEnable())
+            if (!collider || !collider->IsEnabled())
             {
                 continue;
             }

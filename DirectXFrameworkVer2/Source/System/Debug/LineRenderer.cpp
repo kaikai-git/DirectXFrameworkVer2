@@ -1,31 +1,31 @@
 ﻿#include "LineRenderer.h"
 #include <iostream>
 
-std::vector<Vertex3D> LineRenderer::s_Vertices;
-std::vector<unsigned int> LineRenderer::s_Indices;
-IndexBuffer LineRenderer::s_IndexBuffer;
-VertexBuffer<Vertex3D> LineRenderer::s_VertexBuffer;
-Shader LineRenderer::s_Shader;
-bool LineRenderer::s_IsInitialized = false;
+std::vector<Vertex3D> LineRenderer::sVertices;
+std::vector<unsigned int> LineRenderer::sIndices;
+IndexBuffer LineRenderer::sIndexBuffer;
+VertexBuffer<Vertex3D> LineRenderer::sVertexBuffer;
+Shader LineRenderer::sShader;
+bool LineRenderer::sIsInitialized = false;
 
 //以下newしない軽量化
 void LineRenderer::Init()
 {
-	s_IsInitialized = false;
-	s_Vertices.resize(2);
-	s_Indices = { 0, 1 };
+	sIsInitialized = false;
+	sVertices.resize(2);
+	sIndices = { 0, 1 };
 
-	s_VertexBuffer.Create(s_Vertices); // 仮データ
-	s_IndexBuffer.Create(s_Indices);
-	if (FAILED(s_Shader.Create(
+	sVertexBuffer.Create(sVertices); // 仮データ
+	sIndexBuffer.Create(sIndices);
+	if (FAILED(sShader.Create(
 		"Shader/VertexShader.hlsl",
 		"Shader/DebugLinePixelShader.hlsl",
-		InputElementType::MODEL)))
+		InputElementType::Model)))
 	{
 		return;
 	}
 
-	s_IsInitialized = true;
+	sIsInitialized = true;
 
 }
 
@@ -37,23 +37,23 @@ void LineRenderer::DrawLine(Renderer* renderer, const DirectX::SimpleMath::Vecto
 		return;
 	}
 
-	if (!s_IsInitialized)
+	if (!sIsInitialized)
 	{
 		Init();
-		if (!s_IsInitialized) return;
+		if (!sIsInitialized) return;
 	}
 
-	s_Vertices[0].position = Vector3(start.x, start.y, start.z);	//始点
-	s_Vertices[1].position = Vector3(end.x, end.y, end.z);	//終点
+	sVertices[0].position = Vector3(start.x, start.y, start.z);	//始点
+	sVertices[1].position = Vector3(end.x, end.y, end.z);	//終点
 
-	s_Vertices[0].color = Color(color.x, color.y, color.z, 1);
-	s_Vertices[1].color = Color(color.x, color.y, color.z, 1);
+	sVertices[0].color = Color(color.x, color.y, color.z, 1);
+	sVertices[1].color = Color(color.x, color.y, color.z, 1);
 
 
-	s_Indices[0] = 0;
-	s_Indices[1] = 1;
+	sIndices[0] = 0;
+	sIndices[1] = 1;
 
-	s_VertexBuffer.Update(s_Vertices);	//更新
+	sVertexBuffer.Update(sVertices);	//更新
 
 	Matrix r, t, s;
 
@@ -73,12 +73,12 @@ void LineRenderer::DrawLine(Renderer* renderer, const DirectX::SimpleMath::Vecto
 	// トポロジーをセット（プリミティブタイプ）
 	devicecontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
-	s_Shader.SetGPU();
-	s_VertexBuffer.SetGPU();
-	s_IndexBuffer.SetGPU();
+	sShader.SetGPU();
+	sVertexBuffer.SetGPU();
+	sIndexBuffer.SetGPU();
 
 	devicecontext->DrawIndexed(
-		(UINT)s_Indices.size(),	// 描画するインデックス数
+		(UINT)sIndices.size(),	// 描画するインデックス数
 		0,					// 最初のインデックスバッファの位置
 		0);
 }

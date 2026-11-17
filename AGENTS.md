@@ -221,6 +221,7 @@ return result;
 * 複数回の反復処理を行う理由が説明されているか
 * 既存の有用なコメントを削除していないか
 * コメントが単なるコードの日本語訳になっていないか
+* 追加・変更した名前が、後述の命名規約に沿っているか
 
 コメント不足がある場合は、作業完了とせず、不足しているコメントを追加してから完了すること。
 
@@ -238,3 +239,67 @@ return result;
 を理解できる状態にすること。
 
 特に衝突判定・AI・描画・数学処理など、ゲームプログラム上の重要な処理については、コードだけでは意図が読み取りづらい箇所を残さないこと。
+
+---
+
+# 命名規約
+
+C++およびHLSLのコードを追加・変更する際は、以下の命名規約を守ること。
+既存コードはこの規約に統一済みのため、新しい名前もこれに合わせる。
+
+---
+
+## 1. C++の識別子
+
+| 対象 | 規則 | 例 |
+|---|---|---|
+| クラス・構造体・enum・型エイリアス | Pascal | `PlayerMover`、`CollisionHit`、`SceneName` |
+| インターフェース | `I` + Pascal | `IInteracted`、`IShadowCaster` |
+| 関数・メンバ関数 | Pascal | `UpdateMove()`、`ResolveCollision()` |
+| クラスのメンバ変数（アクセス指定に関係なく） | `m` + Pascal | `mCapsuleCollider`、`mIsDead` |
+| クラスのstaticメンバ変数 | `s` + Pascal | `sInstance`、`sDevice` |
+| 構造体のフィールド | camel（接頭辞なし） | `distance`、`boundsMin` |
+| ローカル変数・引数 | camel | `requestedMove`、`deltaTime` |
+| 定数（`constexpr`・`static const`。関数内も含む） | Pascal | `MaxRenderLights`、`CollisionEpsilon` |
+| enumの値 | Pascal | `PlayerMoveState::Walk`、`Tag::Player` |
+| 名前空間 | Pascal | `CollisionMath` |
+| マクロ | UPPER_SNAKE | `SAFE_RELEASE` |
+
+* 実行時に値が決まるローカルの`const`変数（`const float allowedDistance = ...`など）は定数ではなくローカル変数として扱い、camelとする。
+* enumは`enum class`で定義する。通常のenumは値がグローバルな名前になり、`Button`や`DebugScene`のようなクラス名と衝突するため。
+* ポインタを表す`p`やboolを表す`b`など、型を表す接頭辞は付けない（`m_pDevice`ではなく`mDevice`）。
+* 引数に`_`は付けない。メンバとは`m`で区別できる。加工した値をローカル変数に持つ場合は、`clampedSpeed`のように意味が分かる名前を付ける。
+* `_`で始まる名前、`__`を含む名前は使わない（C++の予約名と衝突するおそれがある）。
+* 略語は大文字のまま書く（`UIText`、`mCurrentSELabel`、`GetItemID`）。ただし、camelの先頭に来る場合は小文字にする（`uiRect`）。
+* 関数内のstatic変数（シングルトンの`static SceneManager instance;`など）は、ローカル変数と同じくcamelとする。
+* 敵AIの状態クラスは`State` + 状態名とする（`StatePatrol`、`StateChase`）。ファイル名もクラス名に合わせる。
+
+---
+
+## 2. 関数名の付け方
+
+* boolを返す取得関数は`Is` / `Has` / `Can`などで始め、`Get`は使わない（`IsEnabled()`、`IsActive()`、`IsDestroyed()`）。
+* boolを設定する関数は`Set` + 形容詞・過去分詞とする（`SetEnabled(bool)`、`SetActive(bool)`）。
+* 初期化・終了処理は`Init` / `Uninit`に統一する。GPUリソースなど個別の解放は`Release`とする。
+* キーやボタンを引数に取る入力判定（`GetKeyTrigger(key)`、`GetButtonPress(button)`など）は例外として`Get`を使う。
+
+---
+
+## 3. 文字列リテラル
+
+JSONのキーやアセット名は保存済みのシーンデータと結び付いているため、識別子をリネームしても文字列は変更しない。
+ただし、シェーダーのリフレクションで名前を指定する文字列（`GetConstantBufferByName("ShadowLightConstants")`など）はHLSL側の識別子そのものなので、HLSLの名前に合わせて変更する。
+
+---
+
+## 4. HLSLの識別子
+
+| 対象 | 規則 | 例 |
+|---|---|---|
+| 構造体・cbuffer | Pascal（略語は大文字） | `VSInput`、`LightBuffer` |
+| cbufferのメンバ・テクスチャ・サンプラー・構造体のフィールド | camel（`g`などの接頭辞なし） | `shadowStrength`、`sceneTexture` |
+| 関数 | Pascal。エントリポイントは`main` | `ApplyVignette()` |
+| マクロ | UPPER_SNAKE | `MAX_RENDER_LIGHTS` |
+
+* `texture`などHLSLの予約語は名前に使えないため、`mainTexture`のように用途を付ける。
+* HLSLではグローバルと同名のローカル変数を宣言するとローカル側が優先され、意図しない値を参照してしまう。そのため、ローカル変数にはcbufferのメンバと異なる名前を付ける（例: cbufferの`postProcessEnabled`に対し、ローカル変数は`isPostProcessEnabled`）。

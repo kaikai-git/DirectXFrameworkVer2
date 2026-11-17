@@ -2,10 +2,10 @@
 
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
+#include "VerticalButtonMenu.h"
 
 class Button;
 class FadeBehaviour;
-class Image;
 /**
  * @brief タイトルメニューの選択とボタン動作を管理するコンポーネント
  */
@@ -21,31 +21,25 @@ private:
 
 	Button* mStartButton = nullptr;			//「初めから」ボタン
 	Button* mExitButton = nullptr;			//「ゲームを終了」ボタン
-	RectTransform* mStartButtonRect = nullptr;
-	RectTransform* mExitButtonRect = nullptr;
-	RectTransform* mSelectionArrowRect = nullptr;
-	Image* mSelectionArrowImage = nullptr;
 
 	FadeBehaviour* mTitleFade = nullptr;			//シーン遷移前のフェード
-	int mSelectedButtonIndex = 0;			//現在選択しているボタン番号
-	float mPreviousVerticalInput = 0.0f;	//上下入力を1回ずつ処理するための前フレーム値
+	VerticalButtonMenu mButtonMenu;			//「初めから」「ゲームを終了」の選択状態
 	bool mIsTransitioning = false;			//連続入力による二重遷移を防ぐ
 
-	void SelectButton(int buttonIndex);
-	void UpdateButtonSelection();
 	/**
 	 * @brief Startボタンの連続入力を止め、フェード完了後のシーン遷移を開始する
 	 */
 	void BeginStartTransition();
 
 public:
-	TitleMenuController(GameObject* owner, const int& updateOrder = 100);
+	TitleMenuController(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
 	void UpdateRuntime(float deltaTime) override;
 	/**
-	 * @brief 入力更新後の選択状態を参照先のImageへ反映する
-	 * @param renderer 矢印を表示するUIの描画先
+	 * @brief 全Componentの更新後の選択状態に合わせて、矢印を選択中の項目へ移す
+	 *
+	 * マウスによる選択はButtonの更新で変わるため、更新順に左右されないよう描画時に反映する。
 	 */
 	void DrawUI(Renderer* renderer) override;
 };

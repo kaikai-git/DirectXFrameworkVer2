@@ -3,14 +3,14 @@
 
 struct VHSSettings
 {
-    uint gVHSEnabled;
-    float gDistortion;
-    float gChromaticOffset;
-    float gNoiseIntensity;
-    float gScanlineIntensity;
-    float gScanlineFrequency;
-    float gTime;
-    float gPadding;
+    uint vhsEnabled;
+    float distortion;
+    float chromaticOffset;
+    float noiseIntensity;
+    float scanlineIntensity;
+    float scanlineFrequency;
+    float time;
+    float padding;
 };
 
 
@@ -54,16 +54,16 @@ float2 ApplyVHSDistortion(float2 uv, float distortion, float time)
  */
 float4 SampleVHS(Texture2D sceneTexture, SamplerState sceneSampler, float2 uv, VHSSettings settings)
 {
-    const float2 sampleUv = ApplyVHSDistortion(uv, settings.gDistortion, settings.gTime);
+    const float2 sampleUv = ApplyVHSDistortion(uv, settings.distortion, settings.time);
    
      // 歪ませたUVを基準として映像を取得する。
     float4 color =  sceneTexture.Sample(sceneSampler, sampleUv);    
     
-    if (settings.gChromaticOffset > 0.0f)
+    if (settings.chromaticOffset > 0.0f)
     {
         // 赤と青を左右へ別々にずらし、アナログ映像の色にじみを作る。
-        const float red = sceneTexture.Sample(sceneSampler, saturate(sampleUv + float2(settings.gChromaticOffset, 0.0f))).r;
-        const float blue = sceneTexture.Sample(sceneSampler, saturate(sampleUv - float2(settings.gChromaticOffset, 0.0f))).b;
+        const float red = sceneTexture.Sample(sceneSampler, saturate(sampleUv + float2(settings.chromaticOffset, 0.0f))).r;
+        const float blue = sceneTexture.Sample(sceneSampler, saturate(sampleUv - float2(settings.chromaticOffset, 0.0f))).b;
         color.rgb = float3(red, color.g, blue);
     }
 

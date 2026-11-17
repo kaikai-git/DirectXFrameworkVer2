@@ -1,7 +1,9 @@
 ﻿#include "LightComponent.h"
+#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "Light/LightManager.h"
 #include "DebugDraw.h"
+#include "SceneBuilder.h"
 #include <algorithm>
 #include <cmath>
 
@@ -10,33 +12,49 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-LightComponent::LightComponent(GameObject* owner, const int& updateOrder)
+LightComponent::LightComponent(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 初期色をEditとPlayで共通にし、保存された色をPlay開始時に上書きしない。
-	lightData.color = Vector3(1.0f, 0.85f, 0.65f);
+	mLightData.color = Vector3(1.0f, 0.85f, 0.65f);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	const char* lightTypes[] = { "Point", "Spot" };
-	RegisterEnumProperty("LightType", "Light Type", lightData.type, lightTypes, 2);
-	RegisterFloatProperty("Range", "Range", lightData.range, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("Intensity", "Intensity", lightData.intensity, 0.1f, 0.0f, 100.0f);
-	RegisterColor3Property("Color", "Color", lightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
+	RegisterEnumProperty("LightType", "Light Type", mLightData.type,
+		LightTypeNames, static_cast<std::size_t>(LightType::NumTypes));
+	RegisterFloatProperty("Range", "Range", mLightData.range, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("Intensity", "Intensity", mLightData.intensity, 0.1f, 0.0f, 100.0f);
+	RegisterColor3Property("Color", "Color", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
 	RegisterBoolProperty("DrawRange", "Draw Range", mDrawRange);
 	RegisterFloatProperty("InnerAngleDegrees", "InnerAngleDegrees", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("OuterAngleDegrees", "OuterAngleDegrees", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 
-    LightManager::GetInstance().RegisterLightComponent(this);
+	// ロード画面の裏で生成中のシーンは、まだ描画されないうえ、LightManagerはロックを持たない。
+	// ワーカーから登録すると描画中のメインスレッドとぶつかるため、その場合は有効化時のStartまで登録を遅らせる。
+	if (!SceneBuilder::IsBuildingOnThisThread())
+	{
+		LightManager::GetInstance().RegisterLightComponent(this);
+	}
 }
 
 LightComponent::~LightComponent()
 {
-    LightManager::GetInstance().UnRegisterLightComponent(this);
+    LightManager::GetInstance().UnregisterLightComponent(this);
+}
+
+/**
+ * @brief 演出から変更する強度もInspectorと同じ範囲に収める
+ * @param intensity 新しい強度。非有限値は0として扱う
+ */
+void LightComponent::SetIntensity(float intensity)
+{
+	mLightData.intensity = std::isfinite(intensity) ? std::clamp(intensity, 0.0f, 100.0f) : 0.0f;
 }
 
 void LightComponent::StartRuntime()
 {
-    //lightData.color = Vector3(0.0f, 1.0f, 0.0f);
+	// ワーカーで生成されたライトは、シーンが有効化されるここで初めて登録される。登録済みなら何もしない。
+	LightManager::GetInstance().RegisterLightComponent(this);
+    //mLightData.color = Vector3(0.0f, 1.0f, 0.0f);
 	UpdateSpotConeCos();
 }
 
@@ -50,7 +68,9 @@ void LightComponent::UpdateRuntime(float deltaTime)
  */
 void LightComponent::StartEditor()
 {
-   // lightData.color = Vector3(1.0f, 0.0f, 0.0f);
+	// StartRuntimeと同じく、ワーカーで生成されたライトの登録を補う。登録済みなら何もしない。
+	LightManager::GetInstance().RegisterLightComponent(this);
+   // mLightData.color = Vector3(1.0f, 0.0f, 0.0f);
 	UpdateSpotConeCos();
 }
 
@@ -64,14 +84,14 @@ void LightComponent::UpdateLightTransform()
         return;
     }
 
-    lightData.position = mTransform->GetWorldPosition();
+    mLightData.position = mTransform->GetWorldPosition();
 
-    lightData.direction = mTransform->GetForward();
+    mLightData.direction = mTransform->GetForward();
 
     // ゼロ方向を正規化せず、スポットライトの方向として単位ベクトルをGPUへ渡す。
-    if (lightData.direction.LengthSquared() > 0.000001f)
+    if (mLightData.direction.LengthSquared() > MathUtility::ZeroEpsilon)
     {
-        lightData.direction.Normalize();
+        mLightData.direction.Normalize();
     }
 }
 
@@ -88,7 +108,7 @@ void LightComponent::DebugComponent()
 {
 	Component::DebugComponent();
     // スポットライト方向（ローカル or ワールド）
-    if (lightData.type == LightType::SPOT_LIGHT)
+    if (mLightData.type == LightType::SpotLight)
     {
         const bool innerChanged = ImGui::DragFloat(
             "Inner Angle",
@@ -121,25 +141,25 @@ void LightComponent::DrawDebug(Renderer* renderer)
         return;
     }
     
-    switch(lightData.type)
+    switch(mLightData.type)
     {
         //ポイントライトの描画
-        case LightType::POINT_LIGHT:
+        case LightType::PointLight:
             DebugDraw::AddSphere(
-                lightData.position,
-                lightData.range,
-                lightData.color,
+                mLightData.position,
+                mLightData.range,
+                mLightData.color,
                 mDebugSegmentCount);
             break;
 
 		//スポットライトの外側角度を影響範囲として描画
-		case LightType::SPOT_LIGHT:
+		case LightType::SpotLight:
 			DebugDraw::AddCone(
-				lightData.position,
-				lightData.direction,
-				lightData.range,
+				mLightData.position,
+				mLightData.direction,
+				mLightData.range,
 				mOuterAngleDegrees,
-				lightData.color,
+				mLightData.color,
 				0.2f,
 				mDebugSegmentCount);
 			break;
@@ -156,8 +176,8 @@ void LightComponent::UpdateSpotConeCos()
 	mOuterAngleDegrees = std::clamp(mOuterAngleDegrees, 0.1f, 179.0f);
 	mInnerAngleDegrees = std::clamp(mInnerAngleDegrees, 0.0f, mOuterAngleDegrees);
 
-	lightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
-	lightData.outerConeCos = std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
+	mLightData.innerConeCos = std::cos(DirectX::XMConvertToRadians(mInnerAngleDegrees * 0.5f));
+	mLightData.outerConeCos = std::cos(DirectX::XMConvertToRadians(mOuterAngleDegrees * 0.5f));
 }
 
 /**

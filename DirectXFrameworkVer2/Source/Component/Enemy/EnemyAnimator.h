@@ -1,13 +1,21 @@
 ﻿#pragma once
 #include "Component.h"
+#include "SkeletalMeshRenderer.h"
 #include <string>
 
+class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
-class SkeletalMeshRenderer;
+class Transform;
 
 /**
- * @brief 敵AIの状態と移動状況に応じてアニメーションを切り替える
+ * @brief 敵AIの状態と移動状況に応じてアニメーションを切り替え、首と頭を注目対象へ向ける
+ *
+ * 調理中の包丁の音は、調理クリップ（Warden_Kitchen_Work_Loop_v26）のPlaySEイベントとしてクリップの隣のJSONに置いてあり、
+ * SkeletalMeshRendererが鳴らす。時刻は鉈のボーン（prop_cleaver）が振り上げた後に最も低くなるフレームで、
+ * 1ループに4回あるため、CuttingAとCuttingBを交互に置けばループをまたいでも交互の順が崩れない。
+ * 同じ時刻にはChopイベントも置いてあり、EnemyAttackがそれを受けてChop Target（まな板の肉）の傷口から血を出させる。
+ * 調理アニメーションを別のクリップへ差し替えた場合は、そのクリップに両方のイベントを置き直す必要がある。
  */
 class EnemyAnimator : public Component
 {
@@ -17,16 +25,72 @@ private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
 	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
-	std::string mIdleAnimationKey = "BagMan_Idle";
-	std::string mWalkAnimationKey = "BagMan_Walk";
-	std::string mRunAnimationKey = "BagMan_Run";
-	std::string mAttackAnimationKey = "BagMan_Attack";
+	std::string mIdleAnimationKey = "Warden_Idle_v26";
+	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
+	std::string mRunAnimationKey = "Warden_DragStride_v30";
+	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
+	std::string mCookAnimationKey = "Warden_Kitchen_Work_Loop_v26";
 	std::string mCurrentAnimationKey;
+	float mCrossFadeSeconds = 0.25f;		//待機・歩き・走り・調理を切り替えるときに前のモーションから補間する秒数
+	float mAttackCrossFadeSeconds = 0.1f;	//攻撃へ切り替えるときの補間秒数。長いと振りかぶりが遅れて見えるため短くする
+	// クリップごとの再生速度の倍率。SkeletalMeshRendererのPlayback Speed（全クリップ共通）と掛け合わせる。
+	// 歩き・走りは移動の速さに足運びを合わせるために使い、足音のイベントも同じ速さで鳴る。
+	float mIdleAnimationSpeed = 1.0f;
+	float mWalkAnimationSpeed = 1.0f;
+	float mRunAnimationSpeed = 1.0f;
+	float mAttackAnimationSpeed = 1.0f;	//当たり判定はEnemyAttackが時間で決めているため、変えると振り下ろしと当たる瞬間がずれる
+	float mCookAnimationSpeed = 1.0f;	//包丁の音はクリップのイベントなので、変えても振り下ろしと音はずれない
+
+	SkeletalMeshRenderer::LookAtSettings mLookAtSettings; //首と頭を回すボーンと可動範囲
+	float mLookBlendSpeed = 4.0f;		//アニメーション本来の向きと注目対象の向きを切り替える速さ（1/秒）
+	float mLookFollowSpeed = 6.0f;		//見ている位置が注目対象の移動へ追いつく速さ（1/秒）
+	float mSuspicionForFullLook = 0.5f;	//警戒前の状態でプレイヤーへ完全に顔を向ける疑念度。これより低いと疑念度に応じて少しだけ向ける
+	float mLookWeight = 0.0f;			//現在の視線制御の補間率（0～1）
+	DirectX::SimpleMath::Vector3 mLookPosition = DirectX::SimpleMath::Vector3::Zero; //現在見ている位置（ワールド座標）
+	GameObject* mEyeSearchedPlayer = nullptr;	//目の位置を探し終えたプレイヤー。プレイヤーが替わったときだけ探し直す
+	Transform* mPlayerEyeTransform = nullptr;	//プレイヤーの目の位置にある一人称カメラのTransform
 
 	void UpdateAnimation();
+	/** @brief AIが使用する全クリップをゲーム進行前にキャッシュへ読み込む */
+	void PreloadAnimations();
+
+	/**
+	 * @brief 注目対象へ首と頭を滑らかに向ける
+	 *
+	 * 注目対象が変わったり見失ったりしても首が一瞬で振り向かないよう、見る位置と補間率をそれぞれ時間をかけて目標へ近づける。
+	 * @param deltaTime 前フレームからの経過時間（秒）
+	 */
+	void UpdateHeadLook(float deltaTime);
+	/**
+	 * @brief AIの状態と知覚から、首を向けたい位置と補間率を決める
+	 * @param targetPosition 見る位置の格納先（ワールド座標）。注目対象が無い場合は変更しない
+	 * @return 目標の補間率（0～1）。注目対象が無い場合は0
+	 */
+	float DecideLookTarget(DirectX::SimpleMath::Vector3& targetPosition);
+	/**
+	 * @brief プレイヤーの目の位置を取得する
+	 * @param blackboard プレイヤーの参照を持つBlackboard
+	 * @param eyePosition 目の位置の格納先（ワールド座標）。一人称カメラが無い場合はプレイヤーの位置
+	 * @return プレイヤーが存在しない場合はfalse
+	 */
+	bool TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition);
 
 public:
-	EnemyAnimator(GameObject* owner, const int& updateOrder = 50);
+	EnemyAnimator(GameObject* owner, int updateOrder = 50);
 	void StartRuntime() override;
+	void StartEditor() override;
+	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime(float deltaTime) override;
+	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
+
+	/**
+	 * @brief 首の向きを反映した頭の位置と正面方向を取得する
+	 *
+	 * 視覚が見た目の顔と同じ方向を見るよう、首を回すボーンの設定（Head Bone）をそのまま使う。
+	 * 姿勢は前のフレームで描画したものになる。
+	 * @param position 頭のワールド座標の格納先
+	 * @param forward 顔の正面方向の単位ベクトルの格納先
+	 * @return 実行前やスキニング前で頭の姿勢がまだ無い場合はfalse
+	 */
+	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const;
 };

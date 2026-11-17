@@ -1,4 +1,6 @@
 ﻿#include "BoxCollider.h"
+#include "Physics/MathUtility.h"
+#include "Physics/CollisionMath.h"
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -13,12 +15,12 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-BoxCollider::BoxCollider(GameObject* owner, const int& updateOrder)
+BoxCollider::BoxCollider(GameObject* owner, int updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector3Property("Size", "Size", size, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", center, 0.1f);
+	RegisterVector3Property("Size", "Size", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
 
 
 }
@@ -51,7 +53,7 @@ void BoxCollider::UpdateRuntime(float deltaTime)
 
 void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !isDrawDebug || !isEnabled || !Debugger::GetInstance().isDebug)
+    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug)
     {
         return;
     }
@@ -62,9 +64,9 @@ void BoxCollider::DrawDebug(Renderer* renderer)
     }
 
     DebugDraw::AddBox(
-        center,
-        size,
-        mTransform->GetWolrdMatrix(),
+        mCenter,
+        mSize,
+        mTransform->GetMutableWorldMatrix(),
         Vector3(0.0f, 1.0f, 0.0f));
 }
 
@@ -72,39 +74,26 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    if (!mOwner || ray.distance <= 0.0f || ray.direction.LengthSquared() <= 0.000001f)
+    if (!mOwner || !mTransform)
     {
         return false;
     }
-
-    if (!mTransform)
-    {
-        return false;
-    }
-
-    const Matrix& world = mTransform->GetWorldMatrix();
-    if (std::fabs(world.Determinant()) <= 0.000001f)
-    {
-        return false;
-    }
-
-    Vector3 worldDirection = ray.direction;
-    worldDirection.Normalize();
 
     // レイの始点と終点をBoxのローカル空間へ変換する。
     // これにより、Transformで回転・拡縮されたBoxも見た目どおりに判定できる。
-    const Matrix inverseWorld = world.Invert();
-    const Vector3 localRayOrigin = Vector3::Transform(ray.origin, inverseWorld);
-    const Vector3 worldRayEnd = ray.origin + worldDirection * ray.distance;
-    const Vector3 localRayEnd = Vector3::Transform(worldRayEnd, inverseWorld);
-    const Vector3 localRayDirection = localRayEnd - localRayOrigin;
+    Vector3 localRayOrigin;
+    Vector3 localRayDirection;
+    if (!CollisionMath::TryTransformRayToLocal(ray, mTransform->GetWorldMatrix(), localRayOrigin, localRayDirection))
+    {
+        return false;
+    }
 
     const Vector3 localHalf(
-        std::fabs(size.x) * 0.5f,
-        std::fabs(size.y) * 0.5f,
-        std::fabs(size.z) * 0.5f);
-    const Vector3 localMin = center - localHalf;
-    const Vector3 localMax = center + localHalf;
+        std::fabs(mSize.x) * 0.5f,
+        std::fabs(mSize.y) * 0.5f,
+        std::fabs(mSize.z) * 0.5f);
+    const Vector3 localMin = mCenter - localHalf;
+    const Vector3 localMax = mCenter + localHalf;
 
     // tはレイ全体を0～1で表し、0が始点、1が指定距離の終点となる。
     float tMin = 0.0f;
@@ -160,7 +149,7 @@ bool BoxCollider::UpdateRayAABBIntersectionInterval(
 {
 
     // レイがこの軸方向へ進んでいる場合
-    if (std::fabs(rayDirection) > 0.000001f)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
+    if (std::fabs(rayDirection) > MathUtility::ZeroEpsilon)      //fabs 浮動小数点数の絶対値を求める関数 fabs( 3.5) → 3.5 fabs(-3.5) → 3.5 0除算回避
     {
         // // スラブの最小面・最大面に到達するtを求める
         float tx1 = (slabMin - rayOrigin) / rayDirection;
@@ -189,16 +178,16 @@ bool BoxCollider::UpdateRayAABBIntersectionInterval(
 
 void BoxCollider::SetSize(float x, float y, float z)
 {
-    size.x = std::fabs(x);
-    size.y = std::fabs(y);
-    size.z = std::fabs(z);
+    mSize.x = std::fabs(x);
+    mSize.y = std::fabs(y);
+    mSize.z = std::fabs(z);
 }
 
 void BoxCollider::SetCenter(float x, float y, float z)
 {
-    center.x = x;
-    center.y = y;
-    center.z = z;
+    mCenter.x = x;
+    mCenter.y = y;
+    mCenter.z = z;
 }
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
@@ -208,14 +197,30 @@ DirectX::BoundingOrientedBox BoxCollider::GetWorldBox() const
 
 DirectX::BoundingOrientedBox BoxCollider::GetWorldBox(const Matrix& world) const
 {
-    const Vector3 halfSize = size * 0.5f;
+    const Vector3 halfSize = mSize * 0.5f;
     DirectX::BoundingOrientedBox localBox(
-        DirectX::XMFLOAT3(center.x, center.y, center.z),
+        DirectX::XMFLOAT3(mCenter.x, mCenter.y, mCenter.z),
         DirectX::XMFLOAT3(std::fabs(halfSize.x), std::fabs(halfSize.y), std::fabs(halfSize.z)),
         DirectX::XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));
     DirectX::BoundingOrientedBox worldBox;
     localBox.Transform(worldBox, world);
     return worldBox;
+}
+
+void BoxCollider::GetWorldCenterAndTop(Vector3& outCenter, Vector3& outTop) const
+{
+    // 回転したBoxでも真上の高さを取れるよう、8頂点のうち最も高いY座標を上端とする。
+    const DirectX::BoundingOrientedBox worldBox = GetWorldBox();
+    DirectX::XMFLOAT3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
+    worldBox.GetCorners(corners);
+    float topY = corners[0].y;
+    for (const DirectX::XMFLOAT3& corner : corners)
+    {
+        topY = (std::max)(topY, corner.y);
+    }
+
+    outCenter = Vector3(worldBox.Center);
+    outTop = Vector3(worldBox.Center.x, topY, worldBox.Center.z);
 }
 
 /// <summary>
@@ -263,7 +268,7 @@ void BoxCollider::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
 	// 描画・衝突計算が参照する寸法を、従来と同じSetterで正にそろえる。
-	SetSize(size.x, size.y, size.z);
+	SetSize(mSize.x, mSize.y, mSize.z);
 }
 
 
@@ -275,7 +280,7 @@ void BoxCollider::DebugComponent()
 {
 	Collider::DebugComponent();
 	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
-	auto editedSize = size;
+	auto editedSize = mSize;
 	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
 	{
 		SetSize(editedSize.x, editedSize.y, editedSize.z);

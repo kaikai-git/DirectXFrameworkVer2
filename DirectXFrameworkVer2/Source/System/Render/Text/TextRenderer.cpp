@@ -237,7 +237,7 @@ void TextRenderer::UnregisterAssetFonts()
     mRegisteredFontFiles.clear();
 }
 
-HRESULT TextRenderer::Initialize(ID3D11Device* device)
+HRESULT TextRenderer::Init(ID3D11Device* device)
 {
     // 接続先がない場合は、Direct2DのDeviceを作成できない。
     if (!device)
@@ -411,6 +411,15 @@ HRESULT TextRenderer::CreateTextTexture(
     hr = format->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
     if (FAILED(hr)) return hr;
 
+    if (settings.isCentered)
+    {
+        // 文字列の実寸を呼び出し側で測らなくても、テクスチャの中心を基準に配置できるようにする。
+        hr = format->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (FAILED(hr)) return hr;
+        hr = format->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        if (FAILED(hr)) return hr;
+    }
+
     //TextLayoutを作成 Textlayout : 実際の文字列をどこにどう配置するか計算した結果
     ComPtr<IDWriteTextLayout> layout;
     hr = mWriteFactory->CreateTextLayout(
@@ -529,7 +538,7 @@ bool TextRenderer::IsFontFamilyAvailable(const std::wstring& fontFamily) const
     return SUCCEEDED(hr) && familyExists != FALSE;
 }
 
-void TextRenderer::Shutdown()
+void TextRenderer::Uninit()
 {
     if (mD2DContext)
     {

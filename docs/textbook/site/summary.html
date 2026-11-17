@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第13章 まとめと用語集｜火花で学ぶパーティクル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2のパーティクルの実装を、全コード付き・中学生にも分かる言葉で解説した教科書">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+
+<header class="site-bar">
+  <a class="site-title" href="index.html">火花で学ぶパーティクル</a>
+  <span class="site-crumb">第13章 ／ 全14章</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="intro.html"><span class="num">第0章</span><span>この教科書の読み方</span></a></li>
+        <li><a href="particles.html"><span class="num">第1章</span><span>パーティクルってなに？</span></a></li>
+        <li><a href="map.html"><span class="num">第2章</span><span>全体の地図</span></a></li>
+        <li><a href="toolbox.html"><span class="num">第3章</span><span>読むための道具箱（C++とベクトル）</span></a></li>
+        <li><a href="effect.html"><span class="num">第4章</span><span>レシピ ParticleEffect</span></a></li>
+        <li><a href="library.html"><span class="num">第5章</span><span>図書室 ParticleEffectLibrary</span></a></li>
+        <li><a href="system.html"><span class="num">第6章</span><span>飼育係 ParticleSystem</span></a></li>
+        <li><a href="shaders.html"><span class="num">第7章</span><span>絵筆 シェーダー</span></a></li>
+        <li><a href="emitter.html"><span class="num">第8章</span><span>じょうろ ParticleEmitter</span></a></li>
+        <li><a href="editor.html"><span class="num">第9章</span><span>調整パネル ParticleEffectEditor</span></a></li>
+        <li><a href="weapon-spark.html"><span class="num">第10章</span><span>鉈の火花 WeaponSparkEmitter</span></a></li>
+        <li><a href="particle-scene.html"><span class="num">第11章</span><span>練習場 ParticleScene</span></a></li>
+        <li><a href="tests.html"><span class="num">第12章</span><span>小テスト ParticleTests</span></a></li>
+        <li><a href="summary.html" aria-current="page"><span class="num">第13章</span><span>まとめと用語集</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第13章</div>
+      <h1 class="chapter-title">まとめと用語集</h1>
+<h3 id="sec-1">13-1　この教科書で学んだこと</h3>
+  <ul>
+    <li>パーティクルは「動かす → 出す → 描く」を毎フレームくり返す。</li>
+    <li>「いつ・どこから出すか」（じょうろ・鉈のスイッチ）と「粒の動きと見た目」（レシピ）を分けると、いろいろな演出に使い回せる。</li>
+    <li>レシピは図書室で共有し、JSONに保存する。練習場で調整すると、本編にもそのまま反映される。</li>
+    <li>数百個の粒ならCPUで十分。描く命令を1回にまとめるのが大事。</li>
+    <li>乗算済みアルファを使うと、加算と半透明を1つの重ね方で描ける。</li>
+    <li>鉈の火花は、刃の骨の頂点のいちばん低い点と、真下への光線で「こすっている」を判断する。</li>
+    <li>端数の貯金箱、席替えでの削除、1回に進める時間の上限など、小さな工夫が安定した動きを支えている。</li>
+  </ul>
+
+  <h3 id="sec-2">13-2　用語集</h3>
+  <dl class="glossary">
+    <dt>パーティクル</dt><dd>たくさんの小さな粒で作る演出。</dd>
+    <dt>フレーム</dt><dd>画面を1回描き直すこと。このゲームは1秒に約60回。</dd>
+    <dt>ワールド単位</dt><dd>ゲームの世界の長さの単位。このゲームでは約7cm。</dd>
+    <dt>レシピ（ParticleEffect）</dt><dd>1粒の動き方と見た目の設定。</dd>
+    <dt>エミッター</dt><dd>粒を出すもの。じょうろ。</dd>
+    <dt>コンポーネント</dt><dd>ゲームの物（GameObject）に付ける部品。</dd>
+    <dt>Inspector</dt><dd>エディタで、選んだ物の部品の設定を表示・変更する画面。</dd>
+    <dt>JSON</dt><dd>「名前: 値」を並べて書くデータの書き方。</dd>
+    <dt>ベクトル</dt><dd>向きと長さを持つ矢印。<code>Vector3(x, y, z)</code>。</dd>
+    <dt>正規化</dt><dd>ベクトルの長さを1にして、向きだけにすること。</dd>
+    <dt>内積・外積</dt><dd>2本の矢印がどれくらい同じ向きか／両方に直角な矢印を作る計算。</dd>
+    <dt>行列</dt><dd>動かす・回す・大きくするをまとめた変換の表。</dd>
+    <dt>乱数</dt><dd>サイコロのように毎回違う数。</dd>
+    <dt>頂点・UV</dt><dd>板の角の点・板の中の場所を表す0〜1の座標。</dd>
+    <dt>Billboard／Streak</dt><dd>カメラを向く板／飛ぶ向きに伸びる板。</dd>
+    <dt>加算・半透明</dt><dd>背景に色を足す重ね方／背景を隠す重ね方。</dd>
+    <dt>乗算済みアルファ</dt><dd>色に先に不透明度を掛けておく方法。加算と半透明を1つの式で描ける。</dd>
+    <dt>シェーダー</dt><dd>GPUで動く、色の塗り方のプログラム。</dd>
+    <dt>頂点バッファ</dt><dd>GPUに渡す頂点を入れる箱。</dd>
+    <dt>レイキャスト</dt><dd>見えない光線を飛ばして、何に当たるかを調べること。</dd>
+    <dt>ボーン・スキニング</dt><dd>モデルの骨と、骨に合わせて皮（頂点）を動かす仕組み。</dd>
+    <dt>バインドポーズ</dt><dd>モデルを作ったときの基本の姿勢。</dd>
+    <dt>シングルトン</dt><dd>1つだけ作ってみんなで使う設計。</dd>
+    <dt>ミューテックス</dt><dd>同時に1人しか触れないようにする順番待ちの札。</dd>
+    <dt>NaN</dt><dd>計算が壊れたときに出る「数ではない数」。</dd>
+    <dt>自動テスト</dt><dd>答え合わせを自動で行うプログラム。</dd>
+  </dl>
+
+  <h3 id="sec-3">13-3　やってみよう（発展）</h3>
+  <div class="box try">
+    <span class="box-label">やってみよう</span>
+    <ol>
+      <li>練習場で、Save Asを使って「Snow」という新しいレシピを作り、ゆっくり落ちる雪を作ってみよう（ヒント：半透明、重力を小さく、空気抵抗を大きく）。</li>
+      <li>ボトルが割れたときの破片を作るには、どの部品に何を書けばよいでしょう？ 「割れたら<code>Emit(20)</code>を呼ぶ」部品と、「回転する破片のレシピ」に分けて考えてみよう。</li>
+      <li><a href="tests.html">第12章</a>のテストに、「Burst Intervalが0のとき、Playした瞬間に1回だけまとめて出る」ことを確かめるテストを足すとしたら、どう書けばよいでしょう？</li>
+    </ol>
+  </div>
+
+    </article>
+    <nav class="pager" aria-label="前後の章"><a class="prev" href="tests.html"><span class="pager-dir">← 前の章</span><span>第12章　小テスト ParticleTests</span></a></nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/textbook.js"></script>
+</body>
+</html>

@@ -2,12 +2,11 @@
 #include "Transform.h"
 #include "GameObject.h"
 #include <iostream>
-#include "ResourseManager.h"
+#include "ResourceManager.h"
 #include "Renderer.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
-#include "OutlineGeometry.h"
 #include <cmath>
 
 /**
@@ -17,7 +16,7 @@
  * @param modelFile 初期モデルキー
  * @param texDirectory 初期テクスチャキー
  */
-MeshRenderer::MeshRenderer(GameObject* owner, const int& updateOrder, std::string modelFile, std::string texDirectory)
+MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -39,8 +38,38 @@ MeshRenderer::~MeshRenderer()
 
 bool MeshRenderer::BindDrawShader()
 {
+	// 手に持っている間は周囲が暗くても見分けられるよう、ライトと影を計算しないシェーダーに差し替える。
+	// Unlit用の作成に失敗していた場合は、アイテムが映らなくなるより通常のライティングで描くほうを選ぶ。
+	if (mIsUnlit && mUnlitShader.IsValid())
+	{
+		mUnlitShader.SetGPU();
+		return true;
+	}
 	mShader.SetGPU();
 	return true;
+}
+
+/**
+ * @brief ライトと影を無視して素材の色のまま描画するかを切り替える
+ *
+ * Unlit用のシェーダーは、初めてtrueを指定したときに作成する。
+ * 作成に失敗した場合は、通常のライティングで描画を続ける。
+ * @param unlit ライティングを無視する場合はtrue
+ */
+void MeshRenderer::SetUnlit(bool unlit)
+{
+	mIsUnlit = unlit;
+
+	// Unlitを使うのは手に持ったアイテムだけなので、全MeshRendererで用意せずに初めて必要になったときに作る。
+	// 通常はビルド時に出力した.csoを読むだけで済むため、プレイ中に拾った瞬間に作っても描画は止まらない。
+	if (!unlit || mUnlitShader.IsValid())
+	{
+		return;
+	}
+	if (FAILED(mUnlitShader.Create("Shader/ModelVertexShader.hlsl", "Shader/UnlitModelPixelShader.hlsl", InputElementType::Model)))
+	{
+		std::cerr << "MeshRenderer: Unlit shader creation failed." << std::endl;
+	}
 }
 
 void MeshRenderer::Draw(Renderer* renderer)
@@ -50,7 +79,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		return;
 	}
 	if (!mTransform) return;
-	Matrix world = mTransform->GetWolrdMatrix();
+	Matrix world = mTransform->GetMutableWorldMatrix();
 	renderer->SetWorldMatrix(&world);
 
 	if (!BindDrawShader())
@@ -72,7 +101,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		//マテリアルをセット(サブセット情報にあるマテリアルインデックスを使用)
 		mMaterials[mSubsets[i].materialIdx]->SetGPU();
 
-		if (mMaterials[mSubsets[i].materialIdx]->isTextureEnable())
+		if (mMaterials[mSubsets[i].materialIdx]->IsTextureEnabled())
 		{
 
 
@@ -108,7 +137,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
- * @brief 通常描画と同じTransform由来の行列を使用して静的メッシュの影を描画する
+ * @brief 各ライトの視錐台で静的メッシュをカリングし、通常描画と同じ姿勢で影を描画する
  * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
  */
 void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
@@ -123,12 +152,43 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
+	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
+	const Matrix world = mTransform->GetMutableWorldMatrix();
+	const MeshBounds& bounds = mStaticMesh->GetBounds();
+	if (bounds.IsValid())
+	{
+		DirectX::BoundingBox localBounds;
+		DirectX::BoundingBox::CreateFromPoints(localBounds, bounds.min, bounds.max);
+		DirectX::XMFLOAT3 corners[DirectX::BoundingBox::CORNER_COUNT];
+		localBounds.GetCorners(corners);
+		bool finite = true;
+		// 回転・負スケール・親の非一様スケールを含めて全八頂点を変換し、保守的なワールドAABBを作る。
+		for (auto& corner : corners)
+		{
+			DirectX::XMStoreFloat3(&corner, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&corner), world));
+			finite = finite && std::isfinite(corner.x) && std::isfinite(corner.y) && std::isfinite(corner.z);
+		}
+		// 不定値の境界を衝突判定へ渡さず、境界を取得できない場合と同じく描画を優先する。
+		if (finite)
+		{
+			DirectX::BoundingBox worldBounds;
+			DirectX::BoundingBox::CreateFromPoints(worldBounds, DirectX::BoundingBox::CORNER_COUNT, corners, sizeof(corners[0]));
+			// 視錐台境界の丸め誤差で影が点滅しないよう、判定境界だけをごく小さく広げる。
+			worldBounds.Extents.x += 0.0001f;
+			worldBounds.Extents.y += 0.0001f;
+			worldBounds.Extents.z += 0.0001f;
+			if (!shadowRenderer.IsVisibleInPass(worldBounds))
+			{
+				shadowRenderer.RecordCulledDraws(static_cast<std::uint32_t>(mSubsets.size()));
+				return;
+			}
+		}
+	}
+
 	// ShadowRendererがPOSITIONを読む場合も、頂点全体のstrideはVertex3Dのまま維持する。
 	mVertexBuffer.SetGPU();
 	mIndexBuffer.SetGPU();
 
-	// 通常描画と同じTransformを使い、シルエットと影の位置ずれを防ぐ。
-	const Matrix world = mTransform->GetWolrdMatrix();
 	shadowRenderer.DrawMesh(world, mSubsets);
 }
 
@@ -147,10 +207,10 @@ void MeshRenderer::SetOutlineWidth(float width)
 void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
 	////現在のキーを保存
-	currentModelKey = modelKey;
-	currentTexKey = texKey;
+	mCurrentModelKey = modelKey;
+	mCurrentTexKey = texKey;
 
-	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(currentModelKey);
+	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(mCurrentModelKey);
 
 	if (modelPath.empty())
 	{
@@ -166,7 +226,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	const std::string textureDirectory =std::filesystem::path(modelPath).parent_path().generic_string();
 
 	//Meshをロード
-	mStaticMesh = ResourseManager::LoadStaticMesh(modelPath, textureDirectory);
+	mStaticMesh = ResourceManager::LoadStaticMesh(modelPath, textureDirectory);
 
 	if (!mStaticMesh)
 	{
@@ -182,12 +242,16 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 
 	const auto& a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
-	// ロード時だけ計算し、共有StaticMeshや照明用法線は変更しない。
-	mOutlineVertexBuffer.Create(OutlineGeometry::BuildVertices(a));
+	// 輪郭用の頂点はStaticMeshの読み込み時に求めたものを共有し、照明用法線は変更しない。
+	mOutlineVertexBuffer.Create(mStaticMesh->GetOutlineVertices());
 	mIndexBuffer.Create(mStaticMesh->GetIndices());					//インデックスバッファ作成
 	mIndexNum = static_cast<int>(mStaticMesh->GetIndices().size());
 
-	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::MODEL)))
+	// シェーダーはモデルに依存しないため、作成済みならモデルを差し替えても作り直さない。
+	// ModelPixelShaderの実行時コンパイルはDebugビルドで数百ミリ秒かかり、
+	// ライターの蓋の開閉のようにプレイ中にモデルを切り替えると、そのたびに画面が止まってしまう。
+	if (!mShader.IsValid() &&
+		FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/ModelPixelShader.hlsl", InputElementType::Model)))
 	{
 		return;
 	}
@@ -199,7 +263,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mTextures = mStaticMesh->GetTextures();
 
 	//マテリアル情報取得
-	std::vector<MATERIAL> materials = mStaticMesh->GetMaterials();
+	std::vector<MaterialData> materials = mStaticMesh->GetMaterials();
 
 	//マテリアル数分ループ
 	for (int i = 0; i < materials.size(); i++)
@@ -231,17 +295,17 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 	SetOutlineWidth(mOutlineWidth);
 	if (compJson.contains("ModelPass"))
 	{
-		currentModelKey = compJson["ModelPass"];
-		currentTexKey = compJson.value("TexPass", currentTexKey);
-		SetModel(currentModelKey, currentTexKey);
+		mCurrentModelKey = compJson["ModelPass"];
+		mCurrentTexKey = compJson.value("TexPass", mCurrentTexKey);
+		SetModel(mCurrentModelKey, mCurrentTexKey);
 	}
 }
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
-	compJson["ModelPass"] = currentModelKey;
-	compJson["TexPass"] = currentTexKey;
+	compJson["ModelPass"] = mCurrentModelKey;
+	compJson["TexPass"] = mCurrentTexKey;
 	return compJson;
 }
 
@@ -252,7 +316,7 @@ void MeshRenderer::DebugComponent()
 	// 無限値などの防御処理も通常のSetterと同じ経路へそろえる。
 	if (previousOutlineWidth != mOutlineWidth) SetOutlineWidth(mOutlineWidth);
 	// モデル選択
-	std::string selectedModelKey = currentModelKey;
+	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"ModelAll",
 		selectedModelKey,

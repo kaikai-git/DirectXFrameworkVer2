@@ -1,13 +1,16 @@
 ﻿#pragma once
 
+#include "AnimationClip.h"
 #include "Mesh.h"
 #include "Texture.h"
-#include <assimp/scene.h>
 #include <array>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+// 読み込み処理の引数にだけ使うため、Assimpのヘッダーを利用側へ広げないよう前方宣言に留める。
+struct aiNode;
 
 /**
  * @brief	スケルタルモデルを管理するクラス
@@ -27,38 +30,19 @@ public:
 		std::array<float, MaxBoneInfluences> boneWeights{};			///< 各ボーンの影響度
 	};
 
-	/** @brief 平行移動または拡縮のアニメーションキー */
-	struct VectorKey
+	/**
+	 * @brief 親ノードから見たノードの姿勢（拡大・回転・移動）
+	 *
+	 * 行列のままでは回転を正しく混ぜられないため、複数のクリップの姿勢を合成できるよう成分ごとに分けて持つ。
+	 */
+	struct NodeTransform
 	{
-		double time = 0.0;	///< キー時刻（tick）
-		DirectX::SimpleMath::Vector3 value = DirectX::SimpleMath::Vector3::Zero;	///< キー値
-	};
-
-	/** @brief 回転のアニメーションキー */
-	struct QuaternionKey
-	{
-		double time = 0.0;	///< キー時刻（tick）
-		DirectX::SimpleMath::Quaternion value = DirectX::SimpleMath::Quaternion::Identity;	///< 回転値
-	};
-
-	/** @brief 1ノード分のアニメーションチャンネル */
-	struct AnimationChannel
-	{
-		std::vector<VectorKey> positions;
-		std::vector<QuaternionKey> rotations;
-		std::vector<VectorKey> scales;
-	};
-
-	/** @brief FBXから読み込んだ1つのアニメーションクリップ */
-	struct AnimationClip
-	{
-		std::string name;	///< クリップ名
-		double durationTicks = 0.0;	///< クリップの長さ（tick）
-		double ticksPerSecond = 25.0;	///< 1秒当たりのtick数
-		std::unordered_map<std::string, AnimationChannel> channels;	///< ノード名別チャンネル
-
-		/** @return 再生可能なデータを保持している場合はtrue */
-		bool IsValid() const { return durationTicks > 0.0 && !channels.empty(); }
+		DirectX::SimpleMath::Vector3 scale = DirectX::SimpleMath::Vector3::One;
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::Identity;
+		DirectX::SimpleMath::Vector3 translation = DirectX::SimpleMath::Vector3::Zero;
+		/// どのクリップのキーも持たずバインドポーズのままか。trueの間は読み込んだ行列をそのまま使い、
+		/// 成分への分解と再合成による誤差や、成分で表せない歪みの欠落を避ける
+		bool isBindPose = true;
 	};
 
 	/**
@@ -71,6 +55,8 @@ public:
 
 	/**
 	 * @brief ファイル内の先頭アニメーションを読み込む
+	 *
+	 * モデルと同じ座標系の変換をかけないと姿勢が合わないため、モデルの読み込みと同じ設定で読み込む。
 	 * @param fileName アニメーションを含むモデルファイルのパス
 	 * @return 読み込んだアニメーションクリップ
 	 */
@@ -78,6 +64,8 @@ public:
 
 	/**
 	 * @brief 指定時刻の姿勢をCPUスキニングして描画用頂点を生成する
+	 *
+	 * 作業用の配列を毎回確保するため、毎フレームの更新ではEvaluatePose・BuildBoneMatrices・SkinVerticesを使う。
 	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
 	 * @param timeSeconds 再生時刻（秒）
 	 * @param output 計算結果を格納する頂点配列
@@ -88,10 +76,115 @@ public:
 		std::vector<Vertex3D>& output
 	) const;
 
+	/**
+	 * @brief 指定時刻の全ノードのローカル姿勢を求める
+	 *
+	 * 複数のクリップを混ぜる場合は、クリップごとにこの姿勢を求めて合成してからBuildModelPoseへ渡す。
+	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
+	 * @param timeSeconds 再生時刻（秒）。クリップの長さで先頭へ折り返して評価する
+	 * @param localPose ノード番号順のローカル姿勢の格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
+	 */
+	void SampleLocalPose(
+		const AnimationClip* clip,
+		float timeSeconds,
+		std::vector<NodeTransform>& localPose
+	) const;
+
+	/**
+	 * @brief ローカル姿勢を親から順に掛け合わせ、全ノードの姿勢行列を求める
+	 * @param localPose SampleLocalPoseで求め、必要に応じて合成したローカル姿勢
+	 * @param nodeMatrices ノード番号順の姿勢行列の格納先。値はノード空間からモデルのルート空間への変換
+	 */
+	void BuildModelPose(
+		const std::vector<NodeTransform>& localPose,
+		std::vector<DirectX::SimpleMath::Matrix>& nodeMatrices
+	) const;
+
+	/**
+	 * @brief 指定時刻の全ノードの姿勢行列を求める
+	 *
+	 * 1つのクリップだけを再生する場合に、SampleLocalPoseとBuildModelPoseをまとめて行う。
+	 * 作業用の配列を毎回確保するため、毎フレームの更新では2つを個別に呼ぶ。
+	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
+	 * @param timeSeconds 再生時刻（秒）
+	 * @param nodeMatrices ノード番号順の姿勢行列の格納先。値はノード空間からモデルのルート空間への変換
+	 */
+	void EvaluatePose(
+		const AnimationClip* clip,
+		float timeSeconds,
+		std::vector<DirectX::SimpleMath::Matrix>& nodeMatrices
+	) const;
+
+	/**
+	 * @brief 姿勢行列から、各ボーンが頂点を動かすためのスキニング行列を求める
+	 * @param nodeMatrices EvaluatePoseで求め、必要に応じて書き換えた姿勢行列
+	 * @param boneMatrices ボーン番号順のスキニング行列の格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
+	 */
+	void BuildBoneMatrices(
+		const std::vector<DirectX::SimpleMath::Matrix>& nodeMatrices,
+		std::vector<DirectX::SimpleMath::Matrix>& boneMatrices
+	) const;
+
+	/**
+	 * @brief スキニング行列を使ってCPUスキニングし、描画用頂点を生成する
+	 * @param boneMatrices BuildBoneMatricesで求めたスキニング行列
+	 * @param output 計算結果を格納する頂点配列
+	 */
+	void SkinVertices(
+		const std::vector<DirectX::SimpleMath::Matrix>& boneMatrices,
+		std::vector<Vertex3D>& output
+	) const;
+
+	/**
+	 * @brief ノードとその子孫全体へ、ルート空間での変換を後から掛ける
+	 *
+	 * 首を回したときに頭や頭へ付いたパーツも一緒に動くよう、子孫にも同じ変換を掛ける。
+	 * @param nodeIndex 変換の起点となるノード番号
+	 * @param transform ルート空間で掛ける変換行列
+	 * @param nodeMatrices 書き換える姿勢行列
+	 */
+	void TransformNodeSubtree(
+		int nodeIndex,
+		const DirectX::SimpleMath::Matrix& transform,
+		std::vector<DirectX::SimpleMath::Matrix>& nodeMatrices
+	) const;
+
+	/**
+	 * @brief ノード名からノード番号を探す
+	 * @param nodeName 探すノード名
+	 * @return ノード番号。見つからない場合は-1
+	 */
+	int FindNodeIndex(const std::string& nodeName) const;
+
+	/**
+	 * @brief 指定ノードのボーンが主に動かす頂点を、バインドポーズからノード空間の位置へ変換して集める
+	 *
+	 * 手に持った鉈のように1つのボーンへ固定された部位の形を、アニメーション中の姿勢行列だけから復元するために使う。
+	 * 集めた位置へ姿勢行列・GetGlobalInverse・描画のワールド行列の順に掛けると、スキニング結果と同じ位置になる。
+	 * @param nodeName ボーンとして頂点を動かすノードの名前
+	 * @param minimumWeight 頂点を含めるのに必要なそのボーンの影響度。他の部位との境目で一部だけ動かされる頂点を除く
+	 * @param nodePositions ノード空間での頂点位置の格納先。既存の内容は消す
+	 * @return ボーンが見つかり、1つ以上の頂点を集められた場合はtrue
+	 */
+	bool CollectNodeVertexPositions(
+		const std::string& nodeName,
+		float minimumWeight,
+		std::vector<DirectX::SimpleMath::Vector3>& nodePositions
+	) const;
+
+	/** @return ノード数 */
+	int GetNodeCount() const { return static_cast<int>(mNodes.size()); }
+	/** @return 親ノードの番号。ルートまたは範囲外の番号では-1 */
+	int GetParentNodeIndex(int nodeIndex) const;
+	/** @return バインドポーズでのノードの姿勢行列。範囲外の番号では単位行列 */
+	DirectX::SimpleMath::Matrix GetBindNodeMatrix(int nodeIndex) const;
+	/** @return 姿勢行列のルート空間から、描画で使うモデル空間への変換行列 */
+	const DirectX::SimpleMath::Matrix& GetGlobalInverse() const { return mGlobalInverse; }
+
 	/** @return サブメッシュ情報 */
-	const std::vector<SUBSET>& GetSubsets() const { return mSubsets; }
+	const std::vector<Subset>& GetSubsets() const { return mSubsets; }
 	/** @return マテリアル情報 */
-	const std::vector<MATERIAL>& GetMaterials() const { return mMaterials; }
+	const std::vector<MaterialData>& GetMaterials() const { return mMaterials; }
 	/** @return マテリアル別テクスチャ */
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures() const { return mTextures; }
 
@@ -101,6 +194,7 @@ private:
 	{
 		std::string nodeName;
 		DirectX::SimpleMath::Matrix offset = DirectX::SimpleMath::Matrix::Identity;
+		int nodeIndex = -1;
 	};
 
 	/** @brief モデルのノード階層情報 */
@@ -108,45 +202,45 @@ private:
 	{
 		std::string name;
 		DirectX::SimpleMath::Matrix bindLocal = DirectX::SimpleMath::Matrix::Identity;
+		DirectX::SimpleMath::Vector3 bindScale;
+		DirectX::SimpleMath::Quaternion bindRotation;
+		DirectX::SimpleMath::Vector3 bindTranslation;
 		int parent = -1;
-		std::vector<int> children;
+		int subtreeEnd = 0;	///< 自分と子孫が並ぶ番号の範囲の終わり（この番号は含まない）。行きがけ順に登録するため子孫は連続する
 	};
 
-	/** @brief Assimp行列をSimpleMath行列へ変換する */
-	static DirectX::SimpleMath::Matrix ConvertMatrix(const aiMatrix4x4& matrix);
 	/** @brief ベクトルキー間を線形補間する */
 	static DirectX::SimpleMath::Vector3 SampleVector(
-		const std::vector<VectorKey>& keys,
+		const std::vector<AnimationClip::VectorKey>& keys,
 		double time,
 		const DirectX::SimpleMath::Vector3& fallback
 	);
 	/** @brief 回転キー間を球面線形補間する */
 	static DirectX::SimpleMath::Quaternion SampleQuaternion(
-		const std::vector<QuaternionKey>& keys,
+		const std::vector<AnimationClip::QuaternionKey>& keys,
 		double time,
 		const DirectX::SimpleMath::Quaternion& fallback
 	);
 
 	/** @brief Assimpノード階層を再帰的に内部形式へ変換する */
 	int AddNodeRecursive(const aiNode* source, int parent);
-	/** @brief 各メッシュを所有するノード名を収集する */
-	void MapMeshNodes(const aiNode* node, std::vector<std::string>& meshNodeNames) const;
 	/** @brief 頂点へボーン影響を追加する */
 	void AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, float weight);
-	/** @brief 指定姿勢における全ノードのグローバル行列を計算する */
-	void EvaluateNodeMatrices(
+	/** @brief tick単位の時刻で全ノードのローカル姿勢を求める */
+	void SampleLocalPoseAtTicks(
 		const AnimationClip* clip,
 		double animationTime,
-		std::vector<DirectX::SimpleMath::Matrix>& globalMatrices
+		std::vector<NodeTransform>& localPose
 	) const;
 
 	std::vector<SkinnedVertex> mSkinnedVertices;
-	std::vector<SUBSET> mSubsets;
-	std::vector<MATERIAL> mMaterials;
+	std::vector<Subset> mSubsets;
+	std::vector<MaterialData> mMaterials;
 	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;
 	std::vector<Bone> mBones;
 	std::unordered_map<std::string, unsigned int> mBoneMap;
 	std::vector<Node> mNodes;
 	std::unordered_map<std::string, int> mNodeMap;
+	std::vector<DirectX::SimpleMath::Matrix> mBindNodeMatrices;	///< 首などの向きの基準にするバインドポーズの姿勢行列
 	DirectX::SimpleMath::Matrix mGlobalInverse = DirectX::SimpleMath::Matrix::Identity;
 };

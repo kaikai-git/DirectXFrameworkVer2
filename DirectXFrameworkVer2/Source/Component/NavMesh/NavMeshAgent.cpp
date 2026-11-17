@@ -1,4 +1,5 @@
 ﻿#include "NavMeshAgent.h"
+#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
@@ -8,7 +9,7 @@
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
-NavMeshAgent::NavMeshAgent(GameObject* owner, const int& updateOrder)
+NavMeshAgent::NavMeshAgent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -58,7 +59,7 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 		distance = toTarget.Length();
 	}
 
-	if (distance <= 0.0001f)
+	if (distance <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
@@ -86,8 +87,20 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 	mTransform->SetWorldPosition(currentPosition +toTarget * moveDistance);
 }
 
-void NavMeshAgent::Draw(Renderer* renderer)
+/**
+ * @brief 経路線をDebugDrawを経由せずGPUへ直接デバッグ描画する
+ *
+ * Scene Passで描画するとデバッグ表示の切り替えが効かず、GameViewではポストプロセスもかかるため、
+ * 他のNavMesh表示と同じDebug Passで描画する。
+ * @param renderer ワールド行列を設定するレンダラー
+ */
+void NavMeshAgent::DrawDebug(Renderer* renderer)
 {
+	if (!renderer)
+	{
+		return;
+	}
+
 	// デバッグ頂点はすでにワールド座標なので、
    // 描画時のワールド行列には単位行列を使う
 	DirectX::SimpleMath::Matrix identity = DirectX::SimpleMath::Matrix::Identity;
@@ -111,6 +124,16 @@ void NavMeshAgent::Draw(Renderer* renderer)
 
 bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destination)
 {
+	return StartPath(destination, false);
+}
+
+bool NavMeshAgent::SetDestinationNear(const DirectX::SimpleMath::Vector3& destination)
+{
+	return StartPath(destination, true);
+}
+
+bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable)
+{
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
@@ -124,7 +147,10 @@ bool NavMeshAgent::SetDestination(const DirectX::SimpleMath::Vector3& destinatio
 	const Vector3 startPosition =mTransform->GetWorldPosition();
 
 	//目的地があればその経路をmPathに入れる
-	const bool found = NavigationSystem::GetInstance().FindPath(startPosition, destination, mPath);
+	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
+	const bool found = allowClosestReachable
+		? navigationSystem.FindPathToClosestReachablePoint(startPosition, destination, mPath)
+		: navigationSystem.FindPath(startPosition, destination, mPath);
 	if (found)
 	{
 		if (!CreatePathDebugMesh(mPath))
@@ -220,7 +246,7 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	//GPUバッファを生成する
 	mPathDebugVertexBuffer.Create(mPathDebugVertices);
 	mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
-	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::MODEL)))
+	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::Model)))
 	{
 		return false;
 	}

@@ -7,145 +7,157 @@
 #include "ShadowTypes.h"
 
 using Microsoft::WRL::ComPtr;
-
-struct SUBSET;
+struct Subset;
 
 /**
- * @brief ライト視点の深度をShadowMapへ記録するためのRenderer
+ * @brief 種類別の影配列と各PassのGPU状態を管理し、全ウィンドウに同じ影を公開する
  *
- * Shadow Passで必要となるShader、InputLayout、ConstantBuffer、各種GPU Stateと、
- * 通常Scene Passから参照するShadowMapをまとめて管理する。Pass開始前の状態を保存・復元せず、
- * 実際の描画処理が必要な状態を明示的に設定できるよう、Shadow専用リソースを保持する。
+ * Pass開始前の状態は保存・復元せず、各描画Passが必要な状態を明示的に設定する。
  */
 class ShadowRenderer
 {
 public:
 	/**
-	 * @brief Shadow Passで使用するGPUリソースを初期化する
-	 * @return 初期化に成功した場合はS_OK、それ以外は失敗したHRESULT
+	 * @brief 影配列と共通GPU状態を初期化する
+	 * @return 作成結果
 	 */
-	HRESULT Initialize();
-
+	HRESULT Init();
 	/**
-	 * @brief ShadowMapの解像度を変更する
-	 * @param resolution 設定する一辺の解像度
-	 * @return 指定値が対応解像度として受理されたか
+	 * @brief 次フレームから使う解像度を設定し、描画中の共有影を差し替えない
+	 * @param resolution 一辺の解像度
+	 * @param point ポイント影の場合true、スポット影の場合false
+	 * @return 対応する解像度の場合true
 	 */
-	bool SetResolution(std::uint32_t resolution);
-
+	bool SetResolution(std::uint32_t resolution, bool point = false);
 	/**
-	 * @brief Shadow Pass用の描画状態を設定し、ShadowMapへの深度書き込みを開始する
-	 * @param lightConstants Shadow対象Lightの有効状態、Index、Light View Projection
-	 * @return 必要なリソースと有効なShadow Lightが揃い、Passを開始した場合はtrue
+	 * @brief フレームの影定数を更新し、遅延した解像度変更と統計リセットを行う
+	 * @param frame このフレームで選択された影とライト数
 	 */
-	bool Begin(const ShadowLightConstants& lightConstants);
-
+	void BeginFrame(const ShadowFrameData& frame);
 	/**
-	 * @brief Shadow Passの実行状態を終了する
+	 * @brief スポット用スライスへの記録を開始する
+	 * @param slice 影番号
+	 * @param pass 描画とカリングの情報
+	 * @return 開始できた場合true
 	 */
-	void End();
-
+	bool BeginSpotPass(int slice, const ShadowPassData& pass);
 	/**
-	 * @brief 通常Scene Passから参照するShadow用リソースを明示的にバインドする
-	 *
-	 * Shadow Pass終了後も前のPassのGPU状態へ依存しないよう、ShadowMap、比較Sampler、
-	 * Shadow対象Lightの定数バッファをScene Passの開始時にまとめて設定する。
-	 * @return なし
+	 * @brief ポイント用キューブの一面への記録を開始する
+	 * @param cube 影番号
+	 * @param face 面番号
+	 * @param pass 描画とカリングの情報
+	 * @return 開始できた場合true
 	 */
+	bool BeginPointFacePass(int cube, int face, const ShadowPassData& pass);
+	/** @brief 深度出力を解除し、後続Scene PassのSRV参照を可能にする */
+	void EndPass();
+	/** @brief Scene Passが前のGPU状態へ依存しないよう、影配列・比較Sampler・b6を設定する */
 	void BindSceneResources();
-
-	/**
-	 * @brief Shadow Passの動作設定を操作するデバッグウィンドウを描画する
-	 */
+	/** @brief 種類別の設定と、このフレームの影・描画・上限超過数を表示する */
 	void DebugWindow();
-
 	/**
-	 * @brief 指定したワールド行列とSubset範囲でメッシュの深度を描画する
-	 * @param world 描画対象のワールド行列
-	 * @param subsets インデックス描画範囲の一覧
+	 * @brief ワールド境界と現在の影視錐台を比較する
+	 * @param worldBounds ワールドAABB
+	 * @return 交差する場合true
 	 */
-	void DrawMesh(
-		const DirectX::SimpleMath::Matrix& world,
-		const std::vector<SUBSET>& subsets);
+	bool IsVisibleInPass(const DirectX::BoundingBox& worldBounds) const;
+	void RecordCulledDraws(std::uint32_t count) { mCulledDrawCount += count; }
+	/**
+	 * @brief 通常描画と同じワールド行列で深度を描画する
+	 * @param world ワールド行列
+	 * @param subsets インデックス描画範囲
+	 */
+	void DrawMesh(const DirectX::SimpleMath::Matrix& world, const std::vector<Subset>& subsets);
 
-	/// 現在のShadowMapの一辺の解像度を返す。
-	std::uint32_t GetResolution() const { return mResolution; }
-	/// Scene Passから参照するShadowMapのSRVを返す。
-	ID3D11ShaderResourceView* GetShadowMapSRV() const { return mShadowMapSRV.Get(); }
-	/// Shadow Passの深度出力先となるShadowMapのDSVを返す。
-	ID3D11DepthStencilView* GetShadowMapDSV() const { return mShadowMapDSV.Get(); }
+	int GetSpotLimit() const { return mShadowEnabled ? mSpotLimit : 0; }
+	int GetPointLimit() const { return mShadowEnabled ? mPointLimit : 0; }
+	/// 次フレームに適用するスポット影の解像度を返す。
+	std::uint32_t GetResolution() const { return mSpotResolution; }
+	/// Scene Passから参照するスポット影配列のSRVを返す。
+	ID3D11ShaderResourceView* GetShadowMapSRV() const { return mSpotMap.srv.Get(); }
 	/// ShadowMapを比較サンプリングするSamplerStateを返す。
 	ID3D11SamplerState* GetShadowSampler() const { return mShadowSampler.Get(); }
 	/// ShadowRendererのGPUリソースが利用可能か返す。
 	bool IsInitialized() const { return mIsInitialized; }
+	std::uint32_t GetPassCount() const { return mPassCount; }
+	std::uint32_t GetDrawCount() const { return mDrawCount; }
+	std::uint32_t GetCulledDrawCount() const { return mCulledDrawCount; }
 
 private:
+	// DSVは各スライスへの書き込み、SRVはScene Passからの配列参照に使う。
+	struct ShadowMapResources
+	{
+		ComPtr<ID3D11Texture2D> texture;
+		std::vector<ComPtr<ID3D11DepthStencilView>> dsv;
+		ComPtr<ID3D11ShaderResourceView> srv;
+		std::uint32_t resolution = 0;
+	};
 	/**
-	 * @brief Shadow Passで使用するシェーダー、定数バッファ、描画状態を作成する
-	 * @return GPUリソースの作成結果
+	 * @brief 共通シェーダー・定数バッファ・GPU状態を作成する
+	 * @return 作成結果
 	 */
 	HRESULT CreatePipelineResources();
-
 	/**
-	 * @brief 指定した解像度のShadowMapテクスチャとビューを作成する
-	 * @param resolution ShadowMapの一辺の解像度
-	 * @return GPUリソースの作成結果
+	 * @brief 新しい影配列を作成し、成功時だけ既存配列と入れ替える
+	 * @param resolution 一辺の解像度
+	 * @param point キューブ配列ならtrue
+	 * @return 作成結果
 	 */
-	HRESULT CreateShadowMapResources(std::uint32_t resolution);
-
-	/**
-	 * @brief ShadowMapテクスチャとビューを解放する
-	 */
+	HRESULT CreateShadowMapResources(std::uint32_t resolution, bool point);
+	/** @brief 影配列のテクスチャとビューを解放する */
 	void ReleaseShadowMapResources();
-
 	/**
-	 * @brief ShadowMapに対応している解像度か判定する
-	 * @param resolution 判定する解像度
-	 * @return 対応している場合はtrue、それ以外はfalse
+	 * @brief 対応解像度を判定する
+	 * @param resolution 一辺の解像度
+	 * @return 対応していればtrue
 	 */
 	static bool IsSupportedResolution(std::uint32_t resolution);
+	/**
+	 * @brief 各影Passに共通の描画状態を設定する
+	 * @param dsv 書き込み先
+	 * @param resolution 一辺の解像度
+	 * @param pass 描画とカリングの情報
+	 * @return 開始できた場合true
+	 */
+	bool BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolution, const ShadowPassData& pass);
 
-	// ShadowMap本体。DSVで深度を書き込み、SRVで通常描画時に参照する。
-	ComPtr<ID3D11Texture2D> mShadowMap;
-
-	// Shadow PassでShadowMapへ深度を書き込むためのView。
-	ComPtr<ID3D11DepthStencilView> mShadowMapDSV;
-
-	// 通常Scene PassでShadowMapをPixelShaderから参照するためのView。
-	ComPtr<ID3D11ShaderResourceView> mShadowMapSRV;
-
-	// 頂点をライト視点へ変換し、ShadowMap用の深度を生成するVertexShader。
+	ShadowMapResources mSpotMap;
+	ShadowMapResources mPointMap;
+	// 頂点をライト視点へ変換し、Vertex3DのPOSITIONだけで深度を生成する。
 	ComPtr<ID3D11VertexShader> mShadowVertexShader;
-
-	// Shadow PassでVertex3DのPOSITIONだけを読み取るInputLayout。
 	ComPtr<ID3D11InputLayout> mShadowInputLayout;
-
-	// オブジェクトごとに異なるWorld MatrixをShadow VertexShaderへ渡すBuffer（b0）。
+	// World（VS b0）はオブジェクトごと、LightVP（VS b1）はPassごと、Scene定数（PS b6）はフレームごとに更新する。
 	ComPtr<ID3D11Buffer> mShadowObjectBuffer;
-
-	// Shadow Pass中で共通して使用するLight View Projection Matrix用のBuffer（b1）。
 	ComPtr<ID3D11Buffer> mShadowLightBuffer;
-
+	ComPtr<ID3D11Buffer> mShadowSceneBuffer;
 	// 深度の丸め誤差による自己遮蔽を抑えるDepth BiasなどのRasterizer設定。
 	ComPtr<ID3D11RasterizerState> mShadowRasterizerState;
-
-	// ShadowMapへ深度を書き込むためのDepthStencil設定。
+	// 深度のみを書き込み、色出力を無効にするShadow Pass用の状態。
 	ComPtr<ID3D11DepthStencilState> mShadowDepthStencilState;
-
-	// 色出力を行わないShadow Pass用のBlend設定。
 	ComPtr<ID3D11BlendState> mShadowBlendState;
-
 	// 通常Scene PassでShadowMapの深度比較を行うためのComparison Sampler。
 	ComPtr<ID3D11SamplerState> mShadowSampler;
-
-	// ShadowMapの幅と高さ。対応解像度はSetResolution()で制限する。
-	std::uint32_t mResolution = 512;
-	// ShadowMap生成とScene Passでの影適用を切り替える。
+	DirectX::BoundingFrustum mPassFrustum{};
+	std::uint32_t mSpotResolution = 512;
+	std::uint32_t mPointResolution = 256;
+	// 次フレームのShadowMap生成とScene Passでの影適用を切り替える。
 	bool mShadowEnabled = true;
 	// 遮蔽比較の結果をSceneの直接光へ反映する割合。
 	float mShadowStrength = 1.0f;
+	int mSpotLimit = MaxSpotShadows;
+	int mPointLimit = MaxPointShadows;
 	// 必要なGPUリソースがすべて作成済みかを示す。
 	bool mIsInitialized = false;
-	// Shadow Pass中の二重Beginを防ぎ、End()で状態を解除する。
+	// UI編集後も、そのフレームで確定した影の状態は各ウィンドウで共有する。
+	bool mFrameEnabled = false;
+	// Shadow Pass中の二重開始を防ぎ、EndPassで解除する。
 	bool mPassActive = false;
+	bool mResolutionFailed = false;
+	int mSpotCount = 0;
+	int mPointCount = 0;
+	int mRenderLightCount = 0;
+	int mOverflowLightCount = 0;
+	std::uint32_t mPassCount = 0;
+	std::uint32_t mDrawCount = 0;
+	std::uint32_t mCulledDrawCount = 0;
 };

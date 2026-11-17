@@ -12,7 +12,7 @@
 class ComponentFactory
 {
 private:
-	static std::map<std::string, std::function<Component*(GameObject*)>> componentFactories;
+	static std::map<std::string, std::function<Component*(GameObject*)>> sComponentFactories;
 public:
 	/**
 	 * @brief 型自身の名前で生成処理を登録し、GUIとJSON復元で共有する
@@ -23,7 +23,7 @@ public:
 	{
 		static_assert(std::is_base_of_v<Component, T>);
 		static_assert(!std::is_abstract_v<T>);
-		componentFactories.insert_or_assign(T::TypeName, [](GameObject* gameObject) -> Component*
+		sComponentFactories.insert_or_assign(T::TypeName, [](GameObject* gameObject) -> Component*
 		{
 			return gameObject->AddComponent<T>();
 		});

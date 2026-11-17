@@ -2,23 +2,23 @@
 #include <string>
 enum class Tag 
 {
-   DEFAULT = 0,
-   PLAYER = 1,
-   CAMERA = 2,
-   PLAYER_MARKER = 3,
-   TEST = 4,
-   MAX
+   Default = 0,
+   Player = 1,
+   Camera = 2,
+   PlayerMarker = 3,
+   Test = 4,
+   Max
 };
 
 inline std::string TagToString(Tag tag)
 {
     switch (tag)
     {
-        case Tag::DEFAULT:     return "Default";
-        case Tag::PLAYER:      return "Player";
-        case Tag::CAMERA:        return "Camera";
-        case Tag::PLAYER_MARKER: return "Player Marker";
-        case Tag::TEST: return "Test";
+        case Tag::Default:     return "Default";
+        case Tag::Player:      return "Player";
+        case Tag::Camera:        return "Camera";
+        case Tag::PlayerMarker: return "Player Marker";
+        case Tag::Test: return "Test";
 
         default:               return "Unknown";
     }
