@@ -293,6 +293,11 @@ Physics::PenetrationHit Physics::ComputePenetration(const Collider& first,
  */
 Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMask adminLayerMask)
 {
+    return Raycast(ray, PhysicsQueryFilter{ owner, nullptr, adminLayerMask });
+}
+
+Physics::RaycastHit Physics::Raycast(const Ray& ray, const PhysicsQueryFilter& filter)
+{
     RaycastHit result{};
     result.distance = ray.distance;
 
@@ -301,7 +306,6 @@ Physics::RaycastHit Physics::Raycast(const Ray& ray, GameObject* owner, LayerMas
         return result;
     }
 
-    PhysicsQueryFilter filter{ owner, nullptr, adminLayerMask };
     TraversePhysicsColliders(filter, [&](Collider* collider, GameObject* object, Transform*)
     {
         // 各Colliderのレイ判定結果から、Raycast側で最短距離だけを採用する。

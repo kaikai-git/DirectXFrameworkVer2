@@ -38,6 +38,7 @@
 #include "Enemy/EnemyAttack.h"
 #include "Enemy/WeaponSparkEmitter.h"
 #include "ParticleEmitter.h"
+#include "BloodEmitter.h"
 #include "PingPongMover.h"
 #include "UI/RectTransform.h"
 #include "UI/Image.h"
@@ -117,6 +118,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(NavMeshAgent)
     REGISTER_COMPONENT(LightComponent)
     REGISTER_COMPONENT(ParticleEmitter)
+    REGISTER_COMPONENT(BloodEmitter)
     REGISTER_COMPONENT(PingPongMover)
     REGISTER_COMPONENT(LockerBehaviour)
     REGISTER_COMPONENT(RoofVisibilityController)

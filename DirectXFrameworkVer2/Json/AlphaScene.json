@@ -187,6 +187,24 @@
                     "ShowAngle": 30.0,
                     "ShowDistance": 90.0,
                     "Type": "ItemPickupMarker"
+                },
+                {
+                    "BloodCount": 40,
+                    "BloodEffect": "BloodSplatter",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.3,
+                    "TowardTargetBias": 0.5,
+                    "Type": "BloodEmitter",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": 0.0,
+                        "y": -0.8,
+                        "z": 3.0
+                    },
+                    "WoundSpace": 2
                 }
             ],
             "Layer": 1,
@@ -756,6 +774,7 @@
                     "AttackDuration": 2.5,
                     "AttackHeightRange": 15.0,
                     "AttackRange": 11.399999618530273,
+                    "ChopTarget": "6d1c5ac6-ecbd-4223-8af0-07941697e56e",
                     "Enable": true,
                     "HitTiming": 1.0666667222976685,
                     "Type": "EnemyAttack"
@@ -12935,6 +12954,24 @@
                         "z": 14.999999046325684
                     },
                     "Type": "Transform"
+                },
+                {
+                    "BloodCount": 48,
+                    "BloodEffect": "BloodSpurt",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.5,
+                    "TowardTargetBias": 1.0,
+                    "Type": "BloodEmitter",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": -2.08,
+                        "y": 3.62,
+                        "z": 4.15
+                    },
+                    "WoundSpace": 0
                 },
                 {
                     "Enable": true,

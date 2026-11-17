@@ -25,6 +25,8 @@ struct AnimationEvent
 inline constexpr const char* PlaySEEventName = "PlaySE";
 /// 足が床に着いた瞬間を表すイベントの名前。鳴らす音は、移動状態などを知っている受け取り側（EnemyMoverなど）が決める
 inline constexpr const char* FootstepEventName = "Footstep";
+/// 振り下ろした刃物が相手に当たった瞬間を表すイベントの名前。斬った相手は受け取り側（EnemyAttackのChop Target）が決める
+inline constexpr const char* ChopEventName = "Chop";
 
 /**
  * @brief 再生中に通過したイベントを、どのクリップから発火したかと一緒に受け取り側へ渡す情報

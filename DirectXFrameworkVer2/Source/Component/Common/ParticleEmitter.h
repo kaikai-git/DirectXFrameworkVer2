@@ -3,6 +3,7 @@
 #include "Render/Particle/ParticleEffect.h"
 #include "Render/Particle/ParticleEffectEditor.h"
 #include "Render/Particle/ParticleSystem.h"
+#include "GameObject/GameObjectReference.h"
 #include <memory>
 #include <string>
 
@@ -69,6 +70,8 @@ public:
 	 * @param direction 粒を飛ばす向きの軸（ワールド空間）。設定のSpread Angleでばらつく
 	 * @param count まとめて出す粒の数
 	 * @param shapeRadius 出す位置を散らす球の半径。0なら1点から出す
+	 * @param floorIgnoredRoot 床を探すレイで無視するGameObject（子も含む）。プレイヤーの傷口のように、出す位置が
+	 *                         そのGameObjectのColliderの内側にあると、レイが内側から当たって空中を床とみなすため指定する
 	 * @return 作った発生元。シーンが無い・数が0以下の場合はnullptr
 	 */
 	static ParticleEmitter* SpawnBurst(
@@ -76,7 +79,8 @@ public:
 		const DirectX::SimpleMath::Vector3& position,
 		const DirectX::SimpleMath::Vector3& direction,
 		int count,
-		float shapeRadius = 0.0f);
+		float shapeRadius = 0.0f,
+		GameObject* floorIgnoredRoot = nullptr);
 
 private:
 	/** @brief 設定名が変わっていればParticleEffectLibraryから取得し直し、粒の上限数も設定値へ合わせる */
@@ -101,7 +105,7 @@ private:
 	/**
 	 * @brief 発生位置の真下の床の高さを調べる
 	 * @param position 発生位置（ワールド座標）
-	 * @return 床の高さ。見つからない場合はParticleSystem::NoFloor
+	 * @return 床の高さ。見つからない場合はParticleSystem::NoFloor。発生位置を包んでいるColliderは床とみなさず、その下を探す
 	 */
 	float FindFloorHeight(const DirectX::SimpleMath::Vector3& position) const;
 
@@ -127,6 +131,9 @@ private:
 	float mInheritVelocity = 0.0f;		//発生元の速度を粒へ引き継ぐ割合。負の値にすると進む向きと逆へ流れる
 	int mMaxParticles = 256;			//同時に存在できる粒の数
 	bool mDestroyWhenFinished = false;	//Play中、粒を出し終えて全て消えたらGameObjectごと破棄するか。使い捨ての発生元で使う
+	// 床を探すレイで無視するGameObject。SpawnBurstで作った発生元だけが使う実行時の値なので保存しない。
+	// 粒を出すのは作った次のフレームで、その間に相手が消えても無効なポインタを使わないよう、UUIDで持つ。
+	GameObjectReference mFloorIgnoredRoot;
 
 	// 実行時の状態
 	ParticleSystem mSystem;

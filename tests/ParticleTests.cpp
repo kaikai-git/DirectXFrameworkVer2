@@ -2,8 +2,11 @@
 #include "Component/Enemy/EnemyAttack.h"
 #include "Component/Item/BottleItem.h"
 #include "Asset/AssetRegistry.h"
+#include "BloodEmitter.h"
 #include "BoxCollider.h"
 #include "CameraComponent.h"
+#include "CapsuleCollider.h"
+#include "Mesh/Model/SkeletalMesh.h"
 #include "Player/PlayerHealth.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
@@ -540,11 +543,187 @@ namespace
 		manager.ApplyPendingChanges();
 	}
 
+	/** @brief 受け手の傷口の位置と、血を噴き出させる向きの軸の求め方を確かめる */
+	void TestBloodMath()
+	{
+		// 攻撃してきた側が+Xにいれば、傷口のずれのZ（正面）は+X、X（右）は左手系で-Zへ回る。
+		const Vector3 offset(1.0f, 2.0f, 3.0f);
+		const Vector3 facing = BloodEmitter::CalculateFacingWoundPosition(offset, Vector3::Zero, Vector3(10.0f, 5.0f, 0.0f), Vector3::UnitZ);
+		Require(Near(facing.x, 3.0f) && Near(facing.y, 2.0f) && Near(facing.z, -1.0f), "Wound turns to the attacker");
+		// 真上から攻撃されると水平の向きが決まらないため、所有者の正面を使う。
+		const Vector3 above = BloodEmitter::CalculateFacingWoundPosition(offset, Vector3::Zero, Vector3(0.0f, 10.0f, 0.0f), Vector3::UnitZ);
+		Require(Near(above.x, 1.0f) && Near(above.y, 2.0f) && Near(above.z, 3.0f), "Wound falls back to the owner's forward");
+
+		// 上と攻撃してきた側へ同じ強さで向けると、斜め45度の軸になる。高さの差は向きに含めない。
+		const Vector3 spray = BloodEmitter::CalculateSprayDirection(Vector3::Zero, Vector3(10.0f, -30.0f, 0.0f), Vector3::UnitZ, 1.0f, 1.0f);
+		const float diagonal = std::sqrt(0.5f);
+		Require(Near(spray.x, diagonal) && Near(spray.y, diagonal) && Near(spray.z, 0.0f), "Spray mixes up and toward the attacker");
+		const Vector3 none = BloodEmitter::CalculateSprayDirection(Vector3::Zero, Vector3(10.0f, 0.0f, 0.0f), Vector3::UnitZ, 0.0f, 0.0f);
+		Require(Near(none.y, 1.0f), "Zero biases spray straight up");
+	}
+
+	/** @brief 粒が一人称の視界にどれだけ映り、どれだけカメラのすぐ前を横切ったか */
+	struct ViewCoverage
+	{
+		float visibleRatio = 0.0f;		//4フレーム以上、視界に映った粒の割合
+		float nearCameraRatio = 0.0f;	//カメラから1単位以内まで近づいた粒の割合。多いと太い線が画面を覆う
+	};
+
 	/**
-	 * @brief AlphaSceneの敵の攻撃がプレイヤーに当たると、プレイヤーの視界の中に血しぶきと血の霧が出ることを確かめる
+	 * @brief 粒を寿命の短い分だけ動かし、指定したカメラの視界への映り方を数える
+	 *
+	 * 粒は消えると並びが詰まり番号で追えなくなるため、最も短い寿命の間だけ数える。
+	 * @param emitter 動かす発生元
+	 * @param eye カメラのワールド座標
+	 * @param rotation カメラのワールド回転
+	 * @return 視界に映った粒とカメラのすぐ前を横切った粒の割合
+	 */
+	ViewCoverage MeasureViewCoverage(ParticleEmitter& emitter, const Vector3& eye, const Quaternion& rotation)
+	{
+		constexpr float DeltaTime = 1.0f / 60.0f;
+		constexpr int VisibleFrames = 4;
+		constexpr float NearCameraDistance = 1.0f;
+		// カメラの縦の視野角45度と、ゲーム画面1280×720の横幅から、視野の端の傾きを求める。
+		const float tanVertical = std::tan(DirectX::XMConvertToRadians(22.5f));
+		const float tanHorizontal = tanVertical * (1280.0f / 720.0f);
+		Quaternion inverse;
+		rotation.Inverse(inverse);
+		const std::size_t count = emitter.GetParticleSystem().GetParticles().size();
+		const ParticleEffect* effect = emitter.GetParticleSystem().GetEffect().get();
+		Require(count > 0 && effect != nullptr, "Emitter has particles to measure");
+		const int frameCount = static_cast<int>(effect->minLifetime / DeltaTime);
+
+		std::vector<int> visibleFrames(count, 0);
+		std::vector<bool> nearCamera(count, false);
+		for (int frame = 0; frame < frameCount; ++frame)
+		{
+			const auto& particles = emitter.GetParticleSystem().GetParticles();
+			for (std::size_t index = 0; index < particles.size() && index < count; ++index)
+			{
+				// カメラの回転を戻し、Xが右・Yが上・Zが視線の向きの空間で視野の内外を判定する。
+				const Vector3 local = Vector3::Transform(particles[index].position - eye, inverse);
+				if (local.z > 0.0f && std::fabs(local.y) < local.z * tanVertical && std::fabs(local.x) < local.z * tanHorizontal)
+				{
+					++visibleFrames[index];
+				}
+				if (local.Length() < NearCameraDistance)
+				{
+					nearCamera[index] = true;
+				}
+			}
+			emitter.UpdateRuntime(DeltaTime);
+		}
+		ViewCoverage coverage;
+		const auto visible = std::count_if(visibleFrames.begin(), visibleFrames.end(), [](int frames) { return frames >= VisibleFrames; });
+		coverage.visibleRatio = static_cast<float>(visible) / static_cast<float>(count);
+		coverage.nearCameraRatio = static_cast<float>(std::count(nearCamera.begin(), nearCamera.end(), true)) / static_cast<float>(count);
+		return coverage;
+	}
+
+	/**
+	 * @brief AlphaSceneの敵の攻撃がプレイヤーに当たると、上を見ていても正面を見ていても、カメラの前から視点へ向かって血が噴き出し、視界に映ることを確かめる
 	 */
 	void TestAttackBlood()
 	{
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::Alpha);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		scene->StartEditor();
+		GameObject* player = scene->FindGameObject("Player");
+		Require(player != nullptr, "AlphaScene must contain the player");
+		const CameraComponent* camera = player->GetComponentInChildren<CameraComponent>();
+		Require(camera != nullptr, "Player has the first-person camera");
+		Transform* cameraTransform = camera->GetOwner()->GetTransform();
+		// Play開始時は起き上がりの演出でカメラが寝かされるため、立っているときのカメラの位置はEdit中に読んでおく。
+		const Vector3 standingCameraPosition = cameraTransform->GetLocalPosition();
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+
+		GameObject* enemy = scene->FindGameObject("Enemy");
+		Require(enemy != nullptr, "AlphaScene must contain the enemy");
+		auto* attack = enemy->GetComponent<EnemyAttack>();
+		auto* health = player->GetComponent<PlayerHealth>();
+		auto* bloodEmitter = player->GetComponent<BloodEmitter>();
+		auto* capsule = player->GetComponent<CapsuleCollider>();
+		Require(attack && health && bloodEmitter && capsule, "Attack, health, blood emitter and the player's capsule");
+		Require(bloodEmitter->GetWoundSpace() == BloodWoundSpace::View, "Player's blood is placed in the camera view");
+		const std::string bloodName = "Particle_" + bloodEmitter->GetBloodEffectName();
+		const std::string mistName = "Particle_" + bloodEmitter->GetMistEffectName();
+
+		// 敵の正面、攻撃の届く距離へ、敵の方を向かせてプレイヤーを置く。プレイヤーの原点は足元より高いため、カプセルの下端を敵の足元にそろえる。
+		Vector3 forward = enemy->GetTransform()->GetForward();
+		forward.y = 0.0f;
+		forward.Normalize();
+		const Vector3 enemyPosition = enemy->GetTransform()->GetWorldPosition();
+		player->GetTransform()->SetWorldPosition(enemyPosition + forward * 8.0f);
+		const Physics::Capsule worldCapsule = capsule->GetWorldCapsule();
+		const float footHeight = worldCapsule.bottom.y - worldCapsule.radius;
+		player->GetTransform()->SetWorldPosition(player->GetTransform()->GetWorldPosition() + Vector3::Up * (enemyPosition.y - footHeight));
+		// 左手系のYaw（度）は+Zから+Xへ回る向きなので、敵への向き（-forward）のX・Zから求める。
+		const float yawToEnemy = DirectX::XMConvertToDegrees(std::atan2(-forward.x, -forward.z));
+		player->GetTransform()->SetLocalRotation(0.0f, yawToEnemy, 0.0f);
+
+		// 背の高い敵の顔を見上げているとき（Pitchが負で上向き）と、正面を見ているときの両方で確かめる。
+		for (float pitch : { -40.0f, 0.0f })
+		{
+			// 前のケースの発生元が残っていると名前で探したときに取り違えるため、先に消しておく。
+			for (const std::string& name : { bloodName, mistName })
+			{
+				if (GameObject* old = scene->FindGameObject(name))
+				{
+					old->Destroy();
+				}
+			}
+			scene->UpdateRuntime(0.0f);
+			Require(FindBurst(scene, bloodName) == nullptr && FindBurst(scene, mistName) == nullptr, "Previous bursts are cleared");
+
+			// 起き上がりの演出などの更新が姿勢を書き換えるため、シーンの更新の後で目線を設定し、そのまま攻撃を当てる。
+			cameraTransform->SetLocalPosition(standingCameraPosition);
+			cameraTransform->SetLocalRotation(pitch, 0.0f, 0.0f);
+			const Vector3 eye = cameraTransform->GetWorldPosition();
+			const Quaternion cameraRotation = cameraTransform->GetWorldRotation();
+			const int healthBefore = health->GetCurrentHealth();
+			Require(attack->TryHit(player), "Attack in range must hit");
+			Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
+			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);
+
+			// 当たったフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+			scene->UpdateRuntime(0.0f);
+			ParticleEmitter* blood = FindBurst(scene, bloodName);
+			ParticleEmitter* mist = FindBurst(scene, mistName);
+			Require(blood && mist, "Hit must spawn blood and mist");
+			Require(static_cast<int>(blood->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetBloodCount() &&
+				static_cast<int>(mist->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetMistCount(),
+				"Blood uses the player's counts");
+			for (const auto& drop : blood->GetParticleSystem().GetParticles())
+			{
+				Require((drop.position - wound).Length() <= bloodEmitter->GetSpreadRadius() + 0.01f, "Blood starts in front of the camera");
+				// 傷口はプレイヤーのカプセルの内側にあるため、カプセルを床とみなすと傷口のすぐ上で血が止まってしまう。
+				Require(drop.floorHeight == ParticleSystem::NoFloor || drop.floorHeight < wound.y - 2.0f, "Blood falls to the floor below the wound");
+			}
+
+			const ViewCoverage coverage = MeasureViewCoverage(*blood, eye, cameraRotation);
+			std::cout << "attack blood (pitch " << pitch << "): visible " << coverage.visibleRatio << ", near camera " << coverage.nearCameraRatio << '\n';
+			Require(coverage.visibleRatio >= 0.6f, "Player sees most of the blood wherever they look");
+			// 視点へ向けて飛ばすが、太い線で画面が埋まらないよう、カメラのすぐ前まで来る粒は一部にとどめる。
+			Require(coverage.nearCameraRatio <= 0.3f, "Blood does not cover the camera");
+		}
+
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+
+	/**
+	 * @brief AlphaSceneの敵が調理で鉈を振り下ろすと、Chopイベントで肉の傷口から血が出て、その傷口が鉈の下りた位置と重なることを確かめる
+	 * @param renderer スキニングに使うRenderer
+	 */
+	void TestChopBlood(Renderer& renderer)
+	{
+		constexpr float DeltaTime = 1.0f / 60.0f;
+		// 調理クリップの最初のChopイベントの時刻（Warden_Kitchen_Work_Loop_v26.events.json）。
+		constexpr float FirstChopTime = 1.7333333f;
 		auto& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::Alpha);
 		manager.ApplyPendingChanges();
@@ -555,42 +734,86 @@ namespace
 		manager.ApplyPendingChanges();
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
-		GameObject* player = scene->FindGameObject("Player");
-		Require(enemy && player, "AlphaScene must contain the enemy and the player");
+		GameObject* meat = scene->FindGameObject("MincedMeat");
+		Require(enemy && meat, "AlphaScene must contain the enemy and the meat");
 		auto* attack = enemy->GetComponent<EnemyAttack>();
-		auto* health = player->GetComponent<PlayerHealth>();
-		const CameraComponent* camera = player->GetComponentInChildren<CameraComponent>();
-		Require(attack && health && camera, "Attack, health and the first-person camera");
+		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		auto* meatBlood = meat->GetComponent<BloodEmitter>();
+		Require(attack && meshRenderer && meatBlood, "Attack, skeletal mesh and the meat's blood emitter");
+		Require(attack->GetChopTarget() == meat, "Enemy chops the meat");
+		const std::string bloodName = "Particle_" + meatBlood->GetBloodEffectName();
+		const std::string mistName = "Particle_" + meatBlood->GetMistEffectName();
 
-		// 敵の正面、攻撃の届く距離へプレイヤーを置く。どちらも原点が足元なので、高さは敵にそろえる。
-		Vector3 forward = enemy->GetTransform()->GetForward();
-		forward.y = 0.0f;
-		forward.Normalize();
-		player->GetTransform()->SetWorldPosition(enemy->GetTransform()->GetWorldPosition() + forward * 5.0f);
-		const int healthBefore = health->GetCurrentHealth();
-		Require(attack->TryHit(player), "Attack in range must hit");
-		Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
+		// 鉈の刃の頂点を集め、Chopイベントの瞬間に最も低い点（肉に当たっている点）を求める。
+		meshRenderer->Draw(&renderer);
+		std::vector<Vector3> blade;
+		Require(meshRenderer->GetMesh() && meshRenderer->GetMesh()->CollectNodeVertexPositions("prop_cleaver", 0.99f, blade), "Cleaver vertices");
 
-		// 当たったフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
-		const Vector3 eye = camera->GetOwner()->GetTransform()->GetWorldPosition();
+		// AIを動かさず、アニメーションだけを進めてイベントを発火させる。描画しないと刃の姿勢が更新されない。
+		Vector3 bladeAtChop;
+		bool hasChopped = false;
+		for (int frame = 0; frame < 180 && !hasChopped; ++frame)
+		{
+			const float before = meshRenderer->GetAnimationTime();
+			meshRenderer->UpdateRuntime(DeltaTime);
+			meshRenderer->Draw(&renderer);
+			hasChopped = before < FirstChopTime && FirstChopTime <= meshRenderer->GetAnimationTime();
+			if (!hasChopped)
+			{
+				Require(FindBurst(scene, bloodName) == nullptr, "No blood before the cleaver comes down");
+				continue;
+			}
+			Matrix nodeToWorld;
+			Require(meshRenderer->TryGetNodeWorldMatrix("prop_cleaver", nodeToWorld) &&
+				WeaponSparkEmitter::TryFindLowestPoint(blade, nodeToWorld, bladeAtChop), "Cleaver pose at the chop");
+		}
+		Require(hasChopped, "Cook animation reaches the first chop");
+
+		// イベントのフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
 		scene->UpdateRuntime(0.0f);
-		ParticleEmitter* blood = FindBurst(scene, "Particle_BloodSplatter");
-		ParticleEmitter* mist = FindBurst(scene, "Particle_BloodMist");
-		Require(blood && mist, "Hit must spawn blood and mist");
-		Require(blood->GetParticleSystem().GetParticles().size() == 40 && mist->GetParticleSystem().GetParticles().size() == 6,
-			"Blood uses the attack's counts");
+		ParticleEmitter* blood = FindBurst(scene, bloodName);
+		ParticleEmitter* mist = FindBurst(scene, mistName);
+		Require(blood && mist, "Chop must spawn blood and mist from the meat");
+		Require(static_cast<int>(blood->GetParticleSystem().GetParticles().size()) == meatBlood->GetBloodCount() &&
+			static_cast<int>(mist->GetParticleSystem().GetParticles().size()) == meatBlood->GetMistCount(),
+			"Chop blood uses the meat's counts");
 
-		// 一人称の視点からは自分の体が見えないため、視点の前方、敵の方向の視野の中から出る。
-		Vector3 toEnemy = enemy->GetTransform()->GetWorldPosition() - eye;
-		toEnemy.y = 0.0f;
-		toEnemy.Normalize();
+		const Vector3 wound = meatBlood->CalculateWoundPosition(enemy->GetTransform()->GetWorldPosition());
+		Vector3 woundToBlade = bladeAtChop - wound;
+		std::cout << "chop blood: wound to blade " << woundToBlade.Length() << '\n';
+		// 傷口は肉の上の面に置いてあり、鉈は肉に少し食い込むため、高さの差は肉の厚みの分まで許す。
+		Require(std::fabs(woundToBlade.y) < 1.0f, "Meat wound is at the cleaver's height");
+		woundToBlade.y = 0.0f;
+		Require(woundToBlade.Length() < 1.0f, "Meat wound is where the cleaver lands");
 		for (const auto& drop : blood->GetParticleSystem().GetParticles())
 		{
-			Vector3 fromEye = drop.position - eye;
-			Require(fromEye.Length() < 4.0f, "Blood starts close to the eye");
-			fromEye.Normalize();
-			Require(fromEye.Dot(toEnemy) > std::cos(DirectX::XMConvertToRadians(30.0f)), "Blood starts inside the view toward the enemy");
+			Require((drop.position - wound).Length() <= meatBlood->GetSpreadRadius() + 0.01f, "Chop blood starts at the meat's wound");
+			// 肉は蛇口まで覆う流しのBoxColliderの内側にある。その上面を床とすると血が空中で止まるため、流しの下の床で止まる。
+			Require(drop.floorHeight < meat->GetTransform()->GetWorldPosition().y, "Chop blood does not stop on the sink's collider");
 		}
+
+		// 血しぶきは調理している敵の方へ大きく飛ぶ。敵への水平の向きに進んだ距離の平均で確かめる。
+		Vector3 toEnemy = enemy->GetTransform()->GetWorldPosition() - wound;
+		toEnemy.y = 0.0f;
+		toEnemy.Normalize();
+		constexpr int FlightFrames = 20;
+		float highest = wound.y;
+		for (int frame = 0; frame < FlightFrames; ++frame)
+		{
+			blood->UpdateRuntime(DeltaTime);
+			for (const auto& drop : blood->GetParticleSystem().GetParticles())
+			{
+				highest = (std::max)(highest, drop.position.y);
+			}
+		}
+		float travelSum = 0.0f;
+		for (const auto& drop : blood->GetParticleSystem().GetParticles())
+		{
+			travelSum += (drop.position - wound).Dot(toEnemy);
+		}
+		const float averageTravel = travelSum / static_cast<float>(blood->GetParticleSystem().GetParticles().size());
+		std::cout << "chop blood: average travel toward enemy " << averageTravel << ", highest above wound " << highest - wound.y << '\n';
+		Require(averageTravel >= 10.0f, "Chop blood flies toward the enemy");
 
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();
@@ -778,6 +1001,7 @@ int main()
 		TestComponentMath();
 		TestTextureTiles();
 		TestBounceDampsRotation();
+		TestBloodMath();
 
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -796,12 +1020,13 @@ int main()
 		TestParticleScene(renderer);
 		TestBurstAndBottle();
 		TestAttackBlood();
+		TestChopBlood(renderer);
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
 		manager.Uninit();
-		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, texture tiles, bounce rotation, "
-			"enemy drag sparks, particle scene, burst emitters and bottle shards, attack blood\n";
+		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, texture tiles, bounce rotation, blood math, "
+			"enemy drag sparks, particle scene, burst emitters and bottle shards, attack blood, chop blood\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

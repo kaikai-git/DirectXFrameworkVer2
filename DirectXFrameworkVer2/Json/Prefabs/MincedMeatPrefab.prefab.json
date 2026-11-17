@@ -39,6 +39,24 @@
                         "z": 14.999999046325684
                     },
                     "Type": "Transform"
+                },
+                {
+                    "BloodCount": 48,
+                    "BloodEffect": "BloodSpurt",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.5,
+                    "TowardTargetBias": 1.0,
+                    "Type": "BloodEmitter",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": -2.08,
+                        "y": 3.62,
+                        "z": 4.15
+                    },
+                    "WoundSpace": 0
                 }
             ],
             "Layer": 1,

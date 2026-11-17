@@ -146,6 +146,24 @@
                 {
                     "Enable": true,
                     "Type": "PlayerDamageVignette"
+                },
+                {
+                    "BloodCount": 40,
+                    "BloodEffect": "BloodSplatter",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.3,
+                    "TowardTargetBias": 0.5,
+                    "Type": "BloodEmitter",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": 0.0,
+                        "y": -0.8,
+                        "z": 3.0
+                    },
+                    "WoundSpace": 2
                 }
             ],
             "Layer": 1,

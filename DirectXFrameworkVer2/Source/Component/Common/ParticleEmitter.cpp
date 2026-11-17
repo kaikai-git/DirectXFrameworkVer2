@@ -6,6 +6,7 @@
 #include "Transform.h"
 #include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
+#include "Physics/PhysicsQuery.h"
 #include "Physics/RandomUtility.h"
 #include "Render/Particle/ParticleEffectLibrary.h"
 #include <algorithm>
@@ -205,8 +206,28 @@ float ParticleEmitter::FindFloorHeight(const Vector3& position) const
 {
 	// 発生元より少し上から、床を探す距離の分だけ下へ届くレイを飛ばす。自分自身のColliderには当てない。
 	const Physics::Ray floorRay{ position + Vector3::Up * FloorRayStartHeight, Vector3::Down, FloorRayStartHeight + FloorSearchDistance };
-	const Physics::RaycastHit hit = Physics::Raycast(floorRay, mOwner);
+	// 無視するGameObjectが指定されていれば、自分の代わりにそちらを除外する。
+	// 指定されるのはSpawnBurstで作った発生元だけで、その発生元はColliderを持たないため、自分を除外しなくても当たらない。
+	GameObject* ignoredRoot = mFloorIgnoredRoot.Get();
+	if (!ignoredRoot)
+	{
+		ignoredRoot = mOwner;
+	}
+	Physics::RaycastHit hit = Physics::Raycast(floorRay, ignoredRoot);
+	// レイの始点がColliderの内側にあると、距離0で当たる。蛇口まで覆う流しの箱の中に置いた肉のように、
+	// Colliderが見た目より大きく発生元を包んでいる場合で、その面は見た目の床と一致しない。
+	// 始点の高さを床にすると、粒が落ち始めた瞬間に空中の面で止まるため、包んでいるColliderを外してその下の床を探し直す。
+	// 流しの上で落ちた粒は流しの中へ隠れ、流しの外まで飛んだ粒は部屋の床に残る。
+	if (hit.isHit && hit.distance <= MathUtility::ZeroEpsilon && hit.hitObject)
+	{
+		hit = Physics::Raycast(floorRay, PhysicsQueryFilter{ ignoredRoot, hit.hitObject, AllLayerMask });
+	}
 	if (!hit.isHit)
+	{
+		return ParticleSystem::NoFloor;
+	}
+	// 別のColliderにも包まれていて床の高さを決められない場合は、空中で止めるよりよいため、床で止めずに寿命まで落とす。
+	if (hit.distance <= MathUtility::ZeroEpsilon)
 	{
 		return ParticleSystem::NoFloor;
 	}
@@ -244,7 +265,8 @@ ParticleEmitter* ParticleEmitter::SpawnBurst(
 	const Vector3& position,
 	const Vector3& direction,
 	int count,
-	float shapeRadius)
+	float shapeRadius,
+	GameObject* floorIgnoredRoot)
 {
 	SceneManager& sceneManager = SceneManager::GetInstance();
 	// Edit中に作るとPlayされないまま残り、シーンを保存したときに使い捨てのGameObjectまで保存されてしまうため、Play・Pause中に限る。
@@ -275,6 +297,7 @@ ParticleEmitter* ParticleEmitter::SpawnBurst(
 	emitter->mDirection = direction;
 	emitter->mMaxParticles = (std::max)(emitter->mBurstCount, 1);
 	emitter->mDestroyWhenFinished = true;
+	emitter->mFloorIgnoredRoot.Set(floorIgnoredRoot);
 	return emitter;
 }
 

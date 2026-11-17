@@ -228,6 +228,7 @@
     <ClCompile Include="Source\AI\StateInvestigate.cpp" />
     <ClCompile Include="Source\Component\Common\LightComponent.cpp" />
     <ClCompile Include="Source\Component\Common\ParticleEmitter.cpp" />
+    <ClCompile Include="Source\Component\Common\BloodEmitter.cpp" />
     <ClCompile Include="Source\Component\Common\PingPongMover.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
@@ -438,6 +439,7 @@
     <ClInclude Include="Source\AI\StateInvestigate.h" />
     <ClInclude Include="Source\Component\Common\LightComponent.h" />
     <ClInclude Include="Source\Component\Common\ParticleEmitter.h" />
+    <ClInclude Include="Source\Component\Common\BloodEmitter.h" />
     <ClInclude Include="Source\Component\Common\PingPongMover.h" />
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />

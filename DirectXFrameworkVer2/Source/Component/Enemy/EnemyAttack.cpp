@@ -3,9 +3,7 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "Player/PlayerHealth.h"
-#include "CameraComponent.h"
-#include "ParticleEmitter.h"
-#include "Physics/MathUtility.h"
+#include "BloodEmitter.h"
 #include <algorithm>
 #include <cmath>
 
@@ -45,10 +43,7 @@ EnemyAttack::EnemyAttack(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("AttackHeightRange", "Attack Height Range", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("AttackDuration", "Attack Duration", mAttackDuration, 0.01f, 0.01f, 10.0f);
 	RegisterFloatProperty("HitTiming", "HitTiming", mHitTiming, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterStringProperty("HitBloodEffect", "Hit Blood Effect", mHitBloodEffectName);
-	RegisterIntProperty("HitBloodCount", "Hit Blood Count", mHitBloodCount, 1.0f, 0, 128);
-	RegisterStringProperty("HitMistEffect", "Hit Mist Effect", mHitMistEffectName);
-	RegisterIntProperty("HitMistCount", "Hit Mist Count", mHitMistCount, 1.0f, 0, 128);
+	RegisterGameObjectProperty("ChopTarget", "Chop Target", mChopTarget);
 
 }
 
@@ -93,56 +88,29 @@ bool EnemyAttack::TryHit(GameObject* target) const
 	PlayerHealth* health = target->GetComponent<PlayerHealth>();
 	if (!health || health->IsDead()) return false;
 	health->TakeDamage();
-	SpawnHitBlood(target);
+	MakeTargetBleed(target);
 	return true;
 }
 
-void EnemyAttack::SpawnHitBlood(GameObject* target) const
+void EnemyAttack::MakeTargetBleed(GameObject* target) const
 {
-	Transform* targetTransform = target ? target->GetTransform() : nullptr;
-	if (!targetTransform || !mTransform)
+	if (!target || !mTransform)
 	{
 		return;
 	}
-
-	// 視点から敵の方向へこの距離だけ離した所から出す。近すぎると粒がカメラのすぐ前を横切って画面を覆い、遠すぎると小さくて見落とす。
-	constexpr float HitBloodForwardDistance = 3.0f;
-	// 目線からこの高さだけ下げた所から出す。縦の視野角の半分（22.5度）より浅い角度に収め、出た瞬間から視界の下側に映るようにする。
-	constexpr float HitBloodDropHeight = 1.0f;
-	// 噴き上げる向きを敵の方へ傾ける割合。プレイヤー側へ傾けると粒がカメラを突き抜け、近くを通る粒が画面いっぱいに広がるため、
-	// 体から離れていく向きにする。
-	constexpr float HitBloodForwardBias = 0.3f;
-	// 出す位置を散らす球の半径。1点から出すと血が細い噴水のようにそろって見えるため、傷口ほどの広がりを持たせる。
-	constexpr float HitBloodSpreadRadius = 0.3f;
-
-	DirectX::SimpleMath::Vector3 eye = targetTransform->GetWorldPosition();
-	if (const CameraComponent* camera = target->GetComponentInChildren<CameraComponent>())
+	if (const BloodEmitter* blood = target->GetComponent<BloodEmitter>())
 	{
-		if (Transform* cameraTransform = camera->GetOwner()->GetTransform())
-		{
-			eye = cameraTransform->GetWorldPosition();
-		}
+		blood->Bleed(mTransform->GetWorldPosition());
 	}
+}
 
-	// 高さの差で上下に傾くと出す位置が床や天井へ寄るため、敵の方向は水平面で求める。
-	DirectX::SimpleMath::Vector3 toEnemy = mTransform->GetWorldPosition() - eye;
-	toEnemy.y = 0.0f;
-	if (toEnemy.LengthSquared() <= MathUtility::ZeroEpsilon)
+void EnemyAttack::OnAnimationEvent(const AnimationEventInfo& info)
+{
+	if (info.animationEvent.name != ChopEventName)
 	{
-		// 敵と視点が真上下に重なって向きが決まらない場合は、プレイヤーの正面へ出す。
-		toEnemy = targetTransform->GetForward();
-		toEnemy.y = 0.0f;
-		if (toEnemy.LengthSquared() <= MathUtility::ZeroEpsilon)
-		{
-			toEnemy = DirectX::SimpleMath::Vector3::UnitZ;
-		}
+		return;
 	}
-	toEnemy.Normalize();
-
-	const DirectX::SimpleMath::Vector3 origin = eye + toEnemy * HitBloodForwardDistance - DirectX::SimpleMath::Vector3::Up * HitBloodDropHeight;
-	const DirectX::SimpleMath::Vector3 sprayDirection = DirectX::SimpleMath::Vector3::Up + toEnemy * HitBloodForwardBias;
-	ParticleEmitter::SpawnBurst(mHitBloodEffectName, origin, sprayDirection, mHitBloodCount, HitBloodSpreadRadius);
-	ParticleEmitter::SpawnBurst(mHitMistEffectName, origin, sprayDirection, mHitMistCount, HitBloodSpreadRadius);
+	MakeTargetBleed(mChopTarget.Get());
 }
 
 /**

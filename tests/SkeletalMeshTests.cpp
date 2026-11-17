@@ -702,19 +702,42 @@ namespace
 	}
 
 	/**
-	 * @brief ResourceManagerで読み込んだ調理クリップが、隣のJSONから包丁の音のイベントを持つことを確かめる
+	 * @brief ResourceManagerで読み込んだ調理クリップが、隣のJSONから包丁の音と、肉から血を出すChopのイベントを持つことを確かめる
 	 * @param cook 調理クリップ
 	 */
 	void TestClipLoadsEventFile(const AnimationClip& cook)
 	{
 		Require(cook.events != nullptr, "Clips loaded through ResourceManager must have an event table");
-		const std::vector<AnimationEvent>& events = cook.events->GetEvents();
-		Require(events.size() == 4, "Cooking clip must have four chop events");
-		for (std::size_t index = 0; index < events.size(); ++index)
+		std::vector<AnimationEvent> sounds;
+		std::vector<AnimationEvent> chops;
+		for (const AnimationEvent& animationEvent : cook.events->GetEvents())
 		{
-			Require(events[index].name == PlaySEEventName, "Chop events must play an SE");
+			if (animationEvent.name == PlaySEEventName)
+			{
+				sounds.push_back(animationEvent);
+			}
+			else if (animationEvent.name == ChopEventName)
+			{
+				chops.push_back(animationEvent);
+			}
+		}
+		Require(sounds.size() == 4, "Cooking clip must have four chop sounds");
+		for (std::size_t index = 0; index < sounds.size(); ++index)
+		{
 			// 1ループに4回なので、AとBを交互に置けばループをまたいでも交互の順が保たれる。
-			Require(events[index].stringParameter == (index % 2 == 0 ? "CuttingA" : "CuttingB"), "Chop events must alternate CuttingA and CuttingB");
+			const char* expectedSound = "CuttingB";
+			if (index % 2 == 0)
+			{
+				expectedSound = "CuttingA";
+			}
+			Require(sounds[index].stringParameter == expectedSound, "Chop sounds must alternate CuttingA and CuttingB");
+		}
+
+		// 肉から出る血と包丁の音がずれないよう、Chopは音と同じ時刻に1つずつ置く。
+		Require(chops.size() == sounds.size(), "Cooking clip must have a Chop event for each chop sound");
+		for (std::size_t index = 0; index < chops.size(); ++index)
+		{
+			Require(chops[index].time == sounds[index].time, "Chop events must fire with the chop sounds");
 		}
 	}
 }

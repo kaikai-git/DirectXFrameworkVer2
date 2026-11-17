@@ -520,6 +520,9 @@
     <ClCompile Include="Source\Component\Common\ParticleEmitter.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Common\BloodEmitter.cpp">
+      <Filter>Component\Common</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Common\PingPongMover.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -1163,6 +1166,9 @@
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\ParticleEmitter.h">
+      <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Common\BloodEmitter.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\PingPongMover.h">

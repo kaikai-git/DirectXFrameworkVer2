@@ -4,6 +4,7 @@
 #include <vector>
 
 class Collider;
+struct PhysicsQueryFilter;
 
 
 class Physics
@@ -124,6 +125,15 @@ public:
 	 * @return 最も近いColliderとの衝突結果
 	 */
 	static RaycastHit Raycast(const Ray& ray, GameObject* owner = nullptr,LayerMask adminLayerMask = AllLayerMask);
+	/**
+	 * @brief 除外条件を指定してシーン内のColliderへレイを照射し、最も近い衝突を返す
+	 *
+	 * 自分（子も含む）とは別に、もう1つのGameObjectも判定から外したい場合に使う。
+	 * @param ray 発射するレイ
+	 * @param filter 自己衝突・個別除外・レイヤーの条件
+	 * @return 最も近いColliderとの衝突結果
+	 */
+	static RaycastHit Raycast(const Ray& ray, const PhysicsQueryFilter& filter);
 	/**
 	 * @brief 始点から対象までの区間で、対象以外のColliderにレイが遮られているかを調べる
 	 * @param ray 始点・向きと、対象までの距離を設定したレイ
