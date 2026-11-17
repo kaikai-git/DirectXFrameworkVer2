@@ -1,7 +1,9 @@
 ﻿#include "AI/AreaAwarenessGridBuilder.h"
 #include "AI/AreaAwarenessMap.h"
 #include "Component/Enemy/EnemyAreaAwareness.h"
+#include "Component/Enemy/EnemyVision.h"
 #include "Asset/AssetRegistry.h"
+#include "BoxCollider.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
@@ -9,6 +11,7 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "SoundDataBase.h"
+#include "System/Debug/EnemyPerceptionDebugSettings.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
 #include <chrono>
@@ -272,6 +275,206 @@ namespace
 		}
 		file << "S " << AlphaEnemyPosition.x << ' ' << AlphaEnemyPosition.z << '\n';
 	}
+
+	/**
+	 * @brief 指定座標に最も近いノードの未確認度を求める
+	 * @param map 探すグリッド
+	 * @param position 基準座標
+	 * @return 最も近いノードの未確認度
+	 */
+	float UnseenNear(const AreaAwarenessMap& map, const Vector3& position)
+	{
+		const int index = map.FindNearestNode(position);
+		Require(index >= 0, "Grid must have nodes");
+		return map.GetNodes()[index].unseen;
+	}
+
+	/**
+	 * @brief 未確認度が0（今見えている）のノードを数える
+	 * @param map 数えるグリッド
+	 * @return 未確認度が0のノードの数
+	 */
+	int CountSeenNodes(const AreaAwarenessMap& map)
+	{
+		int count = 0;
+		for (const AreaAwarenessMap::Node& node : map.GetNodes())
+		{
+			if (node.unseen <= MathUtility::ZeroEpsilon)
+			{
+				++count;
+			}
+		}
+		return count;
+	}
+
+	/** @brief 未確認度の初期値・増加・上限・見たときのリセットを、手作りのノードで確かめる */
+	void TestUnseenValues()
+	{
+		AreaAwarenessMap map;
+		map.AddNode(Vector3::Zero);
+		map.AddNode(Vector3::UnitX);
+		Require(map.GetNodes()[0].unseen == 1.0f, "New nodes must start fully unseen");
+
+		map.MarkSeen(0);
+		map.MarkSeen(5);	// 範囲外の番号は無視される
+		Require(map.GetNodes()[0].unseen == 0.0f && map.GetNodes()[1].unseen == 1.0f, "Only the seen node must reset to zero");
+
+		map.IncreaseUnseen(0.25f);
+		Require(std::fabs(map.GetNodes()[0].unseen - 0.25f) <= MathUtility::ZeroEpsilon, "Unseen must grow by the given amount");
+		Require(map.GetNodes()[1].unseen == 1.0f, "Unseen must not exceed one");
+	}
+
+	/**
+	 * @brief 敵の視界で、正面のノードだけが見え、壁の奥と背後は見えないこと、
+	 * 未確認度が時間で戻ること、レイの本数の上限と、場所の確認を止めるデバッグ設定を確かめる
+	 */
+	void TestObservation(Scene* scene)
+	{
+		BuildFixtureNavigation();
+
+		// マスの中心に立たせ、正面1マス・3マス先のノードがちょうど視線の上に来るようにする。
+		// 机（x 2～6、z 6～9）の下はNavMeshに穴が空いてノードが無いため、机と重ならない列に立たせる。
+		const Vector3 center(8.5f, 0.0f, 3.5f);
+		GameObject* enemy = GameObject::Instantiate("Observer");
+		enemy->GetTransform()->SetLocalPosition(center);
+
+		Vector3 forward = enemy->GetTransform()->GetForward();
+		forward.y = 0.0f;
+		forward.Normalize();
+
+		// 正面2マス先に、視線をふさぐ薄い壁を置く。NavMeshは焼き直さないため、壁の奥にもノードは残る。
+		GameObject* wall = GameObject::Instantiate("Wall");
+		wall->GetTransform()->SetLocalPosition(center + forward * 2.0f + Vector3(0.0f, 1.5f, 0.0f));
+		if (std::fabs(forward.x) > std::fabs(forward.z))
+		{
+			wall->AddComponent<BoxCollider>()->SetSize(0.2f, 3.0f, 8.0f);
+		}
+		else
+		{
+			wall->AddComponent<BoxCollider>()->SetSize(8.0f, 3.0f, 0.2f);
+		}
+
+		auto* vision = enemy->AddComponent<EnemyVision>();
+		vision->LoadComponent({ { "ViewDistance", 4.0f }, { "ViewAngle", 90.0f }, { "EyeHeight", 1.6f }, { "DrawVision", false } });
+		auto* awareness = enemy->AddComponent<EnemyAreaAwareness>();
+		awareness->LoadComponent({ { "NodeSpacing", FixtureSpacing }, { "ProbeHeight", 0.5f }, { "MaxRaycastsPerFrame", 1024 }, { "UnseenRecoveryTime", 60.0f } });
+		// 作ったばかりのGameObjectはワールド行列が更新されておらず、壁のColliderが原点にあるものとしてレイが判定されるため、Editの更新を1回通す。
+		scene->StartEditor();
+		scene->UpdateEditor(0.0f);
+		enemy->StartRuntime();
+
+		const Vector3 nearAhead = center + forward * 1.0f;
+		const Vector3 behindWall = center + forward * 3.0f;
+		const Vector3 behindEnemy = center - forward * 3.0f;
+		const AreaAwarenessMap& map = awareness->GetMap();
+
+		// 経過時間0で1フレーム進め、構築と観測だけを行う。
+		awareness->UpdateRuntime(0.0f);
+		Require(awareness->GetGridState() == AreaGridState::Built, "Observer grid must build");
+		Require(DistanceToNearestNode(map, behindWall) < FixtureSpacing * 0.5f, "The probe behind the wall must be on a node");
+		Require(UnseenNear(map, nearAhead) <= MathUtility::ZeroEpsilon, "A node in front of the enemy must be seen");
+		Require(UnseenNear(map, behindWall) == 1.0f, "A node behind the wall must stay unseen");
+		Require(UnseenNear(map, behindEnemy) == 1.0f, "A node behind the enemy must stay unseen");
+
+		// 場所の確認を止めている間は見えなくなり、未確認度は戻るまでの秒数の割合だけ増える。
+		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(true);
+		awareness->UpdateRuntime(30.0f);
+		Require(std::fabs(UnseenNear(map, nearAhead) - 0.5f) <= MathUtility::ZeroEpsilon, "Unseen must recover by half in half of the recovery time");
+		Require(awareness->GetNodesInView() == 0, "Blocked observation must not count nodes in view");
+		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(false);
+
+		// レイを1フレーム1本に制限すると、1フレームで見えるノードは1つまでになる。
+		// 経過時間60秒で全ノードを未確認に戻してから観測する。
+		awareness->LoadComponent({ { "MaxRaycastsPerFrame", 1 } });
+		awareness->UpdateRuntime(60.0f);
+		Require(CountSeenNodes(map) <= 1, "Only one node may be checked per frame with a budget of one ray");
+		const int nodesInView = awareness->GetNodesInView();
+		Require(nodesInView > 1, "Several nodes must be in view");
+
+		// 視野内のノードの数だけフレームを進めれば、上限1本でも全員に順番が回る。
+		for (int frame = 0; frame < nodesInView; ++frame)
+		{
+			awareness->UpdateRuntime(0.0f);
+		}
+		Require(UnseenNear(map, nearAhead) <= MathUtility::ZeroEpsilon, "Round robin must eventually check the node in front");
+		Require(UnseenNear(map, behindWall) == 1.0f, "Round robin must not mark nodes behind the wall as seen");
+
+		std::cout << "Observation: " << nodesInView << " nodes in view, " << CountSeenNodes(map) << " seen after the round robin\n";
+		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(false);
+		enemy->Destroy();
+		wall->Destroy();
+	}
+
+	/**
+	 * @brief AlphaSceneの敵で観測を動かし、レイ1本あたりと1フレームあたりの処理時間を表示する
+	 * @param projectDir シーンのJSONを読むための作業フォルダー
+	 */
+	void ReportAlphaSceneObservationCost(const std::filesystem::path& projectDir)
+	{
+		auto& manager = SceneManager::GetInstance();
+		std::filesystem::current_path(projectDir);
+		manager.RequestChangeScene(SceneName::Alpha);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		// 読み込み直後はワールド行列が単位行列のままなので、Editの開始と更新を1回行ってからレイを飛ばす。
+		scene->StartEditor();
+		scene->UpdateEditor(0.0f);
+
+		GameObject* enemy = nullptr;
+		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
+		{
+			if (object && object->GetComponent<EnemyVision>())
+			{
+				enemy = object;
+				break;
+			}
+		}
+		Require(enemy != nullptr, "AlphaScene must contain the enemy");
+
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		auto* awareness = enemy->GetComponent<EnemyAreaAwareness>();
+		if (!awareness)
+		{
+			awareness = enemy->AddComponent<EnemyAreaAwareness>();
+		}
+		// レイの上限は初期値のまま測り、本番の設定での1フレームの負荷を確かめる。
+		awareness->LoadComponent({ { "NodeSpacing", AlphaSpacing } });
+		vision->StartRuntime();
+		awareness->StartRuntime();
+		awareness->UpdateRuntime(0.0f);
+		Require(awareness->GetGridState() == AreaGridState::Built, "AlphaScene observer grid must build");
+
+		// レイ1本あたりの時間は、視野に関係なく全ノードへレイを飛ばして平均する。
+		EnemyVision::EyePose eye;
+		Require(vision->TryGetEyePose(eye), "Enemy eye pose");
+		const std::vector<AreaAwarenessMap::Node>& nodes = awareness->GetMap().GetNodes();
+		int visibleCount = 0;
+		const auto rayStart = std::chrono::steady_clock::now();
+		for (const AreaAwarenessMap::Node& node : nodes)
+		{
+			if (vision->HasLineOfSight(eye, node.position + Vector3(0.0f, 4.0f, 0.0f)))
+			{
+				++visibleCount;
+			}
+		}
+		const auto rayEnd = std::chrono::steady_clock::now();
+		const double rayMicroseconds = std::chrono::duration<double, std::micro>(rayEnd - rayStart).count() / static_cast<double>(nodes.size());
+
+		// 1フレームあたりの時間は、未確認度の増加・観測・ヒートマップの転送をまとめて測る。
+		constexpr int FrameCount = 120;
+		const auto frameStart = std::chrono::steady_clock::now();
+		for (int frame = 0; frame < FrameCount; ++frame)
+		{
+			awareness->UpdateRuntime(1.0f / 60.0f);
+		}
+		const auto frameEnd = std::chrono::steady_clock::now();
+		const double frameMilliseconds = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count() / FrameCount;
+
+		std::cout << "AlphaScene observation: " << nodes.size() << " nodes, " << awareness->GetNodesInView() << " in view, "
+			<< visibleCount << " with line of sight from the start pose; " << rayMicroseconds << " us per ray, "
+			<< frameMilliseconds << " ms per frame with the default ray budget\n";
+	}
 }
 
 int main()
@@ -288,15 +491,20 @@ int main()
 
 		const auto outputDir = projectDir.parent_path() / "x64/AreaAwarenessGridTests";
 		TestMapBasics();
+		TestUnseenValues();
 		TestWalkableWithin();
 		TestGridOnFixture();
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestComponentRefresh(scene);
+		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
+		TestObservation(scene);
 		ReportAlphaSceneGrid(outputDir);
+		ReportAlphaSceneObservationCost(projectDir);
 
 		manager.Uninit();
-		std::cout << "PASS: map edges, walkable-within checks, grid through a narrow door without crossing walls or table tops, "
-			"rebuild on spacing/NavMesh changes and when the enemy leaves the grid, AlphaScene grid\n";
+		std::cout << "PASS: map edges, unseen values, walkable-within checks, grid through a narrow door without crossing walls or table tops, "
+			"rebuild on spacing/NavMesh changes and when the enemy leaves the grid, observation with walls, budget and debug block, "
+			"AlphaScene grid and observation cost\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

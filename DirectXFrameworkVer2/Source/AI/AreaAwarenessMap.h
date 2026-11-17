@@ -10,10 +10,13 @@
 class AreaAwarenessMap
 {
 public:
-	/** @brief 歩ける場所に置いた1つの地点 */
+	/** @brief 歩ける場所に置いた1つの地点と、敵がそこをどれだけ見ていないか */
 	struct Node
 	{
 		DirectX::SimpleMath::Vector3 position;	//NavMesh上のワールド座標
+		// 未確認度（0～1）。敵が見ると0に戻り、時間とともに1へ近づく。巡回で優先して見に行く場所を選ぶのに使う。
+		// 作ったばかりのグリッドではどこもまだ見ていないため、最大の1から始める。
+		float unseen = 1.0f;
 	};
 
 	/** @brief 2つのノードの間を直接移動できることを表す隣接関係。同じ組み合わせは1本だけ持つ */
@@ -58,6 +61,23 @@ public:
 	 * @return 最も近いノードの番号。ノードが無い場合は-1
 	 */
 	int FindNearestNode(const DirectX::SimpleMath::Vector3& position) const;
+
+	/**
+	 * @brief すべてのノードの未確認度を、時間の経過に合わせて増やす
+	 *
+	 * 見てから時間がたった場所ほど、プレイヤーが入り込んでいる可能性が高まるため、もう一度見に行く優先度を上げる。
+	 * 1を超えないように収める。
+	 * @param amount 増やす量。増える速さに経過時間を掛けた値を渡す
+	 */
+	void IncreaseUnseen(float amount);
+
+	/**
+	 * @brief 敵が見たノードの未確認度を0に戻す
+	 *
+	 * 範囲外の番号は無視する。
+	 * @param nodeIndex 見たノードの番号
+	 */
+	void MarkSeen(int nodeIndex);
 
 	const std::vector<Node>& GetNodes() const { return mNodes; }
 	const std::vector<Edge>& GetEdges() const { return mEdges; }

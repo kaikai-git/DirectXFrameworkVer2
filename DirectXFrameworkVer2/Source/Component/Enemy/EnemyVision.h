@@ -39,7 +39,6 @@ private:
     int mDebugSegmentCount = 32;
     bool mDrawVision = true;
 
-	bool IsPointInsideVision(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const;
 	bool IsMarkerVisible(const EyePose& eye, const DirectX::SimpleMath::Vector3& markerPosition) const;
 	float CalculateTargetVisibility();
 
@@ -70,4 +69,25 @@ public:
 	 * @return 水平面上の向きが定まらない場合はfalse
 	 */
 	bool TryGetEyePose(EyePose& eye) const;
+
+	/**
+	 * @brief 点が視野角と視野距離の内側にあるか調べる。遮蔽物は調べない
+	 *
+	 * 内積だけで判定できて軽いため、遮蔽を調べるレイを飛ばす前に、視野の外の点を除外するのに使う。
+	 * @param eye 視線の起点と向き
+	 * @param targetPosition 調べる点のワールド座標
+	 * @return 視野の内側にある場合はtrue
+	 */
+	bool IsPointInsideVision(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const;
+
+	/**
+	 * @brief 視線の起点から点まで、遮蔽物に遮られずに見通せるか調べる。視野角と視野距離は調べない
+	 *
+	 * プレイヤーのマーカー用の判定と異なり、レイのデバッグ表示はしない。
+	 * 地図のノードのように毎フレーム何十本も調べる用途で、線が画面を埋めないようにするため。
+	 * @param eye 視線の起点と向き
+	 * @param targetPosition 調べる点のワールド座標
+	 * @return 自分以外のColliderに遮られなければtrue
+	 */
+	bool HasLineOfSight(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const;
 };

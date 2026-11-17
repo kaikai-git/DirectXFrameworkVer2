@@ -41,6 +41,15 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
 			ImGui::SetItemTooltip("The enemy ignores every sound, including the clock chime.");
+
+			// Block Player Visionはプレイヤーの発見だけを止め、周りの場所の確認（EnemyAreaAwarenessの未確認度）は続ける。
+			// 場所の確認だけを止めたい場合のために、別のスイッチにする。
+			bool isAreaObservationBlocked = EnemyPerceptionDebugSettings::IsAreaObservationBlocked();
+			if (ImGui::Checkbox("Block Area Observation", &isAreaObservationBlocked))
+			{
+				EnemyPerceptionDebugSettings::SetAreaObservationBlocked(isAreaObservationBlocked);
+			}
+			ImGui::SetItemTooltip("The enemy stops checking places by sight, so every place keeps becoming unseen.");
 		});
 
 	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。

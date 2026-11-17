@@ -13,6 +13,9 @@ class EnemyPerceptionDebugSettings
 private:
 	static bool sIsPlayerVisionBlocked;	//敵が視覚でプレイヤーを見つけられないようにするか
 	static bool sIsHearingMuted;		//敵が全ての音を聞かないようにするか
+	// 敵が視界で周りの場所を確認しないようにするか。
+	// プレイヤーの発見を止めるsIsPlayerVisionBlockedとは別にし、プレイヤーに気付かれない状態のまま、敵が見回った場所の記録を確かめられるようにする。
+	static bool sIsAreaObservationBlocked;
 
 public:
 	/**
@@ -38,4 +41,16 @@ public:
 	 * @param isMuted 聴覚を無効にする場合はtrue
 	 */
 	static void SetHearingMuted(bool isMuted);
+
+	/**
+	 * @brief 敵が視界で周りの場所を確認しない状態かを返す
+	 * @return 場所の確認を無効にしている場合はtrue
+	 */
+	static bool IsAreaObservationBlocked();
+
+	/**
+	 * @brief 敵が視界で周りの場所を確認するかを切り替える
+	 * @param isBlocked 場所の確認を無効にする場合はtrue
+	 */
+	static void SetAreaObservationBlocked(bool isBlocked);
 };

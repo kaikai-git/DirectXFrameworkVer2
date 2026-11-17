@@ -1,4 +1,5 @@
 ﻿#include "AreaAwarenessMap.h"
+#include <algorithm>
 
 void AreaAwarenessMap::Clear()
 {
@@ -56,4 +57,23 @@ int AreaAwarenessMap::FindNearestNode(const DirectX::SimpleMath::Vector3& positi
 	}
 
 	return nearestIndex;
+}
+
+void AreaAwarenessMap::IncreaseUnseen(float amount)
+{
+	for (Node& node : mNodes)
+	{
+		// Windowsのminマクロに置き換えられないよう、関数名を括弧で囲む。
+		node.unseen = (std::min)(node.unseen + amount, 1.0f);
+	}
+}
+
+void AreaAwarenessMap::MarkSeen(int nodeIndex)
+{
+	if (!IsValidIndex(nodeIndex))
+	{
+		return;
+	}
+
+	mNodes[nodeIndex].unseen = 0.0f;
 }

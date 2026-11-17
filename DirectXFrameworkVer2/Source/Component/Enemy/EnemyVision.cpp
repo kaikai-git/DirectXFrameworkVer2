@@ -188,6 +188,28 @@ bool EnemyVision::IsMarkerVisible(const EyePose& eye, const DirectX::SimpleMath:
     return visible;
 }
 
+bool EnemyVision::HasLineOfSight(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const
+{
+    const DirectX::SimpleMath::Vector3 toTarget = targetPosition - eye.position;
+    const float targetDistance = toTarget.Length();
+
+    // 目の位置そのものは遮るものが無いため見えているとみなす。方向を正規化できない長さでもあるため、レイは飛ばさない。
+    if (targetDistance <= MathUtility::ZeroEpsilon)
+    {
+        return true;
+    }
+
+    Physics::Ray eyeRay{};
+    eyeRay.origin = eye.position;
+    eyeRay.direction = toTarget;
+    eyeRay.distance = targetDistance;
+
+    // レイの長さを点までの距離にしているため、何かに当たれば点より手前で遮られている。
+    // プレイヤーに当たった場合も、その奥の点は見えていないため遮られたものとして扱う。
+    const Physics::RaycastHit hit = Physics::Raycast(eyeRay, mOwner);
+    return !hit.isHit;
+}
+
 /**
  * @brief 全プレイヤーマーカーを判定し、見えている割合を計算する
  * @return 視認できている有効マーカーの割合（0.0～1.0）

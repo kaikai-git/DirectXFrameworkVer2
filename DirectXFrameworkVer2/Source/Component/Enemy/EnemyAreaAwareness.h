@@ -6,14 +6,39 @@
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "VertexTypes.h"
+#include <cstddef>
+#include <iterator>
 #include <vector>
+
+class EnemyVision;
+
+/**
+ * @brief ノードの十字を何の値で色分けするか
+ */
+enum class AreaHeatmapMode
+{
+	Off,	//色分けせず、グリッドの形だけを確認する
+	Unseen,	//未確認度。最近見た場所ほど青く、長く見ていない場所ほど赤くする
+	Count
+};
+
+// Inspectorの選択肢に表示するAreaHeatmapModeの名前。AreaHeatmapModeの並び順と一致させる。
+inline constexpr const char* AreaHeatmapModeNames[] =
+{
+	"Off",
+	"Unseen"
+};
+
+// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
+static_assert(std::size(AreaHeatmapModeNames) == static_cast<std::size_t>(AreaHeatmapMode::Count));
 
 /**
  * @brief 敵の巡回・捜索に使う、敵が歩いて行ける範囲に並べたグリッドを持つ
  *
  * NavMeshが読み込まれた時点、焼き直された時点、ノード間隔を変えた時点、敵がグリッドの外へ動かされた時点でグリッドを作り直す。
  * Edit中も構築するため、Playせずにノードの並びや部屋同士のつながりを確認しながら間隔を調整できる。
- * 現時点ではグリッドの生成とデバッグ表示だけを行い、敵AIの判断には使っていない。
+ * Play中は敵の視界でノードを調べ、見た場所の未確認度を0に戻す。作り直したグリッドでは、どの場所も未確認から始まる。
+ * 現時点では未確認度を記録して表示するだけで、敵AIの判断には使っていない。
  */
 class EnemyAreaAwareness : public Component
 {
@@ -29,11 +54,32 @@ private:
 	float mNodeSpacing = 5.0f;		//ノードの間隔。AlphaSceneはステージを5倍に拡大しているため、実寸でおよそ1m
 	bool mDrawNodes = true;
 	bool mDrawEdges = true;
+	// 十字から観測で調べる点（mProbeHeight）までの縦線を描くか。
+	// 縦線が多いと画面がにぎやかになるため、観測の結果を確かめたいときだけ表示する。
+	bool mDrawProbes = false;
+	AreaHeatmapMode mHeatmapMode = AreaHeatmapMode::Unseen;
+
+	// 視界による観測の設定
+	// ノードから遮蔽を調べる点までの高さ。AlphaSceneのプレイヤーがしゃがんだときの当たり判定の高さ（5.0）より少し低くし、
+	// しゃがんだプレイヤーの頭が見える位置なら、その場所を見たとみなす。
+	float mProbeHeight = 4.0f;
+	// 1フレームに飛ばす遮蔽判定のレイの上限。視野内のノードがこれより多い場合は、残りを次のフレーム以降に回す。
+	// AlphaSceneではレイ1本に約0.3ms（Debugビルド）かかるため、4本（約1.2ms）に抑える。
+	// 敵の視野に入るノードは40個ほどなので、4本ずつでも10フレームほどで全部を調べ終わり、1分かけて変わる未確認度には十分間に合う。
+	int mMaxRaycastsPerFrame = 4;
+	// 見た直後（0）から完全に未確認（1）へ戻るまでの秒数。短いほど、同じ場所を見に行く間隔が短くなる
+	float mUnseenRecoveryTime = 60.0f;
 
 	// Inspectorで構築結果を確認するための値。構築のたびに更新する
 	int mNodeCount = 0;
 	int mEdgeCount = 0;
 	float mBuildMilliseconds = 0.0f;	//前回の構築にかかった時間。ノード間隔を決める目安にする
+	int mNodesInView = 0;				//前回の観測で視野内にあったノードの数。レイの上限と比べ、全部を調べ終えるまでのフレーム数の目安にする
+
+	EnemyVision* mEnemyVision = nullptr;	//視線の位置と向き、遮蔽の判定を借りる
+	int mObservationCursor = 0;				//次の観測で最初に調べるノードの番号。レイの上限を超えた分を、次のフレームで続きから調べるために使う
+	float mHeatmapRefreshTimer = 0.0f;		//次にヒートマップの色をGPUへ転送するまでの残り時間
+	AreaHeatmapMode mAppliedHeatmapMode = AreaHeatmapMode::Count;	//頂点の色を最後に作ったときの表示方法。切り替えをすぐに反映するため覚えておく
 
 	// 前回構築したときの条件。現在の値と比べ、作り直しが必要かを判断する
 	float mBuiltNodeSpacing = 0.0f;
@@ -49,7 +95,11 @@ private:
 	IndexBuffer mDebugIndexBuffer;
 	std::vector<Vertex3D> mDebugVertices;
 	std::vector<unsigned int> mDebugIndices;
-	unsigned int mNodeIndexCount = 0;	//mDebugIndicesの先頭からノードの十字に使うインデックスの数。残りが隣接線
+	// mDebugIndicesは十字・隣接線・縦線の順に並ぶ。表示を個別に切り替えるため、それぞれのインデックスの数を覚えて描く範囲を決める
+	unsigned int mNodeIndexCount = 0;
+	unsigned int mEdgeIndexCount = 0;
+	unsigned int mProbeIndexCount = 0;
+	float mDebugMeshProbeHeight = 0.0f;	//縦線を作ったときの調べる高さ。Inspectorで変えたら縦線を作り直すために覚えておく
 	bool mHasDebugMesh = false;
 
 	/** @brief デバッグ表示用のシェーダーを一度だけ作成する */
@@ -75,8 +125,43 @@ private:
 	/** @brief 現在の設定と敵の位置でグリッドを作り直し、Inspectorの集計値とデバッグ表示を更新する */
 	void RebuildGrid();
 
-	/** @brief グリッドの内容から、ノードの十字と隣接線の頂点・インデックスを作り直してGPUへ転送する */
+	/** @brief グリッドの内容から、ノードの十字・隣接線・調べる点までの縦線の頂点とインデックスを作り直してGPUへ転送する */
 	void RebuildDebugMesh();
+
+	/**
+	 * @brief 敵の視界の中にあるノードを調べ、遮られずに見えたノードの未確認度を0に戻す
+	 *
+	 * 視野の内側かどうかは全ノードについて内積で調べ、遮蔽のレイは1フレームにmMaxRaycastsPerFrame本までに抑える。
+	 * 上限を超えた分は、次のフレームでmObservationCursorから続きを調べる。
+	 * レイを飛ばしていないノードは見えたものとして扱わない。
+	 */
+	void ObserveNodes();
+
+	/**
+	 * @brief ノードの値に合わせて十字の色を決める
+	 * @param node 色を決めるノード
+	 * @return ヒートマップの表示方法に応じた色
+	 */
+	DirectX::SimpleMath::Color GetNodeColor(const AreaAwarenessMap::Node& node) const;
+
+	/**
+	 * @brief 隣接線の色を決める
+	 * @param edge 色を決める隣接
+	 * @return 表示方法と、斜めかどうかに応じた色
+	 */
+	DirectX::SimpleMath::Color GetEdgeColor(const AreaAwarenessMap::Edge& edge) const;
+
+	/** @brief 頂点配列の中のノードの十字と縦線の色を、現在の値で塗り直す。GPUへの転送は呼び出し側で行う */
+	void ApplyNodeColors();
+
+	/** @brief 頂点配列の中の隣接線の色を、現在の表示方法で塗り直す。GPUへの転送は呼び出し側で行う */
+	void ApplyEdgeColors();
+
+	/**
+	 * @brief ヒートマップの色を一定間隔でGPUへ転送する。表示方法が切り替わった場合はすぐに反映する
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void UpdateHeatmap(float deltaTime);
 
 public:
 	EnemyAreaAwareness(GameObject* owner, int updateOrder = 35);
@@ -90,4 +175,5 @@ public:
 
 	const AreaAwarenessMap& GetMap() const { return mMap; }
 	AreaGridState GetGridState() const { return mGridState; }
+	int GetNodesInView() const { return mNodesInView; }
 };
