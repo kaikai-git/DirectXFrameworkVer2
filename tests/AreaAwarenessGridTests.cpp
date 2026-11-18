@@ -250,6 +250,43 @@ namespace
 		Require(!map.HasPresence(), "Clearing the map must stop the presence estimate");
 	}
 
+	/** @brief 捜索の行き先が、確率を隣接をたどった距離で割り引いて選ばれ、除外したノードは選ばれないことを確かめる */
+	void TestSearchTarget()
+	{
+		// 敵のいるSの隣にA、その先にHがある。Bは直線ではAよりSに近いが、壁を挟むためHとしかつながっていない。
+		AreaAwarenessMap map;
+		const int start = map.AddNode(Vector3(0.0f, 0.0f, 0.0f));
+		const int nearNode = map.AddNode(Vector3(10.0f, 0.0f, 0.0f));
+		const int hub = map.AddNode(Vector3(20.0f, 0.0f, 0.0f));
+		const int behindWall = map.AddNode(Vector3(0.0f, 0.0f, 8.0f));
+		map.AddEdge(start, nearNode, false);
+		map.AddEdge(nearNode, hub, false);
+		map.AddEdge(hub, behindWall, false);
+
+		Require(map.FindSearchTarget(start, 10.0f, {}) == -1, "No target must be chosen before the player is seen");
+
+		// 確率のある場所が遠くにしか無ければ、遠くても選ぶ。
+		map.ConcentratePresence(behindWall);
+		Require(map.FindSearchTarget(start, 10.0f, {}) == behindWall, "The only place with presence must be chosen even if it is far");
+
+		// Hに集めて1回だけ広げてからHを見て消すと、AとBに同じ確率が残る。
+		map.ConcentratePresence(hub);
+		map.DiffusePresence(0.1f);
+		map.MarkSeen(hub);
+		map.NormalizePresence();
+		const std::vector<AreaAwarenessMap::Node>& nodes = map.GetNodes();
+		Require(IsPresenceNear(nodes[nearNode].presence, 0.5f) && IsPresenceNear(nodes[behindWall].presence, 0.5f), "The two candidates must share the presence equally");
+
+		// 直線ではBの方が近いが、隣接をたどるとHを回り込む分だけ遠いため、Aを選ぶ。
+		Require(map.FindSearchTarget(start, 10.0f, {}) == nearNode, "The target must be the nearer place along the edges, not in a straight line");
+		Require(map.FindSearchTarget(start, 0.0f, {}) == nearNode, "Equal presence must prefer the nearer place even without the distance discount");
+
+		// 経路を作れなかったなどで除外した場所は選ばない。
+		Require(map.FindSearchTarget(start, 10.0f, { nearNode }) == behindWall, "An excluded node must not be chosen");
+		Require(map.FindSearchTarget(start, 10.0f, { nearNode, behindWall }) == -1, "No target must remain when every place with presence is excluded");
+		Require(map.FindSearchTarget(42, 10.0f, {}) == -1, "An invalid start node must not choose a target");
+	}
+
 	/** @brief 壁越しの2点は短い経路で移動できず、ドアを通る長い経路なら移動できることを確かめる */
 	void TestWalkableWithin()
 	{
@@ -703,6 +740,7 @@ int main()
 		TestMapBasics();
 		TestUnseenValues();
 		TestPresenceValues();
+		TestSearchTarget();
 		TestWalkableWithin();
 		TestFindNodeForPosition();
 		TestGridOnFixture();
@@ -714,7 +752,7 @@ int main()
 		ReportAlphaSceneObservationCost(projectDir);
 
 		manager.Uninit();
-		std::cout << "PASS: map edges, unseen values, presence diffusion and normalization, walkable-within checks, node lookup across walls, "
+		std::cout << "PASS: map edges, unseen values, presence diffusion and normalization, search target by presence and path distance, walkable-within checks, node lookup across walls, "
 			"grid through a narrow door without crossing walls or table tops, "
 			"rebuild on spacing/NavMesh changes and when the enemy leaves the grid, observation with walls, budget and debug block, "
 			"presence cleared by sight, AlphaScene grid and observation cost\n";
