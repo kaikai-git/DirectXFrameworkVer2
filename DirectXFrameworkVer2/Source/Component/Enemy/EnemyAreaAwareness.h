@@ -44,7 +44,8 @@ static_assert(std::size(AreaHeatmapModeNames) == static_cast<std::size_t>(AreaHe
  * Play中は敵の視界でノードを調べ、見た場所の未確認度を0に戻す。作り直したグリッドでは、どの場所も未確認から始まる。
  * また、プレイヤーを見ている間はその位置のノードへ存在確率を集め、見失った後は時間とともに隣接するノードへ広げ、
  * 見通せた場所の確率を消すことで、見失ったプレイヤーがどこにいそうかを推測する。作り直したグリッドでは推測をやめる。
- * 現時点では未確認度と存在確率を記録して表示するだけで、敵AIの判断には使っていない。
+ * 存在確率は、プレイヤーを見失った後の捜索（StateSearch）が、次に確かめに行く場所を選ぶのに使う。
+ * 未確認度は記録して表示するだけで、まだ敵AIの判断には使っていない。
  */
 class EnemyAreaAwareness : public Component
 {
@@ -207,6 +208,26 @@ public:
 	 * @param position プレイヤーのワールド座標
 	 */
 	void NotifyPlayerPosition(const DirectX::SimpleMath::Vector3& position);
+
+	/**
+	 * @brief 見失ったプレイヤーを探しに行く先として、存在確率が高く、敵から歩いて近いノードを選ぶ(Mapのほうに近いノードを選ぶ評価がある)
+	 *
+	 * 敵の位置に対応するノードから隣接をたどった距離で確率を割り引き、最も評価の高いノードを選ぶ（AreaAwarenessMap::FindSearchTarget）。
+	 * @param distanceScale 確率を割り引く距離の目安（ワールド単位）。この距離だけ離れた場所は、確率が半分のすぐそばの場所と同じ評価になる
+	 * @param excludedNodes 経路を作れなかったなど、行き先に選ばないノードの番号
+	 * @return 選んだノードの番号。推測していない場合や、確率があり歩いて行ける場所が無い場合は-1
+	 */
+	int FindSearchTarget(float distanceScale, const std::vector<int>& excludedNodes) const;
+
+	/**
+	 * @brief 敵がノードの場所まで行って確かめたことを伝え、そこにはプレイヤーがいないものとして存在確率を消す
+	 *
+	 * 視界の観測は視野の外（背後など）のノードを調べないため、行き先に着いてもそのノードに確率が残ることがある。
+	 * 残ったままだと同じ場所を行き先に選び続けるため、着いた時点で見たものとして扱う。
+	 * 消した分は残りの場所へ配り直し、確率のある場所が無くなった場合は推測をやめる。
+	 * @param nodeIndex 確かめたノードの番号。範囲外の番号は無視する
+	 */
+	void RuleOutNode(int nodeIndex);
 
 	const AreaAwarenessMap& GetMap() const { return mMap; }
 	AreaGridState GetGridState() const { return mGridState; }

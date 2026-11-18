@@ -2,6 +2,10 @@
 #include "Physics/MathUtility.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <limits>
+#include <queue>
+#include <utility>
 
 namespace
 {
@@ -220,4 +224,97 @@ float AreaAwarenessMap::GetPeakPresence() const
 		peak = (std::max)(peak, node.presence);
 	}
 	return peak;
+}
+
+/**
+ * @brief 	
+ *	// 開始ノードから各ノードまで、隣接をたどった最短距離をダイクストラ法で求める。
+	// 未確定のノードのうち最も近いものから順に確定させ、その隣の距離を縮められれば更新する
+	//ダイクストラの理由は目的地が確定していないため
+ */
+int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const std::vector<int>& excludedNodes) const
+{
+	if (!mHasPresence || !IsValidIndex(startNode))
+	{
+		return -1;
+	}
+
+
+	constexpr float unReached = (std::numeric_limits<float>::max)();						//未到達無限大
+	std::vector<float> pathDistances(mNodes.size(), unReached);								//各ノードまでの最短距離を記録する配列
+	using QueueEntry = std::pair<float, int>;												//開始地点からの距離と、ノードの番号の組
+
+	//キューに保存するデータ型、内部でデータを格納するコンテナ、小さい値を優先して取り出すための比較方法の順
+	std::priority_queue<QueueEntry, std::vector<QueueEntry>, std::greater<QueueEntry>> queue;
+
+
+	pathDistances[startNode] = 0.0f;	//スタート地点はコスト0
+	queue.emplace(0.0f, startNode);		//開始ノードを優先度付きキューに追加
+
+	while (!queue.empty())
+	{
+		const auto [distance, nodeIndex] = queue.top();	//もっとも最短距離のノードを取得
+		queue.pop();									//取得したデータをキューから削除
+
+		// 同じノードは距離を縮めるたびに積み直すため、より短い距離で確定済みの古い組は読み飛ばす。
+		if (distance > pathDistances[nodeIndex])
+		{
+			continue;
+		}
+
+		//隣接ノードの距離を更新する
+
+
+		for (const Neighbor& neighbor : mNeighbors[nodeIndex])
+		{
+			const float nextDistance = distance + DirectX::SimpleMath::Vector3::Distance(mNodes[nodeIndex].position, mNodes[neighbor.nodeIndex].position);
+
+			//登録されている距離寄りも短い場合は更新
+			if (nextDistance < pathDistances[neighbor.nodeIndex])
+			{
+				pathDistances[neighbor.nodeIndex] = nextDistance;
+				queue.emplace(nextDistance, neighbor.nodeIndex);
+			}
+		}
+	}
+
+
+	int bestNode = -1;										//現時点で最も評価の高いノード
+	float bestScore = 0.0f;									//↑ノードの表スコア
+	float bestDistance = unReached;							//↑ノードまでの移動距離
+	for (int index = 0; index < GetNodeCount(); ++index)
+	{
+		// 確率の無いノードにはいないことが分かっており、隣接でつながっていないノードには歩いて行けないため、行き先にしない。
+		const float presence = mNodes[index].presence;
+
+		//プレイヤーが存在する確率が0以下またはNPCが到達できないノード
+		if (presence <= 0.0f || pathDistances[index] == unReached)
+		{
+			continue;
+		}
+
+		//現在のノードが除外リストに含まれていれば次のノードの評価へ
+		if (std::find(excludedNodes.begin(), excludedNodes.end(), index) != excludedNodes.end())
+		{
+			continue;
+		}
+
+		//存在確率が高く、移動距離が短い場所ほど高いスコアになるよう計算
+		// 距離がdistanceScale離れるごとに、確率を1/2、1/3…と割り引いて比べる。
+		float score = presence;
+		if (distanceScale > MathUtility::ZeroEpsilon)
+		{
+			score = presence / (1.0f + pathDistances[index] / distanceScale);
+		}
+
+		// 評価が同じなら、近い方を先に確かめる。
+		if (score > bestScore || (score == bestScore && pathDistances[index] < bestDistance))
+		{
+			bestNode = index;
+			bestScore = score;
+			bestDistance = pathDistances[index];
+		}
+	}
+
+	return bestNode;
 }

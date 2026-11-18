@@ -535,6 +535,40 @@ void EnemyAreaAwareness::NotifyPlayerPosition(const Vector3& position)
 	mMap.ConcentratePresence(nearestPlayerNodeIndex);
 }
 
+int EnemyAreaAwareness::FindSearchTarget(float distanceScale, const std::vector<int>& excludedNodes) const
+{
+	if (!mTransform || !mMap.HasPresence() || mBuiltNodeSpacing <= MathUtility::ZeroEpsilon)
+	{
+		return -1;
+	}
+
+	const Vector3 ownerPosition = mTransform->GetWorldPosition();
+
+	// 薄い壁のそばで壁の向こうのノードを敵の居場所にすると、隣接をたどった距離が実際に歩く距離とずれるため、歩いて行けるノードから測る。
+	int startNode = AreaAwarenessGridBuilder::FindNodeForPosition(mMap, mBuiltNodeSpacing, ownerPosition);
+
+	// 敵がNavMeshの縁に立っているなどで歩いて行けるノードが見つからなくても捜索を止めないよう、最寄りのノードから測る。
+	if (startNode < 0)
+	{
+		startNode = mMap.FindNearestNode(ownerPosition);
+	}
+
+	return mMap.FindSearchTarget(startNode, distanceScale, excludedNodes);
+}
+
+void EnemyAreaAwareness::RuleOutNode(int nodeIndex)
+{
+	if (!mMap.HasPresence())
+	{
+		return;
+	}
+
+	mMap.MarkSeen(nodeIndex);
+
+	// 消した分を残りの場所へ配り直す。次の更新を待つと、その間に同じ場所を行き先に選び直してしまう。
+	mMap.NormalizePresence();
+}
+
 DirectX::SimpleMath::Color EnemyAreaAwareness::GetNodeColor(const AreaAwarenessMap::Node& node, float peakPresence) const
 {
 	if (mHeatmapMode == AreaHeatmapMode::Unseen)

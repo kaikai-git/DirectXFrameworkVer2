@@ -118,6 +118,19 @@ public:
 	 */
 	float GetPeakPresence() const;
 
+	/**
+	 * @brief 見失ったプレイヤーを探しに行く先として、存在確率が高く、隣接をたどって近いノードを選ぶ
+	 *
+	 * 確率が最も高い場所だけで選ぶと、わずかな差で遠い部屋へ向かい、近くを確かめないまま行き来してしまう。
+	 * そのため確率を距離で割り引き、「確率 ÷ (1 ＋ 距離 ÷ distanceScale)」が最も大きいノードを選ぶ。
+	 * 距離は直線ではなく隣接をたどって測るため、壁の向こうのノードはドアを回り込む分だけ遠いものとして扱う。
+	 * @param startNode 敵がいるノードの番号
+	 * @param distanceScale 確率を割り引く距離の目安。この距離だけ離れたノードは、確率が半分のすぐそばのノードと同じ評価になる。0以下なら距離を考えない
+	 * @param excludedNodes 経路を作れなかったなど、行き先に選ばないノードの番号
+	 * @return 選んだノードの番号。推測していない場合、開始ノードが範囲外の場合、確率があり歩いて行けるノードが無い場合は-1
+	 */
+	int FindSearchTarget(int startNode, float distanceScale, const std::vector<int>& excludedNodes) const;
+
 	/** @brief プレイヤーを見失った後も、どこにいそうかを推測し続けているか */
 	bool HasPresence() const { return mHasPresence; }
 
