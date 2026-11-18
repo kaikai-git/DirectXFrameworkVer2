@@ -126,6 +126,130 @@ namespace
 		Require(map.FindNearestNode(Vector3::Zero) == -1, "Empty map must have no nearest node");
 	}
 
+	/**
+	 * @brief 存在確率の合計を求める
+	 * @param map 合計するグリッド
+	 * @return 全ノードの存在確率の合計
+	 */
+	float TotalPresence(const AreaAwarenessMap& map)
+	{
+		float total = 0.0f;
+		for (const AreaAwarenessMap::Node& node : map.GetNodes())
+		{
+			total += node.presence;
+		}
+		return total;
+	}
+
+	/**
+	 * @brief 2つの存在確率がほぼ等しいか調べる
+	 *
+	 * 存在確率は複数のノードの値を足し引きして求めるため、丸め誤差がZeroEpsilonより大きくなることがある。
+	 * @param actual 計算した値
+	 * @param expected 期待する値
+	 * @return 差が許容範囲内ならtrue
+	 */
+	bool IsPresenceNear(float actual, float expected)
+	{
+		constexpr float PresenceTolerance = 1.0e-5f;
+		return std::fabs(actual - expected) <= PresenceTolerance;
+	}
+
+	/** @brief 手作りの3×3の格子で、存在確率の集約・拡散・見た場所の消去・正規化を確かめる */
+	void TestPresenceValues()
+	{
+		// 番号は z * 3 + x で、中央が4になる。直交方向と斜め方向の隣をすべてつなぐ。
+		AreaAwarenessMap map;
+		for (int z = 0; z < 3; ++z)
+		{
+			for (int x = 0; x < 3; ++x)
+			{
+				map.AddNode(Vector3(static_cast<float>(x), 0.0f, static_cast<float>(z)));
+			}
+		}
+		for (int z = 0; z < 3; ++z)
+		{
+			for (int x = 0; x < 3; ++x)
+			{
+				const int index = z * 3 + x;
+				if (x + 1 < 3)
+				{
+					map.AddEdge(index, index + 1, false);
+				}
+				if (z + 1 < 3)
+				{
+					map.AddEdge(index, index + 3, false);
+				}
+				if (x + 1 < 3 && z + 1 < 3)
+				{
+					map.AddEdge(index, index + 4, true);
+				}
+				if (x > 0 && z + 1 < 3)
+				{
+					map.AddEdge(index, index + 2, true);
+				}
+			}
+		}
+		// 隣接の無いノードには、確率が流れ込まないことを確かめる。
+		const int isolatedNode = map.AddNode(Vector3(10.0f, 0.0f, 10.0f));
+		const std::vector<AreaAwarenessMap::Node>& nodes = map.GetNodes();
+
+		// プレイヤーを見るまでは推測しておらず、広げても合計を戻しても何も起きない。
+		map.DiffusePresence(0.1f);
+		map.NormalizePresence();
+		Require(!map.HasPresence() && map.GetPeakPresence() == 0.0f, "Presence must stay empty before the player is seen");
+
+		map.ConcentratePresence(4);
+		map.ConcentratePresence(42);	// 範囲外の番号は無視される
+		Require(map.HasPresence() && nodes[4].presence == 1.0f && map.GetPeakPresence() == 1.0f, "Presence must concentrate on one node");
+
+		// 1回で広げられる量なら、直交の隣へ差の0.01倍、斜めの隣へその半分が流れる。
+		map.DiffusePresence(0.01f);
+		Require(IsPresenceNear(nodes[4].presence, 1.0f - 4.0f * 0.01f - 4.0f * 0.005f), "The center must lose what flows to its neighbors");
+		for (const int straight : { 1, 3, 5, 7 })
+		{
+			Require(IsPresenceNear(nodes[straight].presence, 0.01f), "Straight neighbors must receive the full amount");
+		}
+		for (const int diagonal : { 0, 2, 6, 8 })
+		{
+			Require(IsPresenceNear(nodes[diagonal].presence, 0.005f), "Diagonal neighbors must receive half of the amount");
+		}
+		Require(nodes[isolatedNode].presence == 0.0f, "A node without edges must not receive presence");
+		Require(IsPresenceNear(TotalPresence(map), 1.0f), "Diffusion must keep the total");
+
+		// 安定して広げられる量を大きく超えても、分けて広げるため負にならず、合計も変わらない。
+		map.DiffusePresence(100.0f);
+		for (const AreaAwarenessMap::Node& node : nodes)
+		{
+			Require(node.presence >= 0.0f, "A large diffusion must not make presence negative");
+		}
+		Require(IsPresenceNear(TotalPresence(map), 1.0f), "A large diffusion must keep the total");
+		Require(nodes[isolatedNode].presence == 0.0f, "A large diffusion must not reach a node without edges");
+
+		// 中央を見て消すと、残りの確率は直交2:斜め1の比を保ったまま、合計が1に戻る。
+		map.ConcentratePresence(4);
+		map.DiffusePresence(0.01f);
+		map.MarkSeen(4);
+		map.NormalizePresence();
+		Require(nodes[4].presence == 0.0f && nodes[4].unseen == 0.0f, "Seeing a node must clear its presence and unseen value");
+		Require(IsPresenceNear(TotalPresence(map), 1.0f), "Normalizing must restore the total to one");
+		Require(IsPresenceNear(nodes[1].presence, 1.0f / 6.0f) && IsPresenceNear(nodes[0].presence, 1.0f / 12.0f), "Normalizing must keep the ratio of the remaining presence");
+		Require(IsPresenceNear(map.GetPeakPresence(), 1.0f / 6.0f), "Peak presence must be the largest remaining value");
+
+		// 確率の残っているノードをすべて見ると、どこにいるか推測できなくなり追跡をやめる。
+		for (int index = 0; index < 9; ++index)
+		{
+			map.MarkSeen(index);
+		}
+		map.NormalizePresence();
+		Require(!map.HasPresence() && map.GetPeakPresence() == 0.0f, "Presence must stop when every place with presence has been seen");
+
+		// グリッドを消すと、ノードと一緒に推測も捨てる。
+		map.ConcentratePresence(4);
+		map.Clear();
+		Require(!map.HasPresence(), "Clearing the map must stop the presence estimate");
+	}
+
 	/** @brief 壁越しの2点は短い経路で移動できず、ドアを通る長い経路なら移動できることを確かめる */
 	void TestWalkableWithin()
 	{
@@ -139,6 +263,30 @@ namespace
 		Require(!navigation.IsWalkableWithin(nearWallA, nearWallB, 3.0f), "Points across a wall must need a long detour");
 		Require(navigation.IsWalkableWithin(nearWallA, nearWallB, 12.0f), "Points across a wall must be connected through the door");
 		Require(!navigation.IsWalkableWithin(RoomAStart, RoomCCenter, 100.0f), "Room C must not be reachable from room A");
+	}
+
+	/** @brief 壁際の位置を、壁の反対側にある近いノードではなく、歩いて行ける側のノードへ対応付けることを確かめる */
+	void TestFindNodeForPosition()
+	{
+		BuildFixtureNavigation();
+
+		// 間隔3のグリッドで、部屋Bの壁際のノードが格子の中心から壁の方へ吸着した状況を、手作りのノードで再現する。
+		constexpr float SearchSpacing = 3.0f;
+		AreaAwarenessMap map;
+		const int roomANode = map.AddNode(Vector3(7.5f, 0.0f, 2.0f));
+		const int roomBNode = map.AddNode(Vector3(10.9f, 0.0f, 2.0f));
+
+		// 部屋Aの壁際では、単純に最も近いノードは壁の反対側の部屋Bのノードになる。
+		const Vector3 nearWallA(9.3f, 0.0f, 2.0f);
+		Require(map.FindNearestNode(nearWallA) == roomBNode, "In this setup the plain nearest node must be across the wall");
+		Require(AreaAwarenessGridBuilder::FindNodeForPosition(map, SearchSpacing, nearWallA) == roomANode, "A position must map to a node on its own side of the wall");
+
+		// プレイヤーの体の中心のように床より高い座標でも、真下の床の位置で対応付ける。
+		Require(AreaAwarenessGridBuilder::FindNodeForPosition(map, SearchSpacing, Vector3(11.0f, 1.0f, 2.5f)) == roomBNode, "A position above the floor must map to the node below it");
+
+		// ドアの無い部屋Cには、近くに歩いて行けるノードが無い。
+		Require(AreaAwarenessGridBuilder::FindNodeForPosition(map, SearchSpacing, RoomCCenter) == -1, "A position without a reachable node nearby must map to no node");
+		Require(AreaAwarenessGridBuilder::FindNodeForPosition(map, SearchSpacing, Vector3(50.0f, 0.0f, 50.0f)) == -1, "A position far from the NavMesh must map to no node");
 	}
 
 	/** @brief 検証用NavMeshでグリッドを作り、ドア・壁・机の扱いを確かめる */
@@ -290,6 +438,19 @@ namespace
 	}
 
 	/**
+	 * @brief 指定座標に最も近いノードの存在確率を求める
+	 * @param map 探すグリッド
+	 * @param position 基準座標
+	 * @return 最も近いノードの存在確率
+	 */
+	float PresenceNear(const AreaAwarenessMap& map, const Vector3& position)
+	{
+		const int index = map.FindNearestNode(position);
+		Require(index >= 0, "Grid must have nodes");
+		return map.GetNodes()[index].presence;
+	}
+
+	/**
 	 * @brief 未確認度が0（今見えている）のノードを数える
 	 * @param map 数えるグリッド
 	 * @return 未確認度が0のノードの数
@@ -326,7 +487,8 @@ namespace
 
 	/**
 	 * @brief 敵の視界で、正面のノードだけが見え、壁の奥と背後は見えないこと、
-	 * 未確認度が時間で戻ること、レイの本数の上限と、場所の確認を止めるデバッグ設定を確かめる
+	 * 未確認度が時間で戻ること、レイの本数の上限と、場所の確認を止めるデバッグ設定を確かめる。
+	 * あわせて、存在確率が見えない場所にだけ残ることと、グリッドの作り直しで推測をやめることを確かめる
 	 */
 	void TestObservation(Scene* scene)
 	{
@@ -400,6 +562,34 @@ namespace
 		Require(UnseenNear(map, behindWall) == 1.0f, "Round robin must not mark nodes behind the wall as seen");
 
 		std::cout << "Observation: " << nodesInView << " nodes in view, " << CountSeenNodes(map) << " seen after the round robin\n";
+
+		// 壁の奥でプレイヤーを見失った場合、壁の奥の確率は残り、見通せる正面へ広がった確率は消える。
+		// 1フレームで視野内のすべてのノードを調べられるようレイの上限を戻し、1秒で隣のノードまで広がる程度にする。
+		awareness->LoadComponent({ { "MaxRaycastsPerFrame", 1024 }, { "PresenceSpreadRadius", 1.0f } });
+		awareness->NotifyPlayerPosition(behindWall);
+		Require(map.HasPresence() && PresenceNear(map, behindWall) == 1.0f, "Presence must concentrate on the reported position");
+		for (int frame = 0; frame < 60; ++frame)
+		{
+			awareness->UpdateRuntime(1.0f / 60.0f);
+		}
+		Require(map.HasPresence(), "Presence must remain behind the wall");
+		Require(PresenceNear(map, nearAhead) == 0.0f, "Presence must be cleared from nodes the enemy can see");
+		Require(PresenceNear(map, behindWall) == map.GetPeakPresence(), "The place where the player was lost must stay the most likely place");
+		Require(PresenceNear(map, behindWall) < 1.0f, "Presence must spread to the neighbors over time");
+		Require(IsPresenceNear(TotalPresence(map), 1.0f), "Presence must keep a total of one while it spreads and is observed");
+
+		// 見通せる場所で見失った場合は、その場所の確率が消え、まだ見ていない周りへ移る。
+		awareness->NotifyPlayerPosition(nearAhead);
+		awareness->UpdateRuntime(1.0f / 60.0f);
+		Require(map.HasPresence() && PresenceNear(map, nearAhead) == 0.0f, "Presence must move from a visible place to unseen places around it");
+		Require(IsPresenceNear(TotalPresence(map), 1.0f), "Presence moved from a visible place must keep a total of one");
+		std::cout << "Presence: peak " << map.GetPeakPresence() << " after losing the player in view\n";
+
+		// グリッドを作り直すとノードの番号が変わり、確率を引き継げないため推測をやめる。
+		awareness->LoadComponent({ { "NodeSpacing", 2.0f } });
+		awareness->UpdateRuntime(0.0f);
+		Require(!map.HasPresence(), "Rebuilding the grid must stop the presence estimate");
+
 		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(false);
 		enemy->Destroy();
 		wall->Destroy();
@@ -474,6 +664,26 @@ namespace
 		std::cout << "AlphaScene observation: " << nodes.size() << " nodes, " << awareness->GetNodesInView() << " in view, "
 			<< visibleCount << " with line of sight from the start pose; " << rayMicroseconds << " us per ray, "
 			<< frameMilliseconds << " ms per frame with the default ray budget\n";
+
+		// 存在確率の拡散と正規化は全ノードと全隣接をたどるため、AlphaSceneの規模で1フレーム分の時間を測る。
+		// 上の1フレームの時間はレイの時間のばらつきが大きく差が埋もれるため、グリッドを複製して拡散と正規化だけを測る。
+		// 敵の位置のノードへ集めてから、1回で広げられる量（0.05）ずつ広げ、観測した後と同じく毎回合計を1へ戻す。
+		AreaAwarenessMap presenceMap = awareness->GetMap();
+		const int enemyNode = AreaAwarenessGridBuilder::FindNodeForPosition(presenceMap, AlphaSpacing, enemy->GetTransform()->GetWorldPosition());
+		Require(enemyNode >= 0, "The enemy position must map to an AlphaScene node");
+		presenceMap.ConcentratePresence(enemyNode);
+		const auto presenceStart = std::chrono::steady_clock::now();
+		for (int frame = 0; frame < FrameCount; ++frame)
+		{
+			presenceMap.DiffusePresence(0.05f);
+			presenceMap.NormalizePresence();
+		}
+		const auto presenceEnd = std::chrono::steady_clock::now();
+		const double presenceMilliseconds = std::chrono::duration<double, std::milli>(presenceEnd - presenceStart).count() / FrameCount;
+		Require(presenceMap.HasPresence() && IsPresenceNear(TotalPresence(presenceMap), 1.0f), "AlphaScene presence must keep a total of one");
+
+		std::cout << "AlphaScene presence: " << presenceMap.GetEdgeCount() << " edges, " << presenceMilliseconds
+			<< " ms per frame for diffusion and normalization\n";
 	}
 }
 
@@ -492,7 +702,9 @@ int main()
 		const auto outputDir = projectDir.parent_path() / "x64/AreaAwarenessGridTests";
 		TestMapBasics();
 		TestUnseenValues();
+		TestPresenceValues();
 		TestWalkableWithin();
+		TestFindNodeForPosition();
 		TestGridOnFixture();
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestComponentRefresh(scene);
@@ -502,9 +714,10 @@ int main()
 		ReportAlphaSceneObservationCost(projectDir);
 
 		manager.Uninit();
-		std::cout << "PASS: map edges, unseen values, walkable-within checks, grid through a narrow door without crossing walls or table tops, "
+		std::cout << "PASS: map edges, unseen values, presence diffusion and normalization, walkable-within checks, node lookup across walls, "
+			"grid through a narrow door without crossing walls or table tops, "
 			"rebuild on spacing/NavMesh changes and when the enemy leaves the grid, observation with walls, budget and debug block, "
-			"AlphaScene grid and observation cost\n";
+			"presence cleared by sight, AlphaScene grid and observation cost\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

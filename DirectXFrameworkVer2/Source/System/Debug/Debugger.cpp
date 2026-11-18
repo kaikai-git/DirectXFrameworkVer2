@@ -669,6 +669,10 @@ void Debugger::ShowCurrentSceneName()
     {
         sceneManager.RequestChangeScene(SceneName::Particle);
     }
+    else if (ImGui::Button("NPCTestScene"))
+    {
+        sceneManager.RequestChangeScene(SceneName::NPCTest);
+    }
     else if (ImGui::Button("LoadingScene"))
     {
        // sceneManager.RequestChangeScene(SceneName::Loading);

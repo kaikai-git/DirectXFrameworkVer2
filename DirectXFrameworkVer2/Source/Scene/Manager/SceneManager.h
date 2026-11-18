@@ -16,6 +16,7 @@ enum class SceneName
 	Alpha = 3,
 	Loading = 4,
 	Particle = 5,	// パーティクルの見た目を調整するためのシーン
+	NPCTest = 6,	// 敵AIの挙動を確かめるためのシーン。AlphaSceneと同じステージから、起き上がり演出・屋根・画面のUIを外している
 };
 
 //シーン識別子をデバッグ表示用の名前へ変換する

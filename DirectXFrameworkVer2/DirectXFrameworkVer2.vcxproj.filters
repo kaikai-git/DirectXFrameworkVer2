@@ -301,6 +301,9 @@
     <ClCompile Include="Source\Scene\ParticleScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\NPCTestScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Shader.cpp">
       <Filter>System\Mesh</Filter>
     </ClCompile>
@@ -880,6 +883,9 @@
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\ParticleScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\NPCTestScene.h">
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h">
@@ -1529,6 +1535,7 @@
   <ItemGroup>
     <None Include="Json\DebugScene.json" />
     <None Include="Json\ParticleScene.json" />
+    <None Include="Json\NPCTestScene.json" />
     <None Include="ClassDiagram.cd" />
     <None Include="Shader\Outline.hlsli">
       <Filter>Shader</Filter>

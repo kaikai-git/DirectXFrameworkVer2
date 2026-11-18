@@ -4,6 +4,7 @@
 #include "Scene/TitleScene.h"
 #include "Scene/LoadingScene.h"
 #include "Scene/ParticleScene.h"
+#include "Scene/NPCTestScene.h"
 #include "Debugger.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
@@ -27,6 +28,8 @@ const char* SceneNameToString(SceneName sceneName)
         return "LoadingScene";
     case SceneName::Particle:
         return "ParticleScene";
+    case SceneName::NPCTest:
+        return "NPCTestScene";
     default:
         return "Unknown";
     }
@@ -392,6 +395,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneName sceneName)
 
     case SceneName::Particle:
         return std::make_unique<ParticleScene>();
+
+    case SceneName::NPCTest:
+        return std::make_unique<NPCTestScene>();
 
     default:
         return nullptr;

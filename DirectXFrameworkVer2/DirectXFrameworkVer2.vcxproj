@@ -341,6 +341,7 @@
     <ClCompile Include="Source\Scene\DebugScene.cpp" />
     <ClCompile Include="Source\Scene\AlphaScene.cpp" />
     <ClCompile Include="Source\Scene\ParticleScene.cpp" />
+    <ClCompile Include="Source\Scene\NPCTestScene.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
@@ -572,6 +573,7 @@
     <ClInclude Include="Source\Scene\DebugScene.h" />
     <ClInclude Include="Source\Scene\AlphaScene.h" />
     <ClInclude Include="Source\Scene\ParticleScene.h" />
+    <ClInclude Include="Source\Scene\NPCTestScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\Component\Common\ParentSelectCombo.h" />
@@ -730,6 +732,7 @@
     <None Include="Json\DebugScene.json" />
     <None Include="Json\AlphaScene.json" />
     <None Include="Json\ParticleScene.json" />
+    <None Include="Json\NPCTestScene.json" />
     <None Include="Json\Prefabs\houseRoot.prefab.json" />
     <FxCompile Include="Shader\CommonTransform.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>

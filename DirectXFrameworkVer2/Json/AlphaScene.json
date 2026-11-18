@@ -306,15 +306,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 101.36631774902344,
-                        "y": 263.2102355957031,
-                        "z": -36.62885665893555
+                        "x": 126.50249481201172,
+                        "y": 540.7561645507813,
+                        "z": -83.68637084960938
                     },
                     "Rotation": {
-                        "w": 0.920587420463562,
-                        "x": 0.38745206594467163,
-                        "y": -0.045150112360715866,
-                        "z": 0.01900254376232624
+                        "w": 0.7858437299728394,
+                        "x": 0.6183978319168091,
+                        "y": -0.004564803559333086,
+                        "z": 0.003592145163565874
                     },
                     "Scale": {
                         "x": 2.0,
@@ -750,7 +750,7 @@
                     "EyeHeight": 19.0,
                     "Type": "EnemyVision",
                     "ViewAngle": 109.0,
-                    "ViewDistance": 60.0
+                    "ViewDistance": 100.0
                 },
                 {
                     "Enable": true,
@@ -780,11 +780,17 @@
                     "Type": "EnemyAttack"
                 },
                 {
-                    "DrawEdges": true,
+                    "DrawEdges": false,
                     "DrawNodes": true,
+                    "DrawProbes": false,
                     "Enable": true,
-                    "NodeSpacing": 16.0,
-                    "Type": "EnemyAreaAwareness"
+                    "HeatmapMode": 2,
+                    "MaxRaycastsPerFrame": 4,
+                    "NodeSpacing": 10.0,
+                    "PresenceSpreadRadius": 30.0,
+                    "ProbeHeight": 4.0,
+                    "Type": "EnemyAreaAwareness",
+                    "UnseenRecoveryTime": 60.0
                 },
                 {
                     "Enable": true,
@@ -7012,10 +7018,10 @@
                         "z": 21.94532585144043
                     },
                     "Rotation": {
-                        "w": 0.6556179523468018,
-                        "x": 0.4449966549873352,
-                        "y": 0.26488685607910156,
-                        "z": -0.5495252013206482
+                        "w": 0.6556180119514465,
+                        "x": 0.4449966847896576,
+                        "y": 0.26488688588142395,
+                        "z": -0.549525260925293
                     },
                     "Scale": {
                         "x": 1.0,
