@@ -54,4 +54,16 @@ namespace AreaAwarenessGridBuilder
 	 * @return 構築結果。NotBuiltは返さない
 	 */
 	AreaGridState Build(float nodeSpacing, const DirectX::SimpleMath::Vector3& startPosition, AreaAwarenessMap& outMap);
+
+	/**
+	 * @brief 指定した位置に対応するノードとして、壁を挟まずにその位置まで歩いて行ける最寄りのノードを探す
+	 *playerを視認したとき確率一のノードを選定するとき
+	 * 単純に最も近いノードを選ぶと、薄い壁のすぐそばでは壁の反対側の部屋のノードが選ばれることがある。
+	 * プレイヤーの位置をそのノードとして扱うと、存在確率が壁の向こうから広がってしまうため、NavMesh上で直接移動できるノードに限る。
+	 * @param map 探すグリッド
+	 * @param nodeSpacing グリッドを作ったときのノード間隔
+	 * @param position 探す基準のワールド座標。プレイヤーの体の中心のように床より上の座標でもよい
+	 * @return 対応するノードの番号。近くにNavMeshが無い場合や、近くのどのノードからも直接移動できない場合は-1
+	 */
+	int FindNodeForPosition(const AreaAwarenessMap& map, float nodeSpacing, const DirectX::SimpleMath::Vector3& position);
 }

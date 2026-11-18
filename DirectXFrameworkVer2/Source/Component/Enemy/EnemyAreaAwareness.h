@@ -18,7 +18,10 @@ class EnemyVision;
 enum class AreaHeatmapMode
 {
 	Off,	//色分けせず、グリッドの形だけを確認する
-	Unseen,	//未確認度。最近見た場所ほど青く、長く見ていない場所ほど赤くする
+	Unseen,		//未確認度。最近見た場所ほど青く、長く見ていない場所ほど赤くする
+	// 存在確率。最も高いノードを最大として、プレイヤーがいそうな場所ほど赤くする。
+	// 確率の値そのものはノード数に応じて小さくなり、そのまま色にするとほぼ全部が青になるため、最大値に対する割合で塗る。
+	Presence,
 	Count
 };
 
@@ -26,7 +29,8 @@ enum class AreaHeatmapMode
 inline constexpr const char* AreaHeatmapModeNames[] =
 {
 	"Off",
-	"Unseen"
+	"Unseen",
+	"Presence"
 };
 
 // 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
@@ -38,7 +42,9 @@ static_assert(std::size(AreaHeatmapModeNames) == static_cast<std::size_t>(AreaHe
  * NavMeshが読み込まれた時点、焼き直された時点、ノード間隔を変えた時点、敵がグリッドの外へ動かされた時点でグリッドを作り直す。
  * Edit中も構築するため、Playせずにノードの並びや部屋同士のつながりを確認しながら間隔を調整できる。
  * Play中は敵の視界でノードを調べ、見た場所の未確認度を0に戻す。作り直したグリッドでは、どの場所も未確認から始まる。
- * 現時点では未確認度を記録して表示するだけで、敵AIの判断には使っていない。
+ * また、プレイヤーを見ている間はその位置のノードへ存在確率を集め、見失った後は時間とともに隣接するノードへ広げ、
+ * 見通せた場所の確率を消すことで、見失ったプレイヤーがどこにいそうかを推測する。作り直したグリッドでは推測をやめる。
+ * 現時点では未確認度と存在確率を記録して表示するだけで、敵AIの判断には使っていない。
  */
 class EnemyAreaAwareness : public Component
 {
@@ -69,6 +75,10 @@ private:
 	int mMaxRaycastsPerFrame = 4;
 	// 見た直後（0）から完全に未確認（1）へ戻るまでの秒数。短いほど、同じ場所を見に行く間隔が短くなる
 	float mUnseenRecoveryTime = 60.0f;
+	// 見失ってから1秒後に、存在確率が広がる距離の目安（ワールド単位）。
+	// 拡散で広げるため、その後は経過時間の平方根に比例して広がる（4秒後に2倍、9秒後に3倍）。
+	// AlphaSceneでは、しゃがんだプレイヤー（速さ15）が5秒で動ける距離（75）に、5秒後の広がり（約67）が近くなる値にしている。
+	float mPresenceSpreadRadius = 30.0f;
 
 	// Inspectorで構築結果を確認するための値。構築のたびに更新する
 	int mNodeCount = 0;
@@ -129,20 +139,36 @@ private:
 	void RebuildDebugMesh();
 
 	/**
-	 * @brief 敵の視界の中にあるノードを調べ、遮られずに見えたノードの未確認度を0に戻す
+	 * @brief 敵の視界の中にあるノードを調べ、遮られずに見えたノードの未確認度と存在確率を0に戻す
 	 *
 	 * 視野の内側かどうかは全ノードについて内積で調べ、遮蔽のレイは1フレームにmMaxRaycastsPerFrame本までに抑える。
 	 * 上限を超えた分は、次のフレームでmObservationCursorから続きを調べる。
 	 * レイを飛ばしていないノードは見えたものとして扱わない。
+	 * 消した存在確率は配り直していないため、呼び出し側で合計を1へ戻す。
 	 */
 	void ObserveNodes();
 
 	/**
+	 * @brief 見失ったプレイヤーが経過時間の間に動けた分だけ、存在確率を隣接するノードへ広げる
+	 * @param deltaTime 前フレームからの経過時間
+	 */
+	void SpreadPresence(float deltaTime);
+
+	/**
+	 * @brief 敵の視界にプレイヤーが映っていれば、その位置のノードへ存在確率を集める
+	 *
+	 * 敵AIが最後に見た位置を記録する条件と合わせ、疑念度にかかわらずプレイヤーが少しでも見えていれば位置が分かったものとする。
+	 * デバッグ設定でプレイヤーの発見を止めている間は、敵AIと同じく見えていないものとして扱う。
+	 */
+	void ObservePlayer();
+
+	/**
 	 * @brief ノードの値に合わせて十字の色を決める
 	 * @param node 色を決めるノード
+	 * @param peakPresence 全ノードの存在確率の最大値。存在確率の表示で、色の最大に対応させる
 	 * @return ヒートマップの表示方法に応じた色
 	 */
-	DirectX::SimpleMath::Color GetNodeColor(const AreaAwarenessMap::Node& node) const;
+	DirectX::SimpleMath::Color GetNodeColor(const AreaAwarenessMap::Node& node, float peakPresence) const;
 
 	/**
 	 * @brief 隣接線の色を決める
@@ -172,6 +198,15 @@ public:
 	void UpdateEditor(float deltaTime) override;
 	void DrawDebug(Renderer* renderer) override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
+
+	/**
+	 * @brief プレイヤーの位置が分かったことを伝え、その位置のノードへ存在確率を集める
+	 *
+	 * 視界でプレイヤーを見ている間は毎フレーム自分で呼ぶ。視界以外でプレイヤーの位置が分かった場合にも外から呼べる。
+	 * 位置に対応するノードが無い場合（グリッドを広げきれなかった場所など）は、それまでの推測をそのまま続ける。
+	 * @param position プレイヤーのワールド座標
+	 */
+	void NotifyPlayerPosition(const DirectX::SimpleMath::Vector3& position);
 
 	const AreaAwarenessMap& GetMap() const { return mMap; }
 	AreaGridState GetGridState() const { return mGridState; }

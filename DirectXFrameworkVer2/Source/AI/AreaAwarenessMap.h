@@ -10,13 +10,16 @@
 class AreaAwarenessMap
 {
 public:
-	/** @brief 歩ける場所に置いた1つの地点と、敵がそこをどれだけ見ていないか */
+	/** @brief 歩ける場所に置いた1つの地点と、敵がそこをどれだけ見ていないか、プレイヤーがそこにいそうか */
 	struct Node
 	{
 		DirectX::SimpleMath::Vector3 position;	//NavMesh上のワールド座標
 		// 未確認度（0～1）。敵が見ると0に戻り、時間とともに1へ近づく。巡回で優先して見に行く場所を選ぶのに使う。
 		// 作ったばかりのグリッドではどこもまだ見ていないため、最大の1から始める。
 		float unseen = 1.0f;
+		// 存在確率。見失ったプレイヤーがこのノードにいる確率で、追跡中は全ノードの合計が1になる。
+		// まだプレイヤーを見ていない間は、どこにいるか推測する手掛かりが無いため、すべて0にしておく。
+		float presence = 0.0f;
 	};
 
 	/** @brief 2つのノードの間を直接移動できることを表す隣接関係。同じ組み合わせは1本だけ持つ */
@@ -47,7 +50,7 @@ public:
 	/**
 	 * @brief 2つのノードを隣接させる
 	 *
-	 * 確率の拡散はどちらの向きにも進むため、両方のノードの隣接一覧へ登録する。
+	 * どちらのノードから隣を調べても見つかるよう、両方のノードの隣接一覧へ登録する。
 	 * 範囲外の番号や同じノード同士は登録しない。
 	 * @param nodeA 一方のノードの番号
 	 * @param nodeB もう一方のノードの番号
@@ -72,12 +75,51 @@ public:
 	void IncreaseUnseen(float amount);
 
 	/**
-	 * @brief 敵が見たノードの未確認度を0に戻す
+	 * @brief 敵が見たノードの未確認度と存在確率を0に戻す
 	 *
+	 * 見通せたノードにプレイヤーがいれば見つかっていたはずなので、そこにはいないとして存在確率も消す。
+	 * 消した分は他のノードへ配り直していないため、観測を終えたらNormalizePresenceで合計を1へ戻す。
 	 * 範囲外の番号は無視する。
 	 * @param nodeIndex 見たノードの番号
 	 */
 	void MarkSeen(int nodeIndex);
+
+	/**
+	 * @brief プレイヤーの居場所が分かったときに、存在確率をすべて指定したノードへ集める
+	 *
+	 * それまでの推測より、実際に見た位置の方が確かなため、他のノードの確率は捨てる。
+	 * 範囲外の番号は無視する。
+	 * @param nodeIndex プレイヤーがいるノードの番号
+	 */
+	void ConcentratePresence(int nodeIndex);
+
+	/**
+	 * @brief 見失ったプレイヤーが動ける分だけ、存在確率を隣接するノードへ広げる
+	 *
+	 * 隣接ごとに、両側のノードの確率の差に比例した量を高い方から低い方へ流すため、全体の合計は変わらない。
+	 * 一度に流しすぎると確率が負になったり振動したりするため、量が多い場合は何回かに分けて広げる。
+	 * プレイヤーを見ていない間は広げる確率が無いため、何もしない。
+	 * @param amount 隣接の両側の確率の差のうち、直交方向の隣へ流す割合。斜めの隣にはこの半分を流す
+	 * ここ斜めの隣と普通の隣同じ量でも良いかも
+	 */
+	void DiffusePresence(float amount);
+
+	/**
+	 * @brief 存在確率の合計を1へそろえ直す
+	 *
+	 * 見た場所の確率を消すと、残った場所にいる確率が相対的に上がる。その上がり方を、残った確率の比を保ったまま反映する。
+	 * 全ノードの存在確率がほとんど残っていない場合は、どこにいるか推測できなくなったとして追跡をやめ、すべて0に戻す。
+	 */
+	void NormalizePresence();
+
+	/**
+	 * @brief 最も高い存在確率を求める
+	 * @return 全ノードの存在確率の最大値。追跡していない場合は0
+	 */
+	float GetPeakPresence() const;
+
+	/** @brief プレイヤーを見失った後も、どこにいそうかを推測し続けているか */
+	bool HasPresence() const { return mHasPresence; }
 
 	const std::vector<Node>& GetNodes() const { return mNodes; }
 	const std::vector<Edge>& GetEdges() const { return mEdges; }
@@ -96,4 +138,7 @@ private:
 	std::vector<Node> mNodes;						//敵の位置から歩いて行ける場所のノード
 	std::vector<Edge> mEdges;						//描画など、隣接関係を1本ずつ列挙したい処理のために重複なしで持つ
 	std::vector<std::vector<Neighbor>> mNeighbors;	//ノードごとの隣接一覧。mNodesと同じ番号で引く
+	bool mHasPresence = false;						//存在確率を推測中か。プレイヤーを見るまでと、推測できなくなった後はfalse
+	std::vector<float> mPresenceScratch;	// 存在確率を広げる前の値の控え。全隣接の流量を同じ時点の値から求めるために使い、毎回確保し直さないよう持ち続ける
+
 };

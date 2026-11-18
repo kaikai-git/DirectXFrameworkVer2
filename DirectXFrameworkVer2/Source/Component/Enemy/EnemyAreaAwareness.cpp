@@ -26,6 +26,15 @@ namespace
 	// 敵の最寄りのノードがノード間隔のこの倍数より遠ければ、グリッドとつながっていない場所へ動かされたとみなす。
 	constexpr float OffGridDistanceRatio = 2.0f;
 
+	// 平面上で確率が広がるとき、広がる距離の2乗の平均は「拡散の速さ × 経過時間」のこの倍数になる。
+	// 1秒後の広がりを設定した半径に合わせるため、半径の2乗をこの値で割って拡散の速さを求める。
+	constexpr float SpreadSquaredPerDiffusion = 4.0f;
+
+	// AreaAwarenessMapは直交の隣へ重み1、斜めの隣へ重み0.5で確率を流すため、上下左右の隣だけへ流す場合のこの倍数の速さで広がる。
+	// （直交4本×重み1×距離1² ＋ 斜め4本×重み0.5×距離√2²）÷ 上下左右だけの場合の4 ＝ 2。
+	// AreaAwarenessMapの重みを変えた場合は、この式で計算し直して合わせる。
+	constexpr float EightNeighborSpreadRatio = 2.0f;
+
 	//ノードは緑で描く。
 	const Color NodeColor(0.25f, 1.0f, 0.35f, 1.0f);
 
@@ -40,10 +49,10 @@ namespace
 	constexpr std::size_t VerticesPerEdge = 2;	//ノードをつなぐ線の頂点数
 
 	// ヒートマップの色をGPUへ転送する間隔（秒）。
-	// 未確認度は1分ほどかけてゆっくり変わるため、毎フレーム数千個の頂点を転送するより、間引いても見た目は変わらない。
+	// 未確認度は1分ほど、存在確率も数秒かけてゆっくり変わるため、毎フレーム数千個の頂点を転送するより、間引いても見た目は変わらない。
 	constexpr float HeatmapRefreshInterval = 0.1f;
 
-	// ヒートマップの3色。値が0（最近見た）なら青、0.5なら黄、1（長く見ていない）なら赤にして、
+	// ヒートマップの3色。値が0（最近見た・いそうにない）なら青、0.5なら黄、1（長く見ていない・最もいそう）なら赤にして、
 	// 敵が次に見に行きたい場所ほど目立つ暖色にする。
 	const Color HeatLowColor(0.2f, 0.55f, 1.0f, 1.0f);
 	const Color HeatMiddleColor(1.0f, 0.9f, 0.2f, 1.0f);
@@ -95,6 +104,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("ProbeHeight", "Probe Height", mProbeHeight, 0.1f, 0.0f, 100.0f);
 	RegisterIntProperty("MaxRaycastsPerFrame", "Max Raycasts Per Frame", mMaxRaycastsPerFrame, 1.0f, 1, 1024);
 	RegisterFloatProperty("UnseenRecoveryTime", "Unseen Recovery Time (s)", mUnseenRecoveryTime, 1.0f, 1.0f, 3600.0f);
+	RegisterFloatProperty("PresenceSpreadRadius", "Presence Spread Radius (1s)", mPresenceSpreadRadius, 0.5f, 0.0f, 1000.0f);
 
 	RegisterEnumProperty("GridState", "Grid State", mGridState, AreaGridStateNames, std::size(AreaGridStateNames), PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("NodeCount", "Node Count", mNodeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
@@ -132,8 +142,19 @@ void EnemyAreaAwareness::UpdateRuntime(float deltaTime)
 	}
 	mMap.IncreaseUnseen(unseenIncrease);
 
+	// 見失ったプレイヤーが動けた分だけ確率を広げてから観測する。
+	// 先に広げることで、今フレームに見えている場所へ流れ込んだ確率も、観測でそのまま消せる。
+	SpreadPresence(deltaTime);
+
 	// 増やした後に観測することで、今フレームに見えている場所は0のまま表示される。
 	ObserveNodes();
+
+	// プレイヤーが見えている場所は観測で消えるため、消した後に集め直す。
+	// 先に集めると、プレイヤーのいるノード自体も見えているノードとして消えてしまう。
+	ObservePlayer();
+
+	// 観測で消した確率の分を、まだ見ていない場所へ配り直す。
+	mMap.NormalizePresence();
 	UpdateHeatmap(deltaTime);
 }
 
@@ -291,12 +312,13 @@ void EnemyAreaAwareness::RebuildDebugMesh()
 	std::vector<unsigned int> probeIndices;
 
 	const std::vector<AreaAwarenessMap::Node>& nodes = mMap.GetNodes();
+	const float peakPresence = mMap.GetPeakPresence();
 
 	// 頂点はノードごとにVerticesPerNode個ずつ、ノードと同じ順番で並べる。ヒートマップの塗り直しはこの並びを前提にする。
 	for (const AreaAwarenessMap::Node& node : nodes)
 	{
 		const Vector3 center = node.position + lift;
-		const Color color = GetNodeColor(node);
+		const Color color = GetNodeColor(node, peakPresence);
 
 		nodeIndices.push_back(addVertex(center - Vector3::UnitX * markerHalfSize, color));
 		nodeIndices.push_back(addVertex(center + Vector3::UnitX * markerHalfSize, color));
@@ -381,11 +403,15 @@ void EnemyAreaAwareness::DrawDebug(Renderer* renderer)
 	}
 }
 
+/**
+ * @brief レイを毎回視野内すべてに飛ばすのは重いから一旦4本だけ飛ばす
+ *
+ */
 void EnemyAreaAwareness::ObserveNodes()
 {
 	mNodesInView = 0;
 
-	// デバッグ設定で周囲の確認を止めている間は、どこも見ていないものとして扱い、未確認度を増やし続ける。
+	// デバッグ設定で周囲の確認を止めている間は、どこも見ていないものとして扱い、未確認度を増やし続け、存在確率も消さない。
 	if (EnemyPerceptionDebugSettings::IsAreaObservationBlocked())
 	{
 		return;
@@ -404,11 +430,7 @@ void EnemyAreaAwareness::ObserveNodes()
 		return;
 	}
 
-	// 知りたいのは床が見えたかではなく、「ここにしゃがんで隠れたプレイヤーがいたら見えたか」なので、
-	// 床の点ではなく、しゃがんだプレイヤーの頭の少し下の高さを調べる。
-	// 床で判定すると、しゃがんだプレイヤーより低い物の陰の床は遮られるため、そこにいれば頭が出て見つかる場所まで、
-	// いつまでも見ていない場所として残り、敵が何度も見に行ってしまう。
-	// 頭の頂点ではなく少し下にするのは、髪の先がわずかに見えるだけの場所を「見た」ことにしないため。
+	//高さを調整できるようにする
 	const Vector3 probeOffset(0.0f, mProbeHeight, 0.0f);
 	const std::vector<AreaAwarenessMap::Node>& nodes = mMap.GetNodes();
 	int raycastCount = 0;
@@ -427,7 +449,7 @@ void EnemyAreaAwareness::ObserveNodes()
 		++mNodesInView;
 
 		// 上限を超えた視野内のノードは、レイを飛ばさず次のフレームに回す。
-		// 調べていないノードを見えたことにはしないため、未確認度はそのまま残る。
+		// 調べていないノードを見えたことにはしないため、未確認度も存在確率もそのまま残る。
 		if (raycastCount >= mMaxRaycastsPerFrame)
 		{
 			continue;
@@ -447,11 +469,89 @@ void EnemyAreaAwareness::ObserveNodes()
 	mObservationCursor = nextCursor % nodeCount;
 }
 
-DirectX::SimpleMath::Color EnemyAreaAwareness::GetNodeColor(const AreaAwarenessMap::Node& node) const
+void EnemyAreaAwareness::SpreadPresence(float deltaTime)
+{
+	// 間隔の決まっていないグリッドでは、広がる距離をノードの数に直せない。
+	if (!mMap.HasPresence() || mBuiltNodeSpacing <= MathUtility::ZeroEpsilon)
+	{
+		return;
+	}
+
+	// 1秒後に設定した半径だけ広がる、拡散の速さを求める。
+	// 広がりは時間の平方根でしか伸びない（1秒後に30なら、4秒後は30×√4＝60、9秒後は30×√9＝90）
+	// 物理の拡散式 平面（x と y の2方向）で広がるとき：1秒後の広がりの2乗 ＝ 4 × D
+	// そのため半径を2倍にするには速さを4倍にする必要があり、半径の2乗から求める。
+	const float spreadRadiusSquared = mPresenceSpreadRadius * mPresenceSpreadRadius;
+	const float diffusionSpeed = spreadRadiusSquared / SpreadSquaredPerDiffusion;
+
+	// フレームレートが変わっても1秒間に広がる量が同じになるよう、このフレームの経過時間の分だけに
+	const float frameDiffusion = diffusionSpeed * deltaTime;
+
+	// ここまではワールドの長さの単位なので、ノード間隔を1とした単位に直す。
+	// 間隔が狭いほど同じ距離に多くのノードが並ぶため多く流す必要があり、広がりは平方根でしか伸びないため間隔の2乗で割る。
+	// こうしておくことで、ノード間隔を変えてもワールド上での広がる速さが変わらない。
+	const float nodeSpacingSquared = mBuiltNodeSpacing * mBuiltNodeSpacing;
+	const float frameDiffusionInNodeUnits = frameDiffusion / nodeSpacingSquared;
+
+	// 斜めの隣にも流す分だけ速く広がるため、その倍率で割って狙った速さに戻す。
+	// 数式で書くと、拡散の式 ∂p/∂t = D∇²p を8方向の格子で1フレーム進める割合 D・dt / (2h²) を求めている。
+	const float spreadAmount = frameDiffusionInNodeUnits / EightNeighborSpreadRatio;
+	mMap.DiffusePresence(spreadAmount);
+}
+
+void EnemyAreaAwareness::ObservePlayer()
+{
+	if (!mEnemyVision || EnemyPerceptionDebugSettings::IsPlayerVisionBlocked() || !mEnemyVision->CanSeeTarget())
+	{
+		return;
+	}
+
+	GameObject* target = mEnemyVision->GetTarget();
+	if (!target || !target->GetTransform())
+	{
+		return;
+	}
+
+	NotifyPlayerPosition(target->GetTransform()->GetWorldPosition());
+}
+
+void EnemyAreaAwareness::NotifyPlayerPosition(const Vector3& position)
+{
+	// 作り直しの途中など、グリッドを作ったときの間隔が分からない間は、位置をノードへ対応付けられない。
+	if (mBuiltNodeSpacing <= MathUtility::ZeroEpsilon)
+	{
+		return;
+	}
+
+	const int nearestPlayerNodeIndex = AreaAwarenessGridBuilder::FindNodeForPosition(mMap, mBuiltNodeSpacing, position);
+
+	// グリッドを広げきれなかった場所や、敵が歩いて行けない場所にいる場合は、地図の上で位置を表せない。
+	// 推測を捨てるより、最後にグリッドの上で見た位置から広げた推測を続ける方が、見失った後の手掛かりが残る。
+	if (nearestPlayerNodeIndex < 0)
+	{
+		return;
+	}
+
+	mMap.ConcentratePresence(nearestPlayerNodeIndex);
+}
+
+DirectX::SimpleMath::Color EnemyAreaAwareness::GetNodeColor(const AreaAwarenessMap::Node& node, float peakPresence) const
 {
 	if (mHeatmapMode == AreaHeatmapMode::Unseen)
 	{
 		return GetHeatColor(node.unseen);
+	}
+
+	if (mHeatmapMode == AreaHeatmapMode::Presence)
+	{
+		// 推測していない間は、どこにもいる手掛かりが無いことを、最も低い色で表す。
+		if (peakPresence <= MathUtility::ZeroEpsilon)
+		{
+			return GetHeatColor(0.0f);
+		}
+
+		// 確率の値はノード数に応じて小さくなるため、最も高いノードを1とした割合で塗り、どこが一番いそうかを見分けられるようにする。
+		return GetHeatColor(node.presence / peakPresence);
 	}
 	return NodeColor;
 }
@@ -499,9 +599,10 @@ void EnemyAreaAwareness::ApplyNodeColors()
 {
 	// ノードごとの頂点（十字と縦線）は、すべて同じ色で塗る。
 	const std::vector<AreaAwarenessMap::Node>& nodes = mMap.GetNodes();
+	const float peakPresence = mMap.GetPeakPresence();
 	for (std::size_t nodeIndex = 0; nodeIndex < nodes.size(); ++nodeIndex)
 	{
-		const Color color = GetNodeColor(nodes[nodeIndex]);
+		const Color color = GetNodeColor(nodes[nodeIndex], peakPresence);
 		const std::size_t firstVertex = nodeIndex * VerticesPerNode;
 
 		// 頂点配列がグリッドより短い場合は、作り直しの途中で並びが合っていないため塗らない。

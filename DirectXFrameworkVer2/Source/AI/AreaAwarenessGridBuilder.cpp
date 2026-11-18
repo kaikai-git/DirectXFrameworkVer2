@@ -2,6 +2,7 @@
 #include "AreaAwarenessMap.h"
 #include "NavigationSystem.h"
 #include "Physics/MathUtility.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <unordered_map>
@@ -19,6 +20,11 @@ namespace
 	// 経路は直線より短くならないため、1.0以下にすると直進できる隣接しか残らない。
 	// そうなると、ドアの帯がずれた場所でつながりが途切れ、その先の部屋にノードが広がらなくなる。
 	constexpr float MaxLinkDetourRatio = 1.5f;
+
+	// 位置に対応するノードを探すときに候補にする範囲の、ノード間隔に対する倍率。
+	// 格子1つに1つのノードを置くため、歩ける場所ならふつうは1つ分の間隔以内にノードがある。
+	// 壁際でノードが格子の中心からずれている場合も拾えるよう、2つ分の範囲を候補にする。
+	constexpr float NodeSearchRadiusRatio = 2.0f;
 
 	/** @brief 隣接を調べる格子の向き */
 	struct GridOffset
@@ -203,5 +209,61 @@ namespace AreaAwarenessGridBuilder
 		}
 
 		return AreaGridState::Built;
+	}
+
+	int FindNodeForPosition(const AreaAwarenessMap& map, float nodeSpacing, const Vector3& position)
+	{
+		const NavigationSystem& navigation = NavigationSystem::GetInstance();
+		Vector3 boundsMin;
+		Vector3 boundsMax;
+		if (map.GetNodeCount() == 0 || nodeSpacing <= MathUtility::ZeroEpsilon ||
+			!navigation.IsReady() || !navigation.GetNavMeshBounds(boundsMin, boundsMax))
+		{
+			return -1;
+		}
+
+		// プレイヤーの座標は体の中心にあり床より高いため、そのまま近い面を探すと、床より机の天板の方が近くなることがある。
+		// 壁際ではプレイヤーがNavMeshの縁（壁からエージェントの半径だけ削られた位置）より壁側に立てるため、横方向にも少し余裕を持たせる。
+		const Vector3 searchCenter(position.x, boundsMin.y, position.z);
+		const Vector3 searchHalfExtents(nodeSpacing * 0.5f, (boundsMax.y - boundsMin.y) + nodeSpacing, nodeSpacing * 0.5f);
+		Vector3 navPoint;
+
+		//プレイヤーの知覚に歩ける床が全くない時
+		if (!navigation.FindNearestPointWithinExtents(searchCenter, searchHalfExtents, navPoint))
+		{
+			return -1;
+		}
+
+		// 近い順に、直接移動できるかを確かめる。経路の判定はノードの数だけ行うと重いため、候補を近くのノードに絞ってから調べる。
+		const float searchRadius = nodeSpacing * NodeSearchRadiusRatio;
+		const float searchRadiusSquared = searchRadius * searchRadius;
+		std::vector<std::pair<float, int>> candidates;	//ノードまでの距離の2乗と、ノードの番号の組
+		const std::vector<AreaAwarenessMap::Node>& nodes = map.GetNodes();
+
+		//Playerの近くノードだけを候補に入れる
+		for (int index = 0; index < map.GetNodeCount(); ++index)
+		{
+			const float distanceSquared = Vector3::DistanceSquared(navPoint, nodes[index].position);
+			if (distanceSquared <= searchRadiusSquared)
+			{
+				candidates.emplace_back(distanceSquared, index);
+			}
+		}
+
+		//近い順にソート
+		std::sort(candidates.begin(), candidates.end());
+
+		//近い順に確かめ、最初に行けたノードを返す
+		for (const auto& [distanceSquared, nodeIndex] : candidates)
+		{
+			// 近くても壁の反対側のノードは、ドアを回り込まないと届かないため、この判定で除かれる。
+			if (CanMoveDirectly(nodes[nodeIndex].position, navPoint))
+			{
+				return nodeIndex;
+			}
+		}
+
+		// 近くのノードがどれも直接移動できない場合は、グリッドを広げきれなかった場所や、敵が歩いて行けない場所にいる。
+		return -1;
 	}
 }
