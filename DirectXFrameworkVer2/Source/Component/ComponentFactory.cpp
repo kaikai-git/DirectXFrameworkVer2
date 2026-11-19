@@ -21,7 +21,6 @@
 #include "NavMeshAgent.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Enemy/EnemyHearing.h"
-#include "Enemy/EnemyDoorHandler.h"
 #include "EnemyTouch.h"
 #include "Enemy/PatrolPointComponent.h"
 #include "Enemy/PatrolRouteComponent.h"
@@ -108,7 +107,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(PlayerLightExposure)
     REGISTER_COMPONENT(EnemyMover)
     REGISTER_COMPONENT(EnemyHearing)
-    REGISTER_COMPONENT(EnemyDoorHandler)
     REGISTER_COMPONENT(EnemyTouch)
     REGISTER_COMPONENT(PatrolPointComponent)
     REGISTER_COMPONENT(PatrolRouteComponent)

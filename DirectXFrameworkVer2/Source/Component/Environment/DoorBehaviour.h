@@ -21,8 +21,6 @@ class DoorBehaviour : public Component, public IHoldInteracted, public ITouchRec
 	DECLARE_COMPONENT(DoorBehaviour)
 public:
 	DoorBehaviour(GameObject* owner, int updateOrder = 100);
-	/** @brief 施錠中に破棄された場合も、戸口を通行止めにしたまま残さないようNavMeshへの通知を取り消す */
-	~DoorBehaviour() override;
 
 	/**
 	 * @brief 配置された向きを閉じた向きとして覚え、開き角度を0から始める
@@ -62,35 +60,6 @@ public:
 	float GetMinOpenAngle() const { return mMinOpenAngle; }
 	float GetMaxOpenAngle() const { return mMaxOpenAngle; }
 
-	/**
-	 * @brief 閉じているときの板の当たり判定の箱を、ワールド座標で求める
-	 *
-	 * 戸口の位置を表すため、ドアが開いていても閉じた向きの箱を返す。
-	 * NavMeshで戸口を見分ける範囲と、敵が経路の先にあるドアを見つける判定に使う。
-	 * @param outBox 閉じた向きの箱
-	 * @return BoxColliderが無く箱を作れない場合はfalse
-	 */
-	bool TryGetClosedWorldBox(DirectX::BoundingOrientedBox& outBox) const;
-
-	/**
-	 * @brief 閉じた位置まで、指定した速さで一定に回して閉める
-	 *
-	 * 敵が通り抜けた後にドアを閉めるために使う。押す操作と違い惰性で行き過ぎないよう、閉じた位置でちょうど止める。
-	 * 途中でプレイヤーに押されたり掴まれたりした場合と、体に当たって回せない場合は閉めるのをやめる。
-	 * @param angularSpeed 閉める速さ[degree/sec]
-	 */
-	void RequestClose(float angularSpeed);
-	/** @brief RequestCloseで閉めている途中か @return 閉めている途中ならtrue */
-	bool IsClosingByRequest() const { return mRequestedCloseSpeed > 0.0f; }
-
-	/**
-	 * @brief 蝶番のワールド座標を取得する
-	 *
-	 * ドアは蝶番を中心に回るため、敵が閉める前に、板の回る範囲から離れたかを確かめるのに使う。
-	 * @return 蝶番のGameObjectが設定されていればその位置、無ければドア自身の位置
-	 */
-	DirectX::SimpleMath::Vector3 GetHingePosition() const;
-
 private:
 
 	std::vector<SELabel> mCreakSounds = { SELabel::DoorCreakA, SELabel::DoorCreakB, SELabel::DoorCreakC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
@@ -126,8 +95,6 @@ private:
 	float mCloseLatchTimer = 0.0f;		//閉じたまま保つ残り時間[sec]。0なら保っていない
 	float mCloseLatchDirection = 0.0f;	//閉めたときに回っていた向き（+1か-1）。この向きへの押しを受け流す
 	float mClosedYaw = 0.0f;			//閉じたときのワールドのY軸回転[degree]。Play開始時の向きを記録する
-	float mRequestedCloseSpeed = 0.0f;	//RequestCloseで閉めている速さ[degree/sec]。0なら閉めていない
-	bool mIsNavigationBlocked = false;	//施錠中として、NavMeshの戸口を通行止めにしているか
 
 	DirectX::SimpleMath::Vector3 mGrabStartDirection = DirectX::SimpleMath::Vector3::Zero;
 
@@ -142,18 +109,10 @@ private:
 	void UpdateCreakSound(bool isRotating);
 
 	/**
-	 * @brief 施錠状態に合わせて、NavMeshの戸口を通行止めにするか通れるようにする
-	 *
-	 * 板で塞がれたドアの戸口を敵の経路から外し、迂回させるために使う。
+	 * @brief 蝶番のワールド座標を取得する
+	 * @return 蝶番のGameObjectが設定されていればその位置、無ければドア自身の位置
 	 */
-	void UpdateNavigationBlock();
-
-	/**
-	 * @brief RequestCloseで閉めている途中なら、このフレームの分だけ閉じた位置へ回す
-	 * @param deltaTime 前回の更新からの経過時間
-	 * @return 閉めている途中で、このフレームの回転を行った場合true
-	 */
-	bool UpdateRequestedClose(float deltaTime);
+	DirectX::SimpleMath::Vector3 GetHingePosition() const;
 
 	/**
 	 * @brief 体を押し当ててきた相手の勢いから、ドアを回す速さを求める

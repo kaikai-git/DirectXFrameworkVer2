@@ -9,7 +9,6 @@
 #include "Physics/CollisionMath.h"
 #include "Physics/MathUtility.h"
 #include "Physics/PhysicsQuery.h"
-#include "NavigationSystem.h"
 #include <cmath>
 #include <algorithm>
 
@@ -47,21 +46,12 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
-DoorBehaviour::~DoorBehaviour()
-{
-	if (mIsNavigationBlocked)
-	{
-		NavigationSystem::GetInstance().SetDoorwayBlocked(this, nullptr);
-	}
-}
-
 void DoorBehaviour::StartRuntime()
 {
 	mCurrentOpenAngle = 0.0f;
 	mPreviousOpenAngle = 0.0f;
 	mAngularVelocity = 0.0f;
 	mCloseLatchTimer = 0.0f;
-	mRequestedCloseSpeed = 0.0f;
 	if (!mTransform)
 	{
 		return;
@@ -71,9 +61,6 @@ void DoorBehaviour::StartRuntime()
 	// 開閉はこの角度に開き角度を足してY軸まわりに回すので、配置した向きによらず閉じた位置が基準になる。
 	const DirectX::SimpleMath::Vector3 forward = mTransform->GetForward();
 	mClosedYaw = DirectX::XMConvertToDegrees(std::atan2(forward.x, forward.z));
-
-	// 封鎖するComponentがこのドアより先に施錠していた場合は、閉じた向きが決まった今の箱で通行止めにし直す。
-	UpdateNavigationBlock();
 }
 
 void DoorBehaviour::SetLocked(bool isLocked)
@@ -85,101 +72,13 @@ void DoorBehaviour::SetLocked(bool isLocked)
 		mIsInteracting = false;
 		mInteractorTransform = nullptr;
 		mAngularVelocity = 0.0f;
-		mRequestedCloseSpeed = 0.0f;
 	}
-	UpdateNavigationBlock();
-}
-
-void DoorBehaviour::UpdateNavigationBlock()
-{
-	// 施錠中だけ戸口を通行止めにする。Play中だけ動く仕組みなので、Edit中の施錠表示では経路を変えない。
-	DirectX::BoundingOrientedBox closedBox;
-	const bool shouldBlock = mIsLocked && mOwner->IsRuntimeStarted() && TryGetClosedWorldBox(closedBox);
-	if (shouldBlock)
-	{
-		NavigationSystem::GetInstance().SetDoorwayBlocked(this, &closedBox);
-	}
-	else if (mIsNavigationBlocked)
-	{
-		NavigationSystem::GetInstance().SetDoorwayBlocked(this, nullptr);
-	}
-	mIsNavigationBlocked = shouldBlock;
-}
-
-bool DoorBehaviour::TryGetClosedWorldBox(DirectX::BoundingOrientedBox& outBox) const
-{
-	const BoxCollider* box = mOwner->GetComponent<BoxCollider>();
-	if (!box || !mTransform)
-	{
-		return false;
-	}
-
-	// Play中は開いていることがあるため、閉じた向きに回した行列で箱を作る。
-	// Edit中（NavMeshのベイク時など）はシーンに閉じた状態で置かれているので、今の箱がそのまま閉じた位置になる。
-	if (mOwner->IsRuntimeStarted())
-	{
-		outBox = box->GetWorldBox(CalculateWorldMatrix(0.0f));
-	}
-	else
-	{
-		outBox = box->GetWorldBox();
-	}
-	return true;
-}
-
-void DoorBehaviour::RequestClose(float angularSpeed)
-{
-	// 施錠中は板で押さえられていて動かないため、閉める要求も受け付けない。
-	if (mIsLocked || mIsInteracting || angularSpeed <= 0.0f)
-	{
-		return;
-	}
-	mRequestedCloseSpeed = angularSpeed;
-	mAngularVelocity = 0.0f;
-}
-
-bool DoorBehaviour::UpdateRequestedClose(float deltaTime)
-{
-	if (mRequestedCloseSpeed <= 0.0f)
-	{
-		return false;
-	}
-
-	// 閉じた位置まで残り1フレーム分の回転より近ければ、行き過ぎないよう閉じた位置ちょうどに合わせる。
-	const float previousAngle = mCurrentOpenAngle;
-	const float step = mRequestedCloseSpeed * deltaTime;
-	float targetAngle = 0.0f;
-	if (std::fabs(mCurrentOpenAngle) > step)
-	{
-		float closingDirection = -1.0f;
-		if (mCurrentOpenAngle < 0.0f)
-		{
-			closingDirection = 1.0f;
-		}
-		targetAngle = mCurrentOpenAngle + closingDirection * step;
-	}
-
-	// 閉じる途中に人が立っていて回せない場合は、押し続けて食い込まないよう閉めるのをやめる。
-	if (!TryRotateTo(targetAngle) || targetAngle == 0.0f)
-	{
-		mRequestedCloseSpeed = 0.0f;
-	}
-	mAngularVelocity = 0.0f;
-	mPreviousOpenAngle = mCurrentOpenAngle;
-	UpdateCreakSound(std::fabs(mCurrentOpenAngle - previousAngle) > MathUtility::ZeroEpsilon);
-	return true;
 }
 
 void DoorBehaviour::UpdateRuntime(float deltaTime)
 {
 	// 押され続けている間はOnTouchedで数え直されるため、押すのをやめてから時間がたつと閉じたまま保つのをやめる。
 	mCloseLatchTimer = (std::max)(mCloseLatchTimer - deltaTime, 0.0f);
-
-	// 敵などに閉めるよう頼まれている間は、惰性ではなく一定の速さで閉じた位置まで回す。
-	if (!mIsInteracting && UpdateRequestedClose(deltaTime))
-	{
-		return;
-	}
 
 	if (mIsInteracting)
 	{
@@ -312,8 +211,6 @@ void DoorBehaviour::OnInteractStart(GameObject* interactor)
 	mAngularVelocity = 0.0f;
 
 	mIsInteracting = true;
-	// 掴んだ人の手に従わせるため、敵が閉めている途中でもやめる。
-	mRequestedCloseSpeed = 0.0f;
 }
 
 
@@ -363,8 +260,6 @@ void DoorBehaviour::OnTouched(const TouchEvent& touchEvent)
 	{
 		return;
 	}
-	// 閉めている途中に押された場合は、押した人の勢いに任せる。
-	mRequestedCloseSpeed = 0.0f;
 
 	const BoxCollider* box = mOwner->GetComponent<BoxCollider>();
 	if (!box)

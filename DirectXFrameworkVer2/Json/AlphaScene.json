@@ -758,10 +758,6 @@
                 },
                 {
                     "Enable": true,
-                    "Type": "EnemyDoorHandler"
-                },
-                {
-                    "Enable": true,
                     "Type": "EnemyTouch"
                 },
                 {

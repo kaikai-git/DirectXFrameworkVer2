@@ -6,7 +6,6 @@
 class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
-class EnemyDoorHandler;
 class Transform;
 
 /**
@@ -25,16 +24,12 @@ class EnemyAnimator : public Component
 private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
-	EnemyDoorHandler* mEnemyDoorHandler = nullptr;	//ドアを開け閉めしている間、その動作のアニメーションへ切り替えるために見る
 	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
 	std::string mIdleAnimationKey = "Warden_Idle_v26";
 	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
 	std::string mRunAnimationKey = "Warden_DragStride_v30";
 	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
 	std::string mCookAnimationKey = "Warden_Kitchen_Work_Loop_v26";
-	std::string mDoorPushAnimationKey = "Warden_Door_Push_v26";		//巡回・調査などでドアを押して開ける動き
-	std::string mDoorBurstAnimationKey = "Warden_Door_Burst_v26";	//追跡中にドアを勢いよく開ける動き
-	float mDoorAnimationSpeed = 1.0f;	//ドアを開けるクリップの再生速度の倍率
 	std::string mCurrentAnimationKey;
 	float mCrossFadeSeconds = 0.25f;		//待機・歩き・走り・調理を切り替えるときに前のモーションから補間する秒数
 	float mAttackCrossFadeSeconds = 0.1f;	//攻撃へ切り替えるときの補間秒数。長いと振りかぶりが遅れて見えるため短くする

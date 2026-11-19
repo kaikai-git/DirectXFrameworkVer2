@@ -502,9 +502,6 @@
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Enemy\EnemyDoorHandler.cpp">
-      <Filter>Component\Enemy</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\PatrolPointComponent.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -1159,9 +1156,6 @@
       <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h">
-      <Filter>Component\Enemy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Enemy\EnemyDoorHandler.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h">
