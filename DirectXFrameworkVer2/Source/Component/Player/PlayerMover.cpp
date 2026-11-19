@@ -138,6 +138,10 @@ void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime
         mFootstepTimer = mCurrentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
+   // ドアなどへ押す勢いとして伝える速さ。ドアに当たると衝突で実際の移動はほぼ止まるため、止められる前に進もうとしていた速さを使う。
+   // スティックを半分だけ倒した場合は遅く進むので、入力の大きさも掛ける。
+   mRequestedMoveSpeed = moveDirection.Length() * mCurrentMoveSpeed;
+
    const Vector3 currentPos = mTransform->GetWorldPosition();
    const Vector3 requestedMove = moveDirection * mCurrentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
    const Vector3 nextPosition = ResolveCollision(currentPos, requestedMove);
@@ -175,6 +179,8 @@ void PlayerMover::NotifyTouch(const Physics::MoveResult& result) const
     // 敵の体に沿って滑っている間は、進む向きがプレイヤーのいる方向と一致しない。
     // 速度をゼロで渡し、受け取った側にプレイヤーの位置から向きを求めさせる。
     touchEvent.velocity = Vector3::Zero;
+    // 向きは伝えられないが、勢いの大きさは押されたドアの開く速さなどに使えるため、進もうとしていた速さを渡す。
+    touchEvent.pushSpeed = mRequestedMoveSpeed;
     touchEvent.source = mOwner;
 
     // 進もうとして相手に当たった場合。押し続けている間は毎フレーム知らせるので、敵は押されている間こちらを向き続ける。

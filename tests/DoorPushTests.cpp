@@ -64,12 +64,14 @@ namespace
 	 * @param fixture 検証対象一式
 	 * @param pusherPosition ぶつかる側の位置
 	 * @param seconds 押し続ける時間
+	 * @param pushSpeed ぶつかる側が進もうとしている速さ。0なら勢いを伝えない
 	 */
-	void Push(const Fixture& fixture, const Vector3& pusherPosition, float seconds)
+	void Push(const Fixture& fixture, const Vector3& pusherPosition, float seconds, float pushSpeed = 0.0f)
 	{
 		fixture.pusher->GetTransform()->SetLocalPosition(pusherPosition);
 		TouchEvent touch{};
 		touch.position = pusherPosition;
+		touch.pushSpeed = pushSpeed;
 		touch.source = fixture.pusher;
 		const int frames = static_cast<int>(std::lround(seconds / FrameTime));
 		for (int frame = 0; frame < frames; ++frame)
@@ -149,6 +151,40 @@ namespace
 		fixture.behaviour->SetLocked(true);
 		Push(fixture, Vector3(1.0f, 0.0f, -1.93f), 0.5f);
 		Require(Near(fixture.behaviour->GetOpenAngle(), 0.0f), "Locked door must not be pushed open");
+	}
+
+	/**
+	 * @brief 押す勢いが強いほど速く開き、勢いが分からない接触では従来と同じ速さで開くことを確かめる
+	 */
+	void TestPushSpeed(const Fixture& fixture)
+	{
+		// 同じ時間だけ押し、開いた角度で回る速さを比べる。開く範囲の端に届かない短い時間にする。
+		const Vector3 pusherPosition(1.0f, 0.0f, -1.93f);
+		constexpr float PushSeconds = 0.1f;
+		auto openAngleAfterPush = [&](float pushSpeed)
+		{
+			ResetDoor(fixture);
+			Push(fixture, pusherPosition, PushSeconds, pushSpeed);
+			return std::fabs(fixture.behaviour->GetOpenAngle());
+		};
+
+		// プレイヤーのしゃがみ・歩き・ダッシュの速さ（AlphaSceneでは15・18・40）で押す。
+		const float unknownAngle = openAngleAfterPush(0.0f);
+		const float squatAngle = openAngleAfterPush(15.0f);
+		const float walkAngle = openAngleAfterPush(18.0f);
+		const float dashAngle = openAngleAfterPush(40.0f);
+		const float hugeAngle = openAngleAfterPush(1000.0f);
+		std::cout << "push speed angles: unknown=" << unknownAngle << " squat=" << squatAngle << " walk=" << walkAngle
+			<< " dash=" << dashAngle << " huge=" << hugeAngle << '\n';
+
+		// 基準の速さ（歩き）で押すと、勢いを伝えない接触と同じ既定の速さで開く。
+		Require(Near(walkAngle, unknownAngle, 0.1f), "Walking into a door must open it at the default speed");
+		// 開いた角度は回す速さに比例するので、速さの比で比べる。しゃがみは歩きの15/18倍で開く。
+		Require(Near(squatAngle / walkAngle, 15.0f / 18.0f, 0.05f), "Creeping into a door must open it more slowly in proportion to the speed");
+		// ダッシュは比例させると約267度/秒になるが、上限の200度/秒で抑えられ、0.1秒で20度開く。
+		Require(dashAngle > walkAngle, "Dashing into a door must open it faster than walking");
+		Require(Near(dashAngle, 20.0f, 0.5f), "Dashing into a door must be capped at the maximum push speed");
+		Require(hugeAngle <= 20.0f + 0.5f, "Door must not open faster than the maximum push speed");
 	}
 
 	/**
@@ -356,12 +392,13 @@ int main()
 		scene->StartRuntime();
 
 		TestPush(fixture);
+		TestPushSpeed(fixture);
 		TestBlockedByCharacter(fixture);
 		TestGrab(fixture);
 		TestAlphaSceneDoors();
 
 		manager.Uninit();
-		std::cout << "PASS: push direction both sides, coasting, open limits, edge push, locked door, character blocking, grab without snapping, AlphaScene door placement\n";
+		std::cout << "PASS: push direction both sides, coasting, open limits, edge push, locked door, push speed, character blocking, grab without snapping, AlphaScene door placement\n";
 		// _Exitは出力をバッファへ残したまま終わるため、結果を書き出してから終える。
 		std::cout.flush();
 		std::_Exit(0);

@@ -2295,7 +2295,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2417,7 +2417,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2539,7 +2539,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2661,7 +2661,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2803,7 +2803,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",

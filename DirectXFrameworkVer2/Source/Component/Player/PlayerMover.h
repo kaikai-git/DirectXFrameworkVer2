@@ -105,6 +105,7 @@ private:
 	float mWalkMoveSpeed = 3.0f;
 	float mDashMoveSpeed = 6.0f;
 	float mSquatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
+	float mRequestedMoveSpeed = 0.0f;	//このフレームに衝突で止められる前に進もうとしていた水平の速さ。接触した相手へ押す勢いとして渡す
 	bool mIsDashLatched = false;		//StartDashで始めたダッシュを、移動入力が途切れるまで続けているか
 
 	//しゃがみ関連

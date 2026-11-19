@@ -56,7 +56,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 140.0,
                     "Enable": true,
                     "HingeObject": "2c0c71cf-5ec7-4ce2-b793-49eed10b9bd4",
                     "Type": "DoorBehaviour"

@@ -38,6 +38,8 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("MinOpenAngle", "Min Open Angle", mMinOpenAngle, 1.0f, -180.0f, 0.0f);
 	RegisterFloatProperty("MaxOpenAngle", "Max Open Angle", mMaxOpenAngle, 1.0f, 0.0f, 180.0f);
 	RegisterFloatProperty("PushAngularSpeed", "Push Angular Speed", mPushAngularSpeed, 1.0f, 0.0f, 720.0f);
+	RegisterFloatProperty("PushReferenceSpeed", "Push Reference Speed", mPushReferenceSpeed, 0.1f, 0.1f, 200.0f);
+	RegisterFloatProperty("MaxPushAngularSpeed", "Max Push Angular Speed", mMaxPushAngularSpeed, 1.0f, 0.0f, 1440.0f);
 	// 施錠状態は封鎖するComponentが実行時に決めるため、確認専用としシーンには保存しない。
 	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
@@ -276,7 +278,21 @@ void DoorBehaviour::OnTouched(const TouchEvent& touchEvent)
 	{
 		pushDirection = -1.0f;
 	}
-	mAngularVelocity = pushDirection * mPushAngularSpeed;
+	mAngularVelocity = pushDirection * CalculatePushAngularSpeed(touchEvent.pushSpeed);
+}
+
+float DoorBehaviour::CalculatePushAngularSpeed(float pushSpeed) const
+{
+	// 勢いを伝えない接触（テストや、速さを持たない相手）では、従来どおり既定の速さで回す。
+	if (pushSpeed <= MathUtility::ZeroEpsilon || mPushReferenceSpeed <= MathUtility::ZeroEpsilon)
+	{
+		return mPushAngularSpeed;
+	}
+
+	// 押す速さに比例させ、基準の速さで押したときにmPushAngularSpeedになるようにする。
+	// ダッシュで当たると勢いよく開き、しゃがみ歩きでそっと押すとゆっくり開く。
+	const float scaledSpeed = mPushAngularSpeed * (pushSpeed / mPushReferenceSpeed);
+	return (std::min)(scaledSpeed, mMaxPushAngularSpeed);
 }
 
 Vector3 DoorBehaviour::GetHingePosition() const
