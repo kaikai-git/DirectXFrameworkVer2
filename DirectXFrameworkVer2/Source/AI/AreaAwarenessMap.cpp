@@ -20,6 +20,10 @@ namespace
 	// 上限に達した分は広げずに捨てるため、その場合は本来より狭く広がる。
 	constexpr int MaxPresenceDiffusionSteps = 32;
 
+	// まだたどり着いていないノードの距離（未到達の無限大）。
+	// どの実際の距離よりも大きい値にしておき、最初に見つけた経路で必ず更新されるようにする。
+	constexpr float Unreached = (std::numeric_limits<float>::max)();
+
 	/**
 	 * @brief 隣接の向きに応じた、存在確率を流す重みを返す
 	 * @param isDiagonal 格子の斜め方向の隣接か
@@ -95,7 +99,6 @@ void AreaAwarenessMap::IncreaseUnseen(float amount)
 {
 	for (Node& node : mNodes)
 	{
-		// Windowsのminマクロに置き換えられないよう、関数名を括弧で囲む。
 		node.unseen = (std::min)(node.unseen + amount, 1.0f);
 	}
 }
@@ -226,12 +229,6 @@ float AreaAwarenessMap::GetPeakPresence() const
 	return peak;
 }
 
-/**
- * @brief 	
- *	// 開始ノードから各ノードまで、隣接をたどった最短距離をダイクストラ法で求める。
-	// 未確定のノードのうち最も近いものから順に確定させ、その隣の距離を縮められれば更新する
-	//ダイクストラの理由は目的地が確定していないため
- */
 int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const std::vector<int>& excludedNodes) const
 {
 	if (!mHasPresence || !IsValidIndex(startNode))
@@ -239,9 +236,23 @@ int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const
 		return -1;
 	}
 
+	// 視界は足元を調べないため、敵のすぐそばにも確率が残ることがある。いるかもしれない場所は近くても確かめるため、近さの下限は設けない。
+	return FindBestNode(ComputePathDistances(startNode), &Node::presence, distanceScale, 0.0f, excludedNodes);
+}
 
-	constexpr float unReached = (std::numeric_limits<float>::max)();						//未到達無限大
-	std::vector<float> pathDistances(mNodes.size(), unReached);								//各ノードまでの最短距離を記録する配列
+int AreaAwarenessMap::FindPatrolTarget(int startNode, float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const
+{
+	if (!IsValidIndex(startNode))
+	{
+		return -1;
+	}
+
+	return FindBestNode(ComputePathDistances(startNode), &Node::unseen, distanceScale, minPathDistance, excludedNodes);
+}
+
+std::vector<float> AreaAwarenessMap::ComputePathDistances(int startNode) const
+{
+	std::vector<float> pathDistances(mNodes.size(), Unreached);								//各ノードまでの最短距離を記録する配列
 	using QueueEntry = std::pair<float, int>;												//開始地点からの距離と、ノードの番号の組
 
 	//キューに保存するデータ型、内部でデータを格納するコンテナ、小さい値を優先して取り出すための比較方法の順
@@ -251,6 +262,9 @@ int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const
 	pathDistances[startNode] = 0.0f;	//スタート地点はコスト0
 	queue.emplace(0.0f, startNode);		//開始ノードを優先度付きキューに追加
 
+	// 開始ノードから各ノードまで、隣接をたどった最短距離をダイクストラ法で求める。
+	// 未確定のノードのうち最も近いものから順に確定させ、その隣の距離を縮められれば更新する。
+	// 行き先はこの距離を使って評価してから決めるため、1つの目的地へ向かうA*ではなく、1回で全ノードまでの距離が求まるダイクストラ法を使う。
 	while (!queue.empty())
 	{
 		const auto [distance, nodeIndex] = queue.top();	//もっとも最短距離のノードを取得
@@ -269,7 +283,7 @@ int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const
 		{
 			const float nextDistance = distance + DirectX::SimpleMath::Vector3::Distance(mNodes[nodeIndex].position, mNodes[neighbor.nodeIndex].position);
 
-			//登録されている距離寄りも短い場合は更新
+			//登録されている距離よりも短い場合は更新
 			if (nextDistance < pathDistances[neighbor.nodeIndex])
 			{
 				pathDistances[neighbor.nodeIndex] = nextDistance;
@@ -278,17 +292,28 @@ int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const
 		}
 	}
 
+	return pathDistances;
+}
 
+int AreaAwarenessMap::FindBestNode(const std::vector<float>& pathDistances, float Node::* nodeValue, float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const
+{
 	int bestNode = -1;										//現時点で最も評価の高いノード
-	float bestScore = 0.0f;									//↑ノードの表スコア
-	float bestDistance = unReached;							//↑ノードまでの移動距離
+	float bestScore = 0.0f;									//↑ノードの評価値
+	float bestDistance = Unreached;							//↑ノードまでの移動距離
 	for (int index = 0; index < GetNodeCount(); ++index)
 	{
-		// 確率の無いノードにはいないことが分かっており、隣接でつながっていないノードには歩いて行けないため、行き先にしない。
-		const float presence = mNodes[index].presence;
+		// 値が0のノードは行く理由が無い（存在確率ならいないと分かっており、未確認度なら見たばかり）。
+		// 隣接でつながっていないノードには歩いて行けないため、どちらも行き先にしない。
+		const float value = mNodes[index].*nodeValue;
 
-		//プレイヤーが存在する確率が0以下またはNPCが到達できないノード
-		if (presence <= 0.0f || pathDistances[index] == unReached)
+		//値が0以下またはNPCが到達できないノード
+		if (value <= 0.0f || pathDistances[index] == Unreached)
+		{
+			continue;
+		}
+
+		// 近すぎるノードは、呼び出し側が歩いて見に行く必要が無いと判断した範囲にあるため選ばない。
+		if (pathDistances[index] < minPathDistance)
 		{
 			continue;
 		}
@@ -299,12 +324,12 @@ int AreaAwarenessMap::FindSearchTarget(int startNode, float distanceScale, const
 			continue;
 		}
 
-		//存在確率が高く、移動距離が短い場所ほど高いスコアになるよう計算
-		// 距離がdistanceScale離れるごとに、確率を1/2、1/3…と割り引いて比べる。
-		float score = presence;
+		//値が高く、移動距離が短い場所ほど高いスコアになるよう計算
+		// 距離がdistanceScale離れるごとに、値を1/2、1/3…と割り引いて比べる。
+		float score = value;
 		if (distanceScale > MathUtility::ZeroEpsilon)
 		{
-			score = presence / (1.0f + pathDistances[index] / distanceScale);
+			score = value / (1.0f + pathDistances[index] / distanceScale);
 		}
 
 		// 評価が同じなら、近い方を先に確かめる。

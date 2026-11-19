@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "IEnemyState.h"
 #include "EnemyAIContext.h"
+#include "LookAroundMotion.h"
 #include <SimpleMath.h>
 #include <vector>
 
@@ -35,8 +36,6 @@ private:
 	 * @param duration 見回しを続ける時間
 	 */
 	void BeginLookingAround(float duration);
-	// 基準方向を中心に、経過時間から滑らかな見回し方向を計算する
-	void UpdateLookDirection(float deltaTime);
 
 	/**
 	 * @brief 最後に見た位置へ向かい、着いたら見回してから巡回へ戻る
@@ -70,10 +69,8 @@ private:
 
 	float mSearchDuration = 5.0f;			// 存在確率で推測できないとき、最終目撃地点へ到着してから見回す時間
 	float mSearchTimer = 0.0f;				// 見回しを終えるまでの残り時間
-	float mLookCycleDuration = 4.0f;		// 正面から左右を見て正面へ戻る1周期の時間
-	float mLookElapsedTime = 0.0f;		// 見回しを開始してからの経過時間
-	float mLookAngleDegrees = 60.0f;		// 基準方向から左右へ向ける角度
 	bool mIsLookingAround = false;			// 行き先へ到着し、見回し処理を開始しているか
+	LookAroundMotion mLookAround;			// 着いた場所で左右を見回す首振り
 
 	// 存在確率をたどる捜索の設定
 	// 存在確率で選んだ場所へ着いてから見回す時間。確率の高い場所は次々に移るため、1か所を長く見回すより早く次へ向かう。
@@ -100,7 +97,5 @@ private:
 
 	// プレイヤーを最後に視認したワールド座標
 	DirectX::SimpleMath::Vector3 mSearchPosition = DirectX::SimpleMath::Vector3::Zero;
-	// 左右の見回し角度を計算する基準となる水平方向
-	DirectX::SimpleMath::Vector3 mBaseLookDirection = DirectX::SimpleMath::Vector3::Forward;
 };
 

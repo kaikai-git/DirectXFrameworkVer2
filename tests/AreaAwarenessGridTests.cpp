@@ -287,6 +287,39 @@ namespace
 		Require(map.FindSearchTarget(42, 10.0f, {}) == -1, "An invalid start node must not choose a target");
 	}
 
+	/** @brief 巡回の行き先が、未確認度を隣接をたどった距離で割り引いて選ばれ、近すぎるノード・見たばかりのノード・除外したノードは選ばれないことを確かめる */
+	void TestPatrolTarget()
+	{
+		// TestSearchTargetと同じ形。敵のいるSの隣にA、その先にHがあり、Bは直線では近いがHを回り込まないと行けない。
+		AreaAwarenessMap map;
+		const int start = map.AddNode(Vector3(0.0f, 0.0f, 0.0f));
+		const int nearNode = map.AddNode(Vector3(10.0f, 0.0f, 0.0f));
+		const int hub = map.AddNode(Vector3(20.0f, 0.0f, 0.0f));
+		const int behindWall = map.AddNode(Vector3(0.0f, 0.0f, 8.0f));
+		map.AddEdge(start, nearNode, false);
+		map.AddEdge(nearNode, hub, false);
+		map.AddEdge(hub, behindWall, false);
+
+		// 作ったばかりのグリッドはどこも未確認（1）なので、プレイヤーを見ていなくても、近さの下限を超える中で最も近いHを選ぶ。
+		Require(map.FindPatrolTarget(start, 10.0f, 15.0f, {}) == hub, "With every node unseen, the nearest node beyond the minimum distance must be chosen");
+		Require(map.FindPatrolTarget(start, 10.0f, 0.0f, {}) == start, "Without the minimum distance, the node the enemy stands on would be chosen");
+
+		// 見たばかり（未確認度0）のHは選ばず、Bへ向かう。
+		map.MarkSeen(hub);
+		Require(map.FindPatrolTarget(start, 10.0f, 15.0f, {}) == behindWall, "A node just seen must not be chosen");
+
+		// Hを見てから時間がたち、未確認度が0.9まで戻った。Bは1のまま。
+		// 距離で割り引くと、近いH（0.9 ÷ 3 ＝ 0.3）が遠いB（1 ÷ 約5.2 ≒ 0.19）より高い。
+		map.IncreaseUnseen(0.9f);
+		Require(map.FindPatrolTarget(start, 10.0f, 15.0f, {}) == hub, "A slightly fresher but much nearer node must be preferred");
+		// 割り引かなければ、少しでも長く見ていない遠いBを選んでしまう。
+		Require(map.FindPatrolTarget(start, 0.0f, 15.0f, {}) == behindWall, "Without the distance discount, the most unseen node must be chosen");
+
+		Require(map.FindPatrolTarget(start, 10.0f, 15.0f, { hub }) == behindWall, "An excluded node must not be chosen");
+		Require(map.FindPatrolTarget(start, 10.0f, 15.0f, { hub, behindWall }) == -1, "No target must remain when every far node is excluded");
+		Require(map.FindPatrolTarget(42, 10.0f, 15.0f, {}) == -1, "An invalid start node must not choose a target");
+	}
+
 	/** @brief 壁越しの2点は短い経路で移動できず、ドアを通る長い経路なら移動できることを確かめる */
 	void TestWalkableWithin()
 	{
@@ -741,6 +774,7 @@ int main()
 		TestUnseenValues();
 		TestPresenceValues();
 		TestSearchTarget();
+		TestPatrolTarget();
 		TestWalkableWithin();
 		TestFindNodeForPosition();
 		TestGridOnFixture();
@@ -752,7 +786,7 @@ int main()
 		ReportAlphaSceneObservationCost(projectDir);
 
 		manager.Uninit();
-		std::cout << "PASS: map edges, unseen values, presence diffusion and normalization, search target by presence and path distance, walkable-within checks, node lookup across walls, "
+		std::cout << "PASS: map edges, unseen values, presence diffusion and normalization, search target by presence and path distance, patrol target by unseen and path distance, walkable-within checks, node lookup across walls, "
 			"grid through a narrow door without crossing walls or table tops, "
 			"rebuild on spacing/NavMesh changes and when the enemy leaves the grid, observation with walls, budget and debug block, "
 			"presence cleared by sight, AlphaScene grid and observation cost\n";

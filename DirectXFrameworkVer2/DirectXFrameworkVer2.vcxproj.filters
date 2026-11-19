@@ -559,6 +559,9 @@
     <ClCompile Include="Source\AI\StateSearch.cpp">
       <Filter>AI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\AI\LookAroundMotion.cpp">
+      <Filter>AI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\AI\AreaAwarenessGridBuilder.cpp">
       <Filter>AI</Filter>
     </ClCompile>
@@ -1232,6 +1235,9 @@
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateSearch.h">
+      <Filter>AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\LookAroundMotion.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\AreaAwarenessGridBuilder.h">

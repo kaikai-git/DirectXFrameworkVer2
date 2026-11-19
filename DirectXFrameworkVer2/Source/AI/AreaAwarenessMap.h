@@ -131,6 +131,22 @@ public:
 	 */
 	int FindSearchTarget(int startNode, float distanceScale, const std::vector<int>& excludedNodes) const;
 
+	/**
+	 * @brief 巡回で次に見に行く先として、長く見ていない場所で、隣接をたどって近いノードを選ぶ
+	 *
+	 * FindSearchTargetと同じく、未確認度を「未確認度 ÷ (1 ＋ 距離 ÷ distanceScale)」で割り引き、最も評価の高いノードを選ぶ。
+	 * 割り引かないと、少しでも長く見ていない遠くの場所へ、近くを素通りして向かってしまう。
+	 * 見たばかり（未確認度0）のノードと、minPathDistanceより近いノードは選ばない。
+	 * 近すぎるノードは着いた後の見回しで見える範囲にあり、そこへ数歩だけ歩いては止まると、その場で足踏みしているように見えるため。
+	 * 存在確率と違い、プレイヤーを見ていなくても選べる。
+	 * @param startNode 敵がいるノードの番号
+	 * @param distanceScale 未確認度を割り引く距離の目安。この距離だけ離れたノードは、未確認度が半分のすぐそばのノードと同じ評価になる。0以下なら距離を考えない
+	 * @param minPathDistance 行き先にする最短の距離（隣接をたどった距離）
+	 * @param excludedNodes 経路を作れなかったなど、行き先に選ばないノードの番号
+	 * @return 選んだノードの番号。開始ノードが範囲外の場合や、条件に合うノードが無い場合は-1
+	 */
+	int FindPatrolTarget(int startNode, float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const;
+
 	/** @brief プレイヤーを見失った後も、どこにいそうかを推測し続けているか */
 	bool HasPresence() const { return mHasPresence; }
 
@@ -147,6 +163,26 @@ private:
 	 * @return 正しいかの結果
 	 */
 	bool IsValidIndex(int nodeIndex) const { return nodeIndex >= 0 && nodeIndex < GetNodeCount(); }
+
+	/**
+	 * @brief 開始ノードから各ノードまで、隣接をたどった最短距離を求める
+	 * @param startNode 開始ノードの番号。範囲内であること
+	 * @return ノードと同じ番号で引ける距離の配列。隣接でつながっていないノードは、どの距離よりも大きい値になる
+	 */
+	std::vector<float> ComputePathDistances(int startNode) const;
+
+	/**
+	 * @brief ノードの値を隣接をたどった距離で割り引き、最も評価の高いノードを選ぶ
+	 *
+	 * 存在確率による捜索と、未確認度による巡回で、同じ選び方を使い回す。
+	 * @param pathDistances ComputePathDistancesで求めた、各ノードまでの距離
+	 * @param nodeValue 評価に使うNodeのメンバ（&Node::presenceか&Node::unseen）。どちらの値で選ぶかを呼び出し側で決めるため、メンバへのポインタで受け取る
+	 * @param distanceScale 値を割り引く距離の目安。0以下なら距離を考えない
+	 * @param minPathDistance 行き先にする最短の距離。これより近いノードは選ばない
+	 * @param excludedNodes 行き先に選ばないノードの番号
+	 * @return 選んだノードの番号。値があり、歩いて行けて、除外されていないノードが無い場合は-1
+	 */
+	int FindBestNode(const std::vector<float>& pathDistances, float Node::* nodeValue, float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const;
 
 	std::vector<Node> mNodes;						//敵の位置から歩いて行ける場所のノード
 	std::vector<Edge> mEdges;						//描画など、隣接関係を1本ずつ列挙したい処理のために重複なしで持つ

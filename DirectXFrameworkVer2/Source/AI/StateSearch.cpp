@@ -4,9 +4,7 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Transform.h"
-#include "Physics/MathUtility.h"
 #include "Enemy/EnemyAreaAwareness.h"
-#include <cmath>
 
 namespace
 {
@@ -23,7 +21,6 @@ StateSearch::StateSearch(EnemyAIContext* context) : mContext(context)
 void StateSearch::EnterState()
 {
 	mSearchTimer = 0.0f;
-	mLookElapsedTime = 0.0f;
 	mIsLookingAround = false;
 	mIsTrackingPresence = false;
 	mPresenceSearchTime = 0.0f;
@@ -109,7 +106,7 @@ void StateSearch::UpdateLastKnownSearch(float deltaTime)
 	}
 
 	mSearchTimer -= deltaTime;
-	UpdateLookDirection(deltaTime);
+	mContext->enemyMover->LookAtDirection(mLookAround.Update(deltaTime));
 
 	//首振り探索が終了したら状態遷移
 	if (mSearchTimer <= 0.0f)
@@ -133,9 +130,7 @@ void StateSearch::UpdatePresenceSearch(float deltaTime)
 	if (mIsLookingAround)
 	{
 		mSearchTimer -= deltaTime;
-
-
-		UpdateLookDirection(deltaTime);
+		mContext->enemyMover->LookAtDirection(mLookAround.Update(deltaTime));
 
 		// 見回している間に視界の観測で周りの確率が消えていくため、見回し終えてから次の行き先を選ぶ。
 		if (mSearchTimer > 0.0f)
@@ -166,7 +161,7 @@ void StateSearch::UpdatePresenceSearch(float deltaTime)
 	{
 		// 視界の観測は背後や足元を調べないため、着いた場所の確率が残っていることがある。
 		// 残ったままだと同じ場所を選び続けるため、行って確かめた場所として確率を消してから見回す。
-		mContext->areaAwareness->RuleOutNode(mTargetNode);
+		mContext->areaAwareness->MarkVisited(mTargetNode);
 		BeginLookingAround(mPointLookDuration);
 		return;
 	}
@@ -244,35 +239,9 @@ void StateSearch::BeginLookingAround(float duration)
 {
 	mIsLookingAround = true;
 	mSearchTimer = duration;
-	mLookElapsedTime = 0.0f;
 
+	// 着いたときに向いていた方向を中心に、左右を見回す。
 	GameObject* enemy = mContext->enemyMover->GetOwner();
 	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
-
-	if (!transform)
-	{
-		return;
-	}
-
-	// 見回しの基準は水平な向きで持つ。真上・真下を向いていて水平の向きが定まらない場合は、既定の正面を基準にする。
-	if (!MathUtility::TryGetHorizontalDirection(transform->GetForward(), mBaseLookDirection))
-	{
-		mBaseLookDirection = DirectX::SimpleMath::Vector3::Forward;
-	}
-}
-
-void StateSearch::UpdateLookDirection(float deltaTime)
-{
-	mLookElapsedTime += deltaTime;
-
-	// sin波により、正面 → 左 → 正面 → 右 → 正面を連続的に繰り返す
-	const float phase = DirectX::XM_2PI * (mLookElapsedTime / mLookCycleDuration);
-	const float angleDegrees = -std::sinf(phase) * mLookAngleDegrees;
-	const float angle = DirectX::XMConvertToRadians(angleDegrees);	//度数法からラジアンへ変換
-
-	const DirectX::SimpleMath::Matrix rotation = DirectX::SimpleMath::Matrix::CreateRotationY(angle);
-
-	const DirectX::SimpleMath::Vector3 lookDirection = DirectX::SimpleMath::Vector3::TransformNormal(mBaseLookDirection, rotation);
-
-	mContext->enemyMover->LookAtDirection(lookDirection);
+	mLookAround.Begin(transform ? transform->GetForward() : DirectX::SimpleMath::Vector3::Forward);
 }

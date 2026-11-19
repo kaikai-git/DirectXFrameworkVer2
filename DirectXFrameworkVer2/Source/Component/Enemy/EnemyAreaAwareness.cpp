@@ -100,6 +100,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 	RegisterBoolProperty("DrawEdges", "Draw Edges", mDrawEdges);
 	RegisterBoolProperty("DrawProbes", "Draw Probes", mDrawProbes);
 	RegisterEnumProperty("HeatmapMode", "Heatmap Mode", mHeatmapMode, AreaHeatmapModeNames, std::size(AreaHeatmapModeNames));
+	RegisterBoolProperty("UnseenPatrol", "Patrol By Unseen", mIsUnseenPatrolEnabled);
 
 	RegisterFloatProperty("ProbeHeight", "Probe Height", mProbeHeight, 0.1f, 0.0f, 100.0f);
 	RegisterIntProperty("MaxRaycastsPerFrame", "Max Raycasts Per Frame", mMaxRaycastsPerFrame, 1.0f, 1, 1024);
@@ -535,9 +536,9 @@ void EnemyAreaAwareness::NotifyPlayerPosition(const Vector3& position)
 	mMap.ConcentratePresence(nearestPlayerNodeIndex);
 }
 
-int EnemyAreaAwareness::FindSearchTarget(float distanceScale, const std::vector<int>& excludedNodes) const
+int EnemyAreaAwareness::FindOwnerNode() const
 {
-	if (!mTransform || !mMap.HasPresence() || mBuiltNodeSpacing <= MathUtility::ZeroEpsilon)
+	if (!mTransform || mBuiltNodeSpacing <= MathUtility::ZeroEpsilon)
 	{
 		return -1;
 	}
@@ -547,25 +548,34 @@ int EnemyAreaAwareness::FindSearchTarget(float distanceScale, const std::vector<
 	// 薄い壁のそばで壁の向こうのノードを敵の居場所にすると、隣接をたどった距離が実際に歩く距離とずれるため、歩いて行けるノードから測る。
 	int startNode = AreaAwarenessGridBuilder::FindNodeForPosition(mMap, mBuiltNodeSpacing, ownerPosition);
 
-	// 敵がNavMeshの縁に立っているなどで歩いて行けるノードが見つからなくても捜索を止めないよう、最寄りのノードから測る。
+	// 敵がNavMeshの縁に立っているなどで歩いて行けるノードが見つからなくても捜索や巡回を止めないよう、最寄りのノードから測る。
 	if (startNode < 0)
 	{
 		startNode = mMap.FindNearestNode(ownerPosition);
 	}
-
-	return mMap.FindSearchTarget(startNode, distanceScale, excludedNodes);
+	return startNode;
 }
 
-void EnemyAreaAwareness::RuleOutNode(int nodeIndex)
+int EnemyAreaAwareness::FindSearchTarget(float distanceScale, const std::vector<int>& excludedNodes) const
 {
 	if (!mMap.HasPresence())
 	{
-		return;
+		return -1;
 	}
 
+	return mMap.FindSearchTarget(FindOwnerNode(), distanceScale, excludedNodes);
+}
+
+int EnemyAreaAwareness::FindPatrolTarget(float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const
+{
+	return mMap.FindPatrolTarget(FindOwnerNode(), distanceScale, minPathDistance, excludedNodes);
+}
+
+void EnemyAreaAwareness::MarkVisited(int nodeIndex)
+{
 	mMap.MarkSeen(nodeIndex);
 
-	// 消した分を残りの場所へ配り直す。次の更新を待つと、その間に同じ場所を行き先に選び直してしまう。
+	// 消した存在確率の分を残りの場所へ配り直す
 	mMap.NormalizePresence();
 }
 

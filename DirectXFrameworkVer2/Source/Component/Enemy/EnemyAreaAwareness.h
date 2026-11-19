@@ -45,7 +45,7 @@ static_assert(std::size(AreaHeatmapModeNames) == static_cast<std::size_t>(AreaHe
  * また、プレイヤーを見ている間はその位置のノードへ存在確率を集め、見失った後は時間とともに隣接するノードへ広げ、
  * 見通せた場所の確率を消すことで、見失ったプレイヤーがどこにいそうかを推測する。作り直したグリッドでは推測をやめる。
  * 存在確率は、プレイヤーを見失った後の捜索（StateSearch）が、次に確かめに行く場所を選ぶのに使う。
- * 未確認度は記録して表示するだけで、まだ敵AIの判断には使っていない。
+ * 未確認度は、巡回（StatePatrol）が次に見に行く場所を選ぶのに使う。Patrol By Unseenを切ると、巡回は巡回地点を順に回る。
  */
 class EnemyAreaAwareness : public Component
 {
@@ -65,6 +65,9 @@ private:
 	// 縦線が多いと画面がにぎやかになるため、観測の結果を確かめたいときだけ表示する。
 	bool mDrawProbes = false;
 	AreaHeatmapMode mHeatmapMode = AreaHeatmapMode::Unseen;
+	// 巡回で、巡回地点の代わりに未確認度で見に行く場所を選ぶか。
+	// 巡回地点を置かなくても見回りをさせられるよう有効から始め、決まった順路を歩かせたい敵だけ切る。
+	bool mIsUnseenPatrolEnabled = true;
 
 	// 視界による観測の設定
 	// ノードから遮蔽を調べる点までの高さ。AlphaSceneのプレイヤーがしゃがんだときの当たり判定の高さ（5.0）より少し低くし、
@@ -190,6 +193,12 @@ private:
 	 */
 	void UpdateHeatmap(float deltaTime);
 
+	/**
+	 * @brief 行き先を選ぶときの出発点として、敵がいるノードを求める
+	 * @return 敵がいるノードの番号。グリッドが無い場合は-1
+	 */
+	int FindOwnerNode() const;
+
 public:
 	EnemyAreaAwareness(GameObject* owner, int updateOrder = 35);
 
@@ -220,14 +229,28 @@ public:
 	int FindSearchTarget(float distanceScale, const std::vector<int>& excludedNodes) const;
 
 	/**
-	 * @brief 敵がノードの場所まで行って確かめたことを伝え、そこにはプレイヤーがいないものとして存在確率を消す
+	 * @brief 巡回で次に見に行く先として、長く見ていない場所で、敵から歩いて近いノードを選ぶ
 	 *
-	 * 視界の観測は視野の外（背後など）のノードを調べないため、行き先に着いてもそのノードに確率が残ることがある。
+	 * 敵の位置に対応するノードから隣接をたどった距離で未確認度を割り引き、最も評価の高いノードを選ぶ（AreaAwarenessMap::FindPatrolTarget）。
+	 * @param distanceScale 未確認度を割り引く距離の目安（ワールド単位）
+	 * @param minPathDistance 行き先にする最短の距離（ワールド単位）。これより近い場所は、着いた後の見回しで見えるため選ばない
+	 * @param excludedNodes 経路を作れなかったなど、行き先に選ばないノードの番号
+	 * @return 選んだノードの番号。グリッドがまだ無い場合や、条件に合う場所が無い場合は-1
+	 */
+	int FindPatrolTarget(float distanceScale, float minPathDistance, const std::vector<int>& excludedNodes) const;
+
+	/**
+	 * @brief 敵がノードの場所まで行って確かめたことを伝え、そこを見たものとして未確認度と存在確率を消す
+	 *
+	 * 視界の観測は視野の外（背後や足元など）のノードを調べないため、行き先に着いてもそのノードの値が残ることがある。
 	 * 残ったままだと同じ場所を行き先に選び続けるため、着いた時点で見たものとして扱う。
-	 * 消した分は残りの場所へ配り直し、確率のある場所が無くなった場合は推測をやめる。
+	 * 消した存在確率は残りの場所へ配り直し、確率のある場所が無くなった場合は推測をやめる。
 	 * @param nodeIndex 確かめたノードの番号。範囲外の番号は無視する
 	 */
-	void RuleOutNode(int nodeIndex);
+	void MarkVisited(int nodeIndex);
+
+	bool IsUnseenPatrolEnabled() const { return mIsUnseenPatrolEnabled; }
+	void SetUnseenPatrolEnabled(bool isEnabled) { mIsUnseenPatrolEnabled = isEnabled; }
 
 	const AreaAwarenessMap& GetMap() const { return mMap; }
 	AreaGridState GetGridState() const { return mGridState; }
