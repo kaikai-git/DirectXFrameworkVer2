@@ -158,7 +158,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DestinationPoint.cpp" />
     <ClCompile Include="EnemyTouch.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
@@ -363,7 +362,6 @@
     <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DestinationPoint.h" />
     <ClInclude Include="EnemyTouch.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />

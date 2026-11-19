@@ -188,6 +188,79 @@ namespace
 	}
 
 	/**
+	 * @brief 閉じる向きへゆっくり回ると閉じた位置でぴったり止まり、勢いよく押すと通り過ぎることを確かめる
+	 */
+	void TestCloseSnap(const Fixture& fixture)
+	{
+		const Vector3 openSide(-1.0f, 0.0f, -1.93f);
+		const Vector3 closeSide(1.0f, 0.0f, -1.93f);
+		// 押して閉める動きで閉じた位置に止まる仕組みを確かめるため、歩いて押す速さ（120度/秒）でも止まる設定にする。
+		// シーンの初期値（15度/秒）では、惰性で減速しきる直前の動きだけが止まる。
+		fixture.behaviour->LoadComponent({ {"CloseSnapAngle", 8.0f}, {"CloseSnapSpeed", 150.0f} });
+		// 少し開いた状態を作る。開いた後に惰性で止まるまで待つ。
+		// 大きく開くと、押す位置が板の反対側に回り込み、閉める向きではなく開く向きに押してしまうため、20度ほどに留める。
+		auto openDoor = [&]()
+		{
+			ResetDoor(fixture);
+			Push(fixture, openSide, 0.1f, 9.0f);
+			Wait(fixture, 2.0f);
+			return fixture.behaviour->GetOpenAngle();
+		};
+
+		// 歩く速さで押し閉めると、閉じた位置を通り過ぎずにぴったり0度で止まり、押し続けても閉じたままになる。
+		const float openedAngle = openDoor();
+		Require(std::fabs(openedAngle) > 10.0f && std::fabs(openedAngle) < 45.0f, "Door must be slightly open before testing the close snap");
+		Push(fixture, closeSide, 1.0f, 18.0f);
+		std::cout << "close snap: opened=" << openedAngle << " walk-closed=" << fixture.behaviour->GetOpenAngle() << '\n';
+		Require(fixture.behaviour->GetOpenAngle() == 0.0f, "Walking a door shut must keep it exactly closed while still pushing");
+		Wait(fixture, 2.0f);
+		Require(fixture.behaviour->GetOpenAngle() == 0.0f, "A door walked shut must stay closed");
+
+		// 押すのを少しやめた後なら、同じ側からでも歩いて押し開けられる。
+		Push(fixture, closeSide, 0.2f, 18.0f);
+		std::cout << "close snap: reopened=" << fixture.behaviour->GetOpenAngle() << '\n';
+		Require(openedAngle * fixture.behaviour->GetOpenAngle() < 0.0f, "A closed door must open again after the push is released");
+
+		// 勢いよく押すと、閉じた位置を通り過ぎて反対側へ開く。
+		openDoor();
+		Push(fixture, closeSide, 0.3f, 40.0f);
+		const float dashAngle = fixture.behaviour->GetOpenAngle();
+		std::cout << "close snap: dash-through=" << dashAngle << '\n';
+		Require(openedAngle * dashAngle < 0.0f, "Dashing into a door must swing it through the closed position");
+
+		// 閉じた位置から開き始めるときは吸い付けず、ゆっくり押しても開ける。
+		ResetDoor(fixture);
+		Push(fixture, openSide, 0.2f, 9.0f);
+		Require(std::fabs(fixture.behaviour->GetOpenAngle()) > 0.0f, "A slow push must still open a closed door");
+
+		// 手で回しているときは、閉じた位置の近くまで回すと0度に吸い付く。
+		ResetDoor(fixture);
+		const Vector3 grabPosition(3.0f, 0.0f, -1.93f);
+		fixture.pusher->GetTransform()->SetLocalPosition(grabPosition);
+		fixture.behaviour->OnInteractStart(fixture.pusher);
+		auto moveHandTo = [&](float degrees)
+		{
+			const Vector3 handPosition = Vector3::Transform(grabPosition, Matrix::CreateRotationY(DirectX::XMConvertToRadians(degrees)));
+			fixture.pusher->GetTransform()->SetLocalPosition(handPosition);
+			fixture.behaviour->OnInteracting(fixture.pusher);
+		};
+		moveHandTo(30.0f);
+		Require(Near(fixture.behaviour->GetOpenAngle(), 30.0f, 0.1f), "Door must follow the hand outside the snap range");
+		moveHandTo(5.0f);
+		std::cout << "close snap: grab at 5 deg -> " << fixture.behaviour->GetOpenAngle() << '\n';
+		Require(fixture.behaviour->GetOpenAngle() == 0.0f, "Door held near the closed position must snap shut");
+		fixture.behaviour->OnInteractEnd(fixture.pusher);
+
+		// シーンの初期値に戻し、ごくゆっくり閉めた場合は閉じた位置でぴったり止まることを確かめる。
+		fixture.behaviour->LoadComponent({ {"CloseSnapAngle", 5.0f}, {"CloseSnapSpeed", 15.0f} });
+		// 押す速さ2は、基準の18に対して約13度/秒で回り、止める上限の15度/秒を下回る。
+		const float slightlyOpened = openDoor();
+		Push(fixture, closeSide, 3.0f, 2.0f);
+		std::cout << "close snap (scene defaults): opened=" << slightlyOpened << " slow-closed=" << fixture.behaviour->GetOpenAngle() << '\n';
+		Require(fixture.behaviour->GetOpenAngle() == 0.0f, "A door eased shut must stop exactly closed with the scene settings");
+	}
+
+	/**
 	 * @brief 回る先に人が立っていると、体へ食い込む手前で止まることを確かめる
 	 */
 	void TestBlockedByCharacter(const Fixture& fixture)
@@ -393,12 +466,13 @@ int main()
 
 		TestPush(fixture);
 		TestPushSpeed(fixture);
+		TestCloseSnap(fixture);
 		TestBlockedByCharacter(fixture);
 		TestGrab(fixture);
 		TestAlphaSceneDoors();
 
 		manager.Uninit();
-		std::cout << "PASS: push direction both sides, coasting, open limits, edge push, locked door, push speed, character blocking, grab without snapping, AlphaScene door placement\n";
+		std::cout << "PASS: push direction both sides, coasting, open limits, edge push, locked door, push speed, close snap, character blocking, grab without snapping, AlphaScene door placement\n";
 		// _Exitは出力をバッファへ残したまま終わるため、結果を書き出してから終える。
 		std::cout.flush();
 		std::_Exit(0);
