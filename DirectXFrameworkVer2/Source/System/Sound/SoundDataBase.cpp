@@ -1,6 +1,7 @@
 ﻿#include "SoundDataBase.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
+#include "Property/EnumUtility.h"
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -35,7 +36,7 @@ SoundDataBase::SoundDataBase()
 	SoundEventType::ObjectImpact };
 
 	// ドア移動中の軋みを複数の短いSEでつなぎ、NPCにもドア音として通知する。
-	mDefinitions[static_cast<size_t>(SELabel::DoorCrack)] = {
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakA)] = {
 	"SE_DoorCreakA",
 	1.0f,
 	false,
@@ -43,7 +44,7 @@ SoundDataBase::SoundDataBase()
 	30.0f,
 	SoundEventType::Door };
 
-	mDefinitions[static_cast<size_t>(SELabel::DoorCrackB)] = {
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakB)] = {
 	"SE_DoorCreakB",
 	1.0f,
 	false,
@@ -51,7 +52,7 @@ SoundDataBase::SoundDataBase()
 	30.0f,
 	SoundEventType::Door };
 
-	mDefinitions[static_cast<size_t>(SELabel::DoorCrackC)] = {
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakC)] = {
 	"SE_DoorCreakC.",
 	1.0f,
 	false,
@@ -143,7 +144,7 @@ void SoundDataBase::DebugWindow()
 		ImGui::PushID(static_cast<int>(index));
 
 		const SELabel label = static_cast<SELabel>(index);
-		if (ImGui::CollapsingHeader(GetLabelName(label)))
+		if (ImGui::CollapsingHeader(EnumUtility::GetName(label)))
 		{
 			DrawDefinitionGUI(label, mDefinitions[index]);
 		}
@@ -197,18 +198,19 @@ void SoundDataBase::DrawDefinitionGUI(
 	ImGui::Indent();
 	ImGui::DragFloat("Max Distance", &definition.maxDistance, 0.1f, 0.0f, 1000.0f);
 
-	int eventTypeIndex = static_cast<int>(definition.eventType);	//SoundEventType を int に変換
-
-	if (ImGui::Combo(
-		"Event Type",
-		&eventTypeIndex,
-		SoundEventTypeNames,
-		static_cast<int>(SoundEventType::Count)))
+	if (ImGui::BeginCombo("Event Type", EnumUtility::GetName(definition.eventType)))
 	{
-		definition.eventType = static_cast<SoundEventType>(eventTypeIndex);
+		for (SoundEventType eventType : EnumUtility::GetValues<SoundEventType>())
+		{
+			if (ImGui::Selectable(EnumUtility::GetName(eventType), eventType == definition.eventType))
+			{
+				definition.eventType = eventType;
+			}
+		}
+		ImGui::EndCombo();
 	}
 
-	ImGui::Text("Current Type: %s", GetEventTypeName(definition.eventType));
+	ImGui::Text("Current Type: %s", EnumUtility::GetName(definition.eventType));
 	ImGui::Unindent();
 }
 
@@ -242,7 +244,7 @@ bool SoundDataBase::Save() const
 	{
 		const SoundData& definition = mDefinitions[index];
 		root["Sounds"].push_back({
-			{ "Label", GetLabelName(static_cast<SELabel>(index)) },
+			{ "Label", EnumUtility::GetName(static_cast<SELabel>(index)) },
 			{ "AssetKey", definition.assetKey },
 			{ "BaseVolume", definition.baseVolume },
 			{ "Loop", definition.loop },

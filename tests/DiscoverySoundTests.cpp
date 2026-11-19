@@ -23,7 +23,7 @@ namespace
 	 */
 	void TestDefinition()
 	{
-		Require(std::string(GetLabelName(SELabel::Discovery)) == "Discovery", "Discovery must have a label name");
+		Require(std::string(EnumUtility::GetName(SELabel::Discovery)) == "Discovery", "Discovery must have a label name");
 		Require(FindSELabel("Discovery") == SELabel::Discovery, "Discovery must be found by name");
 
 		const SoundData& definition = SoundDataBase::GetInstance().GetDefinition(SELabel::Discovery);

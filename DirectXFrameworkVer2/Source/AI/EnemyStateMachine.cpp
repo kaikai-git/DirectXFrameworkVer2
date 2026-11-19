@@ -11,32 +11,6 @@
 #include "EnemyAIContext.h"
 #include "EnemyAIBlackBoard.h"
 
-const char* EnemyStateTypeToString(EnemyStateType stateType)
-{
-	switch (stateType)
-	{
-		case EnemyStateType::Patrol:
-			return "Patrol";
-		case EnemyStateType::Idle:
-			return "Idle";
-		case EnemyStateType::Chase:
-			return "Chase";
-		case EnemyStateType::Investigate:
-			return "Investigate";
-		case EnemyStateType::Search:
-			return "Search";
-		case EnemyStateType::Alert:
-			return "Alert";
-		case EnemyStateType::Attack:
-			return "Attack";
-		case EnemyStateType::Cook:
-			return "Cook";
-		case EnemyStateType::Touched:
-			return "Touched";
-	}
-	return "Unknown";
-}
-
 void EnemyStateMachine::Init(EnemyAIContext* newContext, EnemyStateType initialState)
 {
 	mContext = newContext;

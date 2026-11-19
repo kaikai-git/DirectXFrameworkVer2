@@ -249,9 +249,15 @@ void SkeletalMeshRenderer::UpdateEditor(float deltaTime)
 	// 受け取り側へは通知せず、SEだけを位置に関係なく直接鳴らす。
 	for (const AnimationEventInfo& info : mAnimationBlender.GetFiredEvents())
 	{
-		if (info.animationEvent.name == PlaySEEventName)
+		if (info.animationEvent.name != PlaySEEventName)
 		{
-			SoundManager::GetInstance().PlaySE(FindSELabel(info.animationEvent.stringParameter));
+			continue;
+		}
+		// 削除・改名されたSEの名前は鳴らせないため、見つかった場合だけ鳴らす。
+		const std::optional<SELabel> label = FindSELabel(info.animationEvent.stringParameter);
+		if (label)
+		{
+			SoundManager::GetInstance().PlaySE(*label);
 		}
 	}
 }
@@ -289,8 +295,8 @@ void SkeletalMeshRenderer::DispatchAnimationEvents()
 
 void SkeletalMeshRenderer::EmitEventSound(const AnimationEvent& animationEvent)
 {
-	const SELabel label = FindSELabel(animationEvent.stringParameter);
-	if (label == SELabel::Max)
+	const std::optional<SELabel> label = FindSELabel(animationEvent.stringParameter);
+	if (!label)
 	{
 		std::cerr << "Unknown SE in animation event: " << animationEvent.stringParameter << std::endl;
 		return;

@@ -96,7 +96,7 @@ namespace
 	Fixture LoadEntrance()
 	{
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Fixture fixture;
 		fixture.scene = manager.GetCurrentScene();

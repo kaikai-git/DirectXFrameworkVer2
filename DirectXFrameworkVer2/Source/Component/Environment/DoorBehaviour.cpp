@@ -132,14 +132,17 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 	if (!isRotating)
 	{
 		//音を止めて初期化
-		SoundManager::GetInstance().StopSE(mCurrentCreakLabel, mOwner);
-		mCurrentCreakLabel = SELabel::Max;
+		if (mCurrentCreakLabel)
+		{
+			SoundManager::GetInstance().StopSE(*mCurrentCreakLabel, mOwner);
+		}
+		mCurrentCreakLabel.reset();
 		return;
 	}
 
 	//SEが再生中の時は更新しない
-	if (mCurrentCreakLabel != SELabel::Max
-		&& SoundManager::GetInstance().IsSEPlaying(mCurrentCreakLabel, mOwner))
+	if (mCurrentCreakLabel
+		&& SoundManager::GetInstance().IsSEPlaying(*mCurrentCreakLabel, mOwner))
 	{
 		return;
 	}

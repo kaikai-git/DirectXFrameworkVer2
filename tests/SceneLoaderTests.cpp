@@ -317,9 +317,9 @@ namespace
 	int RunLoadingFlow(SceneManager& manager, SceneName targetScene, const char* targetObjectName)
 	{
 		manager.RequestChangeSceneWithLoading(targetScene);
-		Require(manager.GetCurrentSceneName() != SceneName::Loading, "Loading screen waits for the end of the frame");
+		Require(manager.GetCurrentSceneName() != SceneName::LoadingScene, "Loading screen waits for the end of the frame");
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && manager.IsSceneLoading(), "Loading screen opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && manager.IsSceneLoading(), "Loading screen opens");
 
 		Scene* loadingScene = manager.GetCurrentScene();
 		Require(loadingScene->GetSceneJsonPath() == "Json/LoadingScene.json", "Loading scene data");
@@ -340,7 +340,7 @@ namespace
 		float previousDisplayed = 0.0f;
 		float highestTipOpacity = 0.0f;
 		bool wasReadyWhileShown = false;
-		const auto isFinished = [&] { return manager.GetCurrentSceneName() != SceneName::Loading; };
+		const auto isFinished = [&] { return manager.GetCurrentSceneName() != SceneName::LoadingScene; };
 		RunUntil(isFinished, [&]
 		{
 			if (isFinished())
@@ -474,9 +474,9 @@ namespace
 
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		manager.RequestChangeScene(SceneName::Loading);
+		manager.RequestChangeScene(SceneName::LoadingScene);
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && !manager.IsSceneLoading(), "Loading scene preview opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && !manager.IsSceneLoading(), "Loading scene preview opens");
 		Scene* scene = manager.GetCurrentScene();
 
 		// 読み込み中でないと進捗を確認用に自動再生するので、バーがおよそ半分まで伸びて文字が見える時点まで進める。
@@ -616,7 +616,7 @@ namespace
 			manager.GetCurrentScene()->UpdatePaused(FrameSeconds);
 			manager.ApplyPendingChanges();
 		}
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && manager.IsSceneLoading(), "Pause freezes the scene change");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && manager.IsSceneLoading(), "Pause freezes the scene change");
 
 		manager.RequestResumePlayMode();
 		manager.ApplyPendingChanges();
@@ -641,7 +641,7 @@ namespace
 		std::filesystem::current_path(fixture);
 		manager.RequestChangeSceneWithLoading(SceneName::DebugScene);
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading, "Empty loading screen opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene, "Empty loading screen opens");
 		RunUntil([&] { return manager.GetCurrentSceneName() == SceneName::DebugScene; });
 		std::filesystem::current_path(projectDirectory);
 		Require(manager.GetCurrentScene()->GetRawCurrentSceneGameObjects().empty(), "Missing scene data builds an empty scene");
@@ -696,7 +696,7 @@ namespace
 	{
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		manager.RequestChangeSceneWithLoading(SceneName::Alpha);
+		manager.RequestChangeSceneWithLoading(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		StepFrame();
 		Require(manager.IsSceneLoading(), "Alpha load is running");
@@ -760,12 +760,12 @@ int main()
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.GetCurrentSceneName() == SceneName::Title && manager.IsSimulationRunning(), "Play starts from the title");
-		const int alphaFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
+		const int alphaFrames = RunLoadingFlow(manager, SceneName::AlphaScene, "Player");
 		std::cout << "Alpha load: " << alphaFrames << " frames on the loading screen\n";
 		RequirePlayerCanDetect(manager);
 		// 2回目はキャッシュが効くので、最低表示時間の範囲で終わることを確かめる。
 		const auto retryStart = std::chrono::steady_clock::now();
-		const int retryFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
+		const int retryFrames = RunLoadingFlow(manager, SceneName::AlphaScene, "Player");
 		const std::chrono::duration<float> retryElapsed = std::chrono::steady_clock::now() - retryStart;
 		std::cout << "Alpha retry: " << retryFrames << " frames, " << retryElapsed.count() << "s\n";
 		manager.RequestStopPlayMode();

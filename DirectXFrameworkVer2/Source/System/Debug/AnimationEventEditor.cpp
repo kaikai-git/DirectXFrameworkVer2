@@ -353,21 +353,30 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 	if (animationEvent.name == PlaySEEventName)
 	{
 		// SEは名前で保存するため、一覧から選ばせて綴りの誤りで鳴らない状態を防ぐ。
-		const SELabel currentLabel = FindSELabel(animationEvent.stringParameter);
-		const char* preview = currentLabel != SELabel::Max ? GetLabelName(currentLabel)
-			: animationEvent.stringParameter.empty() ? "(none)" : animationEvent.stringParameter.c_str();
-		const SELabel pickedLabel = SoundLabelGUI::DrawCombo("SE", preview, currentLabel);
-		if (pickedLabel != SELabel::Max)
+		const std::optional<SELabel> currentLabel = FindSELabel(animationEvent.stringParameter);
+		// 見つからない名前も、何が保存されているか分かるようそのまま表示する。
+		const char* preview = "(none)";
+		if (currentLabel)
 		{
-			animationEvent.stringParameter = GetLabelName(pickedLabel);
+			preview = EnumUtility::GetName(*currentLabel);
+		}
+		else if (!animationEvent.stringParameter.empty())
+		{
+			preview = animationEvent.stringParameter.c_str();
+		}
+		const std::optional<SELabel> pickedLabel = SoundLabelGUI::DrawCombo("SE", preview, currentLabel);
+		if (pickedLabel)
+		{
+			animationEvent.stringParameter = EnumUtility::GetName(*pickedLabel);
 			hasChanged = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Test"))
+		const std::optional<SELabel> testLabel = FindSELabel(animationEvent.stringParameter);
+		if (ImGui::SmallButton("Test") && testLabel)
 		{
-			SoundManager::GetInstance().PlaySE(FindSELabel(animationEvent.stringParameter));
+			SoundManager::GetInstance().PlaySE(*testLabel);
 		}
-		if (FindSELabel(animationEvent.stringParameter) == SELabel::Max)
+		if (!testLabel)
 		{
 			ImGui::TextColored(WarningColor, "Select an SE. Unknown names are not played.");
 		}

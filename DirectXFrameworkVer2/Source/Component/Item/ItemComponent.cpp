@@ -20,9 +20,7 @@ ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	RegisterEnumProperty(
 		"ItemType",
 		"Item Type",
-		mItemType,
-		ItemTypeNames,
-		static_cast<std::size_t>(ItemType::Count));
+		mItemType);
 	RegisterBoolProperty("ConsumeOnSuccessfulUse", "Consume On Successful Use", mConsumeOnSuccessfulUse);
 	RegisterVector3Property("HeldPosition", "Held Position", mHeldPosition);
 	RegisterVector3Property("HeldRotation", "Held Rotation", mHeldRotation, 1.0f);

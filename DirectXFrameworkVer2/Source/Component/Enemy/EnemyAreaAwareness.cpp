@@ -99,7 +99,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 	RegisterBoolProperty("DrawNodes", "Draw Nodes", mDrawNodes);
 	RegisterBoolProperty("DrawEdges", "Draw Edges", mDrawEdges);
 	RegisterBoolProperty("DrawProbes", "Draw Probes", mDrawProbes);
-	RegisterEnumProperty("HeatmapMode", "Heatmap Mode", mHeatmapMode, AreaHeatmapModeNames, std::size(AreaHeatmapModeNames));
+	RegisterEnumProperty("HeatmapMode", "Heatmap Mode", mHeatmapMode);
 	RegisterBoolProperty("UnseenPatrol", "Patrol By Unseen", mIsUnseenPatrolEnabled);
 
 	RegisterFloatProperty("ProbeHeight", "Probe Height", mProbeHeight, 0.1f, 0.0f, 100.0f);
@@ -107,7 +107,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("UnseenRecoveryTime", "Unseen Recovery Time (s)", mUnseenRecoveryTime, 1.0f, 1.0f, 3600.0f);
 	RegisterFloatProperty("PresenceSpreadRadius", "Presence Spread Radius (1s)", mPresenceSpreadRadius, 0.5f, 0.0f, 1000.0f);
 
-	RegisterEnumProperty("GridState", "Grid State", mGridState, AreaGridStateNames, std::size(AreaGridStateNames), PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterEnumProperty("GridState", "Grid State", mGridState, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("NodeCount", "Node Count", mNodeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("EdgeCount", "Edge Count", mEdgeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("BuildMilliseconds", "Build Time (ms)", mBuildMilliseconds, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);

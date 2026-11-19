@@ -7,6 +7,7 @@
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
 #include "RenderViewFilter.h"
+#include "Property/EnumUtility.h"
 #include	<cassert>
 #include	<memory>
 #include <thread>
@@ -28,7 +29,6 @@ enum class BlendState
 	Additive,							// 加算合成
 	Subtraction,							// 減算合成
 	PremultipliedAlpha,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
-	Max
 };
 
 
@@ -37,7 +37,6 @@ enum class DepthState
 	ReadWrite,	//前後関係を判定し、描画したピクセルの深度値も書き込む(通常の3Dオブジェクトに使用)
 	ReadOnly,	//前後関係を判定、新しい深度値は書き込まない(敵の視野範囲やレイなど、壁との前後関係を維持したいデバッグ描画用)
 	Disabled,	//深度による前後関係を判定せず、深度値も書き込まない 描画順だけで前後関係決定(UIやポストプロセスに使用)
-	Max
 };
 
 
@@ -83,9 +82,9 @@ private:
 	DirectX::SimpleMath::Matrix mViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
 	DirectX::SimpleMath::Matrix mProjectionMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定した投影行列（転置前）
 
-	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(DepthState::Max)];	//デプスステンシルステート
+	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(EnumUtility::GetCount<DepthState>())];	//デプスステンシルステート
 
-	static ID3D11BlendState* sBlendState[static_cast<int>(BlendState::Max)]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
+	static ID3D11BlendState* sBlendState[static_cast<int>(EnumUtility::GetCount<BlendState>())]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
 	static ID3D11BlendState* sBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
 
 
@@ -250,7 +249,7 @@ public:
 	{
 		// enum classは配列の添字に直接使えないため、範囲確認とアクセスは整数へ変換して行う。
 		const int index = static_cast<int>(blendState);
-		if (index >= 0 && index < static_cast<int>(BlendState::Max)) {
+		if (index >= 0 && index < static_cast<int>(EnumUtility::GetCount<BlendState>())) {
 			float blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 			sDeviceContext->OMSetBlendState(sBlendState[index], blendFactor, 0xffffffff);
 		}

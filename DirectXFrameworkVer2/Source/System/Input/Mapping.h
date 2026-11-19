@@ -116,20 +116,8 @@ enum class ActionMap
 {
     Player,
     UI,
-    Count
 };
 
-// Inspectorの選択肢に表示するActionMapの名前。ActionMapの並び順と一致させる。
-inline constexpr const char* ActionMapNames[] =
-{
-    "Player",
-    "UI"
-};
-
-// ActionMapを追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(
-    (sizeof(ActionMapNames) / sizeof(ActionMapNames[0])) ==
-    static_cast<std::size_t>(ActionMap::Count));
 enum class ActionType
 {
     Button,

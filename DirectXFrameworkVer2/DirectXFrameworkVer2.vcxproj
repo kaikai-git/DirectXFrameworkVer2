@@ -534,6 +534,7 @@
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
     <ClInclude Include="Source\Component\Property\ComponentProperty.h" />
+    <ClInclude Include="Source\Component\Property\EnumUtility.h" />
     <ClInclude Include="Source\Component\Property\PropertyRegistry.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
     <ClInclude Include="Source\System\Debug\Debugger.h" />

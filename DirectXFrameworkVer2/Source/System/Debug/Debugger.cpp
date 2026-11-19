@@ -623,7 +623,7 @@ void Debugger::ShowCurrentSceneName()
     ImGui::Begin("SceneList");
 
     SceneManager& sceneManager = SceneManager::GetInstance();
-    ImGui::Text("Current Scene: %s",SceneNameToString(sceneManager.GetCurrentSceneName()));
+    ImGui::Text("Current Scene: %s",EnumUtility::GetName(sceneManager.GetCurrentSceneName()));
 	// 遷移可能な操作だけを示し、PauseをEditと取り違えて新しいセッションを開始しない。
 	switch (sceneManager.GetEditorState())
 	{
@@ -663,19 +663,19 @@ void Debugger::ShowCurrentSceneName()
     }
     else if (ImGui::Button("AlphaScene"))
     {
-        sceneManager.RequestChangeScene(SceneName::Alpha);
+        sceneManager.RequestChangeScene(SceneName::AlphaScene);
     }
     else if (ImGui::Button("ParticleScene"))
     {
-        sceneManager.RequestChangeScene(SceneName::Particle);
+        sceneManager.RequestChangeScene(SceneName::ParticleScene);
     }
     else if (ImGui::Button("NPCTestScene"))
     {
-        sceneManager.RequestChangeScene(SceneName::NPCTest);
+        sceneManager.RequestChangeScene(SceneName::NPCTestScene);
     }
     else if (ImGui::Button("LoadingScene"))
     {
-       // sceneManager.RequestChangeScene(SceneName::Loading);
+       // sceneManager.RequestChangeScene(SceneName::LoadingScene);
     }
 
     ImGui::End();
@@ -694,7 +694,7 @@ void Debugger::ShowDebugViewSettings()
         ImGui::TableSetupColumn("Category");
         for (DebugView view : Views)
         {
-            ImGui::TableSetupColumn(DebugDrawSettings::GetViewName(view));
+            ImGui::TableSetupColumn(EnumUtility::GetName(view));
         }
         ImGui::TableHeadersRow();
 
@@ -714,12 +714,12 @@ void Debugger::ShowDebugViewSettings()
             ImGui::PopID();
         }
 
-        for (int categoryIndex = 0; categoryIndex < static_cast<int>(DebugDrawCategory::Count); ++categoryIndex)
+        for (int categoryIndex = 0; categoryIndex < static_cast<int>(EnumUtility::GetCount<DebugDrawCategory>()); ++categoryIndex)
         {
             const DebugDrawCategory category = static_cast<DebugDrawCategory>(categoryIndex);
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
-            ImGui::TextUnformatted(DebugDrawSettings::GetCategoryName(category));
+            ImGui::TextUnformatted(EnumUtility::GetName(category));
 
             for (DebugView view : Views)
             {
@@ -754,18 +754,14 @@ void Debugger::GenerateGameObject()
 
     if (ImGui::BeginCombo(
         "Object Type",
-        GameObjectSpaceToString(selectedSpace)))
+        EnumUtility::GetName(selectedSpace)))
     {
-        for (int index = 0;
-            index < static_cast<int>(GameObjectSpace::Max);
-            ++index)
+        for (const GameObjectSpace space : EnumUtility::GetValues<GameObjectSpace>())
         {
-            const GameObjectSpace space =
-                static_cast<GameObjectSpace>(index);
             const bool isSelected = selectedSpace == space;
 
             if (ImGui::Selectable(
-                GameObjectSpaceToString(space),
+                EnumUtility::GetName(space),
                 isSelected))
             {
                 selectedSpace = space;

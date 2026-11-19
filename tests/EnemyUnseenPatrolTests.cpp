@@ -51,7 +51,7 @@ namespace
 	PatrolScene StartScene()
 	{
 		SceneManager& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::NPCTest);
+		manager.RequestChangeScene(SceneName::NPCTestScene);
 		manager.ApplyPendingChanges();
 
 		PatrolScene result;

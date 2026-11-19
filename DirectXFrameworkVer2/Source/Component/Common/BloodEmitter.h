@@ -15,19 +15,7 @@ enum class BloodWoundSpace : std::int32_t
 	Owner,			//所有者の回転の軸。鉈が下りる位置が決まっている肉などに使い、血は攻撃してきた側へ噴き出す
 	FacingAttacker,	//攻撃してきた側を正面とする軸。どの向きからでも斬られる相手に使い、血は攻撃してきた側へ噴き出す
 	View,			//所有者の子のカメラの軸で、カメラからのずれ。一人称のプレイヤーに使い、どこを見ていても視界に入るよう血は視点へ向けて噴き出す
-	Count
 };
-
-// Inspectorの選択肢に表示するBloodWoundSpaceの名前。BloodWoundSpaceの並び順と一致させる。
-inline constexpr const char* BloodWoundSpaceNames[] =
-{
-	"Owner",
-	"Facing Attacker",
-	"View"
-};
-
-// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(std::size(BloodWoundSpaceNames) == static_cast<std::size_t>(BloodWoundSpace::Count));
 
 /**
  * @brief 攻撃を受けたGameObjectの傷口から、血しぶきと血の霧を出す

@@ -45,7 +45,7 @@ public :
     DirectX::SimpleMath::Vector3 mLastHeardPosition =  DirectX::SimpleMath::Vector3::Zero;
 
     // 最後に聞こえた音の種類。調理中のように、特定の音にだけ反応する状態が聞き分けに使う
-    SELabel mLastHeardLabel = SELabel::Max;
+    std::optional<SELabel> mLastHeardLabel;
 
     // 最後に体へ当たった物が飛んできた、敵から見た水平方向の単位ベクトル。向きを決められなかった場合はゼロ
     DirectX::SimpleMath::Vector3 mLastTouchDirection = DirectX::SimpleMath::Vector3::Zero;

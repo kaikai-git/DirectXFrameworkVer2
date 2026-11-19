@@ -24,7 +24,7 @@ private:
 	};
 
 	// enumの並びと同じ順序で登録し、ラベルから再生するアセットを一意に決める。
-	Param mBGMParam[(int)BGMLabel::Max] =
+	Param mBGMParam[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] =
 	{
 		{"BGM_Test", true},
 		{"BGM_TitleA", true},
@@ -40,19 +40,19 @@ private:
 	IXAudio2SubmixVoice* mBGMSubmix = NULL;
 	IXAudio2SubmixVoice* mSESubmix = NULL;
 
-	IXAudio2SourceVoice* mBGMVoice[(int)BGMLabel::Max] = {};
-	std::vector<SEVoice> mSEVoices[static_cast<int>(SELabel::Max)];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
+	IXAudio2SourceVoice* mBGMVoice[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] = {};
+	std::vector<SEVoice> mSEVoices[static_cast<int>(EnumUtility::GetCount<SELabel>())];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
 
-	WAVEFORMATEXTENSIBLE mBGMWfx[(int)BGMLabel::Max];
-	WAVEFORMATEXTENSIBLE mSEWfx[(int)SELabel::Max];
+	WAVEFORMATEXTENSIBLE mBGMWfx[static_cast<int>(EnumUtility::GetCount<BGMLabel>())];
+	WAVEFORMATEXTENSIBLE mSEWfx[static_cast<int>(EnumUtility::GetCount<SELabel>())];
 
-	XAUDIO2_BUFFER mBGMBuffer[(int)BGMLabel::Max];
-	XAUDIO2_BUFFER mSEBuffer[(int)SELabel::Max];
+	XAUDIO2_BUFFER mBGMBuffer[static_cast<int>(EnumUtility::GetCount<BGMLabel>())];
+	XAUDIO2_BUFFER mSEBuffer[static_cast<int>(EnumUtility::GetCount<SELabel>())];
 
-	BYTE* mBGMData[(int)BGMLabel::Max] = {};
+	BYTE* mBGMData[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] = {};
 	bool mMediaFoundationInitialized = false;
 	bool mCOMInitialized = false;
-	BYTE* mSEData[(int)SELabel::Max] = {};
+	BYTE* mSEData[static_cast<int>(EnumUtility::GetCount<SELabel>())] = {};
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
 	HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);

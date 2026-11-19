@@ -66,7 +66,7 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 }
 
 bool EnemyHearing::ConsumeLastHeardSound(
-	DirectX::SimpleMath::Vector3& outPosition, SELabel& outLabel)
+	DirectX::SimpleMath::Vector3& outPosition, std::optional<SELabel>& outLabel)
 {
 	if (!mHasNewSound)
 	{

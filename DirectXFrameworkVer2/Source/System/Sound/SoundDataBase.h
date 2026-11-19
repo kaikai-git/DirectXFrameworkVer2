@@ -40,6 +40,6 @@ private:
 
 	void DrawDefinitionGUI(SELabel label, SoundData& definition);
 
-	std::array<SoundData, static_cast<size_t>(SELabel::Max)> mDefinitions;
+	std::array<SoundData, static_cast<size_t>(EnumUtility::GetCount<SELabel>())> mDefinitions;
 	std::filesystem::path mFilePath;
 };

@@ -274,7 +274,7 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 
 	//聴覚情報の更新
 	DirectX::SimpleMath::Vector3 heardPosition;
-	SELabel heardLabel = SELabel::Max;
+	std::optional<SELabel> heardLabel;
 	//現在フレームで新しい音を聞いた場合だけtrueにする
 	mEnemyAIBlackBoard.mHeardSound = false;
 	if (hearing && hearing->ConsumeLastHeardSound(heardPosition, heardLabel))
@@ -317,5 +317,5 @@ void EnemyAIController::DebugComponent()
 	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
 
 
-	ImGui::Text("Current State: %s", EnemyStateTypeToString(mEnemyStateMachine.GetCurrentState()));
+	ImGui::Text("Current State: %s", EnumUtility::GetName(mEnemyStateMachine.GetCurrentState()));
 }

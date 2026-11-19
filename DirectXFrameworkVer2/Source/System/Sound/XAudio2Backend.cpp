@@ -328,7 +328,7 @@ HRESULT XAudio2Backend::Init()
 	
 
 	/**** Initialize BGM Sound ****/
-	for (int i = 0; i < (int)BGMLabel::Max; i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); i++)
 	{
 		hr = LoadSoundAsset(mBGMParam[i].assetKey, mBGMParam[i].loop, mBGMWfx[i], mBGMData[i], mBGMBuffer[i]);
 		// WAVEではないRIFFファイルで返るS_FALSEも、再生できないので初期化を打ち切る。
@@ -345,7 +345,7 @@ HRESULT XAudio2Backend::Init()
 	}
 
 	/**** Initialize SE Sound ****/
-	for (int i = 0; i < (int)SELabel::Max; i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<SELabel>()); i++)
 	{
 		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SELabel>(i));
 
@@ -494,7 +494,7 @@ HRESULT XAudio2Backend::CreateSubmixedSourceVoice(
 void XAudio2Backend::Uninit(void)
 {
 	//BGM
-	for (int i = 0; i < (int)BGMLabel::Max; i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); i++)
 	{
 		if (mBGMVoice[i])
 		{
@@ -509,7 +509,7 @@ void XAudio2Backend::Uninit(void)
 	}
 
 	//SE
-	for (int i = 0; i < (int)SELabel::Max; i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<SELabel>()); i++)
 	{
 		for (const SEVoice& playback : mSEVoices[i])
 		{
@@ -569,7 +569,7 @@ void XAudio2Backend::Uninit(void)
  */
 void XAudio2Backend::Update()
 {
-	for (int i = 0; i < static_cast<int>(SELabel::Max); ++i)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<SELabel>()); ++i)
 	{
 		CleanupFinishedSEVoices(static_cast<SELabel>(i));
 	}
@@ -676,7 +676,7 @@ void XAudio2Backend::ResumeBGM(BGMLabel label)
 void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
@@ -718,7 +718,7 @@ void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 void XAudio2Backend::StopSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
@@ -736,7 +736,7 @@ void XAudio2Backend::StopSE(SELabel label)
 void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
@@ -760,7 +760,7 @@ void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return false;
 	}
@@ -789,7 +789,7 @@ bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 void XAudio2Backend::ResumeSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}

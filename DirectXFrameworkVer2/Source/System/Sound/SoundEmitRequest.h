@@ -2,6 +2,7 @@
 
 #include <SimpleMath.h>
 #include "SoundTypes.h"
+#include <optional>
 
 class GameObject;
 
@@ -12,7 +13,7 @@ class GameObject;
 struct SoundEmitRequest
 {
 	DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;	//音源の位置
-	SELabel seLabel = SELabel::Max;											//鳴らすSE
+	std::optional<SELabel> seLabel;											//鳴らすSE。空なら何も鳴らさない
 	float volumeMultiplier = 1.0f;												//データベースの基準音量へ掛ける倍率
 	GameObject* source = nullptr;
 };

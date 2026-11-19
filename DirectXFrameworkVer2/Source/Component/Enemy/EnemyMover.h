@@ -39,8 +39,8 @@ private:
 	float mWalkWeaponDragInterval = 0.6f;	//歩行時に鉈音を鳴らす間隔
 	float mDashWeaponDragInterval = 0.45f;	//走行時は動きが速いため、鉈音の間隔を短くする
 	float mWeaponDragVolume = 1.0f;	//鉈音の音量倍率。歩行と走行で共通にし、速さの違いは鳴らす間隔だけで表す
-	SELabel mLastFootstepLabel = SELabel::Max;	//直前に鳴らした足音。候補が複数ある場合に同じ音が続かないようにする
-	SELabel mLastWeaponDragLabel = SELabel::Max;	//直前に鳴らした鉈の音。同じ音が続かないようにする
+	std::optional<SELabel> mLastFootstepLabel;	//直前に鳴らした足音。まだ鳴らしていなければ空。候補が複数ある場合に同じ音が続かないようにする
+	std::optional<SELabel> mLastWeaponDragLabel;	//直前に鳴らした鉈の音。まだ鳴らしていなければ空。同じ音が続かないようにする
 	EnemyMoveState mLastWeaponDragMoveState = EnemyMoveState::Walk;	//鉈音の間隔を移動状態の切替時にリセットするための直前の状態
 	float mWeaponDragTimer = 0.0f;	//移動状態に合わせて鉈音を鳴らすための残り時間
 	Transform* mTargetTransform = nullptr;

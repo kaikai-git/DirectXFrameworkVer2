@@ -14,10 +14,10 @@ namespace SoundLabelGUI
 	 * @brief SEを一覧から1つ選ばせるコンボを表示する
 	 * @param comboLabel ImGuiのコンボの名前
 	 * @param preview 閉じているコンボに表示する文字列
-	 * @param selected 一覧の中で選択中として示すSE。無い場合はSELabel::Max
-	 * @return このフレームに選ばれたSE。選ばれなかった場合はSELabel::Max
+	 * @param selected 一覧の中で選択中として示すSE。無い場合は空
+	 * @return このフレームに選ばれたSE。選ばれなかった場合は空
 	 */
-	SELabel DrawCombo(const char* comboLabel, const char* preview, SELabel selected);
+	std::optional<SELabel> DrawCombo(const char* comboLabel, const char* preview, std::optional<SELabel> selected);
 
 	/**
 	 * @brief 音の候補の一覧を表示し、差し替え・削除・追加を受け付ける

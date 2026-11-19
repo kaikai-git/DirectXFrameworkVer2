@@ -10,22 +10,7 @@ enum class Layer : uint8_t  ////8ビット符号なし整数
     A,
     UI,
 	Interactable,
-    Max
 };
-
-inline std::string LayerToString(Layer layer)
-{
-    switch (layer) 
-    {
-        case Layer::Default:     return "Default";
-        case Layer::GameObject: return "GameObject";
-        case Layer::A:           return "A";
-        case Layer::UI:          return "UI";
-        case Layer::Interactable:          return "Interactable";
-
-        default:                 return "Unknown";
-    }
-}
 
 
 using LayerMask = uint32_t;	//符号なし32ビット整数型,最大32このレイヤーを表現可能

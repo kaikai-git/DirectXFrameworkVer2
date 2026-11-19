@@ -52,7 +52,7 @@ void SoundManager::StopBGM(BGMLabel label, float fadeOutSeconds)
  */
 void SoundManager::StopAllBGM()
 {
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
 	{
 		mSound.StopBGM(static_cast<BGMLabel>(index));
 	}
@@ -81,7 +81,7 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 	}
 
 	// 連続した切り替えでも以前の曲が残らないよう、現在鳴っている曲をすべて対象にする。
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
 	{
 		const BGMLabel currentLabel = static_cast<BGMLabel>(index);
 		if (currentLabel != label && mBGMPlaying[index])
@@ -104,7 +104,7 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 
 void SoundManager::FadeOutAllBGM(float seconds)
 {
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
 	{
 		if (mBGMPlaying[index])
 		{
@@ -115,11 +115,6 @@ void SoundManager::FadeOutAllBGM(float seconds)
 
 void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObject* source)
 {
-	if (label == SELabel::Max)
-	{
-		return;
-	}
-
 	//すべての再生経路でデータベースの基準音量が反映されるよう、ここで一元的に計算する
 	const SoundData& soundData = SoundDataBase::GetInstance().GetDefinition(label);
 	const float playbackVolume = std::clamp(
@@ -156,7 +151,7 @@ void SoundManager::Update(float deltaTime)
 {
 	// Pause中はSoundEventSystemから呼ばれず音声エンジンも止まるため、再開後に同じ進捗から続ける。
 	mBGMFader.Update(deltaTime);
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
 	{
 		if (!mBGMPlaying[index])
 		{

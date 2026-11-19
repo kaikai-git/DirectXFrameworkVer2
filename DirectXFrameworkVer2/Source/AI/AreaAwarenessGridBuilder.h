@@ -15,21 +15,7 @@ enum class AreaGridState
 	NoNodes,			//開始位置の近くにNavMeshが無く、ノードを1つも置けなかった
 	NodeLimitReached,	//ノード数の上限に達したため、歩いて行ける範囲の途中までしか広げられなかった
 	Built,				//歩いて行ける範囲全体に広げられた
-	Count
 };
-
-// Inspectorに表示するAreaGridStateの名前。AreaGridStateの並び順と一致させる。
-inline constexpr const char* AreaGridStateNames[] =
-{
-	"Not Built",
-	"NavMesh Not Ready",
-	"No Nodes",
-	"Node Limit Reached",
-	"Built"
-};
-
-// 状態を追加して名前を書き忘れると、Inspectorの表示と値がずれるため、要素数をそろえる。
-static_assert(std::size(AreaGridStateNames) == static_cast<std::size_t>(AreaGridState::Count));
 
 /**
  * @brief NavMesh上に一定間隔でノードを置き、AreaAwarenessMapを組み立てる

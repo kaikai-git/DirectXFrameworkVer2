@@ -44,7 +44,7 @@ BloodEmitter::BloodEmitter(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterVector3Property("WoundOffset", "Wound Offset", mWoundOffset, 0.05f, -100.0f, 100.0f);
-	RegisterEnumProperty("WoundSpace", "Wound Space", mWoundSpace, BloodWoundSpaceNames, std::size(BloodWoundSpaceNames));
+	RegisterEnumProperty("WoundSpace", "Wound Space", mWoundSpace);
 	RegisterFloatProperty("UpwardBias", "Upward Bias", mUpwardBias, 0.05f, 0.0f, 5.0f);
 	RegisterFloatProperty("TowardTargetBias", "Toward Target Bias", mTowardTargetBias, 0.05f, 0.0f, 5.0f);
 	RegisterFloatProperty("SpreadRadius", "Spread Radius", mSpreadRadius, 0.05f, 0.0f, 10.0f);

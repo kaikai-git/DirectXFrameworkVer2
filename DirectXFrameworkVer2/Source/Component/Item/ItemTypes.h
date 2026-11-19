@@ -14,7 +14,6 @@ enum class ItemType
 	Weapon,
 	Quest,
 	Other,
-	Count
 };
 
 //アイテムを使用した結果
@@ -34,20 +33,3 @@ struct ItemUseContext
 	DirectX::SimpleMath::Vector3 useOrigin = DirectX::SimpleMath::Vector3::Zero;     //アイテムを使用するワールド座標
 	DirectX::SimpleMath::Vector3 useDirection = DirectX::SimpleMath::Vector3::UnitZ; //カメラが向いているワールド方向
 };
-
-//インスペクターでアイテム分類を選択するための表示名
-inline constexpr const char* ItemTypeNames[] =
-{
-	"Key",
-	"Tool",
-	"Healing",
-	"Lure",
-	"Weapon",
-	"Quest",
-	"Other"
-};
-
-//分類を追加した際に表示名の追加漏れをコンパイル時に検出する
-static_assert(
-	(sizeof(ItemTypeNames) / sizeof(ItemTypeNames[0])) ==
-	static_cast<int>(ItemType::Count));

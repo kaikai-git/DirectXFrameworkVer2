@@ -15,10 +15,10 @@ namespace SoundLabelUtility
 	/**
 	 * @brief 候補の中から、直前と違う音をランダムに選ぶ
 	 * @param candidates 鳴らせる音。空であってはならない
-	 * @param lastLabel 直前に鳴らした音
+	 * @param lastLabel 直前に鳴らした音。まだ鳴らしていなければ空
 	 * @return 選んだ音
 	 */
-	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel);
+	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, std::optional<SELabel> lastLabel);
 
 	/**
 	 * @brief コンポーネントのJSONから音の候補の一覧を読み込む

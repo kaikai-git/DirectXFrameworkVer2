@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <array>
 #include <cstddef>
+#include "Property/EnumUtility.h"
 
 /**
  * @brief ビューごとに表示を切り替える単位となるデバッグ描画の分類
@@ -13,7 +14,6 @@ enum class DebugDrawCategory
 	Light,		//ライトの影響範囲と照度判定のRay
 	AI,			//敵の視界と視線判定のRay
 	Other,		//上記に分類されないRayや移動デバッグ
-	Count
 };
 
 /**
@@ -23,7 +23,6 @@ enum class DebugView
 {
 	Scene,
 	Game,
-	Count
 };
 
 /**
@@ -47,8 +46,8 @@ public:
 #endif
 
 private:
-	static constexpr std::size_t CategoryCount = static_cast<std::size_t>(DebugDrawCategory::Count);
-	static constexpr std::size_t ViewCount = static_cast<std::size_t>(DebugView::Count);
+	static constexpr std::size_t CategoryCount = static_cast<std::size_t>(EnumUtility::GetCount<DebugDrawCategory>());
+	static constexpr std::size_t ViewCount = static_cast<std::size_t>(EnumUtility::GetCount<DebugView>());
 
 	struct ViewSettings
 	{
@@ -132,18 +131,4 @@ public:
 	 * @return 描画する場合はtrue。ビュー外では全体スイッチだけで判定する
 	 */
 	static bool IsCategoryVisible(DebugDrawCategory category);
-
-	/**
-	 * @brief UI表示用のカテゴリ名を返す
-	 * @param category 対象のカテゴリ
-	 * @return カテゴリ名。範囲外の場合は"Unknown"
-	 */
-	static const char* GetCategoryName(DebugDrawCategory category);
-
-	/**
-	 * @brief UI表示用のビュー名を返す
-	 * @param view 対象のビュー
-	 * @return ビュー名。範囲外の場合は"Unknown"
-	 */
-	static const char* GetViewName(DebugView view);
 };

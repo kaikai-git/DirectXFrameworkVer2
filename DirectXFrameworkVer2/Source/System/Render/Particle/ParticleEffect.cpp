@@ -1,5 +1,6 @@
 ﻿#include "ParticleEffect.h"
 #include "Physics/MathUtility.h"
+#include "Property/EnumUtility.h"
 #include <imgui.h>
 #include <algorithm>
 #include <cmath>
@@ -11,8 +12,6 @@ using DirectX::SimpleMath::Color;
 
 namespace
 {
-	const char* const RenderModeNames[] = { "Billboard", "Streak" };
-	const char* const BlendModeNames[] = { "Additive", "Alpha Blend" };
 	// 終盤の消え方の指数がこれより小さいと、発生直後から一気に暗くなり粒がほとんど見えなくなるため下限とする。
 	constexpr float MinFadeOutExponent = 0.1f;
 	// 寿命が0に近い粒は1フレームも描かれずに消えるため、編集中に0へ寄せても見える長さを残す。
@@ -90,15 +89,14 @@ namespace
 	 * @brief 選択肢の番号として保存したenumを読み込む
 	 * @param json 読み込み元
 	 * @param key キー
-	 * @param value 読み込み先。キーが無い場合は変更しない
-	 * @param optionCount 選択肢の数。範囲外の番号は端の値へ丸める
+	 * @param value 読み込み先。キーが無い場合は変更しない。定義に無い番号は範囲の端の値へ丸める
 	 */
 	template<typename Enum>
-	void ReadEnum(const nlohmann::json& json, const char* key, Enum& value, int optionCount)
+	void ReadEnum(const nlohmann::json& json, const char* key, Enum& value)
 	{
 		if (json.contains(key) && json[key].is_number_integer())
 		{
-			value = static_cast<Enum>(std::clamp(json[key].get<int>(), 0, optionCount - 1));
+			value = EnumUtility::FromSavedValue(json[key].get<int>(), value);
 		}
 	}
 
@@ -127,21 +125,27 @@ namespace
 	/**
 	 * @brief enumをImGuiのComboで編集する
 	 * @param label 表示名
-	 * @param value 編集するenum
-	 * @param names 選択肢の表示名
-	 * @param count 選択肢の数
+	 * @param value 編集するenum。選択肢の名前はenumの定義から作る
 	 * @return 変更した場合はtrue
 	 */
 	template<typename Enum>
-	bool ComboEnum(const char* label, Enum& value, const char* const* names, int count)
+	bool ComboEnum(const char* label, Enum& value)
 	{
-		int index = std::clamp(static_cast<int>(value), 0, count - 1);
-		if (ImGui::Combo(label, &index, names, count))
+		bool changed = false;
+		if (ImGui::BeginCombo(label, EnumUtility::GetName(value)))
 		{
-			value = static_cast<Enum>(index);
-			return true;
+			for (Enum option : EnumUtility::GetValues<Enum>())
+			{
+				const bool isSelected = option == value;
+				if (ImGui::Selectable(EnumUtility::GetName(option), isSelected) && !isSelected)
+				{
+					value = option;
+					changed = true;
+				}
+			}
+			ImGui::EndCombo();
 		}
-		return false;
+		return changed;
 	}
 }
 
@@ -165,8 +169,8 @@ void ParticleEffect::Load(const nlohmann::json& json)
 	ReadFloat(json, "BounceRestitution", bounceRestitution);
 	ReadFloat(json, "BounceFriction", bounceFriction);
 
-	ReadEnum(json, "RenderMode", renderMode, static_cast<int>(std::size(RenderModeNames)));
-	ReadEnum(json, "BlendMode", blendMode, static_cast<int>(std::size(BlendModeNames)));
+	ReadEnum(json, "RenderMode", renderMode);
+	ReadEnum(json, "BlendMode", blendMode);
 	if (json.contains("Texture") && json["Texture"].is_string())
 	{
 		textureKey = json["Texture"].get<std::string>();
@@ -241,11 +245,11 @@ bool ParticleEffect::DrawInspector()
 	ImGui::EndDisabled();
 
 	ImGui::SeparatorText("Appearance");
-	changed |= ComboEnum("Render Mode", renderMode, RenderModeNames, static_cast<int>(std::size(RenderModeNames)));
+	changed |= ComboEnum("Render Mode", renderMode);
 	ImGui::BeginDisabled(renderMode != ParticleRenderMode::Streak);
 	changed |= ImGui::DragFloat("Streak Seconds", &streakSeconds, 0.001f, 0.0f, 0.5f, "%.3f s");
 	ImGui::EndDisabled();
-	changed |= ComboEnum("Blend Mode", blendMode, BlendModeNames, static_cast<int>(std::size(BlendModeNames)));
+	changed |= ComboEnum("Blend Mode", blendMode);
 	char textureBuffer[256]{};
 	strncpy_s(textureBuffer, textureKey.c_str(), _TRUNCATE);
 	if (ImGui::InputText("Texture", textureBuffer, sizeof(textureBuffer)))

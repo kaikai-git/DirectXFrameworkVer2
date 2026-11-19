@@ -93,7 +93,7 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(std::filesystem::current_path() / "assets");
-		Require(std::string(SceneNameToString(SceneName::DebugScene)) == "DebugScene", "Scene list label");
+		Require(std::string(EnumUtility::GetName(SceneName::DebugScene)) == "DebugScene", "Scene list label");
 		Require(!std::filesystem::exists("Json/TestScene.json") && !std::filesystem::exists("Json/TestScene2.json"), "Old scene JSON must be removed");
 		manager.RequestChangeScene(SceneName::DebugScene);
 		manager.ApplyPendingChanges();

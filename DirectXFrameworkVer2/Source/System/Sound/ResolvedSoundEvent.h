@@ -2,6 +2,7 @@
 
 #include <SimpleMath.h>
 #include "SoundTypes.h"
+#include <optional>
 
 class GameObject;
 
@@ -12,7 +13,7 @@ struct ResolvedSoundEvent
 {
 	DirectX::SimpleMath::Vector3 position =
 		DirectX::SimpleMath::Vector3::Zero;	//音源の位置
-	SELabel seLabel = SELabel::Max;		//鳴らすSE
+	std::optional<SELabel> seLabel;		//鳴らすSE。空なら何も鳴らさない
 	float volumeMultiplier = 1.0f;			//再生時に基準音量へ掛ける倍率
 	float maxDistance = 0.0f;				//音が届く最大距離
 	bool affectsGameplay = false;			//ゲーム内のNPCや仕組みに影響する音か

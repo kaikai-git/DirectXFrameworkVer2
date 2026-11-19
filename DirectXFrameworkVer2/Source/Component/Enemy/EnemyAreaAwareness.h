@@ -22,19 +22,7 @@ enum class AreaHeatmapMode
 	// 存在確率。最も高いノードを最大として、プレイヤーがいそうな場所ほど赤くする。
 	// 確率の値そのものはノード数に応じて小さくなり、そのまま色にするとほぼ全部が青になるため、最大値に対する割合で塗る。
 	Presence,
-	Count
 };
-
-// Inspectorの選択肢に表示するAreaHeatmapModeの名前。AreaHeatmapModeの並び順と一致させる。
-inline constexpr const char* AreaHeatmapModeNames[] =
-{
-	"Off",
-	"Unseen",
-	"Presence"
-};
-
-// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(std::size(AreaHeatmapModeNames) == static_cast<std::size_t>(AreaHeatmapMode::Count));
 
 /**
  * @brief 敵の巡回・捜索に使う、敵が歩いて行ける範囲に並べたグリッドを持つ
@@ -93,7 +81,7 @@ private:
 	EnemyVision* mEnemyVision = nullptr;	//視線の位置と向き、遮蔽の判定を借りる
 	int mObservationCursor = 0;				//次の観測で最初に調べるノードの番号。レイの上限を超えた分を、次のフレームで続きから調べるために使う
 	float mHeatmapRefreshTimer = 0.0f;		//次にヒートマップの色をGPUへ転送するまでの残り時間
-	AreaHeatmapMode mAppliedHeatmapMode = AreaHeatmapMode::Count;	//頂点の色を最後に作ったときの表示方法。切り替えをすぐに反映するため覚えておく
+	std::optional<AreaHeatmapMode> mAppliedHeatmapMode;	//頂点の色を最後に作ったときの表示方法。まだ作っていなければ空。切り替えをすぐに反映するため覚えておく
 
 	// 前回構築したときの条件。現在の値と比べ、作り直しが必要かを判断する
 	float mBuiltNodeSpacing = 0.0f;

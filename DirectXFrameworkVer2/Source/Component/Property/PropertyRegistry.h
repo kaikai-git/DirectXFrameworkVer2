@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "ComponentProperty.h"
+#include "EnumUtility.h"
 #include <algorithm>
 #include <cstddef>
 #include <functional>
@@ -157,56 +158,54 @@ public:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param value 設定値への参照
-	 * @param options enum値の番号に対応する表示名一覧
-	 * @param optionCount 選択肢の数
 	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 *
+	 * 選択肢と表示名はenumの定義からmagic_enumで作るため、名前の表を用意する必要はない。
+	 * JSONには名前ではなく値の番号を保存する。名前で保存すると、enumの値をリネームしたときに保存済みのシーンが読めなくなるため。
 	 */
 	template<typename Enum>
-	void RegisterEnum(std::string key, std::string label, Enum& value, const char* const* options, std::size_t optionCount, PropertyFlags flags = PropertyFlags::Default)
+	void RegisterEnum(std::string key, std::string label, Enum& value, PropertyFlags flags = PropertyFlags::Default)
 	{
 		static_assert(std::is_enum_v<Enum>, "Enum must be an enum type");
 
 		Enum* valuePointer = &value;
-		std::vector<std::string> optionNames;
-		optionNames.reserve(optionCount);
-		for (std::size_t optionIndex = 0; optionIndex < optionCount; ++optionIndex)
-		{
-			const char* option = options ? options[optionIndex] : nullptr;
-			optionNames.emplace_back(option ? option : "");
-		}
+		// 値が0から連続していないenumもあるため、Comboの番号と値は、この一覧の位置で対応させる。
+		// 一覧はmagic_enumが静的に持つ配列なので、ラムダへはコピーして渡しても値の数だけの小さなコピーで済む。
+		const auto& optionValues = EnumUtility::GetValues<Enum>();
 
 		ComponentProperty property;
 		property.flags = flags;
-		property.drawDebug = [valuePointer, label, optionNames]
+		property.drawDebug = [valuePointer, label, optionValues]
 		{
-			if (optionNames.empty())
+			if (optionValues.empty())
 			{
 				return;
 			}
 
 			std::vector<const char*> labels;
-			labels.reserve(optionNames.size());
-			for (const std::string& option : optionNames)
+			labels.reserve(optionValues.size());
+			int selectedIndex = 0;
+			for (std::size_t index = 0; index < optionValues.size(); ++index)
 			{
-				labels.push_back(option.c_str());
+				labels.push_back(EnumUtility::GetName(optionValues[index]));
+				if (optionValues[index] == *valuePointer)
+				{
+					selectedIndex = static_cast<int>(index);
+				}
 			}
 
-			const int maximumIndex = static_cast<int>(labels.size()) - 1;
-			int selectedIndex = std::clamp(static_cast<int>(*valuePointer), 0, maximumIndex);
 			if (ImGui::Combo(label.c_str(), &selectedIndex, labels.data(), static_cast<int>(labels.size())))
 			{
-				*valuePointer = static_cast<Enum>(selectedIndex);
+				*valuePointer = optionValues[selectedIndex];
 			}
 		};
-		property.load = [valuePointer, key, optionCount = static_cast<int>(optionNames.size())](const nlohmann::json& json)
+		property.load = [valuePointer, key](const nlohmann::json& json)
 		{
-			if (optionCount <= 0 || !json.contains(key) || !json[key].is_number_integer())
+			if (!json.contains(key) || !json[key].is_number_integer())
 			{
 				return;
 			}
-
-			const int selectedIndex = std::clamp(json[key].get<int>(), 0, optionCount - 1);
-			*valuePointer = static_cast<Enum>(selectedIndex);
+			*valuePointer = EnumUtility::FromSavedValue(json[key].get<int>(), *valuePointer);
 		};
 		property.save = [valuePointer, key](nlohmann::json& json)
 		{

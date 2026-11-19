@@ -221,7 +221,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		GameObject* enemy = EnterAlphaScenePlay();
 		TestForcePatrol(enemy);

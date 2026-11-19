@@ -19,8 +19,7 @@ LightComponent::LightComponent(GameObject* owner, int updateOrder)
 	mLightData.color = Vector3(1.0f, 0.85f, 0.65f);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterEnumProperty("LightType", "Light Type", mLightData.type,
-		LightTypeNames, static_cast<std::size_t>(LightType::NumTypes));
+	RegisterEnumProperty("LightType", "Light Type", mLightData.type);
 	RegisterFloatProperty("Range", "Range", mLightData.range, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("Intensity", "Intensity", mLightData.intensity, 0.1f, 0.0f, 100.0f);
 	RegisterColor3Property("Color", "Color", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);

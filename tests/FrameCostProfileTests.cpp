@@ -209,7 +209,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");

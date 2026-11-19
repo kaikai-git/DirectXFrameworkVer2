@@ -673,7 +673,7 @@ namespace
 	{
 		auto& manager = SceneManager::GetInstance();
 		std::filesystem::current_path(projectDir);
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");

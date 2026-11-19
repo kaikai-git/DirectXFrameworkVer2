@@ -156,7 +156,7 @@ ID3D11DeviceContext* Renderer::sDeviceContext{};
 std::thread::id Renderer::sDeviceContextThreadId{};
 // デプスステンシルステート
 
-ID3D11BlendState* Renderer::sBlendState[static_cast<int>(BlendState::Max)]; // ブレンドステート配列
+ID3D11BlendState* Renderer::sBlendState[static_cast<int>(EnumUtility::GetCount<BlendState>())]; // ブレンドステート配列
 ID3D11BlendState* Renderer::sBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
 
 //ラスタライザ
@@ -167,7 +167,7 @@ ID3D11RasterizerState* Renderer::sRasterizerWireframe = nullptr;
 std::unique_ptr<OutlineRenderer> Renderer::sOutlineRenderer;
 std::unique_ptr<ShadowRenderer> Renderer::sShadowRenderer;
 
-ID3D11DepthStencilState* Renderer::sDepthStates[static_cast<int>(DepthState::Max)]{};
+ID3D11DepthStencilState* Renderer::sDepthStates[static_cast<int>(EnumUtility::GetCount<DepthState>())]{};
 
 //--------------------------------------------------------------------------------------
 //全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
@@ -677,11 +677,11 @@ void Renderer::UninitDevice()
 	sShadowRenderer.reset();
 	sOutlineRenderer.reset();
 
-	for (int i = 0; i < static_cast<int>(DepthState::Max); i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<DepthState>()); i++)
 	{
 		SAFE_RELEASE(sDepthStates[i]);
 	}
-	for (int i = 0; i < static_cast<int>(BlendState::Max); i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BlendState>()); i++)
 	{
 		SAFE_RELEASE(sBlendState[i]);
 	}

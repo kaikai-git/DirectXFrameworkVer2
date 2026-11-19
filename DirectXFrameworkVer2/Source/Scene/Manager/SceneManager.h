@@ -13,14 +13,12 @@ enum class SceneName
 	Title,
 	DebugScene,
 	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
-	Alpha = 3,
-	Loading = 4,
-	Particle = 5,	// パーティクルの見た目を調整するためのシーン
-	NPCTest = 6,	// 敵AIの挙動を確かめるためのシーン。AlphaSceneと同じステージから、起き上がり演出・屋根・画面のUIを外している
+	// 識別子はシーン一覧のボタンなどにEnumUtility::GetNameでそのまま表示されるため、シーンのクラス名にそろえる。
+	AlphaScene = 3,
+	LoadingScene = 4,
+	ParticleScene = 5,	// パーティクルの見た目を調整するためのシーン
+	NPCTestScene = 6,	// 敵AIの挙動を確かめるためのシーン。AlphaSceneと同じステージから、起き上がり演出・屋根・画面のUIを外している
 };
-
-//シーン識別子をデバッグ表示用の名前へ変換する
-const char* SceneNameToString(SceneName sceneName);
 
 class SceneBuilder;
 
@@ -61,14 +59,14 @@ private:
 	/** @brief シーンの生成を中断し、作りかけのシーンを破棄する。読み込み中でなければ何もしない */
 	void CancelSceneLoad();
 
-	SceneName mCurrentScene = SceneName::Alpha;		// 現在のシーン
-	SceneName mPendingScene = SceneName::Alpha;		// 次に変更するシーン
+	SceneName mCurrentScene = SceneName::AlphaScene;		// 現在のシーン
+	SceneName mPendingScene = SceneName::AlphaScene;		// 次に変更するシーン
 	bool mHasPendingSceneChange = false;	// シーン変更が予約されているか
 	bool mPendingUsesLoadingScreen = false;	// 予約されたシーン変更でロード画面を表示するか
 
 	std::unique_ptr<SceneBuilder> mSceneBuilder;	// ロード画面の裏で次のシーンのGameObjectを生成する
 	bool mIsSceneLoading = false;			// ロード画面を表示して次のシーンを生成している最中か
-	SceneName mSceneLoadTarget = SceneName::Alpha;	// ロード画面の後に切り替えるシーン
+	SceneName mSceneLoadTarget = SceneName::AlphaScene;	// ロード画面の後に切り替えるシーン
 	bool mIsSceneLoadCompletionHeld = false;	// ロード画面が切替を待たせているか
 #ifdef _DEBUG
 	EditorState mEditorState = EditorState::Edit;
@@ -77,7 +75,7 @@ private:
 #endif
 	std::optional<EditorState> mPendingEditorState;	//nulloptは要求なし、Playは開始または再開、Pauseは一時停止、EditはStop
 	std::optional<nlohmann::json> mPlaySceneSnapshot;//Play開始前のシーンの保存状態
-	SceneName mPlayStartScene = SceneName::Alpha;				//Play開始したシーンの種類
+	SceneName mPlayStartScene = SceneName::AlphaScene;				//Play開始したシーンの種類
 
 public:
 	SceneManager(const SceneManager&) = delete;

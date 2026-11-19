@@ -467,19 +467,14 @@ void GameObject::DebugGameObject()
 
 	ImGui::SetNextItemWidth(itemWidth);
 
-	std::string currentSelectedTag = TagToString(mTag);
-
-	if (ImGui::BeginCombo("Tag", currentSelectedTag.c_str()))
+	if (ImGui::BeginCombo("Tag", EnumUtility::GetName(mTag)))
 	{
-		for (int i = 0; i < (int)Tag::Max; i++)
+		for (Tag nowSelectedTag : EnumUtility::GetValues<Tag>())
 		{
-			Tag nowSelectedTag = static_cast<Tag>(i);
-			std::string tagName = TagToString(nowSelectedTag);
-
 			//現在のタグのみを強調表示用のフラグ
 			bool isSelected = (mTag == nowSelectedTag);
 
-			if (ImGui::Selectable(tagName.c_str(), isSelected))
+			if (ImGui::Selectable(EnumUtility::GetName(nowSelectedTag), isSelected))
 			{
 				// ユーザーが選んだものをlayerに代入
 				mTag = nowSelectedTag;
@@ -500,20 +495,15 @@ void GameObject::DebugGameObject()
 
 	// 横幅を指定
 	ImGui::SetNextItemWidth(itemWidth);	
-	std::string currentSelected = LayerToString(mLayer);
-
 	//レイヤープルダウン
-	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
+	if (ImGui::BeginCombo("Layer", EnumUtility::GetName(mLayer)))
 	{
-		for (int i = 0; i < (int)Layer::Max; i++)
+		for (Layer nowSelectedLayer : EnumUtility::GetValues<Layer>())
 		{
-			Layer nowSelectedLayer = static_cast<Layer>(i);
-			std::string layerName = LayerToString(nowSelectedLayer);
-
 			//現在のレイヤーのみを強調表示用のフラグ
 			bool isSelected = (mLayer == nowSelectedLayer);
 
-			if (ImGui::Selectable(layerName.c_str(), isSelected))
+			if (ImGui::Selectable(EnumUtility::GetName(nowSelectedLayer), isSelected))
 			{
 				// ユーザーが選んだものをlayerに代入
 				SetLayer(nowSelectedLayer);

@@ -62,7 +62,7 @@ public:
 
 private:
 
-	std::vector<SELabel> mCreakSounds = { SELabel::DoorCrack, SELabel::DoorCrackB, SELabel::DoorCrackC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
+	std::vector<SELabel> mCreakSounds = { SELabel::DoorCreakA, SELabel::DoorCreakB, SELabel::DoorCreakC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
 	GameObjectReference mHingeObject;
 	bool mIsInteracting = false;
 	bool mIsLocked = false;				//プレイヤーが動かせない状態か。封鎖するComponentが実行時に切り替える
@@ -80,8 +80,8 @@ private:
 	DirectX::SimpleMath::Vector3 mGrabStartDirection = DirectX::SimpleMath::Vector3::Zero;
 
 	Transform* mInteractorTransform = nullptr;
-	SELabel mCurrentCreakLabel = SELabel::Max;	//再生中の軋み音。鳴らしていない間はSELabel::Max
-	SELabel mLastCreakLabel = SELabel::Max;		//直前に鳴らした軋み音。回転を止めても覚えておき、次に同じ音が続かないようにする
+	std::optional<SELabel> mCurrentCreakLabel;	//再生中の軋み音。鳴らしていない間は空
+	std::optional<SELabel> mLastCreakLabel;		//直前に鳴らした軋み音。まだ鳴らしていなければ空。回転を止めても覚えておき、次に同じ音が続かないようにする
 
 	/**
 	 * @brief ドアの回転中に軋み音を再生し、回転停止時にこのドアの音だけを止める

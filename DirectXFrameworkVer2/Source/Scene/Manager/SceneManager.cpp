@@ -14,27 +14,6 @@
 #include <cassert>
 #include <chrono>
 #include <iostream>
-const char* SceneNameToString(SceneName sceneName)
-{
-    switch (sceneName)
-    {
-    case SceneName::Title:
-        return "Title";
-    case SceneName::DebugScene:
-        return "DebugScene";
-    case SceneName::Alpha:
-        return "AlphaScene";
-    case SceneName::Loading:
-        return "LoadingScene";
-    case SceneName::Particle:
-        return "ParticleScene";
-    case SceneName::NPCTest:
-        return "NPCTestScene";
-    default:
-        return "Unknown";
-    }
-}
-
 SceneManager::SceneManager()
     : mSceneBuilder(std::make_unique<SceneBuilder>())
 {
@@ -195,7 +174,7 @@ void SceneManager::ApplyPendingChanges()
 
 		// シーン変更でメインスレッドが止まる長さの目安。ロード画面の後は、配置とStartRuntimeだけにかかった時間になる。
 		const std::chrono::duration<float, std::milli> changeTime = std::chrono::steady_clock::now() - changeStartTime;
-		std::cout << "SceneManager: changed to " << SceneNameToString(mCurrentScene) << " in " << changeTime.count() << "ms" << std::endl;
+		std::cout << "SceneManager: changed to " << EnumUtility::GetName(mCurrentScene) << " in " << changeTime.count() << "ms" << std::endl;
 	}
 
 	if (mPendingEditorState == EditorState::Play)
@@ -300,7 +279,7 @@ bool SceneManager::BeginSceneLoad()
 	const SceneName targetSceneName = mPendingScene;
 	mHasPendingSceneChange = false;
 
-	std::unique_ptr<Scene> loadingScene = CreateScene(SceneName::Loading);
+	std::unique_ptr<Scene> loadingScene = CreateScene(SceneName::LoadingScene);
 	// 遷移先のシーンはここで作ってワーカーへ渡し、GameObjectを生成させる。現在のシーンになるのは生成が終わった後。
 	std::unique_ptr<Scene> targetScene = CreateScene(targetSceneName);
 	if (!loadingScene || !targetScene)
@@ -312,7 +291,7 @@ bool SceneManager::BeginSceneLoad()
 	Debugger::GetInstance().ClearSelection();
 	mCurrentSceneObj.reset();
 	mCurrentSceneObj = std::move(loadingScene);
-	mCurrentScene = SceneName::Loading;
+	mCurrentScene = SceneName::LoadingScene;
 	mSceneLoadTarget = targetSceneName;
 
 	// ロード画面のComponentがStartRuntimeで切替を待たせられるよう、先に解除してから開始する。
@@ -384,19 +363,19 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneName sceneName)
     case SceneName::DebugScene:
         return std::make_unique<DebugScene>();
 
-    case SceneName::Alpha:
+    case SceneName::AlphaScene:
         return std::make_unique<AlphaScene>();
 
     case SceneName::Title:
         return std::make_unique<TitleScene>();
 
-    case SceneName::Loading:
+    case SceneName::LoadingScene:
         return std::make_unique<LoadingScene>();
 
-    case SceneName::Particle:
+    case SceneName::ParticleScene:
         return std::make_unique<ParticleScene>();
 
-    case SceneName::NPCTest:
+    case SceneName::NPCTestScene:
         return std::make_unique<NPCTestScene>();
 
     default:

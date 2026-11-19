@@ -19,8 +19,7 @@ ActionHintBanner::ActionHintBanner(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("LabelTextObject", "Label Text Object", mLabelTextObject);
 	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
 	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
-	RegisterEnumProperty("VisibleActionMap", "Visible Action Map", mVisibleActionMap,
-		ActionMapNames, static_cast<std::size_t>(ActionMap::Count));
+	RegisterEnumProperty("VisibleActionMap", "Visible Action Map", mVisibleActionMap);
 }
 
 void ActionHintBanner::StartRuntime()

@@ -79,8 +79,8 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		Require(std::string(SceneNameToString(SceneName::NPCTest)) == "NPCTestScene", "Scene list label");
-		manager.RequestChangeScene(SceneName::NPCTest);
+		Require(std::string(EnumUtility::GetName(SceneName::NPCTestScene)) == "NPCTestScene", "Scene list label");
+		manager.RequestChangeScene(SceneName::NPCTestScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene && scene->GetSceneJsonPath() == "Json/NPCTestScene.json", "NPCTestScene must load its own scene JSON");
@@ -99,7 +99,7 @@ int main()
 
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();
-		Require(manager.IsEditMode() && manager.GetCurrentSceneName() == SceneName::NPCTest, "Stop must return to NPCTestScene");
+		Require(manager.IsEditMode() && manager.GetCurrentSceneName() == SceneName::NPCTestScene, "Stop must return to NPCTestScene");
 		scene = manager.GetCurrentScene();
 		scene->StartEditor();
 		Require(scene->SerializeScene() == snapshot, "Stop must restore the NPCTestScene snapshot");

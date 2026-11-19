@@ -13,7 +13,7 @@ private:
     //最後に聞こえた音の位置
     DirectX::SimpleMath::Vector3 mLastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
     //最後に聞こえた音の種類
-    SELabel mLastHeardLabel = SELabel::Max;
+    std::optional<SELabel> mLastHeardLabel;
 public:
 	EnemyHearing(GameObject* owner, int updateOrder = 30);
     ~EnemyHearing();
@@ -29,7 +29,7 @@ public:
 	 * @param outLabel 最後に聞こえた音の種類
 	 * @return 新しい音を聞いていた場合はtrue。取り出した音は次の呼び出しでは返さない
 	 */
-	bool ConsumeLastHeardSound(DirectX::SimpleMath::Vector3& outPosition, SELabel& outLabel);
+	bool ConsumeLastHeardSound(DirectX::SimpleMath::Vector3& outPosition, std::optional<SELabel>& outLabel);
 
      const DirectX::SimpleMath::Vector3& GetLastHeardPosition() const
      {

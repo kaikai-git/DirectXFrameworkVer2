@@ -20,7 +20,7 @@ Game::Game(std::vector<WindowManager*> windowManagers)
     SceneManager::GetInstance().SetWindowManager(windowManagers);
 
     //Releaseは起動直後からPlayなのでロード画面を表示し、Editで始まるDebugは同期で読み込む
-    SceneManager::GetInstance().RequestChangeSceneWithLoading(SceneName::Alpha);  //タイトル画面からゲームを開始できるようにする
+    SceneManager::GetInstance().RequestChangeSceneWithLoading(SceneName::AlphaScene);  //タイトル画面からゲームを開始できるようにする
     SceneManager::GetInstance().ApplyPendingChanges();  //最初のみ即時反映
 
 	DebugInput::Create();

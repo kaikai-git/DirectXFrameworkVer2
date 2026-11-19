@@ -12,7 +12,7 @@ $batch = @"
 call "$VsInstall\VC\Auxiliary\Build\vcvars64.bat" >nul
 if errorlevel 1 exit /b 1
 cd /d "$outputDir"
-cl /nologo /std:c++20 /EHsc /utf-8 /Fe:"$outputDir\BGMFaderTests.exe" "$PSScriptRoot\BGMFaderTests.cpp" "$repo\DirectXFrameworkVer2\Source\System\Sound\BGMFader.cpp"
+cl /nologo /std:c++20 /EHsc /utf-8 /I"$repo\DirectXFrameworkVer2\Source\Component" /I"$repo\DirectXFrameworkVer2\ThirdParty" /Fe:"$outputDir\BGMFaderTests.exe" "$PSScriptRoot\BGMFaderTests.cpp" "$repo\DirectXFrameworkVer2\Source\System\Sound\BGMFader.cpp"
 if errorlevel 1 exit /b 1
 "$outputDir\BGMFaderTests.exe"
 exit /b %errorlevel%

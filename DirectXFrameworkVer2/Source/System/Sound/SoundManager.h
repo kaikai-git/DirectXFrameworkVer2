@@ -14,7 +14,7 @@ private:
 	~SoundManager();
 	XAudio2Backend mSound;
 	BGMFader mBGMFader;
-	std::array<bool, static_cast<std::size_t>(BGMLabel::Max)> mBGMPlaying = {};
+	std::array<bool, static_cast<std::size_t>(EnumUtility::GetCount<BGMLabel>())> mBGMPlaying = {};
 public:
 	SoundManager(const SoundManager&) = delete;
 	SoundManager& operator = (const SoundManager&) = delete;

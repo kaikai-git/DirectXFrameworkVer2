@@ -468,7 +468,7 @@ namespace
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Particle);
+		manager.RequestChangeScene(SceneName::ParticleScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr && manager.IsEditMode(), "ParticleScene must load in Edit");
@@ -626,7 +626,7 @@ namespace
 	void TestAttackBlood()
 	{
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -725,7 +725,7 @@ namespace
 		// 調理クリップの最初のChopイベントの時刻（Warden_Kitchen_Work_Loop_v26.events.json）。
 		constexpr float FirstChopTime = 1.7333333f;
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -855,7 +855,7 @@ namespace
 	void TestEnemyDragSparks(Renderer& renderer)
 	{
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -922,7 +922,7 @@ namespace
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Particle);
+		manager.RequestChangeScene(SceneName::ParticleScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr && manager.IsEditMode(), "ParticleScene must load in Edit");

@@ -99,10 +99,19 @@ protected:
 		mProperties.RegisterColor4(std::move(key), std::move(label), value, flags, saveAsObject);
 	}
 
+	/**
+	 * @brief enumの設定をInspectorの選択肢とJSONの番号で扱うPropertyとして登録する
+	 *
+	 * 選択肢の名前はenumの定義から自動で作るため、名前の表は不要。
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param value このComponentが所有するenumの値
+	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 */
 	template<typename Enum>
-	void RegisterEnumProperty(std::string key, std::string label, Enum& value, const char* const* options, std::size_t optionCount, PropertyFlags flags = PropertyFlags::Default)
+	void RegisterEnumProperty(std::string key, std::string label, Enum& value, PropertyFlags flags = PropertyFlags::Default)
 	{
-		mProperties.RegisterEnum(std::move(key), std::move(label), value, options, optionCount, flags);
+		mProperties.RegisterEnum(std::move(key), std::move(label), value, flags);
 	}
 
 public:

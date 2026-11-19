@@ -110,27 +110,3 @@ bool DebugDrawSettings::IsCategoryVisible(DebugDrawCategory category)
 
 	return IsViewEnabled(sCurrentView) && IsCategoryEnabled(sCurrentView, category);
 }
-
-const char* DebugDrawSettings::GetCategoryName(DebugDrawCategory category)
-{
-	switch (category)
-	{
-	case DebugDrawCategory::Collider:	return "Collider";
-	case DebugDrawCategory::NavMesh:	return "NavMesh";
-	case DebugDrawCategory::Sound:		return "Sound";
-	case DebugDrawCategory::Light:		return "Light";
-	case DebugDrawCategory::AI:			return "AI";
-	case DebugDrawCategory::Other:		return "Other";
-	default:							return "Unknown";
-	}
-}
-
-const char* DebugDrawSettings::GetViewName(DebugView view)
-{
-	switch (view)
-	{
-	case DebugView::Scene:	return "Scene";
-	case DebugView::Game:	return "Game";
-	default:				return "Unknown";
-	}
-}

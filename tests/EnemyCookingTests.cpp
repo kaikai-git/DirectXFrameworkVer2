@@ -106,7 +106,7 @@ namespace
 	void TestKitchenCookingAndClock(const std::filesystem::path& outputDir)
 	{
 		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -215,7 +215,7 @@ namespace
 			SoundEventSystem::GetInstance().Emit(noise);
 			enemy.Update(FrameTime);
 			Require(enemy.ai->GetCurrentState() == EnemyStateType::Cook && !enemy.mover->HasPath(),
-				std::string("Cooking enemy must ignore ") + GetLabelName(label));
+				std::string("Cooking enemy must ignore ") + EnumUtility::GetName(label));
 		}
 
 		// プレイヤーが古時計に分針を取り付けると鐘が鳴り、敵はそれに気付いて時計へ向かう。

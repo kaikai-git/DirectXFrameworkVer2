@@ -876,6 +876,9 @@
     <ClInclude Include="Source\Component\Property\ComponentProperty.h">
       <Filter>Component\Property</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Property\EnumUtility.h">
+      <Filter>Component\Property</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Property\PropertyRegistry.h">
       <Filter>Component\Property</Filter>
     </ClInclude>
