@@ -133,6 +133,8 @@ void StateSearch::UpdatePresenceSearch(float deltaTime)
 	if (mIsLookingAround)
 	{
 		mSearchTimer -= deltaTime;
+
+
 		UpdateLookDirection(deltaTime);
 
 		// 見回している間に視界の観測で周りの確率が消えていくため、見回し終えてから次の行き先を選ぶ。
@@ -169,6 +171,7 @@ void StateSearch::UpdatePresenceSearch(float deltaTime)
 		return;
 	}
 
+	//mRetargetTimer経過ごとに選びなおし
 	mRetargetTimer -= deltaTime;
 	if (mRetargetTimer > 0.0f)
 	{
@@ -188,6 +191,7 @@ bool StateSearch::SelectNextTarget()
 	EnemyAreaAwareness* areaAwareness = mContext->areaAwareness;
 	for (int attempt = 0; attempt < MaxTargetAttempts; ++attempt)
 	{
+		//最も評価の高いノードを探す
 		const int nodeIndex = areaAwareness->FindSearchTarget(mTargetDistanceScale, mUnreachableNodes);
 		if (nodeIndex < 0)
 		{
@@ -201,6 +205,7 @@ bool StateSearch::SelectNextTarget()
 			return true;
 		}
 
+		//別のノードが最も評価が高い場合そこを目的地にする
 		mTargetNode = nodeIndex;
 		if (mContext->enemyMover->SetDestination(areaAwareness->GetMap().GetNodes()[nodeIndex].position))
 		{
@@ -218,11 +223,13 @@ bool StateSearch::SelectNextTarget()
 bool StateSearch::IsTargetRuledOut() const
 {
 	const AreaAwarenessMap& map = mContext->areaAwareness->GetMap();
+
+	//行き先の番号が範囲外のとき（行き先が無い、グリッドが作り直されてノードが減ったなど）は、選び直すべきなので true
 	if (mTargetNode < 0 || mTargetNode >= map.GetNodeCount())
 	{
 		return true;
 	}
-
+	//行き先の確率 ＜ 一番高い場所の確率 × mRuledOutPresenceRatioなら true（いなさそう）を返す
 	return map.GetNodes()[mTargetNode].presence < map.GetPeakPresence() * mRuledOutPresenceRatio;
 }
 
