@@ -1,6 +1,7 @@
 ﻿#include "EnemyAnimator.h"
 #include "EnemyAIController.h"
 #include "EnemyMover.h"
+#include "EnemyDoorHandler.h"
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -26,6 +27,9 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	RegisterStringProperty("RunAnimation", "RunAnimation", mRunAnimationKey);
 	RegisterStringProperty("AttackAnimation", "AttackAnimation", mAttackAnimationKey);
 	RegisterStringProperty("CookAnimation", "CookAnimation", mCookAnimationKey);
+	RegisterStringProperty("DoorPushAnimation", "DoorPushAnimation", mDoorPushAnimationKey);
+	RegisterStringProperty("DoorBurstAnimation", "DoorBurstAnimation", mDoorBurstAnimationKey);
+	RegisterFloatProperty("DoorAnimationSpeed", "Door Animation Speed", mDoorAnimationSpeed, 0.05f, 0.0f, 5.0f);
 	RegisterStringProperty("CurrentAnimation", "CurrentAnimation", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("CrossFadeSeconds", "Cross Fade Seconds", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
 	RegisterFloatProperty("AttackCrossFadeSeconds", "Attack Cross Fade Seconds", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
@@ -50,7 +54,8 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 void EnemyAnimator::PreloadAnimations()
 {
     auto& assets = AssetRegistry::GetInstance();
-    for (const auto* key : { &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey })
+    for (const auto* key : { &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey,
+        &mDoorPushAnimationKey, &mDoorBurstAnimationKey })
     {
         if (!key->empty()) ResourceManager::LoadAnimation(assets.GetModelPath(*key));
     }
@@ -74,6 +79,7 @@ void EnemyAnimator::StartRuntime()
     PreloadAnimations();
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
+	mEnemyDoorHandler = mOwner->GetComponent<EnemyDoorHandler>();
 	mSkeletalMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	UpdateAnimation();
 }
@@ -120,6 +126,30 @@ void EnemyAnimator::UpdateAnimation()
 		desiredSpeed = mCookAnimationSpeed;
 	}
 
+	// ドアを開け閉めしている間は経路を保ったまま立ち止まっているため、歩きではなくドアの動作を見せる。
+	bool isDoorAnimation = false;
+	if (mEnemyDoorHandler)
+	{
+		const EnemyDoorHandler::DoorAction doorAction = mEnemyDoorHandler->GetDoorAction();
+		if (doorAction == EnemyDoorHandler::DoorAction::Opening)
+		{
+			desiredAnimationKey = mDoorPushAnimationKey;
+			// 追跡中は勢いよく開けるため、体ごとぶつかるような動きにする。
+			if (mEnemyDoorHandler->IsRushing())
+			{
+				desiredAnimationKey = mDoorBurstAnimationKey;
+			}
+			desiredSpeed = mDoorAnimationSpeed;
+			isDoorAnimation = true;
+		}
+		// 閉めるアニメーションはまだ無いため、振り返って立ち止まる姿で閉める。
+		else if (doorAction == EnemyDoorHandler::DoorAction::Closing)
+		{
+			desiredAnimationKey = mIdleAnimationKey;
+			desiredSpeed = mIdleAnimationSpeed;
+		}
+	}
+
 	if (desiredAnimationKey.empty())
 	{
 		return;
@@ -133,7 +163,8 @@ void EnemyAnimator::UpdateAnimation()
 
 	// 振り下ろしと立て直しを一度だけ再生し、移動・待機へ戻ったらループを復元する。
 	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
-	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack);
+	// ドアを開ける動きも一度だけ再生し、開け終えて歩き出したらループに戻す。
+	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack && !isDoorAnimation);
 	if (mCurrentAnimationKey.empty())
 	{
 		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。

@@ -46,6 +46,14 @@ private:
 
     bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
 
+    /**
+     * @brief シーン内のドアの、閉じた位置の板の箱を集める
+     *
+     * ドアの戸口を別の区分としてベイクし、板で塞がれたときに戸口だけを通行止めにするために使う。
+     * @param outDoorways 集めた箱の格納先
+     */
+    void CollectDoorways(std::vector<DirectX::BoundingOrientedBox>& outDoorways) const;
+
     bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:

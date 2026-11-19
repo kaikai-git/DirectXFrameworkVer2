@@ -4,6 +4,27 @@
 #include "GameObject.h"
 #include "NavigationSystem.h"
 #include "NavigationBuildSource.h"
+#include "Environment/DoorBehaviour.h"
+
+namespace
+{
+    /**
+     * @brief ドアの板や、ドアに付いた打ち付けの板など、ドアと一緒に動くGameObjectかを判定する
+     * @param gameObject 調べるGameObject
+     * @return 自身か親のどれかがDoorBehaviourを持つ場合true
+     */
+    bool IsDoorPart(const GameObject* gameObject)
+    {
+        for (const GameObject* current = gameObject; current; current = current->GetParent())
+        {
+            if (current->GetComponent<DoorBehaviour>())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
 
 /**
  * @brief NavMeshSurfaceを初期化する
@@ -107,7 +128,9 @@ bool NavMeshSurface::Build()
     }
 
     //Recast／DetourのNavMeshを生成する
-    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
+    std::vector<DirectX::BoundingOrientedBox> doorways;
+    CollectDoorways(doorways);
+    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings, doorways);
     if (!recastResult)
     {
         std::cerr << "Recast heightfield build failed."  << std::endl;
@@ -245,6 +268,13 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
             continue;
         }
 
+        // ドアは開け閉めで動き、閉じた板を焼き込むと戸口が通れなくなるため含めない。
+        // 閉じているかどうかは実行中に敵が確かめて開け、板で塞がれた場合は戸口の通行止めで迂回させる。
+        if (IsDoorPart(gameObject))
+        {
+            continue;
+        }
+
         std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
 
         NavigationBuildSource source{};
@@ -255,6 +285,30 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
 
     return !outSources.empty();
 
+}
+
+void NavMeshSurface::CollectDoorways(std::vector<DirectX::BoundingOrientedBox>& outDoorways) const
+{
+    outDoorways.clear();
+    Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
+    if (!currentScene)
+    {
+        return;
+    }
+
+    for (GameObject* gameObject : currentScene->GetRawCurrentSceneGameObjects())
+    {
+        if (!gameObject->IsActive())
+        {
+            continue;
+        }
+        const DoorBehaviour* door = gameObject->GetComponent<DoorBehaviour>();
+        DirectX::BoundingOrientedBox closedBox;
+        if (door && door->TryGetClosedWorldBox(closedBox))
+        {
+            outDoorways.push_back(closedBox);
+        }
+    }
 }
 
 

@@ -72,7 +72,8 @@ dtQueryFilter NavigationSystem::CreateWalkableFilter()
     dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
 
     filter.setIncludeFlags(NavFlagWalk);  //NavFlagWalkフラグを持つポリゴンだけ含める
-    filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
+    // 板で塞がれたドアの戸口を除外し、経路探索・位置検索のどちらでも通れない場所として扱う。
+    filter.setExcludeFlags(NavFlagDoorBlocked);
 
     return filter;
 }
@@ -188,7 +189,8 @@ bool NavigationSystem::CollectGeometry(
     return !outVertices.empty() && !outIndices.empty() && outIndices.size() % 3 == 0 ;
 }
 
-bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings)
+bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings,
+    const std::vector<DirectX::BoundingOrientedBox>& doorways)
 {
     if (vertices.empty() ||
         indices.empty() ||
@@ -373,6 +375,24 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
+    // 各ドアの戸口の床を別の区分にする。Regionは区分の境目で分かれるため、戸口だけが独立したポリゴンになり、
+    // 板で塞がれたときに戸口だけを通行止めにできる。壁から離す処理の後に行い、削られた床まで区分を付け直さないようにする。
+    for (const DirectX::BoundingOrientedBox& doorway : doorways)
+    {
+        const std::array<DirectX::SimpleMath::Vector3, 4> corners = CalculateDoorwayCorners(doorway);
+        std::array<float, 12> cornerValues{};
+        for (size_t i = 0; i < corners.size(); ++i)
+        {
+            cornerValues[i * 3 + 0] = corners[i].x;
+            cornerValues[i * 3 + 1] = corners[i].y;
+            cornerValues[i * 3 + 2] = corners[i].z;
+        }
+        // 床は板の下端より少し下にあることがあるため、乗り越えられる段差とエージェントの高さの分だけ下まで含める。
+        const float minY = doorway.Center.y - doorway.Extents.y - settings.agentMaxClimb - settings.agentHeight;
+        const float maxY = doorway.Center.y + doorway.Extents.y;
+        rcMarkConvexPolyArea(&context, cornerValues.data(), static_cast<int>(corners.size()), minY, maxY, RecastDoorArea, *compactHeightfield);
+    }
+
     //成功ログする
     std::cout << "Compact heightfield build succeeded" << std::endl;
 
@@ -530,6 +550,12 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
             polyMesh->areas[i] = NavAreaGround;
             polyMesh->flags[i] = NavFlagWalk;
         }
+        // 戸口の床も歩けるが、塞がれたときに見分けられるようドアの区分にする。
+        else if (polyMesh->areas[i] == RecastDoorArea)
+        {
+            polyMesh->areas[i] = NavAreaDoor;
+            polyMesh->flags[i] = NavFlagWalk;
+        }
     }
 
     //dtNavMeshCreateParamsを作成
@@ -645,6 +671,8 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     std::cout << "Detour navmesh data size: "  << navDataSize  << " bytes" << std::endl;
 
+    // 焼き直したNavMeshには通行止めのフラグが無いため、今塞がれているドアの分を付け直す。
+    ApplyDoorwayFlags();
     return true;
 
 }
@@ -1663,5 +1691,117 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
     mNavMesh = newNavMesh;
     mNavMeshQuery = newNavMeshQuery;
 
+    // 保存時のフラグではなく、今塞がれているドアに合わせて戸口の通行止めを付け直す。
+    ApplyDoorwayFlags();
     return true;
+}
+
+std::array<DirectX::SimpleMath::Vector3, 4> NavigationSystem::CalculateDoorwayCorners(const DirectX::BoundingOrientedBox& closedBox)
+{
+    using DirectX::SimpleMath::Vector3;
+    using DirectX::SimpleMath::Quaternion;
+
+    // ドアはY軸まわりにしか回らないため、箱の向きで回した水平な2軸が、板の幅と厚みの向きになる。
+    const Quaternion orientation(closedBox.Orientation);
+    Vector3 axisX = Vector3::Transform(Vector3::UnitX, orientation);
+    Vector3 axisZ = Vector3::Transform(Vector3::UnitZ, orientation);
+    axisX.y = 0.0f;
+    axisZ.y = 0.0f;
+    axisX.Normalize();
+    axisZ.Normalize();
+
+    // 短い方の軸が板の厚み、つまり戸口を通り抜ける向き。薄すぎると戸口のポリゴンが残らないため最小の厚みまで広げる。
+    float halfX = closedBox.Extents.x;
+    float halfZ = closedBox.Extents.z;
+    const float minHalfDepth = DoorwayMinDepth * 0.5f;
+    if (halfX < halfZ)
+    {
+        halfX = (std::max)(halfX, minHalfDepth);
+    }
+    else
+    {
+        halfZ = (std::max)(halfZ, minHalfDepth);
+    }
+
+    const Vector3 center(closedBox.Center);
+    return {
+        center - axisX * halfX - axisZ * halfZ,
+        center + axisX * halfX - axisZ * halfZ,
+        center + axisX * halfX + axisZ * halfZ,
+        center - axisX * halfX + axisZ * halfZ,
+    };
+}
+
+void NavigationSystem::SetDoorwayBlocked(const void* doorKey, const DirectX::BoundingOrientedBox* closedBox)
+{
+    if (closedBox)
+    {
+        mBlockedDoorways[doorKey] = *closedBox;
+    }
+    else
+    {
+        mBlockedDoorways.erase(doorKey);
+    }
+    ApplyDoorwayFlags();
+}
+
+void NavigationSystem::ApplyDoorwayFlags()
+{
+    if (!mNavMesh)
+    {
+        return;
+    }
+
+    // 戸口のポリゴンを1つずつ調べ、塞がれたドアの戸口の範囲に中心があれば通行止めにする。
+    // 戸口の範囲はベイク時と同じ四角形で判定し、区切られた戸口のポリゴンだけが確実に入るようにする。
+    const dtNavMesh* constNavMesh = mNavMesh;
+    for (int tileIndex = 0; tileIndex < constNavMesh->getMaxTiles(); ++tileIndex)
+    {
+        const dtMeshTile* tile = constNavMesh->getTile(tileIndex);
+        if (!tile || !tile->header)
+        {
+            continue;
+        }
+        const dtPolyRef baseRef = constNavMesh->getPolyRefBase(tile);
+        for (int polyIndex = 0; polyIndex < tile->header->polyCount; ++polyIndex)
+        {
+            const dtPoly& poly = tile->polys[polyIndex];
+            // 戸口以外の床は通行止めにしないため、フラグを書き換えない。
+            if (poly.getType() != DT_POLYTYPE_GROUND || poly.getArea() != NavAreaDoor)
+            {
+                continue;
+            }
+
+            DirectX::SimpleMath::Vector3 polyCenter = DirectX::SimpleMath::Vector3::Zero;
+            for (int vertexIndex = 0; vertexIndex < poly.vertCount; ++vertexIndex)
+            {
+                const float* vertex = &tile->verts[poly.verts[vertexIndex] * 3];
+                polyCenter += DirectX::SimpleMath::Vector3(vertex[0], vertex[1], vertex[2]);
+            }
+            polyCenter /= static_cast<float>(poly.vertCount);
+
+            bool isBlocked = false;
+            for (const auto& [doorKey, closedBox] : mBlockedDoorways)
+            {
+                // 床の中心は板の下端より下にあるため、高さは板の中心にそろえて水平な位置だけで判定する。
+                const std::array<DirectX::SimpleMath::Vector3, 4> corners = CalculateDoorwayCorners(closedBox);
+                DirectX::BoundingOrientedBox doorwayBox = closedBox;
+                doorwayBox.Extents.x = (corners[1] - corners[0]).Length() * 0.5f;
+                doorwayBox.Extents.z = (corners[3] - corners[0]).Length() * 0.5f;
+                const DirectX::SimpleMath::Vector3 testPoint(polyCenter.x, closedBox.Center.y, polyCenter.z);
+                if (doorwayBox.Contains(testPoint) != DirectX::DISJOINT)
+                {
+                    isBlocked = true;
+                    break;
+                }
+            }
+
+            unsigned short flags = NavFlagWalk;
+            if (isBlocked)
+            {
+                flags |= NavFlagDoorBlocked;
+            }
+            mNavMesh->setPolyFlags(baseRef | static_cast<dtPolyRef>(polyIndex), flags);
+        }
+    }
 }

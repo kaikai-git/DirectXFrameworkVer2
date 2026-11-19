@@ -27,7 +27,9 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 {
 	mMoveDirection = Vector3::Zero;
 
+	// 一時停止中は移動方向も0のままにし、体の向きは立ち止まって行う動作の側で決めさせる。
 	if (!mTransform ||
+		mIsPaused ||
 		!mHasPath ||
 		mCurrentPathIndex >= mPath.size())
 	{

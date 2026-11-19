@@ -22,6 +22,7 @@ class NavMeshAgent :public Component
 	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
 	bool mHasPath = false;
 	bool mHasArrived = false;                             //設定した経路の最終地点へ到着したか
+	bool mIsPaused = false;                               //経路を保ったまま移動だけを止めているか
 	DirectX::SimpleMath::Vector3 mMoveDirection =
 		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
@@ -58,6 +59,18 @@ public:
 	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& destination);
 	void Stop();
 	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }
+	/**
+	 * @brief 経路を保ったまま、移動だけを止める・再開する
+	 *
+	 * ドアを開けるなど、経路の途中で少し立ち止まって別の動作をするために使う。Stopと違い経路を捨てないため、再開すると続きから進む。
+	 * @param isPaused 止める場合true
+	 */
+	void SetPaused(bool isPaused) { mIsPaused = isPaused; }
+	bool IsPaused() const { return mIsPaused; }
+	/** @brief 求めた経路の通過地点の一覧 @return 通過地点。経路が無い場合は空 */
+	const std::vector<DirectX::SimpleMath::Vector3>& GetPath() const { return mPath; }
+	/** @brief 今向かっている通過地点の番号 @return GetPathの添字 */
+	size_t GetCurrentPathIndex() const { return mCurrentPathIndex; }
 	bool HasPath() const{return mHasPath;}
 	bool HasArrived() const { return mHasArrived; }
 	const DirectX::SimpleMath::Vector3& GetMoveDirection() const

@@ -222,6 +222,7 @@
     <ClCompile Include="Source\System\Debug\EnemyViewDebugSettings.cpp" />
     <ClCompile Include="Source\System\Debug\EnemyBehaviorDebugSettings.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyDoorHandler.cpp" />
     <ClCompile Include="Source\Component\Enemy\PatrolPointComponent.cpp" />
     <ClCompile Include="Source\Component\Enemy\PatrolRouteComponent.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
@@ -436,6 +437,7 @@
     <ClInclude Include="Source\System\Debug\SoundLabelGUI.h" />
     <ClInclude Include="Source\System\Debug\PrefabEditorPanel.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyDoorHandler.h" />
     <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h" />
     <ClInclude Include="Source\Component\Enemy\PatrolRouteComponent.h" />
     <ClInclude Include="Source\AI\StateIdle.h" />
