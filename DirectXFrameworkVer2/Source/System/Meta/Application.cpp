@@ -20,7 +20,9 @@ Application::~Application()
 }
 
 /**
- * @brief 全ウィンドウを作成し、SceneViewをImGuiの固定ホストとして初期化する
+ * @brief ウィンドウを作成し、DebugビルドではSceneViewをImGuiの固定ホストとして初期化する
+ *
+ * ReleaseビルドではGameViewだけを作る。
  * @return 初期化が完了した場合true
  */
 bool Application::InitApp()
@@ -42,6 +44,9 @@ bool Application::InitApp()
     mWindowManager.MakeWindow(windowDesc);
     mWindowManagers.push_back(&mWindowManager);    //リストに追加
 
+#ifdef _DEBUG
+    // SceneViewは編集用のウィンドウなので、Debugビルドだけで作る。
+    // Releaseでは作らないことで、プレイヤーに見えないウィンドウへシーンを毎フレーム描画する負荷も省く。
     WindowDesc windowDesc2;
     windowDesc2.width = 1920;
     windowDesc2.height = 1080;
@@ -52,6 +57,7 @@ bool Application::InitApp()
     ////ウィンドウを指定条件で作成依頼
     mWindowManager2.MakeWindow(windowDesc2);
     mWindowManagers.push_back(&mWindowManager2);    //リストに追加
+#endif
 
     //WindowDesc windowDesc3;
     //windowDesc3.width = 1920;
@@ -143,7 +149,7 @@ void Application::MainLoop()
             QueryPerformanceCounter(&liWork);// 現在時間を取得
             nowCount = liWork.QuadPart;
             // 1/60秒が経過したか？
-            if (nowCount >= oldCount + frequency / 60) 
+            if (nowCount >= oldCount + frequency / 60)
             {
                 game.Update();
                 game.Draw();
