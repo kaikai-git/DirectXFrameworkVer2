@@ -31,9 +31,21 @@ enum class DebugView
  *
  * 全体スイッチに加え、Scene/Gameのビューごとに表示有無とカテゴリ別の表示有無を保持する。
  * 描画中のビューはRenderPipelineがBeginView/EndViewで設定する。
+ * ReleaseビルドではIsAvailableがfalseになり、どの設定でもデバッグ図形を描画しない。
  */
 class DebugDrawSettings
 {
+public:
+	// このビルドにデバッグ描画を含めるか。
+	// ReleaseビルドにはImGuiが無く表示を切り替える手段が無いうえ、プレイヤーに見せるものでもないため含めない。
+	// 実行時の設定ではなくconstexprにしておき、Releaseでは図形の登録やデバッグ用GPUリソースの作成を、
+	// 判定ごとコンパイル時に取り除けるようにする。
+#ifdef _DEBUG
+	static constexpr bool IsAvailable = true;
+#else
+	static constexpr bool IsAvailable = false;
+#endif
+
 private:
 	static constexpr std::size_t CategoryCount = static_cast<std::size_t>(DebugDrawCategory::Count);
 	static constexpr std::size_t ViewCount = static_cast<std::size_t>(DebugView::Count);
@@ -50,8 +62,8 @@ private:
 	static bool sHasCurrentView;		//BeginViewからEndViewまでの間か
 
 	/**
-	 * @brief ビルド構成に応じたビューごとの初期設定を作る
-	 * @return 全カテゴリを表示し、ビューの表示有無だけをビルド構成で変えた設定
+	 * @brief ビューごとの初期設定を作る
+	 * @return すべてのビューとカテゴリを表示する設定
 	 */
 	static std::array<ViewSettings, ViewCount> CreateDefaultViewSettings();
 

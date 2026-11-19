@@ -328,6 +328,13 @@ void DebugDraw::Update(float deltaTime)
 
 void DebugDraw::AddLine(DebugLine newLine, float duration)
 {
+	// Releaseビルドでは描画しないため、物理のレイや音の波紋のようにゲーム中に登録される線も溜めない。
+	// AddCircleやAddBoxなど線を組み合わせる関数もここを通るため、線の登録はここで止めればすべて止まる。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
 	// 呼び出し側が個別にカテゴリを指定しなくても、登録中のComponentやシステムの分類で表示を切り替えられるようにする。
 	newLine.category = sCurrentCategory;
 
@@ -350,6 +357,12 @@ void DebugDraw::AddCone(
 	float alpha,
 	int segmentCount)
 {
+	// コーンは線とは別のリストに溜めるため、AddLineと同じくReleaseビルドでは登録しない。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
 	sDebugCones.push_back({
 		origin,
 		forward,

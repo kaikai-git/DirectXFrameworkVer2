@@ -15,18 +15,16 @@ std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugD
 		viewSettings.categoryEnabled.fill(true);
 	}
 
-#ifndef _DEBUG
-	// ReleaseビルドにはImGuiが無く表示を切り替える手段が無いため、
-	// プレイヤーが見るGameViewには最初からデバッグ図形を出さない。
-	settings[static_cast<std::size_t>(DebugView::Game)].enabled = false;
-#endif
-
+	// Releaseビルドでビューを隠す処理はここでは行わない。
+	// IsEnabledがIsAvailableを見て、GameViewだけでなくSceneViewを含むすべての描画を止めるため。
 	return settings;
 }
 
 bool DebugDrawSettings::IsEnabled()
 {
-	return sEnabled;
+	// Releaseビルドでは、全体スイッチの値にかかわらず常に描画しない。
+	// 描画の入口（RenderPipeline）や、ヒートマップの転送など表示中だけ行う処理がこの判定を使うため、ここで止めればまとめて止まる。
+	return IsAvailable && sEnabled;
 }
 
 void DebugDrawSettings::SetEnabled(bool enabled)
@@ -98,7 +96,8 @@ void DebugDrawSettings::EndView()
 
 bool DebugDrawSettings::IsCategoryVisible(DebugDrawCategory category)
 {
-	if (!sEnabled)
+	// 全体スイッチの値を直接見ず、Releaseビルドで常にfalseになるIsEnabledを通して判定する。
+	if (!IsEnabled())
 	{
 		return false;
 	}

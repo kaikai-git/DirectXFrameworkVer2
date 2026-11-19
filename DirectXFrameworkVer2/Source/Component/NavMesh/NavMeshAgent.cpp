@@ -153,9 +153,14 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 		: navigationSystem.FindPath(startPosition, destination, mPath);
 	if (found)
 	{
-		if (!CreatePathDebugMesh(mPath))
+		// 経路線は目的地を決めるたびにGPUバッファとシェーダーを作り直すため、敵が行き先を選び直すほど負荷になる。
+		// Releaseビルドでは表示しないので作らない。
+		if constexpr (DebugDrawSettings::IsAvailable)
 		{
-			std::cerr << "Failed to create path debug mesh." << std::endl;
+			if (!CreatePathDebugMesh(mPath))
+			{
+				std::cerr << "Failed to create path debug mesh." << std::endl;
+			}
 		}
 	}
 	else

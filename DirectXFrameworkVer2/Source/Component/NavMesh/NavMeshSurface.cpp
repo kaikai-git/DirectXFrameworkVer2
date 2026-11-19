@@ -56,6 +56,14 @@ void NavMeshSurface::InitDebugVisuals()
 	mDebugInitialized = true;
     //セーブしているNavMeshデータがある場合はそれを呼び出す
     const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
+
+    // 敵の経路探索に必要なNavMeshの読み込みは上で済んでいる。
+    // Releaseビルドでは表示しないため、NavMeshの形を線にしたGPUバッファとデバッグ線用シェーダーは作らない。
+    if constexpr (!DebugDrawSettings::IsAvailable)
+    {
+        return;
+    }
+
     CreateNavMeshDebugMesh();
 
 
@@ -123,21 +131,25 @@ bool NavMeshSurface::Build()
         << indices.size() / 3
         << std::endl;
 
-    //Recastへ渡した元の三角形を、線として描画するためのデータを作る　今は表示しなくても良いかも
-    if (!CreateInputGeometryDebugMesh(vertices,indices))
+    // Releaseビルドでは表示しないため、デバッグ表示用のデータは作らずにNavMeshの保存へ進む。
+    if constexpr (DebugDrawSettings::IsAvailable)
     {
-        std::cerr << "Failed to create input geometry debug mesh." << std::endl;
+        //Recastへ渡した元の三角形を、線として描画するためのデータを作る　今は表示しなくても良いかも
+        if (!CreateInputGeometryDebugMesh(vertices,indices))
+        {
+            std::cerr << "Failed to create input geometry debug mesh." << std::endl;
 
-        return false;
-    }
+            return false;
+        }
 
-    //完成したNavMeshのデバッグ表示を作る
-    if (!CreateNavMeshDebugMesh())
-    {
-        std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
-        return false;
+        //完成したNavMeshのデバッグ表示を作る
+        if (!CreateNavMeshDebugMesh())
+        {
+            std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
+            return false;
+        }
     }
-    // ここへ到達した時点で、変換・NavMesh生成・デバッグデータ生成はすべて成功
+    // ここへ到達した時点で、変換・NavMesh生成・（Debugビルドでは）デバッグデータ生成はすべて成功
 
     //NavMeshを保存
     const bool resultSave = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);

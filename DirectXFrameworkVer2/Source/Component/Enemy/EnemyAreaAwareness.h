@@ -231,7 +231,7 @@ public:
 	/**
 	 * @brief 巡回で次に見に行く先として、長く見ていない場所で、敵から歩いて近いノードを選ぶ
 	 *
-	 * 敵の位置に対応するノードから隣接をたどった距離で未確認度を割り引き、最も評価の高いノードを選ぶ（AreaAwarenessMap::FindPatrolTarget）。
+	 * 敵の位置に対応するノードから隣接をたどった距離で未確認度を割り引き、最も評価の高いノードを選ぶ（AreaAwarenessMap::FindPatrolTarget）
 	 * @param distanceScale 未確認度を割り引く距離の目安（ワールド単位）
 	 * @param minPathDistance 行き先にする最短の距離（ワールド単位）。これより近い場所は、着いた後の見回しで見えるため選ばない
 	 * @param excludedNodes 経路を作れなかったなど、行き先に選ばないノードの番号

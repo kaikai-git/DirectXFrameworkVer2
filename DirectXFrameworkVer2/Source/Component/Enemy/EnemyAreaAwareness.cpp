@@ -180,6 +180,13 @@ void EnemyAreaAwareness::InitDebugShader()
 	}
 	mIsDebugShaderRequested = true;
 
+	// Releaseビルドではグリッドを描画しないため、デバッグ線用シェーダーを作らない。
+	// シェーダーが無効なままでもDrawDebugが描画を止めるだけで、グリッドの構築と観測には影響しない。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
 	// NavMeshSurfaceと同じく、テクスチャを使わず頂点カラーだけを出力するデバッグ線用シェーダーを使う。
 	// 作成に失敗した場合はIsValidがfalseのままになり、描画だけを止めてグリッドの構築は続ける。
 	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl", "Shader/DebugLinePixelShader.hlsl", InputElementType::Model)))
@@ -287,6 +294,14 @@ void EnemyAreaAwareness::RebuildDebugMesh()
 	mProbeIndexCount = 0;
 	mHasDebugMesh = false;
 	mDebugMeshProbeHeight = mProbeHeight;
+
+	// Releaseビルドではグリッドを描画しないため、ノード数に比例する数千個の頂点とGPUバッファを作らない。
+	// 上で調べる高さを記録してあるので、RefreshGridが高さの変化とみなして作り直しを繰り返すことはない。
+	// mHasDebugMeshがfalseのままなので、ヒートマップの塗り直しも行われない。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
 
 	const Vector3 lift(0.0f, mBuiltNodeSpacing * DebugHeightRatio, 0.0f);
 	const float markerHalfSize = mBuiltNodeSpacing * NodeMarkerSizeRatio;
