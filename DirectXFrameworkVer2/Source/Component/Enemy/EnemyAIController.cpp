@@ -317,43 +317,5 @@ void EnemyAIController::DebugComponent()
 	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
 
 
-	const char* stateName = "Unknown";
-
-	switch (mEnemyStateMachine.GetCurrentState())
-	{
-		case EnemyStateType::Patrol:
-			stateName = "Patrol";
-			break;
-
-		case EnemyStateType::Idle:
-			stateName = "Idle";
-			break;
-
-		case EnemyStateType::Chase:
-			stateName = "Chase";
-			break;
-
-		case EnemyStateType::Investigate:
-			stateName = "Investigate";
-			break;
-
-		case EnemyStateType::Search:
-			stateName = "Search";
-			break;
-
-		case EnemyStateType::Alert:
-			stateName = "Alert";
-			break;
-		case EnemyStateType::Attack:
-			stateName = "Attack";
-			break;
-		case EnemyStateType::Cook:
-			stateName = "Cook";
-			break;
-		case EnemyStateType::Touched:
-			stateName = "Touched";
-			break;
-	}
-
-	ImGui::Text("Current State: %s", stateName);
+	ImGui::Text("Current State: %s", EnemyStateTypeToString(mEnemyStateMachine.GetCurrentState()));
 }

@@ -18,6 +18,13 @@ struct EnemyAIContext;
 };
 
 /**
+ * @brief ステートの種類を、InspectorやFPS自動テストの画面に出す名前へ変換する
+ * @param stateType 変換するステートの種類
+ * @return ステート名。未知の値なら"Unknown"
+ */
+const char* EnemyStateTypeToString(EnemyStateType stateType);
+
+/**
  * @brief 敵が現在どのステートで動いているかを管理し、
  * ステートの生成・更新・切り替えを行うクラス
  */
