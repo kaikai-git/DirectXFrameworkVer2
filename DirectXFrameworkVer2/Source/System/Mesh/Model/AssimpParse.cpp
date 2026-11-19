@@ -4,7 +4,15 @@
 #include <iostream>
 #include <cassert>
 #include <system_error>
-#pragma comment (lib,"assimp-vc143-mtd.lib")	//ライブラリをリンク
+#ifdef _DEBUG
+// Debugは従来どおり、デバッグ版assimpのDLLを使う。
+#pragma comment (lib,"assimp-vc143-mtd.lib")
+#else
+// デバッグ版assimpのDLLはVisual Studioを入れたPCにしか無いデバッグ用ランタイムに依存し、配布先で起動できない。
+// そのためReleaseは/MTでビルドした静的版をexeへ組み込み、DLLもランタイムも同梱せずに起動できるようにする。
+#pragma comment (lib,"assimp-vc143-mt.lib")
+#pragma comment (lib,"zlibstatic.lib")	//静的版assimpは圧縮データの展開にzlibを使うため、一緒にリンクする
+#endif
 
 std::vector<std::vector<AssimpParse::Vertex>> AssimpParse::sVertices;
 std::vector<std::vector<unsigned int>> AssimpParse::sIndices;
