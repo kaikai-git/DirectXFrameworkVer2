@@ -2830,9 +2830,9 @@
                     ],
                     "Enable": true,
                     "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
-                    "MaxOpenAngle": 180.0,
+                    "MaxOpenAngle": 150.0,
                     "MaxPushAngularSpeed": 200.0,
-                    "MinOpenAngle": -180.0,
+                    "MinOpenAngle": -150.0,
                     "PushAngularSpeed": 120.0,
                     "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
