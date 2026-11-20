@@ -1127,8 +1127,8 @@
                     ],
                     "Enable": true,
                     "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
-                    "MaxOpenAngle": 90.0,
-                    "MinOpenAngle": -90.0,
+                    "MaxOpenAngle": 180.0,
+                    "MinOpenAngle": -180.0,
                     "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
@@ -1249,8 +1249,8 @@
                     ],
                     "Enable": true,
                     "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
-                    "MaxOpenAngle": 90.0,
-                    "MinOpenAngle": -90.0,
+                    "MaxOpenAngle": 180.0,
+                    "MinOpenAngle": -180.0,
                     "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
@@ -1371,7 +1371,7 @@
                     ],
                     "Enable": true,
                     "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
-                    "MaxOpenAngle": 90.0,
+                    "MaxOpenAngle": 180.0,
                     "MinOpenAngle": -60.0,
                     "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
@@ -1635,8 +1635,8 @@
                     ],
                     "Enable": true,
                     "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
-                    "MaxOpenAngle": 90.0,
-                    "MinOpenAngle": -90.0,
+                    "MaxOpenAngle": 180.0,
+                    "MinOpenAngle": -180.0,
                     "PushAngularSpeed": 120.0,
                     "Type": "DoorBehaviour"
                 },
