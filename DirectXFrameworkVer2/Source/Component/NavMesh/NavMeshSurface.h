@@ -46,6 +46,14 @@ private:
 
     bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
 
+    /**
+     * @brief NavMeshを残す基準点として、シーン内で有効なNavMeshAgentを持つキャラクターの位置を集める
+     *
+     * NavMeshの上を歩くのはNavMeshAgentを持つキャラクターだけなので、その立ち位置から歩いてたどれない場所は焼かずに済む。
+     * @return 有効なNavMeshAgentを持つGameObjectのワールド座標
+     */
+    std::vector<DirectX::SimpleMath::Vector3> CollectSeedPositions() const;
+
     bool CreateNavMeshDebugMesh(); ///< 完成したDetour NavMeshからデバッグ描画用バッファを生成する
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:

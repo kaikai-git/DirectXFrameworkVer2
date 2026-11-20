@@ -161,11 +161,23 @@ public:
 		std::vector<int>& outIndices
 	);
 
+	/**
+	 * @brief 三角形の集まりからNavMeshを生成する
+	 *
+	 * seedPositionsを渡した場合は、どの基準点からも歩いてたどれない床（外の地面や入れない部屋など）を焼かない。
+	 * 経路探索で行けない場所を残すと、近い点を探す処理がそこを拾って経路を作れなくなるうえ、データも大きくなるため。
+	 * @param vertices 頂点座標（x, y, zの順）
+	 * @param indices 3つで1つの三角形を表す頂点番号
+	 * @param settings 生成の設定
+	 * @param seedPositions NavMeshを残す基準点のワールド座標。空の場合は何も消さない
+	 * @return 生成できた場合はtrue
+	 */
 	bool Build
 	(
 		const std::vector<float>& vertices,
 		const std::vector<int>& indices,
-		const NavigationBuildSetting& settings
+		const NavigationBuildSetting& settings,
+		const std::vector<DirectX::SimpleMath::Vector3>& seedPositions = {}
 	);
 
 	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;

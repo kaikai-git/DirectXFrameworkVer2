@@ -64,6 +64,153 @@ namespace
     {
         return { position.x, position.y, position.z };
     }
+
+    /** @brief Compact Heightfieldの1つの床（span）と、その床がある列の位置 */
+    struct SpanLocation
+    {
+        int x = 0;      // 列の横方向の番号
+        int z = 0;      // 列の奥行き方向の番号
+        int index = -1; // spansとareasを引く床の番号。見つからない場合は-1
+    };
+
+    /**
+     * @brief 基準点に最も近い、歩ける床を探す
+     *
+     * 敵が壁際に立っていると、真下の床は壁からエージェントの半径ぶん削られて、歩けない扱いになっていることがある。
+     * そのため真下の列だけでなく、周りの列まで広げて探す。
+     * @param chf 壁から削った後のCompact Heightfield
+     * @param position 基準点のワールド座標
+     * @param searchCells 真下の列から横方向に探す列の数(マス)
+     * @return 見つかった床。見つからない場合はindexが-1
+     */
+    SpanLocation FindNearestWalkableSpan(const rcCompactHeightfield& chf, const DirectX::SimpleMath::Vector3& position, int searchCells)
+    {
+        //基準点から、出発する床を探す
+        const int centerX = static_cast<int>(std::floor((position.x - chf.bmin[0]) / chf.cs));
+        const int centerZ = static_cast<int>(std::floor((position.z - chf.bmin[2]) / chf.cs));
+
+        SpanLocation nearest;
+        float nearestDistanceSquared = (std::numeric_limits<float>::max)();
+        for (int z = centerZ - searchCells; z <= centerZ + searchCells; ++z)
+        {
+            for (int x = centerX - searchCells; x <= centerX + searchCells; ++x)
+            {
+                if (x < 0 || z < 0 || x >= chf.width || z >= chf.height)
+                {
+                    continue;
+                }
+
+                //1本の列（真上から見たマス1つ）に重なっている床を1枚ずつ見て、基準点に一番近い床を選ぶ
+                const rcCompactCell& cell = chf.cells[x + z * chf.width];
+                const int end = static_cast<int>(cell.index + cell.count);
+
+                
+                for (int index = static_cast<int>(cell.index); index < end; ++index)
+                {
+                    if (chf.areas[index] == RC_NULL_AREA)
+                    {
+                        continue;
+                    }
+
+                    //床が、ワールドのどこにあるかを求める
+                    const float offsetX = chf.bmin[0] + (static_cast<float>(x) + 0.5f) * chf.cs - position.x;
+                    const float offsetY = chf.bmin[1] + static_cast<float>(chf.spans[index].y) * chf.ch - position.y;
+                    const float offsetZ = chf.bmin[2] + (static_cast<float>(z) + 0.5f) * chf.cs - position.z;
+                    const float distanceSquared = offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ;
+
+                    //エージェントとの距離が最小の床を更新
+                    if (distanceSquared < nearestDistanceSquared)
+                    {
+                        nearestDistanceSquared = distanceSquared;
+                        nearest = { x, z, index };
+                    }
+                }
+            }
+        }
+        return nearest;
+    }
+
+    /**
+     * @brief 基準点から歩いてたどれない床を歩けない扱いにし、孤立した場所をNavMeshから除く
+     *
+     * たどる順番は結果に影響しないため、配列をスタックとして使う深さ優先探索でたどる。
+     * @param chf 壁から削った後のCompact Heightfield
+     * @param seedPositions 基準点のワールド座標
+     * @param searchCells 基準点の床を探す範囲（列の数）
+     * @return 歩けない扱いにした床の数。どの基準点も床に乗らなかった場合は、何も消さずに-1
+     */
+    int RemoveUnreachableSpans(rcCompactHeightfield& chf, const std::vector<DirectX::SimpleMath::Vector3>& seedPositions, int searchCells)
+    {
+        std::vector<unsigned char> isReached(static_cast<std::size_t>(chf.spanCount), 0);
+        std::vector<SpanLocation> pending;
+
+        for (const DirectX::SimpleMath::Vector3& seedPosition : seedPositions)
+        {
+            const SpanLocation start = FindNearestWalkableSpan(chf, seedPosition, searchCells);
+            // 床が見つからない基準点と、別の基準点から既に積んだ床は、出発点にしない。
+            if (start.index < 0 || isReached[start.index])
+            {
+                continue;
+            }
+            isReached[start.index] = 1;
+            pending.push_back(start);
+        }
+
+        // 基準点が1つも床に乗らなかった場合に、ステージのNavMeshを全部消してしまわないよう、何もしない。
+        if (pending.empty())
+        {
+            return -1;
+        }
+
+        while (!pending.empty())
+        {
+            const SpanLocation current = pending.back();
+            pending.pop_back();
+
+            const rcCompactSpan& span = chf.spans[current.index];
+
+            //左、奥、右、手前の4方向について検証
+            for (int direction = 0; direction < 4; ++direction)
+            {
+                // この向きの隣へは、段差が高すぎるか天井が低すぎて歩いて行けない。
+                const int connection = rcGetCon(span, direction);
+                if (connection == RC_NOT_CONNECTED)
+                {
+                    continue;
+                }
+
+                // RecastはXZ平面の奥行きをYと呼ぶため、奥行き方向のずれはrcGetDirOffsetYで求める。
+                // 列の床はcells[列].indexから並んでいて、rcGetConは隣の列の何番目の床かを返すため、足すと通し番号になる。
+                const int nextX = current.x + rcGetDirOffsetX(direction);
+                const int nextZ = current.z + rcGetDirOffsetY(direction);
+                const int next = static_cast<int>(chf.cells[nextX + nextZ * chf.width].index) + connection;
+
+                // つながりは壁から削る前に作られているため、削られて歩けなくなった床の先へは進まない。
+                if (chf.areas[next] == RC_NULL_AREA || isReached[next])
+                {
+                    continue;
+                }
+
+                //たどり着けた場合には裏具を立てる
+                isReached[next] = 1;
+                pending.push_back({ nextX, nextZ, next });
+            }
+        }
+
+        //印の無い床を歩けない扱いにする
+        int removedCount = 0;
+        for (int index = 0; index < chf.spanCount; ++index)
+        {
+            //どの出発点からも、たどり着けなかった床をカウント（もともと歩けない床はカウントしない
+
+            if (!isReached[index] && chf.areas[index] != RC_NULL_AREA)
+            {
+                chf.areas[index] = RC_NULL_AREA;
+                ++removedCount;
+            }
+        }
+        return removedCount;
+    }
 }
 
 
@@ -188,7 +335,8 @@ bool NavigationSystem::CollectGeometry(
     return !outVertices.empty() && !outIndices.empty() && outIndices.size() % 3 == 0 ;
 }
 
-bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings)
+bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings,
+    const std::vector<DirectX::SimpleMath::Vector3>& seedPositions)
 {
     if (vertices.empty() ||
         indices.empty() ||
@@ -371,6 +519,22 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     ))
     {
         return false;
+    }
+
+    //資料に書くかも
+    // 基準点から歩いてたどれない床（外の森や、入れない部屋など）を、区画分けの前に歩けない扱いにする。
+    // ここで消した床はポリゴンにならないため、NavMeshのデータそのものが小さくなる。
+    // 段差や天井の高さを考えたつながりと、壁から削った後の通れる幅がそろうこの時点でたどる。
+    // 壁際に立つ基準点の真下の床は、エージェントの半径ぶん削られているため、その幅より少し広く探す。
+    const int seedSearchCells = config.walkableRadius + 2;
+    const int removedSpanCount = RemoveUnreachableSpans(*compactHeightfield, seedPositions, seedSearchCells);
+    if (removedSpanCount > 0)
+    {
+        std::cout << "Removed unreachable spans: " << removedSpanCount << std::endl;
+    }
+    else if (removedSpanCount < 0 && !seedPositions.empty())
+    {
+        std::cerr << "NavigationSystem: No seed is on the walkable area. Isolated areas are kept." << std::endl;
     }
 
     //成功ログする

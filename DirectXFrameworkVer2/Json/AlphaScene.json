@@ -306,15 +306,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 126.50249481201172,
-                        "y": 540.7561645507813,
-                        "z": -83.68637084960938
+                        "x": 92.09623718261719,
+                        "y": 382.053955078125,
+                        "z": -82.95671081542969
                     },
                     "Rotation": {
-                        "w": 0.7858437299728394,
-                        "x": 0.6183978319168091,
-                        "y": -0.004564803559333086,
-                        "z": 0.003592145163565874
+                        "w": 0.791917085647583,
+                        "x": 0.6098577380180359,
+                        "y": -0.024303432554006577,
+                        "z": 0.018716147169470787
                     },
                     "Scale": {
                         "x": 2.0,
@@ -790,6 +790,7 @@
                     "PresenceSpreadRadius": 30.0,
                     "ProbeHeight": 4.0,
                     "Type": "EnemyAreaAwareness",
+                    "UnseenPatrol": true,
                     "UnseenRecoveryTime": 60.0
                 },
                 {
@@ -2182,7 +2183,7 @@
                     "Type": "MeshCollider"
                 },
                 {
-                    "AgentHeight": 6.0,
+                    "AgentHeight": 20.0,
                     "AgentMaxClimb": 0.4000000059604645,
                     "AgentMaxSlope": 45.0,
                     "AgentRadius": 4.0,
@@ -2296,6 +2297,8 @@
                 },
                 {
                     "AngularDamping": 100.0,
+                    "CloseSnapAngle": 5.0,
+                    "CloseSnapSpeed": 15.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2304,8 +2307,10 @@
                     "Enable": true,
                     "HingeObject": "5c155540-6b8e5edd-2a5c558e-2463e225",
                     "MaxOpenAngle": 90.0,
+                    "MaxPushAngularSpeed": 200.0,
                     "MinOpenAngle": -90.0,
                     "PushAngularSpeed": 120.0,
+                    "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2418,6 +2423,8 @@
                 },
                 {
                     "AngularDamping": 100.0,
+                    "CloseSnapAngle": 5.0,
+                    "CloseSnapSpeed": 15.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2426,8 +2433,10 @@
                     "Enable": true,
                     "HingeObject": "24c4d0de-91585b2e-3ce49a80-91e4f4c8",
                     "MaxOpenAngle": 90.0,
+                    "MaxPushAngularSpeed": 200.0,
                     "MinOpenAngle": -90.0,
                     "PushAngularSpeed": 120.0,
+                    "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2540,6 +2549,8 @@
                 },
                 {
                     "AngularDamping": 100.0,
+                    "CloseSnapAngle": 5.0,
+                    "CloseSnapSpeed": 15.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2548,8 +2559,10 @@
                     "Enable": true,
                     "HingeObject": "19e9b9b6-2180124d-e6246eb7-313fcc8a",
                     "MaxOpenAngle": 90.0,
+                    "MaxPushAngularSpeed": 200.0,
                     "MinOpenAngle": -60.0,
                     "PushAngularSpeed": 120.0,
+                    "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2662,6 +2675,8 @@
                 },
                 {
                     "AngularDamping": 100.0,
+                    "CloseSnapAngle": 5.0,
+                    "CloseSnapSpeed": 15.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2670,8 +2685,10 @@
                     "Enable": true,
                     "HingeObject": "803b88e1-7e8d3d8b-f6adb2c9-71714e7c",
                     "MaxOpenAngle": 90.0,
+                    "MaxPushAngularSpeed": 200.0,
                     "MinOpenAngle": -90.0,
                     "PushAngularSpeed": 120.0,
+                    "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
                 },
                 {
@@ -2804,6 +2821,8 @@
                 },
                 {
                     "AngularDamping": 100.0,
+                    "CloseSnapAngle": 5.0,
+                    "CloseSnapSpeed": 15.0,
                     "CreakSounds": [
                         "DoorCreakA",
                         "DoorCreakB",
@@ -2812,8 +2831,10 @@
                     "Enable": true,
                     "HingeObject": "975ed0c5-cf38e57d-2730250d-c93ce83e",
                     "MaxOpenAngle": 90.0,
+                    "MaxPushAngularSpeed": 200.0,
                     "MinOpenAngle": -90.0,
                     "PushAngularSpeed": 120.0,
+                    "PushReferenceSpeed": 18.0,
                     "Type": "DoorBehaviour"
                 },
                 {

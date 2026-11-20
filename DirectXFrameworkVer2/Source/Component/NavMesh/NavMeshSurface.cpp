@@ -4,6 +4,7 @@
 #include "GameObject.h"
 #include "NavigationSystem.h"
 #include "NavigationBuildSource.h"
+#include "NavMeshAgent.h"
 
 /**
  * @brief NavMeshSurfaceを初期化する
@@ -19,8 +20,12 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
 	RegisterStringProperty("NavMeshFilePath", "NavMeshFilePath", mNavMeshFilePath, PropertyFlags::Serialize);
 	RegisterFloatProperty("CellSize", "CellSize", mBuildSettings.cellSize, .01f, .01f, 2.0f);
 	RegisterFloatProperty("CellHeight", "CellHeight", mBuildSettings.cellHeight, .01f, .01f, 2.0f);
-	RegisterFloatProperty("AgentHeight", "AgentHeight", mBuildSettings.agentHeight, .1f, 0.0f, 10.0f);
-	RegisterFloatProperty("AgentRadius", "AgentRadius", mBuildSettings.agentRadius, .05f, 0.0f, 5.0f);
+	// AlphaSceneはステージを約5倍に拡大しているため、机の高さが約12、敵の目の高さが19、ドアが約34になる。
+	// 敵が机の下をくぐれないよう、その高さより大きいAgentHeightを設定できる上限にする。
+	// 上限はJSONの読み込み時にも値を切り詰めるため、Inspectorだけでなく保存した値にも効く。
+	RegisterFloatProperty("AgentHeight", "AgentHeight", mBuildSettings.agentHeight, .1f, 0.0f, 100.0f);
+	// 敵のカプセルの半径（約4.2）より少し大きい値を設定できるよう、高さと同じく拡大後の大きさに合わせる。
+	RegisterFloatProperty("AgentRadius", "AgentRadius", mBuildSettings.agentRadius, .05f, 0.0f, 20.0f);
 	RegisterFloatProperty("AgentMaxClimb", "AgentMaxClimb", mBuildSettings.agentMaxClimb, .05f, 0.0f, 5.0f);
 	RegisterFloatProperty("AgentMaxSlope", "AgentMaxSlope", mBuildSettings.agentMaxSlope, 1.0f, 0.0f, 89.0f);
 	RegisterFloatProperty("RegionMinSize", "RegionMinSize", mBuildSettings.regionMinSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
@@ -107,7 +112,8 @@ bool NavMeshSurface::Build()
     }
 
     //Recast／DetourのNavMeshを生成する
-    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings);
+    // 敵の立ち位置を基準点として渡し、そこから歩いてたどれない外の地面などは焼かない。
+    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings,CollectSeedPositions());
     if (!recastResult)
     {
         std::cerr << "Recast heightfield build failed."  << std::endl;
@@ -255,6 +261,30 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
 
     return !outSources.empty();
 
+}
+
+std::vector<DirectX::SimpleMath::Vector3> NavMeshSurface::CollectSeedPositions() const
+{
+    std::vector<DirectX::SimpleMath::Vector3> seedPositions;
+    Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
+    if (!currentScene)
+    {
+        return seedPositions;
+    }
+
+    for (GameObject* gameObject : currentScene->GetRawCurrentSceneGameObjects())
+    {
+        NavMeshAgent* agent = gameObject->GetComponent<NavMeshAgent>();
+        Transform* transform = gameObject->GetComponent<Transform>();
+
+        // 無効なキャラクターはNavMeshの上を歩かないため、その周りだけを残す理由が無い。
+        if (!gameObject->IsActive() || !agent || !agent->IsEnabled() || !transform)
+        {
+            continue;
+        }
+        seedPositions.push_back(transform->GetWorldPosition());
+    }
+    return seedPositions;
 }
 
 
