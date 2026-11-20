@@ -6,7 +6,7 @@
 #include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
 #include "Physics/RandomUtility.h"
-#include "Render/Particle/ParticleEffectLibrary.h"
+#include "Render/ParticleEffectLibrary.h"
 #include <algorithm>
 #include <cfloat>
 #include <cmath>

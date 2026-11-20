@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
-#include "Render/Particle/ParticleEffect.h"
-#include "Render/Particle/ParticleEffectEditor.h"
-#include "Render/Particle/ParticleSystem.h"
+#include "Render/ParticleEffect.h"
+#include "Render/ParticleEffectEditor.h"
+#include "Render/ParticleSystem.h"
 #include "GameObject/GameObjectReference.h"
 #include <memory>
 #include <string>

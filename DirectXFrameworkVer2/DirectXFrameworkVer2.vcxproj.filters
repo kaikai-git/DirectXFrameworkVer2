@@ -724,16 +724,16 @@
     <ClCompile Include="Source\System\Render\SpriteQuadRenderer.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Render\Particle\ParticleEffect.cpp">
+    <ClCompile Include="Source\System\Render\ParticleEffect.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Render\Particle\ParticleEffectEditor.cpp">
+    <ClCompile Include="Source\System\Render\ParticleEffectEditor.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Render\Particle\ParticleEffectLibrary.cpp">
+    <ClCompile Include="Source\System\Render\ParticleEffectLibrary.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Render\Particle\ParticleSystem.cpp">
+    <ClCompile Include="Source\System\Render\ParticleSystem.cpp">
       <Filter>System\Render</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Render\TrajectoryRibbonRenderer.cpp">
@@ -1420,16 +1420,16 @@
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Render\Particle\ParticleEffect.h">
+    <ClInclude Include="Source\System\Render\ParticleEffect.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Render\Particle\ParticleEffectEditor.h">
+    <ClInclude Include="Source\System\Render\ParticleEffectEditor.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Render\Particle\ParticleEffectLibrary.h">
+    <ClInclude Include="Source\System\Render\ParticleEffectLibrary.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Render\Particle\ParticleSystem.h">
+    <ClInclude Include="Source\System\Render\ParticleSystem.h">
       <Filter>System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h">
