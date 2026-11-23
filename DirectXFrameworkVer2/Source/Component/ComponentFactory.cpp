@@ -19,6 +19,7 @@
 #include "Enemy/EnemyAreaAwareness.h"
 #include "NavMeshSurface.h"
 #include "NavMeshAgent.h"
+#include "NavMeshObstacle.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Enemy/EnemyHearing.h"
 #include "EnemyTouch.h"
@@ -118,6 +119,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(WeaponSparkEmitter)
     REGISTER_COMPONENT(NavMeshSurface)
     REGISTER_COMPONENT(NavMeshAgent)
+    REGISTER_COMPONENT(NavMeshObstacle)
     REGISTER_COMPONENT(LightComponent)
     REGISTER_COMPONENT(ParticleEmitter)
     REGISTER_COMPONENT(BloodEmitter)

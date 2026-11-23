@@ -5,6 +5,10 @@
 #include "NavigationSystem.h"
 #include "NavigationBuildSource.h"
 #include "NavMeshAgent.h"
+#include "NavMeshObstacle.h"
+#include "DoorBehaviour.h"
+#include "DoorBarricade.h"
+#include <unordered_set>
 
 /**
  * @brief NavMeshSurfaceを初期化する
@@ -18,6 +22,7 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
 	RegisterBoolProperty("DrawInputGeometry", "Draw Input Geometry", mDrawInputGeometry);
 	RegisterBoolProperty("DrawNavMesh", "Draw NavMesh", mDrawNavMesh);
 	RegisterStringProperty("NavMeshFilePath", "NavMeshFilePath", mNavMeshFilePath, PropertyFlags::Serialize);
+	RegisterBoolProperty("ExcludeOperableDoors", "Exclude Operable Doors", mExcludeOperableDoors);
 	RegisterFloatProperty("CellSize", "CellSize", mBuildSettings.cellSize, .01f, .01f, 2.0f);
 	RegisterFloatProperty("CellHeight", "CellHeight", mBuildSettings.cellHeight, .01f, .01f, 2.0f);
 	// AlphaSceneはステージを約5倍に拡大しているため、机の高さが約12、敵の目の高さが19、ドアが約34になる。
@@ -39,9 +44,11 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
   
 }
 
+/** @brief EditからPlayへ切り替えた場合も、家具の有効状態をゲーム中の経路探索へ反映する */
 void NavMeshSurface::StartRuntime()
 {
 	InitDebugVisuals();
+    RefreshObstacleBlocks();
 }
 
 /**
@@ -60,7 +67,10 @@ void NavMeshSurface::InitDebugVisuals()
 	if (mDebugInitialized) return;
 	mDebugInitialized = true;
     //セーブしているNavMeshデータがある場合はそれを呼び出す
-    const bool result = NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath);
+    if (NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath))
+    {
+        RefreshObstacleBlocks();
+    }
 
     // 敵の経路探索に必要なNavMeshの読み込みは上で済んでいる。
     // Releaseビルドでは表示しないため、NavMeshの形を線にしたGPUバッファとデバッグ線用シェーダーは作らない。
@@ -80,17 +90,16 @@ void NavMeshSurface::InitDebugVisuals()
 }
 
 /**
- * @brief StaticMeshデータをRecastに対応するデータ構造に変換し
- * デバッグ描画データを作成
- *
- * @return 
+ * @brief 静的な形状と家具の遮断範囲をベイクし、シーンで使うNavMeshを保存する
+ * @return ベイクと保存に成功した場合はtrue
  */
 bool NavMeshSurface::Build()
 {
     //シーン内のナビメッシュ元を集める
     std::vector<NavigationBuildSource> source{};
-   
-    const bool correctResult = CollectBuildSource(source);
+    std::vector<NavigationObstacleVolume> obstacles;
+
+    const bool correctResult = CollectBuildSource(source, obstacles);
     if (!correctResult)
     {
         std::cerr << "CollectGeometory failed" << std::endl;
@@ -113,7 +122,7 @@ bool NavMeshSurface::Build()
 
     //Recast／DetourのNavMeshを生成する
     // 敵の立ち位置を基準点として渡し、そこから歩いてたどれない外の地面などは焼かない。
-    const bool recastResult = NavigationSystem::GetInstance().Build(vertices,indices,mBuildSettings,CollectSeedPositions());
+    const bool recastResult = NavigationSystem::GetInstance().Build(vertices, indices, mBuildSettings, CollectSeedPositions(), obstacles);
     if (!recastResult)
     {
         std::cerr << "Recast heightfield build failed."  << std::endl;
@@ -121,6 +130,8 @@ bool NavMeshSurface::Build()
         return false;
     }
 
+
+    RefreshObstacleBlocks();
 
     std::cout  << "CollectGeometry result: "
         << std::boolalpha
@@ -161,7 +172,7 @@ bool NavMeshSurface::Build()
     const bool resultSave = NavigationSystem::GetInstance().SaveNavMesh(mNavMeshFilePath);
     std::cout << "Save NavMesh: " << std::boolalpha << resultSave << std::endl;
 
-    return result;
+    return resultSave;
 }
 
 /**
@@ -224,20 +235,58 @@ void NavMeshSurface::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief シーン内のNavMeshを反映するデータを集める
+ * @brief 静的な形状と、家具が実行時に塞ぐ範囲を別々に集める
  * @param outSources Recast入力へ使用するメッシュとワールド行列の配列
+ * @param outObstacles 床を切り分ける家具の遮断範囲
  * @return 1件以上の有効な生成元を収集できた場合true
  */
-bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const
+bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outSources,
+    std::vector<NavigationObstacleVolume>& outObstacles) const
 {
     outSources.clear();
-    Scene* curentScene = SceneManager::GetInstance().GetCurrentScene();
+    outObstacles.clear();
+    const Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
+    if (!currentScene)
+    {
+        return false;
+    }
 
-    const std::vector<GameObject*> gameObjects = curentScene->GetRawCurrentSceneGameObjects();
+    const auto gameObjects = currentScene->GetRawCurrentSceneGameObjects();
+    std::vector<GameObject*> obstacleHierarchy;
+    for (GameObject* gameObject : gameObjects)
+    {
+        const auto* obstacle = gameObject->GetComponent<NavMeshObstacle>();
+        if (!obstacle || !obstacle->IsEnabled() || !gameObject->IsActive() || gameObject->IsDestroyed())
+        {
+            continue;
+        }
+
+        obstacleHierarchy.push_back(gameObject);
+        auto volume = obstacle->GetWorldVolume(mBuildSettings.agentRadius);
+        if (!volume.footprint.empty())
+        {
+            outObstacles.push_back(std::move(volume));
+        }
+    }
+
+    // 子に分かれた家具の形状も範囲で置き換える。障害物の子孫だけをたどり、全メッシュの祖先探索を避ける。
+    std::unordered_set<const GameObject*> obstacleObjects;
+    while (!obstacleHierarchy.empty())
+    {
+        const GameObject* object = obstacleHierarchy.back();
+        obstacleHierarchy.pop_back();
+        // 階層内に別の障害物があっても、その子孫は一度だけ調べればよい。
+        if (!obstacleObjects.insert(object).second)
+        {
+            continue;
+        }
+        const auto children = object->GetChildren();
+        obstacleHierarchy.insert(obstacleHierarchy.end(), children.begin(), children.end());
+    }
 
     for (GameObject* gameObject : gameObjects)
     {
-        if(!gameObject->IsActive())
+        if (!gameObject->IsActive() || gameObject->IsDestroyed() || obstacleObjects.contains(gameObject))
         {
             continue;
         }
@@ -245,10 +294,22 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
         Transform* transform = gameObject->GetComponent<Transform>();
 
-        // GameObjectが有効でもMeshRenderer自体が無効なら描画対象ではないため、ベイク形状にも含めない。
-        if (!meshRenderer || !meshRenderer->IsEnabled() || !transform)
+        // 無効な描画メッシュと、移動する小物など静的な歩行面を変えるべきでないメッシュはベイクに含めない。
+        if (!meshRenderer || !meshRenderer->IsEnabled() || !meshRenderer->IsIncludedInNavMeshBake() || !transform)
         {
             continue;
+        }
+
+        if (mExcludeOperableDoors)
+        {
+            // 開閉できるドアを閉じた姿勢で焼くと、基準点から隣の部屋へ渡れず巡回範囲まで消えてしまう。
+            // 初期状態で板により封鎖されたドアは、開閉可能な通路として扱わない。
+            const auto* door = gameObject->GetComponent<DoorBehaviour>();
+            const auto* barricade = gameObject->GetComponent<DoorBarricade>();
+            if (door && door->IsEnabled() && (!barricade || !barricade->IsEnabled() || barricade->IsCleared()))
+            {
+                continue;
+            }
         }
 
         std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
@@ -261,6 +322,22 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
 
     return !outSources.empty();
 
+}
+
+void NavMeshSurface::RefreshObstacleBlocks() const
+{
+    const Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
+    if (!currentScene)
+    {
+        return;
+    }
+    for (GameObject* object : currentScene->GetRawCurrentSceneGameObjects())
+    {
+        if (auto* obstacle = object->GetComponent<NavMeshObstacle>())
+        {
+            obstacle->RefreshBlock();
+        }
+    }
 }
 
 std::vector<DirectX::SimpleMath::Vector3> NavMeshSurface::CollectSeedPositions() const

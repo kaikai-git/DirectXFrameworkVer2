@@ -44,17 +44,28 @@ private:
 	// 線のデバッグ描画
 	static void DrawLine(Renderer* renderer);
 	
-	static void DrawCone(Renderer* renderer);
+	struct DebugPrism
+	{
+		std::vector<DirectX::SimpleMath::Vector2> footprint;
+		float minY = 0.0f;
+		float maxY = 0.0f;
+		DirectX::SimpleMath::Color color;
+		DebugDrawCategory category = DebugDrawCategory::Other;
+	};
 
+	static void DrawVolumes(Renderer* renderer);
+	static void DrawPrisms(Renderer* renderer);
 
 	static std::vector<DebugLine> sDebugLines;     // 線の描画リスト
 	static std::vector<DebugLine> sTimedDebugLines; // 指定時間表示する線の描画リスト
 	static std::vector<DebugCone> sDebugCones; // このフレームに描画するコーン
+	static std::vector<DebugPrism> sDebugPrisms;
 
 	static DebugDrawCategory sCurrentCategory;	// Add系関数で登録する図形に付与するカテゴリ
 	static std::size_t sViewPassLineCount;		// ビューのPass開始時点で登録済みだった線の数
 	static std::size_t sViewPassTimedLineCount;	// ビューのPass開始時点で登録済みだった寿命付きの線の数
 	static std::size_t sViewPassConeCount;		// ビューのPass開始時点で登録済みだったコーンの数
+	static std::size_t sViewPassPrismCount;
 
 public:
 	/**
@@ -103,6 +114,19 @@ public:
 		const DirectX::SimpleMath::Vector3& color,
 		float alpha = 0.2f,
 		int segmentCount = 32);
+
+	/**
+	 * @brief 水平な凸輪郭を指定の高さまで伸ばした角柱を、透過色で塗りつぶす
+	 * @param footprint ワールドXZ平面で反時計回りに並べた凸輪郭
+	 * @param minY 底面のワールド高さ
+	 * @param maxY 上面のワールド高さ
+	 * @param color 塗りつぶしの色と不透明度
+	 */
+	static void AddFilledPrism(
+		const std::vector<DirectX::SimpleMath::Vector2>& footprint,
+		float minY,
+		float maxY,
+		const DirectX::SimpleMath::Color& color);
 
 	/**
 	 * @brief XZ平面上に円を描画する線を登録する

@@ -21,6 +21,7 @@ MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string model
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterBoolProperty("DrawMesh", "Draw Input Geometry", mDrawMesh);
+	RegisterBoolProperty("IncludeInNavMeshBake", "Include in NavMesh Bake", mIsIncludedInNavMeshBake);
 	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
 	RegisterBoolProperty("OutlineEnabled", "Outline Enabled", mOutlineEnabled);
 	RegisterFloatProperty("OutlineWidth", "Outline Width (local units)", mOutlineWidth, 0.001f, 0.0f, 1.0f);

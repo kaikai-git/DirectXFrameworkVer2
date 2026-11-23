@@ -5,6 +5,7 @@
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include <algorithm>
+#include <optional>
 class Transform;
 /**
  * @brief ナビメッシュで求めた経路に沿って、キャラクターを実際に移動させる
@@ -22,6 +23,9 @@ class NavMeshAgent :public Component
 	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
 	bool mHasPath = false;
 	bool mHasArrived = false;                             //設定した経路の最終地点へ到着したか
+	std::optional<DirectX::SimpleMath::Vector3> mDestination;
+	bool mAllowsClosestReachable = false;
+	unsigned int mPathRevision = 0;
 	DirectX::SimpleMath::Vector3 mMoveDirection =
 		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
@@ -56,6 +60,11 @@ public:
 	 * @return 経路を設定できた場合はtrue
 	 */
 	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& destination);
+	/**
+	 * @brief 家具の破壊などで通路が変わった後、現在地から最後に指定した目的地へ経路を引き直す
+	 * @return 目的地が残っており、新しい経路を取得できた場合はtrue
+	 */
+	bool Repath();
 	void Stop();
 	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }
 	bool HasPath() const{return mHasPath;}

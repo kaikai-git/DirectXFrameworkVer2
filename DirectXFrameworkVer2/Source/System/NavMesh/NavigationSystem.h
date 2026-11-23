@@ -2,8 +2,12 @@
 #include "NavigationBuildSource.h"
 #include <vector>
 #include "NavigationBuildSetting.h"
+#include "NavigationObstacleVolume.h"
 #include "DetourNavMesh.h"
+#include <map>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 class dtNavMesh;
 class dtNavMeshQuery;
 class dtQueryFilter;
@@ -27,6 +31,7 @@ private:
 
 	static constexpr int MaxQueryNodes = 2048;	// 経路を探す途中で調査・記録できる量
 	static constexpr unsigned short NavFlagWalk = 0x01; //歩いて通行可能であることを表す 検索フィルタ
+	static constexpr unsigned short NavFlagBlocked = 0x02; // 家具が一つ以上残っている間だけ検索対象から外す
 	static constexpr unsigned char NavAreaGround = 0;        //通常の地面を表すAreaID
 	// IsStraightWalkableで直進中に通過したポリゴンを記録できる数。
 	// グリッドの隣接ノード同士のような短い区間の判定に使うため、これを超える区間は直進できないものとして扱う。
@@ -51,6 +56,11 @@ private:
 	// NavMeshを破棄・差し替えるたびに増やす番号。
 	// NavMeshから派生データを作るComponentが、焼き直しやシーンの読み込み直しを検知して作り直すために使う。
 	unsigned int mNavMeshGeneration = 0;
+	unsigned int mPathRevision = 0;
+	using ObstaclePolygons = std::map<std::string, std::vector<dtPolyRef>>;
+	ObstaclePolygons mObstaclePolygons;
+	std::unordered_set<std::string> mBlockingObstacles;
+	std::unordered_map<dtPolyRef, unsigned int> mBlockCounts;
 	// 通常の位置補正は近距離に限定し、別フロアへの誤吸着を防ぐ。
 	DirectX::SimpleMath::Vector3 mSearchExtents = DirectX::SimpleMath::Vector3(14.0f, 18.0f, 14.0f);
 	// 目的地だけはNavMeshの端から外れたターゲットに対応できるよう、再検索範囲を広げる。
@@ -103,6 +113,23 @@ public:
 	 * @return 現在のNavMeshの世代番号
 	 */
 	unsigned int GetNavMeshGeneration() const { return mNavMeshGeneration; }
+	unsigned int GetPathRevision() const { return mPathRevision; }
+
+	/**
+	 * @brief ベイク済みの家具が塞ぐポリゴンに、通行制限を追加または解除する
+	 * @param ownerID 家具のGameObjectのUUID
+	 * @param blocked 家具が通路を塞いでいる場合はtrue。同じ状態の再指定は無視する
+	 */
+	void SetObstacleBlocked(const std::string& ownerID, bool blocked);
+
+	bool HasObstaclePolygons(const std::string& ownerID) const;
+
+	/**
+	 * @brief 指定した家具の担当範囲で現在も通行禁止のポリゴンの輪郭を集める
+	 * @param ownerID 家具のGameObjectのUUID
+	 * @param outEdges 線分の始点・終点を2頂点ずつ格納する配列
+	 */
+	void CollectBlockedObstacleEdges(const std::string& ownerID, std::vector<DirectX::SimpleMath::Vector3>& outEdges) const;
 
 	/**
 	 * @brief 読み込み済みNavMeshの全タイルを囲む範囲を求める
@@ -170,6 +197,7 @@ public:
 	 * @param indices 3つで1つの三角形を表す頂点番号
 	 * @param settings 生成の設定
 	 * @param seedPositions NavMeshを残す基準点のワールド座標。空の場合は何も消さない
+	 * @param obstacles 歩行面を分割し、家具ごとの通行制限を設定する範囲
 	 * @return 生成できた場合はtrue
 	 */
 	bool Build
@@ -177,7 +205,8 @@ public:
 		const std::vector<float>& vertices,
 		const std::vector<int>& indices,
 		const NavigationBuildSetting& settings,
-		const std::vector<DirectX::SimpleMath::Vector3>& seedPositions = {}
+		const std::vector<DirectX::SimpleMath::Vector3>& seedPositions = {},
+		const std::vector<NavigationObstacleVolume>& obstacles = {}
 	);
 
 	bool CollectNavMeshDebugGeometry(std::vector<float>& outVertices, std::vector<unsigned int>& outLineIndices, std::vector<unsigned int>& outTriangleIndices) const;

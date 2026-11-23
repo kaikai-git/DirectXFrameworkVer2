@@ -2196,7 +2196,8 @@
                     "EdgeMaxError": 1.2999999523162842,
                     "EdgeMaxLength": 12.0,
                     "Enable": true,
-                    "NavMeshFilePath": "assets/NavMesh/Alpha_Kitchen_v13.navmesh",
+                    "ExcludeOperableDoors": true,
+                    "NavMeshFilePath": "assets/NavMesh/Alpha_Kitchen_v15.navmesh",
                     "RegionMergeSize": 20.0,
                     "RegionMinSize": 8.0,
                     "Type": "NavMeshSurface",
@@ -3371,6 +3372,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "IncludeInNavMeshBake": false,
                     "ModelPass": "clock_v04_MinuteHand_GEO",
                     "OutlineColor": {
                         "a": 1.0,
@@ -3690,6 +3692,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "IncludeInNavMeshBake": false,
                     "ModelPass": "lighter_closed_v02_GEO",
                     "OutlineColor": {
                         "a": 1.0,
@@ -3855,6 +3858,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "IncludeInNavMeshBake": false,
                     "ModelPass": "crowbar_v01_GEO",
                     "OutlineColor": {
                         "a": 1.0,
@@ -4395,6 +4399,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "IncludeInNavMeshBake": false,
                     "ModelPass": "GEO_Bottle_002",
                     "OutlineColor": {
                         "a": 1.0,
@@ -4525,6 +4530,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
+                    "IncludeInNavMeshBake": false,
                     "ModelPass": "GEO_Bottle_002",
                     "OutlineColor": {
                         "a": 1.0,
@@ -4702,6 +4708,21 @@
                         "z": 2.5335309505462646
                     },
                     "Type": "BoxCollider"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.0677341938018799,
+                        "z": 3.5762786865234375e-07
+                    },
+                    "Enable": true,
+                    "ExtraPadding": 0.0,
+                    "Size": {
+                        "x": 4.023843288421631,
+                        "y": 2.335468864440918,
+                        "z": 2.5335309505462646
+                    },
+                    "Type": "NavMeshObstacle"
                 },
                 {
                     "Enable": true,

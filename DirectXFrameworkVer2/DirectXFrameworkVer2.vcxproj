@@ -252,6 +252,7 @@
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshObstacle.cpp" />
     <ClCompile Include="Source\System\Render\Text\TextRenderer.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
@@ -476,6 +477,8 @@
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshObstacle.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationObstacleVolume.h" />
     <ClInclude Include="Source\System\Render\Text\TextRenderer.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
