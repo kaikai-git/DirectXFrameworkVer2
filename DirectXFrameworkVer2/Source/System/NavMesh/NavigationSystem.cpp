@@ -1,6 +1,7 @@
 ﻿#include "NavigationSystem.h"
 #include "StaticMesh.h"
 #include "Recast.h"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <iostream>
@@ -9,6 +10,8 @@
 #include "DetourNavMeshBuilder.h"
 #include "DetourNavMeshQuery.h"
 #include <array>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -19,7 +22,9 @@ namespace
     //Detourで生成したNavMeshをファイルへ保存・読み込みするための、バイナリ形式
        
     constexpr int NavMeshFileMagic = 0x4D534554;  //読み込んだファイルが、本当に自分のNavMeshファイルかを判定するための識別番号
-    constexpr int NavMeshFileVersion = 1;         //ファイル形式のバージョン 将来データ構造を変更した時はカウントアップする
+    constexpr int LegacyNavMeshFileVersion = 1;
+    constexpr int NavMeshFileVersion = 2;        // タイルの後ろに家具のUUIDとポリゴン参照の対応を保存する
+    constexpr std::uint32_t MaxObstacleIDLength = 128;
 
     //NavMeshファイルの先頭に保存する情報
     struct NavMeshFileHeader
@@ -211,6 +216,103 @@ namespace
         }
         return removedCount;
     }
+
+    using ObstacleCoverage = std::array<std::vector<std::size_t>, RC_WALKABLE_AREA>;
+
+    /**
+     * @brief 各床の遮断元の組み合わせをRecastの領域種別として記録する
+     * @param chf 静的壁からエージェントの半径ぶん削った後の歩行面
+     * @param obstacles 家具ごとの水平輪郭と高さ範囲
+     * @param outCoverage 領域種別ごとに、その床を塞ぐ家具の添字を記録する配列
+     * @return Recastが表現できる領域種別の数に収まった場合はtrue
+     */
+    bool MarkObstacleAreas(rcCompactHeightfield& chf, const std::vector<NavigationObstacleVolume>& obstacles,
+        ObstacleCoverage& outCoverage)
+    {
+        using DirectX::SimpleMath::Vector2;
+        std::map<int, std::vector<std::size_t>> spanCoverage;
+        for (std::size_t obstacleIndex = 0; obstacleIndex < obstacles.size(); ++obstacleIndex)
+        {
+            const auto& obstacle = obstacles[obstacleIndex];
+            if (obstacle.footprint.size() < 3)
+            {
+                continue;
+            }
+
+            Vector2 minXZ = obstacle.footprint.front();
+            Vector2 maxXZ = minXZ;
+            for (const Vector2& vertex : obstacle.footprint)
+            {
+                minXZ = Vector2::Min(minXZ, vertex);
+                maxXZ = Vector2::Max(maxXZ, vertex);
+            }
+
+            // 輪郭を囲む列だけを調べ、列の中央を基準にして水平境界をセル単位で分ける。
+            const int minX = static_cast<int>(std::clamp(std::floor((minXZ.x - chf.bmin[0]) / chf.cs), 0.0f, float(chf.width)));
+            const int maxX = static_cast<int>(std::clamp(std::floor((maxXZ.x - chf.bmin[0]) / chf.cs), -1.0f, float(chf.width - 1)));
+            const int minZ = static_cast<int>(std::clamp(std::floor((minXZ.y - chf.bmin[2]) / chf.cs), 0.0f, float(chf.height)));
+            const int maxZ = static_cast<int>(std::clamp(std::floor((maxXZ.y - chf.bmin[2]) / chf.cs), -1.0f, float(chf.height - 1)));
+            for (int z = minZ; z <= maxZ; ++z)
+            {
+                for (int x = minX; x <= maxX; ++x)
+                {
+                    const Vector2 center(chf.bmin[0] + (x + 0.5f) * chf.cs, chf.bmin[2] + (z + 0.5f) * chf.cs);
+                    bool isInside = true;
+                    // 反時計回りの凸多角形では、全ての辺の左側にある列だけが家具の足元に含まれる。
+                    for (std::size_t i = 0; i < obstacle.footprint.size(); ++i)
+                    {
+                        const Vector2& vertex = obstacle.footprint[i];
+                        const Vector2 edge = obstacle.footprint[(i + 1) % obstacle.footprint.size()] - vertex;
+                        const Vector2 offset = center - vertex;
+                        if (edge.x * offset.y - edge.y * offset.x < 0.0f)
+                        {
+                            isInside = false;
+                            break;
+                        }
+                    }
+                    if (!isInside)
+                    {
+                        continue;
+                    }
+
+                    const rcCompactCell& cell = chf.cells[x + z * chf.width];
+                    for (int index = cell.index; index < int(cell.index + cell.count); ++index)
+                    {
+                        if (chf.areas[index] == RC_NULL_AREA)
+                        {
+                            continue;
+                        }
+                        // 床面の高さはボクセルの上端に丸められるため、その1セル分だけを判定に含める。
+                        // エージェントの高さまで広げると、家具の下の階まで塞いでしまう。
+                        const float floorTop = chf.bmin[1] + chf.spans[index].y * chf.ch;
+                        if (floorTop >= obstacle.minY && floorTop - chf.ch <= obstacle.maxY)
+                        {
+                            spanCoverage[index].push_back(obstacleIndex);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 重なりと単独の範囲を分けておくと、片方だけ解除した場合も共有部分を塞いでおける。
+        // ここで使う種別はベイク中だけのもので、実行時はポリゴンごとの遮断数で管理する。
+        std::map<std::vector<std::size_t>, unsigned char> areaByCoverage;
+        for (const auto& [spanIndex, coverage] : spanCoverage)
+        {
+            const auto [entry, inserted] = areaByCoverage.try_emplace(coverage, static_cast<unsigned char>(areaByCoverage.size() + 1));
+            const unsigned char area = entry->second;
+            if (area >= RC_WALKABLE_AREA)
+            {
+                return false;
+            }
+            if (inserted)
+            {
+                outCoverage[area] = coverage;
+            }
+            chf.areas[spanIndex] = area;
+        }
+        return true;
+    }
 }
 
 
@@ -219,7 +321,7 @@ dtQueryFilter NavigationSystem::CreateWalkableFilter()
     dtQueryFilter filter; //dtQueryFilter なビメッシュ上のどのポリゴンを検索対象にするかを決めるフィルター
 
     filter.setIncludeFlags(NavFlagWalk);  //NavFlagWalkフラグを持つポリゴンだけ含める
-    filter.setExcludeFlags(0);              //除外フラグを設定する 0はなし
+    filter.setExcludeFlags(NavFlagBlocked); // 家具が残っている面は経路・位置検索の両方から除く
 
     return filter;
 }
@@ -229,6 +331,7 @@ NavigationSystem::~NavigationSystem()
     Clear();
 }
 
+/** @brief メッシュと、それに属するポリゴン参照をまとめて破棄する */
 void NavigationSystem::Clear()
 {
     if (mNavMeshQuery)
@@ -246,6 +349,79 @@ void NavigationSystem::Clear()
     // BuildとLoadNavMeshは新しいNavMeshへ差し替える直前に必ずここを通るため、
     // 破棄と差し替えの両方をこの1か所で派生データの作り直しのきっかけにできる。
     ++mNavMeshGeneration;
+    ++mPathRevision;
+    mObstaclePolygons.clear();
+    mBlockingObstacles.clear();
+    mBlockCounts.clear();
+}
+
+void NavigationSystem::SetObstacleBlocked(const std::string& ownerID, bool blocked)
+{
+    const auto obstacle = mObstaclePolygons.find(ownerID);
+    if (obstacle == mObstaclePolygons.end())
+    {
+        return;
+    }
+    const bool changed = blocked ? mBlockingObstacles.insert(ownerID).second : mBlockingObstacles.erase(ownerID) != 0;
+    if (!changed)
+    {
+        return;
+    }
+
+    bool pathChanged = false;
+    for (dtPolyRef ref : obstacle->second)
+    {
+        // 最初の遮断と最後の解除だけが通行可否を変える。途中の増減では経路を再探索する必要がない。
+        auto& count = mBlockCounts[ref];
+        if (blocked ? ++count != 1 : --count != 0)
+        {
+            continue;
+        }
+        unsigned short flags = 0;
+        mNavMesh->getPolyFlags(ref, &flags);
+        mNavMesh->setPolyFlags(ref, blocked ? flags | NavFlagBlocked : flags & ~NavFlagBlocked);
+        if (!blocked)
+        {
+            mBlockCounts.erase(ref);
+        }
+        pathChanged = true;
+    }
+    if (pathChanged)
+    {
+        ++mPathRevision;
+    }
+}
+
+bool NavigationSystem::HasObstaclePolygons(const std::string& ownerID) const
+{
+    return mObstaclePolygons.contains(ownerID);
+}
+
+void NavigationSystem::CollectBlockedObstacleEdges(const std::string& ownerID,
+    std::vector<DirectX::SimpleMath::Vector3>& outEdges) const
+{
+    outEdges.clear();
+    const auto obstacle = mObstaclePolygons.find(ownerID);
+    if (obstacle == mObstaclePolygons.end())
+    {
+        return;
+    }
+
+    for (dtPolyRef ref : obstacle->second)
+    {
+        const dtMeshTile* tile = nullptr;
+        const dtPoly* polygon = nullptr;
+        if (dtStatusFailed(mNavMesh->getTileAndPolyByRef(ref, &tile, &polygon)) || !(polygon->flags & NavFlagBlocked))
+        {
+            continue;
+        }
+        // 混み合った場所でも、メッシュ全体の塗りつぶしと区別できるよう遮断面の輪郭だけ取り出す。
+        for (int i = 0; i < polygon->vertCount; ++i)
+        {
+            outEdges.emplace_back(&tile->verts[polygon->verts[i] * 3]);
+            outEdges.emplace_back(&tile->verts[polygon->verts[(i + 1) % polygon->vertCount] * 3]);
+        }
+    }
 }
 /**
  * @brief StaticMeshをRecastが受け取れる形式へ変換・統合する
@@ -336,7 +512,7 @@ bool NavigationSystem::CollectGeometry(
 }
 
 bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vector<int>& indices, const NavigationBuildSetting& settings,
-    const std::vector<DirectX::SimpleMath::Vector3>& seedPositions)
+    const std::vector<DirectX::SimpleMath::Vector3>& seedPositions, const std::vector<NavigationObstacleVolume>& obstacles)
 {
     if (vertices.empty() ||
         indices.empty() ||
@@ -356,6 +532,18 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
             << std::endl;
 
         return false;
+    }
+
+    // 保存と再登録の単位は家具のUUIDなので、複数の範囲に同じIDを割り当てると解除の対応が曖昧になる。
+    std::unordered_set<std::string> obstacleIDs;
+    for (const auto& obstacle : obstacles)
+    {
+        if (obstacle.ownerID.empty() || obstacle.ownerID.size() > MaxObstacleIDLength ||
+            !obstacleIDs.insert(obstacle.ownerID).second)
+        {
+            std::cerr << "NavigationSystem: Invalid or duplicate obstacle ID." << std::endl;
+            return false;
+        }
     }
 
     const int vertexCount = static_cast<int>(vertices.size() / 3);
@@ -553,6 +741,14 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     }
     std::cout << "Distance field build succeeded." << std::endl;
 
+    ObstacleCoverage obstacleCoverage;
+    // 家具の下の床も種別を変えるだけで残す。壁の侵食と到達範囲の整理を済ませてから印を付ける。
+    if (!MarkObstacleAreas(*compactHeightfield, obstacles, obstacleCoverage))
+    {
+        std::cerr << "NavigationSystem: Too many distinct obstacle coverage areas for Recast." << std::endl;
+        return false;
+    }
+
     //Regionを生成する
     //Region:つながっている歩行可能セルを領域単位へまとめたもの
     //小さすぎる領域はconfig.minRegionAreaによって削除され、近接した小領域はconfig.mergeRegionAreaによって統合される
@@ -683,17 +879,20 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         << detailMesh->ntris
         << std::endl;
 
-    //歩行可能ポリゴンに、Detourで使うAreaIDと通行フラグを設定している
-    //Arwea地面の種類を設定 Flagそのポリゴンを通れるきゃらくたーや移動方法を表す
-
+    // Recastが家具の境界で分割したポリゴンを、元の家具ごとに記録してから通常の歩行面へ戻す。
+    std::vector<std::vector<int>> obstaclePolyIndices(obstacles.size());
     for (int i = 0; i < polyMesh->npolys; ++i)
     {
-        //現在のポリゴンがRecastによって歩行可能と判定されたポリゴンかを確認している
-        if (polyMesh->areas[i] == RC_WALKABLE_AREA)
+        const unsigned char area = polyMesh->areas[i];
+        if (area < RC_WALKABLE_AREA)
         {
-            polyMesh->areas[i] = NavAreaGround;
-            polyMesh->flags[i] = NavFlagWalk;
+            for (std::size_t obstacleIndex : obstacleCoverage[area])
+            {
+                obstaclePolyIndices[obstacleIndex].push_back(i);
+            }
         }
+        polyMesh->areas[i] = NavAreaGround;
+        polyMesh->flags[i] = NavFlagWalk;
     }
 
     //dtNavMeshCreateParamsを作成
@@ -791,10 +990,28 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
+    // DetourはRecastのポリゴン順を保つため、タイル内の添字を完成メッシュの参照へ変換できる。
+    const dtNavMesh& mesh = *newNavMesh;
+    const dtPolyRef baseRef = mesh.getPolyRefBase(mesh.getTile(0));
+    ObstaclePolygons obstaclePolygons;
+    for (std::size_t i = 0; i < obstacles.size(); ++i)
+    {
+        if (obstaclePolyIndices[i].empty())
+        {
+            continue;
+        }
+        auto& refs = obstaclePolygons[obstacles[i].ownerID];
+        for (int index : obstaclePolyIndices[i])
+        {
+            refs.push_back(baseRef | static_cast<dtPolyRef>(index));
+        }
+    }
+
     //両方成功してからメンバーへ移す
-      Clear();
+    Clear();
     mNavMesh = newNavMesh.release();
     mNavMeshQuery = newNavMeshQuery.release();
+    mObstaclePolygons = std::move(obstaclePolygons);
 
     std::cout
         << "Detour navmesh query initialization succeeded."
@@ -1704,13 +1921,48 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
         tileHeader.dataSize = tile->dataSize;           //タイルデータのサイズを保存する
 
         file.write(reinterpret_cast<const char*>(&tileHeader),sizeof(tileHeader));  //タイル情報を保存
-        file.write(reinterpret_cast<const char*>(tile->data),tile->dataSize);       //タイル本体を保存
+        if (mBlockCounts.empty())
+        {
+            file.write(reinterpret_cast<const char*>(tile->data), tile->dataSize); // タイル本体を保存
+            continue;
+        }
+
+        // タイルには実行時フラグも含まれる。保存用コピーからだけ遮断を外し、次のシーン開始時に家具の状態から登録し直す。
+        std::vector<unsigned char> data(tile->data, tile->data + tile->dataSize);
+        for (int polygonIndex = 0; polygonIndex < tile->header->polyCount; ++polygonIndex)
+        {
+            const auto& polygon = tile->polys[polygonIndex];
+            if (polygon.flags & NavFlagBlocked)
+            {
+                const auto flagOffset = reinterpret_cast<const unsigned char*>(&polygon.flags) - tile->data;
+                const unsigned short flags = polygon.flags & ~NavFlagBlocked;
+                std::memcpy(data.data() + flagOffset, &flags, sizeof(flags));
+            }
+        }
+        file.write(reinterpret_cast<const char*>(data.data()), tile->dataSize);
+    }
+
+    const auto obstacleCount = static_cast<std::uint32_t>(mObstaclePolygons.size());
+    file.write(reinterpret_cast<const char*>(&obstacleCount), sizeof(obstacleCount));
+    for (const auto& [id, refs] : mObstaclePolygons)
+    {
+        const auto idLength = static_cast<std::uint32_t>(id.size());
+        const auto refCount = static_cast<std::uint32_t>(refs.size());
+        file.write(reinterpret_cast<const char*>(&idLength), sizeof(idLength));
+        file.write(id.data(), idLength);
+        file.write(reinterpret_cast<const char*>(&refCount), sizeof(refCount));
+        file.write(reinterpret_cast<const char*>(refs.data()), refCount * sizeof(dtPolyRef));
     }
 
     return file.good(); //書き込み結果を返す
 }
 
 
+/**
+ * @brief 保存済みタイルと家具の対応を読み込み、すべて検証できた場合に現在のメッシュと差し替える
+ * @param filePath NavMeshの保存先
+ * @return 読み込めた場合はtrue。旧形式では家具の対応を空として読み込む
+ */
 bool NavigationSystem::LoadNavMesh(const std::string& filePath)
 {
     std::ifstream file(filePath, std::ios::binary); // std::ifstream　ファイルから読み込み
@@ -1727,13 +1979,13 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
     //ヘッダーを検証する
     if (!file ||
         header.magic != NavMeshFileMagic ||
-        header.version != NavMeshFileVersion ||
+        (header.version != LegacyNavMeshFileVersion && header.version != NavMeshFileVersion) ||
         header.tileCount <= 0)
     {
         return false;
     }
 
-    dtNavMesh* newNavMesh = dtAllocNavMesh();   //dtNavMesh オブジェクト用のメモリを確保
+    NavObjectPtr<dtNavMesh, dtFreeNavMesh> newNavMesh(dtAllocNavMesh());
 
     if (!newNavMesh)
     {
@@ -1746,11 +1998,11 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
     //初期化が失敗したか検証
     if (dtStatusFailed(initStatus))
     {
-        dtFreeNavMesh(newNavMesh);
         return false;
     }
 
     //タイルを読み込む
+    std::size_t polygonCount = 0;
     for (int tileIndex = 0; tileIndex < header.tileCount; ++tileIndex)
     {
         NavMeshTileHeader tileHeader{};
@@ -1761,7 +2013,6 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
             tileHeader.tileRef == 0 ||
             tileHeader.dataSize <= 0)
         {
-            dtFreeNavMesh(newNavMesh);
             return false;
         }
 
@@ -1770,7 +2021,6 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
 
         if (!tileData)
         {
-            dtFreeNavMesh(newNavMesh);
             return false;
         }
 
@@ -1780,7 +2030,6 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
         if (!file)
         {
             dtFree(tileData);
-            dtFreeNavMesh(newNavMesh);
             return false;
         }
 
@@ -1791,41 +2040,82 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
         if (dtStatusFailed(addTileStatus))
         {
             dtFree(tileData);
-            dtFreeNavMesh(newNavMesh);
             return false;
         }
 
-      
+        polygonCount += newNavMesh->getTileByRef(tileHeader.tileRef)->header->polyCount;
     }
 
 
     //dtNavMeshQueryを再生成する  dtNavMeshQueryは、dtNavMesh に対して経路探索や位置検索を行うためのクラス
+    ObstaclePolygons obstaclePolygons;
+    if (header.version == NavMeshFileVersion)
+    {
+        std::uint32_t obstacleCount = 0;
+        file.read(reinterpret_cast<char*>(&obstacleCount), sizeof(obstacleCount));
+        for (std::uint32_t i = 0; file && i < obstacleCount; ++i)
+        {
+            std::uint32_t idLength = 0;
+            file.read(reinterpret_cast<char*>(&idLength), sizeof(idLength));
+            if (!file || idLength == 0 || idLength > MaxObstacleIDLength)
+            {
+                return false;
+            }
+            std::string id(idLength, '\0');
+            file.read(id.data(), idLength);
+            std::uint32_t refCount = 0;
+            file.read(reinterpret_cast<char*>(&refCount), sizeof(refCount));
+            auto [entry, inserted] = obstaclePolygons.try_emplace(std::move(id));
+            if (!file || !inserted || refCount == 0 || refCount > polygonCount)
+            {
+                return false;
+            }
+            auto& refs = entry->second;
+            refs.resize(refCount);
+            file.read(reinterpret_cast<char*>(refs.data()), refCount * sizeof(dtPolyRef));
+            if (!file)
+            {
+                return false;
+            }
+            // 参照は今読んだタイルだけに属する。重複があると一つの家具を二重に数えるため受け付けない。
+            std::sort(refs.begin(), refs.end());
+            if (std::adjacent_find(refs.begin(), refs.end()) != refs.end() ||
+                !std::all_of(refs.begin(), refs.end(), [&](dtPolyRef ref) { return newNavMesh->isValidPolyRef(ref); }))
+            {
+                return false;
+            }
+        }
+        if (!file)
+        {
+            return false;
+        }
+    }
+
     dtNavMeshQuery* newNavMeshQuery = dtAllocNavMeshQuery();
 
     if (!newNavMeshQuery)
     {
-        dtFreeNavMesh(newNavMesh);
         return false;
     }
 
     const dtStatus queryStatus = newNavMeshQuery->init
     (
-        newNavMesh,
+        newNavMesh.get(),
         MaxQueryNodes
     );
 
     if (dtStatusFailed(queryStatus))
     {
         dtFreeNavMeshQuery(newNavMeshQuery);
-        dtFreeNavMesh(newNavMesh);
         return false;
     }
 
     //成功後に現在のNavMeshと交換する
     Clear();
 
-    mNavMesh = newNavMesh;
+    mNavMesh = newNavMesh.release();
     mNavMeshQuery = newNavMeshQuery;
+    mObstaclePolygons = std::move(obstaclePolygons);
 
     return true;
 }

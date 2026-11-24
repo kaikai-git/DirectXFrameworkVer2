@@ -454,6 +454,9 @@
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp">
       <Filter>Component\NavMesh</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\NavMesh\NavMeshObstacle.cpp">
+      <Filter>Component\NavMesh</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp">
       <Filter>Component\NavMesh</Filter>
     </ClCompile>
@@ -1094,6 +1097,12 @@
     </ClInclude>
     <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h">
       <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\NavMesh\NavMeshObstacle.h">
+      <Filter>Component\NavMesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\NavMesh\NavigationObstacleVolume.h">
+      <Filter>System\NavMesh</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h">
       <Filter>Component\NavMesh</Filter>

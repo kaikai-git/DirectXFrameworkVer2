@@ -10,6 +10,7 @@
 #include "SoundEventSystem.h"
 #include "InputAction.h"
 #include "SceneBuilder.h"
+#include "NavigationSystem.h"
 #include "Shader.h"
 #include <cassert>
 #include <chrono>
@@ -29,11 +30,17 @@ void SceneManager::Uninit()
     CancelSceneLoad();
     //LightComponentやEnemyHearingのデストラクタが各管理システムへ
     //登録解除を行うため、シングルトンの自動破棄より前にSceneを破棄する。
-    mCurrentSceneObj.reset();
+    ResetCurrentScene();
     mWindowManagers.clear();
     mHasPendingSceneChange = false;
     mPendingEditorState.reset();
     mPlaySceneSnapshot.reset();
+}
+
+void SceneManager::ResetCurrentScene()
+{
+    NavigationSystem::GetInstance().Clear();
+    mCurrentSceneObj.reset();
 }
 
 /**
@@ -230,7 +237,7 @@ void SceneManager::ExitPlayMode()
 	SoundManager& sound = SoundManager::GetInstance();
 	sound.PauseAll();
 	Debugger::GetInstance().ClearSelection();
-	mCurrentSceneObj.reset();
+	ResetCurrentScene();
 	sound.StopAll();
 	SoundEventSystem::GetInstance().Clear();
 	mCurrentSceneObj = std::move(restoredScene);
@@ -267,7 +274,7 @@ bool SceneManager::ApplySceneChange()
 
 	// EndFrameから呼ばれるため、描画側が旧Sceneを参照し終えた後に破棄できる。
 	Debugger::GetInstance().ClearSelection();
-	mCurrentSceneObj.reset();
+	ResetCurrentScene();
 	mCurrentSceneObj = std::move(nextScene);
 	mCurrentScene = nextSceneName;
 	mCurrentSceneObj->Init(mWindowManagers);
@@ -289,7 +296,7 @@ bool SceneManager::BeginSceneLoad()
 
 	// EndFrameから呼ばれるため、描画側が旧Sceneを参照し終えた後に破棄できる。
 	Debugger::GetInstance().ClearSelection();
-	mCurrentSceneObj.reset();
+	ResetCurrentScene();
 	mCurrentSceneObj = std::move(loadingScene);
 	mCurrentScene = SceneName::LoadingScene;
 	mSceneLoadTarget = targetSceneName;
@@ -325,7 +332,7 @@ bool SceneManager::ActivateBuiltScene()
 
 	// EndFrameから呼ばれるため、描画側がロード画面を参照し終えた後に破棄できる。
 	Debugger::GetInstance().ClearSelection();
-	mCurrentSceneObj.reset();
+	ResetCurrentScene();
 	mCurrentSceneObj = std::move(builtScene);
 	mCurrentScene = mSceneLoadTarget;
 

@@ -5,6 +5,7 @@
 #include "Shader.h"
 #include "VertexBuffer.h"
 #include "NavigationBuildSetting.h"
+#include "NavigationObstacleVolume.h"
 #include <string>
 
 struct NavigationBuildSource;
@@ -19,6 +20,7 @@ class NavMeshSurface : public Component
 private:
     std::string mNavMeshFilePath = "assets/NavMesh/Stage.navmesh";
     NavigationBuildSetting mBuildSettings; ///< RecastでNavMeshを生成するときの各種設定
+    bool mExcludeOperableDoors = false;
 
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
 	bool mDebugInitialized = false;
@@ -44,7 +46,10 @@ private:
     IndexBuffer mNavMeshDebugIndexBuffer;              ///< NavMeshの輪郭線用インデックスバッファ
     DirectX::SimpleMath::Color mNavMeshColor{ 0.0f,1.0f,1.0f, 0.4f}; //NavMeshの塗りつぶし色
 
-    bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources) const;
+    bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources, std::vector<NavigationObstacleVolume>& outObstacles) const;
+
+    /** @brief シーン内の家具を、新しく読み込んだ、またはベイクした歩行面に登録する */
+    void RefreshObstacleBlocks() const;
 
     /**
      * @brief NavMeshを残す基準点として、シーン内で有効なNavMeshAgentを持つキャラクターの位置を集める

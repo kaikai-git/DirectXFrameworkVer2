@@ -23,9 +23,19 @@ void NavMeshAgent::StartRuntime()
 {
 }
 
+/**
+ * @brief 通行制限が変わった場合は未完了の経路を更新してから追従する
+ * @param deltaTime シミュレーションの経過時間
+ */
 void NavMeshAgent::UpdateRuntime(float deltaTime)
 {
 	mMoveDirection = Vector3::Zero;
+
+	// 前回の経路が見つからなかった場合も、家具が壊れて新たにつながった可能性があるため再探索する。
+	if (mDestination && !mHasArrived && mPathRevision != NavigationSystem::GetInstance().GetPathRevision())
+	{
+		Repath();
+	}
 
 	if (!mTransform ||
 		!mHasPath ||
@@ -134,10 +144,16 @@ bool NavMeshAgent::SetDestinationNear(const DirectX::SimpleMath::Vector3& destin
 
 bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable)
 {
+	// 到達可能な代替点を選んだ場合や探索に失敗した場合も、引き直す先は最初に指定された地点にする。
+	mDestination = destination;
+	mAllowsClosestReachable = allowClosestReachable;
+	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
+	mPathRevision = navigationSystem.GetPathRevision();
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
 	mHasArrived = false;
+	mHasPathDebugMesh = false;
 
 	if (!mTransform)
 	{
@@ -147,7 +163,6 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 	const Vector3 startPosition =mTransform->GetWorldPosition();
 
 	//目的地があればその経路をmPathに入れる
-	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
 	const bool found = allowClosestReachable
 		? navigationSystem.FindPathToClosestReachablePoint(startPosition, destination, mPath)
 		: navigationSystem.FindPath(startPosition, destination, mPath);
@@ -188,8 +203,20 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 	return true;
 }
 
+bool NavMeshAgent::Repath()
+{
+	if (!mDestination)
+	{
+		return false;
+	}
+	const Vector3 destination = *mDestination;
+	return StartPath(destination, mAllowsClosestReachable);
+}
+
+/** @brief 経路と再探索用の目的地を破棄し、通行制限が変わっても移動を再開しないようにする */
 void NavMeshAgent::Stop()
 {
+	mDestination.reset();
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;

@@ -38,6 +38,7 @@ private:
    std::string mCurrentModelKey = "Default";
    std::string mCurrentTexKey = "Default";
    bool mDrawMesh = true;
+   bool mIsIncludedInNavMeshBake = true;
    // 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
    bool mCastShadow = true;
    // 手に持っている間だけItemComponentが切り替える、実行中だけの状態。
@@ -69,6 +70,7 @@ public:
     void SetModel(std::string modelFile, std::string texDirectory);
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
+    bool IsIncludedInNavMeshBake() const { return mIsIncludedInNavMeshBake; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
     void SetUnlit(bool unlit);

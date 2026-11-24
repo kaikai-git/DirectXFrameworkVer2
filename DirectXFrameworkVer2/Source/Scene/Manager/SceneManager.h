@@ -58,6 +58,8 @@ private:
 	bool ActivateBuiltScene();
 	/** @brief シーンの生成を中断し、作りかけのシーンを破棄する。読み込み中でなければ何もしない */
 	void CancelSceneLoad();
+	/** @brief 現在のシーンと、そのシーンだけに有効なNavMeshを破棄する */
+	void ResetCurrentScene();
 
 	SceneName mCurrentScene = SceneName::AlphaScene;		// 現在のシーン
 	SceneName mPendingScene = SceneName::AlphaScene;		// 次に変更するシーン
