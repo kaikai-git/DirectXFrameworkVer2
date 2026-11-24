@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
-#include "IHoldInteracted.h"
+#include "Interact/IHoldInteracted.h"
 #include "Interact/IHoldProgressTarget.h"
 #include <string>
 

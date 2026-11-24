@@ -21,7 +21,7 @@
 #include "NavMeshAgent.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Enemy/EnemyHearing.h"
-#include "EnemyTouch.h"
+#include "Enemy/EnemyTouch.h"
 #include "Enemy/PatrolPointComponent.h"
 #include "Enemy/PatrolRouteComponent.h"
 #include "LightComponent.h"

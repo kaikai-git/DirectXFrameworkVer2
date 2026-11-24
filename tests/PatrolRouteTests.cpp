@@ -4,7 +4,7 @@
 #include "Component/Enemy/PatrolPointComponent.h"
 #include "Component/Enemy/PatrolRouteComponent.h"
 #include "Component/NavMesh/NavMeshAgent.h"
-#include "EnemyTouch.h"
+#include "Component/Enemy/EnemyTouch.h"
 #include "Physics/ITouchReceiver.h"
 #include "Asset/AssetRegistry.h"
 #include "ComponentFactory.h"

@@ -6,7 +6,7 @@
 #include "Transform.h"
 #include "InputAction.h"
 #include "Interact/IInteracted.h"
-#include "IHoldInteracted.h"
+#include "Interact/IHoldInteracted.h"
 #include "Component/Item/IItemUseTarget.h"
 #include "Interact/IInteractionMarker.h"
 #include "Physics/PhysicsQuery.h"

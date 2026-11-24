@@ -439,6 +439,9 @@
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyTouch.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAreaAwareness.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -1077,6 +1080,9 @@
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyTouch.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAreaAwareness.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
@@ -1164,7 +1170,6 @@
     <ClInclude Include="Source\Component\Enemy\PatrolRouteComponent.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="resource.h" />
     <ClInclude Include="Source\System\Sound\SoundEmitRequest.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
@@ -1435,7 +1440,12 @@
     <ClInclude Include="Source\System\Render\TrajectoryRibbonRenderer.h">
       <Filter>System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="IHoldInteracted.h" />
+    <ClInclude Include="Source\Interact\IHoldInteracted.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
+    <ClInclude Include="Shader\resource.h">
+      <Filter>Shader</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameOverManager.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>

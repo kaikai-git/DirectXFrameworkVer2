@@ -2,7 +2,7 @@
 
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
-#include "IHoldInteracted.h"
+#include "Interact/IHoldInteracted.h"
 #include "Interact/IHoldProgressTarget.h"
 #include <SimpleMath.h>
 #include <string>

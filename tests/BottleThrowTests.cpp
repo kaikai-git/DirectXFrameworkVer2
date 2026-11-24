@@ -1,7 +1,7 @@
 ﻿#include "Component/Enemy/EnemyAIController.h"
 #include "Component/Enemy/EnemyHearing.h"
 #include "Component/Enemy/EnemyMover.h"
-#include "EnemyTouch.h"
+#include "Component/Enemy/EnemyTouch.h"
 #include "Component/Item/BottleItem.h"
 #include "Component/NavMesh/NavMeshAgent.h"
 #include "Component/Player/PlayerInventory.h"

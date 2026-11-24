@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-#include "IHoldInteracted.h"
+#include "Interact/IHoldInteracted.h"
 #include "Physics/ITouchReceiver.h"
 #include "Transform.h"
 #include "GameObject/GameObjectReference.h"
