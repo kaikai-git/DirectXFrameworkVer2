@@ -19,8 +19,16 @@ Game::Game(std::vector<WindowManager*> windowManagers)
     SoundDataBase::GetInstance().Init();
     SceneManager::GetInstance().SetWindowManager(windowManagers);
 
-    //Releaseは起動直後からPlayなのでロード画面を表示し、Editで始まるDebugは同期で読み込む
-    SceneManager::GetInstance().RequestChangeSceneWithLoading(SceneName::AlphaScene);  //タイトル画面からゲームを開始できるようにする
+#ifdef _DEBUG
+    // Debugはエディターで編集することの多いステージを開く。
+    // Editで始まるため、ロード画面付きの要求でも同期で読み込まれる。
+    SceneManager::GetInstance().RequestChangeSceneWithLoading(SceneName::AlphaScene);
+#else
+    // Releaseはプレイヤーが遊ぶ流れどおりタイトルから始める。
+    // ゲームオーバーやクリアからタイトルへ戻るときと同じく、ロード画面を挟まずに切り替える。
+    // 重いステージの読み込みは、タイトルのスタートボタンからロード画面付きで行う。
+    SceneManager::GetInstance().RequestChangeScene(SceneName::Title);
+#endif
     SceneManager::GetInstance().ApplyPendingChanges();  //最初のみ即時反映
 
 	DebugInput::Create();
