@@ -221,6 +221,8 @@ namespace
 
     /**
      * @brief 各床の遮断元の組み合わせをRecastの領域種別として記録する
+     * NavMeshを生成する前に、どの床がどの家具によって遮断されるのかを記録
+     * 家具の境界に合わせてNavMeshを分割できるようにする
      * @param chf 静的壁からエージェントの半径ぶん削った後の歩行面
      * @param obstacles 家具ごとの水平輪郭と高さ範囲
      * @param outCoverage 領域種別ごとに、その床を塞ぐ家具の添字を記録する配列
@@ -230,7 +232,9 @@ namespace
         ObstacleCoverage& outCoverage)
     {
         using DirectX::SimpleMath::Vector2;
-        std::map<int, std::vector<std::size_t>> spanCoverage;
+        std::map<int, std::vector<std::size_t>> spanCoverage;   //各Spanがどのオブジェクトによって遮断されているかを記録
+
+        //NavMeshSurfaceから渡された障害物を、1つずつ調査
         for (std::size_t obstacleIndex = 0; obstacleIndex < obstacles.size(); ++obstacleIndex)
         {
             const auto& obstacle = obstacles[obstacleIndex];
@@ -239,6 +243,7 @@ namespace
                 continue;
             }
 
+            //障害物を囲むAABBを求める オブジェクトの範囲から明らかに離れているセルを除外するため
             Vector2 minXZ = obstacle.footprint.front();
             Vector2 maxXZ = minXZ;
             for (const Vector2& vertex : obstacle.footprint)
@@ -247,15 +252,18 @@ namespace
                 maxXZ = Vector2::Max(maxXZ, vertex);
             }
 
-            // 輪郭を囲む列だけを調べ、列の中央を基準にして水平境界をセル単位で分ける。
+            //ワールド座標をセル番号に変換する
             const int minX = static_cast<int>(std::clamp(std::floor((minXZ.x - chf.bmin[0]) / chf.cs), 0.0f, float(chf.width)));
             const int maxX = static_cast<int>(std::clamp(std::floor((maxXZ.x - chf.bmin[0]) / chf.cs), -1.0f, float(chf.width - 1)));
             const int minZ = static_cast<int>(std::clamp(std::floor((minXZ.y - chf.bmin[2]) / chf.cs), 0.0f, float(chf.height)));
             const int maxZ = static_cast<int>(std::clamp(std::floor((maxXZ.y - chf.bmin[2]) / chf.cs), -1.0f, float(chf.height - 1)));
+
+            //求めたAABB内のセルを、XZ方向に順番に調べる
             for (int z = minZ; z <= maxZ; ++z)
             {
                 for (int x = minX; x <= maxX; ++x)
                 {
+                    //セルの中心座標を求める
                     const Vector2 center(chf.bmin[0] + (x + 0.5f) * chf.cs, chf.bmin[2] + (z + 0.5f) * chf.cs);
                     bool isInside = true;
                     // 反時計回りの凸多角形では、全ての辺の左側にある列だけが家具の足元に含まれる。
@@ -264,6 +272,8 @@ namespace
                         const Vector2& vertex = obstacle.footprint[i];
                         const Vector2 edge = obstacle.footprint[(i + 1) % obstacle.footprint.size()] - vertex;
                         const Vector2 offset = center - vertex;
+
+                        //外積が負になる辺を1つでも発見したら
                         if (edge.x * offset.y - edge.y * offset.x < 0.0f)
                         {
                             isInside = false;
@@ -275,7 +285,10 @@ namespace
                         continue;
                     }
 
+                    //セルに対応するrcCompactCellを取得する
                     const rcCompactCell& cell = chf.cells[x + z * chf.width];
+
+                    //セルに存在するすべてのSpanを調べる
                     for (int index = cell.index; index < int(cell.index + cell.count); ++index)
                     {
                         if (chf.areas[index] == RC_NULL_AREA)
@@ -283,8 +296,9 @@ namespace
                             continue;
                         }
                         // 床面の高さはボクセルの上端に丸められるため、その1セル分だけを判定に含める。
-                        // エージェントの高さまで広げると、家具の下の階まで塞いでしまう。
                         const float floorTop = chf.bmin[1] + chf.spans[index].y * chf.ch;
+
+                        //家具と床の高さが重なっているか確認する
                         if (floorTop >= obstacle.minY && floorTop - chf.ch <= obstacle.maxY)
                         {
                             spanCoverage[index].push_back(obstacleIndex);
@@ -294,21 +308,26 @@ namespace
             }
         }
 
-        // 重なりと単独の範囲を分けておくと、片方だけ解除した場合も共有部分を塞いでおける。
-        // ここで使う種別はベイク中だけのもので、実行時はポリゴンごとの遮断数で管理する。
-        std::map<std::vector<std::size_t>, unsigned char> areaByCoverage;
+      
+        std::map<std::vector<std::size_t>, unsigned char> areaByCoverage;   //オブジェクトのの組み合わせをキーとし、AreaIDを値として保持するマップ
+
         for (const auto& [spanIndex, coverage] : spanCoverage)
         {
+            //AreaIDを登録する 新しい組み合わせの時はAreaIDを発光
             const auto [entry, inserted] = areaByCoverage.try_emplace(coverage, static_cast<unsigned char>(areaByCoverage.size() + 1));
-            const unsigned char area = entry->second;
+            const unsigned char area = entry->second;   //AreaIDを取得
             if (area >= RC_WALKABLE_AREA)
             {
                 return false;
             }
+
+            //AreaIDから家具を逆引きできるように対応関係を記録
             if (inserted)
             {
                 outCoverage[area] = coverage;
             }
+
+            //実際にspnanのAreaIDを変更
             chf.areas[spanIndex] = area;
         }
         return true;
@@ -355,6 +374,10 @@ void NavigationSystem::Clear()
     mBlockCounts.clear();
 }
 
+
+/**
+ * @brief ゲーム実行中に通行可否を変更する
+ */
 void NavigationSystem::SetObstacleBlocked(const std::string& ownerID, bool blocked)
 {
     const auto obstacle = mObstaclePolygons.find(ownerID);
@@ -362,24 +385,66 @@ void NavigationSystem::SetObstacleBlocked(const std::string& ownerID, bool block
     {
         return;
     }
-    const bool changed = blocked ? mBlockingObstacles.insert(ownerID).second : mBlockingObstacles.erase(ownerID) != 0;
+    bool changed;
+
+    if (blocked)
+    {
+        changed =  mBlockingObstacles.insert(ownerID).second;
+    }
+    else
+    {
+        changed =  mBlockingObstacles.erase(ownerID) != 0;
+    }
+    
     if (!changed)
     {
         return;
     }
 
     bool pathChanged = false;
+
+    //ポリゴンごとの遮断数を取得
     for (dtPolyRef ref : obstacle->second)
     {
         // 最初の遮断と最後の解除だけが通行可否を変える。途中の増減では経路を再探索する必要がない。
         auto& count = mBlockCounts[ref];
-        if (blocked ? ++count != 1 : --count != 0)
+        if (blocked)
         {
-            continue;
+            ++count;
+
+            //通行不可から通行可能になった時は皇族処理を行う
+            if (count != 1)
+            {
+                continue;
+            }
         }
+        else
+        {
+            --count;
+
+            //通行可能から通行不可になった時は皇族処理を行う
+
+            if (count != 0)
+            {
+                continue;
+            }
+        }
+
+        //現在のポリゴンのフラグを取得
         unsigned short flags = 0;
-        mNavMesh->getPolyFlags(ref, &flags);
-        mNavMesh->setPolyFlags(ref, blocked ? flags | NavFlagBlocked : flags & ~NavFlagBlocked);
+        mNavMesh->getPolyFlags(ref, &flags);                                                          //指定したポリゴンが持っている現在のフラグを取得
+
+        //遮断フラグを変更
+        if (blocked)
+        {
+            mNavMesh->setPolyFlags(ref, flags | NavFlagBlocked);    //OR演算で遮断フラグを追加
+        }
+        else
+        {
+            mNavMesh->setPolyFlags( ref,flags & ~NavFlagBlocked);  //And冤罪んで遮断フラグ解除
+        }
+
+        //ここに到達した時点で解除処理の場合はCountが0なのでmapから要素を削除
         if (!blocked)
         {
             mBlockCounts.erase(ref);
@@ -397,6 +462,7 @@ bool NavigationSystem::HasObstaclePolygons(const std::string& ownerID) const
     return mObstaclePolygons.contains(ownerID);
 }
 
+
 void NavigationSystem::CollectBlockedObstacleEdges(const std::string& ownerID,
     std::vector<DirectX::SimpleMath::Vector3>& outEdges) const
 {
@@ -407,17 +473,22 @@ void NavigationSystem::CollectBlockedObstacleEdges(const std::string& ownerID,
         return;
     }
 
+    //ポリゴン情報を取得する ref(ポリゴン参照値)
     for (dtPolyRef ref : obstacle->second)
     {
-        const dtMeshTile* tile = nullptr;
-        const dtPoly* polygon = nullptr;
+        const dtMeshTile* tile = nullptr;       //ポリゴンが所属するタイル
+        const dtPoly* polygon = nullptr;        //ポリゴンそのものの情報
+
+        //ポリゴン取得失敗　または遮断フラグが設定されていな場合
         if (dtStatusFailed(mNavMesh->getTileAndPolyByRef(ref, &tile, &polygon)) || !(polygon->flags & NavFlagBlocked))
         {
             continue;
         }
-        // 混み合った場所でも、メッシュ全体の塗りつぶしと区別できるよう遮断面の輪郭だけ取り出す。
+
+        //ポリゴンの頂点座標を取得する
         for (int i = 0; i < polygon->vertCount; ++i)
         {
+            //各辺の情報を格納する
             outEdges.emplace_back(&tile->verts[polygon->verts[i] * 3]);
             outEdges.emplace_back(&tile->verts[polygon->verts[(i + 1) % polygon->vertCount] * 3]);
         }
@@ -534,7 +605,7 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
         return false;
     }
 
-    // 保存と再登録の単位は家具のUUIDなので、複数の範囲に同じIDを割り当てると解除の対応が曖昧になる。
+
     std::unordered_set<std::string> obstacleIDs;
     for (const auto& obstacle : obstacles)
     {
@@ -881,11 +952,17 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     // Recastが家具の境界で分割したポリゴンを、元の家具ごとに記録してから通常の歩行面へ戻す。
     std::vector<std::vector<int>> obstaclePolyIndices(obstacles.size());
+
+
     for (int i = 0; i < polyMesh->npolys; ++i)
     {
         const unsigned char area = polyMesh->areas[i];
+
+        //オブジェクトのエリアIDか確認する
+
         if (area < RC_WALKABLE_AREA)
         {
+            //AreaIDからどのオブジェクトかを取得してポリゴンと紐づける
             for (std::size_t obstacleIndex : obstacleCoverage[area])
             {
                 obstaclePolyIndices[obstacleIndex].push_back(i);
@@ -992,17 +1069,27 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     // DetourはRecastのポリゴン順を保つため、タイル内の添字を完成メッシュの参照へ変換できる。
     const dtNavMesh& mesh = *newNavMesh;
-    const dtPolyRef baseRef = mesh.getPolyRefBase(mesh.getTile(0));
-    ObstaclePolygons obstaclePolygons;
+
+    //dtPolyRef Detourがポリゴンを識別するために使用する参照値 Salt(世代識別情報)  Tile(タイル番号) Polygon(ポリゴン番号)を持つ
+    const dtPolyRef baseRef = mesh.getPolyRefBase(mesh.getTile(0)); //指定したタイルのSaltとTileの情報を持ち、ポリゴン番号部分が0になっている参照値を取得
+    ObstaclePolygons obstaclePolygons;                              //オブジェクトとポリゴン参照値を紐づけるmapを作成する
+
+    //全てのオブジェくとを順番に調べる
     for (std::size_t i = 0; i < obstacles.size(); ++i)
     {
+        //対応するポリゴンが存在するか確認
         if (obstaclePolyIndices[i].empty())
         {
             continue;
         }
+
+        //オブジェクトのUUIDをキーとしてvectorを取得する
         auto& refs = obstaclePolygons[obstacles[i].ownerID];
+
+        //ポリゴン番号をdtPolyRefへ変換する
         for (int index : obstaclePolyIndices[i])
         {
+            //baseRef が持つSalt・Tile情報に、ポリゴン番号を組み合わせるためOR演算
             refs.push_back(baseRef | static_cast<dtPolyRef>(index));
         }
     }
@@ -1942,6 +2029,8 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
         tileHeader.dataSize = tile->dataSize;           //タイルデータのサイズを保存する
 
         file.write(reinterpret_cast<const char*>(&tileHeader),sizeof(tileHeader));  //タイル情報を保存
+
+        //各ポリゴンが何個の家具によって遮断されているかを管理
         if (mBlockCounts.empty())
         {
             file.write(reinterpret_cast<const char*>(tile->data), tile->dataSize); // タイル本体を保存
@@ -1950,29 +2039,37 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
 
         // タイルには実行時フラグも含まれる。保存用コピーからだけ遮断を外し、次のシーン開始時に家具の状態から登録し直す。
         std::vector<unsigned char> data(tile->data, tile->data + tile->dataSize);
+
+        //タイル内のすべてのポリゴンを調べる
         for (int polygonIndex = 0; polygonIndex < tile->header->polyCount; ++polygonIndex)
         {
             const auto& polygon = tile->polys[polygonIndex];
+
+            //現在のポリゴンに遮断フラグが設定されているかを、ビットAND演算で確認
             if (polygon.flags & NavFlagBlocked)
             {
+                //フラグが格納されているメモリ位置を求める。 タイルデータの先頭から、現在のポリゴンのflagsが何バイト目に存在しているのかを求める
                 const auto flagOffset = reinterpret_cast<const unsigned char*>(&polygon.flags) - tile->data;
-                const unsigned short flags = polygon.flags & ~NavFlagBlocked;
+                const unsigned short flags = polygon.flags & ~NavFlagBlocked;   //遮断フラグを取り除いた値を作成する
                 std::memcpy(data.data() + flagOffset, &flags, sizeof(flags));
             }
         }
+        //すべてのポリゴンについて遮断フラグを取り除いた後、コピーしたタイルデータをファイルに書き込む
+        //NavMeshファイルに保存するのは、基本となる歩行面の情報のため遮断フラグは保存しない
         file.write(reinterpret_cast<const char*>(data.data()), tile->dataSize);
     }
 
+    //オブジェクトの総数を取得
     const auto obstacleCount = static_cast<std::uint32_t>(mObstaclePolygons.size());
     file.write(reinterpret_cast<const char*>(&obstacleCount), sizeof(obstacleCount));
     for (const auto& [id, refs] : mObstaclePolygons)
     {
         const auto idLength = static_cast<std::uint32_t>(id.size());
         const auto refCount = static_cast<std::uint32_t>(refs.size());
-        file.write(reinterpret_cast<const char*>(&idLength), sizeof(idLength));
-        file.write(id.data(), idLength);
-        file.write(reinterpret_cast<const char*>(&refCount), sizeof(refCount));
-        file.write(reinterpret_cast<const char*>(refs.data()), refCount * sizeof(dtPolyRef));
+        file.write(reinterpret_cast<const char*>(&idLength), sizeof(idLength));                 //UUIDの長さを保存する
+        file.write(id.data(), idLength);                                                        //UUID本体を保存する
+        file.write(reinterpret_cast<const char*>(&refCount), sizeof(refCount));                 //現在のオブジェクトが担当するポリゴン数を保存                  
+        file.write(reinterpret_cast<const char*>(refs.data()), refCount * sizeof(dtPolyRef));   //ポリゴン参照値をすべて保存する
     }
 
     return file.good(); //書き込み結果を返す
@@ -2070,10 +2167,13 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
 
     //dtNavMeshQueryを再生成する  dtNavMeshQueryは、dtNavMesh に対して経路探索や位置検索を行うためのクラス
     ObstaclePolygons obstaclePolygons;
+
+    //保存しオブうジェクトのUUIDとポリゴン参照値の対応関係を復元する
     if (header.version == NavMeshFileVersion)
     {
         std::uint32_t obstacleCount = 0;
-        file.read(reinterpret_cast<char*>(&obstacleCount), sizeof(obstacleCount));
+        file.read(reinterpret_cast<char*>(&obstacleCount), sizeof(obstacleCount));  //家具の総数を読み込む
+
         for (std::uint32_t i = 0; file && i < obstacleCount; ++i)
         {
             std::uint32_t idLength = 0;
@@ -2084,8 +2184,12 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
             }
             std::string id(idLength, '\0');
             file.read(id.data(), idLength);
+
+            //ポリゴンの個数を読み込む
             std::uint32_t refCount = 0;
             file.read(reinterpret_cast<char*>(&refCount), sizeof(refCount));
+
+            //mapにオブジェクトのUUIDを登録する
             auto [entry, inserted] = obstaclePolygons.try_emplace(std::move(id));
             if (!file || !inserted || refCount == 0 || refCount > polygonCount)
             {

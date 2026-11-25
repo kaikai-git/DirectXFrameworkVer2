@@ -31,7 +31,7 @@ private:
 
 	static constexpr int MaxQueryNodes = 2048;	// 経路を探す途中で調査・記録できる量
 	static constexpr unsigned short NavFlagWalk = 0x01; //歩いて通行可能であることを表す 検索フィルタ
-	static constexpr unsigned short NavFlagBlocked = 0x02; // 家具が一つ以上残っている間だけ検索対象から外す
+	static constexpr unsigned short NavFlagBlocked = 0x02; //通行禁止のビットフラグ
 	static constexpr unsigned char NavAreaGround = 0;        //通常の地面を表すAreaID
 	// IsStraightWalkableで直進中に通過したポリゴンを記録できる数。
 	// グリッドの隣接ノード同士のような短い区間の判定に使うため、これを超える区間は直進できないものとして扱う。
@@ -56,11 +56,11 @@ private:
 	// NavMeshを破棄・差し替えるたびに増やす番号。
 	// NavMeshから派生データを作るComponentが、焼き直しやシーンの読み込み直しを検知して作り直すために使う。
 	unsigned int mNavMeshGeneration = 0;
-	unsigned int mPathRevision = 0;
+	unsigned int mPathRevision = 0;			//通行可能な毛色が変化したことを通知
 	using ObstaclePolygons = std::map<std::string, std::vector<dtPolyRef>>;
 	ObstaclePolygons mObstaclePolygons;
-	std::unordered_set<std::string> mBlockingObstacles;
-	std::unordered_map<dtPolyRef, unsigned int> mBlockCounts;
+	std::unordered_set<std::string> mBlockingObstacles;			//現在遮断しているオブジェクトのUUID
+	std::unordered_map<dtPolyRef, unsigned int> mBlockCounts;	//各ポリゴンを遮断しているオブジェクトの数
 	// 通常の位置補正は近距離に限定し、別フロアへの誤吸着を防ぐ。
 	DirectX::SimpleMath::Vector3 mSearchExtents = DirectX::SimpleMath::Vector3(14.0f, 18.0f, 14.0f);
 	// 目的地だけはNavMeshの端から外れたターゲットに対応できるよう、再検索範囲を広げる。
@@ -122,6 +122,13 @@ public:
 	 */
 	void SetObstacleBlocked(const std::string& ownerID, bool blocked);
 
+
+	/**
+	 * @brief していしたオブジェクトのUUIDがmObstaclePolygonsにそんざいするかを確認
+	 *
+	 * @param ownerID
+	 * @return 
+	 */
 	bool HasObstaclePolygons(const std::string& ownerID) const;
 
 	/**

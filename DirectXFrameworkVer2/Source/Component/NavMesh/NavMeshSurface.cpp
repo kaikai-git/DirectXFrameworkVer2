@@ -251,6 +251,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         return false;
     }
 
+    //障害物を収集する
     const auto gameObjects = currentScene->GetRawCurrentSceneGameObjects();
     std::vector<GameObject*> obstacleHierarchy;
     for (GameObject* gameObject : gameObjects)
@@ -284,6 +285,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         obstacleHierarchy.insert(obstacleHierarchy.end(), children.begin(), children.end());
     }
 
+    //NavMeshに使用するメッシュを取得
     for (GameObject* gameObject : gameObjects)
     {
         if (!gameObject->IsActive() || gameObject->IsDestroyed() || obstacleObjects.contains(gameObject))
@@ -300,6 +302,8 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
             continue;
         }
 
+
+        //todoドアをそもそも使わないかもしれない
         if (mExcludeOperableDoors)
         {
             // 開閉できるドアを閉じた姿勢で焼くと、基準点から隣の部屋へ渡れず巡回範囲まで消えてしまう。

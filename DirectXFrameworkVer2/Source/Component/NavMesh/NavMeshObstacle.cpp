@@ -267,6 +267,8 @@ void NavMeshObstacle::DrawDebug(Renderer*)
         const auto& b = volume.footprint[(i + 1) % volume.footprint.size()];
         const Vector3 lower(a.x, volume.minY, a.y);
         const Vector3 upper(a.x, volume.maxY, a.y);
+
+        //ボリュームの淵の線を描画
         DebugDraw::AddLine({ lower, upper, volumeColor });
         DebugDraw::AddLine({ lower, { b.x, volume.minY, b.y }, volumeColor });
         DebugDraw::AddLine({ upper, { b.x, volume.maxY, b.y }, volumeColor });
@@ -295,6 +297,7 @@ void NavMeshObstacle::DebugComponent()
         mSize = collider->GetSize();
     }
 
+    //このGameObjectのUUIDに対応する障害物ポリゴンが、NavMeshに存在するか確認
     if (!NavigationSystem::GetInstance().HasObstaclePolygons(mOwner->GetUUID()))
     {
         ImGui::TextUnformatted("No baked obstacle polygons. Check the volume and build NavMesh.");
