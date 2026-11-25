@@ -140,6 +140,15 @@ public:
 	bool GetNavMeshBounds(DirectX::SimpleMath::Vector3& outMin, DirectX::SimpleMath::Vector3& outMax) const;
 
 	/**
+	 * @brief 読み込み済みNavMeshを焼いたときのエージェント半径を返す
+	 *
+	 * 焼くときに渡した半径はタイルのヘッダーに保存されるため、ファイルから読み込んだNavMeshでも取得できる。
+	 * NavMeshSurfaceをシーンから探さずに、焼き済みの範囲と同じ半径を使いたい場合に使う。
+	 * @return エージェント半径。NavMeshが無い、またはデータを持つタイルが無い場合は0
+	 */
+	float GetBakedAgentRadius() const;
+
+	/**
 	 * @brief 指定した直方体の範囲に重なるポリゴンの中から、基準座標に最も近いNavMesh上の点を探す
 	 *
 	 * FindNearestPointより狭い範囲や縦長の範囲など、呼び出し側が検索範囲を決めたい場合に使う。

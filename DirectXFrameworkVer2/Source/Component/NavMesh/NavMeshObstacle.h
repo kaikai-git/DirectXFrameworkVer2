@@ -3,7 +3,7 @@
 #include "NavigationObstacleVolume.h"
 #include <optional>
 
-/** @brief ベイク済みの歩行面を、固定家具のコライダーが通路を塞いでいる間だけ遮断する */
+/** @brief ベイク済みの歩行面を、固定オブジェクトのコライダーが通路を塞いでいる間だけ遮断する */
 class NavMeshObstacle : public Component
 {
     DECLARE_COMPONENT(NavMeshObstacle)
@@ -11,9 +11,9 @@ class NavMeshObstacle : public Component
 private:
     DirectX::SimpleMath::Vector3 mCenter{ 0.0f, 0.5f, 0.0f };
     DirectX::SimpleMath::Vector3 mSize{ 1.0f, 1.0f, 1.0f };
-    float mExtraPadding = 0.0f;
-    bool mIsReleased = false;
-    std::optional<unsigned int> mRegisteredGeneration;
+    float mExtraPadding = 0.0f;                                 //エージェントの半径に加えてさらに儲けたい幅
+    bool mIsReleased = false;                                   
+    std::optional<unsigned int> mRegisteredGeneration;          //どのバージョンのNavmeshに登録したか
 
 public:
     explicit NavMeshObstacle(GameObject* owner, int updateOrder = 100);

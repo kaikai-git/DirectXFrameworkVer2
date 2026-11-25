@@ -1345,6 +1345,27 @@ bool NavigationSystem::GetNavMeshBounds(DirectX::SimpleMath::Vector3& outMin, Di
     return hasTile;
 }
 
+float NavigationSystem::GetBakedAgentRadius() const
+{
+    if (!mNavMesh)
+    {
+        return 0.0f;
+    }
+
+    const dtNavMesh* navMesh = mNavMesh;
+    for (int tileIndex = 0; tileIndex < navMesh->getMaxTiles(); ++tileIndex)
+    {
+        const dtMeshTile* tile = navMesh->getTile(tileIndex);
+        // 全タイルは同じ設定で焼かれるため、データを持つ最初のタイルの値を代表として返す。
+        // 未使用のタイルはheaderがnullptrなので飛ばす。
+        if (tile && tile->header)
+        {
+            return tile->header->walkableRadius;
+        }
+    }
+    return 0.0f;
+}
+
 bool NavigationSystem::FindNearestPointWithinExtents(
     const DirectX::SimpleMath::Vector3& position,
     const DirectX::SimpleMath::Vector3& halfExtents,
