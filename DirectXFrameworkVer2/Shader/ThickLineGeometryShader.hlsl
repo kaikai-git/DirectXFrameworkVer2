@@ -5,7 +5,7 @@
 cbuffer ThickLineBuffer : register(b3)
 {
     float2 viewportSize; // 描画先のビューポートの大きさ（ピクセル）
-    float lineWidth;     // 線の太さピクセル
+    float lineWidth;     // 線の太さ（ピクセル）
     float padding;       // 定数バッファを16バイト単位にそろえるための余り
 };
 

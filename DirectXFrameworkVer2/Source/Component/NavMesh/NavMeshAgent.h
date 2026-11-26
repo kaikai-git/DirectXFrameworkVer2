@@ -2,7 +2,7 @@
 #include "Component.h"
 #include "IndexBuffer.h"
 #include "Mesh.h"
-#include "Shader.h"
+#include "ThickLineShader.h"
 #include "VertexBuffer.h"
 #include <algorithm>
 #include <optional>
@@ -30,8 +30,9 @@ class NavMeshAgent :public Component
 		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
 	//経路探索のデバッグ用
-	Shader mDebugShader;
+	ThickLineShader mDebugShader;                       ///< 経路線を画面上で指定したピクセル幅に広げて描くシェーダー
 	bool mDrawPath = true;                              ///< NavMeshの経路を描画するか
+	float mPathLineWidth = 4.0f;                        ///< 経路線の太さ（ピクセル）。グリッドやNavMeshの線と重なっても見分けられるよう、それらより太くする
 	bool mHasPathDebugMesh = false;                     ///< NavMesh経路用GPUバッファが生成済みか
 	std::vector<Vertex3D> mPathDebugVertices;           ///<  経路上の座標と色
 	std::vector<unsigned int> mPathDebugLineIndices;     ///<どの頂点同士を線で結ぶか
