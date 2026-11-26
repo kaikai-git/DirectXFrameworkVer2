@@ -33,9 +33,9 @@ public:
      */
     NavigationObstacleVolume GetWorldVolume(float agentRadius) const;
 
-    /** @brief NavMeshの読み込みや再ベイク後に、現在の家具の状態を新しいポリゴンへ反映する */
+    /** @brief NavMeshの読み込みや再ベイク後に、現在の障害物の状態を新しいポリゴンへ反映する */
     void RefreshBlock();
 
-    /** @brief 通路を塞いでいたコライダーを無効にした直後に呼び、この家具の遮断をその場で解除する */
+    /** @brief 通路を塞いでいたコライダーを無効にした直後に呼び、この障害物の遮断をその場で解除する */
     void ReleaseBlock();
 };

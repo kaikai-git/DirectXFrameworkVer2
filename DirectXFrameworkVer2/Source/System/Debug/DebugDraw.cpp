@@ -10,6 +10,7 @@
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <utility>
@@ -370,7 +371,7 @@ void DebugDraw::DrawPrisms(Renderer* renderer)
 		return;
 	}
 
-	// 角柱を一括描画し、デバッグ表示用のバッファを家具の数だけ作らずに済ませる。
+	// 角柱を一括描画し、デバッグ表示用のバッファを障害物の数だけ作らずに済ませる。
 	auto world = DirectX::SimpleMath::Matrix::Identity;
 	renderer->SetWorldMatrix(&world);
 	VertexBuffer<Vertex3D> vertexBuffer;
@@ -685,30 +686,17 @@ void DebugDraw::AddBox(
 		return;
 	}
 
-	const DirectX::SimpleMath::Vector3 halfSize = size * 0.5f;
+	std::array<DirectX::SimpleMath::Vector3, DirectX::BoundingBox::CORNER_COUNT> corners;
+	MathUtility::TransformBoxCorners(center, size * 0.5f, worldMatrix, corners);
 
-	DirectX::SimpleMath::Vector3 corners[8] =
-	{
-		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y,  halfSize.z)
-	};
-
-	for (DirectX::SimpleMath::Vector3& corner : corners)
-	{
-		corner = DirectX::SimpleMath::Vector3::Transform(corner, worldMatrix);
-	}
-
+	// 頂点はBoundingBox::GetCornersの順で、0～3が+Z側の面、4～7が-Z側の面になる。
+	// 各面の中では、-X-Y、+X-Y、+X+Y、-X+Yの順に並ぶ。
+	// 線の向きと登録順は、頂点を手書きしていた頃の表と同じにしている。
 	constexpr unsigned int EdgeIndices[12][2] =
 	{
-		{ 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 },
-		{ 4, 5 }, { 5, 7 }, { 7, 6 }, { 6, 4 },
-		{ 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
+		{ 7, 6 }, { 6, 5 }, { 5, 4 }, { 4, 7 },
+		{ 3, 2 }, { 2, 1 }, { 1, 0 }, { 0, 3 },
+		{ 7, 3 }, { 6, 2 }, { 4, 0 }, { 5, 1 }
 	};
 
 	for (const auto& edge : EdgeIndices)

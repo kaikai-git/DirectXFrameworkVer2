@@ -1,6 +1,7 @@
 ﻿#include "StaticMesh.h"
 #include "AssimpParse.h"
 #include "OutlineGeometry.h"
+#include "Physics/MathUtility.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -81,7 +82,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 		{
 			const auto& position = vertex.position;
 			// 不正な頂点値は境界全体をNaNにし得るため除外し、有効な頂点だけでBoundsを作る。
-			if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z))
+			if (!MathUtility::IsFinite(position))
 			{
 				continue;
 			}

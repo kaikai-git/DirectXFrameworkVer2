@@ -10,6 +10,65 @@
 #include "DoorBarricade.h"
 #include <unordered_set>
 
+namespace
+{
+    /**
+     * @brief 障害物と、その子孫のGameObjectをすべて集める
+     *
+     * 障害物の見た目が子オブジェクトに分かれていても、まとめて「形を焼かずに遮断範囲で置き換える」対象にするため。
+     * 全メッシュについて祖先に障害物がいるかを上へたどるより、障害物から下へたどる方が少ない手間で済む。
+     * 子孫は有効かどうかで絞らずにすべてたどる。
+     * @param obstacleRoots 有効なNavMeshObstacleを持つGameObject
+     * @return 障害物とその子孫
+     */
+    std::unordered_set<const GameObject*> CollectObstacleHierarchy(const std::vector<GameObject*>& obstacleRoots)
+    {
+        std::vector<GameObject*> obstacleHierarchy = obstacleRoots;
+        std::unordered_set<const GameObject*> obstacleObjects;
+        while (!obstacleHierarchy.empty())
+        {
+            const GameObject* object = obstacleHierarchy.back();
+            obstacleHierarchy.pop_back();
+            // 階層内に別の障害物があっても、その子孫は一度だけ調べればよい。
+            if (!obstacleObjects.insert(object).second)
+            {
+                continue;
+            }
+            const auto children = object->GetChildren();
+            obstacleHierarchy.insert(obstacleHierarchy.end(), children.begin(), children.end());
+        }
+        return obstacleObjects;
+    }
+
+    /**
+     * @brief x, y, zの順に並んだ座標から、単色のデバッグ描画用頂点を作る
+     * @param positions 頂点座標をx, y, zの順で格納した配列
+     * @param color すべての頂点に設定する色
+     * @return デバッグ描画用の頂点
+     */
+    std::vector<Vertex3D> ToDebugVertices(const std::vector<float>& positions, const DirectX::SimpleMath::Color& color)
+    {
+        const size_t vertexCount = positions.size() / 3; ///< float 3要素を1頂点として数える
+        std::vector<Vertex3D> vertices;
+        vertices.reserve(vertexCount);
+
+        for (size_t i = 0; i < vertexCount; ++i)
+        {
+            Vertex3D vertex{};
+
+            vertex.position = DirectX::SimpleMath::Vector3(
+                positions[i * 3 + 0],
+                positions[i * 3 + 1],
+                positions[i * 3 + 2]
+            );
+            vertex.color = color;
+
+            vertices.push_back(vertex);
+        }
+        return vertices;
+    }
+}
+
 /**
  * @brief NavMeshSurfaceを初期化する
  * @param owner NavMesh生成元となるGameObject
@@ -44,7 +103,7 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
   
 }
 
-/** @brief EditからPlayへ切り替えた場合も、家具の有効状態をゲーム中の経路探索へ反映する */
+/** @brief EditからPlayへ切り替えた場合も、障害物の有効状態をゲーム中の経路探索へ反映する */
 void NavMeshSurface::StartRuntime()
 {
 	InitDebugVisuals();
@@ -90,7 +149,7 @@ void NavMeshSurface::InitDebugVisuals()
 }
 
 /**
- * @brief 静的な形状と家具の遮断範囲をベイクし、シーンで使うNavMeshを保存する
+ * @brief 静的な形状と障害物の遮断範囲をベイクし、シーンで使うNavMeshを保存する
  * @return ベイクと保存に成功した場合はtrue
  */
 bool NavMeshSurface::Build()
@@ -102,7 +161,7 @@ bool NavMeshSurface::Build()
     const bool correctResult = CollectBuildSource(source, obstacles);
     if (!correctResult)
     {
-        std::cerr << "CollectGeometory failed" << std::endl;
+        std::cerr << "CollectBuildSource failed" << std::endl;
         return false;
     }
 
@@ -115,7 +174,7 @@ bool NavMeshSurface::Build()
         NavigationSystem::GetInstance().CollectGeometry(source, vertices, indices);
     if (!result)
     {
-        std::cerr << "CollectGeometory failed" << std::endl;
+        std::cerr << "CollectGeometry failed" << std::endl;
 
         return false;
     }
@@ -132,11 +191,6 @@ bool NavMeshSurface::Build()
 
 
     RefreshObstacleBlocks();
-
-    std::cout  << "CollectGeometry result: "
-        << std::boolalpha
-        << result
-        << std::endl;
 
     std::cout
         << "Vertex count: "
@@ -235,9 +289,9 @@ void NavMeshSurface::DrawDebug(Renderer* renderer)
 }
 
 /**
- * @brief 静的な形状と、家具が実行時に塞ぐ範囲を別々に集める
+ * @brief 静的な形状と、障害物が実行時に塞ぐ範囲を別々に集める
  * @param outSources Recast入力へ使用するメッシュとワールド行列の配列
- * @param outObstacles 床を切り分ける家具の遮断範囲
+ * @param outObstacles 床を切り分ける障害物の遮断範囲
  * @return 1件以上の有効な生成元を収集できた場合true
  */
 bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outSources,
@@ -251,9 +305,41 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         return false;
     }
 
-    //障害物を収集する
     const auto gameObjects = currentScene->GetRawCurrentSceneGameObjects();
-    std::vector<GameObject*> obstacleHierarchy;
+
+    //障害物を収集する
+    const std::vector<GameObject*> obstacleRoots = CollectObstacleVolumes(gameObjects, outObstacles);
+
+    // 子に分かれた障害物の形状も範囲で置き換える。
+    const std::unordered_set<const GameObject*> obstacleObjects = CollectObstacleHierarchy(obstacleRoots);
+
+    //NavMeshに使用するメッシュを取得
+    for (GameObject* gameObject : gameObjects)
+    {
+        if (!ShouldBakeMesh(gameObject, obstacleObjects))
+        {
+            continue;
+        }
+
+        // StaticMeshがnullの項目もここでは弾かない。後のCollectGeometryが読み飛ばすため、
+        // ここで弾くと、全メッシュがnullのときにどの段階の失敗として扱うかが変わってしまう。
+        MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
+        Transform* transform = gameObject->GetComponent<Transform>();
+
+        NavigationBuildSource source{};
+        source.mesh = meshRenderer->GetStaticMesh();
+        source.worldMatrix = transform->GetMutableWorldMatrix();
+        outSources.push_back(source);
+    }
+
+    return !outSources.empty();
+
+}
+
+std::vector<GameObject*> NavMeshSurface::CollectObstacleVolumes(
+    const std::vector<GameObject*>& gameObjects, std::vector<NavigationObstacleVolume>& outObstacles) const
+{
+    std::vector<GameObject*> obstacleRoots;
     for (GameObject* gameObject : gameObjects)
     {
         const auto* obstacle = gameObject->GetComponent<NavMeshObstacle>();
@@ -262,70 +348,48 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
             continue;
         }
 
-        obstacleHierarchy.push_back(gameObject);
+        // 輪郭が空になる障害物も、形を焼くと床が消えるため、範囲の有無に関係なく除外の対象にする。
+        obstacleRoots.push_back(gameObject);
         auto volume = obstacle->GetWorldVolume(mBuildSettings.agentRadius);
         if (!volume.footprint.empty())
         {
             outObstacles.push_back(std::move(volume));
         }
     }
+    return obstacleRoots;
+}
 
-    // 子に分かれた家具の形状も範囲で置き換える。障害物の子孫だけをたどり、全メッシュの祖先探索を避ける。
-    std::unordered_set<const GameObject*> obstacleObjects;
-    while (!obstacleHierarchy.empty())
+bool NavMeshSurface::ShouldBakeMesh(const GameObject* gameObject, const std::unordered_set<const GameObject*>& obstacleObjects) const
+{
+    // 障害物とその子孫の形は焼かない。焼くと障害物の下の床が消え、障害物がなくなっても通れるようにならない。
+    if (!gameObject->IsActive() || gameObject->IsDestroyed() || obstacleObjects.contains(gameObject))
     {
-        const GameObject* object = obstacleHierarchy.back();
-        obstacleHierarchy.pop_back();
-        // 階層内に別の障害物があっても、その子孫は一度だけ調べればよい。
-        if (!obstacleObjects.insert(object).second)
-        {
-            continue;
-        }
-        const auto children = object->GetChildren();
-        obstacleHierarchy.insert(obstacleHierarchy.end(), children.begin(), children.end());
+        return false;
     }
 
-    //NavMeshに使用するメッシュを取得
-    for (GameObject* gameObject : gameObjects)
+    const MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
+    const Transform* transform = gameObject->GetComponent<Transform>();
+
+    // MeshRendererが無い・無効なものと、移動する小物など静的な歩行面を変えるべきでないメッシュはベイクに含めない。
+    if (!meshRenderer || !meshRenderer->IsEnabled() || !meshRenderer->IsIncludedInNavMeshBake() || !transform)
     {
-        if (!gameObject->IsActive() || gameObject->IsDestroyed() || obstacleObjects.contains(gameObject))
-        {
-            continue;
-        }
-
-        MeshRenderer* meshRenderer = gameObject->GetComponent<MeshRenderer>();
-        Transform* transform = gameObject->GetComponent<Transform>();
-
-        // 無効な描画メッシュと、移動する小物など静的な歩行面を変えるべきでないメッシュはベイクに含めない。
-        if (!meshRenderer || !meshRenderer->IsEnabled() || !meshRenderer->IsIncludedInNavMeshBake() || !transform)
-        {
-            continue;
-        }
-
-
-        //todoドアをそもそも使わないかもしれない
-        if (mExcludeOperableDoors)
-        {
-            // 開閉できるドアを閉じた姿勢で焼くと、基準点から隣の部屋へ渡れず巡回範囲まで消えてしまう。
-            // 初期状態で板により封鎖されたドアは、開閉可能な通路として扱わない。
-            const auto* door = gameObject->GetComponent<DoorBehaviour>();
-            const auto* barricade = gameObject->GetComponent<DoorBarricade>();
-            if (door && door->IsEnabled() && (!barricade || !barricade->IsEnabled() || barricade->IsCleared()))
-            {
-                continue;
-            }
-        }
-
-        std::shared_ptr<const StaticMesh> staticMesh = meshRenderer->GetStaticMesh();
-
-        NavigationBuildSource source{};
-        source.mesh = staticMesh;
-        source.worldMatrix = transform->GetMutableWorldMatrix();
-        outSources.push_back(source);
+        return false;
     }
 
-    return !outSources.empty();
 
+    //todoドアをそもそも使わないかもしれない
+    if (mExcludeOperableDoors)
+    {
+        // 開閉できるドアを閉じた姿勢で焼くと、基準点から隣の部屋へ渡れず巡回範囲まで消えてしまう。
+        // 初期状態で板により封鎖されたドアは、開閉可能な通路として扱わない。
+        const auto* door = gameObject->GetComponent<DoorBehaviour>();
+        const auto* barricade = gameObject->GetComponent<DoorBarricade>();
+        if (door && door->IsEnabled() && (!barricade || !barricade->IsEnabled() || barricade->IsCleared()))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 void NavMeshSurface::RefreshObstacleBlocks() const
@@ -394,31 +458,14 @@ bool NavMeshSurface::CreateNavMeshDebugMesh()
     }
 
     // 取得結果をコンポーネントのCPU側データへ保存する。
-    mNavMeshDebugVertices.clear();
     mNavMeshDebugLineIndices = std::move(lineIndices);
     mNavMeshDebugTriangleIndices = std::move(triangleIndices);
 
     // 塗りつぶし用インデックスをGPUへ転送する。
     mNavMeshDebugTriangleIndexBuffer.Create(mNavMeshDebugTriangleIndices);
 
-    const size_t vertexCount = vertices.size() / 3;
-    mNavMeshDebugVertices.reserve(vertexCount);
-
-    for (size_t i = 0; i < vertexCount; ++i)
-    {
-        Vertex3D vertex{};
-
-        vertex.position = DirectX::SimpleMath::Vector3(
-            vertices[i * 3 + 0],
-            vertices[i * 3 + 1],
-            vertices[i * 3 + 2]
-        );
-
-        //NavMeshは水色で表示
-        vertex.color = mNavMeshColor;
-
-        mNavMeshDebugVertices.push_back(vertex);
-    }
+    //NavMeshは水色で表示
+    mNavMeshDebugVertices = ToDebugVertices(vertices, mNavMeshColor);
 
     // 頂点と輪郭線用インデックスをGPUへ転送する。
     mNavMeshDebugVertexBuffer.Create(mNavMeshDebugVertices);
@@ -452,29 +499,10 @@ bool NavMeshSurface::CreateInputGeometryDebugMesh(
         return false;
     }
 
-    const size_t vertexCount = vertices.size() / 3; ///< float 3要素を1頂点として数える
-    mDebugVertices.reserve(vertexCount);
+    const size_t vertexCount = vertices.size() / 3; ///< float 3要素を1頂点として数える。後でインデックスの範囲確認にも使う
 
-    for (size_t i = 0; i < vertexCount; ++i)
-    {
-        Vertex3D vertex{};
-
-        vertex.position =
-            DirectX::SimpleMath::Vector3(
-                vertices[i * 3 + 0],
-                vertices[i * 3 + 1],
-                vertices[i * 3 + 2]);
-
-        // 緑色で描画する
-        vertex.color =
-            DirectX::SimpleMath::Color(
-                0.0f,
-                1.0f,
-                0.0f,
-                1.0f);
-
-        mDebugVertices.push_back(vertex);
-    }
+    // 緑色で描画する
+    mDebugVertices = ToDebugVertices(vertices, DirectX::SimpleMath::Color(0.0f, 1.0f, 0.0f, 1.0f));
 
     const size_t triangleCount = indices.size() / 3; ///< インデックス3要素を1三角形として数える
 

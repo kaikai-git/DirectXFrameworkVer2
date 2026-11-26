@@ -42,16 +42,6 @@ LightManager::~LightManager()
 namespace
 {
 	/**
-	 * @brief 有限の座標だけを影の行列計算へ渡す
-	 * @param value 検証するベクトル
-	 * @return 全成分が有限の場合true
-	 */
-	bool IsFiniteVector(const DirectX::SimpleMath::Vector3& value)
-	{
-		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
-	}
-
-	/**
 	 * @brief 描画行列とワールド空間のカリング用視錐台を同じ投影から作る
 	 * @param view ライト視点への変換
 	 * @param projection ライトの透視投影
@@ -92,7 +82,8 @@ namespace
 			LightData& data = buffer.lights[i];
 			data.shadowIndex = -1;
 			// 発光しないライトや退化する透視投影には影の枠を消費させない。
-			if (!IsFiniteVector(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
+			// 有限の座標だけを影の行列計算へ渡す。
+			if (!MathUtility::IsFinite(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
 				!std::isfinite(data.range) || data.range <= ShadowNearPlane)
 			{
 				continue;
@@ -101,7 +92,7 @@ namespace
 			{
 				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
 				// Spot LightのDirectionがほぼゼロベクトルかは、長さの2乗で判定する。
-				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
+				if (!MathUtility::IsFinite(data.direction) || !std::isfinite(data.outerConeCos) ||
 					!std::isfinite(data.direction.LengthSquared()) ||
 					data.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
 				{

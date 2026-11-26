@@ -7,6 +7,7 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
+#include "Physics/MathUtility.h"
 #include <cmath>
 
 /**
@@ -167,7 +168,7 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		for (auto& corner : corners)
 		{
 			DirectX::XMStoreFloat3(&corner, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&corner), world));
-			finite = finite && std::isfinite(corner.x) && std::isfinite(corner.y) && std::isfinite(corner.z);
+			finite = finite && MathUtility::IsFinite(corner);
 		}
 		// 不定値の境界を衝突判定へ渡さず、境界を取得できない場合と同じく描画を優先する。
 		if (finite)

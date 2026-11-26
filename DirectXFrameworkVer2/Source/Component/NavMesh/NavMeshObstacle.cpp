@@ -4,83 +4,18 @@
 #include "GameObject.h"
 #include "NavigationSystem.h"
 #include "Transform.h"
+#include "Physics/MathUtility.h"
+#include "Physics/PolygonMath.h"
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <imgui.h>
 
 using DirectX::SimpleMath::Vector2;
 using DirectX::SimpleMath::Vector3;
 
-namespace
-{
-    // 余白を広げるときの分母（1 + 隣り合う辺の単位法線のDot）がこれ以下なら、辺がほぼ折り返す鋭い角とみなす。
-    // そのまま割るとオフセットが極端に長くなるため、この値を境に片側の法線だけを使う計算へ切り替える。
-    constexpr float CornerEpsilon = 0.0001f;
-
-    /**
-     * @brief 変換した箱の頂点から、水平面の凸包を反時計回りに組み立てる
-     * @param points 箱の8頂点をXZ平面に射影した座標
-     * @return 重複と一直線上の途中の点を除いた輪郭
-     */
-    std::vector<Vector2> BuildFootprint(std::array<Vector2, 8> points)
-    {
-        std::sort(points.begin(), points.end(), [](const Vector2& a, const Vector2& b)
-        {
-                if (a.x == b.x)
-                {
-                    return a.y < b.y;
-                }
-
-                return a.x < b.x;
-        });
-
-        std::vector<Vector2> hull;
-        hull.reserve(points.size() * 2);
-
-        //新しい頂点を追加する際に、凸包に不要な頂点を削除する
-        //アンドリューのモノトーンチェーン
-        const auto append = [&](const Vector2& point, std::size_t first)
-        {
-             //頂点が2つ以上あるか確認する
-            while (hull.size() >= first + 2)
-            {
-                const Vector2 edge = hull.back() - hull[hull.size() - 2];
-                const Vector2 offset = point - hull.back();
-                // 左折する頂点だけを残すと、内側の点を結んで家具の端が欠けることを防ぐ 外積の計算
-                if (edge.x * offset.y - edge.y * offset.x > 0.0f)
-                {
-                    break;
-                }
-
-                //右折または直進する場合は、最後に追加した頂点Bを削除
-                hull.pop_back();
-            }
-
-            //新しい頂点を追加
-            hull.push_back(point);
-        };
-
-        //下側(凸包むの左から右の方）の輪郭を作成する
-        for (const Vector2& point : points)
-        {
-            append(point, 0);
-        }
-
-        //上側(凸包むの左から右の方）の輪郭を作成する
-        const std::size_t upperStart = hull.size() - 1;     //下側の輪郭の最後の頂点を、上側の輪郭の開始地点として記録
-        for (auto point = points.rbegin() + 1; point != points.rend(); ++point)
-        {
-            append(*point, upperStart);
-        }
-        hull.pop_back();    //重複した頂点を削除する
-        return hull;
-    }
-}
-
 /**
- * @brief 家具ごとに調整できるベイク範囲をInspectorとシーン保存へ登録する
- * @param owner 固定家具のGameObject
+ * @brief 障害物ごとに調整できるベイク範囲をInspectorとシーン保存へ登録する
+ * @param owner 固定障害物のGameObject
  * @param updateOrder コンポーネントの更新順序
  */
 NavMeshObstacle::NavMeshObstacle(GameObject* owner, int updateOrder)
@@ -91,7 +26,7 @@ NavMeshObstacle::NavMeshObstacle(GameObject* owner, int updateOrder)
     RegisterFloatProperty("ExtraPadding", "Extra Padding (World)", mExtraPadding, 0.05f, 0.0f, 100000.0f);
 }
 
-/** @brief 家具そのものが破棄された場合も、その家具の遮断だけを解除する */
+/** @brief 障害物そのものが破棄された場合も、その障害物の遮断だけを解除する */
 NavMeshObstacle::~NavMeshObstacle()
 {
     if (mRegisteredGeneration)
@@ -175,41 +110,34 @@ NavigationObstacleVolume NavMeshObstacle::GetWorldVolume(float agentRadius) cons
     }
 
     // 親の変換を含む8頂点から範囲を作り、回転と非一様スケールによる傾きも床への投影に含める。
-    const auto& world = mTransform->GetWorldMatrix();
-    NavigationObstacleVolume volume;
-    volume.ownerID = mOwner->GetUUID();
-    std::array<Vector2, 8> points;
+    std::array<Vector3, 8> corners;
+    MathUtility::TransformBoxCorners(mCenter, mSize * 0.5f, mTransform->GetWorldMatrix(), corners);
 
-    //箱の中心座標とサイズから8頂点のローカル座標を取得
-    for (std::size_t i = 0; i < points.size(); ++i)
+    // 壊れた行列から作った範囲でNavMesh全体の焼きを狂わせないよう、1頂点でも有限でなければ範囲を作らない。
+    std::array<Vector2, 8> points;
+    for (std::size_t i = 0; i < corners.size(); ++i)
     {
-        //ビット演算で各軸の正方向と負方向を着r変え
-        const Vector3 local = mCenter + Vector3(
-            (i & 1) ? mSize.x * 0.5f : -mSize.x * 0.5f,
-            (i & 2) ? mSize.y * 0.5f : -mSize.y * 0.5f,
-            (i & 4) ? mSize.z * 0.5f : -mSize.z * 0.5f);
-        const Vector3 point = Vector3::Transform(local, world);
-        if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z))
+        if (!MathUtility::IsFinite(corners[i]))
         {
             return {};
         }
-        points[i] = { point.x, point.z };
-
-        //箱全体の高さの範囲を求める
-        if (i == 0)
-        {
-            volume.minY = point.y;
-            volume.maxY = point.y;
-        }
-        else
-        {
-            volume.minY = (std::min)(volume.minY, point.y);
-            volume.maxY = (std::max)(volume.maxY, point.y);
-        }
+        points[i] = { corners[i].x, corners[i].z };
     }
 
+    NavigationObstacleVolume volume;
+    volume.ownerID = mOwner->GetUUID();
+
+    //箱全体の高さの範囲を求める
+    const auto [lowest, highest] = std::minmax_element(corners.begin(), corners.end(),
+        [](const Vector3& a, const Vector3& b)
+        {
+            return a.y < b.y;
+        });
+    volume.minY = lowest->y;
+    volume.maxY = highest->y;
+
     //凸包を作成する
-    const auto hull = BuildFootprint(points);
+    const auto hull = PolygonMath::BuildConvexHull(points);
     if (hull.size() < 3 || volume.minY >= volume.maxY)
     {
         return {};
@@ -217,34 +145,7 @@ NavigationObstacleVolume NavMeshObstacle::GetWorldVolume(float agentRadius) cons
 
     // 各辺をワールド単位で同じ距離だけ外へ移す。ローカル寸法に加えると拡大率によって余白が変わってしまう。
     const float padding = (std::max)(agentRadius, 0.0f) + mExtraPadding;
-    volume.footprint.reserve(hull.size());
-
-
-    for (std::size_t i = 0; i < hull.size(); ++i)
-    {
-        const auto& current = hull[i];
-        const Vector2 incoming = current - hull[(i + hull.size() - 1) % hull.size()];
-        const Vector2 outgoing = hull[(i + 1) % hull.size()] - current;
-        Vector2 incomingNormal(incoming.y, -incoming.x);
-        Vector2 outgoingNormal(outgoing.y, -outgoing.x);
-        incomingNormal.Normalize();
-        outgoingNormal.Normalize();
-        // 単位法線の和を二等分線に使い、両辺から余白ぶん離れた交点を求める。
-        // 極端に鋭い角では分母がゼロに近づくため、長い突起を避けて一方の辺の法線を使う。
-        const float denominator = 1.0f + incomingNormal.Dot(outgoingNormal);
-         Vector2 offset;
-
-        if (denominator > CornerEpsilon)
-        {
-            offset = (incomingNormal + outgoingNormal) * (padding / denominator);
-        }
-        else
-        {
-            offset = outgoingNormal* padding;
-        }
-        
-        volume.footprint.push_back(current + offset);
-    }
+    volume.footprint = PolygonMath::OffsetConvexPolygon(hull, padding);
     return volume;
 }
 
@@ -258,7 +159,7 @@ void NavMeshObstacle::DrawDebug(Renderer*)
     const float agentRadius = NavigationSystem::GetInstance().GetBakedAgentRadius();
     const auto volume = GetWorldVolume(agentRadius);
     const Vector3 volumeColor(1.0f, 1.0f, 0.0f);
-    // 枠と同じ範囲を視界コーンと同程度の濃さで塗り、家具と床を透かして境界を確認できるようにする。
+    // 枠と同じ範囲を視界コーンと同程度の濃さで塗り、障害物と床を透かして境界を確認できるようにする。
     DebugDraw::AddFilledPrism(volume.footprint, volume.minY, volume.maxY,
         DirectX::SimpleMath::Color(volumeColor.x, volumeColor.y, volumeColor.z, 0.2f));
     for (std::size_t i = 0; i < volume.footprint.size(); ++i)

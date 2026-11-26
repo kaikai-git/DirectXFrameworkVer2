@@ -31,7 +31,7 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 {
 	mMoveDirection = Vector3::Zero;
 
-	// 前回の経路が見つからなかった場合も、家具が壊れて新たにつながった可能性があるため再探索する。
+	// 前回の経路が見つからなかった場合も、障害物が壊れて新たにつながった可能性があるため再探索する。
 	if (mDestination && !mHasArrived && mPathRevision != NavigationSystem::GetInstance().GetPathRevision())
 	{
 		Repath();

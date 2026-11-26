@@ -7,6 +7,8 @@
 #include "NavigationBuildSetting.h"
 #include "NavigationObstacleVolume.h"
 #include <string>
+#include <unordered_set>
+#include <vector>
 
 struct NavigationBuildSource;
 /**
@@ -48,7 +50,27 @@ private:
 
     bool CollectBuildSource(std::vector<NavigationBuildSource>& outSources, std::vector<NavigationObstacleVolume>& outObstacles) const;
 
-    /** @brief シーン内の家具を、新しく読み込んだ、またはベイクした歩行面に登録する */
+    /**
+     * @brief 有効な障害物（NavMeshObstacle）の遮断範囲を集める
+     *
+     * 障害物の形はNavMeshに焼かず、この範囲で床を切り分ける。範囲の輪郭が空になった障害物も、
+     * 形を焼かないよう戻り値には含める。
+     * @param gameObjects シーン内のGameObject
+     * @param outObstacles 障害物ごとの遮断範囲の追加先
+     * @return 有効なNavMeshObstacleを持つGameObject
+     */
+    std::vector<GameObject*> CollectObstacleVolumes(
+        const std::vector<GameObject*>& gameObjects, std::vector<NavigationObstacleVolume>& outObstacles) const;
+
+    /**
+     * @brief GameObjectのメッシュを、NavMeshの静的な形として焼くか判定する
+     * @param gameObject 判定するGameObject
+     * @param obstacleObjects 障害物とその子孫。形を焼かずに遮断範囲で置き換える
+     * @return 焼く場合はtrue
+     */
+    bool ShouldBakeMesh(const GameObject* gameObject, const std::unordered_set<const GameObject*>& obstacleObjects) const;
+
+    /** @brief シーン内の障害物を、新しく読み込んだ、またはベイクした歩行面に登録する */
     void RefreshObstacleBlocks() const;
 
     /**

@@ -61,7 +61,7 @@ public:
 	 */
 	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& destination);
 	/**
-	 * @brief 家具の破壊などで通路が変わった後、現在地から最後に指定した目的地へ経路を引き直す
+	 * @brief 障害物の破壊などで通路が変わった後、現在地から最後に指定した目的地へ経路を引き直す
 	 * @return 目的地が残っており、新しい経路を取得できた場合はtrue
 	 */
 	bool Repath();

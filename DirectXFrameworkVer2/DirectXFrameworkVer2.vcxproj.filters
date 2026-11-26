@@ -472,6 +472,9 @@
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Physics\PolygonMath.cpp">
+      <Filter>System\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Physics\ProjectileMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
@@ -1123,6 +1126,9 @@
       <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Physics\MathUtility.h">
+      <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Physics\PolygonMath.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Physics\RandomUtility.h">

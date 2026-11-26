@@ -1,7 +1,9 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
+#include <DirectXCollision.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 /**
@@ -102,5 +104,58 @@ namespace MathUtility
 	inline float CalculateFollowRate(float speed, float deltaTime)
 	{
 		return 1.0f - std::exp(-speed * deltaTime);
+	}
+
+	/**
+	 * @brief 3成分がすべて有限の値か調べる
+	 *
+	 * NaNや無限大の座標を境界の計算や行列へ渡すと、結果全体が壊れるため、使う前にこの関数で確かめる。
+	 * 異常な値が見つかったときの扱い（範囲全体を捨てる、その頂点だけを除くなど）は呼び出し側で決める。
+	 * @param value 確かめるベクトル
+	 * @return x・y・zがすべて有限の場合はtrue
+	 */
+	inline bool IsFinite(const DirectX::XMFLOAT3& value)
+	{
+		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
+	}
+
+	/**
+	 * @brief 2次元ベクトルの外積（Z成分）を求める
+	 *
+	 * 値の符号で、aから見てbが左（正）にあるか右（負）にあるかが分かる。
+	 * 反時計回りの多角形では、辺ベクトルと「辺の始点から点へのベクトル」の外積が正なら、点は辺の内側にある。
+	 * @param a 基準のベクトル
+	 * @param b 向きを調べるベクトル
+	 * @return a.x * b.y - a.y * b.x
+	 */
+	inline float Cross2D(const DirectX::SimpleMath::Vector2& a, const DirectX::SimpleMath::Vector2& b)
+	{
+		return a.x * b.y - a.y * b.x;
+	}
+
+	/**
+	 * @brief ローカル空間の箱の8頂点を、行列で変換した座標として求める
+	 *
+	 * 8頂点を1つずつ変換するため、回転・負のスケールに加え、親の不均一スケールと子の回転が重なって
+	 * せん断がかかった箱も正確に表せる。BoundingOrientedBox::Transformは行の長さを拡大率とみなすため、せん断を表せない。
+	 * 頂点の順番はDirectX::BoundingBox::GetCornersと同じ。変換結果が有限かどうかは確かめないので、必要なら呼び出し側で調べる。
+	 * @param center ローカル空間での箱の中心
+	 * @param extents ローカル空間での箱の各軸の半分の大きさ
+	 * @param world ローカル空間から変換先の空間への行列
+	 * @param outCorners 変換後の8頂点の格納先
+	 */
+	inline void TransformBoxCorners(
+		const DirectX::SimpleMath::Vector3& center,
+		const DirectX::SimpleMath::Vector3& extents,
+		const DirectX::SimpleMath::Matrix& world,
+		std::array<DirectX::SimpleMath::Vector3, DirectX::BoundingBox::CORNER_COUNT>& outCorners)
+	{
+		const DirectX::BoundingBox localBox(center, extents);
+		DirectX::XMFLOAT3 localCorners[DirectX::BoundingBox::CORNER_COUNT];
+		localBox.GetCorners(localCorners);
+		for (std::size_t i = 0; i < outCorners.size(); ++i)
+		{
+			outCorners[i] = DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3(localCorners[i]), world);
+		}
 	}
 }

@@ -61,6 +61,39 @@ private:
 	ObstaclePolygons mObstaclePolygons;
 	std::unordered_set<std::string> mBlockingObstacles;			//現在遮断しているオブジェクトのUUID
 	std::unordered_map<dtPolyRef, unsigned int> mBlockCounts;	//各ポリゴンを遮断しているオブジェクトの数
+
+	/**
+	 * @brief 1枚のポリゴンを塞いでいる障害物の数を増減し、通行可否が変わるか調べる
+	 *
+	 * 障害物の範囲は重なることがあるため、ポリゴンごとに塞いでいる障害物の数を数え、最初の遮断と最後の解除だけでフラグを切り替える。
+	 * @param ref 対象のポリゴン
+	 * @param blocked 障害物が塞ぐ場合はtrue、外す場合はfalse
+	 * @return 遮断数が0→1または1→0に変わり、ポリゴンのフラグを切り替える必要がある場合はtrue
+	 */
+	bool UpdateBlockCount(dtPolyRef ref, bool blocked);
+
+	/**
+	 * @brief 障害物ごとのポリゴン番号を、完成したNavMeshのポリゴン参照に変換する
+	 * @param navMesh Recastのポリゴン順のまま作ったNavMesh
+	 * @param obstaclePolyIndices 障害物の添字ごとの、その障害物が塞ぐポリゴンの番号
+	 * @param obstacles ベイクに渡した障害物の範囲。添字はobstaclePolyIndicesと対応する
+	 * @return 障害物のUUIDごとの、塞ぐポリゴンの参照。ポリゴンを1枚も塞がない障害物は含めない
+	 */
+	static ObstaclePolygons ToObstaclePolygons(
+		const dtNavMesh& navMesh,
+		const std::vector<std::vector<int>>& obstaclePolyIndices,
+		const std::vector<NavigationObstacleVolume>& obstacles);
+
+	/**
+	 * @brief 用意し終えたNavMeshとQueryに差し替える
+	 *
+	 * BuildとLoadNavMeshは、新しいデータをすべて用意できてからここを呼ぶ。途中で失敗した場合は今のNavMeshがそのまま残る。
+	 * @param navMesh 新しいNavMesh。所有権を受け取る
+	 * @param navMeshQuery navMeshを検索するQuery。所有権を受け取る
+	 * @param obstaclePolygons 障害物のUUIDとポリゴン参照の対応
+	 */
+	void ReplaceNavMesh(dtNavMesh* navMesh, dtNavMeshQuery* navMeshQuery, ObstaclePolygons obstaclePolygons);
+
 	// 通常の位置補正は近距離に限定し、別フロアへの誤吸着を防ぐ。
 	DirectX::SimpleMath::Vector3 mSearchExtents = DirectX::SimpleMath::Vector3(14.0f, 18.0f, 14.0f);
 	// 目的地だけはNavMeshの端から外れたターゲットに対応できるよう、再検索範囲を広げる。
@@ -116,9 +149,9 @@ public:
 	unsigned int GetPathRevision() const { return mPathRevision; }
 
 	/**
-	 * @brief ベイク済みの家具が塞ぐポリゴンに、通行制限を追加または解除する
-	 * @param ownerID 家具のGameObjectのUUID
-	 * @param blocked 家具が通路を塞いでいる場合はtrue。同じ状態の再指定は無視する
+	 * @brief ベイク済みの障害物が塞ぐポリゴンに、通行制限を追加または解除する
+	 * @param ownerID 障害物のGameObjectのUUID
+	 * @param blocked 障害物が通路を塞いでいる場合はtrue。同じ状態の再指定は無視する
 	 */
 	void SetObstacleBlocked(const std::string& ownerID, bool blocked);
 
@@ -132,8 +165,8 @@ public:
 	bool HasObstaclePolygons(const std::string& ownerID) const;
 
 	/**
-	 * @brief 指定した家具の担当範囲で現在も通行禁止のポリゴンの輪郭を集める
-	 * @param ownerID 家具のGameObjectのUUID
+	 * @brief 指定した障害物の担当範囲で現在も通行禁止のポリゴンの輪郭を集める
+	 * @param ownerID 障害物のGameObjectのUUID
 	 * @param outEdges 線分の始点・終点を2頂点ずつ格納する配列
 	 */
 	void CollectBlockedObstacleEdges(const std::string& ownerID, std::vector<DirectX::SimpleMath::Vector3>& outEdges) const;
@@ -213,7 +246,7 @@ public:
 	 * @param indices 3つで1つの三角形を表す頂点番号
 	 * @param settings 生成の設定
 	 * @param seedPositions NavMeshを残す基準点のワールド座標。空の場合は何も消さない
-	 * @param obstacles 歩行面を分割し、家具ごとの通行制限を設定する範囲
+	 * @param obstacles 歩行面を分割し、障害物ごとの通行制限を設定する範囲
 	 * @return 生成できた場合はtrue
 	 */
 	bool Build
