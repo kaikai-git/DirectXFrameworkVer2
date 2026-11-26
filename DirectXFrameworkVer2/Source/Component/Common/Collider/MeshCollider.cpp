@@ -562,7 +562,8 @@ bool MeshCollider::IntersectsCapsule(
 	const Vector3 capsuleBoundsMin = Vector3::Min(localBottom, localTop) - localRadiusVector;
 	const Vector3 capsuleBoundsMax = Vector3::Max(localBottom, localTop) + localRadiusVector;
 
-	float nearestDistance = FLT_MAX;
+	// 平方根を三角形ごとに求めずに済むよう、最も近い三角形の選択は距離の2乗で比べる。
+	float nearestDistanceSquared = FLT_MAX;
 	Vector3 nearestSegmentPoint = localBottom;
 	Vector3 nearestTrianglePoint = localBottom;
 	Vector3 nearestTriangleNormal = Vector3::Up;
@@ -582,14 +583,15 @@ bool MeshCollider::IntersectsCapsule(
 
 			Vector3 segmentPoint;
 			Vector3 trianglePoint;
-			const float distance = SegmentTriangleDistanceSquared(
+			const float distanceSquared = SegmentTriangleDistanceSquared(
 				localBottom, localTop, vertex0, vertex1, vertex2, &segmentPoint, &trianglePoint);
-			if (distance > localRadius * localRadius || distance >= nearestDistance)
+			// 半径の外にある三角形と、既に見つけた三角形より遠い三角形は、押し出しに関係しないので飛ばす。
+			if (distanceSquared > localRadius * localRadius || distanceSquared >= nearestDistanceSquared)
 			{
 				return true;
 			}
 
-			nearestDistance = distance;
+			nearestDistanceSquared = distanceSquared;
 			nearestSegmentPoint = segmentPoint;
 			nearestTrianglePoint = trianglePoint;
 			nearestTriangleNormal = (vertex1 - vertex0).Cross(vertex2 - vertex0);
@@ -603,9 +605,12 @@ bool MeshCollider::IntersectsCapsule(
 	}
 	if (outDepth)
 	{
+		// 比較に使っていたのは距離の2乗なので、半径と差を取る前に平方根で距離へ戻す。
+		// 2乗のまま引くと、距離が1より短いときは深さを多く、長いときは少なく（負なら0に）見積もってしまう。
+		const float nearestLocalDistance = std::sqrt(nearestDistanceSquared);
 		// 最近接距離はMeshのローカル空間で求めているため、
 		// 半径を保守的に変換した倍率でワールド距離へ戻す。
-		*outDepth = (std::max)(capsuleRadius - nearestDistance * minimumScale, 0.0f);
+		*outDepth = (std::max)(capsuleRadius - nearestLocalDistance * minimumScale, 0.0f);
 	}
 
 	if (outPosition)
