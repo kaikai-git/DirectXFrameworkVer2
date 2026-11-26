@@ -502,6 +502,9 @@
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\ThickLineShader.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
@@ -1170,6 +1173,9 @@
     <ClInclude Include="Source\System\Debug\LineRenderer.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Debug\ThickLineShader.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h">
       <Filter>Component\Player</Filter>
     </ClInclude>
@@ -1488,6 +1494,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\DebugLinePixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\ThickLineGeometryShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\PixelShader.hlsl">

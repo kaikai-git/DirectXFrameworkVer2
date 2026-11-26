@@ -18,6 +18,20 @@ public:
 
 	// 失敗時は未初期化状態になり、呼び出し側は描画をスキップする。
 	[[nodiscard]] HRESULT Create(std::string vs, std::string ps, InputElementType inputElementType);
+
+	/**
+	 * @brief 頂点シェーダーとピクセルシェーダーの間にジオメトリシェーダーを挟んで作成する
+	 *
+	 * 失敗時は3つとも未初期化状態になり、IsValidがfalseになる。
+	 * @param vs 頂点シェーダーのHLSLファイル
+	 * @param gs ジオメトリシェーダーのHLSLファイル。空文字列なら使わない
+	 * @param ps ピクセルシェーダーのHLSLファイル
+	 * @param inputElementType 頂点入力の用途
+	 * @return 作成結果
+	 */
+	[[nodiscard]] HRESULT Create(std::string vs, std::string gs, std::string ps, InputElementType inputElementType);
+
+	// ジオメトリシェーダーは任意のため確認しない。指定して作成に失敗した場合は、頂点シェーダーも未初期化のままになる。
 	bool IsValid() const { return mVertexShader && mPixelShader && mVertexLayout; }
 
 	/**
@@ -39,6 +53,7 @@ public:
 
 private:
 	ComPtr<ID3D11VertexShader>mVertexShader;	//頂点シェーダー
+	ComPtr<ID3D11GeometryShader> mGeometryShader;	//ジオメトリシェーダー。使わないシェーダーではnullptr
 	ComPtr<ID3D11PixelShader> mPixelShader;	//ピクセルシェーダー
 	ComPtr<ID3D11InputLayout> mVertexLayout;	//頂点レイアウト
 

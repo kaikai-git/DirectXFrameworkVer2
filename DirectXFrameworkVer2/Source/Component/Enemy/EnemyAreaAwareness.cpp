@@ -99,6 +99,9 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 	RegisterBoolProperty("DrawNodes", "Draw Nodes", mDrawNodes);
 	RegisterBoolProperty("DrawEdges", "Draw Edges", mDrawEdges);
 	RegisterBoolProperty("DrawProbes", "Draw Probes", mDrawProbes);
+	// 太さは描画のたびにシェーダーへ渡すだけなので、変えてもグリッドや頂点を作り直さずにすぐ反映される。
+	RegisterFloatProperty("NodeLineWidth", "Node Line Width (px)", mNodeLineWidth, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("EdgeLineWidth", "Edge Line Width (px)", mEdgeLineWidth, 0.1f, 1.0f, 20.0f);
 	RegisterEnumProperty("HeatmapMode", "Heatmap Mode", mHeatmapMode);
 	RegisterBoolProperty("UnseenPatrol", "Patrol By Unseen", mIsUnseenPatrolEnabled);
 
@@ -187,9 +190,9 @@ void EnemyAreaAwareness::InitDebugShader()
 		return;
 	}
 
-	// NavMeshSurfaceと同じく、テクスチャを使わず頂点カラーだけを出力するデバッグ線用シェーダーを使う。
+	// NavMeshSurfaceと同じく頂点カラーだけを出力するデバッグ線用シェーダーに、線を画面上で太くするジオメトリシェーダーを挟んだものを使う。
 	// 作成に失敗した場合はIsValidがfalseのままになり、描画だけを止めてグリッドの構築は続ける。
-	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl", "Shader/DebugLinePixelShader.hlsl", InputElementType::Model)))
+	if (FAILED(mDebugShader.Create()))
 	{
 		return;
 	}
@@ -396,27 +399,36 @@ void EnemyAreaAwareness::DrawDebug(Renderer* renderer)
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-	mDebugShader.SetGPU();
 	mDebugVertexBuffer.SetGPU();
 	mDebugIndexBuffer.SetGPU();
 
 	// デバッグ描画は深度を書き込まないため、後に描いた線が手前に見える。
 	// 上下左右の隣接線は十字の腕と同じ位置を通るので、隣接線を先に描き、ノードの色が半透明の線に混ざらないよう十字を最後に重ねる。
 	// インデックスは十字・隣接線・縦線の順に並んでいるため、それぞれの先頭の位置を指定して描く。
-	if (mDrawEdges && mEdgeIndexCount > 0)
+	// 十字と隣接線で太さを変えるため、太さを渡し直してから描く。ビューポートが無く太さを換算できない場合は描かない。
+	if ((mDrawEdges && mEdgeIndexCount > 0) || (mDrawProbes && mProbeIndexCount > 0))
 	{
-		deviceContext->DrawIndexed(mEdgeIndexCount, mNodeIndexCount, 0);
+		if (mDebugShader.SetGPU(mEdgeLineWidth))
+		{
+			if (mDrawEdges && mEdgeIndexCount > 0)
+			{
+				deviceContext->DrawIndexed(mEdgeIndexCount, mNodeIndexCount, 0);
+			}
+
+			if (mDrawProbes && mProbeIndexCount > 0)
+			{
+				deviceContext->DrawIndexed(mProbeIndexCount, mNodeIndexCount + mEdgeIndexCount, 0);
+			}
+		}
 	}
 
-	if (mDrawProbes && mProbeIndexCount > 0)
-	{
-		deviceContext->DrawIndexed(mProbeIndexCount, mNodeIndexCount + mEdgeIndexCount, 0);
-	}
-
-	if (mDrawNodes && mNodeIndexCount > 0)
+	if (mDrawNodes && mNodeIndexCount > 0 && mDebugShader.SetGPU(mNodeLineWidth))
 	{
 		deviceContext->DrawIndexed(mNodeIndexCount, 0, 0);
 	}
+
+	// ジオメトリシェーダーを残すと、Shaderクラスを通さずにシェーダーを設定する後続の描画で三角形が描かれなくなるため外しておく。
+	ThickLineShader::Unbind();
 }
 
 /**

@@ -234,6 +234,7 @@
     <ClCompile Include="Source\Component\Common\PingPongMover.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
+    <ClCompile Include="Source\System\Debug\ThickLineShader.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
     <ClCompile Include="Source\System\Physics\PolygonMath.cpp" />
@@ -452,6 +453,7 @@
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
+    <ClInclude Include="Source\System\Debug\ThickLineShader.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
     <ClInclude Include="Source\System\Physics\ProjectileMath.h" />
@@ -642,6 +644,10 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\ThickLineGeometryShader.hlsl">
+      <ShaderType>Geometry</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>

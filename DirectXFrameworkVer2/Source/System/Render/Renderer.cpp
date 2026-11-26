@@ -858,6 +858,18 @@ HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const cha
 	return S_OK;
 }
 
+HRESULT Renderer::CreateGeometryShader(ID3D11GeometryShader** geometryShader, const char* fileName)
+{
+	void* shaderObject = nullptr;
+	int shaderObjectSize = 0;
+
+	HRESULT hr = CompileShader(fileName, "main", "gs_5_0", &shaderObject, &shaderObjectSize);
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(shaderObject));
+	if (FAILED(hr)) return hr;
+
+	return sDevice->CreateGeometryShader(shaderObject, shaderObjectSize, nullptr, geometryShader);
+}
+
 //--------------------------------------------------------------------------------------
 // シェーダーをファイル拡張子に合わせてコンパイル
 // ビルド時に出力した最新のcsoがあれば読み込み、無いか古い場合だけHLSLを実行時にコンパイルする

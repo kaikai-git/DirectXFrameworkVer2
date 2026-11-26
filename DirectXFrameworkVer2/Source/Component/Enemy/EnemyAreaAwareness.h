@@ -3,7 +3,7 @@
 #include "AI/AreaAwarenessGridBuilder.h"
 #include "AI/AreaAwarenessMap.h"
 #include "IndexBuffer.h"
-#include "Shader.h"
+#include "ThickLineShader.h"
 #include "VertexBuffer.h"
 #include "VertexTypes.h"
 #include <cstddef>
@@ -52,6 +52,10 @@ private:
 	// 十字から観測で調べる点（mProbeHeight）までの縦線を描くか。
 	// 縦線が多いと画面がにぎやかになるため、観測の結果を確かめたいときだけ表示する。
 	bool mDrawProbes = false;
+	// 十字の線の太さ（ピクセル）。グリッドの中で一番見たい印なので、隣接線より太くして目立たせる
+	float mNodeLineWidth = 3.0f;
+	// 隣接線と縦線の太さ（ピクセル）。8方向の隣接線は本数が多く、太すぎると格子が塗りつぶされて十字が埋もれるため細めにする
+	float mEdgeLineWidth = 1.5f;
 	AreaHeatmapMode mHeatmapMode = AreaHeatmapMode::Unseen;
 	// 巡回で、巡回地点の代わりに未確認度で見に行く場所を選ぶか。
 	// 巡回地点を置かなくても見回りをさせられるよう有効から始め、決まった順路を歩かせたい敵だけ切る。
@@ -91,7 +95,8 @@ private:
 	bool mIsEditingSpacing = false;		//Inspectorでノード間隔をドラッグ中か。離すまで作り直しを待つ
 
 	// デバッグ表示用のGPU資源。ノードと隣接線を1つのバッファにまとめ、描画呼び出しの回数を抑える
-	Shader mDebugShader;
+	// 通常の線は1ピクセルで見づらいため、画面上で決まったピクセル幅に広げる太線用のシェーダーで描く
+	ThickLineShader mDebugShader;
 	bool mIsDebugShaderRequested = false;	//シェーダーの作成を試みたか。失敗した場合に毎フレーム作り直さないようにする
 	VertexBuffer<Vertex3D> mDebugVertexBuffer;
 	IndexBuffer mDebugIndexBuffer;

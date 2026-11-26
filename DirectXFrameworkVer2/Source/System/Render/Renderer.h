@@ -219,6 +219,16 @@ public:
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
 	static HRESULT CreatePixelShader(ID3D11PixelShader** pixelShader, const char* fileName);
 
+	/**
+	 * @brief ジオメトリシェーダーを作成する
+	 *
+	 * 頂点・ピクセルシェーダーと同じく、最新の.csoがあれば読み込み、無いか古い場合だけgs_5_0でコンパイルする。
+	 * @param geometryShader 作成したシェーダーの格納先
+	 * @param fileName HLSLファイルのパス
+	 * @return 作成結果
+	 */
+	static HRESULT CreateGeometryShader(ID3D11GeometryShader** geometryShader, const char* fileName);
+
 	static bool CreateVertexBuffer(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 	static bool CreateIndexBuffer(unsigned int stride, unsigned int indexnum, void* indexdata, ID3D11Buffer** pIndexBuffer);
 	static bool CreateVertexBufferWrite(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
