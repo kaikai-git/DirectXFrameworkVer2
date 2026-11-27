@@ -874,14 +874,19 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     static ImGuizmo::OPERATION currentOp = ImGuizmo::TRANSLATE;
     static ImGuizmo::MODE currentMode = ImGuizmo::LOCAL;
 
-    // ギズモの描画と操作受付
-    if (DebugInput::GetKeyTrigger(VK_W)|| ImGui::Button("Translate (W)"))currentOp = ImGuizmo::TRANSLATE;
-    ImGui::SameLine();
-
-    if (DebugInput::GetKeyTrigger(VK_E)|| ImGui::Button("Rotate (E)"))currentOp = ImGuizmo::ROTATE;
-    ImGui::SameLine();
-
-    if (DebugInput::GetKeyTrigger(VK_R) || ImGui::Button("Rotate (R)"))currentOp = ImGuizmo::SCALE;
+    // シーンビューのショートカットでギズモの操作モードを切り替える。
+    if (DebugInput::GetKeyTrigger(VK_W))
+    {
+        currentOp = ImGuizmo::TRANSLATE;
+    }
+    if (DebugInput::GetKeyTrigger(VK_E))
+    {
+        currentOp = ImGuizmo::ROTATE;
+    }
+    if (DebugInput::GetKeyTrigger(VK_R))
+    {
+        currentOp = ImGuizmo::SCALE;
+    }
 
     ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
 
