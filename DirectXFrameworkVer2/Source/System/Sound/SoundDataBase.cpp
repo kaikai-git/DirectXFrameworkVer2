@@ -17,89 +17,29 @@ SoundDataBase& SoundDataBase::GetInstance()
 
 SoundDataBase::SoundDataBase()
 {
-	//デフォルト値
-	mDefinitions[static_cast<size_t>(SELabel::Squat)] = {
-	"SE_Squat",
-	1.0f,  // baseVolume
-	false, // loop
-	true,  // isInteractSound
-	8.0f,  // maxDistance
-	SoundEventType::PlayerAction };
+	// SoundDatabase.jsonが無い場合や項目が足りない場合に使うデフォルト値。
+	//{ assetKey, baseVolume, loop, affectsGameplay, maxDistance, eventType }。
+	mDefinitions[static_cast<size_t>(SELabel::Squat)] = { "SE_Squat", 1.0f, false, true, 8.0f, SoundEventType::PlayerAction };
 
-	//投げたボトルが割れた位置から発生し、敵の調査対象になる音
-	mDefinitions[static_cast<size_t>(SELabel::GlassCrack)] = {
-	"SE_Grass",
-	1.0f,
-	false,
-	true,
-	30.0f,
-	SoundEventType::ObjectImpact };
+	mDefinitions[static_cast<size_t>(SELabel::GlassCrack)] = { "SE_Grass", 1.0f, false, true, 30.0f, SoundEventType::ObjectImpact };
 
-	// ドア移動中の軋みを複数の短いSEでつなぎ、NPCにもドア音として通知する。
-	mDefinitions[static_cast<size_t>(SELabel::DoorCreakA)] = {
-	"SE_DoorCreakA",
-	1.0f,
-	false,
-	true,
-	30.0f,
-	SoundEventType::Door };
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakA)] = { "SE_DoorCreakA", 1.0f, false, true, 30.0f, SoundEventType::Door };
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakB)] = { "SE_DoorCreakB", 1.0f, false, true, 30.0f, SoundEventType::Door };
+	mDefinitions[static_cast<size_t>(SELabel::DoorCreakC)] = { "SE_DoorCreakC.", 1.0f, false, true, 30.0f, SoundEventType::Door };
 
-	mDefinitions[static_cast<size_t>(SELabel::DoorCreakB)] = {
-	"SE_DoorCreakB",
-	1.0f,
-	false,
-	true,
-	30.0f,
-	SoundEventType::Door };
+	mDefinitions[static_cast<size_t>(SELabel::LighterOpen)] = { "SE_LighterOpen", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::LighterClose)] = { "SE_LighterClose", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::ClockChime)] = { "SE_Clock", 1.0f, false, false, 20.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::TV)] = { "SE_TV", 1.0f, true, false, 20.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::LightSwitch)] = { "SE_LightSwitch", 1.0f, false, false, 30.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::CuttingA)] = { "SE_CuttingA", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
+	mDefinitions[static_cast<size_t>(SELabel::CuttingB)] = { "SE_CuttingB", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
+	mDefinitions[static_cast<size_t>(SELabel::Discovery)] = { "SE_Discavary", 1.0f, false, false, 0.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::VentCover)] = { "SE_VentCover", 1.0f, true, false, 10.0f, SoundEventType::PlayerAction };
+	mDefinitions[static_cast<size_t>(SELabel::TypeWrite)] = { "SE_TypeWrite", 0.5f, true, false, 0.0f, SoundEventType::PlayerAction };
 
-	mDefinitions[static_cast<size_t>(SELabel::DoorCreakC)] = {
-	"SE_DoorCreakC.",
-	1.0f,
-	false,
-	true,
-	30.0f,
-	SoundEventType::Door };
+	mDefinitions[static_cast<size_t>(SELabel::TableBreak)] = { "SE_Break", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
 
-	// 設定ファイルに新しい項目がまだ無い場合も、点火と消火の音源を読み込めるようにする。
-	mDefinitions[static_cast<size_t>(SELabel::LighterOpen)] = {
-		"SE_LighterOpen", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
-	mDefinitions[static_cast<size_t>(SELabel::LighterClose)] = {
-		"SE_LighterClose", 1.0f, false, false, 10.0f, SoundEventType::PlayerAction };
-	// 設定ファイルがない場合は演出音だけにし、敵への通知は設定ファイル側で選べるようにする。
-	mDefinitions[static_cast<size_t>(SELabel::ClockChime)] = {
-		"SE_Clock", 1.0f, false, false, 20.0f, SoundEventType::PlayerAction };
-	// 画面が点いている間だけ同じVoiceを鳴らし、消灯時に発生元を指定して停止する。
-	mDefinitions[static_cast<size_t>(SELabel::TV)] = {
-		"SE_TV", 1.0f, true, false, 20.0f, SoundEventType::PlayerAction };
-	// 設定ファイルが無い場合は演出音だけにする。敵へ通知する設定にした場合は、スイッチ付近にだけ届く範囲にする。
-	mDefinitions[static_cast<size_t>(SELabel::LightSwitch)] = {
-		"SE_LightSwitch", 1.0f, false, false, 30.0f, SoundEventType::PlayerAction };
-	// 調理中の敵の居場所をプレイヤーが音で知れるよう、敵の足音と同じく距離で減衰させる。
-	// 距離減衰はゲームに影響する音にだけ掛かるため有効にするが、鳴らした敵自身の聴覚は自分の音を無視する。
-	mDefinitions[static_cast<size_t>(SELabel::CuttingA)] = {
-		"SE_CuttingA", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
-	mDefinitions[static_cast<size_t>(SELabel::CuttingB)] = {
-		"SE_CuttingB", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
-	// 見つかったことをプレイヤーへ知らせる演出音なので、距離で減衰させず、敵の聴覚にも届けない。
-	mDefinitions[static_cast<size_t>(SELabel::Discovery)] = {
-		"SE_Discavary", 1.0f, false, false, 0.0f, SoundEventType::PlayerAction };
-	// 取り外しにかかる秒数は通気口ごとに変えられるため、音源より長く調べ続けても途切れないようループさせ、
-	// 手を離した時や外れた時に発生元を指定して停止する。
-	mDefinitions[static_cast<size_t>(SELabel::VentCover)] = {
-		"SE_VentCover", 1.0f, true, false, 10.0f, SoundEventType::PlayerAction };
-	// 長い文章でも文字送りの間だけ継続できるようループさせ、停止はUITextの再生状態に合わせる。
-	// 独白を読ませるための音なので、距離減衰や敵の聴覚への通知は行わない。
-	mDefinitions[static_cast<size_t>(SELabel::TypeWrite)] = {
-		"SE_TypeWrite", 0.5f, true, false, 0.0f, SoundEventType::PlayerAction };
-
-	//mDefinitions[static_cast<size_t>(SELabel::Walk)] = {
-	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
-
-	//mDefinitions[static_cast<size_t>(SELabel::EnemyWalk)] = {
-	//	"SE_Walk", 1.0f, false, true, 20.0f, SoundEventType::Footstep };
-
-	//mDefinitions[static_cast<size_t>(SELabel::EnemyDash)] = {
-	//	"SE_Run", 1.0f, false, true, 30.0f, SoundEventType::Running };
 }
 
 void SoundDataBase::Init(const std::filesystem::path& filePath)

@@ -386,6 +386,15 @@
             "Label": "EnemyWeaponDrag07",
             "Loop": false,
             "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Break",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "TableBreak",
+            "Loop": false,
+            "MaxDistance": 150.0
         }
     ],
     "Version": 1

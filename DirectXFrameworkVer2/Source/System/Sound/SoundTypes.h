@@ -65,6 +65,7 @@ enum class SELabel
 	EnemyWeaponDrag05,
 	EnemyWeaponDrag06,
 	EnemyWeaponDrag07,
+	TableBreak,
 };
 
 
