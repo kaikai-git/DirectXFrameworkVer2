@@ -43,7 +43,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "house_floorplan_v08_ROOF",
+          "ModelPass": "House_Roof_v15",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -52,8 +52,9 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "house_floorplan_v08_ROOF",
-          "Type": "MeshRenderer"
+          "TexPass": "House_Roof_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
         },
         {
           "Enable": true,
@@ -87,10 +88,10 @@
       "Active": true,
       "Components": [
         {
-          "CastShadow": true,
-          "DrawMesh": true,
+          "CastShadow": false,
+          "DrawMesh": false,
           "Enable": true,
-          "ModelPass": "house_floorplan_v10_BODY",
+          "ModelPass": "House_Collision_v15",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -99,8 +100,9 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "house_floorplan_v10_BODY",
-          "Type": "MeshRenderer"
+          "TexPass": "House_Collision_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": true
         },
         {
           "Enable": true,
@@ -122,6 +124,12 @@
             "z": 1.0
           },
           "Type": "Transform"
+        },
+        {
+          "DrawCollider": false,
+          "DrawMeshEdges": false,
+          "Enable": true,
+          "Type": "MeshCollider"
         }
       ],
       "Layer": 1,
@@ -129,6 +137,822 @@
       "Space": 0,
       "Tag": 0,
       "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Bedroom_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Bedroom_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseBedroom",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "9341e485-590e-58b5-85d3-4daa8616aa20"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_BedroomFront_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_BedroomFront_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseBedroomFront",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "869ec203-40c9-5221-bfb2-c7a930721753"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Entry_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Entry_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseEntry",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "1c12ab0c-5de8-518c-8e53-2cd74abe069c"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Floor_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Floor_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseFloor",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "3e2ca22d-1bfa-5807-9b4b-514ee54d9ac9"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Foundation_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Foundation_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseFoundation",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "8f807146-9f2d-51c8-886d-5ff797ad2be8"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_HallEast_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_HallEast_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseHallEast",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "06443f64-c09f-5832-9540-fe022d037009"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_HallNorth_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_HallNorth_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseHallNorth",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "6da4c62e-2881-53ee-99fd-a150cb997491"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_HallSouth_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_HallSouth_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseHallSouth",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "1cdf5e9e-2038-5a75-b78d-f7e79226f5ba"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_HallWest_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_HallWest_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseHallWest",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "90512992-024c-5697-a450-a4f2b324eb29"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_InteriorNorth_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_InteriorNorth_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseInteriorNorth",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "5fbed60c-d5ba-557c-a92a-b8653f16c47c"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Kitchen_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Kitchen_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseKitchen",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "364b74e1-51e3-524c-b784-a241c5bc61b9"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_KitchenFront_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_KitchenFront_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseKitchenFront",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "d63511a3-139e-5bac-b455-e1177a79351f"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_KitchenWindowFrame_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_KitchenWindowFrame_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseKitchenWindowFrame",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "a97d1242-369e-5f47-a285-ff0bb0b5e3b2"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_LivingEast_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_LivingEast_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseLivingEast",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "3aa615ca-f9f8-55d7-a557-41ef35489ad5"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_LivingSouth_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_LivingSouth_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseLivingSouth",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "9f0f79a1-a2fc-5cab-bbb8-5bba7b536220"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_LivingWest_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_LivingWest_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseLivingWest",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "fd04f68e-6f9c-5001-96df-56090f325128"
+    },
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "House_Storage_v15",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.800000011920929,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.029999999329447746,
+          "TexPass": "House_Storage_v15",
+          "Type": "MeshRenderer",
+          "IncludeInNavMeshBake": false
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "8cd37623-5172524f-3f809cb0-a002ddfa",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": -0.0,
+            "y": 0.0,
+            "z": -0.0
+          },
+          "Scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "Type": "Transform"
+        }
+      ],
+      "Layer": 1,
+      "Name": "HouseStorage",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "381d1407-9533-545d-9591-cca62d8ab53e"
     }
   ]
 }
