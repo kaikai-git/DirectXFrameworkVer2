@@ -195,6 +195,7 @@
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBarricade.cpp" />
+    <ClCompile Include="Source\Component\Environment\BreakableTableBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\VentCoverBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp" />
@@ -379,6 +380,7 @@
     <ClInclude Include="Source\Interact\IInteractionMarker.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\DoorBarricade.h" />
+    <ClInclude Include="Source\Component\Environment\BreakableTableBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\VentCoverBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h" />
