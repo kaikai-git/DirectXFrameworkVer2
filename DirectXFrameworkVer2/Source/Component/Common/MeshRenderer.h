@@ -71,6 +71,7 @@ public:
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
     bool IsIncludedInNavMeshBake() const { return mIsIncludedInNavMeshBake; }
+    void SetIncludedInNavMeshBake(bool isIncluded) { mIsIncludedInNavMeshBake = isIncluded; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存
     void DebugComponent()override;
     void SetUnlit(bool unlit);

@@ -33,6 +33,7 @@
 #include "Environment/CurtainRenderer.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Environment/DoorBarricade.h"
+#include "Component/Environment/BreakableTableBehaviour.h"
 #include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
@@ -130,6 +131,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(CurtainRenderer)
     REGISTER_COMPONENT(DoorBehaviour)
     REGISTER_COMPONENT(DoorBarricade)
+    REGISTER_COMPONENT(BreakableTableBehaviour)
     REGISTER_COMPONENT(VentCoverBehaviour)
     REGISTER_COMPONENT(RectTransform)
     REGISTER_COMPONENT(Image)
