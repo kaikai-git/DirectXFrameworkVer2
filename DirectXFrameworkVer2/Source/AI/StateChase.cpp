@@ -46,6 +46,10 @@ void StateChase::EnterState()
 }
 
 
+/**
+ * @brief 間にある壊せる物かプレイヤーに攻撃が届けば攻撃へ移り、プレイヤーを見失えば捜索へ移る
+ * @param deltaTime シミュレーションの経過秒数
+ */
 void StateChase::UpdateState(float deltaTime)
 {
 	if (!mContext || !mContext->CanUpdateMovingState())
@@ -54,10 +58,24 @@ void StateChase::UpdateState(float deltaTime)
 	}
 
     EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-	if (mContext->enemyAttack && mContext->enemyAttack->IsTargetInRange(blackboard->mPlayer))
+	if (EnemyAttack* attack = mContext->enemyAttack)
 	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Attack);
-		return;
+		// プレイヤーが見えている間だけ、プレイヤーとの間にある壊せる物を探す。
+		// 攻撃範囲の判定は水平距離しか見ないので、先に調べないと、間にある物越しにプレイヤーを殴ってしまう。
+		GameObject* breakTarget = nullptr;
+		if (blackboard->mCanSeePlayer)
+		{
+			breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
+		}
+		if (breakTarget || attack->IsTargetInRange(blackboard->mPlayer))
+		{
+			// 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
+			mContext->breakTarget.Set(breakTarget);
+			// 振り下ろす瞬間に同じ向きで届くかを調べ直せるよう、選んだときに狙った位置を覚えておく。
+			mContext->breakAimPosition = blackboard->mLastKnownPlayerPosition;
+			mContext->stateMachine->ChangeState(EnemyStateType::Attack);
+			return;
+		}
 	}
 
     // プレイヤーを見失った場合は、Searchへ遷移する

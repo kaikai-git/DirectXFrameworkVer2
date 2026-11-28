@@ -216,6 +216,7 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 		// 壊れる直前にその破片があった場所から動き出させるため、破片の中心をワールド座標へ変換しておく。
 		fragment.center = Vector3::Transform(fragment.localCenter, world);
 		fragment.rotation = rotation;
+
 		// 同じ脚の破片が重なって飛ばないよう、外向きから左右に散らす。
 		// 机の真ん中にある破片は外向きが定まらないため、水平面の全方向から選ぶ。
 		Vector3 outward;

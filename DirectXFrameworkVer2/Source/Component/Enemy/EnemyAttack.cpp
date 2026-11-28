@@ -112,6 +112,15 @@ GameObject* EnemyAttack::FindBlockingBreakable(const DirectX::SimpleMath::Vector
 	return breakable && breakable->CanBreak() ? hit : nullptr;
 }
 
+bool EnemyAttack::TryBreakTarget(GameObject* target, const DirectX::SimpleMath::Vector3& aimPosition) const
+{
+	// 振り上げている間に壊す物が消されていれば、targetはnullptrになり、何も見つからない。
+	IBreakable* breakable = IBreakable::Find(target);
+
+	//攻撃を始めてから振り下ろすまでの間に、別の物が間に入っていれば届かないので、選んだときと同じ向きで調べ直す。
+	return breakable && breakable->CanBreak() && FindAttackRayTarget(aimPosition) == target && breakable->TryBreak(mOwner);
+}
+
 /**
  * @brief ターゲットに攻撃を行ってみる
  *

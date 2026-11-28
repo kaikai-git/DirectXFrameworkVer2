@@ -14,6 +14,7 @@
 #include "MeshRenderer.h"
 #include "NavMeshObstacle.h"
 #include "NavigationSystem.h"
+#include "ParticleEmitter.h"
 #include "Physics/Physics.h"
 #include "Prefab/PrefabUtility.h"
 #include "Renderer.h"
@@ -22,9 +23,11 @@
 #include "SoundDataBase.h"
 #include "SoundEventSystem.h"
 #include "SoundManager.h"
+#include "StaticMesh.h"
 #include "TestSupport.h"
 #include "Transform.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -104,7 +107,7 @@ namespace
 		context.enemyAttack = attack;
 		machine.Init(&context, EnemyStateType::Chase);
 		machine.Update(0.0f);
-		Require(machine.GetCurrentState() == EnemyStateType::Attack && context.attackTable.Get() == table, "Chase must select the table for the normal attack state");
+		Require(machine.GetCurrentState() == EnemyStateType::Attack && context.breakTarget.Get() == table, "Chase must select the table for the normal attack state");
 		auto& soundEvents = SoundEventSystem::GetInstance();
 		auto& sound = SoundManager::GetInstance();
 
@@ -145,25 +148,99 @@ namespace
 			"Broken furniture must leave no physical collider in the path");
 
 		scene->UpdateEditor(0.0f);
+		breakable->UpdateRuntime(0.3f);
 		std::size_t fragmentCount = 0;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
 			if (object->GetName() == "TableFragment")
 			{
-				const auto* piece = object->GetComponent<MeshRenderer>();
+				auto* piece = object->GetComponent<MeshRenderer>();
 				Require(piece && !piece->IsIncludedInNavMeshBake() && !object->GetComponent<BoxCollider>(), "Fragments must be visual only");
+				const auto mesh = piece->GetStaticMesh();
+				Require(mesh && mesh->GetBounds().IsValid(), "Each fragment must have a loaded mesh with valid bounds");
+				// 破片の回転でモデル原点がずれるため、中心の変位で飛距離と高さを確かめる。
+				auto* transform = object->GetTransform();
+				const Vector3 localCenter = mesh->GetBounds().GetCenter();
+				const Vector3 offset = Vector3::Transform(localCenter, transform->GetWorldMatrix()) - (origin + localCenter);
+				Require(offset.y > 1.5f, "The impact must launch all fragments sharply upward");
+				Require(Vector3(offset.x, 0.0f, offset.z).Length() > 0.4f, "Fragments must scatter horizontally");
+				// この机は無回転で配置しているため、クォータニオンのwから初期姿勢との角度差を確かめる。
+				Require(std::abs(transform->GetWorldRotation().w) < 0.6f, "Fragments must tumble visibly in flight");
 				++fragmentCount;
 			}
 		}
-		Require(fragmentCount == 6, "Two tabletop pieces and four legs must be created");
-		breakable->UpdateRuntime(0.1f);
+		Require(fragmentCount == 36, "Twelve tabletop pieces and six pieces per leg must be created");
+
 		GameObject* fragment = scene->FindGameObject("TableFragment");
-		Require(fragment->GetTransform()->GetWorldPosition() != origin, "Fragments must separate after the hit");
+		const Vector3 localCenter = fragment->GetComponent<MeshRenderer>()->GetStaticMesh()->GetBounds().GetCenter();
+		const auto centerHeight = [&]()
+		{
+			return Vector3::Transform(localCenter, fragment->GetTransform()->GetWorldMatrix()).y;
+		};
+		float previousHeight = centerHeight();
+		bool hasFallen = false;
+		bool hasRebounded = false;
+		// 最初の上昇と床での跳ね返りを区別するため、下降した後にもう一度上昇するかを追う。
+		constexpr float FrameTime = 1.0f / 60.0f;
+		// モデル中心をワールド座標へ変換した際の丸め誤差を移動と見なさない。
+		constexpr float HeightTolerance = 0.001f;
+		// 高く飛んだ天板の破片も、落下から跳ね返りまで観察できる時間を取る。
+		constexpr int SettleFrameCount = 180;
+		for (int frame = 0; frame < SettleFrameCount; ++frame)
+		{
+			breakable->UpdateRuntime(FrameTime);
+			const float height = centerHeight();
+			hasFallen |= height < previousHeight - HeightTolerance;
+			hasRebounded |= hasFallen && height > previousHeight + HeightTolerance;
+			previousHeight = height;
+		}
+		Require(hasRebounded, "A falling fragment must bounce on its first landing");
+		const Vector3 settledPosition = fragment->GetTransform()->GetWorldPosition();
+		breakable->UpdateRuntime(0.1f);
+		Require(fragment->GetTransform()->GetWorldPosition() == settledPosition, "A fragment must settle after its bounce");
+
 		breakable->UpdateRuntime(6.0f);
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
 		machine.Update(attack->GetAttackDuration());
 		Require(machine.GetCurrentState() == EnemyStateType::Chase, "The enemy must resume chasing after breaking the table");
+	}
+
+	/** @brief 実行中の机破壊で、木片と粉じんが一度だけ発生して寿命後に消えることを確かめる */
+	void TestTableBreakParticles()
+	{
+		auto& scenes = SceneManager::GetInstance();
+		scenes.RequestEnterPlayMode();
+		scenes.ApplyPendingChanges();
+		Scene* scene = scenes.GetCurrentScene();
+		Require(scene && scenes.IsRuntimeSession(), "Table break particles require a runtime scene");
+
+		GameObject* table = PrefabUtility::InstantiatePrefab("TablePrefab");
+		auto* breakable = table ? table->GetComponent<BreakableTableBehaviour>() : nullptr;
+		Require(breakable && breakable->TryBreak(nullptr), "The debug break must work without an attacker");
+		Require(!breakable->TryBreak(nullptr), "The particle burst must be triggered once");
+		scene->StartRuntime();
+
+		GameObject* dustObject = scene->FindGameObject("Particle_TableBreakDust");
+		GameObject* splinterObject = scene->FindGameObject("Particle_TableWoodSplinter");
+		auto* dust = dustObject ? dustObject->GetComponent<ParticleEmitter>() : nullptr;
+		auto* splinters = splinterObject ? splinterObject->GetComponent<ParticleEmitter>() : nullptr;
+		Require(dust && dust->GetParticleSystem().GetParticles().size() == 26, "Breakage must emit a dust cloud");
+		Require(splinters && splinters->GetParticleSystem().GetParticles().size() == 36, "Breakage must emit fine wooden splinters");
+		const auto& effect = splinters->GetParticleSystem().GetEffect();
+		Require(effect && effect->GetTextureTileCount() == 4 && !AssetRegistry::GetInstance().GetSpritePath(effect->textureKey).empty(),
+			"Splinters must use the registered four-shape wood texture");
+
+		// 長い1フレームは粒のシミュレーションで切り詰められるため、通常のフレーム刻みで寿命まで進める。
+		constexpr float FrameTime = 1.0f / 60.0f;
+		for (int frame = 0; frame < 120; ++frame)
+		{
+			dust->UpdateRuntime(FrameTime);
+			splinters->UpdateRuntime(FrameTime);
+		}
+		Require(dustObject->IsDestroyed() && splinterObject->IsDestroyed(), "The one-shot emitters must expire after the particles");
+		scenes.RequestStopPlayMode();
+		scenes.ApplyPendingChanges();
 	}
 
 	/** @brief AlphaSceneの敵が机を壊して咆哮し、AIの設定を保ったまま追跡へ戻ることを確かめる */
@@ -283,6 +360,7 @@ int main()
 		Require(definition.assetKey == "SE_Break" && !definition.loop && definition.affectsGameplay,
 			"The table must play SE_Break once with distance attenuation");
 		TestTableAttack();
+		TestTableBreakParticles();
 		TestAlphaTableAttack();
 		SceneManager::GetInstance().Uninit();
 		std::cout << "BreakableTableBehaviourTests PASS" << std::endl;

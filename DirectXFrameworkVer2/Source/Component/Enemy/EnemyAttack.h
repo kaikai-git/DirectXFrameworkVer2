@@ -54,6 +54,13 @@ public:
 	 * @return 最初に当たった物が壊せるものならそのオブジェクト、そうでなければnullptr
 	 */
 	GameObject* FindBlockingBreakable(const DirectX::SimpleMath::Vector3& pursuitPosition) const;
+	/**
+	 * @brief 振り下ろした時点で、選んでおいた壊せる物にまだ攻撃が届けば壊す
+	 * @param target 攻撃を始めるときに選んだ壊せる物
+	 * @param aimPosition 攻撃を始めるときに狙っていたワールド座標
+	 * @return この攻撃で壊した場合true
+	 */
+	bool TryBreakTarget(GameObject* target, const DirectX::SimpleMath::Vector3& aimPosition) const;
 	bool TryHit(GameObject* target) const;
 	float GetHitTiming() const { return mHitTiming; }
 	float GetAttackDuration() const { return mAttackDuration; }
