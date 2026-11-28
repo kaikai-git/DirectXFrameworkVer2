@@ -79,9 +79,9 @@ namespace
 		wallCollider->SetSize(2.0f, 2.0f, 0.25f);
 		scene->UpdateEditor(0.0f);
 
-		Require(!attack->FindBlockingTable(playerPosition), "A wall before the table must shield it from attack");
+		Require(!attack->FindBlockingBreakable(playerPosition), "A wall before the table must shield it from attack");
 		wallCollider->SetEnabled(false);
-		Require(attack->FindBlockingTable(playerPosition) == table, "The table surface must be attackable even when its center is out of reach");
+		Require(attack->FindBlockingBreakable(playerPosition) == table, "The table surface must be attackable even when its center is out of reach");
 
 		const std::vector<float> vertices{
 			988, 0, 990, 988, 0, 1010, 1012, 0, 1010, 1012, 0, 990 };
@@ -118,8 +118,8 @@ namespace
 		// 細い障害物が机の中央を隠していても、狙った端が見えていれば同じ方向で命中する。
 		wallCollider->SetSize(0.2f, 2.0f, 0.25f);
 		blackboard.mLastKnownPlayerPosition = playerPosition + Vector3::Right * 2.5f;
-		Require(!attack->FindBlockingTable(playerPosition), "The center of the table must still be shielded");
-		Require(attack->FindBlockingTable(blackboard.mLastKnownPlayerPosition) == table, "The side of the table must be reachable");
+		Require(!attack->FindBlockingBreakable(playerPosition), "The center of the table must still be shielded");
+		Require(attack->FindBlockingBreakable(blackboard.mLastKnownPlayerPosition) == table, "The side of the table must be reachable");
 		machine.Update(0.0f);
 		const float halfHitTiming = attack->GetHitTiming() * 0.5f;
 		machine.Update(halfHitTiming);
@@ -210,7 +210,7 @@ namespace
 			ai->UpdateRuntime(FrameTime);
 		}
 		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The Alpha enemy must start chasing the detected player");
-		Require(attack->FindBlockingTable(end) == table, "The Alpha enemy must be able to reach the table");
+		Require(attack->FindBlockingBreakable(end) == table, "The Alpha enemy must be able to reach the table");
 		ai->UpdateRuntime(0.0f);
 		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The Alpha enemy must select the table for its attack");
 		Require(ai->SaveComponent() == settings, "Selecting the table must preserve the AI settings shown in the Inspector");

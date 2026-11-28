@@ -29,6 +29,13 @@ private:
 	 */
 	void MakeTargetBleed(GameObject* target) const;
 
+	/**
+	 * @brief 敵の下半身の高さから、攻撃の届く距離までレイを飛ばす
+	 * @param position レイを向けるワールド座標。高さは使わず、水平の向きだけを使う
+	 * @return 最初に当たったGameObject。何にも当たらなければnullptr
+	 */
+	GameObject* FindAttackRayTarget(const DirectX::SimpleMath::Vector3& position) const;
+
 public:
 	EnemyAttack(GameObject* owner, int updateOrder = 35);
 	void StartRuntime()override;
@@ -41,6 +48,12 @@ public:
 	 * @return 水平距離がAttackRange以内で、足元の高さの差がAttackHeightRange以内ならtrue
 	 */
 	bool IsTargetInRange(GameObject* target) const;
+	/**
+	 * @brief 追いかけている位置との間にあり、攻撃が届く壊せる物（IBreakable）を探す
+	 * @param pursuitPosition プレイヤーを最後に見た位置
+	 * @return 最初に当たった物が壊せるものならそのオブジェクト、そうでなければnullptr
+	 */
+	GameObject* FindBlockingBreakable(const DirectX::SimpleMath::Vector3& pursuitPosition) const;
 	bool TryHit(GameObject* target) const;
 	float GetHitTiming() const { return mHitTiming; }
 	float GetAttackDuration() const { return mAttackDuration; }

@@ -4,8 +4,12 @@
 #include "Transform.h"
 #include "Player/PlayerHealth.h"
 #include "BloodEmitter.h"
+#include "Interact/IBreakable.h"
+#include "Physics/MathUtility.h"
+#include "Physics/Physics.h"
 #include <algorithm>
 #include <cmath>
+using DirectX::SimpleMath::Vector3;
 
 namespace
 {
@@ -74,6 +78,38 @@ bool EnemyAttack::IsTargetInRange(GameObject* target) const
 	const float footHeightDifference =
 		std::abs(GetFootHeight(*target, *targetTransform) - GetFootHeight(*mOwner, *mTransform));
 	return footHeightDifference <= mAttackHeightRange;
+}
+
+GameObject* EnemyAttack::FindAttackRayTarget(const DirectX::SimpleMath::Vector3& position) const
+{
+	// 足元の高さだとレイが床や段差に当たり、目の高さだと机の天板の上を素通りため
+	// 移動用カプセルの下側の半球の中心の高さから飛ばす。カプセルが無い敵は原点より少し上から飛ばす。
+	Vector3 origin = mTransform->GetWorldPosition();
+	const auto* capsule = mOwner->GetComponent<CapsuleCollider>();
+	origin.y = capsule ? capsule->GetWorldCapsule().bottom.y : origin.y + 1.0f;
+
+	//水平にレイを飛ばす。
+	const Vector3 offset(position.x - origin.x, 0.0f, position.z - origin.z);
+	Vector3 direction;
+	// 向け先がほぼ真上や真下にあると水平の向きが決まらないので、何にも当たらなかったことにする。
+	if (!MathUtility::TryGetHorizontalDirection(offset, direction))
+	{
+		return nullptr;
+	}
+
+	const Physics::RaycastHit hit = Physics::Raycast({ origin, direction, (std::min)(offset.Length(), mAttackRange) }, mOwner);
+	return hit.isHit ? hit.hitObject : nullptr;
+}
+
+GameObject* EnemyAttack::FindBlockingBreakable(const DirectX::SimpleMath::Vector3& pursuitPosition) const
+{
+	// 最初に当たった物だけを見るので、手前に壁などがあれば、その奥の壊せる物は狙わない。
+	GameObject* hit = FindAttackRayTarget(pursuitPosition);
+	//壊せる物かを判定
+	const IBreakable* breakable = IBreakable::Find(hit);
+
+	//壊れた物をもう一度狙わないよう、まだ壊せる物だけを返す。
+	return breakable && breakable->CanBreak() ? hit : nullptr;
 }
 
 /**

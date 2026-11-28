@@ -2,31 +2,28 @@
 
 #include "Component.h"
 #include "GameObject/GameObjectReference.h"
+#include "Interact/IBreakable.h"
 #include <SimpleMath.h>
 #include <vector>
 
 /**
  * @brief敵の攻撃で壊れる机
  */
-class BreakableTableBehaviour : public Component
+class BreakableTableBehaviour : public Component, public IBreakable
 {
 	DECLARE_COMPONENT(BreakableTableBehaviour)
 
 public:
 	BreakableTableBehaviour(GameObject* owner, int updateOrder = 100);
 
-	/**
-	 * @brief 敵が攻撃の対象にできる状態か調べる
-	 * @return まだ壊れておらず、机と箱の当たり判定が有効ならtrue
-	 */
-	bool CanBreak() const;
+	bool CanBreak() const override;
 
 	/**
 	 * @brief 机を壊して通れるようにし、元の机を破片に入れ替えて、土ぼこりと壊れる音を出す
 	 * @param attacker 攻撃したGameObject。壊れる音の発生元と、破片を飛ばす向きに使う
 	 * @return この呼び出しで机を壊した場合true
 	 */
-	bool TryBreak(GameObject* attacker);
+	bool TryBreak(GameObject* attacker) override;
 
 	void UpdateRuntime(float deltaTime) override;
 

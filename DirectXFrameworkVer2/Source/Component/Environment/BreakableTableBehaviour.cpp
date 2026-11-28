@@ -223,6 +223,7 @@ void BreakableTableBehaviour::UpdateRuntime(float deltaTime)
 	for (Fragment& fragment : mFragments)
 	{
 		GameObject* piece = fragment.object.Get();
+		if (!piece)
 		{
 			continue;
 		}

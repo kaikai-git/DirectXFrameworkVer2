@@ -1350,6 +1350,9 @@
     <ClInclude Include="Source\Interact\IInteractionMarker.h">
       <Filter>Interact</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Interact\IBreakable.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\UI\Image.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
