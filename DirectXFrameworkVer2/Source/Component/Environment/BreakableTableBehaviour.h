@@ -37,12 +37,14 @@ private:
 		DirectX::SimpleMath::Vector3 center;		//破片の中心のワールド座標。落下の計算は中心で行う
 		DirectX::SimpleMath::Vector3 velocity;		//破片の速度
 		DirectX::SimpleMath::Quaternion rotation;	//破片の向き
-		float spin = 0.0f;							//X軸まわりに転がる速さ（1秒あたりのラジアン）
+		DirectX::SimpleMath::Vector3 spinAxis;		//破片が空中で転がる軸
+		float spinSpeed = 0.0f;						//回転の速さ（1秒あたりのラジアン）
+		bool hasBounced = false;					//最初に床へ当たって跳ね返ったか
 		bool isSettled = false;						//床に着いて止まったか
 	};
 
 	/**
-	 * @brief 机と同じ位置・向き・大きさで破片を作り、殴られた方へ崩れるように初速を与える
+	 * @brief 机と同じ位置・向き・大きさで破片を作り、攻撃の方向へ散る初速と回転を与える
 	 * @param awayFromAttacker 攻撃者から机へ向かう水平な単位ベクトル。攻撃者が分からない場合は0
 	 */
 	void SpawnFragments(const DirectX::SimpleMath::Vector3& awayFromAttacker);

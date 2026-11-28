@@ -11,6 +11,7 @@
 #include "ResourceManager.h"
 #include "StaticMesh.h"
 #include "Physics/MathUtility.h"
+#include "Physics/RandomUtility.h"
 #include <array>
 #include <cmath>
 #include <filesystem>
@@ -23,24 +24,43 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	// 壊れたとき用に分割した机のモデル（天板2つと脚4つ）。どれも元の机のモデルと同じ原点・向きで作られている。
+	// 天板12片と、脚を1本につき6分割した24片。元の机と同じ原点・向きで組み合わさる。
 	constexpr std::array FragmentModels{
-		"GEO_RusticShelfTableTop1_007", "GEO_RusticShelfTableTop2_007",
-		"GEO_RusticShelfTableLeg1_007", "GEO_RusticShelfTableLeg2_007",
-		"GEO_RusticShelfTableLeg3_007", "GEO_RusticShelfTableLeg4_007" };
-	constexpr char DustEffectName[] = "DustPuff";	//机が崩れたときに出す土ぼこりのパーティクル設定
-	constexpr int DustCount = 12;					//一度に出す土ぼこりの粒の数
-	constexpr float DustSpreadRadius = 2.0f;		//土ぼこりを出す位置を散らす球の半径
+		"GEO_RusticShelfTableTop1_009", "GEO_RusticShelfTableTop2_009", "GEO_RusticShelfTableTop3_009",
+		"GEO_RusticShelfTableTop4_009", "GEO_RusticShelfTableTop5_009", "GEO_RusticShelfTableTop6_009",
+		"GEO_RusticShelfTableTop7_009", "GEO_RusticShelfTableTop8_009", "GEO_RusticShelfTableTop9_009",
+		"GEO_RusticShelfTableTop10_009", "GEO_RusticShelfTableTop11_009", "GEO_RusticShelfTableTop12_009",
+		"GEO_RusticShelfTableLeg1_009", "GEO_RusticShelfTableLeg2_009", "GEO_RusticShelfTableLeg3_009",
+		"GEO_RusticShelfTableLeg4_009", "GEO_RusticShelfTableLeg5_009", "GEO_RusticShelfTableLeg6_009",
+		"GEO_RusticShelfTableLeg7_009", "GEO_RusticShelfTableLeg8_009", "GEO_RusticShelfTableLeg9_009",
+		"GEO_RusticShelfTableLeg10_009", "GEO_RusticShelfTableLeg11_009", "GEO_RusticShelfTableLeg12_009",
+		"GEO_RusticShelfTableLeg13_009", "GEO_RusticShelfTableLeg14_009", "GEO_RusticShelfTableLeg15_009",
+		"GEO_RusticShelfTableLeg16_009", "GEO_RusticShelfTableLeg17_009", "GEO_RusticShelfTableLeg18_009",
+		"GEO_RusticShelfTableLeg19_009", "GEO_RusticShelfTableLeg20_009", "GEO_RusticShelfTableLeg21_009",
+		"GEO_RusticShelfTableLeg22_009", "GEO_RusticShelfTableLeg23_009", "GEO_RusticShelfTableLeg24_009" };
+	constexpr char DustEffectName[] = "TableBreakDust";
+	constexpr char SplinterEffectName[] = "TableWoodSplinter";
+	constexpr int DustCount = 26;
+	constexpr int SplinterCount = 36;
+	constexpr float DustSpreadRadius = 3.0f;
+	constexpr float SplinterSpreadRadius = 2.6f;
 
 	// 破片の動き。速さは机の拡大率が1のときのメートルの感覚で決め、使うときに机の拡大率を掛ける。
 	constexpr float FragmentLifetime = 6.0f;		//破片が残る秒数。残し続けると描画の負担が増えるため、落ちて少し見せたら消す
 	constexpr float FragmentGravity = 9.8f;			//破片にかかる重力加速度
-	constexpr float FragmentOutwardSpeed = 1.2f;	//机の中心から外へ散る速さ
-	constexpr float FragmentPushSpeed = 0.9f;		//殴られた向きへ押し出される速さ
-	constexpr float FragmentLiftSpeed = 1.6f;		//上へ跳ね上がる速さ
-	constexpr float FragmentSpinSpeed = 3.0f;		//X軸まわりに転がる速さ（1秒あたりのラジアン）
-	constexpr float FragmentYawSpeed = 1.0f;		//Y軸まわりに回る速さ（1秒あたりのラジアン）
-	constexpr float FragmentRollSpeed = 1.4f;		//Z軸まわりに回る速さ（1秒あたりのラジアン）
+	constexpr float FragmentMinOutwardSpeed = 3.5f;
+	constexpr float FragmentMaxOutwardSpeed = 5.0f;
+	constexpr float FragmentSpeedPerHeight = 0.55f;	//床から1メートル高くなるごとに加える外向きの速さ
+	constexpr float FragmentPushSpeed = 2.1f;		//殴られた向きへ押し出される速さ
+	constexpr float FragmentMinLiftSpeed = 6.8f;		//脚元の木片も打撃の瞬間に強く跳ね上がるよう、上向きの初速に下限を設ける
+	constexpr float FragmentMaxLiftSpeed = 8.8f;
+	constexpr float FragmentSpreadAngle = DirectX::XM_PI / 5.0f;	//外向きから左右に散らす最大角度
+	constexpr float FragmentMinSpinSpeed = 7.0f;
+	constexpr float FragmentMaxSpinSpeed = 12.0f;
+	constexpr float FragmentSpinAxisTilt = 0.65f;	//水平な回転軸に加える上下成分の上限
+	constexpr float FragmentBounceRestitution = 0.22f;	//床への衝突で上向きに戻す速さの割合
+	constexpr float FragmentBounceFriction = 0.38f;		//床との接触後に残す水平速度の割合
+	constexpr float FragmentBounceSpinRetention = 0.45f;	//床との接触後に残す角速度の割合
 
 	/** @brief 破片のモデルを先に共有キャッシュへ読み込む 汎用関数にするべきかも*/
 	void PreloadFragmentModels()
@@ -127,8 +147,9 @@ bool BreakableTableBehaviour::TryBreak(GameObject* attacker)
 	// 消した元の机の代わりに破片を出し、殴られた方へ崩れるように飛ばす。
 	SpawnFragments(awayFromAttacker);
 
-	//机のまん中から上向きに土ぼこりを出す
+	// 粉じんは机のまん中から広がり、割れた木の細片は打撃の方向へ先に抜ける。
 	ParticleEmitter::SpawnBurst(DustEffectName, impactCenter, Vector3::Up, DustCount, DustSpreadRadius);
+	ParticleEmitter::SpawnBurst(SplinterEffectName, impactCenter, Vector3::Up + awayFromAttacker, SplinterCount, SplinterSpreadRadius, mOwner);
 
 	//音の発信者を敵にして鳴らす
 	SoundEmitRequest sound;
@@ -170,6 +191,8 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 		// 破片には共通の名前を付ける
 		GameObject* piece = GameObject::Instantiate("TableFragment");
 		MeshRenderer* renderer = piece->AddComponent<MeshRenderer>(0, model, model);
+		// 壊した後に通れる場所なので、散らばった木片を経路探索用の地形に含めない。
+		renderer->SetIncludedInNavMeshBake(false);
 
 		const auto mesh = renderer->GetStaticMesh();
 		// 床に置く計算に箱の大きさを使うので、大きさが取れない破片は出さない。
@@ -193,20 +216,34 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 		// 壊れる直前にその破片があった場所から動き出させるため、破片の中心をワールド座標へ変換しておく。
 		fragment.center = Vector3::Transform(fragment.localCenter, world);
 		fragment.rotation = rotation;
-		// 左右の破片で回る向きを逆にする。全部が同じ向きに回ると、机がまとまったまま回っているように見えるため。
-		fragment.spin = fragment.localCenter.x < 0.0f ? -FragmentSpinSpeed : FragmentSpinSpeed;
-
-		// 机の中心から外へ散る向きと殴られた向きを足し、「殴られた方へ崩れつつ、ばらける」動きにする。
-		// 上向きも足して、少し跳ね上がってから落ちるようにする。最後に机の拡大率を掛けて、机の大きさに合わせる。
+		// 同じ脚の破片が重なって飛ばないよう、外向きから左右に散らす。
+		// 机の真ん中にある破片は外向きが定まらないため、水平面の全方向から選ぶ。
 		Vector3 outward;
-		MathUtility::TryGetHorizontalDirection(fragment.center - position, outward);
-		fragment.velocity = (outward * FragmentOutwardSpeed + awayFromAttacker * FragmentPushSpeed + Vector3::Up * FragmentLiftSpeed) * motionScale;
+		const bool hasOutward = MathUtility::TryGetHorizontalDirection(fragment.center - position, outward);
+		const float spreadAngle = hasOutward ? FragmentSpreadAngle : DirectX::XM_PI;
+		const float yaw = RandomUtility::Between(-spreadAngle, spreadAngle);
+		const Vector3 launchDirection = Vector3::Transform(
+			hasOutward ? outward : Vector3::Right, Quaternion::CreateFromAxisAngle(Vector3::Up, yaw));
+
+		// 高い位置の破片を遠くへ飛ばし、跳ね上がる速さもばらつかせて、着地する場所とタイミングをずらす。
+		// 攻撃の向きに押す成分を足し、机の大きさに合わせて全体の速さを調整する。
+		const float outwardSpeed = RandomUtility::Between(FragmentMinOutwardSpeed, FragmentMaxOutwardSpeed)
+			+ fragment.localCenter.y * FragmentSpeedPerHeight;
+		const float liftSpeed = RandomUtility::Between(FragmentMinLiftSpeed, FragmentMaxLiftSpeed);
+		fragment.velocity = (launchDirection * outwardSpeed + awayFromAttacker * FragmentPushSpeed + Vector3::Up * liftSpeed) * motionScale;
+
+		// 飛ぶ向きに直交する水平軸で縦に回しつつ、軸を少し傾けて破片ごとに違う面を見せる。
+		// 軸を単位ベクトルにそろえ、傾きが変わっても指定した角速度で回るようにする。
+		fragment.spinAxis = launchDirection.Cross(Vector3::Up)
+			+ Vector3::Up * RandomUtility::Between(-FragmentSpinAxisTilt, FragmentSpinAxisTilt);
+		fragment.spinAxis.Normalize();
+		fragment.spinSpeed = RandomUtility::Between(FragmentMinSpinSpeed, FragmentMaxSpinSpeed);
 		mFragments.push_back(fragment);
 	}
 }
 
 /**
- * @brief 破片を回転させながら落とし、床に着いた後も寿命が来るまで残す
+ * @brief 破片を空中で回転させ、床で一度跳ね返った後に寿命が来るまで残す
  * @param deltaTime シミュレーションの経過秒数
  */
 void BreakableTableBehaviour::UpdateRuntime(float deltaTime)
@@ -244,8 +281,8 @@ void BreakableTableBehaviour::UpdateRuntime(float deltaTime)
 		fragment.center += fragment.velocity * deltaTime - Vector3::Up * (0.5f * gravity * deltaTime * deltaTime);
 		fragment.velocity.y -= gravity * deltaTime;
 
-		// 3つの軸を違う速さで回し、単調でない転がり方にする
-		fragment.rotation *= Quaternion::CreateFromYawPitchRoll(FragmentYawSpeed * deltaTime, fragment.spin * deltaTime, FragmentRollSpeed * deltaTime);
+		// 発射時に決めた軸で回し続け、破片ごとに違う向きへ転がるようにする。
+		fragment.rotation *= Quaternion::CreateFromAxisAngle(fragment.spinAxis, fragment.spinSpeed * deltaTime);
 
 		// 回転・拡大した箱が縦にどれだけ広がるかを求め、破片の中心ではなく下端を床に合わせる。
 		const Matrix pose = Matrix::CreateScale(mFragmentScale) * Matrix::CreateFromQuaternion(fragment.rotation);
@@ -257,9 +294,21 @@ void BreakableTableBehaviour::UpdateRuntime(float deltaTime)
 		// この条件が無いと、跳ね上がる前の最初のフレームで着地したことになって動かなくなる。
 		if (fragment.velocity.y <= 0.0f && fragment.center.y - halfHeight <= mFloorY)
 		{
-			//固定させる
 			fragment.center.y = mFloorY + halfHeight;
-			fragment.isSettled = true;
+			// 初回の着地では短く跳ね返り、摩擦で横滑りと回転を抑えて木片の重さを出す。
+			// 二度目は床で止め、細かい跳ね返りを繰り返すのを防ぐ。
+			if (!fragment.hasBounced)
+			{
+				fragment.hasBounced = true;
+				fragment.velocity.x *= FragmentBounceFriction;
+				fragment.velocity.y *= -FragmentBounceRestitution;
+				fragment.velocity.z *= FragmentBounceFriction;
+				fragment.spinSpeed *= FragmentBounceSpinRetention;
+			}
+			else
+			{
+				fragment.isSettled = true;
+			}
 		}
 
 		// 破片のモデルの原点は机全体の原点にあるので、原点のまま回すと、机の原点のまわりを大きく振り回される。
