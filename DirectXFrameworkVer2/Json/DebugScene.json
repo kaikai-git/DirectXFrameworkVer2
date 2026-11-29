@@ -433,6 +433,10 @@
                 },
                 {
                     "Enable": true,
+                    "Type": "EnemyPeekPlanner"
+                },
+                {
+                    "Enable": true,
                     "Type": "WeaponSparkEmitter"
                 }
             ],

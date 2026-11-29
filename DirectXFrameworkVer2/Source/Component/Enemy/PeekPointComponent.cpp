@@ -95,6 +95,7 @@ void PeekPointComponent::DrawDebug(Renderer* renderer)
 	// 使えない覗き場所は灰色にし、外れていることを配置中に見分けられるようにする。
 	const bool isUsable = IsUsable();
 	const Vector3 color = isUsable ? Vector3(1.0f, 0.6f, 0.1f) : Vector3(0.5f, 0.5f, 0.5f);
+
 	// 反応する範囲の円は、掌の点の小さな円と同じ色だと、どちらの円が何を表すのか見分けにくい。
 	// AIのほかの表示（巡回の水色・緑・橙、聴覚の黄）とも重ならない紫にし、使えないときは掌の点の灰色より暗くする。
 	const Vector3 triggerColor = isUsable ? Vector3(0.75f, 0.35f, 1.0f) : Vector3(0.3f, 0.3f, 0.3f);

@@ -526,6 +526,9 @@
     <ClCompile Include="Source\Component\Enemy\PeekPointComponent.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\EnemyPeekPlanner.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
@@ -1204,6 +1207,9 @@
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\PeekPointComponent.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\EnemyPeekPlanner.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundEmitRequest.h">
