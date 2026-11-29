@@ -39,6 +39,20 @@ public:
 	};
 
 	/**
+	 * @brief 肩・肘・手首の2本の骨で、手首を目標へ合わせる腕のIKの設定
+	 *
+	 * 既定値はWardenの左腕の骨の名前。
+	 */
+	struct LimbIKSettings
+	{
+		std::string upperNodeName = "upper_arm.L";	///< 上腕のノード名。付け根（肩）を中心に上腕から先を回す
+		std::string lowerNodeName = "forearm.L";	///< 前腕のノード名。付け根（肘）を中心に前腕から先を回す
+		std::string endNodeName = "hand.L";			///< 手のノード名。付け根（手首）を目標へ合わせる
+		std::string elbowFollowerNodeName = "forearm_twist.L";	///< 前腕と同じ回転を掛ける、前腕の子孫ではない骨。空の場合は使わない
+		float maxReachRatio = 0.97f;	///< 上腕と前腕の長さの合計に対して、肩から手首までを伸ばしてよい割合（0～1）
+	};
+
+	/**
 	 * @brief コンストラクタ
 	 * @param owner 所有するゲームオブジェクト
 	 * @param updateOrder 更新順序
@@ -135,9 +149,22 @@ public:
 	void SetLookAt(const DirectX::SimpleMath::Vector3& targetPosition, float weight, const LookAtSettings& settings);
 
 	/**
+	 * @brief 次のスキニングで、アニメーションの腕を曲げ直して手首を指定量だけずらす
+	 *
+	 * 指定はSetLookAtと同じく、UpdateRuntime後の最初の描画前のスキニングで1度だけ使われる。合わせ続ける間は毎フレーム呼び、
+	 * 呼ばれなくなればアニメーションの腕に戻る。
+	 * 肘はアニメーションと同じ側へ曲げ、手首から先はアニメーションでのワールドの向きに戻すため、掌の向きは変わらない。
+	 * 首の向きはIKの後で求めるため、腕を動かしても視線の指定は保たれる。
+	 * @param wristOffset アニメーションの手首の位置からずらす量（ワールド空間）
+	 * @param weight ずらす量に掛ける割合（0～1）。0ではアニメーションのまま
+	 * @param settings 回す骨と、腕を伸ばしてよい割合
+	 */
+	void SetLimbIK(const DirectX::SimpleMath::Vector3& wristOffset, float weight, const LimbIKSettings& settings);
+
+	/**
 	 * @brief 直前のスキニングで求めた姿勢から、ノードのワールド座標と正面方向を取得する
 	 *
-	 * 視線制御で首を回した後の姿勢なので、AIの視覚のように見た目の顔の向きと合わせたい処理に使う。
+	 * 腕のIKと視線制御を掛けた後の姿勢なので、AIの視覚のように見た目の顔の向きや手の位置と合わせたい処理に使う。
 	 * 姿勢は描画直前のスキニングで更新されるため、Update中に呼ぶと前のフレームで描画した姿勢になる。
 	 * ワールド空間へは現在のTransformで変換するため、描画後に移動・回転した分は遅れずに反映される。
 	 * 正面方向は、視線制御と同じくバインドポーズでノードが体の正面を向いていたものとして求める。
@@ -191,6 +218,14 @@ private:
 	void DrawAnimationEventEditor();
 
 	/**
+	 * @brief SetLimbIKの指定に従い、評価済みの姿勢の腕を曲げ直して手首を目標へ合わせる
+	 *
+	 * 上腕を肩を中心に、前腕を新しい肘を中心に回し、最後に手から先をアニメーションでのワールドの向きへ戻す。
+	 * 骨が1つでも見つからない場合や、向きが定まらず解けない場合は姿勢を変えない。
+	 */
+	void ApplyLimbIK();
+
+	/**
 	 * @brief SetLookAtの指定に従い、評価済みの姿勢の首と頭を目標へ回す
 	 *
 	 * ボーンのローカル軸はモデルごとに異なるため、軸を決め打ちせず、
@@ -227,12 +262,16 @@ private:
 	AnimationBlender mAnimationBlender;	//再生中のクリップと、クロスフェード中の各クリップの重み
 	std::vector<Vertex3D> mSkinnedVertices;
 	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	//クリップを混ぜたローカル姿勢。毎フレームの確保を避けるため保持する
-	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	//スキニング前に首の向きを書き換えるための姿勢行列。毎フレームの確保を避けるため保持する
+	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	//スキニング前に腕のIKと首の向きを書き換えるための姿勢行列。毎フレームの確保を避けるため保持する
 	std::vector<DirectX::SimpleMath::Matrix> mBoneMatrices;	//姿勢から求めたスキニング行列。毎フレームの確保を避けるため保持する
 
 	LookAtSettings mLookAtSettings;
 	DirectX::SimpleMath::Vector3 mLookAtTarget = DirectX::SimpleMath::Vector3::Zero;
 	float mLookAtWeight = 0.0f;	//0の間は視線制御を行わない。スキニングのたびに0へ戻す
+
+	LimbIKSettings mLimbIKSettings;
+	DirectX::SimpleMath::Vector3 mLimbIKWristOffset = DirectX::SimpleMath::Vector3::Zero;	//アニメーションの手首からずらす量（ワールド空間）
+	float mLimbIKWeight = 0.0f;	//0の間は腕のIKを行わない。スキニングのたびに0へ戻す
 
 	VertexBuffer<Vertex3D> mVertexBuffer;
 	IndexBuffer mIndexBuffer;

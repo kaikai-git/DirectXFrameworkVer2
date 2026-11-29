@@ -111,6 +111,14 @@ bool SolveTwoBoneIK(
 	//割合が極端に小さいと、上限が下限を下回ることがあるのでmaxでclampの動作を保障
 	const float solvedDistance = std::clamp(targetDistance, minDistance, (std::max)(minDistance, maxDistance));
 
+	// 割合が0で上腕と前腕が同じ長さだと、腕を折りたたみ切った手首の位置が肩に重なる。
+	// 肩から手首までの距離が0では、余弦定理の分母が0になって肘の位置が定まらないため、解けない扱いにする。
+	// 届いたかの判定より前で返し、結果を初期化したままの状態に保つ。
+	if (solvedDistance <= MathUtility::ZeroEpsilon)
+	{
+		return false;
+	}
+
 	//目標まで届いているかを判定
 	result.isClamped = std::fabs(solvedDistance - targetDistance) > MathUtility::ZeroEpsilon;
 

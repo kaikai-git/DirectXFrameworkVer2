@@ -11,6 +11,7 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Physics/MathUtility.h"
 #include "Transform.h"
+#include "TwoBoneIK.h"
 #include "imgui.h"
 #include <algorithm>
 #include <cmath>
@@ -88,6 +89,25 @@ namespace
 
 		// 行ベクトルへ右から掛けるため、ヨーを先に、ピッチを後に適用する順で合成する。
 		return yawRotation * pitchRotation;
+	}
+
+	/**
+	 * @brief nodeがancestor自身か、その子孫かを親をたどって調べる
+	 * @param mesh 階層を持つモデル
+	 * @param ancestor 祖先の候補
+	 * @param node 調べるノード
+	 * @return ancestorの部分木に含まれる場合はtrue
+	 */
+	bool IsInSubtree(const SkeletalMesh& mesh, int ancestor, int node)
+	{
+		for (int current = node; current >= 0; current = mesh.GetParentNodeIndex(current))
+		{
+			if (current == ancestor)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -314,7 +334,9 @@ void SkeletalMeshRenderer::EmitEventSound(const AnimationEvent& animationEvent)
  * @brief 現在時刻のCPUスキニング結果を動的頂点バッファへ転送する
  *
  * クロスフェード中の各クリップの姿勢をボーン単位で混ぜてから親子を掛け合わせ、
- * スキニングの前に視線制御で首と頭の姿勢を書き換える。視線は混ぜ終えた姿勢を基準に向ける必要があるため、合成の後に行う。
+ * スキニングの前に腕のIKで手首を目標へ合わせ、視線制御で首と頭の姿勢を書き換える。
+ * どちらも混ぜ終えた姿勢を基準にする必要があるため、合成の後に行う。
+ * 首の向きは頭の最終的な位置から求めるため、体の姿勢を変える処理をすべて終えた最後に行う。
  */
 void SkeletalMeshRenderer::UpdateSkin()
 {
@@ -322,8 +344,11 @@ void SkeletalMeshRenderer::UpdateSkin()
 	if (!mMesh) return;
 	mAnimationBlender.EvaluateLocalPose(*mMesh, mLocalPose);
 	mMesh->BuildModelPose(mLocalPose, mNodePose);
+	ApplyLimbIK();
 	ApplyLookAt();
-	// 視線の指定はこのフレームのスキニング専用。指定元が呼ばなくなったときに、古い目標を向いたまま残さない。
+	// 腕のIKと視線の指定はこのフレームのスキニング専用。
+	// 指定元が呼ばなくなったときに、手を伸ばしたまま・古い目標を向いたまま残さない。
+	mLimbIKWeight = 0.0f;
 	mLookAtWeight = 0.0f;
 	mMesh->BuildBoneMatrices(mNodePose, mBoneMatrices);
 	mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
@@ -335,6 +360,94 @@ void SkeletalMeshRenderer::SetLookAt(const Vector3& targetPosition, float weight
 	mLookAtTarget = targetPosition;
 	mLookAtWeight = std::clamp(weight, 0.0f, 1.0f);
 	mLookAtSettings = settings;
+}
+
+void SkeletalMeshRenderer::SetLimbIK(const Vector3& wristOffset, float weight, const LimbIKSettings& settings)
+{
+	mLimbIKWristOffset = wristOffset;
+	mLimbIKWeight = std::clamp(weight, 0.0f, 1.0f);
+	mLimbIKSettings = settings;
+}
+
+void SkeletalMeshRenderer::ApplyLimbIK()
+{
+	if (!mMesh || !mTransform || mLimbIKWeight <= 0.0f)
+	{
+		return;
+	}
+
+	const int upperIndex = mMesh->FindNodeIndex(mLimbIKSettings.upperNodeName);
+	const int lowerIndex = mMesh->FindNodeIndex(mLimbIKSettings.lowerNodeName);
+	const int endIndex = mMesh->FindNodeIndex(mLimbIKSettings.endNodeName);
+	if (upperIndex < 0 || lowerIndex < 0 || endIndex < 0)
+	{
+		return;
+	}
+
+	int followerIndex = -1;
+	if (!mLimbIKSettings.elbowFollowerNodeName.empty())
+	{
+		followerIndex = mMesh->FindNodeIndex(mLimbIKSettings.elbowFollowerNodeName);
+		// 前腕に付いた皮の一部がこの骨で動くため、見つからないまま前腕だけを回すと肘のあたりが裂ける。
+		// 裂けた腕を見せるより、アニメーションのままにする。
+		if (followerIndex < 0)
+		{
+			return;
+		}
+		// 前腕の子孫を指定すると、前腕の回転が親から伝わった上にもう一度掛かり、2倍回ってしまう。
+		if (IsInSubtree(*mMesh, lowerIndex, followerIndex))
+		{
+			followerIndex = -1;
+		}
+	}
+
+	// 姿勢行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
+	// 手首をずらす量はワールド空間で与えられるため、IKもワールド空間で解く。
+	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
+	const Matrix worldToRoot = rootToWorld.Invert();
+
+	// 各ノードの姿勢行列の平行移動成分は、そのノードの付け根の位置になる。
+	const Vector3 shoulder = (mNodePose[upperIndex] * rootToWorld).Translation();
+	const Vector3 elbow = (mNodePose[lowerIndex] * rootToWorld).Translation();
+	const Vector3 wrist = (mNodePose[endIndex] * rootToWorld).Translation();
+
+	// ずらす量に重みを掛けた点を目標にする。0ではアニメーションの手首、1ではずらし切った位置になり、
+	// 呼び出し側は重みを滑らかに変えるだけで、手を合わせ始める・離すときの動きを作れる。
+	const Vector3 target = wrist + mLimbIKWristOffset * mLimbIKWeight;
+
+	TwoBoneIKResult solved;
+	if (!SolveTwoBoneIK(shoulder, elbow, wrist, target, mLimbIKSettings.maxReachRatio, solved))
+	{
+		return;
+	}
+
+	// IKの回転はワールド空間で求めてあるため、関節の位置を中心に回すワールドの変換を作り、
+	// ApplyLookAtと同じく「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直して、姿勢行列へ後から掛ける
+	//ある骨から先を、ある点を中心に、ある回転で回すラムダ
+	const auto rotateSubtree = [&](int nodeIndex, const Vector3& pivot, const Matrix& rotation)
+		{
+			// 関節を中心に回すため、関節を原点へ移してから回転し、元の位置へ戻す。
+			const Matrix worldTransform = Matrix::CreateTranslation(-pivot) * rotation * Matrix::CreateTranslation(pivot);
+			mMesh->TransformNodeSubtree(nodeIndex, rootToWorld * worldTransform * worldToRoot, mNodePose);
+		};
+
+	// 肩を中心に上腕から先を回し、肘を新しい位置へ動かす。前腕・手・前腕と一緒に動く骨も子孫として一緒に回る。
+	rotateSubtree(upperIndex, shoulder, solved.upperRotation);
+
+	// 新しい肘を中心に前腕から先を回し、手首を目標へ合わせる。
+	rotateSubtree(lowerIndex, solved.elbowPosition, solved.lowerRotation);
+	// forearm_twist.Lのような骨は上腕の子で前腕の子ではないため、前腕の回転が伝わらない。
+	// 前腕と同じ回転を掛けないと、その骨に付いた前腕の皮がアニメーションの位置に残り、肘のあたりが裂ける。
+	if (followerIndex >= 0)
+	{
+		rotateSubtree(followerIndex, solved.elbowPosition, solved.lowerRotation);
+	}
+
+	// 手から先にも上腕と前腕の回転がそのまま伝わり、upperRotation * lowerRotation だけ傾いている。
+	// 掌を家具の面に平らに付けたままにするため、手首を中心に逆の回転を掛け、アニメーションでのワールドの向きへ戻す。
+	// 回転行列の逆行列は転置行列と等しいため、Invertより誤差の少ない転置を使う。
+	const Matrix armRotation = solved.upperRotation * solved.lowerRotation;
+	rotateSubtree(endIndex, solved.wristPosition, armRotation.Transpose());
 }
 
 void SkeletalMeshRenderer::ApplyLookAt()

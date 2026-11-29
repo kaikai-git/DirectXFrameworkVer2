@@ -29,7 +29,7 @@ struct TwoBoneIKResult
  * @param target 手首を届かせたい位置
  * @param maxReachRatio 上腕と前腕の長さの合計に対して、肩から手首までを伸ばしてよい割合（0～1）
  * @param result 計算結果の格納先。falseを返す場合は、回転なし・アニメーションの位置のままの値が入る
- * @return 骨の長さが無い、目標が肩と重なる、値が有限でないなどで向きが定まらず、解けなかった場合はfalse
+ * @return 骨の長さが無い、目標や手首を置く位置が肩と重なる（割合0で上腕と前腕が同じ長さの場合など）、値が有限でないなどで向きが定まらず、解けなかった場合はfalse
  */
 bool SolveTwoBoneIK(
 	const DirectX::SimpleMath::Vector3& shoulder,
