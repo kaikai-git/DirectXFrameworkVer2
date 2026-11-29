@@ -25,6 +25,7 @@
 #include "Enemy/EnemyTouch.h"
 #include "Enemy/PatrolPointComponent.h"
 #include "Enemy/PatrolRouteComponent.h"
+#include "Enemy/PeekPointComponent.h"
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
 #include "Environment/LockerBehaviour.h"
@@ -112,6 +113,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(EnemyTouch)
     REGISTER_COMPONENT(PatrolPointComponent)
     REGISTER_COMPONENT(PatrolRouteComponent)
+    REGISTER_COMPONENT(PeekPointComponent)
     REGISTER_COMPONENT(EnemyAIController)
     REGISTER_COMPONENT(EnemyAnimator)
     REGISTER_COMPONENT(EnemyVision)
