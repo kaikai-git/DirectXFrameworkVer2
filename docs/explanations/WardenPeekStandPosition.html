@@ -1,0 +1,982 @@
+<title>覗き込みの立ち位置 解説書</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 製図ノート：本文は1段、全行解説だけコードと説明の2段。灰青の地に、解いた腕の色（青）と補助線の色（琥珀）だけを使う */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #17212c;
+  --muted: #5b6979;
+  --line: #d3dae2;
+  --accent: #2456c4;
+  --accent-soft: #e2eafb;
+  --amber: #9a5600;
+  --amber-soft: #faedd9;
+  --warn: #b42318;
+  --warn-soft: #fce6e3;
+  --ok: #1d7a37;
+  --ok-soft: #e1f3e6;
+  --code-bg: #edf1f5;
+  --c-comment: #557560;
+  --c-kw: #7a3fb0;
+  --c-type: #1d6c88;
+  --c-str: #a1461a;
+  --c-num: #965900;
+  --c-pp: #6b5a3a;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c; --surface: #16202a; --fg: #e2e8ee; --muted: #98a6b5; --line: #2a3644;
+    --accent: #7fa6ff; --accent-soft: #1b2946; --amber: #efb35c; --amber-soft: #382912;
+    --warn: #ff8e80; --warn-soft: #3b1c19; --code-bg: #111921; --ok: #6fd68a; --ok-soft: #173322;
+    --c-comment: #8db398; --c-kw: #c8a1f0; --c-type: #7bc5dc; --c-str: #efa27a; --c-num: #efc06f; --c-pp: #c7b38a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #16202a; --fg: #e2e8ee; --muted: #98a6b5; --line: #2a3644;
+  --accent: #7fa6ff; --accent-soft: #1b2946; --amber: #efb35c; --amber-soft: #382912;
+  --warn: #ff8e80; --warn-soft: #3b1c19; --code-bg: #111921; --ok: #6fd68a; --ok-soft: #173322;
+  --c-comment: #8db398; --c-kw: #c8a1f0; --c-type: #7bc5dc; --c-str: #efa27a; --c-num: #efc06f; --c-pp: #c7b38a;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.85 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.wrap { max-width: 800px; margin: 0 auto; }
+.wide { max-width: 1240px; margin: 0 auto; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: .08em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 700; }
+
+header.top { padding-block: 44px 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 13px; letter-spacing: .08em; color: var(--accent); font-weight: 500; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.2; margin: 6px 0 14px; text-wrap: balance; font-weight: 700; letter-spacing: .01em; }
+.lead { font-size: 17px; max-width: 64ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--muted); margin-top: 18px; }
+.meta b { color: var(--fg); font-weight: 500; }
+
+nav.toc { margin-top: 24px; }
+nav.toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc a { display: inline-block; font-size: 14px; text-decoration: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; }
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+nav.toc .n { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; }
+
+h2 { font-size: 25px; line-height: 1.35; margin: 64px 0 14px; padding-top: 14px; border-top: 2px solid var(--fg); text-wrap: balance; }
+h2 .n { font-family: var(--font-mono); font-weight: 500; color: var(--accent); margin-right: 12px; }
+h3 { font-size: 19px; line-height: 1.45; margin: 40px 0 10px; text-wrap: balance; }
+h3 .n { font-family: var(--font-mono); font-weight: 500; color: var(--muted); margin-right: 10px; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .25em 0; }
+
+figure { margin: 26px 0; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+figcaption b { color: var(--fg); font-weight: 500; margin-right: 6px; }
+
+svg text { font-family: var(--font-body); font-size: 13px; fill: var(--fg); }
+svg .mono { font-family: var(--font-mono); }
+svg .bold { font-weight: 700; }
+svg .small { font-size: 11.5px; }
+svg .t-muted { fill: var(--muted); }
+svg .t-acc { fill: var(--accent); }
+svg .t-amb { fill: var(--amber); }
+svg .s-ink { stroke: var(--fg); fill: none; }
+svg .s-muted { stroke: var(--muted); fill: none; }
+svg .s-acc { stroke: var(--accent); fill: none; }
+svg .s-amb { stroke: var(--amber); fill: none; }
+svg .s-line { stroke: var(--line); fill: none; }
+svg .f-ink { fill: var(--fg); }
+svg .f-muted { fill: var(--muted); }
+svg .f-acc { fill: var(--accent); }
+svg .f-amb { fill: var(--amber); }
+svg .f-bg { fill: var(--surface); }
+svg .f-acc-soft { fill: var(--accent-soft); }
+svg .f-amb-soft { fill: var(--amber-soft); }
+svg .f-code { fill: var(--code-bg); }
+svg .dash { stroke-dasharray: 6 5; }
+svg .s-ok { stroke: var(--ok); fill: none; }
+svg .f-ok { fill: var(--ok); }
+svg .t-ok { fill: var(--ok); }
+svg .f-ok-soft { fill: var(--ok-soft); }
+svg .s-warn { stroke: var(--warn); fill: none; }
+svg .f-warn { fill: var(--warn); }
+svg .t-warn { fill: var(--warn); }
+svg .f-warn-soft { fill: var(--warn-soft); }
+svg .faint { opacity: .5; }
+
+.formula { font-family: var(--font-mono); font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; line-height: 2.1; overflow-x: auto; margin: 0 0 1em; }
+.formula .c { color: var(--muted); font-family: var(--font-body); font-size: 13.5px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+.split > * { min-width: 0; }
+@media (max-width: 700px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+.tablewrap { overflow-x: auto; margin: 0 0 1.2em; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.65; background: var(--surface); }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 13px; background: var(--code-bg); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+ol.flow { list-style: none; counter-reset: f; padding: 0; margin: 18px 0; display: grid; gap: 6px; }
+ol.flow li { counter-increment: f; display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 0; }
+ol.flow li::before { content: counter(f); font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+ol.flow .ref { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
+ol.flow .exit { grid-column: 2 / -1; font-size: 13.5px; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 0 7px; border-radius: 3px; margin-right: 6px; line-height: 1.7; }
+.chip.false { background: var(--warn-soft); color: var(--warn); }
+.chip.true { background: var(--accent-soft); color: var(--accent); }
+
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 0 0 1.2em; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* 全行解説 */
+#lines-body { margin-top: 18px; }
+section.file { margin: 38px 0 0; }
+.file-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 10px; font-size: 19px; }
+.file-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.file-meta code { font-size: 12.5px; background: none; padding: 0; }
+.badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
+h4.part { font-size: 15.5px; margin: 26px 0 8px; color: var(--fg); font-weight: 700; }
+.blk { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0 0 8px; }
+.blk > * { min-width: 0; }
+pre.code { margin: 0; background: var(--code-bg); padding: 10px 12px 10px 4px; overflow-x: auto; font: 12.8px/1.7 var(--font-mono); tab-size: 4; -moz-tab-size: 4; white-space: pre; }
+pre.code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.ln { display: inline-block; width: 3em; padding-right: 1em; text-align: right; color: var(--muted); opacity: .75; user-select: none; }
+.tc { color: var(--c-comment); }
+.tk { color: var(--c-kw); }
+.tt { color: var(--c-type); }
+.ts { color: var(--c-str); }
+.tn { color: var(--c-num); }
+.tp { color: var(--c-pp); }
+.note { padding: 10px 16px 12px; font-size: 14.8px; line-height: 1.8; display: grid; gap: 8px; align-content: start; }
+.note .what, .note .why { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.note p { margin: 0; grid-column: 2; }
+.note p + p { margin-top: 6px; }
+.note .tag { grid-row: 1 / span 9; font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 3px; line-height: 1.8; white-space: nowrap; }
+.note .what .tag { background: var(--accent-soft); color: var(--accent); }
+.note .why .tag { background: var(--amber-soft); color: var(--amber); }
+@media (max-width: 920px) { .blk { grid-template-columns: minmax(0, 1fr); } }
+
+.concern { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px 4px; margin: 0 0 12px; }
+.concern h3 { margin: 0 0 8px; font-size: 17px; }
+.sev { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 10px; vertical-align: 2px; }
+.sev.fix { background: var(--warn-soft); color: var(--warn); }
+.sev.next { background: var(--amber-soft); color: var(--amber); }
+.sev.opt { background: var(--code-bg); color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Wardenの覗き込み・②の2つ目</p>
+  <h1>覗き込みの立ち位置 解説書</h1>
+  <p class="lead">覗き場所を受け取って「どこに・どちらを向いて立ち・どのクリップで覗くか」を決める Wardenに付ける新しい部品 <code>EnemyPeekPlanner</code> の <code>TryPlanPeek</code> と、その結果を緑と赤で描くデバッグ表示を、考え方から1行ずつまで解説します。</p>
+  <div class="meta">
+    <span><b>対象</b>　EnemyPeekPlanner.h・.cpp（新規）・登録・シーン</span>
+    <span><b>基準</b>　133b1817（未コミット）</span>
+    <span><b>次</b>　②の3つ目：Table・WornDresser に覗き場所を置く</span>
+  </div>
+  <nav class="toc" aria-label="目次">
+    <ol>
+      <li><a href="#problem"><span class="n">1</span>何を作ったか</a></li>
+      <li><a href="#idea"><span class="n">2</span>考え方</a></li>
+      <li><a href="#flow"><span class="n">3</span>処理の流れ</a></li>
+      <li><a href="#lines"><span class="n">4</span>全行解説</a></li>
+      <li><a href="#tests"><span class="n">5</span>テスト</a></li>
+      <li><a href="#summary"><span class="n">6</span>まとめ</a></li>
+      <li><a href="#concerns"><span class="n">7</span>気になった点</a></li>
+    </ol>
+  </nav>
+</header>
+
+<h2 id="problem"><span class="n">1</span>何を作ったか</h2>
+<p>②の1つ目で作った覗き場所（<code>PeekPointComponent</code>）は、「家具のどこに左手をつき、どちらを向くか」だけを持っています。Wardenがどこに立てばその点に手が届くかは、まだ誰も決めていませんでした。</p>
+<p>今回は、それをWardenに付ける新しい部品 <code>EnemyPeekPlanner</code> が決めるようにしました。覗き場所を渡すと、次の3つを返します。</p>
+<ul>
+  <li><strong>立つ位置</strong>：その場所に立ってクリップを再生すると、左手がちょうど掌の点に来る位置。</li>
+  <li><strong>向く方向</strong>：覗き場所の正面（水平）。</li>
+  <li><strong>使うクリップ</strong>：家具の高さに合う覗き込みクリップ。今は高い家具用の v40 だけ。</li>
+</ul>
+<p>決められなかったときは、その理由も返します。そして、エディターで確かめられるよう、すべての覗き場所の立ち位置を、立てるなら緑・立てないなら赤で描きます。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 720 330" role="img" aria-label="上から見た家具と壁。家具の手前の辺にある覗き場所Aの立ち位置は床の上なので緑、左の辺にある覗き場所Bの立ち位置は壁の中に入るので赤で描かれる。どちらも、立ち位置から向く方向への線と、掌の点への線が伸びる。" style="max-width:720px">
+    <defs>
+      <marker id="f1-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-amb"/></marker>
+      <marker id="f1-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ok"/></marker>
+      <marker id="f1-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-warn"/></marker>
+    </defs>
+    <rect x="128" y="30" width="40" height="180" class="f-muted" opacity="0.35"/>
+    <text x="148" y="22" text-anchor="middle" class="small t-muted">壁</text>
+    <rect x="220" y="70" width="280" height="100" rx="4" class="f-code s-muted" stroke-width="1.5"/>
+    <text x="360" y="116" text-anchor="middle" class="t-muted">家具</text>
+
+    <circle cx="330" cy="170" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <line x1="330" y1="170" x2="330" y2="142" class="s-amb" stroke-width="2" marker-end="url(#f1-amb)"/>
+    <circle cx="357" cy="234" r="16" class="s-ok" stroke-width="2.5"/>
+    <line x1="357" y1="234" x2="357" y2="196" class="s-ok" stroke-width="2" marker-end="url(#f1-ok)"/>
+    <line x1="357" y1="234" x2="333" y2="173" class="s-ok" stroke-width="1.5"/>
+    <text x="382" y="232" class="small bold t-ok">A の立ち位置：緑</text>
+    <text x="382" y="248" class="small t-muted">真下に床がある・高さも合う</text>
+
+    <circle cx="220" cy="120" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <line x1="220" y1="120" x2="248" y2="120" class="s-amb" stroke-width="2" marker-end="url(#f1-amb)"/>
+    <circle cx="156" cy="147" r="16" class="s-warn" stroke-width="2.5"/>
+    <line x1="156" y1="147" x2="194" y2="147" class="s-warn" stroke-width="2" marker-end="url(#f1-warn)"/>
+    <line x1="156" y1="147" x2="216" y2="122" class="s-warn" stroke-width="1.5"/>
+    <text x="40" y="238" class="small bold t-warn">B の立ち位置：赤</text>
+    <text x="40" y="254" class="small t-muted">壁の中で、真下に床が無い</text>
+
+    <circle cx="40" cy="300" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <text x="52" y="304" class="small">掌の点と向き（②の1つ目が描く）</text>
+    <circle cx="300" cy="300" r="9" class="s-ok" stroke-width="2.5"/>
+    <text x="316" y="304" class="small">立てる立ち位置</text>
+    <circle cx="440" cy="300" r="9" class="s-warn" stroke-width="2.5"/>
+    <text x="456" y="304" class="small">立てない立ち位置</text>
+    <line x1="580" y1="300" x2="610" y2="300" class="s-ok" stroke-width="2" marker-end="url(#f1-ok)"/>
+    <text x="616" y="304" class="small">向く方向</text>
+  </svg>
+  </div>
+  <figcaption><b>図1</b>上から見た家具と、2つの覗き場所の立ち位置。立ち位置の円から、向く方向への短い線と、掌の点への長い線が伸びます。B は覗き場所が家具の左の辺にあるため、逆算した立ち位置が壁の中に入り、赤になります。</figcaption>
+</figure>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>②の手順</th><th>内容</th><th>状態</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>PeekPointComponent</code> とテスト、ベッドの頭板への試し置き</td><td>コミット済み（133b1817）</td></tr>
+    <tr><td>2</td><td><code>EnemyPeekPlanner</code> で立ち位置を計算し、緑と赤で描く</td><td><strong>今回</strong></td></tr>
+    <tr><td>3</td><td>Table・WornDresser の Prefab に覗き場所を置く</td><td>未着手</td></tr>
+    <tr><td>4</td><td>エディターで見た目を確かめる</td><td>未着手</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>立ち位置を覗き場所ではなくWardenの側で計算するのは、立ち位置が<strong>クリップとWardenの大きさで決まる</strong>からです。同じ家具でも、別のクリップや別の縮尺のWardenなら立つ位置は変わります。②の1つ目で「覗き場所は使う側に左右されない値だけを持つ」と決めたので、使う側の事情はWardenに付ける部品に置きます。</p>
+<p>最初は、クリップ名を持っている <code>EnemyAnimator</code> に入れました。しかし、次の理由で、独立した部品 <code>EnemyPeekPlanner</code> に分けました。</p>
+<ul>
+  <li><strong>つながりの向きが逆になる</strong>：<code>EnemyAnimator</code> はAIの状態を読んでクリップを切り替えるだけで、AIの側は <code>EnemyAnimator</code> を知りません。④で捜索のAIが「どの覗き場所へ行くか」を決めるときに <code>EnemyAnimator</code> を呼ぶと、AIがアニメーションの部品に問い合わせる、逆向きのつながりができます（図2の左）。</li>
+  <li><strong>中身が「どこへ行くか」の判断</strong>：NavMeshを調べて立てるかを決めるのは、AIと移動の側の判断で、クリップの切り替えや首の向きとは別の仕事です。</li>
+  <li><strong>前例がある</strong>：攻撃が当たる瞬間の時間は、攻撃クリップに合わせた値ですが、<code>EnemyAttack</code> が持っています。クリップに結び付いた値でも、その値を使う部品が持ってかまいません。</li>
+</ul>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 250" role="img" aria-label="左は最初の置き方。EnemyAnimatorはAIの状態を読み、AIは④でEnemyAnimatorのTryPlanPeekを呼ぶので、2つの部品が互いに問い合わせる。右は今の置き方。EnemyAnimatorはAIの状態を読み、AIはEnemyPeekPlannerのTryPlanPeekを呼び、EnemyPeekPlannerはNavMeshを調べる。つながりはどれも一方向。" style="max-width:760px">
+    <defs>
+      <marker id="f2s-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+      <marker id="f2s-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-warn"/></marker>
+      <marker id="f2s-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ok"/></marker>
+    </defs>
+    <text x="190" y="22" text-anchor="middle" class="bold">最初：EnemyAnimator に入れた場合</text>
+    <rect x="100" y="40" width="180" height="44" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="190" y="67" text-anchor="middle" class="small">AI（捜索の状態）</text>
+    <rect x="70" y="168" width="240" height="52" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="190" y="190" text-anchor="middle" class="small bold">EnemyAnimator</text>
+    <text x="190" y="208" text-anchor="middle" class="small t-muted">クリップ・首・立ち位置の計画</text>
+    <line x1="140" y1="168" x2="140" y2="87" class="s-ink" stroke-width="1.5" marker-end="url(#f2s-ink)"/>
+    <text x="132" y="132" text-anchor="end" class="small">状態を読む</text>
+    <line x1="240" y1="84" x2="240" y2="165" class="s-warn" stroke-width="2" marker-end="url(#f2s-warn)"/>
+    <text x="248" y="122" class="small t-warn">計画を頼む（④）</text>
+    <text x="248" y="138" class="small t-warn">＝逆向き</text>
+
+    <line x1="380" y1="14" x2="380" y2="236" class="s-line" stroke-width="1"/>
+
+    <text x="570" y="22" text-anchor="middle" class="bold">今：EnemyPeekPlanner に分けた場合</text>
+    <rect x="400" y="40" width="150" height="44" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="475" y="67" text-anchor="middle" class="small">AI（捜索の状態）</text>
+    <rect x="600" y="40" width="150" height="52" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="675" y="62" text-anchor="middle" class="small bold">EnemyAnimator</text>
+    <text x="675" y="80" text-anchor="middle" class="small t-muted">クリップ・首</text>
+    <rect x="440" y="168" width="200" height="52" rx="5" class="f-ok-soft s-ok" stroke-width="1.5"/>
+    <text x="540" y="190" text-anchor="middle" class="small bold">EnemyPeekPlanner</text>
+    <text x="540" y="208" text-anchor="middle" class="small t-muted">立ち位置の計画・NavMesh</text>
+    <line x1="600" y1="62" x2="553" y2="62" class="s-ink" stroke-width="1.5" marker-end="url(#f2s-ink)"/>
+    <text x="576" y="110" text-anchor="middle" class="small">状態を読む</text>
+    <line x1="576" y1="98" x2="576" y2="68" class="s-line" stroke-width="1"/>
+    <line x1="475" y1="84" x2="510" y2="165" class="s-ok" stroke-width="2" marker-end="url(#f2s-ok)"/>
+    <text x="486" y="140" text-anchor="end" class="small t-ok">計画を頼む（④）</text>
+  </svg>
+  </div>
+  <figcaption><b>図2</b>部品どうしのつながり。矢印は「使う側 → 使われる側」です。左は、<code>EnemyAnimator</code> とAIが互いに問い合わせる形になります。右は、どのつながりも一方向です。④では、<code>EnemyAnimator</code> がAIの状態から計画のクリップを受け取って再生する予定です。</figcaption>
+</figure>
+
+<h2 id="idea"><span class="n">2</span>考え方</h2>
+
+<h3><span class="n">2.1</span>手の位置から、足の位置を逆算する</h3>
+<p>覗き込みクリップは、足元を原点にして作られています。v40 では、左手首は足元から<strong>左へ17・上へ130.6・前へ40</strong>（cm）の所に来ます。これを「接触オフセット」と呼び、右・上・前の順で (−17, 130.6, 40) と持ちます。</p>
+<p>手をつく点（掌の点）は覗き場所で決まっています。そこから接触オフセットだけ戻せば、足元になります。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 330" role="img" aria-label="左は横から見た図。床に立つWardenの足元から、上へ130.6×縮尺、前へ40×縮尺の所に掌の点がある。右は上から見た図。掌の点から見て、足元は右へ17×縮尺、手前へ40×縮尺の所にある。" style="max-width:760px">
+    <defs>
+      <marker id="f2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+      <marker id="f2-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ok"/></marker>
+      <marker id="f2-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-amb"/></marker>
+    </defs>
+    <text x="190" y="24" text-anchor="middle" class="bold">横から見る</text>
+    <line x1="30" y1="270" x2="350" y2="270" class="s-ink" stroke-width="1.5"/>
+    <text x="40" y="288" class="small t-muted">床</text>
+    <rect x="240" y="139" width="70" height="131" class="f-code s-muted" stroke-width="1.5"/>
+    <text x="275" y="214" text-anchor="middle" class="small t-muted">家具</text>
+    <rect x="182" y="90" width="34" height="180" rx="17" class="s-muted dash" stroke-width="1.2"/>
+    <line x1="210" y1="112" x2="240" y2="139" class="s-muted" stroke-width="2"/>
+    <text x="160" y="84" class="small t-muted">Warden</text>
+    <circle cx="240" cy="139" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <text x="250" y="130" class="small t-amb">掌の点</text>
+    <ellipse cx="200" cy="270" rx="16" ry="4" class="s-ok" stroke-width="2.5"/>
+    <line x1="120" y1="270" x2="120" y2="142" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <line x1="114" y1="139" x2="236" y2="139" class="s-line dash" stroke-width="1"/>
+    <text x="112" y="200" text-anchor="end" class="small">上</text>
+    <text x="112" y="216" text-anchor="end" class="small">130.6</text>
+    <text x="112" y="232" text-anchor="end" class="small t-muted">×縮尺</text>
+    <line x1="200" y1="300" x2="237" y2="300" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <line x1="200" y1="276" x2="200" y2="306" class="s-line" stroke-width="1"/>
+    <line x1="240" y1="276" x2="240" y2="306" class="s-line" stroke-width="1"/>
+    <text x="248" y="304" class="small">前 40×縮尺</text>
+    <text x="200" y="322" text-anchor="middle" class="small bold t-ok">足元＝立ち位置</text>
+
+    <line x1="390" y1="20" x2="390" y2="310" class="s-line" stroke-width="1"/>
+
+    <text x="590" y="24" text-anchor="middle" class="bold">上から見る</text>
+    <rect x="470" y="50" width="240" height="80" rx="4" class="f-code s-muted" stroke-width="1.5"/>
+    <text x="590" y="94" text-anchor="middle" class="small t-muted">家具</text>
+    <circle cx="560" cy="130" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <line x1="560" y1="130" x2="560" y2="102" class="s-amb" stroke-width="2" marker-end="url(#f2-amb)"/>
+    <text x="548" y="118" text-anchor="end" class="small t-amb">掌の点</text>
+    <circle cx="594" cy="210" r="14" class="s-ok" stroke-width="2.5"/>
+    <line x1="594" y1="210" x2="594" y2="176" class="s-ok" stroke-width="2" marker-end="url(#f2-ok)"/>
+    <line x1="560" y1="240" x2="591" y2="240" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <line x1="560" y1="136" x2="560" y2="246" class="s-line dash" stroke-width="1"/>
+    <text x="577" y="258" text-anchor="middle" class="small">17×縮尺</text>
+    <line x1="640" y1="130" x2="640" y2="207" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <line x1="600" y1="130" x2="646" y2="130" class="s-line dash" stroke-width="1"/>
+    <line x1="612" y1="210" x2="646" y2="210" class="s-line dash" stroke-width="1"/>
+    <text x="650" y="174" class="small">手前へ</text>
+    <text x="650" y="190" class="small">40×縮尺</text>
+    <line x1="430" y1="300" x2="466" y2="300" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <text x="472" y="304" class="small">右</text>
+    <line x1="430" y1="300" x2="430" y2="264" class="s-ink" stroke-width="1.5" marker-end="url(#f2-ink)"/>
+    <text x="436" y="268" class="small">前（覗き場所の正面）</text>
+  </svg>
+  </div>
+  <figcaption><b>図3</b>立ち位置＝掌の点 −右×(−17×縮尺) −上×(130.6×縮尺) −前×(40×縮尺)。手首が足元の左17にあるので、逆に足元は掌の点の右17に来ます。AlphaSceneのWarden（縮尺0.1694）なら、掌の点から右へ2.88、下へ22.12、手前へ6.78の所です。</figcaption>
+</figure>
+
+<p>「右」は、上方向と覗き場所の正面のCross積で作ります。2つのベクトルのCross積は両方に垂直なので、上にも正面にも垂直な、水平な左右の向きになります。②の1つ目で見る位置をずらすときと同じ作り方です。</p>
+<p>手と足を別々に置く作り方もありますが、それだと家具を少し動かしただけで、手が届かなくなったり、届きすぎたりします。手の位置から逆算すれば、覗き場所を動かすと立ち位置も一緒に付いてきます。</p>
+
+<h3><span class="n">2.2</span>長さはモデルの単位（cm）で持つ</h3>
+<p>Wardenの縮尺はシーンごとに違います。接触オフセットや高さの範囲をゲーム内の長さで持つと、縮尺を変えるたびに設定を直す必要があります。そこで、クリップを測った値（cm）をそのまま持ち、使うときにWardenの縮尺を掛けることにしました。</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>シーン</th><th>Wardenの縮尺</th><th>手をつく高さ 130.6 cm は</th><th>届く範囲 114〜140 cm は</th></tr></thead>
+  <tbody>
+    <tr><td>AlphaScene</td><td>0.1694</td><td>22.12</td><td>19.31〜23.72</td></tr>
+    <tr><td>DebugScene</td><td>0.14</td><td>18.28</td><td>15.96〜19.60</td></tr>
+  </tbody>
+</table>
+</div>
+<p>縮尺は、Transformのローカルの値ではなく、ワールド行列から測ります。Wardenを何かの子にしても、親の縮尺まで含めた実際の大きさで計算できるからです。</p>
+
+<h3><span class="n">2.3</span>床は、立ち位置の真下の NavMesh で調べる</h3>
+<p>逆算した立ち位置は、まだ「クリップの手の高さから見積もった床」の高さです。本当に立てるかは、その真下に NavMesh（Wardenが歩ける面）があるかで調べます。NavMesh があれば、その高さに立ち位置を置き直し、掌の点が床から何cmの高さにあるかを測ります。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 380" role="img" aria-label="3つの場面の横から見た図。普通の場面では、掌の点から下へ伸びる細長い箱の中にNavMeshがあり、立てる。壁の中の場面では、細い箱の中にNavMeshが無く、立てない。広い箱なら隣の床を拾ってしまう。高すぎる場面では、手の高さの1.5倍まで探すので床が見つかり、高さが合わないと分かる。" style="max-width:760px">
+    <text x="125" y="24" text-anchor="middle" class="bold">(a) 普通</text>
+    <line x1="20" y1="260" x2="230" y2="260" class="s-ink" stroke-width="1.5"/>
+    <line x1="20" y1="256" x2="230" y2="256" class="s-acc" stroke-width="3"/>
+    <rect x="150" y="156" width="70" height="104" class="f-code s-muted" stroke-width="1.5"/>
+    <circle cx="150" cy="156" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <rect x="113" y="156" width="14" height="177" class="f-acc-soft s-acc" stroke-width="1.5" opacity="0.85"/>
+    <line x1="114" y1="244" x2="126" y2="244" class="s-ink" stroke-width="1.5"/>
+    <text x="100" y="248" text-anchor="end" class="small t-muted">箱の中心</text>
+    <circle cx="120" cy="256" r="4" class="f-ok"/>
+    <text x="64" y="352" class="small">床が見つかる → 高さを測る</text>
+    <line x1="40" y1="156" x2="40" y2="333" class="s-muted" stroke-width="1"/>
+    <line x1="34" y1="156" x2="46" y2="156" class="s-muted" stroke-width="1"/>
+    <line x1="34" y1="333" x2="46" y2="333" class="s-muted" stroke-width="1"/>
+    <text x="48" y="300" class="small t-muted">深さ</text>
+
+    <line x1="260" y1="20" x2="260" y2="360" class="s-line" stroke-width="1"/>
+
+    <text x="385" y="24" text-anchor="middle" class="bold">(b) 壁の中</text>
+    <line x1="280" y1="260" x2="490" y2="260" class="s-ink" stroke-width="1.5"/>
+    <line x1="280" y1="256" x2="342" y2="256" class="s-acc" stroke-width="3"/>
+    <line x1="418" y1="256" x2="490" y2="256" class="s-acc" stroke-width="3"/>
+    <rect x="352" y="60" width="56" height="200" class="f-muted" opacity="0.35"/>
+    <text x="380" y="52" text-anchor="middle" class="small t-muted">壁</text>
+    <rect x="373" y="156" width="14" height="177" class="f-warn-soft s-warn" stroke-width="1.5" opacity="0.9"/>
+    <rect x="320" y="156" width="120" height="177" class="s-muted dash" stroke-width="1"/>
+    <circle cx="335" cy="256" r="4" class="f-muted"/>
+    <text x="300" y="352" class="small">細い箱：床が無い → 赤</text>
+    <text x="300" y="370" class="small t-muted">点線の広い箱だと隣の床を拾う</text>
+
+    <line x1="520" y1="20" x2="520" y2="360" class="s-line" stroke-width="1"/>
+
+    <text x="640" y="24" text-anchor="middle" class="bold">(c) 高すぎる（170 cm）</text>
+    <line x1="540" y1="260" x2="750" y2="260" class="s-ink" stroke-width="1.5"/>
+    <line x1="540" y1="256" x2="750" y2="256" class="s-acc" stroke-width="3"/>
+    <rect x="670" y="124" width="60" height="136" class="f-code s-muted" stroke-width="1.5"/>
+    <circle cx="670" cy="124" r="5" class="f-bg s-amb" stroke-width="2.5"/>
+    <rect x="633" y="124" width="14" height="177" class="f-acc-soft s-acc" stroke-width="1.5" opacity="0.85"/>
+    <rect x="600" y="124" width="14" height="112" class="s-muted dash" stroke-width="1.2"/>
+    <circle cx="640" cy="256" r="4" class="f-ok"/>
+    <text x="548" y="320" class="small">1.5倍の深さなら床に届く</text>
+    <text x="548" y="338" class="small">→「高さが合わない」と分かる</text>
+    <text x="548" y="356" class="small t-muted">点線（手の高さちょうど）は届かない</text>
+  </svg>
+  </div>
+  <figcaption><b>図4</b>床の探し方。青い線が NavMesh です。箱は、立ち位置の真下に、掌の高さから下へ伸びます。横の幅は±1.0と狭く、深さはいちばん高いクリップの手の上限（140 cm）の1.5倍に、余裕2.0を足した長さです。AlphaSceneでは 140×0.1694×1.5＋2 ＝ 37.6 になり、床より下まで届きます。</figcaption>
+</figure>
+
+<ul>
+  <li><strong>横を狭くする理由</strong>（図4 b）：<code>FindNearestPointWithinExtents</code> は、箱の中の NavMesh のうち、箱の中心にいちばん近い点を返します。箱を広くすると、壁の中の立ち位置でも隣の床が見つかり、「立てる」と判定してしまいます。</li>
+  <li><strong>深くする理由</strong>（図4 c）：手の高さちょうどまでしか探さないと、高すぎる覗き場所では床に届かず「NavMesh の外」と誤って伝えます。本当の理由は「高さに合うクリップが無い」なので、家具の置き方を直すべきか、クリップを足すべきかの判断がずれます。</li>
+  <li><strong>上を探さない理由</strong>：箱の上端は掌の高さです。家具の上の面や上の階を床として拾わないようにしています。</li>
+</ul>
+
+<h3><span class="n">2.4</span>クリップは、掌の高さで選ぶ</h3>
+<p>クリップごとに、腕のIKで手が届く高さの範囲を持っています。測った掌の高さが範囲に入るクリップを選び、複数入るときは、手をつく高さ（接触オフセットの上の成分）が近い方にします。近いほど、腕のIKで動かす量が少なく、クリップの姿勢のまま手をつけるからです。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 240" role="img" aria-label="掌の高さの数直線。高い枠v40は114から140で、手をつく高さは130.6。テストで仮に入れた低い枠は60から125で、手をつく高さは80。100は低い枠、120は両方に入り手をつく高さが近い高い枠、113.6と170はどちらにも入らない。" style="max-width:760px">
+    <text x="20" y="66" class="small bold">高い枠 v40</text>
+    <rect x="380" y="52" width="130" height="22" rx="3" class="f-acc-soft s-acc" stroke-width="1.5"/>
+    <line x1="463" y1="46" x2="463" y2="80" class="s-acc" stroke-width="2.5"/>
+    <text x="463" y="40" text-anchor="middle" class="small t-acc">手をつく 130.6</text>
+    <text x="374" y="67" text-anchor="end" class="small t-muted">114</text>
+    <text x="516" y="67" class="small t-muted">140</text>
+
+    <text x="20" y="114" class="small bold">低い枠</text>
+    <text x="476" y="114" class="small t-muted">（今は空。テストで仮に入れる値）</text>
+    <rect x="110" y="98" width="325" height="22" rx="3" class="f-amb-soft s-amb dash" stroke-width="1.5"/>
+    <line x1="210" y1="92" x2="210" y2="126" class="s-amb" stroke-width="2.5"/>
+    <text x="210" y="142" text-anchor="middle" class="small t-amb">手をつく 80</text>
+    <text x="441" y="114" class="small t-muted">125</text>
+
+    <line x1="60" y1="170" x2="720" y2="170" class="s-ink" stroke-width="1.5"/>
+    <g class="small t-muted">
+      <line x1="110" y1="166" x2="110" y2="174" class="s-ink"/><text x="110" y="188" text-anchor="middle" class="small t-muted">60</text>
+      <line x1="210" y1="166" x2="210" y2="174" class="s-ink"/><text x="210" y="188" text-anchor="middle" class="small t-muted">80</text>
+      <line x1="510" y1="166" x2="510" y2="174" class="s-ink"/><text x="510" y="188" text-anchor="middle" class="small t-muted">140</text>
+      <line x1="610" y1="166" x2="610" y2="174" class="s-ink"/><text x="610" y="188" text-anchor="middle" class="small t-muted">160</text>
+    </g>
+    <text x="720" y="188" text-anchor="end" class="small t-muted">掌の高さ（cm）</text>
+
+    <path d="M310 170 l-6 -11 h12 z" class="f-ok"/>
+    <text x="310" y="208" text-anchor="middle" class="small bold t-ok">100 → 低い枠</text>
+    <path d="M410 170 l-6 -11 h12 z" class="f-ok"/>
+    <text x="436" y="208" text-anchor="middle" class="small bold t-ok">120 → 高い枠</text>
+    <text x="436" y="224" text-anchor="middle" class="small t-muted">差 10.6 ＜ 40</text>
+    <path d="M378 170 l-6 -11 h12 z" class="f-warn"/>
+    <text x="356" y="226" text-anchor="end" class="small bold t-warn">113.6（シーンの頭板）→ 無し</text>
+    <path d="M660 170 l-6 -11 h12 z" class="f-warn"/>
+    <text x="660" y="208" text-anchor="middle" class="small bold t-warn">170 → 無し</text>
+  </svg>
+  </div>
+  <figcaption><b>図5</b>クリップの選び方。範囲に入る枠のうち、手をつく高さが近い枠を選びます。120 は両方の範囲に入りますが、130.6 との差は 10.6、80 との差は 40 なので高い枠です。今のシーンの頭板の覗き場所は 113.6 で、v40 の下限 114 に 0.4 足りません（7章）。</figcaption>
+</figure>
+
+<h3><span class="n">2.5</span>デバッグ表示は、計画の結果をそのまま描く</h3>
+<p>デバッグ表示（AIカテゴリ）は、毎フレーム、すべての覗き場所について計画を立て、その結果を描きます。計画の状態ごとの描き方は次のとおりです。</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>状態</th><th>意味</th><th>描き方</th></tr></thead>
+  <tbody>
+    <tr><td><code>Ready</code></td><td>立ち位置とクリップが決まった</td><td>緑の円・線</td></tr>
+    <tr><td><code>OutsideNavMesh</code></td><td>立ち位置の真下に NavMesh が無い（壁や家具の中・家の外）</td><td>赤。高さは見積もった床</td></tr>
+    <tr><td><code>NoMatchingClip</code></td><td>掌の高さに合うクリップが無い</td><td>赤。床は見つかっている</td></tr>
+    <tr><td><code>PointUnusable</code></td><td>覗き場所が使えない</td><td>描かない（覗き場所が灰色で描く）</td></tr>
+    <tr><td><code>NoNavMesh</code></td><td>NavMesh がまだ無い</td><td>描かない（全部が赤になって紛らわしいため）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="flow"><span class="n">3</span>処理の流れ</h2>
+<p><code>TryPlanPeek</code> は、上から順に確かめ、だめならその理由で戻ります。</p>
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 440" role="img" aria-label="TryPlanPeekの流れ。使えるか、候補のクリップがあるか、仮の立ち位置、NavMeshがあるか、真下に床があるか、高さに合うクリップがあるか、立ち位置を決め直す、の順に進み、それぞれだめならPointUnusable、NoMatchingClip、NoNavMesh、OutsideNavMesh、NoMatchingClipで戻り、最後はReadyになる。" style="max-width:760px">
+    <defs>
+      <marker id="f5-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+    </defs>
+    <g>
+      <rect x="40" y="16" width="360" height="38" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+      <text x="220" y="40" text-anchor="middle" class="small">① 覗き場所が使えて、水平な向きが取れるか</text>
+      <rect x="40" y="76" width="360" height="38" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+      <text x="220" y="100" text-anchor="middle" class="small">② クリップの入った枠があるか（床を探す深さも決める）</text>
+      <rect x="40" y="136" width="360" height="38" rx="5" class="f-code s-muted" stroke-width="1.3"/>
+      <text x="220" y="160" text-anchor="middle" class="small">③ 最初の候補で、立ち位置を仮に決める</text>
+      <rect x="40" y="196" width="360" height="38" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+      <text x="220" y="220" text-anchor="middle" class="small">④ NavMesh が用意できているか</text>
+      <rect x="40" y="256" width="360" height="38" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+      <text x="220" y="280" text-anchor="middle" class="small">⑤ 真下の細長い箱に NavMesh があるか → 掌の高さを測る</text>
+      <rect x="40" y="316" width="360" height="38" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+      <text x="220" y="340" text-anchor="middle" class="small">⑥ 範囲に入る枠のうち、手をつく高さが近い枠を選ぶ</text>
+      <rect x="40" y="376" width="360" height="38" rx="5" class="f-code s-muted" stroke-width="1.3"/>
+      <text x="220" y="400" text-anchor="middle" class="small">⑦ 選んだ枠で、立ち位置を決め直す</text>
+    </g>
+    <g class="s-ink" stroke-width="1.3">
+      <line x1="220" y1="54" x2="220" y2="74" marker-end="url(#f5-ink)"/>
+      <line x1="220" y1="114" x2="220" y2="134" marker-end="url(#f5-ink)"/>
+      <line x1="220" y1="174" x2="220" y2="194" marker-end="url(#f5-ink)"/>
+      <line x1="220" y1="234" x2="220" y2="254" marker-end="url(#f5-ink)"/>
+      <line x1="220" y1="294" x2="220" y2="314" marker-end="url(#f5-ink)"/>
+      <line x1="220" y1="354" x2="220" y2="374" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="35" x2="478" y2="35" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="95" x2="478" y2="95" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="215" x2="478" y2="215" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="275" x2="478" y2="275" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="335" x2="478" y2="335" marker-end="url(#f5-ink)"/>
+      <line x1="400" y1="395" x2="478" y2="395" marker-end="url(#f5-ink)"/>
+    </g>
+    <g class="small t-muted">
+      <text x="438" y="29" text-anchor="middle" class="small t-muted">いいえ</text>
+      <text x="438" y="89" text-anchor="middle" class="small t-muted">いいえ</text>
+      <text x="438" y="209" text-anchor="middle" class="small t-muted">いいえ</text>
+      <text x="438" y="269" text-anchor="middle" class="small t-muted">いいえ</text>
+      <text x="438" y="329" text-anchor="middle" class="small t-muted">無い</text>
+    </g>
+    <rect x="482" y="20" width="250" height="30" rx="15" class="f-code s-muted" stroke-width="1"/>
+    <text x="607" y="40" text-anchor="middle" class="small">PointUnusable（描かない）</text>
+    <rect x="482" y="80" width="250" height="30" rx="15" class="f-warn-soft s-warn" stroke-width="1"/>
+    <text x="607" y="100" text-anchor="middle" class="small">NoMatchingClip</text>
+    <rect x="482" y="200" width="250" height="30" rx="15" class="f-code s-muted" stroke-width="1"/>
+    <text x="607" y="220" text-anchor="middle" class="small">NoNavMesh（描かない）</text>
+    <rect x="482" y="260" width="250" height="30" rx="15" class="f-warn-soft s-warn" stroke-width="1"/>
+    <text x="607" y="280" text-anchor="middle" class="small">OutsideNavMesh（赤）</text>
+    <rect x="482" y="320" width="250" height="30" rx="15" class="f-warn-soft s-warn" stroke-width="1"/>
+    <text x="607" y="340" text-anchor="middle" class="small">NoMatchingClip（赤）</text>
+    <rect x="482" y="380" width="250" height="30" rx="15" class="f-ok-soft s-ok" stroke-width="1.5"/>
+    <text x="607" y="400" text-anchor="middle" class="small bold t-ok">Ready（緑）</text>
+  </svg>
+  </div>
+  <figcaption><b>図6</b><code>TryPlanPeek</code> の流れ。灰色の箱（③⑦）は確かめる所の無い計算です。②で戻るのは枠が2つとも空のときだけで、今の設定では起きません。</figcaption>
+</figure>
+
+<h2 id="lines"><span class="n">4</span>全行解説</h2>
+<p>左がコード、右が「何をしているか」と「なぜそう書いたか」です。行番号は実際のファイルの行番号で、新しく作った部品なので、全行を載せています。.cpp は、準備 → 設定の登録 → 縮尺 → 立ち位置の計画 → デバッグ表示の順に並べ替え、ファイルの先頭にまとめて置いた定数は、使う場所の説明と一緒に載せました。</p>
+</div>
+<div id="lines-body">
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.h：使う側との約束</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.h</code><span class="badge">新規・全100行</span></span></h3>
+<h4 class="part">読み込むものと、知らせておくもの</h4>
+<div class="blk"><pre class="code"><code><span class="ln">1</span><span class="tp">#pragma once</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>このヘッダーを1回だけ読み込ませる。</p></div><div class="why"><span class="tag">なぜ</span><p>同じヘッダーが何度読み込まれても、クラスの定義が重ならないようにするため。プロジェクトのほかのヘッダーと同じ書き方。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">2</span><span class="tp">#include &quot;Component.h&quot;</span>
+<span class="ln">3</span><span class="tp">#include &lt;string&gt;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>部品の土台 <code>Component</code> と、クリップ名を持つための <code>std::string</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p><code>EnemyPeekPlanner</code> は部品なので <code>Component</code> を受け継ぐ。<code>Vector3</code> も <code>Component.h</code> から使える。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">5</span><span class="tk">class</span> <span class="tt">PeekPointComponent</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>PeekPointComponent</code> というクラスがあることだけを先に知らせる（前方宣言）。</p></div><div class="why"><span class="tag">なぜ</span><p>ヘッダーでは <code>TryPlanPeek</code> の引数に参照で使うだけなので、中身は要らない。ここで覗き場所のヘッダーを読み込まないので、<code>EnemyPeekPlanner.h</code> を読み込むほかのファイル（④の捜索AIなど）が、覗き場所を変えるたびにコンパイルし直されずに済む。</p></div></div></div>
+<h4 class="part">部品の役目</h4>
+<div class="blk"><pre class="code"><code><span class="ln">7</span><span class="tc">/**</span>
+<span class="ln">8</span><span class="tc"> * @brief 覗き場所ごとに、Wardenがどこにどちらを向いて立ち、どのクリップで覗くかを決める</span>
+<span class="ln">9</span><span class="tc"> *</span>
+<span class="ln">10</span><span class="tc"> * 敵（Warden）に付けて使う。立ち位置は覗き込みクリップの寸法とWardenの縮尺で決まるため、覗き場所ではなくWardenの側で計算する。</span>
+<span class="ln">11</span><span class="tc"> * どこへ行くかの判断はAI（捜索）が行い、アニメーションの切り替えはEnemyAnimatorが行うため、</span>
+<span class="ln">12</span><span class="tc"> * どちらにも入れず、両方から使える計画だけをこの部品にまとめる。</span>
+<span class="ln">13</span><span class="tc"> * 付いていない敵は覗き込みを行わない。</span>
+<span class="ln">14</span><span class="tc"> */</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>この部品の説明。Wardenに付け、覗き場所ごとの立ち位置・向き・クリップを決めること、AIとEnemyAnimatorのどちらにも入れなかった理由、付いていない敵は覗かないことを書いている。</p></div><div class="why"><span class="tag">なぜ</span><p>最初は <code>EnemyAnimator</code> に入れていたが、④で捜索AIが「どの覗き場所へ行くか」を決めるときに呼ぶので、AIがアニメーションの部品に問い合わせる逆向きのつながりができてしまう。NavMeshを調べて立てるかを決めるのも、アニメーションの切り替えとは別の仕事なので、計画だけを独立した部品にした（1章の図2）。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">15</span><span class="tk">class</span> EnemyPeekPlanner : <span class="tk">public</span> <span class="tt">Component</span>
+<span class="ln">16</span>{
+<span class="ln">17</span>	DECLARE_COMPONENT(EnemyPeekPlanner)</code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>Component</code> を受け継ぐクラスの始まりと、部品の種類の登録に使う宣言。</p></div><div class="why"><span class="tag">なぜ</span><p><code>DECLARE_COMPONENT</code> を書くと、シーンのJSONの <code>&quot;Type&quot;: &quot;EnemyPeekPlanner&quot;</code> からこの部品を作れるようになる。ほかの部品と同じ書き方。</p></div></div></div>
+<h4 class="part">外から使う型</h4>
+<div class="blk"><pre class="code"><code><span class="ln">19</span><span class="tk">public</span>:</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>ここから下の型を外へ公開する。</p></div><div class="why"><span class="tag">なぜ</span><p>計画（<code>PeekPlan</code>）は、④で捜索AIが受け取り、<code>EnemyAnimator</code> がそのクリップを再生する。使う側が型を知る必要があるので、型をクラスの先頭で公開する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">20</span>	<span class="tc">/**</span>
+<span class="ln">21</span><span class="tc">	 * @brief 覗き込みに使うクリップと、そのクリップで手をつける高さ</span>
+<span class="ln">22</span><span class="tc">	 *</span>
+<span class="ln">23</span><span class="tc">	 * 長さはすべてモデルの単位（cm）で持ち、使うときにTransformの縮尺を掛けてゲーム内の長さにする。</span>
+<span class="ln">24</span><span class="tc">	 * Wardenの縮尺を変えても、この設定を直さずに済むようにするため。</span>
+<span class="ln">25</span><span class="tc">	 */</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>PeekClipSlot</code> の説明。長さをモデルの単位（cm）で持つことと、その理由を書いている。</p></div><div class="why"><span class="tag">なぜ</span><p>Wardenの縮尺はシーンごとに違う（AlphaSceneは0.1694、DebugSceneは0.14）。ゲーム内の長さで持つと、縮尺を変えるたびに直す必要がある。モデルの単位なら、クリップを測った値をそのまま入れておける。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">26</span>	<span class="tk">struct</span> <span class="tt">PeekClipSlot</span>
+<span class="ln">27</span>	{</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>覗き込みクリップの枠を表す構造体の始まり。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップ名・手をつく点・届く高さの範囲は、いつも組で使うので、1つにまとめた。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">28</span>		std::string animationKey;	<span class="tc">///&lt; 再生するクリップの登録名。空の枠は使わない</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>再生するクリップの登録名。空なら使わない枠。</p></div><div class="why"><span class="tag">なぜ</span><p>低い家具用のクリップはまだ無いので、空にしておけば候補から外れる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">29</span>		DirectX::SimpleMath::<span class="tt">Vector3</span> contactOffset = DirectX::SimpleMath::<span class="tt">Vector3</span>::Zero;	<span class="tc">///&lt; 手をつく点。足元から見た右・上・前で、右と前は手首の位置、上は手をつく面の高さ</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>手をつく点。足元から見た右・上・前で、右と前は手首の位置、上は手をつく面の高さ。</p></div><div class="why"><span class="tag">なぜ</span><p>立ち位置を逆算するのに使う。v40 なら (−17, 130.6, 40) で、手は足元から左へ17、前へ40の所にあり、高さ130.6の面に手をつく。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">30</span>		<span class="tk">float</span> minPalmHeight = <span class="tn">0.0f</span>;	<span class="tc">///&lt; 床から掌の点までの高さの下限。これより低い家具には腕のIKでも届かない</span>
+<span class="ln">31</span>		<span class="tk">float</span> maxPalmHeight = <span class="tn">0.0f</span>;	<span class="tc">///&lt; 床から掌の点までの高さの上限</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>床から掌の点までの高さの、下限と上限。</p></div><div class="why"><span class="tag">なぜ</span><p>この範囲の外の家具は、腕のIKを使っても手が届かないか、届いても不自然になる。v40 は 114〜140。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">32</span>	};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>構造体の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>構造体の定義は <code>};</code> で閉じる決まりのため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">34</span>	<span class="tc">/** @brief 覗き込みの計画が立ったか、立たなかった理由 */</span>
+<span class="ln">35</span>	enum <span class="tk">class</span> <span class="tt">PeekPlanStatus</span>
+<span class="ln">36</span>	{</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>計画が立ったか、立たなかった理由を表す列挙型の始まり。</p></div><div class="why"><span class="tag">なぜ</span><p>「立てない」にも理由がいくつかあり、デバッグ表示やテストで区別したいため。<code>enum class</code> にしたのは、値の名前がほかの名前とぶつからないようにする、プロジェクトの決まり。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">37</span>		Ready,			<span class="tc">///&lt; 立ち位置とクリップが決まった</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置とクリップが決まった。</p></div><div class="why"><span class="tag">なぜ</span><p>これだけが「使ってよい」という意味。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">38</span>		PointUnusable,	<span class="tc">///&lt; 覗き場所が使えない（外されている・家具が壊れた・向きが決まらない）</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>覗き場所が使えない。</p></div><div class="why"><span class="tag">なぜ</span><p>設定で外された・家具が壊れた・向きが決まらない、のどれか。覗き場所自身の <code>IsUsable</code> が答える。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">39</span>		NoNavMesh,		<span class="tc">///&lt; NavMeshがまだ無く、床を調べられない</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>NavMesh がまだ無い。</p></div><div class="why"><span class="tag">なぜ</span><p>シーンの読み込み中などで、床を調べられないとき。立ち位置が悪いのではないので、ほかの理由と区別する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">40</span>		OutsideNavMesh,	<span class="tc">///&lt; 立ち位置の真下にNavMeshが無い（壁や家具の中に立つことになる）</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置の真下に NavMesh が無い。</p></div><div class="why"><span class="tag">なぜ</span><p>壁の中や家具の中、家の外など、Wardenが歩いて行けない所に立つことになる。覗き場所の向きを逆に置いたときも、たいていこれになる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">41</span>		NoMatchingClip	<span class="tc">///&lt; 掌の点の高さに合うクリップが無い</span>
+<span class="ln">42</span>	};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>掌の高さに合うクリップが無い。列挙型の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>家具が低すぎる・高すぎる場合。床は見つかっているので、立ち位置の位置自体は分かる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">44</span>	<span class="tc">/** @brief 覗き場所を使うときに、どこにどちらを向いて立ち、どのクリップを使うか */</span>
+<span class="ln">45</span>	<span class="tk">struct</span> <span class="tt">PeekPlan</span>
+<span class="ln">46</span>	{</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>計画を表す構造体の始まり。</p></div><div class="why"><span class="tag">なぜ</span><p>「どこに・どちらを向いて立ち・どのクリップを使うか」を、④の捜索AIへまとめて渡すため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">47</span>		<span class="tt">PeekPlanStatus</span> status = <span class="tt">PeekPlanStatus</span>::PointUnusable;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>計画の状態。初期値は「使えない」。</p></div><div class="why"><span class="tag">なぜ</span><p>何も決まっていない計画を、うっかり使えるものと扱わないため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">48</span>		<span class="tt">PeekClipSlot</span> clip;	<span class="tc">///&lt; 使うクリップ。statusがReadyのときだけ意味を持つ</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>使うクリップの枠の写し。</p></div><div class="why"><span class="tag">なぜ</span><p>計画を受け取った側が、クリップ名と手をつく点を、この部品の設定を見に行かずに使えるようにする。④では <code>EnemyAnimator</code> がここからクリップ名を受け取って再生する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">49</span>		DirectX::SimpleMath::<span class="tt">Vector3</span> standPosition = DirectX::SimpleMath::<span class="tt">Vector3</span>::Zero;	<span class="tc">///&lt; 立つ位置。床が見つからないときは、クリップの高さから見積もった床の高さ</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立つ位置。床が見つからないときは、クリップの高さから見積もった床の高さが入る。</p></div><div class="why"><span class="tag">なぜ</span><p>立てない場合も、赤の印をどこに描くかを決めるのに使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">50</span>		DirectX::SimpleMath::<span class="tt">Vector3</span> facing = DirectX::SimpleMath::<span class="tt">Vector3</span>::UnitZ;	<span class="tc">///&lt; 向く方向（水平な単位ベクトル）</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>向く方向。水平な単位ベクトル。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き場所の正面と同じ。Wardenをこの向きに回してから覗かせる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">51</span>		<span class="tk">float</span> palmHeight = <span class="tn">0.0f</span>;	<span class="tc">///&lt; 床から掌の点までの高さ（モデルの単位）。床が見つかったときだけ意味を持つ</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>床から掌の点までの高さ（モデルの単位）。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップの高さの範囲と比べるのと、赤になった理由（どれだけ足りないか）を確かめるのに使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">52</span>	};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>構造体の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>構造体の定義は <code>};</code> で閉じる決まりのため。</p></div></div></div>
+<h4 class="part">設定として持つ値</h4>
+<div class="blk"><pre class="code"><code><span class="ln">54</span><span class="tk">private</span>:</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>ここから下は、この部品の中だけで使う。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップの枠は Inspector で触る設定で、コードからは <code>TryPlanPeek</code> を通して使えば足りるため、外から直接書き換えられないようにする。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">55</span>	<span class="tc">// 高い家具用（v40：高さ1.306 mの壁に手をつく）。接触オフセットと高さの範囲はクリップを測った値（モデルの単位）。</span>
+<span class="ln">56</span>	<span class="tt">PeekClipSlot</span> mPeekHighClip{ <span class="ts">&quot;Warden_Ledge_Peek_v40&quot;</span>, DirectX::SimpleMath::<span class="tt">Vector3</span>(-<span class="tn">17.0f</span>, <span class="tn">130.6f</span>, <span class="tn">40.0f</span>), <span class="tn">114.0f</span>, <span class="tn">140.0f</span> };</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>高い家具用の枠。v40、手をつく点 (−17, 130.6, 40)、高さ 114〜140。</p></div><div class="why"><span class="tag">なぜ</span><p>v40 は高さ1.306 mの壁に手をつくクリップで、その値を測って入れた。114〜140は、手順1で測った「腕のIKで届く範囲」（約1.14〜1.40 m）。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">57</span>	<span class="tt">PeekClipSlot</span> mPeekLowClip;	<span class="tc">//低い家具用。クリップができるまでは空にしておき、選ばれないようにする</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>低い家具用の枠。空のまま。</p></div><div class="why"><span class="tag">なぜ</span><p>③で低い家具用のクリップを作るまでは選ばれないよう、空にしておく。</p></div></div></div>
+<h4 class="part">中で使う関数</h4>
+<div class="blk"><pre class="code"><code><span class="ln">59</span>	<span class="tc">/**</span>
+<span class="ln">60</span><span class="tc">	 * @brief 覗き込みのクリップをゲーム進行前にキャッシュへ読み込む</span>
+<span class="ln">61</span><span class="tc">	 *</span>
+<span class="ln">62</span><span class="tc">	 * 覗き込みを始めた瞬間にFBXを初めて読み込むと、ゲームが一瞬止まるため。</span>
+<span class="ln">63</span><span class="tc">	 */</span>
+<span class="ln">64</span>	<span class="tk">void</span> PreloadAnimations();</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>覗き込みのクリップを先に読み込んでおく関数の宣言と、その理由。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き込みを始めた瞬間にクリップのFBXを初めて読み込むと、ゲームが一瞬止まる。クリップ名を持っているのはこの部品なので、この部品が自分で読み込んでおく。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">65</span>	<span class="tc">/**</span>
+<span class="ln">66</span><span class="tc">	 * @brief モデルの単位の長さを、ゲーム内の長さへ直す倍率を求める</span>
+<span class="ln">67</span><span class="tc">	 * @return Transformの縦方向の縮尺。Transformが無い場合は1</span>
+<span class="ln">68</span><span class="tc">	 */</span>
+<span class="ln">69</span>	<span class="tk">float</span> GetModelToWorldScale() <span class="tk">const</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>モデルの単位の長さを、ゲーム内の長さへ直す倍率を求める関数の宣言。</p></div><div class="why"><span class="tag">なぜ</span><p>接触オフセットや高さの範囲（モデルの単位）を、覗き場所の位置（ゲーム内の単位）と比べるため。</p></div></div></div>
+<h4 class="part">作る・読み込む</h4>
+<div class="blk"><pre class="code"><code><span class="ln">71</span><span class="tk">public</span>:</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>ここから下は、外から呼べる関数。</p></div><div class="why"><span class="tag">なぜ</span><p>作る・読み込む・計画を立てる・描く、はエンジンや④の捜索AIから呼ばれるため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">72</span>	EnemyPeekPlanner(<span class="tt">GameObject</span>* owner, <span class="tk">int</span> updateOrder = <span class="tn">100</span>);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>部品を作る関数（コンストラクター）の宣言。</p></div><div class="why"><span class="tag">なぜ</span><p>ここでクリップの枠を Inspector とシーンの JSON に登録する。更新順序の既定値100は、覗き場所（<code>PeekPointComponent</code>）と同じ。この部品は毎フレームの更新を持たないので、順序に意味は無い。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">73</span>	<span class="tk">void</span> LoadComponent(<span class="tk">const</span> nlohmann::json&amp; compJson) <span class="tk">override</span>;
+<span class="ln">74</span>	<span class="tk">void</span> StartEditor() <span class="tk">override</span>;
+<span class="ln">75</span>	<span class="tk">void</span> StartRuntime() <span class="tk">override</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>保存された設定の読み込み・エディターでの開始・Play開始の3つを、この部品用に書き換える。</p></div><div class="why"><span class="tag">なぜ</span><p>どの入り方でも、クリップを先に読み込むため。3つとも土台の <code>Component</code> の決まった役目なので、説明は .cpp の中に書いた。</p></div></div></div>
+<h4 class="part">外から呼ぶ関数</h4>
+<div class="blk"><pre class="code"><code><span class="ln">77</span>	<span class="tc">/**</span>
+<span class="ln">78</span><span class="tc">	 * @brief 覗き場所の掌の高さに合うクリップを選び、立つ位置と向きを決める</span>
+<span class="ln">79</span><span class="tc">	 *</span>
+<span class="ln">80</span><span class="tc">	 * 立つ位置は、クリップの「足元から見て手をつく点がどこに来るか」（接触オフセット）を、覗き場所の向きで回して掌の点から戻した所。</span>
+<span class="ln">81</span><span class="tc">	 * 手と足を別々に置くと、片方だけ動かしたときに腕が届かなくなるため、手の位置から逆算する。</span>
+<span class="ln">82</span><span class="tc">	 * 床の高さは立つ位置の真下のNavMeshで調べ、NavMeshが無ければ立てない（壁や家具の中）とする。</span>
+<span class="ln">83</span><span class="tc">	 * 掌の高さに合うクリップが複数あれば、手をつく高さ（接触オフセットの上）が近い方を選ぶ。</span>
+<span class="ln">84</span><span class="tc">	 * @param point 覗き場所</span>
+<span class="ln">85</span><span class="tc">	 * @param plan 計画の格納先。立たなかった場合も、理由と、分かった範囲の立ち位置が入る</span>
+<span class="ln">86</span><span class="tc">	 * @return 立ち位置とクリップが決まった場合はtrue</span>
+<span class="ln">87</span><span class="tc">	 */</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>TryPlanPeek</code> の説明。立ち位置の逆算の考え方、床の調べ方、クリップの選び方を書いている。</p></div><div class="why"><span class="tag">なぜ</span><p>「手の位置から足の位置を逆算する」理由（片方だけ動かすと届かなくなる）は、知らないと別の作りに変えられやすいので残した。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">88</span>	<span class="tk">bool</span> TryPlanPeek(<span class="tk">const</span> <span class="tt">PeekPointComponent</span>&amp; point, <span class="tt">PeekPlan</span>&amp; plan) <span class="tk">const</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>TryPlanPeek</code> の宣言。覗き場所を受け取り、計画を引数に入れ、立ったかを返す。</p></div><div class="why"><span class="tag">なぜ</span><p>立たなかったときも理由と立ち位置を返したいので、戻り値は成否、詳しい中身は引数で受け取る形にした。<code>const</code> で、部品の状態を書き換えない。デバッグ表示から毎フレーム呼んでも、何も変わらない。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">90</span>	<span class="tc">/**</span>
+<span class="ln">91</span><span class="tc">	 * @brief すべての覗き場所について、立つ位置を描く</span>
+<span class="ln">92</span><span class="tc">	 *</span>
+<span class="ln">93</span><span class="tc">	 * 立てる場所は緑、立てない場所（NavMeshの外・高さに合うクリップが無い）は赤で描き、</span>
+<span class="ln">94</span><span class="tc">	 * 家具の配置やクリップの高さの範囲が合っているかをエディターで確かめられるようにする。</span>
+<span class="ln">95</span><span class="tc">	 * 使えない覗き場所は覗き場所自身が灰色で描くため、立ち位置は描かない。</span>
+<span class="ln">96</span><span class="tc">	 * @param renderer 描画中ウィンドウのRenderer</span>
+<span class="ln">97</span><span class="tc">	 */</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>DrawDebug</code> の説明。緑と赤の意味、何のための表示か、使えない覗き場所は描かないことを書いている。</p></div><div class="why"><span class="tag">なぜ</span><p>色の意味が分からないと、エディターで見ても判断できないため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">98</span>	<span class="tk">void</span> DrawDebug(<span class="tt">Renderer</span>* renderer) <span class="tk">override</span>;
+<span class="ln">99</span>	<span class="tt">DebugDrawCategory</span> GetDebugDrawCategory() <span class="tk">const</span> <span class="tk">override</span> { <span class="tk">return</span> <span class="tt">DebugDrawCategory</span>::AI; }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>DrawDebug</code> の宣言と、デバッグ表示の分類を「AI」にする。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き場所や巡回地点と同じ分類にし、AI関係の表示をまとめて出し入れできるようにする。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">100</span>};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>クラスの定義の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>クラスの定義は <code>};</code> で閉じる決まりのため。</p></div></div></div>
+</section>
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.cpp：準備</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.cpp</code><span class="badge">新規・全227行</span></span></h3>
+<div class="blk"><pre class="code"><code><span class="ln">1</span><span class="tp">#include &quot;EnemyPeekPlanner.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>この部品のヘッダーを読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>.cpp の先頭で自分のヘッダーを読み込むと、ヘッダーだけで足りない読み込みがあったときに、ここですぐ気づける。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">2</span><span class="tp">#include &quot;DebugDraw.h&quot;</span>
+<span class="ln">3</span><span class="tp">#include &quot;Debugger.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>デバッグ表示の線や円を描く <code>DebugDraw</code> と、デバッグ表示が有効かを持つ <code>Debugger</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p><code>DrawDebug</code> で使うため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">4</span><span class="tp">#include &quot;NavigationSystem.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>NavMesh を扱う <code>NavigationSystem</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>立ち位置の真下に NavMesh があるか、床の高さはどこかを調べるため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">5</span><span class="tp">#include &quot;PeekPointComponent.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>覗き場所 <code>PeekPointComponent</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>ヘッダーでは前方宣言だけにしたので、中身（掌の点・向き・一覧）を使う.cppで読み込む。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">6</span><span class="tp">#include &quot;ResourceManager.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>クリップを読み込む <code>ResourceManager</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き込みのクリップを先に読み込んでおくため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">7</span><span class="tp">#include &quot;Transform.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>Transform</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>Wardenのワールド行列から縮尺を測るため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">8</span><span class="tp">#include &quot;Asset/AssetRegistry.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>クリップの登録名からファイルの場所を引く <code>AssetRegistry</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>設定に持つのは「Warden_Ledge_Peek_v40」のような登録名なので、読み込む前にFBXの場所へ直す。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">9</span><span class="tp">#include &quot;Physics/MathUtility.h&quot;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>MathUtility</code> を読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>縮尺がほぼ0かを判定する <code>ZeroEpsilon</code> を使うため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">10</span><span class="tp">#include &lt;algorithm&gt;</span>
+<span class="ln">11</span><span class="tp">#include &lt;cmath&gt;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>std::max</code>（<code>&lt;algorithm&gt;</code>）と <code>std::fabs</code>（<code>&lt;cmath&gt;</code>）を使えるようにする。</p></div><div class="why"><span class="tag">なぜ</span><p>いちばん高い手の高さを求めるのと、掌の高さと手をつく高さの差を求めるのに使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">12</span><span class="tp">#include &lt;limits&gt;</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>std::numeric_limits</code> を使えるようにする。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップを選ぶとき、差の初期値を「いちばん大きな数」にするため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">14</span><span class="tk">using</span> DirectX::SimpleMath::<span class="tt">Vector3</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>Vector3</code> を短く書けるようにする。</p></div><div class="why"><span class="tag">なぜ</span><p>立ち位置の計算で何度も使うため。.cppの中だけなので、ほかのファイルには影響しない。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">16</span><span class="tk">namespace</span>
+<span class="ln">17</span>{</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>名前の無い名前空間を始める。ここに、立ち位置の計画とデバッグ表示で使う定数を置く。</p></div><div class="why"><span class="tag">なぜ</span><p>名前の無い名前空間に入れた名前は、この.cppの中だけで使える。ほかのファイルの同じ名前の定数とぶつからない。中の定数は、使う場所（床の探し方・デバッグ表示）の説明と一緒に読めるよう、後の節で説明する。</p></div></div></div>
+</section>
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.cpp：設定の登録と読み込み</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.cpp</code><span class="badge">新規・全227行</span></span></h3>
+<div class="blk"><pre class="code"><code><span class="ln">34</span>EnemyPeekPlanner::EnemyPeekPlanner(<span class="tt">GameObject</span>* owner, <span class="tk">int</span> updateOrder)
+<span class="ln">35</span>	: <span class="tt">Component</span>(owner, updateOrder)
+<span class="ln">36</span>{</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>部品を作る関数の始まり。土台の <code>Component</code> に持ち主と更新順序を渡す。</p></div><div class="why"><span class="tag">なぜ</span><p>部品はどれも、土台に持ち主のGameObjectを覚えさせてから自分の設定を登録する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">37</span>	RegisterStringProperty(<span class="ts">&quot;PeekHighAnimation&quot;</span>, <span class="ts">&quot;Peek High Animation&quot;</span>, mPeekHighClip.animationKey);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>クリップの枠の設定を登録する部分の説明。</p></div><div class="why"><span class="tag">なぜ</span><p>長さの単位がモデルの単位（cm）であることを、Inspector の値を触る人にも分かるように書いた。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">38</span>	RegisterVector3Property(<span class="ts">&quot;PeekHighContactOffset&quot;</span>, <span class="ts">&quot;Peek High Contact Offset (right/up/forward)&quot;</span>, mPeekHighClip.contactOffset, <span class="tn">0.1f</span>, -<span class="tn">500.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">39</span>	RegisterFloatProperty(<span class="ts">&quot;PeekHighMinPalmHeight&quot;</span>, <span class="ts">&quot;Peek High Min Palm Height&quot;</span>, mPeekHighClip.minPalmHeight, <span class="tn">0.1f</span>, <span class="tn">0.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">40</span>	RegisterFloatProperty(<span class="ts">&quot;PeekHighMaxPalmHeight&quot;</span>, <span class="ts">&quot;Peek High Max Palm Height&quot;</span>, mPeekHighClip.maxPalmHeight, <span class="tn">0.1f</span>, <span class="tn">0.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">41</span>	RegisterStringProperty(<span class="ts">&quot;PeekLowAnimation&quot;</span>, <span class="ts">&quot;Peek Low Animation&quot;</span>, mPeekLowClip.animationKey);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>高い家具用の枠の4つの値（クリップ名・手をつく点・高さの下限・上限）を、保存の名前と Inspector の表示名で登録する。</p></div><div class="why"><span class="tag">なぜ</span><p>登録すると、Inspector で編集でき、シーンに保存される。手をつく点の表示名に「右・上・前」の順を書き、X・Y・Zの意味を迷わないようにした。範囲を0〜500にしたのは、cmで5 mまでなら、どんな家具にも足りるため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">42</span>	RegisterVector3Property(<span class="ts">&quot;PeekLowContactOffset&quot;</span>, <span class="ts">&quot;Peek Low Contact Offset (right/up/forward)&quot;</span>, mPeekLowClip.contactOffset, <span class="tn">0.1f</span>, -<span class="tn">500.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">43</span>	RegisterFloatProperty(<span class="ts">&quot;PeekLowMinPalmHeight&quot;</span>, <span class="ts">&quot;Peek Low Min Palm Height&quot;</span>, mPeekLowClip.minPalmHeight, <span class="tn">0.1f</span>, <span class="tn">0.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">44</span>	RegisterFloatProperty(<span class="ts">&quot;PeekLowMaxPalmHeight&quot;</span>, <span class="ts">&quot;Peek Low Max Palm Height&quot;</span>, mPeekLowClip.maxPalmHeight, <span class="tn">0.1f</span>, <span class="tn">0.0f</span>, <span class="tn">500.0f</span>);
+<span class="ln">45</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>低い家具用の枠の4つの値を、同じ形で登録する。</p></div><div class="why"><span class="tag">なぜ</span><p>③でクリップができたら、コードを変えずに Inspector で入れられるようにするため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">46</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>部品を作る関数の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>関数の本体は <code>}</code> で閉じる決まりのため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">47</span><span class="tc">//共通関数にするべきかも</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p><code>PreloadAnimations</code> を共通の関数にするか考える、という覚え書き。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップ名からFBXの場所を引いて読み込む同じ形の処理が、<code>EnemyAnimator</code> にもあるため（7章）。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">48</span><span class="tk">void</span> EnemyPeekPlanner::PreloadAnimations()
+<span class="ln">49</span>{
+<span class="ln">50</span>	<span class="tk">auto</span>&amp; assets = AssetRegistry::GetInstance();</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>クリップを先に読み込む関数の始まり。登録名からファイルの場所を引く <code>AssetRegistry</code> を取り出す。</p></div><div class="why"><span class="tag">なぜ</span><p>設定に持つのは登録名なので、読み込む前にFBXの場所へ直す必要がある。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">51</span>	<span class="tk">for</span> (<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* slot : { &amp;mPeekHighClip, &amp;mPeekLowClip })
+<span class="ln">52</span>	{
+<span class="ln">53</span>		<span class="tk">if</span> (!slot-&gt;animationKey.empty())
+<span class="ln">54</span>		{
+<span class="ln">55</span>			ResourceManager::LoadAnimation(assets.GetModelPath(slot-&gt;animationKey));
+<span class="ln">56</span>		}
+<span class="ln">57</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>2つの枠を順に見て、クリップ名が入っている枠のクリップだけを読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>空の枠は「まだクリップが無い」ことを表すので読み込まない。<code>ResourceManager</code> は一度読み込んだクリップを覚えているので、この関数を何度呼んでも、2回目からはファイルを読み直さない。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">58</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>関数の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>関数の本体は <code>}</code> で閉じる決まりのため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">60</span><span class="tk">void</span> EnemyPeekPlanner::LoadComponent(<span class="tk">const</span> nlohmann::json&amp; compJson)
+<span class="ln">61</span>{
+<span class="ln">62</span>	<span class="tt">Component</span>::LoadComponent(compJson);
+<span class="ln">63</span>	<span class="tc">// 読み込んだクリップ名で準備し直す。既定のクリップから差し替えた場合も、覗き込みの開始時に読み込まずに済む。</span>
+<span class="ln">64</span>	PreloadAnimations();
+<span class="ln">65</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>シーンのJSONから設定を読み込み、そのクリップ名でクリップを先に読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>シーンでクリップ名を差し替えていた場合に、既定のv40ではなく、差し替えたクリップの方を先に読み込むため。<code>EnemyAnimator</code> と同じ作り。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">67</span><span class="tk">void</span> EnemyPeekPlanner::StartEditor()
+<span class="ln">68</span>{
+<span class="ln">69</span>	<span class="tc">// エディターで新しく付けた場合も、Play開始前に既定のクリップを準備する。</span>
+<span class="ln">70</span>	PreloadAnimations();
+<span class="ln">71</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>エディターで部品が動き始めたときにも、クリップを先に読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>エディターで新しく付けた部品は、JSONを通らないので上の関数が呼ばれない。Playを始める前に既定のクリップを読み込んでおく。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">73</span><span class="tk">void</span> EnemyPeekPlanner::StartRuntime()
+<span class="ln">74</span>{
+<span class="ln">75</span>	<span class="tc">// JSONを経由しない生成にも対応する。準備済みなら参照を取得するだけで済む。</span>
+<span class="ln">76</span>	PreloadAnimations();
+<span class="ln">77</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Playを始めたときにも、クリップを先に読み込む。</p></div><div class="why"><span class="tag">なぜ</span><p>JSONを通らず、コードで作った場合にも読み込んでおくため。読み込み済みなら何もしないのと同じなので、重ねて呼んでも損は無い。</p></div></div></div>
+</section>
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.cpp：縮尺を求める</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.cpp</code><span class="badge">新規・全227行</span></span></h3>
+<div class="blk"><pre class="code"><code><span class="ln">78</span>
+<span class="ln">79</span><span class="tk">float</span> EnemyPeekPlanner::GetModelToWorldScale() <span class="tk">const</span>
+<span class="ln">80</span>{
+<span class="ln">81</span>	<span class="tk">if</span> (!mTransform)
+<span class="ln">82</span>	{
+<span class="ln">83</span>		<span class="tk">return</span> <span class="tn">1.0f</span>;
+<span class="ln">84</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>関数の始まり。Transformが無ければ1を返す。</p></div><div class="why"><span class="tag">なぜ</span><p>Transformは普通は必ずあるが、無いまま先へ進むと落ちるので、念のため確かめる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">85</span>	<span class="tc">// ワールド行列の2行目は、モデルの上方向（Y軸）がワールドでどちらへどれだけ伸びるかを表すので、その長さが縦の縮尺になる。</span>
+<span class="ln">86</span>	<span class="tc">// 親の縮尺も含めた実際の大きさになるため、Wardenを何かの子にしても正しく測れる。</span>
+<span class="ln">87</span>	<span class="tk">const</span> DirectX::SimpleMath::<span class="tt">Matrix</span>&amp; world = mTransform-&gt;GetWorldMatrix();
+<span class="ln">88</span>	<span class="tk">const</span> <span class="tk">float</span> scale = <span class="tt">Vector3</span>(world._21, world._22, world._23).Length();</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>ワールド行列の2行目（モデルの上方向がワールドでどちらへどれだけ伸びるか）の長さを、縦の縮尺とする。</p></div><div class="why"><span class="tag">なぜ</span><p>SimpleMath の行列は、1〜3行目がそれぞれX・Y・Z軸の行き先を表す。その長さが、その軸の縮尺になる。ローカルの縮尺ではなくワールド行列から測るので、Wardenを何かの子にしても、親の縮尺まで含めた実際の大きさになる。高さの比較に使うので、縦（Y）の縮尺を使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">89</span>	<span class="tc">// 縮尺0では長さが測れず、掌の高さを縮尺で割る計算も壊れるため、縮尺を掛けないものとして扱う。</span>
+<span class="ln">90</span>	<span class="tk">return</span> scale &gt; MathUtility::ZeroEpsilon ? scale : <span class="tn">1.0f</span>;
+<span class="ln">91</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>縮尺がほぼ0なら1を返し、そうでなければ測った縮尺を返す。</p></div><div class="why"><span class="tag">なぜ</span><p>縮尺0では、後で掌の高さを縮尺で割る計算が壊れる（0で割る）ため。</p></div></div></div>
+</section>
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.cpp：立ち位置の計画（TryPlanPeek）</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.cpp</code><span class="badge">新規・全227行</span></span></h3>
+<h4 class="part">1. 覗き場所が使えるか</h4>
+<div class="blk"><pre class="code"><code><span class="ln">93</span><span class="tk">bool</span> EnemyPeekPlanner::TryPlanPeek(<span class="tk">const</span> <span class="tt">PeekPointComponent</span>&amp; point, <span class="tt">PeekPlan</span>&amp; plan) <span class="tk">const</span>
+<span class="ln">94</span>{
+<span class="ln">95</span>	plan = <span class="tt">PeekPlan</span>{};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>関数の始まり。計画を初期値（使えない）に戻す。</p></div><div class="why"><span class="tag">なぜ</span><p>前の計画の値が残ったまま途中で戻ると、古い立ち位置を使ってしまうため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">96</span>	<span class="tt">Vector3</span> facing;
+<span class="ln">97</span>	<span class="tk">if</span> (!point.IsUsable() || !point.TryGetFacingDirection(facing))
+<span class="ln">98</span>	{
+<span class="ln">99</span>		plan.status = <span class="tt">PeekPlanStatus</span>::PointUnusable;
+<span class="ln">100</span>		<span class="tk">return</span> <span class="tk">false</span>;
+<span class="ln">101</span>	}
+<span class="ln">102</span>	plan.facing = facing;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>覗き場所が使えるか、水平な向きが取れるかを確かめる。だめなら「使えない」で戻る。取れたら向きを計画に入れる。</p></div><div class="why"><span class="tag">なぜ</span><p>使えない覗き場所の立ち位置は計算する意味が無い。向きは立ち位置の計算に要る。</p></div></div></div>
+<h4 class="part">2. 候補のクリップ</h4>
+<div class="blk"><pre class="code"><code><span class="ln">104</span>	<span class="tc">// クリップが入っている枠だけを候補にする。床を探す深さは、候補の中でいちばん高く手をつけるクリップに合わせる。</span>
+<span class="ln">105</span>	<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* <span class="tk">const</span> slots[] = { &amp;mPeekHighClip, &amp;mPeekLowClip };</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>2つの枠を並べた一覧を作る。</p></div><div class="why"><span class="tag">なぜ</span><p>高い枠と低い枠を、同じ処理で順に調べられるようにするため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">106</span>	<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* referenceSlot = nullptr;
+<span class="ln">107</span>	<span class="tk">float</span> highestPalmHeight = <span class="tn">0.0f</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>最初の候補の枠と、いちばん高い手の高さを入れる変数。</p></div><div class="why"><span class="tag">なぜ</span><p>最初の候補は立ち位置の水平な位置を決めるのに、いちばん高い手の高さは床を探す深さを決めるのに使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">108</span>	<span class="tk">for</span> (<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* slot : slots)
+<span class="ln">109</span>	{
+<span class="ln">110</span>		<span class="tc">// 空の枠は、まだクリップが無いことを表すので候補にしない。</span>
+<span class="ln">111</span>		<span class="tk">if</span> (slot-&gt;animationKey.empty())
+<span class="ln">112</span>		{
+<span class="ln">113</span>			continue;
+<span class="ln">114</span>		}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>枠を順に見て、クリップが空の枠は飛ばす。</p></div><div class="why"><span class="tag">なぜ</span><p>空の枠は、まだクリップが無いことを表すので、候補にしない。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">115</span>		<span class="tk">if</span> (!referenceSlot)
+<span class="ln">116</span>		{
+<span class="ln">117</span>			referenceSlot = slot;
+<span class="ln">118</span>		}
+<span class="ln">119</span>		highestPalmHeight = (std::max)(highestPalmHeight, slot-&gt;maxPalmHeight);
+<span class="ln">120</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>最初に見つかった候補を覚え、手の高さの上限のいちばん大きいものを残す。</p></div><div class="why"><span class="tag">なぜ</span><p><code>(std::max)</code> と括弧で囲むのは、Windowsのヘッダーの <code>max</code> マクロに置き換えられるのを防ぐため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">121</span>	<span class="tk">if</span> (!referenceSlot)
+<span class="ln">122</span>	{
+<span class="ln">123</span>		plan.status = <span class="tt">PeekPlanStatus</span>::NoMatchingClip;
+<span class="ln">124</span>		<span class="tk">return</span> <span class="tk">false</span>;
+<span class="ln">125</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>候補が1つも無ければ「高さに合うクリップが無い」で戻る。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップが無ければ、どの高さの家具でも覗けないため。</p></div></div></div>
+<h4 class="part">3. 立ち位置を逆算する</h4>
+<div class="blk"><pre class="code"><code><span class="ln">127</span>	<span class="tk">const</span> <span class="tk">float</span> scale = GetModelToWorldScale();
+<span class="ln">128</span>	<span class="tk">const</span> <span class="tt">Vector3</span> palm = point.GetPalmPosition();</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>モデルの単位からゲーム内の長さへの倍率と、掌の点を取り出す。</p></div><div class="why"><span class="tag">なぜ</span><p>接触オフセットはモデルの単位なので、倍率を掛けてから掌の点（ゲーム内の位置）と組み合わせる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">129</span>	<span class="tc">// 上方向と水平な正面のCross積は、正面に対して右を向く水平な単位ベクトルになる（覗き場所の見る位置と同じ向きの決め方）。</span>
+<span class="ln">130</span>	<span class="tk">const</span> <span class="tt">Vector3</span> right = <span class="tt">Vector3</span>::Up.Cross(facing);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>上方向と、覗き場所の水平な向きのCross積で、右方向を作る。</p></div><div class="why"><span class="tag">なぜ</span><p>2つのベクトルのCross積は両方に垂直になる。上と前に垂直なのは左右の向きで、このエンジン（Y上・Z前の左手系）では右になる。覗き場所の見る位置を決めるときと同じ向きの決め方にそろえている。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">131</span>	<span class="tc">// 接触オフセットは「足元から見て手をつく点がどこにあるか」なので、それを覗き場所の向きで回して掌の点から引くと足元になる。</span>
+<span class="ln">132</span>	<span class="tc">// 上の成分も引くので、床が見つからない場合もクリップの手の高さから見積もった床の高さになる。</span>
+<span class="ln">133</span>	<span class="tk">const</span> <span class="tk">auto</span> calculateStandPosition = [&amp;](<span class="tk">const</span> <span class="tt">PeekClipSlot</span>&amp; slot)
+<span class="ln">134</span>		{
+<span class="ln">135</span>			<span class="tk">return</span> palm
+<span class="ln">136</span>				- right * (slot.contactOffset.x * scale)
+<span class="ln">137</span>				- <span class="tt">Vector3</span>::Up * (slot.contactOffset.y * scale)
+<span class="ln">138</span>				- facing * (slot.contactOffset.z * scale);
+<span class="ln">139</span>		};</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>掌の点から、接触オフセットを右・上・前に分けて、倍率を掛けて引く関数（ラムダ式）を作る。</p></div><div class="why"><span class="tag">なぜ</span><p>接触オフセットは「足元から見て手をつく点がどこにあるか」なので、手をつく点（掌の点）から同じだけ戻せば足元になる（図3）。上の成分も引くので、床がまだ分からなくても、クリップの手の高さから見積もった床の高さになる。クリップを選び直した後にも同じ計算をするので、関数にまとめた。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">140</span>	<span class="tc">// クリップが違っても足元から手首までの水平な位置はほぼ同じなので、まず最初の候補で立ち位置の水平な位置を決めて床を探す。</span>
+<span class="ln">141</span>	plan.standPosition = calculateStandPosition(*referenceSlot);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>最初の候補のクリップで、立ち位置を仮に決める。</p></div><div class="why"><span class="tag">なぜ</span><p>床を探すには、先に「どの真下を探すか」（水平な位置）が要る。クリップが違っても足元から手首までの水平な位置はほぼ同じなので、まず最初の候補で決めてよい。</p></div></div></div>
+<h4 class="part">4. 床を探す</h4>
+<div class="blk"><pre class="code"><code><span class="ln">143</span>	<span class="tk">const</span> <span class="tt">NavigationSystem</span>&amp; navigation = <span class="tt">NavigationSystem</span>::GetInstance();
+<span class="ln">144</span>	<span class="tk">if</span> (!navigation.IsReady())
+<span class="ln">145</span>	{
+<span class="ln">146</span>		plan.status = <span class="tt">PeekPlanStatus</span>::NoNavMesh;
+<span class="ln">147</span>		<span class="tk">return</span> <span class="tk">false</span>;
+<span class="ln">148</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>NavMesh が用意できていなければ「NavMesh が無い」で戻る。</p></div><div class="why"><span class="tag">なぜ</span><p>NavMesh が無いと床を調べられない。立ち位置が悪いのではないので、ほかの理由と区別する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">18</span>	<span class="tc">// 立ち位置の真下でNavMeshを探す水平の範囲（ゲーム内の単位）。計算した立ち位置とNavMeshの面のわずかなずれだけを許す。</span>
+<span class="ln">19</span>	<span class="tc">// これより広くすると、壁や家具の中の立ち位置でも、近くのNavMeshが見つかって立てると判定してしまう。</span>
+<span class="ln">20</span>	<span class="tk">constexpr</span> <span class="tk">float</span> StandOnNavMeshTolerance = <span class="tn">1.0f</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置の真下で NavMesh を探す水平の範囲（1.0）。</p></div><div class="why"><span class="tag">なぜ</span><p>計算した立ち位置と NavMesh の面のわずかなずれだけを許すため。広くすると、壁や家具の中の立ち位置でも、近くの NavMesh が見つかって「立てる」と判定してしまう。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">21</span>	<span class="tc">// 床を探す深さ。いちばん高いクリップの手の高さの何倍まで下を探すか。</span>
+<span class="ln">22</span>	<span class="tc">// ちょうどの深さだと、手が届かないほど高い覗き場所で床が見つからず、「高さが合わない」ではなく「NavMeshの外」と誤って伝えてしまう。</span>
+<span class="ln">23</span>	<span class="tk">constexpr</span> <span class="tk">float</span> FloorSearchDepthRatio = <span class="tn">1.5f</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>床を探す深さを、いちばん高いクリップの手の高さの何倍にするか（1.5倍）。</p></div><div class="why"><span class="tag">なぜ</span><p>手の高さちょうどまでしか探さないと、高すぎる覗き場所では床が見つからず、「高さが合わない」ではなく「NavMesh の外」と誤って伝えてしまう。テストの「高すぎる」場面（170）で、この区別を確かめている。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">24</span>	<span class="tc">// NavMeshの面は床から少し浮いて作られるため、掌の真下の深さに足す余裕（ゲーム内の単位）。</span>
+<span class="ln">25</span>	<span class="tk">constexpr</span> <span class="tk">float</span> FloorSearchMargin = <span class="tn">2.0f</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>深さに足す余裕（2.0）。</p></div><div class="why"><span class="tag">なぜ</span><p>NavMesh の面は、床から少し浮いて作られるため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">150</span>	<span class="tc">// 立ち位置の真下だけを、掌の高さから下へ探す。水平の範囲を狭くし、壁や家具の中の立ち位置で近くの床を拾わないようにする。</span>
+<span class="ln">151</span>	<span class="tc">// 下は手が届く高さより深くまで探し、高すぎる覗き場所でも床を見つけて「高さが合わない」と区別できるようにする。</span>
+<span class="ln">152</span>	<span class="tk">const</span> <span class="tk">float</span> searchDepth = highestPalmHeight * scale * FloorSearchDepthRatio + FloorSearchMargin;
+<span class="ln">153</span>	<span class="tk">const</span> <span class="tt">Vector3</span> searchCenter(plan.standPosition.x, palm.y - searchDepth * <span class="tn">0.5f</span>, plan.standPosition.z);
+<span class="ln">154</span>	<span class="tk">const</span> <span class="tt">Vector3</span> searchHalfExtents(StandOnNavMeshTolerance, searchDepth * <span class="tn">0.5f</span>, StandOnNavMeshTolerance);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置の真下の、掌の高さから下へ「深さ」までの細長い箱を作る。箱の中心は深さの真ん中、横の半分の大きさは1.0。</p></div><div class="why"><span class="tag">なぜ</span><p><code>FindNearestPointWithinExtents</code> は、箱の範囲の中で、中心にいちばん近い NavMesh 上の点を返す。横を狭くすれば「真下」だけを調べられる。縦は掌の高さから下だけを探し、上の階の床を拾わないようにする（図4）。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">155</span>	<span class="tt">Vector3</span> floorPoint;
+<span class="ln">156</span>	<span class="tk">if</span> (!navigation.FindNearestPointWithinExtents(searchCenter, searchHalfExtents, floorPoint))
+<span class="ln">157</span>	{
+<span class="ln">158</span>		plan.status = <span class="tt">PeekPlanStatus</span>::OutsideNavMesh;
+<span class="ln">159</span>		<span class="tk">return</span> <span class="tk">false</span>;
+<span class="ln">160</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>箱の中から NavMesh 上の点を探す。見つからなければ「立ち位置が NavMesh の外」で戻る。</p></div><div class="why"><span class="tag">なぜ</span><p>真下に NavMesh が無いのは、壁や家具の中、家の外など、Wardenが歩いて行けない所に立つことを意味する。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">162</span>	plan.standPosition.y = floorPoint.y;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置の高さを、見つけた床の高さにする。</p></div><div class="why"><span class="tag">なぜ</span><p>ここまでは見積もった高さだったので、実際の床に置き直す。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">163</span>	<span class="tc">// クリップの高さの範囲と比べられるよう、ゲーム内の高さをモデルの単位へ戻す。</span>
+<span class="ln">164</span>	plan.palmHeight = (palm.y - floorPoint.y) / scale;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>掌の点から床までの高さを求め、倍率で割ってモデルの単位に戻す。</p></div><div class="why"><span class="tag">なぜ</span><p>クリップの高さの範囲（モデルの単位）と比べるため。</p></div></div></div>
+<h4 class="part">5. クリップを選ぶ</h4>
+<div class="blk"><pre class="code"><code><span class="ln">166</span>	<span class="tc">// 掌の高さが範囲に入るクリップのうち、手をつく高さ（接触オフセットの上）がいちばん近いものを選ぶ。</span>
+<span class="ln">167</span>	<span class="tc">// 近いほど腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。</span>
+<span class="ln">168</span>	<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* chosenSlot = nullptr;
+<span class="ln">169</span>	<span class="tk">float</span> smallestDifference = (std::numeric_limits&lt;<span class="tk">float</span>&gt;::max)();</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>選んだクリップと、いちばん小さい差を入れる変数。差の初期値は float のいちばん大きな数。</p></div><div class="why"><span class="tag">なぜ</span><p>最初に範囲に入ったクリップの差が、必ず「いちばん小さい」として選ばれるようにするため。手をつく高さに近いほど、腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">170</span>	<span class="tk">for</span> (<span class="tk">const</span> <span class="tt">PeekClipSlot</span>* slot : slots)
+<span class="ln">171</span>	{
+<span class="ln">172</span>		<span class="tc">// 空の枠と、高さの範囲から外れる枠は選ばない。</span>
+<span class="ln">173</span>		<span class="tk">if</span> (slot-&gt;animationKey.empty() || plan.palmHeight &lt; slot-&gt;minPalmHeight || plan.palmHeight &gt; slot-&gt;maxPalmHeight)
+<span class="ln">174</span>		{
+<span class="ln">175</span>			continue;
+<span class="ln">176</span>		}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>枠を順に見て、空の枠と、掌の高さが範囲から外れる枠を飛ばす。</p></div><div class="why"><span class="tag">なぜ</span><p>届かないクリップは選べないため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">177</span>		<span class="tk">const</span> <span class="tk">float</span> difference = std::fabs(plan.palmHeight - slot-&gt;contactOffset.y);
+<span class="ln">178</span>		<span class="tk">if</span> (difference &lt; smallestDifference)
+<span class="ln">179</span>		{
+<span class="ln">180</span>			smallestDifference = difference;
+<span class="ln">181</span>			chosenSlot = slot;
+<span class="ln">182</span>		}
+<span class="ln">183</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>掌の高さと、枠の手をつく高さ（接触オフセットの上）の差を求め、いちばん小さい枠を残す。</p></div><div class="why"><span class="tag">なぜ</span><p>両方の枠の範囲に入るとき（テストの120）、手をつく高さが近い方（高い枠の130.6）を選ぶため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">184</span>	<span class="tk">if</span> (!chosenSlot)
+<span class="ln">185</span>	{
+<span class="ln">186</span>		plan.status = <span class="tt">PeekPlanStatus</span>::NoMatchingClip;
+<span class="ln">187</span>		<span class="tk">return</span> <span class="tk">false</span>;
+<span class="ln">188</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>どの枠も選ばれなければ「高さに合うクリップが無い」で戻る。</p></div><div class="why"><span class="tag">なぜ</span><p>床は見つかっていて立ち位置も分かっているので、赤の印は正しい場所に描ける。</p></div></div></div>
+<h4 class="part">6. 決めた計画を入れる</h4>
+<div class="blk"><pre class="code"><code><span class="ln">190</span>	<span class="tc">// 選んだクリップの接触オフセットで水平な位置を決め直す。床の高さは、真下を探した結果をそのまま使う。</span>
+<span class="ln">191</span>	<span class="tk">const</span> <span class="tt">Vector3</span> standPosition = calculateStandPosition(*chosenSlot);
+<span class="ln">192</span>	plan.standPosition = <span class="tt">Vector3</span>(standPosition.x, floorPoint.y, standPosition.z);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>選んだクリップの接触オフセットで、立ち位置の水平な位置を決め直し、高さは見つけた床にする。</p></div><div class="why"><span class="tag">なぜ</span><p>最初の候補と選んだクリップが違うと、足元から手までの距離が少し違う場合があるため。床の高さは、真下を探した結果をそのまま使う。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">193</span>	plan.clip = *chosenSlot;
+<span class="ln">194</span>	plan.status = <span class="tt">PeekPlanStatus</span>::Ready;
+<span class="ln">195</span>	<span class="tk">return</span> <span class="tk">true</span>;
+<span class="ln">196</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>選んだクリップを計画に写し、状態を「決まった」にして true を返す。</p></div><div class="why"><span class="tag">なぜ</span><p>計画を受け取った側が、そのまま再生とIKに使えるようにする。</p></div></div></div>
+</section>
+<section class="file">
+<h3 class="file-h"><span class="file-title">EnemyPeekPlanner.cpp：デバッグ表示</span><span class="file-meta"><code>DirectXFrameworkVer2/Source/Component/Enemy/EnemyPeekPlanner.cpp</code><span class="badge">新規・全227行</span></span></h3>
+<div class="blk"><pre class="code"><code><span class="ln">26</span>
+<span class="ln">27</span>	<span class="tk">constexpr</span> <span class="tk">float</span> StandMarkerRadius = <span class="tn">2.0f</span>;		<span class="tc">//立ち位置を示す円の半径。Wardenの足元くらいの大きさ</span>
+<span class="ln">28</span>	<span class="tk">constexpr</span> <span class="tk">float</span> StandFacingLineLength = <span class="tn">5.0f</span>;	<span class="tc">//立って向く方向を示す線の長さ</span>
+<span class="ln">29</span>	<span class="tk">constexpr</span> <span class="tk">float</span> StandMarkerHeightOffset = <span class="tn">0.2f</span>;	<span class="tc">//床と重なってちらつかないよう、印を浮かせる高さ</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置の印の大きさ（円の半径2.0、向きの線の長さ5.0、浮かせる高さ0.2）。</p></div><div class="why"><span class="tag">なぜ</span><p>円はWardenの足元くらいの大きさにした。床と同じ高さに描くと、線と面が重なってちらつくので少し浮かせる。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">30</span>	<span class="tk">const</span> <span class="tt">Vector3</span> StandReadyColor(<span class="tn">0.3f</span>, <span class="tn">1.0f</span>, <span class="tn">0.3f</span>);	<span class="tc">//立てる立ち位置の色</span>
+<span class="ln">31</span>	<span class="tk">const</span> <span class="tt">Vector3</span> StandBlockedColor(<span class="tn">1.0f</span>, <span class="tn">0.15f</span>, <span class="tn">0.15f</span>);	<span class="tc">//立てない立ち位置の色</span>
+<span class="ln">32</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立てる立ち位置の色（緑）と、立てない立ち位置の色（赤）。定数の置き場所の終わり。</p></div><div class="why"><span class="tag">なぜ</span><p>一目で「立てるか」が分かるように、意味の強い2色にした。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">198</span><span class="tk">void</span> EnemyPeekPlanner::DrawDebug(<span class="tt">Renderer</span>* renderer)
+<span class="ln">199</span>{
+<span class="ln">200</span>	<span class="tk">if</span> (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+<span class="ln">201</span>	{
+<span class="ln">202</span>		<span class="tk">return</span>;
+<span class="ln">203</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>関数の始まり。Renderer・Transformが無い、デバッグ表示が切られている、のどれかなら描かない。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き場所や巡回地点と同じ確認。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">204</span>	<span class="tc">// NavMeshが無い間は床を調べられず、すべての立ち位置が赤になって紛らわしいため描かない。</span>
+<span class="ln">205</span>	<span class="tk">if</span> (!<span class="tt">NavigationSystem</span>::GetInstance().IsReady())
+<span class="ln">206</span>	{
+<span class="ln">207</span>		<span class="tk">return</span>;
+<span class="ln">208</span>	}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>NavMesh が無い間は描かない。</p></div><div class="why"><span class="tag">なぜ</span><p>床を調べられず、すべての立ち位置が赤になって紛らわしいため。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">210</span>	<span class="tk">for</span> (<span class="tt">PeekPointComponent</span>* point : <span class="tt">PeekPointComponent</span>::GetInstances())
+<span class="ln">211</span>	{
+<span class="ln">212</span>		<span class="tt">PeekPlan</span> plan;
+<span class="ln">213</span>		<span class="tk">const</span> <span class="tk">bool</span> isReady = TryPlanPeek(*point, plan);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>すべての覗き場所について、計画を立てる。</p></div><div class="why"><span class="tag">なぜ</span><p>覗き場所の一覧（②の1つ目）から探すので、シーン中のオブジェクトを全部たどらずに済む。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">214</span>		<span class="tc">// 使えない覗き場所は、覗き場所自身が灰色で描いて知らせるので、立ち位置は描かない。</span>
+<span class="ln">215</span>		<span class="tk">if</span> (plan.status == <span class="tt">PeekPlanStatus</span>::PointUnusable)
+<span class="ln">216</span>		{
+<span class="ln">217</span>			continue;
+<span class="ln">218</span>		}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>使えない覗き場所は飛ばす。</p></div><div class="why"><span class="tag">なぜ</span><p>使えない覗き場所は、覗き場所自身が灰色で描いて知らせるので、立ち位置まで描くと表示が重なって分かりにくい。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">220</span>		<span class="tk">const</span> <span class="tt">Vector3</span> color = isReady ? StandReadyColor : StandBlockedColor;
+<span class="ln">221</span>		DebugDraw::AddCircle(plan.standPosition, StandMarkerRadius, color, <span class="tn">24</span>, StandMarkerHeightOffset);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立てるなら緑、立てないなら赤で、立ち位置に円を描く。</p></div><div class="why"><span class="tag">なぜ</span><p>Wardenがどこに立つかと、立てるかを一目で見られるようにする。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="ln">222</span>		<span class="tc">// 立って向く方向と、どの覗き場所のための立ち位置かを、立ち位置から伸びる2本の線で示す。</span>
+<span class="ln">223</span>		<span class="tk">const</span> <span class="tt">Vector3</span> lineStart = plan.standPosition + <span class="tt">Vector3</span>::Up * StandMarkerHeightOffset;
+<span class="ln">224</span>		DebugDraw::AddLine({ lineStart, lineStart + plan.facing * StandFacingLineLength, color });
+<span class="ln">225</span>		DebugDraw::AddLine({ lineStart, point-&gt;GetPalmPosition(), color });
+<span class="ln">226</span>	}
+<span class="ln">227</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>立ち位置から、向く方向へ短い線と、掌の点へ長い線を描いて、関数を終える。</p></div><div class="why"><span class="tag">なぜ</span><p>向きの線で、Wardenが家具の方を向くかを確かめられる。掌の点への線で、どの覗き場所のための立ち位置かが分かる（1つの家具に覗き場所が複数あるとき）。</p></div></div></div>
+</section>
+
+</div>
+
+<div class="wrap">
+<h2 id="tests"><span class="n">5</span>テスト</h2>
+<p><code>tests/PeekPlanTests.cpp</code> で、AlphaSceneを開き、Wardenの足元の NavMesh 上の点を「床」として確かめています。覗き場所は、図3の計算を逆向きに使って「立ち位置がちょうど床になる掌の点」に置きます。テストで作る覗き場所は名前の先頭に <code>Test_</code> を付け、シーンに置いた覗き場所と見分けます。</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>テスト</th><th>確かめること</th></tr></thead>
+  <tbody>
+    <tr><td>立てる場面</td><td>手をつく高さちょうど（130.6）の覗き場所で、<code>Ready</code>・v40・立ち位置が床の点・向きが覗き場所と同じ・掌の高さが 130.6</td></tr>
+    <tr><td>高さが合わない</td><td>100（低すぎる）と 170（高すぎる）で <code>NoMatchingClip</code>。どちらも床は見つかり、立ち位置は床の点に描かれる</td></tr>
+    <tr><td>立てない理由</td><td>家から遠く離れた所は <code>OutsideNavMesh</code>、設定で外した覗き場所は <code>PointUnusable</code></td></tr>
+    <tr><td>クリップの選び方</td><td>低い枠に v39 を仮に入れ（60〜125・手をつく80）、100 なら低い枠、120 なら近い高い枠を選ぶ。終わったら低い枠を空に戻す</td></tr>
+    <tr><td>シーンの覗き場所</td><td>AlphaSceneに置いた覗き場所が1つ以上あり、どれも <code>Ready</code> か <code>NoMatchingClip</code>（＝立ち位置が NavMesh の上）</td></tr>
+  </tbody>
+</table>
+</div>
+<p>テストは、AlphaSceneのWardenから <code>EnemyPeekPlanner</code> を取り出して使います。シーンのWardenから部品が外れると、このテストが落ちて気づけます。</p>
+<p>結果は全部合格です。シーンの覗き場所は「PeekPoint_LongSide: NoMatchingClip, palm height 113.638」と表示されました。これが図5の 113.6 です。</p>
+<p>シーンの覗き場所の確認で、高さまでは決め打ちしていません。覗き場所の位置はエディターで調整されるので、高さで落ちると、調整のたびにテストを直す必要があるからです。立ち位置が壁や家具の中に入っていないことだけを確かめています。</p>
+<p>ほかに、覗き場所（PeekPoint）・腕のIK（LimbIK）・視覚（EnemyHeadVision）・調理（EnemyCooking）・保存と読み込み（ComponentSerialization）のテストも流し、すべて合格しました。保存と読み込みのテストは、登録されているすべての部品を往復させるので、<code>EnemyPeekPlanner</code> も対象に入っています（76種類）。</p>
+
+<h2 id="summary"><span class="n">6</span>まとめ</h2>
+<ul>
+  <li>立ち位置の計画は、AIと <code>EnemyAnimator</code> のどちらにも入れず、Wardenに付ける部品 <code>EnemyPeekPlanner</code> にまとめた。AlphaSceneとDebugSceneのWardenに付けてある。</li>
+  <li>立ち位置は、掌の点からクリップの接触オフセット（足元から見た手の位置）を戻して求める。覗き場所を動かすと立ち位置も付いてくる。</li>
+  <li>長さはモデルの単位（cm）で持ち、使うときにワールド行列から測った縮尺を掛ける。</li>
+  <li>床は立ち位置の真下の細長い箱で NavMesh を探して調べる。横を狭くして壁の中を見逃さず、深くして「高さが合わない」と「NavMesh の外」を区別する。</li>
+  <li>クリップは掌の高さで選び、複数合えば手をつく高さが近い方。低い家具用の枠は空のまま、③で埋める。</li>
+  <li>デバッグ表示は、立てるなら緑、立てないなら赤。使えない覗き場所と NavMesh が無い間は描かない。</li>
+</ul>
+
+<h2 id="concerns"><span class="n">7</span>気になった点</h2>
+
+<div class="concern">
+  <h3><span class="sev next">次で決める</span>シーンの頭板の覗き場所は、今は赤になる</h3>
+  <p>頭板に移した覗き場所の掌の高さは 113.6 cm で、v40 の下限 114 に 0.4 cm（ゲーム内で0.07）足りません。エディターで見ると赤の円になります。覗き場所をゲーム内で 0.07 だけ上げるか、下限を 113 に下げるかのどちらかで緑になります。下限の 114 は手順1でIKが届く範囲を測った値なので、覗き場所を上げる方が安全です。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev next">④で確かめる</span>手が本当に掌の点に来るかは、まだ見ていない</h3>
+  <p>テストは「計算の向きの約束」（右・上・前の符号）を確かめていますが、テストの掌の点も同じ式で作っているので、接触オフセットの値そのものが正しいかは確かめられません。(−17, 130.6, 40) はクリップを測った値ですが、実際にこの立ち位置でv40を再生して、左手が掌の点の近くに来るか（腕のIKの補正が小さいか）は、④で覗き込みを動かすときに確かめる必要があります。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">好みで</span>枠が2つとも空だと、原点に赤い円が出る</h3>
+  <p>高い枠のクリップ名をInspectorで消すと、候補が無くなり <code>NoMatchingClip</code> で戻ります。このとき立ち位置はまだ計算していないので (0, 0, 0) のままで、デバッグ表示はすべての覗き場所について原点に赤い円を描きます。設定を間違えたと気づける目印にはなりますが、紛らわしければ、候補が無いときは描かないようにできます。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">好みで</span>箱の中に床が2枚あると、箱の真ん中に近い方を選ぶ</h3>
+  <p><code>FindNearestPointWithinExtents</code> は「いちばん上の床」ではなく「箱の中心にいちばん近い点」を返します。箱の深さはAlphaSceneで37.6（約2.2 m）あるので、立ち位置の真下に段差や階段の下の床があると、低い方を選ぶことがあります。今のシーンでは起きない配置ですが、2階の手すりなどに覗き場所を置くときは注意が要ります。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">好みで</span>NPCTestScene のWardenには、まだ付けていない</h3>
+  <p><code>EnemyPeekPlanner</code> は、AlphaSceneとDebugSceneのWardenに付けました。NPCTestSceneにも同じWardenがいますが、こちらには付けていません。付いていない敵は覗き込みをしないだけなので、今は困りません。NPCTestSceneでも覗き込みを試すなら、エディターで付けるか、同じように足せます。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">好みで</span>クリップの先読みが3か所で同じ形になっている</h3>
+  <p>.cpp の47行目のメモ（共通関数にするべきかも）のとおり、「登録名からFBXの場所を引いて <code>ResourceManager::LoadAnimation</code> で読み込む」処理は、<code>EnemyPeekPlanner</code> のほかに <code>EnemyAnimator</code> と <code>PlayerAnimator</code> にもあります。どれも数行なので今のままでも困りませんが、まとめるなら、<code>ResourceManager</code> に「登録名を受け取ってクリップを読み込む」関数を1つ足し、3か所から呼ぶ形が自然です。空の名前を飛ばす確認もそこに寄せられます。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">好みで</span>デバッグ表示は毎フレーム NavMesh を調べる</h3>
+  <p>覗き場所1つにつき、1フレームに1回 NavMesh を調べます。覗き場所が数十個なら問題ない量で、デバッグ表示を切れば行いません。家具をたくさん置いて重くなったら、家具が動いたときだけ計算し直す形に変えられます。</p>
+</div>
+</div>
