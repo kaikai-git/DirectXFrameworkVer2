@@ -218,6 +218,14 @@ private:
 	void DrawAnimationEventEditor();
 
 	/**
+	 * @brief 腕のIKをAIの指定なしで掛けて確かめるプレビューのGUIを表示する
+	 *
+	 * 有効にしている間は、Edit・Pause中も含めて毎回のスキニングで、ここで決めたずらす量と重みのIKを掛ける。
+	 * Play中はAIからの指定より優先する。保存はしない。
+	 */
+	void DrawLimbIKPreview();
+
+	/**
 	 * @brief SetLimbIKの指定に従い、評価済みの姿勢の腕を曲げ直して手首を目標へ合わせる
 	 *
 	 * 上腕を肩を中心に、前腕を新しい肘を中心に回し、最後に手から先をアニメーションでのワールドの向きへ戻す。
@@ -272,6 +280,9 @@ private:
 	LimbIKSettings mLimbIKSettings;
 	DirectX::SimpleMath::Vector3 mLimbIKWristOffset = DirectX::SimpleMath::Vector3::Zero;	//アニメーションの手首からずらす量（ワールド空間）
 	float mLimbIKWeight = 0.0f;	//0の間は腕のIKを行わない。スキニングのたびに0へ戻す
+	bool mIsDebugLimbIKEnabled = false;	//InspectorのLimb IK Previewで腕のIKを掛け続けるか。AIが無くてもIKの効き方を確かめるためのもので保存しない
+	DirectX::SimpleMath::Vector3 mDebugLimbIKWristOffset = DirectX::SimpleMath::Vector3::Zero;	//プレビューで手首をずらす量（ワールド空間）。保存しない
+	float mDebugLimbIKWeight = 1.0f;	//プレビューの重み。値を動かしてすぐ効き方が分かるよう、既定はずらし切る1にする。保存しない
 
 	VertexBuffer<Vertex3D> mVertexBuffer;
 	IndexBuffer mIndexBuffer;

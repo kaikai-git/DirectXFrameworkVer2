@@ -1,0 +1,498 @@
+﻿#include "Asset/AssetRegistry.h"
+#include "ComponentFactory.h"
+#include "GameObject.h"
+#include "Renderer.h"
+#include "SceneManager.h"
+#include "SkeletalMesh.h"
+#include "SkeletalMeshRenderer.h"
+#include "SoundDataBase.h"
+#include "Transform.h"
+#include "EngineTestSupport.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <iostream>
+#include <string>
+
+using namespace DirectX::SimpleMath;
+
+namespace
+{
+	// ゲーム内の長さは、Blenderで測ったメートルの16.94倍（Wardenの縮尺0.1694 × モデルの単位cm）。
+	constexpr float UnitsPerMeter = 16.94f;
+
+	// 位置の許容誤差（ゲーム内の単位）。設計書の完了条件（目標から0.3以内）よりずっと小さくし、
+	// 回転の中心や掛ける順番を間違えたときのずれを見逃さないようにする。実測の誤差は0.0002ほどなので、floatの誤差では超えない。
+	constexpr float PositionTolerance = 0.01f;
+
+	// 手の向きの許容誤差（度）。手の向きを戻し忘れると、手首を10 cm下げただけで約18°傾くため、それとはっきり見分けられる大きさにする。
+	constexpr float HandAngleToleranceDegrees = 0.5f;
+
+	// 前腕から見たforearm_twist.Lの行列の要素の許容誤差。実測の差は0.00001ほど。
+	constexpr float RelativeMatrixTolerance = 1.0e-3f;
+
+	// 覗き込みで左手を壁についている時間（1.35～3.93秒）の中ほど。
+	constexpr float ContactTimeSeconds = 2.5f;
+	// 覗き込みクリップの長さ。再生位置は進行率で指定するため、秒数をこの長さで割って渡す。
+	constexpr float PeekClipSeconds = 4.8f;
+
+	/** @brief 腕のIKの結果を確かめるために読み取る、描画後の骨の姿勢 */
+	struct ArmPose
+	{
+		Vector3 shoulder;
+		Vector3 elbow;
+		Vector3 wrist;
+		Vector3 head;
+		Matrix forearm;
+		Matrix forearmTwist;
+		Matrix hand;
+	};
+
+	/**
+	 * @brief 直前のスキニングで求めた姿勢から、ノードのワールド行列を読み取る
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param nodeName ノード名
+	 * @return ノード空間からワールド空間への変換行列
+	 */
+	Matrix GetNodeMatrix(SkeletalMeshRenderer& meshRenderer, const char* nodeName)
+	{
+		Matrix nodeToWorld;
+		Require(meshRenderer.TryGetNodeWorldMatrix(nodeName, nodeToWorld), std::string("Warden must have the node ") + nodeName);
+		return nodeToWorld;
+	}
+
+	/**
+	 * @brief 直前のスキニングで求めた左腕と頭の姿勢を読み取る
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @return 読み取った姿勢。位置は各骨の付け根（行列の平行移動の成分）
+	 */
+	ArmPose CaptureArmPose(SkeletalMeshRenderer& meshRenderer)
+	{
+		ArmPose pose;
+		pose.shoulder = GetNodeMatrix(meshRenderer, "upper_arm.L").Translation();
+		pose.forearm = GetNodeMatrix(meshRenderer, "forearm.L");
+		pose.elbow = pose.forearm.Translation();
+		pose.forearmTwist = GetNodeMatrix(meshRenderer, "forearm_twist.L");
+		pose.hand = GetNodeMatrix(meshRenderer, "hand.L");
+		pose.wrist = pose.hand.Translation();
+		pose.head = GetNodeMatrix(meshRenderer, "head").Translation();
+		return pose;
+	}
+
+	/**
+	 * @brief 腕のIKを指定して1回描画し、その姿勢を読み取る
+	 *
+	 * SetLimbIKの指定は、UpdateRuntime後の最初のスキニングで1回だけ使われるため、この順番で呼ぶ。
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param wristOffset 手首をずらす量（ワールド空間）
+	 * @param weight ずらす量に掛ける割合
+	 * @param settings 回す骨と腕を伸ばしてよい割合
+	 * @return IKを掛けた後の姿勢
+	 */
+	ArmPose DrawWithLimbIK(
+		SkeletalMeshRenderer& meshRenderer,
+		Renderer& renderer,
+		const Vector3& wristOffset,
+		float weight,
+		const SkeletalMeshRenderer::LimbIKSettings& settings)
+	{
+		meshRenderer.UpdateRuntime(0.0f);
+		meshRenderer.SetLimbIK(wristOffset, weight, settings);
+		meshRenderer.Draw(&renderer);
+		return CaptureArmPose(meshRenderer);
+	}
+
+	/**
+	 * @brief 腕のIKを指定せずに1回描画し、その姿勢を読み取る
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @return アニメーションのままの姿勢
+	 */
+	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
+	{
+		meshRenderer.UpdateRuntime(0.0f);
+		meshRenderer.Draw(&renderer);
+		return CaptureArmPose(meshRenderer);
+	}
+
+	/**
+	 * @brief 2つの行列の要素の差の最大値を求める
+	 * @param a 比べる行列
+	 * @param b 比べる行列
+	 * @return 16要素の差の絶対値のうち最大のもの
+	 */
+	float CalculateMaxElementDifference(const Matrix& a, const Matrix& b)
+	{
+		float maxDifference = 0.0f;
+		for (int row = 0; row < 4; ++row)
+		{
+			for (int column = 0; column < 4; ++column)
+			{
+				maxDifference = (std::max)(maxDifference, std::fabs(a.m[row][column] - b.m[row][column]));
+			}
+		}
+		return maxDifference;
+	}
+
+	/**
+	 * @brief 2つのワールド行列で、骨の向きがどれだけ違うかを度で求める
+	 *
+	 * 行列の1～3行目は骨のローカルのX・Y・Z軸がワールドでどちらを向くかを表す。
+	 * 3本の軸それぞれの向きの違いを比べ、いちばん大きい角度を返す。
+	 * @param before 比べる前の行列
+	 * @param after 比べた後の行列
+	 * @return 3本の軸の角度の差のうち最大のもの（度）
+	 */
+	float CalculateAxisAngleDegrees(const Matrix& before, const Matrix& after)
+	{
+		const Vector3 beforeAxes[] = { before.Right(), before.Up(), before.Backward() };
+		const Vector3 afterAxes[] = { after.Right(), after.Up(), after.Backward() };
+		float maxAngle = 0.0f;
+		for (int axis = 0; axis < 3; ++axis)
+		{
+			// モデルの縮尺で軸の長さが1ではないため、向きだけを比べられるよう単位ベクトルにそろえる。
+			Vector3 beforeAxis = beforeAxes[axis];
+			Vector3 afterAxis = afterAxes[axis];
+			beforeAxis.Normalize();
+			afterAxis.Normalize();
+			// 誤差で1をわずかに超えるとacosが不正値を返すため、定義域へ収める。
+			const float cosine = std::clamp(beforeAxis.Dot(afterAxis), -1.0f, 1.0f);
+			maxAngle = (std::max)(maxAngle, DirectX::XMConvertToDegrees(std::acos(cosine)));
+		}
+		return maxAngle;
+	}
+
+	/**
+	 * @brief ねじれボーンと前腕がバインド姿勢からどれだけ異なる回転をしたか求める
+	 * @param twistInForearm ねじれボーンを前腕の座標系で表した現在の行列
+	 * @param inverseTwistBind ねじれボーンのバインド行列の逆行列
+	 * @param forearmBind 前腕のバインド行列
+	 * @return スキニングに効く2本の変形の差（度）
+	 */
+	float CalculateDeformationAngleDegrees(const Matrix& twistInForearm, const Matrix& inverseTwistBind, const Matrix& forearmBind)
+	{
+		// バインド時の相対姿勢を打ち消して、頂点の変形に効く回転の差だけを残す。
+		const Matrix difference = inverseTwistBind * twistInForearm * forearmBind;
+		Vector3 xAxis = difference.Right();
+		Vector3 yAxis = difference.Up();
+		Vector3 zAxis = difference.Backward();
+		// 回転のトレースを使うため、縮尺を除いて各軸を単位長にする。
+		xAxis.Normalize();
+		yAxis.Normalize();
+		zAxis.Normalize();
+		// 回転のトレースは 1 + 2cos(角度)。丸め誤差でacosの定義域から外れないようにする。
+		const float cosine = std::clamp((xAxis.x + yAxis.y + zAxis.z - 1.0f) * 0.5f, -1.0f, 1.0f);
+		return DirectX::XMConvertToDegrees(std::acos(cosine));
+	}
+
+	/**
+	 * @brief 左右のねじれボーンがクリップ自体の回転で前腕に追従することを確かめる
+	 * @param meshRenderer 覗き込みクリップを設定したWardenの描画コンポーネント
+	 * @param renderer 姿勢を確定するための描画に使うRenderer
+	 * @param mesh バインド姿勢を読み取るWardenのモデル
+	 */
+	void TestAnimatedForearmTwist(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const SkeletalMesh& mesh)
+	{
+		constexpr float SampleTimes[] = { 0.3f, 0.8f, 1.35f, 2.0f, 2.5f, 3.2f, 3.93f, 4.4f };
+		// 手首側を自然にひねる既存クリップの差はおよそ10～14°。回転キーの欠落による大きなずれを区別する。
+		constexpr float DeformationToleranceDegrees = 15.0f;
+		bool allSamplesPassed = true;
+		for (const char* side : { ".L", ".R" })
+		{
+			const std::string forearmName = std::string("forearm") + side;
+			const std::string twistName = std::string("forearm_twist") + side;
+			const int forearmIndex = mesh.FindNodeIndex(forearmName);
+			const int twistIndex = mesh.FindNodeIndex(twistName);
+			Require(forearmIndex >= 0 && twistIndex >= 0, "Warden must have both forearm bind matrices");
+			const Matrix inverseTwistBind = mesh.GetBindNodeMatrix(twistIndex).Invert();
+			const Matrix forearmBind = mesh.GetBindNodeMatrix(forearmIndex);
+
+			float maxAngle = 0.0f;
+			float maxAngleTime = SampleTimes[0];
+			// 手を伸ばす・支える・離す場面を通して、IKを指定しなくても追従するか調べる。
+			for (const float sampleTime : SampleTimes)
+			{
+				meshRenderer.SetAnimationPhase(sampleTime / PeekClipSeconds);
+				meshRenderer.UpdateRuntime(0.0f);
+				meshRenderer.Draw(&renderer);
+				const Matrix twistInForearm = GetNodeMatrix(meshRenderer, twistName.c_str())
+					* GetNodeMatrix(meshRenderer, forearmName.c_str()).Invert();
+				const float angle = CalculateDeformationAngleDegrees(twistInForearm, inverseTwistBind, forearmBind);
+				if (angle > maxAngle)
+				{
+					maxAngle = angle;
+					maxAngleTime = sampleTime;
+				}
+				allSamplesPassed &= angle <= DeformationToleranceDegrees;
+			}
+			std::cout << twistName << " maximum animated deformation difference: " << maxAngle
+				<< " degrees at " << maxAngleTime << " seconds\n";
+		}
+		Require(allSamplesPassed, "Animated forearm twist must stay within 15 degrees of the forearm on both arms");
+	}
+
+	/**
+	 * @brief 上腕と前腕の長さが、アニメーションの姿勢と同じかを確かめる
+	 * @param animated アニメーションのままの姿勢
+	 * @param solved IKを掛けた後の姿勢
+	 * @param label 失敗時のメッセージに付ける場面の名前
+	 */
+	void RequireSameBoneLengths(const ArmPose& animated, const ArmPose& solved, const std::string& label)
+	{
+		// IKは骨を回すだけなので、関節どうしの距離は変わらない。変わっていれば回転の中心を間違えている。
+		Require(std::fabs((solved.elbow - solved.shoulder).Length() - (animated.elbow - animated.shoulder).Length()) <= PositionTolerance,
+			label + ": the upper arm must keep its length");
+		Require(std::fabs((solved.wrist - solved.elbow).Length() - (animated.wrist - animated.elbow).Length()) <= PositionTolerance,
+			label + ": the forearm must keep its length");
+	}
+
+	/**
+	 * @brief 手首をずらすと、骨の長さと肩・頭の位置を保ったまま、手首がずらした分だけ動くことを確かめる
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestWristFollowsOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		// 天板の高さが2（約12 cm）違う家具に合わせる場面。
+		const Vector3 offset(0.0f, -2.0f, 0.0f);
+		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		const float wristError = (solved.wrist - (animated.wrist + offset)).Length();
+		std::cout << "Wrist error after moving down 2: " << wristError << '\n';
+		Require(wristError <= PositionTolerance, "The wrist must move by the offset");
+		RequireSameBoneLengths(animated, solved, "Offset down");
+
+		// 腕のIKは肩より先だけを回すため、肩と頭は動かない。動いていれば回す骨の範囲を間違えている。
+		Require((solved.shoulder - animated.shoulder).Length() <= PositionTolerance, "The shoulder must stay");
+		Require((solved.head - animated.head).Length() <= PositionTolerance, "The head must stay");
+	}
+
+	/**
+	 * @brief 重みに比例して手首が動くことを確かめる
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestWeightScalesOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		const Vector3 offset(0.0f, -2.0f, 0.0f);
+		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		Require((zeroWeight.wrist - animated.wrist).Length() <= PositionTolerance, "Weight 0 must keep the animated wrist");
+
+		// 呼ぶ側は重みを0から1へ滑らかに変えて手を伸ばすため、途中の重みでは目標も途中の位置になる必要がある。
+		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f, SkeletalMeshRenderer::LimbIKSettings{});
+		Require((halfWeight.wrist - (animated.wrist + offset * 0.5f)).Length() <= PositionTolerance, "Weight 0.5 must move the wrist halfway");
+		RequireSameBoneLengths(animated, halfWeight, "Half weight");
+	}
+
+	/**
+	 * @brief forearm_twist.Lが前腕と一緒に回り、前腕の皮が裂けないことを確かめる
+	 *
+	 * forearm_twist.Lは上腕の子なので、前腕の回転は個別に掛けないと伝わらない。
+	 * 付け根が肘にあると、掛け忘れても付け根の位置は変わらないため、位置ではなく前腕から見た行列で比べる。
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestForearmTwistFollowsForearm(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		const ArmPose solved = DrawWithLimbIK(
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+
+		// 「ねじれの骨のワールド行列 × 前腕のワールド行列の逆」は、ねじれの骨を前腕の空間で表した行列になる。
+		// 前腕と一緒に回っていれば、この行列はIKの前後で変わらない。
+		const Matrix animatedTwistInForearm = animated.forearmTwist * animated.forearm.Invert();
+		const Matrix solvedTwistInForearm = solved.forearmTwist * solved.forearm.Invert();
+		const float difference = CalculateMaxElementDifference(animatedTwistInForearm, solvedTwistInForearm);
+		std::cout << "forearm_twist.L root distance from the elbow: " << (animated.forearmTwist.Translation() - animated.elbow).Length()
+			<< ", difference in the forearm space: " << difference << '\n';
+		Require(difference <= RelativeMatrixTolerance, "forearm_twist.L must rotate together with the forearm");
+
+		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ねじれの骨を使わない設定では行列が変わることも確かめる。
+		// 許容誤差の10倍を目安にし、誤差ではなく回し忘れによる差だと言える大きさであることを求める。
+		SkeletalMeshRenderer::LimbIKSettings withoutFollower;
+		withoutFollower.elbowFollowerNodeName.clear();
+		const ArmPose unfollowed = DrawWithLimbIK(
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, withoutFollower);
+		const float unfollowedDifference =
+			CalculateMaxElementDifference(animatedTwistInForearm, unfollowed.forearmTwist * unfollowed.forearm.Invert());
+		std::cout << "Difference when forearm_twist.L is not rotated: " << unfollowedDifference << '\n';
+		Require(unfollowedDifference > RelativeMatrixTolerance * 10.0f, "Skipping forearm_twist.L must be detectable in the forearm space");
+	}
+
+	/**
+	 * @brief 手首を動かしても、手の向きはアニメーションでのワールドの向きのままになることを確かめる
+	 *
+	 * 掌を家具の天板に平らにつけたままにするため、IKは最後に手から先の向きを戻している。
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestHandKeepsAnimatedOrientation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		const ArmPose solved = DrawWithLimbIK(
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		const float handAngle = CalculateAxisAngleDegrees(animated.hand, solved.hand);
+		std::cout << "Hand angle after moving down 10 cm: " << handAngle << " degrees\n";
+		Require(handAngle <= HandAngleToleranceDegrees, "The hand must keep its animated world orientation");
+	}
+
+	/**
+	 * @brief 届かない目標では、腕を伸ばしてよい長さで止まり、目標の方向へは伸ばすことを確かめる
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestUnreachableTargetStopsAtReachLimit(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		// 高さ0.70 mの机のように、覗き込みクリップの手の位置から60 cm下は腕だけでは届かない。
+		const Vector3 offset(0.0f, -0.60f * UnitsPerMeter, 0.0f);
+		const SkeletalMeshRenderer::LimbIKSettings settings;
+		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, settings);
+		RequireSameBoneLengths(animated, solved, "Unreachable target");
+
+		const float armLength = (animated.elbow - animated.shoulder).Length() + (animated.wrist - animated.elbow).Length();
+		const float reach = (solved.wrist - solved.shoulder).Length();
+		Require(std::fabs(reach - armLength * settings.maxReachRatio) <= PositionTolerance, "An unreachable target must stop at maxReachRatio");
+
+		// 届かなくても目標の方向へは伸ばすため、肩から見た手首の向きは目標の向きと一致する。
+		// 距離の違いを除いて向きだけを比べるよう、どちらも単位ベクトルにそろえる。
+		Vector3 targetDirection = animated.wrist + offset - animated.shoulder;
+		targetDirection.Normalize();
+		Vector3 wristDirection = solved.wrist - solved.shoulder;
+		wristDirection.Normalize();
+		// 単位ベクトルどうしのDot積は、なす角の余弦になる。0.9999は約0.8°に当たり、floatの誤差よりは大きく、
+		// 目標と違う方向へ伸ばした場合（数度以上ずれる）よりは十分小さい。
+		constexpr float MinDirectionCosine = 0.9999f;
+		Require(targetDirection.Dot(wristDirection) >= MinDirectionCosine, "A clamped wrist must stay in the direction of the target");
+	}
+
+	/**
+	 * @brief SetLimbIKの指定は1回のスキニングだけで消え、呼ばなければアニメーションの腕に戻ることを確かめる
+	 *
+	 * 覗き込みが割り込みで止まったときに、手が家具へ伸びたまま残らないための仕様。
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestRequestLastsOneSkinning(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		const ArmPose next = DrawWithoutLimbIK(meshRenderer, renderer);
+		Require((next.wrist - animated.wrist).Length() <= PositionTolerance, "The arm must return to the animation when SetLimbIK is not called");
+	}
+
+	/**
+	 * @brief 骨が見つからない設定では、腕をアニメーションのままにすることを確かめる
+	 *
+	 * 特にforearm_twist.Lが見つからないまま前腕だけを回すと肘のあたりが裂けるため、そのときも腕を動かさない。
+	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @param renderer 描画に使うRenderer
+	 * @param animated アニメーションのままの姿勢
+	 */
+	void TestMissingBoneKeepsAnimation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
+	{
+		SkeletalMeshRenderer::LimbIKSettings missingHand;
+		missingHand.endNodeName = "missing_hand";
+		const ArmPose withoutHand = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingHand);
+		Require((withoutHand.wrist - animated.wrist).Length() <= PositionTolerance, "A missing hand bone must keep the animated arm");
+
+		SkeletalMeshRenderer::LimbIKSettings missingFollower;
+		missingFollower.elbowFollowerNodeName = "missing_twist";
+		const ArmPose withoutFollower = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingFollower);
+		Require((withoutFollower.wrist - animated.wrist).Length() <= PositionTolerance, "A missing follower bone must keep the animated arm");
+	}
+
+	/**
+	 * @brief AlphaSceneのWardenで、覗き込みクリップと接触中の腕のIKを確かめる
+	 *
+	 * ゲーム側の処理で姿勢が変わらないよう、シーンの更新は最初だけにして、描画コンポーネントを直接呼ぶ。
+	 */
+	void TestLimbIKOnWarden()
+	{
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
+		manager.ApplyPendingChanges();
+		Scene* scene = manager.GetCurrentScene();
+		Require(scene != nullptr, "AlphaScene must load");
+		scene->StartEditor();
+		manager.RequestEnterPlayMode();
+		manager.ApplyPendingChanges();
+		scene->UpdateRuntime(0.0f);
+		scene->UpdateRuntime(0.0f);
+
+		GameObject* enemy = scene->FindGameObject("Enemy");
+		Require(enemy != nullptr, "AlphaScene must contain the enemy");
+		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		Require(meshRenderer != nullptr, "Enemy must have its skeletal mesh");
+		// 姿勢は周りの物に左右されないが、家の中の他の処理と関わらないよう、ステージから離れた場所へ移す。
+		enemy->GetTransform()->SetWorldPosition(Vector3(0.0f, -1000.0f, 0.0f));
+
+		constexpr UINT Width = 320;
+		constexpr UINT Height = 180;
+		HWND window = CreateWindowExW(0, L"STATIC", L"Limb IK test", WS_OVERLAPPEDWINDOW, 0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Require(window != nullptr, "Hidden window");
+		Renderer renderer;
+		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
+
+		// 自動再生を止め、各テストが指定した時刻の姿勢を読み取れるようにする。
+		meshRenderer->SetAnimation("Warden_Ledge_Peek_v40");
+		meshRenderer->Pause();
+		// バインド行列は、描画しているモデルから取る。モデルを名前で別に読み込むと、
+		// 敵のモデルが新しい版に変わったときに、描画とは違うモデルの値で比べてしまうため。
+		const SkeletalMesh* mesh = meshRenderer->GetMesh();
+		Require(mesh != nullptr, "Enemy must have a loaded skeletal model for the forearm bind poses");
+		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
+
+		// 腕のIKは、左手を壁についている時刻の姿勢で確かめる。
+		meshRenderer->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
+		// クリップの長さが変わると別の時刻の姿勢になり、手が壁から離れた場面を確かめてしまうため、実際の再生時刻を確かめる。
+		Require(std::fabs(meshRenderer->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "The peek clip must be posed at the contact time");
+
+		const ArmPose animated = DrawWithoutLimbIK(*meshRenderer, renderer);
+		TestWristFollowsOffset(*meshRenderer, renderer, animated);
+		TestWeightScalesOffset(*meshRenderer, renderer, animated);
+		TestForearmTwistFollowsForearm(*meshRenderer, renderer, animated);
+		TestHandKeepsAnimatedOrientation(*meshRenderer, renderer, animated);
+		TestUnreachableTargetStopsAtReachLimit(*meshRenderer, renderer, animated);
+		TestRequestLastsOneSkinning(*meshRenderer, renderer, animated);
+		TestMissingBoneKeepsAnimation(*meshRenderer, renderer, animated);
+
+		renderer.UninitWindow();
+		DestroyWindow(window);
+		manager.RequestStopPlayMode();
+		manager.ApplyPendingChanges();
+	}
+}
+
+/** @brief Wardenの左腕のIKを、実際のモデルとクリップで検証する */
+int main()
+{
+	const auto projectDir = std::filesystem::current_path();
+	auto& manager = SceneManager::GetInstance();
+	try
+	{
+		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
+		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
+		ComponentFactory::RegisterComponents();
+		AssetRegistry::GetInstance().Init(projectDir / "assets");
+		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
+
+		TestLimbIKOnWarden();
+
+		manager.Uninit();
+		std::cout << "PASS: animated forearm twist, wrist offset, weight, forearm twist IK, hand orientation, reach limit, one-shot request, missing bones\n";
+		std::cout.flush();
+		std::_Exit(0);
+	}
+	catch (const std::exception& error)
+	{
+		std::filesystem::current_path(projectDir);
+		std::cerr << "FAIL: " << error.what() << '\n';
+		std::cerr.flush();
+		// シーンを残したまま静的オブジェクトの破棄へ進むとプロセスが終了しない場合があるため、ここで終える。
+		std::_Exit(1);
+	}
+}

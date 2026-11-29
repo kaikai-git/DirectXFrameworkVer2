@@ -337,6 +337,7 @@ void SkeletalMeshRenderer::EmitEventSound(const AnimationEvent& animationEvent)
  * スキニングの前に腕のIKで手首を目標へ合わせ、視線制御で首と頭の姿勢を書き換える。
  * どちらも混ぜ終えた姿勢を基準にする必要があるため、合成の後に行う。
  * 首の向きは頭の最終的な位置から求めるため、体の姿勢を変える処理をすべて終えた最後に行う。
+ * InspectorのLimb IK Previewが有効なら、AIからの指定の代わりにその値で腕のIKを掛ける。
  */
 void SkeletalMeshRenderer::UpdateSkin()
 {
@@ -344,6 +345,13 @@ void SkeletalMeshRenderer::UpdateSkin()
 	if (!mMesh) return;
 	mAnimationBlender.EvaluateLocalPose(*mMesh, mLocalPose);
 	mMesh->BuildModelPose(mLocalPose, mNodePose);
+	// プレビューはAIが動いていないEdit中でもIKの効き方を確かめるためのもの。
+	// 腕のIKの指定はスキニングのたびに消えるため、毎回ここで指定し直す。チェックを外せば次のスキニングからアニメーションの腕に戻る。
+	if (mIsDebugLimbIKEnabled)
+	{
+		mLimbIKWristOffset = mDebugLimbIKWristOffset;
+		mLimbIKWeight = std::clamp(mDebugLimbIKWeight, 0.0f, 1.0f);
+	}
 	ApplyLimbIK();
 	ApplyLookAt();
 	// 腕のIKと視線の指定はこのフレームのスキニング専用。
@@ -746,6 +754,44 @@ void SkeletalMeshRenderer::DebugComponent()
 	}
 
 	DrawAnimationEventEditor();
+	DrawLimbIKPreview();
+}
+
+void SkeletalMeshRenderer::DrawLimbIKPreview()
+{
+	if (!ImGui::CollapsingHeader("Limb IK Preview"))
+	{
+		return;
+	}
+
+	bool isChanged = ImGui::Checkbox("Preview Limb IK", &mIsDebugLimbIKEnabled);
+	isChanged |= ImGui::DragFloat3("Wrist Offset", &mDebugLimbIKWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
+	isChanged |= ImGui::SliderFloat("Limb IK Weight", &mDebugLimbIKWeight, 0.0f, 1.0f, "%.2f");
+	// Edit・Pause中はUpdateRuntimeが呼ばれず描き直されないため、値を変えたらスキニングし直す印を付けて、すぐ見た目に反映させる。
+	if (isChanged)
+	{
+		mIsSkinDirty = true;
+	}
+	ImGui::TextDisabled("Wrist Offset is in world space.");
+
+	// 骨の名前がモデルと合わないとIKは何もせずアニメーションのままになるため、見つからない骨を表示して原因に気づけるようにする。
+	const std::string* nodeNames[] =
+	{
+		&mLimbIKSettings.upperNodeName,
+		&mLimbIKSettings.lowerNodeName,
+		&mLimbIKSettings.endNodeName,
+		&mLimbIKSettings.elbowFollowerNodeName,
+	};
+	for (const std::string* nodeName : nodeNames)
+	{
+		// 空の名前は「使わない」という設定なので、探す対象ではない。
+		if (nodeName->empty())
+		{
+			continue;
+		}
+		const bool isFound = mMesh && mMesh->FindNodeIndex(*nodeName) >= 0;
+		ImGui::TextDisabled("%s%s", nodeName->c_str(), isFound ? "" : "  (not found)");
+	}
 }
 
 void SkeletalMeshRenderer::DrawAnimationEventEditor()
