@@ -334,6 +334,7 @@
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <!-- 高密度な敵の頂点変形を毎フレーム行うため、Debugでもスキニングの数値計算を最適化する。 -->
@@ -577,6 +578,7 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />
     <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h" />
     <ClInclude Include="ThirdParty\stb\stb_image.h" />

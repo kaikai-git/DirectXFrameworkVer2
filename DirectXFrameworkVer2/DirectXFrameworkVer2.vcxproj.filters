@@ -373,6 +373,9 @@
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -994,6 +997,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h">
