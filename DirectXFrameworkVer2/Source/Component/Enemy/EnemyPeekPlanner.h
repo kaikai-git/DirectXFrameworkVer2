@@ -49,7 +49,7 @@ public:
 	{
 		Ready,			///< 立ち位置とクリップが決まった
 		PointUnusable,	///< 覗き場所が使えない（外されている・家具が壊れた・向きが決まらない）
-		NoNavMesh,		///< NavMeshがまだ無く、床を調べられない
+		NoNavMesh,		///< NavMeshがまだ無く、立ち位置に立てるかを調べられない
 		OutsideNavMesh,	///< 立ち位置の真下にNavMeshが無い（壁や家具の中に立つことになる）
 		NoMatchingClip	///< 掌の点の高さに合うクリップが無い
 	};
@@ -59,7 +59,7 @@ public:
 	{
 		PeekPlanStatus status = PeekPlanStatus::PointUnusable;
 		PeekClipSlot clip;	///< 使うクリップ。statusがReadyのときだけ意味を持つ
-		DirectX::SimpleMath::Vector3 standPosition = DirectX::SimpleMath::Vector3::Zero;	///< 立つ位置。床が見つからないときは、クリップの高さから見積もった床の高さ
+		DirectX::SimpleMath::Vector3 standPosition = DirectX::SimpleMath::Vector3::Zero;	///< 立つ位置。高さは敵の足元の高さ。高さに合うクリップが無いときは、クリップの入った最初の枠で求めた目安の位置
 		DirectX::SimpleMath::Vector3 facing = DirectX::SimpleMath::Vector3::UnitZ;			///< 向く方向（水平な単位ベクトル）
 		float palmHeight = 0.0f;															///< 床から掌の点までの高さ
 	};
@@ -94,8 +94,9 @@ public:
 	 *
 	 * 立つ位置は、クリップの「足元から見て手をつく点がどこに来るか」（接触オフセット）を、覗き場所の向きで回して掌の点から戻した所。
 	 * 手と足を別々に置くと、片方だけ動かしたときに腕が届かなくなるため、手の位置から逆算する。
-	 * 床の高さは立つ位置の真下のNavMeshで調べ、NavMeshが無ければ立てない（壁や家具の中）とする。
+	 * 床の高さには敵の今の足元の高さを使う。ステージの床は1つの平らな高さなので、覗き場所の前の床も同じ高さになる。
 	 * 掌の高さに合うクリップが複数あれば、手をつく高さ（接触オフセットの上）が近い方を選ぶ。
+	 * 選んだクリップの立ち位置の真下にNavMeshが無ければ、立てない（壁や家具の中）とする。
 	 * @param point 覗き場所
 	 * @param plan 計画の格納先。立たなかった場合も、理由と、分かった範囲の立ち位置が入る
 	 * @return 立ち位置とクリップが決まった場合はtrue

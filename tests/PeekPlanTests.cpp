@@ -25,7 +25,7 @@ namespace
 	constexpr float HighMinPalmHeight = 114.0f;
 	constexpr float HighMaxPalmHeight = 140.0f;
 
-	// 位置の許容誤差（ゲーム内の単位）。床はNavMeshの面で測るため、面の作り方による高さのずれを許す。
+	// 位置の許容誤差（ゲーム内の単位）。立ち位置は掌の点から計算で戻すため、浮動小数点の誤差だけを許す。
 	constexpr float PositionTolerance = 0.1f;
 	// 掌の高さの許容誤差（モデルの単位）。上の位置の誤差を縮尺0.1694で割った大きさ。
 	constexpr float PalmHeightTolerance = 1.0f;
@@ -36,7 +36,7 @@ namespace
 	struct Fixture
 	{
 		EnemyPeekPlanner* planner = nullptr;
-		Vector3 floor;			// Wardenの足元のNavMesh上の点
+		Vector3 floor;			// Wardenの足元の点。計画は床の高さにこの高さを使う
 		float modelScale = 1.0f;	// モデルの単位からゲーム内の長さへの倍率
 	};
 
@@ -132,9 +132,10 @@ namespace
 	}
 
 	/**
-	 * @brief 手が届かない低さ・高さの覗き場所では、床は見つかるが「高さに合うクリップが無い」となることを確かめる
+	 * @brief 手が届かない低さ・高さの覗き場所では、「NavMeshの外」ではなく「高さに合うクリップが無い」となることを確かめる
 	 *
-	 * 高すぎる場合は、床の探し方が浅いと「NavMeshの外」と取り違えるため、理由まで確かめる。
+	 * 立ち位置はNavMeshの上にあるので、理由を取り違えていないかまで確かめる。
+	 * 立ち位置の目安と掌の高さは、計画が立たなくてもデバッグ表示に使うため、値が入っていることも確かめる。
 	 */
 	void TestHeightOutOfRange(const Fixture& fixture)
 	{
@@ -151,7 +152,7 @@ namespace
 
 			const EnemyPeekPlanner::PeekPlan plan = Plan(fixture, *point, testCase.label);
 			Require(plan.status == EnemyPeekPlanner::PeekPlanStatus::NoMatchingClip, std::string(testCase.label) + ": must have no matching clip");
-			Require(std::fabs(plan.palmHeight - testCase.palmHeight) <= PalmHeightTolerance, std::string(testCase.label) + ": the floor must still be found");
+			Require(std::fabs(plan.palmHeight - testCase.palmHeight) <= PalmHeightTolerance, std::string(testCase.label) + ": the palm height must still be measured");
 			Require(IsStandNear(plan, fixture.floor), std::string(testCase.label) + ": the stand position must still be shown at the floor");
 		}
 	}
@@ -259,9 +260,13 @@ namespace
 		// Wardenは親を持たないので、Transformの縮尺がそのままモデルの単位からゲーム内の長さへの倍率になる。
 		fixture.modelScale = enemy->GetTransform()->GetLocalScale().y;
 
-		// Wardenが立っている所はNavMeshの上なので、その真下の点を、立てるはずの床として使う。
-		Require(NavigationSystem::GetInstance().FindNearestPointWithinExtents(
-			enemy->GetTransform()->GetWorldPosition(), Vector3(2.0f, 30.0f, 2.0f), fixture.floor), "The enemy must stand on the NavMesh");
+		// 計画は床の高さにWardenの足元の高さを使うため、足元の点をそのまま立てるはずの床にする。
+		// その点に立てる（NavMeshの上にある）ことは、計画と同じ大きさの箱で確かめておく。
+		fixture.floor = enemy->GetTransform()->GetWorldPosition();
+		Vector3 navMeshPoint;
+		Require(NavigationSystem::GetInstance().FindNearestPointWithinExtents(fixture.floor, Vector3(1.0f, 2.0f, 1.0f), navMeshPoint),
+			"The enemy must stand on the NavMesh");
+		std::cout << "Enemy feet y " << fixture.floor.y << ", NavMesh y " << navMeshPoint.y << '\n';
 		return fixture;
 	}
 }

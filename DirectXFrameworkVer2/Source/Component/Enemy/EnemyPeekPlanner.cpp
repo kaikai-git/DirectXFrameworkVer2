@@ -5,7 +5,6 @@
 #include "Transform.h"
 #include "Asset/AssetPreloadUtility.h"
 #include "Physics/MathUtility.h"
-#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -16,11 +15,9 @@ namespace
 	// 立ち位置の真下でNavMeshを探す水平の範囲（ゲーム内の単位）。計算した立ち位置とNavMeshの面のわずかなずれだけを許す。
 	// これより広くすると、壁や家具の中の立ち位置でも、近くのNavMeshが見つかって立てると判定してしまう。
 	constexpr float StandOnNavMeshTolerance = 1.0f;
-	// 床を探す深さ。いちばん高いクリップの手の高さの何倍まで下を探すか。
-	// ちょうどの深さだと、手が届かないほど高い覗き場所で床が見つからず、「高さが合わない」ではなく「NavMeshの外」と誤って伝えてしまう。
-	constexpr float FloorSearchDepthRatio = 1.5f;
-	// NavMeshの面は床から少し浮いて作られるため、掌の真下の深さに足す。
-	constexpr float FloorSearchMargin = 2.0f;
+	// 立ち位置の高さ（敵の足元の高さ）から上下にどこまでNavMeshの面を探すか（ゲーム内の単位）。
+	// NavMeshの面は実際の床から少しずれて作られるため、そのずれだけを許す。広げすぎると、家具の上など別の高さの面を拾ってしまう。
+	constexpr float StandHeightTolerance = 2.0f;
 	constexpr float StandMarkerRadius = 2.0f;		//立ち位置を示す円の半径。Wardenの足元くらいの大きさ
 	constexpr float StandFacingLineLength = 5.0f;	//立って向く方向を示す線の長さ
 	constexpr float StandMarkerHeightOffset = 0.2f;	//床と重なってちらつかないよう、印を浮かせる高さ
@@ -98,7 +95,7 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	plan = PeekPlan{};
 	Vector3 facing;
 
-	//除き場所が使用できるか判定
+	//覗き場所が使用できるか判定
 	if (!point.IsUsable() || !point.TryGetFacingDirection(facing))
 	{
 		plan.status = PeekPlanStatus::PointUnusable;
@@ -106,9 +103,40 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	}
 	plan.facing = facing;	//ポイントから得られた向きを取得
 
-	// クリップが入っている枠だけを候補にする。床を探す深さは、候補の中でいちばん高く手をつけるクリップに合わせる。
-	const PeekClipSlot* referenceSlot = nullptr;	//現在のアニメーション候補
-	float highestPalmHeight = 0.0f;					//一番高い手の高さを格納
+	// UIのGameObjectに付けられた場合などTransformが無いと足元の高さが測れないため、計画を立てない。
+	// デバッグ表示にも出さないよう、理由は既定のPointUnusableのままにする。
+	if (!mTransform)
+	{
+		return false;
+	}
+
+	const float scale = GetModelToWorldScale();
+	const Vector3 palm = point.GetPalmPosition();
+	// 床の高さには敵の今の足元の高さを使う。
+	// 段差や2階のように床の高さが場所ごとに違うステージを作る場合は、立ち位置の真下の床を探す形に戻す直す必要がある。
+	const float floorHeight = mTransform->GetWorldPosition().y;
+	// クリップの高さの範囲と比べられるよう、ゲーム内の高さをモデルの単位へ戻す。
+	plan.palmHeight = (palm.y - floorHeight) / scale;
+
+	// 上方向と水平な正面のCross積は、正面に対して右を向く水平な単位ベクトルになる。
+	const Vector3 right = Vector3::Up.Cross(facing);
+
+	//手を付く位置から逆算して足元の位置を求める
+	const auto calculateStandPosition = [&](const PeekClipSlot& slot)
+		{
+			// 接触オフセットの右・前の成分を覗き場所の向きで回して掌の点から引くと、足元の水平な位置になる。
+			// 高さは床の高さが分かっているので、接触オフセットの上の成分からは求めない。
+			const Vector3 standPosition = palm
+				- right * (slot.contactOffset.x * scale)
+				- facing * (slot.contactOffset.z * scale);
+			return Vector3(standPosition.x, floorHeight, standPosition.z);
+		};
+
+	// 掌の高さが範囲に入るクリップのうち、手をつく高さ（接触オフセットのy)がいちばん近いものを選ぶ。
+	// 近いほど腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。
+	const PeekClipSlot* firstSlot = nullptr;
+	const PeekClipSlot* chosenSlot = nullptr;
+	float smallestDifference = (std::numeric_limits<float>::max)();
 	for (const PeekClipSlot& slot : mPeekClips)
 	{
 		// 空の枠は、まだクリップが無いことを表すので候補にしない。
@@ -116,75 +144,13 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 		{
 			continue;
 		}
-
-		//最初に見つかった候補を覚えておき、手の高さの一番大きいものを残す
-		//ここアニメーションくっぷが一度入ったらそれいこう上書きされないのでは？
-		if (!referenceSlot)
+		// 高さに合うクリップが無いときも、デバッグ表示で立ち位置の目安を出せるよう、クリップの入った最初の枠を覚えておく。
+		if (!firstSlot)
 		{
-			referenceSlot = &slot;
+			firstSlot = &slot;
 		}
-		highestPalmHeight = (std::max)(highestPalmHeight, slot.maxPalmHeight);
-	}
-
-	//アニメーションが見つからなかったとき
-	if (!referenceSlot)
-	{
-		plan.status = PeekPlanStatus::NoMatchingClip;
-		return false;
-	}
-
-	const float scale = GetModelToWorldScale();
-	const Vector3 palm = point.GetPalmPosition();
-	const Vector3 right = Vector3::Up.Cross(facing);
-
-	//手を付く位置から逆算して足元の位置を求める
-	const auto calculateStandPosition = [&](const PeekClipSlot& slot)
-		{
-			return palm
-				- right * (slot.contactOffset.x * scale)
-				- Vector3::Up * (slot.contactOffset.y * scale)
-				- facing * (slot.contactOffset.z * scale);
-		};
-	// クリップが違っても足元から手首までの水平な位置はほぼ同じなので、まず最初の候補で立ち位置の水平な位置を決めて床を探す。
-	plan.standPosition = calculateStandPosition(*referenceSlot);
-
-
-	//NavMeshが用意できているか確認
-	const NavigationSystem& navigation = NavigationSystem::GetInstance();
-	if (!navigation.IsReady())
-	{
-		plan.status = PeekPlanStatus::NoNavMesh;
-		return false;
-	}
-
-	//todoここいみわからん
-	
-		// 立ち位置の真下だけを、掌の高さから下へ探す。水平の範囲を狭くし、壁や家具の中の立ち位置で近くの床を拾わないようにする。
-		// 下は手が届く高さより深くまで探し、高すぎる覗き場所でも床を見つけて「高さが合わない」と区別できるようにする。
-		const float searchDepth = highestPalmHeight * scale * FloorSearchDepthRatio + FloorSearchMargin;
-		const Vector3 searchCenter(plan.standPosition.x, palm.y - searchDepth * 0.5f, plan.standPosition.z);
-		const Vector3 searchHalfExtents(StandOnNavMeshTolerance, searchDepth * 0.5f, StandOnNavMeshTolerance);
-		Vector3 floorPoint;
-		if (!navigation.FindNearestPointWithinExtents(searchCenter, searchHalfExtents, floorPoint))
-		{
-			plan.status = PeekPlanStatus::OutsideNavMesh;
-			return false;
-		}
-	
-	
-
-	plan.standPosition.y = floorPoint.y;
-	// クリップの高さの範囲と比べられるよう、ゲーム内の高さをモデルの単位へ戻す。
-	plan.palmHeight = (palm.y - floorPoint.y) / scale;
-
-	// 掌の高さが範囲に入るクリップのうち、手をつく高さ（接触オフセットのy)がいちばん近いものを選ぶ。
-	// 近いほど腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。
-	const PeekClipSlot* chosenSlot = nullptr;
-	float smallestDifference = (std::numeric_limits<float>::max)();
-	for (const PeekClipSlot& slot : mPeekClips)
-	{
-		// 空の枠と、高さの範囲から外れる枠は選ばない。
-		if (slot.animationKey.empty() || plan.palmHeight < slot.minPalmHeight || plan.palmHeight > slot.maxPalmHeight)
+		// 高さの範囲から外れる枠は選ばない。
+		if (plan.palmHeight < slot.minPalmHeight || plan.palmHeight > slot.maxPalmHeight)
 		{
 			continue;
 		}
@@ -197,13 +163,35 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	}
 	if (!chosenSlot)
 	{
+		// どの枠にもクリップが無い場合は、立ち位置の目安も出せない。
+		if (firstSlot)
+		{
+			plan.standPosition = calculateStandPosition(*firstSlot);
+		}
 		plan.status = PeekPlanStatus::NoMatchingClip;
 		return false;
 	}
+	plan.standPosition = calculateStandPosition(*chosenSlot);
 
-	// 選んだクリップの接触オフセットで水平な位置を決め直す。床の高さは、真下を探した結果をそのまま使う。
-	const Vector3 standPosition = calculateStandPosition(*chosenSlot);
-	plan.standPosition = Vector3(standPosition.x, floorPoint.y, standPosition.z);
+	//NavMeshが用意できているか確認
+	const NavigationSystem& navigation = NavigationSystem::GetInstance();
+	if (!navigation.IsReady())
+	{
+		plan.status = PeekPlanStatus::NoNavMesh;
+		return false;
+	}
+
+	// 選んだクリップの立ち位置に、敵が立てる（歩ける床がある）かをNavMeshで調べる。
+	// 水平の範囲を狭くし、壁や家具の中の立ち位置で近くの床を拾わないようにする。
+	// 上下は足元の高さのまわりだけを探し、NavMeshの面と床のわずかなずれだけを許す。
+	const Vector3 searchHalfExtents(StandOnNavMeshTolerance, StandHeightTolerance, StandOnNavMeshTolerance);
+	Vector3 navMeshPoint;
+	if (!navigation.FindNearestPointWithinExtents(plan.standPosition, searchHalfExtents, navMeshPoint))
+	{
+		plan.status = PeekPlanStatus::OutsideNavMesh;
+		return false;
+	}
+
 	plan.clip = *chosenSlot;
 	plan.status = PeekPlanStatus::Ready;
 	return true;
@@ -211,7 +199,7 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 
 void EnemyPeekPlanner::DrawDebug(Renderer* renderer)
 {
-	// NavMeshが無い間は床を調べられず、すべての立ち位置が赤になって紛らわしいため描かない。
+	// NavMeshが無い間は立ち位置に立てるかを調べられず、すべての立ち位置が赤になって紛らわしいため描かない。
 	if (!NavigationSystem::GetInstance().IsReady())
 	{
 		return;
@@ -228,11 +216,21 @@ void EnemyPeekPlanner::DrawDebug(Renderer* renderer)
 			continue;
 		}
 
-		const Vector3 color = isReady ? StandReadyColor : StandBlockedColor;
+		// 立てる立ち位置は緑、立てない立ち位置（NavMeshの外・高さに合うクリップが無い）は赤で描き分ける。
+		Vector3 color = StandBlockedColor;
+		if (isReady)
+		{
+			color = StandReadyColor;
+		}
+
+		// 立ち位置の円：Wardenが覗き込むときに足を置く位置。大きさはWardenの足元くらい
 		DebugDraw::AddCircle(plan.standPosition, StandMarkerRadius, color, 24, StandMarkerHeightOffset);
-		// 立って向く方向と、どの覗き場所のための立ち位置かを、立ち位置から伸びる2本の線で示す。
+
+		// 2本の線は、円と同じだけ浮かせた立ち位置の中心から伸ばし、床と重なってちらつかないようにする。
 		const Vector3 lineStart = plan.standPosition + Vector3::Up * StandMarkerHeightOffset;
+		// 短い線：立ち位置でWardenが向く方向（覗き場所の正面）。家具の方を向いて立つかを確かめるためのもの。
 		DebugDraw::AddLine({ lineStart, lineStart + plan.facing * StandFacingLineLength, color });
+		// 長い線：立ち位置から、左手をつく掌の点まで。1つの家具に覗き場所が複数あるとき、どの覗き場所のための立ち位置かを見分けるためのもの。
 		DebugDraw::AddLine({ lineStart, point->GetPalmPosition(), color });
 	}
 }
