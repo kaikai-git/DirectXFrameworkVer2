@@ -308,15 +308,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": -63.708961486816406,
-                        "y": 58.68720626831055,
-                        "z": 104.21717071533203
+                        "x": 36.05622482299805,
+                        "y": 200.60696411132813,
+                        "z": 32.22340393066406
                     },
                     "Rotation": {
-                        "w": 0.4334111511707306,
-                        "x": 0.24371571838855743,
-                        "y": -0.7562509775161743,
-                        "z": 0.4252549707889557
+                        "w": 0.7123880386352539,
+                        "x": 0.7000618577003479,
+                        "y": 0.03506215289235115,
+                        "z": -0.03445548564195633
                     },
                     "Scale": {
                         "x": 2.0,
@@ -3130,7 +3130,7 @@
             "Uuid": "381d1407-9533-545d-9591-cca62d8ab53e"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -3956,7 +3956,7 @@
                         "z": 30.899999618530273
                     },
                     "PeekEnabled": true,
-                    "TriggerRadius": 23.0,
+                    "TriggerRadius": 31.299999237060547,
                     "Type": "PeekPointComponent"
                 }
             ],
@@ -4687,20 +4687,20 @@
                     "Enable": true,
                     "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
-                        "x": 171.6173858642578,
-                        "y": 1.837975263595581,
-                        "z": 113.85440063476563
+                        "x": 227.92637634277344,
+                        "y": -10.178255081176758,
+                        "z": 99.45677185058594
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": -0.0,
+                        "w": 0.9209819436073303,
+                        "x": 0.3896053433418274,
                         "y": 0.0,
                         "z": -0.0
                     },
                     "Scale": {
                         "x": 50.0,
-                        "y": 50.0,
-                        "z": 50.0
+                        "y": 49.999996185302734,
+                        "z": 49.999996185302734
                     },
                     "Type": "Transform"
                 },
@@ -4798,7 +4798,7 @@
                     "Intensity": 1.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 60.0,
+                    "Range": 100.0,
                     "Type": "LightComponent"
                 },
                 {
@@ -4853,13 +4853,13 @@
                     "Enable": true,
                     "ParentUUID": "ea523cbf-2e293f4b-dcc9226a-19bb9c9f",
                     "Position": {
-                        "x": 109.41995239257813,
-                        "y": -9.425443649291992,
-                        "z": 143.62353515625
+                        "x": 98.14826202392578,
+                        "y": -6.835873603820801,
+                        "z": 142.92286682128906
                     },
                     "Rotation": {
                         "w": 0.9936323165893555,
-                        "x": 0.0,
+                        "x": -0.0,
                         "y": 0.0,
                         "z": -0.11267174780368805
                     },
@@ -5194,7 +5194,7 @@
                     "Intensity": 4.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 60.0,
+                    "Range": 71.69999694824219,
                     "Type": "LightComponent"
                 },
                 {
@@ -6175,15 +6175,15 @@
                     "Enable": true,
                     "ParentUUID": "a1b2c3d4-e5f60718-293a4b5c-6d7e8f01",
                     "Position": {
-                        "x": 0.0,
+                        "x": 24.421207427978516,
                         "y": 0.0,
-                        "z": 0.0
+                        "z": 5.7691802978515625
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
+                        "x": -0.0,
                         "y": 0.0,
-                        "z": 0.0
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 5.300000190734863,
@@ -7390,10 +7390,10 @@
                         "z": 204.0
                     },
                     "Rotation": {
-                        "w": 0.01827399805188179,
-                        "x": 0.0005895499489270151,
-                        "y": 0.9993128776550293,
-                        "z": -0.03223969787359238
+                        "w": 0.01827399991452694,
+                        "x": 0.000589550007134676,
+                        "y": 0.9993129372596741,
+                        "z": -0.032239701598882675
                     },
                     "Scale": {
                         "x": 1.0,
@@ -7416,20 +7416,20 @@
                     "Enable": true,
                     "ParentUUID": "stage-windows-0001",
                     "Position": {
-                        "x": 49.9771728515625,
+                        "x": 150.76138305664063,
                         "y": 31.899999618530273,
-                        "z": 119.19999694824219
+                        "z": -85.67113494873047
                     },
                     "Rotation": {
-                        "w": 1.0,
+                        "w": -1.1920930376163597e-07,
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 1.0,
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 5.300000190734863,
+                        "x": 5.300002098083496,
                         "y": 5.300000190734863,
-                        "z": 5.300000190734863
+                        "z": 5.300002098083496
                     },
                     "Type": "Transform"
                 },
@@ -7466,14 +7466,14 @@
                     "Enable": true,
                     "ParentUUID": "stage-windows-0001",
                     "Position": {
-                        "x": 102.96538543701172,
+                        "x": 171.50418090820313,
                         "y": 31.899999618530273,
-                        "z": 119.19999694824219
+                        "z": -85.4656982421875
                     },
                     "Rotation": {
-                        "w": 1.0,
+                        "w": -1.1920930376163597e-07,
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": 1.0,
                         "z": 0.0
                     },
                     "Scale": {
@@ -15241,6 +15241,869 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "b1f3528b-d731-57e6-805c-e06945759e67"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 75.55714416503906,
+                        "y": -7.410945892333984,
+                        "z": -0.9461073875427246
+                    },
+                    "Rotation": {
+                        "w": 0.9674034714698792,
+                        "x": -0.0,
+                        "y": -0.2532401382923126,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.299998760223389,
+                        "y": 5.300000190734863,
+                        "z": 5.299998760223389
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5081961154937744,
+                        "z": -0.01043170690536499
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.648284673690796,
+                        "y": 3.016392707824707,
+                        "z": 1.6721304655075073
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1a87e6a7-54a1be02-57bcac68-6762dc13",
+                            "Uuid": "324776d6-25fba85d-c1ba677c-c8a97f17"
+                        },
+                        {
+                            "LocalId": "481da84f-192bdd59-30cfe887-0c45e1ab",
+                            "Uuid": "8f97cf71-3f2096db-5c3b4534-9c1cc79f"
+                        },
+                        {
+                            "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
+                            "Uuid": "7e5efc2e-e87cd4d5-bd84f276-bd2e09f3"
+                        }
+                    ],
+                    "PrefabName": "WornDresserPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7e5efc2e-e87cd4d5-bd84f276-bd2e09f3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7e5efc2e-e87cd4d5-bd84f276-bd2e09f3",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.016400098800659,
+                        "z": -0.8199999928474426
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8f97cf71-3f2096db-5c3b4534-9c1cc79f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7e5efc2e-e87cd4d5-bd84f276-bd2e09f3",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.016400098800659,
+                        "z": 0.800000011920929
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "324776d6-25fba85d-c1ba677c-c8a97f17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_WornDresser_002",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WornDresser_002",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 66.95117950439453,
+                        "y": -10.474313735961914,
+                        "z": -61.400455474853516
+                    },
+                    "Rotation": {
+                        "w": 0.9998482465744019,
+                        "x": -0.0,
+                        "y": -0.01742059364914894,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.299999237060547,
+                        "y": 5.300000190734863,
+                        "z": 5.299999237060547
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.5081961154937744,
+                        "z": -0.01043170690536499
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.648284673690796,
+                        "y": 3.016392707824707,
+                        "z": 1.6721304655075073
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "1a87e6a7-54a1be02-57bcac68-6762dc13",
+                            "Uuid": "f188c158-ea22fd10-4966784d-ab479915"
+                        },
+                        {
+                            "LocalId": "481da84f-192bdd59-30cfe887-0c45e1ab",
+                            "Uuid": "98583ddf-64eed412-b137f9b1-650611f6"
+                        },
+                        {
+                            "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
+                            "Uuid": "c8bb3905-e2558c7e-94eddf8f-71ff260"
+                        }
+                    ],
+                    "PrefabName": "WornDresserPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WornDresserPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c8bb3905-e2558c7e-94eddf8f-71ff260"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c8bb3905-e2558c7e-94eddf8f-71ff260",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.016400098800659,
+                        "z": -0.8199999928474426
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "98583ddf-64eed412-b137f9b1-650611f6"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c8bb3905-e2558c7e-94eddf8f-71ff260",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.016400098800659,
+                        "z": 0.800000011920929
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f188c158-ea22fd10-4966784d-ab479915"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_Sofa_TwoSeat_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_Sofa_TwoSeat_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -19.40253448486328,
+                        "y": -8.52197265625,
+                        "z": 4.566461086273193
+                    },
+                    "Rotation": {
+                        "w": 0.7379118800163269,
+                        "x": -0.0,
+                        "y": -0.6748970746994019,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300003528594971,
+                        "y": 5.300000190734863,
+                        "z": 5.300003528594971
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.3114748001098633,
+                        "z": 0.04470956325531006
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.828611850738525,
+                        "y": 2.6229500770568848,
+                        "z": 2.444112777709961
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "90812a16-9eac-4c6f-b137-2cb463dd8223",
+                            "Uuid": "28ffbde4-35d88653-7dd62bfe-4c322a50"
+                        }
+                    ],
+                    "PrefabName": "SofaTwoSeatPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SofaTwoSeatPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "28ffbde4-35d88653-7dd62bfe-4c322a50"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_BloodyFridge_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BloodyFridge_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -21.447845458984375,
+                        "y": -10.740788459777832,
+                        "z": -81.85910034179688
+                    },
+                    "Rotation": {
+                        "w": 0.03299526870250702,
+                        "x": 0.0,
+                        "y": 0.9994555115699768,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300007343292236,
+                        "y": 5.300000190734863,
+                        "z": 5.300007343292236
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 2.906100034713745,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.5632998943328857,
+                        "y": 5.81220006942749,
+                        "z": 2.2653000354766846
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "d8fd16e6-3c20-4cc3-a6b6-48f4eb50ed81",
+                            "Uuid": "c816d30c-87e1aaf5-23a38622-f81b0b6a"
+                        }
+                    ],
+                    "PrefabName": "FridgePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "FridgePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c816d30c-87e1aaf5-23a38622-f81b0b6a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_Mannequin_004",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_Mannequin_004",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 62.250450134277344,
+                        "y": -6.31897497177124,
+                        "z": -13.682408332824707
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.012956470251083374,
+                        "y": 2.648284912109375,
+                        "z": -0.1361149549484253
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.4028258323669434,
+                        "y": 5.29656982421875,
+                        "z": 0.9041233062744141
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "88c8b255-bc34-4016-90d0-6acc9f62a61f",
+                            "Uuid": "a60d4a9b-e707dc51-2cf566a9-ee1149dc"
+                        }
+                    ],
+                    "PrefabName": "MannequinPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "MannequinPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a60d4a9b-e707dc51-2cf566a9-ee1149dc"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_RusticShelfTable_006",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_RusticShelfTable_006",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 91.91624450683594,
+                        "y": -10.191516876220703,
+                        "z": -30.21497344970703
+                    },
+                    "Rotation": {
+                        "w": 0.7146967053413391,
+                        "x": -0.0,
+                        "y": -0.6994345188140869,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300005912780762,
+                        "y": 5.300000190734863,
+                        "z": 5.300005912780762
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1177341938018799,
+                        "z": 3.5762786865234375e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.023843288421631,
+                        "y": 2.235468864440918,
+                        "z": 2.5335309505462646
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.0677342414855957,
+                        "z": 3.5762786865234375e-07
+                    },
+                    "Enable": true,
+                    "ExtraPadding": 0.0,
+                    "Size": {
+                        "x": 4.023843288421631,
+                        "y": 2.3354687690734863,
+                        "z": 2.5335309505462646
+                    },
+                    "Type": "NavMeshObstacle"
+                },
+                {
+                    "Enable": true,
+                    "Type": "BreakableTableBehaviour"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "09a26f33-57042be2-0c2b9655-6b499253",
+                            "Uuid": "b8130a6e-ed600eb7-bf1b009c-675fe92d"
+                        },
+                        {
+                            "LocalId": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
+                            "Uuid": "21137362-f937a0a5-d96827e3-eeb74dc5"
+                        },
+                        {
+                            "LocalId": "7ad6e27f-63dee0bd-30ec3384-665c5fe3",
+                            "Uuid": "a67c87c7-59d666c2-184a9cf0-d260d626"
+                        }
+                    ],
+                    "PrefabName": "TablePrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TablePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "21137362-f937a0a5-d96827e3-eeb74dc5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "21137362-f937a0a5-d96827e3-eeb74dc5",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355000972747803,
+                        "z": -1.2400000095367432
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b8130a6e-ed600eb7-bf1b009c-675fe92d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "21137362-f937a0a5-d96827e3-eeb74dc5",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355000972747803,
+                        "z": 1.2400000095367432
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a67c87c7-59d666c2-184a9cf0-d260d626"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": true,
+                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 61.753360748291016,
+                        "y": 31.355831146240234,
+                        "z": -85.48075103759766
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": -0.21609529852867126,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.44709399342536926,
+                        "y": 0.43219101428985596,
+                        "z": 0.44709399342536926
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Enable": true,
+                    "Objects": [
+                        {
+                            "LocalId": "279cbd03-c010-42a5-a08a-ed0476cb4b68",
+                            "Uuid": "b0ac3062-8a94e92a-41dbc2b5-488740ec"
+                        },
+                        {
+                            "LocalId": "a06b4f30-32f9-4c3e-a0ac-03b72a7a5b91",
+                            "Uuid": "b349dda9-3061dad4-ada5d1ee-734fa11b"
+                        }
+                    ],
+                    "PrefabName": "LightLampPrefab",
+                    "Type": "PrefabInstance"
+                }
+            ],
+            "Layer": 1,
+            "Name": "LightLampPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b349dda9-3061dad4-ada5d1ee-734fa11b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": true,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 60.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "b349dda9-3061dad4-ada5d1ee-734fa11b",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -0.46000000834465027,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "b0ac3062-8a94e92a-41dbc2b5-488740ec"
         }
     ]
 }

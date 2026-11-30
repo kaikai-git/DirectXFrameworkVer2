@@ -445,6 +445,16 @@ namespace
 		const SkeletalMesh* mesh = meshRenderer->GetMesh();
 		Require(mesh != nullptr, "Enemy must have a loaded skeletal model for the forearm bind poses");
 		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
+		meshRenderer->SetAnimation("Warden_Low_Peek_v41");
+		meshRenderer->Pause();
+		meshRenderer->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
+		// 読み込みに失敗するとバインド姿勢のままでもねじれ差がゼロになり得るため、再生位置も確かめる。
+		Require(std::fabs(meshRenderer->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "Low peek clip must reach the contact time");
+		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
+
+		// この後の腕の到達距離と補正量は、高い壁に手をつく姿勢を基準にしている。
+		meshRenderer->SetAnimation("Warden_Ledge_Peek_v40");
+		meshRenderer->Pause();
 
 		// 腕のIKは、左手を壁についている時刻の姿勢で確かめる。
 		meshRenderer->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
