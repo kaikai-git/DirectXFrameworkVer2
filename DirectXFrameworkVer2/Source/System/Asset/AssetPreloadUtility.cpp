@@ -2,15 +2,23 @@
 #include "AssetRegistry.h"
 #include "ResourceManager.h"
 
+void AssetPreloadUtility::PreloadAnimation(const std::string& animationKey)
+{
+	if (animationKey.empty())
+	{
+		return;
+	}
+	ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(animationKey));
+}
+
 void AssetPreloadUtility::PreloadAnimations(std::initializer_list<const std::string*> animationKeys)
 {
-	const AssetRegistry& assets = AssetRegistry::GetInstance();
 	for (const std::string* animationKey : animationKeys)
 	{
-		if (!animationKey || animationKey->empty())
+		if (!animationKey)
 		{
 			continue;
 		}
-		ResourceManager::LoadAnimation(assets.GetModelPath(*animationKey));
+		PreloadAnimation(*animationKey);
 	}
 }

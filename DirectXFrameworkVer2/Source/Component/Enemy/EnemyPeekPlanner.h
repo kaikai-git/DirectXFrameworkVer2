@@ -1,5 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
+#include "Property/EnumUtility.h"
+#include <array>
+#include <cstddef>
 #include <string>
 
 class PeekPointComponent;
@@ -28,6 +31,19 @@ public:
 		float maxPalmHeight = 0.0f;															///< 床から掌の点までの高さの上限
 	};
 
+	/**
+	 * @brief クリップの枠の種類。どの高さの家具に手をつくクリップを入れる枠かを表す
+	 *
+	 * 値を足すだけで、その枠のInspectorの項目・JSONのキー・先読み・クリップ選びの候補が増える。
+	 * 識別子の名前がJSONのキー（"Peek" + 名前 + "Animation"など）になるため、既存の値をリネームすると保存済みのシーンの設定が読めなくなる。
+	 * 値の番号をそのまま配列の番号に使うため、値に番号を指定せず0から順に並べる。
+	 */
+	enum class PeekClipHeight
+	{
+		High,	///< 高い家具用
+		Low		///< 低い家具用
+	};
+
 	/** @brief 覗き込みの計画が立ったか、立たなかった理由 */
 	enum class PeekPlanStatus
 	{
@@ -49,8 +65,13 @@ public:
 	};
 
 private:
-	PeekClipSlot mPeekHighClip{ "Warden_Ledge_Peek_v40", DirectX::SimpleMath::Vector3(-17.0f, 130.6f, 40.0f), 114.0f, 140.0f };
-	PeekClipSlot mPeekLowClip;	//低い家具用。クリップができるまでは空にしておき、選ばれないようにする
+	// クリップの枠を、PeekClipHeightの値の順に並べる。
+	// 枠ごとに別のメンバにすると、枠を足すたびに登録・先読み・クリップ選びのそれぞれへ書き足す必要があるため、配列にまとめてループで扱う。
+	// 既定値はコンストラクターで入れる。
+	std::array<PeekClipSlot, EnumUtility::GetCount<PeekClipHeight>()> mPeekClips;
+
+	/** @brief 枠の種類に対応する枠を取得する。PeekClipHeightは0から順に並ぶため、値の番号をそのまま配列の番号に使う */
+	PeekClipSlot& GetClipSlot(PeekClipHeight height) { return mPeekClips[static_cast<std::size_t>(height)]; }
 
 	/**
 	 * @brief 覗き込みのクリップをゲーム進行前にキャッシュへ読み込む

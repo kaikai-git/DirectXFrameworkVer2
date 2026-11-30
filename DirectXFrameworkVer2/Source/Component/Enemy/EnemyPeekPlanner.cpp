@@ -31,19 +31,30 @@ namespace
 EnemyPeekPlanner::EnemyPeekPlanner(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterStringProperty("PeekHighAnimation", "Peek High Animation", mPeekHighClip.animationKey);
-	RegisterVector3Property("PeekHighContactOffset", "Peek High Contact Offset (right/up/forward)", mPeekHighClip.contactOffset, 0.1f, -500.0f, 500.0f);
-	RegisterFloatProperty("PeekHighMinPalmHeight", "Peek High Min Palm Height", mPeekHighClip.minPalmHeight, 0.1f, 0.0f, 500.0f);
-	RegisterFloatProperty("PeekHighMaxPalmHeight", "Peek High Max Palm Height", mPeekHighClip.maxPalmHeight, 0.1f, 0.0f, 500.0f);
-	RegisterStringProperty("PeekLowAnimation", "Peek Low Animation", mPeekLowClip.animationKey);
-	RegisterVector3Property("PeekLowContactOffset", "Peek Low Contact Offset (right/up/forward)", mPeekLowClip.contactOffset, 0.1f, -500.0f, 500.0f);
-	RegisterFloatProperty("PeekLowMinPalmHeight", "Peek Low Min Palm Height", mPeekLowClip.minPalmHeight, 0.1f, 0.0f, 500.0f);
-	RegisterFloatProperty("PeekLowMaxPalmHeight", "Peek Low Max Palm Height", mPeekLowClip.maxPalmHeight, 0.1f, 0.0f, 500.0f);
+	// 高い家具用（v40：高さ1.306 mの壁に手をつく）。接触オフセットと高さの範囲はクリップを測った値（モデルの単位）。
+	// 低い家具用は、クリップができるまで空にしておき、選ばれないようにする。
+	// プロパティの登録より前に入れ、Inspectorと保存の既定値にする。
+	GetClipSlot(PeekClipHeight::High) = { "Warden_Ledge_Peek_v40", Vector3(-17.0f, 130.6f, 40.0f), 114.0f, 140.0f };
+
+	// どの枠も同じ4項目を持つため、枠の種類ごとにまとめて登録する。
+	// キーは保存済みのシーンと同じ"PeekHighAnimation"などになるよう、enumの名前から作る。
+	for (const PeekClipHeight height : EnumUtility::GetValues<PeekClipHeight>())
+	{
+		const std::string name = EnumUtility::GetName(height);
+		PeekClipSlot& slot = GetClipSlot(height);
+		RegisterStringProperty("Peek" + name + "Animation", "Peek " + name + " Animation", slot.animationKey);
+		RegisterVector3Property("Peek" + name + "ContactOffset", "Peek " + name + " Contact Offset (right/up/forward)", slot.contactOffset, 0.1f, -500.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "MinPalmHeight", "Peek " + name + " Min Palm Height", slot.minPalmHeight, 0.1f, 0.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "MaxPalmHeight", "Peek " + name + " Max Palm Height", slot.maxPalmHeight, 0.1f, 0.0f, 500.0f);
+	}
 }
 
 void EnemyPeekPlanner::PreloadAnimations()
 {
-	AssetPreloadUtility::PreloadAnimations({ &mPeekHighClip.animationKey, &mPeekLowClip.animationKey });
+	for (const PeekClipSlot& slot : mPeekClips)
+	{
+		AssetPreloadUtility::PreloadAnimation(slot.animationKey);
+	}
 }
 
 void EnemyPeekPlanner::LoadComponent(const nlohmann::json& compJson)
@@ -96,16 +107,12 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	plan.facing = facing;	//ポイントから得られた向きを取得
 
 	// クリップが入っている枠だけを候補にする。床を探す深さは、候補の中でいちばん高く手をつけるクリップに合わせる。
-	//todoこの配列はローカル変数じゃない方がいいのでは
-	const PeekClipSlot* const slots[] = { &mPeekHighClip, &mPeekLowClip };
-
-
 	const PeekClipSlot* referenceSlot = nullptr;	//現在のアニメーション候補
 	float highestPalmHeight = 0.0f;					//一番高い手の高さを格納
-	for (const PeekClipSlot* slot : slots)
+	for (const PeekClipSlot& slot : mPeekClips)
 	{
 		// 空の枠は、まだクリップが無いことを表すので候補にしない。
-		if (slot->animationKey.empty())
+		if (slot.animationKey.empty())
 		{
 			continue;
 		}
@@ -114,9 +121,9 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 		//ここアニメーションくっぷが一度入ったらそれいこう上書きされないのでは？
 		if (!referenceSlot)
 		{
-			referenceSlot = slot;
+			referenceSlot = &slot;
 		}
-		highestPalmHeight = (std::max)(highestPalmHeight, slot->maxPalmHeight);
+		highestPalmHeight = (std::max)(highestPalmHeight, slot.maxPalmHeight);
 	}
 
 	//アニメーションが見つからなかったとき
@@ -174,18 +181,18 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	// 近いほど腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。
 	const PeekClipSlot* chosenSlot = nullptr;
 	float smallestDifference = (std::numeric_limits<float>::max)();
-	for (const PeekClipSlot* slot : slots)
+	for (const PeekClipSlot& slot : mPeekClips)
 	{
 		// 空の枠と、高さの範囲から外れる枠は選ばない。
-		if (slot->animationKey.empty() || plan.palmHeight < slot->minPalmHeight || plan.palmHeight > slot->maxPalmHeight)
+		if (slot.animationKey.empty() || plan.palmHeight < slot.minPalmHeight || plan.palmHeight > slot.maxPalmHeight)
 		{
 			continue;
 		}
-		const float difference = std::fabs(plan.palmHeight - slot->contactOffset.y);
+		const float difference = std::fabs(plan.palmHeight - slot.contactOffset.y);
 		if (difference < smallestDifference)
 		{
 			smallestDifference = difference;
-			chosenSlot = slot;
+			chosenSlot = &slot;
 		}
 	}
 	if (!chosenSlot)
