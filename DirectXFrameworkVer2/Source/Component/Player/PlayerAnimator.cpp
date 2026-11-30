@@ -1,10 +1,9 @@
 ﻿#include "PlayerAnimator.h"
 
-#include "Asset/AssetRegistry.h"
+#include "Asset/AssetPreloadUtility.h"
 #include "CapsuleCollider.h"
 #include "GameObject.h"
 #include "PlayerMover.h"
-#include "ResourceManager.h"
 #include "SkeletalMeshRenderer.h"
 #include "Transform.h"
 #include <algorithm>
@@ -63,12 +62,8 @@ PlayerAnimator::PlayerAnimator(GameObject* owner, int updateOrder)
 
 void PlayerAnimator::PreloadAnimations()
 {
-	auto& assets = AssetRegistry::GetInstance();
-	for (const std::string* key : { &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey,
-		&mCrouchIdleAnimationKey, &mCrouchWalkAnimationKey, &mCrouchTransitionAnimationKey })
-	{
-		if (!key->empty()) ResourceManager::LoadAnimation(assets.GetModelPath(*key));
-	}
+	AssetPreloadUtility::PreloadAnimations({ &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey,
+		&mCrouchIdleAnimationKey, &mCrouchWalkAnimationKey, &mCrouchTransitionAnimationKey });
 }
 
 void PlayerAnimator::InitBody()

@@ -4,8 +4,7 @@
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
-#include "Asset/AssetRegistry.h"
-#include "ResourceManager.h"
+#include "Asset/AssetPreloadUtility.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
@@ -49,11 +48,7 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 /** @brief シーン読込中に全候補を準備し、最初の追跡・攻撃でもFBX読込を発生させない */
 void EnemyAnimator::PreloadAnimations()
 {
-    auto& assets = AssetRegistry::GetInstance();
-    for (const auto* key : { &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey })
-    {
-        if (!key->empty()) ResourceManager::LoadAnimation(assets.GetModelPath(*key));
-    }
+    AssetPreloadUtility::PreloadAnimations({ &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey });
 }
 
 void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
