@@ -214,6 +214,8 @@ namespace
 	 *
 	 * 覗き場所の位置や高さはエディターで調整されるため、クリップが選ばれるかどうかは決め打ちしない。
 	 * 立ち位置が壁や家具の中に入っていないこと（NavMeshの外にならないこと）だけを確かめる。
+	 * 低い家具の覗き場所は、高さに合うクリップが無いと計画がNavMeshを調べる前に戻るため、目安の立ち位置をここでNavMeshに問い合わせる。
+	 * 壁際の家具などで、シーン側で使わないと決めた（PeekEnabledを外した）覗き場所は確かめない。
 	 * @param fixture Wardenの部品
 	 */
 	void TestScenePeekPoints(const Fixture& fixture)
@@ -226,10 +228,26 @@ namespace
 			{
 				continue;
 			}
+			// 同じ名前の覗き場所が家具ごとにあるため、表示には家具の名前を付ける。
+			std::string label = point->GetOwner()->GetName();
+			if (const GameObject* furniture = point->GetOwner()->GetParent())
+			{
+				label = furniture->GetName() + "/" + label;
+			}
+			// 使わないと決めた覗き場所は、立ち位置が壁の中にあっても選ばれないので確かめない。
+			if (!point->IsUsable())
+			{
+				std::cout << label << ": skipped (not usable)\n";
+				continue;
+			}
 			++scenePointCount;
-			const EnemyPeekPlanner::PeekPlan plan = Plan(fixture, *point, point->GetOwner()->GetName().c_str());
+			const EnemyPeekPlanner::PeekPlan plan = Plan(fixture, *point, label.c_str());
 			Require(plan.status == EnemyPeekPlanner::PeekPlanStatus::Ready || plan.status == EnemyPeekPlanner::PeekPlanStatus::NoMatchingClip,
-				point->GetOwner()->GetName() + ": the stand position must be on the NavMesh");
+				label + ": the stand position must be on the NavMesh");
+			// 計画と同じ大きさの箱で、立ち位置（高さに合うクリップが無いときは目安の位置）の真下にNavMeshがあるかを確かめる。
+			Vector3 navMeshPoint;
+			Require(NavigationSystem::GetInstance().FindNearestPointWithinExtents(plan.standPosition, Vector3(1.0f, 2.0f, 1.0f), navMeshPoint),
+				label + ": the stand position must be on the NavMesh even without a matching clip");
 		}
 		Require(scenePointCount > 0, "AlphaScene must have a peek point");
 	}
