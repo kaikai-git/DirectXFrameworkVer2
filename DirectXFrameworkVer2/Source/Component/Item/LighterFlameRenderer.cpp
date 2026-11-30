@@ -250,10 +250,9 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 	const float amount = std::clamp(MathUtility::FiniteOr(mFlickerAmount, 0.12f), 0.0f, 1.0f);
 	const Matrix& transform = mTransform->GetWorldMatrix();
 	// 親子行列の軸長から実寸を取り、所持時・床置き時のスケールと回転の両方へ追従する。
-	const float width = Vector3(transform._11, transform._12, transform._13).Length();
-	const float height = Vector3(transform._21, transform._22, transform._23).Length();
+	const Vector3 axisScales = MathUtility::GetAxisScales(transform);
 	const Matrix world = CalculateWorld(transform.Translation(),
-		Vector2(width * ignition, height * ignition * (1.0f + amount * 0.5f * flicker)),
+		Vector2(axisScales.x * ignition, axisScales.y * ignition * (1.0f + amount * 0.5f * flicker)),
 		renderer->GetViewMatrix().Invert(), mBaseAnchorV, mMinViewHeightRatio);
 	const auto frame = GetFrameSample();
 	const FlameConstants constants{ frame.uvScale, frame.uvA, frame.uvB, frame.blend,

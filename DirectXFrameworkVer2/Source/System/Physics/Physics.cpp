@@ -165,13 +165,11 @@ namespace
 
         // 行列の基底ベクトル長から拡縮を取得し、ワールド空間の最短辺を分割幅の基準にする。
         // Colliderの最も短い辺の半分を基準に区切り、高速移動時のすり抜けを抑える。
-        const float scaleX = DirectX::SimpleMath::Vector3(startWorldMatrix._11, startWorldMatrix._12, startWorldMatrix._13).Length();
-        const float scaleY = DirectX::SimpleMath::Vector3(startWorldMatrix._21, startWorldMatrix._22, startWorldMatrix._23).Length();
-        const float scaleZ = DirectX::SimpleMath::Vector3(startWorldMatrix._31, startWorldMatrix._32, startWorldMatrix._33).Length();
+        const DirectX::SimpleMath::Vector3 axisScales = MathUtility::GetAxisScales(startWorldMatrix);
         const DirectX::SimpleMath::Vector3 worldSize(
-            std::fabs(collider.GetSize().x * scaleX),
-            std::fabs(collider.GetSize().y * scaleY),
-            std::fabs(collider.GetSize().z * scaleZ));
+            std::fabs(collider.GetSize().x * axisScales.x),
+            std::fabs(collider.GetSize().y * axisScales.y),
+            std::fabs(collider.GetSize().z * axisScales.z));
 
         // 最短辺が極小でも分割数が過大にならないよう、分割幅に従来の下限を設ける。
         const float smallestSize = (std::min)(worldSize.x, (std::min)(worldSize.y, worldSize.z));

@@ -5,11 +5,9 @@
 class PeekPointComponent;
 
 /**
- * @brief 覗き場所ごとに、Wardenがどこにどちらを向いて立ち、どのクリップで覗くかを決める
+ * @brief 覗き場所ごとに敵どこにどちらを向いて立ち、どのクリップで覗くかを決める
  *
- * 敵（Warden）に付けて使う。立ち位置は覗き込みクリップの寸法とWardenの縮尺で決まるため、覗き場所ではなくWardenの側で計算する。
- * どこへ行くかの判断はAI（捜索）が行い、アニメーションの切り替えはEnemyAnimatorが行うため、
- * どちらにも入れず、両方から使える計画だけをこの部品にまとめる。
+ * 敵に付けて使う。立ち位置は覗き込みクリップの寸法と敵の縮尺で決まるため、覗き場所ではなく敵側で計算する。
  * 付いていない敵は覗き込みを行わない。
  */
 class EnemyPeekPlanner : public Component
@@ -19,16 +17,15 @@ class EnemyPeekPlanner : public Component
 public:
 	/**
 	 * @brief 覗き込みに使うクリップと、そのクリップで手をつける高さ
-	 *
+	 *Wardenの縮尺を変えても、この設定を直さずに済むようにするため
 	 * 長さはすべてモデルの単位（cm）で持ち、使うときにTransformの縮尺を掛けてゲーム内の長さにする。
-	 * Wardenの縮尺を変えても、この設定を直さずに済むようにするため。
 	 */
 	struct PeekClipSlot
 	{
-		std::string animationKey;	///< 再生するクリップの登録名。空の枠は使わない
+		std::string animationKey;															///< 再生するクリップの登録名。空の枠は使わない
 		DirectX::SimpleMath::Vector3 contactOffset = DirectX::SimpleMath::Vector3::Zero;	///< 手をつく点。足元から見た右・上・前で、右と前は手首の位置、上は手をつく面の高さ
-		float minPalmHeight = 0.0f;	///< 床から掌の点までの高さの下限。これより低い家具には腕のIKでも届かない
-		float maxPalmHeight = 0.0f;	///< 床から掌の点までの高さの上限
+		float minPalmHeight = 0.0f;															///< 床から掌の点までの高さの下限。これより低い家具には腕のIKでも届かない
+		float maxPalmHeight = 0.0f;															///< 床から掌の点までの高さの上限
 	};
 
 	/** @brief 覗き込みの計画が立ったか、立たなかった理由 */
@@ -47,19 +44,16 @@ public:
 		PeekPlanStatus status = PeekPlanStatus::PointUnusable;
 		PeekClipSlot clip;	///< 使うクリップ。statusがReadyのときだけ意味を持つ
 		DirectX::SimpleMath::Vector3 standPosition = DirectX::SimpleMath::Vector3::Zero;	///< 立つ位置。床が見つからないときは、クリップの高さから見積もった床の高さ
-		DirectX::SimpleMath::Vector3 facing = DirectX::SimpleMath::Vector3::UnitZ;	///< 向く方向（水平な単位ベクトル）
-		float palmHeight = 0.0f;	///< 床から掌の点までの高さ（モデルの単位）。床が見つかったときだけ意味を持つ
+		DirectX::SimpleMath::Vector3 facing = DirectX::SimpleMath::Vector3::UnitZ;			///< 向く方向（水平な単位ベクトル）
+		float palmHeight = 0.0f;															///< 床から掌の点までの高さ
 	};
 
 private:
-	// 高い家具用（v40：高さ1.306 mの壁に手をつく）。接触オフセットと高さの範囲はクリップを測った値（モデルの単位）。
 	PeekClipSlot mPeekHighClip{ "Warden_Ledge_Peek_v40", DirectX::SimpleMath::Vector3(-17.0f, 130.6f, 40.0f), 114.0f, 140.0f };
 	PeekClipSlot mPeekLowClip;	//低い家具用。クリップができるまでは空にしておき、選ばれないようにする
 
 	/**
 	 * @brief 覗き込みのクリップをゲーム進行前にキャッシュへ読み込む
-	 *
-	 * 覗き込みを始めた瞬間にFBXを初めて読み込むと、ゲームが一瞬止まるため。
 	 */
 	void PreloadAnimations();
 	/**

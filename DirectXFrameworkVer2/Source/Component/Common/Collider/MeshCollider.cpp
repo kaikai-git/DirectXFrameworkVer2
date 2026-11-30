@@ -6,7 +6,6 @@
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cfloat>
@@ -283,8 +282,7 @@ void MeshCollider::UpdateEditor(float deltaTime)
 void MeshCollider::DrawDebug(Renderer* renderer)
 {
 	//デバッグ描画が無効、またはコライダーが未生成なら何も描画しない。
-	if (!renderer || !mIsDrawDebug || !mIsEnabled ||
-		!Debugger::GetInstance().mIsDebug || !mHasCollisionMesh  || !mTransform)
+	if (!renderer || !mIsDrawDebug || !mIsEnabled || !mHasCollisionMesh || !mTransform)
 	{
 		return;
 	}
@@ -545,10 +543,8 @@ bool MeshCollider::IntersectsCapsule(
 
 	// 非等方スケールを含むTransformでは、最小軸の倍率で半径をローカルへ
 	// 変換する。保守的な値を使うことで細い面をすり抜けないようにする。
-	const float scaleX = Vector3(meshWorld._11, meshWorld._12, meshWorld._13).Length();
-	const float scaleY = Vector3(meshWorld._21, meshWorld._22, meshWorld._23).Length();
-	const float scaleZ = Vector3(meshWorld._31, meshWorld._32, meshWorld._33).Length();
-	const float minimumScale = (std::min)(scaleX, (std::min)(scaleY, scaleZ));
+	const Vector3 axisScales = MathUtility::GetAxisScales(meshWorld);
+	const float minimumScale = (std::min)(axisScales.x, (std::min)(axisScales.y, axisScales.z));
 	if (minimumScale <= MathUtility::ZeroEpsilon)
 	{
 		return false;

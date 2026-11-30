@@ -158,4 +158,22 @@ namespace MathUtility
 			outCorners[i] = DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3(localCorners[i]), world);
 		}
 	}
+
+	/**
+	 * @brief 行列の1～3行目の長さから、X・Y・Z軸それぞれの拡大率を求める
+	 *
+	 * DirectXの行列では1～3行目がローカルのX・Y・Z軸を変換先の空間で表したベクトルなので、その長さがその軸の拡大率になる。
+	 * 回転では長さが変わらないため、親子の回転を含むワールド行列からでも拡大率だけを取り出せる。
+	 * 長さなので負のスケールも正の値になり、親の不均一スケールと子の回転が重なったせん断も表せない。
+	 * Transformの拡大率の設定値ではなく、親子をたどった実際の大きさが必要なときに使う。
+	 * @param matrix 拡大率を取り出す行列
+	 * @return X・Y・Z軸の拡大率
+	 */
+	inline DirectX::SimpleMath::Vector3 GetAxisScales(const DirectX::SimpleMath::Matrix& matrix)
+	{
+		return DirectX::SimpleMath::Vector3(
+			DirectX::SimpleMath::Vector3(matrix._11, matrix._12, matrix._13).Length(),
+			DirectX::SimpleMath::Vector3(matrix._21, matrix._22, matrix._23).Length(),
+			DirectX::SimpleMath::Vector3(matrix._31, matrix._32, matrix._33).Length());
+	}
 }

@@ -1,11 +1,9 @@
 ﻿#include "EnemyPeekPlanner.h"
 #include "DebugDraw.h"
-#include "Debugger.h"
 #include "NavigationSystem.h"
 #include "PeekPointComponent.h"
-#include "ResourceManager.h"
 #include "Transform.h"
-#include "Asset/AssetRegistry.h"
+#include "Asset/AssetPreloadUtility.h"
 #include "Physics/MathUtility.h"
 #include <algorithm>
 #include <cmath>
@@ -21,13 +19,12 @@ namespace
 	// 床を探す深さ。いちばん高いクリップの手の高さの何倍まで下を探すか。
 	// ちょうどの深さだと、手が届かないほど高い覗き場所で床が見つからず、「高さが合わない」ではなく「NavMeshの外」と誤って伝えてしまう。
 	constexpr float FloorSearchDepthRatio = 1.5f;
-	// NavMeshの面は床から少し浮いて作られるため、掌の真下の深さに足す余裕（ゲーム内の単位）。
+	// NavMeshの面は床から少し浮いて作られるため、掌の真下の深さに足す。
 	constexpr float FloorSearchMargin = 2.0f;
-
 	constexpr float StandMarkerRadius = 2.0f;		//立ち位置を示す円の半径。Wardenの足元くらいの大きさ
 	constexpr float StandFacingLineLength = 5.0f;	//立って向く方向を示す線の長さ
 	constexpr float StandMarkerHeightOffset = 0.2f;	//床と重なってちらつかないよう、印を浮かせる高さ
-	const Vector3 StandReadyColor(0.3f, 1.0f, 0.3f);	//立てる立ち位置の色
+	const Vector3 StandReadyColor(0.3f, 1.0f, 0.3f);		//立てる立ち位置の色
 	const Vector3 StandBlockedColor(1.0f, 0.15f, 0.15f);	//立てない立ち位置の色
 }
 
@@ -44,17 +41,9 @@ EnemyPeekPlanner::EnemyPeekPlanner(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("PeekLowMaxPalmHeight", "Peek Low Max Palm Height", mPeekLowClip.maxPalmHeight, 0.1f, 0.0f, 500.0f);
 }
 
-//共通関数にするべきかも
 void EnemyPeekPlanner::PreloadAnimations()
 {
-	auto& assets = AssetRegistry::GetInstance();
-	for (const PeekClipSlot* slot : { &mPeekHighClip, &mPeekLowClip })
-	{
-		if (!slot->animationKey.empty())
-		{
-			ResourceManager::LoadAnimation(assets.GetModelPath(slot->animationKey));
-		}
-	}
+	AssetPreloadUtility::PreloadAnimations({ &mPeekHighClip.animationKey, &mPeekLowClip.animationKey });
 }
 
 void EnemyPeekPlanner::LoadComponent(const nlohmann::json& compJson)
@@ -72,7 +61,7 @@ void EnemyPeekPlanner::StartEditor()
 
 void EnemyPeekPlanner::StartRuntime()
 {
-	// JSONを経由しない生成にも対応する。準備済みなら参照を取得するだけで済む。
+	// JSONを経由しない生成にも一応対応する。準備済みなら参照を取得するだけで済む。
 	PreloadAnimations();
 }
 
@@ -82,29 +71,37 @@ float EnemyPeekPlanner::GetModelToWorldScale() const
 	{
 		return 1.0f;
 	}
-	// ワールド行列の2行目は、モデルの上方向（Y軸）がワールドでどちらへどれだけ伸びるかを表すので、その長さが縦の縮尺になる。
-	// 親の縮尺も含めた実際の大きさになるため、Wardenを何かの子にしても正しく測れる。
-	const DirectX::SimpleMath::Matrix& world = mTransform->GetWorldMatrix();
-	const float scale = Vector3(world._21, world._22, world._23).Length();
+	// 覗き込みで比べるのは手の高さなので、モデルの上方向（Y軸）の拡大率を縦の縮尺として使う。
+	// ワールド行列から測るので親の縮尺も含めた実際の大きさになり、Wardenを何かの子にしても正しく測れる。
+	const float scale = MathUtility::GetAxisScales(mTransform->GetWorldMatrix()).y;
 	// 縮尺0では長さが測れず、掌の高さを縮尺で割る計算も壊れるため、縮尺を掛けないものとして扱う。
-	return scale > MathUtility::ZeroEpsilon ? scale : 1.0f;
+	if (scale <= MathUtility::ZeroEpsilon)
+	{
+		return 1.0f;
+	}
+	return scale;
 }
 
 bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& plan) const
 {
 	plan = PeekPlan{};
 	Vector3 facing;
+
+	//除き場所が使用できるか判定
 	if (!point.IsUsable() || !point.TryGetFacingDirection(facing))
 	{
 		plan.status = PeekPlanStatus::PointUnusable;
 		return false;
 	}
-	plan.facing = facing;
+	plan.facing = facing;	//ポイントから得られた向きを取得
 
 	// クリップが入っている枠だけを候補にする。床を探す深さは、候補の中でいちばん高く手をつけるクリップに合わせる。
+	//todoこの配列はローカル変数じゃない方がいいのでは
 	const PeekClipSlot* const slots[] = { &mPeekHighClip, &mPeekLowClip };
-	const PeekClipSlot* referenceSlot = nullptr;
-	float highestPalmHeight = 0.0f;
+
+
+	const PeekClipSlot* referenceSlot = nullptr;	//現在のアニメーション候補
+	float highestPalmHeight = 0.0f;					//一番高い手の高さを格納
 	for (const PeekClipSlot* slot : slots)
 	{
 		// 空の枠は、まだクリップが無いことを表すので候補にしない。
@@ -112,12 +109,17 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 		{
 			continue;
 		}
+
+		//最初に見つかった候補を覚えておき、手の高さの一番大きいものを残す
+		//ここアニメーションくっぷが一度入ったらそれいこう上書きされないのでは？
 		if (!referenceSlot)
 		{
 			referenceSlot = slot;
 		}
 		highestPalmHeight = (std::max)(highestPalmHeight, slot->maxPalmHeight);
 	}
+
+	//アニメーションが見つからなかったとき
 	if (!referenceSlot)
 	{
 		plan.status = PeekPlanStatus::NoMatchingClip;
@@ -126,10 +128,9 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 
 	const float scale = GetModelToWorldScale();
 	const Vector3 palm = point.GetPalmPosition();
-	// 上方向と水平な正面のCross積は、正面に対して右を向く水平な単位ベクトルになる（覗き場所の見る位置と同じ向きの決め方）。
 	const Vector3 right = Vector3::Up.Cross(facing);
-	// 接触オフセットは「足元から見て手をつく点がどこにあるか」なので、それを覗き場所の向きで回して掌の点から引くと足元になる。
-	// 上の成分も引くので、床が見つからない場合もクリップの手の高さから見積もった床の高さになる。
+
+	//手を付く位置から逆算して足元の位置を求める
 	const auto calculateStandPosition = [&](const PeekClipSlot& slot)
 		{
 			return palm
@@ -140,6 +141,8 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	// クリップが違っても足元から手首までの水平な位置はほぼ同じなので、まず最初の候補で立ち位置の水平な位置を決めて床を探す。
 	plan.standPosition = calculateStandPosition(*referenceSlot);
 
+
+	//NavMeshが用意できているか確認
 	const NavigationSystem& navigation = NavigationSystem::GetInstance();
 	if (!navigation.IsReady())
 	{
@@ -147,23 +150,27 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 		return false;
 	}
 
-	// 立ち位置の真下だけを、掌の高さから下へ探す。水平の範囲を狭くし、壁や家具の中の立ち位置で近くの床を拾わないようにする。
-	// 下は手が届く高さより深くまで探し、高すぎる覗き場所でも床を見つけて「高さが合わない」と区別できるようにする。
-	const float searchDepth = highestPalmHeight * scale * FloorSearchDepthRatio + FloorSearchMargin;
-	const Vector3 searchCenter(plan.standPosition.x, palm.y - searchDepth * 0.5f, plan.standPosition.z);
-	const Vector3 searchHalfExtents(StandOnNavMeshTolerance, searchDepth * 0.5f, StandOnNavMeshTolerance);
-	Vector3 floorPoint;
-	if (!navigation.FindNearestPointWithinExtents(searchCenter, searchHalfExtents, floorPoint))
-	{
-		plan.status = PeekPlanStatus::OutsideNavMesh;
-		return false;
-	}
+	//todoここいみわからん
+	
+		// 立ち位置の真下だけを、掌の高さから下へ探す。水平の範囲を狭くし、壁や家具の中の立ち位置で近くの床を拾わないようにする。
+		// 下は手が届く高さより深くまで探し、高すぎる覗き場所でも床を見つけて「高さが合わない」と区別できるようにする。
+		const float searchDepth = highestPalmHeight * scale * FloorSearchDepthRatio + FloorSearchMargin;
+		const Vector3 searchCenter(plan.standPosition.x, palm.y - searchDepth * 0.5f, plan.standPosition.z);
+		const Vector3 searchHalfExtents(StandOnNavMeshTolerance, searchDepth * 0.5f, StandOnNavMeshTolerance);
+		Vector3 floorPoint;
+		if (!navigation.FindNearestPointWithinExtents(searchCenter, searchHalfExtents, floorPoint))
+		{
+			plan.status = PeekPlanStatus::OutsideNavMesh;
+			return false;
+		}
+	
+	
 
 	plan.standPosition.y = floorPoint.y;
 	// クリップの高さの範囲と比べられるよう、ゲーム内の高さをモデルの単位へ戻す。
 	plan.palmHeight = (palm.y - floorPoint.y) / scale;
 
-	// 掌の高さが範囲に入るクリップのうち、手をつく高さ（接触オフセットの上）がいちばん近いものを選ぶ。
+	// 掌の高さが範囲に入るクリップのうち、手をつく高さ（接触オフセットのy)がいちばん近いものを選ぶ。
 	// 近いほど腕のIKで動かす量が少なく、クリップの姿勢に近いまま手をつける。
 	const PeekClipSlot* chosenSlot = nullptr;
 	float smallestDifference = (std::numeric_limits<float>::max)();
@@ -197,10 +204,6 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 
 void EnemyPeekPlanner::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
-	{
-		return;
-	}
 	// NavMeshが無い間は床を調べられず、すべての立ち位置が赤になって紛らわしいため描かない。
 	if (!NavigationSystem::GetInstance().IsReady())
 	{
@@ -211,7 +214,8 @@ void EnemyPeekPlanner::DrawDebug(Renderer* renderer)
 	{
 		PeekPlan plan;
 		const bool isReady = TryPlanPeek(*point, plan);
-		// 使えない覗き場所は、覗き場所自身が灰色で描いて知らせるので、立ち位置は描かない。
+
+		// 使えない覗き場所は、立ち位置は描かない。
 		if (plan.status == PeekPlanStatus::PointUnusable)
 		{
 			continue;
