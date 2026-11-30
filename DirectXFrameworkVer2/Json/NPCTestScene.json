@@ -2705,6 +2705,10 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "202583e7-2afd8730-9d9dcb97-589a97e9",
+                            "Uuid": "6e21cdab-70ea1743-167c6b25-0f457b06"
+                        },
+                        {
                             "LocalId": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7",
                             "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
                         }
@@ -2718,6 +2722,48 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "a34a6194-4a5b3160-880c8b35-b085fe17"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "a34a6194-4a5b3160-880c8b35-b085fe17",
+                    "Position": {
+                        "x": 2.3464765548706055,
+                        "y": 3.0325000286102295,
+                        "z": 3.0048985481262207
+                    },
+                    "Rotation": {
+                        "w": -0.7071067094802856,
+                        "x": 0.0,
+                        "y": 0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.000000238418579,
+                        "y": 1.0,
+                        "z": 1.000000238418579
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 12.699999809265137,
+                        "y": -16.200000762939453,
+                        "z": 30.899999618530273
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 23.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_LongSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6e21cdab-70ea1743-167c6b25-0f457b06"
         },
         {
             "Active": true,
@@ -12150,6 +12196,14 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "1a87e6a7-54a1be02-57bcac68-6762dc13",
+                            "Uuid": "5ed3776d-3dc27f63-46468edc-3268507a"
+                        },
+                        {
+                            "LocalId": "481da84f-192bdd59-30cfe887-0c45e1ab",
+                            "Uuid": "26e2a396-1e32730d-07ceeeed-3d6fd808"
+                        },
+                        {
                             "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
                             "Uuid": "9900a48a-691287b3-e7483606-9b376c63"
                         }
@@ -12163,6 +12217,90 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "9900a48a-691287b3-e7483606-9b376c63"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "9900a48a-691287b3-e7483606-9b376c63",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.0164,
+                        "z": -0.82
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": false,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "26e2a396-1e32730d-07ceeeed-3d6fd808"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "9900a48a-691287b3-e7483606-9b376c63",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.0164,
+                        "z": 0.8
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": false,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5ed3776d-3dc27f63-46468edc-3268507a"
         },
         {
             "Active": true,
@@ -12224,6 +12362,14 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "1a87e6a7-54a1be02-57bcac68-6762dc13",
+                            "Uuid": "270daaef-104daa4a-6cbd38ac-7bac8a43"
+                        },
+                        {
+                            "LocalId": "481da84f-192bdd59-30cfe887-0c45e1ab",
+                            "Uuid": "6928b80c-423bc12c-15ee9129-2443916b"
+                        },
+                        {
                             "LocalId": "aa3c9793-598c-42ab-b2d3-3042b09c19d4",
                             "Uuid": "7ba0f5ad-201799f7-4632266-dbfa0f56"
                         }
@@ -12237,6 +12383,90 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "7ba0f5ad-201799f7-4632266-dbfa0f56"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7ba0f5ad-201799f7-4632266-dbfa0f56",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.0164,
+                        "z": -0.82
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6928b80c-423bc12c-15ee9129-2443916b"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "7ba0f5ad-201799f7-4632266-dbfa0f56",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 3.0164,
+                        "z": 0.8
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "270daaef-104daa4a-6cbd38ac-7bac8a43"
         },
         {
             "Active": true,
@@ -12694,8 +12924,16 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "09a26f33-57042be2-0c2b9655-6b499253",
+                            "Uuid": "27ef5189-49925d04-6ad30077-0d85aa42"
+                        },
+                        {
                             "LocalId": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
                             "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
+                        },
+                        {
+                            "LocalId": "7ad6e27f-63dee0bd-30ec3384-665c5fe3",
+                            "Uuid": "357a7cb4-0eea8984-4b6f2313-088c3227"
                         }
                     ],
                     "PrefabName": "TablePrefab",
@@ -12707,6 +12945,90 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "a9fe1599-be01d85c-661275fe-5825b87e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "a9fe1599-be01d85c-661275fe-5825b87e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355,
+                        "z": -1.24
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "27ef5189-49925d04-6ad30077-0d85aa42"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "a9fe1599-be01d85c-661275fe-5825b87e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355,
+                        "z": 1.24
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "357a7cb4-0eea8984-4b6f2313-088c3227"
         },
         {
             "Active": true,
@@ -12787,8 +13109,16 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "09a26f33-57042be2-0c2b9655-6b499253",
+                            "Uuid": "6c523b7d-14a3e79e-3862f956-73ee2750"
+                        },
+                        {
                             "LocalId": "0e8206d7-1ca0-46ae-8c6b-8371a5d61b4b",
                             "Uuid": "d9f6ae82-4116c064-a352858b-fd3b508f"
+                        },
+                        {
+                            "LocalId": "7ad6e27f-63dee0bd-30ec3384-665c5fe3",
+                            "Uuid": "0ddb30c2-23a11883-77a40728-2fc3a16c"
                         }
                     ],
                     "PrefabName": "TablePrefab",
@@ -12800,6 +13130,90 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "d9f6ae82-4116c064-a352858b-fd3b508f"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "d9f6ae82-4116c064-a352858b-fd3b508f",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355,
+                        "z": -1.24
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_FrontSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6c523b7d-14a3e79e-3862f956-73ee2750"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "d9f6ae82-4116c064-a352858b-fd3b508f",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 2.2355,
+                        "z": 1.24
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_BackSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0ddb30c2-23a11883-77a40728-2fc3a16c"
         },
         {
             "Active": true,
