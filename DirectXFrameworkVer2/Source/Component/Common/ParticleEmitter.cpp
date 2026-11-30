@@ -1,5 +1,4 @@
 ﻿#include "ParticleEmitter.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SceneManager.h"
@@ -312,7 +311,7 @@ void ParticleEmitter::DrawTransparent(Renderer* renderer)
 
 void ParticleEmitter::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mTransform)
 	{
 		return;
 	}

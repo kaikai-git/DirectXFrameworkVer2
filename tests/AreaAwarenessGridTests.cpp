@@ -41,7 +41,7 @@ namespace
 	const Vector3 RoomCCenter(5.0f, 0.0f, 16.0f);
 
 	// AlphaSceneの敵の初期位置とノード間隔。ステージは5倍に拡大されている。
-	const Vector3 AlphaEnemyPosition(78.8356f, -10.0f, 157.6173f);
+	const Vector3 AlphaEnemyPosition(71.8356f, -10.0f, 173.6173f);
 	constexpr float AlphaSpacing = 5.0f;
 
 	/**

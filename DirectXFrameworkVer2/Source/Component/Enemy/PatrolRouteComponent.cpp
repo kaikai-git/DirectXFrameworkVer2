@@ -4,7 +4,6 @@
 #include "Transform.h"
 #include "SceneManager.h"
 #include "DebugDraw.h"
-#include "Debugger.h"
 #include <imgui.h>
 
 using DirectX::SimpleMath::Matrix;
@@ -181,7 +180,7 @@ void PatrolRouteComponent::DrawPointList()
 
 void PatrolRouteComponent::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !Debugger::GetInstance().mIsDebug)
+	if (!renderer)
 	{
 		return;
 	}

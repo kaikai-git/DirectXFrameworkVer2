@@ -7,6 +7,11 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+	constexpr float MaxLightRange = 200.0f;
+}
+
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -20,7 +25,7 @@ LightComponent::LightComponent(GameObject* owner, int updateOrder)
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterEnumProperty("LightType", "Light Type", mLightData.type);
-	RegisterFloatProperty("Range", "Range", mLightData.range, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("Range", "Range", mLightData.range, 0.1f, 0.0f, MaxLightRange);
 	RegisterFloatProperty("Intensity", "Intensity", mLightData.intensity, 0.1f, 0.0f, 100.0f);
 	RegisterColor3Property("Color", "Color", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
 	RegisterBoolProperty("DrawRange", "Draw Range", mDrawRange);

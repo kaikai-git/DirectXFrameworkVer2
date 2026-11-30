@@ -294,6 +294,7 @@
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp" />
+    <ClCompile Include="Source\System\Asset\AssetPreloadUtility.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
@@ -524,6 +525,7 @@
     <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\Component\Player\PlayerAnimator.h" />
+    <ClInclude Include="Source\System\Asset\AssetPreloadUtility.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />
     <ClInclude Include="Source\System\Input\IAnalogInput.h" />

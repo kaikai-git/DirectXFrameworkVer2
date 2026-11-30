@@ -400,6 +400,9 @@
     <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Asset\AssetPreloadUtility.cpp">
+      <Filter>System\Asset</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp">
       <Filter>System\Asset</Filter>
     </ClCompile>
@@ -1046,6 +1049,9 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerAnimator.h">
       <Filter>Component\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Asset\AssetPreloadUtility.h">
+      <Filter>System\Asset</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Asset\AssetRegistry.h">
       <Filter>System\Asset</Filter>

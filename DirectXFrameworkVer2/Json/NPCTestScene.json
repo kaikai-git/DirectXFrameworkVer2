@@ -832,6 +832,10 @@
                     "WalkAnimationSpeed": 1.0
                 },
                 {
+                    "Enable": true,
+                    "Type": "EnemyPeekPlanner"
+                },
+                {
                     "BackwardBias": 0.699999988079071,
                     "BladeNode": "prop_cleaver",
                     "ContactHeight": 0.6000000238418579,

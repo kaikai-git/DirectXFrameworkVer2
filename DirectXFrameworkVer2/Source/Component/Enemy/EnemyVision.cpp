@@ -1,6 +1,5 @@
 ﻿#define NOMINMAX
 #include "EnemyVision.h"
-#include "Debugger.h"
 #include "GameObject.h"
 #include "SceneManager.h"
 #include "Transform.h"
@@ -271,8 +270,7 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 {
     if (!renderer ||
         !mDrawVision ||
-        !mTransform ||
-        !Debugger::GetInstance().mIsDebug)
+        !mTransform)
     {
         return;
     }

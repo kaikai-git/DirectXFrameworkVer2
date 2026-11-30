@@ -670,9 +670,9 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 78.83560943603516,
+                        "x": 71.83560943603516,
                         "y": -10.0,
-                        "z": 157.61727905273438
+                        "z": 173.61727905273438
                     },
                     "Rotation": {
                         "w": 0.9987629652023315,
@@ -7259,25 +7259,25 @@
                     "DrawRange": false,
                     "Enable": true,
                     "InnerAngleDegrees": 33.0,
-                    "Intensity": 62.400001525878906,
+                    "Intensity": 27.0,
                     "LightType": 1,
                     "OuterAngleDegrees": 64.0,
-                    "Range": 100.0,
+                    "Range": 140.0,
                     "Type": "LightComponent"
                 },
                 {
                     "Enable": true,
                     "ParentUUID": "778705a7-1249a2b6-1ee5479b-1a24f596",
                     "Position": {
-                        "x": 73.00054931640625,
-                        "y": 18.325271606445313,
-                        "z": 197.68724060058594
+                        "x": 73.0,
+                        "y": 22.0,
+                        "z": 204.0
                     },
                     "Rotation": {
-                        "w": 0.0,
-                        "x": 0.0,
-                        "y": 1.0,
-                        "z": 0.0
+                        "w": 0.018274,
+                        "x": 0.00058955,
+                        "y": 0.999313,
+                        "z": -0.0322397
                     },
                     "Scale": {
                         "x": 1.0,

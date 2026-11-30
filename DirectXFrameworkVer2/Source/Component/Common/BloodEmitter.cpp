@@ -1,6 +1,5 @@
 ﻿#include "BloodEmitter.h"
 #include "CameraComponent.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "ParticleEmitter.h"
@@ -166,7 +165,7 @@ Vector3 BloodEmitter::CalculateSprayDirection(
 
 void BloodEmitter::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mDrawWound || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mDrawWound || !mTransform)
 	{
 		return;
 	}

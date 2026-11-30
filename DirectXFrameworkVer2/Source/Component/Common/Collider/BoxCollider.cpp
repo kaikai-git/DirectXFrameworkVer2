@@ -4,7 +4,6 @@
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
@@ -53,7 +52,7 @@ void BoxCollider::UpdateRuntime(float deltaTime)
 
 void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug)
+    if (!renderer || !mIsDrawDebug || !mIsEnabled)
     {
         return;
     }

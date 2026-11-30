@@ -2,7 +2,6 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugDraw.h"
-#include "Debugger.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -38,7 +37,7 @@ Vector3 PatrolPointComponent::GetFacingDirection() const
 
 void PatrolPointComponent::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mTransform)
 	{
 		return;
 	}

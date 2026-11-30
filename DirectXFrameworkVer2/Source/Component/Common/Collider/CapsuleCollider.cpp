@@ -4,7 +4,6 @@
 #include "GameObject.h"
 #include "StaticMesh.h"
 #include "Transform.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
@@ -175,8 +174,7 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
  */
 void CapsuleCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug ||
-        !mTransform) return;
+    if (!renderer || !mIsDrawDebug || !mIsEnabled || !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
     const auto capsule = GetWorldCapsule();

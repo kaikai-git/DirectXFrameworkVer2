@@ -1,5 +1,4 @@
 ﻿#include "WeaponSparkEmitter.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -290,7 +289,7 @@ void WeaponSparkEmitter::DrawTransparent(Renderer* renderer)
 
 void WeaponSparkEmitter::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mDrawContact || !mHasContactPoint || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mDrawContact || !mHasContactPoint)
 	{
 		return;
 	}

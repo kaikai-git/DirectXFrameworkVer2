@@ -1,6 +1,5 @@
 ﻿#include "PeekPointComponent.h"
 #include "DebugDraw.h"
-#include "Debugger.h"
 #include "GameObject.h"
 #include "IBreakable.h"
 #include "Physics/MathUtility.h"
@@ -87,7 +86,7 @@ bool PeekPointComponent::TryGetLookPosition(Vector3& lookPosition) const
 
 void PeekPointComponent::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mTransform)
 	{
 		return;
 	}
