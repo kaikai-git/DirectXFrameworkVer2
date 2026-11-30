@@ -215,6 +215,7 @@
     <ClCompile Include="Source\AI\StatePatrol.cpp" />
     <ClCompile Include="Source\AI\StateSearch.cpp" />
     <ClCompile Include="Source\AI\LookAroundMotion.cpp" />
+    <ClCompile Include="Source\AI\PeekAction.cpp" />
     <ClCompile Include="Source\AI\AreaAwarenessGridBuilder.cpp" />
     <ClCompile Include="Source\AI\AreaAwarenessMap.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
@@ -435,6 +436,7 @@
     <ClInclude Include="Source\AI\StatePatrol.h" />
     <ClInclude Include="Source\AI\StateSearch.h" />
     <ClInclude Include="Source\AI\LookAroundMotion.h" />
+    <ClInclude Include="Source\AI\PeekAction.h" />
     <ClInclude Include="Source\AI\AreaAwarenessGridBuilder.h" />
     <ClInclude Include="Source\AI\AreaAwarenessMap.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />

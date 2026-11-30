@@ -2,6 +2,7 @@
 #include "IEnemyState.h"
 #include "EnemyAIContext.h"
 #include "LookAroundMotion.h"
+#include "PeekAction.h"
 #include <SimpleMath.h>
 #include <vector>
 
@@ -12,6 +13,8 @@
  * 向かう途中でその場所を見通せて確率が下がったら、着くのを待たずに次の場所を選び直す。着いたら少し見回してから次の場所を選ぶ。
  * 確率のある場所をすべて確かめて推測できなくなるか、長く探しても見つからなければ巡回へ戻る。
  * 推測が無い場合は、最後に見た位置へ向かって見回し、一定時間で巡回へ戻る。
+ * 敵がEnemyPeekPlannerを持ち、行き先が家具の陰にあって覗き場所から確かめられる場合は、行き先へ回り込む代わりに
+ * 覗き場所の立ち位置へ向かい、家具に手をついて覗き込んでから、見回し終えたときと同じように次へ進む。
  */
 class StateSearch : public IEnemyState
 {
@@ -29,6 +32,8 @@ public:
 
 	/** @brief 存在確率をたどって探しているか。falseなら最後に見た位置を探している */
 	bool IsTrackingPresence() const { return mIsTrackingPresence; }
+
+	PeekAction::Phase GetPeekPhase() const { return mPeek.GetPhase(); }
 
 private:
 	/**
@@ -93,6 +98,9 @@ private:
 	float mRetargetTimer = 0.0f;			// 次に行き先を見直すまでの残り時間
 	int mTargetNode = -1;					// 今向かっている場所のノードの番号
 	std::vector<int> mUnreachableNodes;		// 経路を作れなかったため、この捜索の間は行き先に選ばないノード
+
+	// 行き先が家具の陰にあるとき、回り込む代わりに覗き込んで確かめる動き
+	PeekAction mPeek;
 
 
 	// プレイヤーを最後に視認したワールド座標

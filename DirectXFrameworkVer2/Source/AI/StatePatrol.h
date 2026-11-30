@@ -2,6 +2,7 @@
 #include "IEnemyState.h"
 #include "EnemyAIContext.h"
 #include "LookAroundMotion.h"
+#include "PeekAction.h"
 #include <SimpleMath.h>
 #include <cstddef>
 #include <vector>
@@ -14,6 +15,9 @@ class PatrolPointComponent;
  * 敵がEnemyAreaAwarenessを持ち、Patrol By Unseenが有効な場合は、長く見ていない場所（未確認度の高い場所）を選んで見に行く。
  * 向かう途中でその場所が見えたら、着くのを待たずに次の場所を選び直す。着いたら左右を見回してから次の場所を選ぶ。
  * 巡回地点は使わず、行き先を選べない間も待機へは移らずに選び直し続ける。
+ * 敵がEnemyPeekPlannerを持ち、行き先が家具の陰にあって覗き場所から確かめられる場合は、行き先へ回り込む代わりに
+ * 覗き場所の立ち位置へ向かい、家具に手をついて覗き込んでから、見回し終えたときと同じように次の場所を選ぶ。
+ * 家具の陰は視界の観測で見えないため未確認度が上がりやすく、覗き込まないと何度もその場所まで回り込むことになる。
  *
  * それ以外の敵は、PatrolRouteComponentに登録された地点を、登録順に回る。
  * 今どの地点を目指しているかはPatrolRouteComponentが持つため、追跡や調査で中断されても、
@@ -36,6 +40,8 @@ public:
 
 	/** @brief 未確認度で行き先を選んで巡回しているか。falseなら巡回地点を順に回っている */
 	bool IsUnseenPatrol() const { return mIsUnseenPatrol; }
+
+	PeekAction::Phase GetPeekPhase() const { return mPeek.GetPhase(); }
 
 private:
 	/**
@@ -113,4 +119,5 @@ private:
 	float mRetargetTimer = 0.0f;		// 次に行き先が見えたかを確かめる（行き先が無い間は選び直す）までの残り時間
 	std::vector<int> mUnreachableNodes;	// 経路を作れなかったため、次にどこかへ着くまで行き先に選ばないノード
 	LookAroundMotion mLookAround;		// 着いた場所で左右を見回す首振り
+	PeekAction mPeek;					// 行き先が家具の陰にあるとき、回り込む代わりに覗き込んで確かめる動き。未確認度で巡回するときだけ使う
 };

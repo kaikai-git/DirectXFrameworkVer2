@@ -25,7 +25,7 @@ namespace
 	constexpr int MaxTargetAttempts = 4;
 }
 
-StatePatrol::StatePatrol(EnemyAIContext* context) : mContext(context)
+StatePatrol::StatePatrol(EnemyAIContext* context) : mContext(context), mPeek(context)
 {
 
 }
@@ -38,6 +38,7 @@ void StatePatrol::EnterState()
 	mIsUnseenPatrol = false;
 	mTargetNode = -1;
 	mUnreachableNodes.clear();
+	mPeek.End();
 
 	if (!mContext || !mContext->CanUpdateMovingState())
 	{
@@ -99,6 +100,8 @@ void StatePatrol::ExitState()
 	{
 		mContext->enemyMover->Stop();
 	}
+	// 覗き込みの途中で姿が見えて警戒へ移った場合などに、覗き込みのクリップが残らないようにする。
+	mPeek.End();
 }
 
 bool StatePatrol::AcceptsInterrupt(EnemyInterrupt interrupt) const
@@ -173,6 +176,21 @@ void StatePatrol::UpdateRoutePatrol(float deltaTime)
 
 void StatePatrol::UpdateUnseenPatrol(float deltaTime)
 {
+	if (mPeek.IsPeeking())
+	{
+		// 覗き込みの間は行き先を選び直さない。途中で手を離して別の場所へ向かうと、動きが途切れて見えるため。
+		if (mPeek.Update(deltaTime))
+		{
+			return;
+		}
+		// 覗き終えたら、着いて見回し終えたときと同じく、行き先を見た場所として未確認度を0に戻し、次の場所を選ぶ。
+		// 覗き込みで家具の向こうを見ているため、さらに見回す必要は無い。
+		mContext->areaAwareness->MarkVisited(mTargetNode);
+		mUnreachableNodes.clear();
+		SelectUnseenTarget();
+		return;
+	}
+
 	if (mIsWaiting)
 	{
 		mWaitTimer -= deltaTime;
@@ -213,6 +231,12 @@ void StatePatrol::UpdateUnseenPatrol(float deltaTime)
 
 	if (mContext->enemyMover->HasArrived())
 	{
+		// 覗き場所の立ち位置に着いたら、見回す代わりに覗き込む。行き先の未確認度は、覗き込んで見終えてから0に戻す。
+		if (mPeek.TryBeginAtStand())
+		{
+			return;
+		}
+
 		// 視界の観測は足元や背後を調べないため、着いた場所の未確認度が残っていることがある。
 		// 残ったままだと同じ場所を選び直してしまうため、行って見た場所として0に戻してから見回す。
 		mContext->areaAwareness->MarkVisited(mTargetNode);
@@ -254,7 +278,7 @@ void StatePatrol::SelectUnseenTarget()
 		}
 
 		const AreaAwarenessMap::Node& node = areaAwareness->GetMap().GetNodes()[nodeIndex];
-		if (mContext->enemyMover->SetDestination(node.position))
+		if (mPeek.SetDestination(node.position))
 		{
 			mTargetNode = nodeIndex;
 			mTargetUnseen = node.unseen;
@@ -269,6 +293,7 @@ void StatePatrol::SelectUnseenTarget()
 	// 除外した場所も、NavMeshの作り直しなどで行けるようになる場合があるため、次の選び直しでは候補に戻す。
 	mTargetNode = -1;
 	mUnreachableNodes.clear();
+	mPeek.End();
 	mContext->enemyMover->Stop();
 }
 

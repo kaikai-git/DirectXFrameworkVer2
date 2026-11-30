@@ -1,6 +1,7 @@
 ﻿#include "EnemyAnimator.h"
 #include "EnemyAIController.h"
 #include "EnemyMover.h"
+#include "EnemyPeekPlanner.h"
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -70,12 +71,14 @@ void EnemyAnimator::StartRuntime()
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
 	mSkeletalMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	mEnemyPeekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
 	UpdateAnimation();
 }
 
 void EnemyAnimator::UpdateRuntime(float deltaTime)
 {
 	UpdateAnimation();
+	UpdatePeekArm();
 	UpdateHeadLook(deltaTime);
 }
 
@@ -115,6 +118,15 @@ void EnemyAnimator::UpdateAnimation()
 		desiredSpeed = mCookAnimationSpeed;
 	}
 
+	// 覗き込みの最中は、捜索の歩き・待機の代わりに計画のクリップを再生する。
+	// AIはクリップの長さで覗き終える時刻を決め、腕のIKもクリップの時刻で効かせるため、速さを変えず等速で再生する。
+	const bool isPeeking = mEnemyPeekPlanner && mEnemyPeekPlanner->GetActivePeek().has_value();
+	if (isPeeking)
+	{
+		desiredAnimationKey = mEnemyPeekPlanner->GetActivePeek()->clip.animationKey;
+		desiredSpeed = 1.0f;
+	}
+
 	if (desiredAnimationKey.empty())
 	{
 		return;
@@ -126,9 +138,10 @@ void EnemyAnimator::UpdateAnimation()
 		return;
 	}
 
-	// 振り下ろしと立て直しを一度だけ再生し、移動・待機へ戻ったらループを復元する。
+	// 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
+	// 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
 	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
-	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack);
+	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack && !isPeeking);
 	if (mCurrentAnimationKey.empty())
 	{
 		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。
@@ -141,6 +154,31 @@ void EnemyAnimator::UpdateAnimation()
 	}
 	mSkeletalMeshRenderer->Play();
 	mCurrentAnimationKey = desiredAnimationKey;
+}
+
+void EnemyAnimator::UpdatePeekArm()
+{
+	if (!mEnemyPeekPlanner || !mSkeletalMeshRenderer)
+	{
+		return;
+	}
+
+	const std::optional<EnemyPeekPlanner::PeekPlan>& peek = mEnemyPeekPlanner->GetActivePeek();
+	// 覗き込みのクリップへ切り替わる前は、別のクリップの再生時刻を読んでしまうため腕を動かさない。
+	if (!peek || mCurrentAnimationKey != peek->clip.animationKey)
+	{
+		return;
+	}
+
+	// 補間中も、時刻は新しく始めた覗き込みのクリップのものが返る。
+	const float weight = EnemyPeekPlanner::CalculateContactWeight(peek->clip, mSkeletalMeshRenderer->GetAnimationTime());
+	// 割合がほぼ0の間（手を伸ばす前と戻した後）は、腕をアニメーションのまま描かせる。
+	if (weight <= MathUtility::ZeroEpsilon)
+	{
+		return;
+	}
+	// ずれは毎フレーム今の立ち位置と向きから測り直し、立ち位置へ着いたときのわずかなずれも埋める。
+	mSkeletalMeshRenderer->SetLimbIK(mEnemyPeekPlanner->CalculateWristCorrection(*peek), weight, mPeekArmSettings);
 }
 
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
@@ -206,6 +244,14 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 		return mSuspicionForFullLook > 0.0f
 			? std::clamp(blackboard.GetSuspicion() / mSuspicionForFullLook, 0.0f, 1.0f)
 			: 1.0f;
+	}
+
+	// 覗き込む間は、家具の向こうの確かめている位置へ顔を向け、どこを探しているのかを分かるようにする。
+	// 姿が見えた場合は上でプレイヤーへ顔を向けるため、覗き込みの途中でも見つかりかけていることが伝わる。
+	if (mEnemyPeekPlanner && mEnemyPeekPlanner->GetActivePeek())
+	{
+		targetPosition = mEnemyPeekPlanner->GetActivePeek()->lookPosition;
+		return 1.0f;
 	}
 
 	// 物音を調べに行く間は音のした位置を見て、何に反応して動いているのかを分かるようにする。

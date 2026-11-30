@@ -11,6 +11,7 @@ class EnemyTouch;
 class PatrolRouteComponent;
 class EnemyAttack;
 class EnemyAreaAwareness;
+class EnemyPeekPlanner;
 /**
  * @brief 各ステートが必要とするオブジェクトへの参照をまとめた構造体
  */
@@ -33,6 +34,8 @@ struct  EnemyAIContext
 	// 見た場所の記録と、見失ったプレイヤーの居場所の推測。
 	// 付いていない敵は、巡回では巡回地点を順に回り、捜索では最後に見た位置だけを探す
 	EnemyAreaAwareness* areaAwareness = nullptr;
+	// 家具に手をついて覗き込む計画。付いていない敵は、捜索で家具の陰の行き先まで歩いて確かめる
+	EnemyPeekPlanner* peekPlanner = nullptr;
 
 	/**
 	 * @brief 移動を伴うステートの更新に必要な参照がそろっているか調べる

@@ -6,6 +6,7 @@
 class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
+class EnemyPeekPlanner;
 class Transform;
 
 /**
@@ -25,6 +26,7 @@ private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
 	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
+	EnemyPeekPlanner* mEnemyPeekPlanner = nullptr;	//覗き込みの計画。付いていない敵は覗き込まないので、覗き込みのクリップも再生しない
 	std::string mIdleAnimationKey = "Warden_Idle_v26";
 	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
 	std::string mRunAnimationKey = "Warden_DragStride_v30";
@@ -49,8 +51,16 @@ private:
 	DirectX::SimpleMath::Vector3 mLookPosition = DirectX::SimpleMath::Vector3::Zero; //現在見ている位置（ワールド座標）
 	GameObject* mEyeSearchedPlayer = nullptr;	//目の位置を探し終えたプレイヤー。プレイヤーが替わったときだけ探し直す
 	Transform* mPlayerEyeTransform = nullptr;	//プレイヤーの目の位置にある一人称カメラのTransform
+	SkeletalMeshRenderer::LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
 
 	void UpdateAnimation();
+	/**
+	 * @brief 覗き込みの最中に、腕のIKで左手を家具の掌の点へ合わせる
+	 *
+	 * 家具の高さはクリップを作ったときの高さと少し違うため、クリップのままでは手が浮いたり家具にめり込んだりする。
+	 * 手が家具に触れている間だけ、クリップの再生時刻に合わせて効かせる割合を変えながら手首をずらす。
+	 */
+	void UpdatePeekArm();
 	/** @brief AIが使用する全クリップをゲーム進行前にキャッシュへ読み込む */
 	void PreloadAnimations();
 

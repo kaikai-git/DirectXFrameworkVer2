@@ -6,6 +6,7 @@
 #include "EnemyHearing.h"
 #include "EnemyAttack.h"
 #include "EnemyAreaAwareness.h"
+#include "EnemyPeekPlanner.h"
 #include "EnemyTouch.h"
 #include "PatrolRouteComponent.h"
 #include "Transform.h"
@@ -146,6 +147,7 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.patrolRoute = mOwner->GetComponent<PatrolRouteComponent>();
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
 	mEnemyAIContext.areaAwareness = mOwner->GetComponent<EnemyAreaAwareness>();
+	mEnemyAIContext.peekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
 
 	// デバッグ用の行動速度を、AIだけでなく移動・アニメーション・攻撃など敵のComponent全体へまとめて掛ける。
 	// AIのタイマーだけ速めると移動やアニメーションと食い違うため、GameObjectの時間倍率として渡す。

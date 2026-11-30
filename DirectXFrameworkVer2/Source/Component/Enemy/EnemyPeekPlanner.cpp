@@ -2,9 +2,12 @@
 #include "DebugDraw.h"
 #include "NavigationSystem.h"
 #include "PeekPointComponent.h"
+#include "ResourceManager.h"
 #include "Transform.h"
 #include "Asset/AssetPreloadUtility.h"
+#include "Asset/AssetRegistry.h"
 #include "Physics/MathUtility.h"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -30,10 +33,11 @@ EnemyPeekPlanner::EnemyPeekPlanner(GameObject* owner, int updateOrder)
 {
 	// 高い家具用（v40：高さ1.306 mの壁に手をつく）。接触オフセットと高さの範囲はクリップを測った値（モデルの単位）。
 	// 低い家具用は、クリップができるまで空にしておき、選ばれないようにする。
+	// 手の動きの時刻もv40を測った値で、手を伸ばし始める0.55秒・置く1.35秒・離し始める3.93秒・戻し終える4.65秒。
 	// プロパティの登録より前に入れ、Inspectorと保存の既定値にする。
-	GetClipSlot(PeekClipHeight::High) = { "Warden_Ledge_Peek_v40", Vector3(-17.0f, 130.6f, 40.0f), 114.0f, 140.0f };
+	GetClipSlot(PeekClipHeight::High) = { "Warden_Ledge_Peek_v40", Vector3(-17.0f, 130.6f, 40.0f), 114.0f, 140.0f, 0.55f, 1.35f, 3.93f, 4.65f };
 
-	// どの枠も同じ4項目を持つため、枠の種類ごとにまとめて登録する。
+	// どの枠も同じ項目を持つため、枠の種類ごとにまとめて登録する。
 	// キーは保存済みのシーンと同じ"PeekHighAnimation"などになるよう、enumの名前から作る。
 	for (const PeekClipHeight height : EnumUtility::GetValues<PeekClipHeight>())
 	{
@@ -43,6 +47,10 @@ EnemyPeekPlanner::EnemyPeekPlanner(GameObject* owner, int updateOrder)
 		RegisterVector3Property("Peek" + name + "ContactOffset", "Peek " + name + " Contact Offset (right/up/forward)", slot.contactOffset, 0.1f, -500.0f, 500.0f);
 		RegisterFloatProperty("Peek" + name + "MinPalmHeight", "Peek " + name + " Min Palm Height", slot.minPalmHeight, 0.1f, 0.0f, 500.0f);
 		RegisterFloatProperty("Peek" + name + "MaxPalmHeight", "Peek " + name + " Max Palm Height", slot.maxPalmHeight, 0.1f, 0.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "ReachStartTime", "Peek " + name + " Reach Start Time", slot.reachStartTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ContactTime", "Peek " + name + " Contact Time", slot.contactTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ReleaseTime", "Peek " + name + " Release Time", slot.releaseTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ReturnTime", "Peek " + name + " Return Time", slot.returnTime, 0.01f, 0.0f, 30.0f);
 	}
 }
 
@@ -112,9 +120,16 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 
 	const float scale = GetModelToWorldScale();
 	const Vector3 palm = point.GetPalmPosition();
+	plan.palmPosition = palm;
+	// 向きは上で取れているので見る位置も必ず決まるが、決まらなかった場合は掌の点を見ておく。
+	if (!point.TryGetLookPosition(plan.lookPosition))
+	{
+		plan.lookPosition = palm;
+	}
 	// 床の高さには敵の今の足元の高さを使う。
 	// 段差や2階のように床の高さが場所ごとに違うステージを作る場合は、立ち位置の真下の床を探す形に戻す直す必要がある。
 	const float floorHeight = mTransform->GetWorldPosition().y;
+
 	// クリップの高さの範囲と比べられるよう、ゲーム内の高さをモデルの単位へ戻す。
 	plan.palmHeight = (palm.y - floorHeight) / scale;
 
@@ -195,6 +210,111 @@ bool EnemyPeekPlanner::TryPlanPeek(const PeekPointComponent& point, PeekPlan& pl
 	plan.clip = *chosenSlot;
 	plan.status = PeekPlanStatus::Ready;
 	return true;
+}
+
+bool EnemyPeekPlanner::TryFindPeekForDestination(const Vector3& destination, PeekPointComponent*& point, PeekPlan& plan) const
+{
+	point = nullptr;
+	float nearestDistanceSquared = (std::numeric_limits<float>::max)();
+	for (PeekPointComponent* candidate : PeekPointComponent::GetInstances())
+	{
+		Vector3 lookPosition;
+		// 使えない覗き場所と、見る位置が決まらない覗き場所は、行き先を確かめられないので候補にしない。
+		if (!candidate->IsUsable() || !candidate->TryGetLookPosition(lookPosition))
+		{
+			continue;
+		}
+
+		// 反応する範囲は「見る位置からの水平距離」で決めてあるため、高さの差は比べない。
+		// 行き先はNavMeshの面の高さ、見る位置は家具の陰の床より上にあり、高さをそろえないと範囲に入らなくなる。
+		Vector3 toDestination = destination - lookPosition;
+		toDestination.y = 0.0f;
+		const float distanceSquared = toDestination.LengthSquared();
+		const float triggerRadius = candidate->GetTriggerRadius();
+		if (distanceSquared > triggerRadius * triggerRadius || distanceSquared >= nearestDistanceSquared)
+		{
+			continue;
+		}
+
+		// 範囲に入っていても、立ち位置に立てない・高さに合うクリップが無い覗き場所は使えない。
+		PeekPlan candidatePlan;
+		if (!TryPlanPeek(*candidate, candidatePlan))
+		{
+			continue;
+		}
+
+		nearestDistanceSquared = distanceSquared;
+		point = candidate;
+		plan = candidatePlan;
+	}
+	return point != nullptr;
+}
+
+float EnemyPeekPlanner::GetPeekDuration(const PeekPlan& plan) const
+{
+	// 先読みでキャッシュに入れてあるため、ここではファイルを読まずに参照を取得するだけで済む。
+	const std::shared_ptr<const AnimationClip> clip =
+		ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(plan.clip.animationKey));
+	if (!clip)
+	{
+		return plan.clip.returnTime;
+	}
+	return static_cast<float>(clip->GetDurationSeconds());
+}
+
+float EnemyPeekPlanner::CalculateContactWeight(const PeekClipSlot& clip, float clipTime)
+{
+	// 手が家具へ向かう途中は、手を置く時刻に効かせ切るよう、伸ばし始めからの進み具合で割合を上げる。
+	// 時刻の設定が逆転していて区間の長さが0以下なら、割らずにその区間を飛ばす。
+	if (clipTime < clip.contactTime)
+	{
+		const float reachDuration = clip.contactTime - clip.reachStartTime;
+		if (reachDuration <= MathUtility::ZeroEpsilon)
+		{
+			return 0.0f;
+		}
+		return MathUtility::SmoothStep((clipTime - clip.reachStartTime) / reachDuration);
+	}
+
+	// 手を置いている間は、掌の点に合わせ切る。
+	if (clipTime <= clip.releaseTime)
+	{
+		return 1.0f;
+	}
+
+	// 手を戻す途中は、戻し終える時刻にアニメーションの腕へ戻り切るよう割合を下げる。
+	const float returnDuration = clip.returnTime - clip.releaseTime;
+	if (returnDuration <= MathUtility::ZeroEpsilon)
+	{
+		return 0.0f;
+	}
+	return 1.0f - MathUtility::SmoothStep((clipTime - clip.releaseTime) / returnDuration);
+}
+
+Vector3 EnemyPeekPlanner::CalculateWristCorrection(const PeekPlan& plan) const
+{
+	if (!mTransform)
+	{
+		return Vector3::Zero;
+	}
+
+	// クリップの手をつく点は「足元から見た右・上・前」なので、今の足元と体の向きで回してワールドの点に直す。
+	// 体の向きが水平に定まらない（真上・真下を向いている）ことは無いが、その場合は計画の向きを使う。
+	Vector3 forward;
+	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), forward))
+	{
+		forward = plan.facing;
+	}
+	// 上方向と水平な正面のCross積は、正面に対して右を向く水平な単位ベクトルになる。
+	const Vector3 right = Vector3::Up.Cross(forward);
+	const float scale = GetModelToWorldScale();
+	const Vector3 clipContact = mTransform->GetWorldPosition()
+		+ right * (plan.clip.contactOffset.x * scale)
+		+ Vector3::Up * (plan.clip.contactOffset.y * scale)
+		+ forward * (plan.clip.contactOffset.z * scale);
+
+	// クリップが手をつく点から掌の点までのずれ。家具の高さとクリップの手をつく高さの差が、主に上下のずれとして出る。
+	return plan.palmPosition - clipContact;
 }
 
 void EnemyPeekPlanner::DrawDebug(Renderer* renderer)
