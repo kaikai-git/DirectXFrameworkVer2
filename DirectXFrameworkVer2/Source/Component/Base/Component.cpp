@@ -57,15 +57,9 @@ void Component::DebugComponent()
 {
 #ifdef _DEBUG
 	// ComponentごとにIDを分け、同じ表示名のPropertyが別の入力項目と衝突しないようにする。
-	ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+	// Component名の見出しはInspectorのCollapsingHeaderが描くため、ここでは見出しを付けずに項目だけを並べる。
 	ImGui::PushID(this);
-
-	if (ImGui::TreeNode(GetTypeName()))
-	{
-		mProperties.DrawDebug();
-
-		ImGui::TreePop();
-	}
+	mProperties.DrawDebug();
 	ImGui::PopID();
 
 #endif // DEBUG
