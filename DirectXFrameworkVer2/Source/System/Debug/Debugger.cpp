@@ -23,7 +23,6 @@
 #include "SceneCameraController.h"
 #include "StaticMesh.h"
 
-#pragma execution_character_set("utf-8")
 Debugger::Debugger() : mIsInitialized(false)
 {
 

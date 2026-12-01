@@ -31,7 +31,7 @@ GameClearManager::GameClearManager(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("GameClearTitleObject", "Game Clear Title Object", mGameClearTitleObject);
 	// タイトルへ戻る操作はUIの決定なので、キーボードはEnter、ゲームパッドはAの画像を既定にする。
 	// 案内の帯はデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
-	mReturnHint.label = reinterpret_cast<const char*>(u8"タイトルに戻る");
+	mReturnHint.label = "タイトルに戻る";
 	mReturnHint.keyboardIconKey = "prompt_key_enter";
 	mReturnHint.gamepadIconKey = "prompt_pad_a_wide";
 	RegisterGameObjectProperty("ReturnHintBannerObject", "Return Hint Banner Object", mReturnHint.bannerObject);

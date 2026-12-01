@@ -11,8 +11,7 @@
 CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。
-	mHint.label = reinterpret_cast<const char*>(u8"しゃがむ");
+	mHint.label = "しゃがむ";
 	mHint.keyboardIconKey = "prompt_key_c";
 	mHint.gamepadIconKey = "prompt_pad_r3";
 

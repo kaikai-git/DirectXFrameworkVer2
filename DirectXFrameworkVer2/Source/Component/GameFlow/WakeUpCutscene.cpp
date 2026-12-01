@@ -48,9 +48,7 @@ namespace
 WakeUpCutscene::WakeUpCutscene(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// UITextが要求するUTF-8を保証し、コンパイラの実行文字コードによって既定の独白が文字化けしないようにする。
-	constexpr std::u8string_view DefaultMessage = u8"ここはどこだ、はやくここから脱出しなければ";
-	mMessageText.assign(DefaultMessage.begin(), DefaultMessage.end());
+	mMessageText = "ここはどこだ、はやくここから脱出しなければ";
 	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
 	RegisterGameObjectProperty("CameraObject", "Camera Object", mCameraObject);
 	RegisterGameObjectProperty("BlackoutObject", "Blackout Object", mBlackoutObject);

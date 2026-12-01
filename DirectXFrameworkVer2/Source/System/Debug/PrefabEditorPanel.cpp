@@ -8,8 +8,6 @@
 #include <algorithm>
 #include <cstring>
 
-#pragma execution_character_set("utf-8")
-
 void PrefabEditorPanel::DrawPrefabList(GameObject*& selectedObject)
 {
 	ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());

@@ -9,10 +9,10 @@
 MoveTutorialTrigger::MoveTutorialTrigger(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	mWalkHint.label = reinterpret_cast<const char*>(u8"歩く");
+	mWalkHint.label = "歩く";
 	mWalkHint.keyboardIconKey = "prompt_key_wasd";
 	mWalkHint.gamepadIconKey = "prompt_pad_ls";
-	mDashHint.label = reinterpret_cast<const char*>(u8"走る");
+	mDashHint.label = "走る";
 	mDashHint.keyboardIconKey = "prompt_key_shift";
 	mDashHint.gamepadIconKey = "prompt_pad_l3";
 	RegisterGameObjectProperty("CutsceneObject", "Cutscene Object", mCutsceneObject);

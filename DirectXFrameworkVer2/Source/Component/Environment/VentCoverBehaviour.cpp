@@ -14,8 +14,7 @@ namespace
 VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。
-	mPromptName = reinterpret_cast<const char*>(u8"通気口のカバー");
+	mPromptName = "通気口のカバー";
 
 	RegisterFloatProperty("RemoveDuration", "Remove Duration", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
 	RegisterStringProperty("RequiredItemId", "Required Item Id", mRequiredItemId);

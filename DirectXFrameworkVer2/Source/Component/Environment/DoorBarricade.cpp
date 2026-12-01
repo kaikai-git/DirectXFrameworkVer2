@@ -24,8 +24,7 @@ namespace
 DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。
-	mPromptName = reinterpret_cast<const char*>(u8"打ち付けられた板");
+	mPromptName = "打ち付けられた板";
 
 	RegisterIntProperty("PlankCount", "Plank Count", mPlankCount, 1.0f, 1, MaxPlankCount);
 	RegisterFloatProperty("PryDuration", "Pry Duration", mPryDuration, 0.1f, MinPryDuration, 120.0f);

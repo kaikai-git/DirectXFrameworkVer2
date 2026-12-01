@@ -73,7 +73,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\Environment;$(ProjectDir)Source\Component\GameFlow;$(ProjectDir)Source\Component\Player;$(ProjectDir)Source\Component\Title;$(ProjectDir)Source\Component\UI;$(ProjectDir)Source\Component\UI\Title;$(ProjectDir)Source\Interact;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Render\PostProcess;$(ProjectDir)Source\System\Render\Shadow;$(ProjectDir)Source\System\Render\Text;$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/FS /utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <!-- 実行時はRenderer::CompileShaderがHLSLの隣の.csoを読み込むため、同じ場所へ出力する。
          実行時のコンパイル（vs_5_0/ps_5_0）と同じ結果になるよう、シェーダーモデルとエントリポイントを全シェーダーでそろえる。 -->
