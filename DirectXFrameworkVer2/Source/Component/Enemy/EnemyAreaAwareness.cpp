@@ -439,12 +439,6 @@ void EnemyAreaAwareness::ObserveNodes()
 {
 	mNodesInView = 0;
 
-	// デバッグ設定で周囲の確認を止めている間は、どこも見ていないものとして扱い、未確認度を増やし続け、存在確率も消さない。
-	if (EnemyPerceptionDebugSettings::IsAreaObservationBlocked())
-	{
-		return;
-	}
-
 	const int nodeCount = mMap.GetNodeCount();
 	if (!mEnemyVision || nodeCount == 0)
 	{

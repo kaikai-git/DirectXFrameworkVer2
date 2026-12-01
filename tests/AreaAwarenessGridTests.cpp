@@ -11,7 +11,6 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "SoundDataBase.h"
-#include "System/Debug/EnemyPerceptionDebugSettings.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
 #include <chrono>
@@ -557,7 +556,7 @@ namespace
 
 	/**
 	 * @brief 敵の視界で、正面のノードだけが見え、壁の奥と背後は見えないこと、
-	 * 未確認度が時間で戻ること、レイの本数の上限と、場所の確認を止めるデバッグ設定を確かめる。
+	 * 見えなくなった場所の未確認度が時間で戻ることと、レイの本数の上限を確かめる。
 	 * あわせて、存在確率が見えない場所にだけ残ることと、グリッドの作り直しで推測をやめることを確かめる
 	 */
 	void TestObservation(Scene* scene)
@@ -608,12 +607,14 @@ namespace
 		Require(UnseenNear(map, behindWall) == 1.0f, "A node behind the wall must stay unseen");
 		Require(UnseenNear(map, behindEnemy) == 1.0f, "A node behind the enemy must stay unseen");
 
-		// 場所の確認を止めている間は見えなくなり、未確認度は戻るまでの秒数の割合だけ増える。
-		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(true);
+		// 後ろを向かせて正面のノードを視界から外すと、未確認度は戻るまでの秒数の割合だけ増える。
+		// 背後のノードは代わりに見えるようになるため、見えていない場所だけが戻ることもあわせて確かめられる。
+		const Quaternion facingRotation = enemy->GetTransform()->GetLocalRotation();
+		enemy->GetTransform()->SetLocalRotation(facingRotation * Quaternion::CreateFromAxisAngle(Vector3::Up, DirectX::XM_PI));
 		awareness->UpdateRuntime(30.0f);
 		Require(std::fabs(UnseenNear(map, nearAhead) - 0.5f) <= MathUtility::ZeroEpsilon, "Unseen must recover by half in half of the recovery time");
-		Require(awareness->GetNodesInView() == 0, "Blocked observation must not count nodes in view");
-		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(false);
+		Require(UnseenNear(map, behindEnemy) <= MathUtility::ZeroEpsilon, "A node behind the enemy must be seen after turning around");
+		enemy->GetTransform()->SetLocalRotation(facingRotation);
 
 		// レイを1フレーム1本に制限すると、1フレームで見えるノードは1つまでになる。
 		// 経過時間60秒で全ノードを未確認に戻してから観測する。
@@ -660,7 +661,6 @@ namespace
 		awareness->UpdateRuntime(0.0f);
 		Require(!map.HasPresence(), "Rebuilding the grid must stop the presence estimate");
 
-		EnemyPerceptionDebugSettings::SetAreaObservationBlocked(false);
 		enemy->Destroy();
 		wall->Destroy();
 	}

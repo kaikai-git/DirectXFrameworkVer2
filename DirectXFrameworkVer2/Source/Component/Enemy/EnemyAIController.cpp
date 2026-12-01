@@ -31,6 +31,8 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	// 切り替えの効果を直下のCan See Player / Heard Soundで確かめられるよう、確認専用値より先に登録する。
 	RegisterCustomProperty(PropertyFlags::Debug, []
 		{
+			// プレイヤーの発見（EnemyAreaAwarenessで存在確率をプレイヤーの位置へ集める処理を含む）だけを止め、
+			// 周りの場所の確認（未確認度を0に戻し、見えた場所の存在確率を消す処理）は続ける。
 			bool isPlayerVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
 			if (ImGui::Checkbox("Block Player Vision", &isPlayerVisionBlocked))
 			{
@@ -44,16 +46,6 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
 			ImGui::SetItemTooltip("敵が古時計の鐘も含めて、すべての音を無視する。");
-
-			// Block Player Visionはプレイヤーの発見（EnemyAreaAwarenessで存在確率をプレイヤーの位置へ集める処理を含む）だけを止め、
-			// 周りの場所の確認（未確認度を0に戻し、見えた場所の存在確率を消す処理）は続ける。
-			// 場所の確認だけを止めたい場合のために、別のスイッチにする。
-			bool isAreaObservationBlocked = EnemyPerceptionDebugSettings::IsAreaObservationBlocked();
-			if (ImGui::Checkbox("Block Area Observation", &isAreaObservationBlocked))
-			{
-				EnemyPerceptionDebugSettings::SetAreaObservationBlocked(isAreaObservationBlocked);
-			}
-			ImGui::SetItemTooltip("敵が視覚で場所を確かめなくなる。\nどの場所も未確認度が上がり続け、プレイヤーがいない場所として除外されなくなる。");
 		});
 
 	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。
