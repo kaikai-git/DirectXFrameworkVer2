@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <imgui.h>
 #include <iterator>
+
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @param owner 所有するゲームオブジェクト
@@ -35,14 +36,14 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			{
 				EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(isPlayerVisionBlocked);
 			}
-			ImGui::SetItemTooltip("The enemy cannot find the player by sight.");
+			ImGui::SetItemTooltip("敵が視覚でプレイヤーを見つけられなくなる。");
 
 			bool isHearingMuted = EnemyPerceptionDebugSettings::IsHearingMuted();
 			if (ImGui::Checkbox("Mute Enemy Hearing", &isHearingMuted))
 			{
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
-			ImGui::SetItemTooltip("The enemy ignores every sound, including the clock chime.");
+			ImGui::SetItemTooltip("敵が古時計の鐘も含めて、すべての音を無視する。");
 
 			// Block Player Visionはプレイヤーの発見（EnemyAreaAwarenessで存在確率をプレイヤーの位置へ集める処理を含む）だけを止め、
 			// 周りの場所の確認（未確認度を0に戻し、見えた場所の存在確率を消す処理）は続ける。
@@ -52,7 +53,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			{
 				EnemyPerceptionDebugSettings::SetAreaObservationBlocked(isAreaObservationBlocked);
 			}
-			ImGui::SetItemTooltip("The enemy stops checking places by sight, so every place keeps becoming unseen and no place is ruled out from the player's presence.");
+			ImGui::SetItemTooltip("敵が視覚で場所を確かめなくなる。\nどの場所も未確認度が上がり続け、プレイヤーがいない場所として除外されなくなる。");
 		});
 
 	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。
@@ -71,7 +72,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 					EnemyViewDebugSettings::SetTarget(mOwner->GetUUID());
 				}
 			}
-			ImGui::SetItemTooltip("Shows the Scene view from this enemy's eyes. The screen's left and right edges match View Angle.");
+			ImGui::SetItemTooltip("この敵の目から見た景色をSceneビューに表示する。\n画面の左右の端がView Angleの端に一致する。");
 		});
 
 	// 調理や巡回の流れを、きっかけや移動を待たずに短時間で確かめるためのデバッグ用操作。
@@ -83,7 +84,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			{
 				EnemyBehaviorDebugSettings::SetTimeScale(timeScale);
 			}
-			ImGui::SetItemTooltip("Multiplies the enemy's movement, animation and AI timers. 0 freezes it. Ctrl+Click to type a value.");
+			ImGui::SetItemTooltip("敵の移動・アニメーション・AIのタイマーに掛ける倍率。0で止まる。\nCtrl+クリックで数値を入力できる。");
 
 			// スライダーでは1倍ちょうどへ戻しにくいため、よく使う倍率をボタンで選べるようにする。
 			constexpr float TimeScalePresets[] = { 0.5f, 1.0f, 2.0f, 5.0f, 10.0f };
@@ -106,7 +107,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			{
 				EnemyBehaviorDebugSettings::SetCookingSkipped(isCookingSkipped);
 			}
-			ImGui::SetItemTooltip("Even with Start Cooking on, the enemy begins by patrolling when Play starts.");
+			ImGui::SetItemTooltip("Start Cookingが有効でも、Play開始時に巡回から始める。");
 
 			// ステートはPlay開始時に作られるため、Edit中は切り替える対象が無い。
 			ImGui::BeginDisabled(!mOwner->IsRuntimeStarted());
@@ -115,7 +116,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 				ForcePatrol();
 			}
 			ImGui::EndDisabled();
-			ImGui::SetItemTooltip("Switches the enemy to Patrol and clears its suspicion. Available during Play.");
+			ImGui::SetItemTooltip("敵を巡回へ切り替え、疑念度を0に戻す。Play中だけ使える。");
 		});
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。

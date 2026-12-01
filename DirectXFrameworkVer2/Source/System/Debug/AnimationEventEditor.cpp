@@ -267,7 +267,7 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, float durati
 		if (hoveredIndex >= 0)
 		{
 			const AnimationEvent& hovered = events[hoveredIndex];
-			ImGui::SetTooltip("%s %s\n%.3f s", hovered.name.c_str(), hovered.stringParameter.c_str(), hovered.time);
+			ImGui::SetTooltip("%s %s\n%.3f 秒", hovered.name.c_str(), hovered.stringParameter.c_str(), hovered.time);
 		}
 	}
 	return hasRequestedTime;
@@ -389,7 +389,7 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 	}
 
 	hasChanged |= ImGui::Checkbox("Always Fire", &animationEvent.alwaysFire);
-	ImGui::SetItemTooltip("Fire even while this clip is not the heaviest one in a cross fade.");
+	ImGui::SetItemTooltip("クロスフェード中、このクリップの重みが一番大きくなくてもイベントを発火する。");
 
 	if (ImGui::Button("Go To"))
 	{

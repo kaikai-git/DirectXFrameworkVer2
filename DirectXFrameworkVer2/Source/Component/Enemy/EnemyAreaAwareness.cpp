@@ -93,7 +93,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 		{
 			ImGui::DragFloat("Node Spacing", &mNodeSpacing, 0.1f, MinNodeSpacing, MaxNodeSpacing, "%.2f");
 			mIsEditingSpacing = ImGui::IsItemActive();
-			ImGui::SetItemTooltip("Distance between grid nodes. The grid is rebuilt when you release the slider.");
+			ImGui::SetItemTooltip("グリッドのノードの間隔。スライダーを離したときにグリッドを作り直す。");
 		});
 
 	RegisterBoolProperty("DrawNodes", "Draw Nodes", mDrawNodes);
@@ -123,7 +123,7 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 			{
 				mIsRebuildRequested = true;
 			}
-			ImGui::SetItemTooltip("Rebuilds the grid from the enemy's position. It also rebuilds automatically when the NavMesh, Node Spacing or the enemy's area changes.");
+			ImGui::SetItemTooltip("敵の位置からグリッドを作り直す。\nNavMesh・Node Spacing・敵のいるエリアが変わったときも自動で作り直す。");
 		});
 }
 
