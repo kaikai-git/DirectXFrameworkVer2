@@ -197,7 +197,7 @@ void Debugger::ShowPerformanceWindow()
 {
 
     ImGui::SetNextWindowSize(ImVec2(430, 430), ImGuiCond_FirstUseEver);
-    if (!ImGui::Begin("Performance"))
+    if (!ImGui::Begin("パフォーマンス###Performance"))
     {
         ImGui::End();
         return;
@@ -225,15 +225,15 @@ void Debugger::ShowPerformanceWindow()
 
 
     ImGui::Text("FPS: %.1f", fps);
-    ImGui::Text("Frame:  %.3f ms (avg %.3f)", mLatestFrameTimeMs, average(mFrameTimeHistory));
-    ImGui::Text("Update: %.3f ms (avg %.3f)", mLatestUpdateTimeMs, average(mUpdateTimeHistory));
-    ImGui::Text("Draw:   %.3f ms (avg %.3f)", mLatestDrawTimeMs, average(mDrawTimeHistory));
+    ImGui::Text("フレーム:  %.3f ms (平均 %.3f)", mLatestFrameTimeMs, average(mFrameTimeHistory));
+    ImGui::Text("更新:      %.3f ms (平均 %.3f)", mLatestUpdateTimeMs, average(mUpdateTimeHistory));
+    ImGui::Text("描画:      %.3f ms (平均 %.3f)", mLatestDrawTimeMs, average(mDrawTimeHistory));
 
 
     const float updateAndDrawTimeMs = mLatestUpdateTimeMs + mLatestDrawTimeMs;
     const float cpuUsageInFrame = mLatestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / mLatestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
 
-    ImGui::Text("CPU work in frame: %.1f%%", cpuUsageInFrame);
+    ImGui::Text("フレーム内のCPU処理の割合: %.1f%%", cpuUsageInFrame);
 
     const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
     size_t componentCount = 0;
@@ -243,10 +243,10 @@ void Debugger::ShowPerformanceWindow()
     }
 
     ImGui::Separator();
-    ImGui::Text("GameObjects: %zu", objects.size());    //ゲームオブジェクト数表示
-    ImGui::Text("Components:  %zu", componentCount);    //コンポーネント数表示
+    ImGui::Text("GameObject数: %zu", objects.size());    //ゲームオブジェクト数表示
+    ImGui::Text("コンポーネント数: %zu", componentCount);    //コンポーネント数表示
 
-    ImGui::SeparatorText("History (latest 180 frames)");
+    ImGui::SeparatorText("履歴 (直近180フレーム)");
     const float graphMax = (std::max)({
         16.67f,
         *std::max_element(mFrameTimeHistory.begin(), mFrameTimeHistory.end()),
@@ -270,9 +270,9 @@ void Debugger::ShowPerformanceWindow()
             graphMax,
             ImVec2(0.0f, 70.0f));
     };
-    plotHistory("Frame ms", mFrameTimeHistory.data());
-    plotHistory("Update ms", mUpdateTimeHistory.data());
-    plotHistory("Draw ms", mDrawTimeHistory.data());
+    plotHistory("フレーム (ms)", mFrameTimeHistory.data());
+    plotHistory("更新 (ms)", mUpdateTimeHistory.data());
+    plotHistory("描画 (ms)", mDrawTimeHistory.data());
 
     ImGui::End();
 }

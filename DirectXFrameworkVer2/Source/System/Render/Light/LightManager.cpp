@@ -497,7 +497,7 @@ void LightManager::LoadLightSetting()
 {
 	if (mFilePath.empty() || !std::filesystem::exists(mFilePath))
 	{
-		mLastFileResult = "Light settings file was not found. Using defaults.";
+		mLastFileResult = "ライト設定ファイルが見つからないため、初期値を使います。";
 		return;
 	}
 
@@ -506,7 +506,7 @@ void LightManager::LoadLightSetting()
 		std::ifstream file(mFilePath);
 		if (!file)
 		{
-			mLastFileResult = "Failed to open light settings file.";
+			mLastFileResult = "ライト設定ファイルを開けませんでした。";
 			return;
 		}
 
@@ -518,11 +518,11 @@ void LightManager::LoadLightSetting()
 		// ゲーム用のキーが無い古い設定では、Play開始で明るさが変わらないよう編集用と同じ値から始める。
 		mGameAmbient = mEditorAmbient;
 		ReadAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
-		mLastFileResult = "Light settings loaded.";
+		mLastFileResult = "ライト設定を読み込みました。";
 	}
 	catch (const std::exception& exception)
 	{
-		mLastFileResult = "Failed to load light settings.";
+		mLastFileResult = "ライト設定の読み込みに失敗しました。";
 		std::cerr << "Failed to load light settings: "
 			<< exception.what() << std::endl;
 	}
@@ -593,7 +593,7 @@ void LightManager::DebugWindow()
 	if (ImGui::Button("ライト設定を保存"))
 	{
 		SaveLightSetting();
-		mLastFileResult = "Light settings saved.";
+		mLastFileResult = "ライト設定を保存しました。";
 	}
 
 	ImGui::SameLine();

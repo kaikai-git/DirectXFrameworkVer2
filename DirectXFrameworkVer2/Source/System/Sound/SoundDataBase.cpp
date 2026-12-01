@@ -71,13 +71,13 @@ const SoundData& SoundDataBase::GetDefinition(SELabel label) const
 
 void SoundDataBase::DebugWindow()
 {
-	if (!ImGui::Begin("Sound Database"))
+	if (!ImGui::Begin("サウンドデータベース###Sound Database"))
 	{
 		ImGui::End();
 		return;
 	}
 
-	ImGui::TextUnformatted("Asset and Loop changes are applied after restart.");
+	ImGui::TextUnformatted("アセットとループの変更は再起動後に反映されます。");
 
 	for (size_t index = 0; index < mDefinitions.size(); ++index)
 	{
@@ -92,13 +92,13 @@ void SoundDataBase::DebugWindow()
 		ImGui::PopID();
 	}
 
-	if (ImGui::Button("Save Sound Database"))
+	if (ImGui::Button("サウンドデータベースを保存"))
 	{
 		Save();
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Sound Database"))
+	if (ImGui::Button("サウンドデータベースを再読み込み"))
 	{
 		Load();
 	}
@@ -119,14 +119,14 @@ void SoundDataBase::DrawDefinitionGUI(
 {
 	//音データを選択
 	AssetSelectorGUI::Draw(
-		"Sound Asset",
+		"サウンドアセット",
 		definition.assetKey,
 		AssetRegistry::GetInstance().GetSoundMap(),
-		"<Select Sound>");
+		"<サウンドを選択>");
 
-	ImGui::SliderFloat("Base Volume", &definition.baseVolume, 0.0f, 1.0f);
-	ImGui::Checkbox("Loop", &definition.loop);
-	ImGui::Checkbox("Affects Gameplay", &definition.affectsGameplay);
+	ImGui::SliderFloat("基本音量", &definition.baseVolume, 0.0f, 1.0f);
+	ImGui::Checkbox("ループ再生", &definition.loop);
+	ImGui::Checkbox("ゲームプレイに影響", &definition.affectsGameplay);
 
 	//ゲームに影響しない音ならここまでを表示
 	if (!definition.affectsGameplay)
@@ -136,9 +136,9 @@ void SoundDataBase::DrawDefinitionGUI(
 
 	//以下ゲームに影響する音の設定
 	ImGui::Indent();
-	ImGui::DragFloat("Max Distance", &definition.maxDistance, 0.1f, 0.0f, 1000.0f);
+	ImGui::DragFloat("最大到達距離", &definition.maxDistance, 0.1f, 0.0f, 1000.0f);
 
-	if (ImGui::BeginCombo("Event Type", EnumUtility::GetName(definition.eventType)))
+	if (ImGui::BeginCombo("イベントの種類", EnumUtility::GetName(definition.eventType)))
 	{
 		for (SoundEventType eventType : EnumUtility::GetValues<SoundEventType>())
 		{
@@ -150,7 +150,7 @@ void SoundDataBase::DrawDefinitionGUI(
 		ImGui::EndCombo();
 	}
 
-	ImGui::Text("Current Type: %s", EnumUtility::GetName(definition.eventType));
+	ImGui::Text("現在の種類: %s", EnumUtility::GetName(definition.eventType));
 	ImGui::Unindent();
 }
 
