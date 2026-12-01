@@ -101,7 +101,7 @@ void PatrolRouteComponent::AddPoint(GameObject* pointObject)
 
 void PatrolRouteComponent::DrawPointList()
 {
-	ImGui::TextUnformatted("Patrol Points (visited in this order)");
+	ImGui::TextUnformatted("巡回地点（この順に回る）");
 
 	for (std::size_t index = 0; index < mPoints.size(); ++index)
 	{
@@ -123,27 +123,27 @@ void PatrolRouteComponent::DrawPointList()
 		const bool moveDownRequested = ImGui::ArrowButton("##Down", ImGuiDir_Down);
 		ImGui::EndDisabled();
 		ImGui::SameLine();
-		const bool removeRequested = ImGui::Button("Remove");
+		const bool removeRequested = ImGui::Button("削除");
 
 		// 巡回で飛ばされる地点は、理由を横に出して設定の誤りに気付けるようにする。
 		if (!GetPoint(index))
 		{
 			const GameObject* pointObject = mPoints[index].Get();
-			const char* reason = "disabled";
+			const char* reason = "無効";
 			if (mPoints[index].GetUUID().empty())
 			{
-				reason = "not set";
+				reason = "未設定";
 			}
 			else if (!pointObject)
 			{
-				reason = "missing";
+				reason = "見つからない";
 			}
 			else if (!IsPatrolPointObject(pointObject))
 			{
-				reason = "no PatrolPointComponent";
+				reason = "PatrolPointComponentが無い";
 			}
 			ImGui::SameLine();
-			ImGui::TextDisabled("(skipped: %s)", reason);
+			ImGui::TextDisabled("（飛ばす: %s）", reason);
 		}
 
 		ImGui::PopID();
@@ -166,7 +166,7 @@ void PatrolRouteComponent::DrawPointList()
 		}
 	}
 
-	if (ImGui::Button("Add Point"))
+	if (ImGui::Button("地点を追加"))
 	{
 		mPoints.emplace_back();
 	}
@@ -174,7 +174,7 @@ void PatrolRouteComponent::DrawPointList()
 	// 中断からどの地点へ復帰するかを確かめられるよう、Play中は目指している番号を出す。
 	if (!mPoints.empty() && mOwner->IsRuntimeStarted())
 	{
-		ImGui::Text("Current Target: %d", static_cast<int>(GetCurrentIndex()) + 1);
+		ImGui::Text("今の目標: %d", static_cast<int>(GetCurrentIndex()) + 1);
 	}
 }
 

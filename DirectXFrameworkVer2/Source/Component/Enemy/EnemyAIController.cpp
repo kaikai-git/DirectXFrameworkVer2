@@ -35,7 +35,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			// プレイヤーの発見（EnemyAreaAwarenessで存在確率をプレイヤーの位置へ集める処理を含む）だけを止め、
 			// 周りの場所の確認（未確認度を0に戻し、見えた場所の存在確率を消す処理）は続ける。
 			bool isPlayerVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
-			if (ImGui::Checkbox("Block Player Vision", &isPlayerVisionBlocked))
+			if (ImGui::Checkbox("視覚でプレイヤーを見つけない", &isPlayerVisionBlocked))
 			{
 				EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(isPlayerVisionBlocked);
 			}
@@ -43,7 +43,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 
 			//敵の聴覚判定消去
 			bool isHearingMuted = EnemyPerceptionDebugSettings::IsHearingMuted();
-			if (ImGui::Checkbox("Mute Enemy Hearing", &isHearingMuted))
+			if (ImGui::Checkbox("音を聞かない", &isHearingMuted))
 			{
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
@@ -55,7 +55,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const bool isViewTarget = EnemyViewDebugSettings::IsTarget(mOwner->GetUUID());
-			if (ImGui::Button(isViewTarget ? "Exit Enemy View" : "View From This Enemy"))
+			if (ImGui::Button(isViewTarget ? "敵の視点をやめる" : "この敵の視点で見る"))
 			{
 				if (isViewTarget)
 				{
@@ -66,7 +66,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 					EnemyViewDebugSettings::SetTarget(mOwner->GetUUID());
 				}
 			}
-			ImGui::SetItemTooltip("この敵の目から見た景色をSceneビューに表示する。\n画面の左右の端がView Angleの端に一致する。");
+			ImGui::SetItemTooltip("この敵の目から見た景色をSceneビューに表示する。\n画面の左右の端が視野角の端に一致する。");
 		});
 
 	// 調理や巡回の流れを、きっかけや移動を待たずに短時間で確かめるためのデバッグ用操作。
@@ -74,7 +74,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			float timeScale = EnemyBehaviorDebugSettings::GetTimeScale();
-			if (ImGui::SliderFloat("Enemy Time Scale", &timeScale, 0.0f, GameObject::MaxTimeScale, "x%.2f"))
+			if (ImGui::SliderFloat("行動速度の倍率", &timeScale, 0.0f, GameObject::MaxTimeScale, "x%.2f"))
 			{
 				EnemyBehaviorDebugSettings::SetTimeScale(timeScale);
 			}
@@ -97,15 +97,15 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			}
 
 			bool isCookingSkipped = EnemyBehaviorDebugSettings::IsCookingSkipped();
-			if (ImGui::Checkbox("Skip Cooking On Play", &isCookingSkipped))
+			if (ImGui::Checkbox("Play開始時に調理を飛ばす", &isCookingSkipped))
 			{
 				EnemyBehaviorDebugSettings::SetCookingSkipped(isCookingSkipped);
 			}
-			ImGui::SetItemTooltip("Start Cookingが有効でも、Play開始時に巡回から始める。");
+			ImGui::SetItemTooltip("「調理から始める」が有効でも、Play開始時に巡回から始める。");
 
 			// ステートはPlay開始時に作られるため、Edit中は切り替える対象が無い。
 			ImGui::BeginDisabled(!mOwner->IsRuntimeStarted());
-			if (ImGui::Button("Start Patrol Now"))
+			if (ImGui::Button("今すぐ巡回を始める"))
 			{
 				ForcePatrol();
 			}
@@ -114,20 +114,20 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 		});
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("CanSeePlayer", "Can See Player", mEnemyAIBlackBoard.mCanSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterBoolProperty("HeardSound", "Heard Sound", mEnemyAIBlackBoard.mHeardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterBoolProperty("WasTouched", "Was Touched", mEnemyAIBlackBoard.mWasTouched, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("TimeSincePlayerSeen", "Time Since Player Seen", mEnemyAIBlackBoard.mTimeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("TimeSinceSoundHeard", "Time Since Sound Heard", mEnemyAIBlackBoard.mTimeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterVector3Property("LastKnownPlayerPosition", "Last Known Player Position", mEnemyAIBlackBoard.mLastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterVector3Property("LastHeardPosition", "Last Heard Position", mEnemyAIBlackBoard.mLastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("CanSeePlayer", "プレイヤーが見えている", mEnemyAIBlackBoard.mCanSeePlayer, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("HeardSound", "物音を聞いた", mEnemyAIBlackBoard.mHeardSound, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("WasTouched", "物が当たった", mEnemyAIBlackBoard.mWasTouched, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSincePlayerSeen", "プレイヤーを最後に見てからの秒数", mEnemyAIBlackBoard.mTimeSincePlayerSeen, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("TimeSinceSoundHeard", "最後に音を聞いてからの秒数", mEnemyAIBlackBoard.mTimeSinceSoundHeard, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastKnownPlayerPosition", "プレイヤーを最後に見た位置", mEnemyAIBlackBoard.mLastKnownPlayerPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterVector3Property("LastHeardPosition", "最後に音を聞いた位置", mEnemyAIBlackBoard.mLastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("SuspicionIncrease", "Suspicion Increase", mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("SuspicionDecrease", "Suspicion Decrease", mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("MinimumVisibility", "Minimum Visibility", mMinimumVisibility, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MinimumDistanceFactor", "Minimum Distance Factor", mMinimumDistanceFactor, 0.01f, 0.0f, 1.0f);
-	RegisterBoolProperty("StartCooking", "Start Cooking", mStartCooking);
+	RegisterFloatProperty("SuspicionIncrease", "疑念度の上がる速さ", mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("SuspicionDecrease", "疑念度の下がる速さ", mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("MinimumVisibility", "暗闇での最低の視認係数", mMinimumVisibility, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MinimumDistanceFactor", "視界の端での最低の距離係数", mMinimumDistanceFactor, 0.01f, 0.0f, 1.0f);
+	RegisterBoolProperty("StartCooking", "調理から始める", mStartCooking);
 
 }
 
@@ -308,11 +308,11 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 void EnemyAIController::DebugComponent()
 {
 	Component::DebugComponent();
-	ImGui::Text("Player Illumination: %.3f", mEnemyAIBlackBoard.GetIllumination());
-	ImGui::Text("Player Visibility: %.3f", mEnemyAIBlackBoard.GetVisibility());
-	ImGui::Text("Suspicion: %.3f", mEnemyAIBlackBoard.GetSuspicion());
-	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "Suspicion");
+	ImGui::Text("プレイヤーの照度: %.3f", mEnemyAIBlackBoard.GetIllumination());
+	ImGui::Text("プレイヤーの見えている割合: %.3f", mEnemyAIBlackBoard.GetVisibility());
+	ImGui::Text("疑念度: %.3f", mEnemyAIBlackBoard.GetSuspicion());
+	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "疑念度");
 
 
-	ImGui::Text("Current State: %s", EnumUtility::GetName(mEnemyStateMachine.GetCurrentState()));
+	ImGui::Text("現在のステート: %s", EnumUtility::GetName(mEnemyStateMachine.GetCurrentState()));
 }

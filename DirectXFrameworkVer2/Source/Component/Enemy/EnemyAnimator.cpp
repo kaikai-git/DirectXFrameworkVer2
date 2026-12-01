@@ -21,29 +21,29 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterStringProperty("IdleAnimation", "IdleAnimation", mIdleAnimationKey);
-	RegisterStringProperty("WalkAnimation", "WalkAnimation", mWalkAnimationKey);
-	RegisterStringProperty("RunAnimation", "RunAnimation", mRunAnimationKey);
-	RegisterStringProperty("AttackAnimation", "AttackAnimation", mAttackAnimationKey);
-	RegisterStringProperty("CookAnimation", "CookAnimation", mCookAnimationKey);
-	RegisterStringProperty("CurrentAnimation", "CurrentAnimation", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("CrossFadeSeconds", "Cross Fade Seconds", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("AttackCrossFadeSeconds", "Attack Cross Fade Seconds", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("IdleAnimationSpeed", "Idle Animation Speed", mIdleAnimationSpeed, 0.01f, 0.0f, 3.0f);
-	RegisterFloatProperty("WalkAnimationSpeed", "Walk Animation Speed", mWalkAnimationSpeed, 0.01f, 0.0f, 3.0f);
-	RegisterFloatProperty("RunAnimationSpeed", "Run Animation Speed", mRunAnimationSpeed, 0.01f, 0.0f, 3.0f);
-	RegisterFloatProperty("AttackAnimationSpeed", "Attack Animation Speed", mAttackAnimationSpeed, 0.01f, 0.0f, 3.0f);
-	RegisterFloatProperty("CookAnimationSpeed", "Cook Animation Speed", mCookAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterStringProperty("IdleAnimation", "待機のクリップ", mIdleAnimationKey);
+	RegisterStringProperty("WalkAnimation", "歩きのクリップ", mWalkAnimationKey);
+	RegisterStringProperty("RunAnimation", "走りのクリップ", mRunAnimationKey);
+	RegisterStringProperty("AttackAnimation", "攻撃のクリップ", mAttackAnimationKey);
+	RegisterStringProperty("CookAnimation", "調理のクリップ", mCookAnimationKey);
+	RegisterStringProperty("CurrentAnimation", "再生中のクリップ", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("CrossFadeSeconds", "切り替えの補間秒数", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("AttackCrossFadeSeconds", "攻撃への切り替えの補間秒数", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("IdleAnimationSpeed", "待機の再生速度", mIdleAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("WalkAnimationSpeed", "歩きの再生速度", mWalkAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("RunAnimationSpeed", "走りの再生速度", mRunAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("AttackAnimationSpeed", "攻撃の再生速度", mAttackAnimationSpeed, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("CookAnimationSpeed", "調理の再生速度", mCookAnimationSpeed, 0.01f, 0.0f, 3.0f);
 
-	RegisterStringProperty("NeckBone", "Neck Bone", mLookAtSettings.neckNodeName);
-	RegisterStringProperty("HeadBone", "Head Bone", mLookAtSettings.headNodeName);
-	RegisterFloatProperty("NeckLookShare", "Neck Look Share", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MaxLookYaw", "Max Look Yaw", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
-	RegisterFloatProperty("MaxLookPitch", "Max Look Pitch", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
-	RegisterFloatProperty("LookBlendSpeed", "Look Blend Speed", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("LookFollowSpeed", "Look Follow Speed", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("SuspicionForFullLook", "Suspicion For Full Look", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("LookWeight", "Look Weight", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterStringProperty("NeckBone", "首の骨", mLookAtSettings.neckNodeName);
+	RegisterStringProperty("HeadBone", "頭の骨", mLookAtSettings.headNodeName);
+	RegisterFloatProperty("NeckLookShare", "首が受け持つ割合", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MaxLookYaw", "左右に向ける最大角度", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
+	RegisterFloatProperty("MaxLookPitch", "上下に向ける最大角度", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
+	RegisterFloatProperty("LookBlendSpeed", "顔を向ける割合の変わる速さ", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("LookFollowSpeed", "見る位置が追いつく速さ", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("SuspicionForFullLook", "顔を向け切る疑念度", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LookWeight", "顔を向けている割合", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 /** @brief シーン読込中に全候補を準備し、最初の追跡・攻撃でもFBX読込を発生させない */

@@ -26,16 +26,16 @@ EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("TurnSpeed", "Turn Speed", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
-	RegisterSoundListProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
-	RegisterSoundListProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
-	RegisterSoundListProperty("WalkWeaponDragSounds", "Walk Weapon Drag Sounds", mWalkWeaponDragSounds);
-	RegisterSoundListProperty("DashWeaponDragSounds", "Dash Weapon Drag Sounds", mDashWeaponDragSounds);
-	RegisterFloatProperty("WalkWeaponDragInterval", "Walk Weapon Drag Interval", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
-	RegisterFloatProperty("DashWeaponDragInterval", "Dash Weapon Drag Interval", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
-	RegisterFloatProperty("WeaponDragVolume", "Weapon Drag Volume", mWeaponDragVolume, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("WalkSpeed", "歩く速さ", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashSpeed", "走る速さ", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("TurnSpeed", "振り向く速さ (度/秒)", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
+	RegisterSoundListProperty("WalkFootstepSounds", "歩きの足音", mWalkFootstepSounds);
+	RegisterSoundListProperty("DashFootstepSounds", "走りの足音", mDashFootstepSounds);
+	RegisterSoundListProperty("WalkWeaponDragSounds", "歩きの武器を引きずる音", mWalkWeaponDragSounds);
+	RegisterSoundListProperty("DashWeaponDragSounds", "走りの武器を引きずる音", mDashWeaponDragSounds);
+	RegisterFloatProperty("WalkWeaponDragInterval", "歩きの引きずる音の間隔", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("DashWeaponDragInterval", "走りの引きずる音の間隔", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("WeaponDragVolume", "引きずる音の音量", mWeaponDragVolume, 0.05f, 0.0f, 1.0f);
 }
 
 void EnemyMover::RegisterSoundListProperty(const char* key, const char* label, std::vector<SELabel>& sounds)

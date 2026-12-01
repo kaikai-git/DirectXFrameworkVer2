@@ -175,6 +175,7 @@ public:
 
 		ComponentProperty property;
 		property.flags = flags;
+		property.key = key;
 		property.drawDebug = [valuePointer, label, optionValues]
 		{
 			if (optionValues.empty())

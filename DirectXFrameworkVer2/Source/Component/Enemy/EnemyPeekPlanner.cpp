@@ -43,14 +43,14 @@ EnemyPeekPlanner::EnemyPeekPlanner(GameObject* owner, int updateOrder)
 	{
 		const std::string name = EnumUtility::GetName(height);
 		PeekClipSlot& slot = GetClipSlot(height);
-		RegisterStringProperty("Peek" + name + "Animation", "Peek " + name + " Animation", slot.animationKey);
-		RegisterVector3Property("Peek" + name + "ContactOffset", "Peek " + name + " Contact Offset (right/up/forward)", slot.contactOffset, 0.1f, -500.0f, 500.0f);
-		RegisterFloatProperty("Peek" + name + "MinPalmHeight", "Peek " + name + " Min Palm Height", slot.minPalmHeight, 0.1f, 0.0f, 500.0f);
-		RegisterFloatProperty("Peek" + name + "MaxPalmHeight", "Peek " + name + " Max Palm Height", slot.maxPalmHeight, 0.1f, 0.0f, 500.0f);
-		RegisterFloatProperty("Peek" + name + "ReachStartTime", "Peek " + name + " Reach Start Time", slot.reachStartTime, 0.01f, 0.0f, 30.0f);
-		RegisterFloatProperty("Peek" + name + "ContactTime", "Peek " + name + " Contact Time", slot.contactTime, 0.01f, 0.0f, 30.0f);
-		RegisterFloatProperty("Peek" + name + "ReleaseTime", "Peek " + name + " Release Time", slot.releaseTime, 0.01f, 0.0f, 30.0f);
-		RegisterFloatProperty("Peek" + name + "ReturnTime", "Peek " + name + " Return Time", slot.returnTime, 0.01f, 0.0f, 30.0f);
+		RegisterStringProperty("Peek" + name + "Animation", "覗き込み(" + name + ") クリップ", slot.animationKey);
+		RegisterVector3Property("Peek" + name + "ContactOffset", "覗き込み(" + name + ") 手をつく点 (右/上/前)", slot.contactOffset, 0.1f, -500.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "MinPalmHeight", "覗き込み(" + name + ") 掌の高さの下限", slot.minPalmHeight, 0.1f, 0.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "MaxPalmHeight", "覗き込み(" + name + ") 掌の高さの上限", slot.maxPalmHeight, 0.1f, 0.0f, 500.0f);
+		RegisterFloatProperty("Peek" + name + "ReachStartTime", "覗き込み(" + name + ") 手を伸ばし始める時刻", slot.reachStartTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ContactTime", "覗き込み(" + name + ") 手を置く時刻", slot.contactTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ReleaseTime", "覗き込み(" + name + ") 手を離し始める時刻", slot.releaseTime, 0.01f, 0.0f, 30.0f);
+		RegisterFloatProperty("Peek" + name + "ReturnTime", "覗き込み(" + name + ") 手を戻し終える時刻", slot.returnTime, 0.01f, 0.0f, 30.0f);
 	}
 }
 

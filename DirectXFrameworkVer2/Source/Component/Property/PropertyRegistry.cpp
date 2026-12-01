@@ -137,6 +137,7 @@ namespace
 		const bool hasRange = minimum < maximum;
 		ComponentProperty property;
 		property.flags = flags;
+		property.key = key;
 		property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange, drag]
 		{
 			// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
@@ -179,6 +180,11 @@ void PropertyRegistry::DrawDebug()
 		ImGui::PushID(static_cast<int>(propertyIndex));
 		ImGui::BeginDisabled(HasFlag(property.flags, PropertyFlags::ReadOnly));
 		property.drawDebug();
+		// 表示名からはコード上の名前が分からないため、項目に乗せたときにJSONのキーを出して、検索の手掛かりにする。
+		if (!property.key.empty())
+		{
+			ImGui::SetItemTooltip("%s", property.key.c_str());
+		}
 		ImGui::EndDisabled();
 		ImGui::PopID();
 	}
@@ -275,6 +281,7 @@ void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& va
 	bool* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		ImGui::Checkbox(label.c_str(), valuePointer);
@@ -305,6 +312,7 @@ void PropertyRegistry::RegisterString(std::string key, std::string label, std::s
 	std::string* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		char buffer[256]{};
@@ -378,6 +386,7 @@ void PropertyRegistry::RegisterColor3(
 	DirectX::SimpleMath::Vector3* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label, minimum, maximum]
 	{
 		if (ImGui::ColorEdit3(label.c_str(), &valuePointer->x))
@@ -479,6 +488,7 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 	auto* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		ImGui::ColorEdit4(label.c_str(), &valuePointer->x);
@@ -526,6 +536,7 @@ void PropertyRegistry::RegisterGameObjectProperty(
 	GameObjectReference* referencePointer = &reference;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [referencePointer, label]
 	{
 		referencePointer->DebugGUI(label.c_str());

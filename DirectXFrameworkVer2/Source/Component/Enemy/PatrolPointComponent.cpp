@@ -16,8 +16,8 @@ namespace
 PatrolPointComponent::PatrolPointComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("WaitTime", "Wait Time (sec)", mWaitTime, 0.1f, 0.0f, 600.0f);
-	RegisterBoolProperty("PatrolEnabled", "Use For Patrol", mIsPatrolEnabled);
+	RegisterFloatProperty("WaitTime", "待つ時間 (秒)", mWaitTime, 0.1f, 0.0f, 600.0f);
+	RegisterBoolProperty("PatrolEnabled", "巡回に使う", mIsPatrolEnabled);
 }
 
 bool PatrolPointComponent::IsUsable() const
