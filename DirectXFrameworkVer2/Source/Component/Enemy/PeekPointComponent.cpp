@@ -23,9 +23,9 @@ PeekPointComponent::PeekPointComponent(GameObject* owner, int updateOrder)
 {
 	sInstances.push_back(this);
 
-	RegisterVector3Property("LookOffset", "見る位置のずれ (右/上/前)", mLookOffset, 0.1f, -100.0f, 100.0f);
-	RegisterFloatProperty("TriggerRadius", "反応する範囲", mTriggerRadius, 0.1f, 0.0f, 200.0f);
-	RegisterBoolProperty("PeekEnabled", "覗き込みに使う", mIsPeekEnabled);
+	RegisterVector3Property("LookOffset", "注視位置のオフセット (右/上/前)", mLookOffset, 0.1f, -100.0f, 100.0f);
+	RegisterFloatProperty("TriggerRadius", "反応半径", mTriggerRadius, 0.1f, 0.0f, 200.0f);
+	RegisterBoolProperty("PeekEnabled", "覗き込みに使用", mIsPeekEnabled);
 }
 
 PeekPointComponent::~PeekPointComponent()

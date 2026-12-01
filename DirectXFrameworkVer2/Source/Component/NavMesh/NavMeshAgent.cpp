@@ -13,10 +13,10 @@ NavMeshAgent::NavMeshAgent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("MoveSpeed", "MoveSpeed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("StoppingDistance", "StoppingDistance", mStoppingDistance, 0.1f, 0.1f, 10.0f);
-	RegisterBoolProperty("DrawPath", "Draw Path", mDrawPath);
-	RegisterFloatProperty("PathLineWidth", "Path Line Width (px)", mPathLineWidth, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("MoveSpeed", "移動速度", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("StoppingDistance", "停止距離", mStoppingDistance, 0.1f, 0.1f, 10.0f);
+	RegisterBoolProperty("DrawPath", "経路描画", mDrawPath);
+	RegisterFloatProperty("PathLineWidth", "経路線の太さ (px)", mPathLineWidth, 0.1f, 1.0f, 20.0f);
 
 }
 

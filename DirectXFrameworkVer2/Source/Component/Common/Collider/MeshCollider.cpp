@@ -250,7 +250,7 @@ MeshCollider::MeshCollider(GameObject* owner, int updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawMeshEdges", "Draw Mesh Edges", mDrawMeshEdges);
+	RegisterBoolProperty("DrawMeshEdges", "メッシュの辺の描画", mDrawMeshEdges);
 
 }
 
@@ -879,10 +879,10 @@ bool MeshCollider::IntersectsBounds(
 void MeshCollider::DebugComponent()
 {
 	Component::DebugComponent();
-	ImGui::Text("Collision triangles: %zu", mTriangles.size());
-	ImGui::Text("BVH nodes: %zu", mBVHNodes.size());
+	ImGui::Text("当たり判定の三角形: %zu", mTriangles.size());
+	ImGui::Text("BVHのノード: %zu", mBVHNodes.size());
 	// メッシュ走査とBVHの再構築は明示操作だけで行う。
-	if (ImGui::Button("Rebuild MeshCollider"))
+	if (ImGui::Button("当たり判定を再構築"))
 	{
 		BuildCollisionMesh();
 	}

@@ -14,28 +14,28 @@
 ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterStringProperty("ItemId", "Item Id", mItemId);
-	RegisterStringProperty("DisplayName", "Display Name", mDisplayName);
-	RegisterStringProperty("Description", "Description", mDescription);
+	RegisterStringProperty("ItemId", "アイテムID", mItemId);
+	RegisterStringProperty("DisplayName", "表示名", mDisplayName);
+	RegisterStringProperty("Description", "説明", mDescription);
 	RegisterEnumProperty(
 		"ItemType",
-		"Item Type",
+		"アイテムの種類",
 		mItemType);
-	RegisterBoolProperty("ConsumeOnSuccessfulUse", "Consume On Successful Use", mConsumeOnSuccessfulUse);
-	RegisterVector3Property("HeldPosition", "Held Position", mHeldPosition);
-	RegisterVector3Property("HeldRotation", "Held Rotation", mHeldRotation, 1.0f);
-	RegisterVector3Property("HeldScale", "Held Scale", mHeldScale, 0.01f, 0.01f, 10.0f);
-	RegisterVector3Property("WorldScale", "World Scale", mWorldScale);
+	RegisterBoolProperty("ConsumeOnSuccessfulUse", "使用成功時に消費", mConsumeOnSuccessfulUse);
+	RegisterVector3Property("HeldPosition", "手持ち時の位置", mHeldPosition);
+	RegisterVector3Property("HeldRotation", "手持ち時の回転", mHeldRotation, 1.0f);
+	RegisterVector3Property("HeldScale", "手持ち時のサイズ", mHeldScale, 0.01f, 0.01f, 10.0f);
+	RegisterVector3Property("WorldScale", "設置時のサイズ", mWorldScale);
 
 	// アイテムの大きさや置き方に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
-	RegisterBoolProperty("ShowMarker", "Show Marker", mShowMarker);
-	RegisterFloatProperty("MarkerSize", "Marker Size", mMarkerSize, 0.05f, 0.1f, 20.0f);
-	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
+	RegisterBoolProperty("ShowMarker", "マーカー表示", mShowMarker);
+	RegisterFloatProperty("MarkerSize", "マーカーサイズ", mMarkerSize, 0.05f, 0.1f, 20.0f);
+	RegisterVector3Property("MarkerOffset", "マーカーのオフセット", mMarkerOffset, 0.05f);
 
 	// 所持状態はインベントリ操作から決まるため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterBoolProperty("IsInInventory", "Inventory", mIsInInventory, RuntimeFlags);
-	RegisterBoolProperty("IsHeld", "Held", mIsHeld, RuntimeFlags);
+	RegisterBoolProperty("IsInInventory", "所持中フラグ", mIsInInventory, RuntimeFlags);
+	RegisterBoolProperty("IsHeld", "手持ち中フラグ", mIsHeld, RuntimeFlags);
 }
 
 void ItemComponent::StartRuntime()

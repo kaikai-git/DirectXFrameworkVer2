@@ -19,9 +19,9 @@ CapsuleCollider::CapsuleCollider(GameObject* owner, int updateOrder)
     : Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("Radius", "Radius", mRadius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("Height", "Height", mHeight, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
+	RegisterFloatProperty("Radius", "半径", mRadius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("Height", "高さ", mHeight, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "中心", mCenter, 0.1f);
 
 }
 
@@ -191,8 +191,8 @@ void CapsuleCollider::DebugComponent()
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
     float editedRadius = mRadius;
     float editedHeight = mHeight;
-    if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
-    if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
+    if (ImGui::DragFloat("半径", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
+    if (ImGui::DragFloat("高さ", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
 }
 
 /**

@@ -18,8 +18,8 @@ BoxCollider::BoxCollider(GameObject* owner, int updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector3Property("Size", "Size", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
+	RegisterVector3Property("Size", "サイズ", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "中心", mCenter, 0.1f);
 
 
 }

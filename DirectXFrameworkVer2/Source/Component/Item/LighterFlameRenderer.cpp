@@ -31,23 +31,23 @@ LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,
-		[this]() { AssetSelectorGUI::Draw("SpriteKey", mSpriteKey, AssetRegistry::GetInstance().GetSpriteMap()); },
+		[this]() { AssetSelectorGUI::Draw("スプライト", mSpriteKey, AssetRegistry::GetInstance().GetSpriteMap()); },
 		[this](const nlohmann::json& json) { if (json.contains("SpriteKey")) mSpriteKey = json.at("SpriteKey").get<std::string>(); },
 		[this](nlohmann::json& json) { json["SpriteKey"] = mSpriteKey; });
-	RegisterIntProperty("Columns", "Columns", mColumns, 1, 1, 256);
-	RegisterIntProperty("Rows", "Rows", mRows, 1, 1, 256);
-	RegisterIntProperty("FrameCount", "Frame Count", mFrameCount, 1, 1, 65536);
-	RegisterFloatProperty("FramesPerSecond", "Frames / Second", mFramesPerSecond, 0.1f, 0.0f, 120.0f);
-	RegisterFloatProperty("Brightness", "Brightness", mBrightness, 0.01f, 0.0f, 4.0f);
-	RegisterColor3Property("Tint", "Tint", mTint);
-	RegisterFloatProperty("BaseAnchorV", "Base Anchor V", mBaseAnchorV, 0.001f, 0.0f, 1.0f);
-	RegisterFloatProperty("MinViewHeightRatio", "Min View Height Ratio", mMinViewHeightRatio, 0.01f, 0.01f, 1.0f);
-	RegisterFloatProperty("IgnitionDuration", "Ignition Duration", mIgnitionDuration, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("FlickerAmount", "Flicker Amount", mFlickerAmount, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("LightFlickerAmount", "Light Flicker Amount", mLightFlickerAmount, 0.01f, 0.0f, 1.0f);
+	RegisterIntProperty("Columns", "列数", mColumns, 1, 1, 256);
+	RegisterIntProperty("Rows", "行数", mRows, 1, 1, 256);
+	RegisterIntProperty("FrameCount", "コマ数", mFrameCount, 1, 1, 65536);
+	RegisterFloatProperty("FramesPerSecond", "再生フレームレート (コマ/秒)", mFramesPerSecond, 0.1f, 0.0f, 120.0f);
+	RegisterFloatProperty("Brightness", "明るさ", mBrightness, 0.01f, 0.0f, 4.0f);
+	RegisterColor3Property("Tint", "色味", mTint);
+	RegisterFloatProperty("BaseAnchorV", "根元のV座標", mBaseAnchorV, 0.001f, 0.0f, 1.0f);
+	RegisterFloatProperty("MinViewHeightRatio", "画面上の最低高さ比率", mMinViewHeightRatio, 0.01f, 0.01f, 1.0f);
+	RegisterFloatProperty("IgnitionDuration", "点火時間 (秒)", mIgnitionDuration, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("FlickerAmount", "揺らぎ量", mFlickerAmount, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LightFlickerAmount", "光の揺らぎ量", mLightFlickerAmount, 0.01f, 0.0f, 1.0f);
 	const auto readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterFloatProperty("IgnitionProgress", "Ignition Progress", mDebugIgnition, 0.01f, 0.0f, 1.0f, readOnly);
-	RegisterIntProperty("CurrentFrame", "Current Frame", mDebugFrame, 1, 0, 65535, readOnly);
+	RegisterFloatProperty("IgnitionProgress", "点火の進捗", mDebugIgnition, 0.01f, 0.0f, 1.0f, readOnly);
+	RegisterIntProperty("CurrentFrame", "現在のコマ", mDebugFrame, 1, 0, 65535, readOnly);
 }
 
 LighterItem* LighterFlameRenderer::FindLighter() const

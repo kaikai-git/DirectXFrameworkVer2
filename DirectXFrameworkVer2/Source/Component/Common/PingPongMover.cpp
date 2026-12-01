@@ -9,9 +9,9 @@ using DirectX::SimpleMath::Vector3;
 PingPongMover::PingPongMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("Distance", "Distance", mDistance, 0.5f, 0.0f, 1000.0f);
-	RegisterFloatProperty("Speed", "Speed", mSpeed, 0.5f, 0.0f, 500.0f);
-	RegisterBoolProperty("FaceMoveDirection", "Face Move Direction", mFaceMoveDirection);
+	RegisterFloatProperty("Distance", "往復距離", mDistance, 0.5f, 0.0f, 1000.0f);
+	RegisterFloatProperty("Speed", "速度", mSpeed, 0.5f, 0.0f, 500.0f);
+	RegisterBoolProperty("FaceMoveDirection", "進行方向を向く", mFaceMoveDirection);
 }
 
 void PingPongMover::StartRuntime()

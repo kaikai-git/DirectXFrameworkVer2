@@ -23,13 +23,13 @@ FadeBehaviour::FadeBehaviour(GameObject* owner, int updateOrder)
 {
 	RegisterFloatProperty(
 		"LastRequestedFadeTime",
-		"Last Requested Fade Duration (sec)",
+		"最後に頼まれたフェードの秒数",
 		mFadeTime,
 		0.05f,
 		0.0f,
 		0.0f,
 		PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("Progress", "Progress", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("Progress", "進捗", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	
 }

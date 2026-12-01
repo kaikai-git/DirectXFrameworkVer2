@@ -42,16 +42,16 @@ namespace
 BloodEmitter::BloodEmitter(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterVector3Property("WoundOffset", "Wound Offset", mWoundOffset, 0.05f, -100.0f, 100.0f);
-	RegisterEnumProperty("WoundSpace", "Wound Space", mWoundSpace);
-	RegisterFloatProperty("UpwardBias", "Upward Bias", mUpwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("TowardTargetBias", "Toward Target Bias", mTowardTargetBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("SpreadRadius", "Spread Radius", mSpreadRadius, 0.05f, 0.0f, 10.0f);
-	RegisterStringProperty("BloodEffect", "Blood Effect", mBloodEffectName);
-	RegisterIntProperty("BloodCount", "Blood Count", mBloodCount, 1.0f, 0, MaxBleedCount);
-	RegisterStringProperty("MistEffect", "Mist Effect", mMistEffectName);
-	RegisterIntProperty("MistCount", "Mist Count", mMistCount, 1.0f, 0, MaxBleedCount);
-	RegisterBoolProperty("DrawWound", "Draw Wound", mDrawWound);
+	RegisterVector3Property("WoundOffset", "傷口のオフセット", mWoundOffset, 0.05f, -100.0f, 100.0f);
+	RegisterEnumProperty("WoundSpace", "傷口の座標系", mWoundSpace);
+	RegisterFloatProperty("UpwardBias", "上方向の偏り", mUpwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("TowardTargetBias", "対象方向への偏り", mTowardTargetBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("SpreadRadius", "飛散半径", mSpreadRadius, 0.05f, 0.0f, 10.0f);
+	RegisterStringProperty("BloodEffect", "血しぶきエフェクト", mBloodEffectName);
+	RegisterIntProperty("BloodCount", "血しぶき数", mBloodCount, 1.0f, 0, MaxBleedCount);
+	RegisterStringProperty("MistEffect", "血霧エフェクト", mMistEffectName);
+	RegisterIntProperty("MistCount", "血霧数", mMistCount, 1.0f, 0, MaxBleedCount);
+	RegisterBoolProperty("DrawWound", "傷口描画", mDrawWound);
 }
 
 void BloodEmitter::Bleed(const Vector3& attackerPosition) const
@@ -180,7 +180,7 @@ void BloodEmitter::DebugComponent()
 
 	// 血はPlay中にしか出せないため、Edit中は押せないことを無効表示で示す。
 	ImGui::BeginDisabled(!SceneManager::GetInstance().IsRuntimeSession());
-	if (ImGui::Button("Bleed From Front") && mTransform)
+	if (ImGui::Button("正面から出血") && mTransform)
 	{
 		// 攻撃を受けるまで待たずに、傷口の位置と血の向きを調整できるよう、正面から攻撃されたものとして出す。
 		Bleed(mTransform->GetWorldPosition() + mTransform->GetForward() * DebugAttackerDistance);

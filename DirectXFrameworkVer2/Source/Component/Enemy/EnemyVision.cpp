@@ -33,11 +33,11 @@ EnemyVision::EnemyVision(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("ViewDistance", "視界の距離", mViewDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ViewDistance", "視界距離", mViewDistance, 0.1f, 0.1f, 100.0f);
 	RegisterFloatProperty("ViewAngle", "視野角", mViewAngle, 1.0f, 1.0f, 179.0f);
 	RegisterFloatProperty("EyeHeight", "目の高さ", mEyeHeight, 0.05f, 0.0f, 20.0f);
-	RegisterBoolProperty("DrawVision", "視界を描く", mDrawVision);
-	RegisterBoolProperty("CanSeeTarget", "対象が見えている", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("DrawVision", "視界描画", mDrawVision);
+	RegisterBoolProperty("CanSeeTarget", "対象視認中", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("VisibleMarkers", "見えているマーカー数", mVisibleMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("ValidMarkers", "有効なマーカー数", mValidMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 

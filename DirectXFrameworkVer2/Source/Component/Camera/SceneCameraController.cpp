@@ -22,9 +22,9 @@ SceneCameraController::SceneCameraController(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("MoveSpeed", "Move Speed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("FastMultiplier", "Fast Multiplier", mFastMultiplier, 0.1f, 1.0f, 20.0f);
-	RegisterFloatProperty("LookSensitivity", "Look Sensitivity", mLookSensitivity, 0.01f, 0.01f, 2.0f);
+	RegisterFloatProperty("MoveSpeed", "移動速度", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("FastMultiplier", "高速移動の倍率", mFastMultiplier, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("LookSensitivity", "視点感度", mLookSensitivity, 0.01f, 0.01f, 2.0f);
 
 }
 
@@ -213,8 +213,8 @@ void SceneCameraController::DebugComponent()
     {
         ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Enemy View active (camera input disabled)");
     }
-    ImGui::TextUnformatted("RMB + Mouse: Look");
-    ImGui::TextUnformatted("RMB + WASD: Move");
-    ImGui::TextUnformatted("RMB + Q/E: Down/Up");
-    ImGui::TextUnformatted("RMB + Shift: Fast Move");
+    ImGui::TextUnformatted("右ボタンを押しながらマウス: 視点を回す");
+    ImGui::TextUnformatted("右ボタンを押しながらWASD: 移動");
+    ImGui::TextUnformatted("右ボタンを押しながらQ/E: 下降/上昇");
+    ImGui::TextUnformatted("右ボタンを押しながらShift: 速く移動");
 }

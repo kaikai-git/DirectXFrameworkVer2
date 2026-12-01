@@ -12,14 +12,14 @@
 LightSwitch::LightSwitch(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("ButtonObject", "Button Object", mButtonObject);
-	RegisterVector3Property("ButtonOnRotation", "Button On Rotation", mButtonOnRotation, 1.0f);
-	RegisterVector3Property("ButtonOffRotation", "Button Off Rotation", mButtonOffRotation, 1.0f);
+	RegisterGameObjectProperty("ButtonObject", "ボタンオブジェクト", mButtonObject);
+	RegisterVector3Property("ButtonOnRotation", "点灯時のボタンの回転", mButtonOnRotation, 1.0f);
+	RegisterVector3Property("ButtonOffRotation", "消灯時のボタンの回転", mButtonOffRotation, 1.0f);
 
 	// スイッチの大きさや取り付け位置に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
-	RegisterBoolProperty("ShowMarker", "Show Marker", mShowMarker);
-	RegisterFloatProperty("MarkerSize", "Marker Size", mMarkerSize, 0.05f, 0.1f, 20.0f);
-	RegisterVector3Property("MarkerOffset", "Marker Offset", mMarkerOffset, 0.05f);
+	RegisterBoolProperty("ShowMarker", "マーカー表示", mShowMarker);
+	RegisterFloatProperty("MarkerSize", "マーカーサイズ", mMarkerSize, 0.05f, 0.1f, 20.0f);
+	RegisterVector3Property("MarkerOffset", "マーカーのオフセット", mMarkerOffset, 0.05f);
 }
 
 DirectX::SimpleMath::Vector3 LightSwitch::GetMarkerPosition() const

@@ -14,12 +14,12 @@ namespace
 ActionHintBanner::ActionHintBanner(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("BackgroundObject", "Background Object", mBackgroundObject);
-	RegisterGameObjectProperty("KeyIconObject", "Key Icon Object", mKeyIconObject);
-	RegisterGameObjectProperty("LabelTextObject", "Label Text Object", mLabelTextObject);
-	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
-	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
-	RegisterEnumProperty("VisibleActionMap", "Visible Action Map", mVisibleActionMap);
+	RegisterGameObjectProperty("BackgroundObject", "背景オブジェクト", mBackgroundObject);
+	RegisterGameObjectProperty("KeyIconObject", "キーアイコンオブジェクト", mKeyIconObject);
+	RegisterGameObjectProperty("LabelTextObject", "ラベルテキストオブジェクト", mLabelTextObject);
+	RegisterFloatProperty("FadeInDuration", "フェードイン時間 (秒)", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
+	RegisterFloatProperty("FadeOutDuration", "フェードアウト時間 (秒)", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
+	RegisterEnumProperty("VisibleActionMap", "表示する操作マップ", mVisibleActionMap);
 }
 
 void ActionHintBanner::StartRuntime()

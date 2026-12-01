@@ -21,29 +21,29 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterStringProperty("IdleAnimation", "待機のクリップ", mIdleAnimationKey);
-	RegisterStringProperty("WalkAnimation", "歩きのクリップ", mWalkAnimationKey);
-	RegisterStringProperty("RunAnimation", "走りのクリップ", mRunAnimationKey);
-	RegisterStringProperty("AttackAnimation", "攻撃のクリップ", mAttackAnimationKey);
-	RegisterStringProperty("CookAnimation", "調理のクリップ", mCookAnimationKey);
+	RegisterStringProperty("IdleAnimation", "待機クリップ", mIdleAnimationKey);
+	RegisterStringProperty("WalkAnimation", "歩きクリップ", mWalkAnimationKey);
+	RegisterStringProperty("RunAnimation", "走りクリップ", mRunAnimationKey);
+	RegisterStringProperty("AttackAnimation", "攻撃クリップ", mAttackAnimationKey);
+	RegisterStringProperty("CookAnimation", "調理クリップ", mCookAnimationKey);
 	RegisterStringProperty("CurrentAnimation", "再生中のクリップ", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("CrossFadeSeconds", "切り替えの補間秒数", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("AttackCrossFadeSeconds", "攻撃への切り替えの補間秒数", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("CrossFadeSeconds", "クロスフェード時間 (秒)", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("AttackCrossFadeSeconds", "攻撃へのクロスフェード時間 (秒)", mAttackCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
 	RegisterFloatProperty("IdleAnimationSpeed", "待機の再生速度", mIdleAnimationSpeed, 0.01f, 0.0f, 3.0f);
 	RegisterFloatProperty("WalkAnimationSpeed", "歩きの再生速度", mWalkAnimationSpeed, 0.01f, 0.0f, 3.0f);
 	RegisterFloatProperty("RunAnimationSpeed", "走りの再生速度", mRunAnimationSpeed, 0.01f, 0.0f, 3.0f);
 	RegisterFloatProperty("AttackAnimationSpeed", "攻撃の再生速度", mAttackAnimationSpeed, 0.01f, 0.0f, 3.0f);
 	RegisterFloatProperty("CookAnimationSpeed", "調理の再生速度", mCookAnimationSpeed, 0.01f, 0.0f, 3.0f);
 
-	RegisterStringProperty("NeckBone", "首の骨", mLookAtSettings.neckNodeName);
-	RegisterStringProperty("HeadBone", "頭の骨", mLookAtSettings.headNodeName);
-	RegisterFloatProperty("NeckLookShare", "首が受け持つ割合", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MaxLookYaw", "左右に向ける最大角度", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
-	RegisterFloatProperty("MaxLookPitch", "上下に向ける最大角度", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
-	RegisterFloatProperty("LookBlendSpeed", "顔を向ける割合の変わる速さ", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("LookFollowSpeed", "見る位置が追いつく速さ", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("SuspicionForFullLook", "顔を向け切る疑念度", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("LookWeight", "顔を向けている割合", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterStringProperty("NeckBone", "首のボーン", mLookAtSettings.neckNodeName);
+	RegisterStringProperty("HeadBone", "頭のボーン", mLookAtSettings.headNodeName);
+	RegisterFloatProperty("NeckLookShare", "首の回転の分担", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MaxLookYaw", "最大ヨー角", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
+	RegisterFloatProperty("MaxLookPitch", "最大ピッチ角", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
+	RegisterFloatProperty("LookBlendSpeed", "注視の切り替え速度", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("LookFollowSpeed", "注視位置の追従速度", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("SuspicionForFullLook", "完全に注視する疑念度", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LookWeight", "注視の割合", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 /** @brief シーン読込中に全候補を準備し、最初の追跡・攻撃でもFBX読込を発生させない */

@@ -4,7 +4,9 @@
 #include "Transform.h"
 #include "GameObject.h"
 
+#include <DirectXMath.h>
 #include <cmath>
+#include <imgui.h>
 
 using namespace DirectX::SimpleMath;
 
@@ -16,8 +18,19 @@ using namespace DirectX::SimpleMath;
 TitleRotateStageBehaviour::TitleRotateStageBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("RotateSpeed", "Rotate Speed (rad/s)", mRotateSpeed, 0.01f, 0.0f, 0.0f);
+	// 保存済みのシーンの値を変えないよう、JSONには従来どおりラジアン/秒で保存する。
+	RegisterFloatProperty("RotateSpeed", "回転速度 (rad/秒)", mRotateSpeed, 0.01f, 0.0f, 0.0f, PropertyFlags::Serialize);
+
+	// ラジアンでは回る速さを思い浮かべにくいため、Inspectorでは度/秒で表示・編集し、内部ではラジアン/秒に戻して持つ。
+	RegisterCustomProperty(PropertyFlags::Debug, [this]
+		{
+			float degreesPerSecond = DirectX::XMConvertToDegrees(mRotateSpeed);
+			if (ImGui::DragFloat("回転速度 (度/秒)", &degreesPerSecond, 0.5f))
+			{
+				mRotateSpeed = DirectX::XMConvertToRadians(degreesPerSecond);
+			}
+			ImGui::SetItemTooltip("RotateSpeed");
+		});
 
 }
 

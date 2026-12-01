@@ -78,27 +78,27 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawInputGeometry", "Draw Input Geometry", mDrawInputGeometry);
-	RegisterBoolProperty("DrawNavMesh", "Draw NavMesh", mDrawNavMesh);
-	RegisterStringProperty("NavMeshFilePath", "NavMeshFilePath", mNavMeshFilePath, PropertyFlags::Serialize);
-	RegisterBoolProperty("ExcludeOperableDoors", "Exclude Operable Doors", mExcludeOperableDoors);
-	RegisterFloatProperty("CellSize", "CellSize", mBuildSettings.cellSize, .01f, .01f, 2.0f);
-	RegisterFloatProperty("CellHeight", "CellHeight", mBuildSettings.cellHeight, .01f, .01f, 2.0f);
+	RegisterBoolProperty("DrawInputGeometry", "入力ジオメトリ描画", mDrawInputGeometry);
+	RegisterBoolProperty("DrawNavMesh", "NavMesh描画", mDrawNavMesh);
+	RegisterStringProperty("NavMeshFilePath", "NavMeshファイルのパス", mNavMeshFilePath, PropertyFlags::Serialize);
+	RegisterBoolProperty("ExcludeOperableDoors", "開閉可能な扉を除外", mExcludeOperableDoors);
+	RegisterFloatProperty("CellSize", "セルサイズ", mBuildSettings.cellSize, .01f, .01f, 2.0f);
+	RegisterFloatProperty("CellHeight", "セル高さ", mBuildSettings.cellHeight, .01f, .01f, 2.0f);
 	// AlphaSceneはステージを約5倍に拡大しているため、机の高さが約12、敵の目の高さが19、ドアが約34になる。
 	// 敵が机の下をくぐれないよう、その高さより大きいAgentHeightを設定できる上限にする。
 	// 上限はJSONの読み込み時にも値を切り詰めるため、Inspectorだけでなく保存した値にも効く。
-	RegisterFloatProperty("AgentHeight", "AgentHeight", mBuildSettings.agentHeight, .1f, 0.0f, 100.0f);
+	RegisterFloatProperty("AgentHeight", "エージェント高さ", mBuildSettings.agentHeight, .1f, 0.0f, 100.0f);
 	// 敵のカプセルの半径（約4.2）より少し大きい値を設定できるよう、高さと同じく拡大後の大きさに合わせる。
-	RegisterFloatProperty("AgentRadius", "AgentRadius", mBuildSettings.agentRadius, .05f, 0.0f, 20.0f);
-	RegisterFloatProperty("AgentMaxClimb", "AgentMaxClimb", mBuildSettings.agentMaxClimb, .05f, 0.0f, 5.0f);
-	RegisterFloatProperty("AgentMaxSlope", "AgentMaxSlope", mBuildSettings.agentMaxSlope, 1.0f, 0.0f, 89.0f);
-	RegisterFloatProperty("RegionMinSize", "RegionMinSize", mBuildSettings.regionMinSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("RegionMergeSize", "RegionMergeSize", mBuildSettings.regionMergeSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("EdgeMaxLength", "EdgeMaxLength", mBuildSettings.edgeMaxLength, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("EdgeMaxError", "EdgeMaxError", mBuildSettings.edgeMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("DetailSampleDistance", "DetailSampleDistance", mBuildSettings.detailSampleDistance, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("DetailSampleMaxError", "DetailSampleMaxError", mBuildSettings.detailSampleMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterIntProperty("VerticesPerPolygon", "VerticesPerPolygon", mBuildSettings.verticesPerPolygon, 1.0f, 0, 0, PropertyFlags::Serialize);
+	RegisterFloatProperty("AgentRadius", "エージェント半径", mBuildSettings.agentRadius, .05f, 0.0f, 20.0f);
+	RegisterFloatProperty("AgentMaxClimb", "最大段差", mBuildSettings.agentMaxClimb, .05f, 0.0f, 5.0f);
+	RegisterFloatProperty("AgentMaxSlope", "最大登坂角", mBuildSettings.agentMaxSlope, 1.0f, 0.0f, 89.0f);
+	RegisterFloatProperty("RegionMinSize", "最小領域サイズ", mBuildSettings.regionMinSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("RegionMergeSize", "領域結合サイズ", mBuildSettings.regionMergeSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("EdgeMaxLength", "輪郭の最大長", mBuildSettings.edgeMaxLength, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("EdgeMaxError", "輪郭の許容誤差", mBuildSettings.edgeMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("DetailSampleDistance", "詳細メッシュのサンプル間隔", mBuildSettings.detailSampleDistance, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("DetailSampleMaxError", "詳細メッシュの許容誤差", mBuildSettings.detailSampleMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterIntProperty("VerticesPerPolygon", "ポリゴンの最大頂点数", mBuildSettings.verticesPerPolygon, 1.0f, 0, 0, PropertyFlags::Serialize);
 
   
 }
@@ -574,7 +574,7 @@ void NavMeshSurface::DebugComponent()
 {
 	Component::DebugComponent();
 	// 設定の編集だけではGPUリソースや経路を破棄せず、明示操作で再生成する。
-	if (ImGui::Button("Build NavMesh"))
+	if (ImGui::Button("NavMeshをベイク"))
 	{
 		Build();
 	}

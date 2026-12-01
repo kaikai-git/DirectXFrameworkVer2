@@ -14,12 +14,12 @@
 ItemPickupMarker::ItemPickupMarker(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("ShowDistance", "Show Distance", mShowDistance, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ShowAngle", "Show Angle", mShowAngle, 0.5f, 0.0f, 180.0f);
-	RegisterStringProperty("IconKey", "Icon", mIconKey, PropertyFlags::Serialize);
+	RegisterFloatProperty("ShowDistance", "表示距離", mShowDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ShowAngle", "表示角度", mShowAngle, 0.5f, 0.0f, 180.0f);
+	RegisterStringProperty("IconKey", "アイコン", mIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			AssetSelectorGUI::Draw("Icon", mIconKey, AssetRegistry::GetInstance().GetSpriteMap());
+			AssetSelectorGUI::Draw("アイコン", mIconKey, AssetRegistry::GetInstance().GetSpriteMap());
 		});
 }
 

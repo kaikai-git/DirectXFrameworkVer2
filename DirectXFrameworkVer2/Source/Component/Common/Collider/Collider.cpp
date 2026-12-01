@@ -12,7 +12,7 @@ Collider::Collider(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawCollider", "Draw Collider", mIsDrawDebug);
+	RegisterBoolProperty("DrawCollider", "当たり判定描画", mIsDrawDebug);
 
 
 }
@@ -71,7 +71,7 @@ void Collider::DebugComponent()
 	const MeshBounds* bounds = GetMeshBoundsForFit();
 	ImGui::PushID(this);
 	ImGui::BeginDisabled(bounds == nullptr);
-	if (ImGui::Button("Fit") && bounds)
+	if (ImGui::Button("メッシュに合わせる") && bounds)
 	{
 		// 描画のたびに形状を書き換えず、ボタンを押した時だけ既存のローカル寸法計算を適用する。
 		FitToMeshBounds(*bounds);
@@ -79,7 +79,7 @@ void Collider::DebugComponent()
 	ImGui::EndDisabled();
 	if (!bounds)
 	{
-		ImGui::TextDisabled("Fit requires a mesh with valid bounds.");
+		ImGui::TextDisabled("合わせるには、範囲を持つメッシュが必要です。");
 	}
 	ImGui::PopID();
 }

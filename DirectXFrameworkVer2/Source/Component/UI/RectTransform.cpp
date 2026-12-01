@@ -29,9 +29,9 @@ RectTransform::RectTransform(GameObject* owner, int updateOrder)
 				[this](RectTransform* parent) { SetParent(parent, true); });
 		});
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector2Property("AnchoredPosition", "Anchored Position", mAnchoredPosition, 0.5f);
-	RegisterVector2Property("Size", "Size", mSize, 0.5f, 0.0f, 10000.0f);
-	RegisterVector2Property("Pivot", "Pivot", mPivot, 0.01f, 0.0f, 1.0f);
+	RegisterVector2Property("AnchoredPosition", "位置 (アンカー基準)", mAnchoredPosition, 0.5f);
+	RegisterVector2Property("Size", "サイズ", mSize, 0.5f, 0.0f, 10000.0f);
+	RegisterVector2Property("Pivot", "基準点", mPivot, 0.01f, 0.0f, 1.0f);
 	RegisterStringProperty("ParentUUID", "", mParentUUID, PropertyFlags::Serialize);
 
 }

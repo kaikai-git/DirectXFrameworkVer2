@@ -65,9 +65,9 @@ UIText::UIText(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
-	RegisterBoolProperty("Centered", "Centered", mSettings.isCentered);
-	RegisterBoolProperty("TypewriterSoundEnabled", "Typewriter Sound Enabled", mTypewriterSoundEnabled);
+	RegisterFloatProperty("FontSize", "フォントサイズ", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
+	RegisterBoolProperty("Centered", "中央揃え", mSettings.isCentered);
+	RegisterBoolProperty("TypewriterSoundEnabled", "文字送り音", mTypewriterSoundEnabled);
 
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
@@ -285,13 +285,13 @@ void UIText::DebugComponent()
 	std::array<char, 256> fontFamilyBuffer{};
 	const std::string fontFamily = UTF16ToUTF8(mSettings.fontFamily);
 	strncpy_s(fontFamilyBuffer.data(), fontFamilyBuffer.size(), fontFamily.c_str(), _TRUNCATE);
-	if (ImGui::InputText("Font Family", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
+	if (ImGui::InputText("フォント名", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
 	{
 		SetFontFamily(fontFamilyBuffer.data());
 	}
 
 	const bool fontAvailable = TextRenderer::GetInstance().IsFontFamilyAvailable(mSettings.fontFamily);
-	ImGui::Text("Font status: %s", fontAvailable ? "loaded" : "fallback");
+	ImGui::Text("フォントの状態: %s", fontAvailable ? "読み込み済み" : "代わりのフォント");
 }
 
 /**

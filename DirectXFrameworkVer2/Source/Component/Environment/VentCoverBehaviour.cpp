@@ -16,14 +16,14 @@ VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, int updateOrder)
 {
 	mPromptName = "通気口のカバー";
 
-	RegisterFloatProperty("RemoveDuration", "Remove Duration", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
-	RegisterStringProperty("RequiredItemId", "Required Item Id", mRequiredItemId);
-	RegisterStringProperty("PromptName", "Prompt Name", mPromptName);
+	RegisterFloatProperty("RemoveDuration", "取り外し時間 (秒)", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
+	RegisterStringProperty("RequiredItemId", "必要なアイテムID", mRequiredItemId);
+	RegisterStringProperty("PromptName", "案内に表示する名前", mPromptName);
 
 	// 進行はPlayごとに最初からやり直すため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterFloatProperty("ElapsedTime", "Elapsed Time", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
-	RegisterBoolProperty("IsRemoved", "Removed", mIsRemoved, RuntimeFlags);
+	RegisterFloatProperty("ElapsedTime", "経過時間", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
+	RegisterBoolProperty("IsRemoved", "解除済みフラグ", mIsRemoved, RuntimeFlags);
 }
 
 VentCoverBehaviour::~VentCoverBehaviour()

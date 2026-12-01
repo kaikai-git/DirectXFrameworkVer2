@@ -12,18 +12,18 @@
 HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("DetectorObject", "Detector Object", mDetectorObject);
-	RegisterGameObjectProperty("RingObject", "Ring Object", mRingObject);
-	RegisterGameObjectProperty("HoldTextObject", "Hold Text Object", mHoldTextObject);
-	RegisterGameObjectProperty("NameTextObject", "Name Text Object", mNameTextObject);
-	RegisterGameObjectProperty("KeyIconObject", "Key Icon Object", mKeyIconObject);
-	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mKeyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mGamepadIconKey, PropertyFlags::Serialize);
+	RegisterGameObjectProperty("DetectorObject", "検出オブジェクト", mDetectorObject);
+	RegisterGameObjectProperty("RingObject", "リングオブジェクト", mRingObject);
+	RegisterGameObjectProperty("HoldTextObject", "長押しテキストオブジェクト", mHoldTextObject);
+	RegisterGameObjectProperty("NameTextObject", "名前テキストオブジェクト", mNameTextObject);
+	RegisterGameObjectProperty("KeyIconObject", "キーアイコンオブジェクト", mKeyIconObject);
+	RegisterStringProperty("KeyboardIconKey", "キーボードアイコン", mKeyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mGamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
-			AssetSelectorGUI::Draw("Keyboard Icon", mKeyboardIconKey, images);
-			AssetSelectorGUI::Draw("Gamepad Icon", mGamepadIconKey, images);
+			AssetSelectorGUI::Draw("キーボードアイコン", mKeyboardIconKey, images);
+			AssetSelectorGUI::Draw("ゲームパッドアイコン", mGamepadIconKey, images);
 		});
 }
 

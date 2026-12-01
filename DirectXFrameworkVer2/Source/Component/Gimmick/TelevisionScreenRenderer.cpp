@@ -18,8 +18,8 @@ namespace
 TelevisionScreenRenderer::TelevisionScreenRenderer(GameObject* owner, int updateOrder)
 	: MeshRenderer(owner, updateOrder)
 {
-	RegisterFloatProperty("Brightness", "Screen Brightness", mBrightness, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("NoiseFramesPerSecond", "Static Frames / Second", mNoiseFramesPerSecond, 1.0f, 1.0f, 60.0f);
+	RegisterFloatProperty("Brightness", "画面の明るさ", mBrightness, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("NoiseFramesPerSecond", "砂嵐のフレームレート (コマ/秒)", mNoiseFramesPerSecond, 1.0f, 1.0f, 60.0f);
 }
 
 void TelevisionScreenRenderer::StartRuntime()

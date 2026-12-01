@@ -15,10 +15,10 @@ namespace
 GrandfatherClock::GrandfatherClock(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("InstalledHandObject", "Installed Hand Object", mInstalledHandObject);
-	RegisterBoolProperty("IsHandInstalled", "Is Hand Installed", mIsHandInstalled);
-	RegisterIntProperty("CallClockNum", "Chime Count", mCallClockNum, 1.0f, 1, 100);
-	RegisterFloatProperty("ChimeIntervalSeconds", "Chime Interval (s)", mChimeIntervalSeconds, 0.1f, 0.1f, 60.0f);
+	RegisterGameObjectProperty("InstalledHandObject", "取り付けた針オブジェクト", mInstalledHandObject);
+	RegisterBoolProperty("IsHandInstalled", "針取り付け済みフラグ", mIsHandInstalled);
+	RegisterIntProperty("CallClockNum", "鐘の回数", mCallClockNum, 1.0f, 1, 100);
+	RegisterFloatProperty("ChimeIntervalSeconds", "鐘の間隔 (秒)", mChimeIntervalSeconds, 0.1f, 0.1f, 60.0f);
 }
 
 void GrandfatherClock::StartRuntime()

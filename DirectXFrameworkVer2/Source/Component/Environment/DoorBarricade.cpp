@@ -26,19 +26,19 @@ DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 {
 	mPromptName = "打ち付けられた板";
 
-	RegisterIntProperty("PlankCount", "Plank Count", mPlankCount, 1.0f, 1, MaxPlankCount);
-	RegisterFloatProperty("PryDuration", "Pry Duration", mPryDuration, 0.1f, MinPryDuration, 120.0f);
-	RegisterStringProperty("RequiredItemId", "Required Item Id", mRequiredItemId);
-	RegisterStringProperty("PromptName", "Prompt Name", mPromptName);
-	RegisterVector3Property("PlankLayoutCenter", "Plank Layout Center", mPlankLayoutCenter);
-	RegisterFloatProperty("PlankLayoutHeight", "Plank Layout Height", mPlankLayoutHeight, 0.01f, 0.0f, 20.0f);
-	RegisterFloatProperty("PlankTiltDegrees", "Plank Tilt Degrees", mPlankTiltDegrees, 0.1f, -45.0f, 45.0f);
+	RegisterIntProperty("PlankCount", "板の枚数", mPlankCount, 1.0f, 1, MaxPlankCount);
+	RegisterFloatProperty("PryDuration", "こじ開け時間 (秒)", mPryDuration, 0.1f, MinPryDuration, 120.0f);
+	RegisterStringProperty("RequiredItemId", "必要なアイテムID", mRequiredItemId);
+	RegisterStringProperty("PromptName", "案内に表示する名前", mPromptName);
+	RegisterVector3Property("PlankLayoutCenter", "板の配置の中心", mPlankLayoutCenter);
+	RegisterFloatProperty("PlankLayoutHeight", "板の配置の高さ", mPlankLayoutHeight, 0.01f, 0.0f, 20.0f);
+	RegisterFloatProperty("PlankTiltDegrees", "板の傾き (度)", mPlankTiltDegrees, 0.1f, -45.0f, 45.0f);
 
 	RegisterCustomProperty(PropertyFlags::Default,
 		[this]
 		{
 			// 手作業で動かした板を枚数変更のたびに崩さないよう、並べ直しはボタンを押した場合だけ行う。
-			if (ImGui::Button("Reset Plank Layout"))
+			if (ImGui::Button("板の並びを初期化"))
 			{
 				std::vector<GameObject*> planks;
 				for (const GameObjectReference& reference : mPlanks)
@@ -63,9 +63,9 @@ DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 
 	// 進行はPlayごとに最初からやり直すため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterFloatProperty("ElapsedTime", "Elapsed Time", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
-	RegisterIntProperty("RemovedPlankCount", "Removed Plank Count", mRemovedPlankCount, 1.0f, 0, 0, RuntimeFlags);
-	RegisterBoolProperty("IsCleared", "Cleared", mIsCleared, RuntimeFlags);
+	RegisterFloatProperty("ElapsedTime", "経過時間", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
+	RegisterIntProperty("RemovedPlankCount", "外した板の枚数", mRemovedPlankCount, 1.0f, 0, 0, RuntimeFlags);
+	RegisterBoolProperty("IsCleared", "解除済みフラグ", mIsCleared, RuntimeFlags);
 }
 
 void DoorBarricade::StartRuntime()

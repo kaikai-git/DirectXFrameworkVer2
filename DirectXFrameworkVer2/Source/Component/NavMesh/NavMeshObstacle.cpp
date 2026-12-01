@@ -21,9 +21,9 @@ using DirectX::SimpleMath::Vector3;
 NavMeshObstacle::NavMeshObstacle(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
-    RegisterVector3Property("Center", "Center Offset", mCenter);
-    RegisterVector3Property("Size", "Size (X Width, Y Height, Z Depth)", mSize, 0.1f, 0.001f, 100000.0f);
-    RegisterFloatProperty("ExtraPadding", "Extra Padding (World)", mExtraPadding, 0.05f, 0.0f, 100000.0f);
+    RegisterVector3Property("Center", "中心のずれ", mCenter);
+    RegisterVector3Property("Size", "サイズ (X幅・Y高さ・Z奥行き)", mSize, 0.1f, 0.001f, 100000.0f);
+    RegisterFloatProperty("ExtraPadding", "追加の余白 (ワールド)", mExtraPadding, 0.05f, 0.0f, 100000.0f);
 }
 
 /** @brief 障害物そのものが破棄された場合も、その障害物の遮断だけを解除する */
@@ -192,7 +192,7 @@ void NavMeshObstacle::DebugComponent()
     Component::DebugComponent();
     ImGui::PushID(this);
     auto* collider = mOwner->GetComponent<BoxCollider>();
-    if (collider && ImGui::Button("Copy BoxCollider Bounds"))
+    if (collider && ImGui::Button("BoxColliderの範囲をコピー"))
     {
         mCenter = collider->GetCenter();
         mSize = collider->GetSize();
@@ -201,17 +201,17 @@ void NavMeshObstacle::DebugComponent()
     //このGameObjectのUUIDに対応する障害物ポリゴンが、NavMeshに存在するか確認
     if (!NavigationSystem::GetInstance().HasObstaclePolygons(mOwner->GetUUID()))
     {
-        ImGui::TextUnformatted("No baked obstacle polygons. Check the volume and build NavMesh.");
+        ImGui::TextUnformatted("焼き込まれた障害物のポリゴンがありません。範囲を確かめてNavMeshを作り直してください。");
     }
     // Playスナップショットから復元できる間だけ、検証でシーンのコライダーを切り替える。
     if (SceneManager::GetInstance().GetEditorState() != EditorState::Edit)
     {
-        if (!mIsReleased && ImGui::Button("Test Disable Collider and Release"))
+        if (!mIsReleased && ImGui::Button("当たり判定を消して障害物を外す (テスト)"))
         {
             if (collider) collider->SetEnabled(false);
             ReleaseBlock();
         }
-        else if (mIsReleased && ImGui::Button("Test Restore Obstacle"))
+        else if (mIsReleased && ImGui::Button("障害物を戻す (テスト)"))
         {
             if (collider) collider->SetEnabled(true);
             mIsReleased = false;

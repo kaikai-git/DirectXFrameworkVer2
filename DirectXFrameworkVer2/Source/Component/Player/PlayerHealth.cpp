@@ -13,9 +13,9 @@ PlayerHealth::PlayerHealth(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterIntProperty("MaxHealth", "Max Health", mMaxHealth, 1.0f, 1, 5);
-	RegisterIntProperty("CurrentHealth", "Current Health", mCurrentHealth, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterBoolProperty("PlayerDeath", "Player Death", mPlayerDeath, PropertyFlags::Debug);
+	RegisterIntProperty("MaxHealth", "最大体力", mMaxHealth, 1.0f, 1, 5);
+	RegisterIntProperty("CurrentHealth", "現在の体力", mCurrentHealth, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("PlayerDeath", "死亡フラグ", mPlayerDeath, PropertyFlags::Debug);
 
 }
 

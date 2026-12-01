@@ -101,17 +101,17 @@ namespace
 GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("PlayerObject", "PlayerObject",mPlayerObject);
-	RegisterGameObjectProperty("FadeObject", "FadeObject", mFadeObject);
-	RegisterGameObjectProperty("GameOverTitleObject", "Game Over Title Object", mGameOverTitleObject);
-	RegisterGameObjectProperty("RetryButtonObject", "Retry Button Object", mRetryButtonObject);
-	RegisterGameObjectProperty("TitleButtonObject", "Title Button Object", mTitleButtonObject);
-	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
-	RegisterGameObjectProperty("HudObject", "HUD Object", mHUDObject);
-	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
-	RegisterFloatProperty("DeathBGMFadeOutDuration", "Death BGM Fade Out Duration", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト",mPlayerObject);
+	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
+	RegisterGameObjectProperty("GameOverTitleObject", "ゲームオーバー表示オブジェクト", mGameOverTitleObject);
+	RegisterGameObjectProperty("RetryButtonObject", "リトライボタンオブジェクト", mRetryButtonObject);
+	RegisterGameObjectProperty("TitleButtonObject", "タイトルボタンオブジェクト", mTitleButtonObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "選択矢印オブジェクト", mSelectionArrowObject);
+	RegisterGameObjectProperty("HudObject", "HUDオブジェクト", mHUDObject);
+	RegisterFloatProperty("FadeInDuration", "フェードイン時間 (秒)", mFadeInDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("TransitionFadeDuration", "切り替えフェード時間 (秒)", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("OverlayOpacity", "暗幕の不透明度", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("DeathBGMFadeOutDuration", "死亡時のBGMフェードアウト時間 (秒)", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
 }
 
 void GameOverManager::StartRuntime()

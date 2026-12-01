@@ -62,19 +62,19 @@ CurtainRenderer::CurtainRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,
-		[this]() { AssetSelectorGUI::Draw("ModelKey", mModelKey, AssetRegistry::GetInstance().GetModelMap()); },
+		[this]() { AssetSelectorGUI::Draw("モデル", mModelKey, AssetRegistry::GetInstance().GetModelMap()); },
 		[this](const nlohmann::json& json) { if (json.contains("ModelKey")) mModelKey = json.at("ModelKey").get<std::string>(); },
 		[this](nlohmann::json& json) { json["ModelKey"] = mModelKey; });
-	RegisterFloatProperty("Stiffness", "Stiffness", mStiffness, 10.0f, 50.0f, 3000.0f);
-	RegisterFloatProperty("BendStiffness", "Bend Stiffness", mBendStiffness, 5.0f, 0.0f, 1000.0f);
-	RegisterFloatProperty("Damping", "Damping", mDamping, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("Mass", "Mass", mMass, 0.01f, 0.5f, 10.0f);
-	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 40.0f);
-	RegisterVector3Property("WindDirection", "Wind Direction (local)", mWindDirection, 0.01f, -1.0f, 1.0f);
-	RegisterFloatProperty("WindStrength", "Wind Strength", mWindStrength, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("Turbulence", "Turbulence", mTurbulence, 0.01f, 0.0f, 1.0f);
-	RegisterBoolProperty("PreviewInEditor", "Preview In Editor", mPreviewInEditor);
-	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
+	RegisterFloatProperty("Stiffness", "硬さ", mStiffness, 10.0f, 50.0f, 3000.0f);
+	RegisterFloatProperty("BendStiffness", "曲げ剛性", mBendStiffness, 5.0f, 0.0f, 1000.0f);
+	RegisterFloatProperty("Damping", "減衰", mDamping, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("Mass", "質量", mMass, 0.01f, 0.5f, 10.0f);
+	RegisterFloatProperty("Gravity", "重力", mGravity, 0.1f, 0.0f, 40.0f);
+	RegisterVector3Property("WindDirection", "風向き (ローカル)", mWindDirection, 0.01f, -1.0f, 1.0f);
+	RegisterFloatProperty("WindStrength", "風の強さ", mWindStrength, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("Turbulence", "風の乱れ", mTurbulence, 0.01f, 0.0f, 1.0f);
+	RegisterBoolProperty("PreviewInEditor", "エディターでプレビュー", mPreviewInEditor);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
 }
 
 void CurtainRenderer::StartRuntime()

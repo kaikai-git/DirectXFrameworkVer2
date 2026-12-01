@@ -25,26 +25,26 @@
 GameClearManager::GameClearManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("ClearColliderObject", "Clear Collider Object", mClearColliderObject);
-	RegisterGameObjectProperty("FadeObject", "Fade Object", mFadeObject);
-	RegisterGameObjectProperty("GameClearTitleObject", "Game Clear Title Object", mGameClearTitleObject);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
+	RegisterGameObjectProperty("ClearColliderObject", "クリア判定オブジェクト", mClearColliderObject);
+	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
+	RegisterGameObjectProperty("GameClearTitleObject", "クリア表示オブジェクト", mGameClearTitleObject);
 	// タイトルへ戻る操作はUIの決定なので、キーボードはEnter、ゲームパッドはAの画像を既定にする。
 	// 案内の帯はデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
 	mReturnHint.label = "タイトルに戻る";
 	mReturnHint.keyboardIconKey = "prompt_key_enter";
 	mReturnHint.gamepadIconKey = "prompt_pad_a_wide";
-	RegisterGameObjectProperty("ReturnHintBannerObject", "Return Hint Banner Object", mReturnHint.bannerObject);
-	RegisterStringProperty("ReturnHintLabel", "Return Hint Label", mReturnHint.label);
-	RegisterStringProperty("ReturnKeyboardIconKey", "Return Keyboard Icon", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("ReturnGamepadIconKey", "Return Gamepad Icon", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
-	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("ContactMargin", "Contact Margin", mContactMargin, 0.01f, 0.0f, 1.0f);
+	RegisterGameObjectProperty("ReturnHintBannerObject", "戻る案内バナーオブジェクト", mReturnHint.bannerObject);
+	RegisterStringProperty("ReturnHintLabel", "戻る案内のテキスト", mReturnHint.label);
+	RegisterStringProperty("ReturnKeyboardIconKey", "戻る操作のキーボードアイコン", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("ReturnGamepadIconKey", "戻る操作のゲームパッドアイコン", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
+	RegisterFloatProperty("FadeOutDuration", "フェードアウト時間 (秒)", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("ContactMargin", "接触判定の余裕", mContactMargin, 0.01f, 0.0f, 1.0f);
 	// 手動クリアはデバッグ操作だけに留め、SceneやSnapshotへ要求を保存しない。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			ImGui::BeginDisabled(!CanRequestClear());
-			if (ImGui::Button("Clear Now")) RequestGameClear();
+			if (ImGui::Button("今すぐクリア")) RequestGameClear();
 			ImGui::EndDisabled();
 		});
 }

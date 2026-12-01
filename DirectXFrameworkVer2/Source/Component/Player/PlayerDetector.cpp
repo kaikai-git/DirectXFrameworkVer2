@@ -65,8 +65,8 @@ PlayerDetector::PlayerDetector(GameObject* owner, int updateOrder)
 	:Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("DetectRange", "DetectRange", mDetectRange, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("AimAssistRadius", "AimAssistRadius", mAimAssistRadius, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("DetectRange", "検出距離", mDetectRange, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("AimAssistRadius", "エイムアシスト半径", mAimAssistRadius, 0.1f, 0.0f, 20.0f);
 
 }
 

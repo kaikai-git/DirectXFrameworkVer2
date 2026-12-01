@@ -143,7 +143,7 @@ void PatrolRouteComponent::DrawPointList()
 				reason = "PatrolPointComponentが無い";
 			}
 			ImGui::SameLine();
-			ImGui::TextDisabled("（飛ばす: %s）", reason);
+			ImGui::TextDisabled("（スキップ: %s）", reason);
 		}
 
 		ImGui::PopID();
@@ -174,7 +174,7 @@ void PatrolRouteComponent::DrawPointList()
 	// 中断からどの地点へ復帰するかを確かめられるよう、Play中は目指している番号を出す。
 	if (!mPoints.empty() && mOwner->IsRuntimeStarted())
 	{
-		ImGui::Text("今の目標: %d", static_cast<int>(GetCurrentIndex()) + 1);
+		ImGui::Text("現在の目標: %d", static_cast<int>(GetCurrentIndex()) + 1);
 	}
 }
 

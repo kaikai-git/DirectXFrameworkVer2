@@ -15,20 +15,20 @@ CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 	mHint.keyboardIconKey = "prompt_key_c";
 	mHint.gamepadIconKey = "prompt_pad_r3";
 
-	RegisterGameObjectProperty("VentCoverObject", "Vent Cover Object", mVentCoverObject);
-	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("BannerObject", "Banner Object", mHint.bannerObject);
-	RegisterFloatProperty("ShowDelay", "Show Delay", mShowDelay, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("HideDelayAfterCrouch", "Hide Delay After Crouch", mHideDelayAfterCrouch, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("MaxDisplayTime", "Max Display Time", mMaxDisplayTime, 0.1f, 0.1f, 120.0f);
-	RegisterStringProperty("Label", "Label", mHint.label);
-	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mHint.keyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mHint.gamepadIconKey, PropertyFlags::Serialize);
+	RegisterGameObjectProperty("VentCoverObject", "通気口のカバーのオブジェクト", mVentCoverObject);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
+	RegisterGameObjectProperty("BannerObject", "案内バナーオブジェクト", mHint.bannerObject);
+	RegisterFloatProperty("ShowDelay", "表示までの待ち時間 (秒)", mShowDelay, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("HideDelayAfterCrouch", "しゃがみ後の非表示までの時間 (秒)", mHideDelayAfterCrouch, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("MaxDisplayTime", "最長表示時間 (秒)", mMaxDisplayTime, 0.1f, 0.1f, 120.0f);
+	RegisterStringProperty("Label", "テキスト", mHint.label);
+	RegisterStringProperty("KeyboardIconKey", "キーボードアイコン", mHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
-			AssetSelectorGUI::Draw("Keyboard Icon", mHint.keyboardIconKey, images);
-			AssetSelectorGUI::Draw("Gamepad Icon", mHint.gamepadIconKey, images);
+			AssetSelectorGUI::Draw("キーボードアイコン", mHint.keyboardIconKey, images);
+			AssetSelectorGUI::Draw("ゲームパッドアイコン", mHint.gamepadIconKey, images);
 		});
 }
 

@@ -127,12 +127,12 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("Playing", "Playing", mPlaying);
-	RegisterBoolProperty("Loop", "Loop", mLoop);
-	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
-	RegisterFloatProperty("PlaybackSpeed", "Playback Speed", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
-	RegisterVector3Property("ModelRotationOffset", "Model Rotation Offset", mModelRotationOffset, 1.0f, -180.0f, 180.0f);
-	RegisterStringProperty("ShadowOnlyMaterial", "Shadow Only Material", mShadowOnlyMaterial);
+	RegisterBoolProperty("Playing", "再生中", mPlaying);
+	RegisterBoolProperty("Loop", "ループ再生", mLoop);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
+	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
+	RegisterVector3Property("ModelRotationOffset", "モデル回転補正", mModelRotationOffset, 1.0f, -180.0f, 180.0f);
+	RegisterStringProperty("ShadowOnlyMaterial", "影専用マテリアル", mShadowOnlyMaterial);
 
 	SetModel(modelKey);
 	if (!animationKey.empty()) SetAnimation(animationKey);
@@ -716,17 +716,17 @@ void SkeletalMeshRenderer::DebugComponent()
 	Component::DebugComponent();
 	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
-		"Skeletal Model",
+		"スケルタルモデル",
 		selectedModelKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{
 		SetModel(selectedModelKey);
 	}
 
-	ImGui::DragFloat("Preview Cross Fade", &mDebugCrossFadeSeconds, 0.01f, 0.0f, 2.0f, "%.2f s");
+	ImGui::DragFloat("プレビューのクロスフェード時間 (秒)", &mDebugCrossFadeSeconds, 0.01f, 0.0f, 2.0f, "%.2f 秒");
 	std::string selectedAnimationKey = mCurrentAnimationKey;
 	if (AssetSelectorGUI::Draw(
-		"Animation",
+		"アニメーション",
 		selectedAnimationKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{
@@ -746,8 +746,8 @@ void SkeletalMeshRenderer::DebugComponent()
 	for (int trackIndex = 0; trackIndex < mAnimationBlender.GetTrackCount(); ++trackIndex)
 	{
 		const AnimationClip* clip = mAnimationBlender.GetTrackClip(trackIndex);
-		ImGui::Text("%s  weight %.2f  time %.2f  speed x%.2f",
-			clip ? clip->name.c_str() : "(bind pose)",
+		ImGui::Text("%s  重み %.2f  時刻 %.2f  速度 x%.2f",
+			clip ? clip->name.c_str() : "(初期姿勢)",
 			mAnimationBlender.GetTrackWeight(trackIndex),
 			mAnimationBlender.GetTrackTime(trackIndex),
 			mAnimationBlender.GetTrackSpeed(trackIndex));
@@ -759,20 +759,20 @@ void SkeletalMeshRenderer::DebugComponent()
 
 void SkeletalMeshRenderer::DrawLimbIKPreview()
 {
-	if (!ImGui::CollapsingHeader("Limb IK Preview"))
+	if (!ImGui::CollapsingHeader("腕のIKの確認"))
 	{
 		return;
 	}
 
-	bool isChanged = ImGui::Checkbox("Preview Limb IK", &mIsDebugLimbIKEnabled);
-	isChanged |= ImGui::DragFloat3("Wrist Offset", &mDebugLimbIKWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
-	isChanged |= ImGui::SliderFloat("Limb IK Weight", &mDebugLimbIKWeight, 0.0f, 1.0f, "%.2f");
+	bool isChanged = ImGui::Checkbox("腕のIKをプレビュー", &mIsDebugLimbIKEnabled);
+	isChanged |= ImGui::DragFloat3("手首のずれ", &mDebugLimbIKWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
+	isChanged |= ImGui::SliderFloat("腕のIKの割合", &mDebugLimbIKWeight, 0.0f, 1.0f, "%.2f");
 	// Edit・Pause中はUpdateRuntimeが呼ばれず描き直されないため、値を変えたらスキニングし直す印を付けて、すぐ見た目に反映させる。
 	if (isChanged)
 	{
 		mIsSkinDirty = true;
 	}
-	ImGui::TextDisabled("Wrist Offset is in world space.");
+	ImGui::TextDisabled("手首のずれはワールド座標で指定する。");
 
 	// 骨の名前がモデルと合わないとIKは何もせずアニメーションのままになるため、見つからない骨を表示して原因に気づけるようにする。
 	const std::string* nodeNames[] =
@@ -790,13 +790,13 @@ void SkeletalMeshRenderer::DrawLimbIKPreview()
 			continue;
 		}
 		const bool isFound = mMesh && mMesh->FindNodeIndex(*nodeName) >= 0;
-		ImGui::TextDisabled("%s%s", nodeName->c_str(), isFound ? "" : "  (not found)");
+		ImGui::TextDisabled("%s%s", nodeName->c_str(), isFound ? "" : "  (見つからない)");
 	}
 }
 
 void SkeletalMeshRenderer::DrawAnimationEventEditor()
 {
-	if (!ImGui::CollapsingHeader("Animation Events"))
+	if (!ImGui::CollapsingHeader("アニメーションイベント"))
 	{
 		return;
 	}
@@ -804,7 +804,7 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 	const AnimationClip* clip = mAnimationBlender.GetClip();
 	if (!clip)
 	{
-		ImGui::TextDisabled("Select an animation to edit its events.");
+		ImGui::TextDisabled("イベントを編集するクリップを選んでください。");
 		return;
 	}
 

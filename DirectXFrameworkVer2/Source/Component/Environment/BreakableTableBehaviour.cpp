@@ -90,7 +90,7 @@ BreakableTableBehaviour::BreakableTableBehaviour(GameObject* owner, int updateOr
 		{
 			// E壊れた後は押しても何も起きないので、押せない表示にする。
 			ImGui::BeginDisabled(!SceneManager::GetInstance().IsRuntimeSession() || !CanBreak());
-			if (ImGui::Button("Break"))
+			if (ImGui::Button("破壊"))
 			{
 				TryBreak(nullptr);
 			}

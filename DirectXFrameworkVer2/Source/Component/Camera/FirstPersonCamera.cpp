@@ -16,14 +16,14 @@ FirstPersonCamera::FirstPersonCamera(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("LookSpeed", "Look Speed", mLookSpeed, 1.0f, 1.0f, 720.0f);
-	RegisterFloatProperty("MouseLookSensitivity", "Mouse Look Sensitivity", mMouseLookSensitivity, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("MinPitch", "MinPitch", mMinPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("MaxPitch", "MaxPitch", mMaxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterBoolProperty("InvertY", "Invert Y", mInvertY);
-	RegisterFloatProperty("DeathDropDistance", "Death Drop Distance", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
-	RegisterFloatProperty("DeathRollAngle", "Death Roll Angle", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
-	RegisterFloatProperty("DeathTransitionDuration", "Death Transition Duration", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("LookSpeed", "視点速度", mLookSpeed, 1.0f, 1.0f, 720.0f);
+	RegisterFloatProperty("MouseLookSensitivity", "マウスの視点感度", mMouseLookSensitivity, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("MinPitch", "ピッチ角の下限", mMinPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("MaxPitch", "ピッチ角の上限", mMaxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterBoolProperty("InvertY", "上下反転", mInvertY);
+	RegisterFloatProperty("DeathDropDistance", "死亡時の落下距離", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("DeathRollAngle", "死亡時のロール角", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("DeathTransitionDuration", "死亡演出の時間 (秒)", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
 
 }
 
@@ -148,6 +148,6 @@ void FirstPersonCamera::DebugComponent()
 {
 	Component::DebugComponent();
 	// 上下の限界角は互いに依存するため、現在値を使う編集制約を維持する。
-	ImGui::DragFloat("Min Pitch", &mMinPitch, 1.0f, -89.0f, mMaxPitch);
-	ImGui::DragFloat("Max Pitch", &mMaxPitch, 1.0f, mMinPitch, 89.0f);
+	ImGui::DragFloat("ピッチ角の下限", &mMinPitch, 1.0f, -89.0f, mMaxPitch);
+	ImGui::DragFloat("ピッチ角の上限", &mMaxPitch, 1.0f, mMinPitch, 89.0f);
 }

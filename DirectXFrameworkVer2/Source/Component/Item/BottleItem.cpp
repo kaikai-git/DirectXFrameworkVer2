@@ -25,23 +25,23 @@ namespace
 BottleItem::BottleItem(GameObject* owner, int updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ThrowRotateSpeed", "Throw Spin Speed (deg/s)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
-	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);
-	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("MaximumFlightTime", "Maximum Flight Time", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
-	RegisterBoolProperty("DrawTrajectory", "Draw Trajectory", mDrawTrajectory);
-	RegisterFloatProperty("TrajectoryDuration", "Trajectory Duration", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
-	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
-	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
-	RegisterFloatProperty("TrajectoryOpacity", "Trajectory Opacity", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
-	RegisterStringProperty("ShardEffect", "Shard Effect", mShardEffectName);
-	RegisterIntProperty("ShardCount", "Shard Count", mShardCount, 1.0f, 0, 128);
-	RegisterStringProperty("GlintEffect", "Glint Effect", mGlintEffectName);
-	RegisterIntProperty("GlintCount", "Glint Count", mGlintCount, 1.0f, 0, 128);
-	RegisterFloatProperty("TrajectoryStartWidth", "Trajectory Start Width", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
-	RegisterFloatProperty("TrajectoryEndWidth", "Trajectory End Width", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
-	RegisterFloatProperty("ImpactMarkerSize", "Impact Marker Size", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
+	RegisterFloatProperty("ThrowForce", "投擲の強さ", mThrowForce, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ThrowRotateSpeed", "投擲時の回転速度 (度/秒)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
+	RegisterFloatProperty("ThrowAngle", "投擲角度", mThrowAngle, 1.0f, -89.0f, 89.0f);
+	RegisterFloatProperty("Gravity", "重力", mGravity, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("MaximumFlightTime", "最大飛行時間", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
+	RegisterBoolProperty("DrawTrajectory", "軌道描画", mDrawTrajectory);
+	RegisterFloatProperty("TrajectoryDuration", "軌道の予測時間 (秒)", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
+	RegisterFloatProperty("TrajectoryStepTime", "軌道の計算間隔 (秒)", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
+	RegisterColor3Property("TrajectoryColor", "軌道の色", mTrajectoryColor);
+	RegisterFloatProperty("TrajectoryOpacity", "軌道の不透明度", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
+	RegisterStringProperty("ShardEffect", "破片エフェクト", mShardEffectName);
+	RegisterIntProperty("ShardCount", "破片数", mShardCount, 1.0f, 0, 128);
+	RegisterStringProperty("GlintEffect", "きらめきエフェクト", mGlintEffectName);
+	RegisterIntProperty("GlintCount", "きらめき数", mGlintCount, 1.0f, 0, 128);
+	RegisterFloatProperty("TrajectoryStartWidth", "軌道の始点の太さ", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("TrajectoryEndWidth", "軌道の終点の太さ", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("ImpactMarkerSize", "着地点マーカーのサイズ", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
 }
 
 void BottleItem::UpdateRuntime(float deltaTime)

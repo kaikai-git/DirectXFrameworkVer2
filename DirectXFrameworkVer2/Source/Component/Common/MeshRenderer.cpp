@@ -21,12 +21,12 @@ MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string model
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawMesh", "Draw Input Geometry", mDrawMesh);
-	RegisterBoolProperty("IncludeInNavMeshBake", "Include in NavMesh Bake", mIsIncludedInNavMeshBake);
-	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
-	RegisterBoolProperty("OutlineEnabled", "Outline Enabled", mOutlineEnabled);
-	RegisterFloatProperty("OutlineWidth", "Outline Width (local units)", mOutlineWidth, 0.001f, 0.0f, 1.0f);
-	RegisterColor4Property("OutlineColor", "Outline Color", mOutlineColor, PropertyFlags::Default, true);
+	RegisterBoolProperty("DrawMesh", "メッシュ描画", mDrawMesh);
+	RegisterBoolProperty("IncludeInNavMeshBake", "NavMeshベイク対象", mIsIncludedInNavMeshBake);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
+	RegisterBoolProperty("OutlineEnabled", "輪郭線表示", mOutlineEnabled);
+	RegisterFloatProperty("OutlineWidth", "輪郭線の太さ (ローカル単位)", mOutlineWidth, 0.001f, 0.0f, 1.0f);
+	RegisterColor4Property("OutlineColor", "輪郭線の色", mOutlineColor, PropertyFlags::Default, true);
 
 
 	SetModel(modelFile, texDirectory);
@@ -320,7 +320,7 @@ void MeshRenderer::DebugComponent()
 	// モデル選択
 	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
-		"ModelAll",
+		"モデル",
 		selectedModelKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{

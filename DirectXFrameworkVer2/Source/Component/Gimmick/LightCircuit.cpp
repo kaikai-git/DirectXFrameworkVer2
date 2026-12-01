@@ -63,14 +63,14 @@ namespace
 LightCircuit::LightCircuit(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterBoolProperty("IsOn", "Is On", mIsOn);
-	RegisterBoolProperty("CollectChildren", "Collect Children", mCollectChildren);
+	RegisterBoolProperty("IsOn", "点灯中", mIsOn);
+	RegisterBoolProperty("CollectChildren", "子のライトを収集", mCollectChildren);
 	RegisterCustomProperty(
 		PropertyFlags::Default,
 		[this]
 		{
-			GameObjectReferenceList::DrawGUI("Switches", mSwitches);
-			GameObjectReferenceList::DrawGUI("Lights", mLights);
+			GameObjectReferenceList::DrawGUI("スイッチ", mSwitches);
+			GameObjectReferenceList::DrawGUI("ライト", mLights);
 		},
 		[this](const nlohmann::json& json)
 		{

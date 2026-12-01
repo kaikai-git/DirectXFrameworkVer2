@@ -50,14 +50,14 @@ PlayerAnimator::PlayerAnimator(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterStringProperty("IdleAnimation", "Idle Animation", mIdleAnimationKey);
-	RegisterStringProperty("WalkAnimation", "Walk Animation", mWalkAnimationKey);
-	RegisterStringProperty("RunAnimation", "Run Animation", mRunAnimationKey);
-	RegisterStringProperty("CrouchIdleAnimation", "Crouch Idle Animation", mCrouchIdleAnimationKey);
-	RegisterStringProperty("CrouchWalkAnimation", "Crouch Walk Animation", mCrouchWalkAnimationKey);
-	RegisterStringProperty("CrouchTransitionAnimation", "Crouch Transition Animation", mCrouchTransitionAnimationKey);
-	RegisterStringProperty("CurrentAnimation", "Current Animation", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("CrossFadeSeconds", "Cross Fade Seconds", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
+	RegisterStringProperty("IdleAnimation", "待機クリップ", mIdleAnimationKey);
+	RegisterStringProperty("WalkAnimation", "歩きクリップ", mWalkAnimationKey);
+	RegisterStringProperty("RunAnimation", "走りクリップ", mRunAnimationKey);
+	RegisterStringProperty("CrouchIdleAnimation", "しゃがみ待機クリップ", mCrouchIdleAnimationKey);
+	RegisterStringProperty("CrouchWalkAnimation", "しゃがみ歩きクリップ", mCrouchWalkAnimationKey);
+	RegisterStringProperty("CrouchTransitionAnimation", "しゃがみ切り替えクリップ", mCrouchTransitionAnimationKey);
+	RegisterStringProperty("CurrentAnimation", "再生中のクリップ", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("CrossFadeSeconds", "クロスフェード時間 (秒)", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
 }
 
 void PlayerAnimator::PreloadAnimations()

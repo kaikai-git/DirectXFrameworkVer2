@@ -96,30 +96,30 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 			ImGui::SetItemTooltip("グリッドのノードの間隔。スライダーを離したときにグリッドを作り直す。");
 		});
 
-	RegisterBoolProperty("DrawNodes", "ノードを描く", mDrawNodes);
-	RegisterBoolProperty("DrawEdges", "隣接線を描く", mDrawEdges);
-	RegisterBoolProperty("DrawProbes", "観測点を描く", mDrawProbes);
+	RegisterBoolProperty("DrawNodes", "ノード描画", mDrawNodes);
+	RegisterBoolProperty("DrawEdges", "隣接線描画", mDrawEdges);
+	RegisterBoolProperty("DrawProbes", "観測点描画", mDrawProbes);
 	// 太さは描画のたびにシェーダーへ渡すだけなので、変えてもグリッドや頂点を作り直さずにすぐ反映される。
-	RegisterFloatProperty("NodeLineWidth", "ノードの線の太さ (px)", mNodeLineWidth, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("NodeLineWidth", "ノード線の太さ (px)", mNodeLineWidth, 0.1f, 1.0f, 20.0f);
 	RegisterFloatProperty("EdgeLineWidth", "隣接線の太さ (px)", mEdgeLineWidth, 0.1f, 1.0f, 20.0f);
 	RegisterEnumProperty("HeatmapMode", "ヒートマップ表示", mHeatmapMode);
-	RegisterBoolProperty("UnseenPatrol", "未確認度で巡回する", mIsUnseenPatrolEnabled);
+	RegisterBoolProperty("UnseenPatrol", "未確認度で巡回", mIsUnseenPatrolEnabled);
 
 	RegisterFloatProperty("ProbeHeight", "観測点の高さ", mProbeHeight, 0.1f, 0.0f, 100.0f);
-	RegisterIntProperty("MaxRaycastsPerFrame", "1フレームのレイの上限", mMaxRaycastsPerFrame, 1.0f, 1, 1024);
-	RegisterFloatProperty("UnseenRecoveryTime", "未確認に戻るまでの秒数", mUnseenRecoveryTime, 1.0f, 1.0f, 3600.0f);
-	RegisterFloatProperty("PresenceSpreadRadius", "存在確率が1秒で広がる半径", mPresenceSpreadRadius, 0.5f, 0.0f, 1000.0f);
+	RegisterIntProperty("MaxRaycastsPerFrame", "1フレームの最大レイ数", mMaxRaycastsPerFrame, 1.0f, 1, 1024);
+	RegisterFloatProperty("UnseenRecoveryTime", "未確認に戻るまでの時間 (秒)", mUnseenRecoveryTime, 1.0f, 1.0f, 3600.0f);
+	RegisterFloatProperty("PresenceSpreadRadius", "存在確率の拡散半径 (1秒)", mPresenceSpreadRadius, 0.5f, 0.0f, 1000.0f);
 
-	RegisterEnumProperty("GridState", "グリッドの状態", mGridState, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterEnumProperty("GridState", "グリッド状態", mGridState, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("NodeCount", "ノード数", mNodeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterIntProperty("EdgeCount", "隣接数", mEdgeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("EdgeCount", "隣接辺の数", mEdgeCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("BuildMilliseconds", "構築時間 (ms)", mBuildMilliseconds, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterIntProperty("NodesInView", "視野内のノード数", mNodesInView, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	// NavMeshの世代番号やノード間隔が変わらないまま結果を確かめ直したいときのために、手動でも作り直せるようにする。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			if (ImGui::Button("グリッドを作り直す"))
+			if (ImGui::Button("グリッドを再構築"))
 			{
 				mIsRebuildRequested = true;
 			}

@@ -12,14 +12,14 @@ LighterItem::LighterItem(GameObject* owner, int updateOrder)
 {
 	SetItemType(ItemType::Tool);
 	// モデル名をコードに埋め込まず、モデルを差し替えてもプレハブの設定変更だけで済むようにする。
-	RegisterStringProperty("ClosedModelKey", "Closed Model", mClosedModelKey, PropertyFlags::Serialize);
-	RegisterStringProperty("OpenModelKey", "Open Model", mOpenModelKey, PropertyFlags::Serialize);
+	RegisterStringProperty("ClosedModelKey", "閉じた状態のモデル", mClosedModelKey, PropertyFlags::Serialize);
+	RegisterStringProperty("OpenModelKey", "開いた状態のモデル", mOpenModelKey, PropertyFlags::Serialize);
 	// 手入力による打ち間違いを防ぐため、Inspectorでは登録済みモデルの一覧から選ばせる。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const auto& models = AssetRegistry::GetInstance().GetModelMap();
-			AssetSelectorGUI::Draw("Closed Model", mClosedModelKey, models);
-			AssetSelectorGUI::Draw("Open Model", mOpenModelKey, models);
+			AssetSelectorGUI::Draw("閉じた状態のモデル", mClosedModelKey, models);
+			AssetSelectorGUI::Draw("開いた状態のモデル", mOpenModelKey, models);
 		});
 }
 

@@ -7,8 +7,8 @@
 Television::Television(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("ScreenObject", "Screen Object", mScreenObject);
-	RegisterBoolProperty("IsPoweredOn", "Power On", mIsPoweredOn);
+	RegisterGameObjectProperty("ScreenObject", "画面オブジェクト", mScreenObject);
+	RegisterBoolProperty("IsPoweredOn", "電源オン", mIsPoweredOn);
 }
 
 Television::~Television()

@@ -49,20 +49,20 @@ namespace
 PlayerDamageVignette::PlayerDamageVignette(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterColor3Property("Color", "Color", mColor);
-	RegisterFloatProperty("MaxIntensity", "Max Intensity", mMaxIntensity, 0.01f, 0.0f, 5.0f);
-	RegisterFloatProperty("Radius", "Radius", mRadius, 0.01f, 0.0f, 1.5f);
-	RegisterFloatProperty("Smoothness", "Smoothness", mSmoothness, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("HitFlashIntensity", "Hit Flash Intensity", mHitFlashIntensity, 0.01f, 0.0f, 5.0f);
-	RegisterFloatProperty("HitFlashDuration", "Hit Flash Duration", mHitFlashDuration, 0.01f, 0.0f, 5.0f);
+	RegisterColor3Property("Color", "色", mColor);
+	RegisterFloatProperty("MaxIntensity", "最大強度", mMaxIntensity, 0.01f, 0.0f, 5.0f);
+	RegisterFloatProperty("Radius", "半径", mRadius, 0.01f, 0.0f, 1.5f);
+	RegisterFloatProperty("Smoothness", "ぼかし", mSmoothness, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("HitFlashIntensity", "被弾フラッシュの強さ", mHitFlashIntensity, 0.01f, 0.0f, 5.0f);
+	RegisterFloatProperty("HitFlashDuration", "被弾フラッシュの時間 (秒)", mHitFlashDuration, 0.01f, 0.0f, 5.0f);
 	// 0にすると体力が変わっても赤みが変化しなくなるため、下限を設ける。
-	RegisterFloatProperty("LevelChangeSpeed", "Level Change Speed", mLevelChangeSpeed, 0.05f, 0.1f, 20.0f);
-	RegisterFloatProperty("HeartbeatIntensity", "Heartbeat Intensity", mHeartbeatIntensity, 0.01f, 0.0f, 3.0f);
-	RegisterFloatProperty("HeartbeatRadiusShift", "Heartbeat Radius Shift", mHeartbeatRadiusShift, 0.005f, 0.0f, 0.5f);
-	RegisterFloatProperty("HeartbeatRateMin", "Heartbeat Rate Min (bpm)", mHeartbeatRateMin, 1.0f, 0.0f, 240.0f);
-	RegisterFloatProperty("HeartbeatRateMax", "Heartbeat Rate Max (bpm)", mHeartbeatRateMax, 1.0f, 0.0f, 240.0f);
-	RegisterFloatProperty("DeathSpreadDuration", "Death Spread Duration", mDeathSpreadDuration, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("CurrentIntensity", "Current Intensity", mCurrentIntensity, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("LevelChangeSpeed", "強さの変化速度", mLevelChangeSpeed, 0.05f, 0.1f, 20.0f);
+	RegisterFloatProperty("HeartbeatIntensity", "鼓動の強さ", mHeartbeatIntensity, 0.01f, 0.0f, 3.0f);
+	RegisterFloatProperty("HeartbeatRadiusShift", "鼓動による半径の変化", mHeartbeatRadiusShift, 0.005f, 0.0f, 0.5f);
+	RegisterFloatProperty("HeartbeatRateMin", "最小心拍数 (bpm)", mHeartbeatRateMin, 1.0f, 0.0f, 240.0f);
+	RegisterFloatProperty("HeartbeatRateMax", "最大心拍数 (bpm)", mHeartbeatRateMax, 1.0f, 0.0f, 240.0f);
+	RegisterFloatProperty("DeathSpreadDuration", "死亡時の拡大時間 (秒)", mDeathSpreadDuration, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("CurrentIntensity", "現在の強さ", mCurrentIntensity, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 PlayerDamageVignette::~PlayerDamageVignette()

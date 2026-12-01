@@ -22,7 +22,7 @@ PlayerInventory::PlayerInventory(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterIntProperty("Capacity", "Capacity", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
+	RegisterIntProperty("Capacity", "最大アイテム数", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
 }
 
 void PlayerInventory::StartRuntime()
@@ -320,7 +320,7 @@ void PlayerInventory::DebugComponent()
 {
 	Component::DebugComponent();
 	int capacity = mCapacity;
-	if (ImGui::DragInt("Capacity", &capacity, 1, 1, 20))
+	if (ImGui::DragInt("最大アイテム数", &capacity, 1, 1, 20))
 	{
 		//所持中のアイテムを失わないよう、詰め直してから容量を変更する
 		ItemComponent* selectedItem = GetSelectedItem();
@@ -349,11 +349,11 @@ void PlayerInventory::DebugComponent()
 		ApplySelection();
 	}
 
-	if (mHoldAnchorReference.DebugGUI("Hold Anchor"))
+	if (mHoldAnchorReference.DebugGUI("手持ちの基準位置"))
 	{
 		ApplySelection();
 	}
-	ImGui::Text("Items: %d / %d", GetItemCount(), mCapacity);
+	ImGui::Text("アイテム: %d / %d", GetItemCount(), mCapacity);
 
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
 	{
@@ -368,7 +368,7 @@ void PlayerInventory::DebugComponent()
 		ImGui::PopID();
 	}
 
-	if (ImGui::Button("Use Selected Item"))
+	if (ImGui::Button("選択中のアイテムを使用"))
 	{
 		UseSelectedItem();
 	}

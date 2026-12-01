@@ -33,7 +33,7 @@ Image::Image(GameObject* owner, int updateOrder, const std::string assetKey)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterColor4Property("Color", "Color", mColor, PropertyFlags::Serialize);
+	RegisterColor4Property("Color", "色", mColor, PropertyFlags::Serialize);
 
 
 	// キーを保存しておく（デバッグUIで使うため）
@@ -217,7 +217,7 @@ void Image::DebugComponent()
 	//プルダウンで差し替え先の画像を選択出来るように
 	std::string selectedImageKey = mCurrentImageKey;
 	if (AssetSelectorGUI::Draw(
-		"ImageAll",
+		"画像",
 		selectedImageKey,
 		AssetRegistry::GetInstance().GetSpriteMap()))
 	{

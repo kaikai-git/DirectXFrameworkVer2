@@ -36,7 +36,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 
 	RegisterVector3Property(
 		"Position",
-		"Position",
+		"位置",
 		mLocalPosition,
 		0.1f);
 
@@ -46,7 +46,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 		{
 			// InspectorにはEuler角を見せ、変更時は回転SetterでQuaternionと表示値を同期する。
 			Vector3 editedRotation = mLocalEulerAngles;
-			if (ImGui::DragFloat3("Rotation", &editedRotation.x, 0.1f))
+			if (ImGui::DragFloat3("回転", &editedRotation.x, 0.1f))
 			{
 				SetLocalRotation(editedRotation);
 			}
@@ -82,7 +82,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 
 	RegisterVector3Property(
 		"Scale",
-		"Scale",
+		"サイズ",
 		mLocalScale,
 		0.1f);
 

@@ -18,13 +18,13 @@ using DirectX::SimpleMath::Quaternion;
 DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("HingeObject", "HingeObject", mHingeObject);
+	RegisterGameObjectProperty("HingeObject", "蝶番オブジェクト", mHingeObject);
 	// 軋み音の候補はSEの名前の配列で保存する。番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため。
 	RegisterCustomProperty(
 		PropertyFlags::Default,
 		[this]
 		{
-			SoundLabelGUI::DrawList("Creak Sounds", mCreakSounds);
+			SoundLabelGUI::DrawList("きしむ音", mCreakSounds);
 		},
 		[this](const nlohmann::json& compJson)
 		{
@@ -34,16 +34,16 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 		{
 			SoundLabelUtility::SaveSoundLabels(compJson, "CreakSounds", mCreakSounds);
 		});
-	RegisterFloatProperty("AngularDamping", "AngularDamping", mAngularDamping);
-	RegisterFloatProperty("MinOpenAngle", "Min Open Angle", mMinOpenAngle, 1.0f, -180.0f, 0.0f);
-	RegisterFloatProperty("MaxOpenAngle", "Max Open Angle", mMaxOpenAngle, 1.0f, 0.0f, 180.0f);
-	RegisterFloatProperty("PushAngularSpeed", "Push Angular Speed", mPushAngularSpeed, 1.0f, 0.0f, 720.0f);
-	RegisterFloatProperty("PushReferenceSpeed", "Push Reference Speed", mPushReferenceSpeed, 0.1f, 0.1f, 200.0f);
-	RegisterFloatProperty("MaxPushAngularSpeed", "Max Push Angular Speed", mMaxPushAngularSpeed, 1.0f, 0.0f, 1440.0f);
-	RegisterFloatProperty("CloseSnapAngle", "Close Snap Angle", mCloseSnapAngle, 0.1f, 0.0f, 45.0f);
-	RegisterFloatProperty("CloseSnapSpeed", "Close Snap Speed", mCloseSnapSpeed, 1.0f, 0.0f, 720.0f);
+	RegisterFloatProperty("AngularDamping", "角速度の減衰", mAngularDamping);
+	RegisterFloatProperty("MinOpenAngle", "最小開き角度", mMinOpenAngle, 1.0f, -180.0f, 0.0f);
+	RegisterFloatProperty("MaxOpenAngle", "最大開き角度", mMaxOpenAngle, 1.0f, 0.0f, 180.0f);
+	RegisterFloatProperty("PushAngularSpeed", "押し込み時の角速度", mPushAngularSpeed, 1.0f, 0.0f, 720.0f);
+	RegisterFloatProperty("PushReferenceSpeed", "押し込みの基準速度", mPushReferenceSpeed, 0.1f, 0.1f, 200.0f);
+	RegisterFloatProperty("MaxPushAngularSpeed", "押し込み時の最大角速度", mMaxPushAngularSpeed, 1.0f, 0.0f, 1440.0f);
+	RegisterFloatProperty("CloseSnapAngle", "閉まりスナップ角度", mCloseSnapAngle, 0.1f, 0.0f, 45.0f);
+	RegisterFloatProperty("CloseSnapSpeed", "閉まりスナップ速度", mCloseSnapSpeed, 1.0f, 0.0f, 720.0f);
 	// 施錠状態は封鎖するComponentが実行時に決めるため、確認専用としシーンには保存しない。
-	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("IsLocked", "施錠中", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 void DoorBehaviour::StartRuntime()

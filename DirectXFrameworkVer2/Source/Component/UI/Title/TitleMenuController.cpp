@@ -21,10 +21,10 @@ namespace
 TitleMenuController::TitleMenuController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("StartButtonObject", "Start Button Object", mStartButtonObject);
-	RegisterGameObjectProperty("ExitButtonObject", "Exit Button Object", mExitButtonObject);
-	RegisterGameObjectProperty("FadeOverlayObject", "Fade Overlay Object", mFadeOverlayObject);
-	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
+	RegisterGameObjectProperty("StartButtonObject", "開始ボタンオブジェクト", mStartButtonObject);
+	RegisterGameObjectProperty("ExitButtonObject", "終了ボタンオブジェクト", mExitButtonObject);
+	RegisterGameObjectProperty("FadeOverlayObject", "フェード幕オブジェクト", mFadeOverlayObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "選択矢印オブジェクト", mSelectionArrowObject);
 
 }
 

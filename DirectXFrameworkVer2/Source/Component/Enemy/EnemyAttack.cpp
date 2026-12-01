@@ -43,11 +43,11 @@ EnemyAttack::EnemyAttack(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("AttackRange", "攻撃が届く距離", mAttackRange, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("AttackHeightRange", "攻撃が届く高さの差", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("AttackDuration", "攻撃の長さ (秒)", mAttackDuration, 0.01f, 0.01f, 10.0f);
-	RegisterFloatProperty("HitTiming", "当たる時刻 (秒)", mHitTiming, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterGameObjectProperty("ChopTarget", "調理で振り下ろす相手", mChopTarget);
+	RegisterFloatProperty("AttackRange", "攻撃範囲", mAttackRange, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("AttackHeightRange", "攻撃範囲の高低差", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("AttackDuration", "攻撃時間 (秒)", mAttackDuration, 0.01f, 0.01f, 10.0f);
+	RegisterFloatProperty("HitTiming", "攻撃判定の発生時刻 (秒)", mHitTiming, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterGameObjectProperty("ChopTarget", "調理の対象", mChopTarget);
 
 }
 
@@ -165,7 +165,7 @@ void EnemyAttack::DebugComponent()
 {
 	Component::DebugComponent();
 	// ヒット時刻が攻撃の終了より後にならないよう、現在の攻撃時間を上限にする。
-	ImGui::DragFloat("当たる時刻 (秒)", &mHitTiming, 0.01f, 0.0f, mAttackDuration);
+	ImGui::DragFloat("攻撃判定の発生時刻 (秒)", &mHitTiming, 0.01f, 0.0f, mAttackDuration);
 	mHitTiming = std::clamp(mHitTiming, 0.0f, mAttackDuration);
 }
 

@@ -15,11 +15,11 @@ LockerBehaviour::LockerBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("OpenAngle", "Open Angle", mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
-	RegisterFloatProperty("CloseAngle", "CloseAngle", mCloseDegree, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("OpenDuration", "Open Duration", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("CameraTransitionDuration", "Camera Transition Duration", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
-	RegisterGameObjectProperty("LockerCamTObj", "Locker Camera Object", mLockerCamTObj);
+	RegisterFloatProperty("OpenAngle", "開いた状態の角度", mOpenLockerDegree, 1.0f, -180.0f, 180.0f);
+	RegisterFloatProperty("CloseAngle", "閉じた状態の角度", mCloseDegree, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("OpenDuration", "開く時間 (秒)", mOpenLockerDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("CameraTransitionDuration", "カメラ切り替え時間 (秒)", mCameraTransitionDuration, 0.05f, 0.01f, 10.0f);
+	RegisterGameObjectProperty("LockerCamTObj", "ロッカー内カメラオブジェクト", mLockerCamTObj);
 
 }
 
@@ -367,7 +367,7 @@ void LockerBehaviour::DebugComponent()
 {
 	Component::DebugComponent();
 
-	if (ImGui::DragFloat("Close Angle", &mCloseDegree, 1.0f, -180.0f, 180.0f))
+	if (ImGui::DragFloat("閉じた状態の角度", &mCloseDegree, 1.0f, -180.0f, 180.0f))
 	{
 		if (mLockerState == LockerState::ClosedOutside || mLockerState == LockerState::ClosedInside)
 		{
@@ -388,12 +388,12 @@ void LockerBehaviour::DebugComponent()
 	case LockerState::ClosingAfterExit: stateName = "Closing After Exit"; break;
 	default: break;
 	}
-	ImGui::Text("State: %s", stateName);
+	ImGui::Text("状態: %s", stateName);
 
 	const bool canInteract = mLockerState == LockerState::ClosedOutside ||
 		mLockerState == LockerState::ClosedInside;
 	ImGui::BeginDisabled(!canInteract);
-	if (ImGui::Button(mLockerState == LockerState::ClosedInside ? "Exit Locker" : "Enter Locker"))
+	if (ImGui::Button(mLockerState == LockerState::ClosedInside ? "ロッカーから出る" : "ロッカーに入る"))
 	{
 		OnInteracted();
 	}

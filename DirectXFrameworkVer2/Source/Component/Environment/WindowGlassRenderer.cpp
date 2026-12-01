@@ -23,11 +23,11 @@ WindowGlassRenderer::WindowGlassRenderer(GameObject* owner, int updateOrder)
 {
 	sInstances.push_back(this);
 
-	RegisterFloatProperty("Transparency", "Transparency", mTransparency, 0.01f, 0.0f, 1.0f);
-	RegisterColor3Property("TintColor", "Tint Color", mTintColor);
-	RegisterColor3Property("SurfaceColor", "Surface Color", mSurfaceColor);
-	RegisterFloatProperty("BlurRadius", "Blur Radius (world units)", mBlurRadius, 0.01f, 0.0f, 20.0f);
-	RegisterFloatProperty("Grain", "Grain", mGrain, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("Transparency", "透明度", mTransparency, 0.01f, 0.0f, 1.0f);
+	RegisterColor3Property("TintColor", "色味", mTintColor);
+	RegisterColor3Property("SurfaceColor", "表面の色", mSurfaceColor);
+	RegisterFloatProperty("BlurRadius", "ぼかし半径 (ワールド単位)", mBlurRadius, 0.01f, 0.0f, 20.0f);
+	RegisterFloatProperty("Grain", "ざらつき", mGrain, 0.01f, 0.0f, 1.0f);
 }
 
 WindowGlassRenderer::~WindowGlassRenderer()

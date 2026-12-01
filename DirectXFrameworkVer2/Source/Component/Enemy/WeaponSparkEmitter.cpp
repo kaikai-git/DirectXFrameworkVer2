@@ -43,21 +43,21 @@ WeaponSparkEmitter::WeaponSparkEmitter(GameObject* owner, int updateOrder)
 	, mSparks(static_cast<std::size_t>(mMaxSparks))
 	, mGlows(GlowCapacity)
 {
-	RegisterStringProperty("BladeNode", "刃の骨", mBladeNodeName);
-	RegisterFloatProperty("ContactHeight", "床に触れる高さ", mContactHeight, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("MinDragSpeed", "火花が出る最低の速さ", mMinDragSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("SparksPerDistance", "距離あたりの火花の数", mSparksPerDistance, 0.05f, 0.0f, 20.0f);
-	RegisterFloatProperty("UpwardBias", "上向きの偏り", mUpwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("BackwardBias", "後ろ向きの偏り", mBackwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("GlowRate", "1秒あたりの光の数", mGlowRate, 1.0f, 0.0f, 240.0f);
-	RegisterIntProperty("MaxSparks", "火花の最大数", mMaxSparks, 1.0f, 1, MaxSparkCapacity);
+	RegisterStringProperty("BladeNode", "刃のボーン", mBladeNodeName);
+	RegisterFloatProperty("ContactHeight", "接地判定の高さ", mContactHeight, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("MinDragSpeed", "火花が出る最低速度", mMinDragSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SparksPerDistance", "火花の発生数 (/距離)", mSparksPerDistance, 0.05f, 0.0f, 20.0f);
+	RegisterFloatProperty("UpwardBias", "上方向の偏り", mUpwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("BackwardBias", "後方向の偏り", mBackwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("GlowRate", "光の発生数 (/秒)", mGlowRate, 1.0f, 0.0f, 240.0f);
+	RegisterIntProperty("MaxSparks", "最大火花数", mMaxSparks, 1.0f, 1, MaxSparkCapacity);
 	// 設定名はInspectorでは一覧から選ばせるため、保存だけを登録して文字列の入力欄は出さない。
-	RegisterStringProperty("SparkEffect", "火花のエフェクト", mSparkEffectName, PropertyFlags::Serialize);
-	RegisterStringProperty("GlowEffect", "光のエフェクト", mGlowEffectName, PropertyFlags::Serialize);
-	RegisterBoolProperty("DrawContact", "接触点を描く", mDrawContact);
+	RegisterStringProperty("SparkEffect", "火花エフェクト", mSparkEffectName, PropertyFlags::Serialize);
+	RegisterStringProperty("GlowEffect", "光エフェクト", mGlowEffectName, PropertyFlags::Serialize);
+	RegisterBoolProperty("DrawContact", "接触点描画", mDrawContact);
 	const PropertyFlags readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterBoolProperty("IsTouchingFloor", "床に触れている", mIsTouchingFloor, readOnly);
-	RegisterIntProperty("SparkCount", "火花の数", mDebugSparkCount, 1.0f, 0, 0, readOnly);
+	RegisterBoolProperty("IsTouchingFloor", "接地中", mIsTouchingFloor, readOnly);
+	RegisterIntProperty("SparkCount", "火花数", mDebugSparkCount, 1.0f, 0, 0, readOnly);
 }
 
 void WeaponSparkEmitter::StartRuntime()
@@ -303,6 +303,6 @@ void WeaponSparkEmitter::DebugComponent()
 	Component::DebugComponent();
 
 	ImGui::SeparatorText("パーティクル");
-	mSparkEditor.Draw("火花のエフェクト", mSparkEffectName);
-	mGlowEditor.Draw("光のエフェクト", mGlowEffectName);
+	mSparkEditor.Draw("火花エフェクト", mSparkEffectName);
+	mGlowEditor.Draw("光エフェクト", mGlowEffectName);
 }

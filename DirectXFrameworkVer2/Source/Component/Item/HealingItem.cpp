@@ -13,7 +13,7 @@ HealingItem::HealingItem(GameObject* owner, int updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterIntProperty("HealAmount", "Heal Amount", mHealAmount, 1.0f, 1, 100);
+	RegisterIntProperty("HealAmount", "回復量", mHealAmount, 1.0f, 1, 100);
 
 	SetItemType(ItemType::Healing);
 }

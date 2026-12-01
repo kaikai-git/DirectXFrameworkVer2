@@ -49,46 +49,46 @@ WakeUpCutscene::WakeUpCutscene(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	mMessageText = "ここはどこだ、はやくここから脱出しなければ";
-	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("CameraObject", "Camera Object", mCameraObject);
-	RegisterGameObjectProperty("BlackoutObject", "Blackout Object", mBlackoutObject);
-	RegisterGameObjectProperty("HudObject", "Hud Object", mHudObject);
-	RegisterGameObjectProperty("MessageTextObject", "Message Text Object", mMessageTextObject);
-	RegisterGameObjectProperty("MessageBackgroundObject", "Message Background Object", mMessageBackgroundObject);
-	RegisterStringProperty("MessageText", "Message Text", mMessageText);
-	RegisterFloatProperty("MessageDelay", "Message Delay", mMessageDelay, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("MessageCharacterInterval", "Message Character Interval", mMessageCharacterInterval, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MessageHoldDuration", "Message Hold Duration", mMessageHoldDuration, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("MessageFadeDuration", "Message Fade Duration", mMessageFadeDuration, 0.05f, 0.0f, 10.0f);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
+	RegisterGameObjectProperty("CameraObject", "カメラオブジェクト", mCameraObject);
+	RegisterGameObjectProperty("BlackoutObject", "暗転オブジェクト", mBlackoutObject);
+	RegisterGameObjectProperty("HudObject", "HUDオブジェクト", mHudObject);
+	RegisterGameObjectProperty("MessageTextObject", "独白テキストオブジェクト", mMessageTextObject);
+	RegisterGameObjectProperty("MessageBackgroundObject", "独白の背景オブジェクト", mMessageBackgroundObject);
+	RegisterStringProperty("MessageText", "独白の本文", mMessageText);
+	RegisterFloatProperty("MessageDelay", "独白までの待ち時間 (秒)", mMessageDelay, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("MessageCharacterInterval", "独白の文字送り間隔", mMessageCharacterInterval, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MessageHoldDuration", "独白の表示時間 (秒)", mMessageHoldDuration, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("MessageFadeDuration", "独白のフェード時間 (秒)", mMessageFadeDuration, 0.05f, 0.0f, 10.0f);
 
-	RegisterFloatProperty("LyingDuration", "Lying Duration", mLyingDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("SitUpDuration", "Sit Up Duration", mSitUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("StandUpDuration", "Stand Up Duration", mStandUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("BlackoutHoldDuration", "Blackout Hold Duration", mBlackoutHoldDuration, 0.05f, 0.0f, 30.0f);
-	RegisterFloatProperty("BlackoutFadeDuration", "Blackout Fade Duration", mBlackoutFadeDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("LyingDuration", "横たわる時間 (秒)", mLyingDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("SitUpDuration", "起き上がり時間 (秒)", mSitUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("StandUpDuration", "立ち上がり時間 (秒)", mStandUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("BlackoutHoldDuration", "暗転の維持時間 (秒)", mBlackoutHoldDuration, 0.05f, 0.0f, 30.0f);
+	RegisterFloatProperty("BlackoutFadeDuration", "暗転明けの時間 (秒)", mBlackoutFadeDuration, 0.05f, MinimumPhaseDuration, 30.0f);
 
-	RegisterFloatProperty("LyingHeightRatio", "Lying Height Ratio", mLyingHeightRatio, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("SittingHeightRatio", "Sitting Height Ratio", mSittingHeightRatio, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LyingHeightRatio", "横たわり時の高さの割合", mLyingHeightRatio, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("SittingHeightRatio", "座位の高さの割合", mSittingHeightRatio, 0.01f, 0.0f, 1.0f);
 	// FirstPersonCameraと同じ上下限にし、真上・真下を向いて左右の向きが定まらなくなるのを防ぐ。
-	RegisterFloatProperty("LyingPitch", "Lying Pitch", mLyingPitch, 0.5f, -89.0f, 89.0f);
-	RegisterFloatProperty("LyingRoll", "Lying Roll", mLyingRoll, 0.5f, -90.0f, 90.0f);
-	RegisterFloatProperty("SittingPitch", "Sitting Pitch", mSittingPitch, 0.5f, -89.0f, 89.0f);
-	RegisterFloatProperty("SittingRoll", "Sitting Roll", mSittingRoll, 0.5f, -90.0f, 90.0f);
-	RegisterFloatProperty("BreathingAngle", "Breathing Angle", mBreathingAngle, 0.1f, 0.0f, 10.0f);
-	RegisterFloatProperty("StandWobbleAngle", "Stand Wobble Angle", mStandWobbleAngle, 0.1f, 0.0f, 15.0f);
+	RegisterFloatProperty("LyingPitch", "横たわり時のピッチ角", mLyingPitch, 0.5f, -89.0f, 89.0f);
+	RegisterFloatProperty("LyingRoll", "横たわり時のロール角", mLyingRoll, 0.5f, -90.0f, 90.0f);
+	RegisterFloatProperty("SittingPitch", "座位のピッチ角", mSittingPitch, 0.5f, -89.0f, 89.0f);
+	RegisterFloatProperty("SittingRoll", "座位のロール角", mSittingRoll, 0.5f, -90.0f, 90.0f);
+	RegisterFloatProperty("BreathingAngle", "呼吸の揺れ角度", mBreathingAngle, 0.1f, 0.0f, 10.0f);
+	RegisterFloatProperty("StandWobbleAngle", "立ち上がり時のふらつき角度", mStandWobbleAngle, 0.1f, 0.0f, 15.0f);
 
-	RegisterFloatProperty("MaxBlurRadiusPixels", "Max Blur Radius (px @1080p)", mMaxBlurRadiusPixels, 0.5f, 0.0f, 64.0f);
-	RegisterFloatProperty("FocusPulseDepth", "Focus Pulse Depth", mFocusPulseDepth, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("FocusPulseFrequency", "Focus Pulse Frequency", mFocusPulseFrequency, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("MaxBlurRadiusPixels", "最大ぼかし半径 (1080p換算px)", mMaxBlurRadiusPixels, 0.5f, 0.0f, 64.0f);
+	RegisterFloatProperty("FocusPulseDepth", "ピント揺れの深さ", mFocusPulseDepth, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("FocusPulseFrequency", "ピント揺れの周波数", mFocusPulseFrequency, 0.05f, 0.0f, 5.0f);
 
-	RegisterFloatProperty("ElapsedTime", "Elapsed Time", mElapsedTime, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("ElapsedTime", "経過時間", mElapsedTime, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	// 再生要求はデバッグ操作だけに留め、SceneやSnapshotへ保存しない。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const bool canReplay = SceneManager::GetInstance().IsSimulationRunning() && IsEnabled()
 				&& !mIsPlaying && !mReplayRequested;
 			ImGui::BeginDisabled(!canReplay);
-			if (ImGui::Button("Replay")) mReplayRequested = true;
+			if (ImGui::Button("リプレイ")) mReplayRequested = true;
 			ImGui::EndDisabled();
 		});
 }

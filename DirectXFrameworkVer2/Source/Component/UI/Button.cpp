@@ -21,13 +21,13 @@ Button::Button(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("Interactable", "Interactable", mInteractable, PropertyFlags::Serialize);
-	RegisterColor4Property("NormalColor", "Normal Color", mNormalColor);
-	RegisterColor4Property("HoveredColor", "Hovered Color", mHoveredColor);
-	RegisterColor4Property("PressedColor", "Pressed Color", mPressedColor);
-	RegisterColor4Property("DisabledColor", "Disabled Color", mDisabledColor);
-	RegisterIntProperty("ClickCount", "Click Count", mDebugClickCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterEnumProperty("State", "State", mState,
+	RegisterBoolProperty("Interactable", "操作可能", mInteractable, PropertyFlags::Serialize);
+	RegisterColor4Property("NormalColor", "通常の色", mNormalColor);
+	RegisterColor4Property("HoveredColor", "ホバー時の色", mHoveredColor);
+	RegisterColor4Property("PressedColor", "押下時の色", mPressedColor);
+	RegisterColor4Property("DisabledColor", "無効時の色", mDisabledColor);
+	RegisterIntProperty("ClickCount", "クリック回数", mDebugClickCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterEnumProperty("State", "状態", mState,
 		PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 }
@@ -250,10 +250,10 @@ void Button::DebugComponent()
 		ApplyVisualState();
 	}
 	bool interactable = mInteractable;
-	if (ImGui::Checkbox("Interactable", &interactable)) SetInteractable(interactable);
+	if (ImGui::Checkbox("操作可能", &interactable)) SetInteractable(interactable);
 	bool selected = IsSelected();
 	// 選択は設定値ではなく他のボタンにも影響する操作なのでSetterを経由する。
-	if (ImGui::Checkbox("Selected", &selected)) SetSelected(selected);
+	if (ImGui::Checkbox("選択中", &selected)) SetSelected(selected);
 }
 
 /**

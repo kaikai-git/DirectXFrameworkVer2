@@ -15,23 +15,23 @@ MoveTutorialTrigger::MoveTutorialTrigger(GameObject* owner, int updateOrder)
 	mDashHint.label = "走る";
 	mDashHint.keyboardIconKey = "prompt_key_shift";
 	mDashHint.gamepadIconKey = "prompt_pad_l3";
-	RegisterGameObjectProperty("CutsceneObject", "Cutscene Object", mCutsceneObject);
-	RegisterGameObjectProperty("WalkBannerObject", "Walk Banner Object", mWalkHint.bannerObject);
-	RegisterGameObjectProperty("DashBannerObject", "Dash Banner Object", mDashHint.bannerObject);
-	RegisterFloatProperty("DisplayTime", "Display Time", mDisplayTime, 0.1f, 0.1f, 120.0f);
-	RegisterStringProperty("WalkLabel", "Walk Label", mWalkHint.label);
-	RegisterStringProperty("DashLabel", "Dash Label", mDashHint.label);
-	RegisterStringProperty("WalkKeyboardIconKey", "Walk Keyboard Icon", mWalkHint.keyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("WalkGamepadIconKey", "Walk Gamepad Icon", mWalkHint.gamepadIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("DashKeyboardIconKey", "Dash Keyboard Icon", mDashHint.keyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("DashGamepadIconKey", "Dash Gamepad Icon", mDashHint.gamepadIconKey, PropertyFlags::Serialize);
+	RegisterGameObjectProperty("CutsceneObject", "カットシーンオブジェクト", mCutsceneObject);
+	RegisterGameObjectProperty("WalkBannerObject", "歩く案内バナーオブジェクト", mWalkHint.bannerObject);
+	RegisterGameObjectProperty("DashBannerObject", "走る案内バナーオブジェクト", mDashHint.bannerObject);
+	RegisterFloatProperty("DisplayTime", "表示時間 (秒)", mDisplayTime, 0.1f, 0.1f, 120.0f);
+	RegisterStringProperty("WalkLabel", "歩く案内のテキスト", mWalkHint.label);
+	RegisterStringProperty("DashLabel", "走る案内のテキスト", mDashHint.label);
+	RegisterStringProperty("WalkKeyboardIconKey", "歩く操作のキーボードアイコン", mWalkHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("WalkGamepadIconKey", "歩く操作のゲームパッドアイコン", mWalkHint.gamepadIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("DashKeyboardIconKey", "走る操作のキーボードアイコン", mDashHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("DashGamepadIconKey", "走る操作のゲームパッドアイコン", mDashHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
-			AssetSelectorGUI::Draw("Walk Keyboard Icon", mWalkHint.keyboardIconKey, images);
-			AssetSelectorGUI::Draw("Walk Gamepad Icon", mWalkHint.gamepadIconKey, images);
-			AssetSelectorGUI::Draw("Dash Keyboard Icon", mDashHint.keyboardIconKey, images);
-			AssetSelectorGUI::Draw("Dash Gamepad Icon", mDashHint.gamepadIconKey, images);
+			AssetSelectorGUI::Draw("歩く操作のキーボードアイコン", mWalkHint.keyboardIconKey, images);
+			AssetSelectorGUI::Draw("歩く操作のゲームパッドアイコン", mWalkHint.gamepadIconKey, images);
+			AssetSelectorGUI::Draw("走る操作のキーボードアイコン", mDashHint.keyboardIconKey, images);
+			AssetSelectorGUI::Draw("走る操作のゲームパッドアイコン", mDashHint.gamepadIconKey, images);
 		});
 }
 

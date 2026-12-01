@@ -24,19 +24,19 @@ PlayerMover::PlayerMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", mWalkMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", mDashMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", mSquatMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingHeight", "standingHeight", mStandingHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squatHeight", "squatHeight", mSquatHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("CollisionSkinWidth", "Collision Skin Width", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("LeanDistance", "Lean Distance", mLeanDistance, 0.1f, 0.0f, 20.0f);
-	RegisterFloatProperty("LeanRollAngle", "Lean Roll Angle", mLeanRollAngle, 0.5f, 0.0f, 45.0f);
-	RegisterFloatProperty("LeanSpeed", "Lean Speed", mLeanSpeed, 0.1f, 0.1f, 30.0f);
-	RegisterFloatProperty("LeanCollisionRadius", "Lean Collision Radius", mLeanCollisionRadius, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("WalkMoveSpeed", "歩行速度", mWalkMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashMoveSpeed", "走行速度", mDashMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SquatMoveSpeed", "しゃがみ移動速度", mSquatMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingHeight", "立ち時のカメラ高さ", mStandingHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squatHeight", "しゃがみ時のカメラ高さ", mSquatHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingCollisionHeight", "立ち時の当たり判定高さ", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squattingCollisionHeight", "しゃがみ時の当たり判定高さ", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("CollisionSkinWidth", "スキン幅", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("LeanDistance", "リーン距離", mLeanDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("LeanRollAngle", "リーン角度", mLeanRollAngle, 0.5f, 0.0f, 45.0f);
+	RegisterFloatProperty("LeanSpeed", "リーン速度", mLeanSpeed, 0.1f, 0.1f, 30.0f);
+	RegisterFloatProperty("LeanCollisionRadius", "リーン時の当たり判定半径", mLeanCollisionRadius, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("CurrentMoveSpeed", "現在の移動速度", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 
 }
@@ -571,7 +571,7 @@ void PlayerMover::ApplyLean()
 void PlayerMover::DebugComponent()
 {
 	Component::DebugComponent();
-	mPlayerCam.DebugGUI("Player Camera Object");
+	mPlayerCam.DebugGUI("プレイヤーカメラオブジェクト");
 }
 
 

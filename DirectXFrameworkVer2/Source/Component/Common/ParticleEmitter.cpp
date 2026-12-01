@@ -35,19 +35,19 @@ ParticleEmitter::ParticleEmitter(GameObject* owner, int updateOrder)
 	, mSystem(static_cast<std::size_t>(mMaxParticles))
 {
 	// 設定名はInspectorでは一覧から選ばせるため、保存だけを登録して文字列の入力欄は出さない。
-	RegisterStringProperty("Effect", "Effect", mEffectName, PropertyFlags::Serialize);
-	RegisterBoolProperty("PlayOnStart", "Play On Start", mPlayOnStart);
-	RegisterBoolProperty("PreviewInEdit", "Preview In Edit", mPreviewInEdit);
-	RegisterFloatProperty("RatePerSecond", "Rate / Second", mRatePerSecond, 0.5f, 0.0f, 1000.0f);
-	RegisterFloatProperty("RatePerDistance", "Rate / Distance", mRatePerDistance, 0.05f, 0.0f, 100.0f);
-	RegisterIntProperty("BurstCount", "Burst Count", mBurstCount, 1.0f, 0, MaxEmitPerFrame);
-	RegisterFloatProperty("BurstInterval", "Burst Interval", mBurstInterval, 0.05f, 0.0f, 60.0f);
-	RegisterFloatProperty("ShapeRadius", "Shape Radius", mShapeRadius, 0.05f, 0.0f, 100.0f);
-	RegisterVector3Property("Direction", "Direction", mDirection, 0.01f, -1.0f, 1.0f);
-	RegisterFloatProperty("InheritVelocity", "Inherit Velocity", mInheritVelocity, 0.01f, -5.0f, 5.0f);
-	RegisterIntProperty("MaxParticles", "Max Particles", mMaxParticles, 1.0f, 1, MaxParticleCapacity);
-	RegisterBoolProperty("DestroyWhenFinished", "Destroy When Finished", mDestroyWhenFinished);
-	RegisterIntProperty("ParticleCount", "Particle Count", mDebugParticleCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterStringProperty("Effect", "エフェクト", mEffectName, PropertyFlags::Serialize);
+	RegisterBoolProperty("PlayOnStart", "開始時に再生", mPlayOnStart);
+	RegisterBoolProperty("PreviewInEdit", "エディターでプレビュー", mPreviewInEdit);
+	RegisterFloatProperty("RatePerSecond", "発生数 (/秒)", mRatePerSecond, 0.5f, 0.0f, 1000.0f);
+	RegisterFloatProperty("RatePerDistance", "発生数 (/距離)", mRatePerDistance, 0.05f, 0.0f, 100.0f);
+	RegisterIntProperty("BurstCount", "バースト数", mBurstCount, 1.0f, 0, MaxEmitPerFrame);
+	RegisterFloatProperty("BurstInterval", "バースト間隔", mBurstInterval, 0.05f, 0.0f, 60.0f);
+	RegisterFloatProperty("ShapeRadius", "発生半径", mShapeRadius, 0.05f, 0.0f, 100.0f);
+	RegisterVector3Property("Direction", "向き", mDirection, 0.01f, -1.0f, 1.0f);
+	RegisterFloatProperty("InheritVelocity", "速度を継承", mInheritVelocity, 0.01f, -5.0f, 5.0f);
+	RegisterIntProperty("MaxParticles", "最大パーティクル数", mMaxParticles, 1.0f, 1, MaxParticleCapacity);
+	RegisterBoolProperty("DestroyWhenFinished", "終了時に削除", mDestroyWhenFinished);
+	RegisterIntProperty("ParticleCount", "パーティクル数", mDebugParticleCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 void ParticleEmitter::StartRuntime()
@@ -336,16 +336,16 @@ void ParticleEmitter::DebugComponent()
 {
 	Component::DebugComponent();
 
-	ImGui::SeparatorText("Particle Effect");
-	mEffectEditor.Draw("Effect", mEffectName);
+	ImGui::SeparatorText("パーティクル");
+	mEffectEditor.Draw("エフェクト", mEffectName);
 
 	ImGui::Separator();
-	if (ImGui::Button("Burst"))
+	if (ImGui::Button("バースト"))
 	{
 		Emit(mBurstCount > 0 ? mBurstCount : DefaultManualBurstCount);
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Clear"))
+	if (ImGui::Button("クリア"))
 	{
 		Clear();
 	}
