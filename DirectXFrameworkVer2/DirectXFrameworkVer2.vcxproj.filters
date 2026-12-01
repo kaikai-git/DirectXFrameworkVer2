@@ -167,6 +167,9 @@
     <Filter Include="Component\Title">
       <UniqueIdentifier>{a95e6431-3129-49b2-910f-d33f787dacab}</UniqueIdentifier>
     </Filter>
+    <Filter Include="AI\State">
+      <UniqueIdentifier>{9152189e-a0b9-4f91-b58d-63e792a2a025}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp">
@@ -559,28 +562,10 @@
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp">
       <Filter>System\Render\Light</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\StateChase.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
     <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateIdle.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateCook.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateTouched.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateInvestigate.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateSearch.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\LookAroundMotion.cpp">
@@ -593,9 +578,6 @@
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\AI\AreaAwarenessMap.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StatePatrol.cpp">
       <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp">
@@ -639,12 +621,6 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp">
       <Filter>Component\Gimmick</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateAlert.cpp">
-      <Filter>AI</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\AI\StateAttack.cpp">
-      <Filter>AI</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
       <Filter>Component\Enemy</Filter>
@@ -786,6 +762,33 @@
     </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp">
       <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateAlert.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateAttack.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateChase.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateCook.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateIdle.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateInvestigate.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StatePatrol.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateSearch.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\AI\StateTouched.cpp">
+      <Filter>AI\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1263,12 +1266,6 @@
     <ClInclude Include="Source\System\Render\Light\LightType.h">
       <Filter>System\Render\Light</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\StateChase.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\IEnemyState.h">
-      <Filter>AI</Filter>
-    </ClInclude>
     <ClInclude Include="Source\AI\EnemyAIContext.h">
       <Filter>AI</Filter>
     </ClInclude>
@@ -1278,23 +1275,8 @@
     <ClInclude Include="Source\AI\EnemyStateMachine.h">
       <Filter>AI</Filter>
     </ClInclude>
-    <ClInclude Include="Source\AI\StateIdle.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateCook.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateTouched.h">
-      <Filter>AI</Filter>
-    </ClInclude>
     <ClInclude Include="Source\System\Physics\ITouchReceiver.h">
       <Filter>System\Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateInvestigate.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateSearch.h">
-      <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\LookAroundMotion.h">
       <Filter>AI</Filter>
@@ -1306,9 +1288,6 @@
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\AreaAwarenessMap.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StatePatrol.h">
       <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerDetector.h">
@@ -1352,12 +1331,6 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h">
       <Filter>Component\Gimmick</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateAlert.h">
-      <Filter>AI</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateAttack.h">
-      <Filter>AI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">
       <Filter>Component\Enemy</Filter>
@@ -1524,6 +1497,36 @@
     <ClInclude Include="Source\Component\GameFlow\GameManager.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
+    <ClInclude Include="Source\AI\StateAlert.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateAttack.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateChase.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateCook.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateIdle.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateInvestigate.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StatePatrol.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateSearch.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateTouched.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\IEnemyState.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\OutlineVertexShader.hlsl">
@@ -1625,6 +1628,8 @@
     <None Include="Shader\UI\CommonUI.hlsli">
       <Filter>Shader\UI</Filter>
     </None>
+    <None Include="Json\AlphaScene.json" />
+    <None Include="Json\Prefabs\houseRoot.prefab.json" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Shader\DirectXFrameworkVer2.rc">

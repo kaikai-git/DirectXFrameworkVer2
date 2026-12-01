@@ -31,6 +31,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	// 切り替えの効果を直下のCan See Player / Heard Soundで確かめられるよう、確認専用値より先に登録する。
 	RegisterCustomProperty(PropertyFlags::Debug, []
 		{
+			//敵の視認判定消去
 			// プレイヤーの発見（EnemyAreaAwarenessで存在確率をプレイヤーの位置へ集める処理を含む）だけを止め、
 			// 周りの場所の確認（未確認度を0に戻し、見えた場所の存在確率を消す処理）は続ける。
 			bool isPlayerVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
@@ -40,12 +41,13 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			}
 			ImGui::SetItemTooltip("敵が視覚でプレイヤーを見つけられなくなる。");
 
+			//敵の聴覚判定消去
 			bool isHearingMuted = EnemyPerceptionDebugSettings::IsHearingMuted();
 			if (ImGui::Checkbox("Mute Enemy Hearing", &isHearingMuted))
 			{
 				EnemyPerceptionDebugSettings::SetHearingMuted(isHearingMuted);
 			}
-			ImGui::SetItemTooltip("敵が古時計の鐘も含めて、すべての音を無視する。");
+			ImGui::SetItemTooltip("敵がすべての音を無視する。");
 		});
 
 	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。
@@ -78,7 +80,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			}
 			ImGui::SetItemTooltip("敵の移動・アニメーション・AIのタイマーに掛ける倍率。0で止まる。\nCtrl+クリックで数値を入力できる。");
 
-			// スライダーでは1倍ちょうどへ戻しにくいため、よく使う倍率をボタンで選べるようにする。
+			//スライダーでは1倍ちょうどへ戻しにくいため、よく使う倍率をボタンで選べるようにする。
 			constexpr float TimeScalePresets[] = { 0.5f, 1.0f, 2.0f, 5.0f, 10.0f };
 			for (std::size_t index = 0; index < std::size(TimeScalePresets); ++index)
 			{
