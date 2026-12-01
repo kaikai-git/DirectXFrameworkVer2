@@ -26,30 +26,30 @@ bool ParticleEffectEditor::Draw(const char* label, std::string& effectName)
 	const std::shared_ptr<ParticleEffect> effect = library.Get(effectName);
 	if (!effect)
 	{
-		ImGui::TextDisabled("Invalid effect name. Use letters, digits, '_' or '-'.");
+		ImGui::TextDisabled("エフェクト名が不正です。半角英数字・_・- のみ使えます。");
 		ImGui::PopID();
 		return isNameChanged;
 	}
 
-	if (ImGui::TreeNodeEx("Effect Settings", ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::TreeNodeEx("エフェクト設定", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		ImGui::TextDisabled("Shared by every user of '%s'.", effectName.c_str());
+		ImGui::TextDisabled("'%s' を使うすべてのエミッターで共有されます。", effectName.c_str());
 		effect->DrawInspector();
 
 		ImGui::Separator();
-		if (ImGui::Button("Save"))
+		if (ImGui::Button("保存"))
 		{
-			mStatus = library.Save(effectName) ? "Saved." : "Save failed.";
+			mStatus = library.Save(effectName) ? "保存しました。" : "保存に失敗しました。";
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Reload"))
+		if (ImGui::Button("再読み込み"))
 		{
-			mStatus = library.Reload(effectName) ? "Reloaded." : "No saved file to reload.";
+			mStatus = library.Reload(effectName) ? "再読み込みしました。" : "再読み込みする保存ファイルがありません。";
 		}
 
-		ImGui::InputText("New Name", mNewName, sizeof(mNewName));
+		ImGui::InputText("新しい名前", mNewName, sizeof(mNewName));
 		ImGui::SameLine();
-		if (ImGui::Button("Save As"))
+		if (ImGui::Button("名前を付けて保存"))
 		{
 			const std::string newName = mNewName;
 			if (library.SaveAs(effectName, newName))
@@ -58,11 +58,11 @@ bool ParticleEffectEditor::Draw(const char* label, std::string& effectName)
 				effectName = newName;
 				isNameChanged = true;
 				mNewName[0] = '\0';
-				mStatus = "Saved as a new effect.";
+				mStatus = "新しいエフェクトとして保存しました。";
 			}
 			else
 			{
-				mStatus = "Save As failed. Use letters, digits, '_' or '-'.";
+				mStatus = "名前を付けて保存に失敗しました。半角英数字・_・- のみ使えます。";
 			}
 		}
 		if (!mStatus.empty())

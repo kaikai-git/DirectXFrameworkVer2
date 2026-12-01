@@ -41,14 +41,14 @@ void ColorGrading::SaveSetting(nlohmann::json& root) const
 
 void ColorGrading::DrawImGui()
 {
-    ImGui::Checkbox("Enabled", &mSettings.enabled);
-    ImGui::DragFloat("Exposure", &mSettings.exposure, 0.01f, -10.0f, 10.0f, "%.2f");
-    ImGui::DragFloat("Contrast", &mSettings.contrast, 0.01f, 0.0f, 3.0f, "%.2f");
-    ImGui::DragFloat("Saturation", &mSettings.saturation, 0.01f, 0.0f, 3.0f, "%.2f");
-    ImGui::DragFloat("Gamma", &mSettings.gamma, 0.01f, 0.01f, 3.0f, "%.2f");
-    ImGui::ColorEdit3("Tint", &mSettings.tint.x);
+    ImGui::Checkbox("有効", &mSettings.enabled);
+    ImGui::DragFloat("露出", &mSettings.exposure, 0.01f, -10.0f, 10.0f, "%.2f");
+    ImGui::DragFloat("コントラスト", &mSettings.contrast, 0.01f, 0.0f, 3.0f, "%.2f");
+    ImGui::DragFloat("彩度", &mSettings.saturation, 0.01f, 0.0f, 3.0f, "%.2f");
+    ImGui::DragFloat("ガンマ", &mSettings.gamma, 0.01f, 0.01f, 3.0f, "%.2f");
+    ImGui::ColorEdit3("色味", &mSettings.tint.x);
 
-    if (ImGui::Button("Reset"))
+    if (ImGui::Button("初期化"))
     {
         Reset();
     }

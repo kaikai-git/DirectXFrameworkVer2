@@ -87,7 +87,7 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 {
 	if (!clip.events)
 	{
-		ImGui::TextDisabled("This clip has no event file.");
+		ImGui::TextDisabled("このクリップにはイベントファイルがありません。");
 		return false;
 	}
 
@@ -109,12 +109,12 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	const float ticksPerSecond = static_cast<float>(clip.ticksPerSecond);
 	bool hasRequestedTime = false;
 
-	ImGui::Text("%s  %.3f / %.3f s  (frame %d / %d)",
+	ImGui::Text("%s  %.3f / %.3f 秒  (フレーム %d / %d)",
 		clip.name.c_str(), currentTime, duration, ToFrame(currentTime, ticksPerSecond), ToFrame(duration, ticksPerSecond));
 
 	if (canPreviewPlay)
 	{
-		if (ImGui::Button(mIsPreviewPlaying ? "Pause Preview" : "Play Preview"))
+		if (ImGui::Button(mIsPreviewPlaying ? "プレビューを一時停止" : "プレビューを再生"))
 		{
 			mIsPreviewPlaying = !mIsPreviewPlaying;
 		}
@@ -127,7 +127,7 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 
 	hasRequestedTime |= DrawTimeline(table, duration, ticksPerSecond, currentTime, requestedTime);
 
-	if (ImGui::Button("Add Event"))
+	if (ImGui::Button("イベントを追加"))
 	{
 		// 置きたい瞬間の姿勢を見ながら追加できるよう、現在の再生位置に置く。最も使うSEの再生を既定にする。
 		AnimationEvent animationEvent;
@@ -139,17 +139,17 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	}
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!table.IsDirty());
-	if (ImGui::Button("Save"))
+	if (ImGui::Button("保存"))
 	{
-		mStatusMessage = table.Save() ? "Saved." : "Failed to save. See the console.";
+		mStatusMessage = table.Save() ? "保存しました。" : "保存に失敗しました。コンソールを確認してください。";
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Revert"))
+	if (ImGui::Button("元に戻す"))
 	{
 		const bool hasLoaded = table.Load();
 		mSelectedIndex = -1;
 		mDraggingIndex = -1;
-		mStatusMessage = hasLoaded ? "Reverted to the saved file." : "No saved file. Events were cleared.";
+		mStatusMessage = hasLoaded ? "保存ファイルの内容に戻しました。" : "保存ファイルが無いため、イベントを空にしました。";
 	}
 	ImGui::EndDisabled();
 
@@ -158,7 +158,7 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	if (table.IsDirty())
 	{
 		ImGui::SameLine();
-		ImGui::TextColored(WarningColor, "(unsaved)");
+		ImGui::TextColored(WarningColor, "(未保存)");
 	}
 	if (!mStatusMessage.empty())
 	{
@@ -278,7 +278,7 @@ bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, float
 	const std::vector<AnimationEvent>& events = table.GetEvents();
 	if (events.empty())
 	{
-		ImGui::TextDisabled("No events. Move the playhead and press Add Event.");
+		ImGui::TextDisabled("イベントがありません。再生位置を動かして「イベントを追加」を押してください。");
 		return false;
 	}
 
@@ -316,15 +316,15 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 	bool hasChanged = false;
 	bool hasRequestedTime = false;
 
-	ImGui::SeparatorText("Selected Event");
+	ImGui::SeparatorText("選択中のイベント");
 	ImGui::PushID(mSelectedIndex);
 
-	hasChanged |= ImGui::DragFloat("Time", &animationEvent.time, 0.001f, 0.0f, duration, "%.4f s");
+	hasChanged |= ImGui::DragFloat("時刻", &animationEvent.time, 0.001f, 0.0f, duration, "%.4f 秒");
 	if (ticksPerSecond > 0.0f)
 	{
 		// キーはフレーム単位で打たれているため、DCCツールで確認したフレーム番号をそのまま入力できるようにする。
 		int frame = ToFrame(animationEvent.time, ticksPerSecond);
-		if (ImGui::InputInt("Frame", &frame))
+		if (ImGui::InputInt("フレーム", &frame))
 		{
 			animationEvent.time = static_cast<float>(frame) / ticksPerSecond;
 			hasChanged = true;
@@ -338,7 +338,7 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 		hasChanged = true;
 	}
 
-	hasChanged |= InputString("Name", animationEvent.name);
+	hasChanged |= InputString("名前", animationEvent.name);
 	// 受け取り側が名前で処理を選ぶため、よく使う名前はボタンで入れて綴りの誤りを防ぐ。
 	for (const char* presetName : { PlaySEEventName, FootstepEventName })
 	{
@@ -355,7 +355,7 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 		// SEは名前で保存するため、一覧から選ばせて綴りの誤りで鳴らない状態を防ぐ。
 		const std::optional<SELabel> currentLabel = FindSELabel(animationEvent.stringParameter);
 		// 見つからない名前も、何が保存されているか分かるようそのまま表示する。
-		const char* preview = "(none)";
+		const char* preview = "(なし)";
 		if (currentLabel)
 		{
 			preview = EnumUtility::GetName(*currentLabel);
@@ -372,32 +372,32 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 		}
 		ImGui::SameLine();
 		const std::optional<SELabel> testLabel = FindSELabel(animationEvent.stringParameter);
-		if (ImGui::SmallButton("Test") && testLabel)
+		if (ImGui::SmallButton("試聴") && testLabel)
 		{
 			SoundManager::GetInstance().PlaySE(*testLabel);
 		}
 		if (!testLabel)
 		{
-			ImGui::TextColored(WarningColor, "Select an SE. Unknown names are not played.");
+			ImGui::TextColored(WarningColor, "SEを選んでください。登録されていない名前は再生されません。");
 		}
 	}
 	else
 	{
-		hasChanged |= InputString("String", animationEvent.stringParameter);
-		hasChanged |= ImGui::DragFloat("Float", &animationEvent.floatParameter, 0.01f);
-		hasChanged |= ImGui::InputInt("Int", &animationEvent.intParameter);
+		hasChanged |= InputString("文字列", animationEvent.stringParameter);
+		hasChanged |= ImGui::DragFloat("小数", &animationEvent.floatParameter, 0.01f);
+		hasChanged |= ImGui::InputInt("整数", &animationEvent.intParameter);
 	}
 
-	hasChanged |= ImGui::Checkbox("Always Fire", &animationEvent.alwaysFire);
+	hasChanged |= ImGui::Checkbox("常に発火", &animationEvent.alwaysFire);
 	ImGui::SetItemTooltip("クロスフェード中、このクリップの重みが一番大きくなくてもイベントを発火する。");
 
-	if (ImGui::Button("Go To"))
+	if (ImGui::Button("この時刻へ移動"))
 	{
 		requestedTime = animationEvent.time;
 		hasRequestedTime = true;
 	}
 	ImGui::SameLine();
-	const bool shouldDelete = ImGui::Button("Delete");
+	const bool shouldDelete = ImGui::Button("削除");
 	ImGui::PopID();
 
 	// 削除すると参照が無効になるため、このイベントの編集をすべて終えてから最後に消す。

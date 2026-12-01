@@ -49,18 +49,18 @@ void VHS::DrawImGui()
 	ImGui::PushID("VHS");
 
 	bool enabled = mSettings.enabled != 0;
-	if (ImGui::Checkbox("Enabled", &enabled))
+	if (ImGui::Checkbox("有効", &enabled))
 	{
 		mSettings.enabled = enabled ? 1u : 0u;
 	}
 
-	ImGui::DragFloat("Distortion", &mSettings.distortion, 0.0001f, 0.0f, 0.03f, "%.4f");
-	ImGui::DragFloat("Chromatic Offset", &mSettings.chromaticOffset, 0.0001f, 0.0f, 0.02f, "%.4f");
-	ImGui::DragFloat("Noise Intensity", &mSettings.noiseIntensity, 0.001f, 0.0f, 0.2f, "%.3f");
-	ImGui::DragFloat("Scanline Intensity", &mSettings.scanlineIntensity, 0.005f, 0.0f, 0.5f, "%.3f");
-	ImGui::DragFloat("Scanline Frequency", &mSettings.scanlineFrequency, 1.0f, 60.0f, 1440.0f, "%.0f");
+	ImGui::DragFloat("歪み", &mSettings.distortion, 0.0001f, 0.0f, 0.03f, "%.4f");
+	ImGui::DragFloat("色収差", &mSettings.chromaticOffset, 0.0001f, 0.0f, 0.02f, "%.4f");
+	ImGui::DragFloat("ノイズ強度", &mSettings.noiseIntensity, 0.001f, 0.0f, 0.2f, "%.3f");
+	ImGui::DragFloat("走査線の強度", &mSettings.scanlineIntensity, 0.005f, 0.0f, 0.5f, "%.3f");
+	ImGui::DragFloat("走査線の密度", &mSettings.scanlineFrequency, 1.0f, 60.0f, 1440.0f, "%.0f");
 
-	if (ImGui::Button("Reset"))
+	if (ImGui::Button("初期化"))
 	{
 		Reset();
 	}

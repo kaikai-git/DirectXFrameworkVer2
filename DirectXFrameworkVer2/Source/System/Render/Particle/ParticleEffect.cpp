@@ -225,50 +225,50 @@ bool ParticleEffect::DrawInspector()
 {
 	bool changed = false;
 
-	ImGui::SeparatorText("Spawn");
-	changed |= ImGui::DragFloatRange2("Lifetime", &minLifetime, &maxLifetime, 0.01f, MinLifetime, 10.0f, "%.2f s");
-	changed |= ImGui::DragFloatRange2("Speed", &minSpeed, &maxSpeed, 0.5f, 0.0f, 500.0f, "%.1f");
-	changed |= ImGui::DragFloat("Spread Angle", &spreadAngle, 0.5f, 0.0f, 180.0f, "%.1f deg");
-	changed |= ImGui::DragFloatRange2("Size", &minSize, &maxSize, 0.005f, 0.0f, 50.0f, "%.3f");
-	changed |= ImGui::DragFloat("End Size Scale", &endSizeScale, 0.01f, 0.0f, 20.0f, "%.2f");
-	changed |= ImGui::Checkbox("Random Rotation", &randomRotation);
-	changed |= ImGui::DragFloatRange2("Angular Speed", &minAngularSpeed, &maxAngularSpeed, 1.0f, 0.0f, 3600.0f, "%.0f deg/s");
+	ImGui::SeparatorText("発生");
+	changed |= ImGui::DragFloatRange2("寿命", &minLifetime, &maxLifetime, 0.01f, MinLifetime, 10.0f, "%.2f 秒");
+	changed |= ImGui::DragFloatRange2("速度", &minSpeed, &maxSpeed, 0.5f, 0.0f, 500.0f, "%.1f");
+	changed |= ImGui::DragFloat("拡散角度", &spreadAngle, 0.5f, 0.0f, 180.0f, "%.1f 度");
+	changed |= ImGui::DragFloatRange2("サイズ", &minSize, &maxSize, 0.005f, 0.0f, 50.0f, "%.3f");
+	changed |= ImGui::DragFloat("終了時のサイズ倍率", &endSizeScale, 0.01f, 0.0f, 20.0f, "%.2f");
+	changed |= ImGui::Checkbox("ランダム回転", &randomRotation);
+	changed |= ImGui::DragFloatRange2("角速度", &minAngularSpeed, &maxAngularSpeed, 1.0f, 0.0f, 3600.0f, "%.0f 度/秒");
 
-	ImGui::SeparatorText("Motion");
-	changed |= ImGui::DragFloat("Gravity", &gravity, 1.0f, -1000.0f, 1000.0f, "%.1f");
-	changed |= ImGui::DragFloat("Air Drag", &airDrag, 0.05f, 0.0f, 50.0f, "%.2f");
-	changed |= ImGui::Checkbox("Collide With Floor", &collideWithFloor);
+	ImGui::SeparatorText("動き");
+	changed |= ImGui::DragFloat("重力", &gravity, 1.0f, -1000.0f, 1000.0f, "%.1f");
+	changed |= ImGui::DragFloat("空気抵抗", &airDrag, 0.05f, 0.0f, 50.0f, "%.2f");
+	changed |= ImGui::Checkbox("床との衝突", &collideWithFloor);
 	// 床と跳ね返らない間は使われない値なので、編集しても見た目が変わらないことを無効表示で示す。
 	ImGui::BeginDisabled(!collideWithFloor);
-	changed |= ImGui::SliderFloat("Bounce Restitution", &bounceRestitution, 0.0f, 1.0f);
-	changed |= ImGui::SliderFloat("Bounce Friction", &bounceFriction, 0.0f, 1.0f);
+	changed |= ImGui::SliderFloat("反発係数", &bounceRestitution, 0.0f, 1.0f);
+	changed |= ImGui::SliderFloat("跳ね返り時の摩擦", &bounceFriction, 0.0f, 1.0f);
 	ImGui::EndDisabled();
 
-	ImGui::SeparatorText("Appearance");
-	changed |= ComboEnum("Render Mode", renderMode);
+	ImGui::SeparatorText("見た目");
+	changed |= ComboEnum("描画モード", renderMode);
 	ImGui::BeginDisabled(renderMode != ParticleRenderMode::Streak);
-	changed |= ImGui::DragFloat("Streak Seconds", &streakSeconds, 0.001f, 0.0f, 0.5f, "%.3f s");
+	changed |= ImGui::DragFloat("尾の長さ (秒)", &streakSeconds, 0.001f, 0.0f, 0.5f, "%.3f 秒");
 	ImGui::EndDisabled();
-	changed |= ComboEnum("Blend Mode", blendMode);
+	changed |= ComboEnum("ブレンドモード", blendMode);
 	char textureBuffer[256]{};
 	strncpy_s(textureBuffer, textureKey.c_str(), _TRUNCATE);
-	if (ImGui::InputText("Texture", textureBuffer, sizeof(textureBuffer)))
+	if (ImGui::InputText("テクスチャ", textureBuffer, sizeof(textureBuffer)))
 	{
 		textureKey = textureBuffer;
 		changed = true;
 	}
 	// タイルは画像を貼るときだけ使われるため、画像が無い間は編集しても見た目が変わらないことを無効表示で示す。
 	ImGui::BeginDisabled(textureKey.empty());
-	changed |= ImGui::DragInt("Texture Columns", &textureColumns, 0.05f, 1, MaxTextureTiles);
-	changed |= ImGui::DragInt("Texture Rows", &textureRows, 0.05f, 1, MaxTextureTiles);
+	changed |= ImGui::DragInt("テクスチャの列数", &textureColumns, 0.05f, 1, MaxTextureTiles);
+	changed |= ImGui::DragInt("テクスチャの行数", &textureRows, 0.05f, 1, MaxTextureTiles);
 	ImGui::EndDisabled();
 	// 加算では1を超える色で芯を白く飛ばすため、色の上限を設けずに編集できるようにする。
 	constexpr ImGuiColorEditFlags ColorFlags = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_AlphaBar;
-	changed |= ImGui::ColorEdit4("Start Color", &startColor.x, ColorFlags);
-	changed |= ImGui::ColorEdit4("End Color", &endColor.x, ColorFlags);
-	changed |= ImGui::DragFloat("Brightness", &brightness, 0.05f, 0.0f, 20.0f, "%.2f");
-	changed |= ImGui::SliderFloat("Fade In Ratio", &fadeInRatio, 0.0f, 1.0f);
-	changed |= ImGui::DragFloat("Fade Out Exponent", &fadeOutExponent, 0.05f, MinFadeOutExponent, 20.0f, "%.2f");
+	changed |= ImGui::ColorEdit4("開始時の色", &startColor.x, ColorFlags);
+	changed |= ImGui::ColorEdit4("終了時の色", &endColor.x, ColorFlags);
+	changed |= ImGui::DragFloat("明るさ", &brightness, 0.05f, 0.0f, 20.0f, "%.2f");
+	changed |= ImGui::SliderFloat("フェードインの割合", &fadeInRatio, 0.0f, 1.0f);
+	changed |= ImGui::DragFloat("フェードアウトの指数", &fadeOutExponent, 0.05f, MinFadeOutExponent, 20.0f, "%.2f");
 
 	if (changed)
 	{

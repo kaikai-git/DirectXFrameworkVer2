@@ -243,36 +243,36 @@ void PostProcess::DebugWindow()
 {
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 600.0f), ImGuiCond_Once);
 
-	if (!ImGui::Begin("PostProcess"))
+	if (!ImGui::Begin("ポストエフェクト###PostProcess"))
 	{
 		ImGui::End();
 		return;
 	}
 
-	ImGui::SeparatorText("Post Process");
+	ImGui::SeparatorText("ポストエフェクト");
 	bool postProcessEnabled = mEnabled;
-	if (ImGui::Checkbox("Enabled##PostProcess", &postProcessEnabled))
+	if (ImGui::Checkbox("有効##PostProcess", &postProcessEnabled))
 	{
 		SetEnabled(postProcessEnabled);
 	}
 
 	//カラーグレーディング設定
-	ImGui::SeparatorText("Color Grading");
+	ImGui::SeparatorText("カラーグレーディング");
 	mColorGrading.DrawImGui();
 
-	ImGui::SeparatorText("Vignette");
+	ImGui::SeparatorText("ビネット");
 	mVignette.DrawImGui();
 
 	ImGui::SeparatorText("VHS");
 	mVHS.DrawImGui();
 
 	ImGui::Separator();
-	if (ImGui::Button("Save"))
+	if (ImGui::Button("保存"))
 	{
 		SaveSettings();
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Load"))
+	if (ImGui::Button("読み込み"))
 	{
 		LoadSettings();
 	}

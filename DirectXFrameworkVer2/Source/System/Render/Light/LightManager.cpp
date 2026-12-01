@@ -465,14 +465,14 @@ namespace
 		// 編集しても画面が変わらない側を触って戸惑わないよう、今の描画に使われている側を示す。
 		if (isActive)
 		{
-			ImGui::Text("%s (Active)", label);
+			ImGui::Text("%s（使用中）", label);
 		}
 		else
 		{
 			ImGui::TextDisabled("%s", label);
 		}
-		ImGui::ColorEdit3("Color", &ambient.color.x);
-		ImGui::DragFloat("Intensity", &ambient.intensity, 0.01f, 0.0f, 10.0f);
+		ImGui::ColorEdit3("色", &ambient.color.x);
+		ImGui::DragFloat("強度", &ambient.intensity, 0.01f, 0.0f, 10.0f);
 		ImGui::PopID();
 	}
 }
@@ -575,29 +575,29 @@ void LightManager::DebugWindow()
 	// 以前保存された極小サイズのウィンドウでも、編集用とゲーム用の両方を操作できる大きさに戻す。
 	ImGui::SetNextWindowSize(ImVec2(350.0f, 300.0f), ImGuiCond_Once);
 
-	if (!ImGui::Begin("LightSetting"))
+	if (!ImGui::Begin("ライト設定###LightSetting"))
 	{
 		ImGui::End();
 		return;
 	}
 
-	ImGui::TextUnformatted("Lighting Settings");
+	ImGui::TextUnformatted("ライティング設定");
 	ImGui::Separator();
 	const bool isGameAmbientActive = SceneManager::GetInstance().IsRuntimeSession();
-	DrawAmbientSettingEditor("Editor Ambient", mEditorAmbient, !isGameAmbientActive);
+	DrawAmbientSettingEditor("エディターの環境光", mEditorAmbient, !isGameAmbientActive);
 	ImGui::Spacing();
 	// Play開始時に切り替わる値であることを、欄の名前だけで判断できるようにする。
-	DrawAmbientSettingEditor("Game Ambient (Play Start)", mGameAmbient, isGameAmbientActive);
+	DrawAmbientSettingEditor("ゲームの環境光（Play開始時）", mGameAmbient, isGameAmbientActive);
 	ImGui::Separator();
 
-	if (ImGui::Button("Save Light Settings"))
+	if (ImGui::Button("ライト設定を保存"))
 	{
 		SaveLightSetting();
 		mLastFileResult = "Light settings saved.";
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Light Settings"))
+	if (ImGui::Button("ライト設定を再読み込み"))
 	{
 		LoadLightSetting();
 	}
