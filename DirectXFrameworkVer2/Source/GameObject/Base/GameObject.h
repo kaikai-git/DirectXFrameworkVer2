@@ -3,16 +3,15 @@
 #include <string>
 #include <memory>
 #include <type_traits>
-#include "Renderer.h"
 #include "Component.h"
-#include "SceneManager.h"
 #include "GameObjectSpace.h"
 #include "Layer.h"
 #include "Tag.h"
-#include <iostream>
 #include <nlohmann/json.hpp>
 
-
+// RendererはポインタとしてしかAPIに出てこないため前方宣言にとどめ、SceneManagerを使う処理は.cppへ分けている。
+// GameObjectを読むだけのファイルが、描画やシーン管理の変更で再コンパイルされないようにするため。
+class Renderer;
 class Transform;
 class RectTransform;
 class ShadowRenderer;
@@ -28,6 +27,20 @@ private:
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
 	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
+
+	/**
+	 * @brief 追加したComponentへ、このGameObjectが開始済みのモードに合った開始処理を呼ぶ
+	 *
+	 * SceneManagerの状態を読むため、テンプレートのAddComponentからヘッダーへSceneManagerを持ち込まないよう.cppへ分けている。
+	 * @param component 追加したばかりのComponent
+	 */
+	void StartAddedComponent(Component* component);
+
+	/**
+	 * @brief 生成したGameObjectを現在のシーンの待機リストへ渡す
+	 * @param gameObject シーンへ所有権を移すGameObject
+	 */
+	static void AddToCurrentScene(std::unique_ptr<GameObject> gameObject);
 
 protected:
     Layer mLayer = Layer::GameObject;
@@ -152,16 +165,8 @@ public:
              //構築が完了したRectTransformだけを、後続のUI Componentへ公開する。
              mRectTransform = compPtr;
          }
-         
-         // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
-         if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
-         {
-             compPtr->StartRuntime();   // 他コンポーネントとの連携
-         }
-         else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
-         {
-             compPtr->StartEditor();
-         }
+
+         StartAddedComponent(compPtr);
 
          return compPtr;
      }
@@ -213,23 +218,14 @@ public:
         auto gameObj = std::unique_ptr<T>(new T());
         T* ptr = gameObj.get();
         //シーンの待機リストに追加
-        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
+        AddToCurrentScene(std::move(gameObj));
 
         return  ptr;
     }
 
 
     //ゲームオブジェクト生成 GUI用
-    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World)
-    {
-        auto gameObj = std::make_unique<GameObject>(space);
-        GameObject* ptr = gameObj.get();
-        if(gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
-        //シーンの待機リストに追加
-        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
-
-        return  ptr;
-    }
+    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World);
 
     bool IsActive()const;
     void SetActive(bool isActive) { mSelfActive = isActive; }

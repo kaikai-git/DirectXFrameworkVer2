@@ -1,5 +1,6 @@
 ﻿#include "EnemyMover.h"
 #include "GameObject.h"
+#include <iostream>
 #include "Transform.h"
 #include "NavMeshAgent.h"
 #include "Physics/Physics.h"

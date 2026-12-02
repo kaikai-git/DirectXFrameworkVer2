@@ -1,5 +1,7 @@
 ﻿#include "NavMeshSurface.h"
 #include "Transform.h"
+#include "SceneManager.h"
+#include <iostream>
 #include "MeshRenderer.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"

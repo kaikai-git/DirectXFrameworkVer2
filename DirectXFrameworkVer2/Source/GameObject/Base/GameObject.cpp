@@ -4,11 +4,42 @@
 #include "DebugDraw.h"
 #include "IShadowCaster.h"
 #include "Renderer.h"
+#include "SceneManager.h"
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include "Physics/RandomUtility.h"
 #include "Transform.h"
 #include "UI/RectTransform.h"
+
+void GameObject::StartAddedComponent(Component* component)
+{
+	// PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
+	if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
+	{
+		component->StartRuntime();   // 他コンポーネントとの連携
+	}
+	else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
+	{
+		component->StartEditor();
+	}
+}
+
+void GameObject::AddToCurrentScene(std::unique_ptr<GameObject> gameObject)
+{
+	//シーンの待機リストに追加
+	SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObject));
+}
+
+GameObject* GameObject::Instantiate(std::string gameObjName, GameObjectSpace space)
+{
+	auto gameObj = std::make_unique<GameObject>(space);
+	GameObject* ptr = gameObj.get();
+	if (gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
+	AddToCurrentScene(std::move(gameObj));
+
+	return  ptr;
+}
 
 
 std::string GameObject::GenerateUUID()

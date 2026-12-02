@@ -4,6 +4,9 @@
 #include "GameObject/GameObjectReference.h"
 #include "VerticalButtonMenu.h"
 
+// 遷移先の指定に名前だけ使うため、SceneManager.hを読まずに列挙型を宣言する（基になる型は定義と同じint）。
+enum class SceneName;
+
 class Button;
 class FirstPersonCamera;
 class GameObject;

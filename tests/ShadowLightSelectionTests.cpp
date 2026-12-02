@@ -1,4 +1,5 @@
 #include "GameObject.h"
+#include "SceneManager.h"
 #include "LightComponent.h"
 #include "Transform.h"
 #include "Light/LightManager.h"

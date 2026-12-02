@@ -1,5 +1,6 @@
 ﻿#include "ComponentFactory.h"
 #include "SceneManager.h"
+#include "Renderer.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "Asset/AssetRegistry.h"

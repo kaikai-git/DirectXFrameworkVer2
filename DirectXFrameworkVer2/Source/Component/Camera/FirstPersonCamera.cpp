@@ -1,5 +1,6 @@
 ﻿#include "FirstPersonCamera.h"
 #include "Physics/MathUtility.h"
+#include "SceneManager.h"
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"

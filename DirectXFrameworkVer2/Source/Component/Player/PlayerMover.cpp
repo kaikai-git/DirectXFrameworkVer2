@@ -1,5 +1,6 @@
 ﻿#include "PlayerMover.h"
 #include "InputAction.h"
+#include <iostream>
 #include "Transform.h"
 #include "GameObject.h"
 #include "Camera/FirstPersonCamera.h"

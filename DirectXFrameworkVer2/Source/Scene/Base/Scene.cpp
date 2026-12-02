@@ -1,5 +1,6 @@
 ﻿#include "Scene.h"
 #include "Renderer.h"
+#include <iostream>
 #include "GameObject.h"
 #include <nlohmann/json.hpp>
 #include <fstream>

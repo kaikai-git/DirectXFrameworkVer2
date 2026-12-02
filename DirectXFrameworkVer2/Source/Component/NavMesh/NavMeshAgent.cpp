@@ -1,5 +1,6 @@
 ﻿#include "NavMeshAgent.h"
 #include "Physics/MathUtility.h"
+#include <iostream>
 #include "Transform.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"

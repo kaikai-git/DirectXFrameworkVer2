@@ -1,5 +1,6 @@
 ﻿#include "PatrolRouteComponent.h"
 #include "PatrolPointComponent.h"
+#include "Renderer.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "SceneManager.h"

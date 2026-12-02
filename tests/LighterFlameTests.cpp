@@ -1,5 +1,6 @@
 ﻿#include "Component/Item/LighterFlameRenderer.h"
 #include "Component/Item/LighterItem.h"
+#include "Renderer.h"
 #include "LightComponent.h"
 #include "GameObject.h"
 #include "Transform.h"

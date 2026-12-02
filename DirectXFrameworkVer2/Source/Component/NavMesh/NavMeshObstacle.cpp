@@ -1,5 +1,6 @@
 ﻿#include "NavMeshObstacle.h"
 #include "BoxCollider.h"
+#include "SceneManager.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"

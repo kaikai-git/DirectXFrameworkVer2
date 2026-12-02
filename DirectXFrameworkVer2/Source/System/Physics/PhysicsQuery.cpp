@@ -1,5 +1,6 @@
 ﻿#include "PhysicsQuery.h"
 #include "Collider.h"
+#include "SceneManager.h"
 #include "Transform.h"
 
 /**

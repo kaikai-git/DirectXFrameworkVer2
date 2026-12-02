@@ -2,10 +2,11 @@
 #include <functional>
 #include <string>
 #include <utility>
-#include "Renderer.h"
 #include "DebugDrawSettings.h"
 #include "../Property/PropertyRegistry.h"
 
+// 描画関数はRendererをポインタで受け取るだけなので、d3d11を含むRenderer.hを全Componentへ広げないよう前方宣言にとどめる。
+class Renderer;
 class GameObject;
 class Transform;
 class RectTransform;
