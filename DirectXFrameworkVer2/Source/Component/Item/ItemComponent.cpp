@@ -139,7 +139,7 @@ ItemUseResult ItemComponent::Use(const ItemUseContext& context)
 		return ItemUseResult::Failed;
 	}
 
-	for (const auto& component : context.target->mComponents)
+	for (const auto& component : context.target->GetComponents())
 	{
 		//使用される側のコンポーネントが、渡されたアイテムを受け付ける
 		IItemUseTarget* target = dynamic_cast<IItemUseTarget*>(component.get());
@@ -240,7 +240,7 @@ void ItemComponent::SetColliderEnabled(bool enabled)
 		return;
 	}
 
-	for (const auto& component : mOwner->mComponents)
+	for (const auto& component : mOwner->GetComponents())
 	{
 		if (Collider* collider = dynamic_cast<Collider*>(component.get()))
 		{

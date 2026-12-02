@@ -134,7 +134,7 @@ int main()
         GameObject reloaded;
         reloaded.LoadGameObject(saved);
         int count = 0;
-        for (const auto& component : reloaded.mComponents)
+        for (const auto& component : reloaded.GetComponents())
             if (dynamic_cast<CapsuleCollider*>(component.get())) ++count;
         Require(count == 1, "Duplicate capsule after migration and reload");
         Require(reloaded.GetComponent<CapsuleCollider>()->SaveComponent() == loadedCapsule->SaveComponent(), "Capsule round trip");

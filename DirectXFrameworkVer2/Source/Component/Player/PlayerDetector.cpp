@@ -26,7 +26,7 @@ namespace
 	bool HasInteraction(const GameObject* object)
 	{
 		//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
-		for (const auto& component : object->mComponents)
+		for (const auto& component : object->GetComponents())
 		{
 			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
 				dynamic_cast<IItemUseTarget*>(component.get()))
@@ -114,7 +114,7 @@ void PlayerDetector::OnInteract()
 		return;
 	}
 
-	for (const auto& component : detectedObject->mComponents)
+	for (const auto& component : detectedObject->GetComponents())
 	{
 		// 単発操作
 		if (InputAction::Triggered(Action::Interact))
@@ -297,7 +297,7 @@ IInteractionMarker* PlayerDetector::FindInteractionMarker(const GameObject* obje
 		return nullptr;
 	}
 
-	for (const auto& component : object->mComponents)
+	for (const auto& component : object->GetComponents())
 	{
 		if (auto* marker = dynamic_cast<IInteractionMarker*>(component.get()))
 		{

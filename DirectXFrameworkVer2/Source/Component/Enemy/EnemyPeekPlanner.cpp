@@ -216,6 +216,8 @@ bool EnemyPeekPlanner::TryFindPeekForDestination(const Vector3& destination, Pee
 {
 	point = nullptr;
 	float nearestDistanceSquared = (std::numeric_limits<float>::max)();
+
+	//複数ののぞきポイントの中からのぞき先と目的地が近い点を出す。、
 	for (PeekPointComponent* candidate : PeekPointComponent::GetInstances())
 	{
 		Vector3 lookPosition;
@@ -225,12 +227,12 @@ bool EnemyPeekPlanner::TryFindPeekForDestination(const Vector3& destination, Pee
 			continue;
 		}
 
-		// 反応する範囲は「見る位置からの水平距離」で決めてあるため、高さの差は比べない。
-		// 行き先はNavMeshの面の高さ、見る位置は家具の陰の床より上にあり、高さをそろえないと範囲に入らなくなる。
 		Vector3 toDestination = destination - lookPosition;
 		toDestination.y = 0.0f;
 		const float distanceSquared = toDestination.LengthSquared();
 		const float triggerRadius = candidate->GetTriggerRadius();
+
+		//反応範囲外・最短距離でない候補を除外する
 		if (distanceSquared > triggerRadius * triggerRadius || distanceSquared >= nearestDistanceSquared)
 		{
 			continue;
@@ -290,6 +292,7 @@ float EnemyPeekPlanner::CalculateContactWeight(const PeekClipSlot& clip, float c
 	}
 	return 1.0f - MathUtility::SmoothStep((clipTime - clip.releaseTime) / returnDuration);
 }
+
 
 Vector3 EnemyPeekPlanner::CalculateWristCorrection(const PeekPlan& plan) const
 {

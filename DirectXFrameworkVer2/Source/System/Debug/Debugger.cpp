@@ -232,7 +232,7 @@ void Debugger::ShowPerformanceWindow()
     size_t componentCount = 0;
     for (const auto* object : objects)
     {
-        componentCount += object->mComponents.size();
+        componentCount += object->GetComponents().size();
     }
 
     ImGui::Separator();
@@ -529,7 +529,7 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
     Component* componentToRemove = nullptr;
 
     // コンポーネントのデバッグ
-    for (auto& component : mSelectedObject->mComponents)
+    for (auto& component : mSelectedObject->GetComponents())
     {
         ImGui::Dummy(ImVec2(0, 2));
         ImGui::Separator();
