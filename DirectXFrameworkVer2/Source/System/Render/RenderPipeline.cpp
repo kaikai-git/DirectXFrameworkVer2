@@ -41,6 +41,8 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 		shadows ? shadows->GetSpotLimit() : 0, shadows ? shadows->GetPointLimit() : 0);
 	ExecuteShadowPass(scene, shadowLight);
 
+	// Windowごとに画面の切り替えで待つため、全Windowの待ち時間を合計する。
+	float presentWaitTimeMs = 0.0f;
 	for (WindowManager* window : windows)
 	{
 		if (!window)
@@ -49,15 +51,17 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 		}
 
 		const bool drawDebugger = Debugger::GetInstance().IsHostWindow(window->GetWindowHandle());
-		ExecuteWindowPipeline(scene, window, lightBuffer, gameRenderer, drawDebugger);
+		presentWaitTimeMs += ExecuteWindowPipeline(scene, window, lightBuffer, gameRenderer, drawDebugger);
 	}
 
 	// 全Windowへの描画後に消去しないと、後続Windowでデバッグ図形が欠落する。
 	DebugDraw::Clear();
 
-	const float drawTimeMs = std::chrono::duration<float, std::milli>(
+	// 垂直同期の待ちは処理をしていない時間なので、描画の時間から除いて別に記録する。
+	// 含めたままだと、処理が軽くても余った時間が描画の時間に足され、負荷を読み取れなくなる。
+	const float totalDrawTimeMs = std::chrono::duration<float, std::milli>(
 		std::chrono::steady_clock::now() - drawStartTime).count();
-	Debugger::GetInstance().RecordDrawTime(drawTimeMs);
+	Debugger::GetInstance().RecordDrawTime(totalDrawTimeMs - presentWaitTimeMs, presentWaitTimeMs);
 }
 
 /**
@@ -99,8 +103,7 @@ void RenderPipeline::ExecuteShadowPass(
 	}
 }
 
-/** @brief 一つのWindowに対して全描画Passを決められた順序で実行する */
-void RenderPipeline::ExecuteWindowPipeline(
+float RenderPipeline::ExecuteWindowPipeline(
 	Scene* scene,
 	WindowManager* window,
 	const LightConstantBuffer& lightBuffer,
@@ -130,7 +133,11 @@ void RenderPipeline::ExecuteWindowPipeline(
 	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
 	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
 	ExecuteUIPass(scene, renderer, drawDebugger);
+
+	// DrawEndのPresentは垂直同期で次の画面更新まで待つため、この区間だけを待ち時間として計る。
+	const auto presentStartTime = std::chrono::steady_clock::now();
 	renderer.DrawEnd();
+	return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - presentStartTime).count();
 }
 
 /**

@@ -169,19 +169,16 @@ void Debugger::RecordUpdateTime(float milliseconds)
     mLatestUpdateTimeMs = milliseconds;
 }
 
-/**
- * @brief Draw処理にかかって時間を記録する
- *
- * UpdateとDrawをまとめて履歴確定させる
- * @param milliseconds Draw処理時間（ミリ秒）
- */
-void Debugger::RecordDrawTime(float milliseconds)
+void Debugger::RecordDrawTime(float drawMilliseconds, float presentWaitMilliseconds)
 {
-    mLatestDrawTimeMs = milliseconds;
+    mLatestDrawTimeMs = drawMilliseconds;
+    mLatestPresentWaitTimeMs = presentWaitMilliseconds;
 
+    // UpdateとDrawの時間は同じフレームのものとして、ここでまとめて履歴に確定させる。
     mFrameTimeHistory[mPerformanceHistoryOffset] = mLatestFrameTimeMs;
     mUpdateTimeHistory[mPerformanceHistoryOffset] = mLatestUpdateTimeMs;
     mDrawTimeHistory[mPerformanceHistoryOffset] = mLatestDrawTimeMs;
+    mPresentWaitTimeHistory[mPerformanceHistoryOffset] = mLatestPresentWaitTimeMs;
 
     mPerformanceHistoryOffset =
         (mPerformanceHistoryOffset + 1) % PerformanceHistorySize;
@@ -228,12 +225,8 @@ void Debugger::ShowPerformanceWindow()
     ImGui::Text("フレーム:  %.3f ms (平均 %.3f)", mLatestFrameTimeMs, average(mFrameTimeHistory));
     ImGui::Text("更新:      %.3f ms (平均 %.3f)", mLatestUpdateTimeMs, average(mUpdateTimeHistory));
     ImGui::Text("描画:      %.3f ms (平均 %.3f)", mLatestDrawTimeMs, average(mDrawTimeHistory));
-
-
-    const float updateAndDrawTimeMs = mLatestUpdateTimeMs + mLatestDrawTimeMs;
-    const float cpuUsageInFrame = mLatestFrameTimeMs > 0.0f ? updateAndDrawTimeMs / mLatestFrameTimeMs * 100.0f : 0.0f; //1フレームの時間でUpdateとDrawが何％を占めたか
-
-    ImGui::Text("フレーム内のCPU処理の割合: %.1f%%", cpuUsageInFrame);
+    ImGui::Text("画面切り替えの待ち: %.3f ms (平均 %.3f)", mLatestPresentWaitTimeMs, average(mPresentWaitTimeHistory));
+    ImGui::SetItemTooltip("画面の切り替え（Present）で待った時間。\n垂直同期の待ちのほか、GPUの描画が追いついていない場合の待ちも含む。\nCPUの処理に余裕があるほど長くなる。");
 
     const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
     size_t componentCount = 0;
@@ -251,13 +244,14 @@ void Debugger::ShowPerformanceWindow()
         16.67f,
         *std::max_element(mFrameTimeHistory.begin(), mFrameTimeHistory.end()),
         *std::max_element(mUpdateTimeHistory.begin(), mUpdateTimeHistory.end()),
-        *std::max_element(mDrawTimeHistory.begin(), mDrawTimeHistory.end())
+        *std::max_element(mDrawTimeHistory.begin(), mDrawTimeHistory.end()),
+        *std::max_element(mPresentWaitTimeHistory.begin(), mPresentWaitTimeHistory.end())
     });
     const int graphOffset = mPerformanceHistoryCount == PerformanceHistorySize
         ? static_cast<int>(mPerformanceHistoryOffset)
         : 0;
 
-    // 3つの履歴を同じ縦軸で描き、処理時間の内訳を見比べられるようにする。
+    // 履歴を同じ縦軸で描き、処理時間の内訳を見比べられるようにする。
     const auto plotHistory = [&](const char* label, const float* history)
     {
         ImGui::PlotLines(
@@ -273,6 +267,7 @@ void Debugger::ShowPerformanceWindow()
     plotHistory("フレーム (ms)", mFrameTimeHistory.data());
     plotHistory("更新 (ms)", mUpdateTimeHistory.data());
     plotHistory("描画 (ms)", mDrawTimeHistory.data());
+    plotHistory("画面切り替えの待ち (ms)", mPresentWaitTimeHistory.data());
 
     ImGui::End();
 }

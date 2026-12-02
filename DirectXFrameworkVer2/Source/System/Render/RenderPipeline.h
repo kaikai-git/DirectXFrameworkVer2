@@ -40,8 +40,9 @@ private:
 	 * @param lightBuffer フレーム内で共有するLight情報
 	 * @param gameRenderer ImGuiからGameViewのポストプロセスを編集するRenderer
 	 * @param drawDebugger このWindowへImGuiを描画する場合true
+	 * @return 垂直同期で画面の切り替えを待った時間（ミリ秒）
 	 */
-	void ExecuteWindowPipeline(
+	float ExecuteWindowPipeline(
 		Scene* scene,
 		WindowManager* window,
 		const LightConstantBuffer& lightBuffer,
