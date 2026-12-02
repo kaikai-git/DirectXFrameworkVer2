@@ -28,28 +28,6 @@ private:
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
 	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
 
-	// 更新順に並べた所有Component。走査中に直接追加・削除されるとイテレータが無効になるため、
-	// 変更はAddComponent・RemoveComponentだけに限り、外部には読み取り専用の参照だけを渡す。
-	std::vector<std::unique_ptr<Component>> mComponents;
-	int mComponentIterationDepth = 0;	//mComponentsを走査中の入れ子の深さ。0より大きい間は追加・削除を保留する
-	std::vector<std::unique_ptr<Component>> mPendingAddedComponents;	//走査中に追加され、走査後にmComponentsへ入れるComponent
-	std::vector<Component*> mPendingRemovedComponents;	//走査中に削除を求められ、走査後に解放するComponent
-
-	class ComponentIterationScope;
-
-	/**
-	 * @brief Componentを所有一覧へ入れる。走査中なら走査が終わるまで保留する
-	 * @param component 追加するComponent
-	 */
-	void InsertComponent(std::unique_ptr<Component> component);
-
-	/**
-	 * @brief 走査中に保留した削除と追加を、走査が終わった時点でまとめて反映する
-	 *
-	 * 削除を先に行い、追加したComponentは更新順の位置へ入れてから開始処理を呼ぶ。
-	 */
-	void FlushPendingComponentChanges();
-
 	/**
 	 * @brief 追加したComponentへ、このGameObjectが開始済みのモードに合った開始処理を呼ぶ
 	 *
@@ -109,13 +87,7 @@ public:
     
     const std::string& GetUUID() const { return mUUID; }
 
-    /**
-     * @brief 所有しているComponentを更新順で返す
-     *
-     * 走査中に保留している追加分は、走査が終わるまで含まれない。
-     * @return 所有Componentの読み取り専用の一覧
-     */
-    const std::vector<std::unique_ptr<Component>>& GetComponents() const { return mComponents; }
+    std::vector<std::unique_ptr<Component>> mComponents;
 
     /**
      * @brief 開始処理中のComponent追加で走査中のvectorを無効化しないよう、現在の一覧を固定する
@@ -171,6 +143,18 @@ public:
 
          T* compPtr = comp.get();
 
+         int myOrder = compPtr->GetUpdateOrder();
+         auto iter = mComponents.begin();
+         for (; iter != mComponents.end(); ++iter)
+         {
+             //自分より大きい更新順があれば処理抜ける
+             if (myOrder < (*iter)->GetUpdateOrder())
+             {
+                 break;
+             }
+         }
+
+         mComponents.insert(iter, std::move(comp));
          if constexpr (std::is_same_v<T, Transform>)
          {
              //構築が完了したTransformだけを、後続Componentが参照できるよう所有者へ公開する。
@@ -182,9 +166,7 @@ public:
              mRectTransform = compPtr;
          }
 
-         // 走査中は保留されるため、返したComponentはGetComponentで見つからないことがある。
-         // 開始処理も、保留した場合は走査が終わって一覧へ入れるときに呼ばれる。
-         InsertComponent(std::move(comp));
+         StartAddedComponent(compPtr);
 
          return compPtr;
      }

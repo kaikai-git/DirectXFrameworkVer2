@@ -37,7 +37,7 @@ public:
 	{
 		for (const GameObject* object = hitObject; object; object = object->GetParent())
 		{
-			for (const auto& component : object->GetComponents())
+			for (const auto& component : object->mComponents)
 			{
 				if (auto* breakable = dynamic_cast<IBreakable*>(component.get()))
 				{

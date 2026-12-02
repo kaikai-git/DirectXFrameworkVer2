@@ -44,7 +44,7 @@ public:
 	{
 		for (const GameObject* object = hitObject; object; object = object->GetParent())
 		{
-			for (const auto& component : object->GetComponents())
+			for (const auto& component : object->mComponents)
 			{
 				if (auto* receiver = dynamic_cast<ITouchReceiver*>(component.get()))
 				{

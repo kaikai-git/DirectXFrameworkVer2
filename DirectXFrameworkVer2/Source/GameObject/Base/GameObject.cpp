@@ -12,79 +12,6 @@
 #include "Transform.h"
 #include "UI/RectTransform.h"
 
-/**
- * @brief mComponentsを走査している間だけ、Componentの追加・削除を保留させる
- *
- * 走査中のvectorへ要素を入れたり消したりするとイテレータが無効になり、落ちるか気付かないままメモリを壊す。
- * 入れ子の走査（Update中に同じGameObjectを描画するなど）でも、一番外側の走査が終わった時点で一度だけ反映する。
- */
-class GameObject::ComponentIterationScope
-{
-public:
-	explicit ComponentIterationScope(GameObject& owner) : mOwner(owner)
-	{
-		++mOwner.mComponentIterationDepth;
-	}
-	~ComponentIterationScope()
-	{
-		--mOwner.mComponentIterationDepth;
-		if (mOwner.mComponentIterationDepth == 0)
-		{
-			mOwner.FlushPendingComponentChanges();
-		}
-	}
-	ComponentIterationScope(const ComponentIterationScope&) = delete;
-	ComponentIterationScope& operator=(const ComponentIterationScope&) = delete;
-
-private:
-	GameObject& mOwner;
-};
-
-void GameObject::InsertComponent(std::unique_ptr<Component> component)
-{
-	// 走査中に一覧へ入れるとイテレータが無効になるため、走査が終わるまで脇に置く。
-	if (mComponentIterationDepth > 0)
-	{
-		mPendingAddedComponents.push_back(std::move(component));
-		return;
-	}
-
-	Component* componentPtr = component.get();
-	const int myOrder = componentPtr->GetUpdateOrder();
-	// 同じ更新順のComponentは追加した順に処理されるよう、自分より大きい更新順の手前に入れる。
-	auto iter = std::find_if(mComponents.begin(), mComponents.end(),
-		[myOrder](const std::unique_ptr<Component>& ownedComponent)
-		{
-			return myOrder < ownedComponent->GetUpdateOrder();
-		});
-	mComponents.insert(iter, std::move(component));
-
-	StartAddedComponent(componentPtr);
-}
-
-void GameObject::FlushPendingComponentChanges()
-{
-	// 反映中に開始処理や解放処理が追加・削除を求めても同じ一覧を書き換えないよう、先に取り出してから処理する。
-	std::vector<Component*> removedComponents = std::move(mPendingRemovedComponents);
-	mPendingRemovedComponents.clear();
-	for (Component* removed : removedComponents)
-	{
-		std::erase_if(mComponents,
-			[removed](const std::unique_ptr<Component>& ownedComponent)
-			{
-				return ownedComponent.get() == removed;
-			});
-	}
-
-	std::vector<std::unique_ptr<Component>> addedComponents = std::move(mPendingAddedComponents);
-	mPendingAddedComponents.clear();
-	for (std::unique_ptr<Component>& added : addedComponents)
-	{
-		// 走査は終わっているので、ここでは保留されずに一覧へ入り、開始処理まで行われる。
-		InsertComponent(std::move(added));
-	}
-}
-
 void GameObject::StartAddedComponent(Component* component)
 {
 	// PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
@@ -159,39 +86,20 @@ bool GameObject::RemoveComponent(Component* component)
 		return false;
 	}
 
-	const auto isTarget = [component](const std::unique_ptr<Component>& ownedComponent)
+	auto iter = std::find_if(mComponents.begin(),mComponents.end(),
+		[component](const std::unique_ptr<Component>& ownedComponent)
 		{
 			return ownedComponent.get() == component;
-		};
+		});
 
-	// まだ一覧へ入っていない保留中のComponentは、どの走査からも参照されていないのですぐに解放してよい。
-	auto pendingIter = std::find_if(mPendingAddedComponents.begin(), mPendingAddedComponents.end(), isTarget);
-	if (pendingIter != mPendingAddedComponents.end())
+
+	if (iter != mComponents.end())
 	{
-		mPendingAddedComponents.erase(pendingIter);
+		mComponents.erase(iter);
 		return true;
 	}
 
-	auto iter = std::find_if(mComponents.begin(), mComponents.end(), isTarget);
-	if (iter == mComponents.end())
-	{
-		return false;
-	}
-
-	// 走査中に消すとイテレータが無効になり、実行中のComponentが自分を消した場合はthisも解放されてしまう。
-	// 走査が終わるまで解放を遅らせ、それまでの間は残りの更新・描画から外すため無効にしておく。
-	if (mComponentIterationDepth > 0)
-	{
-		if (std::find(mPendingRemovedComponents.begin(), mPendingRemovedComponents.end(), component) == mPendingRemovedComponents.end())
-		{
-			mPendingRemovedComponents.push_back(component);
-		}
-		component->SetEnabled(false);
-		return true;
-	}
-
-	mComponents.erase(iter);
-	return true;
+	return false;
 }
 
 
@@ -333,8 +241,6 @@ void GameObject::UpdateRuntime(float deltaTime)
 	const int stepCount = (std::max)(1, static_cast<int>(std::ceil(mTimeScale)));
 	const float stepDeltaTime = deltaTime * mTimeScale / static_cast<float>(stepCount);
 
-	// 更新中に追加・削除されたComponentは、全ステップの更新を終えてから反映する。
-	const ComponentIterationScope iterationScope(*this);
 	for (int step = 0; step < stepCount; ++step)
 	{
 		for (auto& comp : mComponents)
@@ -361,7 +267,6 @@ void GameObject::UpdateEditor(float deltaTime)
 		return;
 	}
 
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled())
@@ -384,7 +289,7 @@ void GameObject::Draw(Renderer* renderer)
 
 void GameObject::DrawComponents(Renderer* renderer)
 {
-	const ComponentIterationScope iterationScope(*this);
+
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled())
@@ -401,7 +306,6 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (!comp->IsEnabled())
@@ -421,7 +325,6 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled())
@@ -435,7 +338,6 @@ void GameObject::DrawWorldUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled())
@@ -450,7 +352,6 @@ void GameObject::DrawTransparentComponents(Renderer* renderer)
 	if (!IsActive()) return;
 	// 手に持った炎なども不透明物体と同じく視界を塞ぐため、Drawと同じ条件で外す。
 	if (renderer && renderer->GetViewFilter().IsHidden(this)) return;
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (comp->IsEnabled()) comp->DrawTransparent(renderer);
@@ -465,7 +366,6 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	const ComponentIterationScope iterationScope(*this);
 	for (auto& comp : mComponents)
 	{
 		if (!comp->IsEnabled())

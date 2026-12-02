@@ -93,7 +93,7 @@ const IHoldProgressTarget* HoldProgressPrompt::FindFocusedTarget() const
 		return nullptr;
 	}
 
-	for (const auto& component : target->GetComponents())
+	for (const auto& component : target->mComponents)
 	{
 		const auto* holdTarget = dynamic_cast<const IHoldProgressTarget*>(component.get());
 		if (holdTarget && holdTarget->CanHoldProgress(mPlayerDetector->GetOwner()))

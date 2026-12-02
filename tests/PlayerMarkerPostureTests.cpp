@@ -377,7 +377,7 @@ namespace
 		// デバッグ表示や他の判定でしゃがみが反映されない。プレイヤーのカプセルは1つだけで、それが描画されていなければならない。
 		std::vector<CapsuleCollider*> drawnCapsules;
 		int capsuleCount = 0;
-		for (const auto& component : player->GetComponents())
+		for (const auto& component : player->mComponents)
 		{
 			auto* capsule = dynamic_cast<CapsuleCollider*>(component.get());
 			if (!capsule)

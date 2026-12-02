@@ -20,7 +20,7 @@ namespace
 			return;
 		}
 
-		for (const auto& component : object->GetComponents())
+		for (const auto& component : object->mComponents)
 		{
 			if (auto* light = dynamic_cast<LightComponent*>(component.get()))
 			{

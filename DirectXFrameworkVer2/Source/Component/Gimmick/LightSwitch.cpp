@@ -91,7 +91,7 @@ void LightSwitch::OnInteracted()
 			continue;
 		}
 
-		for (const auto& component : object->GetComponents())
+		for (const auto& component : object->mComponents)
 		{
 			auto* circuit = dynamic_cast<LightCircuit*>(component.get());
 			if (!circuit || !circuit->IsEnabled() || !circuit->ContainsSwitch(mOwner))
