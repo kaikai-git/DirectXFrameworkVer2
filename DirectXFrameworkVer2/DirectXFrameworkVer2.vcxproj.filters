@@ -724,6 +724,9 @@
     <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\UI\ControlGuide.cpp">
+      <Filter>Component\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp">
       <Filter>Component\UI</Filter>
     </ClCompile>
@@ -1447,6 +1450,9 @@
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\ActionHintBanner.h">
+      <Filter>Component\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\UI\ControlGuide.h">
       <Filter>Component\UI</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h">

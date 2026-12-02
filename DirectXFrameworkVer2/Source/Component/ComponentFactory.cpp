@@ -57,6 +57,7 @@
 #include "UI/ItemPickupMarker.h"
 #include "UI/HoldProgressPrompt.h"
 #include "UI/ActionHintBanner.h"
+#include "UI/ControlGuide.h"
 #include "Item/ItemComponent.h"
 #include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
@@ -149,6 +150,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(ItemPickupMarker)
     REGISTER_COMPONENT(HoldProgressPrompt)
     REGISTER_COMPONENT(ActionHintBanner)
+    REGISTER_COMPONENT(ControlGuide)
     REGISTER_COMPONENT(ItemComponent)
     REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)

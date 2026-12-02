@@ -31,6 +31,14 @@ private:
 		DirectX::SimpleMath::Vector2(100.0f, 100.0f);
 	DirectX::SimpleMath::Vector2 mPivot =
 		DirectX::SimpleMath::Vector2(0.5f, 0.5f);
+	// AnchoredPositionの原点を親の矩形（親が無ければ画面）のどこに置くかの割合。(0,0)が左上、(1,1)が右下。
+	// 画面の角に置くUIは、ウィンドウの大きさが変わっても角からの距離を保てるよう、その角をアンカーにする。
+	// 既定の(0.5,0.5)は親の中心で、アンカーを追加する前の配置と同じ結果になる。
+	DirectX::SimpleMath::Vector2 mAnchor =
+		DirectX::SimpleMath::Vector2(0.5f, 0.5f);
+	// trueならSizeを使わず、親の矩形（親が無ければ画面）と同じ大きさにする。
+	// UIのまとめ役に使い、子のアンカーが画面の角を指せるようにする。
+	bool mStretchToParent = false;
 	std::string mParentUUID;
 	RectTransform* mParent = nullptr;
 	std::vector<RectTransform*> mChildren;
@@ -86,6 +94,19 @@ public:
 		mPivot.x = std::clamp(pivot.x, 0.0f, 1.0f);
 		mPivot.y = std::clamp(pivot.y, 0.0f, 1.0f);
 	}
+
+	const DirectX::SimpleMath::Vector2& GetAnchor() const
+	{
+		return mAnchor;
+	}
+	void SetAnchor(const DirectX::SimpleMath::Vector2& anchor)
+	{
+		mAnchor.x = std::clamp(anchor.x, 0.0f, 1.0f);
+		mAnchor.y = std::clamp(anchor.y, 0.0f, 1.0f);
+	}
+
+	bool IsStretchToParent() const { return mStretchToParent; }
+	void SetStretchToParent(bool isStretched) { mStretchToParent = isStretched; }
 
 	UIRect ResolveRect(float screenWidth, float screenHeight) const;
 };

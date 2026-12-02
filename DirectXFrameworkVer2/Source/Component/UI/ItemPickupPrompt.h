@@ -46,7 +46,7 @@ public:
 	 * @param projection カメラのプロジェクション行列
 	 * @param screenWidth 描画先の幅（ピクセル）
 	 * @param screenHeight 描画先の高さ（ピクセル）
-	 * @param parentCenter 親の矩形の中心の画面座標（ピクセル、左上原点）
+	 * @param anchorPoint AnchoredPositionの原点（親の矩形の中でアンカーが指す点）の画面座標（ピクセル、左上原点）
 	 * @param outPosition 変換したAnchoredPositionの出力先
 	 * @return カメラの前方にあり変換できた場合はtrue。カメラの真横や背後の場合はfalse
 	 */
@@ -56,7 +56,7 @@ public:
 		const DirectX::SimpleMath::Matrix& projection,
 		float screenWidth,
 		float screenHeight,
-		const DirectX::SimpleMath::Vector2& parentCenter,
+		const DirectX::SimpleMath::Vector2& anchorPoint,
 		DirectX::SimpleMath::Vector2& outPosition);
 
 private:

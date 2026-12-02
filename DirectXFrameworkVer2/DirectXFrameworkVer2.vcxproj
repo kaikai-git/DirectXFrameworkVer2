@@ -177,6 +177,7 @@
     <ClCompile Include="Source\System\Render\Particle\ParticleSystem.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
     <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp" />
+    <ClCompile Include="Source\Component\UI\ControlGuide.cpp" />
     <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
@@ -406,6 +407,7 @@
     <ClInclude Include="Source\System\Render\Particle\ParticleSystem.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
     <ClInclude Include="Source\Component\UI\ActionHintBanner.h" />
+    <ClInclude Include="Source\Component\UI\ControlGuide.h" />
     <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h" />
     <ClInclude Include="Source\Interact\IHoldProgressTarget.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />

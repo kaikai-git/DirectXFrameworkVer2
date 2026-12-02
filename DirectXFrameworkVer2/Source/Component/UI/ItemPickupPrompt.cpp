@@ -80,19 +80,22 @@ void ItemPickupPrompt::DrawUI(Renderer* renderer)
 
 	const float width = static_cast<float>(renderer->GetWidth());
 	const float height = static_cast<float>(renderer->GetHeight());
-	// AnchoredPositionは親の矩形の中心からの相対位置なので、親の中心を基準にする。親が無いルートは画面中心が基準になる。
-	DirectX::SimpleMath::Vector2 parentCenter(width * 0.5f, height * 0.5f);
+	// AnchoredPositionは親の矩形の中でアンカーが指す点からの相対位置なので、その点を基準にする。
+	// 親が無いルートは画面全体が親の矩形になる。既定のアンカーでは親の中心が基準になる。
+	UIRect parentRect{ 0.0f, 0.0f, width, height };
 	if (const RectTransform* parent = rectTransform->GetParent())
 	{
-		const UIRect parentRect = parent->ResolveRect(width, height);
-		parentCenter = { parentRect.left + parentRect.width * 0.5f, parentRect.top + parentRect.height * 0.5f };
+		parentRect = parent->ResolveRect(width, height);
 	}
+	const DirectX::SimpleMath::Vector2& anchor = rectTransform->GetAnchor();
+	const DirectX::SimpleMath::Vector2 anchorPoint(
+		parentRect.left + parentRect.width * anchor.x, parentRect.top + parentRect.height * anchor.y);
 
 	// GameViewとSceneViewは別のカメラと解像度で描画されるため、描画のたびにそのウィンドウのカメラで位置を求め直す。
 	// UIパスでもRendererにはScene Passで設定したカメラの行列が残っているので、それをそのまま使う。
 	DirectX::SimpleMath::Vector2 anchoredPosition;
 	const bool isInFront = TryProjectToAnchoredPosition(mAnchorWorldPosition, renderer->GetViewMatrix(),
-		renderer->GetProjectionMatrix(), width, height, parentCenter, anchoredPosition);
+		renderer->GetProjectionMatrix(), width, height, anchorPoint, anchoredPosition);
 
 	// SceneViewのカメラからは対象が背後にあることもあるため、そのウィンドウでは部品を隠す。
 	// 表示状態はウィンドウごとの描画の直前に毎回決め直すので、他のウィンドウの表示には影響しない。
@@ -109,7 +112,7 @@ bool ItemPickupPrompt::TryProjectToAnchoredPosition(
 	const DirectX::SimpleMath::Matrix& projection,
 	float screenWidth,
 	float screenHeight,
-	const DirectX::SimpleMath::Vector2& parentCenter,
+	const DirectX::SimpleMath::Vector2& anchorPoint,
 	DirectX::SimpleMath::Vector2& outPosition)
 {
 	// SimpleMathは行ベクトルで計算するため、ワールド座標にビュー行列、プロジェクション行列の順で掛けてクリップ座標にする。
@@ -129,7 +132,7 @@ bool ItemPickupPrompt::TryProjectToAnchoredPosition(
 	const float ndcY = clip.y / clip.w;
 	const float screenX = (ndcX + 1.0f) * 0.5f * screenWidth;
 	const float screenY = (1.0f - ndcY) * 0.5f * screenHeight;
-	outPosition = { screenX - parentCenter.x, screenY - parentCenter.y };
+	outPosition = { screenX - anchorPoint.x, screenY - anchorPoint.y };
 	return true;
 }
 

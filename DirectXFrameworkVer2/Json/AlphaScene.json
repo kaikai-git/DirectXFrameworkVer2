@@ -930,6 +930,7 @@
                         "x": 0.0,
                         "y": 0.0
                     },
+                    "StretchToParent": true,
                     "Type": "RectTransform"
                 }
             ],
@@ -957,6 +958,7 @@
                         "x": 100.0,
                         "y": 100.0
                     },
+                    "StretchToParent": true,
                     "Type": "RectTransform"
                 }
             ],
@@ -965,6 +967,155 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "e174344f-8d9a7b94-21d592cc-aa4a7701"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Anchor": {
+                        "x": 1.0,
+                        "y": 0.0
+                    },
+                    "AnchoredPosition": {
+                        "x": -16.0,
+                        "y": 16.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "e174344f-8d9a7b94-21d592cc-aa4a7701",
+                    "Pivot": {
+                        "x": 1.0,
+                        "y": 0.0
+                    },
+                    "Size": {
+                        "x": 262.0,
+                        "y": 200.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "BackgroundObject": "control-guide-background-0001",
+                    "Enable": true,
+                    "KeyTextObject": "control-guide-key-0001",
+                    "LabelTextObject": "control-guide-label-0001",
+                    "Type": "ControlGuide",
+                    "VisibleActionMap": 0
+                }
+            ],
+            "Layer": 3,
+            "Name": "ControlGuide",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "control-guide-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "control-guide-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 262.0,
+                        "y": 200.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.45
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "ControlGuideBackground",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "control-guide-background-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -121.0,
+                        "y": -92.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "control-guide-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Size": {
+                        "x": 90.0,
+                        "y": 190.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 14.0,
+                    "Text": "操作方法\n移動\n視点\nダッシュ\nしゃがみ\nのぞき込み\n調べる\nアイテム使用\nアイテム切替",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": false
+                }
+            ],
+            "Layer": 3,
+            "Name": "ControlGuideLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "control-guide-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {
+                        "x": -25.0,
+                        "y": -92.0
+                    },
+                    "Enable": true,
+                    "ParentUUID": "control-guide-0001",
+                    "Pivot": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Size": {
+                        "x": 146.0,
+                        "y": 190.0
+                    },
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": false,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 14.0,
+                    "Text": "\nW A S D\nマウス\nShift（長押し）\nC\nQ / E\nF\n左クリック\nホイール",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": false
+                }
+            ],
+            "Layer": 3,
+            "Name": "ControlGuideKey",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "control-guide-key-0001"
         },
         {
             "Active": true,

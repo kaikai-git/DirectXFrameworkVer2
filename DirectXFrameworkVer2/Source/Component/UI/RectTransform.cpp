@@ -32,6 +32,8 @@ RectTransform::RectTransform(GameObject* owner, int updateOrder)
 	RegisterVector2Property("AnchoredPosition", "位置 (アンカー基準)", mAnchoredPosition, 0.5f);
 	RegisterVector2Property("Size", "サイズ", mSize, 0.5f, 0.0f, 10000.0f);
 	RegisterVector2Property("Pivot", "基準点", mPivot, 0.01f, 0.0f, 1.0f);
+	RegisterVector2Property("Anchor", "アンカー (親の中での位置)", mAnchor, 0.01f, 0.0f, 1.0f);
+	RegisterBoolProperty("StretchToParent", "親の大きさに合わせる", mStretchToParent);
 	RegisterStringProperty("ParentUUID", "", mParentUUID, PropertyFlags::Serialize);
 
 }
@@ -61,6 +63,8 @@ void RectTransform::SetParent(RectTransform* parent, bool keepScreenPosition)
 	}
 
 	// どの階層でも画面中央が共通の基準なので、0サイズで計算すれば画面サイズに依存しない差を得られる。
+	// ただし親の大きさに合わせる矩形は0サイズでは大きさが0になり、その中の角を指すアンカーも中央に寄る。
+	// そのため、そうした親との間で付け替えると、実際の画面ではアンカーの位置の差だけずれることがある。
 	const UIRect oldRect = keepScreenPosition ? ResolveRect(0.0f, 0.0f) : UIRect{};
 	if (mParent)
 	{
@@ -121,26 +125,28 @@ void RectTransform::ResolveParent()
 }
 
 /**
- * @brief 親の矩形中心を原点にして、画面上の矩形を求める
+ * @brief 親の矩形（親が無ければ画面）の中でアンカーが指す点を原点にして、画面上の矩形を求める
  * @param screenWidth 画面の幅
  * @param screenHeight 画面の高さ
  * @return 描画やマウス判定に使う矩形
  */
 UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 {
-	float anchorX = screenWidth * 0.5f;
-	float anchorY = screenHeight * 0.5f;
+	// 親が無いルートは画面全体を親の矩形とみなす。
+	UIRect parentRect{ 0.0f, 0.0f, screenWidth, screenHeight };
 	if (mParent)
 	{
-		// 親のPivotに左右されず、その表示矩形の中心を子の原点にする。
-		const UIRect parentRect = mParent->ResolveRect(screenWidth, screenHeight);
-		anchorX = parentRect.left + parentRect.width * 0.5f;
-		anchorY = parentRect.top + parentRect.height * 0.5f;
+		parentRect = mParent->ResolveRect(screenWidth, screenHeight);
 	}
 
+	// 親のPivotに左右されず、親の表示矩形そのものを割合で指して原点にする。
+	// 角をアンカーにすれば、ウィンドウの大きさが変わっても角からの距離が保たれる。
+	const float anchorX = parentRect.left + parentRect.width * mAnchor.x;
+	const float anchorY = parentRect.top + parentRect.height * mAnchor.y;
+
 	UIRect rect{};
-	rect.width = mSize.x;
-	rect.height = mSize.y;
+	rect.width = mStretchToParent ? parentRect.width : mSize.x;
+	rect.height = mStretchToParent ? parentRect.height : mSize.y;
 
 	// Pivotが指す矩形内の位置を原点に合わせるため、サイズに応じた距離を引く。
 	rect.left = anchorX + mAnchoredPosition.x - rect.width * mPivot.x;
