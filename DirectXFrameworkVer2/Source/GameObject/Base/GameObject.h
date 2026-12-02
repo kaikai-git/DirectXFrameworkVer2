@@ -130,8 +130,6 @@ public:
 
          T* compPtr = comp.get();
 
-         std::cout << "追加先オブジェクト" << mGameObjName << std::endl;
-
          int myOrder = compPtr->GetUpdateOrder();
          auto iter = mComponents.begin();
          for (; iter != mComponents.end(); ++iter)
