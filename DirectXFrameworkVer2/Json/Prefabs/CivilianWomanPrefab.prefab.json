@@ -1,0 +1,51 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "CivilianWoman_HuddleShiver_v01",
+                    "CastShadow": true,
+                    "Enable": true,
+                    "Loop": true,
+                    "ModelPass": "CivilianWoman_Mesh_v01",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Type": "Transform",
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ],
+            "Layer": 1,
+            "Name": "CivilianWoman",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "11989b45-2973-4df5-a27c-296680bda2b6"
+        }
+    ]
+}
