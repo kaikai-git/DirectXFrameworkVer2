@@ -2,7 +2,8 @@
 
 - 基準のコミット：`f37ff4ca`（dev）
 - 元にした文書：[アニメーション周りの設計見直し案（小さい版・第6版）](AnimationRedesignProposal.md)
-- この文書の役目：これから行う実装を、**実装する順番（コミットの単位）**に並べ、それぞれ「なぜ必要か → 仕様 → 設計 → 見て確かめること」を書いた物です。2026-12-03 にユーザーと見直した決定をすべて入れてあり、提案書と食い違ったときは、この文書の方が新しい決定です（8章）。
+- この文書の役目：これから行う実装を、**実装する順番（コミットの単位）**に並べ、それぞれ「なぜ必要か → 仕様 → 設計 → 見て確かめること」を書いた物です。2026-12-03 にユーザーと見直した決定と、Codex のレビュー（[AnimationImplementationSpecReview.md](AnimationImplementationSpecReview.md)）を受けて足した決まり（11章）をすべて入れてあり、提案書と食い違ったときは、この文書の方が新しい決定です（8章）。
+- 実装する人：**Codex**。この文書だけで迷わず作れるように書いています。本文と11章が食い違ったときは11章に従います。決まっていない所に当たったら、推測で決めずにユーザーへ確かめます。
 - 読み方：まず2章で「どの順に、なぜその順に作るか」とコミットの一覧を見て、3章で各フェーズの中身を読みます。コミットの名前（`A-2` など）は、git のコミットメッセージの先頭にも付けるので、git の履歴とこの文書を突き合わせられます。
 
 ## 0. 前提になる3つの方針
@@ -141,7 +142,7 @@ classDiagram
 - **再生元（Renderer や `Animator`）を見るのは `WeaponHitbox` だけ**。`StateAttack` と `EnemyAttack` は再生元を知りません。C-4 で再生元が替わるときに書き直すのは `WeaponHitbox` の中だけで済みます。
 - **`LimbIK` に頼む側はいくつあってもよい**。優先度で選ぶので、頼む側どうしは互いを知りません。
 
-### 1.3 1フレームの流れ（フェーズCの後）
+### 1.3 1フレームの流れ（E-2 の後の完成形）
 
 シーンは GameObject を1つずつ更新し、GameObject は自分のコンポーネントを更新順に呼びます。時間の倍率で1フレームを数回の更新に分けるときは、**1つの GameObject の中で**この順を回数分繰り返します（[GameObject.cpp:241](../DirectXFrameworkVer2/Source/GameObject/Base/GameObject.cpp#L241)）。
 
@@ -248,7 +249,9 @@ flowchart LR
 | **A-4** | イベント編集に区間の開始・終了フレームの欄と、タイムラインの帯を足す | 足す（エディター） | エディターに欄と帯が出る | tick ↔ 秒の往復（テスト） |
 | **A-5** | `WeaponHitbox` を足し、攻撃中に鉈を調べてカプセルを描く。**ダメージにはつながない**。Warden に付ける | 足す＋データ | AI のデバッグ描画に鉈のカプセルが出る。当たり方は今のまま | カプセルが鉈について動く（区間が無いので灰色） |
 | **A-6** | 攻撃のクリップの `.events.json` に `Hitbox` の区間を入れる | データ | カプセルが区間の間だけ赤くなる | A-4 の帯と A-5 のカプセルを見ながら区間を決める |
-| **A-7** | 鉈の判定をダメージにつなぎ、円柱の命中と `TryHit` を消す | **変える** | **背中側にいれば斬られない** | 正面・背後・壁越し・1回だけ・時間の倍率2 |
+| **A-7** | 攻撃に入るとき1回だけプレイヤーの方を向き、振っている間は向きを固定する | **変える** | **Warden が攻撃の前にこちらを向く** | 追跡の経路と違う向きからの攻撃・空振りの後の次の攻撃 |
+| **A-8** | 鉈の判定をダメージにつなぎ、円柱の命中と `TryHit` を消す | **変える** | **背中側にいれば斬られない** | 正面・背後・壁越し・1回だけ・時間の倍率2 |
+| **A-9** | 家具を壊す攻撃も鉈の区間で判定し、`HitTiming` と `TryBreakTarget` を消す | **変える**＋データ | **家具も鉈が当たった時に壊れる** | 時間の倍率・床の机・消えた机・壁越し |
 | **B-1** | `TimeCurve`（単調な折れ線）をテスト付きで足す | 足す | なし | 評価・逆評価・検証（テスト） |
 | **B-2** | `.events.json` の `TimeCurve` の読み書きと、`AnimationBlender` がカーブを通す処理 | 足す | なし（カーブが無ければ等速） | 0の記録と同じ。カーブ付きのテスト用データで動く |
 | **B-3** | 攻撃の終わりを「描いた姿勢がクリップの終わりに着いた」に替え、`AttackDuration` を消す | **変える**＋データ | **振り終わりと追跡へ戻る時刻がそろう** | 速度を変えても途中で切れない・止まって待たない |
@@ -256,7 +259,8 @@ flowchart LR
 | **C-1** | 全員の更新の後の入口 `LateUpdateRuntime`・`LateUpdateEditor` を足す（Component・GameObject・Scene） | 足す | なし（使う物がまだ無い） | 呼ばれる順・非表示や無効では呼ばれない（テスト） |
 | **C-2** | `Animator` を足して再生を移す。Renderer の再生の関数は `Animator` へ委譲する。6ファイルの JSON を直す | 移す＋データ | なし | 姿勢・イベントが記録と同じ。読む → 保存 → 読む |
 | **C-3** | `AnimationEventSound` を足し、イベントの通知を `Animator` へ移す。Warden の JSON を直す | 移す＋データ | なし（同じ瞬間の音と足音の順だけ変わる） | 音が1回だけ鳴る。付いていなければ鳴らない |
-| **C-4** | `Animator` が `LateUpdate` で完成した姿勢と `PoseRecord` を作る。今の腕の IK と顔向けのコードは**中身を変えずに**仮に `Animator` へ移す。Renderer は読むだけにする。`WeaponHitbox` の読み先を `Animator` へ | 移す | なし（Renderer を無効にしても鉈の判定が動くようになる） | 姿勢の行列が記録と同じ。影と本体で姿勢を2回作らない |
+| **C-4a** | 姿勢を求める処理と、今の腕の IK・顔向けのコードを中身を変えずに `Animator` へ移す。呼ぶ時期は今と同じ（描画の直前） | 移す | なし | 姿勢の行列が記録と同じ |
+| **C-4b** | 姿勢を作る時期を `LateUpdate` へ移す。以下はその後の形：`Animator` が `LateUpdate` で完成した姿勢と `PoseRecord` を作る。今の腕の IK と顔向けのコードは**中身を変えずに**仮に `Animator` へ移す。Renderer は読むだけにする。`WeaponHitbox` の読み先を `Animator` へ | 移す | なし（Renderer を無効にしても鉈の判定が動くようになる） | 姿勢の行列が記録と同じ。影と本体で姿勢を2回作らない |
 | **C-5** | ゲーム側の呼び出しを `Animator` へ替え、Renderer の委譲を消す | 消す | なし | Renderer の行数が減る |
 | **D-1** | `HumanoidRig`（役割 → 骨の名前・推測・読み書き）をテスト付きで足す | 足す | なし | Warden と Captive の推測（テスト） |
 | **D-2** | モデルと一緒に `.rig.json` を読み、Inspector に役割の欄を出す。Warden と Captive の `.rig.json` を作る | 足す＋データ | Inspector に役割の欄が出る | 保存 → 読み込みの往復 |
@@ -282,7 +286,7 @@ flowchart LR
 | **J-2** | 制作用ファイル（`.blend`・`.py`）を制作専用のフォルダへ移す | 移す（ファイルだけ） | なし | 書き出しスクリプトの相対パス |
 | **J-3** | 使わないアセットを消す | 消す | なし | 全シーンと Prefab で警告が増えない |
 
-遊びが変わるコミット（太字の「変える」）は **A-1・A-7・B-3・F-2・F-3・G-2** の6つだけです。遊んで「前の方が良かった」と思ったら、そのコミットを戻せば元に戻ります。
+遊びが変わるコミット（太字の「変える」）は **A-1・A-7・A-8・A-9・B-3・F-2・F-3・G-2** の8つだけです（B-4 を入れる場合は9つ）。遊んで「前の方が良かった」と思ったら、そのコミットを戻せば元に戻ります。
 
 ### 2.4 なぜこの順番か
 
@@ -291,7 +295,7 @@ flowchart LR
 | 並び | 本当の依存 | 追いやすさの理由 |
 |---|---|---|
 | 0 → A | 無い | A と B で攻撃の挙動を変え、C で姿勢を作る場所を変える。変える前の結果を数字で残さないと、「前と同じか」を比べられない |
-| A の中（A-1 → A-7） | A-5 は A-3 の `PoseRecord` を読む。A-6 の区間は A-4 の欄で決める。A-7 は A-6 の区間が無いと1回も当たらない | 遊びが変わるのは A-1 と A-7 だけ。A-7 の前に、A-5・A-6 で鉈のカプセルと区間を**画面で見て**確かめられる。A-7 の差分は「結果を渡す数行と、円柱の命中を消す行」だけになる |
+| A の中（A-1 → A-9） | A-5 は A-2・A-3 を使う。A-6 の区間は A-4 の欄と A-5 の表示で決める。A-8・A-9 は A-6 の区間が無いと1回も当たらない | 遊びが変わるのは A-1・A-7・A-8・A-9。向き直り（A-7）を鉈の判定（A-8）より先に入れるのは、鉈で当たるようにした後の空振りが「向いていないせい」か「判定のせい」かを分けて確かめるため。家具（A-9）をプレイヤー（A-8）と別にするのは、どちらかだけを戻せるようにするため。A-8 の前に、A-5・A-6 で鉈のカプセルと区間を**画面で見て**確かめられる。A-8 の差分は「結果を渡す数行と、円柱の命中を消す行」だけになる |
 | A → B | B-3 の「描いた姿勢がクリップの終わりに着いたか」は `WeaponHitbox`（A-5）が答える | 攻撃の話をここで終わらせ、Warden の攻撃を一度通して遊んで確かめる |
 | B → C | **無い**（C を先にしても作れる） | C は大きな移動。挙動を変える B を先に済ませておけば、C の間は「結果が変わらない」ことだけを確かめればよい。B のコードは `AnimationBlender`・`AnimationEventTable`・`WeaponHitbox` の中にあり、C は `AnimationBlender` を中身ごと `Animator` へ持って行くだけなので、B のコードを書き直さない |
 | C の中（C-1 → C-5） | C-4 は C-1 の入口を使う | 入口（C-1）・再生（C-2）・音（C-3）・姿勢（C-4）・後片付け（C-5）を1つずつ移す。どれも「移す」なので、毎回0の記録と比べて同じなら次へ進める |
@@ -316,9 +320,12 @@ flowchart LR
 - コミットメッセージは `番号 やったこと` の形にします（例：`C-4 Animator が LateUpdate で姿勢を作る`）。本文に「なぜ」を1〜3行書きます。
 - 各フェーズの終わりに、そのフェーズで変わった所を短くまとめて報告します（足したクラス・消したクラス・遊びの変化・直した JSON）。
 - 「移す」コミットでは、記録との比較の結果（同じだったか）を報告に書きます。
-- 遊びが変わる6つのコミットの後は、遊んで確かめてもらってから次へ進みます。
+- 遊びが変わるコミットの後は、ユーザーに遊んで確かめてもらってから次へ進みます。
+- 実装は Codex が行います。上の報告は Codex が各コミットの後に書きます。
 
 ## 3. フェーズごとの仕様と設計
+
+**11章（レビューを受けて足した決まり）は、この章の本文より優先します。** 実装するコミットの節を読んだら、11章の同じコミットの行も必ず読んでください。
 
 各フェーズは「このフェーズのコミット → なぜ必要か → 仕様 → 設計 → 直す JSON → 確かめること → 作らないこと」の順に書きます。設計に出す C++ は形を示すための下書きで、名前は AGENTS.md の命名規約に合わせています（クラス・関数は Pascal、メンバは `m`＋Pascal、構造体のフィールドは camel、定数は Pascal、enum は `enum class`）。
 
@@ -327,7 +334,7 @@ flowchart LR
 ### フェーズ0　基準の記録
 
 **なぜ必要か**
-A-7 で攻撃の当たり方を、B-3 で攻撃の終わり方を、C-4 で姿勢を作る場所を変えます。変える前の結果を数字で残しておかないと、「前と同じか」「わざと変えた所だけが変わったか」を比べられません。
+A-8 で攻撃の当たり方を、B-3 で攻撃の終わり方を、C-4 で姿勢を作る場所を変えます。変える前の結果を数字で残しておかないと、「前と同じか」「わざと変えた所だけが変わったか」を比べられません。
 
 **仕様**
 基準 `f37ff4ca` で次を記録し、テストのランナーから読める形（期待値のファイルかテストの定数）で残します。
@@ -336,7 +343,7 @@ A-7 で攻撃の当たり方を、B-3 で攻撃の終わり方を、C-4 で姿�
 |---|---|---|
 | 姿勢の行列 | Warden・Captive の決まったクリップ・時刻での、全骨のモデル空間の行列 | B-2（等速）・C・E |
 | 点のイベント | 決まった再生（速度・フェード・ループ）で通過したイベントの名前・時刻・順番 | B-2・C |
-| 今の攻撃 | 攻撃の始まる距離、命中した時刻、机の破壊、追跡へ戻った時刻 | A-7（机）・B-3（終了） |
+| 今の攻撃 | 攻撃の始まる距離、命中した時刻、机の破壊、追跡へ戻った時刻 | A-8（机）・B-3（終了） |
 | 旧シーンと Prefab | AlphaScene・NPCTestScene・DebugScene・ParticleScene・CivilianWomanPrefab を読み込み → 保存した結果 | C・E・F |
 | 既に失敗しているテスト | 失敗するテストの名前と内容（2026-12-02 時点で59本中12本） | 毎コミット |
 | 起動 | Debug と Release の x64 で、タイトル → ロード → AlphaScene の最初の描画 | 毎コミット |
@@ -357,9 +364,11 @@ A-7 で攻撃の当たり方を、B-3 で攻撃の終わり方を、C-4 で姿�
 | A-2 | イベントの長さ（`Duration`）の読み書きと、`Hitbox` の区間の検証 | 足す | A-1〜A-3 |
 | A-3 | `PoseRecord` の記録 | 足す | A-1〜A-3 |
 | A-4 | 区間の数字の欄とタイムラインの帯 | 足す（エディター） | A-4 |
-| A-5 | `WeaponHitbox` を足し、攻撃中に調べてカプセルを描く（ダメージにつながない） | 足す＋データ | A-5〜A-7 |
-| A-6 | 攻撃のクリップの `Hitbox` の区間 | データ | A-5〜A-7 |
-| A-7 | 鉈の判定をダメージにつなぎ、円柱の命中と `TryHit` を消す | 変える | A-5〜A-7 |
+| A-5 | `WeaponHitbox` を足し、攻撃中に調べてカプセルを描く（ダメージにつながない） | 足す＋データ | A-5〜A-9 |
+| A-6 | 攻撃のクリップの `Hitbox` の区間 | データ | A-5〜A-9 |
+| A-7 | 攻撃に入るとき1回だけプレイヤーの方を向き、振っている間は向きを固定する | 変える | A-5〜A-9 |
+| A-8 | 鉈の判定をプレイヤーへのダメージにつなぎ、円柱の命中と `TryHit` を消す | 変える | A-5〜A-9 |
+| A-9 | 家具を壊す攻撃も鉈の区間で判定し、`HitTiming` と `TryBreakTarget` を消す | 変える | A-5〜A-9 |
 
 **フェーズの終わりにできること**：Warden の鉈が実際に通った所だけで当たり、背中側に回り込めば避けられる。当たる範囲を AI のデバッグ描画で見ながら、エディターで区間を調整できる。
 
@@ -446,16 +455,23 @@ private:
 /** @brief 姿勢を作ったときに混ぜていた1本のトラックの情報 */
 struct PosedClipTime
 {
-	const AnimationClip* clip = nullptr;
-	float clipTime = 0.0f;	///< その姿勢を作ったときのクリップの中の秒
+	// クリップへのポインタは持たない。前のフレームの記録を読む間にクリップが読み直されても安全なように、要る値だけを写す。
+	std::string clipKey;
+	float clipDuration = 0.0f;								///< クリップの長さ（秒）
+	std::optional<AnimationTimeRange> hitboxRange;			///< そのクリップの Hitbox の区間（検証済み）
+	float clipTime = 0.0f;	///< その姿勢を作ったときのクリップの中の秒（B-2 からはカーブを通した後）
 	float weight = 0.0f;
 	bool isLooping = false;
+	bool isCurrent = false;		///< 混ぜている中の「今のトラック」（切り替え先）。フェード元のトラックは false
+	bool hasReachedEnd = false;	///< ループしないクリップが自然な再生で終わりに着いた。シークでは立てない
 };
 
 /** @brief 姿勢を作るたびに記録する、どのクリップの何秒目から作った姿勢か */
 struct PoseRecord
 {
-	std::uint64_t serial = 0;	///< 作るたびに増える番号。0は「まだ姿勢が無い」
+	std::uint64_t serial = 0;	///< 作るたびに増える番号。0は「まだ姿勢が無い」。記録を空にしても番号は巻き戻さない
+	std::uint64_t continuityId = 0;	///< シーク・モデルの差し替え・再生の止め直しで増える。違えば前の記録と補間でつながない
+	DirectX::SimpleMath::Matrix modelToWorld;	///< 姿勢を作ったときの GetGlobalInverse() * GetRenderWorldMatrix()
 	std::vector<PosedClipTime> clipTimes;
 };
 ```
@@ -499,7 +515,7 @@ float TickToSeconds(int tick, const AnimationClip& clip);
 
 **確かめること**：秒 → tick → 秒の往復で値が変わらない（tick の境目ちょうどの値も）、帯の右端が終了の時刻、同じ時刻に点のイベントと区間があっても両方表示される。
 
-#### A-5〜A-7　`WeaponHitbox` と、円柱の命中の入れ替え
+#### A-5〜A-9　`WeaponHitbox` と、円柱の命中の入れ替え
 
 **なぜ必要か**
 今の当たり判定は、足元を中心にした円柱（水平の距離が AlphaScene では約 11.4、足元の高さの差 15 以内）の中にいるかを、攻撃に入ってから64/60秒の1瞬だけ調べています（[StateAttack.cpp:45](../DirectXFrameworkVer2/Source/AI/StateAttack.cpp#L45)）。
@@ -513,7 +529,7 @@ float TickToSeconds(int tick, const AnimationClip& clip);
 | クラス | 受け持つこと | 受け持たないこと |
 |---|---|---|
 | `WeaponHitbox`（新） | 前のフレームの姿勢から鉈の位置と時刻の組を受け取り、時刻が区間に重なった分だけ、鉈のカプセルが相手のカプセルと重なったかを調べる。**再生元を見るのはここだけ** | ダメージ・回数・誰を狙うか |
-| `EnemyAttack`（今ある） | 重なった点を受けて、壁越しでないかを確かめ、1回の振りにつき1回だけダメージを与える。物を壊す（今の光線のまま） | いつ調べるか |
+| `EnemyAttack`（今ある） | 重なった点を受けて、壁越しでないかを確かめ、1回の振りにつき1回だけダメージを与える（A-8）。家具なら壁越しでないかを確かめて壊す（A-9） | いつ調べるか |
 | `StateAttack`（今ある） | 攻撃を始める。攻撃に入るたびに振りの印を戻す。毎回の更新で `WeaponHitbox` に調べさせ、結果を `EnemyAttack` に渡す。終わったら追跡へ戻る | 当たったかどうかの計算 |
 
 提案書の図では `WeaponHitbox` が `EnemyAttack` へ直接結果を渡していましたが、この文書では **`StateAttack` が仲立ちする**形にします。`WeaponHitbox` が `EnemyAttack` を知らなければ、プレイヤーの武器など別のダメージの係とも組み合わせられるためです。
@@ -529,7 +545,9 @@ float TickToSeconds(int tick, const AnimationClip& clip);
 2. 前回の時刻から今回の時刻までの範囲と、区間 `[開始, 終了)` が重なった範囲を求める。重ならなければ調べない。
 3. 重なった範囲の中で、前回と今回の鉈の姿勢を補間して数か所調べる。位置は直線、向きは球面線形補間でつなぐ。
 4. 調べる数は、刃元と刃先それぞれの移動距離とカプセルの半径から決める（`移動距離 ÷ 半径` を切り上げ）。少なくとも1か所、上限（既定16）を置き、上限に達したら警告する。半径より大きく飛ぶと、間をすり抜けるため。
-5. 相手は、渡されたプレイヤーの移動用の `CapsuleCollider` だけ。`CollisionMath::CapsuleOverlapsCapsule`（[CollisionMath.h:51](../DirectXFrameworkVer2/Source/System/Physics/CollisionMath.h#L51)）を直接使う。
+5. 相手は、渡された GameObject 自身のコライダー。`CapsuleCollider` は `CollisionMath::CapsuleOverlapsCapsule`（[CollisionMath.h:51](../DirectXFrameworkVer2/Source/System/Physics/CollisionMath.h#L51)）、`BoxCollider` は `CollisionMath::CapsuleOverlapsBox`（[CollisionMath.h:90](../DirectXFrameworkVer2/Source/System/Physics/CollisionMath.h#L90)）を直接使う。プレイヤーは移動用の `CapsuleCollider`（`PlayerMover` が使う物と同じ。しゃがみも含めた今のカプセル）、家具の机は `BoxCollider`。`MeshCollider` などほかの形は調べずに警告する。
+6. 鉈の位置は、`PoseRecord` に記録した `modelToWorld`（姿勢を作ったときの体の位置と向き）で求める。今の `TryGetNodeWorldMatrix` は**今の**体の変換を掛けるので、体が回っている最中に前後の組を結ぶと、描いた鉈と違う弧をなぞるため。頭や火花が使う `TryGetNodeWorldMatrix` の意味は変えない。
+7. 重なりは、補間した各時刻の候補を**時刻の順に**返す（上限は調べる数と同じ）。最初の候補が壁越しで捨てられても、同じフレームの後の候補で当てられるようにするため。
 
 レイヤーで相手を絞らない理由：AlphaScene では Player と壁が同じ Layer 1 にあり、`Physics::OverlapCollider` は結果を1つしか返さず、相手を絞る引数も無いため（[Physics.h:146](../DirectXFrameworkVer2/Source/System/Physics/Physics.h#L146)）。
 
@@ -575,21 +593,26 @@ flowchart TD
 - **壁越し対策**：Warden の胸の高さから重なった点まで光線を飛ばし、間に壁などがあれば当てない。今の `Physics::IsOccluded`（Warden 自身を除外・プレイヤーを遮る物にしない・手前の許容距離）を使う。
 - **1回だけ当てる**：`EnemyAttack` が「この振りではもう当てた」を覚える。印は `StateAttack::EnterState` から戻す。連続攻撃を作らないので、攻撃に入るたびに1回の振りが始まる。
 - **ダメージの入口**：重なり・壁越しの確認を済ませてから呼ぶ。今の `TryHit` は円柱の距離をもう一度調べるので使わない。新しい入口でも、相手が生きているかは確かめる。
-- **物を壊す攻撃**：今の `TryBreakTarget` の光線と `HitTiming` のまま変えない。同じ振りで家具とプレイヤーの両方を攻撃しない（今の「壊す物を狙っているときはプレイヤーを調べない」を保つ）。
+- **物を壊す攻撃（A-9、ユーザーが決定）**：プレイヤーへの攻撃と同じく、**`Hitbox` の区間の間だけ**、鉈のカプセルを狙った家具の `BoxCollider` と重ねて調べる。重なったら壁越しでないかを確かめ、`IBreakable::TryBreak` を呼ぶ。`HitTiming`（攻撃に入ってからの秒数）と `TryBreakTarget` の光線の確かめは消す。時間の倍率や緩急を変えても、当たる時間がクリップの動きと一緒に動くようにするため（`HitTiming` のままだと、B-3 でクリップの終わりに攻撃を終えるようにしたとき、倍率3では当てる前に攻撃が終わる）。
+  - 家具を選ぶ処理（`FindBlockingBreakable` の光線）は今のまま。
+  - 振りの種類（家具かプレイヤーか）は `EnterState` で決め、振りの途中で家具が消えても、同じ振りでプレイヤーへ切り替えない（今の「壊す物を狙っているときはプレイヤーを調べない」を保つ）。家具が消えたら、その振りは何にも当たらない。
+- **向き直り（A-7、ユーザーが決定）**：攻撃に入るとき（`EnterState`）に1回だけ、プレイヤー（家具を狙う振りでは今と同じく狙った位置）の方へ水平に向き直る。振っている間は向きを変えない。追跡の経路の向きのまま止まって振ると、鉈がプレイヤーを通らず空振りを繰り返すため（円柱の命中では隠れていた）。振りの間は固定するので、回り込めば避けられる。
 - **攻撃を始める条件**：今の円柱（`IsTargetInRange`）のまま。当たるかどうかだけを鉈で決める。
 
 **仕様：入れ替え（スイッチは作らない）**
-- 3つのコミットに分けて入れ替える。挙動が変わるのは A-7 だけ。
+- 5つのコミットに分けて入れ替える。挙動が変わるのは A-7・A-8・A-9。
 
 | コミット | すること | 遊び |
 |---|---|---|
 | A-5 | `WeaponHitbox` を足し、`StateAttack` が攻撃中に `SweepAgainst` を呼ぶ。結果は**捨てる**（ダメージにつながない）。デバッグ描画で調べたカプセルが見える | 今のまま（円柱で当たる） |
 | A-6 | 攻撃のクリップ `Warden_Player_Overhead_v26` の `.events.json` に `Hitbox` の区間を入れる。A-4 の帯と A-5 のカプセルを見ながら値を決める | 今のまま（区間の間だけカプセルが赤くなる） |
-| A-7 | 結果を `EnemyAttack::TryApplyWeaponHit` へ渡し、今の円柱の命中（`HitTiming` の1瞬に `TryHit` を呼ぶ所）と `TryHit` を消す | **鉈で当たる** |
+| A-7 | `EnterState` でプレイヤーの方へ向き直る | **攻撃の前にこちらを向く**（当たり方は円柱のまま） |
+| A-8 | プレイヤーを狙う振りの結果を `EnemyAttack::TryApplyWeaponHit` へ渡し、今の円柱の命中（`HitTiming` の1瞬に `TryHit` を呼ぶ所）と `TryHit` を消す | **鉈で当たる** |
+| A-9 | 家具を狙う振りも `SweepAgainst(家具)` の結果を `EnemyAttack::TryApplyWeaponBreak` へ渡し、`HitTiming`・`TryBreakTarget` を消す | **家具も鉈が当たった時に壊れる** |
 
-- A-5 で結果を捨てる形を先に入れるのは、ダメージを変える前に「鉈のカプセルがどこを通り、区間の間に何回調べるか」を画面で確かめるため。A-7 の差分は、結果を渡す数行と円柱の命中を消す行だけになる。
-- 区間（A-6）を A-7 より前に入れるのは、区間が無いまま鉈の判定をダメージにつなぐと、Warden の攻撃が1回も当たらなくなるため。
-- 新旧を切り替えるスイッチは作らない。遊んでみて前の方が良ければ、A-7 を git で戻す。
+- A-5 で結果を捨てる形を先に入れるのは、ダメージを変える前に「鉈のカプセルがどこを通り、区間の間に何回調べるか」を画面で確かめるため。A-8 の差分は、結果を渡す数行と円柱の命中を消す行だけになる。
+- 区間（A-6）を A-8 より前に入れるのは、区間が無いまま鉈の判定をダメージにつなぐと、Warden の攻撃が1回も当たらなくなるため。
+- 新旧を切り替えるスイッチは作らない。遊んでみて前の方が良ければ、A-7・A-8・A-9 のうち該当するコミットを git で戻す（後のフェーズがそのコードに依存する前なら）。
 - 区間が見つからないときは、その振りは当たらないものとし、警告する。
 
 **仕様：表示**
@@ -628,10 +651,10 @@ private:
 public:
 	/**
 	 * @brief 新しい姿勢が来ていれば、区間に重なった時間だけ武器と相手のカプセルを重ねて調べる
-	 * @param target 調べる相手。CapsuleCollider を持たない相手では調べない
-	 * @return 重なった場合はその接触。新しい姿勢が無い・区間の外・重ならない場合は空
+	 * @param target 調べる相手。自身の CapsuleCollider と BoxCollider を調べる
+	 * @return 重なった接触を時刻の順に並べた物。新しい姿勢が無い・区間の外・重ならない場合は空
 	 */
-	std::optional<WeaponHitResult> SweepAgainst(GameObject* target);
+	std::vector<WeaponHitResult> SweepAgainst(GameObject* target);
 	/** @brief 覚えている前回の組を捨て、次の呼び出しを新しい振りの始まりにする */
 	void ResetSwingSample();
 };
@@ -654,26 +677,38 @@ void BeginSwing() { mHasHitThisSwing = false; }
 bool TryApplyWeaponHit(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
 ```
 
-- `TryHit` は呼ぶ所が無くなるので消す。`IsTargetInRange`（攻撃を始める条件）と `TryBreakTarget`・`HitTiming`（物を壊す）は残す。
+- `TryHit` は A-8 で、`TryBreakTarget` と `HitTiming`（値・Inspector・保存のキー）は A-9 で消す。`IsTargetInRange`（攻撃を始める条件）と `FindBlockingBreakable`（壊す物を選ぶ）は残す。テスト（`ParticleTests` の `TryHit`、`BreakableTableBehaviourTests` の時間）も同じコミットで新しい経路に直す。
+- A-9 で `EnemyAttack` に `bool TryApplyWeaponBreak(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition)` を足す（壁越しの確認 → `IBreakable::TryBreak`、1回の振りに1回）。
 - 胸の高さは、`EnemyAttack` に光線の始点の高さとして保存する値を足す（D の後は `HumanoidRig` の `Chest` を使ってもよい）。
 - `EnemyAIContext` に `weaponHitbox` を足す（今の `enemyAttack`・`enemyMover` と同じ持ち方）。
 
 ```cpp
-// StateAttack.cpp（A-7 の後の形。A-5 では SweepAgainst の結果を捨て、BeginSwing と TryApplyWeaponHit はまだ無い）
+// StateAttack.cpp（A-9 の後の形。A-5 では SweepAgainst の結果を捨て、BeginSwing・向き直り・TryApply… はまだ無い）
 void StateAttack::EnterState()
 {
-	// …今の処理
-	mContext->enemyAttack->BeginSwing();		// A-7
+	// …今の処理（Stop など）
+	// 振りの種類は入るときに決め、振りの途中で家具が消えてもプレイヤーへ切り替えない（A-9）
+	mIsBreakSwing = !mContext->breakTarget.GetUUID().empty();
+	// 追跡の経路の向きのまま振ると鉈が相手を通らないので、入るときに1回だけ相手へ向き直る。
+	// 振っている間は向きを変えないので、回り込めば避けられる（A-7）
+	const Vector3 enemyPosition = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
+	const Vector3 aim = mIsBreakSwing ? mContext->breakAimPosition : player->GetTransform()->GetWorldPosition();
+	mContext->enemyMover->LookAtDirection(aim - enemyPosition);
+	mContext->enemyAttack->BeginSwing();		// A-8
 	mContext->weaponHitbox->ResetSwingSample();	// A-5
 }
 
 void StateAttack::UpdateState(float deltaTime)
 {
-	// 壊す物を狙う攻撃は今の光線と HitTiming のまま。同じ振りでプレイヤーを調べない
-	if (!mContext->breakTarget.GetUUID().empty()) { /* 今の TryBreakTarget の処理 */ }
-	else if (auto hit = mContext->weaponHitbox->SweepAgainst(player))
+	// 振りの種類は EnterState で決めた mIsBreakSwing を使う。途中で家具が消えてもプレイヤーへ切り替えない
+	GameObject* target = mIsBreakSwing ? mContext->breakTarget.Get() : player;
+	for (const WeaponHitResult& hit : mContext->weaponHitbox->SweepAgainst(target))
 	{
-		mContext->enemyAttack->TryApplyWeaponHit(player, hit->position);	// A-7
+		// 最初の候補が壁越しでも、後の候補で当たれば当てる
+		const bool applied = mIsBreakSwing
+			? mContext->enemyAttack->TryApplyWeaponBreak(target, hit.position)	// A-9
+			: mContext->enemyAttack->TryApplyWeaponHit(target, hit.position);	// A-8
+		if (applied) break;
 	}
 	// 終了は B-3 まで今の AttackDuration のまま
 }
@@ -686,12 +721,13 @@ void StateAttack::ExitState()
 ```
 
 **直す JSON**
-- A-5：AlphaScene・NPCTestScene の Warden に `WeaponHitbox` を足して保存し直す（骨の名前・刃元・刃先・半径）。
+- A-5：AlphaScene・NPCTestScene・DebugScene の Warden に `WeaponHitbox` を足して保存し直す（骨の名前・刃元・刃先・半径）。
 - A-6：`assets/Model/…/Warden_Player_Overhead_v26.events.json` を新しく作る（`Hitbox` の区間。値は A-4 の欄で動きを見ながら決める）。
+- A-9：3つのシーンの Warden の `EnemyAttack` から `HitTiming` を消す。
 
 **確かめること**
 A-5・A-6：遊びが今と同じ（円柱で当たる）、カプセルが鉈について動き、区間の間だけ赤い。
-A-7：正面で当たる、後ろで当たらない、壁越しで当たらない、1回の振りで1回だけ当たる、区間を1回の更新で丸ごと通過しても当たる、時間の倍率2（1フレームが2回の更新）と1で当たる回数が同じ、描かれる前・モデルの差し替え直後は当たらない、区間が無いときは当たらずに警告、シークでは当たらない、机の破壊が0の記録と同じ、遊んで手触りを確かめる（回り込めば避けられるようになる）。
+A-8：正面で当たる、後ろで当たらない、壁越しで当たらない、1回の振りで1回だけ当たる、区間を1回の更新で丸ごと通過しても当たる、時間の倍率2（1フレームが2回の更新）と1で当たる回数が同じ、描かれる前・モデルの差し替え直後は当たらない、区間が無いときは当たらずに警告、シークでは当たらない、机の破壊が0の記録と同じ、遊んで手触りを確かめる（回り込めば避けられるようになる）。
 
 **許容したことで残る弱点**
 
@@ -703,7 +739,7 @@ A-7：正面で当たる、後ろで当たらない、壁越しで当たらな�
 | 将来、カメラの外を描かない処理（カリング）を入れた | 「遅れは常に1フレーム」の前提が崩れる | 前提をコメントとテストに残し、カリングを入れるときに見直す |
 | 振りの途中でイベントを保存した | その振りの途中から新しい区間になる。2回当たることは無い（1回も当たらないことはある） | 再生を始めたときの版を使う |
 
-**作らないこと**：新旧のスイッチ、鉈で家具を壊す判定（相手を複数返す問い合わせが要る）、帯のドラッグ、区間の開始・終了の通知。
+**作らないこと**：新旧のスイッチ、鉈で狙っていない家具まで壊す判定（相手を複数返す問い合わせが要る。狙った1つの家具だけを調べる）、帯のドラッグ、区間の開始・終了の通知。
 
 ---
 
@@ -763,7 +799,7 @@ flowchart LR
   - 「クリップの時刻が終わりに着いたとき」ではなく「描いた姿勢が着いたとき」にするのは、`WeaponHitbox` が1フレーム遅れて調べるため。時刻が着いた瞬間に追跡へ戻すと、最後のフレームの振りを調べずに終わる。
 - **速度0以下なら攻撃を始めない**（警告する）。攻撃の再生速度は Inspector で0にでき、クリップの終わりで状態を終える作りでは、速度0だと攻撃から出られなくなるため。エディターの Pause とは別の扱い。
 - **攻撃のクリップが見つからない・姿勢が作られていない**ときも、攻撃を始めずに追跡へ戻す。攻撃の状態に閉じ込められないようにするため。
-- **物を壊す攻撃**：命中は今のまま（光線・`HitTiming`）。終わりはプレイヤーへの攻撃と同じ「描いた姿勢がクリップの終わりに着いたとき」。
+- **物を壊す攻撃**：命中は A-9 からプレイヤーと同じ鉈の区間。終わりもプレイヤーへの攻撃と同じ「描いた姿勢がクリップの終わりに着いたとき」。終わりを読む前に、その姿勢までの区間を調べ終える（終わり際の命中を落とさない）。
 
 ```mermaid
 stateDiagram-v2
@@ -825,7 +861,7 @@ bool IsSwingPoseMissing() const;
 
 - 攻撃を始める前の確かめ（速度・クリップ）は、`EnemyAnimator` に `bool CanPlayAttack() const` を足し、`StateChase` が攻撃へ移る前に呼ぶ。
 
-**直す JSON**：B-3 で AlphaScene・NPCTestScene の Warden の `EnemyAttack` から `AttackDuration` の値を消す（使わなくなるため）。攻撃のクリップの `.events.json` に緩急を足すのは、遊んで決めてから（B-4・任意）。
+**直す JSON**：B-3 で AlphaScene・NPCTestScene・DebugScene の Warden の `EnemyAttack` から `AttackDuration` の値を消す（使わなくなるため）。攻撃のクリップの `.events.json` に緩急を足すのは、遊んで決めてから（B-4・任意）。
 
 **確かめること**
 - B-1・B-2：キーが無いとき0の記録と同じ（等速）、カーブの境目と終わり、平らな所でイベントが通過しない、ループの継ぎ目、シークと自動の再生への戻り、イベントだけ保存してもカーブが消えない。
@@ -844,7 +880,8 @@ bool IsSwingPoseMissing() const;
 | C-1 | `Component` に `LateUpdateRuntime`・`LateUpdateEditor` を足し、`GameObject` と `Scene` から呼ぶ。まだ使う物は無い | 足す |
 | C-2 | `Animator` を足し、再生（`AnimationBlender`・再生の値）を移す。Renderer の再生の関数は `Animator` へ委譲する。6ファイルの JSON で再生の値を `Animator` へ移す | 移す＋データ |
 | C-3 | `AnimationEventSound` を足し、イベントの通知を `Animator` へ移す。Warden の JSON に `AnimationEventSound` を足す | 移す＋データ |
-| C-4 | `Animator` が `LateUpdate` で完成した姿勢と `PoseRecord` を作る。今の腕の IK と顔向けのコードは中身を変えずに仮に `Animator` へ移す。Renderer は完成した姿勢を読むだけにする。`WeaponHitbox` の読み先を `Animator` へ替える | 移す |
+| C-4a | 姿勢を求める処理と今の腕の IK・顔向けを、中身と呼ぶ時期を変えずに `Animator` へ移す | 移す |
+| C-4b | 呼ぶ時期を `LateUpdate` へ移す。`Animator` が `LateUpdate` で完成した姿勢と `PoseRecord` を作る。今の腕の IK と顔向けのコードは中身を変えずに仮に `Animator` へ移す。Renderer は完成した姿勢を読むだけにする。`WeaponHitbox` の読み先を `Animator` へ替える | 移す |
 | C-5 | ゲーム側（`EnemyAnimator`・`PlayerAnimator` など）の再生の呼び出しを `Animator` へ替え、Renderer の委譲を消す | 消す |
 
 **フェーズの終わりにできること**：遊びは変わらない。Renderer は描くだけになり、Renderer を無効にしても再生・イベント・鉈の判定が動く。手の姿勢をカメラの動きの後に作れるようになる（F で使う）。
@@ -1086,7 +1123,7 @@ flowchart LR
 - C-4：鉈の判定の結果が C の前と同じ。Renderer を無効にしても鉈の判定が動く。影と本体で姿勢が2回作られない。Edit・Pause でも姿勢が作られる。
 - C-5：Debug と Release の x64 で起動 → AlphaScene → Warden の最初の攻撃まで通る。
 
-**作らないこと**：古いデータの Renderer から `Animator` を作る互換、Renderer の音の残し、再生番号（C5）、`Skeleton` や `ClipBinding` の取り出し（B1・B2）。
+**作らないこと**：古いデータの Renderer から `Animator` を作る互換、Renderer の音の残し、再生番号（許容 C5）、`Skeleton` や `ClipBinding` の取り出し（B1・B2）。
 
 ---
 
@@ -1378,6 +1415,7 @@ public:
 
 | コミット | ファイル | 直す所 |
 |---|---|---|
+| E-1 | DebugScene の Warden | 今の既定値の `LookAtIK` を足す（首の保存のキーが無い） |
 | E-1 | AlphaScene・NPCTestScene の Warden | `LookAtIK` を足す。`EnemyAnimator` の `NeckLookShare`・`MaxLookYaw`・`MaxLookPitch` の値を**同じキーの文字列で** `LookAtIK` へ移し、`EnemyAnimator` から `NeckBone`・`HeadBone` と3つの値を消す |
 | E-2 | AlphaScene・NPCTestScene の Warden | `LimbIK`（左腕）を足す |
 | E-1・E-2 | Warden のメッシュの `.rig.json` | `Neck`・`Head`・左腕の役割があることを確かめる（D-2 で作った物） |
@@ -1503,9 +1541,9 @@ void UpdateHandRequests();
 
 | コミット | ファイル | 直す所 |
 |---|---|---|
-| F-2 | AlphaScene の Player | `LimbIK`（左腕）・`LimbIK`（右腕）を足す。`PlayerInventory` は `"Slots": []` のままでよい（スロットにライターが入ったデータは無い） |
-| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab` | 握る点の子オブジェクト `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ |
-| F-2 | 同上 | `HeldScale` を `WorldScale` と同じにする。`HeldPosition` を握る点に合わせて直す |
+| F-2 | AlphaScene・NPCTestScene の Player | `LimbIK`（左腕）・`LimbIK`（右腕）を足す。`PlayerInventory` は `"Slots": []` のままでよい（スロットにライターが入ったデータは無い） |
+| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab`、両シーンに置いてあるライター1・バール1・瓶2 | 握る点の子オブジェクト `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ（時計の分針には付けない） |
+| F-2 | 同上 | `HeldScale` を、持ったときのワールドの大きさが置いたときと同じになる値にする。`HeldPosition` を握る点に合わせて直す |
 | F-5（判断しだい） | 同上 | `HeldScale` のキーを消す |
 | F-2 | Captive のメッシュの `.rig.json` | 左右の腕の役割があることを確かめる |
 
@@ -1870,19 +1908,22 @@ flowchart TB
 
 | コミット | ファイル | 直す所 |
 |---|---|---|
-| A-5 | AlphaScene・NPCTestScene の Warden | `WeaponHitbox` を足す（骨の名前・刃元・刃先・半径） |
+| A-5 | AlphaScene・NPCTestScene・DebugScene の Warden | `WeaponHitbox` を足す（骨の名前・刃元・刃先・半径） |
 | A-6 | `Warden_Player_Overhead_v26.events.json`（新） | `Hitbox` の区間 |
-| B-3 | AlphaScene・NPCTestScene の Warden | `EnemyAttack` の `AttackDuration` を消す |
+| A-9 | AlphaScene・NPCTestScene・DebugScene の Warden | `EnemyAttack` の `HitTiming` を消す |
+| B-3 | AlphaScene・NPCTestScene・DebugScene の Warden | `EnemyAttack` の `AttackDuration` を消す |
 | B-4（任意） | 攻撃のクリップの `.events.json` | `TimeCurve` を足す |
-| C-2 | AlphaScene（2体）・NPCTestScene（2体）・DebugScene（1体）・ParticleScene（1体）・`CivilianWomanPrefab` | `Animator` を足し、Renderer の `AnimationPass`・`Playing`・`Loop`・`PlaybackSpeed` を同じキーの文字列で移す |
+| C-2 | AlphaScene（2体）・NPCTestScene（2体）・DebugScene（1体）・ParticleScene（1体）・`CivilianWomanPrefab`（基準4ファイル6体、今の HEAD で5ファイル7体） | `Animator` を足し、Renderer の `AnimationPass`・`Playing`・`Loop`・`PlaybackSpeed` を同じキーの文字列で移す |
 | C-3 | AlphaScene・NPCTestScene の Warden | `AnimationEventSound` を足す |
 | D-2 | Warden と Captive のメッシュの `.rig.json`（新） | 役割の割り当て |
+| E-1 | DebugScene の Warden | 首の保存のキーが無いので、今の既定値の `LookAtIK` を足す |
 | E-1 | AlphaScene・NPCTestScene の Warden | `LookAtIK` を足し、`EnemyAnimator` の `NeckLookShare`・`MaxLookYaw`・`MaxLookPitch` を同じキーで移す。`NeckBone`・`HeadBone` を消す |
 | E-2 | AlphaScene・NPCTestScene の Warden | `LimbIK`（左腕）を足す |
-| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab` | 子 `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ |
-| F-2 | AlphaScene の Player、3つの持ち物の Prefab | Player に `LimbIK`（左腕・右腕）。`HeldScale` を `WorldScale` と同じに、`HeldPosition` を握る点に合わせる |
-| F-5（判断しだい） | 3つの持ち物の Prefab | `HeldScale` のキーを消す |
-| G-2 | `BottlePrefab` | 投げる動きの定義（`ThrowMotion`） |
+| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab`、AlphaScene と NPCTestScene に置いてあるライター1・バール1・瓶2 | 子 `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ（時計の分針には付けない） |
+| F-2 | AlphaScene・NPCTestScene の Player、3つの持ち物の Prefab と両シーンに置いてある持ち物 | Player に `LimbIK`（左腕・右腕）。`HeldScale` を `WorldScale` と同じに、`HeldPosition` を握る点に合わせる |
+| F-5（判断しだい） | 3つの持ち物と時計の分針の Prefab、両シーンに置いてある持ち物と分針 | `HeldScale` のキーを消す |
+| G-2 | `BottlePrefab`、両シーンに置いてある瓶2 | 投げる動きの定義（`ThrowMotion`） |
+| 対象外 | `assets/Model/Mansion_Horror_v04/TestScene_before_v04.json` | ゲームのシーン一覧に無い古い制作用の写しなので直さない |
 | H-2〜 | 無し | キーにフォルダを含まないので、シーンと Prefab の JSON は直さない |
 
 ## 7. 許容すること（作らないこと）
@@ -1918,6 +1959,7 @@ flowchart TB
 - 握る点を「数字の値」にする変更は取り消し、提案書どおり子オブジェクトにした。値にした理由（Prefab の中の UUID 参照の解決が要らない）は誤りで、今の Prefab は参照する側とされる側の UUID を一緒に付け替えるため。
 - 「姿勢の仕上げを呼ぶ所」は、`Scene` が `Animator` を名指しで呼ぶ形をやめ、どのコンポーネントでも使える `LateUpdate` を足す形にした（ユーザーが決定）。
 - 「`AnimationEventSound` の呼ばれ方」は、専用の入口にする変更を取り消し、提案書どおり他と同じ受け取り側の1つにした（ユーザーが決定）。今の「音が先」の順番は保たない（遊びは変わらない）。
+- Codex のレビューの後（2026-12-03）、ユーザーが2つを決定：攻撃に入るときに1回だけプレイヤーの方を向き、振っている間は向きを固定する（A-7）。家具を壊す攻撃もプレイヤーと同じく鉈の区間で判定する（A-9。`HitTiming` を消す）。そのほかのレビューの指摘は11章。
 - 「攻撃のクリップの見分け方」は、表のとおり採用（ユーザーが決定）。これで見直しは終わり。実装の順番を提案書から変えた所は2.4にある。
 
 | 項目 | 提案書 | この文書 | 理由 |
@@ -1939,7 +1981,7 @@ flowchart TB
 | 演出が持ち物の手を取ったときの持ち物 | 最初は隠す | 手について行かせるなどは、演出を作るときに演出ごとに決める |
 | `HeldScale` を消すか | F-2 で実寸の見た目を確かめてから（消すなら F-5） | `WorldScale` と同じで良ければ要らない |
 | 胸の高さ（壁越しの光線の始点） | A-5 では `EnemyAttack` の値。D の後に `HumanoidRig` の `Chest` へ替えるかを決める | A は D より前に作るため |
-| 物を壊す攻撃を鉈で判定するか | 当面は今の光線のまま | `Physics::OverlapCollider` は結果を1つしか返さないので、プレイヤーと家具を同時に調べられない |
+| 物を壊す攻撃を鉈で判定するか | **決定**：鉈の区間で、狙った家具1つだけを調べる（A-9、ユーザーが決定） | 狙った家具を直接渡すので、結果を1つしか返さない `Physics::OverlapCollider` を使わずに済む |
 | 上半身のクリップを重ねる仕組み | 要るまで作らない | 今の全身の混ぜ方で部分クリップを使うと、指定の無い骨をバインド姿勢として混ぜてしまう |
 | 工数を減らす未採用の案 | ②緩急を非ループだけ ④`Animator` を作らず IK・音・GUI だけ外へ ⑤一覧の検索欄を先に ⑥`HumanoidRig` の代わりに骨のドロップダウン ⑦プレビューは I-1 だけ | まだ選んでいない。選ばなければこの文書のまま作る |
 
@@ -1963,3 +2005,98 @@ flowchart TB
 | **合計** | **約 3,340〜5,580** | **約 2,330〜3,740** |
 
 C は、互換の入口を作らず JSON を直す方針にしたので、表の値より少し減る見込みです。C-4 で仮に移す IK のコードは E で消えるので、C と E の差し引きでは増えません。
+
+## 11. レビュー（第1回）を受けて足した決まり
+
+Codex のレビュー（[AnimationImplementationSpecReview.md](AnimationImplementationSpecReview.md)）の指摘を、コミットごとの決まりとしてここにまとめます。**本文と食い違ったときは、この章に従います**。ユーザーが決めた2つ（向き直り・家具の鉈の判定）は、本文の A-5〜A-9 にも入れてあります。
+
+### 11.1 言葉の決まり
+
+| 言葉 | 意味 |
+|---|---|
+| フレーム | 画面を1回描く単位。`Game::Update → Draw` の1回 |
+| サブステップ | 時間の倍率が1より大きいとき、`GameObject::UpdateRuntime` が1フレームを分けて回す1回分（`max(1, ceil(倍率))` 回）。`LateUpdate` と描画はフレームに1回 |
+| クリップ秒 | クリップの中の時刻（秒）。区間・イベント・`PoseRecord` はこれで書く |
+| カーブ前の秒 | トラックが持つ「速度を掛けた、緩急カーブを通す前の時刻」（B から） |
+| 位相 | クリップ秒 ÷ クリップの長さ（0〜1） |
+| tick | 画面の欄に出す整数。`クリップ秒 × ticksPerSecond` を四捨五入 |
+| 許容 C5 など | 7章の「許容する問題」の記号。コミット番号（`C-5`）と区別するため、本文では「許容 C5」と書く |
+
+### 11.2 全体
+
+- **基準**：0 の記録は、実装を始める時点の `HEAD` で取る（レビュー中に女性 NPC の Prefab が増えたため）。この文書の行番号の根拠は `f37ff4ca` のまま。
+- **テストの比べ方**：0 で、実行したコマンド・ビルドした SHA と構成・ログの場所・失敗したテストの名前と項目・終了コードを2回保存する。失敗の数が同じでも、失敗した項目が入れ替わったら失敗として扱う。既に失敗していたテストが直ったら、そう書いて基準を更新する。テストのスクリプトは更新時刻が最新の Debug のリンクログを拾うので、比べる前に必ず Debug x64 をビルドする。
+- **0 で記録する物**：決まった入力で、**フレームごとの**姿勢（モデル空間）・体のワールド変換・IK を掛けた後の頭と手首・点のイベント・家具を壊した時刻・攻撃の終わった時刻。時間の倍率1と2の両方。期待値と比べるプログラムを同じコミットに入れる。
+- **「遊びが変わらない」コミットで許す差**：C-3 の受け取り側の順番だけ。それ以外の差は、比べる値と許す誤差（行列の各成分で 1e-4 など）を、そのコミットの確かめることに書いてから実装する。
+- **1.3 の図**は E-2 の後の完成形を描いている。更新順40で動くのは `StateAttack` ではなく `EnemyAIController`（その中で `StateAttack` が動く）。C-4 の時点ではまだ `IPoseModifier` は無い。
+
+### 11.3 フェーズA
+
+| コミット | 足す決まり |
+|---|---|
+| A-1 | スキンを作り直す印を立てるだけ（モデルを替えた次の描画がバインド姿勢のままになる不具合の修正）。`PoseRecord` を空にする処理は A-3 で足す |
+| A-2 | イベント1件ずつ `Time`・`Duration` の型・有限・範囲を検証し、**不正な区間だけ**捨てる（今は1件の例外でファイルの全イベントが消える）。区間（`Duration` > 0）と `Hitbox` という名前のイベントは、点のイベントとして通知しない（長さ0の `Hitbox` も通知しない）。読み込みと編集で同じ検証を通す。検証にクリップの長さが要るので、`.events.json` はクリップを読んだ後に検証する。今の5本を読み → 保存 → 読みして、点のイベントの通知が同じことを確かめる |
+| A-3 | `PoseRecord` は本文の形（クリップのキー・長さ・区間を値で写す、今のトラックの印、自然に終わりに着いた印、`continuityId`、姿勢を作ったときの `modelToWorld`）。通し番号は巻き戻さない。シーク・モデルの差し替え・再生の止め直しでは `continuityId` を増やし、前の記録と補間でつながない。終わりに着いたかは `GetTrackTime` から推測せず、自然な再生で終わりに着いたことを記録する。`UpdateSkin` が1フレームに何回呼ばれるか（影・本体・ビュー）をテストで数える。C-4 までは、描かれないフレーム（Renderer が無効・非表示など）では記録が作られない |
+| A-4 | tick と秒の換算は今のイベント編集の換算と共通にする。「tick → 秒 → 同じ tick」と、保存する秒の桁をテストする。今の点のドラッグで区間の開始が動かないようにする。鉈のカプセルの表示は A-5 から |
+| A-5 | 表示と判定を分ける。**表示**は今の姿勢を読むだけで、判定の状態を書き換えない（Edit・Pause のシークでも描ける）。**判定**（`SweepAgainst`）だけが前回の組を進める。`WeaponHitbox` と `EnemyAttack` は `EnemyAIContext` に生のポインタで持たせず、使うときに同じ GameObject から探す（5章の決まり）。Warden は AlphaScene・NPCTestScene・**DebugScene** の3体に付ける。この時点で区間が無いのは正常なので警告しない（警告は A-8 から） |
+| A-5（振りの始まり） | `EnterState` のときに見えている通し番号は、その振りでは使わない（前の振りの姿勢を混ぜない）。その振りで最初に届いた「今のトラックが攻撃のクリップ」の姿勢は、前の組が無いので補間せず、その時刻が区間の中なら1点だけ調べる。別のクリップの骨を補間の始めにしない |
+| A-5（調べる数） | 区間で切った範囲の両端の、刃元と刃先のワールド位置を求め、その間を**直線で**補間する（回転の弧を弦で近似する。7章の弱点の表にある近似）。数は `ceil(max(刃元の移動, 刃先の移動) ÷ 半径)`、最小1・最大16。半径はワールドの単位で、正の有限の値だけを受け付ける。上限に達したら1回の振りに1回だけ警告。テストは「回転だけ」「移動だけ」「区間を丸ごと通過」「区間の境目ちょうど」 |
+| A-7 | 本文の「向き直り」。`StateAttack::EnterState` で水平に向き直り、`UpdateState` では向きを変えない。追跡の経路と違う向きから攻撃に入る場面と、空振りの後に追跡へ戻って次の攻撃に入る場面をテストする |
+| A-8 | 壁越しの光線の始点は、`PoseRecord` の `modelToWorld` から求めた Warden の胸の位置（姿勢を作ったときの体の位置）。接触点までの差を正規化し、距離0なら壁越しではないとする。手前の許容距離は今の `IsOccluded` の値。今の `TryHit` にある「相手が生きているか」と、`TakeDamage` の後の出血の処理を `TryApplyWeaponHit` へ移す。`ParticleTests` の `TryHit` を新しい経路に直す。A-8 から B-3 までは攻撃の終わりが `AttackDuration` のままなので、A-6 の区間が今の速度と倍率で `AttackDuration` の内に収まることを確かめる |
+| A-9 | 本文の「物を壊す攻撃」。`BreakableTableBehaviourTests` を時間ではなく鉈の区間で壊れるテストに直す。床の机・消えた机・壁越し・遮られた接触の後の接触を確かめる |
+
+### 11.4 フェーズB
+
+| コミット | 足す決まり |
+|---|---|
+| B-2 | カーブが無いときは、今の時間の計算をそのまま通す（今は長さの直前で骨を求め、終わりの点のイベントは長さちょうどまで拾い、1回の更新で1周以上進んでも1周分にしている。全部を位相に直すと等速でも差が出るため）。カーブがあるときは、姿勢を求める時刻・イベントを拾う範囲・終わりに着いたかを明示して求め、シークは逆評価を使う。テストは「平らな所の始めと終わり」「1周以上」「時刻0と終わり」「同じ時刻の複数のイベント」「外から位相を渡すプレイヤーの足」。緩急の数字の欄は B では作らない（I-5 までは `.events.json` を直接書く） |
+| B-3 | **終わり**：その姿勢までの区間を調べ終えてから、今のトラック（攻撃のクリップ）の「自然に終わりに着いた」印を読む。家具とプレイヤーで同じ。**すぐ追跡へ戻す**：`Animator`（C までは Renderer）が無効・攻撃のクリップが無い・速度が0以下か有限でない・再生が始まらない。**抜け道（0.5秒）**：攻撃のクリップの姿勢の「カーブ前の秒」が進まない時間を数え、進んだら0に戻す（新しい通し番号でも時刻が同じなら進んでいない。緩急の平らな所では、カーブ前の秒は進むので戻さない）。**新しい振りは必ず最初から**：同じクリップ名でも再生を始め直す（今の `EnemyAnimator` は同じキーなら何もしない）。`CanPlayAttack` が偽なら `StateChase` は普通の追跡を続ける。`AttackDuration` の参照・Inspector・保存のキー・テストと、3つのシーンの値を同じコミットで消す |
+
+### 11.5 フェーズC
+
+| コミット | 足す決まり |
+|---|---|
+| C-1 | 走査の途中でコンポーネントを足したり消したりしない（今の更新と同じ決まり）。テストは「Pause で0秒」「倍率2と0」「無効なコンポーネント」「非表示の親」「`Destroy` の前」。テストが `GameObject` を直接呼ぶ場合は `LateUpdate` も直接呼ぶ |
+| C-2 | 再生を持つのは `Animator` だけ。C-4 までは Renderer が `Animator` から「姿勢を求める入力（トラックと時刻）」を読み、同じ入力から姿勢と `PoseRecord` を作る。イベントは各サブステップで AI より先に1回だけ通知する（`Animator` は更新順0）。今「Renderer が無効・モデルが無いと再生と通知が止まる」条件は C-2 では保ち、C-4b で外す。`Animator` と Renderer のつなぎは、両方を読み終えた後に行い、JSON の中のコンポーネントの並び順に依存させない。直す JSON は基準で4ファイル6体、今の `HEAD` では `CivilianWomanPrefab` を足して5ファイル7体 |
+| C-3 | 発火したイベントが無いフレームは今と同じく走査しない。受け取り側の順は `mComponents` の順（更新順、同じ更新順なら足した順）。`AnimationEventSound` が2つ付いていたら最初の1つだけ鳴らして警告。無効なら鳴らさない。発生源と位置は今の `SoundEventSystem::Emit` と同じ。Inspector の試聴（位置なし）は残す |
+| C-4 | **C-4a と C-4b の2つに分ける**（本文の「C-4」は両方を指す）。C-4a：姿勢を求める処理と仮の IK を `Animator` へ移すが、呼ぶ時期は今と同じ（Renderer の描画の直前）。C-4b：呼ぶ時期を `LateUpdate` へ移す。数値が変わったときに、移したせいか時期のせいかを分けるため |
+| C-4b | **エディターの変更**：Inspector とギズモは影と本体の描画の間（`Debugger::BeginFrame`）で値を変える。この変更は次のフレームの `LateUpdate` で姿勢に入れ、1フレームの影・本体・各ビューは同じ姿勢を使う（Renderer は描画の途中で姿勢を作り直さない）。**IK の指定**：そのフレームに届いた最後の指定を1回だけ使い、使わなかったフレームの指定を次へ持ち越さない。**Pause**：時間は進めず、前回の頼みの目標を解決し直して姿勢を作る（空の指定で腕や顔をクリップへ戻さない）。**敵視点**：描画の敵視点（`ViewOverride`）は頭の骨から取るので、C-4b からは同じフレームの姿勢になる。この差を比べる対象に入れる |
+| C-5 | 再生以外の Renderer の呼び出しも整理する：`WeaponSparkEmitter` の骨の位置、`PlayerAnimator` の配置の補正、`EnemyVision`、テスト（`EnemyHeadVisionTests` など）。「再生と骨は `Animator`、モデルと描画の配置は Renderer」に分ける。火花の位置と頻度・頭の正面・手の姿勢を、古い関数を消すのと同じコミットでテストする |
+
+### 11.6 フェーズD・E
+
+| コミット | 足す決まり |
+|---|---|
+| D-2 | `HumanoidRig` は書き換えない値（`std::shared_ptr<const HumanoidRig>`）としてモデルと一緒に持つ。保存したら新しい値に丸ごと差し替える（I-3 も同じ）。推測で1つに決まらなかった役割と、読み込みに失敗した役割を区別して出す。Warden の `forearm_twist.L` と左右の枝を確かめる |
+| E-1 | `Head` があって `Neck` が無いモデルは、今と同じく頭だけを回す。DebugScene の Warden には首の保存のキーが無いので、今の既定値の `LookAtIK` を付ける。比べるのは `EnemyVision` が得る頭の向きと、見える範囲の境目 |
+| E-2 | Warden の覗き込み（`ClipHandOffset`）は、今の重み（クリップの時刻で変える重み）だけを使い、0.15秒の切り替えの混ぜを重ねない。0.15秒は、**別の頼み手**へ替わるときだけ使う。`anchor` は生のポインタではなく `GameObjectReference`（UUID）で持ち、姿勢の仕上げのときに解決する。頼みにはフレームの番号を付け、古いフレームの頼みは使わない。同じ頼み手が同じフレームに2回頼んだら（サブステップ）後の方で上書きし、警告しない。警告は別の頼み手が同じ優先度で頼んだときだけ。切り替えの始めは最後に描いた手首。Inspector の「今の頼み」は頼み手の名前を写した文字列で出し、ポインタを持ち続けない。腕と首の計算は `System` の関数にし、I-4 のプレビューから同じ関数を呼べるようにする。テストの `SetLimbIK` 直接呼び出しを新しい経路に直す |
+
+### 11.7 フェーズF・G
+
+| コミット | 足す決まり |
+|---|---|
+| F-1 | Prefab だけでなく、AlphaScene と NPCTestScene に置いてあるライター1・バール1・瓶2にも `Grip` と `GripPointUUID` を足す（シーンの持ち物は Prefab を直しても変わらないため）。時計の分針には握る点を付けず、持っても腕に頼まないことをテストに書く。`localRotation` の既定は単位クォータニオン（全成分0にしない）。同じ Prefab を2つ置いて、それぞれ自分の `Grip` を参照することを確かめる |
+| F-2 | `HeldScale` はカメラ側の基準から見たローカルの値なので、比べるのはワールドの大きさ（置いたときと同じか）。両シーンの Player と置いてある持ち物を直す。F-0 で `HeldPosition`・`HeldRotation` と握る点を両方決める。Pause では `PlayerInventory` が編集用の更新で「持つ」の頼みを出し直す（入力と時間は進めない）ので、ギズモで握る点を動かすと手がついてくる |
+| F-3 | 入力（`ToggleLighter`）はサブステップごとではなく、1フレームに1回だけ読む。ライターの `HeldPosition` は左手側の値にし、右手の持ち物と重ならないようにする。左手の拾う・保存から戻す・離す処理は、右手のスロットと別に書く。通気口とドアでバールを選べることを確かめる |
+| F-4 | 隠すのは、**演出**（`Staging`）が腕を取ったときだけ。「使う動き」（`Use`）は自分の持ち物を動かすので隠さない（隠すと G の振りかぶる瓶が消える）。隠すのは見た目（`MeshRenderer` と炎の見た目）だけで、`SetActive(false)` は使わない。所持・点火の状態は変えない。ライターの光を残すかは F で見て決める |
+| F-5 | `HeldScale` は `ItemComponent` の値で、3つの Prefab のほかに時計の分針（Prefab と両シーン）も持つ。消すなら全部を比べてから消す |
+| G-1 | キーの時刻と `useTime` は同じ時刻（カーブを通した後の動きの秒）で書く。前回 → 今回の範囲が `useTime` を通過したら「使う」（先頭0・終わり・平らな所でも1回だけ）。キーは時刻の昇順・有限・範囲内を検証する。位置は直線、向きは単位クォータニオンの球面線形補間 |
+| G-2 | 投げる処理は `PlayerInventory` の `LateUpdateRuntime` で行う（カメラの更新の後）。順番は「取り消しの確かめ → `useTime` のキーの位置と向きを瓶に置く → `Use` → 成功したらスロットを空ける」を1回だけ。`useDirection` はキーの前方向。瓶が飛び始めるのは次のフレームの更新から。投げる前に出している着地点の予測も、`useTime` のキーの位置と向きから計算する（予測と実際の投げがずれないように）。壊れた・演出に右手を取られた・持ち替えた・Pause・同時に左手で点火・予測の表示を試す |
+
+### 11.8 フェーズH・I・J
+
+| コミット | 足す決まり |
+|---|---|
+| H-1 | 一覧を分けるだけでなく、実際の読み込み（`LoadAnimationClip`・先読み・選ぶ欄）も種類ごとのキーの解決を通す。「メッシュが無い」と「解析できない」を、読み込みの時点で区別できる情報を返す（今はどちらも `nullptr`）。メッシュとアニメーションの両方を持つ FBX は、例外の一覧として明示する |
+| H-2〜 | ファイルの移動と、それで切れるパスの直し（OBJ の `mtllib`、テストの直接パス、`.events.json`・`.rig.json`）を同じコミットにする。比べるのはキーだけでなく、種類ごとの解決先・ファイルの中身のハッシュ・横のファイル・相対のテクスチャ |
+| I-1 | プレビューの描画先は、シーンの影や UI の描画と分ける。SRV の結び付けを外してから RTV に付ける。大きさ0・閉じる・リサイズ・Release・複数のビューを試す |
+| I-2 | 保存は同じフォルダの作業ファイルに書いて、書き終えたことを確かめてから置き換える。失敗したら、ディスク・ゲームが使うデータ・編集中の値のどれも変えない（今の `Save` は直接書き、失敗を確かめずに印を消す） |
+| I-5 | 再生中にカーブを変えたら、今のクリップの位相を新しいカーブで逆評価し、イベントを起こさないシークとして扱う（鉈の `continuityId` も増やす） |
+| J-2 | 書き出しスクリプトの出力先（Blender ファイルのフォルダに書き出す物がある）とテクスチャの参照を、移した先で確かめ、要る直しを同じコミットに入れる |
+
+### 11.9 レビューで指摘されたが採らなかった物
+
+| 指摘 | 採らなかった理由 |
+|---|---|
+| 区間の判定で、回転の弧に沿って分割数を決める | 直線で近似する簡単な案（レビューが挙げた代わりの案）を採った。弧の外側をかすめる当たりを外すことは7章で許容済み |
+| 緩急の数字の欄を B で作る | 作らない。I-5 までは `.events.json` を直接書く（B-4 を入れるときだけ要る） |
