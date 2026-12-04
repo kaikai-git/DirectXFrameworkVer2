@@ -164,6 +164,22 @@ namespace
 			return {};
 		}
 	}
+
+	/**
+	 * @brief アイテム等のコンポーネントが持つ同名項目を拾わないよう、最上位の表示名を読む
+	 * @param id 対象のプレハブの保存用ID
+	 * @return 登録された表示名。読み取れない場合は空文字列
+	 */
+	std::string ReadDisplayName(const std::string& id)
+	{
+		const nlohmann::json prefabJson = ReadPrefabFile(id);
+		const auto found = prefabJson.find("DisplayName");
+		if (found == prefabJson.end() || !found->is_string())
+		{
+			return {};
+		}
+		return found->get<std::string>();
+	}
 }
 
 namespace PrefabUtility
@@ -404,13 +420,13 @@ namespace PrefabUtility
 		}
 	}
 
-	bool SavePrefab(GameObject* root, const std::string& name)
+	bool SavePrefab(GameObject* root, const std::string& name, const std::optional<std::string>& displayName)
 	{
 		if (!root || !IsValidPrefabName(name))
 		{
 			return false;
 		}
-		const nlohmann::json prefabJson = BuildPrefabJson(root);
+		nlohmann::json prefabJson = BuildPrefabJson(root);
 		if (prefabJson.is_null())
 		{
 			return false;
@@ -420,6 +436,12 @@ namespace PrefabUtility
 		if (error)
 		{
 			return false;
+		}
+		// オブジェクトから再構築したJSONには表示名が含まれないので、上書き前に保存先から引き継ぐ。
+		const std::string label = displayName ? *displayName : ReadDisplayName(name);
+		if (!label.empty())
+		{
+			prefabJson["DisplayName"] = label;
 		}
 		std::ofstream file(PrefabDirectory / (name + PrefabExtension));
 		if (!file)
@@ -681,5 +703,15 @@ namespace PrefabUtility
 		}
 		std::sort(names.begin(), names.end());
 		return names;
+	}
+
+	std::vector<PrefabListEntry> GetPrefabEntries()
+	{
+		std::vector<PrefabListEntry> entries;
+		for (const std::string& id : GetPrefabNames())
+		{
+			entries.push_back({ id, ReadDisplayName(id) });
+		}
+		return entries;
 	}
 }

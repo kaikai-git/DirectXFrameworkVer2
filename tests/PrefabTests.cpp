@@ -8,6 +8,7 @@
 #include <array>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -89,7 +90,74 @@ static std::unordered_set<std::string> GetLocalIDs(const nlohmann::json& prefabJ
 }
 
 /**
- * @brief ファイルを作らず、プレハブの生成・紐付け・一括更新を検証する
+ * @brief 一覧を再取得し、ファイルに記録された表示名または旧形式のIDを確かめる
+ * @param id 一覧で探す保存用ID
+ * @param label 期待する表示文字列
+ */
+static void RequirePrefabLabel(const std::string& id, const std::string& label)
+{
+	for (const auto& entry : PrefabUtility::GetPrefabEntries())
+	{
+		if (entry.id == id)
+		{
+			Require(entry.GetLabel() == label, "Incorrect display label for " + id);
+			return;
+		}
+	}
+	throw std::runtime_error("Missing prefab list entry for " + id);
+}
+
+/**
+ * @brief 表示名の保存互換と、同じ表示名を持つ別IDの操作を検証する
+ * @param scene テスト用の編集シーン
+ */
+static void TestPrefabDisplayNames(Scene* scene)
+{
+	const std::string firstId = "DisplayProbeA";
+	const std::string secondId = "DisplayProbeB";
+	const std::string label = "テスト用の椅子";
+	GameObject* first = GameObject::Instantiate(firstId);
+	GameObject* second = GameObject::Instantiate(secondId);
+	scene->UpdateEditor(0.0f);
+
+	// 旧形式を直接用意し、現在の保存処理が出力する形式に依存せず互換性を確認する。
+	std::filesystem::create_directories("Json/Prefabs");
+	const auto path = std::filesystem::path("Json/Prefabs") / (firstId + ".prefab.json");
+	auto oldJson = PrefabUtility::BuildPrefabJson(first);
+	oldJson["Objects"][0]["Components"][0]["DisplayName"] = "別用途の表示名";
+	std::ofstream(path) << oldJson;
+	RequirePrefabLabel(firstId, firstId);
+	oldJson["DisplayName"] = 42;
+	std::ofstream(path) << oldJson;
+	RequirePrefabLabel(firstId, firstId);
+
+	Require(PrefabUtility::SavePrefab(first, firstId, label) &&
+		PrefabUtility::SavePrefab(second, secondId, label), "Both IDs must accept the same label");
+	RequirePrefabLabel(firstId, label);
+	RequirePrefabLabel(secondId, label);
+	Require(PrefabUtility::SavePrefab(first, firstId), "An existing caller must still save the prefab");
+	RequirePrefabLabel(firstId, label);
+
+	GameObject* copy = PrefabUtility::InstantiatePrefab(firstId);
+	Require(copy && copy->GetName() == firstId, "The tree must keep the prefab ID as its default name");
+	scene->UpdateEditor(0.0f);
+	Require(PrefabUtility::UpdateAllInstances(firstId).size() == 2 && !second->IsDestroyed(),
+		"Updating one ID must leave the other prefab with the same label intact");
+	scene->UpdateEditor(0.0f);
+	Require(PrefabUtility::DeletePrefab(firstId) && !PrefabUtility::PrefabFileExists(firstId),
+		"Deleting by ID must remove the selected prefab");
+	RequirePrefabLabel(secondId, label);
+	Require(second->GetComponent<PrefabInstance>() &&
+		second->GetComponent<PrefabInstance>()->GetPrefabName() == secondId,
+		"Deleting the other ID must keep this instance linked");
+
+	Require(PrefabUtility::SavePrefab(second, secondId, std::string{}), "A label can be explicitly cleared");
+	RequirePrefabLabel(secondId, secondId);
+	Require(PrefabUtility::DeletePrefab(secondId), "The other ID must remain deletable");
+}
+
+/**
+ * @brief プレハブの生成・紐付け・更新と、表示名のファイル保存を検証する
  * @return 成功なら0、失敗なら1
  */
 int main()
@@ -476,6 +544,8 @@ int main()
 			}
 		}
 		Require(parentUuidPreserved, "Updated root ParentUUID must retain the external parent UUID");
+
+		TestPrefabDisplayNames(scene);
 
 		GameObject* deleteSource = GameObject::Instantiate("DeleteProbe");
 		scene->UpdateEditor(0.0f);

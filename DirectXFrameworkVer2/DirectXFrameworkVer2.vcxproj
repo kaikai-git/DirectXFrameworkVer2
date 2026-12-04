@@ -287,6 +287,7 @@
     <ClCompile Include="ThirdParty\ImGui\imgui_draw.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_tables.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="ThirdParty\ImGui\misc\cpp\imgui_stdlib.cpp" />
     <ClCompile Include="Source\AI\StateChase.cpp" />
     <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />

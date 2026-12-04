@@ -2,90 +2,97 @@
 
 #include "GameObject.h"
 #include "Prefab/PrefabInstance.h"
-#include "Prefab/PrefabUtility.h"
 #include "SceneManager.h"
 #include <imgui.h>
+#include <misc/cpp/imgui_stdlib.h>
 #include <algorithm>
-#include <cstring>
+
+void PrefabEditorPanel::RefreshPrefabEntries()
+{
+	mPrefabEntries = PrefabUtility::GetPrefabEntries();
+	mHasLoadedEntries = true;
+	FillDraftDisplayName();
+}
+
+const PrefabUtility::PrefabListEntry* PrefabEditorPanel::FindEntry(const std::string& id) const
+{
+	const auto entry = std::find_if(mPrefabEntries.begin(), mPrefabEntries.end(),
+		[&id](const auto& item) { return item.id == id; });
+	return entry == mPrefabEntries.end() ? nullptr : &*entry;
+}
+
+void PrefabEditorPanel::FillDraftDisplayName()
+{
+	if (!mDisplayNameEdited)
+	{
+		const auto* entry = FindEntry(mDraft.id);
+		mDraft.displayName = entry ? entry->displayName : "";
+	}
+}
 
 void PrefabEditorPanel::DrawPrefabList(GameObject*& selectedObject)
 {
-	ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
-	if (ImGui::CollapsingHeader("Prefabs"))
+	const bool isEdit = SceneManager::GetInstance().IsEditMode();
+	ImGui::BeginDisabled(!isEdit);
+	if (ImGui::CollapsingHeader("プレファブ一覧###Prefabs"))
 	{
-		if (!mHasLoadedPrefabNames)
+		// 一覧の走査は初回・手動更新・保存や削除の成功時に限定する。
+		if (ImGui::Button("一覧を更新") || !mHasLoadedEntries)
 		{
-			// 起動直後でも一覧が空にならないよう、初めて開いた時だけ既存ファイルを走査する。
-			mPrefabNames = PrefabUtility::GetPrefabNames();
-			mHasLoadedPrefabNames = true;
+			RefreshPrefabEntries();
 		}
-		// ファイル走査によるフレーム負荷を避け、明示的な更新と保存成功時だけ一覧を取り直す。
-		if (ImGui::Button("Refresh"))
+		for (const auto& entry : mPrefabEntries)
 		{
-			mPrefabNames = PrefabUtility::GetPrefabNames();
-			mHasLoadedPrefabNames = true;
-		}
-		for (const std::string& name : mPrefabNames)
-		{
-			bool openDeletePopup = false;
-			ImGui::PushID(name.c_str());
-			ImGui::Text("%s", name.c_str());
+			ImGui::PushID(entry.id.c_str());
+			ImGui::TextUnformatted(entry.GetLabel().c_str());
+			ImGui::SetItemTooltip("保存用ID: %s", entry.id.c_str());
 			ImGui::SameLine();
-			if (ImGui::Button("Instantiate"))
+			if (ImGui::Button("配置"))
 			{
-				GameObject* root = PrefabUtility::InstantiatePrefab(name);
+				GameObject* root = PrefabUtility::InstantiatePrefab(entry.id);
 				if (root)
 				{
 					selectedObject = root;
 				}
-				mPrefabMessage = root ? "生成しました" : "生成に失敗しました（ファイル・コンソールを確認）";
+				mPrefabMessage = root ? entry.GetLabel() + "を配置しました" : "配置に失敗しました（ファイル・コンソールを確認）";
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Delete"))
-			{
-				mPrefabDeleteName = name;
-				mPrefabDeleteInstanceCount = PrefabUtility::FindInstances(name).size();
-				openDeletePopup = true;
-			}
+			const bool deleteRequested = ImGui::Button("削除");
 			ImGui::PopID();
-			if (openDeletePopup)
+			if (deleteRequested)
 			{
-				// 確認画面は一覧項目のIDスコープ外にあるため、項目IDを外してから開く。
-				ImGui::OpenPopup("Confirm Delete Prefab");
+				mDeleteTarget = entry;
+				mDeleteInstanceCount = PrefabUtility::FindInstances(entry.id).size();
+				// 確認画面と同じIDスコープで開き、同じ表示名の別項目とも区別する。
+				ImGui::OpenPopup("プレファブの削除");
 			}
 		}
-		ImGui::Text("%s", mPrefabMessage.c_str());
+		ImGui::TextWrapped("%s", mPrefabMessage.c_str());
 	}
 	ImGui::EndDisabled();
 
-	if (ImGui::BeginPopupModal("Confirm Delete Prefab", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::BeginPopupModal("プレファブの削除", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		const std::string message = "プレハブ " + mPrefabDeleteName + " を削除します。シーン内の " +
-			std::to_string(mPrefabDeleteInstanceCount) + " 個のインスタンスは紐付けが外れます（オブジェクト自体は残ります）。";
-		ImGui::TextWrapped("%s", message.c_str());
-		ImGui::BeginDisabled(!SceneManager::GetInstance().IsEditMode());
-		if (ImGui::Button("Confirm") && SceneManager::GetInstance().IsEditMode())
+		ImGui::Text("「%s」を削除します。", mDeleteTarget.GetLabel().c_str());
+		ImGui::Text("保存用ID: %s", mDeleteTarget.id.c_str());
+		ImGui::Text("シーン内の配置 %zu 件は、オブジェクトを残して紐付けを解除します。", mDeleteInstanceCount);
+		ImGui::BeginDisabled(!isEdit);
+		if (ImGui::Button("削除する") && isEdit)
 		{
-			const std::string deletingName = mPrefabDeleteName;
-			if (PrefabUtility::DeletePrefab(deletingName))
+			if (PrefabUtility::DeletePrefab(mDeleteTarget.id))
 			{
-				mPrefabNames = PrefabUtility::GetPrefabNames();
-				mHasLoadedPrefabNames = true;
-				if (mPrefabInspectorPrefabName == deletingName)
-				{
-					mPrefabInspectorPrefabFileExists = false;
-				}
-				mPrefabMessage = "削除しました: " + deletingName;
+				RefreshPrefabEntries();
+				mPrefabMessage = mDeleteTarget.GetLabel() + "を削除しました";
 			}
 			else
 			{
-				mPrefabMessage = "削除に失敗しました: " + deletingName;
+				mPrefabMessage = mDeleteTarget.GetLabel() + "の削除に失敗しました";
 			}
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndDisabled();
 		ImGui::SameLine();
-		if (ImGui::Button("Cancel"))
+		if (ImGui::Button("キャンセル"))
 		{
 			ImGui::CloseCurrentPopup();
 		}
@@ -93,28 +100,31 @@ void PrefabEditorPanel::DrawPrefabList(GameObject*& selectedObject)
 	}
 }
 
-void PrefabEditorPanel::SaveSelectedPrefab(GameObject* selectedObject)
+void PrefabEditorPanel::SaveSelectedPrefab(GameObject* selectedObject, const PrefabUtility::PrefabListEntry& target)
 {
-	const std::string name = mPrefabNameBuffer;
-	if (!PrefabUtility::IsValidPrefabName(name))
+	// 未編集の表示名は、上書き先のファイルに保存されている最新の値を引き継ぐ。
+	std::optional<std::string> displayName;
+	if (mDisplayNameEdited)
 	{
-		mPrefabMessage = "名前が不正です（半角英数字・_・- のみ）";
+		displayName = target.displayName;
+	}
+	if (!PrefabUtility::IsValidPrefabName(target.id))
+	{
+		mPrefabMessage = "保存用IDには半角英数字・_・- が使えます";
 	}
 	else if (!PrefabUtility::CanSaveAsPrefab(selectedObject))
 	{
-		mPrefabMessage = "入れ子プレハブは保存できません";
+		mPrefabMessage = "入れ子のプレファブは保存できません";
 	}
-	else if (!PrefabUtility::SavePrefab(selectedObject, name))
+	else if (!PrefabUtility::SavePrefab(selectedObject, target.id, displayName))
 	{
 		mPrefabMessage = "書き込みに失敗しました";
 	}
 	else
 	{
-		mPrefabMessage = "保存しました: " + name;
-		mPrefabNames = PrefabUtility::GetPrefabNames();
-		mHasLoadedPrefabNames = true;
-		mPrefabInspectorPrefabName = name;
-		mPrefabInspectorPrefabFileExists = true;
+		mDisplayNameEdited = false;
+		RefreshPrefabEntries();
+		mPrefabMessage = mDraft.GetLabel() + "を保存しました";
 	}
 }
 
@@ -126,16 +136,19 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 		return;
 	}
 
+	if (!mHasLoadedEntries)
+	{
+		// 一覧を開く前にシーン内の配置を選択した場合にも表示名を解決する。
+		RefreshPrefabEntries();
+	}
 	const std::string uuid = selectedObject->GetUUID();
 	PrefabInstance* instance = selectedObject->GetComponent<PrefabInstance>();
-	const std::string name = instance ? instance->GetPrefabName() : selectedObject->GetName();
 	if (mPrefabSelectionUUID != uuid)
 	{
 		mPrefabSelectionUUID = uuid;
-		strncpy_s(mPrefabNameBuffer, name.c_str(), _TRUNCATE);
-		mPrefabInspectorPrefabName = instance ? name : "";
-		// ファイル走査を毎フレーム繰り返さないよう、選択が変わった時だけ存在状態を更新する。
-		mPrefabInspectorPrefabFileExists = instance && PrefabUtility::PrefabFileExists(name);
+		mDraft.id = instance ? instance->GetPrefabName() : selectedObject->GetName();
+		mDisplayNameEdited = false;
+		FillDraftDisplayName();
 	}
 	ImGui::Separator();
 	ImGui::PushID(uuid.c_str());
@@ -144,78 +157,100 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 	GameObject* root = PrefabUtility::FindInstanceRoot(selectedObject);
 	if (root && root != selectedObject)
 	{
-		ImGui::Text("プレハブ %s のインスタンスの一部です",
-			root->GetComponent<PrefabInstance>()->GetPrefabName().c_str());
-		if (ImGui::Button("Select Prefab Root"))
+		const std::string& id = root->GetComponent<PrefabInstance>()->GetPrefabName();
+		const auto* entry = FindEntry(id);
+		ImGui::Text("所属プレファブ: %s", entry ? entry->GetLabel().c_str() : id.c_str());
+		if (ImGui::Button("プレファブのルートを選択"))
 		{
 			selectedObject = root;
 		}
 	}
 	else
 	{
-		ImGui::InputText("Prefab Name", mPrefabNameBuffer, sizeof(mPrefabNameBuffer));
-		ImGui::Text("半角英数字・_・- のみ");
-		if (ImGui::Button("Save as Prefab"))
+		if (ImGui::InputText("保存用ID", &mDraft.id))
 		{
-			// 外部で追加されたファイルも上書き確認できるよう、保存操作時だけ存在を再確認する。
-			const auto currentNames = PrefabUtility::GetPrefabNames();
-			if (std::find(currentNames.begin(), currentNames.end(), mPrefabNameBuffer) != currentNames.end())
+			FillDraftDisplayName();
+		}
+		ImGui::TextDisabled("保存用IDは半角英数字・_・- のみ");
+		if (ImGui::InputText("表示名", &mDraft.displayName))
+		{
+			mDisplayNameEdited = true;
+		}
+		if (ImGui::Button("プレファブとして保存"))
+		{
+			// 外部で追加された保存先も、書き込む前に上書き確認する。
+			if (PrefabUtility::PrefabFileExists(mDraft.id))
 			{
-				mPrefabAction = 1;
-				ImGui::OpenPopup("Confirm Prefab");
+				RefreshPrefabEntries();
+				mConfirmTarget = mDraft;
+				mAction = Action::Overwrite;
+				ImGui::OpenPopup("プレファブ操作の確認");
 			}
 			else
 			{
-				SaveSelectedPrefab(selectedObject);
+				SaveSelectedPrefab(selectedObject, mDraft);
 			}
 		}
 		if (instance)
 		{
-			if (mPrefabInspectorPrefabName == name && mPrefabInspectorPrefabFileExists)
+			const std::string& id = instance->GetPrefabName();
+			if (const auto* entry = FindEntry(id))
 			{
-				ImGui::Text("Prefab: %s", name.c_str());
-				if (ImGui::Button("Revert This Instance"))
+				ImGui::Text("配置元: %s", entry->GetLabel().c_str());
+				ImGui::SetItemTooltip("保存用ID: %s", id.c_str());
+				if (ImGui::Button("この配置をプレファブの値に戻す"))
 				{
-					mPrefabAction = 2;
-					ImGui::OpenPopup("Confirm Prefab");
+					mConfirmTarget = *entry;
+					mAction = Action::Revert;
+					ImGui::OpenPopup("プレファブ操作の確認");
 				}
-				const size_t count = PrefabUtility::FindInstances(name).size();
-				const std::string label = "Update All Instances In Scene (" + std::to_string(count) + ")";
+				const size_t count = PrefabUtility::FindInstances(id).size();
+				const std::string label = "シーン内の全配置に反映（" + std::to_string(count) + "件）";
 				if (ImGui::Button(label.c_str()))
 				{
-					mPrefabAction = 3;
-					ImGui::OpenPopup("Confirm Prefab");
+					mConfirmTarget = *entry;
+					mAction = Action::UpdateAll;
+					ImGui::OpenPopup("プレファブ操作の確認");
 				}
 			}
 			else
 			{
-				ImGui::Text("Prefab: %s（ファイルがありません）", name.c_str());
-				if (ImGui::Button("Unlink"))
+				ImGui::Text("配置元: %s（ファイルがありません）", id.c_str());
+				if (ImGui::Button("紐付けを解除"))
 				{
 					PrefabUtility::UnlinkFromPrefab(selectedObject);
-					mPrefabInspectorPrefabName.clear();
-					mPrefabInspectorPrefabFileExists = false;
-					mPrefabMessage = "プレハブとの紐付けを解除しました";
+					mPrefabMessage = "プレファブとの紐付けを解除しました";
 				}
 			}
 		}
 	}
 	ImGui::EndDisabled();
-	if (ImGui::BeginPopupModal("Confirm Prefab", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+
+	if (ImGui::BeginPopupModal("プレファブ操作の確認", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		const char* messages[] = { "",
-			"上書きすると、このオブジェクトの内容がプレハブ全体に反映されます。",
-			"このインスタンスで変えた値はプレハブの値に戻ります。",
-			"各インスタンスで個別に変えた値はプレハブの値に戻ります。" };
-		ImGui::Text("%s", messages[mPrefabAction]);
-		ImGui::BeginDisabled(!isEdit);
-		if (ImGui::Button("Confirm") && isEdit)
+		ImGui::Text("対象: %s", mConfirmTarget.GetLabel().c_str());
+		ImGui::Text("保存用ID: %s", mConfirmTarget.id.c_str());
+		switch (mAction)
 		{
-			if (mPrefabAction == 1)
+		case Action::Overwrite:
+			ImGui::TextUnformatted("このオブジェクトの内容でプレファブを上書きします。");
+			break;
+		case Action::Revert:
+			ImGui::TextUnformatted("この配置で変更した値をプレファブの値に戻します。");
+			break;
+		case Action::UpdateAll:
+			ImGui::Text("シーン内の全配置 %zu 件をプレファブの値に戻します。",
+				PrefabUtility::FindInstances(mConfirmTarget.id).size());
+			break;
+		}
+		ImGui::BeginDisabled(!isEdit);
+		if (ImGui::Button("実行") && isEdit)
+		{
+			if (mAction == Action::Overwrite)
 			{
-				SaveSelectedPrefab(selectedObject);
+				SaveSelectedPrefab(selectedObject, mConfirmTarget);
 			}
-			else if (mPrefabAction == 2)
+			else if (mAction == Action::Revert)
 			{
 				GameObject* replacement = PrefabUtility::UpdateInstance(selectedObject);
 				if (replacement)
@@ -223,12 +258,12 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 					// 更新で旧オブジェクトは破棄されるため、新しく生成されたルートを選び直す。
 					selectedObject = replacement;
 				}
-				mPrefabMessage = replacement ? "プレハブの値に戻しました" : "更新に失敗しました（詳細はコンソール）";
+				mPrefabMessage = replacement ? "プレファブの値に戻しました" : "更新に失敗しました（詳細はコンソール）";
 			}
-			else if (mPrefabAction == 3)
+			else
 			{
-				const size_t count = PrefabUtility::FindInstances(name).size();
-				const auto updated = PrefabUtility::UpdateAllInstances(name);
+				const size_t count = PrefabUtility::FindInstances(mConfirmTarget.id).size();
+				const auto updated = PrefabUtility::UpdateAllInstances(mConfirmTarget.id);
 				// 一括更新でも以前のポインターは使えないため、維持されるUUIDで選択対象を復元する。
 				for (GameObject* replacement : updated)
 				{
@@ -237,7 +272,7 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 						selectedObject = replacement;
 					}
 				}
-				mPrefabMessage = std::to_string(count) + " 個中 " + std::to_string(updated.size()) + " 個を更新しました";
+				mPrefabMessage = std::to_string(count) + " 件中 " + std::to_string(updated.size()) + " 件を更新しました";
 				if (updated.size() != count)
 				{
 					mPrefabMessage += "（詳細はコンソール）";
@@ -247,12 +282,12 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 		}
 		ImGui::EndDisabled();
 		ImGui::SameLine();
-		if (ImGui::Button("Cancel"))
+		if (ImGui::Button("キャンセル"))
 		{
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndPopup();
 	}
-	ImGui::Text("%s", mPrefabMessage.c_str());
+	ImGui::TextWrapped("%s", mPrefabMessage.c_str());
 	ImGui::PopID();
 }
