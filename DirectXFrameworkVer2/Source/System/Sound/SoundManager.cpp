@@ -67,6 +67,11 @@ void SoundManager::StopAll()
 	mBGMFader.Reset();
 }
 
+bool SoundManager::PauseGameAudio()
+{
+	return mSound.PauseGameAudio(mBGMPlaying);
+}
+
 void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 {
 	if (label == mPlayingBGMLabel && mBGMPlaying[static_cast<std::size_t>(label)])
@@ -124,6 +129,7 @@ void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObjec
 
 	mSound.PlaySE(label, playbackVolume, source);
 }
+
 void SoundManager::ResumeSE(SELabel label)
 {
 	mSound.ResumeSE(label);
