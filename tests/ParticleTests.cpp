@@ -34,6 +34,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -481,7 +482,7 @@ namespace
 		ParticleEmitter* burst = ParticleEmitter::SpawnBurst("GlassShard", Vector3(0.0f, 5.0f, 0.0f), Vector3::Up, 10, 0.5f);
 		Require(burst != nullptr, "Burst can be spawned in Play");
 		// 作ったGameObjectは次のシーンの更新で加わり、そこでPlayして1回だけまとめて出す。
-		scene->UpdateRuntime(DeltaTime);
+		StepRuntime(scene, DeltaTime);
 		Require(burst->GetParticleSystem().GetParticles().size() == 10, "Burst emits once when it joins the scene");
 		bool isFinished = false;
 		for (int frame = 0; frame < 300 && !isFinished; ++frame)
@@ -497,7 +498,7 @@ namespace
 				// 床と跳ね返る設定なので、シーンの床（上の面が高さ0）より下へは落ちない。
 				Require(shard.position.y >= -0.01f, "Shards bounce on the floor");
 			}
-			scene->UpdateRuntime(DeltaTime);
+			StepRuntime(scene, DeltaTime);
 		}
 		// 破片の寿命の上限は2秒なので、5秒以内に全て消えて、発生元も破棄される。
 		Require(isFinished, "Finished burst destroys itself");
@@ -510,7 +511,7 @@ namespace
 		collider->SetSize(2.2f, 8.0f, 2.2f);
 		collider->SetCenter(0.0f, 4.0f, 0.0f);
 		auto* bottle = bottleObject->AddComponent<BottleItem>();
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		bottle->SetInventoryState(true, camera->GetTransform());
 		ItemUseContext context{};
 		context.user = camera;
@@ -522,12 +523,12 @@ namespace
 		bool isBroken = false;
 		for (int frame = 0; frame < 600 && !isBroken; ++frame)
 		{
-			scene->UpdateRuntime(DeltaTime);
+			StepRuntime(scene, DeltaTime);
 			isBroken = scene->FindGameObject("Bottle") == nullptr;
 		}
 		Require(isBroken, "Thrown bottle must break on the floor");
 		// 割れたフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
-		scene->UpdateRuntime(DeltaTime);
+		StepRuntime(scene, DeltaTime);
 		ParticleEmitter* shards = FindBurst(scene, "Particle_GlassShard");
 		ParticleEmitter* glints = FindBurst(scene, "Particle_GlassGlint");
 		Require(shards && glints, "Breaking the bottle spawns shards and glints");
@@ -611,7 +612,7 @@ namespace
 					nearCamera[index] = true;
 				}
 			}
-			emitter.UpdateRuntime(DeltaTime);
+			StepRuntime(emitter, DeltaTime);
 		}
 		ViewCoverage coverage;
 		const auto visible = std::count_if(visibleFrames.begin(), visibleFrames.end(), [](int frames) { return frames >= VisibleFrames; });
@@ -676,7 +677,7 @@ namespace
 					old->Destroy();
 				}
 			}
-			scene->UpdateRuntime(0.0f);
+			StepRuntime(scene, 0.0f);
 			Require(FindBurst(scene, bloodName) == nullptr && FindBurst(scene, mistName) == nullptr, "Previous bursts are cleared");
 
 			// 起き上がりの演出などの更新が姿勢を書き換えるため、シーンの更新の後で目線を設定し、そのまま攻撃を当てる。
@@ -690,7 +691,7 @@ namespace
 			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);
 
 			// 当たったフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
-			scene->UpdateRuntime(0.0f);
+			StepRuntime(scene, 0.0f);
 			ParticleEmitter* blood = FindBurst(scene, bloodName);
 			ParticleEmitter* mist = FindBurst(scene, mistName);
 			Require(blood && mist, "Hit must spawn blood and mist");
@@ -755,7 +756,7 @@ namespace
 		for (int frame = 0; frame < 180 && !hasChopped; ++frame)
 		{
 			const float before = meshRenderer->GetAnimationTime();
-			meshRenderer->UpdateRuntime(DeltaTime);
+			StepRuntime(meshRenderer, DeltaTime);
 			meshRenderer->Draw(&renderer);
 			hasChopped = before < FirstChopTime && FirstChopTime <= meshRenderer->GetAnimationTime();
 			if (!hasChopped)
@@ -770,7 +771,7 @@ namespace
 		Require(hasChopped, "Cook animation reaches the first chop");
 
 		// イベントのフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		ParticleEmitter* blood = FindBurst(scene, bloodName);
 		ParticleEmitter* mist = FindBurst(scene, mistName);
 		Require(blood && mist, "Chop must spawn blood and mist from the meat");
@@ -800,7 +801,7 @@ namespace
 		float highest = wound.y;
 		for (int frame = 0; frame < FlightFrames; ++frame)
 		{
-			blood->UpdateRuntime(DeltaTime);
+			StepRuntime(blood, DeltaTime);
 			for (const auto& drop : blood->GetParticleSystem().GetParticles())
 			{
 				highest = (std::max)(highest, drop.position.y);
@@ -837,9 +838,9 @@ namespace
 		for (int frame = 0; frame < frameCount; ++frame)
 		{
 			transform->SetWorldPosition(transform->GetWorldPosition() + velocity * DeltaTime);
-			meshRenderer->UpdateRuntime(DeltaTime);
+			StepRuntime(meshRenderer, DeltaTime);
 			meshRenderer->Draw(&renderer);
-			emitter->UpdateRuntime(DeltaTime);
+			StepRuntime(emitter, DeltaTime);
 			maximumCount = (std::max)(maximumCount, emitter->GetSparks().GetParticles().size());
 		}
 		return maximumCount;
@@ -875,7 +876,7 @@ namespace
 		floor->GetTransform()->SetLocalPosition(enemyPosition - Vector3(0.0f, 0.5f, 0.0f));
 		floor->AddComponent<BoxCollider>()->SetSize(400.0f, 1.0f, 400.0f);
 		// 生成したGameObjectは次の更新でシーンへ加わり、それまではレイ判定の対象にならない。
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		enemy->GetTransform()->SetWorldPosition(enemyPosition);
 		Vector3 forward = enemy->GetTransform()->GetForward();
 		forward.y = 0.0f;
@@ -972,7 +973,7 @@ namespace
 		std::size_t maximumSparks = 0;
 		for (int frame = 0; frame < 90; ++frame)
 		{
-			scene->UpdateRuntime(DeltaTime);
+			StepRuntime(scene, DeltaTime);
 			meshRenderer->Draw(&renderer);
 			maximumSparks = (std::max)(maximumSparks, weaponEmitter->GetSparks().GetParticles().size());
 		}

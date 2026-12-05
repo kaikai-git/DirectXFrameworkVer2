@@ -97,7 +97,7 @@ void LightCircuit::StartRuntime()
 	mNeedsRuntimeApply = true;
 }
 
-void LightCircuit::UpdateRuntime(float)
+void LightCircuit::UpdateRuntime()
 {
 	if (!mNeedsRuntimeApply)
 	{

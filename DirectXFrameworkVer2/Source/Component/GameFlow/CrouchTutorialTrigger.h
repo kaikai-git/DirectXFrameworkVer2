@@ -30,7 +30,7 @@ public:
 
 	/** @brief 参照先を取得し、カバーが外れるのを待つ状態から始める */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 private:
 	enum class TutorialState

@@ -94,7 +94,7 @@ public:
 
 	void StartRuntime() override;
 	
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/** @brief コライダー判定を省略したクリアを、次のRuntime更新へ予約する */
 	void RequestGameClear();

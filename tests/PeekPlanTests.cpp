@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -266,8 +267,8 @@ namespace
 		scene->StartEditor();
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		scene->UpdateRuntime(0.0f);
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
+		StepRuntime(scene, 0.0f);
 		Require(NavigationSystem::GetInstance().IsReady(), "AlphaScene must have a NavMesh");
 
 		GameObject* enemy = scene->FindGameObject("Enemy");

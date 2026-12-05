@@ -70,9 +70,8 @@ public:
 	void UpdateEditor(float deltaTime);
 	/**
 	 * @brief ゲーム処理と追加・削除を行う
-	 * @param deltaTime 前フレームからの経過時間
 	 */
-	void UpdateRuntime(float deltaTime);
+	void UpdateRuntime();
 	/**
 	 * @brief Runtimeの進行を止め、追加したオブジェクトの初期化と編集操作だけを行う
 	 * @param deltaTime SceneViewなどの編集操作に使う経過時間

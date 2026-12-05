@@ -25,7 +25,7 @@ void PlayerLightExposure::StartRuntime()
 	mPlayerColliderMarker = mOwner->GetComponent<PlayerColliderMarker>();
 }
 
-void PlayerLightExposure::UpdateRuntime(float deltaTime)
+void PlayerLightExposure::UpdateRuntime()
 {
 	mIllumination = 0.0f;
 

@@ -1,4 +1,5 @@
 ﻿#include "ActionHintBanner.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "Image.h"
@@ -31,8 +32,9 @@ void ActionHintBanner::StartRuntime()
 	ApplyOpacity(0.0f);
 }
 
-void ActionHintBanner::UpdateRuntime(float deltaTime)
+void ActionHintBanner::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	UpdateFade(deltaTime);
 	if (mState == BannerState::Hidden)
 	{

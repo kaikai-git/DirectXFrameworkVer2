@@ -97,7 +97,7 @@ void TitleMenuController::StartRuntime()
 	mButtonMenu.Select(0);
 }
 
-void TitleMenuController::UpdateRuntime(float)
+void TitleMenuController::UpdateRuntime()
 {
 	if (mIsTransitioning) return;
 	mButtonMenu.Update();

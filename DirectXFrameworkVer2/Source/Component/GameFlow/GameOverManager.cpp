@@ -1,4 +1,5 @@
 ﻿#include "GameOverManager.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Source/Component/UI/Button.h"
 #include "GameObject.h"
@@ -159,8 +160,9 @@ void GameOverManager::StartRuntime()
 
 
 
-void GameOverManager::UpdateRuntime(float deltaTime)
+void GameOverManager::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (mPhase == Phase::WaitingForDeath)
 	{
 		if (!mPlayerHealth || !mPlayerHealth->IsDead())

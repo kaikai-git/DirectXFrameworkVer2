@@ -21,6 +21,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -600,7 +601,7 @@ namespace
 		const AreaAwarenessMap& map = awareness->GetMap();
 
 		// 経過時間0で1フレーム進め、構築と観測だけを行う。
-		awareness->UpdateRuntime(0.0f);
+		StepRuntime(awareness, 0.0f);
 		Require(awareness->GetGridState() == AreaGridState::Built, "Observer grid must build");
 		Require(DistanceToNearestNode(map, behindWall) < FixtureSpacing * 0.5f, "The probe behind the wall must be on a node");
 		Require(UnseenNear(map, nearAhead) <= MathUtility::ZeroEpsilon, "A node in front of the enemy must be seen");
@@ -611,7 +612,7 @@ namespace
 		// 背後のノードは代わりに見えるようになるため、見えていない場所だけが戻ることもあわせて確かめられる。
 		const Quaternion facingRotation = enemy->GetTransform()->GetLocalRotation();
 		enemy->GetTransform()->SetLocalRotation(facingRotation * Quaternion::CreateFromAxisAngle(Vector3::Up, DirectX::XM_PI));
-		awareness->UpdateRuntime(30.0f);
+		StepRuntime(awareness, 30.0f);
 		Require(std::fabs(UnseenNear(map, nearAhead) - 0.5f) <= MathUtility::ZeroEpsilon, "Unseen must recover by half in half of the recovery time");
 		Require(UnseenNear(map, behindEnemy) <= MathUtility::ZeroEpsilon, "A node behind the enemy must be seen after turning around");
 		enemy->GetTransform()->SetLocalRotation(facingRotation);
@@ -619,7 +620,7 @@ namespace
 		// レイを1フレーム1本に制限すると、1フレームで見えるノードは1つまでになる。
 		// 経過時間60秒で全ノードを未確認に戻してから観測する。
 		awareness->LoadComponent({ { "MaxRaycastsPerFrame", 1 } });
-		awareness->UpdateRuntime(60.0f);
+		StepRuntime(awareness, 60.0f);
 		Require(CountSeenNodes(map) <= 1, "Only one node may be checked per frame with a budget of one ray");
 		const int nodesInView = awareness->GetNodesInView();
 		Require(nodesInView > 1, "Several nodes must be in view");
@@ -627,7 +628,7 @@ namespace
 		// 視野内のノードの数だけフレームを進めれば、上限1本でも全員に順番が回る。
 		for (int frame = 0; frame < nodesInView; ++frame)
 		{
-			awareness->UpdateRuntime(0.0f);
+			StepRuntime(awareness, 0.0f);
 		}
 		Require(UnseenNear(map, nearAhead) <= MathUtility::ZeroEpsilon, "Round robin must eventually check the node in front");
 		Require(UnseenNear(map, behindWall) == 1.0f, "Round robin must not mark nodes behind the wall as seen");
@@ -641,7 +642,7 @@ namespace
 		Require(map.HasPresence() && PresenceNear(map, behindWall) == 1.0f, "Presence must concentrate on the reported position");
 		for (int frame = 0; frame < 60; ++frame)
 		{
-			awareness->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(awareness, 1.0f / 60.0f);
 		}
 		Require(map.HasPresence(), "Presence must remain behind the wall");
 		Require(PresenceNear(map, nearAhead) == 0.0f, "Presence must be cleared from nodes the enemy can see");
@@ -651,14 +652,14 @@ namespace
 
 		// 見通せる場所で見失った場合は、その場所の確率が消え、まだ見ていない周りへ移る。
 		awareness->NotifyPlayerPosition(nearAhead);
-		awareness->UpdateRuntime(1.0f / 60.0f);
+		StepRuntime(awareness, 1.0f / 60.0f);
 		Require(map.HasPresence() && PresenceNear(map, nearAhead) == 0.0f, "Presence must move from a visible place to unseen places around it");
 		Require(IsPresenceNear(TotalPresence(map), 1.0f), "Presence moved from a visible place must keep a total of one");
 		std::cout << "Presence: peak " << map.GetPeakPresence() << " after losing the player in view\n";
 
 		// グリッドを作り直すとノードの番号が変わり、確率を引き継げないため推測をやめる。
 		awareness->LoadComponent({ { "NodeSpacing", 2.0f } });
-		awareness->UpdateRuntime(0.0f);
+		StepRuntime(awareness, 0.0f);
 		Require(!map.HasPresence(), "Rebuilding the grid must stop the presence estimate");
 
 		enemy->Destroy();
@@ -702,7 +703,7 @@ namespace
 		awareness->LoadComponent({ { "NodeSpacing", AlphaSpacing } });
 		vision->StartRuntime();
 		awareness->StartRuntime();
-		awareness->UpdateRuntime(0.0f);
+		StepRuntime(awareness, 0.0f);
 		Require(awareness->GetGridState() == AreaGridState::Built, "AlphaScene observer grid must build");
 
 		// レイ1本あたりの時間は、視野に関係なく全ノードへレイを飛ばして平均する。
@@ -726,7 +727,7 @@ namespace
 		const auto frameStart = std::chrono::steady_clock::now();
 		for (int frame = 0; frame < FrameCount; ++frame)
 		{
-			awareness->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(awareness, 1.0f / 60.0f);
 		}
 		const auto frameEnd = std::chrono::steady_clock::now();
 		const double frameMilliseconds = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count() / FrameCount;

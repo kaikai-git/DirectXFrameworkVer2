@@ -26,6 +26,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -86,7 +87,7 @@ namespace
 		Require(manager.IsSimulationRunning(), "Play must start");
 		for (int frame = 0; frame < 10; ++frame)
 		{
-			result.scene->UpdateRuntime(FrameTime);
+			StepRuntime(result.scene, FrameTime);
 		}
 		Require(NavigationSystem::GetInstance().IsReady(), "AlphaScene must have a NavMesh");
 
@@ -227,7 +228,7 @@ namespace
 		float playTime = -1.0f;
 		for (float time = 0.0f; time < MaxSimulatedTime; time += FrameTime)
 		{
-			peekScene.scene->UpdateRuntime(FrameTime);
+			StepRuntime(peekScene.scene, FrameTime);
 			search.UpdateState(FrameTime);
 
 			const PeekAction::Phase phase = search.GetPeekPhase();
@@ -269,7 +270,7 @@ namespace
 				const Vector3 correction = peekScene.planner->CalculateWristCorrection(plan);
 				const Vector3 wristWithIK = DrawAndCaptureWrist(peekScene, renderer);
 				// 時刻を進めずにもう一度描くと、SetLimbIKの指定は1回のスキニングで消えているため、アニメーションのままの手首になる。
-				peekScene.meshRenderer->UpdateRuntime(0.0f);
+				StepRuntime(peekScene.meshRenderer, 0.0f);
 				const Vector3 wristAnimated = DrawAndCaptureWrist(peekScene, renderer);
 				Vector3 horizontal = wristWithIK - plan.palmPosition;
 				horizontal.y = 0.0f;
@@ -295,7 +296,7 @@ namespace
 		Require(std::fabs(playTime - peekDuration) <= 0.1f, "The peek must last as long as the clip");
 		Require(!peekScene.planner->GetActivePeek().has_value(), "The active peek must be cleared after peeking");
 		// 覗き込みを終えたフレームで、EnemyAnimatorはループする待機・歩きのクリップへ戻る。
-		peekScene.scene->UpdateRuntime(FrameTime);
+		StepRuntime(peekScene.scene, FrameTime);
 		Require(peekScene.animator->GetCurrentAnimationKey() != peekClip, "The animator must leave the peek clip after peeking");
 		search.ExitState();
 	}
@@ -349,7 +350,7 @@ namespace
 		bool hasFinished = false;
 		for (float time = 0.0f; time < MaxSimulatedTime * 2.0f; time += FrameTime)
 		{
-			peekScene.scene->UpdateRuntime(FrameTime);
+			StepRuntime(peekScene.scene, FrameTime);
 			patrol.UpdateState(FrameTime);
 			const PeekAction::Phase phase = patrol.GetPeekPhase();
 			if (phase == PeekAction::Phase::Play)
@@ -391,7 +392,7 @@ namespace
 		bool isStopped = false;
 		for (float time = 0.0f; time < MaxSimulatedTime; time += FrameTime)
 		{
-			peekScene.scene->UpdateRuntime(FrameTime);
+			StepRuntime(peekScene.scene, FrameTime);
 			search.UpdateState(FrameTime);
 			if (search.GetPeekPhase() == PeekAction::Phase::Play && peekScene.bedPoint->IsPeekEnabled())
 			{

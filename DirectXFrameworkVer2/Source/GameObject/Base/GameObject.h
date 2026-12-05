@@ -26,7 +26,7 @@ private:
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
-	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
+	float mTimeScale = 1.0f; //Play中の経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
 
 	/**
 	 * @brief 追加したComponentへ、このGameObjectが開始済みのモードに合った開始処理を呼ぶ
@@ -49,7 +49,7 @@ protected:
     bool mSelfActive = true;
     std::string mGameObjName = "DefaultName";
 public:
-	// 倍率が大きいほど1フレームの分割更新の回数が増えるため、処理が際限なく重くならないよう上限を設ける。
+	// デバッグ操作で極端な経過時間を設定しないよう、フレーム時間に掛ける倍率に上限を設ける。
 	static constexpr float MaxTimeScale = 10.0f;
 
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
@@ -238,12 +238,9 @@ public:
 	void StartEditor();
 
     /**
-     * @brief Play中に有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
-     *
-     * 倍率が1を超える場合は、1回の経過時間が元の1フレーム分を超えないよう分割して複数回更新する。
-     * @param deltaTime シミュレーションの経過時間
+     * @brief Play中に有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
      */
-    void UpdateRuntime(float deltaTime);
+    void UpdateRuntime();
     /**
      * @brief Edit用の開始処理を終えたComponentを更新する
      * @param deltaTime 前フレームからの経過時間

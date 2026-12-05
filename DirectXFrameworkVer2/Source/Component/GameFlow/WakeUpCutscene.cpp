@@ -1,4 +1,5 @@
 ﻿#include "WakeUpCutscene.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "CapsuleCollider.h"
 #include "CursorLock.h"
@@ -123,8 +124,9 @@ void WakeUpCutscene::StartRuntime()
 	Begin();
 }
 
-void WakeUpCutscene::UpdateRuntime(float deltaTime)
+void WakeUpCutscene::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// Inspectorの再生ボタンは描画中に押されるため、ゲーム状態の変更はRuntime更新まで遅らせる。
 	if (mReplayRequested)
 	{

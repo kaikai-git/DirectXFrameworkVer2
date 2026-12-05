@@ -30,7 +30,7 @@ public:
 	~LightComponent() override;
 
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 	void StartEditor() override;
 	void UpdateEditor(float deltaTime) override;
 	void DebugComponent()override;

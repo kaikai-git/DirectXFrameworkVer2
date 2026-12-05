@@ -47,9 +47,8 @@ public:
 	 * @brief シーン内のアイテムやスイッチから、表示距離・表示角度内にあり遮られていないものを集める
 	 *
 	 * PlayerDetectorが調べる対象に選んでいるものは、距離・角度に関係なく取得案内へ引き継ぐ対象として記録する。
-	 * @param deltaTime シミュレーションの経過時間
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief 集めたマーカーを、描画中ウィンドウのカメラへ向けて描画する
 	 * @param renderer 描画中ウィンドウのRenderer

@@ -90,7 +90,7 @@ void PlayerDetector::StartRuntime()
 	}
 }
 
-void PlayerDetector::UpdateRuntime(float deltaTime)
+void PlayerDetector::UpdateRuntime()
 {
 	if (!mIsEnabled)
 	{

@@ -18,7 +18,7 @@ public:
 	EnemyHearing(GameObject* owner, int updateOrder = 30);
     ~EnemyHearing();
     void StartRuntime() override;
-    void UpdateRuntime(float deltaTime) override;
+    void UpdateRuntime() override;
     void OnSoundEmitted(const ResolvedSoundEvent& soundEvent)override;
    // void DrawDebug(Renderer* renderer) override;
     DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }

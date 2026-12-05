@@ -13,6 +13,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Quaternion;
 using DirectX::SimpleMath::Vector3;
@@ -174,7 +175,7 @@ int main()
 		auto* lateLight = lateBulb->GetComponent<LightComponent>();
 		Require(lateLight && lateLight->IsEnabled(), "Late light must start enabled before the circuit applies");
 		scene->StartRuntime();
-		lateCircuit->UpdateRuntime(0.0f);
+		StepRuntime(lateCircuit, 0.0f);
 		Require(!lateLight->IsEnabled(), "First runtime update must apply the initial state to lights resolved after the circuit started");
 
 		manager.Uninit();

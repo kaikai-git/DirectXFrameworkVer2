@@ -23,7 +23,7 @@ public:
 
 	/** @brief Play開始時の位置と向きを往復の起点として記録する */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/**
 	 * @brief 起点からの移動量を、端で折り返しながら進める

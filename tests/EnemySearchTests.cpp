@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -92,7 +93,7 @@ namespace
 		// NavMeshの読み込みと、それを待って行うグリッドの構築を済ませる。
 		for (int frame = 0; frame < 10; ++frame)
 		{
-			result.scene->UpdateRuntime(FrameTime);
+			StepRuntime(result.scene, FrameTime);
 		}
 		Require(result.awareness->GetMap().GetNodeCount() > 0, "The area grid must be built");
 		return result;
@@ -213,7 +214,7 @@ namespace
 		// 捜索が諦めて巡回へ移るまで、シーン（移動・視界・存在確率の更新）と捜索を1フレームずつ進める。
 		while (elapsed < MaxSimulatedTime && stateMachine.GetCurrentState() != EnemyStateType::Patrol)
 		{
-			searchScene.scene->UpdateRuntime(FrameTime);
+			StepRuntime(searchScene.scene, FrameTime);
 			hadPresenceAtEnd = map.HasPresence();
 			search.UpdateState(FrameTime);
 			elapsed += FrameTime;

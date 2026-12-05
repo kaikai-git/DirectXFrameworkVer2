@@ -97,7 +97,7 @@ public:
 
 	EnemyMover(GameObject* owner, int updateOrder = 20);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	bool SetDestination(GameObject* gameObject);
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);

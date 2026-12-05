@@ -25,7 +25,7 @@ public:
 	/** @brief Play開始時に進行を初期状態へ戻し、調査レイの対象レイヤーへ登録する */
 	void StartRuntime() override;
 
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	void OnInteractStart(GameObject* interactor) override;
 	/**

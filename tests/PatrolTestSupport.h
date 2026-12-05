@@ -9,6 +9,7 @@
 #include "TestSupport.h"
 
 #include <string>
+#include "RuntimeTestSupport.h"
 
 /**
  * @brief 敵の周りのNavMesh上に巡回地点を作り、敵の巡回経路へ登録する
@@ -56,7 +57,7 @@ inline void AddPatrolPointsAroundEnemy(GameObject* enemy, int pointCount)
 	Require(scene != nullptr, "Scene must exist to register the patrol points");
 	if (manager.IsRuntimeSession())
 	{
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 	}
 	else
 	{

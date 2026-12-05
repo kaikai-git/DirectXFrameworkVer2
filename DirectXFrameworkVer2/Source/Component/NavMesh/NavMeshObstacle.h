@@ -19,7 +19,7 @@ public:
     explicit NavMeshObstacle(GameObject* owner, int updateOrder = 100);
     ~NavMeshObstacle() override;
     void StartRuntime() override;
-    void UpdateRuntime(float deltaTime) override;
+    void UpdateRuntime() override;
     void StartEditor() override;
     void UpdateEditor(float deltaTime) override;
     void DrawDebug(Renderer* renderer) override;

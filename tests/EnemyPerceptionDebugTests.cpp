@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -26,8 +27,8 @@ namespace
 	 */
 	void StepPerception(EnemyVision* vision, EnemyAIController* ai, float deltaTime)
 	{
-		vision->UpdateRuntime(deltaTime);
-		ai->UpdateRuntime(deltaTime);
+		StepRuntime(vision, deltaTime);
+		StepRuntime(ai, deltaTime);
 	}
 
 	/**

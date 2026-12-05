@@ -17,6 +17,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -93,7 +94,7 @@ int main()
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.IsSimulationRunning() && InputAction::GetCurrentActionMap() == ActionMap::Player, "NPCTestScene must start gameplay");
-		scene->UpdateRuntime(1.0f / 60.0f);
+		StepRuntime(scene, 1.0f / 60.0f);
 		// AlphaSceneではPlay開始時に屋根を表示するため、Play中も屋根が現れないことを確かめる。
 		CheckScene(scene);
 

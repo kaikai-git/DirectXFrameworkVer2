@@ -1,4 +1,5 @@
 ﻿#include "ItemPickupMarker.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 
 #include "Asset/AssetRegistry.h"
@@ -31,8 +32,9 @@ void ItemPickupMarker::StartRuntime()
 
 }
 
-void ItemPickupMarker::UpdateRuntime(float deltaTime)
+void ItemPickupMarker::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	(void)deltaTime;
 	mVisibleMarkers.clear();
 

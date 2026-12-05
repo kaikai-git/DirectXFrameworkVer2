@@ -90,7 +90,7 @@ public:
 	void StartRuntime() override;
 	void StartEditor() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 	/**

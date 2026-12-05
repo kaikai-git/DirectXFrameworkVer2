@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -49,9 +50,9 @@ namespace
 		 */
 		void Update(float deltaTime) const
 		{
-			ai->UpdateRuntime(deltaTime);
-			mover->UpdateRuntime(deltaTime);
-			agent->UpdateRuntime(deltaTime);
+			StepRuntime(ai, deltaTime);
+			StepRuntime(mover, deltaTime);
+			StepRuntime(agent, deltaTime);
 		}
 	};
 
@@ -200,7 +201,7 @@ namespace
 		};
 		const EnemyParts enemy = SpawnEnemy(scene, Vector3(0.0f, 0.0f, -60.0f), points);
 
-		enemy.ai->UpdateRuntime(0.0f);
+		StepRuntime(enemy.ai, 0.0f);
 		Require(enemy.ai->GetCurrentState() == EnemyStateType::Patrol, "Enemy with a route must patrol");
 		Require(enemy.mover->HasPath(), "Patrol must start walking to the first point");
 		Require(enemy.route->GetCurrentIndex() == 0, "Patrol must start from the first point");

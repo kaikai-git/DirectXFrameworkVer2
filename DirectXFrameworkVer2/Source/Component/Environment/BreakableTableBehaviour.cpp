@@ -1,4 +1,5 @@
 ﻿#include "BreakableTableBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "MeshRenderer.h"
@@ -245,10 +246,10 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 
 /**
  * @brief 破片を空中で回転させ、床で一度跳ね返った後に寿命が来るまで残す
- * @param deltaTime シミュレーションの経過秒数
  */
-void BreakableTableBehaviour::UpdateRuntime(float deltaTime)
+void BreakableTableBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 壊れていない机では、毎フレームすぐ抜ける
 	if (mFragments.empty())
 	{

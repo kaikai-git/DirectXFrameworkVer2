@@ -1,4 +1,5 @@
 ﻿#include "BottleItem.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
@@ -44,8 +45,9 @@ BottleItem::BottleItem(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("ImpactMarkerSize", "着地点マーカーのサイズ", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
 }
 
-void BottleItem::UpdateRuntime(float deltaTime)
+void BottleItem::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 予測線は構えている間だけのものなので、投げた後は構えていた最後の点を残さない。
 	if (mState != BottleState::Wait)
 	{

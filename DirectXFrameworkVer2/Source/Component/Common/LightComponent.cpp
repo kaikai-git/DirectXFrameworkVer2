@@ -62,7 +62,7 @@ void LightComponent::StartRuntime()
 	UpdateSpotConeCos();
 }
 
-void LightComponent::UpdateRuntime(float deltaTime)
+void LightComponent::UpdateRuntime()
 {
 	UpdateLightTransform();
 }

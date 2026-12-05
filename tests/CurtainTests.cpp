@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -265,7 +266,7 @@ namespace
 		curtain->StartRuntime();
 		const Vector3 started = cloth.GetParticles()[58].position;
 		Require(started.y < restHem.y, "Play starts with the cloth hanging");
-		for (int frame = 0; frame < 120; ++frame) curtain->UpdateRuntime(1.0f / 60.0f);
+		for (int frame = 0; frame < 120; ++frame) StepRuntime(curtain, 1.0f / 60.0f);
 		Require(Vector3::Distance(cloth.GetParticles()[58].position, started) > 0.05f, "Play moves the cloth");
 
 		// 保存と復元。
@@ -440,8 +441,8 @@ namespace
 		{
 			for (float time = 0.0f; time < seconds; time += 1.0f / 60.0f)
 			{
-				left->UpdateRuntime(1.0f / 60.0f);
-				right->UpdateRuntime(1.0f / 60.0f);
+				StepRuntime(left, 1.0f / 60.0f);
+				StepRuntime(right, 1.0f / 60.0f);
 			}
 		};
 		// 風のむらで形が少しずつ変わるので、間隔を空けて複数の瞬間を残す。
@@ -473,8 +474,8 @@ namespace
 		int crossingParticles = 0;
 		for (float time = 0.0f; time < 30.0f; time += 1.0f / 60.0f)
 		{
-			left->UpdateRuntime(1.0f / 60.0f);
-			right->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(left, 1.0f / 60.0f);
+			StepRuntime(right, 1.0f / 60.0f);
 			int crossingNow = 0;
 			for (const auto* curtain : { left, right })
 			{
@@ -505,7 +506,7 @@ namespace
 			{
 				for (float time = 0.0f; time < seconds; time += 1.0f / 60.0f)
 				{
-					for (CurtainRenderer* saved : savedCurtains) saved->UpdateRuntime(1.0f / 60.0f);
+					for (CurtainRenderer* saved : savedCurtains) StepRuntime(saved, 1.0f / 60.0f);
 				}
 			};
 			advanceSaved(3.0f);

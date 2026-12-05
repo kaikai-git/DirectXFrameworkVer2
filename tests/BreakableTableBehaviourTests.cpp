@@ -32,6 +32,7 @@
 #include <filesystem>
 #include <iostream>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -148,7 +149,7 @@ namespace
 			"Broken furniture must leave no physical collider in the path");
 
 		scene->UpdateEditor(0.0f);
-		breakable->UpdateRuntime(0.3f);
+		StepRuntime(breakable, 0.3f);
 		std::size_t fragmentCount = 0;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
@@ -188,7 +189,7 @@ namespace
 		constexpr int SettleFrameCount = 180;
 		for (int frame = 0; frame < SettleFrameCount; ++frame)
 		{
-			breakable->UpdateRuntime(FrameTime);
+			StepRuntime(breakable, FrameTime);
 			const float height = centerHeight();
 			hasFallen |= height < previousHeight - HeightTolerance;
 			hasRebounded |= hasFallen && height > previousHeight + HeightTolerance;
@@ -196,10 +197,10 @@ namespace
 		}
 		Require(hasRebounded, "A falling fragment must bounce on its first landing");
 		const Vector3 settledPosition = fragment->GetTransform()->GetWorldPosition();
-		breakable->UpdateRuntime(0.1f);
+		StepRuntime(breakable, 0.1f);
 		Require(fragment->GetTransform()->GetWorldPosition() == settledPosition, "A fragment must settle after its bounce");
 
-		breakable->UpdateRuntime(6.0f);
+		StepRuntime(breakable, 6.0f);
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
 		machine.Update(attack->GetAttackDuration());
@@ -235,8 +236,8 @@ namespace
 		constexpr float FrameTime = 1.0f / 60.0f;
 		for (int frame = 0; frame < 120; ++frame)
 		{
-			dust->UpdateRuntime(FrameTime);
-			splinters->UpdateRuntime(FrameTime);
+			StepRuntime(dust, FrameTime);
+			StepRuntime(splinters, FrameTime);
 		}
 		Require(dustObject->IsDestroyed() && splinterObject->IsDestroyed(), "The one-shot emitters must expire after the particles");
 		scenes.RequestStopPlayMode();
@@ -278,29 +279,29 @@ namespace
 		vision->StartRuntime();
 		ai->StartRuntime();
 		animator->StartRuntime();
-		vision->UpdateRuntime(0.0f);
+		StepRuntime(vision, 0.0f);
 		Require(vision->CanSeeTarget(), "The Alpha enemy must see the player across the table before chasing");
 		const auto settings = ai->SaveComponent();
 		constexpr float FrameTime = 1.0f / 60.0f;
 		for (int frame = 0; frame < 360 && ai->GetCurrentState() != EnemyStateType::Chase; ++frame)
 		{
-			ai->UpdateRuntime(FrameTime);
+			StepRuntime(ai, FrameTime);
 		}
 		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The Alpha enemy must start chasing the detected player");
 		Require(attack->FindBlockingBreakable(end) == table, "The Alpha enemy must be able to reach the table");
-		ai->UpdateRuntime(0.0f);
+		StepRuntime(ai, 0.0f);
 		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The Alpha enemy must select the table for its attack");
 		Require(ai->SaveComponent() == settings, "Selecting the table must preserve the AI settings shown in the Inspector");
 
-		ai->UpdateRuntime(attack->GetHitTiming());
+		StepRuntime(ai, attack->GetHitTiming());
 		Require(!breakable->CanBreak(), "The Alpha enemy's attack must break the kitchen table");
 		Require(ai->SaveComponent() == settings, "Breaking the table must preserve the AI settings shown in the Inspector");
 		Require(navigation.IsStraightWalkable(start, end), "Breaking the kitchen table must open the direct path in the shipped NavMesh");
 		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The attack must finish its follow-through before roaring");
 
 		SoundManager::GetInstance().StopSE(SELabel::Discovery, enemy);
-		ai->UpdateRuntime(attack->GetAttackDuration());
-		animator->UpdateRuntime(0.0f);
+		StepRuntime(ai, attack->GetAttackDuration());
+		StepRuntime(animator, 0.0f);
 		Require(ai->GetCurrentState() == EnemyStateType::Roar && animator->GetCurrentAnimationKey() == "Warden_Cross_Roar_v38",
 			"Only a broken table should lead to the dedicated roar clip");
 
@@ -331,10 +332,10 @@ namespace
 		float lastRoarTime = 0.0f;
 		for (int frame = 0; frame < 600 && ai->GetCurrentState() == EnemyStateType::Roar; ++frame)
 		{
-			skeletalRenderer->UpdateRuntime(FrameTime);
+			StepRuntime(skeletalRenderer, FrameTime);
 			lastRoarTime = skeletalRenderer->GetAnimationTime();
-			ai->UpdateRuntime(FrameTime);
-			animator->UpdateRuntime(FrameTime);
+			StepRuntime(ai, FrameTime);
+			StepRuntime(animator, FrameTime);
 		}
 		Require(lastRoarTime >= clip->GetDurationSeconds() - 0.001 && ai->GetCurrentState() == EnemyStateType::Chase,
 			"The enemy must resume chasing when the non-looping roar reaches its last pose");

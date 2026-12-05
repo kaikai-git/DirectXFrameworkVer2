@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 /** @brief 実際のRaycastを使い、取得マーカーの表示条件と壁越しの調査防止を検証する */
 int main()
@@ -54,7 +55,7 @@ int main()
 		// 判定を1回行い、表示されたマーカーの数を返す。
 		auto countMarkers = [marker]
 		{
-			marker->UpdateRuntime(0.0f);
+			StepRuntime(marker, 0.0f);
 			return marker->GetVisibleMarkers().size();
 		};
 		// 直前の判定で、取得案内へ表示を引き継いだ（今すぐ拾える）マーカーの数を返す。
@@ -72,7 +73,7 @@ int main()
 		Require(countMarkers() == 1, "Unblocked nearby item must show marker");
 		// 照準を合わせていて今すぐ拾えるアイテムは、白い円を描かず取得案内へ表示を引き継ぐ。
 		Require(countPickupMarkers() == 1, "Aimed item within reach must hand over to the pickup prompt");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Unblocked item must be interactable");
 
 		// マーカーは照準を合わせていなくても、表示角度（既定30度）内のアイテムには出す。
@@ -80,7 +81,7 @@ int main()
 		itemObject->GetTransform()->SetLocalPosition(2.5f, 0.0f, 6.0f);
 		Require(countMarkers() == 1, "Marker must not require aiming at the item");
 		Require(countPickupMarkers() == 0, "Item that cannot be picked up yet must show the ring");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(!detector->CanInteract(), "Fixture must place the item outside the aim ray");
 
 		// 距離内で遮るものが無くても、正面から45度離れていてプレイヤーが向いていないアイテムには出さない。
@@ -96,7 +97,7 @@ int main()
 
 		// 照準が少し外れていても、補正範囲内のアイテムは調査対象に選ぶ。Colliderの端はレイから0.7離れている。
 		itemObject->GetTransform()->SetLocalPosition(1.2f, 0.0f, 2.0f);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->FindInteractableObject() == itemObject, "Aim assist must pick an item slightly off the aim ray");
 		Require(countMarkers() == 1 && countPickupMarkers() == 1, "Item picked by aim assist must hand over to the pickup prompt");
 
@@ -107,7 +108,7 @@ int main()
 		// 表示距離の外でも、今すぐ拾える対象は取得案内へ引き継ぎ、拾えるのに何も表示されない状態にしない。
 		itemObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 3.5f);
 		Require(countMarkers() == 1 && countPickupMarkers() == 1, "Pickable item beyond marker distance must hand over to the pickup prompt");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Marker distance must not shorten the detect range");
 		marker->LoadComponent({{"ShowDistance", 15.0f}});
 		itemObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
@@ -132,20 +133,20 @@ int main()
 		scene->StartEditor();
 		wall->StartRuntime();
 		Require(countMarkers() == 0, "Wall between camera and item must hide marker");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(!detector->CanInteract() && !detector->FindInteractableObject(), "Wall must block interaction through it");
 
 		// 対象の面より0.03m手前にある壁の面は、埋め込まれたスイッチなどを想定して遮蔽物にしない。
 		wall->GetTransform()->SetLocalPosition(0.0f, 0.0f, 1.49f);
 		wallCollider->SetSize(4.0f, 4.0f, 0.04f);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Surface within tolerance must not block interaction");
 		// 許容距離0.05mより手前の壁は遮蔽物として扱う。
 		wall->GetTransform()->SetLocalPosition(0.0f, 0.0f, 1.42f);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(!detector->CanInteract(), "Surface beyond tolerance must block interaction");
 		wall->SetActive(false);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Removing the wall must restore interaction");
 
 		// 手前にある子のColliderは、アイテム自身の一部として遮蔽物にしない。
@@ -155,7 +156,7 @@ int main()
 		cap->AddComponent<BoxCollider>()->SetSize(0.2f, 0.2f, 0.2f);
 		scene->StartEditor();
 		Require(countMarkers() == 1, "Child collider of the item must not occlude it");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Child collider of the item must not block interaction");
 		cap->SetActive(false);
 

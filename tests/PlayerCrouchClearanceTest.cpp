@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -91,7 +92,7 @@ int main()
         auto* sideWall = AddBox(*scene, Vector3(1.5f,0,0), Vector3(2,20,20));
         ceiling->SetEnabled(false);
         sideWall->SetEnabled(false);
-        scene->UpdateRuntime(0.0f);
+        StepRuntime(scene, 0.0f);
 
         // シーン登録後に追加し、テストが明示的に進める姿勢遷移だけを実行する。
         auto* mover = player->AddComponent<PlayerMover>();

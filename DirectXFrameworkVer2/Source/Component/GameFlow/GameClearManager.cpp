@@ -78,9 +78,8 @@ void GameClearManager::StartRuntime()
 
 /**
  * @brief 到達を検知して暗転を開始し、文字表示後の新しい決定入力だけでタイトルへ戻る
- * @param deltaTime 前フレームからの経過時間
  */
-void GameClearManager::UpdateRuntime(float deltaTime)
+void GameClearManager::UpdateRuntime()
 {
 	// 演出の経過時間と完了判定はFadeBehaviourが管理し、このComponentは状態遷移だけを扱う。
 	switch (mPhase)

@@ -58,7 +58,7 @@ public:
 	~PlayerDamageVignette() override;
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/**
 	 * @brief 赤みを画面中央まで広げ始める

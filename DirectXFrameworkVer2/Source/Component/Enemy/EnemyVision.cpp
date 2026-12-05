@@ -75,7 +75,7 @@ void EnemyVision::StartRuntime()
 	}
 }
 
-void EnemyVision::UpdateRuntime(float deltaTime)
+void EnemyVision::UpdateRuntime()
 {
 	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
 	mTargetIllumination = mPlayerLightExposure ? mPlayerLightExposure->GetIllumination(): 0.0f;

@@ -22,7 +22,7 @@ public:
 	void StartEditor() override;
 	void StartRuntime() override;
 	
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 private:

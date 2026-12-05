@@ -19,6 +19,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -117,20 +118,20 @@ int main()
         // 起動時の初期化で、前のRuntimeから手動要求を持ち越さないことを確認する。
         clear->RequestGameClear();
         clear->StartRuntime();
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Unrelated contact does not clear");
 
         goalTransform->SetWorldPosition({2.05f, 0.0f, 0.0f});
         goalBox->SetEnabled(false);
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Disabled goal does not clear");
         goalBox->SetEnabled(true);
         properties["ContactMargin"] = 0.0f;
         clear->LoadComponent(properties);
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "No overlap without skin margin");
         properties["ContactMargin"] = 0.06f;
         clear->LoadComponent(properties);
@@ -141,8 +142,8 @@ int main()
          */
         const auto requireRejectedClear = [&](const char* message)
         {
-            clear->UpdateRuntime(0.0f);
-            fade->UpdateRuntime(1.0f);
+            StepRuntime(clear, 0.0f);
+            StepRuntime(fade, 1.0f);
             Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled()
                 && mover->IsEnabled() && camera->IsEnabled() && gameOver->IsEnabled()
                 && InputAction::GetCurrentActionMap() == ActionMap::Player, message);
@@ -170,19 +171,19 @@ int main()
         // 死亡判定そのものを検証し、死亡による操作停止をクリア成立と取り違えないようにする。
         auto* health = player->AddComponent<PlayerHealth>();
         while (!health->IsDead()) health->TakeDamage();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 0.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
             && InputAction::GetCurrentActionMap() == ActionMap::Player, "Dead player cannot clear on contact");
         player->RemoveComponent(health);
         mover->SetEnabled(true);
 
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 0.0f);
         Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
-        fade->UpdateRuntime(0.3f);
-        clear->UpdateRuntime(0.3f);
+        StepRuntime(fade, 0.3f);
+        StepRuntime(clear, 0.3f);
         Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Text hidden during actual fade");
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Decision during fade must not transition");
@@ -194,15 +195,15 @@ int main()
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
         InputAction::SetEnabled(true);
-        fade->UpdateRuntime(0.31f);
+        StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "Resume completes fade before showing text");
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 0.0f);
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Held decision cannot skip clear title");
         decisionHeld = decisionTriggered = false;
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 0.0f);
         decisionHeld = decisionTriggered = true;
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 0.0f);
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Title transition is deferred");
         std::filesystem::current_path(fixture);
         manager.ApplyPendingChanges();
@@ -226,24 +227,24 @@ int main()
         fade = scene->FindGameObjectByUUID(properties.at("FadeObject").get<std::string>())->GetComponent<FadeBehaviour>();
         image = fade->GetOwner()->GetComponent<Image>();
         title = scene->FindGameObjectByUUID(properties.at("GameClearTitleObject").get<std::string>())->GetComponent<UIText>();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 0.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Edit request is ignored");
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
         clear->RequestGameClear();
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 0.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Paused request is ignored");
         clear->RequestGameClear();
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled(), "GUI clear is deferred to Runtime");
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(0.3f);
+        StepRuntime(clear, 0.0f);
+        StepRuntime(fade, 0.3f);
         clear->RequestGameClear();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(0.31f);
+        StepRuntime(clear, 0.0f);
+        StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "GUI clear without goal and duplicate requests");
         manager.Uninit();
         Renderer::UninitDevice();

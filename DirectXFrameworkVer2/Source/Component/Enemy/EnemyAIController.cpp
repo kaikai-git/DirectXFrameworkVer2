@@ -1,4 +1,5 @@
 ﻿#include "EnemyAIController.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "EnemyMover.h"
@@ -155,8 +156,9 @@ void EnemyAIController::StartRuntime()
 	mEnemyStateMachine.Init(&mEnemyAIContext, isCookingAtStart ? EnemyStateType::Cook : EnemyStateType::Patrol);
 }
 
-void EnemyAIController::UpdateRuntime(float deltaTime)
+void EnemyAIController::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// Play中にInspectorで変えた行動速度を反映する。
 	// GameObjectは更新を始める前に倍率を読むため、変更は次のフレームの更新から効く。
 	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());

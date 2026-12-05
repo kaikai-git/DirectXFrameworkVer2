@@ -22,7 +22,7 @@ public:
 	LoadingScreenController(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	float GetDisplayedProgress() const { return mDisplayedProgress; }
 

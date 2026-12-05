@@ -27,6 +27,7 @@
 #include <stdexcept>
 #include <string>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -83,10 +84,10 @@ namespace
 				ITouchReceiver::Send(result.sweep.hitObject, touch);
 			}
 		}
-		fixture.door->UpdateRuntime(FrameTime);
-		fixture.clear->UpdateRuntime(FrameTime);
-		fixture.fade->UpdateRuntime(FrameTime);
-		fixture.returnHint->UpdateRuntime(FrameTime);
+		StepRuntime(fixture.door, FrameTime);
+		StepRuntime(fixture.clear, FrameTime);
+		StepRuntime(fixture.fade, FrameTime);
+		StepRuntime(fixture.returnHint, FrameTime);
 	}
 
 	/**
@@ -211,7 +212,7 @@ namespace
 		for (int frame = 0; frame < 60 * 30 && !fixture.barricade->IsCleared(); ++frame)
 		{
 			fixture.barricade->OnInteracting(fixture.player);
-			fixture.barricade->UpdateRuntime(FrameTime);
+			StepRuntime(fixture.barricade, FrameTime);
 		}
 		Require(fixture.barricade->IsCleared() && !fixture.door->IsLocked(), "All planks must come off and unlock the door");
 

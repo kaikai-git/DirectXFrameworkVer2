@@ -1,4 +1,5 @@
 ﻿#include "WeaponSparkEmitter.h"
+#include "System/GameLoop/GameTime.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -76,8 +77,9 @@ void WeaponSparkEmitter::StartRuntime()
 	mDebugSparkCount = 0;
 }
 
-void WeaponSparkEmitter::UpdateRuntime(float deltaTime)
+void WeaponSparkEmitter::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	EnsureEffects();
 	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。

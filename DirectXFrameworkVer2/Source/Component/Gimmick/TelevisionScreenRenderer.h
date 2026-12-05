@@ -18,7 +18,7 @@ public:
 	TelevisionScreenRenderer(GameObject* owner, int updateOrder = 0);
 	void StartRuntime() override;
 	/** @brief Play中だけ経過時間を進め、Pause・Editで砂嵐が勝手に動くことを防ぐ */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief 電源が変化した時だけ時間をリセットし、再点灯を同じ開始状態にする
 	 * @param poweredOn 点灯する場合true

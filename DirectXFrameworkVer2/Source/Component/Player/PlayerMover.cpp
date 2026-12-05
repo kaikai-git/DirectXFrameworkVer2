@@ -1,4 +1,5 @@
 ﻿#include "PlayerMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "InputAction.h"
 #include <iostream>
 #include "Transform.h"
@@ -77,8 +78,9 @@ void PlayerMover::StartRuntime()
 
 }
 
-void PlayerMover::UpdateRuntime(float deltaTime)
+void PlayerMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 
     mResolvedMove = Vector3::Zero;
     if (mCurrentMoveState == PlayerMoveState::None)return;

@@ -1,4 +1,5 @@
 ﻿#include "LoadingScreenController.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "FadeBehaviour.h"
 #include "GameObject.h"
@@ -76,8 +77,9 @@ void LoadingScreenController::ResolveReferences()
 	mFade = fadeObject ? fadeObject->GetComponent<FadeBehaviour>() : nullptr;
 }
 
-void LoadingScreenController::UpdateRuntime(float deltaTime)
+void LoadingScreenController::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mElapsedSeconds += deltaTime;
 
 	// FadeBehaviourの準備はStartRuntimeで済むが、オブジェクトの開始順は不定なので最初の更新で依頼する。

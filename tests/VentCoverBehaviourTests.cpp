@@ -22,6 +22,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -100,7 +101,7 @@ namespace
 	void HoldOneFrame(VentCoverBehaviour* cover, GameObject* player, float deltaTime)
 	{
 		cover->OnInteracting(player);
-		cover->UpdateRuntime(deltaTime);
+		StepRuntime(cover, deltaTime);
 	}
 
 	/**
@@ -125,7 +126,7 @@ namespace
 		Require(coverFixture.object->GetLayer() == Layer::Interactable, "Cover must join the interactable layer");
 		Require(std::fabs(cover->GetRemainingRatio() - 1.0f) < Epsilon, "Cover must start fully attached");
 		Require(cover->CanHoldProgress(player), "Cover must be removable with empty hands by default");
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == coverFixture.object, "Aim ray must find the cover");
 
 		// 作業音は発生元ごとに管理されるため、カバーのGameObjectを指定して鳴っているかを調べる。
@@ -140,14 +141,14 @@ namespace
 		Require(isRemoveSoundPlaying(), "Remove sound must play while holding");
 		cover->OnInteractEnd(player);
 		Require(!isRemoveSoundPlaying(), "Releasing must stop the remove sound");
-		cover->UpdateRuntime(1.0f);
+		StepRuntime(cover, 1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Releasing must keep the progress but not advance it");
 		Require(!isRemoveSoundPlaying(), "Remove sound must stay stopped after releasing");
 
 		// 視線を外すと終了通知が来なくても進まず、作業音も止まる。
 		HoldOneFrame(cover, player, 0.0f);
 		Require(isRemoveSoundPlaying(), "Holding again must restart the remove sound");
-		cover->UpdateRuntime(1.0f);
+		StepRuntime(cover, 1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Frames without OnInteracting must not advance");
 		Require(!isRemoveSoundPlaying(), "Looking away must stop the remove sound");
 		Require(!cover->IsRemoved(), "Cover must stay attached before the duration");
@@ -166,7 +167,7 @@ namespace
 		Require(!cover->CanHoldProgress(player), "Removed cover must not show the hold prompt");
 
 		// 外れたカバーは調査レイにも移動の判定にも掛からない。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == nullptr, "Removed cover must not be aimed at");
 		Physics::Capsule capsule;
 		capsule.bottom = Vector3(0.0f, -0.5f, 2.0f);

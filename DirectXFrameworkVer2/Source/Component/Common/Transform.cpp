@@ -99,7 +99,7 @@ void Transform::StartRuntime()
 	ResolveParent();
 }
 
-void Transform::UpdateRuntime(float deltaTime)
+void Transform::UpdateRuntime()
 {
 	GetWorldMatrix();
 }

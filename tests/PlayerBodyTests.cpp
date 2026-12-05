@@ -17,6 +17,7 @@
 #include <fstream>
 #include <iostream>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -125,7 +126,7 @@ namespace
 		// 各入力変更後に本番と同じ順に更新し、描画コンポーネントが実際に選んだ登録名を検査する。
 		const auto step = [&](const char* expected)
 		{
-			player->UpdateRuntime(FrameTime);
+			StepRuntime(player, FrameTime);
 			squatTriggered = false;
 			Require(body->SaveComponent().at("AnimationPass") == std::string("Captive_") + expected + "_v01", expected);
 		};
@@ -141,14 +142,14 @@ namespace
 		squatTriggered = true;
 		step("Lower");
 		// しゃがみは0.3秒の遷移中もカメラと同じ親で移動し続ける。
-		for (int frame = 0; frame < 24; ++frame) player->UpdateRuntime(FrameTime);
+		for (int frame = 0; frame < 24; ++frame) StepRuntime(player, FrameTime);
 		step("CrouchWalk");
 		moveInput = {};
 		step("CrouchIdle");
 		Require(camera->GetTransform()->GetLocalPosition().y == 0.0f, "Crouch eye height");
 		squatTriggered = true;
 		step("Lower");
-		for (int frame = 0; frame < 24; ++frame) player->UpdateRuntime(FrameTime);
+		for (int frame = 0; frame < 24; ++frame) StepRuntime(player, FrameTime);
 		step("Idle");
 		const Vector3 offset = camera->GetTransform()->GetWorldPosition() - player->GetTransform()->GetWorldPosition();
 		Require((offset - Vector3(0, 12, 0)).Length() < .001f, "Camera follows player without animation bob");
@@ -194,8 +195,8 @@ namespace
 		Require(configuredBody && configuredAnimator, "Playable scene includes body");
 		animator->StartRuntime();
 		// 本番と同じく、描画側が再生時刻を進めた後にモーション制御が姿勢と配置を決める。
-		body->UpdateRuntime(1.0f / 60.0f);
-		animator->UpdateRuntime(1.0f / 60.0f);
+		StepRuntime(body, 1.0f / 60.0f);
+		StepRuntime(animator, 1.0f / 60.0f);
 		HWND window = CreateWindowExW(0, L"STATIC", L"Player body test", WS_OVERLAPPEDWINDOW,
 			0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Renderer renderer;

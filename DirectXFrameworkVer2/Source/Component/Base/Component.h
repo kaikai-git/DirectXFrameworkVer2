@@ -134,10 +134,9 @@ public:
 	/** @brief Runtimeセッションの開始時、またはセッション中の追加時に初期化する */
 	virtual void StartRuntime();
 	/**
-	 * @brief Play中だけゲーム処理を進める
-	 * @param deltaTime シミュレーションの経過時間
+	 * @brief Play中だけゲーム処理を進める。経過時間が必要な処理はTime::GetDeltaTimeを使う
 	 */
-	virtual void UpdateRuntime(float deltaTime);
+	virtual void UpdateRuntime();
 	/** @brief Edit中に必要な初期化を行う */
 	virtual void StartEditor();
 	/**

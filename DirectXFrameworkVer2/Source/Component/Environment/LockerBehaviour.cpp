@@ -1,4 +1,5 @@
 ﻿#include "LockerBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "FirstPersonCamera.h"
@@ -61,8 +62,9 @@ void LockerBehaviour::StartRuntime()
 	}
 }
 
-void LockerBehaviour::UpdateRuntime(float deltaTime)
+void LockerBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (mLockerState != LockerState::ClosedOutside)
 	{
 		CursorLock::RequestLock();

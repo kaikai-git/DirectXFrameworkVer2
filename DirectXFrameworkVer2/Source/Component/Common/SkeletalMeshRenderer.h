@@ -72,7 +72,7 @@ public:
 	 * スキニング自体は描画直前に行い、同じフレームで後から更新された移動・回転・視線の指定も反映させる。
 	 * イベントは組み込みのPlaySEを処理した後、同じGameObjectのIAnimationEventReceiverへ時刻順に通知する。
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief イベント編集のプレビュー再生中だけ、Edit・Pause中も再生時刻を進める
 	 *

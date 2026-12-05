@@ -1,4 +1,5 @@
 ﻿#include "TelevisionScreenRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include <algorithm>
 #include <cmath>
 
@@ -27,8 +28,9 @@ void TelevisionScreenRenderer::StartRuntime()
 	mAnimationTime = 0.0f;
 }
 
-void TelevisionScreenRenderer::UpdateRuntime(float deltaTime)
+void TelevisionScreenRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (mIsPoweredOn && std::isfinite(deltaTime) && deltaTime > 0.0f)
 	{
 		// 長時間起動しても浮動小数点の精度が落ちないよう、演出時間だけを一分で循環させる。

@@ -1,6 +1,7 @@
 ﻿#include "Game.h"
 #include "DebugInput.h"
 #include "SceneManager.h"
+#include "GameTime.h"
 #include "Debugger.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
@@ -130,7 +131,8 @@ void Game::Update()
             scene->UpdateEditor(deltaTime);
             break;
         case EditorState::Play:
-            scene->UpdateRuntime(deltaTime);
+            Time::BeginFrame(deltaTime);
+            scene->UpdateRuntime();
             //サウンドイベントはゲーム処理の進行と合わせて更新する。
             SoundEventSystem::GetInstance().Update(deltaTime);
             break;

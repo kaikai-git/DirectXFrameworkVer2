@@ -47,7 +47,7 @@ void BoxCollider::FitToMeshBounds(const MeshBounds& bounds)
 
 
 
-void BoxCollider::UpdateRuntime(float deltaTime)
+void BoxCollider::UpdateRuntime()
 {
 }
 

@@ -25,6 +25,7 @@
 #include <stdexcept>
 #include <vector>
 #include <wrl/client.h>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Color;
 using DirectX::SimpleMath::Quaternion;
@@ -299,7 +300,7 @@ int main()
 		int frames = 0;
 		while (cutscene->IsPlaying() && frames < 1000)
 		{
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(cutscene, FrameTime);
 			++frames;
 		}
 		Require(frames >= 359 && frames <= 361, "Cutscene must take about 6 seconds");
@@ -312,55 +313,55 @@ int main()
 
 		// 起き上がった後に一度だけ文字送りし、全文が出てから保持・フェードを始める。
 		Require(!messageText->IsEnabled(), "Message must wait after standing up");
-		cutscene->UpdateRuntime(0.3f);
+		StepRuntime(cutscene, 0.3f);
 		Require(messageText->IsEnabled() && messageText->IsTyping() && messageText->GetDisplayedText().empty(),
 			"Message must start empty after its delay");
 		Require(messageBand->IsEnabled() && Near(messageBand->GetColor().w, 1.0f), "Message band must appear with the first character");
 		Require(messageText->GetText() == "ここはどこだ、はやくここから脱出しなければ", "Opening message must match the requested text");
 		for (int frame = 0; frame < 300 && messageText->IsTyping(); ++frame)
 		{
-			messageText->UpdateRuntime(FrameTime);
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(messageText, FrameTime);
+			StepRuntime(cutscene, FrameTime);
 		}
 		Require(!messageText->IsTyping() && messageText->GetDisplayedText() == messageText->GetText(), "Message must reach the full text");
 		Require(cutscene->IsControlLocked() && !mover->IsEnabled(), "Full text alone must not return control");
-		cutscene->UpdateRuntime(2.5f);
+		StepRuntime(cutscene, 2.5f);
 		Require(Near(messageText->GetOpacity(), 1.0f), "Full text must remain readable during the hold");
-		cutscene->UpdateRuntime(0.5f);
-		cutscene->UpdateRuntime(0.25f);
+		StepRuntime(cutscene, 0.5f);
+		StepRuntime(cutscene, 0.25f);
 		Require(Near(messageText->GetOpacity(), 0.5f), "Message must fade after the hold");
 		Require(Near(messageBand->GetColor().w, 0.5f), "Message band must fade together with the text");
 		Require(cutscene->IsControlLocked() && !mover->IsEnabled() && !camera->IsEnabled(), "Control must stay stopped while the message fades");
 
 		// 文章が完全に消えた時点で、移動・視点操作とプレイヤー用の入力を同時に返す。
-		cutscene->UpdateRuntime(0.25f);
+		StepRuntime(cutscene, 0.25f);
 		Require(!messageText->IsEnabled() && Near(messageText->GetOpacity(), 0.0f), "Message must disappear after fading");
 		Require(!messageBand->IsEnabled() && Near(messageBand->GetColor().w, 0.0f), "Message band must disappear with the text");
 		Require(!cutscene->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled()
 			&& InputAction::GetCurrentActionMap() == ActionMap::Player, "Control must return when the message is gone");
 
 		// 視点操作の基準角が演出後の姿勢へ同期されていれば、操作再開の最初の更新でも視点が飛ばない。
-		camera->UpdateRuntime(FrameTime);
+		StepRuntime(camera, FrameTime);
 		Require(HasRotation(cameraTransform, 0.0f, 0.0f, 0.0f), "First look update must not snap back to the old pitch");
 		Require(HasRotation(player->GetTransform(), 0.0f, 40.0f, 0.0f), "Player yaw must be kept");
 
-		cutscene->UpdateRuntime(10.0f);
+		StepRuntime(cutscene, 10.0f);
 		Require(!messageText->IsEnabled(), "Completed message must not replay on its own");
 
 		// 再再生した演出でも文章を出し直せ、再生途中からやり直しても古い文字を残さない。
 		cutscene->StartRuntime();
-		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
-		cutscene->UpdateRuntime(0.3f);
-		messageText->UpdateRuntime(0.06f);
+		while (cutscene->IsPlaying()) StepRuntime(cutscene, 0.1f);
+		StepRuntime(cutscene, 0.3f);
+		StepRuntime(messageText, 0.06f);
 		Require(messageText->IsTyping() && !messageText->GetDisplayedText().empty(), "Replay must start the message again");
 		cutscene->StartRuntime();
 		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Restart must cancel the previous message");
-		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
+		while (cutscene->IsPlaying()) StepRuntime(cutscene, 0.1f);
 		// 操作を止めている途中からやり直しても、止める前の有効状態を覚えたまま最後には操作を返す。
 		for (int frame = 0; frame < 2000 && cutscene->IsControlLocked(); ++frame)
 		{
-			messageText->UpdateRuntime(FrameTime);
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(messageText, FrameTime);
+			StepRuntime(cutscene, FrameTime);
 		}
 		Require(!cutscene->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled(), "Restarted cutscene must still return control");
 
@@ -369,7 +370,7 @@ int main()
 		silent->LoadComponent({{"PlayerObject", player->GetUUID()}, {"BlackoutObject", blackout->GetUUID()}, {"HudObject", hud->GetUUID()}});
 		silent->StartRuntime();
 		Require(silent->IsControlLocked() && !mover->IsEnabled(), "Cutscene without a message must still stop control");
-		while (silent->IsPlaying()) silent->UpdateRuntime(0.1f);
+		while (silent->IsPlaying()) StepRuntime(silent, 0.1f);
 		Require(!silent->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled()
 			&& InputAction::GetCurrentActionMap() == ActionMap::Player, "Cutscene without a message must return control at once");
 
@@ -380,7 +381,7 @@ int main()
 		skipped->SetEnabled(false);
 		skipped->StartRuntime();
 		Require(!skipped->IsPlaying() && mover->IsEnabled() && Near(blackoutImage->GetColor().w, 0.0f), "Disabled cutscene must not play");
-		skipped->UpdateRuntime(10.0f);
+		StepRuntime(skipped, 10.0f);
 		Require(!messageText->IsEnabled(), "Disabled cutscene must not show the opening message");
 
 		// 演出中に死亡した場合は画面効果を消し、死亡時のカメラ演出のために視点側だけを戻す。
@@ -392,11 +393,11 @@ int main()
 		{
 			health->TakeDamage();
 		}
-		interrupted->UpdateRuntime(FrameTime);
+		StepRuntime(interrupted, FrameTime);
 		Require(!interrupted->IsPlaying() && camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Death must clear effects");
 		Require(hud->IsActive() && marker->IsEnabled(), "Death must restore the HUD");
-		interrupted->UpdateRuntime(10.0f);
+		StepRuntime(interrupted, 10.0f);
 		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Death abort must not show the message");
 		Require(!interrupted->IsControlLocked() && !mover->IsEnabled(), "Death abort must release the lock without returning movement");
 

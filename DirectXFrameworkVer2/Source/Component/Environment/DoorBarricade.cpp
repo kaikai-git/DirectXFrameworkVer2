@@ -1,4 +1,5 @@
 ﻿#include "DoorBarricade.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Component/Item/ItemComponent.h"
 #include "Component/Player/PlayerInventory.h"
@@ -100,8 +101,9 @@ void DoorBarricade::StartRuntime()
 	}
 }
 
-void DoorBarricade::UpdateRuntime(float deltaTime)
+void DoorBarricade::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// OnInteractingは調査レイが当たっている間しか呼ばれず、視線を外すと終了通知も届かない。
 	// 記録を毎回消費することで、終了通知の有無によらず調べていないフレームには進行しない。
 	const bool isHoldRequested = mIsHoldRequested;

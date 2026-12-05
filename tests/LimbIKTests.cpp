@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -98,7 +99,7 @@ namespace
 		float weight,
 		const SkeletalMeshRenderer::LimbIKSettings& settings)
 	{
-		meshRenderer.UpdateRuntime(0.0f);
+		StepRuntime(meshRenderer, 0.0f);
 		meshRenderer.SetLimbIK(wristOffset, weight, settings);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
@@ -112,7 +113,7 @@ namespace
 	 */
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
-		meshRenderer.UpdateRuntime(0.0f);
+		StepRuntime(meshRenderer, 0.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
 	}
@@ -215,7 +216,7 @@ namespace
 			for (const float sampleTime : SampleTimes)
 			{
 				meshRenderer.SetAnimationPhase(sampleTime / PeekClipSeconds);
-				meshRenderer.UpdateRuntime(0.0f);
+				StepRuntime(meshRenderer, 0.0f);
 				meshRenderer.Draw(&renderer);
 				const Matrix twistInForearm = GetNodeMatrix(meshRenderer, twistName.c_str())
 					* GetNodeMatrix(meshRenderer, forearmName.c_str()).Invert();
@@ -420,8 +421,8 @@ namespace
 		scene->StartEditor();
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		scene->UpdateRuntime(0.0f);
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
+		StepRuntime(scene, 0.0f);
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");

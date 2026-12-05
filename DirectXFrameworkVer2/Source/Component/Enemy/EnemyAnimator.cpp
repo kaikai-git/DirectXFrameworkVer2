@@ -1,4 +1,5 @@
 ﻿#include "EnemyAnimator.h"
+#include "System/GameLoop/GameTime.h"
 #include "EnemyAIController.h"
 #include "EnemyMover.h"
 #include "EnemyPeekPlanner.h"
@@ -75,8 +76,9 @@ void EnemyAnimator::StartRuntime()
 	UpdateAnimation();
 }
 
-void EnemyAnimator::UpdateRuntime(float deltaTime)
+void EnemyAnimator::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	UpdateAnimation();
 	UpdatePeekArm();
 	UpdateHeadLook(deltaTime);

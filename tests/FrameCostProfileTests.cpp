@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <iostream>
 #include <wrl/client.h>
+#include "RuntimeTestSupport.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -96,7 +97,7 @@ namespace
 		for (int frame = 0; frame < WarmupFrames + MeasuredFrames; ++frame)
 		{
 			auto start = std::chrono::steady_clock::now();
-			scene->UpdateRuntime(FrameSeconds);
+			StepRuntime(scene, FrameSeconds);
 			const double update = ElapsedMs(start);
 
 			context->Begin(disjoint.Get());

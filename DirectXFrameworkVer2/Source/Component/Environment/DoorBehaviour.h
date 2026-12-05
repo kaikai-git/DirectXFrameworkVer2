@@ -31,9 +31,8 @@ public:
 
 	/**
 	 * @brief ドアの慣性回転を更新し、実際の回転に合わせて軋み音を切り替える
-	 * @param deltaTime 前回の更新からの経過時間
 	 */
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	void OnInteractStart(GameObject* interactor)override;
 	void OnInteracting(GameObject* interactor)override;

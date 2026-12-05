@@ -29,7 +29,7 @@ public:
 	ItemPickupPrompt(GameObject* owner, int updateOrder = 100);
 	/** @brief Edit用の配置確認表示を、Play開始時には対象未検出として隠す */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief 取得対象のアイテムの位置を描画中ウィンドウのカメラで画面へ投影し、案内全体をそこへ移動する
 	 *

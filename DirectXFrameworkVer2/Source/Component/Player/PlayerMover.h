@@ -32,7 +32,7 @@ class PlayerMover : public Component
 public :
 	PlayerMover(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	void UpdateMoveState(const DirectX::XMFLOAT2& moveInput);			//現在の移動状態を更新
 	void UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime);	//移動を更新

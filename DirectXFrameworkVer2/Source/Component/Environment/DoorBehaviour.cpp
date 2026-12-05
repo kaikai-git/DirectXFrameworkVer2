@@ -1,4 +1,5 @@
 ﻿#include "DoorBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
@@ -75,8 +76,9 @@ void DoorBehaviour::SetLocked(bool isLocked)
 	}
 }
 
-void DoorBehaviour::UpdateRuntime(float deltaTime)
+void DoorBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 押され続けている間はOnTouchedで数え直されるため、押すのをやめてから時間がたつと閉じたまま保つのをやめる。
 	mCloseLatchTimer = (std::max)(mCloseLatchTimer - deltaTime, 0.0f);
 

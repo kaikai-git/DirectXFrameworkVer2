@@ -1,4 +1,5 @@
 ﻿#include "SceneCameraController.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 
 #include "CameraComponent.h"
@@ -63,8 +64,9 @@ void SceneCameraController::InitView()
     mYaw = euler.y;
 }
 
-void SceneCameraController::UpdateRuntime(float deltaTime)
+void SceneCameraController::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	UpdateViewInput(deltaTime);
 }
 

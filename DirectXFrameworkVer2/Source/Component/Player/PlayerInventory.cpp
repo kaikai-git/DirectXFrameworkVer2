@@ -44,7 +44,7 @@ void PlayerInventory::StartRuntime()
 	ApplySelection();
 }
 
-void PlayerInventory::UpdateRuntime(float deltaTime)
+void PlayerInventory::UpdateRuntime()
 {
 	if (!mIsEnabled || mSlots.empty())
 	{

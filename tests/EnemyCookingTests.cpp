@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -71,11 +72,11 @@ namespace
 		 */
 		void Update(float deltaTime) const
 		{
-			renderer->UpdateRuntime(deltaTime);
-			ai->UpdateRuntime(deltaTime);
-			mover->UpdateRuntime(deltaTime);
-			agent->UpdateRuntime(deltaTime);
-			animator->UpdateRuntime(deltaTime);
+			StepRuntime(renderer, deltaTime);
+			StepRuntime(ai, deltaTime);
+			StepRuntime(mover, deltaTime);
+			StepRuntime(agent, deltaTime);
+			StepRuntime(animator, deltaTime);
 		}
 	};
 
@@ -124,8 +125,8 @@ namespace
 		}
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		scene->UpdateRuntime(0.0f);
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
+		StepRuntime(scene, 0.0f);
 		Require(NavigationSystem::GetInstance().IsReady(), "AlphaScene navigation must load");
 
 		EnemyParts enemy;
@@ -255,7 +256,7 @@ namespace
 		for (int frame = 0; frame < 60 * 60 && !enemy.mover->HasArrived(); ++frame)
 		{
 			recorder.currentTime = (frame + 1) * FrameTime;
-			clock->UpdateRuntime(FrameTime);
+			StepRuntime(clock, FrameTime);
 			enemy.Update(FrameTime);
 			hasWalked = hasWalked || enemy.animator->GetCurrentAnimationKey() == WalkAnimation;
 			Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Enemy must keep heading to the clock");

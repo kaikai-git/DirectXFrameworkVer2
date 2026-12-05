@@ -42,9 +42,8 @@ public:
 	void StartRuntime() override;
 	/**
 	 * @brief 起き上がりを進め、その後は独白が消えて操作を返すまで更新する
-	 * @param deltaTime シミュレーションの経過時間（秒）
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/**
 	 * @brief 演出の経過時間からカメラ姿勢と画面効果を求める

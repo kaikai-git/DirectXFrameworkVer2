@@ -1,4 +1,5 @@
 ﻿#include "MoveTutorialTrigger.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
@@ -41,8 +42,9 @@ void MoveTutorialTrigger::StartRuntime()
 	ChangeState(TutorialState::WaitingForControl);
 }
 
-void MoveTutorialTrigger::UpdateRuntime(float deltaTime)
+void MoveTutorialTrigger::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mStateElapsedTime += deltaTime;
 
 	switch (mState)

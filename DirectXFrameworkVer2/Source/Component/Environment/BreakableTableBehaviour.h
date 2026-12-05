@@ -25,7 +25,7 @@ public:
 	 */
 	bool TryBreak(GameObject* attacker) override;
 
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 private:
 	/** @brief 破片1つ分の情報 */

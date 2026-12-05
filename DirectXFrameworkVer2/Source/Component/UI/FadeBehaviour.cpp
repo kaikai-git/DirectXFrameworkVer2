@@ -1,4 +1,5 @@
 ﻿#include "FadeBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 
 #include <imgui.h>
@@ -51,8 +52,9 @@ void FadeBehaviour::StartRuntime()
 	}
 }
 
-void FadeBehaviour::UpdateRuntime(float deltaTime)
+void FadeBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!mImage)
 	{
 		return;

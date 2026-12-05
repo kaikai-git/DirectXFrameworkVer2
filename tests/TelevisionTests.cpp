@@ -16,6 +16,7 @@
 #include <stdexcept>
 #include <cstring>
 #include <limits>
+#include "RuntimeTestSupport.h"
 
 /**
  * @brief モデルを読み込まないテストシーンへ実際のSEだけを用意し、ループ再生を検証可能にする
@@ -198,24 +199,24 @@ int main()
 		Require(!tv->IsPoweredOn() && !screen->IsPoweredOn(), "TV must start off");
 		Require(screenObject != otherScreenObject, "Instances must not share screen references");
 		tv->OnInteracted();
-		screen->UpdateRuntime(0.5f);
+		StepRuntime(screen, 0.5f);
 		Require(tv->IsPoweredOn() && screen->IsPoweredOn() && screen->GetAnimationTime() == 0.5f, "On must animate");
 		Require(!otherScreen->IsPoweredOn(), "Other TVs must remain off");
-		tv->UpdateRuntime(0.0f);
+		StepRuntime(tv, 0.0f);
 		Require(screen->GetAnimationTime() == 0.5f, "State sync must not restart animation each frame");
 		screen->UpdateEditor(1.0f);
 		Require(screen->GetAnimationTime() == 0.5f, "Editor update must not advance animation");
 		tv->OnInteracted();
-		screen->UpdateRuntime(3.0f);
+		StepRuntime(screen, 3.0f);
 		Require(!screen->IsPoweredOn() && screen->GetAnimationTime() == 0.0f, "Off must reset and stop animation");
 		tv->SetEnabled(false);
 		tv->OnInteracted();
 		Require(!tv->IsPoweredOn(), "Disabled TV must ignore interaction");
 		tv->SetEnabled(true);
 		tv->SetPoweredOn(true);
-		screen->UpdateRuntime(std::numeric_limits<float>::quiet_NaN());
+		StepRuntime(screen, std::numeric_limits<float>::quiet_NaN());
 		Require(screen->GetAnimationTime() == 0.0f, "Invalid delta must not poison shader time");
-		screen->UpdateRuntime(61.25f);
+		StepRuntime(screen, 61.25f);
 		Require(screen->GetAnimationTime() == 1.25f, "Long sessions must retain bounded animation time");
 		Require(tv->SaveComponent().at("IsPoweredOn") == true, "Power state must serialize");
 		tv->SetPoweredOn(false);
@@ -249,7 +250,7 @@ int main()
 		otherTv->OnInteracted();
 		Require(sound.IsSEPlaying(SELabel::TV, root) && !sound.IsSEPlaying(SELabel::TV, other),
 			"Turning on again must restart one loop");
-		scene->UpdateRuntime(0.25f);
+		StepRuntime(scene, 0.25f);
 		const float beforePause = screen->GetAnimationTime();
 		Require(beforePause > 0.0f, "Play must advance animation");
 		manager.RequestPausePlayMode();
@@ -258,7 +259,7 @@ int main()
 		Require(manager.IsPaused() && screen->GetAnimationTime() == beforePause, "Pause must freeze animation");
 		manager.RequestResumePlayMode();
 		manager.ApplyPendingChanges();
-		scene->UpdateRuntime(0.25f);
+		StepRuntime(scene, 0.25f);
 		Require(screen->GetAnimationTime() > beforePause, "Resume must continue animation");
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();

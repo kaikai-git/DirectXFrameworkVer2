@@ -31,7 +31,7 @@ public:
 	/** @brief Play開始時に進行を初期状態へ戻し、板が残っている間はドアを動かせなくする */
 	void StartRuntime() override;
 
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void UpdateEditor(float deltaTime) override;
 
 	void OnInteractStart(GameObject* interactor) override;

@@ -24,7 +24,7 @@ public:
 	ControlGuide(GameObject* owner, int updateOrder = 100);
 	/** @brief 表示部品を取得し、操作名の列を書き込む。キーの列は最初のUpdateで決める */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 private:
 	GameObjectReference mBackgroundObject;	//一覧の下地を描くImageのオブジェクト

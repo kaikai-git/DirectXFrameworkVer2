@@ -1,4 +1,5 @@
 ﻿#include "GrandfatherClock.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "Component/Item/ItemComponent.h"
@@ -29,8 +30,9 @@ void GrandfatherClock::StartRuntime()
 	SyncInstalledHandVisibility();
 }
 
-void GrandfatherClock::UpdateRuntime(float deltaTime)
+void GrandfatherClock::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 取り付け時の連続した演出音を鳴らし終えたら、それ以降は鳴らさない。
 	if (mRemainingChimeCount <= 0)
 	{

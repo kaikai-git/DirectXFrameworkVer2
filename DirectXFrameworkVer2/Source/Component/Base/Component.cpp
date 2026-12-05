@@ -27,7 +27,7 @@ void Component::StartRuntime()
 
 }
 
-void Component::UpdateRuntime(float deltaTime)
+void Component::UpdateRuntime()
 {
 
 }

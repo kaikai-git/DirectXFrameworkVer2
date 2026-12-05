@@ -35,7 +35,7 @@ public:
 	TitleMenuController(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief 全Componentの更新後の選択状態に合わせて、矢印を選択中の項目へ移す
 	 *

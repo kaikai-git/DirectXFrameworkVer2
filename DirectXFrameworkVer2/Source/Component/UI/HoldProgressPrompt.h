@@ -25,7 +25,7 @@ public:
 	HoldProgressPrompt(GameObject* owner, int updateOrder = 100);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	bool IsVisible() const { return mIsVisible; }
 

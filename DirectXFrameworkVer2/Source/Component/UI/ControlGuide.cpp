@@ -1,4 +1,5 @@
 ﻿#include "ControlGuide.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "Image.h"
@@ -63,8 +64,9 @@ void ControlGuide::StartRuntime()
 	mAppliedVisible.reset();
 }
 
-void ControlGuide::UpdateRuntime(float deltaTime)
+void ControlGuide::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	(void)deltaTime;
 
 	const bool isVisible = InputAction::GetCurrentActionMap() == mVisibleActionMap;

@@ -36,6 +36,7 @@
 #include <thread>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 namespace
@@ -51,7 +52,7 @@ namespace
 	void StepFrame()
 	{
 		SceneManager& manager = SceneManager::GetInstance();
-		manager.GetCurrentScene()->UpdateRuntime(FrameSeconds);
+		StepRuntime(manager.GetCurrentScene(), FrameSeconds);
 		manager.ApplyPendingChanges();
 	}
 
@@ -482,7 +483,7 @@ namespace
 		// 読み込み中でないと進捗を確認用に自動再生するので、バーがおよそ半分まで伸びて文字が見える時点まで進める。
 		for (int frame = 0; frame < 180; ++frame)
 		{
-			scene->UpdateRuntime(FrameSeconds);
+			StepRuntime(scene, FrameSeconds);
 		}
 		const auto* controller = scene->FindGameObject("LoadingBackground")->GetComponent<LoadingScreenController>();
 		const float displayed = controller->GetDisplayedProgress();

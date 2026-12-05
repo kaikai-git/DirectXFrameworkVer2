@@ -1,4 +1,5 @@
 ﻿#include "FirstPersonCamera.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "SceneManager.h"
 #include "InputAction.h"
@@ -71,8 +72,9 @@ void FirstPersonCamera::SyncLookAnglesFromTransform()
 	mYaw = mTransform->QuaternionToEuler(yawSource).y;
 }
 
-void FirstPersonCamera::UpdateRuntime(float deltaTime)
+void FirstPersonCamera::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (mIsDeathCameraPlaying)
 	{
 		UpdateDeathCamera(deltaTime);

@@ -1,4 +1,5 @@
 ﻿#include "ParticleEmitter.h"
+#include "System/GameLoop/GameTime.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SceneManager.h"
@@ -60,8 +61,9 @@ void ParticleEmitter::StartRuntime()
 	}
 }
 
-void ParticleEmitter::UpdateRuntime(float deltaTime)
+void ParticleEmitter::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	Simulate(deltaTime, mIsPlaying);
 	// 使い捨ての発生元は、粒が残っている間に消すと飛んでいる途中の粒まで消えるため、全て消えてから破棄する。
 	if (mDestroyWhenFinished && mOwner && IsFinished())

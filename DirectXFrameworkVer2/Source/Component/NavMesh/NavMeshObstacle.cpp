@@ -41,7 +41,7 @@ void NavMeshObstacle::StartRuntime()
     RefreshBlock();
 }
 
-void NavMeshObstacle::UpdateRuntime(float)
+void NavMeshObstacle::UpdateRuntime()
 {
     RefreshBlock();
 }

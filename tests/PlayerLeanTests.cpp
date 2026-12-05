@@ -14,6 +14,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Matrix;
 using DirectX::SimpleMath::Vector3;
@@ -61,8 +62,8 @@ namespace
 	{
 		for (int i = 0; i < frames; ++i)
 		{
-			mover->UpdateRuntime(FrameTime);
-			camera->UpdateRuntime(FrameTime);
+			StepRuntime(mover, FrameTime);
+			StepRuntime(camera, FrameTime);
 		}
 	}
 

@@ -2,11 +2,11 @@
 #include "Component.h"
 #include "ComponentFactory.h"
 #include "DebugDraw.h"
+#include "System/GameLoop/GameTime.h"
 #include "IShadowCaster.h"
 #include "Renderer.h"
 #include "SceneManager.h"
 #include <algorithm>
-#include <cmath>
 #include <sstream>
 #include "Physics/RandomUtility.h"
 #include "Transform.h"
@@ -227,31 +227,24 @@ void GameObject::SetTimeScale(float timeScale)
 }
 
 /**
- * @brief 有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
- * @param deltaTime シミュレーションの経過時間
+ * @brief 有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
  */
-void GameObject::UpdateRuntime(float deltaTime)
+void GameObject::UpdateRuntime()
 {
-	if (!IsActive())return;
+	if (!IsActive()) return;
 
-	// 倍率を掛けた経過時間を一度に渡すと、1回の移動量が大きくなって壁をすり抜けたり、
-	// 到着判定の距離を飛び越えて目的地を通り過ぎたりする。
-	// 1回あたりの経過時間が元の1フレーム分を超えない回数に分割し、通常速度と同じ刻み幅で更新を繰り返す。
+	// ここで倍率を確定し、Componentが更新中に倍率を変更しても次のフレームから反映する。
 	// 倍率0でも1回は更新し、経過時間0のまま知覚やデバッグ設定の反映だけは続けさせる。
-	const int stepCount = (std::max)(1, static_cast<int>(std::ceil(mTimeScale)));
-	const float stepDeltaTime = deltaTime * mTimeScale / static_cast<float>(stepCount);
+	const Time::ScopedDeltaTime scopedDeltaTime(Time::GetUnscaledDeltaTime() * mTimeScale);
 
-	for (int step = 0; step < stepCount; ++step)
+	for (auto& comp : mComponents)
 	{
-		for (auto& comp : mComponents)
+		if (comp->IsEnabled())
 		{
-			if (comp->IsEnabled())
-			{
-				// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
-				// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
-				DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
-				comp->UpdateRuntime(stepDeltaTime);
-			}
+			// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
+			// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
+			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
+			comp->UpdateRuntime();
 		}
 	}
 }

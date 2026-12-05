@@ -23,7 +23,7 @@ public:
 	LighterFlameRenderer(GameObject* owner, int updateOrder = 100);
 	/** @brief シーンごとのライト強度を基準値として記録し、点火演出を初期化する */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void UpdateEditor(float deltaTime) override;
 	void DrawTransparent(Renderer* renderer) override;
 	/** @brief 点火・有効状態をまとめて判定する @return 描画対象ならtrue */

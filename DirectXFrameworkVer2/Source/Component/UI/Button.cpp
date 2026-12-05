@@ -48,7 +48,7 @@ void Button::StartRuntime()
 	ApplyVisualState();
 }
 
-void Button::UpdateRuntime(float)
+void Button::UpdateRuntime()
 {
 	//コンポーネントまたはボタンが無効なら入力を受け付けない
 	if (!IsEnabled() || !mInteractable)

@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -52,8 +53,8 @@ namespace
 		scene->StartEditor();
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		scene->UpdateRuntime(0.0f);
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
+		StepRuntime(scene, 0.0f);
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
@@ -91,12 +92,12 @@ namespace
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
 		// 首を回していない姿勢を描くと頭の姿勢が取れるようになり、プレイヤーは体の視野の外にいるので見えない。
-		meshRenderer->UpdateRuntime(0.0f);
+		StepRuntime(meshRenderer, 0.0f);
 		meshRenderer->Draw(&renderer);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after skinning");
 		std::cout << "Head height above feet: " << (headPosition.y - enemyPosition.y)
 			<< ", head yaw from body: " << HorizontalAngleDegrees(bodyForward, headForward) << " degrees\n";
-		vision->UpdateRuntime(0.0f);
+		StepRuntime(vision, 0.0f);
 		Require(!vision->CanSeeTarget(), "Player outside the face's view angle must not be seen");
 
 		// 描画後に体が移動しても、頭の位置は前回の姿勢のまま取り残されず体と一緒に動く。
@@ -108,14 +109,14 @@ namespace
 		enemyTransform->SetWorldPosition(enemyPosition);
 
 		// 首をプレイヤーへ向けると、顔の向きが可動範囲の端まで回り、同じ位置のプレイヤーが視野に入る。
-		meshRenderer->UpdateRuntime(0.0f);
+		StepRuntime(meshRenderer, 0.0f);
 		meshRenderer->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, SkeletalMeshRenderer::LookAtSettings{});
 		meshRenderer->Draw(&renderer);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after turning the head");
 		const float turnedYaw = HorizontalAngleDegrees(bodyForward, headForward);
 		std::cout << "Turned head yaw from body: " << turnedYaw << " degrees\n";
 		Require(std::fabs(turnedYaw - 70.0f) < 2.0f, "Head must turn to its yaw limit toward the player");
-		vision->UpdateRuntime(0.0f);
+		StepRuntime(vision, 0.0f);
 		Require(vision->CanSeeTarget(), "Player in front of the turned face must be seen");
 
 		renderer.UninitWindow();

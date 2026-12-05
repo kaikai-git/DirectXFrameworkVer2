@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 using nlohmann::json;
@@ -153,7 +154,7 @@ int main()
         targetCapsule->SetRadius(1);
         targetCapsule->SetHeight(4);
         scene->Instantiate(std::move(targetObject));
-        scene->UpdateRuntime(0);
+        StepRuntime(scene, 0);
         Physics::Capsule moving{Vector3(0,-1,0), Vector3(0,1,0), 1};
         auto hit = Physics::CapsuleCast(moving, Vector3(10,0,0));
         Require(hit.isHit && hit.hitCollider == targetCapsule && std::fabs(hit.distance - 3) < 0.002f && hit.normal.x < -0.99f, "Capsule cast target");
@@ -192,7 +193,7 @@ int main()
         secondWall->SetSize(40,20,2);
         secondWall->SetEnabled(false);
         scene->Instantiate(std::move(secondWallObject));
-        scene->UpdateRuntime(0);
+        StepRuntime(scene, 0);
 
         GameObject player;
         auto* playerCapsule = player.AddComponent<CapsuleCollider>();
@@ -273,7 +274,7 @@ int main()
         auto* carpet = carpetObject->AddComponent<BoxCollider>();
         carpet->SetSize(20,0.01f,20);
         scene->Instantiate(std::move(carpetObject));
-        scene->UpdateRuntime(0);
+        StepRuntime(scene, 0);
         Vector3 carpetPosition = Vector3::Zero;
         float previousCarpetY = 0.0f;
         for (int frame = 0; frame < 6; ++frame)

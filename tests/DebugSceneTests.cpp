@@ -28,6 +28,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -106,9 +107,9 @@ int main()
 		CheckScene(scene);
 		// ランダムな巡回先へ向きを変える前に、保存された初期配置での視認を確認する。
 		auto* vision = scene->FindGameObject("Enemy")->GetComponent<EnemyVision>();
-		vision->UpdateRuntime(0.0f);
+		StepRuntime(vision, 0.0f);
 		Require(vision->GetTarget() == scene->FindGameObject("Player") && vision->CanSeeTarget(), "Enemy must detect the player through the minimal marker setup");
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		CheckScene(scene);
 		manager.RequestPausePlayMode(); manager.ApplyPendingChanges();
 		Require(manager.IsPaused(), "Pause transition");

@@ -196,7 +196,7 @@ public:
 	EnemyAreaAwareness(GameObject* owner, int updateOrder = 35);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void StartEditor() override;
 	void UpdateEditor(float deltaTime) override;
 	void DrawDebug(Renderer* renderer) override;

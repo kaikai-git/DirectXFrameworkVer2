@@ -20,6 +20,7 @@
 #include <limits>
 #include <stdexcept>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
@@ -135,18 +136,18 @@ namespace
 		f.flame->StartRuntime();
 		Require(Near(f.flame->GetBaseLightIntensity(), 5.2f), "Scene intensity baseline");
 		Require(f.item->Use({}) == ItemUseResult::Succeeded && f.item->IsLit(), "Use ignition");
-		f.flame->UpdateRuntime(0);
+		StepRuntime(f.flame, 0);
 		Require(Near(f.flame->GetIgnitionProgress(), 0), "Ignition starts at zero");
-		f.flame->UpdateRuntime(0.06f);
+		StepRuntime(f.flame, 0.06f);
 		Require(f.flame->GetIgnitionProgress() > 0.5f && f.flame->GetIgnitionProgress() < 1, "Ease-out ignition");
-		f.flame->UpdateRuntime(0.06f);
+		StepRuntime(f.flame, 0.06f);
 		Require(Near(f.flame->GetIgnitionProgress(), 1), "Ignition duration");
 		Require(f.item->Use({}) == ItemUseResult::Succeeded && !f.item->IsLit()
 			&& !f.flame->ShouldDraw() && Near(f.flame->GetIgnitionProgress(), 0), "Immediate extinction without update");
-		f.flame->UpdateRuntime(0.01f);
-		f.item->Use({}); f.flame->UpdateRuntime(0);
+		StepRuntime(f.flame, 0.01f);
+		f.item->Use({}); StepRuntime(f.flame, 0);
 		Require(Near(f.flame->GetIgnitionProgress(), 0), "Re-ignition reset");
-		f.flame->UpdateRuntime(0.2f);
+		StepRuntime(f.flame, 0.2f);
 		for (int step = 0; step < 6000; ++step)
 		{
 			const float flicker = Flame::CalculateFlicker(step * 0.01f, f.flame->GetPhase());
@@ -156,7 +157,7 @@ namespace
 		Require(Flame::CalculatePhase("instance-a") != Flame::CalculatePhase("instance-b"), "Per-instance phase");
 		for (int step = 0; step < 100; ++step)
 		{
-			f.flame->UpdateRuntime(0.01f);
+			StepRuntime(f.flame, 0.01f);
 			Require(f.light->GetIntensity() >= 5.2f * 0.85f && f.light->GetIntensity() <= 5.2f * 1.15f, "Light flicker range");
 		}
 		const float time = f.flame->GetAnimationTime(), intensity = f.light->GetIntensity();
@@ -164,7 +165,7 @@ namespace
 		Require(Near(time, f.flame->GetAnimationTime()) && Near(intensity, f.light->GetIntensity())
 			&& f.flame->GetFrameSample().frameA == 0 && Near(f.flame->GetFrameSample().blend, 0), "Edit/Pause freezes time, first frame and light");
 		f.flame->LoadComponent({ {"LightFlickerAmount", 0.0f} });
-		f.flame->UpdateRuntime(0.1f);
+		StepRuntime(f.flame, 0.1f);
 		Require(Near(f.light->GetIntensity(), 5.2f), "Zero light flicker preserves baseline");
 		auto other = MakeFixture();
 		other.light->SetIntensity(1.0f); other.flame->StartRuntime();

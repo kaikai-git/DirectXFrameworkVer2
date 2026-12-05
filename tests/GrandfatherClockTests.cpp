@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 /**
  * @brief 実際の音声再生を起動せず、時計が通知した音イベントを数える
@@ -174,25 +175,25 @@ int main()
 		Require(savedClock->SaveComponent().at("CallClockNum") == 4 &&
 			savedClock->SaveComponent().at("ChimeIntervalSeconds") == 2.0f,
 			"Chime count and interval must be saved as component properties");
-		savedClock->UpdateRuntime(10.0f);
+		StepRuntime(savedClock, 10.0f);
 		Require(soundProbe.chimeCount == 0, "A clock loaded as installed must not chime again at Play start");
 		savedClock->LoadComponent({ { "InstalledHandObject", savedHand->GetUUID() },
 			{ "IsHandInstalled", false }, { "CallClockNum", 4 }, { "ChimeIntervalSeconds", 2.0f } });
 		savedClock->StartRuntime();
-		savedClock->UpdateRuntime(10.0f);
+		StepRuntime(savedClock, 10.0f);
 		Require(soundProbe.chimeCount == 0, "Uninstalled clock must stay silent");
 		Require(savedClock->OnItemUsed(*minuteHand, savedContext) == ItemUseResult::Succeeded &&
 			soundProbe.chimeCount == 1, "Installing the hand must emit the first chime immediately");
-		savedClock->UpdateRuntime(1.0f);
+		StepRuntime(savedClock, 1.0f);
 		Require(soundProbe.chimeCount == 1, "The next chime must wait for the configured interval");
-		savedClock->UpdateRuntime(1.0f);
+		StepRuntime(savedClock, 1.0f);
 		Require(soundProbe.chimeCount == 2, "Clock must emit the next chime at the configured interval");
-		savedClock->UpdateRuntime(4.5f);
+		StepRuntime(savedClock, 4.5f);
 		Require(soundProbe.chimeCount == 3, "A long frame must emit only once");
-		savedClock->UpdateRuntime(1.5f);
+		StepRuntime(savedClock, 1.5f);
 		Require(soundProbe.chimeCount == 4, "Clock must carry fractional time to the next chime");
-		savedClock->UpdateRuntime(10.0f);
-		savedClock->UpdateRuntime(10.0f);
+		StepRuntime(savedClock, 10.0f);
+		StepRuntime(savedClock, 10.0f);
 		Require(soundProbe.chimeCount == 4, "Clock must stop after chiming CallClockNum times");
 		SoundEventSystem::GetInstance().RemoveObserver(&soundProbe);
 		SoundEventSystem::GetInstance().Clear();

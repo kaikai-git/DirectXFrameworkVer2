@@ -52,7 +52,7 @@ void PlayerColliderMarker::StartRuntime()
 	}
 }
 
-void PlayerColliderMarker::UpdateRuntime(float deltaTime)
+void PlayerColliderMarker::UpdateRuntime()
 {
 	// 判定側が回収しないフレームでも、デバッグ表示されるマーカーを姿勢に追従させる。
 	ApplyCrouchPose();

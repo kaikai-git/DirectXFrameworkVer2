@@ -23,6 +23,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 /**
  * @brief 実際の調査レイとシーン設定を使い、UIの親子構成、取得距離、遮蔽と取得案内の表示条件を検証する
@@ -130,20 +131,20 @@ int main()
 		controller->StartRuntime();
 		Require(!key->IsEnabled() && !name->IsEnabled() && !background->IsEnabled() && !marker->IsEnabled(), "Play start must hide all parts");
 		InputAction::ChangeActionMap(ActionMap::Player);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Fixture ray must hit item");
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && name->GetText() == "空き瓶" && background->IsEnabled() && marker->IsEnabled(), "Item prompt missing");
 		Require(key->SaveComponent().at("ImagePass") == "prompt_pad_a", "Initial pad icon mismatch");
 		// シーンに保存された拡張後の距離で、検出結果と取得案内の表示が一致することを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(detector->FindInteractableObject() == bottle && key->IsEnabled() && name->IsEnabled(),
 			"Extended scene reach must detect the item and show the pickup prompt");
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, unreachableDistance);
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!detector->CanInteract() && !key->IsEnabled() && !name->IsEnabled(),
 			"Item beyond the extended reach must hide the pickup prompt");
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
@@ -154,42 +155,42 @@ int main()
 		scene->StartEditor();
 		wall->StartRuntime();
 		// リーチを伸ばしても、途中の壁を越えて取得できる案内を出してはならない。
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!detector->CanInteract() && !key->IsEnabled() && !name->IsEnabled(),
 			"Wall must block the pickup prompt within the extended reach");
 		wall->SetActive(false);
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		item->SetEnabled(false);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled(), "Item Enable must not differ from pickup rules");
 		InputAction::ChangeActionMap(ActionMap::UI);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled() && !name->IsEnabled(), "UI action map must hide prompt");
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		InputAction::ChangeActionMap(ActionMap::Player);
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && name->IsEnabled(), "Returning to the player map must restore the pickup prompt");
 		detector->SetEnabled(false);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Disabled detector must hide prompt");
 		detector->SetEnabled(true);
 		player->SetActive(false);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Inactive detector owner must hide prompt");
 		player->SetActive(true);
 		controller->LoadComponent({{"DetectorObject", ""}, {"GamepadIconKey", "prompt_key_f"}});
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && key->SaveComponent().at("ImagePass") == "prompt_key_f", "Tag fallback or changed icon key failed");
 		controller->LoadComponent({{"DetectorObject", "missing-object"}});
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Missing explicit detector must not fall back");
 		controller->LoadComponent({{"DetectorObject", player->GetUUID()}});
 		bottle->GetTransform()->SetLocalPosition(10.0f, 0.0f, 2.0f);
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Looking away must hide prompt");
 		GameObject* television = GameObject::Instantiate("Television");
 		television->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
@@ -197,9 +198,9 @@ int main()
 		television->AddComponent<BoxCollider>();
 		television->AddComponent<Television>();
 		scene->StartEditor();
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "TV must remain interactable");
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
 		television->SetActive(false);
 
@@ -210,30 +211,30 @@ int main()
 		lightSwitchObject->AddComponent<BoxCollider>();
 		auto* lightSwitch = lightSwitchObject->AddComponent<LightSwitch>();
 		scene->StartEditor();
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && marker->IsEnabled() && !name->IsEnabled() && !background->IsEnabled(),
 			"Light switch must show only the key and chevron");
 		// 押しても反応しない無効なスイッチには、押せるように見える案内を出さない。
 		lightSwitch->SetEnabled(false);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled() && !marker->IsEnabled(), "Disabled light switch must not show the prompt");
 		lightSwitchObject->SetActive(false);
 		// 案内表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		GameObject* pickupTarget = detector->FindInteractableObject();
 		Require(pickupTarget == bottle, "Extended reach must select the item for pickup");
 		pickupTarget->GetComponent<ItemComponent>()->OnInteracted(player);
 		Require(item->IsInInventory(), "Pickup must still work for disabled ItemComponent");
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Pickup must immediately hide prompt");
-		detector->UpdateRuntime(0.0f);
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled() && !name->IsEnabled(), "Picked-up item must keep the pickup prompt hidden");
 		name->GetOwner()->Destroy();
 		key->GetOwner()->Destroy();
-		controller->UpdateRuntime(0.0f);
+		StepRuntime(controller, 0.0f);
 		Require(!background->IsEnabled() && !marker->IsEnabled(), "Destroyed optional parts must be safe");
 
 		// 案内はアイテムの位置へ追従させるため、ワールド座標を親の中心基準のUI座標へ正しく変換できることを確かめる。

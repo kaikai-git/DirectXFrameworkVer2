@@ -30,7 +30,7 @@ void Television::StartEditor()
 	SyncScreen();
 }
 
-void Television::UpdateRuntime(float)
+void Television::UpdateRuntime()
 {
 	SyncScreen();
 	SyncSound();

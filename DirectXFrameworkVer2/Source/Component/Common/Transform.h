@@ -30,7 +30,7 @@ class Transform :public Component
     std::vector<Transform*>mChildren;                     //子供のTrasformコンポ―ネント
 public:
     void StartRuntime()override;
-    void UpdateRuntime(float deltaTime)override;
+    void UpdateRuntime()override;
 	void StartEditor() override;
 	void UpdateEditor(float deltaTime) override;
 

@@ -35,7 +35,7 @@ public:
 	WeaponSparkEmitter(GameObject* owner, int updateOrder = 100);
 	/** @brief 前回のPlayの粒と接点の記録を捨て、刃の頂点を読み込み直す */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void DrawTransparent(Renderer* renderer) override;
 	/** @brief 接点を球で表示し、床をこすっていると判定した間は色を変えて、しきい値の調整に使えるようにする */
 	void DrawDebug(Renderer* renderer) override;

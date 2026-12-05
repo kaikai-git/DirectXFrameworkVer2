@@ -33,6 +33,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -174,7 +175,7 @@ namespace
 	void HoldOneFrame(DoorBarricade* barricade, GameObject* player, float deltaTime)
 	{
 		barricade->OnInteracting(player);
-		barricade->UpdateRuntime(deltaTime);
+		StepRuntime(barricade, deltaTime);
 	}
 
 	/**
@@ -287,8 +288,8 @@ namespace
 		/** @brief 視線判定と案内UIを1フレーム更新し、案内が表示されたかを返す */
 		const auto isPromptShown = [&]
 		{
-			playerFixture.detector->UpdateRuntime(0.0f);
-			promptFixture.prompt->UpdateRuntime(0.0f);
+			StepRuntime(playerFixture.detector, 0.0f);
+			StepRuntime(promptFixture.prompt, 0.0f);
 			return promptFixture.prompt->IsVisible();
 		};
 
@@ -298,7 +299,7 @@ namespace
 		Require(CountActivePlanks(barricade) == 3, "All planks must start attached");
 
 		// 手前の板が視線を遮ると調べられなくなるため、子の板を挟んでもドアを検出できることを確かめる。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == doorFixture.door, "Planks must not hide the door from the aim ray");
 
 		// バールを持っていない間は、いくら調べても進まない。
@@ -342,11 +343,11 @@ namespace
 
 		// 視線を外すと案内は消え、終了通知が来なくても進まない。
 		playerFixture.camera->GetTransform()->SetLocalPosition(50.0f, 0.0f, 0.0f);
-		barricade->UpdateRuntime(1.0f);
+		StepRuntime(barricade, 1.0f);
 		Require(!isPromptShown(), "Prompt must hide when looking away");
 		Require(std::fabs(barricade->GetRemainingRatio() - 1.0f) < Epsilon, "Looking away must not advance");
 		playerFixture.camera->GetTransform()->SetLocalPosition(0.0f, 0.0f, 0.0f);
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 
 		// 指定時間を枚数で等分した区間ごとに1枚ずつ外れる。6秒・3枚なら2秒ごと。
 		barricade->OnInteractStart(player);
@@ -367,7 +368,7 @@ namespace
 		const float ratioAtRelease = barricade->GetRemainingRatio();
 		for (int frame = 0; frame < 300; ++frame)
 		{
-			barricade->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(barricade, 1.0f / 60.0f);
 		}
 		Require(std::fabs(barricade->GetRemainingRatio() - ratioAtRelease) < Epsilon, "Releasing must keep the progress");
 		Require(CountActivePlanks(barricade) == 1, "Releasing must not restore removed planks");
@@ -377,7 +378,7 @@ namespace
 		HoldOneFrame(barricade, player, 0.1f);
 		const float ratioAfterHold = barricade->GetRemainingRatio();
 		Require(ratioAfterHold < ratioAtRelease, "Holding again must resume");
-		barricade->UpdateRuntime(0.1f);
+		StepRuntime(barricade, 0.1f);
 		Require(std::fabs(barricade->GetRemainingRatio() - ratioAfterHold) < Epsilon, "One notification must advance a single frame");
 
 		// 板が残っている間は、ドアを掴めない。
@@ -392,7 +393,7 @@ namespace
 
 		// 指定時間に達すると最後の板が外れ、ドアが解放されて案内も消える。
 		// 長押しのまま板が外れても、掴む処理を経ていないドアは動かさず落ちもしない。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		HoldOneFrame(barricade, player, 2.0f);
 		Require(barricade->IsCleared() && barricade->GetRemovedPlankCount() == 3, "All planks must come off at the duration");
 		Require(CountActivePlanks(barricade) == 0, "No plank must remain");
@@ -504,7 +505,7 @@ namespace
 
 		// 進めても保存内容は変わらない。
 		barricade->StartRuntime();
-		barricade->UpdateRuntime(0.0f);
+		StepRuntime(barricade, 0.0f);
 		Require(barricade->SaveComponent() == saved, "Starting Play must not change the saved settings");
 
 		// 保存された進行は無いので、旧シーンのキーが無くても既定値で動く。
@@ -694,9 +695,9 @@ namespace
 		/** @brief 本番のパス順で1フレーム描き、画像へ保存して白に近い画素を返す */
 		const auto capture = [&](const wchar_t* fileName)
 		{
-			playerFixture.detector->UpdateRuntime(0.0f);
-			barricade->UpdateRuntime(0.0f);
-			promptFixture.prompt->UpdateRuntime(0.0f);
+			StepRuntime(playerFixture.detector, 0.0f);
+			StepRuntime(barricade, 0.0f);
+			StepRuntime(promptFixture.prompt, 0.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			renderer.ApplyPostProcess(false);
 			renderer.BeginUIPass();
@@ -837,16 +838,16 @@ namespace
 		}
 
 		InputAction::ChangeActionMap(ActionMap::Player);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->FindInteractableObject() == doorObject, "Aim ray must reach the entrance door through the real scene");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(!prompt->IsVisible(), "Prompt must stay hidden before the crowbar is picked up");
 		Require(door->IsLocked(), "Entrance door must start locked");
 
 		// 本物のバールを拾って手に持つと、案内が出る。
 		crowbar->OnInteracted(player);
 		Require(crowbar->IsHeld(), "Crowbar must be in hand");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(prompt->IsVisible(), "Prompt must appear with the real crowbar");
 
 		constexpr UINT Width = 1280;
@@ -864,7 +865,7 @@ namespace
 		/** @brief 本番のパス順とポストプロセスで1フレーム描き、画像へ保存する */
 		const auto capture = [&](const wchar_t* fileName)
 		{
-			prompt->UpdateRuntime(0.0f);
+			StepRuntime(prompt, 0.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			renderer.ApplyPostProcess(true);
 			renderer.BeginUIPass();
@@ -885,7 +886,7 @@ namespace
 		// 玄関は回転なしで置かれているので、解放後に掴んでも向きが飛ばず、動かすと開く。
 		HoldOneFrame(barricade, player, 2.0f);
 		Require(barricade->IsCleared() && !door->IsLocked(), "Entrance door must unlock at the duration");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(!prompt->IsVisible(), "Prompt must hide when the door is free");
 		const Quaternion closedRotation = doorObject->GetTransform()->GetWorldRotation();
 		door->OnInteractStart(player);

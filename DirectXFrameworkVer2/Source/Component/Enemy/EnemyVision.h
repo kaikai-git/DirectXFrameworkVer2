@@ -46,7 +46,7 @@ public:
     EnemyVision(GameObject* owner, int updateOrder = 30);
 
     void StartRuntime() override;
-    void UpdateRuntime(float deltaTime) override;
+    void UpdateRuntime() override;
     void DrawDebug(Renderer* renderer) override;
     DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
     void DebugComponent() override;

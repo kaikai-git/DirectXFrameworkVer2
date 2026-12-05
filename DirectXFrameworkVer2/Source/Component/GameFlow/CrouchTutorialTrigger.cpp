@@ -1,4 +1,5 @@
 ﻿#include "CrouchTutorialTrigger.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
@@ -38,8 +39,9 @@ void CrouchTutorialTrigger::StartRuntime()
 	ChangeState(TutorialState::WaitingForCoverRemoval);
 }
 
-void CrouchTutorialTrigger::UpdateRuntime(float deltaTime)
+void CrouchTutorialTrigger::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mStateElapsedTime += deltaTime;
 
 	switch (mState)

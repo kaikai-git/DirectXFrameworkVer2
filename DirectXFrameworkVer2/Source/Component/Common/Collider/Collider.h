@@ -35,7 +35,7 @@ public:
 		Mesh
 	};
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 	void Draw(Renderer* renderer)override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::Collider; }
 	virtual ColliderShape GetShape() const = 0;

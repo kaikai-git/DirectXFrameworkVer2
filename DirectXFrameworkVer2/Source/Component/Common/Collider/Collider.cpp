@@ -53,7 +53,7 @@ void Collider::FitToMeshBounds(const MeshBounds& bounds)
 
 
 
-void Collider::UpdateRuntime(float deltaTime)
+void Collider::UpdateRuntime()
 {
 
 }

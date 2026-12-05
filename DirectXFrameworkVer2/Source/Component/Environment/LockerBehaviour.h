@@ -63,7 +63,7 @@ private:
 public:
 	LockerBehaviour(GameObject* owner, int updateOrder = 100);
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void ApplyRotation(float deltaTime);
 	void DebugComponent() override;
 	void OnInteracted()override;

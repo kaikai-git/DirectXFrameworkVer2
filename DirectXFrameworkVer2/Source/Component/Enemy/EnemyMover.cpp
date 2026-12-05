@@ -1,4 +1,5 @@
 ﻿#include "EnemyMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 #include <iostream>
 #include "Transform.h"
@@ -63,8 +64,9 @@ void EnemyMover::StartRuntime()
 	mNavMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
-void EnemyMover::UpdateRuntime(float deltaTime)
+void EnemyMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 移動中は進行方向を目標の向きにする。止まっている間は、ステートが指定した向きをそのまま使う。
 	if (mNavMeshAgent)
 	{

@@ -34,7 +34,7 @@ void HoldProgressPrompt::StartRuntime()
 	SetVisible(false);
 }
 
-void HoldProgressPrompt::UpdateRuntime(float)
+void HoldProgressPrompt::UpdateRuntime()
 {
 	const IHoldProgressTarget* target = FindFocusedTarget();
 	if (!target)

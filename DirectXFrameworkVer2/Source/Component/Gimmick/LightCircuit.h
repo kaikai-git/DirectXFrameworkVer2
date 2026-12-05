@@ -30,9 +30,8 @@ public:
 	void StartRuntime() override;
 	/**
 	 * @brief Play開始時に反映しきれなかった初期状態を、最初の更新で反映し直す
-	 * @param deltaTime シミュレーションの経過時間
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/** @brief Edit・Pause中のInspector変更を、ライトとスイッチへすぐ反映する */
 	void UpdateEditor(float deltaTime) override;
 

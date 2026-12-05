@@ -1,4 +1,5 @@
 ﻿#include "EnemyAreaAwareness.h"
+#include "System/GameLoop/GameTime.h"
 #include "Enemy/EnemyVision.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
@@ -133,8 +134,9 @@ void EnemyAreaAwareness::StartRuntime()
 	mEnemyVision = mOwner->GetComponent<EnemyVision>();
 }
 
-void EnemyAreaAwareness::UpdateRuntime(float deltaTime)
+void EnemyAreaAwareness::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	RefreshGrid();
 
 	// 見ていない時間の分だけ、どの場所も見に行く優先度を上げる。

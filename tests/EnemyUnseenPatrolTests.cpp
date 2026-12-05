@@ -22,6 +22,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -87,7 +88,7 @@ namespace
 		// NavMeshの読み込みと、それを待って行うグリッドの構築を済ませる。
 		for (int frame = 0; frame < 10; ++frame)
 		{
-			result.scene->UpdateRuntime(FrameTime);
+			StepRuntime(result.scene, FrameTime);
 		}
 		Require(result.awareness->GetMap().GetNodeCount() > 0, "The area grid must be built");
 		return result;
@@ -177,7 +178,7 @@ namespace
 
 		for (float elapsed = 0.0f; elapsed < PatrolSimulatedTime; elapsed += FrameTime)
 		{
-			patrolScene.scene->UpdateRuntime(FrameTime);
+			StepRuntime(patrolScene.scene, FrameTime);
 			patrol.UpdateState(FrameTime);
 
 			maxTravel = (std::max)(maxTravel, Vector3::Distance(startPosition, patrolScene.transform->GetWorldPosition()));

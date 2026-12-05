@@ -20,6 +20,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -62,9 +63,9 @@ namespace
 	 */
 	void Step(const HintFixture& fixture, float deltaTime)
 	{
-		fixture.trigger->UpdateRuntime(deltaTime);
-		fixture.walk.banner->UpdateRuntime(deltaTime);
-		fixture.dash.banner->UpdateRuntime(deltaTime);
+		StepRuntime(fixture.trigger, deltaTime);
+		StepRuntime(fixture.walk.banner, deltaTime);
+		StepRuntime(fixture.dash.banner, deltaTime);
 	}
 
 	/**
@@ -162,7 +163,7 @@ namespace
 		Require(!fixture.walk.banner->IsShowing() && !fixture.dash.banner->IsShowing(), "Hints must wait while control is stopped");
 
 		// テストの起床演出には独白が無いため、起き上がりの終了と同時に操作が返る。
-		while (fixture.cutscene->IsControlLocked()) fixture.cutscene->UpdateRuntime(0.1f);
+		while (fixture.cutscene->IsControlLocked()) StepRuntime(fixture.cutscene, 0.1f);
 		Require(fixture.mover->IsEnabled() && InputAction::GetCurrentActionMap() == ActionMap::Player, "Fixture cutscene must return control");
 
 		Step(fixture, 0.1f);

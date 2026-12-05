@@ -19,6 +19,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -78,7 +79,7 @@ namespace
 		{
 			// プレイヤーの移動と同じく、当たったGameObjectへ受け取り手を探して接触を知らせる経路を通す。
 			Require(ITouchReceiver::Send(fixture.door, touch), "Door must receive touches");
-			fixture.behaviour->UpdateRuntime(FrameTime);
+			StepRuntime(fixture.behaviour, FrameTime);
 		}
 	}
 
@@ -88,7 +89,7 @@ namespace
 		const int frames = static_cast<int>(std::lround(seconds / FrameTime));
 		for (int frame = 0; frame < frames; ++frame)
 		{
-			fixture.behaviour->UpdateRuntime(FrameTime);
+			StepRuntime(fixture.behaviour, FrameTime);
 		}
 	}
 

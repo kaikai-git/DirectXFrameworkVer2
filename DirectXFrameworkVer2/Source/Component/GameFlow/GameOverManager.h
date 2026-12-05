@@ -110,9 +110,8 @@ public:
 	void StartRuntime() override;
 	/**
 	 * @brief 死亡検知から倒れ込み・赤みの広がり・メニュー表示・シーン遷移までの状態を進める
-	 * @param deltaTime 前フレームからの経過時間
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief メニュー表示中だけ、全Componentの更新後の選択状態に合わせて矢印を選択中の項目へ移す
 	 *

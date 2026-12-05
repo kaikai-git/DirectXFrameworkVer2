@@ -30,6 +30,7 @@
 #include <string>
 #include <vector>
 #include <wrl/client.h>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector3;
 using Microsoft::WRL::ComPtr;
@@ -257,9 +258,9 @@ namespace
 			const int frames = static_cast<int>(std::lround(seconds / FrameTime));
 			for (int i = 0; i < frames; ++i)
 			{
-				camera->UpdateRuntime(FrameTime);
-				damageVignette->UpdateRuntime(FrameTime);
-				manager->UpdateRuntime(FrameTime);
+				StepRuntime(camera, FrameTime);
+				StepRuntime(damageVignette, FrameTime);
+				StepRuntime(manager, FrameTime);
 				// 矢印は全Componentの更新後の選択状態に合わせるため、ゲームループと同じく更新の後に描画処理を呼ぶ。
 				manager->DrawUI(nullptr);
 				sound.Update(FrameTime);
@@ -351,7 +352,7 @@ namespace
 
 		// 最大体力を変えても開始時は満タンになり、体力が減っていると誤って赤みを出さない。
 		Require(loadedHealth->GetCurrentHealth() == 5, "Loaded max health must fill the health at start");
-		loadedVignette->UpdateRuntime(FrameTime);
+		StepRuntime(loadedVignette, FrameTime);
 		Require(Near(intensity(), 0.0f), "Full health after loading must not show the vignette");
 
 		/** @brief 一定時間進めた間の強さと範囲の振れ幅、鼓動の強い山の数 */
@@ -371,7 +372,7 @@ namespace
 			const int frames = static_cast<int>(std::lround(seconds / FrameTime));
 			for (int i = 0; i < frames; ++i)
 			{
-				damageVignette->UpdateRuntime(FrameTime);
+				StepRuntime(damageVignette, FrameTime);
 				const float value = intensity();
 				samples.minIntensity = (std::min)(samples.minIntensity, value);
 				samples.maxIntensity = (std::max)(samples.maxIntensity, value);
@@ -398,7 +399,7 @@ namespace
 
 		// 1回目の被弾直後は、常時の赤み(1/3×1.2=0.4)より強く光る。
 		health->TakeDamage();
-		damageVignette->UpdateRuntime(FrameTime);
+		StepRuntime(damageVignette, FrameTime);
 		std::cout << "first hit frame intensity=" << intensity() << '\n';
 		Require(intensity() > 0.5f, "A hit must flash stronger than the steady level");
 		run(2.0f);
@@ -431,7 +432,7 @@ namespace
 		// 体力が減った状態から再開した場合は、0から増えていく演出や被弾の上乗せを出さずに現在の強さから始める。
 		damageVignette->StartRuntime();
 		Require(Near(intensity(), 0.0f), "StartRuntime must clear the previous effect");
-		damageVignette->UpdateRuntime(FrameTime);
+		StepRuntime(damageVignette, FrameTime);
 		Require(Near(intensity(), 1.2f), "Restart must begin at the current damage level without a flash");
 	}
 }

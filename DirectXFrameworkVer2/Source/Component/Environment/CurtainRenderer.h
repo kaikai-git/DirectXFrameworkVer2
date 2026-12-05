@@ -33,7 +33,7 @@ public:
 
 	/** @brief Playの開始時に布を垂らした状態から始める */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void StartEditor() override;
 	/** @brief Editでは設定に応じて揺れをプレビューし、Pauseでは今の形のまま止める */
 	void UpdateEditor(float deltaTime) override;

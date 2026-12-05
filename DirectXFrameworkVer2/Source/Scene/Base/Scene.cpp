@@ -178,7 +178,7 @@ void Scene::UpdateEditor(float deltaTime)
 	Destroy();
 }
 
-void Scene::UpdateRuntime(float deltaTime)
+void Scene::UpdateRuntime()
 {
 	// 未開始のオブジェクトをすべてシーンへ配置してから起動する。
 	StartRuntime();
@@ -186,7 +186,7 @@ void Scene::UpdateRuntime(float deltaTime)
 	//更新処理
 	for (auto& o : mSceneGameObjects)
 	{
-		o->UpdateRuntime(deltaTime);
+		o->UpdateRuntime();
 
 	}
 

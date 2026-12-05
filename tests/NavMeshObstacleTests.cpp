@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector2;
 using DirectX::SimpleMath::Vector3;
@@ -179,7 +180,7 @@ namespace
             "The floor directly below the tabletop pickup must reopen without snapping to a hole edge");
         Require(navigation.IsStraightWalkable({ belowBottle.x, start.y, start.z }, { belowBottle.x, end.y, end.z }),
             "A straight route through the old hole must be traversable");
-        agent->UpdateRuntime(0.5f);
+        StepRuntime(agent, 0.5f);
         Require(agent->GetMoveDirection().z > 0.99f, "The agent must replan toward its original destination when the route opens");
 
         surface->StartRuntime();

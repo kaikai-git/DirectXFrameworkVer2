@@ -26,7 +26,7 @@ public:
 	ActionHintBanner(GameObject* owner, int updateOrder = 100);
 	/** @brief Edit用の配置確認表示を、Play開始時には未表示の状態として隠す */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/**
 	 * @brief 案内の内容を差し替え、現在の不透明度からフェードインを始める

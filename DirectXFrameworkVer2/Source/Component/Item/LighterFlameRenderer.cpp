@@ -1,4 +1,5 @@
 ﻿#include "LighterFlameRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include "LighterItem.h"
 #include "Renderer.h"
 #include "LightComponent.h"
@@ -93,9 +94,9 @@ void LighterFlameRenderer::StartRuntime()
 	mWasLit = lighter && lighter->IsLit();
 }
 
-/** @brief Play中だけ時間と点火状態を進め、基準強度へ揺れを掛ける @param deltaTime シミュレーションの経過秒 */
-void LighterFlameRenderer::UpdateRuntime(float deltaTime)
+void LighterFlameRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mPreview = false;
 	auto* lighter = FindLighter();
 	auto* light = lighter ? lighter->FindFlameLight() : nullptr;

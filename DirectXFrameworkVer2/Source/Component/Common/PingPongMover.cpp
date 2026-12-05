@@ -1,4 +1,5 @@
 ﻿#include "PingPongMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "Transform.h"
 #include "Physics/MathUtility.h"
 #include <algorithm>
@@ -35,8 +36,9 @@ void PingPongMover::StartRuntime()
 	mMoveDirection.Normalize();
 }
 
-void PingPongMover::UpdateRuntime(float deltaTime)
+void PingPongMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	const float distance = (std::max)(MathUtility::FiniteOr(mDistance, 0.0f), 0.0f);
 	if (!mTransform || distance <= MathUtility::ZeroEpsilon)
 	{

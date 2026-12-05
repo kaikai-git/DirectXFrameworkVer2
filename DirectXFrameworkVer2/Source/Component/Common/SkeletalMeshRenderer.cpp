@@ -1,4 +1,5 @@
 ﻿#include "SkeletalMeshRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
@@ -237,13 +238,13 @@ std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(con
 
 /**
  * @brief 再生時刻を進めて通過したイベントを通知し、次の描画前にスキニングし直すよう印を付ける
- * @param deltaTime 前フレームからの経過時間（秒）
  *
  * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
  * このComponentは同じGameObjectの移動・AIより先に更新されるため、受け取り側は自分の更新より前に、そのフレームのイベントを受け取る。
  */
-void SkeletalMeshRenderer::UpdateRuntime(float deltaTime)
+void SkeletalMeshRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!mMesh) return;
 
 	mAnimationBlender.Update(deltaTime, mPlaybackSpeed, mPlaying, mLoop);

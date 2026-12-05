@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 class LifecycleProbe : public Component
 {
@@ -26,7 +27,7 @@ public:
     int mValue = 7;
     void StartRuntime() override { ++mStartCount; }
     void StartEditor() override { ++mEditorStartCount; }
-    void UpdateRuntime(float deltaTime) override { ++mUpdateCount; mElapsed += deltaTime; }
+    void UpdateRuntime() override { ++mUpdateCount; mElapsed += Time::GetDeltaTime(); }
     void UpdateEditor(float deltaTime) override { ++mEditorUpdateCount; }
     nlohmann::json SaveComponent() override { return { { "Value", mValue } }; }
     void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
@@ -87,7 +88,7 @@ int main()
         Require(manager.IsSimulationRunning() && manager.IsRuntimeSession() && !manager.IsPaused(), "Play state");
         Require(probe->mStartCount == 1, "Play starts components once");
         Require(roof->IsActive(), "Play must show the roof referenced by its active parent");
-        scene->UpdateRuntime(0.25f);
+        StepRuntime(scene, 0.25f);
         Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f, "Runtime advances");
         probe->mValue = 99;
 
@@ -125,7 +126,7 @@ int main()
         manager.ApplyPendingChanges();
         Require(manager.IsSimulationRunning() && manager.GetCurrentScene() == scene, "Resume retains Scene");
         Require(probe->mStartCount == 1 && added->mStartCount == 1, "Resume does not restart components");
-        scene->UpdateRuntime(0.25f);
+        StepRuntime(scene, 0.25f);
         Require(probe->mElapsed == 0.5f && probe->mStartCount == 1, "Resume continues elapsed time");
 
         manager.RequestPausePlayMode();

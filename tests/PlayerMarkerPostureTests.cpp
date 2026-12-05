@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -88,9 +89,9 @@ namespace
 	void Step(const Fixture& fixture, bool pressSquat = false)
 	{
 		squatRequested = pressSquat;
-		fixture.mover->UpdateRuntime(FrameTime);
+		StepRuntime(fixture.mover, FrameTime);
 		squatRequested = false;
-		fixture.vision->UpdateRuntime(FrameTime);
+		StepRuntime(fixture.vision, FrameTime);
 	}
 
 	/**
@@ -176,7 +177,7 @@ namespace
 	{
 		// 箱の高さは10なので、中心を上面から5下げると上面がtopYになる。
 		fixture.furniture->GetTransform()->SetLocalPosition(Vector3(0.0f, topY - 5.0f, 8.0f));
-		fixture.vision->UpdateRuntime(0.0f);
+		StepRuntime(fixture.vision, 0.0f);
 		return fixture.vision->GetTargetVisibility();
 	}
 
@@ -247,7 +248,7 @@ namespace
 
 		fixture.scene->StartRuntime();
 		Require(fixture.vision->GetTarget() == fixture.player, "Vision must target the fixture player");
-		fixture.vision->UpdateRuntime(0.0f);
+		StepRuntime(fixture.vision, 0.0f);
 
 		// 1. 立ち状態では保存された配置のまま。
 		Require(fixture.mover->GetCrouchAmount() == 0.0f, "Player must start standing");
@@ -364,7 +365,7 @@ namespace
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		scene = manager.GetCurrentScene();
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		markers = findMarkers(scene);
 		GameObject* player = scene->FindGameObject("Player");
 		GameObject* markerRootObject = scene->FindGameObject("PlayerMarkerCollider");

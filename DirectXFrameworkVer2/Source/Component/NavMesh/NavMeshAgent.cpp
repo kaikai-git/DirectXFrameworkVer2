@@ -1,4 +1,5 @@
 ﻿#include "NavMeshAgent.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include <iostream>
 #include "Transform.h"
@@ -27,10 +28,10 @@ void NavMeshAgent::StartRuntime()
 
 /**
  * @brief 通行制限が変わった場合は未完了の経路を更新してから追従する
- * @param deltaTime シミュレーションの経過時間
  */
-void NavMeshAgent::UpdateRuntime(float deltaTime)
+void NavMeshAgent::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mMoveDirection = Vector3::Zero;
 
 	// 前回の経路が見つからなかった場合も、障害物が壊れて新たにつながった可能性があるため再探索する。

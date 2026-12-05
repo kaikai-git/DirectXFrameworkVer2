@@ -43,7 +43,7 @@ public:
 	PlayerInventory(GameObject* owner, int updateOrder = 15);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	//空きスロットがあれば指定アイテムを取得する
 	bool TryAddItem(ItemComponent* item);
 	//指定したスロットを選択する

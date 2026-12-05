@@ -14,7 +14,7 @@ public:
 	FirstPersonCamera(GameObject* owner, int updateOrder = 0);
 
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void DebugComponent() override;
 	float GetLookSpeed()const { return mLookSpeed; }
 	void RequestDeathCamera();

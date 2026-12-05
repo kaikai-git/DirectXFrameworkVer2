@@ -1,4 +1,5 @@
 ﻿#include "PlayerAnimator.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Asset/AssetPreloadUtility.h"
 #include "CapsuleCollider.h"
@@ -101,8 +102,9 @@ void PlayerAnimator::StartRuntime()
 	InitBody();
 }
 
-void PlayerAnimator::UpdateRuntime(float deltaTime)
+void PlayerAnimator::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!mMover || !mRenderer || !mTransform) return;
 
 	mCrouchAmount = mMover->GetCrouchAmount();

@@ -23,7 +23,7 @@ public:
 	/** @brief 最初から点灯しているテレビでもPlay開始時に画面と音をそろえる */
 	void StartRuntime() override;
 	void StartEditor() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/** @brief Pause中のInspector変更も音の停止に反映する */
 	void UpdateEditor(float deltaTime) override;
 	/** @brief 調べる操作一回につき電源状態を一度だけ反転する */

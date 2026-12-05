@@ -1,4 +1,5 @@
 ﻿#include "PlayerDamageVignette.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 #include "PlayerHealth.h"
 #include "ScreenEffectState.h"
@@ -90,8 +91,9 @@ void PlayerDamageVignette::StartRuntime()
 	ScreenEffectState::ClearDamageVignette();
 }
 
-void PlayerDamageVignette::UpdateRuntime(float deltaTime)
+void PlayerDamageVignette::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!mPlayerHealth)
 	{
 		return;

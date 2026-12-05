@@ -29,7 +29,7 @@ public:
 
 	/** @brief Edit中のプレビューの粒を捨て、PlayOnStartなら発生を始める */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/** @brief 前回のプレビューやPlayの粒と発生の記録を捨てる */
 	void StartEditor() override;
 	/** @brief PreviewInEditが有効な間だけ、Edit中も粒を出して動かす。Pause中はゲームの時間に合わせて止める */

@@ -1,4 +1,5 @@
 ﻿#include "UIText.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "UI/RectTransform.h"
@@ -94,10 +95,10 @@ UIText::~UIText()
 
 /**
  * @brief 経過時間に応じてUTF-8の文字境界まで表示範囲を進める
- * @param deltaTime シミュレーションの経過時間（秒）
  */
-void UIText::UpdateRuntime(float deltaTime)
+void UIText::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!mIsTyping || !std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
 
 	mTypewriterTimer += deltaTime;

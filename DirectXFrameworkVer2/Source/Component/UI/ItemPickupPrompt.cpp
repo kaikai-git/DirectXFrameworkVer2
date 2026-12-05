@@ -40,7 +40,7 @@ void ItemPickupPrompt::StartRuntime()
 	SetVisible(false);
 }
 
-void ItemPickupPrompt::UpdateRuntime(float)
+void ItemPickupPrompt::UpdateRuntime()
 {
 	ResolveReferences();
 	const IInteractionMarker* target = FindFocusedTarget();

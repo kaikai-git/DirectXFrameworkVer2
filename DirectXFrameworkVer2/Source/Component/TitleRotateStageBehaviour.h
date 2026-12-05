@@ -27,9 +27,8 @@ public:
 
     /**
      * @brief 外部からの移動を回転中心に反映し、モデルの見た目の中心を軸にY軸回転させる
-     * @param deltaTime 前フレームからの経過時間
      */
-    void UpdateRuntime(float deltaTime) override;
+    void UpdateRuntime() override;
 
 
 

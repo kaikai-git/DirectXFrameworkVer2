@@ -29,7 +29,7 @@ void EnemyHearing::StartRuntime()
 	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
-void EnemyHearing::UpdateRuntime(float deltaTime)
+void EnemyHearing::UpdateRuntime()
 {
 
 }

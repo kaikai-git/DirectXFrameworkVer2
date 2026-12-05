@@ -125,7 +125,7 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	BottleItem(GameObject* owner, int updateOrder = 20);
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	/**
 	 * @brief 投擲前の置かれた瓶だけを取得可能にする
 	 *

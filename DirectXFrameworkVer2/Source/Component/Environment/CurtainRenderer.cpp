@@ -1,4 +1,5 @@
 ﻿#include "CurtainRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
@@ -88,8 +89,9 @@ void CurtainRenderer::StartRuntime()
 	WriteVertices();
 }
 
-void CurtainRenderer::UpdateRuntime(float deltaTime)
+void CurtainRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!EnsureResources())
 	{
 		return;

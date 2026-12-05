@@ -978,6 +978,9 @@
     <ClInclude Include="Source\System\GameLoop\Game.h">
       <Filter>System\GameLoop</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\GameLoop\GameTime.h">
+      <Filter>System\GameLoop</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Scene\Manager\SceneManager.h">
       <Filter>Scene\Manager</Filter>
     </ClInclude>

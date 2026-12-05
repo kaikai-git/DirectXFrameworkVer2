@@ -20,6 +20,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -57,8 +58,8 @@ namespace
 	 */
 	void Step(const HintFixture& fixture, float deltaTime)
 	{
-		fixture.trigger->UpdateRuntime(deltaTime);
-		fixture.banner->UpdateRuntime(deltaTime);
+		StepRuntime(fixture.trigger, deltaTime);
+		StepRuntime(fixture.banner, deltaTime);
 	}
 
 	/**
@@ -80,7 +81,7 @@ namespace
 	void RemoveCover(VentCoverBehaviour* cover)
 	{
 		cover->OnInteracting(nullptr);
-		cover->UpdateRuntime(10.0f);
+		StepRuntime(cover, 10.0f);
 		Require(cover->IsRemoved(), "Fixture cover must come off");
 	}
 
