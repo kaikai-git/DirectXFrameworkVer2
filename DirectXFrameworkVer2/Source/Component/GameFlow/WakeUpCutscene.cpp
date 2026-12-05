@@ -5,8 +5,9 @@
 #include "CursorLock.h"
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
-#include "InputAction.h"
+#include "Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
+#include "Player/PlayerInventory.h"
 #include "Player/PlayerMover.h"
 #include "SceneManager.h"
 #include "ScreenEffectState.h"
@@ -283,7 +284,9 @@ bool WakeUpCutscene::ResolveTargets()
 	}
 
 	mPlayerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
+	mPlayerDetector = player ? player->GetComponent<PlayerDetector>() : nullptr;
 	mPlayerHealth = player ? player->GetComponent<PlayerHealth>() : nullptr;
+	mPlayerInventory = player ? player->GetComponent<PlayerInventory>() : nullptr;
 	mPlayerCapsule = player ? player->GetComponent<CapsuleCollider>() : nullptr;
 	mItemPickupMarker = player ? player->GetComponent<ItemPickupMarker>() : nullptr;
 	mCameraTransform = cameraObject ? cameraObject->GetTransform() : nullptr;
@@ -294,6 +297,10 @@ bool WakeUpCutscene::ResolveTargets()
 	return mCameraTransform != nullptr;
 }
 
+
+/**
+ * @brief プレイヤーの操作をオフにして、起き上がり演出を開始する
+ */
 void WakeUpCutscene::Begin()
 {
 	HideMessage();
@@ -316,21 +323,23 @@ void WakeUpCutscene::Begin()
 		? mPlayerCapsule->GetCenter().y - mPlayerCapsule->GetHeight() * 0.5f
 		: 0.0f;
 
-	// 演出中の入力で移動・視点操作・アイテム操作が行われないよう、操作を止めてUI用の入力へ切り替える。
-	// 元から無効にされていたComponentを終了時に勝手に有効化しないよう、開始前の状態を覚えておく。
-	// 独白の途中でInspectorから再生し直した場合は、すでにこの演出が操作を止めている。
-	// その無効状態を「元から無効だった」と覚えてしまうと操作が戻らなくなるため、最初に止めた時の記録を残す。
+	// 演出中もポーズ入力を受けられるようプレイヤー用のマップを維持し、各操作のComponentを止める。
 	if (mPlayerMover)
 	{
-		if (!mIsControlLocked) mMoverWasEnabled = mPlayerMover->IsEnabled();
 		mPlayerMover->SetEnabled(false);
 	}
 	if (mFirstPersonCamera)
 	{
-		if (!mIsControlLocked) mCameraWasEnabled = mFirstPersonCamera->IsEnabled();
 		mFirstPersonCamera->SetEnabled(false);
 	}
-	InputAction::ChangeActionMap(ActionMap::UI);
+	if (mPlayerDetector)
+	{
+		mPlayerDetector->SetEnabled(false);
+	}
+	if (mPlayerInventory)
+	{
+		mPlayerInventory->SetEnabled(false);
+	}
 
 	// 照準・取得表示・アイテムの取得マーカーはポストプロセスの後に描かれてぼけないため、
 	// ぼやけた視界の上にくっきり残らないよう演出中は隠す。
@@ -368,7 +377,7 @@ void WakeUpCutscene::Finish()
 
 void WakeUpCutscene::ReturnControl()
 {
-	// 演出を再生していない時や返した後に呼ばれても、他の処理が切り替えた入力や有効状態を上書きしない。
+	// 演出を再生していない時や返した後に呼ばれても、他の処理が切り替えた有効状態を上書きしない。
 	if (!mIsControlLocked) return;
 	mIsControlLocked = false;
 
@@ -376,13 +385,20 @@ void WakeUpCutscene::ReturnControl()
 	{
 		// 演出で動かしたカメラの角度を視点操作の基準へ取り込み、操作が戻った瞬間に視点が飛ばないようにする。
 		mFirstPersonCamera->SyncLookAnglesFromTransform();
-		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
+		mFirstPersonCamera->SetEnabled(true);
 	}
 	if (mPlayerMover)
 	{
-		mPlayerMover->SetEnabled(mMoverWasEnabled);
+		mPlayerMover->SetEnabled(true);
 	}
-	InputAction::ChangeActionMap(ActionMap::Player);
+	if (mPlayerDetector)
+	{
+		mPlayerDetector->SetEnabled(true);
+	}
+	if (mPlayerInventory)
+	{
+		mPlayerInventory->SetEnabled(true);
+	}
 }
 
 void WakeUpCutscene::AbortForDeath()
@@ -395,10 +411,10 @@ void WakeUpCutscene::AbortForDeath()
 	SetBlackoutAlpha(0.0f);
 
 	// 死亡時のカメラ演出はFirstPersonCameraの更新で進むため、視点側だけを戻す。
-	// 移動はPlayerHealthが止めており、入力の切り替えも死亡後の画面側に任せる。
+	// 死亡後の画面に切り替わるまで、移動・インタラクト・所持品の操作は停止を維持する。
 	if (mFirstPersonCamera)
 	{
-		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
+		mFirstPersonCamera->SetEnabled(true);
 	}
 	RestoreHud();
 }

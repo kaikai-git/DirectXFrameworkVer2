@@ -6,7 +6,9 @@ class CapsuleCollider;
 class FirstPersonCamera;
 class Image;
 class ItemPickupMarker;
+class PlayerDetector;
 class PlayerHealth;
+class PlayerInventory;
 class PlayerMover;
 class Transform;
 class UIText;
@@ -99,7 +101,9 @@ private:
 	Transform* mCameraTransform = nullptr;
 	FirstPersonCamera* mFirstPersonCamera = nullptr;
 	PlayerMover* mPlayerMover = nullptr;
+	PlayerDetector* mPlayerDetector = nullptr;
 	PlayerHealth* mPlayerHealth = nullptr;
+	PlayerInventory* mPlayerInventory = nullptr;
 	CapsuleCollider* mPlayerCapsule = nullptr;
 	ItemPickupMarker* mItemPickupMarker = nullptr;
 	Image* mBlackoutImage = nullptr;
@@ -107,10 +111,8 @@ private:
 	float mStandingHeight = 0.0f;
 	float mElapsedTime = 0.0f;
 	bool mIsPlaying = false;				//起き上がりのカメラ演出を再生中か
-	bool mIsControlLocked = false;			//移動・視点操作を止めているか。起き上がりの後も独白が消えるまで続く
+	bool mIsControlLocked = false;			//プレイヤー操作を止めているか。起き上がりの後も独白が消えるまで続く
 	bool mReplayRequested = false;
-	bool mCameraWasEnabled = true;
-	bool mMoverWasEnabled = true;
 	bool mHudWasActive = true;
 	bool mMarkerWasEnabled = true;
 
@@ -159,10 +161,10 @@ private:
 	/** @brief 最後の姿勢を確定させてHUDを戻し、操作は止めたまま独白の表示待機を始める */
 	void Finish();
 
-	/** @brief 視点角度を同期し、移動・視点操作とプレイヤー用の入力を演出の開始前の状態へ戻す */
+	/** @brief 視点角度を同期し、移動・視点・インタラクト・所持品の各操作を有効にする */
 	void ReturnControl();
 
-	/** @brief 死亡時のカメラ演出を優先するため、画面効果だけを消して演出を打ち切る */
+	/** @brief 起き上がりの画面効果を消し、死亡演出に必要なカメラの更新を再開する */
 	void AbortForDeath();
 
 	/**

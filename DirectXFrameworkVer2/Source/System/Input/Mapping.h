@@ -147,6 +147,8 @@ enum class Action
     Cancel,             //戻る
     SelectVertical,    //横軸の選択
     SelectHorizontal, //横軸の選択
+    OpenPause,
+    ClosePause,
 };
 
 //ボタン操作のバインディングの種類

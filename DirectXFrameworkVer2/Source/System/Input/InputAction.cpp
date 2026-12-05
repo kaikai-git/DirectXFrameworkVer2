@@ -274,6 +274,10 @@ void InputAction::Init(InputSystem* system)
 		keyVerticalSelection.deviceType = DeviceType::KeyboardMouse;
 		Bind(Action::SelectVertical, keyVerticalSelection);
 
+		Binding movementKeyVerticalSelection = keyVerticalSelection;
+		movementKeyVerticalSelection.bindingValue = AxisBinding{ KeyCode::W, KeyCode::S };
+		Bind(Action::SelectVertical, movementKeyVerticalSelection);
+
 		Binding padVerticalSelection;
 		padVerticalSelection.actionMap = ActionMap::UI;
 		padVerticalSelection.actionType = ActionType::Axis;
@@ -298,7 +302,32 @@ void InputAction::Init(InputSystem* system)
 		Bind(Action::SelectVertical, padAnalogVerticalSelection);
 	}
 
+	// 開いたポーズ画面はUIマップで操作するため、Tabとマイナスを開閉の両方に割り当てる。
+	{
+		Binding pauseKey;
+		pauseKey.actionMap = ActionMap::Player;
+		pauseKey.actionType = ActionType::Button;
+		pauseKey.bindingValue = ButtonBinding{ KeyCode::TabKey };
+		pauseKey.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::OpenPause, pauseKey);
 
+		pauseKey.actionMap = ActionMap::UI;
+		Bind(Action::ClosePause, pauseKey);
+		pauseKey.bindingValue = ButtonBinding{ KeyCode::EscapeKey };
+		Bind(Action::ClosePause, pauseKey);
+
+		Binding pauseButton;
+		pauseButton.actionMap = ActionMap::Player;
+		pauseButton.actionType = ActionType::Button;
+		pauseButton.bindingValue = ButtonBinding{ GamePadButton::Back };
+		pauseButton.deviceType = DeviceType::GamePad;
+		Bind(Action::OpenPause, pauseButton);
+
+		pauseButton.actionMap = ActionMap::UI;
+		Bind(Action::ClosePause, pauseButton);
+		pauseButton.bindingValue = ButtonBinding{ GamePadButton::B };
+		Bind(Action::ClosePause, pauseButton);
+	}
 }
 void InputAction::Bind(Action action, const Binding& binding)
 {
