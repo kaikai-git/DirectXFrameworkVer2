@@ -1,4 +1,6 @@
 ﻿#include "AnimationBlender.h"
+#include "AnimationEventEditor.h"
+#include "imgui.h"
 #include "Asset/AssetRegistry.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
@@ -9,6 +11,9 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <limits>
+#include <nlohmann/json.hpp>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -523,8 +528,9 @@ namespace
 		clip->name = "EventTestClip";
 		clip->ticksPerSecond = 100.0;
 		clip->durationTicks = static_cast<double>(durationSeconds) * clip->ticksPerSecond;
-		clip->events = std::make_shared<AnimationEventTable>();
+		clip->events = std::make_shared<AnimationEventTable>("", durationSeconds);
 		clip->events->GetEvents() = std::move(events);
+		clip->events->MarkDirty();
 		return clip;
 	}
 
@@ -702,6 +708,192 @@ namespace
 	}
 
 	/**
+	 * @brief 不正な行だけを除き、Hitboxも未知の区間も点として通知しないことを確かめる
+	 * @details
+	 * - 壊れた行を正常な点と区間の間に入れ、点の順序と有効な開始・終了を調べる
+	 * - 編集で重複、長さ0、有限でない長さを作り、読み込みと同じ検証が働くことを確かめる
+	 */
+	void TestEventRangeValidation()
+	{
+		const auto path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsRanges.events.json";
+		std::ofstream(path) << R"({"Events":[{"Name":"Before","Time":0},{"Name":"BadType","Time":"1"},
+			{"Name":"Hitbox","Time":0.25,"Duration":0.25},{"Name":"BadDuration","Time":0,"Duration":false},
+			{"Name":"Negative","Time":0,"Duration":-1},{"Name":"PastEnd","Time":0.75,"Duration":0.5},
+			{"Name":"Huge","Time":1e100},{"Name":"Other","Time":0.4,"Duration":0.1,"AlwaysFire":true},
+			{"Name":"After","Time":1}]})";
+		auto clip = std::make_shared<AnimationClip>();
+		clip->ticksPerSecond = 60;
+		clip->durationTicks = 60;
+		clip->events = std::make_shared<AnimationEventTable>(path.generic_string(), 1.0f);
+		auto& table = *clip->events;
+		Require(table.Load() && table.GetEvents().size() == 4, "Bad rows must not discard valid neighbours");
+		Require(table.GetHitboxRange() && table.GetHitboxRange()->start == 0.25f &&
+			table.GetHitboxRange()->end == 0.5f, "Hitbox interval must preserve both endpoints");
+		Require(table.Save() && table.Load() && table.GetHitboxRange() &&
+			table.GetHitboxRange()->end == 0.5f, "Hitbox Duration must round-trip");
+		AnimationBlender blender;
+		blender.Play(clip);
+		blender.Update(1.0f, 1.0f, true, false);
+		Require(FiredNames(blender) == std::vector<std::string>{"Before", "After"}, "Only point events may fire");
+		auto duplicate = MakeEvent(0.6f, HitboxEventName);
+		duplicate.duration = 0.1f;
+		table.GetEvents().push_back(duplicate);
+		table.MarkDirty();
+		Require(!table.GetHitboxRange(), "Duplicate Hitbox intervals must disable the interval");
+		table.GetEvents() = {MakeEvent(0.0f, HitboxEventName), MakeEvent(0.0f, "Point")};
+		table.MarkDirty();
+		blender.Play(clip);
+		blender.Update(0.1f, 1.0f, true, false);
+		Require(!table.GetHitboxRange() && FiredNames(blender) == std::vector<std::string>{"Point"},
+			"A zero-length Hitbox must not fire");
+		table.GetEvents()[0].duration = std::numeric_limits<float>::quiet_NaN();
+		table.MarkDirty();
+		Require(table.GetEvents().size() == 1 && table.GetEvents()[0].name == "Point", "Reject non-finite edits");
+		std::filesystem::remove(path);
+	}
+
+	/**
+	 * @brief 既存5クリップの点イベントが保存と読み直しを経ても同じ時刻・引数・順序で届くことを確かめる
+	 * @details
+	 * - 実アセットをロードして隣接JSONを作業用ファイルへ複製する
+	 * - 元と保存後の両クリップを1周再生し、実際に届いた点を照合する
+	 */
+	void TestShippedEventRoundTrip()
+	{
+		const auto copy = std::filesystem::temp_directory_path() / "SkeletalMeshTestsPoints.events.json";
+		for (const char* key : {"Warden_DragWalk_v30", "Warden_DragStride_v30", "Warden_Kitchen_Work_Loop_v26",
+			"Warden_LongStride_v26", "Warden_Walk_v26"})
+		{
+			const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(key));
+			Require(clip && clip->events && !clip->events->GetEvents().empty(), key);
+			const float duration = static_cast<float>(clip->GetDurationSeconds());
+			std::filesystem::copy_file(clip->events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
+			auto saved = std::make_shared<AnimationClip>(*clip);
+			saved->events = std::make_shared<AnimationEventTable>(copy.generic_string(), duration);
+			Require(saved->events->Load() && saved->events->Save() && saved->events->Load(), "Read-save-read");
+			const auto json = nlohmann::json::parse(std::ifstream(copy));
+			for (const auto& event : json.at("Events"))
+			{
+				Require(!event.contains("Duration"), "Keep Duration absent for existing points");
+			}
+			AnimationBlender before, after;
+			before.Play(clip);
+			after.Play(saved);
+			before.Update(duration, 1.0f, true, true);
+			after.Update(duration, 1.0f, true, true);
+			const auto& expected = before.GetFiredEvents();
+			const auto& actual = after.GetFiredEvents();
+			Require(actual.size() == expected.size() && actual.size() == json.at("Events").size(), "Point count");
+			for (size_t i = 0; i < actual.size(); ++i)
+			{
+				const auto& actualEvent = actual[i].animationEvent;
+				const auto& expectedEvent = expected[i].animationEvent;
+				Require(actualEvent.time == expectedEvent.time && actualEvent.name == expectedEvent.name && actualEvent.stringParameter == expectedEvent.stringParameter &&
+					actualEvent.floatParameter == expectedEvent.floatParameter && actualEvent.intParameter == expectedEvent.intParameter && actualEvent.alwaysFire == expectedEvent.alwaysFire,
+					"Point notification changed after saving");
+			}
+		}
+		std::filesystem::remove(copy);
+	}
+
+	/**
+	 * @brief クリップ固有のtick換算と、半開区間の保存精度を確かめる
+	 * @details
+	 * - 整数と非整数のtickレートで、各tickを秒にしても同じ番号へ戻ることを確かめる
+	 * - 攻撃の区間と開始点を重ねて保存し、終了側のtickまで読み戻す
+	 */
+	void TestEventEditorTicks()
+	{
+		AnimationClip clip;
+		clip.durationTicks = 150.0;
+		for (double rate : {24.0, 29.97, 60.0})
+		{
+			clip.ticksPerSecond = rate;
+			for (int tick = 0; tick <= 150; ++tick)
+			{
+				const float seconds = AnimationEventEditor::TickToSeconds(tick, clip);
+				Require(AnimationEventEditor::SecondsToTick(seconds, clip) == tick, "Tick must survive a seconds round trip");
+			}
+		}
+		const auto path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsTicks.events.json";
+		AnimationEventTable table(path.generic_string(), static_cast<float>(clip.GetDurationSeconds()));
+		auto range = MakeEvent(AnimationEventEditor::TickToSeconds(40, clip), HitboxEventName);
+		const float end = AnimationEventEditor::TickToSeconds(52, clip);
+		range.duration = end - range.time;
+		table.GetEvents() = { MakeEvent(range.time, "Point"), range };
+		table.MarkDirty();
+		Require(table.Save() && table.Load() && table.GetHitboxRange(), "Save and restore the editor band");
+		const auto& saved = *table.GetHitboxRange();
+		Require(saved.start == range.time && saved.end == end && AnimationEventEditor::SecondsToTick(saved.end, clip) == 52,
+			"Saved seconds must preserve the exclusive end tick");
+		std::filesystem::remove(path);
+	}
+
+	/**
+	 * @brief 同じ時刻に置いた帯と点を、エディターの実際のマウス入力で別々に扱えることを確かめる
+	 * @details
+	 * - 上段の帯を押してシークし、点と区間の時刻が保存されたままか調べる
+	 * - 下段で点をドラッグし、点だけが別のtickへ移動することを確かめる
+	 */
+	void TestEventTimelineInput()
+	{
+		auto* context = ImGui::CreateContext();
+		auto& io = ImGui::GetIO();
+		io.IniFilename = nullptr;
+		io.DisplaySize = ImVec2(800, 600);
+		unsigned char* pixels;
+		int width, height;
+		io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+		AnimationClip clip;
+		clip.ticksPerSecond = 100;
+		clip.durationTicks = 100;
+		clip.events = std::make_shared<AnimationEventTable>("", 1.0f);
+		auto range = MakeEvent(0.2f, HitboxEventName);
+		range.duration = 0.4f;
+		clip.events->GetEvents() = { MakeEvent(0.2f, "Point"), range };
+		clip.events->MarkDirty();
+		AnimationEventEditor editor;
+		ImVec2 origin;
+		float timelineWidth = 0.0f;
+		float seek = -1.0f;
+		auto draw = [&]()
+		{
+			ImGui::NewFrame();
+			ImGui::SetNextWindowPos(ImVec2(20, 20));
+			ImGui::SetNextWindowSize(ImVec2(650, 500));
+			ImGui::Begin("TimelineInput", nullptr, ImGuiWindowFlags_NoTitleBar);
+			// 先頭の時刻表示の直下がタイムライン。フォントサイズやウィンドウ余白に依存しない位置を使う。
+			origin = ImGui::GetCursorScreenPos();
+			origin.y += ImGui::GetTextLineHeightWithSpacing();
+			timelineWidth = ImGui::GetContentRegionAvail().x;
+			const bool requested = editor.Draw(clip, 0.0f, false, seek);
+			ImGui::End();
+			ImGui::Render();
+			return requested;
+		};
+		draw();
+		io.AddMousePosEvent(origin.x + timelineWidth * 0.2f, origin.y + 4.0f);
+		draw();
+		io.AddMouseButtonEvent(0, true);
+		// マウス座標はピクセルに丸められる。1画素程度の丸めを許して同じ時刻を選んだことを確かめる。
+		Require(draw() && std::abs(seek - 0.2f) < 0.003f, "Band click must seek even at a point marker");
+		io.AddMouseButtonEvent(0, false);
+		draw();
+		io.AddMousePosEvent(origin.x + timelineWidth * 0.2f, origin.y + 23.0f);
+		draw();
+		io.AddMouseButtonEvent(0, true);
+		draw();
+		io.AddMousePosEvent(origin.x + timelineWidth * 0.4f, origin.y + 23.0f);
+		draw();
+		io.AddMouseButtonEvent(0, false);
+		draw();
+		const auto& events = clip.events->GetEvents();
+		Require(AnimationEventEditor::SecondsToTick(events[0].time, clip) == 40 &&
+			events[1].time == range.time && events[1].duration == range.duration, "Dragging a point must preserve its overlapping band");
+		ImGui::DestroyContext(context);
+	}
+
+	/**
 	 * @brief ResourceManagerで読み込んだ調理クリップが、隣のJSONから包丁の音と、肉から血を出すChopのイベントを持つことを確かめる
 	 * @param cook 調理クリップ
 	 */
@@ -782,6 +974,10 @@ int main()
 		TestCrossFadeFiresDominantClipEvents();
 		TestPerTrackSpeed();
 		TestEventTableSaveLoad();
+		TestEventRangeValidation();
+		TestShippedEventRoundTrip();
+		TestEventEditorTicks();
+		TestEventTimelineInput();
 		TestClipLoadsEventFile(*cook);
 		TestNodeVertexPositions(*mesh, *walk, *attack);
 

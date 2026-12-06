@@ -410,9 +410,9 @@
                 },
                 {
                     "AttackDuration": 2.5,
-                    "AttackRange": 11.399999618530273,
+                    "AttackRange": 20.0,
+                    "ChestHeight": 146.0,
                     "Enable": true,
-                    "HitTiming": 1.0666666666666667,
                     "Type": "EnemyAttack"
                 },
                 {
@@ -438,6 +438,22 @@
                 {
                     "Enable": true,
                     "Type": "WeaponSparkEmitter"
+                },
+                {
+                    "BoneName": "prop_cleaver",
+                    "Enable": true,
+                    "LocalBase": {
+                        "x": 0.07990062236785889,
+                        "y": 0.30861496925354004,
+                        "z": 0.06583856791257858
+                    },
+                    "LocalTip": {
+                        "x": 0.06927485018968582,
+                        "y": 1.0745598077774048,
+                        "z": 0.060766879469156265
+                    },
+                    "Radius": 0.5,
+                    "Type": "WeaponHitbox"
                 }
             ],
             "Layer": 1,

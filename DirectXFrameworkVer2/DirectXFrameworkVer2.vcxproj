@@ -243,6 +243,7 @@
     <ClCompile Include="Source\System\Debug\ThickLineShader.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
+    <ClCompile Include="Source\System\Animation\WeaponSweep.cpp" />
     <ClCompile Include="Source\System\Physics\PolygonMath.cpp" />
     <ClCompile Include="Source\System\Physics\ProjectileMath.cpp" />
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
@@ -295,6 +296,7 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
     <ClCompile Include="Source\Component\Enemy\WeaponSparkEmitter.cpp" />
+    <ClCompile Include="Source\Component\Enemy\WeaponHitbox.cpp" />
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp" />
@@ -472,6 +474,7 @@
     <ClInclude Include="Source\System\Debug\ThickLineShader.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
+    <ClInclude Include="Source\System\Animation\WeaponSweep.h" />
     <ClInclude Include="Source\System\Physics\ProjectileMath.h" />
     <ClInclude Include="Source\System\Physics\KinematicMover.h" />
     <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
@@ -528,6 +531,7 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
     <ClInclude Include="Source\Component\Enemy\WeaponSparkEmitter.h" />
+    <ClInclude Include="Source\Component\Enemy\WeaponHitbox.h" />
     <ClInclude Include="Source\AI\EnemyStateMachine.h" />
     <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
@@ -592,6 +596,7 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />
     <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h" />
@@ -812,6 +817,13 @@
     <None Include="..\tests\RunShadowRenderingTests.ps1" />
     <None Include="..\tests\ShadowSamplingTest.hlsl" />
     <None Include="..\tests\ShadowValidation.md" />
+    <None Include="..\tests\AnimationBaselineTests.cpp" />
+    <None Include="..\tests\RunAnimationBaselineTests.ps1" />
+    <None Include="..\tests\AnimationStartupTests.cpp" />
+    <None Include="..\tests\RunAnimationStartupTests.ps1" />
+    <None Include="..\tests\AnimationBaseline.zip" />
+    <None Include="..\tests\AnimationBaselineRuns.json" />
+    <None Include="assets\Model\Enemy\Warden_v26\Warden_Player_Overhead_v26.events.json" />
     <None Include="Docs\MultipleLightsShadow_解説資料.md" />
   </ItemGroup>
   <ImportGroup Label="ExtensionTargets">

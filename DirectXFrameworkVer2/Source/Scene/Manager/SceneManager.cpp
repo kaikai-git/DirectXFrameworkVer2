@@ -436,8 +436,9 @@ bool SceneManager::BeginSceneLoad()
 	mCurrentSceneObj->Init(mWindowManagers);
 	mCurrentSceneObj->StartRuntime();
 
-	// キャッシュはmutexで守られているので順序は安全性に関係しないが、ロード画面の表示に使うアセットを先に読み終え、
-	// ワーカーの読み込みと取り合わずに最初のフレームからロード画面を描けるよう、開始処理の後でワーカーを起動する。
+	// ロード画面のアセットは上のInit・StartRuntimeで読み終えている。
+	// その後でワーカーを起動し、次のシーンの重い読み込みとキャッシュやディスクを取り合わずに、
+	// 最初のフレームからロード画面を描けるようにする。
 	mIsSceneLoading = true;
 	mSceneBuilder->Begin(std::move(targetScene));
 

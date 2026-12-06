@@ -61,7 +61,7 @@ public:
 
 	/**
 	 * @brief プレイヤーカメラから、対象が距離内にあり遮られずに見えているかを判定する
-	 * @param target 判定する対象。そのColliderは遮蔽物として扱わない
+	 * @param target		判定する対象
 	 * @param targetPosition レイを向けるワールド座標
 	 * @param maxDistance 見えていると判定する最大距離
 	 * @return 見えている場合はtrue

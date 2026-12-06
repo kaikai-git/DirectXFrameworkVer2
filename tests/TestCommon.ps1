@@ -17,6 +17,8 @@
     リンクから除外するオブジェクト名(大文字・拡張子なし)。テスト側でスタブを定義するものを指定する
 .PARAMETER IncludeProjectRoot
     プロジェクト直下を基準にしたインクルードを使うテストで指定する
+.PARAMETER Configuration
+    本体と同じランタイム・オブジェクトを使って起動経路を検証する構成
 #>
 function Invoke-EngineTest {
     param(
@@ -26,7 +28,8 @@ function Invoke-EngineTest {
         [string]$OutputName = $TestName,
         [string[]]$CompileOptions = @('/utf-8'),
         [string[]]$ExcludedObjects = @('MAIN'),
-        [switch]$IncludeProjectRoot
+        [switch]$IncludeProjectRoot,
+        [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug'
     )
     $ErrorActionPreference = 'Stop'
     $repo = Split-Path $PSScriptRoot -Parent
@@ -36,9 +39,9 @@ function Invoke-EngineTest {
 
     # 直前にビルドした実際のオブジェクトを使い、テスト用にエンジン処理を複製しない。
     $linkLog = Get-ChildItem $projectDir -Filter 'link.command.1.tlog' -Recurse |
-        Where-Object { $_.FullName -like '*\x64\Debug\*' } |
+        Where-Object { $_.FullName -like "*\x64\$Configuration\*" } |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if (!$linkLog) { throw '先にプロジェクトをDebug x64でビルドしてください。' }
+    if (!$linkLog) { throw "先にプロジェクトを $Configuration x64 でビルドしてください。" }
     $linkLines = Get-Content $linkLog
     $lastHeader = 0
     for ($i = 0; $i -lt $linkLines.Count; ++$i) {
@@ -51,11 +54,12 @@ function Invoke-EngineTest {
     $linkCommand = $linkCommand -replace '/PDB:"[^"]+"', ('/PDB:"' + $outputDir + '\' + $TestName + '.pdb"')
     $linkCommand = $linkCommand -replace '/IMPLIB:"[^"]+"', ('/IMPLIB:"' + $outputDir + '\' + $TestName + '.lib"')
     $linkCommand = $linkCommand -replace '/ILK:"[^"]+"', ('/ILK:"' + $outputDir + '\' + $TestName + '.ilk"')
+    $linkCommand = $linkCommand -replace '/LTCGOUT:"[^"]+"', ('/LTCGOUT:"' + $outputDir + '\' + $TestName + '.iobj"')
     $linkCommand += "`r`n`"$outputDir\$TestName.obj`""
     Set-Content -Encoding Unicode (Join-Path $outputDir 'link.rsp') $linkCommand
 
     [xml]$project = Get-Content (Join-Path $projectDir 'DirectXFrameworkVer2.vcxproj')
-    $groups = $project.Project.ItemDefinitionGroup | Where-Object { !$_.Condition -or $_.Condition.Contains('Debug|x64') }
+    $groups = $project.Project.ItemDefinitionGroup | Where-Object { !$_.Condition -or $_.Condition.Contains("$Configuration|x64") }
     $includes = foreach ($group in $groups) {
         foreach ($path in ([string]$group.ClCompile.AdditionalIncludeDirectories).Split(';')) {
             if ($path -and !$path.StartsWith('%')) {
@@ -63,7 +67,9 @@ function Invoke-EngineTest {
             }
         }
     }
-    $compileCommand = @('/nologo', '/c', '/std:c++20', '/MTd', '/EHsc', '/Zi', '/D_DEBUG') + $CompileOptions
+    $runtimeOptions = @('/MTd', '/D_DEBUG')
+    if ($Configuration -eq 'Release') { $runtimeOptions = @('/MT', '/DNDEBUG') }
+    $compileCommand = @('/nologo', '/c', '/std:c++20', '/EHsc', '/Zi') + $runtimeOptions + $CompileOptions
     if ($IncludeProjectRoot) { $compileCommand += '/I"' + $projectDir + '"' }
     $compileCommand += $includes
     $compileCommand += @(
@@ -80,7 +86,7 @@ cl @"$outputDir\compile.rsp"
 if errorlevel 1 exit /b 1
 link @"$outputDir\link.rsp"
 if errorlevel 1 exit /b 1
-set "PATH=$projectDir;$(Join-Path $repo 'x64\Debug');%PATH%"
+set "PATH=$projectDir;$(Join-Path $repo "x64\$Configuration");%PATH%"
 "$outputDir\$TestName.exe"
 exit /b %errorlevel%
 "@

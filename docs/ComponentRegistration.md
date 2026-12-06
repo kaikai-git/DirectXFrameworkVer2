@@ -5,7 +5,7 @@
 3. `ComponentFactory.cpp` にヘッダーをincludeし、`RegisterComponents()` に `REGISTER_COMPONENT(MyComponent)` を追加する。新規ソースはVisual Studioのプロジェクトにも追加する。
 4. 保存する固有データがあれば `SaveComponent()` / `LoadComponent()` を実装する。`Type` と `Enable` は書かない。固有データがなければoverride自体が不要。
 
-`Application::InitApp()` がシーン生成前に一括登録する。各cppのstatic変数による自動登録は行わない。GUIの一覧はFactoryから取得し、GUI追加とJSONロードはともに `ComponentFactory::Create()` を使用する。
+`Game::Game()`（ゲームのコンストラクタ）が、最初のシーンを読み込む前に一括登録する。各cppのstatic変数による自動登録は行わない。GUIの一覧はFactoryから取得し、GUI追加とJSONロードはともに `ComponentFactory::Create()` を使用する。
 
 `GameObject::SaveGameObject()` は固有データへ `GetTypeName()` の結果と有効状態を付加する。固有データが空のオブジェクトまたはnullでも共通情報を保存できる。`SaveComponent()` はJSONオブジェクトまたはnullを返す。
 

@@ -34,7 +34,7 @@ Game::Game(std::vector<WindowManager*> windowManagers)
     // シーンの読み込みでモデルや音を参照するため、シーンより先にアセットと音のデータを用意する。
     AssetRegistry::GetInstance().Init("assets");
     SoundDataBase::GetInstance().Init();
-    SceneManager::GetInstance().SetWindowManager(windowManagers);
+    SceneManager::GetInstance().SetWindowManagers(windowManagers);
 
 #ifdef _DEBUG
     // Debugはエディターで編集することの多いステージを開く。

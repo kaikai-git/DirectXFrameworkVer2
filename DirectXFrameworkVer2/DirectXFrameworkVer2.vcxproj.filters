@@ -116,6 +116,9 @@
     <Filter Include="System\GameLoop">
       <UniqueIdentifier>{6da32c7d-70da-4461-8c78-60f0405f9df7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="System\Animation">
+      <UniqueIdentifier>{aa9234ad-bac6-4f48-bbad-3dbc4a11f7ac}</UniqueIdentifier>
+    </Filter>
     <Filter Include="System\Physics">
       <UniqueIdentifier>{86293e72-0edb-4673-a2ef-1164a57e124f}</UniqueIdentifier>
     </Filter>
@@ -448,6 +451,9 @@
     <ClCompile Include="Source\Component\Enemy\WeaponSparkEmitter.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Enemy\WeaponHitbox.cpp">
+      <Filter>Component\Enemy</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
@@ -483,6 +489,9 @@
     </ClCompile>
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Animation\WeaponSweep.cpp">
+      <Filter>System\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Physics\PolygonMath.cpp">
       <Filter>System\Physics</Filter>
@@ -1026,6 +1035,9 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
@@ -1125,6 +1137,9 @@
     <ClInclude Include="Source\Component\Enemy\WeaponSparkEmitter.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Enemy\WeaponHitbox.h">
+      <Filter>Component\Enemy</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
@@ -1166,6 +1181,9 @@
     </ClInclude>
     <ClInclude Include="Source\System\Physics\CollisionMath.h">
       <Filter>System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Animation\WeaponSweep.h">
+      <Filter>System\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Physics\MathUtility.h">
       <Filter>System\Physics</Filter>
@@ -1661,6 +1679,13 @@
     <None Include="..\tests\RunShadowRenderingTests.ps1" />
     <None Include="..\tests\ShadowSamplingTest.hlsl" />
     <None Include="..\tests\ShadowValidation.md" />
+    <None Include="..\tests\AnimationBaselineTests.cpp" />
+    <None Include="..\tests\RunAnimationBaselineTests.ps1" />
+    <None Include="..\tests\AnimationStartupTests.cpp" />
+    <None Include="..\tests\RunAnimationStartupTests.ps1" />
+    <None Include="..\tests\AnimationBaseline.zip" />
+    <None Include="..\tests\AnimationBaselineRuns.json" />
+    <None Include="assets\Model\Enemy\Warden_v26\Warden_Player_Overhead_v26.events.json" />
     <None Include="Docs\MultipleLightsShadow_解説資料.md" />
   </ItemGroup>
 </Project>

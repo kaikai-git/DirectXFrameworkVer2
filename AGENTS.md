@@ -1,3 +1,159 @@
+# プロジェクト概要
+
+DirectX11で作った自作フレームワークと、その上で動く一人称視点のホラーゲーム。
+フレームワークにはImGuiによるエディタ機能（Hierarchy・Inspector・シーン保存・Prefab編集）があり、Edit・Play・Pauseを切り替えながら開発する。
+
+* 言語・環境：C++、Visual Studio（`DirectXFrameworkVer2.sln`）、x64
+* 外部ライブラリ（`DirectXFrameworkVer2/ThirdParty`）：DirectXTK、Assimp、ImGui、ImGuizmo、nlohmann/json、magic_enum、Recast/Detour、stb
+* `ThirdParty`と`imgui`の中は外部ライブラリなので変更しない。
+
+---
+
+# 設計
+
+新しい機能を作る・既存の処理を変更するときは、この章の構成と方針に合わせること。
+ここに書かれていない構成を新しく作る場合は、先に既存の似た機能を探し、同じ作りにそろえる。
+
+---
+
+## 1. フォルダ構成
+
+ソースは`DirectXFrameworkVer2/Source`の下にある。
+
+| フォルダ | 置くもの |
+|---|---|
+| `GameObject/Base`、`Component/Base` | GameObjectとComponentの基底クラス |
+| `Component/〇〇` | 種類別のComponent（`Player`、`Enemy`、`Gimmick`、`Item`、`UI`、`Camera`、`GameFlow`など） |
+| `Component/Property` | Inspector表示とJSON保存を共通化するProperty（`PropertyRegistry`、`EnumUtility`） |
+| `AI` | 敵AIのステートマシン、ステート（`State〇〇`）、記憶（`EnemyAIBlackBoard`） |
+| `Interact` | プレイヤーが調べる・長押しする・壊す対象のインターフェース（`IInteracted`など） |
+| `Prefab` | Prefabの生成・保存 |
+| `Scene` | シーン本体（`Scene`）、シーン管理（`SceneManager`）、シーンの組み立て（`SceneBuilder`） |
+| `System/〇〇` | エンジン部分（描画、物理、入力、音、アセット、NavMesh、デバッグ、ゲームループ） |
+
+ソース以外の置き場所は次のとおり。
+
+| 場所 | 置くもの |
+|---|---|
+| `DirectXFrameworkVer2/Shader` | HLSL（`PostProcess`、`UI`はサブフォルダ） |
+| `DirectXFrameworkVer2/Json` | シーンの保存データ（`〇〇Scene.json`） |
+| `DirectXFrameworkVer2/Json/Prefabs` | Prefabの保存データ（`〇〇.prefab.json`） |
+| `DirectXFrameworkVer2/assets` | モデル・画像・音などのアセット |
+| `tests` | テスト |
+| `docs` | 設計書・解説資料 |
+
+新しいソースファイルを追加したら、Visual Studioのプロジェクト（`.vcxproj`と`.vcxproj.filters`）にも追加する。
+
+---
+
+## 2. GameObjectとComponent
+
+ゲーム内の物はすべてGameObjectで表し、機能はComponentとして付ける。
+
+* 新しい機能はComponentの派生クラスとして作る。GameObjectは継承しない。
+* 他のComponentへの参照は`GetComponent<T>()`で取得する。保存が必要な別GameObjectへの参照は`GameObjectReference`をPropertyとして登録し、UUIDで保存する。
+* `Destroy()`はその場では消さず、破棄予定の印を付ける。実際の削除はそのフレームの更新の最後に行われるため、`Destroy()`の直後でもポインタはまだ有効。子孫も一緒に破棄予定になる。
+
+### Componentを追加する手順
+
+1. クラス宣言の先頭に`DECLARE_COMPONENT(クラス名)`を置く。マクロの末尾が`private:`なので、公開するメンバには`public:`を付ける。
+2. 所有者の`GameObject*`だけで生成できるコンストラクタを用意する（他の引数には既定値を付ける）。
+3. `ComponentFactory.cpp`でヘッダーをincludeし、`RegisterComponents()`に`REGISTER_COMPONENT(クラス名)`を足す。cppのstatic変数による自動登録は使わない。
+4. Inspectorで編集・JSONに保存したい値は、コンストラクタで`Register〇〇Property`を使って登録する。登録したPropertyは自動で表示・保存されるため、`SaveComponent()` / `LoadComponent()`はPropertyで表せないデータがあるときだけoverrideする。
+
+詳しい仕様は`docs/ComponentRegistration.md`にある。
+
+### 更新関数の使い分け
+
+シーンには、Edit（編集中）・Play（実行中）・Pause（実行を一時停止して編集）の3つの状態がある（`SceneManager`の`EditorState`）。
+Componentの関数は、状態によって呼ばれるものが変わる。
+
+| 関数 | 呼ばれる場面 | 書く処理 |
+|---|---|---|
+| `StartRuntime()` | Play開始時、またはPlay中に追加されたとき | ゲーム開始時の初期化、他Componentの取得 |
+| `UpdateRuntime()` | Play中の毎フレーム | ゲームの処理 |
+| `UpdateUnscaled()` | Play中、`UpdateRuntime()`より前の毎フレーム | 時間倍率やゲーム内ポーズで止まってはいけない処理（ポーズ画面の操作など） |
+| `StartEditor()` | Edit開始時 | 編集中の表示に必要な初期化 |
+| `UpdateEditor(deltaTime)` | Edit中・Pause中の毎フレーム | 編集中の表示や操作だけ。ゲームの時間は進めない |
+
+* ゲーム内のポーズ（ポーズ画面）はPlay中の機能で、エディタのPauseとは別物。ゲーム内ポーズ中と時間倍率が0の間は`UpdateRuntime()`が呼ばれず、`UpdateUnscaled()`だけが呼ばれる。ポーズ画面のように止まっている間も動かす処理は`UpdateUnscaled()`に書く。
+* Play中に生成したGameObjectは、次の`UpdateRuntime()`の直前に`StartRuntime()`が呼ばれてから更新が始まる。
+* 1つのGameObjectのComponentは`mUpdateOrder`の小さい順に更新される。
+
+---
+
+## 3. 時間
+
+* 経過時間は`Time::GetDeltaTime()`から取る。自分で時刻を測って経過時間を計算しない。`Time::GetDeltaTime()`は時間倍率とゲーム内ポーズを反映済みで、ポーズ中は0になるため。
+* ポーズや時間倍率の影響を受けずに進めたい処理だけ、`Time::GetUnscaledDeltaTime()`を使う。
+* ゲーム内ポーズは`Time::SetGamePaused()`、時間倍率は`Time::SetTimeScale()`で変える。
+
+---
+
+## 4. 描画
+
+`RenderPipeline`がウィンドウ（GameView・SceneView）ごとに次の順で描画する。影は全ウィンドウで共有するため、その前にフレームにつき一度だけ描く。
+
+1. `DrawShadow`：影を落とす物（`IShadowCaster`）を影マップへ描く
+2. `Draw`：不透明な物
+3. `DrawTransparent`：半透明な物。深度は読むが書き込まない
+4. ポストプロセス：画面全体の効果（ColorGradingなど）
+5. `DrawWorldUI`：ワールド空間に置くUI。画面効果を受けず、深度テストもしない
+6. `DrawDebug`：デバッグ図形
+7. `DrawUI`：画面のUI
+
+Componentは、描く内容に合った関数をoverrideする。例えば、画面効果で色を変えたくない目印は`DrawWorldUI`に描く。
+
+---
+
+## 5. 物理と当たり判定
+
+* 当たり判定の問い合わせ（Raycast、Overlap、Sweep、CapsuleCast）は`Physics`の関数を使う。
+* カプセルを壁にめり込ませずに動かす処理（めり込み解消と壁スライド）は`KinematicMover::Move()`を使う。プレイヤーの移動はこれを通している。
+* 敵の移動はNavMesh（`NavMeshAgent`、`NavigationSystem`）で経路を求めて行う。
+
+---
+
+## 6. 敵AI
+
+* 敵の行動は`EnemyStateMachine`が管理する。新しい行動は`IEnemyState`を実装したステート（`State〇〇`）として`AI`フォルダに足す。
+* 発見や物音などの知覚による割り込みは`EnemyStateMachine`がまとめて判定する。各ステートは、割り込みを受け付けるかどうかだけを答える。各ステートで個別に判定すると、知覚を増やすたびに全ステートへ同じ判定を足すことになり、優先順位もばらばらになるため。
+* AIが覚えている情報（最後に見た位置、聞こえた音など）は`EnemyAIBlackBoard`に置く。
+* ステートが使う敵のComponent（`EnemyMover`、`EnemyVision`、`EnemyHearing`など）は`EnemyAIContext`経由で参照する。
+
+---
+
+## 7. 入力と音
+
+* ゲームの操作は`InputAction`（`Triggered`、`Pressed`、`GetVector`など）で読む。キーを直接読むのは`DebugInput`を使うデバッグ用の操作だけ。
+* 効果音・BGMの再生は`SoundManager`を使う。
+* 敵に聞こえる音は`SoundEventSystem::Emit()`で発生させる。こちらは再生ではなく「音が鳴った」という出来事を知らせる仕組みで、`EnemyHearing`がこれを受け取る。音を鳴らして敵にも気付かせたい場合は両方を呼ぶ。
+
+---
+
+## 8. 保存データ（シーン・Prefab）
+
+* シーンとPrefabはJSONで保存する。保存されるのは、PropertyとしてSerialize指定で登録した値と、`SaveComponent()`で書いた値。
+* コードと保存済みJSONの形が合わなくなった場合は、古い形を読むための変換コードを書かず、JSONの方を直す。変換コードは一度きりの移行のために残り続け、読み込み処理を複雑にするため。
+* JSONのキー名・型名・アセット名は、識別子をリネームしても変えない（命名規約の「文字列リテラル」を参照）。
+
+---
+
+## 9. シングルトン
+
+エンジン全体で1つだけ必要なものはシングルトン（`GetInstance()`）になっている。
+
+* `SceneManager`：シーンの切り替え、Edit・Play・Pauseの切り替え、現在のシーンの取得
+* `AssetRegistry`：モデル・画像などのアセットの読み込みと共有
+* `SoundManager`、`SoundEventSystem`：音の再生、敵に聞こえる音
+* `NavigationSystem`：NavMeshの経路探索
+* `Debugger`：エディタのGUI
+
+ゲームの処理（プレイヤーや敵、ギミックなど）は、シングルトンにせずComponentとして作る。
+シーンの切り替えやEdit・Play・Pauseの切り替えは、要求した時点ではなくフレームの最後にまとめて反映される（`Request〇〇`）。
+
+---
+
 # コメント規約
 
 このプロジェクトでは、コードの可読性と意図の理解しやすさを重視する。
@@ -49,6 +205,40 @@ Doxygenの以下の説明文も必ず日本語で記述すること。
  * @param skinWidth 衝突面との間に確保する隙間
  * @return 衝突解決後の移動結果
  */
+```
+
+### cppの関数定義に書く処理の流れ
+
+cppファイルの関数定義の前のコメントには、Doxygenの説明に加えて、関数の中で行う処理の流れを`@details`に、処理する順に上から`-`の箇条書きで書くこと。`1.`、`2.`のような番号は付けない。Doxygenで資料を作ったときに、記号の無い連続した行は1つの文につながって表示されるが、`-`を付けると箇条書きとして1段階ずつ分かれて表示されるため。
+関数の中身を1行ずつ読まなくても、どの順番で何をしているのかを最初に把握できるようにするため。
+
+* 対象は、処理が2段階以上ある関数とする。上記の省略してよい関数や、処理が1段階だけの関数には書かなくてよい。
+* 各段階は、コードの行ではなく処理のまとまり単位で書く。「変数を初期化する」のような、どの関数にもある細かい手順は書かない。
+* 途中で処理を終える条件（未対応の形状なら終了する、など）がある場合は、その段階に含めて書く。
+* 処理の流れには「何をするか」を書き、「なぜそうするか」は従来どおり関数の中の該当箇所にコメントする。
+* 後述のoverride関数で関数コメントを省略する場合でも、処理が2段階以上あるときは処理の流れだけは書く。基底クラスの説明では、派生クラスごとの処理の流れまでは分からないため。
+* 関数の処理を変更したときは、処理の流れのコメントも合わせて更新する。
+
+#### 例
+
+```cpp
+/**
+ * @brief Colliderを仮想的に移動させ、めり込み補正と壁スライドを含む最終位置を返す
+ * @details
+ * - カプセル以外のColliderは未対応のため、移動させずに終了する
+ * - Colliderが無効なら衝突を調べず、要求された移動量をそのまま反映して終了する
+ * - 開始位置ですでに他のColliderへめり込んでいれば、外側へ押し出す
+ * - 押し出した位置から移動先までSweepし、ぶつかった壁に沿ってスライドさせる
+ * - 最終位置と、開始位置からの実際の移動量を結果に書き込む
+ * @param collider 移動対象のCollider
+ * @param startWorld 移動開始時のワールド行列
+ * @param requestedMove 要求された移動量
+ * @param owner 自己衝突判定から除外するGameObject
+ * @param layerMask 衝突判定対象のレイヤー
+ * @param skinWidth 衝突面との間に確保する隙間
+ * @return 衝突解決後の位置と移動量
+ */
+Physics::MoveResult KinematicMover::Move(...)
 ```
 
 ---
@@ -210,6 +400,7 @@ return result;
 特に以下を確認する。
 
 * 新規追加・大幅変更した関数にDoxygenコメントがあるか
+* 処理が2段階以上あるcppの関数定義に、`@details`で処理の流れが書かれているか
 * 複雑な衝突判定に説明コメントがあるか
 * めり込み解消処理の意図が説明されているか
 * Sweep / Cast処理の意図が説明されているか
@@ -222,6 +413,7 @@ return result;
 * 既存の有用なコメントを削除していないか
 * コメントが単なるコードの日本語訳になっていないか
 * 追加・変更した名前が、後述の命名規約に沿っているか
+* 三項演算子を、後述の「コードの書き方」で認めた場面以外で使っていないか
 
 コメント不足がある場合は、作業完了とせず、不足しているコメントを追加してから完了すること。
 
@@ -311,3 +503,57 @@ JSONのキーやアセット名は保存済みのシーンデータと結び付�
 
 * `texture`などHLSLの予約語は名前に使えないため、`mainTexture`のように用途を付ける。
 * HLSLではグローバルと同名のローカル変数を宣言するとローカル側が優先され、意図しない値を参照してしまう。そのため、ローカル変数にはcbufferのメンバと異なる名前を付ける（例: cbufferの`postProcessEnabled`に対し、ローカル変数は`isPostProcessEnabled`）。
+
+---
+
+# コードの書き方
+
+C++およびHLSLのコードを追加・変更する際は、以下を守ること。
+
+---
+
+## 1. 三項演算子
+
+三項演算子（`条件 ? A : B`）は原則として使わず、`if`文で書く。
+条件と処理が縦に並ぶ`if`文の方が読みやすく、デバッガでブレークポイントも置きやすいため。
+
+使ってよいのは、`if`文にするとかえって意図が伝わりにくくなる場合だけとする。
+
+* 2つの値のどちらかで`const`変数を初期化する場合（`if`文で書くと`const`にできないため）
+* 2つの値のどちらかを引数や戻り値としてそのまま渡す、1行で読める短い式
+
+上記に当てはまる場合でも、次のときは`if`文で書く。
+
+* 三項演算子を入れ子にする場合
+* 条件や選択肢が長く、1行に収まらない場合
+* 選択肢に副作用のある処理（状態の変更、関数呼び出しによる処理の実行など）が含まれる場合
+
+既存コードの三項演算子は、その箇所を変更するときに上記に合わせればよく、まとめて書き換える必要はない。
+
+### 使ってよい例
+
+```cpp
+// しゃがみ中は当たり判定を低くし、天井の低い場所を通れるようにする。
+const float capsuleHeight = isCrouching ? CrouchHeight : StandHeight;
+```
+
+### 使わない例
+
+```cpp
+// 入れ子になっており、どの条件でどの値になるのかが読み取りにくい。
+const float speed = isDash ? DashSpeed : (isCrouching ? CrouchSpeed : WalkSpeed);
+```
+
+この場合は`if`文で書く。
+
+```cpp
+float speed = WalkSpeed;
+if (isDash)
+{
+    speed = DashSpeed;
+}
+else if (isCrouching)
+{
+    speed = CrouchSpeed;
+}
+```

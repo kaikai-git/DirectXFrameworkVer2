@@ -42,6 +42,7 @@
 #include "Player/PlayerDamageVignette.h"
 #include "Enemy/EnemyAttack.h"
 #include "Enemy/WeaponSparkEmitter.h"
+#include "Enemy/WeaponHitbox.h"
 #include "ParticleEmitter.h"
 #include "BloodEmitter.h"
 #include "PingPongMover.h"
@@ -124,6 +125,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(EnemyAreaAwareness)
     REGISTER_COMPONENT(EnemyAttack)
     REGISTER_COMPONENT(WeaponSparkEmitter)
+    REGISTER_COMPONENT(WeaponHitbox)
     REGISTER_COMPONENT(NavMeshSurface)
     REGISTER_COMPONENT(NavMeshAgent)
     REGISTER_COMPONENT(NavMeshObstacle)

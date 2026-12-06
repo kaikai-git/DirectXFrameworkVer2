@@ -1,5 +1,6 @@
-#include "Component/Enemy/WeaponSparkEmitter.h"
+﻿#include "Component/Enemy/WeaponSparkEmitter.h"
 #include "Component/Enemy/EnemyAttack.h"
+#include "Component/Enemy/WeaponHitbox.h"
 #include "Component/Item/BottleItem.h"
 #include "Asset/AssetRegistry.h"
 #include "BloodEmitter.h"
@@ -644,8 +645,12 @@ namespace
 
 	/**
 	 * @brief AlphaSceneの敵の攻撃がプレイヤーに当たると、上を見ていても正面を見ていても、カメラの前から視点へ向かって血が噴き出し、視界に映ることを確かめる
+	 * @details
+	 * - プレイヤーと攻撃役の向きと足元をそろえる
+	 * - 鉈を実クリップの区間内まで動かし、二つの視点で出血の見え方を調べる
+	 * @param renderer 攻撃姿勢を描画するレンダラー
 	 */
-	void TestAttackBlood()
+	void TestAttackBlood(Renderer& renderer)
 	{
 		auto& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
@@ -666,10 +671,12 @@ namespace
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
 		auto* attack = enemy->GetComponent<EnemyAttack>();
+		auto* weapon = enemy->GetComponent<WeaponHitbox>();
+		auto* skin = enemy->GetComponent<SkeletalMeshRenderer>();
 		auto* health = player->GetComponent<PlayerHealth>();
 		auto* bloodEmitter = player->GetComponent<BloodEmitter>();
 		auto* capsule = player->GetComponent<CapsuleCollider>();
-		Require(attack && health && bloodEmitter && capsule, "Attack, health, blood emitter and the player's capsule");
+		Require(attack && weapon && skin && health && bloodEmitter && capsule, "Attack, health, blood emitter and the player's capsule");
 		Require(bloodEmitter->GetWoundSpace() == BloodWoundSpace::View, "Player's blood is placed in the camera view");
 		const std::string bloodName = "Particle_" + bloodEmitter->GetBloodEffectName();
 		const std::string mistName = "Particle_" + bloodEmitter->GetMistEffectName();
@@ -679,7 +686,7 @@ namespace
 		forward.y = 0.0f;
 		forward.Normalize();
 		const Vector3 enemyPosition = enemy->GetTransform()->GetWorldPosition();
-		player->GetTransform()->SetWorldPosition(enemyPosition + forward * 8.0f);
+		player->GetTransform()->SetWorldPosition(enemyPosition + forward * 20.0f);
 		const Physics::Capsule worldCapsule = capsule->GetWorldCapsule();
 		const float footHeight = worldCapsule.bottom.y - worldCapsule.radius;
 		player->GetTransform()->SetWorldPosition(player->GetTransform()->GetWorldPosition() + Vector3::Up * (enemyPosition.y - footHeight));
@@ -707,7 +714,22 @@ namespace
 			const Vector3 eye = cameraTransform->GetWorldPosition();
 			const Quaternion cameraRotation = cameraTransform->GetWorldRotation();
 			const int healthBefore = health->GetCurrentHealth();
-			Require(attack->TryHit(player), "Attack in range must hit");
+			attack->BeginSwing();
+			weapon->ResetSwingSample();
+			skin->SetAnimation("Warden_Player_Overhead_v26");
+			skin->SetLoop(false);
+			skin->SetAnimationPhase(67.0f / 150.0f);
+			skin->Draw(&renderer);
+			bool applied = false;
+			for (const auto& hit : weapon->SweepAgainst(player))
+			{
+				if (attack->TryApplyWeaponHit(player, hit.position))
+				{
+					applied = true;
+					break;
+				}
+			}
+			Require(applied, "The overhead blade must contact the player's capsule");
 			Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
 			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);
 
@@ -1042,7 +1064,7 @@ int main()
 		TestEnemyDragSparks(renderer);
 		TestParticleScene(renderer);
 		TestBurstAndBottle();
-		TestAttackBlood();
+		TestAttackBlood(renderer);
 		TestChopBlood(renderer);
 
 		renderer.UninitWindow();

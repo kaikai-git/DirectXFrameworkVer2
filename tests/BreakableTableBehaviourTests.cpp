@@ -8,6 +8,8 @@
 #include "Enemy/EnemyAIController.h"
 #include "Enemy/EnemyAnimator.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/WeaponHitbox.h"
+#include "SkeletalMeshRenderer.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyVision.h"
 #include "GameObject.h"
@@ -38,8 +40,15 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	/** @brief 追跡から机を攻撃し、命中したフレームに衝突とNavMeshを解放して破壊音が鳴ることを確かめる */
-	void TestTableAttack()
+	/**
+	 * @brief 鉈と机が実際に重なったフレームで、通路・木片・破壊音の変化を検証する
+	 * @details
+	 * - 障害物を配置し、追跡から机を選択する条件を確かめる
+	 * - 同じ振りの間に壁で遮られた候補と、壁を外した後の候補を調べる
+	 * - 命中直後と破片の寿命が尽きた後に、経路・表示・音の状態を比較する
+	 * @param draw 姿勢を評価する描画先
+	 */
+	void TestTableAttack(Renderer& draw)
 	{
 		auto& scenes = SceneManager::GetInstance();
 		scenes.RequestChangeScene(SceneName::DebugScene);
@@ -66,6 +75,12 @@ namespace
 		enemy->GetTransform()->SetWorldPosition(enemyPosition);
 		auto* attack = enemy->AddComponent<EnemyAttack>();
 		auto* mover = enemy->AddComponent<EnemyMover>();
+		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
+		// この経路と破片用の小型テストは机を等倍で使うため、鉈も机との比率に合わせて表示する。
+		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateScale(0.026f) *
+			DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
+		skin->SetLoop(false);
+		enemy->AddComponent<WeaponHitbox>();
 		GameObject* player = GameObject::Instantiate("TableAttackPlayer");
 		player->GetTransform()->SetWorldPosition(playerPosition);
 		// 音の減衰がある状態でも検証できるよう、元シーンの聞き手をテスト用のプレイヤーに差し替える。
@@ -105,7 +120,7 @@ namespace
 		context.stateMachine = &machine;
 		context.enemyAIBlackBoard = &blackboard;
 		context.enemyMover = mover;
-		context.enemyAttack = attack;
+		context.owner = enemy;
 		machine.Init(&context, EnemyStateType::Chase);
 		machine.Update(0.0f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack && context.breakTarget.Get() == table, "Chase must select the table for the normal attack state");
@@ -114,6 +129,14 @@ namespace
 
 		// 振り上げている間に別の物が挟まった場合は、選択済みの机にも攻撃が届かない。
 		wallCollider->SetEnabled(true);
+		wallCollider->SetSize(3, 12, 0.25f);
+		constexpr float TickSeconds = 1.0f / 60.0f;
+		for (int tick = 0; tick <= 75; ++tick)
+		{
+			StepRuntime(skin, TickSeconds);
+			skin->Draw(&draw);
+			machine.Update(TickSeconds);
+		}
 		machine.Update(attack->GetAttackDuration());
 		Require(breakable->CanBreak() && machine.GetCurrentState() == EnemyStateType::Chase, "A blocked swing must leave the table intact");
 		soundEvents.Update(0.0f);
@@ -125,15 +148,32 @@ namespace
 		Require(!attack->FindBlockingBreakable(playerPosition), "The center of the table must still be shielded");
 		Require(attack->FindBlockingBreakable(blackboard.mLastKnownPlayerPosition) == table, "The side of the table must be reachable");
 		machine.Update(0.0f);
-		const float halfHitTiming = attack->GetHitTiming() * 0.5f;
-		machine.Update(halfHitTiming);
+		skin->SetAnimation("Warden_Player_Overhead_v26");
+		skin->SetAnimationPhase(52.0f / 150.0f);
+		skin->Draw(&draw);
+		machine.Update(TickSeconds);
 		Require(breakable->CanBreak() && collider->IsEnabled(), "Windup must keep the table intact");
 		soundEvents.Update(0.0f);
 		Require(!sound.IsSEPlaying(SELabel::TableBreak, enemy), "Windup must not play the table break sound");
 
 		const auto generation = navigation.GetNavMeshGeneration();
 		const auto revision = navigation.GetPathRevision();
-		machine.Update(halfHitTiming);
+		// 狙いを確定した後に広い壁を差し込み、実際に接触が始まっても机が壊れないことを確かめる。
+		wallCollider->SetSize(4, 12, 0.25f);
+		for (int tick = 53; tick <= 69; ++tick)
+		{
+			StepRuntime(skin, TickSeconds);
+			skin->Draw(&draw);
+			machine.Update(TickSeconds);
+		}
+		Require(breakable->CanBreak(), "Blocked contacts must not consume the swing");
+		wallCollider->SetEnabled(false);
+		for (int tick = 70; tick < 73 && breakable->CanBreak(); ++tick)
+		{
+			StepRuntime(skin, TickSeconds);
+			skin->Draw(&draw);
+			machine.Update(TickSeconds);
+		}
 		Require(!breakable->CanBreak() && !collider->IsEnabled() && !renderer->IsEnabled(), "The hit must remove the intact table and its collision");
 		Require(navigation.IsStraightWalkable(enemyPosition, playerPosition), "The hit must open the direct path immediately");
 		Require(navigation.GetNavMeshGeneration() == generation && navigation.GetPathRevision() == revision + 1,
@@ -244,8 +284,15 @@ namespace
 		scenes.ApplyPendingChanges();
 	}
 
-	/** @brief AlphaSceneの敵が机を壊して咆哮し、AIの設定を保ったまま追跡へ戻ることを確かめる */
-	void TestAlphaTableAttack()
+	/**
+	 * @brief AlphaSceneでクリップの振り下ろしに合わせて机を壊し、追跡へ戻ることを確かめる
+	 * @details
+	 * - 台所の机を追跡中の敵に選ばせ、描画した鉈で破壊してから通路を調べる
+	 * - 攻撃時間の終了時に追跡へ戻り、設定と発見音が変わらないことを確かめる
+	 * - 状態遷移と独立して、配布された咆哮クリップでもWardenの縮尺が保たれることを調べる
+	 * @param draw 攻撃姿勢の描画先
+	 */
+	void TestAlphaTableAttack(Renderer& draw)
 	{
 		auto& scenes = SceneManager::GetInstance();
 		scenes.RequestChangeScene(SceneName::AlphaScene);
@@ -293,20 +340,32 @@ namespace
 		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The Alpha enemy must select the table for its attack");
 		Require(ai->SaveComponent() == settings, "Selecting the table must preserve the AI settings shown in the Inspector");
 
-		StepRuntime(ai, attack->GetHitTiming());
+		StepRuntime(animator, 0.0f);
+		for (int frame = 0; frame < 86 && breakable->CanBreak(); ++frame)
+		{
+			// 通常の更新順と同じくAIは前回描画した姿勢を使い、最後に更新した骨を描画する。
+			StepRuntime(skeletalRenderer, FrameTime);
+			StepRuntime(ai, FrameTime);
+			StepRuntime(animator, FrameTime);
+			skeletalRenderer->Draw(&draw);
+			if (!breakable->CanBreak())
+			{
+				const float tick = skeletalRenderer->GetAnimationTime() * 60.0f;
+				Require(tick >= 53 && tick < 74, "Kitchen table breaks on a drawn downswing");
+			}
+		}
 		Require(!breakable->CanBreak(), "The Alpha enemy's attack must break the kitchen table");
 		Require(ai->SaveComponent() == settings, "Breaking the table must preserve the AI settings shown in the Inspector");
 		Require(navigation.IsStraightWalkable(start, end), "Breaking the kitchen table must open the direct path in the shipped NavMesh");
-		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The attack must finish its follow-through before roaring");
+		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The attack must finish its follow-through before chasing");
 
 		SoundManager::GetInstance().StopSE(SELabel::Discovery, enemy);
 		StepRuntime(ai, attack->GetAttackDuration());
 		StepRuntime(animator, 0.0f);
-		Require(ai->GetCurrentState() == EnemyStateType::Roar && animator->GetCurrentAnimationKey() == "Warden_Cross_Roar_v38",
-			"Only a broken table should lead to the dedicated roar clip");
+		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The completed attack must resume chase");
+		Require(!SoundManager::GetInstance().IsSEPlaying(SELabel::Discovery, enemy), "Returning to chase must not repeat the discovery sound");
 
-		// 本番と同じ順に再生時刻とAIを進め、クリップの最後まで待ってから追跡を再開することを確認する。
-		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(animator->GetCurrentAnimationKey()));
+		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath("Warden_Cross_Roar_v38"));
 		Require(clip && clip->GetDurationSeconds() > 0.0, "The roar clip must contain animation frames");
 
 		// リグの単位が他のクリップと一致しないと、再生時刻は正常に進んでも描画モデルだけが縮む。
@@ -329,18 +388,6 @@ namespace
 				"The roar must preserve the Warden's scale throughout the clip");
 		}
 
-		float lastRoarTime = 0.0f;
-		for (int frame = 0; frame < 600 && ai->GetCurrentState() == EnemyStateType::Roar; ++frame)
-		{
-			StepRuntime(skeletalRenderer, FrameTime);
-			lastRoarTime = skeletalRenderer->GetAnimationTime();
-			StepRuntime(ai, FrameTime);
-			StepRuntime(animator, FrameTime);
-		}
-		Require(lastRoarTime >= clip->GetDurationSeconds() - 0.001 && ai->GetCurrentState() == EnemyStateType::Chase,
-			"The enemy must resume chasing when the non-looping roar reaches its last pose");
-		Require(!SoundManager::GetInstance().IsSEPlaying(SELabel::Discovery, enemy),
-			"Finishing the roar must not play the discovery sound again");
 	}
 }
 
@@ -360,9 +407,16 @@ int main()
 		const auto& definition = SoundDataBase::GetInstance().GetDefinition(SELabel::TableBreak);
 		Require(definition.assetKey == "SE_Break" && !definition.loop && definition.affectsGameplay,
 			"The table must play SE_Break once with distance attenuation");
-		TestTableAttack();
+		HWND window = CreateWindowExW(0, L"STATIC", L"Table attack", WS_OVERLAPPEDWINDOW, 0, 0, 320, 180,
+			nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+		Require(window != nullptr, "Hidden render window");
+		Renderer draw;
+		Require(SUCCEEDED(draw.InitWindow(320, 180, window)), "Render window for weapon poses");
+		TestTableAttack(draw);
 		TestTableBreakParticles();
-		TestAlphaTableAttack();
+		TestAlphaTableAttack(draw);
+		draw.UninitWindow();
+		DestroyWindow(window);
 		SceneManager::GetInstance().Uninit();
 		std::cout << "BreakableTableBehaviourTests PASS" << std::endl;
 		std::_Exit(0);
