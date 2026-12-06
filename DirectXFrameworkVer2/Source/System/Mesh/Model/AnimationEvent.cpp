@@ -1,13 +1,14 @@
 ﻿#include "AnimationEvent.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <utility>
 
-AnimationEventTable::AnimationEventTable(std::string filePath)
-	: mFilePath(std::move(filePath))
+AnimationEventTable::AnimationEventTable(std::string filePath, float clipDurationSeconds)
+	: mClipDurationSeconds(clipDurationSeconds), mFilePath(std::move(filePath))
 {
 }
 
@@ -22,6 +23,9 @@ std::string AnimationEventTable::MakeFilePath(const std::string& clipPath)
 
 /**
  * @brief 保存先のJSONからイベントを読み込み、現在の一覧を置き換える
+ * @details
+ * - ファイルの配列を開き、数値の型や引数が壊れた行だけを除く
+ * - クリップの長さに照らして各時刻を検証し、点と当たり判定の区間を分類する
  * @return 読み込めた場合はtrue。ファイルが無い場合や壊れている場合は一覧を空にしてfalse
  *
  * イベントを1つも置いていないクリップにはファイルが無いのが普通なので、その場合はエラーを出さない。
@@ -29,6 +33,8 @@ std::string AnimationEventTable::MakeFilePath(const std::string& clipPath)
 bool AnimationEventTable::Load()
 {
 	mEvents.clear();
+	mPointEventIndices.clear();
+	mHitboxRange.reset();
 	mIsDirty = false;
 	if (mFilePath.empty() || !std::filesystem::exists(mFilePath))
 	{
@@ -48,24 +54,105 @@ bool AnimationEventTable::Load()
 
 		for (const nlohmann::json& eventJson : root["Events"])
 		{
-			AnimationEvent animationEvent;
-			animationEvent.time = eventJson.value("Time", animationEvent.time);
-			animationEvent.name = eventJson.value("Name", animationEvent.name);
-			animationEvent.stringParameter = eventJson.value("StringParameter", animationEvent.stringParameter);
-			animationEvent.floatParameter = eventJson.value("FloatParameter", animationEvent.floatParameter);
-			animationEvent.intParameter = eventJson.value("IntParameter", animationEvent.intParameter);
-			animationEvent.alwaysFire = eventJson.value("AlwaysFire", animationEvent.alwaysFire);
-			mEvents.push_back(std::move(animationEvent));
+			if (!eventJson.contains("Time") || !eventJson["Time"].is_number() ||
+				(eventJson.contains("Duration") && !eventJson["Duration"].is_number()))
+			{
+				std::cerr << "Invalid animation event Time or Duration: " << mFilePath << " " << eventJson << '\n';
+				continue;
+			}
+			try
+			{
+				AnimationEvent event;
+				event.time = eventJson.at("Time").get<float>();
+				event.duration = eventJson.value("Duration", 0.0f);
+				event.name = eventJson.value("Name", event.name);
+				event.stringParameter = eventJson.value("StringParameter", event.stringParameter);
+				event.floatParameter = eventJson.value("FloatParameter", event.floatParameter);
+				event.intParameter = eventJson.value("IntParameter", event.intParameter);
+				event.alwaysFire = eventJson.value("AlwaysFire", event.alwaysFire);
+				mEvents.push_back(std::move(event));
+			}
+			catch (const nlohmann::json::exception& error)
+			{
+				// 1件の引数の型が違っていても、同じクリップの正常な足音や効果音は残す。
+				std::cerr << "Invalid animation event: " << mFilePath << " (" << error.what() << ")\n";
+			}
 		}
 	}
 	catch (const std::exception& exception)
 	{
-		// 途中まで読んだイベントだけで動くと、一部の音だけ鳴らないなど原因の分かりにくい状態になるため、すべて捨てる。
+		// ファイル全体を解析できないときは、前の読み込みの結果を使わない。
 		std::cerr << "Failed to load animation events: " << mFilePath << " (" << exception.what() << ")" << std::endl;
 		mEvents.clear();
 		return false;
 	}
+	RebuildHitboxRange();
 	return true;
+}
+
+/** @brief 編集直後の再生にも読み込み時と同じ検証結果を使う */
+void AnimationEventTable::MarkDirty()
+{
+	RebuildHitboxRange();
+	mIsDirty = true;
+}
+
+/**
+ * @brief クリップからはみ出す行を除き、点の通知先と有効なHitbox区間を更新する
+ * @details
+ * - 時刻と長さが有限でクリップ内に収まる行だけを残す
+ * - 点は元の並びで覚え、Hitboxは正の長さを持つ1件だけを判定に使う
+ */
+void AnimationEventTable::RebuildHitboxRange()
+{
+	mPointEventIndices.clear();
+	mHitboxRange.reset();
+	std::erase_if(mEvents, [this](const AnimationEvent& event)
+	{
+		const float end = event.time + event.duration;
+		// 区間は終了端を含まない。丸めで開始と終了が一致するほど短い区間も使えない。
+		bool fitsClip = end <= mClipDurationSeconds;
+		if (mClipDurationSeconds == 0.0f)
+		{
+			// クリップを持たない従来の単独テーブルは点だけを扱える。
+			fitsClip = !event.IsRange();
+		}
+		const bool valid = std::isfinite(end) && event.time >= 0.0f && event.duration >= 0.0f &&
+			(!event.IsRange() || end > event.time) && fitsClip;
+		if (!valid)
+		{
+			std::cerr << "Invalid animation event time range: " << mFilePath << " " << event.name << '\n';
+		}
+		return !valid;
+	});
+
+	size_t hitboxCount = 0;
+	for (size_t index = 0; index < mEvents.size(); ++index)
+	{
+		const auto& event = mEvents[index];
+		if (event.name == HitboxEventName)
+		{
+			++hitboxCount;
+			if (event.IsRange())
+			{
+				mHitboxRange = AnimationTimeRange{event.time, event.time + event.duration};
+			}
+			else
+			{
+				std::cerr << "Hitbox requires a positive Duration: " << mFilePath << '\n';
+			}
+		}
+		else if (!event.IsRange())
+		{
+			mPointEventIndices.push_back(index);
+		}
+	}
+	// 同じ名前の区間から任意の1件を選ぶと編集順で当たり方が変わるため、重複時は全体を無効にする。
+	if (hitboxCount > 1)
+	{
+		mHitboxRange.reset();
+		std::cerr << "Duplicate Hitbox intervals: " << mFilePath << '\n';
+	}
 }
 
 bool AnimationEventTable::Save()
@@ -100,6 +187,10 @@ bool AnimationEventTable::Save()
 			{ "IntParameter", animationEvent->intParameter },
 			{ "AlwaysFire", animationEvent->alwaysFire },
 		});
+		if (animationEvent->IsRange())
+		{
+			eventsJson.back()["Duration"] = static_cast<double>(animationEvent->duration);
+		}
 	}
 	nlohmann::ordered_json root;
 	root["Events"] = std::move(eventsJson);

@@ -1,14 +1,15 @@
 ﻿#pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
 struct AnimationClip;
 
 /**
- * @brief アニメーションクリップの特定の時刻に置く印
+ * @brief クリップ内で足音を鳴らす時刻や、武器の当たり判定が有効な区間を指定する
  *
- * 再生がこの時刻を通過すると、SkeletalMeshRendererが同じGameObjectの受け取り側へ通知する。
+ * 足音などのイベントでは、再生が指定時刻を通過すると、SkeletalMeshRendererが同じGameObjectの受け取り側へ通知する。
  * UnityのAnimationEventに合わせてイベント名と文字列・小数・整数の引数を持ち、引数の意味はイベント名ごとに受け取り側が決める。
  */
 struct AnimationEvent
@@ -19,12 +20,26 @@ struct AnimationEvent
 	float floatParameter = 0.0f;	///< 小数の引数
 	int intParameter = 0;			///< 整数の引数
 	bool alwaysFire = false;		///< クロスフェード中に重みが最大でないクリップからも発火させるか。攻撃の当たり判定など、鳴らし漏れると困るイベントに使う
+	float duration = 0.0f;			///< クリップ内の秒で表す区間の長さ。点のイベントは0
+	bool IsRange() const { return duration > 0.0f; }
 };
+
+/** @brief クリップ内の開始を含み、終了を含まない区間（秒） */
+struct AnimationTimeRange
+{
+	float start = 0.0f;	///< 区間が始まる時刻（クリップ先頭からの秒数）。この時刻を含む
+	float end = 0.0f;	///< 区間が終わる時刻（クリップ先頭からの秒数）。この時刻は区間外
+};
+
+/// 武器判定の有効区間。点の通知には使わない
+inline constexpr const char* HitboxEventName = "Hitbox";
 
 /// SkeletalMeshRendererが自分で処理する組み込みイベントの名前。stringParameterで指定したSEを、そのGameObjectの位置で鳴らす
 inline constexpr const char* PlaySEEventName = "PlaySE";
+
 /// 足が床に着いた瞬間を表すイベントの名前。鳴らす音は、移動状態などを知っている受け取り側（EnemyMoverなど）が決める
 inline constexpr const char* FootstepEventName = "Footstep";
+
 /// 振り下ろした刃物が相手に当たった瞬間を表すイベントの名前。斬った相手は受け取り側（EnemyAttackのChop Target）が決める
 inline constexpr const char* ChopEventName = "Chop";
 
@@ -51,8 +66,9 @@ public:
 	/**
 	 * @brief 保存先を指定して空の一覧を作る
 	 * @param filePath 読み書きするJSONのパス。空の場合は保存しない
+	 * @param clipDurationSeconds クリップの長さ。単独の点イベント一覧では省略できる
 	 */
-	explicit AnimationEventTable(std::string filePath = "");
+	explicit AnimationEventTable(std::string filePath = "", float clipDurationSeconds = 0.0f);
 
 	/**
 	 * @brief クリップのファイルパスから、イベントの保存先のパスを求める
@@ -81,12 +97,18 @@ public:
 	const std::string& GetFilePath() const { return mFilePath; }
 
 	/** @brief 保存していない変更があることを記録する */
-	void MarkDirty() { mIsDirty = true; }
+	void MarkDirty();
+	const std::optional<AnimationTimeRange>& GetHitboxRange() const { return mHitboxRange; }
+	const std::vector<size_t>& GetPointEventIndices() const { return mPointEventIndices; }
 	/** @return 最後に読み込み・保存してから変更されたか */
 	bool IsDirty() const { return mIsDirty; }
 
 private:
-	std::string mFilePath;
-	std::vector<AnimationEvent> mEvents;
-	bool mIsDirty = false;
+	void RebuildHitboxRange();
+	float mClipDurationSeconds;	///< クリップ全体の長さ（秒）。イベントの終了時刻がクリップ内に収まるかを調べる
+	std::optional<AnimationTimeRange> mHitboxRange;	///< 武器の当たり判定が有効になる開始・終了時刻。有効なHitbox区間がないときは空
+	std::vector<size_t> mPointEventIndices;	///< 足音など、指定時刻に通知するイベントのmEvents内の添字。再生時はこれらのイベントだけを調べる
+	std::string mFilePath;	///< このクリップのイベントを読み書きする.events.jsonのパス
+	std::vector<AnimationEvent> mEvents;	///< このクリップの全イベント。エディターでの並びを保ち、保存時に時刻順で書き出す
+	bool mIsDirty = false;	///< エディターで変更し、まだ保存していない場合はtrue
 };

@@ -118,7 +118,9 @@ public:
 	 * @param direction 向けたい方向。水平成分だけを使い、長さは問わない
 	 */
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
+
 	/** @brief 追跡中の旋回を終え、攻撃開始時に水平の向きを確定する
+	 * @param direction 向く方向。水平成分がない場合は現在の向きを保つ
 	 */
 	void FaceDirectionImmediately(const DirectX::SimpleMath::Vector3& direction);
 	/** @brief LookAtDirectionで指定した向きへ、まだ向き終えていないか調べる */
