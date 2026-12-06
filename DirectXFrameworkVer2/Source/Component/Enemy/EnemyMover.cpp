@@ -93,6 +93,23 @@ void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 	mHasDesiredDirection = true;
 }
 
+/**
+ * @brief 前の移動の旋回目標が振りの途中まで残らないよう、体の向きをその場で決める
+ * @details
+ * - 追跡で予約した旋回を取り消す
+ * - 段差の上に相手がいても体を傾けず、水平方向が決まるときだけ向き直る
+ * @param direction 攻撃開始時の相手への方向
+ */
+void EnemyMover::FaceDirectionImmediately(const Vector3& direction)
+{
+	mHasDesiredDirection = false;
+	Vector3 horizontal;
+	if (mTransform && MathUtility::TryGetHorizontalDirection(direction, horizontal))
+	{
+		mTransform->LookAt(mTransform->GetWorldPosition() + horizontal);
+	}
+}
+
 void EnemyMover::UpdateTurn(float deltaTime)
 {
 	if (!mTransform || !mHasDesiredDirection)
