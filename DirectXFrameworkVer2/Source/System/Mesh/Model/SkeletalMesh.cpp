@@ -372,9 +372,10 @@ AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileName)
 	}
 
 	const aiAnimation* animation = scene->mAnimations[0];
+	clip.key = std::filesystem::path(fileName).stem().string();
 	clip.name = animation->mName.length > 0
 		? animation->mName.C_Str()
-		: std::filesystem::path(fileName).stem().string();
+		: clip.key;
 	clip.durationTicks = animation->mDuration;
 	clip.ticksPerSecond = animation->mTicksPerSecond > 0.0 ? animation->mTicksPerSecond : 25.0;
 

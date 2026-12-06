@@ -103,6 +103,7 @@ void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlayi
 	Track& current = mTracks.back();
 	current.isPlaying = isPlaying;
 	current.loop = loop;
+	if (loop) current.hasReachedEnd = false;
 
 	// 補間は再生速度や一時停止に関係なく実時間で進める。
 	// 足運びを外部から指定するために停止している間も、クリップの切り替えは完了させる必要がある。
@@ -158,6 +159,7 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	// 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
 	// 先頭を指定した場合も、時刻0のイベントを改めて鳴らさない。
 	current.hasAdvanced = true;
+	current.hasReachedEnd = false;
 }
 
 float AnimationBlender::GetTime() const
@@ -177,6 +179,11 @@ const AnimationClip* AnimationBlender::GetTrackClip(int trackIndex) const
 		return nullptr;
 	}
 	return mTracks[trackIndex].clip.get();
+}
+
+bool AnimationBlender::HasTrackReachedEnd(int trackIndex) const
+{
+	return trackIndex >= 0 && static_cast<size_t>(trackIndex) < mTracks.size() && mTracks[trackIndex].hasReachedEnd;
 }
 
 float AnimationBlender::GetTrackTime(int trackIndex) const
@@ -304,6 +311,11 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
 		const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
 		const bool wasStopped = previousTime >= stopTime;
+		// 終端に着く前から自然に進んだ場合だけ完了とする。終端へシークして止めた姿勢は区別する。
+		if (hasMoved && !wasStopped && track.time >= stopTime)
+		{
+			track.hasReachedEnd = true;
+		}
 		track.time = (std::min)(track.time, stopTime);
 		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
 		if (!hasMoved || wasStopped)

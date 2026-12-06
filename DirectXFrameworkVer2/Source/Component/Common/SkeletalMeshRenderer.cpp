@@ -155,6 +155,8 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	mCurrentModelKey = modelKey;
 	// 前のモデルの姿勢はノードの並びが異なるため、次のスキニングまでTryGetNodeWorldPoseが返さないよう捨てる。
 	mNodePose.clear();
+	mPoseRecord = {};
+	++mContinuityId;
 	// Edit・Pause中は通常更新がないため、差し替え後の初回描画でバインド姿勢から再生中の姿勢へ更新する。
 	mIsSkinDirty = true;
 	const std::string modelPath = AssetRegistry::GetInstance().GetModelPath(modelKey);
@@ -208,6 +210,7 @@ void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey, float s
 {
 	mIsSkinDirty = true;
 	mCurrentAnimationKey = animationKey;
+	++mContinuityId;
 	mAnimationBlender.Play(LoadAnimationClip(animationKey), speed);
 }
 
@@ -215,7 +218,20 @@ void SkeletalMeshRenderer::BlendToAnimation(const std::string& animationKey, flo
 {
 	mIsSkinDirty = true;
 	mCurrentAnimationKey = animationKey;
+	++mContinuityId;
 	mAnimationBlender.CrossFade(LoadAnimationClip(animationKey), duration, speed);
+}
+
+/** @brief 停止と再開の境目だけで姿勢の連続性を切り、AIから毎回同じ再生要求が来ても履歴を保つ
+ * @param playing 再生する場合はtrue
+ */
+void SkeletalMeshRenderer::SetPlaying(bool playing)
+{
+	if (mPlaying != playing)
+	{
+		++mContinuityId;
+		mPlaying = playing;
+	}
 }
 
 void SkeletalMeshRenderer::SetAnimationSpeed(float speed)
@@ -225,6 +241,7 @@ void SkeletalMeshRenderer::SetAnimationSpeed(float speed)
 
 void SkeletalMeshRenderer::SetAnimationPhase(float phase)
 {
+	++mContinuityId;
 	mAnimationBlender.SetNormalizedTime(phase);
 	mIsSkinDirty = true;
 }
@@ -368,6 +385,53 @@ void SkeletalMeshRenderer::UpdateSkin()
 	mMesh->BuildBoneMatrices(mNodePose, mBoneMatrices);
 	mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
 	mVertexBuffer.Update(mSkinnedVertices);
+	RecordPose();
+}
+
+/**
+ * @brief スキニングを終えた時点の配置と再生情報を、同じ姿勢の番号に結び付ける
+ * @details
+ * - 影と各ビューで共用する姿勢を1回だけ数え、骨のルート空間からワールドへの変換を固定する
+ * - 鉈の判定に使う現在のクリップの時刻と区間を、次の更新までに変わっても参照できるように写す
+ */
+void SkeletalMeshRenderer::RecordPose()
+{
+	mPoseRecord.serial = ++mPoseSerial;
+	mPoseRecord.continuityId = mContinuityId;
+	// 後から体が回転・移動しても、評価済みの骨はこの描画で使った位置に戻せるようにする。
+	mPoseRecord.modelToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
+	const auto* clip = mAnimationBlender.GetClip();
+	if (!clip)
+	{
+		mPoseRecord.currentClipTime.reset();
+		return;
+	}
+
+	const int currentIndex = mAnimationBlender.GetTrackCount() - 1;
+	auto& time = mPoseRecord.currentClipTime.emplace();
+	time.clipKey = clip->key;
+	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
+	time.clipTime = mAnimationBlender.GetTime();
+	time.weight = mAnimationBlender.GetTrackWeight(currentIndex);
+	time.isLooping = mLoop;
+	time.hasReachedEnd = !mLoop && mAnimationBlender.HasTrackReachedEnd(currentIndex);
+	if (clip->events) time.hitboxRange = clip->events->GetHitboxRange();
+}
+
+/**
+ * @brief 現在の体の配置が変わっていても、姿勢を作ったときの骨のワールド行列を求める
+ * @param nodeName 骨の名前
+ * @param nodeToWorld 記録時点の行列の格納先
+ * @return 指定の骨が評価済みの場合はtrue
+ */
+bool SkeletalMeshRenderer::TryGetPosedNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld) const
+{
+	if (!mMesh || mPoseRecord.serial == 0) return false;
+	const int index = mMesh->FindNodeIndex(nodeName);
+	if (index < 0 || static_cast<size_t>(index) >= mNodePose.size()) return false;
+	// 個別の骨をルート空間から、同じ評価で記録しておいた描画時のワールド空間へ移す。
+	nodeToWorld = mNodePose[index] * mPoseRecord.modelToWorld;
+	return true;
 }
 
 void SkeletalMeshRenderer::SetLookAt(const Vector3& targetPosition, float weight, const LookAtSettings& settings)
@@ -720,7 +784,10 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
+	const bool wasPlaying = mPlaying;
 	Component::DebugComponent();
+	// プロパティ欄は変数を直接編集するので、再生を切り替えたときはAPIと同じ境界を付ける。
+	if (wasPlaying != mPlaying) ++mContinuityId;
 	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"スケルタルモデル",
@@ -851,5 +918,7 @@ void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 	if (compJson.contains("ModelPass")) SetModel(compJson["ModelPass"].get<std::string>());
 	if (compJson.contains("AnimationPass")) SetAnimation(compJson["AnimationPass"].get<std::string>());
 	mCastShadow = true;
+	const bool wasPlaying = mPlaying;
 	Component::LoadComponent(compJson);
+	if (wasPlaying != mPlaying) ++mContinuityId;
 }

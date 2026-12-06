@@ -89,6 +89,7 @@ public:
 	float GetTrackWeight(int trackIndex) const;
 	/** @return 指定番号のクリップだけに掛ける再生速度の倍率。範囲外では0 */
 	float GetTrackSpeed(int trackIndex) const;
+	bool HasTrackReachedEnd(int trackIndex) const;
 
 	/**
 	 * @brief 再生中の全クリップの姿勢を重みで混ぜ、ノードごとのローカル姿勢を求める
@@ -107,6 +108,7 @@ private:
 		float speed = 1.0f;		///< このクリップだけに掛ける再生速度の倍率。歩きと走りなど、クリップごとに足運びの速さを合わせるために使う
 		bool isPlaying = true;
 		bool loop = true;
+		bool hasReachedEnd = false;	///< 終端へのシークを自然終了と区別する
 		bool hasWarnedLoopRange = false;
 		bool hasAdvanced = false;	///< 先頭から一度でも時刻を進めたか。進める前は、時刻0ちょうどのイベントもまだ通過していないものとして扱う
 	};

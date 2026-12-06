@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "AnimationBlender.h"
+#include "PoseRecord.h"
 #include "AnimationEventEditor.h"
 #include "Component.h"
 #include "IndexBuffer.h"
@@ -123,6 +124,13 @@ public:
 	 * @param phase 現在のクリップの先頭を0、終端を1とする進行率
 	 */
 	void SetAnimationPhase(float phase);
+	const PoseRecord& GetPoseRecord() const { return mPoseRecord; }
+	/** @brief 直前にスキニングした姿勢と、その時点の配置から骨のワールド行列を返す
+	 * @param nodeName 読み取る骨の名前
+	 * @param nodeToWorld 記録時点のワールド行列の格納先
+	 * @return 評価済みの骨がある場合はtrue
+	 */
+	bool TryGetPosedNodeWorldMatrix(const std::string& nodeName, DirectX::SimpleMath::Matrix& nodeToWorld) const;
 
 	/**
 	 * @brief 攻撃などの単発モーションが終端で再開しないよう再生方式を設定する
@@ -131,9 +139,9 @@ public:
 	 */
 	void SetLoop(bool loop) { mLoop = loop; }
 	/** @brief アニメーション再生を開始する */
-	void Play() { mPlaying = true; }
+	void Play() { SetPlaying(true); }
 	/** @brief アニメーション再生を一時停止する */
-	void Pause() { mPlaying = false; }
+	void Pause() { SetPlaying(false); }
 	/** @brief 現在のクリップの再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
 	float GetAnimationTime() const { return mAnimationBlender.GetTime(); }
 
@@ -266,6 +274,11 @@ private:
 	 */
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
+	void SetPlaying(bool playing);
+	void RecordPose();
+	PoseRecord mPoseRecord;
+	std::uint64_t mPoseSerial = 0;	// モデル差し替えで記録を空にしても、同じ番号を再利用しない
+	std::uint64_t mContinuityId = 0;
 	std::shared_ptr<SkeletalMesh> mMesh;
 	AnimationBlender mAnimationBlender;	//再生中のクリップと、クロスフェード中の各クリップの重み
 	std::vector<Vertex3D> mSkinnedVertices;
