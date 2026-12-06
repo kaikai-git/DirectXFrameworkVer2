@@ -51,6 +51,7 @@
 #include "UI/Button.h"
 #include "Component/UI/Title/TitleMenuController.h"
 #include "Component/UI/FadeBehaviour.h"
+#include "Component/UI/PauseMenu.h"
 #include "Component/UI/LoadingScreenController.h"
 #include "TitleRotateStageBehaviour.h"
 #include "UI/ItemPickupPrompt.h"
@@ -144,6 +145,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(Button)
     REGISTER_COMPONENT(TitleMenuController)
     REGISTER_COMPONENT(FadeBehaviour)
+    REGISTER_COMPONENT(PauseMenu)
     REGISTER_COMPONENT(LoadingScreenController)
     REGISTER_COMPONENT(TitleRotateStageBehaviour)
     REGISTER_COMPONENT(ItemPickupPrompt)

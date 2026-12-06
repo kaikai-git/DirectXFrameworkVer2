@@ -320,6 +320,34 @@ namespace
 		fixture.behaviour->OnInteractEnd(fixture.pusher);
 	}
 
+	/** @brief ポーズ中にボタンを離しても、再開後にドアが手へ付いてこないことを確認する */
+	void TestGrabAcrossPause(const Fixture& fixture)
+	{
+		ResetDoor(fixture);
+		const Vector3 grabPosition(3.0f, 0.0f, -1.93f);
+		fixture.pusher->GetTransform()->SetLocalPosition(grabPosition);
+		fixture.behaviour->OnInteractStart(fixture.pusher);
+		const Vector3 movedPosition = Vector3::Transform(grabPosition, Matrix::CreateRotationY(DirectX::XMConvertToRadians(30.0f)));
+		fixture.pusher->GetTransform()->SetLocalPosition(movedPosition);
+		fixture.behaviour->OnInteracting(fixture.pusher);
+		const float pausedAngle = fixture.behaviour->GetOpenAngle();
+		Require(Near(pausedAngle, 30.0f, 0.1f), "The door must be held open before pause");
+
+		Time::SetGamePaused(true);
+		Time::BeginFrame(FrameTime);
+		Require(Time::GetDeltaTime() == 0.0f, "The gameplay pass is skipped while paused");
+		Require(Near(fixture.behaviour->GetOpenAngle(), pausedAngle), "A grabbed door must keep its angle during pause");
+
+		// UIマップでボタンを離した場合、ドアにOnInteractEndは通知されない。
+		Time::RequestGameResume();
+		StepRuntime(fixture.behaviour, FrameTime);
+		const float resumedAngle = fixture.behaviour->GetOpenAngle();
+		Require(std::isfinite(resumedAngle), "The resumed door must keep a finite angle after zero-time frames");
+		fixture.pusher->GetTransform()->SetLocalPosition(grabPosition);
+		fixture.behaviour->OnInteracting(fixture.pusher);
+		Require(Near(fixture.behaviour->GetOpenAngle(), resumedAngle), "A released grab must not move the door on Resume");
+	}
+
 	/**
 	 * @brief 調べる箱が、プレイヤーや敵の体以外のColliderに重なるか調べる
 	 * @param door 調べるドア。自身と子のColliderは除く
@@ -470,6 +498,7 @@ int main()
 		TestCloseSnap(fixture);
 		TestBlockedByCharacter(fixture);
 		TestGrab(fixture);
+		TestGrabAcrossPause(fixture);
 		TestAlphaSceneDoors();
 
 		manager.Uninit();

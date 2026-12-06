@@ -156,13 +156,15 @@ void EnemyAIController::StartRuntime()
 	mEnemyStateMachine.Init(&mEnemyAIContext, isCookingAtStart ? EnemyStateType::Cook : EnemyStateType::Patrol);
 }
 
+/** @brief 個別倍率が0で停止中の敵も、Inspectorから倍率を戻せるようにする */
+void EnemyAIController::UpdateUnscaled()
+{
+	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());
+}
+
 void EnemyAIController::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	// Play中にInspectorで変えた行動速度を反映する。
-	// GameObjectは更新を始める前に倍率を読むため、変更は次のフレームの更新から効く。
-	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());
-
 	UpdatePerception(deltaTime);
 	UpdateSuspicion(deltaTime);
 	mEnemyStateMachine.Update(deltaTime);

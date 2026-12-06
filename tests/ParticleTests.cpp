@@ -454,6 +454,27 @@ namespace
 		Require(Near(system.GetParticles()[1].angularSpeed, 4.0f), "Airborne particles keep spinning");
 	}
 
+	/** @brief 時間ゼロの更新で、次の粒の発生に必要な端数と発生済みの粒の寿命を保持する */
+	void TestZeroTimeKeepsEmissionProgress()
+	{
+		GameObject object;
+		auto* emitter = object.AddComponent<ParticleEmitter>();
+		emitter->LoadComponent({ { "Effect", "GlassShard" }, { "PlayOnStart", true },
+			{ "RatePerSecond", 2.0f }, { "RatePerDistance", 0.0f }, { "BurstCount", 0 } });
+		object.StartRuntime();
+		auto& system = emitter->GetParticleSystem();
+
+		StepRuntime(emitter, 0.375f);
+		StepRuntime(emitter, 0.0f);
+		Require(system.GetParticles().empty(), "A zero-time frame must not emit a particle");
+		StepRuntime(emitter, 0.125f);
+		Require(system.GetParticles().size() == 1, "Emission keeps its fractional count across a zero-time frame");
+		const float age = system.GetParticles().front().age;
+		StepRuntime(emitter, 0.0f);
+		Require(system.GetParticles().size() == 1 && system.GetParticles().front().age == age,
+			"A zero-time frame preserves existing particles");
+	}
+
 	/** @brief 名前で使い捨ての発生元を探す @return 見つからない場合はnullptr */
 	ParticleEmitter* FindBurst(Scene* scene, const std::string& name)
 	{
@@ -1017,6 +1038,7 @@ int main()
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
+		TestZeroTimeKeepsEmissionProgress();
 		TestEnemyDragSparks(renderer);
 		TestParticleScene(renderer);
 		TestBurstAndBottle();

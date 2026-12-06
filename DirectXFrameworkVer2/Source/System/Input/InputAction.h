@@ -1,12 +1,12 @@
 ﻿#pragma once
 #include "InputSystem.h"
 #include "Mapping.h"
+#include <optional>
 #include <variant>
 
 class InputAction
 {
 private:
-
 	struct Binding
 	{
 		ActionMap actionMap;
@@ -18,6 +18,7 @@ private:
 	static InputSystem* sInputSystem;
 	static std::unordered_map<Action, std::vector<Binding>> sBindings;
 	static ActionMap sCurrentActionMap;
+	inline static std::optional<ActionMap> sPendingActionMap;
 	static bool sIsEnabled;
 
 	/**
@@ -57,6 +58,24 @@ public:
 	static DirectX::XMFLOAT2 GetVector2(Action action);
 
 	static void ChangeActionMap(ActionMap actionMap);
+	/**
+	 * @brief 現在のフレームの入力処理が終わるまで、入力先の切り替えを予約する
+	 * @param actionMap フレーム末尾に適用する操作マップ
+	 */
+	static void RequestActionMapChange(ActionMap actionMap)
+	{
+		sPendingActionMap = actionMap;
+	}
+
+	/** @brief このフレームの入力処理と描画が終わった後で、次の入力先を確定する */
+	static void ApplyPendingActionMap()
+	{
+		if (!sPendingActionMap) return;
+
+		const ActionMap actionMap = *sPendingActionMap;
+		sPendingActionMap.reset();
+		ChangeActionMap(actionMap);
+	}
 	static ActionMap GetCurrentActionMap() { return sCurrentActionMap; }
 	static void SetEnabled(bool enabled) { sIsEnabled = enabled; }
 	static bool IsEnabled() { return sIsEnabled; }

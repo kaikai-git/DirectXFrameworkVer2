@@ -121,10 +121,18 @@ void ParticleEmitter::EnsureEffect()
 	}
 }
 
+/**
+ * @brief 発生元の移動と粒子の寿命を進め、経過時間がなければ発生の端数も保持する
+ * @param deltaTime 経過時間（秒）
+ * @param allowEmission 新しい粒の発生を許すか
+ */
 void ParticleEmitter::Simulate(float deltaTime, bool allowEmission)
 {
+	const float dt = MathUtility::FiniteOr(deltaTime, 0.0f);
+	// 時間が進んでいなければ、次の移動の基準位置も発生数の端数も消費しない。
+	if (dt <= 0.0f) return;
+
 	EnsureEffect();
-	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
 	mSystem.Update(dt);
 
@@ -136,13 +144,13 @@ void ParticleEmitter::Simulate(float deltaTime, bool allowEmission)
 	const Vector3 position = mTransform->GetWorldPosition();
 	Vector3 frameMove = Vector3::Zero;
 	Vector3 velocity = Vector3::Zero;
-	if (mHasPreviousPosition && dt > 0.0f)
+	if (mHasPreviousPosition)
 	{
 		frameMove = position - mPreviousPosition;
 		velocity = frameMove / dt;
 	}
 
-	if (allowEmission && dt > 0.0f)
+	if (allowEmission)
 	{
 		const float distance = frameMove.Length();
 		mEmitBudget += (std::max)(mRatePerSecond, 0.0f) * dt + (std::max)(mRatePerDistance, 0.0f) * distance;

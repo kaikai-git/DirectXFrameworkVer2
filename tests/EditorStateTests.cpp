@@ -22,12 +22,20 @@ public:
     int mStartCount = 0;
     int mEditorStartCount = 0;
     int mUpdateCount = 0;
+    int mUnscaledUpdateCount = 0;
     int mEditorUpdateCount = 0;
     float mElapsed = 0.0f;
+    float mUnscaledElapsed = 0.0f;
     int mValue = 7;
     void StartRuntime() override { ++mStartCount; }
     void StartEditor() override { ++mEditorStartCount; }
-    void UpdateRuntime() override { ++mUpdateCount; mElapsed += Time::GetDeltaTime(); }
+    void UpdateRuntime() override
+    {
+        ++mUpdateCount;
+        mElapsed += Time::GetDeltaTime();
+        mUnscaledElapsed += Time::GetUnscaledDeltaTime();
+    }
+    void UpdateUnscaled() override { ++mUnscaledUpdateCount; }
     void UpdateEditor(float deltaTime) override { ++mEditorUpdateCount; }
     nlohmann::json SaveComponent() override { return { { "Value", mValue } }; }
     void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
@@ -114,6 +122,7 @@ int main()
         Require(added->mStartCount == 1 && added->mEditorStartCount == 0, "Paused component uses Runtime lifecycle");
         auto spawned = std::make_unique<GameObject>();
         auto* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
+        spawned->SetTimeScale(2.0f);
         scene->Instantiate(std::move(spawned));
         scene->UpdatePaused(0.1f);
         Require(spawnedProbe->mStartCount == 1 && spawnedProbe->mUpdateCount == 0, "Paused object initializes without updating");
@@ -128,6 +137,31 @@ int main()
         Require(probe->mStartCount == 1 && added->mStartCount == 1, "Resume does not restart components");
         StepRuntime(scene, 0.25f);
         Require(probe->mElapsed == 0.5f && probe->mStartCount == 1, "Resume continues elapsed time");
+        Require(spawnedProbe->mElapsed == 0.5f && spawnedProbe->mUnscaledElapsed == 0.25f, "Each update reads both clocks once per frame");
+
+        Time::SetTimeScale(0.5f);
+        Require(Time::GetDeltaTime() == 0.25f, "A new scale starts with the next frame");
+        Time::SetGamePaused(true);
+        Require(Time::GetDeltaTime() == 0.0f, "Opening pause stops the current frame");
+        for (int frame = 0; frame < 2; ++frame)
+        {
+            Time::BeginFrame(0.25f);
+            scene->UpdateUnscaled();
+        }
+        Require(Time::GetDeltaTime() == 0.0f && spawnedProbe->mUpdateCount == 1 && spawnedProbe->mElapsed == 0.5f &&
+            spawnedProbe->mUnscaledUpdateCount == 2, "The unscaled pass updates on its own while gameplay time is stopped");
+
+        InputAction::ChangeActionMap(ActionMap::UI);
+        InputAction::RequestActionMapChange(ActionMap::Player);
+        Time::RequestGameResume();
+        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && Time::GetDeltaTime() == 0.0f,
+            "Closing input stays in the UI map with zero gameplay time");
+        InputAction::ApplyPendingActionMap();
+        StepRuntime(scene, 0.25f);
+        Require(Time::GetDeltaTime() == 0.125f && InputAction::GetCurrentActionMap() == ActionMap::Player &&
+            spawnedProbe->mUpdateCount == 2 && spawnedProbe->mElapsed == 0.75f && spawnedProbe->mUnscaledElapsed == 0.50f,
+            "Gameplay resumes from the next frame with its original global and object scales");
+        Time::SetTimeScale(1.0f);
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();

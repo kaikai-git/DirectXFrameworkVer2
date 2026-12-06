@@ -142,7 +142,7 @@ int main()
          */
         const auto requireRejectedClear = [&](const char* message)
         {
-            StepRuntime(clear, 0.0f);
+            StepRuntime(clear, 1.0f / 60.0f);
             StepRuntime(fade, 1.0f);
             Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled()
                 && mover->IsEnabled() && camera->IsEnabled() && gameOver->IsEnabled()
@@ -171,14 +171,17 @@ int main()
         // 死亡判定そのものを検証し、死亡による操作停止をクリア成立と取り違えないようにする。
         auto* health = player->AddComponent<PlayerHealth>();
         while (!health->IsDead()) health->TakeDamage();
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
             && InputAction::GetCurrentActionMap() == ActionMap::Player, "Dead player cannot clear on contact");
         player->RemoveComponent(health);
         mover->SetEnabled(true);
 
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear->GetOwner(), 0.0f);
+        Require(InputAction::GetCurrentActionMap() == ActionMap::Player && mover->IsEnabled(),
+            "Goal contact must wait for a positive simulation step");
+        StepRuntime(clear, 1.0f / 60.0f);
         Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
@@ -197,13 +200,13 @@ int main()
         InputAction::SetEnabled(true);
         StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "Resume completes fade before showing text");
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Held decision cannot skip clear title");
         decisionHeld = decisionTriggered = false;
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         decisionHeld = decisionTriggered = true;
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Title transition is deferred");
         std::filesystem::current_path(fixture);
         manager.ApplyPendingChanges();
@@ -227,7 +230,7 @@ int main()
         fade = scene->FindGameObjectByUUID(properties.at("FadeObject").get<std::string>())->GetComponent<FadeBehaviour>();
         image = fade->GetOwner()->GetComponent<Image>();
         title = scene->FindGameObjectByUUID(properties.at("GameClearTitleObject").get<std::string>())->GetComponent<UIText>();
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Edit request is ignored");
         manager.RequestPausePlayMode();
@@ -235,15 +238,18 @@ int main()
         clear->RequestGameClear();
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Paused request is ignored");
         clear->RequestGameClear();
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled(), "GUI clear is deferred to Runtime");
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear->GetOwner(), 0.0f);
+        StepRuntime(fade, 0.3f);
+        Require(Near(image->GetColor().w, 0.0f), "A zero-time frame leaves the GUI request queued");
+        StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 0.3f);
         clear->RequestGameClear();
-        StepRuntime(clear, 0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "GUI clear without goal and duplicate requests");
         manager.Uninit();

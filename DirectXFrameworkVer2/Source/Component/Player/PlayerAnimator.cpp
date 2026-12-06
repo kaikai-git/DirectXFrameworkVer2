@@ -130,7 +130,7 @@ bool PlayerAnimator::UpdateMotion(const Vector3& localMove, float deltaTime)
 {
 	// 歩幅はモデル単位で測っているため、ワールドの移動距離を体の縮尺で割ってモデル単位にそろえる。
 	const float distance = localMove.Length() / mBodyScale;
-	const bool moving = deltaTime > 0.0f && distance > MinWalkingSpeed * deltaTime;
+	const bool moving = distance > MinWalkingSpeed * deltaTime;
 	const bool crouched = mCrouchAmount >= 1.0f;
 	const bool changingHeight = mCrouchAmount > 0.0f && !crouched;
 	const bool running = mMover->IsDashing() && !crouched;

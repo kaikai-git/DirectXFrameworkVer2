@@ -32,6 +32,10 @@ void Component::UpdateRuntime()
 
 }
 
+void Component::UpdateUnscaled()
+{
+}
+
 void Component::StartEditor()
 {
 }

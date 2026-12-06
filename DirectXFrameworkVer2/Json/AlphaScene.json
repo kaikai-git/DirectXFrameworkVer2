@@ -16255,6 +16255,222 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "b0ac3062-8a94e92a-41dbc2b5-488740ec"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "ui-root-0001",
+                    "StretchToParent": true,
+                    "Type": "RectTransform"
+                },
+                {
+                    "Enable": true,
+                    "FadeOverlayObject": "pause-fade-overlay-0001",
+                    "PanelObject": "pause-panel-0001",
+                    "ResumeButtonObject": "pause-resume-button-0001",
+                    "SelectionArrowObject": "pause-selection-arrow-0001",
+                    "TitleButtonObject": "pause-title-button-0001",
+                    "Type": "PauseMenu"
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseMenu",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-menu-0001"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "pause-menu-0001",
+                    "StretchToParent": true,
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [0.0, 0.0, 0.0, 0.65],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "PausePanel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-panel-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {"x": 0.0, "y": -44.0},
+                    "Enable": true,
+                    "ParentUUID": "pause-panel-0001",
+                    "Size": {"x": 340.0, "y": 64.0},
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [0.12, 0.12, 0.12, 0.94],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "DisabledColor": [0.08, 0.08, 0.08, 0.8],
+                    "Enable": true,
+                    "HoveredColor": [0.25, 0.25, 0.25, 0.98],
+                    "PlaySoundImmediately": true,
+                    "Interactable": true,
+                    "NormalColor": [0.12, 0.12, 0.12, 0.94],
+                    "PressedColor": [0.16, 0.16, 0.16, 0.98],
+                    "Type": "Button"
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseResumeButton",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-resume-button-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {"x": 0.0, "y": 0.0},
+                    "Enable": true,
+                    "ParentUUID": "pause-resume-button-0001",
+                    "Size": {"x": 340.0, "y": 64.0},
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 32.0,
+                    "Text": "続きから",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": false
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseResumeLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-resume-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {"x": 0.0, "y": 44.0},
+                    "Enable": true,
+                    "ParentUUID": "pause-panel-0001",
+                    "Size": {"x": 340.0, "y": 64.0},
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [0.12, 0.12, 0.12, 0.94],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "DisabledColor": [0.08, 0.08, 0.08, 0.8],
+                    "Enable": true,
+                    "HoveredColor": [0.25, 0.25, 0.25, 0.98],
+                    "PlaySoundImmediately": true,
+                    "Interactable": true,
+                    "NormalColor": [0.12, 0.12, 0.12, 0.94],
+                    "PressedColor": [0.16, 0.16, 0.16, 0.98],
+                    "Type": "Button"
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseTitleButton",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-title-button-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {"x": 0.0, "y": 0.0},
+                    "Enable": true,
+                    "ParentUUID": "pause-title-button-0001",
+                    "Size": {"x": 340.0, "y": 64.0},
+                    "Type": "RectTransform"
+                },
+                {
+                    "Centered": true,
+                    "Enable": true,
+                    "FontFamily": "DotGothic16",
+                    "FontSize": 32.0,
+                    "Text": "タイトルに戻る",
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": false
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseTitleLabel",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-title-label-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnchoredPosition": {"x": -186.0, "y": -28.0},
+                    "Enable": true,
+                    "ParentUUID": "pause-panel-0001",
+                    "Pivot": {"x": 1.0, "y": 0.0},
+                    "Size": {"x": 32.0, "y": 32.0},
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [1.0, 1.0, 1.0, 1.0],
+                    "Enable": true,
+                    "ImagePass": "title_selection_arrow",
+                    "Type": "Image"
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseSelectionArrow",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-selection-arrow-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "pause-panel-0001",
+                    "StretchToParent": true,
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [0.0, 0.0, 0.0, 0.0],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "Enable": true,
+                    "Type": "FadeBehaviour",
+                    "UseUnscaledTime": true
+                }
+            ],
+            "Layer": 3,
+            "Name": "PauseFadeOverlay",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "pause-fade-overlay-0001"
         }
     ]
 }

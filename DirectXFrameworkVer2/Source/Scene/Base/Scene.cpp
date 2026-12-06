@@ -194,6 +194,15 @@ void Scene::UpdateRuntime()
 	Destroy();
 }
 
+/** @brief ポーズ中もUIを更新できるよう、配置済みのオブジェクトをゲーム側の開始処理なしで更新する */
+void Scene::UpdateUnscaled()
+{
+	for (auto& object : mSceneGameObjects)
+	{
+		object->UpdateUnscaled();
+	}
+}
+
 /**
  * @brief Pause中の編集をRuntime Sceneへ反映
  */

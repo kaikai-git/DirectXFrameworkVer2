@@ -188,6 +188,7 @@
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp" />
+    <ClCompile Include="Source\Component\UI\PauseMenu.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="Source\Component\UI\Title\TitleMenuController.cpp" />
     <ClCompile Include="Source\Component\UI\ItemPickupPrompt.cpp" />
@@ -422,6 +423,7 @@
     <ClInclude Include="Source\Component\Player\PlayerInventory.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h" />
+    <ClInclude Include="Source\Component\UI\PauseMenu.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h" />
     <ClInclude Include="Source\Component\UI\ItemPickupPrompt.h" />

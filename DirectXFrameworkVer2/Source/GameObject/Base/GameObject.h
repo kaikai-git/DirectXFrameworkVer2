@@ -241,6 +241,8 @@ public:
      * @brief Play中に有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
      */
     void UpdateRuntime();
+    /** @brief ゲーム内時間に依存しない処理を有効なコンポーネントへ渡す */
+    void UpdateUnscaled();
     /**
      * @brief Edit用の開始処理を終えたComponentを更新する
      * @param deltaTime 前フレームからの経過時間

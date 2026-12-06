@@ -128,10 +128,11 @@ namespace
 	std::vector<float> MeasureFrame(GameObject* enemy, DeltaTimeProbe* probe, float timeScale)
 	{
 		EnemyBehaviorDebugSettings::SetTimeScale(timeScale);
-		// AIが倍率をGameObjectへ渡すのは更新中で、GameObjectは更新前に倍率を読むため、1フレーム進めてから計測する。
-		StepRuntime(enemy, FrameTime);
 		probe->mDeltaTimes.clear();
-		StepRuntime(enemy, FrameTime);
+		// 本番と同じ順序で、非スケール更新による倍率の反映後に通常更新を呼ぶ。
+		Time::BeginFrame(FrameTime);
+		enemy->UpdateUnscaled();
+		enemy->UpdateRuntime();
 		return probe->mDeltaTimes;
 	}
 
@@ -144,14 +145,8 @@ namespace
 		auto* probe = enemy->AddComponent<DeltaTimeProbe>();
 		Require(probe != nullptr, "Probe must be added to the enemy");
 
-		// 倍率を変えた直後のフレームは、まだ前の倍率で更新される。
-		EnemyBehaviorDebugSettings::SetTimeScale(3.0f);
-		probe->mDeltaTimes.clear();
-		StepRuntime(enemy, FrameTime);
-		Require(probe->mDeltaTimes.size() == 1 && IsNear(probe->mDeltaTimes[0], FrameTime), "New time scale must apply from the next frame");
-		Require(IsNear(enemy->GetTimeScale(), 3.0f), "Enemy AI must pass the debug time scale to its GameObject");
-
 		std::vector<float> deltaTimes = MeasureFrame(enemy, probe, 3.0f);
+		Require(IsNear(enemy->GetTimeScale(), 3.0f), "Enemy AI must pass the debug time scale to its GameObject");
 		Require(deltaTimes.size() == 1 && IsNear(deltaTimes[0], FrameTime * 3.0f), "x3 must update once with three frames of time");
 
 		deltaTimes = MeasureFrame(enemy, probe, 2.5f);
@@ -160,9 +155,9 @@ namespace
 		deltaTimes = MeasureFrame(enemy, probe, 0.5f);
 		Require(deltaTimes.size() == 1 && IsNear(deltaTimes[0], FrameTime * 0.5f), "x0.5 must update once with half a frame");
 
-		// 停止中も更新は呼ばれ続けるため、倍率を戻せば再び動き出す。
+		// 停止中も倍率の設定は反映されるため、通常更新を呼ばなくても再開できる。
 		deltaTimes = MeasureFrame(enemy, probe, 0.0f);
-		Require(deltaTimes.size() == 1 && deltaTimes[0] == 0.0f, "x0 must freeze the enemy without skipping its update");
+		Require(deltaTimes.empty() && enemy->GetTimeScale() == 0.0f, "x0 must skip the enemy's runtime update");
 		deltaTimes = MeasureFrame(enemy, probe, 1.0f);
 		Require(deltaTimes.size() == 1 && IsNear(deltaTimes[0], FrameTime), "Enemy must resume after leaving x0");
 

@@ -99,7 +99,7 @@ UIText::~UIText()
 void UIText::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	if (!mIsTyping || !std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
+	if (!mIsTyping) return;
 
 	mTypewriterTimer += deltaTime;
 	// 低いフレームレートでも同じ速さで読めるよう、たまった時間の分だけ文字をまとめて進める。

@@ -101,7 +101,6 @@ void LighterFlameRenderer::UpdateRuntime()
 	auto* lighter = FindLighter();
 	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
 	const bool lit = lighter && lighter->IsLit();
-	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	if (lit != mWasLit)
 	{
 		// 新しい点火はゼロから始め、消火の残像や前回の大きさを引き継がない。
@@ -110,7 +109,7 @@ void LighterFlameRenderer::UpdateRuntime()
 	}
 	else if (lit)
 	{
-		mIgnitionTime = (std::min)(mIgnitionTime + dt, (std::max)(MathUtility::FiniteOr(mIgnitionDuration, 0.12f), 0.0f));
+		mIgnitionTime = (std::min)(mIgnitionTime + deltaTime, (std::max)(MathUtility::FiniteOr(mIgnitionDuration, 0.12f), 0.0f));
 	}
 	if (lit)
 	{
@@ -118,9 +117,9 @@ void LighterFlameRenderer::UpdateRuntime()
 		const float fps = std::clamp(MathUtility::FiniteOr(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
 		// アニメーション自身の周期で折り返し、長時間の実行でもコマ境界の精度を保つ。
 		const float period = fps > 0.0f ? std::clamp(mFrameCount, 1, capacity) / fps : 1.0f;
-		mAnimationTime = std::fmod(mAnimationTime + std::fmod(dt, period), period);
+		mAnimationTime = std::fmod(mAnimationTime + std::fmod(deltaTime, period), period);
 		// 揺れの全周波数を60秒の整数周期にし、折り返し時の不連続を避ける。
-		mFlickerTime = std::fmod(mFlickerTime + std::fmod(dt, 60.0f), 60.0f);
+		mFlickerTime = std::fmod(mFlickerTime + std::fmod(deltaTime, 60.0f), 60.0f);
 	}
 	if (light && mHasBaseLight)
 	{

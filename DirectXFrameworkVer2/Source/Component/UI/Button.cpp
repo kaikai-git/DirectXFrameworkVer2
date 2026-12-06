@@ -7,8 +7,30 @@
 #include "IPointerInput.h"
 #include "RectTransform.h"
 #include "SoundEventSystem.h"
+#include "SoundManager.h"
 
 #include <utility>
+
+namespace
+{
+	/**
+	 * @brief ゲーム音のイベント処理が止まるメニューからも操作音を鳴らせるようにする
+	 * @param label 再生する効果音
+	 * @param immediately trueならイベントの処理を待たずに再生する
+	 */
+	void PlayButtonSound(SELabel label, bool immediately)
+	{
+		if (immediately)
+		{
+			SoundManager::GetInstance().PlaySE(label);
+			return;
+		}
+
+		SoundEmitRequest sound{};
+		sound.seLabel = label;
+		SoundEventSystem::GetInstance().Emit(sound);
+	}
+}
 
 Button* Button::sSelectedButton = nullptr;
 
@@ -22,6 +44,7 @@ Button::Button(GameObject* owner, int updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterBoolProperty("Interactable", "操作可能", mInteractable, PropertyFlags::Serialize);
+	RegisterBoolProperty("PlaySoundImmediately", "操作音を直接鳴らす", mPlaySoundImmediately);
 	RegisterColor4Property("NormalColor", "通常の色", mNormalColor);
 	RegisterColor4Property("HoveredColor", "ホバー時の色", mHoveredColor);
 	RegisterColor4Property("PressedColor", "押下時の色", mPressedColor);
@@ -43,12 +66,32 @@ Button::~Button()
 
 void Button::StartRuntime()
 {
+	InitVisualState();
+}
+
+/** @brief ゲーム内ポーズ中に初めて表示したボタンも、所有する画像へ現在の表示色を反映できるようにする */
+void Button::InitVisualState()
+{
 	//範囲判定は基底Componentが保持するRectTransformを使用する。
 	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
 	ApplyVisualState();
 }
 
 void Button::UpdateRuntime()
+{
+	if (!mUseUnscaledTime) UpdateInteraction();
+}
+
+/** @brief ゲームの開始処理が止まっている間に表示されたポーズボタンも操作できるようにする */
+void Button::UpdateUnscaled()
+{
+	if (!mUseUnscaledTime) return;
+	if (!mImage) InitVisualState();
+	UpdateInteraction();
+}
+
+/** @brief 通常とポーズ用のボタンで、ポインター・決定入力と表示状態を同じ規則で扱う */
+void Button::UpdateInteraction()
 {
 	//コンポーネントまたはボタンが無効なら入力を受け付けない
 	if (!IsEnabled() || !mInteractable)
@@ -62,37 +105,34 @@ void Button::UpdateRuntime()
 	InputSystem* inputSystem = InputSystem::GetCurrent();
 	const IPointerInput* pointer = inputSystem ? inputSystem->GetPointerInput() : nullptr;
 
-	//入力対象ウィンドウや必要なコンポーネントがなければ通常状態へ戻す
-	if (!mRectTransform || !pointer || !pointer->HasPointerFocus() ||
-		pointer->GetPointerViewportWidth() <= 0.0f ||
-		pointer->GetPointerViewportHeight() <= 0.0f)
+	bool isPointerInside = false;
+	if (mRectTransform && pointer && pointer->HasPointerFocus() &&
+		pointer->GetPointerViewportWidth() > 0.0f && pointer->GetPointerViewportHeight() > 0.0f)
+	{
+		// RectTransformの画面上の範囲で当たり判定を行い、ImGui操作は背後のゲームUIへ渡さない。
+		const UIRect rect = mRectTransform->ResolveRect(
+			pointer->GetPointerViewportWidth(), pointer->GetPointerViewportHeight());
+		const auto& mousePosition = pointer->GetPointerPosition();
+		const bool capturesMouse = ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse;
+		isPointerInside = !capturesMouse && rect.Contains(mousePosition.x, mousePosition.y);
+	}
+	else
 	{
 		mPressedInside = false;
 		mPointerWasInside = false;
-		SetState(ButtonState::Normal);
-		return;
-	}
-
-	//RectTransformの画面上の範囲にマウスポインターが入っているか調べる
-	const UIRect rect = mRectTransform->ResolveRect(
-		pointer->GetPointerViewportWidth(),
-		pointer->GetPointerViewportHeight());
-	const DirectX::XMFLOAT2& mousePosition = pointer->GetPointerPosition();
-	bool isPointerInside = rect.Contains(mousePosition.x, mousePosition.y);
-
-	//ImGuiを操作中は、背後にあるゲームUIへマウス入力を渡さない
-	if (ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse)
-	{
-		isPointerInside = false;
+		// 通常のUIは対象ウィンドウが無いときの挙動を維持する。ポーズUIの決定入力はマウス位置を必要としない。
+		if (!mPlaySoundImmediately)
+		{
+			SetState(ButtonState::Normal);
+			return;
+		}
 	}
 
 	//マウスが新しくボタンへ入った瞬間だけ選択音を鳴らす
 	if (isPointerInside && !mPointerWasInside)
 	{
 		SetSelected(true);
-		SoundEmitRequest selectSound{};
-		selectSound.seLabel = SELabel::Select;
-		SoundEventSystem::GetInstance().Emit(selectSound);
+		PlayButtonSound(SELabel::Select, mPlaySoundImmediately);
 	}
 	mPointerWasInside = isPointerInside;
 
@@ -153,6 +193,7 @@ void Button::SetInteractable(bool interactable)
 	if (!mInteractable)
 	{
 		mPressedInside = false;
+		mPointerWasInside = false;
 		if (IsSelected())
 		{
 			SetSelected(false);
@@ -216,11 +257,10 @@ void Button::ApplyVisualState()
 	}
 }
 
+/** @brief シーン遷移などのクリック処理より先に、ボタンの入力先に合った経路で決定音を鳴らす */
 void Button::InvokeClick()
 {
-	SoundEmitRequest decideSound{};
-	decideSound.seLabel = SELabel::Decide;
-	SoundEventSystem::GetInstance().Emit(decideSound);
+	PlayButtonSound(SELabel::Decide, mPlaySoundImmediately);
 
 	//動作確認用の回数を更新してから、登録順に処理を実行する
 	++mDebugClickCount;

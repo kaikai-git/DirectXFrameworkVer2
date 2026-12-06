@@ -26,6 +26,7 @@ public:
 	EnemyAIController(GameObject* owner, int updateOrder = 40);
 	void StartRuntime()override;
 	void UpdateRuntime()override;
+	void UpdateUnscaled() override;
 
 	void UpdateSuspicion(float deltaTime);
 

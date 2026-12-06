@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 #include "Physics/RandomUtility.h"
 #include "Transform.h"
@@ -227,15 +228,16 @@ void GameObject::SetTimeScale(float timeScale)
 }
 
 /**
- * @brief 有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
+ * @brief 個別倍率を適用した時間が進む場合だけ、有効なComponentを1フレームに1回更新する
  */
 void GameObject::UpdateRuntime()
 {
 	if (!IsActive()) return;
 
-	// ここで倍率を確定し、Componentが更新中に倍率を変更しても次のフレームから反映する。
-	// 倍率0でも1回は更新し、経過時間0のまま知覚やデバッグ設定の反映だけは続けさせる。
+	// 同じオブジェクト内で経過時間を統一し、停止中に状態遷移や衝突解決だけが進むのを防ぐ。
 	const Time::ScopedDeltaTime scopedDeltaTime(Time::GetUnscaledDeltaTime() * mTimeScale);
+	const float deltaTime = Time::GetDeltaTime();
+	if (!std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
 
 	for (auto& comp : mComponents)
 	{
@@ -246,6 +248,17 @@ void GameObject::UpdateRuntime()
 			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
 			comp->UpdateRuntime();
 		}
+	}
+}
+
+/** @brief オブジェクトの個別倍率にかかわらず、表示中の有効なコンポーネントの非スケール処理を実行する */
+void GameObject::UpdateUnscaled()
+{
+	if (IsDestroyed() || !IsActive()) return;
+
+	for (auto& comp : mComponents)
+	{
+		if (comp->IsEnabled()) comp->UpdateUnscaled();
 	}
 }
 

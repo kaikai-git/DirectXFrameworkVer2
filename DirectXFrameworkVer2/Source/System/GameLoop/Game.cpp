@@ -38,7 +38,7 @@ Game::Game(std::vector<WindowManager*> windowManagers)
     mWindowManagers = windowManagers;
 }
 
-/** @brief 入力先を振り分け、Edit・Play・Pauseに対応する更新だけを実行する */
+/** @brief エディタ状態で更新を振り分け、Play中は非スケール更新で受けたポーズ要求をゲーム更新の前に反映する */
 void Game::Update()
 {
     // フォーカスされているエンジンウィンドウの種類を入力先として使う。
@@ -132,9 +132,17 @@ void Game::Update()
             break;
         case EditorState::Play:
             Time::BeginFrame(deltaTime);
-            scene->UpdateRuntime();
-            //サウンドイベントはゲーム処理の進行と合わせて更新する。
-            SoundEventSystem::GetInstance().Update(deltaTime);
+            scene->UpdateUnscaled();
+            if (Time::GetDeltaTime() > 0.0f)
+            {
+                scene->UpdateRuntime();
+                SoundEventSystem::GetInstance().Update(Time::GetDeltaTime());
+            }
+            else
+            {
+                // ゲームの更新が止まっていても、エディタなどから予約した削除は反映する。
+                scene->Destroy();
+            }
             break;
         case EditorState::Pause:
             scene->UpdatePaused(deltaTime);
@@ -157,8 +165,10 @@ void Game::Draw()
     mRenderPipeline.Render(scene, mWindowManagers);
 }
 
+/** @brief 処理済みのフレームの入力を次のマップへ渡さず、シーン切り替えも描画後に適用する */
 void Game::EndFrame()
 {
+    InputAction::ApplyPendingActionMap();
     SceneManager::GetInstance().ApplyPendingChanges();  //シーン変更とEdit・Play・Pause切替をフレーム末尾で適用する
 }
 

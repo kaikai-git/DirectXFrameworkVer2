@@ -214,7 +214,7 @@ void GameOverManager::UpdateRuntime()
 
 	if (mPhase == Phase::FadingIn)
 	{
-		mElapsedTime += (std::max)(deltaTime, 0.0f);
+		mElapsedTime += deltaTime;
 		const float duration = (std::max)(mFadeInDuration, 0.01f);
 		const float progress = std::clamp(mElapsedTime / duration, 0.0f, 1.0f);
 
@@ -234,7 +234,7 @@ void GameOverManager::UpdateRuntime()
 
 	if (mPhase == Phase::Transitioning)
 	{
-		mElapsedTime += (std::max)(deltaTime, 0.0f);
+		mElapsedTime += deltaTime;
 		const float duration = (std::max)(mTransitionFadeDuration, 0.01f);
 		const float progress = std::clamp(mElapsedTime / duration, 0.0f, 1.0f);
 

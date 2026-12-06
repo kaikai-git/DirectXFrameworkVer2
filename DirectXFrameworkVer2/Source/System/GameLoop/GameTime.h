@@ -1,7 +1,16 @@
 ﻿#pragma once
 
+#include <cmath>
+
 class Time final
 {
+    enum class GamePauseState
+    {
+        Running,
+        Paused,
+        ResumePending
+    };
+
 public:
     Time() = delete;
 
@@ -35,15 +44,45 @@ public:
      */
     static void BeginFrame(float deltaTime)
     {
+        if (sGamePauseState == GamePauseState::ResumePending) sGamePauseState = GamePauseState::Running;
         sFrameDeltaTime = deltaTime;
         sDeltaTime = deltaTime;
+        sFrameTimeScale = sTimeScale;
+    }
+
+    /**
+     * @brief 全体倍率を予約し、同じフレーム内では全オブジェクトに同じ倍率を使う
+     * @param timeScale 次のフレームから使う倍率。0ならゲーム時間を停止する
+     */
+    static void SetTimeScale(float timeScale)
+    {
+        if (std::isfinite(timeScale) && timeScale >= 0.0f) sTimeScale = timeScale;
+    }
+
+    /** @return 次のBeginFrameで適用される全体倍率 */
+    static float GetTimeScale() { return sTimeScale; }
+    static void SetGamePaused(bool isPaused)
+    {
+        sGamePauseState = isPaused ? GamePauseState::Paused : GamePauseState::Running;
+    }
+
+    /** @brief 解除操作をゲームに渡さないよう、次のBeginFrameから設定済みの倍率でゲーム時間を進める */
+    static void RequestGameResume()
+    {
+        if (sGamePauseState == GamePauseState::Paused) sGamePauseState = GamePauseState::ResumePending;
     }
 
     static float GetUnscaledDeltaTime() { return sFrameDeltaTime; }
-    /** @return オブジェクト更新中は倍率を適用した経過時間、それ以外ではフレーム全体の経過時間（秒） */
-    static float GetDeltaTime() { return sDeltaTime; }
+    /** @return ポーズ中は0、それ以外は確定済みの全体倍率と個別倍率を適用した経過時間（秒） */
+    static float GetDeltaTime()
+    {
+        return sGamePauseState == GamePauseState::Running ? sDeltaTime * sFrameTimeScale : 0.0f;
+    }
 
 private:
     inline static float sFrameDeltaTime = 0.0f;
     inline static float sDeltaTime = 0.0f;
+    inline static float sTimeScale = 1.0f;
+    inline static float sFrameTimeScale = 1.0f;
+    inline static GamePauseState sGamePauseState = GamePauseState::Running;
 };

@@ -53,6 +53,7 @@ void VentCoverBehaviour::UpdateRuntime()
 	// 記録を毎回消費することで、終了通知の有無によらず調べていないフレームには進行しない。
 	const bool isHoldRequested = mIsHoldRequested;
 	mIsHoldRequested = false;
+
 	// 進行が進むフレームだけ作業音を鳴らす。視線を外した場合は終了通知が届かないため、
 	// 記録の有無で毎フレーム判定し、調べるのをやめた時点で止める。
 	SetRemoveSoundPlaying(isHoldRequested && !mIsRemoved);

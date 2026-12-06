@@ -244,7 +244,7 @@ void BottleItem::UpdateTrajectory(float deltaTime)
 	}
 
 	// 物理Sweepを毎フレーム繰り返さず、画面上の照準に十分追従する頻度で更新する。
-	mTrajectoryUpdateTimer += (std::max)(deltaTime, 0.0f);
+	mTrajectoryUpdateTimer += deltaTime;
 	if (mTrajectoryUpdateTimer >= mTrajectoryUpdateInterval)
 	{
 		mTrajectoryUpdateTimer = 0.0f;

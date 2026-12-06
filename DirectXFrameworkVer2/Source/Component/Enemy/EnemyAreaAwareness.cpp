@@ -128,16 +128,20 @@ EnemyAreaAwareness::EnemyAreaAwareness(GameObject* owner, int updateOrder)
 		});
 }
 
+/** @brief 開始直後の巡回先選択にも使えるよう、利用可能なNavMeshからグリッドを準備する */
 void EnemyAreaAwareness::StartRuntime()
 {
 	InitDebugShader();
 	mEnemyVision = mOwner->GetComponent<EnemyVision>();
+	RefreshGrid();
 }
 
 void EnemyAreaAwareness::UpdateRuntime()
 {
-	const float deltaTime = Time::GetDeltaTime();
+	// 巡回先の選択や視界の観測に使うグリッドを、現在のNavMeshにそろえる。
 	RefreshGrid();
+
+	const float deltaTime = Time::GetDeltaTime();
 
 	// 見ていない時間の分だけ、どの場所も見に行く優先度を上げる。
 	// 戻るまでの秒数が0に近い設定では、見た直後でもすぐに未確認へ戻す。

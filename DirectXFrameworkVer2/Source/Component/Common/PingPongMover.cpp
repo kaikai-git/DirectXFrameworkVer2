@@ -45,7 +45,7 @@ void PingPongMover::UpdateRuntime()
 		return;
 	}
 
-	const float step = (std::max)(MathUtility::FiniteOr(mSpeed, 0.0f), 0.0f) * (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
+	const float step = (std::max)(MathUtility::FiniteOr(mSpeed, 0.0f), 0.0f) * deltaTime;
 	const float previousSign = mDirectionSign;
 	AdvanceTravel(mTravel, mDirectionSign, step, distance);
 	mTransform->SetLocalPosition(mStartPosition + mMoveDirection * mTravel);

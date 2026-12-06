@@ -13,6 +13,7 @@ void InputAction::Init(InputSystem* system)
 {
 	sInputSystem = system;
 	sBindings.clear();
+	sPendingActionMap.reset();
 
 
 	//Binding keyjump;
@@ -446,5 +447,5 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 void InputAction::ChangeActionMap(ActionMap actionMap)
 {
 	sCurrentActionMap = actionMap;
+	sPendingActionMap.reset();
 }
-

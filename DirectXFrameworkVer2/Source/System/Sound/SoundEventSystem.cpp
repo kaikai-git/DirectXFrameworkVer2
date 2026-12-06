@@ -115,6 +115,10 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 
 }
 
+/**
+ * @brief 予約音を発音し、経過時間に応じてBGMのフェードを進める
+ * @param deltaTime ゲーム内経過時間（秒）
+ */
 void SoundEventSystem::Update(float deltaTime)
 {
 	//todoここ重い

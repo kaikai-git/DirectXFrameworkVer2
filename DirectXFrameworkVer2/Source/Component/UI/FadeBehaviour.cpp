@@ -22,6 +22,7 @@ namespace
 FadeBehaviour::FadeBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
+	RegisterBoolProperty("UseUnscaledTime", "実時間で進める", mUseUnscaledTime);
 	RegisterFloatProperty(
 		"LastRequestedFadeTime",
 		"最後に頼まれたフェードの秒数",
@@ -54,7 +55,20 @@ void FadeBehaviour::StartRuntime()
 
 void FadeBehaviour::UpdateRuntime()
 {
-	const float deltaTime = Time::GetDeltaTime();
+	if (!mUseUnscaledTime) UpdateFade(Time::GetDeltaTime());
+}
+
+void FadeBehaviour::UpdateUnscaled()
+{
+	if (mUseUnscaledTime) UpdateFade(Time::GetUnscaledDeltaTime());
+}
+
+/**
+ * @brief 選択された時間で幕を進め、完全に暗転してから一度だけ完了を通知する
+ * @param deltaTime 幕の進行に使う経過時間（秒）
+ */
+void FadeBehaviour::UpdateFade(float deltaTime)
+{
 	if (!mImage)
 	{
 		return;
@@ -97,6 +111,8 @@ void FadeBehaviour::UpdateRuntime()
  */
 bool FadeBehaviour::RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime)
 {
+	// ポーズパネル内で初めて表示した幕は、StartRuntimeを待たずに配置済みの画像を使う。
+	if (mUseUnscaledTime && !mImage) mImage = mOwner->GetComponent<Image>();
 	if (!mImage)
 	{
 		return false;

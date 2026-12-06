@@ -162,7 +162,7 @@ void WakeUpCutscene::UpdateRuntime()
 	// 視点操作を止めている間はFirstPersonCameraがカーソル固定を要求しないため、代わりに要求して表示させない。
 	CursorLock::RequestLock();
 
-	mElapsedTime += std::clamp(deltaTime, 0.0f, MaxFrameStep);
+	mElapsedTime += (std::min)(deltaTime, MaxFrameStep);
 	if (mElapsedTime >= GetTotalDuration())
 	{
 		Finish();
@@ -475,8 +475,7 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 		FinishMessage();
 		return;
 	}
-	const float frameTime = std::isfinite(deltaTime) ? (std::max)(deltaTime, 0.0f) : 0.0f;
-	mMessageElapsedTime += frameTime;
+	mMessageElapsedTime += deltaTime;
 
 	switch (mMessageState)
 	{

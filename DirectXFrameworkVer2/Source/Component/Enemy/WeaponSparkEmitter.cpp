@@ -80,11 +80,11 @@ void WeaponSparkEmitter::StartRuntime()
 void WeaponSparkEmitter::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
+
 	EnsureEffects();
-	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
-	mSparks.Update(dt);
-	mGlows.Update(dt);
+	mSparks.Update(deltaTime);
+	mGlows.Update(deltaTime);
 
 	Vector3 contactPoint;
 	float floorHeight = 0.0f;
@@ -102,7 +102,7 @@ void WeaponSparkEmitter::UpdateRuntime()
 	mLastContactPoint = contactPoint;
 
 	bool isDragging = false;
-	if (mHasPreviousContact && mIsTouchingFloor && dt > 0.0f)
+	if (mHasPreviousContact && mIsTouchingFloor)
 	{
 		// 床をこする量として見るのは床に沿った動きだけなので、高さの変化は除く。
 		Vector3 horizontalMove = contactPoint - mPreviousContactPoint;
@@ -111,12 +111,12 @@ void WeaponSparkEmitter::UpdateRuntime()
 		const float minDragSpeed = (std::max)(MathUtility::FiniteOr(mMinDragSpeed, 0.0f), 0.0f);
 		// 立ち止まって呼吸で刃がわずかに揺れる程度では火花を出さず、ワープのような不自然に大きな移動も数えない。
 		if (distance > MathUtility::ZeroEpsilon &&
-			distance >= minDragSpeed * dt &&
-			distance <= MaxPlausibleTipSpeed * dt)
+			distance >= minDragSpeed * deltaTime &&
+			distance <= MaxPlausibleTipSpeed * deltaTime)
 		{
 			// 刃が床へ食い込んでいても、火花と光は床の上から出す。
 			const Vector3 origin(contactPoint.x, (std::max)(contactPoint.y, floorHeight), contactPoint.z);
-			EmitSparks(origin, floorHeight, horizontalMove, dt);
+			EmitSparks(origin, floorHeight, horizontalMove, deltaTime);
 			isDragging = true;
 		}
 	}

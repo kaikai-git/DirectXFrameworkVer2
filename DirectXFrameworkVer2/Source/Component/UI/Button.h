@@ -37,6 +37,8 @@ private:
 
 	//falseの場合は入力を処理せず、Disabled表示にする
 	bool mInteractable = true;
+	bool mPlaySoundImmediately = false;
+	bool mUseUnscaledTime = false;
 
 	//ボタン範囲内で押し始めたかを記録する。
 	//範囲外で押してからボタン上で離した操作をクリックにしないために使用する。
@@ -54,6 +56,8 @@ private:
 
 	//クリック成立時に順番に呼び出す処理。実行時だけ保持し、JSONには保存しない。
 	std::vector<std::function<void()>> mOnClickListeners;
+	void InitVisualState();
+	void UpdateInteraction();
 
 	//状態変更時だけ見た目を更新する
 	void SetState(ButtonState state);
@@ -73,6 +77,8 @@ public:
 
 	//マウスと決定入力を調べ、ボタン状態とクリックを更新する
 	void UpdateRuntime() override;
+	void UpdateUnscaled() override;
+	void SetUseUnscaledTime(bool useUnscaledTime) { mUseUnscaledTime = useUnscaledTime; }
 
 	//Inspector表示とJSON入出力
 	void DebugComponent() override;

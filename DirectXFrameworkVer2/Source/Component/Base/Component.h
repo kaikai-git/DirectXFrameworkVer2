@@ -137,6 +137,8 @@ public:
 	 * @brief Play中だけゲーム処理を進める。経過時間が必要な処理はTime::GetDeltaTimeを使う
 	 */
 	virtual void UpdateRuntime();
+	/** @brief ゲームの更新前に、時間倍率やゲーム内ポーズに依存しない処理を実行する */
+	virtual void UpdateUnscaled();
 	/** @brief Edit中に必要な初期化を行う */
 	virtual void StartEditor();
 	/**

@@ -25,6 +25,7 @@ public :
 
 
 	void UpdateRuntime() override;
+	void UpdateUnscaled() override;
 
 
 
@@ -38,6 +39,9 @@ public :
 	bool RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime);
 
 private:
+	void UpdateFade(float deltaTime);
+
+	bool mUseUnscaledTime = false;
 	bool mIsFading = false;		// フェード中かどうか
 	Image* mImage = nullptr;	// フェード用の黒い幕として使う画像
 	float mFadeTime = 0.0f;		// 最後に要求されたフェード時間（秒）

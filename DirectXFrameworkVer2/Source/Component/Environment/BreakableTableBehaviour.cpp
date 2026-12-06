@@ -249,13 +249,12 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
  */
 void BreakableTableBehaviour::UpdateRuntime()
 {
-	const float deltaTime = Time::GetDeltaTime();
-	// 壊れていない机では、毎フレームすぐ抜ける
 	if (mFragments.empty())
 	{
 		return;
 	}
 
+	const float deltaTime = Time::GetDeltaTime();
 	mFragmentAge += deltaTime;
 	// 速さと同じく、重力も机の拡大率に合わせる。机が大きいほど、同じ見た目の速さで落ちるには大きな重力がいる。
 	const float gravity = FragmentGravity * std::abs(mFragmentScale.y);
