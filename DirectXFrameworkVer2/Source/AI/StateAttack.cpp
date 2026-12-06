@@ -20,13 +20,18 @@ void StateAttack::EnterState()
 	}
 	mContext->enemyMover->Stop();
 
-	// 追跡中は経路に沿って走っているので、壊す物の方を向いているとは限らない。
-	// 選んだときに狙った向きへ向き直し、振り下ろすモーションと、当たりを調べるレイの向きをそろえる。
+	const auto position = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
+	auto aim = position;
 	if (!mContext->breakTarget.GetUUID().empty())
 	{
-		const DirectX::SimpleMath::Vector3 enemyPosition = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
-		mContext->enemyMover->LookAtDirection(mContext->breakAimPosition - enemyPosition);
+		aim = mContext->breakAimPosition;
 	}
+	else if (mContext->enemyAIBlackBoard && mContext->enemyAIBlackBoard->mPlayer)
+	{
+		aim = mContext->enemyAIBlackBoard->mPlayer->GetTransform()->GetWorldPosition();
+	}
+	// 経路の向きを引きずらず、ここで決めた向きのまま振るため、相手の移動は追いかけない。
+	mContext->enemyMover->FaceDirectionImmediately(aim - position);
 }
 
 /**
