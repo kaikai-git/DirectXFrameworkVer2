@@ -1,48 +1,79 @@
 ﻿#pragma once
 #include "PlatformWindows.h"
-
-#include <cstdint>  //uint32_tを使用
 #include <string>
 #include <vector>
 #include "Renderer.h"
 #include "CameraComponent.h"
 
-//32bitが便利らしい
-constexpr uint32_t ScreenWidth = 1280;
-constexpr uint32_t ScreenHeight = 720;
-
+// ウィンドウの役割の種類
 enum class WindowType
 {
-    Scene,
-    Game,
+    Scene,  // エディタ用のSceneView。Debugビルドだけで作る
+    Game,   // ゲームプレイ用のGameView
 };
 
+/**
+ * @brief ウィンドウを作るときの設定
+ */
 struct WindowDesc
 {
+    // 描画する領域（タイトルバーや枠を除いた中身）の大きさ。
+    // 画面に収まらない場合、MakeWindowが縦横比を保って縮め、実際の大きさで上書きする。
     uint32_t width;
     uint32_t height;
+    // タイトルバーに表示する名前。Windowsへ登録するウィンドウの種類の名前にも使うため、ウィンドウごとに違う名前にする。
     std::string title;
-    bool resizable;
+    // 枠のドラッグや最大化ボタンで、大きさを変えられるようにするか。
+    bool resizable = false;
     WindowType windowType = WindowType::Game;
 };
 
+/**
+ * @brief Windowsのウィンドウ1つと、そこへ描画するRendererをまとめて管理する
+ *
+ * GameView・SceneViewごとに1つずつ作る。ウィンドウの作成、Windowsからのメッセージの受け取り、
+ * フルスクリーンの切り替え、終了時の解放を受け持つ
+ */
 class WindowManager
 {
 private:
-    static bool sIsOnce;// = false;
-     static std::vector<WindowManager*> sWindows;   //現在作成されているすべてのWindowManagerを記録する共有リスト
-     HINSTANCE mHInstance = nullptr;   // インスタンスハンドル
-     HWND mHwnd = nullptr;         // ウィンドウハンドル
-     Renderer mRenderer;
-     WindowDesc mWindowDesc;
+     // 現在作成されているすべてのWindowManagerを記録する共有リスト。
+     // Windowsから受け取ったウィンドウの識別番号（HWND）から、対応するWindowManagerを探すために使う
+     static std::vector<WindowManager*> sWindows;
+     HINSTANCE mHInstance = nullptr;   //このプログラム自身を表す識別番号。ウィンドウの作成に使う
+     HWND mHwnd = nullptr;             // このウィンドウを表す識別番号。Windowsへウィンドウの操作を頼むときに使う
+     Renderer mRenderer;               //このウィンドウ専用の描画先（SwapChainなど）
+     WindowDesc mWindowDesc;           //作成時の設定。大きさは実際のウィンドウの大きさに合わせて更新される
+
+     // フルスクリーンを解除したときに元へ戻すため、フルスクリーンにする直前の位置・大きさと見た目の設定を記録
      RECT mWindowedRect{};
      DWORD mWindowedStyle = 0;
      bool mFullscreen = false;
+
+     //描画先の準備が終わったか。準備前や解放後にサイズ変更の通知が来ても、描画先を作り直さないようにするために使う。
      bool mRendererReady = false;
 
+     // このウィンドウが映すカメラ
      CameraComponent* mTargetCamera = nullptr;
 public:
+    /**
+     * @brief ウィンドウを作成して表示し、描画先を準備する
+     * @param windowDesc 希望する大きさとウィンドウの設定
+     * @return ウィンドウを作成できた場合はtrue
+     */
     bool MakeWindow(WindowDesc windowDesc);
+
+
+    /**
+     * @brief Windowsから届いたメッセージ（入力・サイズ変更・閉じる操作など）を処理する
+     *
+     * Windowsが呼び出す関数なので、どのWindowManager宛てかはhWndから探す。
+     * @param hWnd メッセージが届いたウィンドウ
+     * @param uMsg メッセージの種類
+     * @param wParam メッセージごとの追加情報
+     * @param lParam メッセージごとの追加情報
+     * @return メッセージの種類ごとに決められた処理結果
+     */
     static LRESULT WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
     /**
      * @brief 現在のモニターに合わせて枠なし表示を切り替え、元のウィンドウ配置を保持する
@@ -50,8 +81,10 @@ public:
      */
     void SetFullscreen(bool fullscreen);
     bool IsFullscreen() const { return mFullscreen; }
-    void Draw();
 
+    /**
+     * @brief 描画先を解放してからウィンドウを閉じる
+     */
     void UninitWindow();
     Renderer& GetRenderer()  { return mRenderer; }
     HWND GetWindowHandle() const { return mHwnd; }
@@ -59,6 +92,10 @@ public:
     std::string GetWindowName()const { return mWindowDesc.title; }
     void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
     CameraComponent* GetTargetCamera() const { return mTargetCamera; }
+    /**
+     * @brief ユーザーが最後にクリックしたウィンドウを返す
+     * @return GameViewかSceneViewが選ばれていればそのWindowManager。ImGuiの分離ウィンドウや他のアプリが選ばれている場合はnullptr
+     */
     static WindowManager* GetFocusedWindow();
 
 };
