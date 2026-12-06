@@ -107,6 +107,7 @@ private:
 		float speed = 1.0f;		///< このクリップだけに掛ける再生速度の倍率。歩きと走りなど、クリップごとに足運びの速さを合わせるために使う
 		bool isPlaying = true;
 		bool loop = true;
+		bool hasWarnedLoopRange = false;
 		bool hasAdvanced = false;	///< 先頭から一度でも時刻を進めたか。進める前は、時刻0ちょうどのイベントもまだ通過していないものとして扱う
 	};
 

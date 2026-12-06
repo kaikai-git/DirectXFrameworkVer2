@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iostream>
 #include "Physics/MathUtility.h"
 
 using namespace DirectX::SimpleMath;
@@ -268,6 +269,12 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 
 	if (track.loop)
 	{
+		if (track.clip->events && track.clip->events->GetHitboxRange() && !track.hasWarnedLoopRange)
+		{
+			// 区間はループの継ぎ目をまたげない。同じ再生中に毎フレーム警告を繰り返さない。
+			std::cerr << "Hitbox ignored during looping playback: " << track.clip->events->GetFilePath() << '\n';
+			track.hasWarnedLoopRange = true;
+		}
 		const float unwrappedTime = track.time;
 		track.time = std::fmod(unwrappedTime, durationSeconds);
 		if (!hasMoved)
@@ -317,8 +324,10 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 	}
 
 	const size_t firstIndex = mFiredEvents.size();
-	for (const AnimationEvent& animationEvent : track.clip->events->GetEvents())
+	const auto& table = *track.clip->events;
+	for (const size_t index : table.GetPointEventIndices())
 	{
+		const AnimationEvent& animationEvent = table.GetEvents()[index];
 		if (!isDominant && !animationEvent.alwaysFire)
 		{
 			continue;

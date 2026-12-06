@@ -120,7 +120,7 @@ std::shared_ptr<const AnimationClip> ResourceManager::LoadAnimation(const std::s
 			auto clip = std::make_shared<AnimationClip>(SkeletalMesh::LoadAnimation(path));
 			if (!clip->IsValid()) return nullptr;
 			// イベントを置いていないクリップにもエディターから追加できるよう、ファイルが無くても空の一覧を持たせる。
-			clip->events = std::make_shared<AnimationEventTable>(AnimationEventTable::MakeFilePath(path));
+			clip->events = std::make_shared<AnimationEventTable>(AnimationEventTable::MakeFilePath(path), static_cast<float>(clip->GetDurationSeconds()));
 			clip->events->Load();
 			return clip;
 		});
