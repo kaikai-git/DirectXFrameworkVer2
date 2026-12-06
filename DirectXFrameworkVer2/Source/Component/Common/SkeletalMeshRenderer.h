@@ -303,5 +303,5 @@ private:
 	bool mCastShadow = true;
 	bool mPlaying = true;
 	bool mLoop = true;
-	bool mIsSkinDirty = false;	//UpdateRuntime後にまだスキニングしていないか。影と複数ビューの描画で重複してスキニングしないために使う
+	bool mIsSkinDirty = false;	//モデルや姿勢の変更を次の描画に反映し、影と複数ビューで同じスキニング結果を使い回す
 };

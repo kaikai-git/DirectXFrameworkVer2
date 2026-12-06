@@ -141,6 +141,10 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 
 /**
  * @brief 描画対象のモデルを読み込み、GPUリソースを再構築する
+ * @details
+ * - 旧モデルの姿勢を破棄し、次の描画で現在の再生位置を反映するよう予約する
+ * - 登録名からメッシュを読み込む。見つからない場合は描画の準備を終了する
+ * - 新しいメッシュの頂点とインデックス、マテリアルとシェーダーを準備する
  * @param modelKey AssetRegistryへ登録されたモデルキー
  *
  * 初期頂点にはバインドポーズを使用し、サブセット、マテリアル、
@@ -151,6 +155,8 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	mCurrentModelKey = modelKey;
 	// 前のモデルの姿勢はノードの並びが異なるため、次のスキニングまでTryGetNodeWorldPoseが返さないよう捨てる。
 	mNodePose.clear();
+	// Edit・Pause中は通常更新がないため、差し替え後の初回描画でバインド姿勢から再生中の姿勢へ更新する。
+	mIsSkinDirty = true;
 	const std::string modelPath = AssetRegistry::GetInstance().GetModelPath(modelKey);
 	if (modelPath.empty())
 	{
