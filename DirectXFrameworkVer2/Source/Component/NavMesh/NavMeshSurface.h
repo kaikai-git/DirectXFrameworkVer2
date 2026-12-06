@@ -6,6 +6,7 @@
 #include "VertexBuffer.h"
 #include "NavigationBuildSetting.h"
 #include "NavigationObstacleVolume.h"
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -23,6 +24,9 @@ private:
     std::string mNavMeshFilePath = "assets/NavMesh/Stage.navmesh";
     NavigationBuildSetting mBuildSettings; ///< RecastでNavMeshを生成するときの各種設定
     bool mExcludeOperableDoors = false;
+    // このComponentが読み込み・ベイクしたNavMeshの世代番号（NavigationSystem::GetNavMeshGeneration）。
+    // 破棄するときに、NavigationSystemのNavMeshがまだ自分の物かを見分けるために使う。一度も読み込んでいなければnullopt
+    std::optional<unsigned int> mOwnedNavMeshGeneration;
 
     Shader mDebugShader; ///< 入力ジオメトリとNavMeshのデバッグ描画に使用するシェーダー
 	bool mDebugInitialized = false;
@@ -85,6 +89,12 @@ private:
     bool CreateInputGeometryDebugMesh(const std::vector<float>& vertices, const std::vector<int>& indices); ///< Recast入力形状からデバッグ描画用バッファを生成する
 public:
     NavMeshSurface(GameObject* owner, int updateOrder = 1000); ///< 不透明なステージ描画後にNavMeshを重ねるため、既定描画順を1000にする
+    /**
+     * @brief このComponentが読み込んだNavMeshが、まだNavigationSystemに残っていれば破棄する
+     *
+     * 後から別のNavMeshSurfaceが読み込み直していた場合や、一度も読み込んでいない場合は、そのNavMeshを使っている他のComponentのために残す。
+     */
+    ~NavMeshSurface() override;
     void StartRuntime()override;
 	void StartEditor() override;
     const NavigationBuildSetting& GetBuildSetting() const { return mBuildSettings; } ///< 現在のNavMesh生成設定を取得する

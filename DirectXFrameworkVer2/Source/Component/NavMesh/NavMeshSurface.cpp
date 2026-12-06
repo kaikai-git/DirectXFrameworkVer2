@@ -102,7 +102,21 @@ NavMeshSurface::NavMeshSurface(GameObject* owner,int updateOrder)
 	RegisterFloatProperty("DetailSampleMaxError", "詳細メッシュの許容誤差", mBuildSettings.detailSampleMaxError, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterIntProperty("VerticesPerPolygon", "ポリゴンの最大頂点数", mBuildSettings.verticesPerPolygon, 1.0f, 0, 0, PropertyFlags::Serialize);
 
-  
+
+}
+
+NavMeshSurface::~NavMeshSurface()
+{
+	// NavMeshはシーンの床の形から作ったもので、シーンごとに違う。
+	// 残したまま次のシーンへ移ると、敵が前のシーンの床の形で経路を探してしまうため、読み込んだこのComponentが消えるときに一緒に消す。
+	// NavigationSystemはNavMeshを差し替えるたびに世代番号を進めるので、記録した世代と今の世代が同じなら、今のNavMeshは自分が読み込んだ物と分かる。
+	// 違う場合は別のNavMeshSurfaceが読み込み直していて、そのNavMeshは今も使われているため消さない。
+	// 一度も読み込んでいない場合（ロード中に取り消された作りかけのシーンなど）はnulloptで一致しないため、今動いているシーンのNavMeshを消さずに済む。
+	NavigationSystem& navigation = NavigationSystem::GetInstance();
+	if (mOwnedNavMeshGeneration == navigation.GetNavMeshGeneration())
+	{
+		navigation.Clear();
+	}
 }
 
 /** @brief EditからPlayへ切り替えた場合も、障害物の有効状態をゲーム中の経路探索へ反映する */
@@ -130,6 +144,8 @@ void NavMeshSurface::InitDebugVisuals()
     //セーブしているNavMeshデータがある場合はそれを呼び出す
     if (NavigationSystem::GetInstance().LoadNavMesh(mNavMeshFilePath))
     {
+        // 読み込みに成功すると世代番号が進むため、その番号を自分が読み込んだNavMeshの目印として覚え、破棄するときに使う。
+        mOwnedNavMeshGeneration = NavigationSystem::GetInstance().GetNavMeshGeneration();
         RefreshObstacleBlocks();
     }
 
@@ -190,6 +206,8 @@ bool NavMeshSurface::Build()
 
         return false;
     }
+    // ベイクしたNavMeshも、読み込んだときと同じく自分の物として覚え、このComponentを消したときに一緒に消す。
+    mOwnedNavMeshGeneration = NavigationSystem::GetInstance().GetNavMeshGeneration();
 
 
     RefreshObstacleBlocks();
