@@ -18,7 +18,8 @@ class EnemyAttack : public Component, public IAnimationEventReceiver
 private:
 	float mAttackRange = 3.0f;							//攻撃範囲（水平距離）
 	float mAttackHeightRange = 15.0f;					//攻撃できる足元の高さの差。段差や階段の上下は許し、床を挟んだ別の階は除く
-	float mHitTiming = 64.0f / 60.0f;							//攻撃ステートに入って攻撃判定が出る時間
+	float mChestHeight = 146.0f;						// Wardenのバインド姿勢での胸の高さ（モデル単位）
+	bool mHasHitThisSwing = false;
 	float mAttackDuration = 2.5f;						//ステートを抜ける時間
 	// 調理中に鉈を振り下ろす相手（まな板の肉など）。調理クリップのChopイベントのたびに、この相手のBloodEmitterから血を出させる。
 	GameObjectReference mChopTarget;
@@ -35,6 +36,8 @@ private:
 	 * @return 最初に当たったGameObject。何にも当たらなければnullptr
 	 */
 	GameObject* FindAttackRayTarget(const DirectX::SimpleMath::Vector3& position) const;
+
+	bool CanApplyWeaponContact(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition) const;
 
 public:
 	EnemyAttack(GameObject* owner, int updateOrder = 35);
@@ -54,25 +57,18 @@ public:
 	 * @return 最初に当たった物が壊せるものならそのオブジェクト、そうでなければnullptr
 	 */
 	GameObject* FindBlockingBreakable(const DirectX::SimpleMath::Vector3& pursuitPosition) const;
-	/**
-	 * @brief 振り下ろした時点で、選んでおいた壊せる物にまだ攻撃が届けば壊す
-	 * @param target 攻撃を始めるときに選んだ壊せる物
-	 * @param aimPosition 攻撃を始めるときに狙っていたワールド座標
-	 * @return この攻撃で壊した場合true
-	 */
-	bool TryBreakTarget(GameObject* target, const DirectX::SimpleMath::Vector3& aimPosition) const;
-	bool TryHit(GameObject* target) const;
-	float GetHitTiming() const { return mHitTiming; }
+	bool TryApplyWeaponBreak(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
+	/** @brief この振りで最初の有効な接触を受け付けられるようにする */
+	void BeginSwing() { mHasHitThisSwing = false; }
+	bool TryApplyWeaponHit(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
 	float GetAttackDuration() const { return mAttackDuration; }
 	GameObject* GetChopTarget() const { return mChopTarget.Get(); }
 
 	/**
 	 * @brief 調理クリップのChopイベント（鉈が肉に当たった瞬間）で、Chop Targetから血を出させる
 	 *
-	 * プレイヤーへの攻撃の当たりはHit Timingの時間で決めているため、イベントでは扱わない。
+	 * 対人攻撃は鉈が相手に重なったときに扱い、調理の通知でプレイヤーにダメージを与えない。
 	 * @param info 発火したイベント
 	 */
 	void OnAnimationEvent(const AnimationEventInfo& info) override;
-	void DebugComponent() override;
-	void LoadComponent(const nlohmann::json& compJson) override;
 };

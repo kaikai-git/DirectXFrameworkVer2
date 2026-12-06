@@ -5,7 +5,6 @@
 #include "EnemyMover.h"
 #include "EnemyVision.h"
 #include "EnemyHearing.h"
-#include "EnemyAttack.h"
 #include "EnemyAreaAwareness.h"
 #include "EnemyPeekPlanner.h"
 #include "EnemyTouch.h"
@@ -141,7 +140,7 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyHearing = mOwner->GetComponent<EnemyHearing>();
 	mEnemyAIContext.enemyTouch = mOwner->GetComponent<EnemyTouch>();
 	mEnemyAIContext.patrolRoute = mOwner->GetComponent<PatrolRouteComponent>();
-	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
+	mEnemyAIContext.owner = mOwner;
 	mEnemyAIContext.areaAwareness = mOwner->GetComponent<EnemyAreaAwareness>();
 	mEnemyAIContext.peekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
 

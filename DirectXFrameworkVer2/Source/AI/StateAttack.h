@@ -11,7 +11,7 @@ class StateAttack : public IEnemyState
 private:
 	EnemyAIContext* mContext = nullptr;
 	float mElapsedTime = 0.0f;
-	bool mHasAttacked = false;
+	bool mIsBreakSwing = false;
 
 public:
 	explicit StateAttack(EnemyAIContext* context);

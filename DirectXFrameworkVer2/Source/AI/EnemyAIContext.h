@@ -9,7 +9,7 @@ class EnemyVision;
 class EnemyHearing;
 class EnemyTouch;
 class PatrolRouteComponent;
-class EnemyAttack;
+class GameObject;
 class EnemyAreaAwareness;
 class EnemyPeekPlanner;
 /**
@@ -24,12 +24,12 @@ struct  EnemyAIContext
 	EnemyHearing* enemyHearing = nullptr;
 	EnemyTouch* enemyTouch = nullptr;
 	PatrolRouteComponent* patrolRoute = nullptr;	//巡回する地点の順番。未確認度で巡回しない敵は、付いていなければ巡回できず待機する
-	EnemyAttack* enemyAttack = nullptr;
+	GameObject* owner = nullptr;	// AIの所有者。交換・削除される攻撃用コンポーネントは使うたびにここから探す
 	// 追跡中に見つけた、攻撃して壊す物。空ならプレイヤーを攻撃する。
 	// 振り上げている間に壊す物が消されても、消えたメモリを指さず、一撃がプレイヤーに振り替わらないようUUIDで持つ。
 	GameObjectReference breakTarget;
 	// 壊す物を選んだときに狙っていた位置（プレイヤーを最後に見た位置）。
-	// 振り下ろす瞬間に、選んだときと同じ向きで届くかを調べ直すのに使う。
+	// 振りに入った瞬間に、選んだときの方向へ体を向けるために使う。
 	DirectX::SimpleMath::Vector3 breakAimPosition;
 	// 見た場所の記録と、見失ったプレイヤーの居場所の推測。
 	// 付いていない敵は、巡回では巡回地点を順に回り、捜索では最後に見た位置だけを探す

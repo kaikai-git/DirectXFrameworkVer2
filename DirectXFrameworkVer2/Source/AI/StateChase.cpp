@@ -58,7 +58,9 @@ void StateChase::UpdateState(float deltaTime)
 	}
 
     EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-	if (EnemyAttack* attack = mContext->enemyAttack)
+	EnemyAttack* attack = nullptr;
+	if (mContext->owner) attack = mContext->owner->GetComponent<EnemyAttack>();
+	if (attack)
 	{
 		// プレイヤーが見えている間だけ、プレイヤーとの間にある壊せる物を探す。
 		// 攻撃範囲の判定は水平距離しか見ないので、先に調べないと、間にある物越しにプレイヤーを殴ってしまう。
@@ -71,7 +73,7 @@ void StateChase::UpdateState(float deltaTime)
 		{
 			// 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
 			mContext->breakTarget.Set(breakTarget);
-			// 振り下ろす瞬間に同じ向きで届くかを調べ直せるよう、選んだときに狙った位置を覚えておく。
+			// 攻撃に入った瞬間に同じ向きへ体を合わせられるよう、選択時の狙いを覚えておく。
 			mContext->breakAimPosition = blackboard->mLastKnownPlayerPosition;
 			mContext->stateMachine->ChangeState(EnemyStateType::Attack);
 			return;

@@ -1,4 +1,5 @@
 ﻿#include "EnemyAttack.h"
+#include "WeaponHitbox.h"
 #include "CapsuleCollider.h"
 #include <iostream>
 #include "GameObject.h"
@@ -47,7 +48,7 @@ EnemyAttack::EnemyAttack(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("AttackRange", "攻撃範囲", mAttackRange, 0.1f, 0.1f, 100.0f);
 	RegisterFloatProperty("AttackHeightRange", "攻撃範囲の高低差", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
 	RegisterFloatProperty("AttackDuration", "攻撃時間 (秒)", mAttackDuration, 0.01f, 0.01f, 10.0f);
-	RegisterFloatProperty("HitTiming", "攻撃判定の発生時刻 (秒)", mHitTiming, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("ChestHeight", "遮蔽判定の胸の高さ（モデル単位）", mChestHeight, 0.1f);
 	RegisterGameObjectProperty("ChopTarget", "調理の対象", mChopTarget);
 
 }
@@ -113,26 +114,63 @@ GameObject* EnemyAttack::FindBlockingBreakable(const DirectX::SimpleMath::Vector
 	return breakable && breakable->CanBreak() ? hit : nullptr;
 }
 
-bool EnemyAttack::TryBreakTarget(GameObject* target, const DirectX::SimpleMath::Vector3& aimPosition) const
+/**
+ * @brief 選んだ家具を、刃がその表面に届いたときだけ壊す
+ * @details
+ * - 遮られた接触や既に壊れた対象は消費せず、次の標本を試せるようにする
+ * - 家具が破壊を受け付けたときだけこの振りを命中済みにする
+ * @param target 振りの開始時に選んだ家具
+ * @param hitPosition 家具表面の接触点
+ * @return この振りで家具を壊したか
+ */
+bool EnemyAttack::TryApplyWeaponBreak(GameObject* target, const Vector3& hitPosition)
 {
-	// 振り上げている間に壊す物が消されていれば、targetはnullptrになり、何も見つからない。
-	IBreakable* breakable = IBreakable::Find(target);
-
-	//攻撃を始めてから振り下ろすまでの間に、別の物が間に入っていれば届かないので、選んだときと同じ向きで調べ直す。
-	return breakable && breakable->CanBreak() && FindAttackRayTarget(aimPosition) == target && breakable->TryBreak(mOwner);
+	if (!CanApplyWeaponContact(target, hitPosition)) return false;
+	auto* breakable = IBreakable::Find(target);
+	if (!breakable || !breakable->CanBreak() || !breakable->TryBreak(mOwner)) return false;
+	mHasHitThisSwing = true;
+	return true;
 }
 
 /**
- * @brief ターゲットに攻撃を行ってみる
- *
- * @param target
- * @return 
+ * @brief 描画された胸から接触点まで遮られていない候補だけを受け付ける
+ * @details
+ * - この振りで既に命中した場合や、対象または描画姿勢が失われた場合は除外する
+ * - 接触点までの有限長の光線で、対象の手前に壁があるか調べる
+ * @param target 振りを始めたときに選んだ対象
+ * @param hitPosition 対象の表面上にあるワールド座標
+ * @return この候補に攻撃を適用できるか
  */
-bool EnemyAttack::TryHit(GameObject* target) const
+bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPosition) const
 {
-	if (!IsTargetInRange(target)) return false;
+	if (mHasHitThisSwing || !target || target->IsDestroyed() || !target->IsActive()) return false;
+	const auto* weapon = mOwner->GetComponent<WeaponHitbox>();
+	Vector3 chest;
+	if (!weapon || !weapon->TryGetPosedChest(mChestHeight, chest)) return false;
+	const Vector3 offset = hitPosition - chest;
+	const float distance = offset.Length();
+	// 始点と終点が一致する場合、その間に遮蔽物は入らず、方向も定義できない。
+	if (distance == 0.0f) return true;
+	// 光線の長さをワールド単位で測るため方向を単位化し、対象表面の丸め誤差は視認判定と同じ幅だけ許す。
+	constexpr float OcclusionTolerance = 0.05f;
+	return !Physics::IsOccluded({chest, offset / distance, distance}, mOwner, target, OcclusionTolerance);
+}
+
+/**
+ * @brief 遮られていない鉈の接触で、生存中のプレイヤーに一振り一度だけ傷を負わせる
+ * @details
+ * - 壁に遮られた候補は消費せず、同じ振りの後続の接触を試せるようにする
+ * - ダメージと傷口からの出血を一緒に発生させる
+ * @param target 接触したプレイヤー
+ * @param hitPosition カプセル上の接触点
+ * @return ダメージを与えたか
+ */
+bool EnemyAttack::TryApplyWeaponHit(GameObject* target, const Vector3& hitPosition)
+{
+	if (!CanApplyWeaponContact(target, hitPosition)) return false;
 	PlayerHealth* health = target->GetComponent<PlayerHealth>();
 	if (!health || health->IsDead()) return false;
+	mHasHitThisSwing = true;
 	health->TakeDamage();
 	MakeTargetBleed(target);
 	return true;
@@ -157,26 +195,4 @@ void EnemyAttack::OnAnimationEvent(const AnimationEventInfo& info)
 		return;
 	}
 	MakeTargetBleed(mChopTarget.Get());
-}
-
-/**
- * @brief 共通設定と、現在の攻撃時間に依存するヒット時刻の編集を行う
- */
-void EnemyAttack::DebugComponent()
-{
-	Component::DebugComponent();
-	// ヒット時刻が攻撃の終了より後にならないよう、現在の攻撃時間を上限にする。
-	ImGui::DragFloat("攻撃判定の発生時刻 (秒)", &mHitTiming, 0.01f, 0.0f, mAttackDuration);
-	mHitTiming = std::clamp(mHitTiming, 0.0f, mAttackDuration);
-}
-
-/**
- * @brief 攻撃時間の読込後に依存するヒット時刻の上限を補正する
- * @param compJson 読込元のComponent設定
- */
-void EnemyAttack::LoadComponent(const nlohmann::json& compJson)
-{
-	Component::LoadComponent(compJson);
-	// 攻撃時間を読み込んだ後で、ヒット時刻の依存制約を解決する。
-	mHitTiming = std::clamp(mHitTiming, 0.0f, mAttackDuration);
 }
