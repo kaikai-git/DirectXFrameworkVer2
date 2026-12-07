@@ -18,13 +18,33 @@ if ($CaptureOnly) { return }
 # 期待値を自動更新すると不具合も正解になるため、配布済みの記録を別の場所に展開して照合する。
 $expected = Join-Path $output 'expected'
 Expand-Archive -LiteralPath (Join-Path $PSScriptRoot 'AnimationBaseline.zip') -DestinationPath $expected -Force
+# フェーズ0と同じ値・同じ順序を比較できるよう、期待値の再生設定だけを新しい所有者へ移す。
+function Get-AnimatorExpectedJson([string]$original) {
+    $pattern = '(?ms)^(?<pad> +)\{\r?\n(?<props>\k<pad> "AnimationPass":(?:(?!^\k<pad>\}).)*?^\k<pad> "Type": "SkeletalMeshRenderer"\r?\n)\k<pad>\}'
+    return [regex]::Replace($original, $pattern, {
+        param($block)
+        $indent = $block.Groups['pad'].Value
+        $eol = [Environment]::NewLine
+        if (!$block.Value.Contains("`r`n")) { $eol = "`n" }
+        $lines = $block.Groups['props'].Value.TrimEnd().Split("`n") | ForEach-Object { $_.TrimEnd() }
+        $settings = @($lines | Where-Object { $_ -match '^\s*"(AnimationPass|Loop|PlaybackSpeed|Playing)":' })
+        $renderer = @($lines | Where-Object { $_ -notmatch '^\s*"(AnimationPass|Loop|PlaybackSpeed|Playing)":' })
+        $animator = @($settings[0], ($indent + ' "Enable": true,')) + $settings[1..3] + ($indent + ' "Type": "Animator"')
+        return $indent + '{' + $eol + ($animator -join $eol) + $eol + $indent + '},' + $eol + $indent + '{' + $eol + ($renderer -join $eol) + $eol + $indent + '}'
+    })
+}
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
-    if ($file.Name -notin @('Attack-1.json', 'Attack-2.json', 'AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json') -and
+    $expectedText = [IO.File]::ReadAllText($file.FullName)
+    if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
+        $expectedText = Get-AnimatorExpectedJson $expectedText
+        if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
+    }
+    elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and
         (Get-FileHash -LiteralPath $observed).Hash -eq (Get-FileHash -LiteralPath $file.FullName).Hash) { continue }
     # A-8で変更を認めた3体の設定と、固定入力でのプレイヤーの空振りだけを期待値に反映する。
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json')) {
-        $original = [IO.File]::ReadAllText($file.FullName)
+        $original = $expectedText
         $line = '     "AttackRange": 11.399999618530273,'
         $eol = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
         $approved = $original.Replace($line, "     `"AttackRange`": 20.0,$eol     `"ChestHeight`": 146.0,")
@@ -51,7 +71,7 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         $reference.table.hit = $null
         if (($reference | ConvertTo-Json -Depth 8 -Compress) -ceq ($current | ConvertTo-Json -Depth 8 -Compress)) { continue }
     }
-    $before = Get-Content -LiteralPath $file.FullName -Encoding UTF8
+    $before = $expectedText -split "\r?\n"
     $after = Get-Content -LiteralPath $observed -Encoding UTF8
     for ($i = 0; $i -lt [Math]::Max($before.Count, $after.Count); ++$i) {
         if ($before[$i] -cne $after[$i]) {

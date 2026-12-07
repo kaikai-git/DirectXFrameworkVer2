@@ -14,7 +14,7 @@
 #include "Renderer.h"
 #include "ResolvedSoundEvent.h"
 #include "SceneManager.h"
-#include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "SoundDataBase.h"
 #include "SoundEventSystem.h"
 #include "Transform.h"
@@ -64,15 +64,18 @@ namespace
 		EnemyAnimator* animator = nullptr;
 		EnemyMover* mover = nullptr;
 		NavMeshAgent* agent = nullptr;
-		SkeletalMeshRenderer* renderer = nullptr;
+		Animator* playback = nullptr; ///< 調理音のイベントをAIの更新前に進める再生部品
 
 		/**
 		 * @brief ゲームと同じ順に1フレーム分だけ敵を更新する
+		 * @details
+		 * - クリップを進めて、今回の調理音を通知する
+		 * - AIの判断と移動を更新し、その結果から次のモーションを選ぶ
 		 * @param deltaTime 経過時間
 		 */
 		void Update(float deltaTime) const
 		{
-			StepRuntime(renderer, deltaTime);
+			StepRuntime(playback, deltaTime);
 			StepRuntime(ai, deltaTime);
 			StepRuntime(mover, deltaTime);
 			StepRuntime(agent, deltaTime);
@@ -138,8 +141,8 @@ namespace
 		enemy.animator = enemy.object->GetComponent<EnemyAnimator>();
 		enemy.mover = enemy.object->GetComponent<EnemyMover>();
 		enemy.agent = enemy.object->GetComponent<NavMeshAgent>();
-		enemy.renderer = enemy.object->GetComponent<SkeletalMeshRenderer>();
-		Require(enemy.ai && enemy.animator && enemy.mover && enemy.agent && enemy.renderer, "Enemy must have its AI, animation and movement");
+		enemy.playback = enemy.object->GetComponent<Animator>();
+		Require(enemy.ai && enemy.animator && enemy.mover && enemy.agent && enemy.playback, "Enemy must have its AI, animation and movement");
 
 		// プレイヤーが視界に入って追跡へ移らないよう、検証中は家の外の遠くへ離しておく。
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);

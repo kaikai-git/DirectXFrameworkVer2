@@ -49,6 +49,9 @@
     <Filter Include="Component\Camera">
       <UniqueIdentifier>{a7cfff58-caf0-4c08-8061-705737968576}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Component\Animation">
+      <UniqueIdentifier>{673F86FB-31B7-4C52-8083-FB6D05300769}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Component\Common">
       <UniqueIdentifier>{f49f366f-b4ae-4a41-888a-f7f6add3e31a}</UniqueIdentifier>
     </Filter>
@@ -321,6 +324,9 @@
     </ClCompile>
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp">
       <Filter>Component\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Animation\Animator.cpp">
+      <Filter>Component\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp">
       <Filter>Component\Common</Filter>
@@ -959,6 +965,9 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\Animator.h">
+      <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h">
       <Filter>Component\Common</Filter>

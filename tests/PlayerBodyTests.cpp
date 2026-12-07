@@ -6,6 +6,7 @@
 #include "RenderTestSupport.h"
 #include "ResourceManager.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "Transform.h"
 #include "ComponentFactory.h"
 #include "Camera/FirstPersonCamera.h"
@@ -119,16 +120,17 @@ namespace
 		auto* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({{"PlayerCamera",camera->GetUUID()}, {"standingHeight",12.0f}, {"squatHeight",0.0f}});
 		// 本番のシーンと同じく、全身の描画とモーション制御を別のComponentとして組み合わせる。
+		player->AddComponent<Animator>();
 		auto* body = player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
 		player->AddComponent<PlayerAnimator>();
 		scene->StartRuntime();
 		constexpr float FrameTime = 1.0f / 60.0f;
-		// 各入力変更後に本番と同じ順に更新し、描画コンポーネントが実際に選んだ登録名を検査する。
+		// 各入力変更後に本番と同じ順に更新し、再生コンポーネントに設定されたクリップの登録名を検査する。
 		const auto step = [&](const char* expected)
 		{
 			StepRuntime(player, FrameTime);
 			squatTriggered = false;
-			Require(body->SaveComponent().at("AnimationPass") == std::string("Captive_") + expected + "_v01", expected);
+			Require(player->GetComponent<Animator>()->SaveComponent().at("AnimationPass") == std::string("Captive_") + expected + "_v01", expected);
 		};
 		step("Idle");
 		moveInput = {0.0f,1.0f};
@@ -164,6 +166,7 @@ namespace
 		GameObject player;
 		auto* capsule = player.AddComponent<CapsuleCollider>();
 		auto* mover = player.AddComponent<PlayerMover>();
+		player.AddComponent<Animator>();
 		auto* body = player.AddComponent<SkeletalMeshRenderer>();
 		auto* animator = player.AddComponent<PlayerAnimator>();
 		bool configuredBody = false;
@@ -179,6 +182,7 @@ namespace
 					capsule->LoadComponent(component);
 					loadedCapsule = true;
 				}
+				if (component.at("Type") == "Animator") player.GetComponent<Animator>()->LoadComponent(component);
 				if (component.at("Type") == "PlayerMover") mover->LoadComponent(component);
 				if (component.at("Type") == "SkeletalMeshRenderer")
 				{

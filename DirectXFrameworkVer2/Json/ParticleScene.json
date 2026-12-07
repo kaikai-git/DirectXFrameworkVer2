@@ -190,17 +190,21 @@
             "Components": [
                 {
                     "AnimationPass": "Warden_DragWalk_v30",
-                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
                     "ModelPass": "Warden_Mesh_v30",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.0,
-                    "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
                 {

@@ -338,6 +338,7 @@
     <ClCompile Include="Source\Scene\Manager\SceneBuilder.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
+    <ClCompile Include="Source\Component\Animation\Animator.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
@@ -590,6 +591,7 @@
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="Source\Component\Animation\Animator.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />

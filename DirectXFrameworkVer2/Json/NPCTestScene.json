@@ -67,17 +67,21 @@
             "Components": [
                 {
                     "AnimationPass": "Captive_Idle_v01",
-                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
                     "ModelPass": "Captive_Mesh_v01",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.0,
-                    "Playing": true,
                     "ShadowOnlyMaterial": "CaptiveHead",
                     "Type": "SkeletalMeshRenderer"
                 },
@@ -652,17 +656,21 @@
             "Components": [
                 {
                     "AnimationPass": "Warden_Kitchen_Work_Loop_v26",
-                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
                     "ModelPass": "Warden_Mesh_v30",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.0,
-                    "Playing": true,
                     "ShadowOnlyMaterial": "",
                     "Type": "SkeletalMeshRenderer"
                 },

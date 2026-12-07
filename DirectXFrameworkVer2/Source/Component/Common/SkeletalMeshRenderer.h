@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "AnimationBlender.h"
 #include "PoseRecord.h"
 #include "AnimationEventEditor.h"
 #include "Component.h"
@@ -14,10 +13,12 @@
 #include <string>
 #include <vector>
 
+struct AnimationClip;
+class Animator;
 class Transform;
 
 /**
- * @brief スケルタルメッシュのアニメーション更新と描画を行うコンポーネント
+ * @brief Animatorの再生状態からスケルタルメッシュの姿勢を計算し、描画するコンポーネント
  *
  * CPU上でスキニングした頂点を動的頂点バッファへ転送し、
  * 既存のモデル用シェーダーを使用して描画する。
@@ -67,19 +68,11 @@ public:
 		const std::string& animationKey = ""
 	);
 
-	/**
-	 * @brief 再生時刻を進めて通過したアニメーションイベントを通知し、次の描画前にスキニングし直すよう印を付ける
-	 *
-	 * スキニング自体は描画直前に行い、同じフレームで後から更新された移動・回転・視線の指定も反映させる。
-	 * イベントは組み込みのPlaySEを処理した後、同じGameObjectのIAnimationEventReceiverへ時刻順に通知する。
-	 */
-	void UpdateRuntime() override;
-	/**
-	 * @brief イベント編集のプレビュー再生中だけ、Edit・Pause中も再生時刻を進める
-	 *
-	 * ゲーム側の処理は動いていないため受け取り側へは通知せず、PlaySEのSEだけを鳴らしてタイミングを確かめられるようにする。
-	 */
-	void UpdateEditor(float deltaTime) override;
+	/** @brief 再生位置の不連続を鉈の履歴へ伝え、次の描画で姿勢を作り直す */
+	void InvalidateAnimationPose(bool updateSkin);
+	void ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	void PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	bool IsPreviewPlaying() const { return mAnimationEventEditor.IsPreviewPlaying(); }
 	/** @brief 現在のスキニング結果を描画する */
 	void Draw(Renderer* renderer) override;
 	/**
@@ -130,8 +123,8 @@ public:
 	 * @return 共有済みのクリップ。見つからない場合はnullptr
 	 */
 	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
-	float GetPlaybackSpeed() const { return mPlaybackSpeed; }
-	const AnimationClip* GetPlayingClip() const { return mPlaying ? mAnimationBlender.GetClip() : nullptr; }
+	float GetPlaybackSpeed() const;
+	const AnimationClip* GetPlayingClip() const;
 	const PoseRecord& GetPoseRecord() const { return mPoseRecord; }
 	/** @brief 直前にスキニングした姿勢と、その時点の配置から骨のワールド行列を返す
 	 * @param nodeName 読み取る骨の名前
@@ -145,13 +138,13 @@ public:
 	 *
 	 * 現在のクリップと以降に切り替えるクリップに適用される。補間で消えていくクリップの再生方式は変わらない。
 	 */
-	void SetLoop(bool loop) { mLoop = loop; }
+	void SetLoop(bool loop);
 	/** @brief アニメーション再生を開始する */
 	void Play() { SetPlaying(true); }
 	/** @brief アニメーション再生を一時停止する */
 	void Pause() { SetPlaying(false); }
 	/** @brief 現在のクリップの再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
-	float GetAnimationTime() const { return mAnimationBlender.GetTime(); }
+	float GetAnimationTime() const;
 
 	/**
 	 * @brief 次のスキニングで、アニメーションの姿勢に加えて首と頭を指定位置へ向ける
@@ -218,9 +211,7 @@ public:
 private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
 	void UpdateSkin();
-
-	/** @brief 直前の再生で通過したイベントのうちPlaySEを処理し、全イベントを同じGameObjectの受け取り側へ通知する */
-	void DispatchAnimationEvents();
+	void UpdateSkinIfNeeded();
 
 	/**
 	 * @brief PlaySEイベントで指定されたSEを、このGameObjectを発生源として鳴らす
@@ -277,12 +268,11 @@ private:
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
 	void SetPlaying(bool playing);
-	void RecordPose();
+	void RecordPose(const Animator* animator);
 	PoseRecord mPoseRecord;
 	std::uint64_t mPoseSerial = 0;	// モデル差し替えで記録を空にしても、同じ番号を再利用しない
 	std::uint64_t mContinuityId = 0;
 	std::shared_ptr<SkeletalMesh> mMesh;
-	AnimationBlender mAnimationBlender;	//再生中のクリップと、クロスフェード中の各クリップの重み
 	std::vector<Vertex3D> mSkinnedVertices;
 	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	//クリップを混ぜたローカル姿勢。毎フレームの確保を避けるため保持する
 	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	//スキニング前に腕のIKと首の向きを書き換えるための姿勢行列。毎フレームの確保を避けるため保持する
@@ -307,16 +297,11 @@ private:
 	Shader mShader;
 
 	std::string mCurrentModelKey = "Default";
-	std::string mCurrentAnimationKey;
-	float mPlaybackSpeed = 1.0f;
-	float mDebugCrossFadeSeconds = 0.2f;	//Inspectorでアニメーションを選び直したときの補間秒数。ブレンドの見た目を確認するためのもので保存しない
 	AnimationEventEditor mAnimationEventEditor;	//Inspectorで現在のクリップのイベントを編集するGUI。選択状態だけを持ち、保存しない
 	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	DirectX::SimpleMath::Matrix mLocalRenderMatrix = DirectX::SimpleMath::Matrix::Identity;	//正面補正の後、Transformの前に掛けるモデルだけの配置。SetLocalRenderMatrixで外部から指定し、保存しない
 	std::string mShadowOnlyMaterial;	//通常描画では描かず、影だけを落とすマテリアル名。一人称の視点が入り込む頭部などに使う。空なら全部位を描く
 	// 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
 	bool mCastShadow = true;
-	bool mPlaying = true;
-	bool mLoop = true;
 	bool mIsSkinDirty = false;	//モデルや姿勢の変更を次の描画に反映し、影と複数ビューで同じスキニング結果を使い回す
 };

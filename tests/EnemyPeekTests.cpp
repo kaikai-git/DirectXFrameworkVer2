@@ -16,6 +16,7 @@
 #include "NavigationSystem.h"
 #include "Renderer.h"
 #include "SceneManager.h"
+#include "Animation/Animator.h"
 #include "SkeletalMeshRenderer.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
@@ -270,7 +271,7 @@ namespace
 				const Vector3 correction = peekScene.planner->CalculateWristCorrection(plan);
 				const Vector3 wristWithIK = DrawAndCaptureWrist(peekScene, renderer);
 				// 時刻を進めずにもう一度描くと、SetLimbIKの指定は1回のスキニングで消えているため、アニメーションのままの手首になる。
-				StepRuntime(peekScene.meshRenderer, 0.0f);
+				StepRuntime(peekScene.meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
 				const Vector3 wristAnimated = DrawAndCaptureWrist(peekScene, renderer);
 				Vector3 horizontal = wristWithIK - plan.palmPosition;
 				horizontal.y = 0.0f;

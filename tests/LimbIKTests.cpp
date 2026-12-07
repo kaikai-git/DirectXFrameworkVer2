@@ -10,6 +10,7 @@
 #include "SceneManager.h"
 #include "SkeletalMesh.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
@@ -112,7 +113,7 @@ namespace
 		float weight,
 		const SkeletalMeshRenderer::LimbIKSettings& settings)
 	{
-		StepRuntime(meshRenderer, 0.0f);
+		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer.SetLimbIK(wristOffset, weight, settings);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
@@ -126,7 +127,7 @@ namespace
 	 */
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
-		StepRuntime(meshRenderer, 0.0f);
+		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
 	}
@@ -229,7 +230,7 @@ namespace
 			for (const float sampleTime : SampleTimes)
 			{
 				meshRenderer.SetAnimationPhase(sampleTime / PeekClipSeconds);
-				StepRuntime(meshRenderer, 0.0f);
+				StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
 				meshRenderer.Draw(&renderer);
 				const Matrix twistInForearm = GetNodeMatrix(meshRenderer, twistName.c_str())
 					* GetNodeMatrix(meshRenderer, forearmName.c_str()).Invert();
@@ -549,6 +550,7 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
+		actor.AddComponent<Animator>();
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Attack);
 		actor.GetTransform()->SetLocalScale(actorScale);
 		GameObject bladeChild;
@@ -641,6 +643,7 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
+		actor.AddComponent<Animator>();
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Attack);
 		skin->SetLoop(false);
 		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
@@ -716,6 +719,26 @@ namespace
 		actor.Draw(&renderer);
 		Require(skin->GetPoseRecord().serial == last.serial + 1 && skin->GetPoseRecord().continuityId != last.continuityId,
 			"New model must keep serial monotonic and change continuity");
+		auto* playback = actor.GetComponent<Animator>();
+		const float stoppedTime = skin->GetAnimationTime();
+		playback->SetEnabled(false);
+		StepRuntime(actor, 0.1f);
+		actor.Draw(&renderer);
+		Require(skin->GetAnimationTime() == stoppedTime, "Disabled Animator holds its pose");
+		playback->SetEnabled(true);
+		skin->SetEnabled(false);
+		StepRuntime(actor, 0.1f);
+		Require(skin->GetAnimationTime() == stoppedTime, "Disabled renderer gates playback");
+		skin->SetEnabled(true);
+		skin->SetModel("");
+		StepRuntime(actor, 0.1f);
+		Require(skin->GetAnimationTime() == stoppedTime, "Missing model gates playback");
+		skin->SetModel("Warden_Mesh_v30");
+		actor.Draw(&renderer);
+		Require(actor.RemoveComponent(playback), "Remove Animator");
+		actor.Draw(&renderer);
+		Require(!skin->GetPoseRecord().currentClipTime && skin->TryGetPosedNodeWorldMatrix("prop_cleaver", sampled),
+			"Renderer alone draws the bind pose");
 	}
 
 	/**
@@ -731,7 +754,9 @@ namespace
 		GameObject reference;
 		GameObject edited;
 		constexpr const char* Clip = "Warden_Player_Overhead_v26";
+		reference.AddComponent<Animator>();
 		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Clip);
+		edited.AddComponent<Animator>();
 		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01", Clip);
 		for (auto* skin : {expected, actual})
 		{

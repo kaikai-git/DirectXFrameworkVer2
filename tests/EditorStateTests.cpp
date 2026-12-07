@@ -1,4 +1,5 @@
-﻿#include "ComponentFactory.h"
+﻿#include "Animation/Animator.h"
+#include "ComponentFactory.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include "InputAction.h"
@@ -229,6 +230,8 @@ int main()
         auto object = std::make_unique<GameObject>();
         GameObject* original = object.get();
         auto* probe = original->AddComponent<LifecycleProbe>();
+        auto* playback = original->AddComponent<Animator>();
+        const auto editPlayback = playback->SaveComponent();
         scene->Instantiate(std::move(object));
 
         // 非表示の屋根自身は開始されないため、有効な親から参照してPlay時の表示を切り替える。
@@ -253,6 +256,8 @@ int main()
         StepRuntime(scene, 0.25f);
         Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f, "Runtime advances");
         probe->mValue = 99;
+        playback->Pause();
+        playback->SetLoop(false);
 
         sound.PlayBGM(BGMLabel::TitleA);
         sound.PlaySE(SELabel::Walk, 1.0f, original);
@@ -335,6 +340,8 @@ int main()
         Require(!scene->FindGameObjectByUUID(roofUuid)->IsActive(), "Stop must restore the hidden editing roof");
         Require(!sound.IsSEPlaying(SELabel::Walk, original), "Stop discards SE voices");
         probe = scene->FindGameObjectByUUID(uuid)->GetComponent<LifecycleProbe>();
+        Require(scene->FindGameObjectByUUID(uuid)->GetComponent<Animator>()->SaveComponent() == editPlayback,
+            "Stop restores animation playback settings");
         Require(probe->mStartCount == 0 && probe->mValue == 7, "Restored Scene has no Runtime Start");
 
         manager.RequestEnterPlayMode();

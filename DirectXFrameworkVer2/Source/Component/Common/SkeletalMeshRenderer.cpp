@@ -1,5 +1,5 @@
 ﻿#include "SkeletalMeshRenderer.h"
-#include "System/GameLoop/GameTime.h"
+#include "Animation/Animator.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
@@ -128,10 +128,7 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("Playing", "再生中", mPlaying);
-	RegisterBoolProperty("Loop", "ループ再生", mLoop);
 	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
-	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
 	RegisterVector3Property("ModelRotationOffset", "モデル回転補正", mModelRotationOffset, 1.0f, -180.0f, 180.0f);
 	RegisterStringProperty("ShadowOnlyMaterial", "影専用マテリアル", mShadowOnlyMaterial);
 
@@ -199,99 +196,83 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	}
 }
 
-/**
- * @brief 共有済みのアニメーションへ切り替え、再生位置を先頭へ戻す
- * @param animationKey AssetRegistryへ登録されたアニメーションキー
- * @param speed このクリップだけに掛ける再生速度の倍率
- *
- * アニメーション変更時には再生位置を先頭へ戻す。
- */
 void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey, float speed)
 {
-	mIsSkinDirty = true;
-	mCurrentAnimationKey = animationKey;
-	++mContinuityId;
-	mAnimationBlender.Play(LoadAnimationClip(animationKey), speed);
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimation(animationKey, speed);
 }
 
 void SkeletalMeshRenderer::BlendToAnimation(const std::string& animationKey, float duration, float speed)
 {
-	mIsSkinDirty = true;
-	mCurrentAnimationKey = animationKey;
-	++mContinuityId;
-	mAnimationBlender.CrossFade(LoadAnimationClip(animationKey), duration, speed);
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->BlendToAnimation(animationKey, duration, speed);
 }
 
-/** @brief 停止と再開の境目だけで姿勢の連続性を切り、AIから毎回同じ再生要求が来ても履歴を保つ
- * @param playing 再生する場合はtrue
- */
 void SkeletalMeshRenderer::SetPlaying(bool playing)
 {
-	if (mPlaying != playing)
-	{
-		++mContinuityId;
-		mPlaying = playing;
-	}
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetPlaying(playing);
 }
 
 void SkeletalMeshRenderer::SetAnimationSpeed(float speed)
 {
-	mAnimationBlender.SetSpeed(speed);
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationSpeed(speed);
 }
 
 void SkeletalMeshRenderer::SetAnimationPhase(float phase)
 {
-	++mContinuityId;
-	mAnimationBlender.SetNormalizedTime(phase);
-	mIsSkinDirty = true;
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationPhase(phase);
 }
 
-std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(const std::string& animationKey) const
+void SkeletalMeshRenderer::SetLoop(bool loop)
 {
-	const std::string animationPath =
-		AssetRegistry::GetInstance().GetModelPath(animationKey);
-	// キーデータは共有し、切替時の同期インポートと全キーのコピーを避ける。
-	std::shared_ptr<const AnimationClip> clip = ResourceManager::LoadAnimation(animationPath);
-	if (!clip)
-	{
-		std::cerr << "Animation not found: " << animationKey << std::endl;
-	}
-	return clip;
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLoop(loop);
 }
 
-/**
- * @brief 再生時刻を進めて通過したイベントを通知し、次の描画前にスキニングし直すよう印を付ける
- *
- * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
- * このComponentは同じGameObjectの移動・AIより先に更新されるため、受け取り側は自分の更新より前に、そのフレームのイベントを受け取る。
+float SkeletalMeshRenderer::GetPlaybackSpeed() const
+{
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!animator || !animator->IsEnabled()) return 0.0f;
+	return animator->GetPlaybackSpeed();
+}
+
+float SkeletalMeshRenderer::GetAnimationTime() const
+{
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!animator) return 0.0f;
+	return animator->GetBlender().GetTime();
+}
+
+const AnimationClip* SkeletalMeshRenderer::GetPlayingClip() const
+{
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!animator || !animator->IsEnabled() || !animator->IsPlaying()) return nullptr;
+	return animator->GetBlender().GetClip();
+}
+
+std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(const std::string& key) const
+{
+	return Animator::LoadAnimationClip(key);
+}
+
+/** @brief シークや再生切り替えをはさんだ姿勢の間で、武器の軌跡を補間しないようにする
+ * @param updateSkin 新しい時刻やクリップで姿勢を作り直すか
  */
-void SkeletalMeshRenderer::UpdateRuntime()
+void SkeletalMeshRenderer::InvalidateAnimationPose(bool updateSkin)
 {
-	const float deltaTime = Time::GetDeltaTime();
-	if (!mMesh) return;
-
-	mAnimationBlender.Update(deltaTime, mPlaybackSpeed, mPlaying, mLoop);
-	DispatchAnimationEvents();
-
-	// ここでスキニングすると、この後に移動・AIが体の向きを変えた分だけ、首を向けた方向が描画時にずれる。
-	// 全更新後の描画直前まで遅らせる。
-	mIsSkinDirty = true;
+	++mContinuityId;
+	// 再生の停止・再開だけなら、最後に描いたIKの姿勢をそのまま表示する。
+	if (updateSkin) mIsSkinDirty = true;
 }
 
-void SkeletalMeshRenderer::UpdateEditor(float deltaTime)
+/** @details
+ * - プレビューで進んだ姿勢を次の描画に反映する
+ * - 通過した効果音だけを、ゲームの聴覚に通知せず試聴する
+ * @param events 今回の更新で通過したイベント
+ */
+void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events)
 {
-	if (!mMesh || !mAnimationEventEditor.IsPreviewPlaying())
-	{
-		return;
-	}
-
-	// プレビューは選んだクリップの動きとイベントの時刻を確かめるためのものなので、再生設定のPlayingに関係なく進める。
-	mAnimationBlender.Update(deltaTime, mPlaybackSpeed, true, mLoop);
 	mIsSkinDirty = true;
-
 	// Edit中は聴覚などゲーム側の処理が動いておらず、ゲームに影響する音として発生させても意味が無いため、
 	// 受け取り側へは通知せず、SEだけを位置に関係なく直接鳴らす。
-	for (const AnimationEventInfo& info : mAnimationBlender.GetFiredEvents())
+	for (const AnimationEventInfo& info : events)
 	{
 		if (info.animationEvent.name != PlaySEEventName)
 		{
@@ -306,9 +287,14 @@ void SkeletalMeshRenderer::UpdateEditor(float deltaTime)
 	}
 }
 
-void SkeletalMeshRenderer::DispatchAnimationEvents()
+/** @details
+ * - この更新の姿勢を描き直すよう予約し、イベントがなければ終了する
+ * - 同じ所有者の受け取り側を探し、効果音の再生後に各イベントを通知する
+ * @param firedEvents 今回の更新で通過したイベント
+ */
+void SkeletalMeshRenderer::ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& firedEvents)
 {
-	const std::vector<AnimationEventInfo>& firedEvents = mAnimationBlender.GetFiredEvents();
+	mIsSkinDirty = true;
 	if (firedEvents.empty())
 	{
 		return;
@@ -355,7 +341,25 @@ void SkeletalMeshRenderer::EmitEventSound(const AnimationEvent& animationEvent)
 }
 
 /**
+ * @brief 影や複数ビューで同じ姿勢を使い回し、再生元が外れたら初期姿勢に戻す
+ * @details
+ * - 直前に描画したクリップの再生元がなくなった場合は、鉈の履歴を区切る
+ * - 姿勢が変わった場合だけスキニングする
+ */
+void SkeletalMeshRenderer::UpdateSkinIfNeeded()
+{
+	if (mPoseRecord.currentClipTime && !mOwner->GetComponent<Animator>())
+		InvalidateAnimationPose(true);
+	if (mIsSkinDirty) UpdateSkin();
+}
+
+/**
  * @brief 現在時刻のCPUスキニング結果を動的頂点バッファへ転送する
+ *
+ * @details
+ * - Animator のクリップを評価し、再生元がなければモデルの初期姿勢を使う
+ * - 混ぜた姿勢に手と視線の補正を適用する
+ * - 頂点を更新し、その姿勢に対応する再生時刻と配置を記録する
  *
  * クロスフェード中の各クリップの姿勢をボーン単位で混ぜてから親子を掛け合わせ、
  * スキニングの前に腕のIKで手首を目標へ合わせ、視線制御で首と頭の姿勢を書き換える。
@@ -367,7 +371,9 @@ void SkeletalMeshRenderer::UpdateSkin()
 {
 	mIsSkinDirty = false;
 	if (!mMesh) return;
-	mAnimationBlender.EvaluateLocalPose(*mMesh, mLocalPose);
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (animator) animator->GetBlender().EvaluateLocalPose(*mMesh, mLocalPose);
+	else mMesh->SampleLocalPose(nullptr, 0.0f, mLocalPose);
 	mMesh->BuildModelPose(mLocalPose, mNodePose);
 	// プレビューはAIが動いていないEdit中でもIKの効き方を確かめるためのもの。
 	// 腕のIKの指定はスキニングのたびに消えるため、毎回ここで指定し直す。チェックを外せば次のスキニングからアニメーションの腕に戻る。
@@ -385,7 +391,7 @@ void SkeletalMeshRenderer::UpdateSkin()
 	mMesh->BuildBoneMatrices(mNodePose, mBoneMatrices);
 	mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
 	mVertexBuffer.Update(mSkinnedVertices);
-	RecordPose();
+	RecordPose(animator);
 }
 
 /**
@@ -393,29 +399,31 @@ void SkeletalMeshRenderer::UpdateSkin()
  * @details
  * - 影と各ビューで共用する姿勢を1回だけ数え、骨のルート空間からワールドへの変換を固定する
  * - 鉈の判定に使う現在のクリップの時刻と区間を、次の更新までに変わっても参照できるように写す
+ * @param animator この姿勢の再生元。ない場合はモデルの初期姿勢
  */
-void SkeletalMeshRenderer::RecordPose()
+void SkeletalMeshRenderer::RecordPose(const Animator* animator)
 {
 	mPoseRecord.serial = ++mPoseSerial;
 	mPoseRecord.continuityId = mContinuityId;
 	// 後から体が回転・移動しても、評価済みの骨はこの描画で使った位置に戻せるようにする。
 	mPoseRecord.modelToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-	const auto* clip = mAnimationBlender.GetClip();
+	const auto* clip = animator ? animator->GetBlender().GetClip() : nullptr;
 	if (!clip)
 	{
 		mPoseRecord.currentClipTime.reset();
 		return;
 	}
 
-	const int currentIndex = mAnimationBlender.GetTrackCount() - 1;
+	const auto& blender = animator->GetBlender();
+	const int currentIndex = blender.GetTrackCount() - 1;
 	auto& time = mPoseRecord.currentClipTime.emplace();
 	time.clipKey = clip->key;
 	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
-	time.clipTime = mAnimationBlender.GetTime();
-	time.playbackTime = mAnimationBlender.GetPlaybackTime();
-	time.weight = mAnimationBlender.GetTrackWeight(currentIndex);
-	time.isLooping = mLoop;
-	time.hasReachedEnd = !mLoop && mAnimationBlender.HasTrackReachedEnd(currentIndex);
+	time.clipTime = blender.GetTime();
+	time.playbackTime = blender.GetPlaybackTime();
+	time.weight = blender.GetTrackWeight(currentIndex);
+	time.isLooping = animator->IsLooping();
+	time.hasReachedEnd = !time.isLooping && blender.HasTrackReachedEnd(currentIndex);
 	if (clip->events) time.hitboxRange = clip->events->GetHitboxRange();
 }
 
@@ -694,7 +702,7 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
 	if (!mMesh || !mShader.IsValid()) return;
-	if (mIsSkinDirty) UpdateSkin();
+	UpdateSkinIfNeeded();
 
 	Matrix worldMatrix = GetRenderWorldMatrix();
 	renderer->SetWorldMatrix(&worldMatrix);
@@ -750,7 +758,7 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 	}
 
 	// 影の描画は通常描画より先に行われるため、ここで今フレームの姿勢へ更新しておき、影と本体の姿勢をそろえる。
-	if (mIsSkinDirty) UpdateSkin();
+	UpdateSkinIfNeeded();
 
 	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
 	mVertexBuffer.SetGPU();
@@ -781,14 +789,15 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 }
 
 /**
- * @brief モデル、アニメーションおよび再生設定を編集するGUIを表示する
+ * @brief 描画するモデルと、現在の姿勢を確かめる編集欄を表示する
+ * @details
+ * - 描画設定とモデルの選択を反映する
+ * - Animator があればクリップのイベント欄を表示する
+ * - 腕のIKのプレビューを表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
-	const bool wasPlaying = mPlaying;
 	Component::DebugComponent();
-	// プロパティ欄は変数を直接編集するので、再生を切り替えたときはAPIと同じ境界を付ける。
-	if (wasPlaying != mPlaying) ++mContinuityId;
 	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
 		"スケルタルモデル",
@@ -798,37 +807,8 @@ void SkeletalMeshRenderer::DebugComponent()
 		SetModel(selectedModelKey);
 	}
 
-	ImGui::DragFloat("プレビューのクロスフェード時間 (秒)", &mDebugCrossFadeSeconds, 0.01f, 0.0f, 2.0f, "%.2f 秒");
-	std::string selectedAnimationKey = mCurrentAnimationKey;
-	if (AssetSelectorGUI::Draw(
-		"アニメーション",
-		selectedAnimationKey,
-		AssetRegistry::GetInstance().GetModelMap()))
-	{
-		// Play中は補間の速さや見た目をその場で確かめられるよう、Inspectorからの切り替えにもクロスフェードを使う。
-		// Edit・Pause中はUpdateRuntimeが呼ばれず補間が進まないため、即座に切り替えて選んだモーションを表示する。
-		if (SceneManager::GetInstance().IsSimulationRunning())
-		{
-			BlendToAnimation(selectedAnimationKey, mDebugCrossFadeSeconds);
-		}
-		else
-		{
-			SetAnimation(selectedAnimationKey);
-		}
-	}
-
-	// どのクリップがどの重みで混ざっているかを表示し、遷移時間の調整に使う。末尾が現在のクリップ。
-	for (int trackIndex = 0; trackIndex < mAnimationBlender.GetTrackCount(); ++trackIndex)
-	{
-		const AnimationClip* clip = mAnimationBlender.GetTrackClip(trackIndex);
-		ImGui::Text("%s  重み %.2f  時刻 %.2f  速度 x%.2f",
-			clip ? clip->name.c_str() : "(初期姿勢)",
-			mAnimationBlender.GetTrackWeight(trackIndex),
-			mAnimationBlender.GetTrackTime(trackIndex),
-			mAnimationBlender.GetTrackSpeed(trackIndex));
-	}
-
-	DrawAnimationEventEditor();
+	if (mOwner->GetComponent<Animator>()) DrawAnimationEventEditor();
+	else ImGui::TextDisabled("Animator がありません");
 	DrawLimbIKPreview();
 }
 
@@ -876,7 +856,8 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 		return;
 	}
 
-	const AnimationClip* clip = mAnimationBlender.GetClip();
+	const auto* animator = mOwner->GetComponent<Animator>();
+	const AnimationClip* clip = animator ? animator->GetBlender().GetClip() : nullptr;
 	if (!clip)
 	{
 		ImGui::TextDisabled("イベントを編集するクリップを選んでください。");
@@ -898,28 +879,30 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 }
 
 /**
- * @brief コンポーネントの設定をJSONへ保存する
+ * @brief 描画設定とモデルの登録名を保存する
+ * @details
+ * - 登録プロパティから描画設定を取得する
+ * - モデルの登録名を追加する
  * @return シーン保存用のJSONデータ
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
 	auto json = Component::SaveComponent();
 	json["ModelPass"] = mCurrentModelKey;
-	json["AnimationPass"] = mCurrentAnimationKey;
 	return json;
 }
 
 /**
- * @brief JSONからモデル、アニメーションおよび再生設定を復元する
+ * @brief JSONからモデルと描画設定を復元する
+ * @details
+ * - 指定されたモデルを準備する
+ * - 影の既定値を設定して描画プロパティを復元する
  * @param compJson 復元元のコンポーネントJSON
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
-	// アセット差し替え時の再生初期化を先に行い、保存された再生設定は最後に復元する。
+	// モデルを先に準備してから、保存されている描画設定を復元する。
 	if (compJson.contains("ModelPass")) SetModel(compJson["ModelPass"].get<std::string>());
-	if (compJson.contains("AnimationPass")) SetAnimation(compJson["AnimationPass"].get<std::string>());
 	mCastShadow = true;
-	const bool wasPlaying = mPlaying;
 	Component::LoadComponent(compJson);
-	if (wasPlaying != mPlaying) ++mContinuityId;
 }

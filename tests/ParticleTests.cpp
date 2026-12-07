@@ -21,6 +21,7 @@
 #include "ResourceManager.h"
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
@@ -793,7 +794,7 @@ namespace
 		for (int frame = 0; frame < 180 && !hasChopped; ++frame)
 		{
 			const float before = meshRenderer->GetAnimationTime();
-			StepRuntime(meshRenderer, DeltaTime);
+			StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), DeltaTime);
 			meshRenderer->Draw(&renderer);
 			hasChopped = before < FirstChopTime && FirstChopTime <= meshRenderer->GetAnimationTime();
 			if (!hasChopped)
@@ -875,7 +876,7 @@ namespace
 		for (int frame = 0; frame < frameCount; ++frame)
 		{
 			transform->SetWorldPosition(transform->GetWorldPosition() + velocity * DeltaTime);
-			StepRuntime(meshRenderer, DeltaTime);
+			StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), DeltaTime);
 			meshRenderer->Draw(&renderer);
 			StepRuntime(emitter, DeltaTime);
 			maximumCount = (std::max)(maximumCount, emitter->GetSparks().GetParticles().size());

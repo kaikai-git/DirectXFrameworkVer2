@@ -6,17 +6,21 @@
             "Components": [
                 {
                     "AnimationPass": "CivilianWoman_HuddleShiver_v01",
-                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
                     "ModelPass": "CivilianWoman_Mesh_v01",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.0,
-                    "Playing": true,
                     "ShadowOnlyMaterial": "",
                     "Type": "SkeletalMeshRenderer"
                 },

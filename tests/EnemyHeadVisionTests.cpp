@@ -1,4 +1,4 @@
-#include "Component/Enemy/EnemyAnimator.h"
+﻿#include "Component/Enemy/EnemyAnimator.h"
 #include "Component/Enemy/EnemyVision.h"
 #include "Asset/AssetRegistry.h"
 #include "ComponentFactory.h"
@@ -6,6 +6,7 @@
 #include "Renderer.h"
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
@@ -92,7 +93,7 @@ namespace
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
 		// 首を回していない姿勢を描くと頭の姿勢が取れるようになり、プレイヤーは体の視野の外にいるので見えない。
-		StepRuntime(meshRenderer, 0.0f);
+		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer->Draw(&renderer);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after skinning");
 		std::cout << "Head height above feet: " << (headPosition.y - enemyPosition.y)
@@ -109,7 +110,7 @@ namespace
 		enemyTransform->SetWorldPosition(enemyPosition);
 
 		// 首をプレイヤーへ向けると、顔の向きが可動範囲の端まで回り、同じ位置のプレイヤーが視野に入る。
-		StepRuntime(meshRenderer, 0.0f);
+		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, SkeletalMeshRenderer::LookAtSettings{});
 		meshRenderer->Draw(&renderer);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after turning the head");

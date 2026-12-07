@@ -20,6 +20,8 @@
 #include "Renderer.h"
 #include "RuntimeTestSupport.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
+#include "GameObjectReference.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include <assimp/Importer.hpp>
@@ -131,6 +133,7 @@ namespace
 		auto* mover = enemy.AddComponent<EnemyMover>();
 		auto* attack = enemy.AddComponent<EnemyAttack>();
 		auto* health = player.AddComponent<PlayerHealth>();
+		enemy.AddComponent<Animator>();
 		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "");
 		auto* animator = enemy.AddComponent<EnemyAnimator>();
 		enemy.StartRuntime();
@@ -162,11 +165,11 @@ namespace
 		machine.Update(0.1f);
 		StepRuntime(mover, 0.1f);
 		Require((enemy.GetTransform()->GetForward() - Vector3::UnitX).Length() < DirectionTolerance, "Retain direction while swinging");
-		StepRuntime(skin, 1.0f);
+		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 1.0f);
 		skin->Draw(&renderer);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Fast attack waits for follow-through");
-		StepRuntime(skin, 0.4f);
+		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 0.4f);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Wait for drawn end");
 		skin->Draw(&renderer);
@@ -255,6 +258,7 @@ namespace
 		body.SetTimeScale(static_cast<float>(scale));
 		body.GetTransform()->SetLocalScale(0.17f, 0.17f, 0.17f);
 		body.GetTransform()->SetLocalRotation(0.0f, 0.4f, 0.0f);
+		body.AddComponent<Animator>();
 		auto* skin = body.AddComponent<SkeletalMeshRenderer>(0, model, warden ? "Warden_DragWalk_v30" : "Captive_Walk_v01");
 		auto* events = body.AddComponent<EventLog>(10);
 		skin->SetAnimationPhase(0.85f);
@@ -333,6 +337,7 @@ namespace
 		// 基準の足元座標を保ったまま、プレイヤーと同じ高さ・半径の移動カプセルを置く。
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x", 0}, {"y", 9.0f}, {"z", 0}}}, {"Height", 18.0f}, {"Radius", 3.2f}});
+		enemy->AddComponent<Animator>();
 		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_DragWalk_v30");
 		// 選択用の敵の原点は基準入力と同じにして、描画する鉈に実シーンの縮尺と正面補正を掛ける。
 		skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
@@ -424,6 +429,7 @@ namespace
 		enemy.SetTimeScale(static_cast<float>(scale));
 		enemy.GetTransform()->SetWorldPosition(origin);
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
+		enemy.AddComponent<Animator>();
 		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
 		skin->SetLocalRenderMatrix(Matrix::CreateRotationY(DirectX::XM_PI));
 		skin->SetLoop(false);
@@ -523,6 +529,7 @@ namespace
 			auto* enemy = GameObject::Instantiate("FurnitureSwingEnemy");
 			enemy->SetTimeScale(static_cast<float>(scale));
 			enemy->GetTransform()->SetWorldPosition(origin);
+			enemy->AddComponent<Animator>();
 			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 			skin->SetLoop(false);
@@ -629,10 +636,52 @@ namespace
 	}
 
 	/**
+	 * @brief 配布データの再生設定を、部品の読み込み順を逆にしても復元できることを確かめる
+	 * @details
+	 * - モデルごとに描画設定と再生設定の保存先を確認する
+	 * - 保存された2部品を両方の並び順で読み直し、クリップと保存値を比較する
+	 * @param document シーンまたはプレハブの保存結果
+	 */
+	void CheckPlaybackRoundTrip(const Json& document)
+	{
+		for (const auto& object : document.at("Objects"))
+		{
+			const Json* renderer = nullptr;
+			const Json* animator = nullptr;
+			for (const auto& entry : object.at("Components"))
+			{
+				if (entry.at("Type") == "SkeletalMeshRenderer") renderer = &entry;
+				if (entry.at("Type") == "Animator") animator = &entry;
+			}
+			if (!renderer) continue;
+			Require(animator != nullptr, "Saved renderer has an Animator");
+			for (const auto* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
+			{
+				Require(animator->contains(key) && !renderer->contains(key), "Animator owns playback settings");
+			}
+			for (bool animatorFirst : {false, true})
+			{
+				Json data = object;
+				if (animatorFirst) data["Components"] = Json::array({*animator, *renderer});
+				else data["Components"] = Json::array({*renderer, *animator});
+				GameObject restored;
+				restored.LoadGameObject(data);
+				auto* playback = restored.GetComponent<Animator>();
+				const auto* clip = playback->GetBlender().GetClip();
+				const auto& key = animator->at("AnimationPass").get_ref<const std::string&>();
+				if (!key.empty()) Require(clip && clip->key == key, "Restored clip key");
+				const auto values = playback->SaveComponent();
+				for (const auto* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
+					Require(values.at(key) == animator->at(key), "Playback setting round trip");
+			}
+		}
+	}
+
+	/**
 	 * @brief 配布データを本番の型登録と保存処理へ通し、元ファイルを保ったまま結果を記録する
 	 * @details
 	 * - 各シーンを復元し、シーン保存と同じシリアライズ結果を採る
-	 * - 一般女性のプレハブを生成し、表示名を持つ作業用コピーへ保存する
+	 * - 一般女性のプレハブを保存し、その設定でインスタンスを更新して参照とクリップを確認する
 	 * - 次の攻撃試験に使う敵の設定を返す
 	 * @param scene プレハブを展開するテスト用のシーン
 	 * @return AlphaSceneの敵に設定された攻撃パラメーター
@@ -650,6 +699,7 @@ namespace
 				saved = copy.SerializeScene();
 			}
 			Require(saved.at("Objects").size() == source.at("Objects").size(), "Object count: " + name);
+			CheckPlaybackRoundTrip(saved);
 			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			WriteJson(Output / (name + ".json"), saved);
 			if (name == "AlphaScene")
@@ -672,7 +722,18 @@ namespace
 		std::filesystem::current_path(scratch);
 		Require(PrefabUtility::SavePrefab(woman, prefab), "Prefab save failed");
 		std::filesystem::current_path(project);
-		WriteJson(Output / (prefab + ".json"), Json::parse(std::ifstream(scratch / relative)));
+		const auto savedPrefab = Json::parse(std::ifstream(scratch / relative));
+		CheckPlaybackRoundTrip(savedPrefab);
+		GameObjectReference reference;
+		reference.Set(woman);
+		auto* replacement = PrefabUtility::UpdateInstanceFromJson(woman, savedPrefab);
+		scene.UpdateEditor(0.0f);
+		Require(replacement && reference.Get() == replacement, "Updated prefab preserves object reference");
+		const auto* playback = replacement->GetComponent<Animator>();
+		Require(playback && playback->GetBlender().GetClip() &&
+			playback->GetBlender().GetClip()->key == "CivilianWoman_HuddleShiver_v01",
+			"Updated prefab restores animation");
+		WriteJson(Output / (prefab + ".json"), savedPrefab);
 		return attackSettings;
 	}
 }

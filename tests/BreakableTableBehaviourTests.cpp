@@ -10,6 +10,7 @@
 #include "Enemy/EnemyAttack.h"
 #include "WeaponHitboxFixture.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyVision.h"
 #include "GameObject.h"
@@ -75,6 +76,7 @@ namespace
 		enemy->GetTransform()->SetWorldPosition(enemyPosition);
 		auto* attack = enemy->AddComponent<EnemyAttack>();
 		auto* mover = enemy->AddComponent<EnemyMover>();
+		enemy->AddComponent<Animator>();
 		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
 		// この経路と破片用の小型テストは机を等倍で使うため、鉈も机との比率に合わせて表示する。
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateScale(0.026f) *
@@ -135,11 +137,11 @@ namespace
 		constexpr float TickSeconds = 1.0f / 60.0f;
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 78 * TickSeconds; ++frame)
 		{
-			StepRuntime(skin, TickSeconds);
+			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
-		StepRuntime(skin, 2.5f);
+		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
 		Require(breakable->CanBreak() && machine.GetCurrentState() == EnemyStateType::Chase, "A blocked swing must leave the table intact");
@@ -166,7 +168,7 @@ namespace
 		wallCollider->SetSize(4, 12, 0.25f);
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 69 * TickSeconds; ++frame)
 		{
-			StepRuntime(skin, TickSeconds);
+			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
@@ -174,7 +176,7 @@ namespace
 		wallCollider->SetEnabled(false);
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 73 * TickSeconds && breakable->CanBreak(); ++frame)
 		{
-			StepRuntime(skin, TickSeconds);
+			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
@@ -247,7 +249,7 @@ namespace
 		StepRuntime(breakable, 6.0f);
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
-		StepRuntime(skin, 2.5f);
+		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase, "The enemy must resume chasing after breaking the table");
@@ -350,7 +352,7 @@ namespace
 		for (int frame = 0; frame < 180 && breakable->CanBreak(); ++frame)
 		{
 			// 通常の更新順と同じくAIは前回描画した姿勢を使い、最後に更新した骨を描画する。
-			StepRuntime(skeletalRenderer, FrameTime);
+			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
 			StepRuntime(ai, FrameTime);
 			StepRuntime(animator, FrameTime);
 			skeletalRenderer->Draw(&draw);
@@ -368,7 +370,7 @@ namespace
 		SoundManager::GetInstance().StopSE(SELabel::Discovery, enemy);
 		for (int frame = 0; frame < 180 && ai->GetCurrentState() == EnemyStateType::Attack; ++frame)
 		{
-			StepRuntime(skeletalRenderer, FrameTime);
+			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
 			skeletalRenderer->Draw(&draw);
 			StepRuntime(ai, FrameTime);
 		}
