@@ -241,6 +241,8 @@ public:
      * @brief Play中に有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
      */
     void UpdateRuntime();
+    /** @brief シーン全体の通常更新の後、有効なComponentを更新順に後更新する */
+    void LateUpdateRuntime();
     /** @brief ゲーム内時間に依存しない処理を有効なコンポーネントへ渡す */
     void UpdateUnscaled();
     /**
@@ -248,6 +250,11 @@ public:
      * @param deltaTime 前フレームからの経過時間
      */
     void UpdateEditor(float deltaTime);
+    /**
+     * @brief シーン全体の編集用更新の後、有効なComponentを更新順に後更新する
+     * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+     */
+    void LateUpdateEditor(float deltaTime);
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);

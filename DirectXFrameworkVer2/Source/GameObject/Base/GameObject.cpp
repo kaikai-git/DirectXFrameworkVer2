@@ -251,6 +251,39 @@ void GameObject::UpdateRuntime()
 	}
 }
 
+/**
+ * @brief Play中、このGameObjectのComponentへ通常更新が終わったことを知らせる
+ * @details
+ * - 自身または親が非アクティブなら呼ばない
+ * - 通常更新と同じ時間倍率を適用し、有効なComponentを更新順に呼ぶ
+ */
+void GameObject::LateUpdateRuntime()
+{
+	if (!IsActive())
+	{
+		return;
+	}
+
+	// 通常更新と同じ時計を使い、引数と Time::GetDeltaTime() の両方で同じ値を読めるようにする。
+	const Time::ScopedDeltaTime scopedDeltaTime(Time::GetUnscaledDeltaTime() * mTimeScale);
+	const float deltaTime = Time::GetDeltaTime();
+	if (!std::isfinite(deltaTime) || deltaTime < 0.0f)
+	{
+		return;
+	}
+
+	// 個別倍率が0でも、ほかのオブジェクトの更新結果を受け取れるよう、経過時間0で呼ぶ。
+	// Componentは追加時点で更新順に並んでいる。
+	for (auto& component : mComponents)
+	{
+		if (component->IsEnabled())
+		{
+			DebugDraw::ScopedCategory debugCategory(component->GetDebugDrawCategory());
+			component->LateUpdateRuntime(deltaTime);
+		}
+	}
+}
+
 /** @brief オブジェクトの個別倍率にかかわらず、表示中の有効なコンポーネントの非スケール処理を実行する */
 void GameObject::UpdateUnscaled()
 {
@@ -280,6 +313,30 @@ void GameObject::UpdateEditor(float deltaTime)
 			// UpdateRuntimeと同様に、編集中に登録されるデバッグ図形もComponentのカテゴリで扱う。
 			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
 			comp->UpdateEditor(deltaTime);
+		}
+	}
+}
+
+/**
+ * @brief Edit・Pause中、このGameObjectのComponentへ編集用更新が終わったことを知らせる
+ * @details
+ * - 自身または親が非アクティブなら呼ばない
+ * - 編集用の経過時間を、有効なComponentへ更新順に渡す
+ * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+ */
+void GameObject::LateUpdateEditor(float deltaTime)
+{
+	if (!IsActive())
+	{
+		return;
+	}
+
+	for (auto& component : mComponents)
+	{
+		if (component->IsEnabled())
+		{
+			DebugDraw::ScopedCategory debugCategory(component->GetDebugDrawCategory());
+			component->LateUpdateEditor(deltaTime);
 		}
 	}
 }

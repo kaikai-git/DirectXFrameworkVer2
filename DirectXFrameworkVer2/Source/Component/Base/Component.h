@@ -137,6 +137,14 @@ public:
 	 * @brief Play中だけゲーム処理を進める。経過時間が必要な処理はTime::GetDeltaTimeを使う
 	 */
 	virtual void UpdateRuntime();
+	/**
+	 * @brief Play中、シーン内の全GameObjectの通常更新が終わった後に呼ばれる
+	 *
+	 * カメラなど、別のGameObjectの更新結果を使う処理に使う。破棄予定のGameObjectはまだ解放されていない。
+	 * この処理の中で、所有するGameObjectのComponentを追加・削除しないこと。
+	 * @param deltaTime ゲーム全体と所有GameObjectの倍率を反映した経過秒数
+	 */
+	virtual void LateUpdateRuntime(float deltaTime) {}
 	/** @brief ゲームの更新前に、時間倍率やゲーム内ポーズに依存しない処理を実行する */
 	virtual void UpdateUnscaled();
 	/** @brief Edit中に必要な初期化を行う */
@@ -146,6 +154,13 @@ public:
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	virtual void UpdateEditor(float deltaTime);
+	/**
+	 * @brief Edit・Pause中、シーン内の全GameObjectの編集用更新が終わった後に呼ばれる
+	 *
+	 * この処理の中で、所有するGameObjectのComponentを追加・削除しないこと。
+	 * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+	 */
+	virtual void LateUpdateEditor(float deltaTime) {}
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	/**

@@ -12,6 +12,8 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
+#include <vector>
 #include "RuntimeTestSupport.h"
 
 class LifecycleProbe : public Component
@@ -41,6 +43,157 @@ public:
     void LoadComponent(const nlohmann::json& data) override { mValue = data.at("Value"); }
 };
 
+namespace
+{
+    enum class UpdatePass
+    {
+        Runtime,
+        LateRuntime,
+        Editor,
+        LateEditor
+    };
+
+    struct UpdateCall
+    {
+        std::string_view componentName;
+        UpdatePass pass;
+        float deltaTime;
+        bool destroyRequested = false;
+
+        bool operator==(const UpdateCall&) const = default;
+    };
+
+    /** @brief シーンから各更新が呼ばれた順と、そのときに受け取った秒数を記録する */
+    class LateUpdateProbe : public Component
+    {
+        DECLARE_COMPONENT(LateUpdateProbe)
+    public:
+        LateUpdateProbe(GameObject* owner, std::vector<UpdateCall>& calls, std::string_view name, int updateOrder = 0)
+            : Component(owner, updateOrder), mCalls(calls), mName(name)
+        {
+        }
+
+        ~LateUpdateProbe() override
+        {
+            if (mDestroyed)
+            {
+                *mDestroyed = true;
+            }
+        }
+
+        void UpdateRuntime() override
+        {
+            Record(UpdatePass::Runtime, Time::GetDeltaTime());
+            if (mDestroyed)
+            {
+                mOwner->Destroy();
+            }
+        }
+
+        void LateUpdateRuntime(float deltaTime) override
+        {
+            Require(deltaTime == Time::GetDeltaTime(), "LateUpdate must use the same clock as its argument");
+            Record(UpdatePass::LateRuntime, deltaTime);
+        }
+
+        void UpdateEditor(float deltaTime) override { Record(UpdatePass::Editor, deltaTime); }
+        void LateUpdateEditor(float deltaTime) override { Record(UpdatePass::LateEditor, deltaTime); }
+
+        bool* mDestroyed = nullptr;  ///< 指定すると通常更新で破棄を予約し、解放されたときにtrueを記録する
+
+    private:
+        void Record(UpdatePass pass, float deltaTime)
+        {
+            mCalls.push_back({ mName, pass, deltaTime, mOwner->IsDestroyed() });
+        }
+
+        std::vector<UpdateCall>& mCalls;
+        std::string_view mName;
+    };
+
+    /**
+     * @brief 実際のSceneを使って後更新の順番と経過時間を確認する
+     * @details
+     * - EditとPauseで、すべての編集用更新の後に後更新が来ることを調べる
+     * - Playで、全体と個別の時間倍率、無効なComponentと非アクティブな親、破棄の順番を調べる
+     */
+    void TestLateUpdate()
+    {
+        std::vector<UpdateCall> calls;
+        bool otherDestroyed = false;
+        Scene scene;
+
+        auto scaledObject = std::make_unique<GameObject>();
+        scaledObject->SetTimeScale(2.0f);
+        // 追加順を逆にして、後更新もComponentの更新順で呼ばれるか確かめる。
+        scaledObject->AddComponent<LateUpdateProbe>(calls, "second", 20);
+        scaledObject->AddComponent<LateUpdateProbe>(calls, "first", 10);
+        scaledObject->AddComponent<LateUpdateProbe>(calls, "disabled")->SetEnabled(false);
+        scene.Instantiate(std::move(scaledObject));
+
+        auto otherObject = std::make_unique<GameObject>();
+        auto* otherProbe = otherObject->AddComponent<LateUpdateProbe>(calls, "other");
+        scene.Instantiate(std::move(otherObject));
+
+        auto stoppedObject = std::make_unique<GameObject>();
+        stoppedObject->SetTimeScale(0.0f);
+        stoppedObject->AddComponent<LateUpdateProbe>(calls, "stopped");
+        scene.Instantiate(std::move(stoppedObject));
+
+        auto hiddenParent = std::make_unique<GameObject>();
+        hiddenParent->SetActive(false);
+        hiddenParent->AddComponent<LateUpdateProbe>(calls, "hidden parent");
+        auto hiddenChild = std::make_unique<GameObject>();
+        hiddenChild->GetTransform()->SetParent(hiddenParent->GetTransform(), false);
+        hiddenChild->AddComponent<LateUpdateProbe>(calls, "hidden child");
+        scene.Instantiate(std::move(hiddenParent));
+        scene.Instantiate(std::move(hiddenChild));
+
+        constexpr float FrameDeltaTime = 0.25f;
+        const auto expectEditorFrame = [&](float lateDeltaTime)
+        {
+            const std::vector<UpdateCall> expected = {
+                { "first", UpdatePass::Editor, FrameDeltaTime },
+                { "second", UpdatePass::Editor, FrameDeltaTime },
+                { "other", UpdatePass::Editor, FrameDeltaTime },
+                { "stopped", UpdatePass::Editor, FrameDeltaTime },
+                { "first", UpdatePass::LateEditor, lateDeltaTime },
+                { "second", UpdatePass::LateEditor, lateDeltaTime },
+                { "other", UpdatePass::LateEditor, lateDeltaTime },
+                { "stopped", UpdatePass::LateEditor, lateDeltaTime }
+            };
+            Require(calls == expected, "Editor LateUpdate must run once after all editor updates with the mode's delta time");
+            calls.clear();
+        };
+
+        scene.UpdateEditor(FrameDeltaTime);
+        expectEditorFrame(FrameDeltaTime);
+        scene.UpdatePaused(FrameDeltaTime);
+        expectEditorFrame(0.0f);
+
+        otherProbe->mDestroyed = &otherDestroyed;
+        const float previousTimeScale = Time::GetTimeScale();
+        Time::SetTimeScale(0.5f);
+        StepRuntime(scene, FrameDeltaTime);
+        const float frameDeltaTimeAfterUpdate = Time::GetDeltaTime();
+        Time::SetTimeScale(previousTimeScale);
+
+        // 全体倍率0.5と個別倍率2が掛かる物、個別倍率1の物、停止中の物を同じフレームで比較する。
+        const std::vector<UpdateCall> expected = {
+            { "first", UpdatePass::Runtime, 0.25f },
+            { "second", UpdatePass::Runtime, 0.25f },
+            { "other", UpdatePass::Runtime, 0.125f },
+            { "first", UpdatePass::LateRuntime, 0.25f },
+            { "second", UpdatePass::LateRuntime, 0.25f },
+            { "other", UpdatePass::LateRuntime, 0.125f, true },
+            { "stopped", UpdatePass::LateRuntime, 0.0f }
+        };
+        Require(calls == expected, "Runtime LateUpdate must run once after all updates and before destroying objects");
+        Require(otherDestroyed, "Scene must release the object after its LateUpdate");
+        Require(frameDeltaTimeAfterUpdate == 0.125f, "An object's delta time must not leak past its LateUpdate");
+    }
+}
+
 /**
  * @brief 実際のSceneManagerとComponentを使い、停止・再開・復元のライフサイクルを検証する
  * @return すべて成功した場合は0、失敗した場合は1
@@ -62,6 +215,7 @@ int main()
         const auto fixture = projectDirectory.parent_path() / "x64" / "EditorStateTests" / "fixture";
         std::filesystem::create_directories(fixture);
         std::filesystem::current_path(fixture);
+        TestLateUpdate();
         manager.RequestChangeScene(SceneName::Title);
         manager.ApplyPendingChanges();
         Scene* scene = manager.GetCurrentScene();
@@ -205,7 +359,7 @@ int main()
         Require(manager.GetCurrentSceneName() == SceneName::Title && manager.GetCurrentScene()->SerializeScene() == snapshot, "Scene change retains original Snapshot");
         manager.Uninit();
         std::filesystem::current_path(projectDirectory);
-        std::cout << "PASS: deferred transitions, paused lifecycle/input, resume, both Stop paths, Snapshot, scene changes, sound cleanup\n";
+        std::cout << "PASS: LateUpdate order and time, deferred transitions, paused lifecycle/input, resume, both Stop paths, Snapshot, scene changes, sound cleanup\n";
         return 0;
     }
     catch (const std::exception& error)
