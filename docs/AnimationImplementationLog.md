@@ -152,3 +152,12 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - Debug・Release x64のビルドと、各構成のタイトルからAlphaSceneの初回描画に成功。アニメーション基準比較、正面・背後・壁越し、机の破壊と追跡復帰、プレイヤー・調理の出血を確認。振り開始フレーム0の基準ケースで追跡復帰は倍率1で152フレーム、倍率2で76フレーム。
 - B-3からB-4の作業中に基準の58本を実行し、47成功・11失敗。失敗したテスト名はすべてフェーズ0の失敗一覧にも含まれる。机のテストは現在成功。DebugSceneの失敗箇所は個数の期待値8で、B開始前・今回とも配布は9個。LighterFlameは基準と同じ失敗を出した後に終了せず、このテストプロセスだけ停止した。通し実行のログは `x64/AnimationImplementation/B-3`。緩急の影響を受ける攻撃・家具・姿勢のテストは最終カーブでも実行した。
 - 手動確認は、振りかぶりの待ち時間と、振り下ろしを見て避けられるか。仮の緩急は攻撃クリップの `.events.json` で調整できる。
+
+## C-2 アニメーションの再生を Animator に移す
+
+- コミット `700cc438`（dev、ローカル）。種類は「移す＋データ」。新しい `Animator` がクリップ、時刻、速度、ループ、クロスフェードを管理する。`UpdateRuntime` は更新順0でAIより先に進み、`UpdateEditor` はプレビュー再生時に進む。`SkeletalMeshRenderer` の再生関数は Animator を呼ぶ。描画直前に同じトラックから姿勢と `PoseRecord` を作る。
+- 実装と登録は Animator.h/.cpp、SkeletalMeshRenderer.h/.cpp、ComponentFactory.cpp、VSプロジェクトとフィルター。テストは AnimationBaseline、BreakableTableBehaviour、EditorState、EnemyCooking、EnemyHeadVision、EnemyPeek、LimbIK、Particle、PlayerBody と基準比較ランナーを更新した。
+- AlphaScene・NPCTestScene の各2体、DebugScene・ParticleScene・CivilianWomanPrefab の各1体が対象。`AnimationPass`・`Playing`・`Loop`・`PlaybackSpeed` のキーと値を維持して保存先を移した。5ファイルを読み込み→保存→再読込し、部品の両方の並び順、Play→Stopでの設定復元、Prefab更新後の参照とクリップ復元を確認。
+- VS2022 Debug・Release x64 のビルドと、両構成のタイトル→AlphaScene初回描画に成功。全体倍率1・個別倍率1と2で移行前の `cdd0e8dd` と比較し、姿勢・点イベント・攻撃の6ファイルはバイト単位で一致。保存データ5件は7体分の設定の移動だけ。調理音、敵の覗き込みの手首、Renderer無効・モデルなしでの停止、Animatorを外した後の初期姿勢も確認。
+- フェーズ0の既存58本は47成功・11失敗。10本の失敗は名前・項目・終了コードまでフェーズ0と一致（古時計は Renderer.cpp 830行、ライターは初期消灯の項目で終了3）。既知の差は、A-9で机テストが成功になったことと、DebugSceneの最初の失敗が床の高さからオブジェクト数（期待8、配布9）へ変わっていること。テストごとの照合は `x64/AnimationImplementation/C-2/comparison.json`。追加の基準比較とDebug・Releaseの起動も成功。
+- 遊び・見た目の変更は意図していない。Inspectorでクリップ・再生速度・ループを変更する場所が Animator に移った。実機での手動の見た目・音の試聴は未確認。

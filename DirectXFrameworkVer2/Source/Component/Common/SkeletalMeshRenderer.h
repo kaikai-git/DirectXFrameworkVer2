@@ -68,23 +68,28 @@ public:
 		const std::string& animationKey = ""
 	);
 
-	/** @brief 再生位置の不連続を鉈の履歴へ伝え、次の描画で姿勢を作り直す */
-	void InvalidateAnimationPose(bool updateSkin);
-	void ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& events);
-	void PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events);
-	bool IsPreviewPlaying() const { return mAnimationEventEditor.IsPreviewPlaying(); }
-	/** @brief 現在のスキニング結果を描画する */
-	void Draw(Renderer* renderer) override;
 	/**
-	 * @brief CPUスキニング済み頂点をShadow Passへ描画する
-	 * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+	 * @brief 再生位置が途切れたことを武器の当たり判定用に記録する
+	 * @param updateSkin true なら次の描画で骨の姿勢も計算し直す
 	 */
+	void InvalidateAnimationPose(bool updateSkin);
+	/**
+	 * @brief Play 中に通過したイベントを同じ GameObject の受け取り側へ通知し、次の描画に再生位置を反映する
+	 * @param events 今回の再生更新で通過したイベント
+	 */
+	void ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	/**
+	 * @brief プレビューの再生位置を次の描画に反映し、通過した PlaySE の音を試聴する
+	 * @param events プレビューの更新で通過したイベント
+	 */
+	void PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	/** @return イベント編集画面でプレビューを再生中なら true */
+	bool IsPreviewPlaying() const { return mAnimationEventEditor.IsPreviewPlaying(); }
+	void Draw(Renderer* renderer) override;
+	/** @brief 影と本体は同じフレームのスキニング結果を共有する */
 	void DrawShadow(ShadowRenderer& shadowRenderer) override;
-	/** @brief モデルとアニメーションの編集GUIを表示する */
 	void DebugComponent() override;
-	/** @return シーン保存用のJSONデータ */
 	nlohmann::json SaveComponent() override;
-	/** @brief JSONデータから設定を復元する */
 	void LoadComponent(const nlohmann::json& compJson) override;
 
 	/** @brief 描画するスケルタルモデルをモデルキーで変更する */
@@ -123,8 +128,11 @@ public:
 	 * @return 共有済みのクリップ。見つからない場合はnullptr
 	 */
 	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
+	/** @return Animator の全クリップ共通の再生倍率。Animator がない場合や無効な場合は 0 */
 	float GetPlaybackSpeed() const;
+	/** @return 再生中のクリップ。Animator がない場合や無効・停止・未選択の場合は nullptr */
 	const AnimationClip* GetPlayingClip() const;
+	/** @return 最後に描画用に計算した骨の姿勢に対応する、再生時刻とモデルの配置の記録 */
 	const PoseRecord& GetPoseRecord() const { return mPoseRecord; }
 	/** @brief 直前にスキニングした姿勢と、その時点の配置から骨のワールド行列を返す
 	 * @param nodeName 読み取る骨の名前
@@ -211,6 +219,7 @@ public:
 private:
 	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
 	void UpdateSkin();
+	/** @brief 影と本体で同じ姿勢を使えるよう、前回の姿勢を使えないときだけ骨と頂点を更新する */
 	void UpdateSkinIfNeeded();
 
 	/**
@@ -267,7 +276,15 @@ private:
 	 */
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
+	/**
+	 * @brief 同じ GameObject の Animator に再生または一時停止を指示する
+	 * @param playing true で再生、false で一時停止
+	 */
 	void SetPlaying(bool playing);
+	/**
+	 * @brief 武器の当たり判定が描画と同じ時刻・配置を使えるよう、計算した姿勢を記録する
+	 * @param animator 姿勢の計算に使った再生元。モデルの初期姿勢だけの場合は nullptr
+	 */
 	void RecordPose(const Animator* animator);
 	PoseRecord mPoseRecord;
 	std::uint64_t mPoseSerial = 0;	// モデル差し替えで記録を空にしても、同じ番号を再利用しない

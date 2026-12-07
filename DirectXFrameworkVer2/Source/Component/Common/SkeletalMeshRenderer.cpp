@@ -114,6 +114,9 @@ namespace
 
 /**
  * @brief スケルタルメッシュ描画コンポーネントを初期化する
+ * @details
+ * - 影とモデルの描画設定を Inspector と保存用に登録する
+ * - モデルを読み込み、初期クリップの指定があれば再生を指示する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  * @param modelKey 初期モデルのアセットキー
@@ -196,36 +199,47 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	}
 }
 
+/** @brief 同じ GameObject の Animator を探し、登録名と速度を渡してクリップを先頭に戻す */
 void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey, float speed)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimation(animationKey, speed);
 }
 
+/** @brief 同じ GameObject の Animator に、切り替え先の登録名・補間秒数・再生速度を渡す */
 void SkeletalMeshRenderer::BlendToAnimation(const std::string& animationKey, float duration, float speed)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->BlendToAnimation(animationKey, duration, speed);
 }
 
+/** @brief 同じ GameObject の Animator に通常再生の停止・再開を渡す */
 void SkeletalMeshRenderer::SetPlaying(bool playing)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetPlaying(playing);
 }
 
+/** @brief 同じ GameObject の Animator に現在のクリップの速度変更を渡す */
 void SkeletalMeshRenderer::SetAnimationSpeed(float speed)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationSpeed(speed);
 }
 
+/** @brief 同じ GameObject の Animator にクリップの先頭からの進行率を渡す */
 void SkeletalMeshRenderer::SetAnimationPhase(float phase)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationPhase(phase);
 }
 
+/** @brief 同じ GameObject の Animator に終端で折り返すかどうかを渡す */
 void SkeletalMeshRenderer::SetLoop(bool loop)
 {
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLoop(loop);
 }
 
+/**
+ * @details
+ * - Animator がない場合や無効な場合は 0 を返す
+ * - 有効なら全クリップ共通の再生倍率を返す
+ */
 float SkeletalMeshRenderer::GetPlaybackSpeed() const
 {
 	const auto* animator = mOwner->GetComponent<Animator>();
@@ -233,6 +247,11 @@ float SkeletalMeshRenderer::GetPlaybackSpeed() const
 	return animator->GetPlaybackSpeed();
 }
 
+/**
+ * @details
+ * - 同じ GameObject に Animator がなければ 0 秒を返す
+ * - Animator があれば現在のトラックのクリップ時刻を秒で返す
+ */
 float SkeletalMeshRenderer::GetAnimationTime() const
 {
 	const auto* animator = mOwner->GetComponent<Animator>();
@@ -240,6 +259,11 @@ float SkeletalMeshRenderer::GetAnimationTime() const
 	return animator->GetBlender().GetTime();
 }
 
+/**
+ * @details
+ * - Animator がない場合や通常再生が停止中・無効の場合は nullptr を返す
+ * - 再生中なら現在のトラックのクリップを返す
+ */
 const AnimationClip* SkeletalMeshRenderer::GetPlayingClip() const
 {
 	const auto* animator = mOwner->GetComponent<Animator>();
@@ -247,12 +271,17 @@ const AnimationClip* SkeletalMeshRenderer::GetPlayingClip() const
 	return animator->GetBlender().GetClip();
 }
 
+/** @brief Animator の読み込み関数へ登録名を渡し、共有クリップを返す */
 std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(const std::string& key) const
 {
 	return Animator::LoadAnimationClip(key);
 }
 
-/** @brief シークや再生切り替えをはさんだ姿勢の間で、武器の軌跡を補間しないようにする
+/**
+ * @brief シークや再生切り替えをはさんだ姿勢の間で、武器の軌跡を補間しないようにする
+ * @details
+ * - 姿勢の連続性を表す番号を進めて、武器の軌跡を区切る
+ * - 再計算が必要なときだけ、次の描画で姿勢を更新するようにする
  * @param updateSkin 新しい時刻やクリップで姿勢を作り直すか
  */
 void SkeletalMeshRenderer::InvalidateAnimationPose(bool updateSkin)
@@ -693,11 +722,9 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 }
 
 /**
- * @brief スキニング済みのメッシュをサブセット単位で描画する
- * @param renderer 描画状態とワールド行列を管理するレンダラー
- *
- * 各サブセットへ対応するマテリアルとテクスチャを設定して描画する。
- * テクスチャがない場合は、前回のSRVが残らないよう明示的に解除する。
+ * @details
+ * - モデルとシェーダーが使える場合だけ、描画に必要な姿勢を用意する
+ * - サブセットごとにマテリアルとテクスチャを設定して描画する。テクスチャがなければ前回の割り当てを解除する
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
 {
@@ -742,11 +769,9 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
- * @brief CPUスキニング済み頂点を通常描画と同じ姿勢でShadow Passへ送る
- * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
- *
- * Shadow PassではBone Bufferを使わず、UpdateSkin()が更新したVertex3Dをそのまま使用する。
- * これにより通常描画と影描画で異なるスキニング結果になることを防ぐ。
+ * @details
+ * - 影を落とすモデルに描画対象がある場合だけ、本体と共有する姿勢を用意する
+ * - 本体と同じスキニング済み頂点を影の描画に使う
  */
 void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 {
@@ -789,7 +814,6 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 }
 
 /**
- * @brief 描画するモデルと、現在の姿勢を確かめる編集欄を表示する
  * @details
  * - 描画設定とモデルの選択を反映する
  * - Animator があればクリップのイベント欄を表示する
@@ -849,6 +873,11 @@ void SkeletalMeshRenderer::DrawLimbIKPreview()
 	}
 }
 
+/**
+ * @details
+ * - 編集欄が閉じていれば終了し、クリップが未選択なら選択を促す
+ * - クリップのイベントと現在時刻を表示し、タイムラインで指定された秒数を進行率に換算して再生位置を変える
+ */
 void SkeletalMeshRenderer::DrawAnimationEventEditor()
 {
 	if (!ImGui::CollapsingHeader("アニメーションイベント"))
@@ -879,11 +908,9 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 }
 
 /**
- * @brief 描画設定とモデルの登録名を保存する
  * @details
  * - 登録プロパティから描画設定を取得する
  * - モデルの登録名を追加する
- * @return シーン保存用のJSONデータ
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
@@ -893,11 +920,9 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
 }
 
 /**
- * @brief JSONからモデルと描画設定を復元する
  * @details
  * - 指定されたモデルを準備する
  * - 影の既定値を設定して描画プロパティを復元する
- * @param compJson 復元元のコンポーネントJSON
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {

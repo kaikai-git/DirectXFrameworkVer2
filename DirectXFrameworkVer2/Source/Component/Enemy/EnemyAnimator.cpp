@@ -16,6 +16,9 @@
 
 /**
  * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @details
+ * - 状態ごとのクリップ・再生速度・切り替え時間を登録する
+ * - 頭を向ける骨と角度の範囲、注視対象への追従速度を登録する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -54,6 +57,11 @@ void EnemyAnimator::PreloadAnimations()
     AssetPreloadUtility::PreloadAnimations({ &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey });
 }
 
+/**
+ * @details
+ * - 保存されたクリップの登録名や再生速度などを復元する
+ * - 復元した登録名でクリップをあらかじめ読み込む
+ */
 void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
 {
     Component::LoadComponent(compJson);
@@ -66,6 +74,11 @@ void EnemyAnimator::StartEditor()
     PreloadAnimations();
 }
 
+/**
+ * @details
+ * - 候補のクリップを準備し、AI・移動・描画・覗き込みの部品を取得する
+ * - 敵の開始状態に合わせて最初の動作を選ぶ
+ */
 void EnemyAnimator::StartRuntime()
 {
     // JSONを経由しない生成にも対応する。準備済みなら参照を取得するだけで済む。
@@ -77,7 +90,12 @@ void EnemyAnimator::StartRuntime()
 	UpdateAnimation();
 }
 
-/** @brief レンダラーと攻撃クリップの速度を掛け、実際に有限の正の秒数で進めるかを調べる */
+/**
+ * @brief 攻撃の再生設定でクリップの時刻を進められるかを確かめる
+ * @details
+ * - 敵のアニメーション制御とモデル描画が有効かを調べる
+ * - 共通の再生倍率と攻撃用の倍率がともに正で、積が有限の正の値かを返す
+ */
 bool EnemyAnimator::HasAttackPlaybackSpeed() const
 {
 	if (!IsEnabled() || !mSkeletalMeshRenderer || !mSkeletalMeshRenderer->IsEnabled() ||
@@ -87,7 +105,12 @@ bool EnemyAnimator::HasAttackPlaybackSpeed() const
 	return playbackSpeed > 0.0f && mAttackAnimationSpeed > 0.0f && std::isfinite(speed) && speed > 0.0f;
 }
 
-/** @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる */
+/**
+ * @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる
+ * @details
+ * - 速度と登録名が有効なら攻撃クリップを読み、長さが有限で正かを確かめる
+ * - 設定の不備が続く間は最初の一度だけ警告し、再生できるかを返す
+ */
 bool EnemyAnimator::CanPlayAttack()
 {
 	const auto clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
@@ -98,7 +121,12 @@ bool EnemyAnimator::CanPlayAttack()
 	return valid;
 }
 
-/** @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する */
+/**
+ * @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する
+ * @details
+ * - 直前に描画した姿勢の番号を控え、前の振りと区別する
+ * - ループを切り、攻撃用の速度と補間秒数で振り直す
+ */
 void EnemyAnimator::RestartAttackAnimation()
 {
 	if (!mSkeletalMeshRenderer) return;
@@ -107,7 +135,12 @@ void EnemyAnimator::RestartAttackAnimation()
 	PlayAnimation(mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
 }
 
-/** @brief 攻撃中の停止や別クリップへの切り替えを次のAI更新で検出する */
+/**
+ * @brief 攻撃中の停止や別クリップへの切り替えを次のAI更新で検出する
+ * @details
+ * - 攻撃の時刻を進められなければ false を返す
+ * - 再生中のクリップの登録名が攻撃用の登録名と一致するかを返す
+ */
 bool EnemyAnimator::IsAttackPlaying() const
 {
 	if (!HasAttackPlaybackSpeed()) return false;
@@ -115,7 +148,12 @@ bool EnemyAnimator::IsAttackPlaying() const
 	return clip && clip->key == mAttackAnimationKey;
 }
 
-/** @brief 今回の振りで描画した攻撃姿勢だけを返す。標的や刃の形状が消えても読める */
+/**
+ * @brief 今回の振りで描画した攻撃姿勢だけを返す。標的や刃の形状が消えても読める
+ * @details
+ * - 最後の描画記録からクリップの時刻を読む
+ * - 振り始めに控えた記録、ループ中、攻撃以外のクリップを除き、今回の振りの時刻情報を返す
+ */
 const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 {
 	if (!mSkeletalMeshRenderer) return nullptr;
@@ -125,6 +163,11 @@ const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 	return &*track;
 }
 
+/**
+ * @details
+ * - AI の状態と移動経路に合うクリップを選ぶ
+ * - 覗き込み中の手首を補正し、ゲームの経過時間に合わせて注目対象へ頭を向ける
+ */
 void EnemyAnimator::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
@@ -135,6 +178,10 @@ void EnemyAnimator::UpdateRuntime()
 
 /**
  * @brief AI状態と移動状況から再生するアニメーションを決定する
+ * @details
+ * - AI と Renderer があれば、状態と移動経路から動作を選ぶ。覗き込み中はその計画のクリップを使う
+ * - 選んだ動作のループを設定し、同じクリップなら速度だけを更新する
+ * - クリップが変わった場合は動作に合った補間時間で切り替える
  */
 void EnemyAnimator::UpdateAnimation()
 {
@@ -197,7 +244,12 @@ void EnemyAnimator::UpdateAnimation()
 	PlayAnimation(desiredAnimationKey, desiredSpeed, fadeSeconds);
 }
 
-/** @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める */
+/**
+ * @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める
+ * @details
+ * - 初回は Renderer の SetAnimation、それ以降は BlendToAnimation を呼んでクリップを指定する
+ * - 再生を開始し、次の更新で同じクリップを選び直さないよう登録名を覚える
+ */
 void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
 {
 	if (mCurrentAnimationKey.empty())
@@ -213,6 +265,11 @@ void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float 
 	mCurrentAnimationKey = desiredAnimationKey;
 }
 
+/**
+ * @details
+ * - 覗き込みの計画と再生中のクリップが一致するときだけ接触の割合を求める
+ * - 手が家具に触れる間だけ、手首のずれと補正の割合を Renderer に渡す
+ */
 void EnemyAnimator::UpdatePeekArm()
 {
 	if (!mEnemyPeekPlanner || !mSkeletalMeshRenderer)
@@ -238,6 +295,11 @@ void EnemyAnimator::UpdatePeekArm()
 	mSkeletalMeshRenderer->SetLimbIK(mEnemyPeekPlanner->CalculateWristCorrection(*peek), weight, mPeekArmSettings);
 }
 
+/**
+ * @details
+ * - 注目する位置と、そちらへ頭を向ける割合を求める
+ * - 経過時間に合わせて位置と割合を目標値に近づけ、頭を向ける必要があれば Renderer に渡す
+ */
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
 	if (!mSkeletalMeshRenderer)
@@ -273,6 +335,11 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	mSkeletalMeshRenderer->SetLookAt(mLookPosition, mLookWeight, mLookAtSettings);
 }
 
+/**
+ * @details
+ * - AI の状態と視認状況を調べ、プレイヤーを見る場合は目の位置と注視の割合を返す
+ * - 次に覗き込み先、物音の位置の順で選び、対象がなければ割合を 0 にする
+ */
 float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPosition)
 {
 	if (!mEnemyAIController)
@@ -320,12 +387,18 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 	return 0.0f;
 }
 
+/** @brief 設定された頭の骨の名前を Renderer に渡し、描画した骨の位置と正面方向を読む */
 bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const
 {
 	return mSkeletalMeshRenderer &&
 		mSkeletalMeshRenderer->TryGetNodeWorldPose(mLookAtSettings.headNodeName, position, forward);
 }
 
+/**
+ * @details
+ * - プレイヤーの Transform があるかを確認し、対象が替わったときに子の一人称カメラを探す
+ * - カメラがあればその位置、なければプレイヤー自身の位置を目の位置として返す
+ */
 bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition)
 {
 	GameObject* player = blackboard.mPlayer;

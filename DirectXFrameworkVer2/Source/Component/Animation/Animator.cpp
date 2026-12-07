@@ -9,8 +9,8 @@
 #include "imgui.h"
 #include <iostream>
 
-/** @brief AIが判断する前に再生を進め、保存と編集に同じ再生設定を使う
- * @param owner 再生するモデルの所有者
+/** @details
+ * - 同じ GameObject で後から更新される部品がそのフレームの再生状態を参照できるよう、更新順を 0 にする
  */
 Animator::Animator(GameObject* owner) : Component(owner, 0)
 {
@@ -19,20 +19,14 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
 }
 
-/** @brief シークや再生の切り替え前後の骨を一続きの振りとして扱わないようにする
- * @param updateSkin クリップや時刻が変わり、停止中でも姿勢の更新が必要か
- */
 void Animator::InvalidatePose(bool updateSkin)
 {
 	if (auto* skin = mOwner->GetComponent<SkeletalMeshRenderer>()) skin->InvalidateAnimationPose(updateSkin);
 }
 
-/** @brief 選んだクリップを先頭から再生する
- * @details
- * - 登録名に対応するクリップへ即座に切り替える
- * - 切り替え前の姿勢との連続性を切る
- * @param key クリップの登録名
- * @param speed クリップ固有の再生倍率
+/** @details
+ * - 登録名を保存し、クリップの先頭を指定の倍率で再生するよう設定する
+ * - 切り替え前後の姿勢を区別し、次の描画で新しい姿勢を計算するようにする
  */
 void Animator::SetAnimation(const std::string& key, float speed)
 {
@@ -41,13 +35,9 @@ void Animator::SetAnimation(const std::string& key, float speed)
 	InvalidatePose(true);
 }
 
-/** @brief 現在の姿勢から新しいクリップへ滑らかにつなぐ
- * @details
- * - 選んだクリップへの補間を開始する
- * - 攻撃判定が前のクリップの刃と結ばれないようにする
- * @param key 切り替え先の登録名
- * @param duration 補間秒数
- * @param speed 切り替え先の再生倍率
+/** @details
+ * - 切り替え先の登録名を保存し、指定した秒数でクリップ間の補間を始める
+ * - 切り替え前後の姿勢を区別し、次の描画で補間結果を反映する
  */
 void Animator::BlendToAnimation(const std::string& key, float duration, float speed)
 {
@@ -56,11 +46,9 @@ void Animator::BlendToAnimation(const std::string& key, float duration, float sp
 	InvalidatePose(true);
 }
 
-/** @brief イベントを通過させずに再生位置を変更し、飛び越した姿勢を鉈の判定から外す
- * @details
+/** @details
  * - 指定された進行率に再生位置を合わせる
- * - 飛ばした区間との連続性を切り、次の描画で姿勢を更新する
- * @param phase クリップの先頭を0、終端を1とする進行率
+ * - シーク前後の姿勢を区別し、次の描画で指定位置の姿勢を反映する
  */
 void Animator::SetAnimationPhase(float phase)
 {
@@ -68,11 +56,9 @@ void Animator::SetAnimationPhase(float phase)
 	InvalidatePose(true);
 }
 
-/** @brief 再生状態が変わったときだけ武器の履歴を区切る
- * @details
- * - 同じ状態への要求なら今の振りを継続する
- * - 停止・再開時は描画済みの姿勢を保ったまま履歴を区切る
- * @param playing 通常更新で再生位置を進めるか
+/** @details
+ * - 再生状態が同じなら、そのまま終了する
+ * - 再生状態を切り替え、最後に描画した姿勢を保ったまま、切り替え前後を区別する
  */
 void Animator::SetPlaying(bool playing)
 {
@@ -81,12 +67,9 @@ void Animator::SetPlaying(bool playing)
 	InvalidatePose(false);
 }
 
-/** @brief 同じ登録名のキーデータを各キャラクターで共有する
- * @details
- * - 登録名をファイルのパスへ解決し、共有クリップを取得する
- * - 読み込みに失敗した登録名を報告する
- * @param animationKey クリップの登録名
- * @return 読み込んだクリップ。読み込めない場合は空
+/** @details
+ * - 登録名が空ならクリップ未選択として nullptr を返す
+ * - 登録名からファイルのパスを求めて共有クリップを取得し、読み込みに失敗した場合は登録名を出力する
  */
 std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::string& animationKey)
 {
@@ -104,8 +87,8 @@ std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::stri
 }
 
 /** @details
- * - モデルを描画できる場合だけ、所有者の時間倍率で再生を進める
- * - この更新で通過したイベントを描画側へ渡し、AIの通常更新前に通知する
+ * - 同じ GameObject の Renderer が有効でモデルがある場合だけ、ゲームの経過時間と再生倍率でクリップを進める
+ * - この更新で通過したイベントを Renderer に渡し、受け取り側に通知する
  */
 void Animator::UpdateRuntime()
 {
@@ -128,8 +111,9 @@ void Animator::UpdateEditor(float deltaTime)
 }
 
 /** @details
- * - 再生設定の編集を反映し、停止と再開の境目を姿勢へ伝える
- * - クリップの選択と、クロスフェード中の時刻と重みを表示する
+ * - 再生設定を編集し、再生と停止が切り替わった場合は描画側に知らせる
+ * - 選んだクリップへ Play 中は補間して切り替え、Edit・Pause 中はすぐに切り替える
+ * - 各トラックのクリップ名・時刻・重み・速度を表示する
  */
 void Animator::DebugComponent()
 {
@@ -179,8 +163,8 @@ nlohmann::json Animator::SaveComponent()
 }
 
 /** @details
- * - クリップと再生設定をこのコンポーネント内で復元する
- * - 次の描画に復元した設定を反映する
+ * - 登録プロパティから再生中・ループ・共通の速度を復元する
+ * - 登録名があればそのクリップに切り替え、登録名がない場合も次の描画で姿勢を更新する
  */
 void Animator::LoadComponent(const nlohmann::json& data)
 {

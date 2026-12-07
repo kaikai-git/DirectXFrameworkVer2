@@ -37,7 +37,7 @@ private:
 	bool mWarnedInvalidAttack = false;	///< 無効な攻撃設定を追跡中に毎フレーム警告しないための印
 	float mCrossFadeSeconds = 0.25f;		//待機・歩き・走り・調理を切り替えるときに前のモーションから補間する秒数
 	float mAttackCrossFadeSeconds = 0.1f;	//攻撃へ切り替えるときの補間秒数。長いと振りかぶりが遅れて見えるため短くする
-	// クリップごとの再生速度の倍率。SkeletalMeshRendererのPlayback Speed（全クリップ共通）と掛け合わせる。
+	// クリップごとの再生速度の倍率。AnimatorのPlayback Speed（全クリップ共通）と掛け合わせる。
 	// 歩き・走りは移動の速さに足運びを合わせるために使い、足音のイベントも同じ速さで鳴る。
 	float mIdleAnimationSpeed = 1.0f;
 	float mWalkAnimationSpeed = 1.0f;
@@ -55,8 +55,16 @@ private:
 	Transform* mPlayerEyeTransform = nullptr;	//プレイヤーの目の位置にある一人称カメラのTransform
 	SkeletalMeshRenderer::LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
 
+	/** @brief AI の状態と移動経路から、そのフレームで使うクリップと速度を選ぶ */
 	void UpdateAnimation();
+	/** @return 描画できるモデルがあり、攻撃クリップの再生速度が有限の正の値なら true */
 	bool HasAttackPlaybackSpeed() const;
+	/**
+	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えでは姿勢を補間する
+	 * @param key 再生するクリップの登録名
+	 * @param speed この動作に使う再生速度の倍率
+	 * @param fadeSeconds 切り替えにかける秒数
+	 */
 	void PlayAnimation(const std::string& key, float speed, float fadeSeconds);
 	/**
 	 * @brief 覗き込みの最中に、腕のIKで左手を家具の掌の点へ合わせる
@@ -90,15 +98,25 @@ private:
 	bool TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition);
 
 public:
+	/**
+	 * @brief 敵の状態ごとに使用するクリップと速度、視線の設定を用意する
+	 * @param owner アニメーションを制御する敵
+	 * @param updateOrder 同じ GameObject 内での更新順
+	 */
 	EnemyAnimator(GameObject* owner, int updateOrder = 50);
 	void StartRuntime() override;
 	void StartEditor() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime() override;
+	/** @return 設定された速度とクリップで、攻撃の一振りを再生できるなら true */
 	bool CanPlayAttack();
+	/** @brief 攻撃クリップを先頭から一度だけ再生し、今回の振りを前の振りと区別する */
 	void RestartAttackAnimation();
+	/** @return 攻撃用のクリップが再生中で、その時刻を進められるなら true */
 	bool IsAttackPlaying() const;
+	/** @return 今回の振りで最後に描画した攻撃クリップの時刻情報。該当する姿勢がまだなければ nullptr */
 	const PosedClipTime* GetDrawnAttackPose() const;
+	/** @return 敵が最後に再生を指示したクリップの登録名 */
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 	/**
