@@ -1,10 +1,10 @@
-#include "WeaponHitbox.h"
+﻿#include "WeaponHitbox.h"
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "Physics/CollisionMath.h"
-#include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "Transform.h"
 #include <iostream>
 
@@ -15,66 +15,78 @@ WeaponHitbox::WeaponHitbox(GameObject* owner, int updateOrder) : Component(owner
 	RegisterStringProperty("BoneName", "追従する骨", mBoneName);
 }
 
-const SkeletalMeshRenderer* WeaponHitbox::FindRenderer() const
+const Animator* WeaponHitbox::FindAnimator() const
 {
 	const GameObject* parent = mOwner->GetParent();
 	if (!parent) return nullptr;
-	const auto* skin = parent->GetComponent<SkeletalMeshRenderer>();
-	return skin && skin->IsEnabled() ? skin : nullptr;
+	const auto* animator = parent->GetComponent<Animator>();
+	return animator && animator->IsEnabled() ? animator : nullptr;
 }
 
-/** @brief 親モデルの骨を基準に、Inspectorで編集した箱と攻撃区間を読み取る
- * @details 子のローカル位置・回転・スケールを骨に対する調整値として合成する。
- * 箱は攻撃専用の形状として明示的に使用し、通常の物理問い合わせには登録しない。
- * 同じ描画姿勢の再生時刻を用いることで、シーク中も表示と判定が一致する。
+/**
+ * @details
+ * - 有効な形状と親の完成姿勢がそろっていなければ終了する
+ * - 子の配置を骨への調整として合成し、攻撃専用の箱をワールド空間に移す
+ * - 骨と同じ姿勢に記録されたクリップ時刻で攻撃区間を確認する
  */
 bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& active) const
 {
 	active = false;
-	const auto* skin = FindRenderer();
+	const auto* animator = FindAnimator();
 	const auto* shape = mOwner->GetComponent<BoxCollider>();
 	Matrix boneToWorld;
-	if (!IsEnabled() || !mOwner->IsActive() || !shape || !skin ||
-		!skin->TryGetPosedNodeWorldMatrix(mBoneName, boneToWorld)) return false;
+	if (!IsEnabled() || !mOwner->IsActive() || !shape || !animator ||
+		!animator->TryGetNodeWorldMatrix(mBoneName, boneToWorld, true)) return false;
 
+	// 子の配置は骨に対する調整なので、箱から骨へ変換してから骨のワールド行列を掛ける。
 	const Matrix boxToBone = Matrix::CreateScale(mTransform->GetLocalScale()) *
 		Matrix::CreateFromQuaternion(mTransform->GetLocalRotation()) *
 		Matrix::CreateTranslation(mTransform->GetLocalPosition());
 	const Matrix boxToWorld = boxToBone * boneToWorld;
 	box = shape->GetWorldBox(boxToWorld);
-	const auto& track = skin->GetPoseRecord().currentClipTime;
+	const auto& track = animator->GetPoseRecord().currentClipTime;
 	active = track && !track->isLooping && track->hitboxRange &&
 		track->hitboxRange->start <= track->clipTime && track->clipTime < track->hitboxRange->end;
 	return true;
 }
 
-/** @brief 刃と同じ描画姿勢から、遮蔽判定の光線を始める胸の位置を求める */
+/**
+ * @details
+ * - 評価済みの姿勢がない場合は終了する
+ * - 刃と同じ配置を使って胸の高さをワールド座標へ変換する
+ */
 bool WeaponHitbox::TryGetPosedChest(float modelHeight, Vector3& chest) const
 {
-	const auto* skin = FindRenderer();
-	if (!IsEnabled() || !mOwner->IsActive() || !skin || !skin->GetPoseRecord().serial) return false;
-	chest = Vector3::Transform(Vector3(0, modelHeight, 0), skin->GetPoseRecord().modelToWorld);
+	const auto* animator = FindAnimator();
+	if (!IsEnabled() || !mOwner->IsActive() || !animator || !animator->GetPoseRecord().serial) return false;
+	chest = Vector3::Transform(Vector3(0, modelHeight, 0), animator->GetPoseRecord().modelToWorld);
 	return true;
 }
 
-/** @brief 攻撃開始時にすでに表示されている姿勢を、新しい振りの判定から除く */
+/**
+ * @details
+ * - 振り始めの姿勢の番号を記録し、前の振りの姿勢を新しい攻撃の検査対象から外す
+ * - 攻撃区間が使えない場合の警告を、この振りで出せるようにする
+ */
 void WeaponHitbox::ResetSwing()
 {
-	const auto* skin = FindRenderer();
-	mLastSerial = skin ? skin->GetPoseRecord().serial : 0;
+	const auto* animator = FindAnimator();
+	mLastSerial = animator ? animator->GetPoseRecord().serial : 0;
 	mWarnedRange = false;
 }
 
-/** @brief 現在の刃の箱と、攻撃対象のカプセルまたは箱との接触点を求める
- * @details 区間内に描画された姿勢を一度だけ使い、フレーム間は補間しない。
- * 相手の形状と重なった位置を、攻撃側の遮蔽・ダメージ判定へ渡す。
+/**
+ * @details
+ * - 新しい姿勢の箱が取れない場合や、攻撃区間外なら終了する
+ * - 有効な相手のカプセルを調べ、重なっていれば接触点を返す
+ * - 箱の相手と重なっていれば、遮蔽判定に渡す最も近い点を求める
  */
 bool WeaponHitbox::TryGetContact(GameObject* target, Vector3& position)
 {
 	DirectX::BoundingOrientedBox blade;
 	bool active;
 	if (!TryGetDisplayBox(blade, active)) return false;
-	const auto& pose = FindRenderer()->GetPoseRecord();
+	const auto& pose = FindAnimator()->GetPoseRecord();
 	if (pose.serial == mLastSerial) return false;
 	mLastSerial = pose.serial;
 	if (!active)

@@ -66,9 +66,10 @@ public:
 	 * 頭の姿勢が取れない間は、体の正面とEyeHeightで代用する。
 	 * 視覚判定・視界コーンの描画・敵視点のデバッグカメラが同じ視線を使うよう、外部にも公開する。
 	 * @param eye 視線の格納先
+	 * @param useEvaluatedPlacement true なら頭の姿勢を評価した時点の配置を使う
 	 * @return 水平面上の向きが定まらない場合はfalse
 	 */
-	bool TryGetEyePose(EyePose& eye) const;
+	bool TryGetEyePose(EyePose& eye, bool useEvaluatedPlacement = false) const;
 
 	/**
 	 * @brief 点が視野角と視野距離の内側にあるか調べる。遮蔽物は調べない

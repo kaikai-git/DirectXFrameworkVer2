@@ -118,6 +118,12 @@ namespace
 		Require(playFirstChop() == 0, "Disabled first receiver must stay silent with duplicate");
 		actor.RemoveComponent(first);
 		Require(playFirstChop() == 1, "Remaining receiver becomes first after removal");
+		skin->SetEnabled(false);
+		Require(playFirstChop() == 1, "PlaySE must fire with the renderer disabled");
+		skin->SetEnabled(true);
+		skin->SetModel("");
+		Require(playFirstChop() == 1, "PlaySE must fire with no model bound");
+		skin->SetModel("Warden_Mesh_v30");
 
 		recorder.records.clear();
 		beforeSound->mCountAtEvent.reset();
@@ -143,6 +149,7 @@ namespace
 		 * @details
 		 * - クリップを進めて、今回の調理音を通知する
 		 * - AIの判断と移動を更新し、その結果から次のモーションを選ぶ
+		 * - 姿勢を全員の更新後に使う経路で確定する
 		 * @param deltaTime 経過時間
 		 */
 		void Update(float deltaTime) const
@@ -152,6 +159,7 @@ namespace
 			StepRuntime(mover, deltaTime);
 			StepRuntime(agent, deltaTime);
 			StepRuntime(animator, deltaTime);
+			object->LateUpdateRuntime();
 		}
 	};
 

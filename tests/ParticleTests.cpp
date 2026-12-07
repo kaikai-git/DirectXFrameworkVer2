@@ -720,6 +720,7 @@ namespace
 			skin->SetAnimation("Warden_Player_Overhead_v26");
 			skin->SetLoop(false);
 			skin->SetAnimationPhase(67.0f / 150.0f);
+			enemy->LateUpdateEditor(0.0f);
 			skin->Draw(&renderer);
 			Vector3 contactPosition;
 			const bool applied = weapon->TryGetContact(player, contactPosition) &&
@@ -788,13 +789,14 @@ namespace
 		std::vector<Vector3> blade;
 		Require(meshRenderer->GetMesh() && meshRenderer->GetMesh()->CollectNodeVertexPositions("prop_cleaver", 0.99f, blade), "Cleaver vertices");
 
-		// AIを動かさず、アニメーションだけを進めてイベントを発火させる。描画しないと刃の姿勢が更新されない。
+		// AIを動かさず、アニメーションだけを進めてイベントを発火させ、そのフレームの刃の姿勢を評価する。
 		Vector3 bladeAtChop;
 		bool hasChopped = false;
 		for (int frame = 0; frame < 180 && !hasChopped; ++frame)
 		{
 			const float before = meshRenderer->GetAnimationTime();
 			StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), DeltaTime);
+			meshRenderer->GetOwner()->LateUpdateRuntime();
 			meshRenderer->Draw(&renderer);
 			hasChopped = before < FirstChopTime && FirstChopTime <= meshRenderer->GetAnimationTime();
 			if (!hasChopped)
@@ -877,6 +879,7 @@ namespace
 		{
 			transform->SetWorldPosition(transform->GetWorldPosition() + velocity * DeltaTime);
 			StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), DeltaTime);
+			meshRenderer->GetOwner()->LateUpdateRuntime();
 			meshRenderer->Draw(&renderer);
 			StepRuntime(emitter, DeltaTime);
 			maximumCount = (std::max)(maximumCount, emitter->GetSparks().GetParticles().size());

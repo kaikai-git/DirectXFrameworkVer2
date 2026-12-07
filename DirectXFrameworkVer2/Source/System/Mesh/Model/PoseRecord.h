@@ -4,7 +4,7 @@
 #include <SimpleMath.h>
 #include <cstdint>
 
-/** @brief 姿勢を計算したときの現在のクリップ。クリップを再読込しても、描画した時点の時刻と区間を保持する */
+/** @brief 姿勢を計算したときの現在のクリップ。クリップを再読込しても、姿勢を評価した時点の時刻と区間を保持する */
 struct PosedClipTime
 {
 	std::string clipKey;
@@ -17,7 +17,7 @@ struct PosedClipTime
 	bool hasReachedEnd = false;	///< シークでは立てず、ループしない自然再生で終端に達したときだけ立てる
 };
 
-/** @brief スキニングで評価した姿勢と同時に確定した再生情報 */
+/** @brief 骨の姿勢を評価した時点の配置と再生情報 */
 struct PoseRecord
 {
 	std::uint64_t serial = 0;	///< 0はまだ評価されていない姿勢

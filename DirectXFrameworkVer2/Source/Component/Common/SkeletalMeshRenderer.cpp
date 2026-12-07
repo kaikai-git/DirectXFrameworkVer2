@@ -8,11 +8,8 @@
 #include "SceneManager.h"
 #include "SoundManager.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
-#include "Physics/MathUtility.h"
 #include "Transform.h"
 #include "imgui.h"
-#include <algorithm>
-#include <cmath>
 #include <filesystem>
 #include <iostream>
 
@@ -22,7 +19,8 @@ using namespace DirectX::SimpleMath;
  * @brief スケルタルメッシュ描画コンポーネントを初期化する
  * @details
  * - 影とモデルの描画設定を Inspector と保存用に登録する
- * - モデルを読み込み、初期クリップの指定があれば再生を指示する
+ * - モデルを読み込み、Animator に姿勢の入力を渡す
+ * - 初期クリップの指定があれば再生を指示する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  * @param modelKey 初期モデルのアセットキー
@@ -34,48 +32,48 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	const std::string& modelKey,
 	const std::string& animationKey
 )
-	: Component(owner, updateOrder)
+	: Component(owner, updateOrder), mPoseSource(std::make_shared<AnimationPoseSource>())
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
 	RegisterVector3Property("ModelRotationOffset", "モデル回転補正", mModelRotationOffset, 1.0f, -180.0f, 180.0f);
 	RegisterStringProperty("ShadowOnlyMaterial", "影専用マテリアル", mShadowOnlyMaterial);
 
+	UpdatePoseCorrection();
 	SetModel(modelKey);
+	CaptureRenderWorld();
+	if (auto* animator = mOwner->GetComponent<Animator>())
+	{
+		ConnectAnimator(*animator);
+	}
 	if (!animationKey.empty()) SetAnimation(animationKey);
 }
 
 /**
- * @brief 描画対象のモデルを読み込み、GPUリソースを再構築する
  * @details
- * - 旧モデルの姿勢を破棄し、次の描画で現在の再生位置を反映するよう予約する
- * - 登録名からメッシュを読み込む。見つからない場合は描画の準備を終了する
- * - 新しいメッシュの頂点とインデックス、マテリアルとシェーダーを準備する
- * @param modelKey AssetRegistryへ登録されたモデルキー
- *
- * 初期頂点にはバインドポーズを使用し、サブセット、マテリアル、
- * テクスチャおよび既存のモデル用シェーダーを準備する。
+ * - モデルの版を進め、以前の骨とアップロード済み姿勢の対応を破棄する
+ * - 登録名からモデルを読み込み、Animator が次の後更新から評価できるよう渡す
+ * - モデルが見つかった場合だけ初期頂点とインデックス、マテリアルとシェーダーを用意する
  */
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
 	mCurrentModelKey = modelKey;
-	// 前のモデルの姿勢はノードの並びが異なるため、次のスキニングまでTryGetNodeWorldPoseが返さないよう捨てる。
-	mNodePose.clear();
-	mWasPoseEvaluatedByAnimator = false;
-	mPoseRecord = {};
-	++mContinuityId;
-	// Edit・Pause中は通常更新がないため、差し替え後の初回描画でバインド姿勢から再生中の姿勢へ更新する。
-	mIsSkinDirty = true;
+	mPendingModelKey.reset();
+	++mPoseSource->modelRevision;
+	mUploadedPoseSerial = 0;
+	mNeedsSkinUpload = false;
 	const std::string modelPath = AssetRegistry::GetInstance().GetModelPath(modelKey);
 	if (modelPath.empty())
 	{
 		mMesh.reset();
+		mPoseSource->mesh.reset();
 		return;
 	}
 
 	const std::string textureDirectory =
 		std::filesystem::path(modelPath).parent_path().generic_string();
 	mMesh = ResourceManager::LoadSkeletalMesh(modelPath, textureDirectory);
+	mPoseSource->mesh = mMesh;
 	if (!mMesh)
 	{
 		std::cerr << "Skeletal model not found: " << modelKey << std::endl;
@@ -184,28 +182,50 @@ std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(con
 	return Animator::LoadAnimationClip(key);
 }
 
-/**
- * @brief シークや再生切り替えをはさんだ姿勢の間で、武器の軌跡を補間しないようにする
- * @details
- * - 姿勢の連続性を表す番号を進めて、武器の軌跡を区切る
- * - 再計算が必要なときだけ、次の描画で姿勢を更新するようにする
- * @param updateSkin 新しい時刻やクリップで姿勢を作り直すか
- */
-void SkeletalMeshRenderer::InvalidateAnimationPose(bool updateSkin)
+void SkeletalMeshRenderer::ConnectAnimator(Animator& animator)
 {
-	++mContinuityId;
-	// 再生の停止・再開だけなら、最後に描いたIKの姿勢をそのまま表示する。
-	if (updateSkin) mIsSkinDirty = true;
+	if (animator.ConnectPoseSource(mPoseSource)) mNeedsSkinUpload = true;
+}
+
+/**
+ * @details
+ * - モデルの持ち主が外れて接続が空いた場合は、同じ GameObject の Animator へ入力を渡す
+ * - 新しいモデルの選択が予約されていれば、後更新に間に合うように読み込む
+ */
+void SkeletalMeshRenderer::UpdateModel()
+{
+	if (auto* animator = mOwner->GetComponent<Animator>()) ConnectAnimator(*animator);
+	if (!mPendingModelKey) return;
+	const std::string modelKey = *mPendingModelKey;
+	SetModel(modelKey);
+}
+
+void SkeletalMeshRenderer::UpdateRuntime()
+{
+	UpdateModel();
+}
+
+void SkeletalMeshRenderer::UpdateEditor(float deltaTime)
+{
+	UpdateModel();
+}
+
+void SkeletalMeshRenderer::LateUpdateRuntime(float deltaTime)
+{
+	CaptureRenderWorld();
+}
+
+void SkeletalMeshRenderer::LateUpdateEditor(float deltaTime)
+{
+	CaptureRenderWorld();
 }
 
 /** @details
- * - プレビューで進んだ姿勢を次の描画に反映する
  * - 通過した効果音だけを、ゲームの聴覚に通知せず試聴する
  * @param events 今回の更新で通過したイベント
  */
 void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events)
 {
-	mIsSkinDirty = true;
 	// Edit中は聴覚などゲーム側の処理が動いておらず、ゲームに影響する音として発生させても意味が無いため、
 	// 受け取り側へは通知せず、SEだけを位置に関係なく直接鳴らす。
 	for (const AnimationEventInfo& info : events)
@@ -224,97 +244,51 @@ void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEven
 }
 
 /**
- * @brief 影や複数ビューで同じ姿勢を使い回し、再生元が外れたら初期姿勢に戻す
  * @details
- * - 直前の姿勢を作った Animator が外れたら、鉈の履歴を区切って初期姿勢へ戻す
- * - 姿勢が変わった場合だけスキニングする
+ * - 完成した姿勢の番号を読み、頂点バッファに反映済みであれば終了する
+ * - 完成した姿勢をスキニングし、姿勢がなければモデルの初期頂点に戻す
+ * - 更新した頂点を影と各ビューで共有する
  */
 void SkeletalMeshRenderer::UpdateSkinIfNeeded()
 {
-	if (mWasPoseEvaluatedByAnimator && !mOwner->GetComponent<Animator>())
-		InvalidateAnimationPose(true);
-	if (mIsSkinDirty) UpdateSkin();
-}
-
-/**
- * @details
- * - モデルがなければ、更新の予約を消して終了する
- * - Animator に姿勢の評価を任せる。プレビュー中は手首のずれを評価前に指定し、Animator がなければ初期姿勢を使う
- * - 頂点バッファを更新し、その姿勢に対応する再生時刻と配置を記録する
- */
-void SkeletalMeshRenderer::UpdateSkin()
-{
-	mIsSkinDirty = false;
-	if (!mMesh) return;
-
-	auto* animator = mOwner->GetComponent<Animator>();
+	const auto* animator = FindPoseAnimator();
+	const std::vector<Matrix>* pose = nullptr;
+	std::uint64_t serial = 0;
 	if (animator)
 	{
-		// 腕の IK の指定は姿勢を作るたびに消費されるため、プレビュー中は評価の直前に毎回渡す。
-		if (mIsDebugLimbIKEnabled)
-		{
-			animator->SetLimbIKOffset(mDebugLimbIKWristOffset, mDebugLimbIKWeight);
-		}
-		animator->EvaluatePose(*mMesh, GetRenderWorldMatrix(), mNodePose);
+		pose = animator->GetFinalPose();
+		serial = animator->GetPoseRecord().serial;
+	}
+	if (!mNeedsSkinUpload && serial == mUploadedPoseSerial) return;
+
+	if (pose)
+	{
+		mMesh->BuildBoneMatrices(*pose, mBoneMatrices);
+		mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
 	}
 	else
 	{
-		mMesh->EvaluatePose(nullptr, 0.0f, mNodePose);
+		mMesh->BuildSkinnedVertices(nullptr, 0.0f, mSkinnedVertices);
 	}
-	mMesh->BuildBoneMatrices(mNodePose, mBoneMatrices);
-	mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
 	mVertexBuffer.Update(mSkinnedVertices);
-	mWasPoseEvaluatedByAnimator = animator != nullptr;
-	RecordPose(animator);
+	mUploadedPoseSerial = serial;
+	mNeedsSkinUpload = false;
 }
 
-/**
- * @brief スキニングを終えた時点の配置と再生情報を、同じ姿勢の番号に結び付ける
- * @details
- * - 影と各ビューで共用する姿勢を1回だけ数え、骨のルート空間からワールドへの変換を固定する
- * - 鉈の判定に使う現在のクリップの時刻と区間を、次の更新までに変わっても参照できるように写す
- * @param animator この姿勢の再生元。ない場合はモデルの初期姿勢
- */
-void SkeletalMeshRenderer::RecordPose(const Animator* animator)
+const PoseRecord& SkeletalMeshRenderer::GetPoseRecord() const
 {
-	mPoseRecord.serial = ++mPoseSerial;
-	mPoseRecord.continuityId = mContinuityId;
-	// 後から体が回転・移動しても、評価済みの骨はこの描画で使った位置に戻せるようにする。
-	mPoseRecord.modelToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-	const auto* clip = animator ? animator->GetBlender().GetClip() : nullptr;
-	if (!clip)
-	{
-		mPoseRecord.currentClipTime.reset();
-		return;
-	}
-
-	const auto& blender = animator->GetBlender();
-	const int currentIndex = blender.GetTrackCount() - 1;
-	auto& time = mPoseRecord.currentClipTime.emplace();
-	time.clipKey = clip->key;
-	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
-	time.clipTime = blender.GetTime();
-	time.playbackTime = blender.GetPlaybackTime();
-	time.weight = blender.GetTrackWeight(currentIndex);
-	time.isLooping = animator->IsLooping();
-	time.hasReachedEnd = !time.isLooping && blender.HasTrackReachedEnd(currentIndex);
-	if (clip->events) time.hitboxRange = clip->events->GetHitboxRange();
+	static const PoseRecord EmptyPose;
+	if (const auto* animator = FindPoseAnimator()) return animator->GetPoseRecord();
+	return EmptyPose;
 }
 
-/**
- * @brief 現在の体の配置が変わっていても、姿勢を作ったときの骨のワールド行列を求める
- * @param nodeName 骨の名前
- * @param nodeToWorld 記録時点の行列の格納先
- * @return 指定の骨が評価済みの場合はtrue
- */
 bool SkeletalMeshRenderer::TryGetPosedNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld) const
 {
-	if (!mMesh || mPoseRecord.serial == 0) return false;
-	const int index = mMesh->FindNodeIndex(nodeName);
-	if (index < 0 || static_cast<size_t>(index) >= mNodePose.size()) return false;
-	// 個別の骨をルート空間から、同じ評価で記録しておいた描画時のワールド空間へ移す。
-	nodeToWorld = mNodePose[index] * mPoseRecord.modelToWorld;
-	return true;
+	if (const auto* animator = FindPoseAnimator())
+	{
+		return animator->TryGetNodeWorldMatrix(nodeName, nodeToWorld, true);
+	}
+	return false;
 }
 
 void SkeletalMeshRenderer::SetLookAt(const Vector3& targetPosition, float weight, const LookAtSettings& settings)
@@ -327,59 +301,38 @@ void SkeletalMeshRenderer::SetLimbIK(const Vector3& wristOffset, float weight, c
 	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLimbIK(wristOffset, weight, settings);
 }
 
+/**
+ * @details
+ * - Animator が付いていれば、評価した骨の行列を取得する
+ * - Renderer 単独では、バインド姿勢の骨を現在の描画位置に移す
+ */
 bool SkeletalMeshRenderer::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld)
 {
-	if (!mMesh || !mTransform)
+	if (const auto* animator = FindPoseAnimator())
 	{
-		return false;
+		return animator->TryGetNodeWorldMatrix(nodeName, nodeToWorld);
 	}
+	if (!mMesh || !mTransform) return false;
 
-	const int nodeIndex = mMesh->FindNodeIndex(nodeName);
-	// 一度も描画されていない間は姿勢行列がまだ無い。
-	if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= mNodePose.size())
-	{
-		return false;
-	}
-
-	// 姿勢行列は前回のスキニング時のルート空間の値だが、ワールド空間へは現在の描画行列で変換する。
-	// 遅れるのはアニメーションと首の動きの1フレーム分だけになり、移動・回転の分は体とずれない。
-	nodeToWorld = mNodePose[nodeIndex] * mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
+	const int index = mMesh->FindNodeIndex(nodeName);
+	if (index < 0) return false;
+	nodeToWorld = mMesh->GetBindNodeMatrix(index) * mMesh->GetGlobalInverse() * mRenderWorld;
 	return true;
 }
 
-bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward)
+bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward,
+	bool useEvaluatedPlacement)
 {
-	Matrix nodeToWorld;
-	if (!TryGetNodeWorldMatrix(nodeName, nodeToWorld))
+	if (const auto* animator = FindPoseAnimator())
 	{
-		return false;
+		return animator->TryGetNodeWorldPose(nodeName, position, forward, useEvaluatedPlacement);
 	}
-
-	Vector3 bodyForward;
-	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
-	{
-		return false;
-	}
-
-	// 正面方向の基準となる体の向きをルート空間へ戻すため、ノード行列と同じルート→ワールド変換の逆を使う。
-	const int nodeIndex = mMesh->FindNodeIndex(nodeName);
-	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-
-	position = nodeToWorld.Translation();
-	forward = Vector3::TransformNormal(Animator::CalculateNodeLocalForward(*mMesh, nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
-
-	// モデルの拡大率が掛かった長さのままだと、呼び出し側でDot積を角度の比較に使えないため単位ベクトルにそろえる。
-	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon)
-	{
-		return false;
-	}
-	forward.Normalize();
-	return true;
+	return false;
 }
 
 /**
  * @details
- * - モデルとシェーダーが使える場合だけ、描画に必要な姿勢を用意する
+ * - モデルとシェーダーが使える場合だけ、完成した姿勢を描画用の頂点に反映する
  * - サブセットごとにマテリアルとテクスチャを設定して描画する。テクスチャがなければ前回の割り当てを解除する
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
@@ -426,7 +379,7 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 
 /**
  * @details
- * - 影を落とすモデルに描画対象がある場合だけ、本体と共有する姿勢を用意する
+ * - 影を落とすモデルに描画対象がある場合だけ、完成した姿勢を本体と共有する頂点に反映する
  * - 本体と同じスキニング済み頂点を影の描画に使う
  */
 void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
@@ -438,7 +391,7 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
-	// 影の描画は通常描画より先に行われるため、ここで今フレームの姿勢へ更新しておき、影と本体の姿勢をそろえる。
+	// 最初に描くパスだけが評価済みの姿勢を頂点に反映し、後続のパスでは頂点を使い回す。
 	UpdateSkinIfNeeded();
 
 	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
@@ -450,23 +403,53 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 }
 
 /**
- * @brief 通常描画・影描画・視線制御で共有するワールド行列を取得する
- * @return モデル回転補正と配置行列を含むワールド行列、またはTransformがない場合の単位行列
+ * @details
+ * - 有効な Animator が評価を終えていれば、姿勢を作った時点の配置を使う
+ * - 初期姿勢と停止した姿勢には、この Renderer の後更新で確定した配置を使う
  */
 Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 {
-	if (!mTransform)
-	{
-		return Matrix::Identity;
-	}
+	const auto* animator = FindPoseAnimator();
+	if (animator && animator->IsEnabled() && animator->GetFinalPose()) return animator->GetPoseRenderWorldMatrix();
+	return mRenderWorld;
+}
 
+const Animator* SkeletalMeshRenderer::FindPoseAnimator() const
+{
+	const auto* animator = mOwner->GetComponent<Animator>();
+	// 同じ GameObject の別モデル用の行列を渡すと、骨の番号とスキニング行列の対応が崩れる。
+	if (!animator || !animator->IsUsingPoseSource(*mPoseSource)) return nullptr;
+	return animator;
+}
+
+void SkeletalMeshRenderer::CaptureRenderWorld()
+{
+	if (mTransform)
+	{
+		// 停止中や未評価のモデルも、描画途中のギズモで影と本体がずれないよう配置を先に確定する。
+		mRenderWorld = mPoseSource->modelToOwner * mTransform->GetMutableWorldMatrix();
+	}
+}
+
+void SkeletalMeshRenderer::SetLocalRenderMatrix(const Matrix& matrix)
+{
+	mLocalRenderMatrix = matrix;
+	UpdatePoseCorrection();
+}
+
+/**
+ * @details
+ * - モデル固有の回転を、書き出し時の向きを補正する行列へ変換する
+ * - キャラクターの見た目だけに使う配置を掛け、Animator と描画側で共有する
+ */
+void SkeletalMeshRenderer::UpdatePoseCorrection()
+{
 	const Matrix modelRotation = Matrix::CreateFromYawPitchRoll(
 		DirectX::XMConvertToRadians(mModelRotationOffset.y),
 		DirectX::XMConvertToRadians(mModelRotationOffset.x),
 		DirectX::XMConvertToRadians(mModelRotationOffset.z));
-	// 行ベクトルへ右から掛けるため、モデル固有の正面補正→外部から指定された配置→Transformの順に適用される。
-	// 正面補正を先に行うことで、配置行列の設定元はモデルの書き出し向きを気にせず+Zを正面として扱える。
-	return modelRotation * mLocalRenderMatrix * mTransform->GetMutableWorldMatrix();
+	// 正面を補正してからモデルだけを配置することで、配置の指定元はモデルの書き出し向きを意識せずに済む。
+	mPoseSource->modelToOwner = modelRotation * mLocalRenderMatrix;
 }
 
 /**
@@ -476,14 +459,17 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
+	const Vector3 previousRotation = mModelRotationOffset;
 	Component::DebugComponent();
-	std::string selectedModelKey = mCurrentModelKey;
+	if (previousRotation != mModelRotationOffset) UpdatePoseCorrection();
+	std::string selectedModelKey = mPendingModelKey.value_or(mCurrentModelKey);
 	if (AssetSelectorGUI::Draw(
 		"スケルタルモデル",
 		selectedModelKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		SetModel(selectedModelKey);
+		// Inspector は影と本体の間に動くため、次の更新まではモデルと姿勢の組を保持する。
+		mPendingModelKey = std::move(selectedModelKey);
 	}
 
 	if (const auto* animator = mOwner->GetComponent<Animator>())
@@ -499,7 +485,7 @@ void SkeletalMeshRenderer::DebugComponent()
 
 /**
  * @details
- * - 欄が開いているときにプレビューの値を編集し、変更したら次の描画で姿勢を作り直す
+ * - 欄が開いているときに、次の後更新で使うプレビューの値を編集する
  * - Animator の腕の設定を読み、モデルに見つからない骨を表示する
  */
 void SkeletalMeshRenderer::DrawLimbIKPreview(const Animator& animator)
@@ -509,14 +495,9 @@ void SkeletalMeshRenderer::DrawLimbIKPreview(const Animator& animator)
 		return;
 	}
 
-	bool isChanged = ImGui::Checkbox("腕のIKをプレビュー", &mIsDebugLimbIKEnabled);
-	isChanged |= ImGui::DragFloat3("手首のずれ", &mDebugLimbIKWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
-	isChanged |= ImGui::SliderFloat("腕のIKの割合", &mDebugLimbIKWeight, 0.0f, 1.0f, "%.2f");
-	// Edit・Pause中はUpdateRuntimeが呼ばれず描き直されないため、値を変えたらスキニングし直す印を付けて、すぐ見た目に反映させる。
-	if (isChanged)
-	{
-		mIsSkinDirty = true;
-	}
+	ImGui::Checkbox("腕のIKをプレビュー", &mPoseSource->isLimbPreviewEnabled);
+	ImGui::DragFloat3("手首のずれ", &mPoseSource->previewWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
+	ImGui::SliderFloat("腕のIKの割合", &mPoseSource->previewWeight, 0.0f, 1.0f, "%.2f");
 	ImGui::TextDisabled("手首のずれはワールド座標で指定する。");
 
 	// 骨の名前がモデルと合わないとIKは何もせずアニメーションのままになるため、見つからない骨を表示して原因に気づけるようにする。
@@ -582,14 +563,14 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
 	auto json = Component::SaveComponent();
-	json["ModelPass"] = mCurrentModelKey;
+	json["ModelPass"] = mPendingModelKey.value_or(mCurrentModelKey);
 	return json;
 }
 
 /**
  * @details
  * - 指定されたモデルを準備する
- * - 影の既定値を設定して描画プロパティを復元する
+ * - 描画プロパティを復元し、次の後更新で使う配置を更新する
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {
@@ -597,4 +578,6 @@ void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 	if (compJson.contains("ModelPass")) SetModel(compJson["ModelPass"].get<std::string>());
 	mCastShadow = true;
 	Component::LoadComponent(compJson);
+	UpdatePoseCorrection();
+	CaptureRenderWorld();
 }

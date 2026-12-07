@@ -170,7 +170,7 @@ const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowMan
 	GameObject* enemy = scene->FindGameObjectByUUID(EnemyViewDebugSettings::GetTargetUUID());
 	EnemyVision* vision = (enemy && enemy->IsActive()) ? enemy->GetComponent<EnemyVision>() : nullptr;
 	EnemyVision::EyePose eye;
-	if (!vision || !vision->TryGetEyePose(eye))
+	if (!vision || !vision->TryGetEyePose(eye, true))
 	{
 		return nullptr;
 	}

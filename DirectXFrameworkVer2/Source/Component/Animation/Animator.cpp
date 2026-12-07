@@ -116,57 +116,210 @@ namespace
 
 /** @details
  * - 同じ GameObject で後から更新される部品がそのフレームの再生状態を参照できるよう、更新順を 0 にする
+ * - 再生設定を登録し、モデルが先に追加されている場合は姿勢の入力を受け取る
  */
 Animator::Animator(GameObject* owner) : Component(owner, 0)
 {
 	RegisterBoolProperty("Playing", "再生中", mPlaying);
 	RegisterBoolProperty("Loop", "ループ再生", mLoop);
 	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
+
+	// モデルの持ち主が先に付いたときも入力を受け取れるよう、追加時に接続する。
+	if (auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>())
+	{
+		renderer->ConnectAnimator(*this);
+	}
 }
 
 /**
  * @details
- * - 再生中のクリップを混ぜ、親から順に掛け合わせてモデルのルート空間の姿勢を求める
- * - 腕の IK と顔向けを順に適用し、次回の評価に同じ指定を持ち越さないよう重みを戻す
+ * - 有効な入力があれば、別のモデルが追加されても現在の接続を保つ
+ * - 入力を登録して以前の姿勢を破棄し、次の評価を新しいモデルの姿勢として区別する
  */
-void Animator::EvaluatePose(const SkeletalMesh& mesh, const Matrix& modelToWorld, std::vector<Matrix>& nodePose)
+bool Animator::ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource>& source)
 {
-	mBlender.EvaluateLocalPose(mesh, mLocalPose);
-	mesh.BuildModelPose(mLocalPose, nodePose);
-	// 混ぜ終えた姿勢で腕を補正し、体の補正が終わってから最終的な頭の位置を使って視線を求める。
-	ApplyLimbIK(mesh, modelToWorld, nodePose);
-	ApplyLookAt(mesh, modelToWorld, nodePose);
-	mLimbIKWeight = 0.0f;
-	mLookAtWeight = 0.0f;
+	if (!mPoseSource.expired()) return false;
+	mPoseSource = source;
+	mPoseRecord = {};
+	mEvaluatedModelRevision = 0;
+	BreakPoseContinuity();
+	return true;
+}
+
+bool Animator::IsUsingPoseSource(const AnimationPoseSource& source) const
+{
+	return mPoseSource.lock().get() == &source;
+}
+
+bool Animator::HasSkeleton() const
+{
+	const auto source = mPoseSource.lock();
+	return source && source->mesh;
 }
 
 /**
  * @details
- * - 目標と骨の設定を更新し、新しい指定で前回の指定を置き換える
- * - 補間率を範囲内に収め、次の姿勢の評価まで保存する
+ * - モデルの持ち主が外れた場合は未評価の記録を返す
+ * - モデル差し替え後の初回評価までは、旧モデルの時刻や骨を公開しない
  */
+const PoseRecord& Animator::GetPoseRecord() const
+{
+	static const PoseRecord EmptyPose;
+	const auto source = mPoseSource.lock();
+	if (!source || !source->mesh || source->modelRevision != mEvaluatedModelRevision) return EmptyPose;
+	return mPoseRecord;
+}
+
+const std::vector<Matrix>* Animator::GetFinalPose() const
+{
+	if (GetPoseRecord().serial == 0) return nullptr;
+	return &mNodePose;
+}
+
+/**
+ * @details
+ * - 骨の評価結果が未確定なら終了する
+ * - 骨のルート空間の行列を、指定された配置でワールド空間に移す
+ */
+bool Animator::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld, bool useEvaluatedPlacement) const
+{
+	const auto source = mPoseSource.lock();
+	if (!source || !source->mesh || GetPoseRecord().serial == 0) return false;
+	const int index = source->mesh->FindNodeIndex(nodeName);
+	if (index < 0 || static_cast<size_t>(index) >= mNodePose.size()) return false;
+
+	if (useEvaluatedPlacement)
+	{
+		// 攻撃時刻や描画と同じ配置が必要な呼び出し元には、評価時の変換を使う。
+		nodeToWorld = mNodePose[index] * mPoseRecord.modelToWorld;
+	}
+	else
+	{
+		// ゲームの更新中は、前回の骨に現在の体の位置と回転を反映する。
+		nodeToWorld = mNodePose[index] * source->mesh->GetGlobalInverse() * CalculateRenderWorldMatrix(*source);
+	}
+	return true;
+}
+
+/**
+ * @details
+ * - 指定の骨をワールド空間に移し、体の水平な正面が求まらない場合は終了する
+ * - バインド姿勢を基準にした骨の正面を現在の姿勢へ移し、方向を単位ベクトルへそろえる
+ */
+bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward, bool useEvaluatedPlacement) const
+{
+	Matrix nodeToWorld;
+	if (!mTransform || !TryGetNodeWorldMatrix(nodeName, nodeToWorld, useEvaluatedPlacement)) return false;
+
+	const auto source = mPoseSource.lock();
+	const auto& mesh = *source->mesh;
+	Matrix rootToWorld = mPoseRecord.modelToWorld;
+	Vector3 bodyForward = mPoseBodyForward;
+	if (!useEvaluatedPlacement)
+	{
+		rootToWorld = mesh.GetGlobalInverse() * CalculateRenderWorldMatrix(*source);
+		bodyForward = mTransform->GetForward();
+	}
+	if (!MathUtility::TryGetHorizontalDirection(bodyForward, bodyForward)) return false;
+
+	const int index = mesh.FindNodeIndex(nodeName);
+	position = nodeToWorld.Translation();
+	forward = Vector3::TransformNormal(CalculateNodeLocalForward(mesh, index, bodyForward, rootToWorld.Invert()), nodeToWorld);
+	// 体の縮尺が掛かっていても、視野角の比較では方向だけが必要になる。
+	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon) return false;
+	forward.Normalize();
+	return true;
+}
+
+/**
+ * @details
+ * - モデルの差し替えを確認し、有効なモデルがなければ記録を空にする
+ * - クリップを混ぜてルート空間の姿勢を求め、腕と視線を順に補正する
+ * - 評価時の配置とクリップ時刻を記録する
+ */
+void Animator::EvaluatePose()
+{
+	const auto source = mPoseSource.lock();
+	if (!source || !source->mesh)
+	{
+		mPoseRecord = {};
+		mLimbIKWeight = 0.0f;
+		mLookAtWeight = 0.0f;
+		return;
+	}
+
+	if (source->modelRevision != mEvaluatedModelRevision)
+	{
+		mEvaluatedModelRevision = source->modelRevision;
+		BreakPoseContinuity();
+	}
+
+	const auto& mesh = *source->mesh;
+	mPoseRenderWorld = CalculateRenderWorldMatrix(*source);
+	if (mTransform) mPoseBodyForward = mTransform->GetForward();
+	mBlender.EvaluateLocalPose(mesh, mLocalPose);
+	mesh.BuildModelPose(mLocalPose, mNodePose);
+
+	// プレビューの指定はこの評価だけに使い、Pause で再利用するゲーム側の指定には書き戻さない。
+	if (source->isLimbPreviewEnabled)
+	{
+		ApplyLimbIK(mesh, mPoseRenderWorld, mNodePose, source->previewWristOffset, std::clamp(source->previewWeight, 0.0f, 1.0f));
+	}
+	else
+	{
+		ApplyLimbIK(mesh, mPoseRenderWorld, mNodePose, mLimbIKWristOffset, mLimbIKWeight);
+	}
+	// 頭の位置が確定してから視線を求めるため、体を補正する腕の IK を先に掛ける。
+	ApplyLookAt(mesh, mPoseRenderWorld, mNodePose);
+	RecordPose(mesh);
+}
+
+/**
+ * @details
+ * - 完成した姿勢に通し番号を割り当て、骨のルート空間からワールドへの変換を記録する
+ * - 現在のクリップの時刻と攻撃区間を写し、次の更新で再生時間が進んでも引けるようにする
+ */
+void Animator::RecordPose(const SkeletalMesh& mesh)
+{
+	mPoseRecord.serial = ++mPoseSerial;
+	mPoseRecord.continuityId = mContinuityId;
+	// 後から体が回転・移動しても、評価済みの骨は姿勢を評価した時点の位置に戻せるようにする。
+	mPoseRecord.modelToWorld = mesh.GetGlobalInverse() * mPoseRenderWorld;
+	const auto* clip = mBlender.GetClip();
+	if (!clip)
+	{
+		mPoseRecord.currentClipTime.reset();
+		return;
+	}
+
+	const int currentIndex = mBlender.GetTrackCount() - 1;
+	auto& time = mPoseRecord.currentClipTime.emplace();
+	time.clipKey = clip->key;
+	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
+	time.clipTime = mBlender.GetTime();
+	time.playbackTime = mBlender.GetPlaybackTime();
+	time.weight = mBlender.GetTrackWeight(currentIndex);
+	time.isLooping = mLoop;
+	time.hasReachedEnd = !time.isLooping && mBlender.HasTrackReachedEnd(currentIndex);
+	if (clip->events) time.hitboxRange = clip->events->GetHitboxRange();
+}
+
+
+Matrix Animator::CalculateRenderWorldMatrix(const AnimationPoseSource& source) const
+{
+	if (!mTransform) return Matrix::Identity;
+	// 行ベクトルへ右から掛けるため、モデルの正面と配置を補正してから所有者のワールド空間へ移す。
+	return source.modelToOwner * mTransform->GetMutableWorldMatrix();
+}
+
 void Animator::SetLookAt(const Vector3& targetPosition, float weight, const LookAtSettings& settings)
 {
-	mLookAtTarget = targetPosition;
-	mLookAtWeight = std::clamp(weight, 0.0f, 1.0f);
-	mLookAtSettings = settings;
+	mPendingLookAt = LookAtRequest{Time::GetFrameNumber(), targetPosition, std::clamp(weight, 0.0f, 1.0f), settings};
 }
 
-/**
- * @details
- * - 手首のずれと重みを次の姿勢の評価に渡す
- * - ずれを適用する骨と、腕を伸ばしてよい割合を更新する
- */
 void Animator::SetLimbIK(const Vector3& wristOffset, float weight, const LimbIKSettings& settings)
 {
-	SetLimbIKOffset(wristOffset, weight);
-	mLimbIKSettings = settings;
-}
-
-void Animator::SetLimbIKOffset(const Vector3& wristOffset, float weight)
-{
-	mLimbIKWristOffset = wristOffset;
-	mLimbIKWeight = std::clamp(weight, 0.0f, 1.0f);
+	mPendingLimbIK = LimbIKRequest{Time::GetFrameNumber(), wristOffset, std::clamp(weight, 0.0f, 1.0f), settings};
 }
 
 /**
@@ -175,9 +328,10 @@ void Animator::SetLimbIKOffset(const Vector3& wristOffset, float weight)
  * - 現在の関節位置をワールド空間へ移し、手首の目標を決めて上腕と前腕の回転を解く
  * - 肩から順に回して手首を目標へ近づけ、最後に手を元の向きへ戻す
  */
-void Animator::ApplyLimbIK(const SkeletalMesh& mesh, const Matrix& modelToWorld, std::vector<Matrix>& nodePose)
+void Animator::ApplyLimbIK(const SkeletalMesh& mesh, const Matrix& modelToWorld, std::vector<Matrix>& nodePose,
+	const Vector3& wristOffset, float weight)
 {
-	if (!mTransform || mLimbIKWeight <= 0.0f)
+	if (!mTransform || weight <= 0.0f)
 	{
 		return;
 	}
@@ -219,7 +373,7 @@ void Animator::ApplyLimbIK(const SkeletalMesh& mesh, const Matrix& modelToWorld,
 
 	// ずらす量に重みを掛けた点を目標にする。0ではアニメーションの手首、1ではずらし切った位置になり、
 	// 呼び出し側は重みを滑らかに変えるだけで、手を合わせ始める・離すときの動きを作れる。
-	const Vector3 target = wrist + mLimbIKWristOffset * mLimbIKWeight;
+	const Vector3 target = wrist + wristOffset * weight;
 
 	TwoBoneIKResult solved;
 	if (!SolveTwoBoneIK(shoulder, elbow, wrist, target, mLimbIKSettings.maxReachRatio, solved))
@@ -371,41 +525,41 @@ Vector3 Animator::CalculateNodeLocalForward(const SkeletalMesh& mesh, int nodeIn
 	return Vector3::TransformNormal(bodyForwardInRoot, mesh.GetBindNodeMatrix(nodeIndex).Invert());
 }
 
-void Animator::InvalidatePose(bool updateSkin)
+void Animator::BreakPoseContinuity()
 {
-	if (auto* skin = mOwner->GetComponent<SkeletalMeshRenderer>()) skin->InvalidateAnimationPose(updateSkin);
+	++mContinuityId;
 }
 
 /** @details
  * - 登録名を保存し、クリップの先頭を指定の倍率で再生するよう設定する
- * - 切り替え前後の姿勢を区別し、次の描画で新しい姿勢を計算するようにする
+ * - 切り替え前後の姿勢を区別し、次の後更新で新しい姿勢を計算するようにする
  */
 void Animator::SetAnimation(const std::string& key, float speed)
 {
 	mAnimationKey = key;
 	mBlender.Play(LoadAnimationClip(key), speed);
-	InvalidatePose(true);
+	BreakPoseContinuity();
 }
 
 /** @details
  * - 切り替え先の登録名を保存し、指定した秒数でクリップ間の補間を始める
- * - 切り替え前後の姿勢を区別し、次の描画で補間結果を反映する
+ * - 切り替え前後の姿勢を区別し、次の後更新で補間結果を反映する
  */
 void Animator::BlendToAnimation(const std::string& key, float duration, float speed)
 {
 	mAnimationKey = key;
 	mBlender.CrossFade(LoadAnimationClip(key), duration, speed);
-	InvalidatePose(true);
+	BreakPoseContinuity();
 }
 
 /** @details
  * - 指定された進行率に再生位置を合わせる
- * - シーク前後の姿勢を区別し、次の描画で指定位置の姿勢を反映する
+ * - シーク前後の姿勢を区別し、次の後更新で指定位置の姿勢を反映する
  */
 void Animator::SetAnimationPhase(float phase)
 {
 	mBlender.SetNormalizedTime(phase);
-	InvalidatePose(true);
+	BreakPoseContinuity();
 }
 
 /** @details
@@ -416,7 +570,7 @@ void Animator::SetPlaying(bool playing)
 {
 	if (mPlaying == playing) return;
 	mPlaying = playing;
-	InvalidatePose(false);
+	BreakPoseContinuity();
 }
 
 /** @details
@@ -439,16 +593,55 @@ std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::stri
 }
 
 /** @details
- * - 同じ GameObject の Renderer が有効でモデルがある場合だけ、ゲームの経過時間と再生倍率でクリップを進める
- * - 次の描画で姿勢を更新するよう依頼し、通過したイベントを通知する
+ * - ゲームの経過時間と再生倍率でクリップを進める
+ * - 通過したイベントを同じ GameObject の受け取り側へ通知する
  */
 void Animator::UpdateRuntime()
 {
-	auto* skin = mOwner->GetComponent<SkeletalMeshRenderer>();
-	if (!skin || !skin->IsEnabled() || !skin->GetMesh()) return;
 	mBlender.Update(Time::GetDeltaTime(), mPlaybackSpeed, mPlaying, mLoop);
-	skin->RequestSkinUpdate();
 	DispatchAnimationEvents();
+}
+
+/**
+ * @details
+ * - 時間が進むときは今のフレームの最後の指定を選び、指定がなければ元の動きに戻す
+ * - 使わなかった指定も破棄し、完成した姿勢を記録する
+ */
+void Animator::LateUpdateRuntime(float deltaTime)
+{
+	const auto frame = Time::GetFrameNumber();
+	if (deltaTime > 0.0f)
+	{
+		mLookAtWeight = 0.0f;
+		mLimbIKWeight = 0.0f;
+		if (mPendingLookAt && mPendingLookAt->frame == frame)
+		{
+			mLookAtTarget = mPendingLookAt->target;
+			mLookAtWeight = mPendingLookAt->weight;
+			mLookAtSettings = std::move(mPendingLookAt->settings);
+		}
+		if (mPendingLimbIK && mPendingLimbIK->frame == frame)
+		{
+			mLimbIKWristOffset = mPendingLimbIK->offset;
+			mLimbIKWeight = mPendingLimbIK->weight;
+			mLimbIKSettings = std::move(mPendingLimbIK->settings);
+		}
+	}
+	mPendingLookAt.reset();
+	mPendingLimbIK.reset();
+	EvaluatePose();
+}
+
+/**
+ * @details
+ * - ランタイム更新で消費されなかった指定を次の Play に持ち越さないよう破棄する
+ * - 最後に使った目標と、編集後のモデルや体の配置から姿勢を作る
+ */
+void Animator::LateUpdateEditor(float deltaTime)
+{
+	mPendingLookAt.reset();
+	mPendingLimbIK.reset();
+	EvaluatePose();
 }
 
 /** @details
@@ -492,7 +685,7 @@ void Animator::UpdateEditor(float deltaTime)
 }
 
 /** @details
- * - 再生設定を編集し、再生と停止が切り替わった場合は描画側に知らせる
+ * - 再生設定を編集し、再生と停止が切り替わった場合は姿勢の連続性を区切る
  * - 選んだクリップへ Play 中は補間して切り替え、Edit・Pause 中はすぐに切り替える
  * - 各トラックのクリップ名・時刻・重み・速度を表示する
  */
@@ -500,7 +693,7 @@ void Animator::DebugComponent()
 {
 	const bool wasPlaying = mPlaying;
 	Component::DebugComponent();
-	if (wasPlaying != mPlaying) InvalidatePose(false);
+	if (wasPlaying != mPlaying) BreakPoseContinuity();
 	ImGui::DragFloat("プレビューのクロスフェード時間 (秒)", &mDebugCrossFadeSeconds, 0.01f, 0.0f, 2.0f, "%.2f 秒");
 	std::string selectedAnimationKey = mAnimationKey;
 	if (AssetSelectorGUI::Draw(
@@ -545,11 +738,11 @@ nlohmann::json Animator::SaveComponent()
 
 /** @details
  * - 登録プロパティから再生中・ループ・共通の速度を復元する
- * - 登録名があればそのクリップに切り替え、登録名がない場合も次の描画で姿勢を更新する
+ * - 登録名があればそのクリップに切り替え、登録名がない場合も次の後更新で姿勢を更新する
  */
 void Animator::LoadComponent(const nlohmann::json& data)
 {
 	Component::LoadComponent(data);
 	if (data.contains("AnimationPass")) SetAnimation(data.at("AnimationPass").get<std::string>());
-	else InvalidatePose(true);
+	else BreakPoseContinuity();
 }

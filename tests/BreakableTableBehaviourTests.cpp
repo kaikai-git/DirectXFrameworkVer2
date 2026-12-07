@@ -138,10 +138,12 @@ namespace
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 78 * TickSeconds; ++frame)
 		{
 			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
 		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
+		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
 		Require(breakable->CanBreak() && machine.GetCurrentState() == EnemyStateType::Chase, "A blocked swing must leave the table intact");
@@ -156,6 +158,7 @@ namespace
 		machine.Update(0.0f);
 		skin->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetAnimationPhase(52.0f / 150.0f);
+		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
 		Require(breakable->CanBreak() && collider->IsEnabled(), "Windup must keep the table intact");
@@ -169,6 +172,7 @@ namespace
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 69 * TickSeconds; ++frame)
 		{
 			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
@@ -177,6 +181,7 @@ namespace
 		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 73 * TickSeconds && breakable->CanBreak(); ++frame)
 		{
 			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
@@ -250,6 +255,7 @@ namespace
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
 		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
+		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase, "The enemy must resume chasing after breaking the table");
@@ -355,6 +361,7 @@ namespace
 			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
 			StepRuntime(ai, FrameTime);
 			StepRuntime(animator, FrameTime);
+			skeletalRenderer->GetOwner()->LateUpdateRuntime();
 			skeletalRenderer->Draw(&draw);
 			if (!breakable->CanBreak())
 			{
@@ -371,6 +378,7 @@ namespace
 		for (int frame = 0; frame < 180 && ai->GetCurrentState() == EnemyStateType::Attack; ++frame)
 		{
 			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
+			skeletalRenderer->GetOwner()->LateUpdateRuntime();
 			skeletalRenderer->Draw(&draw);
 			StepRuntime(ai, FrameTime);
 		}

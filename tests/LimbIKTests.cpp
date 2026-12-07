@@ -115,6 +115,7 @@ namespace
 	{
 		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer.SetLimbIK(wristOffset, weight, settings);
+		meshRenderer.GetOwner()->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
 	}
@@ -128,6 +129,7 @@ namespace
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
 		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
+		meshRenderer.GetOwner()->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(meshRenderer);
 	}
@@ -231,6 +233,7 @@ namespace
 			{
 				meshRenderer.SetAnimationPhase(sampleTime / PeekClipSeconds);
 				StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
+				meshRenderer.GetOwner()->LateUpdateEditor(0.0f);
 				meshRenderer.Draw(&renderer);
 				const Matrix twistInForearm = GetNodeMatrix(meshRenderer, twistName.c_str())
 					* GetNodeMatrix(meshRenderer, forearmName.c_str()).Invert();
@@ -495,6 +498,7 @@ namespace
 		for (int frame = 1; frame <= static_cast<int>(std::ceil(duration * 60.0f)); ++frame)
 		{
 			StepRuntime(actor, 1.0f / 60.0f);
+			actor.LateUpdateRuntime();
 			actor.Draw(&renderer);
 			const auto& pose = skin.GetPoseRecord().currentClipTime.value();
 			const float seconds = curve->Evaluate(pose.playbackTime / duration) * duration;
@@ -528,6 +532,7 @@ namespace
 		{
 			const float seconds = AnimationEventEditor::TickToSeconds(tick, clip);
 			skin.SetAnimationPhase(seconds / static_cast<float>(clip.GetDurationSeconds()));
+			actor.LateUpdateEditor(0.0f);
 			actor.Draw(&renderer);
 			DirectX::BoundingOrientedBox blade;
 			bool active = false;
@@ -566,6 +571,7 @@ namespace
 		bool active = true;
 		Require(!weapon->TryGetDisplayBox(blade, active), "An undrawn model has no blade");
 		skin->SetAnimationPhase(0.1f);
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(weapon->TryGetDisplayBox(blade, active) && !active, "Without an interval the displayed blade is inactive");
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-early.png");
@@ -575,6 +581,7 @@ namespace
 		const auto firstContacts = weapon->TryGetContact(nullptr, contactPosition);
 		const Vector3 previousCenter(blade.Center);
 		skin->SetAnimationPhase(0.35f);
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		const auto secondContacts = weapon->TryGetContact(nullptr, contactPosition);
 		std::cerr.rdbuf(previousLog);
@@ -612,16 +619,20 @@ namespace
 		weapon->ResetSwing();
 		Require(!weapon->TryGetContact(&furniture, contactPosition), "The pose visible at state entry belongs to the previous swing");
 		StepRuntime(actor, 0.01f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		weapon->DrawDebug(&renderer);
 		weapon->DrawDebug(&renderer);
 		Require(weapon->TryGetDisplayBox(blade, active) && active, "Active blade must be visible before the sweep");
 		Require(weapon->TryGetContact(&furniture, contactPosition), "First in-range pose must sample the box once");
 		Require(!weapon->TryGetContact(&furniture, contactPosition), "The same pose must not hit again");
+		skin->SetEnabled(false);
 		StepRuntime(actor, 0.02f);
-		actor.Draw(&renderer);
-		Require(weapon->TryGetContact(&player, contactPosition), "The moving blade must test the player capsule");
+		actor.LateUpdateRuntime();
+		Require(weapon->TryGetContact(&player, contactPosition), "The blade must test the player capsule with rendering disabled");
+		skin->SetEnabled(true);
 		skin->SetAnimationPhase(0.5f);
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(weapon->TryGetContact(&player, contactPosition), "A seek tests only the current in-range pose");
 		weapon->ResetSwing();
@@ -656,10 +667,12 @@ namespace
 		attackClip->events->MarkDirty();
 		Require(skin->GetPoseRecord().serial == 0, "No pose before the first draw");
 		StepRuntime(actor, 0.25f);
+		Require(skin->GetPoseRecord().serial == 0, "Ordinary updates must not publish a pose");
+		actor.LateUpdateRuntime();
 		ShadowRenderer shadow;
-		actor.DrawShadow(shadow);
 		const auto first = skin->GetPoseRecord();
-		Require(first.serial == 1 && first.currentClipTime.has_value(), "First shadow pass must evaluate once");
+		Require(first.serial == 1 && first.currentClipTime.has_value(), "LateUpdate must evaluate before the first shadow");
+		actor.DrawShadow(shadow);
 		const auto& track = *first.currentClipTime;
 		Require(track.clipKey == Attack && !track.isLooping &&
 			track.clipTime == skin->GetAnimationTime() && track.weight == 1.0f, "Drawn clip key, phase and weight");
@@ -681,26 +694,31 @@ namespace
 
 		StepRuntime(actor, 0.1f);
 		StepRuntime(actor, 0.1f);
-		Require(skin->GetPoseRecord().currentClipTime.value().clipTime == track.clipTime, "Updates must not replace a drawn pose");
+		Require(skin->GetPoseRecord().currentClipTime.value().clipTime == track.clipTime, "Updates must not replace a published pose");
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(skin->GetPoseRecord().serial == first.serial + 1, "Multiple updates require one skinning");
 		skin->SetAnimationPhase(1.0f);
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(skin->GetPoseRecord().continuityId != first.continuityId && !skin->GetPoseRecord().currentClipTime.value().hasReachedEnd,
 			"Seeking to the end must break continuity without natural completion");
 		skin->SetAnimation(Attack);
 		StepRuntime(actor, track.clipDuration + 0.1f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(skin->GetPoseRecord().currentClipTime.value().hasReachedEnd, "Natural playback must record the end");
 		const auto beforePause = skin->GetPoseRecord().continuityId;
 		skin->Pause();
 		skin->Play();
 		StepRuntime(actor, 0.1f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(skin->GetPoseRecord().continuityId != beforePause, "Restart must break continuity");
 		skin->SetLoop(true);
 		skin->BlendToAnimation("Warden_DragWalk_v30", 1.0f);
 		StepRuntime(actor, 0.25f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		const auto& current = skin->GetPoseRecord().currentClipTime;
 		Require(current && current->clipKey == "Warden_DragWalk_v30" && current->isLooping &&
@@ -710,34 +728,43 @@ namespace
 		const auto last = skin->GetPoseRecord();
 		skin->SetEnabled(false);
 		StepRuntime(actor, 0.15f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().serial == last.serial, "Disabled renderer must not publish a new pose");
+		const auto hidden = skin->GetPoseRecord();
+		Require(hidden.serial == last.serial + 1 && hidden.currentClipTime->clipTime > last.currentClipTime->clipTime,
+			"Disabled renderer must leave playback and pose evaluation running");
 		skin->SetEnabled(true);
 		skin->SetModel("Warden_Mesh_v30");
 		Require(skin->GetPoseRecord().serial == 0 && !skin->GetPoseRecord().currentClipTime &&
 			!skin->TryGetPosedNodeWorldMatrix("prop_cleaver", sampled), "Model replacement invalidates the old pose");
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().serial == last.serial + 1 && skin->GetPoseRecord().continuityId != last.continuityId,
+		Require(skin->GetPoseRecord().serial == hidden.serial + 1 && skin->GetPoseRecord().continuityId != hidden.continuityId,
 			"New model must keep serial monotonic and change continuity");
 		auto* playback = actor.GetComponent<Animator>();
 		const float stoppedTime = skin->GetAnimationTime();
 		playback->SetEnabled(false);
 		StepRuntime(actor, 0.1f);
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(skin->GetAnimationTime() == stoppedTime, "Disabled Animator holds its pose");
 		playback->SetEnabled(true);
 		skin->SetEnabled(false);
 		StepRuntime(actor, 0.1f);
-		Require(skin->GetAnimationTime() == stoppedTime, "Disabled renderer gates playback");
+		Require(skin->GetAnimationTime() > stoppedTime, "Disabled renderer must not stop playback");
 		skin->SetEnabled(true);
 		skin->SetModel("");
+		const float beforeMissingModel = skin->GetAnimationTime();
 		StepRuntime(actor, 0.1f);
-		Require(skin->GetAnimationTime() == stoppedTime, "Missing model gates playback");
+		actor.LateUpdateRuntime();
+		Require(skin->GetAnimationTime() > beforeMissingModel && skin->GetPoseRecord().serial == 0,
+			"Missing model must allow playback without publishing a pose");
 		skin->SetModel("Warden_Mesh_v30");
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(actor.RemoveComponent(playback), "Remove Animator");
 		actor.Draw(&renderer);
-		Require(!skin->GetPoseRecord().currentClipTime && skin->TryGetPosedNodeWorldMatrix("prop_cleaver", sampled),
+		Require(!skin->GetPoseRecord().currentClipTime && skin->TryGetNodeWorldMatrix("prop_cleaver", sampled),
 			"Renderer alone draws the bind pose");
 	}
 
@@ -760,6 +787,7 @@ namespace
 		const Vector3 offset = Vector3::UnitY * 2.0f;
 		StepRuntime(actor, 1.0f / 60.0f);
 		skin->SetLimbIK(offset, 1.0f, {});
+		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		const Matrix correctedWrist = GetNodeMatrix(*skin, "hand.L");
 		Require(!skin->GetPoseRecord().currentClipTime && correctedWrist != bindWrist,
@@ -770,9 +798,70 @@ namespace
 		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Removing Animator must restore the bind pose without a clip");
 
 		skin->SetLimbIK(offset, 1.0f, {});
-		skin->RequestSkinUpdate();
+		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Renderer alone must keep the bind pose even with an IK request");
+	}
+
+	/**
+	 * @brief 腕の指定を後更新で一度消費し、Pause では最後に使った指定を再評価することを確かめる
+	 * @details
+	 * - 同じフレームの最後の指定が手首に反映されることを確認する
+	 * - Pause の後更新で時刻と補正を保持し、編集で変えた配置だけを反映する
+	 * - Animator の無効中に評価できなかった指定を、次のフレームで使わないことを確認する
+	 * - 別のモデルが追加されても最初のモデルの姿勢を使い、最初の Renderer を外すと次のモデルへ接続する
+	 */
+	void TestLateUpdateLimbRequests()
+	{
+		GameObject actor;
+		auto* animator = actor.AddComponent<Animator>();
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		constexpr float FrameTime = 1.0f / 60.0f;
+		StepRuntime(actor, FrameTime);
+		actor.LateUpdateRuntime();
+		const Vector3 bindWrist = GetNodeMatrix(*skin, "hand.L").Translation();
+
+		StepRuntime(actor, FrameTime);
+		animator->SetLimbIK(Vector3::UnitZ * 2.0f, 1.0f, {});
+		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		actor.LateUpdateRuntime();
+		const Vector3 appliedWrist = GetNodeMatrix(*skin, "hand.L").Translation();
+		Require((appliedWrist - bindWrist).Length() > 0.05f, "The frame's limb request must affect the evaluated wrist");
+		StepRuntime(actor, FrameTime);
+		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		actor.LateUpdateRuntime();
+		Require(GetNodeMatrix(*skin, "hand.L").Translation() == appliedWrist, "The last request in the frame wins");
+
+		// ギズモが体を動かしても描画中は同じ姿勢と配置を使い、次の編集用後更新で反映する。
+		const float timeBeforePause = skin->GetAnimationTime();
+		const Matrix worldBeforePause = animator->GetPoseRenderWorldMatrix();
+		const Vector3 shift(3.0f, 0.0f, 2.0f);
+		actor.GetTransform()->SetWorldPosition(shift);
+		Require(animator->GetPoseRenderWorldMatrix() == worldBeforePause, "The draw passes keep the pre-edit placement");
+		actor.LateUpdateEditor(0.0f);
+		Require(skin->GetAnimationTime() == timeBeforePause &&
+			(GetNodeMatrix(*skin, "hand.L").Translation() - (appliedWrist + shift)).Length() < PositionTolerance,
+			"Pause keeps the previous wrist correction and applies the new placement");
+
+		StepRuntime(actor, FrameTime);
+		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		animator->SetEnabled(false);
+		actor.LateUpdateRuntime();
+		animator->SetEnabled(true);
+		StepRuntime(actor, FrameTime);
+		actor.LateUpdateRuntime();
+		Require((GetNodeMatrix(*skin, "hand.L").Translation() - (bindWrist + shift)).Length() < PositionTolerance,
+			"An IK request skipped while disabled must expire before the next frame");
+
+		auto* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		StepRuntime(actor, FrameTime);
+		actor.LateUpdateRuntime();
+		Require(skin->GetPoseRecord().serial != 0 && second->GetPoseRecord().serial == 0,
+			"A second renderer must not use pose data for a different model");
+		Require(actor.RemoveComponent(skin), "Remove the renderer that owns the animation input");
+		StepRuntime(actor, FrameTime);
+		actor.LateUpdateRuntime();
+		Require(second->GetPoseRecord().serial != 0, "The remaining renderer can supply a model after the first is removed");
 	}
 
 	/**
@@ -796,6 +885,7 @@ namespace
 		{
 			skin->SetAnimationPhase(0.4f);
 			skin->Pause();
+			skin->GetOwner()->LateUpdateEditor(0.0f);
 			skin->Draw(&renderer);
 		}
 		Matrix expectedBlade;
@@ -807,6 +897,7 @@ namespace
 
 		actual->SetModel("Warden_Mesh_v30");
 		edited.UpdateEditor(1.0f / 60.0f);
+		edited.LateUpdateEditor(0.0f);
 		actual->Draw(&renderer);
 		Matrix actualBlade;
 		Require(actual->TryGetNodeWorldMatrix("prop_cleaver", actualBlade), "SetModel must evaluate the new model on its first draw");
@@ -880,6 +971,7 @@ namespace
 		TestModelReplacement(renderer);
 		TestPoseRecord(renderer);
 		TestBindPoseWithoutAnimator(renderer);
+		TestLateUpdateLimbRequests();
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 
 		renderer.UninitWindow();

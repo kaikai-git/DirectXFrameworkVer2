@@ -8,7 +8,6 @@ class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
 class EnemyPeekPlanner;
-class SkeletalMeshRenderer;
 class Transform;
 struct PosedClipTime;
 
@@ -28,7 +27,6 @@ class EnemyAnimator : public Component
 private:
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
-	SkeletalMeshRenderer* mSkeletalMeshRenderer = nullptr;
 	EnemyPeekPlanner* mEnemyPeekPlanner = nullptr;	//覗き込みの計画。付いていない敵は覗き込まないので、覗き込みのクリップも再生しない
 	std::string mIdleAnimationKey = "Warden_Idle_v26";
 	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
@@ -117,7 +115,7 @@ public:
 	void RestartAttackAnimation();
 	/** @return 攻撃用のクリップが再生中で、その時刻を進められるなら true */
 	bool IsAttackPlaying() const;
-	/** @return 今回の振りで最後に描画した攻撃クリップの時刻情報。該当する姿勢がまだなければ nullptr */
+	/** @return 今回の振りで最後に評価した攻撃クリップの時刻情報。該当する姿勢がまだなければ nullptr */
 	const PosedClipTime* GetDrawnAttackPose() const;
 	/** @return 敵が最後に再生を指示したクリップの登録名 */
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
@@ -126,10 +124,12 @@ public:
 	 * @brief 首の向きを反映した頭の位置と正面方向を取得する
 	 *
 	 * 視覚が見た目の顔と同じ方向を見るよう、首を回すボーンの設定（Head Bone）をそのまま使う。
-	 * 姿勢は前のフレームで描画したものになる。
+	 * 通常更新中は、前のフレームで評価した姿勢になる。
 	 * @param position 頭のワールド座標の格納先
 	 * @param forward 顔の正面方向の単位ベクトルの格納先
+	 * @param useEvaluatedPlacement true なら骨の評価と同じ時点の配置を使う
 	 * @return 実行前やスキニング前で頭の姿勢がまだ無い場合はfalse
 	 */
-	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const;
+	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
+		bool useEvaluatedPlacement = false) const;
 };

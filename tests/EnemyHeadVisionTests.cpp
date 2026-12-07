@@ -68,7 +68,7 @@ namespace
 
 		Vector3 headPosition;
 		Vector3 headForward;
-		Require(!animator->TryGetHeadPose(headPosition, headForward), "Head pose must not exist before the first skinning");
+		Require(animator->TryGetHeadPose(headPosition, headForward), "Scene LateUpdate must publish the first head pose before drawing");
 
 		// 家の壁や家具に視線を遮られないよう、ステージから離れた何も無い場所で確かめる。
 		Transform* enemyTransform = enemy->GetTransform();
@@ -92,8 +92,10 @@ namespace
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
-		// 首を回していない姿勢を描くと頭の姿勢が取れるようになり、プレイヤーは体の視野の外にいるので見えない。
-		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
+		// 首を回していない姿勢で、プレイヤーを体の視野の外に置いて視覚を確かめる。
+		auto* playback = meshRenderer->GetOwner()->GetComponent<Animator>();
+		StepRuntime(playback, 0.0f);
+		playback->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer->Draw(&renderer);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after skinning");
 		std::cout << "Head height above feet: " << (headPosition.y - enemyPosition.y)
@@ -107,13 +109,18 @@ namespace
 		enemyTransform->SetWorldPosition(enemyPosition + shift);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must stay available after moving");
 		Require((headPosition - (headBeforeShift + shift)).Length() < 0.01f, "Head position must follow the current transform");
+		EnemyVision::EyePose view;
+		Require(vision->TryGetEyePose(view, true) && (view.position - headBeforeShift).Length() < 0.01f,
+			"Enemy View must use the evaluated placement when the transform changes between passes");
 		enemyTransform->SetWorldPosition(enemyPosition);
 
 		// 首をプレイヤーへ向けると、顔の向きが可動範囲の端まで回り、同じ位置のプレイヤーが視野に入る。
 		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
 		meshRenderer->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, SkeletalMeshRenderer::LookAtSettings{});
-		meshRenderer->Draw(&renderer);
-		Require(animator->TryGetHeadPose(headPosition, headForward), "Head pose must exist after turning the head");
+		playback->LateUpdateRuntime(1.0f / 60.0f);
+		Require(animator->TryGetHeadPose(headPosition, headForward), "Turned head must be available before drawing");
+		Require(vision->TryGetEyePose(view, true) && HorizontalAngleDegrees(view.forward, headForward) < 0.1f,
+			"Enemy View must use the head turned in this frame");
 		const float turnedYaw = HorizontalAngleDegrees(bodyForward, headForward);
 		std::cout << "Turned head yaw from body: " << turnedYaw << " degrees\n";
 		Require(std::fabs(turnedYaw - 70.0f) < 2.0f, "Head must turn to its yaw limit toward the player");

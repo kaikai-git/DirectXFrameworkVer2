@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cmath>
+#include <cstdint>
 
 class Time final
 {
@@ -45,6 +46,7 @@ public:
     static void BeginFrame(float deltaTime)
     {
         if (sGamePauseState == GamePauseState::ResumePending) sGamePauseState = GamePauseState::Running;
+        ++sFrameNumber;
         sFrameDeltaTime = deltaTime;
         sDeltaTime = deltaTime;
         sFrameTimeScale = sTimeScale;
@@ -72,6 +74,9 @@ public:
         if (sGamePauseState == GamePauseState::Paused) sGamePauseState = GamePauseState::ResumePending;
     }
 
+    /** @return Play の BeginFrame ごとに進む番号。同じフレームの更新を識別する */
+    static std::uint64_t GetFrameNumber() { return sFrameNumber; }
+
     static float GetUnscaledDeltaTime() { return sFrameDeltaTime; }
     /** @return ポーズ中は0、それ以外は確定済みの全体倍率と個別倍率を適用した経過時間（秒） */
     static float GetDeltaTime()
@@ -80,6 +85,7 @@ public:
     }
 
 private:
+    inline static std::uint64_t sFrameNumber = 0; ///< 停止中を含め、Play の BeginFrame を数える
     inline static float sFrameDeltaTime = 0.0f;
     inline static float sDeltaTime = 0.0f;
     inline static float sTimeScale = 1.0f;

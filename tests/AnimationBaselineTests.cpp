@@ -167,12 +167,14 @@ namespace
 		StepRuntime(mover, 0.1f);
 		Require((enemy.GetTransform()->GetForward() - Vector3::UnitX).Length() < DirectionTolerance, "Retain direction while swinging");
 		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 1.0f);
+		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&renderer);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Fast attack waits for follow-through");
 		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 0.4f);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Wait for drawn end");
+		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&renderer);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase && health->GetCurrentHealth() == before, "Miss then return to chase");
@@ -285,6 +287,7 @@ namespace
 			StepRuntime(body, 0.1f);
 			skin->SetLimbIK(Vector3(0.0f, -2.0f, 1.0f), 0.75f, arm);
 			skin->SetLookAt(Vector3(50.0f, 20.0f, 30.0f), 0.5f, gaze);
+			body.LateUpdateRuntime();
 			skin->Draw(&renderer);
 
 			const Matrix world = body.GetTransform()->GetWorldMatrix();
@@ -392,6 +395,7 @@ namespace
 				record["startDistance"] = (player->GetTransform()->GetWorldPosition() - enemy->GetTransform()->GetWorldPosition()).Length();
 				Require((context.breakTarget.Get() != nullptr) == useTable, "Incorrect swing target");
 			}
+			enemy->LateUpdateRuntime();
 			enemy->Draw(&renderer);
 			// 攻撃開始からの描画フレームとゲーム内秒を両方残し、倍率による丸めの差を検出する。
 			const int elapsed = frame - startFrame;
@@ -465,6 +469,7 @@ namespace
 			for (int frame = 0; frame < 180 / scale && skin->GetAnimationTime() < 82.0f / 60.0f; ++frame)
 			{
 				StepRuntime(enemy, 1.0f / 60.0f);
+				enemy.LateUpdateRuntime();
 				enemy.Draw(&renderer);
 				if (weapon->TryGetContact(&player, contactPosition))
 				{
@@ -487,11 +492,13 @@ namespace
 		attack->BeginSwing();
 		skin->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetAnimationPhase(52.0f / 150.0f);
+		enemy.LateUpdateRuntime();
 		enemy.Draw(&renderer);
 		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before the downswing");
 		const auto& beforeSkip = skin->GetPoseRecord().currentClipTime.value();
 		const float secondsPastEnd = beforeSkip.hitboxRange.value().end - beforeSkip.clipTime + 1.0f / 60.0f;
 		StepRuntime(enemy, secondsPastEnd / scale);
+		enemy.LateUpdateRuntime();
 		enemy.Draw(&renderer);
 		Vector3 chest;
 		// 描画用の縮尺を一度だけ掛けた胸の高さになることを、ワールド座標の丸め誤差以内で確かめる。
@@ -588,6 +595,7 @@ namespace
 					Require(sampledSeconds >= 53.0f / 60.0f && sampledSeconds < 75.0f / 60.0f,
 						"Only the drawn downswing breaks the floor table");
 				}
+				enemy->LateUpdateRuntime();
 				enemy->Draw(&renderer);
 			}
 			Require(driver->mMachine.GetCurrentState() == EnemyStateType::Chase, "Furniture swing must return to chase");

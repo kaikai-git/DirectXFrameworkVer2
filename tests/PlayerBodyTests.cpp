@@ -198,9 +198,9 @@ namespace
 		}
 		Require(configuredBody && configuredAnimator, "Playable scene includes body");
 		animator->StartRuntime();
-		// 本番と同じく、描画側が再生時刻を進めた後にモーション制御が姿勢と配置を決める。
-		StepRuntime(body, 1.0f / 60.0f);
+		// 体の配置を決めてから後更新を呼び、そのフレームで描画する姿勢を確定する。
 		StepRuntime(animator, 1.0f / 60.0f);
+		player.LateUpdateRuntime();
 		HWND window = CreateWindowExW(0, L"STATIC", L"Player body test", WS_OVERLAPPEDWINDOW,
 			0, 0, Width, Height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Renderer renderer;

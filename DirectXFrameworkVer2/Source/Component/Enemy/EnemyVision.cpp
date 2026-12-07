@@ -85,7 +85,12 @@ void EnemyVision::UpdateRuntime()
 
 }
 
-bool EnemyVision::TryGetEyePose(EyePose& eye) const
+/**
+ * @details
+ * - 体の位置を基に目の位置と向きを用意し、頭の姿勢があればそちらを優先する
+ * - 視野と同じ水平面の向きにそろえ、水平な向きが定まらなければ終了する
+ */
+bool EnemyVision::TryGetEyePose(EyePose& eye, bool useEvaluatedPlacement) const
 {
     if (!mTransform)
     {
@@ -97,7 +102,7 @@ bool EnemyVision::TryGetEyePose(EyePose& eye) const
 
     DirectX::SimpleMath::Vector3 headPosition;
     DirectX::SimpleMath::Vector3 headForward;
-    if (mEnemyAnimator && mEnemyAnimator->TryGetHeadPose(headPosition, headForward))
+    if (mEnemyAnimator && mEnemyAnimator->TryGetHeadPose(headPosition, headForward, useEvaluatedPlacement))
     {
         //頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。
         eye.position = headPosition;

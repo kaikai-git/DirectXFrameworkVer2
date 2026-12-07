@@ -6,6 +6,7 @@
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
+#include "Animation/Animator.h"
 #include "Asset/AssetPreloadUtility.h"
 #include "Transform.h"
 #include <algorithm>
@@ -85,7 +86,6 @@ void EnemyAnimator::StartRuntime()
     PreloadAnimations();
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
-	mSkeletalMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	mEnemyPeekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
 	UpdateAnimation();
 }
@@ -93,14 +93,14 @@ void EnemyAnimator::StartRuntime()
 /**
  * @brief 攻撃の再生設定でクリップの時刻を進められるかを確かめる
  * @details
- * - 敵のアニメーション制御とモデル描画が有効かを調べる
+ * - 敵のアニメーション制御と、骨格を評価する Animator が有効かを調べる
  * - 共通の再生倍率と攻撃用の倍率がともに正で、積が有限の正の値かを返す
  */
 bool EnemyAnimator::HasAttackPlaybackSpeed() const
 {
-	if (!IsEnabled() || !mSkeletalMeshRenderer || !mSkeletalMeshRenderer->IsEnabled() ||
-		!mSkeletalMeshRenderer->GetMesh()) return false;
-	const float playbackSpeed = mSkeletalMeshRenderer->GetPlaybackSpeed();
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!IsEnabled() || !animator || !animator->IsEnabled() || !animator->HasSkeleton()) return false;
+	const float playbackSpeed = animator->GetPlaybackSpeed();
 	const float speed = playbackSpeed * mAttackAnimationSpeed;
 	return playbackSpeed > 0.0f && mAttackAnimationSpeed > 0.0f && std::isfinite(speed) && speed > 0.0f;
 }
@@ -114,7 +114,7 @@ bool EnemyAnimator::HasAttackPlaybackSpeed() const
 bool EnemyAnimator::CanPlayAttack()
 {
 	const auto clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
-		? mSkeletalMeshRenderer->LoadAnimationClip(mAttackAnimationKey) : nullptr;
+		? Animator::LoadAnimationClip(mAttackAnimationKey) : nullptr;
 	const bool valid = clip && clip->IsValid() && std::isfinite(clip->GetDurationSeconds()) && clip->GetDurationSeconds() > 0;
 	if (!valid && !mWarnedInvalidAttack) std::cerr << "Cannot play attack animation: " << mAttackAnimationKey << '\n';
 	mWarnedInvalidAttack = !valid;
@@ -124,14 +124,15 @@ bool EnemyAnimator::CanPlayAttack()
 /**
  * @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する
  * @details
- * - 直前に描画した姿勢の番号を控え、前の振りと区別する
+ * - 直前に評価した姿勢の番号を控え、前の振りと区別する
  * - ループを切り、攻撃用の速度と補間秒数で振り直す
  */
 void EnemyAnimator::RestartAttackAnimation()
 {
-	if (!mSkeletalMeshRenderer) return;
-	mSwingStartSerial = mSkeletalMeshRenderer->GetPoseRecord().serial;
-	mSkeletalMeshRenderer->SetLoop(false);
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer) return;
+	mSwingStartSerial = renderer->GetPoseRecord().serial;
+	renderer->SetLoop(false);
 	PlayAnimation(mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
 }
 
@@ -143,21 +144,23 @@ void EnemyAnimator::RestartAttackAnimation()
  */
 bool EnemyAnimator::IsAttackPlaying() const
 {
-	if (!HasAttackPlaybackSpeed()) return false;
-	const auto* clip = mSkeletalMeshRenderer->GetPlayingClip();
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer || !HasAttackPlaybackSpeed()) return false;
+	const auto* clip = renderer->GetPlayingClip();
 	return clip && clip->key == mAttackAnimationKey;
 }
 
 /**
- * @brief 今回の振りで描画した攻撃姿勢だけを返す。標的や刃の形状が消えても読める
+ * @brief 今回の振りで評価した攻撃姿勢だけを返す。標的や刃の形状が消えても読める
  * @details
- * - 最後の描画記録からクリップの時刻を読む
+ * - 最後に評価した姿勢の記録からクリップの時刻を読む
  * - 振り始めに控えた記録、ループ中、攻撃以外のクリップを除き、今回の振りの時刻情報を返す
  */
 const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 {
-	if (!mSkeletalMeshRenderer) return nullptr;
-	const auto& pose = mSkeletalMeshRenderer->GetPoseRecord();
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer) return nullptr;
+	const auto& pose = renderer->GetPoseRecord();
 	const auto& track = pose.currentClipTime;
 	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mAttackAnimationKey) return nullptr;
 	return &*track;
@@ -185,7 +188,8 @@ void EnemyAnimator::UpdateRuntime()
  */
 void EnemyAnimator::UpdateAnimation()
 {
-	if (!mEnemyAIController || !mSkeletalMeshRenderer)
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!mEnemyAIController || !renderer)
 	{
 		return;
 	}
@@ -232,11 +236,11 @@ void EnemyAnimator::UpdateAnimation()
 	// 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
 	// 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
 	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
-	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack && !isPeeking);
+	renderer->SetLoop(state != EnemyStateType::Attack && !isPeeking);
 	if (desiredAnimationKey == mCurrentAnimationKey)
 	{
 		// Inspectorで速度を調整したときに再生中のモーションへすぐ反映されるよう、切り替えが無くても毎フレーム設定し直す。
-		mSkeletalMeshRenderer->SetAnimationSpeed(desiredSpeed);
+		renderer->SetAnimationSpeed(desiredSpeed);
 		return;
 	}
 
@@ -252,16 +256,18 @@ void EnemyAnimator::UpdateAnimation()
  */
 void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
 {
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer) return;
 	if (mCurrentAnimationKey.empty())
 	{
 		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。
-		mSkeletalMeshRenderer->SetAnimation(desiredAnimationKey, desiredSpeed);
+		renderer->SetAnimation(desiredAnimationKey, desiredSpeed);
 	}
 	else
 	{
-		mSkeletalMeshRenderer->BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
+		renderer->BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
 	}
-	mSkeletalMeshRenderer->Play();
+	renderer->Play();
 	mCurrentAnimationKey = desiredAnimationKey;
 }
 
@@ -272,7 +278,8 @@ void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float 
  */
 void EnemyAnimator::UpdatePeekArm()
 {
-	if (!mEnemyPeekPlanner || !mSkeletalMeshRenderer)
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!mEnemyPeekPlanner || !renderer)
 	{
 		return;
 	}
@@ -285,14 +292,14 @@ void EnemyAnimator::UpdatePeekArm()
 	}
 
 	// 補間中も、時刻は新しく始めた覗き込みのクリップのものが返る。
-	const float weight = EnemyPeekPlanner::CalculateContactWeight(peek->clip, mSkeletalMeshRenderer->GetAnimationTime());
+	const float weight = EnemyPeekPlanner::CalculateContactWeight(peek->clip, renderer->GetAnimationTime());
 	// 割合がほぼ0の間（手を伸ばす前と戻した後）は、腕をアニメーションのまま描かせる。
 	if (weight <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
 	// ずれは毎フレーム今の立ち位置と向きから測り直し、立ち位置へ着いたときのわずかなずれも埋める。
-	mSkeletalMeshRenderer->SetLimbIK(mEnemyPeekPlanner->CalculateWristCorrection(*peek), weight, mPeekArmSettings);
+	renderer->SetLimbIK(mEnemyPeekPlanner->CalculateWristCorrection(*peek), weight, mPeekArmSettings);
 }
 
 /**
@@ -302,7 +309,8 @@ void EnemyAnimator::UpdatePeekArm()
  */
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
-	if (!mSkeletalMeshRenderer)
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer)
 	{
 		return;
 	}
@@ -332,7 +340,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	{
 		return;
 	}
-	mSkeletalMeshRenderer->SetLookAt(mLookPosition, mLookWeight, mLookAtSettings);
+	renderer->SetLookAt(mLookPosition, mLookWeight, mLookAtSettings);
 }
 
 /**
@@ -387,11 +395,12 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 	return 0.0f;
 }
 
-/** @brief 設定された頭の骨の名前を Renderer に渡し、描画した骨の位置と正面方向を読む */
-bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward) const
+/** @brief 設定された頭の骨の名前を Renderer に渡し、評価した骨の位置と正面方向を読む */
+bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
+	bool useEvaluatedPlacement) const
 {
-	return mSkeletalMeshRenderer &&
-		mSkeletalMeshRenderer->TryGetNodeWorldPose(mLookAtSettings.headNodeName, position, forward);
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	return renderer && renderer->TryGetNodeWorldPose(mLookAtSettings.headNodeName, position, forward, useEvaluatedPlacement);
 }
 
 /**
