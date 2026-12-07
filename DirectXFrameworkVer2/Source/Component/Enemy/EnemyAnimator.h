@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+class Animator;
 class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
@@ -62,11 +63,12 @@ private:
 	bool HasAttackPlaybackSpeed() const;
 	/**
 	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えでは姿勢を補間する
+	 * @param animator 同じ GameObject の再生を管理するコンポーネント
 	 * @param key 再生するクリップの登録名
 	 * @param speed この動作に使う再生速度の倍率
 	 * @param fadeSeconds 切り替えにかける秒数
 	 */
-	void PlayAnimation(const std::string& key, float speed, float fadeSeconds);
+	void PlayAnimation(Animator& animator, const std::string& key, float speed, float fadeSeconds);
 	/**
 	 * @brief 覗き込みの最中に、腕のIKで左手を家具の掌の点へ合わせる
 	 *

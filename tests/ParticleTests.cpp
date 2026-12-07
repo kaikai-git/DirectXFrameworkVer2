@@ -17,6 +17,7 @@
 #include "Render/Particle/ParticleEffect.h"
 #include "Render/Particle/ParticleEffectLibrary.h"
 #include "Render/Particle/ParticleSystem.h"
+#include "Physics/RandomUtility.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
@@ -31,6 +32,8 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <iomanip>
+#include <sstream>
 #include <limits>
 #include <memory>
 #include <string>
@@ -717,9 +720,10 @@ namespace
 			const int healthBefore = health->GetCurrentHealth();
 			attack->BeginSwing();
 			weapon->ResetSwing();
-			skin->SetAnimation("Warden_Player_Overhead_v26");
-			skin->SetLoop(false);
-			skin->SetAnimationPhase(67.0f / 150.0f);
+			auto* playback = enemy->GetComponent<Animator>();
+			playback->SetAnimation("Warden_Player_Overhead_v26");
+			playback->SetLoop(false);
+			playback->SetAnimationPhase(67.0f / 150.0f);
 			enemy->LateUpdateEditor(0.0f);
 			skin->Draw(&renderer);
 			Vector3 contactPosition;
@@ -778,8 +782,9 @@ namespace
 		Require(enemy && meat, "AlphaScene must contain the enemy and the meat");
 		auto* attack = enemy->GetComponent<EnemyAttack>();
 		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		auto* playback = enemy->GetComponent<Animator>();
 		auto* meatBlood = meat->GetComponent<BloodEmitter>();
-		Require(attack && meshRenderer && meatBlood, "Attack, skeletal mesh and the meat's blood emitter");
+		Require(attack && meshRenderer && playback && meatBlood, "Attack, skeletal mesh and the meat's blood emitter");
 		Require(attack->GetChopTarget() == meat, "Enemy chops the meat");
 		const std::string bloodName = "Particle_" + meatBlood->GetBloodEffectName();
 		const std::string mistName = "Particle_" + meatBlood->GetMistEffectName();
@@ -794,18 +799,18 @@ namespace
 		bool hasChopped = false;
 		for (int frame = 0; frame < 180 && !hasChopped; ++frame)
 		{
-			const float before = meshRenderer->GetAnimationTime();
-			StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), DeltaTime);
+			const float before = playback->GetAnimationTime();
+			StepRuntime(playback, DeltaTime);
 			meshRenderer->GetOwner()->LateUpdateRuntime();
 			meshRenderer->Draw(&renderer);
-			hasChopped = before < FirstChopTime && FirstChopTime <= meshRenderer->GetAnimationTime();
+			hasChopped = before < FirstChopTime && FirstChopTime <= playback->GetAnimationTime();
 			if (!hasChopped)
 			{
 				Require(FindBurst(scene, bloodName) == nullptr, "No blood before the cleaver comes down");
 				continue;
 			}
 			Matrix nodeToWorld;
-			Require(meshRenderer->TryGetNodeWorldMatrix("prop_cleaver", nodeToWorld) &&
+			Require(playback->TryGetNodeWorldMatrix("prop_cleaver", nodeToWorld) &&
 				WeaponSparkEmitter::TryFindLowestPoint(blade, nodeToWorld, bladeAtChop), "Cleaver pose at the chop");
 		}
 		Require(hasChopped, "Cook animation reaches the first chop");
@@ -866,9 +871,10 @@ namespace
 	 * @param renderer スキニングに使うRenderer
 	 * @param velocity 1秒あたりの移動量
 	 * @param frameCount 進めるフレーム数
+	 * @param recordSparks true なら、そのフレームに出た火花の位置と個数を比較用に出力する
 	 * @return 期間中に同時に存在した火花の最大数
 	 */
-	std::size_t StepEnemy(GameObject* enemy, Renderer& renderer, const Vector3& velocity, int frameCount)
+	std::size_t StepEnemy(GameObject* enemy, Renderer& renderer, const Vector3& velocity, int frameCount, bool recordSparks = false)
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
 		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
@@ -882,7 +888,22 @@ namespace
 			meshRenderer->GetOwner()->LateUpdateRuntime();
 			meshRenderer->Draw(&renderer);
 			StepRuntime(emitter, DeltaTime);
-			maximumCount = (std::max)(maximumCount, emitter->GetSparks().GetParticles().size());
+			const auto& sparks = emitter->GetSparks().GetParticles();
+			if (recordSparks)
+			{
+				std::ostringstream positions;
+				positions << std::setprecision(std::numeric_limits<float>::max_digits10);
+				std::size_t emittedCount = 0;
+				for (const auto& spark : sparks)
+				{
+					// 発生したフレームでは既存の粒を先に進めるので、経過時間0の粒だけを記録する。
+					if (spark.age != 0.0f) continue;
+					++emittedCount;
+					positions << ' ' << spark.position.x << ' ' << spark.position.y << ' ' << spark.position.z;
+				}
+				std::cout << "SparkFrame " << frame << ' ' << emittedCount << positions.str() << '\n';
+			}
+			maximumCount = (std::max)(maximumCount, sparks.size());
 		}
 		return maximumCount;
 	}
@@ -907,9 +928,9 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
-		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		auto* playback = enemy->GetComponent<Animator>();
 		auto* emitter = enemy->GetComponent<WeaponSparkEmitter>();
-		Require(meshRenderer && emitter, "Enemy must have its skeletal mesh and the weapon spark emitter");
+		Require(playback && emitter, "Enemy must have its animator and the weapon spark emitter");
 
 		// 家の床や壁に当たらないよう、ステージから離れた場所に十分広い床を置く。
 		const Vector3 enemyPosition(0.0f, -1000.0f, 0.0f);
@@ -923,13 +944,15 @@ namespace
 		forward.y = 0.0f;
 		forward.Normalize();
 
-		meshRenderer->SetLoop(true);
-		meshRenderer->SetAnimation("Warden_DragWalk_v30");
-		meshRenderer->Play();
+		playback->SetLoop(true);
+		playback->SetAnimation("Warden_DragWalk_v30");
+		playback->Play();
 		emitter->StartRuntime();
 
 		// シーンの歩く速さ（14単位/秒）で1秒歩くと、刃が床をこすって火花と光が出る。
-		const std::size_t walkingCount = StepEnemy(enemy, renderer, forward * 14.0f, 60);
+		// 改修前後で出るフレームと位置を照合できるよう、この試験だけ乱数の種を固定する。
+		RandomUtility::GetEngine().seed(5);
+		const std::size_t walkingCount = StepEnemy(enemy, renderer, forward * 14.0f, 60, true);
 		std::cout << "sparks while walking: max " << walkingCount << ", glows " << emitter->GetGlows().GetParticles().size() << '\n';
 		Require(emitter->IsTouchingFloor(), "Dragged cleaver must touch the floor");
 		Require(walkingCount > 0, "Dragging the cleaver must emit sparks");
@@ -941,13 +964,13 @@ namespace
 		}
 
 		// アニメーションも移動も止めると刃先が動かないため、新しい粒は出ず、残りも寿命の上限0.55秒を過ぎて消える。
-		meshRenderer->Pause();
+		playback->Pause();
 		StepEnemy(enemy, renderer, Vector3::Zero, 40);
 		Require(emitter->IsTouchingFloor() && emitter->GetSparks().GetParticles().empty() && emitter->GetGlows().GetParticles().empty(),
 			"Standing still must stop the sparks and the glow");
 
 		// 床の上10単位へ浮かせて歩くと、刃が床に届かないため粒は出ない。
-		meshRenderer->Play();
+		playback->Play();
 		enemy->GetTransform()->SetWorldPosition(enemyPosition + Vector3(0.0f, 10.0f, 0.0f));
 		const std::size_t liftedCount = StepEnemy(enemy, renderer, forward * 14.0f, 40);
 		Require(!emitter->IsTouchingFloor() && liftedCount == 0 && emitter->GetGlows().GetParticles().empty(), "Cleaver above the floor must not emit");

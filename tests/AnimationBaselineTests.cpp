@@ -134,8 +134,8 @@ namespace
 		auto* mover = enemy.AddComponent<EnemyMover>();
 		auto* attack = enemy.AddComponent<EnemyAttack>();
 		auto* health = player.AddComponent<PlayerHealth>();
-		enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "");
+		auto* playback = enemy.AddComponent<Animator>();
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
 		auto* animator = enemy.AddComponent<EnemyAnimator>();
 		enemy.StartRuntime();
 		EnemyAIContext context;
@@ -166,12 +166,12 @@ namespace
 		machine.Update(0.1f);
 		StepRuntime(mover, 0.1f);
 		Require((enemy.GetTransform()->GetForward() - Vector3::UnitX).Length() < DirectionTolerance, "Retain direction while swinging");
-		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 1.0f);
+		StepRuntime(playback, 1.0f);
 		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&renderer);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Fast attack waits for follow-through");
-		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 0.4f);
+		StepRuntime(playback, 0.4f);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Wait for drawn end");
 		skin->GetOwner()->LateUpdateRuntime();
@@ -183,7 +183,7 @@ namespace
 		Require(machine.GetCurrentState() == EnemyStateType::Attack &&
 			(enemy.GetTransform()->GetForward() + Vector3::UnitZ).Length() < DirectionTolerance, "Re-aim only on the next swing");
 		machine.Update(0.2f);
-		Require(machine.GetCurrentState() == EnemyStateType::Attack && skin->GetAnimationTime() == 0, "Restart from zero, ignore preceding end pose");
+		Require(machine.GetCurrentState() == EnemyStateType::Attack && playback->GetAnimationTime() == 0, "Restart from zero, ignore preceding end pose");
 		machine.Update(0.31f);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase, "No drawn progress returns to chase");
 	}
@@ -261,12 +261,13 @@ namespace
 		body.SetTimeScale(static_cast<float>(scale));
 		body.GetTransform()->SetLocalScale(0.17f, 0.17f, 0.17f);
 		body.GetTransform()->SetLocalRotation(0.0f, 0.4f, 0.0f);
-		body.AddComponent<Animator>();
-		auto* skin = body.AddComponent<SkeletalMeshRenderer>(0, model, warden ? "Warden_DragWalk_v30" : "Captive_Walk_v01");
+		auto* playback = body.AddComponent<Animator>();
+		auto* skin = body.AddComponent<SkeletalMeshRenderer>(0, model);
+		playback->SetAnimation(warden ? "Warden_DragWalk_v30" : "Captive_Walk_v01");
 		auto* events = body.AddComponent<EventLog>(10);
-		skin->SetAnimationPhase(0.85f);
-		SkeletalMeshRenderer::LimbIKSettings arm;
-		SkeletalMeshRenderer::LookAtSettings gaze;
+		playback->SetAnimationPhase(0.85f);
+		LimbIKSettings arm;
+		LookAtSettings gaze;
 		if (!warden)
 		{
 			arm.upperNodeName = "UpperArm.L";
@@ -282,22 +283,22 @@ namespace
 		{
 			// 同じ入力フレームで切り替えると、倍率ごとに異なる位相からフェードが始まる。
 			if (frame == 6)
-				skin->BlendToAnimation(warden ? "Warden_DragStride_v30" : "Captive_Run_v01", 0.3f, 1.25f);
+				playback->BlendToAnimation(warden ? "Warden_DragStride_v30" : "Captive_Run_v01", 0.3f, 1.25f);
 			body.GetTransform()->SetWorldPosition(Vector3(2.0f + frame, -3.0f, 5.0f));
 			StepRuntime(body, 0.1f);
-			skin->SetLimbIK(Vector3(0.0f, -2.0f, 1.0f), 0.75f, arm);
-			skin->SetLookAt(Vector3(50.0f, 20.0f, 30.0f), 0.5f, gaze);
+			playback->SetLimbIK(Vector3(0.0f, -2.0f, 1.0f), 0.75f, arm);
+			playback->SetLookAt(Vector3(50.0f, 20.0f, 30.0f), 0.5f, gaze);
 			body.LateUpdateRuntime();
 			skin->Draw(&renderer);
 
 			const Matrix world = body.GetTransform()->GetWorldMatrix();
 			// テストのモデル補正は単位行列。描画済みの骨から配置だけを取り除くとモデル空間になる。
 			const Matrix worldToModel = world.Invert();
-			Json sample = {{"body", MatrixValues(world)}, {"time", skin->GetAnimationTime()}, {"events", events->mEvents}};
+			Json sample = {{"body", MatrixValues(world)}, {"time", playback->GetAnimationTime()}, {"events", events->mEvents}};
 			for (const std::string& bone : bones)
 			{
 				Matrix node;
-				Require(skin->TryGetNodeWorldMatrix(bone, node), "Missing drawn bone: " + model + "/" + bone);
+				Require(playback->TryGetNodeWorldMatrix(bone, node), "Missing drawn bone: " + model + "/" + bone);
 				sample["bones"][bone] = MatrixValues(node * worldToModel);
 			}
 			// 頭と左右の手首は、配置とIKの両方を含むワールド空間でも比較する。
@@ -306,7 +307,7 @@ namespace
 			for (const auto* name : {gaze.headNodeName.c_str(), leftHand, rightHand})
 			{
 				Matrix node;
-				Require(skin->TryGetNodeWorldMatrix(name, node), std::string("Missing IK node: ") + name);
+				Require(playback->TryGetNodeWorldMatrix(name, node), std::string("Missing IK node: ") + name);
 				sample["world"][name] = MatrixValues(node);
 			}
 			frames.push_back(std::move(sample));
@@ -341,8 +342,9 @@ namespace
 		// 基準の足元座標を保ったまま、プレイヤーと同じ高さ・半径の移動カプセルを置く。
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x", 0}, {"y", 9.0f}, {"z", 0}}}, {"Height", 18.0f}, {"Radius", 3.2f}});
-		enemy->AddComponent<Animator>();
-		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_DragWalk_v30");
+		auto* playback = enemy->AddComponent<Animator>();
+		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		playback->SetAnimation("Warden_DragWalk_v30");
 		// 選択用の敵の原点は基準入力と同じにして、描画する鉈に実シーンの縮尺と正面補正を掛ける。
 		skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 		AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
@@ -407,7 +409,7 @@ namespace
 			if (startFrame >= 0 && driver->mMachine.GetCurrentState() == EnemyStateType::Chase)
 			{
 				if (!record.contains("hit")) record["hit"] = nullptr;
-				Require(skin->GetPoseRecord().currentClipTime->hasReachedEnd, "Only the naturally completed swing resumes chase");
+				Require(playback->GetPoseRecord().currentClipTime->hasReachedEnd, "Only the naturally completed swing resumes chase");
 				record["chase"] = stamp;
 				// 状態機械が参照するこの試験の黒板を破棄する前に、敵から状態機械を外す。
 				enemy->RemoveComponent(driver);
@@ -434,10 +436,11 @@ namespace
 		enemy.SetTimeScale(static_cast<float>(scale));
 		enemy.GetTransform()->SetWorldPosition(origin);
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
-		enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
+		auto* playback = enemy.AddComponent<Animator>();
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		playback->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetLocalRenderMatrix(Matrix::CreateRotationY(DirectX::XM_PI));
-		skin->SetLoop(false);
+		playback->SetLoop(false);
 		GameObject bladeChild;
 		auto* weapon = AttachTestBlade(enemy, bladeChild);
 		Vector3 contactPosition;
@@ -459,14 +462,14 @@ namespace
 			const bool blocked = scenario == 2;
 			barrier->SetEnabled(blocked);
 			player.GetTransform()->SetWorldPosition(origin + Vector3(0, 0, behind ? -20.0f : 20.0f));
-			skin->SetAnimation("Warden_Player_Overhead_v26");
+			playback->SetAnimation("Warden_Player_Overhead_v26");
 			weapon->ResetSwing();
 			attack->BeginSwing();
 			const int before = health->GetCurrentHealth();
 			int overlaps = 0;
 			int applications = 0;
 			// 倍率2でも描画はフレームに一度。実際の更新入口から同じクリップ秒まで進める。
-			for (int frame = 0; frame < 180 / scale && skin->GetAnimationTime() < 82.0f / 60.0f; ++frame)
+			for (int frame = 0; frame < 180 / scale && playback->GetAnimationTime() < 82.0f / 60.0f; ++frame)
 			{
 				StepRuntime(enemy, 1.0f / 60.0f);
 				enemy.LateUpdateRuntime();
@@ -490,12 +493,12 @@ namespace
 		player.GetTransform()->SetWorldPosition(origin);
 		weapon->ResetSwing();
 		attack->BeginSwing();
-		skin->SetAnimation("Warden_Player_Overhead_v26");
-		skin->SetAnimationPhase(52.0f / 150.0f);
+		playback->SetAnimation("Warden_Player_Overhead_v26");
+		playback->SetAnimationPhase(52.0f / 150.0f);
 		enemy.LateUpdateRuntime();
 		enemy.Draw(&renderer);
 		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before the downswing");
-		const auto& beforeSkip = skin->GetPoseRecord().currentClipTime.value();
+		const auto& beforeSkip = playback->GetPoseRecord().currentClipTime.value();
 		const float secondsPastEnd = beforeSkip.hitboxRange.value().end - beforeSkip.clipTime + 1.0f / 60.0f;
 		StepRuntime(enemy, secondsPastEnd / scale);
 		enemy.LateUpdateRuntime();
@@ -537,10 +540,11 @@ namespace
 			auto* enemy = GameObject::Instantiate("FurnitureSwingEnemy");
 			enemy->SetTimeScale(static_cast<float>(scale));
 			enemy->GetTransform()->SetWorldPosition(origin);
-			enemy->AddComponent<Animator>();
-			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
+			auto* playback = enemy->AddComponent<Animator>();
+			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+			playback->SetAnimation("Warden_Player_Overhead_v26");
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
-			skin->SetLoop(false);
+			playback->SetLoop(false);
 			auto* attack = enemy->AddComponent<EnemyAttack>();
 			attack->LoadComponent(settings);
 			AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
@@ -587,7 +591,7 @@ namespace
 			bool broken = false;
 			for (int frame = 0; frame < 180 && driver->mMachine.GetCurrentState() == EnemyStateType::Attack; ++frame)
 			{
-				const float sampledSeconds = skin->GetAnimationTime();
+				const float sampledSeconds = playback->GetAnimationTime();
 				StepRuntime(*enemy, 1.0f / 60.0f);
 				if (!removeTable && !broken && !breakable->CanBreak())
 				{

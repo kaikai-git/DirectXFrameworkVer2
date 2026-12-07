@@ -1,19 +1,78 @@
-﻿#include "ComponentFactory.h"
+﻿#include "Animation/Animator.h"
+#include "BreakableTableBehaviour.h"
+#include "ComponentFactory.h"
+#include "Enemy/EnemyAIController.h"
+#include "Enemy/EnemyMover.h"
 #include "Game.h"
 #include "GameObject.h"
 #include "SceneManager.h"
-#include "SkeletalMeshRenderer.h"
+#include "NavMeshAgent.h"
+#include "PlayerMover.h"
+#include "Transform.h"
 #include "TestSupport.h"
 #include <chrono>
 #include <iostream>
 
+namespace
+{
+	/**
+	 * @brief 読み込んだ AlphaScene の Warden が最初の攻撃で台所の机を壊せることを確かめる
+	 * @details
+	 * - 敵とプレイヤーを机の両側に置き、巡回から追跡に入る条件をそろえる
+	 * - 本番のゲームループで進め、Warden の攻撃クリップと机の破壊を確認する
+	 * @param game 更新と描画を実行するゲーム
+	 * @param scene 読み込んだ AlphaScene
+	 * @param enemy 配布シーンの Warden
+	 */
+	void TestFirstWardenAttack(Game& game, Scene& scene, GameObject& enemy)
+	{
+		using DirectX::SimpleMath::Vector3;
+		auto* ai = enemy.GetComponent<EnemyAIController>();
+		const auto* animator = enemy.GetComponent<Animator>();
+		auto* mover = enemy.GetComponent<EnemyMover>();
+		auto* agent = enemy.GetComponent<NavMeshAgent>();
+		auto* player = scene.FindGameObjectWithTag(Tag::Player);
+		auto* playerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
+		auto* table = scene.FindGameObject("Table");
+		const auto* breakable = table ? table->GetComponent<BreakableTableBehaviour>() : nullptr;
+		Require(ai && animator && mover && agent && playerMover && breakable && breakable->CanBreak(),
+			"AlphaScene kitchen attack components");
+
+		// 机を狙える台所の両側へ置き、経路移動やプレイヤー操作で位置がずれないようにする。
+		enemy.GetTransform()->SetWorldPosition(Vector3(71.691f, -9.948158f, 128.981f));
+		const Vector3 playerPosition(71.691f, -9.948158f, 160.981f);
+		enemy.GetTransform()->LookAt(playerPosition);
+		player->GetTransform()->SetWorldPosition(playerPosition);
+		mover->SetEnabled(false);
+		agent->SetEnabled(false);
+		playerMover->SetEnabled(false);
+		// 起動試験では照明の具合を待たずに、視界に入ると追跡へ移るようにする。
+		ai->LoadComponent({{"SuspicionIncrease", 10.0f}, {"MinimumVisibility", 1.0f}});
+		ai->ForcePatrol();
+
+		bool evaluatedAttack = false;
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+		while (breakable->CanBreak() && std::chrono::steady_clock::now() < deadline)
+		{
+			game.Update();
+			const auto& pose = animator->GetPoseRecord().currentClipTime;
+			evaluatedAttack |= ai->GetCurrentState() == EnemyStateType::Attack &&
+				pose && pose->clipKey == "Warden_Player_Overhead_v26" && !pose->isLooping;
+			game.Draw();
+			game.EndFrame();
+		}
+		Require(evaluatedAttack, "Warden must enter its first attack and publish the non-looping pose");
+		Require(!breakable->CanBreak(), "The first downswing must break the kitchen table");
+	}
+}
+
 /**
- * @brief 本番のゲームループでタイトルからロードを通り、AlphaSceneの初回描画で敵の頭まで評価されたことを確かめる
+ * @brief 本番のゲームループでタイトルからロードを通り、AlphaSceneの初回描画と Warden の最初の攻撃を確かめる
  * @details
  * - 構成ごとの初期シーンを開き、タイトルをPlayで描画する
  * - ステージへのロードを要求し、完了まで描画とフレーム末処理を繰り返す
- * - 最初のゲーム画面を描画し、カメラと敵の描画済み姿勢を確認する
- * @return シーン遷移と最初の描画が完了した場合は0
+ * - 最初のゲーム画面を描画し、頭の姿勢が評価されたことと最初の攻撃を確認する
+ * @return シーン遷移と最初の攻撃が完了した場合は0
  */
 int main()
 {
@@ -55,13 +114,14 @@ int main()
 		game.Draw();
 		auto* enemy = scenes.GetCurrentScene()->FindGameObject("Enemy");
 		Require(enemy && window.GetTargetCamera(), "AlphaScene enemy and GameView camera");
-		auto* skin = enemy->GetComponent<SkeletalMeshRenderer>();
+		const auto* animator = enemy->GetComponent<Animator>();
 		DirectX::SimpleMath::Matrix head;
-		Require(skin && skin->TryGetNodeWorldMatrix("head", head), "AlphaScene first draw");
+		Require(animator && animator->TryGetNodeWorldMatrix("head", head), "AlphaScene first draw");
 		game.EndFrame();
+		TestFirstWardenAttack(game, *scenes.GetCurrentScene(), *enemy);
 		scenes.Uninit();
 		window.UninitWindow();
-		std::cout << "PASS: Title -> LoadingScene -> AlphaScene first draw" << std::endl;
+		std::cout << "PASS: Title -> LoadingScene -> AlphaScene first draw -> Warden first attack" << std::endl;
 		std::_Exit(0);
 	}
 	catch (const std::exception& error)

@@ -90,6 +90,8 @@ public:
 	 * @return この Animator の再生状態への読み取り専用の参照
 	 */
 	const AnimationBlender& GetBlender() const { return mBlender; }
+	/** @return 現在のクリップの再生時刻（秒）。ループ中はクリップ内の時刻を返す */
+	float GetAnimationTime() const { return mBlender.GetTime(); }
 	/** @return 全クリップに共通の再生速度の倍率 */
 	float GetPlaybackSpeed() const { return mPlaybackSpeed; }
 	/** @return 通常更新でクリップの時刻を進める設定なら true */

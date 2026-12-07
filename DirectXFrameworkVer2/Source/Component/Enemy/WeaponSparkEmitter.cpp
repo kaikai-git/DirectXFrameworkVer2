@@ -1,5 +1,6 @@
 ﻿#include "WeaponSparkEmitter.h"
 #include "System/GameLoop/GameTime.h"
+#include "Animation/Animator.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -63,7 +64,6 @@ WeaponSparkEmitter::WeaponSparkEmitter(GameObject* owner, int updateOrder)
 
 void WeaponSparkEmitter::StartRuntime()
 {
-	mMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	// 前回のPlayから設定やモデルが変わっていても、古い頂点を使い続けないよう読み込み直させる。
 	mLoadedMesh = nullptr;
 	EnsureEffects();
@@ -89,7 +89,7 @@ void WeaponSparkEmitter::UpdateRuntime()
 	Vector3 contactPoint;
 	float floorHeight = 0.0f;
 	mHasContactPoint = UpdateContact(contactPoint, floorHeight);
-	// モデルが無い、またはまだ一度も描画されておらず刃の姿勢が取れない間は、移動量の基準も捨てる。
+	// モデルや評価済みの骨が無く、刃の姿勢が取れない間は、移動量の基準も捨てる。
 	// 古い接点を残すと、次に姿勢が取れたフレームでその間の移動をまとめてこすったとみなしてしまう。
 	if (!mHasContactPoint)
 	{
@@ -155,28 +155,19 @@ void WeaponSparkEmitter::EnsureEffects()
 	}
 }
 
-bool WeaponSparkEmitter::EnsureBladeVertices()
+/**
+ * @details
+ * - モデルと刃の骨が同じなら前回の頂点を使う
+ * - 変わっていれば、指定した骨に追従する頂点を集め直す
+ */
+bool WeaponSparkEmitter::EnsureBladeVertices(const SkeletalMesh& mesh)
 {
-	if (!mMeshRenderer)
+	if (&mesh != mLoadedMesh || mBladeNodeName != mLoadedNodeName)
 	{
-		mMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
-		if (!mMeshRenderer)
-		{
-			return false;
-		}
-	}
-
-	const SkeletalMesh* mesh = mMeshRenderer->GetMesh();
-	if (!mesh)
-	{
-		return false;
-	}
-	if (mesh != mLoadedMesh || mBladeNodeName != mLoadedNodeName)
-	{
-		mLoadedMesh = mesh;
+		mLoadedMesh = &mesh;
 		mLoadedNodeName = mBladeNodeName;
 		// 見つからない場合も読み込み直すまで同じ結果になるため、警告はモデルかノード名が変わったときだけ出す。
-		if (!mesh->CollectNodeVertexPositions(mBladeNodeName, BladeVertexMinimumWeight, mBladePositions))
+		if (!mesh.CollectNodeVertexPositions(mBladeNodeName, BladeVertexMinimumWeight, mBladePositions))
 		{
 			std::cerr << "WeaponSparkEmitter: no vertices are bound to blade node '" << mBladeNodeName << "'." << std::endl;
 		}
@@ -184,12 +175,23 @@ bool WeaponSparkEmitter::EnsureBladeVertices()
 	return !mBladePositions.empty();
 }
 
+/**
+ * @details
+ * - 描画するモデルの頂点と、そのモデルを評価した Animator の骨がそろっていなければ終了する
+ * - 刃の頂点をワールド空間へ移して、一番低い点を選ぶ
+ * - 接点から床までを調べ、届く範囲に床があれば接地として記録する
+ */
 bool WeaponSparkEmitter::UpdateContact(Vector3& contactPoint, float& floorHeight)
 {
 	mIsTouchingFloor = false;
+	const auto* animator = mOwner->GetComponent<Animator>();
+	const auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!animator || !renderer || !renderer->IsPoseSourceOf(*animator)) return false;
+
+	const SkeletalMesh* mesh = renderer->GetMesh();
 	Matrix nodeToWorld;
-	if (!EnsureBladeVertices() ||
-		!mMeshRenderer->TryGetNodeWorldMatrix(mBladeNodeName, nodeToWorld) ||
+	if (!mesh || !EnsureBladeVertices(*mesh) ||
+		!animator->TryGetNodeWorldMatrix(mBladeNodeName, nodeToWorld) ||
 		!TryFindLowestPoint(mBladePositions, nodeToWorld, contactPoint))
 	{
 		return false;

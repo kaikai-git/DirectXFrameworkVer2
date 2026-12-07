@@ -162,7 +162,8 @@ namespace
 	{
 		peekScene.meshRenderer->Draw(&renderer);
 		Matrix hand;
-		Require(peekScene.meshRenderer->TryGetNodeWorldMatrix("hand.L", hand), "Warden must have hand.L");
+		const auto* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
+		Require(playback && playback->TryGetNodeWorldMatrix("hand.L", hand), "Warden must have hand.L");
 		return hand.Translation();
 	}
 
@@ -265,13 +266,13 @@ namespace
 			}
 
 			// 手を家具に置いている時刻に、腕のIKで手首が掌の点へ動いていることを確かめる。
-			if (!hasCheckedContact && peekScene.meshRenderer->GetAnimationTime() >= ContactCheckTime)
+			auto* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
+			if (!hasCheckedContact && playback->GetAnimationTime() >= ContactCheckTime)
 			{
 				hasCheckedContact = true;
 				const Vector3 correction = peekScene.planner->CalculateWristCorrection(plan);
 				const Vector3 wristWithIK = DrawAndCaptureWrist(peekScene, renderer);
 				// 次のフレームに腕の指定を出さず、再生は同じ時刻に保ってアニメーション本来の手首を得る。
-				auto* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
 				StepRuntime(playback, 0.0f);
 				playback->LateUpdateRuntime(FrameTime);
 				const Vector3 wristAnimated = DrawAndCaptureWrist(peekScene, renderer);

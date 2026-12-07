@@ -120,8 +120,8 @@ namespace
 		auto* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({{"PlayerCamera",camera->GetUUID()}, {"standingHeight",12.0f}, {"squatHeight",0.0f}});
 		// 本番のシーンと同じく、全身の描画とモーション制御を別のComponentとして組み合わせる。
-		player->AddComponent<Animator>();
-		auto* body = player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		auto* playback = player->AddComponent<Animator>();
+		player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
 		player->AddComponent<PlayerAnimator>();
 		scene->StartRuntime();
 		constexpr float FrameTime = 1.0f / 60.0f;
@@ -135,9 +135,9 @@ namespace
 		step("Idle");
 		moveInput = {0.0f,1.0f};
 		step("Walk");
-		const float walkTime = body->GetAnimationTime();
+		const float walkTime = playback->GetAnimationTime();
 		step("Walk");
-		Require(body->GetAnimationTime() > walkTime, "Distance advances stride");
+		Require(playback->GetAnimationTime() > walkTime, "Distance advances stride");
 		dashHeld = true;
 		step("Run");
 		dashHeld = false;

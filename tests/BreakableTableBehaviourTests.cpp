@@ -76,12 +76,13 @@ namespace
 		enemy->GetTransform()->SetWorldPosition(enemyPosition);
 		auto* attack = enemy->AddComponent<EnemyAttack>();
 		auto* mover = enemy->AddComponent<EnemyMover>();
-		enemy->AddComponent<Animator>();
-		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
+		auto* playback = enemy->AddComponent<Animator>();
+		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		playback->SetAnimation("Warden_Player_Overhead_v26");
 		// この経路と破片用の小型テストは机を等倍で使うため、鉈も机との比率に合わせて表示する。
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateScale(0.026f) *
 			DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
-		skin->SetLoop(false);
+		playback->SetLoop(false);
 		AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 		GameObject* player = GameObject::Instantiate("TableAttackPlayer");
 		player->GetTransform()->SetWorldPosition(playerPosition);
@@ -135,14 +136,14 @@ namespace
 		wallCollider->SetEnabled(true);
 		wallCollider->SetSize(3, 12, 0.25f);
 		constexpr float TickSeconds = 1.0f / 60.0f;
-		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 78 * TickSeconds; ++frame)
+		for (int frame = 0; frame < 180 && playback->GetAnimationTime() < 78 * TickSeconds; ++frame)
 		{
-			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			StepRuntime(playback, TickSeconds);
 			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
-		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
+		StepRuntime(playback, 2.5f);
 		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
@@ -156,8 +157,8 @@ namespace
 		Require(!attack->FindBlockingBreakable(playerPosition), "The center of the table must still be shielded");
 		Require(attack->FindBlockingBreakable(blackboard.mLastKnownPlayerPosition) == table, "The side of the table must be reachable");
 		machine.Update(0.0f);
-		skin->SetAnimation("Warden_Player_Overhead_v26");
-		skin->SetAnimationPhase(52.0f / 150.0f);
+		playback->SetAnimation("Warden_Player_Overhead_v26");
+		playback->SetAnimationPhase(52.0f / 150.0f);
 		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
@@ -169,18 +170,18 @@ namespace
 		const auto revision = navigation.GetPathRevision();
 		// 狙いを確定した後に広い壁を差し込み、実際に接触が始まっても机が壊れないことを確かめる。
 		wallCollider->SetSize(4, 12, 0.25f);
-		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 69 * TickSeconds; ++frame)
+		for (int frame = 0; frame < 180 && playback->GetAnimationTime() < 69 * TickSeconds; ++frame)
 		{
-			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			StepRuntime(playback, TickSeconds);
 			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
 		Require(breakable->CanBreak(), "Blocked contacts must not consume the swing");
 		wallCollider->SetEnabled(false);
-		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 73 * TickSeconds && breakable->CanBreak(); ++frame)
+		for (int frame = 0; frame < 180 && playback->GetAnimationTime() < 73 * TickSeconds && breakable->CanBreak(); ++frame)
 		{
-			StepRuntime(skin->GetOwner()->GetComponent<Animator>(), TickSeconds);
+			StepRuntime(playback, TickSeconds);
 			skin->GetOwner()->LateUpdateRuntime();
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
@@ -254,7 +255,7 @@ namespace
 		StepRuntime(breakable, 6.0f);
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
-		StepRuntime(skin->GetOwner()->GetComponent<Animator>(), 2.5f);
+		StepRuntime(playback, 2.5f);
 		skin->GetOwner()->LateUpdateRuntime();
 		skin->Draw(&draw);
 		machine.Update(TickSeconds);
@@ -323,7 +324,8 @@ namespace
 		auto* vision = enemy ? enemy->GetComponent<EnemyVision>() : nullptr;
 		auto* animator = enemy ? enemy->GetComponent<EnemyAnimator>() : nullptr;
 		auto* skeletalRenderer = enemy ? enemy->GetComponent<SkeletalMeshRenderer>() : nullptr;
-		Require(breakable && breakable->CanBreak() && attack && ai && vision && animator && skeletalRenderer && player,
+		auto* playback = enemy ? enemy->GetComponent<Animator>() : nullptr;
+		Require(breakable && breakable->CanBreak() && attack && ai && vision && animator && skeletalRenderer && playback && player,
 			"The Alpha kitchen must contain a breakable table, the enemy AI, and the player");
 
 		const Vector3 start(71.691f, -9.948158f, 128.981f);
@@ -358,14 +360,14 @@ namespace
 		for (int frame = 0; frame < 180 && breakable->CanBreak(); ++frame)
 		{
 			// 通常の更新順と同じくAIは前回描画した姿勢を使い、最後に更新した骨を描画する。
-			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
+			StepRuntime(playback, FrameTime);
 			StepRuntime(ai, FrameTime);
 			StepRuntime(animator, FrameTime);
 			skeletalRenderer->GetOwner()->LateUpdateRuntime();
 			skeletalRenderer->Draw(&draw);
 			if (!breakable->CanBreak())
 			{
-				const float tick = skeletalRenderer->GetAnimationTime() * 60.0f;
+				const float tick = playback->GetAnimationTime() * 60.0f;
 				Require(tick >= 53 && tick < 74, "Kitchen table breaks on a drawn downswing");
 			}
 		}
@@ -377,12 +379,12 @@ namespace
 		SoundManager::GetInstance().StopSE(SELabel::Discovery, enemy);
 		for (int frame = 0; frame < 180 && ai->GetCurrentState() == EnemyStateType::Attack; ++frame)
 		{
-			StepRuntime(skeletalRenderer->GetOwner()->GetComponent<Animator>(), FrameTime);
+			StepRuntime(playback, FrameTime);
 			skeletalRenderer->GetOwner()->LateUpdateRuntime();
 			skeletalRenderer->Draw(&draw);
 			StepRuntime(ai, FrameTime);
 		}
-		Require(skeletalRenderer->GetPoseRecord().currentClipTime->hasReachedEnd, "Draw the final attack pose before chasing");
+		Require(playback->GetPoseRecord().currentClipTime->hasReachedEnd, "Draw the final attack pose before chasing");
 		StepRuntime(animator, 0.0f);
 		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The completed attack must resume chase");
 		Require(!SoundManager::GetInstance().IsSEPlaying(SELabel::Discovery, enemy), "Returning to chase must not repeat the discovery sound");

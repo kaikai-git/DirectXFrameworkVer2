@@ -87,7 +87,8 @@ namespace
 	{
 		GameObject actor;
 		auto* animator = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", CookAnimation);
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		animator->SetAnimation(CookAnimation);
 		const Vector3 position(12.0f, 3.0f, -5.0f);
 		actor.GetTransform()->SetWorldPosition(position);
 		SoundRecorder recorder;

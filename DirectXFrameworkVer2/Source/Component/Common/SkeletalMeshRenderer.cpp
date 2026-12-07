@@ -16,21 +16,15 @@
 using namespace DirectX::SimpleMath;
 
 /**
- * @brief スケルタルメッシュ描画コンポーネントを初期化する
  * @details
  * - 影とモデルの描画設定を Inspector と保存用に登録する
- * - モデルを読み込み、Animator に姿勢の入力を渡す
- * - 初期クリップの指定があれば再生を指示する
- * @param owner 所有するゲームオブジェクト
- * @param updateOrder 更新順序
- * @param modelKey 初期モデルのアセットキー
- * @param animationKey 初期アニメーションのアセットキー
+ * - モデルを読み込み、その時点の描画配置を求める
+ * - 同じ GameObject に Animator が先に付いていれば、モデルと配置の入力を渡す
  */
 SkeletalMeshRenderer::SkeletalMeshRenderer(
 	GameObject* owner,
 	int updateOrder,
-	const std::string& modelKey,
-	const std::string& animationKey
+	const std::string& modelKey
 )
 	: Component(owner, updateOrder), mPoseSource(std::make_shared<AnimationPoseSource>())
 {
@@ -46,7 +40,6 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	{
 		ConnectAnimator(*animator);
 	}
-	if (!animationKey.empty()) SetAnimation(animationKey);
 }
 
 /**
@@ -102,84 +95,6 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	{
 		return;
 	}
-}
-
-/** @brief 同じ GameObject の Animator を探し、登録名と速度を渡してクリップを先頭に戻す */
-void SkeletalMeshRenderer::SetAnimation(const std::string& animationKey, float speed)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimation(animationKey, speed);
-}
-
-/** @brief 同じ GameObject の Animator に、切り替え先の登録名・補間秒数・再生速度を渡す */
-void SkeletalMeshRenderer::BlendToAnimation(const std::string& animationKey, float duration, float speed)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->BlendToAnimation(animationKey, duration, speed);
-}
-
-/** @brief 同じ GameObject の Animator に通常再生の停止・再開を渡す */
-void SkeletalMeshRenderer::SetPlaying(bool playing)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetPlaying(playing);
-}
-
-/** @brief 同じ GameObject の Animator に現在のクリップの速度変更を渡す */
-void SkeletalMeshRenderer::SetAnimationSpeed(float speed)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationSpeed(speed);
-}
-
-/** @brief 同じ GameObject の Animator にクリップの先頭からの進行率を渡す */
-void SkeletalMeshRenderer::SetAnimationPhase(float phase)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetAnimationPhase(phase);
-}
-
-/** @brief 同じ GameObject の Animator に終端で折り返すかどうかを渡す */
-void SkeletalMeshRenderer::SetLoop(bool loop)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLoop(loop);
-}
-
-/**
- * @details
- * - Animator がない場合や無効な場合は 0 を返す
- * - 有効なら全クリップ共通の再生倍率を返す
- */
-float SkeletalMeshRenderer::GetPlaybackSpeed() const
-{
-	const auto* animator = mOwner->GetComponent<Animator>();
-	if (!animator || !animator->IsEnabled()) return 0.0f;
-	return animator->GetPlaybackSpeed();
-}
-
-/**
- * @details
- * - 同じ GameObject に Animator がなければ 0 秒を返す
- * - Animator があれば現在のトラックのクリップ時刻を秒で返す
- */
-float SkeletalMeshRenderer::GetAnimationTime() const
-{
-	const auto* animator = mOwner->GetComponent<Animator>();
-	if (!animator) return 0.0f;
-	return animator->GetBlender().GetTime();
-}
-
-/**
- * @details
- * - Animator がない場合や通常再生が停止中・無効の場合は nullptr を返す
- * - 再生中なら現在のトラックのクリップを返す
- */
-const AnimationClip* SkeletalMeshRenderer::GetPlayingClip() const
-{
-	const auto* animator = mOwner->GetComponent<Animator>();
-	if (!animator || !animator->IsEnabled() || !animator->IsPlaying()) return nullptr;
-	return animator->GetBlender().GetClip();
-}
-
-/** @brief Animator の読み込み関数へ登録名を渡し、共有クリップを返す */
-std::shared_ptr<const AnimationClip> SkeletalMeshRenderer::LoadAnimationClip(const std::string& key) const
-{
-	return Animator::LoadAnimationClip(key);
 }
 
 void SkeletalMeshRenderer::ConnectAnimator(Animator& animator)
@@ -275,61 +190,6 @@ void SkeletalMeshRenderer::UpdateSkinIfNeeded()
 	mNeedsSkinUpload = false;
 }
 
-const PoseRecord& SkeletalMeshRenderer::GetPoseRecord() const
-{
-	static const PoseRecord EmptyPose;
-	if (const auto* animator = FindPoseAnimator()) return animator->GetPoseRecord();
-	return EmptyPose;
-}
-
-bool SkeletalMeshRenderer::TryGetPosedNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld) const
-{
-	if (const auto* animator = FindPoseAnimator())
-	{
-		return animator->TryGetNodeWorldMatrix(nodeName, nodeToWorld, true);
-	}
-	return false;
-}
-
-void SkeletalMeshRenderer::SetLookAt(const Vector3& targetPosition, float weight, const LookAtSettings& settings)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLookAt(targetPosition, weight, settings);
-}
-
-void SkeletalMeshRenderer::SetLimbIK(const Vector3& wristOffset, float weight, const LimbIKSettings& settings)
-{
-	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLimbIK(wristOffset, weight, settings);
-}
-
-/**
- * @details
- * - Animator が付いていれば、評価した骨の行列を取得する
- * - Renderer 単独では、バインド姿勢の骨を現在の描画位置に移す
- */
-bool SkeletalMeshRenderer::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld)
-{
-	if (const auto* animator = FindPoseAnimator())
-	{
-		return animator->TryGetNodeWorldMatrix(nodeName, nodeToWorld);
-	}
-	if (!mMesh || !mTransform) return false;
-
-	const int index = mMesh->FindNodeIndex(nodeName);
-	if (index < 0) return false;
-	nodeToWorld = mMesh->GetBindNodeMatrix(index) * mMesh->GetGlobalInverse() * mRenderWorld;
-	return true;
-}
-
-bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward,
-	bool useEvaluatedPlacement)
-{
-	if (const auto* animator = FindPoseAnimator())
-	{
-		return animator->TryGetNodeWorldPose(nodeName, position, forward, useEvaluatedPlacement);
-	}
-	return false;
-}
-
 /**
  * @details
  * - モデルとシェーダーが使える場合だけ、完成した姿勢を描画用の頂点に反映する
@@ -414,11 +274,16 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 	return mRenderWorld;
 }
 
+bool SkeletalMeshRenderer::IsPoseSourceOf(const Animator& animator) const
+{
+	return animator.IsUsingPoseSource(*mPoseSource);
+}
+
 const Animator* SkeletalMeshRenderer::FindPoseAnimator() const
 {
 	const auto* animator = mOwner->GetComponent<Animator>();
 	// 同じ GameObject の別モデル用の行列を渡すと、骨の番号とスキニング行列の対応が崩れる。
-	if (!animator || !animator->IsUsingPoseSource(*mPoseSource)) return nullptr;
+	if (!animator || !IsPoseSourceOf(*animator)) return nullptr;
 	return animator;
 }
 
@@ -472,9 +337,9 @@ void SkeletalMeshRenderer::DebugComponent()
 		mPendingModelKey = std::move(selectedModelKey);
 	}
 
-	if (const auto* animator = mOwner->GetComponent<Animator>())
+	if (auto* animator = mOwner->GetComponent<Animator>())
 	{
-		DrawAnimationEventEditor();
+		DrawAnimationEventEditor(*animator);
 		DrawLimbIKPreview(*animator);
 	}
 	else
@@ -526,15 +391,15 @@ void SkeletalMeshRenderer::DrawLimbIKPreview(const Animator& animator)
  * - 編集欄が閉じていれば終了し、クリップが未選択なら選択を促す
  * - クリップのイベントと現在時刻を表示し、タイムラインで指定された秒数を進行率に換算して再生位置を変える
  */
-void SkeletalMeshRenderer::DrawAnimationEventEditor()
+void SkeletalMeshRenderer::DrawAnimationEventEditor(Animator& animator)
 {
 	if (!ImGui::CollapsingHeader("アニメーションイベント"))
 	{
 		return;
 	}
 
-	const auto* animator = mOwner->GetComponent<Animator>();
-	const AnimationClip* clip = animator ? animator->GetBlender().GetClip() : nullptr;
+	// ブレンド中は切り替え先のクリップを取得し、そのイベントを編集する。
+	const AnimationClip* clip = animator.GetBlender().GetClip();
 	if (!clip)
 	{
 		ImGui::TextDisabled("イベントを編集するクリップを選んでください。");
@@ -544,13 +409,13 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor()
 	// Play中はゲームが再生を進めているため、プレビュー再生はEdit・Pause中だけ切り替えられるようにする。
 	const bool canPreviewPlay = !SceneManager::GetInstance().IsSimulationRunning();
 	float requestedTime = 0.0f;
-	if (mAnimationEventEditor.Draw(*clip, GetAnimationTime(), canPreviewPlay, requestedTime))
+	if (mAnimationEventEditor.Draw(*clip, animator.GetAnimationTime(), canPreviewPlay, requestedTime))
 	{
 		// 再生位置の指定は進行率で行うため、タイムラインで選んだ秒数をクリップの長さで割って渡す。
 		const float duration = static_cast<float>(clip->GetDurationSeconds());
 		if (duration > 0.0f)
 		{
-			SetAnimationPhase(requestedTime / duration);
+			animator.SetAnimationPhase(requestedTime / duration);
 		}
 	}
 }

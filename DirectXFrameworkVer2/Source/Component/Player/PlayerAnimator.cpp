@@ -1,6 +1,7 @@
 ﻿#include "PlayerAnimator.h"
 #include "System/GameLoop/GameTime.h"
 
+#include "Animation/Animator.h"
 #include "Asset/AssetPreloadUtility.h"
 #include "CapsuleCollider.h"
 #include "GameObject.h"
@@ -67,26 +68,31 @@ void PlayerAnimator::PreloadAnimations()
 		&mCrouchIdleAnimationKey, &mCrouchWalkAnimationKey, &mCrouchTransitionAnimationKey });
 }
 
+/**
+ * @details
+ * - 立位の目線とカプセル底面を基準にモデルの縮尺を求める
+ * - クリップを先読みし、Animator に待機の再生を指示する
+ * - 描画用のモデルの配置を設定する
+ */
 void PlayerAnimator::InitBody()
 {
-	mMover = mOwner->GetComponent<PlayerMover>();
-	mRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	const auto* mover = mOwner->GetComponent<PlayerMover>();
 	const auto* capsule = mOwner->GetComponent<CapsuleCollider>();
-	if (mMover && capsule)
+	if (mover && capsule)
 	{
 		// 高さ遷移でも足元は固定されるため、立位の保存形状から底面を一度求める。
 		mFloorHeight = capsule->GetCenter().y - capsule->GetHeight() * 0.5f;
 		// カプセル底面から立位の視点までの高さが、モデルの靴底から目までの高さと一致するよう縮尺を決める。
-		mBodyScale = (std::max)(MinBodyScale, (mMover->GetStandingHeight() - mFloorHeight) / ModelEyeHeight);
+		mBodyScale = (std::max)(MinBodyScale, (mover->GetStandingHeight() - mFloorHeight) / ModelEyeHeight);
 	}
 	PreloadAnimations();
 	mStridePhase = mCrouchAmount = mBodyYaw = 0.0f;
 	mCurrentAnimationKey = mIdleAnimationKey;
-	if (mRenderer)
+	if (auto* animator = mOwner->GetComponent<Animator>())
 	{
-		mRenderer->SetAnimation(mIdleAnimationKey);
-		mRenderer->SetAnimationPhase(0.0f);
-		mRenderer->Play();
+		animator->SetAnimation(mIdleAnimationKey);
+		animator->SetAnimationPhase(0.0f);
+		animator->Play();
 	}
 	// Edit中はUpdateRuntimeが呼ばれないため、ここで一度配置しておかないと体が足元の原点に表示される。
 	ApplyBodyPlacement();
@@ -102,19 +108,29 @@ void PlayerAnimator::StartRuntime()
 	InitBody();
 }
 
+/**
+ * @details
+ * - アニメーションに必要な移動と再生の情報がなければ終了する
+ * - 移動量としゃがみの具合に応じてクリップと再生位置を更新する
+ * - 腰の向きを移動方向へ近づけ、描画時の体の配置に反映する
+ */
 void PlayerAnimator::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	if (!mMover || !mRenderer || !mTransform) return;
+	const auto* mover = mOwner->GetComponent<PlayerMover>();
+	auto* animator = mOwner->GetComponent<Animator>();
+	if (!mover || !animator || !mTransform) return;
 
-	mCrouchAmount = mMover->GetCrouchAmount();
+	mCrouchAmount = mover->GetCrouchAmount();
 	// ワールド移動をプレイヤーのローカル空間へ戻し、旋回中も前進・後退と歩幅を判定できるようにする。
 	// PlayerMoverが無効な間は移動量が更新されず前回の値が残るため、静止として扱う。
-	Vector3 localMove = mMover->IsEnabled()
-		? Vector3::TransformNormal(mMover->GetResolvedMove(), mTransform->GetWorldMatrix().Invert())
-		: Vector3::Zero;
+	Vector3 localMove = Vector3::Zero;
+	if (mover->IsEnabled())
+	{
+		localMove = Vector3::TransformNormal(mover->GetResolvedMove(), mTransform->GetWorldMatrix().Invert());
+	}
 	localMove.y = 0.0f;
-	const bool moving = UpdateMotion(localMove, deltaTime);
+	const bool moving = UpdateMotion(*animator, localMove, mover->IsDashing(), deltaTime);
 
 	// 横移動では腰を進行側へ向け、後退時は向きを反転させず足運びを逆再生する。
 	// 後退中は横成分の符号を反転させ、後ろ向きに斜め移動しても腰が進行側と逆へねじれないようにする。
@@ -126,14 +142,19 @@ void PlayerAnimator::UpdateRuntime()
 	ApplyBodyPlacement();
 }
 
-bool PlayerAnimator::UpdateMotion(const Vector3& localMove, float deltaTime)
+/**
+ * @details
+ * - 移動量としゃがみの状態からクリップを選び、変わったときに補間を始める
+ * - 高さの変化や足運びに同期する場合は再生位置を指定し、待機中は通常再生に戻す
+ */
+bool PlayerAnimator::UpdateMotion(Animator& animator, const Vector3& localMove, bool isDashing, float deltaTime)
 {
 	// 歩幅はモデル単位で測っているため、ワールドの移動距離を体の縮尺で割ってモデル単位にそろえる。
 	const float distance = localMove.Length() / mBodyScale;
 	const bool moving = distance > MinWalkingSpeed * deltaTime;
 	const bool crouched = mCrouchAmount >= 1.0f;
 	const bool changingHeight = mCrouchAmount > 0.0f && !crouched;
-	const bool running = mMover->IsDashing() && !crouched;
+	const bool running = isDashing && !crouched;
 	const std::string* motion = crouched ? &mCrouchIdleAnimationKey : &mIdleAnimationKey;
 	if (changingHeight) motion = &mCrouchTransitionAnimationKey;
 	else if (moving) motion = crouched ? &mCrouchWalkAnimationKey : (running ? &mRunAnimationKey : &mWalkAnimationKey);
@@ -141,19 +162,19 @@ bool PlayerAnimator::UpdateMotion(const Vector3& localMove, float deltaTime)
 	if (mCurrentAnimationKey != *motion)
 	{
 		mCurrentAnimationKey = *motion;
-		mRenderer->BlendToAnimation(*motion, mCrossFadeSeconds);
+		animator.BlendToAnimation(*motion, mCrossFadeSeconds);
 	}
 
 	if (changingHeight)
 	{
 		// 同じ片道クリップを逆向きにも読めるので、天井で立ち上がりを中断しても姿勢が飛ばない。
-		mRenderer->Pause();
-		mRenderer->SetAnimationPhase(mCrouchAmount);
+		animator.Pause();
+		animator.SetAnimationPhase(mCrouchAmount);
 	}
 	else if (moving)
 	{
 		// 時間ではなく実際の移動距離で足運びを進め、足が床の上を滑って見えないようにする。
-		mRenderer->Pause();
+		animator.Pause();
 		// クランプで壁に沿った実移動が短くなれば、歩みも同じ割合で短くなる。
 		const float cycleDistance = crouched ? CrouchStepLength / CrouchStanceRatio
 			: (running ? RunStepLength / RunStanceRatio : WalkStepLength / WalkStanceRatio);
@@ -162,19 +183,25 @@ bool PlayerAnimator::UpdateMotion(const Vector3& localMove, float deltaTime)
 		mStridePhase += sign * distance / cycleDistance;
 		// ループするクリップなので0～1へ折り返す。逆向きに進めて負になった場合も正しく折り返せるようfloorを使う。
 		mStridePhase -= std::floor(mStridePhase);
-		mRenderer->SetAnimationPhase(mStridePhase);
+		animator.SetAnimationPhase(mStridePhase);
 	}
 	else
 	{
 		// 待機中は移動量に同期する必要がないため、通常どおり時間で再生する。
-		mRenderer->Play();
+		animator.Play();
 	}
 	return moving;
 }
 
+/**
+ * @details
+ * - モデルを描画するコンポーネントがなければ終了する
+ * - 腰の回転を考慮してモデルの目の位置を求め、床と視点に合わせるための配置を渡す
+ */
 void PlayerAnimator::ApplyBodyPlacement()
 {
-	if (!mRenderer) return;
+	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!renderer) return;
 
 	// モデルの書き出し向き（FBXは-Zが正面）はSkeletalMeshRendererのModelRotationOffsetが先に補正するため、
 	// ここでは+Zを正面として足元を軸に腰のひねりだけを加える。骨の上下動はカメラに返さない。
@@ -184,5 +211,5 @@ void PlayerAnimator::ApplyBodyPlacement()
 	const Vector3 eye = Vector3::TransformNormal(Vector3(0.0f, 0.0f, eyeForward * mBodyScale), facing);
 	// プレイヤー原点の真上にある視点のわずかに後ろへ目が来るよう体全体を水平にずらし、高さは足元を床にそろえる。
 	const Vector3 offset = Vector3(0.0f, mFloorHeight, -EyeBehindCamera * mBodyScale) - eye;
-	mRenderer->SetLocalRenderMatrix(Matrix::CreateScale(mBodyScale) * facing * Matrix::CreateTranslation(offset));
+	renderer->SetLocalRenderMatrix(Matrix::CreateScale(mBodyScale) * facing * Matrix::CreateTranslation(offset));
 }

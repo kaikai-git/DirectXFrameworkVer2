@@ -6,7 +6,6 @@ class GameObject;
 class Transform;
 class PlayerColliderMarker;
 class PlayerLightExposure;
-class EnemyAnimator;
 /**
  * @brief 敵の視界を担う。プレイヤーが視界内にいるかを判定
  */
@@ -26,7 +25,6 @@ private:
     GameObject* mTarget = nullptr;
     PlayerColliderMarker* mPlayerColliderMarker = nullptr;
 	PlayerLightExposure* mPlayerLightExposure = nullptr;
-	EnemyAnimator* mEnemyAnimator = nullptr;	//首を回した後の頭の姿勢を視線に使うために参照する
     float mViewDistance = 15.0f;    //視線の距離
     float mViewAngle = 90.0f;       //視野範囲
     float mEyeHeight = 1.6f;        //頭の姿勢が取れないとき（実行前・描画前・EnemyAnimatorが無い）に使う、足元からの視線の高さ

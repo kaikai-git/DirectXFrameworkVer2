@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-class SkeletalMeshRenderer;
 class SkeletalMesh;
 
 /**
@@ -29,7 +28,7 @@ class WeaponSparkEmitter : public Component
 public:
 	/**
 	 * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
-	 * @param owner 所有するゲームオブジェクト。同じGameObjectにSkeletalMeshRendererが必要
+	 * @param owner 所有するゲームオブジェクト。同じ GameObject にモデルを持つ SkeletalMeshRenderer と骨を評価する Animator が必要
 	 * @param updateOrder 更新順序
 	 */
 	WeaponSparkEmitter(GameObject* owner, int updateOrder = 100);
@@ -78,9 +77,10 @@ private:
 
 	/**
 	 * @brief 描画中のモデルが変わっていれば、刃のボーンが動かす頂点を集め直す
+	 * @param mesh 描画しているモデル
 	 * @return 刃の頂点がそろっていればtrue
 	 */
-	bool EnsureBladeVertices();
+	bool EnsureBladeVertices(const SkeletalMesh& mesh);
 
 	/**
 	 * @brief 刃の最も低い点と真下の床を調べ、床をこすっているかを更新する
@@ -99,7 +99,6 @@ private:
 	 */
 	void EmitSparks(const DirectX::SimpleMath::Vector3& origin, float floorHeight, const DirectX::SimpleMath::Vector3& horizontalMove, float deltaTime);
 
-	SkeletalMeshRenderer* mMeshRenderer = nullptr;
 	const SkeletalMesh* mLoadedMesh = nullptr;	//刃の頂点を集めたモデル。描画中のモデルと異なれば集め直す
 	std::string mLoadedNodeName;				//刃の頂点を集めたノード名。Inspectorで変えられたら集め直す
 	std::vector<DirectX::SimpleMath::Vector3> mBladePositions;	//刃のボーンが動かす頂点のノード空間での位置

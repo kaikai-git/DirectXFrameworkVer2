@@ -49,7 +49,6 @@ EnemyVision::EnemyVision(GameObject* owner, int updateOrder)
  */
 void EnemyVision::StartRuntime()
 {
-	mEnemyAnimator = mOwner->GetComponent<EnemyAnimator>();
 
     // 明示的に対象が設定されていない場合は、名前変更の影響を受けないTagでプレイヤーを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())
@@ -102,7 +101,8 @@ bool EnemyVision::TryGetEyePose(EyePose& eye, bool useEvaluatedPlacement) const
 
     DirectX::SimpleMath::Vector3 headPosition;
     DirectX::SimpleMath::Vector3 headForward;
-    if (mEnemyAnimator && mEnemyAnimator->TryGetHeadPose(headPosition, headForward, useEvaluatedPlacement))
+    const auto* enemyAnimator = mOwner->GetComponent<EnemyAnimator>();
+    if (enemyAnimator && enemyAnimator->TryGetHeadPose(headPosition, headForward, useEvaluatedPlacement))
     {
         //頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。
         eye.position = headPosition;

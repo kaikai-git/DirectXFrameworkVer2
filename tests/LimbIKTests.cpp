@@ -65,40 +65,40 @@ namespace
 	};
 
 	/**
-	 * @brief 直前のスキニングで求めた姿勢から、ノードのワールド行列を読み取る
-	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @brief 最後に評価した姿勢から、ノードのワールド行列を読み取る
+	 * @param animator Wardenの骨を評価する Animator
 	 * @param nodeName ノード名
 	 * @return ノード空間からワールド空間への変換行列
 	 */
-	Matrix GetNodeMatrix(SkeletalMeshRenderer& meshRenderer, const char* nodeName)
+	Matrix GetNodeMatrix(const Animator& animator, const char* nodeName)
 	{
 		Matrix nodeToWorld;
-		Require(meshRenderer.TryGetNodeWorldMatrix(nodeName, nodeToWorld), std::string("Warden must have the node ") + nodeName);
+		Require(animator.TryGetNodeWorldMatrix(nodeName, nodeToWorld), std::string("Warden must have the node ") + nodeName);
 		return nodeToWorld;
 	}
 
 	/**
-	 * @brief 直前のスキニングで求めた左腕と頭の姿勢を読み取る
-	 * @param meshRenderer Wardenの描画コンポーネント
+	 * @brief 最後に評価した左腕と頭の姿勢を読み取る
+	 * @param animator Wardenの骨を評価する Animator
 	 * @return 読み取った姿勢。位置は各骨の付け根（行列の平行移動の成分）
 	 */
-	ArmPose CaptureArmPose(SkeletalMeshRenderer& meshRenderer)
+	ArmPose CaptureArmPose(const Animator& animator)
 	{
 		ArmPose pose;
-		pose.shoulder = GetNodeMatrix(meshRenderer, "upper_arm.L").Translation();
-		pose.forearm = GetNodeMatrix(meshRenderer, "forearm.L");
+		pose.shoulder = GetNodeMatrix(animator, "upper_arm.L").Translation();
+		pose.forearm = GetNodeMatrix(animator, "forearm.L");
 		pose.elbow = pose.forearm.Translation();
-		pose.forearmTwist = GetNodeMatrix(meshRenderer, "forearm_twist.L");
-		pose.hand = GetNodeMatrix(meshRenderer, "hand.L");
+		pose.forearmTwist = GetNodeMatrix(animator, "forearm_twist.L");
+		pose.hand = GetNodeMatrix(animator, "hand.L");
 		pose.wrist = pose.hand.Translation();
-		pose.head = GetNodeMatrix(meshRenderer, "head").Translation();
+		pose.head = GetNodeMatrix(animator, "head").Translation();
 		return pose;
 	}
 
 	/**
 	 * @brief 腕のIKを指定して1回描画し、その姿勢を読み取る
 	 *
-	 * SetLimbIKの指定は、UpdateRuntime後の最初のスキニングで1回だけ使われるため、この順番で呼ぶ。
+	 * 腕の指定は後更新で使われるため、時刻の更新と姿勢の評価の間に渡す。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
 	 * @param wristOffset 手首をずらす量（ワールド空間）
@@ -111,13 +111,14 @@ namespace
 		Renderer& renderer,
 		const Vector3& wristOffset,
 		float weight,
-		const SkeletalMeshRenderer::LimbIKSettings& settings)
+		const LimbIKSettings& settings)
 	{
-		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
-		meshRenderer.SetLimbIK(wristOffset, weight, settings);
-		meshRenderer.GetOwner()->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
+		auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		StepRuntime(animator, 0.0f);
+		animator->SetLimbIK(wristOffset, weight, settings);
+		animator->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
-		return CaptureArmPose(meshRenderer);
+		return CaptureArmPose(*animator);
 	}
 
 	/**
@@ -128,10 +129,11 @@ namespace
 	 */
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
-		StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
-		meshRenderer.GetOwner()->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
+		auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		StepRuntime(animator, 0.0f);
+		animator->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
-		return CaptureArmPose(meshRenderer);
+		return CaptureArmPose(*animator);
 	}
 
 	/**
@@ -212,6 +214,7 @@ namespace
 	 */
 	void TestAnimatedForearmTwist(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const SkeletalMesh& mesh)
 	{
+		auto* playback = meshRenderer.GetOwner()->GetComponent<Animator>();
 		constexpr float SampleTimes[] = { 0.3f, 0.8f, 1.35f, 2.0f, 2.5f, 3.2f, 3.93f, 4.4f };
 		// 手首側を自然にひねる既存クリップの差はおよそ10～14°。回転キーの欠落による大きなずれを区別する。
 		constexpr float DeformationToleranceDegrees = 15.0f;
@@ -231,12 +234,12 @@ namespace
 			// 手を伸ばす・支える・離す場面を通して、IKを指定しなくても追従するか調べる。
 			for (const float sampleTime : SampleTimes)
 			{
-				meshRenderer.SetAnimationPhase(sampleTime / PeekClipSeconds);
-				StepRuntime(meshRenderer.GetOwner()->GetComponent<Animator>(), 0.0f);
+				playback->SetAnimationPhase(sampleTime / PeekClipSeconds);
+				StepRuntime(playback, 0.0f);
 				meshRenderer.GetOwner()->LateUpdateEditor(0.0f);
 				meshRenderer.Draw(&renderer);
-				const Matrix twistInForearm = GetNodeMatrix(meshRenderer, twistName.c_str())
-					* GetNodeMatrix(meshRenderer, forearmName.c_str()).Invert();
+				const Matrix twistInForearm = GetNodeMatrix(*playback, twistName.c_str())
+					* GetNodeMatrix(*playback, forearmName.c_str()).Invert();
 				const float angle = CalculateDeformationAngleDegrees(twistInForearm, inverseTwistBind, forearmBind);
 				if (angle > maxAngle)
 				{
@@ -276,7 +279,7 @@ namespace
 	{
 		// 天板の高さが2（約12 cm）違う家具に合わせる場面。
 		const Vector3 offset(0.0f, -2.0f, 0.0f);
-		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, LimbIKSettings{});
 		const float wristError = (solved.wrist - (animated.wrist + offset)).Length();
 		std::cout << "Wrist error after moving down 2: " << wristError << '\n';
 		Require(wristError <= PositionTolerance, "The wrist must move by the offset");
@@ -296,11 +299,11 @@ namespace
 	void TestWeightScalesOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const Vector3 offset(0.0f, -2.0f, 0.0f);
-		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f, LimbIKSettings{});
 		Require((zeroWeight.wrist - animated.wrist).Length() <= PositionTolerance, "Weight 0 must keep the animated wrist");
 
 		// 呼ぶ側は重みを0から1へ滑らかに変えて手を伸ばすため、途中の重みでは目標も途中の位置になる必要がある。
-		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f, SkeletalMeshRenderer::LimbIKSettings{});
+		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f, LimbIKSettings{});
 		Require((halfWeight.wrist - (animated.wrist + offset * 0.5f)).Length() <= PositionTolerance, "Weight 0.5 must move the wrist halfway");
 		RequireSameBoneLengths(animated, halfWeight, "Half weight");
 	}
@@ -317,7 +320,7 @@ namespace
 	void TestForearmTwistFollowsForearm(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const ArmPose solved = DrawWithLimbIK(
-			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, LimbIKSettings{});
 
 		// 「ねじれの骨のワールド行列 × 前腕のワールド行列の逆」は、ねじれの骨を前腕の空間で表した行列になる。
 		// 前腕と一緒に回っていれば、この行列はIKの前後で変わらない。
@@ -330,7 +333,7 @@ namespace
 
 		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ねじれの骨を使わない設定では行列が変わることも確かめる。
 		// 許容誤差の10倍を目安にし、誤差ではなく回し忘れによる差だと言える大きさであることを求める。
-		SkeletalMeshRenderer::LimbIKSettings withoutFollower;
+		LimbIKSettings withoutFollower;
 		withoutFollower.elbowFollowerNodeName.clear();
 		const ArmPose unfollowed = DrawWithLimbIK(
 			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, withoutFollower);
@@ -351,7 +354,7 @@ namespace
 	void TestHandKeepsAnimatedOrientation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const ArmPose solved = DrawWithLimbIK(
-			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, LimbIKSettings{});
 		const float handAngle = CalculateAxisAngleDegrees(animated.hand, solved.hand);
 		std::cout << "Hand angle after moving down 10 cm: " << handAngle << " degrees\n";
 		Require(handAngle <= HandAngleToleranceDegrees, "The hand must keep its animated world orientation");
@@ -367,7 +370,7 @@ namespace
 	{
 		// 高さ0.70 mの机のように、覗き込みクリップの手の位置から60 cm下は腕だけでは届かない。
 		const Vector3 offset(0.0f, -0.60f * UnitsPerMeter, 0.0f);
-		const SkeletalMeshRenderer::LimbIKSettings settings;
+		const LimbIKSettings settings;
 		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, settings);
 		RequireSameBoneLengths(animated, solved, "Unreachable target");
 
@@ -397,7 +400,7 @@ namespace
 	 */
 	void TestRequestLastsOneSkinning(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
-		DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, SkeletalMeshRenderer::LimbIKSettings{});
+		DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, LimbIKSettings{});
 		const ArmPose next = DrawWithoutLimbIK(meshRenderer, renderer);
 		Require((next.wrist - animated.wrist).Length() <= PositionTolerance, "The arm must return to the animation when SetLimbIK is not called");
 	}
@@ -412,12 +415,12 @@ namespace
 	 */
 	void TestMissingBoneKeepsAnimation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
-		SkeletalMeshRenderer::LimbIKSettings missingHand;
+		LimbIKSettings missingHand;
 		missingHand.endNodeName = "missing_hand";
 		const ArmPose withoutHand = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingHand);
 		Require((withoutHand.wrist - animated.wrist).Length() <= PositionTolerance, "A missing hand bone must keep the animated arm");
 
-		SkeletalMeshRenderer::LimbIKSettings missingFollower;
+		LimbIKSettings missingFollower;
 		missingFollower.elbowFollowerNodeName = "missing_twist";
 		const ArmPose withoutFollower = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingFollower);
 		Require((withoutFollower.wrist - animated.wrist).Length() <= PositionTolerance, "A missing follower bone must keep the animated arm");
@@ -477,11 +480,11 @@ namespace
 	 * - 選定したtickの直前・区間内・終了で描画し、表示とクリップ秒が一致することを確かめる
 	 * @param renderer 描画先
 	 * @param actor Wardenのモデルを持つ所有者
-	 * @param skin 実クリップをシークする描画コンポーネント
+	 * @param animator 実クリップをシークする Animator
 	 * @param weapon 刃の表示を確認する判定コンポーネント
 	 * @param clip 配布データから復元した攻撃クリップ
 	 */
-	void TestWardenAttackRange(Renderer& renderer, GameObject& actor, SkeletalMeshRenderer& skin,
+	void TestWardenAttackRange(Renderer& renderer, GameObject& actor, Animator& animator,
 		WeaponHitbox& weapon, const AnimationClip& clip)
 	{
 		const auto& range = clip.events->GetHitboxRange();
@@ -493,14 +496,14 @@ namespace
 		const float duration = static_cast<float>(clip.GetDurationSeconds());
 		const auto& curve = clip.events->GetTimeCurve();
 		Require(curve.has_value(), "Warden uses the attack time curve");
-		skin.SetAnimationPhase(0.0f);
+		animator.SetAnimationPhase(0.0f);
 		int activeFrames = 0;
 		for (int frame = 1; frame <= static_cast<int>(std::ceil(duration * 60.0f)); ++frame)
 		{
 			StepRuntime(actor, 1.0f / 60.0f);
 			actor.LateUpdateRuntime();
 			actor.Draw(&renderer);
-			const auto& pose = skin.GetPoseRecord().currentClipTime.value();
+			const auto& pose = animator.GetPoseRecord().currentClipTime.value();
 			const float seconds = curve->Evaluate(pose.playbackTime / duration) * duration;
 			DirectX::BoundingOrientedBox blade;
 			bool active = false;
@@ -531,7 +534,7 @@ namespace
 		for (int tick : {startTick - 1, startTick, middleTick, endTick - 1, endTick})
 		{
 			const float seconds = AnimationEventEditor::TickToSeconds(tick, clip);
-			skin.SetAnimationPhase(seconds / static_cast<float>(clip.GetDurationSeconds()));
+			animator.SetAnimationPhase(seconds / static_cast<float>(clip.GetDurationSeconds()));
 			actor.LateUpdateEditor(0.0f);
 			actor.Draw(&renderer);
 			DirectX::BoundingOrientedBox blade;
@@ -555,13 +558,14 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
-		actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Attack);
+		auto* playback = actor.AddComponent<Animator>();
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		playback->SetAnimation(Attack);
 		actor.GetTransform()->SetLocalScale(actorScale);
 		GameObject bladeChild;
 		auto* weapon = AttachTestBlade(actor, bladeChild);
 		Vector3 contactPosition;
-		skin->SetLoop(false);
+		playback->SetLoop(false);
 		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
 		const auto events = clip->events->GetEvents();
 		// 区間を持たない既存クリップの表示も引き続き通し、最後に配布データを戻して確かめる。
@@ -570,7 +574,7 @@ namespace
 		DirectX::BoundingOrientedBox blade;
 		bool active = true;
 		Require(!weapon->TryGetDisplayBox(blade, active), "An undrawn model has no blade");
-		skin->SetAnimationPhase(0.1f);
+		playback->SetAnimationPhase(0.1f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(weapon->TryGetDisplayBox(blade, active) && !active, "Without an interval the displayed blade is inactive");
@@ -580,7 +584,7 @@ namespace
 		auto* previousLog = std::cerr.rdbuf(warnings.rdbuf());
 		const auto firstContacts = weapon->TryGetContact(nullptr, contactPosition);
 		const Vector3 previousCenter(blade.Center);
-		skin->SetAnimationPhase(0.35f);
+		playback->SetAnimationPhase(0.35f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		const auto secondContacts = weapon->TryGetContact(nullptr, contactPosition);
@@ -631,7 +635,7 @@ namespace
 		actor.LateUpdateRuntime();
 		Require(weapon->TryGetContact(&player, contactPosition), "The blade must test the player capsule with rendering disabled");
 		skin->SetEnabled(true);
-		skin->SetAnimationPhase(0.5f);
+		playback->SetAnimationPhase(0.5f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 		Require(weapon->TryGetContact(&player, contactPosition), "A seek tests only the current in-range pose");
@@ -639,7 +643,7 @@ namespace
 		Require(!weapon->TryGetContact(&player, contactPosition), "Swing exit must discard the checked pose");
 		clip->events->GetEvents() = events;
 		clip->events->MarkDirty();
-		TestWardenAttackRange(renderer, actor, *skin, *weapon, *clip);
+		TestWardenAttackRange(renderer, actor, *playback, *weapon, *clip);
 	}
 
 	/**
@@ -654,9 +658,10 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
-		actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Attack);
-		skin->SetLoop(false);
+		auto* playback = actor.AddComponent<Animator>();
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		playback->SetAnimation(Attack);
+		playback->SetLoop(false);
 		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
 		const auto originalEvents = attackClip->events->GetEvents();
 		AnimationEvent range;
@@ -665,142 +670,152 @@ namespace
 		range.duration = 0.25f;
 		attackClip->events->GetEvents() = {range};
 		attackClip->events->MarkDirty();
-		Require(skin->GetPoseRecord().serial == 0, "No pose before the first draw");
+		Require(playback->GetPoseRecord().serial == 0, "No pose before the first draw");
 		StepRuntime(actor, 0.25f);
-		Require(skin->GetPoseRecord().serial == 0, "Ordinary updates must not publish a pose");
+		Require(playback->GetPoseRecord().serial == 0, "Ordinary updates must not publish a pose");
 		actor.LateUpdateRuntime();
 		ShadowRenderer shadow;
-		const auto first = skin->GetPoseRecord();
+		const auto first = playback->GetPoseRecord();
 		Require(first.serial == 1 && first.currentClipTime.has_value(), "LateUpdate must evaluate before the first shadow");
 		actor.DrawShadow(shadow);
 		const auto& track = *first.currentClipTime;
 		Require(track.clipKey == Attack && !track.isLooping &&
-			track.clipTime == skin->GetAnimationTime() && track.weight == 1.0f, "Drawn clip key, phase and weight");
+			track.clipTime == playback->GetAnimationTime() && track.weight == 1.0f, "Drawn clip key, phase and weight");
 		attackClip->events->GetEvents() = originalEvents;
 		attackClip->events->MarkDirty();
-		const auto& recordedRange = skin->GetPoseRecord().currentClipTime.value().hitboxRange;
+		const auto& recordedRange = playback->GetPoseRecord().currentClipTime.value().hitboxRange;
 		Require(recordedRange && recordedRange->start == 0.125f && recordedRange->end == 0.375f,
 			"Changing the event table must not change the drawn interval");
 		actor.Draw(&renderer);
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().serial == first.serial, "Views must reuse the shadow pose");
+		Require(playback->GetPoseRecord().serial == first.serial, "Views must reuse the shadow pose");
 		Matrix drawn, sampled;
-		Require(skin->TryGetNodeWorldMatrix("prop_cleaver", drawn), "Drawn cleaver");
+		Require(playback->TryGetNodeWorldMatrix("prop_cleaver", drawn), "Drawn cleaver");
 		actor.GetTransform()->SetWorldPosition(Vector3(12.0f, 0.0f, 0.0f));
-		Require(skin->TryGetPosedNodeWorldMatrix("prop_cleaver", sampled) && sampled == drawn,
+		Require(playback->TryGetNodeWorldMatrix("prop_cleaver", sampled, true) && sampled == drawn,
 			"Recorded bone must keep the drawn placement");
-		Require(skin->TryGetNodeWorldMatrix("prop_cleaver", sampled) && sampled != drawn,
+		Require(playback->TryGetNodeWorldMatrix("prop_cleaver", sampled) && sampled != drawn,
 			"General bone queries must follow the current placement");
 
 		StepRuntime(actor, 0.1f);
 		StepRuntime(actor, 0.1f);
-		Require(skin->GetPoseRecord().currentClipTime.value().clipTime == track.clipTime, "Updates must not replace a published pose");
+		Require(playback->GetPoseRecord().currentClipTime.value().clipTime == track.clipTime, "Updates must not replace a published pose");
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().serial == first.serial + 1, "Multiple updates require one skinning");
-		skin->SetAnimationPhase(1.0f);
+		Require(playback->GetPoseRecord().serial == first.serial + 1, "Multiple updates require one skinning");
+		playback->SetAnimationPhase(1.0f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().continuityId != first.continuityId && !skin->GetPoseRecord().currentClipTime.value().hasReachedEnd,
+		Require(playback->GetPoseRecord().continuityId != first.continuityId && !playback->GetPoseRecord().currentClipTime.value().hasReachedEnd,
 			"Seeking to the end must break continuity without natural completion");
-		skin->SetAnimation(Attack);
+		playback->SetAnimation(Attack);
 		StepRuntime(actor, track.clipDuration + 0.1f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().currentClipTime.value().hasReachedEnd, "Natural playback must record the end");
-		const auto beforePause = skin->GetPoseRecord().continuityId;
-		skin->Pause();
-		skin->Play();
+		Require(playback->GetPoseRecord().currentClipTime.value().hasReachedEnd, "Natural playback must record the end");
+		const auto beforePause = playback->GetPoseRecord().continuityId;
+		playback->Pause();
+		playback->Play();
 		StepRuntime(actor, 0.1f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().continuityId != beforePause, "Restart must break continuity");
-		skin->SetLoop(true);
-		skin->BlendToAnimation("Warden_DragWalk_v30", 1.0f);
+		Require(playback->GetPoseRecord().continuityId != beforePause, "Restart must break continuity");
+		playback->SetLoop(true);
+		playback->BlendToAnimation("Warden_DragWalk_v30", 1.0f);
 		StepRuntime(actor, 0.25f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		const auto& current = skin->GetPoseRecord().currentClipTime;
+		const auto& current = playback->GetPoseRecord().currentClipTime;
 		Require(current && current->clipKey == "Warden_DragWalk_v30" && current->isLooping &&
-			current->weight > 0.0f && current->weight < 1.0f && current->clipTime == skin->GetAnimationTime(),
+			current->weight > 0.0f && current->weight < 1.0f && current->clipTime == playback->GetAnimationTime(),
 			"Record the destination clip and its time during a cross-fade");
 
-		const auto last = skin->GetPoseRecord();
+		const auto last = playback->GetPoseRecord();
 		skin->SetEnabled(false);
 		StepRuntime(actor, 0.15f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		const auto hidden = skin->GetPoseRecord();
+		const auto hidden = playback->GetPoseRecord();
 		Require(hidden.serial == last.serial + 1 && hidden.currentClipTime->clipTime > last.currentClipTime->clipTime,
 			"Disabled renderer must leave playback and pose evaluation running");
 		skin->SetEnabled(true);
 		skin->SetModel("Warden_Mesh_v30");
-		Require(skin->GetPoseRecord().serial == 0 && !skin->GetPoseRecord().currentClipTime &&
-			!skin->TryGetPosedNodeWorldMatrix("prop_cleaver", sampled), "Model replacement invalidates the old pose");
+		Require(playback->GetPoseRecord().serial == 0 && !playback->GetPoseRecord().currentClipTime &&
+			!playback->TryGetNodeWorldMatrix("prop_cleaver", sampled, true), "Model replacement invalidates the old pose");
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(skin->GetPoseRecord().serial == hidden.serial + 1 && skin->GetPoseRecord().continuityId != hidden.continuityId,
+		Require(playback->GetPoseRecord().serial == hidden.serial + 1 && playback->GetPoseRecord().continuityId != hidden.continuityId,
 			"New model must keep serial monotonic and change continuity");
-		auto* playback = actor.GetComponent<Animator>();
-		const float stoppedTime = skin->GetAnimationTime();
+		const float stoppedTime = playback->GetAnimationTime();
 		playback->SetEnabled(false);
 		StepRuntime(actor, 0.1f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		Require(skin->GetAnimationTime() == stoppedTime, "Disabled Animator holds its pose");
+		Require(playback->GetAnimationTime() == stoppedTime, "Disabled Animator holds its pose");
 		playback->SetEnabled(true);
 		skin->SetEnabled(false);
 		StepRuntime(actor, 0.1f);
-		Require(skin->GetAnimationTime() > stoppedTime, "Disabled renderer must not stop playback");
+		Require(playback->GetAnimationTime() > stoppedTime, "Disabled renderer must not stop playback");
 		skin->SetEnabled(true);
 		skin->SetModel("");
-		const float beforeMissingModel = skin->GetAnimationTime();
+		const float beforeMissingModel = playback->GetAnimationTime();
 		StepRuntime(actor, 0.1f);
 		actor.LateUpdateRuntime();
-		Require(skin->GetAnimationTime() > beforeMissingModel && skin->GetPoseRecord().serial == 0,
+		Require(playback->GetAnimationTime() > beforeMissingModel && playback->GetPoseRecord().serial == 0,
 			"Missing model must allow playback without publishing a pose");
 		skin->SetModel("Warden_Mesh_v30");
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(actor.RemoveComponent(playback), "Remove Animator");
-		actor.Draw(&renderer);
-		Require(!skin->GetPoseRecord().currentClipTime && skin->TryGetNodeWorldMatrix("prop_cleaver", sampled),
-			"Renderer alone draws the bind pose");
 	}
 
 	/**
-	 * @brief クリップ未選択で腕を曲げた後に Animator を外すと、初期姿勢へ戻ることを確かめる
+	 * @brief 腕の補正を描画したあとで Animator を外すと、モデルが初期姿勢に戻ることを確かめる
 	 * @details
-	 * - Renderer だけの手首の行列を記録し、Animator を付けて初期姿勢に腕の補正を適用する
-	 * - Animator を外し、クリップの記録が空でも前回の補正が消えることを確認する
-	 * - Renderer 単独で出された腕の指定を描画時に使わないことを確認する
+	 * - Animator が付く前のモデルを描画し、画素を記録する
+	 * - Animator を付けて腕の補正を描画し、画像が変わることを確かめる
+	 * - Animator を外し、最初に描画した初期姿勢に戻ることを画素で比較する
 	 * @param renderer テスト用の描画先
 	 */
 	void TestBindPoseWithoutAnimator(Renderer& renderer)
 	{
 		GameObject actor;
+		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
-		actor.Draw(&renderer);
-		const Matrix bindWrist = GetNodeMatrix(*skin, "hand.L");
+		actor.LateUpdateEditor(0.0f);
+		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(70.0f, 16.0f, 40.0f), Vector3(0.0f, 16.0f, 0.0f), Vector3::UnitY);
+		Matrix projection = DirectX::XMMatrixOrthographicLH(60.0f, 40.0f, 1.0f, 200.0f);
+		LightConstantBuffer light{};
+		light.ambientColor = Vector3::One;
+		const auto capturePixels = [&]()
+		{
+			renderer.BeginScenePass();
+			renderer.SetViewMatrix(&view);
+			renderer.SetProjectionMatrix(&projection);
+			renderer.SetLightData(light);
+			skin->Draw(&renderer);
+
+			const auto target = GetBoundTarget();
+			D3D11_TEXTURE2D_DESC desc{};
+			target->GetDesc(&desc);
+			Require(desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM, "Expected an RGBA8 scene texture");
+			std::vector<std::uint8_t> pixels;
+			ForEachReadbackRow(target.Get(), [&](UINT, const std::uint8_t* row)
+				{
+					pixels.insert(pixels.end(), row, row + desc.Width * 4);
+				});
+			return pixels;
+		};
+		const auto bind = capturePixels();
 
 		auto* animator = actor.AddComponent<Animator>();
-		const Vector3 offset = Vector3::UnitY * 2.0f;
 		StepRuntime(actor, 1.0f / 60.0f);
-		skin->SetLimbIK(offset, 1.0f, {});
+		animator->SetLimbIK(Vector3::UnitY * 3.0f, 1.0f, {});
 		actor.LateUpdateRuntime();
-		actor.Draw(&renderer);
-		const Matrix correctedWrist = GetNodeMatrix(*skin, "hand.L");
-		Require(!skin->GetPoseRecord().currentClipTime && correctedWrist != bindWrist,
+		Require(!animator->GetPoseRecord().currentClipTime && capturePixels() != bind,
 			"Animator must apply IK even without a selected clip");
 
 		Require(actor.RemoveComponent(animator), "Remove Animator from a model with IK but no clip");
-		actor.Draw(&renderer);
-		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Removing Animator must restore the bind pose without a clip");
-
-		skin->SetLimbIK(offset, 1.0f, {});
-		actor.LateUpdateEditor(0.0f);
-		actor.Draw(&renderer);
-		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Renderer alone must keep the bind pose even with an IK request");
+		Require(capturePixels() == bind, "Removing Animator must restore the rendered bind pose without a clip");
 	}
 
 	/**
@@ -819,28 +834,28 @@ namespace
 		constexpr float FrameTime = 1.0f / 60.0f;
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
-		const Vector3 bindWrist = GetNodeMatrix(*skin, "hand.L").Translation();
+		const Vector3 bindWrist = GetNodeMatrix(*animator, "hand.L").Translation();
 
 		StepRuntime(actor, FrameTime);
 		animator->SetLimbIK(Vector3::UnitZ * 2.0f, 1.0f, {});
 		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
 		actor.LateUpdateRuntime();
-		const Vector3 appliedWrist = GetNodeMatrix(*skin, "hand.L").Translation();
+		const Vector3 appliedWrist = GetNodeMatrix(*animator, "hand.L").Translation();
 		Require((appliedWrist - bindWrist).Length() > 0.05f, "The frame's limb request must affect the evaluated wrist");
 		StepRuntime(actor, FrameTime);
 		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
 		actor.LateUpdateRuntime();
-		Require(GetNodeMatrix(*skin, "hand.L").Translation() == appliedWrist, "The last request in the frame wins");
+		Require(GetNodeMatrix(*animator, "hand.L").Translation() == appliedWrist, "The last request in the frame wins");
 
 		// ギズモが体を動かしても描画中は同じ姿勢と配置を使い、次の編集用後更新で反映する。
-		const float timeBeforePause = skin->GetAnimationTime();
+		const float timeBeforePause = animator->GetAnimationTime();
 		const Matrix worldBeforePause = animator->GetPoseRenderWorldMatrix();
 		const Vector3 shift(3.0f, 0.0f, 2.0f);
 		actor.GetTransform()->SetWorldPosition(shift);
 		Require(animator->GetPoseRenderWorldMatrix() == worldBeforePause, "The draw passes keep the pre-edit placement");
 		actor.LateUpdateEditor(0.0f);
-		Require(skin->GetAnimationTime() == timeBeforePause &&
-			(GetNodeMatrix(*skin, "hand.L").Translation() - (appliedWrist + shift)).Length() < PositionTolerance,
+		Require(animator->GetAnimationTime() == timeBeforePause &&
+			(GetNodeMatrix(*animator, "hand.L").Translation() - (appliedWrist + shift)).Length() < PositionTolerance,
 			"Pause keeps the previous wrist correction and applies the new placement");
 
 		StepRuntime(actor, FrameTime);
@@ -850,18 +865,18 @@ namespace
 		animator->SetEnabled(true);
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
-		Require((GetNodeMatrix(*skin, "hand.L").Translation() - (bindWrist + shift)).Length() < PositionTolerance,
+		Require((GetNodeMatrix(*animator, "hand.L").Translation() - (bindWrist + shift)).Length() < PositionTolerance,
 			"An IK request skipped while disabled must expire before the next frame");
 
 		auto* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
-		Require(skin->GetPoseRecord().serial != 0 && second->GetPoseRecord().serial == 0,
+		Require(animator->GetPoseRecord().serial != 0 && skin->IsPoseSourceOf(*animator) && !second->IsPoseSourceOf(*animator),
 			"A second renderer must not use pose data for a different model");
 		Require(actor.RemoveComponent(skin), "Remove the renderer that owns the animation input");
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
-		Require(second->GetPoseRecord().serial != 0, "The remaining renderer can supply a model after the first is removed");
+		Require(animator->GetPoseRecord().serial != 0 && second->IsPoseSourceOf(*animator), "The remaining renderer can supply a model after the first is removed");
 	}
 
 	/**
@@ -877,19 +892,20 @@ namespace
 		GameObject reference;
 		GameObject edited;
 		constexpr const char* Clip = "Warden_Player_Overhead_v26";
-		reference.AddComponent<Animator>();
-		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Clip);
-		edited.AddComponent<Animator>();
-		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01", Clip);
-		for (auto* skin : {expected, actual})
+		auto* expectedPlayback = reference.AddComponent<Animator>();
+		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* actualPlayback = edited.AddComponent<Animator>();
+		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		for (auto* playback : {expectedPlayback, actualPlayback})
 		{
-			skin->SetAnimationPhase(0.4f);
-			skin->Pause();
-			skin->GetOwner()->LateUpdateEditor(0.0f);
-			skin->Draw(&renderer);
+			playback->SetAnimation(Clip);
+			playback->SetAnimationPhase(0.4f);
+			playback->Pause();
+			playback->GetOwner()->LateUpdateEditor(0.0f);
+			playback->GetOwner()->Draw(&renderer);
 		}
 		Matrix expectedBlade;
-		Require(expected->TryGetNodeWorldMatrix("prop_cleaver", expectedBlade), "Reference cleaver pose");
+		Require(expectedPlayback->TryGetNodeWorldMatrix("prop_cleaver", expectedBlade), "Reference cleaver pose");
 		const auto* mesh = expected->GetMesh();
 		// 配置は単位行列。バインド姿勢のままでも通る時刻を選んでいないことを同じ座標系で確認する。
 		const Matrix bind = mesh->GetBindNodeMatrix(mesh->FindNodeIndex("prop_cleaver")) * mesh->GetGlobalInverse();
@@ -900,7 +916,7 @@ namespace
 		edited.LateUpdateEditor(0.0f);
 		actual->Draw(&renderer);
 		Matrix actualBlade;
-		Require(actual->TryGetNodeWorldMatrix("prop_cleaver", actualBlade), "SetModel must evaluate the new model on its first draw");
+		Require(actualPlayback->TryGetNodeWorldMatrix("prop_cleaver", actualBlade), "SetModel must evaluate the new model on its first draw");
 		Require(actualBlade == expectedBlade, "SetModel must draw the paused animation at its current time");
 	}
 
@@ -936,29 +952,31 @@ namespace
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
+		auto* playback = enemy->GetComponent<Animator>();
+		Require(playback != nullptr, "Enemy must have an Animator");
 		// 自動再生を止め、各テストが指定した時刻の姿勢を読み取れるようにする。
-		meshRenderer->SetAnimation("Warden_Ledge_Peek_v40");
-		meshRenderer->Pause();
+		playback->SetAnimation("Warden_Ledge_Peek_v40");
+		playback->Pause();
 		// バインド行列は、描画しているモデルから取る。モデルを名前で別に読み込むと、
 		// 敵のモデルが新しい版に変わったときに、描画とは違うモデルの値で比べてしまうため。
 		const SkeletalMesh* mesh = meshRenderer->GetMesh();
 		Require(mesh != nullptr, "Enemy must have a loaded skeletal model for the forearm bind poses");
 		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
-		meshRenderer->SetAnimation("Warden_Low_Peek_v41");
-		meshRenderer->Pause();
-		meshRenderer->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
+		playback->SetAnimation("Warden_Low_Peek_v41");
+		playback->Pause();
+		playback->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
 		// 読み込みに失敗するとバインド姿勢のままでもねじれ差がゼロになり得るため、再生位置も確かめる。
-		Require(std::fabs(meshRenderer->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "Low peek clip must reach the contact time");
+		Require(std::fabs(playback->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "Low peek clip must reach the contact time");
 		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
 
 		// この後の腕の到達距離と補正量は、高い壁に手をつく姿勢を基準にしている。
-		meshRenderer->SetAnimation("Warden_Ledge_Peek_v40");
-		meshRenderer->Pause();
+		playback->SetAnimation("Warden_Ledge_Peek_v40");
+		playback->Pause();
 
 		// 腕のIKは、左手を壁についている時刻の姿勢で確かめる。
-		meshRenderer->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
+		playback->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
 		// クリップの長さが変わると別の時刻の姿勢になり、手が壁から離れた場面を確かめてしまうため、実際の再生時刻を確かめる。
-		Require(std::fabs(meshRenderer->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "The peek clip must be posed at the contact time");
+		Require(std::fabs(playback->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "The peek clip must be posed at the contact time");
 
 		const ArmPose animated = DrawWithoutLimbIK(*meshRenderer, renderer);
 		TestWristFollowsOffset(*meshRenderer, renderer, animated);

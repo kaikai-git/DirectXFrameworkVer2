@@ -116,7 +116,7 @@ namespace
 
 		// 首をプレイヤーへ向けると、顔の向きが可動範囲の端まで回り、同じ位置のプレイヤーが視野に入る。
 		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
-		meshRenderer->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, SkeletalMeshRenderer::LookAtSettings{});
+		playback->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, LookAtSettings{});
 		playback->LateUpdateRuntime(1.0f / 60.0f);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Turned head must be available before drawing");
 		Require(vision->TryGetEyePose(view, true) && HorizontalAngleDegrees(view.forward, headForward) < 0.1f,
