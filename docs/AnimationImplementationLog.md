@@ -161,3 +161,57 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - VS2022 Debug・Release x64 のビルドと、両構成のタイトル→AlphaScene初回描画に成功。全体倍率1・個別倍率1と2で移行前の `cdd0e8dd` と比較し、姿勢・点イベント・攻撃の6ファイルはバイト単位で一致。保存データ5件は7体分の設定の移動だけ。調理音、敵の覗き込みの手首、Renderer無効・モデルなしでの停止、Animatorを外した後の初期姿勢も確認。
 - フェーズ0の既存58本は47成功・11失敗。10本の失敗は名前・項目・終了コードまでフェーズ0と一致（古時計は Renderer.cpp 830行、ライターは初期消灯の項目で終了3）。既知の差は、A-9で机テストが成功になったことと、DebugSceneの最初の失敗が床の高さからオブジェクト数（期待8、配布9）へ変わっていること。テストごとの照合は `x64/AnimationImplementation/C-2/comparison.json`。追加の基準比較とDebug・Releaseの起動も成功。
 - 遊び・見た目の変更は意図していない。Inspectorでクリップ・再生速度・ループを変更する場所が Animator に移った。実機での手動の見た目・音の試聴は未確認。
+
+## C-3 イベント通知を Animator に移し、効果音を AnimationEventSound で鳴らす
+
+- コミット `40a585de`（dev、ローカル）。種類は「移す＋データ」。`Animator::DispatchAnimationEvents` が、再生中に通過した点イベントを所有者のコンポーネント順に通知する。イベントがない更新では受け取り側の走査を省く。
+- `AnimationEventSound` を追加。PlaySE の音名・発生元・ワールド位置を従来どおり使う。重複は Play 開始時に警告し、先頭が有効な場合だけ鳴らす。Renderer の `ApplyPlaybackEvents` と `EmitEventSound` を削除し、描画の更新予約と Inspector の位置なし試聴を残した。
+- VSプロジェクト・フィルター・型登録・イベント関連ヘッダーを更新。配布 JSON の変更は AlphaScene と NPCTestScene の Warden に有効な音声部品を1件ずつ追加した箇所だけ。どちらも読み込み→保存→再読込で一致し、Play→Stop で音声部品の設定が戻ることを確認。
+- 最終実装を VS2022 の Debug・Release x64 でビルドし、両構成でタイトルから AlphaScene の初回描画まで成功。全体倍率1・個別倍率1と2の姿勢・イベント・攻撃の6件は C-2 の記録とバイト単位で一致。残る保存データ5件も2体への部品追加だけが差分。
+- 調理クリップの音が1ループ4回、従来の時刻・発生元で鳴ること、受信順、部品なし・無効時の消音、重複の警告1回と二重再生防止、削除後の再生、試聴時にゲーム側へ通知しないことをテストした。手動での聴き比べは未実施。試遊での確認箇所は Warden の包丁の音と Inspector の試聴。
+- 既存58本は47成功・11失敗。全58本の結果・失敗項目・終了コードは C-2 と一致。フェーズ0との差は従来の机テストの成功と DebugScene の失敗項目（オブジェクト数）の2件。ライターは既知の失敗後にテストのアサート画面で中止を選び、終了3を確認。全項目の照合結果は `x64/AnimationImplementation/C-3/comparison.json`。
+
+## C-4a 実装前の確認（Animator がない場合の腕の IK）
+
+- 基準は dev の 40a585de。現行の Inspector は Animator を外しても腕の IK の確認欄を表示し、次の描画で初期姿勢の腕に補正を掛ける。仕様書の組み合わせ表では Renderer 単独はバインド姿勢で描く一方、C-4a は挙動を変えずに移す指定のため判断待ち。
+- 推奨は Animator がある場合だけ腕の IK をプレビューし、Renderer 単独はモデル本来の初期姿勢で描くこと。もう一案は C-4a で単独プレビューを維持し、C-4b で切り替えること。コード・JSON の変更、ビルド、テスト、コミットは行っていない。
+
+- 方針1で決定。Animator がない場合の腕のプレビューだけを終了し、初期姿勢に戻す。Animator があるモデルは記録済みの姿勢・点イベント・攻撃・保存データを C-3 とバイト単位で照合する。
+
+## C-4a 姿勢の評価と腕のIK・顔向けを Animator へ移す
+
+- コミットは dev の 91eca82b。種類は「移す」。Animator に EvaluatePose、ApplyLimbIK、ApplyLookAt と各指定を移した。姿勢を評価するのは最初に必要となる描画の直前で、Renderer が評価結果を頂点バッファと PoseRecord に反映する。
+- Animator と SkeletalMeshRenderer の h・cpp、および EnemyAnimator.h と StateAttack.cpp を更新。腕と顔の設定を AnimationIKSettings.h へ移し、VS プロジェクトとフィルターに加えた。追加・削除したクラスと配布 JSON の変更はなし。
+- Animator 付きのモデルでは、腕の IK を掛けてから顔を向け、従来の「腕のIKの確認」を使える。方針1に従い、Renderer 単独では初期姿勢で描く。クリップ未選択の Animator を外した場合も手首が初期姿勢に戻ることを LimbIKTests に加えた。
+- VS2022 の Debug・Release x64 でビルド成功。両構成ともタイトルから AlphaScene の初回描画まで確認。腕の IK、敵の視線、覗き込みのテストに成功。全体倍率1・個別倍率1と2で、姿勢・点イベント・攻撃・保存データの11件が C-3 の記録とバイト単位で一致した。
+- 既存58本は47成功・11失敗。全58本の結果、失敗項目、終了コードが C-3 と一致した。フェーズ0との差は従来の机テストの成功と DebugScene の失敗項目（オブジェクト数）の2件。古時計のアクセス違反は Renderer.cpp の830行、ライターは基準と同じ項目で失敗し、ダイアログを中止して終了3を確認。照合結果は x64/AnimationImplementation/C-4a/comparison.json。
+- Inspector の手動確認箇所は「腕のIKの確認」と、Animator を外した場合の初期姿勢。E-1 で顔向けを LookAtIK、E-2 で腕を LimbIK に移し、Animator が IPoseModifier を順に適用する。
+
+## C-4b 実装前の確認（ポーズ中の姿勢とプレビュー）
+
+- dev の 91eca82b を確認。個別倍率を経過時間に掛けて通常更新を1回呼ぶ現行方式は、フェーズ0で決めた基準を C-4b と C-5 に引き継ぐ。
+- 仕様書11.5の C-4b ではエディターの Pause で再生時間を進めずに姿勢を作る。現行は通常再生を停止する一方、イベント編集の「プレビューを再生」がオンの場合、Scene::UpdatePaused から UpdateEditor へ渡す実時間でプレビューを進める。LateUpdateEditor に渡す値は0秒。
+- ゲーム内ポーズと全体倍率0では、現行の Game は Scene::UpdateRuntime を呼ばないため、LateUpdateRuntime も呼ばれない。推奨は最後の完成姿勢を表示し、編集はゲーム時間が再開したときの LateUpdate に反映すること。停止中も次の描画に編集を反映する場合は、経過時間0で姿勢を作る経路を追加する判断が必要。
+- エディターの Pause では明示的なプレビューを維持することを推奨。Pause中の自動再生をすべて止める場合は、手動で再生位置を指定して確認する。実装とコミットは方針の確認後に行う。
+
+- C-4b の比較は C-4a の11件とフェーズ0の記録を用い、通常の姿勢・イベント・攻撃・保存値はバイト単位で比較する。変更点は、描画無効でも発火・接触すること、同じフレームの影・本体・敵視点が完成姿勢を使うこと、Inspector の変更が次回の後更新で反映されること。エディターの Pause は0秒で姿勢を作り、明示的なプレビューだけを実時間で進める。ゲーム内ポーズと全体倍率0では最後の姿勢を表示する。
+
+## C-4b 完成した姿勢を LateUpdate で作る
+
+- コミット acaa7907。種類は「移す」。姿勢の評価、攻撃区間を含む PoseRecord の記録を Animator の LateUpdateRuntime と LateUpdateEditor に移した。Renderer は完成した骨と配置から描画用の頂点を更新し、影と本体で同じ結果を使う。
+- Animator、SkeletalMeshRenderer、EnemyAnimator、EnemyVision、WeaponHitbox、GameTime、PoseRecord、RenderPipeline と既存テスト8本を更新。モデルと配置の受け渡しに AnimationPoseSource を追加。配布 JSON の変更はなし。
+- WeaponHitbox が Animator を直接読み、描画を無効にしても鉈の判定と再生イベントが動く。敵視点には評価時点の配置を使う。IK の指定はそのフレームの最後の1件を使い、使えなかった指定は翌フレームに持ち越さない。
+- エディターの Pause では最後の IK 指定で姿勢を作り直す。イベント編集の「プレビューを再生」は試聴用。ゲーム内ポーズと全体倍率0では最後に完成した姿勢を表示する。試遊では Pause 中の腕と顔、影と本体、SceneView の敵視点を確認できる。Inspector の手動確認は未実施。
+- VS2022 の Debug・Release x64 は両方ビルド成功。両構成でタイトルから AlphaScene の初回描画まで確認。全体倍率1・個別倍率1と2で、姿勢・点イベント・攻撃・保存データ11件が C-4a とバイト単位で一致した。
+- 既存58本は47成功・11失敗。全58本の結果、失敗項目、終了コードは C-4a と一致。古時計は Renderer.cpp の830行でアクセス違反、ライターは初期消灯の項目で終了3。照合結果は x64/AnimationImplementation/C-4b/comparison.json。
+- 依頼により C-4a と C-4b を origin/dev にプッシュした。追記された Animator.cpp のコメントは手元の差分に残した。
+
+## C-5 ゲーム側から Animator を直接呼ぶ
+
+- コミットは dev の f7aef420。origin/dev へプッシュ済み。種類は「消す」。EnemyAnimator と PlayerAnimator は再生を Animator に直接指示し、頭・腕・鉈などの骨の姿勢も Animator から読む。WeaponSparkEmitter はモデルの頂点を Renderer から、評価済みの骨の行列を Animator から取得する。プレイヤーの見た目の配置は Renderer に渡す。
+- Animator.h、SkeletalMeshRenderer、EnemyAnimator、EnemyVision、WeaponSparkEmitter、PlayerAnimator、AnimationEventEditor.h、AnimationBlender.h とテスト9本を更新。Animator に GetAnimationTime を追加し、Renderer の再生・時刻・骨・PoseRecord の中継とコンストラクタの初期クリップ引数を削除した。Renderer の cpp は583行から447行、h は257行から145行になった。配布 JSON とクラスの追加・削除はなし。
+- Inspector のイベント編集と腕の確認は同じ欄で使える。AlphaScene の移動・しゃがみ、SceneView の敵視点、Warden の引きずり歩きが試遊での確認箇所。Inspector の手動確認は未実施。
+- VS2022 の Debug・Release x64 は両方ビルド成功。両構成でタイトルからロードと AlphaScene の初回描画を通り、同じ台所の机が Warden の初回攻撃で壊れることを確認した。
+- 全体倍率1・個別倍率1と2で、姿勢・点イベント・攻撃・保存データ11件が C-4b とバイト単位で一致。引きずり歩きは乱数の種を固定し、60フレームに発生した火花64個の発生フレームと座標が C-4b と一致した。視線と手首の姿勢を確認し、Animator を外すと初期姿勢の描画に戻ることも画素比較で確かめた。
+- 既存58本は47成功・11失敗。テスト名・失敗項目・終了コードは全件 C-4b と一致した。フェーズ0との差は、従来どおり机テストの成功と DebugScene の失敗項目の2件。古時計は Renderer.cpp の830行でアクセス違反、ライターは基準と同じ項目で終了3。照合結果は x64/AnimationImplementation/C-5/comparison.json と spark-comparison.json。
+- Animator.cpp の追記コメントと実装ログはローカルの差分に残している。

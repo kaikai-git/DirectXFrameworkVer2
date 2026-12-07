@@ -133,12 +133,13 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 
 /**
  * @details
- * - 有効な入力があれば、別のモデルが追加されても現在の接続を保つ
  * - 入力を登録して以前の姿勢を破棄し、次の評価を新しいモデルの姿勢として区別する
  */
 bool Animator::ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource>& source)
 {
+	//今の接続が生きているなら、別のモデルに接続し直さずに終わる
 	if (!mPoseSource.expired()) return false;
+
 	mPoseSource = source;
 	mPoseRecord = {};
 	mEvaluatedModelRevision = 0;
