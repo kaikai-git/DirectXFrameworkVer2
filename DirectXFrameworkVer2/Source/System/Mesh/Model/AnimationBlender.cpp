@@ -205,6 +205,7 @@ float AnimationBlender::Track::ToClipTime(float playbackTime) const
  * @details
  * - カーブがなければ、そのまま再生秒数を使う
  * - 再生位置を直接指定した直後は指定された秒数を使い、通常再生中はカーブで変換する
+ * - クリップの最後の姿勢を読めるよう、終端の指定は終端の秒数のまま渡す
  * @return 姿勢を計算するときに参照するクリップ内の秒数
  */
 float AnimationBlender::Track::GetPoseTime() const
@@ -214,23 +215,19 @@ float AnimationBlender::Track::GetPoseTime() const
 		return time;
 	}
 
+	float poseTime;
 	if (soughtClipTime.has_value())
 	{
-		// タイムラインで選んだ姿勢をそのまま表示できるよう、再生時刻から再計算せずに指定値を使う。
-		return soughtClipTime.value();
+		poseTime = soughtClipTime.value();
+	}
+	else
+	{
+		poseTime = ToClipTime(time);
 	}
 
-	return ToClipTime(time);
+	return poseTime;
 }
 
-/**
- * @brief 指定したクリップ内の位置に移動する
- * @details
- * - 先頭を 0、終端を 1 として、指定された位置をクリップ内の秒数に直す
- * - カーブがあれば逆引きして再生を再開する時刻を求める
- * - 飛ばした区間をイベントの判定対象から外す
- * @param phase クリップ内の位置の割合
- */
 void AnimationBlender::SetNormalizedTime(float phase)
 {
 	if (mTracks.empty() || !mTracks.back().clip)
@@ -239,15 +236,13 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	}
 
 	Track& current = mTracks.back();
-	const float clipDurationSeconds = static_cast<float>(current.clip->GetDurationSeconds());
-	const float clipProgress = std::clamp(phase, 0.0f, 1.0f);
-	const float requestedClipTime = clipProgress * clipDurationSeconds;
-
+	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
+	// 終端を指定した場合も、その位置の姿勢を読めるように秒数をそのまま使う。
+	const float requestedClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
 	current.soughtClipTime.reset();
-	if (const TimeCurve* timeCurve = current.GetCurve())
+	if (const auto* curve = current.GetCurve())
 	{
-		const float playbackProgress = timeCurve->InverseEvaluate(clipProgress);
-		current.time = playbackProgress * clipDurationSeconds;
+		current.time = curve->InverseEvaluate(phase) * duration;
 		current.soughtClipTime = requestedClipTime;
 	}
 	else
@@ -346,10 +341,6 @@ float AnimationBlender::CalculateFadeProgress() const
 
 /**
  * @brief 再生時刻を進め、ループ設定に応じて終端で折り返すか止め、通過したイベントを集める
- * @details
- * - 前回の位置を元のモーション内の秒数に直して、イベントの通過範囲の始点に使う
- * - ループ再生は時刻を先頭へ折り返し、一回再生は終端の秒数で止める
- * - 今回進んだ範囲で通過したイベントを集める
  * @param track 進めるクリップ
  * @param deltaTime 再生速度を掛けた経過時間（秒）
  * @param weight このクリップの現在の重み。イベントの通知に含める
@@ -391,7 +382,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 			std::cerr << "Hitbox ignored during looping playback: " << track.clip->events->GetFilePath() << '\n';
 			track.hasWarnedLoopRange = true;
 		}
-		// 終端へ移動した直後は、再生時刻が進むまで最後の姿勢を表示できるようにする。
+		// 終端を直接指定したときは、再生時刻が進むまで最後の姿勢を保つ。
 		if (!hasMoved)
 		{
 			return;
@@ -418,7 +409,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 	}
 	else
 	{
-		// 終端まで再生した後や終端を直接指定した後は、その姿勢を保つ。終端のイベントは再通知しない。
+		// 終端にいる間は、その姿勢を保ち、終端のイベントを再通知しない。
 		if (previousTime >= durationSeconds)
 		{
 			track.time = durationSeconds;
@@ -429,7 +420,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 			return;
 		}
 
-		// 加算の丸めで完了が1フレーム遅れないよう、終端付近まで進んだら正確な終了時刻を設定する。
+		// 時間の加算で生じる丸めの差は完了判定で吸収し、再生時刻は終端ちょうどに置く。
 		const float endThreshold = durationSeconds - MathUtility::ZeroEpsilon;
 		if (track.time >= endThreshold)
 		{
@@ -514,7 +505,7 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	if (activeCount <= 1)
 	{
 		const Track& track = activeCount == 1 ? mTracks[activeIndices[0]] : mTracks.back();
-		// トラックの再生時刻は AdvanceTrack が折り返す。姿勢はクリップ内の位置から読み取る。
+		// 時刻の折り返しは AdvanceTrack で処理済み。クリップの終端も姿勢を読む位置として使う。
 		const float poseTime = track.GetPoseTime();
 		mesh.SampleLocalPose(track.clip.get(), poseTime, localPose, SkeletalMesh::PoseTimeMode::Clamp);
 		return;
