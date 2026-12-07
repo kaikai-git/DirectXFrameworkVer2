@@ -66,8 +66,9 @@ public:
 private:
 	explicit TimeCurve(std::vector<TimeCurveKey> keys) : mKeys(std::move(keys)) {}
 
-	/** @brief キーから片方の軸の値を取り出す関数。Interpolate にどの軸で探し、どの軸で答えるかを伝える */
+	/** @brief キーから片方の軸の値を取り出す関数 */
 	using KeyValueGetter = std::function<float(const TimeCurveKey&)>;
+
 	static float GetPlaybackProgress(const TimeCurveKey& key) { return key.playbackProgress; }
 	static float GetClipProgress(const TimeCurveKey& key) { return key.clipProgress; }
 

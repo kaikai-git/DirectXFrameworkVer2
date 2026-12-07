@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2章 B-2 緩急を再生に取り付ける ― ためて、振り下ろす</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/phaseb.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+  </defs>
+</svg>
+<header class="site-bar">
+  <a class="site-title" href="index.html">ためて、振り下ろす</a>
+  <span class="site-crumb">第2章 ／ 全4章　B-2 c0b9dec8</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="index.html"><span class="num">表紙</span><span>4つのコミットの関係</span></a></li>
+        <li><a href="b1-time-curve.html"><span class="num">第1章</span><span>緩急を表す道具 TimeCurve</span></a></li>
+        <li><a href="b2-curved-playback.html" aria-current="page"><span class="num">第2章</span><span>緩急を再生に取り付ける</span></a>
+          <ol>
+            <li><a href="#sec-1">2-1 ひとことで言うと</a></li>
+            <li><a href="#sec-2">2-2 カーブの置き場所</a></li>
+            <li><a href="#sec-3">2-3 読み込みと保存</a></li>
+            <li><a href="#sec-4">2-4 2つの時刻</a></li>
+            <li><a href="#sec-5">2-5 Trackに足した3つの関数</a></li>
+            <li><a href="#sec-6">2-6 姿勢を作る所</a></li>
+            <li><a href="#sec-7">2-7 シーク</a></li>
+            <li><a href="#sec-8">2-8 イベントの通過</a></li>
+            <li><a href="#sec-9">2-9 描いた姿勢の記録</a></li>
+            <li><a href="#sec-10">2-10 テストで確かめる</a></li>
+            <li><a href="#sec-11">2-11 まとめ・やってみよう</a></li>
+          </ol>
+        </li>
+        <li><a href="b3-attack-end.html"><span class="num">第3章</span><span>攻撃の終わりを描いた姿勢で決める</span></a></li>
+        <li><a href="b4-windup-swing.html"><span class="num">第4章</span><span>鉈の振り上げに「ため」を入れる</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第2章</div>
+      <h1 class="chapter-title">B-2　緩急を再生に取り付ける</h1>
+
+      <div class="commit-card">
+        <span class="hash">c0b9dec8 ／ 2026-12-07 12:05</span>
+        <span class="message">B-2 クリップの緩急を姿勢・イベントとシークに反映</span>
+        <span>カーブ適用前の時刻を保持して毎回同じ時刻から姿勢と通知を求める。既存クリップは等速の計算を保つ。</span>
+        <span class="files">変えたファイル：<code>AnimationEvent.h/.cpp</code>（カーブの読み書き）、<code>AnimationBlender.h/.cpp</code>（カーブを通して時刻を求める）、<code>PoseRecord.h</code>・<code>SkeletalMeshRenderer.cpp</code>（描いた姿勢の記録）、<code>tests/AnimationBaselineTests.cpp</code></span>
+      </div>
+
+      <h3 id="sec-1">2-1　ひとことで言うと</h3>
+      <p class="summary-line">第1章で作った <code>TimeCurve</code> を、アニメーションを再生する部品 <code>AnimationBlender</code> に取り付けました。</p>
+      <p>カーブは、次の3つの所に効くようになりました。</p>
+      <ol>
+        <li><strong>描く姿勢</strong>：画面に出る骨の形が、カーブに合わせてゆっくり・速く動く。</li>
+        <li><strong>イベント</strong>：足音などの合図や当たり判定の区間も、姿勢と一緒に早く来たり遅く来たりする。</li>
+        <li><strong>シーク</strong>（途中の姿勢へ飛ぶこと）：見た目の位置を指定すると、カーブを逆にたどって再生を続けられる。</li>
+      </ol>
+      <p>カーブは、クリップの横に置いた <code>.events.json</code> というファイルに書きます。ただし、このコミットの時点では<strong>どのクリップのファイルにもカーブが書かれていない</strong>ので、ゲームの見た目は変わりません（全部等速のまま）。</p>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>カーブが無いクリップでは、計算が<strong>今までとまったく同じ</strong>になるように作ってあります（コミットの説明の「既存クリップは等速の計算を保つ」）。前に記録しておいた姿勢やイベントの結果と比べて、「何も変わっていない」ことをテストで確かめられるからです。</p>
+      </div>
+
+      <h3 id="sec-2">2-2　カーブの置き場所 .events.json</h3>
+      <p>アニメーションのクリップ（例：<code>Warden_Player_Overhead_v26.fbx</code>）の横には、同じ名前の <code>.events.json</code> というファイルを置けます。今までは、ここにイベント（合図）の一覧だけを書いていました。B-2から、ここに緩急カーブも書けるようになりました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">（例）〇〇.events.json</span><span class="badge">書き方の例</span></figcaption>
+        <pre><code class="language-json">{
+    "Events": [
+        { "Time": 0.88, "Name": "Hitbox", "Duration": 0.42 }
+    ],
+    "TimeCurve": {
+        "Keys": [
+            { "Input": 0.0, "Output": 0.0 },
+            { "Input": 0.6, "Output": 0.35 },
+            { "Input": 1.0, "Output": 1.0 }
+        ]
+    }
+}</code></pre>
+      </figure>
+      <p>カーブをクリップの横のファイルに置くのには、理由があります。</p>
+      <ul>
+        <li>カーブは「キャラクター」ではなく「動き」に付いている情報です。クリップの横に置けば、<strong>どのキャラクターがそのクリップを再生しても同じ緩急</strong>になります。</li>
+        <li>イベントの時刻と緩急は、いっしょに見ながら調整したいものです。同じファイルにあれば、後で作るプレビュー画面で並べて直せます。</li>
+      </ul>
+
+      <h3 id="sec-3">2-3　コードを読む①：カーブの読み込みと保存</h3>
+      <p>ファイルを読むのは <code>AnimationEventTable</code> というクラスです。まずヘッダー（クラスの設計図）に、カーブを入れる場所を足しました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Mesh/Model/AnimationEvent.h</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">+#include "System/Animation/TimeCurve.h"
+ ...
++    const std::optional&lt;TimeCurve&gt;&amp; GetTimeCurve() const { return mTimeCurve; }
+ ...
+ private:
+     void RebuildHitboxRange();
++    std::optional&lt;TimeCurve&gt; mTimeCurve;    ///&lt; クリップ全体の緩急。指定がなければ等速で再生する</code></pre>
+      </figure>
+      <p><code>std::optional</code>（第1章で出てきた「空かもしれない箱」）に入れているので、カーブが書かれていないクリップでは箱が空になり、「等速」とすぐ分かります。次は読み込みの関数 <code>Load</code> です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Mesh/Model/AnimationEvent.cpp　Load()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> bool AnimationEventTable::Load()
+ {
++    mTimeCurve.reset();
+     mEvents.clear();
+ ...
+-        if (!root.contains("Events") || !root["Events"].is_array())
++        if (!root.is_object() || (root.contains("Events") &amp;&amp; !root.at("Events").is_array()))
+         {
+             std::cerr &lt;&lt; "Animation event file has no Events array: " &lt;&lt; mFilePath &lt;&lt; std::endl;
+             return false;
+         }
+
+-        for (const nlohmann::json&amp; eventJson : root["Events"])
++        if (root.contains("TimeCurve"))
++        {
++            std::string error;
++            std::vector&lt;TimeCurveKey&gt; keys;
++            try
++            {
++                const auto&amp; rows = root.at("TimeCurve").at("Keys").get_ref&lt;const nlohmann::json::array_t&amp;&gt;();
++                for (const auto&amp; row : rows)
++                {
++                    keys.push_back({row.at("Input").get&lt;float&gt;(), row.at("Output").get&lt;float&gt;()});
++                }
++                mTimeCurve = TimeCurve::Create(std::move(keys), error);
++            }
++            catch (const nlohmann::json::exception&amp; exception)
++            {
++                error = exception.what();
++            }
++            if (!error.empty()) std::cerr &lt;&lt; "Invalid TimeCurve: " &lt;&lt; mFilePath &lt;&lt; " (" &lt;&lt; error &lt;&lt; ")\n";
++        }
++
++        if (!root.contains("Events")) return true;
++        for (const nlohmann::json&amp; eventJson : root.at("Events"))
+         {</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>reset()</dt><dd>読み直したときに、前に読んだカーブが残らないよう、まず箱を空にします。</dd></div>
+          <div><dt>Eventsの確かめ</dt><dd>前は「<code>Events</code> が無ければエラー」でした。今は「<strong>無くてもよい</strong>。あるのに配列でなければエラー」に変えました。カーブだけを書いたファイルも読めるようにするためです。<code>is_object()</code> は、ファイルのいちばん外側が <code>{ }</code> になっているかの確かめです。</dd></div>
+          <div><dt>try / catch</dt><dd><code>at("Keys")</code> は欄が無いと、<code>get&lt;float&gt;()</code> は数でないと、<code>get_ref</code> は配列でないと、「例外」というエラーの知らせを投げます。<code>try</code> の中で起きた例外を <code>catch</code> で受け止め、ゲームが止まらないようにしています。</dd></div>
+          <div><dt>Create</dt><dd>読んだキーを第1章の <code>Create</code> に渡し、決まりを守っているか確かめます。守っていなければ空の箱と理由が返ってきます。</dd></div>
+          <div><dt>std::cerr</dt><dd>カーブが読めなかったときは、理由を画面の記録（コンソール）に出します。カーブは空のまま＝等速で再生されます。</dd></div>
+          <div><dt>Eventsが無い</dt><dd>イベントが書かれていなければ、ここで「読み込み成功」として終わります。</dd></div>
+        </dl>
+      </div>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>カーブの書きまちがいがあっても、<strong>イベントは今までどおり読み込まれます</strong>。カーブ1つのまちがいで、足音や当たり判定まで全部消えてしまうことはありません（次の第3章で、これを確かめるテストが足されています）。</p>
+      </div>
+      <p>保存の関数 <code>Save</code> にも、カーブを書き出す処理を足しました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Mesh/Model/AnimationEvent.cpp　Save()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">     nlohmann::ordered_json root;
+     root["Events"] = std::move(eventsJson);
++    if (mTimeCurve)
++    {
++        auto&amp; keys = root["TimeCurve"]["Keys"] = nlohmann::ordered_json::array();
++        for (const auto&amp; key : mTimeCurve-&gt;GetKeys())
++            keys.push_back({{"Input", key.input}, {"Output", key.output}});
++    }</code></pre>
+      </figure>
+      <p>エディターでイベントを編集して保存すると、<code>Save</code> はファイルの中身を<strong>まるごと作り直して</strong>書き込みます。もしここでカーブを書かなかったら、「イベントを1つ直して保存しただけで、カーブが消えてしまう」というバグになります。それを防ぐための処理です。</p>
+
+      <h3 id="sec-4">2-4　考え方：2つの時刻を区別する</h3>
+      <p>このコミットでいちばん大事な考え方です。緩急を入れると、アニメーションには<strong>2つの時刻</strong>ができます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>名前</th><th>意味</th><th>たとえ</th><th>ための間は？</th></tr></thead>
+          <tbody>
+            <tr><td><strong>再生時刻</strong>（カーブの前）</td><td>再生を始めてからの時間に、速度の倍率を掛けたもの</td><td>本物の時計</td><td>止まらずに進む</td></tr>
+            <tr><td><strong>クリップの秒</strong>（カーブの後）</td><td>今、クリップの何秒目の姿勢を見せているか</td><td>パラパラ漫画のページ番号</td><td>止まる</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 720 300" width="720" role="img" aria-label="ゲームの経過秒から、再生時刻、経過の割合、位相、クリップの秒を順に求め、姿勢・イベント・記録に使う流れ">
+            <rect x="10" y="30" width="170" height="56" rx="8" class="fill-paper stroke-ink" stroke-width="1.5"/>
+            <text x="22" y="54" class="ink bold">ゲームの経過秒</text>
+            <text x="22" y="74" class="muted-fill small">1フレーム約0.0167秒</text>
+            <line x1="180" y1="58" x2="248" y2="58" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <text x="190" y="50" class="ink small">× 速度</text>
+
+            <rect x="250" y="30" width="200" height="56" rx="8" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+            <text x="262" y="54" class="fill-accent bold">再生時刻 track.time</text>
+            <text x="262" y="74" class="fill-accent small">カーブの前・止まらずに進む</text>
+            <line x1="450" y1="58" x2="518" y2="58" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <text x="460" y="50" class="ink small">÷ 長さ</text>
+
+            <rect x="520" y="30" width="190" height="56" rx="8" class="fill-paper stroke-ink" stroke-width="1.5"/>
+            <text x="532" y="54" class="ink bold">経過の割合 0〜1</text>
+            <text x="532" y="74" class="muted-fill small">グラフの横軸</text>
+            <line x1="615" y1="86" x2="615" y2="138" class="stroke-accent" stroke-width="2" marker-end="url(#arrow-accent)"/>
+            <text x="560" y="117" class="fill-accent small bold">TimeCurve::Evaluate</text>
+
+            <rect x="520" y="140" width="190" height="56" rx="8" class="fill-paper stroke-ink" stroke-width="1.5"/>
+            <text x="532" y="164" class="ink bold">位相 0〜1</text>
+            <text x="532" y="184" class="muted-fill small">グラフの縦軸</text>
+            <line x1="520" y1="168" x2="452" y2="168" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <text x="462" y="160" class="ink small">× 長さ</text>
+
+            <rect x="250" y="140" width="200" height="56" rx="8" class="fill-spark-soft stroke-spark" stroke-width="2"/>
+            <text x="262" y="164" class="fill-spark bold">クリップの秒</text>
+            <text x="262" y="184" class="fill-spark small">カーブの後・ためで止まる</text>
+
+            <line x1="330" y1="196" x2="220" y2="238" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <line x1="350" y1="196" x2="370" y2="238" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <line x1="370" y1="196" x2="520" y2="238" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <rect x="150" y="240" width="140" height="40" rx="8" class="fill-paper stroke-ink" stroke-width="1.2"/>
+            <text x="164" y="265" class="ink small">姿勢（骨の形）</text>
+            <rect x="300" y="240" width="140" height="40" rx="8" class="fill-paper stroke-ink" stroke-width="1.2"/>
+            <text x="314" y="265" class="ink small">イベントの通過</text>
+            <rect x="450" y="240" width="140" height="40" rx="8" class="fill-paper stroke-ink" stroke-width="1.2"/>
+            <text x="464" y="265" class="ink small">PoseRecord（記録）</text>
+          </svg>
+        </div>
+        <figcaption>図2-1　時刻の流れ。トラック（再生中のクリップ）が持っているのは青い「再生時刻」だけで、オレンジの「クリップの秒」は使うたびにカーブを通して求めます。</figcaption>
+      </figure>
+      <p>なぜ「クリップの秒」をしまっておかずに、毎回「再生時刻」から計算し直すのでしょうか。もし「クリップの秒」をしまっておき、次のフレームでそれに時間を足してからまたカーブを通すと、<strong>カーブが2度掛かって</strong>しまうからです。第1章のテストのカーブ（真ん中が平ら）で、1秒のクリップを60フレーム毎秒で再生した例で比べてみます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>正しいやり方（再生時刻をしまう）</th><th>まちがったやり方（クリップの秒をしまう）</th></tr></thead>
+          <tbody>
+            <tr><td>あるフレーム</td><td>再生時刻0.25 → クリップ0.5</td><td>クリップ0.5をしまう</td></tr>
+            <tr><td>次のフレーム</td><td>0.25＋0.0167＝0.2667 → クリップ0.5（ため）</td><td>0.5＋0.0167＝0.5167 → カーブを通すと0.5</td></tr>
+            <tr><td>その次</td><td>0.2833 → 0.5（ため）</td><td>0.5＋0.0167 → また0.5</td></tr>
+            <tr><td>…</td><td>再生時刻0.75を過ぎると動き出す</td><td><strong>永遠に0.5から抜け出せない</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box tatoe">
+        <span class="box-label">たとえると</span>
+        <p>パラパラ漫画を「時計を見て、今の時刻なら何ページ目」と決めてめくるとします。ページ番号は毎回<strong>時計から</strong>決めます。「今のページ番号に1秒足して、また時計の表で引く」としてしまうと、ページ番号と時刻がごちゃまぜになって、おかしなページを開いてしまいます。</p>
+      </div>
+
+      <h3 id="sec-5">2-5　コードを読む②：Track に足した3つの関数</h3>
+      <p><code>AnimationBlender</code> は、再生中のクリップを <code>Track</code>（トラック）という単位で持っています。ふだんは1本ですが、「歩き」から「走り」へなめらかに切り替える（<strong>クロスフェード</strong>）間は、2本以上を同時に持って姿勢を混ぜています。このトラックに3つの関数を足しました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Mesh/Model/AnimationBlender.h　struct Track</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">     struct Track
+     {
+         std::shared_ptr&lt;const AnimationClip&gt; clip;
+-        float time = 0.0f;
++        float time = 0.0f;    ///&lt; 速度倍率を反映したカーブ適用前の秒数
++        const TimeCurve* GetCurve() const;
++        float ToClipTime(float playbackTime) const;
++        float GetPoseTime() const;</code></pre>
+      </figure>
+      <p><code>time</code> そのものは前からありましたが、「これは<strong>カーブの前</strong>の時刻だ」という説明を付けました。2-4の「再生時刻」がこれです。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Mesh/Model/AnimationBlender.cpp</span><span>B-2の時点</span></figcaption>
+        <pre><code class="language-cpp">const TimeCurve* AnimationBlender::Track::GetCurve() const
+{
+    if (!clip || !clip-&gt;events) return nullptr;
+    const auto&amp; curve = clip-&gt;events-&gt;GetTimeCurve();
+    return curve ? &amp;*curve : nullptr;
+}
+
+/** @brief 経過時間をイベントと姿勢が共有するクリップ内の秒数に変換する */
+float AnimationBlender::Track::ToClipTime(float playbackTime) const
+{
+    const auto* curve = GetCurve();
+    if (!curve) return playbackTime;
+    const float duration = static_cast&lt;float&gt;(clip-&gt;GetDurationSeconds());
+    return duration &gt; 0.0f ? curve-&gt;Evaluate(playbackTime / duration) * duration : 0.0f;
+}
+
+/** @brief 骨評価が終端で先頭に折り返さないよう、カーブの終端だけ最後の姿勢に留める */
+float AnimationBlender::Track::GetPoseTime() const
+{
+    if (!GetCurve()) return time;
+    const float duration = static_cast&lt;float&gt;(clip-&gt;GetDurationSeconds());
+    return (std::min)(ToClipTime(time), std::nextafter(duration, 0.0f));
+}</code></pre>
+      </figure>
+      <div class="explain">
+        <h4>GetCurve：このクリップのカーブを探す</h4>
+        <p>戻り値の <code>const TimeCurve*</code> は<strong>ポインタ</strong>（カーブが置いてある場所を指す矢印）です。クリップやイベントのファイルが無い、またはカーブが書かれていないときは、どこも指さない <code>nullptr</code> を返します。使う側は「<code>nullptr</code> なら等速」と判断できます。<code>&amp;*curve</code> は「箱（optional）の中身が置いてある場所」という意味です。<code>条件 ? A : B</code> は「条件が成り立てばA、そうでなければB」という短い書き方（三項演算子）です。</p>
+        <h4>ToClipTime：再生時刻 → クリップの秒</h4>
+        <p>図2-1の流れをそのまま書いた関数です。カーブが無ければ、再生時刻をそのまま返します（等速）。カーブがあれば、</p>
+        <ol>
+          <li>再生時刻をクリップの長さ <code>duration</code> で割って「経過の割合（0〜1）」にする</li>
+          <li><code>Evaluate</code> で「位相（0〜1）」に変える</li>
+          <li>長さを掛けて「クリップの秒」に戻す</li>
+        </ol>
+        <p>長さが0のクリップでは0で割ってしまうので、0を返して避けています。<code>static_cast&lt;float&gt;</code> は、精度の高い小数（<code>double</code>）を、ふつうの小数（<code>float</code>）に変える書き方です。</p>
+        <h4>GetPoseTime：姿勢を作るための時刻</h4>
+        <p>骨の姿勢を求める関数には、ループするクリップのために「クリップの終わりちょうどの時刻は、最初に戻った（0秒）とみなす」という性質があります。カーブを通すと、再生の最後にクリップの秒が<strong>ちょうど</strong>終わりの値になるため、そのまま渡すと最後の一瞬だけ最初の姿勢が出てしまいます（ちらつき）。</p>
+        <p>そこで <code>std::nextafter(duration, 0.0f)</code>（<code>duration</code> より小さい小数の中で、いちばん <code>duration</code> に近い数）を上限にして、<strong>終わりのほんの少し手前</strong>の姿勢で止めます。<code>(std::min)</code> がかっこで囲まれているのは、Windowsの部品に <code>min</code> という同じ名前の別の仕組み（マクロ）があり、それとまちがえられないようにするためです。</p>
+        <p>カーブが無いときは <code>time</code> をそのまま返します。等速のクリップは、前から別の方法で「終わりの少し手前」で止めているので、計算を変えずにすむからです。</p>
+      </div>
+
+      <h3 id="sec-6">2-6　コードを読む③：姿勢を作る所は GetPoseTime を使う</h3>
+      <p>トラックの姿勢を求めていた所は、すべて <code>track.time</code>（カーブの前）から <code>GetPoseTime()</code>（カーブの後）に置きかえました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　EvaluateLocalPose()・GetTrackTime()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">-        mesh.SampleLocalPose(track.clip.get(), track.time, localPose);
++        mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), localPose);
+ ...
+-    mesh.SampleLocalPose(firstTrack.clip.get(), firstTrack.time, localPose);
++    mesh.SampleLocalPose(firstTrack.clip.get(), firstTrack.GetPoseTime(), localPose);
+ ...
+-        mesh.SampleLocalPose(track.clip.get(), track.time, mSamplePose);
++        mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), mSamplePose);
+ ...
+-    return mTracks[trackIndex].time;
++    return mTracks[trackIndex].GetPoseTime();</code></pre>
+      </figure>
+      <p>また、外から時刻を聞く関数を2つに分けました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp・.h</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> float AnimationBlender::GetTime() const
++{
++    return mTracks.empty() ? 0.0f : mTracks.back().GetPoseTime();
++}
++
++float AnimationBlender::GetPlaybackTime() const
+ {
+     return mTracks.empty() ? 0.0f : mTracks.back().time;
+ }
+
+ （ヘッダー）
++    /** @return ためで姿勢が静止していても進む、現在のトラックのカーブ適用前の秒数 */
++    float GetPlaybackTime() const;</code></pre>
+      </figure>
+      <ul>
+        <li><code>GetTime()</code>：<strong>クリップの秒</strong>（見えている姿勢の時刻）。前からあった関数で、今まで使っていた所はそのまま「見えている姿勢」を受け取れます。</li>
+        <li><code>GetPlaybackTime()</code>：<strong>再生時刻</strong>（カーブの前）。新しく足しました。「ためで姿勢は止まっているが、再生は進んでいる」ことを知りたいときに使います（第3章で使います）。</li>
+      </ul>
+
+      <h3 id="sec-7">2-7　コードを読む④：シーク SetNormalizedTime</h3>
+      <p>シークとは、「クリップの何割の所の姿勢にして」と、途中へ飛ぶことです。たとえば、しゃがむ姿勢の途中を指定するときに使います。指定される値 <code>phase</code> は<strong>見た目の位置（位相）</strong>です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　SetNormalizedTime()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">     // 評価側は終端で先頭に折り返すため、しゃがみ切った姿勢を指定するときは終端の直前を採る。
+-    current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
++    if (const auto* curve = current.GetCurve())
++        current.time = curve-&gt;InverseEvaluate(phase) * duration;
++    else
++        current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
+     // 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
+     // 先頭を指定した場合も、時刻0のイベントを改めて鳴らさない。
+     current.hasAdvanced = true;</code></pre>
+      </figure>
+      <p>トラックがしまうのは「再生時刻（カーブの前）」なので、見た目の位置をそのまましまうわけにはいきません。第1章の<strong>帰りの計算</strong> <code>InverseEvaluate</code> で「その見た目になる経過の割合」を求め、長さを掛けて再生時刻にします。ための途中を指定されたときは、第1章で見たとおり<strong>ためのはじめ</strong>から再開します。</p>
+      <p><code>if (const auto* curve = …)</code> は、「カーブを探して変数に入れ、見つかった（<code>nullptr</code> でない）ときだけ中を実行する」という書き方です。カーブが無いときは、今までとまったく同じ計算です。</p>
+
+      <h3 id="sec-8">2-8　コードを読む⑤：イベントの通過もクリップの秒で調べる</h3>
+      <p>イベント（合図）は、毎フレーム「<strong>前回の時刻から今回の時刻までの間に、通り過ぎたイベントはあるか</strong>」を調べて鳴らします。このとき、区間は「前回の時刻を<strong>含まず</strong>、今回の時刻を<strong>含む</strong>」と決めてあります。こうすると、イベントの時刻がフレームの区切りとぴったり重なっても、1回だけ鳴ります。</p>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 640 170" width="640" role="img" aria-label="前回の時刻を含まず今回の時刻を含む区間で、イベントを1回だけ通過させる図">
+            <line x1="30" y1="80" x2="610" y2="80" class="stroke-ink" stroke-width="2" marker-end="url(#arrow-ink)"/>
+            <text x="560" y="106" class="muted-fill small">クリップの秒</text>
+            <rect x="200" y="70" width="220" height="20" class="fill-accent-soft"/>
+            <circle cx="200" cy="80" r="7" class="fill-paper stroke-accent" stroke-width="2.5"/>
+            <circle cx="420" cy="80" r="7" class="fill-accent"/>
+            <text x="160" y="126" class="fill-accent small">前回（含まない）</text>
+            <text x="390" y="126" class="fill-accent small">今回（含む）</text>
+            <polygon points="200,46 208,56 200,66 192,56" class="fill-spark"/>
+            <polygon points="300,46 308,56 300,66 292,56" class="fill-spark"/>
+            <polygon points="420,46 428,56 420,66 412,56" class="fill-spark"/>
+            <polygon points="520,46 528,56 520,66 512,56" class="fill-spark"/>
+            <text x="120" y="36" class="muted-fill small">前のフレームで鳴った</text>
+            <text x="282" y="36" class="fill-spark small bold">鳴る</text>
+            <text x="402" y="36" class="fill-spark small bold">鳴る</text>
+            <text x="490" y="36" class="muted-fill small">次のフレームで鳴る</text>
+            <text x="30" y="156" class="ink small">ための間は「前回」と「今回」のクリップの秒が同じなので、区間の長さが0になり、何も通過しません。</text>
+          </svg>
+        </div>
+        <figcaption>図2-2　イベントの通過の決まり。◆がイベントの時刻です。</figcaption>
+      </figure>
+      <p>B-2では、この区間の両端をカーブに通してから調べるようにしました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　CollectPassedEvents()</span><span class="badge">抜粋・差分（B-2の時点）</span></figcaption>
+        <pre><code class="language-diff"> void AnimationBlender::CollectPassedEvents(const Track&amp; track, float startTime, float endTime, bool includeStart, float weight, bool isDominant)
+ {
+     ...
++    // カーブは通過区間の両端に一度だけ適用する。継ぎ目の時刻0は新しい周の先頭に含む。
++    startTime = track.ToClipTime(startTime);
++    endTime = track.ToClipTime(endTime);
+     const size_t firstIndex = mFiredEvents.size();</code></pre>
+      </figure>
+      <p>イベントの時刻はクリップの秒で書かれているので、比べる区間もクリップの秒にそろえます。振り下ろしを速くすれば、イベントも動きと一緒に早く来ます。逆に、ための間は区間の長さが0なので、イベントは鳴りません（図2-2の下の文）。</p>
+      <p>時刻を進める関数 <code>AdvanceTrack</code> にも、カーブ用の変更が入っています。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　AdvanceTrack()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">     // 時刻が進んでいなければ何も通過していない。先頭のイベントは、実際に再生が進んだフレームで拾う。
+     const bool hasMoved = deltaTime &gt; 0.0f;
+-    if (hasMoved)
++    if (hasMoved &amp;&amp; (!track.GetCurve() || track.time &gt;= durationSeconds || track.ToClipTime(track.time) &gt; track.ToClipTime(previousTime)))
+     {
+         track.hasAdvanced = true;
+     }
+ ...（ループするクリップ）
+-            CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
++            if (track.hasAdvanced) CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
+ ...（ループしないクリップ）
+-        const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
++        const float stopTime = track.GetCurve() ? durationSeconds : durationSeconds - MathUtility::ZeroEpsilon;
+ ...
+-        if (!hasMoved || wasStopped)
++        if (!hasMoved || !track.hasAdvanced || wasStopped)
+         {
+             return;
+         }</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>hasAdvanced</dt><dd>「このクリップが一度でも本当に進んだか」の印です。進む前は、開始位置ちょうどのイベント（たとえば0秒のイベント）も鳴らす対象に含めます（<code>includeStart</code>）。</dd></div>
+          <div><dt>印を立てる条件</dt><dd>今までは「時間が進んだら」立てていました。カーブがあるときは、「<strong>クリップの秒が前回より進んだ</strong>（姿勢が実際に動いた）とき」か「終わりに着いたとき」だけ立てます。カーブが平らな所から始まると、時間は進んでも姿勢は止まったままです。その間に印を立ててイベントを調べると、<strong>姿勢がまだ動いていないのに0秒のイベントが先に鳴って</strong>しまいます。</dd></div>
+          <div><dt>進んでいなければ調べない</dt><dd>印が立つまではイベントを調べません。0秒のイベントは、姿勢が実際に動き出したフレームで鳴ります（最初のコメントの「実際に再生が進んだフレームで拾う」）。</dd></div>
+          <div><dt>stopTime</dt><dd>ループしないクリップを止める位置です。等速のクリップは今までどおり「終わりの <code>ZeroEpsilon</code>（0.000001秒）手前」で止めます。カーブのあるクリップは、2-5の <code>GetPoseTime</code> が姿勢の側で手前に止めてくれるので、再生時刻は終わりちょうどまで進めます。（この部分は第4章でもう一度直します。）</dd></div>
+        </dl>
+      </div>
+
+      <h3 id="sec-9">2-9　コードを読む⑥：描いた姿勢に「再生時刻」も記録する</h3>
+      <p><code>SkeletalMeshRenderer</code>（骨のあるモデルを描く部品）は、姿勢を計算して描くたびに、そのときの情報を <code>PoseRecord</code> という記録に書いています。鉈の当たり判定は、この記録を読んで「画面に描いた鉈の位置」で調べます。この記録に、カーブの前の時刻も残すようにしました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">PoseRecord.h・SkeletalMeshRenderer.cpp　RecordPose()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> struct PosedClipTime
+ {
+     std::string clipKey;
+     float clipDuration = 0.0f;
+     std::optional&lt;AnimationTimeRange&gt; hitboxRange;
++    float playbackTime = 0.0f;    ///&lt; カーブ適用前の秒数。ためと再生停止を区別する
+     float clipTime = 0.0f;
+ ...
+     time.clipTime = mAnimationBlender.GetTime();
++    time.playbackTime = mAnimationBlender.GetPlaybackTime();</code></pre>
+      </figure>
+      <p><code>clipTime</code> には <code>GetTime()</code>（カーブの後）が入るので、当たり判定の区間は、描いた鉈と同じ時刻で調べられます。新しい <code>playbackTime</code> は、コメントにあるとおり「<strong>ため</strong>」と「<strong>再生が止まってしまった</strong>」を見分けるためのものです。どちらも姿勢（クリップの秒）は動きませんが、ためなら再生時刻は進み続け、本当に止まっていれば再生時刻も止まります。これを第3章で使います。</p>
+
+      <h3 id="sec-10">2-10　テストで確かめる</h3>
+      <p>テストには、新しい関数 <code>TestCurvedPlayback</code> を足しました。長さ1秒のクリップに第1章のテストのカーブ（真ん中が平ら）を付け、0秒・0.5秒・0.5秒・1秒の4つのイベントを置いて、順番に確かめます。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/AnimationBaselineTests.cpp　TestCurvedPlayback()</span><span class="badge">足した関数</span></figcaption>
+        <pre><code class="language-cpp">/** @brief カーブだけの保存・再読込と、停止区間・シーク・ループを通るイベントを確認する */
+void TestCurvedPlayback()
+{
+    const auto path = Output.parent_path() / "curve.events.json";
+    std::ofstream(path) &lt;&lt; R"({"TimeCurve":{"Keys":[{"Input":0,"Output":0},{"Input":0.25,"Output":0.5},{"Input":0.75,"Output":0.5},{"Input":1,"Output":1}]}})";
+    auto clip = std::make_shared&lt;AnimationClip&gt;();
+    clip-&gt;durationTicks = clip-&gt;ticksPerSecond;
+    clip-&gt;events = std::make_shared&lt;AnimationEventTable&gt;(path.string(), 1.0f);
+    auto&amp; table = *clip-&gt;events;
+    Require(table.Load() &amp;&amp; table.GetTimeCurve() &amp;&amp; table.GetEvents().empty(), "Curve-only sidecar");
+    for (const float point : {0.0f, 0.5f, 0.5f, 1.0f})
+    {
+        AnimationEvent event;
+        event.time = point;
+        table.GetEvents().push_back(event);
+    }
+    table.MarkDirty();
+    Require(table.Save() &amp;&amp; table.Load() &amp;&amp; table.GetTimeCurve(), "Editing events preserves curve");
+    AnimationBlender player;
+    player.Play(clip);
+    player.Update(0.25f, 1, true, false);
+    Require(player.GetTime() == 0.5f &amp;&amp; player.GetFiredEvents().size() == 3, "Warped time and simultaneous markers");
+    player.SetNormalizedTime(0.5f);
+    player.Update(0.5f, 1, true, false);
+    Require(player.GetTime() == 0.5f &amp;&amp; player.GetPlaybackTime() == 0.75f &amp;&amp; player.GetFiredEvents().empty(), "Plateau after seek");
+    player.Update(0.25f, 1, true, false);
+    Require(player.HasTrackReachedEnd(0) &amp;&amp; player.GetFiredEvents().size() == 1, "Natural end and terminal event");
+    player.Play(clip);
+    player.SetNormalizedTime(0.75f);
+    player.Update(0.25f, 1, true, true);
+    Require(player.GetFiredEvents().size() == 2 &amp;&amp; player.GetFiredEvents()[0].animationEvent.time == 1 &amp;&amp;
+        player.GetFiredEvents()[1].animationEvent.time == 0, "Loop seam event order");
+    player.Update(2.5f, 1, true, true);
+    Require(player.GetFiredEvents().size() == 4, "At most one loop of events");
+}</code></pre>
+      </figure>
+      <p><code>Update(経過秒, 速度, 再生中か, ループするか)</code> で時間を進めます。<code>R"(…)"</code> は、中の <code>"</code> をそのまま書ける文字列の書き方です。各ステップで何が起きているかを表にまとめます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ステップ</th><th>再生時刻</th><th>クリップの秒</th><th>鳴るイベント</th><th>確かめていること</th></tr></thead>
+          <tbody>
+            <tr><td>カーブだけのファイルを読む</td><td class="num">―</td><td class="num">―</td><td>―</td><td>Eventsが無くても読める</td></tr>
+            <tr><td>イベントを4つ足して保存→読み直し</td><td class="num">―</td><td class="num">―</td><td>―</td><td>保存してもカーブが消えない</td></tr>
+            <tr><td><code>Update(0.25)</code></td><td class="num">0 → 0.25</td><td class="num">0 → 0.5</td><td>0、0.5、0.5（3つ）</td><td>カーブで速く進む。同じ時刻のイベントも両方鳴る</td></tr>
+            <tr><td><code>SetNormalizedTime(0.5)</code></td><td class="num">0.25</td><td class="num">0.5</td><td>―</td><td>平らな所の左の端（0.25）から再開</td></tr>
+            <tr><td><code>Update(0.5)</code></td><td class="num">0.25 → 0.75</td><td class="num">0.5のまま</td><td>なし</td><td>ための間は姿勢が止まり、再生時刻だけ進む</td></tr>
+            <tr><td><code>Update(0.25)</code></td><td class="num">0.75 → 1</td><td class="num">0.5 → 1</td><td>1（1つ）</td><td>自然に終わりに着き、終わりのイベントが鳴る</td></tr>
+            <tr><td>ループで再生、<code>SetNormalizedTime(0.75)</code></td><td class="num">0.875</td><td class="num">0.75</td><td>―</td><td>帰りの計算 0.75 → 0.875</td></tr>
+            <tr><td><code>Update(0.25)</code>（ループ）</td><td class="num">0.875 → 1.125（＝0.125）</td><td class="num">0.75 → 1、0 → 0.25</td><td>1、0 の順</td><td>終わりと始まりの継ぎ目をまたいでも、順番どおり鳴る</td></tr>
+            <tr><td><code>Update(2.5)</code>（ループ）</td><td class="num">2.5秒進む</td><td class="num">1周以上</td><td>4つ</td><td>一度に何周しても、鳴らすのは1周分だけ</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-11">2-11　まとめ・やってみよう</h3>
+      <ul>
+        <li>緩急カーブは、クリップの横の <code>.events.json</code> に書く。読み込みに失敗しても警告だけで、イベントは読む。保存してもカーブは消えない。</li>
+        <li>トラックがしまうのは「再生時刻（カーブの前）」だけ。「クリップの秒（カーブの後）」は使うたびに計算する。こうしないとカーブが2度掛かる。</li>
+        <li>姿勢・イベント・描いた記録は、クリップの秒で扱う。シークは帰りの計算で再生時刻に戻す。</li>
+        <li>カーブの無いクリップは、計算が今までと同じ。まだカーブを書いたクリップが無いので、ゲームの見た目は変わらない。</li>
+      </ul>
+      <div class="box try">
+        <span class="box-label">やってみよう</span>
+        <ol class="quiz">
+          <li>長さ2秒のクリップに、テストのカーブ (0,0)・(0.25,0.5)・(0.75,0.5)・(1,1) を付けました。再生時刻1.2秒のとき、クリップの秒はいくつ？
+            <details class="answer"><summary>答えを見る</summary><p>経過の割合は 1.2÷2＝0.6。0.6は平らな所（0.25〜0.75）なので位相は0.5。クリップの秒は 0.5×2＝<strong>1.0秒</strong>。</p></details></li>
+          <li>同じクリップで、クリップの1.0秒の所にイベントを置きました。再生時刻が何秒のときに鳴る？
+            <details class="answer"><summary>答えを見る</summary><p>クリップの1.0秒は位相0.5。位相が初めて0.5に届くのは経過の割合0.25のときなので、再生時刻 0.25×2＝<strong>0.5秒</strong>で鳴ります。その後のため（0.5〜1.5秒）の間は、区間の長さが0なのでもう鳴りません。</p></details></li>
+          <li>「クリップの秒」をしまっておき、次のフレームにそれへ時間を足すと、なぜおかしくなる？
+            <details class="answer"><summary>答えを見る</summary><p>カーブを通した後の値に、もう一度カーブを掛けることになるからです（2度掛け）。平らな所では、足した時間がカーブで打ち消されて、永遠に同じ姿勢から抜け出せなくなります。</p></details></li>
+          <li>（考えよう）ためで止まっているのか、再生そのものが止まっているのかを見分けるには、どの時刻を見ればよい？
+            <details class="answer"><summary>答えを見る</summary><p>再生時刻（カーブの前、<code>playbackTime</code>）です。ためなら再生時刻は進み続け、再生が止まっていれば再生時刻も止まります。クリップの秒はどちらの場合も止まるので、見分けられません。</p></details></li>
+        </ol>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="前後の章">
+      <a class="prev" href="b1-time-curve.html"><span class="pager-dir">← 前の章</span><span>第1章 緩急を表す道具 TimeCurve</span></a>
+      <a class="next" href="b3-attack-end.html"><span class="pager-dir">次の章 →</span><span>第3章 攻撃の終わりを描いた姿勢で決める</span></a>
+    </nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/phaseb.js"></script>
+</body>
+</html>

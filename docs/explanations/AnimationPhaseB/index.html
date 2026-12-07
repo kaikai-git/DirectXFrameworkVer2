@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ためて、振り下ろす ― 緩急カーブと攻撃の終わり方（フェーズB）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DirectXFrameworkVer2 のフェーズB（B-1〜B-4）のコミットを、コード付き・中高生にも分かる言葉で解説した資料">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/phaseb.css">
+</head>
+<body>
+<header class="page-head">
+  <div class="page-head-inner">
+    <div class="eyebrow">DirectXFrameworkVer2 ／ アニメーションの作り直し フェーズB ／ コミットごとの解説</div>
+    <h1>ためて、<span class="spark-word">振り下ろす</span></h1>
+    <p class="lead">敵のWarden（ウォーデン）が鉈（なた）を振り上げ、一気に振り下ろす。その「ため」と「速さ」を、モーションを作り直さずにプログラムで付けられるようにした4つのコミットを、1つずつ教科書のように読んでいきます。数学は中学で習う<strong>一次関数（比例・傾き）</strong>まで、C++の言葉は出てきたところで説明します。</p>
+    <div class="playground" data-playground data-duration="2.5" data-hitbox="0.8833333,1.3" data-arms="1">
+      <div class="presets">
+        <button type="button" data-keys="">等速（今まで）</button>
+        <button type="button" data-keys="0,0 0.6,0.35 1,1" class="on">ためて振り下ろす（B-4）</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="cover">
+  <section aria-labelledby="flow-heading">
+    <h2 id="flow-heading">4つのコミットの関係</h2>
+    <p>4つのコミットは、「道具を作る → 取り付ける → 終わり方を直す → 実際に使う」の順に並んでいます。前のコミットが次のコミットの土台になっているので、<strong>B-1から順に読む</strong>のがおすすめです。</p>
+    <ol class="steps">
+      <li><span class="step-num">第1章　B-1</span><span class="step-name">緩急を表す道具 TimeCurve を作る</span><span class="step-play">ゲームの動き：変わらない（まだ使っていない）</span></li>
+      <li><span class="step-num">第2章　B-2</span><span class="step-name">道具をアニメーションの再生に取り付ける</span><span class="step-play">ゲームの動き：変わらない（どのクリップにもカーブが無い）</span></li>
+      <li><span class="step-num">第3章　B-3</span><span class="step-name">攻撃の終わりを「描いた最後の姿勢」で決める</span><span class="step-play changes">ゲームの動き：変わる（振り終わった所で追跡に戻る）</span></li>
+      <li><span class="step-num">第4章　B-4</span><span class="step-name">鉈の振り上げに「ため」を入れる</span><span class="step-play changes">ゲームの動き：変わる（ためて、速く振り下ろす）</span></li>
+    </ol>
+    <div class="box tatoe">
+      <span class="box-label">たとえると</span>
+      <p>料理にたとえると、B-1は「新しい調味料を作る」、B-2は「調味料を台所の棚に置いて、使えるようにする」、B-3は「料理の出来上がりを、タイマーではなく味見で決めるようにする」、B-4は「実際にその調味料で味付けする」です。B-3を先にやっておかないと、B-4で味付け（緩急）を変えたときに、タイマーが鳴って料理の途中で火を止めてしまいます。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="chapters-heading">
+    <h2 id="chapters-heading">目次</h2>
+    <ul class="chapter-list">
+      <li><a href="b1-time-curve.html"><span class="num">第1章 ／ B-1 daa1ce23</span><span class="name">緩急を表す道具 TimeCurve</span><span class="summary">折れ線グラフで「いつ・どこを見せるか」を決める。比例で間を求める計算と、逆にたどる計算、正しくない点を断る仕組み</span></a></li>
+      <li><a href="b2-curved-playback.html"><span class="num">第2章 ／ B-2 c0b9dec8</span><span class="name">緩急を再生に取り付ける</span><span class="summary">カーブの保存場所、「カーブの前の時刻」と「クリップの秒」の2つの時刻、姿勢・イベント・シークへの反映</span></a></li>
+      <li><a href="b3-attack-end.html"><span class="num">第3章 ／ B-3 d4e7a9c7</span><span class="name">攻撃の終わりを「描いた最後の姿勢」で決める</span><span class="summary">2.5秒のタイマーをやめ、最後の姿勢の当たりを調べてから追跡に戻る。止まったときの抜け道と、攻撃を始める前の確かめ</span></a></li>
+      <li><a href="b4-windup-swing.html"><span class="num">第4章 ／ B-4 3e5421fa</span><span class="name">鉈の振り上げに「ため」を入れる</span><span class="summary">実際のカーブの値の読み方、当たり判定の区間が動きと一緒に縮む理由、小数の誤差への対策</span></a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="words-heading">
+    <h2 id="words-heading">読む前に知っておきたい言葉</h2>
+    <dl class="glossary">
+      <dt>フレーム</dt><dd>ゲームの画面は、1秒に60回くらい描き直されています。その1回分が1フレームです。1フレームは約0.0167秒（1/60秒）です。</dd>
+      <dt>アニメーションクリップ</dt><dd>「歩く」「走る」「鉈を振る」など、1つの動きのデータ。パラパラ漫画の1冊のようなものです。この資料では短く<strong>クリップ</strong>と呼びます。Wardenの攻撃のクリップは2.5秒の長さです。</dd>
+      <dt>姿勢（ポーズ）</dt><dd>ある瞬間の、体の骨の形。パラパラ漫画の1ページです。クリップの中の時刻を決めると、その時刻の姿勢が1つ決まります。</dd>
+      <dt>再生時刻</dt><dd>クリップを再生し始めてから、どれだけ時間がたったか（速度の倍率を掛けたもの）。本物の時計のようなものです。</dd>
+      <dt>クリップの秒</dt><dd>今、クリップの中の何秒目の姿勢を見せているか。パラパラ漫画の何ページ目を開いているか、にあたります。今までは「再生時刻＝クリップの秒」でしたが、緩急を入れるとこの2つがずれます。</dd>
+      <dt>イベント</dt><dd>クリップの決まった時刻に置いた「合図」。足音を鳴らす、包丁を下ろした、などをプログラムに知らせます。</dd>
+      <dt>当たり判定の区間（Hitbox）</dt><dd>鉈が「当たる」ことを調べる時間の範囲。クリップの秒で決めてあり、エディターでは鉈の周りに赤い箱が表示されます。</dd>
+      <dt>状態（ステート）</dt><dd>敵のAIの「今やっていること」。巡回・追跡（Chase）・攻撃（Attack）などがあり、条件がそろうと別の状態に移ります。</dd>
+      <dt>コミット</dt><dd>プログラムの変更を、ひとまとまりで記録したもの。番号（例：<code>daa1ce23</code>）で区別します。</dd>
+      <dt>テスト</dt><dd>「この入力ならこの結果になるはず」を自動で確かめるプログラム。人が毎回ゲームを遊んで確かめなくても、壊れていないことが分かります。</dd>
+      <dt>JSON（ジェイソン）</dt><dd>設定やデータを文字で保存する書き方。<code>{ "名前": 値 }</code> の形で書きます。</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="howto-heading">
+    <h2 id="howto-heading">この資料の読み方</h2>
+    <div class="box tatoe"><span class="box-label">たとえると</span><p>むずかしい考え方を、身近なものにたとえて説明します。</p></div>
+    <div class="box point"><span class="box-label">ここがポイント</span><p>その章でいちばん大事なところです。ここだけ読んでも、何をしたかが分かるようにしてあります。</p></div>
+    <div class="box try"><span class="box-label">やってみよう</span><p>章の最後の練習問題です。答えは「答えを見る」を押すと出ます。</p></div>
+    <p>コードは、コミットで足した行が<span style="color: var(--ok); font-weight: 700;">緑</span>、消した行が<span style="color: var(--hit); font-weight: 700;">赤</span>の地で表示されます（行の先頭の <code>+</code> が足した行、<code>-</code> が消した行）。コードの見出しに「抜粋」とあるものは、関係する所だけを取り出しています。</p>
+  </section>
+
+  <section aria-labelledby="commits-heading">
+    <h2 id="commits-heading">コミットの一覧</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>章</th><th>コミット</th><th>メッセージ</th><th>主に変えたファイル</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="num">daa1ce23</td><td>B-1 再生の緩急を表すTimeCurveを追加</td><td><code>TimeCurve.h</code>（新規）</td></tr>
+          <tr><td>2</td><td class="num">c0b9dec8</td><td>B-2 クリップの緩急を姿勢・イベントとシークに反映</td><td><code>AnimationBlender</code>、<code>AnimationEvent</code>、<code>PoseRecord.h</code></td></tr>
+          <tr><td>3</td><td class="num">d4e7a9c7</td><td>B-3 描画した攻撃モーションの終端で追跡へ戻す</td><td><code>StateAttack</code>、<code>EnemyAnimator</code>、<code>EnemyAttack</code>、シーンのJSON</td></tr>
+          <tr><td>4</td><td class="num">3e5421fa</td><td>B-4 鉈の振り上げにためを入れ振り下ろしを速める</td><td><code>AnimationBlender</code>、攻撃クリップの <code>.events.json</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">4つとも 2026-12-07 のコミットです。設計の元になった仕様は <code>docs/AnimationImplementationSpec.md</code> の「フェーズB」、作業の記録は <code>docs/AnimationImplementationLog.md</code> にあります。</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/phaseb.js"></script>
+</body>
+</html>

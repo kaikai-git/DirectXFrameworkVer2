@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章 B-4 鉈の振り上げに「ため」を入れる ― ためて、振り下ろす</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/phaseb.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+  </defs>
+</svg>
+<header class="site-bar">
+  <a class="site-title" href="index.html">ためて、振り下ろす</a>
+  <span class="site-crumb">第4章 ／ 全4章　B-4 3e5421fa</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="index.html"><span class="num">表紙</span><span>4つのコミットの関係</span></a></li>
+        <li><a href="b1-time-curve.html"><span class="num">第1章</span><span>緩急を表す道具 TimeCurve</span></a></li>
+        <li><a href="b2-curved-playback.html"><span class="num">第2章</span><span>緩急を再生に取り付ける</span></a></li>
+        <li><a href="b3-attack-end.html"><span class="num">第3章</span><span>攻撃の終わりを描いた姿勢で決める</span></a></li>
+        <li><a href="b4-windup-swing.html" aria-current="page"><span class="num">第4章</span><span>鉈の振り上げに「ため」を入れる</span></a>
+          <ol>
+            <li><a href="#sec-1">4-1 ひとことで言うと</a></li>
+            <li><a href="#sec-2">4-2 カーブの値を読む</a></li>
+            <li><a href="#sec-3">4-3 動かしてみよう</a></li>
+            <li><a href="#sec-4">4-4 当たる時間も縮む</a></li>
+            <li><a href="#sec-5">4-5 小数の誤差とシーク</a></li>
+            <li><a href="#sec-6">4-6 イベントの区間の渡し方</a></li>
+            <li><a href="#sec-7">4-7 終わるフレームをそろえる</a></li>
+            <li><a href="#sec-8">4-8 テストで確かめる</a></li>
+            <li><a href="#sec-9">4-9 値の調整のしかた</a></li>
+            <li><a href="#sec-10">4-10 まとめ・やってみよう</a></li>
+          </ol>
+        </li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第4章</div>
+      <h1 class="chapter-title">B-4　鉈の振り上げに「ため」を入れる</h1>
+
+      <div class="commit-card">
+        <span class="hash">3e5421fa ／ 2026-12-07 12:26</span>
+        <span class="message">B-4 鉈の振り上げにためを入れ振り下ろしを速める</span>
+        <span>緩急を調整しても区間端のシークと自然終了のフレームがずれないようにし、実際に描画した刃で有効時間を検証する。</span>
+        <span class="files">変えたファイル：<code>Warden_Player_Overhead_v26.events.json</code>（攻撃のクリップに緩急を追加）、<code>AnimationBlender.h/.cpp</code>、テスト3つ（<code>AnimationBaselineTests</code>・<code>BreakableTableBehaviourTests</code>・<code>LimbIKTests</code>）</span>
+      </div>
+
+      <h3 id="sec-1">4-1　ひとことで言うと</h3>
+      <p class="summary-line">Wardenの攻撃のクリップに、緩急カーブ (0, 0)・(0.6, 0.35)・(1, 1) を書き込みました。振り上げが<strong>ゆっくり</strong>になり、振り下ろしが<strong>速く</strong>なります。</p>
+      <p>第1〜3章で準備してきたことを、ここで初めて実際の攻撃に使います。全体の長さ（2.5秒）は変わりません。あわせて、緩急を入れても「シークした位置」と「自然に終わるフレーム」がずれないように、<code>AnimationBlender</code> の細かい所を直しました。</p>
+      <p>カーブの値は<strong>仮の値</strong>です。実際に遊んで、「振りかぶりの待ち時間はちょうどよいか」「振り下ろしを見てから避けられるか」を確かめ、数字を直していく前提になっています。</p>
+
+      <h3 id="sec-2">4-2　カーブの値を読む</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">assets/Model/Enemy/Warden_v26/Warden_Player_Overhead_v26.events.json</span><span class="badge">B-4の後の全体</span></figcaption>
+        <pre><code class="language-json">{
+    "Events": [
+        {
+            "Time": 0.8833333253860474,
+            "Name": "Hitbox",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false,
+            "Duration": 0.4166666269302368
+        }
+    ],
+    "TimeCurve": {
+        "Keys": [
+            { "Input": 0.0, "Output": 0.0 },
+            { "Input": 0.6, "Output": 0.35 },
+            { "Input": 1.0, "Output": 1.0 }
+        ]
+    }
+}</code></pre>
+      </figure>
+      <p><code>Events</code> は前からあった当たり判定の区間（クリップの0.8833秒から0.4167秒間）で、<code>TimeCurve</code> がこのコミットで足した部分です。真ん中のキー (0.6, 0.35) は、「<strong>時間の60%を使って、動きの35%だけを見せる</strong>」という意味です。</p>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 440 366" width="440" role="img" aria-label="Wardenの攻撃のカーブと、当たり判定の区間が横軸ではどこになるかを示すグラフ">
+            <rect x="60" y="175.2" width="169.1" height="40" class="fill-hit-soft"/>
+            <rect x="204.5" y="175.2" width="24.6" height="124.8" class="fill-hit-soft"/>
+            <rect x="144.8" y="175.2" width="40" height="124.8" class="fill-none stroke-hit" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="60" y1="300" x2="300" y2="300" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="60" y1="300" x2="60" y2="60" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="60" y1="300" x2="300" y2="60" class="stroke-muted" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <polyline points="60,300 204,216 300,60" class="stroke-accent fill-none" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="60" cy="300" r="4" class="fill-accent"/>
+            <circle cx="204" cy="216" r="5" class="fill-accent"/>
+            <circle cx="300" cy="60" r="4" class="fill-accent"/>
+            <text x="212" y="232" class="fill-accent small bold">(0.6, 0.35)</text>
+            <text x="70" y="100" class="fill-accent small">前半：傾き0.58＝ゆっくり（ため）</text>
+            <text x="70" y="118" class="fill-accent small">後半：傾き1.63＝速い</text>
+            <text x="236" y="192" class="fill-hit small">← 当たり判定の区間</text>
+            <text x="236" y="208" class="fill-hit small">（クリップの0.88〜1.30秒）</text>
+            <text x="110" y="336" class="fill-hit small">等速なら 0.88〜1.30秒</text>
+            <text x="200" y="354" class="fill-hit small bold">緩急あり 1.51〜1.76秒</text>
+            <text x="54" y="316" class="muted-fill small">0</text>
+            <text x="196" y="316" class="muted-fill small">0.6</text>
+            <text x="296" y="316" class="muted-fill small">1</text>
+            <text x="30" y="220" class="muted-fill small">0.35</text>
+            <text x="46" y="64" class="muted-fill small">1</text>
+            <text x="320" y="304" class="muted-fill small">経過の割合</text>
+            <text x="320" y="320" class="muted-fill small">（×2.5秒）</text>
+            <text x="64" y="50" class="muted-fill small">クリップの位置（×2.5秒）</text>
+          </svg>
+        </div>
+        <figcaption>図4-1　Wardenの攻撃のカーブ。赤い横の帯（クリップの秒で決めた当たり判定の区間）をカーブで横軸に写すと、点線の枠（等速）より細い赤い縦の帯になります。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>区間</th><th>使う時間（再生時刻）</th><th>見せる動き（クリップの秒）</th><th>速さ（傾き）</th><th>見え方</th></tr></thead>
+          <tbody>
+            <tr><td>前半</td><td class="num">0〜1.5秒（60%）</td><td class="num">0〜0.875秒（35%）</td><td class="num">0.35÷0.6≒0.58倍</td><td>ゆっくり振り上げる（ため）</td></tr>
+            <tr><td>後半</td><td class="num">1.5〜2.5秒（40%）</td><td class="num">0.875〜2.5秒（65%）</td><td class="num">0.65÷0.4≒1.63倍</td><td>速く振り下ろし、立て直す</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-3">4-3　動かしてみよう</h3>
+      <p>「▶ 再生」を押して、等速（左の人）と緩急あり（右の人）を比べてみてください。右の人は長く構えてから、一気に振り下ろします。刃が赤くなっている間が、当たり判定の区間です。</p>
+      <div class="playground" data-playground data-duration="2.5" data-hitbox="0.8833333,1.3" data-arms="1">
+        <div class="presets">
+          <button type="button" data-keys="0,0 0.6,0.35 1,1" class="on">(0.6, 0.35) 今の値</button>
+          <button type="button" data-keys="0,0 0.5,0.35 1,1">(0.5, 0.35) ためを短く</button>
+          <button type="button" data-keys="0,0 0.7,0.35 1,1">(0.7, 0.35) ためを長く</button>
+          <button type="button" data-keys="">等速</button>
+        </div>
+      </div>
+      <p class="muted">人の動きは「振り上げ → 振り下ろし → 立て直し」の順番だけをまねた模式図で、本物のモーションの形とは違います。時刻と当たり判定の区間は本物と同じ数字です。</p>
+
+      <h3 id="sec-4">4-4　当たり判定の区間も、動きと一緒に縮む</h3>
+      <p>当たり判定の区間は、<strong>クリップの秒</strong>（0.8833〜1.3秒）で決めてあります。第2章で、イベントや区間をクリップの秒で調べるようにしたので、区間は<strong>鉈の動きにくっついて</strong>動きます。振り下ろしが速くなれば、鉈が当たる位置を通り過ぎる時間も短くなるので、区間も短くなります。実際に計算してみましょう。</p>
+      <pre class="calc">区間の始まり（クリップの0.8833秒）
+  位相     0.8833 ÷ 2.5 ＝ 0.3533   …0.35より大きいので後半の区間
+  割合     (0.3533 － 0.35) ÷ (1 － 0.35) ＝ 0.0051
+  経過     0.6 ＋ (1 － 0.6) × 0.0051 ＝ 0.6021
+  再生時刻 0.6021 × 2.5 ＝ 1.5051秒
+
+区間の終わり（クリップの1.3秒）
+  位相     1.3 ÷ 2.5 ＝ 0.52
+  割合     (0.52 － 0.35) ÷ 0.65 ＝ 0.2615
+  経過     0.6 ＋ 0.4 × 0.2615 ＝ 0.7046
+  再生時刻 0.7046 × 2.5 ＝ 1.7615秒
+
+当たる時間  1.7615 － 1.5051 ＝ 0.2564秒 ≒ 15フレーム（1秒60フレーム）</pre>
+      <p>別の考え方もできます。区間は全部「後半（1.625倍速）」に入っているので、区間の長さ0.4167秒を1.625で割れば、0.4167 ÷ 1.625 ≒ 0.256秒。同じ答えになります。</p>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 700 200" width="700" role="img" aria-label="等速と緩急ありで、当たり判定が有効な時間を比べるタイムライン">
+            <line x1="120" y1="30" x2="620" y2="30" class="stroke-muted" stroke-width="1"/>
+            <text x="116" y="22" class="muted-fill small">0秒</text>
+            <text x="212" y="22" class="muted-fill small">0.5</text>
+            <text x="316" y="22" class="muted-fill small">1</text>
+            <text x="412" y="22" class="muted-fill small">1.5</text>
+            <text x="516" y="22" class="muted-fill small">2</text>
+            <text x="606" y="22" class="muted-fill small">2.5秒</text>
+
+            <text x="10" y="72" class="ink bold">等速</text>
+            <rect x="120" y="56" width="500" height="26" rx="4" class="fill-rule"/>
+            <rect x="296.7" y="56" width="83.3" height="26" class="fill-hit"/>
+            <text x="300" y="100" class="fill-hit small bold">当たる 0.42秒＝25フレーム</text>
+
+            <text x="10" y="142" class="ink bold">緩急あり</text>
+            <rect x="120" y="126" width="300" height="26" rx="4" class="fill-accent-soft"/>
+            <rect x="420" y="126" width="200" height="26" rx="4" class="fill-spark-soft"/>
+            <text x="130" y="144" class="fill-accent small">ため：1.5秒で動きの35%</text>
+            <rect x="421" y="126" width="51.3" height="26" class="fill-hit"/>
+            <text x="480" y="144" class="fill-spark small">速い：残りの65%</text>
+            <text x="400" y="172" class="fill-hit small bold">当たる 0.26秒＝15フレーム</text>
+          </svg>
+        </div>
+        <figcaption>図4-2　当たり判定が有効な時間（赤）。緩急ありでは、ためが終わった直後に始まり、短くなります。</figcaption>
+      </figure>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>当たり判定の区間は、カーブの曲がり角（クリップの0.875秒）の<strong>すぐ後</strong>から始まります。つまり「ためが終わって振り下ろしが始まった瞬間」から当たるようになります。もしタイマーで当たる時刻を決めていたら、緩急を入れるたびに「当たるのに鉈が来ていない」「鉈が通ったのに当たらない」というずれが起きていたはずです。第2章と第3章の準備のおかげで、<strong>データを書くだけで</strong>、動き・当たる時間・攻撃の終わりが全部そろって変わります。</p>
+      </div>
+
+      <h3 id="sec-5">4-5　コードを読む①：小数の誤差と、シークした位置の記憶</h3>
+      <p>ここからは <code>AnimationBlender</code> の直しです。まず、コンピュータの<strong>小数の誤差</strong>について知っておきましょう。</p>
+      <div class="box tatoe">
+        <span class="box-label">たとえると</span>
+        <p>1 ÷ 3 を小数で書くと 0.3333… と終わりません。紙に「0.3333」と4桁で書いて、それに3を掛けると 0.9999 になり、1に戻りません。コンピュータの小数（<code>float</code>）も同じで、2進数で決まった桁数（10進数でおよそ7桁）しか覚えられません。0.1 や 0.54 のような数でさえ、ぴったりは覚えられず、ほんの少しずれた数として覚えています。</p>
+      </div>
+      <p>シークでは、見た目の位置（位相）から、<code>InverseEvaluate</code>（帰りの計算）で再生時刻を求めてしまいます。姿勢を作るときは、それを <code>Evaluate</code>（行きの計算）でクリップの秒に戻します。割り算と掛け算を往復するので、誤差のせいで<strong>元の数にぴったり戻らない</strong>ことがあります。たとえば0.54へシークしたのに、戻した値が 0.53999996 になる、というようなことです。</p>
+      <p>これで困るのは、ちょうど0.54にイベント（合図）が置いてあるときです。</p>
+      <ol>
+        <li>0.54へシークする。シークは「通過」ではないので、0.54のイベントは鳴らさない（第2章のコードのコメント「外部から飛ばした先は通過したものとみなさず」）。</li>
+        <li>再生を再開すると、区間は「前回（0.53999996）を含まず、今回を含む」になる。</li>
+        <li>0.54 は 0.53999996 より大きいので区間に入り、<strong>鳴らさないはずのイベントが鳴ってしまう</strong>。</li>
+      </ol>
+      <p>当たり判定の区間の端へシークしたときも、同じように「区間の手前」と判定されることがあります（コミットの説明の「区間端のシーク」）。そこで、カーブのあるクリップへシークしたときは、<strong>指定された位置をそのまま覚えておき</strong>、再生が実際に進むまではその値を使うようにしました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.h　struct Track</span><span class="badge">差分</span></figcaption>
+        <pre><code class="language-diff">         float GetPoseTime() const;
++        std::optional&lt;float&gt; soughtClipTime;    ///&lt; 逆補間の丸めで区間端や点イベントをまたがないよう、再生再開まで指定位置を保持する</code></pre>
+      </figure>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> float AnimationBlender::Track::GetPoseTime() const
+ {
+     if (!GetCurve()) return time;
+     const float duration = static_cast&lt;float&gt;(clip-&gt;GetDurationSeconds());
+-    return (std::min)(ToClipTime(time), std::nextafter(duration, 0.0f));
++    const float clipTime = soughtClipTime ? *soughtClipTime : ToClipTime(time);
++    return (std::min)(clipTime, std::nextafter(duration, 0.0f));
+ }
+ ...
+ void AnimationBlender::SetNormalizedTime(float phase)
+ ...
++    current.soughtClipTime.reset();
+     if (const auto* curve = current.GetCurve())
++    {
+         current.time = curve-&gt;InverseEvaluate(phase) * duration;
++        current.soughtClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
++    }
+     else
+ ...
+ void AnimationBlender::AdvanceTrack(Track&amp; track, float deltaTime, float weight, bool isDominant)
+ ...
+     const float previousTime = track.time;
++    const float previousClipTime = track.soughtClipTime ? *track.soughtClipTime : track.ToClipTime(previousTime);
++    if (deltaTime &gt; 0.0f) track.soughtClipTime.reset();</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>soughtClipTime</dt><dd>「シークで指定されたクリップの秒」を入れておく、空かもしれない箱（<code>std::optional&lt;float&gt;</code>）です。ふだんは空です。</dd></div>
+          <div><dt>SetNormalizedTime</dt><dd>まず箱を空にし、カーブがあるときだけ、指定された位置 × 長さ（<strong>往復の計算をしていない、ぴったりの値</strong>）を入れます。再生時刻 <code>time</code> の方は、今までどおり帰りの計算で求めます（再生を続けるのに必要なため）。</dd></div>
+          <div><dt>GetPoseTime</dt><dd>箱に値があればそれを、無ければ今までどおり再生時刻から計算した値を使います。シーク直後の姿勢は、ぴったり指定どおりになります。</dd></div>
+          <div><dt>previousClipTime</dt><dd>時刻を進める前の「前回のクリップの秒」です。シーク直後なら箱の値（ぴったり0.54）を使うので、0.54のイベントは「前回の時刻ちょうど」になり、区間に入りません。</dd></div>
+          <div><dt>reset()</dt><dd>時間が実際に進んだら（<code>deltaTime &gt; 0</code>）、箱を空にします。ここから先は、ふつうに再生時刻から計算します。</dd></div>
+        </dl>
+      </div>
+
+      <h3 id="sec-6">4-6　コードを読む②：イベントの区間は、呼ぶ側でクリップの秒にして渡す</h3>
+      <p>第2章では、<code>CollectPassedEvents</code> の中で区間の両端をカーブに通していました。でも今は、前回の値が「箱に覚えたぴったりの値」のこともあるので、関数の中で再生時刻から計算し直すと、せっかく覚えた値が使われません。そこで、<strong>呼ぶ側でクリップの秒にしてから渡す</strong>ように変えました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> void AnimationBlender::CollectPassedEvents(const Track&amp; track, float startTime, float endTime, bool includeStart, float weight, bool isDominant)
+ ...
+-    // カーブは通過区間の両端に一度だけ適用する。継ぎ目の時刻0は新しい周の先頭に含む。
+-    startTime = track.ToClipTime(startTime);
+-    endTime = track.ToClipTime(endTime);
+ ...（AdvanceTrackのループするクリップ）
+-            CollectPassedEvents(track, previousTime, durationSeconds, includeStart, weight, isDominant);
+-            CollectPassedEvents(track, 0.0f, track.time, true, weight, isDominant);
++            CollectPassedEvents(track, previousClipTime, durationSeconds, includeStart, weight, isDominant);
++            CollectPassedEvents(track, 0.0f, track.ToClipTime(track.time), true, weight, isDominant);
+ ...
+-            if (track.hasAdvanced) CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
++            if (track.hasAdvanced) CollectPassedEvents(track, previousClipTime, track.ToClipTime(track.time), includeStart, weight, isDominant);</code></pre>
+      </figure>
+      <p><code>durationSeconds</code>（終わり）と <code>0.0f</code>（始まり）は、カーブを通しても同じ値なので、そのまま渡せます。「姿勢が動き出したか」の判定（<code>hasAdvanced</code> を立てる条件）も、同じく <code>previousClipTime</code> と比べるように直しています。</p>
+
+      <h3 id="sec-7">4-7　コードを読む③：自然に終わるフレームを、カーブの有無でそろえる</h3>
+      <p>1フレームの時間 1/60秒も、小数ではぴったり表せません。だから、1/60を150回足しても、ちょうど2.5になるとは限らず、2.4999998 や 2.5000002 のように、ほんの少しずれることがあります。</p>
+      <p>第2章の時点では、ループしないクリップが「終わりに着いた」とみなす境目が、カーブの有無で違っていました。</p>
+      <ul>
+        <li>カーブなし：再生時刻が「2.5 － 0.000001」以上になったら終わり</li>
+        <li>カーブあり：再生時刻が「2.5」以上になったら終わり</li>
+      </ul>
+      <p>足し算の結果が 2.4999998 だったら、カーブなしはそのフレームで終わるのに、カーブありは<strong>1フレーム遅れて</strong>終わります。第3章で攻撃の終わりを「クリップの終わり」に結び付けたので、カーブを付けただけで追跡に戻るフレームが変わってしまいます。そこで、境目をそろえました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　AdvanceTrack()（ループしないクリップ）</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">         // 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
+-        const float stopTime = track.GetCurve() ? durationSeconds : durationSeconds - MathUtility::ZeroEpsilon;
+-        const bool wasStopped = previousTime &gt;= stopTime;
++        const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
++        const bool curved = track.GetCurve() != nullptr;
++        const bool wasStopped = previousTime &gt;= (curved ? durationSeconds : stopTime);
+         // 終端に着く前から自然に進んだ場合だけ完了とする。終端へシークして止めた姿勢は区別する。
+         if (hasMoved &amp;&amp; !wasStopped &amp;&amp; track.time &gt;= stopTime)
+         {
+             track.hasReachedEnd = true;
+         }
+-        track.time = (std::min)(track.time, stopTime);
++        // カーブでも同じ更新で終端と見なす。姿勢の折り返し防止はGetPoseTimeで行う。
++        if (curved)
++        {
++            if (track.hasReachedEnd) track.time = durationSeconds;
++        }
++        else
++        {
++            track.time = (std::min)(track.time, stopTime);
++        }
+ ...
+-        CollectPassedEvents(track, previousTime, (std::min)(previousTime + deltaTime, durationSeconds), includeStart, weight, isDominant);
++        const float endTime = curved ? track.ToClipTime(track.time) : (std::min)(previousTime + deltaTime, durationSeconds);
++        CollectPassedEvents(track, previousClipTime, endTime, includeStart, weight, isDominant);</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>stopTime</dt><dd>「終わりに着いた」とみなす境目を、カーブの有無にかかわらず「終わりの0.000001秒手前」にそろえました。これで、自然に終わるフレームが同じになります。</dd></div>
+          <div><dt>終わったら終わりちょうどへ</dt><dd>カーブのあるクリップは、終わりに着いたら再生時刻を<strong>ちょうど</strong>終わり（2.5秒）にします。こうするとカーブを通したクリップの秒もちょうど終わりになり、終わりに置いたイベントも鳴らせます。最後の一瞬に最初の姿勢が出てしまう問題は、第2章の <code>GetPoseTime</code> が「終わりのほんの少し手前」で止めて防ぎます。</dd></div>
+          <div><dt>wasStopped</dt><dd>「前のフレームですでに止まっていたか」の判定です。カーブのあるクリップは止まると再生時刻がちょうど終わりになるので、終わり（2.5秒）以上かどうかで調べます。止まっていれば、同じ終わりのイベントを毎フレーム鳴らし直しません。</dd></div>
+          <div><dt>endTime</dt><dd>イベントを調べる区間の終わりです。カーブがあれば今の再生時刻をカーブに通した値、無ければ今までどおりです。</dd></div>
+        </dl>
+      </div>
+
+      <h3 id="sec-8">4-8　テストで確かめる</h3>
+      <h4>シークした位置のイベントを、再開してもくり返さない</h4>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/AnimationBaselineTests.cpp　TestCurvedPlayback()</span><span class="badge">足した行</span></figcaption>
+        <pre><code class="language-diff">+        // 逆補間をfloatで往復すると1段階だけ手前に丸まる位置でも、シーク先の点を再通知しない。
++        AnimationEvent marker;
++        marker.time = 0.54f;
++        table.GetEvents().push_back(marker);
++        table.MarkDirty();
++        player.SetNormalizedTime(marker.time);
++        Require(player.GetTime() == marker.time, "Seek keeps the exact requested marker");
++        player.Update(0.01f, 1, true, false);
++        Require(player.GetFiredEvents().empty(), "Resuming from a marker does not repeat it");</code></pre>
+      </figure>
+      <p>4-5の例そのものです。第2章のテストのカーブで0.54へシークすると、往復の計算で1段階手前に丸まります。それでも、姿勢の時刻はぴったり0.54で、再開しても0.54のイベントが鳴らないことを確かめています。</p>
+      <h4>赤い箱が、カーブを通した時刻と一緒に動く</h4>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/LimbIKTests.cpp</span><span class="badge">抜粋・足した行</span></figcaption>
+        <pre><code class="language-diff">+        // 配布カーブを通した再生時刻で、赤い箱がモーションの区間と一緒に進むことを確かめる。
++        const float duration = static_cast&lt;float&gt;(clip.GetDurationSeconds());
++        const auto&amp; curve = clip.events-&gt;GetTimeCurve();
++        Require(curve.has_value(), "Warden uses the attack time curve");
++        skin.SetAnimationPhase(0.0f);
++        int activeFrames = 0;
++        for (int frame = 1; frame &lt;= static_cast&lt;int&gt;(std::ceil(duration * 60.0f)); ++frame)
++        {
++            StepRuntime(actor, 1.0f / 60.0f);
++            actor.Draw(&amp;renderer);
++            const auto&amp; pose = skin.GetPoseRecord().currentClipTime.value();
++            const float seconds = curve-&gt;Evaluate(pose.playbackTime / duration) * duration;
++            DirectX::BoundingOrientedBox blade;
++            bool active = false;
++            Require(weapon.TryGetDisplayBox(blade, active) &amp;&amp; active == (seconds &gt;= range-&gt;start &amp;&amp; seconds &lt; range-&gt;end),
++                "Debug box follows the drawn, curved clip time");
++            if (active) ++activeFrames;
++        }
++        const float windowStart = curve-&gt;InverseEvaluate(range-&gt;start / duration) * duration;
++        const float windowEnd = curve-&gt;InverseEvaluate(range-&gt;end / duration) * duration;
++        Require(std::abs(activeFrames - (windowEnd - windowStart) * 60.0f) &lt;= 1.0f, "Real hit window matches configured curve");
++        std::cout &lt;&lt; "Warden hit window: " &lt;&lt; windowStart &lt;&lt; " to " &lt;&lt; windowEnd &lt;&lt; " s, " &lt;&lt; activeFrames &lt;&lt; " frames at 60 Hz\n";</code></pre>
+      </figure>
+      <p>本物のWardenのモデルとクリップを1/60秒ずつ進めて描き、エディターに出る鉈の赤い箱（<code>TryGetDisplayBox</code> の <code>active</code>）が、「カーブを通したクリップの秒が区間の中にあるとき」だけ赤くなることを、<strong>毎フレーム</strong>確かめます。最後に、赤かったフレームの数が、4-4で計算した長さ（約0.256秒×60）と1フレーム以内で合うかを確かめています。実行すると「Warden hit window: 1.50513 to 1.76154 s, 15 frames at 60 Hz」と表示され、4-4の手計算と一致します。</p>
+      <p>同じテストの中で、ファイルを「読む → 保存する → 読む」と往復しても、カーブのキーが1つも変わらないことも確かめています。このとき、ファイルの中身を丸ごと比べるのではなく、<code>Events</code> の部分と、読み込んだキーの値を別々に比べています。<code>0.6</code> は <code>float</code> ではぴったり表せないので、保存すると <code>0.6000000238418579</code> のような書き方になり、文字としては元のファイルと変わってしまうからです。読み込んだ後の <code>float</code> の値どうしなら、ぴったり同じになります。</p>
+      <h4>「何フレーム回すか」ではなく「どこまで進んだか」で回す</h4>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/BreakableTableBehaviourTests.cpp</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">-        for (int tick = 0; tick &lt;= 75; ++tick)
++        for (int frame = 0; frame &lt; 180 &amp;&amp; skin-&gt;GetAnimationTime() &lt; 78 * TickSeconds; ++frame)</code></pre>
+      </figure>
+      <p>前のテストは「75フレーム回せば、クリップのこのあたりまで進む」という前提で書かれていました。緩急を入れると、同じクリップの秒に着くまでのフレーム数が変わります（ための間はゆっくり進むので、多くのフレームがかかる）。そこで「<strong>クリップの秒が目標に着くまで</strong>回す」書き方に変えました。<code>frame &lt; 180</code>（3秒分）は、もし何かがおかしくて目標に着かなくても、テストが終わらなくならないための上限です。</p>
+
+      <h3 id="sec-9">4-9　値の調整のしかた</h3>
+      <p>緩急は、<code>Warden_Player_Overhead_v26.events.json</code> の <code>Keys</code> を書きかえるだけで変えられます。コードを直したりビルドし直したりする必要はありません。真ん中のキーを動かしたときの変わり方の例です。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>真ん中のキー</th><th>ための長さ（速さ）</th><th>振り下ろしの速さ</th><th>当たる時間</th></tr></thead>
+          <tbody>
+            <tr><td class="num">(0.5, 0.35)</td><td>1.25秒（0.7倍）</td><td class="num">1.3倍</td><td class="num">約0.32秒＝約19フレーム</td></tr>
+            <tr><td class="num"><strong>(0.6, 0.35) 今の値</strong></td><td>1.5秒（約0.58倍）</td><td class="num">約1.63倍</td><td class="num">約0.26秒＝15フレーム</td></tr>
+            <tr><td class="num">(0.7, 0.35)</td><td>1.75秒（0.5倍）</td><td class="num">約2.17倍</td><td class="num">約0.19秒＝約11〜12フレーム</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>ためを長くすると、プレイヤーは身構える時間が増えますが、振り下ろしが速くなって当たる時間が短くなります。怖さと避けやすさのバランスを、遊んで決めます。</li>
+        <li>真ん中のキーの output を、当たり判定の始まり（位相0.353）より大きくすると、当たる区間の一部が「ゆっくりの区間」に入ります。振りかぶっている最中に当たり始めることになるので、動きを見ながら確かめてください。</li>
+        <li>第1章の3つの決まり（両端は (0,0)・(1,1)、input は増える、output は減らない）を破ると、警告が出て等速で再生されます。</li>
+      </ul>
+      <p>作業の記録には、遊んで確かめることとして「振りかぶりの待ち時間」と「振り下ろしを見て避けられるか」が書かれています。</p>
+
+      <h3 id="sec-10">4-10　まとめ・やってみよう</h3>
+      <ul>
+        <li>攻撃のクリップに緩急 (0,0)・(0.6,0.35)・(1,1) を入れた。前半1.5秒はゆっくり（ため）、後半1.0秒は約1.63倍速。全体の長さは2.5秒のまま。</li>
+        <li>当たり判定の区間はクリップの秒で決まっているので、動きにくっついて動き、25フレームから15フレームに縮んだ。</li>
+        <li>小数の誤差でシーク先がずれないよう、指定された位置を再生が進むまで覚えておく。</li>
+        <li>自然に終わるフレームの境目を、カーブの有無でそろえた。</li>
+      </ul>
+      <div class="box point">
+        <span class="box-label">フェーズBのまとめ</span>
+        <p>B-1で「緩急を表す道具」を作り、B-2で「再生に取り付け」、B-3で「攻撃の終わりをクリップの終わりに結び付け」、B-4で「実際に緩急を入れ」ました。順番に積み上げたおかげで、最後のB-4ではデータを数行書くだけで、<strong>動き・当たる時間・攻撃の終わり</strong>がそろって変わるようになりました。これからは、Blenderでモーションを作り直さなくても、数字を直すだけで攻撃の手ごたえを調整できます。</p>
+      </div>
+      <div class="box try">
+        <span class="box-label">やってみよう</span>
+        <ol class="quiz">
+          <li>真ん中のキーを (0.5, 0.35) にすると、ためは何秒？　振り下ろしは何倍速？
+            <details class="answer"><summary>答えを見る</summary><p>ためは 0.5×2.5＝<strong>1.25秒</strong>（速さ 0.35÷0.5＝0.7倍）。振り下ろしは 0.65÷0.5＝<strong>1.3倍速</strong>。</p></details></li>
+          <li>そのとき、当たり判定が有効な時間は何フレームくらい？
+            <details class="answer"><summary>答えを見る</summary><p>区間は全部後半に入るので、0.4167÷1.3≒0.32秒。0.32×60≒<strong>19フレーム</strong>。</p></details></li>
+          <li>シークしたとき、指定された位置を <code>soughtClipTime</code> に覚えておくのはなぜ？
+            <details class="answer"><summary>答えを見る</summary><p>帰りの計算と行きの計算を往復すると、小数の誤差で元の位置より少し手前になることがあるからです。そのままだと、シーク先に置いたイベントが再開したときに鳴ってしまったり、区間の端で「区間の手前」と判定されたりします。</p></details></li>
+          <li>テストを「75フレーム回す」から「クリップの秒が目標に着くまで回す」に変えたのはなぜ？
+            <details class="answer"><summary>答えを見る</summary><p>緩急を入れると、同じクリップの秒に着くまでのフレーム数が変わるからです。フレーム数で書いておくと、カーブの値を調整するたびにテストも直す必要が出てしまいます。</p></details></li>
+          <li>（考えよう）カーブを付けたことで、攻撃の終わりの時刻（追跡に戻るフレーム）は変わる？
+            <details class="answer"><summary>答えを見る</summary><p>変わりません。両端が (0,0)・(1,1) なのでクリップ全体の長さは2.5秒のままで、4-7で自然に終わるフレームの境目もカーブの有無でそろえたからです。</p></details></li>
+        </ol>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="前後の章">
+      <a class="prev" href="b3-attack-end.html"><span class="pager-dir">← 前の章</span><span>第3章 攻撃の終わりを描いた姿勢で決める</span></a>
+      <a class="next" href="index.html"><span class="pager-dir">表紙へ →</span><span>4つのコミットの関係</span></a>
+    </nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/phaseb.js"></script>
+</body>
+</html>

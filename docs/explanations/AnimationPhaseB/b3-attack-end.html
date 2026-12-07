@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章 B-3 攻撃の終わりを描いた最後の姿勢で決める ― ためて、振り下ろす</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/phaseb.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+    <marker id="arrow-spark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-spark"/></marker>
+  </defs>
+</svg>
+<header class="site-bar">
+  <a class="site-title" href="index.html">ためて、振り下ろす</a>
+  <span class="site-crumb">第3章 ／ 全4章　B-3 d4e7a9c7</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="index.html"><span class="num">表紙</span><span>4つのコミットの関係</span></a></li>
+        <li><a href="b1-time-curve.html"><span class="num">第1章</span><span>緩急を表す道具 TimeCurve</span></a></li>
+        <li><a href="b2-curved-playback.html"><span class="num">第2章</span><span>緩急を再生に取り付ける</span></a></li>
+        <li><a href="b3-attack-end.html" aria-current="page"><span class="num">第3章</span><span>攻撃の終わりを描いた姿勢で決める</span></a>
+          <ol>
+            <li><a href="#sec-1">3-1 ひとことで言うと</a></li>
+            <li><a href="#sec-2">3-2 なぜ必要？</a></li>
+            <li><a href="#sec-3">3-3 なぜ「描いた」姿勢か</a></li>
+            <li><a href="#sec-4">3-4 新しい攻撃の流れ</a></li>
+            <li><a href="#sec-5">3-5 攻撃の状態 StateAttack</a></li>
+            <li><a href="#sec-6">3-6 EnemyAnimatorに足した関数</a></li>
+            <li><a href="#sec-7">3-7 攻撃を始める前の確かめ</a></li>
+            <li><a href="#sec-8">3-8 クリップの選び方の整理</a></li>
+            <li><a href="#sec-9">3-9 設定項目とシーンのJSON</a></li>
+            <li><a href="#sec-10">3-10 その他の小さな変更</a></li>
+            <li><a href="#sec-11">3-11 テストで確かめる</a></li>
+            <li><a href="#sec-12">3-12 まとめ・やってみよう</a></li>
+          </ol>
+        </li>
+        <li><a href="b4-windup-swing.html"><span class="num">第4章</span><span>鉈の振り上げに「ため」を入れる</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第3章</div>
+      <h1 class="chapter-title">B-3　攻撃の終わりを「描いた最後の姿勢」で決める</h1>
+
+      <div class="commit-card">
+        <span class="hash">d4e7a9c7 ／ 2026-12-07 12:15</span>
+        <span class="message">B-3 描画した攻撃モーションの終端で追跡へ戻す</span>
+        <span>再生速度を変えても最後の姿勢の接触を確認してから振りを終える。停止した攻撃は姿勢の進行を監視して抜ける。</span>
+        <span class="files">変えたファイル：<code>AI/StateAttack</code>・<code>AI/StateChase.cpp</code>・<code>AI/EnemyAIContext.h</code>、<code>Enemy/EnemyAnimator</code>・<code>Enemy/EnemyAttack</code>・<code>Enemy/EnemyAIController.cpp</code>、<code>SkeletalMeshRenderer.h</code>、<code>AnimationBlender.cpp</code>、シーンのJSON 3つ、テスト3つ</span>
+      </div>
+
+      <h3 id="sec-1">3-1　ひとことで言うと</h3>
+      <p class="summary-line">敵が攻撃を終えて追跡に戻るタイミングを、「攻撃に入ってから2.5秒たったら」から「<strong>攻撃モーションの最後の姿勢が画面に描かれたら</strong>」に変えました。</p>
+      <p>それにともなって、設定項目の <code>AttackDuration</code>（攻撃時間）を消し、代わりに <code>AttackPoseTimeout</code>（攻撃の姿勢が進まないときに待つ秒数、0.5秒）を足しました。シーンの保存データ（JSON）3つも、それに合わせて直しています。</p>
+      <p>このコミットから<strong>ゲームの動きが変わります</strong>。ただし速度1倍・緩急なしでは、クリップの長さ（2.5秒）とタイマー（2.5秒）がほぼ同じなので、遊んでいて分かる違いはわずかです。違いがはっきり出るのは、攻撃の速度や緩急を変えたときです。</p>
+
+      <h3 id="sec-2">3-2　なぜ必要？</h3>
+      <p>敵のAIは「状態」を切り替えながら動きます。プレイヤーを追いかける<strong>追跡（Chase）</strong>の状態で近づき、攻撃できる距離に入ると<strong>攻撃（Attack）</strong>の状態に移って鉈を振ります。B-3の前は、攻撃の状態は<strong>自分でストップウォッチを持って</strong>いて、2.5秒たったら追跡に戻っていました。一方、鉈を振る動き（クリップ）は、それとは関係なく自分の速さで進みます。この2つがずれるとどうなるでしょうか。</p>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 700 250" width="700" role="img" aria-label="攻撃の再生速度が1倍、2倍、0.5倍のときの、クリップの長さと2.5秒のタイマーのずれ">
+            <line x1="150" y1="30" x2="660" y2="30" class="stroke-muted" stroke-width="1"/>
+            <text x="146" y="22" class="muted-fill small">0秒</text>
+            <text x="246" y="22" class="muted-fill small">1</text>
+            <text x="346" y="22" class="muted-fill small">2</text>
+            <text x="446" y="22" class="muted-fill small">3</text>
+            <text x="546" y="22" class="muted-fill small">4</text>
+            <text x="640" y="22" class="muted-fill small">5秒</text>
+
+            <text x="10" y="70" class="ink bold">速度1倍</text>
+            <rect x="150" y="54" width="250" height="26" rx="4" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+            <text x="160" y="72" class="fill-accent small">振る動き 2.5秒</text>
+            <text x="420" y="72" class="ink small">ちょうど合う</text>
+
+            <text x="10" y="130" class="ink bold">速度2倍</text>
+            <rect x="150" y="114" width="125" height="26" rx="4" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+            <text x="156" y="132" class="fill-accent small">1.25秒</text>
+            <rect x="275" y="114" width="125" height="26" class="fill-spark-soft stroke-spark" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="284" y="132" class="fill-spark small">棒立ちで待つ</text>
+
+            <text x="10" y="190" class="ink bold">速度0.5倍</text>
+            <rect x="150" y="174" width="250" height="26" rx="4" class="fill-accent-soft stroke-accent" stroke-width="1.5"/>
+            <rect x="400" y="174" width="250" height="26" rx="4" class="fill-none stroke-accent" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="160" y="192" class="fill-accent small">振る動き 5秒のうち…</text>
+            <text x="410" y="192" class="fill-spark small">ここから先が途中で切れる</text>
+
+            <line x1="400" y1="40" x2="400" y2="215" class="stroke-hit" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="330" y="236" class="fill-hit small bold">B-3の前：2.5秒のタイマーで追跡へ</text>
+          </svg>
+        </div>
+        <figcaption>図3-1　攻撃の再生速度とタイマーのずれ。赤い点線が、B-3の前に攻撃を終えていた時刻です。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>速くした</strong>とき：振り終わっているのに、タイマーが鳴るまで<strong>棒立ち</strong>で待ってしまう。</li>
+        <li><strong>遅くした</strong>とき：振っている<strong>途中で</strong>追跡に戻り、動きが切れてしまう。</li>
+        <li>第4章で入れる<strong>緩急</strong>も同じです。緩急の付け方を変えるたびに、タイマーの秒数も手で直す必要が出てきます。</li>
+      </ul>
+      <div class="box tatoe">
+        <span class="box-label">たとえると</span>
+        <p>音楽の授業で、「チャイムが鳴ったら歌うのをやめる」と決めていると、曲が短ければ黙って待ち、長ければ途中で切れてしまいます。「<strong>曲が最後まで終わったらやめる</strong>」と決めれば、どんな長さの曲でもきれいに終われます。B-3は、攻撃の終わりを「チャイム（タイマー）」から「曲の終わり（クリップの終わり）」に変えるコミットです。</p>
+      </div>
+
+      <h3 id="sec-3">3-3　なぜ「描いた」姿勢で決めるのか</h3>
+      <p>「クリップの時刻が終わりに着いたら」ではなく、わざわざ「<strong>最後の姿勢が画面に描かれたら</strong>」にしているのには理由があります。1フレームの中で、部品が動く順番を見てみましょう。</p>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 720 250" width="720" role="img" aria-label="1フレームの中で、レンダラーが時刻を進め、AIが前回描いた姿勢で当たりと終わりを調べ、アニメーターがクリップを選び、描画で姿勢を記録する順番">
+            <text x="10" y="22" class="ink bold">1フレームの中の順番（Componentの更新順の小さい順 → 最後に描画）</text>
+            <rect x="10" y="40" width="160" height="96" rx="8" class="fill-paper stroke-ink" stroke-width="1.5"/>
+            <text x="20" y="62" class="fill-spark small bold">① 更新順0</text>
+            <text x="20" y="82" class="ink small">SkeletalMeshRenderer</text>
+            <text x="20" y="104" class="ink small">クリップの時刻を</text>
+            <text x="20" y="122" class="ink small">進める</text>
+            <line x1="170" y1="88" x2="188" y2="88" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+            <rect x="190" y="40" width="160" height="96" rx="8" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+            <text x="200" y="62" class="fill-spark small bold">② 更新順40</text>
+            <text x="200" y="82" class="ink small">AI（StateAttack）</text>
+            <text x="200" y="104" class="ink small">前回描いた姿勢で</text>
+            <text x="200" y="122" class="ink small">当たり → 終わり</text>
+            <line x1="350" y1="88" x2="368" y2="88" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+            <rect x="370" y="40" width="160" height="96" rx="8" class="fill-paper stroke-ink" stroke-width="1.5"/>
+            <text x="380" y="62" class="fill-spark small bold">③ 更新順50</text>
+            <text x="380" y="82" class="ink small">EnemyAnimator</text>
+            <text x="380" y="104" class="ink small">再生するクリップを</text>
+            <text x="380" y="122" class="ink small">選ぶ</text>
+            <line x1="530" y1="88" x2="548" y2="88" class="stroke-ink" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+            <rect x="550" y="40" width="160" height="96" rx="8" class="fill-spark-soft stroke-spark" stroke-width="2"/>
+            <text x="560" y="62" class="fill-spark small bold">④ 描画（Draw）</text>
+            <text x="560" y="82" class="ink small">姿勢を計算して描き</text>
+            <text x="560" y="104" class="ink small">PoseRecordに記録</text>
+            <text x="560" y="122" class="ink small">（通し番号+1）</text>
+
+            <path d="M 630 136 C 630 210, 270 210, 270 140" class="stroke-spark fill-none" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-spark)"/>
+            <text x="300" y="226" class="fill-spark small bold">次のフレームのAIが、この記録を読む（1フレーム遅れ）</text>
+          </svg>
+        </div>
+        <figcaption>図3-2　AIは、前のフレームの最後に描いた姿勢の記録（<code>PoseRecord</code>）を読んで、鉈が当たったかを調べます。</figcaption>
+      </figure>
+      <p>鉈の当たり判定（<code>WeaponHitbox</code>）は、<strong>画面に描いた鉈の位置</strong>で調べます。描いたのは前のフレームの最後なので、当たり判定はいつも<strong>1フレーム遅れ</strong>です。もし「クリップの時刻が終わりに着いた瞬間」に攻撃を終えると、最後のフレームの姿勢はまだ描かれていないので、<strong>最後の一振り分の当たりを調べずに終わって</strong>しまいます。</p>
+      <p>そこで「最後の姿勢が描かれた」ことを記録から読み、<strong>その姿勢で当たりを調べ終えてから</strong>追跡に戻すようにしました。</p>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>終わりを決めるのに使う姿勢と、当たりを調べるのに使う姿勢は、<strong>同じ「描いた姿勢」</strong>です。だから「最後まで当たりを調べた」ことと「攻撃を終えた」ことが、必ずそろいます。</p>
+      </div>
+
+      <h3 id="sec-4">3-4　新しい攻撃の流れ</h3>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 720 340" width="720" role="img" aria-label="追跡と攻撃の状態の移り変わり">
+            <rect x="40" y="140" width="160" height="60" rx="12" class="fill-paper stroke-ink" stroke-width="2"/>
+            <text x="74" y="176" class="ink bold">追跡 Chase</text>
+            <rect x="500" y="140" width="160" height="60" rx="12" class="fill-accent-soft stroke-accent" stroke-width="2"/>
+            <text x="530" y="176" class="fill-accent bold">攻撃 Attack</text>
+
+            <path d="M 150 140 C 220 60, 480 60, 550 138" class="stroke-ink fill-none" stroke-width="1.8" marker-end="url(#arrow-ink)"/>
+            <text x="220" y="36" class="ink small">攻撃できる距離に入った</text>
+            <text x="220" y="54" class="ink small"><tspan class="fill-accent bold">かつ CanPlayAttack()</tspan>（速度が正・クリップがある）</text>
+
+            <path d="M 550 200 C 480 280, 220 280, 150 202" class="stroke-ink fill-none" stroke-width="1.8" marker-end="url(#arrow-ink)"/>
+            <text x="230" y="290" class="ink small">① 描いた姿勢が終わりに着いた（hasReachedEnd）</text>
+            <text x="230" y="308" class="ink small">② 描いた姿勢が0.5秒進まない（抜け道）</text>
+            <text x="230" y="326" class="ink small">③ 攻撃のクリップが再生されていない</text>
+
+            <path d="M 70 140 C 40 100, 110 100, 90 138" class="stroke-muted fill-none" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <text x="10" y="78" class="muted-fill small">速度0・クリップ無し →</text>
+            <text x="10" y="94" class="muted-fill small">攻撃しない（警告1回）</text>
+            <path d="M 610 140 C 640 100, 570 100, 590 138" class="stroke-muted fill-none" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+            <text x="560" y="94" class="muted-fill small">毎回、刃の当たりを調べる</text>
+          </svg>
+        </div>
+        <figcaption>図3-3　追跡と攻撃の移り変わり。攻撃から追跡へ戻る道が3つあります。</figcaption>
+      </figure>
+      <p>①がふつうの終わり方です。②と③は、何かおかしなことが起きたときに、敵が攻撃の状態に<strong>閉じ込められない</strong>ための「抜け道」です。また、追跡から攻撃に入る前にも、「この設定で最後まで振れるか」を確かめるようにしました（3-7）。</p>
+
+      <h3 id="sec-5">3-5　コードを読む①：攻撃の状態 StateAttack</h3>
+      <p>攻撃の状態の毎フレームの処理です（B-3の後の全体）。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/AI/StateAttack.cpp　UpdateState()</span><span>B-3の後</span></figcaption>
+        <pre><code class="language-cpp">/**
+ * @brief 振り始めに選んだ対象と鉈が重なったときに攻撃を適用し、振り終わると追跡へ戻る
+ *
+ * @details
+ * - 振りの途中で家具が消えても別の対象を選ばず、選択済みの相手との接触だけを調べる
+ * - 現在の刃が対象に重なり、壁に遮られていないときに攻撃を適用する
+ * - 最後の姿勢の接触を処理してから自然終了を調べ、姿勢が進まないときも追跡へ戻す
+ * @param deltaTime シミュレーションの経過秒数
+ */
+void StateAttack::UpdateState(float deltaTime)
+{
+    if (!mContext || !mContext-&gt;enemyAIBlackBoard || !mContext-&gt;stateMachine) return;
+    auto* attack = mContext-&gt;enemyAttack;
+    auto* animator = mContext-&gt;enemyAnimator;
+    if (!attack || !animator || !animator-&gt;IsAttackPlaying())
+    {
+        // 無効化・クリップの変更・再生の停止は次の描画を待たずに追跡へ戻す。
+        mContext-&gt;stateMachine-&gt;ChangeState(EnemyStateType::Chase);
+        return;
+    }
+    GameObject* target = mContext-&gt;enemyAIBlackBoard-&gt;mPlayer;
+    if (mAttackTarget == AttackTarget::BreakableObject)
+    {
+        target = mContext-&gt;breakTarget.Get();
+    }
+    if (auto* weapon = attack-&gt;GetWeaponHitbox())
+    {
+        DirectX::SimpleMath::Vector3 contactPosition;
+        if (weapon-&gt;TryGetContact(target, contactPosition))
+        {
+            attack-&gt;TryApplyWeaponHit(target, contactPosition);
+        }
+    }
+    const auto* pose = animator-&gt;GetDrawnAttackPose();
+    if (pose &amp;&amp; pose-&gt;playbackTime &gt; mLastPlaybackTime)
+    {
+        mLastPlaybackTime = pose-&gt;playbackTime;
+        mTimeWithoutPoseProgress = 0.0f;
+    }
+    else
+    {
+        mTimeWithoutPoseProgress += deltaTime;
+    }
+
+    if ((pose &amp;&amp; pose-&gt;hasReachedEnd) || mTimeWithoutPoseProgress &gt;= attack-&gt;GetAttackPoseTimeout())
+    {
+        mContext-&gt;stateMachine-&gt;ChangeState(EnemyStateType::Chase);
+    }
+}</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>攻撃が再生中か</dt><dd><code>IsAttackPlaying()</code>（3-6）が「いいえ」なら、すぐ追跡に戻ります（図3-3の③）。攻撃の部品が無効にされた、別のクリップに切り替わった、再生が止められた、という場合です。描画を待つ意味が無いので、待たずに戻ります。</dd></div>
+          <div><dt>狙う相手</dt><dd>ふつうはプレイヤー、振り始めに家具を選んでいれば家具です（前のコミットからある処理）。</dd></div>
+          <div><dt>当たりを調べる</dt><dd>描いた鉈と相手が重なっていて、壁に遮られていなければ、攻撃を当てます。<strong>終わりを調べるより先に</strong>行うのがポイントです。最後の姿勢が描かれたフレームでも、まずその姿勢で当たりを調べてから、次の行で終わりを判定します。</dd></div>
+          <div><dt>GetDrawnAttackPose</dt><dd>今回の振りで描いた、攻撃のクリップの記録を受け取ります（3-6）。まだ描かれていなければ <code>nullptr</code> です。</dd></div>
+          <div><dt>進んだかの見張り</dt><dd>記録の <code>playbackTime</code>（第2章で足した、カーブの前の再生時刻）が前回より増えていれば「進んでいる」として、進まなかった時間を0に戻します。増えていなければ、進まなかった時間に <code>deltaTime</code> を足します。</dd></div>
+          <div><dt>追跡へ戻る条件</dt><dd>記録に「自然に終わりに着いた」印（<code>hasReachedEnd</code>）があれば①、進まなかった時間が設定の秒数（0.5秒）を超えたら②で、追跡に戻ります。</dd></div>
+        </dl>
+      </div>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>進んだかどうかを、クリップの秒（<code>clipTime</code>）ではなく<strong>再生時刻（<code>playbackTime</code>）</strong>で見ているのが大事です。緩急の「ため」の間は、わざと姿勢を止めています。クリップの秒で見張ると、長いための間に「止まってしまった」とまちがえて、振る前に攻撃をやめてしまいます。再生時刻なら、ための間も進み続けます。</p>
+      </div>
+      <p>攻撃に入るとき（<code>EnterState</code>）と、状態が持つ値も変えました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">StateAttack.cpp　EnterState()・StateAttack.h</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff"> void StateAttack::EnterState()
+ {
+-    mElapsedTime = 0.0f;
++    mTimeWithoutPoseProgress = 0.0f;
++    mLastPlaybackTime = 0.0f;
++    if (mContext &amp;&amp; mContext-&gt;enemyAnimator) mContext-&gt;enemyAnimator-&gt;RestartAttackAnimation();
+ ...
+ （ヘッダー）
+-    float mElapsedTime = 0.0f;
++    float mTimeWithoutPoseProgress = 0.0f;    ///&lt; 描画した攻撃姿勢が進まなかったゲーム内秒数
++    float mLastPlaybackTime = 0.0f;    ///&lt; 緩急による意図的なためを停止と区別するためのカーブ適用前の時刻
+ ...
+-    mElapsedTime += deltaTime;
+-
+-    //ステートに滞在する時間を過ぎたら状態遷移
+-    if (mElapsedTime &gt;= attack-&gt;GetAttackDuration())</code></pre>
+      </figure>
+      <p>ストップウォッチ <code>mElapsedTime</code> は無くなり、「進まなかった時間」と「前回の再生時刻」の2つに変わりました。攻撃に入るたびに、攻撃のクリップを<strong>最初から</strong>再生し直すよう <code>EnemyAnimator</code> に頼みます。</p>
+
+      <h3 id="sec-6">3-6　コードを読む②：EnemyAnimator に足した関数</h3>
+      <p><code>EnemyAnimator</code> は、敵の状態に合わせて「どのクリップを再生するか」をレンダラーに指示する部品です。攻撃の再生について答える関数を、ここにまとめて足しました。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/Component/Enemy/EnemyAnimator.cpp</span><span class="badge">足した関数</span></figcaption>
+        <pre><code class="language-cpp">/** @brief レンダラーと攻撃クリップの速度を掛け、実際に有限の正の秒数で進めるかを調べる */
+bool EnemyAnimator::HasAttackPlaybackSpeed() const
+{
+    if (!IsEnabled() || !mSkeletalMeshRenderer || !mSkeletalMeshRenderer-&gt;IsEnabled() ||
+        !mSkeletalMeshRenderer-&gt;GetMesh()) return false;
+    const float playbackSpeed = mSkeletalMeshRenderer-&gt;GetPlaybackSpeed();
+    const float speed = playbackSpeed * mAttackAnimationSpeed;
+    return playbackSpeed &gt; 0.0f &amp;&amp; mAttackAnimationSpeed &gt; 0.0f &amp;&amp; std::isfinite(speed) &amp;&amp; speed &gt; 0.0f;
+}
+
+/** @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる */
+bool EnemyAnimator::CanPlayAttack()
+{
+    const auto clip = HasAttackPlaybackSpeed() &amp;&amp; !mAttackAnimationKey.empty()
+        ? mSkeletalMeshRenderer-&gt;LoadAnimationClip(mAttackAnimationKey) : nullptr;
+    const bool valid = clip &amp;&amp; clip-&gt;IsValid() &amp;&amp; std::isfinite(clip-&gt;GetDurationSeconds()) &amp;&amp; clip-&gt;GetDurationSeconds() &gt; 0;
+    if (!valid &amp;&amp; !mWarnedInvalidAttack) std::cerr &lt;&lt; "Cannot play attack animation: " &lt;&lt; mAttackAnimationKey &lt;&lt; '\n';
+    mWarnedInvalidAttack = !valid;
+    return valid;
+}
+
+/** @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する */
+void EnemyAnimator::RestartAttackAnimation()
+{
+    if (!mSkeletalMeshRenderer) return;
+    mSwingStartSerial = mSkeletalMeshRenderer-&gt;GetPoseRecord().serial;
+    mSkeletalMeshRenderer-&gt;SetLoop(false);
+    PlayAnimation(mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
+}
+
+/** @brief 攻撃中の停止や別クリップへの切り替えを次のAI更新で検出する */
+bool EnemyAnimator::IsAttackPlaying() const
+{
+    if (!HasAttackPlaybackSpeed()) return false;
+    const auto* clip = mSkeletalMeshRenderer-&gt;GetPlayingClip();
+    return clip &amp;&amp; clip-&gt;key == mAttackAnimationKey;
+}
+
+/** @brief 今回の振りで描画した攻撃姿勢だけを返す。標的や刃の形状が消えても読める */
+const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
+{
+    if (!mSkeletalMeshRenderer) return nullptr;
+    const auto&amp; pose = mSkeletalMeshRenderer-&gt;GetPoseRecord();
+    const auto&amp; track = pose.currentClipTime;
+    if (pose.serial == mSwingStartSerial || !track || track-&gt;isLooping || track-&gt;clipKey != mAttackAnimationKey) return nullptr;
+    return &amp;*track;
+}</code></pre>
+      </figure>
+      <div class="explain">
+        <h4>HasAttackPlaybackSpeed：本当に前へ進める速さか</h4>
+        <p>攻撃のクリップの速さは、レンダラー全体の速度 × 攻撃だけの速度で決まります。部品が無効だったりモデルが無かったりすれば、そもそも再生できないので「いいえ」です。</p>
+        <p>速さの確かめで、掛け算の結果だけでなく<strong>2つの数をそれぞれ</strong>「0より大きいか」調べているのは、<strong>マイナス×マイナス＝プラス</strong>になるからです。両方とも-1にされていたら、掛け算は1になってしまいます。さらに、とても大きな数どうしを掛けると「無限大」に、とても小さな数どうしを掛けると0になってしまうことがあるので、結果も <code>isfinite</code>（ふつうの数か）と「0より大きいか」で確かめています。</p>
+        <h4>CanPlayAttack：最後まで振れるかを、始める前に確かめる</h4>
+        <p>速さが正しく、攻撃のクリップが読み込めて、その長さがふつうの数で0より大きければ「はい」です。<code>条件 ? A : B</code> の形で、速さが正しいときだけクリップを読み込んでいます。</p>
+        <p>だめなときは警告を出しますが、追跡の状態は毎フレームこの関数を呼ぶので、そのままだと毎フレーム同じ警告が出てしまいます。そこで <code>mWarnedInvalidAttack</code>（警告済みの印）で、<strong>だめになった最初の1回だけ</strong>出します。正しい設定に戻ると印が消えるので、また壊れたときには再び知らせます。この印を書きかえるので、この関数には <code>const</code> が付いていません。</p>
+        <h4>RestartAttackAnimation：新しい一振りを最初から</h4>
+        <p>攻撃のクリップを、ループなしで最初から再生します。同じクリップを2回続けて振る場合も、続きからではなく先頭から始めます。そして、その時点の記録の<strong>通し番号</strong>（<code>serial</code>）を <code>mSwingStartSerial</code> に覚えておきます。</p>
+        <h4>IsAttackPlaying：今も攻撃のクリップを再生中か</h4>
+        <p>速さが正しく、レンダラーが今再生しているクリップの名前が攻撃のクリップと同じなら「はい」です。途中で速度が0にされた、別のクリップに替わった、などはここで分かります。</p>
+        <h4>GetDrawnAttackPose：今回の振りで描いた記録だけを返す</h4>
+        <p><code>PoseRecord</code> の <code>serial</code> は、レンダラーが姿勢を描くたびに1ずつ増える<strong>通し番号</strong>です。写真に連番を振っておくようなもので、番号が変わっていれば「新しく描いた」と分かります。次のどれかに当てはまるときは <code>nullptr</code> を返します。</p>
+        <ul>
+          <li>通し番号が、振り始めに覚えた番号と同じ（<strong>今回の振りが始まってから、まだ1回も描いていない</strong>）</li>
+          <li>記録が無い、ループするクリップの記録である、攻撃以外のクリップの記録である</li>
+        </ul>
+      </div>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>通し番号の確かめが無いと、2回続けて攻撃したときに困ります。1回目の振りの最後の記録には「終わりに着いた」印が付いたまま残っています。2回目の振りに入った直後、まだ新しい姿勢を描く前にAIがその古い記録を読むと、「もう振り終わった」とまちがえて、<strong>2回目の攻撃が一瞬で終わって</strong>しまいます。振り始めの番号と比べることで、古い記録を読まないようにしています。</p>
+      </div>
+      <p>コメントの「標的や刃の形状が消えても読める」は、終わりの判定が<strong>狙った相手や鉈の当たり判定の形とは関係なく</strong>、再生の記録だけで決まるという意味です。たとえば振っている途中で机が壊されて無くなっても、攻撃は最後まで振ってから終わります。仕様書では、この判定を当たり判定の部品（<code>WeaponHitbox</code>）に置く予定でしたが、「再生を指示している <code>EnemyAnimator</code> が答える方が自然」という理由で、こちらに置きました（作業の記録 <code>AnimationImplementationLog.md</code> に書かれています）。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">EnemyAnimator.h</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">+    std::uint64_t mSwingStartSerial = 0;    ///&lt; 同じクリップを連続再生したとき前の振りの終端を読まないための描画番号
++    bool mWarnedInvalidAttack = false;    ///&lt; 無効な攻撃設定を追跡中に毎フレーム警告しないための印
+ ...
+-    float mAttackAnimationSpeed = 1.0f;    //当たり判定はEnemyAttackが時間で決めているため、変えると振り下ろしと当たる瞬間がずれる
++    float mAttackAnimationSpeed = 1.0f;    //振り全体の倍率。判定区間と終了は同じクリップに従う</code></pre>
+      </figure>
+      <p>攻撃の速度のコメントが書きかわっているのにも注目してください。前は「変えると当たる瞬間がずれる」という<strong>注意書き</strong>でしたが、今は当たる区間も終わりも同じクリップに従うので、速度を変えても安全になりました。</p>
+
+      <h3 id="sec-7">3-7　コードを読む③：攻撃を始める前の確かめ（StateChase）</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/AI/StateChase.cpp　UpdateState()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">-        if (breakTarget || attack-&gt;IsTargetInRange(blackboard-&gt;mPlayer))
++        if ((breakTarget || attack-&gt;IsTargetInRange(blackboard-&gt;mPlayer)) &amp;&amp;
++            mContext-&gt;enemyAnimator &amp;&amp; mContext-&gt;enemyAnimator-&gt;CanPlayAttack())
+         {
+             // 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
+             mContext-&gt;breakTarget.Set(breakTarget);</code></pre>
+      </figure>
+      <p>攻撃の終わりを「クリップの終わり」で決めるようにしたので、<strong>クリップが進まない設定</strong>のまま攻撃に入ると、いつまでも終わりが来ません。攻撃の速度はInspector（エディターの設定画面）で0にもできてしまいます。そこで、攻撃に入る条件に「<code>CanPlayAttack()</code> が『はい』」を足しました。だめな設定のときは攻撃を始めず、追跡を続けます（図3-3の左の矢印）。</p>
+
+      <h3 id="sec-8">3-8　コードを読む④：クリップの選び方の整理（UpdateAnimation）</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">EnemyAnimator.cpp　UpdateAnimation()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">-    const bool isPeeking = mEnemyPeekPlanner &amp;&amp; mEnemyPeekPlanner-&gt;GetActivePeek().has_value();
++    const bool isPeeking = state != EnemyStateType::Attack &amp;&amp; mEnemyPeekPlanner &amp;&amp; mEnemyPeekPlanner-&gt;GetActivePeek().has_value();
+ ...
+     if (desiredAnimationKey.empty())
+     {
+         return;
+     }
++    // 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
++    // 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
++    // 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
++    mSkeletalMeshRenderer-&gt;SetLoop(state != EnemyStateType::Attack &amp;&amp; !isPeeking);
+     if (desiredAnimationKey == mCurrentAnimationKey)
+     {
+         // Inspectorで速度を調整したときに再生中のモーションへすぐ反映されるよう、切り替えが無くても毎フレーム設定し直す。
+         mSkeletalMeshRenderer-&gt;SetAnimationSpeed(desiredSpeed);
+         return;
+     }
+
+-    // （上と同じコメント3行）
+-    mSkeletalMeshRenderer-&gt;SetLoop(state != EnemyStateType::Attack &amp;&amp; !isPeeking);
++    const float fadeSeconds = state == EnemyStateType::Attack ? mAttackCrossFadeSeconds : mCrossFadeSeconds;
++    PlayAnimation(desiredAnimationKey, desiredSpeed, fadeSeconds);
++}
++
++/** @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める */
++void EnemyAnimator::PlayAnimation(const std::string&amp; desiredAnimationKey, float desiredSpeed, float fadeSeconds)
++{
+     if (mCurrentAnimationKey.empty())</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>isPeeking</dt><dd>Wardenには、家具の陰をのぞき込む動き（覗き込み）があります。その計画が残っていても、<strong>攻撃中は攻撃のクリップを優先</strong>するようにしました。そうしないと、攻撃の途中で覗き込みのクリップに切り替わり、<code>IsAttackPlaying()</code> が「いいえ」になって振りが切れてしまいます。</dd></div>
+          <div><dt>SetLoop の移動</dt><dd>ループするかどうかの設定を、「クリップが変わったとき」だけでなく<strong>毎フレーム</strong>行うように、早く抜ける <code>return</code> より前へ移しました。B-3からは攻撃のクリップを <code>RestartAttackAnimation</code> が直接始めるので、この関数から見ると「もう攻撃のクリップになっている（切り替え無し）」ことが多くなり、前の位置のままだとループの設定が行われなくなるためです。コメントも一緒に移しています。</dd></div>
+          <div><dt>PlayAnimation</dt><dd>クリップを再生し始める部分を、別の関数に切り出しました。<code>UpdateAnimation</code> と <code>RestartAttackAnimation</code> の両方から使うので、同じ処理を2か所に書かずにすみます。</dd></div>
+        </dl>
+      </div>
+
+      <h3 id="sec-9">3-9　コードを読む⑤：設定項目の入れ替えとシーンのJSON</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/Component/Enemy/EnemyAttack.h・.cpp</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">- * @brief 敵の攻撃範囲、威力、攻撃時間とダメージ適用を管理する
++ * @brief 敵の攻撃範囲と命中時のダメージ適用を管理する
+ ...
+-    float mAttackDuration = 2.5f;                        //ステートを抜ける時間
++    float mAttackPoseTimeout = 0.5f;    ///&lt; 描画した攻撃姿勢の再生時間が進まない場合、追跡に戻るまでの秒数
+ ...
+-    float GetAttackDuration() const { return mAttackDuration; }
++    float GetAttackPoseTimeout() const { return mAttackPoseTimeout; }
+ ...（コンストラクタでのProperty登録）
+-    RegisterFloatProperty("AttackDuration", "攻撃時間 (秒)", mAttackDuration, 0.01f, 0.01f, 10.0f);
++    RegisterFloatProperty("AttackPoseTimeout", "攻撃姿勢の停止を待つ秒数", mAttackPoseTimeout, 0.01f, 0.01f, 10.0f);</code></pre>
+      </figure>
+      <p><code>RegisterFloatProperty</code> で登録した値は、Inspectorに表示され、シーンのJSONにも自動で保存されます（このフレームワークの仕組み）。最初の文字列 <code>"AttackPoseTimeout"</code> がJSONの名前（キー）、次の文字列がInspectorに出る日本語の名前です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Json/AlphaScene.json（NPCTestScene・DebugSceneも同様）</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">                 {
+-                    "AttackDuration": 2.5,
+                     "AttackHeightRange": 15.0,
++                    "AttackPoseTimeout": 0.5,
+                     "AttackRange": 20.0,</code></pre>
+      </figure>
+      <p>使わなくなった <code>AttackDuration</code> を、3つのシーンの保存データから消しました。このプロジェクトでは、「古い形のJSONを読むための変換コード」は書かずに、<strong>JSONの方を直す</strong>決まりになっています。変換コードは一度きりの引っ越しのためだけに残り続けて、読み込みの処理をややこしくするからです。</p>
+
+      <h3 id="sec-10">3-10　その他の小さな変更</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ファイル</th><th>変更</th><th>理由</th></tr></thead>
+          <tbody>
+            <tr><td><code>SkeletalMeshRenderer.h</code></td><td><code>LoadAnimationClip</code> を <code>private</code> から <code>public</code> へ。<code>GetPlaybackSpeed()</code> と <code>GetPlayingClip()</code>（再生中ならそのクリップ、止まっていれば <code>nullptr</code>）を追加</td><td><code>EnemyAnimator</code> が、攻撃のクリップの長さや、今再生中のクリップを調べるため</td></tr>
+            <tr><td><code>EnemyAIContext.h</code></td><td><code>enemyAnimator</code> を追加</td><td>AIの状態は、敵の部品をこの入れ物から使う決まり。攻撃の状態から <code>EnemyAnimator</code> を使えるようにする</td></tr>
+            <tr><td><code>EnemyAIController.cpp</code></td><td>Play開始時（<code>StartRuntime</code>）に <code>GetComponent&lt;EnemyAnimator&gt;()</code> で探して入れる</td><td>上の入れ物に、実際の部品をつなぐ</td></tr>
+            <tr><td><code>AnimationBlender.cpp</code></td><td><code>GetCurve()</code> が、キーが空のカーブも「カーブ無し」として扱う</td><td><code>"Keys": []</code> と書かれたファイルでも、計算を等速の道にそろえる（テスト「Empty keys preserve unwarped playback」）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="code">
+        <figcaption><span class="code-file">AnimationBlender.cpp　GetCurve()</span><span class="badge">差分</span></figcaption>
+        <pre><code class="language-diff">-    return curve ? &amp;*curve : nullptr;
++    return curve &amp;&amp; !curve-&gt;GetKeys().empty() ? &amp;*curve : nullptr;</code></pre>
+      </figure>
+
+      <h3 id="sec-11">3-11　テストで確かめる</h3>
+      <p>攻撃の向き直りを確かめていたテスト <code>TestAttackFacing</code> を、新しい終わり方に合わせて書きかえ、確かめることを増やしました。<code>StepRuntime(部品, 秒)</code> はその部品の時間を進める、<code>skin-&gt;Draw(…)</code> は姿勢を描く、<code>machine.Update(秒)</code> はAIを1回動かす、という意味です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/AnimationBaselineTests.cpp　TestAttackFacing()</span><span class="badge">抜粋・差分</span></figcaption>
+        <pre><code class="language-diff">+        animator-&gt;LoadComponent({{"AttackAnimationSpeed", 0.0f}});
++        machine.Update(0.01f);
++        Require(machine.GetCurrentState() == EnemyStateType::Chase, "Zero speed must keep chasing");
++        animator-&gt;LoadComponent({{"AttackAnimationSpeed", 2.0f}});
+ ...
+-        machine.Update(attack-&gt;GetAttackDuration());
++        StepRuntime(skin, 1.0f);
++        skin-&gt;Draw(&amp;renderer);
++        machine.Update(0.01f);
++        Require(machine.GetCurrentState() == EnemyStateType::Attack, "Fast attack waits for follow-through");
++        StepRuntime(skin, 0.4f);
++        machine.Update(0.01f);
++        Require(machine.GetCurrentState() == EnemyStateType::Attack, "Wait for drawn end");
++        skin-&gt;Draw(&amp;renderer);
++        machine.Update(0.01f);
+         Require(machine.GetCurrentState() == EnemyStateType::Chase &amp;&amp; health-&gt;GetCurrentHealth() == before, "Miss then return to chase");
+ ...
++        machine.Update(0.2f);
++        Require(machine.GetCurrentState() == EnemyStateType::Attack &amp;&amp; skin-&gt;GetAnimationTime() == 0, "Restart from zero, ignore preceding end pose");
++        machine.Update(0.31f);
++        Require(machine.GetCurrentState() == EnemyStateType::Chase, "No drawn progress returns to chase");</code></pre>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>テストの名前</th><th>していること</th><th>確かめていること</th></tr></thead>
+          <tbody>
+            <tr><td>Zero speed must keep chasing</td><td>攻撃の速度を0にしてAIを動かす</td><td>攻撃を始めず、追跡のまま（3-7）</td></tr>
+            <tr><td>Fast attack waits for follow-through</td><td>速度2倍で1秒進めて描く（クリップは2.0秒の所）</td><td>まだ振り終わっていないので、攻撃のまま</td></tr>
+            <tr><td>Wait for drawn end</td><td>さらに0.4秒進める（クリップの終わりを越えた）が、<strong>描かない</strong></td><td>時刻が終わりに着いても、描くまでは終わらない（3-3）</td></tr>
+            <tr><td>Miss then return to chase</td><td>描いてからAIを動かす</td><td>最後の姿勢を描いたので、追跡へ戻る</td></tr>
+            <tr><td>Restart from zero, ignore preceding end pose</td><td>すぐ次の攻撃に入り、描かずに0.2秒</td><td>クリップは0秒から始まっている。前の振りの「終わった」記録を読まない（3-6）</td></tr>
+            <tr><td>No drawn progress returns to chase</td><td>さらに描かずに0.31秒（合計0.51秒）</td><td>0.5秒以上姿勢が進まないので、抜け道で追跡へ戻る</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>机を壊すテスト（<code>BreakableTableBehaviourTests.cpp</code>）なども、「攻撃時間だけ待つ」書き方から「姿勢を描きながら、終わりまで進める」書き方に変えています。また、攻撃の結果を記録した基準のデータも取り直しました。振り始めを0フレーム目とすると、追跡に戻るのは時間の倍率1で<strong>152フレーム目</strong>（約2.53秒）、倍率2で<strong>76フレーム目</strong>です。クリップの長さ2.5秒（150フレーム）に、「最後の姿勢を描く」「それをAIが読む」の分が足されています。</p>
+      <p>第2章のカーブのテストにも、2つ足されています。</p>
+      <ul>
+        <li>カーブの <code>Input</code> に文字 <code>"bad"</code> が書かれていても、読み込みは成功し、カーブは空、正しいイベントは1つ読まれる（「Invalid curve preserves valid events」）。</li>
+        <li><code>"Keys": []</code> のファイルを読み、0.125秒進めると、クリップの秒も0.125秒（等速）になる（「Empty keys preserve unwarped playback」）。</li>
+      </ul>
+
+      <h3 id="sec-12">3-12　まとめ・やってみよう</h3>
+      <ul>
+        <li>攻撃の終わりを、2.5秒のタイマーから「攻撃のクリップの最後の姿勢が描かれたとき」に変えた。速度や緩急を変えても、振り終わった所で追跡に戻る。</li>
+        <li>当たり判定は描いた姿勢で1フレーム遅れて調べるので、「描いた」最後の姿勢で当たりを調べてから終える。</li>
+        <li>止まったときの抜け道（0.5秒進まなければ戻る）と、始める前の確かめ（<code>CanPlayAttack</code>）で、攻撃の状態に閉じ込められない。</li>
+        <li>進んだかどうかは再生時刻で見るので、緩急の「ため」を止まったとまちがえない。</li>
+        <li>通し番号で、前の振りの古い記録を読まない。</li>
+      </ul>
+      <div class="box try">
+        <span class="box-label">やってみよう</span>
+        <ol class="quiz">
+          <li>攻撃の再生速度を2倍にすると、B-3の前と後で、攻撃の状態はそれぞれ何秒くらい続く？
+            <details class="answer"><summary>答えを見る</summary><p>前は、振る動きが1.25秒で終わっても、タイマーの<strong>2.5秒</strong>まで攻撃の状態のまま（後半は棒立ち）。後は、振り終わった<strong>約1.25秒</strong>（＋描いて読む分の数フレーム）で追跡に戻ります。</p></details></li>
+          <li>当たりを調べる処理と、終わりを調べる処理の順番を逆にすると、何が困る？
+            <details class="answer"><summary>答えを見る</summary><p>最後の姿勢が描かれたフレームで、先に「終わった」と判定して追跡に戻ってしまい、その最後の姿勢での当たりを調べなくなります。振りの終わりぎわにプレイヤーに当たっていても、ダメージが入らないことがあります。</p></details></li>
+          <li>通し番号 <code>mSwingStartSerial</code> の確かめが無いと、どんなときに何が起きる？
+            <details class="answer"><summary>答えを見る</summary><p>2回続けて攻撃したとき、2回目の振りに入った直後に、1回目の最後の記録（「終わりに着いた」印つき）を読んでしまい、2回目の攻撃がすぐに終わってしまいます。</p></details></li>
+          <li>（考えよう）進んだかどうかの見張りに、クリップの秒を使うと何が困る？
+            <details class="answer"><summary>答えを見る</summary><p>緩急の「ため」でクリップの秒が0.5秒以上止まると、止まってしまったとまちがえて、振り下ろす前に追跡へ戻ってしまいます。再生時刻なら、ための間も進み続けるので見分けられます。</p></details></li>
+        </ol>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="前後の章">
+      <a class="prev" href="b2-curved-playback.html"><span class="pager-dir">← 前の章</span><span>第2章 緩急を再生に取り付ける</span></a>
+      <a class="next" href="b4-windup-swing.html"><span class="pager-dir">次の章 →</span><span>第4章 鉈の振り上げに「ため」を入れる</span></a>
+    </nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/phaseb.js"></script>
+</body>
+</html>
