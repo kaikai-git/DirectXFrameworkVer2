@@ -145,6 +145,30 @@ void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlayi
 	}
 }
 
+const TimeCurve* AnimationBlender::Track::GetCurve() const
+{
+	if (!clip || !clip->events) return nullptr;
+	const auto& curve = clip->events->GetTimeCurve();
+	return curve ? &*curve : nullptr;
+}
+
+/** @brief 経過時間をイベントと姿勢が共有するクリップ内の秒数に変換する */
+float AnimationBlender::Track::ToClipTime(float playbackTime) const
+{
+	const auto* curve = GetCurve();
+	if (!curve) return playbackTime;
+	const float duration = static_cast<float>(clip->GetDurationSeconds());
+	return duration > 0.0f ? curve->Evaluate(playbackTime / duration) * duration : 0.0f;
+}
+
+/** @brief 骨評価が終端で先頭に折り返さないよう、カーブの終端だけ最後の姿勢に留める */
+float AnimationBlender::Track::GetPoseTime() const
+{
+	if (!GetCurve()) return time;
+	const float duration = static_cast<float>(clip->GetDurationSeconds());
+	return (std::min)(ToClipTime(time), std::nextafter(duration, 0.0f));
+}
+
 void AnimationBlender::SetNormalizedTime(float phase)
 {
 	if (mTracks.empty() || !mTracks.back().clip)
@@ -155,7 +179,10 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	Track& current = mTracks.back();
 	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
 	// 評価側は終端で先頭に折り返すため、しゃがみ切った姿勢を指定するときは終端の直前を採る。
-	current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
+	if (const auto* curve = current.GetCurve())
+		current.time = curve->InverseEvaluate(phase) * duration;
+	else
+		current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
 	// 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
 	// 先頭を指定した場合も、時刻0のイベントを改めて鳴らさない。
 	current.hasAdvanced = true;
@@ -163,6 +190,11 @@ void AnimationBlender::SetNormalizedTime(float phase)
 }
 
 float AnimationBlender::GetTime() const
+{
+	return mTracks.empty() ? 0.0f : mTracks.back().GetPoseTime();
+}
+
+float AnimationBlender::GetPlaybackTime() const
 {
 	return mTracks.empty() ? 0.0f : mTracks.back().time;
 }
@@ -192,7 +224,7 @@ float AnimationBlender::GetTrackTime(int trackIndex) const
 	{
 		return 0.0f;
 	}
-	return mTracks[trackIndex].time;
+	return mTracks[trackIndex].GetPoseTime();
 }
 
 float AnimationBlender::GetTrackSpeed(int trackIndex) const
@@ -269,7 +301,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 
 	// 時刻が進んでいなければ何も通過していない。先頭のイベントは、実際に再生が進んだフレームで拾う。
 	const bool hasMoved = deltaTime > 0.0f;
-	if (hasMoved)
+	if (hasMoved && (!track.GetCurve() || track.time >= durationSeconds || track.ToClipTime(track.time) > track.ToClipTime(previousTime)))
 	{
 		track.hasAdvanced = true;
 	}
@@ -303,13 +335,13 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 		}
 		else
 		{
-			CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
+			if (track.hasAdvanced) CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
 		}
 	}
 	else
 	{
 		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
-		const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
+		const float stopTime = track.GetCurve() ? durationSeconds : durationSeconds - MathUtility::ZeroEpsilon;
 		const bool wasStopped = previousTime >= stopTime;
 		// 終端に着く前から自然に進んだ場合だけ完了とする。終端へシークして止めた姿勢は区別する。
 		if (hasMoved && !wasStopped && track.time >= stopTime)
@@ -318,7 +350,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 		}
 		track.time = (std::min)(track.time, stopTime);
 		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
-		if (!hasMoved || wasStopped)
+		if (!hasMoved || !track.hasAdvanced || wasStopped)
 		{
 			return;
 		}
@@ -335,6 +367,9 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 		return;
 	}
 
+	// カーブは通過区間の両端に一度だけ適用する。継ぎ目の時刻0は新しい周の先頭に含む。
+	startTime = track.ToClipTime(startTime);
+	endTime = track.ToClipTime(endTime);
 	const size_t firstIndex = mFiredEvents.size();
 	const auto& table = *track.clip->events;
 	for (const size_t index : table.GetPointEventIndices())
@@ -396,13 +431,13 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	if (activeCount <= 1)
 	{
 		const Track& track = activeCount == 1 ? mTracks[activeIndices[0]] : mTracks.back();
-		mesh.SampleLocalPose(track.clip.get(), track.time, localPose);
+		mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), localPose);
 		return;
 	}
 
 	// 1つ目のクリップの姿勢に重みを掛け、そこへ2つ目以降を重み付きで足し込む。
 	const Track& firstTrack = mTracks[activeIndices[0]];
-	mesh.SampleLocalPose(firstTrack.clip.get(), firstTrack.time, localPose);
+	mesh.SampleLocalPose(firstTrack.clip.get(), firstTrack.GetPoseTime(), localPose);
 	const float firstWeight = activeWeights[0];
 	for (SkeletalMesh::NodeTransform& transform : localPose)
 	{
@@ -415,7 +450,7 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	{
 		const Track& track = mTracks[activeIndices[activeIndex]];
 		const float weight = activeWeights[activeIndex];
-		mesh.SampleLocalPose(track.clip.get(), track.time, mSamplePose);
+		mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), mSamplePose);
 
 		const size_t nodeCount = (std::min)(localPose.size(), mSamplePose.size());
 		for (size_t nodeIndex = 0; nodeIndex < nodeCount; ++nodeIndex)

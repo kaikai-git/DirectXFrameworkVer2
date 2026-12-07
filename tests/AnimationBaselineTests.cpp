@@ -51,6 +51,42 @@ namespace
 		}
 	};
 
+	/** @brief カーブだけの保存・再読込と、停止区間・シーク・ループを通るイベントを確認する */
+	void TestCurvedPlayback()
+	{
+		const auto path = Output.parent_path() / "curve.events.json";
+		std::ofstream(path) << R"({"TimeCurve":{"Keys":[{"Input":0,"Output":0},{"Input":0.25,"Output":0.5},{"Input":0.75,"Output":0.5},{"Input":1,"Output":1}]}})";
+		auto clip = std::make_shared<AnimationClip>();
+		clip->durationTicks = clip->ticksPerSecond;
+		clip->events = std::make_shared<AnimationEventTable>(path.string(), 1.0f);
+		auto& table = *clip->events;
+		Require(table.Load() && table.GetTimeCurve() && table.GetEvents().empty(), "Curve-only sidecar");
+		for (const float point : {0.0f, 0.5f, 0.5f, 1.0f})
+		{
+			AnimationEvent event;
+			event.time = point;
+			table.GetEvents().push_back(event);
+		}
+		table.MarkDirty();
+		Require(table.Save() && table.Load() && table.GetTimeCurve(), "Editing events preserves curve");
+		AnimationBlender player;
+		player.Play(clip);
+		player.Update(0.25f, 1, true, false);
+		Require(player.GetTime() == 0.5f && player.GetFiredEvents().size() == 3, "Warped time and simultaneous markers");
+		player.SetNormalizedTime(0.5f);
+		player.Update(0.5f, 1, true, false);
+		Require(player.GetTime() == 0.5f && player.GetPlaybackTime() == 0.75f && player.GetFiredEvents().empty(), "Plateau after seek");
+		player.Update(0.25f, 1, true, false);
+		Require(player.HasTrackReachedEnd(0) && player.GetFiredEvents().size() == 1, "Natural end and terminal event");
+		player.Play(clip);
+		player.SetNormalizedTime(0.75f);
+		player.Update(0.25f, 1, true, true);
+		Require(player.GetFiredEvents().size() == 2 && player.GetFiredEvents()[0].animationEvent.time == 1 &&
+			player.GetFiredEvents()[1].animationEvent.time == 0, "Loop seam event order");
+		player.Update(2.5f, 1, true, true);
+		Require(player.GetFiredEvents().size() == 4, "At most one loop of events");
+	}
+
 	/**
 	 * @brief 入力で配置を固定した敵に、本番と同じ個別倍率で状態機械を進めさせる
 	 */
@@ -638,6 +674,7 @@ int main()
 		Require(!TimeCurve::Create({{0,0},{0,0.5f},{1,1}}, curveError) &&
 			!TimeCurve::Create({{0,0},{0.3f,0.8f},{0.5f,0.2f},{1,1}}, curveError) &&
 			!TimeCurve::Create({{0,0},{1,0.5f}}, curveError), "Invalid time curves");
+		TestCurvedPlayback();
 		TestAttackFacing();
 		for (int scale : {1, 2})
 		{

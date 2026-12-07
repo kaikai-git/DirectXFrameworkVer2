@@ -74,6 +74,8 @@ public:
 
 	/** @return 現在のクリップの再生時刻（秒）。クリップが無い場合は0 */
 	float GetTime() const;
+	/** @return ためで姿勢が静止していても進む、現在のトラックのカーブ適用前の秒数 */
+	float GetPlaybackTime() const;
 	/** @return 現在のクリップ。再生していない場合やバインドポーズの場合はnullptr */
 	const AnimationClip* GetClip() const;
 	/** @return クロスフェード中か */
@@ -103,7 +105,10 @@ private:
 	struct Track
 	{
 		std::shared_ptr<const AnimationClip> clip;
-		float time = 0.0f;
+		float time = 0.0f;	///< 速度倍率を反映したカーブ適用前の秒数
+		const TimeCurve* GetCurve() const;
+		float ToClipTime(float playbackTime) const;
+		float GetPoseTime() const;
 		float fadeStartWeight = 0.0f;	///< 現在のクロスフェードを始めた時点の重み。現在のクリップ以外で使う
 		float speed = 1.0f;		///< このクリップだけに掛ける再生速度の倍率。歩きと走りなど、クリップごとに足運びの速さを合わせるために使う
 		bool isPlaying = true;

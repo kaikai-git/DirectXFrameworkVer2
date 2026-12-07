@@ -10,6 +10,7 @@ struct PosedClipTime
 	std::string clipKey;
 	float clipDuration = 0.0f;
 	std::optional<AnimationTimeRange> hitboxRange;
+	float playbackTime = 0.0f;	///< カーブ適用前の秒数。ためと再生停止を区別する
 	float clipTime = 0.0f;
 	float weight = 0.0f;
 	bool isLooping = false;

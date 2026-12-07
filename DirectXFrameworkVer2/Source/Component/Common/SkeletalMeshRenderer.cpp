@@ -412,6 +412,7 @@ void SkeletalMeshRenderer::RecordPose()
 	time.clipKey = clip->key;
 	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
 	time.clipTime = mAnimationBlender.GetTime();
+	time.playbackTime = mAnimationBlender.GetPlaybackTime();
 	time.weight = mAnimationBlender.GetTrackWeight(currentIndex);
 	time.isLooping = mLoop;
 	time.hasReachedEnd = !mLoop && mAnimationBlender.HasTrackReachedEnd(currentIndex);

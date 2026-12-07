@@ -32,6 +32,7 @@ std::string AnimationEventTable::MakeFilePath(const std::string& clipPath)
  */
 bool AnimationEventTable::Load()
 {
+	mTimeCurve.reset();
 	mEvents.clear();
 	mPointEventIndices.clear();
 	mHitboxRange.reset();
@@ -46,13 +47,34 @@ bool AnimationEventTable::Load()
 		std::ifstream file(mFilePath);
 		nlohmann::json root;
 		file >> root;
-		if (!root.contains("Events") || !root["Events"].is_array())
+		if (!root.is_object() || (root.contains("Events") && !root.at("Events").is_array()))
 		{
 			std::cerr << "Animation event file has no Events array: " << mFilePath << std::endl;
 			return false;
 		}
 
-		for (const nlohmann::json& eventJson : root["Events"])
+		if (root.contains("TimeCurve"))
+		{
+			std::string error;
+			std::vector<TimeCurveKey> keys;
+			try
+			{
+				const auto& rows = root.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>();
+				for (const auto& row : rows)
+				{
+					keys.push_back({row.at("Input").get<float>(), row.at("Output").get<float>()});
+				}
+				mTimeCurve = TimeCurve::Create(std::move(keys), error);
+			}
+			catch (const nlohmann::json::exception& exception)
+			{
+				error = exception.what();
+			}
+			if (!error.empty()) std::cerr << "Invalid TimeCurve: " << mFilePath << " (" << error << ")\n";
+		}
+
+		if (!root.contains("Events")) return true;
+		for (const nlohmann::json& eventJson : root.at("Events"))
 		{
 			if (!eventJson.contains("Time") || !eventJson["Time"].is_number() ||
 				(eventJson.contains("Duration") && !eventJson["Duration"].is_number()))
@@ -194,6 +216,12 @@ bool AnimationEventTable::Save()
 	}
 	nlohmann::ordered_json root;
 	root["Events"] = std::move(eventsJson);
+	if (mTimeCurve)
+	{
+		auto& keys = root["TimeCurve"]["Keys"] = nlohmann::ordered_json::array();
+		for (const auto& key : mTimeCurve->GetKeys())
+			keys.push_back({{"Input", key.input}, {"Output", key.output}});
+	}
 
 	std::ofstream file(mFilePath);
 	if (!file)
