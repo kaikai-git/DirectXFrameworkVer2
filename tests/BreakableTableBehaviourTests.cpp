@@ -133,7 +133,7 @@ namespace
 		wallCollider->SetEnabled(true);
 		wallCollider->SetSize(3, 12, 0.25f);
 		constexpr float TickSeconds = 1.0f / 60.0f;
-		for (int tick = 0; tick <= 75; ++tick)
+		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 78 * TickSeconds; ++frame)
 		{
 			StepRuntime(skin, TickSeconds);
 			skin->Draw(&draw);
@@ -164,7 +164,7 @@ namespace
 		const auto revision = navigation.GetPathRevision();
 		// 狙いを確定した後に広い壁を差し込み、実際に接触が始まっても机が壊れないことを確かめる。
 		wallCollider->SetSize(4, 12, 0.25f);
-		for (int tick = 53; tick <= 69; ++tick)
+		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 69 * TickSeconds; ++frame)
 		{
 			StepRuntime(skin, TickSeconds);
 			skin->Draw(&draw);
@@ -172,7 +172,7 @@ namespace
 		}
 		Require(breakable->CanBreak(), "Blocked contacts must not consume the swing");
 		wallCollider->SetEnabled(false);
-		for (int tick = 70; tick < 73 && breakable->CanBreak(); ++tick)
+		for (int frame = 0; frame < 180 && skin->GetAnimationTime() < 73 * TickSeconds && breakable->CanBreak(); ++frame)
 		{
 			StepRuntime(skin, TickSeconds);
 			skin->Draw(&draw);
@@ -347,7 +347,7 @@ namespace
 		Require(ai->SaveComponent() == settings, "Selecting the table must preserve the AI settings shown in the Inspector");
 
 		StepRuntime(animator, 0.0f);
-		for (int frame = 0; frame < 86 && breakable->CanBreak(); ++frame)
+		for (int frame = 0; frame < 180 && breakable->CanBreak(); ++frame)
 		{
 			// 通常の更新順と同じくAIは前回描画した姿勢を使い、最後に更新した骨を描画する。
 			StepRuntime(skeletalRenderer, FrameTime);

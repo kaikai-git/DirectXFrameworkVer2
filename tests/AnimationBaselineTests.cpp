@@ -86,6 +86,15 @@ namespace
 			player.GetFiredEvents()[1].animationEvent.time == 0, "Loop seam event order");
 		player.Update(2.5f, 1, true, true);
 		Require(player.GetFiredEvents().size() == 4, "At most one loop of events");
+		// 逆補間をfloatで往復すると1段階だけ手前に丸まる位置でも、シーク先の点を再通知しない。
+		AnimationEvent marker;
+		marker.time = 0.54f;
+		table.GetEvents().push_back(marker);
+		table.MarkDirty();
+		player.SetNormalizedTime(marker.time);
+		Require(player.GetTime() == marker.time, "Seek keeps the exact requested marker");
+		player.Update(0.01f, 1, true, false);
+		Require(player.GetFiredEvents().empty(), "Resuming from a marker does not repeat it");
 		std::ofstream(path) << R"({"TimeCurve":{"Keys":[{"Input":"bad","Output":0}]},"Events":[{"Name":"Keep","Time":0.1}]})";
 		Require(table.Load() && !table.GetTimeCurve() && table.GetEvents().size() == 1, "Invalid curve preserves valid events");
 		std::ofstream(path) << R"({"TimeCurve":{"Keys":[]},"Events":[]})";
@@ -446,7 +455,7 @@ namespace
 			int overlaps = 0;
 			int applications = 0;
 			// 倍率2でも描画はフレームに一度。実際の更新入口から同じクリップ秒まで進める。
-			for (int frame = 0; frame < 82 / scale; ++frame)
+			for (int frame = 0; frame < 180 / scale && skin->GetAnimationTime() < 82.0f / 60.0f; ++frame)
 			{
 				StepRuntime(enemy, 1.0f / 60.0f);
 				enemy.Draw(&renderer);

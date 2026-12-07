@@ -166,7 +166,8 @@ float AnimationBlender::Track::GetPoseTime() const
 {
 	if (!GetCurve()) return time;
 	const float duration = static_cast<float>(clip->GetDurationSeconds());
-	return (std::min)(ToClipTime(time), std::nextafter(duration, 0.0f));
+	const float clipTime = soughtClipTime ? *soughtClipTime : ToClipTime(time);
+	return (std::min)(clipTime, std::nextafter(duration, 0.0f));
 }
 
 void AnimationBlender::SetNormalizedTime(float phase)
@@ -179,8 +180,12 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	Track& current = mTracks.back();
 	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
 	// 評価側は終端で先頭に折り返すため、しゃがみ切った姿勢を指定するときは終端の直前を採る。
+	current.soughtClipTime.reset();
 	if (const auto* curve = current.GetCurve())
+	{
 		current.time = curve->InverseEvaluate(phase) * duration;
+		current.soughtClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
+	}
 	else
 		current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
 	// 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
@@ -291,6 +296,8 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 	}
 
 	const float previousTime = track.time;
+	const float previousClipTime = track.soughtClipTime ? *track.soughtClipTime : track.ToClipTime(previousTime);
+	if (deltaTime > 0.0f) track.soughtClipTime.reset();
 	const bool includeStart = !track.hasAdvanced;
 	track.time += deltaTime;
 	const float durationSeconds = static_cast<float>(track.clip->GetDurationSeconds());
@@ -301,7 +308,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 
 	// 時刻が進んでいなければ何も通過していない。先頭のイベントは、実際に再生が進んだフレームで拾う。
 	const bool hasMoved = deltaTime > 0.0f;
-	if (hasMoved && (!track.GetCurve() || track.time >= durationSeconds || track.ToClipTime(track.time) > track.ToClipTime(previousTime)))
+	if (hasMoved && (!track.GetCurve() || track.time >= durationSeconds || track.ToClipTime(track.time) > previousClipTime))
 	{
 		track.hasAdvanced = true;
 	}
@@ -330,25 +337,34 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 		{
 			// 終端を越えて先頭へ戻った場合は、前回から終端までと、先頭から今回までの2つの区間を順に調べる。
 			// 先頭側は時刻0ちょうども含め、ループの継ぎ目に置いたイベントを取りこぼさない。
-			CollectPassedEvents(track, previousTime, durationSeconds, includeStart, weight, isDominant);
-			CollectPassedEvents(track, 0.0f, track.time, true, weight, isDominant);
+			CollectPassedEvents(track, previousClipTime, durationSeconds, includeStart, weight, isDominant);
+			CollectPassedEvents(track, 0.0f, track.ToClipTime(track.time), true, weight, isDominant);
 		}
 		else
 		{
-			if (track.hasAdvanced) CollectPassedEvents(track, previousTime, track.time, includeStart, weight, isDominant);
+			if (track.hasAdvanced) CollectPassedEvents(track, previousClipTime, track.ToClipTime(track.time), includeStart, weight, isDominant);
 		}
 	}
 	else
 	{
 		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
-		const float stopTime = track.GetCurve() ? durationSeconds : durationSeconds - MathUtility::ZeroEpsilon;
-		const bool wasStopped = previousTime >= stopTime;
+		const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
+		const bool curved = track.GetCurve() != nullptr;
+		const bool wasStopped = previousTime >= (curved ? durationSeconds : stopTime);
 		// 終端に着く前から自然に進んだ場合だけ完了とする。終端へシークして止めた姿勢は区別する。
 		if (hasMoved && !wasStopped && track.time >= stopTime)
 		{
 			track.hasReachedEnd = true;
 		}
-		track.time = (std::min)(track.time, stopTime);
+		// カーブでも同じ更新で終端と見なす。姿勢の折り返し防止はGetPoseTimeで行う。
+		if (curved)
+		{
+			if (track.hasReachedEnd) track.time = durationSeconds;
+		}
+		else
+		{
+			track.time = (std::min)(track.time, stopTime);
+		}
 		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
 		if (!hasMoved || !track.hasAdvanced || wasStopped)
 		{
@@ -356,7 +372,8 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 		}
 
 		// 止める位置は終端のわずかに手前だが、終端ちょうどに置いたイベントも1度だけ鳴らすため、終端までを通過区間とする。
-		CollectPassedEvents(track, previousTime, (std::min)(previousTime + deltaTime, durationSeconds), includeStart, weight, isDominant);
+		const float endTime = curved ? track.ToClipTime(track.time) : (std::min)(previousTime + deltaTime, durationSeconds);
+		CollectPassedEvents(track, previousClipTime, endTime, includeStart, weight, isDominant);
 	}
 }
 
@@ -367,9 +384,6 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 		return;
 	}
 
-	// カーブは通過区間の両端に一度だけ適用する。継ぎ目の時刻0は新しい周の先頭に含む。
-	startTime = track.ToClipTime(startTime);
-	endTime = track.ToClipTime(endTime);
 	const size_t firstIndex = mFiredEvents.size();
 	const auto& table = *track.clip->events;
 	for (const size_t index : table.GetPointEventIndices())

@@ -109,6 +109,7 @@ private:
 		const TimeCurve* GetCurve() const;
 		float ToClipTime(float playbackTime) const;
 		float GetPoseTime() const;
+		std::optional<float> soughtClipTime;	///< 逆補間の丸めで区間端や点イベントをまたがないよう、再生再開まで指定位置を保持する
 		float fadeStartWeight = 0.0f;	///< 現在のクロスフェードを始めた時点の重み。現在のクリップ以外で使う
 		float speed = 1.0f;		///< このクリップだけに掛ける再生速度の倍率。歩きと走りなど、クリップごとに足運びの速さを合わせるために使う
 		bool isPlaying = true;

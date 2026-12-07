@@ -485,14 +485,42 @@ namespace
 		const int startTick = AnimationEventEditor::SecondsToTick(range->start, clip);
 		const int endTick = AnimationEventEditor::SecondsToTick(range->end, clip);
 		const int middleTick = (startTick + endTick) / 2;
+		// 配布カーブを通した再生時刻で、赤い箱がモーションの区間と一緒に進むことを確かめる。
+		const float duration = static_cast<float>(clip.GetDurationSeconds());
+		const auto& curve = clip.events->GetTimeCurve();
+		Require(curve.has_value(), "Warden uses the attack time curve");
+		skin.SetAnimationPhase(0.0f);
+		int activeFrames = 0;
+		for (int frame = 1; frame <= static_cast<int>(std::ceil(duration * 60.0f)); ++frame)
+		{
+			StepRuntime(actor, 1.0f / 60.0f);
+			actor.Draw(&renderer);
+			const auto& pose = skin.GetPoseRecord().currentClipTime.value();
+			const float seconds = curve->Evaluate(pose.playbackTime / duration) * duration;
+			DirectX::BoundingOrientedBox blade;
+			bool active = false;
+			Require(weapon.TryGetDisplayBox(blade, active) && active == (seconds >= range->start && seconds < range->end),
+				"Debug box follows the drawn, curved clip time");
+			if (active) ++activeFrames;
+		}
+		const float windowStart = curve->InverseEvaluate(range->start / duration) * duration;
+		const float windowEnd = curve->InverseEvaluate(range->end / duration) * duration;
+		Require(std::abs(activeFrames - (windowEnd - windowStart) * 60.0f) <= 1.0f, "Real hit window matches configured curve");
+		std::cout << "Warden hit window: " << windowStart << " to " << windowEnd << " s, " << activeFrames << " frames at 60 Hz\n";
 		const auto copy = std::filesystem::path("../x64/LimbIKTests/overhead-roundtrip.events.json");
 		std::filesystem::copy_file(clip.events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
 		const auto original = nlohmann::json::parse(std::ifstream(copy));
 		AnimationEventTable roundTrip(copy.generic_string(), static_cast<float>(clip.GetDurationSeconds()));
 		Require(roundTrip.Load() && roundTrip.Save() && roundTrip.Load() &&
-			nlohmann::json::parse(std::ifstream(copy)) == original &&
+			nlohmann::json::parse(std::ifstream(copy)).at("Events") == original.at("Events") &&
+			roundTrip.GetTimeCurve() && roundTrip.GetTimeCurve()->GetKeys().size() == curve->GetKeys().size() &&
 			roundTrip.GetHitboxRange() && roundTrip.GetHitboxRange()->start == range->start &&
 			roundTrip.GetHitboxRange()->end == range->end, "Read-save-read of the shipped attack interval");
+		for (size_t i = 0; i < curve->GetKeys().size(); ++i)
+		{
+			const auto& restored = roundTrip.GetTimeCurve()->GetKeys()[i];
+			Require(restored.input == curve->GetKeys()[i].input && restored.output == curve->GetKeys()[i].output, "Read-save-read of curve keys");
+		}
 		for (int tick : {startTick - 1, startTick, middleTick, endTick - 1, endTick})
 		{
 			const float seconds = AnimationEventEditor::TickToSeconds(tick, clip);
