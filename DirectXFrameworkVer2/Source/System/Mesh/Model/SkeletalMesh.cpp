@@ -537,17 +537,45 @@ void SkeletalMesh::SampleLocalPoseAtTicks(
 	}
 }
 
+/**
+ * @brief 指定した秒数の姿勢を読み取る
+ * @details
+ * - 秒数を、クリップに保存されているキーの時間単位（tick）へ直す
+ * - 繰り返し再生の経過秒数なら先頭へ折り返し、クリップ内の時刻なら先頭から終端の範囲に収める
+ * - 決まった時刻で各ノードの姿勢を読み取る
+ * @param clip 姿勢を読み取るクリップ。nullptr の場合はバインドポーズ
+ * @param timeSeconds 姿勢を読み取る時刻（秒）
+ * @param localPose 読み取った姿勢の格納先
+ * @param timeMode 時刻がクリップの範囲を外れた場合の扱い
+ */
 void SkeletalMesh::SampleLocalPose(
 	const AnimationClip* clip,
 	float timeSeconds,
-	std::vector<NodeTransform>& localPose
+	std::vector<NodeTransform>& localPose,
+	PoseTimeMode timeMode
 ) const
 {
 	double animationTime = 0.0;
 	if (clip && clip->IsValid())
 	{
 		const double ticks = static_cast<double>(timeSeconds) * clip->ticksPerSecond;
-		animationTime = std::fmod(ticks, clip->durationTicks);
+		if (timeMode == PoseTimeMode::Wrap)
+		{
+			animationTime = std::fmod(ticks, clip->durationTicks);
+		}
+		else
+		{
+			const float clipDurationSeconds = static_cast<float>(clip->GetDurationSeconds());
+			if (timeSeconds >= clipDurationSeconds)
+			{
+				// 秒数を float にしたときに丸められても、終端の指定では元データの最後の tick を読む。
+				animationTime = clip->durationTicks;
+			}
+			else
+			{
+				animationTime = std::clamp(ticks, 0.0, clip->durationTicks);
+			}
+		}
 	}
 	SampleLocalPoseAtTicks(clip, animationTime, localPose);
 }

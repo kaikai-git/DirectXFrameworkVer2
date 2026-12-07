@@ -519,7 +519,9 @@ namespace
 		for (size_t i = 0; i < curve->GetKeys().size(); ++i)
 		{
 			const auto& restored = roundTrip.GetTimeCurve()->GetKeys()[i];
-			Require(restored.input == curve->GetKeys()[i].input && restored.output == curve->GetKeys()[i].output, "Read-save-read of curve keys");
+			const auto& originalKey = curve->GetKeys()[i];
+			Require(restored.playbackProgress == originalKey.playbackProgress && restored.clipProgress == originalKey.clipProgress,
+				"Read-save-read of curve keys");
 		}
 		for (int tick : {startTick - 1, startTick, middleTick, endTick - 1, endTick})
 		{

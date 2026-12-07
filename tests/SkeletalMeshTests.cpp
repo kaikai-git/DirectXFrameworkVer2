@@ -159,6 +159,47 @@ namespace
 	}
 
 	/**
+	 * @brief 一回再生や終端への移動では最後のキーを読み、ループ再生では先頭へ戻ることを確かめる
+	 * @param mesh 検証するモデル
+	 */
+	void TestLastPose(const SkeletalMesh& mesh)
+	{
+		const int head = mesh.FindNodeIndex("head");
+		Require(head >= 0, "Warden must have a head node");
+
+		auto clip = std::make_shared<AnimationClip>();
+		clip->ticksPerSecond = 10.0;
+		clip->durationTicks = 19.0;
+		const Vector3 startPosition(0.0f, 1.0f, 0.0f);
+		const Vector3 endPosition(0.0f, 3.0f, 0.0f);
+		// 終端とその直前で姿勢を分け、正確に最後のキーを読んだか確かめる。
+		clip->channels["head"].positions = {
+			{ 0.0, startPosition }, { 19.0, startPosition }, { 19.0, endPosition }
+		};
+		const float duration = static_cast<float>(clip->GetDurationSeconds());
+		std::vector<SkeletalMesh::NodeTransform> pose;
+
+		AnimationBlender blender;
+		blender.Play(clip);
+		blender.Update(duration, 1.0f, true, false);
+		blender.EvaluateLocalPose(mesh, pose);
+		Require(blender.GetTime() == duration && pose[head].translation == endPosition,
+			"One-shot playback must read the exact final pose");
+
+		blender.Play(clip);
+		blender.SetNormalizedTime(1.0f);
+		blender.Update(0.0f, 1.0f, true, true);
+		blender.EvaluateLocalPose(mesh, pose);
+		Require(pose[head].translation == endPosition && !blender.HasTrackReachedEnd(0),
+			"Seeking to the last pose must hold it until time advances");
+
+		blender.Play(clip);
+		blender.Update(duration, 1.0f, true, true);
+		blender.EvaluateLocalPose(mesh, pose);
+		Require(pose[head].translation == startPosition, "Looping playback must return to the first pose");
+	}
+
+	/**
 	 * @brief 子孫への変換が、ちょうど自分と子孫の範囲だけに掛かることを全ノードで確かめる
 	 *
 	 * 子孫を連続した番号の範囲として扱う最適化が、親子関係から求めた部分木と一致することを保証する。
@@ -494,7 +535,7 @@ namespace
 		const float duration = static_cast<float>(attack->GetDurationSeconds());
 		blender.Update(duration + 1.0f, 1.0f, true, false);
 		const float endTime = blender.GetTime();
-		Require(endTime < duration && endTime > duration - 0.01f, "Non-looping clip must stop at its end");
+		Require(endTime == duration, "Non-looping clip must stop at its exact end");
 
 		blender.CrossFade(walk, 0.3f);
 		blender.Update(0.1f, 1.0f, true, true);
@@ -513,7 +554,7 @@ namespace
 		Require(Near(blender.GetTrackWeight(1), 0.5f), "Cross fade must progress while paused");
 
 		blender.SetNormalizedTime(1.0f);
-		Require(blender.GetTime() < static_cast<float>(idle->GetDurationSeconds()), "Normalized time 1 must stay before the wrap point");
+		Require(blender.GetTime() == static_cast<float>(idle->GetDurationSeconds()), "Normalized time 1 must reach the exact end");
 	}
 
 	/**
@@ -962,6 +1003,7 @@ int main()
 		TestSplitPipelineMatchesBuild(*mesh, *walk);
 		TestBindPose(*mesh);
 		TestKeyInterpolation(*mesh);
+		TestLastPose(*mesh);
 		TestTransformNodeSubtree(*mesh);
 		TestSingleClipMatchesEvaluatePose(*mesh, walk);
 		TestCrossFadeEndpoints(*mesh, idle, walk);

@@ -76,18 +76,26 @@ public:
 		std::vector<Vertex3D>& output
 	) const;
 
+	enum class PoseTimeMode
+	{
+		Wrap,	///< 経過秒数を繰り返し再生の時刻として扱う
+		Clamp,	///< クリップ内の秒数として扱い、終端を含めて姿勢を読めるようにする
+	};
+
 	/**
 	 * @brief 指定時刻の全ノードのローカル姿勢を求める
 	 *
 	 * 複数のクリップを混ぜる場合は、クリップごとにこの姿勢を求めて合成してからBuildModelPoseへ渡す。
 	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
-	 * @param timeSeconds 再生時刻（秒）。クリップの長さで先頭へ折り返して評価する
+	 * @param timeSeconds 姿勢を読み取る時刻（秒）
 	 * @param localPose ノード番号順のローカル姿勢の格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
+	 * @param timeMode クリップの長さで折り返すか、終端を含むクリップ内の時刻として扱うか
 	 */
 	void SampleLocalPose(
 		const AnimationClip* clip,
 		float timeSeconds,
-		std::vector<NodeTransform>& localPose
+		std::vector<NodeTransform>& localPose,
+		PoseTimeMode timeMode = PoseTimeMode::Wrap
 	) const;
 
 	/**

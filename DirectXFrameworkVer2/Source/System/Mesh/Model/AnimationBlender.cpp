@@ -145,31 +145,92 @@ void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlayi
 	}
 }
 
+/**
+ * @brief 再生の緩急に使うカーブを取得する
+ * @details
+ * - クリップとイベント設定があるかを確認する
+ * - キーが設定されていれば、そのカーブを返す
+ * @return 使用するカーブ。等速で再生する場合は nullptr
+ */
 const TimeCurve* AnimationBlender::Track::GetCurve() const
 {
-	if (!clip || !clip->events) return nullptr;
-	const auto& curve = clip->events->GetTimeCurve();
-	return curve && !curve->GetKeys().empty() ? &*curve : nullptr;
+	if (!clip || !clip->events)
+	{
+		return nullptr;
+	}
+
+	const std::optional<TimeCurve>& timeCurve = clip->events->GetTimeCurve();
+	// キーが空なら等速再生なので、カーブなしと同じ扱いにする。
+	if (!timeCurve.has_value() || timeCurve->GetKeys().empty())
+	{
+		return nullptr;
+	}
+
+	return &timeCurve.value();
 }
 
-/** @brief 経過時間をイベントと姿勢が共有するクリップ内の秒数に変換する */
+/**
+ * @brief カーブ適用前の再生秒数を、元のモーション内の秒数へ変換する
+ * @details
+ * - カーブがなければ、再生秒数をそのまま使う
+ * - クリップの長さで割って再生の割合を求め、カーブからモーション内の位置の割合を読み取る
+ * - 位置の割合を秒数に戻して、イベントの判定や姿勢の計算に渡す
+ * @param playbackTime 速度倍率を反映した、カーブ適用前の再生秒数
+ * @return 元のモーション内の秒数。カーブがありクリップの長さが正でなければ 0 秒
+ */
 float AnimationBlender::Track::ToClipTime(float playbackTime) const
 {
-	const auto* curve = GetCurve();
-	if (!curve) return playbackTime;
-	const float duration = static_cast<float>(clip->GetDurationSeconds());
-	return duration > 0.0f ? curve->Evaluate(playbackTime / duration) * duration : 0.0f;
+	const TimeCurve* timeCurve = GetCurve();
+	if (!timeCurve)
+	{
+		return playbackTime;
+	}
+
+	const float clipDurationSeconds = static_cast<float>(clip->GetDurationSeconds());
+	const bool hasPositiveDuration = clipDurationSeconds > 0.0f;
+	if (!hasPositiveDuration)
+	{
+		return 0.0f;
+	}
+
+	const float playbackProgress = playbackTime / clipDurationSeconds;
+
+	const float clipProgress = timeCurve->Evaluate(playbackProgress);
+	const float clipTime = clipProgress * clipDurationSeconds;
+	return clipTime;
 }
 
-/** @brief 骨評価が終端で先頭に折り返さないよう、カーブの終端だけ最後の姿勢に留める */
+/**
+ * @brief 描画する姿勢を計算するためのクリップ内の秒数を返す
+ * @details
+ * - カーブがなければ、そのまま再生秒数を使う
+ * - 再生位置を直接指定した直後は指定された秒数を使い、通常再生中はカーブで変換する
+ * @return 姿勢を計算するときに参照するクリップ内の秒数
+ */
 float AnimationBlender::Track::GetPoseTime() const
 {
-	if (!GetCurve()) return time;
-	const float duration = static_cast<float>(clip->GetDurationSeconds());
-	const float clipTime = soughtClipTime ? *soughtClipTime : ToClipTime(time);
-	return (std::min)(clipTime, std::nextafter(duration, 0.0f));
+	if (!GetCurve())
+	{
+		return time;
+	}
+
+	if (soughtClipTime.has_value())
+	{
+		// タイムラインで選んだ姿勢をそのまま表示できるよう、再生時刻から再計算せずに指定値を使う。
+		return soughtClipTime.value();
+	}
+
+	return ToClipTime(time);
 }
 
+/**
+ * @brief 指定したクリップ内の位置に移動する
+ * @details
+ * - 先頭を 0、終端を 1 として、指定された位置をクリップ内の秒数に直す
+ * - カーブがあれば逆引きして再生を再開する時刻を求める
+ * - 飛ばした区間をイベントの判定対象から外す
+ * @param phase クリップ内の位置の割合
+ */
 void AnimationBlender::SetNormalizedTime(float phase)
 {
 	if (mTracks.empty() || !mTracks.back().clip)
@@ -178,16 +239,21 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	}
 
 	Track& current = mTracks.back();
-	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
-	// 評価側は終端で先頭に折り返すため、しゃがみ切った姿勢を指定するときは終端の直前を採る。
+	const float clipDurationSeconds = static_cast<float>(current.clip->GetDurationSeconds());
+	const float clipProgress = std::clamp(phase, 0.0f, 1.0f);
+	const float requestedClipTime = clipProgress * clipDurationSeconds;
+
 	current.soughtClipTime.reset();
-	if (const auto* curve = current.GetCurve())
+	if (const TimeCurve* timeCurve = current.GetCurve())
 	{
-		current.time = curve->InverseEvaluate(phase) * duration;
-		current.soughtClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
+		const float playbackProgress = timeCurve->InverseEvaluate(clipProgress);
+		current.time = playbackProgress * clipDurationSeconds;
+		current.soughtClipTime = requestedClipTime;
 	}
 	else
-		current.time = (std::min)(std::clamp(phase, 0.0f, 1.0f) * duration, std::nextafter(duration, 0.0f));
+	{
+		current.time = requestedClipTime;
+	}
 	// 外部から飛ばした先は通過したものとみなさず、そこから再生で進めた分だけをイベントの対象にする。
 	// 先頭を指定した場合も、時刻0のイベントを改めて鳴らさない。
 	current.hasAdvanced = true;
@@ -280,6 +346,10 @@ float AnimationBlender::CalculateFadeProgress() const
 
 /**
  * @brief 再生時刻を進め、ループ設定に応じて終端で折り返すか止め、通過したイベントを集める
+ * @details
+ * - 前回の位置を元のモーション内の秒数に直して、イベントの通過範囲の始点に使う
+ * - ループ再生は時刻を先頭へ折り返し、一回再生は終端の秒数で止める
+ * - 今回進んだ範囲で通過したイベントを集める
  * @param track 進めるクリップ
  * @param deltaTime 再生速度を掛けた経過時間（秒）
  * @param weight このクリップの現在の重み。イベントの通知に含める
@@ -321,13 +391,14 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 			std::cerr << "Hitbox ignored during looping playback: " << track.clip->events->GetFilePath() << '\n';
 			track.hasWarnedLoopRange = true;
 		}
-		const float unwrappedTime = track.time;
-		track.time = std::fmod(unwrappedTime, durationSeconds);
+		// 終端へ移動した直後は、再生時刻が進むまで最後の姿勢を表示できるようにする。
 		if (!hasMoved)
 		{
 			return;
 		}
 
+		const float unwrappedTime = track.time;
+		track.time = std::fmod(unwrappedTime, durationSeconds);
 		if (deltaTime >= durationSeconds)
 		{
 			// 長い停止の後などで1フレームに1周以上進んだ場合は、同じイベントを何度も鳴らさないよう1周分だけ発火させる。
@@ -347,33 +418,31 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 	}
 	else
 	{
-		// 評価側は終端ちょうどで先頭へ折り返すため、わずかに手前で止めて最後の姿勢を保つ。
-		const float stopTime = durationSeconds - MathUtility::ZeroEpsilon;
-		const bool curved = track.GetCurve() != nullptr;
-		const bool wasStopped = previousTime >= (curved ? durationSeconds : stopTime);
-		// 終端に着く前から自然に進んだ場合だけ完了とする。終端へシークして止めた姿勢は区別する。
-		if (hasMoved && !wasStopped && track.time >= stopTime)
+		// 終端まで再生した後や終端を直接指定した後は、その姿勢を保つ。終端のイベントは再通知しない。
+		if (previousTime >= durationSeconds)
 		{
-			track.hasReachedEnd = true;
+			track.time = durationSeconds;
+			return;
 		}
-		// カーブでも同じ更新で終端と見なす。姿勢の折り返し防止はGetPoseTimeで行う。
-		if (curved)
-		{
-			if (track.hasReachedEnd) track.time = durationSeconds;
-		}
-		else
-		{
-			track.time = (std::min)(track.time, stopTime);
-		}
-		// 既に終端で止まっているクリップは、毎フレーム同じ終端のイベントを鳴らし直さないよう調べない。
-		if (!hasMoved || !track.hasAdvanced || wasStopped)
+		if (!hasMoved)
 		{
 			return;
 		}
 
-		// 止める位置は終端のわずかに手前だが、終端ちょうどに置いたイベントも1度だけ鳴らすため、終端までを通過区間とする。
-		const float endTime = curved ? track.ToClipTime(track.time) : (std::min)(previousTime + deltaTime, durationSeconds);
-		CollectPassedEvents(track, previousClipTime, endTime, includeStart, weight, isDominant);
+		// 加算の丸めで完了が1フレーム遅れないよう、終端付近まで進んだら正確な終了時刻を設定する。
+		const float endThreshold = durationSeconds - MathUtility::ZeroEpsilon;
+		if (track.time >= endThreshold)
+		{
+			track.time = durationSeconds;
+			track.hasReachedEnd = true;
+			track.hasAdvanced = true;
+		}
+
+		if (track.hasAdvanced)
+		{
+			const float endClipTime = track.ToClipTime(track.time);
+			CollectPassedEvents(track, previousClipTime, endClipTime, includeStart, weight, isDominant);
+		}
 	}
 }
 
@@ -445,13 +514,16 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	if (activeCount <= 1)
 	{
 		const Track& track = activeCount == 1 ? mTracks[activeIndices[0]] : mTracks.back();
-		mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), localPose);
+		// トラックの再生時刻は AdvanceTrack が折り返す。姿勢はクリップ内の位置から読み取る。
+		const float poseTime = track.GetPoseTime();
+		mesh.SampleLocalPose(track.clip.get(), poseTime, localPose, SkeletalMesh::PoseTimeMode::Clamp);
 		return;
 	}
 
 	// 1つ目のクリップの姿勢に重みを掛け、そこへ2つ目以降を重み付きで足し込む。
 	const Track& firstTrack = mTracks[activeIndices[0]];
-	mesh.SampleLocalPose(firstTrack.clip.get(), firstTrack.GetPoseTime(), localPose);
+	const float firstPoseTime = firstTrack.GetPoseTime();
+	mesh.SampleLocalPose(firstTrack.clip.get(), firstPoseTime, localPose, SkeletalMesh::PoseTimeMode::Clamp);
 	const float firstWeight = activeWeights[0];
 	for (SkeletalMesh::NodeTransform& transform : localPose)
 	{
@@ -464,7 +536,8 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 	{
 		const Track& track = mTracks[activeIndices[activeIndex]];
 		const float weight = activeWeights[activeIndex];
-		mesh.SampleLocalPose(track.clip.get(), track.GetPoseTime(), mSamplePose);
+		const float poseTime = track.GetPoseTime();
+		mesh.SampleLocalPose(track.clip.get(), poseTime, mSamplePose, SkeletalMesh::PoseTimeMode::Clamp);
 
 		const size_t nodeCount = (std::min)(localPose.size(), mSamplePose.size());
 		for (size_t nodeIndex = 0; nodeIndex < nodeCount; ++nodeIndex)

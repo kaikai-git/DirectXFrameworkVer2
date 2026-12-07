@@ -62,15 +62,18 @@ bool AnimationEventTable::Load()
 				const auto& rows = root.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>();
 				for (const auto& row : rows)
 				{
-					keys.push_back({row.at("Input").get<float>(), row.at("Output").get<float>()});
+					const float playbackProgress = row.at("Input").get<float>();
+					const float clipProgress = row.at("Output").get<float>();
+					keys.push_back({playbackProgress, clipProgress});
 				}
 				mTimeCurve = TimeCurve::Create(std::move(keys), error);
 			}
 			catch (const nlohmann::json::exception& exception)
 			{
-				error = exception.what();
+				error = "TimeCurve.Keys に Input と Output の数値を持つ点を配列で指定してください。詳細 ";
+				error += exception.what();
 			}
-			if (!error.empty()) std::cerr << "Invalid TimeCurve: " << mFilePath << " (" << error << ")\n";
+			if (!error.empty()) std::cerr << "TimeCurve の設定を読み込めませんでした。ファイル「" << mFilePath << "」 " << error << '\n';
 		}
 
 		if (!root.contains("Events")) return true;
@@ -220,7 +223,7 @@ bool AnimationEventTable::Save()
 	{
 		auto& keys = root["TimeCurve"]["Keys"] = nlohmann::ordered_json::array();
 		for (const auto& key : mTimeCurve->GetKeys())
-			keys.push_back({{"Input", key.input}, {"Output", key.output}});
+			keys.push_back({{"Input", key.playbackProgress}, {"Output", key.clipProgress}});
 	}
 
 	std::ofstream file(mFilePath);
