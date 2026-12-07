@@ -596,6 +596,7 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Animation\TimeCurve.h" />
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />

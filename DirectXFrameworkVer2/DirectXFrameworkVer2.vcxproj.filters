@@ -1032,6 +1032,9 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Animation\TimeCurve.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>

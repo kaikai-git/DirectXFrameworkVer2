@@ -11,6 +11,7 @@
 #include "EngineTestSupport.h"
 #include "Environment/BreakableTableBehaviour.h"
 #include "IAnimationEventReceiver.h"
+#include "System/Animation/TimeCurve.h"
 #include "NavMeshAgent.h"
 #include "Player/PlayerHealth.h"
 #include "Prefab/PrefabUtility.h"
@@ -630,6 +631,13 @@ int main()
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(320, 180, window)), "Window renderer");
 		Time::SetTimeScale(1.0f);
+		std::string curveError;
+		const auto curve = TimeCurve::Create({{0,0}, {0.25f,0.5f}, {0.75f,0.5f}, {1,1}}, curveError);
+		Require(curve && curve->Evaluate(0.5f) == 0.5f && curve->InverseEvaluate(0.5f) == 0.25f &&
+			curve->Evaluate(0.875f) == 0.75f && curve->InverseEvaluate(0.75f) == 0.875f, "Time curve plateau and inverse");
+		Require(!TimeCurve::Create({{0,0},{0,0.5f},{1,1}}, curveError) &&
+			!TimeCurve::Create({{0,0},{0.3f,0.8f},{0.5f,0.2f},{1,1}}, curveError) &&
+			!TimeCurve::Create({{0,0},{1,0.5f}}, curveError), "Invalid time curves");
 		TestAttackFacing();
 		for (int scale : {1, 2})
 		{
