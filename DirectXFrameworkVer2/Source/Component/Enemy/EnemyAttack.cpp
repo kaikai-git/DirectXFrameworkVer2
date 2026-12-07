@@ -144,7 +144,7 @@ bool EnemyAttack::TryApplyWeaponBreak(GameObject* target, const Vector3& hitPosi
 bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPosition) const
 {
 	if (mHasHitThisSwing || !target || target->IsDestroyed() || !target->IsActive()) return false;
-	const auto* weapon = mOwner->GetComponent<WeaponHitbox>();
+	const auto* weapon = mOwner->GetComponentInChildren<WeaponHitbox>();
 	Vector3 chest;
 	if (!weapon || !weapon->TryGetPosedChest(mChestHeight, chest)) return false;
 	const Vector3 offset = hitPosition - chest;

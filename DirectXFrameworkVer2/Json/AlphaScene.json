@@ -873,22 +873,6 @@
                     "SparksPerDistance": 4.0,
                     "Type": "WeaponSparkEmitter",
                     "UpwardBias": 1.0
-                },
-                {
-                    "BoneName": "prop_cleaver",
-                    "Enable": true,
-                    "LocalBase": {
-                        "x": 0.07990062236785889,
-                        "y": 0.30861496925354004,
-                        "z": 0.06583856791257858
-                    },
-                    "LocalTip": {
-                        "x": 0.06927485018968582,
-                        "y": 1.0745598077774048,
-                        "z": 0.060766879469156265
-                    },
-                    "Radius": 0.5,
-                    "Type": "WeaponHitbox"
                 }
             ],
             "Layer": 1,
@@ -896,6 +880,57 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "Position": {
+                        "x": 0.07458773627877235,
+                        "y": 0.6915873885154724,
+                        "z": 0.06330272369086742
+                    },
+                    "Rotation": {
+                        "w": 0.9999704675993465,
+                        "x": -0.0033104466839719696,
+                        "y": 0,
+                        "z": 0.006935767578053009
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "DrawCollider": false,
+                    "Enable": false,
+                    "Size": {
+                        "x": 0.06,
+                        "y": 0.7660353286366098,
+                        "z": 0.06
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "BoneName": "prop_cleaver",
+                    "Enable": true,
+                    "Type": "WeaponHitbox"
+                }
+            ],
+            "Layer": 1,
+            "Name": "CleaverHitbox",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8c781d5d-49e1-52c9-861d-959b90df3e8e"
         },
         {
             "Active": true,

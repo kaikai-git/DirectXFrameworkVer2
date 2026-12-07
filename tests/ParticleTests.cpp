@@ -671,7 +671,7 @@ namespace
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
 		auto* attack = enemy->GetComponent<EnemyAttack>();
-		auto* weapon = enemy->GetComponent<WeaponHitbox>();
+		auto* weapon = enemy->GetComponentInChildren<WeaponHitbox>();
 		auto* skin = enemy->GetComponent<SkeletalMeshRenderer>();
 		auto* health = player->GetComponent<PlayerHealth>();
 		auto* bloodEmitter = player->GetComponent<BloodEmitter>();
@@ -715,20 +715,14 @@ namespace
 			const Quaternion cameraRotation = cameraTransform->GetWorldRotation();
 			const int healthBefore = health->GetCurrentHealth();
 			attack->BeginSwing();
-			weapon->ResetSwingSample();
+			weapon->ResetSwing();
 			skin->SetAnimation("Warden_Player_Overhead_v26");
 			skin->SetLoop(false);
 			skin->SetAnimationPhase(67.0f / 150.0f);
 			skin->Draw(&renderer);
-			bool applied = false;
-			for (const auto& hit : weapon->SweepAgainst(player))
-			{
-				if (attack->TryApplyWeaponHit(player, hit.position))
-				{
-					applied = true;
-					break;
-				}
-			}
+			Vector3 contactPosition;
+			const bool applied = weapon->TryGetContact(player, contactPosition) &&
+				attack->TryApplyWeaponHit(player, contactPosition);
 			Require(applied, "The overhead blade must contact the player's capsule");
 			Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
 			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);

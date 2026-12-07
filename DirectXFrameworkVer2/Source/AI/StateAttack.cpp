@@ -22,7 +22,7 @@ void StateAttack::EnterState()
 	mIsBreakSwing = mContext && !mContext->breakTarget.GetUUID().empty();
 	if (mContext && mContext->owner)
 	{
-		if (auto* weapon = mContext->owner->GetComponent<WeaponHitbox>()) weapon->ResetSwingSample();
+		if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>()) weapon->ResetSwing();
 		if (auto* attack = mContext->owner->GetComponent<EnemyAttack>()) attack->BeginSwing();
 	}
 	if (!mContext || !mContext->enemyMover)
@@ -41,8 +41,10 @@ void StateAttack::EnterState()
 	{
 		aim = mContext->enemyAIBlackBoard->mPlayer->GetTransform()->GetWorldPosition();
 	}
-	// 経路の向きを引きずらず、ここで決めた向きのまま振るため、相手の移動は追いかけない。
-	mContext->enemyMover->FaceDirectionImmediately(aim - position);
+	
+	//攻撃対処の方向にすぐに向ける
+	const DirectX::SimpleMath::Vector3 directionToAimPos = aim - position;
+	mContext->enemyMover->FaceDirectionImmediately(directionToAimPos);
 }
 
 /**
@@ -50,7 +52,7 @@ void StateAttack::EnterState()
  *
  * @details
  * - 振りの途中で家具が消えても別の対象を選ばず、選択済みの相手との接触だけを調べる
- * - 接触を順に試し、壁に遮られていない点で攻撃を適用する
+ * - 現在の刃が対象に重なり、壁に遮られていないときに攻撃を適用する
  * - 滞在時間が過ぎたら追跡へ戻る
  * @param deltaTime シミュレーションの経過秒数
  */
@@ -66,14 +68,13 @@ void StateAttack::UpdateState(float deltaTime)
 		return;
 	}
 	GameObject* target = mIsBreakSwing ? mContext->breakTarget.Get() : mContext->enemyAIBlackBoard->mPlayer;
-	if (auto* weapon = mContext->owner->GetComponent<WeaponHitbox>())
+	if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>())
 	{
-		for (const auto& hit : weapon->SweepAgainst(target))
+		DirectX::SimpleMath::Vector3 contactPosition;
+		if (weapon->TryGetContact(target, contactPosition))
 		{
-			// 遮られた点で振りを使い切らず、刃が壁を抜けた後の点も調べる。
-			const bool applied = mIsBreakSwing ? attack->TryApplyWeaponBreak(target, hit.position)
-				: attack->TryApplyWeaponHit(target, hit.position);
-			if (applied) break;
+			if (mIsBreakSwing) attack->TryApplyWeaponBreak(target, contactPosition);
+			else attack->TryApplyWeaponHit(target, contactPosition);
 		}
 	}
 	mElapsedTime += deltaTime;
@@ -92,7 +93,7 @@ void StateAttack::ExitState()
 	{
 		if (mContext->owner)
 		{
-			if (auto* weapon = mContext->owner->GetComponent<WeaponHitbox>()) weapon->ResetSwingSample();
+			if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>()) weapon->ResetSwing();
 		}
 		mContext->breakTarget.Clear();
 	}

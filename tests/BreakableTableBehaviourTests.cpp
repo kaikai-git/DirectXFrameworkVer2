@@ -8,7 +8,7 @@
 #include "Enemy/EnemyAIController.h"
 #include "Enemy/EnemyAnimator.h"
 #include "Enemy/EnemyAttack.h"
-#include "Enemy/WeaponHitbox.h"
+#include "WeaponHitboxFixture.h"
 #include "SkeletalMeshRenderer.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyVision.h"
@@ -80,7 +80,7 @@ namespace
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateScale(0.026f) *
 			DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
 		skin->SetLoop(false);
-		enemy->AddComponent<WeaponHitbox>();
+		AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 		GameObject* player = GameObject::Instantiate("TableAttackPlayer");
 		player->GetTransform()->SetWorldPosition(playerPosition);
 		// 音の減衰がある状態でも検証できるよう、元シーンの聞き手をテスト用のプレイヤーに差し替える。

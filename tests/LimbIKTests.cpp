@@ -3,7 +3,7 @@
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
-#include "Enemy/WeaponHitbox.h"
+#include "WeaponHitboxFixture.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
@@ -420,32 +420,6 @@ namespace
 	}
 
 	/**
-	 * @brief 回転・平行移動・一度に通過した区間と半開区間の境目で、調べる位置と個数を確かめる
-	 * @details
-	 * - 中心が動かない回転でも刃先の移動分を分割する
-	 * - 区間より外側を除いて標本を置き、開始を含み終了を含まないことを調べる
-	 */
-	void TestWeaponSweepSamples()
-	{
-		const WeaponSweep::Blade start{Vector3(-1, 0, 0), Vector3(1, 0, 0)};
-		const WeaponSweep::Blade turn{Vector3(0, -1, 0), Vector3(0, 1, 0)};
-		const auto rotation = WeaponSweep::SampleInterval(start, 0, turn, 1, {0, 1}, 0.5f);
-		Require(rotation.count == 3 && !rotation.reachedLimit, "Pure rotation must sample travelling endpoints");
-		const WeaponSweep::Blade move{start.base + Vector3(4, 0, 0), start.tip + Vector3(4, 0, 0)};
-		const auto clipped = WeaponSweep::SampleInterval(start, 0, move, 1, {0.25f, 0.75f}, 0.5f);
-		Require(clipped.count == 4 && clipped.blades[0].base.x == 0.0f && clipped.blades[3].base.x == 1.5f,
-			"Sample the crossed interior in time order, starting at the inclusive edge");
-		Require(WeaponSweep::SampleInterval(start, 0, move, 0.25f, {0.25f, 0.75f}, 1).count == 0 &&
-			WeaponSweep::SampleInterval(start, 0.75f, move, 1, {0.25f, 0.75f}, 1).count == 0,
-			"Two half-open intervals sharing only a boundary do not overlap");
-		const auto capped = WeaponSweep::SampleInterval(start, 0, move, 1, {0, 1}, 0.01f);
-		Require(capped.reachedLimit && capped.count == 16, "The sweep must cap the number of samples");
-		Require(WeaponSweep::SampleInterval(start, 0, turn, 1, {0, 1}, 0).count == 0 &&
-			WeaponSweep::SampleInterval(start, 0, turn, 1, {0, 1}, std::numeric_limits<float>::quiet_NaN()).count == 0,
-			"Radius must be finite and positive");
-	}
-
-	/**
 	 * @brief ゲームと同じ縮尺で鉈とデバッグ図形を重ね、振りの途中の照合用画像を残す
 	 * @details
 	 * - 刃の位置にカメラを合わせて、Wardenのモデルを描く
@@ -457,11 +431,11 @@ namespace
 	 * @param filename テストの出力先に保存する画像名
 	 */
 	void CaptureWeaponPose(Renderer& renderer, GameObject& actor, WeaponHitbox& weapon,
-		const WeaponSweep::Blade& blade, const wchar_t* filename)
+		const DirectX::BoundingOrientedBox& blade, const wchar_t* filename)
 	{
 		// 刃の向きが違う姿勢でも全体が見えるよう、同じ方向から刃の長さを基準に撮る。
-		const Vector3 center = (blade.base + blade.tip) * 0.5f;
-		const Vector3 eye = center + Vector3(0.7f, 0.18f, -0.8f) * ((blade.tip - blade.base).Length() * 2.5f);
+		const Vector3 center = Vector3(blade.Center);
+		const Vector3 eye = center + Vector3(0.7f, 0.18f, -0.8f) * (Vector3(blade.Extents).Length() * 5.0f);
 		Matrix view = DirectX::XMMatrixLookAtLH(eye, center, Vector3::UnitY);
 		Matrix projection = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PIDIV4, 16.0f / 9.0f, 0.1f, 1000.0f);
 		renderer.BeginScenePass();
@@ -506,11 +480,11 @@ namespace
 	void TestWardenAttackRange(Renderer& renderer, GameObject& actor, SkeletalMeshRenderer& skin,
 		WeaponHitbox& weapon, const AnimationClip& clip)
 	{
-		constexpr int StartTick = 53;
-		constexpr int EndTick = 73;
 		const auto& range = clip.events->GetHitboxRange();
-		Require(range && range->start == AnimationEventEditor::TickToSeconds(StartTick, clip) &&
-			range->end == AnimationEventEditor::TickToSeconds(EndTick, clip), "Shipped downswing ticks");
+		Require(range.has_value(), "Shipped downswing interval");
+		const int startTick = AnimationEventEditor::SecondsToTick(range->start, clip);
+		const int endTick = AnimationEventEditor::SecondsToTick(range->end, clip);
+		const int middleTick = (startTick + endTick) / 2;
 		const auto copy = std::filesystem::path("../x64/LimbIKTests/overhead-roundtrip.events.json");
 		std::filesystem::copy_file(clip.events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
 		const auto original = nlohmann::json::parse(std::ifstream(copy));
@@ -519,16 +493,16 @@ namespace
 			nlohmann::json::parse(std::ifstream(copy)) == original &&
 			roundTrip.GetHitboxRange() && roundTrip.GetHitboxRange()->start == range->start &&
 			roundTrip.GetHitboxRange()->end == range->end, "Read-save-read of the shipped attack interval");
-		for (int tick : {StartTick - 1, StartTick, 64, EndTick - 1, EndTick})
+		for (int tick : {startTick - 1, startTick, middleTick, endTick - 1, endTick})
 		{
 			const float seconds = AnimationEventEditor::TickToSeconds(tick, clip);
 			skin.SetAnimationPhase(seconds / static_cast<float>(clip.GetDurationSeconds()));
 			actor.Draw(&renderer);
-			WeaponSweep::Blade blade;
+			DirectX::BoundingOrientedBox blade;
 			bool active = false;
-			Require(weapon.TryGetDisplayBlade(blade, active) && active == (StartTick <= tick && tick < EndTick),
+			Require(weapon.TryGetDisplayBox(blade, active) && active == (startTick <= tick && tick < endTick),
 				"Only the half-open downswing must be active at tick " + std::to_string(tick));
-			if (tick == 64) CaptureWeaponPose(renderer, actor, weapon, blade, L"warden-swing-active.png");
+			if (tick == middleTick) CaptureWeaponPose(renderer, actor, weapon, blade, L"warden-swing-active.png");
 		}
 	}
 
@@ -536,7 +510,7 @@ namespace
 	 * @brief 表示だけの鉈と、最初の姿勢・連続した姿勢で行う相手別の判定を実モデルで確かめる
 	 * @details
 	 * - 区間なしで描画・シークし、無効区間の表示でも刃が骨について動くことを確かめる
-	 * - テスト用の区間を作り、振りに入る前の姿勢、同じ番号、シークでは接触を返さないことを調べる
+	 * - テスト用の区間を作り、振りに入る前の姿勢、同じ番号では接触を返さず、シーク後は現在位置だけを調べる
 	 * - 判定の前にデバッグ描画を繰り返しても、箱・カプセルの接触を取得できることを確かめる
 	 * @param renderer 描画先
 	 * @param actorScale ゲーム内のWardenの縮尺
@@ -547,36 +521,50 @@ namespace
 		GameObject actor;
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", Attack);
 		actor.GetTransform()->SetLocalScale(actorScale);
-		auto* weapon = actor.AddComponent<WeaponHitbox>();
+		GameObject bladeChild;
+		auto* weapon = AttachTestBlade(actor, bladeChild);
+		Vector3 contactPosition;
 		skin->SetLoop(false);
 		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
 		const auto events = clip->events->GetEvents();
 		// 区間を持たない既存クリップの表示も引き続き通し、最後に配布データを戻して確かめる。
 		clip->events->GetEvents().clear();
 		clip->events->MarkDirty();
-		WeaponSweep::Blade blade;
+		DirectX::BoundingOrientedBox blade;
 		bool active = true;
-		Require(!weapon->TryGetDisplayBlade(blade, active), "An undrawn model has no blade");
+		Require(!weapon->TryGetDisplayBox(blade, active), "An undrawn model has no blade");
 		skin->SetAnimationPhase(0.1f);
 		actor.Draw(&renderer);
-		Require(weapon->TryGetDisplayBlade(blade, active) && !active, "Without an interval the displayed blade is inactive");
+		Require(weapon->TryGetDisplayBox(blade, active) && !active, "Without an interval the displayed blade is inactive");
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-early.png");
 		// 表示のシークでは警告せず、区間なしで実際の攻撃を試したときだけ一振りで一度知らせる。
 		std::ostringstream warnings;
 		auto* previousLog = std::cerr.rdbuf(warnings.rdbuf());
-		const auto firstContacts = weapon->SweepAgainst(nullptr);
-		const auto previousTip = blade.tip;
+		const auto firstContacts = weapon->TryGetContact(nullptr, contactPosition);
+		const Vector3 previousCenter(blade.Center);
 		skin->SetAnimationPhase(0.35f);
 		actor.Draw(&renderer);
-		const auto secondContacts = weapon->SweepAgainst(nullptr);
+		const auto secondContacts = weapon->TryGetContact(nullptr, contactPosition);
 		std::cerr.rdbuf(previousLog);
 		const std::string warning = "WeaponHitbox: no usable Hitbox interval for this swing\n";
-		Require(firstContacts.empty() && secondContacts.empty() && warnings.str() == warning, "Missing interval warns only once per swing");
-		Require(weapon->TryGetDisplayBlade(blade, active) && !active && blade.tip != previousTip, "Seeking moves the inactive blade");
+		Require(!firstContacts && !secondContacts && warnings.str() == warning, "Missing interval warns only once per swing");
+		Require(weapon->TryGetDisplayBox(blade, active) && !active && Vector3(blade.Center) != previousCenter, "Seeking moves the inactive blade");
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-raised.png");
-		const auto settings = weapon->SaveComponent();
-		weapon->LoadComponent({{"Radius", -1.0}});
-		Require(weapon->SaveComponent().at("Radius") == settings.at("Radius"), "Reject a negative radius");
+		// Inspectorの編集が、骨を停止したままでも姿勢と当たり判定へ反映される。
+		const float halfWidth = blade.Extents.x;
+		auto* box = bladeChild.GetComponent<BoxCollider>();
+		Require(!box->IsEnabled(), "Attack geometry is excluded from normal physics queries");
+		const Vector3 size = box->GetSize();
+		box->SetSize(size.x * 2, size.y, size.z);
+		Require(weapon->TryGetDisplayBox(blade, active) && std::abs(blade.Extents.x - halfWidth * 2) < 0.001f,
+			"Editing the BoxCollider changes the posed attack box");
+		box->SetSize(size.x, size.y, size.z);
+		const Vector3 beforeMove(blade.Center);
+		auto* offset = bladeChild.GetTransform();
+		const Vector3 local = offset->GetLocalPosition();
+		offset->SetLocalPosition(local + Vector3::UnitX);
+		Require(weapon->TryGetDisplayBox(blade, active) && Vector3(blade.Center) != beforeMove, "Editable bone offset");
+		offset->SetLocalPosition(local);
 
 		AnimationEvent range;
 		range.name = HitboxEventName;
@@ -589,23 +577,23 @@ namespace
 		auto* capsule = player.AddComponent<CapsuleCollider>();
 		capsule->SetRadius(1000.0f);
 		capsule->SetHeight(2000.0f);
-		weapon->ResetSwingSample();
-		Require(weapon->SweepAgainst(&furniture).empty(), "The pose visible at state entry belongs to the previous swing");
+		weapon->ResetSwing();
+		Require(!weapon->TryGetContact(&furniture, contactPosition), "The pose visible at state entry belongs to the previous swing");
 		StepRuntime(actor, 0.01f);
 		actor.Draw(&renderer);
 		weapon->DrawDebug(&renderer);
 		weapon->DrawDebug(&renderer);
-		Require(weapon->TryGetDisplayBlade(blade, active) && active, "Active blade must be visible before the sweep");
-		Require(weapon->SweepAgainst(&furniture).size() == 1, "First in-range pose must sample the box once");
-		Require(weapon->SweepAgainst(&furniture).empty(), "The same pose must not hit again");
+		Require(weapon->TryGetDisplayBox(blade, active) && active, "Active blade must be visible before the sweep");
+		Require(weapon->TryGetContact(&furniture, contactPosition), "First in-range pose must sample the box once");
+		Require(!weapon->TryGetContact(&furniture, contactPosition), "The same pose must not hit again");
 		StepRuntime(actor, 0.02f);
 		actor.Draw(&renderer);
-		Require(!weapon->SweepAgainst(&player).empty(), "The moving blade must test the player capsule");
+		Require(weapon->TryGetContact(&player, contactPosition), "The moving blade must test the player capsule");
 		skin->SetAnimationPhase(0.5f);
 		actor.Draw(&renderer);
-		Require(weapon->SweepAgainst(&player).empty(), "A seek must not sweep from the old pose");
-		weapon->ResetSwingSample();
-		Require(weapon->SweepAgainst(&player).empty(), "Swing exit must discard the checked pose");
+		Require(weapon->TryGetContact(&player, contactPosition), "A seek tests only the current in-range pose");
+		weapon->ResetSwing();
+		Require(!weapon->TryGetContact(&player, contactPosition), "Swing exit must discard the checked pose");
 		clip->events->GetEvents() = events;
 		clip->events->MarkDirty();
 		TestWardenAttackRange(renderer, actor, *skin, *weapon, *clip);
@@ -802,7 +790,6 @@ namespace
 		TestMissingBoneKeepsAnimation(*meshRenderer, renderer, animated);
 		TestModelReplacement(renderer);
 		TestPoseRecord(renderer);
-		TestWeaponSweepSamples();
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 
 		renderer.UninitWindow();

@@ -6,7 +6,7 @@
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
 #include "Enemy/EnemyAttack.h"
-#include "Enemy/WeaponHitbox.h"
+#include "WeaponHitboxFixture.h"
 #include "Enemy/EnemyMover.h"
 #include "EngineTestSupport.h"
 #include "Environment/BreakableTableBehaviour.h"
@@ -263,7 +263,7 @@ namespace
 		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_DragWalk_v30");
 		// 選択用の敵の原点は基準入力と同じにして、描画する鉈に実シーンの縮尺と正面補正を掛ける。
 		skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
-		enemy->AddComponent<WeaponHitbox>();
+		AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 		auto* attack = enemy->AddComponent<EnemyAttack>();
 		attack->LoadComponent(settings);
 		EnemyAIContext context;
@@ -354,7 +354,9 @@ namespace
 		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
 		skin->SetLocalRenderMatrix(Matrix::CreateRotationY(DirectX::XM_PI));
 		skin->SetLoop(false);
-		auto* weapon = enemy.AddComponent<WeaponHitbox>();
+		GameObject bladeChild;
+		auto* weapon = AttachTestBlade(enemy, bladeChild);
+		Vector3 contactPosition;
 		auto* attack = enemy.AddComponent<EnemyAttack>();
 		auto* capsule = player.AddComponent<CapsuleCollider>();
 		capsule->SetHeight(18.0f);
@@ -366,7 +368,7 @@ namespace
 		auto* barrier = wall->AddComponent<BoxCollider>();
 		barrier->SetSize(12, 60, 1);
 		scene.UpdateEditor(0.0f);
-		Require(weapon->SweepAgainst(&player).empty(), "No contact before drawing the first pose");
+		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before drawing the first pose");
 		for (int scenario = 0; scenario < 3; ++scenario)
 		{
 			const bool behind = scenario == 1;
@@ -374,7 +376,7 @@ namespace
 			barrier->SetEnabled(blocked);
 			player.GetTransform()->SetWorldPosition(origin + Vector3(0, 0, behind ? -20.0f : 20.0f));
 			skin->SetAnimation("Warden_Player_Overhead_v26");
-			weapon->ResetSwingSample();
+			weapon->ResetSwing();
 			attack->BeginSwing();
 			const int before = health->GetCurrentHealth();
 			int overlaps = 0;
@@ -384,10 +386,10 @@ namespace
 			{
 				StepRuntime(enemy, 1.0f / 60.0f);
 				enemy.Draw(&renderer);
-				for (const auto& hit : weapon->SweepAgainst(&player))
+				if (weapon->TryGetContact(&player, contactPosition))
 				{
 					++overlaps;
-					if (attack->TryApplyWeaponHit(&player, hit.position)) ++applications;
+					if (attack->TryApplyWeaponHit(&player, contactPosition)) ++applications;
 				}
 			}
 			const int expected = !behind && !blocked ? 1 : 0;
@@ -396,18 +398,20 @@ namespace
 		}
 		barrier->SetEnabled(false);
 		wall->Destroy();
-		// 幅の広い相手にし、区間の途中を一度も描かなくても両端から補間した接触で一度だけ当たることを確かめる。
+		// 大きな相手でも、区間内の姿勢を一度も描かなければ空振りになる。
 		capsule->SetRadius(60);
 		capsule->SetHeight(120);
 		capsule->SetCenter(0, 0, 0);
 		player.GetTransform()->SetWorldPosition(origin);
-		weapon->ResetSwingSample();
+		weapon->ResetSwing();
 		attack->BeginSwing();
 		skin->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetAnimationPhase(52.0f / 150.0f);
 		enemy.Draw(&renderer);
-		Require(weapon->SweepAgainst(&player).empty(), "No contact before the downswing");
-		StepRuntime(enemy, 23.0f / (60.0f * scale));
+		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before the downswing");
+		const auto& beforeSkip = skin->GetPoseRecord().currentClipTime.value();
+		const float secondsPastEnd = beforeSkip.hitboxRange.value().end - beforeSkip.clipTime + 1.0f / 60.0f;
+		StepRuntime(enemy, secondsPastEnd / scale);
 		enemy.Draw(&renderer);
 		Vector3 chest;
 		// 描画用の縮尺を一度だけ掛けた胸の高さになることを、ワールド座標の丸め誤差以内で確かめる。
@@ -416,63 +420,16 @@ namespace
 		enemy.GetTransform()->SetWorldPosition(origin + Vector3(100, 0, 0));
 		Vector3 movedChest;
 		Require(weapon->TryGetPosedChest(146, movedChest) && movedChest == chest, "Occlusion origin stays with the drawn pose");
-		const auto contacts = weapon->SweepAgainst(&player);
-		Require(!contacts.empty() && attack->TryApplyWeaponHit(&player, contacts.front().position) &&
-			!attack->TryApplyWeaponHit(&player, contacts.back().position), "A whole skipped interval still hits exactly once");
+		Require(!weapon->TryGetContact(&player, contactPosition), "A whole skipped interval misses");
+		Require(attack->TryApplyWeaponHit(&player, chest) && !attack->TryApplyWeaponHit(&player, chest),
+			"A swing applies damage at most once");
 		// 胸と接触点が重なる場合は光線の正規化を避ける。体力が尽きた後は次の振りも消費しない。
 		attack->BeginSwing();
 		Require(attack->TryApplyWeaponHit(&player, chest) && health->IsDead(), "Coincident endpoints are unobstructed");
 		attack->BeginSwing();
 		Require(!attack->TryApplyWeaponHit(&player, chest), "Dead targets take no further damage");
 		skin->SetModel("Captive_Mesh_v01");
-		Require(weapon->SweepAgainst(&player).empty() && !weapon->TryGetPosedChest(146, chest), "No stale contact immediately after replacing the model");
-	}
-
-	/**
-	 * @brief 同じ描画フレームの最初の接触だけが隠れた場合、後の接触で机を壊せることを確かめる
-	 * @details
-	 * - 独立した判定履歴で、同じ二姿勢からゲームと同じ順序の接触点を得る
-	 * - 最初の点だけを隠す細い壁を配置し、実際の遮蔽光線の結果を確かめる
-	 * - 状態機械を一度だけ更新し、後続の接触で家具が壊れたことを調べる
-	 * @param renderer 姿勢を描くレンダラー
-	 * @param scene 壁を置くシーン
-	 * @param enemy 攻撃に入ったWarden
-	 * @param table 選択済みの机
-	 * @param machine 攻撃を適用する本番の状態機械
-	 */
-	void TestPartialFurnitureCover(Renderer& renderer, Scene& scene, GameObject& enemy,
-		GameObject& table, EnemyStateMachine& machine)
-	{
-		auto* skin = enemy.GetComponent<SkeletalMeshRenderer>();
-		auto* breakable = table.GetComponent<BreakableTableBehaviour>();
-		WeaponHitbox probe(&enemy);
-		probe.ResetSwingSample();
-		StepRuntime(skin, 66.0f / 60.0f);
-		enemy.Draw(&renderer);
-		Require(probe.SweepAgainst(&table).empty(), "First sampled pose must be before table contact");
-		machine.Update(66.0f / 60.0f);
-		StepRuntime(skin, 6.0f / 60.0f);
-		enemy.Draw(&renderer);
-		const auto hits = probe.SweepAgainst(&table);
-		Vector3 chest;
-		Require(hits.size() > 1 && probe.TryGetPosedChest(146.0f, chest), "Several contacts must share one drawn pose");
-		auto* cover = GameObject::Instantiate("PartialTableCover");
-		// 胸と最初の接触点を結ぶ線分の中点は机の外側にある。そこだけを隠して別の接触点への光線を通す。
-		cover->GetTransform()->SetWorldPosition(Vector3::Lerp(chest, hits.front().position, 0.5f));
-		cover->AddComponent<BoxCollider>()->SetSize(0.08f, 0.08f, 0.08f);
-		scene.UpdateEditor(0.0f);
-		const auto isBlocked = [&](const WeaponHitResult& hit)
-		{
-			const Vector3 offset = hit.position - chest;
-			const float length = offset.Length();
-			// データ上の光線と同じ距離で比較するため、水平方向に投影せずワールドの差を単位化する。
-			return length > 0 && Physics::IsOccluded({chest, offset / length, length}, &enemy, &table, 0.05f);
-		};
-		Require(isBlocked(hits.front()) && std::any_of(hits.begin() + 1, hits.end(),
-			[&](const WeaponHitResult& hit) { return !isBlocked(hit); }), "Only part of the same sampled arc must be occluded");
-		machine.Update(6.0f / 60.0f);
-		Require(!breakable->CanBreak(), "A later visible contact in the same update must break the table");
-		cover->Destroy();
+		Require(!weapon->TryGetContact(&player, contactPosition) && !weapon->TryGetPosedChest(146, chest), "No stale contact immediately after replacing the model");
 	}
 
 	/**
@@ -497,7 +454,7 @@ namespace
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 			skin->SetLoop(false);
 			enemy->AddComponent<EnemyAttack>()->LoadComponent(settings);
-			enemy->AddComponent<WeaponHitbox>();
+			AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 			enemy->AddComponent<NavMeshAgent>()->SetEnabled(false);
 			auto* table = PrefabUtility::InstantiatePrefab("TablePrefab");
 			Require(table != nullptr, "Floor table fixture");
@@ -539,11 +496,6 @@ namespace
 			}
 			const int before = health->GetCurrentHealth();
 			bool broken = false;
-			if (!removeTable && scale == 2)
-			{
-				TestPartialFurnitureCover(renderer, scene, *enemy, *table, driver->mMachine);
-				broken = !breakable->CanBreak();
-			}
 			for (int frame = 0; frame < 180 && driver->mMachine.GetCurrentState() == EnemyStateType::Attack; ++frame)
 			{
 				const float sampledSeconds = skin->GetAnimationTime();
@@ -577,37 +529,29 @@ namespace
 	 */
 	void CheckWardenWeapon(const std::string& name, Json& saved)
 	{
-		const Json base = {{"x", 0.07990062f}, {"y", 0.30861498f}, {"z", 0.06583857f}};
-		const Json tip = {{"x", 0.06927485f}, {"y", 1.07455986f}, {"z", 0.06076688f}};
-		const Json properties = {{"BoneName", "prop_cleaver"}, {"LocalBase", base}, {"LocalTip", tip}, {"Radius", 0.5f}};
-		Scene reloaded;
-		reloaded.LoadSceneFromJson(saved);
-		// 読み込んだオブジェクトは追加待ちなので、エディターと同じ入口でシーンに配置してから探す。
-		reloaded.StartEditor();
-		auto* warden = reloaded.FindGameObject("Enemy");
-		Require(warden != nullptr, "Warden in " + name);
-		auto* hitbox = warden->GetComponent<WeaponHitbox>();
-		Require(hitbox && hitbox->IsEnabled() && hitbox->SaveComponent() == properties, "WeaponHitbox read-save-read: " + name);
-		Json component = properties;
-		component["Enable"] = true;
-		component["Type"] = "WeaponHitbox";
+		auto& objects = saved.at("Objects");
+		const auto child = std::find_if(objects.begin(), objects.end(), [](const Json& o) { return o.at("Name") == "CleaverHitbox"; });
+		Require(child != objects.end(), "Saved attack collider child: " + name);
+		const auto& components = child->at("Components");
+		const auto find = [&](const char* type) -> const Json& {
+			for (const auto& component : components)
+				if (component.at("Type") == type) return component;
+			throw std::runtime_error(type);
+		};
+		const auto ownerId = find("Transform").at("ParentUUID");
+		const auto& weapon = find("WeaponHitbox");
+		Require(weapon.at("BoneName") == "prop_cleaver" && weapon.at("Enable") &&
+			!find("BoxCollider").at("Enable"), "Saved bone, attack switch and dedicated box: " + name);
 		const auto full = Output.parent_path() / "serialization";
 		std::filesystem::create_directories(full);
 		WriteJson(full / (name + ".json"), saved);
-		for (auto& object : saved.at("Objects"))
-		{
-			if (object.at("Uuid") != warden->GetUUID()) continue;
-			auto& components = object.at("Components");
-			const auto found = std::find(components.begin(), components.end(), component);
-			Require(found != components.end(), "Saved Warden weapon settings: " + name);
-			components.erase(found);
-			auto* attack = warden->GetComponent<EnemyAttack>();
-			Require(attack && attack->SaveComponent().at("AttackRange") == 20.0f &&
-				attack->SaveComponent().at("ChestHeight") == 146.0f && !attack->SaveComponent().contains("HitTiming"),
-				"Attack settings read-save-read: " + name);
-			return;
-		}
-		throw std::runtime_error("Missing saved Warden: " + name);
+		objects.erase(child);
+		for (const auto& object : objects)
+			if (object.at("Name") == "Enemy" && object.at("Uuid") == ownerId)
+				for (const auto& component : object.at("Components"))
+					if (component.at("Type") == "EnemyAttack" && component.at("AttackRange") == 20.0f &&
+						component.at("ChestHeight") == 146.0f && !component.contains("HitTiming")) return;
+		throw std::runtime_error("Missing saved Warden or attack settings: " + name);
 	}
 
 	/**
@@ -631,8 +575,8 @@ namespace
 				copy.LoadSceneFromJson(source);
 				saved = copy.SerializeScene();
 			}
-			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			Require(saved.at("Objects").size() == source.at("Objects").size(), "Object count: " + name);
+			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			WriteJson(Output / (name + ".json"), saved);
 			if (name == "AlphaScene")
 				for (const auto& object : saved.at("Objects"))

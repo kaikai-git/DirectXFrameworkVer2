@@ -490,9 +490,6 @@
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Animation\WeaponSweep.cpp">
-      <Filter>System\Animation</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Physics\PolygonMath.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
@@ -1181,9 +1178,6 @@
     </ClInclude>
     <ClInclude Include="Source\System\Physics\CollisionMath.h">
       <Filter>System\Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\System\Animation\WeaponSweep.h">
-      <Filter>System\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Physics\MathUtility.h">
       <Filter>System\Physics</Filter>

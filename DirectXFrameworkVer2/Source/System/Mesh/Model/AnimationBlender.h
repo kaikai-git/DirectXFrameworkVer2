@@ -109,7 +109,7 @@ private:
 		bool isPlaying = true;
 		bool loop = true;
 		bool hasReachedEnd = false;	///< 終端へのシークを自然終了と区別する
-		bool hasWarnedLoopRange = false;
+		bool hasWarnedLoopRange = false;	///< このトラックのループ再生で、Hitbox区間が無視されることを一度警告したらtrue
 		bool hasAdvanced = false;	///< 先頭から一度でも時刻を進めたか。進める前は、時刻0ちょうどのイベントもまだ通過していないものとして扱う
 	};
 
