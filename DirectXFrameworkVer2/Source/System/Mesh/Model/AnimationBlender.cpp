@@ -149,7 +149,7 @@ const TimeCurve* AnimationBlender::Track::GetCurve() const
 {
 	if (!clip || !clip->events) return nullptr;
 	const auto& curve = clip->events->GetTimeCurve();
-	return curve ? &*curve : nullptr;
+	return curve && !curve->GetKeys().empty() ? &*curve : nullptr;
 }
 
 /** @brief 経過時間をイベントと姿勢が共有するクリップ内の秒数に変換する */

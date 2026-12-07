@@ -409,7 +409,7 @@
                     "Type": "EnemyHearing"
                 },
                 {
-                    "AttackDuration": 2.5,
+                    "AttackPoseTimeout": 0.5,
                     "AttackRange": 20.0,
                     "ChestHeight": 146.0,
                     "Enable": true,

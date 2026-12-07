@@ -46,7 +46,7 @@ EnemyAttack::EnemyAttack(GameObject* owner, int updateOrder)
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
 	RegisterFloatProperty("AttackRange", "攻撃範囲", mAttackRange, 0.1f, 0.1f, 100.0f);
 	RegisterFloatProperty("AttackHeightRange", "攻撃範囲の高低差", mAttackHeightRange, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("AttackDuration", "攻撃時間 (秒)", mAttackDuration, 0.01f, 0.01f, 10.0f);
+	RegisterFloatProperty("AttackPoseTimeout", "攻撃姿勢の停止を待つ秒数", mAttackPoseTimeout, 0.01f, 0.01f, 10.0f);
 	RegisterFloatProperty("ChestHeight", "遮蔽判定の胸の高さ（モデル単位）", mChestHeight, 0.1f);
 	RegisterGameObjectProperty("ChopTarget", "調理の対象", mChopTarget);
 

@@ -10,6 +10,7 @@ class EnemyHearing;
 class EnemyTouch;
 class PatrolRouteComponent;
 class EnemyAttack;
+class EnemyAnimator;
 class EnemyAreaAwareness;
 class EnemyPeekPlanner;
 /**
@@ -25,6 +26,7 @@ struct  EnemyAIContext
 	EnemyTouch* enemyTouch = nullptr;
 	PatrolRouteComponent* patrolRoute = nullptr;	//巡回する地点の順番。未確認度で巡回しない敵は、付いていなければ巡回できず待機する
 	EnemyAttack* enemyAttack = nullptr;
+	EnemyAnimator* enemyAnimator = nullptr;	///< 攻撃を開始できるかと、実際に描いた振りの終端を調べる
 	// 追跡中に見つけた、攻撃して壊す物。空ならプレイヤーを攻撃する。
 	// 振り上げている間に壊す物が消されても、消えたメモリを指さず、一撃がプレイヤーに振り替わらないようUUIDで持つ。
 	GameObjectReference breakTarget;

@@ -1,4 +1,5 @@
 ﻿#include "EnemyAIController.h"
+#include "EnemyAnimator.h"
 #include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "GameObject.h"
@@ -142,6 +143,7 @@ void EnemyAIController::StartRuntime()
 	mEnemyAIContext.enemyTouch = mOwner->GetComponent<EnemyTouch>();
 	mEnemyAIContext.patrolRoute = mOwner->GetComponent<PatrolRouteComponent>();
 	mEnemyAIContext.enemyAttack = mOwner->GetComponent<EnemyAttack>();
+	mEnemyAIContext.enemyAnimator = mOwner->GetComponent<EnemyAnimator>();
 	mEnemyAIContext.areaAwareness = mOwner->GetComponent<EnemyAreaAwareness>();
 	mEnemyAIContext.peekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
 

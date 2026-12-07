@@ -33,6 +33,8 @@ private:
 	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
 	std::string mCookAnimationKey = "Warden_Kitchen_Work_Loop_v26";
 	std::string mCurrentAnimationKey;
+	std::uint64_t mSwingStartSerial = 0;	///< 同じクリップを連続再生したとき前の振りの終端を読まないための描画番号
+	bool mWarnedInvalidAttack = false;	///< 無効な攻撃設定を追跡中に毎フレーム警告しないための印
 	float mCrossFadeSeconds = 0.25f;		//待機・歩き・走り・調理を切り替えるときに前のモーションから補間する秒数
 	float mAttackCrossFadeSeconds = 0.1f;	//攻撃へ切り替えるときの補間秒数。長いと振りかぶりが遅れて見えるため短くする
 	// クリップごとの再生速度の倍率。SkeletalMeshRendererのPlayback Speed（全クリップ共通）と掛け合わせる。
@@ -40,7 +42,7 @@ private:
 	float mIdleAnimationSpeed = 1.0f;
 	float mWalkAnimationSpeed = 1.0f;
 	float mRunAnimationSpeed = 1.0f;
-	float mAttackAnimationSpeed = 1.0f;	//当たり判定はEnemyAttackが時間で決めているため、変えると振り下ろしと当たる瞬間がずれる
+	float mAttackAnimationSpeed = 1.0f;	//振り全体の倍率。判定区間と終了は同じクリップに従う
 	float mCookAnimationSpeed = 1.0f;	//包丁の音はクリップのイベントなので、変えても振り下ろしと音はずれない
 
 	SkeletalMeshRenderer::LookAtSettings mLookAtSettings; //首と頭を回すボーンと可動範囲
@@ -54,6 +56,8 @@ private:
 	SkeletalMeshRenderer::LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
 
 	void UpdateAnimation();
+	bool HasAttackPlaybackSpeed() const;
+	void PlayAnimation(const std::string& key, float speed, float fadeSeconds);
 	/**
 	 * @brief 覗き込みの最中に、腕のIKで左手を家具の掌の点へ合わせる
 	 *
@@ -91,6 +95,10 @@ public:
 	void StartEditor() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime() override;
+	bool CanPlayAttack();
+	void RestartAttackAnimation();
+	bool IsAttackPlaying() const;
+	const PosedClipTime* GetDrawnAttackPose() const;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 	/**

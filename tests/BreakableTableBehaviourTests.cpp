@@ -121,6 +121,8 @@ namespace
 		context.enemyAIBlackBoard = &blackboard;
 		context.enemyMover = mover;
 		context.enemyAttack = attack;
+		context.enemyAnimator = enemy->AddComponent<EnemyAnimator>();
+		context.enemyAnimator->StartRuntime();
 		machine.Init(&context, EnemyStateType::Chase);
 		machine.Update(0.0f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack && context.breakTarget.Get() == table, "Chase must select the table for the normal attack state");
@@ -137,7 +139,9 @@ namespace
 			skin->Draw(&draw);
 			machine.Update(TickSeconds);
 		}
-		machine.Update(attack->GetAttackDuration());
+		StepRuntime(skin, 2.5f);
+		skin->Draw(&draw);
+		machine.Update(TickSeconds);
 		Require(breakable->CanBreak() && machine.GetCurrentState() == EnemyStateType::Chase, "A blocked swing must leave the table intact");
 		soundEvents.Update(0.0f);
 		Require(!sound.IsSEPlaying(SELabel::TableBreak, enemy), "A blocked swing must not play the table break sound");
@@ -243,7 +247,9 @@ namespace
 		StepRuntime(breakable, 6.0f);
 		scene->UpdateEditor(0.0f);
 		Require(!scene->FindGameObject("TableFragment"), "The fragments must be removed after their lifetime");
-		machine.Update(attack->GetAttackDuration());
+		StepRuntime(skin, 2.5f);
+		skin->Draw(&draw);
+		machine.Update(TickSeconds);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase, "The enemy must resume chasing after breaking the table");
 	}
 
@@ -360,7 +366,13 @@ namespace
 		Require(ai->GetCurrentState() == EnemyStateType::Attack, "The attack must finish its follow-through before chasing");
 
 		SoundManager::GetInstance().StopSE(SELabel::Discovery, enemy);
-		StepRuntime(ai, attack->GetAttackDuration());
+		for (int frame = 0; frame < 180 && ai->GetCurrentState() == EnemyStateType::Attack; ++frame)
+		{
+			StepRuntime(skeletalRenderer, FrameTime);
+			skeletalRenderer->Draw(&draw);
+			StepRuntime(ai, FrameTime);
+		}
+		Require(skeletalRenderer->GetPoseRecord().currentClipTime->hasReachedEnd, "Draw the final attack pose before chasing");
 		StepRuntime(animator, 0.0f);
 		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The completed attack must resume chase");
 		Require(!SoundManager::GetInstance().IsSEPlaying(SELabel::Discovery, enemy), "Returning to chase must not repeat the discovery sound");

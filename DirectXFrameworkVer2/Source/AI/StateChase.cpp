@@ -4,6 +4,7 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/EnemyAnimator.h"
 #include "SoundManager.h"
 
 StateChase::StateChase(EnemyAIContext* context)
@@ -68,7 +69,8 @@ void StateChase::UpdateState(float deltaTime)
 		{
 			breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
 		}
-		if (breakTarget || attack->IsTargetInRange(blackboard->mPlayer))
+		if ((breakTarget || attack->IsTargetInRange(blackboard->mPlayer)) &&
+			mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack())
 		{
 			// 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
 			mContext->breakTarget.Set(breakTarget);

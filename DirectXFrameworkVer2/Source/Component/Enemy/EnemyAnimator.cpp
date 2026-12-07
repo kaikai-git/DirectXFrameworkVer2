@@ -10,6 +10,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include "Physics/MathUtility.h"
 
 
@@ -76,6 +77,54 @@ void EnemyAnimator::StartRuntime()
 	UpdateAnimation();
 }
 
+/** @brief レンダラーと攻撃クリップの速度を掛け、実際に有限の正の秒数で進めるかを調べる */
+bool EnemyAnimator::HasAttackPlaybackSpeed() const
+{
+	if (!IsEnabled() || !mSkeletalMeshRenderer || !mSkeletalMeshRenderer->IsEnabled() ||
+		!mSkeletalMeshRenderer->GetMesh()) return false;
+	const float playbackSpeed = mSkeletalMeshRenderer->GetPlaybackSpeed();
+	const float speed = playbackSpeed * mAttackAnimationSpeed;
+	return playbackSpeed > 0.0f && mAttackAnimationSpeed > 0.0f && std::isfinite(speed) && speed > 0.0f;
+}
+
+/** @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる */
+bool EnemyAnimator::CanPlayAttack()
+{
+	const auto clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
+		? mSkeletalMeshRenderer->LoadAnimationClip(mAttackAnimationKey) : nullptr;
+	const bool valid = clip && clip->IsValid() && std::isfinite(clip->GetDurationSeconds()) && clip->GetDurationSeconds() > 0;
+	if (!valid && !mWarnedInvalidAttack) std::cerr << "Cannot play attack animation: " << mAttackAnimationKey << '\n';
+	mWarnedInvalidAttack = !valid;
+	return valid;
+}
+
+/** @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する */
+void EnemyAnimator::RestartAttackAnimation()
+{
+	if (!mSkeletalMeshRenderer) return;
+	mSwingStartSerial = mSkeletalMeshRenderer->GetPoseRecord().serial;
+	mSkeletalMeshRenderer->SetLoop(false);
+	PlayAnimation(mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
+}
+
+/** @brief 攻撃中の停止や別クリップへの切り替えを次のAI更新で検出する */
+bool EnemyAnimator::IsAttackPlaying() const
+{
+	if (!HasAttackPlaybackSpeed()) return false;
+	const auto* clip = mSkeletalMeshRenderer->GetPlayingClip();
+	return clip && clip->key == mAttackAnimationKey;
+}
+
+/** @brief 今回の振りで描画した攻撃姿勢だけを返す。標的や刃の形状が消えても読める */
+const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
+{
+	if (!mSkeletalMeshRenderer) return nullptr;
+	const auto& pose = mSkeletalMeshRenderer->GetPoseRecord();
+	const auto& track = pose.currentClipTime;
+	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mAttackAnimationKey) return nullptr;
+	return &*track;
+}
+
 void EnemyAnimator::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
@@ -122,7 +171,7 @@ void EnemyAnimator::UpdateAnimation()
 
 	// 覗き込みの最中は、捜索の歩き・待機の代わりに計画のクリップを再生する。
 	// AIはクリップの長さで覗き終える時刻を決め、腕のIKもクリップの時刻で効かせるため、速さを変えず等速で再生する。
-	const bool isPeeking = mEnemyPeekPlanner && mEnemyPeekPlanner->GetActivePeek().has_value();
+	const bool isPeeking = state != EnemyStateType::Attack && mEnemyPeekPlanner && mEnemyPeekPlanner->GetActivePeek().has_value();
 	if (isPeeking)
 	{
 		desiredAnimationKey = mEnemyPeekPlanner->GetActivePeek()->clip.animationKey;
@@ -133,6 +182,10 @@ void EnemyAnimator::UpdateAnimation()
 	{
 		return;
 	}
+	// 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
+	// 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
+	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
+	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack && !isPeeking);
 	if (desiredAnimationKey == mCurrentAnimationKey)
 	{
 		// Inspectorで速度を調整したときに再生中のモーションへすぐ反映されるよう、切り替えが無くても毎フレーム設定し直す。
@@ -140,10 +193,13 @@ void EnemyAnimator::UpdateAnimation()
 		return;
 	}
 
-	// 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
-	// 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
-	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
-	mSkeletalMeshRenderer->SetLoop(state != EnemyStateType::Attack && !isPeeking);
+	const float fadeSeconds = state == EnemyStateType::Attack ? mAttackCrossFadeSeconds : mCrossFadeSeconds;
+	PlayAnimation(desiredAnimationKey, desiredSpeed, fadeSeconds);
+}
+
+/** @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める */
+void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
+{
 	if (mCurrentAnimationKey.empty())
 	{
 		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。
@@ -151,7 +207,6 @@ void EnemyAnimator::UpdateAnimation()
 	}
 	else
 	{
-		const float fadeSeconds = state == EnemyStateType::Attack ? mAttackCrossFadeSeconds : mCrossFadeSeconds;
 		mSkeletalMeshRenderer->BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
 	}
 	mSkeletalMeshRenderer->Play();

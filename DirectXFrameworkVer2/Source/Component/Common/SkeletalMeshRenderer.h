@@ -124,6 +124,14 @@ public:
 	 * @param phase 現在のクリップの先頭を0、終端を1とする進行率
 	 */
 	void SetAnimationPhase(float phase);
+	/**
+	 * @brief 登録名からアニメーションクリップを取得する
+	 * @param animationKey AssetRegistryへ登録されたアニメーションキー
+	 * @return 共有済みのクリップ。見つからない場合はnullptr
+	 */
+	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
+	float GetPlaybackSpeed() const { return mPlaybackSpeed; }
+	const AnimationClip* GetPlayingClip() const { return mPlaying ? mAnimationBlender.GetClip() : nullptr; }
 	const PoseRecord& GetPoseRecord() const { return mPoseRecord; }
 	/** @brief 直前にスキニングした姿勢と、その時点の配置から骨のワールド行列を返す
 	 * @param nodeName 読み取る骨の名前
@@ -261,12 +269,6 @@ private:
 	DirectX::SimpleMath::Vector3 CalculateNodeLocalForward(
 		int nodeIndex, const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot) const;
 
-	/**
-	 * @brief 登録名からアニメーションクリップを取得する
-	 * @param animationKey AssetRegistryへ登録されたアニメーションキー
-	 * @return 共有済みのクリップ。見つからない場合はnullptr
-	 */
-	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
 
 	/**
 	 * @brief 通常描画・影描画・視線制御で共有するワールド行列を取得する

@@ -6,6 +6,7 @@
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/EnemyAnimator.h"
 #include "WeaponHitboxFixture.h"
 #include "Enemy/EnemyMover.h"
 #include "EngineTestSupport.h"
@@ -85,6 +86,13 @@ namespace
 			player.GetFiredEvents()[1].animationEvent.time == 0, "Loop seam event order");
 		player.Update(2.5f, 1, true, true);
 		Require(player.GetFiredEvents().size() == 4, "At most one loop of events");
+		std::ofstream(path) << R"({"TimeCurve":{"Keys":[{"Input":"bad","Output":0}]},"Events":[{"Name":"Keep","Time":0.1}]})";
+		Require(table.Load() && !table.GetTimeCurve() && table.GetEvents().size() == 1, "Invalid curve preserves valid events");
+		std::ofstream(path) << R"({"TimeCurve":{"Keys":[]},"Events":[]})";
+		Require(table.Load(), "Empty keys");
+		player.Play(clip);
+		player.Update(0.125f, 1, true, false);
+		Require(player.GetTime() == 0.125f, "Empty keys preserve unwarped playback");
 	}
 
 	/**
@@ -105,7 +113,7 @@ namespace
 	 * - 追跡状態から横のプレイヤーへ攻撃し、水平に向き直った直後の姿勢を読む
 	 * - 相手が離れた後は向きを保ち、空振りで追跡へ戻った次の振りで別の方向を向く
 	 */
-	void TestAttackFacing()
+	void TestAttackFacing(Renderer& renderer)
 	{
 		GameObject enemy, player;
 		const Vector3 origin(0, 0, 5000);
@@ -114,11 +122,14 @@ namespace
 		auto* mover = enemy.AddComponent<EnemyMover>();
 		auto* attack = enemy.AddComponent<EnemyAttack>();
 		auto* health = player.AddComponent<PlayerHealth>();
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "");
+		auto* animator = enemy.AddComponent<EnemyAnimator>();
 		enemy.StartRuntime();
 		EnemyAIContext context;
 		EnemyAIBlackBoard board;
 		EnemyStateMachine machine;
 		context.enemyAttack = attack;
+		context.enemyAnimator = animator;
 		context.enemyMover = mover;
 		context.enemyAIBlackBoard = &board;
 		context.stateMachine = &machine;
@@ -128,6 +139,10 @@ namespace
 		player.GetTransform()->SetWorldPosition(origin + Vector3(2, 1, 0));
 		machine.Init(&context, EnemyStateType::Chase);
 		// 古い経路は正面、プレイヤーは段差の上の右側。振り始めの1回で右を向く必要がある。
+		animator->LoadComponent({{"AttackAnimationSpeed", 0.0f}});
+		machine.Update(0.01f);
+		Require(machine.GetCurrentState() == EnemyStateType::Chase, "Zero speed must keep chasing");
+		animator->LoadComponent({{"AttackAnimationSpeed", 2.0f}});
 		mover->LookAtDirection(Vector3::UnitZ);
 		machine.Update(0.01f);
 		constexpr float DirectionTolerance = 0.0001f;	// 向き直りの行列から取り出した単位ベクトルの丸めだけを許す
@@ -138,12 +153,24 @@ namespace
 		machine.Update(0.1f);
 		StepRuntime(mover, 0.1f);
 		Require((enemy.GetTransform()->GetForward() - Vector3::UnitX).Length() < DirectionTolerance, "Retain direction while swinging");
-		machine.Update(attack->GetAttackDuration());
+		StepRuntime(skin, 1.0f);
+		skin->Draw(&renderer);
+		machine.Update(0.01f);
+		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Fast attack waits for follow-through");
+		StepRuntime(skin, 0.4f);
+		machine.Update(0.01f);
+		Require(machine.GetCurrentState() == EnemyStateType::Attack, "Wait for drawn end");
+		skin->Draw(&renderer);
+		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Chase && health->GetCurrentHealth() == before, "Miss then return to chase");
 		player.GetTransform()->SetWorldPosition(origin - Vector3::UnitZ * 2.0f);
 		machine.Update(0.01f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack &&
 			(enemy.GetTransform()->GetForward() + Vector3::UnitZ).Length() < DirectionTolerance, "Re-aim only on the next swing");
+		machine.Update(0.2f);
+		Require(machine.GetCurrentState() == EnemyStateType::Attack && skin->GetAnimationTime() == 0, "Restart from zero, ignore preceding end pose");
+		machine.Update(0.31f);
+		Require(machine.GetCurrentState() == EnemyStateType::Chase, "No drawn progress returns to chase");
 	}
 
 	/**
@@ -310,6 +337,7 @@ namespace
 		enemy->AddComponent<NavMeshAgent>()->SetEnabled(false);
 		context.enemyMover = enemy->AddComponent<EnemyMover>();
 		context.enemyAttack = attack;
+		context.enemyAnimator = enemy->AddComponent<EnemyAnimator>();
 		auto* driver = enemy->AddComponent<AttackDriver>(40);
 		context.stateMachine = &driver->mMachine;
 		BreakableTableBehaviour* table = nullptr;
@@ -344,8 +372,6 @@ namespace
 			StepRuntime(*enemy, FrameSeconds);
 			if (startFrame < 0 && driver->mMachine.GetCurrentState() == EnemyStateType::Attack)
 			{
-				skin->SetAnimation("Warden_Player_Overhead_v26");
-				skin->SetLoop(false);
 				startFrame = frame;
 				record["startFrame"] = frame;
 				record["startDistance"] = (player->GetTransform()->GetWorldPosition() - enemy->GetTransform()->GetWorldPosition()).Length();
@@ -362,6 +388,7 @@ namespace
 			if (startFrame >= 0 && driver->mMachine.GetCurrentState() == EnemyStateType::Chase)
 			{
 				if (!record.contains("hit")) record["hit"] = nullptr;
+				Require(skin->GetPoseRecord().currentClipTime->hasReachedEnd, "Only the naturally completed swing resumes chase");
 				record["chase"] = stamp;
 				// 状態機械が参照するこの試験の黒板を破棄する前に、敵から状態機械を外す。
 				enemy->RemoveComponent(driver);
@@ -512,6 +539,7 @@ namespace
 			auto* driver = enemy->AddComponent<AttackDriver>(40);
 			context.stateMachine = &driver->mMachine;
 			context.enemyAttack = attack;
+			context.enemyAnimator = enemy->AddComponent<EnemyAnimator>();
 			context.enemyAIBlackBoard = &board;
 			board.mPlayer = player;
 			board.mCanSeePlayer = true;
@@ -523,7 +551,6 @@ namespace
 			StepRuntime(*enemy, 1.0f / 60.0f);
 			Require(driver->mMachine.GetCurrentState() == EnemyStateType::Attack && context.breakTarget.Get() == table,
 				"Furniture must be chosen before the swing");
-			skin->SetAnimation("Warden_Player_Overhead_v26");
 			if (removeTable)
 			{
 				table->Destroy();
@@ -675,7 +702,7 @@ int main()
 			!TimeCurve::Create({{0,0},{0.3f,0.8f},{0.5f,0.2f},{1,1}}, curveError) &&
 			!TimeCurve::Create({{0,0},{1,0.5f}}, curveError), "Invalid time curves");
 		TestCurvedPlayback();
-		TestAttackFacing();
+		TestAttackFacing(renderer);
 		for (int scale : {1, 2})
 		{
 			TestSelectedFurniture(renderer, *scene, attack, scale);

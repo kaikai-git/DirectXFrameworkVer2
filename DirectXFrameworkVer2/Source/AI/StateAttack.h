@@ -17,7 +17,8 @@ private:
 	};
 
 	EnemyAIContext* mContext = nullptr;
-	float mElapsedTime = 0.0f;
+	float mTimeWithoutPoseProgress = 0.0f;	///< 描画した攻撃姿勢が進まなかったゲーム内秒数
+	float mLastPlaybackTime = 0.0f;	///< 緩急による意図的なためを停止と区別するためのカーブ適用前の時刻
 	AttackTarget mAttackTarget = AttackTarget::Player;
 
 public:

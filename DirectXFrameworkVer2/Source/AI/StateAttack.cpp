@@ -3,6 +3,7 @@
 #include "EnemyAIBlackBoard.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/EnemyAnimator.h"
 #include "Enemy/WeaponHitbox.h"
 #include "Enemy/EnemyMover.h"
 #include "GameObject.h"
@@ -18,7 +19,9 @@ StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}
  */
 void StateAttack::EnterState()
 {
-	mElapsedTime = 0.0f;
+	mTimeWithoutPoseProgress = 0.0f;
+	mLastPlaybackTime = 0.0f;
+	if (mContext && mContext->enemyAnimator) mContext->enemyAnimator->RestartAttackAnimation();
 	// 追跡中に選んだ家具のIDがあれば、今回の一振りは家具用。途中で家具が消えてもプレイヤーに狙いを移さない。
 	mAttackTarget = AttackTarget::Player;
 	if (mContext && !mContext->breakTarget.GetUUID().empty())
@@ -58,16 +61,17 @@ void StateAttack::EnterState()
  * @details
  * - 振りの途中で家具が消えても別の対象を選ばず、選択済みの相手との接触だけを調べる
  * - 現在の刃が対象に重なり、壁に遮られていないときに攻撃を適用する
- * - 滞在時間が過ぎたら追跡へ戻る
+ * - 最後の姿勢の接触を処理してから自然終了を調べ、姿勢が進まないときも追跡へ戻す
  * @param deltaTime シミュレーションの経過秒数
  */
 void StateAttack::UpdateState(float deltaTime)
 {
 	if (!mContext || !mContext->enemyAIBlackBoard || !mContext->stateMachine) return;
 	auto* attack = mContext->enemyAttack;
-	if (!attack)
+	auto* animator = mContext->enemyAnimator;
+	if (!attack || !animator || !animator->IsAttackPlaying())
 	{
-		// 攻撃コンポーネントを持たない敵は追跡へ戻る。
+		// 無効化・クリップの変更・再生の停止は次の描画を待たずに追跡へ戻す。
 		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 		return;
 	}
@@ -84,10 +88,18 @@ void StateAttack::UpdateState(float deltaTime)
 			attack->TryApplyWeaponHit(target, contactPosition);
 		}
 	}
-	mElapsedTime += deltaTime;
+	const auto* pose = animator->GetDrawnAttackPose();
+	if (pose && pose->playbackTime > mLastPlaybackTime)
+	{
+		mLastPlaybackTime = pose->playbackTime;
+		mTimeWithoutPoseProgress = 0.0f;
+	}
+	else
+	{
+		mTimeWithoutPoseProgress += deltaTime;
+	}
 
-	//ステートに滞在する時間を過ぎたら状態遷移
-	if (mElapsedTime >= attack->GetAttackDuration())
+	if ((pose && pose->hasReachedEnd) || mTimeWithoutPoseProgress >= attack->GetAttackPoseTimeout())
 	{
 		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 	}

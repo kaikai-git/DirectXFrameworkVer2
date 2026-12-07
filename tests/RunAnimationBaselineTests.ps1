@@ -28,6 +28,8 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         $line = '     "AttackRange": 11.399999618530273,'
         $eol = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
         $approved = $original.Replace($line, "     `"AttackRange`": 20.0,$eol     `"ChestHeight`": 146.0,")
+        $approved = $approved.Replace("     `"AttackDuration`": 2.5,$eol", '')
+        $approved = $approved.Replace('     "AttackRange": 20.0,', "     `"AttackPoseTimeout`": 0.5,$eol     `"AttackRange`": 20.0,")
         $approved = $approved.Replace("     `"HitTiming`": 1.0666667222976685,$eol", '')
         # 肉は従来の出血設定を引き継ぎ、鉈の一撃を受けるコンポーネントとして保存する。
         $approved = $approved -creplace '("BloodEffect": "BloodSpurt",[^{}]*?"Type": ")BloodEmitter(")', '$1ChoppableMeat$2'
@@ -38,7 +40,12 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         $current = Get-Content -Encoding UTF8 -Raw -LiteralPath $observed | ConvertFrom-Json
         $reference.player.startFrame = 0
         $reference.player.startDistance = $reference.table.startDistance
-        $reference.player.chase.frame = $reference.table.chase.frame
+        # B-3で実測した終端描画の次のAI更新。開始・命中は従来の基準と引き続き比較する。
+        $endFrame = if ($file.Name -eq 'Attack-1.json') { 152 } else { 76 }
+        foreach ($target in @($reference.player, $reference.table)) {
+            $target.chase.frame = $endFrame
+            $target.chase.swingSeconds = 2.5333335399627686
+        }
         $reference.player.hit = $null
         # 基準の寸法1の机は足元から3.2にあり、刃の軌跡が届かない。実シーン寸法での命中は別に検証する。
         $reference.table.hit = $null

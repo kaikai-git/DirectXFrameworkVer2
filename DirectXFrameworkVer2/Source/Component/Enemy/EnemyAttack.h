@@ -7,7 +7,7 @@ class GameObject;
 class Transform;
 class WeaponHitbox;
 /**
- * @brief 敵の攻撃範囲、威力、攻撃時間とダメージ適用を管理する
+ * @brief 敵の攻撃範囲と命中時のダメージ適用を管理する
  *
  * 戦闘では命中を対象の受け手に渡し、調理ではChopのタイミングを指定の相手に通知する。
  */
@@ -20,7 +20,7 @@ private:
 	float mAttackHeightRange = 15.0f;					//攻撃できる足元の高さの差。段差や階段の上下は許し、床を挟んだ別の階は除く
 	float mChestHeight = 146.0f;						// Wardenのバインド姿勢での胸の高さ（モデル単位）
 	bool mHasHitThisSwing = false;
-	float mAttackDuration = 2.5f;						//ステートを抜ける時間
+	float mAttackPoseTimeout = 0.5f;	///< 描画した攻撃姿勢の再生時間が進まない場合、追跡に戻るまでの秒数
 	// 調理中に鉈を振り下ろす相手（まな板の肉など）。調理クリップのChopイベントのたびに、この相手に鉈が下りたことを知らせる。
 	GameObjectReference mChopTarget;
 
@@ -55,7 +55,7 @@ public:
 	void BeginSwing() { mHasHitThisSwing = false; }
 	WeaponHitbox* GetWeaponHitbox() const;
 	bool TryApplyWeaponHit(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
-	float GetAttackDuration() const { return mAttackDuration; }
+	float GetAttackPoseTimeout() const { return mAttackPoseTimeout; }
 	GameObject* GetChopTarget() const { return mChopTarget.Get(); }
 
 	/**

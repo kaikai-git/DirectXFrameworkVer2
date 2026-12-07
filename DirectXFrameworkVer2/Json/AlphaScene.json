@@ -774,8 +774,8 @@
                     "Type": "PatrolRouteComponent"
                 },
                 {
-                    "AttackDuration": 2.5,
                     "AttackHeightRange": 15.0,
+                    "AttackPoseTimeout": 0.5,
                     "AttackRange": 20.0,
                     "ChestHeight": 146.0,
                     "ChopTarget": "6d1c5ac6-ecbd-4223-8af0-07941697e56e",
