@@ -29,6 +29,8 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         $eol = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
         $approved = $original.Replace($line, "     `"AttackRange`": 20.0,$eol     `"ChestHeight`": 146.0,")
         $approved = $approved.Replace("     `"HitTiming`": 1.0666667222976685,$eol", '')
+        # 肉は従来の出血設定を引き継ぎ、鉈の一撃を受けるコンポーネントとして保存する。
+        $approved = $approved -creplace '("BloodEffect": "BloodSpurt",[^{}]*?"Type": ")BloodEmitter(")', '$1ChoppableMeat$2'
         if ([IO.File]::ReadAllText($observed) -ceq $approved) { continue }
     }
     if ($file.Name -in @('Attack-1.json', 'Attack-2.json')) {

@@ -36,6 +36,7 @@
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Environment/DoorBarricade.h"
 #include "Component/Environment/BreakableTableBehaviour.h"
+#include "Component/Environment/ChoppableMeat.h"
 #include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Player/PlayerHealth.h"
@@ -132,6 +133,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(LightComponent)
     REGISTER_COMPONENT(ParticleEmitter)
     REGISTER_COMPONENT(BloodEmitter)
+    REGISTER_COMPONENT(ChoppableMeat)
     REGISTER_COMPONENT(PingPongMover)
     REGISTER_COMPONENT(LockerBehaviour)
     REGISTER_COMPONENT(RoofVisibilityController)

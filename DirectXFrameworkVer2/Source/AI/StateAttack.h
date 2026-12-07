@@ -9,9 +9,16 @@ struct EnemyAIContext;
 class StateAttack : public IEnemyState
 {
 private:
+	/** @brief 振り始めに決める攻撃対象の種類 */
+	enum class AttackTarget
+	{
+		Player,
+		BreakableObject,
+	};
+
 	EnemyAIContext* mContext = nullptr;
 	float mElapsedTime = 0.0f;
-	bool mIsBreakSwing = false;
+	AttackTarget mAttackTarget = AttackTarget::Player;
 
 public:
 	explicit StateAttack(EnemyAIContext* context);

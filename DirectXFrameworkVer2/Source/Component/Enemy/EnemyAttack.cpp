@@ -4,8 +4,7 @@
 #include <iostream>
 #include "GameObject.h"
 #include "Transform.h"
-#include "Player/PlayerHealth.h"
-#include "BloodEmitter.h"
+#include "Interact/IAttackable.h"
 #include "Interact/IBreakable.h"
 #include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
@@ -77,8 +76,7 @@ bool EnemyAttack::IsTargetInRange(GameObject* target) const
 	if (toTarget.LengthSquared() > mAttackRange * mAttackRange) return false;
 
 	// 水平には近くても、床を挟んだ上下の階にいる相手には届かないため攻撃しない。
-	const float footHeightDifference =
-		std::abs(GetFootHeight(*target, *targetTransform) - GetFootHeight(*mOwner, *mTransform));
+	const float footHeightDifference = std::abs(GetFootHeight(*target, *targetTransform) - GetFootHeight(*mOwner, *mTransform));
 	return footHeightDifference <= mAttackHeightRange;
 }
 
@@ -114,22 +112,10 @@ GameObject* EnemyAttack::FindBlockingBreakable(const DirectX::SimpleMath::Vector
 	return breakable && breakable->CanBreak() ? hit : nullptr;
 }
 
-/**
- * @brief 選んだ家具を、刃がその表面に届いたときだけ壊す
- * @details
- * - 遮られた接触や既に壊れた対象は消費せず、次の標本を試せるようにする
- * - 家具が破壊を受け付けたときだけこの振りを命中済みにする
- * @param target 振りの開始時に選んだ家具
- * @param hitPosition 家具表面の接触点
- * @return この振りで家具を壊したか
- */
-bool EnemyAttack::TryApplyWeaponBreak(GameObject* target, const Vector3& hitPosition)
+/** @brief 敵の子に設定された武器の判定を取得する */
+WeaponHitbox* EnemyAttack::GetWeaponHitbox() const
 {
-	if (!CanApplyWeaponContact(target, hitPosition)) return false;
-	auto* breakable = IBreakable::Find(target);
-	if (!breakable || !breakable->CanBreak() || !breakable->TryBreak(mOwner)) return false;
-	mHasHitThisSwing = true;
-	return true;
+	return mOwner->GetComponentInChildren<WeaponHitbox>();
 }
 
 /**
@@ -144,7 +130,7 @@ bool EnemyAttack::TryApplyWeaponBreak(GameObject* target, const Vector3& hitPosi
 bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPosition) const
 {
 	if (mHasHitThisSwing || !target || target->IsDestroyed() || !target->IsActive()) return false;
-	const auto* weapon = mOwner->GetComponentInChildren<WeaponHitbox>();
+	const auto* weapon = GetWeaponHitbox();
 	Vector3 chest;
 	if (!weapon || !weapon->TryGetPosedChest(mChestHeight, chest)) return false;
 	const Vector3 offset = hitPosition - chest;
@@ -157,35 +143,20 @@ bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPo
 }
 
 /**
- * @brief 遮られていない鉈の接触で、生存中のプレイヤーに一振り一度だけ傷を負わせる
- * @details
- * - 壁に遮られた候補は消費せず、同じ振りの後続の接触を試せるようにする
- * - ダメージと傷口からの出血を一緒に発生させる
- * @param target 接触したプレイヤー
- * @param hitPosition カプセル上の接触点
- * @return ダメージを与えたか
+ * @brief 振り始めに選んだ相手に鉈の命中を適用する
+ * @details 遮蔽と二重命中を確認し、対象が攻撃を受け付けた時点でこの一振りを消費する。
+ * @param target 刃に触れた攻撃対象
+ * @param hitPosition 遮蔽判定に使うワールド空間の接触点
+ * @return 対象に攻撃を適用できた場合はtrue
  */
 bool EnemyAttack::TryApplyWeaponHit(GameObject* target, const Vector3& hitPosition)
 {
 	if (!CanApplyWeaponContact(target, hitPosition)) return false;
-	PlayerHealth* health = target->GetComponent<PlayerHealth>();
-	if (!health || health->IsDead()) return false;
-	mHasHitThisSwing = true;
-	health->TakeDamage();
-	MakeTargetBleed(target);
-	return true;
-}
+	auto* receiver = IAttackable::Find(target);
+	if (!receiver || !receiver->TryReceiveAttack(*mOwner)) return false;
 
-void EnemyAttack::MakeTargetBleed(GameObject* target) const
-{
-	if (!target || !mTransform)
-	{
-		return;
-	}
-	if (const BloodEmitter* blood = target->GetComponent<BloodEmitter>())
-	{
-		blood->Bleed(mTransform->GetWorldPosition());
-	}
+	mHasHitThisSwing = true;
+	return true;
 }
 
 void EnemyAttack::OnAnimationEvent(const AnimationEventInfo& info)
@@ -194,5 +165,10 @@ void EnemyAttack::OnAnimationEvent(const AnimationEventInfo& info)
 	{
 		return;
 	}
-	MakeTargetBleed(mChopTarget.Get());
+	GameObject* target = mChopTarget.Get();
+	if (!target || !target->IsActive() || target->IsDestroyed()) return;
+	if (auto* receiver = IAttackable::Find(target))
+	{
+		receiver->TryReceiveAttack(*mOwner);
+	}
 }

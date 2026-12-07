@@ -19,11 +19,16 @@ StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}
 void StateAttack::EnterState()
 {
 	mElapsedTime = 0.0f;
-	mIsBreakSwing = mContext && !mContext->breakTarget.GetUUID().empty();
-	if (mContext && mContext->owner)
+	// 追跡中に選んだ家具のIDがあれば、今回の一振りは家具用。途中で家具が消えてもプレイヤーに狙いを移さない。
+	mAttackTarget = AttackTarget::Player;
+	if (mContext && !mContext->breakTarget.GetUUID().empty())
 	{
-		if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>()) weapon->ResetSwing();
-		if (auto* attack = mContext->owner->GetComponent<EnemyAttack>()) attack->BeginSwing();
+		mAttackTarget = AttackTarget::BreakableObject;
+	}
+	if (mContext && mContext->enemyAttack)
+	{
+		if (auto* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
+		mContext->enemyAttack->BeginSwing();
 	}
 	if (!mContext || !mContext->enemyMover)
 	{
@@ -33,7 +38,7 @@ void StateAttack::EnterState()
 
 	const auto position = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
 	auto aim = position;
-	if (mIsBreakSwing)
+	if (mAttackTarget == AttackTarget::BreakableObject)
 	{
 		aim = mContext->breakAimPosition;
 	}
@@ -58,23 +63,25 @@ void StateAttack::EnterState()
  */
 void StateAttack::UpdateState(float deltaTime)
 {
-	//if (!context || !context->enemyAttack || !context->enemyAIBlackBoard || !context->stateMachine) return;
-	if (!mContext || !mContext->owner || !mContext->enemyAIBlackBoard || !mContext->stateMachine) return;
-	auto* attack = mContext->owner->GetComponent<EnemyAttack>();
+	if (!mContext || !mContext->enemyAIBlackBoard || !mContext->stateMachine) return;
+	auto* attack = mContext->enemyAttack;
 	if (!attack)
 	{
-		// 振りの途中に攻撃用コンポーネントが外れた場合は、破棄された相手を参照せず追跡へ戻る。
+		// 攻撃コンポーネントを持たない敵は追跡へ戻る。
 		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 		return;
 	}
-	GameObject* target = mIsBreakSwing ? mContext->breakTarget.Get() : mContext->enemyAIBlackBoard->mPlayer;
-	if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>())
+	GameObject* target = mContext->enemyAIBlackBoard->mPlayer;
+	if (mAttackTarget == AttackTarget::BreakableObject)
+	{
+		target = mContext->breakTarget.Get();
+	}
+	if (auto* weapon = attack->GetWeaponHitbox())
 	{
 		DirectX::SimpleMath::Vector3 contactPosition;
 		if (weapon->TryGetContact(target, contactPosition))
 		{
-			if (mIsBreakSwing) attack->TryApplyWeaponBreak(target, contactPosition);
-			else attack->TryApplyWeaponHit(target, contactPosition);
+			attack->TryApplyWeaponHit(target, contactPosition);
 		}
 	}
 	mElapsedTime += deltaTime;
@@ -91,9 +98,9 @@ void StateAttack::ExitState()
 	// 次に攻撃へ入るまでに、前に狙った物が残って関係ない物を壊そうとしないよう、攻撃を抜けるときに消しておく。
 	if (mContext)
 	{
-		if (mContext->owner)
+		if (mContext->enemyAttack)
 		{
-			if (auto* weapon = mContext->owner->GetComponentInChildren<WeaponHitbox>()) weapon->ResetSwing();
+			if (auto* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
 		}
 		mContext->breakTarget.Clear();
 	}

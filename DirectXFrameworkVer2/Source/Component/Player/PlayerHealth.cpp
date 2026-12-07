@@ -1,4 +1,5 @@
 ﻿#include "PlayerHealth.h"
+#include "BloodEmitter.h"
 #include <algorithm>
 #include "GameObject.h"
 #include "Camera/FirstPersonCamera.h"
@@ -25,6 +26,21 @@ void PlayerHealth::StartRuntime()
 	// シーンデータで最大体力を変えても開始時の体力が変わらない。読み込み後の最大体力で満タンにする。
 	// Play開始時はシーンを読み直さないため、Edit中にInspectorで変えた最大体力もここで反映される。
 	mCurrentHealth = mMaxHealth;
+}
+
+/**
+ * @brief 生存中のプレイヤーが鉈によるダメージを受け付ける
+ * @details 致命傷を含め、今回の一撃で体力を減らしたときだけ自身の傷口から出血させる。
+ */
+bool PlayerHealth::TryReceiveAttack(GameObject& attacker)
+{
+	if (IsDead()) return false;
+	TakeDamage();
+	if (auto* blood = mOwner->GetComponent<BloodEmitter>(); blood && blood->IsEnabled())
+	{
+		blood->Bleed(attacker);
+	}
+	return true;
 }
 
 /**

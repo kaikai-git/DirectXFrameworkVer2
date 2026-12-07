@@ -20,8 +20,7 @@ enum class BloodWoundSpace : std::int32_t
 /**
  * @brief 攻撃を受けたGameObjectの傷口から、血しぶきと血の霧を出す
  *
- * 血は斬られた側から出るものなので、攻撃する側（EnemyAttackなど）は当たった相手のBloodEmitterを探してBleedを呼ぶだけにし、
- * どこから・どの向きへ・どれだけ出すかは受け手ごとにこのComponentで決める。
+ * 傷口の位置・向き・量をこのComponentの設定から決める。
  * 傷口の置き方はWound Spaceで選ぶ。調理中の肉のように鉈が下りる位置が決まっている受け手ではOwnerで固定し、
  * 一人称のプレイヤーでは自分の胸が画面に映らないため、Viewでカメラの前に置いて斬られたことが画面で分かるようにする。
  *
@@ -38,6 +37,8 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	BloodEmitter(GameObject* owner, int updateOrder = 100);
+	/** @brief 攻撃元の位置を基準に、所有者の傷口から出血させる */
+	void Bleed(const GameObject& attacker) const;
 
 	/**
 	 * @brief 傷口から血しぶきと血の霧を噴き出させる

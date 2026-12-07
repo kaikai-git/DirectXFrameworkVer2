@@ -1,10 +1,11 @@
 ﻿#pragma once
 #include "Component.h"
+#include "Interact/IAttackable.h"
 
 /**
  * @brief プレイヤーの体力とダメージ処理を管理する
  */
-class PlayerHealth : public Component
+class PlayerHealth : public Component, public IAttackable
 {
 	DECLARE_COMPONENT(PlayerHealth)
 
@@ -29,6 +30,7 @@ public:
 	 */
 	void StartRuntime() override;
 
+	bool TryReceiveAttack(GameObject& attacker) override;
 	void TakeDamage();
 	bool Heal(int amount);
 	bool IsDead() const { return mCurrentHealth <= 0; }

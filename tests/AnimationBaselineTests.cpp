@@ -81,7 +81,7 @@ namespace
 		EnemyAIContext context;
 		EnemyAIBlackBoard board;
 		EnemyStateMachine machine;
-		context.owner = &enemy;
+		context.enemyAttack = attack;
 		context.enemyMover = mover;
 		context.enemyAIBlackBoard = &board;
 		context.stateMachine = &machine;
@@ -272,7 +272,7 @@ namespace
 		// 追跡の目的地を受け取るエージェントは本番どおり用意し、距離の入力は試験側で固定する。
 		enemy->AddComponent<NavMeshAgent>()->SetEnabled(false);
 		context.enemyMover = enemy->AddComponent<EnemyMover>();
-		context.owner = enemy;
+		context.enemyAttack = attack;
 		auto* driver = enemy->AddComponent<AttackDriver>(40);
 		context.stateMachine = &driver->mMachine;
 		BreakableTableBehaviour* table = nullptr;
@@ -453,7 +453,8 @@ namespace
 			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", "Warden_Player_Overhead_v26");
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 			skin->SetLoop(false);
-			enemy->AddComponent<EnemyAttack>()->LoadComponent(settings);
+			auto* attack = enemy->AddComponent<EnemyAttack>();
+			attack->LoadComponent(settings);
 			AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 			enemy->AddComponent<NavMeshAgent>()->SetEnabled(false);
 			auto* table = PrefabUtility::InstantiatePrefab("TablePrefab");
@@ -473,7 +474,7 @@ namespace
 			context.enemyMover = enemy->AddComponent<EnemyMover>();
 			auto* driver = enemy->AddComponent<AttackDriver>(40);
 			context.stateMachine = &driver->mMachine;
-			context.owner = enemy;
+			context.enemyAttack = attack;
 			context.enemyAIBlackBoard = &board;
 			board.mPlayer = player;
 			board.mCanSeePlayer = true;

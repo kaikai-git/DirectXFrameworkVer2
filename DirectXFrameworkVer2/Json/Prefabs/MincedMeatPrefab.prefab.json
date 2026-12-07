@@ -50,7 +50,7 @@
                     "MistEffect": "BloodMist",
                     "SpreadRadius": 0.5,
                     "TowardTargetBias": 1.0,
-                    "Type": "BloodEmitter",
+                    "Type": "ChoppableMeat",
                     "UpwardBias": 1.0,
                     "WoundOffset": {
                         "x": -2.08,

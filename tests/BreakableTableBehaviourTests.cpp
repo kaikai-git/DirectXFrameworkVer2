@@ -120,7 +120,7 @@ namespace
 		context.stateMachine = &machine;
 		context.enemyAIBlackBoard = &blackboard;
 		context.enemyMover = mover;
-		context.owner = enemy;
+		context.enemyAttack = attack;
 		machine.Init(&context, EnemyStateType::Chase);
 		machine.Update(0.0f);
 		Require(machine.GetCurrentState() == EnemyStateType::Attack && context.breakTarget.Get() == table, "Chase must select the table for the normal attack state");

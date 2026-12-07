@@ -1377,8 +1377,14 @@
     <ClInclude Include="Source\Interact\IInteractionMarker.h">
       <Filter>Interact</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Interact\IAttackable.h">
+      <Filter>Interact</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Interact\IBreakable.h">
       <Filter>Interact</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\ChoppableMeat.h">
+      <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\UI\Image.h">
       <Filter>Component\UI</Filter>

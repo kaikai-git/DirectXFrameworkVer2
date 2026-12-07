@@ -5,11 +5,11 @@
 
 class GameObject;
 class Transform;
+class WeaponHitbox;
 /**
  * @brief 敵の攻撃範囲、威力、攻撃時間とダメージ適用を管理する
  *
- * 攻撃が当たった相手や、調理中に鉈を振り下ろした相手がBloodEmitterを持っていれば、その相手の傷口から血を出させる。
- * 血がどこから・どれだけ出るかは斬られた側が決めるため、このComponentは相手と自分の位置を渡すだけにする。
+ * 戦闘では命中を対象の受け手に渡し、調理ではChopのタイミングを指定の相手に通知する。
  */
 class EnemyAttack : public Component, public IAnimationEventReceiver
 {
@@ -21,14 +21,8 @@ private:
 	float mChestHeight = 146.0f;						// Wardenのバインド姿勢での胸の高さ（モデル単位）
 	bool mHasHitThisSwing = false;
 	float mAttackDuration = 2.5f;						//ステートを抜ける時間
-	// 調理中に鉈を振り下ろす相手（まな板の肉など）。調理クリップのChopイベントのたびに、この相手のBloodEmitterから血を出させる。
+	// 調理中に鉈を振り下ろす相手（まな板の肉など）。調理クリップのChopイベントのたびに、この相手に鉈が下りたことを知らせる。
 	GameObjectReference mChopTarget;
-
-	/**
-	 * @brief 相手がBloodEmitterを持っていれば、この敵に斬られたものとして傷口から血を出させる
-	 * @param target 斬った相手。nullptrやBloodEmitterを持たない相手では何もしない
-	 */
-	void MakeTargetBleed(GameObject* target) const;
 
 	/**
 	 * @brief 敵の下半身の高さから、攻撃の届く距離までレイを飛ばす
@@ -57,17 +51,15 @@ public:
 	 * @return 最初に当たった物が壊せるものならそのオブジェクト、そうでなければnullptr
 	 */
 	GameObject* FindBlockingBreakable(const DirectX::SimpleMath::Vector3& pursuitPosition) const;
-	bool TryApplyWeaponBreak(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
 	/** @brief この振りで最初の有効な接触を受け付けられるようにする */
 	void BeginSwing() { mHasHitThisSwing = false; }
+	WeaponHitbox* GetWeaponHitbox() const;
 	bool TryApplyWeaponHit(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
 	float GetAttackDuration() const { return mAttackDuration; }
 	GameObject* GetChopTarget() const { return mChopTarget.Get(); }
 
 	/**
-	 * @brief 調理クリップのChopイベント（鉈が肉に当たった瞬間）で、Chop Targetから血を出させる
-	 *
-	 * 対人攻撃は鉈が相手に重なったときに扱い、調理の通知でプレイヤーにダメージを与えない。
+	 * @brief 調理クリップのChopイベント（鉈が肉に当たった瞬間）で、調理対象へ一撃を届ける
 	 * @param info 発火したイベント
 	 */
 	void OnAnimationEvent(const AnimationEventInfo& info) override;

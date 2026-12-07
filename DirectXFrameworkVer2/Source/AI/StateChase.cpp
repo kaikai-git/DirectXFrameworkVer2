@@ -58,8 +58,7 @@ void StateChase::UpdateState(float deltaTime)
 	}
 
     EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-	EnemyAttack* attack = nullptr;
-	if (mContext->owner) attack = mContext->owner->GetComponent<EnemyAttack>();
+	EnemyAttack* attack = mContext->enemyAttack;
 	if (attack)
 	{
 		// プレイヤーが見えている間だけ、プレイヤーとの間にある壊せる物を探す。

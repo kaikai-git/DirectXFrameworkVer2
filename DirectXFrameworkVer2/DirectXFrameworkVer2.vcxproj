@@ -387,7 +387,9 @@
     <ClInclude Include="Source\Interact\IHoldInteracted.h" />
     <ClInclude Include="Source\Interact\IInteracted.h" />
     <ClInclude Include="Source\Interact\IInteractionMarker.h" />
+    <ClInclude Include="Source\Interact\IAttackable.h" />
     <ClInclude Include="Source\Interact\IBreakable.h" />
+    <ClInclude Include="Source\Component\Environment\ChoppableMeat.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\DoorBarricade.h" />
     <ClInclude Include="Source\Component\Environment\BreakableTableBehaviour.h" />

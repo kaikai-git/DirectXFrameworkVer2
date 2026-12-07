@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "GameObject.h"
+#include "IAttackable.h"
 #include "Component.h"
 
 /**
@@ -7,7 +7,7 @@
  *
  * 攻撃する側は、壊せるかどうかを調べて壊す操作だけを使う。
  */
-class IBreakable
+class IBreakable : public IAttackable
 {
 public:
 	/**
@@ -22,6 +22,12 @@ public:
 	 * @return この呼び出しで壊した場合true
 	 */
 	virtual bool TryBreak(GameObject* attacker) = 0;
+
+	/** @brief 攻撃を受けたら、その家具が持つ既存の破壊条件と処理を使う */
+	bool TryReceiveAttack(GameObject& attacker) override
+	{
+		return CanBreak() && TryBreak(&attacker);
+	}
 
 	virtual ~IBreakable() = default;
 
