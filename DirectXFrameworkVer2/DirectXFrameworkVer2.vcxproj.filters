@@ -969,6 +969,9 @@
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Animation\AnimationIKSettings.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Animation\Animator.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>

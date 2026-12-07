@@ -742,6 +742,40 @@ namespace
 	}
 
 	/**
+	 * @brief クリップ未選択で腕を曲げた後に Animator を外すと、初期姿勢へ戻ることを確かめる
+	 * @details
+	 * - Renderer だけの手首の行列を記録し、Animator を付けて初期姿勢に腕の補正を適用する
+	 * - Animator を外し、クリップの記録が空でも前回の補正が消えることを確認する
+	 * - Renderer 単独で出された腕の指定を描画時に使わないことを確認する
+	 * @param renderer テスト用の描画先
+	 */
+	void TestBindPoseWithoutAnimator(Renderer& renderer)
+	{
+		GameObject actor;
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		actor.Draw(&renderer);
+		const Matrix bindWrist = GetNodeMatrix(*skin, "hand.L");
+
+		auto* animator = actor.AddComponent<Animator>();
+		const Vector3 offset = Vector3::UnitY * 2.0f;
+		StepRuntime(actor, 1.0f / 60.0f);
+		skin->SetLimbIK(offset, 1.0f, {});
+		actor.Draw(&renderer);
+		const Matrix correctedWrist = GetNodeMatrix(*skin, "hand.L");
+		Require(!skin->GetPoseRecord().currentClipTime && correctedWrist != bindWrist,
+			"Animator must apply IK even without a selected clip");
+
+		Require(actor.RemoveComponent(animator), "Remove Animator from a model with IK but no clip");
+		actor.Draw(&renderer);
+		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Removing Animator must restore the bind pose without a clip");
+
+		skin->SetLimbIK(offset, 1.0f, {});
+		skin->RequestSkinUpdate();
+		actor.Draw(&renderer);
+		Require(GetNodeMatrix(*skin, "hand.L") == bindWrist, "Renderer alone must keep the bind pose even with an IK request");
+	}
+
+	/**
 	 * @brief 通常更新が無い状態でモデルを差し替え、次の描画で停止中のクリップの姿勢が反映されることを確かめる
 	 * @details
 	 * - 同じクリップを途中で止め、差し替え先のモデルで期待する鉈の姿勢を描画する
@@ -845,6 +879,7 @@ namespace
 		TestMissingBoneKeepsAnimation(*meshRenderer, renderer, animated);
 		TestModelReplacement(renderer);
 		TestPoseRecord(renderer);
+		TestBindPoseWithoutAnimator(renderer);
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 
 		renderer.UninitWindow();

@@ -592,6 +592,7 @@
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="Source\Component\Animation\AnimationIKSettings.h" />
     <ClInclude Include="Source\Component\Animation\Animator.h" />
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />

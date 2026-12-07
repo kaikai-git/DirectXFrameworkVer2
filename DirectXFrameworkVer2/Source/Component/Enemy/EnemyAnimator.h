@@ -1,13 +1,16 @@
 ﻿#pragma once
 #include "Component.h"
-#include "SkeletalMeshRenderer.h"
+#include "Animation/AnimationIKSettings.h"
+#include <cstdint>
 #include <string>
 
 class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
 class EnemyPeekPlanner;
+class SkeletalMeshRenderer;
 class Transform;
+struct PosedClipTime;
 
 /**
  * @brief 敵AIの状態と移動状況に応じてアニメーションを切り替え、首と頭を注目対象へ向ける
@@ -45,7 +48,7 @@ private:
 	float mAttackAnimationSpeed = 1.0f;	//振り全体の倍率。判定区間と終了は同じクリップに従う
 	float mCookAnimationSpeed = 1.0f;	//包丁の音はクリップのイベントなので、変えても振り下ろしと音はずれない
 
-	SkeletalMeshRenderer::LookAtSettings mLookAtSettings; //首と頭を回すボーンと可動範囲
+	LookAtSettings mLookAtSettings; //首と頭を回すボーンと可動範囲
 	float mLookBlendSpeed = 4.0f;		//アニメーション本来の向きと注目対象の向きを切り替える速さ（1/秒）
 	float mLookFollowSpeed = 6.0f;		//見ている位置が注目対象の移動へ追いつく速さ（1/秒）
 	float mSuspicionForFullLook = 0.5f;	//警戒前の状態でプレイヤーへ完全に顔を向ける疑念度。これより低いと疑念度に応じて少しだけ向ける
@@ -53,7 +56,7 @@ private:
 	DirectX::SimpleMath::Vector3 mLookPosition = DirectX::SimpleMath::Vector3::Zero; //現在見ている位置（ワールド座標）
 	GameObject* mEyeSearchedPlayer = nullptr;	//目の位置を探し終えたプレイヤー。プレイヤーが替わったときだけ探し直す
 	Transform* mPlayerEyeTransform = nullptr;	//プレイヤーの目の位置にある一人称カメラのTransform
-	SkeletalMeshRenderer::LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
+	LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
 
 	/** @brief AI の状態と移動経路から、そのフレームで使うクリップと速度を選ぶ */
 	void UpdateAnimation();

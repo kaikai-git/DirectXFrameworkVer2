@@ -7,6 +7,7 @@
 #include "Enemy/WeaponHitbox.h"
 #include "Enemy/EnemyMover.h"
 #include "GameObject.h"
+#include "PoseRecord.h"
 #include "Transform.h"
 
 StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}

@@ -10,7 +10,6 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Physics/MathUtility.h"
 #include "Transform.h"
-#include "TwoBoneIK.h"
 #include "imgui.h"
 #include <algorithm>
 #include <cmath>
@@ -18,97 +17,6 @@
 #include <iostream>
 
 using namespace DirectX::SimpleMath;
-
-namespace
-{
-	/**
-	 * @brief 単位ベクトルの水平面からの高さ角を求める
-	 * @param direction 単位ベクトル
-	 * @return 上向きを正とする角度（ラジアン）
-	 */
-	float CalculateElevationAngle(const Vector3& direction)
-	{
-		// 誤差で1をわずかに超えるとasinが不正値を返すため、定義域へ収める。
-		return std::asin(std::clamp(direction.y, -1.0f, 1.0f));
-	}
-
-	/**
-	 * @brief 目標方向を、体の正面を基準とした左右・上下の可動範囲内へ収める
-	 * @param direction 目標方向の単位ベクトル
-	 * @param bodyForward 体の正面の水平な単位ベクトル
-	 * @param maxYaw 左右の最大角度（ラジアン）
-	 * @param maxPitch 上下の最大角度（ラジアン）
-	 * @return 可動範囲内へ収めた単位ベクトル
-	 */
-	Vector3 ClampLookDirection(const Vector3& direction, const Vector3& bodyForward, float maxYaw, float maxPitch)
-	{
-		Vector3 horizontal;
-		// 真上・真下の目標は左右の向きが定まらないため、体の正面方向で上下だけを向く。
-		if (!MathUtility::TryGetHorizontalDirection(direction, horizontal))
-		{
-			horizontal = bodyForward;
-		}
-
-		// 首が真後ろまで回ると不自然なため、体の正面からの角度を制限してから方向を組み立て直す。
-		const float yaw = std::clamp(MathUtility::CalculateYawAngle(bodyForward, horizontal), -maxYaw, maxYaw);
-		const float pitch = std::clamp(CalculateElevationAngle(direction), -maxPitch, maxPitch);
-		const Vector3 clampedHorizontal = Vector3::TransformNormal(bodyForward, Matrix::CreateRotationY(yaw));
-		return clampedHorizontal * std::cos(pitch) + Vector3::Up * std::sin(pitch);
-	}
-
-	/**
-	 * @brief fromをtoへ近づける回転を、左右（ヨー）と上下（ピッチ）の回転だけで求める
-	 *
-	 * 2方向間の最短回転をそのまま使うと、斜め上の目標などで頭が横に傾く（ロールが生じる）。
-	 * 首の動きとして自然になるよう、上方向まわりで左右を合わせてから、視線の左右軸まわりで上下を合わせる。
-	 * @param from 現在の向きの単位ベクトル
-	 * @param to 目標の向きの単位ベクトル
-	 * @param fraction 目標までの角度のうち回す割合（0～1）
-	 * @return fromへ掛けるとtoへ近づくワールド空間の回転行列
-	 */
-	Matrix CalculateYawPitchRotation(const Vector3& from, const Vector3& to, float fraction)
-	{
-		Vector3 fromHorizontal;
-		Vector3 toHorizontal;
-		// 真上・真下を向いていると左右の向きが定まらず、回転が暴れるため回さない。
-		if (!MathUtility::TryGetHorizontalDirection(from, fromHorizontal) || !MathUtility::TryGetHorizontalDirection(to, toHorizontal))
-		{
-			return Matrix::Identity;
-		}
-
-		const Matrix yawRotation =
-			Matrix::CreateRotationY(MathUtility::CalculateYawAngle(fromHorizontal, toHorizontal) * fraction);
-
-		// 上方向まわりの回転は高さ角を変えないため、ヨー回転後の視線の高さ角はfromのまま。
-		// 水平な視線と上方向の外積は視線の左右軸になり、その軸まわりに回すと高さ角だけが変わる。
-		const Vector3 yawedHorizontal = Vector3::TransformNormal(fromHorizontal, yawRotation);
-		const Vector3 pitchAxis = yawedHorizontal.Cross(Vector3::Up);
-		const float pitchAngle = (CalculateElevationAngle(to) - CalculateElevationAngle(from)) * fraction;
-		const Matrix pitchRotation = Matrix::CreateFromAxisAngle(pitchAxis, pitchAngle);
-
-		// 行ベクトルへ右から掛けるため、ヨーを先に、ピッチを後に適用する順で合成する。
-		return yawRotation * pitchRotation;
-	}
-
-	/**
-	 * @brief nodeがancestor自身か、その子孫かを親をたどって調べる
-	 * @param mesh 階層を持つモデル
-	 * @param ancestor 祖先の候補
-	 * @param node 調べるノード
-	 * @return ancestorの部分木に含まれる場合はtrue
-	 */
-	bool IsInSubtree(const SkeletalMesh& mesh, int ancestor, int node)
-	{
-		for (int current = node; current >= 0; current = mesh.GetParentNodeIndex(current))
-		{
-			if (current == ancestor)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-}
 
 /**
  * @brief スケルタルメッシュ描画コンポーネントを初期化する
@@ -153,6 +61,7 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	mCurrentModelKey = modelKey;
 	// 前のモデルの姿勢はノードの並びが異なるため、次のスキニングまでTryGetNodeWorldPoseが返さないよう捨てる。
 	mNodePose.clear();
+	mWasPoseEvaluatedByAnimator = false;
 	mPoseRecord = {};
 	++mContinuityId;
 	// Edit・Pause中は通常更新がないため、差し替え後の初回描画でバインド姿勢から再生中の姿勢へ更新する。
@@ -317,54 +226,45 @@ void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEven
 /**
  * @brief 影や複数ビューで同じ姿勢を使い回し、再生元が外れたら初期姿勢に戻す
  * @details
- * - 直前に描画したクリップの再生元がなくなった場合は、鉈の履歴を区切る
+ * - 直前の姿勢を作った Animator が外れたら、鉈の履歴を区切って初期姿勢へ戻す
  * - 姿勢が変わった場合だけスキニングする
  */
 void SkeletalMeshRenderer::UpdateSkinIfNeeded()
 {
-	if (mPoseRecord.currentClipTime && !mOwner->GetComponent<Animator>())
+	if (mWasPoseEvaluatedByAnimator && !mOwner->GetComponent<Animator>())
 		InvalidateAnimationPose(true);
 	if (mIsSkinDirty) UpdateSkin();
 }
 
 /**
- * @brief 現在時刻のCPUスキニング結果を動的頂点バッファへ転送する
- *
  * @details
- * - Animator のクリップを評価し、再生元がなければモデルの初期姿勢を使う
- * - 混ぜた姿勢に手と視線の補正を適用する
- * - 頂点を更新し、その姿勢に対応する再生時刻と配置を記録する
- *
- * クロスフェード中の各クリップの姿勢をボーン単位で混ぜてから親子を掛け合わせ、
- * スキニングの前に腕のIKで手首を目標へ合わせ、視線制御で首と頭の姿勢を書き換える。
- * どちらも混ぜ終えた姿勢を基準にする必要があるため、合成の後に行う。
- * 首の向きは頭の最終的な位置から求めるため、体の姿勢を変える処理をすべて終えた最後に行う。
- * InspectorのLimb IK Previewが有効なら、AIからの指定の代わりにその値で腕のIKを掛ける。
+ * - モデルがなければ、更新の予約を消して終了する
+ * - Animator に姿勢の評価を任せる。プレビュー中は手首のずれを評価前に指定し、Animator がなければ初期姿勢を使う
+ * - 頂点バッファを更新し、その姿勢に対応する再生時刻と配置を記録する
  */
 void SkeletalMeshRenderer::UpdateSkin()
 {
 	mIsSkinDirty = false;
 	if (!mMesh) return;
-	const auto* animator = mOwner->GetComponent<Animator>();
-	if (animator) animator->GetBlender().EvaluateLocalPose(*mMesh, mLocalPose);
-	else mMesh->SampleLocalPose(nullptr, 0.0f, mLocalPose);
-	mMesh->BuildModelPose(mLocalPose, mNodePose);
-	// プレビューはAIが動いていないEdit中でもIKの効き方を確かめるためのもの。
-	// 腕のIKの指定はスキニングのたびに消えるため、毎回ここで指定し直す。チェックを外せば次のスキニングからアニメーションの腕に戻る。
-	if (mIsDebugLimbIKEnabled)
+
+	auto* animator = mOwner->GetComponent<Animator>();
+	if (animator)
 	{
-		mLimbIKWristOffset = mDebugLimbIKWristOffset;
-		mLimbIKWeight = std::clamp(mDebugLimbIKWeight, 0.0f, 1.0f);
+		// 腕の IK の指定は姿勢を作るたびに消費されるため、プレビュー中は評価の直前に毎回渡す。
+		if (mIsDebugLimbIKEnabled)
+		{
+			animator->SetLimbIKOffset(mDebugLimbIKWristOffset, mDebugLimbIKWeight);
+		}
+		animator->EvaluatePose(*mMesh, GetRenderWorldMatrix(), mNodePose);
 	}
-	ApplyLimbIK();
-	ApplyLookAt();
-	// 腕のIKと視線の指定はこのフレームのスキニング専用。
-	// 指定元が呼ばなくなったときに、手を伸ばしたまま・古い目標を向いたまま残さない。
-	mLimbIKWeight = 0.0f;
-	mLookAtWeight = 0.0f;
+	else
+	{
+		mMesh->EvaluatePose(nullptr, 0.0f, mNodePose);
+	}
 	mMesh->BuildBoneMatrices(mNodePose, mBoneMatrices);
 	mMesh->SkinVertices(mBoneMatrices, mSkinnedVertices);
 	mVertexBuffer.Update(mSkinnedVertices);
+	mWasPoseEvaluatedByAnimator = animator != nullptr;
 	RecordPose(animator);
 }
 
@@ -419,201 +319,12 @@ bool SkeletalMeshRenderer::TryGetPosedNodeWorldMatrix(const std::string& nodeNam
 
 void SkeletalMeshRenderer::SetLookAt(const Vector3& targetPosition, float weight, const LookAtSettings& settings)
 {
-	mLookAtTarget = targetPosition;
-	mLookAtWeight = std::clamp(weight, 0.0f, 1.0f);
-	mLookAtSettings = settings;
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLookAt(targetPosition, weight, settings);
 }
 
 void SkeletalMeshRenderer::SetLimbIK(const Vector3& wristOffset, float weight, const LimbIKSettings& settings)
 {
-	mLimbIKWristOffset = wristOffset;
-	mLimbIKWeight = std::clamp(weight, 0.0f, 1.0f);
-	mLimbIKSettings = settings;
-}
-
-void SkeletalMeshRenderer::ApplyLimbIK()
-{
-	if (!mMesh || !mTransform || mLimbIKWeight <= 0.0f)
-	{
-		return;
-	}
-
-	const int upperIndex = mMesh->FindNodeIndex(mLimbIKSettings.upperNodeName);
-	const int lowerIndex = mMesh->FindNodeIndex(mLimbIKSettings.lowerNodeName);
-	const int endIndex = mMesh->FindNodeIndex(mLimbIKSettings.endNodeName);
-	if (upperIndex < 0 || lowerIndex < 0 || endIndex < 0)
-	{
-		return;
-	}
-
-	int followerIndex = -1;
-	if (!mLimbIKSettings.elbowFollowerNodeName.empty())
-	{
-		followerIndex = mMesh->FindNodeIndex(mLimbIKSettings.elbowFollowerNodeName);
-		// 前腕に付いた皮の一部がこの骨で動くため、見つからないまま前腕だけを回すと肘のあたりが裂ける。
-		// 裂けた腕を見せるより、アニメーションのままにする。
-		if (followerIndex < 0)
-		{
-			return;
-		}
-		// 前腕の子孫を指定すると、前腕の回転が親から伝わった上にもう一度掛かり、2倍回ってしまう。
-		if (IsInSubtree(*mMesh, lowerIndex, followerIndex))
-		{
-			followerIndex = -1;
-		}
-	}
-
-	// 姿勢行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
-	// 手首をずらす量はワールド空間で与えられるため、IKもワールド空間で解く。
-	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-	const Matrix worldToRoot = rootToWorld.Invert();
-
-	// 各ノードの姿勢行列の平行移動成分は、そのノードの付け根の位置になる。
-	const Vector3 shoulder = (mNodePose[upperIndex] * rootToWorld).Translation();
-	const Vector3 elbow = (mNodePose[lowerIndex] * rootToWorld).Translation();
-	const Vector3 wrist = (mNodePose[endIndex] * rootToWorld).Translation();
-
-	// ずらす量に重みを掛けた点を目標にする。0ではアニメーションの手首、1ではずらし切った位置になり、
-	// 呼び出し側は重みを滑らかに変えるだけで、手を合わせ始める・離すときの動きを作れる。
-	const Vector3 target = wrist + mLimbIKWristOffset * mLimbIKWeight;
-
-	TwoBoneIKResult solved;
-	if (!SolveTwoBoneIK(shoulder, elbow, wrist, target, mLimbIKSettings.maxReachRatio, solved))
-	{
-		return;
-	}
-
-	// IKの回転はワールド空間で求めてあるため、関節の位置を中心に回すワールドの変換を作り、
-	// ApplyLookAtと同じく「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直して、姿勢行列へ後から掛ける
-	//ある骨から先を、ある点を中心に、ある回転で回すラムダ
-	const auto rotateSubtree = [&](int nodeIndex, const Vector3& pivot, const Matrix& rotation)
-		{
-			// 関節を中心に回すため、関節を原点へ移してから回転し、元の位置へ戻す。
-			const Matrix worldTransform = Matrix::CreateTranslation(-pivot) * rotation * Matrix::CreateTranslation(pivot);
-			mMesh->TransformNodeSubtree(nodeIndex, rootToWorld * worldTransform * worldToRoot, mNodePose);
-		};
-
-	// 肩を中心に上腕から先を回し、肘を新しい位置へ動かす。前腕・手・前腕と一緒に動く骨も子孫として一緒に回る。
-	rotateSubtree(upperIndex, shoulder, solved.upperRotation);
-
-	// 新しい肘を中心に前腕から先を回し、手首を目標へ合わせる。
-	rotateSubtree(lowerIndex, solved.elbowPosition, solved.lowerRotation);
-	// forearm_twist.Lのような骨は上腕の子で前腕の子ではないため、前腕の回転が伝わらない。
-	// 前腕と同じ回転を掛けないと、その骨に付いた前腕の皮がアニメーションの位置に残り、肘のあたりが裂ける。
-	if (followerIndex >= 0)
-	{
-		rotateSubtree(followerIndex, solved.elbowPosition, solved.lowerRotation);
-	}
-
-	// 手から先にも上腕と前腕の回転がそのまま伝わり、upperRotation * lowerRotation だけ傾いている。
-	// 掌を家具の面に平らに付けたままにするため、手首を中心に逆の回転を掛け、アニメーションでのワールドの向きへ戻す。
-	// 回転行列の逆行列は転置行列と等しいため、Invertより誤差の少ない転置を使う。
-	const Matrix armRotation = solved.upperRotation * solved.lowerRotation;
-	rotateSubtree(endIndex, solved.wristPosition, armRotation.Transpose());
-}
-
-void SkeletalMeshRenderer::ApplyLookAt()
-{
-	if (!mMesh || !mTransform || mLookAtWeight <= 0.0f)
-	{
-		return;
-	}
-
-	const int headIndex = mMesh->FindNodeIndex(mLookAtSettings.headNodeName);
-	if (headIndex < 0)
-	{
-		return;
-	}
-	const int neckIndex = mLookAtSettings.neckNodeName.empty()
-		? -1
-		: mMesh->FindNodeIndex(mLookAtSettings.neckNodeName);
-
-	Vector3 bodyForward;
-	if (!MathUtility::TryGetHorizontalDirection(mTransform->GetForward(), bodyForward))
-	{
-		return;
-	}
-
-	// 姿勢行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
-	// 目標位置や体の正面はワールド空間で与えられるため、回転の計算はワールド空間で行う。
-	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
-	const Matrix worldToRoot = rootToWorld.Invert();
-
-	const Vector3 headLocalForward = CalculateNodeLocalForward(headIndex, bodyForward, worldToRoot);
-
-	// 首を回すと頭の位置と向きも変わるため、各ボーンを回すたびに最新の姿勢から頭の視線を取り直す。
-	const auto getHeadLook = [&](Vector3& position, Vector3& direction)
-		{
-			const Matrix headToWorld = mNodePose[headIndex] * rootToWorld;
-			position = headToWorld.Translation();
-			// モデルの拡大率が掛かっていても向きだけを比べられるよう、単位ベクトルにそろえる。
-			direction = Vector3::TransformNormal(headLocalForward, headToWorld);
-			direction.Normalize();
-		};
-
-	Vector3 headPosition;
-	Vector3 animatedLook;
-	getHeadLook(headPosition, animatedLook);
-
-	Vector3 toTarget = mLookAtTarget - headPosition;
-	// 目標が頭とほぼ同じ位置では、向くべき方向が定まらない。
-	if (toTarget.LengthSquared() <= MathUtility::ZeroEpsilon)
-	{
-		return;
-	}
-	toTarget.Normalize();
-
-	const Vector3 clampedTarget = ClampLookDirection(
-		toTarget,
-		bodyForward,
-		DirectX::XMConvertToRadians(mLookAtSettings.maxYawDegrees),
-		DirectX::XMConvertToRadians(mLookAtSettings.maxPitchDegrees));
-
-	// 補間率を角度に掛け、0ではアニメーション本来の視線、1では目標を正確に向く視線を最終的な向きとする。
-	// 向きの切り替えを呼び出し側が補間率で滑らかにできるよう、目標方向そのものではなくこの中間の向きを使う。
-	const Vector3 desiredLook = Vector3::TransformNormal(
-		animatedLook,
-		CalculateYawPitchRotation(animatedLook, clampedTarget, mLookAtWeight));
-
-	// 首だけ・頭だけで向くと関節が折れたように見えるため、首→頭の順に角度を分担させる。
-	// 各ボーンは残りの角度のうち自分の割合だけを回し、頭が残りをすべて受け持つことで最後に視線がdesiredLookと一致する。
-	struct ChainBone
-	{
-		int nodeIndex;
-		float share;
-	};
-	const ChainBone chain[] =
-	{
-		{ neckIndex, std::clamp(mLookAtSettings.neckShare, 0.0f, 1.0f) },
-		{ headIndex, 1.0f },
-	};
-	for (const ChainBone& bone : chain)
-	{
-		if (bone.nodeIndex < 0 || bone.share <= 0.0f)
-		{
-			continue;
-		}
-
-		Vector3 currentPosition;
-		Vector3 currentLook;
-		getHeadLook(currentPosition, currentLook);
-		const Matrix rotation = CalculateYawPitchRotation(currentLook, desiredLook, bone.share);
-
-		// ボーンの付け根を中心に回すため、付け根を原点へ移してから回転し、元の位置へ戻す。
-		const Vector3 pivot = (mNodePose[bone.nodeIndex] * rootToWorld).Translation();
-		const Matrix worldRotation =
-			Matrix::CreateTranslation(-pivot) * rotation * Matrix::CreateTranslation(pivot);
-
-		// 姿勢行列へ後から掛けられるよう、ワールド空間の回転を「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直す。
-		mMesh->TransformNodeSubtree(bone.nodeIndex, rootToWorld * worldRotation * worldToRoot, mNodePose);
-	}
-}
-
-Vector3 SkeletalMeshRenderer::CalculateNodeLocalForward(int nodeIndex, const Vector3& bodyForward, const Matrix& worldToRoot) const
-{
-	//体の正面方向を頭のノード空間へ変換
-	const Vector3 bodyForwardInRoot = Vector3::TransformNormal(bodyForward, worldToRoot);
-	return Vector3::TransformNormal(bodyForwardInRoot, mMesh->GetBindNodeMatrix(nodeIndex).Invert());
+	if (auto* animator = mOwner->GetComponent<Animator>()) animator->SetLimbIK(wristOffset, weight, settings);
 }
 
 bool SkeletalMeshRenderer::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld)
@@ -655,7 +366,7 @@ bool SkeletalMeshRenderer::TryGetNodeWorldPose(const std::string& nodeName, Vect
 	const Matrix rootToWorld = mMesh->GetGlobalInverse() * GetRenderWorldMatrix();
 
 	position = nodeToWorld.Translation();
-	forward = Vector3::TransformNormal(CalculateNodeLocalForward(nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
+	forward = Vector3::TransformNormal(Animator::CalculateNodeLocalForward(*mMesh, nodeIndex, bodyForward, rootToWorld.Invert()), nodeToWorld);
 
 	// モデルの拡大率が掛かった長さのままだと、呼び出し側でDot積を角度の比較に使えないため単位ベクトルにそろえる。
 	if (forward.LengthSquared() <= MathUtility::ZeroEpsilon)
@@ -761,8 +472,7 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 /**
  * @details
  * - 描画設定とモデルの選択を反映する
- * - Animator があればクリップのイベント欄を表示する
- * - 腕のIKのプレビューを表示する
+ * - Animator があればクリップのイベント欄と腕の IK のプレビューを表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
@@ -776,12 +486,23 @@ void SkeletalMeshRenderer::DebugComponent()
 		SetModel(selectedModelKey);
 	}
 
-	if (mOwner->GetComponent<Animator>()) DrawAnimationEventEditor();
-	else ImGui::TextDisabled("Animator がありません");
-	DrawLimbIKPreview();
+	if (const auto* animator = mOwner->GetComponent<Animator>())
+	{
+		DrawAnimationEventEditor();
+		DrawLimbIKPreview(*animator);
+	}
+	else
+	{
+		ImGui::TextDisabled("Animator がありません");
+	}
 }
 
-void SkeletalMeshRenderer::DrawLimbIKPreview()
+/**
+ * @details
+ * - 欄が開いているときにプレビューの値を編集し、変更したら次の描画で姿勢を作り直す
+ * - Animator の腕の設定を読み、モデルに見つからない骨を表示する
+ */
+void SkeletalMeshRenderer::DrawLimbIKPreview(const Animator& animator)
 {
 	if (!ImGui::CollapsingHeader("腕のIKの確認"))
 	{
@@ -799,12 +520,13 @@ void SkeletalMeshRenderer::DrawLimbIKPreview()
 	ImGui::TextDisabled("手首のずれはワールド座標で指定する。");
 
 	// 骨の名前がモデルと合わないとIKは何もせずアニメーションのままになるため、見つからない骨を表示して原因に気づけるようにする。
+	const auto& settings = animator.GetLimbIKSettings();
 	const std::string* nodeNames[] =
 	{
-		&mLimbIKSettings.upperNodeName,
-		&mLimbIKSettings.lowerNodeName,
-		&mLimbIKSettings.endNodeName,
-		&mLimbIKSettings.elbowFollowerNodeName,
+		&settings.upperNodeName,
+		&settings.lowerNodeName,
+		&settings.endNodeName,
+		&settings.elbowFollowerNodeName,
 	};
 	for (const std::string* nodeName : nodeNames)
 	{
