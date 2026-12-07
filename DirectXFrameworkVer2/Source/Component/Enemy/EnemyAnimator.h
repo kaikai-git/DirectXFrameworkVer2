@@ -13,7 +13,7 @@ class Transform;
  * @brief 敵AIの状態と移動状況に応じてアニメーションを切り替え、首と頭を注目対象へ向ける
  *
  * 調理中の包丁の音は、調理クリップ（Warden_Kitchen_Work_Loop_v26）のPlaySEイベントとしてクリップの隣のJSONに置いてあり、
- * SkeletalMeshRendererが鳴らす。時刻は鉈のボーン（prop_cleaver）が振り上げた後に最も低くなるフレームで、
+ * AnimationEventSoundが鳴らす。時刻は鉈のボーン（prop_cleaver）が振り上げた後に最も低くなるフレームで、
  * 1ループに4回あるため、CuttingAとCuttingBを交互に置けばループをまたいでも交互の順が崩れない。
  * 同じ時刻にはChopイベントも置いてあり、EnemyAttackがそれを受けてChop Target（まな板の肉）の傷口から血を出させる。
  * 調理アニメーションを別のクリップへ差し替えた場合は、そのクリップに両方のイベントを置き直す必要がある。

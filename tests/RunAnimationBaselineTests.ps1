@@ -38,6 +38,13 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $expectedText = [IO.File]::ReadAllText($file.FullName)
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
         $expectedText = Get-AnimatorExpectedJson $expectedText
+        if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json')) {
+            # Warden に追加した有効な音声部品1件を含めて、並び順も他の保存値も照合する。
+            $eol = if ($expectedText.Contains("`r`n")) { "`r`n" } else { "`n" }
+            $tail = @('    }', '   ],', '   "Layer": 1,', '   "Name": "Enemy",') -join $eol
+            $sound = @('    },', '    {', '     "Enable": true,', '     "Type": "AnimationEventSound"') -join $eol
+            $expectedText = $expectedText.Replace($tail, $sound + $eol + $tail)
+        }
         if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
     }
     elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and

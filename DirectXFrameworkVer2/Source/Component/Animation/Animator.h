@@ -79,6 +79,8 @@ public:
 	bool IsLooping() const { return mLoop; }
 
 private:
+	/** @brief 今回の再生更新で通過したイベントを同じ GameObject の受け取り側へ通知する */
+	void DispatchAnimationEvents();
 	/**
 	 * @brief シークや再生状態の切り替えで、前後の姿勢を区別する必要があることを描画側に伝える
 	 * @param updateSkin true なら次の描画で姿勢も計算し直す

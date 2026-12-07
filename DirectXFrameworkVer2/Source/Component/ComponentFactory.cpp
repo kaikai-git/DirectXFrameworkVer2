@@ -4,6 +4,7 @@
 #include "MeshRenderer.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
+#include "Animation/AnimationEventSound.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
 #include "SceneCameraController.h"
@@ -90,6 +91,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(SpriteRenderer)
     REGISTER_COMPONENT(MeshRenderer)
     REGISTER_COMPONENT(Animator)
+    REGISTER_COMPONENT(AnimationEventSound)
     REGISTER_COMPONENT(SkeletalMeshRenderer)
     REGISTER_COMPONENT(CameraComponent)
     REGISTER_COMPONENT(FirstPersonCamera)

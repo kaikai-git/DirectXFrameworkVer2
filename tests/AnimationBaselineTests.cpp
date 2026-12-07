@@ -21,6 +21,7 @@
 #include "RuntimeTestSupport.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
+#include "Animation/AnimationEventSound.h"
 #include "GameObjectReference.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
@@ -700,6 +701,16 @@ namespace
 			}
 			Require(saved.at("Objects").size() == source.at("Objects").size(), "Object count: " + name);
 			CheckPlaybackRoundTrip(saved);
+			if (name == "AlphaScene" || name == "NPCTestScene")
+			{
+				Scene restored;
+				restored.LoadSceneFromJson(saved);
+				Require(restored.SerializeScene() == saved, "Scene round trip with event sound: " + name);
+				auto* enemy = restored.FindGameObject("Enemy");
+				Require(enemy != nullptr, "Restored Warden: " + name);
+				auto* sound = enemy->GetComponent<AnimationEventSound>();
+				Require(sound && sound->IsEnabled(), "Restored Warden event sound: " + name);
+			}
 			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			WriteJson(Output / (name + ".json"), saved);
 			if (name == "AlphaScene")

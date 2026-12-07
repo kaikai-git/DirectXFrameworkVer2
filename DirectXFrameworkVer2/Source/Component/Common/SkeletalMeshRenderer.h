@@ -73,11 +73,8 @@ public:
 	 * @param updateSkin true なら次の描画で骨の姿勢も計算し直す
 	 */
 	void InvalidateAnimationPose(bool updateSkin);
-	/**
-	 * @brief Play 中に通過したイベントを同じ GameObject の受け取り側へ通知し、次の描画に再生位置を反映する
-	 * @param events 今回の再生更新で通過したイベント
-	 */
-	void ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	/** @brief 次の描画で現在の再生位置に合わせて骨と頂点を更新する */
+	void RequestSkinUpdate() { mIsSkinDirty = true; }
 	/**
 	 * @brief プレビューの再生位置を次の描画に反映し、通過した PlaySE の音を試聴する
 	 * @param events プレビューの更新で通過したイベント
@@ -221,14 +218,6 @@ private:
 	void UpdateSkin();
 	/** @brief 影と本体で同じ姿勢を使えるよう、前回の姿勢を使えないときだけ骨と頂点を更新する */
 	void UpdateSkinIfNeeded();
-
-	/**
-	 * @brief PlaySEイベントで指定されたSEを、このGameObjectを発生源として鳴らす
-	 *
-	 * ゲームに影響する音として発生させるため、距離による減衰やプレイヤー・他の敵の聴覚にも反映される。
-	 * @param animationEvent stringParameterにSEの名前を持つイベント
-	 */
-	void EmitEventSound(const AnimationEvent& animationEvent);
 
 	/** @brief モデルとアニメーションの選択より下に、現在のクリップのイベント編集GUIを表示する */
 	void DrawAnimationEventEditor();

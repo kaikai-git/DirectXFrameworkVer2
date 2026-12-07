@@ -5,9 +5,9 @@
 /**
  * @brief アニメーションイベントを受け取るComponentに実装するインターフェース
  *
- * 同じGameObjectのSkeletalMeshRendererが、再生中に通過したイベントを時刻順に通知する。
+ * 同じGameObjectのAnimatorが、再生中に通過したイベントを時刻順に通知する。
  * Unityのように関数名の文字列で呼び出す仕組みが無いため、イベント名を見て処理を選ぶ。
- * 通知はSkeletalMeshRendererのUpdateRuntime中に行われるため、Play中にだけ届く。
+ * 通知はAnimatorのUpdateRuntime中に行われるため、Play中にだけ届く。
  */
 class IAnimationEventReceiver
 {

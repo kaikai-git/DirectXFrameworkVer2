@@ -3,11 +3,9 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
-#include "IAnimationEventReceiver.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
-#include "SoundEventSystem.h"
 #include "SoundManager.h"
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Physics/MathUtility.h"
@@ -314,59 +312,6 @@ void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEven
 			SoundManager::GetInstance().PlaySE(*label);
 		}
 	}
-}
-
-/** @details
- * - この更新の姿勢を描き直すよう予約し、イベントがなければ終了する
- * - 同じ所有者の受け取り側を探し、効果音の再生後に各イベントを通知する
- * @param firedEvents 今回の更新で通過したイベント
- */
-void SkeletalMeshRenderer::ApplyPlaybackEvents(const std::vector<AnimationEventInfo>& firedEvents)
-{
-	mIsSkinDirty = true;
-	if (firedEvents.empty())
-	{
-		return;
-	}
-
-	// 受け取り側のポインタを保持すると、Componentが削除されたときに無効なポインタが残るため、発火したフレームごとに探し直す。
-	std::vector<IAnimationEventReceiver*> receivers;
-	for (Component* component : mOwner->SnapshotComponents())
-	{
-		if (auto* receiver = dynamic_cast<IAnimationEventReceiver*>(component))
-		{
-			receivers.push_back(receiver);
-		}
-	}
-
-	for (const AnimationEventInfo& info : firedEvents)
-	{
-		if (info.animationEvent.name == PlaySEEventName)
-		{
-			EmitEventSound(info.animationEvent);
-		}
-		for (IAnimationEventReceiver* receiver : receivers)
-		{
-			receiver->OnAnimationEvent(info);
-		}
-	}
-}
-
-void SkeletalMeshRenderer::EmitEventSound(const AnimationEvent& animationEvent)
-{
-	const std::optional<SELabel> label = FindSELabel(animationEvent.stringParameter);
-	if (!label)
-	{
-		std::cerr << "Unknown SE in animation event: " << animationEvent.stringParameter << std::endl;
-		return;
-	}
-
-	SoundEmitRequest request{};
-	request.seLabel = label;
-	request.position = mTransform ? mTransform->GetWorldPosition() : Vector3::Zero;
-	// 発生源を自分にし、自分の聴覚が自分の動作音を物音として拾わないようにする。
-	request.source = mOwner;
-	SoundEventSystem::GetInstance().Emit(request);
 }
 
 /**

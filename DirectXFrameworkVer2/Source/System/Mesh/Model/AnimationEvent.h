@@ -10,7 +10,7 @@ struct AnimationClip;
 /**
  * @brief クリップ内で足音を鳴らす時刻や、武器の当たり判定が有効な区間を指定する
  *
- * 足音などのイベントでは、再生が指定時刻を通過すると、SkeletalMeshRendererが同じGameObjectの受け取り側へ通知する。
+ * 足音などのイベントでは、再生が指定時刻を通過すると、Animatorが同じGameObjectの受け取り側へ通知する。
  * UnityのAnimationEventに合わせてイベント名と文字列・小数・整数の引数を持ち、引数の意味はイベント名ごとに受け取り側が決める。
  */
 struct AnimationEvent
@@ -35,7 +35,7 @@ struct AnimationTimeRange
 /// 武器判定の有効区間。点の通知には使わない
 inline constexpr const char* HitboxEventName = "Hitbox";
 
-/// SkeletalMeshRendererが自分で処理する組み込みイベントの名前。stringParameterで指定したSEを、そのGameObjectの位置で鳴らす
+/// AnimationEventSoundが受け取る効果音イベントの名前。stringParameterで指定したSEを、そのGameObjectの位置で鳴らす
 inline constexpr const char* PlaySEEventName = "PlaySE";
 
 /// 足が床に着いた瞬間を表すイベントの名前。鳴らす音は、移動状態などを知っている受け取り側（EnemyMoverなど）が決める

@@ -1,4 +1,5 @@
 ﻿#include "Animation/Animator.h"
+#include "Animation/AnimationEventSound.h"
 #include "ComponentFactory.h"
 #include "SceneManager.h"
 #include "Transform.h"
@@ -232,6 +233,7 @@ int main()
         auto* probe = original->AddComponent<LifecycleProbe>();
         auto* playback = original->AddComponent<Animator>();
         const auto editPlayback = playback->SaveComponent();
+        auto* eventSound = original->AddComponent<AnimationEventSound>();
         scene->Instantiate(std::move(object));
 
         // 非表示の屋根自身は開始されないため、有効な親から参照してPlay時の表示を切り替える。
@@ -258,6 +260,7 @@ int main()
         probe->mValue = 99;
         playback->Pause();
         playback->SetLoop(false);
+        eventSound->SetEnabled(false);
 
         sound.PlayBGM(BGMLabel::TitleA);
         sound.PlaySE(SELabel::Walk, 1.0f, original);
@@ -342,6 +345,8 @@ int main()
         probe = scene->FindGameObjectByUUID(uuid)->GetComponent<LifecycleProbe>();
         Require(scene->FindGameObjectByUUID(uuid)->GetComponent<Animator>()->SaveComponent() == editPlayback,
             "Stop restores animation playback settings");
+        const auto* restoredSound = scene->FindGameObjectByUUID(uuid)->GetComponent<AnimationEventSound>();
+        Require(restoredSound && restoredSound->IsEnabled(), "Stop restores animation event sound");
         Require(probe->mStartCount == 0 && probe->mValue == 7, "Restored Scene has no Runtime Start");
 
         manager.RequestEnterPlayMode();

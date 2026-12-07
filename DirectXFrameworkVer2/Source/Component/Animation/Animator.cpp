@@ -2,6 +2,7 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
+#include "IAnimationEventReceiver.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
@@ -88,14 +89,43 @@ std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::stri
 
 /** @details
  * - 同じ GameObject の Renderer が有効でモデルがある場合だけ、ゲームの経過時間と再生倍率でクリップを進める
- * - この更新で通過したイベントを Renderer に渡し、受け取り側に通知する
+ * - 次の描画で姿勢を更新するよう依頼し、通過したイベントを通知する
  */
 void Animator::UpdateRuntime()
 {
 	auto* skin = mOwner->GetComponent<SkeletalMeshRenderer>();
 	if (!skin || !skin->IsEnabled() || !skin->GetMesh()) return;
 	mBlender.Update(Time::GetDeltaTime(), mPlaybackSpeed, mPlaying, mLoop);
-	skin->ApplyPlaybackEvents(mBlender.GetFiredEvents());
+	skin->RequestSkinUpdate();
+	DispatchAnimationEvents();
+}
+
+/** @details
+ * - 通過したイベントがなければ、受け取り側を探さずに終了する
+ * - 所有者からコンポーネントの更新順に受け取り側を集め、イベントごとにその順で通知する
+ */
+void Animator::DispatchAnimationEvents()
+{
+	const auto& firedEvents = mBlender.GetFiredEvents();
+	if (firedEvents.empty()) return;
+
+	// 受け取り側のポインタを保持すると、Componentが削除されたときに無効なポインタが残るため、発火したフレームごとに探し直す。
+	std::vector<IAnimationEventReceiver*> receivers;
+	for (Component* component : mOwner->SnapshotComponents())
+	{
+		if (auto* receiver = dynamic_cast<IAnimationEventReceiver*>(component))
+		{
+			receivers.push_back(receiver);
+		}
+	}
+
+	for (const AnimationEventInfo& info : firedEvents)
+	{
+		for (IAnimationEventReceiver* receiver : receivers)
+		{
+			receiver->OnAnimationEvent(info);
+		}
+	}
 }
 
 /** @details

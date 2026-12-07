@@ -328,6 +328,9 @@
     <ClCompile Include="Source\Component\Animation\Animator.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -967,6 +970,9 @@
       <Filter>Component\Common</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Animation\Animator.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\AnimationEventSound.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h">

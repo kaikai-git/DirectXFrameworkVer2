@@ -881,6 +881,10 @@
                     "SparksPerDistance": 4.0,
                     "Type": "WeaponSparkEmitter",
                     "UpwardBias": 1.0
+                },
+                {
+                    "Enable": true,
+                    "Type": "AnimationEventSound"
                 }
             ],
             "Layer": 1,

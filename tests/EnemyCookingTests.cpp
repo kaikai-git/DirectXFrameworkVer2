@@ -9,12 +9,15 @@
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "ISoundObserver.h"
+#include "IAnimationEventReceiver.h"
 #include "NavigationSystem.h"
 #include "RenderTestSupport.h"
 #include "Renderer.h"
 #include "ResolvedSoundEvent.h"
 #include "SceneManager.h"
 #include "Animation/Animator.h"
+#include "Animation/AnimationEventSound.h"
+#include "SkeletalMeshRenderer.h"
 #include "SoundDataBase.h"
 #include "SoundEventSystem.h"
 #include "Transform.h"
@@ -25,6 +28,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -55,6 +59,74 @@ namespace
 		float currentTime = 0.0f;
 		void OnSoundEmitted(const ResolvedSoundEvent& soundEvent) override { records.push_back({ soundEvent, currentTime }); }
 	};
+
+	/** @brief PlaySE の通知を受けた時点でゲームに届いていた音の数を記録する */
+	class SoundOrderProbe : public Component, public IAnimationEventReceiver
+	{
+		DECLARE_COMPONENT(SoundOrderProbe)
+	public:
+		SoundOrderProbe(GameObject* owner, int order, const SoundRecorder& recorder)
+			: Component(owner, order), mRecorder(recorder) {}
+		void OnAnimationEvent(const AnimationEventInfo& info) override
+		{
+			if (info.animationEvent.name == PlaySEEventName) mCountAtEvent = mRecorder.records.size();
+		}
+		std::optional<size_t> mCountAtEvent; ///< 未通知と、音を鳴らす前に届いた通知を区別する
+	private:
+		const SoundRecorder& mRecorder; ///< 同じ更新で観測した発音の記録
+	};
+
+	/**
+	 * @brief 調理クリップの同じイベントを通過させ、部品の有無・重複・無効化で鳴る回数を確認する
+	 * @details
+	 * - 音声部品を持たないモデルで再生し、通知だけでは音が出ないことを調べる
+	 * - 音声部品の前後で通知順を記録し、重複・無効化・削除時に鳴る回数と発生元を調べる
+	 * - 同じイベントを試聴し、ゲーム側へ音やクリップのイベントが届かないことを確かめる
+	 */
+	void TestEventSoundReceivers()
+	{
+		GameObject actor;
+		auto* animator = actor.AddComponent<Animator>();
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30", CookAnimation);
+		const Vector3 position(12.0f, 3.0f, -5.0f);
+		actor.GetTransform()->SetWorldPosition(position);
+		SoundRecorder recorder;
+		auto playFirstChop = [&]()
+		{
+			recorder.records.clear();
+			animator->SetAnimationPhase(0.0f);
+			SoundEventSystem::GetInstance().AddObserver(&recorder);
+			StepRuntime(animator, ExpectedChopTimes[0] + FrameTime);
+			SoundEventSystem::GetInstance().RemoveObserver(&recorder);
+			return recorder.records.size();
+		};
+
+		Require(playFirstChop() == 0, "PlaySE without sound receiver");
+		auto* first = actor.AddComponent<AnimationEventSound>();
+		// 同じ更新順なら追加順が効き、後から付けても小さい更新順の部品には先に届く。
+		auto* afterSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder(), recorder);
+		auto* beforeSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder() - 1, recorder);
+		Require(playFirstChop() == 1, "Single PlaySE receiver");
+		Require(beforeSound->mCountAtEvent == 0 && afterSound->mCountAtEvent == 1, "PlaySE receiver order");
+		const auto& emitted = recorder.records.front().soundEvent;
+		Require(emitted.source == &actor && emitted.position == position && emitted.seLabel == SELabel::CuttingA,
+			"PlaySE uses owner, world position and event label");
+		actor.AddComponent<AnimationEventSound>();
+		actor.StartRuntime();
+		Require(playFirstChop() == 1, "Duplicate PlaySE receiver must not double sound");
+		first->SetEnabled(false);
+		Require(playFirstChop() == 0, "Disabled first receiver must stay silent with duplicate");
+		actor.RemoveComponent(first);
+		Require(playFirstChop() == 1, "Remaining receiver becomes first after removal");
+
+		recorder.records.clear();
+		beforeSound->mCountAtEvent.reset();
+		SoundEventSystem::GetInstance().AddObserver(&recorder);
+		skin->PreviewPlaybackEvents(animator->GetBlender().GetFiredEvents());
+		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
+		Require(recorder.records.empty() && !beforeSound->mCountAtEvent, "Preview is local to the editor");
+		SoundEventSystem::GetInstance().Clear();
+	}
 
 	/** @brief 検証に使う敵のComponent一式 */
 	struct EnemyParts
@@ -338,6 +410,7 @@ int main()
 
 		const auto outputDir = projectDir.parent_path() / "x64/EnemyCookingTests";
 		std::filesystem::create_directories(outputDir);
+		TestEventSoundReceivers();
 		TestKitchenCookingAndClock(outputDir);
 
 		manager.Uninit();
