@@ -180,6 +180,8 @@ public:
 		std::vector<DirectX::SimpleMath::Vector3>& nodePositions
 	) const;
 
+	/** @return 0以上GetNodeCount()未満の番号に対応する元のノード名 */
+	const std::string& GetNodeName(int nodeIndex) const { return mNodes.at(nodeIndex).name; }
 	/** @return ノード数 */
 	int GetNodeCount() const { return static_cast<int>(mNodes.size()); }
 	/** @return 親ノードの番号。ルートまたは範囲外の番号では-1 */

@@ -342,6 +342,7 @@
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Animation\HumanoidRig.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
@@ -601,6 +602,7 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Animation\HumanoidRig.h" />
     <ClInclude Include="Source\System\Animation\TimeCurve.h" />
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
