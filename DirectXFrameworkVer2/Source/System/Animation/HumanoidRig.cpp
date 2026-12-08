@@ -53,18 +53,20 @@ namespace
 	 * @return 左なら 'l'、右なら 'r'、対応する印が見つからなければ 0
 	 * @details
 	 * - ノード名の先頭と末尾から left・right を探し、見つかればその単語を取り除いて左右を返す。
-	 * - 末尾が .l・_l・.r・_r なら、その接尾辞を取り除いて左右を返す。
+	 * - それでも三つからなった場合は末尾が .l・_l・.r・_r なら、その接尾辞を取り除いて左右を返す。
 	 * - ノード名に対応する印がなければ 0 を返す。
 	 */
 	char ExtractSide(std::string& name)
 	{
-		// leftforearm と forearmleft を同じ部位として照合できるよう、left を外して 'l' にそろえる。右も同じ扱いにする。
+		//ボーン名の先頭または末尾にある left・`right` を削除し、左右の識別情報として 'l' または 'r' を返す
 		for (const std::string_view word : {"left", "right"})
 		{
 			if (name.starts_with(word)) { name.erase(0, word.size()); return word.front(); }
 			if (name.ends_with(word)) { name.erase(name.size() - word.size()); return word.front(); }
 		}
-		if (name.size() >= 2 && (name.ends_with(".l") || name.ends_with("_l") ||
+
+		//name が2文字以上あり、末尾が .l、_l、.r、_r のいずれかであるかを判定
+		if ((name.ends_with(".l") || name.ends_with("_l") ||
 			name.ends_with(".r") || name.ends_with("_r")))
 		{
 			// forearm.l のような名前では、部位名の比較に使う forearm を残すため、区切り記号も一緒に削る。
