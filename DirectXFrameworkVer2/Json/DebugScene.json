@@ -342,6 +342,13 @@
                     "Type": "Animator"
                 },
                 {
+                    "Enable": true,
+                    "MaxLookPitch": 40.0,
+                    "MaxLookYaw": 70.0,
+                    "NeckLookShare": 0.4,
+                    "Type": "LookAtIK"
+                },
+                {
                     "CastShadow": true,
                     "Enable": true,
                     "ModelPass": "Warden_Mesh_v30",

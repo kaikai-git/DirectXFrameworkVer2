@@ -22,6 +22,8 @@
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
 #include "Animation/AnimationEventSound.h"
+#include "Animation/LookAtIK.h"
+#include "System/Animation/HumanoidRig.h"
 #include "GameObjectReference.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
@@ -267,15 +269,17 @@ namespace
 		auto* events = body.AddComponent<EventLog>(10);
 		playback->SetAnimationPhase(0.85f);
 		LimbIKSettings arm;
-		LookAtSettings gaze;
+		auto* lookAt = body.AddComponent<LookAtIK>();
+		const auto rig = playback->GetHumanoidRig();
+		Require(rig != nullptr, "Saved rig for the pose baseline");
+		const auto* headName = rig->FindNodeName(HumanBone::Head);
+		Require(headName != nullptr, "Head role for the pose baseline");
 		if (!warden)
 		{
 			arm.upperNodeName = "UpperArm.L";
 			arm.lowerNodeName = "Forearm.L";
 			arm.endNodeName = "Hand.L";
 			arm.elbowFollowerNodeName.clear();
-			gaze.neckNodeName = "Neck";
-			gaze.headNodeName = "Head";
 		}
 		Json frames = Json::array();
 		size_t eventCount = 0;
@@ -287,7 +291,7 @@ namespace
 			body.GetTransform()->SetWorldPosition(Vector3(2.0f + frame, -3.0f, 5.0f));
 			StepRuntime(body, 0.1f);
 			playback->SetLimbIK(Vector3(0.0f, -2.0f, 1.0f), 0.75f, arm);
-			playback->SetLookAt(Vector3(50.0f, 20.0f, 30.0f), 0.5f, gaze);
+			lookAt->SetTarget(Vector3(50.0f, 20.0f, 30.0f), 0.5f);
 			body.LateUpdateRuntime();
 			skin->Draw(&renderer);
 
@@ -304,7 +308,7 @@ namespace
 			// 頭と左右の手首は、配置とIKの両方を含むワールド空間でも比較する。
 			const char* leftHand = warden ? "hand.L" : "Hand.L";
 			const char* rightHand = warden ? "hand.R" : "Hand.R";
-			for (const auto* name : {gaze.headNodeName.c_str(), leftHand, rightHand})
+			for (const auto* name : {headName->c_str(), leftHand, rightHand})
 			{
 				Matrix node;
 				Require(playback->TryGetNodeWorldMatrix(name, node), std::string("Missing IK node: ") + name);
@@ -713,15 +717,20 @@ namespace
 			}
 			Require(saved.at("Objects").size() == source.at("Objects").size(), "Object count: " + name);
 			CheckPlaybackRoundTrip(saved);
-			if (name == "AlphaScene" || name == "NPCTestScene")
+			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene")
 			{
 				Scene restored;
 				restored.LoadSceneFromJson(saved);
-				Require(restored.SerializeScene() == saved, "Scene round trip with event sound: " + name);
+				Require(restored.SerializeScene() == saved, "Scene round trip with LookAtIK: " + name);
 				auto* enemy = restored.FindGameObject("Enemy");
 				Require(enemy != nullptr, "Restored Warden: " + name);
-				auto* sound = enemy->GetComponent<AnimationEventSound>();
-				Require(sound && sound->IsEnabled(), "Restored Warden event sound: " + name);
+				const auto* lookAt = enemy->GetComponent<LookAtIK>();
+				Require(lookAt && lookAt->IsEnabled(), "Restored Warden LookAtIK: " + name);
+				if (name != "DebugScene")
+				{
+					const auto* sound = enemy->GetComponent<AnimationEventSound>();
+					Require(sound && sound->IsEnabled(), "Restored Warden event sound: " + name);
+				}
 			}
 			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			WriteJson(Output / (name + ".json"), saved);

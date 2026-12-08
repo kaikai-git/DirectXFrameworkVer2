@@ -663,6 +663,13 @@
                     "Type": "Animator"
                 },
                 {
+                    "Enable": true,
+                    "MaxLookPitch": 40.0,
+                    "MaxLookYaw": 70.0,
+                    "NeckLookShare": 0.4000000059604645,
+                    "Type": "LookAtIK"
+                },
+                {
                     "CastShadow": true,
                     "Enable": true,
                     "ModelPass": "Warden_Mesh_v30",
@@ -823,15 +830,10 @@
                     "CookAnimationSpeed": 1.0,
                     "CrossFadeSeconds": 0.25,
                     "Enable": true,
-                    "HeadBone": "head",
                     "IdleAnimation": "Warden_Idle_v26",
                     "IdleAnimationSpeed": 1.0,
                     "LookBlendSpeed": 4.0,
                     "LookFollowSpeed": 6.0,
-                    "MaxLookPitch": 40.0,
-                    "MaxLookYaw": 70.0,
-                    "NeckBone": "neck",
-                    "NeckLookShare": 0.4000000059604645,
                     "RunAnimation": "Warden_DragStride_v30",
                     "RunAnimationSpeed": 1.0,
                     "SuspicionForFullLook": 0.5,

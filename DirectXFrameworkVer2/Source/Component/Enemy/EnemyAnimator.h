@@ -47,7 +47,6 @@ private:
 	float mAttackAnimationSpeed = 1.0f;	//振り全体の倍率。判定区間と終了は同じクリップに従う
 	float mCookAnimationSpeed = 1.0f;	//包丁の音はクリップのイベントなので、変えても振り下ろしと音はずれない
 
-	LookAtSettings mLookAtSettings; //首と頭を回すボーンと可動範囲
 	float mLookBlendSpeed = 4.0f;		//アニメーション本来の向きと注目対象の向きを切り替える速さ（1/秒）
 	float mLookFollowSpeed = 6.0f;		//見ている位置が注目対象の移動へ追いつく速さ（1/秒）
 	float mSuspicionForFullLook = 0.5f;	//警戒前の状態でプレイヤーへ完全に顔を向ける疑念度。これより低いと疑念度に応じて少しだけ向ける
@@ -125,12 +124,12 @@ public:
 	/**
 	 * @brief 首の向きを反映した頭の位置と正面方向を取得する
 	 *
-	 * 視覚が見た目の顔と同じ方向を見るよう、首を回すボーンの設定（Head Bone）をそのまま使う。
+	 * 視覚が見た目の顔と同じ方向を見るよう、モデルの骨対応表で Head に割り当てられた骨を使う。
 	 * 通常更新中は、前のフレームで評価した姿勢になる。
 	 * @param position 頭のワールド座標の格納先
 	 * @param forward 顔の正面方向の単位ベクトルの格納先
 	 * @param useEvaluatedPlacement true なら骨の評価と同じ時点の配置を使う
-	 * @return 実行前やスキニング前で頭の姿勢がまだ無い場合はfalse
+	 * @return 頭の割り当てや評価済みの姿勢が無い場合は false
 	 */
 	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 		bool useEvaluatedPlacement = false) const;

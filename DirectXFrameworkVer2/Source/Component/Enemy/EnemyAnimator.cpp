@@ -6,6 +6,8 @@
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "Animation/Animator.h"
+#include "Animation/LookAtIK.h"
+#include "System/Animation/HumanoidRig.h"
 #include "Asset/AssetPreloadUtility.h"
 #include "Transform.h"
 #include <algorithm>
@@ -15,12 +17,9 @@
 
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
  * @details
  * - 状態ごとのクリップ・再生速度・切り替え時間を登録する
- * - 頭を向ける骨と角度の範囲、注視対象への追従速度を登録する
- * @param owner 所有するゲームオブジェクト
- * @param updateOrder 更新順序
+ * - 注目対象への追従と視線を切り替える速度、注視に必要な疑念度を登録する
  */
 EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
@@ -40,11 +39,6 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("AttackAnimationSpeed", "攻撃の再生速度", mAttackAnimationSpeed, 0.01f, 0.0f, 3.0f);
 	RegisterFloatProperty("CookAnimationSpeed", "調理の再生速度", mCookAnimationSpeed, 0.01f, 0.0f, 3.0f);
 
-	RegisterStringProperty("NeckBone", "首のボーン", mLookAtSettings.neckNodeName);
-	RegisterStringProperty("HeadBone", "頭のボーン", mLookAtSettings.headNodeName);
-	RegisterFloatProperty("NeckLookShare", "首の回転の分担", mLookAtSettings.neckShare, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MaxLookYaw", "最大ヨー角", mLookAtSettings.maxYawDegrees, 1.0f, 0.0f, 180.0f);
-	RegisterFloatProperty("MaxLookPitch", "最大ピッチ角", mLookAtSettings.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
 	RegisterFloatProperty("LookBlendSpeed", "注視の切り替え速度", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
 	RegisterFloatProperty("LookFollowSpeed", "注視位置の追従速度", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
 	RegisterFloatProperty("SuspicionForFullLook", "完全に注視する疑念度", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
@@ -303,12 +297,12 @@ void EnemyAnimator::UpdatePeekArm()
 /**
  * @details
  * - 注目する位置と、そちらへ頭を向ける割合を求める
- * - 経過時間に合わせて位置と割合を目標値に近づけ、頭を向ける必要があれば Renderer に渡す
+ * - 経過時間に合わせて注目する位置と割合を目標値に近づけ、必要な間は LookAtIK に位置と割合を渡す
  */
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
-	auto* animator = mOwner->GetComponent<Animator>();
-	if (!animator)
+	auto* lookAt = mOwner->GetComponent<LookAtIK>();
+	if (!lookAt)
 	{
 		return;
 	}
@@ -338,7 +332,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	{
 		return;
 	}
-	animator->SetLookAt(mLookPosition, mLookWeight, mLookAtSettings);
+	lookAt->SetTarget(mLookPosition, mLookWeight);
 }
 
 /**
@@ -393,12 +387,22 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 	return 0.0f;
 }
 
-/** @brief 設定された頭の骨の名前を Animator に渡し、評価した骨の位置と正面方向を読む */
+/**
+ * @details
+ * - 接続中のモデルの対応表から、頭の役割に割り当てられた骨名を得る。
+ * - 骨名が見つかれば、評価済みの姿勢から頭の位置と正面を取得する。
+ */
 bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 	bool useEvaluatedPlacement) const
 {
-	auto* animator = mOwner->GetComponent<Animator>();
-	return animator && animator->TryGetNodeWorldPose(mLookAtSettings.headNodeName, position, forward, useEvaluatedPlacement);
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!animator) return false;
+
+	const auto rig = animator->GetHumanoidRig();
+	if (!rig) return false;
+
+	const auto* head = rig->FindNodeName(HumanBone::Head);
+	return head && animator->TryGetNodeWorldPose(*head, position, forward, useEvaluatedPlacement);
 }
 
 /**

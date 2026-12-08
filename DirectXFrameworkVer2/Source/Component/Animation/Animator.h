@@ -6,6 +6,7 @@
 #include "PoseRecord.h"
 
 class HumanoidRig;
+struct PoseModifierContext;
 
 /**
  * @brief モデルの差し替えや配置の編集を、次の姿勢評価へ渡すための値
@@ -139,13 +140,6 @@ public:
 	bool TryGetNodeWorldPose(const std::string& nodeName, DirectX::SimpleMath::Vector3& position,
 		DirectX::SimpleMath::Vector3& forward, bool useEvaluatedPlacement = false) const;
 	/**
-	 * @brief 次に姿勢を求めるときに首と頭を目標へ向ける
-	 * @param targetPosition 見る位置（ワールド座標）
-	 * @param weight アニメーション本来の向きから目標の向きへの補間率（0～1）
-	 * @param settings 回す骨と可動範囲
-	 */
-	void SetLookAt(const DirectX::SimpleMath::Vector3& targetPosition, float weight, const LookAtSettings& settings);
-	/**
 	 * @brief 次に姿勢を求めるときに腕を曲げ直し、手首を指定量だけずらす
 	 * @param wristOffset アニメーションの手首の位置からずらす量（ワールド空間）
 	 * @param weight ずらす量に掛ける割合（0～1）
@@ -157,26 +151,6 @@ public:
 
 
 private:
-	/**
-	 * @brief バインド姿勢を基準に、ノードのローカル空間で体の正面に当たる軸を求める
-	 * @param mesh バインド姿勢を持つモデル
-	 * @param nodeIndex ノード番号
-	 * @param bodyForward 体の正面を表す水平な単位ベクトル（ワールド空間）
-	 * @param worldToRoot ワールド空間からモデルのルート空間への変換
-	 * @return ノードのローカル空間での正面方向。拡大率によっては単位ベクトルにならない
-	 */
-	static DirectX::SimpleMath::Vector3 CalculateNodeLocalForward(const SkeletalMesh& mesh, int nodeIndex,
-		const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot);
-
-	/** @brief そのフレームで依頼された視線の目標と可動範囲 */
-	struct LookAtRequest
-	{
-		std::uint64_t frame;	///< 指定されたランタイム更新のフレーム番号
-		DirectX::SimpleMath::Vector3 target;	///< 見る位置（ワールド座標）
-		float weight;	///< アニメーション本来の向きからの補間率
-		LookAtSettings settings;	///< 回す骨と可動範囲
-	};
-
 	/** @brief そのフレームで依頼された手首のずれと腕の可動範囲 */
 	struct LimbIKRequest
 	{
@@ -186,8 +160,12 @@ private:
 		LimbIKSettings settings;	///< 回す骨と腕を伸ばしてよい割合
 	};
 
-	/** @brief モデルの入力が有効なら、現在の時刻と補正から姿勢を完成させる */
-	void EvaluatePose();
+	/**
+	 * @brief モデルの入力が有効なら、現在の時刻と補正から姿勢を完成させる
+	 * @param deltaTime 姿勢評価に渡された経過時間（秒）
+	 * @param isRuntime Play の後更新で姿勢を評価している場合は true
+	 */
+	void EvaluatePose(float deltaTime, bool isRuntime);
 	/**
 	 * @brief 完成した姿勢に対応する再生時刻・攻撃区間・配置を記録する
 	 * @param mesh 姿勢を評価したモデル
@@ -212,13 +190,10 @@ private:
 	void ApplyLimbIK(const SkeletalMesh& mesh, const DirectX::SimpleMath::Matrix& modelToWorld,
 		std::vector<DirectX::SimpleMath::Matrix>& nodePose, const DirectX::SimpleMath::Vector3& wristOffset, float weight);
 	/**
-	 * @brief 可動範囲内で首と頭に回転を分担させ、目標へ視線を向ける
-	 * @param mesh 首と頭の骨の階層を持つモデル
-	 * @param modelToWorld モデルからワールド空間への変換
-	 * @param nodePose 補正する姿勢行列
+	 * @brief 同じ GameObject の姿勢補正を、補正順に適用する
+	 * @param context 補正する姿勢と、評価に使うモデルおよび配置
 	 */
-	void ApplyLookAt(const SkeletalMesh& mesh, const DirectX::SimpleMath::Matrix& modelToWorld,
-		std::vector<DirectX::SimpleMath::Matrix>& nodePose);
+	void ApplyPoseModifiers(PoseModifierContext& context);
 	/** @brief 今回の再生更新で通過したイベントを同じ GameObject の受け取り側へ通知する */
 	void DispatchAnimationEvents();
 	std::weak_ptr<const AnimationPoseSource> mPoseSource;	///< モデルの持ち主が外れたら失効する姿勢入力
@@ -229,12 +204,8 @@ private:
 	std::uint64_t mEvaluatedModelRevision = 0;	///< 最後の姿勢を作ったモデルの版
 	DirectX::SimpleMath::Matrix mPoseRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< 描画パス間で共有する評価時点の配置
 	DirectX::SimpleMath::Vector3 mPoseBodyForward = DirectX::SimpleMath::Vector3::Zero;	///< 描画時の視線を求めるために記録する体の正面
-	std::optional<LookAtRequest> mPendingLookAt;	///< 通常更新で受け取り、後更新で消費する視線の指定
 	std::optional<LimbIKRequest> mPendingLimbIK;	///< 通常更新で受け取り、後更新で消費する腕の指定
 	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	///< クリップを混ぜたローカル姿勢。毎回の確保を避けるため保持する
-	LookAtSettings mLookAtSettings;	///< 首と頭の骨、視線の可動範囲
-	DirectX::SimpleMath::Vector3 mLookAtTarget = DirectX::SimpleMath::Vector3::Zero;	///< 見る位置（ワールド座標）
-	float mLookAtWeight = 0.0f;	///< 最後の視線の補間率。Pause で同じ目標を解き直すときにも使う
 	LimbIKSettings mLimbIKSettings;	///< 腕を曲げ直す骨と、腕を伸ばしてよい割合
 	DirectX::SimpleMath::Vector3 mLimbIKWristOffset = DirectX::SimpleMath::Vector3::Zero;	///< 手首をずらす量（ワールド空間）
 	float mLimbIKWeight = 0.0f;	///< 最後に適用した腕の IK の重み。Pause で同じ指定を使う

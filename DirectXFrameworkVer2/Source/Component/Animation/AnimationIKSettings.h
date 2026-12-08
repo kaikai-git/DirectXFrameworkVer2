@@ -3,18 +3,6 @@
 #include <string>
 
 /**
- * @brief 首と頭を目標へ向ける視線制御の設定
- */
-struct LookAtSettings
-{
-	std::string neckNodeName = "neck";	///< 首のノード名。空の場合は頭だけを回す
-	std::string headNodeName = "head";	///< 頭のノード名。このノードの正面を視線とみなす
-	float neckShare = 0.4f;				///< 向きを変える角度のうち首が受け持つ割合（0～1）。残りを頭が受け持つ
-	float maxYawDegrees = 70.0f;		///< 体の正面から左右へ向けられる最大角度
-	float maxPitchDegrees = 40.0f;		///< 水平から上下へ向けられる最大角度
-};
-
-/**
  * @brief 肩・肘・手首の2本の骨で、手首を目標へ合わせる腕のIKの設定
  *
  * 既定値はWardenの左腕の骨の名前。

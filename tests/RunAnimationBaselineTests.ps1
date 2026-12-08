@@ -33,24 +33,52 @@ function Get-AnimatorExpectedJson([string]$original) {
         return $indent + '{' + $eol + ($animator -join $eol) + $eol + $indent + '},' + $eol + $indent + '{' + $eol + ($renderer -join $eol) + $eol + $indent + '}'
     })
 }
+# E-1 で移した設定だけを書き換え、Warden の残りの保存内容を基準と照合する。
+function Get-LookAtExpectedJson([string]$original) {
+    $eol = if ($original.Contains([Environment]::NewLine)) { [Environment]::NewLine } else { [string][char]10 }
+    $component = '(?ms)^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "EnemyAnimator",\r?\n(?:(?!^    \}).)*?^    \}'
+    $old = [regex]::Match($original, $component)
+    if (!$old.Success) { throw '基準に Warden の EnemyAnimator がありません。' }
+
+    $settings = @([regex]::Matches($old.Value, '(?m)^     "(?:MaxLookPitch|MaxLookYaw|NeckLookShare)": [^,\r\n]+,') |
+        ForEach-Object { $_.Value })
+    if ($settings.Count -ne 3) { throw '基準に Warden の顔向け設定が3件ありません。' }
+    $fields = '(?m)^     "(?:HeadBone|NeckBone|MaxLookPitch|MaxLookYaw|NeckLookShare)": [^\r\n]*\r?\n'
+    $original = $original.Replace($old.Value, [regex]::Replace($old.Value, $fields, ''))
+
+    $component = '(?ms)^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "Animator"\r?\n^    \},\r?\n(?=    \{\r?\n(?:(?!^    \}).)*?^     "ModelPass": "Warden_Mesh_v30",)'
+    $animator = [regex]::Match($original, $component)
+    if (!$animator.Success) { throw '基準に Warden の Animator がありません。' }
+    $lookAt = (@('    {', '     "Enable": true,') + $settings + @('     "Type": "LookAtIK"', '    },', '')) -join $eol
+    return $original.Insert($animator.Index + $animator.Length, $lookAt)
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $expectedText = [IO.File]::ReadAllText($file.FullName)
-    if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
+    if ($file.Name -eq 'NPCTestScene.json') {
+        # このシーンの保存値は、カメラ・家具の変更が入った c0cf5b87 の E-1 実装前の実測値を使う。
+        $expectedText = Get-LookAtExpectedJson ([IO.File]::ReadAllText((Join-Path $expected 'E-1\NPCTestScene.json')))
+        if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
+    }
+    elseif ($file.Name -in @('AlphaScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
         $expectedText = Get-AnimatorExpectedJson $expectedText
-        if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json')) {
+        if ($file.Name -eq 'AlphaScene.json') {
             # Warden に追加した有効な音声部品1件を含めて、並び順も他の保存値も照合する。
             $eol = if ($expectedText.Contains("`r`n")) { "`r`n" } else { "`n" }
             $tail = @('    }', '   ],', '   "Layer": 1,', '   "Name": "Enemy",') -join $eol
             $sound = @('    },', '    {', '     "Enable": true,', '     "Type": "AnimationEventSound"') -join $eol
             $expectedText = $expectedText.Replace($tail, $sound + $eol + $tail)
         }
+        if ($file.Name -in @('AlphaScene.json', 'DebugScene.json')) {
+            $expectedText = Get-LookAtExpectedJson $expectedText
+        }
         if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
     }
     elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and
         (Get-FileHash -LiteralPath $observed).Hash -eq (Get-FileHash -LiteralPath $file.FullName).Hash) { continue }
     # A-8で変更を認めた3体の設定と、固定入力でのプレイヤーの空振りだけを期待値に反映する。
-    if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json')) {
+    if ($file.Name -in @('AlphaScene.json', 'DebugScene.json')) {
         $original = $expectedText
         $line = '     "AttackRange": 11.399999618530273,'
         $eol = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }

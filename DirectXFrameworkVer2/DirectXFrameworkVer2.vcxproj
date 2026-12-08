@@ -339,10 +339,12 @@
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
     <ClCompile Include="Source\Component\Animation\Animator.cpp" />
+    <ClCompile Include="Source\Component\Animation\LookAtIK.cpp" />
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
     <ClCompile Include="Source\System\Animation\HumanoidRig.cpp" />
+    <ClCompile Include="Source\System\Animation\LookAtSolver.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
@@ -595,6 +597,8 @@
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
     <ClInclude Include="Source\Component\Animation\AnimationIKSettings.h" />
     <ClInclude Include="Source\Component\Animation\Animator.h" />
+    <ClInclude Include="Source\Component\Animation\IPoseModifier.h" />
+    <ClInclude Include="Source\Component\Animation\LookAtIK.h" />
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
@@ -603,6 +607,7 @@
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
     <ClInclude Include="Source\System\Animation\HumanoidRig.h" />
+    <ClInclude Include="Source\System\Animation\LookAtSolver.h" />
     <ClInclude Include="Source\System\Animation\TimeCurve.h" />
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />

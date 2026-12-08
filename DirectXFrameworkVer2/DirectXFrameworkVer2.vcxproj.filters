@@ -328,6 +328,9 @@
     <ClCompile Include="Source\Component\Animation\Animator.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Animation\LookAtIK.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
@@ -386,6 +389,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Animation\HumanoidRig.cpp">
+      <Filter>System\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Animation\LookAtSolver.cpp">
       <Filter>System\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp">
@@ -978,6 +984,12 @@
     <ClInclude Include="Source\Component\Animation\Animator.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Animation\IPoseModifier.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\LookAtIK.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
@@ -1054,6 +1066,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Animation\HumanoidRig.h">
+      <Filter>System\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Animation\LookAtSolver.h">
       <Filter>System\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Animation\TimeCurve.h">

@@ -7,6 +7,8 @@
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
+#include "Animation/LookAtIK.h"
+#include "System/Animation/HumanoidRig.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
@@ -39,10 +41,11 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneの敵で、視覚が体の正面ではなく首を回した後の顔の向きで判定されることを確かめる
-	 *
-	 * 周りに何も無い場所へ敵とプレイヤーを移し、体の視野角の外・首を回せば届く角度にプレイヤーを置く。
-	 * 首を回す前は見えず、首をプレイヤーへ向けた後は見えることで、視野の向きが顔に従っていることを確かめる。
+	 * @brief AlphaScene の敵で、顔向け後の頭の向きと視野を検証する
+	 * @details
+	 * - 敵とプレイヤーを遮蔽物のない位置に移し、頭の姿勢に従って視野の範囲が変わることを確かめる。
+	 * - 描画用の目の位置、視野の境界、Pause 中と目標を受け取らないフレームの頭の向きを比較する。
+	 * - 首の割り当てを外した場合と、頭を特定できない場合の骨の姿勢を比較する。
 	 */
 	void TestVisionFollowsHead()
 	{
@@ -62,7 +65,8 @@ namespace
 		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
 		auto* animator = enemy->GetComponent<EnemyAnimator>();
 		auto* vision = enemy->GetComponent<EnemyVision>();
-		Require(meshRenderer && animator && vision, "Enemy must have its skeletal mesh, animator and vision");
+		auto* lookAt = enemy->GetComponent<LookAtIK>();
+		Require(meshRenderer && animator && vision && lookAt, "Enemy must have its skeletal mesh, animator, vision and LookAtIK");
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "AlphaScene must contain the player");
 
@@ -78,7 +82,7 @@ namespace
 		bodyForward.y = 0.0f;
 		bodyForward.Normalize();
 
-		// 視野角109度の半分（54.5度）より外で、首の可動範囲70度で届く75度の方向に置く。
+		// 体の視野半角54.5度の外側にプレイヤーを置き、顔を70度回すと視野に入ることを確かめる。
 		constexpr float PlayerAngleDegrees = 75.0f;
 		const Vector3 toPlayer = Vector3::TransformNormal(
 			bodyForward, Matrix::CreateRotationY(DirectX::XMConvertToRadians(PlayerAngleDegrees)));
@@ -116,7 +120,7 @@ namespace
 
 		// 首をプレイヤーへ向けると、顔の向きが可動範囲の端まで回り、同じ位置のプレイヤーが視野に入る。
 		StepRuntime(meshRenderer->GetOwner()->GetComponent<Animator>(), 0.0f);
-		playback->SetLookAt(playerPosition + Vector3::UnitY * 10.0f, 1.0f, LookAtSettings{});
+		lookAt->SetTarget(playerPosition + Vector3::UnitY * 10.0f, 1.0f);
 		playback->LateUpdateRuntime(1.0f / 60.0f);
 		Require(animator->TryGetHeadPose(headPosition, headForward), "Turned head must be available before drawing");
 		Require(vision->TryGetEyePose(view, true) && HorizontalAngleDegrees(view.forward, headForward) < 0.1f,
@@ -126,6 +130,51 @@ namespace
 		Require(std::fabs(turnedYaw - 70.0f) < 2.0f, "Head must turn to its yaw limit toward the player");
 		StepRuntime(vision, 0.0f);
 		Require(vision->CanSeeTarget(), "Player in front of the turned face must be seen");
+
+		// 視野の境目は、顔の水平な正面から視野角の半分だけ離れた位置にある。
+		const float halfViewAngle = vision->GetViewAngle() * 0.5f;
+		const auto pointAtAngle = [&view](float degrees)
+		{
+			return view.position + Vector3::TransformNormal(
+				view.forward, Matrix::CreateRotationY(DirectX::XMConvertToRadians(degrees))) * 15.0f;
+		};
+		Require(vision->IsPointInsideVision(view, pointAtAngle(halfViewAngle - 0.1f)), "Point just inside the turned view");
+		Require(!vision->IsPointInsideVision(view, pointAtAngle(halfViewAngle + 0.1f)), "Point just outside the turned view");
+
+		playback->LateUpdateEditor(0.0f);
+		Require(animator->TryGetHeadPose(headPosition, headForward) &&
+			std::fabs(HorizontalAngleDegrees(bodyForward, headForward) - turnedYaw) < 0.1f,
+			"Pause must preserve the last look target");
+
+		StepRuntime(playback, 0.0f);
+		playback->LateUpdateRuntime(1.0f / 60.0f);
+		Require(animator->TryGetHeadPose(headPosition, headForward) &&
+			HorizontalAngleDegrees(bodyForward, headForward) < turnedYaw - 20.0f,
+			"A runtime frame without a look target must use the clip pose");
+
+		const auto* mesh = meshRenderer->GetMesh();
+		const auto* clipPose = playback->GetFinalPose();
+		Require(mesh && clipPose, "Model pose for checking optional neck");
+		const int headIndex = mesh->FindNodeIndex("head");
+		const int neckIndex = mesh->FindNodeIndex("neck");
+		Require(headIndex >= 0 && neckIndex >= 0, "Head and neck in the test model");
+		HumanoidRig headOnly;
+		headOnly.SetNodeName(HumanBone::Head, "head");
+		auto nodePose = *clipPose;
+		PoseModifierContext context{nodePose, *mesh, &headOnly, playback->GetPoseRenderWorldMatrix(), 1.0f / 60.0f, true};
+
+		// 首の役割だけを外した対応表で、首を動かさずに頭を回せることを確かめる。
+		lookAt->SetTarget(playerPosition + Vector3::UnitY * 10.0f, 1.0f);
+		lookAt->ModifyPose(context);
+		Require(nodePose[neckIndex] == (*clipPose)[neckIndex], "Head-only rig must leave the neck unchanged");
+		Require(nodePose[headIndex] != (*clipPose)[headIndex], "Head-only rig must still turn the head");
+
+		// 頭の割り当てが見つからない場合は、補正を掛けずにクリップの姿勢を保つ。
+		nodePose = *clipPose;
+		context.rig = nullptr;
+		lookAt->SetTarget(playerPosition + Vector3::UnitY * 10.0f, 1.0f);
+		lookAt->ModifyPose(context);
+		Require(nodePose == *clipPose, "Missing head must leave the clip pose unchanged");
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
