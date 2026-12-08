@@ -146,6 +146,8 @@ void SkeletalMesh::AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, floa
  */
 bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
 {
+	// モデルを読み直すと、以前のノード名の対応表は新しいモデルには使えない。
+	mHumanoidRigAsset.store(nullptr);
 	mVertices.clear();
 	mIndices.clear();
 	mSkinnedVertices.clear();
@@ -670,6 +672,12 @@ int SkeletalMesh::FindNodeIndex(const std::string& nodeName) const
 {
 	const auto found = mNodeMap.find(nodeName);
 	return found != mNodeMap.end() ? found->second : -1;
+}
+
+bool SkeletalMesh::HasUniqueNodeName(const std::string& nodeName) const
+{
+	// FindNodeIndex は同名ノードを1つ返すため、対応表の検証ではモデル全体の出現数を確認する。
+	return !nodeName.empty() && std::ranges::count(mNodes, nodeName, &Node::name) == 1;
 }
 
 bool SkeletalMesh::CollectNodeVertexPositions(

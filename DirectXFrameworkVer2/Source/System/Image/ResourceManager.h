@@ -7,6 +7,8 @@
 #include "StaticMesh.h"
 #include "SkeletalMesh.h"
 
+class HumanoidRig;
+
 // ロード画面の裏でワーカーがシーンを生成するため、キャッシュはメインスレッドとワーカーの両方から使われる。
 // mapの読み書きはsCacheMutexで守り、時間のかかるファイルの読み込みはロックの外で行う（SceneBuilder参照）。
 class ResourceManager
@@ -35,6 +37,15 @@ public:
 	 * @return 読み込んだスケルタルメッシュ。失敗時はnullptr
 	 */
 	static std::shared_ptr<SkeletalMesh> LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory);
+
+	/**
+	 * @brief モデル横の .rig.json に対応表を保存し、同じモデルを使う全インスタンスへ公開する
+	 * @param mesh ResourceManager が読み込み、Inspector が編集中のモデル
+	 * @param rig そのモデルのノード名を使った対応表
+	 * @return ファイルへの保存と共有する対応表の更新が成功した場合は true
+	 * @details Inspector と同じメインスレッドから呼ぶ。
+	 */
+	static bool SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig);
 
 	/**
 	 * @brief アニメーションクリップを一度だけ読み込み、全描画インスタンスで共有する

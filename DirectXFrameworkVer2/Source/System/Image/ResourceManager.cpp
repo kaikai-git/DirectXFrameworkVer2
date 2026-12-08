@@ -1,6 +1,8 @@
 ﻿#include "ResourceManager.h"
 #include "AnimationEvent.h"
+#include "System/Animation/HumanoidRig.h"
 #include <cassert>
+#include <filesystem>
 #include <utility>
 
 // static メンバの定義
@@ -42,6 +44,42 @@ namespace
 		// ロックを外している間に別のスレッドが同じパスを登録していた場合は、そちらを返して全員が同じインスタンスを共有する。
 		// こちらの読み込みは無駄になるが、同じファイルを同時に求めることはまれなので、待ち合わせの仕組みより単純さを優先する。
 		return cache.try_emplace(path, std::move(loaded)).first->second;
+	}
+	/**
+	 * @brief モデル横の対応表を読み込み、ゲームに渡せる割り当てと Inspector の診断情報を作る
+	 * @param modelPath モデルファイルのパス
+	 * @param mesh ノード名を検証するための読み込み済みモデル
+	 * @return モデルと一緒に公開する読み取り専用のデータ
+	 * @details
+	 * - ファイルがない場合や読めない場合は、それぞれの状態を記録し、Inspector 用の候補を推測する。
+	 * - ファイルを読めた場合は、モデル内で一意に特定できない名前を役割ごとに記録する。
+	 */
+	std::shared_ptr<const HumanoidRigAsset> LoadHumanoidRigAsset(const std::string& modelPath, const SkeletalMesh& mesh)
+	{
+		const auto filePath = HumanoidRig::MakeFilePath(modelPath);
+		std::error_code error;
+		const bool exists = std::filesystem::exists(filePath, error);
+		HumanoidRig rig;
+		if (error || !exists || !rig.Load(filePath))
+		{
+			// Inspector が「まだ保存していない」と「保存済みファイルを読めない」を区別できるようにする。
+			const auto status = !error && !exists ? HumanoidRigFileStatus::Missing : HumanoidRigFileStatus::Failed;
+			return std::make_shared<const HumanoidRigAsset>(
+				HumanoidRigAsset{filePath, status, std::make_shared<const HumanoidRig>(HumanoidRig::Guess(mesh)), {}});
+		}
+
+		HumanoidRig verified;
+		std::map<HumanBone, std::string> unresolvedNodes;
+		for (const auto& [role, name] : rig.GetAssignments())
+		{
+			// Animator には安全に引ける名前を渡し、元の名前は Inspector で修正箇所が分かるように残す。
+			if (mesh.HasUniqueNodeName(name)) verified.SetNodeName(role, name);
+			else unresolvedNodes.emplace(role, name);
+		}
+
+		return std::make_shared<const HumanoidRigAsset>(
+			HumanoidRigAsset{filePath, HumanoidRigFileStatus::Loaded,
+				std::make_shared<const HumanoidRig>(std::move(verified)), std::move(unresolvedNodes)});
 	}
 }
 
@@ -100,8 +138,34 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
 		{
 			auto mesh = std::make_shared<SkeletalMesh>();
 			if (!mesh->Load(path, textureDirectory)) return nullptr;
+			// キャッシュがモデルを他のスレッドに返す前に、モデルと対応表を同じ組として完成させる。
+			mesh->mHumanoidRigAsset.store(LoadHumanoidRigAsset(path, *mesh));
 			return mesh;
 		});
+}
+
+/**
+ * @details
+ * - 編集された役割のノード名を、モデル内で一意に特定できるか確かめる。
+ * - 対応表を .rig.json に書き、保存が成功してから新しい値を公開する。
+ */
+bool ResourceManager::SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig)
+{
+	const auto current = mesh.GetHumanoidRigAsset();
+	if (!current) return false;
+
+	for (const auto& [role, name] : rig.GetAssignments())
+	{
+		// 名前がモデルから引けないと Animator が役割を使えないため、ファイルを書き換える前に検証する。
+		if (!mesh.HasUniqueNodeName(name)) return false;
+	}
+	const auto saved = std::make_shared<const HumanoidRigAsset>(
+		HumanoidRigAsset{current->filePath, HumanoidRigFileStatus::Loaded, std::make_shared<const HumanoidRig>(rig), {}});
+	if (!saved->rig->Save(current->filePath)) return false;
+
+	// 以前の対応表を参照中の呼び出し元が、その表を最後まで読み取れるように共有ポインタごと差し替える。
+	mesh.mHumanoidRigAsset.store(saved);
+	return true;
 }
 
 /**

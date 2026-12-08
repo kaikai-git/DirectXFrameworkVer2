@@ -15,6 +15,53 @@
 
 using namespace DirectX::SimpleMath;
 
+namespace
+{
+	constexpr std::pair<HumanBone, const char*> RigRoleLabels[] = {
+		{HumanBone::Hips, "腰"}, {HumanBone::Spine, "背骨"}, {HumanBone::Chest, "胸"},
+		{HumanBone::Neck, "首"}, {HumanBone::Head, "頭"},
+		{HumanBone::LeftShoulder, "左肩"}, {HumanBone::LeftUpperArm, "左上腕"},
+		{HumanBone::LeftLowerArm, "左前腕"}, {HumanBone::LeftLowerArmTwist, "左前腕のねじれ"}, {HumanBone::LeftHand, "左手"},
+		{HumanBone::RightShoulder, "右肩"}, {HumanBone::RightUpperArm, "右上腕"},
+		{HumanBone::RightLowerArm, "右前腕"}, {HumanBone::RightLowerArmTwist, "右前腕のねじれ"}, {HumanBone::RightHand, "右手"},
+	};
+
+	/**
+	 * @brief 1つの役割について、モデル内のノードを選ぶ欄を表示する
+	 * @param label 役割の表示名
+	 * @param mesh 選択肢のノード名を持つモデル
+	 * @param emptyLabel 現在の役割にノードが未登録の場合に表示する文言
+	 * @param selection 現在のノード名。選択が変われば新しいノード名か空文字列を書き込む
+	 * @return Inspector で役割の割り当てが変われば true
+	 * @details
+	 * - 現在のノード名か未割り当ての文言を表示し、欄が閉じていれば終了する。
+	 * - 未割り当てと、モデル内で一意に特定できるノード名を選択肢に出す。
+	 */
+	bool DrawRigRole(const char* label, const SkeletalMesh& mesh, const char* emptyLabel, std::string& selection)
+	{
+		const char* preview = selection.empty() ? emptyLabel : selection.c_str();
+		if (!ImGui::BeginCombo(label, preview)) return false;
+
+		bool changed = ImGui::Selectable("未割り当て", selection.empty()) && !selection.empty();
+		if (changed) selection.clear();
+		for (int node = 0; node < mesh.GetNodeCount(); ++node)
+		{
+			const auto& name = mesh.GetNodeName(node);
+			// 同名ノードは保存した名前で区別できないため、Inspector の選択肢から除く。
+			if (!mesh.HasUniqueNodeName(name)) continue;
+			ImGui::PushID(node);
+			if (ImGui::Selectable(name.c_str(), selection == name) && selection != name)
+			{
+				selection = name;
+				changed = true;
+			}
+			ImGui::PopID();
+		}
+		ImGui::EndCombo();
+		return changed;
+	}
+}
+
 /**
  * @details
  * - 影とモデルの描画設定を Inspector と保存用に登録する
@@ -50,6 +97,13 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
  */
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
+	if (mCurrentModelKey != modelKey)
+	{
+		// 旧モデルの編集中のノード名を、新しいモデルの対応表として保存できないようにする。
+		mRigDraft.reset();
+		mRigEditSource.reset();
+		mRigSaveFailed = false;
+	}
 	mCurrentModelKey = modelKey;
 	mPendingModelKey.reset();
 	++mPoseSource->modelRevision;
@@ -320,6 +374,7 @@ void SkeletalMeshRenderer::UpdatePoseCorrection()
 /**
  * @details
  * - 描画設定とモデルの選択を反映する
+ * - 表示中のモデルの骨対応表を編集する欄を表示する
  * - Animator があればクリップのイベント欄と腕の IK のプレビューを表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
@@ -337,6 +392,7 @@ void SkeletalMeshRenderer::DebugComponent()
 		mPendingModelKey = std::move(selectedModelKey);
 	}
 
+	DrawHumanoidRigEditor();
 	if (auto* animator = mOwner->GetComponent<Animator>())
 	{
 		DrawAnimationEventEditor(*animator);
@@ -346,6 +402,92 @@ void SkeletalMeshRenderer::DebugComponent()
 	{
 		ImGui::TextDisabled("Animator がありません");
 	}
+}
+
+/**
+ * @details
+ * - 現在のモデルの読み込み結果を取得し、未保存の候補や読み込みエラーを表示する。
+ * - 役割ごとにモデルのノードを選び、選択結果は編集中の対応表に入れる。
+ * - Inspector の保存操作を受けて、編集中の対応表をファイルとモデルに反映する。
+ */
+void SkeletalMeshRenderer::DrawHumanoidRigEditor()
+{
+	if (!mMesh || !ImGui::CollapsingHeader("骨の役割")) return;
+	const auto asset = mMesh->GetHumanoidRigAsset();
+	if (!asset) return;
+
+	if (mRigDraft && mRigEditSource != asset)
+	{
+		// 別の Inspector が保存した対応表を、以前の対応表から作った編集内容で上書きしないようにする。
+		ImGui::TextWrapped("このモデルの対応表が別の Inspector で更新されました。");
+		if (ImGui::Button("編集を破棄して保存済みの対応表を表示"))
+		{
+			mRigDraft.reset();
+			mRigSaveFailed = false;
+		}
+		return;
+	}
+	mRigEditSource = asset;
+
+	const bool isSaved = asset->status == HumanoidRigFileStatus::Loaded;
+	if (asset->status == HumanoidRigFileStatus::Failed)
+	{
+		ImGui::TextWrapped("対応表の読み込みに失敗しました。モデルの骨名から推測した候補を表示しています。");
+	}
+	else if (!isSaved)
+	{
+		ImGui::TextWrapped("このモデルには保存済みの対応表がありません。推測した候補を表示しています。");
+	}
+
+	bool hasUnresolvedNode = false;
+	for (const auto& [role, label] : RigRoleLabels)
+	{
+		const HumanoidRig& rig = mRigDraft ? *mRigDraft : *asset->rig;
+		const auto* nodeName = rig.FindNodeName(role);
+		if (!mRigDraft)
+		{
+			// 読み込んだ名前がモデルから引けない場合も、修正すべき役割と元の名前を Inspector に出す。
+			const auto unresolved = asset->unresolvedNodes.find(role);
+			if (unresolved != asset->unresolvedNodes.end()) nodeName = &unresolved->second;
+		}
+		std::string selection;
+		if (nodeName) selection = *nodeName;
+		const char* emptyLabel = isSaved || mRigDraft ? "未割り当て" : "推測候補なし";
+		if (DrawRigRole(label, *mMesh, emptyLabel, selection))
+		{
+			if (!mRigDraft)
+			{
+				// 保存済みの対応表は複数の Animator が読むため、Inspector は専用のコピーを編集する。
+				mRigDraft = *asset->rig;
+				for (const auto& [unresolvedRole, name] : asset->unresolvedNodes)
+					mRigDraft->SetNodeName(unresolvedRole, name);
+			}
+			mRigDraft->SetNodeName(role, selection);
+			mRigSaveFailed = false;
+		}
+		if (!selection.empty() && !mMesh->HasUniqueNodeName(selection))
+		{
+			ImGui::TextWrapped("%s に記録されたノードをモデル内で特定できません。", label);
+			hasUnresolvedNode = true;
+		}
+	}
+
+	ImGui::BeginDisabled(hasUnresolvedNode || (isSaved && !mRigDraft));
+	if (ImGui::Button("対応表を保存"))
+	{
+		if (ResourceManager::SaveHumanoidRig(*mMesh, mRigDraft ? *mRigDraft : *asset->rig))
+		{
+			// 次の Inspector 描画から全インスタンスが共有する保存済みの対応表を表示する。
+			mRigDraft.reset();
+			mRigSaveFailed = false;
+		}
+		else
+		{
+			mRigSaveFailed = true;
+		}
+	}
+	ImGui::EndDisabled();
+	if (mRigSaveFailed) ImGui::TextWrapped("対応表を保存できませんでした。%s", asset->filePath.c_str());
 }
 
 /**

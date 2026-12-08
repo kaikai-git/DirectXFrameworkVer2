@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include "Texture.h"
 #include <array>
+#include <atomic>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -11,6 +12,8 @@
 
 // 読み込み処理の引数にだけ使うため、Assimpのヘッダーを利用側へ広げないよう前方宣言に留める。
 struct aiNode;
+struct HumanoidRigAsset;
+class ResourceManager;
 
 /**
  * @brief	スケルタルモデルを管理するクラス
@@ -163,6 +166,10 @@ public:
 	 * @return ノード番号。見つからない場合は-1
 	 */
 	int FindNodeIndex(const std::string& nodeName) const;
+	/** @return 指定した名前が空でなく、モデル内のノードを1つに特定できる場合は true */
+	bool HasUniqueNodeName(const std::string& nodeName) const;
+	/** @return モデルと一緒に公開された骨の対応表と読み込み結果 */
+	std::shared_ptr<const HumanoidRigAsset> GetHumanoidRigAsset() const { return mHumanoidRigAsset.load(); }
 
 	/**
 	 * @brief 指定ノードのボーンが主に動かす頂点を、バインドポーズからノード空間の位置へ変換して集める
@@ -199,6 +206,9 @@ public:
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures() const { return mTextures; }
 
 private:
+	friend class ResourceManager;
+	std::atomic<std::shared_ptr<const HumanoidRigAsset>> mHumanoidRigAsset{};	///< 読み込み・保存の成功後に ResourceManager が丸ごと差し替える対応表
+
 	/** @brief スキニングに使用するボーン情報 */
 	struct Bone
 	{

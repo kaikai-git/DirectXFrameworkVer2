@@ -5,6 +5,8 @@
 #include "Component.h"
 #include "PoseRecord.h"
 
+class HumanoidRig;
+
 /**
  * @brief モデルの差し替えや配置の編集を、次の姿勢評価へ渡すための値
  *
@@ -115,6 +117,8 @@ public:
 	const DirectX::SimpleMath::Matrix& GetPoseRenderWorldMatrix() const { return mPoseRenderWorld; }
 	/** @return 姿勢を評価できるモデルが登録されているなら true */
 	bool HasSkeleton() const;
+	/** @return 現在のモデルの保存済み骨対応表。未保存または読み込めなかった場合は nullptr */
+	std::shared_ptr<const HumanoidRig> GetHumanoidRig() const;
 	/**
 	 * @brief 最後に評価した姿勢から、指定した骨のワールド行列を取得する
 	 * @param nodeName 骨の名前

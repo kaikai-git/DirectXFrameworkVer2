@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <map>
+#include <memory>
 #include <string>
 
 class SkeletalMesh;
@@ -65,6 +66,26 @@ public:
 	 * @return 担当するノードを1つに絞れた役割と、そのノードの元の名前を登録した対応表
 	 */
 	static HumanoidRig Guess(const SkeletalMesh& mesh);
+	/** @return この対応表に登録した骨の役割とノード名の組 */
+	const std::map<HumanBone, std::string>& GetAssignments() const { return mNodeNames; }
+
 private:
 	std::map<HumanBone, std::string> mNodeNames;	///< 骨の役割ごとに登録したモデル内の元のノード名
+};
+
+/** @brief モデルに対応する .rig.json を確認した結果 */
+enum class HumanoidRigFileStatus
+{
+	Missing,	///< ファイルがなく、モデルから得た推測候補を表示する
+	Loaded,		///< ファイルの役割とノード名の組を読み込んだ
+	Failed,		///< ファイルを読み込めず、モデルから得た推測候補を表示する
+};
+
+/** @brief モデルを使う Animator と Inspector が共有する骨の対応表と読み込み結果 */
+struct HumanoidRigAsset
+{
+	std::string filePath;						///< モデルの横に置く .rig.json のパス
+	HumanoidRigFileStatus status;				///< 対応表ファイルの読み込み結果
+	std::shared_ptr<const HumanoidRig> rig;		///< モデルから引ける保存済みの割り当て、または Inspector に出す推測候補
+	std::map<HumanBone, std::string> unresolvedNodes;	///< 保存済みの役割のうち、モデル内で一意に特定できなかったノード名
 };

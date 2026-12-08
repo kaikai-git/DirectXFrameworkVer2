@@ -7,6 +7,7 @@
 #include "ResourceManager.h"
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
+#include "System/Animation/HumanoidRig.h"
 #include "System/GameLoop/GameTime.h"
 #include "Transform.h"
 #include "TwoBoneIK.h"
@@ -156,6 +157,22 @@ bool Animator::HasSkeleton() const
 {
 	const auto source = mPoseSource.lock();
 	return source && source->mesh;
+}
+
+/**
+ * @details
+ * - 現在接続されているモデルから対応表の読み込み結果を取得する。
+ * - ファイルから読み込めた場合だけ、モデルが共有する対応表を返す。
+ */
+std::shared_ptr<const HumanoidRig> Animator::GetHumanoidRig() const
+{
+	const auto source = mPoseSource.lock();
+	if (!source || !source->mesh) return nullptr;
+
+	// Inspector の推測候補がゲーム中の IK などに使われないよう、保存済みの対応表だけを公開する。
+	const auto asset = source->mesh->GetHumanoidRigAsset();
+	if (!asset || asset->status != HumanoidRigFileStatus::Loaded) return nullptr;
+	return asset->rig;
 }
 
 /**

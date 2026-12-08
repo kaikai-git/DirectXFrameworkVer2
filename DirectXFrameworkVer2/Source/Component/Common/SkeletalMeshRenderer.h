@@ -6,6 +6,7 @@
 #include "Material.h"
 #include "Shader.h"
 #include "SkeletalMesh.h"
+#include "System/Animation/HumanoidRig.h"
 #include "VertexBuffer.h"
 #include "IShadowCaster.h"
 #include <cstdint>
@@ -103,6 +104,8 @@ private:
 	 * @param animator 編集中のクリップと再生位置を管理する Animator
 	 */
 	void DrawAnimationEventEditor(Animator& animator);
+	/** @brief モデルに対応する骨の役割を Inspector で編集し、保存する */
+	void DrawHumanoidRigEditor();
 
 	/**
 	 * @brief 腕のIKをAIの指定なしで掛けて確かめるプレビューのGUIを表示する
@@ -136,6 +139,9 @@ private:
 
 	std::string mCurrentModelKey = "Default";
 	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルの登録名。次回更新で適用する
+	std::shared_ptr<const HumanoidRigAsset> mRigEditSource;	///< Inspector が編集を始めた時点の共有データ
+	std::optional<HumanoidRig> mRigDraft;	///< 保存するまでこの Inspector だけが持つ編集内容
+	bool mRigSaveFailed = false;	///< 編集中の対応表をファイルに保存できなかった場合は true
 	AnimationEventEditor mAnimationEventEditor;	//Inspectorで現在のクリップのイベントを編集するGUI。選択状態だけを持ち、保存しない
 	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	DirectX::SimpleMath::Matrix mLocalRenderMatrix = DirectX::SimpleMath::Matrix::Identity;	//正面補正の後、Transformの前に掛けるモデルだけの配置。SetLocalRenderMatrixで外部から指定し、保存しない

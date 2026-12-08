@@ -1,0 +1,57 @@
+{
+    "Version": 1,
+    "Bones": [
+        {
+            "Role": 0,
+            "NodeName": "Pelvis"
+        },
+        {
+            "Role": 1,
+            "NodeName": "Spine"
+        },
+        {
+            "Role": 2,
+            "NodeName": "Chest"
+        },
+        {
+            "Role": 3,
+            "NodeName": "Neck"
+        },
+        {
+            "Role": 4,
+            "NodeName": "Head"
+        },
+        {
+            "Role": 5,
+            "NodeName": "Clavicle.L"
+        },
+        {
+            "Role": 6,
+            "NodeName": "UpperArm.L"
+        },
+        {
+            "Role": 7,
+            "NodeName": "Forearm.L"
+        },
+        {
+            "Role": 9,
+            "NodeName": "Hand.L"
+        },
+        {
+            "Role": 10,
+            "NodeName": "Clavicle.R"
+        },
+        {
+            "Role": 11,
+            "NodeName": "UpperArm.R"
+        },
+        {
+            "Role": 12,
+            "NodeName": "Forearm.R"
+        },
+        {
+            "Role": 14,
+            "NodeName": "Hand.R"
+        }
+    ]
+}
