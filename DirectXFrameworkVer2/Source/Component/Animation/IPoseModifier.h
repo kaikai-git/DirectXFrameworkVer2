@@ -17,7 +17,7 @@ struct PoseModifierContext
 	bool isRuntime;	///< Play の後更新で姿勢を評価している場合は true
 };
 
-/** @brief クリップから作った骨の姿勢に、追加の補正を掛けるコンポーネントの入口 */
+/** @brief クリップから作った骨の姿勢に、追加の補正を掛けるインターフェイス */
 class IPoseModifier
 {
 public:

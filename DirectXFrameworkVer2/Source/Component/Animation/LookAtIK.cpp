@@ -10,7 +10,7 @@ using namespace DirectX::SimpleMath;
 
 LookAtIK::LookAtIK(GameObject* owner) : Component(owner, 0)
 {
-	RegisterFloatProperty("NeckLookShare", "首の回転の分担", mLimits.neckShare, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("NeckLookShare", "首で回す割合", mLimits.neckShare, 0.01f, 0.0f, 1.0f);
 	RegisterFloatProperty("MaxLookYaw", "最大ヨー角", mLimits.maxYawDegrees, 1.0f, 0.0f, 180.0f);
 	RegisterFloatProperty("MaxLookPitch", "最大ピッチ角", mLimits.maxPitchDegrees, 1.0f, 0.0f, 89.0f);
 }

@@ -7,10 +7,10 @@ class SkeletalMesh;
 
 namespace LookAtSolver
 {
-	/** @brief 首と頭で視線を合わせるときの回転の分担と可動範囲 */
+	/** @brief 顔を無理なく目標へ向けるため、首で回す割合と左右・上下の角度制限をまとめる */
 	struct Limits
 	{
-		float neckShare = 0.4f;	///< 首が受け持つ回転の割合（0～1）
+		float neckShare = 0.4f;	///< 必要な角度のうち首で回す割合。0.4 なら首で40%回し、頭で残りを合わせる
 		float maxYawDegrees = 70.0f;	///< 体の正面から左右へ向けられる最大角度（度）
 		float maxPitchDegrees = 40.0f;	///< 水平から上下へ向けられる最大角度（度）
 	};
@@ -27,7 +27,7 @@ namespace LookAtSolver
 		const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot);
 
 	/**
-	 * @brief 可動範囲内で首と頭に回転を分担させ、目標へ視線を向ける
+	 * @brief 可動範囲内で首を回し、残りの角度を頭で合わせて視線を目標へ向ける
 	 * @param mesh 骨の階層を持つモデル
 	 * @param modelToWorld モデルからワールド空間への変換
 	 * @param nodePose 補正する骨の姿勢行列
@@ -36,7 +36,7 @@ namespace LookAtSolver
 	 * @param bodyDirection 体の正面方向（ワールド空間）
 	 * @param target 見る位置（ワールド座標）
 	 * @param weight クリップの視線から目標の視線への補間率（0～1）
-	 * @param limits 首の分担と左右・上下の可動範囲
+	 * @param limits 首で回す割合と左右・上下の角度制限
 	 */
 	void Apply(const SkeletalMesh& mesh, const DirectX::SimpleMath::Matrix& modelToWorld,
 		std::vector<DirectX::SimpleMath::Matrix>& nodePose, int headIndex, int neckIndex,

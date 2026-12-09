@@ -140,8 +140,9 @@ void LookAtSolver::Apply(const SkeletalMesh& mesh, const Matrix& modelToWorld, s
 		animatedLook,
 		CalculateYawPitchRotation(animatedLook, clampedTarget, weight));
 
-	// 首だけ・頭だけで向くと関節が折れたように見えるため、首→頭の順に角度を分担させる。
+	// 首と頭の動きが自然につながるよう、首を先に回してから頭で残りの角度を合わせる。
 	// 各ボーンは残りの角度のうち自分の割合だけを回し、頭が残りをすべて受け持つことで最後に視線がdesiredLookと一致する。
+	/** @brief 首から頭の順に回すため、各骨の番号と、その骨で回す角度の割合をまとめる */
 	struct ChainBone
 	{
 		int nodeIndex;	///< 回転する骨の番号。負の値は骨がないことを表す
