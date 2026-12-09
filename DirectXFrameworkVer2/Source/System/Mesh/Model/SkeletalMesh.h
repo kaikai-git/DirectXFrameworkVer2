@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 // 読み込み処理の引数にだけ使うため、Assimpのヘッダーを利用側へ広げないよう前方宣言に留める。
@@ -170,6 +171,11 @@ public:
 	bool HasUniqueNodeName(const std::string& nodeName) const;
 	/** @return モデルと一緒に公開された骨の対応表と読み込み結果 */
 	std::shared_ptr<const HumanoidRigAsset> GetHumanoidRigAsset() const { return mHumanoidRigAsset.load(); }
+	/**
+	 * @brief モデルが共有する骨の対応表と読み込み結果を差し替える
+	 * @param asset 公開する読み取り専用の骨の対応表と読み込み結果
+	 */
+	void SetHumanoidRigAsset(std::shared_ptr<const HumanoidRigAsset> asset) { mHumanoidRigAsset.store(std::move(asset)); }
 
 	/**
 	 * @brief 指定ノードのボーンが主に動かす頂点を、バインドポーズからノード空間の位置へ変換して集める
@@ -206,8 +212,7 @@ public:
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures() const { return mTextures; }
 
 private:
-	friend class ResourceManager;
-	std::atomic<std::shared_ptr<const HumanoidRigAsset>> mHumanoidRigAsset{};	///< 読み込み・保存の成功後に ResourceManager が丸ごと差し替える対応表
+	std::atomic<std::shared_ptr<const HumanoidRigAsset>> mHumanoidRigAsset{};	///< モデルが共有する読み取り専用の骨の対応表と読み込み結果
 
 	/** @brief スキニングに使用するボーン情報 */
 	struct Bone

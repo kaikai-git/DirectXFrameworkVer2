@@ -45,8 +45,9 @@ namespace
 		// こちらの読み込みは無駄になるが、同じファイルを同時に求めることはまれなので、待ち合わせの仕組みより単純さを優先する。
 		return cache.try_emplace(path, std::move(loaded)).first->second;
 	}
+
 	/**
-	 * @brief モデル横の対応表を読み込み、ゲームに渡せる割り当てと Inspector の診断情報を作る
+	 * @brief モデルと同じフォルダ内の骨対応表を読み込み、骨の割り当てと、Inspector に表示する読み込み状態・モデル内で特定できなかった骨名を返す
 	 * @param modelPath モデルファイルのパス
 	 * @param mesh ノード名を検証するための読み込み済みモデル
 	 * @return モデルと一緒に公開する読み取り専用のデータ
@@ -139,7 +140,7 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
 			auto mesh = std::make_shared<SkeletalMesh>();
 			if (!mesh->Load(path, textureDirectory)) return nullptr;
 			// キャッシュがモデルを他のスレッドに返す前に、モデルと対応表を同じ組として完成させる。
-			mesh->mHumanoidRigAsset.store(LoadHumanoidRigAsset(path, *mesh));
+			mesh->SetHumanoidRigAsset(LoadHumanoidRigAsset(path, *mesh));
 			return mesh;
 		});
 }
@@ -164,7 +165,7 @@ bool ResourceManager::SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig
 	if (!saved->rig->Save(current->filePath)) return false;
 
 	// 以前の対応表を参照中の呼び出し元が、その表を最後まで読み取れるように共有ポインタごと差し替える。
-	mesh.mHumanoidRigAsset.store(saved);
+	mesh.SetHumanoidRigAsset(saved);
 	return true;
 }
 
