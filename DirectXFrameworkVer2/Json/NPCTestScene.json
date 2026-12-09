@@ -3620,6 +3620,7 @@
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,
+                    "GripPointUUID": "74edf1f9-f7dbab9c-d7c6fbea-913520e7",
                     "HeldPosition": {
                         "x": 0.6000000238418579,
                         "y": -0.44999998807907104,
@@ -3660,6 +3661,10 @@
                             "Uuid": "c9195cfe-2943227c-c2d4d90-57d1d5d5"
                         },
                         {
+                            "LocalId": "5ba67967-343cfe65-3b64b896-2c90e17f",
+                            "Uuid": "74edf1f9-f7dbab9c-d7c6fbea-913520e7"
+                        },
+                        {
                             "LocalId": "860ccf07-540fa52f-568cf0af-c6345544",
                             "Uuid": "d08963c8-b7894b44-e9c07c39-83f523eb"
                         },
@@ -3677,6 +3682,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "c9195cfe-2943227c-c2d4d90-57d1d5d5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c9195cfe-2943227c-c2d4d90-57d1d5d5",
+                    "Position": {
+                        "x": 0.019,
+                        "y": 0.009,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.3586190640926361,
+                        "x": 0.10788701474666595,
+                        "y": -0.8879181146621704,
+                        "z": -0.2671220302581787
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "74edf1f9-f7dbab9c-d7c6fbea-913520e7"
         },
         {
             "Active": true,
@@ -3785,6 +3821,7 @@
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
+                    "GripPointUUID": "f8875c31-6b90cde5-29ad3657-d1b85a6f",
                     "HeldPosition": {
                         "x": 0.949999988079071,
                         "y": -0.6499999761581421,
@@ -3820,6 +3857,10 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "3013c1fd-afe3b596-6b2c9359-7eb8392b",
+                            "Uuid": "f8875c31-6b90cde5-29ad3657-d1b85a6f"
+                        },
+                        {
                             "LocalId": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247",
                             "Uuid": "6bd3ee7d-f78be419-6c0143d4-1f509378"
                         }
@@ -3833,6 +3874,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "6bd3ee7d-f78be419-6c0143d4-1f509378"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "6bd3ee7d-f78be419-6c0143d4-1f509378",
+                    "Position": {
+                        "x": 0.011998,
+                        "y": 0.07,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.33673784136772156,
+                        "x": -0.16387592256069183,
+                        "y": -0.8337406516075134,
+                        "z": 0.4057448208332062
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f8875c31-6b90cde5-29ad3657-d1b85a6f"
         },
         {
             "Active": true,
@@ -4333,6 +4405,7 @@
                     "GlintCount": 8,
                     "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
+                    "GripPointUUID": "cd639cd8-a7b9ce30-1d830421-61161cd1",
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -4385,6 +4458,10 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "1a66a810-69b875bc-9c085c10-db946478",
+                            "Uuid": "cd639cd8-a7b9ce30-1d830421-61161cd1"
+                        },
+                        {
                             "LocalId": "82bf8cd9-2672-4293-b004-aa3a20f2e131",
                             "Uuid": "667c7e58-569e8531-6fa046da-e9bb9303"
                         }
@@ -4398,6 +4475,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "667c7e58-569e8531-6fa046da-e9bb9303"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "667c7e58-569e8531-6fa046da-e9bb9303",
+                    "Position": {
+                        "x": 21.863104,
+                        "y": 9.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.33778509497642517,
+                        "x": -0.16170504689216614,
+                        "y": -0.836334228515625,
+                        "z": 0.40037208795547485
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "cd639cd8-a7b9ce30-1d830421-61161cd1"
         },
         {
             "Active": true,
@@ -4464,6 +4572,7 @@
                     "GlintCount": 8,
                     "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
+                    "GripPointUUID": "5198f27d-4124fb1d-30221621-cf1978f1",
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -4516,6 +4625,10 @@
                     "Enable": true,
                     "Objects": [
                         {
+                            "LocalId": "1a66a810-69b875bc-9c085c10-db946478",
+                            "Uuid": "5198f27d-4124fb1d-30221621-cf1978f1"
+                        },
+                        {
                             "LocalId": "82bf8cd9-2672-4293-b004-aa3a20f2e131",
                             "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
                         }
@@ -4529,6 +4642,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "a5a82e8f-3a15e356-45dbdaef-b8a773f1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "a5a82e8f-3a15e356-45dbdaef-b8a773f1",
+                    "Position": {
+                        "x": 21.863104,
+                        "y": 9.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.33778509497642517,
+                        "x": -0.16170504689216614,
+                        "y": -0.836334228515625,
+                        "z": 0.40037208795547485
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5198f27d-4124fb1d-30221621-cf1978f1"
         },
         {
             "Active": true,

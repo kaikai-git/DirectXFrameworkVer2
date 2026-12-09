@@ -30,6 +30,7 @@
 | クリップのキー | `AssetRegistry`に登録したクリップの名前（`Animator`の`key`引数など） | 登録名 |
 | リスナー | アニメーションイベントを受け取るコンポーネント | 受け取り側 |
 | `LateUpdate` | 全GameObjectの更新後に呼ばれる`LateUpdateRuntime()`と`LateUpdateEditor()` | 後更新 |
+| グリップポイント | アイテムを手に持つときに手と重ねる位置と向き。アイテム直下の子`Grip`で表し、`ItemComponent`の`GripPointUUID`から参照する | 握る点、持ち物を握る位置と向き |
 
 ## 描画・パーティクル
 

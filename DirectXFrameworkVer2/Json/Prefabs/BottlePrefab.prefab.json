@@ -64,6 +64,7 @@
                     "DrawTrajectory": true,
                     "Enable": true,
                     "Gravity": 150.0,
+                    "GripPointUUID": "1a66a810-69b875bc-9c085c10-db946478",
                     "HeldPosition": {
                         "x": 1.149999976158142,
                         "y": -0.44999998807907104,
@@ -105,6 +106,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "82bf8cd9-2672-4293-b004-aa3a20f2e131"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "82bf8cd9-2672-4293-b004-aa3a20f2e131",
+                    "Position": {
+                        "x": 21.863104,
+                        "y": 9.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.33778509497642517,
+                        "x": -0.16170504689216614,
+                        "y": -0.836334228515625,
+                        "z": 0.40037208795547485
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1a66a810-69b875bc-9c085c10-db946478"
         }
     ]
 }

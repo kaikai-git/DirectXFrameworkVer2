@@ -1,5 +1,6 @@
-#include "Prefab/PrefabUtility.h"
+﻿#include "Prefab/PrefabUtility.h"
 #include "Prefab/PrefabInstance.h"
+#include "Component/Item/ItemComponent.h"
 #include "ComponentFactory.h"
 #include "GameObjectReference.h"
 #include "SceneManager.h"
@@ -87,6 +88,93 @@ static std::unordered_set<std::string> GetLocalIDs(const nlohmann::json& prefabJ
 		ids.insert(object.at("Uuid").get<std::string>());
 	}
 	return ids;
+}
+
+/**
+ * @brief インスタンスが自分の Grip を参照し、そのローカル位置と回転を取得できることを確認する
+ * @param root アイテムの Prefab インスタンス
+ * @param prefabName 失敗時に表示する Prefab 名
+ * @return 参照先の Grip
+ * @details
+ * - アイテムの保存値を読み、自分の子 Grip を指す UUID であることを確かめる。
+ * - Grip のローカル位置と回転から期待値を求め、取得した行列と照合する。
+ */
+static GameObject* RequireItemGrip(GameObject* root, const std::string& prefabName)
+{
+	Require(root != nullptr, "Item instance is missing for " + prefabName);
+	GameObject* grip = FindChild(root, "Grip");
+	auto* item = root->GetComponent<ItemComponent>();
+	Require(grip && item && item->SaveComponent().at("GripPointUUID") == grip->GetUUID(),
+		"Item must reference its own Grip child for " + prefabName);
+
+	using DirectX::SimpleMath::Matrix;
+	Matrix gripToItem;
+	Require(item->TryGetGripToItemMatrix(gripToItem), "Item must resolve Grip for " + prefabName);
+	const Transform* transform = grip->GetTransform();
+	// Grip のローカル位置と回転だけから期待値を作り、軸ベクトルの長さまで比べることで、親や Grip のスケールが行列に入っていないことを確認する。
+	const Matrix rotation = Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+	// クォータニオンから行列を作るときの単精度の丸め誤差だけを許し、スケールが入った場合の軸ベクトルの長さの差は検出できる幅にする。
+	constexpr float MatrixTolerance = 0.00001f;
+	Require((gripToItem.Translation() - transform->GetLocalPosition()).Length() < MatrixTolerance &&
+		(gripToItem.Right() - rotation.Right()).Length() < MatrixTolerance &&
+		(gripToItem.Up() - rotation.Up()).Length() < MatrixTolerance &&
+		(gripToItem.Backward() - rotation.Backward()).Length() < MatrixTolerance,
+		"Grip matrix must contain only local position and rotation for " + prefabName);
+	return grip;
+}
+
+/**
+ * @brief 配布するアイテムの Prefab を複数配置して保存・更新し、Grip が各インスタンス内で解決されることを確認する
+ * @param scene インスタンスを配置するテスト用の編集シーン
+ * @param prefabDirectory 配布する Prefab のフォルダ
+ * @details
+ * - アイテムごとに2つずつ配置し、それぞれが別々の UUID で自分の子 Grip を参照することを確かめる。
+ * - 片方の Grip の位置とスケールを変えて Prefab に保存し、両インスタンスを更新する。
+ * - 更新後も各インスタンスが元の UUID の Grip を参照し、変更した位置とスケールと元の回転を持つことを確かめる。
+ */
+static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefabDirectory)
+{
+	using DirectX::SimpleMath::Vector3;
+	for (const std::string prefabName : {"LighterPrefab", "CrowbarPrefab", "BottlePrefab"})
+	{
+		std::ifstream input(prefabDirectory / (prefabName + ".prefab.json"));
+		Require(input.is_open(), "Cannot read production prefab for " + prefabName);
+		const auto prefab = nlohmann::json::parse(input);
+		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
+		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
+		scene.UpdateEditor(0.0f);
+		GameObject* firstGrip = RequireItemGrip(first, prefabName);
+		GameObject* secondGrip = RequireItemGrip(second, prefabName);
+		const std::string firstGripUUID = firstGrip->GetUUID();
+		const std::string secondGripUUID = secondGrip->GetUUID();
+		Require(firstGripUUID != secondGripUUID, "Both instances must have different Grip UUIDs for " + prefabName);
+
+		// 片方の Grip だけ位置とスケールを変えて保存し、Prefab 更新で両方のインスタンスへ反映されることを確かめる。
+		// スケールを変えた直後にも行列を取得し、Grip のスケールが行列に入らないことを確かめる。
+		const Vector3 updatedPosition = firstGrip->GetTransform()->GetLocalPosition() + Vector3(0.0f, 0.1f, 0.0f);
+		const Vector3 updatedScale(2.0f, 3.0f, 4.0f);
+		const auto originalRotation = firstGrip->GetTransform()->GetLocalRotation();
+		firstGrip->GetTransform()->SetLocalPosition(updatedPosition);
+		firstGrip->GetTransform()->SetLocalScale(updatedScale);
+		RequireItemGrip(first, prefabName);
+		const auto saved = PrefabUtility::BuildPrefabJson(first);
+		const std::array<std::string, 2> rootUUIDs{first->GetUUID(), second->GetUUID()};
+		const std::array<std::string, 2> gripUUIDs{firstGripUUID, secondGripUUID};
+		Require(PrefabUtility::UpdateAllInstancesFromJson(prefabName, saved).size() == rootUUIDs.size(),
+			"Prefab update must replace both instances for " + prefabName);
+		scene.UpdateEditor(0.0f);
+
+		// Prefab 更新は階層を置き換えるため、保存した UUID からルートと Grip を取得し直す。
+		for (size_t index = 0; index < rootUUIDs.size(); ++index)
+		{
+			GameObject* grip = RequireItemGrip(scene.FindGameObjectByUUID(rootUUIDs[index]), prefabName);
+			Require(grip->GetUUID() == gripUUIDs[index] &&
+				grip->GetTransform()->GetLocalPosition() == updatedPosition &&
+				grip->GetTransform()->GetLocalRotation() == originalRotation &&
+				grip->GetTransform()->GetLocalScale() == updatedScale,
+				"Prefab update must preserve the instance Grip UUID and saved pose for " + prefabName);
+		}
+	}
 }
 
 /**
@@ -595,6 +683,8 @@ int main()
 		manager.ApplyPendingChanges();
 		Require(PrefabUtility::DeletePrefab("DeleteGuard") && !PrefabUtility::PrefabFileExists("DeleteGuard"),
 			"A guarded prefab file must remain deletable after returning to Edit mode");
+
+		TestItemGripPrefabs(*manager.GetCurrentScene(), originalDirectory / "Json" / "Prefabs");
 
 		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);

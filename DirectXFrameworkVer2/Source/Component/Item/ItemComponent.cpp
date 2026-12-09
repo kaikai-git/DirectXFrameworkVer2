@@ -22,6 +22,7 @@ ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 		"アイテムの種類",
 		mItemType);
 	RegisterBoolProperty("ConsumeOnSuccessfulUse", "使用成功時に消費", mConsumeOnSuccessfulUse);
+	RegisterGameObjectProperty("GripPointUUID", "グリップポイント", mGripPoint);
 	RegisterVector3Property("HeldPosition", "手持ち時の位置", mHeldPosition);
 	RegisterVector3Property("HeldRotation", "手持ち時の回転", mHeldRotation, 1.0f);
 	RegisterVector3Property("HeldScale", "手持ち時のサイズ", mHeldScale, 0.01f, 0.01f, 10.0f);
@@ -56,6 +57,36 @@ void ItemComponent::StartRuntime()
 	{
 		mWorldScale = mTransform->GetLocalScale();
 	}
+}
+
+/**
+ * @details
+ * - `mGripPoint`の参照先を取得し、未設定・破棄予定・アイテム直下の子でない場合はfalseを返して終了する
+ * - 参照先のローカル回転とローカル位置から、アイテムのローカル空間での行列を組み立てる
+ */
+bool ItemComponent::TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const
+{
+	const GameObject* grip = mGripPoint.Get();
+	if (!grip || grip->IsDestroyed())
+	{
+		return false;
+	}
+
+	// ローカル位置とローカル回転は親を基準にした値なので、親がこのアイテムのときだけアイテムのローカル空間の値として使える。
+	// 孫以下を参照すると間の親の変換が抜け、別のアイテムの子を参照すると無関係な位置になるため、どちらも取得失敗として扱う。
+	const Transform* gripTransform = grip->GetTransform();
+	if (!mTransform || !gripTransform || gripTransform->GetParent() != mTransform)
+	{
+		return false;
+	}
+
+	// アイテムのスケール（mHeldScaleなど）は呼び出し側が手に配置するときに適用するため、ローカル位置はスケール適用前の値のまま使う。
+	// Grip はグリップポイントの位置と向きを示す目印なので、Grip 自身のスケールは行列に含めず、回転と平行移動だけを使う。
+	// SimpleMathは行ベクトルの右掛けなので、回転してから平行移動する順に掛ける。
+	using DirectX::SimpleMath::Matrix;
+	gripToItem = Matrix::CreateFromQuaternion(gripTransform->GetLocalRotation())
+		* Matrix::CreateTranslation(gripTransform->GetLocalPosition());
+	return true;
 }
 
 DirectX::SimpleMath::Vector3 ItemComponent::GetMarkerPosition() const

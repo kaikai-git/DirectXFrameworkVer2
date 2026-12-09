@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
+#include "GameObject/GameObjectReference.h"
 #include "Interact/IInteracted.h"
 #include "Interact/IInteractionMarker.h"
 #include "ItemTypes.h"
@@ -27,6 +28,8 @@ private:
 	bool mConsumeOnSuccessfulUse = false;        //対象への使用成功時に消費するか
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
+
+	GameObjectReference mGripPoint;             //グリップポイントを示す、アイテム直下の子オブジェクト（Grip）への参照
 
 	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持ったときのカメラ基準位置
 	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持ったときのローカル回転
@@ -110,6 +113,13 @@ public:
 
 	//インベントリ内での選択状態と手持ち表示を反映する
 	void SetInventoryState(bool isSelected, Transform* holdAnchor);
+
+	/**
+	 * @brief アイテムのローカル空間での、グリップポイントの位置と向きを行列で取得する
+	 * @param gripToItem アイテムと Grip のスケールを含まない行列の書き込み先。取得失敗時は呼び出し前の値が残る
+	 * @return グリップポイントにアイテム直下の有効な子オブジェクトが設定されていて、行列を取得できた場合はtrue
+	 */
+	bool TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const;
 
 	const std::string& GetItemID() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }

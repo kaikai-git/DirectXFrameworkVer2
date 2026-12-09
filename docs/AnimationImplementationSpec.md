@@ -272,8 +272,8 @@ flowchart LR
 | **D-2** | モデルと一緒に `.rig.json` を読み、Inspector に役割の欄を出す。Warden と Captive の `.rig.json` を作る | 足す＋データ | Inspector に役割の欄が出る | 保存 → 読み込みの往復 |
 | **E-1** | `IPoseModifier` と `LookAtIK` を足し、C-4 で仮に移した顔向けのコードと置き換える。Warden の JSON を直す | 移す（作り直し）＋データ | なし（顔向けは今と同じ） | `EnemyHeadVisionTests`。記録と同じ |
 | **E-2** | `LimbIK`（腕1本・頼みと優先度）を足し、Warden の覗き込みを「持つ」の頼みへ替える。仮に移した腕の IK を消す。Warden の JSON を直す | 移す（作り直し）＋データ | なし（覗き込みは今と同じ） | 覗き込みが記録と同じ。頼みの優先度と切り替え（テスト） |
-| F-0 | 一人称の絵を PNG に書き出し、カメラから見た手の位置（手先と持ち物が画面にちょうどよく収まる位置）と肘の曲がり方を決める | 確認 | — | 絵を見て、持ち物ごとの手の位置と向き・握る点の目安を決める |
-| **F-1** | 持ち物の Prefab とシーンの持ち物に握る点の子 `Grip` を足し、`ItemComponent` から参照する | 足す＋データ | なし（まだ使わない） | Prefab を置いても参照が切れない |
+| F-0 | 一人称の絵を PNG に書き出し、カメラから見た手の位置（手先と持ち物が画面にちょうどよく収まる位置）と肘の曲がり方を決める | 確認 | — | 絵を見て、手の位置と向き、およびグリップポイントの目安を持ち物ごとに決める |
+| **F-1** | 持ち物の Prefab とシーンの持ち物に、グリップポイントを示す子 `Grip` を足し、`ItemComponent` から参照する | 足す＋データ | なし（まだ使わない） | Prefab を置いても参照が切れない |
 | **F-2** | Player に `LimbIK` を2つ付け、カメラから見た手の位置へ「持つ」を頼み、**完成した手に持ち物を持たせる**（12章）。持ち物を実寸にする | **変える**＋データ | **手が持ち物を握る** | 届く範囲・肘・見上げ・見下ろし・しゃがみ・素早く上下を見る |
 | **F-3** | ライターを左手専用にし、`ToggleLighter`（十字キーの上・L キー）と操作説明を足す | **変える** | **左手でライター、右手でバール** | 2個目を拾えない・スロットが満杯でも拾える・点けた瞬間にライターが手の中でずれない |
 | F-4 | 欠番（持ち物は手について行くので、演出に手を取られても隠さない。12章） | — | — | — |
@@ -1338,7 +1338,7 @@ enum class LimbIKPriority { Hold = 0, Use = 1, Staging = 2 };
 
 enum class LimbIKTargetSpace
 {
-	AnchorRelative,	///< anchor の Transform から見た位置と向き（物の握る点・カメラ基準の動き）
+	AnchorRelative,	///< anchor の Transform から見た位置と向き（持ち物のグリップポイントや、カメラ基準の動き）
 	ClipHandOffset,	///< クリップの手首の位置からのずれ（Warden の覗き込み）
 };
 
@@ -1395,7 +1395,7 @@ public:
 ```
 
 - 頼みに入れる `anchor` は生のポインタですが、頼みはその**同じフレームの姿勢の仕上げで必ず使われて消える**ので、フレームをまたいで持ちません。`GameObject::Destroy` は削除の印を付けるだけで、印の付いた GameObject は全部の更新の後の `Scene::Destroy` がその場で消します（[Scene.cpp:75](../DirectXFrameworkVer2/Source/Scene/Base/Scene.cpp#L75)。`mPendingDestroySceneGameObjects` は宣言だけで使われていない）。そのため姿勢の仕上げは**更新のループと `Scene::Destroy` の間**（`LateUpdate`。C-1）に置き、`anchor` の GameObject が削除の印を持っていればその頼みを捨てます。`Scene::Destroy` の後に仕上げると、もう消えた GameObject の Transform を読んで落ちます。
-- 姿勢の仕上げは Runtime だけでなく、Edit と Pause でも行う（`LateUpdateEditor`）。今は描画の直前に姿勢を作っているので、どのモードでも描かれる。仕上げを Runtime だけにすると、Edit と Pause で姿勢が作られず、Pause 中にギズモで握る点を動かしても手がついてこない。
+- 姿勢の仕上げは Runtime だけでなく、Edit と Pause でも行う（`LateUpdateEditor`）。今は描画の直前に姿勢を作っているので、どのモードでも描かれる。仕上げを Runtime だけにすると、Edit と Pause で姿勢が作られず、Pause 中にギズモで `Grip` の位置や向きを変えても手がついてこない。
 
 ```cpp
 // Component/Animation/LookAtIK.h
@@ -1442,7 +1442,7 @@ public:
 | 番号 | やること | 種類 |
 |---|---|---|
 | F-0 | 一人称の絵を PNG に書き出し、持ち物ごとに「カメラから見た手の位置と向き」と肘の曲がり方を決める（下の「持つ位置の決め方」） | 確認 |
-| F-1 | `ItemComponent` に握る点の参照（`GripPointUUID`）を足し、3つの持ち物の Prefab と両シーンの持ち物に子 `Grip` を足す | 足す＋データ |
+| F-1 | 3つの持ち物の Prefab と両シーンの持ち物に、グリップポイントを示す子 `Grip` を足す。`ItemComponent` は `GripPointUUID` で参照する | 足す＋データ |
 | F-2 | Player に `LimbIK`（左腕・右腕）を付け、`LimbIK` に手先の点を足す。`PlayerInventory` がカメラから見た手の位置へ「持つ」を頼み、姿勢の仕上げの後に、完成した手へ持ち物を置く。持ち物を実寸にする | 変える＋データ |
 | F-3 | ライターを左手専用にする（`LighterUUID`）。`ToggleLighter`（十字キーの上・L キー）と操作説明を足す | 変える |
 | F-4 | 欠番（演出に手を取られても持ち物は手について行くので、隠す処理は作らない） | — |
@@ -1518,12 +1518,12 @@ stateDiagram-v2
 
 ```cpp
 // ItemComponent（足す物）
-GameObjectReference mGripPoint;	//手先の点に重ねる握る点の子オブジェクト（キー "GripPointUUID"）
+GameObjectReference mGripPoint;	//グリップポイントを示す子オブジェクト Grip の参照（キー "GripPointUUID"）
 float mGripCurl = 0.0f;			//持ったときの指の握る強さ 0〜1（キー "GripCurl"。F-7）
 /**
- * @brief 持ち物の原点から見た握る点の行列を求める
- * @param gripToItem 握る点の、持ち物の原点から見た行列（大きさを含まない）
- * @return 握る点が無い・解決できないときは false。そのときは持ち物の原点を手先の点に重ねる
+ * @brief 持ち物のローカル空間での、グリップポイントの位置と向きを行列で求める
+ * @param gripToItem Grip のローカル位置と回転を表す行列（スケールを含まない）
+ * @return Grip の参照を解決できないときは false。そのときは持ち物の原点を手先の点に重ねる
  */
 bool TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const;
 ```
@@ -1540,7 +1540,7 @@ DirectX::SimpleMath::Vector3 mEffectorRotation;	//同じく向き（度。キー
 bool TryGetEffectorWorldMatrix(DirectX::SimpleMath::Matrix& effectorWorld) const;
 ```
 
-- 握る点は、持ち物の Prefab の中に置く**子オブジェクト**（名前は `Grip`）にし、`ItemComponent` がその参照を持つ。持ち物は、この点が手先の点に重なるように置かれる。
+- グリップポイントは、Prefab 内の**子オブジェクト** `Grip` のローカル位置と回転で設定する。`ItemComponent` の Inspector にある「グリップポイント」で、その `Grip` を指定する。持ち物は、`Grip` の位置と向きが手先の点の位置と向きにそろうように置く。
   - Pause 中にエディターの移動のギズモ（[Debugger.cpp:840](../DirectXFrameworkVer2/Source/System/Debug/Debugger.cpp#L840)）で子を動かすと、持ち物の置き直しは Pause でも動くので、手の中で持ち物がずれるのを見ながら合わせられる。
   - Prefab を置くときは、参照する側とされる側の UUID を一緒に付け替えるので（[PrefabUtility.cpp:230](../DirectXFrameworkVer2/Source/Prefab/PrefabUtility.cpp#L230)）、Prefab の中の参照は壊れない。参照の解決は、今の `PlayerInventory` の手に持つ基準（`HoldAnchorUUID`）と同じく、読み込みが終わった後に行う。
   - 合わせた位置は、Play 中に動かすと Stop で戻る。Prefab へ残すときは、Edit で Prefab を開いて同じ位置に置き直す（または Pause 中の値を控えて入れる）。
@@ -1561,7 +1561,7 @@ void UpdateLighterInput();
  */
 void UpdateHandRequests();
 /**
- * @brief 仕上げた姿勢の手先の点に、左右の持ち物の握る点を重ねて置く
+ * @brief 左右の持ち物を、Grip の位置と向きが最終ポーズの手先の点に合うように置く
  *
  * LateUpdateRuntime と LateUpdateEditor で、Animator が姿勢を仕上げた後に呼ぶ。
  * 手の姿勢が求められないときは、手の目標の位置に置く。
@@ -1577,7 +1577,7 @@ void PlaceHeldItems();
 | コミット | ファイル | 直す所 |
 |---|---|---|
 | F-2 | AlphaScene・NPCTestScene の Player | `LimbIK`（左腕）・`LimbIK`（右腕）を足す。`PlayerInventory` は `"Slots": []` のままでよい（スロットにライターが入ったデータは無い） |
-| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab`、両シーンに置いてあるライター1・バール1・瓶2 | 握る点の子オブジェクト `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ（時計の分針には付けない） |
+| F-1 | `LighterPrefab`・`CrowbarPrefab`・`BottlePrefab`、両シーンに置いてあるライター1・バール1・瓶2 | グリップポイントを示す子オブジェクト `Grip` を足し、`ItemComponent` の `GripPointUUID` からつなぐ（時計の分針には付けない） |
 | F-2 | 同上 | `HeldScale` を、持ったときのワールドの大きさが置いたときと同じになる値にする。`HeldPosition`・`HeldRotation` を F-0 で決めた「カメラから見た手先の点の位置と向き」にする |
 | F-2 | AlphaScene・NPCTestScene の Player | `LimbIK` の `EffectorPosition`・`EffectorRotation`（手のひらの中心） |
 | F-5 | 同上と時計の分針 | `HeldScale` のキーを消す |
@@ -2006,7 +2006,7 @@ flowchart TB
 | E3 の一部 | 振りの途中で区間を保存すると、その振りの途中から新しい区間になる | 2回当たることは無い。1回も当たらないことはある | 再生を始めたときの版を使う |
 | F3 | 肘の向きがアニメーションの上腕しだい | 歩きで腕を振ると肘が少し揺れる | 肘の向きの目安を足す |
 | G4 | 手首がねじれて見えるおそれ | 手の向きを目標として自然な向きに決める（12章の持ち方）ので起きにくい。目立てば F-2 で報告する | ねじれの一部を前腕に分ける |
-| G7 | ライターを点けるとモデルが差し替わり、握る点がずれるおそれ | F-3 で点けた瞬間にずれていたら、Codex は止まって伝え、ユーザーが Blender で2つのモデルの原点をそろえる（コードは足さない） | — |
+| G7 | ライターを点けてモデルが差し替わると、手の中でライターの位置や向きがずれるおそれ | F-3 で点けた瞬間にずれていたら、Codex は止まって伝え、ユーザーが Blender で2つのモデルの原点をそろえる（コードは足さない） | — |
 
 指が開いたまま（第5版 G5）は、許容をやめて F-6・F-7 で直します（12章）。
 
@@ -2018,7 +2018,7 @@ flowchart TB
 
 2026-12-03 にユーザーと見直しました。
 - 「鉈の判定の結果の渡し方」「攻撃の終わりの抜け道」「`AttackDuration`」は、表のとおり採用（ユーザーが決定）。
-- 握る点を「数字の値」にする変更は取り消し、提案書どおり子オブジェクトにした。値にした理由（Prefab の中の UUID 参照の解決が要らない）は誤りで、今の Prefab は参照する側とされる側の UUID を一緒に付け替えるため。
+- グリップポイントを数値のプロパティで設定する案を取り消し、提案書どおり子オブジェクト `Grip` で設定することにした。値にした理由（Prefab の中の UUID 参照の解決が要らない）は誤りで、今の Prefab は参照する側とされる側の UUID を一緒に付け替えるため。
 - 「姿勢の仕上げを呼ぶ所」は、`Scene` が `Animator` を名指しで呼ぶ形をやめ、どのコンポーネントでも使える `LateUpdate` を足す形にした（ユーザーが決定）。
 - 「`AnimationEventSound` の呼ばれ方」は、専用の入口にする変更を取り消し、提案書どおり他と同じ受け取り側の1つにした（ユーザーが決定）。今の「音が先」の順番は保たない（遊びは変わらない）。
 - Codex のレビューの後（2026-12-03）、ユーザーが2つを決定：攻撃に入るときに1回だけプレイヤーの方を向き、振っている間は向きを固定する（A-7）。家具を壊す攻撃もプレイヤーと同じく鉈の区間で判定する（A-9。`HitTiming` を消す）。そのほかのレビューの指摘は11章。
@@ -2143,8 +2143,8 @@ Codex のレビュー（[AnimationImplementationSpecReview.md](AnimationImplemen
 
 | コミット | 足す決まり |
 |---|---|
-| F-1 | Prefab だけでなく、AlphaScene と NPCTestScene に置いてあるライター1・バール1・瓶2にも `Grip` と `GripPointUUID` を足す（シーンの持ち物は Prefab を直しても変わらないため）。時計の分針には握る点を付けず、持っても腕に頼まないことをテストに書く。`localRotation` の既定は単位クォータニオン（全成分0にしない）。同じ Prefab を2つ置いて、それぞれ自分の `Grip` を参照することを確かめる |
-| F-2 | `HeldScale` はカメラ側の基準から見たローカルの値なので、比べるのはワールドの大きさ（置いたときと同じか）。両シーンの Player と置いてある持ち物を直す。F-0 で `HeldPosition`・`HeldRotation`（12章で「カメラから見た手先の点の位置と向き」に意味を替えた）と握る点を両方決める。Pause では `PlayerInventory` が編集用の更新で「持つ」の頼みを出し直し、`LateUpdateEditor` で持ち物を置き直す（入力と時間は進めない）ので、ギズモで握る点を動かすと手の中の持ち物が動く |
+| F-1 | Prefab だけでなく、AlphaScene と NPCTestScene に置いてあるライター1・バール1・瓶2にも `Grip` と `GripPointUUID` を足す（シーンの持ち物は Prefab を直しても変わらないため）。時計の分針には `Grip` を付けず、持っても腕に頼まないことをテストに書く。`localRotation` の既定は単位クォータニオン（全成分0にしない）。同じ Prefab を2つ置いて、それぞれ自分の `Grip` を参照することを確かめる |
+| F-2 | `HeldScale` はカメラ側の基準から見たローカルの値なので、比べるのはワールドの大きさ（置いたときと同じか）。両シーンの Player と置いてある持ち物を直す。F-0 で `HeldPosition`・`HeldRotation`（12章で「カメラから見た手先の点の位置と向き」に意味を替えた）とグリップポイント（`Grip`）の両方を決める。Pause では `PlayerInventory` が編集用の更新で「持つ」の頼みを出し直し、`LateUpdateEditor` で持ち物を置き直す（入力と時間は進めない）ので、ギズモで `Grip` の位置や向きを変えると手の中の持ち物が動く |
 | F-3 | 入力（`ToggleLighter`）はサブステップごとではなく、1フレームに1回だけ読む。ライターの `HeldPosition` は左手側の値にし、右手の持ち物と重ならないようにする。左手の拾う・保存から戻す・離す処理は、右手のスロットと別に書く。通気口とドアでバールを選べることを確かめる |
 | F-4 | 欠番。12章で持ち物を手に持たせる形にしたので、演出に手を取られても持ち物は手について行き、隠す処理は作らない |
 | F-5 | `HeldScale` は `ItemComponent` の値で、3つの Prefab のほかに時計の分針（Prefab と両シーン）も持つ。全部のワールドの大きさを比べてから消す（12章で消すことに決定） |
@@ -2177,7 +2177,7 @@ Codex のレビュー（[AnimationImplementationSpecReview.md](AnimationImplemen
 
 | | 前の形 | 新しい形 |
 |---|---|---|
-| 手の目標 | 持ち物の握る点（持ち物はカメラ基準の位置） | 持ち物ごとに決めた「カメラから見た手先の点の位置と向き」 |
+| 手の目標 | 持ち物のグリップポイント（持ち物はカメラ基準の位置） | 持ち物ごとに決めた「カメラから見た手先の点の位置と向き」 |
 | 持ち物の位置 | カメラ基準の `HeldPosition` | 姿勢を仕上げた後、同じフレームの LateUpdate で、手先の点に `Grip` を重ねて置く |
 | 腕が届かないとき | 手だけ手前で止まり、持ち物が宙に浮く | 手は届く所で止まり、持ち物は手について行く |
 | 演出に手を取られたとき | 持ち物を隠す（F-4） | 持ち物は手について行く。F-4 は欠番 |

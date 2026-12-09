@@ -1,4 +1,7 @@
 ﻿#include "Asset/AssetRegistry.h"
+#include "CameraComponent.h"
+#include "Component/Item/ItemComponent.h"
+#include "Component/Player/PlayerInventory.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
@@ -1100,6 +1103,65 @@ namespace
 	}
 
 	/**
+	 * @brief Grip を持たない時計の分針を手に持っている間、左右の LimbIK に IK リクエストが出されないことを確認する
+	 * @param scene 分針と持ち主を生成し、Play を開始するシーン
+	 * @details
+	 * - 配布する Prefab から分針を生成し、持ち主の PlayerInventory に選択済みのスロットと HoldAnchor を読み込ませて Play を開始する。
+	 * - 分針が手に持たれていて、Grip の子もグリップポイントの行列も無いことを確認する。
+	 * - テスト側から IK リクエストを出し、左右の LimbIK がリクエストを採用できる状態であることを確認する。
+	 * - 通常の更新だけを回し、左右とも IK リクエストを採用していないことを確認する。
+	 */
+	void TestHeldMinuteHandDoesNotRequestLimbIK(Scene& scene)
+	{
+		GameObject* minuteHand = PrefabUtility::InstantiatePrefab("ClockMinuteHand");
+		Require(minuteHand != nullptr, "Clock minute hand prefab must instantiate");
+		auto* item = minuteHand->GetComponent<ItemComponent>();
+		Require(item != nullptr, "The minute hand must have an item component");
+
+		GameObject* actor = GameObject::Instantiate("MinuteHandHolder");
+		GameObject* camera = GameObject::Instantiate("MinuteHandHoldAnchor");
+		camera->AddComponent<CameraComponent>();
+		camera->GetTransform()->SetParent(actor->GetTransform(), false);
+		actor->GetTransform()->SetLocalScale(Vector3(0.17f));
+		actor->AddComponent<Animator>();
+		actor->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* left = actor->AddComponent<LimbIK>();
+		auto* right = actor->AddComponent<LimbIK>();
+		right->LoadComponent({{"LimbRole", 1}});
+		auto* inventory = actor->AddComponent<PlayerInventory>();
+		// TryAddItem を通すと取得時の効果音まで鳴らすため、保存データから選択済みの状態を読み込んで手に持たせる。
+		inventory->LoadComponent({
+			{"HoldAnchorUUID", camera->GetUUID()},
+			{"Slots", nlohmann::json::array({minuteHand->GetUUID()})},
+		});
+		scene.StartRuntime();
+		Require(inventory->GetSelectedItem() == item && item->IsHeld(), "The minute hand must be held");
+		const auto children = minuteHand->GetChildren();
+		Matrix gripToItem;
+		Require(std::none_of(children.begin(), children.end(), [](const GameObject* child)
+			{ return child->GetName() == "Grip"; }) && !item->TryGetGripToItemMatrix(gripToItem),
+			"The held minute hand must have no Grip");
+
+		constexpr float FrameTime = 1.0f / 60.0f;
+		// モデルやボーンが解決できずに LimbIK が何も採用しない状態だと、後の「リクエストが無い」確認が常に通ってしまう。
+		// そのため先にテスト側からリクエストを出し、左右とも採用できることを確かめておく。
+		StepRuntime(actor, FrameTime);
+		LimbIKRequest control;
+		control.space = LimbIKTargetSpace::ClipHandOffset;
+		left->Request(control);
+		right->Request(control);
+		actor->LateUpdateRuntime();
+		Require(left->GetActivePriority() && right->GetActivePriority(),
+			"Both arms must be able to evaluate an IK request");
+
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		Require(item->IsHeld() && !left->GetActivePriority() && !right->GetActivePriority(),
+			"Holding the minute hand must not submit a limb IK request");
+		actor->Destroy();
+	}
+
+	/**
 	 * @brief Prefab の生成と更新で、左右の腕をそれぞれ取得できることを確認する
 	 * @details
 	 * - 左右を付けた GameObject から Prefab を作り、実際の型登録で再生成する。
@@ -1196,6 +1258,7 @@ namespace
 		TestLateUpdateLimbRequests();
 		TestLimbIKPriorities(*scene);
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
+		TestHeldMinuteHandDoesNotRequestLimbIK(*scene);
 
 		renderer.UninitWindow();
 		DestroyWindow(window);

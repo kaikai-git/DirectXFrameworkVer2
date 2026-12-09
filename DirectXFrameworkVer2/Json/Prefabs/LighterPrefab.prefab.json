@@ -62,6 +62,7 @@
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,
+                    "GripPointUUID": "5ba67967-343cfe65-3b64b896-2c90e17f",
                     "HeldPosition": {
                         "x": 0.6000000238418579,
                         "y": -0.44999998807907104,
@@ -93,6 +94,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "2d8d74a5-8e4a4b7a-58eda7a8-e20c7c7d",
+                    "Position": {
+                        "x": 0.019,
+                        "y": 0.009,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.3586190640926361,
+                        "x": 0.10788701474666595,
+                        "y": -0.8879181146621704,
+                        "z": -0.2671220302581787
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "5ba67967-343cfe65-3b64b896-2c90e17f"
         },
         {
             "Active": true,

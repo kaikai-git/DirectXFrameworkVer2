@@ -61,6 +61,7 @@
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
+                    "GripPointUUID": "3013c1fd-afe3b596-6b2c9359-7eb8392b",
                     "HeldPosition": {
                         "x": 0.949999988079071,
                         "y": -0.6499999761581421,
@@ -91,6 +92,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247",
+                    "Position": {
+                        "x": 0.011998,
+                        "y": 0.07,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.33673784136772156,
+                        "x": -0.16387592256069183,
+                        "y": -0.8337406516075134,
+                        "z": 0.4057448208332062
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3013c1fd-afe3b596-6b2c9359-7eb8392b"
         }
     ]
 }

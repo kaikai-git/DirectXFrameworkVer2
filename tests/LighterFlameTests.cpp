@@ -288,8 +288,18 @@ namespace
 		return nlohmann::json::parse(file);
 	}
 
-	/** @brief 生成した階層と保存Property、LocalId対応表を検証する @param root ライターのルート @param localId 炎のLocalId */
-	void CheckHierarchy(GameObject* root, const std::string& localId)
+	/**
+	 * @brief 生成済みのライターの階層について、炎の配置・保存する Property・PrefabInstance の UUID 対応表を確認し、確認後にライターを無効にする
+	 * @param root ライターのルート
+	 * @param flameLocalID Prefab 内の炎の LocalId
+	 * @param prefabObjectCount Prefab に含まれるルートと子オブジェクトの合計数。UUID 対応表の件数と比べる
+	 * @details
+	 * - ルート直下から炎を探し、レイヤー・Flame の有効状態・ローカル位置とスケールを確認する。
+	 * - Flame の保存値を確認し、プレビュー用の値が保存されないことを確かめる。
+	 * - UUID 対応表から炎を引けることと、件数が Prefab のオブジェクト数と一致することを確認する。
+	 * - 確認を終えたライターを無効にする。
+	 */
+	void CheckHierarchy(GameObject* root, const std::string& flameLocalID, std::size_t prefabObjectCount)
 	{
 		Require(root && root->GetComponent<LighterItem>(), "Lighter root");
 		GameObject* child = nullptr;
@@ -307,18 +317,30 @@ namespace
 			&& Near(properties["FlickerAmount"], 0.12f) && Near(properties["Brightness"], 1.0f), "Effect properties");
 		Require(!properties.contains("IgnitionProgress") && !properties.contains("CurrentFrame"), "Preview values are not serialized");
 		const auto* instance = root->GetComponent<PrefabInstance>();
-		Require(instance && instance->GetPrefabName() == "LighterPrefab" && instance->GetObjectMap().at(localId) == child->GetUUID()
-			&& instance->GetObjectMap().size() == 3, "Prefab UUID correspondence");
+		Require(instance && instance->GetPrefabName() == "LighterPrefab" && instance->GetObjectMap().at(flameLocalID) == child->GetUUID()
+			&& instance->GetObjectMap().size() == prefabObjectCount, "Prefab UUID correspondence");
 		root->SetActive(false);
 	}
 
-	/** @brief プレハブの新規生成と、AlphaScene内の保存されたライター階層の読込を確認する @param scene 読込先の検証シーン */
+	/**
+	 * @brief LighterPrefab から生成したインスタンスと、AlphaScene に保存済みのライターの両方で、炎の階層を確認する
+	 * @param scene 読込先の検証シーン
+	 * @details
+	 * - 配布する LighterPrefab から炎の LocalId とオブジェクト数を取得し、Prefab から生成したインスタンスを確認する。
+	 * - AlphaScene のライターと直下の子だけを読み込み、炎の階層とシーン固有のライト設定を確認する。
+	 */
 	void TestAssets(Scene* scene)
 	{
 		const auto prefab = ReadJson("Json/Prefabs/LighterPrefab.prefab.json");
-		const auto localId = prefab["Objects"].back()["Uuid"].get<std::string>();
+		const auto& prefabObjects = prefab.at("Objects");
+		// Grip などを追加しても炎を特定できるよう、保存順に依存せず名前から LocalId を取得する。
+		const auto flameIt = std::find_if(prefabObjects.begin(), prefabObjects.end(),
+			[](const auto& object) { return object.at("Name") == "LighterFlame"; });
+		Require(flameIt != prefabObjects.end(), "Prefab flame missing");
+		const auto flameLocalID = flameIt->at("Uuid").get<std::string>();
 		auto* generated = PrefabUtility::InstantiatePrefab("LighterPrefab");
-		scene->StartEditor(); CheckHierarchy(generated, localId);
+		scene->StartEditor();
+		CheckHierarchy(generated, flameLocalID, prefabObjects.size());
 		for (const char* path : { "Json/AlphaScene.json" })
 		{
 			const auto json = ReadJson(path);
@@ -336,7 +358,7 @@ namespace
 			}
 			scene->LoadSceneFromJson(subtree); scene->StartEditor();
 			auto* root = scene->FindGameObjectByUUID(rootId);
-			CheckHierarchy(root, localId);
+			CheckHierarchy(root, flameLocalID, prefabObjects.size());
 			const auto* light = root->GetComponent<LighterItem>()->FindFlameLight();
 			Require(light && Near(light->GetIntensity(), 1.0f)
 				&& !light->IsEnabled() && Near(light->GetLightData().range, 60.0f), "Scene-specific light kept and initially unlit");
