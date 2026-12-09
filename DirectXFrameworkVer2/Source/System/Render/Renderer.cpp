@@ -117,12 +117,14 @@ namespace
 	}
 
 	/**
-	 * @brief デバイスが実際に使っているGPU名をコンソールへ出力する
+	 * @brief 起動ログとパフォーマンスウィンドウに表示するGPU名を取得する
 	 * @param device 作成済みのデバイス
-	 *
-	 * 高性能GPUを選べずに既定のアダプターへ戻った場合も、起動ログから気付けるようにする。
+	 * @return UTF-8のGPU名。取得または変換に失敗した場合は空文字列
+	 * @details
+	 * - 既定のGPUで起動した場合も正しい名前を表示できるよう、作成済みのデバイスからアダプターを取得する
+	 * - アダプター名をDXGIのUTF-16から表示用のUTF-8へ変換する
 	 */
-	void LogDeviceAdapter(ID3D11Device* device)
+	std::string ReadGPUName(ID3D11Device* device)
 	{
 		Microsoft::WRL::ComPtr<IDXGIDevice> dxgiDevice;
 		Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
@@ -131,16 +133,15 @@ namespace
 			FAILED(dxgiDevice->GetAdapter(adapter.GetAddressOf())) ||
 			FAILED(adapter->GetDesc(&desc)))
 		{
-			return;
+			return {};
 		}
-		// コンソールは他のログと同じナロー文字列で出力しているため、GPU名もシステムの文字コードへ変換する。
-		// DescriptionはWCHAR128文字なので、1文字2バイトの文字コードでも収まる大きさを確保する。
-		char name[256]{};
-		if (WideCharToMultiByte(CP_ACP, 0, desc.Description, -1, name, static_cast<int>(sizeof(name)), nullptr, nullptr) == 0)
+		// UTF-16の各コード単位に最大3バイトを確保すれば、変換後の名前と終端文字が収まる。
+		char name[3 * _countof(desc.Description)]{};
+		if (WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, static_cast<int>(sizeof(name)), nullptr, nullptr) == 0)
 		{
-			return;
+			return {};
 		}
-		std::cout << "Renderer: GPU = " << name << std::endl;
+		return name;
 	}
 }
 
@@ -151,6 +152,7 @@ Renderer::~Renderer() = default;
 D3D_FEATURE_LEVEL Renderer::sFeatureLevel = D3D_FEATURE_LEVEL_11_0;
 // デバイス＝DirectXの各種機能を作る ※ID3D11で始まるポインタ型の変数は、解放する必要がある
 ID3D11Device* Renderer::sDevice{};
+std::string Renderer::sGPUName;
 // コンテキスト＝描画関連を司る機能
 ID3D11DeviceContext* Renderer::sDeviceContext{};
 std::thread::id Renderer::sDeviceContextThreadId{};
@@ -214,7 +216,11 @@ HRESULT Renderer::InitDevice()
 
 	if (FAILED(hr)) return hr;
 	sDeviceContextThreadId = std::this_thread::get_id();
-	LogDeviceAdapter(sDevice);
+	sGPUName = ReadGPUName(sDevice);
+	if (!sGPUName.empty())
+	{
+		std::cout << "Renderer: GPU = " << sGPUName << std::endl;
+	}
 
 
 	// ラスタライザステート設定
@@ -687,6 +693,7 @@ void Renderer::UninitDevice()
 	}
 	SAFE_RELEASE(sDeviceContext);
 	SAFE_RELEASE(sDevice);
+	sGPUName.clear();
 
 
 	//ラスタライザを解放

@@ -187,8 +187,10 @@ void Debugger::RecordDrawTime(float drawMilliseconds, float presentWaitMilliseco
 }
 
 /**
- * @brief パフォーマンス計測するGUIを描画
- *FPSフレーム時間、Updateの処理にかかった時間、Drawの処理にかかった時間、GameObject数、Component数、過去の処理時間グラフを描画
+ * @details
+ * - ウィンドウが折りたたまれている場合は、統計の集計と表示を省く
+ * - 使用中のGPU名、FPS、フレーム時間とその内訳を表示する
+ * - 現在のシーンのGameObject数とComponent数を表示し、処理時間の履歴を共通の縦軸で描画する
  */
 void Debugger::ShowPerformanceWindow()
 {
@@ -221,6 +223,8 @@ void Debugger::ShowPerformanceWindow()
     };
 
 
+    const std::string& gpuName = Renderer::GetGPUName();
+    ImGui::TextWrapped("使用中のGPU: %s", gpuName.empty() ? "不明" : gpuName.c_str());
     ImGui::Text("FPS: %.1f", fps);
     ImGui::Text("フレーム:  %.3f ms (平均 %.3f)", mLatestFrameTimeMs, average(mFrameTimeHistory));
     ImGui::Text("更新:      %.3f ms (平均 %.3f)", mLatestUpdateTimeMs, average(mUpdateTimeHistory));

@@ -10,6 +10,7 @@
 #include "Property/EnumUtility.h"
 #include	<cassert>
 #include	<memory>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -56,6 +57,7 @@ private:
 
 	static D3D_FEATURE_LEVEL       sFeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* sDevice;					//デバイス リソース作成に必要
+	static std::string sGPUName;
 	static ID3D11DeviceContext* sDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 	static std::thread::id sDeviceContextThreadId;	//コンテキストを作成したスレッド。コンテキストはこのスレッドだけが使ってよい
 
@@ -197,6 +199,8 @@ public:
 
 
 	static ID3D11Device* GetDevice(void) { return sDevice; }
+	/** @brief 描画デバイスが使うGPU名をUTF-8で返す。取得できていない場合は空文字列を返す */
+	static const std::string& GetGPUName() { return sGPUName; }
 	/**
 	 * @brief 描画用コンテキストを返す
 	 *

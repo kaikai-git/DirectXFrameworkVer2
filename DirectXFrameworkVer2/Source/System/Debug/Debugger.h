@@ -95,6 +95,7 @@ private:
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector(CameraComponent* sceneCamera);
     PrefabEditorPanel mPrefabEditorPanel;
+    /** @brief 使用中のGPU名と、シーンの処理負荷を確認するための統計を表示する */
     void ShowPerformanceWindow();
     /**
      * @brief Scene/Gameの列で、ビューごとのデバッグ表示とカテゴリ別の表示を切り替える
