@@ -295,8 +295,8 @@ void SceneManager::ApplyEditorStateRequest()
 	{
 		SoundManager::GetInstance().PauseAll();
 		mEditorState = EditorState::Pause;
-		// Pause中はSceneViewで編集するため、そのキー入力でプレイヤーが動かないよう、ゲームの操作をすぐに止める。
-		// 再開後は、Game::UpdateがPlay中にGameViewを操作しているときだけ有効に戻す。
+		// Pause中はシーンカメラで編集するため、そのキー入力でプレイヤーが動かないよう、ゲームの操作をすぐに止める。
+		// 再開後は、Game::UpdateがPlay中でImGuiが入力を使っていないときだけ有効に戻す。
 		InputAction::SetEnabled(false);
 	}
 	mPendingEditorState.reset();

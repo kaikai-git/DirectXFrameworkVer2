@@ -52,7 +52,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 			ImGui::SetItemTooltip("敵がすべての音を無視する。");
 		});
 
-	// プレイヤーがこの敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための切り替え。
+	// プレイヤーがこの敵からどう見えているかを、画面を敵の視点にして確かめるための切り替え。Play中はプレイヤーを操作しながら確かめられる。
 	// 視点にする敵は知覚の無効化と同じ理由でEnemyViewDebugSettingsのstaticに持たせ、Stopやリトライをまたいで維持する。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{

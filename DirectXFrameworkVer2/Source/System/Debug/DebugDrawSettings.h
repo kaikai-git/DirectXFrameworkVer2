@@ -17,12 +17,14 @@ enum class DebugDrawCategory
 };
 
 /**
- * @brief デバッグ表示の設定を個別に保持する描画先
+ * @brief どのデバッグ表示の設定で描くかの判断に使い、ウィンドウが映しているカメラの種類を区別する
+ *
+ * Edit中・Pause中の確認用の画面とPlay中の画面とで、デバッグ図形の表示を別々に切り替えられるようにする。
  */
 enum class DebugView
 {
-	Scene,
-	Game,
+	Scene,	///< シーンカメラを映しているとき（Edit中・Pause中）
+	Game,	///< ゲームカメラを映しているとき（Play中）
 };
 
 /**

@@ -22,14 +22,11 @@ Application::~Application()
 }
 
 /**
- * @brief ウィンドウを作成し、DebugビルドではSceneViewをImGuiの固定ホストとして初期化する
- *
- * ReleaseビルドではGameViewだけを作る。
+ * @brief GameViewを作成し、DebugビルドではそのウィンドウにImGuiを重ねて表示できるようにする
  * @details
  * - 全ウィンドウで共有するDirectXのデバイスを作る
  * - ゲーム画面を映すGameViewを作る
- * - Debugビルドだけ、エディタ用のSceneViewを作る
- * - Debugビルドだけ、SceneViewにエディタのGUI（ImGui）を表示できるようにする
+ * - Debugビルドだけ、GameViewにエディタのGUI（ImGui）を表示できるようにする
  * @return 初期化が完了した場合true
  */
 bool Application::InitApp()
@@ -45,42 +42,17 @@ bool Application::InitApp()
     gameWindowDesc.height = 1080;
     gameWindowDesc.title = "GameView";
     gameWindowDesc.resizable = true;
-    gameWindowDesc.windowType = WindowType::Game;
 
     //ウィンドウを指定条件で作成依頼
     mGameWindow.MakeWindow(gameWindowDesc);
     mWindowManagers.push_back(&mGameWindow);    //リストに追加
 
 #ifdef _DEBUG
-    // SceneViewは編集用のウィンドウなので、Debugビルドだけで作る。
-    // Releaseでは作らないことで、プレイヤーに見えないウィンドウへシーンを毎フレーム描画する負荷も省く。
-    WindowDesc sceneWindowDesc;
-    sceneWindowDesc.width = 1920;
-    sceneWindowDesc.height = 1080;
-    sceneWindowDesc.title = "SceneView1";
-    // SceneViewは編集作業に合わせて広げられるよう、枠のドラッグと最大化ボタンで大きさを変えられるようにする。
-    sceneWindowDesc.resizable = true;
-    sceneWindowDesc.windowType = WindowType::Scene;
-
-    ////ウィンドウを指定条件で作成依頼
-    mSceneWindow.MakeWindow(sceneWindowDesc);
-    mWindowManagers.push_back(&mSceneWindow);    //リストに追加
-#endif
-
-#ifdef _DEBUG
-    // SceneViewが作成された後に、そのHWNDを唯一のImGuiホストとして登録する。
-    // ImGuiは1つのウィンドウにしか結び付けられないため、最初に見つかったSceneViewで登録を終える。
-    for (WindowManager* window : mWindowManagers)
-    {
-        if (window && window->GetWindowType() == WindowType::Scene)
-        {
-            Debugger::GetInstance().Init(
-                window->GetWindowHandle(),
-                Renderer::GetDevice(),
-                Renderer::GetDeviceContext());
-            break;
-        }
-    }
+    // ImGuiはGameViewに重ねて表示する。表示の切り替えはF1、PlayとPauseの切り替えはF2で行う（Game::Update）。
+    Debugger::GetInstance().Init(
+        mGameWindow.GetWindowHandle(),
+        Renderer::GetDevice(),
+        Renderer::GetDeviceContext());
 #endif
 
     //正常終了

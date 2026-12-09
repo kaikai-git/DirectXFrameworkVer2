@@ -170,7 +170,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 	PostProcessConstantBuffer constantBuffer{};
-	// SceneViewでもSceneテクスチャは必ず転送し、画像効果だけをウィンドウ種別で切り替える。
+	// 画像効果をかけない場合もSceneテクスチャは必ず転送し、画像効果だけを呼び出し側の指定で切り替える。
 	constantBuffer.postProcessEnabled = (mEnabled && applyEffects) ? 1u : 0u;
 	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
 	constantBuffer.vignette = mVignette.GetSetting();
@@ -179,7 +179,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	vhsSettings.time = std::chrono::duration<float>(std::chrono::steady_clock::now() - mAnimationStartTime).count();
 	constantBuffer.vhs = vhsSettings;
 
-	// 視界ぼかしはプレイヤーの見え方を表す演出なので、ゲーム画面だけに適用してSceneViewの確認を妨げない。
+	// 視界ぼかしはプレイヤーの見え方を表す演出なので、画像効果をかける画面だけに適用し、かけない画面での確認を妨げない。
 	// 画質設定の一括無効とは独立させ、ポストプロセスを切っていても演出の見え方は変えない。
 	if (applyEffects)
 	{

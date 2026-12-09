@@ -16,6 +16,12 @@ class GameObject;
 class Renderer;
 class CameraComponent;
 
+/**
+ * @brief エディタのGUI（ImGui）を受け持つ
+ *
+ * Hierarchy・Inspector・Gizmo・負荷表示などのウィンドウを、指定したウィンドウにImGuiで重ねて表示する。
+ * 表示の切り替えと、ゲームの操作とImGuiの操作が重ならないための入力状態の問い合わせも受け持つ。
+ */
 class Debugger
 {
 public:
@@ -26,8 +32,8 @@ public:
     }
 
     /**
-     * @brief SceneViewをホストウィンドウとしてImGuiを初期化する
-     * @param hWnd ImGuiを表示するSceneViewのウィンドウハンドル
+     * @brief 指定したウィンドウにImGuiを重ねて表示できるよう初期化する
+     * @param hWnd ImGuiを重ねるウィンドウのハンドル
      * @param device 全ウィンドウで共有するDirectXデバイス
      * @param context 全ウィンドウで共有するDirectXコンテキスト
      */
@@ -37,21 +43,51 @@ public:
     bool IsHostWindow(HWND hWnd) const { return mHostWindow != nullptr && mHostWindow == hWnd; }
 
     /**
-     * @brief SceneView用のImGuiフレームを開始し、GameView設定とSceneViewカメラでデバッグ表示する
-     * @param gameRenderer GameViewのポストプロセス設定を編集するRenderer。存在しない場合はnullptr
-     * @param sceneCamera SceneViewで使用するカメラ。存在しない場合はギズモを表示しない
+     * @brief ImGuiを表示しているかを返す
+     * @return 表示している場合はtrue。F1で隠している間はfalse
      */
-    void BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera);
+    bool IsVisible() const { return mIsVisible; }
+
+    /**
+     * @brief ImGuiの表示と非表示を切り替える。GameViewの外へ出したImGuiのウィンドウもまとめて切り替わる
+     * @param isVisible 表示する場合はtrue
+     */
+    void SetVisible(bool isVisible);
+
+    /**
+     * @brief ImGuiのテキスト入力欄へ文字を入力している最中かを返す
+     * @return ImGuiを表示していて、入力欄が文字を受け付けている場合はtrue
+     */
+    bool IsTextInputActive() const;
+
+    /**
+     * @brief ImGuiがマウスを使っているかを返す
+     * @return ImGuiを表示していて、ImGuiのウィンドウの上にマウスがあるか、ImGuiの項目をドラッグしている場合はtrue
+     */
+    bool IsUsingMouse() const;
+
+    /**
+     * @brief ImGuiにマウスの入力を使わせるかを設定する
+     * @param isEnabled 使わせる場合はtrue
+     */
+    void SetMouseInputEnabled(bool isEnabled);
+
+    /**
+     * @brief ImGuiのフレームを開始し、エディタの各ウィンドウを表示する
+     * @param gameRenderer ポストプロセスの設定を編集するRenderer。存在しない場合はnullptr
+     * @param viewCamera ImGuiを重ねるウィンドウが今映しているカメラ。存在しない場合はギズモを表示しない
+     */
+    void BeginFrame(Renderer* gameRenderer, CameraComponent* viewCamera);
 
     // 描画終了後の処理
     void EndFrame();
 
     /**
-     * @brief ヒエラルキーとInspectorを表示し、ギズモへSceneViewのカメラを渡す
+     * @brief ヒエラルキーとInspectorを表示し、ギズモへ今映しているカメラを渡す
      * @param objects 表示するシーンオブジェクト
-     * @param sceneCamera ギズモの表示に使うSceneViewのカメラ。nullptrならギズモを表示しない
+     * @param viewCamera ギズモの表示に使うカメラ。nullptrならギズモを表示しない
      */
-    void ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera);
+    void ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* viewCamera);
     void ShowCurrentSceneName();
 	void ClearSelection() { mSelectedObject = nullptr; }
 	void ClearSelectionIfMatches(const GameObject* object) { if (mSelectedObject == object) mSelectedObject = nullptr; }
@@ -82,18 +118,28 @@ private:
     // 初期化しているかどうかのフラグ
     bool mIsInitialized;
     HWND mHostWindow = nullptr;
+    // ImGuiを表示しているか。F1で切り替える。隠している間はImGuiのフレームを回さない
+    bool mIsVisible = true;
+    // BeginFrameでImGuiのフレームを開始したか。EndFrameでRenderを呼んでよいかの判定に使う
+    bool mIsFrameStarted = false;
 
     GameObject* mSelectedObject = nullptr; // 選択中のオブジェクト
-    GameObject* mFocusRequestObject = nullptr; // このフレームにSceneViewのカメラを寄せる対象。処理後はすぐ空に戻す
+    GameObject* mFocusRequestObject = nullptr; // このフレームにシーンカメラを寄せる対象。処理後はすぐ空に戻す
 
     /**
-     * @brief 対象とその子孫の見た目が画面に収まる位置へ、SceneViewのカメラを移動する
-     * @param target 映すオブジェクト
-     * @param sceneCamera 移動するSceneViewのカメラ。SceneCameraControllerを持たない場合は何もしない
+     * @brief このフレームでImGuiのフレームを回すかを返す
+     * @return 初期化済みで、デバッグ表示が有効で、F1で隠していない場合はtrue
      */
-    void FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera);
+    bool IsFrameActive() const { return mIsInitialized && mIsDebug && mIsVisible; }
+
+    /**
+     * @brief 対象とその子孫の見た目が画面に収まる位置へ、シーンカメラを移動する
+     * @param target 映すオブジェクト
+     * @param viewCamera 移動するカメラ。SceneCameraControllerを持たない場合は何もしない
+     */
+    void FocusSceneCamera(GameObject* target, CameraComponent* viewCamera);
     void ShowHierarchy(const std::vector<GameObject*>& objects);
-    void ShowInspector(CameraComponent* sceneCamera);
+    void ShowInspector(CameraComponent* viewCamera);
     PrefabEditorPanel mPrefabEditorPanel;
     /** @brief 使用中のGPU名と、シーンの処理負荷を確認するための統計を表示する */
     void ShowPerformanceWindow();

@@ -16,7 +16,7 @@ std::array<DebugDrawSettings::ViewSettings, DebugDrawSettings::ViewCount> DebugD
 	}
 
 	// Releaseビルドでビューを隠す処理はここでは行わない。
-	// IsEnabledがIsAvailableを見て、GameViewだけでなくSceneViewを含むすべての描画を止めるため。
+	// IsEnabledがIsAvailableを見て、どのビューの描画もまとめて止めるため。
 	return settings;
 }
 

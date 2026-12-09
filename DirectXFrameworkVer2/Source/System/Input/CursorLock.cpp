@@ -63,7 +63,7 @@ void CursorLock::Update(bool allowed)
 	}
 
 	WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
-	if (!focusedWindow || focusedWindow->GetWindowType() != WindowType::Game)
+	if (!focusedWindow)
 	{
 		UnlockCursor();
 		return;
@@ -102,6 +102,11 @@ void CursorLock::Update(bool allowed)
 	{
 		UnlockCursor();
 	}
+}
+
+bool CursorLock::IsLocked()
+{
+	return isLocked;
 }
 
 void CursorLock::Release()

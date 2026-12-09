@@ -169,12 +169,10 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 	}
 	const int outerWidth = windowRect.right - windowRect.left;
 	const int outerHeight = windowRect.bottom - windowRect.top;
-	// SceneViewを少しずらし、先に作ったGameViewのタイトルバーを操作できるようにする。
-	const int offset = mWindowDesc.windowType == WindowType::Scene ? margin : 0;
-	// 作業領域の中央に置く。ずらした結果が画面からはみ出す場合は、作業領域の内側へ押し戻す。
-	const int windowX = std::clamp(workArea.left + (workWidth - outerWidth) / 2 + offset,
+	// 作業領域の中央に置く。ウィンドウが作業領域より大きい場合は、左上を作業領域の内側へ押し戻す。
+	const int windowX = std::clamp(workArea.left + (workWidth - outerWidth) / 2,
 		workArea.left, (std::max)(workArea.left, workArea.right - outerWidth));
-	const int windowY = std::clamp(workArea.top + (workHeight - outerHeight) / 2 + offset,
+	const int windowY = std::clamp(workArea.top + (workHeight - outerHeight) / 2,
 		workArea.top, (std::max)(workArea.top, workArea.bottom - outerHeight));
 	if (!SetWindowPos(mHwnd, nullptr, windowX, windowY, outerWidth, outerHeight,
 		SWP_NOZORDER | SWP_NOACTIVATE))
@@ -223,7 +221,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
  * - 今キーボードの入力が届くウィンドウの識別番号（HWND）をWindowsから受け取る
  * - 作成済みウィンドウの一覧から、同じ識別番号のWindowManagerを探して返す
  * - 見つからなければnullptrを返す
- * @return GameViewかSceneViewが選ばれていればそのWindowManager。ImGuiの分離ウィンドウや他のアプリが選ばれている場合はnullptr
+ * @return エンジンのウィンドウが選ばれていればそのWindowManager。ImGuiの分離ウィンドウや他のアプリが選ばれている場合はnullptr
  */
 WindowManager* WindowManager::GetFocusedWindow()
 {
@@ -248,7 +246,7 @@ WindowManager* WindowManager::GetFocusedWindow()
  * - キーやマウスのメッセージを入力システムへ渡す
  * - F11かAlt+Enterが押されたら、フルスクリーンを切り替えて終了する
  * - 大きさが変わったら、描画先をその大きさで作り直す
- * - SceneViewへのメッセージをImGuiへ渡し、ImGuiが処理した場合は終了する
+ * - ImGuiを表示している間は、ImGuiを載せたウィンドウへのメッセージをImGuiへ渡し、ImGuiが処理した場合は終了する
  * - 閉じる操作なら、ウィンドウを破棄してアプリを終了させる
  * - それ以外はWindows標準の処理に任せる
  * @param hWnd 通知元ウィンドウ
@@ -305,8 +303,10 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		// ImGuiの複数Viewportにもサイズ通知が必要なので、後続のメッセージ処理へ渡す。
 	}
 
-	// SceneViewをホストに固定し、GameViewの入力がImGuiへ混入しないようにする。
-	if (Debugger::GetInstance().IsHostWindow(hWnd) &&
+	// F1でImGuiを隠している間はImGuiのフレームも止めているため、メッセージを渡さない。
+	// 渡し続けると、止まっている間の入力がImGuiのイベントキューに溜まり、再表示したときにまとめて処理されてしまう。
+	const Debugger& debugger = Debugger::GetInstance();
+	if (debugger.IsHostWindow(hWnd) && debugger.IsVisible() &&
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
 		return true;
 
@@ -318,7 +318,7 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		return 0;
 
 	case WM_DESTROY:// ウィンドウ破棄のメッセージ
-		// GameViewとSceneViewのどちらを閉じても、アプリ全体を終了する。
+		// ウィンドウを閉じたら、アプリ全体を終了する。
 		// WM_QUITを受け取ったApplication::MainLoopがループを抜け、終了処理へ進む。
 		PostQuitMessage(0);// 「WM_QUIT」メッセージを送る　→　アプリ終了
 		return 0;
@@ -401,7 +401,8 @@ void WindowManager::UninitWindow()
 
 	//ウィンドウ固有のDirectXリソースを先に解放する。
 	mRenderer.UninitWindow();
-	mTargetCamera = nullptr;
+	mGameCamera = nullptr;
+	mSceneCamera = nullptr;
 
 	//閉じるボタンで既に破棄済みの場合は、再度DestroyWindowしない。
 	if (mHwnd && IsWindow(mHwnd))

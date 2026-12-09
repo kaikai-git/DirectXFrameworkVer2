@@ -6,6 +6,7 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugInput.h"
+#include "Debugger.h"
 
 #include <SimpleMath.h>
 #include <algorithm>
@@ -43,7 +44,7 @@ void SceneCameraController::StartEditor()
 }
 
 /**
- * @brief Edit中もSceneViewを移動できるよう、カメラ操作だけを実行する
+ * @brief Edit中・Pause中もシーンカメラを移動できるよう、カメラ操作だけを実行する
  * @param deltaTime 前フレームからの経過時間
  */
 void SceneCameraController::UpdateEditor(float deltaTime)
@@ -71,7 +72,7 @@ void SceneCameraController::UpdateRuntime()
 }
 
 /**
- * @brief SceneViewの入力を移動と回転へ変換する
+ * @brief キーとマウスの入力をシーンカメラの移動と回転へ変換する
  * @param deltaTime 前フレームからの経過時間
  */
 void SceneCameraController::UpdateViewInput(float deltaTime)
@@ -104,9 +105,9 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
-    if (!mIsRotating &&
-        ImGui::GetCurrentContext() &&
-        ImGui::GetIO().WantCaptureMouse)
+    // ImGuiの上で右ボタンを押したときは、ImGuiの操作としてカメラを回さない。
+    // F1でImGuiを隠している間はImGuiの入力状態が隠す前のまま残るため、ImGuiを直接見ずにDebuggerへ問い合わせる。
+    if (!mIsRotating && Debugger::GetInstance().IsUsingMouse())
     {
         return;
     }
@@ -205,6 +206,49 @@ void SceneCameraController::FocusOn(const Vector3& center, float radius)
     const float distance = (std::max)(radius / std::sin(halfFieldOfView) * FramingMargin, MinimumDistance);
 
     mTransform->SetWorldPosition(center - forward * distance);
+}
+
+/**
+ * @details
+ * - 合わせる先のワールド行列から、位置と回転を取り出す
+ * - 親がいれば、ワールド回転を親の回転で打ち消してローカル回転へ直す
+ * - 位置と回転をTransformへ設定し、操作用の角度を新しい回転から求め直す
+ */
+void SceneCameraController::MatchView(const Matrix& worldMatrix)
+{
+    if (!mTransform)
+    {
+        return;
+    }
+
+    Vector3 worldScale;
+    Quaternion worldRotation;
+    Vector3 worldPosition;
+    // 拡大率を含んだ行列のまま回転として使うと、Transformへ設定したときに向きが歪むため、分解して回転だけを取り出す。
+    // せん断を含んで分解できない行列では、誤った向きにせず今の姿勢を保つ。
+    // SimpleMathのDecomposeはconstでないため、受け取った行列を写してから分解する。
+    Matrix decomposedMatrix = worldMatrix;
+    if (!decomposedMatrix.Decompose(worldScale, worldRotation, worldPosition))
+    {
+        return;
+    }
+
+    // Transformはローカル回転を保持し、world = local * parent の順で合成している。
+    // シーンカメラがフォルダ用のGameObjectなどの子になっていても同じ向きになるよう、
+    // 右から親のワールド回転の逆を掛けてローカル回転に直す。
+    Quaternion localRotation = worldRotation;
+    if (Transform* parent = mTransform->GetParent())
+    {
+        Quaternion parentRotation = parent->GetWorldRotation();
+        parentRotation.Inverse(parentRotation);
+        localRotation = worldRotation * parentRotation;
+    }
+
+    mTransform->SetWorldPosition(worldPosition);
+    mTransform->SetLocalRotation(localRotation);
+
+    // 操作中の角度（mYaw・mPitch）が古いままだと、次に右ボタンで回したときに元の向きへ飛ぶため、新しい回転から求め直す。
+    InitView();
 }
 
 void SceneCameraController::DebugComponent()

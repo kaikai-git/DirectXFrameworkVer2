@@ -85,16 +85,102 @@ void Debugger::Uninit()
     mHostWindow = nullptr;
     mSelectedObject = nullptr;
     mIsInitialized = false;
+    mIsFrameStarted = false;
 }
 
-void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera)
+/**
+ * @details
+ * - 表示状態が変わらない場合は何もしない
+ * - 表示状態を記録する。初期化前なら、ImGuiに触れずに終了する
+ * - 隠す場合は、押されたままのキーやボタンが残らないよう、ImGuiの入力状態を離した状態に戻す
+ * - GameViewの外へ出したImGuiのウィンドウを、隠す場合は非表示にし、表示する場合は出し直す
+ */
+void Debugger::SetVisible(bool isVisible)
+{
+    if (mIsVisible == isVisible)
+    {
+        return;
+    }
+    mIsVisible = isVisible;
+
+    if (!mIsInitialized)
+    {
+        return;
+    }
+
+    if (!isVisible)
+    {
+        // 隠している間はWindowsのメッセージをImGuiへ渡さないため（WindowManager::WndProc）、押している途中のキーを離した通知が届かない。
+        // 再表示したときにキーが押されたままと扱われないよう、今の入力状態を離した状態にしておく。
+        ImGuiIO& io = ImGui::GetIO();
+        io.ClearInputKeys();
+        io.ClearInputMouse();
+    }
+
+    // 隠している間はImGuiのフレームを回さないため、GameViewの外へ出したImGuiのウィンドウをImGui自身は閉じない。
+    // 止まった絵のまま残らないよう、それらのWindowsのウィンドウを直接隠し、表示に戻すときに出し直す。
+    const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
+    for (ImGuiViewport* viewport : ImGui::GetPlatformIO().Viewports)
+    {
+        // メインのViewportはImGuiを重ねているGameViewそのものなので、隠すとゲーム画面まで消えてしまう。
+        if (viewport == mainViewport)
+        {
+            continue;
+        }
+
+        HWND viewportWindow = static_cast<HWND>(viewport->PlatformHandle);
+        if (viewportWindow)
+        {
+            // 出し直すときにフォーカスを奪うと、F1を押した直後のキー入力がGameViewへ届かなくなるため、アクティブにせず表示する。
+            ShowWindow(viewportWindow, isVisible ? SW_SHOWNOACTIVATE : SW_HIDE);
+        }
+    }
+}
+
+bool Debugger::IsTextInputActive() const
+{
+    // ImGuiのフレームを回していない間は、ImGuiの入力状態が最後に表示していたときのまま残っているため使わない。
+    return IsFrameActive() && ImGui::GetIO().WantTextInput;
+}
+
+bool Debugger::IsUsingMouse() const
+{
+    return IsFrameActive() && ImGui::GetIO().WantCaptureMouse;
+}
+
+void Debugger::SetMouseInputEnabled(bool isEnabled)
 {
     if (!mIsInitialized)
     {
         return;
     }
 
-    if (!mIsDebug)return;
+    ImGuiIO& io = ImGui::GetIO();
+    if (isEnabled)
+    {
+        io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+    }
+    else
+    {
+        io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
+    }
+}
+
+/**
+ * @details
+ * - 初期化前・デバッグ表示が無効・F1で隠している間は、ImGuiのフレームを開始せずに終了する
+ * - ImGuiのフレームを開始し、ドッキング用の領域とGizmoのフレームを準備する
+ * - Edit中ならCtrl+Sでシーンを保存する
+ * - 負荷表示・音・ライト・影・ポストプロセスの設定ウィンドウと、Hierarchy・Inspectorを表示する
+ */
+void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* viewCamera)
+{
+    // 隠している間はImGuiの処理そのものを省き、描画の負荷を減らす。
+    if (!IsFrameActive())
+    {
+        return;
+    }
+    mIsFrameStarted = true;
 
 
     ImGui_ImplDX11_NewFrame();
@@ -132,14 +218,14 @@ void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* sceneCamera)
 
     if (gameRenderer)
     {
-        // 設定を編集する対象をGameViewに固定し、SceneViewの表示設定には影響させない。
+        // ポストプロセスの設定はウィンドウごとのRendererが持つため、ImGuiを重ねているGameViewのRendererで編集する。
         gameRenderer->DrawPostProcessDebugWindow();
     }
 
 
     DebugDrawRay();
 
-    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects(), sceneCamera);
+    ShowSceneObjList(SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects(), viewCamera);
 }
 
 /**
@@ -278,11 +364,13 @@ void Debugger::ShowPerformanceWindow()
 
 void Debugger::EndFrame()
 {
-    if (!mIsInitialized)
+    // BeginFrameでフレームを開始しなかった場合にRenderを呼ぶと、ImGuiのフレームの対応が崩れてassertで止まる。
+    // 表示の切り替えがBeginFrameとEndFrameの間に起きても崩れないよう、表示状態ではなく開始したかどうかで判定する。
+    if (!mIsFrameStarted)
     {
         return;
     }
-    if (!mIsDebug)return;
+    mIsFrameStarted = false;
 
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -300,7 +388,7 @@ void Debugger::EndFrame()
 }
 
 
-void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* sceneCamera)
+void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* viewCamera)
 {
 
     if (!mIsInitialized)
@@ -309,18 +397,20 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
     }
 
     ShowHierarchy(objects);
-    ShowInspector(sceneCamera);
+    ShowInspector(viewCamera);
 
-    // SceneViewにフォーカスがある間は、Unityと同じくFキーで選択中のオブジェクトへ寄せる。
+    // シーンカメラを映している間は、Unityと同じくFキーで選択中のオブジェクトへ寄せる。
     // 名前などの入力中に文字のFで視点が飛ばないよう、テキスト入力中は受け付けない。
-    if (mSelectedObject && !ImGui::GetIO().WantTextInput && DebugInput::GetKeyTrigger(VK_F))
+    // Play中はプレイヤーの操作のキーと重なり、映していないシーンカメラを動かしても意味が無いため受け付けない。
+    if (mSelectedObject && !ImGui::GetIO().WantTextInput &&
+        !SceneManager::GetInstance().IsSimulationRunning() && DebugInput::GetKeyTrigger(VK_F))
     {
         mFocusRequestObject = mSelectedObject;
     }
 
     if (mFocusRequestObject)
     {
-        FocusSceneCamera(mFocusRequestObject, sceneCamera);
+        FocusSceneCamera(mFocusRequestObject, viewCamera);
         mFocusRequestObject = nullptr;
     }
 }
@@ -383,20 +473,20 @@ static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector
     }
 }
 
-void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* sceneCamera)
+void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* viewCamera)
 {
-    if (!target || !sceneCamera || !sceneCamera->GetOwner())
+    if (!target || !viewCamera || !viewCamera->GetOwner())
     {
         return;
     }
 
     // 敵視点の間はカメラを動かしても画面に反映されず、解除後に意図しない位置へ飛んでしまうため寄せない。
-    if (sceneCamera->HasViewOverride())
+    if (viewCamera->HasViewOverride())
     {
         return;
     }
 
-    auto* controller = sceneCamera->GetOwner()->GetComponent<SceneCameraController>();
+    auto* controller = viewCamera->GetOwner()->GetComponent<SceneCameraController>();
     // UIオブジェクトは画面座標で配置されており、ワールド空間のカメラで寄る位置が無い。
     if (!controller || target->GetSpace() != GameObjectSpace::World || !target->GetTransform())
     {
@@ -477,7 +567,7 @@ void Debugger::DrawObjectTree(GameObject* obj)
         mSelectedObject = obj;
     }
 
-    // Unityと同じく、ダブルクリックしたオブジェクトへSceneViewのカメラを寄せる。
+    // Unityと同じく、ダブルクリックしたオブジェクトへシーンカメラを寄せる。
     // カメラの参照はこの関数に無いため要求だけ記録し、ShowSceneObjListでまとめて処理する。
     if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
     {
@@ -500,9 +590,9 @@ void Debugger::DrawObjectTree(GameObject* obj)
 
 /**
  * @brief 選択中のオブジェクトの設定と、所属するプレハブの保存・更新操作を表示する
- * @param sceneCamera ギズモの表示に使うSceneViewのカメラ。nullptrならギズモを表示しない
+ * @param viewCamera ギズモの表示に使う、今映しているカメラ。nullptrならギズモを表示しない
  */
-void Debugger::ShowInspector(CameraComponent* sceneCamera)
+void Debugger::ShowInspector(CameraComponent* viewCamera)
 {
     ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
@@ -595,10 +685,10 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
     auto transform = mSelectedObject->GetComponent<Transform>();
     if (transform)
     {
-        if (sceneCamera)
+        if (viewCamera)
         {
-            Matrix view = sceneCamera->GetViewMatrix();
-            Matrix proj = sceneCamera->GetProjectionMatrix();
+            Matrix view = viewCamera->GetViewMatrix();
+            Matrix proj = viewCamera->GetProjectionMatrix();
             DrawTransformGizmo(*transform, view, proj);
         }
     }
@@ -839,8 +929,8 @@ void Debugger::DebugDrawRay()
 /**
  * @brief 選択中のTransformにギズモを表示し、操作結果をローカル姿勢として書き戻す
  * @param transform 操作するTransform
- * @param viewMatrix SceneViewのビュー行列
- * @param projMatrix SceneViewの射影行列
+ * @param viewMatrix 今映しているカメラのビュー行列
+ * @param projMatrix 今映しているカメラの射影行列
  */
 void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& projMatrix)
 {
@@ -873,18 +963,22 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     static ImGuizmo::OPERATION currentOp = ImGuizmo::TRANSLATE;
     static ImGuizmo::MODE currentMode = ImGuizmo::LOCAL;
 
-    // シーンビューのショートカットでギズモの操作モードを切り替える。
-    if (DebugInput::GetKeyTrigger(VK_W))
+    // Unityと同じショートカットでギズモの操作モードを切り替える。
+    // Play中はW・Eがプレイヤーの移動などと重なり、歩くたびにモードが変わってしまうため受け付けない。
+    if (!SceneManager::GetInstance().IsSimulationRunning())
     {
-        currentOp = ImGuizmo::TRANSLATE;
-    }
-    if (DebugInput::GetKeyTrigger(VK_E))
-    {
-        currentOp = ImGuizmo::ROTATE;
-    }
-    if (DebugInput::GetKeyTrigger(VK_R))
-    {
-        currentOp = ImGuizmo::SCALE;
+        if (DebugInput::GetKeyTrigger(VK_W))
+        {
+            currentOp = ImGuizmo::TRANSLATE;
+        }
+        if (DebugInput::GetKeyTrigger(VK_E))
+        {
+            currentOp = ImGuizmo::ROTATE;
+        }
+        if (DebugInput::GetKeyTrigger(VK_R))
+        {
+            currentOp = ImGuizmo::SCALE;
+        }
     }
 
     ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);

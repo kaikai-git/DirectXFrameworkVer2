@@ -281,7 +281,7 @@ void EnemyVision::DrawDebug(Renderer* renderer)
     }
 
     // 自分が視点になっているビューでは、目の位置から広がるコーンが画面全体を覆って景色を隠すため描かない。
-    // GameViewや他の敵のコーンはそのまま描く。
+    // 敵視点でないときや、他の敵のコーンはそのまま描く。
     if (renderer->GetViewFilter().IsHidden(mOwner))
     {
         return;

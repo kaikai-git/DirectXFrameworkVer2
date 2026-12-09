@@ -38,7 +38,6 @@ private:
 	 * @param scene 描画対象のシーン
 	 * @param window 描画先WindowとCameraの組
 	 * @param lightBuffer フレーム内で共有するLight情報
-	 * @param gameRenderer ImGuiからGameViewのポストプロセスを編集するRenderer
 	 * @param drawDebugger このWindowへImGuiを描画する場合true
 	 * @return 垂直同期で画面の切り替えを待った時間（ミリ秒）
 	 */
@@ -46,7 +45,6 @@ private:
 		Scene* scene,
 		WindowManager* window,
 		const LightConstantBuffer& lightBuffer,
-		Renderer* gameRenderer,
 		bool drawDebugger);
 
 	/**
@@ -55,7 +53,6 @@ private:
 	 * @param window CameraとWindow情報
 	 * @param renderer Scene Pass状態を設定するRenderer
 	 * @param lightBuffer フレーム内で共有するLight情報
-	 * @param gameRenderer ImGuiからGameViewのポストプロセスを編集するRenderer
 	 * @param drawDebugger ImGuiフレームを開始するWindowの場合true
 	 */
 	void ExecuteScenePass(
@@ -63,11 +60,10 @@ private:
 		WindowManager* window,
 		Renderer& renderer,
 		const LightConstantBuffer& lightBuffer,
-		Renderer* gameRenderer,
 		bool drawDebugger);
 
 	/**
-	 * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
+	 * @brief デバッグ設定で選ばれた敵の視線を、ウィンドウが今映しているカメラへ表示専用の視点として設定する
 	 * @param scene 視点にする敵を探すシーン
 	 * @param window 描画中のウィンドウ
 	 * @return 視点にした敵。上書きしなかった場合はnullptr
@@ -77,9 +73,8 @@ private:
 	/**
 	 * @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する
 	 * @param renderer PostProcessを実行するRenderer
-	 * @param applyEffects GameViewの場合true。falseでもSceneテクスチャの転送は行う
 	 */
-	void ExecutePostProcessPass(Renderer& renderer, bool applyEffects);
+	void ExecutePostProcessPass(Renderer& renderer);
 
 	/**
 	 * @brief ポストプロセス後の画面へ、アイテムのマーカーなどワールド空間のUIを重ねる

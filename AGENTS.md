@@ -2,6 +2,7 @@
 
 DirectX11で作った自作フレームワークと、その上で動く一人称視点のホラーゲーム。
 フレームワークにはImGuiによるエディタ機能（Hierarchy・Inspector・シーン保存・Prefab編集）があり、Edit・Play・Pauseを切り替えながら開発する。
+ウィンドウはGameViewの1枚で、DebugビルドではImGuiをその上に重ねる。F1でImGuiの表示、F2でPlayとPauseを切り替える。Play中はゲームカメラ、Edit中・Pause中はシーンカメラ（`SceneCameraController`）を映す。
 
 * 言語・環境：C++、Visual Studio（`DirectXFrameworkVer2.sln`）、x64
 * 外部ライブラリ（`DirectXFrameworkVer2/ThirdParty`）：DirectXTK、Assimp、ImGui、ImGuizmo、nlohmann/json、magic_enum、Recast/Detour、stb
@@ -92,7 +93,7 @@ Componentの関数は、状態によって呼ばれるものが変わる。
 
 ## 4. 描画
 
-`RenderPipeline`がウィンドウ（GameView・SceneView）ごとに次の順で描画する。影は全ウィンドウで共有するため、その前にフレームにつき一度だけ描く。
+`RenderPipeline`がウィンドウごとに、そのウィンドウが映しているカメラから次の順で描画する。影は全ウィンドウで共有するため、その前にフレームにつき一度だけ描く。
 
 1. `DrawShadow`：影を落とす物（`IShadowCaster`）を影マップへ描く
 2. `Draw`：不透明な物

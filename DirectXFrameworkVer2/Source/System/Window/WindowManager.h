@@ -5,13 +5,6 @@
 #include "Renderer.h"
 #include "CameraComponent.h"
 
-// ウィンドウの役割の種類
-enum class WindowType
-{
-    Scene,  // エディタ用のSceneView。Debugビルドだけで作る
-    Game,   // ゲームプレイ用のGameView
-};
-
 /**
  * @brief ウィンドウを作るときの設定
  */
@@ -25,14 +18,13 @@ struct WindowDesc
     std::string title;
     // 枠のドラッグや最大化ボタンで、大きさを変えられるようにするか。
     bool resizable = false;
-    WindowType windowType = WindowType::Game;
 };
 
 /**
- * @brief Windowsのウィンドウ1つと、そこへ描画するRendererをまとめて管理する
+ * @brief Windowsのウィンドウ1つと、そこへ描画するRendererと映すカメラをまとめて管理する
  *
- * GameView・SceneViewごとに1つずつ作る。ウィンドウの作成、Windowsからのメッセージの受け取り、
- * フルスクリーンの切り替え、終了時の解放を受け持つ
+ * ウィンドウの作成、Windowsからのメッセージの受け取り、フルスクリーンの切り替え、終了時の解放を受け持つ。
+ * 映すカメラはゲームカメラとシーンカメラの2つを持ち、どちらを映すかは外から切り替える。
  */
 class WindowManager
 {
@@ -53,8 +45,12 @@ private:
      //描画先の準備が終わったか。準備前や解放後にサイズ変更の通知が来ても、描画先を作り直さないようにするために使う。
      bool mRendererReady = false;
 
-     // このウィンドウが映すカメラ
-     CameraComponent* mTargetCamera = nullptr;
+     // Play中に映す、プレイヤーの視点などゲーム本来のカメラ
+     CameraComponent* mGameCamera = nullptr;
+     // Edit中・Pause中に映す、SceneCameraControllerで自由に動かせるカメラ。Releaseビルドでは割り当てない
+     CameraComponent* mSceneCamera = nullptr;
+     // ゲームカメラの代わりにシーンカメラを映すか
+     bool mIsShowingSceneCamera = false;
 public:
     /**
      * @brief ウィンドウを作成して表示し、描画先を準備する
@@ -88,13 +84,28 @@ public:
     void UninitWindow();
     Renderer& GetRenderer()  { return mRenderer; }
     HWND GetWindowHandle() const { return mHwnd; }
-    WindowType GetWindowType() const { return mWindowDesc.windowType; }
     std::string GetWindowName()const { return mWindowDesc.title; }
-    void SetTargetCamera(CameraComponent* cam) { mTargetCamera = cam; }
-    CameraComponent* GetTargetCamera() const { return mTargetCamera; }
+    void SetGameCamera(CameraComponent* camera) { mGameCamera = camera; }
+    CameraComponent* GetGameCamera() const { return mGameCamera; }
+    void SetSceneCamera(CameraComponent* camera) { mSceneCamera = camera; }
+    CameraComponent* GetSceneCamera() const { return mSceneCamera; }
+    void SetShowingSceneCamera(bool isShowing) { mIsShowingSceneCamera = isShowing; }
+
+    /**
+     * @brief シーンカメラを映しているかを返す
+     * @return シーンカメラを映す設定で、シーンカメラが割り当てられている場合はtrue
+     */
+    bool IsShowingSceneCamera() const { return mIsShowingSceneCamera && mSceneCamera; }
+
+    /**
+     * @brief このウィンドウが今映しているカメラを返す
+     * @return シーンカメラを映している場合はシーンカメラ、それ以外はゲームカメラ。どちらも無ければnullptr
+     */
+    CameraComponent* GetActiveCamera() const { return IsShowingSceneCamera() ? mSceneCamera : mGameCamera; }
+
     /**
      * @brief ユーザーが最後にクリックしたウィンドウを返す
-     * @return GameViewかSceneViewが選ばれていればそのWindowManager。ImGuiの分離ウィンドウや他のアプリが選ばれている場合はnullptr
+     * @return エンジンのウィンドウが選ばれていればそのWindowManager。ImGuiの分離ウィンドウや他のアプリが選ばれている場合はnullptr
      */
     static WindowManager* GetFocusedWindow();
 

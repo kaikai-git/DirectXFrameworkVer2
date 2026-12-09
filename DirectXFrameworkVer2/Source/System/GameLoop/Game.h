@@ -16,10 +16,21 @@ private:
 	InputSystem mInputSystem;																		// キーボード・マウス・ゲームパッドの入力
 
 	RenderPipeline mRenderPipeline;																	//実際に描画を行うパイプライン
-	 WindowType mActiveWindowType = WindowType::Game;											// 入力を受け付けるウィンドウの種類（GameViewかSceneViewか）
 
-	 // 入力を受け付けるウィンドウ。エンジンのウィンドウ以外（ImGuiの分離ウィンドウなど）にフォーカスが移っても、直前のウィンドウを覚えておくために持つ。
-	 WindowManager* mActiveInputWindow = nullptr;
+	/**
+	 * @brief F1でImGuiの表示を、F2でPlayとPauseを切り替える。Debugビルドだけで使う
+	 */
+	void HandleEditorShortcuts();
+
+	/**
+	 * @brief Edit・Play・Pauseに合わせて、各ウィンドウが映すカメラと、シーンカメラが操作を受け付けるかを決める
+	 */
+	void UpdateViewCameras();
+
+	/**
+	 * @brief 各ウィンドウのシーンカメラを、ゲームカメラと同じ位置・向きへ移動する
+	 */
+	void MatchSceneCameraToGameCamera();
 public:
 	/**
 	 * @brief Componentの登録とアセット・音・入力の準備を行い、最初のシーンを読み込む
@@ -28,7 +39,7 @@ public:
 	Game(std::vector<WindowManager*> windowManagers);
 	~Game();
 	/**
-	 * @brief 入力を受け付けるウィンドウを決めて入力を更新し、Edit・Play・Pauseに応じてシーンを1フレーム進める
+	 * @brief 入力を更新してエディタのショートカットを処理し、Edit・Play・Pauseに応じてシーンを1フレーム進める
 	 */
 	void Update();
 	/**
@@ -37,6 +48,8 @@ public:
 	void Draw();
 	/**
 	 * @brief フレーム中に予約された入力先の切り替えとシーン・Edit・Play・Pauseの切り替えを、フレームの最後にまとめて反映する
+	 *
+	 * PlayからPauseへ切り替わったときは、シーンカメラをプレイヤーの視点へ合わせる。
 	 */
 	void EndFrame();
 };

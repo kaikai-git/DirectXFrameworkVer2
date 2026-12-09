@@ -27,7 +27,7 @@ Matrix mProjMatrix{};		//プロジェクション行列
 	ViewOverride mViewOverride{};
 	bool mHasViewOverride = false;	//SetCameraでTransformの代わりにmViewOverrideを使うか
 public:
-	// SceneViewのフォーカス距離の計算でも同じ値を使うため、射影行列の縦の視野角を公開する
+	// シーンカメラを選択中のオブジェクトへ寄せる距離の計算でも同じ値を使うため、射影行列の縦の視野角を公開する
 	static constexpr float FieldOfViewDegrees = 45.0f;	//縦の視野角（度）
 	static constexpr float NearPlane = 1.0f;			//ニアクリップまでの距離
 	// 水平視野角が180度へ近づくとtanが発散して射影行列が破綻するため、上書きで指定できる水平視野角の上限を設ける

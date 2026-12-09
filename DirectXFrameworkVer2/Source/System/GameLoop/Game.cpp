@@ -9,6 +9,7 @@
 #include "DebugDraw.h"
 #include "InputAction.h"
 #include "SceneCameraController.h"
+#include "Transform.h"
 #include "SoundEventSystem.h"
 #include "SoundDataBase.h"
 #include "CursorLock.h"
@@ -57,86 +58,43 @@ Game::Game(std::vector<WindowManager*> windowManagers)
 /**
  * @brief エディタ状態で更新を振り分け、Play中は非スケール更新で受けたポーズ要求をゲーム更新の前に反映する
  * @details
- * - ユーザーが今操作しているウィンドウから、入力を受け付けるウィンドウを決める
- * - GameViewならゲームの操作を、SceneViewならエディタのカメラ操作を受け付けるよう切り替える
- * - 複数のSceneViewのうち、入力を受け付けるウィンドウのカメラだけを動かせるようにする
- * - 入力を更新し、前回のUpdateからの経過時間を求める
- * - Edit・Play・Pauseに応じて、シーンの更新関数を呼び分ける
- * - Play中にGameViewを操作しているときだけ、マウスカーソルを画面に固定する
+ * - Play中で、ImGuiが文字入力やマウスを使っていないときだけ、ゲームの操作を受け付けるようにする
+ * - Debugビルドでは、F1・F2などのエディタ操作をどの状態でも受け付けるようにする
+ * - 入力を更新し、F1・F2のショートカットを処理する
+ * - Edit・Play・Pauseに合わせて、映すカメラとシーンカメラの操作の可否を決める
+ * - 前回のUpdateからの経過時間を求め、Edit・Play・Pauseに応じてシーンの更新関数を呼び分ける
+ * - Play中にこのアプリのウィンドウを操作していて、ImGuiがマウスを使っていないときだけ、マウスカーソルを画面に固定する
  * - Updateにかかった時間を、エディタの負荷表示へ送る
  */
 void Game::Update()
 {
-    // フォーカスされているウィンドウの種類を入力先として使う。
-    // ImGuiの分離ウィンドウなどがフォーカス中の場合は直前の種類を維持する。
-    WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
+    SceneManager& sceneManager = SceneManager::GetInstance();
+    Debugger& debugger = Debugger::GetInstance();
 
-    if (focusedWindow)
-    {
-        mActiveInputWindow = focusedWindow;
-    }
+    // ImGuiへ文字を入力している間や、ImGuiのウィンドウをマウスで操作している間に、
+    // そのキーやクリックでプレイヤーが動いたり攻撃したりしないよう、ゲームの操作を止める。
+    // ImGuiの入力状態は前フレームの描画中に決まった値だが、1フレーム遅れても操作に支障は無い。
+    const bool isImGuiUsingInput = debugger.IsTextInputActive() || debugger.IsUsingMouse();
+    InputAction::SetEnabled(sceneManager.IsSimulationRunning() && !isImGuiUsingInput);
 
-    // 起動直後など、まだ一度もエンジンのウィンドウにフォーカスが来ていない場合は、
-    // 最初に作られたウィンドウ（GameView）を入力先とする。
-    if (!mActiveInputWindow && !mWindowManagers.empty())
-    {
-        mActiveInputWindow = mWindowManagers.front();
-    }
-
-    if (mActiveInputWindow)
-    {
-        mActiveWindowType = mActiveInputWindow->GetWindowType();
-    }
-
-    const bool isGameWindowActive = mActiveWindowType == WindowType::Game;
-    const bool isSceneWindowActive = mActiveWindowType == WindowType::Scene;
-
-    // SceneViewで編集している間のキー入力で、プレイヤーが動いたりアイテムを使ったりしないようにするため
-    // ゲームの操作は、Play中にGameViewを操作しているときだけ受け付ける。
-    InputAction::SetEnabled(isGameWindowActive && SceneManager::GetInstance().IsSimulationRunning());
-
-    // 反対に、エディタのカメラ操作などのデバッグ用入力は、SceneViewを操作しているときだけ受け付ける。
-    DebugInput::SetEnabled(isSceneWindowActive);
-
-   //現状フォーカス状態のSceneViewが映しているカメラのGameObjectを探す
-    GameObject* activeSceneCameraObject = nullptr;
-    if (isSceneWindowActive &&
-        mActiveInputWindow &&
-        mActiveInputWindow->GetTargetCamera())
-    {
-        activeSceneCameraObject = mActiveInputWindow->GetTargetCamera()->GetOwner();
-    }
-
-    // SceneCameraControllerは、フォーカス状態のSceneウィンドウに割り当てられたカメラだけ入力を受け取る
-    // SceneViewが複数あると、1回のキー入力で全部のカメラが一緒に動いてしまうため、操作中のウィンドウのカメラ以外は入力を止める。
-    for (WindowManager* window : mWindowManagers)
-    {
-        //シーンウィンドウに3D空間を映すカメラが無ければ、そのウィンどうは処理しない
-        if (!window || !window->GetTargetCamera())
-        {
-            continue;
-        }
-
-        GameObject* cameraObject = window->GetTargetCamera()->GetOwner();
-        if (!cameraObject)
-        {
-            continue;
-        }
-
-        SceneCameraController* sceneCamera =cameraObject->GetComponent<SceneCameraController>();
-        if (!sceneCamera)
-        {
-            continue;
-        }
-
-        //フォーカス状態のシーンのカメラのみ操作を許可
-        sceneCamera->SetAcceptInput(cameraObject == activeSceneCameraObject);
-    }
+#ifdef _DEBUG
+    // ウィンドウが1枚なので、操作中のウィンドウでエディタの操作とゲームの操作を分けられない。
+    // F1・F2などのエディタ操作はどの状態でも受け付け、ゲームの操作と重なるキー（シーンカメラのWASDなど）は
+    // それぞれの処理がPlay中かを見て止める。Releaseビルドにはエディタが無いため、無効のままにする。
+    DebugInput::SetEnabled(true);
+#endif
 
     //入力更新
     // シーンの更新でこのフレームの入力を読めるよう、シーンの更新より先に行う。
     DebugInput::Update();       //デバッグ用入力更新
     mInputSystem.Update();      //ゲーム内容入力更新
+
+#ifdef _DEBUG
+    HandleEditorShortcuts();
+#endif
+
+    // シーンの更新でシーンカメラが操作を受け付けるかを決めるため、シーンの更新より先に行う。
+    UpdateViewCameras();
 
     const auto frameStart = std::chrono::steady_clock::now();
 
@@ -158,7 +116,6 @@ void Game::Update()
 
     const auto updateStart = std::chrono::steady_clock::now();
 
-    SceneManager& sceneManager = SceneManager::GetInstance();
     if (Scene* scene = sceneManager.GetCurrentScene())
     {
         // PauseではRuntime Updateを呼ばず、実時間を編集操作だけに渡す。
@@ -197,14 +154,18 @@ void Game::Update()
         }
     }
 
-    // Play中にGameViewを操作しているときだけ、視点操作のためにカーソルを固定するために、
-    // ロックできる条件を満たしているか判定
+    // Play中にこのアプリのウィンドウを操作しているときだけ、視点操作のためにカーソルを固定できるようにする。
+    // ImGuiの上にマウスがある間も固定を許さないことで、Escで固定を外してImGuiを操作するとき、
+    // ImGuiをクリックしたのに固定し直されてしまうのを防ぐ。
     WindowManager* cursorWindow = WindowManager::GetFocusedWindow();
-    const bool canLockCursor = sceneManager.IsSimulationRunning() && cursorWindow &&
-        cursorWindow->GetWindowType() == WindowType::Game;
+    const bool canLockCursor = sceneManager.IsSimulationRunning() && cursorWindow && !debugger.IsUsingMouse();
 
     //カーソルロック許可を送る。実際にロックするかはCursorLock内で判定
     CursorLock::Update(canLockCursor);
+
+    // 固定中のカーソルは見えないまま画面中央に留まっているだけなので、その位置にImGuiのウィンドウがあると、
+    // 視点操作中のクリックがImGuiへ届いてしまう。固定している間はImGuiにマウスを使わせない。
+    debugger.SetMouseInputEnabled(!CursorLock::IsLocked());
 
     //Update処理にかかった時間計測
     const float updateTimeMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - updateStart).count();
@@ -218,17 +179,124 @@ void Game::Draw()
 }
 
 /**
+ * @details
+ * - F1が押されたら、ImGuiの表示と非表示を切り替える
+ * - F2が押されたら、Play中ならPauseを、Pause中ならPlayの再開を予約する。Edit中は何もしない
+ */
+void Game::HandleEditorShortcuts()
+{
+    if (DebugInput::GetKeyTrigger(VK_F1))
+    {
+        Debugger& debugger = Debugger::GetInstance();
+        debugger.SetVisible(!debugger.IsVisible());
+    }
+
+    if (DebugInput::GetKeyTrigger(VK_F2))
+    {
+        // 切り替えはSceneManagerがフレームの最後にまとめて反映する。
+        // Edit中にPlayを始めると、Stopで戻る先の記録を作り直すことになるため、F2はPlayとPauseの行き来だけに限る。
+        SceneManager& sceneManager = SceneManager::GetInstance();
+        if (sceneManager.IsSimulationRunning())
+        {
+            sceneManager.RequestPausePlayMode();
+        }
+        else if (sceneManager.IsPaused())
+        {
+            sceneManager.RequestResumePlayMode();
+        }
+    }
+}
+
+/**
+ * @details
+ * - Play中はゲームカメラを、Edit中・Pause中はシーンカメラを映すよう、各ウィンドウへ設定する
+ * - シーンカメラを映していて、そのウィンドウを操作しているときだけ、シーンカメラが操作を受け付けるようにする
+ */
+void Game::UpdateViewCameras()
+{
+    const bool isShowingSceneCamera = !SceneManager::GetInstance().IsSimulationRunning();
+    WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
+
+    for (WindowManager* window : mWindowManagers)
+    {
+        if (!window)
+        {
+            continue;
+        }
+
+        window->SetShowingSceneCamera(isShowingSceneCamera);
+
+        CameraComponent* sceneCamera = window->GetSceneCamera();
+        if (!sceneCamera || !sceneCamera->GetOwner())
+        {
+            continue;
+        }
+
+        SceneCameraController* controller = sceneCamera->GetOwner()->GetComponent<SceneCameraController>();
+        if (!controller)
+        {
+            continue;
+        }
+
+        // Play中はシーンカメラのWASDがプレイヤーの移動と重なるため、映していない間は動かさない。
+        // 右ボタンの判定はGetAsyncKeyStateで他のアプリの操作も拾うため、このウィンドウを操作しているときに限る。
+        controller->SetAcceptInput(window->IsShowingSceneCamera() && window == focusedWindow);
+    }
+}
+
+/**
+ * @details
+ * - ゲームカメラとシーンカメラの両方を持つウィンドウだけを対象にする
+ * - シーンカメラのSceneCameraControllerで、ゲームカメラのワールド行列と同じ位置・向きへ移動させる
+ */
+void Game::MatchSceneCameraToGameCamera()
+{
+    for (WindowManager* window : mWindowManagers)
+    {
+        if (!window)
+        {
+            continue;
+        }
+
+        CameraComponent* gameCamera = window->GetGameCamera();
+        CameraComponent* sceneCamera = window->GetSceneCamera();
+        if (!gameCamera || !sceneCamera || !gameCamera->GetOwner() || !sceneCamera->GetOwner())
+        {
+            continue;
+        }
+
+        Transform* gameCameraTransform = gameCamera->GetOwner()->GetTransform();
+        SceneCameraController* controller = sceneCamera->GetOwner()->GetComponent<SceneCameraController>();
+        if (gameCameraTransform && controller)
+        {
+            controller->MatchView(gameCameraTransform->GetWorldMatrix());
+        }
+    }
+}
+
+/**
  * @brief 処理済みのフレームの入力を次のマップへ渡さず、シーン切り替えも描画後に適用する
  * @details
  * - 予約されていた入力先の切り替え（プレイヤー操作とUI操作など）を反映する
  * - 予約されていたシーンの切り替えと、Edit・Play・Pauseの切り替えを反映する
+ * - PlayからPauseへ切り替わった場合は、シーンカメラをゲームカメラの位置・向きへ合わせる
  */
 void Game::EndFrame()
 {
     // フレームの途中で入力先を切り替えると、同じキー入力が切り替え後の操作にも伝わってしまう。
     // 例えば、ポーズ画面の「続ける」を決定したキーが、そのままプレイヤーの操作として読まれてしまう。そのため、フレームの最後で切り替える。
     InputAction::ApplyPendingActionMap();
-    SceneManager::GetInstance().ApplyPendingChanges();  //シーン変更とEdit・Play・Pause切替をフレーム末尾で適用する
+
+    SceneManager& sceneManager = SceneManager::GetInstance();
+    const EditorState previousState = sceneManager.GetEditorState();
+    sceneManager.ApplyPendingChanges();  //シーン変更とEdit・Play・Pause切替をフレーム末尾で適用する
+
+    // Pauseに入った直後は、プレイヤーが見ていたものをそのまま調べられるよう、シーンカメラをプレイヤーの視点から始める。
+    // F2でもImGuiのPauseボタンでも同じ動きになるよう、要求した場所ではなく切り替えを反映した後で合わせる。
+    if (previousState == EditorState::Play && sceneManager.IsPaused())
+    {
+        MatchSceneCameraToGameCamera();
+    }
 }
 
 Game::~Game()

@@ -13,8 +13,8 @@ class Application
 {
 
 private:
-	WindowManager mGameWindow;			// ゲーム画面を映すGameView
-	WindowManager mSceneWindow;			// エディタ用のSceneView。Debugビルドだけで作る
+	// ゲーム画面を映すGameView。DebugビルドではImGuiもこのウィンドウに重ねる
+	WindowManager mGameWindow;
 
 	std::vector<WindowManager*>mWindowManagers;	//作成したウィンドウ一覧
 

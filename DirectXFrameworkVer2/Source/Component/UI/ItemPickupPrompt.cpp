@@ -91,14 +91,14 @@ void ItemPickupPrompt::DrawUI(Renderer* renderer)
 	const DirectX::SimpleMath::Vector2 anchorPoint(
 		parentRect.left + parentRect.width * anchor.x, parentRect.top + parentRect.height * anchor.y);
 
-	// GameViewとSceneViewは別のカメラと解像度で描画されるため、描画のたびにそのウィンドウのカメラで位置を求め直す。
+	// PlayとPauseでは映すカメラが入れ替わり、ウィンドウの大きさも変わるため、描画のたびにそのとき映しているカメラで位置を求め直す。
 	// UIパスでもRendererにはScene Passで設定したカメラの行列が残っているので、それをそのまま使う。
 	DirectX::SimpleMath::Vector2 anchoredPosition;
 	const bool isInFront = TryProjectToAnchoredPosition(mAnchorWorldPosition, renderer->GetViewMatrix(),
 		renderer->GetProjectionMatrix(), width, height, anchorPoint, anchoredPosition);
 
-	// SceneViewのカメラからは対象が背後にあることもあるため、そのウィンドウではUI要素を隠す。
-	// 表示状態はウィンドウごとの描画の直前に毎回決め直すので、他のウィンドウの表示には影響しない。
+	// シーンカメラからは対象が背後にあることもあるため、その間はUI要素を隠す。
+	// 表示状態は描画の直前に毎回決め直すので、映すカメラが戻れば再び表示される。
 	SetVisible(isInFront);
 	if (isInFront)
 	{

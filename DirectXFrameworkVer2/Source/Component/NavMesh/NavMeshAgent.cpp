@@ -103,7 +103,7 @@ void NavMeshAgent::UpdateRuntime()
 /**
  * @brief 経路線をDebugDrawを経由せずGPUへ直接デバッグ描画する
  *
- * Scene Passで描画するとデバッグ表示の切り替えが効かず、GameViewではポストプロセスもかかるため、
+ * Scene Passで描画するとデバッグ表示の切り替えが効かず、ポストプロセスもかかってしまうため、
  * 他のNavMesh表示と同じDebug Passで描画する。
  * 1ピクセルの線では遠くの経路が見えにくいため、画面上でmPathLineWidthピクセルの太さに広げて描く。
  * @param renderer ワールド行列を設定するレンダラー

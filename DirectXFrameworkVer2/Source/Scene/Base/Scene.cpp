@@ -231,7 +231,7 @@ void Scene::UpdateUnscaled()
  * - Pause中に追加されたGameObjectを配置して初期化する
  * - 全GameObjectを編集用に更新してから、経過時間0でLateUpdateする
  * - LateUpdateまで終えたら破棄予定のGameObjectを解放する
- * @param deltaTime SceneViewなどの編集操作に使う経過秒数
+ * @param deltaTime シーンカメラの移動などの編集操作に使う経過秒数
  */
 void Scene::UpdatePaused(float deltaTime)
 {
@@ -506,9 +506,12 @@ GameObject* Scene::LoadGameObjectFromJson(const nlohmann::json& objData)
 }
 
 /**
- * @brief 各ウィンドウへカメラを割り当て、SceneView用の操作Componentを補う
- * @param windows カメラを割り当てるウィンドウ
- * @return シーンに元から存在したCameraComponentの一覧
+ * @details
+ * - シーン内のCameraComponentを集める。割り当てるウィンドウが無ければ、カメラを補わずに終了する
+ * - SceneCameraControllerを持たない最初のカメラをゲームカメラにする。無ければ新しく作る
+ * - Debugビルドだけ、SceneCameraControllerを持つ最初のカメラをシーンカメラにする。
+ *   無ければゲームカメラ以外の最初のカメラ、それも無ければ新しく作ったカメラにして、SceneCameraControllerを付ける
+ * - すべてのウィンドウに、同じゲームカメラとシーンカメラを割り当てる
  */
 std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*>& windows)
 {
@@ -524,33 +527,71 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 		}
 	}
 
-	//ウィンドウの数だけカメラコンポーネントがなければ新しく生成
-	for (size_t i = 0; i < windows.size(); ++i) 
+	// 映すウィンドウが無いのにカメラを作ると、まだ現在のシーンになっていないシーンへ不要なGameObjectを増やしてしまう。
+	// テストのようにウィンドウを渡さず配置だけを行う場合もあるため、カメラの補充はウィンドウがあるときに限る。
+	if (windows.empty())
 	{
-		CameraComponent* targetCamera = nullptr;
-		if (i < mCamComps.size()) 
-		{
-			// 既存のカメラを割り当て
-			targetCamera = mCamComps[i];
-		}
-		else 
-		{
-			//カメラが足りない場合は新しく生成して割り当て
-			GameObject* camObj = GameObject::Instantiate("Camera" + std::to_string(i));
-			targetCamera = camObj->AddComponent<CameraComponent>();
-		}
+		return mCamComps;
+	}
 
-		windows[i]->SetTargetCamera(targetCamera);
-
-		//シーンビューの時はシーンカメラ用のコンポーネントを追加
-		if (windows[i]->GetWindowType() == WindowType::Scene)
+	// 保存順でカメラを選ぶと、シーンカメラが先に保存されたシーンでPlay中にシーンカメラが映ってしまう。
+	// プレイヤーの視点などのゲームカメラにはSceneCameraControllerが付かないため、その有無で見分ける。
+	CameraComponent* gameCamera = nullptr;
+	for (CameraComponent* camera : mCamComps)
+	{
+		if (!camera->GetOwner()->GetComponent<SceneCameraController>())
 		{
-			GameObject* cameraObject = targetCamera->GetOwner();
-			if (!cameraObject->GetComponent<SceneCameraController>())
+			gameCamera = camera;
+			break;
+		}
+	}
+	if (!gameCamera)
+	{
+		GameObject* cameraObject = GameObject::Instantiate("Camera0");
+		gameCamera = cameraObject->AddComponent<CameraComponent>();
+	}
+
+	CameraComponent* sceneCamera = nullptr;
+#ifdef _DEBUG
+	// シーンカメラはエディタの機能なので、Releaseビルドでは割り当てない。
+	for (CameraComponent* camera : mCamComps)
+	{
+		if (camera->GetOwner()->GetComponent<SceneCameraController>())
+		{
+			sceneCamera = camera;
+			break;
+		}
+	}
+	// SceneCameraControllerを付けたカメラが無いシーンでも、ゲームカメラとは別のカメラがあればそれを使い、
+	// 新しいGameObjectを増やさずにシーンカメラにする。
+	if (!sceneCamera)
+	{
+		for (CameraComponent* camera : mCamComps)
+		{
+			if (camera != gameCamera)
 			{
-				cameraObject->AddComponent<SceneCameraController>();
+				sceneCamera = camera;
+				break;
 			}
 		}
+	}
+	if (!sceneCamera)
+	{
+		GameObject* cameraObject = GameObject::Instantiate("SceneCamera");
+		sceneCamera = cameraObject->AddComponent<CameraComponent>();
+	}
+
+	GameObject* sceneCameraObject = sceneCamera->GetOwner();
+	if (!sceneCameraObject->GetComponent<SceneCameraController>())
+	{
+		sceneCameraObject->AddComponent<SceneCameraController>();
+	}
+#endif
+
+	for (WindowManager* window : windows)
+	{
+		window->SetGameCamera(gameCamera);
+		window->SetSceneCamera(sceneCamera);
 	}
 
 	return mCamComps;

@@ -82,7 +82,7 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
 		WindowManager window;
-		Require(window.MakeWindow({320, 180, "Animation startup test", false, WindowType::Game}), "GameView");
+		Require(window.MakeWindow({320, 180, "Animation startup test", false}), "GameView");
 		ShowWindow(window.GetWindowHandle(), SW_HIDE);
 		auto& scenes = SceneManager::GetInstance();
 		Game game({&window});
@@ -113,7 +113,7 @@ int main()
 		game.Update();
 		game.Draw();
 		auto* enemy = scenes.GetCurrentScene()->FindGameObject("Enemy");
-		Require(enemy && window.GetTargetCamera(), "AlphaScene enemy and GameView camera");
+		Require(enemy && window.GetGameCamera(), "AlphaScene enemy and GameView camera");
 		const auto* animator = enemy->GetComponent<Animator>();
 		DirectX::SimpleMath::Matrix head;
 		Require(animator && animator->TryGetNodeWorldMatrix("head", head), "AlphaScene first draw");
