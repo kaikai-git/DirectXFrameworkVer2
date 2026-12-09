@@ -59,6 +59,16 @@ function Get-LimbIKExpectedJson([string]$original) {
     $anchor = '     "Type": "LookAtIK"' + $eol + '    },' + $eol
     $limb = @(
         '    {'
+        '     "EffectorPosition": {'
+        '      "x": 0.0,'
+        '      "y": 0.0,'
+        '      "z": 0.0'
+        '     },'
+        '     "EffectorRotation": {'
+        '      "x": 0.0,'
+        '      "y": 0.0,'
+        '      "z": 0.0'
+        '     },'
         '     "Enable": true,'
         '     "LimbRole": 0,'
         '     "MaxReachRatio": 0.9700000286102295,'
@@ -135,6 +145,79 @@ function Remove-VerifiedGripData([string]$original, [string]$sceneName) {
     return [regex]::Replace($withoutGrips, $reference, '')
 }
 
+# 保存結果から対象 GameObject のブロックを取り出し、ほかのオブジェクトや書式に触れずに照合する。
+function Get-SavedObjectBlock([string]$json, [string]$name) {
+    $pattern = '(?ms)^  \{\r?\n(?:(?!^  \}).)*?^   "Name": "' + [regex]::Escape($name) + '",\r?\n(?:(?!^  \}).)*?^  \}'
+    $blocks = [regex]::Matches($json, $pattern)
+    if ($blocks.Count -ne 1) { throw "$name の保存ブロックが1件ありません。" }
+    return $blocks[0].Value
+}
+
+# JSON は C++ の float を保存しているため、小数の丸め誤差だけを許す。
+function Assert-HeldVector([psobject]$vector, [double[]]$expectedVector, [string]$field) {
+    if ($null -eq $vector -or @($vector.PSObject.Properties).Count -ne 3) { throw "$field の3軸がありません。" }
+    $axes = @('x', 'y', 'z')
+    for ($axisIndex = 0; $axisIndex -lt $axes.Count; ++$axisIndex) {
+        $axis = $axes[$axisIndex]
+        $value = $vector.$axis
+        if ($null -eq $value -or $value -is [string] -or $value -is [bool] -or
+            [Math]::Abs([double]$value - $expectedVector[$axisIndex]) -gt 0.00001) {
+            throw "$field の $axis が F-2 の期待値と異なります。"
+        }
+    }
+}
+
+# F-2 の変更項目を検証し、その項目だけ従来の比較から除く。他のゲームオブジェクトと保存順はテキストのまま照合する。
+function Remove-VerifiedHeldItemData([string]$observed, [string]$reference, [string]$sceneName) {
+    $playerBlock = Get-SavedObjectBlock $observed 'Player'
+    $player = $playerBlock | ConvertFrom-Json
+    $arms = @($player.Components | Where-Object { $_.Type -ceq 'LimbIK' })
+    if ($arms.Count -ne 2) { throw "$sceneName の Player に LimbIK が2件ありません。" }
+    $effectorPositions = @(@(-0.017367, 0.059986, 0.010044), @(0.017359, 0.059986, 0.010036))
+    for ($role = 0; $role -lt $arms.Count; ++$role) {
+        $arm = $arms[$role]
+        if (@($arm.PSObject.Properties).Count -ne 7 -or $arm.Enable -ne $true -or
+            $arm.LimbRole -ne $role -or [single]$arm.MaxReachRatio -ne [single]0.97 -or
+            [single]$arm.SwitchBlendTime -ne [single]0.15) {
+            throw "$sceneName の Player の LimbIK ($role) が F-2 の期待値と異なります。"
+        }
+        Assert-HeldVector $arm.EffectorPosition $effectorPositions[$role] "$sceneName Player LimbIK ($role) EffectorPosition"
+        Assert-HeldVector $arm.EffectorRotation @(0, 0, 0) "$sceneName Player LimbIK ($role) EffectorRotation"
+    }
+    $limbPattern = '(?ms)^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "LimbIK"\r?\n^    \},\r?\n'
+    if ([regex]::Matches($playerBlock, $limbPattern).Count -ne 2) {
+        throw "$sceneName の Player の LimbIK が基準の保存形式と異なります。"
+    }
+    $observed = $observed.Replace($playerBlock, [regex]::Replace($playerBlock, $limbPattern, ''))
+
+    # F-0 で決めた右手の目標位置・向きと、設置時のワールド上の大きさを照合する。
+    $lighter = @(@(1.97, -0.9928, 3.91), @(-23.3897883, -130.8288994, -24.6760052), @(50, 50, 50))
+    $crowbar = @(@(1.6, -0.08, 3.74), @(11.3015749, -100.2652296, -30.7393193), @(20, 20, 20))
+    $bottle = @(@(1.9165, -0.3043, 3.7), @(7.46024446, -82.64871468, -17.25362735), @(0.05, 0.05, 0.05))
+    $itemSettings = @{ Lighter = $lighter; Crowbar = $crowbar; Bottle_01 = $bottle; Bottle_02 = $bottle }
+    $fields = @('HeldPosition', 'HeldRotation', 'HeldScale')
+    foreach ($itemName in $itemSettings.Keys) {
+        $itemBlock = Get-SavedObjectBlock $observed $itemName
+        $originalBlock = Get-SavedObjectBlock $reference $itemName
+        $owners = @(($itemBlock | ConvertFrom-Json).Components | Where-Object { $_.PSObject.Properties['ItemId'] })
+        if ($owners.Count -ne 1) { throw "$sceneName の $itemName のアイテムコンポーネントが1件ありません。" }
+        $itemWithoutF2 = $itemBlock
+        for ($fieldIndex = 0; $fieldIndex -lt $fields.Count; ++$fieldIndex) {
+            $field = $fields[$fieldIndex]
+            Assert-HeldVector $owners[0].$field $itemSettings[$itemName][$fieldIndex] "$sceneName $itemName $field"
+            $pattern = '(?m)^     "' + $field + '": \{\r?\n(?:      "[xyz]": [\d.eE+\-]+,?\r?\n){3}     \},\r?\n'
+            $newFields = [regex]::Matches($itemWithoutF2, $pattern)
+            $oldFields = [regex]::Matches($originalBlock, $pattern)
+            if ($newFields.Count -ne 1 -or $oldFields.Count -ne 1) {
+                throw "$sceneName の $itemName の $field が基準の保存形式と異なります。"
+            }
+            $itemWithoutF2 = $itemWithoutF2.Replace($newFields[0].Value, $oldFields[0].Value)
+        }
+        $observed = $observed.Replace($itemBlock, $itemWithoutF2)
+    }
+    return $observed
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $observedText = [IO.File]::ReadAllText($observed)
@@ -146,6 +229,7 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         # このシーンの保存値は、カメラ・家具の変更が入った c0cf5b87 の E-1 実装前の実測値を使う。
         $expectedText = Get-LookAtExpectedJson ([IO.File]::ReadAllText((Join-Path $expected 'E-1\NPCTestScene.json')))
         $expectedText = Get-LimbIKExpectedJson $expectedText
+        $observedText = Remove-VerifiedHeldItemData $observedText $expectedText $file.Name
         if ($observedText -ceq $expectedText) { continue }
     }
     elseif ($file.Name -in @('AlphaScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
@@ -160,7 +244,10 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         if ($file.Name -in @('AlphaScene.json', 'DebugScene.json')) {
             $expectedText = Get-LookAtExpectedJson $expectedText
         }
-        if ($file.Name -eq 'AlphaScene.json') { $expectedText = Get-LimbIKExpectedJson $expectedText }
+        if ($file.Name -eq 'AlphaScene.json') {
+            $expectedText = Get-LimbIKExpectedJson $expectedText
+            $observedText = Remove-VerifiedHeldItemData $observedText $expectedText $file.Name
+        }
         if ($observedText -ceq $expectedText) { continue }
     }
     elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and

@@ -4,6 +4,7 @@
 #include "GameObject/GameObjectReference.h"
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class ItemComponent;
@@ -23,6 +24,7 @@ private:
 	GameObjectReference mHoldAnchorReference;     //手持ちアイテムを追従させるカメラの参照
 	std::size_t mSelectedSlot = 0;                //現在選択しているスロット番号
 	int mCapacity = 6;                            //インベントリの最大スロット数
+	std::string_view mHeldPoseWarning;            //同じ原因の警告を繰り返さないために保持するメッセージ
 
 	//手持ち表示の親となるTransformを参照または自動探索する
 	Transform* ResolveHoldAnchor();
@@ -34,6 +36,12 @@ private:
 	int FindFirstFreeSlot() const;
 	//選択中だけ表示する状態を全所持アイテムへ反映する
 	void ApplySelection();
+	/** @return 手先に合わせる対象として選択中の持ち物。Grip の参照が未設定の場合は nullptr */
+	ItemComponent* GetHeldItemWithGrip() const;
+	/** @brief 選択中の持ち物に設定された手先の目標を、右腕の LimbIK に渡す */
+	void UpdateHandRequests();
+	/** @brief 右手の最終ポーズに合わせて選択中の持ち物を配置する */
+	void PlaceHeldItems();
 	//空きスロットを飛ばして次の所持アイテムへ切り替える
 	void SelectNextOccupiedSlot(int direction);
 	//選択アイテムの参照を外し、必要に応じてゲームオブジェクトも破棄する
@@ -44,6 +52,9 @@ public:
 
 	void StartRuntime() override;
 	void UpdateRuntime() override;
+	void UpdateEditor(float deltaTime) override;
+	void LateUpdateRuntime(float deltaTime) override;
+	void LateUpdateEditor(float deltaTime) override;
 	//空きスロットがあれば指定アイテムを取得する
 	bool TryAddItem(ItemComponent* item);
 	//指定したスロットを選択する

@@ -1,8 +1,11 @@
 ﻿#include "Asset/AssetRegistry.h"
 #include "CameraComponent.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Player/PlayerAnimator.h"
 #include "Component/Player/PlayerInventory.h"
+#include "Component/Player/PlayerMover.h"
 #include "ComponentFactory.h"
+#include "InputAction.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
@@ -1162,6 +1165,169 @@ namespace
 	}
 
 	/**
+	 * @brief グリップポイントと手先のワールド位置・向きの一致を検証する
+	 * @param grip アイテム直下の Grip の Transform
+	 * @param effectorWorld 手先のワールド行列
+	 * @param state 失敗時に表示する検証場面
+	 */
+	void RequireGripAlignment(Transform& grip, const Matrix& effectorWorld, const std::string& state)
+	{
+		const Matrix& gripWorld = grip.GetWorldMatrix();
+		Require((gripWorld.Translation() - effectorWorld.Translation()).Length() < PositionTolerance &&
+			CalculateAxisAngleDegrees(gripWorld, effectorWorld) <= HandAngleToleranceDegrees,
+			state + ": Grip must match the effector position and rotation");
+	}
+
+	/**
+	 * @brief 配布シーンのプレイヤーとライターで、最終ポーズに合わせた手持ち配置を確認する
+	 * @param scene プレイヤーとライターを含む Play 中の AlphaScene
+	 * @details
+	 * - 配布データからライターを所持した状態にし、実寸の Grip が右手のひらと目標の位置・向きに合うことを調べる。
+	 * - カメラが動いたフレームの右手と、到達限界で止まった右手の両方でライターが追従することを確認する。
+	 * - エディターの Pause 中に Grip を調整し、入力とクリップの時間を止めたまま配置を更新できることを確認する。
+	 * - モデルを外したときは、カメラから見た目標へライターを配置することを確認する。
+	 * - 瓶を手に持ったときと投げた直後に、設置時のワールドスケールを保つことを確認する。
+	 */
+	void TestPlayerHeldItemFollowsFinalPose(Scene& scene)
+	{
+		auto* actor = scene.FindGameObject("Player");
+		auto* lighter = scene.FindGameObject("Lighter");
+		Require(actor && lighter, "AlphaScene must have a player and a lighter");
+		auto* animator = actor->GetComponent<Animator>();
+		auto* body = actor->GetComponent<PlayerAnimator>();
+		auto* mover = actor->GetComponent<PlayerMover>();
+		auto* renderer = actor->GetComponent<SkeletalMeshRenderer>();
+		auto* inventory = actor->GetComponent<PlayerInventory>();
+		auto* left = LimbIK::Find(*actor, LimbRole::LeftArm);
+		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
+		auto* item = lighter->GetComponent<ItemComponent>();
+		Require(animator && body && mover && renderer && inventory && left && right && item,
+			"The production player and lighter must have their holding components");
+
+		auto inventoryData = inventory->SaveComponent();
+		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
+		const auto children = lighter->GetChildren();
+		const auto gripObject = std::find_if(children.begin(), children.end(), [](const GameObject* child)
+			{ return child->GetName() == "Grip"; });
+		Require(camera && gripObject != children.end(), "The holding camera and Grip must be available");
+		auto& cameraTransform = *camera->GetTransform();
+		auto& grip = *(*gripObject)->GetTransform();
+		auto& lighterTransform = *lighter->GetTransform();
+		const Matrix placedWorld = lighterTransform.GetWorldMatrix();
+
+		// 起床演出や移動の入力に左右されないよう、配布シーンの立位の体の配置と待機クリップを使う。
+		body->SetEnabled(false);
+		mover->SetEnabled(false);
+		animator->SetAnimation("Captive_Idle_v01");
+		animator->SetAnimationPhase(0.0f);
+		animator->Pause();
+		cameraTransform.SetLocalPosition(0.0f, mover->GetStandingHeight(), 0.0f);
+		cameraTransform.SetLocalRotation(Vector3::Zero);
+
+		// 取得音の再生を挟まず、通常の所持状態の復元でスロットから手に持たせる。
+		inventoryData["Slots"] = nlohmann::json::array({lighter->GetUUID()});
+		inventory->LoadComponent(inventoryData);
+		inventory->SetEnabled(true);
+		inventory->StartRuntime();
+
+		constexpr float FrameTime = 1.0f / 60.0f;
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		Matrix effectorWorld;
+		Require(item->IsHeld() && lighterTransform.GetParent() == &cameraTransform &&
+			right->GetActivePriority() == LimbIKPriority::Hold && !left->GetActivePriority() &&
+			right->TryGetEffectorWorldMatrix(effectorWorld), "Holding a lighter must pose the right hand only");
+		RequireGripAlignment(grip, effectorWorld, "Reachable grip");
+
+		Matrix handWorld;
+		Require(animator->TryGetNodeWorldMatrix("Hand.R", handWorld, true), "The Captive right hand bone must have a final pose");
+		// 手のひらのオフセットをボーン行列に掛け、手首の原点で持ち物を配置する実装を検出する。
+		const Vector3 rightPalm(0.017359f, 0.059986f, 0.010036f);
+		Require((Vector3::Transform(rightPalm, handWorld) - effectorWorld.Translation()).Length() < PositionTolerance,
+			"The hand effector must use the authored Captive palm offset");
+		const Matrix heldWorld = lighterTransform.GetWorldMatrix();
+		Require(std::abs(heldWorld.Right().Length() - placedWorld.Right().Length()) < PositionTolerance &&
+			std::abs(heldWorld.Up().Length() - placedWorld.Up().Length()) < PositionTolerance &&
+			std::abs(heldWorld.Backward().Length() - placedWorld.Backward().Length()) < PositionTolerance,
+			"Holding a lighter must retain its placed world scale");
+
+		// 手先の目標を渡した後でカメラを動かし、別の GameObject の通常更新が終わった直後を再現する。
+		const Vector3 previousHand = effectorWorld.Translation();
+		StepRuntime(actor, FrameTime);
+		cameraTransform.SetLocalRotation(8.0f, 0.0f, 0.0f);
+		actor->LateUpdateRuntime();
+		const Matrix targetLocal = Matrix::CreateFromQuaternion(item->GetHeldEffectorRotation()) *
+			Matrix::CreateTranslation(item->GetHeldEffectorPosition());
+		const Matrix targetWorld = targetLocal * cameraTransform.GetWorldMatrix();
+		Require(right->TryGetEffectorWorldMatrix(effectorWorld) &&
+			(effectorWorld.Translation() - previousHand).Length() > PositionTolerance &&
+			(effectorWorld.Translation() - targetWorld.Translation()).Length() < PositionTolerance &&
+			CalculateAxisAngleDegrees(effectorWorld, targetWorld) <= HandAngleToleranceDegrees,
+			"The reachable hand target must follow the updated camera in the same frame");
+		RequireGripAlignment(grip, effectorWorld, "Moved camera");
+
+		item->LoadComponent({{"HeldPosition", {{"x", 0.0f}, {"y", 0.0f}, {"z", 100.0f}}}});
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		const Vector3 farTarget = Vector3::Transform(item->GetHeldEffectorPosition(), cameraTransform.GetWorldMatrix());
+		Require(right->TryGetEffectorWorldMatrix(effectorWorld) &&
+			(effectorWorld.Translation() - farTarget).Length() > 10.0f,
+			"The right hand must stop short of an unreachable target");
+		RequireGripAlignment(grip, effectorWorld, "Unreachable grip");
+
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestPausePlayMode();
+		manager.ApplyPendingChanges();
+		Require(manager.IsPaused() && !InputAction::IsEnabled(), "Editor Pause must disable gameplay input");
+		animator->Play();
+		const float timeBeforePause = animator->GetAnimationTime();
+		const Vector3 itemBeforeEdit = lighterTransform.GetLocalPosition();
+		grip.SetLocalPosition(grip.GetLocalPosition() + Vector3(0.01f, 0.0f, 0.0f));
+		Time::BeginFrame(0.1f);
+		scene.UpdatePaused(0.1f);
+		Require(animator->GetAnimationTime() == timeBeforePause &&
+			right->GetActivePriority() == LimbIKPriority::Hold && right->TryGetEffectorWorldMatrix(effectorWorld) &&
+			(lighterTransform.GetLocalPosition() - itemBeforeEdit).Length() > PositionTolerance,
+			"Editing the Grip in Pause must move the held item without advancing the clip");
+		RequireGripAlignment(grip, effectorWorld, "Edited grip in Pause");
+		manager.RequestResumePlayMode();
+		manager.ApplyPendingChanges();
+
+		renderer->SetModel("");
+		item->LoadComponent({{"HeldPosition", {{"x", 1.97f}, {"y", -0.9928f}, {"z", 3.91f}}}});
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		Require(!right->TryGetEffectorWorldMatrix(effectorWorld) && item->IsHeld(),
+			"The held item must remain visible when the model has no final pose");
+		RequireGripAlignment(grip, targetWorld, "Fallback without a final pose");
+
+		auto* bottleObject = scene.FindGameObject("Bottle_01");
+		Require(bottleObject != nullptr, "AlphaScene must have a throwable bottle");
+		auto* bottle = bottleObject->GetComponent<ItemComponent>();
+		Require(bottle != nullptr, "The bottle must have its item component");
+		auto& bottleTransform = *bottleObject->GetTransform();
+		const auto bottleWorldScale = [&bottleTransform]()
+		{
+			const Matrix& world = bottleTransform.GetWorldMatrix();
+			return Vector3(world.Right().Length(), world.Up().Length(), world.Backward().Length());
+		};
+		const Vector3 placedSize = bottleWorldScale();
+		constexpr float ScaleTolerance = 0.00001f;
+		bottle->SetInventoryState(true, &cameraTransform);
+		Require((bottleWorldScale() - placedSize).Length() < ScaleTolerance,
+			"Holding a bottle must use its placed size");
+
+		// 実寸で手に持つ設定を読み込み、投げた瞬間もワールドで同じ大きさになることを確かめる。
+		ItemUseContext throwContext;
+		throwContext.user = actor;
+		throwContext.useOrigin = bottleTransform.GetWorldPosition();
+		throwContext.useDirection = cameraTransform.GetForward();
+		Require(bottle->Use(throwContext) == ItemUseResult::Released &&
+			(bottleWorldScale() - placedSize).Length() < ScaleTolerance,
+			"Releasing the bottle must preserve its placed size");
+	}
+
+	/**
 	 * @brief Prefab の生成と更新で、左右の腕をそれぞれ取得できることを確認する
 	 * @details
 	 * - 左右を付けた GameObject から Prefab を作り、実際の型登録で再生成する。
@@ -1259,6 +1425,7 @@ namespace
 		TestLimbIKPriorities(*scene);
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 		TestHeldMinuteHandDoesNotRequestLimbIK(*scene);
+		TestPlayerHeldItemFollowsFinalPose(*scene);
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
@@ -1268,7 +1435,7 @@ namespace
 	}
 }
 
-/** @brief Wardenの左腕のIKを、実際のモデルとクリップで検証する */
+/** @brief Wardenの腕の補正とプレイヤーの手持ち配置を、実際のモデルとクリップで検証する */
 int main()
 {
 	const auto projectDir = std::filesystem::current_path();

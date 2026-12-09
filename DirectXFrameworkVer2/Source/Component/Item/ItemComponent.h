@@ -31,8 +31,8 @@ private:
 
 	GameObjectReference mGripPoint;             //グリップポイントを示す、アイテム直下の子オブジェクト（Grip）への参照
 
-	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持ったときのカメラ基準位置
-	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持ったときのローカル回転
+	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持つ基準から見た位置。Grip の参照を設定した持ち物では手先の目標位置
+	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持つ基準から見た回転（度）。Grip の参照を設定した持ち物では手先の目標回転
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
 
@@ -120,6 +120,13 @@ public:
 	 * @return グリップポイントにアイテム直下の有効な子オブジェクトが設定されていて、行列を取得できた場合はtrue
 	 */
 	bool TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const;
+
+	/** @return Grip の参照が設定されている場合はtrue */
+	bool HasGripPoint() const { return !mGripPoint.GetUUID().empty(); }
+	/** @return 手に持つ基準から見た手先の目標位置 */
+	DirectX::SimpleMath::Vector3 GetHeldEffectorPosition() const { return mHeldPosition; }
+	/** @return 手に持つ基準から見た手先の目標回転 */
+	DirectX::SimpleMath::Quaternion GetHeldEffectorRotation() const;
 
 	const std::string& GetItemID() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }

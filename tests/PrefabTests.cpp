@@ -6,6 +6,7 @@
 #include "SceneManager.h"
 #include "Transform.h"
 #include "TestSupport.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <filesystem>
@@ -130,7 +131,7 @@ static GameObject* RequireItemGrip(GameObject* root, const std::string& prefabNa
  * @details
  * - アイテムごとに2つずつ配置し、それぞれが別々の UUID で自分の子 Grip を参照することを確かめる。
  * - 片方の Grip の位置とスケールを変えて Prefab に保存し、両インスタンスを更新する。
- * - 更新後も各インスタンスが元の UUID の Grip を参照し、変更した位置とスケールと元の回転を持つことを確かめる。
+ * - 更新後も各インスタンスが元の UUID の Grip を参照し、保存した配置と手持ち設定を取得できることを確かめる。
  */
 static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefabDirectory)
 {
@@ -140,6 +141,12 @@ static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefa
 		std::ifstream input(prefabDirectory / (prefabName + ".prefab.json"));
 		Require(input.is_open(), "Cannot read production prefab for " + prefabName);
 		const auto prefab = nlohmann::json::parse(input);
+		const auto& components = prefab.at("Objects").front().at("Components");
+		const auto originalItem = std::find_if(components.begin(), components.end(), [](const auto& component)
+		{
+			return component.contains("GripPointUUID");
+		});
+		Require(originalItem != components.end(), "Item properties must exist in " + prefabName);
 		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
 		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
 		scene.UpdateEditor(0.0f);
@@ -167,12 +174,24 @@ static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefa
 		// Prefab 更新は階層を置き換えるため、保存した UUID からルートと Grip を取得し直す。
 		for (size_t index = 0; index < rootUUIDs.size(); ++index)
 		{
-			GameObject* grip = RequireItemGrip(scene.FindGameObjectByUUID(rootUUIDs[index]), prefabName);
+			auto* root = scene.FindGameObjectByUUID(rootUUIDs[index]);
+			GameObject* grip = RequireItemGrip(root, prefabName);
 			Require(grip->GetUUID() == gripUUIDs[index] &&
 				grip->GetTransform()->GetLocalPosition() == updatedPosition &&
 				grip->GetTransform()->GetLocalRotation() == originalRotation &&
 				grip->GetTransform()->GetLocalScale() == updatedScale,
 				"Prefab update must preserve the instance Grip UUID and saved pose for " + prefabName);
+
+			const auto savedItem = root->GetComponent<ItemComponent>()->SaveComponent();
+			// ライターやバールの実寸を含め、配布データを読み込んだ値が保存・更新で丸められないことを確かめる。
+			for (const auto* field : {"HeldPosition", "HeldRotation", "HeldScale"})
+			{
+				for (const auto* axis : {"x", "y", "z"})
+				{
+					Require(savedItem.at(field).at(axis).get<float>() == originalItem->at(field).at(axis).get<float>(),
+						"Prefab update must preserve " + std::string(field) + " for " + prefabName);
+				}
+			}
 		}
 	}
 }

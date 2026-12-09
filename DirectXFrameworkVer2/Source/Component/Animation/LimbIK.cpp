@@ -41,6 +41,8 @@ namespace
 LimbIK::LimbIK(GameObject* owner) : Component(owner, 0)
 {
 	RegisterEnumProperty("LimbRole", "腕", mRole);
+	RegisterVector3Property("EffectorPosition", "手のボーンから見た手先の位置", mEffectorPosition, 0.001f);
+	RegisterVector3Property("EffectorRotation", "手のボーンから見た手先の回転（度）", mEffectorRotation, 1.0f);
 	RegisterFloatProperty("MaxReachRatio", "腕を伸ばせる割合", mMaxReachRatio, 0.01f, 0.0f, 1.0f);
 	RegisterFloatProperty("SwitchBlendTime", "切り替え時間（秒）", mSwitchBlendTime, 0.01f, 0.0f, 2.0f);
 }
@@ -91,6 +93,37 @@ LimbIK* LimbIK::Find(const GameObject& owner, LimbRole role)
 	return nullptr;
 }
 
+/**
+ * @details
+ * - 所有者の Animator とボーンマッピングから、担当する腕の手のボーンを特定する。
+ * - 最終ポーズと同時に確定した配置でボーンのワールド行列を取得し、手のボーン基準の手先の位置と向きを合成する。
+ */
+bool LimbIK::TryGetEffectorWorldMatrix(Matrix& effectorWorld) const
+{
+	if (!IsEnabled() || !mOwner) return false;
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!animator || !animator->IsEnabled()) return false;
+	const auto rig = animator->GetHumanoidRig();
+	if (!rig) return false;
+	const auto* handName = rig->FindNodeName(GetArmRoles(mRole).hand);
+	if (!handName) return false;
+
+	Matrix handToWorld;
+	if (!animator->TryGetNodeWorldMatrix(*handName, handToWorld, true)) return false;
+
+	// 手先を手のボーンのローカル空間へ移してから、ボーンのワールド行列で最終ポーズの配置へ移す。
+	const Matrix effectorToHand = Matrix::CreateFromQuaternion(GetEffectorLocalRotation())
+		* Matrix::CreateTranslation(mEffectorPosition);
+	effectorWorld = effectorToHand * handToWorld;
+	return true;
+}
+
+Quaternion LimbIK::GetEffectorLocalRotation() const
+{
+	return Quaternion::CreateFromYawPitchRoll(DirectX::XMConvertToRadians(mEffectorRotation.y),
+		DirectX::XMConvertToRadians(mEffectorRotation.x), DirectX::XMConvertToRadians(mEffectorRotation.z));
+}
+
 const char* LimbIK::GetInspectorTitle() const
 {
 	if (mRole == LimbRole::RightArm) return "LimbIK（右腕）";
@@ -104,7 +137,7 @@ std::optional<LimbIKPriority> LimbIK::GetActivePriority() const
 }
 
 /** @details
- * - ワールド空間の変換から、手首の位置とスケールを除いた回転を取り出す。
+ * - ボーンのワールド行列から手首の位置を取得し、手先の距離を換算するためのスケールと回転を分解する。
  */
 LimbIK::HandPose LimbIK::ReadHandPose(Matrix handToWorld)
 {
@@ -112,7 +145,11 @@ LimbIK::HandPose LimbIK::ReadHandPose(Matrix handToWorld)
 	Vector3 scale;
 	Vector3 position;
 	Quaternion rotation;
-	if (handToWorld.Decompose(scale, rotation, position)) pose.rotation = rotation;
+	if (handToWorld.Decompose(scale, rotation, position))
+	{
+		pose.rotation = rotation;
+		pose.scale = scale;
+	}
 	return pose;
 }
 
@@ -120,9 +157,10 @@ LimbIK::HandPose LimbIK::ReadHandPose(Matrix handToWorld)
  * @details
  * - クリップからのずれなら、元の手首にずれの割合を足して返す。
  * - GameObject を基準に指定した目標なら、UUID で基準を探す。基準が見つからないか有効でなければ終了する。
- * - 基準の現在の位置と回転を使い、クリップから目標への補間を行う。
+ * - 基準の現在の配置から手先の目標をワールド空間へ移し、指定があれば手首の回転をクリップから補間する。
+ * - 手先にオフセットがある場合は、目標と手の回転から手首の目標位置を求める。回転を取得できなければ終了する。
  */
-std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& request, const HandPose& clipHand)
+std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& request, const HandPose& clipHand) const
 {
 	if (request.space == LimbIKTargetSpace::ClipHandOffset)
 	{
@@ -140,9 +178,30 @@ std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& reque
 	HandPose goal{Vector3::Lerp(clipHand.position, worldPosition, request.weight), std::nullopt};
 	if (request.handRotation == LimbIKHandRotation::MatchTarget && clipHand.rotation)
 	{
-		// 基準から見た回転を先に適用し、その後で基準のワールド回転を掛ける。
-		const Quaternion target = Quaternion::Concatenate(request.localRotation, transform->GetWorldRotation());
-		goal.rotation = Quaternion::Slerp(*clipHand.rotation, target, request.weight);
+		// SimpleMath のクォータニオンの * は行列と同じ順に作用するので、手先のローカル回転に基準のワールド回転を右から掛ける。
+		const Quaternion target = request.localRotation * transform->GetWorldRotation();
+		Quaternion targetHandRotation = target;
+		if (mEffectorRotation != Vector3::Zero)
+		{
+			// 指定の向きを手先に合わせるため、手先のローカル回転を逆に掛けて手のボーンの向きへ変換する。
+			Quaternion effectorToHandInverse;
+			GetEffectorLocalRotation().Conjugate(effectorToHandInverse);
+			targetHandRotation = effectorToHandInverse * target;
+		}
+		goal.rotation = Quaternion::Slerp(*clipHand.rotation, targetHandRotation, request.weight);
+	}
+
+	if (mEffectorPosition != Vector3::Zero)
+	{
+		if (!clipHand.rotation) return std::nullopt;
+
+		// 手のボーン基準のオフセットを、体の描画スケールを反映した距離へ換算する。
+		const Vector3 scaledOffset = mEffectorPosition * clipHand.scale;
+		const Vector3 clipEffector = clipHand.position + Vector3::Transform(scaledOffset, *clipHand.rotation);
+		const Vector3 targetEffector = Vector3::Lerp(clipEffector, worldPosition, request.weight);
+
+		// 手先を目標へ置くため、補間後の手の向きで回したオフセットを引き、IK が解く手首の位置へ戻す。
+		goal.position = targetEffector - Vector3::Transform(scaledOffset, goal.rotation.value_or(*clipHand.rotation));
 	}
 	return goal;
 }
@@ -259,7 +318,7 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 /**
  * @details
  * - 腕の保存設定を表示し、同じ腕のコンポーネントが重複している場合は警告する。
- * - 採用した手首の目標の情報、手首の位置補正のプレビュー、モデルのボーンの割り当てを表示する。
+ * - 採用した IK リクエスト、手首の位置補正のプレビュー、モデルのボーンの割り当てを表示する。
  */
 void LimbIK::DebugComponent()
 {

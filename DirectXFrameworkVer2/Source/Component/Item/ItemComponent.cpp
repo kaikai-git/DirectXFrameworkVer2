@@ -10,6 +10,7 @@
 #include "Transform.h"
 #include <algorithm>
 #include <iostream>
+#include <limits>
 
 ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
@@ -25,7 +26,8 @@ ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("GripPointUUID", "グリップポイント", mGripPoint);
 	RegisterVector3Property("HeldPosition", "手持ち時の位置", mHeldPosition);
 	RegisterVector3Property("HeldRotation", "手持ち時の回転", mHeldRotation, 1.0f);
-	RegisterVector3Property("HeldScale", "手持ち時のサイズ", mHeldScale, 0.01f, 0.01f, 10.0f);
+	// 設置時の大きさで持てるよう、ライターやバールが使うスケールも JSON から読み込める範囲にする。
+	RegisterVector3Property("HeldScale", "手持ち時のサイズ", mHeldScale, 0.01f, 0.01f, (std::numeric_limits<float>::max)());
 	RegisterVector3Property("WorldScale", "設置時のサイズ", mWorldScale);
 
 	// アイテムの大きさや置き方に合わせて、プレハブごとにマーカーの見た目を調整できるようにする。
@@ -87,6 +89,18 @@ bool ItemComponent::TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToIt
 	gripToItem = Matrix::CreateFromQuaternion(gripTransform->GetLocalRotation())
 		* Matrix::CreateTranslation(gripTransform->GetLocalPosition());
 	return true;
+}
+
+/**
+ * @details
+ * - Inspector に保存した角度をラジアンへ変換し、Transform と同じ軸順でクォータニオンを作る。
+ */
+DirectX::SimpleMath::Quaternion ItemComponent::GetHeldEffectorRotation() const
+{
+	return DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(
+		DirectX::XMConvertToRadians(mHeldRotation.y),
+		DirectX::XMConvertToRadians(mHeldRotation.x),
+		DirectX::XMConvertToRadians(mHeldRotation.z));
 }
 
 DirectX::SimpleMath::Vector3 ItemComponent::GetMarkerPosition() const

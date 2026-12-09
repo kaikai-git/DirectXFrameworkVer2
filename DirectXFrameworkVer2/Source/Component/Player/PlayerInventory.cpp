@@ -1,11 +1,14 @@
 ﻿#include "PlayerInventory.h"
 #include "Physics/MathUtility.h"
 
+#include "Component/Animation/Animator.h"
+#include "Component/Animation/LimbIK.h"
 #include "Component/Item/ItemComponent.h"
 #include "PlayerDetector.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
 #include "InputAction.h"
+#include "SceneManager.h"
 #include "SoundManager.h"
 #include "Transform.h"
 #include <algorithm>
@@ -44,6 +47,12 @@ void PlayerInventory::StartRuntime()
 	ApplySelection();
 }
 
+/**
+ * @details
+ * - 所持しているスロットだけを入力で選択し、選択が変わったときに効果音を再生する。
+ * - 入力に応じて選択中の持ち物を使用する。
+ * - 使用後も手に持っているアイテムから手先の目標を渡す。
+ */
 void PlayerInventory::UpdateRuntime()
 {
 	if (!mIsEnabled || mSlots.empty())
@@ -67,6 +76,23 @@ void PlayerInventory::UpdateRuntime()
 	{
 		UseSelectedItem();
 	}
+
+	UpdateHandRequests();
+}
+
+void PlayerInventory::UpdateEditor(float)
+{
+	if (SceneManager::GetInstance().IsPaused()) UpdateHandRequests();
+}
+
+void PlayerInventory::LateUpdateRuntime(float)
+{
+	PlaceHeldItems();
+}
+
+void PlayerInventory::LateUpdateEditor(float)
+{
+	if (SceneManager::GetInstance().IsPaused()) PlaceHeldItems();
 }
 
 bool PlayerInventory::TryAddItem(ItemComponent* item)
@@ -275,6 +301,108 @@ void PlayerInventory::ApplySelection()
 			item->SetInventoryState(index == mSelectedSlot, holdAnchor);
 		}
 	}
+}
+
+ItemComponent* PlayerInventory::GetHeldItemWithGrip() const
+{
+	auto* item = GetSelectedItem();
+	// 時計の分針など Grip を設定していない持ち物は、スロット選択で決まる配置を使う。
+	if (!item || !item->IsHeld() || !item->HasGripPoint() || item->GetOwner()->IsDestroyed()) return nullptr;
+	return item;
+}
+
+/**
+ * @details
+ * - 選択中の持ち物と、補正を担当する右腕を探す。
+ * - 手に持つ基準から見た目標を渡し、ワールド座標への変換はカメラ更新後のポーズ計算に任せる。
+ */
+void PlayerInventory::UpdateHandRequests()
+{
+	const auto* item = GetHeldItemWithGrip();
+	if (!item) return;
+	auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	if (!limb) return;
+
+	LimbIKRequest request;
+	request.priority = LimbIKPriority::Hold;
+	request.space = LimbIKTargetSpace::AnchorRelative;
+	request.anchor = mHoldAnchorReference;
+	request.localPosition = item->GetHeldEffectorPosition();
+	request.localRotation = item->GetHeldEffectorRotation();
+	request.handRotation = LimbIKHandRotation::MatchTarget;
+	request.requester = this;
+	limb->Request(request);
+}
+
+/**
+ * @details
+ * - 持ち物と手に持つ基準を取り出し、対象がなければ終了する。
+ * - 右腕の最終ポーズを使い、取得に失敗した場合はカメラから見た手先の目標を使う。
+ * - 持ち物の拡大率を反映した Grip を手先に重ね、基準の子として位置と回転を設定する。
+ */
+void PlayerInventory::PlaceHeldItems()
+{
+	using namespace DirectX::SimpleMath;
+	auto* item = GetHeldItemWithGrip();
+	if (!item)
+	{
+		mHeldPoseWarning = {};
+		return;
+	}
+
+	auto* itemTransform = item->GetOwner()->GetTransform();
+	const auto* anchorObject = mHoldAnchorReference.Get();
+	if (!itemTransform || !anchorObject || anchorObject->IsDestroyed()) return;
+	auto* anchor = anchorObject->GetTransform();
+	if (!anchor || itemTransform->GetParent() != anchor) return;
+
+	Vector3 targetPosition = item->GetHeldEffectorPosition();
+	Quaternion targetRotation = item->GetHeldEffectorRotation();
+	const auto* animator = mOwner->GetComponent<Animator>();
+	const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	std::string_view warning;
+	Matrix effectorWorld;
+	Vector3 effectorScale;
+	Vector3 effectorPosition;
+	Quaternion effectorRotation;
+	if (animator && animator->GetUpdateOrder() >= GetUpdateOrder())
+	{
+		warning = "Animator を PlayerInventory より先に更新してください。";
+	}
+	else if (!limb || !limb->IsEnabled())
+	{
+		warning = "右腕の LimbIK が有効になっていません。";
+	}
+	else if (!limb->TryGetEffectorWorldMatrix(effectorWorld) ||
+		!effectorWorld.Decompose(effectorScale, effectorRotation, effectorPosition))
+	{
+		warning = "最終ポーズから右手の位置と向きを取得できませんでした。";
+	}
+	else
+	{
+		// 手先は描画した位置に合わせ、手のボーンのスケールから持ち物の大きさが変わらないようにする。
+		targetPosition = Vector3::Transform(effectorPosition, anchor->GetWorldMatrix().Invert());
+		Quaternion worldToAnchor;
+		anchor->GetWorldRotation().Inverse(worldToAnchor);
+		// DirectX の行ベクトルに合わせ、手先のワールド回転の後に基準の逆回転を掛ける。
+		targetRotation = effectorRotation * worldToAnchor;
+	}
+	if (!warning.empty() && mHeldPoseWarning != warning)
+	{
+		std::cerr << "PlayerInventory: " << mOwner->GetName() << " " << warning << '\n';
+	}
+	mHeldPoseWarning = warning;
+
+	// Grip が解決できない場合は持ち物の原点を手先に合わせるので、初期値を単位行列にする。
+	Matrix gripToItem = Matrix::Identity;
+	item->TryGetGripToItemMatrix(gripToItem);
+	// 原点から Grip までの距離は持ち物の拡大率に応じて変わる。Grip の向きは設定した回転を使う。
+	gripToItem.Translation(gripToItem.Translation() * itemTransform->GetLocalScale());
+	const Matrix effectorToAnchor = Matrix::CreateFromQuaternion(targetRotation) * Matrix::CreateTranslation(targetPosition);
+	// Grip から持ち物の原点へ戻る変換を先に掛け、手に持つ基準から見た持ち物の配置を求める。
+	const Matrix itemToAnchor = gripToItem.Invert() * effectorToAnchor;
+	itemTransform->SetLocalPosition(itemToAnchor.Translation());
+	itemTransform->SetLocalRotation(Quaternion::CreateFromRotationMatrix(itemToAnchor));
 }
 
 void PlayerInventory::SelectNextOccupiedSlot(int direction)
