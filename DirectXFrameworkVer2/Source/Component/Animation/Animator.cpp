@@ -12,34 +12,11 @@
 #include "System/Animation/LookAtSolver.h"
 #include "System/GameLoop/GameTime.h"
 #include "Transform.h"
-#include "TwoBoneIK.h"
 #include "imgui.h"
 #include <algorithm>
 #include <iostream>
 
 using namespace DirectX::SimpleMath;
-
-namespace
-{
-	/**
-	 * @brief nodeがancestor自身か、その子孫かを親をたどって調べる
-	 * @param mesh 階層を持つモデル
-	 * @param ancestor 祖先の候補
-	 * @param node 調べるノード
-	 * @return ancestorの部分木に含まれる場合はtrue
-	 */
-	bool IsInSubtree(const SkeletalMesh& mesh, int ancestor, int node)
-	{
-		for (int current = node; current >= 0; current = mesh.GetParentNodeIndex(current))
-		{
-			if (current == ancestor)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-}
 
 /** @details
  * - 同じ GameObject で後から更新される部品がそのフレームの再生状態を参照できるよう、更新順を 0 にする
@@ -178,7 +155,7 @@ bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& positio
 /**
  * @details
  * - モデルの差し替えを確認し、有効なモデルがなければ記録を空にする
- * - クリップからルート空間の姿勢を求め、腕の補正と姿勢補正コンポーネントを順に掛ける
+ * - クリップからルート空間の姿勢を求め、姿勢補正コンポーネントを順に掛ける
  * - 評価時の配置とクリップ時刻を記録する
  */
 void Animator::EvaluatePose(float deltaTime, bool isRuntime)
@@ -187,7 +164,6 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 	if (!source || !source->mesh)
 	{
 		mPoseRecord = {};
-		mLimbIKWeight = 0.0f;
 		return;
 	}
 
@@ -203,16 +179,6 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 	mBlender.EvaluateLocalPose(mesh, mLocalPose);
 	mesh.BuildModelPose(mLocalPose, mNodePose);
 
-	// プレビューの指定はこの評価だけに使い、Pause で再利用するゲーム側の指定には書き戻さない。
-	if (source->isLimbPreviewEnabled)
-	{
-		ApplyLimbIK(mesh, mPoseRenderWorld, mNodePose, source->previewWristOffset, std::clamp(source->previewWeight, 0.0f, 1.0f));
-	}
-	else
-	{
-		ApplyLimbIK(mesh, mPoseRenderWorld, mNodePose, mLimbIKWristOffset, mLimbIKWeight);
-	}
-	// 腕の補正で姿勢が変わってから、追加の補正に同じモデル・配置を渡す。
 	const auto rig = GetHumanoidRig();
 	PoseModifierContext context{mNodePose, mesh, rig.get(), mPoseRenderWorld, deltaTime, isRuntime};
 	ApplyPoseModifiers(context);
@@ -255,98 +221,6 @@ Matrix Animator::CalculateRenderWorldMatrix(const AnimationPoseSource& source) c
 	if (!mTransform) return Matrix::Identity;
 	// 行ベクトルへ右から掛けるため、モデルの正面と配置を補正してから所有者のワールド空間へ移す。
 	return source.modelToOwner * mTransform->GetMutableWorldMatrix();
-}
-
-void Animator::SetLimbIK(const Vector3& wristOffset, float weight, const LimbIKSettings& settings)
-{
-	mPendingLimbIK = LimbIKRequest{Time::GetFrameNumber(), wristOffset, std::clamp(weight, 0.0f, 1.0f), settings};
-}
-
-/**
- * @details
- * - 腕の指定と必要な骨がそろっていなければ終了し、前腕の子孫への二重回転を除く
- * - 現在の関節位置をワールド空間へ移し、手首の目標を決めて上腕と前腕の回転を解く
- * - 肩から順に回して手首を目標へ近づけ、最後に手を元の向きへ戻す
- */
-void Animator::ApplyLimbIK(const SkeletalMesh& mesh, const Matrix& modelToWorld, std::vector<Matrix>& nodePose,
-	const Vector3& wristOffset, float weight)
-{
-	if (!mTransform || weight <= 0.0f)
-	{
-		return;
-	}
-
-	const int upperIndex = mesh.FindNodeIndex(mLimbIKSettings.upperNodeName);
-	const int lowerIndex = mesh.FindNodeIndex(mLimbIKSettings.lowerNodeName);
-	const int endIndex = mesh.FindNodeIndex(mLimbIKSettings.endNodeName);
-	if (upperIndex < 0 || lowerIndex < 0 || endIndex < 0)
-	{
-		return;
-	}
-
-	int followerIndex = -1;
-	if (!mLimbIKSettings.elbowFollowerNodeName.empty())
-	{
-		followerIndex = mesh.FindNodeIndex(mLimbIKSettings.elbowFollowerNodeName);
-		// 前腕に付いた皮の一部がこの骨で動くため、見つからないまま前腕だけを回すと肘のあたりが裂ける。
-		// 裂けた腕を見せるより、アニメーションのままにする。
-		if (followerIndex < 0)
-		{
-			return;
-		}
-		// 前腕の子孫を指定すると、前腕の回転が親から伝わった上にもう一度掛かり、2倍回ってしまう。
-		if (IsInSubtree(mesh, lowerIndex, followerIndex))
-		{
-			followerIndex = -1;
-		}
-	}
-
-	// 姿勢行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
-	// 手首をずらす量はワールド空間で与えられるため、IKもワールド空間で解く。
-	const Matrix rootToWorld = mesh.GetGlobalInverse() * modelToWorld;
-	const Matrix worldToRoot = rootToWorld.Invert();
-
-	// 各ノードの姿勢行列の平行移動成分は、そのノードの付け根の位置になる。
-	const Vector3 shoulder = (nodePose[upperIndex] * rootToWorld).Translation();
-	const Vector3 elbow = (nodePose[lowerIndex] * rootToWorld).Translation();
-	const Vector3 wrist = (nodePose[endIndex] * rootToWorld).Translation();
-
-	// ずらす量に重みを掛けた点を目標にする。0ではアニメーションの手首、1ではずらし切った位置になり、
-	// 呼び出し側は重みを滑らかに変えるだけで、手を合わせ始める・離すときの動きを作れる。
-	const Vector3 target = wrist + wristOffset * weight;
-
-	TwoBoneIKResult solved;
-	if (!SolveTwoBoneIK(shoulder, elbow, wrist, target, mLimbIKSettings.maxReachRatio, solved))
-	{
-		return;
-	}
-
-	// IKの回転はワールド空間で求めてあるため、関節の位置を中心に回すワールドの変換を作り、
-	// 「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直して、姿勢行列へ後から掛ける
-	const auto rotateSubtree = [&](int nodeIndex, const Vector3& pivot, const Matrix& rotation)
-		{
-			// 関節を中心に回すため、関節を原点へ移してから回転し、元の位置へ戻す。
-			const Matrix worldTransform = Matrix::CreateTranslation(-pivot) * rotation * Matrix::CreateTranslation(pivot);
-			mesh.TransformNodeSubtree(nodeIndex, rootToWorld * worldTransform * worldToRoot, nodePose);
-		};
-
-	// 肩を中心に上腕から先を回し、肘を新しい位置へ動かす。前腕・手・前腕と一緒に動く骨も子孫として一緒に回る。
-	rotateSubtree(upperIndex, shoulder, solved.upperRotation);
-
-	// 新しい肘を中心に前腕から先を回し、手首を目標へ合わせる。
-	rotateSubtree(lowerIndex, solved.elbowPosition, solved.lowerRotation);
-	// forearm_twist.Lのような骨は上腕の子で前腕の子ではないため、前腕の回転が伝わらない。
-	// 前腕と同じ回転を掛けないと、その骨に付いた前腕の皮がアニメーションの位置に残り、肘のあたりが裂ける。
-	if (followerIndex >= 0)
-	{
-		rotateSubtree(followerIndex, solved.elbowPosition, solved.lowerRotation);
-	}
-
-	// 手から先にも上腕と前腕の回転がそのまま伝わり、upperRotation * lowerRotation だけ傾いている。
-	// 掌を家具の面に平らに付けたままにするため、手首を中心に逆の回転を掛け、アニメーションでのワールドの向きへ戻す。
-	// 回転行列の逆行列は転置行列と等しいため、Invertより誤差の少ない転置を使う。
-	const Matrix armRotation = solved.upperRotation * solved.lowerRotation;
-	rotateSubtree(endIndex, solved.wristPosition, armRotation.Transpose());
 }
 
 /**
@@ -449,36 +323,13 @@ void Animator::UpdateRuntime()
 	DispatchAnimationEvents();
 }
 
-/**
- * @details
- * - 時間が進むときは今のフレームの最後の腕の指定を選び、指定がなければ元の動きに戻す
- * - 使わなかった指定も破棄し、完成した姿勢を記録する
- */
 void Animator::LateUpdateRuntime(float deltaTime)
 {
-	const auto frame = Time::GetFrameNumber();
-	if (deltaTime > 0.0f)
-	{
-		mLimbIKWeight = 0.0f;
-		if (mPendingLimbIK && mPendingLimbIK->frame == frame)
-		{
-			mLimbIKWristOffset = mPendingLimbIK->offset;
-			mLimbIKWeight = mPendingLimbIK->weight;
-			mLimbIKSettings = std::move(mPendingLimbIK->settings);
-		}
-	}
-	mPendingLimbIK.reset();
 	EvaluatePose(deltaTime, true);
 }
 
-/**
- * @details
- * - ランタイム更新で消費されなかった腕の指定を次の Play に持ち越さないよう破棄する
- * - 最後に使った腕の目標と、編集後のモデルや体の配置から補正を含む姿勢を作る
- */
 void Animator::LateUpdateEditor(float deltaTime)
 {
-	mPendingLimbIK.reset();
 	EvaluatePose(deltaTime, false);
 }
 

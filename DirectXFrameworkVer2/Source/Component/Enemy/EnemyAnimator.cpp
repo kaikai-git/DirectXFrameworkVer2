@@ -7,6 +7,7 @@
 #include "GameObject.h"
 #include "Animation/Animator.h"
 #include "Animation/LookAtIK.h"
+#include "Animation/LimbIK.h"
 #include "System/Animation/HumanoidRig.h"
 #include "Asset/AssetPreloadUtility.h"
 #include "Transform.h"
@@ -266,7 +267,7 @@ void EnemyAnimator::PlayAnimation(Animator& animator, const std::string& desired
 /**
  * @details
  * - 覗き込みの計画と再生中のクリップが一致するときだけ接触の割合を求める
- * - 手が家具に触れる間だけ、手首のずれと補正の割合を Renderer に渡す
+ * - 手が家具に触れる間だけ、左腕の LimbIK に手首のずれと補正の割合を渡す
  */
 void EnemyAnimator::UpdatePeekArm()
 {
@@ -291,7 +292,15 @@ void EnemyAnimator::UpdatePeekArm()
 		return;
 	}
 	// ずれは毎フレーム今の立ち位置と向きから測り直し、立ち位置へ着いたときのわずかなずれも埋める。
-	animator->SetLimbIK(mEnemyPeekPlanner->CalculateWristCorrection(*peek), weight, mPeekArmSettings);
+	if (auto* limbIK = LimbIK::Find(*mOwner, LimbRole::LeftArm))
+	{
+		LimbIKRequest request;
+		request.space = LimbIKTargetSpace::ClipHandOffset;
+		request.wristOffset = mEnemyPeekPlanner->CalculateWristCorrection(*peek);
+		request.weight = weight;
+		request.requester = this;
+		limbIK->Request(request);
+	}
 }
 
 /**

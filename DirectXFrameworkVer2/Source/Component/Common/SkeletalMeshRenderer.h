@@ -108,15 +108,6 @@ private:
 	void DrawHumanoidRigEditor();
 
 	/**
-	 * @brief 腕のIKをAIの指定なしで掛けて確かめるプレビューのGUIを表示する
-	 *
-	 * 有効にしている間は、Edit・Pause中も含めて毎回のスキニングで、ここで決めたずらす量と重みのIKを掛ける。
-	 * Play中はゲーム側からの指定より優先する。保存はしない。
-	 * @param animator 腕の骨の設定を読み取る Animator
-	 */
-	void DrawLimbIKPreview(const Animator& animator);
-
-	/**
 	 * @brief 通常描画・影描画・視線制御で共有するワールド行列を取得する
 	 * @return モデル回転補正と配置行列を含むワールド行列、またはTransformがない場合の単位行列
 	 */

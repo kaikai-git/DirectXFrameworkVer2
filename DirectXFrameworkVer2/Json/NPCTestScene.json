@@ -670,6 +670,13 @@
                     "Type": "LookAtIK"
                 },
                 {
+                    "Enable": true,
+                    "LimbRole": 0,
+                    "MaxReachRatio": 0.9700000286102295,
+                    "SwitchBlendTime": 0.15000000596046448,
+                    "Type": "LimbIK"
+                },
+                {
                     "CastShadow": true,
                     "Enable": true,
                     "ModelPass": "Warden_Mesh_v30",

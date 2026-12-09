@@ -552,14 +552,15 @@ void Debugger::ShowInspector(CameraComponent* sceneCamera)
         }
         ImGui::SameLine();
 
+        const char* title = component->GetInspectorTitle();
         if (isSpatialComponent)
         {
-            isOpen = ImGui::CollapsingHeader(component->GetTypeName());
+            isOpen = ImGui::CollapsingHeader(title);
         }
         //Transform系以外なら閉じるための「×」を表示
         else
         {
-            isOpen = ImGui::CollapsingHeader(component->GetTypeName(),&keepComponent);
+            isOpen = ImGui::CollapsingHeader(title, &keepComponent);
         }
 
         //削除対象を記録する　削除は後程行う

@@ -11,6 +11,9 @@
 #include "SkeletalMesh.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
+#include "Animation/LimbIK.h"
+#include "System/Animation/HumanoidRig.h"
+#include "Prefab/PrefabUtility.h"
 #include "SoundDataBase.h"
 #include "Transform.h"
 #include "EngineTestSupport.h"
@@ -96,6 +99,24 @@ namespace
 	}
 
 	/**
+	 * @brief このフレームで左手首をクリップでの位置からずらす量を LimbIK に渡す
+	 * @param actor 腕の補正を受ける GameObject
+	 * @param offset 手首をずらす量（ワールド空間）
+	 * @param weight ずらす割合
+	 */
+	void RequestWristOffset(GameObject& actor, const Vector3& offset, float weight)
+	{
+		auto* limb = LimbIK::Find(actor, LimbRole::LeftArm);
+		Require(limb != nullptr, "Left-arm LimbIK");
+		LimbIKRequest request;
+		request.space = LimbIKTargetSpace::ClipHandOffset;
+		request.wristOffset = offset;
+		request.weight = weight;
+		request.requester = actor.GetComponent<Animator>();
+		limb->Request(request);
+	}
+
+	/**
 	 * @brief 腕のIKを指定して1回描画し、その姿勢を読み取る
 	 *
 	 * 腕の指定は後更新で使われるため、時刻の更新と姿勢の評価の間に渡す。
@@ -103,19 +124,17 @@ namespace
 	 * @param renderer 描画に使うRenderer
 	 * @param wristOffset 手首をずらす量（ワールド空間）
 	 * @param weight ずらす量に掛ける割合
-	 * @param settings 回す骨と腕を伸ばしてよい割合
 	 * @return IKを掛けた後の姿勢
 	 */
 	ArmPose DrawWithLimbIK(
 		SkeletalMeshRenderer& meshRenderer,
 		Renderer& renderer,
 		const Vector3& wristOffset,
-		float weight,
-		const LimbIKSettings& settings)
+		float weight)
 	{
 		auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
 		StepRuntime(animator, 0.0f);
-		animator->SetLimbIK(wristOffset, weight, settings);
+		RequestWristOffset(*meshRenderer.GetOwner(), wristOffset, weight);
 		animator->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(*animator);
@@ -134,6 +153,34 @@ namespace
 		animator->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
 		return CaptureArmPose(*animator);
+	}
+
+	/**
+	 * @brief 一時的な骨対応表を渡し、配布モデルの保存済み対応表を変更せずに姿勢を評価する
+	 * @details
+	 * - クリップの姿勢をコピーし、指定された対応表で左腕の補正を掛ける。
+	 * - 補正結果を描画と同じワールド空間へ移して返す。
+	 * @param meshRenderer モデルを描画するコンポーネント
+	 * @param renderer 描画先
+	 * @param rig 今回の評価だけに使う骨の対応表
+	 * @param offset クリップからずらす量
+	 * @return ノード番号を添字とするワールド行列
+	 */
+	std::vector<Matrix> EvaluateWithRig(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const HumanoidRig& rig,
+		const Vector3& offset)
+	{
+		DrawWithoutLimbIK(meshRenderer, renderer);
+		auto& owner = *meshRenderer.GetOwner();
+		auto* animator = owner.GetComponent<Animator>();
+		auto nodePose = *animator->GetFinalPose();
+		const auto& mesh = *meshRenderer.GetMesh();
+		RequestWristOffset(owner, offset, 1.0f);
+		PoseModifierContext context{nodePose, mesh, &rig, animator->GetPoseRenderWorldMatrix(), 1.0f / 60.0f, true};
+		LimbIK::Find(owner, LimbRole::LeftArm)->ModifyPose(context);
+		// 描画と同じ配置で比較するため、モデルのルート空間からワールド空間へそろえる。
+		const Matrix rootToWorld = mesh.GetGlobalInverse() * context.modelToWorld;
+		for (auto& node : nodePose) node *= rootToWorld;
+		return nodePose;
 	}
 
 	/**
@@ -279,7 +326,7 @@ namespace
 	{
 		// 天板の高さが2（約12 cm）違う家具に合わせる場面。
 		const Vector3 offset(0.0f, -2.0f, 0.0f);
-		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, LimbIKSettings{});
+		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f);
 		const float wristError = (solved.wrist - (animated.wrist + offset)).Length();
 		std::cout << "Wrist error after moving down 2: " << wristError << '\n';
 		Require(wristError <= PositionTolerance, "The wrist must move by the offset");
@@ -299,11 +346,11 @@ namespace
 	void TestWeightScalesOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const Vector3 offset(0.0f, -2.0f, 0.0f);
-		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f, LimbIKSettings{});
+		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f);
 		Require((zeroWeight.wrist - animated.wrist).Length() <= PositionTolerance, "Weight 0 must keep the animated wrist");
 
 		// 呼ぶ側は重みを0から1へ滑らかに変えて手を伸ばすため、途中の重みでは目標も途中の位置になる必要がある。
-		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f, LimbIKSettings{});
+		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f);
 		Require((halfWeight.wrist - (animated.wrist + offset * 0.5f)).Length() <= PositionTolerance, "Weight 0.5 must move the wrist halfway");
 		RequireSameBoneLengths(animated, halfWeight, "Half weight");
 	}
@@ -320,7 +367,7 @@ namespace
 	void TestForearmTwistFollowsForearm(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const ArmPose solved = DrawWithLimbIK(
-			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, LimbIKSettings{});
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f);
 
 		// 「ねじれの骨のワールド行列 × 前腕のワールド行列の逆」は、ねじれの骨を前腕の空間で表した行列になる。
 		// 前腕と一緒に回っていれば、この行列はIKの前後で変わらない。
@@ -333,12 +380,15 @@ namespace
 
 		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ねじれの骨を使わない設定では行列が変わることも確かめる。
 		// 許容誤差の10倍を目安にし、誤差ではなく回し忘れによる差だと言える大きさであることを求める。
-		LimbIKSettings withoutFollower;
-		withoutFollower.elbowFollowerNodeName.clear();
-		const ArmPose unfollowed = DrawWithLimbIK(
-			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, withoutFollower);
+		const auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		HumanoidRig withoutFollower = *animator->GetHumanoidRig();
+		withoutFollower.ClearNodeName(HumanBone::LeftLowerArmTwist);
+		const auto unfollowed = EvaluateWithRig(meshRenderer, renderer, withoutFollower, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f));
+		const auto& mesh = *meshRenderer.GetMesh();
+		const Matrix& twist = unfollowed.at(mesh.FindNodeIndex("forearm_twist.L"));
+		const Matrix& forearm = unfollowed.at(mesh.FindNodeIndex("forearm.L"));
 		const float unfollowedDifference =
-			CalculateMaxElementDifference(animatedTwistInForearm, unfollowed.forearmTwist * unfollowed.forearm.Invert());
+			CalculateMaxElementDifference(animatedTwistInForearm, twist * forearm.Invert());
 		std::cout << "Difference when forearm_twist.L is not rotated: " << unfollowedDifference << '\n';
 		Require(unfollowedDifference > RelativeMatrixTolerance * 10.0f, "Skipping forearm_twist.L must be detectable in the forearm space");
 	}
@@ -354,7 +404,7 @@ namespace
 	void TestHandKeepsAnimatedOrientation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const ArmPose solved = DrawWithLimbIK(
-			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f, LimbIKSettings{});
+			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f);
 		const float handAngle = CalculateAxisAngleDegrees(animated.hand, solved.hand);
 		std::cout << "Hand angle after moving down 10 cm: " << handAngle << " degrees\n";
 		Require(handAngle <= HandAngleToleranceDegrees, "The hand must keep its animated world orientation");
@@ -370,13 +420,12 @@ namespace
 	{
 		// 高さ0.70 mの机のように、覗き込みクリップの手の位置から60 cm下は腕だけでは届かない。
 		const Vector3 offset(0.0f, -0.60f * UnitsPerMeter, 0.0f);
-		const LimbIKSettings settings;
-		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f, settings);
+		const ArmPose solved = DrawWithLimbIK(meshRenderer, renderer, offset, 1.0f);
 		RequireSameBoneLengths(animated, solved, "Unreachable target");
 
 		const float armLength = (animated.elbow - animated.shoulder).Length() + (animated.wrist - animated.elbow).Length();
 		const float reach = (solved.wrist - solved.shoulder).Length();
-		Require(std::fabs(reach - armLength * settings.maxReachRatio) <= PositionTolerance, "An unreachable target must stop at maxReachRatio");
+		Require(std::fabs(reach - armLength * 0.97f) <= PositionTolerance, "An unreachable target must stop at maxReachRatio");
 
 		// 届かなくても目標の方向へは伸ばすため、肩から見た手首の向きは目標の向きと一致する。
 		// 距離の違いを除いて向きだけを比べるよう、どちらも単位ベクトルにそろえる。
@@ -391,7 +440,7 @@ namespace
 	}
 
 	/**
-	 * @brief SetLimbIKの指定は1回のスキニングだけで消え、呼ばなければアニメーションの腕に戻ることを確かめる
+	 * @brief 手首をずらす指定が一度の姿勢評価にだけ適用され、次の評価で指定しなければアニメーションの姿勢に戻ることを確かめる
 	 *
 	 * 覗き込みが割り込みで止まったときに、手が家具へ伸びたまま残らないための仕様。
 	 * @param meshRenderer Wardenの描画コンポーネント
@@ -400,9 +449,9 @@ namespace
 	 */
 	void TestRequestLastsOneSkinning(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
-		DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, LimbIKSettings{});
+		DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f);
 		const ArmPose next = DrawWithoutLimbIK(meshRenderer, renderer);
-		Require((next.wrist - animated.wrist).Length() <= PositionTolerance, "The arm must return to the animation when SetLimbIK is not called");
+		Require((next.wrist - animated.wrist).Length() <= PositionTolerance, "The arm must return to the animation when no clip-hand request is submitted");
 	}
 
 	/**
@@ -415,15 +464,21 @@ namespace
 	 */
 	void TestMissingBoneKeepsAnimation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
-		LimbIKSettings missingHand;
-		missingHand.endNodeName = "missing_hand";
-		const ArmPose withoutHand = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingHand);
-		Require((withoutHand.wrist - animated.wrist).Length() <= PositionTolerance, "A missing hand bone must keep the animated arm");
+		const auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		const auto rig = animator->GetHumanoidRig();
+		const int handIndex = meshRenderer.GetMesh()->FindNodeIndex("hand.L");
+		const Vector3 offset(0.0f, -2.0f, 0.0f);
+		HumanoidRig missingHand = *rig;
+		missingHand.SetNodeName(HumanBone::LeftHand, "missing_hand");
+		const auto withoutHand = EvaluateWithRig(meshRenderer, renderer, missingHand, offset);
+		Require((withoutHand.at(handIndex).Translation() - animated.wrist).Length() <= PositionTolerance,
+			"A missing hand bone must keep the animated arm");
 
-		LimbIKSettings missingFollower;
-		missingFollower.elbowFollowerNodeName = "missing_twist";
-		const ArmPose withoutFollower = DrawWithLimbIK(meshRenderer, renderer, Vector3(0.0f, -2.0f, 0.0f), 1.0f, missingFollower);
-		Require((withoutFollower.wrist - animated.wrist).Length() <= PositionTolerance, "A missing follower bone must keep the animated arm");
+		HumanoidRig missingFollower = *rig;
+		missingFollower.SetNodeName(HumanBone::LeftLowerArmTwist, "missing_twist");
+		const auto withoutFollower = EvaluateWithRig(meshRenderer, renderer, missingFollower, offset);
+		Require((withoutFollower.at(handIndex).Translation() - animated.wrist).Length() <= PositionTolerance,
+			"A missing follower bone must keep the animated arm");
 	}
 
 	/**
@@ -808,8 +863,9 @@ namespace
 		const auto bind = capturePixels();
 
 		auto* animator = actor.AddComponent<Animator>();
+		actor.AddComponent<LimbIK>();
 		StepRuntime(actor, 1.0f / 60.0f);
-		animator->SetLimbIK(Vector3::UnitY * 3.0f, 1.0f, {});
+		RequestWristOffset(actor, Vector3::UnitY * 3.0f, 1.0f);
 		actor.LateUpdateRuntime();
 		Require(!animator->GetPoseRecord().currentClipTime && capturePixels() != bind,
 			"Animator must apply IK even without a selected clip");
@@ -831,19 +887,20 @@ namespace
 		GameObject actor;
 		auto* animator = actor.AddComponent<Animator>();
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		actor.AddComponent<LimbIK>();
 		constexpr float FrameTime = 1.0f / 60.0f;
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
 		const Vector3 bindWrist = GetNodeMatrix(*animator, "hand.L").Translation();
 
 		StepRuntime(actor, FrameTime);
-		animator->SetLimbIK(Vector3::UnitZ * 2.0f, 1.0f, {});
-		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		RequestWristOffset(actor, Vector3::UnitZ * 2.0f, 1.0f);
+		RequestWristOffset(actor, Vector3::UnitY * 2.0f, 1.0f);
 		actor.LateUpdateRuntime();
 		const Vector3 appliedWrist = GetNodeMatrix(*animator, "hand.L").Translation();
 		Require((appliedWrist - bindWrist).Length() > 0.05f, "The frame's limb request must affect the evaluated wrist");
 		StepRuntime(actor, FrameTime);
-		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		RequestWristOffset(actor, Vector3::UnitY * 2.0f, 1.0f);
 		actor.LateUpdateRuntime();
 		Require(GetNodeMatrix(*animator, "hand.L").Translation() == appliedWrist, "The last request in the frame wins");
 
@@ -859,7 +916,7 @@ namespace
 			"Pause keeps the previous wrist correction and applies the new placement");
 
 		StepRuntime(actor, FrameTime);
-		animator->SetLimbIK(Vector3::UnitY * 2.0f, 1.0f, {});
+		RequestWristOffset(actor, Vector3::UnitY * 2.0f, 1.0f);
 		animator->SetEnabled(false);
 		actor.LateUpdateRuntime();
 		animator->SetEnabled(true);
@@ -918,6 +975,153 @@ namespace
 		Matrix actualBlade;
 		Require(actualPlayback->TryGetNodeWorldMatrix("prop_cleaver", actualBlade), "SetModel must evaluate the new model on its first draw");
 		Require(actualBlade == expectedBlade, "SetModel must draw the paused animation at its current time");
+	}
+
+	/**
+	 * @brief 左右の手首がそれぞれの目標に追従し、優先度に応じて目標を切り替えることを確かめる
+	 * @details
+	 * - 左右の目標を作り、カメラなどの基準を後更新の位置と向きで解決する。
+	 * - 優先度が替わると、最後の手首から補間して新しい位置と向きへ合わせる。
+	 * - 優先度の高い目標の基準が破棄予定になったら、次に優先度の高い目標を使う。目標が無い場合は、手首をクリップでの位置に戻す。
+	 * - 別々のコンポーネントが同じ優先度で目標を指定した場合だけ、その組に対して警告を一度出す。
+	 * @param scene 基準の GameObject を UUID で引くシーン
+	 */
+	void TestLimbIKPriorities(Scene& scene)
+	{
+		GameObject actor;
+		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
+		auto* animator = actor.AddComponent<Animator>();
+		auto* renderer = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* left = dynamic_cast<LimbIK*>(ComponentFactory::CreateComponent("LimbIK", &actor));
+		auto* right = actor.AddComponent<LimbIK>();
+		right->LoadComponent({{"LimbRole", 1}});
+		auto* duplicate = actor.AddComponent<LimbIK>();
+		Require(left && LimbIK::Find(actor, LimbRole::LeftArm) == left &&
+			LimbIK::Find(actor, LimbRole::RightArm) == right, "Find first LimbIK for each role");
+
+		constexpr float FrameTime = 1.0f / 60.0f;
+		StepRuntime(actor, FrameTime);
+		actor.LateUpdateRuntime();
+		const Matrix bindLeft = GetNodeMatrix(*animator, "hand.L");
+		const Vector3 bindRight = GetNodeMatrix(*animator, "hand.R").Translation();
+		auto* anchor = GameObject::Instantiate("E2ArmAnchor");
+		auto* stageAnchor = GameObject::Instantiate("E2StageAnchor");
+		scene.StartRuntime();
+
+		LimbIKRequest hold;
+		hold.requester = animator;
+		hold.anchor.Set(anchor);
+		LimbIKRequest stage = hold;
+		stage.requester = renderer;
+		stage.priority = LimbIKPriority::Staging;
+		stage.anchor.Set(stageAnchor);
+		stage.handRotation = LimbIKHandRotation::MatchTarget;
+		LimbIKRequest rightOffset;
+		rightOffset.space = LimbIKTargetSpace::ClipHandOffset;
+		// 手首を肘へ寄せ、腕の伸び切ったバインド姿勢でも両方の目標が届く範囲に入るようにする。
+		const Vector3 rightElbow = GetNodeMatrix(*animator, "forearm.R").Translation();
+		rightOffset.wristOffset = (rightElbow - bindRight) * 0.25f;
+		rightOffset.requester = animator;
+
+		// 手首の目標を指定した後に基準を動かし、姿勢の評価に基準の移動後の位置が使われることを確認する。
+		const Vector3 leftElbow = GetNodeMatrix(*animator, "forearm.L").Translation();
+		const Vector3 holdPosition = Vector3::Lerp(bindLeft.Translation(), leftElbow, 0.25f);
+		const Vector3 stagePosition = holdPosition + Vector3::UnitZ;
+		StepRuntime(actor, FrameTime);
+		left->Request(hold);
+		right->Request(rightOffset);
+		duplicate->Request(rightOffset);
+		anchor->GetTransform()->SetWorldPosition(holdPosition);
+		stageAnchor->GetTransform()->SetWorldPosition(stagePosition);
+		stageAnchor->GetTransform()->SetWorldRotation(0.0f, 0.8f, 0.0f);
+		actor.LateUpdateRuntime();
+		const Vector3 held = GetNodeMatrix(*animator, "hand.L").Translation();
+		std::cout << "Limb request errors: left " << (held - holdPosition).Length()
+			<< ", right displacement " << (GetNodeMatrix(*animator, "hand.R").Translation() - bindRight).Length() << '\n';
+		Require((held - holdPosition).Length() < PositionTolerance &&
+			(GetNodeMatrix(*animator, "hand.R").Translation() - bindRight).Length() > 0.1f &&
+			!duplicate->GetActivePriority(), "Both arms follow their own targets and the second left arm is ignored");
+
+		StepRuntime(actor, FrameTime);
+		left->Request(stage);
+		left->Request(hold);
+		actor.LateUpdateRuntime();
+		const Vector3 moving = GetNodeMatrix(*animator, "hand.L").Translation();
+		Require(left->GetActivePriority() == LimbIKPriority::Staging &&
+			(moving - stagePosition).Length() > 0.2f && (moving - stagePosition).Length() < (held - stagePosition).Length(),
+			"The higher priority wins and starts from the last solved wrist");
+		for (int frame = 0; frame < 12; ++frame)
+		{
+			StepRuntime(actor, FrameTime);
+			left->Request(stage);
+			left->Request(hold);
+			actor.LateUpdateRuntime();
+		}
+		const Matrix staged = GetNodeMatrix(*animator, "hand.L");
+		const Matrix targetRotation = Matrix::CreateFromQuaternion(stageAnchor->GetTransform()->GetWorldRotation());
+		Require((staged.Translation() - stagePosition).Length() < PositionTolerance &&
+			CalculateAxisAngleDegrees(staged, targetRotation) <= HandAngleToleranceDegrees,
+			"A settled MatchTarget request must follow the anchor position and rotation");
+
+		StepRuntime(actor, FrameTime);
+		left->Request(stage);
+		left->Request(hold);
+		stageAnchor->Destroy();
+		actor.LateUpdateRuntime();
+		Require(left->GetActivePriority() == LimbIKPriority::Hold, "A destroyed anchor must release priority in the same evaluation");
+
+		for (int frame = 0; frame < 12; ++frame)
+		{
+			StepRuntime(actor, FrameTime);
+			actor.LateUpdateRuntime();
+		}
+		Require(!left->GetActivePriority() &&
+			(GetNodeMatrix(*animator, "hand.L").Translation() - bindLeft.Translation()).Length() < PositionTolerance,
+			"A missing request must return the arm to its clip");
+
+		LimbIKRequest competing = hold;
+		competing.requester = renderer;
+		std::ostringstream warning;
+		auto* previousOutput = std::cerr.rdbuf(warning.rdbuf());
+		for (int frame = 0; frame < 2; ++frame)
+		{
+			StepRuntime(actor, FrameTime);
+			left->Request(hold);
+			left->Request(hold);
+			left->Request(competing);
+			actor.LateUpdateRuntime();
+		}
+		std::cerr.rdbuf(previousOutput);
+		const std::string messages = warning.str();
+		const auto found = messages.find("LimbIK:");
+		Require(found != std::string::npos && messages.find("LimbIK:", found + 1) == std::string::npos,
+			"Repeated submissions for the same requester must stay quiet and one competing pair warns once");
+		anchor->Destroy();
+	}
+
+	/**
+	 * @brief Prefab の生成と更新で、左右の腕をそれぞれ取得できることを確認する
+	 * @details
+	 * - 左右を付けた GameObject から Prefab を作り、実際の型登録で再生成する。
+	 * - Prefab の更新後も、保存した番号から左右の部品を探し直せることを確かめる。
+	 */
+	void TestLimbIKPrefab()
+	{
+		auto* root = GameObject::Instantiate("E2BothArms");
+		root->AddComponent<LimbIK>();
+		root->AddComponent<LimbIK>()->LoadComponent({{"LimbRole", 1}});
+		const auto saved = PrefabUtility::BuildPrefabJson(root);
+		auto* instance = PrefabUtility::InstantiatePrefabJson(saved, "E2BothArms");
+		Require(instance && LimbIK::Find(*instance, LimbRole::LeftArm) && LimbIK::Find(*instance, LimbRole::RightArm),
+			"Prefab restores both LimbIK components");
+		auto* scene = SceneManager::GetInstance().GetCurrentScene();
+		// Prefab の更新は Edit 中に行うため、元のインスタンスを編集シーンへ登録する。
+		scene->StartEditor();
+		auto* updated = PrefabUtility::UpdateInstanceFromJson(instance, saved);
+		Require(updated && LimbIK::Find(*updated, LimbRole::LeftArm) && LimbIK::Find(*updated, LimbRole::RightArm),
+			"Find both limbs again after a prefab update");
+		updated->Destroy();
+		root->Destroy();
 	}
 
 	/**
@@ -990,12 +1194,14 @@ namespace
 		TestPoseRecord(renderer);
 		TestBindPoseWithoutAnimator(renderer);
 		TestLateUpdateLimbRequests();
+		TestLimbIKPriorities(*scene);
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();
+		TestLimbIKPrefab();
 	}
 }
 

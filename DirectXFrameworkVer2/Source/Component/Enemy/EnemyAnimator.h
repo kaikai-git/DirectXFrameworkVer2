@@ -1,6 +1,5 @@
 ﻿#pragma once
 #include "Component.h"
-#include "Animation/AnimationIKSettings.h"
 #include <cstdint>
 #include <string>
 
@@ -54,7 +53,6 @@ private:
 	DirectX::SimpleMath::Vector3 mLookPosition = DirectX::SimpleMath::Vector3::Zero; //現在見ている位置（ワールド座標）
 	GameObject* mEyeSearchedPlayer = nullptr;	//目の位置を探し終えたプレイヤー。プレイヤーが替わったときだけ探し直す
 	Transform* mPlayerEyeTransform = nullptr;	//プレイヤーの目の位置にある一人称カメラのTransform
-	LimbIKSettings mPeekArmSettings;	//覗き込みで家具につく腕の骨。覗き込みのクリップは左手をつくため、既定の左腕のまま使う
 
 	/** @brief AI の状態と移動経路から、そのフレームで使うクリップと速度を選ぶ */
 	void UpdateAnimation();

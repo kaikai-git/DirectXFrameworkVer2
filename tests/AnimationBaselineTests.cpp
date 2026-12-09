@@ -23,6 +23,7 @@
 #include "Animation/Animator.h"
 #include "Animation/AnimationEventSound.h"
 #include "Animation/LookAtIK.h"
+#include "Animation/LimbIK.h"
 #include "System/Animation/HumanoidRig.h"
 #include "GameObjectReference.h"
 #include "SoundDataBase.h"
@@ -268,19 +269,12 @@ namespace
 		playback->SetAnimation(warden ? "Warden_DragWalk_v30" : "Captive_Walk_v01");
 		auto* events = body.AddComponent<EventLog>(10);
 		playback->SetAnimationPhase(0.85f);
-		LimbIKSettings arm;
+		auto* limbIK = body.AddComponent<LimbIK>();
 		auto* lookAt = body.AddComponent<LookAtIK>();
 		const auto rig = playback->GetHumanoidRig();
 		Require(rig != nullptr, "Saved rig for the pose baseline");
 		const auto* headName = rig->FindNodeName(HumanBone::Head);
 		Require(headName != nullptr, "Head role for the pose baseline");
-		if (!warden)
-		{
-			arm.upperNodeName = "UpperArm.L";
-			arm.lowerNodeName = "Forearm.L";
-			arm.endNodeName = "Hand.L";
-			arm.elbowFollowerNodeName.clear();
-		}
 		Json frames = Json::array();
 		size_t eventCount = 0;
 		for (int frame = 0; frame < 12; ++frame)
@@ -290,7 +284,12 @@ namespace
 				playback->BlendToAnimation(warden ? "Warden_DragStride_v30" : "Captive_Run_v01", 0.3f, 1.25f);
 			body.GetTransform()->SetWorldPosition(Vector3(2.0f + frame, -3.0f, 5.0f));
 			StepRuntime(body, 0.1f);
-			playback->SetLimbIK(Vector3(0.0f, -2.0f, 1.0f), 0.75f, arm);
+			LimbIKRequest request;
+			request.space = LimbIKTargetSpace::ClipHandOffset;
+			request.wristOffset = Vector3(0.0f, -2.0f, 1.0f);
+			request.weight = 0.75f;
+			request.requester = playback;
+			limbIK->Request(request);
 			lookAt->SetTarget(Vector3(50.0f, 20.0f, 30.0f), 0.5f);
 			body.LateUpdateRuntime();
 			skin->Draw(&renderer);
@@ -730,6 +729,8 @@ namespace
 				{
 					const auto* sound = enemy->GetComponent<AnimationEventSound>();
 					Require(sound && sound->IsEnabled(), "Restored Warden event sound: " + name);
+					const auto* limb = LimbIK::Find(*enemy, LimbRole::LeftArm);
+					Require(limb && limb->IsEnabled(), "Restored Warden left-arm LimbIK: " + name);
 				}
 			}
 			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);

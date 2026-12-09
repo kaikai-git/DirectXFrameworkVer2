@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "AnimationBlender.h"
-#include "AnimationIKSettings.h"
 #include "Component.h"
 #include "PoseRecord.h"
 
@@ -18,9 +17,6 @@ struct AnimationPoseSource
 	std::shared_ptr<SkeletalMesh> mesh;	///< 姿勢の計算と描画に使うモデル
 	std::uint64_t modelRevision = 0;	///< 同じモデルの再読み込みも含めて、以前の姿勢を区別する番号
 	DirectX::SimpleMath::Matrix modelToOwner = DirectX::SimpleMath::Matrix::Identity;	///< モデルの正面と配置を補正して所有者の座標へ移す変換
-	bool isLimbPreviewEnabled = false;	///< Inspector で設定した腕の補正を使うか
-	DirectX::SimpleMath::Vector3 previewWristOffset = DirectX::SimpleMath::Vector3::Zero;	///< プレビュー中に手首をずらす量（ワールド空間）
-	float previewWeight = 1.0f;	///< プレビュー中の腕の IK の重み
 };
 
 /** @brief アニメーションの再生を管理し、再生中のクリップから完成した骨の姿勢を求めるコンポーネント */
@@ -139,27 +135,8 @@ public:
 	 */
 	bool TryGetNodeWorldPose(const std::string& nodeName, DirectX::SimpleMath::Vector3& position,
 		DirectX::SimpleMath::Vector3& forward, bool useEvaluatedPlacement = false) const;
-	/**
-	 * @brief 次に姿勢を求めるときに腕を曲げ直し、手首を指定量だけずらす
-	 * @param wristOffset アニメーションの手首の位置からずらす量（ワールド空間）
-	 * @param weight ずらす量に掛ける割合（0～1）
-	 * @param settings 回す骨と腕を伸ばしてよい割合
-	 */
-	void SetLimbIK(const DirectX::SimpleMath::Vector3& wristOffset, float weight, const LimbIKSettings& settings);
-	/** @return 腕の IK で使う骨と、腕を伸ばしてよい割合 */
-	const LimbIKSettings& GetLimbIKSettings() const { return mLimbIKSettings; }
-
 
 private:
-	/** @brief そのフレームで依頼された手首のずれと腕の可動範囲 */
-	struct LimbIKRequest
-	{
-		std::uint64_t frame;	///< 指定されたランタイム更新のフレーム番号
-		DirectX::SimpleMath::Vector3 offset;	///< 手首をずらす量（ワールド空間）
-		float weight;	///< 手首のずれに掛ける割合
-		LimbIKSettings settings;	///< 回す骨と腕を伸ばしてよい割合
-	};
-
 	/**
 	 * @brief モデルの入力が有効なら、現在の時刻と補正から姿勢を完成させる
 	 * @param deltaTime 姿勢評価に渡された経過時間（秒）
@@ -180,16 +157,6 @@ private:
 	/** @brief シークや切り替えの前後で姿勢の連続性を区切る */
 	void BreakPoseContinuity();
 	/**
-	 * @brief 手首が目標へ近づくように腕を曲げ直し、掌の向きを保つ
-	 * @param mesh 腕の骨の階層を持つモデル
-	 * @param modelToWorld モデルからワールド空間への変換
-	 * @param nodePose 補正する姿勢行列
-	 * @param wristOffset 手首をずらす量（ワールド空間）
-	 * @param weight 手首のずれに掛ける割合
-	 */
-	void ApplyLimbIK(const SkeletalMesh& mesh, const DirectX::SimpleMath::Matrix& modelToWorld,
-		std::vector<DirectX::SimpleMath::Matrix>& nodePose, const DirectX::SimpleMath::Vector3& wristOffset, float weight);
-	/**
 	 * @brief 同じ GameObject の姿勢補正を、補正順に適用する
 	 * @param context 補正する姿勢と、評価に使うモデルおよび配置
 	 */
@@ -204,11 +171,7 @@ private:
 	std::uint64_t mEvaluatedModelRevision = 0;	///< 最後の姿勢を作ったモデルの版
 	DirectX::SimpleMath::Matrix mPoseRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< 描画パス間で共有する評価時点の配置
 	DirectX::SimpleMath::Vector3 mPoseBodyForward = DirectX::SimpleMath::Vector3::Zero;	///< 描画時の視線を求めるために記録する体の正面
-	std::optional<LimbIKRequest> mPendingLimbIK;	///< 通常更新で受け取り、後更新で消費する腕の指定
 	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	///< クリップを混ぜたローカル姿勢。毎回の確保を避けるため保持する
-	LimbIKSettings mLimbIKSettings;	///< 腕を曲げ直す骨と、腕を伸ばしてよい割合
-	DirectX::SimpleMath::Vector3 mLimbIKWristOffset = DirectX::SimpleMath::Vector3::Zero;	///< 手首をずらす量（ワールド空間）
-	float mLimbIKWeight = 0.0f;	///< 最後に適用した腕の IK の重み。Pause で同じ指定を使う
 	AnimationBlender mBlender;       ///< 再生中の時刻とフェード元を含むトラック
 	std::string mAnimationKey;       ///< 保存とInspectorで選択したクリップの登録名
 	float mPlaybackSpeed = 1.0f;     ///< 全トラックに共通の再生倍率

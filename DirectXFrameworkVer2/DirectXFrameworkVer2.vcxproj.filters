@@ -331,6 +331,9 @@
     <ClCompile Include="Source\Component\Animation\LookAtIK.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Animation\LimbIK.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
@@ -392,6 +395,9 @@
       <Filter>System\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Animation\LookAtSolver.cpp">
+      <Filter>System\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Animation\LimbIKSolver.cpp">
       <Filter>System\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp">
@@ -978,9 +984,6 @@
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Animation\AnimationIKSettings.h">
-      <Filter>Component\Animation</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Component\Animation\Animator.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
@@ -988,6 +991,12 @@
       <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Animation\LookAtIK.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\LimbIK.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\LimbIKTypes.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h">
@@ -1069,6 +1078,9 @@
       <Filter>System\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Animation\LookAtSolver.h">
+      <Filter>System\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Animation\LimbIKSolver.h">
       <Filter>System\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Animation\TimeCurve.h">

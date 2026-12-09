@@ -375,7 +375,7 @@ void SkeletalMeshRenderer::UpdatePoseCorrection()
  * @details
  * - 描画設定とモデルの選択を反映する
  * - 表示中のモデルの骨対応表を編集する欄を表示する
- * - Animator があればクリップのイベント欄と腕の IK のプレビューを表示する
+ * - Animator があればクリップのイベント編集欄を表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
 {
@@ -396,7 +396,6 @@ void SkeletalMeshRenderer::DebugComponent()
 	if (auto* animator = mOwner->GetComponent<Animator>())
 	{
 		DrawAnimationEventEditor(*animator);
-		DrawLimbIKPreview(*animator);
 	}
 	else
 	{
@@ -488,44 +487,6 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 	}
 	ImGui::EndDisabled();
 	if (mRigSaveFailed) ImGui::TextWrapped("対応表を保存できませんでした。%s", asset->filePath.c_str());
-}
-
-/**
- * @details
- * - 欄が開いているときに、次の後更新で使うプレビューの値を編集する
- * - Animator の腕の設定を読み、モデルに見つからない骨を表示する
- */
-void SkeletalMeshRenderer::DrawLimbIKPreview(const Animator& animator)
-{
-	if (!ImGui::CollapsingHeader("腕のIKの確認"))
-	{
-		return;
-	}
-
-	ImGui::Checkbox("腕のIKをプレビュー", &mPoseSource->isLimbPreviewEnabled);
-	ImGui::DragFloat3("手首のずれ", &mPoseSource->previewWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
-	ImGui::SliderFloat("腕のIKの割合", &mPoseSource->previewWeight, 0.0f, 1.0f, "%.2f");
-	ImGui::TextDisabled("手首のずれはワールド座標で指定する。");
-
-	// 骨の名前がモデルと合わないとIKは何もせずアニメーションのままになるため、見つからない骨を表示して原因に気づけるようにする。
-	const auto& settings = animator.GetLimbIKSettings();
-	const std::string* nodeNames[] =
-	{
-		&settings.upperNodeName,
-		&settings.lowerNodeName,
-		&settings.endNodeName,
-		&settings.elbowFollowerNodeName,
-	};
-	for (const std::string* nodeName : nodeNames)
-	{
-		// 空の名前は「使わない」という設定なので、探す対象ではない。
-		if (nodeName->empty())
-		{
-			continue;
-		}
-		const bool isFound = mMesh && mMesh->FindNodeIndex(*nodeName) >= 0;
-		ImGui::TextDisabled("%s%s", nodeName->c_str(), isFound ? "" : "  (見つからない)");
-	}
 }
 
 /**

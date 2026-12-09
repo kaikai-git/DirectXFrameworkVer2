@@ -53,12 +53,30 @@ function Get-LookAtExpectedJson([string]$original) {
     return $original.Insert($animator.Index + $animator.Length, $lookAt)
 }
 
+# E-2 で配布シーンに追加した左腕の設定だけを期待値へ反映する。
+function Get-LimbIKExpectedJson([string]$original) {
+    $eol = if ($original.Contains([Environment]::NewLine)) { [Environment]::NewLine } else { [string][char]10 }
+    $anchor = '     "Type": "LookAtIK"' + $eol + '    },' + $eol
+    $limb = @(
+        '    {'
+        '     "Enable": true,'
+        '     "LimbRole": 0,'
+        '     "MaxReachRatio": 0.9700000286102295,'
+        '     "SwitchBlendTime": 0.15000000596046448,'
+        '     "Type": "LimbIK"'
+        '    },'
+        ''
+    ) -join $eol
+    return $original.Replace($anchor, $anchor + $limb)
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $expectedText = [IO.File]::ReadAllText($file.FullName)
     if ($file.Name -eq 'NPCTestScene.json') {
         # このシーンの保存値は、カメラ・家具の変更が入った c0cf5b87 の E-1 実装前の実測値を使う。
         $expectedText = Get-LookAtExpectedJson ([IO.File]::ReadAllText((Join-Path $expected 'E-1\NPCTestScene.json')))
+        $expectedText = Get-LimbIKExpectedJson $expectedText
         if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
     }
     elseif ($file.Name -in @('AlphaScene.json', 'DebugScene.json', 'ParticleScene.json', 'CivilianWomanPrefab.json')) {
@@ -73,6 +91,7 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         if ($file.Name -in @('AlphaScene.json', 'DebugScene.json')) {
             $expectedText = Get-LookAtExpectedJson $expectedText
         }
+        if ($file.Name -eq 'AlphaScene.json') { $expectedText = Get-LimbIKExpectedJson $expectedText }
         if ([IO.File]::ReadAllText($observed) -ceq $expectedText) { continue }
     }
     elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and

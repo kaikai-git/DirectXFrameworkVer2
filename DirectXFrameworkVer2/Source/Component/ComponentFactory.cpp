@@ -5,6 +5,7 @@
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
 #include "Animation/LookAtIK.h"
+#include "Animation/LimbIK.h"
 #include "Animation/AnimationEventSound.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
@@ -93,6 +94,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(MeshRenderer)
     REGISTER_COMPONENT(Animator)
     REGISTER_COMPONENT(LookAtIK)
+    REGISTER_COMPONENT(LimbIK)
     REGISTER_COMPONENT(AnimationEventSound)
     REGISTER_COMPONENT(SkeletalMeshRenderer)
     REGISTER_COMPONENT(CameraComponent)

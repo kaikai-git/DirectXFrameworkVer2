@@ -198,4 +198,7 @@ public:
 
 	int GetUpdateOrder() const { return mUpdateOrder; }
 
+	/** @return Inspector に表示する見出し。個別の表示名がなければコンポーネントの型名 */
+	virtual const char* GetInspectorTitle() const { return GetTypeName(); }
+
 };
