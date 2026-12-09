@@ -6,10 +6,10 @@
 class Renderer;
 
 /**
- * @brief 投擲の予測線を、カメラの方を向いた帯と着弾点の光として描画する
+ * @brief 投擲の予測線を、カメラの方を向いたリボンと着弾点の光として描画する
  *
  * 暗い場所でも見失わないよう、照明やテクスチャを使わず頂点色だけで描く。
- * 帯の幅と光の大きさはカメラからの距離に比例させ、遠近によらず画面上の太さを保つ。
+ * リボンの幅と光の大きさはカメラからの距離に比例させ、遠近によらず画面上の太さを保つ。
  * 頂点はカメラの向きに合わせたワールド座標で作るため、描画のたびに軌道の点列から作り直す。
  */
 class TrajectoryRibbonRenderer
@@ -18,17 +18,17 @@ public:
 	/** @brief 予測線の見た目の設定 */
 	struct Style
 	{
-		DirectX::SimpleMath::Color color = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f); //帯と光の色。alphaを不透明度として使う
-		float startWidth = 0.0f; //始点側の帯の幅。カメラからの距離に対する比率
-		float endWidth = 0.0f; //終点側の帯の幅。カメラからの距離に対する比率
+		DirectX::SimpleMath::Color color = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f); //リボンと光の色。alphaを不透明度として使う
+		float startWidth = 0.0f; //始点側のリボンの幅。カメラからの距離に対する比率
+		float endWidth = 0.0f; //終点側のリボンの幅。カメラからの距離に対する比率
 		float impactMarkerSize = 0.0f; //着弾点の光の直径。カメラからの距離に対する比率
 	};
 
 	/**
 	 * @brief 軌道の点列から予測線を描画する
-	 * @param renderer 描画中ウィンドウのRenderer。保持しているビュー行列から帯と光の向きを決める
+	 * @param renderer 描画中ウィンドウのRenderer。保持しているビュー行列からリボンと光の向きを決める
 	 * @param points 手元から終点までの軌道の点列
-	 * @param hasImpactPoint 最後の点が着弾点の場合はtrue。trueなら着弾点に光を描き、falseなら帯の終端を徐々に消す
+	 * @param hasImpactPoint 最後の点が着弾点の場合はtrue。trueなら着弾点に光を描き、falseならリボンの終端を徐々に消す
 	 * @param style 見た目の設定
 	 */
 	void Draw(
@@ -38,12 +38,12 @@ public:
 		const Style& style);
 
 	/**
-	 * @brief 軌道の点列から、カメラの方を向いた帯の三角形リストを作る
+	 * @brief 軌道の点列から、カメラの方を向いたリボンの三角形リストを作る
 	 * @param points 手元から着弾点までの軌道の点列
 	 * @param cameraPosition カメラのワールド座標
 	 * @param startWidth 始点の幅。カメラからの距離に対する比率
 	 * @param endWidth 終点の幅。カメラからの距離に対する比率
-	 * @param color 帯の色。alphaを不透明度として使う
+	 * @param color リボンの色。alphaを不透明度として使う
 	 * @param fadeOutTail 終点へ向けて消していく場合はtrue。着弾点が無い軌道で使う
 	 * @param outVertices 頂点の追加先
 	 */

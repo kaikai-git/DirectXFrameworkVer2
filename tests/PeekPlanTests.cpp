@@ -89,7 +89,7 @@ namespace
 
 	/**
 	 * @brief 計画を立て、理由を表示する
-	 * @param fixture Wardenの部品
+	 * @param fixture Wardenのコンポーネント
 	 * @param point 覗き場所
 	 * @param label 表示に付ける場面の名前
 	 * @return 立てた計画
@@ -217,7 +217,7 @@ namespace
 	 * 立ち位置が壁や家具の中に入っていないこと（NavMeshの外にならないこと）だけを確かめる。
 	 * 低い家具の覗き場所は、高さに合うクリップが無いと計画がNavMeshを調べる前に戻るため、目安の立ち位置をここでNavMeshに問い合わせる。
 	 * 壁際の家具などで、シーン側で使わないと決めた（PeekEnabledを外した）覗き場所は確かめない。
-	 * @param fixture Wardenの部品
+	 * @param fixture Wardenのコンポーネント
 	 */
 	void TestScenePeekPoints(const Fixture& fixture)
 	{
@@ -255,7 +255,7 @@ namespace
 
 	/**
 	 * @brief AlphaSceneを開き、Wardenと、その足元の床を用意する
-	 * @return テストで使う部品
+	 * @return テストで使うコンポーネント
 	 */
 	Fixture OpenAlphaScene()
 	{

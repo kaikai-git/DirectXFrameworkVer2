@@ -20,20 +20,20 @@ namespace
 {
 	constexpr int Size = 256;
 
-	/** @brief 読み戻した画像で、線が塗られた画素を数えるための白黒の判定を持つ */
+	/** @brief 読み戻した画像で、線が塗られたピクセルを数えるための白黒の判定を持つ */
 	struct Image
 	{
 		UINT width = 0;
 		UINT height = 0;
 		std::vector<std::uint8_t> rgba;
 
-		/** @brief 黒で消した背景の上に白で描くため、赤成分が半分を超えた画素を線が塗った画素とみなす */
+		/** @brief 黒で消した背景の上に白で描くため、赤成分が半分を超えたピクセルを線が塗ったピクセルとみなす */
 		bool IsLit(UINT x, UINT y) const
 		{
 			return rgba[(static_cast<std::size_t>(y) * width + x) * 4] > 128;
 		}
 
-		/** @brief 指定した列で塗られた画素の数を返す。横向きの線の太さを測るのに使う */
+		/** @brief 指定した列で塗られたピクセルの数を返す。横向きの線の太さを測るのに使う */
 		int CountLitInColumn(UINT x) const
 		{
 			int count = 0;
@@ -44,7 +44,7 @@ namespace
 			return count;
 		}
 
-		/** @brief 指定した行で塗られた画素の数を返す。縦向きの線の太さを測るのに使う */
+		/** @brief 指定した行で塗られたピクセルの数を返す。縦向きの線の太さを測るのに使う */
 		int CountLitInRow(UINT y) const
 		{
 			int count = 0;
@@ -55,7 +55,7 @@ namespace
 			return count;
 		}
 
-		/** @brief 指定した範囲の列に、塗られた画素が1つでもあるかを返す */
+		/** @brief 指定した範囲の列に、塗られたピクセルが1つでもあるかを返す */
 		bool HasLitInColumns(UINT beginX, UINT endX) const
 		{
 			for (UINT y = 0; y < height; ++y)
@@ -102,7 +102,7 @@ namespace
 		return vertex;
 	}
 
-	/** @brief 本番のデバッグ描画と同じ状態で、太線や三角形を描いて画素を読み戻す */
+	/** @brief 本番のデバッグ描画と同じ状態で、太線や三角形を描いてピクセルを読み戻す */
 	class LineRenderFixture
 	{
 	public:
@@ -221,13 +221,13 @@ namespace
 
 	/**
 	 * @brief 測った太さが指定した太さとほぼ同じかを確かめる
-	 * @param measured 塗られた画素の数
+	 * @param measured 塗られたピクセルの数
 	 * @param lineWidth 指定した太さ（ピクセル）
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireWidth(int measured, float lineWidth, const std::string& message)
 	{
-		// 帯の縁が画素の中心に重なるかどうかで、ラスタライズの結果は1画素ずれることがあるため、前後1画素を許す。
+		// クアッドの縁がピクセルの中心に重なるかどうかで、ラスタライズの結果は1ピクセルずれることがあるため、前後1ピクセルを許す。
 		const int expected = static_cast<int>(lineWidth);
 		Require(measured >= expected - 1 && measured <= expected + 1,
 			message + " (expected about " + std::to_string(expected) + ", measured " + std::to_string(measured) + ")");
@@ -242,7 +242,7 @@ namespace
 		RequireWidth(fixture.DrawThickLines(horizontal, 6.0f).CountLitInColumn(Size / 2), 6.0f, "Horizontal line gets the requested width");
 		RequireWidth(fixture.DrawThickLines(horizontal, 12.0f).CountLitInColumn(Size / 2), 12.0f, "Wider setting draws a wider line");
 
-		// 端点の順番を逆にしても帯の頂点の並びが画面上で時計回りのままになり、裏面カリングで消えない。
+		// 端点の順番を逆にしてもクアッドの頂点の並びが画面上で時計回りのままになり、裏面カリングで消えない。
 		const std::vector<Vector3> reversed = { Vector3(2, 0, 0), Vector3(-2, 0, 0) };
 		RequireWidth(fixture.DrawThickLines(reversed, 6.0f).CountLitInColumn(Size / 2), 6.0f, "Reversed line is not culled");
 
@@ -262,7 +262,7 @@ namespace
 	{
 		// y=0の平面上を、カメラ（z=-10）の後ろから奥へ斜めに伸びる線。y=0なので画面では中央の行に沿った横線になる。
 		// 見えている部分は画面の左端から、奥の端点が映るx=161付近までで、それより右には何も映らない。
-		// 切らずに広げると、後ろの端点はwが負のため画面の右外へ裏返って映り、そこから求めた帯の向きと幅が狂う。
+		// 切らずに広げると、後ろの端点はwが負のため画面の右外へ裏返って映り、そこから求めたクアッドの向きと幅が狂う。
 		const Image crossing = fixture.DrawThickLines({ Vector3(-3, 0, -15), Vector3(3, 0, 10) }, 6.0f);
 		for (const UINT column : { 16u, 64u, 128u })
 		{

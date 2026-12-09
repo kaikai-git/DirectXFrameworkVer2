@@ -44,7 +44,7 @@ namespace
 		return std::fabs(a - b) <= tolerance;
 	}
 
-	/** @brief 読み戻した1画素のRGB */
+	/** @brief 読み戻した1ピクセルのRGB */
 	struct Pixel
 	{
 		int r = 0;
@@ -129,7 +129,7 @@ namespace
 			return image;
 		};
 
-		// VHSのノイズで1画素ごとに値が揺れるため、周囲の平均で比べる。
+		// VHSのノイズで1ピクセルごとに値が揺れるため、周囲の平均で比べる。
 		auto average = [&](const std::vector<Pixel>& image, UINT centerX, UINT centerY)
 		{
 			constexpr UINT Half = 3;

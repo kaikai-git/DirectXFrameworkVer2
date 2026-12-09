@@ -34,7 +34,7 @@ namespace
 	const Vector3 CoverBoxCenter(0.0f, 1.575f, -0.145f);
 	const Vector3 CoverBoxSize(3.55f, 3.15f, 0.41f);
 
-	/** @brief 検証に使うプレイヤー一式 */
+	/** @brief 検証に使うプレイヤーのフィクスチャ */
 	struct PlayerFixture
 	{
 		GameObject* player = nullptr;
@@ -43,7 +43,7 @@ namespace
 		PlayerInventory* inventory = nullptr;
 	};
 
-	/** @brief 検証に使うカバー一式 */
+	/** @brief 検証に使うカバーのフィクスチャ */
 	struct CoverFixture
 	{
 		GameObject* object = nullptr;
@@ -56,7 +56,7 @@ namespace
 	 * @brief 調査レイを撃つカメラと所持品を持ったプレイヤーを作る
 	 * @param name GameObjectの名前
 	 * @param position プレイヤーの位置。カメラはこの位置から+Zを向く
-	 * @return 作成したプレイヤー一式
+	 * @return 作成したプレイヤーのフィクスチャ
 	 */
 	PlayerFixture MakePlayer(const std::string& name, const Vector3& position)
 	{
@@ -76,7 +76,7 @@ namespace
 	 * @brief AlphaSceneと同じ構成のカバー（見た目・箱の当たり判定・VentCoverBehaviour）を作る
 	 * @param name GameObjectの名前
 	 * @param position カバーの下端中央の位置
-	 * @return 作成したカバー一式
+	 * @return 作成したカバーのフィクスチャ
 	 */
 	CoverFixture MakeCover(const std::string& name, const Vector3& position)
 	{

@@ -423,7 +423,7 @@ namespace
 		Require(detector->GetViewTransform() != nullptr, "Player detector must find the camera under the player to pick up items");
 	}
 
-	/** @brief GPUから読み戻した描画結果。上から順に並んだRGBA8の画素を持つ */
+	/** @brief GPUから読み戻した描画結果。上から順に並んだRGBA8のピクセルを持つ */
 	struct FramePixels
 	{
 		UINT width = 0;
@@ -437,10 +437,10 @@ namespace
 		}
 
 		/**
-		 * @brief 矩形内の明るい画素を数え、文字が実際に描かれたかを調べる
+		 * @brief 矩形内の明るいピクセルを数え、文字が実際に描かれたかを調べる
 		 * @param left 左端 @param top 上端 @param right 右端（含まない） @param bottom 下端（含まない）
 		 * @param threshold 明るいと判定するRの値
-		 * @return 明るい画素の数
+		 * @return 明るいピクセルの数
 		 */
 		int CountBright(int left, int top, int right, int bottom, int threshold) const
 		{
@@ -457,7 +457,7 @@ namespace
 	};
 
 	/**
-	 * @brief ロード画面をGPUで描画し、バー・炎・文字が想定の位置に見えることを画素で確認する
+	 * @brief ロード画面をGPUで描画し、バー・炎・文字が想定の位置に見えることをピクセルで確認する
 	 *
 	 * 実機のウィンドウは画面に合わせて縮むため、UIが画面内に収まることを複数の解像度で確かめる。
 	 * @param manager シーン管理

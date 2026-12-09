@@ -41,8 +41,8 @@ class BottleItem : public ItemComponent
 	float mTrajectoryUpdateTimer = mTrajectoryUpdateInterval; //衝突位置を再計算するまでの経過時間。構えた直後に計算するよう間隔の値から始める
 	DirectX::SimpleMath::Vector3 mTrajectoryColor = { 0.92f, 0.92f, 0.88f }; //予測線の色
 	float mTrajectoryOpacity = 0.85f; //予測線と着弾点の光の不透明度
-	float mTrajectoryStartWidth = 0.028f; //手元側の帯の幅。カメラからの距離に対する比率
-	float mTrajectoryEndWidth = 0.003f; //着弾点側の帯の幅。カメラからの距離に対する比率
+	float mTrajectoryStartWidth = 0.028f; //手元側のリボンの幅。カメラからの距離に対する比率
+	float mTrajectoryEndWidth = 0.003f; //着弾点側のリボンの幅。カメラからの距離に対する比率
 	float mImpactMarkerSize = 0.22f; //着弾点の光の直径。カメラからの距離に対する比率。外側の淡い部分まで含めた大きさ
 	float mPredictedFlightTime = 0.0f; //予測線を描く飛行時間。衝突しない場合は予測する最大時間
 	bool mHasPredictedImpact = false; //予測する時間内に何かへ衝突するか
@@ -51,7 +51,7 @@ class BottleItem : public ItemComponent
 	// 衝突判定は一定間隔でしか行わないため、その間に視点を回してもずれが視点と一緒に回り、予測線が前の向きでのずれへ引っ張られないようにする。
 	DirectX::SimpleMath::Vector3 mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Zero;
 	std::vector<DirectX::SimpleMath::Vector3> mTrajectoryPoints; //描画する予測線上の点。最後の点が着弾点になる
-	TrajectoryRibbonRenderer mTrajectoryRenderer; //予測線の点列を帯と着弾点の光として描く
+	TrajectoryRibbonRenderer mTrajectoryRenderer; //予測線の点列をリボンと着弾点の光として描く
 	std::string mShardEffectName = "GlassShard"; //割れたときに飛び散る破片のパーティクル設定の名前
 	int mShardCount = 24; //割れたときに出す破片の数
 	std::string mGlintEffectName = "GlassGlint"; //破片と一緒に出す、ガラスが光を反射するきらめきのパーティクル設定の名前
@@ -114,7 +114,7 @@ class BottleItem : public ItemComponent
 	/**
 	 * @brief 割れた位置から破片ときらめきを飛び散らせる
 	 *
-	 * 瓶のGameObjectは割れた直後に破棄されるため、粒は瓶に持たせず、使い捨ての発生元を別に作って出す。
+	 * 瓶のGameObjectは割れた直後に破棄されるため、パーティクルは瓶に持たせず、使い捨ての発生元を別に作って出す。
 	 * @param breakPosition 割れた瞬間の瓶の基点のワールド座標
 	 */
 	void SpawnBreakParticles(const DirectX::SimpleMath::Vector3& breakPosition) const;

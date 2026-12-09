@@ -22,9 +22,9 @@ void LookAtIK::SetTarget(const Vector3& worldPosition, float weight)
 
 /**
  * @details
- * - ゲームの時間が進む評価では、このフレームの目標を選ぶ。目標が無ければクリップの姿勢に戻す。
+ * - ゲームの時間が進むポーズ計算では、このフレームの目標を選ぶ。目標が無ければクリップのポーズに戻す。
  * - 頭を特定できない場合は警告して終了する。首の割り当てが無い場合は頭だけを対象にする。
- * - 対象の骨と目標を視線の計算に渡し、評価中の姿勢を更新する。
+ * - 対象のボーンと目標を視線の計算に渡し、計算中のポーズを更新する。
  */
 void LookAtIK::ModifyPose(PoseModifierContext& context)
 {
@@ -46,7 +46,7 @@ void LookAtIK::ModifyPose(PoseModifierContext& context)
 	}
 	if (headIndex < 0)
 	{
-		if (!mWarnedMissingHead) std::cerr << "LookAtIK: Head の骨を特定できません。\n";
+		if (!mWarnedMissingHead) std::cerr << "LookAtIK: Head のボーンを特定できません。\n";
 		mWarnedMissingHead = true;
 		return;
 	}

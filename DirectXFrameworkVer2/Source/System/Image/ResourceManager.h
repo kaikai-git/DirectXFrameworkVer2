@@ -39,10 +39,10 @@ public:
 	static std::shared_ptr<SkeletalMesh> LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory);
 
 	/**
-	 * @brief モデル横の .rig.json に対応表を保存し、同じモデルを使う全インスタンスへ公開する
+	 * @brief モデル横の .rig.json にボーンマッピングを保存し、同じモデルを使う全インスタンスへ公開する
 	 * @param mesh ResourceManager が読み込み、Inspector が編集中のモデル
-	 * @param rig そのモデルのノード名を使った対応表
-	 * @return ファイルへの保存と共有する対応表の更新が成功した場合は true
+	 * @param rig そのモデルのノード名を使ったボーンマッピング
+	 * @return ファイルへの保存と共有するボーンマッピングの更新が成功した場合は true
 	 * @details Inspector と同じメインスレッドから呼ぶ。
 	 */
 	static bool SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig);

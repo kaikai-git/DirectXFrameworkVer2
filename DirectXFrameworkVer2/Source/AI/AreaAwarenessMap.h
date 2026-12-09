@@ -188,6 +188,6 @@ private:
 	std::vector<Edge> mEdges;						//描画など、隣接関係を1本ずつ列挙したい処理のために重複なしで持つ
 	std::vector<std::vector<Neighbor>> mNeighbors;	//ノードごとの隣接一覧。mNodesと同じ番号で引く
 	bool mHasPresence = false;						//存在確率を推測中か。プレイヤーを見るまでと、推測できなくなった後はfalse
-	std::vector<float> mPresenceScratch;	// 存在確率を広げる前の値の控え。全隣接の流量を同じ時点の値から求めるために使い、毎回確保し直さないよう持ち続ける
+	std::vector<float> mPresenceScratch;	// 存在確率を広げる前の値のコピー。全隣接の流量を同じ時点の値から求めるために使い、毎回確保し直さないよう持ち続ける
 
 };

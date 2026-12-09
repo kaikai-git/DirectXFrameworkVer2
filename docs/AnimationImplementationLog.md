@@ -228,3 +228,49 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - コミット 8287377d を origin/dev にプッシュした。ResourceManager はモデルと対応表を一緒に読み込み、Animator は接続中のモデルの保存済み対応表を参照する。Inspector は「骨の役割」でノード名を選び、保存に成功したときに同じモデルを使う全インスタンスへ更新を反映する。
 - Warden の15役割と Captive の13役割を、それぞれのモデル横の .rig.json に登録した。推測候補、ファイルを読み込めない状態、モデル内で特定できなかった役割を Inspector が表示する。
 - VS2022 の Debug・Release x64 で本体ビルド、D-2 専用テスト、Warden の初回攻撃までの起動試験が成功。専用テストでは配布データ、モデルの差し替え、Inspector の表示、保存と再読み込み、保存失敗時の旧データ保持を確認した。既存のアニメーション基準11件も一致。
+
+## E-1 実装前の確認（NPCTestScene の保存基準）
+
+- dev の c0cf5b87 で、E-1 のコード変更前に Debug x64 のアニメーション基準比較を実行した。採取は成功し、比較は NPCTestScene.json の315行目で終了コード1。ログは x64/AnimationImplementation/E-1/baseline-before.log。
+- c0cf5b87 で SceneCamera_A の位置と向きが変わり、TablePrefab と覗き込み用の2点が削除されている。C-5 の記録11件のうち、NPCTestScene の保存結果だけが異なり、姿勢・点イベント・攻撃を含む残り10件はバイト単位で一致した。
+- おすすめは現行の NPCTestScene を維持し、このシーンの保存結果に限って実装前の採取値を基準にすること。E-1 の実装とコミットは確認後に行う。
+
+## E-1 顔向けを LookAtIK に移す
+
+- dev の a0a59451。「移す（作り直し）」＋シーン設定。IPoseModifier・LookAtIK と System の LookAtSolver を追加し、Animator の SetLookAt・ApplyLookAt と旧設定を削除した。Animator は既存の腕の補正後に姿勢補正を順に掛ける。EnemyAnimator は頭の骨を HumanoidRig の Head から引く。
+- Animator、EnemyAnimator、ComponentFactory、VS のプロジェクトとフィルター、テスト3ファイルと基準アーカイブを更新。AlphaScene・NPCTestScene の Warden は首の分担と最大角を同じキーで LookAtIK へ移し、DebugScene は旧既定値で追加した。
+- VS2022 の Debug・Release x64 はビルド成功。頭の視野境界、Pause 中の姿勢、目標が途切れたときの復帰、首の割り当てが無い場合、三つのシーンの保存・再読み込みをテストした。頭の高さと向きの実測値はフェーズ0の2回と一致した。
+- 姿勢・点イベント・攻撃の記録は一致。NPCTestScene の保存結果だけは合意どおり E-1 着手前の採取値を使い、移した顔向け設定以外が一致した。フェーズ0のアーカイブ11件は元の内容を保持している。
+- 既存テストは47成功・11失敗。失敗名・項目・終了コードは C-5 と一致。フェーズ0との差は従来の机テストの成功と DebugScene の失敗項目の2件。ログは x64/AnimationImplementation/E-1。試遊では通常の Warden の顔向けと Pause 中の敵視点を確認できる。
+
+## E-2 腕の補正を LimbIK に移す
+
+- dev の 20ceaf12。「移す（作り直し）」＋シーン設定。腕1本ずつの LimbIK と LimbIKRequest、System の LimbIKSolver を追加した。Animator の SetLimbIK・ApplyLimbIK と仮の設定を削除し、SkeletalMeshRenderer の腕プレビューを LimbIK の Inspector に移した。
+- EnemyAnimator、型登録、Inspector の腕別見出し、Visual Studio のプロジェクトとフィルター、基準テストを更新した。AlphaScene・NPCTestScene の Warden に左腕の LimbIK を追加した。以降は腕の補正を顔向けの前に掛け、覗き込みは従来の重みで家具へ手を合わせる。
+- VS2022 の Debug・Release x64 は成功。左右の腕、優先度、補間と復帰、同じ優先度の警告、基準の移動と破棄、Pause、Prefab 更新、シーンの保存と再読み込みを検証した。覗き込みの手首補正量・接触時の位置・長さはフェーズ0の2回と一致した。
+- E-1 の記録11件のうち、姿勢・点イベント・攻撃を含む9件はバイト単位で一致した。残りの2シーンは左腕の設定追加だけが異なる。NPCTestScene の既存の配置は E-1 で合意した採取値で照合した。
+- 既存58本は47成功・11失敗。失敗の名前・項目・終了コードは E-1 と一致。フェーズ0との差は従来の机テストの成功と DebugScene の失敗項目の2件。記録は x64/AnimationImplementation/E-2 に保存した。
+- 試遊では Warden が覗き込み先に左手をつくタイミングと、LimbIK の Inspector での腕プレビューを確認できる。F-0 はライター・バール・瓶の手の位置と向き、握る点、肘の曲がり方の確認で止まる。
+
+## E-2 確認後の変更をプッシュ
+
+- origin/dev に deaa3a36（D-2 骨対応表の公開関数と friend の規約）、016997e6（E-1 顔向けの説明と首の Inspector 表示）、c6dbdf6b（E-2 腕の IK と型のコメント規約）の順にプッシュした。
+- LimbIK は担当する腕を Inspector の見出しで示す。クラスと構造体のコメントには、手首の目標を選ぶ流れと各値の意味を記載した。
+- VS2022 の Debug・Release x64 が成功。LimbIK、AnimationBaseline、HumanoidRig、EnemyPeek、ComponentSerialization、Prefab、TwoBoneIK の7本が成功。姿勢・攻撃・シーン保存の比較データ11件は前回の E-2 と完全に一致した。今回のログは x64/AnimationImplementation/E-2 の push- から始まるファイルに記録した。
+
+## F-0 一人称での持ち方を確認
+
+- c6dbdf6b を基準に、Captive の待機・しゃがみ待機に既存の腕 IK を適用した。縦45°・16:9・ニアクリップ1と現行の体の配置補正を使い、Blender 4.5 でオフライン描画した。
+- ライター（右手・左手）、バール、瓶の PNG と、肘・手の向き・Grip の側面図を x64/AnimationImplementation/F-0/PNG に出力した。手の目標と Grip の候補値は x64/AnimationImplementation/F-0/F-0-preview.md に記載した。
+- 正面・しゃがみ・見上げ20°・見下ろし20°の16条件で手が目標に届き、持ち物と指先側の頂点は画面内だった。指は現行の待機クリップの姿勢。確認の対象は手の位置・向き、肘、握る点、画面の占有量。
+- バールは両シーンと Prefab の設置サイズが20、保存済み WorldScale が10。ItemComponent が起動時に設置サイズを WorldScale に記録するため、20を本編の画像に使った。同じ手の姿勢で10の場合も比較用に描画した。設置時の見た目を引き継ぐ20をおすすめとして、ユーザー確認で止めた。
+
+## F-0 ライターの持ち方を調整
+
+- 『バイオハザード レクイエム』の一人称で本体を立てる持ち方を参考に、ライターを持つ手を下げた。本体のヨー・ロールは0°、奥への傾きは右手18°・左手24°。設置時の縮尺50で描画した。
+- 右手（閉）と左手（開）の各4条件で、既存の腕 IK が手首の目標に届き、ライターと指先が画面内に収まった。ライターの PNG、比較と側面図、候補値を x64/AnimationImplementation/F-0 に更新した。
+
+## F-0 ライターの傾きを再調整
+
+- ライター本体の奥への傾きを右手18°から12°、左手24°から20°へ調整した。ヨーとロールは0°。開いた左手は蓋が画面内に収まるよう、手の目標位置も微調整した。
+- 左右とも立位・しゃがみ・見上げ・見下ろしの4条件で、腕 IK が手の目標に届き、ライターと指先は画面内に収まった。F-0 の PNG、握る点の側面図、候補値を更新した。

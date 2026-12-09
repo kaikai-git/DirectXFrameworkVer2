@@ -14,13 +14,13 @@ void AnimationEventSound::StartRuntime()
 }
 
 /** @details
- * - 有効な先頭の音声部品だけが PlaySE の通知を受け付ける
+ * - 有効な先頭の音声コンポーネントだけが PlaySE の通知を受け付ける
  * - 効果音名を解決し、所有者の位置と発生源を指定して鳴らす
  */
 void AnimationEventSound::OnAnimationEvent(const AnimationEventInfo& info)
 {
 	if (!IsEnabled() || info.animationEvent.name != PlaySEEventName) return;
-	// 先頭が無効でも後続に肩代わりさせず、先頭を削除した場合は残った部品で鳴らす。
+	// 先頭が無効でも後続に肩代わりさせず、先頭を削除した場合は残ったコンポーネントで鳴らす。
 	if (mOwner->GetComponent<AnimationEventSound>() != this) return;
 
 	const std::optional<SELabel> label = FindSELabel(info.animationEvent.stringParameter);

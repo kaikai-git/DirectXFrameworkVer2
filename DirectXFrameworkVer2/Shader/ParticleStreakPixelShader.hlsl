@@ -1,13 +1,13 @@
 #include "CommonImage.hlsli"
 
 /**
- * @brief 速度の向きへ伸びた板を、芯が明るく縁と尾へ向けて消える光の線として塗る
+ * @brief 速度の向きへ伸びた板ポリゴンを、芯が明るく縁と尾へ向けて消える光の線として塗る
  * @param input 乗算済みの頂点色と、幅方向をX・先端0から尾1をYとするUV
- * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算の粒はalphaが0になる
+ * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算のパーティクルはalphaが0になる
  */
 float4 main(PSInput input) : SV_TARGET
 {
-    // 幅の中心で1、縁で0になる値を2乗し、四角い板の輪郭を見せずに細い光の芯だけを残す。
+    // 幅の中心で1、縁で0になる値を2乗し、四角い板ポリゴンの輪郭を見せずに細い光の芯だけを残す。
     float across = 1.0 - abs(input.tex.x * 2.0 - 1.0);
     across *= across;
     // 先端ほど明るく尾へ向けて消すことで、移動してきた軌跡が冷めていくように見せる。

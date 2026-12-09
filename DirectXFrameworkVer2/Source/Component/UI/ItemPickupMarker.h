@@ -14,7 +14,7 @@ class Texture;
  *
  * 対象はIInteractionMarkerを実装したComponentを持つもの（ItemComponent、LightSwitch）。
  * 表示するのは、一定距離内にあり、カメラの正面から一定角度内で、壁に遮られていない対象だけ。
- * そのうち調べる操作で今すぐ調べられる対象は、同じ位置にItemPickupPromptが案内を出すため、白い円を描かない。
+ * そのうち調べる操作で今すぐ調べられる対象は、同じ位置にItemPickupPromptがプロンプトを出すため、白い円を描かない。
  * PlayerDetectorと同じプレイヤーに配置する。表示する距離・角度と画像はここで一括して決め、
  * マーカーの大きさや位置のずれは対象ごとに（ItemComponentやLightSwitchで）設定する。
  * UIレイヤーのオブジェクトはWorld UI Passで描画されないため、UI用のオブジェクトには配置しない。
@@ -31,7 +31,7 @@ public:
 	{
 		DirectX::SimpleMath::Vector3 position;	//マーカーの中心のワールド座標
 		float size = 0.0f;						//マーカーの直径（ワールド単位）
-		bool isPickupTarget = false;			//今すぐ調べられる対象か。trueなら取得案内が表示を引き継ぐため、白い円は描かない
+		bool isPickupTarget = false;			//今すぐ調べられる対象か。trueなら取得プロンプトが表示を引き継ぐため、白い円は描かない
 	};
 
 	/**
@@ -46,7 +46,7 @@ public:
 	/**
 	 * @brief シーン内のアイテムやスイッチから、表示距離・表示角度内にあり遮られていないものを集める
 	 *
-	 * PlayerDetectorが調べる対象に選んでいるものは、距離・角度に関係なく取得案内へ引き継ぐ対象として記録する。
+	 * PlayerDetectorが調べる対象に選んでいるものは、距離・角度に関係なく取得プロンプトへ引き継ぐ対象として記録する。
 	 */
 	void UpdateRuntime() override;
 	/**

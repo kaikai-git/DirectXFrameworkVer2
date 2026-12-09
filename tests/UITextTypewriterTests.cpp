@@ -124,11 +124,11 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のUI描画結果を画像と画素列へ取り出し、文字送りが描画にも反映されることを調べる
+	 * @brief 実際のUI描画結果を画像とピクセル列へ取り出し、文字送りが描画にも反映されることを調べる
 	 * @param renderer 描画先
 	 * @param text 描画するUIText
 	 * @param path 確認用PNGの保存先
-	 * @return 描画された画素列
+	 * @return 描画されたピクセル列
 	 */
 	std::vector<std::uint8_t> CaptureText(Renderer& renderer, UIText& text, const std::filesystem::path& path)
 	{

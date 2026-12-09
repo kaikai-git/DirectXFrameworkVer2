@@ -16,21 +16,21 @@ namespace LookAtSolver
 	};
 
 	/**
-	 * @brief バインド姿勢を基準に、ノードのローカル空間で体の正面に当たる軸を求める
-	 * @param mesh バインド姿勢を持つモデル
+	 * @brief バインドポーズを基準に、ノードのローカル空間で体の正面に当たる軸を求める
+	 * @param mesh バインドポーズを持つモデル
 	 * @param nodeIndex ノード番号
 	 * @param bodyForward 体の正面を表す水平な単位ベクトル（ワールド空間）
 	 * @param worldToRoot ワールド空間からモデルのルート空間への変換
-	 * @return ノードのローカル空間での正面方向。拡大率によっては単位ベクトルにならない
+	 * @return ノードのローカル空間での正面方向。スケールによっては単位ベクトルにならない
 	 */
 	DirectX::SimpleMath::Vector3 CalculateNodeLocalForward(const SkeletalMesh& mesh, int nodeIndex,
 		const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot);
 
 	/**
 	 * @brief 可動範囲内で首を回し、残りの角度を頭で合わせて視線を目標へ向ける
-	 * @param mesh 骨の階層を持つモデル
+	 * @param mesh ボーンの階層を持つモデル
 	 * @param modelToWorld モデルからワールド空間への変換
-	 * @param nodePose 補正する骨の姿勢行列
+	 * @param nodePose 補正するボーン行列
 	 * @param headIndex 頭のノード番号
 	 * @param neckIndex 首のノード番号。負の場合は頭だけを回す
 	 * @param bodyDirection 体の正面方向（ワールド空間）

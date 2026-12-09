@@ -30,12 +30,12 @@ GameClearManager::GameClearManager(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
 	RegisterGameObjectProperty("GameClearTitleObject", "クリア表示オブジェクト", mGameClearTitleObject);
 	// タイトルへ戻る操作はUIの決定なので、キーボードはEnter、ゲームパッドはAの画像を既定にする。
-	// 案内の帯はデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
+	// 操作ガイドのバナーはデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
 	mReturnHint.label = "タイトルに戻る";
 	mReturnHint.keyboardIconKey = "prompt_key_enter";
 	mReturnHint.gamepadIconKey = "prompt_pad_a_wide";
-	RegisterGameObjectProperty("ReturnHintBannerObject", "戻る案内バナーオブジェクト", mReturnHint.bannerObject);
-	RegisterStringProperty("ReturnHintLabel", "戻る案内のテキスト", mReturnHint.label);
+	RegisterGameObjectProperty("ReturnHintBannerObject", "戻る操作ガイドバナーオブジェクト", mReturnHint.bannerObject);
+	RegisterStringProperty("ReturnHintLabel", "戻る操作ガイドのテキスト", mReturnHint.label);
 	RegisterStringProperty("ReturnKeyboardIconKey", "戻る操作のキーボードアイコン", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
 	RegisterStringProperty("ReturnGamepadIconKey", "戻る操作のゲームパッドアイコン", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterFloatProperty("FadeOutDuration", "フェードアウト時間 (秒)", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
@@ -67,7 +67,7 @@ void GameClearManager::StartRuntime()
 	mPhase = Phase::WaitingForContact;
 	mClearRequested = false;
 	mWaitingForDecisionRelease = true;
-	// 案内の帯は自身のStartRuntimeで非表示から始まるため、ここでは表示先を取得するだけでよい。
+	// 操作ガイドのバナーは自身のStartRuntimeで非表示から始まるため、ここでは表示先を取得するだけでよい。
 	mReturnHint.ResolveBanner();
 
 	UIText* title = GetClearTitle();
@@ -263,7 +263,7 @@ void GameClearManager::ShowClearTitle()
 {
 	if (mPhase != Phase::FadingOut) return;
 	SetClearTitleVisible(true);
-	// 黒い画面で何を押せば進めるか分からないまま止まらないよう、クリアの文字と同時に戻る操作のキーを案内する。
+	// 黒い画面で何を押せば進めるか分からないまま止まらないよう、クリアの文字と同時に戻る操作のキーを表示する。
 	mReturnHint.Show();
 	mWaitingForDecisionRelease = true;
 	mPhase = Phase::ClearVisible;

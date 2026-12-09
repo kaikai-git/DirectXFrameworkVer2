@@ -34,7 +34,7 @@ namespace
 		Require(actual && *actual == name, "Expected bone: " + name);
 	}
 
-	/** @brief 左右とねじれ骨を含め、配布モデルの全役割を照合する */
+	/** @brief 左右とツイストボーンを含め、配布モデルの全役割を照合する */
 	void CheckModel(const HumanoidRig& rig, const std::vector<std::string>& names)
 	{
 		for (size_t i = 0; i < names.size(); ++i)
@@ -105,9 +105,9 @@ Frame Root {
 		}
 	}
 	/**
-	 * @brief Warden と Captive の保存済み対応表を、通常の Renderer と Animator の接続を通して確かめる
-	 * @param wardenGuess Warden のモデルを調べて得た対応表
-	 * @param captiveGuess Captive のモデルを調べて得た対応表
+	 * @brief Warden と Captive の保存済みボーンマッピングを、通常の Renderer と Animator の接続を通して確かめる
+	 * @param wardenGuess Warden のモデルを調べて得たボーンマッピング
+	 * @param captiveGuess Captive のモデルを調べて得たボーンマッピング
 	 * @details 配布する .rig.json の割り当てを比較し、モデル差し替え後の参照先を確かめる。
 	 */
 	void TestPublishedModels(const HumanoidRig& wardenGuess, const HumanoidRig& captiveGuess)
@@ -131,11 +131,11 @@ Frame Root {
 	}
 
 	/**
-	 * @brief 実際の Inspector 描画関数が、骨の役割とモデルの候補を表示することを確かめる
+	 * @brief 実際の Inspector 描画関数が、ボーンの役割とモデルの候補を表示することを確かめる
 	 * @param renderer モデルの Inspector を描くコンポーネント
 	 * @param logPath ImGui が画面に出したテキストを記録する一時ファイル
 	 * @return Inspector が出力したテキスト
-	 * @details テスト専用の ImGui コンテキストで骨の役割欄を開き、描画した文字列を読む。
+	 * @details テスト専用の ImGui コンテキストでボーンの役割欄を開き、描画した文字列を読む。
 	 */
 	std::string CaptureRigInspector(SkeletalMeshRenderer& renderer, const fs::path& logPath)
 	{
@@ -154,7 +154,7 @@ Frame Root {
 		ImGui::NewFrame();
 		ImGui::SetNextWindowSize(ImVec2(700, 1100));
 		ImGui::Begin("Humanoid Rig Inspector");
-		ImGui::GetStateStorage()->SetInt(ImGui::GetID("骨の役割"), 1);
+		ImGui::GetStateStorage()->SetInt(ImGui::GetID("ボーンの役割"), 1);
 		ImGui::LogToFile(0, logPath.string().c_str());
 		renderer.DebugComponent();
 		ImGui::LogFinish();
@@ -172,9 +172,9 @@ Frame Root {
 
 	/**
 	 * @brief Inspector の保存経路で、割り当ての検証・保存・全 Animator への反映を確かめる
-	 * @param directory 配布アセットの代わりに使う一時モデルと対応表の置き場所
+	 * @param directory 配布アセットの代わりに使う一時モデルとボーンマッピングの置き場所
 	 * @details
-	 * - 対応表ファイルのないモデルに2体の Animator を接続し、推測結果がゲームに公開されないことを確かめる。
+	 * - ボーンマッピングファイルのないモデルに2体の Animator を接続し、推測結果がゲームに公開されないことを確かめる。
 	 * - 書き込みに失敗した際は共有値を保持し、保存成功後は両方の Animator が新しい表を読むことを確かめる。
 	 * - 不正なファイルと、個別のノード名が見つからないファイルの状態を区別できることを確かめる。
 	 */
@@ -242,7 +242,7 @@ Frame Root {
 		const auto corrupt = renderer->GetMesh()->GetHumanoidRigAsset();
 		Require(corrupt->status == HumanoidRigFileStatus::Failed && !firstAnimator->GetHumanoidRig(), "Corrupt rig is distinct from missing");
 		Expect(*corrupt->rig, Bone::Head, "Head");
-		Require(CaptureRigInspector(*renderer, inspectorLogPath).find("対応表の読み込みに失敗しました") != std::string::npos,
+		Require(CaptureRigInspector(*renderer, inspectorLogPath).find("ボーンマッピングの読み込みに失敗しました") != std::string::npos,
 			"Inspector distinguishes failed rig files from unsaved guesses");
 		renderer->SetModel("D2UnresolvedRig");
 		const auto unresolved = renderer->GetMesh()->GetHumanoidRigAsset();
@@ -263,7 +263,7 @@ Frame Root {
 	}
 }
 
-/** @brief 配布モデルの骨の推測、対応表の保存、Animator への受け渡しを確かめる */
+/** @brief 配布モデルのボーンの推測、ボーンマッピングの保存、Animator への受け渡しを確かめる */
 int main()
 {
 	try

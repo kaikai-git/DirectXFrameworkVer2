@@ -14,7 +14,7 @@ class VentCoverBehaviour : public Component, public IHoldInteracted, public IHol
 
 public:
 	/**
-	 * @brief 外すまでの時間・必要な工具・案内名をComponentのProperty一覧へ登録する
+	 * @brief 外すまでの時間・必要な工具・プロンプト名をComponentのProperty一覧へ登録する
 	 * @param owner 所有するGameObject。カバーのMeshRendererとBoxColliderを持つ想定
 	 * @param updateOrder 更新順序
 	 */
@@ -44,7 +44,7 @@ public:
 private:
 	float mRemoveDuration = 3.0f;					//外れるまでに調べ続ける秒数
 	std::string mRequiredItemId;					//手に持っている必要があるアイテムのID。空なら素手で外せる
-	std::string mPromptName;						//案内に表示する対象名（UTF-8）
+	std::string mPromptName;						//プロンプトに表示する対象名（UTF-8）
 
 	float mElapsedTime = 0.0f;						//調べ続けた累計秒数。手を離しても戻さない
 	bool mIsRemoved = false;						//カバーが外れたか

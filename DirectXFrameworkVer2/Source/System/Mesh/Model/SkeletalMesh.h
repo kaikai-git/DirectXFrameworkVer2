@@ -35,9 +35,9 @@ public:
 	};
 
 	/**
-	 * @brief 親ノードから見たノードの姿勢（拡大・回転・移動）
+	 * @brief 親ノードから見たノードのローカルトランスフォーム（スケール・回転・移動）
 	 *
-	 * 行列のままでは回転を正しく混ぜられないため、複数のクリップの姿勢を合成できるよう成分ごとに分けて持つ。
+	 * 行列のままでは回転を正しくブレンドできないため、複数のクリップのポーズを合成できるよう成分ごとに分けて持つ。
 	 */
 	struct NodeTransform
 	{
@@ -60,14 +60,14 @@ public:
 	/**
 	 * @brief ファイル内の先頭アニメーションを読み込む
 	 *
-	 * モデルと同じ座標系の変換をかけないと姿勢が合わないため、モデルの読み込みと同じ設定で読み込む。
+	 * モデルと同じ座標系の変換をかけないとポーズが合わないため、モデルの読み込みと同じ設定で読み込む。
 	 * @param fileName アニメーションを含むモデルファイルのパス
 	 * @return 読み込んだアニメーションクリップ
 	 */
 	static AnimationClip LoadAnimation(const std::string& fileName);
 
 	/**
-	 * @brief 指定時刻の姿勢をCPUスキニングして描画用頂点を生成する
+	 * @brief 指定時刻のポーズをCPUスキニングして描画用頂点を生成する
 	 *
 	 * 作業用の配列を毎回確保するため、毎フレームの更新ではEvaluatePose・BuildBoneMatrices・SkinVerticesを使う。
 	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
@@ -83,16 +83,16 @@ public:
 	enum class PoseTimeMode
 	{
 		Wrap,	///< 経過秒数を繰り返し再生の時刻として扱う
-		Clamp,	///< クリップ内の秒数として扱い、終端を含めて姿勢を読めるようにする
+		Clamp,	///< クリップ内の秒数として扱い、終端を含めてポーズを読めるようにする
 	};
 
 	/**
-	 * @brief 指定時刻の全ノードのローカル姿勢を求める
+	 * @brief 指定時刻の全ノードのローカルポーズを求める
 	 *
-	 * 複数のクリップを混ぜる場合は、クリップごとにこの姿勢を求めて合成してからBuildModelPoseへ渡す。
+	 * 複数のクリップをブレンドする場合は、クリップごとにこのポーズを求めて合成してからBuildModelPoseへ渡す。
 	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
-	 * @param timeSeconds 姿勢を読み取る時刻（秒）
-	 * @param localPose ノード番号順のローカル姿勢の格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
+	 * @param timeSeconds ポーズを読み取る時刻（秒）
+	 * @param localPose ノード番号順のローカルポーズの格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
 	 * @param timeMode クリップの長さで折り返すか、終端を含むクリップ内の時刻として扱うか
 	 */
 	void SampleLocalPose(
@@ -103,9 +103,9 @@ public:
 	) const;
 
 	/**
-	 * @brief ローカル姿勢を親から順に掛け合わせ、全ノードの姿勢行列を求める
-	 * @param localPose SampleLocalPoseで求め、必要に応じて合成したローカル姿勢
-	 * @param nodeMatrices ノード番号順の姿勢行列の格納先。値はノード空間からモデルのルート空間への変換
+	 * @brief ローカルポーズを親から順に掛け合わせ、全ノードのボーン行列を求める
+	 * @param localPose SampleLocalPoseで求め、必要に応じて合成したローカルポーズ
+	 * @param nodeMatrices ノード番号順のボーン行列の格納先。値はノード空間からモデルのルート空間への変換
 	 */
 	void BuildModelPose(
 		const std::vector<NodeTransform>& localPose,
@@ -113,13 +113,13 @@ public:
 	) const;
 
 	/**
-	 * @brief 指定時刻の全ノードの姿勢行列を求める
+	 * @brief 指定時刻の全ノードのボーン行列を求める
 	 *
 	 * 1つのクリップだけを再生する場合に、SampleLocalPoseとBuildModelPoseをまとめて行う。
 	 * 作業用の配列を毎回確保するため、毎フレームの更新では2つを個別に呼ぶ。
 	 * @param clip 使用するクリップ。nullptrの場合はバインドポーズ
 	 * @param timeSeconds 再生時刻（秒）
-	 * @param nodeMatrices ノード番号順の姿勢行列の格納先。値はノード空間からモデルのルート空間への変換
+	 * @param nodeMatrices ノード番号順のボーン行列の格納先。値はノード空間からモデルのルート空間への変換
 	 */
 	void EvaluatePose(
 		const AnimationClip* clip,
@@ -128,8 +128,8 @@ public:
 	) const;
 
 	/**
-	 * @brief 姿勢行列から、各ボーンが頂点を動かすためのスキニング行列を求める
-	 * @param nodeMatrices EvaluatePoseで求め、必要に応じて書き換えた姿勢行列
+	 * @brief ボーン行列から、各ボーンが頂点を動かすためのスキニング行列を求める
+	 * @param nodeMatrices EvaluatePoseで求め、必要に応じて書き換えたボーン行列
 	 * @param boneMatrices ボーン番号順のスキニング行列の格納先。呼び出し側で持ち回すと毎フレームの確保を避けられる
 	 */
 	void BuildBoneMatrices(
@@ -153,7 +153,7 @@ public:
 	 * 首を回したときに頭や頭へ付いたパーツも一緒に動くよう、子孫にも同じ変換を掛ける。
 	 * @param nodeIndex 変換の起点となるノード番号
 	 * @param transform ルート空間で掛ける変換行列
-	 * @param nodeMatrices 書き換える姿勢行列
+	 * @param nodeMatrices 書き換えるボーン行列
 	 */
 	void TransformNodeSubtree(
 		int nodeIndex,
@@ -169,19 +169,19 @@ public:
 	int FindNodeIndex(const std::string& nodeName) const;
 	/** @return 指定した名前が空でなく、モデル内のノードを1つに特定できる場合は true */
 	bool HasUniqueNodeName(const std::string& nodeName) const;
-	/** @return モデルと一緒に公開された骨の対応表と読み込み結果 */
+	/** @return モデルと一緒に公開されたボーンマッピングと読み込み結果 */
 	std::shared_ptr<const HumanoidRigAsset> GetHumanoidRigAsset() const { return mHumanoidRigAsset.load(); }
 	/**
-	 * @brief モデルが共有する骨の対応表と読み込み結果を差し替える
-	 * @param asset 公開する読み取り専用の骨の対応表と読み込み結果
+	 * @brief モデルが共有するボーンマッピングと読み込み結果を差し替える
+	 * @param asset 公開する読み取り専用のボーンマッピングと読み込み結果
 	 */
 	void SetHumanoidRigAsset(std::shared_ptr<const HumanoidRigAsset> asset) { mHumanoidRigAsset.store(std::move(asset)); }
 
 	/**
 	 * @brief 指定ノードのボーンが主に動かす頂点を、バインドポーズからノード空間の位置へ変換して集める
 	 *
-	 * 手に持った鉈のように1つのボーンへ固定された部位の形を、アニメーション中の姿勢行列だけから復元するために使う。
-	 * 集めた位置へ姿勢行列・GetGlobalInverse・描画のワールド行列の順に掛けると、スキニング結果と同じ位置になる。
+	 * 手に持った鉈のように1つのボーンへ固定された部位の形を、アニメーション中のボーン行列だけから復元するために使う。
+	 * 集めた位置へボーン行列・GetGlobalInverse・描画のワールド行列の順に掛けると、スキニング結果と同じ位置になる。
 	 * @param nodeName ボーンとして頂点を動かすノードの名前
 	 * @param minimumWeight 頂点を含めるのに必要なそのボーンの影響度。他の部位との境目で一部だけ動かされる頂点を除く
 	 * @param nodePositions ノード空間での頂点位置の格納先。既存の内容は消す
@@ -199,9 +199,9 @@ public:
 	int GetNodeCount() const { return static_cast<int>(mNodes.size()); }
 	/** @return 親ノードの番号。ルートまたは範囲外の番号では-1 */
 	int GetParentNodeIndex(int nodeIndex) const;
-	/** @return バインドポーズでのノードの姿勢行列。範囲外の番号では単位行列 */
+	/** @return バインドポーズでのノードのボーン行列。範囲外の番号では単位行列 */
 	DirectX::SimpleMath::Matrix GetBindNodeMatrix(int nodeIndex) const;
-	/** @return 姿勢行列のルート空間から、描画で使うモデル空間への変換行列 */
+	/** @return ボーン行列のルート空間から、描画で使うモデル空間への変換行列 */
 	const DirectX::SimpleMath::Matrix& GetGlobalInverse() const { return mGlobalInverse; }
 
 	/** @return サブメッシュ情報 */
@@ -212,7 +212,7 @@ public:
 	const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures() const { return mTextures; }
 
 private:
-	std::atomic<std::shared_ptr<const HumanoidRigAsset>> mHumanoidRigAsset{};	///< モデルが共有する読み取り専用の骨の対応表と読み込み結果
+	std::atomic<std::shared_ptr<const HumanoidRigAsset>> mHumanoidRigAsset{};	///< モデルが共有する読み取り専用のボーンマッピングと読み込み結果
 
 	/** @brief スキニングに使用するボーン情報 */
 	struct Bone
@@ -251,7 +251,7 @@ private:
 	int AddNodeRecursive(const aiNode* source, int parent);
 	/** @brief 頂点へボーン影響を追加する */
 	void AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, float weight);
-	/** @brief tick単位の時刻で全ノードのローカル姿勢を求める */
+	/** @brief tick単位の時刻で全ノードのローカルポーズを求める */
 	void SampleLocalPoseAtTicks(
 		const AnimationClip* clip,
 		double animationTime,
@@ -266,6 +266,6 @@ private:
 	std::unordered_map<std::string, unsigned int> mBoneMap;
 	std::vector<Node> mNodes;
 	std::unordered_map<std::string, int> mNodeMap;
-	std::vector<DirectX::SimpleMath::Matrix> mBindNodeMatrices;	///< 首などの向きの基準にするバインドポーズの姿勢行列
+	std::vector<DirectX::SimpleMath::Matrix> mBindNodeMatrices;	///< 首などの向きの基準にするバインドポーズのボーン行列
 	DirectX::SimpleMath::Matrix mGlobalInverse = DirectX::SimpleMath::Matrix::Identity;
 };

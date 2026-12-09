@@ -16,7 +16,7 @@ namespace
 }
 
 /**
- * @brief ポーズ画面の各部品をシーン上で差し替えられるように参照を登録する
+ * @brief ポーズ画面の各UI要素をシーン上で差し替えられるように参照を登録する
  * @param owner このComponentを所有するGameObject
  * @param updateOrder 更新順序
  */

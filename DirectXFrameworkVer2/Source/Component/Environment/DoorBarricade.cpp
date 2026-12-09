@@ -30,7 +30,7 @@ DoorBarricade::DoorBarricade(GameObject* owner, int updateOrder)
 	RegisterIntProperty("PlankCount", "板の枚数", mPlankCount, 1.0f, 1, MaxPlankCount);
 	RegisterFloatProperty("PryDuration", "こじ開け時間 (秒)", mPryDuration, 0.1f, MinPryDuration, 120.0f);
 	RegisterStringProperty("RequiredItemId", "必要なアイテムID", mRequiredItemId);
-	RegisterStringProperty("PromptName", "案内に表示する名前", mPromptName);
+	RegisterStringProperty("PromptName", "プロンプトに表示する名前", mPromptName);
 	RegisterVector3Property("PlankLayoutCenter", "板の配置の中心", mPlankLayoutCenter);
 	RegisterFloatProperty("PlankLayoutHeight", "板の配置の高さ", mPlankLayoutHeight, 0.01f, 0.0f, 20.0f);
 	RegisterFloatProperty("PlankTiltDegrees", "板の傾き (度)", mPlankTiltDegrees, 0.1f, -45.0f, 45.0f);

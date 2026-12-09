@@ -36,7 +36,7 @@ namespace
 	// 接点の確認用に表示する球の半径（ワールド単位）。
 	constexpr float DebugContactRadius = 0.3f;
 	// 光のにじみを床から持ち上げる量の、最大の半径に対する割合。
-	// 床に置いたままだと、カメラを向いた板の下半分が床に隠れて最も明るい中心も縁に来てしまうため、中心が床の少し上に見えるよう浮かせる。
+	// 床に置いたままだと、ビルボードの下半分が床に隠れて最も明るい中心も縁に来てしまうため、中心が床の少し上に見えるよう浮かせる。
 	constexpr float GlowLiftRatio = 0.3f;
 }
 
@@ -82,15 +82,15 @@ void WeaponSparkEmitter::UpdateRuntime()
 	const float deltaTime = Time::GetDeltaTime();
 
 	EnsureEffects();
-	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
+	// 新しいパーティクルより先に既存のパーティクルを動かし、出たフレームのパーティクルが1フレーム分進んだ位置から始まらないようにする。
 	mSparks.Update(deltaTime);
 	mGlows.Update(deltaTime);
 
 	Vector3 contactPoint;
 	float floorHeight = 0.0f;
 	mHasContactPoint = UpdateContact(contactPoint, floorHeight);
-	// モデルや評価済みの骨が無く、刃の姿勢が取れない間は、移動量の基準も捨てる。
-	// 古い接点を残すと、次に姿勢が取れたフレームでその間の移動をまとめてこすったとみなしてしまう。
+	// モデルや計算済みのボーンが無く、刃の位置と向きが取れない間は、移動量の基準も捨てる。
+	// 古い接点を残すと、次にポーズが取れたフレームでその間の移動をまとめてこすったとみなしてしまう。
 	if (!mHasContactPoint)
 	{
 		mHasPreviousContact = false;
@@ -157,8 +157,8 @@ void WeaponSparkEmitter::EnsureEffects()
 
 /**
  * @details
- * - モデルと刃の骨が同じなら前回の頂点を使う
- * - 変わっていれば、指定した骨に追従する頂点を集め直す
+ * - モデルと刃のボーンが同じなら前回の頂点を使う
+ * - 変わっていれば、指定したボーンに追従する頂点を集め直す
  */
 bool WeaponSparkEmitter::EnsureBladeVertices(const SkeletalMesh& mesh)
 {
@@ -177,7 +177,7 @@ bool WeaponSparkEmitter::EnsureBladeVertices(const SkeletalMesh& mesh)
 
 /**
  * @details
- * - 描画するモデルの頂点と、そのモデルを評価した Animator の骨がそろっていなければ終了する
+ * - 描画するモデルの頂点と、そのモデルのポーズを計算した Animator のボーンがそろっていなければ終了する
  * - 刃の頂点をワールド空間へ移して、一番低い点を選ぶ
  * - 接点から床までを調べ、届く範囲に床があれば接地として記録する
  */

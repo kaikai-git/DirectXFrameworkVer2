@@ -167,7 +167,7 @@ bool PlayerAnimator::UpdateMotion(Animator& animator, const Vector3& localMove, 
 
 	if (changingHeight)
 	{
-		// 同じ片道クリップを逆向きにも読めるので、天井で立ち上がりを中断しても姿勢が飛ばない。
+		// 同じ片道クリップを逆向きにも読めるので、天井で立ち上がりを中断してもポーズが飛ばない。
 		animator.Pause();
 		animator.SetAnimationPhase(mCrouchAmount);
 	}
@@ -204,7 +204,7 @@ void PlayerAnimator::ApplyBodyPlacement()
 	if (!renderer) return;
 
 	// モデルの書き出し向き（FBXは-Zが正面）はSkeletalMeshRendererのModelRotationOffsetが先に補正するため、
-	// ここでは+Zを正面として足元を軸に腰のひねりだけを加える。骨の上下動はカメラに返さない。
+	// ここでは+Zを正面として足元を軸に腰のひねりだけを加える。ボーンの上下動はカメラに返さない。
 	const Matrix facing = Matrix::CreateRotationY(mBodyYaw);
 	const float eyeForward = std::lerp(StandingEyeForward, CrouchEyeForward, mCrouchAmount);
 	// 腰をひねった分も目線の水平位置を差し引き、振り向いたときに肩が視点を横切るのを防ぐ。

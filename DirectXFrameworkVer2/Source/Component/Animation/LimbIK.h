@@ -9,7 +9,7 @@
 #include <optional>
 #include <string>
 
-/** @brief 左右どちらか一方の腕を担当し、優先度が最も高い有効な目標に手首が近づくよう腕の骨の姿勢を補正する */
+/** @brief 左右どちらか一方の腕を担当し、優先度が最も高い有効な目標に手首が近づくよう腕のボーンのトランスフォームを補正する */
 class LimbIK : public Component, public IPoseModifier
 {
 	DECLARE_COMPONENT(LimbIK)
@@ -45,20 +45,20 @@ public:
 	void DebugComponent() override;
 
 private:
-	/** @brief 姿勢の補正で使うため、手首の目標と補正の設定を、受け付けたフレーム番号と指定元の情報とともに記録する */
+	/** @brief ポーズの補正で使うため、手首の目標と補正の設定を、受け付けたフレーム番号と指定元の情報とともに記録する */
 	struct Submission
 	{
-		LimbIKRequest request;	///< 受け付けた手首の目標と補正の強さ。指定元は識別値と名前で記録する
+		LimbIKRequest request;	///< 受け付けた手首の目標と補正の強さ。指定元はIDと名前で記録する
 		std::uint64_t frame = 0;	///< 手首の目標を受け付けた描画フレーム番号
 		std::uintptr_t requesterID = 0;	///< 目標を指定したコンポーネントが同じかを比べるための値
 		std::string requesterName;	///< Inspector に表示する、目標を指定したコンポーネントの名前
 	};
 
-	/** @brief 同じ組の競合が続く間の警告を一度に抑えるため、競合したコンポーネントの識別値と最後に競合したフレーム番号を記録する */
+	/** @brief 同じ組の競合が続く間の警告を一度に抑えるため、競合したコンポーネントのIDと最後に競合したフレーム番号を記録する */
 	struct Conflict
 	{
-		std::uintptr_t first = 0;	///< 同じ優先度で競合したコンポーネントの識別値のうち、小さい方
-		std::uintptr_t second = 0;	///< 同じ優先度で競合したコンポーネントの識別値のうち、大きい方
+		std::uintptr_t first = 0;	///< 同じ優先度で競合したコンポーネントのIDのうち、小さい方
+		std::uintptr_t second = 0;	///< 同じ優先度で競合したコンポーネントのIDのうち、大きい方
 		std::uint64_t frame = 0;	///< 最後にこの組が競合したフレーム番号
 	};
 
@@ -78,22 +78,22 @@ private:
 
 	/**
 	 * @brief 基準の現在の配置と補正の強さから、手首の位置と向きの目標をワールド空間で求める
-	 * @param request 姿勢の補正に使う目標と補正の強さ
-	 * @param clipHand 評価中のクリップでの手首の位置と向き
+	 * @param request ポーズの補正に使う目標と補正の強さ
+	 * @param clipHand 計算中のクリップでの手首の位置と向き
 	 * @return ワールド空間の目標。基準が見つからなければ空
 	 */
 	static std::optional<HandPose> ResolveTarget(const LimbIKRequest& request, const HandPose& clipHand);
 
 	LimbRole mRole = LimbRole::LeftArm;	///<左or右腕
 	float mMaxReachRatio = 0.97f;	///< 腕全体の長さのうち伸ばせる割合
-	float mSwitchBlendTime = 0.15f;	///< 目標の指定元が替わるときや、手首をクリップの姿勢に戻すときの補間時間（秒）
+	float mSwitchBlendTime = 0.15f;	///< 目標の指定元が替わるときや、手首をクリップのポーズに戻すときの補間時間（秒）
 	std::array<std::optional<Submission>, EnumUtility::GetCount<LimbIKPriority>()> mPendingRequests;	///< 優先度ごとに最後に受け付けた手首の目標
 	std::array<std::optional<Conflict>, EnumUtility::GetCount<LimbIKPriority>()> mConflicts;	///< 優先度ごとの最後の警告対象
 	std::optional<Submission> mActiveRequest;	///< 最後に採用した手首の目標。Pause 中は基準の現在の位置と向きから計算し直す
-	std::optional<HandPose> mLastHandPose;	///< 最後に仕上げた手首。切り替えの開始点に使う
+	std::optional<HandPose> mLastHandPose;	///< 前回の最終ポーズでの手首。リクエスト切り替え時の補間開始点に使う
 	std::optional<HandPose> mBlendFrom;	///< 補間中の手首の開始位置と向き
 	float mBlendElapsed = 0.0f;	///< 補間を始めてからの経過秒数
-	bool mIsPreviewEnabled = false;	///< Inspector の試し値を適用するか
-	DirectX::SimpleMath::Vector3 mPreviewWristOffset = DirectX::SimpleMath::Vector3::Zero;	///< 試し表示の手首のずれ
-	float mPreviewWeight = 1.0f;	///< 試し表示の補正の強さ
+	bool mIsPreviewEnabled = false;	///< Inspector のプレビュー値を適用するか
+	DirectX::SimpleMath::Vector3 mPreviewWristOffset = DirectX::SimpleMath::Vector3::Zero;	///< プレビュー表示の手首のずれ
+	float mPreviewWeight = 1.0f;	///< プレビュー表示の補正の強さ
 };

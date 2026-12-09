@@ -114,9 +114,9 @@ namespace
     };
 
     /**
-     * @brief 実際のSceneを使って後更新の順番と経過時間を確認する
+     * @brief 実際のSceneを使ってLateUpdateの順番と経過時間を確認する
      * @details
-     * - EditとPauseで、すべての編集用更新の後に後更新が来ることを調べる
+     * - EditとPauseで、すべての編集用更新の後にLateUpdateが来ることを調べる
      * - Playで、全体と個別の時間倍率、無効なComponentと非アクティブな親、破棄の順番を調べる
      */
     void TestLateUpdate()
@@ -127,7 +127,7 @@ namespace
 
         auto scaledObject = std::make_unique<GameObject>();
         scaledObject->SetTimeScale(2.0f);
-        // 追加順を逆にして、後更新もComponentの更新順で呼ばれるか確かめる。
+        // 追加順を逆にして、LateUpdateもComponentの更新順で呼ばれるか確かめる。
         scaledObject->AddComponent<LateUpdateProbe>(calls, "second", 20);
         scaledObject->AddComponent<LateUpdateProbe>(calls, "first", 10);
         scaledObject->AddComponent<LateUpdateProbe>(calls, "disabled")->SetEnabled(false);

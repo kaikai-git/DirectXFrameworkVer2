@@ -39,7 +39,7 @@ namespace
 		return std::fabs(a - b) <= Epsilon;
 	}
 
-	/** @brief 検証に使う案内の部品一式 */
+	/** @brief 検証に使う操作ガイドのフィクスチャ */
 	struct HintFixture
 	{
 		ActionHintBanner* banner = nullptr;
@@ -52,8 +52,8 @@ namespace
 	};
 
 	/**
-	 * @brief 実際のゲームループと同じく、案内の判定と表示を1フレーム分進める
-	 * @param fixture 更新する案内の部品一式
+	 * @brief 実際のゲームループと同じく、操作ガイドの判定と表示を1フレーム分進める
+	 * @param fixture 更新する操作ガイドのフィクスチャ
 	 * @param deltaTime フレームの経過時間
 	 */
 	void Step(const HintFixture& fixture, float deltaTime)
@@ -86,8 +86,8 @@ namespace
 	}
 
 	/**
-	 * @brief リトライと同じく、案内とカバーを初期状態からやり直す
-	 * @param fixture やり直す案内の部品一式
+	 * @brief リトライと同じく、操作ガイドとカバーを初期状態からやり直す
+	 * @param fixture やり直す操作ガイドのフィクスチャ
 	 */
 	void Restart(const HintFixture& fixture)
 	{
@@ -97,9 +97,9 @@ namespace
 	}
 
 	/**
-	 * @brief 案内の部品が表示されているかと、帯・文字の不透明度を確認する
-	 * @param fixture 確認する案内の部品一式
-	 * @param opacity 期待する不透明度。0なら部品がすべて無効になっていること
+	 * @brief 操作ガイドのUI要素が表示されているかと、バナー・文字の不透明度を確認する
+	 * @param fixture 確認する操作ガイドのフィクスチャ
+	 * @param opacity 期待する不透明度。0ならUI要素がすべて無効になっていること
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireOpacity(const HintFixture& fixture, float opacity, const std::string& message)
@@ -115,7 +115,7 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneの案内の設定が、入口側のカバーとHUDのCanvasを指していることを確認し、案内の部品を読み込む
+	 * @brief AlphaSceneの操作ガイドの設定が、入口側のカバーとHUDのCanvasを指していることを確認し、操作ガイドのUI要素を読み込む
 	 * @param scene 読み込み先のテストシーン
 	 * @param projectDir プロジェクトのフォルダー
 	 */
@@ -138,7 +138,7 @@ namespace
 				if (component.value("Type", "") == "CrouchTutorialTrigger")
 				{
 					++triggerCount;
-					// 出口側はダクトの中からしゃがんだまま外すため、入口側だけで案内する。
+					// 出口側はダクトの中からしゃがんだまま外すため、入口側だけで表示する。
 					Require(component.value("VentCoverObject", "") == EntranceCoverUuid, "Tutorial must watch the duct entrance cover");
 					Require(component.value("VentCoverObject", "") != ExitCoverUuid, "Tutorial must not watch the duct exit cover");
 					Require(component.value("GamepadIconKey", "") == "prompt_pad_r3", "Pad icon must show the right stick press");
@@ -156,8 +156,8 @@ namespace
 	}
 
 	/**
-	 * @brief カバーが外れてから案内が出て、しゃがむと消え、同じプレイ中は再び出ないことを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief カバーが外れてから操作ガイドが出て、しゃがむと消え、同じプレイ中は再び出ないことを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestCrouchHidesHint(const HintFixture& fixture)
 	{
@@ -185,7 +185,7 @@ namespace
 		Step(fixture, 0.1f);
 		RequireOpacity(fixture, 1.0f, "Hint must finish fading in");
 
-		// UI操作中は案内したキーが効かないため見た目だけ隠し、戻れば再び見せる。
+		// UI操作中は表示したキーが効かないため見た目だけ隠し、戻れば再び見せる。
 		InputAction::ChangeActionMap(ActionMap::UI);
 		Step(fixture, 0.0f);
 		RequireOpacity(fixture, 0.0f, "Hint must hide during UI input");
@@ -207,7 +207,7 @@ namespace
 		Require(!fixture.banner->IsShowing(), "Hint must finish fading out");
 		RequireOpacity(fixture, 0.0f, "Faded hint must disable its parts");
 
-		// 案内を終えた後は、立ち上がっても同じプレイ中は出さない。
+		// 操作ガイドを終えた後は、立ち上がっても同じプレイ中は出さない。
 		ToggleSquat(fixture.mover);
 		Require(Near(fixture.mover->GetCrouchAmount(), 0.0f), "Player must stand up again");
 		Step(fixture, 20.0f);
@@ -215,8 +215,8 @@ namespace
 	}
 
 	/**
-	 * @brief リトライ後にも案内が出て、しゃがまなくても最大表示時間で消えることを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief リトライ後にも操作ガイドが出て、しゃがまなくても最大表示時間で消えることを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestTimeoutAfterRetry(const HintFixture& fixture)
 	{
@@ -235,8 +235,8 @@ namespace
 	}
 
 	/**
-	 * @brief カバーが外れた時点ですでにしゃがんでいれば、案内を出さないことを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief カバーが外れた時点ですでにしゃがんでいれば、操作ガイドを出さないことを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestAlreadyCrouched(const HintFixture& fixture)
 	{
@@ -266,7 +266,7 @@ float InputAction::GetAxis(Action) { return 0.0f; }
 DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
 
 /**
- * @brief ダクト入口のカバーを外した後のしゃがみ操作の案内を、AlphaSceneの設定で検証する
+ * @brief ダクト入口のカバーを外した後のしゃがみ操作の操作ガイドを、AlphaSceneの設定で検証する
  * @return すべて成功した場合は0、それ以外は1
  */
 int main()
@@ -287,7 +287,7 @@ int main()
 
 		LoadSceneHint(scene, projectDir);
 
-		// AlphaSceneと同じUUIDのプレイヤーと入口のカバーを置き、案内の参照先として解決させる。
+		// AlphaSceneと同じUUIDのプレイヤーと入口のカバーを置き、操作ガイドの参照先として解決させる。
 		GameObject* player = GameObject::Instantiate("Player");
 		player->LoadGameObject({ {"Name", "Player"}, {"Tag", 1}, {"Uuid", PlayerUuid} });
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
@@ -314,7 +314,7 @@ int main()
 		fixture.mover = mover;
 		fixture.cover = cover;
 		Require(fixture.banner && fixture.trigger && fixture.band && fixture.key && fixture.label, "Hint parts must load from AlphaScene");
-		// Edit中は配置を確認できるよう、部品を表示したままにする。
+		// Edit中は配置を確認できるよう、UI要素を表示したままにする。
 		Require(fixture.band->IsEnabled() && fixture.key->IsEnabled() && fixture.label->IsEnabled(), "Edit preview must stay visible");
 
 		InputAction::ChangeActionMap(ActionMap::Player);

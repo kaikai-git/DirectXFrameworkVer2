@@ -25,7 +25,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -65,7 +65,7 @@ void EnemyVision::StartRuntime()
 	if (PlayerColliderMarker* marker = mTarget->GetComponentInChildren<PlayerColliderMarker>())
 	{
 		mPlayerColliderMarker = marker;
-		// 光の当たり具合はマーカーと同じ子に付いているため、見つけたマーカーの持ち主から取る。
+		// 光の当たり具合はマーカーと同じ子に付いているため、見つけたマーカーの所有者から取る。
 		mPlayerLightExposure = marker->GetOwner()->GetComponent<PlayerLightExposure>();
 	}
 	if (!mPlayerColliderMarker)

@@ -166,7 +166,7 @@ namespace
 
 		auto render = [&](float strength)
 		{
-			// 半径は1080p換算で渡すため、小さな検証用画像でも実画素で14ピクセルになるよう換算する。
+			// 半径は1080p換算で渡すため、小さな検証用画像でも実ピクセルで14ピクセルになるよう換算する。
 			ScreenEffectState::SetVisionBlur(strength, 14.0f * 1080.0f / Height);
 			context->OMSetRenderTargets(1, targetView.GetAddressOf(), nullptr);
 			const D3D11_VIEWPORT viewport{ 0.0f, 0.0f, static_cast<float>(Width), static_cast<float>(Height), 0.0f, 1.0f };

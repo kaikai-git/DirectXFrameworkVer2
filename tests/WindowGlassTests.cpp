@@ -42,7 +42,7 @@ namespace
 {
 	bool Near(float a, float b, float tolerance = 0.02f) { return std::fabs(a - b) <= tolerance; }
 
-	/** @brief 読み戻した画像の1画素を0から1で取り出す */
+	/** @brief 読み戻した画像の1ピクセルを0から1で取り出す */
 	struct Image
 	{
 		UINT width = 0, height = 0;
@@ -101,7 +101,7 @@ namespace
 		return static_cast<float>(endTime - beginTime) * 1000.0f / static_cast<float>(disjointData.Frequency);
 	}
 
-	/** @brief 視錐台の外の板でだけシーンカラーのコピーを省くことを検証する */
+	/** @brief 視錐台の外の板ポリゴンでだけシーンカラーのコピーを省くことを検証する */
 	void TestPaneInView()
 	{
 		const Matrix view = DirectX::XMMatrixLookAtLH(Vector3(0, 0, -10), Vector3::Zero, Vector3::UnitY);
@@ -112,7 +112,7 @@ namespace
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(0, 0, -20), viewProjection), "Pane behind the camera");
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(100, 0, 0), viewProjection), "Pane beside the view");
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(0, 0, 500), viewProjection), "Pane beyond the far plane");
-		// 四隅がすべて画面外でも、板が画面全体を覆う場合は描画が必要になる。
+		// 四隅がすべて画面外でも、板ポリゴンが画面全体を覆う場合は描画が必要になる。
 		Require(WindowGlassRenderer::IsPaneInView(Matrix::CreateScale(1000, 1000, 1), viewProjection), "Pane covering the screen");
 	}
 
@@ -258,7 +258,7 @@ namespace
 			ray.direction = rayDirection;
 			ray.distance = 25.0f;
 			Physics::RaycastHit hit = Physics::Raycast(ray);
-			// 板の厚みは1なので、中心から半分だけ手前で当たる。
+			// 板ポリゴンの厚みは1なので、中心から半分だけ手前で当たる。
 			Require(hit.isHit && hit.hitObject == paneObject && Near(hit.distance, 11.5f, 0.2f), "The collider stops rays at the window");
 			collider->SetEnabled(false);
 			hit = Physics::Raycast(ray);
@@ -290,7 +290,7 @@ namespace
 		Renderer::GetDeviceContext()->UpdateSubresource(target, 0, nullptr, pixels.data(), desc.Width * 4, 0);
 	}
 
-	/** @brief 本番のRendererで透明度・色・ぼかし・ライト・深度・GPU状態を実際の画素で検証する */
+	/** @brief 本番のRendererで透明度・色・ぼかし・ライト・深度・GPU状態を実際のピクセルで検証する */
 	void TestRendering()
 	{
 		constexpr int Size = 256;
@@ -302,7 +302,7 @@ namespace
 		auto* context = Renderer::GetDeviceContext();
 
 		GameObject* paneObject = GameObject::Instantiate("TestPane");
-		// カメラの視野全体を覆い、どの画素もガラス越しの色になるようにする。
+		// カメラの視野全体を覆い、どのピクセルもガラス越しの色になるようにする。
 		paneObject->GetTransform()->SetLocalScale(100, 100, 1);
 		auto* pane = paneObject->AddComponent<WindowGlassRenderer>();
 		pane->StartEditor();
@@ -355,7 +355,7 @@ namespace
 		Require(image.At(110, 128).x > 0.95f, "Blur width shrinks with distance on screen");
 		view = farView;
 
-		// 粒状感を入れても平均の明るさは保たれ、色がずれない。
+		// パーティクル状感を入れても平均の明るさは保たれ、色がずれない。
 		image = draw({ {"BlurRadius", 1.0f}, {"Grain", 1.0f} }, ambientOnly);
 		Require(image.At(128, 128).x > 0.2f && image.At(128, 128).x < 0.8f, "Grain keeps the blur average");
 
@@ -413,7 +413,7 @@ namespace
 
 		const nlohmann::json blackSurface = { {"Transparency", 0.0f}, {"SurfaceColor", { {"x", 0.0f}, {"y", 0.0f}, {"z", 0.0f} }} };
 
-		// 視錐台の外の板は描画せず、背景を変えない。
+		// 視錐台の外の板ポリゴンは描画せず、背景を変えない。
 		paneObject->GetTransform()->SetLocalPosition(0, 0, -50);
 		image = draw(blackSurface, ambientOnly);
 		Require(Near(image.At(40, 128).x, 1.0f), "Pane behind the camera is skipped");
@@ -480,7 +480,7 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のAlphaSceneを読み込み、窓越しの敵・廊下の壁の影・窓の当たり判定を画像と画素で検証する
+	 * @brief 実際のAlphaSceneを読み込み、窓越しの敵・廊下の壁の影・窓の当たり判定を画像とピクセルで検証する
 	 * @param outputDir 確認用の画像の保存先
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
@@ -542,7 +542,7 @@ namespace
 			return ReadBack(target.Get());
 		};
 
-		/** @brief 画面中央の範囲の、明るさの差の合計と隣接画素の最大差を求める */
+		/** @brief 画面中央の範囲の、明るさの差の合計と隣接ピクセルの最大差を求める */
 		struct Contrast { float difference = 0.0f; float maxStep = 0.0f; };
 		const auto compare = [&](const Image& a, const Image& b)
 		{

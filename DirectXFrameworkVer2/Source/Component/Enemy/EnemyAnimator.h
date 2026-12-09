@@ -59,9 +59,9 @@ private:
 	/** @return 描画できるモデルがあり、攻撃クリップの再生速度が有限の正の値なら true */
 	bool HasAttackPlaybackSpeed() const;
 	/**
-	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えでは姿勢を補間する
+	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えではポーズを補間する
 	 * @param animator 同じ GameObject の再生を管理するコンポーネント
-	 * @param key 再生するクリップの登録名
+	 * @param key 再生するクリップのキー
 	 * @param speed この動作に使う再生速度の倍率
 	 * @param fadeSeconds 切り替えにかける秒数
 	 */
@@ -114,20 +114,20 @@ public:
 	void RestartAttackAnimation();
 	/** @return 攻撃用のクリップが再生中で、その時刻を進められるなら true */
 	bool IsAttackPlaying() const;
-	/** @return 今回の振りで最後に評価した攻撃クリップの時刻情報。該当する姿勢がまだなければ nullptr */
+	/** @return 今回の振りで最後に計算した攻撃クリップの時刻情報。該当するポーズがまだなければ nullptr */
 	const PosedClipTime* GetDrawnAttackPose() const;
-	/** @return 敵が最後に再生を指示したクリップの登録名 */
+	/** @return 敵が最後に再生を指示したクリップのキー */
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 	/**
 	 * @brief 首の向きを反映した頭の位置と正面方向を取得する
 	 *
-	 * 視覚が見た目の顔と同じ方向を見るよう、モデルの骨対応表で Head に割り当てられた骨を使う。
-	 * 通常更新中は、前のフレームで評価した姿勢になる。
+	 * 視覚が見た目の顔と同じ方向を見るよう、モデルのボーンマッピングで Head に割り当てられたボーンを使う。
+	 * 通常更新中は、前のフレームで計算したポーズになる。
 	 * @param position 頭のワールド座標の格納先
 	 * @param forward 顔の正面方向の単位ベクトルの格納先
-	 * @param useEvaluatedPlacement true なら骨の評価と同じ時点の配置を使う
-	 * @return 頭の割り当てや評価済みの姿勢が無い場合は false
+	 * @param useEvaluatedPlacement true ならボーンの計算と同じ時点の配置を使う
+	 * @return 頭の割り当てや計算済みのポーズが無い場合は false
 	 */
 	bool TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 		bool useEvaluatedPlacement = false) const;

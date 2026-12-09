@@ -30,7 +30,7 @@ inline Microsoft::WRL::ComPtr<ID3D11Texture2D> GetBoundTarget()
 }
 
 /**
- * @brief 描画結果をCPUへ読み戻し、画素の行を上から順に処理する
+ * @brief 描画結果をCPUへ読み戻し、ピクセルの行を上から順に処理する
  * @param source 読み戻す2Dテクスチャ
  * @param visitRow 行番号と行の先頭アドレスを受け取る関数
  */

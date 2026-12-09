@@ -43,8 +43,8 @@ void ActionHintBanner::UpdateRuntime()
 	}
 
 	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
-	// 案内しているキーが反応しない操作の割り当て中は、見た目だけ隠す。
-	// 状態とフェードはそのまま進め、案内する割り当てへ戻った時に案内の続きを出せるようにする。
+	// 表示しているキーが反応しない操作の割り当て中は、見た目だけ隠す。
+	// 状態とフェードはそのまま進め、このバナーが表示するキーの割り当てへ戻った時に操作ガイドの続きを出せるようにする。
 	if (InputAction::GetCurrentActionMap() == mVisibleActionMap)
 	{
 		ApplyOpacity(mOpacity);
@@ -133,7 +133,7 @@ void ActionHintBanner::ResolveReferences()
 
 void ActionHintBanner::ApplyOpacity(float opacity)
 {
-	// 不透明度0でも有効なままだと描画処理が走り続けるため、見えない間は部品ごと無効にする。
+	// 不透明度0でも有効なままだと描画処理が走り続けるため、見えない間はUI要素ごと無効にする。
 	const bool isVisible = opacity > 0.0f;
 	if (mBackground)
 	{
@@ -158,7 +158,7 @@ void ActionHintBanner::ApplyOpacity(float opacity)
 
 void ActionHint::ResolveBanner(GameObject* fallbackObject)
 {
-	// 指定先が消えた場合は別の帯へ乗り換えず、未設定の場合だけ代わりのオブジェクトで補う。
+	// 指定先が消えた場合は別のバナーへ乗り換えず、未設定の場合だけ代わりのオブジェクトで補う。
 	GameObject* object = bannerObject.GetUUID().empty() ? fallbackObject : bannerObject.Get();
 	banner = object ? object->GetComponent<ActionHintBanner>() : nullptr;
 }

@@ -12,7 +12,7 @@
  * どのライトを操作するかはスイッチではなくLightCircuitが持つ。
  * プレハブのインスタンス更新ではインスタンスごとの設定が失われるため、
  * プレハブにはボタンとマーカーの見た目の設定だけを持たせ、紐付けはプレハブ外の回路に置く。
- * アイテムと同じく近くで向いている時は白い円を、照準を合わせた時はキーと矢印の案内を出す（名前は出さない）。
+ * アイテムと同じく近くで向いている時は白い円を、照準を合わせた時はキーと矢印のプロンプトを出す（名前は出さない）。
  */
 class LightSwitch : public Component, public IInteracted, public IInteractionMarker
 {
@@ -36,7 +36,7 @@ public:
 	void SetButtonOn(bool isOn);
 
 	/**
-	 * @brief 押せる間だけ、白い円とキーの案内を出す
+	 * @brief 押せる間だけ、白い円とキーのプロンプトを出す
 	 *
 	 * 無効なスイッチはOnInteractedで何もしないため、押せるように見せない。
 	 * @return Componentが有効な場合はtrue
@@ -45,7 +45,7 @@ public:
 	bool IsMarkerEnabled() const override { return mShowMarker; }
 	float GetMarkerSize() const override { return mMarkerSize; }
 	/**
-	 * @brief マーカーと案内を出すワールド座標を返す
+	 * @brief マーカーとプロンプトを出すワールド座標を返す
 	 * @return スイッチの形状の上端にMarkerOffsetを加えた位置
 	 */
 	DirectX::SimpleMath::Vector3 GetMarkerPosition() const override;

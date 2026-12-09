@@ -892,7 +892,7 @@ namespace
         NavObjectPtr<unsigned char, dtFree> navData(rawNavData);
 
         //dtNavMeshを生成する
-        //dtNavMesh:Detourがゲーム実行中に使用する、完成したナビめしゅを保持・管理するクラス
+        //dtNavMesh:Detourがゲーム実行中に使用する、ビルド済みのナビメッシュを保持・管理するクラス
         //Detourバイナリを管理し、利用できる状態にするクラス
         NavObjectPtr<dtNavMesh, dtFreeNavMesh> navMesh(dtAllocNavMesh());
 
@@ -1288,7 +1288,7 @@ NavigationSystem::ObstaclePolygons NavigationSystem::ToObstaclePolygons(
     const std::vector<std::vector<int>>& obstaclePolyIndices,
     const std::vector<NavigationObstacleVolume>& obstacles)
 {
-    // DetourはRecastのポリゴン順を保つため、タイル内の添字を完成メッシュの参照へ変換できる。
+    // DetourはRecastのポリゴン順を保つため、タイル内の添字をビルド済みメッシュの参照へ変換できる。
     // NavMeshは1タイルで焼くため、0番のタイルを基準にする。タイルを分けるようになったら、ここを見直す必要がある。
 
     //dtPolyRef Detourがポリゴンを識別するために使用する参照値 Salt(世代識別情報)  Tile(タイル番号) Polygon(ポリゴン番号)を持つ

@@ -114,7 +114,7 @@ namespace
 	 * @param speed Inspectorのドラッグ速度
 	 * @param minimum 制限する場合の最小値。maximum以上なら制限しない
 	 * @param maximum 制限する場合の最大値
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param drag 表示名・値・速度・最小値・最大値を受け取り、編集されたらtrueを返すImGui呼び出し
 	 * @param tryRead JSONの値を読み込み、対応する形式ならtrueを返す関数
 	 * @param save 値を保存用のJSONへ変換する関数
@@ -140,7 +140,7 @@ namespace
 		property.key = key;
 		property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange, drag]
 		{
-			// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
+			// 表示だけではRuntime値を補正せず、ユーザーが編集したときだけ制約を適用する。
 			if (drag(
 				label.c_str(),
 				valuePointer,
@@ -240,7 +240,7 @@ void PropertyRegistry::RegisterCustom(
  * @param speed Inspectorのドラッグ速度
  * @param minimum 制限する場合の最小値
  * @param maximum 制限する場合の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterFloat(
 	std::string key,
@@ -274,7 +274,7 @@ void PropertyRegistry::RegisterFloat(
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param value 設定値への参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& value, PropertyFlags flags)
 {
@@ -305,7 +305,7 @@ void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& va
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param value 設定値への参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterString(std::string key, std::string label, std::string& value, PropertyFlags flags)
 {
@@ -344,7 +344,7 @@ void PropertyRegistry::RegisterString(std::string key, std::string label, std::s
  * @param speed Inspectorのドラッグ速度
  * @param minimum 制限する場合の各成分の最小値
  * @param maximum 制限する場合の各成分の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterVector3(
 	std::string key,
@@ -372,7 +372,7 @@ void PropertyRegistry::RegisterVector3(
  * @param value RGB値への参照
  * @param minimum 各色成分の最小値
  * @param maximum 各色成分の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  * @param saveAsArray RGB配列形式を維持する場合はtrue
  */
 void PropertyRegistry::RegisterColor3(
@@ -525,7 +525,7 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param reference Componentが所有する参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterGameObjectProperty(
 	std::string key,

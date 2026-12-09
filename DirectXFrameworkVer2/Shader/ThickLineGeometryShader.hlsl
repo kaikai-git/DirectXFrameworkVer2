@@ -1,4 +1,4 @@
-//線を、画面上で決まったピクセル幅の帯へ広げる
+//線を、画面上で決まったピクセル幅のクアッドへ広げる
 
 #include "CommonImage.hlsli"
 
@@ -52,7 +52,7 @@ void main(line PSInput input[2], inout TriangleStream<PSInput> output)
     PSInput start = input[0];
     PSInput end = input[1];
 
-    // 画面上の向きはwで割って求めるため、カメラの後ろの頂点（wが0以下になりうる）が混ざると向きが反転して帯が崩れる。
+    // 画面上の向きはwで割って求めるため、カメラの後ろの頂点（wが0以下になりうる）が混ざると向きが反転してクアッドが崩れる。
     // ラスタライザのクリップは広げた後にしか働かないため、広げる前にここでニアクリップ面で切っておく。
     if (start.pos.z < 0.0f && end.pos.z < 0.0f)
     {

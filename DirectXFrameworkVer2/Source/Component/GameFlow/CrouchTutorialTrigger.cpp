@@ -18,7 +18,7 @@ CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 
 	RegisterGameObjectProperty("VentCoverObject", "通気口のカバーのオブジェクト", mVentCoverObject);
 	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
-	RegisterGameObjectProperty("BannerObject", "案内バナーオブジェクト", mHint.bannerObject);
+	RegisterGameObjectProperty("BannerObject", "操作ガイドバナーオブジェクト", mHint.bannerObject);
 	RegisterFloatProperty("ShowDelay", "表示までの待ち時間 (秒)", mShowDelay, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("HideDelayAfterCrouch", "しゃがみ後の非表示までの時間 (秒)", mHideDelayAfterCrouch, 0.05f, 0.0f, 10.0f);
 	RegisterFloatProperty("MaxDisplayTime", "最長表示時間 (秒)", mMaxDisplayTime, 0.1f, 0.1f, 120.0f);
@@ -47,7 +47,7 @@ void CrouchTutorialTrigger::UpdateRuntime()
 	switch (mState)
 	{
 	case TutorialState::WaitingForCoverRemoval:
-		// カバーが外れて初めてダクトへ入れるようになるため、外れた時点を案内の起点にする。
+		// カバーが外れて初めてダクトへ入れるようになるため、外れた時点を操作ガイドの起点にする。
 		// 出口側のカバーはダクトの中からしゃがんだまま外すため、監視対象には入口側だけを指定する。
 		if (mVentCover && mVentCover->IsRemoved())
 		{
@@ -60,8 +60,8 @@ void CrouchTutorialTrigger::UpdateRuntime()
 		{
 			break;
 		}
-		// 待っている間にしゃがみ終えていれば、しゃがむ操作は分かっているため案内せずに終える。
-		// 外れた瞬間ではなく表示直前に判定し、しゃがみかけの途中だった場合も案内を出さないようにする。
+		// 待っている間にしゃがみ終えていれば、しゃがむ操作は分かっているため表示せずに終える。
+		// 外れた瞬間ではなく表示直前に判定し、しゃがみかけの途中だった場合も操作ガイドを出さないようにする。
 		if (IsPlayerCrouched())
 		{
 			ChangeState(TutorialState::Finished);
@@ -77,7 +77,7 @@ void CrouchTutorialTrigger::UpdateRuntime()
 			ChangeState(TutorialState::WaitingToHide);
 			break;
 		}
-		// しゃがまずに別の場所へ向かった場合も、案内が画面に残り続けて視界を遮らないよう時間で打ち切る。
+		// しゃがまずに別の場所へ向かった場合も、操作ガイドが画面に残り続けて視界を遮らないよう時間で打ち切る。
 		if (mStateElapsedTime >= mMaxDisplayTime)
 		{
 			mHint.Hide();
@@ -87,7 +87,7 @@ void CrouchTutorialTrigger::UpdateRuntime()
 
 	case TutorialState::WaitingToHide:
 		// しゃがんだ瞬間に消すと操作が通じたかが伝わりにくいため、少し表示を残してから消す。
-		// 待っている間に立ち上がっても案内は役目を終えているので、再表示はしない。
+		// 待っている間に立ち上がっても操作ガイドは役目を終えているので、再表示はしない。
 		if (mStateElapsedTime >= mHideDelayAfterCrouch)
 		{
 			mHint.Hide();

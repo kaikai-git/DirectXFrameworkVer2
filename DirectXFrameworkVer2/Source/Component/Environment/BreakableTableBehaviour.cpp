@@ -46,7 +46,7 @@ namespace
 	constexpr float DustSpreadRadius = 3.0f;
 	constexpr float SplinterSpreadRadius = 2.6f;
 
-	// 破片の動き。速さは机の拡大率が1のときのメートルの感覚で決め、使うときに机の拡大率を掛ける。
+	// 破片の動き。速さは机のスケールが1のときのメートルの感覚で決め、使うときに机のスケールを掛ける。
 	constexpr float FragmentLifetime = 6.0f;		//破片が残る秒数。残し続けると描画の負担が増えるため、落ちて少し見せたら消す
 	constexpr float FragmentGravity = 9.8f;			//破片にかかる重力加速度
 	constexpr float FragmentMinOutwardSpeed = 3.5f;
@@ -163,7 +163,7 @@ bool BreakableTableBehaviour::TryBreak(GameObject* attacker)
 
 void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 {
-	// 破片のモデルは元の机と同じ原点・向きで作られているので、机と同じ位置・回転・拡大率を与えれば、壊れる直前の机とぴったり重なる位置に並ぶ
+	// 破片のモデルは元の机と同じ原点・向きで作られているので、机と同じ位置・回転・スケールを与えれば、壊れる直前の机とぴったり重なる位置に並ぶ
 	Matrix world = mTransform->GetWorldMatrix();
 	Vector3 scale;
 	Quaternion rotation;
@@ -176,7 +176,7 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 	mFloorY = position.y;
 	mFragmentScale = scale;
 
-	//机の拡大率を掛けて、机の大きさと動きの大きさを比例させる
+	//机のスケールを掛けて、机の大きさと動きの大きさを比例させる
 	const float motionScale = std::abs(scale.y);
 
 	const auto& assets = AssetRegistry::GetInstance();
@@ -256,7 +256,7 @@ void BreakableTableBehaviour::UpdateRuntime()
 
 	const float deltaTime = Time::GetDeltaTime();
 	mFragmentAge += deltaTime;
-	// 速さと同じく、重力も机の拡大率に合わせる。机が大きいほど、同じ見た目の速さで落ちるには大きな重力がいる。
+	// 速さと同じく、重力も机のスケールに合わせる。机が大きいほど、同じ見た目の速さで落ちるには大きな重力がいる。
 	const float gravity = FragmentGravity * std::abs(mFragmentScale.y);
 	for (Fragment& fragment : mFragments)
 	{

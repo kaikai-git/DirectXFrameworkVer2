@@ -32,7 +32,7 @@ namespace
 	// 玄関から外へ出たことを判定する、AlphaSceneのクリア判定の箱
 	constexpr const char* ClearTriggerId = "gameclear-exit-trigger-0001";
 
-	/** @brief 検証に使うドアと周りのGameObject一式 */
+	/** @brief 検証に使うドアと周りのGameObjectのフィクスチャ */
 	struct Fixture
 	{
 		GameObject* door = nullptr;
@@ -49,7 +49,7 @@ namespace
 
 	/**
 	 * @brief ドアを閉じた状態の配置へ戻し、閉じた向きを覚え直させる
-	 * @param fixture 検証対象一式
+	 * @param fixture 検証対象のフィクスチャ
 	 */
 	void ResetDoor(const Fixture& fixture)
 	{
@@ -62,7 +62,7 @@ namespace
 
 	/**
 	 * @brief 指定した位置からドアへ体を押し当て続け、ドアの更新を進める
-	 * @param fixture 検証対象一式
+	 * @param fixture 検証対象のフィクスチャ
 	 * @param pusherPosition ぶつかる側の位置
 	 * @param seconds 押し続ける時間
 	 * @param pushSpeed ぶつかる側が進もうとしている速さ。0なら勢いを伝えない

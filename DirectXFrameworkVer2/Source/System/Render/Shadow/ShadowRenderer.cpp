@@ -168,7 +168,7 @@ bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolu
 	context->RSSetViewports(1, &viewport);
 
 	// 前フレームの深度を残すと、その深度が今フレームの遮蔽判定へ混ざるため、
-	// Shadow Passごとに全画素を未遮蔽の深度へ戻す。
+	// Shadow Passごとに全ピクセルを未遮蔽の深度へ戻す。
 	context->ClearDepthStencilView(
 		dsv,
 		D3D11_CLEAR_DEPTH,

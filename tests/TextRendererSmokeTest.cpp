@@ -11,7 +11,7 @@ static void Require(bool condition, const char* message)
     if (!condition) throw std::runtime_error(message);
 }
 
-// GPUの描画結果を読み戻し、文字の画素と透明背景、乗算済みアルファを確認する。
+// GPUの描画結果を読み戻し、文字のピクセルと透明背景、乗算済みアルファを確認する。
 static void CheckPixels(ID3D11Device* device, const TextTexture& result,
     bool expectText, unsigned int maxAlpha = 255)
 {

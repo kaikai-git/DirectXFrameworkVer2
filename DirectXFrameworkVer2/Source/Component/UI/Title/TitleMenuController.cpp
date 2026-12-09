@@ -29,7 +29,7 @@ TitleMenuController::TitleMenuController(GameObject* owner, int updateOrder)
 }
 
 /**
- * @brief 登録済みUUIDを実際のUI部品へ解決し、存在するボタンだけに操作を設定する
+ * @brief 登録済みUUIDを実際のUI要素へ解決し、存在するボタンだけに操作を設定する
  */
 void TitleMenuController::StartRuntime()
 {

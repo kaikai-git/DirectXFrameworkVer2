@@ -86,7 +86,7 @@ namespace
 
 /**
  * @details
- * - 体の水平な正面が定まらなければ終了する。頭の骨の正面をバインド姿勢から求める。
+ * - 体の水平な正面が定まらなければ終了する。頭のボーンの正面をバインドポーズから求める。
  * - 頭から目標への方向に可動範囲と補間率を反映し、最終的な視線を求める。
  * - 首を回した後の視線を取り直し、残りの角度を頭で合わせる。
  */
@@ -99,19 +99,19 @@ void LookAtSolver::Apply(const SkeletalMesh& mesh, const Matrix& modelToWorld, s
 		return;
 	}
 
-	// 姿勢行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
+	// ボーン行列はモデルのルート空間の値なので、描画時と同じ変換でワールド空間と行き来する。
 	// 目標位置や体の正面はワールド空間で与えられるため、回転の計算はワールド空間で行う。
 	const Matrix rootToWorld = mesh.GetGlobalInverse() * modelToWorld;
 	const Matrix worldToRoot = rootToWorld.Invert();
 
 	const Vector3 headLocalForward = CalculateNodeLocalForward(mesh, headIndex, bodyForward, worldToRoot);
 
-	// 首を回すと頭の位置と向きも変わるため、各ボーンを回すたびに最新の姿勢から頭の視線を取り直す。
+	// 首を回すと頭の位置と向きも変わるため、各ボーンを回すたびに最新のポーズから頭の視線を取り直す。
 	const auto getHeadLook = [&](Vector3& position, Vector3& direction)
 		{
 			const Matrix headToWorld = nodePose[headIndex] * rootToWorld;
 			position = headToWorld.Translation();
-			// モデルの拡大率が掛かっていても向きだけを比べられるよう、単位ベクトルにそろえる。
+			// モデルのスケールが掛かっていても向きだけを比べられるよう、単位ベクトルにそろえる。
 			direction = Vector3::TransformNormal(headLocalForward, headToWorld);
 			direction.Normalize();
 		};
@@ -142,11 +142,11 @@ void LookAtSolver::Apply(const SkeletalMesh& mesh, const Matrix& modelToWorld, s
 
 	// 首と頭の動きが自然につながるよう、首を先に回してから頭で残りの角度を合わせる。
 	// 各ボーンは残りの角度のうち自分の割合だけを回し、頭が残りをすべて受け持つことで最後に視線がdesiredLookと一致する。
-	/** @brief 首から頭の順に回すため、各骨の番号と、その骨で回す角度の割合をまとめる */
+	/** @brief 首から頭の順に回すため、各ボーンの番号と、そのボーンで回す角度の割合をまとめる */
 	struct ChainBone
 	{
-		int nodeIndex;	///< 回転する骨の番号。負の値は骨がないことを表す
-		float share;	///< 残りの角度のうち、この骨が回る割合
+		int nodeIndex;	///< 回転するボーンの番号。負の値はボーンがないことを表す
+		float share;	///< 残りの角度のうち、このボーンが回る割合
 	};
 	const ChainBone chain[] =
 	{
@@ -170,7 +170,7 @@ void LookAtSolver::Apply(const SkeletalMesh& mesh, const Matrix& modelToWorld, s
 		const Matrix worldRotation =
 			Matrix::CreateTranslation(-pivot) * rotation * Matrix::CreateTranslation(pivot);
 
-		// 姿勢行列へ後から掛けられるよう、ワールド空間の回転を「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直す。
+		// ボーン行列へ後から掛けられるよう、ワールド空間の回転を「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直す。
 		mesh.TransformNodeSubtree(bone.nodeIndex, rootToWorld * worldRotation * worldToRoot, nodePose);
 	}
 }
@@ -178,7 +178,7 @@ void LookAtSolver::Apply(const SkeletalMesh& mesh, const Matrix& modelToWorld, s
 /**
  * @details
  * - 体の正面をモデルのルート空間へ戻す
- * - バインド時のノードの逆行列を掛け、骨の軸がモデルごとに異なっても正面を求められるようにする
+ * - バインド時のノードの逆行列を掛け、ボーンの軸がモデルごとに異なっても正面を求められるようにする
  */
 Vector3 LookAtSolver::CalculateNodeLocalForward(const SkeletalMesh& mesh, int nodeIndex, const Vector3& bodyForward, const Matrix& worldToRoot)
 {

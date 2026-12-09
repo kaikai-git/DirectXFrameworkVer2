@@ -59,7 +59,7 @@ namespace
 /**
  *
  * 肩・新しい肘・手首の三角形は、3辺（上腕・前腕・肩から目標まで）の長さが決まっているため、余弦定理で肘の位置が1つの円に絞られる。
- * その円の上で、アニメーションの肘と同じ側にある点を選ぶことで、肘が逆向きに折れずにアニメーションの姿勢に近いまま手首だけが動く。
+ * その円の上で、アニメーションの肘と同じ側にある点を選ぶことで、肘が逆向きに折れずにアニメーションのポーズに近いまま手首だけが動く。
  */
 bool SolveTwoBoneIK(
 	const Vector3& shoulder,
@@ -69,7 +69,7 @@ bool SolveTwoBoneIK(
 	float maxReachRatio,
 	TwoBoneIKResult& result)
 {
-	// 解けなかった場合にそのまま使っても姿勢が変わらないよう、回転なし・アニメーションの位置で初期化しておく。
+	// 解けなかった場合にそのまま使ってもポーズが変わらないよう、回転なし・アニメーションの位置で初期化しておく。
 	result = TwoBoneIKResult{};
 	result.elbowPosition = elbow;
 	result.wristPosition = wrist;
@@ -85,7 +85,7 @@ bool SolveTwoBoneIK(
 	const float upperLength = upperBone.Length();
 	const float lowerLength = lowerBone.Length();
 
-	// 長さの無い骨は向きを持たず、余弦定理の分母にもなるため解けない。
+	// 長さの無いボーンは向きを持たず、余弦定理の分母にもなるため解けない。
 	if (upperLength <= MathUtility::ZeroEpsilon || lowerLength <= MathUtility::ZeroEpsilon)
 	{
 		return false;

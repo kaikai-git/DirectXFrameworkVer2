@@ -26,7 +26,7 @@ namespace
 	/**
 	 * @brief 2つの行列が誤差の範囲で一致するか調べる
 	 *
-	 * 骨格の単位（cmかmか）で移動成分の大きさが変わっても同じ基準で比べられるよう、
+	 * スケルトンの単位（cmかmか）で移動成分の大きさが変わっても同じ基準で比べられるよう、
 	 * 期待値の大きさに比例した許容誤差を使う。
 	 * @param actual 計算結果
 	 * @param expected 期待値
@@ -97,7 +97,7 @@ namespace
 	}
 
 	/**
-	 * @brief クリップ無しで求めた姿勢が、読み込み時に保持したバインドポーズと一致することを確かめる
+	 * @brief クリップ無しで求めたポーズが、読み込み時に保持したバインドポーズと一致することを確かめる
 	 * @param mesh 検証するモデル
 	 */
 	void TestBindPose(const SkeletalMesh& mesh)
@@ -152,7 +152,7 @@ namespace
 		expectHead(0.5f, (startPosition + endPosition) * 0.5f, halfRotation, "the midpoint between keys");
 		// 最後のキー（10tick）より後では、最後のキーの値を保つ。
 		expectHead(1.5f, endPosition, endRotation, "the last key after it ends");
-		// 2.5秒＝25tickは長さ20tickで折り返して5tickになり、中間と同じ姿勢になる。
+		// 2.5秒＝25tickは長さ20tickで折り返して5tickになり、中間と同じポーズになる。
 		expectHead(2.5f, (startPosition + endPosition) * 0.5f, halfRotation, "the wrapped time");
 
 		Require(std::fabs(clip.GetDurationSeconds() - 2.0) < 1.0e-9, "Duration must convert ticks to seconds");
@@ -172,7 +172,7 @@ namespace
 		clip->durationTicks = 19.0;
 		const Vector3 startPosition(0.0f, 1.0f, 0.0f);
 		const Vector3 endPosition(0.0f, 3.0f, 0.0f);
-		// 終端とその直前で姿勢を分け、正確に最後のキーを読んだか確かめる。
+		// 終端とその直前でポーズを分け、正確に最後のキーを読んだか確かめる。
 		clip->channels["head"].positions = {
 			{ 0.0, startPosition }, { 19.0, startPosition }, { 19.0, endPosition }
 		};
@@ -244,7 +244,7 @@ namespace
 	}
 
 	/**
-	 * @brief 鉈のボーンへ固定された頂点を姿勢行列から復元した位置が、CPUスキニングの結果と一致することを確かめる
+	 * @brief 鉈のボーンへ固定された頂点をボーン行列から復元した位置が、CPUスキニングの結果と一致することを確かめる
 	 *
 	 * 火花の発生位置は描画用の頂点を読まずにこの復元で求めるため、両者がずれると火花が刃から離れて見える。
 	 * また、引きずり歩きでは刃が床に届き、攻撃の振りかぶりでは床から大きく離れることも確かめ、
@@ -324,10 +324,10 @@ namespace
 	}
 
 	/**
-	 * @brief AnimationBlenderが混ぜた姿勢を親子で掛け合わせ、EvaluatePoseの結果と比べられる姿勢行列にする
-	 * @param mesh 姿勢を求めるモデル
-	 * @param blender 評価する再生状態
-	 * @return ノード番号順の姿勢行列
+	 * @brief AnimationBlenderがブレンドしたポーズを親子で掛け合わせ、EvaluatePoseの結果と比べられるボーン行列にする
+	 * @param mesh ポーズを求めるモデル
+	 * @param blender 計算する再生状態
+	 * @return ノード番号順のボーン行列
 	 */
 	std::vector<Matrix> EvaluateBlender(const SkeletalMesh& mesh, const AnimationBlender& blender)
 	{
@@ -338,7 +338,7 @@ namespace
 		return pose;
 	}
 
-	/** @return 混ぜている全クリップの重みの合計 */
+	/** @return ブレンドしている全クリップのウェイトの合計 */
 	float SumWeights(const AnimationBlender& blender)
 	{
 		float total = 0.0f;
@@ -350,7 +350,7 @@ namespace
 	}
 
 	/**
-	 * @brief 1つのクリップだけを再生している間は、EvaluatePoseとまったく同じ姿勢になることを確かめる
+	 * @brief 1つのクリップだけを再生している間は、EvaluatePoseとまったく同じポーズになることを確かめる
 	 *
 	 * クロスフェードを導入しても、切り替えていない間の見た目が従来から変わらないことを保証する。
 	 * @param mesh 検証するモデル
@@ -375,7 +375,7 @@ namespace
 	}
 
 	/**
-	 * @brief クロスフェードの開始時は前のクリップ、中間では半分ずつ、完了後は新しいクリップの姿勢になることを確かめる
+	 * @brief クロスフェードの開始時は前のクリップ、中間では半分ずつ、完了後は新しいクリップのポーズになることを確かめる
 	 * @param mesh 検証するモデル
 	 * @param idle 切り替え前のクリップ
 	 * @param walk 切り替え後のクリップ
@@ -418,7 +418,7 @@ namespace
 	}
 
 	/**
-	 * @brief 混ぜた回転が2つの回転の中間になり、符号が逆の表現でも遠回りしないことを確かめる
+	 * @brief ブレンドした回転が2つの回転の中間になり、符号が逆の表現でも遠回りしないことを確かめる
 	 *
 	 * 頭だけにキーを持つクリップを作り、期待値を独立に組み立てられるようにする。
 	 * @param mesh 検証するモデル
@@ -443,7 +443,7 @@ namespace
 		const Quaternion eighthTurn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PIDIV4);
 		const auto from = makeClip(Vector3(0.0f, 1.0f, 0.0f), Quaternion::Identity);
 
-		// qと-qは同じ回転なので、どちらの表現を混ぜても0°と90°の中間の45°になる必要がある。
+		// qと-qは同じ回転なので、どちらの表現をブレンドしても0°と90°の中間の45°になる必要がある。
 		for (const Quaternion& target : { quarterTurn, -quarterTurn })
 		{
 			AnimationBlender blender;
@@ -462,7 +462,7 @@ namespace
 	}
 
 	/**
-	 * @brief 補間の途中で切り替えても姿勢が飛ばず、重みを引き継いで次の補間が完了することを確かめる
+	 * @brief 補間の途中で切り替えてもポーズが飛ばず、ウェイトを引き継いで次の補間が完了することを確かめる
 	 * @param mesh 検証するモデル
 	 * @param idle 最初のクリップ
 	 * @param walk 1回目の切り替え先
@@ -500,7 +500,7 @@ namespace
 	}
 
 	/**
-	 * @brief 切り替えを連打しても、混ぜるクリップの数が上限を超えず、重みの合計が1に保たれることを確かめる
+	 * @brief 切り替えを連打しても、ブレンドするクリップの数が上限を超えず、ウェイトの合計が1に保たれることを確かめる
 	 * @param walk 交互に切り替えるクリップ
 	 * @param run 交互に切り替えるクリップ
 	 */
@@ -579,7 +579,7 @@ namespace
 	 * @brief 名前と時刻だけを指定したイベントを作る
 	 * @param time クリップ先頭からの秒数
 	 * @param name イベント名。検証では発火したイベントの見分けに使う
-	 * @param alwaysFire クロスフェード中に重みが最大でなくても発火させるか
+	 * @param alwaysFire クロスフェード中にウェイトが最大でなくても発火させるか
 	 * @return 作ったイベント
 	 */
 	AnimationEvent MakeEvent(float time, const char* name, bool alwaysFire = false)
@@ -916,7 +916,7 @@ namespace
 		io.AddMousePosEvent(origin.x + timelineWidth * 0.2f, origin.y + 4.0f);
 		draw();
 		io.AddMouseButtonEvent(0, true);
-		// マウス座標はピクセルに丸められる。1画素程度の丸めを許して同じ時刻を選んだことを確かめる。
+		// マウス座標はピクセルに丸められる。1ピクセル程度の丸めを許して同じ時刻を選んだことを確かめる。
 		Require(draw() && std::abs(seek - 0.2f) < 0.003f, "Band click must seek even at a point marker");
 		io.AddMouseButtonEvent(0, false);
 		draw();
@@ -975,7 +975,7 @@ namespace
 	}
 }
 
-/** @brief スケルタルメッシュの姿勢計算・スキニング・部分木の変換を検証する */
+/** @brief スケルタルメッシュのポーズ計算・スキニング・部分木の変換を検証する */
 int main()
 {
 	const auto projectDir = std::filesystem::current_path();

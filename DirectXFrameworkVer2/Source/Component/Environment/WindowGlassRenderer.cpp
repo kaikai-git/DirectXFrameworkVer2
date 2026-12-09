@@ -105,7 +105,7 @@ bool WindowGlassRenderer::EnsureResources()
 		return false;
 	}
 
-	// 中心を原点とする一辺1の板にしておき、Transformで位置・向き・大きさを与える。
+	// 中心を原点とする一辺1の板ポリゴンにしておき、Transformで位置・向き・大きさを与える。
 	std::vector<Vertex3D> vertices = CreateUnitQuadVertices<Vertex3D>();
 	for (Vertex3D& vertex : vertices)
 	{

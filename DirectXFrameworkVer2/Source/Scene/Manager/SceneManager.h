@@ -16,7 +16,7 @@ enum class SceneName
 {
 	Title,		// タイトル画面
 	DebugScene,	// 機能を個別に試すためのシーン
-	// 既存のAlphaSceneの識別値を維持し、デバッグ用シーンの整理による番号変更を避ける。
+	// 既存のAlphaSceneのIDを維持し、デバッグ用シーンの整理による番号変更を避ける。
 	// 識別子はシーン一覧のボタンなどにEnumUtility::GetNameでそのまま表示されるため、シーンのクラス名にそろえる。
 	AlphaScene = 3,
 	LoadingScene = 4,	// シーンの切り替え中に表示するロード画面

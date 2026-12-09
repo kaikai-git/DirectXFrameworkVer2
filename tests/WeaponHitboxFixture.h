@@ -6,7 +6,7 @@
 #include <fstream>
 #include <stdexcept>
 
-/** @brief 配布シーンの骨・位置・箱の設定でテスト用の判定を取り付ける */
+/** @brief 配布シーンのボーン・位置・箱の設定でテスト用の判定を取り付ける */
 inline WeaponHitbox* AttachTestBlade(GameObject& enemy, GameObject& child)
 {
 	static const auto settings = [] {

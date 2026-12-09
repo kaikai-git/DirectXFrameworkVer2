@@ -231,7 +231,7 @@ namespace
 		Require(settled.y < slow.GetParticles()[60].rest.y, "Settling lets the cloth hang");
 	}
 
-	/** @brief 実際のカーテンのモデルで粒子と表裏の頂点が作られ、設定が保存されることを検証する */
+	/** @brief 実際のカーテンのモデルでパーティクルと表裏の頂点が作られ、設定が保存されることを検証する */
 	void TestRealCurtain(Scene* scene)
 	{
 		GameObject* object = GameObject::Instantiate("Curtain");
@@ -297,7 +297,7 @@ namespace
 		scene->UpdateEditor(0.0f);
 	}
 
-	/** @brief 描画結果を0から1の明るさの配列として読み戻す @param source 読み戻すテクスチャ @return 画素ごとの明るさ */
+	/** @brief 描画結果を0から1の明るさの配列として読み戻す @param source 読み戻すテクスチャ @return ピクセルごとの明るさ */
 	std::vector<float> ReadBrightness(ID3D11Texture2D* source)
 	{
 		D3D11_TEXTURE2D_DESC desc{};
@@ -313,7 +313,7 @@ namespace
 		return brightness;
 	}
 
-	/** @brief 表からも裏からも布が見え、裏面が裏側のライトで照らされることを実際の画素で検証する */
+	/** @brief 表からも裏からも布が見え、裏面が裏側のライトで照らされることを実際のピクセルで検証する */
 	void TestTwoSided(Scene* scene)
 	{
 		constexpr int Size = 128;
@@ -365,7 +365,7 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のAlphaSceneのキッチンの窓の両側に吊り、揺れと影を画像と画素で検証する
+	 * @brief 実際のAlphaSceneのキッチンの窓の両側に吊り、揺れと影を画像とピクセルで検証する
 	 * @param outputDir 確認用の画像の保存先
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)

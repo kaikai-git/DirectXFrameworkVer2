@@ -45,16 +45,16 @@ private:
 	UIText* mNameText = nullptr;
 	Image* mKeyIcon = nullptr;
 	DeviceKeyIcon mKeyIconApplier;				//操作デバイスに合わせてキー画像を差し替える
-	bool mIsVisible = false;					//案内を表示しているか
+	bool mIsVisible = false;					//プロンプトを表示しているか
 
 	void ResolveReferences();
 	/**
 	 * @brief 調査と同じ判定で狙っている対象から、今長押しで進められるものを選ぶ
-	 * @return 案内を表示できる対象。無ければnullptr
+	 * @return プロンプトを表示できる対象。無ければnullptr
 	 */
 	const IHoldProgressTarget* FindFocusedTarget() const;
 	/**
-	 * @brief 制御用オブジェクトの更新を続けたまま、描画部品だけを表示・非表示にする
+	 * @brief 制御用オブジェクトの更新を続けたまま、描画用のUI要素だけを表示・非表示にする
 	 * @param visible 表示する場合true
 	 */
 	void SetVisible(bool visible);

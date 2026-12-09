@@ -54,8 +54,8 @@ void EnemyAnimator::PreloadAnimations()
 
 /**
  * @details
- * - 保存されたクリップの登録名や再生速度などを復元する
- * - 復元した登録名でクリップをあらかじめ読み込む
+ * - 保存されたクリップのキーや再生速度などを復元する
+ * - 復元したキーでクリップをあらかじめ読み込む
  */
 void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
 {
@@ -71,7 +71,7 @@ void EnemyAnimator::StartEditor()
 
 /**
  * @details
- * - 候補のクリップを準備し、AI・移動・描画・覗き込みの部品を取得する
+ * - 候補のクリップを準備し、AI・移動・描画・覗き込みのコンポーネントを取得する
  * - 敵の開始状態に合わせて最初の動作を選ぶ
  */
 void EnemyAnimator::StartRuntime()
@@ -87,7 +87,7 @@ void EnemyAnimator::StartRuntime()
 /**
  * @brief 攻撃の再生設定でクリップの時刻を進められるかを確かめる
  * @details
- * - 敵のアニメーション制御と、骨格を評価する Animator が有効かを調べる
+ * - 敵のアニメーション制御と、スケルトンを計算する Animator が有効かを調べる
  * - 共通の再生倍率と攻撃用の倍率がともに正で、積が有限の正の値かを返す
  */
 bool EnemyAnimator::HasAttackPlaybackSpeed() const
@@ -102,7 +102,7 @@ bool EnemyAnimator::HasAttackPlaybackSpeed() const
 /**
  * @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる
  * @details
- * - 速度と登録名が有効なら攻撃クリップを読み、長さが有限で正かを確かめる
+ * - 速度とキーが有効なら攻撃クリップを読み、長さが有限で正かを確かめる
  * - 設定の不備が続く間は最初の一度だけ警告し、再生できるかを返す
  */
 bool EnemyAnimator::CanPlayAttack()
@@ -118,7 +118,7 @@ bool EnemyAnimator::CanPlayAttack()
 /**
  * @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する
  * @details
- * - 直前に評価した姿勢の番号を控え、前の振りと区別する
+ * - 直前に計算したポーズの番号を記録し、前の振りと区別する
  * - ループを切り、攻撃用の速度と補間秒数で振り直す
  */
 void EnemyAnimator::RestartAttackAnimation()
@@ -134,7 +134,7 @@ void EnemyAnimator::RestartAttackAnimation()
  * @brief 攻撃中の停止や別クリップへの切り替えを次のAI更新で検出する
  * @details
  * - 攻撃の時刻を進められなければ false を返す
- * - 再生中のクリップの登録名が攻撃用の登録名と一致するかを返す
+ * - 再生中のクリップのキーが攻撃用のキーと一致するかを返す
  */
 bool EnemyAnimator::IsAttackPlaying() const
 {
@@ -146,10 +146,10 @@ bool EnemyAnimator::IsAttackPlaying() const
 }
 
 /**
- * @brief 今回の振りで評価した攻撃姿勢だけを返す。標的や刃の形状が消えても読める
+ * @brief 今回の振りで計算した攻撃ポーズだけを返す。標的や刃の形状が消えても読める
  * @details
- * - 最後に評価した姿勢の記録からクリップの時刻を読む
- * - 振り始めに控えた記録、ループ中、攻撃以外のクリップを除き、今回の振りの時刻情報を返す
+ * - 最後に計算したポーズの記録からクリップの時刻を読む
+ * - 振り始めに記録した値、ループ中、攻撃以外のクリップを除き、今回の振りの時刻情報を返す
  */
 const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 {
@@ -247,13 +247,13 @@ void EnemyAnimator::UpdateAnimation()
  * @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める
  * @details
  * - 初回は Renderer の SetAnimation、それ以降は BlendToAnimation を呼んでクリップを指定する
- * - 再生を開始し、次の更新で同じクリップを選び直さないよう登録名を覚える
+ * - 再生を開始し、次の更新で同じクリップを選び直さないようキーを覚える
  */
 void EnemyAnimator::PlayAnimation(Animator& animator, const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
 {
 	if (mCurrentAnimationKey.empty())
 	{
-		// 最初の1回は前のモーションが無く、読み込み直後の姿勢から補間すると不自然なため即座に切り替える。
+		// 最初の1回は前のモーションが無く、読み込み直後のポーズから補間すると不自然なため即座に切り替える。
 		animator.SetAnimation(desiredAnimationKey, desiredSpeed);
 	}
 	else
@@ -336,7 +336,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	const float blendRate = MathUtility::CalculateFollowRate(mLookBlendSpeed, deltaTime);
 	mLookWeight += (targetWeight - mLookWeight) * blendRate;
 
-	// 補間率がほぼ0の間は、首の姿勢を書き換えずアニメーションのまま描画させる。
+	// 補間率がほぼ0の間は、首のポーズを書き換えずアニメーションのまま描画させる。
 	if (mLookWeight <= MathUtility::ZeroEpsilon)
 	{
 		return;
@@ -398,8 +398,8 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 
 /**
  * @details
- * - 接続中のモデルの対応表から、頭の役割に割り当てられた骨名を得る。
- * - 骨名が見つかれば、評価済みの姿勢から頭の位置と正面を取得する。
+ * - 接続中のモデルのボーンマッピングから、頭の役割に割り当てられたボーン名を得る。
+ * - ボーン名が見つかれば、計算済みのポーズから頭の位置と正面を取得する。
  */
 bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 	bool useEvaluatedPlacement) const

@@ -41,7 +41,7 @@ namespace
 	// 玄関の扉は屋内側から見てz=-36.1にあり、屋外は-Z側。ここより外へ出ていれば玄関を抜けている。
 	constexpr float EntranceDoorZ = -36.1f;
 
-	/** @brief 検証に使うAlphaSceneの部品一式 */
+	/** @brief 検証に使うAlphaSceneのフィクスチャ */
 	struct Fixture
 	{
 		Scene* scene = nullptr;
@@ -53,7 +53,7 @@ namespace
 		GameClearManager* clear = nullptr;
 		FadeBehaviour* fade = nullptr;
 		UIText* clearTitle = nullptr;
-		ActionHintBanner* returnHint = nullptr;	//タイトルへ戻るキーの案内
+		ActionHintBanner* returnHint = nullptr;	//タイトルへ戻るキーの操作ガイド
 		ItemComponent* crowbar = nullptr;
 	};
 
@@ -62,7 +62,7 @@ namespace
 	 *
 	 * PlayerMoverと同じく、KinematicMoverで当たり判定を解いた位置へ動かし、進もうとして当たった相手へ接触を知らせる。
 	 * 入力を使わずに移動だけを再現するため、PlayerMoverの更新そのものは呼ばない。
-	 * @param fixture 検証対象一式
+	 * @param fixture 検証対象のフィクスチャ
 	 */
 	void WalkOutOneFrame(const Fixture& fixture)
 	{
@@ -91,8 +91,8 @@ namespace
 	}
 
 	/**
-	 * @brief 本物のAlphaSceneを読み込み、玄関の正面に立たせたプレイヤーと関係する部品だけを開始する
-	 * @return 検証対象一式
+	 * @brief 本物のAlphaSceneを読み込み、玄関の正面に立たせたプレイヤーと関係するコンポーネントだけを開始する
+	 * @return 検証対象のフィクスチャ
 	 */
 	Fixture LoadEntrance()
 	{
@@ -143,7 +143,7 @@ namespace
 		}
 		Require(fixture.crowbar != nullptr, "Scene must contain the crowbar");
 
-		// 廊下から玄関の正面へ、屋外の方を向いて立たせる。敵などを動かさないよう必要な部品だけ開始する。
+		// 廊下から玄関の正面へ、屋外の方を向いて立たせる。敵などを動かさないよう必要なコンポーネントだけ開始する。
 		fixture.player->GetTransform()->SetLocalPosition(-16.6f, 1.7f, -14.0f);
 		fixture.player->GetTransform()->SetLocalRotation(0.0f, 180.0f, 0.0f);
 		inventory->StartRuntime();
@@ -156,7 +156,7 @@ namespace
 	}
 
 	/**
-	 * @brief 本番のパス順でクリア画面を1フレーム描き、文字と案内の配置を目で確かめるための画像へ保存する
+	 * @brief 本番のパス順でクリア画面を1フレーム描き、文字と操作ガイドの配置を目で確かめるための画像へ保存する
 	 * @param scene 描画するシーン
 	 * @param player 視点に使うプレイヤー
 	 * @param outputPath 保存先
@@ -186,7 +186,7 @@ namespace
 	}
 
 	/**
-	 * @brief 板が残っている間は外へ出られず、全部外すとドアを押して外へ出られ、暗転してクリア表示とタイトルへ戻るキーの案内が出ることを確かめる
+	 * @brief 板が残っている間は外へ出られず、全部外すとドアを押して外へ出られ、暗転してクリア表示とタイトルへ戻るキーの操作ガイドが出ることを確かめる
 	 * @param outputDir 確認用の画像を保存するフォルダー
 	 */
 	void TestExitThroughEntrance(const std::filesystem::path& outputDir)
@@ -234,7 +234,7 @@ namespace
 		Require(!fixture.clearTitle->IsEnabled(), "Clear title must wait until the screen is black");
 		Require(!fixture.returnHint->IsShowing(), "Return hint must wait until the screen is black");
 
-		// 暗転し終えると、クリアの文字と、タイトルへ戻るために押すキーの案内が出る。
+		// 暗転し終えると、クリアの文字と、タイトルへ戻るために押すキーの操作ガイドが出る。
 		for (int frame = 0; frame < 90; ++frame)
 		{
 			WalkOutOneFrame(fixture);
@@ -243,7 +243,7 @@ namespace
 		Require(fixture.clearTitle->GetText() == "GameClear", "Clear title must show the clear text");
 		Require(fixture.returnHint->IsShowing(), "Return hint must appear with the clear title");
 
-		// 案内の帯にはキー画像と操作名が出る。テストではInputSystemを初期化しないため、既定のゲームパッドの画像になる。
+		// 操作ガイドのバナーにはキー画像と操作名が出る。テストではInputSystemを初期化しないため、既定のゲームパッドの画像になる。
 		GameObject* keyIconObject = fixture.scene->FindGameObjectByUUID("gameclear-return-hint-key-0001");
 		GameObject* labelObject = fixture.scene->FindGameObjectByUUID("gameclear-return-hint-label-0001");
 		Require(keyIconObject && labelObject, "Return hint must keep its key icon and label");

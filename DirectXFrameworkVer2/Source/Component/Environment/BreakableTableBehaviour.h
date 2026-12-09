@@ -50,7 +50,7 @@ private:
 	void SpawnFragments(const DirectX::SimpleMath::Vector3& awayFromAttacker);
 
 	std::vector<Fragment> mFragments;	//作った破片
-	DirectX::SimpleMath::Vector3 mFragmentScale;	//破片の拡大率（机の拡大率と同じ）。床に置く計算と、動きの大きさに使う
+	DirectX::SimpleMath::Vector3 mFragmentScale;	//破片のスケール（机のスケールと同じ）。床に置く計算と、動きの大きさに使う
 	float mFloorY = 0.0f;		//破片を止める床の高さ
 	float mFragmentAge = 0.0f;	//壊れてからの経過秒数。寿命が来たら破片を消す
 	bool mIsBroken = false;	//既に破壊されているか

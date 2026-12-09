@@ -234,7 +234,7 @@ HRESULT Renderer::InitDevice()
 	if (FAILED(hr)) return hr;
 
 	// solid（両面描画）
-	// ビルボードはカメラの向きから板を組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
+	// ビルボードはカメラの向きから板ポリゴンを組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
 	rasterizerDesc.CullMode = D3D11_CULL_NONE;
 	hr = sDevice->CreateRasterizerState(&rasterizerDesc, &sRasterizerSolidNoCull);
 	if (FAILED(hr)) return hr;
@@ -734,7 +734,7 @@ void Renderer::BeginScenePass()
 	viewport.TopLeftY = 0.0f;                     // ビューポートの左上隅のY座標
 	sDeviceContext->RSSetViewports(1, &viewport);
 
-	//描画先のキャンパスと使用する深度バッファを指定する
+	//レンダーターゲットと深度バッファを設定する
 	// Scene Passの描画先を明示し、ShadowMapのDSVが残った状態で描画しないようにする。
 	sDeviceContext->OMSetRenderTargets(
 		1,
@@ -784,7 +784,7 @@ void Renderer::BeginScenePass()
 	// 前回のScene Passの景色をガラス越しに見せないよう、次の要求で必ずコピーし直す。
 	mHasSceneColorCopy = false;
 
-	//描画先キャンパスを塗りつぶし
+	//レンダーターゲットをクリアする
 	// Passの開始時点で前フレームの色を残さない。
 	sDeviceContext->ClearRenderTargetView(mSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
@@ -1172,7 +1172,7 @@ void Renderer::BeginGlassPass()
 	// 背景の合成はシェーダー内で済ませるので、ブレンドせず不透明物体と同じ深度の扱いで描く。
 	SetDepthState(DepthState::ReadWrite);
 	SetBlendState(BlendState::None);
-	// 板を廊下側からも部屋側からも見られるようにする。
+	// 板ポリゴンを廊下側からも部屋側からも見られるようにする。
 	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 }
 
@@ -1223,7 +1223,7 @@ void Renderer::BeginTransparentPass()
 {
 	// 不透明物体には遮られつつ、炎の黒い余白で後続の炎を遮蔽しないよう深度は読むだけにする。
 	SetDepthState(DepthState::ReadOnly);
-	// カメラへ向けた板の表裏に依存せず描画する。合成方式は各Componentが選ぶ。
+	// ビルボードの表裏に依存せず描画する。合成方式は各Componentが選ぶ。
 	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 }
 

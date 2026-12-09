@@ -7,9 +7,9 @@
 #include <optional>
 
 /**
- * @brief 顔を注目先へ向けるため、アニメーションで作った首と頭の姿勢を補正する
+ * @brief 顔を注目先へ向けるため、アニメーションで作った首と頭のポーズを補正する
  *
- * モデルの骨対応表から首と頭を探し、指定された目標と可動範囲に合わせて回す。
+ * モデルのボーンマッピングから首と頭を探し、指定された目標と可動範囲に合わせて回す。
  */
 class LookAtIK : public Component, public IPoseModifier
 {
@@ -33,7 +33,7 @@ public:
 	void ModifyPose(PoseModifierContext& context) override;
 
 private:
-	/** @brief 後更新で使う視線の目標を、受け付けたフレーム番号・見る位置・補正の強さで記録する */
+	/** @brief LateUpdateで使う視線の目標を、受け付けたフレーム番号・見る位置・補正の強さで記録する */
 	struct Target
 	{
 		std::uint64_t frame;	///< 目標を受け付けたフレーム番号
@@ -43,6 +43,6 @@ private:
 
 	LookAtSolver::Limits mLimits;	///< 首で回す割合と左右・上下の角度制限
 	std::optional<Target> mPendingTarget;	///< 通常更新で受け付けた、このフレームの最後の目標
-	std::optional<Target> mActiveTarget;	///< 最後に選んだ目標。Pause 中の姿勢を作り直すときにも使う
+	std::optional<Target> mActiveTarget;	///< 最後に選んだ目標。Pause 中のポーズを作り直すときにも使う
 	bool mWarnedMissingHead = false;	///< 頭を特定できない間に警告を繰り返さないためのフラグ
 };

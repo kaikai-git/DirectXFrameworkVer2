@@ -13,7 +13,7 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	// 1回の攻撃で出す粒の数の上限。Inspectorの誤入力で一度に大量の粒を作らないようにする。
+	// 1回の攻撃で出すパーティクルの数の上限。Inspectorの誤入力で一度に大量のパーティクルを作らないようにする。
 	constexpr int MaxBleedCount = 128;
 	// 傷口の確認用に表示する球の半径（ワールド単位）。
 	constexpr float DebugWoundRadius = 0.3f;

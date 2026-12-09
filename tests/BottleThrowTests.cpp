@@ -144,7 +144,7 @@ namespace
 		Require(std::fabs(direct.position.y - (20.0f + 60.0f - 0.5f * SceneGravity)) < 0.001f, "Flight must follow constant gravity");
 	}
 
-	/** @brief 帯の断面の幅・向き・不透明度と、着弾点の光の形を確認する */
+	/** @brief リボンの断面の幅・向き・不透明度と、着弾点の光の形を確認する */
 	void TestRibbonGeometry()
 	{
 		const Vector3 camera = Vector3::Zero;
@@ -200,7 +200,7 @@ namespace
 		Require(fadedVertices[(segmentCount - 1) * VerticesPerSegment + 4].color.A() == 0.0f, "Ribbon without an impact must fade out");
 		Require(vertices[(segmentCount - 1) * VerticesPerSegment + 4].color.A() > 0.0f, "Ribbon with an impact must stay visible up to the end");
 
-		// カメラから一直線に離れる軌道では帯を広げる向きが定まらないが、不正な値を出さない。
+		// カメラから一直線に離れる軌道ではリボンを広げる向きが定まらないが、不正な値を出さない。
 		std::vector<Vertex2D> straightVertices;
 		TrajectoryRibbonRenderer::AppendRibbonVertices({ Vector3(0, 0, 2), Vector3(0, 0, 50), Vector3(0, 0, 100) }, camera, StartWidth, EndWidth, color, false, straightVertices);
 		for (const Vertex2D& vertex : straightVertices)
@@ -261,7 +261,7 @@ namespace
 	/**
 	 * @brief 床・天井・壁・テーブルのある部屋とNavMesh、プレイヤー、音に反応する敵を作る
 	 * @param scene テストシーン
-	 * @return 作成した部屋の参照一式
+	 * @return 作成した部屋の参照をまとめたフィクスチャ
 	 */
 	RoomFixture MakeRoom(Scene* scene)
 	{
@@ -295,7 +295,7 @@ namespace
 
 	/**
 	 * @brief シーンの瓶と同じ設定の瓶を作り、カメラの手元に持たせる
-	 * @param room 部屋の参照一式
+	 * @param room 部屋の参照をまとめたフィクスチャ
 	 * @param scene テストシーン
 	 * @return 作成した瓶
 	 */
@@ -332,7 +332,7 @@ namespace
 
 	/**
 	 * @brief 瓶を1回投げ、予測線と実際の飛行の一致、音の発生、敵の調査までを検証する
-	 * @param room 部屋の参照一式
+	 * @param room 部屋の参照をまとめたフィクスチャ
 	 * @param scene テストシーン
 	 * @param recorder 発生した音の記録先
 	 * @param throwCase 投げ先ごとの検証条件
@@ -924,7 +924,7 @@ namespace
 		std::cout << "Ribbon brightened pixels: " << brightened << "\n";
 		Require(brightened > 300, "Ribbon and impact glow must stand out from the scene");
 
-		// 真っ暗な画面でも帯と光の明るさが保たれ、光源が無くても視認できることを確認する。
+		// 真っ暗な画面でもリボンと光の明るさが保たれ、光源が無くても視認できることを確認する。
 		const std::vector<float> inDarkness = capture(L"bottle_trajectory_dark.png", view, projection, true);
 		int visibleInDarkness = 0;
 		for (const float luminance : inDarkness)

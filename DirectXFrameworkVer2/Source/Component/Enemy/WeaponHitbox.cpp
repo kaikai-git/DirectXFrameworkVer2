@@ -12,7 +12,7 @@ using namespace DirectX::SimpleMath;
 
 WeaponHitbox::WeaponHitbox(GameObject* owner, int updateOrder) : Component(owner, updateOrder)
 {
-	RegisterStringProperty("BoneName", "追従する骨", mBoneName);
+	RegisterStringProperty("BoneName", "追従するボーン", mBoneName);
 }
 
 const Animator* WeaponHitbox::FindAnimator() const
@@ -25,9 +25,9 @@ const Animator* WeaponHitbox::FindAnimator() const
 
 /**
  * @details
- * - 有効な形状と親の完成姿勢がそろっていなければ終了する
- * - 子の配置を骨への調整として合成し、攻撃専用の箱をワールド空間に移す
- * - 骨と同じ姿勢に記録されたクリップ時刻で攻撃区間を確認する
+ * - 有効な形状と親の最終ポーズがそろっていなければ終了する
+ * - 子の配置をボーンへの調整として合成し、攻撃専用の箱をワールド空間に移す
+ * - ボーンと同じポーズに記録されたクリップ時刻で攻撃区間を確認する
  */
 bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& active) const
 {
@@ -38,7 +38,7 @@ bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& act
 	if (!IsEnabled() || !mOwner->IsActive() || !shape || !animator ||
 		!animator->TryGetNodeWorldMatrix(mBoneName, boneToWorld, true)) return false;
 
-	// 子の配置は骨に対する調整なので、箱から骨へ変換してから骨のワールド行列を掛ける。
+	// 子の配置はボーンに対する調整なので、箱からボーンへ変換してからボーンのワールド行列を掛ける。
 	const Matrix boxToBone = Matrix::CreateScale(mTransform->GetLocalScale()) *
 		Matrix::CreateFromQuaternion(mTransform->GetLocalRotation()) *
 		Matrix::CreateTranslation(mTransform->GetLocalPosition());

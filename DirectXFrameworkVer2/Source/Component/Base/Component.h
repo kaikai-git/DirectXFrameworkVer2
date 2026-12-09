@@ -52,7 +52,7 @@ protected:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param reference このComponentが所有する参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default)
 	{
@@ -66,7 +66,7 @@ protected:
 
 	/**
 	 * @brief InspectorまたはJSONの扱いが標準型と異なるPropertyを登録する
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param drawDebug Inspector上で値を表示・編集する処理
 	 * @param load JSONから値を読み込む処理
 	 * @param save 値をJSONへ書き込む処理
@@ -107,7 +107,7 @@ protected:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param value このComponentが所有するenumの値
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	template<typename Enum>
 	void RegisterEnumProperty(std::string key, std::string label, Enum& value, PropertyFlags flags = PropertyFlags::Default)

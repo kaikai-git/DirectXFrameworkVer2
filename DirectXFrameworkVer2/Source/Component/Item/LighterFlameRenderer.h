@@ -19,7 +19,7 @@ public:
 		float blend = 0.0f;
 		DirectX::SimpleMath::Vector2 uvA, uvB, uvScale;
 	};
-	/** @brief 炎の調整項目と確認専用値を登録する @param owner 所有者 @param updateOrder 更新順序 */
+	/** @brief 炎の調整項目と、Inspector に表示するだけの値を登録する @param owner 所有者 @param updateOrder 更新順序 */
 	LighterFlameRenderer(GameObject* owner, int updateOrder = 100);
 	/** @brief シーンごとのライト強度を基準値として記録し、点火演出を初期化する */
 	void StartRuntime() override;
@@ -43,7 +43,7 @@ public:
 	 */
 	static FrameSample CalculateFrames(float time, float fps, int columns, int rows, int count);
 	/**
-	 * @brief 根元を固定したまま、真上方向を視線の垂直面へ投影して炎の板を作る
+	 * @brief 根元を固定したまま、真上方向を視線の垂直面へ投影して炎の板ポリゴンを作る
 	 * @param anchor 芯のワールド位置 @param size 親スケール反映済みの幅と高さ
 	 * @param cameraWorld 描画するカメラのビュー逆行列 @param baseAnchorV 画像内の根元V
 	 * @param minRatio 見下ろしによる高さ縮小の下限 @return 正規直交する向きと縮小・根元補正を含む行列

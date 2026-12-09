@@ -146,7 +146,7 @@ float4 main(VSOutput input) : SV_TARGET
     }
 
     // 色補正とビネットの後に重ねることで、走査線とノイズ自体はそれらの影響を受けない。
-    // ぼかしの後に重ねるため、ノイズの粒はぼけずに残り、映像の質感を保てる。
+    // ぼかしの後に重ねるため、ノイズのパーティクルはぼけずに残り、映像の質感を保てる。
     if (isPostProcessEnabled && vhs.vhsEnabled != 0)
     {
         color.rgb = ApplyVHSScanlinesAndNoise(

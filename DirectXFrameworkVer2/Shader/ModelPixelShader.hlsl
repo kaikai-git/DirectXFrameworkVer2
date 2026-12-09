@@ -81,7 +81,7 @@ float4 main(in PSInput input) : SV_TARGET
     float4 baseColor = mainTexture.Sample(samplerState, input.tex);
     baseColor *= input.col;
 
-    //アンビエントライト適応
+    //アンビエントライトを適用する
     const float3 normal = normalize(input.worldNormal);
     float3 lighting = ambientColor * ambientIntensity;
 

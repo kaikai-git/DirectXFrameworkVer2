@@ -18,7 +18,7 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	// 読み込み直後などで経過時間が極端に長いフレームでも、粒が一度に遠くまで飛んで軌道が崩れないよう、1回に進める時間の上限とする。
+	// 読み込み直後などで経過時間が極端に長いフレームでも、パーティクルが一度に遠くまで飛んで軌道が崩れないよう、1回に進める時間の上限とする。
 	constexpr float MaxSimulationStep = 0.1f;
 
 	/** @brief 一度だけ作成を試み、失敗した場合は作り直さずに描画をあきらめるShader */
@@ -72,8 +72,8 @@ namespace
 	 * @brief 位置・色・UVから頂点を作る
 	 * @param position 頂点のワールド座標
 	 * @param color 乗算済みの頂点色
-	 * @param uv 板の中での位置
-	 * @return 板の頂点
+	 * @param uv 板ポリゴンの中での位置
+	 * @return 板ポリゴンの頂点
 	 */
 	Vertex2D MakeVertex(const Vector3& position, const Color& color, const Vector2& uv)
 	{
@@ -85,7 +85,7 @@ namespace
 	}
 
 	/**
-	 * @brief 4隅を指定した板を三角形2枚として頂点列へ追加する
+	 * @brief 4隅を指定した板ポリゴンを三角形2枚として頂点列へ追加する
 	 *
 	 * 加算でも半透明でも裏面を描くパスなので、三角形の向きはそろえるだけで表裏は気にしない。
 	 * @param corners 左上・右上・左下・右下の順のワールド座標
@@ -103,10 +103,10 @@ namespace
 	}
 
 	/**
-	 * @brief 板全体を表す0～1のUVを、画像をタイルに分けたうちの1枚の範囲へ縮めて移す
+	 * @brief 板ポリゴン全体を表す0～1のUVを、画像をタイルに分けたうちの1枚の範囲へ縮めて移す
 	 *
 	 * 列数×行数が1の設定や画像を使わない設定では、計算で描く形がUV全体を前提にしているため何もしない。
-	 * @param uvs 板の4隅のUV。変換結果で上書きする
+	 * @param uvs 板ポリゴンの4隅のUV。変換結果で上書きする
 	 * @param effect タイルの分け方を持つ設定
 	 * @param variant 使うタイルの番号。左上から右へ数え、行の端で次の行へ進む
 	 */
@@ -142,7 +142,7 @@ void ParticleSystem::SetCapacity(std::size_t capacity)
 	{
 		mParticles.resize(mCapacity);
 	}
-	// 上限まで先に確保し、粒が増えるたびに配列を確保し直さないようにする。
+	// 上限まで先に確保し、パーティクルが増えるたびに配列を確保し直さないようにする。
 	mParticles.reserve(mCapacity);
 }
 
@@ -155,7 +155,7 @@ bool ParticleSystem::Emit(const Vector3& position, const Vector3& direction, flo
 	const ParticleEffect& effect = *mEffect;
 
 	Vector3 axis = direction;
-	// 向きの指定が無い場合も粒を出せるよう、上向きを軸にする。
+	// 向きの指定が無い場合もパーティクルを出せるよう、上向きを軸にする。
 	if (!(axis.LengthSquared() > MathUtility::ZeroEpsilon))
 	{
 		axis = Vector3::Up;
@@ -174,11 +174,11 @@ bool ParticleSystem::Emit(const Vector3& position, const Vector3& direction, flo
 	particle.lifetime = RandomUtility::Between(effect.minLifetime, effect.maxLifetime);
 	particle.size = RandomUtility::Between(effect.minSize, effect.maxSize);
 	particle.rotation = effect.randomRotation ? DirectX::XM_2PI * RandomUtility::Float01() : 0.0f;
-	// 回転の向きを粒ごとに左右へ振り分け、全ての破片が同じ向きに回る不自然さを避ける。
+	// 回転の向きをパーティクルごとに左右へ振り分け、全ての破片が同じ向きに回る不自然さを避ける。
 	const float angularSign = RandomUtility::Float01() < 0.5f ? -1.0f : 1.0f;
 	particle.angularSpeed = DirectX::XMConvertToRadians(RandomUtility::Between(effect.minAngularSpeed, effect.maxAngularSpeed)) * angularSign;
 	particle.floorHeight = floorHeight;
-	// 破片のように1枚の画像へ複数の形を並べた設定では、粒ごとに違うタイルを使い、同じ形が並んで見えないようにする。
+	// 破片のように1枚の画像へ複数の形を並べた設定では、パーティクルごとに違うタイルを使い、同じ形が並んで見えないようにする。
 	const int tileCount = effect.GetTextureTileCount();
 	particle.variant = tileCount > 1 ? static_cast<int>(RandomUtility::Index(static_cast<std::size_t>(tileCount))) : 0;
 	return EmitParticle(particle);
@@ -216,7 +216,7 @@ void ParticleSystem::Update(float deltaTime)
 		if (particle.age >= particle.lifetime)
 		{
 			// 描画時にAlphaBlendなら並べ替え、Additiveなら順番に依存しないため、末尾と入れ替えて詰めれば要素をずらすコピーが要らない。
-			// 入れ替えてきた末尾の粒もまだ更新していないため、添字を進めずに同じ位置をもう一度処理する。
+			// 入れ替えてきた末尾のパーティクルもまだ更新していないため、添字を進めずに同じ位置をもう一度処理する。
 			particle = mParticles.back();
 			mParticles.pop_back();
 			continue;
@@ -272,7 +272,7 @@ void ParticleSystem::AppendParticleVertices(
 	const Color color(baseColor.R() * colorScale, baseColor.G() * colorScale, baseColor.B() * colorScale, coverage);
 
 	Vector3 toCamera = cameraPosition - particle.position;
-	// カメラと重なった粒は向きを決められず、画面いっぱいに広がって見えるだけなので描かない。
+	// カメラと重なったパーティクルは向きを決められず、画面いっぱいに広がって見えるだけなので描かない。
 	if (toCamera.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return;
@@ -282,7 +282,7 @@ void ParticleSystem::AppendParticleVertices(
 
 	if (effect.renderMode == ParticleRenderMode::Billboard)
 	{
-		// 画面の右と上を回転角だけ回した軸で板を張り、画面と平行なまま粒ごとに傾ける。
+		// 画面の右と上を回転角だけ回した軸で板ポリゴンを張り、画面と平行なままパーティクルごとに傾ける。
 		const float cosine = std::cos(particle.rotation);
 		const float sine = std::sin(particle.rotation);
 		const Vector3 right = (cameraRight * cosine + cameraUp * sine) * halfSize;
@@ -300,7 +300,7 @@ void ParticleSystem::AppendParticleVertices(
 		return;
 	}
 
-	// 尾は速度と逆向きに伸ばし、直前にいた位置をなぞる線にして、速く飛ぶ粒の軌跡に見せる。
+	// 尾は速度と逆向きに伸ばし、直前にいた位置をなぞる線にして、速く飛ぶパーティクルの軌跡に見せる。
 	const Vector3 streak = particle.velocity * effect.streakSeconds;
 	float length = streak.Length();
 	Vector3 direction;
@@ -310,17 +310,17 @@ void ParticleSystem::AppendParticleVertices(
 	}
 	else
 	{
-		// 止まりかけた粒は進行方向が無いため、画面の上方向へ伸ばして点として見せる。
+		// 止まりかけたパーティクルは進行方向が無いため、画面の上方向へ伸ばして点として見せる。
 		direction = cameraUp;
 	}
-	// 遅い粒でも線の太さより短くならないようにし、潰れた板ではなく点に見せる。
+	// 遅いパーティクルでも線の太さより短くならないようにし、潰れた板ポリゴンではなく点に見せる。
 	length = (std::max)(length, size);
 
-	// 進行方向と視線の両方に垂直な向きへ幅を取ると、どの角度から見ても板の面がカメラの方を向く。
+	// 進行方向と視線の両方に垂直な向きへ幅を取ると、どの角度から見ても板ポリゴンの面がカメラの方を向く。
 	Vector3 side = direction.Cross(toCamera);
 	if (side.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
-		// カメラへ向かって真っすぐ飛ぶ粒は外積が消えるため、画面の横方向へ幅を取る。長さは視線方向に潰れて点に見える。
+		// カメラへ向かって真っすぐ飛ぶパーティクルは外積が消えるため、画面の横方向へ幅を取る。長さは視線方向に潰れて点に見える。
 		side = cameraRight;
 	}
 	side.Normalize();
@@ -386,7 +386,7 @@ void ParticleSystem::Draw(Renderer* renderer)
 	const Vector3 cameraPosition = cameraWorld.Translation();
 	Vector3 cameraRight(cameraWorld._11, cameraWorld._12, cameraWorld._13);
 	Vector3 cameraUp(cameraWorld._21, cameraWorld._22, cameraWorld._23);
-	// 板の大きさを軸の長さで決めるため、カメラに拡大縮小が入っていても粒の大きさが変わらないよう単位ベクトルにそろえる。
+	// 板ポリゴンの大きさを軸の長さで決めるため、カメラに拡大縮小が入っていてもパーティクルの大きさが変わらないよう単位ベクトルにそろえる。
 	cameraRight.Normalize();
 	cameraUp.Normalize();
 
@@ -397,7 +397,7 @@ void ParticleSystem::Draw(Renderer* renderer)
 	}
 	if (effect.blendMode == ParticleBlendMode::AlphaBlend)
 	{
-		// 半透明は手前の粒が奥の粒を隠すため、カメラから遠い順に描く。加算は足す順番で結果が変わらないので並べ替えない。
+		// 半透明は手前のパーティクルが奥のパーティクルを隠すため、カメラから遠い順に描く。加算は足す順番で結果が変わらないので並べ替えない。
 		std::sort(mDrawOrder.begin(), mDrawOrder.end(), [&](std::size_t left, std::size_t right)
 		{
 			return (mParticles[left].position - cameraPosition).LengthSquared() >
@@ -437,7 +437,7 @@ void ParticleSystem::Draw(Renderer* renderer)
 
 	if (mVertices.size() > resources.vertexCapacity)
 	{
-		// 粒の数は毎フレーム変わるため、作り直しが続かないよう余裕を持って確保する。
+		// パーティクルの数は毎フレーム変わるため、作り直しが続かないよう余裕を持って確保する。
 		const std::vector<Vertex2D> initialVertices(mVertices.size() * 2);
 		resources.vertexBuffer.Create(initialVertices);
 		resources.vertexCapacity = initialVertices.size();

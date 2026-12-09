@@ -72,7 +72,7 @@ private:
 	bool mHasStartedFadeIn = false;				//暗転からの復帰を開始したか
 	bool mIsFinishing = false;					//シーンの切替へ向けて暗転を始めたか
 
-	/** @brief UUIDで保存された参照先を実際のUI部品へ解決する。欠けている部品は更新を飛ばす */
+	/** @brief UUIDで保存された参照先を実際のUI要素へ解決する。欠けているUI要素は更新を飛ばす */
 	void ResolveReferences();
 	/**
 	 * @brief 実際の進捗を追いかけてバーと割合の表示と丸の位置を更新する

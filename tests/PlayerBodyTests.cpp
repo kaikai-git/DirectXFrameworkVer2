@@ -125,7 +125,7 @@ namespace
 		player->AddComponent<PlayerAnimator>();
 		scene->StartRuntime();
 		constexpr float FrameTime = 1.0f / 60.0f;
-		// 各入力変更後に本番と同じ順に更新し、再生コンポーネントに設定されたクリップの登録名を検査する。
+		// 各入力変更後に本番と同じ順に更新し、再生コンポーネントに設定されたクリップのキーを検査する。
 		const auto step = [&](const char* expected)
 		{
 			StepRuntime(player, FrameTime);
@@ -198,7 +198,7 @@ namespace
 		}
 		Require(configuredBody && configuredAnimator, "Playable scene includes body");
 		animator->StartRuntime();
-		// 体の配置を決めてから後更新を呼び、そのフレームで描画する姿勢を確定する。
+		// 体の配置を決めてからLateUpdateを呼び、そのフレームで描画する姿勢を確定する。
 		StepRuntime(animator, 1.0f / 60.0f);
 		player.LateUpdateRuntime();
 		HWND window = CreateWindowExW(0, L"STATIC", L"Player body test", WS_OVERLAPPEDWINDOW,

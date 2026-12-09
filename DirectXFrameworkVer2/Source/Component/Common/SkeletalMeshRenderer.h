@@ -21,7 +21,7 @@ class Animator;
 class Transform;
 
 /**
- * @brief 骨の姿勢からスケルタルメッシュの頂点を変形し、描画するコンポーネント
+ * @brief ボーンのトランスフォームからスケルタルメッシュの頂点を変形し、描画するコンポーネント
  *
  * CPU上でスキニングした頂点を動的頂点バッファへ転送し、
  * 既存のモデル用シェーダーを使用して描画する。
@@ -44,13 +44,13 @@ public:
 	);
 
 	/**
-	 * @brief このモデルの姿勢入力を同じ GameObject の Animator に渡す
-	 * @param animator モデルを評価する Animator
+	 * @brief このモデルのポーズ入力を同じ GameObject の Animator に渡す
+	 * @param animator モデルのポーズを計算する Animator
 	 */
 	void ConnectAnimator(Animator& animator);
 	/**
 	 * @brief 指定された Animator がこの Renderer のモデルと配置を使っているかを調べる
-	 * @param animator 姿勢の評価元
+	 * @param animator ポーズの計算元
 	 * @return このモデルの入力に接続されていれば true
 	 */
 	bool IsPoseSourceOf(const Animator& animator) const;
@@ -88,13 +88,13 @@ public:
 	void SetLocalRenderMatrix(const DirectX::SimpleMath::Matrix& matrix);
 
 private:
-	/** @brief 完成した姿勢が前回の転送から変わった場合だけ、描画用頂点を更新する */
+	/** @brief 最終ポーズが前回の転送から変わった場合だけ、描画用頂点を更新する */
 	void UpdateSkinIfNeeded();
 	/** @brief モデルの接続を保ち、Inspector で選択されたモデルを適用する */
 	void UpdateModel();
-	/** @return このモデルの姿勢を求める Animator。接続がなければ nullptr */
+	/** @return このモデルのポーズを求める Animator。接続がなければ nullptr */
 	const Animator* FindPoseAnimator() const;
-	/** @brief 正面補正と配置を、次の姿勢評価の入力として渡す */
+	/** @brief 正面補正と配置を、次のポーズ計算の入力として渡す */
 	void UpdatePoseCorrection();
 	/** @brief Animator が無効な場合にも、影と本体で同じ配置を使うために記録する */
 	void CaptureRenderWorld();
@@ -104,7 +104,7 @@ private:
 	 * @param animator 編集中のクリップと再生位置を管理する Animator
 	 */
 	void DrawAnimationEventEditor(Animator& animator);
-	/** @brief モデルに対応する骨の役割を Inspector で編集し、保存する */
+	/** @brief モデルに対応するボーンの役割を Inspector で編集し、保存する */
 	void DrawHumanoidRigEditor();
 
 	/**
@@ -115,10 +115,10 @@ private:
 
 	std::shared_ptr<SkeletalMesh> mMesh;	///< 描画用の頂点とモデルのアセット
 	std::shared_ptr<AnimationPoseSource> mPoseSource;	///< Animator に渡すモデルと配置の入力
-	bool mNeedsSkinUpload = false;	///< Animator が付け直され、同じ番号でも別の姿勢になり得る場合に立てる
-	std::uint64_t mUploadedPoseSerial = 0;	///< 頂点バッファに反映した姿勢の通し番号。0 は初期姿勢
-	DirectX::SimpleMath::Matrix mRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< 後更新で確定した描画の配置
-	std::vector<Vertex3D> mSkinnedVertices;	///< 姿勢から変形した描画用頂点
+	bool mNeedsSkinUpload = false;	///< Animator が付け直され、同じ番号でも別のポーズになり得る場合に立てる
+	std::uint64_t mUploadedPoseSerial = 0;	///< 頂点バッファに反映したポーズの通し番号。0 は初期ポーズ
+	DirectX::SimpleMath::Matrix mRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< LateUpdateで確定した描画の配置
+	std::vector<Vertex3D> mSkinnedVertices;	///< ポーズから変形した描画用頂点
 	std::vector<DirectX::SimpleMath::Matrix> mBoneMatrices;	///< スキニング行列。毎回の確保を避けるため保持する
 
 	VertexBuffer<Vertex3D> mVertexBuffer;
@@ -129,10 +129,10 @@ private:
 	Shader mShader;
 
 	std::string mCurrentModelKey = "Default";
-	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルの登録名。次回更新で適用する
+	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルのキー。次回更新で適用する
 	std::shared_ptr<const HumanoidRigAsset> mRigEditSource;	///< Inspector が編集を始めた時点の共有データ
 	std::optional<HumanoidRig> mRigDraft;	///< 保存するまでこの Inspector だけが持つ編集内容
-	bool mRigSaveFailed = false;	///< 編集中の対応表をファイルに保存できなかった場合は true
+	bool mRigSaveFailed = false;	///< 編集中のボーンマッピングをファイルに保存できなかった場合は true
 	AnimationEventEditor mAnimationEventEditor;	//Inspectorで現在のクリップのイベントを編集するGUI。選択状態だけを持ち、保存しない
 	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	DirectX::SimpleMath::Matrix mLocalRenderMatrix = DirectX::SimpleMath::Matrix::Identity;	//正面補正の後、Transformの前に掛けるモデルだけの配置。SetLocalRenderMatrixで外部から指定し、保存しない

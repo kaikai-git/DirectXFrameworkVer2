@@ -26,7 +26,7 @@
 #include "RuntimeTestSupport.h"
 
 /**
- * @brief 実際の調査レイとシーン設定を使い、UIの親子構成、取得距離、遮蔽と取得案内の表示条件を検証する
+ * @brief 実際の調査レイとシーン設定を使い、UIの親子構成、取得距離、遮蔽と取得プロンプトの表示条件を検証する
  * @return すべて成功した場合は0、検証に失敗した場合は1
  */
 int main()
@@ -109,7 +109,7 @@ int main()
 			originalRects[2].left == 616.0f && originalRects[2].top == 276.0f &&
 			originalRects[3].left == 684.0f && originalRects[3].top == 284.0f,
 			"Pickup UI layout changed after parenting");
-		// 親の移動量だけ各部品が追従することを確認し、矩形計算の浮動小数点誤差だけ許容する。
+		// 親の移動量だけ各UI要素が追従することを確認し、矩形計算の浮動小数点誤差だけ許容する。
 		promptRect->SetAnchoredPosition({ 25.0f, -12.0f });
 		for (size_t index = 0; index < parts.size(); ++index)
 		{
@@ -136,7 +136,7 @@ int main()
 		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && name->GetText() == "空き瓶" && background->IsEnabled() && marker->IsEnabled(), "Item prompt missing");
 		Require(key->SaveComponent().at("ImagePass") == "prompt_pad_a", "Initial pad icon mismatch");
-		// シーンに保存された拡張後の距離で、検出結果と取得案内の表示が一致することを確かめる。
+		// シーンに保存された拡張後の距離で、検出結果と取得プロンプトの表示が一致することを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
 		StepRuntime(detector, 0.0f);
 		StepRuntime(controller, 0.0f);
@@ -154,7 +154,7 @@ int main()
 		wall->AddComponent<BoxCollider>();
 		scene->StartEditor();
 		wall->StartRuntime();
-		// リーチを伸ばしても、途中の壁を越えて取得できる案内を出してはならない。
+		// リーチを伸ばしても、途中の壁を越えて取得できるプロンプトを出してはならない。
 		StepRuntime(detector, 0.0f);
 		StepRuntime(controller, 0.0f);
 		Require(!detector->CanInteract() && !key->IsEnabled() && !name->IsEnabled(),
@@ -204,7 +204,7 @@ int main()
 		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
 		television->SetActive(false);
 
-		// 電気のスイッチにも案内を出すが、名前を持たないためキーと矢印だけにし、空の帯は出さない。
+		// 電気のスイッチにもプロンプトを出すが、名前を持たないためキーと矢印だけにし、空のバナーは出さない。
 		GameObject* lightSwitchObject = GameObject::Instantiate("LightSwitch");
 		lightSwitchObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		lightSwitchObject->SetLayer(Layer::Interactable);
@@ -215,12 +215,12 @@ int main()
 		StepRuntime(controller, 0.0f);
 		Require(key->IsEnabled() && marker->IsEnabled() && !name->IsEnabled() && !background->IsEnabled(),
 			"Light switch must show only the key and chevron");
-		// 押しても反応しない無効なスイッチには、押せるように見える案内を出さない。
+		// 押しても反応しない無効なスイッチには、押せるように見えるプロンプトを出さない。
 		lightSwitch->SetEnabled(false);
 		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled() && !marker->IsEnabled(), "Disabled light switch must not show the prompt");
 		lightSwitchObject->SetActive(false);
-		// 案内表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
+		// プロンプト表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
 		StepRuntime(detector, 0.0f);
 		GameObject* pickupTarget = detector->FindInteractableObject();
@@ -237,7 +237,7 @@ int main()
 		StepRuntime(controller, 0.0f);
 		Require(!background->IsEnabled() && !marker->IsEnabled(), "Destroyed optional parts must be safe");
 
-		// 案内はアイテムの位置へ追従させるため、ワールド座標を親の中心基準のUI座標へ正しく変換できることを確かめる。
+		// プロンプトはアイテムの位置へ追従させるため、ワールド座標を親の中心基準のUI座標へ正しく変換できることを確かめる。
 		// エンジンのカメラと同じ左手系の行列で、原点から+Zを向くカメラを作る。
 		{
 			using DirectX::SimpleMath::Matrix;

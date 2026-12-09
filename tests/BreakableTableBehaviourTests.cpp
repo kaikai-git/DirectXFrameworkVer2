@@ -47,7 +47,7 @@ namespace
 	 * - 障害物を配置し、追跡から机を選択する条件を確かめる
 	 * - 同じ振りの間に壁で遮られた候補と、壁を外した後の候補を調べる
 	 * - 命中直後と破片の寿命が尽きた後に、経路・表示・音の状態を比較する
-	 * @param draw 姿勢を評価する描画先
+	 * @param draw ポーズを計算する描画先
 	 */
 	void TestTableAttack(Renderer& draw)
 	{
@@ -217,7 +217,7 @@ namespace
 				const Vector3 offset = Vector3::Transform(localCenter, transform->GetWorldMatrix()) - (origin + localCenter);
 				Require(offset.y > 1.5f, "The impact must launch all fragments sharply upward");
 				Require(Vector3(offset.x, 0.0f, offset.z).Length() > 0.4f, "Fragments must scatter horizontally");
-				// この机は無回転で配置しているため、クォータニオンのwから初期姿勢との角度差を確かめる。
+				// この机は無回転で配置しているため、クォータニオンのwから初期ポーズとの角度差を確かめる。
 				Require(std::abs(transform->GetWorldRotation().w) < 0.6f, "Fragments must tumble visibly in flight");
 				++fragmentCount;
 			}
@@ -287,7 +287,7 @@ namespace
 		Require(effect && effect->GetTextureTileCount() == 4 && !AssetRegistry::GetInstance().GetSpritePath(effect->textureKey).empty(),
 			"Splinters must use the registered four-shape wood texture");
 
-		// 長い1フレームは粒のシミュレーションで切り詰められるため、通常のフレーム刻みで寿命まで進める。
+		// 長い1フレームはパーティクルのシミュレーションで切り詰められるため、通常のフレーム刻みで寿命まで進める。
 		constexpr float FrameTime = 1.0f / 60.0f;
 		for (int frame = 0; frame < 120; ++frame)
 		{
@@ -305,7 +305,7 @@ namespace
 	 * - 台所の机を追跡中の敵に選ばせ、描画した鉈で破壊してから通路を調べる
 	 * - 攻撃時間の終了時に追跡へ戻り、設定と発見音が変わらないことを確かめる
 	 * - 状態遷移と独立して、配布された咆哮クリップでもWardenの縮尺が保たれることを調べる
-	 * @param draw 攻撃姿勢の描画先
+	 * @param draw 攻撃ポーズの描画先
 	 */
 	void TestAlphaTableAttack(Renderer& draw)
 	{
@@ -359,7 +359,7 @@ namespace
 		StepRuntime(animator, 0.0f);
 		for (int frame = 0; frame < 180 && breakable->CanBreak(); ++frame)
 		{
-			// 通常の更新順と同じくAIは前回描画した姿勢を使い、最後に更新した骨を描画する。
+			// 通常の更新順と同じくAIは前回描画したポーズを使い、最後に更新したボーンを描画する。
 			StepRuntime(playback, FrameTime);
 			StepRuntime(ai, FrameTime);
 			StepRuntime(animator, FrameTime);

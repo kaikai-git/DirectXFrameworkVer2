@@ -45,16 +45,16 @@ enum class LimbIKHandRotation
 	MatchTarget	///< 基準の GameObject に対して指定した目標の向きに手を近づける
 };
 
-/** @brief 腕の姿勢を補正するため、手首の目標位置、手の向き、補正の強さなどをまとめる */
+/** @brief 腕のポーズを補正するため、手首の目標位置、手の向き、補正の強さなどをまとめる */
 struct LimbIKRequest
 {
 	LimbIKPriority priority = LimbIKPriority::Hold;	///< 同じ腕に指定された目標から、どれを採用するかを決める優先度
 	LimbIKTargetSpace space = LimbIKTargetSpace::AnchorRelative;	///< 手の位置を指定する座標の基準
-	GameObjectReference anchor;	///< 位置と向きの基準。姿勢を仕上げるときに UUID から解決する
+	GameObjectReference anchor;	///< 位置と向きの基準。最終ポーズを計算するときに UUID から解決する
 	DirectX::SimpleMath::Vector3 localPosition = DirectX::SimpleMath::Vector3::Zero;	///< anchor に指定した GameObject から見た手首の目標位置
 	DirectX::SimpleMath::Quaternion localRotation = DirectX::SimpleMath::Quaternion::Identity;	///< anchor に指定した GameObject の向きを基準にした手の目標の向き
 	DirectX::SimpleMath::Vector3 wristOffset = DirectX::SimpleMath::Vector3::Zero;	///< クリップの手首からのずれ（ワールド空間）
 	LimbIKHandRotation handRotation = LimbIKHandRotation::KeepClip;	///< 手の向きに使う値の選択
 	float weight = 1.0f;	///< クリップから目標へ近づける割合（0～1）
-	const Component* requester = nullptr;	///< 目標を指定したコンポーネント。受け付け時に識別値と表示名を記録する
+	const Component* requester = nullptr;	///< 目標を指定したコンポーネント。受け付け時にIDと表示名を記録する
 };

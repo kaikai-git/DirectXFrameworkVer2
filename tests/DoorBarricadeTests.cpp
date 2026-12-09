@@ -43,7 +43,7 @@ namespace
 {
 	constexpr float Epsilon = 0.0001f;
 
-	/** @brief 検証に使うプレイヤー一式 */
+	/** @brief 検証に使うプレイヤーのフィクスチャ */
 	struct PlayerFixture
 	{
 		GameObject* player = nullptr;
@@ -52,7 +52,7 @@ namespace
 		PlayerInventory* inventory = nullptr;
 	};
 
-	/** @brief 検証に使うドア一式 */
+	/** @brief 検証に使うドアのフィクスチャ */
 	struct DoorFixture
 	{
 		GameObject* door = nullptr;
@@ -60,7 +60,7 @@ namespace
 		DoorBarricade* barricade = nullptr;
 	};
 
-	/** @brief 検証に使う案内UI一式 */
+	/** @brief 検証に使うプロンプトUIのフィクスチャ */
 	struct PromptFixture
 	{
 		GameObject* root = nullptr;
@@ -72,9 +72,9 @@ namespace
 	};
 
 	/**
-	 * @brief 同梱プレハブから案内UIを作り、Play開始状態にする
+	 * @brief 同梱プレハブからプロンプトUIを作り、Play開始状態にする
 	 * @param scene テストシーン
-	 * @return 作成した案内UI一式
+	 * @return 作成したプロンプトUIのフィクスチャ
 	 */
 	PromptFixture MakePrompt(Scene* scene)
 	{
@@ -109,7 +109,7 @@ namespace
 	 * @brief +Zを向くカメラを子に持つプレイヤーを作る
 	 * @param name GameObjectの名前。Tagで探されるため、複数作る場合も区別だけに使う
 	 * @param position プレイヤーの位置
-	 * @return 作成したプレイヤー一式
+	 * @return 作成したプレイヤーのフィクスチャ
 	 */
 	PlayerFixture MakePlayer(const std::string& name, const Vector3& position)
 	{
@@ -129,7 +129,7 @@ namespace
 	 * @brief 蝶番を基点とする標準寸法のドアを、封鎖を付けて作る
 	 * @param name GameObjectの名前
 	 * @param position 蝶番の位置
-	 * @return 作成したドア一式
+	 * @return 作成したドアのフィクスチャ
 	 */
 	DoorFixture MakeDoor(const std::string& name, const Vector3& position)
 	{
@@ -285,7 +285,7 @@ namespace
 		const PromptFixture promptFixture = MakePrompt(scene);
 		Require(!promptFixture.prompt->IsVisible() && !promptFixture.ring->IsEnabled(), "Prompt must start hidden in Play");
 
-		/** @brief 視線判定と案内UIを1フレーム更新し、案内が表示されたかを返す */
+		/** @brief 視線判定とプロンプトUIを1フレーム更新し、プロンプトが表示されたかを返す */
 		const auto isPromptShown = [&]
 		{
 			StepRuntime(playerFixture.detector, 0.0f);
@@ -320,7 +320,7 @@ namespace
 		Require(std::fabs(barricade->GetRemainingRatio() - 1.0f) < Epsilon, "Wrong item must not advance");
 		Require(!isPromptShown(), "Prompt must stay hidden with the wrong item");
 
-		// バールを拾うと手に持つ状態になる。視線がドアにある間だけ案内を出す。
+		// バールを拾うと手に持つ状態になる。視線がドアにある間だけプロンプトを出す。
 		ItemComponent* crowbar = GiveItem(scene, playerFixture, "crowbar");
 		Require(crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar, "Crowbar must be in hand");
 		Require(isPromptShown(), "Prompt must appear when aiming with the tool");
@@ -333,7 +333,7 @@ namespace
 		Require(promptFixture.keyIcon->SaveComponent().at("ImagePass") == "prompt_pad_a", "Prompt must show the interact button to hold");
 		Require(promptFixture.nameText->GetText() == barricade->GetHoldPromptName(), "Prompt must show the target name");
 
-		// 持ち替えると所持していても進まず、案内も消える。
+		// 持ち替えると所持していても進まず、プロンプトも消える。
 		Require(playerFixture.inventory->SelectSlot(0), "Selecting the bottle slot must succeed");
 		Require(bottle->IsHeld() && !crowbar->IsHeld(), "Bottle must be in hand");
 		HoldOneFrame(barricade, player, 3.0f);
@@ -341,7 +341,7 @@ namespace
 		Require(!isPromptShown(), "Prompt must hide when the crowbar is put away");
 		Require(playerFixture.inventory->SelectSlot(1), "Selecting the crowbar slot must succeed");
 
-		// 視線を外すと案内は消え、終了通知が来なくても進まない。
+		// 視線を外すとプロンプトは消え、終了通知が来なくても進まない。
 		playerFixture.camera->GetTransform()->SetLocalPosition(50.0f, 0.0f, 0.0f);
 		StepRuntime(barricade, 1.0f);
 		Require(!isPromptShown(), "Prompt must hide when looking away");
@@ -391,7 +391,7 @@ namespace
 		door->OnInteractEnd(player);
 		player->GetTransform()->SetLocalPosition(playerStart);
 
-		// 指定時間に達すると最後の板が外れ、ドアが解放されて案内も消える。
+		// 指定時間に達すると最後の板が外れ、ドアが解放されてプロンプトも消える。
 		// 長押しのまま板が外れても、掴む処理を経ていないドアは動かさず落ちもしない。
 		StepRuntime(playerFixture.detector, 0.0f);
 		HoldOneFrame(barricade, player, 2.0f);
@@ -437,7 +437,7 @@ namespace
 		Require(!door->IsLocked(), "Disabled barricade must not lock the door");
 		barricade->SetEnabled(true);
 
-		// UI操作中は調査キーが効かないため、案内を出さない。
+		// UI操作中は調査キーが効かないため、プロンプトを出さない。
 		barricade->LoadComponent({ {"PryDuration", 6.0f} });
 		barricade->StartRuntime();
 		Require(isPromptShown(), "Fixture must show the prompt before the action map changes");
@@ -445,7 +445,7 @@ namespace
 		Require(!isPromptShown(), "UI action map must hide the prompt");
 		InputAction::ChangeActionMap(ActionMap::Player);
 
-		// 案内UIの範囲外の値を受けても輪の割合は0～1に収める。
+		// プロンプトUIの範囲外の値を受けても輪の割合は0～1に収める。
 		promptFixture.ring->SetRadialFill(2.0f);
 		Require(promptFixture.ring->GetRadialFill() == 1.0f, "Radial fill must clamp to the full ring");
 		promptFixture.ring->SetRadialFill(-1.0f);
@@ -568,24 +568,24 @@ namespace
 		scene->UpdateEditor(0.0f);
 	}
 
-	/** @brief 描画結果のうち白に近い画素の位置 */
+	/** @brief 描画結果のうち白に近いピクセルの位置 */
 	struct WhiteMask
 	{
 		UINT width = 0;
 		UINT height = 0;
 		std::vector<char> pixels;
 
-		/** @brief 指定の画素が白に近いかを返す @param x 列 @param y 行 @return 白に近い場合はtrue */
+		/** @brief 指定のピクセルが白に近いかを返す @param x 列 @param y 行 @return 白に近い場合はtrue */
 		bool IsWhite(UINT x, UINT y) const
 		{
 			return pixels[static_cast<std::size_t>(y) * width + x] != 0;
 		}
 
 		/**
-		 * @brief 指定範囲の白に近い画素を数える
+		 * @brief 指定範囲の白に近いピクセルを数える
 		 * @param left 範囲の左端（含む）
 		 * @param right 範囲の右端（含まない）
-		 * @return 白に近い画素の数
+		 * @return 白に近いピクセルの数
 		 */
 		int Count(UINT left, UINT right) const
 		{
@@ -601,7 +601,7 @@ namespace
 		}
 
 		/**
-		 * @brief 中心から指定の方向へ進み、最初に白い画素が現れるまでの距離を求める
+		 * @brief 中心から指定の方向へ進み、最初に白いピクセルが現れるまでの距離を求める
 		 * @param startDistance 中央の文字を避けるために飛ばす距離
 		 * @param stepX 1歩の列の増分
 		 * @param stepY 1歩の行の増分
@@ -623,9 +623,9 @@ namespace
 	};
 
 	/**
-	 * @brief 描画結果を読み戻し、白に近い画素を求める
+	 * @brief 描画結果を読み戻し、白に近いピクセルを求める
 	 * @param target 読み戻すテクスチャ
-	 * @return 白に近い画素の位置
+	 * @return 白に近いピクセルの位置
 	 */
 	WhiteMask ReadWhiteMask(ID3D11Texture2D* target)
 	{
@@ -639,7 +639,7 @@ namespace
 		{
 			for (UINT x = 0; x < desc.Width; ++x)
 			{
-				// 描画先の形式によらず比べられるよう、BGRAの3成分がどれも十分明るい画素を白とする。
+				// 描画先の形式によらず比べられるよう、BGRAの3成分がどれも十分明るいピクセルを白とする。
 				mask.pixels[static_cast<std::size_t>(y) * desc.Width + x] =
 					row[x * 4] > 240 && row[x * 4 + 1] > 240 && row[x * 4 + 2] > 240 ? 1 : 0;
 			}
@@ -648,7 +648,7 @@ namespace
 	}
 
 	/**
-	 * @brief 本番のパス順でドアと案内を描き、残量に応じて輪が欠けることを画素で検証する
+	 * @brief 本番のパス順でドアとプロンプトを描き、残量に応じて輪が欠けることをピクセルで検証する
 	 * @param scene テストシーン
 	 * @param outputDir 確認用の画像の保存先
 	 */
@@ -692,7 +692,7 @@ namespace
 		Matrix projection = DirectX::XMMatrixPerspectiveFovLH(
 			DirectX::XMConvertToRadians(60.0f), static_cast<float>(Width) / Height, 0.1f, 1000.0f);
 
-		/** @brief 本番のパス順で1フレーム描き、画像へ保存して白に近い画素を返す */
+		/** @brief 本番のパス順で1フレーム描き、画像へ保存して白に近いピクセルを返す */
 		const auto capture = [&](const wchar_t* fileName)
 		{
 			StepRuntime(playerFixture.detector, 0.0f);
@@ -737,7 +737,7 @@ namespace
 		Require(partialRight < fullRight - 500, "Partial ring must lose its right side");
 		Require(partialLeft > partialRight, "Partial ring must stay on the left side");
 
-		// すべて外れると案内は描かれない。
+		// すべて外れるとプロンプトは描かれない。
 		HoldOneFrame(barricade, playerFixture.player, 6.0f);
 		const WhiteMask cleared = capture(L"barricade_cleared.png");
 		Require(cleared.Count(centerX - RingHalfWidth, centerX + RingHalfWidth) < 50, "Cleared door must not show the prompt");
@@ -811,7 +811,7 @@ namespace
 		auto* ring = ringObject->GetComponent<Image>();
 		Require(ring != nullptr, "Hold prompt ring must be an Image");
 
-		// プレイヤーの本物の設定のまま、廊下から玄関の正面へ立たせる。敵などを動かさないよう必要な部品だけ開始する。
+		// プレイヤーの本物の設定のまま、廊下から玄関の正面へ立たせる。敵などを動かさないよう必要なコンポーネントだけ開始する。
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "Scene must contain the player");
 		auto* detector = player->GetComponent<PlayerDetector>();
@@ -844,7 +844,7 @@ namespace
 		Require(!prompt->IsVisible(), "Prompt must stay hidden before the crowbar is picked up");
 		Require(door->IsLocked(), "Entrance door must start locked");
 
-		// 本物のバールを拾って手に持つと、案内が出る。
+		// 本物のバールを拾って手に持つと、プロンプトが出る。
 		crowbar->OnInteracted(player);
 		Require(crowbar->IsHeld(), "Crowbar must be in hand");
 		StepRuntime(prompt, 0.0f);

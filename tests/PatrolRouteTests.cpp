@@ -35,7 +35,7 @@ namespace
 	// 巡回ステートが「すでに地点に居る」とみなす距離より少し広く取り、到着位置の誤差を許す。
 	constexpr float ArrivalTolerance = 2.0f;
 
-	/** @brief 検証に使う敵のComponent一式 */
+	/** @brief 検証に使う敵のComponentのフィクスチャ */
 	struct EnemyParts
 	{
 		GameObject* object = nullptr;
@@ -112,7 +112,7 @@ namespace
 	 * @param start 敵の開始位置
 	 * @param points 巡回順に登録する地点。nullptrは未設定の参照として登録する
 	 * @param hasRoute falseの場合はPatrolRouteComponentを付けない
-	 * @return 作成した敵のComponent一式
+	 * @return 作成した敵のComponentのフィクスチャ
 	 */
 	EnemyParts SpawnEnemy(Scene* scene, const Vector3& start, const std::vector<PatrolPointComponent*>& points, bool hasRoute = true)
 	{

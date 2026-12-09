@@ -17,13 +17,13 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	// 処理落ちやEdit中のギズモ操作で大きく動いたフレームでも、粒が塊で大量に出ないよう、1フレームに出す数の上限とする。
+	// 処理落ちやEdit中のギズモ操作で大きく動いたフレームでも、パーティクルが塊で大量に出ないよう、1フレームに出す数の上限とする。
 	constexpr int MaxEmitPerFrame = 128;
-	// 同時に存在できる粒の数の上限。Inspectorの誤入力で巨大な領域を確保しないようにする。
+	// 同時に存在できるパーティクルの数の上限。Inspectorの誤入力で巨大な領域を確保しないようにする。
 	constexpr int MaxParticleCapacity = 4096;
 	// 発生元が床へわずかに埋まっていても床を見つけられるよう、この高さだけ上からレイを飛ばす。
 	constexpr float FloorRayStartHeight = 1.0f;
-	// 発生元からこの距離より下の床は、粒が届く前に寿命が尽きるとみなして探さない。
+	// 発生元からこの距離より下の床は、パーティクルが届く前に寿命が尽きるとみなして探さない。
 	constexpr float FloorSearchDistance = 100.0f;
 	// 発生方向の確認用に表示する線の長さ（ワールド単位）。
 	constexpr float DebugDirectionLength = 3.0f;
@@ -65,7 +65,7 @@ void ParticleEmitter::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
 	Simulate(deltaTime, mIsPlaying);
-	// 使い捨ての発生元は、粒が残っている間に消すと飛んでいる途中の粒まで消えるため、全て消えてから破棄する。
+	// 使い捨ての発生元は、パーティクルが残っている間に消すと飛んでいる途中のパーティクルまで消えるため、全て消えてから破棄する。
 	if (mDestroyWhenFinished && mOwner && IsFinished())
 	{
 		mOwner->Destroy();
@@ -80,7 +80,7 @@ void ParticleEmitter::StartEditor()
 
 void ParticleEmitter::UpdateEditor(float deltaTime)
 {
-	// Pause中もここが呼ばれるが、ゲームの時間が止まっているので粒も止めたままにする。
+	// Pause中もここが呼ばれるが、ゲームの時間が止まっているのでパーティクルも止めたままにする。
 	if (!SceneManager::GetInstance().IsEditMode())
 	{
 		return;
@@ -122,9 +122,9 @@ void ParticleEmitter::EnsureEffect()
 }
 
 /**
- * @brief 発生元の移動と粒子の寿命を進め、経過時間がなければ発生の端数も保持する
+ * @brief 発生元の移動とパーティクルの寿命を進め、経過時間がなければ発生の端数も保持する
  * @param deltaTime 経過時間（秒）
- * @param allowEmission 新しい粒の発生を許すか
+ * @param allowEmission 新しいパーティクルの発生を許すか
  */
 void ParticleEmitter::Simulate(float deltaTime, bool allowEmission)
 {
@@ -133,7 +133,7 @@ void ParticleEmitter::Simulate(float deltaTime, bool allowEmission)
 	if (dt <= 0.0f) return;
 
 	EnsureEffect();
-	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
+	// 新しいパーティクルより先に既存のパーティクルを動かし、出たフレームのパーティクルが1フレーム分進んだ位置から始まらないようにする。
 	mSystem.Update(dt);
 
 	if (!mTransform)
@@ -190,7 +190,7 @@ void ParticleEmitter::EmitBatch(int count, const Vector3& position, const Vector
 
 	// 向きの軸はローカル空間で持ち、発生元を回転させれば飛ぶ向きも一緒に回るようにする。
 	const Vector3 direction = Vector3::Transform(mDirection, mTransform->GetWorldRotation());
-	// 床の高さはまとめて出す粒で共通にし、粒ごとにレイを飛ばさずに済ませる。
+	// 床の高さはまとめて出すパーティクルで共通にし、パーティクルごとにレイを飛ばさずに済ませる。
 	const float floorHeight = mEffect->collideWithFloor ? FindFloorHeight(position) : ParticleSystem::NoFloor;
 	const Vector3 inherited = velocity * MathUtility::FiniteOr(mInheritVelocity, 0.0f);
 	const float radius = (std::max)(MathUtility::FiniteOr(mShapeRadius, 0.0f), 0.0f);
@@ -198,11 +198,11 @@ void ParticleEmitter::EmitBatch(int count, const Vector3& position, const Vector
 	mHasEmitted = true;
 	for (int index = 0; index < count; ++index)
 	{
-		// このフレームに発生元が通った線分上へ散らし、速く動く発生元やフレームレートが低い場合でも粒が1点から塊で出ないようにする。
+		// このフレームに発生元が通った線分上へ散らし、速く動く発生元やフレームレートが低い場合でもパーティクルが1点から塊で出ないようにする。
 		Vector3 spawnPosition = position - frameMove * RandomUtility::Float01();
 		if (radius > 0.0f)
 		{
-			// 全方向の円錐から向きを選び、半径は体積で一様になるよう乱数の3乗根を掛けて、球の中心に粒が集まらないようにする。
+			// 全方向の円錐から向きを選び、半径は体積で一様になるよう乱数の3乗根を掛けて、球の中心にパーティクルが集まらないようにする。
 			const Vector3 offsetDirection = ParticleSystem::CalculateConeDirection(
 				Vector3::Up, DirectX::XM_PI, RandomUtility::Float01(), RandomUtility::Float01());
 			spawnPosition += offsetDirection * (radius * std::cbrt(RandomUtility::Float01()));
@@ -225,8 +225,8 @@ float ParticleEmitter::FindFloorHeight(const Vector3& position) const
 	Physics::RaycastHit hit = Physics::Raycast(floorRay, ignoredRoot);
 	// レイの始点がColliderの内側にあると、距離0で当たる。蛇口まで覆う流しの箱の中に置いた肉のように、
 	// Colliderが見た目より大きく発生元を包んでいる場合で、その面は見た目の床と一致しない。
-	// 始点の高さを床にすると、粒が落ち始めた瞬間に空中の面で止まるため、包んでいるColliderを外してその下の床を探し直す。
-	// 流しの上で落ちた粒は流しの中へ隠れ、流しの外まで飛んだ粒は部屋の床に残る。
+	// 始点の高さを床にすると、パーティクルが落ち始めた瞬間に空中の面で止まるため、包んでいるColliderを外してその下の床を探し直す。
+	// 流しの上で落ちたパーティクルは流しの中へ隠れ、流しの外まで飛んだパーティクルは部屋の床に残る。
 	if (hit.isHit && hit.distance <= MathUtility::ZeroEpsilon && hit.hitObject)
 	{
 		hit = Physics::Raycast(floorRay, PhysicsQueryFilter{ ignoredRoot, hit.hitObject, AllLayerMask });
@@ -255,7 +255,7 @@ void ParticleEmitter::ResetEmission()
 
 bool ParticleEmitter::IsFinished() const
 {
-	// 名前に使えない文字が入っていて設定を取得できない場合は、待っても粒は出ないため終わったものとして扱う。
+	// 名前に使えない文字が入っていて設定を取得できない場合は、待ってもパーティクルは出ないため終わったものとして扱う。
 	if (!mEffect)
 	{
 		return true;
@@ -264,7 +264,7 @@ bool ParticleEmitter::IsFinished() const
 	{
 		return false;
 	}
-	// 止めてあるか、時間・移動距離・一定間隔のどれでも新しく出さない設定なら、これ以上粒は増えない。
+	// 止めてあるか、時間・移動距離・一定間隔のどれでも新しく出さない設定なら、これ以上パーティクルは増えない。
 	const bool canEmitMore = mRatePerSecond > 0.0f || mRatePerDistance > 0.0f || (mBurstInterval > 0.0f && mBurstCount > 0);
 	return !mIsPlaying || !canEmitMore;
 }
@@ -294,7 +294,7 @@ ParticleEmitter* ParticleEmitter::SpawnBurst(
 	ParticleEmitter* emitter = object->AddComponent<ParticleEmitter>();
 	emitter->mEffectName = effectName;
 	// シーンへ加わったときのStartRuntimeでPlayさせ、その時点の位置からBurst Countの分を1回だけ出す。
-	// 作った直後に出すと、加わる前に呼ばれるStartRuntimeが粒を捨ててしまうため、出すのはPlayに任せる。
+	// 作った直後に出すと、加わる前に呼ばれるStartRuntimeがパーティクルを捨ててしまうため、出すのはPlayに任せる。
 	emitter->mPlayOnStart = true;
 	emitter->mPreviewInEdit = false;
 	emitter->mRatePerSecond = 0.0f;

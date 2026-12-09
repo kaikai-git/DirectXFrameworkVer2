@@ -91,15 +91,15 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 
 /**
  * @details
- * - モデルの版を進め、以前の骨とアップロード済み姿勢の対応を破棄する
- * - 登録名からモデルを読み込み、Animator が次の後更新から評価できるよう渡す
+ * - モデルの版を進め、以前のボーンとアップロード済みポーズの対応を破棄する
+ * - キーからモデルを読み込み、Animator が次のLateUpdateから計算できるよう渡す
  * - モデルが見つかった場合だけ初期頂点とインデックス、マテリアルとシェーダーを用意する
  */
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
 	if (mCurrentModelKey != modelKey)
 	{
-		// 旧モデルの編集中のノード名を、新しいモデルの対応表として保存できないようにする。
+		// 旧モデルの編集中のノード名を、新しいモデルのボーンマッピングとして保存できないようにする。
 		mRigDraft.reset();
 		mRigEditSource.reset();
 		mRigSaveFailed = false;
@@ -158,8 +158,8 @@ void SkeletalMeshRenderer::ConnectAnimator(Animator& animator)
 
 /**
  * @details
- * - モデルの持ち主が外れて接続が空いた場合は、同じ GameObject の Animator へ入力を渡す
- * - 新しいモデルの選択が予約されていれば、後更新に間に合うように読み込む
+ * - モデルの所有者が外れて接続が空いた場合は、同じ GameObject の Animator へ入力を渡す
+ * - 新しいモデルの選択が予約されていれば、LateUpdateに間に合うように読み込む
  */
 void SkeletalMeshRenderer::UpdateModel()
 {
@@ -196,7 +196,7 @@ void SkeletalMeshRenderer::LateUpdateEditor(float deltaTime)
 void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events)
 {
 	// Edit中は聴覚などゲーム側の処理が動いておらず、ゲームに影響する音として発生させても意味が無いため、
-	// 受け取り側へは通知せず、SEだけを位置に関係なく直接鳴らす。
+	// リスナーへは通知せず、SEだけを位置に関係なく直接鳴らす。
 	for (const AnimationEventInfo& info : events)
 	{
 		if (info.animationEvent.name != PlaySEEventName)
@@ -214,8 +214,8 @@ void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEven
 
 /**
  * @details
- * - 完成した姿勢の番号を読み、頂点バッファに反映済みであれば終了する
- * - 完成した姿勢をスキニングし、姿勢がなければモデルの初期頂点に戻す
+ * - 最終ポーズの番号を読み、頂点バッファに反映済みであれば終了する
+ * - 最終ポーズをスキニングし、ポーズがなければモデルの初期頂点に戻す
  * - 更新した頂点を影と各ビューで共有する
  */
 void SkeletalMeshRenderer::UpdateSkinIfNeeded()
@@ -246,7 +246,7 @@ void SkeletalMeshRenderer::UpdateSkinIfNeeded()
 
 /**
  * @details
- * - モデルとシェーダーが使える場合だけ、完成した姿勢を描画用の頂点に反映する
+ * - モデルとシェーダーが使える場合だけ、最終ポーズを描画用の頂点に反映する
  * - サブセットごとにマテリアルとテクスチャを設定して描画する。テクスチャがなければ前回の割り当てを解除する
  */
 void SkeletalMeshRenderer::Draw(Renderer* renderer)
@@ -293,7 +293,7 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 
 /**
  * @details
- * - 影を落とすモデルに描画対象がある場合だけ、完成した姿勢を本体と共有する頂点に反映する
+ * - 影を落とすモデルに描画対象がある場合だけ、最終ポーズを本体と共有する頂点に反映する
  * - 本体と同じスキニング済み頂点を影の描画に使う
  */
 void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
@@ -305,7 +305,7 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
-	// 最初に描くパスだけが評価済みの姿勢を頂点に反映し、後続のパスでは頂点を使い回す。
+	// 最初に描くパスだけが計算済みのポーズを頂点に反映し、後続のパスでは頂点を使い回す。
 	UpdateSkinIfNeeded();
 
 	// CPUスキニング済みの頂点バッファを使うため、Shadow専用のBone Bufferは不要。
@@ -318,8 +318,8 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 
 /**
  * @details
- * - 有効な Animator が評価を終えていれば、姿勢を作った時点の配置を使う
- * - 初期姿勢と停止した姿勢には、この Renderer の後更新で確定した配置を使う
+ * - 有効な Animator が計算を終えていれば、ポーズを作った時点の配置を使う
+ * - 初期ポーズと停止したポーズには、この Renderer のLateUpdateで確定した配置を使う
  */
 Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 {
@@ -336,7 +336,7 @@ bool SkeletalMeshRenderer::IsPoseSourceOf(const Animator& animator) const
 const Animator* SkeletalMeshRenderer::FindPoseAnimator() const
 {
 	const auto* animator = mOwner->GetComponent<Animator>();
-	// 同じ GameObject の別モデル用の行列を渡すと、骨の番号とスキニング行列の対応が崩れる。
+	// 同じ GameObject の別モデル用の行列を渡すと、ボーンの番号とスキニング行列の対応が崩れる。
 	if (!animator || !IsPoseSourceOf(*animator)) return nullptr;
 	return animator;
 }
@@ -345,7 +345,7 @@ void SkeletalMeshRenderer::CaptureRenderWorld()
 {
 	if (mTransform)
 	{
-		// 停止中や未評価のモデルも、描画途中のギズモで影と本体がずれないよう配置を先に確定する。
+		// 停止中や未計算のモデルも、描画途中のギズモで影と本体がずれないよう配置を先に確定する。
 		mRenderWorld = mPoseSource->modelToOwner * mTransform->GetMutableWorldMatrix();
 	}
 }
@@ -374,7 +374,7 @@ void SkeletalMeshRenderer::UpdatePoseCorrection()
 /**
  * @details
  * - 描画設定とモデルの選択を反映する
- * - 表示中のモデルの骨対応表を編集する欄を表示する
+ * - 表示中のモデルのボーンマッピングを編集する欄を表示する
  * - Animator があればクリップのイベント編集欄を表示する
  */
 void SkeletalMeshRenderer::DebugComponent()
@@ -388,7 +388,7 @@ void SkeletalMeshRenderer::DebugComponent()
 		selectedModelKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{
-		// Inspector は影と本体の間に動くため、次の更新まではモデルと姿勢の組を保持する。
+		// Inspector は影と本体の間に動くため、次の更新まではモデルとポーズの組を保持する。
 		mPendingModelKey = std::move(selectedModelKey);
 	}
 
@@ -406,20 +406,20 @@ void SkeletalMeshRenderer::DebugComponent()
 /**
  * @details
  * - 現在のモデルの読み込み結果を取得し、未保存の候補や読み込みエラーを表示する。
- * - 役割ごとにモデルのノードを選び、選択結果は編集中の対応表に入れる。
- * - Inspector の保存操作を受けて、編集中の対応表をファイルとモデルに反映する。
+ * - 役割ごとにモデルのノードを選び、選択結果は編集中のボーンマッピングに入れる。
+ * - Inspector の保存操作を受けて、編集中のボーンマッピングをファイルとモデルに反映する。
  */
 void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 {
-	if (!mMesh || !ImGui::CollapsingHeader("骨の役割")) return;
+	if (!mMesh || !ImGui::CollapsingHeader("ボーンの役割")) return;
 	const auto asset = mMesh->GetHumanoidRigAsset();
 	if (!asset) return;
 
 	if (mRigDraft && mRigEditSource != asset)
 	{
-		// 別の Inspector が保存した対応表を、以前の対応表から作った編集内容で上書きしないようにする。
-		ImGui::TextWrapped("このモデルの対応表が別の Inspector で更新されました。");
-		if (ImGui::Button("編集を破棄して保存済みの対応表を表示"))
+		// 別の Inspector が保存したボーンマッピングを、以前のボーンマッピングから作った編集内容で上書きしないようにする。
+		ImGui::TextWrapped("このモデルのボーンマッピングが別の Inspector で更新されました。");
+		if (ImGui::Button("編集を破棄して保存済みのボーンマッピングを表示"))
 		{
 			mRigDraft.reset();
 			mRigSaveFailed = false;
@@ -431,11 +431,11 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 	const bool isSaved = asset->status == HumanoidRigFileStatus::Loaded;
 	if (asset->status == HumanoidRigFileStatus::Failed)
 	{
-		ImGui::TextWrapped("対応表の読み込みに失敗しました。モデルの骨名から推測した候補を表示しています。");
+		ImGui::TextWrapped("ボーンマッピングの読み込みに失敗しました。モデルのボーン名から推測した候補を表示しています。");
 	}
 	else if (!isSaved)
 	{
-		ImGui::TextWrapped("このモデルには保存済みの対応表がありません。推測した候補を表示しています。");
+		ImGui::TextWrapped("このモデルには保存済みのボーンマッピングがありません。推測した候補を表示しています。");
 	}
 
 	bool hasUnresolvedNode = false;
@@ -456,7 +456,7 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 		{
 			if (!mRigDraft)
 			{
-				// 保存済みの対応表は複数の Animator が読むため、Inspector は専用のコピーを編集する。
+				// 保存済みのボーンマッピングは複数の Animator が読むため、Inspector は専用のコピーを編集する。
 				mRigDraft = *asset->rig;
 				for (const auto& [unresolvedRole, name] : asset->unresolvedNodes)
 					mRigDraft->SetNodeName(unresolvedRole, name);
@@ -472,11 +472,11 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 	}
 
 	ImGui::BeginDisabled(hasUnresolvedNode || (isSaved && !mRigDraft));
-	if (ImGui::Button("対応表を保存"))
+	if (ImGui::Button("ボーンマッピングを保存"))
 	{
 		if (ResourceManager::SaveHumanoidRig(*mMesh, mRigDraft ? *mRigDraft : *asset->rig))
 		{
-			// 次の Inspector 描画から全インスタンスが共有する保存済みの対応表を表示する。
+			// 次の Inspector 描画から全インスタンスが共有する保存済みのボーンマッピングを表示する。
 			mRigDraft.reset();
 			mRigSaveFailed = false;
 		}
@@ -486,7 +486,7 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 		}
 	}
 	ImGui::EndDisabled();
-	if (mRigSaveFailed) ImGui::TextWrapped("対応表を保存できませんでした。%s", asset->filePath.c_str());
+	if (mRigSaveFailed) ImGui::TextWrapped("ボーンマッピングを保存できませんでした。%s", asset->filePath.c_str());
 }
 
 /**
@@ -526,7 +526,7 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor(Animator& animator)
 /**
  * @details
  * - 登録プロパティから描画設定を取得する
- * - モデルの登録名を追加する
+ * - モデルのキーを追加する
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
@@ -538,7 +538,7 @@ nlohmann::json SkeletalMeshRenderer::SaveComponent()
 /**
  * @details
  * - 指定されたモデルを準備する
- * - 描画プロパティを復元し、次の後更新で使う配置を更新する
+ * - 描画プロパティを復元し、次のLateUpdateで使う配置を更新する
  */
 void SkeletalMeshRenderer::LoadComponent(const nlohmann::json& compJson)
 {

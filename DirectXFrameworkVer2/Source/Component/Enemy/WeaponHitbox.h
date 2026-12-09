@@ -6,21 +6,21 @@
 
 class Animator;
 
-/** @brief 子のBoxColliderを親モデルの骨に合わせ、評価済みの一姿勢で攻撃を判定する */
+/** @brief 子のBoxColliderを親モデルのボーンに合わせ、計算済みの1つのポーズで攻撃を判定する */
 class WeaponHitbox : public Component
 {
 	DECLARE_COMPONENT(WeaponHitbox)
 public:
 	explicit WeaponHitbox(GameObject* owner, int updateOrder = 0);
 	/**
-	 * @brief 親の完成姿勢に刃の箱を合わせ、攻撃区間内かどうかを取得する
+	 * @brief 親の最終ポーズに刃の箱を合わせ、攻撃区間内かどうかを取得する
 	 * @param box 刃の箱の格納先（ワールド座標）
 	 * @param active その姿勢が攻撃区間内なら true
-	 * @return 刃の形状と評価済みの骨がそろっていれば true
+	 * @return 刃の形状と計算済みのボーンがそろっていれば true
 	 */
 	bool TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& active) const;
 	/**
-	 * @brief 刃と同じ完成姿勢から、遮蔽判定を始める胸の位置を求める
+	 * @brief 刃と同じ最終ポーズから、遮蔽判定を始める胸の位置を求める
 	 * @param modelHeight モデルの足元から胸までの高さ
 	 * @param chest 胸の位置の格納先（ワールド座標）
 	 * @return 対応する姿勢が評価済みなら true

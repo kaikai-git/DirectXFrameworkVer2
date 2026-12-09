@@ -172,7 +172,7 @@ void Scene::StartEditor()
  * @brief Edit中のシーンを更新する
  * @details
  * - 追加されたGameObjectを配置して、全GameObjectの編集用更新を行う
- * - 全GameObjectの編集用更新後に後更新を行い、最後に破棄予定のGameObjectを解放する
+ * - 全GameObjectの編集用更新後にLateUpdateを行い、最後に破棄予定のGameObjectを解放する
  * @param deltaTime 前フレームからの経過秒数
  */
 void Scene::UpdateEditor(float deltaTime)
@@ -195,7 +195,7 @@ void Scene::UpdateEditor(float deltaTime)
  * @brief Play中のシーンを更新する
  * @details
  * - 追加されたGameObjectを配置して、全GameObjectの通常更新を行う
- * - 全GameObjectの通常更新後に後更新を行い、最後に破棄予定のGameObjectを解放する
+ * - 全GameObjectの通常更新後にLateUpdateを行い、最後に破棄予定のGameObjectを解放する
  */
 void Scene::UpdateRuntime()
 {
@@ -206,13 +206,13 @@ void Scene::UpdateRuntime()
 		object->UpdateRuntime();
 	}
 
-	// 別のGameObjectの更新結果も使えるよう、通常更新を全員分終えてから後更新する。
+	// 別のGameObjectの更新結果も使えるよう、通常更新を全員分終えてからLateUpdateする。
 	for (auto& object : mSceneGameObjects)
 	{
 		object->LateUpdateRuntime();
 	}
 
-	// このフレームで破棄予定になったGameObjectは、後更新中に状態を確認できるよう最後に解放する。
+	// このフレームで破棄予定になったGameObjectは、LateUpdate中に状態を確認できるよう最後に解放する。
 	Destroy();
 }
 
@@ -229,8 +229,8 @@ void Scene::UpdateUnscaled()
  * @brief Pause中の編集をRuntime Sceneへ反映する
  * @details
  * - Pause中に追加されたGameObjectを配置して初期化する
- * - 全GameObjectを編集用に更新してから、経過時間0で後更新する
- * - 後更新まで終えたら破棄予定のGameObjectを解放する
+ * - 全GameObjectを編集用に更新してから、経過時間0でLateUpdateする
+ * - LateUpdateまで終えたら破棄予定のGameObjectを解放する
  * @param deltaTime SceneViewなどの編集操作に使う経過秒数
  */
 void Scene::UpdatePaused(float deltaTime)

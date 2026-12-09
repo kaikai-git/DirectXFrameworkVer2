@@ -29,7 +29,7 @@ namespace
 /**
  * @details
  * - 前腕の子孫への二重回転を除き、各関節をワールド空間へ移して腕の回転を解く。
- * - 肩から順に回して手首を目標へ近づけ、ねじれ骨に前腕の回転を伝える。
+ * - 肩から順に回して手首を目標へ近づけ、ツイストボーンに前腕の回転を伝える。
  * - 手を元の向きへ戻すか、指定された向きへ回す。
  */
 void LimbIKSolver::Apply(const SkeletalMesh& mesh, const Matrix& rootToWorld, std::vector<Matrix>& nodePose,
@@ -41,9 +41,9 @@ void LimbIKSolver::Apply(const SkeletalMesh& mesh, const Matrix& rootToWorld, st
 	// 前腕の子孫には回転が親から伝わるため、二重に回さない。
 	if (followerIndex >= 0 && IsInSubtree(mesh, arm.lower, followerIndex)) followerIndex = -1;
 
-	// ワールド空間で求めた回転を後から姿勢行列へ掛けるため、ルート空間へ戻す行列も用意する。
+	// ワールド空間で求めた回転を後からボーン行列へ掛けるため、ルート空間へ戻す行列も用意する。
 	const Matrix worldToRoot = rootToWorld.Invert();
-	// 各ノードの姿勢行列の平行移動成分は、そのノードの付け根の位置になる。
+	// 各ノードのボーン行列の平行移動成分は、そのノードの付け根の位置になる。
 	const Vector3 shoulder = (nodePose[arm.upper] * rootToWorld).Translation();
 	const Vector3 elbow = (nodePose[arm.lower] * rootToWorld).Translation();
 	const Vector3 wrist = (nodePose[arm.hand] * rootToWorld).Translation();
@@ -55,7 +55,7 @@ void LimbIKSolver::Apply(const SkeletalMesh& mesh, const Matrix& rootToWorld, st
 	}
 
 	// IKの回転はワールド空間で求めてあるため、関節の位置を中心に回すワールドの変換を作り、
-	// 「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直して、姿勢行列へ後から掛ける
+	// 「ルート→ワールド→回転→ルート」の順でルート空間の変換へ直して、ボーン行列へ後から掛ける
 	const auto rotateSubtree = [&](int nodeIndex, const Vector3& pivot, const Matrix& rotation)
 		{
 			// 関節を中心に回すため、関節を原点へ移してから回転し、元の位置へ戻す。
@@ -63,13 +63,13 @@ void LimbIKSolver::Apply(const SkeletalMesh& mesh, const Matrix& rootToWorld, st
 			mesh.TransformNodeSubtree(nodeIndex, rootToWorld * worldTransform * worldToRoot, nodePose);
 		};
 
-	// 肩を中心に上腕から先を回し、肘を新しい位置へ動かす。前腕・手・前腕と一緒に動く骨も子孫として一緒に回る。
+	// 肩を中心に上腕から先を回し、肘を新しい位置へ動かす。前腕・手・前腕と一緒に動くボーンも子孫として一緒に回る。
 	rotateSubtree(arm.upper, shoulder, solved.upperRotation);
 
 	// 新しい肘を中心に前腕から先を回し、手首を目標へ合わせる。
 	rotateSubtree(arm.lower, solved.elbowPosition, solved.lowerRotation);
-	// forearm_twist.Lのような骨は上腕の子で前腕の子ではないため、前腕の回転が伝わらない。
-	// 前腕と同じ回転を掛けないと、その骨に付いた前腕の皮がアニメーションの位置に残り、肘のあたりが裂ける。
+	// forearm_twist.Lのようなボーンは上腕の子で前腕の子ではないため、前腕の回転が伝わらない。
+	// 前腕と同じ回転を掛けないと、そのボーンに付いた前腕のスキンがアニメーションの位置に残り、肘のあたりでメッシュが裂ける。
 	if (followerIndex >= 0)
 	{
 		rotateSubtree(followerIndex, solved.elbowPosition, solved.lowerRotation);
@@ -86,7 +86,7 @@ void LimbIKSolver::Apply(const SkeletalMesh& mesh, const Matrix& rootToWorld, st
 		Vector3 scale;
 		Vector3 position;
 		Quaternion current;
-		// モデルの拡大率を取り除き、回転だけを目標のワールド回転に合わせる。
+		// モデルのスケールを取り除き、回転だけを目標のワールド回転に合わせる。
 		if (handToWorld.Decompose(scale, current, position))
 		{
 			handCorrection = Matrix::CreateFromQuaternion(current).Transpose() * Matrix::CreateFromQuaternion(*rotation);

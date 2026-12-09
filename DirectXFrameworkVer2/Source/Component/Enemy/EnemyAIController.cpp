@@ -20,7 +20,7 @@
 #include <iterator>
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -30,7 +30,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	// Play中に敵へ気付かれないまま確認作業を続けるためのデバッグ用スイッチ。
 	// 値はこのComponentではなくEnemyPerceptionDebugSettingsのstaticに持たせてJSONへ保存しない。
 	// Stopやリトライでシーンが作り直されても効き続け、かつ無効化したままの状態がシーンデータに残らないようにするため。
-	// 切り替えの効果を直下のCan See Player / Heard Soundで確かめられるよう、確認専用値より先に登録する。
+	// 切り替えの効果を直下のCan See Player / Heard Soundで確かめられるよう、表示するだけの値より先に登録する。
 	RegisterCustomProperty(PropertyFlags::Debug, []
 		{
 			//敵の視認判定消去

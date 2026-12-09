@@ -8,7 +8,7 @@ class Image;
 /**
  * @brief 操作中のデバイスに合わせて、キーボード用とゲームパッド用のキー画像を切り替える
  *
- * 取得プロンプトや長押しの案内など、押すキーを画像で示すUIで共通に使う。
+ * 取得プロンプトや長押しの操作ガイドなど、押すキーを画像で示すUIで共通に使う。
  * 画像の差し替えはテクスチャの取得を伴うため、表示先・デバイス・画像のいずれかが変わった時だけ行う。
  */
 class DeviceKeyIcon
@@ -25,7 +25,7 @@ public:
 	void Reset();
 
 private:
-	// 表示先が差し替わった場合は、同じ画像キーでも新しい部品へ設定し直す必要があるため、反映先も記録する
+	// 表示先が差し替わった場合は、同じ画像キーでも新しいUI要素へ設定し直す必要があるため、反映先も記録する
 	const Image* mAppliedTarget = nullptr;
 	DeviceType mAppliedDevice = DeviceType::GamePad;
 	std::string mAppliedIconKey;

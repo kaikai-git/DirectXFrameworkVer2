@@ -168,7 +168,7 @@ void AreaAwarenessMap::DiffusePresence(float amount)
 	for (int step = 0; step < stepCount; ++step)
 	{
 		// 流量を求める途中でノードの値を書き換えると、先に処理した隣接の結果が後の隣接に影響し、
-		// 隣接の並び順で広がり方が偏る。広げる前の値を控えておき、すべての隣接の流量を同じ時点の値から求める。
+		// 隣接の並び順で広がり方が偏る。広げる前の値をコピーしておき、すべての隣接の流量を同じ時点の値から求める。
 		mPresenceScratch.resize(mNodes.size());
 		for (std::size_t index = 0; index < mNodes.size(); ++index)
 		{

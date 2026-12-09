@@ -18,7 +18,7 @@ namespace
 	constexpr float SecondsPerMinute = 60.0f;
 
 	// 広がりきったときに、色が付き始める位置を中央よりこの距離だけ外側（負の側）へ置く。
-	// シェーダーは境界の幅に最小値を設けているため、幅0でも中央の画素まで確実に色が付くよう余裕を持たせる。
+	// シェーダーは境界の幅に最小値を設けているため、幅0でも中央のピクセルまで確実に色が付くよう余裕を持たせる。
 	constexpr float DeathSpreadEndMargin = 0.05f;
 
 	/**
@@ -43,7 +43,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */

@@ -54,7 +54,7 @@ bool ParticleEffectEditor::Draw(const char* label, std::string& effectName)
 			const std::string newName = mNewName;
 			if (library.SaveAs(effectName, newName))
 			{
-				// 別名で保存した後は新しい設定を編集できるよう、この利用者の参照先も切り替える。
+				// 別名で保存した後は新しい設定を編集できるよう、このエディターが編集する設定の参照先も切り替える。
 				effectName = newName;
 				isNameChanged = true;
 				mNewName[0] = '\0';

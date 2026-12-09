@@ -43,7 +43,7 @@ public:
 
 	/**
 	 * @brief 独自のInspector表示やJSON形式を使うPropertyを登録する
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param drawDebug Inspector上で値を表示・編集する処理
 	 * @param load JSONから値を読み込む処理
 	 * @param save 値をJSONへ書き込む処理
@@ -62,7 +62,7 @@ public:
 	 * @param speed Inspectorのドラッグ速度
 	 * @param minimum 制限する場合の最小値。範囲を使わない場合はmaximumと同じ値を指定する
 	 * @param maximum 制限する場合の最大値。範囲を使わない場合はminimumと同じ値を指定する
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterFloat(std::string key, std::string label, float& value, float speed = 0.1f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default);
 
@@ -71,7 +71,7 @@ public:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param value 設定値への参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterBool(std::string key, std::string label, bool& value, PropertyFlags flags = PropertyFlags::Default);
 
@@ -80,7 +80,7 @@ public:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param value 設定値への参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterString(std::string key, std::string label, std::string& value, PropertyFlags flags = PropertyFlags::Default);
 
@@ -89,7 +89,7 @@ public:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param reference Componentが所有する参照への参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default);
 
@@ -101,7 +101,7 @@ public:
 	 * @param speed Inspectorのドラッグ速度
 	 * @param minimum 制限する場合の各成分の最小値
 	 * @param maximum 制限する場合の各成分の最大値
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterVector3(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float speed = 0.01f, float minimum = 0.0f, float maximum = 0.0f, PropertyFlags flags = PropertyFlags::Default);
 
@@ -112,7 +112,7 @@ public:
 	 * @param value RGB値への参照
 	 * @param minimum 各色成分の最小値
 	 * @param maximum 各色成分の最大値
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param saveAsArray 既存のRGB配列形式を維持する場合はtrue
 	 */
 	void RegisterColor3(std::string key, std::string label, DirectX::SimpleMath::Vector3& value, float minimum = 0.0f, float maximum = 1.0f, PropertyFlags flags = PropertyFlags::Default, bool saveAsArray = false);
@@ -158,7 +158,7 @@ public:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param value 設定値への参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 *
 	 * 選択肢と表示名はenumの定義からmagic_enumで作るため、名前の表を用意する必要はない。
 	 * JSONには名前ではなく値の番号を保存する。名前で保存すると、enumの値をリネームしたときに保存済みのシーンが読めなくなるため。

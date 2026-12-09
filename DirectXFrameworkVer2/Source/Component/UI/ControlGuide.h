@@ -13,7 +13,7 @@ class UIText;
  *
  * 操作名の列と押すキーの列を別々のUITextで描き、キーの列だけを操作中のデバイスに合わせて差し替える。
  * 列を分けているのは、等幅でない文字が混ざってもキーの書き出し位置を縦にそろえるため。
- * 一覧の内容はInputAction::Initの割り当てを案内するものなので、割り当てを変えた時はこちらの文言も合わせる。
+ * 一覧の内容はInputAction::Initの割り当てを表示するものなので、割り当てを変えた時はこちらの文言も合わせる。
  */
 class ControlGuide : public Component
 {
@@ -22,7 +22,7 @@ class ControlGuide : public Component
 public:
 
 	ControlGuide(GameObject* owner, int updateOrder = 100);
-	/** @brief 表示部品を取得し、操作名の列を書き込む。キーの列は最初のUpdateで決める */
+	/** @brief UI要素を取得し、操作名の列を書き込む。キーの列は最初のUpdateで決める */
 	void StartRuntime() override;
 	void UpdateRuntime() override;
 
@@ -37,14 +37,14 @@ private:
 	Image* mBackground = nullptr;
 	UIText* mLabelText = nullptr;
 	UIText* mKeyText = nullptr;
-	// 前回反映した表示状態。毎フレーム同じ値を設定し直さないよう、変わった時だけ部品へ反映する。
+	// 前回反映した表示状態。毎フレーム同じ値を設定し直さないよう、変わった時だけUI要素へ反映する。
 	// Play開始直後は必ず反映させるため、未反映をstd::nulloptで表す。
 	std::optional<bool> mAppliedVisible;
 
-	/** @brief 参照先のオブジェクトから表示部品を取得する */
+	/** @brief 参照先のオブジェクトからUI要素を取得する */
 	void ResolveReferences();
 	/**
-	 * @brief 一覧を構成する部品の有効状態をまとめて切り替える
+	 * @brief 一覧を構成するUI要素の有効状態をまとめて切り替える
 	 * @param isVisible 表示するならtrue
 	 */
 	void ApplyVisible(bool isVisible);

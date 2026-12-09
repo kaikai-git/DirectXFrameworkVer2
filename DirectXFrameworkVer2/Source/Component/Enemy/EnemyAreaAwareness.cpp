@@ -78,7 +78,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序。視界（30）の後、AI（40）の前に更新し、後のフェーズで視界の結果をAIへ渡す位置に置く
  */

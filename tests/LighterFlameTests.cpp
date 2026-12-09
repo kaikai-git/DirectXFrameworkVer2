@@ -49,7 +49,7 @@ namespace
 		Flame* flame;
 	};
 
-	/** @brief 炎の子をライトより先に作り、子の走査順に依存しない実コンポーネントを組む @return 生成したライター一式 */
+	/** @brief 炎の子をライトより先に作り、子の走査順に依存しない実コンポーネントを組む @return 生成したライターのフィクスチャ */
 	Fixture MakeFixture()
 	{
 		Fixture f{};
@@ -117,7 +117,7 @@ namespace
 				Require(up.Dot(projected) > 0.9999f, "Projected world up");
 			}
 			else Require(up.Dot(Vector3::UnitZ) > 0.9999f, "Overhead camera-up fallback");
-			// V=0.9は中心原点の板ではY=-0.4となる。縮小後もその点が芯へ一致する必要がある。
+			// V=0.9は中心原点の板ポリゴンではY=-0.4となる。縮小後もその点が芯へ一致する必要がある。
 			const Vector3 root = Vector3::Transform(Vector3(0, -0.4f, 0), world);
 			Require(Vector3::Distance(root, anchor) < 0.00001f, "Anchor cannot move");
 		}

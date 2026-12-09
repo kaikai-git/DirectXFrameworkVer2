@@ -4,7 +4,7 @@
 #include <SimpleMath.h>
 #include <cstdint>
 
-/** @brief 姿勢を計算したときの現在のクリップ。クリップを再読込しても、姿勢を評価した時点の時刻と区間を保持する */
+/** @brief ポーズを計算したときの現在のクリップ。クリップを再読込しても、ポーズを計算した時点の時刻と区間を保持する */
 struct PosedClipTime
 {
 	std::string clipKey;
@@ -17,11 +17,11 @@ struct PosedClipTime
 	bool hasReachedEnd = false;	///< シークでは立てず、ループしない自然再生で終端に達したときだけ立てる
 };
 
-/** @brief 骨の姿勢を評価した時点の配置と再生情報 */
+/** @brief ボーンのポーズを計算した時点の配置と再生情報 */
 struct PoseRecord
 {
-	std::uint64_t serial = 0;	///< 0はまだ評価されていない姿勢
-	std::uint64_t continuityId = 0;	///< シークや再生の切り直しをまたいで骨を補間しないための番号
+	std::uint64_t serial = 0;	///< 0はまだ計算されていないポーズ
+	std::uint64_t continuityId = 0;	///< シークや再生の切り直しをまたいでボーンを補間しないための番号
 	DirectX::SimpleMath::Matrix modelToWorld = DirectX::SimpleMath::Matrix::Identity;
 	std::optional<PosedClipTime> currentClipTime;	///< フェード中は切り替え先を記録する。クリップがないときは空
 };

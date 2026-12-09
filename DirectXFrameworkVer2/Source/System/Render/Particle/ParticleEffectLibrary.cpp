@@ -68,7 +68,7 @@ bool ParticleEffectLibrary::SaveAs(const std::string& sourceName, const std::str
 	auto existing = mEffects.find(newName);
 	if (existing != mEffects.end())
 	{
-		// 既に誰かが使っている名前へ上書き保存した場合も、取得済みの利用者が新しい値を見るよう中身を書き換える。
+		// 既に誰かが使っている名前へ上書き保存した場合も、取得済みの参照元が新しい値を見るよう中身を書き換える。
 		*existing->second = *copied;
 	}
 	else

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include	<assimp/Importer.hpp>		//ファイルを解析する
 #include	<assimp/scene.h>			//読み込んだデータを格納する構造（aiScene)
-#include	<assimp/postprocess.h>		//三角化や法線を生成する仕上げ用のオプション
+#include	<assimp/postprocess.h>		//三角化や法線の生成を行う後処理のオプション
 #include	<assimp/cimport.h>			//C言語用
 #include	<vector>
 #include	<memory>

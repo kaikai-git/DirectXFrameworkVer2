@@ -113,7 +113,7 @@ namespace
 		return result;
 	}
 
-	/** @brief テストで作る捜索ステートと、その動作に要るAIの部品 */
+	/** @brief テストで作る捜索ステートと、その動作に要るAIのコンポーネント */
 	struct SearchRig
 	{
 		EnemyAIBlackBoard blackboard;
@@ -122,9 +122,9 @@ namespace
 	};
 
 	/**
-	 * @brief 最後に見た位置を探す捜索（存在確率を使わない）を動かすための部品を用意する
+	 * @brief 最後に見た位置を探す捜索（存在確率を使わない）を動かすためのコンポーネントを用意する
 	 * @param peekScene 覗き込みを確かめるWarden
-	 * @param rig 用意する部品の格納先。ステートが部品を指すため、呼び出し側が持つ
+	 * @param rig 用意するコンポーネントの格納先。ステートがコンポーネントを指すため、呼び出し側が持つ
 	 */
 	void PrepareSearch(const PeekScene& peekScene, SearchRig& rig)
 	{

@@ -94,9 +94,9 @@ namespace
 	}
 
 	/**
-	 * @brief 計算結果の回転を、TwoBoneIKResultの説明どおりの順で元の骨へ掛ける
+	 * @brief 計算結果の回転を、TwoBoneIKResultの説明どおりの順で元のボーンへ掛ける
 	 *
-	 * 手順3で骨へ掛けるときと同じ掛け方をして、回転だけから肘と手首が正しい位置へ来るかを確かめるために使う。
+	 * 手順3でボーンへ掛けるときと同じ掛け方をして、回転だけから肘と手首が正しい位置へ来るかを確かめるために使う。
 	 * @param shoulder アニメーションでの肩の位置
 	 * @param elbow アニメーションでの肘の位置
 	 * @param wrist アニメーションでの手首の位置
@@ -124,7 +124,7 @@ namespace
 	}
 
 	/**
-	 * @brief 解けた結果の回転を骨へ掛けたとき、骨の長さが保たれ、結果の位置と一致するかを確かめる
+	 * @brief 解けた結果の回転をボーンへ掛けたとき、ボーンの長さが保たれ、結果の位置と一致するかを確かめる
 	 * @param shoulder アニメーションでの肩の位置
 	 * @param elbow アニメーションでの肘の位置
 	 * @param wrist アニメーションでの手首の位置
@@ -146,7 +146,7 @@ namespace
 		Vector3 movedWrist;
 		ApplyRotations(shoulder, elbow, wrist, result, movedElbow, movedWrist);
 
-		// 回転は骨の向きだけを変えるため、掛けた後も上腕と前腕の長さは元のままでなければならない。
+		// 回転はボーンの向きだけを変えるため、掛けた後も上腕と前腕の長さは元のままでなければならない。
 		const float upperLength = (elbow - shoulder).Length();
 		const float lowerLength = (wrist - elbow).Length();
 		Require(std::fabs((movedElbow - shoulder).Length() - upperLength) <= PositionTolerance,
@@ -154,7 +154,7 @@ namespace
 		Require(std::fabs((movedWrist - movedElbow).Length() - lowerLength) <= PositionTolerance,
 			label + ": the forearm must keep its length");
 
-		// 骨へ掛けるのは位置ではなく回転なので、回転から求めた位置が結果の位置とずれると、表示される腕が目標から外れる。
+		// ボーンへ掛けるのは位置ではなく回転なので、回転から求めた位置が結果の位置とずれると、表示される腕が目標から外れる。
 		Require(IsNear(movedElbow, result.elbowPosition), label + ": the upper rotation must move the elbow to elbowPosition");
 		Require(IsNear(movedWrist, result.wristPosition), label + ": the lower rotation must move the wrist to wristPosition");
 	}
@@ -162,7 +162,7 @@ namespace
 	/**
 	 * @brief 解けなかった結果が、回転なし・アニメーションの位置のままになっているかを確かめる
 	 *
-	 * 呼び出し側は、失敗しても結果をそのまま骨へ掛けて姿勢が変わらないことを前提にできる必要がある。
+	 * 呼び出し側は、失敗しても結果をそのままボーンへ掛けてポーズが変わらないことを前提にできる必要がある。
 	 * @param result SolveTwoBoneIKがfalseを返したときの計算結果
 	 * @param elbow アニメーションでの肘の位置
 	 * @param wrist アニメーションでの手首の位置
@@ -193,7 +193,7 @@ namespace
 		return (elbow - shoulder).Length() + (wrist - elbow).Length();
 	}
 
-	/** @brief 届く目標なら、骨の長さを保ったまま手首が目標に重なることを確かめる */
+	/** @brief 届く目標なら、ボーンの長さを保ったまま手首が目標に重なることを確かめる */
 	void TestReachableTargets()
 	{
 		// 天板の高さに合わせて手を上下させる場面と、手をつく位置が横にずれる場面。
@@ -216,7 +216,7 @@ namespace
 	}
 
 	/**
-	 * @brief 目標が今の手首と同じなら、腕の姿勢を変えないことを確かめる
+	 * @brief 目標が今の手首と同じなら、腕のポーズを変えないことを確かめる
 	 *
 	 * IKを効かせ始めた瞬間に腕が跳ねないよう、目標がアニメーションの手首と一致するときは回転が無い必要がある。
 	 */
@@ -298,7 +298,7 @@ namespace
 			"A near target must stop at the folded distance");
 	}
 
-	/** @brief 1を超える割合や有限でない割合は1として扱い、骨より長く伸ばさないことを確かめる */
+	/** @brief 1を超える割合や有限でない割合は1として扱い、ボーンより長く伸ばさないことを確かめる */
 	void TestOutOfRangeReachRatio()
 	{
 		const Vector3 target = PeekWrist + Vector3(0.0f, 0.0f, -0.60f);
@@ -338,7 +338,7 @@ namespace
 		Require(result.elbowPosition.x > 0.0f, "The elbow must bend toward the side of the forearm");
 	}
 
-	/** @brief 向きが定まらない入力ではfalseを返し、結果がアニメーションの姿勢のままになることを確かめる */
+	/** @brief 向きが定まらない入力ではfalseを返し、結果がアニメーションのポーズのままになることを確かめる */
 	void TestUnsolvableInputs()
 	{
 		struct UnsolvableCase
@@ -367,7 +367,7 @@ namespace
 	}
 
 	/**
-	 * @brief 乱数で作った多数の腕と目標で、解けた結果がいつも骨の長さを保ち、目標へ届くことを確かめる
+	 * @brief 乱数で作った多数の腕と目標で、解けた結果がいつもボーンの長さを保ち、目標へ届くことを確かめる
 	 *
 	 * 手で選んだ配置だけでは、肘が線に近い・腕がほぼまっすぐなど、誤差が出やすい配置を見落とすため。
 	 * 失敗したときに同じ配置で調べ直せるよう、乱数の種は固定する。
@@ -388,14 +388,14 @@ namespace
 			const Vector3 shoulder = randomVector();
 			const Vector3 elbow = shoulder + randomVector();
 			const Vector3 wrist = elbow + randomVector();
-			// 近すぎて折りたたんでも届かない目標と、遠すぎて届かない目標も混ざるよう、腕の長さと同じくらいの範囲から選ぶ。
+			// 近すぎて折りたたんでも届かない目標と、遠すぎて届かない目標も含まれるよう、腕の長さと同じくらいの範囲から選ぶ。
 			const Vector3 target = shoulder + randomVector() * 1.5f;
 			const std::string label = "Random arm " + std::to_string(index);
 
 			TwoBoneIKResult result;
 			if (!SolveTwoBoneIK(shoulder, elbow, wrist, target, PeekReachRatio, result))
 			{
-				// 解けなかった配置では、結果が元の姿勢のままであることだけを確かめ、位置の確認は行わない。
+				// 解けなかった配置では、結果が元のポーズのままであることだけを確かめ、位置の確認は行わない。
 				RequireUntouchedResult(result, elbow, wrist, label);
 				continue;
 			}
@@ -409,7 +409,7 @@ namespace
 			}
 		}
 
-		// 解けないのは骨の長さが無い・一直線に並ぶなどの特殊な配置だけなので、乱数の配置はほぼすべて解ける。
+		// 解けないのはボーンの長さが無い・一直線に並ぶなどの特殊な配置だけなので、乱数の配置はほぼすべて解ける。
 		Require(solvedCount >= CaseCount * 99 / 100, "Almost every random arm must be solved");
 	}
 
@@ -447,7 +447,7 @@ namespace
 }
 
 /**
- * @brief Two Bone IKの計算結果を、骨へ回転を掛けた位置で検証する
+ * @brief Two Bone IKの計算結果を、ボーンへ回転を掛けた位置で検証する
  * @return すべて成功した場合は0
  */
 int main()

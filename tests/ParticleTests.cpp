@@ -63,7 +63,7 @@ namespace
 		return effect;
 	}
 
-	/** @brief 位置・速度・寿命・床の高さを指定した粒を作る */
+	/** @brief 位置・速度・寿命・床の高さを指定したパーティクルを作る */
 	ParticleSystem::Particle MakeParticle(const Vector3& position, const Vector3& velocity, float lifetime, float floorHeight = ParticleSystem::NoFloor)
 	{
 		ParticleSystem::Particle particle;
@@ -190,7 +190,7 @@ namespace
 		Require(Near(system.GetParticles().front().velocity.x, 10.0f * std::exp(-0.2f)) && Near(system.GetParticles().front().rotation, 0.2f),
 			"Air drag decay and rotation");
 
-		// 寿命の短い粒が前後にあっても、残る粒は詰めた後も正しく更新される。
+		// 寿命の短いパーティクルが前後にあっても、残るパーティクルは詰めた後も正しく更新される。
 		system.Clear();
 		system.SetEffect(MakeMotionEffect(0.0f, 0.0f));
 		system.EmitParticle(MakeParticle(Vector3::Zero, Vector3::Zero, 0.05f));
@@ -208,7 +208,7 @@ namespace
 		const auto& bounced = system.GetParticles().front();
 		Require(Near(bounced.position.y, 0.0f) && Near(bounced.velocity.y, 10.0f) && Near(bounced.velocity.x, 5.0f), "Floor bounce");
 
-		// 床と跳ね返らない設定や、床が無い粒はそのまま落ちる。
+		// 床と跳ね返らない設定や、床が無いパーティクルはそのまま落ちる。
 		system.Clear();
 		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, false));
 		system.EmitParticle(MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(0.0f, -20.0f, 0.0f), 1.0f, 0.0f));
@@ -218,7 +218,7 @@ namespace
 		system.Update(0.1f);
 		Require(system.GetParticles()[0].position.y < 0.0f && system.GetParticles()[1].position.y < 0.0f, "Without floor collision particles fall through");
 
-		// 処理落ちの長いフレームでも0.1秒分しか進めず、寿命1秒の粒が一度に消えたり遠くへ飛んだりしない。
+		// 処理落ちの長いフレームでも0.1秒分しか進めず、寿命1秒のパーティクルが一度に消えたり遠くへ飛んだりしない。
 		system.Clear();
 		system.EmitParticle(MakeParticle(Vector3::Zero, Vector3(10.0f, 0.0f, 0.0f), 1.0f));
 		system.Update(5.0f);
@@ -226,14 +226,14 @@ namespace
 		system.Update(std::numeric_limits<float>::quiet_NaN());
 		Require(Near(system.GetParticles().front().age, 0.1f), "NaN frame time is ignored");
 
-		// 上限に達したら新しい粒は出さず、上限を下げたら超えた分を捨てる。
+		// 上限に達したら新しいパーティクルは出さず、上限を下げたら超えた分を捨てる。
 		ParticleSystem limited(2);
 		limited.SetEffect(MakeMotionEffect(0.0f, 0.0f));
 		Require(limited.Emit(Vector3::Zero, Vector3::Up) && limited.Emit(Vector3::Zero, Vector3::Up), "Fill capacity");
 		Require(!limited.Emit(Vector3::Zero, Vector3::Up), "Emit beyond capacity is rejected");
 		limited.SetCapacity(1);
 		Require(limited.GetParticles().size() == 1 && limited.GetCapacity() == 1, "Lowering capacity trims particles");
-		// 寿命0の粒は1フレームも見えないため、空きがあっても出さない。
+		// 寿命0のパーティクルは1フレームも見えないため、空きがあっても出さない。
 		ParticleSystem empty(2);
 		Require(!empty.EmitParticle(MakeParticle(Vector3::Zero, Vector3::Zero, 0.0f)) && empty.GetParticles().empty(), "Zero lifetime is rejected");
 	}
@@ -278,7 +278,7 @@ namespace
 	}
 
 	/**
-	 * @brief カメラを向いた板・速度へ伸びる板の頂点と、乗算済みの頂点色を確かめる
+	 * @brief ビルボード・速度へ伸びる板ポリゴンの頂点と、乗算済みの頂点色を確かめる
 	 */
 	void TestVertices()
 	{
@@ -315,7 +315,7 @@ namespace
 		Require(Near(vertices.front().color.A(), 0.4f) && Near(vertices.front().color.R(), 0.8f), "Alpha blend keeps coverage in alpha");
 		Require(Near(maximum.x - minimum.x, 2.0f), "Size scales over the lifetime");
 
-		// 90度回した板は、UVの右方向が画面の上を向く。
+		// 90度回した板ポリゴンは、UVの右方向が画面の上を向く。
 		effect.endSizeScale = 1.0f;
 		particle.age = 0.0f;
 		particle.rotation = DirectX::XM_PIDIV2;
@@ -324,7 +324,7 @@ namespace
 		Require(Near(vertices[1].position.y - vertices[0].position.y, 1.0f) && Near(vertices[1].position.x, vertices[0].position.x),
 			"Rotation turns the billboard");
 
-		// 上へ速さ40で飛ぶ粒は、0.025秒分の長さ1だけ下へ尾を引き、幅は画面の横方向へ0.1になる。
+		// 上へ速さ40で飛ぶパーティクルは、0.025秒分の長さ1だけ下へ尾を引き、幅は画面の横方向へ0.1になる。
 		effect.renderMode = ParticleRenderMode::Streak;
 		effect.streakSeconds = 0.025f;
 		particle = MakeParticle(Vector3::Zero, Vector3(0.0f, 40.0f, 0.0f), 1.0f);
@@ -339,7 +339,7 @@ namespace
 			Require(Near(vertex.uv.y, vertex.position.y >= -0.5f ? 0.0f : 1.0f), "Head has V=0 and tail has V=1");
 		}
 
-		// カメラへ真っすぐ飛ぶ粒や止まった粒でも、NaNを出さずに板を作る。
+		// カメラへ真っすぐ飛ぶパーティクルや止まったパーティクルでも、NaNを出さずに板ポリゴンを作る。
 		for (const Vector3& velocity : { Vector3(0.0f, 0.0f, -40.0f), Vector3::Zero })
 		{
 			vertices.clear();
@@ -388,7 +388,7 @@ namespace
 	}
 
 	/**
-	 * @brief 画像をタイルに分ける設定の保存と補正、粒ごとのタイルの選び方、UVの移し方を確かめる
+	 * @brief 画像をタイルに分ける設定の保存と補正、パーティクルごとのタイルの選び方、UVの移し方を確かめる
 	 */
 	void TestTextureTiles()
 	{
@@ -426,7 +426,7 @@ namespace
 			Require(Near(minimumU, 0.25f) && Near(maximumU, 0.5f) && Near(minimumV, 0.5f) && Near(maximumV, 1.0f), "Variant picks its tile");
 		}
 
-		// 発生させた粒はタイルの範囲の番号を持ち、同じ形ばかりにならない。
+		// 発生させたパーティクルはタイルの範囲の番号を持ち、同じ形ばかりにならない。
 		ParticleSystem system(128);
 		system.SetEffect(std::make_shared<ParticleEffect>(effect));
 		for (int index = 0; index < 128; ++index)
@@ -442,7 +442,7 @@ namespace
 		Require(std::count_if(usage.begin(), usage.end(), [](int count) { return count > 0; }) >= 4, "Particles use several tiles");
 	}
 
-	/** @brief 床で跳ねた粒は、床に沿った速さと同じ割合で回転も弱まり、空中では弱まらないことを確かめる */
+	/** @brief 床で跳ねたパーティクルは、床に沿った速さと同じ割合で回転も弱まり、空中では弱まらないことを確かめる */
 	void TestBounceDampsRotation()
 	{
 		ParticleSystem system(4);
@@ -454,12 +454,12 @@ namespace
 		system.EmitParticle(landing);
 		system.EmitParticle(airborne);
 		system.Update(0.1f);
-		// 跳ね返りの摩擦は0.5なので、床に当たった粒の回転は半分になる。
+		// 跳ね返りの摩擦は0.5なので、床に当たったパーティクルの回転は半分になる。
 		Require(Near(system.GetParticles()[0].angularSpeed, 2.0f), "Bounce damps rotation by the friction");
 		Require(Near(system.GetParticles()[1].angularSpeed, 4.0f), "Airborne particles keep spinning");
 	}
 
-	/** @brief 時間ゼロの更新で、次の粒の発生に必要な端数と発生済みの粒の寿命を保持する */
+	/** @brief 時間ゼロの更新で、次のパーティクルの発生に必要な端数と発生済みのパーティクルの寿命を保持する */
 	void TestZeroTimeKeepsEmissionProgress()
 	{
 		GameObject object;
@@ -553,7 +553,7 @@ namespace
 			isBroken = scene->FindGameObject("Bottle") == nullptr;
 		}
 		Require(isBroken, "Thrown bottle must break on the floor");
-		// 割れたフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+		// 割れたフレームに作った発生元は、次の更新でシーンへ加わってパーティクルを出す。
 		StepRuntime(scene, DeltaTime);
 		ParticleEmitter* shards = FindBurst(scene, "Particle_GlassShard");
 		ParticleEmitter* glints = FindBurst(scene, "Particle_GlassGlint");
@@ -589,21 +589,21 @@ namespace
 		Require(Near(none.y, 1.0f), "Zero biases spray straight up");
 	}
 
-	/** @brief 粒が一人称の視界にどれだけ映り、どれだけカメラのすぐ前を横切ったか */
+	/** @brief パーティクルが一人称の視界にどれだけ映り、どれだけカメラのすぐ前を横切ったか */
 	struct ViewCoverage
 	{
-		float visibleRatio = 0.0f;		//4フレーム以上、視界に映った粒の割合
-		float nearCameraRatio = 0.0f;	//カメラから1単位以内まで近づいた粒の割合。多いと太い線が画面を覆う
+		float visibleRatio = 0.0f;		//4フレーム以上、視界に映ったパーティクルの割合
+		float nearCameraRatio = 0.0f;	//カメラから1単位以内まで近づいたパーティクルの割合。多いと太い線が画面を覆う
 	};
 
 	/**
-	 * @brief 粒を寿命の短い分だけ動かし、指定したカメラの視界への映り方を数える
+	 * @brief パーティクルを寿命の短い分だけ動かし、指定したカメラの視界への映り方を数える
 	 *
-	 * 粒は消えると並びが詰まり番号で追えなくなるため、最も短い寿命の間だけ数える。
+	 * パーティクルは消えると並びが詰まり番号で追えなくなるため、最も短い寿命の間だけ数える。
 	 * @param emitter 動かす発生元
 	 * @param eye カメラのワールド座標
 	 * @param rotation カメラのワールド回転
-	 * @return 視界に映った粒とカメラのすぐ前を横切った粒の割合
+	 * @return 視界に映ったパーティクルとカメラのすぐ前を横切ったパーティクルの割合
 	 */
 	ViewCoverage MeasureViewCoverage(ParticleEmitter& emitter, const Vector3& eye, const Quaternion& rotation)
 	{
@@ -733,7 +733,7 @@ namespace
 			Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
 			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);
 
-			// 当たったフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+			// 当たったフレームに作った発生元は、次の更新でシーンへ加わってパーティクルを出す。
 			StepRuntime(scene, 0.0f);
 			ParticleEmitter* blood = FindBurst(scene, bloodName);
 			ParticleEmitter* mist = FindBurst(scene, mistName);
@@ -751,7 +751,7 @@ namespace
 			const ViewCoverage coverage = MeasureViewCoverage(*blood, eye, cameraRotation);
 			std::cout << "attack blood (pitch " << pitch << "): visible " << coverage.visibleRatio << ", near camera " << coverage.nearCameraRatio << '\n';
 			Require(coverage.visibleRatio >= 0.6f, "Player sees most of the blood wherever they look");
-			// 視点へ向けて飛ばすが、太い線で画面が埋まらないよう、カメラのすぐ前まで来る粒は一部にとどめる。
+			// 視点へ向けて飛ばすが、太い線で画面が埋まらないよう、カメラのすぐ前まで来るパーティクルは一部にとどめる。
 			Require(coverage.nearCameraRatio <= 0.3f, "Blood does not cover the camera");
 		}
 
@@ -815,7 +815,7 @@ namespace
 		}
 		Require(hasChopped, "Cook animation reaches the first chop");
 
-		// イベントのフレームに作った発生元は、次の更新でシーンへ加わって粒を出す。
+		// イベントのフレームに作った発生元は、次の更新でシーンへ加わってパーティクルを出す。
 		StepRuntime(scene, 0.0f);
 		ParticleEmitter* blood = FindBurst(scene, bloodName);
 		ParticleEmitter* mist = FindBurst(scene, mistName);
@@ -896,7 +896,7 @@ namespace
 				std::size_t emittedCount = 0;
 				for (const auto& spark : sparks)
 				{
-					// 発生したフレームでは既存の粒を先に進めるので、経過時間0の粒だけを記録する。
+					// 発生したフレームでは既存のパーティクルを先に進めるので、経過時間0のパーティクルだけを記録する。
 					if (spark.age != 0.0f) continue;
 					++emittedCount;
 					positions << ' ' << spark.position.x << ' ' << spark.position.y << ' ' << spark.position.z;
@@ -963,13 +963,13 @@ namespace
 			Require((spark.position - enemy->GetTransform()->GetWorldPosition()).Length() < 40.0f, "Sparks must start near the enemy");
 		}
 
-		// アニメーションも移動も止めると刃先が動かないため、新しい粒は出ず、残りも寿命の上限0.55秒を過ぎて消える。
+		// アニメーションも移動も止めると刃先が動かないため、新しいパーティクルは出ず、残りも寿命の上限0.55秒を過ぎて消える。
 		playback->Pause();
 		StepEnemy(enemy, renderer, Vector3::Zero, 40);
 		Require(emitter->IsTouchingFloor() && emitter->GetSparks().GetParticles().empty() && emitter->GetGlows().GetParticles().empty(),
 			"Standing still must stop the sparks and the glow");
 
-		// 床の上10単位へ浮かせて歩くと、刃が床に届かないため粒は出ない。
+		// 床の上10単位へ浮かせて歩くと、刃が床に届かないためパーティクルは出ない。
 		playback->Play();
 		enemy->GetTransform()->SetWorldPosition(enemyPosition + Vector3(0.0f, 10.0f, 0.0f));
 		const std::size_t liftedCount = StepEnemy(enemy, renderer, forward * 14.0f, 40);
@@ -980,7 +980,7 @@ namespace
 	}
 
 	/**
-	 * @brief ParticleSceneがEdit中から粒を出し、Play中は往復する敵の鉈から火花が出ることを確かめる
+	 * @brief ParticleSceneがEdit中からパーティクルを出し、Play中は往復する敵の鉈から火花が出ることを確かめる
 	 * @param renderer スキニングに使うRenderer
 	 */
 	void TestParticleScene(Renderer& renderer)
@@ -1009,7 +1009,7 @@ namespace
 		auto* dustEmitter = dustPreview->GetComponent<ParticleEmitter>();
 		Require(sparkEmitter && dustEmitter && sparkEmitter->GetEffectName() == "CleaverSpark", "Previews use the saved effects");
 
-		// Edit中もPreviewInEditの発生元は粒を出し続ける。煙は1.5秒ごとに12粒まとめて出し、時間による発生は無い。
+		// Edit中もPreviewInEditの発生元はパーティクルを出し続ける。煙は1.5秒ごとに12パーティクルまとめて出し、時間による発生は無い。
 		for (int frame = 0; frame < 100; ++frame)
 		{
 			sparkEmitter->UpdateEditor(DeltaTime);

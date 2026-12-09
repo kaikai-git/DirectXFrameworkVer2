@@ -11,7 +11,7 @@
 void Require(bool ok, const char* message) { if (!ok) throw std::runtime_error(message); }
 
 /**
- * @brief 本番のSetGPUで設定したSRVを取得し、最小ミップの画素まで確認する
+ * @brief 本番のSetGPUで設定したSRVを取得し、最小ミップのピクセルまで確認する
  * @param texture 検証する読み込み済みテクスチャ
  */
 void VerifyMipChain(Texture& texture)

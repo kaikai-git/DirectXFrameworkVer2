@@ -19,7 +19,7 @@ VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, int updateOrder)
 
 	RegisterFloatProperty("RemoveDuration", "取り外し時間 (秒)", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
 	RegisterStringProperty("RequiredItemId", "必要なアイテムID", mRequiredItemId);
-	RegisterStringProperty("PromptName", "案内に表示する名前", mPromptName);
+	RegisterStringProperty("PromptName", "プロンプトに表示する名前", mPromptName);
 
 	// 進行はPlayごとに最初からやり直すため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
@@ -121,7 +121,7 @@ void VentCoverBehaviour::SetRemoveSoundPlaying(bool shouldPlay)
 
 bool VentCoverBehaviour::CanHoldProgress(const GameObject* interactor) const
 {
-	// 調査レイは無効なComponentにも通知を送るため、無効化したカバーは外せず案内も出さないようここで止める。
+	// 調査レイは無効なComponentにも通知を送るため、無効化したカバーは外せずプロンプトも出さないようここで止める。
 	return mIsEnabled && !mIsRemoved && IsHoldingRequiredItem(interactor);
 }
 

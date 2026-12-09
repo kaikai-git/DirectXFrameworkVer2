@@ -10,17 +10,17 @@ struct AnimationClip;
 /**
  * @brief クリップ内で足音を鳴らす時刻や、武器の当たり判定が有効な区間を指定する
  *
- * 足音などのイベントでは、再生が指定時刻を通過すると、Animatorが同じGameObjectの受け取り側へ通知する。
- * UnityのAnimationEventに合わせてイベント名と文字列・小数・整数の引数を持ち、引数の意味はイベント名ごとに受け取り側が決める。
+ * 足音などのイベントでは、再生が指定時刻を通過すると、Animatorが同じGameObjectのリスナーへ通知する。
+ * UnityのAnimationEventに合わせてイベント名と文字列・小数・整数の引数を持ち、引数の意味はイベント名ごとにリスナーが決める。
  */
 struct AnimationEvent
 {
 	float time = 0.0f;				///< クリップ先頭からの秒数
-	std::string name;				///< 受け取り側が処理を選ぶための名前（"PlaySE"など）
+	std::string name;				///< リスナーが処理を選ぶための名前（"PlaySE"など）
 	std::string stringParameter;	///< 文字列の引数。PlaySEでは鳴らすSEの名前
 	float floatParameter = 0.0f;	///< 小数の引数
 	int intParameter = 0;			///< 整数の引数
-	bool alwaysFire = false;		///< クロスフェード中に重みが最大でないクリップからも発火させるか。攻撃の当たり判定など、鳴らし漏れると困るイベントに使う
+	bool alwaysFire = false;		///< クロスフェード中にウェイトが最大でないクリップからも発火させるか。攻撃の当たり判定など、鳴らし漏れると困るイベントに使う
 	float duration = 0.0f;			///< クリップ内の秒で表す区間の長さ。点のイベントは0
 	bool IsRange() const { return duration > 0.0f; }
 };
@@ -38,20 +38,20 @@ inline constexpr const char* HitboxEventName = "Hitbox";
 /// AnimationEventSoundが受け取る効果音イベントの名前。stringParameterで指定したSEを、そのGameObjectの位置で鳴らす
 inline constexpr const char* PlaySEEventName = "PlaySE";
 
-/// 足が床に着いた瞬間を表すイベントの名前。鳴らす音は、移動状態などを知っている受け取り側（EnemyMoverなど）が決める
+/// 足が床に着いた瞬間を表すイベントの名前。鳴らす音は、移動状態などを知っているリスナー（EnemyMoverなど）が決める
 inline constexpr const char* FootstepEventName = "Footstep";
 
-/// 振り下ろした刃物が相手に当たった瞬間を表すイベントの名前。斬った相手は受け取り側（EnemyAttackのChop Target）が決める
+/// 振り下ろした刃物が相手に当たった瞬間を表すイベントの名前。斬った相手はリスナー（EnemyAttackのChop Target）が決める
 inline constexpr const char* ChopEventName = "Chop";
 
 /**
- * @brief 再生中に通過したイベントを、どのクリップから発火したかと一緒に受け取り側へ渡す情報
+ * @brief 再生中に通過したイベントを、どのクリップから発火したかと一緒にリスナーへ渡す情報
  */
 struct AnimationEventInfo
 {
 	AnimationEvent animationEvent;			///< 発火したイベント。通知中にエディターで一覧が編集されても影響しないよう複製を持つ
 	const AnimationClip* clip = nullptr;	///< 発火したクリップ。通知の間だけ有効
-	float weight = 0.0f;					///< 発火した時点のクリップの重み（0～1）
+	float weight = 0.0f;					///< 発火した時点のクリップのウェイト（0～1）
 };
 
 /**

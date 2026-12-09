@@ -51,7 +51,7 @@ private:
 	static dtQueryFilter CreateWalkableFilter();
 
 	dtNavMeshQuery* mNavMeshQuery = nullptr;	///<dtNavMeshに保存されているナビメッシュを使って、経路探索や位置検索を行うクラス
-	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時の完成したナビメッシュデータ
+	dtNavMesh* mNavMesh = nullptr;	///<Detourが経路探索に使用する実行時のビルド済みナビメッシュデータ
 									///<Recastナビメッシュを生成する　Detour生成されたナビメッシュ上で経路探索する
 	// NavMeshを破棄・差し替えるたびに増やす番号。
 	// NavMeshから派生データを作るComponentが、焼き直しやシーンの読み込み直しを検知して作り直すために使う。
@@ -73,7 +73,7 @@ private:
 	bool UpdateBlockCount(dtPolyRef ref, bool blocked);
 
 	/**
-	 * @brief 障害物ごとのポリゴン番号を、完成したNavMeshのポリゴン参照に変換する
+	 * @brief 障害物ごとのポリゴン番号を、ビルド済みのNavMeshのポリゴン参照に変換する
 	 * @param navMesh Recastのポリゴン順のまま作ったNavMesh
 	 * @param obstaclePolyIndices 障害物の添字ごとの、その障害物が塞ぐポリゴンの番号
 	 * @param obstacles ベイクに渡した障害物の範囲。添字はobstaclePolyIndicesと対応する

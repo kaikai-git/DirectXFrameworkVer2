@@ -66,7 +66,7 @@ namespace
 		return FloorHeight + (standingY - FloorHeight) * heightRate;
 	}
 
-	/** @brief 合成シーンで使うプレイヤー・マーカー・敵・家具の一式 */
+	/** @brief 合成シーンで使うプレイヤー・マーカー・敵・家具のフィクスチャ */
 	struct Fixture
 	{
 		Scene* scene = nullptr;
@@ -83,7 +83,7 @@ namespace
 	 * @brief しゃがみボタンを押した1フレームを進める
 	 *
 	 * 敵の視覚もマーカーのUpdateRuntimeより先に更新し、マーカー側の更新順に頼らず最新の姿勢が判定へ届くことを確かめる。
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param pressSquat このフレームでしゃがみボタンを押すか
 	 */
 	void Step(const Fixture& fixture, bool pressSquat = false)
@@ -96,7 +96,7 @@ namespace
 
 	/**
 	 * @brief 全マーカーが、現在のしゃがみ量に対応する位置にあり、横と奥行きの位置を保っていることを確かめる
-	 * @param fixture 確認する一式
+	 * @param fixture 確認するフィクスチャ
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireMarkersFollowCrouch(const Fixture& fixture, const std::string& message)
@@ -119,7 +119,7 @@ namespace
 
 	/**
 	 * @brief 全マーカーが立ち姿勢の配置と厳密に一致していることを確かめる
-	 * @param fixture 確認する一式
+	 * @param fixture 確認するフィクスチャ
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireStandingMarkers(const Fixture& fixture, const std::string& message)
@@ -133,7 +133,7 @@ namespace
 
 	/**
 	 * @brief しゃがみ・立ち上がりの遷移を最後まで進め、途中のマーカーが視点と同じ割合で滑らかに動くことを確かめる
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param expectCrouch しゃがむ遷移ならtrue、立ち上がる遷移ならfalse
 	 */
 	void RunTransition(const Fixture& fixture, bool expectCrouch)
@@ -169,7 +169,7 @@ namespace
 
 	/**
 	 * @brief 指定した高さを上面とする家具を、敵とプレイヤーの間へ置き直し、敵の視覚を判定し直す
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param topY 家具の上面のワールド座標
 	 * @return 見えているマーカーの割合
 	 */
@@ -184,7 +184,7 @@ namespace
 	/**
 	 * @brief AlphaSceneと同じ寸法のプレイヤー・マーカー・敵・家具を、空のシーンに作る
 	 * @param projectDir プロジェクトのフォルダー
-	 * @return 作成した一式
+	 * @return 作成したフィクスチャ
 	 */
 	Fixture CreateFixture(const std::filesystem::path& projectDir)
 	{

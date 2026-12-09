@@ -9,7 +9,7 @@
 
 namespace
 {
-	// 帯の断面の頂点。外側を透明にして内側へ向けて濃くすることで、細い帯でも縁がギザつかない。
+	// リボンの断面の頂点。外側を透明にして内側へ向けて濃くすることで、細いリボンでも縁がギザつかない。
 	struct RibbonEdge
 	{
 		float offset;	//幅の半分を1とした中心からの位置
@@ -17,7 +17,7 @@ namespace
 	};
 	constexpr std::array<RibbonEdge, 4> RibbonEdges = { { { -1.0f, 0.0f }, { -0.45f, 1.0f }, { 0.45f, 1.0f }, { 1.0f, 0.0f } } };
 
-	// 手元で帯の端が手に持ったアイテムのモデルへ急に現れて見えないよう、全長に対するこの割合で徐々に濃くする。
+	// 手元でリボンの端が手に持ったアイテムのモデルへ急に現れて見えないよう、全長に対するこの割合で徐々に濃くする。
 	constexpr float RibbonFadeInRange = 0.06f;
 	// 着弾点が無い軌道では、全長に対するこの割合から先を徐々に消し、そこが着弾点だと誤解されないようにする。
 	constexpr float RibbonFadeOutStart = 0.6f;
@@ -198,7 +198,7 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 		}
 		const float progress = traveledLength / totalLength;
 
-		// 前後の点を結んだ向きを接線とし、点の所で帯の向きが急に折れないようにする。
+		// 前後の点を結んだ向きを接線とし、点の所でリボンの向きが急に折れないようにする。
 		DirectX::SimpleMath::Vector3 tangent =
 			points[(std::min)(pointIndex + 1, points.size() - 1)] - points[pointIndex > 0 ? pointIndex - 1 : 0];
 		DirectX::SimpleMath::Vector3 toCamera = cameraPosition - points[pointIndex];
@@ -206,13 +206,13 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 		tangent.Normalize();
 		toCamera.Normalize();
 
-		// 接線と視線の両方に垂直な向きへ広げることで、どの角度から見ても帯の面をカメラへ向ける。
+		// 接線と視線の両方に垂直な向きへ広げることで、どの角度から見てもリボンの面をカメラへ向ける。
 		DirectX::SimpleMath::Vector3 side = tangent.Cross(toCamera);
 		// 接線と視線がほぼ平行だと外積の向きが定まらないため、外積の長さの二乗がほぼ0なら前の点の向きを使う。
 		if (side.LengthSquared() > MathUtility::ZeroEpsilon)
 		{
 			side.Normalize();
-			// 視線と接線の位置関係が入れ替わると外積の符号が反転して帯がねじれるため、前の点の向きへそろえる。
+			// 視線と接線の位置関係が入れ替わると外積の符号が反転してリボンがねじれるため、前の点の向きへそろえる。
 			if (side.Dot(previousSide) < 0.0f)
 			{
 				side = -side;
@@ -225,7 +225,7 @@ void TrajectoryRibbonRenderer::AppendRibbonVertices(
 			side = previousSide;
 		}
 
-		// 向きが定まる点が現れるまでは、断面を作れないため帯を始めない。
+		// 向きが定まる点が現れるまでは、断面を作れないためリボンを始めない。
 		if (side.LengthSquared() <= MathUtility::ZeroEpsilon)
 		{
 			continue;

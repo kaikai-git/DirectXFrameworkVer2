@@ -168,7 +168,7 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 		normal = -Vector3(cameraWorld._31, cameraWorld._32, cameraWorld._33);
 	if (normal.LengthSquared() < MathUtility::ZeroEpsilon) normal = Vector3::UnitZ;
 	normal.Normalize();
-	// 単位視線へのDotで真上の視線方向成分を取り除き、板の面内で最も上向きになる軸を得る。
+	// 単位視線へのDotで真上の視線方向成分を取り除き、板ポリゴンの面内で最も上向きになる軸を得る。
 	Vector3 up = Vector3::UnitY - normal * Vector3::UnitY.Dot(normal);
 	const float projectionLength = up.Length();
 	if (up.LengthSquared() < MathUtility::ZeroEpsilon)
@@ -191,7 +191,7 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 	const float ratio = std::clamp(projectionLength, std::clamp(MathUtility::FiniteOr(minRatio, 0.35f), 0.01f, 1.0f), 1.0f);
 	const Vector3 vertical = up * (size.y * ratio);
 	Matrix world(right * size.x, vertical, normal);
-	// 元の板は中心原点なので、画像の根元Vの位置が芯へ一致するよう縮小後の縦軸で中心をずらす。
+	// 元の板ポリゴンは中心原点なので、画像の根元Vの位置が芯へ一致するよう縮小後の縦軸で中心をずらす。
 	world.Translation(anchor + vertical * (std::clamp(MathUtility::FiniteOr(baseAnchorV, 0.9f), 0.0f, 1.0f) - 0.5f));
 	return world;
 }

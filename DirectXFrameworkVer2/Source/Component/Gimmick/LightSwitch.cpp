@@ -27,7 +27,7 @@ DirectX::SimpleMath::Vector3 LightSwitch::GetMarkerPosition() const
 	DirectX::SimpleMath::Vector3 center;
 	DirectX::SimpleMath::Vector3 top;
 	GetMarkerAnchor(center, top);
-	// 壁の向きによらずマーカーと案内が常に真上へ出るよう、オフセットはワールド空間で加える。
+	// 壁の向きによらずマーカーとプロンプトが常に真上へ出るよう、オフセットはワールド空間で加える。
 	return top + mMarkerOffset;
 }
 

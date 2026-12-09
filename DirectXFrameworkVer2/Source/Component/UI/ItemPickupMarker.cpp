@@ -51,8 +51,8 @@ void ItemPickupMarker::UpdateRuntime()
 		return;
 	}
 
-	// 取得案内へ引き継ぐ対象は、調べる操作で実際に拾われる対象と同じものにする。
-	// 照準の補正や射程・遮蔽の条件もPlayerDetectorと共通になり、案内が出ているのに拾えない状態を防ぐ。
+	// 取得プロンプトへ引き継ぐ対象は、調べる操作で実際に拾われる対象と同じものにする。
+	// 照準の補正や射程・遮蔽の条件もPlayerDetectorと共通になり、プロンプトが出ているのに拾えない状態を防ぐ。
 	const GameObject* pickupTarget = mDetector->FindInteractableObject();
 
 	const DirectX::SimpleMath::Vector3 viewPosition = viewTransform->GetWorldPosition();
@@ -70,7 +70,7 @@ void ItemPickupMarker::UpdateRuntime()
 			continue;
 		}
 
-		// アイテムやスイッチなど、白い円を出す対象だけを扱う。案内を出してよいかの条件は対象の種類ごとに違うため、
+		// アイテムやスイッチなど、白い円を出す対象だけを扱う。プロンプトを出してよいかの条件は対象の種類ごとに違うため、
 		// 対象側の判定に任せる（アイテムは取得処理がEnableを見ないため、無効なItemComponentでも対象になる）。
 		const IInteractionMarker* target = PlayerDetector::FindInteractionMarker(object);
 		if (!target || !target->IsMarkerEnabled() || !target->IsInteractionPromptAvailable())
@@ -78,7 +78,7 @@ void ItemPickupMarker::UpdateRuntime()
 			continue;
 		}
 
-		// 今すぐ調べられる対象は、表示距離や角度の外でも取得案内へ引き継ぐ対象として記録する。
+		// 今すぐ調べられる対象は、表示距離や角度の外でも取得プロンプトへ引き継ぐ対象として記録する。
 		// 調べられる範囲がマーカーの表示距離より広い場合でも、調べられるのに何も出ない状態にしない。
 		if (object == pickupTarget)
 		{

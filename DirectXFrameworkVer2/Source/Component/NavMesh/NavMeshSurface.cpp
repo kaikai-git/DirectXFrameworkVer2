@@ -233,7 +233,7 @@ bool NavMeshSurface::Build()
             return false;
         }
 
-        //完成したNavMeshのデバッグ表示を作る
+        //ビルド済みのNavMeshのデバッグ表示を作る
         if (!CreateNavMeshDebugMesh())
         {
             std::cerr << "Failed to create NavMesh debug mesh." << std::endl;
@@ -250,7 +250,7 @@ bool NavMeshSurface::Build()
 }
 
 /**
- * @brief Recast入力形状と完成したNavMeshをデバッグ描画する
+ * @brief Recast入力形状とビルド済みのNavMeshをデバッグ描画する
  * @param renderer ワールド行列を設定するレンダラー
  */
 void NavMeshSurface::DrawDebug(Renderer* renderer)
@@ -277,7 +277,7 @@ void NavMeshSurface::DrawDebug(Renderer* renderer)
         deviceContext->DrawIndexed(static_cast<UINT>( mDebugLineIndices.size()), 0, 0);
     }
 
-    // 完成したNavMeshポリゴンの輪郭を線分として描画する。
+    // ビルド済みのNavMeshポリゴンの輪郭を線分として描画する。
     if (mDrawNavMesh && mHasNavMeshDebugMesh&& !mNavMeshDebugLineIndices.empty())
     {
         Renderer::SetBlendState(BlendState::AlphaBlend);

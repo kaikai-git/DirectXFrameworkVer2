@@ -47,7 +47,7 @@ namespace
 	}
 
 	/**
-	 * @brief モデルと同じフォルダ内の骨対応表を読み込み、骨の割り当てと、Inspector に表示する読み込み状態・モデル内で特定できなかった骨名を返す
+	 * @brief モデルと同じフォルダ内のボーンマッピングを読み込み、ボーンの割り当てと、Inspector に表示する読み込み状態・モデル内で特定できなかったボーン名を返す
 	 * @param modelPath モデルファイルのパス
 	 * @param mesh ノード名を検証するための読み込み済みモデル
 	 * @return モデルと一緒に公開する読み取り専用のデータ
@@ -139,7 +139,7 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
 		{
 			auto mesh = std::make_shared<SkeletalMesh>();
 			if (!mesh->Load(path, textureDirectory)) return nullptr;
-			// キャッシュがモデルを他のスレッドに返す前に、モデルと対応表を同じ組として完成させる。
+			// キャッシュがモデルを他のスレッドに返す前に、モデルとボーンマッピングを同じ組として完成させる。
 			mesh->SetHumanoidRigAsset(LoadHumanoidRigAsset(path, *mesh));
 			return mesh;
 		});
@@ -148,7 +148,7 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
 /**
  * @details
  * - 編集された役割のノード名を、モデル内で一意に特定できるか確かめる。
- * - 対応表を .rig.json に書き、保存が成功してから新しい値を公開する。
+ * - ボーンマッピングを .rig.json に書き、保存が成功してから新しい値を公開する。
  */
 bool ResourceManager::SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig)
 {
@@ -164,7 +164,7 @@ bool ResourceManager::SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig
 		HumanoidRigAsset{current->filePath, HumanoidRigFileStatus::Loaded, std::make_shared<const HumanoidRig>(rig), {}});
 	if (!saved->rig->Save(current->filePath)) return false;
 
-	// 以前の対応表を参照中の呼び出し元が、その表を最後まで読み取れるように共有ポインタごと差し替える。
+	// 以前のボーンマッピングを参照中の呼び出し元が、そのボーンマッピングを最後まで読み取れるように共有ポインタごと差し替える。
 	mesh.SetHumanoidRigAsset(saved);
 	return true;
 }

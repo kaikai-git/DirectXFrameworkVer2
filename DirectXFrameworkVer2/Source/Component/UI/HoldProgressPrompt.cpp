@@ -51,7 +51,7 @@ void HoldProgressPrompt::UpdateRuntime()
 	{
 		mNameText->SetText(target->GetHoldPromptName());
 	}
-	// 案内を出している間にキーボードとゲームパッドを持ち替えても、押すべきキーの画像がすぐ追従するよう毎回確認する。
+	// プロンプトを出している間にキーボードとゲームパッドを持ち替えても、押すべきキーの画像がすぐ追従するよう毎回確認する。
 	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
 	SetVisible(true);
 }

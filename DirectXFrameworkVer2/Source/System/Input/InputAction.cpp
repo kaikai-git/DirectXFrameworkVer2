@@ -128,7 +128,7 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 	//しゃがみ
-	// しゃがみ操作の案内（CrouchTutorialTrigger）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
+	// しゃがみ操作の操作ガイド（CrouchTutorialTrigger）のキー画像はこの割り当てを表示するため、変更時は画像も合わせる。
 	{
 		//キーしゃがみ
 		Binding keySquat;
@@ -149,7 +149,7 @@ void InputAction::Init(InputSystem* system)
 	}
 
 	//インタラクト
-	// 取得プロンプトと長押しの案内（HoldProgressPrompt）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
+	// 取得プロンプトと長押しの操作ガイド（HoldProgressPrompt）のキー画像はこの割り当てを表示するため、変更時は画像も合わせる。
 	{
 		//キーインタラクト
 		Binding keyInteract;

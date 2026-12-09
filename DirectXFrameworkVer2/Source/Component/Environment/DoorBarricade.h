@@ -54,7 +54,7 @@ private:
 	int mPlankCount = 3;											//打ち付ける板の枚数
 	float mPryDuration = 6.0f;										//すべての板を外すまでに調べ続ける秒数
 	std::string mRequiredItemId = "crowbar";						//手に持っている必要があるアイテムのID
-	std::string mPromptName;										//案内に表示する対象名（UTF-8）
+	std::string mPromptName;										//プロンプトに表示する対象名（UTF-8）
 
 	// 板の自動配置の設定。ドアのローカル座標で指定する
 	DirectX::SimpleMath::Vector3 mPlankLayoutCenter = { 1.93f, 3.6f, -0.106f };	//板を並べる範囲の中心。Zの符号で打ち付ける面が決まる

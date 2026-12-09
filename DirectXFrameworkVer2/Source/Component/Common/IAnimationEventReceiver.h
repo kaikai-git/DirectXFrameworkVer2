@@ -16,7 +16,7 @@ public:
 
 	/**
 	 * @brief 再生がイベントの時刻を通過したときに呼ばれる
-	 * @param info 発火したイベントと、発火したクリップ・重み
+	 * @param info 発火したイベントと、発火したクリップ・ウェイト
 	 */
 	virtual void OnAnimationEvent(const AnimationEventInfo& info) = 0;
 };

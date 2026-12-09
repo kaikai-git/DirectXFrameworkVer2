@@ -55,7 +55,7 @@ namespace
 	// 覗き込みクリップの長さ。再生位置は進行率で指定するため、秒数をこの長さで割って渡す。
 	constexpr float PeekClipSeconds = 4.8f;
 
-	/** @brief 腕のIKの結果を確かめるために読み取る、描画後の骨の姿勢 */
+	/** @brief 腕のIKの結果を確かめるために読み取る、描画後のボーンのトランスフォーム */
 	struct ArmPose
 	{
 		Vector3 shoulder;
@@ -68,8 +68,8 @@ namespace
 	};
 
 	/**
-	 * @brief 最後に評価した姿勢から、ノードのワールド行列を読み取る
-	 * @param animator Wardenの骨を評価する Animator
+	 * @brief 最後に計算したポーズから、ノードのワールド行列を読み取る
+	 * @param animator Wardenのポーズを計算する Animator
 	 * @param nodeName ノード名
 	 * @return ノード空間からワールド空間への変換行列
 	 */
@@ -81,9 +81,9 @@ namespace
 	}
 
 	/**
-	 * @brief 最後に評価した左腕と頭の姿勢を読み取る
-	 * @param animator Wardenの骨を評価する Animator
-	 * @return 読み取った姿勢。位置は各骨の付け根（行列の平行移動の成分）
+	 * @brief 最後に計算した左腕と頭のポーズを読み取る
+	 * @param animator Wardenのポーズを計算する Animator
+	 * @return 読み取ったポーズ。位置は各ボーンの付け根（行列の平行移動の成分）
 	 */
 	ArmPose CaptureArmPose(const Animator& animator)
 	{
@@ -117,14 +117,14 @@ namespace
 	}
 
 	/**
-	 * @brief 腕のIKを指定して1回描画し、その姿勢を読み取る
+	 * @brief 腕のIKを指定して1回描画し、そのポーズを読み取る
 	 *
-	 * 腕の指定は後更新で使われるため、時刻の更新と姿勢の評価の間に渡す。
+	 * 腕の指定はLateUpdateで使われるため、時刻の更新とポーズの計算の間に渡す。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
 	 * @param wristOffset 手首をずらす量（ワールド空間）
 	 * @param weight ずらす量に掛ける割合
-	 * @return IKを掛けた後の姿勢
+	 * @return IKを掛けた後のポーズ
 	 */
 	ArmPose DrawWithLimbIK(
 		SkeletalMeshRenderer& meshRenderer,
@@ -141,10 +141,10 @@ namespace
 	}
 
 	/**
-	 * @brief 腕のIKを指定せずに1回描画し、その姿勢を読み取る
+	 * @brief 腕のIKを指定せずに1回描画し、そのポーズを読み取る
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @return アニメーションのままの姿勢
+	 * @return アニメーションのままのポーズ
 	 */
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
@@ -156,13 +156,13 @@ namespace
 	}
 
 	/**
-	 * @brief 一時的な骨対応表を渡し、配布モデルの保存済み対応表を変更せずに姿勢を評価する
+	 * @brief 一時的なボーンマッピングを渡し、配布モデルの保存済みボーンマッピングを変更せずにポーズを計算する
 	 * @details
-	 * - クリップの姿勢をコピーし、指定された対応表で左腕の補正を掛ける。
+	 * - クリップのポーズをコピーし、指定されたボーンマッピングで左腕の補正を掛ける。
 	 * - 補正結果を描画と同じワールド空間へ移して返す。
 	 * @param meshRenderer モデルを描画するコンポーネント
 	 * @param renderer 描画先
-	 * @param rig 今回の評価だけに使う骨の対応表
+	 * @param rig 今回の計算だけに使うボーンマッピング
 	 * @param offset クリップからずらす量
 	 * @return ノード番号を添字とするワールド行列
 	 */
@@ -203,9 +203,9 @@ namespace
 	}
 
 	/**
-	 * @brief 2つのワールド行列で、骨の向きがどれだけ違うかを度で求める
+	 * @brief 2つのワールド行列で、ボーンの向きがどれだけ違うかを度で求める
 	 *
-	 * 行列の1～3行目は骨のローカルのX・Y・Z軸がワールドでどちらを向くかを表す。
+	 * 行列の1～3行目はボーンのローカルのX・Y・Z軸がワールドでどちらを向くかを表す。
 	 * 3本の軸それぞれの向きの違いを比べ、いちばん大きい角度を返す。
 	 * @param before 比べる前の行列
 	 * @param after 比べた後の行列
@@ -231,15 +231,15 @@ namespace
 	}
 
 	/**
-	 * @brief ねじれボーンと前腕がバインド姿勢からどれだけ異なる回転をしたか求める
-	 * @param twistInForearm ねじれボーンを前腕の座標系で表した現在の行列
-	 * @param inverseTwistBind ねじれボーンのバインド行列の逆行列
+	 * @brief ツイストボーンと前腕がバインドポーズからどれだけ異なる回転をしたか求める
+	 * @param twistInForearm ツイストボーンを前腕の座標系で表した現在の行列
+	 * @param inverseTwistBind ツイストボーンのバインド行列の逆行列
 	 * @param forearmBind 前腕のバインド行列
 	 * @return スキニングに効く2本の変形の差（度）
 	 */
 	float CalculateDeformationAngleDegrees(const Matrix& twistInForearm, const Matrix& inverseTwistBind, const Matrix& forearmBind)
 	{
-		// バインド時の相対姿勢を打ち消して、頂点の変形に効く回転の差だけを残す。
+		// バインド時の相対ポーズを打ち消して、頂点の変形に効く回転の差だけを残す。
 		const Matrix difference = inverseTwistBind * twistInForearm * forearmBind;
 		Vector3 xAxis = difference.Right();
 		Vector3 yAxis = difference.Up();
@@ -254,10 +254,10 @@ namespace
 	}
 
 	/**
-	 * @brief 左右のねじれボーンがクリップ自体の回転で前腕に追従することを確かめる
+	 * @brief 左右のツイストボーンがクリップ自体の回転で前腕に追従することを確かめる
 	 * @param meshRenderer 覗き込みクリップを設定したWardenの描画コンポーネント
-	 * @param renderer 姿勢を確定するための描画に使うRenderer
-	 * @param mesh バインド姿勢を読み取るWardenのモデル
+	 * @param renderer ポーズを確定するための描画に使うRenderer
+	 * @param mesh バインドポーズを読み取るWardenのモデル
 	 */
 	void TestAnimatedForearmTwist(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const SkeletalMesh& mesh)
 	{
@@ -302,14 +302,14 @@ namespace
 	}
 
 	/**
-	 * @brief 上腕と前腕の長さが、アニメーションの姿勢と同じかを確かめる
-	 * @param animated アニメーションのままの姿勢
-	 * @param solved IKを掛けた後の姿勢
+	 * @brief 上腕と前腕の長さが、アニメーションのポーズと同じかを確かめる
+	 * @param animated アニメーションのままのポーズ
+	 * @param solved IKを掛けた後のポーズ
 	 * @param label 失敗時のメッセージに付ける場面の名前
 	 */
 	void RequireSameBoneLengths(const ArmPose& animated, const ArmPose& solved, const std::string& label)
 	{
-		// IKは骨を回すだけなので、関節どうしの距離は変わらない。変わっていれば回転の中心を間違えている。
+		// IKはボーンを回すだけなので、関節どうしの距離は変わらない。変わっていれば回転の中心を間違えている。
 		Require(std::fabs((solved.elbow - solved.shoulder).Length() - (animated.elbow - animated.shoulder).Length()) <= PositionTolerance,
 			label + ": the upper arm must keep its length");
 		Require(std::fabs((solved.wrist - solved.elbow).Length() - (animated.wrist - animated.elbow).Length()) <= PositionTolerance,
@@ -317,10 +317,10 @@ namespace
 	}
 
 	/**
-	 * @brief 手首をずらすと、骨の長さと肩・頭の位置を保ったまま、手首がずらした分だけ動くことを確かめる
+	 * @brief 手首をずらすと、ボーンの長さと肩・頭の位置を保ったまま、手首がずらした分だけ動くことを確かめる
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestWristFollowsOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -332,16 +332,16 @@ namespace
 		Require(wristError <= PositionTolerance, "The wrist must move by the offset");
 		RequireSameBoneLengths(animated, solved, "Offset down");
 
-		// 腕のIKは肩より先だけを回すため、肩と頭は動かない。動いていれば回す骨の範囲を間違えている。
+		// 腕のIKは肩より先だけを回すため、肩と頭は動かない。動いていれば回すボーンの範囲を間違えている。
 		Require((solved.shoulder - animated.shoulder).Length() <= PositionTolerance, "The shoulder must stay");
 		Require((solved.head - animated.head).Length() <= PositionTolerance, "The head must stay");
 	}
 
 	/**
-	 * @brief 重みに比例して手首が動くことを確かめる
+	 * @brief ウェイトに比例して手首が動くことを確かめる
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestWeightScalesOffset(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -349,27 +349,27 @@ namespace
 		const ArmPose zeroWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.0f);
 		Require((zeroWeight.wrist - animated.wrist).Length() <= PositionTolerance, "Weight 0 must keep the animated wrist");
 
-		// 呼ぶ側は重みを0から1へ滑らかに変えて手を伸ばすため、途中の重みでは目標も途中の位置になる必要がある。
+		// 呼ぶ側はウェイトを0から1へ滑らかに変えて手を伸ばすため、途中のウェイトでは目標も途中の位置になる必要がある。
 		const ArmPose halfWeight = DrawWithLimbIK(meshRenderer, renderer, offset, 0.5f);
 		Require((halfWeight.wrist - (animated.wrist + offset * 0.5f)).Length() <= PositionTolerance, "Weight 0.5 must move the wrist halfway");
 		RequireSameBoneLengths(animated, halfWeight, "Half weight");
 	}
 
 	/**
-	 * @brief forearm_twist.Lが前腕と一緒に回り、前腕の皮が裂けないことを確かめる
+	 * @brief forearm_twist.Lが前腕と一緒に回り、前腕のスキンが裂けないことを確かめる
 	 *
 	 * forearm_twist.Lは上腕の子なので、前腕の回転は個別に掛けないと伝わらない。
 	 * 付け根が肘にあると、掛け忘れても付け根の位置は変わらないため、位置ではなく前腕から見た行列で比べる。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestForearmTwistFollowsForearm(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
 		const ArmPose solved = DrawWithLimbIK(
 			meshRenderer, renderer, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f), 1.0f);
 
-		// 「ねじれの骨のワールド行列 × 前腕のワールド行列の逆」は、ねじれの骨を前腕の空間で表した行列になる。
+		// 「ツイストボーンのワールド行列 × 前腕のワールド行列の逆」は、ツイストボーンを前腕の空間で表した行列になる。
 		// 前腕と一緒に回っていれば、この行列はIKの前後で変わらない。
 		const Matrix animatedTwistInForearm = animated.forearmTwist * animated.forearm.Invert();
 		const Matrix solvedTwistInForearm = solved.forearmTwist * solved.forearm.Invert();
@@ -378,7 +378,7 @@ namespace
 			<< ", difference in the forearm space: " << difference << '\n';
 		Require(difference <= RelativeMatrixTolerance, "forearm_twist.L must rotate together with the forearm");
 
-		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ねじれの骨を使わない設定では行列が変わることも確かめる。
+		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ツイストボーンを使わない設定では行列が変わることも確かめる。
 		// 許容誤差の10倍を目安にし、誤差ではなく回し忘れによる差だと言える大きさであることを求める。
 		const auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
 		HumanoidRig withoutFollower = *animator->GetHumanoidRig();
@@ -399,7 +399,7 @@ namespace
 	 * 掌を家具の天板に平らにつけたままにするため、IKは最後に手から先の向きを戻している。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestHandKeepsAnimatedOrientation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -414,7 +414,7 @@ namespace
 	 * @brief 届かない目標では、腕を伸ばしてよい長さで止まり、目標の方向へは伸ばすことを確かめる
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestUnreachableTargetStopsAtReachLimit(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -440,12 +440,12 @@ namespace
 	}
 
 	/**
-	 * @brief 手首をずらす指定が一度の姿勢評価にだけ適用され、次の評価で指定しなければアニメーションの姿勢に戻ることを確かめる
+	 * @brief 手首をずらす指定が一度のポーズ計算にだけ適用され、次の計算で指定しなければアニメーションのポーズに戻ることを確かめる
 	 *
 	 * 覗き込みが割り込みで止まったときに、手が家具へ伸びたまま残らないための仕様。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestRequestLastsOneSkinning(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -455,12 +455,12 @@ namespace
 	}
 
 	/**
-	 * @brief 骨が見つからない設定では、腕をアニメーションのままにすることを確かめる
+	 * @brief ボーンが見つからない設定では、腕をアニメーションのままにすることを確かめる
 	 *
 	 * 特にforearm_twist.Lが見つからないまま前腕だけを回すと肘のあたりが裂けるため、そのときも腕を動かさない。
 	 * @param meshRenderer Wardenの描画コンポーネント
 	 * @param renderer 描画に使うRenderer
-	 * @param animated アニメーションのままの姿勢
+	 * @param animated アニメーションのままのポーズ
 	 */
 	void TestMissingBoneKeepsAnimation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
@@ -489,13 +489,13 @@ namespace
 	 * @param renderer 描画先
 	 * @param actor 描画するWarden
 	 * @param weapon 表示する鉈の判定
-	 * @param blade この姿勢での刃元と刃先
+	 * @param blade このポーズでの刃元と刃先
 	 * @param filename テストの出力先に保存する画像名
 	 */
 	void CaptureWeaponPose(Renderer& renderer, GameObject& actor, WeaponHitbox& weapon,
 		const DirectX::BoundingOrientedBox& blade, const wchar_t* filename)
 	{
-		// 刃の向きが違う姿勢でも全体が見えるよう、同じ方向から刃の長さを基準に撮る。
+		// 刃の向きが違うポーズでも全体が見えるよう、同じ方向から刃の長さを基準に撮る。
 		const Vector3 center = Vector3(blade.Center);
 		const Vector3 eye = center + Vector3(0.7f, 0.18f, -0.8f) * (Vector3(blade.Extents).Length() * 5.0f);
 		Matrix view = DirectX::XMMatrixLookAtLH(eye, center, Vector3::UnitY);
@@ -601,10 +601,10 @@ namespace
 	}
 
 	/**
-	 * @brief 表示だけの鉈と、最初の姿勢・連続した姿勢で行う相手別の判定を実モデルで確かめる
+	 * @brief 表示だけの鉈と、最初のポーズ・連続したポーズで行う相手別の判定を実モデルで確かめる
 	 * @details
-	 * - 区間なしで描画・シークし、無効区間の表示でも刃が骨について動くことを確かめる
-	 * - テスト用の区間を作り、振りに入る前の姿勢、同じ番号では接触を返さず、シーク後は現在位置だけを調べる
+	 * - 区間なしで描画・シークし、無効区間の表示でも刃がボーンについて動くことを確かめる
+	 * - テスト用の区間を作り、振りに入る前のポーズ、同じ番号では接触を返さず、シーク後は現在位置だけを調べる
 	 * - 判定の前にデバッグ描画を繰り返しても、箱・カプセルの接触を取得できることを確かめる
 	 * @param renderer 描画先
 	 * @param actorScale ゲーム内のWardenの縮尺
@@ -648,7 +648,7 @@ namespace
 		Require(!firstContacts && !secondContacts && warnings.str() == warning, "Missing interval warns only once per swing");
 		Require(weapon->TryGetDisplayBox(blade, active) && !active && Vector3(blade.Center) != previousCenter, "Seeking moves the inactive blade");
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-raised.png");
-		// Inspectorの編集が、骨を停止したままでも姿勢と当たり判定へ反映される。
+		// Inspectorの編集が、ボーンを停止したままでもポーズと当たり判定へ反映される。
 		const float halfWidth = blade.Extents.x;
 		auto* box = bladeChild.GetComponent<BoxCollider>();
 		Require(!box->IsEnabled(), "Attack geometry is excluded from normal physics queries");
@@ -702,9 +702,9 @@ namespace
 	}
 
 	/**
-	 * @brief 複数の更新・影・ビューを挟んでも、姿勢を評価した時刻と骨の配置が対で残ることを確かめる
+	 * @brief 複数の更新・影・ビューを挟んでも、ポーズを計算した時刻とボーンの配置が対で残ることを確かめる
 	 * @details
-	 * - 影、本体、二つ目のビューで同じ通し番号と骨を使い、体を動かした後も古い描画位置を保つ
+	 * - 影、本体、二つ目のビューで同じ通し番号とボーンを使い、体を動かした後も古い描画位置を保つ
 	 * - フェード中は切り替え先を記録し、自然終了とシーク、再生の停止と再開を区別する
 	 * - 非表示中とモデル差し替え直後の記録を確認し、描画を再開しても番号が巻き戻らないことを調べる
 	 * @param renderer テスト用の描画先
@@ -824,11 +824,11 @@ namespace
 	}
 
 	/**
-	 * @brief 腕の補正を描画したあとで Animator を外すと、モデルが初期姿勢に戻ることを確かめる
+	 * @brief 腕の補正を描画したあとで Animator を外すと、モデルが初期ポーズに戻ることを確かめる
 	 * @details
-	 * - Animator が付く前のモデルを描画し、画素を記録する
+	 * - Animator が付く前のモデルを描画し、ピクセルを記録する
 	 * - Animator を付けて腕の補正を描画し、画像が変わることを確かめる
-	 * - Animator を外し、最初に描画した初期姿勢に戻ることを画素で比較する
+	 * - Animator を外し、最初に描画した初期ポーズに戻ることをピクセルで比較する
 	 * @param renderer テスト用の描画先
 	 */
 	void TestBindPoseWithoutAnimator(Renderer& renderer)
@@ -875,12 +875,12 @@ namespace
 	}
 
 	/**
-	 * @brief 腕の指定を後更新で一度消費し、Pause では最後に使った指定を再評価することを確かめる
+	 * @brief 腕の指定をLateUpdateで一度消費し、Pause では最後に使った指定を再計算することを確かめる
 	 * @details
 	 * - 同じフレームの最後の指定が手首に反映されることを確認する
-	 * - Pause の後更新で時刻と補正を保持し、編集で変えた配置だけを反映する
-	 * - Animator の無効中に評価できなかった指定を、次のフレームで使わないことを確認する
-	 * - 別のモデルが追加されても最初のモデルの姿勢を使い、最初の Renderer を外すと次のモデルへ接続する
+	 * - Pause のLateUpdateで時刻と補正を保持し、編集で変えた配置だけを反映する
+	 * - Animator の無効中に計算できなかった指定を、次のフレームで使わないことを確認する
+	 * - 別のモデルが追加されても最初のモデルのポーズを使い、最初の Renderer を外すと次のモデルへ接続する
 	 */
 	void TestLateUpdateLimbRequests()
 	{
@@ -904,7 +904,7 @@ namespace
 		actor.LateUpdateRuntime();
 		Require(GetNodeMatrix(*animator, "hand.L").Translation() == appliedWrist, "The last request in the frame wins");
 
-		// ギズモが体を動かしても描画中は同じ姿勢と配置を使い、次の編集用後更新で反映する。
+		// ギズモが体を動かしても描画中は同じポーズと配置を使い、次の編集用LateUpdateで反映する。
 		const float timeBeforePause = animator->GetAnimationTime();
 		const Matrix worldBeforePause = animator->GetPoseRenderWorldMatrix();
 		const Vector3 shift(3.0f, 0.0f, 2.0f);
@@ -937,11 +937,11 @@ namespace
 	}
 
 	/**
-	 * @brief 通常更新が無い状態でモデルを差し替え、次の描画で停止中のクリップの姿勢が反映されることを確かめる
+	 * @brief 通常更新が無い状態でモデルを差し替え、次の描画で停止中のクリップのポーズが反映されることを確かめる
 	 * @details
-	 * - 同じクリップを途中で止め、差し替え先のモデルで期待する鉈の姿勢を描画する
+	 * - 同じクリップを途中で止め、差し替え先のモデルで期待する鉈のポーズを描画する
 	 * - 別モデルの描画で更新の印を消費してから、モデルだけを差し替える
-	 * - Edit・Pause用の更新を通して描画し、鉈が同じ再生位置の姿勢にあることを確認する
+	 * - Edit・Pause用の更新を通して描画し、鉈が同じ再生位置のポーズにあることを確認する
 	 * @param renderer 描画先
 	 */
 	void TestModelReplacement(Renderer& renderer)
@@ -964,7 +964,7 @@ namespace
 		Matrix expectedBlade;
 		Require(expectedPlayback->TryGetNodeWorldMatrix("prop_cleaver", expectedBlade), "Reference cleaver pose");
 		const auto* mesh = expected->GetMesh();
-		// 配置は単位行列。バインド姿勢のままでも通る時刻を選んでいないことを同じ座標系で確認する。
+		// 配置は単位行列。バインドポーズのままでも通る時刻を選んでいないことを同じ座標系で確認する。
 		const Matrix bind = mesh->GetBindNodeMatrix(mesh->FindNodeIndex("prop_cleaver")) * mesh->GetGlobalInverse();
 		Require(expectedBlade != bind, "Cleaver must be animated at the sample time");
 
@@ -980,7 +980,7 @@ namespace
 	/**
 	 * @brief 左右の手首がそれぞれの目標に追従し、優先度に応じて目標を切り替えることを確かめる
 	 * @details
-	 * - 左右の目標を作り、カメラなどの基準を後更新の位置と向きで解決する。
+	 * - 左右の目標を作り、カメラなどの基準をLateUpdateの位置と向きで解決する。
 	 * - 優先度が替わると、最後の手首から補間して新しい位置と向きへ合わせる。
 	 * - 優先度の高い目標の基準が破棄予定になったら、次に優先度の高い目標を使う。目標が無い場合は、手首をクリップでの位置に戻す。
 	 * - 別々のコンポーネントが同じ優先度で目標を指定した場合だけ、その組に対して警告を一度出す。
@@ -1018,12 +1018,12 @@ namespace
 		stage.handRotation = LimbIKHandRotation::MatchTarget;
 		LimbIKRequest rightOffset;
 		rightOffset.space = LimbIKTargetSpace::ClipHandOffset;
-		// 手首を肘へ寄せ、腕の伸び切ったバインド姿勢でも両方の目標が届く範囲に入るようにする。
+		// 手首を肘へ寄せ、腕の伸び切ったバインドポーズでも両方の目標が届く範囲に入るようにする。
 		const Vector3 rightElbow = GetNodeMatrix(*animator, "forearm.R").Translation();
 		rightOffset.wristOffset = (rightElbow - bindRight) * 0.25f;
 		rightOffset.requester = animator;
 
-		// 手首の目標を指定した後に基準を動かし、姿勢の評価に基準の移動後の位置が使われることを確認する。
+		// 手首の目標を指定した後に基準を動かし、ポーズの計算に基準の移動後の位置が使われることを確認する。
 		const Vector3 leftElbow = GetNodeMatrix(*animator, "forearm.L").Translation();
 		const Vector3 holdPosition = Vector3::Lerp(bindLeft.Translation(), leftElbow, 0.25f);
 		const Vector3 stagePosition = holdPosition + Vector3::UnitZ;
@@ -1103,7 +1103,7 @@ namespace
 	 * @brief Prefab の生成と更新で、左右の腕をそれぞれ取得できることを確認する
 	 * @details
 	 * - 左右を付けた GameObject から Prefab を作り、実際の型登録で再生成する。
-	 * - Prefab の更新後も、保存した番号から左右の部品を探し直せることを確かめる。
+	 * - Prefab の更新後も、保存した番号から左右のコンポーネントを探し直せることを確かめる。
 	 */
 	void TestLimbIKPrefab()
 	{
@@ -1127,7 +1127,7 @@ namespace
 	/**
 	 * @brief AlphaSceneのWardenで、覗き込みクリップと接触中の腕のIKを確かめる
 	 *
-	 * ゲーム側の処理で姿勢が変わらないよう、シーンの更新は最初だけにして、描画コンポーネントを直接呼ぶ。
+	 * ゲーム側の処理でポーズが変わらないよう、シーンの更新は最初だけにして、描画コンポーネントを直接呼ぶ。
 	 */
 	void TestLimbIKOnWarden()
 	{
@@ -1146,7 +1146,7 @@ namespace
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
 		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
 		Require(meshRenderer != nullptr, "Enemy must have its skeletal mesh");
-		// 姿勢は周りの物に左右されないが、家の中の他の処理と関わらないよう、ステージから離れた場所へ移す。
+		// ポーズは周りの物に左右されないが、家の中の他の処理と関わらないよう、ステージから離れた場所へ移す。
 		enemy->GetTransform()->SetWorldPosition(Vector3(0.0f, -1000.0f, 0.0f));
 
 		constexpr UINT Width = 320;
@@ -1158,7 +1158,7 @@ namespace
 
 		auto* playback = enemy->GetComponent<Animator>();
 		Require(playback != nullptr, "Enemy must have an Animator");
-		// 自動再生を止め、各テストが指定した時刻の姿勢を読み取れるようにする。
+		// 自動再生を止め、各テストが指定した時刻のポーズを読み取れるようにする。
 		playback->SetAnimation("Warden_Ledge_Peek_v40");
 		playback->Pause();
 		// バインド行列は、描画しているモデルから取る。モデルを名前で別に読み込むと、
@@ -1169,17 +1169,17 @@ namespace
 		playback->SetAnimation("Warden_Low_Peek_v41");
 		playback->Pause();
 		playback->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
-		// 読み込みに失敗するとバインド姿勢のままでもねじれ差がゼロになり得るため、再生位置も確かめる。
+		// 読み込みに失敗するとバインドポーズのままでもねじれ差がゼロになり得るため、再生位置も確かめる。
 		Require(std::fabs(playback->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "Low peek clip must reach the contact time");
 		TestAnimatedForearmTwist(*meshRenderer, renderer, *mesh);
 
-		// この後の腕の到達距離と補正量は、高い壁に手をつく姿勢を基準にしている。
+		// この後の腕の到達距離と補正量は、高い壁に手をつくポーズを基準にしている。
 		playback->SetAnimation("Warden_Ledge_Peek_v40");
 		playback->Pause();
 
-		// 腕のIKは、左手を壁についている時刻の姿勢で確かめる。
+		// 腕のIKは、左手を壁についている時刻のポーズで確かめる。
 		playback->SetAnimationPhase(ContactTimeSeconds / PeekClipSeconds);
-		// クリップの長さが変わると別の時刻の姿勢になり、手が壁から離れた場面を確かめてしまうため、実際の再生時刻を確かめる。
+		// クリップの長さが変わると別の時刻のポーズになり、手が壁から離れた場面を確かめてしまうため、実際の再生時刻を確かめる。
 		Require(std::fabs(playback->GetAnimationTime() - ContactTimeSeconds) <= 0.05f, "The peek clip must be posed at the contact time");
 
 		const ArmPose animated = DrawWithoutLimbIK(*meshRenderer, renderer);

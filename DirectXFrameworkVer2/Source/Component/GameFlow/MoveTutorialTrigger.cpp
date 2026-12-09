@@ -17,11 +17,11 @@ MoveTutorialTrigger::MoveTutorialTrigger(GameObject* owner, int updateOrder)
 	mDashHint.keyboardIconKey = "prompt_key_shift";
 	mDashHint.gamepadIconKey = "prompt_pad_l3";
 	RegisterGameObjectProperty("CutsceneObject", "カットシーンオブジェクト", mCutsceneObject);
-	RegisterGameObjectProperty("WalkBannerObject", "歩く案内バナーオブジェクト", mWalkHint.bannerObject);
-	RegisterGameObjectProperty("DashBannerObject", "走る案内バナーオブジェクト", mDashHint.bannerObject);
+	RegisterGameObjectProperty("WalkBannerObject", "歩く操作ガイドバナーオブジェクト", mWalkHint.bannerObject);
+	RegisterGameObjectProperty("DashBannerObject", "走る操作ガイドバナーオブジェクト", mDashHint.bannerObject);
 	RegisterFloatProperty("DisplayTime", "表示時間 (秒)", mDisplayTime, 0.1f, 0.1f, 120.0f);
-	RegisterStringProperty("WalkLabel", "歩く案内のテキスト", mWalkHint.label);
-	RegisterStringProperty("DashLabel", "走る案内のテキスト", mDashHint.label);
+	RegisterStringProperty("WalkLabel", "歩く操作ガイドのテキスト", mWalkHint.label);
+	RegisterStringProperty("DashLabel", "走る操作ガイドのテキスト", mDashHint.label);
 	RegisterStringProperty("WalkKeyboardIconKey", "歩く操作のキーボードアイコン", mWalkHint.keyboardIconKey, PropertyFlags::Serialize);
 	RegisterStringProperty("WalkGamepadIconKey", "歩く操作のゲームパッドアイコン", mWalkHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterStringProperty("DashKeyboardIconKey", "走る操作のキーボードアイコン", mDashHint.keyboardIconKey, PropertyFlags::Serialize);
@@ -50,7 +50,7 @@ void MoveTutorialTrigger::UpdateRuntime()
 	switch (mState)
 	{
 	case TutorialState::WaitingForControl:
-		// 起床演出と独白の間は案内したキーを押しても動けないため、操作が返るまで出さない。
+		// 起床演出と独白の間は表示したキーを押しても動けないため、操作が返るまで出さない。
 		if (mCutscene && mCutscene->IsControlLocked())
 		{
 			break;
@@ -63,7 +63,7 @@ void MoveTutorialTrigger::UpdateRuntime()
 
 	case TutorialState::Showing:
 		// 操作したかどうかでは消さず、時間だけで両方を同時に消す。
-		// 片方だけが先に消えると、残った案内だけが必要な操作のように見えてしまうため。
+		// 片方だけが先に消えると、残った操作ガイドだけが必要な操作のように見えてしまうため。
 		if (mStateElapsedTime < mDisplayTime)
 		{
 			break;

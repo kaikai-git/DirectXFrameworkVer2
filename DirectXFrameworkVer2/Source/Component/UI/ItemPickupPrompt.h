@@ -17,7 +17,7 @@ class Renderer;
  *
  * 対象はIInteractionMarkerを実装したもの（アイテム、スイッチ）。名前の無い対象ではキーと矢印だけを出す。
  *
- * 表示はスクリーン空間のUIで行い、描画のたびにアイテムの位置を画面へ投影して案内全体を移動する。
+ * 表示はスクリーン空間のUIで行い、描画のたびにアイテムの位置を画面へ投影してプロンプト全体を移動する。
  * 距離によって文字が小さくならず、どの距離でも読みやすい大きさのまま、アイテムを指して表示できる。
  */
 class ItemPickupPrompt : public Component
@@ -31,9 +31,9 @@ public:
 	void StartRuntime() override;
 	void UpdateRuntime() override;
 	/**
-	 * @brief 取得対象のアイテムの位置を描画中ウィンドウのカメラで画面へ投影し、案内全体をそこへ移動する
+	 * @brief 取得対象のアイテムの位置を描画中ウィンドウのカメラで画面へ投影し、プロンプト全体をそこへ移動する
 	 *
-	 * 親のDrawUIは子より先に呼ばれるため、ここで決めた位置で子の部品が描画される。
+	 * 親のDrawUIは子より先に呼ばれるため、ここで決めた位置で子のUI要素が描画される。
 	 * Edit中は配置確認の表示を崩さないよう、位置も表示状態も変えない。
 	 * @param renderer 描画中ウィンドウのRenderer
 	 */
@@ -73,22 +73,22 @@ private:
 	Image* mBackground = nullptr;
 	Image* mMarker = nullptr;
 	DeviceKeyIcon mKeyIconApplier;	//操作デバイスに合わせてキー画像を差し替える
-	// 案内を出す対象のマーカー位置。対象はDrawUIまでに破棄され得るため、ポインタではなく座標だけを保持する
+	// プロンプトを出す対象のマーカー位置。対象はDrawUIまでに破棄され得るため、ポインタではなく座標だけを保持する
 	DirectX::SimpleMath::Vector3 mAnchorWorldPosition = DirectX::SimpleMath::Vector3::Zero;
-	bool mHasAnchor = false;	//このフレームに案内を出す対象があるか
-	bool mShowName = false;		//名前と帯も出すか。スイッチなど名前の無い対象ではキーと矢印だけを出す
+	bool mHasAnchor = false;	//このフレームにプロンプトを出す対象があるか
+	bool mShowName = false;		//名前とバナーも出すか。スイッチなど名前の無い対象ではキーと矢印だけを出す
 
-	/** @brief 破棄済みの部品を使わないよう、現在のシーンから参照を取り直す */
+	/** @brief 破棄済みのUI要素を使わないよう、現在のシーンから参照を取り直す */
 	void ResolveReferences();
 	/**
-	 * @brief 調べる操作と同じ対象から、今案内を出してよいアイテムやスイッチだけを選ぶ
-	 * @return 案内を出す対象。対象が無ければnullptr
+	 * @brief 調べる操作と同じ対象から、今プロンプトを出してよいアイテムやスイッチだけを選ぶ
+	 * @return プロンプトを出す対象。対象が無ければnullptr
 	 */
 	const IInteractionMarker* FindFocusedTarget() const;
 	/**
-	 * @brief 制御用オブジェクトの更新を続けたまま、描画部品だけを表示・非表示にする
+	 * @brief 制御用オブジェクトの更新を続けたまま、描画用のUI要素だけを表示・非表示にする
 	 *
-	 * 名前と帯は、表示する場合でも対象に名前がある時（mShowName）だけ出す。
+	 * 名前とバナーは、表示する場合でも対象に名前がある時（mShowName）だけ出す。
 	 * @param visible 表示する場合true
 	 */
 	void SetVisible(bool visible);

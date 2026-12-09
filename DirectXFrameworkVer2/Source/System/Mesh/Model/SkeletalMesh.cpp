@@ -83,7 +83,7 @@ int SkeletalMesh::AddNodeRecursive(const aiNode* source, int parent)
 	Node node;
 	node.name = source->mName.C_Str();
 	node.bindLocal = ConvertMatrix(source->mTransformation);
-	// バインド姿勢はモデル読込後に変わらないため、毎フレームの行列分解を省く。
+	// バインドポーズはモデル読込後に変わらないため、毎フレームの行列分解を省く。
 	node.bindLocal.Decompose(node.bindScale, node.bindRotation, node.bindTranslation);
 	node.parent = parent;
 	mNodes.push_back(node);
@@ -146,7 +146,7 @@ void SkeletalMesh::AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, floa
  */
 bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
 {
-	// モデルを読み直すと、以前のノード名の対応表は新しいモデルには使えない。
+	// モデルを読み直すと、以前のノード名のボーンマッピングは新しいモデルには使えない。
 	mHumanoidRigAsset.store(nullptr);
 	mVertices.clear();
 	mIndices.clear();
@@ -295,8 +295,8 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			}
 		}
 
-		// ボーンの影響を持たない剛体パーツは、そのままでは姿勢に追従せず取り残されるため、
-		// メッシュを所有するノードを仮想ボーンとして追加し、重み1で結び付ける。
+		// ボーンの影響を持たない剛体パーツは、そのままではポーズに追従せず取り残されるため、
+		// メッシュを所有するノードを仮想ボーンとして追加し、ウェイト1で結び付ける。
 		unsigned int rigidBoneIndex = 0;
 		bool rigidBoneCreated = false;
 		for (SkinnedVertex& vertex : localVertices)
@@ -423,7 +423,7 @@ namespace
 	/**
 	 * @brief 指定時刻を挟む2つのキーを探し、補間した値を返す
 	 * @param keys 補間対象のキー配列。時刻の昇順に並んでいること
-	 * @param time 評価時刻（tick）
+	 * @param time サンプリング時刻（tick）
 	 * @param fallback キーがない場合の既定値
 	 * @param interpolate 前後のキーの値と補間係数から結果を求める関数
 	 * @return 補間済みの値。キーの範囲外では端のキーの値
@@ -455,7 +455,7 @@ namespace
 /**
  * @brief 指定時刻に対応するベクトルキーを線形補間する
  * @param keys 補間対象のキー配列
- * @param time 評価時刻（tick）
+ * @param time サンプリング時刻（tick）
  * @param fallback キーがない場合の既定値
  * @return 補間済みのベクトル
  */
@@ -474,7 +474,7 @@ Vector3 SkeletalMesh::SampleVector(
 /**
  * @brief 指定時刻に対応する回転キーを球面線形補間する
  * @param keys 補間対象の回転キー配列
- * @param time 評価時刻（tick）
+ * @param time サンプリング時刻（tick）
  * @param fallback キーがない場合の既定値
  * @return 正規化された補間済みクォータニオン
  */
@@ -493,13 +493,13 @@ Quaternion SkeletalMesh::SampleQuaternion(
 }
 
 /**
- * @brief 指定時刻における全ノードのローカル姿勢を求める
- * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
- * @param animationTime 評価時刻（tick）
+ * @brief 指定時刻における全ノードのローカルポーズを求める
+ * @param clip サンプリングするクリップ。nullptrの場合はバインドポーズ
+ * @param animationTime サンプリング時刻（tick）
  * @param localPose 計算結果の格納先
  *
- * チャンネルが存在しないノードには、FBXから読み込んだバインド姿勢を使用する。
- * そのチャンネルに無い成分（拡大キーが無いなど）も、バインド姿勢の成分で補う。
+ * チャンネルが存在しないノードには、FBXから読み込んだバインドポーズを使用する。
+ * そのチャンネルに無い成分（拡大キーが無いなど）も、バインドポーズの成分で補う。
  */
 void SkeletalMesh::SampleLocalPoseAtTicks(
 	const AnimationClip* clip,
@@ -524,7 +524,7 @@ void SkeletalMesh::SampleLocalPoseAtTicks(
 
 		if (!channel)
 		{
-			// 他のクリップの姿勢と混ぜる場合に備え、成分にもバインド姿勢を入れておく。
+			// 他のクリップのポーズとブレンドする場合に備え、成分にもバインドポーズを入れておく。
 			transform.scale = node.bindScale;
 			transform.rotation = node.bindRotation;
 			transform.translation = node.bindTranslation;
@@ -540,14 +540,14 @@ void SkeletalMesh::SampleLocalPoseAtTicks(
 }
 
 /**
- * @brief 指定した秒数の姿勢を読み取る
+ * @brief 指定した秒数のポーズを読み取る
  * @details
  * - 秒数を、クリップに保存されているキーの時間単位（tick）へ直す
  * - 繰り返し再生の経過秒数なら先頭へ折り返し、クリップ内の時刻なら先頭から終端の範囲に収める
- * - 決まった時刻で各ノードの姿勢を読み取る
- * @param clip 姿勢を読み取るクリップ。nullptr の場合はバインドポーズ
- * @param timeSeconds 姿勢を読み取る時刻（秒）
- * @param localPose 読み取った姿勢の格納先
+ * - 決まった時刻で各ノードのトランスフォームを読み取る
+ * @param clip ポーズを読み取るクリップ。nullptr の場合はバインドポーズ
+ * @param timeSeconds ポーズを読み取る時刻（秒）
+ * @param localPose 読み取ったポーズの格納先
  * @param timeMode 時刻がクリップの範囲を外れた場合の扱い
  */
 void SkeletalMesh::SampleLocalPose(
@@ -583,11 +583,11 @@ void SkeletalMesh::SampleLocalPose(
 }
 
 /**
- * @brief ローカル姿勢から全ノードの姿勢行列を計算する
- * @param localPose ノード番号順のローカル姿勢
+ * @brief ローカルポーズから全ノードのボーン行列を計算する
+ * @param localPose ノード番号順のローカルポーズ
  * @param nodeMatrices 計算結果の格納先
  *
- * ノードは親が子より前に並ぶため、先頭から順に親の姿勢行列を掛ければ一度の走査で全ノードが求まる。
+ * ノードは親が子より前に並ぶため、先頭から順に親のボーン行列を掛ければ一度の走査で全ノードが求まる。
  */
 void SkeletalMesh::BuildModelPose(
 	const std::vector<NodeTransform>& localPose,
@@ -619,8 +619,8 @@ void SkeletalMesh::BuildModelPose(
 
 /**
  * @brief 指定時刻のCPUスキニング結果を生成する
- * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
- * @param timeSeconds 評価時刻（秒）
+ * @param clip サンプリングするクリップ。nullptrの場合はバインドポーズ
+ * @param timeSeconds サンプリング時刻（秒）
  * @param output 描画用頂点の格納先
  */
 void SkeletalMesh::BuildSkinnedVertices(
@@ -658,7 +658,7 @@ void SkeletalMesh::TransformNodeSubtree(
 		return;
 	}
 
-	// 子孫の姿勢行列は「子のローカル行列 × … × 起点ノードの行列」で求めてあるため、
+	// 子孫のボーン行列は「子のローカル行列 × … × 起点ノードの行列」で求めてあるため、
 	// 起点ノードへ後から掛けた変換は、子孫へも同じ変換を後から掛ければそのまま伝わる。
 	// 子孫は起点ノードの直後に連続して並んでいるので、その範囲だけを順に書き換える。
 	const int subtreeEnd = mNodes[nodeIndex].subtreeEnd;
@@ -676,7 +676,7 @@ int SkeletalMesh::FindNodeIndex(const std::string& nodeName) const
 
 bool SkeletalMesh::HasUniqueNodeName(const std::string& nodeName) const
 {
-	// FindNodeIndex は同名ノードを1つ返すため、対応表の検証ではモデル全体の出現数を確認する。
+	// FindNodeIndex は同名ノードを1つ返すため、ボーンマッピングの検証ではモデル全体の出現数を確認する。
 	return !nodeName.empty() && std::ranges::count(mNodes, nodeName, &Node::name) == 1;
 }
 
@@ -733,8 +733,8 @@ Matrix SkeletalMesh::GetBindNodeMatrix(int nodeIndex) const
 }
 
 /**
- * @brief 姿勢行列から各ボーンのスキニング行列を求める
- * @param nodeMatrices 全ノードの姿勢行列
+ * @brief ボーン行列から各ボーンのスキニング行列を求める
+ * @param nodeMatrices 全ノードのボーン行列
  * @param boneMatrices ボーン番号順のスキニング行列の格納先
  *
  * オフセット行列で頂点をバインドポーズのボーンから見た位置へ戻し、

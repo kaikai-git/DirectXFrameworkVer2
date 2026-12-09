@@ -91,7 +91,7 @@ namespace
     /**
      * @brief 指定された名前に対応するファイルパスを取得する
      * @param assets 検索するマップ
-     * @param name 取得するアセットの登録名
+     * @param name 取得するアセットのキー
      * @return ファイルのパス。見つからなかった場合は空文字列
      */
     std::string FindAssetPath(const AssetPathMap& assets, const std::string& name)
@@ -188,7 +188,7 @@ AssetRegistry::GetSoundMap() const
  * 登録されている場合はモデルファイルのパスを返す。
  * 見つからなかった場合は空文字列を返す。
  *
- * @param name 取得するモデルの登録名
+ * @param name 取得するモデルのキー
  * @return モデルファイルのパス。見つからなかった場合は空文字列
  */
 std::string AssetRegistry::GetModelPath(const std::string& name) const

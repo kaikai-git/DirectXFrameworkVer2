@@ -16,8 +16,8 @@ private:
 	int mBPP = 0;	//1ピクセルあたりのチャンネル数（色成分の数）
 
 	/**
-	 * @brief デコード済みのRGBA画素からテクスチャとSRVを生成する
-	 * @param pixels mWidth×mHeight分のRGBA画素。生成後の解放は呼び出し側が行う
+	 * @brief デコード済みのRGBAピクセルからテクスチャとSRVを生成する
+	 * @param pixels mWidth×mHeight分のRGBAピクセル。生成後の解放は呼び出し側が行う
 	 * @return 生成に成功した場合はtrue
 	 */
 	bool CreateFromPixels(const unsigned char* pixels);

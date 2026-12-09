@@ -37,7 +37,7 @@ namespace
 		return std::fabs(a - b) <= Epsilon;
 	}
 
-	/** @brief 1つの操作の案内を構成する帯の部品 */
+	/** @brief 1つの操作の操作ガイドを構成するバナーのUI要素 */
 	struct BannerParts
 	{
 		ActionHintBanner* banner = nullptr;
@@ -46,7 +46,7 @@ namespace
 		UIText* label = nullptr;
 	};
 
-	/** @brief 検証に使う案内の部品一式 */
+	/** @brief 検証に使う操作ガイドのフィクスチャ */
 	struct HintFixture
 	{
 		MoveTutorialTrigger* trigger = nullptr;
@@ -57,8 +57,8 @@ namespace
 	};
 
 	/**
-	 * @brief 実際のゲームループと同じく、案内の判定と2つの帯の表示を1フレーム分進める
-	 * @param fixture 更新する案内の部品一式
+	 * @brief 実際のゲームループと同じく、操作ガイドの判定と2つのバナーの表示を1フレーム分進める
+	 * @param fixture 更新する操作ガイドのフィクスチャ
 	 * @param deltaTime フレームの経過時間
 	 */
 	void Step(const HintFixture& fixture, float deltaTime)
@@ -84,10 +84,10 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneの帯の部品をUUIDの接頭辞から取得する
+	 * @brief AlphaSceneのバナーのUI要素をUUIDの接頭辞から取得する
 	 * @param scene 読み込み済みのテストシーン
-	 * @param prefix 帯のUUIDの接頭辞（walkまたはdash）
-	 * @return 取得した帯の部品
+	 * @param prefix バナーのUUIDの接頭辞（walkまたはdash）
+	 * @return 取得したバナーのUI要素
 	 */
 	BannerParts FindBanner(Scene* scene, const std::string& prefix)
 	{
@@ -101,7 +101,7 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneの歩き・走りの案内がHUDの下にあり、起床演出と2つの帯を指していることを確認して読み込む
+	 * @brief AlphaSceneの歩き・走りの操作ガイドがHUDの下にあり、起床演出と2つのバナーを指していることを確認して読み込む
 	 * @param scene 読み込み先のテストシーン
 	 * @param projectDir プロジェクトのフォルダー
 	 */
@@ -147,13 +147,13 @@ namespace
 			scene->LoadGameObjectFromJson(object);
 		}
 		Require(triggerCount == 1, "AlphaScene must have exactly one move tutorial");
-		// 同時に表示しても読めるよう、2つの帯（高さ56）は重ならない間隔で縦に並べる。
+		// 同時に表示しても読めるよう、2つのバナー（高さ56）は重ならない間隔で縦に並べる。
 		Require(std::fabs(walkY - dashY) >= 56.0f, "Walk and dash banners must not overlap");
 	}
 
 	/**
-	 * @brief 操作を止めている間は案内を出さず、操作が返ったフレームで歩きと走りを同時に出すことを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief 操作を止めている間は操作ガイドを出さず、操作が返ったフレームで歩きと走りを同時に出すことを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestShowsBothAfterControlReturns(const HintFixture& fixture)
 	{
@@ -178,12 +178,12 @@ namespace
 	}
 
 	/**
-	 * @brief 歩いても走っても案内は消えず、表示時間（8秒）が過ぎた時に両方が同時に消えることを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief 歩いても走っても操作ガイドは消えず、表示時間（8秒）が過ぎた時に両方が同時に消えることを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestHidesBothOnlyByTime(const HintFixture& fixture)
 	{
-		// 歩きと走りを両方行っても、どちらの案内も時間が来るまでは残す。
+		// 歩きと走りを両方行っても、どちらの操作ガイドも時間が来るまでは残す。
 		Move(fixture.mover, 1.0f, false);
 		Require(fixture.mover->GetResolvedMove().LengthSquared() > 0.0f && !fixture.mover->IsDashing(), "Fixture player must walk");
 		Step(fixture, 1.0f);
@@ -204,14 +204,14 @@ namespace
 		Require(!fixture.walk.banner->IsShowing() && !fixture.dash.banner->IsShowing(), "Hints must disappear after the display time");
 		Require(!fixture.walk.band->IsEnabled() && !fixture.dash.band->IsEnabled(), "Hidden hints must disable their parts");
 
-		// 案内を終えた後は、同じプレイ中は出さない。
+		// 操作ガイドを終えた後は、同じプレイ中は出さない。
 		Step(fixture, 20.0f);
 		Require(!fixture.walk.banner->IsShowing() && !fixture.dash.banner->IsShowing(), "Hints must not come back in the same play");
 	}
 
 	/**
-	 * @brief リトライ後にも案内が出て、再び表示時間で両方消えることを確認する
-	 * @param fixture 検証する案内の部品一式
+	 * @brief リトライ後にも操作ガイドが出て、再び表示時間で両方消えることを確認する
+	 * @param fixture 検証する操作ガイドのフィクスチャ
 	 */
 	void TestShowsAgainAfterRetry(const HintFixture& fixture)
 	{
@@ -242,7 +242,7 @@ float InputAction::GetAxis(Action) { return 0.0f; }
 DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
 
 /**
- * @brief 起床演出の後に出す歩き・走りの操作の案内を、AlphaSceneの設定で検証する
+ * @brief 起床演出の後に出す歩き・走りの操作の操作ガイドを、AlphaSceneの設定で検証する
  * @return すべて成功した場合は0、それ以外は1
  */
 int main()
@@ -263,7 +263,7 @@ int main()
 
 		LoadSceneHint(scene, projectDir);
 
-		// AlphaSceneと同じUUIDのプレイヤーと起床演出を置き、案内の参照先として解決させる。
+		// AlphaSceneと同じUUIDのプレイヤーと起床演出を置き、操作ガイドの参照先として解決させる。
 		GameObject* player = GameObject::Instantiate("Player");
 		player->LoadGameObject({ {"Name", "Player"}, {"Tag", 1}, {"Uuid", PlayerUuid} });
 		player->AddComponent<CapsuleCollider>()->LoadComponent({

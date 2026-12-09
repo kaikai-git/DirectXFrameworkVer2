@@ -36,7 +36,7 @@ public:
 
 	/**
 	 * @brief 描画中ウィンドウの画面と平行な正方形として画像を描画する
-	 * @param renderer 描画中ウィンドウのRenderer。保持しているビュー行列から板の向きを決める
+	 * @param renderer 描画中ウィンドウのRenderer。保持しているビュー行列から板ポリゴンの向きを決める
 	 * @param texture 描画する画像
 	 * @param center 画像の中心のワールド座標
 	 * @param size 画像の一辺の長さ（ワールド単位）

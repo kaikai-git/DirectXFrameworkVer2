@@ -13,7 +13,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 	////基底Component構築中は所有者へ未登録のため、Transform自身の参照をここで設定する。
 	//mTransform = this;
 
-	//todo プロパティの恩恵を受けれていないため、ゲッターセッターを引数として渡せる用にした方がいい？
+	//todo プロパティの仕組みを使えていないため、ゲッターとセッターを引数として渡せるようにした方がよいか検討する
 	RegisterCustomProperty(
 		PropertyFlags::Debug,
 		[this]

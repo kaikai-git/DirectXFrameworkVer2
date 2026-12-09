@@ -16,19 +16,19 @@ using namespace DirectX::SimpleMath;
 
 namespace
 {
-	/** @brief 腕の関節とねじれ骨に対応する役割 */
+	/** @brief 腕の関節とツイストボーンに対応する役割 */
 	struct ArmRoles
 	{
 		HumanBone upper;	///< 上腕の役割
 		HumanBone lower;	///< 前腕の役割
 		HumanBone hand;	///< 手の役割
-		HumanBone twist;	///< 前腕のねじれ骨の役割
+		HumanBone twist;	///< 前腕のツイストボーンの役割
 	};
 
 	/**
-	 * @brief IK の計算と Inspector の表示で使う骨を、指定された腕から選ぶ
+	 * @brief IK の計算と Inspector の表示で使うボーンを、指定された腕から選ぶ
 	 * @param role 左腕または右腕
-	 * @return 左右の指定に応じた上腕・前腕・手・前腕のねじれ骨の役割
+	 * @return 左右の指定に応じた上腕・前腕・手・前腕のツイストボーンの役割
 	 */
 	ArmRoles GetArmRoles(LimbRole role)
 	{
@@ -48,7 +48,7 @@ LimbIK::LimbIK(GameObject* owner) : Component(owner, 0)
 /**
  * @details
  * - 同じフレームに別のコンポーネントが同じ優先度で目標を指定した場合は、その組について警告する。
- * - 目標を指定したコンポーネントの名前と識別値を控え、最後に指定された目標を姿勢の補正に使えるよう保存する。
+ * - リクエスト元コンポーネントの名前とIDを記録し、最後に指定された目標をポーズの補正に使えるよう保存する。
  */
 void LimbIK::Request(const LimbIKRequest& request)
 {
@@ -66,12 +66,12 @@ void LimbIK::Request(const LimbIKRequest& request)
 		if (!conflict || conflict->first != first || conflict->second != second || frame - conflict->frame > 1)
 		{
 			std::cerr << "LimbIK: " << mOwner->GetName() << " の " << EnumUtility::GetName(mRole)
-				<< " に同じ優先度 " << EnumUtility::GetName(request.priority) << " の頼みが重なりました。\n";
+				<< " に同じ優先度 " << EnumUtility::GetName(request.priority) << " のIKリクエストが重複しています。\n";
 		}
 		conflict = Conflict{first, second, frame};
 	}
 
-	// 姿勢を補正する前に指定元のコンポーネントが外されても、識別値と名前は使えるようにする。
+	// ポーズを補正する前に指定元のコンポーネントが外されても、IDと名前は使えるようにする。
 	slot.emplace(Submission{request, frame, requesterID, {}});
 	if (request.requester) slot->requesterName = request.requester->GetTypeName();
 	slot->request.requester = nullptr;
@@ -79,7 +79,7 @@ void LimbIK::Request(const LimbIKRequest& request)
 }
 
 /** @details
- * - 所有者のコンポーネントを並び順に調べ、指定の腕に一致した最初の部品を返す。
+ * - 所有者のコンポーネントを並び順に調べ、指定の腕に一致した最初のコンポーネントを返す。
  */
 LimbIK* LimbIK::Find(const GameObject& owner, LimbRole role)
 {
@@ -104,7 +104,7 @@ std::optional<LimbIKPriority> LimbIK::GetActivePriority() const
 }
 
 /** @details
- * - ワールド空間の変換から、手首の位置と拡大率を除いた回転を取り出す。
+ * - ワールド空間の変換から、手首の位置とスケールを除いた回転を取り出す。
  */
 LimbIK::HandPose LimbIK::ReadHandPose(Matrix handToWorld)
 {
@@ -149,14 +149,14 @@ std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& reque
 
 /**
  * @details
- * - この腕の最初の部品か確認し、モデルの役割から腕の骨を取得する。必要な骨が無ければ終了する。
+ * - この腕の最初のコンポーネントか確認し、モデルの役割から腕のボーンを取得する。必要なボーンが無ければ終了する。
  * - 今フレームに指定された目標を優先度順に調べ、Pause 中は前回採用した目標も現在の配置から計算し直す。
- * - 目標を指定したコンポーネントが替わった場合は、前回補正した手首の姿勢から新しい目標へ補間する。
- * - 手首の位置と向きを計算して姿勢に反映し、次回の切り替えに備えて結果を控える。
+ * - 目標を指定したコンポーネントが替わった場合は、前回補正した手首の位置と向きから新しい目標へ補間する。
+ * - 手首の位置と向きを計算してポーズに反映し、次回のリクエスト切り替えに備えて結果を記録しておく。
  */
 void LimbIK::ModifyPose(PoseModifierContext& context)
 {
-	// 目標は受け付けたフレームだけで使うため、骨の割り当てを確認する前に受け付け一覧を空にする。
+	// 目標は受け付けたフレームだけで使うため、ボーンの割り当てを確認する前に受け付け一覧を空にする。
 	const auto pending = std::exchange(mPendingRequests, {});
 	if (Find(*mOwner, mRole) != this || !context.rig) return;
 
@@ -168,7 +168,7 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 	};
 	const LimbIKSolver::ArmNodes arm{getIndex(roles.upper), getIndex(roles.lower), getIndex(roles.hand), getIndex(roles.twist)};
 	if (arm.upper < 0 || arm.lower < 0 || arm.hand < 0) return;
-	// ねじれ骨を使うモデルで割り当て先が見つからないと、前腕だけ動いて皮が裂ける。
+	// ツイストボーンを持つモデルで対応するボーンが見つからないと、前腕だけが回転してスキンが破綻する。
 	const auto asset = context.mesh.GetHumanoidRigAsset();
 	if (arm.twist < 0 && (context.rig->FindNodeName(roles.twist) ||
 		(asset && asset->unresolvedNodes.contains(roles.twist)))) return;
@@ -235,7 +235,7 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 		}
 	}
 
-	// プレビューはゲーム側の目標や補間に使う最後の手首の姿勢を保ったまま、今回表示する姿勢だけを補正する。
+	// プレビューはゲーム側の目標や補間に使う最後の手首の位置と向きを保ったまま、今回表示するポーズだけを補正する。
 	if (mIsPreviewEnabled)
 	{
 		if (mPreviewWeight > 0.0f)
@@ -258,8 +258,8 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 
 /**
  * @details
- * - 腕の保存設定を表示し、同じ腕の部品が重複している場合は警告する。
- * - 採用した手首の目標の情報、手首の位置補正のプレビュー、モデルの骨の割り当てを表示する。
+ * - 腕の保存設定を表示し、同じ腕のコンポーネントが重複している場合は警告する。
+ * - 採用した手首の目標の情報、手首の位置補正のプレビュー、モデルのボーンの割り当てを表示する。
  */
 void LimbIK::DebugComponent()
 {
@@ -272,7 +272,7 @@ void LimbIK::DebugComponent()
 	if (mActiveRequest)
 	{
 		const auto& request = mActiveRequest->request;
-		ImGui::Text("今の頼み: %s / %s / %s / %.2f", EnumUtility::GetName(request.priority),
+		ImGui::Text("現在のIKリクエスト: %s / %s / %s / %.2f", EnumUtility::GetName(request.priority),
 			mActiveRequest->requesterName.c_str(), EnumUtility::GetName(request.space), request.weight);
 	}
 	if (!ImGui::CollapsingHeader("腕のIKの確認")) return;
@@ -283,7 +283,7 @@ void LimbIK::DebugComponent()
 	const auto rig = animator ? animator->GetHumanoidRig() : nullptr;
 	if (!rig)
 	{
-		ImGui::TextDisabled("モデルに保存済みの骨対応表がありません。");
+		ImGui::TextDisabled("モデルに保存済みのボーンマッピングがありません。");
 		return;
 	}
 	const ArmRoles roles = GetArmRoles(mRole);

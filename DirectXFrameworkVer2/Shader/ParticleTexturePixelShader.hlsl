@@ -4,9 +4,9 @@ Texture2D mainTexture : register(t0);
 SamplerState samplerState : register(s0);
 
 /**
- * @brief 板へスプライトの画像を貼り、頂点色で色と不透明度を付ける
+ * @brief 板ポリゴンへスプライトの画像を貼り、頂点色で色と不透明度を付ける
  * @param input 乗算済みの頂点色とUV
- * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算の粒はalphaが0になる
+ * @return 乗算済みアルファの色。合成はONE / INV_SRC_ALPHAで、加算のパーティクルはalphaが0になる
  */
 float4 main(PSInput input) : SV_TARGET
 {

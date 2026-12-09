@@ -31,20 +31,20 @@ namespace
 	const Vector3 PathStart(-3.0f, 0.0f, 0.0f);
 	const Vector3 PathEnd(3.0f, 0.0f, 0.0f);
 
-	/** @brief 読み戻した画像で、経路線が塗った画素を数える */
+	/** @brief 読み戻した画像で、経路線が塗ったピクセルを数える */
 	struct Image
 	{
 		UINT width = 0;
 		UINT height = 0;
 		std::vector<std::uint8_t> rgba;
 
-		/** @brief 黒で消した背景の上に赤で描くため、赤成分が半分を超えた画素を経路線が塗った画素とみなす */
+		/** @brief 黒で消した背景の上に赤で描くため、赤成分が半分を超えたピクセルを経路線が塗ったピクセルとみなす */
 		bool IsLit(UINT x, UINT y) const
 		{
 			return rgba[(static_cast<std::size_t>(y) * width + x) * 4] > 128;
 		}
 
-		/** @brief 指定した列で塗られた画素の数を返す。画面を横切る経路線の太さを測るのに使う */
+		/** @brief 指定した列で塗られたピクセルの数を返す。画面を横切る経路線の太さを測るのに使う */
 		int CountLitInColumn(UINT x) const
 		{
 			int count = 0;
@@ -151,13 +151,13 @@ namespace
 
 	/**
 	 * @brief 測った太さが指定した太さとほぼ同じかを確かめる
-	 * @param measured 塗られた画素の数
+	 * @param measured 塗られたピクセルの数
 	 * @param lineWidth 指定した太さ（ピクセル）
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireWidth(int measured, float lineWidth, const std::string& message)
 	{
-		// 帯の縁が画素の中心に重なるかどうかで、ラスタライズの結果は1画素ずれることがあるため、前後1画素を許す。
+		// 帯の縁がピクセルの中心に重なるかどうかで、ラスタライズの結果は1ピクセルずれることがあるため、前後1ピクセルを許す。
 		const int expected = static_cast<int>(lineWidth);
 		Require(measured >= expected - 1 && measured <= expected + 1,
 			message + " (expected about " + std::to_string(expected) + ", measured " + std::to_string(measured) + ")");
@@ -173,7 +173,7 @@ namespace
 		auto* agent = object->AddComponent<NavMeshAgent>();
 		Require(agent->SetDestination(PathEnd), "Agent must find a path across the flat floor");
 
-		// 経路の端点（x=±3）は画面の中央から左右へ約66画素の位置に映るため、その内側の列で太さを測る。
+		// 経路の端点（x=±3）は画面の中央から左右へ約66ピクセルの位置に映るため、その内側の列で太さを測る。
 		const UINT columns[] = { Size / 2 - 32, Size / 2, Size / 2 + 32 };
 
 		const Image defaultWidth = fixture.DrawPath(*agent);
@@ -182,7 +182,7 @@ namespace
 			RequireWidth(defaultWidth.CountLitInColumn(column), 4.0f, "Path line uses the default width at x=" + std::to_string(column));
 		}
 
-		// 1ピクセルの線のままだと、太さを変えても塗られる画素の数は変わらない。
+		// 1ピクセルの線のままだと、太さを変えても塗られるピクセルの数は変わらない。
 		agent->LoadComponent({ { "PathLineWidth", 10.0f } });
 		const Image wideWidth = fixture.DrawPath(*agent);
 		for (const UINT column : columns)

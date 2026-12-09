@@ -19,8 +19,8 @@
 using namespace DirectX::SimpleMath;
 
 /** @details
- * - 同じ GameObject で後から更新される部品がそのフレームの再生状態を参照できるよう、更新順を 0 にする
- * - 再生設定を登録し、モデルが先に追加されている場合は姿勢の入力を受け取る
+ * - 同じ GameObject で後から更新されるコンポーネントがそのフレームの再生状態を参照できるよう、更新順を 0 にする
+ * - 再生設定を登録し、モデルが先に追加されている場合はポーズの入力を受け取る
  */
 Animator::Animator(GameObject* owner) : Component(owner, 0)
 {
@@ -28,7 +28,7 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 	RegisterBoolProperty("Loop", "ループ再生", mLoop);
 	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
 
-	// モデルの持ち主が先に付いたときも入力を受け取れるよう、追加時に接続する。
+	// モデルの所有者が先に付いたときも入力を受け取れるよう、追加時に接続する。
 	if (auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>())
 	{
 		renderer->ConnectAnimator(*this);
@@ -37,7 +37,7 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 
 /**
  * @details
- * - 入力を登録して以前の姿勢を破棄し、次の評価を新しいモデルの姿勢として区別する
+ * - 入力を登録して以前のポーズを破棄し、次の計算を新しいモデルのポーズとして区別する
  */
 bool Animator::ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource>& source)
 {
@@ -64,15 +64,16 @@ bool Animator::HasSkeleton() const
 
 /**
  * @details
- * - 現在接続されているモデルから対応表の読み込み結果を取得する。
- * - ファイルから読み込めた場合だけ、モデルが共有する対応表を返す。
+ * - 現在接続されているモデルからボーンマッピングの読み込み結果を取得する。
+ * - ファイルから読み込めた場合だけ、モデルが共有するボーンマッピングを返す。
  */
 std::shared_ptr<const HumanoidRig> Animator::GetHumanoidRig() const
 {
+	//lock:、参照先のオブジェクトがまだ存在している場合に、一時的に shared_ptr を取得する
 	const auto source = mPoseSource.lock();
 	if (!source || !source->mesh) return nullptr;
 
-	// Inspector の推測候補がゲーム中の IK などに使われないよう、保存済みの対応表だけを公開する。
+	// Inspector の推測候補がゲーム中の IK などに使われないよう、保存済みのボーンマッピングだけを公開する。
 	const auto asset = source->mesh->GetHumanoidRigAsset();
 	if (!asset || asset->status != HumanoidRigFileStatus::Loaded) return nullptr;
 	return asset->rig;
@@ -80,8 +81,8 @@ std::shared_ptr<const HumanoidRig> Animator::GetHumanoidRig() const
 
 /**
  * @details
- * - モデルの持ち主が外れた場合は未評価の記録を返す
- * - モデル差し替え後の初回評価までは、旧モデルの時刻や骨を公開しない
+ * - モデルの所有者が外れた場合は未計算の記録を返す
+ * - モデル差し替え後の初回計算までは、旧モデルの時刻やボーンを公開しない
  */
 const PoseRecord& Animator::GetPoseRecord() const
 {
@@ -99,8 +100,8 @@ const std::vector<Matrix>* Animator::GetFinalPose() const
 
 /**
  * @details
- * - 骨の評価結果が未確定なら終了する
- * - 骨のルート空間の行列を、指定された配置でワールド空間に移す
+ * - ボーンの計算結果が未確定なら終了する
+ * - ボーンのルート空間の行列を、指定された配置でワールド空間に移す
  */
 bool Animator::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld, bool useEvaluatedPlacement) const
 {
@@ -111,12 +112,12 @@ bool Animator::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeTo
 
 	if (useEvaluatedPlacement)
 	{
-		// 攻撃時刻や描画と同じ配置が必要な呼び出し元には、評価時の変換を使う。
+		// 攻撃時刻や描画と同じ配置が必要な呼び出し元には、計算時の変換を使う。
 		nodeToWorld = mNodePose[index] * mPoseRecord.modelToWorld;
 	}
 	else
 	{
-		// ゲームの更新中は、前回の骨に現在の体の位置と回転を反映する。
+		// ゲームの更新中は、前回のボーンに現在の体の位置と回転を反映する。
 		nodeToWorld = mNodePose[index] * source->mesh->GetGlobalInverse() * CalculateRenderWorldMatrix(*source);
 	}
 	return true;
@@ -124,8 +125,8 @@ bool Animator::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeTo
 
 /**
  * @details
- * - 指定の骨をワールド空間に移し、体の水平な正面が求まらない場合は終了する
- * - バインド姿勢を基準にした骨の正面を現在の姿勢へ移し、方向を単位ベクトルへそろえる
+ * - 指定のボーンをワールド空間に移し、体の水平な正面が求まらない場合は終了する
+ * - バインドポーズを基準にしたボーンの正面を現在のポーズへ移し、方向を単位ベクトルへそろえる
  */
 bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& position, Vector3& forward, bool useEvaluatedPlacement) const
 {
@@ -155,8 +156,8 @@ bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& positio
 /**
  * @details
  * - モデルの差し替えを確認し、有効なモデルがなければ記録を空にする
- * - クリップからルート空間の姿勢を求め、姿勢補正コンポーネントを順に掛ける
- * - 評価時の配置とクリップ時刻を記録する
+ * - クリップからルート空間のポーズを求め、ポーズ補正コンポーネントを順に掛ける
+ * - 計算時の配置とクリップ時刻を記録する
  */
 void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 {
@@ -187,14 +188,14 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 
 /**
  * @details
- * - 完成した姿勢に通し番号を割り当て、骨のルート空間からワールドへの変換を記録する
+ * - 最終ポーズに通し番号を割り当て、ボーンのルート空間からワールドへの変換を記録する
  * - 現在のクリップの時刻と攻撃区間を写し、次の更新で再生時間が進んでも引けるようにする
  */
 void Animator::RecordPose(const SkeletalMesh& mesh)
 {
 	mPoseRecord.serial = ++mPoseSerial;
 	mPoseRecord.continuityId = mContinuityId;
-	// 後から体が回転・移動しても、評価済みの骨は姿勢を評価した時点の位置に戻せるようにする。
+	// 後から体が回転・移動しても、計算済みのボーンはポーズを計算した時点の位置に戻せるようにする。
 	mPoseRecord.modelToWorld = mesh.GetGlobalInverse() * mPoseRenderWorld;
 	const auto* clip = mBlender.GetClip();
 	if (!clip)
@@ -225,7 +226,7 @@ Matrix Animator::CalculateRenderWorldMatrix(const AnimationPoseSource& source) c
 
 /**
  * @details
- * - 所有者から有効な姿勢補正を集める。
+ * - 所有者から有効なポーズ補正を集める。
  * - 補正の順番が小さいものから掛け、同じ順番ではコンポーネントの並びを保つ。
  */
 void Animator::ApplyPoseModifiers(PoseModifierContext& context)
@@ -252,8 +253,8 @@ void Animator::BreakPoseContinuity()
 }
 
 /** @details
- * - 登録名を保存し、クリップの先頭を指定の倍率で再生するよう設定する
- * - 切り替え前後の姿勢を区別し、次の後更新で新しい姿勢を計算するようにする
+ * - キーを保存し、クリップの先頭を指定の倍率で再生するよう設定する
+ * - 切り替え前後のポーズを区別し、次のLateUpdateで新しいポーズを計算するようにする
  */
 void Animator::SetAnimation(const std::string& key, float speed)
 {
@@ -263,8 +264,8 @@ void Animator::SetAnimation(const std::string& key, float speed)
 }
 
 /** @details
- * - 切り替え先の登録名を保存し、指定した秒数でクリップ間の補間を始める
- * - 切り替え前後の姿勢を区別し、次の後更新で補間結果を反映する
+ * - 切り替え先のキーを保存し、指定した秒数でクリップ間の補間を始める
+ * - 切り替え前後のポーズを区別し、次のLateUpdateで補間結果を反映する
  */
 void Animator::BlendToAnimation(const std::string& key, float duration, float speed)
 {
@@ -275,7 +276,7 @@ void Animator::BlendToAnimation(const std::string& key, float duration, float sp
 
 /** @details
  * - 指定された進行率に再生位置を合わせる
- * - シーク前後の姿勢を区別し、次の後更新で指定位置の姿勢を反映する
+ * - シーク前後のポーズを区別し、次のLateUpdateで指定位置のポーズを反映する
  */
 void Animator::SetAnimationPhase(float phase)
 {
@@ -285,7 +286,7 @@ void Animator::SetAnimationPhase(float phase)
 
 /** @details
  * - 再生状態が同じなら、そのまま終了する
- * - 再生状態を切り替え、最後に描画した姿勢を保ったまま、切り替え前後を区別する
+ * - 再生状態を切り替え、最後に描画したポーズを保ったまま、切り替え前後を区別する
  */
 void Animator::SetPlaying(bool playing)
 {
@@ -295,12 +296,12 @@ void Animator::SetPlaying(bool playing)
 }
 
 /** @details
- * - 登録名が空ならクリップ未選択として nullptr を返す
- * - 登録名からファイルのパスを求めて共有クリップを取得し、読み込みに失敗した場合は登録名を出力する
+ * - キーが空ならクリップ未選択として nullptr を返す
+ * - キーからファイルのパスを求めて共有クリップを取得し、読み込みに失敗した場合はキーを出力する
  */
 std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::string& animationKey)
 {
-	// 空の登録名はクリップ未選択の初期姿勢を表す。
+	// 空のキーはクリップ未選択の初期ポーズを表す。
 	if (animationKey.empty()) return nullptr;
 	const std::string animationPath =
 		AssetRegistry::GetInstance().GetModelPath(animationKey);
@@ -315,7 +316,7 @@ std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::stri
 
 /** @details
  * - ゲームの経過時間と再生倍率でクリップを進める
- * - 通過したイベントを同じ GameObject の受け取り側へ通知する
+ * - 通過したイベントを同じ GameObject のリスナーへ通知する
  */
 void Animator::UpdateRuntime()
 {
@@ -334,15 +335,15 @@ void Animator::LateUpdateEditor(float deltaTime)
 }
 
 /** @details
- * - 通過したイベントがなければ、受け取り側を探さずに終了する
- * - 所有者からコンポーネントの更新順に受け取り側を集め、イベントごとにその順で通知する
+ * - 通過したイベントがなければ、リスナーを探さずに終了する
+ * - 所有者からコンポーネントの更新順にリスナーを集め、イベントごとにその順で通知する
  */
 void Animator::DispatchAnimationEvents()
 {
 	const auto& firedEvents = mBlender.GetFiredEvents();
 	if (firedEvents.empty()) return;
 
-	// 受け取り側のポインタを保持すると、Componentが削除されたときに無効なポインタが残るため、発火したフレームごとに探し直す。
+	// リスナーのポインタを保持すると、Componentが削除されたときに無効なポインタが残るため、発火したフレームごとに探し直す。
 	std::vector<IAnimationEventReceiver*> receivers;
 	for (Component* component : mOwner->SnapshotComponents())
 	{
@@ -374,9 +375,9 @@ void Animator::UpdateEditor(float deltaTime)
 }
 
 /** @details
- * - 再生設定を編集し、再生と停止が切り替わった場合は姿勢の連続性を区切る
+ * - 再生設定を編集し、再生と停止が切り替わった場合はポーズの連続性を区切る
  * - 選んだクリップへ Play 中は補間して切り替え、Edit・Pause 中はすぐに切り替える
- * - 各トラックのクリップ名・時刻・重み・速度を表示する
+ * - 各トラックのクリップ名・時刻・ウェイト・速度を表示する
  */
 void Animator::DebugComponent()
 {
@@ -402,12 +403,12 @@ void Animator::DebugComponent()
 		}
 	}
 
-	// どのクリップがどの重みで混ざっているかを表示し、遷移時間の調整に使う。末尾が現在のクリップ。
+	// どのクリップがどのウェイトでブレンドされているかを表示し、遷移時間の調整に使う。末尾が現在のクリップ。
 	for (int trackIndex = 0; trackIndex < mBlender.GetTrackCount(); ++trackIndex)
 	{
 		const AnimationClip* clip = mBlender.GetTrackClip(trackIndex);
-		ImGui::Text("%s  重み %.2f  時刻 %.2f  速度 x%.2f",
-			clip ? clip->name.c_str() : "(初期姿勢)",
+		ImGui::Text("%s  ウェイト %.2f  時刻 %.2f  速度 x%.2f",
+			clip ? clip->name.c_str() : "(初期ポーズ)",
 			mBlender.GetTrackWeight(trackIndex),
 			mBlender.GetTrackTime(trackIndex),
 			mBlender.GetTrackSpeed(trackIndex));
@@ -416,7 +417,7 @@ void Animator::DebugComponent()
 
 /** @details
  * - 再生設定を登録プロパティから保存する
- * - シーンで選択したクリップの登録名を保存する
+ * - シーンで選択したクリップのキーを保存する
  */
 nlohmann::json Animator::SaveComponent()
 {
@@ -427,7 +428,7 @@ nlohmann::json Animator::SaveComponent()
 
 /** @details
  * - 登録プロパティから再生中・ループ・共通の速度を復元する
- * - 登録名があればそのクリップに切り替え、登録名がない場合も次の後更新で姿勢を更新する
+ * - キーがあればそのクリップに切り替え、キーがない場合も次のLateUpdateでポーズを更新する
  */
 void Animator::LoadComponent(const nlohmann::json& data)
 {

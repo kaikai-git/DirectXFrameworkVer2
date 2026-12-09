@@ -51,7 +51,7 @@ void ItemPickupPrompt::UpdateRuntime()
 		return;
 	}
 
-	// 白い丸のマーカーと同じ位置を指すことで、近づいて調べられる状態になった時に丸から案内へ切り替わって見えるようにする。
+	// 白い丸のマーカーと同じ位置を指すことで、近づいて調べられる状態になった時に丸からプロンプトへ切り替わって見えるようにする。
 	mAnchorWorldPosition = target->GetMarkerPosition();
 	const std::string name = target->GetPromptName();
 	mShowName = !name.empty();
@@ -66,7 +66,7 @@ void ItemPickupPrompt::UpdateRuntime()
 void ItemPickupPrompt::DrawUI(Renderer* renderer)
 {
 	// Edit中は配置確認用の表示を見せるため、位置も表示状態も変えない。
-	// 案内を出す対象が無い場合は、UpdateRuntimeで非表示にしてある。
+	// プロンプトを出す対象が無い場合は、UpdateRuntimeで非表示にしてある。
 	if (!renderer || !mHasAnchor || !SceneManager::GetInstance().IsRuntimeSession())
 	{
 		return;
@@ -97,7 +97,7 @@ void ItemPickupPrompt::DrawUI(Renderer* renderer)
 	const bool isInFront = TryProjectToAnchoredPosition(mAnchorWorldPosition, renderer->GetViewMatrix(),
 		renderer->GetProjectionMatrix(), width, height, anchorPoint, anchoredPosition);
 
-	// SceneViewのカメラからは対象が背後にあることもあるため、そのウィンドウでは部品を隠す。
+	// SceneViewのカメラからは対象が背後にあることもあるため、そのウィンドウではUI要素を隠す。
 	// 表示状態はウィンドウごとの描画の直前に毎回決め直すので、他のウィンドウの表示には影響しない。
 	SetVisible(isInFront);
 	if (isInFront)
@@ -150,7 +150,7 @@ void ItemPickupPrompt::ResolveReferences()
 	mPlayerDetector = detectorObject ? detectorObject->GetComponent<PlayerDetector>() : nullptr;
 
 	GameObject* keyObject = mKeyIconObject.Get();
-	// 表示先が差し替わった場合は、DeviceKeyIconが同じ画像キーでも新しい部品へ設定し直す。
+	// 表示先が差し替わった場合は、DeviceKeyIconが同じ画像キーでも新しいUI要素へ設定し直す。
 	mKeyIcon = keyObject ? keyObject->GetComponent<Image>() : nullptr;
 	GameObject* nameObject = mNameTextObject.Get();
 	mNameText = nameObject ? nameObject->GetComponent<UIText>() : nullptr;
@@ -170,7 +170,7 @@ const IInteractionMarker* ItemPickupPrompt::FindFocusedTarget() const
 	}
 
 	const IInteractionMarker* target = PlayerDetector::FindInteractionMarker(mPlayerDetector->FindInteractableObject());
-	// 案内を出せる条件は対象ごとに違うため、対象側の判定に任せる。
+	// プロンプトを出せる条件は対象ごとに違うため、対象側の判定に任せる。
 	// アイテムのOnInteractedはEnableを条件にしないため、無効なItemComponentも除外されない。
 	return target && target->IsInteractionPromptAvailable() ? target : nullptr;
 }
@@ -181,7 +181,7 @@ void ItemPickupPrompt::SetVisible(bool visible)
 	{
 		mKeyIcon->SetEnabled(visible);
 	}
-	// スイッチなど名前の無い対象では、空の帯が出ないよう名前と帯をまとめて隠す。
+	// スイッチなど名前の無い対象では、空のバナーが出ないよう名前とバナーをまとめて隠す。
 	const bool nameVisible = visible && mShowName;
 	if (mNameText)
 	{

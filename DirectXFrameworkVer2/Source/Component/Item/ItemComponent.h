@@ -81,9 +81,9 @@ public:
 	 */
 	virtual bool IsPickupAvailable() const { return !mIsInInventory; }
 	/**
-	 * @brief 取得できる間だけ、白い円とキー・名前の案内を出す
+	 * @brief 取得できる間だけ、白い円とキー・名前のプロンプトを出す
 	 *
-	 * 取得処理はItemComponentのEnableを条件にしないため、案内もEnableを見ずに取得の可否だけで決める。
+	 * 取得処理はItemComponentのEnableを条件にしないため、プロンプトもEnableを見ずに取得の可否だけで決める。
 	 * @return 取得できる場合はtrue
 	 */
 	bool IsInteractionPromptAvailable() const override { return IsPickupAvailable(); }
@@ -99,7 +99,7 @@ public:
 	 * @return BoxColliderの中心のワールド座標。BoxColliderが無い場合はTransformの位置
 	 */
 	DirectX::SimpleMath::Vector3 GetShapeCenter() const override;
-	/** @brief 案内にはアイテムの表示名を添える */
+	/** @brief プロンプトにはアイテムの表示名を添える */
 	std::string GetPromptName() const override { return mDisplayName; }
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;

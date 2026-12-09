@@ -30,7 +30,7 @@ private:
 	GameObjectReference mClearColliderObject;
 	GameObjectReference mFadeObject;
 	GameObjectReference mGameClearTitleObject;
-	// クリアの文字と一緒に出す、タイトルへ戻るために押すキーの案内。操作中のデバイスに合わせてキー画像を切り替える
+	// クリアの文字と一緒に出す、タイトルへ戻るために押すキーの操作ガイド。操作中のデバイスに合わせてキー画像を切り替える
 	ActionHint mReturnHint;
 	float mFadeOutDuration = DefaultFadeOutDuration;
 	float mContactMargin = DefaultContactMargin;

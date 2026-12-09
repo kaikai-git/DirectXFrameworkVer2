@@ -24,7 +24,7 @@ enum class BloodWoundSpace : std::int32_t
  * 傷口の置き方はWound Spaceで選ぶ。調理中の肉のように鉈が下りる位置が決まっている受け手ではOwnerで固定し、
  * 一人称のプレイヤーでは自分の胸が画面に映らないため、Viewでカメラの前に置いて斬られたことが画面で分かるようにする。
  *
- * 粒の動きと見た目は名前で選ぶParticleEffect（BloodSplatter・BloodSpurt・BloodMist）に任せる。見た目はParticleSceneで調整して保存する。
+ * パーティクルの動きと見た目は名前で選ぶParticleEffect（BloodSplatter・BloodSpurt・BloodMist）に任せる。見た目はParticleSceneで調整して保存する。
  */
 class BloodEmitter : public Component
 {
@@ -43,7 +43,7 @@ public:
 	/**
 	 * @brief 傷口から血しぶきと血の霧を噴き出させる
 	 *
-	 * 粒は使い捨ての発生元（ParticleEmitter::SpawnBurst）に持たせるため、出るのは次のフレームになる。
+	 * パーティクルは使い捨ての発生元（ParticleEmitter::SpawnBurst）に持たせるため、出るのは次のフレームになる。
 	 * Play・Pause中だけ出し、Edit中は何もしない。
 	 * @param attackerPosition 攻撃してきた側のワールド座標。Owner・Facing Attackerでは血をこの水平の向きへ噴き出させる
 	 */
@@ -126,8 +126,8 @@ private:
 	float mTowardTargetBias = 0.3f;
 	float mSpreadRadius = 0.3f;			//出す位置を散らす球の半径。1点から出すと細い噴水のようにそろって見えるため、傷口ほどの広がりを持たせる
 	std::string mBloodEffectName = "BloodSplatter";	//飛び散る血しぶきのパーティクル設定の名前
-	int mBloodCount = 40;				//1回の攻撃で出す血しぶきの粒の数
+	int mBloodCount = 40;				//1回の攻撃で出す血しぶきのパーティクルの数
 	std::string mMistEffectName = "BloodMist";		//血しぶきと一緒に広がる、細かい血の霧のパーティクル設定の名前
-	int mMistCount = 6;					//1回の攻撃で出す血の霧の粒の数
+	int mMistCount = 6;					//1回の攻撃で出す血の霧のパーティクルの数
 	bool mDrawWound = true;				//デバッグ表示で傷口を描くか
 };

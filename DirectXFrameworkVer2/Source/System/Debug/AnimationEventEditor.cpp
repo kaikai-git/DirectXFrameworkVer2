@@ -93,8 +93,8 @@ float AnimationEventEditor::TickToSeconds(int tick, const AnimationClip& clip)
  * @param clip 編集するクリップ
  * @param currentTime 現在の再生時刻（秒）
  * @param canPreviewPlay プレビュー再生の切り替えを表示するか。Play中はゲームが再生を進めるためfalseにする
- * @param requestedTime 利用者が指定した再生時刻（秒）の格納先
- * @return 利用者が再生時刻を指定した場合はtrue
+ * @param requestedTime ユーザーが指定した再生時刻（秒）の格納先
+ * @return ユーザーが再生時刻を指定した場合はtrue
  */
 bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bool canPreviewPlay, float& requestedTime)
 {
@@ -141,7 +141,7 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 
 	if (ImGui::Button("イベントを追加"))
 	{
-		// 置きたい瞬間の姿勢を見ながら追加できるよう、現在の再生位置に置く。最も使うSEの再生を既定にする。
+		// 置きたい瞬間のポーズを見ながら追加できるよう、現在の再生位置に置く。最も使うSEの再生を既定にする。
 		AnimationEvent animationEvent;
 		animationEvent.time = std::clamp(currentTime, 0.0f, duration);
 		animationEvent.name = PlaySEEventName;
@@ -242,7 +242,7 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, const Animat
 	else if (mDraggingIndex >= 0 && !IsIntervalRow(events[mDraggingIndex]))
 	{
 		// 押しただけでは時刻を変えず、実際にドラッグしたときだけ動かす。
-		// 動かした時刻はフレームの位置へ合わせ、キーのある姿勢とイベントの時刻をそろえやすくする。
+		// 動かした時刻はフレームの位置へ合わせ、キーのあるポーズとイベントの時刻をそろえやすくする。
 		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 		{
 			float time = std::clamp(xToTime(mouseX) + mDragTimeOffset, 0.0f, duration);
@@ -292,7 +292,7 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, const Animat
 			ImVec2(x, top + MarkerSize), ImVec2(x - MarkerSize, top), color);
 	}
 
-	// 再生位置を動かしている間は、このフレームで指定した位置へ線を描き、姿勢の更新を待たずに位置が分かるようにする。
+	// 再生位置を動かしている間は、このフレームで指定した位置へ線を描き、ポーズの更新を待たずに位置が分かるようにする。
 	const float playheadX = timeToX(hasRequestedTime ? requestedTime : currentTime);
 	drawList->AddLine(ImVec2(playheadX, origin.y), ImVec2(playheadX, corner.y), PlayheadColor, 2.0f);
 
@@ -342,7 +342,7 @@ bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, const
 		}
 		if (ImGui::Selectable(label, eventIndex == mSelectedIndex))
 		{
-			// 選んだイベントの瞬間の姿勢を確かめられるよう、再生位置もそのイベントへ移す。
+			// 選んだイベントの瞬間のポーズを確かめられるよう、再生位置もそのイベントへ移す。
 			mSelectedIndex = eventIndex;
 			requestedTime = animationEvent.time;
 			hasRequestedTime = true;
@@ -417,7 +417,7 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, const A
 	}
 
 	hasChanged |= InputString("名前", animationEvent.name);
-	// 受け取り側が名前で処理を選ぶため、よく使う名前はボタンで入れて綴りの誤りを防ぐ。
+	// リスナーが名前で処理を選ぶため、よく使う名前はボタンで入れて綴りの誤りを防ぐ。
 	for (const char* presetName : { PlaySEEventName, FootstepEventName, HitboxEventName })
 	{
 		ImGui::SameLine();
@@ -475,7 +475,7 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, const A
 	}
 
 	hasChanged |= ImGui::Checkbox("常に発火", &animationEvent.alwaysFire);
-	ImGui::SetItemTooltip("クロスフェード中、このクリップの重みが一番大きくなくてもイベントを発火する。");
+	ImGui::SetItemTooltip("クロスフェード中、このクリップのウェイトが一番大きくなくてもイベントを発火する。");
 
 	if (ImGui::Button("この時刻へ移動"))
 	{

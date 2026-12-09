@@ -14,7 +14,7 @@ namespace
 	using Bone = HumanBone;
 
 	/**
-	 * @brief 1つの骨の役割に対し、モデル内のどのノードを割り当てるかを判断する条件
+	 * @brief 1つのボーンの役割に対し、モデル内のどのノードを割り当てるかを判断する条件
 	 * @details 例えば左前腕のルールでは、左の印があり、部位名が「lowerarm」か「forearm」と一致するノードを集め、
 	 * 左上腕に割り当てたノードが見つかれば、左前腕の候補ノードのうち、左上腕ノードの子孫だけを残す。
 	 */
@@ -24,11 +24,11 @@ namespace
 		char side;					///< この役割が要求する左右の印。'l' は左、'r' は右、0 は左右の印なし
 		std::string_view name;		///< モデルのノード名を小文字にし、左右の印と区切り記号を除いてから照合する部位名
 		std::string_view alias;		///< この役割の部位名として name と同じように扱う別名。空なら別名なし
-		std::optional<Bone> parent;	///< この役割のノードを絞り込むため、祖先として最初に探す骨の役割
+		std::optional<Bone> parent;	///< この役割のノードを絞り込むため、祖先として最初に探すボーンの役割
 	};
 
 	// 子の役割を調べるときに割り当て済みの祖先を使えるよう、祖先の役割を先に並べる。
-	// 前腕とねじれ骨が上腕の下で兄弟になるモデルに対応するため、ねじれ骨の基準は上腕にする。
+	// 前腕とツイストボーンが上腕の下で兄弟になるモデルに対応するため、ツイストボーンの基準は上腕にする。
 	constexpr BoneRule Rules[] = {
 		{Bone::Hips, 0, "hips", "pelvis", {}},
 		{Bone::Spine, 0, "spine", "", Bone::Hips},
@@ -103,27 +103,27 @@ namespace
 
 const std::string* HumanoidRig::FindNodeName(HumanBone bone) const
 {
-	// 呼び出し元が未割り当てを判別できるよう、対応表に登録がない役割には nullptr を返す。
+	// 呼び出し元が未割り当てを判別できるよう、ボーンマッピングに登録がない役割には nullptr を返す。
 	const auto it = mNodeNames.find(bone);
 	return it == mNodeNames.end() ? nullptr : &it->second;
 }
 
 void HumanoidRig::SetNodeName(HumanBone bone, std::string nodeName)
 {
-	// 空のノード名は割り当てを解除する指定として扱い、対応表には空の割り当てを残さない。
+	// 空のノード名は割り当てを解除する指定として扱い、ボーンマッピングには空の割り当てを残さない。
 	if (nodeName.empty()) ClearNodeName(bone);
 	else mNodeNames[bone] = std::move(nodeName);
 }
 
 void HumanoidRig::ClearNodeName(HumanBone bone)
 {
-	// 解除した役割が .rig.json に書き出されないよう、対応表から役割とノード名の組を取り除く。
+	// 解除した役割が .rig.json に書き出されないよう、ボーンマッピングから役割とノード名の組を取り除く。
 	mNodeNames.erase(bone);
 }
 
 std::string HumanoidRig::MakeFilePath(const std::string& modelPath)
 {
-	// モデルのパスが未指定なら、対応表のパスも未指定として空文字列を返す。
+	// モデルのパスが未指定なら、ボーンマッピングのパスも未指定として空文字列を返す。
 	if (modelPath.empty()) return {};
 	return std::filesystem::path(modelPath).replace_extension(".rig.json").generic_string();
 }
@@ -164,7 +164,7 @@ HumanoidRig HumanoidRig::Guess(const SkeletalMesh& mesh)
 	}
 	HumanoidRig result;
 
-	// 祖先側の役割から順に調べ、担当するノードを一意に特定できた役割を対応表に登録する。
+	// 祖先側の役割から順に調べ、担当するノードを一意に特定できた役割をボーンマッピングに登録する。
 	for (const auto& rule : Rules)
 	{
 		// 直接の親に当たる役割が未割り当てでも候補を絞れるよう、登録済みの祖先の役割を近い順に探す。
@@ -185,7 +185,7 @@ HumanoidRig HumanoidRig::Guess(const SkeletalMesh& mesh)
 		if (nodes.size() != 1) continue;
 		const auto& name = mesh.GetNodeName(nodes.front());
 
-		// 対応表はノード名を保存するため、モデル内の別のノードにも同じ名前があれば登録を見送る。
+		// ボーンマッピングはノード名を保存するため、モデル内の別のノードにも同じ名前があれば登録を見送る。
 		if (nameCounts.at(name) == 1) result.SetNodeName(rule.role, name);
 	}
 	return result;
@@ -194,8 +194,8 @@ HumanoidRig HumanoidRig::Guess(const SkeletalMesh& mesh)
 /**
  * @details
  * - .rig.json を開き、版番号と割り当ての配列を確認する。対応する形式でなければ false を返す。
- * - 各行の役割番号とノード名を検証し、役割が重複していなければ読み込み用の対応表に登録する。
- * - すべての行を読み込んだら、このオブジェクトが保持する対応表を置き換える。
+ * - 各行の役割番号とノード名を検証し、役割が重複していなければ読み込み用のボーンマッピングに登録する。
+ * - すべての行を読み込んだら、このオブジェクトが保持するボーンマッピングを置き換える。
  */
 bool HumanoidRig::Load(const std::string& filePath)
 {
@@ -207,7 +207,7 @@ bool HumanoidRig::Load(const std::string& filePath)
 		const auto& version = root.at("Version");
 		const auto& rows = root.at("Bones");
 		if (!version.is_number_integer() || version != 1 || !rows.is_array()) return false;
-		// 途中の行が不正でも使用中の対応表に影響しないよう、ファイルの割り当ては別の対応表に読み込む。
+		// 途中の行が不正でも使用中のボーンマッピングに影響しないよう、ファイルの割り当ては別のボーンマッピングに読み込む。
 		HumanoidRig loaded;
 		for (const auto& row : rows)
 		{
@@ -231,7 +231,7 @@ bool HumanoidRig::Load(const std::string& filePath)
 
 /**
  * @details
- * - この対応表に登録済みの役割番号とノード名を JSON に変換する。
+ * - このボーンマッピングに登録済みの役割番号とノード名を JSON に変換する。
  * - 保存先と同じフォルダーにある一時ファイルに JSON を書き出す。
  * - 書き込みが完了したら保存先を差し替える。失敗したら一時ファイルを削除して false を返す。
  */
@@ -247,7 +247,7 @@ bool HumanoidRig::Save(const std::string& filePath) const
 	try { contents = root.dump(4); }
 	catch (const nlohmann::json::exception&) { return false; }
 
-	// 書き込み途中の失敗で既存の対応表を失わないよう、保存先と同じフォルダーに一時ファイルを作る。
+	// 書き込み途中の失敗で既存のボーンマッピングを失わないよう、保存先と同じフォルダーに一時ファイルを作る。
 	const std::filesystem::path target(filePath);
 	const auto directory = target.has_parent_path() ? target.parent_path() : std::filesystem::path(".");
 	wchar_t temporary[MAX_PATH]{};
@@ -255,7 +255,7 @@ bool HumanoidRig::Save(const std::string& filePath) const
 	std::ofstream output{std::filesystem::path(temporary)};
 	output << contents << '\n';
 	output.close();
-	// 一時ファイルを閉じるまでの書き込みが成功した場合だけ、保存先の対応表を差し替える。
+	// 一時ファイルを閉じるまでの書き込みが成功した場合だけ、保存先のボーンマッピングを差し替える。
 	if (output && MoveFileExW(temporary, target.c_str(), MOVEFILE_REPLACE_EXISTING)) return true;
 	DeleteFileW(temporary);
 	return false;

@@ -10,7 +10,7 @@ class AnimationEventTable;
  *
  * UnityのAnimationウィンドウのイベント編集にあたる。タイムラインをドラッグすると再生位置を動かせ、
  * イベントの印をドラッグすると時刻を変えられる。編集はクリップごとに共有された一覧へ直接反映し、Saveでクリップの隣のJSONへ書き出す。
- * タイムラインで指定された時刻を呼び出し元へ返し、姿勢のプレビューに使えるようにする。
+ * タイムラインで指定された時刻を呼び出し元へ返し、ポーズのプレビューに使えるようにする。
  */
 class AnimationEventEditor
 {
@@ -20,8 +20,8 @@ public:
 	 * @param clip 編集するクリップ
 	 * @param currentTime 現在の再生時刻（秒）
 	 * @param canPreviewPlay プレビュー再生の切り替えを表示するか。Play中はゲームが再生を進めるためfalseにする
-	 * @param requestedTime 利用者が指定した再生時刻（秒）の格納先
-	 * @return 利用者が再生時刻を指定した場合はtrue
+	 * @param requestedTime ユーザーが指定した再生時刻（秒）の格納先
+	 * @return ユーザーが再生時刻を指定した場合はtrue
 	 */
 	bool Draw(const AnimationClip& clip, float currentTime, bool canPreviewPlay, float& requestedTime);
 
@@ -49,8 +49,8 @@ private:
 	 * @param table 編集するイベント一覧
 	 * @param clip 時刻とドラッグ位置の換算に使うクリップ
 	 * @param currentTime 現在の再生時刻（秒）
-	 * @param requestedTime 利用者が指定した再生時刻の格納先
-	 * @return 利用者が再生時刻を指定した場合はtrue
+	 * @param requestedTime ユーザーが指定した再生時刻の格納先
+	 * @return ユーザーが再生時刻を指定した場合はtrue
 	 */
 	bool DrawTimeline(AnimationEventTable& table, const AnimationClip& clip, float currentTime, float& requestedTime);
 
@@ -58,8 +58,8 @@ private:
 	 * @brief 時刻の一覧を表示し、選んだイベントへ再生位置を移す
 	 * @param table 表示するイベント一覧
 	 * @param clip 表示するtickの換算に使うクリップ
-	 * @param requestedTime 利用者が指定した再生時刻の格納先
-	 * @return 利用者が再生時刻を指定した場合はtrue
+	 * @param requestedTime ユーザーが指定した再生時刻の格納先
+	 * @return ユーザーが再生時刻を指定した場合はtrue
 	 */
 	bool DrawEventList(const AnimationEventTable& table, const AnimationClip& clip, float& requestedTime);
 
@@ -67,8 +67,8 @@ private:
 	 * @brief 選択中のイベントの時刻・名前・引数を編集する欄を表示する
 	 * @param table 編集するイベント一覧
 	 * @param clip 入力するtickの範囲と換算に使うクリップ
-	 * @param requestedTime 利用者が指定した再生時刻の格納先
-	 * @return 利用者が再生時刻を指定した場合はtrue
+	 * @param requestedTime ユーザーが指定した再生時刻の格納先
+	 * @return ユーザーが再生時刻を指定した場合はtrue
 	 */
 	bool DrawSelectedEvent(AnimationEventTable& table, const AnimationClip& clip, float& requestedTime);
 

@@ -77,10 +77,10 @@ namespace
 	};
 
 	/**
-	 * @brief 調理クリップの同じイベントを通過させ、部品の有無・重複・無効化で鳴る回数を確認する
+	 * @brief 調理クリップの同じイベントを通過させ、コンポーネントの有無・重複・無効化で鳴る回数を確認する
 	 * @details
-	 * - 音声部品を持たないモデルで再生し、通知だけでは音が出ないことを調べる
-	 * - 音声部品の前後で通知順を記録し、重複・無効化・削除時に鳴る回数と発生元を調べる
+	 * - 音声コンポーネントを持たないモデルで再生し、通知だけでは音が出ないことを調べる
+	 * - 音声コンポーネントの前後で通知順を記録し、重複・無効化・削除時に鳴る回数と発生元を調べる
 	 * - 同じイベントを試聴し、ゲーム側へ音やクリップのイベントが届かないことを確かめる
 	 */
 	void TestEventSoundReceivers()
@@ -104,7 +104,7 @@ namespace
 
 		Require(playFirstChop() == 0, "PlaySE without sound receiver");
 		auto* first = actor.AddComponent<AnimationEventSound>();
-		// 同じ更新順なら追加順が効き、後から付けても小さい更新順の部品には先に届く。
+		// 同じ更新順なら追加順が効き、後から付けても小さい更新順のコンポーネントには先に届く。
 		auto* afterSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder(), recorder);
 		auto* beforeSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder() - 1, recorder);
 		Require(playFirstChop() == 1, "Single PlaySE receiver");
@@ -135,7 +135,7 @@ namespace
 		SoundEventSystem::GetInstance().Clear();
 	}
 
-	/** @brief 検証に使う敵のComponent一式 */
+	/** @brief 検証に使う敵のComponentのフィクスチャ */
 	struct EnemyParts
 	{
 		GameObject* object = nullptr;
@@ -143,7 +143,7 @@ namespace
 		EnemyAnimator* animator = nullptr;
 		EnemyMover* mover = nullptr;
 		NavMeshAgent* agent = nullptr;
-		Animator* playback = nullptr; ///< 調理音のイベントをAIの更新前に進める再生部品
+		Animator* playback = nullptr; ///< 調理音のイベントをAIの更新前に進める再生コンポーネント
 
 		/**
 		 * @brief ゲームと同じ順に1フレーム分だけ敵を更新する

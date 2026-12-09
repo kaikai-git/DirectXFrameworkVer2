@@ -35,12 +35,12 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 		return;
 	}
 
-	// 下で古いクリップを破棄すると末尾が別のクリップになり得るため、引き継ぐ設定を先に控える。
+	// 下で古いクリップを破棄すると末尾が別のクリップになり得るため、引き継ぐ設定を先に保存しておく。
 	const bool isPlaying = mTracks.back().isPlaying;
 	const bool loop = mTracks.back().loop;
 
-	// 今この瞬間の各クリップの重みを、新しい補間の出発点として固定する。
-	// 補間の途中で切り替えても、直前と同じ重みから始まるため姿勢が飛ばない。
+	// 今この瞬間の各クリップのウェイトを、新しい補間の出発点として固定する。
+	// 補間の途中で切り替えても、直前と同じウェイトから始まるためポーズが飛ばない。
 	std::array<float, MaxTracks> weights{};
 	for (size_t trackIndex = 0; trackIndex < mTracks.size(); ++trackIndex)
 	{
@@ -51,10 +51,10 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 		mTracks[trackIndex].fadeStartWeight = weights[trackIndex];
 	}
 
-	// ほぼ重みの無いクリップは見た目に影響しないため、切り替え時に破棄して評価の負荷を抑える。
-	// 重みの合計は1なので、少なくとも1つは破棄されずに残る。
+	// ほぼウェイトの無いクリップは見た目に影響しないため、切り替え時に破棄して計算の負荷を抑える。
+	// ウェイトの合計は1なので、少なくとも1つは破棄されずに残る。
 	std::erase_if(mTracks, [](const Track& track) { return track.fadeStartWeight <= MathUtility::ZeroEpsilon; });
-	// 新しいクリップの枠を空けるため、上限に達していれば重みの最も小さいクリップから破棄する。
+	// 新しいクリップの枠を空けるため、上限に達していればウェイトの最も小さいクリップから破棄する。
 	while (mTracks.size() >= MaxTracks)
 	{
 		const auto smallest = std::min_element(mTracks.begin(), mTracks.end(),
@@ -62,7 +62,7 @@ void AnimationBlender::CrossFade(std::shared_ptr<const AnimationClip> clip, floa
 		mTracks.erase(smallest);
 	}
 
-	// 破棄した分だけ合計が1を下回るため、残ったクリップの重みの比を保ったまま合計を1へ戻す。
+	// 破棄した分だけ合計が1を下回るため、残ったクリップのウェイトの比を保ったまま合計を1へ戻す。
 	float totalWeight = 0.0f;
 	for (const Track& track : mTracks)
 	{
@@ -107,14 +107,14 @@ void AnimationBlender::Update(float deltaTime, float playbackSpeed, bool isPlayi
 
 	// 補間は再生速度や一時停止に関係なく実時間で進める。
 	// 足運びを外部から指定するために停止している間も、クリップの切り替えは完了させる必要がある。
-	// イベントにはこのフレームの重みを添えるため、時刻を進める前に補間を進めておく。
+	// イベントにはこのフレームのウェイトを添えるため、時刻を進める前に補間を進めておく。
 	if (mTracks.size() > 1)
 	{
 		mFadeElapsed += deltaTime;
 	}
 
 	// 歩きから走りへの補間中に両方の足音が鳴るなど、同じ役割のイベントが重ならないよう、
-	// 通常のイベントは最も重いクリップからだけ発火させる。重みが等しい場合は、後から再生した新しいクリップを優先する。
+	// 通常のイベントは最も重いクリップからだけ発火させる。ウェイトが等しい場合は、後から再生した新しいクリップを優先する。
 	size_t dominantIndex = 0;
 	float dominantWeight = -1.0f;
 	for (size_t trackIndex = 0; trackIndex < mTracks.size(); ++trackIndex)
@@ -174,7 +174,7 @@ const TimeCurve* AnimationBlender::Track::GetCurve() const
  * @details
  * - カーブがなければ、再生秒数をそのまま使う
  * - クリップの長さで割って再生の割合を求め、カーブからモーション内の位置の割合を読み取る
- * - 位置の割合を秒数に戻して、イベントの判定や姿勢の計算に渡す
+ * - 位置の割合を秒数に戻して、イベントの判定やポーズの計算に渡す
  * @param playbackTime 速度倍率を反映した、カーブ適用前の再生秒数
  * @return 元のモーション内の秒数。カーブがありクリップの長さが正でなければ 0 秒
  */
@@ -201,12 +201,12 @@ float AnimationBlender::Track::ToClipTime(float playbackTime) const
 }
 
 /**
- * @brief 描画する姿勢を計算するためのクリップ内の秒数を返す
+ * @brief 描画するポーズを計算するためのクリップ内の秒数を返す
  * @details
  * - カーブがなければ、そのまま再生秒数を使う
  * - 再生位置を直接指定した直後は指定された秒数を使い、通常再生中はカーブで変換する
- * - クリップの最後の姿勢を読めるよう、終端の指定は終端の秒数のまま渡す
- * @return 姿勢を計算するときに参照するクリップ内の秒数
+ * - クリップの最後のポーズを読めるよう、終端の指定は終端の秒数のまま渡す
+ * @return ポーズを計算するときに参照するクリップ内の秒数
  */
 float AnimationBlender::Track::GetPoseTime() const
 {
@@ -237,7 +237,7 @@ void AnimationBlender::SetNormalizedTime(float phase)
 
 	Track& current = mTracks.back();
 	const float duration = static_cast<float>(current.clip->GetDurationSeconds());
-	// 終端を指定した場合も、その位置の姿勢を読めるように秒数をそのまま使う。
+	// 終端を指定した場合も、その位置のポーズを読めるように秒数をそのまま使う。
 	const float requestedClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
 	current.soughtClipTime.reset();
 	if (const auto* curve = current.GetCurve())
@@ -303,12 +303,12 @@ float AnimationBlender::GetTrackSpeed(int trackIndex) const
 }
 
 /**
- * @brief 指定番号のクリップの現在の重みを求める
+ * @brief 指定番号のクリップの現在のウェイトを求める
  * @param trackIndex クリップの番号
- * @return 重み（0～1）。範囲外では0
+ * @return ウェイト（0～1）。範囲外では0
  *
- * 現在のクリップは進行度に応じて0から1へ増え、それ以外のクリップは補間開始時点の重みの比を保ったまま
- * 残りを分け合う。そのため補間中のどの時点でも重みの合計は1になる。
+ * 現在のクリップは進行度に応じて0から1へ増え、それ以外のクリップは補間開始時点のウェイトの比を保ったまま
+ * 残りを分け合う。そのため補間中のどの時点でもウェイトの合計は1になる。
  */
 float AnimationBlender::GetTrackWeight(int trackIndex) const
 {
@@ -343,10 +343,10 @@ float AnimationBlender::CalculateFadeProgress() const
  * @brief 再生時刻を進め、ループ設定に応じて終端で折り返すか止め、通過したイベントを集める
  * @param track 進めるクリップ
  * @param deltaTime 再生速度を掛けた経過時間（秒）
- * @param weight このクリップの現在の重み。イベントの通知に含める
+ * @param weight このクリップの現在のウェイト。イベントの通知に含める
  * @param isDominant このクリップが最も重いか。falseならalwaysFireのイベントだけを集める
  *
- * ループ無効時はクリップ終端で停止し、終端を越えた評価を防止する。
+ * ループ無効時はクリップ終端で停止し、終端を越えた計算を防止する。
  * イベントは「前回の時刻を含まず、今回の時刻を含む」区間で判定し、フレームの区切りと時刻がずれても鳴らし漏れや二重発火が無いようにする。
  */
 void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight, bool isDominant)
@@ -382,7 +382,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 			std::cerr << "Hitbox ignored during looping playback: " << track.clip->events->GetFilePath() << '\n';
 			track.hasWarnedLoopRange = true;
 		}
-		// 終端を直接指定したときは、再生時刻が進むまで最後の姿勢を保つ。
+		// 終端を直接指定したときは、再生時刻が進むまで最後のポーズを保つ。
 		if (!hasMoved)
 		{
 			return;
@@ -409,7 +409,7 @@ void AnimationBlender::AdvanceTrack(Track& track, float deltaTime, float weight,
 	}
 	else
 	{
-		// 終端にいる間は、その姿勢を保ち、終端のイベントを再通知しない。
+		// 終端にいる間は、そのポーズを保ち、終端のイベントを再通知しない。
 		if (previousTime >= durationSeconds)
 		{
 			track.time = durationSeconds;
@@ -462,7 +462,7 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 		}
 	}
 
-	// 一覧は時刻順とは限らないため、1フレームで複数のイベントを通過したときも受け取り側が時刻順に処理できるよう並べ直す。
+	// 一覧は時刻順とは限らないため、1フレームで複数のイベントを通過したときもリスナーが時刻順に処理できるよう並べ直す。
 	std::stable_sort(mFiredEvents.begin() + firstIndex, mFiredEvents.end(),
 		[](const AnimationEventInfo& left, const AnimationEventInfo& right)
 		{
@@ -471,11 +471,11 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 }
 
 /**
- * @brief 再生中の全クリップの姿勢を重みで混ぜ、ノードごとのローカル姿勢を求める
- * @param mesh 姿勢を求めるモデル
- * @param localPose ノード番号順のローカル姿勢の格納先
+ * @brief 再生中の全クリップのポーズをウェイトでブレンドし、ノードごとのローカルポーズを求める
+ * @param mesh ポーズを求めるモデル
+ * @param localPose ノード番号順のローカルポーズの格納先
  *
- * 位置と拡大は重み付きの平均、回転は符号をそろえた重み付きの和を正規化して混ぜる（正規化線形補間）。
+ * 位置と拡大はウェイト付きの平均、回転は符号をそろえたウェイト付きの和を正規化してブレンドする（正規化線形補間）。
  * 球面線形補間を2つずつ重ねる方法と違い、3つ以上のクリップでも1回の正規化で済む。
  */
 void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<SkeletalMesh::NodeTransform>& localPose) const
@@ -486,7 +486,7 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 		return;
 	}
 
-	// 重みを持つクリップだけを評価する。補間開始直後の新しいクリップは重みが0になる。
+	// ウェイトを持つクリップだけを計算する。補間開始直後の新しいクリップはウェイトが0になる。
 	std::array<size_t, MaxTracks> activeIndices{};
 	std::array<float, MaxTracks> activeWeights{};
 	size_t activeCount = 0;
@@ -501,17 +501,17 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 		}
 	}
 
-	// 1つのクリップだけで姿勢が決まる場合は、混ぜる計算による誤差を出さないようそのまま評価する。
+	// 1つのクリップだけでポーズが決まる場合は、ブレンド計算による誤差を出さないようそのまま計算する。
 	if (activeCount <= 1)
 	{
 		const Track& track = activeCount == 1 ? mTracks[activeIndices[0]] : mTracks.back();
-		// 時刻の折り返しは AdvanceTrack で処理済み。クリップの終端も姿勢を読む位置として使う。
+		// 時刻の折り返しは AdvanceTrack で処理済み。クリップの終端もポーズを読む位置として使う。
 		const float poseTime = track.GetPoseTime();
 		mesh.SampleLocalPose(track.clip.get(), poseTime, localPose, SkeletalMesh::PoseTimeMode::Clamp);
 		return;
 	}
 
-	// 1つ目のクリップの姿勢に重みを掛け、そこへ2つ目以降を重み付きで足し込む。
+	// 1つ目のクリップのポーズにウェイトを掛け、そこへ2つ目以降をウェイト付きで足し込む。
 	const Track& firstTrack = mTracks[activeIndices[0]];
 	const float firstPoseTime = firstTrack.GetPoseTime();
 	mesh.SampleLocalPose(firstTrack.clip.get(), firstPoseTime, localPose, SkeletalMesh::PoseTimeMode::Clamp);
@@ -548,7 +548,7 @@ void AnimationBlender::EvaluateLocalPose(const SkeletalMesh& mesh, std::vector<S
 		}
 	}
 
-	// 重み付きで足した回転は単位長でなくなるため、回転として使えるよう単位長へ戻す。
+	// ウェイト付きで足した回転は単位長でなくなるため、回転として使えるよう単位長へ戻す。
 	for (SkeletalMesh::NodeTransform& transform : localPose)
 	{
 		if (transform.rotation.LengthSquared() > MathUtility::ZeroEpsilon)

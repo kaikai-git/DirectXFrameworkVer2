@@ -26,7 +26,7 @@ public:
 	 */
 	struct PeekClipSlot
 	{
-		std::string animationKey;															///< 再生するクリップの登録名。空の枠は使わない
+		std::string animationKey;															///< 再生するクリップのキー。空の枠は使わない
 		DirectX::SimpleMath::Vector3 contactOffset = DirectX::SimpleMath::Vector3::Zero;	///< 手をつく点。足元から見た右・上・前で、右と前は手首の位置、上は手をつく面の高さ
 		float minPalmHeight = 0.0f;															///< 床から掌の点までの高さの下限。これより低い家具には腕のIKでも届かない
 		float maxPalmHeight = 0.0f;															///< 床から掌の点までの高さの上限

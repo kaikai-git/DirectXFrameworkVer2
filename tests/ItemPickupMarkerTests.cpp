@@ -58,7 +58,7 @@ int main()
 			StepRuntime(marker, 0.0f);
 			return marker->GetVisibleMarkers().size();
 		};
-		// 直前の判定で、取得案内へ表示を引き継いだ（今すぐ拾える）マーカーの数を返す。
+		// 直前の判定で、取得プロンプトへ表示を引き継いだ（今すぐ拾える）マーカーの数を返す。
 		auto countPickupMarkers = [marker]
 		{
 			size_t count = 0;
@@ -71,7 +71,7 @@ int main()
 
 		InputAction::ChangeActionMap(ActionMap::Player);
 		Require(countMarkers() == 1, "Unblocked nearby item must show marker");
-		// 照準を合わせていて今すぐ拾えるアイテムは、白い円を描かず取得案内へ表示を引き継ぐ。
+		// 照準を合わせていて今すぐ拾えるアイテムは、白い円を描かず取得プロンプトへ表示を引き継ぐ。
 		Require(countPickupMarkers() == 1, "Aimed item within reach must hand over to the pickup prompt");
 		StepRuntime(detector, 0.0f);
 		Require(detector->CanInteract(), "Unblocked item must be interactable");
@@ -105,7 +105,7 @@ int main()
 		marker->LoadComponent({{"ShowDistance", 3.0f}});
 		itemObject->GetTransform()->SetLocalPosition(2.5f, 0.0f, 6.0f);
 		Require(countMarkers() == 0, "Off-aim item beyond marker distance must hide marker");
-		// 表示距離の外でも、今すぐ拾える対象は取得案内へ引き継ぎ、拾えるのに何も表示されない状態にしない。
+		// 表示距離の外でも、今すぐ拾える対象は取得プロンプトへ引き継ぎ、拾えるのに何も表示されない状態にしない。
 		itemObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 3.5f);
 		Require(countMarkers() == 1 && countPickupMarkers() == 1, "Pickable item beyond marker distance must hand over to the pickup prompt");
 		StepRuntime(detector, 0.0f);
@@ -169,7 +169,7 @@ int main()
 		scene->StartEditor();
 		secondObject->StartRuntime();
 		Require(countMarkers() == 2, "Each visible item must show its own marker");
-		// 取得案内へ引き継ぐのは、調べる操作で実際に拾われる1つだけにする。
+		// 取得プロンプトへ引き継ぐのは、調べる操作で実際に拾われる1つだけにする。
 		Require(countPickupMarkers() == 1, "Only the item that would be picked up must hand over to the pickup prompt");
 
 		// 2つ目のアイテムはColliderの端がレイから1.0で補正範囲に入るが、照準の中心で当たっている対象を優先する。

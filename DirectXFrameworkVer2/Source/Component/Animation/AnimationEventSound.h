@@ -11,6 +11,6 @@ class AnimationEventSound : public Component, public IAnimationEventReceiver
 public:
 	explicit AnimationEventSound(GameObject* owner) : Component(owner) {}
 	void StartRuntime() override;
-	/** @brief 同じ GameObject に複数ある場合は先頭の部品だけが音を鳴らす */
+	/** @brief 同じ GameObject に複数ある場合は先頭のコンポーネントだけが音を鳴らす */
 	void OnAnimationEvent(const AnimationEventInfo& info) override;
 };

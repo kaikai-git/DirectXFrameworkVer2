@@ -255,7 +255,7 @@ void CurtainRenderer::WriteVertices()
 	const auto& particles = mSimulation.GetParticles();
 	const bool canMove = !mVertexToParticle.empty();
 
-	// 粒子ごとに一度だけ布の向きの変化を求め、同じ粒子を共有する頂点で使い回す。
+	// パーティクルごとに一度だけ布の向きの変化を求め、同じパーティクルを共有する頂点で使い回す。
 	std::vector<Vector3> normalChanges;
 	if (canMove)
 	{
