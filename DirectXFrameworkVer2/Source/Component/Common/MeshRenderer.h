@@ -9,6 +9,7 @@
 
 #include "Texture.h"
 #include "IShadowCaster.h"
+#include "Physics/Physics.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -70,6 +71,13 @@ public:
     void SetModel(std::string modelFile, std::string texDirectory);
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
+    /**
+     * @brief このRendererが描画している面のうち、レイが最初に当たる面までの距離を求める
+     * @param ray 判定するワールド空間のレイ
+     * @param outDistance レイの始点から最初に当たった面までの距離
+     * @return 描画している面に当たった場合はtrue。メッシュを描画しない設定ならfalse
+     */
+    bool RaycastMesh(const Physics::Ray& ray, float& outDistance) const;
     bool IsIncludedInNavMeshBake() const { return mIsIncludedInNavMeshBake; }
     void SetIncludedInNavMeshBake(bool isIncluded) { mIsIncludedInNavMeshBake = isIncluded; }
     nlohmann::json SaveComponent()override;                    //コンポーネント情報の保存

@@ -3,6 +3,7 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
+#include "MeshRaycast.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
@@ -326,6 +327,32 @@ Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 	const auto* animator = FindPoseAnimator();
 	if (animator && animator->IsEnabled() && animator->GetFinalPose()) return animator->GetPoseRenderWorldMatrix();
 	return mRenderWorld;
+}
+
+/**
+ * @details
+ * - モデルが無いか、描画できる状態に無ければ当たらないものとして終了する
+ * - 描画に使っているスキニング済みの頂点と、描画と同じワールド行列で、レイが最初に当たる面を求める
+ */
+bool SkeletalMeshRenderer::RaycastMesh(const Physics::Ray& ray, float& outDistance)
+{
+	outDistance = 0.0f;
+	if (!mMesh || !mShader.IsValid() || mSkinnedVertices.empty())
+	{
+		return false;
+	}
+
+	MeshRaycast::MeshRaycastInput input;
+	// 画面に映っている形で選べるよう、モデルの元の頂点ではなく、描画に使ったスキニング済みの頂点で判定する。
+	input.vertices = &mSkinnedVertices;
+	input.indices = &mMesh->GetIndices();
+	input.subsets = &mSubsets;
+	// ポーズで変形した頂点はモデルの元の範囲からはみ出すため、範囲による除外は使わない。
+	input.localBounds = nullptr;
+	// 影だけを落とす部位は通常描画で送らず画面に見えないため、クリックで当たらないようにする。
+	input.skippedMaterialName = mShadowOnlyMaterial;
+	input.world = GetRenderWorldMatrix();
+	return MeshRaycast::Raycast(ray, input, outDistance);
 }
 
 bool SkeletalMeshRenderer::IsPoseSourceOf(const Animator& animator) const

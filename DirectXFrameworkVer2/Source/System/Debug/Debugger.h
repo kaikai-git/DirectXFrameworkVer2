@@ -83,9 +83,9 @@ public:
     void EndFrame();
 
     /**
-     * @brief ヒエラルキーとInspectorを表示し、ギズモへ今映しているカメラを渡す
+     * @brief ヒエラルキーとInspectorを表示し、Edit中・Pause中はGameViewのクリックでもオブジェクトを選択できるようにする
      * @param objects 表示するシーンオブジェクト
-     * @param viewCamera ギズモの表示に使うカメラ。nullptrならギズモを表示しない
+     * @param viewCamera ギズモの表示とクリック位置の判定に使う、今映しているカメラ。nullptrならどちらも行わない
      */
     void ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* viewCamera);
     void ShowCurrentSceneName();
@@ -125,6 +125,8 @@ private:
 
     GameObject* mSelectedObject = nullptr; // 選択中のオブジェクト
     GameObject* mFocusRequestObject = nullptr; // このフレームにシーンカメラを寄せる対象。処理後はすぐ空に戻す
+    // このフレームに描いたGizmoの上にマウスがあるか。Gizmoを掴むクリックで、奥のオブジェクトを選ばないために使う
+    bool mIsMouseOverGizmo = false;
 
     /**
      * @brief このフレームでImGuiのフレームを回すかを返す
@@ -138,6 +140,15 @@ private:
      * @param viewCamera 移動するカメラ。SceneCameraControllerを持たない場合は何もしない
      */
     void FocusSceneCamera(GameObject* target, CameraComponent* viewCamera);
+    /**
+     * @brief GameViewを左クリックした位置に映っているオブジェクトを選択する
+     *
+     * ImGuiのウィンドウやGizmoの上のクリックは、それらの操作として扱い選択を変えない。
+     * 何も映っていない所をクリックした場合は選択を外す。
+     * @param objects 選択の候補にするシーンのオブジェクト一覧
+     * @param viewCamera 画面を映しているカメラ
+     */
+    void SelectObjectAtCursor(const std::vector<GameObject*>& objects, CameraComponent* viewCamera);
     void ShowHierarchy(const std::vector<GameObject*>& objects);
     void ShowInspector(CameraComponent* viewCamera);
     PrefabEditorPanel mPrefabEditorPanel;

@@ -8,6 +8,8 @@
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "Physics/MathUtility.h"
+#include "MeshRaycast.h"
+#include "StaticMesh.h"
 #include <cmath>
 
 /**
@@ -136,6 +138,29 @@ void MeshRenderer::Draw(Renderer* renderer)
         renderer->DrawMeshOutline(mSubsets, mOutlineWidth, mOutlineColor);
         mVertexBuffer.SetGPU();
     }
+}
+
+/**
+ * @details
+ * - メッシュを描画しない設定か、描画できる状態に無ければ当たらないものとして終了する
+ * - モデルの頂点とローカル空間の範囲、描画と同じサブセットとワールド行列で、レイが最初に当たる面を求める
+ */
+bool MeshRenderer::RaycastMesh(const Physics::Ray& ray, float& outDistance) const
+{
+	outDistance = 0.0f;
+	// 描画しないメッシュは画面に見えないため、クリックで当たらないようにする。
+	if (!mDrawMesh || !mShader.IsValid() || !mStaticMesh || !mTransform)
+	{
+		return false;
+	}
+
+	MeshRaycast::MeshRaycastInput input;
+	input.vertices = &mStaticMesh->GetVertices();
+	input.indices = &mStaticMesh->GetIndices();
+	input.subsets = &mSubsets;
+	input.localBounds = &mStaticMesh->GetBounds();
+	input.world = mTransform->GetWorldMatrix();
+	return MeshRaycast::Raycast(ray, input, outDistance);
 }
 
 /**

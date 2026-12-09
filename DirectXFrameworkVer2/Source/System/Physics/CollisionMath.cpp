@@ -19,8 +19,11 @@ namespace CollisionMath
             return false;
         }
 
-        //逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
-        if (std::fabs(world.Determinant()) <= MathUtility::ZeroEpsilon)
+        // 逆行列を作れないTransformでは、レイをローカル空間へ変換できない。
+        // 0.01倍の配置は行列式が1e-6になるため、ZeroEpsilon以下で断ると見えている物にレイが当たらなくなる。
+        // 逆行列が作れない（行列式が0か非数）場合だけ除く。
+        const float determinant = world.Determinant();
+        if (determinant == 0.0f || !std::isfinite(determinant))
         {
             return false;
         }

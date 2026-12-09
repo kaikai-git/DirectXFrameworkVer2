@@ -9,6 +9,7 @@
 #include "System/Animation/HumanoidRig.h"
 #include "VertexBuffer.h"
 #include "IShadowCaster.h"
+#include "Physics/Physics.h"
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -76,6 +77,14 @@ public:
 	void SetModel(const std::string& modelKey);
 	/** @return 描画中のスケルタルモデル。モデルが未設定または読み込みに失敗した場合はnullptr */
 	const SkeletalMesh* GetMesh() const { return mMesh.get(); }
+
+	/**
+	 * @brief 最後に頂点へ反映したポーズの面のうち、レイが最初に当たる面までの距離を求める
+	 * @param ray 判定するワールド空間のレイ
+	 * @param outDistance レイの始点から最初に当たった面までの距離
+	 * @return 描画している面に当たった場合はtrue。モデルが無いか描画できる状態に無ければfalse
+	 */
+	bool RaycastMesh(const Physics::Ray& ray, float& outDistance);
 
 	/**
 	 * @brief Transformを動かさずにモデルだけをずらす配置行列を設定する

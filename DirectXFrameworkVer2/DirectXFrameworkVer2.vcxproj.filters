@@ -286,6 +286,9 @@
     <ClCompile Include="Source\System\Debug\Debugger.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Debug\EditorPicking.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
@@ -386,6 +389,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp">
+      <Filter>System\Mesh\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Mesh\Model\MeshRaycast.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
@@ -939,6 +945,9 @@
     <ClInclude Include="Source\System\Debug\Debugger.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Debug\EditorPicking.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
     <ClInclude Include="Source\GameObject\Base\GameObject.h">
       <Filter>GameObject\Base</Filter>
     </ClInclude>
@@ -1063,6 +1072,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h">
+      <Filter>System\Mesh\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Mesh\Model\MeshRaycast.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h">

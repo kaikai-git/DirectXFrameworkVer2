@@ -320,6 +320,7 @@
     <ClCompile Include="Source\Component\Property\PropertyRegistry.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
+    <ClCompile Include="Source\System\Debug\EditorPicking.cpp" />
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
     <ClCompile Include="Source\System\Debug\SoundLabelGUI.cpp" />
     <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp" />
@@ -344,6 +345,7 @@
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\MeshRaycast.cpp" />
     <ClCompile Include="Source\System\Animation\HumanoidRig.cpp" />
     <ClCompile Include="Source\System\Animation\LookAtSolver.cpp" />
     <ClCompile Include="Source\System\Animation\LimbIKSolver.cpp" />
@@ -571,6 +573,7 @@
     <ClInclude Include="Source\Component\Property\PropertyRegistry.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
     <ClInclude Include="Source\System\Debug\Debugger.h" />
+    <ClInclude Include="Source\System\Debug\EditorPicking.h" />
     <ClInclude Include="Source\System\Input\DebugInput.h" />
     <ClInclude Include="Source\System\GameLoop\Game.h" />
     <ClInclude Include="Source\System\GameLoop\GameTime.h" />
@@ -605,6 +608,7 @@
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
+    <ClInclude Include="Source\System\Mesh\Model\MeshRaycast.h" />
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />

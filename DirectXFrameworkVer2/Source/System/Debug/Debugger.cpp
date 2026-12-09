@@ -22,6 +22,8 @@
 #include "MeshRenderer.h"
 #include "SceneCameraController.h"
 #include "StaticMesh.h"
+#include "EditorPicking.h"
+#include <optional>
 
 Debugger::Debugger() : mIsInitialized(false)
 {
@@ -388,6 +390,12 @@ void Debugger::EndFrame()
 }
 
 
+/**
+ * @details
+ * - ヒエラルキーとInspector（選択中のオブジェクトのGizmoを含む）を表示する
+ * - Edit中・Pause中は、GameViewを左クリックした位置に映っているオブジェクトを選択する
+ * - Fキーかヒエラルキーのダブルクリックで要求されていれば、選択中のオブジェクトへシーンカメラを寄せる
+ */
 void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraComponent* viewCamera)
 {
 
@@ -396,8 +404,18 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
         return;
     }
 
+    // Gizmoを描かないフレームに前のフレームの判定が残らないよう、Inspectorの表示より前に戻しておく。
+    mIsMouseOverGizmo = false;
+
     ShowHierarchy(objects);
     ShowInspector(viewCamera);
+
+    // クリックがGizmoの上かどうかはGizmoを描いた後でないと分からないため、Inspectorの表示より後に判定する。
+    // Play中はゲームカメラを映していて、左クリックもゲームの操作に使うため選択しない。
+    if (!SceneManager::GetInstance().IsSimulationRunning())
+    {
+        SelectObjectAtCursor(objects, viewCamera);
+    }
 
     // シーンカメラを映している間は、Unityと同じくFキーで選択中のオブジェクトへ寄せる。
     // 名前などの入力中に文字のFで視点が飛ばないよう、テキスト入力中は受け付けない。
@@ -503,6 +521,51 @@ void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* viewCamera)
     const Vector3 center = hasBounds ? (boundsMin + boundsMax) * 0.5f : target->GetTransform()->GetWorldPosition();
     const float radius = hasBounds ? (std::max)((boundsMax - boundsMin).Length() * 0.5f, 0.1f) : EmptyObjectRadius;
     controller->FocusOn(center, radius);
+}
+
+/**
+ * @details
+ * - 左ボタンが押された瞬間で、ImGuiのウィンドウとGizmoの上でなければ処理を続ける
+ * - マウス位置をGameView内のピクセル座標にし、GameViewの外なら終了する
+ * - クリック位置を通る、画面を映しているカメラからのレイを作る
+ * - レイが最初に当たるメッシュを持つオブジェクトを選択する。何にも当たらなければ選択を外す
+ */
+void Debugger::SelectObjectAtCursor(const std::vector<GameObject*>& objects, CameraComponent* viewCamera)
+{
+    if (!viewCamera || !ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        return;
+    }
+
+    ImGuiIO& io = ImGui::GetIO();
+    // ImGuiのウィンドウの上のクリックはImGuiの操作なので、奥のオブジェクトを選ばない。
+    // Gizmoの上のクリックはGizmoを掴む操作なので、選択を変えるとGizmoが別のオブジェクトへ移ってしまう。
+    if (io.WantCaptureMouse || mIsMouseOverGizmo || ImGuizmo::IsUsing())
+    {
+        return;
+    }
+
+    // GizmoのSetRectと同じく、メインビューポート（GameViewのクライアント領域）を画面として扱う。
+    // マルチビューポートではマウス位置がデスクトップ座標になるため、ビューポートの左上を引いてGameView内の位置にする。
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const Vector2 screenPosition(io.MousePos.x - viewport->Pos.x, io.MousePos.y - viewport->Pos.y);
+    const Vector2 screenSize(viewport->Size.x, viewport->Size.y);
+    if (screenPosition.x < 0.0f || screenPosition.y < 0.0f ||
+        screenPosition.x >= screenSize.x || screenPosition.y >= screenSize.y)
+    {
+        return;
+    }
+
+    // 敵視点の表示中もビュー行列はその視点に差し替わっているため、画面に映っている物を選べる。
+    const std::optional<Physics::Ray> ray = EditorPicking::MakeRayFromScreen(
+        viewCamera->GetViewMatrix(), viewCamera->GetProjectionMatrix(), screenPosition, screenSize);
+    if (!ray)
+    {
+        return;
+    }
+
+    // Unityと同じく、何も映っていない所をクリックしたら選択を外す。
+    mSelectedObject = EditorPicking::PickObject(objects, *ray);
 }
 
 /**
@@ -982,6 +1045,9 @@ void Debugger::DrawTransformGizmo(Transform& transform, const DirectX::XMMATRIX&
     }
 
     ImGuizmo::Manipulate(floatView, floatProj, currentOp, currentMode, floatWorld);
+
+    // ImGuizmo::IsOverはGizmoを描かないフレームでも、最後に描いたGizmoの位置で判定してしまうため、描いたこのフレームの結果だけを残す。
+    mIsMouseOverGizmo = ImGuizmo::IsOver();
 
     // 4. マウス操作をTransformに書き戻す
     if (ImGuizmo::IsUsing())

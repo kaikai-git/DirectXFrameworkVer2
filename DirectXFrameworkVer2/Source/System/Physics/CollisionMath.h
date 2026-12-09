@@ -111,7 +111,7 @@ namespace CollisionMath
      * @param world ローカル空間からワールド空間への変換行列
      * @param outLocalOrigin ローカル空間でのレイの始点
      * @param outLocalSegment ローカル空間でのレイの始点から終点までのベクトル
-     * @return 変換できた場合はtrue
+     * @return 変換できた場合はtrue。worldの行列式が0か非数で逆行列を作れない場合はfalse
      */
     bool TryTransformRayToLocal(
         const Physics::Ray& ray,
