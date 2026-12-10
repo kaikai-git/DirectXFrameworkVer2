@@ -350,6 +350,7 @@
     <ClCompile Include="Source\System\Animation\HumanoidRig.cpp" />
     <ClCompile Include="Source\System\Animation\LookAtSolver.cpp" />
     <ClCompile Include="Source\System\Animation\LimbIKSolver.cpp" />
+    <ClCompile Include="Source\System\Animation\HandMotion.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
@@ -619,6 +620,7 @@
     <ClInclude Include="Source\System\Animation\HumanoidRig.h" />
     <ClInclude Include="Source\System\Animation\LookAtSolver.h" />
     <ClInclude Include="Source\System\Animation\LimbIKSolver.h" />
+    <ClInclude Include="Source\System\Animation\HandMotion.h" />
     <ClInclude Include="Source\System\Animation\TimeCurve.h" />
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
@@ -843,6 +845,8 @@
     <None Include="..\tests\ShadowValidation.md" />
     <None Include="..\tests\AnimationBaselineTests.cpp" />
     <None Include="..\tests\RunAnimationBaselineTests.ps1" />
+    <None Include="..\tests\HandMotionTests.cpp" />
+    <None Include="..\tests\RunHandMotionTests.ps1" />
     <None Include="..\tests\AnimationStartupTests.cpp" />
     <None Include="..\tests\RunAnimationStartupTests.ps1" />
     <None Include="..\tests\AnimationBaseline.zip" />

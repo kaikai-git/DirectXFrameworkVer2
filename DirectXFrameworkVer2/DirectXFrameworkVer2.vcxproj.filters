@@ -409,6 +409,9 @@
     <ClCompile Include="Source\System\Animation\LimbIKSolver.cpp">
       <Filter>System\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\Animation\HandMotion.cpp">
+      <Filter>System\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp">
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
@@ -1104,6 +1107,9 @@
     <ClInclude Include="Source\System\Animation\LimbIKSolver.h">
       <Filter>System\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Source\System\Animation\HandMotion.h">
+      <Filter>System\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Animation\TimeCurve.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
@@ -1756,6 +1762,8 @@
     <None Include="..\tests\ShadowValidation.md" />
     <None Include="..\tests\AnimationBaselineTests.cpp" />
     <None Include="..\tests\RunAnimationBaselineTests.ps1" />
+    <None Include="..\tests\HandMotionTests.cpp" />
+    <None Include="..\tests\RunHandMotionTests.ps1" />
     <None Include="..\tests\AnimationStartupTests.cpp" />
     <None Include="..\tests\RunAnimationStartupTests.ps1" />
     <None Include="..\tests\AnimationBaseline.zip" />
