@@ -170,7 +170,7 @@ namespace
 
         scene.UpdateEditor(FrameDeltaTime);
         expectEditorFrame(FrameDeltaTime);
-        scene.UpdatePaused(FrameDeltaTime);
+        scene.UpdateEditorPaused(FrameDeltaTime);
         expectEditorFrame(0.0f);
 
         otherProbe->mDestroyed = &otherDestroyed;
@@ -276,7 +276,7 @@ int main()
 
         const int editorUpdates = probe->mEditorUpdateCount;
         // 複数フレームを経てもゲーム時間とStart回数が変わらず、編集用更新だけが動くことを確認する。
-        for (int frame = 0; frame < 5; ++frame) scene->UpdatePaused(0.1f);
+        for (int frame = 0; frame < 5; ++frame) scene->UpdateEditorPaused(0.1f);
         Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f && probe->mStartCount == 1, "Pause freezes Runtime");
         Require(probe->mEditorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
         Require(roof->IsActive(), "Pause must preserve the runtime roof visibility");
@@ -286,7 +286,7 @@ int main()
         auto* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
         spawned->SetTimeScale(2.0f);
         scene->Instantiate(std::move(spawned));
-        scene->UpdatePaused(0.1f);
+        scene->UpdateEditorPaused(0.1f);
         Require(spawnedProbe->mStartCount == 1 && spawnedProbe->mUpdateCount == 0, "Paused object initializes without updating");
 
         manager.RequestEnterPlayMode();

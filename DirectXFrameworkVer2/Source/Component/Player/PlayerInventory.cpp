@@ -323,6 +323,7 @@ void PlayerInventory::UpdateHandRequests()
 	auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
 	if (!limb) return;
 
+	//各アイテムで調整した位置に手先の位置と回転が行くようにリクエスト
 	LimbIKRequest request;
 	request.priority = LimbIKPriority::Hold;
 	request.space = LimbIKTargetSpace::AnchorRelative;
@@ -361,10 +362,6 @@ void PlayerInventory::PlaceHeldItems()
 	const auto* animator = mOwner->GetComponent<Animator>();
 	const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
 	std::string_view warning;
-	Matrix effectorWorld;
-	Vector3 effectorScale;
-	Vector3 effectorPosition;
-	Quaternion effectorRotation;
 	if (animator && animator->GetUpdateOrder() >= GetUpdateOrder())
 	{
 		warning = "Animator を PlayerInventory より先に更新してください。";
@@ -373,19 +370,34 @@ void PlayerInventory::PlaceHeldItems()
 	{
 		warning = "右腕の LimbIK が有効になっていません。";
 	}
-	else if (!limb->TryGetEffectorWorldMatrix(effectorWorld) ||
-		!effectorWorld.Decompose(effectorScale, effectorRotation, effectorPosition))
-	{
-		warning = "最終ポーズから右手の位置と向きを取得できませんでした。";
-	}
 	else
 	{
-		// 手先は描画した位置に合わせ、手のボーンのスケールから持ち物の大きさが変わらないようにする。
-		targetPosition = Vector3::Transform(effectorPosition, anchor->GetWorldMatrix().Invert());
-		Quaternion worldToAnchor;
-		anchor->GetWorldRotation().Inverse(worldToAnchor);
-		// DirectX の行ベクトルに合わせ、手先のワールド回転の後に基準の逆回転を掛ける。
-		targetRotation = effectorRotation * worldToAnchor;
+		// 右腕の最終ポーズから、描画される手先のワールド行列を受け取る。
+		Matrix effectorWorld;
+		bool hasEffectorPose = limb->TryGetEffectorWorldMatrix(effectorWorld);
+
+		// 手のボーンのスケールを持ち物の大きさへ移さないよう、ワールド行列を分解して位置と回転だけを使う。
+		Vector3 effectorScale;
+		Vector3 effectorPosition;
+		Quaternion effectorRotation;
+		if (hasEffectorPose)
+		{
+			hasEffectorPose = effectorWorld.Decompose(effectorScale, effectorRotation, effectorPosition);
+		}
+
+		if (!hasEffectorPose)
+		{
+			warning = "最終ポーズから右手の位置と向きを取得できませんでした。";
+		}
+		else
+		{
+			//手のひらのワールドでの位置を、カメラから見た位置に変換
+			targetPosition = Vector3::Transform(effectorPosition, anchor->GetWorldMatrix().Invert());
+			Quaternion worldToAnchor;
+			anchor->GetWorldRotation().Inverse(worldToAnchor);
+			// DirectX の行ベクトルに合わせ、手先のワールド回転の後に基準の逆回転を掛ける。
+			targetRotation = effectorRotation * worldToAnchor;
+		}
 	}
 	if (!warning.empty() && mHeldPoseWarning != warning)
 	{
@@ -396,11 +408,15 @@ void PlayerInventory::PlaceHeldItems()
 	// Grip が解決できない場合は持ち物の原点を手先に合わせるので、初期値を単位行列にする。
 	Matrix gripToItem = Matrix::Identity;
 	item->TryGetGripToItemMatrix(gripToItem);
+
 	// 原点から Grip までの距離は持ち物の拡大率に応じて変わる。Grip の向きは設定した回転を使う。
 	gripToItem.Translation(gripToItem.Translation() * itemTransform->GetLocalScale());
+
 	const Matrix effectorToAnchor = Matrix::CreateFromQuaternion(targetRotation) * Matrix::CreateTranslation(targetPosition);
-	// Grip から持ち物の原点へ戻る変換を先に掛け、手に持つ基準から見た持ち物の配置を求める。
+
+	//持ち物のローカル座標をカメラから見たローカル座標に直す
 	const Matrix itemToAnchor = gripToItem.Invert() * effectorToAnchor;
+
 	itemTransform->SetLocalPosition(itemToAnchor.Translation());
 	itemTransform->SetLocalRotation(Quaternion::CreateFromRotationMatrix(itemToAnchor));
 }

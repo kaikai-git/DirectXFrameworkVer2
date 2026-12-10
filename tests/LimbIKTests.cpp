@@ -1,5 +1,8 @@
 ﻿#include "Asset/AssetRegistry.h"
 #include "CameraComponent.h"
+#include "MeshRenderer.h"
+#include "Physics/MathUtility.h"
+#include "StaticMesh.h"
 #include "Component/Item/ItemComponent.h"
 #include "Component/Player/PlayerAnimator.h"
 #include "Component/Player/PlayerInventory.h"
@@ -1179,10 +1182,76 @@ namespace
 	}
 
 	/**
-	 * @brief 配布シーンのプレイヤーとライターで、最終ポーズに合わせた手持ち配置を確認する
-	 * @param scene プレイヤーとライターを含む Play 中の AlphaScene
+	 * @brief 持ち物の実際の頂点から、配置後の大きさ・画面内の位置・向きを確認する
+	 * @param item 描画する持ち物の GameObject
+	 * @param camera 手に持つ基準のカメラの Transform
+	 * @param placedWorld 設置時の持ち物のワールド行列
+	 * @param minHeight 画面高に対する見かけの高さの下限
+	 * @param maxHeight 画面高に対する見かけの高さの上限
+	 * @details
+	 * - 描画用メッシュと持ち物の配置から、設置時の大きさとカメラから見た上向きを検査する。
+	 * - 一人称プレビューと同じ画角に頂点を投影し、近接面、画面の右下にあるか、画面高の占有率を検査する。
+	 */
+	void RequireHeldItemFraming(GameObject& item, Transform& camera, const Matrix& placedWorld, float minHeight, float maxHeight)
+	{
+		auto* meshRenderer = item.GetComponent<MeshRenderer>();
+		auto* transform = item.GetTransform();
+		Require(meshRenderer && transform, item.GetName() + ": held item must have a renderer and transform");
+		const auto mesh = meshRenderer->GetStaticMesh();
+		Require(mesh && !mesh->GetVertices().empty(), item.GetName() + ": held item must have drawable vertices");
+
+		const Matrix itemWorld = transform->GetWorldMatrix();
+		// モデル単位が異なる瓶でも、設置時のスケールとの差を検出できる許容誤差を使う。
+		constexpr float ScaleTolerance = 0.00001f;
+		Require((MathUtility::GetAxisScales(itemWorld) - MathUtility::GetAxisScales(placedWorld)).Length() < ScaleTolerance,
+			item.GetName() + ": holding must retain the placed world scale");
+
+		const Matrix itemToView = itemWorld * camera.GetWorldMatrix().Invert();
+		// 配布する3モデルはローカルの +Y が上。長さをそろえて、カメラの真上との角度だけを検査する。
+		Vector3 up = itemToView.Up();
+		up.Normalize();
+		constexpr float UprightToleranceDegrees = 10.0f;
+		Require(up.Dot(Vector3::UnitY) >= std::cos(DirectX::XMConvertToRadians(UprightToleranceDegrees)),
+			item.GetName() + ": held item must stay nearly upright");
+
+		constexpr float NearPlane = CameraComponent::NearPlane;
+		constexpr float AspectRatio = 16.0f / 9.0f;
+		const float verticalFov = DirectX::XMConvertToRadians(CameraComponent::FieldOfViewDegrees);
+		const Matrix projection(DirectX::XMMatrixPerspectiveFovLH(verticalFov, AspectRatio, NearPlane, 1000.0f));
+		const float infinity = std::numeric_limits<float>::infinity();
+		Vector2 frameMin(infinity, infinity);
+		Vector2 frameMax(-infinity, -infinity);
+		for (const auto& vertex : mesh->GetVertices())
+		{
+			// MeshRenderer が実際に描く頂点を投影し、BoxCollider の余白で見かけの大きさが変わらないようにする。
+			const Vector3 point = Vector3::Transform(vertex.position, itemToView);
+			if (!MathUtility::IsFinite(point) || point.z <= NearPlane)
+			{
+				Require(false, item.GetName() + ": held mesh must clear the near plane");
+			}
+			const Vector3 projected = Vector3::Transform(point, projection);
+			frameMin.x = (std::min)(frameMin.x, projected.x);
+			frameMin.y = (std::min)(frameMin.y, projected.y);
+			frameMax.x = (std::max)(frameMax.x, projected.x);
+			frameMax.y = (std::max)(frameMax.y, projected.y);
+		}
+
+		Require(frameMin.x >= -1.0f && frameMax.x <= 1.0f && frameMin.y >= -1.0f && frameMax.y <= 1.0f,
+			item.GetName() + ": held mesh must stay in the frame");
+		Require(frameMin.x + frameMax.x > 0.0f && frameMin.y + frameMax.y < 0.0f,
+			item.GetName() + ": held mesh must be centered in the lower-right of the frame");
+		// 投影後の上下の範囲は -1～1。差を2で割り、画面全体に対する高さの割合へ直す。
+		const float heightRatio = (frameMax.y - frameMin.y) * 0.5f;
+		Require(heightRatio >= minHeight && heightRatio <= maxHeight,
+			item.GetName() + ": held mesh height is outside its expected range: " + std::to_string(heightRatio));
+	}
+
+	/**
+	 * @brief 配布シーンの持ち物で、最終ポーズに合わせた手持ち配置と画面内の見え方を確認する
+	 * @param scene プレイヤーと持ち物を含む Play 中の AlphaScene
 	 * @details
 	 * - 配布データからライターを所持した状態にし、実寸の Grip が右手のひらと目標の位置・向きに合うことを調べる。
+	 * - ライター、バール、瓶を持ち替え、実際の描画用メッシュが画面右下で適切な高さと向きになることを確認する。
 	 * - カメラが動いたフレームの右手と、到達限界で止まった右手の両方でライターが追従することを確認する。
 	 * - エディターの Pause 中に Grip を調整し、入力とクリップの時間を止めたまま配置を更新できることを確認する。
 	 * - モデルを外したときは、カメラから見た目標へライターを配置することを確認する。
@@ -1192,7 +1261,9 @@ namespace
 	{
 		auto* actor = scene.FindGameObject("Player");
 		auto* lighter = scene.FindGameObject("Lighter");
-		Require(actor && lighter, "AlphaScene must have a player and a lighter");
+		auto* crowbar = scene.FindGameObject("Crowbar");
+		auto* bottleObject = scene.FindGameObject("Bottle_01");
+		Require(actor && lighter && crowbar && bottleObject, "AlphaScene must have the player and the three held items");
 		auto* animator = actor->GetComponent<Animator>();
 		auto* body = actor->GetComponent<PlayerAnimator>();
 		auto* mover = actor->GetComponent<PlayerMover>();
@@ -1201,8 +1272,13 @@ namespace
 		auto* left = LimbIK::Find(*actor, LimbRole::LeftArm);
 		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
 		auto* item = lighter->GetComponent<ItemComponent>();
-		Require(animator && body && mover && renderer && inventory && left && right && item,
-			"The production player and lighter must have their holding components");
+		auto* bottle = bottleObject->GetComponent<ItemComponent>();
+		Require(animator && body && mover && renderer && inventory && left && right && item && bottle,
+			"The production player and items must have their holding components");
+		const auto lighterSettings = item->SaveComponent();
+		auto* lighterRenderer = lighter->GetComponent<MeshRenderer>();
+		Require(lighterRenderer && lighterRenderer->SaveComponent().at("ModelPass") == lighterSettings.at("ClosedModelKey"),
+			"The lighter framing fixture must use the closed model");
 
 		auto inventoryData = inventory->SaveComponent();
 		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
@@ -1213,7 +1289,10 @@ namespace
 		auto& cameraTransform = *camera->GetTransform();
 		auto& grip = *(*gripObject)->GetTransform();
 		auto& lighterTransform = *lighter->GetTransform();
-		const Matrix placedWorld = lighterTransform.GetWorldMatrix();
+		auto& bottleTransform = *bottleObject->GetTransform();
+		const Matrix lighterPlacedWorld = lighterTransform.GetWorldMatrix();
+		const Matrix crowbarPlacedWorld = crowbar->GetTransform()->GetWorldMatrix();
+		const Matrix bottlePlacedWorld = bottleTransform.GetWorldMatrix();
 
 		// 起床演出や移動の入力に左右されないよう、配布シーンの立位の体の配置と待機クリップを使う。
 		body->SetEnabled(false);
@@ -1225,7 +1304,8 @@ namespace
 		cameraTransform.SetLocalRotation(Vector3::Zero);
 
 		// 取得音の再生を挟まず、通常の所持状態の復元でスロットから手に持たせる。
-		inventoryData["Slots"] = nlohmann::json::array({lighter->GetUUID()});
+		inventoryData["Slots"] = nlohmann::json::array({lighter->GetUUID(), crowbar->GetUUID(), bottleObject->GetUUID()});
+		inventoryData["SelectedSlot"] = 0;
 		inventory->LoadComponent(inventoryData);
 		inventory->SetEnabled(true);
 		inventory->StartRuntime();
@@ -1245,11 +1325,21 @@ namespace
 		const Vector3 rightPalm(0.017359f, 0.059986f, 0.010036f);
 		Require((Vector3::Transform(rightPalm, handWorld) - effectorWorld.Translation()).Length() < PositionTolerance,
 			"The hand effector must use the authored Captive palm offset");
-		const Matrix heldWorld = lighterTransform.GetWorldMatrix();
-		Require(std::abs(heldWorld.Right().Length() - placedWorld.Right().Length()) < PositionTolerance &&
-			std::abs(heldWorld.Up().Length() - placedWorld.Up().Length()) < PositionTolerance &&
-			std::abs(heldWorld.Backward().Length() - placedWorld.Backward().Length()) < PositionTolerance,
-			"Holding a lighter must retain its placed world scale");
+		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, 0.17f, 0.27f);
+
+		Require(inventory->SelectSlot(1), "Crowbar must be selected from the inventory");
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		RequireHeldItemFraming(*crowbar, cameraTransform, crowbarPlacedWorld, 0.60f, 0.81f);
+
+		Require(inventory->SelectSlot(2), "Bottle must be selected from the inventory");
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
+		RequireHeldItemFraming(*bottleObject, cameraTransform, bottlePlacedWorld, 0.53f, 0.76f);
+
+		Require(inventory->SelectSlot(0), "Lighter must be selected again after the framing checks");
+		StepRuntime(actor, FrameTime);
+		actor->LateUpdateRuntime();
 
 		// 手先の目標を渡した後でカメラを動かし、別の GameObject の通常更新が終わった直後を再現する。
 		const Vector3 previousHand = effectorWorld.Translation();
@@ -1284,7 +1374,7 @@ namespace
 		const Vector3 itemBeforeEdit = lighterTransform.GetLocalPosition();
 		grip.SetLocalPosition(grip.GetLocalPosition() + Vector3(0.01f, 0.0f, 0.0f));
 		Time::BeginFrame(0.1f);
-		scene.UpdatePaused(0.1f);
+		scene.UpdateEditorPaused(0.1f);
 		Require(animator->GetAnimationTime() == timeBeforePause &&
 			right->GetActivePriority() == LimbIKPriority::Hold && right->TryGetEffectorWorldMatrix(effectorWorld) &&
 			(lighterTransform.GetLocalPosition() - itemBeforeEdit).Length() > PositionTolerance,
@@ -1294,28 +1384,16 @@ namespace
 		manager.ApplyPendingChanges();
 
 		renderer->SetModel("");
-		item->LoadComponent({{"HeldPosition", {{"x", 1.97f}, {"y", -0.9928f}, {"z", 3.91f}}}});
+		item->LoadComponent({{"HeldPosition", lighterSettings.at("HeldPosition")}});
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
 		Require(!right->TryGetEffectorWorldMatrix(effectorWorld) && item->IsHeld(),
 			"The held item must remain visible when the model has no final pose");
 		RequireGripAlignment(grip, targetWorld, "Fallback without a final pose");
 
-		auto* bottleObject = scene.FindGameObject("Bottle_01");
-		Require(bottleObject != nullptr, "AlphaScene must have a throwable bottle");
-		auto* bottle = bottleObject->GetComponent<ItemComponent>();
-		Require(bottle != nullptr, "The bottle must have its item component");
-		auto& bottleTransform = *bottleObject->GetTransform();
-		const auto bottleWorldScale = [&bottleTransform]()
-		{
-			const Matrix& world = bottleTransform.GetWorldMatrix();
-			return Vector3(world.Right().Length(), world.Up().Length(), world.Backward().Length());
-		};
-		const Vector3 placedSize = bottleWorldScale();
+		const Vector3 placedSize = MathUtility::GetAxisScales(bottlePlacedWorld);
 		constexpr float ScaleTolerance = 0.00001f;
 		bottle->SetInventoryState(true, &cameraTransform);
-		Require((bottleWorldScale() - placedSize).Length() < ScaleTolerance,
-			"Holding a bottle must use its placed size");
 
 		// 実寸で手に持つ設定を読み込み、投げた瞬間もワールドで同じ大きさになることを確かめる。
 		ItemUseContext throwContext;
@@ -1323,7 +1401,7 @@ namespace
 		throwContext.useOrigin = bottleTransform.GetWorldPosition();
 		throwContext.useDirection = cameraTransform.GetForward();
 		Require(bottle->Use(throwContext) == ItemUseResult::Released &&
-			(bottleWorldScale() - placedSize).Length() < ScaleTolerance,
+			(MathUtility::GetAxisScales(bottleTransform.GetWorldMatrix()) - placedSize).Length() < ScaleTolerance,
 			"Releasing the bottle must preserve its placed size");
 	}
 

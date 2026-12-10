@@ -75,10 +75,10 @@ public:
 	/** @brief 配置済みのオブジェクトへ非スケール更新を渡す */
 	void UpdateUnscaled();
 	/**
-	 * @brief Runtimeの進行を止め、追加したオブジェクトの初期化と編集操作だけを行う
+	 * @brief エディタのPause中に、Runtimeの進行を止めたまま、追加したオブジェクトの初期化と編集操作だけを行う（ゲーム内ポーズでは呼ばれない）
 	 * @param deltaTime シーンカメラの移動などの編集操作に使う経過時間
 	 */
-	void UpdatePaused(float deltaTime);
+	void UpdateEditorPaused(float deltaTime);
 	void DrawWorld(Renderer* renderer);
 	/**
 	 * @brief カメラの可視範囲に依存せず、Shadow対象のWorld Objectを描画する

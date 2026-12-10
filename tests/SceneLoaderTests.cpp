@@ -614,7 +614,7 @@ namespace
 		}
 		for (int frame = 0; frame < 10; ++frame)
 		{
-			manager.GetCurrentScene()->UpdatePaused(FrameSeconds);
+			manager.GetCurrentScene()->UpdateEditorPaused(FrameSeconds);
 			manager.ApplyPendingChanges();
 		}
 		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && manager.IsSceneLoading(), "Pause freezes the scene change");

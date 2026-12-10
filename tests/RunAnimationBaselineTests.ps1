@@ -190,28 +190,69 @@ function Remove-VerifiedHeldItemData([string]$observed, [string]$reference, [str
     }
     $observed = $observed.Replace($playerBlock, [regex]::Replace($playerBlock, $limbPattern, ''))
 
-    # F-0 で決めた右手の目標位置・向きと、設置時のワールド上の大きさを照合する。
-    $lighter = @(@(1.97, -0.9928, 3.91), @(-23.3897883, -130.8288994, -24.6760052), @(50, 50, 50))
-    $crowbar = @(@(1.6, -0.08, 3.74), @(11.3015749, -100.2652296, -30.7393193), @(20, 20, 20))
-    $bottle = @(@(1.9165, -0.3043, 3.7), @(7.46024446, -82.64871468, -17.25362735), @(0.05, 0.05, 0.05))
+    # F-2 の試遊で調整した手の目標と、設置・所持・投擲後に共通のスケールを照合する。
+    $lighter = @(@(2.4817564, -1.7747695, 4.2027822), @(-25.4523888, -95.5634308, -77.2294693), 12.0)
+    $crowbar = @(@(2.42, -1.6032455, 4.0124660), @(2.6848507, -104.9894714, -68.0741959), 3.8)
+    $bottle = @(@(2.3442633, -1.5044972, 4.1117582), @(-7.0726113, -101.6744843, -51.9496651), 0.0145)
     $itemSettings = @{ Lighter = $lighter; Crowbar = $crowbar; Bottle_01 = $bottle; Bottle_02 = $bottle }
-    $fields = @('HeldPosition', 'HeldRotation', 'HeldScale')
+    $fields = @('HeldPosition', 'HeldRotation', 'HeldScale', 'WorldScale', 'Scale')
+
+    # サイズの変更で設置面から離れないように調整した高さだけを指定する。
+    $placedY = @{
+        'AlphaScene.json' = @{
+            Lighter = -10.355511665344238
+            Crowbar = -6.903027057647705
+            Bottle_01 = 1.8709620237350464
+            Bottle_02 = 1.7348439693450928
+        }
+        'NPCTestScene.json' = @{
+            Crowbar = -9.492597579956055
+            Bottle_01 = 1.8709620237350464
+            Bottle_02 = 1.7348439693450928
+        }
+    }
     foreach ($itemName in $itemSettings.Keys) {
         $itemBlock = Get-SavedObjectBlock $observed $itemName
         $originalBlock = Get-SavedObjectBlock $reference $itemName
-        $owners = @(($itemBlock | ConvertFrom-Json).Components | Where-Object { $_.PSObject.Properties['ItemId'] })
+        $components = ($itemBlock | ConvertFrom-Json).Components
+        $owners = @($components | Where-Object { $_.PSObject.Properties['ItemId'] })
         if ($owners.Count -ne 1) { throw "$sceneName の $itemName のアイテムコンポーネントが1件ありません。" }
+        $transforms = @($components | Where-Object { $_.Type -ceq 'Transform' })
+        if ($transforms.Count -ne 1) { throw "$sceneName の $itemName の Transform が1件ありません。" }
+
+        $heldPosition, $heldRotation, $uniformScale = $itemSettings[$itemName]
+        $scale = @($uniformScale, $uniformScale, $uniformScale)
+        Assert-HeldVector $owners[0].HeldPosition $heldPosition "$sceneName $itemName HeldPosition"
+        Assert-HeldVector $owners[0].HeldRotation $heldRotation "$sceneName $itemName HeldRotation"
+        Assert-HeldVector $owners[0].HeldScale $scale "$sceneName $itemName HeldScale"
+        Assert-HeldVector $owners[0].WorldScale $scale "$sceneName $itemName WorldScale"
+        Assert-HeldVector $transforms[0].Scale $scale "$sceneName $itemName Transform.Scale"
+
         $itemWithoutF2 = $itemBlock
-        for ($fieldIndex = 0; $fieldIndex -lt $fields.Count; ++$fieldIndex) {
-            $field = $fields[$fieldIndex]
-            Assert-HeldVector $owners[0].$field $itemSettings[$itemName][$fieldIndex] "$sceneName $itemName $field"
-            $pattern = '(?m)^     "' + $field + '": \{\r?\n(?:      "[xyz]": [\d.eE+\-]+,?\r?\n){3}     \},\r?\n'
+        foreach ($field in $fields) {
+            $pattern = '(?m)^     "' + $field + '": \{\r?\n(?:      "[xyz]": [\d.eE+\-]+,?\r?\n){3}     \},?\r?\n'
             $newFields = [regex]::Matches($itemWithoutF2, $pattern)
             $oldFields = [regex]::Matches($originalBlock, $pattern)
             if ($newFields.Count -ne 1 -or $oldFields.Count -ne 1) {
                 throw "$sceneName の $itemName の $field が基準の保存形式と異なります。"
             }
             $itemWithoutF2 = $itemWithoutF2.Replace($newFields[0].Value, $oldFields[0].Value)
+        }
+        $expectedY = $placedY[$sceneName][$itemName]
+        if ($null -ne $expectedY) {
+            $pattern = '(?m)^     "Position": \{\r?\n      "x": [\d.eE+\-]+,\r?\n      "y": (?<y>[\d.eE+\-]+),\r?\n      "z": [\d.eE+\-]+\r?\n     \},?\r?\n'
+            $newPositions = [regex]::Matches($itemWithoutF2, $pattern)
+            $oldPositions = [regex]::Matches($originalBlock, $pattern)
+            if ($newPositions.Count -ne 1 -or $oldPositions.Count -ne 1) {
+                throw "$sceneName の $itemName の Transform.Position が基準の保存形式と異なります。"
+            }
+            $newY = $newPositions[0].Groups['y']
+            if ([single]$newY.Value -ne [single]$expectedY) {
+                throw "$sceneName の $itemName の Transform.Position.y が F-2 の期待値と異なります。"
+            }
+
+            # X と Z の値も基準と照合できるよう、Y の数値だけを元の値へ戻す。
+            $itemWithoutF2 = $itemWithoutF2.Remove($newY.Index, $newY.Length).Insert($newY.Index, $oldPositions[0].Groups['y'].Value)
         }
         $observed = $observed.Replace($itemBlock, $itemWithoutF2)
     }

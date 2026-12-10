@@ -233,7 +233,7 @@ void Scene::UpdateUnscaled()
  * - LateUpdateまで終えたら破棄予定のGameObjectを解放する
  * @param deltaTime シーンカメラの移動などの編集操作に使う経過秒数
  */
-void Scene::UpdatePaused(float deltaTime)
+void Scene::UpdateEditorPaused(float deltaTime)
 {
 	AddPendingObjToSceneObj();
 	for (auto& object : mSceneGameObjects)

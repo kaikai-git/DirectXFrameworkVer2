@@ -193,7 +193,7 @@ int main()
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
-        scene->UpdatePaused(10.0f);
+        scene->UpdateEditorPaused(10.0f);
         Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Pause freezes clear fade");
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();

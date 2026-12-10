@@ -1033,7 +1033,7 @@ void Scene::UpdateEditor(float deltaTime)
 	for (auto& object : mSceneGameObjects) object->LateUpdateEditor(deltaTime);
 	Destroy();
 }
-void Scene::UpdatePaused(float deltaTime)
+void Scene::UpdateEditorPaused(float deltaTime)
 {
 	// …今のまま…
 	for (auto& object : mSceneGameObjects) object->UpdateEditor(deltaTime);
