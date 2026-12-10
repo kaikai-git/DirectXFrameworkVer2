@@ -296,6 +296,27 @@ function Get-LighterGuideExpectedJson([string]$original) {
     return $original
 }
 
+# F-6 で足した20本だけを各フレームから外し、既存の骨と姿勢をフェーズ0の記録と照合する。
+function Get-VerifiedCaptiveBaselinePose([string]$observed) {
+    $jointNames = foreach ($side in @('L', 'R')) {
+        foreach ($finger in @('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')) {
+            "${finger}2.$side"
+            "${finger}3.$side"
+        }
+    }
+    $frames = ConvertFrom-Json -InputObject $observed
+    foreach ($frame in $frames) {
+        foreach ($name in $jointNames) {
+            $bone = $frame.bones.PSObject.Properties[$name]
+            if ($null -eq $bone -or $bone.Value.Count -ne 16) {
+                throw "Captive の基準記録に $name の行列がありません。"
+            }
+            $frame.bones.PSObject.Properties.Remove($name)
+        }
+    }
+    return ConvertTo-Json -InputObject $frames -Depth 8
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $observedText = [IO.File]::ReadAllText($observed)
@@ -328,6 +349,12 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
             $expectedText = Get-LighterGuideExpectedJson $expectedText
             $observedText = Remove-VerifiedHeldItemData $observedText $expectedText $file.Name
         }
+        if ($observedText -ceq $expectedText) { continue }
+    }
+    elseif ($file.Name -in @('Captive_Mesh_v01-1.json', 'Captive_Mesh_v01-2.json')) {
+        $expectedFrames = ConvertFrom-Json -InputObject $expectedText
+        $expectedText = ConvertTo-Json -InputObject $expectedFrames -Depth 8
+        $observedText = Get-VerifiedCaptiveBaselinePose $observedText
         if ($observedText -ceq $expectedText) { continue }
     }
     elseif ($file.Name -notin @('Attack-1.json', 'Attack-2.json') -and

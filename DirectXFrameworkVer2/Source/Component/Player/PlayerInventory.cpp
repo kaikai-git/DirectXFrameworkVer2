@@ -123,7 +123,7 @@ void PlayerInventory::LateUpdateRuntime(float)
 
 void PlayerInventory::LateUpdateEditor(float)
 {
-	if (SceneManager::GetInstance().IsPaused()) PlaceHeldItems();
+	 PlaceHeldItems();
 }
 
 /**
@@ -160,7 +160,7 @@ bool PlayerInventory::TryAddLighter(LighterItem& lighter)
 	if (!mLighter.GetUUID().empty()) return false;
 
 	auto* object = lighter.GetOwner();
-	if (object->IsDestroyed() || !object->IsActive() || !lighter.IsEnabled()) return false;
+
 	auto* holdAnchor = ResolveHoldAnchor();
 	if (!holdAnchor) return false;
 

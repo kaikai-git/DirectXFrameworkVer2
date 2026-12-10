@@ -17,6 +17,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace DirectX::SimpleMath;
@@ -973,6 +974,93 @@ namespace
 			Require(chops[index].time == sounds[index].time, "Chop events must fire with the chop sounds");
 		}
 	}
+
+	/**
+	 * @brief Captiveに追加した指の中間・先端ボーンが、エンジンで既存クリップと一緒に使えることを確かめる
+	 * @param assets Captiveのモデルと既存クリップを解決するアセット一覧
+	 * @details
+	 * - モデルを読み込み、既存の頂点数とインデックス数、追加後のノード数を確認する。
+	 * - 左右の指ごとに親子関係とボーンウェイトを確認し、追加ボーンの親に対するバインドポーズを記録する。
+	 * - 既存クリップのサンプルで、追加ボーンがバインドポーズのまま親ボーンに追従することを確認する。
+	 * - 各ボーンに同じ平行移動を適用し、CPUスキニング後の頂点からボーンウェイトの合計を確認する。
+	 */
+	void TestCaptiveFingerJoints(const AssetRegistry& assets)
+	{
+		const std::string modelPath = assets.GetModelPath("Captive_Mesh_v01");
+		const auto mesh = ResourceManager::LoadSkeletalMesh(modelPath, std::filesystem::path(modelPath).parent_path().generic_string());
+		Require(mesh != nullptr, "Captive finger-joint mesh must load");
+
+		// Assimpは31本の旧ボーンに加えてルート、アーマチュア、2つのメッシュのノードも登録する。
+		constexpr int OriginalNodeCount = 35;
+		constexpr int NewFingerBoneCount = 20;
+		Require(mesh->GetNodeCount() == OriginalNodeCount + NewFingerBoneCount, "Captive must add 20 nodes for the finger joints");
+		Require(mesh->GetVertices().size() == 3261 && mesh->GetIndices().size() == 15450,
+			"Captive finger joints must keep imported vertex and index counts");
+
+		std::vector<int> addedBones;
+		std::vector<Matrix> bindLocal;
+		std::vector<Vector3> affectedVertices;
+		for (const std::string_view side : { ".L", ".R" })
+		{
+			const int hand = mesh->FindNodeIndex("Hand" + std::string(side));
+			Require(hand >= 0, "Captive hand must keep its node name");
+			for (const std::string_view finger : { "Thumb", "Index", "Middle", "Ring", "Pinky" })
+			{
+				const std::string base(finger);
+				const int first = mesh->FindNodeIndex(base + std::string(side));
+				const int second = mesh->FindNodeIndex(base + "2" + std::string(side));
+				const int third = mesh->FindNodeIndex(base + "3" + std::string(side));
+				Require(first >= 0 && second >= 0 && third >= 0, "Captive finger must have three bones: " + base);
+				Require(mesh->GetParentNodeIndex(first) == hand && mesh->GetParentNodeIndex(second) == first &&
+					mesh->GetParentNodeIndex(third) == second, "Captive finger bones must form one chain: " + base);
+				for (const int node : { second, third })
+				{
+					const auto& name = mesh->GetNodeName(node);
+					Require(mesh->CollectNodeVertexPositions(name, 0.0f, affectedVertices), "Captive finger bone must affect skin vertices: " + name);
+					addedBones.push_back(node);
+					// エンジンの行ベクトルの規約で、モデル空間のバインドポーズを親ボーン基準に戻す。
+					const Matrix parent = mesh->GetBindNodeMatrix(mesh->GetParentNodeIndex(node));
+					bindLocal.push_back(mesh->GetBindNodeMatrix(node) * parent.Invert());
+				}
+			}
+		}
+
+		std::vector<Matrix> pose;
+		for (const char* key : { "Captive_Idle_v01", "Captive_Walk_v01", "Captive_Run_v01",
+			"Captive_Lower_v01", "Captive_CrouchIdle_v01", "Captive_CrouchWalk_v01" })
+		{
+			const auto clip = ResourceManager::LoadAnimation(assets.GetModelPath(key));
+			Require(clip && clip->IsValid(), std::string("Captive clip must load: ") + key);
+			for (const float phase : { 0.0f, 0.25f, 0.5f, 0.75f })
+			{
+				mesh->EvaluatePose(clip.get(), static_cast<float>(clip->GetDurationSeconds() * phase), pose);
+				for (std::size_t index = 0; index < addedBones.size(); ++index)
+				{
+					const int node = addedBones[index];
+					const Matrix expected = bindLocal[index] * pose[mesh->GetParentNodeIndex(node)];
+					Require(NearlyEqual(pose[node], expected),
+						std::string("Unkeyed finger bone must follow the animated parent: ") + key + " / " + mesh->GetNodeName(node));
+				}
+			}
+		}
+
+		std::vector<Matrix> boneMatrices;
+		mesh->BuildBoneMatrices(pose, boneMatrices);
+		const Vector3 offset(1.0f, 2.0f, 3.0f);
+		// 同じ変換を全ボーンに掛けると、ウェイト合計が1の頂点だけが変換をそのまま受ける。
+		std::fill(boneMatrices.begin(), boneMatrices.end(), Matrix::CreateTranslation(offset));
+		std::vector<Vertex3D> translated;
+		mesh->SkinVertices(boneMatrices, translated);
+		const auto& vertices = mesh->GetVertices();
+		Require(translated.size() == vertices.size(), "Captive skinning must keep every vertex");
+		for (std::size_t index = 0; index < vertices.size(); ++index)
+		{
+			const Vector3 expected = Vector3(vertices[index].position) + offset;
+			const float difference = (Vector3(translated[index].position) - expected).Length();
+			Require(difference <= 1.0e-4f * (std::max)(1.0f, expected.Length()),
+				"Captive skin weights must add up to one at vertex " + std::to_string(index));
+		}
+	}
 }
 
 /** @brief スケルタルメッシュのポーズ計算・スキニング・部分木の変換を検証する */
@@ -1022,11 +1110,12 @@ int main()
 		TestEventTimelineInput();
 		TestClipLoadsEventFile(*cook);
 		TestNodeVertexPositions(*mesh, *walk, *attack);
+		TestCaptiveFingerJoints(assets);
 
 		std::cout << "PASS: split skinning pipeline, bind pose, key interpolation and wrapping, subtree transforms, "
 			"single clip playback, cross fade endpoints, bone blending, interrupted cross fade, track limit, fading playback mode, "
 			"event firing, non-looping end event, cross fade events, per-clip speed, event file round trip, clip event file, "
-			"node vertex positions\n";
+			"node vertex positions, Captive finger joints\n";
 		return 0;
 	}
 	catch (const std::exception& error)
