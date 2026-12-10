@@ -34,7 +34,7 @@ public:
 	void Run();
 
 	/**
-	 * @brief ウィンドウが閉じられるまで、Windowsのメッセージ処理と60FPS固定のゲーム更新を繰り返す
+	 * @brief ウィンドウが閉じられるまで、Windowsのメッセージ処理と、FrameRateSettingsの上限に従ったゲーム更新を繰り返す
 	 */
 	void MainLoop();
 

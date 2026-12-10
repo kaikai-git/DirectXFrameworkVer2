@@ -149,7 +149,7 @@ void Game::Update()
             break;
 
         case EditorState::Pause:
-            scene->UpdatePaused(deltaTime);
+            scene->UpdateEditorPaused(deltaTime);
             break;
         }
     }

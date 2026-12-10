@@ -23,6 +23,7 @@
 #include "SceneCameraController.h"
 #include "StaticMesh.h"
 #include "EditorPicking.h"
+#include "System/GameLoop/FrameRateSettings.h"
 #include <optional>
 
 Debugger::Debugger() : mIsInitialized(false)
@@ -278,6 +279,7 @@ void Debugger::RecordDrawTime(float drawMilliseconds, float presentWaitMilliseco
  * @details
  * - ウィンドウが折りたたまれている場合は、統計の集計と表示を省く
  * - 使用中のGPU名、FPS、フレーム時間とその内訳を表示する
+ * - 垂直同期の有無とフレームレート上限を切り替えるUIを表示する
  * - 現在のシーンのGameObject数とComponent数を表示し、処理時間の履歴を共通の縦軸で描画する
  */
 void Debugger::ShowPerformanceWindow()
@@ -319,6 +321,34 @@ void Debugger::ShowPerformanceWindow()
     ImGui::Text("描画:      %.3f ms (平均 %.3f)", mLatestDrawTimeMs, average(mDrawTimeHistory));
     ImGui::Text("画面切り替えの待ち: %.3f ms (平均 %.3f)", mLatestPresentWaitTimeMs, average(mPresentWaitTimeHistory));
     ImGui::SetItemTooltip("画面の切り替え（Present）で待った時間。\n垂直同期の待ちのほか、GPUの描画が追いついていない場合の待ちも含む。\nCPUの処理に余裕があるほど長くなる。");
+
+    ImGui::SeparatorText("フレームレート");
+    bool isVSyncEnabled = FrameRateSettings::IsVSyncEnabled();
+    if (ImGui::Checkbox("垂直同期", &isVSyncEnabled))
+    {
+        FrameRateSettings::SetVSyncEnabled(isVSyncEnabled);
+    }
+    ImGui::SetItemTooltip("有効ならモニターの画面更新に合わせて画面を切り替え、リフレッシュレートで頭打ちになる。\n最大FPSを測るときは無効にし、上限も「なし」にする。");
+
+    const std::optional<int> frameRateLimit = FrameRateSettings::GetFrameRateLimit();
+    const std::string limitPreview = frameRateLimit ? std::to_string(*frameRateLimit) + " FPS" : "なし";
+    if (ImGui::BeginCombo("上限", limitPreview.c_str()))
+    {
+        if (ImGui::Selectable("なし", !frameRateLimit))
+        {
+            FrameRateSettings::SetFrameRateLimit(std::nullopt);
+        }
+        for (const int choice : FrameRateSettings::FrameRateLimitChoices)
+        {
+            const std::string label = std::to_string(choice) + " FPS";
+            if (ImGui::Selectable(label.c_str(), frameRateLimit == choice))
+            {
+                FrameRateSettings::SetFrameRateLimit(choice);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("ゲームループが次のフレームまで待つ上限。\n垂直同期と両方あるときは、低い方で頭打ちになる。");
 
     const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
     size_t componentCount = 0;

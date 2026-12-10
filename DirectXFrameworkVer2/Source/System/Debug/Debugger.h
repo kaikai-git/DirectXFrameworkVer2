@@ -104,7 +104,7 @@ public:
     /**
      * @brief 描画にかかった時間を記録し、このフレームの計測を履歴に確定させる
      * @param drawMilliseconds 画面の切り替えを待った時間を除いた、描画処理の時間（ミリ秒）
-     * @param presentWaitMilliseconds 垂直同期で画面の切り替えを待った時間（ミリ秒）
+     * @param presentWaitMilliseconds 画面の切り替え（Present）で、垂直同期やGPUの描画を待った時間（ミリ秒）
      */
     void RecordDrawTime(float drawMilliseconds, float presentWaitMilliseconds);
 
@@ -170,7 +170,7 @@ private:
     float mLatestFrameTimeMs = 0.0f;         //直近１フレームにかかった時間を保存する変数
     float mLatestUpdateTimeMs = 0.0f;        //更新1フレームにかかった時間
     float mLatestDrawTimeMs = 0.0f;          //描画1フレームにかかった時間。画面の切り替えを待った時間は含まない
-    // 垂直同期で画面の切り替えを待った時間。処理に余裕があるほど長くなるため、描画の時間とは分けて持つ。
+    // 画面の切り替え（Present）で、垂直同期やGPUの描画を待った時間。処理に余裕があるほど長くなるため、描画の時間とは分けて持つ。
     float mLatestPresentWaitTimeMs = 0.0f;
     bool mHasFrameTimestamp = false;
     std::chrono::steady_clock::time_point mLastFrameTimestamp;

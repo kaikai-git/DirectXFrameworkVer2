@@ -4,14 +4,16 @@
 #include "Debugger.h"
 #include "SceneManager.h"
 #include "ResourceManager.h"
+#include "System/GameLoop/FrameRateSettings.h"
 #include <chrono>
+#include <optional>
 #include <iostream>
 #include <iomanip>
 
 
 Application::Application()
 {
-    // MainLoopのSleep(1)は、既定のままだと約15.6ミリ秒単位でしか起こされず、1フレーム（約16.7ミリ秒）を丸ごと寝過ごすことがあるため
+    // MainLoopのSleep(1)は、既定のままだと約15.6ミリ秒単位でしか起こされず、60FPSの1フレーム（約16.7ミリ秒）を丸ごと寝過ごすことがあるため
     // タイマー精度を1ミリ秒に上げ、Sleep(1)がほぼ1ミリ秒で戻るようにする。
     timeBeginPeriod(1); //タイマー精度を1ミリ秒に設定
 }
@@ -86,11 +88,11 @@ void Application::Run()
 /**
  * @brief ウィンドウが閉じられるまで、Windowsのメッセージ処理とゲームの更新・描画を繰り返す
  * @details
- * - 1/60秒を計測する起点として、現在の時刻を記録
  * - ゲーム本体を作成
  * - Windowsからのメッセージ（ウィンドウ操作など）が届いていれば、ゲームより優先して処理
- * - メッセージが無いときは、前回のゲーム処理から1/60秒経っていれば、ゲームのループ処理を1回行う
- * - まだ1/60秒経っておらず、次のフレームまで余裕があるときは、Sleepで少し休んでCPUを空ける
+ * - メッセージが無く、フレームレート上限が無いときは、待たずにゲームのループ処理を1回行う
+ * - 上限があるときは、次のフレームの予定時刻を過ぎていればゲームのループ処理を1回行い、次の予定時刻を決める
+ * - 予定時刻まで余裕があるときは、Sleepで少し休んでCPUを空ける
  * - ウィンドウが閉じられてWM_QUITが届いたらループを抜ける
  */
 void Application::MainLoop()
@@ -98,18 +100,23 @@ void Application::MainLoop()
 
     MSG msg = {};
 
-    // FPS固定用変数
     // 細かく時間を計れるsteady_clockを使う
     using Clock = std::chrono::steady_clock;
-    constexpr std::chrono::duration<double> FrameDuration(1.0 / 60.0);    // 1フレームの長さ
 
     // Sleep(1)はタイマー精度を上げても2ミリ秒ほど寝ることがあるため、
     // 次のフレームまでの残りが2ミリ秒より短いときは寝かせない
     constexpr std::chrono::milliseconds SleepMargin(2);
-    Clock::time_point previousFrameTime = Clock::now();    // 前回ゲームを処理した時刻
+    Clock::time_point nextFrameTime = Clock::now();    // フレームレート上限があるとき、次にゲームを処理してよい時刻
 
 
     Game game(mWindowManagers);//本番用ゲームループ
+
+    const auto runFrame = [&game]()
+    {
+        game.Update();
+        game.Draw();
+        game.EndFrame();
+    };
 
 
     while (msg.message != WM_QUIT)
@@ -128,22 +135,41 @@ void Application::MainLoop()
         }
         else
         {
-            const Clock::time_point now = Clock::now();
-            // 1/60秒が経過したか判定経っていなければ何もせずループを回し直す
-            if (now - previousFrameTime >= FrameDuration)
+            const std::optional<int> frameRateLimit = FrameRateSettings::GetFrameRateLimit();
+            if (!frameRateLimit)
             {
-                game.Update();     
-                game.Draw();       
-                game.EndFrame();   
-                    
-                // 次のフレームは今回処理を始めた時刻から1/60秒後とする。
-                previousFrameTime = now;
+                // 上限なしでは待たずに次のフレームへ進む。
+                // 垂直同期が有効ならPresentが画面更新まで待つため、モニターのリフレッシュレートで頭打ちになる。
+                runFrame();
             }
-            // 時間を確認し続けるだけだとCPUの1コアを使い切ってしまうため、余裕がある間は休ませる
-            // この間間に届いたメッセージは、起きた後の次のPeekMessageで処理される
-            else if (FrameDuration - (now - previousFrameTime) > SleepMargin)
+            else
             {
-                Sleep(1);
+                const auto frameDuration = std::chrono::duration_cast<Clock::duration>(
+                    std::chrono::duration<double>(1.0 / *frameRateLimit));
+                const Clock::time_point now = Clock::now();
+                // 予定時刻を過ぎていなければ何もせずループを回し直す
+                if (now >= nextFrameTime)
+                {
+                    runFrame();
+
+                    // 次の予定時刻は、今回の実際の開始時刻ではなく予定時刻から1フレーム後とする。
+                    // 実際の開始時刻を基準にすると、Sleepの寝過ごしなどによる遅れが毎フレーム積み重なり、上限より低いFPSになるため。
+                    nextFrameTime += frameDuration;
+
+                    // 処理落ちや、上限なしから切り替えた直後で1フレーム以上遅れている場合は、
+                    // 遅れを取り戻そうとして連続でフレームを処理しないよう、今回の開始時刻から数え直す。
+                    if (nextFrameTime <= now)
+                    {
+                        nextFrameTime = now + frameDuration;
+                    }
+                }
+                // 時間を確認し続けるだけだとCPUの1コアを使い切ってしまうため、余裕がある間は休ませる
+                // この間に届いたメッセージは、起きた後の次のPeekMessageで処理される
+                else if (nextFrameTime - now > SleepMargin)
+                {
+                    //このスレッドを最低1ミリ休める
+                    Sleep(1);
+                }
             }
         }
     }

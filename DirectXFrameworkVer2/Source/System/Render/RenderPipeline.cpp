@@ -134,7 +134,8 @@ float RenderPipeline::ExecuteWindowPipeline(
 	ExecuteDrawDebugPass(scene, renderer, debugView);
 	ExecuteUIPass(scene, renderer, drawDebugger);
 
-	// DrawEndのPresentは垂直同期で次の画面更新まで待つため、この区間だけを待ち時間として計る。
+	// DrawEndのPresentは、垂直同期が有効なら次の画面更新まで、無効でもGPUの描画が追いつくまで待つことがあるため、
+	// この区間だけを待ち時間として計る。
 	const auto presentStartTime = std::chrono::steady_clock::now();
 	renderer.DrawEnd();
 	return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - presentStartTime).count();

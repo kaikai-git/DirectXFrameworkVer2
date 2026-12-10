@@ -6,7 +6,7 @@
 /**
  * @brief 
  * ゲームループを行う
- * Application::MainLoopから最小1/60秒ごとに呼ばれ1フレーム分の処理を行う
+ * Application::MainLoopから、FrameRateSettingsの垂直同期とフレームレート上限に従った間隔で呼ばれ、1フレーム分の処理を行う
  */
 class Game
 {

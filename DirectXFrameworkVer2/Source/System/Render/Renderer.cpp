@@ -7,6 +7,7 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
 #include "Shader.h"
+#include "System/GameLoop/FrameRateSettings.h"
 #include <dxgi1_6.h>
 #include <filesystem>
 #include <iostream>
@@ -384,7 +385,8 @@ HRESULT Renderer::InitWindow(uint32_t width, uint32_t height, HWND hWnd)
 	swapChainDesc.BufferDesc.Width = width; // バッファの幅をウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Height = height; // バッファの高さをウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; // バッファのピクセルフォーマットを設定
-	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60; // リフレッシュレートを設定（Hz）
+	// リフレッシュレートを設定（Hz）。排他フルスクリーンでだけ使われ、ウィンドウモードの描画の速さはFrameRateSettingsで決まる
+	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60;
 	swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; // バッファの使用用途を設定
 	swapChainDesc.OutputWindow = hWnd; // スワップチェーンのターゲットウィンドウを設定
@@ -800,8 +802,10 @@ void Renderer::BeginScenePass()
 //--------------------------------------------------------------------------------------
 void Renderer::DrawEnd()
 {
-	// ダブルバッファの切り替えを行い画面を更新する
-	mSwapChain->Present(1, 0);
+	// ダブルバッファの切り替えを行い画面を更新する。
+	// 垂直同期が有効なら次の画面更新まで待ってから切り替え（SyncInterval 1）、
+	// 無効なら待たずに切り替えて、モニターのリフレッシュレートを超えて描画できるようにする（SyncInterval 0）。
+	mSwapChain->Present(FrameRateSettings::IsVSyncEnabled() ? 1 : 0, 0);
 }
 
 //=============================================================================

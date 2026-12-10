@@ -577,6 +577,7 @@
     <ClInclude Include="Source\System\Input\DebugInput.h" />
     <ClInclude Include="Source\System\GameLoop\Game.h" />
     <ClInclude Include="Source\System\GameLoop\GameTime.h" />
+    <ClInclude Include="Source\System\GameLoop\FrameRateSettings.h" />
     <ClInclude Include="Source\GameObject\Base\GameObject.h" />
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h" />
     <ClInclude Include="Source\GameObject\Layer.h" />
