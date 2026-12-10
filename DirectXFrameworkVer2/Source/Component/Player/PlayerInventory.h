@@ -64,7 +64,7 @@ private:
 	void RemoveUnavailableLighter();
 	/** @brief 点火・消火の入力を左手のライターへ渡す */
 	void UpdateLighterInput();
-	/** @brief 左右の持ち物からそれぞれの手先の目標を渡す */
+	/** @brief 左右の持ち物から手先の目標と指の握りの強さを渡す */
 	void UpdateHandRequests();
 	/**
 	 * @brief 持ち物に設定された手先の目標を、指定された腕の LimbIK に渡す
@@ -72,6 +72,12 @@ private:
 	 * @param role 持ち物を持つ腕
 	 */
 	void RequestHandPose(const ItemComponent* item, LimbRole role);
+	/**
+	 * @brief グリップポイントのある持ち物に設定された握りの強さを、指定された手の FingerCurl に渡す
+	 * @param item 手に持っているアイテム。手が空いている場合は nullptr
+	 * @param role 持ち物を持つ腕
+	 */
+	void RequestFingerCurl(const ItemComponent* item, LimbRole role);
 	/** @brief 左右の最終ポーズに合わせてそれぞれの持ち物を配置する */
 	void PlaceHeldItems();
 	/**

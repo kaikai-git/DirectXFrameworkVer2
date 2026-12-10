@@ -6,14 +6,59 @@
 
 class SkeletalMesh;
 
-/** @brief 「頭」「左前腕」など、人型モデルのボーンが担当する役割
- * @details .rig.json は各役割を数値で記録するため、既存の番号は固定する。
+/**
+ * @brief IK やポーズ補正の対象をモデルのノード名に依存せず指定するため、部位と指の関節を区別する
+ * @details .rig.json は各役割を数値で記録するため、番号は固定する。
  */
 enum class HumanBone
 {
-	Hips = 0, Spine = 1, Chest = 2, Neck = 3, Head = 4,
-	LeftShoulder = 5, LeftUpperArm = 6, LeftLowerArm = 7, LeftLowerArmTwist = 8, LeftHand = 9,
-	RightShoulder = 10, RightUpperArm = 11, RightLowerArm = 12, RightLowerArmTwist = 13, RightHand = 14,
+	Hips = 0,	///< 骨盤を動かすボーン。
+	Spine = 1,	///< 背骨を動かすボーン。
+	Chest = 2,	///< 胸を動かすボーン。
+	Neck = 3,	///< 首を動かすボーン。
+	Head = 4,	///< 頭を動かすボーン。
+	LeftShoulder = 5,	///< 左肩を動かすボーン。
+	LeftUpperArm = 6,	///< 左上腕を動かすボーン。
+	LeftLowerArm = 7,	///< 左前腕を動かすボーン。
+	LeftLowerArmTwist = 8,	///< 左前腕のねじれを分散させるボーン。
+	LeftHand = 9,	///< 左手を動かすボーン。
+	RightShoulder = 10,	///< 右肩を動かすボーン。
+	RightUpperArm = 11,	///< 右上腕を動かすボーン。
+	RightLowerArm = 12,	///< 右前腕を動かすボーン。
+	RightLowerArmTwist = 13,	///< 右前腕のねじれを分散させるボーン。
+	RightHand = 14,	///< 右手を動かすボーン。
+
+	LeftThumbProximal = 15,	///< 左手の親指の付け根を曲げるボーン。
+	LeftThumbIntermediate = 16,	///< 左手の親指の中間を曲げるボーン。
+	LeftThumbDistal = 17,	///< 左手の親指の先端を曲げるボーン。
+	LeftIndexProximal = 18,	///< 左手の人差し指の付け根を曲げるボーン。
+	LeftIndexIntermediate = 19,	///< 左手の人差し指の中間を曲げるボーン。
+	LeftIndexDistal = 20,	///< 左手の人差し指の先端を曲げるボーン。
+	LeftMiddleProximal = 21,	///< 左手の中指の付け根を曲げるボーン。
+	LeftMiddleIntermediate = 22,	///< 左手の中指の中間を曲げるボーン。
+	LeftMiddleDistal = 23,	///< 左手の中指の先端を曲げるボーン。
+	LeftRingProximal = 24,	///< 左手の薬指の付け根を曲げるボーン。
+	LeftRingIntermediate = 25,	///< 左手の薬指の中間を曲げるボーン。
+	LeftRingDistal = 26,	///< 左手の薬指の先端を曲げるボーン。
+	LeftLittleProximal = 27,	///< 左手の小指の付け根を曲げるボーン。
+	LeftLittleIntermediate = 28,	///< 左手の小指の中間を曲げるボーン。
+	LeftLittleDistal = 29,	///< 左手の小指の先端を曲げるボーン。
+
+	RightThumbProximal = 30,	///< 右手の親指の付け根を曲げるボーン。
+	RightThumbIntermediate = 31,	///< 右手の親指の中間を曲げるボーン。
+	RightThumbDistal = 32,	///< 右手の親指の先端を曲げるボーン。
+	RightIndexProximal = 33,	///< 右手の人差し指の付け根を曲げるボーン。
+	RightIndexIntermediate = 34,	///< 右手の人差し指の中間を曲げるボーン。
+	RightIndexDistal = 35,	///< 右手の人差し指の先端を曲げるボーン。
+	RightMiddleProximal = 36,	///< 右手の中指の付け根を曲げるボーン。
+	RightMiddleIntermediate = 37,	///< 右手の中指の中間を曲げるボーン。
+	RightMiddleDistal = 38,	///< 右手の中指の先端を曲げるボーン。
+	RightRingProximal = 39,	///< 右手の薬指の付け根を曲げるボーン。
+	RightRingIntermediate = 40,	///< 右手の薬指の中間を曲げるボーン。
+	RightRingDistal = 41,	///< 右手の薬指の先端を曲げるボーン。
+	RightLittleProximal = 42,	///< 右手の小指の付け根を曲げるボーン。
+	RightLittleIntermediate = 43,	///< 右手の小指の中間を曲げるボーン。
+	RightLittleDistal = 44,	///< 右手の小指の先端を曲げるボーン。
 };
 
 /** @brief 1つの人型モデルについて、ボーンの役割とモデル内のノード名を対応付ける

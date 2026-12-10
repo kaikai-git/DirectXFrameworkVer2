@@ -2,6 +2,7 @@
 #include "Physics/MathUtility.h"
 
 #include "Component/Animation/Animator.h"
+#include "Component/Animation/FingerCurl.h"
 #include "Component/Animation/LimbIK.h"
 #include "Component/Item/ItemComponent.h"
 #include "Component/Item/LighterItem.h"
@@ -66,7 +67,7 @@ void PlayerInventory::StartRuntime()
  * @details
  * - 無効になったライターを左手から外す。
  * - このフレームにまだ操作を受け付けていなければ、右手の持ち替えと使用、左手の点火・消火を処理する。
- * - 使用後も左右の手に残っているアイテムから手先の目標を渡す。
+ * - 使用後も左右の手に残っているアイテムから手先の目標と指の握りの強さを渡す。
  */
 void PlayerInventory::UpdateRuntime()
 {
@@ -105,7 +106,7 @@ void PlayerInventory::UpdateRuntime()
 
 /**
  * @details
- * - エディターの Pause 中だけ、無効になったライターを外し、編集された値で左右の手先の目標を渡し直す。
+ * - エディターの Pause 中に、無効になったライターを外し、左右の手先の目標と指の握りの強さを渡し直す。
  */
 void PlayerInventory::UpdateEditor(float)
 {
@@ -421,10 +422,19 @@ void PlayerInventory::UpdateLighterInput()
 	}
 }
 
+/**
+ * @details
+ * - 入力後の左手と右手の持ち物を取得する。
+ * - 手ごとの IK と指の補正に、同じ持ち物の設定を渡す。
+ */
 void PlayerInventory::UpdateHandRequests()
 {
-	RequestHandPose(GetLighter(), LimbRole::LeftArm);
-	RequestHandPose(GetSelectedItem(), LimbRole::RightArm);
+	const ItemComponent* leftItem = GetLighter();
+	const ItemComponent* rightItem = GetSelectedItem();
+	RequestHandPose(leftItem, LimbRole::LeftArm);
+	RequestHandPose(rightItem, LimbRole::RightArm);
+	RequestFingerCurl(leftItem, LimbRole::LeftArm);
+	RequestFingerCurl(rightItem, LimbRole::RightArm);
 }
 
 /**
@@ -449,6 +459,24 @@ void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
 	request.handRotation = LimbIKHandRotation::MatchTarget;
 	request.requester = this;
 	limb->Request(request);
+}
+
+/**
+ * @details
+ * - グリップポイントが設定され、表示中のアイテムを対象にする。
+ * - 指定された手の FingerCurl を探し、アイテムが持つ握りの強さを渡す。
+ */
+void PlayerInventory::RequestFingerCurl(const ItemComponent* item, LimbRole role)
+{
+	// 手が空いたフレームはリクエストを省き、指をクリップのポーズへ戻す。
+	if (!item || !item->IsHeld() || !item->HasGripPoint()) return;
+	const auto* heldObject = item->GetOwner();
+	if (!heldObject || heldObject->IsDestroyed() || !heldObject->IsActive()) return;
+
+	if (auto* fingerCurl = FingerCurl::Find(*mOwner, role))
+	{
+		fingerCurl->SubmitGripCurl(item->GetGripCurl());
+	}
 }
 
 void PlayerInventory::PlaceHeldItems()

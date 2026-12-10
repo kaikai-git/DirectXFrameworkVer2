@@ -61,6 +61,7 @@
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
+                    "GripCurl": 0.800000011920929,
                     "GripPointUUID": "3013c1fd-afe3b596-6b2c9359-7eb8392b",
                     "HeldPosition": {
                         "x": 3.3959999084472656,

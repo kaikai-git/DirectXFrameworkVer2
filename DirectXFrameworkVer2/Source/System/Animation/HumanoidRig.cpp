@@ -1,5 +1,6 @@
 ﻿#include "HumanoidRig.h"
 #include "SkeletalMesh.h"
+#include "Property/EnumUtility.h"
 #include <nlohmann/json.hpp>
 #include <Windows.h>
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <optional>
 #include <string_view>
 
+/** @brief ノード名とスケルトンの階層からボーンマッピングを推測するためのルールと判定をまとめる */
 namespace
 {
 	using Bone = HumanBone;
@@ -45,6 +47,38 @@ namespace
 		{Bone::RightLowerArm, 'r', "lowerarm", "forearm", Bone::RightUpperArm},
 		{Bone::RightLowerArmTwist, 'r', "lowerarmtwist", "forearmtwist", Bone::RightUpperArm},
 		{Bone::RightHand, 'r', "hand", "wrist", Bone::RightLowerArm},
+
+		// 指は手に近い関節から並べ、前の関節の子孫に候補を絞る。
+		{Bone::LeftThumbProximal, 'l', "thumb", "", Bone::LeftHand},
+		{Bone::LeftThumbIntermediate, 'l', "thumb2", "", Bone::LeftThumbProximal},
+		{Bone::LeftThumbDistal, 'l', "thumb3", "", Bone::LeftThumbIntermediate},
+		{Bone::LeftIndexProximal, 'l', "index", "", Bone::LeftHand},
+		{Bone::LeftIndexIntermediate, 'l', "index2", "", Bone::LeftIndexProximal},
+		{Bone::LeftIndexDistal, 'l', "index3", "", Bone::LeftIndexIntermediate},
+		{Bone::LeftMiddleProximal, 'l', "middle", "", Bone::LeftHand},
+		{Bone::LeftMiddleIntermediate, 'l', "middle2", "", Bone::LeftMiddleProximal},
+		{Bone::LeftMiddleDistal, 'l', "middle3", "", Bone::LeftMiddleIntermediate},
+		{Bone::LeftRingProximal, 'l', "ring", "", Bone::LeftHand},
+		{Bone::LeftRingIntermediate, 'l', "ring2", "", Bone::LeftRingProximal},
+		{Bone::LeftRingDistal, 'l', "ring3", "", Bone::LeftRingIntermediate},
+		{Bone::LeftLittleProximal, 'l', "pinky", "little", Bone::LeftHand},
+		{Bone::LeftLittleIntermediate, 'l', "pinky2", "little2", Bone::LeftLittleProximal},
+		{Bone::LeftLittleDistal, 'l', "pinky3", "little3", Bone::LeftLittleIntermediate},
+		{Bone::RightThumbProximal, 'r', "thumb", "", Bone::RightHand},
+		{Bone::RightThumbIntermediate, 'r', "thumb2", "", Bone::RightThumbProximal},
+		{Bone::RightThumbDistal, 'r', "thumb3", "", Bone::RightThumbIntermediate},
+		{Bone::RightIndexProximal, 'r', "index", "", Bone::RightHand},
+		{Bone::RightIndexIntermediate, 'r', "index2", "", Bone::RightIndexProximal},
+		{Bone::RightIndexDistal, 'r', "index3", "", Bone::RightIndexIntermediate},
+		{Bone::RightMiddleProximal, 'r', "middle", "", Bone::RightHand},
+		{Bone::RightMiddleIntermediate, 'r', "middle2", "", Bone::RightMiddleProximal},
+		{Bone::RightMiddleDistal, 'r', "middle3", "", Bone::RightMiddleIntermediate},
+		{Bone::RightRingProximal, 'r', "ring", "", Bone::RightHand},
+		{Bone::RightRingIntermediate, 'r', "ring2", "", Bone::RightRingProximal},
+		{Bone::RightRingDistal, 'r', "ring3", "", Bone::RightRingIntermediate},
+		{Bone::RightLittleProximal, 'r', "pinky", "little", Bone::RightHand},
+		{Bone::RightLittleIntermediate, 'r', "pinky2", "little2", Bone::RightLittleProximal},
+		{Bone::RightLittleDistal, 'r', "pinky3", "little3", Bone::RightLittleIntermediate},
 	};
 
 	/**
@@ -213,12 +247,13 @@ bool HumanoidRig::Load(const std::string& filePath)
 		{
 			const auto& role = row.at("Role");
 			const auto& name = row.at("NodeName");
-			if (!role.is_number_integer() || role < 0 || role > static_cast<int>(Bone::RightHand) ||
-				!name.is_string() || name.get_ref<const std::string&>().empty()) return false;
-			const auto bone = static_cast<Bone>(role.get<int>());
+			if (!role.is_number_integer() || !name.is_string() || name.get_ref<const std::string&>().empty()) return false;
+			// 上限の役割を手書きすると役割を足したときに直し忘れるため、HumanBone に定義された番号かどうかで判定する。
+			const auto bone = EnumUtility::TryFromSavedValue<Bone>(role.get<long long>());
+			if (!bone) return false;
 			// 同じ役割を表す行が複数あると、どのノード名を採用すべきか決められないため読み込みを中止する。
-			if (loaded.FindNodeName(bone)) return false;
-			loaded.SetNodeName(bone, name.get<std::string>());
+			if (loaded.FindNodeName(*bone)) return false;
+			loaded.SetNodeName(*bone, name.get<std::string>());
 		}
 		mNodeNames.swap(loaded.mNodeNames);
 		return true;

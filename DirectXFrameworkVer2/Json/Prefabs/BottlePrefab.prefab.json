@@ -64,6 +64,7 @@
                     "DrawTrajectory": true,
                     "Enable": true,
                     "Gravity": 150.0,
+                    "GripCurl": 0.47999998927116394,
                     "GripPointUUID": "1a66a810-69b875bc-9c085c10-db946478",
                     "HeldPosition": {
                         "x": 3.7669999599456787,

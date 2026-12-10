@@ -29,6 +29,8 @@ private:
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
 
+	float mGripCurl = 0.0f;	///< 手に持ったときの指の握りの強さ（0〜1）
+
 	GameObjectReference mGripPoint;             //グリップポイントを示す、アイテム直下の子オブジェクト（Grip）への参照
 
 	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持つ基準から見た位置。Grip の参照を設定した持ち物では手先の目標位置
@@ -123,6 +125,8 @@ public:
 
 	/** @return Grip の参照が設定されている場合はtrue */
 	bool HasGripPoint() const { return !mGripPoint.GetUUID().empty(); }
+	/** @return アイテムを手に持ったときの指の握りの強さ（0〜1） */
+	float GetGripCurl() const { return mGripCurl; }
 	/** @return 手に持つ基準から見た手先の目標位置 */
 	DirectX::SimpleMath::Vector3 GetHeldEffectorPosition() const { return mHeldPosition; }
 	/** @return 手に持つ基準から見た手先の目標回転 */

@@ -678,8 +678,9 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 	//右の方はデフォルト値
 	mGameObjName = inJson.value("Name", "DefaultName");
 	mSelfActive = inJson.value("Active", true);
-	mLayer = static_cast<Layer>(inJson.value("Layer", 0));
-	mTag = static_cast<Tag>(inJson.value("Tag", 0));
+	// 定義に無い番号が保存されていても不正な値にならないよう、定義されている値の範囲へ丸める。
+	mLayer = EnumUtility::FromSavedValue(inJson.value("Layer", 0), Layer::Default);
+	mTag = EnumUtility::FromSavedValue(inJson.value("Tag", 0), Tag::Default);
 	mUUID = inJson.value("Uuid", mUUID); // 保存されたUUIDを復元
 
 	// コンポーネントのロード　Component情報があるかチェック

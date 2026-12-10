@@ -896,9 +896,8 @@ void Debugger::ShowDebugViewSettings()
             ImGui::PopID();
         }
 
-        for (int categoryIndex = 0; categoryIndex < static_cast<int>(EnumUtility::GetCount<DebugDrawCategory>()); ++categoryIndex)
+        for (const DebugDrawCategory category : EnumUtility::GetValues<DebugDrawCategory>())
         {
-            const DebugDrawCategory category = static_cast<DebugDrawCategory>(categoryIndex);
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
             ImGui::TextUnformatted(EnumUtility::GetName(category));
@@ -907,7 +906,7 @@ void Debugger::ShowDebugViewSettings()
             {
                 ImGui::TableNextColumn();
                 ImGui::PushID(static_cast<int>(view));
-                ImGui::PushID(categoryIndex);
+                ImGui::PushID(static_cast<int>(category));
                 // ビュー自体が非表示の間はカテゴリを切り替えても反映されないため操作不可にするが、
                 // 再表示時に元の組み合わせへ戻れるよう値は保持する。
                 ImGui::BeginDisabled(!DebugDrawSettings::IsViewEnabled(view));

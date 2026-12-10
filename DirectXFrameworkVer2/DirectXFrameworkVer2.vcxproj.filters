@@ -337,6 +337,9 @@
     <ClCompile Include="Source\Component\Animation\LimbIK.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Animation\FingerCurl.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
@@ -1003,6 +1006,9 @@
       <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Animation\LimbIK.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\FingerCurl.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Animation\LimbIKTypes.h">

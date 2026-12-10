@@ -79,11 +79,11 @@ void SoundDataBase::DebugWindow()
 
 	ImGui::TextUnformatted("アセットとループの変更は再起動後に反映されます。");
 
-	for (size_t index = 0; index < mDefinitions.size(); ++index)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
+		const std::size_t index = static_cast<std::size_t>(label);
 		ImGui::PushID(static_cast<int>(index));
 
-		const SELabel label = static_cast<SELabel>(index);
 		if (ImGui::CollapsingHeader(EnumUtility::GetName(label)))
 		{
 			DrawDefinitionGUI(label, mDefinitions[index]);
@@ -180,11 +180,11 @@ bool SoundDataBase::Save() const
 	root["Sounds"] = nlohmann::json::array();
 
 	//すべての SoundData を順番に処理
-	for (size_t index = 0; index < mDefinitions.size(); ++index)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
-		const SoundData& definition = mDefinitions[index];
+		const SoundData& definition = mDefinitions[static_cast<std::size_t>(label)];
 		root["Sounds"].push_back({
-			{ "Label", EnumUtility::GetName(static_cast<SELabel>(index)) },
+			{ "Label", EnumUtility::GetName(label) },
 			{ "AssetKey", definition.assetKey },
 			{ "BaseVolume", definition.baseVolume },
 			{ "Loop", definition.loop },
@@ -240,7 +240,9 @@ bool SoundDataBase::Load()
 			definition.loop = soundJson.value("Loop", definition.loop);
 			definition.affectsGameplay = soundJson.value("AffectsGameplay", definition.affectsGameplay);
 			definition.maxDistance = soundJson.value("MaxDistance", definition.maxDistance);
-			definition.eventType = static_cast<SoundEventType>(soundJson.value("EventType", static_cast<int>(definition.eventType)));
+			// 定義に無い番号が保存されていても不正な値にならないよう、定義されている値の範囲へ丸める。
+			definition.eventType = EnumUtility::FromSavedValue(
+				soundJson.value("EventType", static_cast<int>(definition.eventType)), definition.eventType);
 		}
 	}
 	catch (const std::exception& exception)

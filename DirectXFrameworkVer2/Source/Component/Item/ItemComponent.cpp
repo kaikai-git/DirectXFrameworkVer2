@@ -24,6 +24,7 @@ ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 		mItemType);
 	RegisterBoolProperty("ConsumeOnSuccessfulUse", "使用成功時に消費", mConsumeOnSuccessfulUse);
 	RegisterGameObjectProperty("GripPointUUID", "グリップポイント", mGripPoint);
+	RegisterFloatProperty("GripCurl", "握りの強さ", mGripCurl, 0.01f, 0.0f, 1.0f);
 	RegisterVector3Property("HeldPosition", "手持ち時の位置", mHeldPosition);
 	RegisterVector3Property("HeldRotation", "手持ち時の回転", mHeldRotation, 1.0f);
 	// 設置時の大きさで持てるよう、ライターやバールが使うスケールも JSON から読み込める範囲にする。

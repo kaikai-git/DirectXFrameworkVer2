@@ -32,4 +32,5 @@ public:
 };
 
 inline constexpr int LimbIKPoseModifierOrder = 100;	///< 腕の補正を掛ける順番
-inline constexpr int LookAtIKPoseModifierOrder = 200;	///< 腕の補正後に首と頭を回すための順番
+inline constexpr int FingerCurlPoseModifierOrder = 150;	///< 腕の IK の後に指のポーズを補正する順番
+inline constexpr int LookAtIKPoseModifierOrder = 200;	///< 腕と指の補正後に首と頭を回すための順番

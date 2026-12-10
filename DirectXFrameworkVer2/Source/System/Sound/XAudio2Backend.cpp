@@ -345,9 +345,10 @@ HRESULT XAudio2Backend::Init()
 	}
 
 	/**** Initialize SE Sound ****/
-	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<SELabel>()); i++)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
-		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SELabel>(i));
+		const std::size_t i = static_cast<std::size_t>(label);
+		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(label);
 
 		hr = LoadSoundAsset(soundDefinition.assetKey, soundDefinition.loop, mSEWfx[i], mSEData[i], mSEBuffer[i]);
 		if (hr != S_OK)
@@ -546,9 +547,9 @@ void XAudio2Backend::Uninit(void)
  */
 void XAudio2Backend::Update()
 {
-	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<SELabel>()); ++i)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
-		CleanupFinishedSEVoices(static_cast<SELabel>(i));
+		CleanupFinishedSEVoices(label);
 	}
 }
 

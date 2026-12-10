@@ -52,9 +52,9 @@ void SoundManager::StopBGM(BGMLabel label, float fadeOutSeconds)
  */
 void SoundManager::StopAllBGM()
 {
-	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
-		mSound.StopBGM(static_cast<BGMLabel>(index));
+		mSound.StopBGM(label);
 	}
 	mBGMPlaying.fill(false);
 	mBGMFader.Reset();
@@ -86,10 +86,9 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 	}
 
 	// 連続した切り替えでも以前の曲が残らないよう、現在鳴っている曲をすべて対象にする。
-	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
+	for (const BGMLabel currentLabel : EnumUtility::GetValues<BGMLabel>())
 	{
-		const BGMLabel currentLabel = static_cast<BGMLabel>(index);
-		if (currentLabel != label && mBGMPlaying[index])
+		if (currentLabel != label && mBGMPlaying[static_cast<std::size_t>(currentLabel)])
 		{
 			StopBGM(currentLabel, fadeSeconds);
 		}
@@ -109,11 +108,11 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 
 void SoundManager::FadeOutAllBGM(float seconds)
 {
-	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
-		if (mBGMPlaying[index])
+		if (mBGMPlaying[static_cast<std::size_t>(label)])
 		{
-			StopBGM(static_cast<BGMLabel>(index), seconds);
+			StopBGM(label, seconds);
 		}
 	}
 }
@@ -157,14 +156,14 @@ void SoundManager::Update(float deltaTime)
 {
 	// Pause中はSoundEventSystemから呼ばれず音声エンジンも止まるため、再開後に同じ進捗から続ける。
 	mBGMFader.Update(deltaTime);
-	for (int index = 0; index < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
+		const std::size_t index = static_cast<std::size_t>(label);
 		if (!mBGMPlaying[index])
 		{
 			continue;
 		}
 
-		const BGMLabel label = static_cast<BGMLabel>(index);
 		mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
 		if (mBGMFader.ConsumeStopRequest(label))
 		{

@@ -7,7 +7,8 @@
 
 namespace
 {
-	constexpr int MouseButtonCount = 3;
+	// ボタンの数を手書きすると MouseButton に値を足したときにずれるため、enum の定義から求める。
+	constexpr int MouseButtonCount = static_cast<int>(EnumUtility::GetCount<MouseButton>());
 
 	int GetVirtualKey(MouseButton button)
 	{
@@ -112,10 +113,9 @@ void MouseDevice::Update()
 		}
 	}
 
-	for (int index = 0; index < MouseButtonCount; ++index)
+	for (const MouseButton button : EnumUtility::GetValues<MouseButton>())
 	{
-		const MouseButton button = static_cast<MouseButton>(index);
-		mButtonStates[index] = (GetAsyncKeyState(GetVirtualKey(button)) & 0x8000) != 0;
+		mButtonStates[static_cast<std::size_t>(button)] = (GetAsyncKeyState(GetVirtualKey(button)) & 0x8000) != 0;
 	}
 }
 

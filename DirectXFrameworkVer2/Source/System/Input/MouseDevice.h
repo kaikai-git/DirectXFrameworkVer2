@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "IInputDevice.h"
+#include "Property/EnumUtility.h"
 
 //マウスからの入力を検知する
 class MouseDevice : public IInputDevice
@@ -13,8 +14,9 @@ private:
 	DirectX::XMFLOAT2 mPendingMovementDelta = { 0.0f, 0.0f };	//次の更新まで蓄積するマウス移動量
 	float mViewportWidth = 0.0f;
 	float mViewportHeight = 0.0f;
-	bool mButtonStates[3]{};
-	bool mPreviousButtonStates[3]{};
+	// MouseButton に値を足しても配列の大きさがずれないよう、要素数を enum の定義から求める。
+	bool mButtonStates[EnumUtility::GetCount<MouseButton>()]{};
+	bool mPreviousButtonStates[EnumUtility::GetCount<MouseButton>()]{};
 	bool mHasFocus = false;
 	float mWheelDelta = 0.0f;         //現在のフレームで使用するホイール回転量
 	float mPendingWheelDelta = 0.0f;  //次の更新まで一時的に保持するホイール回転量

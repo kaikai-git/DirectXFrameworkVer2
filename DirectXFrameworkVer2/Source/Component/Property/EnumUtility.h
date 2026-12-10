@@ -73,6 +73,31 @@ namespace EnumUtility
 	}
 
 	/**
+	 * @brief JSONなどに保存した番号が定義されている値なら、その値を返す
+	 *
+	 * 定義に無い番号を不正なデータとして扱いたい読み込み処理で使う。
+	 * 範囲の端へ丸めたい場合は FromSavedValue を使う。
+	 * @param savedValue 保存されていた番号
+	 * @return 番号が一致する値。定義に無い番号なら空
+	 * @details
+	 * - 定義されている値を順に調べ、番号が一致した値を返す。
+	 * - どの値とも一致しなければ空を返す。
+	 */
+	template<typename Enum>
+	std::optional<Enum> TryFromSavedValue(long long savedValue)
+	{
+		// int より広い型で比べ、保存データの大きな整数が int へ切り詰められて定義済みの番号と一致しないようにする。
+		for (Enum value : GetValues<Enum>())
+		{
+			if (static_cast<long long>(value) == savedValue)
+			{
+				return value;
+			}
+		}
+		return std::nullopt;
+	}
+
+	/**
 	 * @brief JSONなどに保存した番号を、定義されている値へ変換する
 	 *
 	 * 定義に無い番号は、enumを編集した後の古いデータや壊れたデータで起こりうる。
@@ -89,12 +114,9 @@ namespace EnumUtility
 		{
 			return fallback;
 		}
-		for (Enum value : values)
+		if (const auto value = TryFromSavedValue<Enum>(savedValue))
 		{
-			if (static_cast<int>(value) == savedValue)
-			{
-				return value;
-			}
+			return *value;
 		}
 		// GetValuesは値の小さい順に並ぶため、先頭が最小、末尾が最大になる。
 		if (savedValue < static_cast<int>(values.front()))

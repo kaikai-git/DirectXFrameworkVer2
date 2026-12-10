@@ -62,6 +62,7 @@
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,
+                    "GripCurl": 0.47999998927116394,
                     "GripPointUUID": "5ba67967-343cfe65-3b64b896-2c90e17f",
                     "HeldPosition": {
                         "x": -3.361999988555908,

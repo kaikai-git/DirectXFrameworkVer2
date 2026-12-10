@@ -108,6 +108,118 @@
                     "Type": "LimbIK"
                 },
                 {
+                    "Enable": true,
+                    "IndexAxis": {
+                        "x": -0.4230000078678131,
+                        "y": 0.0,
+                        "z": 0.906000018119812
+                    },
+                    "IndexMaxAngles": {
+                        "x": 55.0,
+                        "y": 75.0,
+                        "z": 38.0
+                    },
+                    "LimbRole": 0,
+                    "LittleAxis": {
+                        "x": 0.03799999877810478,
+                        "y": 0.0,
+                        "z": 0.9990000128746033
+                    },
+                    "LittleMaxAngles": {
+                        "x": 66.0,
+                        "y": 90.0,
+                        "z": 50.0
+                    },
+                    "MiddleAxis": {
+                        "x": -0.1340000033378601,
+                        "y": 0.0,
+                        "z": 0.9909999966621399
+                    },
+                    "MiddleMaxAngles": {
+                        "x": 60.0,
+                        "y": 84.0,
+                        "z": 45.0
+                    },
+                    "RingAxis": {
+                        "x": 0.0689999982714653,
+                        "y": 0.0,
+                        "z": 0.9980000257492065
+                    },
+                    "RingMaxAngles": {
+                        "x": 63.0,
+                        "y": 87.0,
+                        "z": 48.0
+                    },
+                    "SwitchBlendTime": 0.15000000596046448,
+                    "ThumbAxis": {
+                        "x": 0.9629999995231628,
+                        "y": 0.0,
+                        "z": -0.2680000066757202
+                    },
+                    "ThumbMaxAngles": {
+                        "x": 24.0,
+                        "y": 38.0,
+                        "z": 32.0
+                    },
+                    "Type": "FingerCurl"
+                },
+                {
+                    "Enable": true,
+                    "IndexAxis": {
+                        "x": -0.4230000078678131,
+                        "y": 0.0,
+                        "z": -0.906000018119812
+                    },
+                    "IndexMaxAngles": {
+                        "x": 55.0,
+                        "y": 75.0,
+                        "z": 38.0
+                    },
+                    "LimbRole": 1,
+                    "LittleAxis": {
+                        "x": 0.03799999877810478,
+                        "y": 0.0,
+                        "z": -0.9990000128746033
+                    },
+                    "LittleMaxAngles": {
+                        "x": 66.0,
+                        "y": 90.0,
+                        "z": 50.0
+                    },
+                    "MiddleAxis": {
+                        "x": -0.1340000033378601,
+                        "y": 0.0,
+                        "z": -0.9909999966621399
+                    },
+                    "MiddleMaxAngles": {
+                        "x": 60.0,
+                        "y": 84.0,
+                        "z": 45.0
+                    },
+                    "RingAxis": {
+                        "x": 0.0689999982714653,
+                        "y": 0.0,
+                        "z": -0.9980000257492065
+                    },
+                    "RingMaxAngles": {
+                        "x": 63.0,
+                        "y": 87.0,
+                        "z": 48.0
+                    },
+                    "SwitchBlendTime": 0.15000000596046448,
+                    "ThumbAxis": {
+                        "x": 0.9629999995231628,
+                        "y": 0.0,
+                        "z": 0.2680000066757202
+                    },
+                    "ThumbMaxAngles": {
+                        "x": 24.0,
+                        "y": 38.0,
+                        "z": 32.0
+                    },
+                    "Type": "FingerCurl"
+                },
+                {
                     "CastShadow": true,
                     "Enable": true,
                     "ModelPass": "Captive_Mesh_v01",
@@ -117,7 +229,8 @@
                         "z": 0.0
                     },
                     "ShadowOnlyMaterial": "CaptiveHead",
-                    "Type": "SkeletalMeshRenderer"
+                    "Type": "SkeletalMeshRenderer",
+                    "Unlit": true
                 },
                 {
                     "Enable": true,
@@ -4983,6 +5096,7 @@
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,
+                    "GripCurl": 0.47999998927116394,
                     "GripPointUUID": "0eb8bd73-d4708697-d5049d24-40b986bd",
                     "HeldPosition": {
                         "x": -3.361999988555908,
@@ -5184,6 +5298,7 @@
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
+                    "GripCurl": 0.800000011920929,
                     "GripPointUUID": "e68be034-d5bf9f7e-8e1d4219-b8017b04",
                     "HeldPosition": {
                         "x": 3.3959999084472656,
@@ -5768,6 +5883,7 @@
                     "GlintCount": 8,
                     "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
+                    "GripCurl": 0.47999998927116394,
                     "GripPointUUID": "b20a7b6a-fbdd8547-c69826fd-50aa60c4",
                     "HeldPosition": {
                         "x": 3.7669999599456787,
@@ -5935,6 +6051,7 @@
                     "GlintCount": 8,
                     "GlintEffect": "GlassGlint",
                     "Gravity": 100.0,
+                    "GripCurl": 0.47999998927116394,
                     "GripPointUUID": "9cb838ed-55dadc59-f9530105-93ca6977",
                     "HeldPosition": {
                         "x": 3.7669999599456787,

@@ -342,6 +342,7 @@
     <ClCompile Include="Source\Component\Animation\Animator.cpp" />
     <ClCompile Include="Source\Component\Animation\LookAtIK.cpp" />
     <ClCompile Include="Source\Component\Animation\LimbIK.cpp" />
+    <ClCompile Include="Source\Component\Animation\FingerCurl.cpp" />
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
@@ -605,6 +606,7 @@
     <ClInclude Include="Source\Component\Animation\IPoseModifier.h" />
     <ClInclude Include="Source\Component\Animation\LookAtIK.h" />
     <ClInclude Include="Source\Component\Animation\LimbIK.h" />
+    <ClInclude Include="Source\Component\Animation\FingerCurl.h" />
     <ClInclude Include="Source\Component\Animation\LimbIKTypes.h" />
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
