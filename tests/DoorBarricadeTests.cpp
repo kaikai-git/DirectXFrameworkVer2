@@ -1,6 +1,7 @@
 ﻿#include "Component/Environment/DoorBarricade.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/UI/HoldProgressPrompt.h"
@@ -323,6 +324,11 @@ namespace
 		// バールを拾うと手に持つ状態になる。視線がドアにある間だけプロンプトを出す。
 		ItemComponent* crowbar = GiveItem(scene, playerFixture, "crowbar");
 		Require(crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar, "Crowbar must be in hand");
+		auto* lighter = GameObject::Instantiate("PryingLighter")->AddComponent<LighterItem>();
+		scene->StartEditor();
+		lighter->OnInteracted(player);
+		Require(lighter->IsHeld() && crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar,
+			"Picking up a lighter must keep the crowbar selected for the door");
 		Require(isPromptShown(), "Prompt must appear when aiming with the tool");
 		Require(promptFixture.ring->IsEnabled() && promptFixture.keyIcon->IsEnabled() && promptFixture.holdText->IsEnabled() &&
 			promptFixture.nameText->IsEnabled(), "Prompt must show all of its parts");

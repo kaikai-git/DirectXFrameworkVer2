@@ -162,7 +162,7 @@ function Assert-HeldVector([psobject]$vector, [double[]]$expectedVector, [string
         $value = $vector.$axis
         if ($null -eq $value -or $value -is [string] -or $value -is [bool] -or
             [Math]::Abs([double]$value - $expectedVector[$axisIndex]) -gt 0.00001) {
-            throw "$field の $axis が F-2 の期待値と異なります。"
+            throw "$field の $axis が持ち物の配置の期待値と異なります。"
         }
     }
 }
@@ -190,10 +190,10 @@ function Remove-VerifiedHeldItemData([string]$observed, [string]$reference, [str
     }
     $observed = $observed.Replace($playerBlock, [regex]::Replace($playerBlock, $limbPattern, ''))
 
-    # F-2 の試遊で調整した手の目標と、設置・所持・投擲後に共通のスケールを照合する。
-    $lighter = @(@(2.4817564, -1.7747695, 4.2027822), @(-25.4523888, -95.5634308, -77.2294693), 12.0)
-    $crowbar = @(@(2.42, -1.6032455, 4.0124660), @(2.6848507, -104.9894714, -68.0741959), 3.8)
-    $bottle = @(@(2.3442633, -1.5044972, 4.1117582), @(-7.0726113, -101.6744843, -51.9496651), 0.0145)
+    # F-3 の試遊後に下隅へ寄せた手の目標を、設置・所持・投擲後に共通のスケールとともに照合する。
+    $lighter = @(@(-3.362, -2.368, 5.0), @(-25.4523888, 95.5634308, 77.2294693), 12.0)
+    $crowbar = @(@(3.396, -1.955, 5.0), @(2.6848507, -104.9894714, -68.0741959), 3.8)
+    $bottle = @(@(3.767, -2.051, 5.15), @(-7.0726113, -101.6744843, -51.9496651), 0.0145)
     $itemSettings = @{ Lighter = $lighter; Crowbar = $crowbar; Bottle_01 = $bottle; Bottle_02 = $bottle }
     $fields = @('HeldPosition', 'HeldRotation', 'HeldScale', 'WorldScale', 'Scale')
 
@@ -259,11 +259,49 @@ function Remove-VerifiedHeldItemData([string]$observed, [string]$reference, [str
     return $observed
 }
 
+# 準備済みのシーンは左手も空で開始する。左手専用の空の参照だけを取り除いて従来の保存値を照合する。
+function Remove-VerifiedLighterReference([string]$observed, [string]$sceneName) {
+    $playerBlock = Get-SavedObjectBlock $observed 'Player'
+    $inventories = @(($playerBlock | ConvertFrom-Json).Components | Where-Object { $_.Type -ceq 'PlayerInventory' })
+    $pattern = '(?m)^     "LighterUUID": "",\r?\n'
+    if ($inventories.Count -ne 1 -or $inventories[0].LighterUUID -cne '' -or
+        [regex]::Matches($playerBlock, $pattern).Count -ne 1) {
+        throw "$sceneName の PlayerInventory に空の LighterUUID が1件保存されていません。"
+    }
+    return $observed.Replace($playerBlock, [regex]::Replace($playerBlock, $pattern, ''))
+}
+
+# AlphaScene の操作ガイドは点火・消火の1行を増やし、その高さと文章を従来の保存値に反映する。
+function Get-LighterGuideExpectedJson([string]$original) {
+    $size = '(?m)(^     "Size": \{\r?\n      "x": [\d.eE+\-]+,\r?\n      "y": )'
+    foreach ($name in @('ControlGuide', 'ControlGuideBackground')) {
+        $block = Get-SavedObjectBlock $original $name
+        $adjusted = $block -creplace ($size + '200\.0(?=\r?$)'), '${1}220.0'
+        $original = $original.Replace($block, $adjusted)
+    }
+
+    $entries = @{
+        ControlGuideLabel = @('アイテム切替', '点火・消火')
+        ControlGuideKey = @('ホイール', 'L')
+    }
+    $position = '(?m)(^     "AnchoredPosition": \{\r?\n      "x": [\d.eE+\-]+,\r?\n      "y": )-92\.0(?=\r?$)'
+    foreach ($name in $entries.Keys) {
+        $block = Get-SavedObjectBlock $original $name
+        $adjusted = $block -creplace ($size + '190\.0(?=\r?$)'), '${1}210.0'
+        $adjusted = $adjusted -creplace $position, '${1}-102.0'
+        $lastLine, $newLine = $entries[$name]
+        $adjusted = $adjusted.Replace($lastLine + '",', $lastLine + '\n' + $newLine + '",')
+        $original = $original.Replace($block, $adjusted)
+    }
+    return $original
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $observedText = [IO.File]::ReadAllText($observed)
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json')) {
         $observedText = Remove-VerifiedGripData $observedText $file.Name
+        $observedText = Remove-VerifiedLighterReference $observedText $file.Name
     }
     $expectedText = [IO.File]::ReadAllText($file.FullName)
     if ($file.Name -eq 'NPCTestScene.json') {
@@ -287,6 +325,7 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         }
         if ($file.Name -eq 'AlphaScene.json') {
             $expectedText = Get-LimbIKExpectedJson $expectedText
+            $expectedText = Get-LighterGuideExpectedJson $expectedText
             $observedText = Remove-VerifiedHeldItemData $observedText $expectedText $file.Name
         }
         if ($observedText -ceq $expectedText) { continue }

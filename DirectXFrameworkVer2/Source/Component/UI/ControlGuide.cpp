@@ -7,6 +7,7 @@
 #include "InputSystem.h"
 #include "UIText.h"
 
+/** @brief 操作ガイドに表示する操作名とデバイス別のキー名をまとめる */
 namespace
 {
 	// 3つの文字列は同じ行数・同じ順番で並べ、行ごとに操作名とキーが横に並ぶようにする。
@@ -20,7 +21,8 @@ namespace
 		"のぞき込み\n"
 		"調べる\n"
 		"アイテム使用\n"
-		"アイテム切替";
+		"アイテム切替\n"
+		"点火・消火";
 
 	constexpr const char* KeyboardKeyColumnText =
 		"\n"
@@ -31,7 +33,8 @@ namespace
 		"Q / E\n"
 		"F\n"
 		"左クリック\n"
-		"ホイール";
+		"ホイール\n"
+		"L";
 
 	constexpr const char* GamepadKeyColumnText =
 		"\n"
@@ -42,7 +45,8 @@ namespace
 		"LB / RB\n"
 		"A\n"
 		"X\n"
-		"十字キー 左右";
+		"十字キー 左右\n"
+		"十字キー 上";
 }
 
 ControlGuide::ControlGuide(GameObject* owner, int updateOrder)

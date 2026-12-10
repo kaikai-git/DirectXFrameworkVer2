@@ -46,6 +46,10 @@ private:
 	static bool IsAnyButtonActive(Action action, ButtonQuery isButtonActive);
 
 public:
+	/**
+	 * @brief アクションの入力判定に必要なデバイスとボタンの割り当てを初期化する
+	 * @param system アクションが使う入力デバイスを管理するInputSystem
+	 */
 	static void Init(InputSystem* system);
 
 	static void Bind(Action action, const Binding& binding);

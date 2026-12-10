@@ -301,3 +301,18 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 
 - AlphaScene・NPCTestScene と3種の Prefab で、持ち物を握る位置と向き、右手の目標を合わせ直した。瓶は掌に隠れていたため、手に対する大きさを戻し、親指と人差し指の間に寄せた。ライターとバールも画面の右下でほぼ垂直に構える。設置・手持ち・投げた直後の倍率をそろえ、設置面に合わせて置く高さを補正した。
 - 実モデルを投影した比較画像は `x64/AnimationImplementation/F-2/hand-fit/`。既存の F-2 テスト実行ファイルで Prefab の保存・再読み込みと、シーン保存・アニメーションのフェーズ0比較に成功した。追加した画面内の大きさ・向きのテストは構文確認済み。本体の再ビルドは起動中の GameView により Debug のリンクが LNK1168 で止まったため、追加テストの実行とゲーム画面での確認は未完了。
+
+## F-3 ライターを左手専用にする
+
+- コミット 6831e0de ／ 変える＋データ。PlayerInventory・LighterItem・InputAction の h と cpp、Mapping.h、ControlGuide.cpp を変更した。クラスの追加・削除はなし。
+- PlayerInventory はライターを左手の専用枠に入れ、右手のスロットとは別に LighterUUID で保存する。右手が満杯でも拾え、2個目はワールドに残る。無効化・破棄されたライターは左手から外す。左右の入力を1フレームに1回ずつ読み、Animator の最終ポーズに合わせて両手の持ち物を置く。
+- L キー・ゲームパッドの十字キー上に ToggleLighter を登録し、操作ガイドに追加した。AlphaScene・NPCTestScene と LighterPrefab で左手用の HeldPosition・HeldRotation と Grip を設定した。両シーンの LighterUUID は空で開始する。AlphaScene では操作ガイドの表示領域も1行広げた。
+- VS2022 の Debug・Release x64 ビルドと初回描画が成功した。LimbIKTests とランナー、DoorBarricadeTests、VentCoverBehaviourTests、RunAnimationBaselineTests.ps1 を更新した。左右の所持・同時操作・配置、ポーズ時の入力、無効化後の再取得、バールのドア・通気口での選択、保存と再読み込みを確認した。
+- フェーズ0の姿勢・点イベント・攻撃・保存は個別倍率1・2とも仕様で許した差の範囲で一致した。既存58本は47成功・11失敗で、失敗名・項目・終了コードが F-2 と一致した。古時計のアクセス違反は同じ Renderer::CreateVertexShader で現行行番号は841。EditorPickingTests と HumanoidRigTests も成功した。記録は x64/AnimationImplementation/F-3。
+- 実メッシュを投影し、両シーンの立位・しゃがみと上下20度の視点で、ライターが右手のバール・瓶と重ならないことを確認した。点火前後で蓋は動き、ライター本体の位置は一致した。試遊では左手で点火したまま右手のバールと瓶を持ち替え、L キーと十字キー上の両方で点火・消火を確認してほしい。
+
+### 試遊後に両手を画面の下隅へ調整
+
+- AlphaScene・NPCTestScene とライター・バール・瓶の Prefab で、HeldPosition を下・外・奥へ調整した。持ち物のスケールと Grip は同じ設定を使う。
+- 立位としゃがみで、正面と上下20度の姿勢を実モデルで確認した。正面の投影で両手と持ち物が占める面積は、瓶を持つと約17%から約10%、バールを持つと約14%から約9%に減った。立位で20度見上げた条件では、瓶の底が画面高の約2%だけ下へはみ出した。
+- LimbIKTests・PrefabTests・RunAnimationBaselineTests が成功。開閉したライターと右手の持ち物が正面で画面内に収まり、設定を保存・再読み込みできることを確認した。比較画像・テストログは x64/AnimationImplementation/F-3 に保存。配置とテストの変更は作業ツリーに残した。

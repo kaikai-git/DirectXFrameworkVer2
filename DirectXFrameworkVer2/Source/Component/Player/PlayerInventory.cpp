@@ -4,6 +4,8 @@
 #include "Component/Animation/Animator.h"
 #include "Component/Animation/LimbIK.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
+#include "System/GameLoop/GameTime.h"
 #include "PlayerDetector.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
@@ -15,6 +17,9 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+
+using namespace DirectX::SimpleMath;
+
 
 /**
  * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
@@ -28,6 +33,11 @@ PlayerInventory::PlayerInventory(GameObject* owner, int updateOrder)
 	RegisterIntProperty("Capacity", "最大アイテム数", mCapacity, 1.0f, 1, (std::numeric_limits<int>::max)(), PropertyFlags::Serialize);
 }
 
+/**
+ * @details
+ * - 右手のスロットを用意し、シーン全体の読み込み後に所持していたアイテムを復元する。
+ * - 右手の選択状態と、別に保存された左手のライターの表示をそれぞれ反映する。
+ */
 void PlayerInventory::StartRuntime()
 {
 	//最低1枠を保証し、設定された所持上限に合わせてスロットを作る
@@ -43,46 +53,67 @@ void PlayerInventory::StartRuntime()
 	mLoadedSlotUUIDs.clear();
 
 	mSelectedSlot = (std::min)(mSelectedSlot, mSlots.size() - 1);
-	ResolveHoldAnchor();
 	ApplySelection();
+
+	RemoveUnavailableLighter();
+	if (auto* lighter = GetLighter())
+	{
+		lighter->SetInventoryState(true, ResolveHoldAnchor());
+	}
 }
 
 /**
  * @details
- * - 所持しているスロットだけを入力で選択し、選択が変わったときに効果音を再生する。
- * - 入力に応じて選択中の持ち物を使用する。
- * - 使用後も手に持っているアイテムから手先の目標を渡す。
+ * - 無効になったライターを左手から外す。
+ * - このフレームにまだ操作を受け付けていなければ、右手の持ち替えと使用、左手の点火・消火を処理する。
+ * - 使用後も左右の手に残っているアイテムから手先の目標を渡す。
  */
 void PlayerInventory::UpdateRuntime()
 {
-	if (!mIsEnabled || mSlots.empty())
+	if (mSlots.empty())
 	{
 		return;
 	}
 
-	//ホイールまたはゲームパッド左右入力で、所持しているスロットだけを順番に選ぶ
-	const int selectionDirection = ReadSlotSelectionDirection();
-	if (selectionDirection != 0)
+	RemoveUnavailableLighter();
+	const auto frame = Time::GetFrameNumber();
+	// 同じフレームで更新が重なっても、持ち替えやライターの点火・消火に同じ入力を二度使わない。
+	if (mInputFrame != frame)
 	{
-		const std::size_t previousSlot = mSelectedSlot;
-		SelectNextOccupiedSlot(selectionDirection);
-		if (mSelectedSlot != previousSlot)
+		mInputFrame = frame;
+		//ホイールまたはゲームパッド左右入力で、所持しているスロットだけを順番に選ぶ
+		const int selectionDirection = ReadSlotSelectionDirection();
+		if (selectionDirection != 0)
 		{
-			SoundManager::GetInstance().PlaySE(SELabel::ItemChange);
+			const std::size_t previousSlot = mSelectedSlot;
+			SelectNextOccupiedSlot(selectionDirection);
+			if (mSelectedSlot != previousSlot)
+			{
+				SoundManager::GetInstance().PlaySE(SELabel::ItemChange);
+			}
 		}
-	}
 
-	if (InputAction::Triggered(Action::UseItem))
-	{
-		UseSelectedItem();
+		if (InputAction::Triggered(Action::UseItem))
+		{
+			UseSelectedItem();
+		}
+		UpdateLighterInput();
 	}
 
 	UpdateHandRequests();
 }
 
+/**
+ * @details
+ * - エディターの Pause 中だけ、無効になったライターを外し、編集された値で左右の手先の目標を渡し直す。
+ */
 void PlayerInventory::UpdateEditor(float)
 {
-	if (SceneManager::GetInstance().IsPaused()) UpdateHandRequests();
+	if (SceneManager::GetInstance().IsPaused())
+	{
+		RemoveUnavailableLighter();
+		UpdateHandRequests();
+	}
 }
 
 void PlayerInventory::LateUpdateRuntime(float)
@@ -95,18 +126,61 @@ void PlayerInventory::LateUpdateEditor(float)
 	if (SceneManager::GetInstance().IsPaused()) PlaceHeldItems();
 }
 
+/**
+ * @details
+ * - 取得済みのアイテムは受け付けず、ライターとそれ以外で取得先を分ける。
+ * - 取得できたときだけ、効果音を再生して取得したアイテムを記録する。
+ */
 bool PlayerInventory::TryAddItem(ItemComponent* item)
 {
-	//無効なアイテムと取得済みアイテムは登録しない
-	if (!item || item->IsInInventory())
+	if (!item || item->IsInInventory()) return false;
+
+	if (auto* lighter = dynamic_cast<LighterItem*>(item))
+	{
+		if (!TryAddLighter(*lighter)) return false;
+	}
+	else if (!TryAddToSlot(*item))
 	{
 		return false;
 	}
 
+	SoundManager::GetInstance().PlaySE(SELabel::ItemPickUp);
+	std::cout << "Picked up: " << item->GetDisplayName() << std::endl;
+	return true;
+}
+
+/**
+ * @details
+ * - 元のライターが無効なら参照を外し、左手が埋まっているときは取得せずに終了する。
+ * - 取得先のカメラを確認してから UUID を保持し、ライターを左手の持ち物として表示する。
+ */
+bool PlayerInventory::TryAddLighter(LighterItem& lighter)
+{
+	RemoveUnavailableLighter();
+	if (!mLighter.GetUUID().empty()) return false;
+
+	auto* object = lighter.GetOwner();
+	if (object->IsDestroyed() || !object->IsActive() || !lighter.IsEnabled()) return false;
+	auto* holdAnchor = ResolveHoldAnchor();
+	if (!holdAnchor) return false;
+
+	mLighter.Set(object);
+	lighter.SetInventoryState(true, holdAnchor);
+	return true;
+}
+
+/**
+ * @details
+ * - 同じアイテムが登録済みか、空きスロットがなければ取得せずに終了する。
+ * - 空きスロットに登録し、右手に表示するアイテムを切り替える。
+ */
+bool PlayerInventory::TryAddToSlot(ItemComponent& item)
+{
+
 	//同じゲームオブジェクトが複数スロットへ入ることを防ぐ
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
 	{
-		if (GetItemAt(index) == item)
+		if (GetItemAt(index) == &item)
 		{
 			return false;
 		}
@@ -121,12 +195,10 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 	}
 
 	//取得したアイテムをすぐ確認・使用できるよう、そのスロットを選択状態にする
-	mSlots[static_cast<std::size_t>(freeSlot)].Set(item->GetOwner());
+	mSlots[static_cast<std::size_t>(freeSlot)].Set(item.GetOwner());
 	mSelectedSlot = static_cast<std::size_t>(freeSlot);
 
 	ApplySelection();
-	SoundManager::GetInstance().PlaySE(SELabel::ItemPickUp);
-	std::cout << "Picked up: " << item->GetDisplayName() << std::endl;
 	return true;
 }
 
@@ -164,8 +236,7 @@ bool PlayerInventory::UseSelectedItem()
 
 	//投擲物などがカメラの位置と向きを使用できるよう、使用時の情報を渡す
 	Transform* holdAnchor = ResolveHoldAnchor();
-	Transform* itemTransform = item->GetOwner() ? item->GetOwner()->GetComponent<Transform>() : nullptr;
-	if (itemTransform)
+	if (auto* itemTransform = item->GetOwner()->GetTransform())
 	{
 		context.useOrigin = itemTransform->GetWorldPosition();
 	}
@@ -212,8 +283,9 @@ int PlayerInventory::GetItemCount() const
 }
 
 /**
- * @brief 指定済み参照を優先し、未指定なら所有プレイヤーの子から保持位置を探す
- * @return アイテムの保持位置。取得できなければnullptr
+ * @details
+ * - 保存されたGameObject参照が解決できれば、そのTransformを返す。
+ * - 参照先がなければプレイヤーの直下からカメラを探して参照を保持し、見つからなければログを出す。
  */
 Transform* PlayerInventory::ResolveHoldAnchor()
 {
@@ -224,16 +296,11 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 	}
 
 	//カメラ名が変わっても正しい保持位置を使えるよう、所有プレイヤーの子から探す。
-	if (mOwner)
+	if (const auto* camera = mOwner->GetComponentInChildren<CameraComponent>())
 	{
-		for (GameObject* child : mOwner->GetChildren())
-		{
-			if (child && child->GetComponent<CameraComponent>())
-			{
-				mHoldAnchorReference.Set(child);
-				return child->GetComponent<Transform>();
-			}
-		}
+		auto* cameraObject = camera->GetOwner();
+		mHoldAnchorReference.Set(cameraObject);
+		return cameraObject->GetTransform();
 	}
 
 	std::cerr << "PlayerInventory: CameraComponent was not found among Player children." << std::endl;
@@ -303,27 +370,76 @@ void PlayerInventory::ApplySelection()
 	}
 }
 
-ItemComponent* PlayerInventory::GetHeldItemWithGrip() const
+/**
+ * @details
+ * - 参照先がなく、破棄予定、またはワールドで無効な場合は左手が空いているものとして扱う。
+ * - 参照先に有効なライターのコンポーネントがある場合だけ取得する。
+ */
+LighterItem* PlayerInventory::GetLighter() const
 {
-	auto* item = GetSelectedItem();
-	// 時計の分針など Grip を設定していない持ち物は、スロット選択で決まる配置を使う。
-	if (!item || !item->IsHeld() || !item->HasGripPoint() || item->GetOwner()->IsDestroyed()) return nullptr;
-	return item;
+	auto* object = mLighter.Get();
+	if (!object || object->IsDestroyed() || !object->IsActive()) return nullptr;
+	auto* lighter = object->GetComponent<LighterItem>();
+	if (!lighter || !lighter->IsEnabled()) return nullptr;
+	return lighter;
 }
 
 /**
  * @details
- * - 選択中の持ち物と、補正を担当する右腕を探す。
- * - 手に持つ基準から見た目標を渡し、ワールド座標への変換はカメラ更新後のポーズ計算に任せる。
+ * - 左手の参照を調べ、有効なライターなら所持を続ける。
+ * - 無効になったライターをカメラと所持状態から外し、再び有効になるまで表示しない。
+ * - 左手の参照を空にする。
  */
+void PlayerInventory::RemoveUnavailableLighter()
+{
+	if (mLighter.GetUUID().empty() || GetLighter()) return;
+
+	if (auto* object = mLighter.Get(); object && !object->IsDestroyed())
+	{
+		if (auto* lighter = object->GetComponent<LighterItem>(); lighter && lighter->IsInInventory())
+		{
+			lighter->DeactivateFromInventory();
+		}
+	}
+	mLighter.Clear();
+}
+
+/**
+ * @details
+ * - プレイヤー操作の点火・消火入力を読み、左手にライターがあれば状態を切り替える。
+ */
+void PlayerInventory::UpdateLighterInput()
+{
+	if (!InputAction::Triggered(Action::ToggleLighter)) return;
+
+	if (auto* lighter = GetLighter())
+	{
+		// ライターの点火・消火は、右手用の照準先や投擲方向を必要としない。
+		ItemUseContext context{};
+		context.user = mOwner;
+		lighter->Use(context);
+	}
+}
+
 void PlayerInventory::UpdateHandRequests()
 {
-	const auto* item = GetHeldItemWithGrip();
-	if (!item) return;
-	auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	RequestHandPose(GetLighter(), LimbRole::LeftArm);
+	RequestHandPose(GetSelectedItem(), LimbRole::RightArm);
+}
+
+/**
+ * @details
+ * - 手に持っていて Grip が設定されたアイテムを対象とし、指定された腕の LimbIK を取得する。
+ * - 手に持つ基準から見た目標を渡し、ワールド座標への変換はカメラ更新後のポーズ計算に任せる。
+ */
+void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
+{
+	// 時計の分針など Grip のない持ち物にはスロット選択時の配置を使う。
+	if (!item || !item->IsHeld() || !item->HasGripPoint() || item->GetOwner()->IsDestroyed()) return;
+	auto* limb = LimbIK::Find(*mOwner, role);
 	if (!limb) return;
 
-	//各アイテムで調整した位置に手先の位置と回転が行くようにリクエスト
+	// アイテムごとの持ち方に合わせ、手先の位置と向きを指定する。
 	LimbIKRequest request;
 	request.priority = LimbIKPriority::Hold;
 	request.space = LimbIKTargetSpace::AnchorRelative;
@@ -335,19 +451,23 @@ void PlayerInventory::UpdateHandRequests()
 	limb->Request(request);
 }
 
+void PlayerInventory::PlaceHeldItems()
+{
+	PlaceHeldItem(GetLighter(), LimbRole::LeftArm, mLeftHeldPoseWarning);
+	PlaceHeldItem(GetSelectedItem(), LimbRole::RightArm, mRightHeldPoseWarning);
+}
+
 /**
  * @details
  * - 持ち物と手に持つ基準を取り出し、対象がなければ終了する。
- * - 右腕の最終ポーズを使い、取得に失敗した場合はカメラから見た手先の目標を使う。
+ * - 指定された腕の最終ポーズを使い、取得に失敗した場合はカメラから見た手先の目標を使う。
  * - 持ち物の拡大率を反映した Grip を手先に重ね、基準の子として位置と回転を設定する。
  */
-void PlayerInventory::PlaceHeldItems()
+void PlayerInventory::PlaceHeldItem(const ItemComponent* item, LimbRole role, std::string_view& previousWarning)
 {
-	using namespace DirectX::SimpleMath;
-	auto* item = GetHeldItemWithGrip();
-	if (!item)
+	if (!item || !item->IsHeld() || !item->HasGripPoint() || item->GetOwner()->IsDestroyed())
 	{
-		mHeldPoseWarning = {};
+		previousWarning = {};
 		return;
 	}
 
@@ -360,7 +480,7 @@ void PlayerInventory::PlaceHeldItems()
 	Vector3 targetPosition = item->GetHeldEffectorPosition();
 	Quaternion targetRotation = item->GetHeldEffectorRotation();
 	const auto* animator = mOwner->GetComponent<Animator>();
-	const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	const auto* limb = LimbIK::Find(*mOwner, role);
 	std::string_view warning;
 	if (animator && animator->GetUpdateOrder() >= GetUpdateOrder())
 	{
@@ -368,28 +488,18 @@ void PlayerInventory::PlaceHeldItems()
 	}
 	else if (!limb || !limb->IsEnabled())
 	{
-		warning = "右腕の LimbIK が有効になっていません。";
+		warning = "LimbIK が有効になっていません。";
 	}
 	else
 	{
-		// 右腕の最終ポーズから、描画される手先のワールド行列を受け取る。
+		// 担当する腕の最終ポーズから、描画される手先のワールド行列を受け取る。
 		Matrix effectorWorld;
-		bool hasEffectorPose = limb->TryGetEffectorWorldMatrix(effectorWorld);
-
 		// 手のボーンのスケールを持ち物の大きさへ移さないよう、ワールド行列を分解して位置と回転だけを使う。
 		Vector3 effectorScale;
 		Vector3 effectorPosition;
 		Quaternion effectorRotation;
-		if (hasEffectorPose)
-		{
-			hasEffectorPose = effectorWorld.Decompose(effectorScale, effectorRotation, effectorPosition);
-		}
-
-		if (!hasEffectorPose)
-		{
-			warning = "最終ポーズから右手の位置と向きを取得できませんでした。";
-		}
-		else
+		if (limb->TryGetEffectorWorldMatrix(effectorWorld) &&
+			effectorWorld.Decompose(effectorScale, effectorRotation, effectorPosition))
 		{
 			//手のひらのワールドでの位置を、カメラから見た位置に変換
 			targetPosition = Vector3::Transform(effectorPosition, anchor->GetWorldMatrix().Invert());
@@ -398,12 +508,17 @@ void PlayerInventory::PlaceHeldItems()
 			// DirectX の行ベクトルに合わせ、手先のワールド回転の後に基準の逆回転を掛ける。
 			targetRotation = effectorRotation * worldToAnchor;
 		}
+		else
+		{
+			warning = "最終ポーズから手先の位置と向きを取得できませんでした。";
+		}
 	}
-	if (!warning.empty() && mHeldPoseWarning != warning)
+	if (!warning.empty() && previousWarning != warning)
 	{
-		std::cerr << "PlayerInventory: " << mOwner->GetName() << " " << warning << '\n';
+		const char* handName = role == LimbRole::LeftArm ? "左手" : "右手";
+		std::cerr << "PlayerInventory: " << mOwner->GetName() << " " << handName << " " << warning << '\n';
 	}
-	mHeldPoseWarning = warning;
+	previousWarning = warning;
 
 	// Grip が解決できない場合は持ち物の原点を手先に合わせるので、初期値を単位行列にする。
 	Matrix gripToItem = Matrix::Identity;
@@ -421,14 +536,13 @@ void PlayerInventory::PlaceHeldItems()
 	itemTransform->SetLocalRotation(Quaternion::CreateFromRotationMatrix(itemToAnchor));
 }
 
+/**
+ * @details
+ * - 指定方向に最大1周し、アイテムが入っている最初のスロットを選択する。
+ * - アイテムが入っているスロットがなければ、選択位置を先頭に戻す。
+ */
 void PlayerInventory::SelectNextOccupiedSlot(int direction)
 {
-	if (mSlots.empty() || GetItemCount() == 0)
-	{
-		mSelectedSlot = 0;
-		return;
-	}
-
 	//配列の端から反対側へ循環しながら、アイテムが存在するスロットを探す
 	const int slotCount = static_cast<int>(mSlots.size());
 	const int step = direction < 0 ? -1 : 1;
@@ -442,6 +556,7 @@ void PlayerInventory::SelectNextOccupiedSlot(int direction)
 			return;
 		}
 	}
+	mSelectedSlot = 0;
 }
 
 void PlayerInventory::RemoveSelectedItem(bool destroyItem)
@@ -453,13 +568,19 @@ void PlayerInventory::RemoveSelectedItem(bool destroyItem)
 	}
 
 	mSlots[mSelectedSlot].Clear();
-	if (destroyItem && item->GetOwner())
+	if (destroyItem)
 	{
 		item->GetOwner()->Destroy();
 	}
 	SelectNextOccupiedSlot(1);
 }
 
+/**
+ * @details
+ * - 容量が変わったときは右手のアイテムと選択を保持して、スロットを詰め直す。
+ * - 手持ちの基準を変更したときは、左右の持ち物に新しい基準を反映する。
+ * - 左手の所持状況と右手のスロットを表示し、右手の選択・使用を受け付ける。
+ */
 void PlayerInventory::DebugComponent()
 {
 	Component::DebugComponent();
@@ -496,7 +617,13 @@ void PlayerInventory::DebugComponent()
 	if (mHoldAnchorReference.DebugGUI("手持ちの基準位置"))
 	{
 		ApplySelection();
+		if (auto* lighter = GetLighter())
+		{
+			lighter->SetInventoryState(true, ResolveHoldAnchor());
+		}
 	}
+	const auto* lighter = GetLighter();
+	ImGui::Text("左手のライター: %s", lighter ? lighter->GetDisplayName().c_str() : "なし");
 	ImGui::Text("アイテム: %d / %d", GetItemCount(), mCapacity);
 
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
@@ -518,6 +645,11 @@ void PlayerInventory::DebugComponent()
 	}
 }
 
+/**
+ * @details
+ * - 手持ちの基準と左手のライターを UUID の参照として読み込む。
+ * - 右手の選択とスロットの UUID を読み込み、スロットの復元はシーンの読み込み完了まで待つ。
+ */
 void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
@@ -525,6 +657,7 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 
 
 	mHoldAnchorReference.SetUUID(compJson.value("HoldAnchorUUID", std::string{}));
+	mLighter.SetUUID(compJson.value("LighterUUID", std::string{}));
 
 	//この時点では他のゲームオブジェクトが未生成の場合があるため、UUIDだけ一時保存する
 	mLoadedSlotUUIDs.clear();
@@ -537,6 +670,11 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 	}
 }
 
+/**
+ * @details
+ * - 手持ちの基準と左手のライターの UUID を保存する。
+ * - 右手の選択とスロットの UUID を、左手の参照とは別に保存する。
+ */
 nlohmann::json PlayerInventory::SaveComponent()
 {
 	auto compJson = Component::SaveComponent();
@@ -545,6 +683,7 @@ nlohmann::json PlayerInventory::SaveComponent()
 
 
 	compJson["HoldAnchorUUID"] = mHoldAnchorReference.GetUUID();
+	compJson["LighterUUID"] = mLighter.GetUUID();
 	compJson["Slots"] = nlohmann::json::array();
 	for (const GameObjectReference& slot : mSlots)
 	{

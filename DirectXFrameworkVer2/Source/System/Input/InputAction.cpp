@@ -9,6 +9,11 @@
  ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
  bool InputAction::sIsEnabled = true;
 
+/**
+ * @details
+ * - 入力デバイスの参照を設定し、以前のバインドとアクションマップ切り替えの予約を破棄する。
+ * - プレイヤー操作とUI操作の各アクションへ、アクションマップごとに入力をバインドする。
+ */
 void InputAction::Init(InputSystem* system)
 {
 	sInputSystem = system;
@@ -184,6 +189,23 @@ void InputAction::Init(InputSystem* system)
 		padUseItem.bindingValue = ButtonBinding{ GamePadButton::X };
 		padUseItem.deviceType = DeviceType::GamePad;
 		Bind(Action::UseItem, padUseItem);
+	}
+
+	// 十字キーの上は、UIマップでは項目選択、プレイヤーマップでは左手のライターに使う。
+	{
+		Binding keyToggleLighter;
+		keyToggleLighter.actionMap = ActionMap::Player;
+		keyToggleLighter.actionType = ActionType::Button;
+		keyToggleLighter.bindingValue = ButtonBinding{ KeyCode::L };
+		keyToggleLighter.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::ToggleLighter, keyToggleLighter);
+
+		Binding padToggleLighter;
+		padToggleLighter.actionMap = ActionMap::Player;
+		padToggleLighter.actionType = ActionType::Button;
+		padToggleLighter.bindingValue = ButtonBinding{ GamePadButton::Up };
+		padToggleLighter.deviceType = DeviceType::GamePad;
+		Bind(Action::ToggleLighter, padToggleLighter);
 	}
 
 	//マウスホイールとゲームパッド左右で所持スロットを切り替える

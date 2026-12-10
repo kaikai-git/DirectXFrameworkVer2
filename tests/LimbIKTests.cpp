@@ -4,6 +4,8 @@
 #include "Physics/MathUtility.h"
 #include "StaticMesh.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
+#include "LightComponent.h"
 #include "Component/Player/PlayerAnimator.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/Player/PlayerMover.h"
@@ -44,6 +46,48 @@
 
 using namespace DirectX::SimpleMath;
 
+/** @brief 手持ちアイテムのテストで、キーボードやゲームパッドの操作を再現する値をまとめる */
+namespace
+{
+	bool useItemTriggered = false; ///< 右手のアイテムを使う入力が発生したフレームか
+	bool toggleLighterTriggered = false; ///< ライターを点火・消火する入力が発生したフレームか
+	int useItemReads = 0; ///< 右手用アクションの問い合わせ回数
+	int toggleLighterReads = 0; ///< 左手用アクションの問い合わせ回数
+}
+
+// テスト中のGameViewへ実際のキー入力を送らず、Play側の押下イベントだけをPlayerInventoryに渡す。
+ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
+bool InputAction::sIsEnabled = true;
+void InputAction::Init(InputSystem*) {}
+void InputAction::Bind(Action, const Binding&) {}
+void InputAction::ChangeActionMap(ActionMap actionMap) { sCurrentActionMap = actionMap; }
+bool InputAction::Pressed(Action) { return false; }
+bool InputAction::Released(Action) { return false; }
+float InputAction::GetAxis(Action) { return 0.0f; }
+DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return {0.0f, 0.0f}; }
+
+/**
+ * @details
+ * - Playの入力が有効な場合だけ、左右それぞれのアクションを問い合わせた回数を数える。
+ * - 同じフレームで再度読み出したときも同じ値を返し、呼び出し側が押下イベントを一度だけ処理するか確認できるようにする。
+ */
+bool InputAction::Triggered(Action action)
+{
+	if (!sIsEnabled || sCurrentActionMap != ActionMap::Player) return false;
+	switch (action)
+	{
+		case Action::UseItem:
+			++useItemReads;
+			return useItemTriggered;
+		case Action::ToggleLighter:
+			++toggleLighterReads;
+			return toggleLighterTriggered;
+		default:
+			return false;
+	}
+}
+
+/** @brief クリップ、最終ポーズ、手持ちアイテムの回帰テストをまとめる */
 namespace
 {
 	// ゲーム内の長さは、Blenderで測ったメートルの16.94倍（Wardenの縮尺0.1694 × モデルの単位cm）。
@@ -1168,6 +1212,66 @@ namespace
 	}
 
 	/**
+	 * @brief ライターの取得、保存、所持解除を、右手のスロットと独立した状態として検証する
+	 * @param scene テスト用の持ち主と持ち物を生成するシーン
+	 * @details
+	 * - 右手の唯一のスロットを埋め、ライターを1個まで左手に取得できることを確認する。
+	 * - 保存したJSONから左右の所持状態を復元し、UUIDと選択中のアイテムを確認する。
+	 * - 左手のライターを無効化または破棄し、UUIDが消え、別のライターを取得できることを確認する。
+	 */
+	void TestLighterInventoryRules(Scene& scene)
+	{
+		auto* actor = GameObject::Instantiate("LighterInventoryHolder");
+		auto* camera = GameObject::Instantiate("LighterInventoryCamera");
+		camera->AddComponent<CameraComponent>();
+		camera->GetTransform()->SetParent(actor->GetTransform(), false);
+		auto* inventory = actor->AddComponent<PlayerInventory>();
+		inventory->LoadComponent({{"Capacity", 1}, {"HoldAnchorUUID", camera->GetUUID()}});
+
+		auto* tool = GameObject::Instantiate("LighterInventoryRightHandItem")->AddComponent<ItemComponent>();
+		auto* first = GameObject::Instantiate("FirstInventoryLighter")->AddComponent<LighterItem>();
+		auto* second = GameObject::Instantiate("SecondInventoryLighter")->AddComponent<LighterItem>();
+		scene.StartRuntime();
+
+		Require(inventory->TryAddItem(tool) && inventory->IsFull(), "The right-hand slot must be full");
+		Require(inventory->TryAddItem(first) && first->IsHeld() && inventory->GetSelectedItem() == tool &&
+			inventory->GetItemCount() == 1, "A full inventory must still accept a lighter for the left hand");
+		Require(!inventory->TryAddItem(second) && !second->IsInInventory() && second->GetOwner()->IsActive(),
+			"The second lighter must stay in the world");
+
+		const auto saved = nlohmann::json::parse(inventory->SaveComponent().dump());
+		Require(saved.at("LighterUUID") == first->GetOwner()->GetUUID() &&
+			saved.at("Slots") == nlohmann::json::array({tool->GetOwner()->GetUUID()}),
+			"The left-hand UUID must be saved separately from right-hand slots");
+		first->SetInventoryState(false, nullptr);
+		first->GetOwner()->SetActive(true);
+		inventory->LoadComponent(saved);
+		inventory->StartRuntime();
+		Require(first->IsInInventory() && first->IsHeld() && inventory->GetSelectedItem() == tool,
+			"Loading the inventory must restore the left lighter without changing the right selection");
+
+		constexpr float FrameTime = 1.0f / 60.0f;
+		first->SetEnabled(false);
+		StepRuntime(actor, FrameTime);
+		Require(inventory->SaveComponent().at("LighterUUID") == "" && !first->IsInInventory() &&
+			!first->GetOwner()->IsActive() && !first->GetOwner()->GetTransform()->GetParent(),
+			"Disabling a lighter must clear its inventory state and detach it from the camera");
+		first->SetEnabled(true);
+		first->GetOwner()->SetActive(true);
+		Require(inventory->TryAddItem(first), "A reactivated lighter must be eligible for pickup again");
+		first->SetEnabled(false);
+		StepRuntime(actor, FrameTime);
+		Require(inventory->TryAddItem(second) && second->IsHeld(),
+			"The left hand must accept another lighter after the first is disabled");
+		second->GetOwner()->Destroy();
+		StepRuntime(actor, FrameTime);
+		Require(inventory->SaveComponent().at("LighterUUID") == "" && inventory->GetSelectedItem() == tool,
+			"Destroying the left lighter must clear its UUID without changing the right selection");
+		first->GetOwner()->Destroy();
+		actor->Destroy();
+	}
+
+	/**
 	 * @brief グリップポイントと手先のワールド位置・向きの一致を検証する
 	 * @param grip アイテム直下の Grip の Transform
 	 * @param effectorWorld 手先のワールド行列
@@ -1186,13 +1290,16 @@ namespace
 	 * @param item 描画する持ち物の GameObject
 	 * @param camera 手に持つ基準のカメラの Transform
 	 * @param placedWorld 設置時の持ち物のワールド行列
+	 * @param arm 持ち物を持つ腕。左手と右手で画面内の配置を検査する
+	 * @param minTopRatio 画面上辺からメッシュ上端までに確保する高さの割合
 	 * @param minHeight 画面高に対する見かけの高さの下限
 	 * @param maxHeight 画面高に対する見かけの高さの上限
 	 * @details
 	 * - 描画用メッシュと持ち物の配置から、設置時の大きさとカメラから見た上向きを検査する。
-	 * - 一人称プレビューと同じ画角に頂点を投影し、近接面、画面の右下にあるか、画面高の占有率を検査する。
+	 * - 描画と同じ画角に頂点を投影して画面内に収まることを確かめ、左右端への寄り方、上辺の余白、画面高に対するメッシュの高さを検査する。
 	 */
-	void RequireHeldItemFraming(GameObject& item, Transform& camera, const Matrix& placedWorld, float minHeight, float maxHeight)
+	void RequireHeldItemFraming(GameObject& item, Transform& camera, const Matrix& placedWorld,
+		LimbRole arm, float minTopRatio, float minHeight, float maxHeight)
 	{
 		auto* meshRenderer = item.GetComponent<MeshRenderer>();
 		auto* transform = item.GetTransform();
@@ -1238,9 +1345,21 @@ namespace
 
 		Require(frameMin.x >= -1.0f && frameMax.x <= 1.0f && frameMin.y >= -1.0f && frameMax.y <= 1.0f,
 			item.GetName() + ": held mesh must stay in the frame");
-		Require(frameMin.x + frameMax.x > 0.0f && frameMin.y + frameMax.y < 0.0f,
-			item.GetName() + ": held mesh must be centered in the lower-right of the frame");
-		// 投影後の上下の範囲は -1～1。差を2で割り、画面全体に対する高さの割合へ直す。
+		// 画面中央の視界を空けるため、持ち物のメッシュ全体を左右いずれかの外側4分の1に収める。
+		constexpr float OuterQuarterBoundary = 0.5f;
+		if (arm == LimbRole::LeftArm)
+		{
+			Require(frameMax.x <= -OuterQuarterBoundary, item.GetName() + ": held mesh must stay in the outer left quarter");
+		}
+		else
+		{
+			Require(frameMin.x >= OuterQuarterBoundary, item.GetName() + ": held mesh must stay in the outer right quarter");
+		}
+
+		// 投影後のY座標は画面上辺が1、下辺が-1。上辺の余白とメッシュの高さを画面全体に対する割合へ直す。
+		const float topRatio = (1.0f - frameMax.y) * 0.5f;
+		Require(topRatio >= minTopRatio,
+			item.GetName() + ": held mesh must leave more space above it: " + std::to_string(topRatio));
 		const float heightRatio = (frameMax.y - frameMin.y) * 0.5f;
 		Require(heightRatio >= minHeight && heightRatio <= maxHeight,
 			item.GetName() + ": held mesh height is outside its expected range: " + std::to_string(heightRatio));
@@ -1250,12 +1369,12 @@ namespace
 	 * @brief 配布シーンの持ち物で、最終ポーズに合わせた手持ち配置と画面内の見え方を確認する
 	 * @param scene プレイヤーと持ち物を含む Play 中の AlphaScene
 	 * @details
-	 * - 配布データからライターを所持した状態にし、実寸の Grip が右手のひらと目標の位置・向きに合うことを調べる。
-	 * - ライター、バール、瓶を持ち替え、実際の描画用メッシュが画面右下で適切な高さと向きになることを確認する。
-	 * - カメラが動いたフレームの右手と、到達限界で止まった右手の両方でライターが追従することを確認する。
+	 * - 保存データから左手のライターと右手のスロットを復元し、左右の持ち物がそれぞれの手先に合うことを確かめる。
+	 * - 右手をバールから瓶に持ち替え、ライターを持ったまま画面内で左右の持ち物が重ならないことを確認する。
+	 * - カメラが動いたフレームと左手が到達限界で止まったフレームで、ライターが最終ポーズに追従することを確認する。
 	 * - エディターの Pause 中に Grip を調整し、入力とクリップの時間を止めたまま配置を更新できることを確認する。
 	 * - モデルを外したときは、カメラから見た目標へライターを配置することを確認する。
-	 * - 瓶を手に持ったときと投げた直後に、設置時のワールドスケールを保つことを確認する。
+	 * - 両手の使用入力を同時に渡し、各アクションを一度だけ処理して瓶の投擲時にワールドスケールを保つことを確認する。
 	 */
 	void TestPlayerHeldItemFollowsFinalPose(Scene& scene)
 	{
@@ -1271,7 +1390,7 @@ namespace
 		auto* inventory = actor->GetComponent<PlayerInventory>();
 		auto* left = LimbIK::Find(*actor, LimbRole::LeftArm);
 		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
-		auto* item = lighter->GetComponent<ItemComponent>();
+		auto* item = lighter->GetComponent<LighterItem>();
 		auto* bottle = bottleObject->GetComponent<ItemComponent>();
 		Require(animator && body && mover && renderer && inventory && left && right && item && bottle,
 			"The production player and items must have their holding components");
@@ -1282,12 +1401,13 @@ namespace
 
 		auto inventoryData = inventory->SaveComponent();
 		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
-		const auto children = lighter->GetChildren();
-		const auto gripObject = std::find_if(children.begin(), children.end(), [](const GameObject* child)
-			{ return child->GetName() == "Grip"; });
-		Require(camera && gripObject != children.end(), "The holding camera and Grip must be available");
+		auto* lighterGrip = scene.FindGameObjectByUUID(lighterSettings.at("GripPointUUID").get<std::string>());
+		auto* crowbarItem = crowbar->GetComponent<ItemComponent>();
+		Require(crowbarItem != nullptr, "The crowbar must have an item component");
+		auto* crowbarGrip = scene.FindGameObjectByUUID(crowbarItem->SaveComponent().at("GripPointUUID").get<std::string>());
+		Require(camera && lighterGrip && crowbarGrip, "The holding camera and both Grip objects must be available");
 		auto& cameraTransform = *camera->GetTransform();
-		auto& grip = *(*gripObject)->GetTransform();
+		auto& grip = *lighterGrip->GetTransform();
 		auto& lighterTransform = *lighter->GetTransform();
 		auto& bottleTransform = *bottleObject->GetTransform();
 		const Matrix lighterPlacedWorld = lighterTransform.GetWorldMatrix();
@@ -1303,8 +1423,9 @@ namespace
 		cameraTransform.SetLocalPosition(0.0f, mover->GetStandingHeight(), 0.0f);
 		cameraTransform.SetLocalRotation(Vector3::Zero);
 
-		// 取得音の再生を挟まず、通常の所持状態の復元でスロットから手に持たせる。
-		inventoryData["Slots"] = nlohmann::json::array({lighter->GetUUID(), crowbar->GetUUID(), bottleObject->GetUUID()});
+		// 所持状態の復元で、左手はライター、右手はバールを持ち、瓶は次のスロットに置く。
+		inventoryData["LighterUUID"] = lighter->GetUUID();
+		inventoryData["Slots"] = nlohmann::json::array({crowbar->GetUUID(), bottleObject->GetUUID()});
 		inventoryData["SelectedSlot"] = 0;
 		inventory->LoadComponent(inventoryData);
 		inventory->SetEnabled(true);
@@ -1314,32 +1435,36 @@ namespace
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
 		Matrix effectorWorld;
-		Require(item->IsHeld() && lighterTransform.GetParent() == &cameraTransform &&
-			right->GetActivePriority() == LimbIKPriority::Hold && !left->GetActivePriority() &&
-			right->TryGetEffectorWorldMatrix(effectorWorld), "Holding a lighter must pose the right hand only");
-		RequireGripAlignment(grip, effectorWorld, "Reachable grip");
+		Require(item->IsHeld() && lighterTransform.GetParent() == &cameraTransform && crowbarItem->IsHeld() &&
+			inventory->GetSelectedItem() == crowbarItem && left->GetActivePriority() == LimbIKPriority::Hold &&
+			right->GetActivePriority() == LimbIKPriority::Hold && left->TryGetEffectorWorldMatrix(effectorWorld),
+			"Loading the lighter and crowbar must pose both hands");
+		RequireGripAlignment(grip, effectorWorld, "Reachable left-hand grip");
+
+		Matrix rightEffectorWorld;
+		Require(right->TryGetEffectorWorldMatrix(rightEffectorWorld), "The right arm must provide a final effector pose");
+		RequireGripAlignment(*crowbarGrip->GetTransform(), rightEffectorWorld, "Reachable right-hand grip");
 
 		Matrix handWorld;
+		Require(animator->TryGetNodeWorldMatrix("Hand.L", handWorld, true), "The Captive left hand bone must have a final pose");
+		const Vector3 leftPalm(-0.017367f, 0.059986f, 0.010044f);
+		Require((Vector3::Transform(leftPalm, handWorld) - effectorWorld.Translation()).Length() < PositionTolerance,
+			"The left-hand effector must use the authored Captive palm offset");
 		Require(animator->TryGetNodeWorldMatrix("Hand.R", handWorld, true), "The Captive right hand bone must have a final pose");
 		// 手のひらのオフセットをボーン行列に掛け、手首の原点で持ち物を配置する実装を検出する。
 		const Vector3 rightPalm(0.017359f, 0.059986f, 0.010036f);
-		Require((Vector3::Transform(rightPalm, handWorld) - effectorWorld.Translation()).Length() < PositionTolerance,
+		Require((Vector3::Transform(rightPalm, handWorld) - rightEffectorWorld.Translation()).Length() < PositionTolerance,
 			"The hand effector must use the authored Captive palm offset");
-		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, 0.17f, 0.27f);
+		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, LimbRole::LeftArm, 0.65f, 0.14f, 0.19f);
+		RequireHeldItemFraming(*crowbar, cameraTransform, crowbarPlacedWorld, LimbRole::RightArm, 0.35f, 0.55f, 0.64f);
 
-		Require(inventory->SelectSlot(1), "Crowbar must be selected from the inventory");
+		Require(inventory->SelectSlot(1) && inventory->GetSelectedItem() == bottle, "Bottle must be selected from the inventory");
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
-		RequireHeldItemFraming(*crowbar, cameraTransform, crowbarPlacedWorld, 0.60f, 0.81f);
-
-		Require(inventory->SelectSlot(2), "Bottle must be selected from the inventory");
-		StepRuntime(actor, FrameTime);
-		actor->LateUpdateRuntime();
-		RequireHeldItemFraming(*bottleObject, cameraTransform, bottlePlacedWorld, 0.53f, 0.76f);
-
-		Require(inventory->SelectSlot(0), "Lighter must be selected again after the framing checks");
-		StepRuntime(actor, FrameTime);
-		actor->LateUpdateRuntime();
+		Require(item->IsHeld() && left->GetActivePriority() == LimbIKPriority::Hold &&
+			left->TryGetEffectorWorldMatrix(effectorWorld), "Switching right-hand items must keep holding the lighter");
+		RequireGripAlignment(grip, effectorWorld, "Lighter grip after switching the right-hand item");
+		RequireHeldItemFraming(*bottleObject, cameraTransform, bottlePlacedWorld, LimbRole::RightArm, 0.40f, 0.51f, 0.59f);
 
 		// 手先の目標を渡した後でカメラを動かし、別の GameObject の通常更新が終わった直後を再現する。
 		const Vector3 previousHand = effectorWorld.Translation();
@@ -1349,7 +1474,7 @@ namespace
 		const Matrix targetLocal = Matrix::CreateFromQuaternion(item->GetHeldEffectorRotation()) *
 			Matrix::CreateTranslation(item->GetHeldEffectorPosition());
 		const Matrix targetWorld = targetLocal * cameraTransform.GetWorldMatrix();
-		Require(right->TryGetEffectorWorldMatrix(effectorWorld) &&
+		Require(left->TryGetEffectorWorldMatrix(effectorWorld) &&
 			(effectorWorld.Translation() - previousHand).Length() > PositionTolerance &&
 			(effectorWorld.Translation() - targetWorld.Translation()).Length() < PositionTolerance &&
 			CalculateAxisAngleDegrees(effectorWorld, targetWorld) <= HandAngleToleranceDegrees,
@@ -1360,9 +1485,9 @@ namespace
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
 		const Vector3 farTarget = Vector3::Transform(item->GetHeldEffectorPosition(), cameraTransform.GetWorldMatrix());
-		Require(right->TryGetEffectorWorldMatrix(effectorWorld) &&
+		Require(left->TryGetEffectorWorldMatrix(effectorWorld) &&
 			(effectorWorld.Translation() - farTarget).Length() > 10.0f,
-			"The right hand must stop short of an unreachable target");
+			"The left hand must stop short of an unreachable target");
 		RequireGripAlignment(grip, effectorWorld, "Unreachable grip");
 
 		auto& manager = SceneManager::GetInstance();
@@ -1373,36 +1498,77 @@ namespace
 		const float timeBeforePause = animator->GetAnimationTime();
 		const Vector3 itemBeforeEdit = lighterTransform.GetLocalPosition();
 		grip.SetLocalPosition(grip.GetLocalPosition() + Vector3(0.01f, 0.0f, 0.0f));
+		const bool wasLit = item->IsLit();
+		toggleLighterTriggered = true;
 		Time::BeginFrame(0.1f);
 		scene.UpdateEditorPaused(0.1f);
-		Require(animator->GetAnimationTime() == timeBeforePause &&
-			right->GetActivePriority() == LimbIKPriority::Hold && right->TryGetEffectorWorldMatrix(effectorWorld) &&
+		toggleLighterTriggered = false;
+		Require(animator->GetAnimationTime() == timeBeforePause && item->IsLit() == wasLit &&
+			left->GetActivePriority() == LimbIKPriority::Hold && left->TryGetEffectorWorldMatrix(effectorWorld) &&
 			(lighterTransform.GetLocalPosition() - itemBeforeEdit).Length() > PositionTolerance,
-			"Editing the Grip in Pause must move the held item without advancing the clip");
+			"Editing the Grip in Pause must update the item without advancing the clip or toggling the lighter");
 		RequireGripAlignment(grip, effectorWorld, "Edited grip in Pause");
 		manager.RequestResumePlayMode();
 		manager.ApplyPendingChanges();
+		Require(!manager.IsPaused(), "Simulation must resume after editing the grip");
+		// このテストは Game::Update を呼ばないため、通常の再開フレームで行う入力の有効化を再現する。
+		InputAction::SetEnabled(true);
 
 		renderer->SetModel("");
 		item->LoadComponent({{"HeldPosition", lighterSettings.at("HeldPosition")}});
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
-		Require(!right->TryGetEffectorWorldMatrix(effectorWorld) && item->IsHeld(),
+		Require(!left->TryGetEffectorWorldMatrix(effectorWorld) && item->IsHeld(),
 			"The held item must remain visible when the model has no final pose");
 		RequireGripAlignment(grip, targetWorld, "Fallback without a final pose");
 
-		const Vector3 placedSize = MathUtility::GetAxisScales(bottlePlacedWorld);
-		constexpr float ScaleTolerance = 0.00001f;
-		bottle->SetInventoryState(true, &cameraTransform);
+		// 既存シーンの点灯状態に依存せず、閉じたモデルから点火時の差し替えを確認する。
+		auto* flame = item->FindFlameLight();
+		Require(flame && bottle->IsHeld(), "The lighter must have its flame light and the bottle must be held");
+		flame->SetEnabled(false);
+		const Matrix gripBeforeIgnition = grip.GetWorldMatrix();
+		useItemTriggered = true;
+		toggleLighterTriggered = true;
 
-		// 実寸で手に持つ設定を読み込み、投げた瞬間もワールドで同じ大きさになることを確かめる。
-		ItemUseContext throwContext;
-		throwContext.user = actor;
-		throwContext.useOrigin = bottleTransform.GetWorldPosition();
-		throwContext.useDirection = cameraTransform.GetForward();
-		Require(bottle->Use(throwContext) == ItemUseResult::Released &&
-			(MathUtility::GetAxisScales(bottleTransform.GetWorldMatrix()) - placedSize).Length() < ScaleTolerance,
+		InputAction::ChangeActionMap(ActionMap::UI);
+		StepRuntime(actor, FrameTime);
+		Require(!item->IsLit() && bottle->IsHeld(), "Using items must be disabled while the UI action map is open");
+		InputAction::ChangeActionMap(ActionMap::Player);
+
+		Time::SetGamePaused(true);
+		StepRuntime(actor, FrameTime);
+		Require(!item->IsLit() && bottle->IsHeld(), "Using items must be disabled during game pause");
+		Time::SetGamePaused(false);
+
+		useItemReads = 0;
+		toggleLighterReads = 0;
+		StepRuntime(actor, FrameTime);
+		// 同じ入力が複数の通常更新から見えても、左右ともそのフレームで一度だけ読み取る。
+		actor->UpdateRuntime();
+		actor->LateUpdateRuntime();
+		useItemTriggered = false;
+		toggleLighterTriggered = false;
+		Require(useItemReads == 1 && toggleLighterReads == 1,
+			"Both action triggers must be read once during repeated updates in a frame");
+		Require(item->IsLit() && item->IsHeld(),
+			"The simultaneous press must ignite the lighter and keep holding it");
+		Require(!bottle->IsInInventory() && inventory->GetSelectedItem() == crowbarItem,
+			"The simultaneous press must release the selected bottle and switch to the next right-hand slot");
+		Require(lighterRenderer->SaveComponent().at("ModelPass") == lighterSettings.at("OpenModelKey"),
+			"Ignition must switch to the open model");
+		RequireGripAlignment(grip, gripBeforeIgnition, "Lighter placement when the model changes");
+		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, LimbRole::LeftArm, 0.65f, 0.18f, 0.24f);
+
+		constexpr float ScaleTolerance = 0.00001f;
+		Require((MathUtility::GetAxisScales(bottleTransform.GetWorldMatrix()) -
+			MathUtility::GetAxisScales(bottlePlacedWorld)).Length() < ScaleTolerance,
 			"Releasing the bottle must preserve its placed size");
+
+		toggleLighterTriggered = true;
+		StepRuntime(actor, FrameTime);
+		toggleLighterTriggered = false;
+		Require(!item->IsLit() && lighterRenderer->SaveComponent().at("ModelPass") == lighterSettings.at("ClosedModelKey"),
+			"Pressing the lighter action again next frame must extinguish it");
 	}
 
 	/**
@@ -1503,6 +1669,7 @@ namespace
 		TestLimbIKPriorities(*scene);
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 		TestHeldMinuteHandDoesNotRequestLimbIK(*scene);
+		TestLighterInventoryRules(*scene);
 		TestPlayerHeldItemFollowsFinalPose(*scene);
 
 		renderer.UninitWindow();
@@ -1529,7 +1696,7 @@ int main()
 		TestLimbIKOnWarden();
 
 		manager.Uninit();
-		std::cout << "PASS: animated forearm twist, wrist offset, weight, forearm twist IK, hand orientation, reach limit, one-shot request, missing bones\n";
+		std::cout << "PASS: animated forearm twist, wrist offset, weight, forearm twist IK, hand orientation, reach limit, one-shot request, missing bones, both hand placement, left lighter inventory and input\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

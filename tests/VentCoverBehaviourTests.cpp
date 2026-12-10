@@ -1,5 +1,6 @@
 ﻿#include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Asset/AssetRegistry.h"
@@ -213,10 +214,13 @@ namespace
 		// 拾ったアイテムは手に持つ状態になる。スロットの参照はシーン内を探すため、先にシーンへ入れる。
 		GameObject* crowbarObject = GameObject::Instantiate("Crowbar");
 		auto* crowbar = crowbarObject->AddComponent<ItemComponent>();
+		auto* lighter = GameObject::Instantiate("VentLighter")->AddComponent<LighterItem>();
 		crowbar->LoadComponent({ {"ItemId", "crowbar"} });
 		scene->StartEditor();
+		lighter->OnInteracted(playerFixture.player);
 		crowbar->OnInteracted(playerFixture.player);
-		Require(crowbar->IsHeld(), "Crowbar must be in hand");
+		Require(lighter->IsHeld() && crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar,
+			"The crowbar must remain selectable for the vent while holding the lighter");
 		HoldOneFrame(cover, playerFixture.player, 1.0f);
 		Require(cover->IsRemoved(), "Holding the tool must remove the cover");
 

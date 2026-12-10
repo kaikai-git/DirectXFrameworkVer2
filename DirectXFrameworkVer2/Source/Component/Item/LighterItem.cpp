@@ -4,6 +4,7 @@
 #include "LightComponent.h"
 #include "MeshRenderer.h"
 #include "SoundManager.h"
+#include "Transform.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 
@@ -51,4 +52,20 @@ ItemUseResult LighterItem::Use(const ItemUseContext&)
     SoundManager::GetInstance().PlaySE(isOpen ? SELabel::LighterClose : SELabel::LighterOpen);
     flameLight->SetEnabled(!isOpen);
     return ItemUseResult::Succeeded;
+}
+
+/**
+ * @details
+ * - 手に持っていたワールド位置で所持状態を解除し、ライターの親とアイテムの当たり判定をワールド用に戻す。
+ * - ライターを非アクティブにし、再び有効になるまで表示や取得の対象から外す。
+ */
+void LighterItem::DeactivateFromInventory()
+{
+	if (!mOwner) return;
+
+	// 再び有効にしたときに取得できるよう、所持中のフラグとカメラとの親子関係を解除する。
+	auto worldPosition = DirectX::SimpleMath::Vector3::Zero;
+	if (mTransform) worldPosition = mTransform->GetWorldPosition();
+	ReleaseToWorld(worldPosition);
+	mOwner->SetActive(false);
 }
