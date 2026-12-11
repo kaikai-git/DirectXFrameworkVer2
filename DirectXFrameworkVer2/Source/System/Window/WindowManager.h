@@ -18,6 +18,11 @@ struct WindowDesc
     std::string title;
     // 枠のドラッグや最大化ボタンで、大きさを変えられるようにするか。
     bool resizable = false;
+    // 作成した直後にウィンドウを表示するか。falseなら非表示のまま作り、SetVisibleで表示する。
+    bool showOnCreate = true;
+    // シーンカメラだけを映す確認用のウィンドウ（SceneView）か。
+    // trueなら、閉じるボタンではアプリを終了せずにウィンドウを隠す。
+    bool isSceneView = false;
 };
 
 /**
@@ -85,6 +90,24 @@ public:
     Renderer& GetRenderer()  { return mRenderer; }
     HWND GetWindowHandle() const { return mHwnd; }
     std::string GetWindowName()const { return mWindowDesc.title; }
+
+    /**
+     * @brief シーンカメラだけを映す確認用のウィンドウ（SceneView）かを返す
+     * @return 作成時のWindowDescでisSceneViewを指定した場合はtrue
+     */
+    bool IsSceneView() const { return mWindowDesc.isSceneView; }
+
+    /**
+     * @brief ウィンドウが表示されているかを返す
+     * @return 表示中ならtrue。SetVisibleや閉じるボタンで隠している間はfalse。最小化中は表示中として扱う
+     */
+    bool IsVisible() const;
+
+    /**
+     * @brief ウィンドウの表示と非表示を切り替える。表示するときは、操作中のウィンドウからフォーカスを奪わない
+     * @param isVisible 表示する場合はtrue
+     */
+    void SetVisible(bool isVisible);
     void SetGameCamera(CameraComponent* camera) { mGameCamera = camera; }
     CameraComponent* GetGameCamera() const { return mGameCamera; }
     void SetSceneCamera(CameraComponent* camera) { mSceneCamera = camera; }

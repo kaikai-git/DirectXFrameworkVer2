@@ -122,8 +122,13 @@ public:
 	 * 固定機能State、Scene共通のConstantBufferとShadowリソースをここで設定する。
 	 * @return なし
 	 */
-	void BeginScenePass();		
-	void DrawEnd();
+	void BeginScenePass();
+
+	/**
+	 * @brief 描き終えた画面をウィンドウへ表示する
+	 * @param canWaitForVSync falseなら、垂直同期の設定に関係なく画面の更新を待たずに表示する
+	 */
+	void DrawEnd(bool canWaitForVSync = true);
 
 	/**
 	 * @brief クライアント寸法に合わせてSwapChainと画面サイズ依存の描画先を作り直す

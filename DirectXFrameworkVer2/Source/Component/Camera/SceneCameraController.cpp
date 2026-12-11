@@ -65,10 +65,14 @@ void SceneCameraController::InitView()
     mYaw = euler.y;
 }
 
-void SceneCameraController::UpdateRuntime()
+/**
+ * @brief Play中にF3でシーンカメラを映しているとき、ゲーム内ポーズ中や時間倍率が0の間も、シーンカメラを動かせるようにする
+ */
+void SceneCameraController::UpdateUnscaled()
 {
-	const float deltaTime = Time::GetDeltaTime();
-	UpdateViewInput(deltaTime);
+	// シーンカメラはゲームの中の物ではなく、ゲームを観察するための道具なので、ゲームの時間ではなく実時間で動かす。
+	// UpdateRuntimeで動かすと、ゲーム内ポーズ中や時間倍率が0の間は呼ばれず、スローモーション中は移動まで遅くなる。
+	UpdateViewInput(Time::GetUnscaledDeltaTime());
 }
 
 /**
@@ -96,10 +100,7 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
-    const bool rightMouseDown =
-        (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-
-    if (!rightMouseDown)
+    if (!IsOperationButtonDown())
     {
         mIsRotating = false;
         return;
@@ -176,6 +177,13 @@ bool SceneCameraController::IsShowingEnemyView() const
     // 設定ではなく実際にカメラが上書きされているかで判定し、普段どおり操作できるようにする。
     const CameraComponent* camera = mOwner->GetComponent<CameraComponent>();
     return camera && camera->HasViewOverride();
+}
+
+bool SceneCameraController::IsOperationButtonDown()
+{
+    // Play中にシーンカメラを映している間、ゲームループはこのボタンでシーンカメラとプレイヤーのどちらを操作するかを分ける。
+    // 判定がずれると両方が同時に動くため、シーンカメラ自身の判定と同じ関数を使わせる。
+    return (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
 }
 
 void SceneCameraController::SetAcceptInput(bool acceptInput)

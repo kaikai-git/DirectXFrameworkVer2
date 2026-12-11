@@ -39,13 +39,15 @@ private:
 	 * @param window 描画先WindowとCameraの組
 	 * @param lightBuffer フレーム内で共有するLight情報
 	 * @param drawDebugger このWindowへImGuiを描画する場合true
+	 * @param canUseEnemyView 敵視点のデバッグが有効なとき、このWindowを敵視点で描いてよい場合true
 	 * @return 垂直同期で画面の切り替えを待った時間（ミリ秒）
 	 */
 	float ExecuteWindowPipeline(
 		Scene* scene,
 		WindowManager* window,
 		const LightConstantBuffer& lightBuffer,
-		bool drawDebugger);
+		bool drawDebugger,
+		bool canUseEnemyView);
 
 	/**
 	 * @brief Scene描画先とCamera・Lightを設定し、ワールドを描画する
@@ -66,9 +68,10 @@ private:
 	 * @brief デバッグ設定で選ばれた敵の視線を、ウィンドウが今映しているカメラへ表示専用の視点として設定する
 	 * @param scene 視点にする敵を探すシーン
 	 * @param window 描画中のウィンドウ
+	 * @param canUseEnemyView このウィンドウを敵視点で描いてよい場合true。falseなら前フレームの敵視点を解除するだけにする
 	 * @return 視点にした敵。上書きしなかった場合はnullptr
 	 */
-	const GameObject* ApplyEnemyViewOverride(Scene* scene, WindowManager* window);
+	const GameObject* ApplyEnemyViewOverride(Scene* scene, WindowManager* window, bool canUseEnemyView);
 
 	/**
 	 * @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する

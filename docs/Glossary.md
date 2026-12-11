@@ -48,7 +48,8 @@
 | 用語 | 意味 | 使わない呼び方 |
 |---|---|---|
 | ゲームカメラ | Play中に映す、プレイヤーの視点などゲーム本来のカメラ（`WindowManager::GetGameCamera`） | メインカメラ、本番カメラ |
-| シーンカメラ | Edit中・Pause中と、F3で切り替えたPlay中に映す、`SceneCameraController`で自由に動かせるカメラ（`WindowManager::GetSceneCamera`） | エディタカメラ、フリーカメラ、SceneViewのカメラ |
+| シーンカメラ | Edit中・Pause中と、F3で切り替えたPlay中に映す、`SceneCameraController`で自由に動かせるカメラ（`WindowManager::GetSceneCamera`）。SceneViewも常にこのカメラを映す | エディタカメラ、フリーカメラ、SceneViewのカメラ |
+| SceneView | Debugビルドで、F4で出し入れする2枚目のウィンドウ。シーンカメラだけを映し、Play中にGameViewと並べて様子を見るために使う（`WindowManager::IsSceneView`） | サブウィンドウ、第2画面 |
 
 ## 一般
 

@@ -15,6 +15,8 @@ class Application
 private:
 	// ゲーム画面を映すGameView。DebugビルドではImGuiもこのウィンドウに重ねる
 	WindowManager mGameWindow;
+	// シーンカメラだけを映す確認用のSceneView。Debugビルドだけで、非表示のまま作り、F4で出し入れする
+	WindowManager mSceneWindow;
 
 	std::vector<WindowManager*>mWindowManagers;	//作成したウィンドウ一覧
 

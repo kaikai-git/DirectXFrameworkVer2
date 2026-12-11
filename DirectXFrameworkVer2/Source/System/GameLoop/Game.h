@@ -18,12 +18,18 @@ private:
 	RenderPipeline mRenderPipeline;																	//実際に描画を行うパイプライン
 
 	/**
-	 * @brief F1でImGuiの表示を、F2でPlayとPauseを切り替える。Debugビルドだけで使う
+	 * @brief F1でImGuiの表示を、F2でPlayとPauseを、F3でPlay中に映すカメラを、F4でSceneViewの表示を切り替える。Debugビルドだけで使う
 	 */
 	void HandleEditorShortcuts();
 
 	/**
-	 * @brief Edit・Play・Pauseに合わせて、各ウィンドウが映すカメラと、シーンカメラが操作を受け付けるかを決める
+	 * @brief SceneViewを表示しているかを返す
+	 * @return SceneViewを作成していて、F4で表示している場合はtrue
+	 */
+	bool IsSceneViewVisible() const;
+
+	/**
+	 * @brief Edit・Play・PauseとF3の切り替え、SceneViewかどうかに合わせて、各ウィンドウが映すカメラと、シーンカメラが操作を受け付けるかを決める
 	 */
 	void UpdateViewCameras();
 
@@ -49,7 +55,8 @@ public:
 	/**
 	 * @brief フレーム中に予約された入力先の切り替えとシーン・Edit・Play・Pauseの切り替えを、フレームの最後にまとめて反映する
 	 *
-	 * PlayからPauseへ切り替わったときは、シーンカメラをプレイヤーの視点へ合わせる。
+	 * PlayからPauseへ切り替わったときは、F3でもSceneViewでもシーンカメラを映していなければ、シーンカメラをプレイヤーの視点へ合わせる。
+	 * Playを抜けたときは、F3によるシーンカメラへの切り替えを戻す。
 	 */
 	void EndFrame();
 };

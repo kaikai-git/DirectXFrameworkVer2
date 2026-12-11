@@ -146,9 +146,30 @@ bool Debugger::IsTextInputActive() const
     return IsFrameActive() && ImGui::GetIO().WantTextInput;
 }
 
+/**
+ * @details
+ * - ImGuiのフレームを回していなければ、使っていないとして終了する
+ * - 操作中のウィンドウが、ImGuiを重ねたウィンドウでもImGuiの分離ウィンドウでもなければ、使っていないとして終了する
+ * - ImGuiがマウスの入力を欲しがっているかを返す
+ */
 bool Debugger::IsUsingMouse() const
 {
-    return IsFrameActive() && ImGui::GetIO().WantCaptureMouse;
+    if (!IsFrameActive())
+    {
+        return false;
+    }
+
+    // ImGuiのWin32バックエンドは、ImGuiのウィンドウを操作しているときだけマウスの位置を更新する。
+    // SceneViewなど別のウィンドウを操作している間は、最後にImGuiの上にあったマウス位置が残り、
+    // WantCaptureMouseがtrueのままになって、SceneViewでシーンカメラを回せなくなる。
+    // ImGuiが入力を受け取れないウィンドウを操作している間は、ImGuiはマウスを使っていないと判断する。
+    const HWND foregroundWindow = ::GetForegroundWindow();
+    if (foregroundWindow != mHostWindow && !ImGui::FindViewportByPlatformHandle(foregroundWindow))
+    {
+        return false;
+    }
+
+    return ImGui::GetIO().WantCaptureMouse;
 }
 
 void Debugger::SetMouseInputEnabled(bool isEnabled)
@@ -818,6 +839,16 @@ void Debugger::ShowCurrentSceneName()
 		if (ImGui::Button("Pause")) sceneManager.RequestPausePlayMode();
 		ImGui::SameLine();
 		if (ImGui::Button("Stop")) sceneManager.RequestStopPlayMode();
+		ImGui::SameLine();
+		// F3と同じ切り替え。Play中はどちらのカメラでもゲームが進んで見分けにくいため、今どちらを映しているかをボタン名で示す。
+		if (mIsSceneCameraInPlay)
+		{
+			if (ImGui::Button("Game Camera (F3)")) mIsSceneCameraInPlay = false;
+		}
+		else
+		{
+			if (ImGui::Button("Scene Camera (F3)")) mIsSceneCameraInPlay = true;
+		}
 		break;
 	case EditorState::Pause:
 		ImGui::TextUnformatted("Mode: Pause");

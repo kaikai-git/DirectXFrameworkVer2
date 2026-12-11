@@ -20,7 +20,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
  * - DPI（画面の拡大率）を知るため、1x1の大きさでウィンドウを仮に作る
  * - 希望の大きさが作業領域に収まらなければ、縦横比を保って縮める
  * - タイトルバーと枠の分を足した外側の大きさと位置を決めて、ウィンドウを置き直す
- * - 実際の描画領域の大きさを記録してから、ウィンドウを表示する
+ * - 実際の描画領域の大きさを記録し、作成時に表示する指定があればウィンドウを表示する
  * - その大きさで描画先（SwapChainなど）を作り、作成済みウィンドウの一覧へ加える
  * @param windowDesc 希望するクライアントサイズとウィンドウ設定
  * @return ウィンドウを生成できた場合はtrue
@@ -189,14 +189,19 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 	mWindowDesc.width = static_cast<uint32_t>(actualClient.right);
 	mWindowDesc.height = static_cast<uint32_t>(actualClient.bottom);
 
-	// ウィンドウを表示
-	ShowWindow(mHwnd, SW_SHOWNORMAL);
+	// 必要になるまで隠しておくウィンドウ（SceneViewなど）は、表示もフォーカスの設定もせず、SetVisibleで表示されるのを待つ。
+	// 描画先は下で作っておき、表示した瞬間から描けるようにする。
+	if (mWindowDesc.showOnCreate)
+	{
+		// ウィンドウを表示
+		ShowWindow(mHwnd, SW_SHOWNORMAL);
 
-	// ウィンドウを更新
-	UpdateWindow(mHwnd);
+		// ウィンドウを更新
+		UpdateWindow(mHwnd);
 
-	// ウィンドウにフォーカスを設定
-	SetFocus(mHwnd);
+		// ウィンドウにフォーカスを設定
+		SetFocus(mHwnd);
+	}
 
 	//描画初期化
 	if (FAILED(mRenderer.InitWindow(mWindowDesc.width, mWindowDesc.height, mHwnd)))
@@ -238,6 +243,23 @@ WindowManager* WindowManager::GetFocusedWindow()
 	return nullptr;
 }
 
+bool WindowManager::IsVisible() const
+{
+	return mHwnd && IsWindowVisible(mHwnd);
+}
+
+void WindowManager::SetVisible(bool isVisible)
+{
+	if (!mHwnd)
+	{
+		return;
+	}
+
+	// SW_SHOWNAは、表示してもアクティブにしない。プレイ中にF4でSceneViewを出したとき、
+	// キーボードとマウスがGameViewに残り、そのままプレイヤーを操作し続けられるようにする。
+	ShowWindow(mHwnd, isVisible ? SW_SHOWNA : SW_HIDE);
+}
+
 /**
  * @brief ウィンドウの入力とサイズ通知を対象インスタンスへ振り分ける
  * @details
@@ -247,7 +269,7 @@ WindowManager* WindowManager::GetFocusedWindow()
  * - F11かAlt+Enterが押されたら、フルスクリーンを切り替えて終了する
  * - 大きさが変わったら、描画先をその大きさで作り直す
  * - ImGuiを表示している間は、ImGuiを載せたウィンドウへのメッセージをImGuiへ渡し、ImGuiが処理した場合は終了する
- * - 閉じる操作なら、ウィンドウを破棄してアプリを終了させる
+ * - 閉じる操作なら、SceneViewは隠すだけにして終了し、それ以外はウィンドウを破棄してアプリを終了させる
  * - それ以外はWindows標準の処理に任せる
  * @param hWnd 通知元ウィンドウ
  * @param uMsg Win32メッセージ
@@ -313,6 +335,13 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	switch (uMsg)
 	{
 	case WM_CLOSE:
+		// SceneViewは確認のために出し入れするウィンドウなので、閉じるボタンではアプリを終了せずに隠すだけにする。
+		// 破棄すると、もう一度出すときに描画先とカメラの割り当てを作り直す必要があるため、隠して残しておく。
+		if (window && window->IsSceneView())
+		{
+			window->SetVisible(false);
+			return 0;
+		}
 		//閉じるボタンでは、まず対象のWin32ウィンドウを正式に破棄する。
 		DestroyWindow(hWnd);
 		return 0;

@@ -55,6 +55,18 @@ public:
     void SetVisible(bool isVisible);
 
     /**
+     * @brief Play中に、ゲームカメラの代わりにシーンカメラを映すよう指定されているかを返す
+     * @return F3またはSceneListのボタンでシーンカメラへ切り替えている場合はtrue
+     */
+    bool IsSceneCameraInPlay() const { return mIsSceneCameraInPlay; }
+
+    /**
+     * @brief Play中に映すカメラを、シーンカメラとゲームカメラで切り替える。Edit中・Pause中の表示には影響しない
+     * @param isSceneCamera シーンカメラを映す場合はtrue
+     */
+    void SetSceneCameraInPlay(bool isSceneCamera) { mIsSceneCameraInPlay = isSceneCamera; }
+
+    /**
      * @brief ImGuiのテキスト入力欄へ文字を入力している最中かを返す
      * @return ImGuiを表示していて、入力欄が文字を受け付けている場合はtrue
      */
@@ -62,7 +74,8 @@ public:
 
     /**
      * @brief ImGuiがマウスを使っているかを返す
-     * @return ImGuiを表示していて、ImGuiのウィンドウの上にマウスがあるか、ImGuiの項目をドラッグしている場合はtrue
+     * @return ImGuiを表示していて、ImGuiのウィンドウの上にマウスがあるか、ImGuiの項目をドラッグしている場合はtrue。
+     *         SceneViewなど、ImGuiを重ねていないウィンドウを操作している間はfalse
      */
     bool IsUsingMouse() const;
 
@@ -120,6 +133,8 @@ private:
     HWND mHostWindow = nullptr;
     // ImGuiを表示しているか。F1で切り替える。隠している間はImGuiのフレームを回さない
     bool mIsVisible = true;
+    // Play中にシーンカメラを映すか。F3で切り替え、Playを抜けると戻す。ゲームを動かしたままトップビューなどで様子を見るために使う
+    bool mIsSceneCameraInPlay = false;
     // BeginFrameでImGuiのフレームを開始したか。EndFrameでRenderを呼んでよいかの判定に使う
     bool mIsFrameStarted = false;
 

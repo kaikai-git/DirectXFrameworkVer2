@@ -19,11 +19,17 @@ public:
     SceneCameraController(GameObject* owner, int updateOrder = 0);
 
     void StartRuntime() override;
-    void UpdateRuntime() override;
+    void UpdateUnscaled() override;
     void StartEditor() override;
     void UpdateEditor(float deltaTime) override;
     void DebugComponent() override;
     void SetAcceptInput(bool acceptInput);
+
+	/**
+	 * @brief シーンカメラを操作するボタン（マウスの右ボタン）が押されているかを返す
+	 * @return 押されている場合はtrue。他のアプリを操作中の押下も含む
+	 */
+	static bool IsOperationButtonDown();
 
 	/**
 	 * @brief 現在の向きを保ったまま、指定した球が画面に収まる位置までカメラを移動する

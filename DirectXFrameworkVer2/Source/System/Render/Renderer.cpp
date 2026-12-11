@@ -800,12 +800,15 @@ void Renderer::BeginScenePass()
 //--------------------------------------------------------------------------------------
 //描画終了
 //--------------------------------------------------------------------------------------
-void Renderer::DrawEnd()
+void Renderer::DrawEnd(bool canWaitForVSync)
 {
 	// ダブルバッファの切り替えを行い画面を更新する。
 	// 垂直同期が有効なら次の画面更新まで待ってから切り替え（SyncInterval 1）、
 	// 無効なら待たずに切り替えて、モニターのリフレッシュレートを超えて描画できるようにする（SyncInterval 0）。
-	mSwapChain->Present(FrameRateSettings::IsVSyncEnabled() ? 1 : 0, 0);
+	// 呼び出し側が待たない指定をしたウィンドウは、垂直同期が有効でも待たない。
+	// 複数のウィンドウがそれぞれ画面の更新を待つと、1フレームで待つ回数がウィンドウの数だけ増え、フレームレートが下がるため。
+	const bool waitsForVSync = canWaitForVSync && FrameRateSettings::IsVSyncEnabled();
+	mSwapChain->Present(waitsForVSync ? 1 : 0, 0);
 }
 
 //=============================================================================

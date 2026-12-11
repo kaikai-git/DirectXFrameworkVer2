@@ -20,7 +20,8 @@
 /**
  * @details
  * - 全ウィンドウで共有するライトの情報を作り、影をフレームにつき一度だけ描く
- * - ウィンドウごとに全描画Passを実行し、ImGuiを重ねるウィンドウではImGuiも描く
+ * - SceneViewを表示しているかを調べ、敵視点で描いてよいウィンドウを決める
+ * - 隠しているSceneViewを除くウィンドウごとに全描画Passを実行し、ImGuiを重ねるウィンドウではImGuiも描く
  * - 全ウィンドウを描き終えてから、一時的なデバッグ図形を消す
  * - 画面の切り替えを待った時間と、それを除いた描画の時間を負荷表示へ送る
  */
@@ -35,6 +36,19 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 		shadows ? shadows->GetSpotLimit() : 0, shadows ? shadows->GetPointLimit() : 0);
 	ExecuteShadowPass(scene, shadowLight);
 
+	// SceneViewを出している間は、GameViewをプレイヤーの視点のまま残し、敵視点はSceneViewだけに映す。
+	// 2枚あるのにGameViewまで敵視点にすると、プレイヤーの視点と敵の視点を見比べられなくなるため。
+	// SceneViewを隠している間はGameViewしか無いので、今までどおりGameViewが映しているカメラを敵視点にする。
+	bool isSceneViewVisible = false;
+	for (const WindowManager* window : windows)
+	{
+		if (window && window->IsSceneView() && window->IsVisible())
+		{
+			isSceneViewVisible = true;
+			break;
+		}
+	}
+
 	// Windowごとに画面の切り替えで待つため、全Windowの待ち時間を合計する。
 	float presentWaitTimeMs = 0.0f;
 	for (WindowManager* window : windows)
@@ -44,8 +58,17 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 			continue;
 		}
 
+		// F4で隠しているSceneViewは誰にも見えないため、描画もPresentもせず負荷をかけない。
+		// GameViewは隠していても描く。描画の中でアニメーションのポーズなどを確定させており、
+		// ウィンドウを隠して本番のゲームループを回すテストもその結果を確かめているため。
+		if (window->IsSceneView() && !window->IsVisible())
+		{
+			continue;
+		}
+
 		const bool drawDebugger = Debugger::GetInstance().IsHostWindow(window->GetWindowHandle());
-		presentWaitTimeMs += ExecuteWindowPipeline(scene, window, lightBuffer, drawDebugger);
+		const bool canUseEnemyView = !isSceneViewVisible || window->IsSceneView();
+		presentWaitTimeMs += ExecuteWindowPipeline(scene, window, lightBuffer, drawDebugger, canUseEnemyView);
 	}
 
 	// 全Windowへの描画後に消去しないと、後続Windowでデバッグ図形が欠落する。
@@ -108,7 +131,8 @@ float RenderPipeline::ExecuteWindowPipeline(
 	Scene* scene,
 	WindowManager* window,
 	const LightConstantBuffer& lightBuffer,
-	bool drawDebugger)
+	bool drawDebugger,
+	bool canUseEnemyView)
 {
 	Renderer& renderer = window->GetRenderer();
 
@@ -119,7 +143,7 @@ float RenderPipeline::ExecuteWindowPipeline(
 	// Update後の頭の姿勢で映せるよう、カメラ行列を作るScene Passの直前に敵視点を反映する。
 	// 視点は頭の中にあるため、このウィンドウでは本人のメッシュや視界コーンを描かず視界を確保する。
 	// フィルターは描画のたびに作り直すので、敵視点を解除すれば次のフレームから本人も描かれる。
-	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window))
+	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window, canUseEnemyView))
 	{
 		viewFilter.Hide(viewingEnemy);
 	}
@@ -137,17 +161,19 @@ float RenderPipeline::ExecuteWindowPipeline(
 	// DrawEndのPresentは、垂直同期が有効なら次の画面更新まで、無効でもGPUの描画が追いつくまで待つことがあるため、
 	// この区間だけを待ち時間として計る。
 	const auto presentStartTime = std::chrono::steady_clock::now();
-	renderer.DrawEnd();
+	// 垂直同期で待つのはGameViewだけにする。SceneViewでも待つと1フレームで2回画面の更新を待つことになり、
+	// SceneViewを出しただけでGameViewのフレームレートが半分に落ちる。確認用のSceneViewは、ティアリングが出ても支障が無い。
+	renderer.DrawEnd(!window->IsSceneView());
 	return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - presentStartTime).count();
 }
 
 /**
  * @details
  * - ウィンドウのゲームカメラとシーンカメラの両方から、前フレームの敵視点を解除する
- * - 敵視点が無効なとき、視点にする敵や視線が得られないときは、通常のカメラのまま終了する
+ * - このウィンドウを敵視点で描かないとき、敵視点が無効なとき、視点にする敵や視線が得られないときは、通常のカメラのまま終了する
  * - 今映しているカメラへ、敵の目の位置・視線・水平視野角を表示専用の視点として設定する
  */
-const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window)
+const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window, bool canUseEnemyView)
 {
 	// 壁際でも手前の壁がニアクリップで切れて向こう側が透けないよう、通常のカメラより大幅に近づける。
 	constexpr float EnemyViewNearPlane = 0.1f;
@@ -163,9 +189,10 @@ const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowMan
 	}
 
 	CameraComponent* camera = window->GetActiveCamera();
-	// ウィンドウが1枚なので、敵視点は今映しているカメラに適用する。
-	// Play中はプレイヤーを操作しながら、敵からどう見えているかを確かめられる。
-	if (!camera || !scene || !EnemyViewDebugSettings::IsEnabled())
+	// 敵視点は、このウィンドウが今映しているカメラに適用する。
+	// GameViewだけのときは、Play中にプレイヤーを操作しながら、敵からどう見えているかを確かめられる。
+	// SceneViewを出している間は、呼び出し側がGameViewを対象から外し、プレイヤーの視点のまま残す。
+	if (!canUseEnemyView || !camera || !scene || !EnemyViewDebugSettings::IsEnabled())
 	{
 		return nullptr;
 	}

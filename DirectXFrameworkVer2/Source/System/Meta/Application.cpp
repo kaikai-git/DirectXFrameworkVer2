@@ -28,6 +28,7 @@ Application::~Application()
  * @details
  * - 全ウィンドウで共有するDirectXのデバイスを作る
  * - ゲーム画面を映すGameViewを作る
+ * - Debugビルドだけ、シーンカメラを映すSceneViewを非表示で作る
  * - Debugビルドだけ、GameViewにエディタのGUI（ImGui）を表示できるようにする
  * @return 初期化が完了した場合true
  */
@@ -50,6 +51,22 @@ bool Application::InitApp()
     mWindowManagers.push_back(&mGameWindow);    //リストに追加
 
 #ifdef _DEBUG
+    // Play中にプレイヤーの視点とシーンカメラを同時に見るための、2枚目のウィンドウ。
+    // 普段は使わないので非表示で作り、F4で出し入れする（Game::HandleEditorShortcuts）。非表示の間は描画しない。
+    // 起動時に作っておくのは、シーンを読み込むときに全ウィンドウへカメラを割り当てるため（Scene::BindCameraWindow）。
+    // 途中で作ると、その時点のシーンのカメラを割り当て直す処理が別に必要になる。
+    WindowDesc sceneWindowDesc;
+    sceneWindowDesc.width = 1280;
+    sceneWindowDesc.height = 720;
+    sceneWindowDesc.title = "SceneView";
+    sceneWindowDesc.resizable = true;
+    sceneWindowDesc.showOnCreate = false;
+    sceneWindowDesc.isSceneView = true;
+    if (mSceneWindow.MakeWindow(sceneWindowDesc))
+    {
+        mWindowManagers.push_back(&mSceneWindow);
+    }
+
     // ImGuiはGameViewに重ねて表示する。表示の切り替えはF1、PlayとPauseの切り替えはF2で行う（Game::Update）。
     Debugger::GetInstance().Init(
         mGameWindow.GetWindowHandle(),
