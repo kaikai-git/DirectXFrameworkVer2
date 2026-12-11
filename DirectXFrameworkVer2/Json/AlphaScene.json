@@ -5206,10 +5206,10 @@
                     "DrawRange": true,
                     "Enable": false,
                     "InnerAngleDegrees": 30.0,
-                    "Intensity": 1.0,
+                    "Intensity": 2.0,
                     "LightType": 0,
                     "OuterAngleDegrees": 45.0,
-                    "Range": 100.0,
+                    "Range": 120.0,
                     "Type": "LightComponent"
                 },
                 {
