@@ -176,4 +176,21 @@ namespace MathUtility
 			DirectX::SimpleMath::Vector3(matrix._21, matrix._22, matrix._23).Length(),
 			DirectX::SimpleMath::Vector3(matrix._31, matrix._32, matrix._33).Length());
 	}
+
+	/**
+	 * @brief 度で表したオイラー角から回転のクォータニオンを作る
+	 *
+	 * Inspectorで編集する回転は、Xにピッチ、Yにヨー、Zにロールを度で持つ。
+	 * CreateFromYawPitchRollはヨー・ピッチ・ロールの順に引数を取るため、Y・X・Zの順に並べ替えて渡す。
+	 * 並べ方を1か所にまとめ、同じ角度を書いた部品どうしで向きが食い違わないようにする。
+	 * @param degrees Xにピッチ、Yにヨー、Zにロールを入れた角度（度）
+	 * @return 指定した角度の回転を表すクォータニオン
+	 */
+	inline DirectX::SimpleMath::Quaternion CreateRotationFromDegrees(const DirectX::SimpleMath::Vector3& degrees)
+	{
+		return DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(
+			DirectX::XMConvertToRadians(degrees.y),
+			DirectX::XMConvertToRadians(degrees.x),
+			DirectX::XMConvertToRadians(degrees.z));
+	}
 }

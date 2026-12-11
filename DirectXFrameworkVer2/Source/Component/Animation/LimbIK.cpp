@@ -2,6 +2,7 @@
 #include "Animator.h"
 #include "GameObject.h"
 #include "SkeletalMesh.h"
+#include "Physics/MathUtility.h"
 #include "System/Animation/HumanoidRig.h"
 #include "System/Animation/LimbIKSolver.h"
 #include "System/GameLoop/GameTime.h"
@@ -120,8 +121,7 @@ bool LimbIK::TryGetEffectorWorldMatrix(Matrix& effectorWorld) const
 
 Quaternion LimbIK::GetEffectorLocalRotation() const
 {
-	return Quaternion::CreateFromYawPitchRoll(DirectX::XMConvertToRadians(mEffectorRotation.y),
-		DirectX::XMConvertToRadians(mEffectorRotation.x), DirectX::XMConvertToRadians(mEffectorRotation.z));
+	return MathUtility::CreateRotationFromDegrees(mEffectorRotation);
 }
 
 const char* LimbIK::GetInspectorTitle() const

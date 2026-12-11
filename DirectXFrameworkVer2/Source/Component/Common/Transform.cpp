@@ -165,10 +165,7 @@ void Transform::SetLocalRotation(const Vector3& rotate)
 void Transform::SetLocalRotation(float x, float y, float z)
 {
 	mLocalEulerAngles = Vector3(x, y, z);
-	float rx = DirectX::XMConvertToRadians(x);
-	float ry = DirectX::XMConvertToRadians(y);
-	float rz = DirectX::XMConvertToRadians(z);
-	mLocalRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
+	mLocalRotation = MathUtility::CreateRotationFromDegrees(mLocalEulerAngles);
 }
 
 void Transform::SetLocalRotation(const Quaternion& rotation)
@@ -243,15 +240,7 @@ void Transform::SetWorldRotation(float x, float y, float z)
 	}
 
 	// 指定されたワールド回転をQuaternionへ変換する
-	const float rx = DirectX::XMConvertToRadians(x);
-	const float ry = DirectX::XMConvertToRadians(y);
-	const float rz = DirectX::XMConvertToRadians(z);
-
-	const Quaternion desiredWorldRotation =
-		Quaternion::CreateFromYawPitchRoll(
-			ry,
-			rx,
-			rz);
+	const Quaternion desiredWorldRotation = MathUtility::CreateRotationFromDegrees(Vector3(x, y, z));
 
 	// 親のWorldMatrixから回転成分だけを取得する
 	Vector3 parentWorldScale;

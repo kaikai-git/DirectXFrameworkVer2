@@ -6,6 +6,7 @@
 #include "Collider.h"
 #include "GameObject.h"
 #include "MeshRenderer.h"
+#include "Physics/MathUtility.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include <algorithm>
@@ -98,10 +99,7 @@ bool ItemComponent::TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToIt
  */
 DirectX::SimpleMath::Quaternion ItemComponent::GetHeldEffectorRotation() const
 {
-	return DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(
-		DirectX::XMConvertToRadians(mHeldRotation.y),
-		DirectX::XMConvertToRadians(mHeldRotation.x),
-		DirectX::XMConvertToRadians(mHeldRotation.z));
+	return MathUtility::CreateRotationFromDegrees(mHeldRotation);
 }
 
 DirectX::SimpleMath::Vector3 ItemComponent::GetMarkerPosition() const
