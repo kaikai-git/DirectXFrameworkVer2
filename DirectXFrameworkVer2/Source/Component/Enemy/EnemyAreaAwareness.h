@@ -202,7 +202,7 @@ public:
 	void StartEditor() override;
 	void UpdateEditor(float deltaTime) override;
 	void DrawDebug(Renderer* renderer) override;
-	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AreaAwareness; }
 
 	/**
 	 * @brief プレイヤーの位置が分かったことを伝え、その位置のノードへ存在確率を集める

@@ -4,16 +4,19 @@
 #include "Property/EnumUtility.h"
 
 /**
- * @brief ビューごとに表示を切り替える単位となるデバッグ描画の分類
+ * @brief ビューごとにデバッグ図形を表示するかの判断に使い、描く図形の種類を区別する
+ *
+ * 値はImGuiの表示切り替えにだけ使い、保存しないため、並び順を変えても既存のデータには影響しない。
  */
 enum class DebugDrawCategory
 {
-	Collider,	//コライダー形状
-	NavMesh,	//NavMesh形状とAgentの経路線
-	Sound,		//音の波紋
-	Light,		//ライトの影響範囲と照度判定のRay
-	AI,			//敵の視界と視線判定のRay
-	Other,		//上記に分類されないRayや移動デバッグ
+	Collider,		///< コライダー形状
+	NavMesh,		///< NavMesh形状とAgentの経路線
+	Sound,			///< 音の波紋
+	Light,			///< ライトの影響範囲と照度判定のRay
+	AI,				///< 敵の視界と視線判定のRay
+	AreaAwareness,	///< 敵の巡回・捜索用グリッドのノード（存在確率・未確認度の色分け）。視界などと別に表示を切り替えられるようAIから分ける
+	Other,			///< 上記に分類されないRayや移動デバッグ
 };
 
 /**
@@ -64,7 +67,7 @@ private:
 
 	/**
 	 * @brief ビューごとの初期設定を作る
-	 * @return すべてのビューとカテゴリを表示する設定
+	 * @return すべてのビューを表示し、カテゴリは敵の巡回・捜索用グリッドのノードだけを表示する設定
 	 */
 	static std::array<ViewSettings, ViewCount> CreateDefaultViewSettings();
 
