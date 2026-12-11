@@ -70,14 +70,14 @@ public:
      * @brief ImGuiのテキスト入力欄へ文字を入力している最中かを返す
      * @return ImGuiを表示していて、入力欄が文字を受け付けている場合はtrue
      */
-    bool IsTextInputActive() const;
+    bool IsIMGUITextInputActive() const;
 
     /**
      * @brief ImGuiがマウスを使っているかを返す
      * @return ImGuiを表示していて、ImGuiのウィンドウの上にマウスがあるか、ImGuiの項目をドラッグしている場合はtrue。
      *         SceneViewなど、ImGuiを重ねていないウィンドウを操作している間はfalse
      */
-    bool IsUsingMouse() const;
+    bool IsIMGUIUsingMouse() const;
 
     /**
      * @brief ImGuiにマウスの入力を使わせるかを設定する

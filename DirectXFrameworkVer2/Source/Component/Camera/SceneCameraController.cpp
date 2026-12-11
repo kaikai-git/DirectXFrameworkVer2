@@ -108,7 +108,7 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
 
     // ImGuiの上で右ボタンを押したときは、ImGuiの操作としてカメラを回さない。
     // F1でImGuiを隠している間はImGuiの入力状態が隠す前のまま残るため、ImGuiを直接見ずにDebuggerへ問い合わせる。
-    if (!mIsRotating && Debugger::GetInstance().IsUsingMouse())
+    if (!mIsRotating && Debugger::GetInstance().IsIMGUIUsingMouse())
     {
         return;
     }

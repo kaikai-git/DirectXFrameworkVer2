@@ -140,7 +140,7 @@ void Debugger::SetVisible(bool isVisible)
     }
 }
 
-bool Debugger::IsTextInputActive() const
+bool Debugger::IsIMGUITextInputActive() const
 {
     // ImGuiのフレームを回していない間は、ImGuiの入力状態が最後に表示していたときのまま残っているため使わない。
     return IsFrameActive() && ImGui::GetIO().WantTextInput;
@@ -152,7 +152,7 @@ bool Debugger::IsTextInputActive() const
  * - 操作中のウィンドウが、ImGuiを重ねたウィンドウでもImGuiの分離ウィンドウでもなければ、使っていないとして終了する
  * - ImGuiがマウスの入力を欲しがっているかを返す
  */
-bool Debugger::IsUsingMouse() const
+bool Debugger::IsIMGUIUsingMouse() const
 {
     if (!IsFrameActive())
     {

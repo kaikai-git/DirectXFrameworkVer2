@@ -71,10 +71,11 @@ void Game::Update()
     SceneManager& sceneManager = SceneManager::GetInstance();
     Debugger& debugger = Debugger::GetInstance();
 
-    // ImGuiへ文字を入力している間や、ImGuiのウィンドウをマウスで操作している間に、
+    // ImGuiのウィンドウを操作している間に、
     // そのキーやクリックでプレイヤーが動いたり攻撃したりしないよう、ゲームの操作を止める。
     // ImGuiの入力状態は前フレームの描画中に決まった値だが、1フレーム遅れても操作に支障は無い。
-    const bool isImGuiUsingInput = debugger.IsTextInputActive() || debugger.IsUsingMouse();
+    const bool isImGuiUsingInput = debugger.IsIMGUITextInputActive() || debugger.IsIMGUIUsingMouse();
+
     // F3でPlay中にシーンカメラを映している間は、右ボタンを押している間だけWASDとマウスをシーンカメラの操作に使い、
     // 離している間はプレイヤーを操作できるようにする。トップビューで見ながらプレイヤーを動かすため。
     // キーボードとマウスが1組しか無く、シーンカメラの操作とプレイヤーの移動・視点が同じ入力になるため、
@@ -166,14 +167,13 @@ void Game::Update()
         }
     }
 
-    // Play中にこのアプリのウィンドウを操作しているときだけ、視点操作のためにカーソルを固定できるようにする。
-    // ImGuiの上にマウスがある間も固定を許さないことで、Escで固定を外してImGuiを操作するとき、
-    // ImGuiをクリックしたのに固定し直されてしまうのを防ぐ。
+    
     WindowManager* cursorWindow = WindowManager::GetFocusedWindow();
-    // Play中にシーンカメラを右ボタンで操作している間は、シーンカメラがカーソルの移動量で向きを変えるため、固定を外す。
+
+    // Play中にシーンカメラを右クリックを使ってで操作している間は、シーンカメラがカーソルの移動量で向きを変えるため、固定を外す。
     // 右ボタンを離すとFirstPersonCameraの要求で固定し直され、プレイヤーの視点操作に戻る。
     // SceneViewを操作している間も、カーソルがSceneViewの中央に閉じ込められてシーンカメラを回せなくなるため、固定しない。
-    const bool canLockCursor = sceneManager.IsSimulationRunning() && cursorWindow && !debugger.IsUsingMouse() &&
+    const bool canLockCursor = sceneManager.IsSimulationRunning() && cursorWindow && !debugger.IsIMGUIUsingMouse() &&
         !isOperatingSceneCameraInPlay && !cursorWindow->IsSceneView();
 
     //カーソルロック許可を送る。実際にロックするかはCursorLock内で判定
@@ -203,12 +203,14 @@ void Game::Draw()
  */
 void Game::HandleEditorShortcuts()
 {
+    //ImGuiの表示と非表示を切り替え
     if (DebugInput::GetKeyTrigger(VK_F1))
     {
         Debugger& debugger = Debugger::GetInstance();
         debugger.SetVisible(!debugger.IsVisible());
     }
 
+    //Play中ならPauseを、Pause中ならPlayの再開を予約する。Edit中は何もしない
     if (DebugInput::GetKeyTrigger(VK_F2))
     {
         // 切り替えはSceneManagerがフレームの最後にまとめて反映する。
