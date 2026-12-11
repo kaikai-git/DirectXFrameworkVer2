@@ -28,6 +28,7 @@ LightComponent::LightComponent(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("Range", "照射距離", mLightData.range, 0.1f, 0.0f, MaxLightRange);
 	RegisterFloatProperty("Intensity", "強さ", mLightData.intensity, 0.1f, 0.0f, 100.0f);
 	RegisterColor3Property("Color", "色", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
 	RegisterBoolProperty("DrawRange", "範囲描画", mDrawRange);
 	RegisterFloatProperty("InnerAngleDegrees", "内側の角度 (度)", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("OuterAngleDegrees", "外側の角度 (度)", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);

@@ -649,6 +649,12 @@
     <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp">
       <Filter>Component\Environment</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Environment\GravityDropEmitter.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Environment\RippleSurface.cpp">
+      <Filter>Component\Environment</Filter>
+    </ClCompile>
     <ClCompile Include="Source\System\Physics\ClothSimulation.cpp">
       <Filter>System\Physics</Filter>
     </ClCompile>
@@ -1419,6 +1425,12 @@
     <ClInclude Include="Source\Component\Environment\CurtainRenderer.h">
       <Filter>Component\Environment</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Environment\GravityDropEmitter.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Environment\RippleSurface.h">
+      <Filter>Component\Environment</Filter>
+    </ClInclude>
     <ClInclude Include="Source\System\Physics\ClothSimulation.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
@@ -1692,6 +1704,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\RippleSurfacePixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\UnlitModelPixelShader.hlsl">

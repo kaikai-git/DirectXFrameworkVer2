@@ -8,6 +8,7 @@
 #include <iostream>
 #include <system_error>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include "Physics/Physics.h"
 #include "DebugDraw.h"
@@ -63,11 +64,16 @@ namespace
 	/**
 	 * @brief 描画対象だけに登録順で影を割り当て、ライト収集と影生成の方針を分離する
 	 * @param buffer 登録順に収集済みの描画用ライトコピー
+	 * @param castsShadow 描画用ライトごとに影を生成するかどうか
 	 * @param frame 影Passの出力先
 	 * @param spotLimit スポット影の上限
 	 * @param pointLimit ポイント影の上限
+	 * @details
+	 * - 影を生成する設定の有効なライトだけを候補にする
+	 * - 種類ごとの上限内で影番号とライト視点の投影を割り当てる
 	 */
-	void AssignShadows(LightConstantBuffer& buffer, ShadowFrameData& frame, int spotLimit, int pointLimit)
+	void AssignShadows(LightConstantBuffer& buffer, const std::array<bool, MaxRenderLights>& castsShadow,
+		ShadowFrameData& frame, int spotLimit, int pointLimit)
 	{
 		using namespace DirectX::SimpleMath;
 		spotLimit = std::clamp(spotLimit, 0, MaxSpotShadows);
@@ -81,6 +87,8 @@ namespace
 		{
 			LightData& data = buffer.lights[i];
 			data.shadowIndex = -1;
+			// 補助光はライティングに残し、影生成の枠は消費させない。
+			if (!castsShadow[i]) continue;
 			// 発光しないライトや退化する透視投影には影の枠を消費させない。
 			// 有限の座標だけを影の行列計算へ渡す。
 			if (!MathUtility::IsFinite(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
@@ -141,10 +149,14 @@ namespace
  * @param spotLimit スポット影の上限
  * @param pointLimit ポイント影の上限
  * @return 最大32灯のGPU用定数バッファ
+ * @details
+ * - 有効なライトと影の有効状態を収集し、描画上限を超えた件数を数える
+ * - 影が要求された場合は、収集したライトのうち影を落とすものに影番号を割り当てる
  */
 LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame, int spotLimit, int pointLimit) const
 {
 	LightConstantBuffer buffer{};
+	std::array<bool, MaxRenderLights> castsShadow{};
 	const AmbientSetting& ambient = GetActiveAmbient();
 	buffer.ambientColor = ambient.color;
 	buffer.ambientIntensity = ambient.intensity;
@@ -161,6 +173,7 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 			++overflowCount;
 			continue;
 		}
+		castsShadow[buffer.lightCount] = light->IsCastingShadow();
 		LightData& copy = buffer.lights[buffer.lightCount++];
 		copy = light->GetLightData();
 		// 前フレームやComponentに残る番号を引き継がず、このフレームの影だけを参照する。
@@ -171,7 +184,7 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 		*shadowFrame = ShadowFrameData{};
 		shadowFrame->renderLightCount = buffer.lightCount;
 		shadowFrame->overflowLightCount = overflowCount;
-		AssignShadows(buffer, *shadowFrame, spotLimit, pointLimit);
+		AssignShadows(buffer, castsShadow, *shadowFrame, spotLimit, pointLimit);
 	}
 	return buffer;
 }

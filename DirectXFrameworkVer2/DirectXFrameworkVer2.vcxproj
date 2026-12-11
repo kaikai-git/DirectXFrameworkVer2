@@ -202,6 +202,8 @@
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp" />
     <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp" />
+    <ClCompile Include="Source\Component\Environment\GravityDropEmitter.cpp" />
+    <ClCompile Include="Source\Component\Environment\RippleSurface.cpp" />
     <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
     <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
     <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
@@ -408,6 +410,8 @@
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h" />
     <ClInclude Include="Source\Component\Environment\CurtainRenderer.h" />
+    <ClInclude Include="Source\Component\Environment\GravityDropEmitter.h" />
+    <ClInclude Include="Source\Component\Environment\RippleSurface.h" />
     <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
     <ClInclude Include="Source\Component\Gimmick\Television.h" />
     <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
@@ -724,6 +728,10 @@
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\RippleSurfacePixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>

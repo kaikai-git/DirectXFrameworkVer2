@@ -30,7 +30,7 @@ public:
 	/** @brief Edit中のプレビューのパーティクルを捨て、PlayOnStartなら発生を始める */
 	void StartRuntime() override;
 	void UpdateRuntime() override;
-	/** @brief 前回のプレビューやPlayのパーティクルと発生の記録を捨てる */
+	/** @brief Editの開始時に前回のパーティクルを破棄し、PauseではPlay中の状態を保つ */
 	void StartEditor() override;
 	/** @brief PreviewInEditが有効な間だけ、Edit中もパーティクルを出して動かす。Pause中はゲームの時間に合わせて止める */
 	void UpdateEditor(float deltaTime) override;
@@ -51,6 +51,13 @@ public:
 	 * @param count 出すパーティクルの数
 	 */
 	void Emit(int count);
+
+	/**
+	 * @brief 指定位置から、発生元の向きとエフェクト設定でパーティクルをまとめて出す
+	 * @param count 出すパーティクルの数
+	 * @param position 発生位置（ワールド座標）
+	 */
+	void EmitAt(int count, const DirectX::SimpleMath::Vector3& position);
 
 	/** @brief 出ているパーティクルをすべて消す */
 	void Clear() { mSystem.Clear(); }

@@ -39,8 +39,8 @@
             "Components": [
                 {
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": -300.0
+                        "x": -505.0,
+                        "y": -235.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -48,8 +48,8 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 1200.0,
-                        "y": 400.0
+                        "x": 810.0,
+                        "y": 270.0
                     },
                     "Type": "RectTransform"
                 },
@@ -76,8 +76,8 @@
             "Components": [
                 {
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 300.0
+                        "x": -655.0,
+                        "y": -25.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -85,15 +85,15 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 340.0,
-                        "y": 68.0
+                        "x": 248.0,
+                        "y": 66.0
                     },
                     "Type": "RectTransform"
                 },
                 {
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
+                    "FontSize": 42.0,
                     "Text": "NEW GAME",
                     "Type": "UIText"
                 },
@@ -138,8 +138,8 @@
             "Components": [
                 {
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 380.0
+                        "x": -655.0,
+                        "y": 51.0
                     },
                     "Enable": true,
                     "Pivot": {
@@ -147,15 +147,15 @@
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 340.0,
-                        "y": 68.0
+                        "x": 248.0,
+                        "y": 66.0
                     },
                     "Type": "RectTransform"
                 },
                 {
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
+                    "FontSize": 42.0,
                     "Text": "QUIT",
                     "Type": "UIText"
                 },
@@ -202,15 +202,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
-                        "y": 0.20000000298023224,
-                        "z": 0.0
+                        "x": 81.0,
+                        "y": 0.55,
+                        "z": 177.0
                     },
                     "Rotation": {
-                        "w": 0.9961947202682495,
-                        "x": 0.08715574443340302,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.14926436047367103,
+                        "x": 0.0043393779433470335,
+                        "y": -0.988370222669015,
+                        "z": 0.02873366375269097
                     },
                     "Scale": {
                         "x": 1.0,
@@ -237,15 +237,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.20000000298023224,
-                        "y": 0.6000000238418579,
-                        "z": -0.20000000298023224
+                        "x": 81.0,
+                        "y": 0.55,
+                        "z": 177.0
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.14926436047367103,
+                        "x": 0.0043393779433470335,
+                        "y": -0.988370222669015,
+                        "z": 0.02873366375269097
                     },
                     "Scale": {
                         "x": 1.0,
@@ -269,89 +269,6 @@
             "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "mansion_static_v04",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_static_v04",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.1387493908405304,
-                        "y": -0.30000004172325134,
-                        "z": 2.060072898864746
-                    },
-                    "Rotation": {
-                        "w": -0.10642511397600174,
-                        "x": 0.0,
-                        "y": 0.9943207502365112,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 0.029999999329447746,
-                        "y": 0.029999999329447746,
-                        "z": 0.029999999329447746
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Enable": true,
-                    "RotateSpeed": 1.4800000190734863,
-                    "Type": "TitleRotateStageBehaviour"
-                }
-            ],
-            "Layer": 1,
-            "Name": "StageMiniture",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "5883c66-d6d96474-9e325a33-9a58a148"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Empty",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "f9ecd09b-cf0d2f8-bdf677a-6922bca9"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
                     "AnchoredPosition": {
                         "x": -186.0,
                         "y": 266.0
@@ -362,8 +279,8 @@
                         "y": 0.0
                     },
                     "Size": {
-                        "x": 48.0,
-                        "y": 48.0
+                        "x": 34.0,
+                        "y": 34.0
                     },
                     "Type": "RectTransform"
                 },
@@ -465,20 +382,45 @@
             "Active": true,
             "Components": [
                 {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": true,
                     "Enable": true,
-                    "InnerAngleDegrees": 30.0,
-                    "Intensity": 1.0,
-                    "LightType": 0,
-                    "OuterAngleDegrees": 45.0,
-                    "Range": 40.0,
-                    "Type": "LightComponent"
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
                 },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_Floor_v15",
+                    "TexPass": "House_Floor_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseFloor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-101"
+        },
+        {
+            "Active": true,
+            "Components": [
                 {
                     "Enable": true,
                     "ParentUUID": "",
@@ -494,18 +436,584 @@
                         "z": 0.0
                     },
                     "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_Kitchen_v15",
+                    "TexPass": "House_Kitchen_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchen",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-102"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_KitchenFront_v15",
+                    "TexPass": "House_KitchenFront_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchenFront",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-103"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_KitchenWindowFrame_v15",
+                    "TexPass": "House_KitchenWindowFrame_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchenWindowFrame",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-104"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_HallNorth_v15",
+                    "TexPass": "House_HallNorth_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseHallNorth",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-105"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_InteriorNorth_v15",
+                    "TexPass": "House_InteriorNorth_v15",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseInteriorNorth",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-106"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 49.0,
+                        "y": -10.33,
+                        "z": 143.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071067811865476,
+                        "x": 0.0,
+                        "y": 0.7071067811865475,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 4.6,
+                        "y": 4.6,
+                        "z": 4.6
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_KitchenSink_002",
+                    "TexPass": "GEO_KitchenSink_002",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenSink",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-sink"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 51.0,
+                        "y": 18.5,
+                        "z": 123.7
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "Type": "MeshRenderer"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenCeilingLamp",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-lamp"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 17.0,
+                        "y": -10.3,
+                        "z": 140.0
+                    },
+                    "Rotation": {
+                        "w": 0.898794046299167,
+                        "x": 0.0,
+                        "y": -0.4383711467890774,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.1694,
+                        "y": 0.1694,
+                        "z": 0.1694
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh_v31",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "AnimationPass": "Warden_Idle_v26",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 0.65,
+                    "Playing": true,
+                    "Type": "Animator"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleWarden",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-warden"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 31.0,
+                        "z": 178.0
+                    },
+                    "Rotation": {
+                        "w": 0.29976853490649447,
+                        "x": 0.04766948649155996,
+                        "y": 0.9409967309586494,
+                        "z": -0.14963822326792045
+                    },
+                    "Scale": {
                         "x": 1.0,
                         "y": 1.0,
                         "z": 1.0
                     },
                     "Type": "Transform"
+                },
+                {
+                    "CastShadow": true,
+                    "Color": [
+                        1.0,
+                        0.74,
+                        0.52
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 18.0,
+                    "Intensity": 8.0,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 44.0,
+                    "Range": 133.0,
+                    "Type": "LightComponent"
                 }
             ],
             "Layer": 1,
-            "Name": "Light",
+            "Name": "TitleBacklight",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "7d0aadbb-bc39cde7-df2ab8e2-5b5f2f84"
+            "Uuid": "title-stage-backlight"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 81.0,
+                        "y": 26.5,
+                        "z": 132.0
+                    },
+                    "Rotation": {
+                        "w": 6.123233995736766e-17,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BendStiffness": 200.0,
+                    "CastShadow": false,
+                    "Damping": 0.800000011920929,
+                    "Enable": true,
+                    "Gravity": 10.0,
+                    "Mass": 1.0,
+                    "ModelKey": "GEO_Curtain_001",
+                    "PreviewInEditor": true,
+                    "Stiffness": 1500.0,
+                    "Turbulence": 0.58,
+                    "Type": "CurtainRenderer",
+                    "WindDirection": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -1.0
+                    },
+                    "WindStrength": 7.5
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtain",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 65.0,
+                        "y": -10.28,
+                        "z": 150.0
+                    },
+                    "Rotation": {
+                        "w": 0.9914448613738104,
+                        "x": 0.0,
+                        "y": 0.13052619222005157,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 19.0,
+                        "y": 0.1,
+                        "z": 16.0
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Amplitude": 0.095,
+                    "Color": [
+                        0.29,
+                        0.015,
+                        0.026
+                    ],
+                    "Decay": 1.35,
+                    "Enable": true,
+                    "Gloss": 40.0,
+                    "Lifetime": 2.1,
+                    "Specular": 0.78,
+                    "Type": "RippleSurface",
+                    "WaveSpeed": 15.0,
+                    "Wavelength": 1.48
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "BloodSplash",
+                    "Enable": true,
+                    "MaxParticles": 64,
+                    "PlayOnStart": false,
+                    "PreviewInEdit": false,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 2,
+            "Name": "BloodPool",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-blood-pool"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 65.0,
+                        "y": 20.0,
+                        "z": 150.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Gravity": 150.0,
+                    "InitialDelay": 0.12,
+                    "Interval": 0.56,
+                    "Size": 0.46,
+                    "SpawnRadius": 1.25,
+                    "SplashCount": 17,
+                    "SurfaceObject": "title-stage-blood-pool",
+                    "Type": "GravityDropEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BloodDrip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-blood-drip"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 55.0,
+                        "y": 4.0,
+                        "z": 117.0
+                    },
+                    "Rotation": {
+                        "w": 0.966681285070464,
+                        "x": 0.11287554471396494,
+                        "y": 0.2282024958534821,
+                        "z": -0.02664630154981278
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "CastShadow": false,
+                    "Color": [
+                        0.54,
+                        0.65,
+                        0.88
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 7.5,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 53.0,
+                    "Range": 84.0,
+                    "Type": "LightComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleWindowFill",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-window-fill"
         }
     ]
 }

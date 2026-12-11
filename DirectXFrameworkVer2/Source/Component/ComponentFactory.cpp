@@ -38,6 +38,8 @@
 #include "Environment/RoofVisibilityController.h"
 #include "Environment/WindowGlassRenderer.h"
 #include "Environment/CurtainRenderer.h"
+#include "Environment/GravityDropEmitter.h"
+#include "Environment/RippleSurface.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Environment/DoorBarricade.h"
 #include "Component/Environment/BreakableTableBehaviour.h"
@@ -149,6 +151,8 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(RoofVisibilityController)
     REGISTER_COMPONENT(WindowGlassRenderer)
     REGISTER_COMPONENT(CurtainRenderer)
+    REGISTER_COMPONENT(GravityDropEmitter)
+    REGISTER_COMPONENT(RippleSurface)
     REGISTER_COMPONENT(DoorBehaviour)
     REGISTER_COMPONENT(DoorBarricade)
     REGISTER_COMPONENT(BreakableTableBehaviour)

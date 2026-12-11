@@ -19,6 +19,8 @@
     プロジェクト直下を基準にしたインクルードを使うテストで指定する
 .PARAMETER Configuration
     本体と同じランタイム・オブジェクトを使って起動経路を検証する構成
+.PARAMETER LinkLog
+    専用の中間フォルダーでビルドした場合に使用する link.command.1.tlog のパス
 #>
 function Invoke-EngineTest {
     param(
@@ -29,7 +31,8 @@ function Invoke-EngineTest {
         [string[]]$CompileOptions = @('/utf-8'),
         [string[]]$ExcludedObjects = @('MAIN'),
         [switch]$IncludeProjectRoot,
-        [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug'
+        [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
+        [string]$LinkLog
     )
     $ErrorActionPreference = 'Stop'
     $repo = Split-Path $PSScriptRoot -Parent
@@ -38,11 +41,13 @@ function Invoke-EngineTest {
     New-Item -ItemType Directory -Force $outputDir | Out-Null
 
     # 直前にビルドした実際のオブジェクトを使い、テスト用にエンジン処理を複製しない。
-    $linkLog = Get-ChildItem $projectDir -Filter 'link.command.1.tlog' -Recurse |
-        Where-Object { $_.FullName -like "*\x64\$Configuration\*" } |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if (!$linkLog) { throw "先にプロジェクトを $Configuration x64 でビルドしてください。" }
-    $linkLines = Get-Content $linkLog
+    if (!$LinkLog) {
+        $LinkLog = Get-ChildItem $projectDir -Filter 'link.command.1.tlog' -Recurse |
+            Where-Object { $_.FullName -like "*\x64\$Configuration\*" } |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (!$LinkLog) { throw "先にプロジェクトを $Configuration x64 でビルドしてください。" }
+    $linkLines = Get-Content -LiteralPath $LinkLog
     $lastHeader = 0
     for ($i = 0; $i -lt $linkLines.Count; ++$i) {
         if ($linkLines[$i].StartsWith('^')) { $lastHeader = $i }

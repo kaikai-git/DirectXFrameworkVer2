@@ -72,8 +72,14 @@ void ParticleEmitter::UpdateRuntime()
 	}
 }
 
+/**
+ * @details
+ * - Playから初めてPauseに入った場合は、飛んでいるパーティクルと発生の記録を保持する
+ * - Editを開始する場合は、前回のパーティクルを破棄して発生を止める
+ */
 void ParticleEmitter::StartEditor()
 {
+	if (!SceneManager::GetInstance().IsEditMode()) return;
 	ResetEmission();
 	mIsPlaying = false;
 }
@@ -98,12 +104,22 @@ void ParticleEmitter::Play()
 
 void ParticleEmitter::Emit(int count)
 {
-	if (count <= 0 || !mTransform)
+	if (mTransform) EmitAt(count, mTransform->GetWorldPosition());
+}
+
+/**
+ * @details
+ * - 有効な発生数と位置を受け付け、パーティクル設定を準備する
+ * - 発生元の位置を動かさず、渡された着水点などを中心にパーティクルを出す
+ */
+void ParticleEmitter::EmitAt(int count, const Vector3& position)
+{
+	if (count <= 0 || !mTransform || !MathUtility::IsFinite(position))
 	{
 		return;
 	}
 	EnsureEffect();
-	EmitBatch(count, mTransform->GetWorldPosition(), Vector3::Zero, Vector3::Zero);
+	EmitBatch(count, position, Vector3::Zero, Vector3::Zero);
 }
 
 void ParticleEmitter::EnsureEffect()
