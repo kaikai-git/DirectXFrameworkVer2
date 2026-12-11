@@ -753,7 +753,8 @@ namespace
 	 * @brief 不正な行だけを除き、Hitboxも未知の区間も点として通知しないことを確かめる
 	 * @details
 	 * - 壊れた行を正常な点と区間の間に入れ、点の順序と有効な開始・終了を調べる
-	 * - 編集で重複、長さ0、有限でない長さを作り、読み込みと同じ検証が働くことを確かめる
+	 * - 連続攻撃の区間を順不同で登録し、開始前・切れ目・終了後に正しい区間が選ばれることを確かめる
+	 * - 重なり、長さ0、有限でない長さを編集で作り、読み込みと同じ検証が働くことを確かめる
 	 */
 	void TestEventRangeValidation()
 	{
@@ -777,11 +778,24 @@ namespace
 		blender.Play(clip);
 		blender.Update(1.0f, 1.0f, true, false);
 		Require(FiredNames(blender) == std::vector<std::string>{"Before", "After"}, "Only point events may fire");
-		auto duplicate = MakeEvent(0.6f, HitboxEventName);
-		duplicate.duration = 0.1f;
-		table.GetEvents().push_back(duplicate);
+		auto secondSwing = MakeEvent(0.625f, HitboxEventName);
+		secondSwing.duration = 0.125f;
+		table.GetEvents().insert(table.GetEvents().begin(), secondSwing);
 		table.MarkDirty();
-		Require(!table.GetHitboxRange(), "Duplicate Hitbox intervals must disable the interval");
+		Require(table.GetHitboxRange(0.0f)->start == 0.25f && table.GetHitboxRange(0.49f)->start == 0.25f &&
+			table.GetHitboxRange(0.5f)->start == 0.625f && table.GetHitboxRange(0.625f)->end == 0.75f &&
+			table.GetHitboxRange(1.0f)->end == 0.75f, "Disjoint windows must follow clip time regardless of edit order");
+		Require(table.Save() && table.Load() && table.GetHitboxRange(0.7f)->start == 0.625f,
+			"Multiple swings must survive an event sidecar round trip");
+		auto adjacentSwing = MakeEvent(0.5f, HitboxEventName);
+		adjacentSwing.duration = 0.125f;
+		table.GetEvents().push_back(adjacentSwing);
+		table.MarkDirty();
+		Require(table.GetHitboxRange(0.5f)->start == 0.5f && table.GetHitboxRange(0.625f)->start == 0.625f,
+			"Adjacent swings must use the new window at the shared endpoint");
+		table.GetEvents().back().time = 0.375f;
+		table.MarkDirty();
+		Require(!table.GetHitboxRange(), "Overlapping Hitbox intervals must disable the weapon");
 		table.GetEvents() = {MakeEvent(0.0f, HitboxEventName), MakeEvent(0.0f, "Point")};
 		table.MarkDirty();
 		blender.Play(clip);

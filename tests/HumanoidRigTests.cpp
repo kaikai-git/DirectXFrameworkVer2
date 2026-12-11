@@ -14,6 +14,7 @@
 #include <iterator>
 #include <nlohmann/json.hpp>
 
+/** @brief ボーンマッピングの推測、保存、本番の参照経路を確認するテストをまとめる */
 namespace
 {
 	using Bone = HumanBone;
@@ -45,7 +46,13 @@ namespace
 		}
 	}
 
-	/** @brief 左右の表記が混在し、別の枝にも前腕の候補があるモデルで曖昧さを確認する */
+	/**
+	 * @brief 左右の表記が混在し、別の枝にも前腕や指の候補があるモデルから役割を推測する
+	 * @param directory 階層を検証する一時モデルの置き場所
+	 * @details
+	 * - 左右の腕と指の候補が混在する階層を書き出し、本番の読み込み経路でボーンマッピングを推測する。
+	 * - 祖先のボーンで候補が特定できる役割と、候補が複数あって特定できない役割を確認する。
+	 */
 	void TestBranches(const fs::path& directory)
 	{
 		const auto path = directory / "branches.x";
@@ -59,7 +66,13 @@ Frame Root {
  }
  Frame UpperArm_R {
   Frame LeftForearm {}
-  Frame RightForearm { Frame Hand_R {} }
+  Frame RightForearm {
+   Frame Hand_R {
+    Frame Thumb_R { Frame Thumb2_R { Frame Thumb3_R {} } }
+    Frame Index_R { Frame Index_2_R {} }
+    Frame Middle_R { Frame Index2_R {} }
+   }
+  }
  }
  Mesh Triangle {
   3;0;0;0;,1;0;0;,0;1;0;;
@@ -72,6 +85,8 @@ Frame Root {
 		Expect(rig, Bone::LeftLowerArm, "Forearm_L");
 		Require(!rig.FindNodeName(Bone::LeftHand), "Ambiguous hand must stay unassigned");
 		Expect(rig, Bone::RightHand, "Hand_R");
+		Expect(rig, Bone::RightThumbDistal, "Thumb3_R");
+		Expect(rig, Bone::RightIndexIntermediate, "Index_2_R");
 	}
 
 	/** @brief 手動割り当ての変更、保存形式、再読み込み、壊れた表を読んだ後の状態を確認する */
@@ -83,20 +98,15 @@ Frame Root {
 		rig.SetNodeName(Bone::Head, "custom_head");
 		Require(rig.Save(path), "Save rig");
 		const auto saved = nlohmann::json::parse(std::ifstream(path));
-		Require(saved.at("Version") == 1 && saved.at("Bones").size() == 14, "Version and assigned roles");
+		Require(saved.at("Version") == 1 && saved.at("Bones").size() == 42, "Version and assigned roles");
 		HumanoidRig read;
 		Require(read.Load(path), "Load saved rig");
-		for (int i = 0; i <= static_cast<int>(Bone::RightHand); ++i)
-		{
-			const Bone role = static_cast<Bone>(i);
-			if (role == Bone::LeftHand) Require(!read.FindNodeName(role), "Cleared hand must stay absent");
-			else Expect(read, role, *rig.FindNodeName(role));
-		}
+		Require(read.GetAssignments() == rig.GetAssignments(), "Edited rig including the finger roles must round trip");
 		read.SetNodeName(Bone::Head, "edited");
 		Require(read.Save(path) && rig.Load(path), "Replace existing rig");
 		Expect(rig, Bone::Head, "edited");
 		for (const char* invalid : {
-			R"({"Version":2,"Bones":[]})", R"({"Version":1,"Bones":[{"Role":15,"NodeName":"x"}]})",
+			R"({"Version":2,"Bones":[]})", R"({"Version":1,"Bones":[{"Role":45,"NodeName":"x"}]})",
 			R"({"Version":1,"Bones":[{"Role":4,"NodeName":"a"},{"Role":4,"NodeName":"b"}]})", "{"})
 		{
 			std::ofstream(path) << invalid;
@@ -215,7 +225,9 @@ Frame Root {
 		const auto inspectorLogPath = directory / "rig-inspector.log";
 		const auto preview = CaptureRigInspector(*renderer, inspectorLogPath);
 		Require(preview.find("推測した候補") != std::string::npos && preview.find("左前腕") != std::string::npos &&
-			preview.find("Forearm.L") != std::string::npos, "Inspector displays unsaved guesses and role choices");
+			preview.find("Forearm.L") != std::string::npos &&
+			preview.find("LeftThumbProximal") != std::string::npos && preview.find("Thumb.L") != std::string::npos,
+			"Inspector displays unsaved guesses and body and finger role choices");
 		Require(!fs::exists(initial->filePath), "Loading and displaying guesses never creates a file");
 
 		HumanoidRig draft = *initial->rig;
@@ -277,11 +289,21 @@ int main()
 		const auto captive = GuessFile("assets/Model/Player/Captive_v01/Captive_Mesh_v01.fbx");
 		CheckModel(captive, {"Pelvis","Spine","Chest","Neck","Head",
 			"Clavicle.L","UpperArm.L","Forearm.L","","Hand.L",
-			"Clavicle.R","UpperArm.R","Forearm.R","","Hand.R"});
+			"Clavicle.R","UpperArm.R","Forearm.R","","Hand.R",
+			"Thumb.L","Thumb2.L","Thumb3.L",
+			"Index.L","Index2.L","Index3.L",
+			"Middle.L","Middle2.L","Middle3.L",
+			"Ring.L","Ring2.L","Ring3.L",
+			"Pinky.L","Pinky2.L","Pinky3.L",
+			"Thumb.R","Thumb2.R","Thumb3.R",
+			"Index.R","Index2.R","Index3.R",
+			"Middle.R","Middle2.R","Middle3.R",
+			"Ring.R","Ring2.R","Ring3.R",
+			"Pinky.R","Pinky2.R","Pinky3.R"});
 		const auto directory = fs::temp_directory_path() / ("HumanoidRigTests-" + std::to_string(GetCurrentProcessId()));
 		fs::create_directories(directory);
 		TestBranches(directory);
-		TestFiles(directory, warden);
+		TestFiles(directory, captive);
 		TestPublishedModels(warden, captive);
 		TestModelRigSave(directory);
 		fs::remove(directory / "branches.x");

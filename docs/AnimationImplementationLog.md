@@ -337,9 +337,27 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 
 ## F-6 Captive の指に関節を追加する
 
-- コミット e9afda53 ／ データ（モデル）。AddFingerJoints.py を追加し、Visual Studio のプロジェクトとフィルターに登録した。Captive_v01.blend と Captive_Mesh_v01.fbx を Blender 4.5.13 で保存・書き出しした。クラスと JSON の変更は0件。テストに TestCaptiveFingerJoints と Get-VerifiedCaptiveBaselinePose を追加した。
+- コミット e10eb220 の F-6 部分 ／ データ（モデル）。AddFingerJoints.py を追加し、Visual Studio のプロジェクトとフィルターに登録した。Captive_v01.blend と Captive_Mesh_v01.fbx を Blender 4.5.13 で保存・書き出しした。クラスと JSON の変更は0件。テストに TestCaptiveFingerJoints と Get-VerifiedCaptiveBaselinePose を追加した。
 - 左右の全指を各3節にし、骨を31本から51本にした。52頂点で隣り合う節のウェイトを重ね、全20関節で補間を確認した。変更した頂点はエンジンの上限4本に収め、手などのウェイトと元の指ごとの合計を保った。
 - Blender の頂点は2,782（体1,795・頭987）、Assimp 読み込み後は3,261（体2,164・頭1,097）で前後一致。頂点位置、法線、UV、テクスチャ参照も一致した。既存6クリップの315サンプルで既存ノードの姿勢行列が一致し、スキニング後の頂点位置差は最大約7.26×10⁻⁷モデル単位。取り込み後のウェイト合計と1の最大差は約1.48×10⁻⁷。
 - VS2022 の Debug・Release x64 ビルドと初回描画に成功した。外部ライブラリの PDB に関する既知の LNK4099 が出た。SkeletalMeshTests、LimbIKTests、PrefabTests、HumanoidRigTests、EditorPickingTests に成功した。RunAnimationBaselineTests は追加20本の存在を検証してから既存の姿勢を比べ、個別倍率1・2とも合格した。
 - 既存58本は47成功・11失敗。F-3 と失敗のテスト名・項目・終了コードまで一致した。フェーズ0との差は、机のテストが成功したことと DebugScene の失敗項目がオブジェクト数になったことの既知2件。古時計のアクセス違反は Renderer::CreateVertexShader の同じ箇所。記録は x64/AnimationImplementation/F-6。
 - 試遊では一人称でライター・バール・瓶を持ち替え、エディターでも Player のモデルを見て、指の形や既存の腕の動きが崩れていないことを確かめる。F-6 の停止点。
+
+## F-7 持ち物に合わせてプレイヤーの指を曲げる
+
+- コミット c4637cb8 ／ 変える＋データ。FingerCurl を追加し、SubmitGripCurl・ModifyPose・Find で左右の指のローカル回転を補正する。ItemComponent の GetGripCurl から PlayerInventory の RequestFingerCurl が手ごとの強さを渡す。腕の IK の後、顔の IK の前に掛ける。
+- HumanoidRig に指の役割15〜44を追加し、Captive_Mesh_v01.rig.json を更新した。AlphaScene・NPCTestScene の Player に左右の FingerCurl を追加。両シーンに置いてあるライター・バール・瓶と、LighterPrefab・CrowbarPrefab・BottlePrefab の GripCurl を調整した。
+- AlphaScene の一人称カメラで比較し、ライター0.48、バール0.80、瓶0.48を採用した。人差し指の付け根は順に26.4度、44.0度、26.4度曲がり、手首とアイテムの位置は比較前後で一致した。持ち替えは0.15秒でブレンドし、手が空くとクリップの指に戻る。比較画像と測定は x64/AnimationImplementation/F-7/hand-check。
+- VS2022 の Debug・Release x64 のビルドと初回描画は成功した。外部ライブラリの PDB に関する既知の LNK4099 が出た。LimbIKTests は指の3節、同一フレーム内の再評価、Pause、腕と顔の IK、左右の持ち替えを検証した。最初の実行では指先の移動に腕用の許容値を使っていたため、指の長さを基準に直して再実行した。
+- HumanoidRigTests・PrefabTests・RunAnimationBaselineTests を通過。シーンと Prefab、ボーンマッピングを読み込み・保存・再読み込みして値を確認し、倍率1・2で基準と比較した。既存58本は47成功・11失敗で、失敗のテスト名・項目・終了コードが F-6 と一致。フェーズ0との差は机の成功と DebugScene の失敗項目の既知2件。古時計が停止した関数も Renderer::CreateVertexShader で一致した。記録は x64/AnimationImplementation/F-7/final。
+- 試遊では左手にライターを持ち、右手でバールと瓶を持ち替えて、指の曲がり方と持ち替え時のブレンドを見る。手が空くと指がクリップのポーズへ戻ることも確認する。Player の FingerCurl には一時的に強さを試すスライダーがある。F-7 の停止点。
+
+## G-1 手先のモーションを補間する
+
+- コミット 1adb7760 ／ 足す。HandMotion.h・cpp、HandMotionTests.cpp、RunHandMotionTests.ps1 を追加し、Visual Studio のプロジェクトとフィルターに登録した。HandMotionSpace、HandMotionKey、HandMotionDefinition と TryEvaluate、GetDuration、HasCrossedUseTime を追加した。JSON 変更0件。
+- TimeCurve を適用した時刻で、カメラから見た手先の位置を線形補間し、向きを単位クォータニオンで球面線形補間する。使用時刻をフレーム間でまたいだときに検出し、開始0秒、最終キー、カーブの平坦区間でも1回だけ通知できる。
+- VS2022 の Debug・Release x64 ビルドと、両構成の初回描画・Warden の初回攻撃に成功した。外部ライブラリの PDB に関する既知の LNK4099 が出た。追加テストで位置と回転、カーブ、時刻の通過、不正なキーや数値を検証した。
+- フェーズ0からの既存58本は47成功・11失敗で、F-7 のテスト名・失敗項目・終了コードと一致した。フェーズ0の個別倍率1・2との差は、机のテストが成功したことと DebugScene の失敗項目がオブジェクト数になったことの既知2件。古時計のアクセス違反は Renderer::CreateVertexShader の841行で一致した。ライターのテストは既知の失敗を出力し、終了処理中に表示されたアサーションを「中止」で閉じた後、記録どおり終了コード3を返した。
+- 現行の作業ツリーで G-1 の前後を個別に比較したテスト4本も一致した。追加の既存失敗は、指の役割の Inspector 表示と AlphaScene の Player の Unlit 保存値。個別倍率1・2を含む姿勢・イベント・攻撃・シーン保存の出力11件はバイト単位で一致した。記録は x64/AnimationImplementation/G-1。
+- ゲームへの接続と瓶を振りかぶって投げる動きの試遊は G-2 で行う。

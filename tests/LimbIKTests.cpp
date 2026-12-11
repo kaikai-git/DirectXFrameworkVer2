@@ -22,7 +22,9 @@
 #include "SkeletalMesh.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
+#include "Animation/FingerCurl.h"
 #include "Animation/LimbIK.h"
+#include "Animation/LookAtIK.h"
 #include "System/Animation/HumanoidRig.h"
 #include "Prefab/PrefabUtility.h"
 #include "SoundDataBase.h"
@@ -40,6 +42,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <optional>
 #include <sstream>
 #include <string>
 #include "RuntimeTestSupport.h"
@@ -122,15 +125,28 @@ namespace
 
 	/**
 	 * @brief 最後に計算したポーズから、ノードのワールド行列を読み取る
-	 * @param animator Wardenのポーズを計算する Animator
+	 * @param animator ポーズを取得する Animator
 	 * @param nodeName ノード名
 	 * @return ノード空間からワールド空間への変換行列
 	 */
 	Matrix GetNodeMatrix(const Animator& animator, const char* nodeName)
 	{
 		Matrix nodeToWorld;
-		Require(animator.TryGetNodeWorldMatrix(nodeName, nodeToWorld), std::string("Warden must have the node ") + nodeName);
+		Require(animator.TryGetNodeWorldMatrix(nodeName, nodeToWorld), std::string("The model must have the node ") + nodeName);
 		return nodeToWorld;
+	}
+
+	/**
+	 * @brief 最終ポーズからボーンの親に対するローカル行列を読み取る
+	 * @param animator ポーズを取得する Animator
+	 * @param node 対象のボーン名
+	 * @param parent 親のボーン名
+	 * @return 親のボーン空間を基準にしたトランスフォーム
+	 */
+	Matrix GetLocalBoneMatrix(const Animator& animator, const char* node, const char* parent)
+	{
+		// 親のワールド行列の逆を掛け、腕や体の補正から切り離してボーン自身のトランスフォームを取得する。
+		return GetNodeMatrix(animator, node) * GetNodeMatrix(animator, parent).Invert();
 	}
 
 	/**
@@ -1153,6 +1169,118 @@ namespace
 	}
 
 	/**
+	 * @brief Captive の指の補正が腕と顔の IK から独立してブレンドされ、リクエストの終了時にクリップへ戻ることを確かめる。
+	 * @details
+	 * - 左右の FingerCurl を登録して、軸、最大角度、ブレンド時間の保存と再読み込みを確かめる。
+	 * - クリップの再生位置を固定し、腕と顔の IK を適用したポーズを比較の基準にする。
+	 * - 左右に異なるウェイトを指定し、指の各節のローカル回転、持ち替え時のブレンド、リクエストの有効期間を調べる。
+	 */
+	void TestFingerCurlOnCaptive()
+	{
+		GameObject actor;
+		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
+		auto* animator = actor.AddComponent<Animator>();
+		actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		actor.AddComponent<LimbIK>();
+		auto* lookAt = actor.AddComponent<LookAtIK>();
+		auto* left = dynamic_cast<FingerCurl*>(ComponentFactory::CreateComponent("FingerCurl", &actor));
+		auto* right = actor.AddComponent<FingerCurl>();
+		Require(left && right, "FingerCurl must be registered");
+
+		constexpr float HalfBlendTime = 0.075f;
+		const nlohmann::json settings{
+			{"LimbRole", 0},
+			{"SwitchBlendTime", HalfBlendTime * 2.0f},
+			{"IndexAxis", {{"x", 0.0f}, {"y", 0.0f}, {"z", 1.0f}}},
+			{"IndexMaxAngles", {{"x", 60.0f}, {"y", 45.0f}, {"z", 30.0f}}},
+		};
+		left->LoadComponent(settings);
+		auto saved = left->SaveComponent();
+		for (auto it = settings.begin(); it != settings.end(); ++it)
+		{
+			Require(saved.at(it.key()) == it.value(), "FingerCurl must save " + it.key());
+		}
+		saved["LimbRole"] = 1;
+		right->LoadComponent(saved);
+		Require(right->SaveComponent() == saved && FingerCurl::Find(actor, LimbRole::LeftArm) == left &&
+			FingerCurl::Find(actor, LimbRole::RightArm) == right, "FingerCurl must restore each hand from JSON");
+
+		animator->SetAnimation("Captive_Idle_v01");
+		Require(animator->GetBlender().GetClip() != nullptr, "Captive idle clip must load");
+		animator->SetAnimationPhase(0.35f);
+		animator->Pause();
+
+		// クリップの進行を止め、左右の指に別々のウェイトを渡した結果だけを比べる。
+		const auto evaluate = [&](std::optional<float> leftWeight, std::optional<float> rightWeight)
+		{
+			StepRuntime(actor, HalfBlendTime);
+			RequestWristOffset(actor, Vector3(0.0f, 0.25f, -0.3f), 0.75f);
+			lookAt->SetTarget(Vector3(40.0f, 20.0f, 80.0f), 1.0f);
+			if (leftWeight) left->SubmitGripCurl(*leftWeight);
+			if (rightWeight) right->SubmitGripCurl(*rightWeight);
+			actor.LateUpdateRuntime();
+		};
+
+		StepRuntime(actor, HalfBlendTime);
+		actor.LateUpdateRuntime();
+		const Matrix clipHand = GetNodeMatrix(*animator, "Hand.L");
+		const Matrix clipHead = GetNodeMatrix(*animator, "Head");
+		evaluate(std::nullopt, std::nullopt);
+		const Matrix leftHand = GetNodeMatrix(*animator, "Hand.L");
+		const Matrix leftForearm = GetNodeMatrix(*animator, "Forearm.L");
+		const Matrix rightHand = GetNodeMatrix(*animator, "Hand.R");
+		const Matrix head = GetNodeMatrix(*animator, "Head");
+		Require(CalculateMaxElementDifference(clipHand, leftHand) > RelativeMatrixTolerance &&
+			CalculateMaxElementDifference(clipHead, head) > RelativeMatrixTolerance,
+			"FingerCurl isolation must compare active arm and head IK");
+		const Matrix leftIndex = GetLocalBoneMatrix(*animator, "Index.L", "Hand.L");
+		const Matrix rightIndex = GetLocalBoneMatrix(*animator, "Index.R", "Hand.R");
+		const Matrix rightIndexMiddle = GetLocalBoneMatrix(*animator, "Index2.R", "Index.R");
+		const Matrix rightIndexTip = GetLocalBoneMatrix(*animator, "Index3.R", "Index2.R");
+		const Matrix leftIndexTip = GetNodeMatrix(*animator, "Index3.L");
+		const float leftIndexSpan = (leftIndexTip.Translation() - GetNodeMatrix(*animator, "Index.L").Translation()).Length();
+
+		evaluate(0.5f, 1.0f);
+		Require(std::fabs(CalculateAxisAngleDegrees(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) - 30.0f) < 0.3f &&
+			std::fabs(CalculateAxisAngleDegrees(leftIndex, GetLocalBoneMatrix(*animator, "Index.L", "Hand.L")) - 15.0f) < 0.3f,
+			"Each hand must blend halfway toward its own grip weight in half the switch time");
+		left->SubmitGripCurl(0.5f);
+		right->SubmitGripCurl(1.0f);
+		actor.LateUpdateRuntime();
+		Require(std::fabs(CalculateAxisAngleDegrees(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) - 30.0f) < 0.3f,
+			"Re-evaluating a curl request in the same frame must not advance the blend twice");
+		evaluate(0.5f, 1.0f);
+		const float indexRootAngle = CalculateAxisAngleDegrees(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R"));
+		const float indexMiddleAngle = CalculateAxisAngleDegrees(rightIndexMiddle, GetLocalBoneMatrix(*animator, "Index2.R", "Index.R"));
+		const float indexTipAngle = CalculateAxisAngleDegrees(rightIndexTip, GetLocalBoneMatrix(*animator, "Index3.R", "Index2.R"));
+		const float indexTipMovement = (GetNodeMatrix(*animator, "Index3.L").Translation() - leftIndexTip.Translation()).Length();
+		// 腕の許容誤差より小さい指でも子孫の移動を検出できるよう、クリップでの指の長さを基準にする。
+		constexpr float MinimumTipMovementRatio = 0.1f;
+		Require(std::fabs(indexRootAngle - 60.0f) < 0.3f && std::fabs(indexMiddleAngle - 45.0f) < 0.3f &&
+			std::fabs(indexTipAngle - 30.0f) < 0.3f && indexTipMovement > leftIndexSpan * MinimumTipMovementRatio,
+			"Curl must rotate all three segments locally and move the finger descendants");
+		Require(CalculateMaxElementDifference(leftHand, GetNodeMatrix(*animator, "Hand.L")) <= RelativeMatrixTolerance &&
+			CalculateMaxElementDifference(rightHand, GetNodeMatrix(*animator, "Hand.R")) <= RelativeMatrixTolerance &&
+			CalculateMaxElementDifference(leftForearm, GetNodeMatrix(*animator, "Forearm.L")) <= RelativeMatrixTolerance &&
+			CalculateMaxElementDifference(head, GetNodeMatrix(*animator, "Head")) <= RelativeMatrixTolerance,
+			"FingerCurl must preserve the arm and face IK results");
+
+		Time::SetGamePaused(true);
+		StepRuntime(actor, HalfBlendTime);
+		actor.LateUpdateRuntime();
+		Time::SetGamePaused(false);
+		Require(std::fabs(CalculateAxisAngleDegrees(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) - 60.0f) < 0.3f,
+			"Pausing game time must preserve the active curl without a new request");
+		evaluate(0.5f, 0.0f);
+		Require(std::fabs(CalculateAxisAngleDegrees(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) - 30.0f) < 0.3f,
+			"Switching to an item with zero grip weight must blend from the previous weight");
+		evaluate(std::nullopt, std::nullopt);
+		Require(CalculateMaxElementDifference(leftIndex, GetLocalBoneMatrix(*animator, "Index.L", "Hand.L")) <= RelativeMatrixTolerance &&
+			CalculateMaxElementDifference(rightIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) <= RelativeMatrixTolerance,
+			"Hands without a current grip request must use the clip's fingers");
+	}
+
+	/**
 	 * @brief Grip を持たない時計の分針を手に持っている間、左右の LimbIK に IK リクエストが出されないことを確認する
 	 * @param scene 分針と持ち主を生成し、Play を開始するシーン
 	 * @details
@@ -1422,6 +1550,10 @@ namespace
 		animator->Pause();
 		cameraTransform.SetLocalPosition(0.0f, mover->GetStandingHeight(), 0.0f);
 		cameraTransform.SetLocalRotation(Vector3::Zero);
+		StepRuntime(animator, 0.0f);
+		actor->LateUpdateRuntime();
+		const Matrix leftClipIndex = GetLocalBoneMatrix(*animator, "Index.L", "Hand.L");
+		const Matrix rightClipIndex = GetLocalBoneMatrix(*animator, "Index.R", "Hand.R");
 
 		// 所持状態の復元で、左手はライター、右手はバールを持ち、瓶は次のスロットに置く。
 		inventoryData["LighterUUID"] = lighter->GetUUID();
@@ -1458,6 +1590,27 @@ namespace
 		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, LimbRole::LeftArm, 0.65f, 0.14f, 0.19f);
 		RequireHeldItemFraming(*crowbar, cameraTransform, crowbarPlacedWorld, LimbRole::RightArm, 0.35f, 0.55f, 0.64f);
 
+		auto* leftCurl = FingerCurl::Find(*actor, LimbRole::LeftArm);
+		auto* rightCurl = FingerCurl::Find(*actor, LimbRole::RightArm);
+		Require(leftCurl && rightCurl, "The production player must have both finger modifiers");
+		const float leftMaxAngle = leftCurl->SaveComponent().at("IndexMaxAngles").at("x").get<float>();
+		const float rightMaxAngle = rightCurl->SaveComponent().at("IndexMaxAngles").at("x").get<float>();
+		const auto settleGrip = [&]()
+		{
+			// ブレンド時間より長く通常更新を回し、選択中のアイテムが指定するウェイトへ到達させる。
+			for (int frame = 0; frame < 12; ++frame)
+			{
+				StepRuntime(actor, FrameTime);
+				actor->LateUpdateRuntime();
+			}
+		};
+		settleGrip();
+		const float lighterAngle = CalculateAxisAngleDegrees(leftClipIndex, GetLocalBoneMatrix(*animator, "Index.L", "Hand.L"));
+		const float crowbarAngle = CalculateAxisAngleDegrees(rightClipIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R"));
+		Require(std::fabs(lighterAngle - leftMaxAngle * item->GetGripCurl()) < HandAngleToleranceDegrees &&
+			std::fabs(crowbarAngle - rightMaxAngle * crowbarItem->GetGripCurl()) < HandAngleToleranceDegrees,
+			"Inventory must send the lighter's grip to the left hand and the crowbar's grip to the right hand");
+
 		Require(inventory->SelectSlot(1) && inventory->GetSelectedItem() == bottle, "Bottle must be selected from the inventory");
 		StepRuntime(actor, FrameTime);
 		actor->LateUpdateRuntime();
@@ -1465,6 +1618,17 @@ namespace
 			left->TryGetEffectorWorldMatrix(effectorWorld), "Switching right-hand items must keep holding the lighter");
 		RequireGripAlignment(grip, effectorWorld, "Lighter grip after switching the right-hand item");
 		RequireHeldItemFraming(*bottleObject, cameraTransform, bottlePlacedWorld, LimbRole::RightArm, 0.40f, 0.51f, 0.59f);
+		const float switchingAngle = CalculateAxisAngleDegrees(rightClipIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R"));
+		const float bottleAngle = rightMaxAngle * bottle->GetGripCurl();
+		Require(std::fabs(switchingAngle - bottleAngle) < std::fabs(crowbarAngle - bottleAngle) &&
+			std::fabs(switchingAngle - bottleAngle) > HandAngleToleranceDegrees,
+			"The right fingers must blend from the crowbar to the bottle");
+		settleGrip();
+		Require(std::fabs(CalculateAxisAngleDegrees(rightClipIndex, GetLocalBoneMatrix(*animator, "Index.R", "Hand.R")) -
+			bottleAngle) < HandAngleToleranceDegrees &&
+			std::fabs(CalculateAxisAngleDegrees(leftClipIndex, GetLocalBoneMatrix(*animator, "Index.L", "Hand.L")) -
+			lighterAngle) < HandAngleToleranceDegrees,
+			"Switching right-hand items must preserve the left-hand grip");
 
 		// 手先の目標を渡した後でカメラを動かし、別の GameObject の通常更新が終わった直後を再現する。
 		const Vector3 previousHand = effectorWorld.Translation();
@@ -1667,6 +1831,7 @@ namespace
 		TestBindPoseWithoutAnimator(renderer);
 		TestLateUpdateLimbRequests();
 		TestLimbIKPriorities(*scene);
+		TestFingerCurlOnCaptive();
 		TestWeaponHitbox(renderer, enemy->GetTransform()->GetLocalScale());
 		TestHeldMinuteHandDoesNotRequestLimbIK(*scene);
 		TestLighterInventoryRules(*scene);
@@ -1696,7 +1861,7 @@ int main()
 		TestLimbIKOnWarden();
 
 		manager.Uninit();
-		std::cout << "PASS: animated forearm twist, wrist offset, weight, forearm twist IK, hand orientation, reach limit, one-shot request, missing bones, both hand placement, left lighter inventory and input\n";
+		std::cout << "PASS: animated forearm twist, wrist offset, weight, forearm twist IK, hand orientation, reach limit, one-shot request, missing bones, both hand placement, left lighter inventory and input, finger curl blending and isolation\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

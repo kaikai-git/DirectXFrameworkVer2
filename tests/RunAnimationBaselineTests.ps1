@@ -317,12 +317,129 @@ function Get-VerifiedCaptiveBaselinePose([string]$observed) {
     return ConvertTo-Json -InputObject $frames -Depth 8
 }
 
+# F-7 の設定を配布シーンの値と照合してから、追加したコンポーネントとプロパティだけを比較対象から外す。
+function Remove-VerifiedFingerCurlData([string]$observed, [string]$sceneName) {
+    $scenePath = Join-Path $PSScriptRoot "../DirectXFrameworkVer2/Json/$sceneName"
+    $source = Get-Content -LiteralPath $scenePath -Encoding UTF8 -Raw | ConvertFrom-Json
+    $playerBlock = Get-SavedObjectBlock $observed 'Player'
+    $player = $playerBlock | ConvertFrom-Json
+    $sourcePlayer = $source.Objects | Where-Object Name -ceq 'Player'
+    $hands = @($player.Components | Where-Object Type -ceq 'FingerCurl')
+    $sourceHands = @($sourcePlayer.Components | Where-Object Type -ceq 'FingerCurl')
+    if ($hands.Count -ne 2 -or $sourceHands.Count -ne 2) {
+        throw "$sceneName の Player に左右の FingerCurl が1件ずつありません。"
+    }
+
+    $vectorFields = foreach ($finger in @('Thumb', 'Index', 'Middle', 'Ring', 'Little')) {
+        "${finger}Axis"
+        "${finger}MaxAngles"
+    }
+    foreach ($role in @(0, 1)) {
+        $hand = @($hands | Where-Object LimbRole -eq $role)
+        $sourceHand = @($sourceHands | Where-Object LimbRole -eq $role)
+        if ($hand.Count -ne 1 -or $sourceHand.Count -ne 1 -or
+            @($hand[0].PSObject.Properties).Count -ne 4 + $vectorFields.Count -or
+            $hand[0].Enable -cne $true -or $sourceHand[0].Enable -cne $true -or
+            $null -eq $sourceHand[0].SwitchBlendTime -or
+            [single]$hand[0].SwitchBlendTime -ne [single]$sourceHand[0].SwitchBlendTime) {
+            throw "$sceneName の Player の FingerCurl ($role) の設定が配布値と異なります。"
+        }
+        foreach ($field in $vectorFields) {
+            $expected = $sourceHand[0].$field
+            if ($null -eq $expected -or @($expected.PSObject.Properties).Count -ne 3) {
+                throw "$sceneName の配布 FingerCurl ($role) に $field の3軸がありません。"
+            }
+            Assert-HeldVector $hand[0].$field @($expected.x, $expected.y, $expected.z) "$sceneName Player FingerCurl ($role) $field"
+        }
+    }
+    $curlComponent = '^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "FingerCurl",?\r?\n(?:(?!^    \}).)*?^    \}'
+    if ([regex]::Matches($playerBlock, "(?ms)$curlComponent").Count -ne 2) {
+        throw "$sceneName の FingerCurl の保存形式が異なります。"
+    }
+    $playerWithoutCurl = [regex]::Replace($playerBlock, "(?ms)$curlComponent,\r?\n", '')
+    $playerWithoutCurl = [regex]::Replace($playerWithoutCurl, "(?ms),\r?\n$curlComponent(?=\r?\n   \])", '')
+    $observed = $observed.Replace($playerBlock, $playerWithoutCurl)
+
+    $curlField = '(?m)^     "GripCurl": [\d.eE+\-]+,\r?\n'
+    $itemNames = @('Lighter', 'Crowbar', 'Bottle_01', 'Bottle_02', 'ClockMinuteHand')
+    if ([regex]::Matches($observed, $curlField).Count -ne $itemNames.Count) {
+        throw "$sceneName の GripCurl の保存件数が異なります。"
+    }
+    foreach ($itemName in $itemNames) {
+        $itemBlock = Get-SavedObjectBlock $observed $itemName
+        $item = @((($itemBlock | ConvertFrom-Json).Components) | Where-Object { $_.PSObject.Properties['ItemId'] })
+        $sourceObject = $source.Objects | Where-Object Name -ceq $itemName
+        $sourceItem = @($sourceObject.Components | Where-Object { $_.PSObject.Properties['ItemId'] })
+        if ($item.Count -ne 1 -or $sourceItem.Count -ne 1 -or
+            [regex]::Matches($itemBlock, $curlField).Count -ne 1) {
+            throw "$sceneName の $itemName に GripCurl を保存したアイテムが1件ありません。"
+        }
+        # 時計の分針は Grip を持たないため、保存時に追加されるプロパティの既定値を確認する。
+        $expected = 0.0
+        if ($itemName -ne 'ClockMinuteHand') {
+            $expected = $sourceItem[0].GripCurl
+            if ($null -eq $expected -or $expected -le 0.0 -or $expected -gt 1.0) {
+                throw "$sceneName の $itemName に0より大きく1以下の GripCurl がありません。"
+            }
+        }
+        if ([single]$item[0].GripCurl -ne [single]$expected) {
+            throw "$sceneName の $itemName の GripCurl が配布値と異なります。"
+        }
+        $observed = $observed.Replace($itemBlock, [regex]::Replace($itemBlock, $curlField, ''))
+    }
+    return $observed
+}
+
+# プレイヤーの Unlit 設定を配布値と照合し、この描画設定だけをフェーズ0の比較対象から外す。
+function Remove-VerifiedPlayerUnlit([string]$observed, [string]$sceneName) {
+    $source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "../DirectXFrameworkVer2/Json/$sceneName")) | ConvertFrom-Json
+    $sourcePlayer = $source.Objects | Where-Object Name -ceq 'Player'
+    $observedPlayerBlock = Get-SavedObjectBlock $observed 'Player'
+    $observedPlayer = $observedPlayerBlock | ConvertFrom-Json
+    $sourceRenderer = @($sourcePlayer.Components | Where-Object Type -ceq 'SkeletalMeshRenderer')
+    $observedRenderer = @($observedPlayer.Components | Where-Object Type -ceq 'SkeletalMeshRenderer')
+    if ($sourceRenderer.Count -ne 1 -or $observedRenderer.Count -ne 1 -or
+        [bool]$sourceRenderer[0].Unlit -ne [bool]$observedRenderer[0].Unlit) {
+        throw "$sceneName の Player の Unlit が配布設定と異なります。"
+    }
+    if (-not $observedRenderer[0].Unlit) { return $observed }
+
+    $pattern = '(?m)(^     "Type": "SkeletalMeshRenderer"),(\r?\n)     "Unlit": true\r?\n'
+    if ([regex]::Matches($observedPlayerBlock, $pattern).Count -ne 1) {
+        throw "$sceneName の Player の Unlit の保存形式が異なります。"
+    }
+    return $observed.Replace($observedPlayerBlock, [regex]::Replace($observedPlayerBlock, $pattern, '$1$2'))
+}
+
 foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
     $observed = Join-Path $actual $file.Name
     $observedText = [IO.File]::ReadAllText($observed)
+    if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json', 'ParticleScene.json')) {
+        # 各シーンが眼球付きのWardenを1体保存したことを確認し、残りの設定を旧モデルの基準と照合する。
+        $eyeModel = '"ModelPass": "Warden_Mesh_v31"'
+        if ([regex]::Matches($observedText, [regex]::Escape($eyeModel)).Count -ne 1) {
+            throw "$($file.Name) のWardenモデルが配布設定と異なります。"
+        }
+        $observedText = $observedText.Replace($eyeModel, '"ModelPass": "Warden_Mesh_v30"')
+    }
+    if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json')) {
+        # プレイヤーに使う三振りの順序を敵自身の保存値で検証し、ほかのプロパティを従来の基準と照合する。
+        $enemyBlock = Get-SavedObjectBlock $observedText 'Enemy'
+        $animation = (($enemyBlock | ConvertFrom-Json).Components | Where-Object Type -ceq 'EnemyAnimator')
+        $clips = @('Warden_GreatSwordSlash_A', 'Warden_GreatSwordSlash_B', 'Warden_OneHandSwordCombo')
+        $baselineEnemy = $enemyBlock
+        for ($i = 0; $i -lt $clips.Count; $i++) {
+            $key = 'PlayerAttackAnimation' + ($i + 1)
+            if ($animation.$key -cne $clips[$i]) { throw "$($file.Name) の敵の $key が配布設定と異なります。" }
+            $baselineEnemy = [regex]::Replace($baselineEnemy, ('(?m)^     "' + $key + '": "' + $clips[$i] + '",\r?\n'), '')
+        }
+        $observedText = $observedText.Replace($enemyBlock, $baselineEnemy)
+    }
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json')) {
+        $observedText = Remove-VerifiedPlayerUnlit $observedText $file.Name
         $observedText = Remove-VerifiedGripData $observedText $file.Name
         $observedText = Remove-VerifiedLighterReference $observedText $file.Name
+        $observedText = Remove-VerifiedFingerCurlData $observedText $file.Name
     }
     $expectedText = [IO.File]::ReadAllText($file.FullName)
     if ($file.Name -eq 'NPCTestScene.json') {

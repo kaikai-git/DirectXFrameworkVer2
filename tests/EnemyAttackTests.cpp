@@ -4,11 +4,26 @@
 #include "Renderer.h"
 #include "TestSupport.h"
 #include "Transform.h"
+#include "AI/EnemyAIBlackBoard.h"
+#include "AI/EnemyAIContext.h"
+#include "AI/EnemyStateMachine.h"
+#include "Animation/Animator.h"
+#include "Asset/AssetRegistry.h"
+#include "Enemy/EnemyAnimator.h"
+#include "Enemy/EnemyMover.h"
+#include "NavMeshAgent.h"
+#include "Player/PlayerHealth.h"
+#include "RuntimeTestSupport.h"
+#include "SkeletalMeshRenderer.h"
+#include "WeaponHitboxFixture.h"
+#include <filesystem>
+#include <set>
 #include <exception>
 #include <iostream>
 
 using DirectX::SimpleMath::Vector3;
 
+/** @brief 配布シーンの寸法で、敵の攻撃範囲・クリップ選択・武器の命中を確認する */
 namespace
 {
 	// AlphaSceneの敵の位置。原点は足元にある。
@@ -18,10 +33,115 @@ namespace
 	constexpr float SameFloorOriginHeight = 11.65f;
 	// 床を挟んだ上下の階を想定した高さの差。
 	constexpr float FloorSeparation = 40.0f;
+
+	/**
+	 * @brief 敵の攻撃順と、配布クリップの各振りが正面のプレイヤーに与えるダメージを確かめる
+	 * @details
+	 * - AlphaSceneのモデル・武器の箱・プレイヤーの寸法を使い、追加クリップを設定しない場合の初手を確かめる
+	 * - プレイヤーへの攻撃の間に家具への攻撃を挟み、選ぶクリップの順番とループを確かめる
+	 * - 実際のクリップを最後まで評価し、各Hitbox区間で初めて接触したときだけ体力が減ることを確かめる
+	 */
+	void TestPlayerAttackSequence()
+	{
+		AssetRegistry::GetInstance().Init(std::filesystem::current_path() / "assets");
+		GameObject enemy, blade, player, furniture;
+		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
+		auto* playback = enemy.AddComponent<Animator>();
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v31");
+		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
+		skin->UpdateRuntime();
+		AttachTestBlade(enemy, blade);
+		auto* attack = enemy.AddComponent<EnemyAttack>();
+		attack->LoadComponent({{"AttackRange", 20.0f}});
+		auto* attacks = enemy.AddComponent<EnemyAnimator>();
+		enemy.AddComponent<NavMeshAgent>()->SetEnabled(false);
+		auto* mover = enemy.AddComponent<EnemyMover>();
+		mover->StartRuntime();
+		auto* capsule = player.AddComponent<CapsuleCollider>();
+		capsule->SetCenter(0, 2.5f, 0);
+		capsule->SetHeight(29.3f);
+		capsule->SetRadius(3.2f);
+		auto* health = player.AddComponent<PlayerHealth>();
+		health->LoadComponent({{"MaxHealth", 5}});
+		health->StartRuntime();
+		EnemyAIBlackBoard board;
+		EnemyAIContext context;
+		EnemyStateMachine machine;
+		context.stateMachine = &machine;
+		context.enemyAIBlackBoard = &board;
+		context.enemyMover = mover;
+		context.enemyAttack = attack;
+		context.enemyAnimator = attacks;
+		board.mPlayer = &player;
+		board.mCanSeePlayer = true;
+		constexpr float NearDistance = 15.0f;
+		constexpr float FarDistance = 18.0f;
+		board.mLastKnownPlayerPosition = Vector3(0, SameFloorOriginHeight, NearDistance);
+		player.GetTransform()->SetWorldPosition(board.mLastKnownPlayerPosition);
+		machine.Init(&context, EnemyStateType::Chase);
+		machine.Update(0.0f);
+		constexpr char DefaultAttack[] = "Warden_Player_Overhead_v26";
+		Require(machine.GetCurrentState() == EnemyStateType::Attack && attacks->GetCurrentAnimationKey() == DefaultAttack,
+			"An enemy without player attack slots must use the original attack");
+		machine.ChangeState(EnemyStateType::Chase);
+
+		constexpr char SlashA[] = "Warden_GreatSwordSlash_A";
+		constexpr char SlashB[] = "Warden_GreatSwordSlash_B";
+		constexpr char Combo[] = "Warden_OneHandSwordCombo";
+		attacks->LoadComponent({{"PlayerAttackAnimation1", SlashA}, {"PlayerAttackAnimation2", SlashB}, {"PlayerAttackAnimation3", Combo}});
+		const auto playAgainstPlayer = [&](const char* key, float distance)
+		{
+			// 同じプレイヤーに各クリップの全振りを試すため、前の攻撃で減った体力をここで戻す。
+			health->Heal(health->GetMaxHealth());
+			board.mLastKnownPlayerPosition = Vector3(0, SameFloorOriginHeight, distance);
+			player.GetTransform()->SetWorldPosition(board.mLastKnownPlayerPosition);
+			machine.Update(0.0f);
+			Require(machine.GetCurrentState() == EnemyStateType::Attack && attacks->GetCurrentAnimationKey() == key,
+				std::string("Unexpected player attack, expected ") + key);
+			Require(!attacks->GetDrawnAttackPose(), "The old pose must not hit at the start of a new attack");
+			const auto* clip = playback->GetBlender().GetClip();
+			Require(clip && clip->key == key, "The selected attack must be loaded into Animator");
+			std::set<float> hitStarts;
+			constexpr float Tick = 1.0f / 60.0f;
+			const int maxFrames = static_cast<int>(clip->GetDurationSeconds() / Tick) + 3;
+			for (int frame = 0; frame < maxFrames && machine.GetCurrentState() == EnemyStateType::Attack; ++frame)
+			{
+				StepRuntime(playback, Tick);
+				enemy.LateUpdateRuntime();
+				const int before = health->GetCurrentHealth();
+				const auto* pose = attacks->GetDrawnAttackPose();
+				machine.Update(Tick);
+				if (health->GetCurrentHealth() == before) continue;
+				Require(health->GetCurrentHealth() == before - 1 && pose && pose->hitboxRange &&
+					pose->hitboxRange->start <= pose->clipTime && pose->clipTime < pose->hitboxRange->end,
+					"Damage must come from the blade pose inside an active interval");
+				// 同じ刃が数フレーム続けてカプセルに触れても、一つの区間で体力を二度減らしてはいけない。
+				Require(hitStarts.insert(pose->hitboxRange->start).second, "The same hitbox interval damaged the player twice");
+			}
+			Require(machine.GetCurrentState() == EnemyStateType::Chase, "The attack must finish and return to Chase");
+			return hitStarts;
+		};
+
+		Require(playAgainstPlayer(SlashA, NearDistance).size() == 3, "All three greatsword A strikes must reach a player in front");
+		context.breakTarget.Set(&furniture);
+		context.breakAimPosition = board.mLastKnownPlayerPosition;
+		machine.ChangeState(EnemyStateType::Attack);
+		Require(attacks->GetCurrentAnimationKey() == DefaultAttack, "Furniture must retain the original attack");
+		machine.ChangeState(EnemyStateType::Chase);
+		Require(playAgainstPlayer(SlashB, NearDistance).size() == 1, "Furniture must not consume greatsword B");
+		auto comboHits = playAgainstPlayer(Combo, NearDistance);
+		Require(comboHits.size() >= 2, "Two different combo swings must damage the same player");
+		playAgainstPlayer(SlashA, NearDistance);
+		playAgainstPlayer(SlashB, NearDistance);
+		// 踏み込みの深さが違うため、外側を通る振りは少し離れた正面でも確かめる。
+		const auto farHits = playAgainstPlayer(Combo, FarDistance);
+		comboHits.insert(farHits.begin(), farHits.end());
+		Require(comboHits.size() == 3, "Each one-hand combo strike must reach a player inside normal attack range");
+	}
 }
 
 /**
- * @brief 敵の攻撃範囲の判定を、AlphaSceneと同じ寸法のプレイヤーと敵で検証する
+ * @brief AlphaSceneと同じ寸法で敵の攻撃範囲を調べ、攻撃クリップの選択からプレイヤーの被弾までを検証する
  * @return すべての検査に成功した場合は0
  */
 int main()
@@ -60,6 +180,8 @@ int main()
 		Require(!attack->IsTargetInRange(&player), "Player on the floor below must not be attackable");
 
 		Require(!attack->IsTargetInRange(nullptr), "Missing target must not be attackable");
+
+		TestPlayerAttackSequence();
 
 		std::cout << "EnemyAttackTests PASS\n";
 		return 0;

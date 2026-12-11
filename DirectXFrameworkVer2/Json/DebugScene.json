@@ -351,7 +351,7 @@
                 {
                     "CastShadow": true,
                     "Enable": true,
-                    "ModelPass": "Warden_Mesh_v30",
+                    "ModelPass": "Warden_Mesh_v31",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
@@ -436,6 +436,9 @@
                 },
                 {
                     "AttackAnimation": "Warden_Player_Overhead_v26",
+                    "PlayerAttackAnimation1": "Warden_GreatSwordSlash_A",
+                    "PlayerAttackAnimation2": "Warden_GreatSwordSlash_B",
+                    "PlayerAttackAnimation3": "Warden_OneHandSwordCombo",
                     "Enable": true,
                     "IdleAnimation": "Warden_Idle_v26",
                     "RunAnimation": "Warden_DragStride_v30",

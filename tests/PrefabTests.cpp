@@ -183,6 +183,8 @@ static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefa
 				"Prefab update must preserve the instance Grip UUID and saved pose for " + prefabName);
 
 			const auto savedItem = root->GetComponent<ItemComponent>()->SaveComponent();
+			Require(savedItem.at("GripCurl").get<float>() == originalItem->at("GripCurl").get<float>(),
+				"Prefab update must preserve GripCurl for " + prefabName);
 			// ライターやバールの実寸を含め、配布データを読み込んだ値が保存・更新で丸められないことを確かめる。
 			for (const auto* field : {"HeldPosition", "HeldRotation", "HeldScale"})
 			{
