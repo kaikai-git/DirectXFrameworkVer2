@@ -6,12 +6,14 @@
 #include <string>
 #include <vector>
 
+/** @brief UIの描画と入力判定で共有する画面上の矩形と、レイアウト単位からピクセルへの倍率を保持する */
 struct UIRect
 {
 	float left = 0.0f;	// 左端のX座標
 	float top = 0.0f;	//上端のY座標
 	float width = 0.0f;	// 横幅
 	float height = 0.0f;// 高さ
+	float scale = 1.0f;
 
 	//マウスの検知判定用
 	bool Contains(float x, float y) const
@@ -39,6 +41,7 @@ private:
 	// trueならSizeを使わず、親の矩形（親が無ければ画面）と同じ大きさにする。
 	// UIのまとめ役に使い、子のアンカーが画面の角を指せるようにする。
 	bool mStretchToParent = false;
+	bool mFitRootToScreen = false;
 	std::string mParentUUID;
 	RectTransform* mParent = nullptr;
 	std::vector<RectTransform*> mChildren;

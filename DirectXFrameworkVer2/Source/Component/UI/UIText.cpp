@@ -130,9 +130,9 @@ void UIText::DrawUI(Renderer* renderer)
 
 	const UIRect rect = mRectTransform->ResolveRect(static_cast<float>(renderer->GetWidth()), static_cast<float>(renderer->GetHeight()));
 
-	//文字Textureのサイズを決める
-	const UINT textureWidth = ToTextureSize(rect.width);
-	const UINT textureHeight = ToTextureSize(rect.height);
+	// フォントサイズと同じレイアウト単位で文字を組み、描画時に矩形ごと拡縮して改行と字幅を保つ。
+	const UINT textureWidth = ToTextureSize(rect.width / rect.scale);
+	const UINT textureHeight = ToTextureSize(rect.height / rect.scale);
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 	if (!deviceContext)

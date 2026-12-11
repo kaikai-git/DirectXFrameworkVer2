@@ -102,7 +102,8 @@ void ItemPickupPrompt::DrawUI(Renderer* renderer)
 	SetVisible(isInFront);
 	if (isInFront)
 	{
-		rectTransform->SetAnchoredPosition(anchoredPosition);
+		// 投影結果は画面上のピクセルなので、親の描画倍率を除いてレイアウト単位に戻す。
+		rectTransform->SetAnchoredPosition(anchoredPosition / parentRect.scale);
 	}
 }
 

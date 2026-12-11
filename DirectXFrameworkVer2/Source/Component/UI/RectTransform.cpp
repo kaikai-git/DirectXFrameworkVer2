@@ -34,6 +34,7 @@ RectTransform::RectTransform(GameObject* owner, int updateOrder)
 	RegisterVector2Property("Pivot", "基準点", mPivot, 0.01f, 0.0f, 1.0f);
 	RegisterVector2Property("Anchor", "アンカー (親の中での位置)", mAnchor, 0.01f, 0.0f, 1.0f);
 	RegisterBoolProperty("StretchToParent", "親の大きさに合わせる", mStretchToParent);
+	RegisterBoolProperty("FitRootToScreen", "ルートのサイズを基準解像度にする", mFitRootToScreen);
 	RegisterStringProperty("ParentUUID", "", mParentUUID, PropertyFlags::Serialize);
 
 }
@@ -129,6 +130,9 @@ void RectTransform::ResolveParent()
  * @param screenWidth 画面の幅
  * @param screenHeight 画面の高さ
  * @return 描画やマウス判定に使う矩形
+ * @details
+ * - 親の描画矩形と倍率を取得し、基準解像度を持つルートでは画面に収まる倍率を求める
+ * - アンカーとピボットを基に、レイアウト上の距離とサイズを画面のピクセルに換算する
  */
 UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 {
@@ -138,6 +142,11 @@ UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 	{
 		parentRect = mParent->ResolveRect(screenWidth, screenHeight);
 	}
+	else if (mFitRootToScreen && screenWidth > 0.0f && screenHeight > 0.0f && mSize.x > 0.0f && mSize.y > 0.0f)
+	{
+		// 縦横のうち先に画面端へ達する方に合わせ、子の画像や文字も同じ縦横比で収める。
+		parentRect.scale = (std::min)(screenWidth / mSize.x, screenHeight / mSize.y);
+	}
 
 	// 親のPivotに左右されず、親の表示矩形そのものを割合で指して原点にする。
 	// 角をアンカーにすれば、ウィンドウの大きさが変わっても角からの距離が保たれる。
@@ -145,11 +154,12 @@ UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 	const float anchorY = parentRect.top + parentRect.height * mAnchor.y;
 
 	UIRect rect{};
-	rect.width = mStretchToParent ? parentRect.width : mSize.x;
-	rect.height = mStretchToParent ? parentRect.height : mSize.y;
+	rect.scale = parentRect.scale;
+	rect.width = mStretchToParent ? parentRect.width : mSize.x * rect.scale;
+	rect.height = mStretchToParent ? parentRect.height : mSize.y * rect.scale;
 
 	// Pivotが指す矩形内の位置を原点に合わせるため、サイズに応じた距離を引く。
-	rect.left = anchorX + mAnchoredPosition.x - rect.width * mPivot.x;
-	rect.top = anchorY + mAnchoredPosition.y - rect.height * mPivot.y;
+	rect.left = anchorX + mAnchoredPosition.x * rect.scale - rect.width * mPivot.x;
+	rect.top = anchorY + mAnchoredPosition.y * rect.scale - rect.height * mPivot.y;
 	return rect;
 }
