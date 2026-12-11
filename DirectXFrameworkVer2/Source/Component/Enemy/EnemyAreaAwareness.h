@@ -86,6 +86,8 @@ private:
 	int mObservationCursor = 0;				//次の観測で最初に調べるノードの番号。レイの上限を超えた分を、次のフレームで続きから調べるために使う
 	float mHeatmapRefreshTimer = 0.0f;		//次にヒートマップの色をGPUへ転送するまでの残り時間
 	std::optional<AreaHeatmapMode> mAppliedHeatmapMode;	//頂点の色を最後に作ったときの表示方法。まだ作っていなければ空。切り替えをすぐに反映するため覚えておく
+	int mTargetNode = -1;			//捜索・巡回のステートが今向かっている目的地のノードの番号。目的地が無ければ-1。デバッグ表示で目的地だけを別の色で塗るために使う
+	int mAppliedTargetNode = -1;	//頂点の色を最後に作ったときの目的地のノードの番号。目的地の変化をすぐに反映するため覚えておく
 
 	// 前回構築したときの条件。現在の値と比べ、作り直しが必要かを判断する
 	float mBuiltNodeSpacing = 0.0f;
@@ -160,12 +162,12 @@ private:
 	void ObservePlayer();
 
 	/**
-	 * @brief ノードの値に合わせて十字の色を決める
-	 * @param node 色を決めるノード
+	 * @brief ノードの値と、目的地かどうかに合わせて十字の色を決める
+	 * @param nodeIndex 色を決めるノードの番号。グリッドの範囲内であること
 	 * @param peakPresence 全ノードの存在確率の最大値。存在確率の表示で、色の最大に対応させる
-	 * @return ヒートマップの表示方法に応じた色
+	 * @return 目的地のノードなら目的地の色、それ以外はヒートマップの表示方法に応じた色
 	 */
-	DirectX::SimpleMath::Color GetNodeColor(const AreaAwarenessMap::Node& node, float peakPresence) const;
+	DirectX::SimpleMath::Color GetNodeColor(int nodeIndex, float peakPresence) const;
 
 	/**
 	 * @brief 隣接線の色を決める
@@ -241,6 +243,15 @@ public:
 	 * @param nodeIndex 確かめたノードの番号。範囲外の番号は無視する
 	 */
 	void MarkVisited(int nodeIndex);
+
+	/**
+	 * @brief 捜索・巡回で今向かっている目的地のノードを伝え、デバッグ表示でそのノードの十字を目的地の色で塗る
+	 *
+	 * 目的地の色はヒートマップの値の色より優先し、表示方法にかかわらず塗る。
+	 * 目的地を外したときやステートを抜けるときは-1を渡し、古い目的地が塗られたまま残らないようにする。
+	 * @param nodeIndex 目的地のノードの番号。目的地が無い場合は-1
+	 */
+	void SetTargetNode(int nodeIndex) { mTargetNode = nodeIndex; }
 
 	bool IsUnseenPatrolEnabled() const { return mIsUnseenPatrolEnabled; }
 	void SetUnseenPatrolEnabled(bool isEnabled) { mIsUnseenPatrolEnabled = isEnabled; }

@@ -25,7 +25,7 @@ void StateSearch::EnterState()
 	mIsTrackingPresence = false;
 	mPresenceSearchTime = 0.0f;
 	mRetargetTimer = mRetargetInterval;
-	mTargetNode = -1;
+	SetTargetNode(-1);
 	mUnreachableNodes.clear();
 	mPeek.End();
 
@@ -81,7 +81,8 @@ void StateSearch::ExitState()
 	}
 
 	mIsLookingAround = false;
-	mTargetNode = -1;
+	// 追跡などへ移った後も、捜索の目的地が表示に残らないよう外す。
+	SetTargetNode(-1);
 	// 覗き込みの途中でプレイヤーを見つけた場合などに、覗き込みのクリップが残らないようにする。
 	mPeek.End();
 }
@@ -231,7 +232,7 @@ bool StateSearch::SelectNextTarget()
 		const int nodeIndex = areaAwareness->FindSearchTarget(mTargetDistanceScale, mUnreachableNodes);
 		if (nodeIndex < 0)
 		{
-			mTargetNode = -1;
+			SetTargetNode(-1);
 			return false;
 		}
 
@@ -242,7 +243,7 @@ bool StateSearch::SelectNextTarget()
 		}
 
 		//別のノードが最も評価が高い場合そこを目的地にする
-		mTargetNode = nodeIndex;
+		SetTargetNode(nodeIndex);
 		if (mPeek.SetDestination(areaAwareness->GetMap().GetNodes()[nodeIndex].position))
 		{
 			return true;
@@ -252,8 +253,18 @@ bool StateSearch::SelectNextTarget()
 		mUnreachableNodes.push_back(nodeIndex);
 	}
 
-	mTargetNode = -1;
+	SetTargetNode(-1);
 	return false;
+}
+
+void StateSearch::SetTargetNode(int nodeIndex)
+{
+	mTargetNode = nodeIndex;
+
+	if (mContext && mContext->areaAwareness)
+	{
+		mContext->areaAwareness->SetTargetNode(nodeIndex);
+	}
 }
 
 bool StateSearch::IsTargetRuledOut() const

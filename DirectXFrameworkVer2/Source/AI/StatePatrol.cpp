@@ -36,7 +36,7 @@ void StatePatrol::EnterState()
 	mWaitTimer = 0.0f;
 	mPathLossCount = 0;
 	mIsUnseenPatrol = false;
-	mTargetNode = -1;
+	SetTargetNode(-1);
 	mUnreachableNodes.clear();
 	mPeek.End();
 
@@ -102,6 +102,10 @@ void StatePatrol::ExitState()
 	}
 	// 覗き込みの途中で姿が見えて警戒へ移った場合などに、覗き込みのクリップが残らないようにする。
 	mPeek.End();
+
+	// 警戒や追跡へ移った後も、巡回の目的地が表示に残らないよう外す。
+	// 復帰したときはEnterStateで行き先を選び直すため、ここで外しても巡回の続きには影響しない。
+	SetTargetNode(-1);
 }
 
 bool StatePatrol::AcceptsInterrupt(EnemyInterrupt interrupt) const
@@ -280,7 +284,7 @@ void StatePatrol::SelectUnseenTarget()
 		const AreaAwarenessMap::Node& node = areaAwareness->GetMap().GetNodes()[nodeIndex];
 		if (mPeek.SetDestination(node.position))
 		{
-			mTargetNode = nodeIndex;
+			SetTargetNode(nodeIndex);
 			mTargetUnseen = node.unseen;
 			return;
 		}
@@ -291,10 +295,21 @@ void StatePatrol::SelectUnseenTarget()
 
 	// 行き先が無いまま古い行き先へ歩き続けないよう止まり、次の選び直しを待つ。
 	// 除外した場所も、NavMeshの作り直しなどで行けるようになる場合があるため、次の選び直しでは候補に戻す。
-	mTargetNode = -1;
+	SetTargetNode(-1);
 	mUnreachableNodes.clear();
 	mPeek.End();
 	mContext->enemyMover->Stop();
+}
+
+void StatePatrol::SetTargetNode(int nodeIndex)
+{
+	mTargetNode = nodeIndex;
+
+	// 巡回地点を回る場合はEnemyAreaAwarenessが無いこともあるため、その場合はステートの値だけを変える。
+	if (mContext && mContext->areaAwareness)
+	{
+		mContext->areaAwareness->SetTargetNode(nodeIndex);
+	}
 }
 
 bool StatePatrol::IsTargetSeen() const

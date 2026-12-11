@@ -39,6 +39,9 @@ namespace
 	//ノードは緑で描く。
 	const Color NodeColor(0.25f, 1.0f, 0.35f, 1.0f);
 
+	// 捜索・巡回で向かっている目的地のノードはマゼンタで描く。
+	const Color TargetNodeColor(1.0f, 0.2f, 1.0f, 1.0f);
+
 	// 8方向でつなぐと格子ごとに×字の線が重なって見づらいため、斜めの隣接線は直交方向より薄く描く。
 	constexpr float StraightEdgeAlpha = 0.55f;
 	constexpr float DiagonalEdgeAlpha = 0.25f;
@@ -340,10 +343,11 @@ void EnemyAreaAwareness::RebuildDebugMesh()
 	const float peakPresence = mMap.GetPeakPresence();
 
 	// 頂点はノードごとにVerticesPerNode個ずつ、ノードと同じ順番で並べる。ヒートマップの塗り直しはこの並びを前提にする。
-	for (const AreaAwarenessMap::Node& node : nodes)
+	for (std::size_t nodeIndex = 0; nodeIndex < nodes.size(); ++nodeIndex)
 	{
+		const AreaAwarenessMap::Node& node = nodes[nodeIndex];
 		const Vector3 center = node.position + lift;
-		const Color color = GetNodeColor(node, peakPresence);
+		const Color color = GetNodeColor(static_cast<int>(nodeIndex), peakPresence);
 
 		nodeIndices.push_back(addVertex(center - Vector3::UnitX * markerHalfSize, color));
 		nodeIndices.push_back(addVertex(center + Vector3::UnitX * markerHalfSize, color));
@@ -364,6 +368,7 @@ void EnemyAreaAwareness::RebuildDebugMesh()
 		edgeIndices.push_back(addVertex(nodes[edge.nodeB].position + lift, color));
 	}
 	mAppliedHeatmapMode = mHeatmapMode;
+	mAppliedTargetNode = mTargetNode;
 	mHeatmapRefreshTimer = HeatmapRefreshInterval;
 
 	mNodeIndexCount = static_cast<unsigned int>(nodeIndices.size());
@@ -606,8 +611,23 @@ void EnemyAreaAwareness::MarkVisited(int nodeIndex)
 	mMap.NormalizePresence();
 }
 
-DirectX::SimpleMath::Color EnemyAreaAwareness::GetNodeColor(const AreaAwarenessMap::Node& node, float peakPresence) const
+/**
+ * @details
+ * - 目的地のノードなら、表示方法にかかわらず目的地の色を返して終了する
+ * - 未確認度の表示なら、未確認度をヒートマップの色にする
+ * - 存在確率の表示なら、最も高いノードに対する割合をヒートマップの色にする
+ * - 色分けしない表示なら、ノードの色を返す
+ */
+DirectX::SimpleMath::Color EnemyAreaAwareness::GetNodeColor(int nodeIndex, float peakPresence) const
 {
+	// 目的地はヒートマップの値より優先して塗り、値の色に埋もれずにどこへ向かっているかを見分けられるようにする。
+	// グリッドを作り直した直後は、ステートが古いグリッドの番号を持っている場合があるが、範囲外の番号はどのノードとも一致しないため塗られない。
+	if (nodeIndex == mTargetNode)
+	{
+		return TargetNodeColor;
+	}
+
+	const AreaAwarenessMap::Node& node = mMap.GetNodes()[nodeIndex];
 	if (mHeatmapMode == AreaHeatmapMode::Unseen)
 	{
 		return GetHeatColor(node.unseen);
@@ -673,7 +693,7 @@ void EnemyAreaAwareness::ApplyNodeColors()
 	const float peakPresence = mMap.GetPeakPresence();
 	for (std::size_t nodeIndex = 0; nodeIndex < nodes.size(); ++nodeIndex)
 	{
-		const Color color = GetNodeColor(nodes[nodeIndex], peakPresence);
+		const Color color = GetNodeColor(static_cast<int>(nodeIndex), peakPresence);
 		const std::size_t firstVertex = nodeIndex * VerticesPerNode;
 
 		// 頂点配列がグリッドより短い場合は、作り直しの途中で並びが合っていないため塗らない。
@@ -705,9 +725,13 @@ void EnemyAreaAwareness::UpdateHeatmap(float deltaTime)
 
 	// Inspectorで表示方法を切り替えた場合は、待たずにすぐ塗り直す。
 	const bool isModeChanged = mHeatmapMode != mAppliedHeatmapMode;
-	if (!isModeChanged)
+
+	// 目的地が変わった場合も、間引きの間隔を待たずに塗り直す。
+	// 待つと選び直した直後に古い目的地が光ったままになり、どのノードへ向かっているのかを見誤るため。
+	const bool isTargetChanged = mTargetNode != mAppliedTargetNode;
+	if (!isModeChanged && !isTargetChanged)
 	{
-		// 色分けしない間は色が変わらないため、転送しない。
+		// 色分けしない間は、目的地が変わらない限り色が変わらないため、転送しない。
 		if (mHeatmapMode == AreaHeatmapMode::Off)
 		{
 			return;
@@ -729,5 +753,6 @@ void EnemyAreaAwareness::UpdateHeatmap(float deltaTime)
 	}
 	mDebugVertexBuffer.Update(mDebugVertices);
 	mAppliedHeatmapMode = mHeatmapMode;
+	mAppliedTargetNode = mTargetNode;
 	mHeatmapRefreshTimer = HeatmapRefreshInterval;
 }

@@ -70,6 +70,14 @@ private:
 	 */
 	bool IsTargetSeen() const;
 
+	/**
+	 * @brief 今向かっている目的地のノードを変え、EnemyAreaAwarenessのデバッグ表示にも同じノードを知らせる
+	 *
+	 * mTargetNodeの書き換えはすべてこの関数を通し、表示する目的地がステートの目的地とずれないようにする。
+	 * @param nodeIndex 目的地のノードの番号。目的地が無い場合は-1
+	 */
+	void SetTargetNode(int nodeIndex);
+
 	/** @brief 着いた場所で、左右を1回ずつ見回し始める */
 	void BeginLookingAround();
 
