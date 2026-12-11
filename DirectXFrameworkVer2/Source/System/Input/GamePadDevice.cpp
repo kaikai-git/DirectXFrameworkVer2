@@ -1,6 +1,31 @@
 ﻿#include "GamePadDevice.h"
 #include <iostream>
 #include <algorithm>
+
+/** @brief 通常ボタンと左右トリガーを同じボタン入力として調べる処理 */
+namespace
+{
+    /**
+     * @brief 渡されたゲームパッド状態でボタンまたはトリガーが押されているかを調べる
+     * @param state 判定するフレームのパッド状態
+     * @param code ボタンまたは左右トリガーの割り当て
+     * @return ボタン押下中、またはトリガーがデッドゾーンを超えた場合は true
+     * @details
+     * - 通常ボタンはビットで判定する。
+     * - トリガーは入力検出と同じしきい値で判定し、スティックはボタンとして扱わない。
+     */
+    bool IsButtonDown(const XINPUT_GAMEPAD& state, const BindingType& code)
+    {
+        if (const auto* button = std::get_if<GamePadButton>(&code))
+            return (state.wButtons & static_cast<WORD>(*button)) != 0;
+        const auto* analog = std::get_if<GamePadAnalogCode>(&code);
+        if (!analog) return false;
+        if (*analog == GamePadAnalogCode::LeftTrigger) return state.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+        if (*analog == GamePadAnalogCode::RightTrigger) return state.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+        return false;
+    }
+}
+
 void GamePadDevice::EnterDevice()
 {
 }
@@ -8,7 +33,8 @@ void GamePadDevice::EnterDevice()
 void GamePadDevice::Update()
 {
    mPrevControllerState = mControllerState;
-    XInputGetState(0, &mControllerState);
+    // 切断されたパッドの構え入力を残さないよう、取得失敗時は全入力を離した状態へ戻す。
+    if (XInputGetState(0, &mControllerState) != ERROR_SUCCESS) mControllerState = {};
 }
 
 void GamePadDevice::ExitDevice()
@@ -58,27 +84,17 @@ bool GamePadDevice::HasAnyInput() const
 
 bool GamePadDevice::IsTriggered(const BindingType& code) const
 {
-    if (!std::holds_alternative<GamePadButton>(code)) return false;
-
-    int vk = static_cast<int>(std::get<GamePadButton>(code));
-
-    return (mControllerState.Gamepad.wButtons & vk) != 0 && (mPrevControllerState.Gamepad.wButtons & vk) == 0;
+    return IsButtonDown(mControllerState.Gamepad, code) && !IsButtonDown(mPrevControllerState.Gamepad, code);
 }
 
 bool GamePadDevice::IsPressed(const BindingType& code) const
 {
-    if (!std::holds_alternative<GamePadButton>(code)) return false;
-
-    int vk = static_cast<int>(std::get<GamePadButton>(code));
-    return (mControllerState.Gamepad.wButtons & vk) != 0;
+    return IsButtonDown(mControllerState.Gamepad, code);
 }
 
 bool GamePadDevice::IsReleased(const BindingType& code) const
 {
-    if (!std::holds_alternative<GamePadButton>(code)) return false;
-
-    int vk = static_cast<int>(std::get<GamePadButton>(code));
-    return (mControllerState.Gamepad.wButtons & vk) == 0 && (mPrevControllerState.Gamepad.wButtons & vk) != 0;
+    return !IsButtonDown(mControllerState.Gamepad, code) && IsButtonDown(mPrevControllerState.Gamepad, code);
 }
 
 float GamePadDevice::AnalogCodeProcess(const BindingType& code)const

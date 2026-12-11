@@ -4601,6 +4601,67 @@
                     "TrajectoryOpacity": 0.8500000238418579,
                     "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
+                    "ThrowMotion": {
+                        "Space": 0,
+                        "UseTime": 0.48,
+                        "Keys": [
+                            {
+                                "Time": 0,
+                                "Position": {
+                                    "x": 3.767,
+                                    "y": -2.051,
+                                    "z": 5.15
+                                },
+                                "Rotation": {
+                                    "x": -7.07261,
+                                    "y": -101.67448,
+                                    "z": -51.94967
+                                }
+                            },
+                            {
+                                "Time": 0.3,
+                                "Position": {
+                                    "x": 2.8,
+                                    "y": -0.6,
+                                    "z": 4.2
+                                },
+                                "Rotation": {
+                                    "x": -25,
+                                    "y": -85,
+                                    "z": -40
+                                }
+                            },
+                            {
+                                "Time": 0.48,
+                                "Position": {
+                                    "x": 2.5,
+                                    "y": -2.5,
+                                    "z": 3.8
+                                },
+                                "Rotation": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                }
+                            }
+                        ],
+                        "TimeCurve": {
+                            "Keys": [
+                                {
+                                    "Input": 0,
+                                    "Output": 0
+                                },
+                                {
+                                    "Input": 0.7,
+                                    "Output": 0.5
+                                },
+                                {
+                                    "Input": 1,
+                                    "Output": 1
+                                }
+                            ]
+                        }
+                    },
                     "Type": "BottleItem",
                     "WorldScale": {
                         "x": 0.014499999582767487,
@@ -4769,6 +4830,67 @@
                     "TrajectoryOpacity": 0.8500000238418579,
                     "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
+                    "ThrowMotion": {
+                        "Space": 0,
+                        "UseTime": 0.48,
+                        "Keys": [
+                            {
+                                "Time": 0,
+                                "Position": {
+                                    "x": 3.767,
+                                    "y": -2.051,
+                                    "z": 5.15
+                                },
+                                "Rotation": {
+                                    "x": -7.07261,
+                                    "y": -101.67448,
+                                    "z": -51.94967
+                                }
+                            },
+                            {
+                                "Time": 0.3,
+                                "Position": {
+                                    "x": 2.8,
+                                    "y": -0.6,
+                                    "z": 4.2
+                                },
+                                "Rotation": {
+                                    "x": -25,
+                                    "y": -85,
+                                    "z": -40
+                                }
+                            },
+                            {
+                                "Time": 0.48,
+                                "Position": {
+                                    "x": 2.5,
+                                    "y": -2.5,
+                                    "z": 3.8
+                                },
+                                "Rotation": {
+                                    "x": 0,
+                                    "y": 0,
+                                    "z": 0
+                                }
+                            }
+                        ],
+                        "TimeCurve": {
+                            "Keys": [
+                                {
+                                    "Input": 0,
+                                    "Output": 0
+                                },
+                                {
+                                    "Input": 0.7,
+                                    "Output": 0.5
+                                },
+                                {
+                                    "Input": 1,
+                                    "Output": 1
+                                }
+                            ]
+                        }
+                    },
                     "Type": "BottleItem",
                     "WorldScale": {
                         "x": 0.014499999582767487,

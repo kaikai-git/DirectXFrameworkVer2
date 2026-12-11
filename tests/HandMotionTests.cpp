@@ -249,6 +249,7 @@ namespace
 
 		motion.useTime = 1.0f;
 		motion.curve = MakeCurve({{0.0f, 0.0f}, {0.25f, 0.5f}, {0.75f, 0.5f}, {1.0f, 1.0f}});
+		Require(std::abs(HandMotion::GetUseElapsed(motion) - 0.5f) <= Tolerance, "Use pose must sample the first elapsed time reaching the flat section");
 		Require(HandMotion::HasCrossedUseTime(motion, 0.25f, 0.5f), "Use when the curved time reaches the flat section");
 		Require(!HandMotion::HasCrossedUseTime(motion, 0.5f, 1.25f), "Do not repeat in the flat section");
 		Require(!HandMotion::HasCrossedUseTime(motion, 1.25f, 1.75f), "Do not repeat when leaving the flat section");

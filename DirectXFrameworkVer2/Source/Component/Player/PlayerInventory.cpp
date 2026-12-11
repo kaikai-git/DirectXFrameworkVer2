@@ -6,6 +6,7 @@
 #include "Component/Animation/LimbIK.h"
 #include "Component/Item/ItemComponent.h"
 #include "Component/Item/LighterItem.h"
+#include "Component/Item/BottleItem.h"
 #include "System/GameLoop/GameTime.h"
 #include "PlayerDetector.h"
 #include "CameraComponent.h"
@@ -18,6 +19,7 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+#include <utility>
 
 using namespace DirectX::SimpleMath;
 
@@ -41,6 +43,8 @@ PlayerInventory::PlayerInventory(GameObject* owner, int updateOrder)
  */
 void PlayerInventory::StartRuntime()
 {
+	mActiveHandMotion.reset();
+	mInputFrame.reset();
 	//最低1枠を保証し、設定された所持上限に合わせてスロットを作る
 	mCapacity = (std::max)(mCapacity, 1);
 	mSlots.resize(static_cast<std::size_t>(mCapacity));
@@ -67,7 +71,7 @@ void PlayerInventory::StartRuntime()
  * @details
  * - 無効になったライターを左手から外す。
  * - このフレームにまだ操作を受け付けていなければ、右手の持ち替えと使用、左手の点火・消火を処理する。
- * - 使用後も左右の手に残っているアイテムから手先の目標と指の握りの強さを渡す。
+ * - 使用モーションの経過を進め、左右の持ち物から手先の目標と指の握りの強さを渡す。
  */
 void PlayerInventory::UpdateRuntime()
 {
@@ -94,6 +98,7 @@ void PlayerInventory::UpdateRuntime()
 			}
 		}
 
+		UpdateItemAim();
 		if (InputAction::Triggered(Action::UseItem))
 		{
 			UseSelectedItem();
@@ -101,6 +106,7 @@ void PlayerInventory::UpdateRuntime()
 		UpdateLighterInput();
 	}
 
+	UpdateHandMotion();
 	UpdateHandRequests();
 }
 
@@ -113,13 +119,25 @@ void PlayerInventory::UpdateEditor(float)
 	if (SceneManager::GetInstance().IsPaused())
 	{
 		RemoveUnavailableLighter();
+		ValidateHandMotion();
 		UpdateHandRequests();
 	}
 }
 
+/**
+ * @details
+ * - 使用対象と、最終ポーズで採用した右腕の優先度を確認し、演出に手を取られた動きを取り消す。
+ * - 左右の持ち物を最終ポーズに合わせ、予約されていればその瓶の位置から一度だけ投げる。
+ */
 void PlayerInventory::LateUpdateRuntime(float)
 {
+	if (ValidateHandMotion())
+	{
+		const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+		if (!limb || limb->GetActivePriority() != LimbIKPriority::Use) mActiveHandMotion.reset();
+	}
 	PlaceHeldItems();
+	UseHandMotionItem();
 }
 
 void PlayerInventory::LateUpdateEditor(float)
@@ -215,12 +233,41 @@ bool PlayerInventory::SelectSlot(std::size_t slotIndex)
 	return true;
 }
 
+/**
+ * @details
+ * - 使用モーションを持つアイテムでは、対象と右腕を確認して定義の写しを再生状態へ保存する。
+ * - モーションのないアイテムでは、調べている対象へ従来どおり即時に使用する。
+ */
 bool PlayerInventory::UseSelectedItem()
 {
+	UpdateItemAim();
 	ItemComponent* item = GetSelectedItem();
 	if (!item)
 	{
 		return false;
+	}
+
+	if (const auto* bottle = dynamic_cast<const BottleItem*>(item); bottle && !bottle->IsAiming()) return false;
+	if (mActiveHandMotion) return false;
+	if (const auto* motion = item->GetUseMotion())
+	{
+		const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+		const auto* animator = mOwner->GetComponent<Animator>();
+		Vector3 position;
+		Quaternion rotation;
+		if (!SceneManager::GetInstance().IsSimulationRunning() || !item->IsHeld() || !item->HasGripPoint() ||
+			!limb || !limb->IsEnabled() || !animator || !animator->IsEnabled() || !animator->HasSkeleton() ||
+			!ResolveHoldAnchor() || !HandMotion::TryEvaluate(*motion, 0.0f, position, rotation)) return false;
+		ActiveHandMotion active;
+		active.definition = *motion;
+		if (const auto* bottle = dynamic_cast<const BottleItem*>(item))
+		{
+			active.elapsed = bottle->GetAimElapsed();
+			if (active.elapsed > 0.0f) active.previousElapsed = active.elapsed;
+		}
+		active.item.Set(item->GetOwner());
+		mActiveHandMotion = std::move(active);
+		return true;
 	}
 
 	//鍵や工具の使用対象として、カメラ前方で現在調べているオブジェクトを取得する
@@ -359,6 +406,8 @@ int PlayerInventory::FindFirstFreeSlot() const
 
 void PlayerInventory::ApplySelection()
 {
+	// 持ち替えた瞬間に取り消し、元の瓶を選び直しても投擲が再開しないようにする。
+	mActiveHandMotion.reset();
 	Transform* holdAnchor = ResolveHoldAnchor();
 
 	//選択中の1個だけを表示し、それ以外の所持アイテムは非表示にする
@@ -367,6 +416,7 @@ void PlayerInventory::ApplySelection()
 		if (ItemComponent* item = GetItemAt(index))
 		{
 			item->SetInventoryState(index == mSelectedSlot, holdAnchor);
+			if (auto* bottle = dynamic_cast<BottleItem*>(item)) bottle->SetAiming(false);
 		}
 	}
 }
@@ -440,6 +490,7 @@ void PlayerInventory::UpdateHandRequests()
 /**
  * @details
  * - 手に持っていて Grip が設定されたアイテムを対象とし、指定された腕の LimbIK を取得する。
+ * - 右腕の使用モーションがあれば、その時刻の目標を「使う」優先度で指定する。
  * - 手に持つ基準から見た目標を渡し、ワールド座標への変換はカメラ更新後のポーズ計算に任せる。
  */
 void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
@@ -458,6 +509,17 @@ void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
 	request.localRotation = item->GetHeldEffectorRotation();
 	request.handRotation = LimbIKHandRotation::MatchTarget;
 	request.requester = this;
+	if (role == LimbRole::RightArm)
+	{
+		if (const auto* bottle = dynamic_cast<const BottleItem*>(item))
+				bottle->TryGetAimPose(request.localPosition, request.localRotation);
+	}
+	if (role == LimbRole::RightArm && mActiveHandMotion)
+	{
+		if (!HandMotion::TryEvaluate(mActiveHandMotion->definition, mActiveHandMotion->elapsed,
+			request.localPosition, request.localRotation)) return;
+		request.priority = LimbIKPriority::Use;
+	}
 	limb->Request(request);
 }
 
@@ -507,6 +569,14 @@ void PlayerInventory::PlaceHeldItem(const ItemComponent* item, LimbRole role, st
 
 	Vector3 targetPosition = item->GetHeldEffectorPosition();
 	Quaternion targetRotation = item->GetHeldEffectorRotation();
+	if (role == LimbRole::RightArm)
+	{
+		if (const auto* bottle = dynamic_cast<const BottleItem*>(item)) bottle->TryGetAimPose(targetPosition, targetRotation);
+	}
+	if (role == LimbRole::RightArm && mActiveHandMotion)
+	{
+		HandMotion::TryEvaluate(mActiveHandMotion->definition, mActiveHandMotion->elapsed, targetPosition, targetRotation);
+	}
 	const auto* animator = mOwner->GetComponent<Animator>();
 	const auto* limb = LimbIK::Find(*mOwner, role);
 	std::string_view warning;
@@ -548,17 +618,7 @@ void PlayerInventory::PlaceHeldItem(const ItemComponent* item, LimbRole role, st
 	}
 	previousWarning = warning;
 
-	// Grip が解決できない場合は持ち物の原点を手先に合わせるので、初期値を単位行列にする。
-	Matrix gripToItem = Matrix::Identity;
-	item->TryGetGripToItemMatrix(gripToItem);
-
-	// 原点から Grip までの距離は持ち物の拡大率に応じて変わる。Grip の向きは設定した回転を使う。
-	gripToItem.Translation(gripToItem.Translation() * itemTransform->GetLocalScale());
-
-	const Matrix effectorToAnchor = Matrix::CreateFromQuaternion(targetRotation) * Matrix::CreateTranslation(targetPosition);
-
-	//持ち物のローカル座標をカメラから見たローカル座標に直す
-	const Matrix itemToAnchor = gripToItem.Invert() * effectorToAnchor;
+	const Matrix itemToAnchor = item->GetHeldItemToAnchorMatrix(targetPosition, targetRotation);
 
 	itemTransform->SetLocalPosition(itemToAnchor.Translation());
 	itemTransform->SetLocalRotation(Quaternion::CreateFromRotationMatrix(itemToAnchor));
@@ -681,6 +741,7 @@ void PlayerInventory::DebugComponent()
 void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 {
 	Component::LoadComponent(compJson);
+	mActiveHandMotion.reset();
 	mSelectedSlot = static_cast<std::size_t>((std::max)(compJson.value("SelectedSlot", 0), 0));
 
 
@@ -718,4 +779,94 @@ nlohmann::json PlayerInventory::SaveComponent()
 		compJson["Slots"].push_back(slot.GetUUID());
 	}
 	return compJson;
+}
+
+/**
+ * @details
+ * - 開始時の UUID が現在の選択と一致し、瓶が有効な所持品かを調べる。
+ * - 対象または操作する右腕が失われていれば再生状態を捨てる。
+ */
+bool PlayerInventory::ValidateHandMotion()
+{
+	if (!mActiveHandMotion) return false;
+	const auto* object = mActiveHandMotion->item.Get();
+	const auto* item = GetSelectedItem();
+	const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	const auto* animator = mOwner->GetComponent<Animator>();
+	if (!object || object->IsDestroyed() || !object->IsActive() || !item || item->GetOwner() != object ||
+		!item->IsEnabled() || !item->IsHeld() || !limb || !limb->IsEnabled() ||
+		!animator || !animator->IsEnabled() || !animator->HasSkeleton()) mActiveHandMotion.reset();
+	// エディターのPause中は入力を読まず姿勢を保ち、Playで構えを離したときだけ使用前の投擲を取り消す。
+	if (mActiveHandMotion && !SceneManager::GetInstance().IsPaused() && dynamic_cast<const BottleItem*>(item) &&
+		!InputAction::Pressed(Action::AimItem)) mActiveHandMotion.reset();
+	return mActiveHandMotion.has_value();
+}
+
+/**
+ * @details
+ * - 有効な動きだけを、ゲーム時間で1フレームにつき一度進める。
+ * - 使用時刻をまたいだら正確な使用ポーズの時刻にそろえ、LateUpdate の使用を予約する。
+ */
+void PlayerInventory::UpdateHandMotion()
+{
+	if (!ValidateHandMotion() || Time::GetDeltaTime() <= 0.0f) return;
+	auto& active = *mActiveHandMotion;
+	const auto frame = Time::GetFrameNumber();
+	if (active.updateFrame == frame || active.usePending) return;
+	active.updateFrame = frame;
+	const float elapsed = active.elapsed + Time::GetDeltaTime();
+	active.usePending = HandMotion::HasCrossedUseTime(active.definition, active.previousElapsed, elapsed);
+	active.elapsed = elapsed;
+	if (active.usePending) active.elapsed = HandMotion::GetUseElapsed(active.definition);
+	active.previousElapsed = active.elapsed;
+}
+
+/**
+ * @details
+ * - 使用時刻に達しており、ゲーム時間が進んでいる場合だけ対象とカメラを取得する。
+ * - 配置済みの瓶の位置と、使用キーの前方向をワールドへ変換して Use へ渡す。
+ * - 使用結果を反映する前に再生状態を捨て、スロットから外した瓶へ同じ使用を繰り返さない。
+ */
+void PlayerInventory::UseHandMotionItem()
+{
+	if (!mActiveHandMotion || !mActiveHandMotion->usePending || Time::GetDeltaTime() <= 0.0f) return;
+	auto* item = GetSelectedItem();
+	auto* anchor = ResolveHoldAnchor();
+	Vector3 position;
+	Quaternion rotation;
+	if (!item || !anchor || !HandMotion::TryEvaluate(mActiveHandMotion->definition, mActiveHandMotion->elapsed, position, rotation))
+	{
+		mActiveHandMotion.reset();
+		return;
+	}
+	ItemUseContext context{};
+	context.user = mOwner;
+	context.useOrigin = item->GetOwner()->GetTransform()->GetWorldPosition();
+	// キーの前方向をカメラの回転でワールドへ移す。瓶のモデルの軸や Grip の向きは投擲方向へ混ぜない。
+	context.useDirection = Vector3::Transform(Vector3::UnitZ, rotation * anchor->GetWorldRotation());
+	mActiveHandMotion.reset();
+	const auto result = item->Use(context);
+	if (result == ItemUseResult::Consumed) RemoveSelectedItem(true);
+	else if (result == ItemUseResult::Released) RemoveSelectedItem(false);
+}
+
+void PlayerInventory::UpdateUnscaled()
+{
+	UpdateItemAim();
+}
+
+/**
+ * @details
+ * - 構え操作が押されているかを入力アクションから読み取る。
+ * - 所持する瓶ごとに、選択中で有効な瓶だけを構え中にし、他の瓶の予測線を消す。
+ */
+void PlayerInventory::UpdateItemAim()
+{
+	const bool aiming = InputAction::Pressed(Action::AimItem);
+	for (std::size_t index = 0; index < mSlots.size(); ++index)
+	{
+		if (auto* bottle = dynamic_cast<BottleItem*>(GetItemAt(index)))
+			bottle->SetAiming(aiming && index == mSelectedSlot && bottle->IsEnabled() &&
+				!bottle->GetOwner()->IsDestroyed() && bottle->GetOwner()->IsActive());
+	}
 }

@@ -8,6 +8,7 @@
 #include "LightComponent.h"
 #include "Component/Player/PlayerAnimator.h"
 #include "Component/Player/PlayerInventory.h"
+#include "Component/Item/BottleItem.h"
 #include "Component/Player/PlayerMover.h"
 #include "ComponentFactory.h"
 #include "InputAction.h"
@@ -52,6 +53,7 @@ using namespace DirectX::SimpleMath;
 /** @brief 手持ちアイテムのテストで、キーボードやゲームパッドの操作を再現する値をまとめる */
 namespace
 {
+	bool aimItemPressed = false; ///< 構えボタンを押している間だけ true
 	bool useItemTriggered = false; ///< 右手のアイテムを使う入力が発生したフレームか
 	bool toggleLighterTriggered = false; ///< ライターを点火・消火する入力が発生したフレームか
 	int useItemReads = 0; ///< 右手用アクションの問い合わせ回数
@@ -64,7 +66,10 @@ bool InputAction::sIsEnabled = true;
 void InputAction::Init(InputSystem*) {}
 void InputAction::Bind(Action, const Binding&) {}
 void InputAction::ChangeActionMap(ActionMap actionMap) { sCurrentActionMap = actionMap; }
-bool InputAction::Pressed(Action) { return false; }
+bool InputAction::Pressed(Action action)
+{
+	return sIsEnabled && sCurrentActionMap == ActionMap::Player && action == Action::AimItem && aimItemPressed;
+}
 bool InputAction::Released(Action) { return false; }
 float InputAction::GetAxis(Action) { return 0.0f; }
 DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return {0.0f, 0.0f}; }
@@ -1686,10 +1691,13 @@ namespace
 			"The held item must remain visible when the model has no final pose");
 		RequireGripAlignment(grip, targetWorld, "Fallback without a final pose");
 
+		// 投げる動きでは最終ポーズが必要なため、配置のフォールバック確認後に実モデルを戻す。
+		renderer->SetModel("Captive_Mesh_v01");
 		// 既存シーンの点灯状態に依存せず、閉じたモデルから点火時の差し替えを確認する。
 		auto* flame = item->FindFlameLight();
 		Require(flame && bottle->IsHeld(), "The lighter must have its flame light and the bottle must be held");
 		flame->SetEnabled(false);
+		aimItemPressed = true;
 		const Matrix gripBeforeIgnition = grip.GetWorldMatrix();
 		useItemTriggered = true;
 		toggleLighterTriggered = true;
@@ -1716,12 +1724,18 @@ namespace
 			"Both action triggers must be read once during repeated updates in a frame");
 		Require(item->IsLit() && item->IsHeld(),
 			"The simultaneous press must ignite the lighter and keep holding it");
-		Require(!bottle->IsInInventory() && inventory->GetSelectedItem() == crowbarItem,
-			"The simultaneous press must release the selected bottle and switch to the next right-hand slot");
 		Require(lighterRenderer->SaveComponent().at("ModelPass") == lighterSettings.at("OpenModelKey"),
 			"Ignition must switch to the open model");
 		RequireGripAlignment(grip, gripBeforeIgnition, "Lighter placement when the model changes");
 		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, LimbRole::LeftArm, 0.65f, 0.18f, 0.24f);
+		Require(bottle->IsHeld(), "The simultaneous press must begin winding up without releasing the bottle");
+		for (int frame = 0; frame < 60 && bottle->IsHeld(); ++frame)
+		{
+			StepRuntime(actor, FrameTime);
+			actor->LateUpdateRuntime();
+		}
+		Require(!bottle->IsInInventory() && inventory->GetSelectedItem() == crowbarItem,
+			"The simultaneous press must release the selected bottle and switch to the next right-hand slot");
 
 		constexpr float ScaleTolerance = 0.00001f;
 		Require((MathUtility::GetAxisScales(bottleTransform.GetWorldMatrix()) -
@@ -1741,6 +1755,189 @@ namespace
 	 * - 左右を付けた GameObject から Prefab を作り、実際の型登録で再生成する。
 	 * - Prefab の更新後も、保存した番号から左右のコンポーネントを探し直せることを確かめる。
 	 */
+
+	/**
+	 * @brief 実モデルと瓶の Prefab を使い、遅延投擲・取り消し・Pause と予測位置の一致を検証する
+	 * @param scene 配布 Player がいる Play 中のシーン
+	 * @param renderer 一人称のモーションを画像へ出力する描画先
+	 * @details
+	 * - 保存したモーションを復元し、重複した使用や同一フレームの更新で再生をやり直さないことを確認する。
+	 * - Pause 中の姿勢を保持し、再開後に一度だけ、使用キーに合わせた瓶の位置から投げる。
+	 * - 持ち替え・右腕の演出・瓶の破棄では投擲を取り消す。
+	 */
+	void TestBottleUseMotion(Scene& scene, Renderer& renderer)
+	{
+		auto* actor = scene.FindGameObject("Player");
+		auto* inventory = actor->GetComponent<PlayerInventory>();
+		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
+		auto* crowbar = scene.FindGameObject("Crowbar");
+		auto inventoryData = inventory->SaveComponent();
+		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
+		// 飛行の最初のステップを遮蔽物から離れた場所で比較し、部屋の壁への接触を混ぜない。
+		actor->GetTransform()->SetWorldPosition({0.0f, 1000.0f, 0.0f});
+		camera->GetTransform()->SetLocalRotation(Vector3::Zero);
+		const auto prepareBottle = [&]() -> BottleItem*
+		{
+			auto* object = PrefabUtility::InstantiatePrefab("BottlePrefab");
+			Require(object != nullptr, "Bottle prefab must instantiate");
+			scene.StartRuntime();
+			auto* bottle = object->GetComponent<BottleItem>();
+			Require(bottle && bottle->GetUseMotion(), "The production bottle must contain its throw motion");
+			const auto saved = bottle->SaveComponent();
+			bottle->LoadComponent(saved);
+			Require(bottle->SaveComponent() == saved, "Bottle motion keys and time curve must round-trip");
+			inventoryData["Slots"] = nlohmann::json::array({object->GetUUID(), crowbar->GetUUID()});
+			inventoryData["SelectedSlot"] = 0;
+			inventory->LoadComponent(inventoryData);
+			inventory->StartRuntime();
+			return bottle;
+		};
+		auto* bottle = prepareBottle();
+		aimItemPressed = false;
+		const auto tick = [&](float deltaTime)
+		{
+			Time::BeginFrame(deltaTime);
+			actor->UpdateRuntime();
+			actor->UpdateRuntime();
+			bottle->UpdateRuntime();
+			actor->LateUpdateRuntime();
+		};
+		const auto capture = [&](const wchar_t* filename)
+		{
+			renderer.BeginScenePass();
+			camera->GetComponent<CameraComponent>()->SetCamera(&renderer);
+			LightConstantBuffer lights{};
+			lights.cameraPosition = camera->GetTransform()->GetWorldPosition();
+			lights.ambientColor = Vector3(0.8f);
+			renderer.SetLightData(lights);
+			actor->Draw(&renderer);
+			bottle->GetOwner()->Draw(&renderer);
+			const auto path = std::filesystem::current_path().parent_path() / "x64" / "AimCheck" / filename;
+			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), GetBoundTarget().Get(),
+				GUID_ContainerFormatPng, path.c_str())), "Save first-person bottle motion");
+		};
+		tick(0.016f);
+		capture(L"bottle-held.png");
+		Require(!bottle->IsAiming() && bottle->GetTrajectoryPoints().empty() && !inventory->UseSelectedItem(),
+			"A bottle must neither show a trajectory nor throw without holding aim");
+		aimItemPressed = true;
+		inventory->UpdateUnscaled();
+		tick(0.1f);
+		Require(bottle->IsAiming() && bottle->IsHeld() && !bottle->GetTrajectoryPoints().empty() && bottle->GetAimElapsed() > 0.0f,
+			"Holding aim alone must raise the bottle and show its trajectory without throwing");
+		capture(L"bottle-aimed.png");
+		Require(inventory->UseSelectedItem() && !inventory->UseSelectedItem(), "Repeated use must not restart the wind-up");
+		tick(0.1f);
+		Require(bottle->IsHeld() && right->GetActivePriority() == LimbIKPriority::Use, "The right hand must wind up before release");
+		Require(!bottle->GetTrajectoryPoints().empty(), "The wind-up must retain its trajectory preview");
+		capture(L"bottle-wind-up.png");
+		const Vector3 predictedOrigin = bottle->GetTrajectoryPoints().front();
+		const Matrix beforePause = bottle->GetOwner()->GetTransform()->GetWorldMatrix();
+		auto& manager = SceneManager::GetInstance();
+		manager.RequestPausePlayMode();
+		manager.ApplyPendingChanges();
+		actor->UpdateEditor(1.0f);
+		actor->LateUpdateEditor(0.0f);
+		Require(bottle->IsHeld() && !inventory->UseSelectedItem(), "Pause must not use or restart the motion");
+		Require((beforePause.Translation() - bottle->GetOwner()->GetTransform()->GetWorldPosition()).Length() < 0.001f,
+			"Pause must retain the wind-up pose");
+		manager.RequestResumePlayMode();
+		manager.ApplyPendingChanges();
+		// 本番の Game::Update と同様、Play の次フレームでゲーム入力を有効に戻す。
+		InputAction::SetEnabled(true);
+		tick(0.2f);
+		capture(L"bottle-wind-up.png");
+		Require(bottle->IsHeld(), "Resuming must continue from the paused elapsed time");
+		tick(0.3f);
+		Require(!bottle->IsInInventory(), "A step across useTime must release the bottle");
+		capture(L"bottle-release.png");
+		const auto releasePosition = bottle->GetOwner()->GetTransform()->GetWorldPosition();
+		const float predictionError = (predictedOrigin - releasePosition).Length();
+		std::cout << "G-2 release origin error: " << predictionError << '\n';
+		Require(predictionError < 0.02f, "The actual release origin must match the preview at useTime");
+		const auto throwSettings = bottle->SaveComponent();
+		const auto expected = ProjectileMath::AdvanceFlight({releasePosition,
+			ProjectileMath::CalculateInitialVelocity(camera->GetTransform()->GetForward(),
+				throwSettings.at("ThrowAngle").get<float>(), throwSettings.at("ThrowForce").get<float>())},
+			throwSettings.at("Gravity").get<float>(), 0.01f);
+		StepRuntime(bottle, 0.01f);
+		Require((bottle->GetOwner()->GetTransform()->GetWorldPosition() - expected.position).Length() < 0.001f,
+			"The bottle must start flying on the next update in the key's forward direction");
+
+		for (const float pitch : {-20.0f, 20.0f})
+		{
+			bottle = prepareBottle();
+			camera->GetTransform()->SetLocalRotation(pitch, 0.0f, 0.0f);
+			Vector3 usePosition;
+			Quaternion useRotation;
+			const auto& motion = *bottle->GetUseMotion();
+			Require(HandMotion::TryEvaluate(motion, HandMotion::GetUseElapsed(motion), usePosition, useRotation), "Use key must evaluate");
+			const Vector3 origin = (bottle->GetHeldItemToAnchorMatrix(usePosition, useRotation) *
+				camera->GetTransform()->GetWorldMatrix()).Translation();
+			Require(inventory->UseSelectedItem(), "Looking up or down must allow the wind-up");
+			tick(0.6f);
+			const float error = (bottle->GetOwner()->GetTransform()->GetWorldPosition() - origin).Length();
+			std::cout << "G-2 release origin error at pitch " << pitch << ": " << error << '\n';
+			Require(!bottle->IsHeld() && error < 0.02f, "Looking up or down must release from the predicted reachable key");
+		}
+		camera->GetTransform()->SetLocalRotation(Vector3::Zero);
+
+		bottle = prepareBottle();
+		aimItemPressed = true;
+		Require(inventory->UseSelectedItem(), "Aiming must allow starting a throw");
+		tick(0.02f);
+		aimItemPressed = false;
+		inventory->UpdateUnscaled();
+		Require(!bottle->IsAiming() && bottle->GetTrajectoryPoints().empty(),
+			"Releasing aim must clear the preview immediately");
+		tick(0.6f);
+		Require(bottle->IsHeld() && right->GetActivePriority() == LimbIKPriority::Hold &&
+			bottle->GetAimElapsed() == 0.0f && !inventory->UseSelectedItem(),
+			"Releasing aim before useTime must cancel the throw and lower the bottle");
+
+		aimItemPressed = true;
+		tick(0.6f);
+		Require(bottle->IsHeld() && bottle->GetAimElapsed() > 0.0f, "Holding aim must settle at the ready pose");
+		// 本番と同じ次の描画フレームで、構え終わったポーズを確定してから記録する。
+		tick(1.0f / 60.0f);
+		capture(L"bottle-aimed-ready.png");
+		Require(inventory->UseSelectedItem(), "A fully aimed bottle must allow throwing");
+		tick(0.2f);
+		Require(!bottle->IsHeld(), "A ready bottle must throw from the raised pose without repeating the full wind-up");
+
+		bottle = prepareBottle();
+		Require(inventory->UseSelectedItem(), "The next wind-up must start");
+		inventory->SelectSlot(1);
+		inventory->SelectSlot(0);
+		tick(0.6f);
+		Require(bottle->IsHeld() && right->GetActivePriority() == LimbIKPriority::Hold,
+			"Switching away and back must cancel the original throw");
+
+		Require(inventory->UseSelectedItem(), "A fresh wind-up must start after cancellation");
+		Time::BeginFrame(0.6f);
+		actor->UpdateRuntime();
+		LimbIKRequest staging;
+		staging.priority = LimbIKPriority::Staging;
+		staging.space = LimbIKTargetSpace::ClipHandOffset;
+		staging.wristOffset = {0.0f, 0.1f, 0.0f};
+		staging.requester = crowbar->GetComponent<ItemComponent>();
+		right->Request(staging);
+		actor->LateUpdateRuntime();
+		Require(bottle->IsHeld() && right->GetActivePriority() == LimbIKPriority::Staging,
+			"Staging at the release frame must cancel the throw and keep the bottle in hand");
+		Matrix effector;
+		Require(right->TryGetEffectorWorldMatrix(effector), "Staging must yield a real hand pose");
+		auto* grip = scene.FindGameObjectByUUID(bottle->SaveComponent().at("GripPointUUID").get<std::string>());
+		RequireGripAlignment(*grip->GetTransform(), effector, "Bottle during staging cancellation");
+		tick(0.6f);
+		Require(bottle->IsHeld(), "A cancelled throw must not resume after staging ends");
+
+		Require(inventory->UseSelectedItem(), "A final wind-up must start");
+		bottle->GetOwner()->Destroy();
+		tick(0.6f);
+		Require(!inventory->GetSelectedItem(), "A destroyed bottle must cancel safely without using another slot");
+	}
+
 	void TestLimbIKPrefab()
 	{
 		auto* root = GameObject::Instantiate("E2BothArms");
@@ -1836,6 +2033,7 @@ namespace
 		TestHeldMinuteHandDoesNotRequestLimbIK(*scene);
 		TestLighterInventoryRules(*scene);
 		TestPlayerHeldItemFollowsFinalPose(*scene);
+		TestBottleUseMotion(*scene, renderer);
 
 		renderer.UninitWindow();
 		DestroyWindow(window);

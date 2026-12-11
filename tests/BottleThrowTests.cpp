@@ -5,6 +5,7 @@
 #include "Component/Item/BottleItem.h"
 #include "Component/NavMesh/NavMeshAgent.h"
 #include "Component/Player/PlayerInventory.h"
+#include "Component/Animation/Animator.h"
 #include "Component/Player/PlayerMover.h"
 #include "CapsuleCollider.h"
 #include "Asset/AssetRegistry.h"
@@ -317,6 +318,7 @@ namespace
 		bottleObject->StartRuntime();
 		bottle->SetInventoryState(true, room.camera->GetTransform());
 		Require(bottle->IsHeld(), "Bottle must be in hand");
+		bottle->SetAiming(true);
 		return bottle;
 	}
 
@@ -830,7 +832,15 @@ namespace
 		SoundRecorder recorder;
 		SoundEventSystem::GetInstance().AddObserver(&recorder);
 		Require(player->GetComponent<PlayerInventory>()->UseSelectedItem(), "Scene bottle throw must start");
-		Require(!bottle->IsHeld() && bottle->GetTrajectoryPoints().size() >= 2, "Thrown scene bottle must leave the hand");
+		Require(bottle->IsHeld(), "Using the bottle must begin the wind-up");
+		for (int frame = 0; frame < 120 && bottle->IsHeld(); ++frame)
+		{
+			Time::BeginFrame(1.0f / 60.0f);
+			player->GetComponent<PlayerInventory>()->UpdateRuntime();
+			player->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
+			player->GetComponent<PlayerInventory>()->LateUpdateRuntime(1.0f / 60.0f);
+		}
+		Require(!bottle->IsHeld(), "Thrown scene bottle must leave the hand at useTime");
 		for (int frame = 0; frame < 600 && recorder.events.empty(); ++frame)
 		{
 			StepRuntime(bottle, 1.0f / 60.0f);

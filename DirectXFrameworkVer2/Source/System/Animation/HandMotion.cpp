@@ -131,3 +131,16 @@ bool HandMotion::HasCrossedUseTime(const HandMotionDefinition& definition,
 	// 前回の時刻を含めないため、カーブが平坦で前回と同じ時刻でも使用時刻を再検出しない。
 	return !previousElapsed || GetMotionTime(definition, *previousElapsed) < definition.useTime;
 }
+
+/**
+ * @details
+ * - 定義の長さを調べ、長さが0なら開始時刻を返す。
+ * - 使用時刻の割合をカーブで逆引きし、再生開始からの秒数に戻す。
+ */
+float HandMotion::GetUseElapsed(const HandMotionDefinition& definition)
+{
+	const float duration = GetDuration(definition);
+	if (duration == 0.0f) return 0.0f;
+	if (!definition.curve) return definition.useTime;
+	return definition.curve->InverseEvaluate(definition.useTime / duration) * duration;
+}

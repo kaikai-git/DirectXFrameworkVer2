@@ -136,6 +136,7 @@ enum class Action
     Squat,                  ///< しゃがみ状態を切り替える
     Interact,               ///< 照準先のオブジェクトを調べる
     UseItem,                ///< 選択中のアイテムを使う
+    AimItem,                ///< 押している間だけ瓶を構える
     ToggleLighter,          ///< 左手のライターを点火・消火する
     SelectItemSlot,         ///< ホイールの回転量で所持スロットを切り替える
     SelectPreviousItemSlot, ///< 押した瞬間に前の所持スロットへ切り替える

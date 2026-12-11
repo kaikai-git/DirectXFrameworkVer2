@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
+#include "System/Animation/HandMotion.h"
 #include "GameObject/GameObjectReference.h"
 #include <cstddef>
 #include <cstdint>
@@ -23,6 +24,25 @@ class PlayerInventory : public Component
 	DECLARE_COMPONENT(PlayerInventory)
 
 private:
+	/** @brief 使用時刻までの再生と一度だけの使用を管理するため、開始時の定義・対象・経過時間を保持する */
+	struct ActiveHandMotion
+	{
+		HandMotionDefinition definition; ///< 再生途中の設定変更を受けない定義の写し
+		GameObjectReference item; ///< 動きを開始したアイテム
+		float elapsed = 0.0f; ///< カーブ適用前の経過秒数
+		std::optional<float> previousElapsed; ///< 前回の経過秒数。開始時は空
+		std::optional<std::uint64_t> updateFrame; ///< 同一フレームの二重進行を防ぐ番号
+		bool usePending = false; ///< 最終ポーズの配置後に一度だけ使うか
+	};
+	std::optional<ActiveHandMotion> mActiveHandMotion; ///< 実行中だけの手の動き。保存対象から除く
+
+	/** @brief 持ち替え・破棄・所持解除で無効になった手の動きを取り消す @return 有効な動きが残っていれば true */
+	bool ValidateHandMotion();
+	/** @brief 手のモーションをフレームごとに進め、使用時刻を通過したらそのポーズで待つ */
+	void UpdateHandMotion();
+	/** @brief 最終ポーズの手に瓶を置いた後、予約された使用を一度だけ行う */
+	void UseHandMotionItem();
+
 	std::vector<GameObjectReference> mSlots;       //各スロットが参照するアイテムのゲームオブジェクト
 	std::vector<std::string> mLoadedSlotUUIDs;    //全オブジェクトの読み込み完了後に解決するスロットUUID
 	GameObjectReference mLighter;                 //左手に持つライターの参照。右手のスロットとは別に保存する
@@ -64,6 +84,8 @@ private:
 	void RemoveUnavailableLighter();
 	/** @brief 点火・消火の入力を左手のライターへ渡す */
 	void UpdateLighterInput();
+	/** @brief 構えボタンと選択状態を、所持する瓶の構え・予測線へ反映する */
+	void UpdateItemAim();
 	/** @brief 左右の持ち物から手先の目標と指の握りの強さを渡す */
 	void UpdateHandRequests();
 	/**
@@ -100,6 +122,7 @@ public:
 
 	void StartRuntime() override;
 	void UpdateRuntime() override;
+	void UpdateUnscaled() override;
 	void UpdateEditor(float deltaTime) override;
 	void LateUpdateRuntime(float deltaTime) override;
 	void LateUpdateEditor(float deltaTime) override;
@@ -111,7 +134,10 @@ public:
 	bool TryAddItem(ItemComponent* item);
 	//指定したスロットを選択する
 	bool SelectSlot(std::size_t slotIndex);
-	//選択中のアイテム固有処理を実行する
+	/**
+	 * @brief 選択中のアイテムを使用し、手のモーションがあれば先に再生を始める
+	 * @return 即時の使用またはモーションの開始に成功した場合は true
+	 */
 	bool UseSelectedItem();
 
 	ItemComponent* GetSelectedItem() const;

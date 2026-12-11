@@ -1,11 +1,12 @@
 ﻿#pragma once
 #include "ItemComponent.h"
+#include "System/Animation/HandMotion.h"
 #include "Physics/Physics.h"
 #include "Physics/ProjectileMath.h"
 #include "TrajectoryRibbonRenderer.h"
 #include <vector>
 
-//投げると割れる瓶のアイテム、音でNPCを引き寄せる
+/** @brief 投擲前の手の動きと軌道予測、飛行、破損音による敵の誘導を扱う瓶のアイテム */
 class BottleItem : public ItemComponent
 {
 	DECLARE_COMPONENT(BottleItem)
@@ -19,6 +20,11 @@ class BottleItem : public ItemComponent
 	};
 
 
+	std::optional<HandMotionDefinition> mThrowMotion; ///< Prefab に保存する、カメラ基準の投げる手の動き
+	bool mIsAiming = false; ///< 構え操作中か。保存せず、持ち主の入力から決める
+	float mAimElapsed = 0.0f; ///< 構えへ上げ下げするモーションの経過秒数
+	/** @brief 手持ち中の構えポーズを進め、解除したら持ち始めのポーズへ戻す @param deltaTime ゲームの経過秒数 */
+	void UpdateAim(float deltaTime);
 	BottleState mState = BottleState::Wait;
 	float mThrowForce = 130.0f; //投げる力（初速）。重力と合わせて、室内で弧が見える距離に落ちるよう調整している
 	float mThrowRotateSpeed = 720.0f; //投げている間の前転速度（毎秒2回転）
@@ -61,11 +67,12 @@ class BottleItem : public ItemComponent
 	/** @brief 予測線を表示する状態か調べる @return 構えていて投擲前の場合はtrue */
 	bool IsTrajectoryVisible() const;
 	/**
-	 * @brief 今この瞬間に投げた場合の投擲開始時の位置と速度を求める
+	 * @brief 使用時刻に瓶を離す位置・向きと、投擲開始時の速度を求める
 	 * @param outData 投擲開始時の位置と速度
+	 * @param rotation 使用時刻に予測する瓶のワールド回転
 	 * @return 手持ち位置から投げる向きを決められた場合はtrue
 	 */
-	bool TryGetReleaseData(ProjectileMath::ProjectileData& outData) const;
+	bool TryGetReleaseData(ProjectileMath::ProjectileData& outData, DirectX::SimpleMath::Quaternion& rotation) const;
 	/**
 	 * @brief 飛行中の衝突判定に使うColliderの姿勢を作る
 	 * @param position 瓶の基点のワールド座標
@@ -126,6 +133,16 @@ public:
 	 */
 	BottleItem(GameObject* owner, int updateOrder = 20);
 	void UpdateRuntime() override;
+	/** @brief 構えの有無を設定し、解除時は予測線をすぐに消す @param aiming 構え中なら true */
+	void SetAiming(bool aiming);
+	bool IsAiming() const { return mIsAiming; }
+	float GetAimElapsed() const { return mAimElapsed; }
+	/** @brief 構えの途中または解除中の手先のポーズを求める @param position カメラ基準の手先の位置 @param rotation カメラ基準の手先の向き @return 有効な構えポーズがあれば true */
+	bool TryGetAimPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Quaternion& rotation) const;
+	const HandMotionDefinition* GetUseMotion() const override { return mThrowMotion ? &*mThrowMotion : nullptr; }
+	void LoadComponent(const nlohmann::json& data) override;
+	nlohmann::json SaveComponent() override;
+	void DebugComponent() override;
 	/**
 	 * @brief 投擲前の置かれた瓶だけを取得可能にする
 	 *

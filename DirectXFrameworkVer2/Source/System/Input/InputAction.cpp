@@ -189,6 +189,24 @@ void InputAction::Init(InputSystem* system)
 		padUseItem.bindingValue = ButtonBinding{ GamePadButton::X };
 		padUseItem.deviceType = DeviceType::GamePad;
 		Bind(Action::UseItem, padUseItem);
+		// 構え中も右スティックから指を離さず投げられるよう、RTでも使用できるようにする。
+		padUseItem.bindingValue = ButtonBinding{ GamePadAnalogCode::RightTrigger };
+		Bind(Action::UseItem, padUseItem);
+	}
+
+	// 瓶の構えは押している間だけ有効にし、マウスとゲームパッドで同じアクションへ割り当てる。
+	{
+		Binding mouseAim;
+		mouseAim.actionMap = ActionMap::Player;
+		mouseAim.actionType = ActionType::Button;
+		mouseAim.bindingValue = ButtonBinding{ MouseButton::Right };
+		mouseAim.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::AimItem, mouseAim);
+
+		Binding padAim = mouseAim;
+		padAim.bindingValue = ButtonBinding{ GamePadAnalogCode::LeftTrigger };
+		padAim.deviceType = DeviceType::GamePad;
+		Bind(Action::AimItem, padAim);
 	}
 
 	// 十字キーの上は、UIマップでは項目選択、プレイヤーマップでは左手のライターに使う。

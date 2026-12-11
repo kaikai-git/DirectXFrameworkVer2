@@ -361,3 +361,20 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - フェーズ0からの既存58本は47成功・11失敗で、F-7 のテスト名・失敗項目・終了コードと一致した。フェーズ0の個別倍率1・2との差は、机のテストが成功したことと DebugScene の失敗項目がオブジェクト数になったことの既知2件。古時計のアクセス違反は Renderer::CreateVertexShader の841行で一致した。ライターのテストは既知の失敗を出力し、終了処理中に表示されたアサーションを「中止」で閉じた後、記録どおり終了コード3を返した。
 - 現行の作業ツリーで G-1 の前後を個別に比較したテスト4本も一致した。追加の既存失敗は、指の役割の Inspector 表示と AlphaScene の Player の Unlit 保存値。個別倍率1・2を含む姿勢・イベント・攻撃・シーン保存の出力11件はバイト単位で一致した。記録は x64/AnimationImplementation/G-1。
 - ゲームへの接続と瓶を振りかぶって投げる動きの試遊は G-2 で行う。
+
+## G-2 瓶を投げる手のモーション
+
+- G-2 ／ 変える＋データ。BottleItem に ThrowMotion の読み書きと Inspector のキー・緩急編集を追加し、BottlePrefab と AlphaScene・NPCTestScene の瓶4本へ定義を設定した。0.48秒で右手を振りかぶり、使用時刻の姿勢から投げる。
+- PlayerInventory は定義とアイテムの UUID を再生開始時に保持する。Use 優先度で右腕へ目標を渡し、LateUpdateRuntime で最終ポーズへ瓶を置いてから Use を一度だけ呼ぶ。同一フレームの重複更新と再入力で再生をやり直さず、飛行は次の通常更新から始まる。持ち替え・瓶の破棄・演出による右腕の使用で取り消し、演出中も瓶は最終ポーズの手について行く。Pause では経過時間を保持する。
+- HandMotion に GetUseElapsed を追加した。大きなフレーム時間で使用時刻を飛び越えた場合も、逆引きした使用ポーズで待ってから投げる。手持ち配置と予測は ItemComponent の同じ Grip 変換を使う。正面・上下20度で腕が届くキーへ調整し、予測位置と実際の放出位置の差は最大約0.000103ゲーム単位だった。
+- VS2022 の Debug・Release x64 ビルドと、両構成の Title → LoadingScene → AlphaScene 初回描画 → Warden 初回攻撃の確認に成功した。起動中の本体とのリンク競合を避け、検証用の出力先 x64/G2Check と x64/G2CheckRelease を使用した。外部ライブラリの PDB に関する既知の LNK4099 が出た。
+- HandMotionTests・LimbIKTests・PrefabTests・EditorStateTests に成功した。LimbIKTests は使用の重複、同一フレームの更新、Pause・再開、3つの取り消し、左手の点火との同時操作、使用位置と次フレームの飛行を検証した。一人称の手持ち・振りかぶり・放出の画像も確認した。
+- BottleThrowTests は基準記録 AnimationBaselineRuns.json と同じ「Spawn room must have a floor and a ceiling」で失敗した。AnimationBaselineTests は採取に成功し、比較ランナーは AlphaScene の EnemyAnimator.PlayerAttackAnimation1 の配布設定確認で停止した。既存の敵攻撃変更のリバートにより、現行 EnemyAnimator がこの保存キーを出力しないため。G-2 の変更で敵の攻撃設定は編集していない。
+- 検証ログと比較画像は x64/AnimationImplementation/G-2 に保存した。試遊では瓶を選んで使い、左手のライターと同時に使う、途中で持ち替える、Pause・再開する場合も確認する。投げる速さ・手の軌道は BottleItem の Inspector で調整できる。G-2 の停止点。
+
+### G-2 追加調整　瓶の構え操作
+
+- 瓶は右クリックまたは LT を押している間だけ構える。構え中に左クリック・RT・X の使用入力で投げる。入力アクション AimItem とゲームパッドのトリガー押下・押し始め・解除判定を追加し、操作ガイドにも反映した。
+- 構え中だけ予測線を表示し、瓶の手先は既存の ThrowMotion の使用直前のキーまで進めて保持する。使用時はその経過から再生を続ける。構え解除では予測線をすぐ消し、使用前の投擲を取り消して手を下ろす。持ち替え時は非選択の瓶の構え状態も戻す。
+- G-2 はユーザーの指示でコミットを解除し、作業ツリーの変更として保持する。検証ログと一人称の構え画像は x64/AimCheck に保存する。
+- 構えの追加調整では Debug・Release x64 のビルド、LimbIKTests の構えなし・長押し・解除・構え済み投擲・Pause・従来の取り消し条件、EditorStateTests が成功した。BottleThrowTests は基準と同じ開始地点の床・天井確認で停止した。検証用の出力先は x64/AimCheck と x64/AimCheckRelease。

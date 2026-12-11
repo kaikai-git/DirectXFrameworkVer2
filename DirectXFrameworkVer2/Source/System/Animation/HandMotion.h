@@ -50,6 +50,13 @@ namespace HandMotion
 	float GetDuration(const HandMotionDefinition& definition);
 
 	/**
+	 * @brief 使用時刻のポーズを評価するため、カーブ適用前の経過秒数を取得する
+	 * @param definition 使用時刻と緩急を持つモーション定義
+	 * @return 使用時刻へ最初に達する経過秒数。長さが0または無効なら0
+	 */
+	float GetUseElapsed(const HandMotionDefinition& definition);
+
+	/**
 	 * @brief 同じ再生の前回と今回の間に、アイテムを使う時刻へ達したかを調べる
 	 * @param definition アイテムを使う時刻を含むモーション定義
 	 * @param previousElapsed 前回のカーブ適用前の経過秒数。初回だけ nullopt

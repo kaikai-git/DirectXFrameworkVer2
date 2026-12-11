@@ -292,3 +292,20 @@ void ItemComponent::SetColliderEnabled(bool enabled)
 		}
 	}
 }
+
+/**
+ * @details
+ * - Grip の行列を取得し、原点から Grip までの距離へ手持ち倍率を反映する。
+ * - Grip の逆変換を手先の目標へ掛け、手持ちの配置と使用前の予測に共通の持ち物の行列を返す。
+ */
+DirectX::SimpleMath::Matrix ItemComponent::GetHeldItemToAnchorMatrix(const DirectX::SimpleMath::Vector3& position,
+	const DirectX::SimpleMath::Quaternion& rotation) const
+{
+	using namespace DirectX::SimpleMath;
+	Matrix gripToItem = Matrix::Identity;
+	TryGetGripToItemMatrix(gripToItem);
+	// 原点から Grip までの距離は、手持ちの拡大率に応じて変わる。
+	const Vector3 heldScale = mTransform ? mTransform->GetLocalScale() : mHeldScale;
+	gripToItem.Translation(gripToItem.Translation() * heldScale);
+	return gripToItem.Invert() * Matrix::CreateFromQuaternion(rotation) * Matrix::CreateTranslation(position);
+}

@@ -9,6 +9,7 @@
 #include <string>
 
 class Transform;
+struct HandMotionDefinition;
 
 /**
  * @brief 取得・所持・使用・投擲に共通するアイテムの基底コンポーネント
@@ -122,6 +123,17 @@ public:
 	 * @return グリップポイントにアイテム直下の有効な子オブジェクトが設定されていて、行列を取得できた場合はtrue
 	 */
 	bool TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const;
+
+	/** @return 使用前に再生する手のモーション定義。即時に使うアイテムでは nullptr */
+	virtual const HandMotionDefinition* GetUseMotion() const { return nullptr; }
+	/**
+	 * @brief 手先の目標に Grip を重ねる、カメラ基準の持ち物の行列を求める
+	 * @param position カメラから見た手先の位置
+	 * @param rotation カメラから見た手先の向き
+	 * @return 手持ち倍率を反映した Grip の逆変換と手先の目標を合成した行列。拡大率は含まない
+	 */
+	DirectX::SimpleMath::Matrix GetHeldItemToAnchorMatrix(const DirectX::SimpleMath::Vector3& position,
+		const DirectX::SimpleMath::Quaternion& rotation) const;
 
 	/** @return Grip の参照が設定されている場合はtrue */
 	bool HasGripPoint() const { return !mGripPoint.GetUUID().empty(); }
