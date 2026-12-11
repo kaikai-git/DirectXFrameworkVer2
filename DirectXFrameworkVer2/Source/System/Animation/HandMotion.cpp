@@ -1,4 +1,5 @@
 ﻿#include "HandMotion.h"
+#include "Physics/MathUtility.h"
 #include <algorithm>
 #include <cmath>
 
@@ -7,11 +8,6 @@ using namespace DirectX::SimpleMath;
 /** @brief 手先のモーションを補間するために、定義とキーフレームの時刻・回転を扱う処理 */
 namespace
 {
-	bool IsFinite(const Vector3& vector)
-	{
-		return std::isfinite(vector.x) && std::isfinite(vector.y) && std::isfinite(vector.z);
-	}
-
 	/**
 	 * @brief 手先を補間し、使用時刻を比較できるモーション定義かを調べる
 	 * @param definition 検証するモーション定義
@@ -31,7 +27,7 @@ namespace
 		{
 			// 時刻が重複すると補間区間の長さが0になるため、順番と併せて検証する。
 			if (!std::isfinite(key.time) || key.time < 0.0f || key.time <= previousTime ||
-				!IsFinite(key.position) || !IsFinite(key.rotation)) return false;
+				!MathUtility::IsFinite(key.position) || !MathUtility::IsFinite(key.rotation)) return false;
 			previousTime = key.time;
 		}
 		return definition.useTime <= previousTime;
