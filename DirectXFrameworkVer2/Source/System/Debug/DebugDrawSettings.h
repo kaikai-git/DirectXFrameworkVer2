@@ -67,7 +67,7 @@ private:
 
 	/**
 	 * @brief ビューごとの初期設定を作る
-	 * @return すべてのビューを表示し、カテゴリは敵の巡回・捜索用グリッドのノードだけを表示する設定
+	 * @return すべてのビューとカテゴリを表示する設定
 	 */
 	static std::array<ViewSettings, ViewCount> CreateDefaultViewSettings();
 

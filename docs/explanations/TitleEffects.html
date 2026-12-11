@@ -291,7 +291,7 @@ svg .faint { opacity: .5; }
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 760 300" role="img" aria-label="1滴の流れ。GravityDropEmitterのUpdateRuntimeが時間を固定ステップに分け、Stepが滴を発生させて落とし、液面の高さに来たらRaycastする。当たったらRippleSurfaceのAddImpactに着水点を渡して波紋を登録し、ParticleEmitterのEmitAtで飛沫を出す。RippleSurfaceはUpdateRuntimeで波紋の経過時間を進め、Drawで定数バッファに入れてRippleSurfacePixelShaderで描く。滴はGravityDropEmitterのDrawTransparentで描く。" style="max-width:760px">
+  <svg viewBox="0 0 760 300" role="img" aria-label="滴の移動区間を液面モデルに対して調べ、着水点から波紋と飛沫を出す。MeshRendererで液面を描き、滴は半透明パスで描く。" style="max-width:760px">
     <defs>
       <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
     </defs>
@@ -305,7 +305,7 @@ svg .faint { opacity: .5; }
     <text x="46" y="141" class="small mono t-muted">SpawnDrop</text>
     <rect x="34" y="158" width="302" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
     <text x="46" y="176" class="small bold">③ 落として、液面に当たったか調べる（5.3）</text>
-    <text x="46" y="193" class="small mono t-muted">Step → Physics::Raycast</text>
+    <text x="46" y="193" class="small mono t-muted">Step → TryImpact</text>
     <rect x="34" y="226" width="302" height="44" rx="4" class="f-bg s-ink"/>
     <text x="46" y="244" class="small bold">⑦ 滴を描く（5.4）</text>
     <text x="46" y="261" class="small mono t-muted">DrawTransparent（Streak）</text>
@@ -314,13 +314,13 @@ svg .faint { opacity: .5; }
     <text x="424" y="42" class="mono bold">RippleSurface</text>
     <rect x="424" y="54" width="302" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
     <text x="436" y="72" class="small bold">④ 着水点を波紋として登録する（6章）</text>
-    <text x="436" y="89" class="small mono t-muted">AddImpact → TryGetSurfaceWorld</text>
+    <text x="436" y="89" class="small mono t-muted">TryImpact → RaycastMesh</text>
     <rect x="424" y="106" width="302" height="44" rx="4" class="f-bg s-ink"/>
     <text x="436" y="124" class="small bold">⑤ 波紋の経過時間を進める（6.3）</text>
     <text x="436" y="141" class="small mono t-muted">UpdateRuntime</text>
     <rect x="424" y="158" width="302" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
     <text x="436" y="176" class="small bold">⑥ 液面を描く（7章）</text>
-    <text x="436" y="193" class="small mono t-muted">Draw → RippleSurfacePixelShader</text>
+    <text x="436" y="193" class="small mono t-muted">Draw → MeshRenderer::Draw</text>
 
     <rect x="410" y="232" width="330" height="50" rx="6" class="f-code s-line"/>
     <text x="424" y="254" class="mono bold small">ParticleEmitter（BloodPoolに付いている）</text>
@@ -337,18 +337,18 @@ svg .faint { opacity: .5; }
 <ol class="flow">
   <li><span><strong>シーンの配置を知る</strong></span><span class="ref">TitleScene.json</span><span class="exit">カメラ・敵・ライト・血だまりがどこにあるか。→ <a href="#layout">3章</a></span></li>
   <li><span><strong>影を落とすライトを選ぶ</strong></span><span class="ref">LightManager.cpp:75</span><span class="exit"><code>CastShadow</code> が false のライトには、影マップの枠を割り当てない。→ <a href="#shadow">4章</a></span></li>
-  <li class="core"><span><strong>滴を落として、液面との当たりを調べる</strong></span><span class="ref">GravityDropEmitter.cpp:136</span><span class="exit">固定ステップ、発生位置のばらつき、すり抜けないRaycast。→ <a href="#drop">5章</a></span></li>
-  <li class="core"><span><strong>着水点を液面の座標に直して登録する</strong></span><span class="ref">RippleSurface.cpp:123</span><span class="exit">BoxColliderの上面を液面にする座標変換と、楕円の内側かの判定。→ <a href="#surface">6章</a></span></li>
-  <li class="core"><span><strong>波紋で法線を傾けて光らせる</strong></span><span class="ref">RippleSurfacePixelShader.hlsl:33</span><span class="exit">波の形（包絡線）と、法線・フレネル。→ <a href="#shader">7章</a></span></li>
+  <li class="core"><span><strong>滴を落として、液面との当たりを調べる</strong></span><span class="ref">GravityDropEmitter::Step</span><span class="exit">固定ステップ、発生位置のばらつき、すり抜けないRaycast。→ <a href="#drop">5章</a></span></li>
+  <li class="core"><span><strong>着水点を液面の座標に直して登録する</strong></span><span class="ref">RippleSurface::TryImpact</span><span class="exit">描画する三角形と滴のレイの交点を、波紋に使う液面UVへ変換する。→ <a href="#surface">6章</a></span></li>
+  <li class="core"><span><strong>波紋で法線を傾けて光らせる</strong></span><span class="ref">RippleSurfacePixelShader.hlsl:37</span><span class="exit">波の形（包絡線）と、法線・フレネル。→ <a href="#shader">7章</a></span></li>
   <li><span><strong>飛沫とPause</strong></span><span class="ref">ParticleEmitter.cpp:80</span><span class="exit"><code>EmitAt</code> の追加と、Pauseでパーティクルを消さない変更。→ <a href="#splash">8章</a></span></li>
 </ol>
 
 <h2 id="layout"><span class="n">3</span>シーンの組み立て</h2>
-<p>家のメッシュ（<code>HouseFloor</code>・<code>HouseKitchen</code>・<code>HouseKitchenFront</code>・<code>HouseKitchenWindowFrame</code>・<code>HouseHallNorth</code>・<code>HouseInteriorNorth</code>）は、すべて原点に縮尺5で置いてあります。その中に、流し台・裸電球・敵・ライト2つ・カーテン・血だまりを置きました。</p>
+<p>家のメッシュ（<code>HouseFloor</code>・<code>HouseKitchen</code>・<code>HouseKitchenFront</code>・<code>HouseKitchenWindowFrame</code>・<code>HouseHallNorth</code>）は、すべて原点に縮尺5で置いてあります。窓には室内へ開く窓枠とカーテンレールを足し、台所の天井には既存の屋根モデルから取り出した一面を使っています。窓の外には樹木、林の遠景、夜空を置きました。既存の屋内の壁は、タイトルの窓を塞いでいたためタイトルシーンの配置から外しています。</p>
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 760 470" role="img" aria-label="上から見た配置。下にカメラ（81, 177）があり、上（-Z）を向いている。視野の中に、左手前にカーテン、中央に血だまりと真上の滴の発生元、右寄りに流し台がある。右下の逆光のスポットライト（0, 178）から、視野の外にいる敵（17, 140）へ光が当たり、その先の奥に影が落ちる。上の窓の近くに青い補助光（55, 117）があり、部屋の中を照らす。" style="max-width:760px">
+  <svg viewBox="0 0 760 470" role="img" aria-label="上から見た配置。下にカメラ（80.13, 168.93）があり、上（-Z）を向いている。視野の中に、窓とカーテン、手前の血だまりと真上の滴の発生元がある。右下の逆光のスポットライト（0, 178）から、視野の外にいる敵（17, 140）へ光が当たり、その先の奥に影が落ちる。上の窓の近くに青い補助光があり、部屋の中を照らす。" style="max-width:760px">
     <defs>
       <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
       <marker id="a3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-amb"/></marker>
@@ -360,28 +360,25 @@ svg .faint { opacity: .5; }
     <!-- カメラ -->
     <rect x="102" y="410" width="24" height="18" rx="3" class="f-acc"/>
     <line x1="114" y1="410" x2="138" y2="333" class="s-acc" stroke-width="1.5" marker-end="url(#a3b)"/>
-    <text x="134" y="446" class="small bold t-acc">Camera0（81, 0.55, 177）</text>
+    <text x="134" y="446" class="small bold t-acc">Camera0（80.13, −8.75, 168.93）</text>
     <text x="134" y="462" class="small t-muted">視野はおおよそ</text>
     <!-- カーテン -->
     <path d="M84,150 q5,-7 10,0 t10,0 t10,0 t10,0 t10,0 t10,0" class="s-ink" stroke-width="2"/>
-    <text x="40" y="132" class="small bold">TitleCurtain（81, 26.5, 132）</text>
+    <text x="40" y="132" class="small bold">TitleCurtain（59.16, 30.38, 126.48）</text>
     <!-- 補助光 -->
     <circle cx="270" cy="60" r="7" class="f-acc"/>
     <line x1="270" y1="60" x2="246" y2="108" class="s-acc" stroke-width="1.5" marker-end="url(#a3b)"/>
-    <text x="282" y="50" class="small bold t-acc">TitleWindowFill（55, 4, 117）</text>
+    <text x="282" y="50" class="small bold t-acc">TitleWindowFill（52.5, 4.9, 123.95）</text>
     <text x="282" y="66" class="small t-muted">青い補助光・影なし</text>
     <!-- 電球 -->
     <circle cx="294" cy="100" r="5" class="f-bg s-muted" stroke-width="1.2"/>
     <text x="304" y="104" class="small t-muted">KitchenCeilingLamp（メッシュだけ）</text>
-    <!-- 流し台 -->
-    <rect x="286" y="204" width="40" height="24" rx="2" class="f-bg s-ink" stroke-width="1.2"/>
-    <text x="286" y="246" class="small">KitchenSink</text>
     <!-- 血だまり -->
     <ellipse cx="210" cy="258" rx="57" ry="48" class="f-warn-soft s-warn" stroke-width="1.3"/>
     <circle cx="210" cy="258" r="4" class="f-warn"/>
     <circle cx="210" cy="258" r="14" class="s-warn" stroke-width="1"/>
-    <text x="210" y="322" text-anchor="middle" class="small bold t-warn">BloodPool（65, -10.28, 150）</text>
-    <text x="210" y="338" text-anchor="middle" class="small t-muted">19×16。真上 y=20 に BloodDrip</text>
+    <text x="210" y="322" text-anchor="middle" class="small bold t-warn">BloodPool（70.1, -10.28, 150）</text>
+    <text x="210" y="338" text-anchor="middle" class="small t-muted">19×22。真上 y=20 に BloodDrip</text>
     <!-- 敵 -->
     <circle cx="498" cy="198" r="9" class="f-ink"/>
     <text x="514" y="196" class="small bold">TitleWarden（17, -10.3, 140）</text>
@@ -409,11 +406,16 @@ svg .faint { opacity: .5; }
   <tbody>
     <tr><td><code>TitleWarden</code></td><td>SkeletalMeshRenderer（影を落とす）・Animator</td><td>影を作るためだけの敵。<code>Warden_Idle_v26</code> を0.65倍でループし、影をゆっくり揺らす</td></tr>
     <tr><td><code>TitleBacklight</code></td><td>LightComponent（スポット、影あり）</td><td>敵の後ろ上から当てる暖色の逆光。内側18°・外側44°、照射距離133、強さ8</td></tr>
-    <tr><td><code>TitleWindowFill</code></td><td>LightComponent（スポット、影なし）</td><td>窓の側から部屋の中を照らす青い補助光。内側30°・外側53°、照射距離84、強さ7.5</td></tr>
-    <tr><td><code>TitleCurtain</code></td><td>CurtainRenderer</td><td>窓のカーテン。風の向き (0, 0, -1)、強さ7.5、乱れ0.58。Edit中もプレビューする</td></tr>
-    <tr><td><code>BloodPool</code></td><td>BoxCollider・RippleSurface・ParticleEmitter</td><td>BoxCollider（19×0.1×16）の上面が液面になる。飛沫は同じGameObjectのParticleEmitterから出す</td></tr>
+    <tr><td><code>TitleWindowFill</code></td><td>LightComponent（スポット、影なし）</td><td>窓の下枠から床を照らす補助光。内側25°・外側52°、照射距離70、強さ5.5</td></tr>
+    <tr><td><code>TitleOpenWindow</code></td><td>MeshRenderer</td><td>既存の外枠に合わせた窓の桟と、室内側へ開いた窓枠を描く</td></tr>
+    <tr><td><code>TitleNightSky</code>・<code>TitleForest</code>で始まるGameObject</td><td>MeshRenderer</td><td>窓越しに見える夜空と、距離を変えて配置した樹木・林を描く</td></tr>
+    <tr><td><code>TitleExteriorMoonlight</code>・<code>TitleNightSkyLight</code></td><td>LightComponent（スポット、影なし）</td><td>前者は樹木を照らす。後者は夜空モデルの子で、ロゴの上に見える月の中心に向けて光を当てる。夜空を動かすとライトも追従する</td></tr>
+    <tr><td><code>TitleCurtain</code>・<code>TitleCurtainLeft</code></td><td>CurtainRenderer</td><td>窓の左右に寄せた古布。左は開き窓に触れないよう幅を狭くし、風の強さを3.1に設定。右の風の強さは4.8</td></tr>
+    <tr><td><code>TitleLeftCurtainFill</code></td><td>LightComponent（スポット、影なし）</td><td>左の布を斜めから淡い青で照らし、暗い室内でもひだを見せる</td></tr>
+    <tr><td><code>TitleCurtainRod</code>・左右の吊り輪</td><td>MeshRenderer</td><td>レールは窓の全幅をまたぎ、外枠より上の室内壁に左右の受け金具で固定する。左右5個ずつのリングがそれぞれの布の上端を支える</td></tr>
+    <tr><td><code>BloodPool</code></td><td>RippleSurface・ParticleEmitter</td><td>MeshRendererを継承したRippleSurfaceが、19×22に拡大した液面モデルを描く。飛沫は同じGameObjectのParticleEmitterから出す</td></tr>
     <tr><td><code>BloodDrip</code></td><td>GravityDropEmitter</td><td>血だまりの30上から滴を落とす。着水先として <code>BloodPool</code> をUUIDで参照する</td></tr>
-    <tr><td><code>KitchenSink</code>・<code>KitchenCeilingLamp</code></td><td>MeshRenderer（影を落とさない）</td><td>見た目だけの小物。裸電球はメッシュだけで、光源ではない</td></tr>
+    <tr><td><code>KitchenCeilingLamp</code></td><td>MeshRenderer（影を落とさない）</td><td>見た目だけの小物。裸電球はメッシュだけで、光源ではない</td></tr>
   </tbody>
 </table>
 </div>
@@ -523,11 +525,11 @@ svg .faint { opacity: .5; }
 
 <div class="wrap">
 <h3><span class="n">5.3</span>液面をすり抜けないように調べる</h3>
-<p><code>Step</code> は、滴ごとに「このステップでどれだけ落ちるか」を等加速度運動の式で求め、その区間に液面があるかを <code>Physics::Raycast</code> で調べます。</p>
+<p><code>Step</code> は、滴ごとに「このステップでどれだけ落ちるか」を等加速度運動の式で求め、<code>RippleSurface::TryImpact</code> にその区間を渡して、液面モデルとの交差を調べます。</p>
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 760 270" role="img" aria-label="3つの場面。左は移動先の点だけを調べる場合で、前の位置も移動先も液面の外なので、薄い液面を通り抜けてしまう。中央は前の位置から移動距離だけ下へレイを飛ばす場合で、レイが液面と交わるので着水を検出できる。右は、液面の下端から上端の高さの範囲に入るステップだけレイを飛ばし、それより上では物理の問い合わせを省くことを示す。" style="max-width:760px">
+  <svg viewBox="0 0 760 270" role="img" aria-label="左は移動先だけを調べると薄い液面をすり抜ける例。中央は移動区間をレイにして着水を検出する例。右は、レイがモデルのBoundsに届くかを調べて三角形の判定を絞る例。" style="max-width:760px">
     <defs>
       <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-acc"/></marker>
     </defs>
@@ -544,46 +546,38 @@ svg .faint { opacity: .5; }
     <circle cx="380" cy="90" r="6" class="f-acc"/>
     <line x1="380" y1="96" x2="380" y2="204" class="s-acc" stroke-width="2" marker-end="url(#a6)"/>
     <circle cx="380" cy="146" r="5" class="f-warn"/>
-    <text x="392" y="140" class="small">hit.distance</text>
+    <text x="392" y="140" class="small">着水点</text>
     <text x="392" y="190" class="small mono t-muted">distance</text>
     <text x="380" y="250" text-anchor="middle" class="small bold t-ok">当たる</text>
 
-    <text x="620" y="26" text-anchor="middle" class="small bold">高さで先に絞る</text>
+    <text x="620" y="26" text-anchor="middle" class="small bold">Boundsで先に絞る</text>
     <rect x="540" y="146" width="160" height="8" class="f-warn-soft s-warn"/>
     <rect x="530" y="140" width="180" height="20" class="f-amb-soft" opacity=".6"/>
     <circle cx="620" cy="50" r="5" class="f-acc"/>
     <circle cx="620" cy="80" r="5" class="f-acc"/>
     <circle cx="620" cy="118" r="5" class="f-acc"/>
-    <text x="636" y="70" class="small t-muted">レイを飛ばさない</text>
+    <text x="636" y="70" class="small t-muted">Boundsに届かない</text>
     <line x1="620" y1="124" x2="620" y2="170" class="s-acc" stroke-width="2" marker-end="url(#a6)"/>
-    <text x="714" y="154" class="small t-amb" text-anchor="end">下端〜上端</text>
-    <text x="620" y="210" text-anchor="middle" class="small">この範囲にかかるステップだけ</text>
-    <text x="620" y="228" text-anchor="middle" class="small mono">Physics::Raycast</text>
+    <text x="714" y="154" class="small t-amb" text-anchor="end">モデルのBounds</text>
+    <text x="620" y="210" text-anchor="middle" class="small">Boundsを通る区間だけ</text>
+    <text x="620" y="228" text-anchor="middle" class="small mono">三角形との交点を調べる</text>
   </svg>
   </div>
-  <figcaption><b>図6</b>液面（BoxCollider）の厚さは0.1しかありません。着水の直前、滴は1ステップで0.8ほど進むので、移動先の点だけを調べると液面を飛び越えます。前の位置から移動距離ぶんのレイを飛ばせば、間にある液面に必ず当たります。</figcaption>
+  <figcaption><b>図6</b>薄い液面は、移動先の点だけを調べると1ステップで通り抜けます。滴が進む区間をレイにすると、モデルの三角形との交点を検出できます。</figcaption>
 </figure>
 </div>
 
 <div class="wide">
 <p class="code-h"><b>GravityDropEmitter.cpp</b><code>Step</code>（抜粋）</p>
-<div class="blk"><pre class="code"><code><span class="ln">150</span>		<span class="tc">// 等加速度運動の式で移動距離を求め、フレーム間隔の違いで落下距離が変わらないようにする。</span>
-<span class="ln">151</span>		<span class="tk">const float</span> distance = (drop.speed + <span class="tn">0.5f</span> * gravity * deltaTime) * deltaTime;
-<span class="ln">152</span>		<span class="tk">if</span> (surface &amp;&amp; drop.position.y &gt;= surfaceHeight.x &amp;&amp; drop.position.y - distance &lt;= surfaceHeight.y)
-<span class="ln">153</span>		{
-<span class="ln">154</span>			<span class="tk">const</span> <span class="tt">LayerMask</span> mask = GetLayerMask({ surface-&gt;GetOwner()-&gt;GetLayer() });
-<span class="ln">155</span>			<span class="tc">// 移動先の点だけを調べると薄い液面を通り抜けるため、前の位置から今回の移動距離までを調べる。</span>
-<span class="ln">156</span>			<span class="tk">const</span> <span class="tt">Physics</span>::<span class="tt">RaycastHit</span> hit = <span class="tt">Physics</span>::Raycast({ drop.position, <span class="tt">Vector3</span>::Down, distance }, mOwner, mask);
-<span class="ln">157</span>			<span class="tk">if</span> (hit.isHit &amp;&amp; hit.hitObject == surface-&gt;GetOwner())
-<span class="ln">158</span>			{
-<span class="ln">159</span>				<span class="tk">const</span> <span class="tt">Vector3</span> position = drop.position + <span class="tt">Vector3</span>::Down * hit.distance;
-<span class="ln">160</span>				<span class="tk">if</span> (surface-&gt;AddImpact(position))
-<span class="ln">161</span>				{
-<span class="ln">162</span>					<span class="tc">// 飛沫の中心が深度誤差で液面に埋まらないよう、着水点からわずかに上へ出す。</span>
-<span class="ln">163</span>					<span class="tk">constexpr float</span> SplashOffset = <span class="tn">0.015f</span>;
-<span class="ln">164</span>					<span class="tk">if</span> (splash) splash-&gt;EmitAt(std::clamp(mSplashCount, <span class="tn">0</span>, MaxSplashCount), position + <span class="tt">Vector3</span>::Up * SplashOffset);
-<span class="ln">165</span>					drop.active = <span class="tk">false</span>;
-<span class="ln">166</span>					<span class="tk">continue</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>このステップの落下距離を求め、液面の高さの範囲にかかるときだけ、前の位置から真下へその距離のレイを飛ばす。液面に当たり、液面が着水を受け付けたら、同じ点から飛沫を出して滴を消す。</p></div><div class="why"><span class="tag">なぜ</span><p><code>distance = (v + ½gΔt)Δt</code> は、速度 v から加速度 g で Δt 秒動いたときの正確な移動距離です。「先に速度を足してから進める」書き方と違い、ステップの長さで落下距離が変わりません。</p><p>高さの範囲（<code>surfaceHeight</code>）は <code>UpdateRuntime</code> でBoxColliderの中心と上端から求めています（下端 = 2×中心 − 上端）。上空の滴にまでレイを飛ばすと、ほとんどが空振りになるためです。</p><p>レイのレイヤーは液面のレイヤーだけに絞り、当たった物が液面そのものかも確かめます。同じレイヤーの別の物に当たった滴は、そのまま落ち続けます。</p></div></div></div>
+<div class="blk"><pre class="code"><code><span class="tk">const float</span> distance = (drop.speed + <span class="tn">0.5f</span> * gravity * deltaTime) * deltaTime;
+<span class="tt">Vector3</span> position;
+<span class="tk">if</span> (surface &amp;&amp; surface-&gt;TryImpact({ drop.position, <span class="tt">Vector3</span>::Down, distance }, position))
+{
+    <span class="tk">constexpr float</span> SplashOffset = <span class="tn">0.015f</span>;
+    <span class="tk">if</span> (splash) splash-&gt;EmitAt(std::clamp(mSplashCount, <span class="tn">0</span>, MaxSplashCount), position + <span class="tt">Vector3</span>::Up * SplashOffset);
+    drop.active = <span class="tk">false</span>;
+    <span class="tk">continue</span>;
+}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>滴が進む区間と液面モデルの交点を求めます。着水したら同じ位置から飛沫を出し、滴を消します。</p></div><div class="why"><span class="tag">なぜ</span><p><code>distance = (v + ½gΔt)Δt</code> は、速度 v から加速度 g で Δt 秒動いたときの移動距離です。<code>MeshRenderer::RaycastMesh</code> はレイがモデルのBoundsに届くかを先に調べるため、離れた滴では三角形との判定を省けます。</p></div></div></div>
 </div>
 
 <div class="wrap">
@@ -597,86 +591,78 @@ svg .faint { opacity: .5; }
 </ul>
 
 <h2 id="surface"><span class="n">6</span>液面に波紋を登録する（<code>RippleSurface</code>）</h2>
-<p><code>RippleSurface</code> は、同じGameObjectのBoxColliderの上面に液面を描き、着水した位置から広がる波紋を最大8個まで覚えておく部品です。液面の形と大きさは、BoxColliderの <code>Size</code> の幅と奥行きで決まります。</p>
+<p><code>RippleSurface</code> は <code>MeshRenderer</code> を継承し、Blenderで作った <code>GEO_BloodPool_002</code> を描きます。着水位置と経過時間を、最大8個の波紋として記録します。</p>
 
 <h3><span class="n">6.1</span>描画と着水の判定で、同じ座標変換を使う</h3>
-<p><code>TryGetSurfaceWorld</code> は、「1×1の平面（-0.5〜0.5）」を「ワールドの液面」に変換する行列を作ります。描画はこの行列で平面を置き、着水の判定はこの行列の逆行列で着水点を平面の座標に戻します。同じ行列を使うので、見た目の液面と当たる範囲がずれません。</p>
+<p><code>TryGetSurfaceWorld</code> は、0～1の液面UVを、モデルのBoundsとTransformからワールド座標に対応させます。着水点と液面シェーダーの位置は、同じ逆行列でUVへ変換します。</p>
 
 <figure>
   <div class="fig">
-  <svg viewBox="0 0 760 300" role="img" aria-label="上段は描画の向き。1×1の単位平面を、BoxColliderの幅と奥行きに拡大し、Boxの上面の中心へ移し、所有者のワールド行列を掛ける。下段は着水の向き。ワールドの着水点に逆行列を掛けて平面の座標に戻し、高さが0.01以内か、中心からの距離が0.5未満かを調べ、通ればUVにして波紋として登録する。右には単位平面と内接する円があり、円の内側の点は受け付け、外側の点は受け付けない。" style="max-width:760px">
+  <svg viewBox="0 0 760 300" role="img" aria-label="上段はモデルのBoundsとTransformから波紋に使う座標変換を作る手順。下段は着水判定で、移動区間をモデルの三角形と照合し、交点をUVに変換する。" style="max-width:760px">
     <defs>
       <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
       <marker id="a7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-acc"/></marker>
     </defs>
-    <text x="20" y="26" class="small bold">描画（Draw）</text>
+    <text x="20" y="26" class="small bold">液面UVからワールド座標への変換</text>
     <rect x="20" y="40" width="110" height="52" rx="4" class="f-bg s-ink"/>
-    <text x="75" y="62" text-anchor="middle" class="small bold">単位平面</text>
-    <text x="75" y="80" text-anchor="middle" class="small mono t-muted">-0.5〜0.5</text>
+    <text x="75" y="62" text-anchor="middle" class="small bold">液面UV</text>
+    <text x="75" y="80" text-anchor="middle" class="small mono t-muted">0～1</text>
     <rect x="160" y="40" width="130" height="52" rx="4" class="f-bg s-ink"/>
     <text x="225" y="62" text-anchor="middle" class="small mono">Scale(x, 1, z)</text>
-    <text x="225" y="80" text-anchor="middle" class="small t-muted">Boxの幅と奥行き</text>
+    <text x="225" y="80" text-anchor="middle" class="small t-muted">モデルの幅と奥行き</text>
     <rect x="320" y="40" width="130" height="52" rx="4" class="f-bg s-ink"/>
-    <text x="385" y="62" text-anchor="middle" class="small mono">Translation(top)</text>
-    <text x="385" y="80" text-anchor="middle" class="small t-muted">Boxの上面の中心</text>
+    <text x="385" y="62" text-anchor="middle" class="small mono">Translation(origin)</text>
+    <text x="385" y="80" text-anchor="middle" class="small t-muted">モデルBoundsの端</text>
     <rect x="480" y="40" width="110" height="52" rx="4" class="f-bg s-ink"/>
     <text x="535" y="62" text-anchor="middle" class="small mono">× WorldMatrix</text>
     <text x="535" y="80" text-anchor="middle" class="small t-muted">所有者の変換</text>
     <path d="M130,66 h28 M290,66 h28 M450,66 h28" class="s-ink" stroke-width="1.3" marker-end="url(#a7)"/>
 
-    <text x="20" y="136" class="small bold t-acc">着水（AddImpact）</text>
+    <text x="20" y="136" class="small bold t-acc">着水（TryImpact）</text>
     <rect x="20" y="150" width="110" height="52" rx="4" class="f-acc-soft s-acc"/>
-    <text x="75" y="172" text-anchor="middle" class="small bold">着水点</text>
+    <text x="75" y="172" text-anchor="middle" class="small bold">滴のレイ</text>
     <text x="75" y="190" text-anchor="middle" class="small t-muted">ワールド座標</text>
     <rect x="160" y="150" width="130" height="52" rx="4" class="f-acc-soft s-acc"/>
-    <text x="225" y="172" text-anchor="middle" class="small mono">× world.Invert()</text>
-    <text x="225" y="190" text-anchor="middle" class="small t-muted">平面の座標に戻す</text>
+    <text x="225" y="172" text-anchor="middle" class="small mono">RaycastMesh</text>
+    <text x="225" y="190" text-anchor="middle" class="small t-muted">三角形との交点を求める</text>
     <rect x="320" y="150" width="130" height="52" rx="4" class="f-acc-soft s-acc"/>
-    <text x="385" y="172" text-anchor="middle" class="small mono">|y| ≤ 0.01 ?</text>
-    <text x="385" y="190" text-anchor="middle" class="small mono">x² + z² &lt; 0.25 ?</text>
+    <text x="385" y="172" text-anchor="middle" class="small mono">× world.Invert()</text>
+    <text x="385" y="190" text-anchor="middle" class="small">交点を液面UVに戻す</text>
     <rect x="480" y="150" width="110" height="52" rx="4" class="f-acc-soft s-acc"/>
-    <text x="535" y="172" text-anchor="middle" class="small mono">uv = (x, z) + 0.5</text>
+    <text x="535" y="172" text-anchor="middle" class="small mono">uv = (x, z)</text>
     <text x="535" y="190" text-anchor="middle" class="small t-muted">波紋として登録</text>
     <path d="M130,176 h28 M290,176 h28 M450,176 h28" class="s-acc" stroke-width="1.3" marker-end="url(#a7b)"/>
-    <text x="385" y="226" text-anchor="middle" class="small t-warn">どちらかが偽なら false</text>
+    <text x="385" y="226" text-anchor="middle" class="small t-warn">三角形に当たらなければ false</text>
     <text x="385" y="244" text-anchor="middle" class="small t-muted">（滴は消えずに落ち続ける）</text>
 
     <rect x="620" y="60" width="120" height="120" class="f-bg s-ink"/>
-    <circle cx="680" cy="120" r="60" class="f-warn-soft s-warn" stroke-width="1.3"/>
+    <path d="M622,115 Q622,100 640,92 Q651,84 654,70 Q663,58 674,73 Q686,83 698,71 Q718,69 724,85 Q726,94 716,100 Q708,108 724,113 Q741,118 736,132 Q731,141 712,141 Q700,140 702,151 Q708,171 689,176 Q672,170 664,170 Q648,177 642,164 Q640,155 633,149 Q619,137 622,115 Z" class="f-warn-soft s-warn" stroke-width="1.3"/>
     <circle cx="700" cy="104" r="5" class="f-ok"/>
     <circle cx="732" cy="72" r="5" class="f-warn"/>
-    <text x="680" y="204" text-anchor="middle" class="small">円の内側だけ受け付ける</text>
-    <text x="680" y="222" text-anchor="middle" class="small t-muted">ワールドでは19×16の楕円</text>
+    <text x="680" y="204" text-anchor="middle" class="small">モデルの輪郭で判定する</text>
+    <text x="680" y="222" text-anchor="middle" class="small t-muted">タイトルの幅・奥行きは19×22</text>
   </svg>
   </div>
-  <figcaption><b>図7</b>上段の行列を作るのが <code>TryGetSurfaceWorld</code>、下段が <code>AddImpact</code> です。シェーダーもUVの中心から半径0.5の円で切り抜くので、受け付ける範囲と見える範囲が一致します。BoxColliderを縦長にすると、ワールドでは楕円になります。</figcaption>
+  <figcaption><b>図7</b><code>MeshRenderer</code> が描画とレイ判定で同じメッシュを使います。その交点から液面UVを求めると、張り出しやくぼみに沿って波紋と飛沫が発生します。</figcaption>
 </figure>
 </div>
 
 <div class="wide">
-<p class="code-h"><b>RippleSurface.cpp</b><code>TryGetSurfaceWorld</code> ・ <code>AddImpact</code>（抜粋）</p>
-<div class="blk"><pre class="code"><code><span class="ln">106</span>	<span class="tc">// XZ平面をBoxColliderの上面に合わせ、描画と衝突点の座標変換を共通にする。</span>
-<span class="ln">107</span>	<span class="tk">const</span> <span class="tt">Vector3</span> top = box-&gt;GetCenter() + <span class="tt">Vector3</span>::UnitY * (size.y * <span class="tn">0.5f</span>);
-<span class="ln">108</span>	world = <span class="tt">Matrix</span>::CreateScale(size.x, <span class="tn">1.0f</span>, size.z) * <span class="tt">Matrix</span>::CreateTranslation(top) * mTransform-&gt;GetWorldMatrix();
-<span class="ln">…</span>
-<span class="ln">128</span>	<span class="tc">// レイの交点には丸め誤差があるため、厚さ方向にわずかな誤差を許容する。</span>
-<span class="ln">129</span>	<span class="tk">const</span> <span class="tt">Vector3</span> local = <span class="tt">Vector3</span>::Transform(position, world.Invert());
-<span class="ln">130</span>	<span class="tk">constexpr float</span> TopTolerance = <span class="tn">0.01f</span>;
-<span class="ln">131</span>	<span class="tk">if</span> (!<span class="tt">MathUtility</span>::IsFinite(local) || std::abs(local.y) &gt; TopTolerance) <span class="tk">return false</span>;
-<span class="ln">…</span>
-<span class="ln">135</span>	<span class="tk">if</span> (offset.LengthSquared() &gt;= <span class="tn">0.25f</span>) <span class="tk">return false</span>;
-<span class="ln">136</span>	<span class="tk">if</span> (mRippleCount == MaxRipples)
-<span class="ln">137</span>	{
-<span class="ln">138</span>		std::move(mRipples.begin() + <span class="tn">1</span>, mRipples.end(), mRipples.begin());
-<span class="ln">139</span>		--mRippleCount;
-<span class="ln">140</span>	}
-<span class="ln">141</span>	mRipples[mRippleCount++] = { offset + <span class="tt">Vector2</span>(<span class="tn">0.5f</span>, <span class="tn">0.5f</span>), <span class="tn">0.0f</span> };</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>単位平面をBoxColliderの上面へ置く行列を作り、着水点をその逆行列で平面の座標に戻す。上面の上にあり、円の内側にある点だけを、UVと経過時間0の波紋として末尾に足す。</p></div><div class="why"><span class="tag">なぜ</span><p>Scaleの y を1にしているので、逆変換した <code>local.y</code> はワールドの長さのまま「上面からの高さ」になります。Raycastの交点は上面ちょうどにならないことがあるので、0.01まで許しています。</p><p>8個が埋まっているときは最も古い波紋を捨てて詰めます。波紋は発生順に並ぶので、先頭が常に最も古いものです。今のタイトルの設定（0.56秒ごとに着水、寿命2.1秒）では、同時に残る波紋は4個ほどです。</p></div></div></div>
+<p class="code-h"><b>RippleSurface.cpp</b><code>TryImpact</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="tk">float</span> distance = <span class="tn">0.0f</span>;
+<span class="tk">if</span> (!IsEnabled() || !RaycastMesh(ray, distance)) <span class="tk">return false</span>;
+…
+<span class="tk">const</span> <span class="tt">Vector3</span> position = ray.origin + direction * distance;
+<span class="tk">const</span> <span class="tt">Vector3</span> local = <span class="tt">Vector3</span>::Transform(position, world.Invert());
+…
+mRipples[mRippleCount++] = { <span class="tt">Vector2</span>(local.x, local.z), <span class="tn">0.0f</span> };
+outPosition = position;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>描画に使う三角形と滴のレイとの交点を、経過時間0の波紋として登録します。同じ交点のワールド座標は、飛沫の発生に使います。</p></div><div class="why"><span class="tag">なぜ</span><p>波紋が8個に達したときは最も古いものを外します。残る波紋の数は、次の滴が落ちるまでの間隔と波紋の寿命で変わります。</p></div></div></div>
 </div>
 
 <div class="wrap">
 <h3><span class="n">6.2</span>リソースの準備</h3>
-<p><code>InitResources</code> は、モデル用の頂点シェーダーと <code>RippleSurfacePixelShader</code>、定数バッファ、4頂点の平面を一度だけ作ります。<code>StartRuntime</code>・<code>StartEditor</code>・<code>Draw</code> のどこからでも呼ばれ、最初の1回だけ実行されます。失敗しても作り直しはせず、<code>Draw</code> は何も描きません。</p>
-<p>定数バッファのC++側の構造体（<code>RippleConstants</code>）は、HLSLの <code>RippleSurfaceBuffer</code> と同じ並びにしてあります。<code>static_assert(sizeof(Constants) == 96 + 16 * MaxRipples)</code> は、前半の6行（16バイト × 6）と波紋8個（<code>float4</code> × 8）の大きさが合っているかを、コンパイル時に確かめるものです。</p>
+<p><code>InitResources</code> は、モデル用の頂点シェーダーと <code>RippleSurfacePixelShader</code>、定数バッファを一度だけ作ります。<code>MeshRenderer</code> がモデルの読み込み、バッファ管理、描画を行い、<code>RippleSurface::BindDrawShader</code> が液面用のシェーダーを設定します。</p>
+<p>定数バッファのC++側の構造体（<code>RippleConstants</code>）は、HLSLの <code>RippleSurfaceBuffer</code> と同じ並びにしてあります。<code>static_assert(sizeof(Constants) == 128 + 16 * MaxRipples)</code> は、前半の8行（16バイト × 8）と波紋8個（<code>float4</code> × 8）の大きさが合っているかを、コンパイル時に確かめるものです。</p>
 
 <h3><span class="n">6.3</span>波紋の経過時間を進める</h3>
 <p><code>UpdateRuntime</code> は、波紋ごとの経過時間に <code>Time::GetDeltaTime()</code> を足し、寿命（<code>Lifetime</code>）を過ぎたものを取り除いて前に詰めます。ゲーム内のポーズやエディタのPauseでは更新されないので、波紋はその場で止まって見えます。</p>
@@ -717,7 +703,7 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
 
 <ul>
   <li><strong>減衰</strong>は <code>exp(−Decay × 経過時間)</code> と、寿命の最後の25%で0へ下げる <code>smoothstep</code> の積です。指数の減衰だけでは寿命の時点で振幅が0にならないので、寿命が来て波紋が配列から消えた瞬間に、輪がぱっと消えてしまいます。</li>
-  <li><strong>実寸で距離を測る</strong>：UVの差に <code>surfaceSize</code>（液面の幅と奥行き）を掛けてから距離を測ります。UVのまま測ると、19×16の液面では波紋が楕円に広がります。</li>
+  <li><strong>実寸で距離を測る</strong>：UVの差に <code>surfaceSize</code>（液面の幅と奥行き）を掛けてから距離を測ります。UVのまま測ると、19×22の液面では波紋が楕円に広がります。</li>
   <li><strong>傾きを足し合わせる</strong>：高さを r で微分した値（積の微分で、包絡線の微分 + 正弦波の微分）に、着水点から外への向き <code>offset / radius</code> を掛けると、液面の2軸方向の傾きになります。複数の波紋は、この傾きを足し合わせて重ねます。中心では向きが決まらないので、<code>max(radius, 0.001)</code> で0除算を避けています。</li>
 </ul>
 
@@ -762,19 +748,19 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
 
 <div class="wide">
 <p class="code-h"><b>RippleSurfacePixelShader.hlsl</b><code>main</code>（抜粋）</p>
-<div class="blk"><pre class="code"><code><span class="ln">76</span>    <span class="tk">const float2</span> centeredUV = input.tex - <span class="tn">0.5f</span>;
-<span class="ln">77</span>    <span class="tk">const float</span> radiusSquared = dot(centeredUV, centeredUV);
-<span class="ln">78</span>    clip(<span class="tn">0.25f</span> - radiusSquared);
+<div class="blk"><pre class="code"><code><span class="ln">99</span>    <span class="tk">const float3</span> normal = normalize(normalize(input.worldNormal) - surfaceAxisX * slope.x - surfaceAxisZ * slope.y);
 <span class="ln">…</span>
-<span class="ln">81</span>    <span class="tk">const float3</span> normal = normalize(normalize(input.worldNormal) - surfaceAxisX * slope.x - surfaceAxisZ * slope.y);
+<span class="ln">106</span>    <span class="tk">const float</span> reflectance = <span class="tn">0.25f</span> + <span class="tn">0.75f</span> * pow(grazing, <span class="tn">5.0f</span>);
 <span class="ln">…</span>
-<span class="ln">85</span>    <span class="tk">const float</span> reflectance = <span class="tn">0.25f</span> + <span class="tn">0.75f</span> * pow(grazing, <span class="tn">5.0f</span>);
-<span class="ln">86</span>    <span class="tk">const float</span> rim = smoothstep(<span class="tn">0.16f</span>, <span class="tn">0.25f</span>, radiusSquared);
-<span class="ln">87</span>    <span class="tk">const float3</span> pigment = surfaceColor * lerp(<span class="tn">0.46f</span>, <span class="tn">0.82f</span>, rim);
+<span class="ln">108</span>    <span class="tk">const float2</span> centeredUV = uv - <span class="tn">0.5f</span>;
+<span class="ln">109</span>    <span class="tk">const float</span> radiusSquared = dot(centeredUV, centeredUV);
+<span class="ln">110</span>    <span class="tk">const float</span> rim = smoothstep(<span class="tn">0.16f</span>, <span class="tn">0.25f</span>, radiusSquared);
+<span class="ln">111</span>    <span class="tk">const float3</span> pigment = surfaceColor * lerp(<span class="tn">0.46f</span>, <span class="tn">0.82f</span>, rim);
 <span class="ln">…</span>
-<span class="ln">104</span>        <span class="tk">const float</span> diffuse = saturate(dot(normal, lightDirection));
-<span class="ln">105</span>        <span class="tk">const float3</span> reflectedLight = reflect(-lightDirection, normal);
-<span class="ln">106</span>        <span class="tk">const float</span> shine = pow(saturate(dot(reflectedLight, viewDirection)), gloss) * reflectance * specular;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>UVの中心から半径0.5の外を捨てて楕円に切り抜き、波の傾きで法線を傾ける。縁（半径0.4〜0.5）ほど色を明るくし、ライトごとに拡散光と鏡面反射を足す。</p></div><div class="why"><span class="tag">なぜ</span><p>高さが <code>h(x, z)</code> の面の法線は、およそ <code>(−∂h/∂x, 1, −∂h/∂z)</code> です。そのため、上向きの法線から、傾きに液面の軸を掛けたものを引いています。<code>surfaceAxisX/Z</code> は液面の向きだけを表す単位ベクトルにしてあり（<code>RippleSurface::Draw</code> で大きさを割っている）、傾きに液面の幅を二重に掛けないようにしています。</p><p>縁を明るくするのは、血だまりの縁が薄く広がって見えるようにするためです。ライトは既存の <code>CommonModel.hlsli</code> の関数（<code>TryCalculateLightFalloff</code>・<code>CalculateSpotFactor</code>）で減衰を求めるので、シーンのライトがそのまま効きます。</p></div></div></div>
+<span class="ln">131</span>        <span class="tk">const float</span> diffuse = saturate(dot(normal, lightDirection));
+<span class="ln">132</span>        <span class="tk">const float3</span> reflectedLight = reflect(-lightDirection, normal);
+<span class="ln">…</span>
+<span class="ln">135</span>        <span class="tk">const float</span> shine = pow(saturate(dot(reflectedLight, viewDirection)), gloss) * reflectance * specular;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>液面モデル上で、波の傾きから法線を求めます。色は中心から離れるほど明るくし、ライトごとに拡散光と鏡面反射を足します。</p></div><div class="why"><span class="tag">なぜ</span><p>高さが <code>h(x, z)</code> の面の法線は、およそ <code>(−∂h/∂x, 1, −∂h/∂z)</code> です。そのため、上向きの法線から、傾きに液面の軸を掛けたものを引いています。<code>surfaceAxisX/Z</code> は液面の向きだけを表す単位ベクトルにしてあり（<code>RippleSurface::Draw</code> で大きさを割っている）、傾きに液面の幅を二重に掛けないようにしています。</p><p>中央を暗くすると、血だまりの中央が深く、外側が薄く広がって見えます。ライトは既存の <code>CommonModel.hlsli</code> の関数（<code>TryCalculateLightFalloff</code>・<code>CalculateSpotFactor</code>）で減衰を求めるので、シーンのライトがそのまま効きます。</p></div></div></div>
 </div>
 
 <div class="wrap">
@@ -822,9 +808,10 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
   <thead><tr><th>確かめること</th><th>やり方</th></tr></thead>
   <tbody>
     <tr><td>着水がフレームレートに左右されない</td><td>30・60・120 fpsで同じ時間だけ動かし、波紋と飛沫が出ることを確かめる（<code>TestImpact</code>）</td></tr>
-    <tr><td>波紋が重なる</td><td>着水を繰り返して、同時に残る波紋が4個になる</td></tr>
+    <tr><td>波紋が重なる</td><td>テスト中だけ落下間隔を0.56秒に設定し、波紋が4個残ることを確かめる</td></tr>
     <tr><td>飛沫の上限</td><td>飛沫のパーティクルが64個を超えない</td></tr>
-    <tr><td>液面の外は受け付けない</td><td>液面の中心から50離れた点の <code>AddImpact</code> が false を返す</td></tr>
+    <tr><td>窓が見える</td><td>窓枠・夜空・カーテンを1つずつ非表示にして、描画結果の差を確認する</td></tr>
+    <tr><td>液面の外は受け付けない</td><td>液面から離れた場所に飛ばしたレイに <code>TryImpact</code> が false を返す</td></tr>
     <tr><td>エディタのPauseで止まる</td><td>Pause中は波紋の数が変わらず、Playに戻すと動き出す</td></tr>
     <tr><td>影のパスは1回</td><td>スポットライトの影のパス数が1（補助光が枠を使っていない）</td></tr>
     <tr><td>カーテンが揺れる</td><td>布の裾の位置が動いている</td></tr>
@@ -844,8 +831,8 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
 <table>
   <thead><tr><th>表示名</th><th>キー</th><th>値</th><th>意味</th></tr></thead>
   <tbody>
-    <tr><td>着水先の液面</td><td><code>SurfaceObject</code></td><td class="num">→ BloodPool</td><td>BoxColliderとRippleSurfaceを持つGameObject。飛沫は同じGameObjectのParticleEmitterから出す</td></tr>
-    <tr><td>落下間隔 (秒)</td><td><code>Interval</code></td><td class="num">0.55 → 0.56</td><td>0.1〜10</td></tr>
+    <tr><td>着水先の液面</td><td><code>SurfaceObject</code></td><td class="num">→ BloodPool</td><td>RippleSurfaceを持つGameObject。飛沫は同じGameObjectのParticleEmitterから出す</td></tr>
+    <tr><td>落下間隔 (秒)</td><td><code>Interval</code></td><td class="num">0.55 → 1.56</td><td>0.1〜10</td></tr>
     <tr><td>最初の滴までの時間 (秒)</td><td><code>InitialDelay</code></td><td class="num">0.15 → 0.12</td><td>Play開始から最初の滴まで</td></tr>
     <tr><td>重力加速度</td><td><code>Gravity</code></td><td class="num">150 → 150</td><td>30の高さを約0.64秒で落ちる</td></tr>
     <tr><td>滴の幅</td><td><code>Size</code></td><td class="num">0.33 → 0.46</td><td>Streakの板の幅</td></tr>
@@ -859,14 +846,15 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
 <table>
   <thead><tr><th>表示名</th><th>キー</th><th>値</th><th>意味</th></tr></thead>
   <tbody>
-    <tr><td>波紋の速度</td><td><code>WaveSpeed</code></td><td class="num">17 → 15</td><td>波の先端が1秒に進む距離</td></tr>
-    <tr><td>波紋の振幅</td><td><code>Amplitude</code></td><td class="num">0.075 → 0.095</td><td>大きいほど法線が大きく傾き、ハイライトが強く揺れる</td></tr>
-    <tr><td>波長</td><td><code>Wavelength</code></td><td class="num">1.4 → 1.48</td><td>波は先端から3波長分だけ立つ</td></tr>
-    <tr><td>減衰率</td><td><code>Decay</code></td><td class="num">1.6 → 1.35</td><td><code>exp(−Decay × 経過時間)</code></td></tr>
+    <tr><td>液面モデル</td><td><code>ModelPass</code></td><td class="num">GEO_BloodPool_002</td><td>描画と着水判定で共有する平面メッシュ</td></tr>
+    <tr><td>波紋の速度</td><td><code>WaveSpeed</code></td><td class="num">17 → 13</td><td>波の先端が1秒に進む距離</td></tr>
+    <tr><td>波紋の振幅</td><td><code>Amplitude</code></td><td class="num">0.075 → 0.13</td><td>大きいほど法線が大きく傾き、ハイライトが強く揺れる</td></tr>
+    <tr><td>波長</td><td><code>Wavelength</code></td><td class="num">1.4 → 1.85</td><td>波は先端から3波長分だけ立つ</td></tr>
+    <tr><td>減衰率</td><td><code>Decay</code></td><td class="num">1.6 → 2.2</td><td><code>exp(−Decay × 経過時間)</code></td></tr>
     <tr><td>波紋の寿命 (秒)</td><td><code>Lifetime</code></td><td class="num">2.1 → 2.1</td><td>最後の25%でフェードアウトする</td></tr>
-    <tr><td>液面の色</td><td><code>Color</code></td><td class="num">(0.18, 0.013, 0.021) → (0.29, 0.015, 0.026)</td><td>中心は0.46倍、縁は0.82倍の明るさで使う</td></tr>
-    <tr><td>光沢の鋭さ</td><td><code>Gloss</code></td><td class="num">32 → 40</td><td>大きいほどハイライトが小さく鋭い</td></tr>
-    <tr><td>光沢の強さ</td><td><code>Specular</code></td><td class="num">0.75 → 0.78</td><td></td></tr>
+    <tr><td>液面の色</td><td><code>Color</code></td><td class="num">(0.18, 0.013, 0.021) → (0.31, 0.022, 0.025)</td><td>中心から離れるにつれ、0.46倍から0.82倍まで明るくする</td></tr>
+    <tr><td>光沢の鋭さ</td><td><code>Gloss</code></td><td class="num">32 → 32</td><td>大きいほどハイライトが小さく鋭い</td></tr>
+    <tr><td>光沢の強さ</td><td><code>Specular</code></td><td class="num">0.75 → 0.85</td><td>着水後の波に映る窓明かりの強さを調整する</td></tr>
   </tbody>
 </table>
 </div>
@@ -890,12 +878,12 @@ w = (r − 速度 × 経過時間) ÷ 波長　<span class="c">… 波の先端�
 
 <div class="concern">
   <h3><span class="sev opt">設定次第</span>滴の数の上限（4個）と落下間隔</h3>
-  <p>滴の枠は4個です。今の設定（30の高さを約0.64秒で落ち、0.56秒ごとに発生）では、同時に落ちている滴は2個ほどなので足ります。ただし、<code>Interval</code> を0.16秒ほどより短くしたり、発生元をもっと高くしたりすると枠が埋まり、その間の発生は何も言わずに飛ばされます。間隔を詰めたいときは <code>MaxDrops</code> も見直す必要があります。</p>
+  <p>滴の枠は4個です。今の設定では、約30の高さを0.64秒ほどで落ちる滴が1.56秒ごとに発生します。ただし、<code>Interval</code> を0.16秒ほどより短くしたり、発生元をもっと高くしたりすると枠が埋まり、その間の発生は何も言わずに飛ばされます。間隔を詰めたいときは <code>MaxDrops</code> も見直す必要があります。</p>
 </div>
 
 <div class="concern">
   <h3><span class="sev opt">設定次第</span>液面の外に落ちた滴は、床を突き抜けて落ち続ける</h3>
-  <p><code>AddImpact</code> が false を返した滴（BoxColliderの角の、円の外側に当たった滴など）は消えずに落ち続け、2秒後に消えます。今は発生のばらつき（半径1.25）が液面（19×16）より十分小さいので起きませんが、<code>SpawnRadius</code> を大きくしたり、発生元を液面の端へ動かしたりすると、床の下へ抜けていく滴が見えることがあります。</p>
+  <p>液面のくぼみなどを通り、<code>TryImpact</code> が false を返した滴は消えずに落ち続け、2秒後に消えます。今は発生のばらつき（半径1.25）が液面（19×22）より十分小さいので起きませんが、<code>SpawnRadius</code> を大きくしたり、発生元を液面の端へ動かしたりすると、床の下へ抜けていく滴が見えることがあります。</p>
 </div>
 
 <div class="concern">

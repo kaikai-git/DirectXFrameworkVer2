@@ -586,6 +586,10 @@ namespace
 
 		const bool enabled = DebugDrawSettings::IsEnabled();
 		DebugDrawSettings::SetEnabled(true);
+		// 初期設定ではグリッドのノード以外のカテゴリが非表示なので、刃の判定が属するカテゴリを撮影の間だけ表示する。
+		const DebugDrawCategory weaponCategory = weapon.GetDebugDrawCategory();
+		const bool weaponCategoryEnabled = DebugDrawSettings::IsCategoryEnabled(DebugView::Scene, weaponCategory);
+		DebugDrawSettings::SetCategoryEnabled(DebugView::Scene, weaponCategory, true);
 		DebugDrawSettings::BeginView(DebugView::Scene);
 		DebugDraw::BeginViewPass();
 		renderer.BeginDrawDebugPass();
@@ -596,6 +600,7 @@ namespace
 		DebugDraw::DrawDebugPrimitive(&renderer);
 		DebugDraw::EndViewPass();
 		DebugDrawSettings::EndView();
+		DebugDrawSettings::SetCategoryEnabled(DebugView::Scene, weaponCategory, weaponCategoryEnabled);
 		DebugDrawSettings::SetEnabled(enabled);
 		const auto path = std::filesystem::current_path().parent_path() / "x64" / "LimbIKTests" / filename;
 		Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), GetBoundTarget().Get(),
