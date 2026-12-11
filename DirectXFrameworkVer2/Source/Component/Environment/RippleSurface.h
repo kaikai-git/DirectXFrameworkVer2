@@ -1,61 +1,58 @@
 #pragma once
 
-#include "Component.h"
-#include "IndexBuffer.h"
-#include "Shader.h"
-#include "VertexBuffer.h"
-#include "VertexTypes.h"
+#include "Component/Common/MeshRenderer.h"
 #include <array>
 #include <wrl/client.h>
 
-class BoxCollider;
-
-/** @brief BoxColliderの上面に液面を描き、着水による複数の波紋を光沢に反映する */
-class RippleSurface : public Component
+/** @brief MeshRendererで液面モデルを描き、着水による複数の波紋を光沢に反映する */
+class RippleSurface : public MeshRenderer
 {
 	DECLARE_COMPONENT(RippleSurface)
 
 public:
 	/**
 	 * @brief 波紋と液面の設定をInspectorとシーン保存の対象に登録する
-	 * @param owner 液面の寸法をBoxColliderで指定するGameObject
+	 * @param owner Transformで液面の位置と大きさを指定するGameObject
 	 * @param updateOrder 更新順序
 	 */
 	explicit RippleSurface(GameObject* owner, int updateOrder = 50);
 
 	void StartRuntime() override;
 	void UpdateRuntime() override;
-	void StartEditor() override;
 	void Draw(Renderer* renderer) override;
 
 	/**
-	 * @brief 液面内の着水点に波紋を登録する
-	 * @param position BoxCollider上面との交点（ワールド座標）
-	 * @return 上面の描画範囲内で受理した場合はtrue
+	 * @brief 滴の移動区間と液面の交点を求め、着水点に波紋を登録する
+	 * @param ray 滴がこのステップで移動する区間を表すワールド空間のレイ
+	 * @param outPosition 着水時に交点のワールド座標を書き込む出力先
+	 * @return 描画する液面に着水した場合はtrue
 	 */
-	bool AddImpact(const DirectX::SimpleMath::Vector3& position);
+	bool TryImpact(const Physics::Ray& ray, DirectX::SimpleMath::Vector3& outPosition);
 	std::size_t GetActiveRippleCount() const { return mRippleCount; }
+
+protected:
+	bool BindDrawShader() override;
 
 private:
 	// シェーダーのMAX_RIPPLESと同じ数を確保する。
-	// 枠が埋まった状態で着水すると、AddImpactは最も古い波紋を捨てて新しい波紋を入れる。
+	// 枠が埋まった状態で着水すると、TryImpactは最も古い波紋を捨てて新しい波紋を入れる。
 	static constexpr std::size_t MaxRipples = 8;
 
 	/** @brief 着水した場所を液面のUVで保持し、描画時にワールド単位の波へ変換する */
 	struct Ripple
 	{
-		DirectX::SimpleMath::Vector2 uv;	///< 着水点の液面UV。上面の中心が(0.5, 0.5)
+		DirectX::SimpleMath::Vector2 uv;	///< 着水点の液面UV。モデルBoundsの中心が(0.5, 0.5)
 		float age = 0.0f;					///< 着水してからの経過時間（秒）。シェーダーは波の先端までの距離に使う
 	};
 
 	/**
-	 * @brief 液面の描画と着水判定で共通の座標変換を取得する
-	 * @param world 単位平面からワールド空間へ変換する行列の出力先
-	 * @return 有効なBoxColliderと面積がある場合はtrue
+	 * @brief 液面上の座標を波紋の計算に使うUVと対応させる
+	 * @param world UVが0～1のXZ平面からワールド空間へ変換する行列の出力先
+	 * @return 有効な液面に対して逆変換可能な行列が得られた場合はtrue
 	 */
-	bool TryGetSurfaceWorld(DirectX::SimpleMath::Matrix& world) const;
+	bool TryGetSurfaceWorld(DirectX::SimpleMath::Matrix& world);
 
-	/** @brief 液面を描くためのシェーダー、平面、定数バッファを準備する */
+	/** @brief 液面を描くためのシェーダーと定数バッファを準備する */
 	void InitResources();
 
 	float mSpeed = 17.0f;			//波紋の先端が広がる速さ（ワールド単位/秒）
@@ -70,8 +67,6 @@ private:
 	std::array<Ripple, MaxRipples> mRipples{};	//生きている波紋。先頭ほど古い順に詰めて並べる
 	std::size_t mRippleCount = 0;				//mRipplesの先頭から何個が有効か
 	bool mTriedResources = false;				//描画リソースの作成を試したか。失敗したときに毎フレーム作り直さないために使う
-	Shader mShader;
-	VertexBuffer<Vertex3D> mVertexBuffer;		//中心が原点、1辺が1のXZ平面
-	IndexBuffer mIndexBuffer;
+	Shader mRippleShader;
 	Microsoft::WRL::ComPtr<ID3D11Buffer> mConstants;	//RippleSurfacePixelShaderのb9へ渡す定数バッファ
 };

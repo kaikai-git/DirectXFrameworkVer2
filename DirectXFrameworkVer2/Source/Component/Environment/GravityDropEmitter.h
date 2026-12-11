@@ -47,11 +47,10 @@ private:
 	 * @param deltaTime 固定ステップの長さ（秒）
 	 * @param surface 着水先の液面。参照先が無効な場合はnullptr
 	 * @param splash 液面に付いた飛沫の発生元。飛沫を出さない場合はnullptr
-	 * @param surfaceHeight 着水先のBoxCollider全体を含むワールド空間の高さの範囲（下端、上端）
 	 */
-	void Step(float deltaTime, RippleSurface* surface, ParticleEmitter* splash, const DirectX::SimpleMath::Vector2& surfaceHeight);
+	void Step(float deltaTime, RippleSurface* surface, ParticleEmitter* splash);
 
-	GameObjectReference mSurfaceObject;	//着水先。BoxColliderとRippleSurfaceを持ち、飛沫用のParticleEmitterも付けられるGameObject
+	GameObjectReference mSurfaceObject;	// 着水先のRippleSurfaceと、必要に応じて飛沫用のParticleEmitterを持つGameObject
 	float mInterval = 0.55f;			//滴を発生させる間隔（秒）
 	float mInitialDelay = 0.15f;		//Play開始から最初の滴を出すまでの時間（秒）
 	float mGravity = 150.0f;			//滴の落下の加速度（ワールド単位/秒²）

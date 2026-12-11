@@ -1,7 +1,6 @@
 #include "GravityDropEmitter.h"
 
 #include "Common/ParticleEmitter.h"
-#include "Component/Common/Collider/BoxCollider.h"
 #include "GameObject.h"
 #include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
@@ -81,23 +80,13 @@ void GravityDropEmitter::UpdateRuntime()
 	// 着水先が無い・無効な場合はsurfaceをnullptrのままにし、滴は液面に当たらずに落ち続けて寿命で消える。
 	RippleSurface* surface = nullptr;
 	ParticleEmitter* splash = nullptr;
-	// xが着水先のBoxColliderの下端、yが上端のワールド座標の高さ。
-	Vector2 surfaceHeight{};
 	if (GameObject* object = mSurfaceObject.Get(); object && object->IsActive() && !object->IsDestroyed())
 	{
-		auto* box = object->GetComponent<BoxCollider>();
-		auto* candidate = object->GetComponent<RippleSurface>();
-		if (box && box->IsEnabled() && candidate && candidate->IsEnabled())
+		if (auto* candidate = object->GetComponent<RippleSurface>(); candidate && candidate->IsEnabled())
 		{
 			surface = candidate;
 			splash = object->GetComponent<ParticleEmitter>();
 			if (splash && !splash->IsEnabled()) splash = nullptr;
-
-			// 回転したBoxColliderでも中心に対して上端と下端が対称になる。滴がこの高さへ届くまでは物理問い合わせを省く。
-			// 下端は、中心から上端までの高さの差を中心から下へ同じだけ取った位置（center.y - (top.y - center.y)）。
-			Vector3 center, top;
-			box->GetWorldCenterAndTop(center, top);
-			surfaceHeight = Vector2(2.0f * center.y - top.y, top.y);
 		}
 	}
 
@@ -106,7 +95,7 @@ void GravityDropEmitter::UpdateRuntime()
 	mStepAccumulator += deltaTime;
 	while (mStepAccumulator >= FixedStep)
 	{
-		Step(FixedStep, surface, splash, surfaceHeight);
+		Step(FixedStep, surface, splash);
 		mStepAccumulator -= FixedStep;
 	}
 
@@ -156,7 +145,7 @@ void GravityDropEmitter::SpawnDrop()
  * - 滴の移動区間をレイで調べ、液面内に着水した場合は同じ位置から波紋と飛沫を出す
  * - 着水済みまたは寿命を過ぎた滴を取り除き、残りの位置と速度を進める
  */
-void GravityDropEmitter::Step(float deltaTime, RippleSurface* surface, ParticleEmitter* splash, const Vector2& surfaceHeight)
+void GravityDropEmitter::Step(float deltaTime, RippleSurface* surface, ParticleEmitter* splash)
 {
 	mTimeUntilDrop -= deltaTime;
 	if (mTimeUntilDrop <= 0.0f)
@@ -175,31 +164,16 @@ void GravityDropEmitter::Step(float deltaTime, RippleSurface* surface, ParticleE
 		// 等加速度運動の式で移動距離を求め、フレーム間隔の違いで落下距離が変わらないようにする。
 		// 移動距離 = 初速×時間 + 1/2×加速度×時間²。速度はステップの最後に加速度分だけ増やす。
 		const float distance = (drop.speed + 0.5f * gravity * deltaTime) * deltaTime;
-		// 今回の移動区間（現在の高さから移動後の高さまで）が着水先のBoxColliderの高さの範囲と重なるときだけRaycastする。
-		// 滴の大半は液面よりずっと上にいるため、毎ステップのRaycastを省いて負荷を抑える。
-		if (surface && drop.position.y >= surfaceHeight.x && drop.position.y - distance <= surfaceHeight.y)
+		// 薄い液面の通り抜けを防ぐため、移動先の点ではなく滴が進む区間を着水先のモデルと照合する。
+		Vector3 position;
+		if (surface && surface->TryImpact({ drop.position, Vector3::Down, distance }, position))
 		{
-			// 液面のレイヤーだけを調べ、途中にある別の物に当たって着水を取りこぼさないようにする。
-			const LayerMask mask = GetLayerMask({ surface->GetOwner()->GetLayer() });
-			// 移動先の点だけを調べると薄い液面を通り抜けるため、前の位置から今回の移動距離までを調べる。
-			const Physics::RaycastHit hit = Physics::Raycast({ drop.position, Vector3::Down, distance }, mOwner, mask);
-			// 同じレイヤーの別のColliderに当たった場合は着水ではないため、そのまま落下を続ける。
-			if (hit.isHit && hit.hitObject == surface->GetOwner())
-			{
-				// レイの始点から当たった距離だけ下へ進めた位置が、BoxCollider上面との交点になる。
-				const Vector3 position = drop.position + Vector3::Down * hit.distance;
-				// 上面の楕円の外側（BoxColliderの角）や側面に当たった場合はAddImpactがfalseを返す。
-				// その滴は着水とみなさず、そのまま落ち続けて寿命で消える。
-				if (surface->AddImpact(position))
-				{
-					// 飛沫の中心が深度誤差で液面に埋まらないよう、着水点からわずかに上へ出す。
-					constexpr float SplashOffset = 0.015f;
-					if (splash) splash->EmitAt(std::clamp(mSplashCount, 0, MaxSplashCount), position + Vector3::Up * SplashOffset);
-					// 液面に吸い込まれた滴は落下を終えるため、位置を進めずに枠を空ける。
-					drop.active = false;
-					continue;
-				}
-			}
+			// 波紋と同じ着水点から飛沫を出す。飛沫の中心だけを上へずらし、深度誤差で液面に埋まるのを防ぐ。
+			constexpr float SplashOffset = 0.015f;
+			if (splash) splash->EmitAt(std::clamp(mSplashCount, 0, MaxSplashCount), position + Vector3::Up * SplashOffset);
+			// 液面に吸い込まれた滴は落下を終えるため、位置を進めずに枠を空ける。
+			drop.active = false;
+			continue;
 		}
 
 		drop.position += Vector3::Down * distance;

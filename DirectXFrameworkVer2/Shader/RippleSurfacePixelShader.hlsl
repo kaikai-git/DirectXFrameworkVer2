@@ -21,6 +21,8 @@ cbuffer RippleSurfaceBuffer : register(b9)
     float lifetime;                 // 波紋の寿命（秒）
     int rippleCount;                // ripplesの先頭から何個が有効か
     float2 ripplePadding;           // ripplesを16バイト境界から始めるためのパディング
+    float4 surfaceU;                // ワールド座標から液面UVのUを求める係数
+    float4 surfaceV;                // ワールド座標から液面UVのVを求める係数
     float4 ripples[MAX_RIPPLES];    // xyが着水点のUV、zが着水からの経過時間（秒）。wは未使用
 };
 
@@ -78,25 +80,22 @@ float2 CalculateRippleSlope(float2 uv)
 
 /**
  * @brief 暗い液面に、波紋で変化する鏡面ハイライトを描く
- * @param input モデル用頂点シェーダーから受け取った液面上の位置とUV
+ * @param input モデル用頂点シェーダーから受け取った液面上の位置と法線
  * @return 液面の色
  * @details
- * - 液面を楕円に切り抜き、合成した波の勾配から法線を求める
+ * - 液面上の位置を着水点と同じ座標系へ変換し、合成した波の勾配から法線を求める
  * - 既存のライト定数で直接光と鏡面ハイライトを計算する
  * - 影マップは参照しないため、液面は影の中でもライトに照らされたまま描かれる
  */
 float4 main(PSInput input) : SV_TARGET
 {
-    // UVの中心から半径0.5の円の外側を捨て、四角い平面を楕円の血だまりにする。
-    // 長さの2乗を半径0.5の2乗（0.25）と比べ、平方根を取らずに判定する。
-    const float2 centeredUV = input.tex - 0.5f;
-    const float radiusSquared = dot(centeredUV, centeredUV);
-    clip(0.25f - radiusSquared);
-
+    // FBXのテクスチャUVに依存せず、着水判定と同じ逆変換で液面上の位置を0～1へ対応させる。
+    const float4 worldPosition = float4(input.worldPosition, 1.0f);
+    const float2 uv = float2(dot(worldPosition, surfaceU), dot(worldPosition, surfaceV));
     // 高さ h(x, z) の面の法線は (-∂h/∂x, 1, -∂h/∂z) に比例する。
     // 平らな液面の法線から、液面の二軸の方向へ傾きの分だけ引いて、波で傾いた法線を作る。
     // 二軸がワールド空間の単位ベクトルなので、回転した血だまりでも同じ式で求められる。
-    const float2 slope = CalculateRippleSlope(input.tex);
+    const float2 slope = CalculateRippleSlope(uv);
     const float3 normal = normalize(normalize(input.worldNormal) - surfaceAxisX * slope.x - surfaceAxisZ * slope.y);
     const float3 towardCamera = rippleCameraPosition - input.worldPosition;
     // カメラが液面上の点に重なっても0で割らないよう、長さに下限を付けて正規化する。
@@ -105,7 +104,9 @@ float4 main(PSInput input) : SV_TARGET
     // 正面から見たときの反射率を0.25と高めにし、暗い画面でも濡れた光沢が分かるようにしている。
     const float grazing = 1.0f - saturate(dot(normal, viewDirection));
     const float reflectance = 0.25f + 0.75f * pow(grazing, 5.0f);
-    // 半径0.4（2乗で0.16）から縁の0.5にかけてベースカラーを明るくし、中央ほど暗く深い色に見せる。
+    // 液面の輪郭はモデルで決める。色は中心からの距離の2乗を使って外側ほど明るくし、中央を深く見せる。
+    const float2 centeredUV = uv - 0.5f;
+    const float radiusSquared = dot(centeredUV, centeredUV);
     const float rim = smoothstep(0.16f, 0.25f, radiusSquared);
     const float3 pigment = surfaceColor * lerp(0.46f, 0.82f, rim);
     // 環境光に0.16を足し、ライトが届かない暗い場所でも血だまりが真っ黒につぶれないようにする。

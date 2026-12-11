@@ -1,14 +1,12 @@
 #include "RippleSurface.h"
 
-#include "Component/Common/Collider/BoxCollider.h"
-#include "GameObject.h"
 #include "Physics/MathUtility.h"
 #include "Renderer.h"
+#include "StaticMesh.h"
 #include "System/GameLoop/GameTime.h"
 #include "Transform.h"
 #include <algorithm>
 #include <cmath>
-#include <vector>
 
 using namespace DirectX::SimpleMath;
 
@@ -45,13 +43,16 @@ namespace
 		float lifetime;				///< 波紋の寿命。寿命の手前で振幅を0へ近づけるのに使う
 		int rippleCount;			///< ripplesの先頭から何個が有効か
 		Vector2 padding;			///< ripplesを16バイト境界から始めるためのパディング
+		Vector4 surfaceU;		///< ワールド座標を液面UVのUへ変換する係数
+		Vector4 surfaceV;		///< ワールド座標を液面UVのVへ変換する係数
 		std::array<Vector4, RippleCount> ripples;	///< xyが着水点のUV、zが経過時間。wは未使用
 	};
 }
 
 RippleSurface::RippleSurface(GameObject* owner, int updateOrder)
-	: Component(owner, updateOrder)
+	: MeshRenderer(owner, updateOrder, "GEO_BloodPool_002")
 {
+	SetIncludedInNavMeshBake(false);
 	RegisterFloatProperty("WaveSpeed", "波紋の速度", mSpeed, 0.1f, 0.1f, 100.0f);
 	RegisterFloatProperty("Amplitude", "波紋の振幅", mAmplitude, 0.001f, 0.0f, 1.0f);
 	RegisterFloatProperty("Wavelength", "波長", mWavelength, 0.05f, 0.1f, 20.0f);
@@ -70,11 +71,6 @@ RippleSurface::RippleSurface(GameObject* owner, int updateOrder)
 void RippleSurface::StartRuntime()
 {
 	mRippleCount = 0;
-	InitResources();
-}
-
-void RippleSurface::StartEditor()
-{
 	InitResources();
 }
 
@@ -106,54 +102,59 @@ void RippleSurface::UpdateRuntime()
 
 /**
  * @details
- * - 有効なBoxColliderの寸法とローカル上面を取得する
- * - 単位平面を上面の幅と奥行きへ拡大し、所有者のワールド変換を適用する
+ * - MeshRendererのモデルBoundsから液面のローカル寸法を得る
+ * - モデルの平面を0～1のUVと対応させ、Transformを適用する
+ * - ゼロに近い拡大率などで逆変換できない液面を除く
  */
-bool RippleSurface::TryGetSurfaceWorld(Matrix& world) const
+bool RippleSurface::TryGetSurfaceWorld(Matrix& world)
 {
-	const BoxCollider* box = mOwner->GetComponent<BoxCollider>();
-	if (!box || !box->IsEnabled() || !mTransform) return false;
-	const Vector3 size = box->GetSize();
-	if (!MathUtility::IsFinite(size) || size.x < MinSurfaceAxis || size.y <= 0.0f || size.z < MinSurfaceAxis) return false;
+	const auto mesh = GetStaticMesh();
+	if (!mTransform || !mesh || !mesh->GetBounds().IsValid()) return false;
 
-	// XZ平面をBoxColliderの上面に合わせ、描画と衝突点の座標変換を共通にする。
-	// 行ベクトルの行列なので左から順に掛かる。1辺が1の平面を上面の幅と奥行きへ拡大し、
-	// BoxColliderのローカルな上面の高さへ移動してから、所有者のワールド変換を掛ける。
-	// 平面には厚さが無いため、Yは拡大せず1のままにする。こうすると逆変換後のYは所有者のローカル単位で上面からの高さを表す。
-	const Vector3 top = box->GetCenter() + Vector3::UnitY * (size.y * 0.5f);
-	world = Matrix::CreateScale(size.x, 1.0f, size.z) * Matrix::CreateTranslation(top) * mTransform->GetWorldMatrix();
-	// 各軸の長さが0に近いと、AddImpactの逆行列やDrawの軸の正規化が成り立たないため、ここで無効として扱う。
+	const MeshBounds& bounds = mesh->GetBounds();
+	const Vector3 size = bounds.GetSize();
+	constexpr float PlaneTolerance = 0.001f;
+	// 液面はモデルのXZ平面に置く。FBXの軸変換で生じる微小な厚さは許容する。
+	if (!MathUtility::IsFinite(size) || size.x < MinSurfaceAxis || size.z < MinSurfaceAxis || size.y > PlaneTolerance)
+	{
+		return false;
+	}
+
+	// XZの0～1をモデルの幅と奥行きに広げ、Boundsの端をUVの原点にしてからワールド空間へ移す。
+	const Vector3 origin(bounds.min.x, bounds.GetCenter().y, bounds.min.z);
+	world = Matrix::CreateScale(size.x, 1.0f, size.z) * Matrix::CreateTranslation(origin) * mTransform->GetWorldMatrix();
 	const Vector3 axisX = Vector3::TransformNormal(Vector3::UnitX, world);
-	const Vector3 axisY = Vector3::TransformNormal(Vector3::UnitY, world);
 	const Vector3 axisZ = Vector3::TransformNormal(Vector3::UnitZ, world);
-	return MathUtility::IsFinite(world.Translation()) &&
+	const float determinant = world.Determinant();
+	// 逆変換で波紋のUVを求めるため、つぶれた配置を除く。軸の長さはシェーダーの法線計算でも使う。
+	return MathUtility::IsFinite(world.Translation()) && std::isfinite(determinant) &&
+		determinant != 0.0f &&
 		axisX.LengthSquared() >= MinSurfaceAxis * MinSurfaceAxis &&
-		axisY.LengthSquared() >= MinSurfaceAxis * MinSurfaceAxis &&
 		axisZ.LengthSquared() >= MinSurfaceAxis * MinSurfaceAxis;
 }
 
 /**
  * @details
- * - 着水点を液面のローカル座標へ変換し、上面と楕円の内側にある点だけを受け付ける
- * - 配列が埋まっている場合は最も古い波紋を外し、新しい波紋を末尾へ加える
+ * - MeshRendererのレイ判定で滴の移動区間と描画面の交点を求める
+ * - 交点を描画と共通の液面UVへ変換する
+ * - 波紋の配列に着水点を追加し、飛沫に使うワールド座標を返す
  */
-bool RippleSurface::AddImpact(const Vector3& position)
+bool RippleSurface::TryImpact(const Physics::Ray& ray, Vector3& outPosition)
 {
+	float distance = 0.0f;
+	if (!IsEnabled() || !RaycastMesh(ray, distance)) return false;
+
 	Matrix world;
 	if (!TryGetSurfaceWorld(world)) return false;
 
-	// 描画と同じ行列の逆行列で、着水点を単位平面の座標へ戻す。
-	// 戻した座標のXZは平面の中心を原点に-0.5～0.5の範囲、Yは上面からの高さになる。
-	// レイの交点には丸め誤差があるため、厚さ方向にわずかな誤差を許容する。
+	// レイ判定が返す距離はワールド単位なので、方向を単位ベクトルにそろえて着水点を得る。
+	Vector3 direction = ray.direction;
+	direction.Normalize();
+	const Vector3 position = ray.origin + direction * distance;
+	// UVへの逆変換は描画時のシェーダーにも渡す。
 	const Vector3 local = Vector3::Transform(position, world.Invert());
-	constexpr float TopTolerance = 0.01f;
-	// 側面や底面に当たった点は上面の波紋にならないため、上面から離れていれば受け付けない。
-	if (!MathUtility::IsFinite(local) || std::abs(local.y) > TopTolerance) return false;
+	if (!MathUtility::IsFinite(local)) return false;
 
-	// シェーダーもUVの中心から半径0.5の円で切り抜く。ワールド空間では面の縦横比に沿った楕円になる。
-	// 長さの2乗を半径0.5の2乗（0.25）と比べ、平方根を取らずに円の外側を除く。
-	const Vector2 offset(local.x, local.z);
-	if (offset.LengthSquared() >= 0.25f) return false;
 	if (mRippleCount == MaxRipples)
 	{
 		// 枠が埋まっている場合は、新しい着水を表示しないよりも、ほぼ消えかけている最も古い波紋を消す方が目立たない。
@@ -161,15 +162,14 @@ bool RippleSurface::AddImpact(const Vector3& position)
 		std::move(mRipples.begin() + 1, mRipples.end(), mRipples.begin());
 		--mRippleCount;
 	}
-	// 中心原点の座標に0.5を足し、頂点のUVと同じ0～1の範囲にそろえる。
-	mRipples[mRippleCount++] = { offset + Vector2(0.5f, 0.5f), 0.0f };
+	mRipples[mRippleCount++] = { Vector2(local.x, local.z), 0.0f };
+	outPosition = position;
 	return true;
 }
 
 /**
  * @details
  * - デバイスを取得できたとき、シェーダーと定数バッファを一度だけ作る
- * - 上向きのXZ平面を構成する頂点とインデックスをGPUへ送る
  */
 void RippleSurface::InitResources()
 {
@@ -178,40 +178,27 @@ void RippleSurface::InitResources()
 	// シェーダーのコンパイルなどに失敗した場合も、毎フレーム作り直さないよう先に試した印を付ける。
 	mTriedResources = true;
 	using Constants = RippleConstants<MaxRipples>;
-	// HLSLのRippleSurfaceBufferは、波紋以外の値が16バイト×6行（96バイト）、波紋がfloat4×MAX_RIPPLES。
+	// HLSLのRippleSurfaceBufferは、波紋以外の値が16バイト×8行（128バイト）、波紋がfloat4×MAX_RIPPLES。
 	// C++側の大きさが食い違うと値がずれて渡るため、コンパイル時に確かめる。
-	static_assert(sizeof(Constants) == 96 + 16 * MaxRipples);
-	// 頂点シェーダーはモデルと共通のものを使い、ワールド座標・法線・UVをピクセルシェーダーへ渡す。
-	if (FAILED(mShader.Create("Shader/ModelVertexShader.hlsl", "Shader/RippleSurfacePixelShader.hlsl", InputElementType::Model)) ||
-		!Renderer::CreateConstantBuffer(sizeof(Constants), mConstants.GetAddressOf())) return;
-
-	// 中心が原点で1辺が1のXZ平面を作る。TryGetSurfaceWorldの行列で上面の大きさへ拡大する。
-	// UVは0～1で、AddImpactが波紋の位置を記録するUVと同じ範囲にする。
-	std::vector<Vertex3D> vertices(4);
-	const Vector2 coords[] = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } };
-	for (std::size_t index = 0; index < vertices.size(); ++index)
+	static_assert(sizeof(Constants) == 128 + 16 * MaxRipples);
+	// 頂点シェーダーはモデルと共通のものを使い、ワールド座標と法線を液面のピクセルシェーダーへ渡す。
+	if (SUCCEEDED(mRippleShader.Create("Shader/ModelVertexShader.hlsl", "Shader/RippleSurfacePixelShader.hlsl", InputElementType::Model)))
 	{
-		const Vector2 uv = coords[index];
-		vertices[index].position = Vector3(uv.x - 0.5f, 0.0f, uv.y - 0.5f);
-		vertices[index].normal = Vector3::UnitY;
-		vertices[index].uv = uv;
+		Renderer::CreateConstantBuffer(sizeof(Constants), mConstants.GetAddressOf());
 	}
-	mVertexBuffer.Create(vertices);
-	// 上から見て時計回りになる順に並べ、裏面カリングで上面だけが表として描かれるようにする。
-	mIndexBuffer.Create(std::vector<unsigned short>{ 0, 1, 2, 2, 1, 3 });
 }
 
 /**
  * @details
  * - 有効な液面のワールド行列を取得し、波紋と材質の定数を作る
- * - 不透明パスで楕円を描き、その後に描く滴と飛沫が液面の深度を読めるようにする
+ * - 液面用の定数バッファを設定し、MeshRendererにモデルの描画を任せる
  * - 定数バッファの割り当てを元に戻す
  */
 void RippleSurface::Draw(Renderer* renderer)
 {
 	InitResources();
 	Matrix world;
-	if (!mShader.IsValid() || !mConstants || !TryGetSurfaceWorld(world)) return;
+	if (!mRippleShader.IsValid() || !mConstants || !TryGetSurfaceWorld(world)) return;
 
 	RippleConstants<MaxRipples> constants{};
 	// ビュー行列はワールドからカメラ空間への変換なので、その逆行列の平行移動成分がカメラのワールド座標になる。
@@ -224,6 +211,10 @@ void RippleSurface::Draw(Renderer* renderer)
 	// シェーダーは勾配をワールド単位で求めるため、軸は長さで割って単位ベクトルにする。
 	constants.axisX = axisX / constants.size.x;
 	constants.axisZ = axisZ / constants.size.y;
+	// 着水点と同じ逆変換で各ピクセルのUVを求める。必要なXとZの列だけをシェーダーへ渡す。
+	const Matrix worldToSurface = world.Invert();
+	constants.surfaceU = Vector4(worldToSurface._11, worldToSurface._21, worldToSurface._31, worldToSurface._41);
+	constants.surfaceV = Vector4(worldToSurface._13, worldToSurface._23, worldToSurface._33, worldToSurface._43);
 	// JSONやInspectorから範囲外や不正な値が入っても、Propertyの範囲と同じ値でシェーダーへ渡す。
 	constants.speed = std::clamp(MathUtility::FiniteOr(mSpeed, 17.0f), 0.1f, 100.0f);
 	constants.wavelength = std::clamp(MathUtility::FiniteOr(mWavelength, 1.4f), 0.1f, 20.0f);
@@ -247,12 +238,12 @@ void RippleSurface::Draw(Renderer* renderer)
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
 	context->PSGetConstantBuffers(RippleBufferSlot, 1, previousBuffer.GetAddressOf());
 	context->PSSetConstantBuffers(RippleBufferSlot, 1, mConstants.GetAddressOf());
-	renderer->SetWorldMatrix(&world);
-	mShader.SetGPU();
-	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	mVertexBuffer.SetGPU();
-	mIndexBuffer.SetGPU();
-	// 三角形2枚（インデックス6個）で平面全体を描き、楕円の外側はピクセルシェーダーで捨てる。
-	context->DrawIndexed(6, 0, 0);
+	MeshRenderer::Draw(renderer);
 	context->PSSetConstantBuffers(RippleBufferSlot, 1, previousBuffer.GetAddressOf());
+}
+
+bool RippleSurface::BindDrawShader()
+{
+	mRippleShader.SetGPU();
+	return true;
 }
