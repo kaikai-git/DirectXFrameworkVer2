@@ -13,21 +13,24 @@
 StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}
 
 /**
- * @brief 足を止めてこの振りの開始姿勢を区切り、選んだ相手の方へ一度だけ向き直る
  * @details
- * - 前の振りの標本を捨て、今回狙う相手の種類を確定する
- * - 家具は選んだときの狙い、プレイヤーは振りに入った瞬間の位置を使う
+ * - 追跡中に選んだ相手の種類を確定し、その相手への攻撃クリップを開始する
+ * - 前回の攻撃の接触と命中履歴を破棄する
+ * - 足を止め、家具は選択時の狙いへ、プレイヤーは攻撃開始時の位置へ向き直る
  */
 void StateAttack::EnterState()
 {
 	mTimeWithoutPoseProgress = 0.0f;
 	mLastPlaybackTime = 0.0f;
-	if (mContext && mContext->enemyAnimator) mContext->enemyAnimator->RestartAttackAnimation();
 	// 追跡中に選んだ家具のIDがあれば、今回の一振りは家具用。途中で家具が消えてもプレイヤーに狙いを移さない。
 	mAttackTarget = AttackTarget::Player;
 	if (mContext && !mContext->breakTarget.GetUUID().empty())
 	{
 		mAttackTarget = AttackTarget::BreakableObject;
+	}
+	if (mContext && mContext->enemyAnimator)
+	{
+		mContext->enemyAnimator->RestartAttackAnimation(mAttackTarget == AttackTarget::Player);
 	}
 	if (mContext && mContext->enemyAttack)
 	{
@@ -61,7 +64,7 @@ void StateAttack::EnterState()
  *
  * @details
  * - 振りの途中で家具が消えても別の対象を選ばず、選択済みの相手との接触だけを調べる
- * - 現在の刃が対象に重なり、壁に遮られていないときに攻撃を適用する
+ * - 今回の攻撃で評価した刃が対象に重なったとき、そのポーズの命中区間を使ってダメージを適用する
  * - 最後の姿勢の接触を処理してから自然終了を調べ、姿勢が進まないときも追跡へ戻す
  * @param deltaTime シミュレーションの経過秒数
  */
@@ -81,15 +84,15 @@ void StateAttack::UpdateState(float deltaTime)
 	{
 		target = mContext->breakTarget.Get();
 	}
-	if (auto* weapon = attack->GetWeaponHitbox())
+	const auto* pose = animator->GetDrawnAttackPose();
+	if (auto* weapon = attack->GetWeaponHitbox(); weapon && pose)
 	{
 		DirectX::SimpleMath::Vector3 contactPosition;
-		if (weapon->TryGetContact(target, contactPosition))
+		if (weapon->TryGetContact(target, contactPosition) && pose->hitboxRange)
 		{
-			attack->TryApplyWeaponHit(target, contactPosition);
+			attack->TryApplyWeaponHit(target, contactPosition, pose->hitboxRange->start);
 		}
 	}
-	const auto* pose = animator->GetDrawnAttackPose();
 	if (pose && pose->playbackTime > mLastPlaybackTime)
 	{
 		mLastPlaybackTime = pose->playbackTime;

@@ -189,7 +189,7 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 /**
  * @details
  * - 最終ポーズに通し番号を割り当て、ボーンのルート空間からワールドへの変換を記録する
- * - 現在のクリップの時刻と攻撃区間を写し、次の更新で再生時間が進んでも引けるようにする
+ * - クリップの時刻と、そのポーズで照合する攻撃区間を写し、次の更新でも同じ振りを判定できるようにする
  */
 void Animator::RecordPose(const SkeletalMesh& mesh)
 {
@@ -213,7 +213,10 @@ void Animator::RecordPose(const SkeletalMesh& mesh)
 	time.weight = mBlender.GetTrackWeight(currentIndex);
 	time.isLooping = mLoop;
 	time.hasReachedEnd = !time.isLooping && mBlender.HasTrackReachedEnd(currentIndex);
-	if (clip->events) time.hitboxRange = clip->events->GetHitboxRange();
+	if (clip->events)
+	{
+		if (const auto* range = clip->events->GetHitboxRange(time.clipTime)) time.hitboxRange = *range;
+	}
 }
 
 

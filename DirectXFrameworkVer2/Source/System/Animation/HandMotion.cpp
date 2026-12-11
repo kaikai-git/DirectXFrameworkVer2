@@ -57,15 +57,17 @@ namespace
 	 * @return キーフレームと同じ回転を表す単位クォータニオン
 	 * @details
 	 * - 有限でも非常に大きい角度を三角関数へ渡さずに済むよう、一周分の範囲に収める。
-	 * - ピッチ・ヨー・ロールをラジアンに直し、既存の Transform と同じ軸の指定で回転を作る。
+	 * - Transform や LimbIK と同じ軸の割り当てで回転を作る。
 	 * - 球面線形補間に使えるようクォータニオンの長さを1にそろえる。
 	 */
 	Quaternion MakeKeyRotation(const Vector3& degrees)
 	{
-		const float pitch = DirectX::XMConvertToRadians(std::remainder(degrees.x, 360.0f));
-		const float yaw = DirectX::XMConvertToRadians(std::remainder(degrees.y, 360.0f));
-		const float roll = DirectX::XMConvertToRadians(std::remainder(degrees.z, 360.0f));
-		Quaternion rotation = Quaternion::CreateFromYawPitchRoll(yaw, pitch, roll);
+		// 360 は float でちょうど表せるため、ラジアンに直す前の度のうちに一周分を除くと誤差が残らない。
+		const Vector3 wrappedDegrees(
+			std::remainder(degrees.x, 360.0f),
+			std::remainder(degrees.y, 360.0f),
+			std::remainder(degrees.z, 360.0f));
+		Quaternion rotation = MathUtility::CreateRotationFromDegrees(wrappedDegrees);
 		rotation.Normalize();
 		return rotation;
 	}
@@ -82,9 +84,11 @@ bool HandMotion::TryEvaluate(const HandMotionDefinition& definition, float elaps
 	if (!std::isfinite(elapsed) || !IsValidDefinition(definition)) return false;
 
 	const float time = GetMotionTime(definition, elapsed);
-	// 補間区間の右端を探す。時刻は最後のキーフレーム以下なので、右端は必ず見つかる。
+	// 補間区間の右端を二部探索で探す。時刻は最後のキーフレーム以下なので、右端は必ず見つかる。
 	const auto right = std::lower_bound(definition.keys.begin(), definition.keys.end(), time,
 		[](const HandMotionKey& key, float sampleTime) { return key.time < sampleTime; });
+
+
 	if (right == definition.keys.begin() || right->time == time)
 	{
 		position = right->position;
@@ -92,8 +96,13 @@ bool HandMotion::TryEvaluate(const HandMotionDefinition& definition, float elaps
 		return true;
 	}
 
+
+	//右端の1つ前を左端にし、区間の中で左端から何割進んだかを weight（0〜1）として求める
 	const auto& left = *(right - 1);
 	const float weight = (time - left.time) / (right->time - left.time);
+
+
+
 	// 両端が大きな有限値でも、座標の差の計算で桁あふれしない補間を使う。
 	position = Vector3(
 		std::lerp(left.position.x, right->position.x, weight),

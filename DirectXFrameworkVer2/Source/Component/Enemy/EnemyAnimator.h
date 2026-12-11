@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 class Animator;
@@ -32,6 +34,9 @@ private:
 	std::string mWalkAnimationKey = "Warden_DragWalk_v30";
 	std::string mRunAnimationKey = "Warden_DragStride_v30";
 	std::string mAttackAnimationKey = "Warden_Player_Overhead_v26";
+	std::array<std::string, 3> mPlayerAttackAnimationKeys;
+	std::size_t mNextPlayerAttackIndex = 0;	///< 次の対プレイヤー攻撃で最初に調べるクリップの位置
+	std::string mActiveAttackAnimationKey;	///< 攻撃開始時に選んだクリップ。攻撃中のポーズ判定にも同じキーを使う
 	std::string mCookAnimationKey = "Warden_Kitchen_Work_Loop_v26";
 	std::string mCurrentAnimationKey;
 	std::uint64_t mSwingStartSerial = 0;	///< 同じクリップを連続再生したとき前の振りの終端を読まないための描画番号
@@ -58,6 +63,8 @@ private:
 	void UpdateAnimation();
 	/** @return 描画できるモデルがあり、攻撃クリップの再生速度が有限の正の値なら true */
 	bool HasAttackPlaybackSpeed() const;
+	/** @return プレイヤーへの攻撃で次に使えるクリップの位置。再生できる設定がなければ空 */
+	std::optional<std::size_t> FindNextPlayerAttackIndex() const;
 	/**
 	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えではポーズを補間する
 	 * @param animator 同じ GameObject の再生を管理するコンポーネント
@@ -108,10 +115,17 @@ public:
 	void StartEditor() override;
 	void LoadComponent(const nlohmann::json& compJson) override;
 	void UpdateRuntime() override;
-	/** @return 設定された速度とクリップで、攻撃の一振りを再生できるなら true */
-	bool CanPlayAttack();
-	/** @brief 攻撃クリップを先頭から一度だけ再生し、今回の振りを前の振りと区別する */
-	void RestartAttackAnimation();
+	/**
+	 * @brief 攻撃対象に合うクリップが再生可能かを、プレイヤーへの攻撃順を進めずに調べる
+	 * @param targetsPlayer プレイヤーに対する攻撃なら true。家具には共通の攻撃クリップを使う
+	 * @return 有効なモデルと正の再生速度があり、クリップを再生できるなら true
+	 */
+	bool CanPlayAttack(bool targetsPlayer = true);
+	/**
+	 * @brief 攻撃対象に合うクリップを先頭から再生し、プレイヤーへの攻撃を始めた場合は次の候補へ進む
+	 * @param targetsPlayer プレイヤーに対する攻撃なら true。家具への攻撃では順番を進めない
+	 */
+	void RestartAttackAnimation(bool targetsPlayer = true);
 	/** @return 攻撃用のクリップが再生中で、その時刻を進められるなら true */
 	bool IsAttackPlaying() const;
 	/** @return 今回の振りで最後に計算した攻撃クリップの時刻情報。該当するポーズがまだなければ nullptr */

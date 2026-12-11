@@ -100,16 +100,22 @@ public:
 	/** @brief 保存していない変更があることを記録する */
 	void MarkDirty();
 	const std::optional<TimeCurve>& GetTimeCurve() const { return mTimeCurve; }
-	const std::optional<AnimationTimeRange>& GetHitboxRange() const { return mHitboxRange; }
+	/**
+	 * @brief ポーズの時刻と照合する武器の攻撃区間を取得する
+	 * @param clipTime クリップ先頭からの秒数
+	 * @return 現在の区間。区間外では次の区間、全区間の終了後は最後の区間。使用できる区間がなければnullptr
+	 */
+	const AnimationTimeRange* GetHitboxRange(float clipTime = 0.0f) const;
 	const std::vector<size_t>& GetPointEventIndices() const { return mPointEventIndices; }
 	/** @return 最後に読み込み・保存してから変更されたか */
 	bool IsDirty() const { return mIsDirty; }
 
 private:
-	void RebuildHitboxRange();
+	/** @brief 編集中のイベントを検証し、点イベントと武器の攻撃区間を再登録する */
+	void RebuildHitboxRanges();
 	std::optional<TimeCurve> mTimeCurve;	///< クリップ全体の緩急。指定がなければ等速で再生する
 	float mClipDurationSeconds;	///< クリップ全体の長さ（秒）。イベントの終了時刻がクリップ内に収まるかを調べる
-	std::optional<AnimationTimeRange> mHitboxRange;	///< 武器の当たり判定が有効になる開始・終了時刻。有効なHitbox区間がないときは空
+	std::vector<AnimationTimeRange> mHitboxRanges;	///< 連続攻撃の各振りに対応する、開始時刻順で互いに重ならない区間
 	std::vector<size_t> mPointEventIndices;	///< 足音など、指定時刻に通知するイベントのmEvents内の添字。再生時はこれらのイベントだけを調べる
 	std::string mFilePath;	///< このクリップのイベントを読み書きする.events.jsonのパス
 	std::vector<AnimationEvent> mEvents;	///< このクリップの全イベント。エディターでの並びを保ち、保存時に時刻順で書き出す

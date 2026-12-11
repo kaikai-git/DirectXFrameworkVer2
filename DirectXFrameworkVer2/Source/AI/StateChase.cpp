@@ -70,7 +70,7 @@ void StateChase::UpdateState(float deltaTime)
 			breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
 		}
 		if ((breakTarget || attack->IsTargetInRange(blackboard->mPlayer)) &&
-			mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack())
+			mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack(breakTarget == nullptr))
 		{
 			// 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
 			mContext->breakTarget.Set(breakTarget);

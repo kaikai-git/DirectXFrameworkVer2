@@ -119,17 +119,13 @@ WeaponHitbox* EnemyAttack::GetWeaponHitbox() const
 }
 
 /**
- * @brief 描画された胸から接触点まで遮られていない候補だけを受け付ける
  * @details
- * - この振りで既に命中した場合や、対象または描画姿勢が失われた場合は除外する
+ * - 対象または計算済みの攻撃ポーズが失われた場合は除外する
  * - 接触点までの有限長の光線で、対象の手前に壁があるか調べる
- * @param target 振りを始めたときに選んだ対象
- * @param hitPosition 対象の表面上にあるワールド座標
- * @return この候補に攻撃を適用できるか
  */
 bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPosition) const
 {
-	if (mHasHitThisSwing || !target || target->IsDestroyed() || !target->IsActive()) return false;
+	if (!target || target->IsDestroyed() || !target->IsActive()) return false;
 	const auto* weapon = GetWeaponHitbox();
 	Vector3 chest;
 	if (!weapon || !weapon->TryGetPosedChest(mChestHeight, chest)) return false;
@@ -143,19 +139,19 @@ bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPo
 }
 
 /**
- * @brief 振り始めに選んだ相手に鉈の命中を適用する
- * @details 遮蔽と二重命中を確認し、対象が攻撃を受け付けた時点でこの一振りを消費する。
- * @param target 刃に触れた攻撃対象
- * @param hitPosition 遮蔽判定に使うワールド空間の接触点
- * @return 対象に攻撃を適用できた場合はtrue
+ * @details
+ * - 今回の攻撃で命中済みの区間と、接触点まで攻撃が届かない候補を除く
+ * - 対象がダメージを受け付けたときだけ、この区間の開始時刻を命中履歴へ加える
  */
-bool EnemyAttack::TryApplyWeaponHit(GameObject* target, const Vector3& hitPosition)
+bool EnemyAttack::TryApplyWeaponHit(GameObject* target, const Vector3& hitPosition, float hitboxStart)
 {
+	// 比較するのは再生時刻ではなく、同じイベントからコピーした開始時刻。シークで前の区間に戻っても二重に命中させない。
+	if (std::find(mHitRangeStarts.begin(), mHitRangeStarts.end(), hitboxStart) != mHitRangeStarts.end()) return false;
 	if (!CanApplyWeaponContact(target, hitPosition)) return false;
 	auto* receiver = IAttackable::Find(target);
 	if (!receiver || !receiver->TryReceiveAttack(*mOwner)) return false;
 
-	mHasHitThisSwing = true;
+	mHitRangeStarts.push_back(hitboxStart);
 	return true;
 }
 

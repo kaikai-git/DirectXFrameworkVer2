@@ -35,7 +35,7 @@ bool AnimationEventTable::Load()
 	mTimeCurve.reset();
 	mEvents.clear();
 	mPointEventIndices.clear();
-	mHitboxRange.reset();
+	mHitboxRanges.clear();
 	mIsDirty = false;
 	if (mFilePath.empty() || !std::filesystem::exists(mFilePath))
 	{
@@ -111,27 +111,27 @@ bool AnimationEventTable::Load()
 		mEvents.clear();
 		return false;
 	}
-	RebuildHitboxRange();
+	RebuildHitboxRanges();
 	return true;
 }
 
 /** @brief 編集直後の再生にも読み込み時と同じ検証結果を使う */
 void AnimationEventTable::MarkDirty()
 {
-	RebuildHitboxRange();
+	RebuildHitboxRanges();
 	mIsDirty = true;
 }
 
 /**
- * @brief クリップからはみ出す行を除き、点の通知先と有効なHitbox区間を更新する
  * @details
  * - 時刻と長さが有限でクリップ内に収まる行だけを残す
- * - 点は元の並びで覚え、Hitboxは正の長さを持つ1件だけを判定に使う
+ * - 点イベントの並びを保ち、Hitboxの開始・終了時刻を別に記録する
+ * - 攻撃区間を開始時刻順に並べ、長さがない区間や重なりがあれば武器判定を無効にする
  */
-void AnimationEventTable::RebuildHitboxRange()
+void AnimationEventTable::RebuildHitboxRanges()
 {
 	mPointEventIndices.clear();
-	mHitboxRange.reset();
+	mHitboxRanges.clear();
 	std::erase_if(mEvents, [this](const AnimationEvent& event)
 	{
 		const float end = event.time + event.duration;
@@ -151,19 +151,19 @@ void AnimationEventTable::RebuildHitboxRange()
 		return !valid;
 	});
 
-	size_t hitboxCount = 0;
+	bool hasEmptyHitbox = false;
 	for (size_t index = 0; index < mEvents.size(); ++index)
 	{
 		const auto& event = mEvents[index];
 		if (event.name == HitboxEventName)
 		{
-			++hitboxCount;
 			if (event.IsRange())
 			{
-				mHitboxRange = AnimationTimeRange{event.time, event.time + event.duration};
+				mHitboxRanges.push_back({event.time, event.time + event.duration});
 			}
 			else
 			{
+				hasEmptyHitbox = true;
 				std::cerr << "Hitbox requires a positive Duration: " << mFilePath << '\n';
 			}
 		}
@@ -172,12 +172,30 @@ void AnimationEventTable::RebuildHitboxRange()
 			mPointEventIndices.push_back(index);
 		}
 	}
-	// 同じ名前の区間から任意の1件を選ぶと編集順で当たり方が変わるため、重複時は全体を無効にする。
-	if (hitboxCount > 1)
+	std::sort(mHitboxRanges.begin(), mHitboxRanges.end(),
+		[](const auto& first, const auto& second) { return first.start < second.start; });
+	// 同じポーズが二振りに属すると命中回数が曖昧になる。終了端は含まないため、隣り合う区間は別の振りとして扱える。
+	const auto overlap = std::adjacent_find(mHitboxRanges.begin(), mHitboxRanges.end(),
+		[](const auto& first, const auto& second) { return second.start < first.end; });
+	if (overlap != mHitboxRanges.end())
 	{
-		mHitboxRange.reset();
-		std::cerr << "Duplicate Hitbox intervals: " << mFilePath << '\n';
+		std::cerr << "Overlapping Hitbox intervals: " << mFilePath << '\n';
 	}
+	if (hasEmptyHitbox || overlap != mHitboxRanges.end()) mHitboxRanges.clear();
+}
+
+/**
+ * @details
+ * - 攻撃区間がなければnullptrを返す
+ * - 終了時刻がポーズより後にある最初の区間を探す。振り終わったポーズにも最後の区間の終了時刻を残す
+ */
+const AnimationTimeRange* AnimationEventTable::GetHitboxRange(float clipTime) const
+{
+	if (mHitboxRanges.empty()) return nullptr;
+	const auto next = std::upper_bound(mHitboxRanges.begin(), mHitboxRanges.end(), clipTime,
+		[](float time, const AnimationTimeRange& range) { return time < range.end; });
+	if (next == mHitboxRanges.end()) return &mHitboxRanges.back();
+	return &*next;
 }
 
 bool AnimationEventTable::Save()

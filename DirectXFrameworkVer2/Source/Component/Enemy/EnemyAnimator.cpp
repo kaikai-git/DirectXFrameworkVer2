@@ -16,6 +16,25 @@
 #include <iostream>
 #include "Physics/MathUtility.h"
 
+/** @brief 敵が攻撃を終えて追跡へ戻れるよう、攻撃に使うクリップの長さを検査する */
+namespace
+{
+	/**
+	 * @brief 指定された攻撃クリップを最後まで再生できるか調べる
+	 * @param key 攻撃候補のアセットキー
+	 * @return クリップの長さが有限の正の値なら true
+	 * @details
+	 * - 空欄の候補を除き、Animator が使うアニメーションクリップを取得する
+	 * - 読み込みに成功したクリップの再生時間を検査する
+	 */
+	bool CanLoadAttackClip(const std::string& key)
+	{
+		if (key.empty()) return false;
+		const auto clip = Animator::LoadAnimationClip(key);
+		return clip && clip->IsValid() && std::isfinite(clip->GetDurationSeconds()) && clip->GetDurationSeconds() > 0.0f;
+	}
+}
+
 
 /**
  * @details
@@ -30,6 +49,11 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	RegisterStringProperty("WalkAnimation", "歩きクリップ", mWalkAnimationKey);
 	RegisterStringProperty("RunAnimation", "走りクリップ", mRunAnimationKey);
 	RegisterStringProperty("AttackAnimation", "攻撃クリップ", mAttackAnimationKey);
+	for (std::size_t index = 0; index < mPlayerAttackAnimationKeys.size(); ++index)
+	{
+		const std::string number = std::to_string(index + 1);
+		RegisterStringProperty("PlayerAttackAnimation" + number, "プレイヤーへの攻撃クリップ " + number, mPlayerAttackAnimationKeys[index]);
+	}
 	RegisterStringProperty("CookAnimation", "調理クリップ", mCookAnimationKey);
 	RegisterStringProperty("CurrentAnimation", "再生中のクリップ", mCurrentAnimationKey, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	RegisterFloatProperty("CrossFadeSeconds", "クロスフェード時間 (秒)", mCrossFadeSeconds, 0.01f, 0.0f, 2.0f);
@@ -46,10 +70,15 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("LookWeight", "注視の割合", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
-/** @brief シーン読込中に全候補を準備し、最初の追跡・攻撃でもFBX読込を発生させない */
+/**
+ * @details
+ * - シーン読込中に移動・攻撃・調理の共通クリップを読み込む
+ * - プレイヤーへの攻撃で順に再生するクリップも最初の追跡前にキャッシュする
+ */
 void EnemyAnimator::PreloadAnimations()
 {
-    AssetPreloadUtility::PreloadAnimations({ &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey });
+	AssetPreloadUtility::PreloadAnimations({ &mIdleAnimationKey, &mWalkAnimationKey, &mRunAnimationKey, &mAttackAnimationKey, &mCookAnimationKey });
+	for (const auto& key : mPlayerAttackAnimationKeys) AssetPreloadUtility::PreloadAnimation(key);
 }
 
 /**
@@ -72,7 +101,7 @@ void EnemyAnimator::StartEditor()
 /**
  * @details
  * - 候補のクリップを準備し、AI・移動・描画・覗き込みのコンポーネントを取得する
- * - 敵の開始状態に合わせて最初の動作を選ぶ
+ * - プレイヤーへの攻撃順を先頭へ戻し、敵の開始状態に合わせて最初の動作を選ぶ
  */
 void EnemyAnimator::StartRuntime()
 {
@@ -81,6 +110,7 @@ void EnemyAnimator::StartRuntime()
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
 	mEnemyPeekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
+	mNextPlayerAttackIndex = 0;
 	UpdateAnimation();
 }
 
@@ -100,34 +130,56 @@ bool EnemyAnimator::HasAttackPlaybackSpeed() const
 }
 
 /**
- * @brief 追跡から攻撃へ移る前に、設定された速度とクリップで一振りを再生できるか調べる
  * @details
- * - 速度とキーが有効なら攻撃クリップを読み、長さが有限で正かを確かめる
+ * - 次に再生する位置から候補を一周だけ調べ、空欄や読み込めないクリップを飛ばす
+ * - 有効な候補がなければ、呼び出し元が共通の攻撃に戻れるよう空の結果を返す
+ */
+std::optional<std::size_t> EnemyAnimator::FindNextPlayerAttackIndex() const
+{
+	for (std::size_t offset = 0; offset < mPlayerAttackAnimationKeys.size(); ++offset)
+	{
+		// 家具への攻撃の合間でも、前回の対プレイヤー攻撃の次から順に選ぶ。
+		const std::size_t index = (mNextPlayerAttackIndex + offset) % mPlayerAttackAnimationKeys.size();
+		if (CanLoadAttackClip(mPlayerAttackAnimationKeys[index])) return index;
+	}
+	return std::nullopt;
+}
+
+/**
+ * @details
+ * - 再生速度を確認し、プレイヤーには次の有効な候補、家具または候補がない場合には共通の攻撃を調べる
  * - 設定の不備が続く間は最初の一度だけ警告し、再生できるかを返す
  */
-bool EnemyAnimator::CanPlayAttack()
+bool EnemyAnimator::CanPlayAttack(bool targetsPlayer)
 {
-	const auto clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
-		? Animator::LoadAnimationClip(mAttackAnimationKey) : nullptr;
-	const bool valid = clip && clip->IsValid() && std::isfinite(clip->GetDurationSeconds()) && clip->GetDurationSeconds() > 0;
+	const bool valid = HasAttackPlaybackSpeed() &&
+		((targetsPlayer && FindNextPlayerAttackIndex().has_value()) || CanLoadAttackClip(mAttackAnimationKey));
 	if (!valid && !mWarnedInvalidAttack) std::cerr << "Cannot play attack animation: " << mAttackAnimationKey << '\n';
 	mWarnedInvalidAttack = !valid;
 	return valid;
 }
 
 /**
- * @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する
  * @details
- * - 直前に計算したポーズの番号を記録し、前の振りと区別する
- * - ループを切り、攻撃用の速度と補間秒数で振り直す
+ * - 攻撃対象に合うクリップを選び、プレイヤー用の候補を採用したときだけ次回の開始位置を進める
+ * - 直前のポーズ番号を記録し、選んだクリップをループさせずに先頭から再生する
  */
-void EnemyAnimator::RestartAttackAnimation()
+void EnemyAnimator::RestartAttackAnimation(bool targetsPlayer)
 {
 	auto* animator = mOwner->GetComponent<Animator>();
 	if (!animator) return;
+	mActiveAttackAnimationKey = mAttackAnimationKey;
+	if (targetsPlayer)
+	{
+		if (const auto index = FindNextPlayerAttackIndex())
+		{
+			mActiveAttackAnimationKey = mPlayerAttackAnimationKeys[*index];
+			mNextPlayerAttackIndex = (*index + 1) % mPlayerAttackAnimationKeys.size();
+		}
+	}
 	mSwingStartSerial = animator->GetPoseRecord().serial;
 	animator->SetLoop(false);
-	PlayAnimation(*animator, mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
+	PlayAnimation(*animator, mActiveAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
 }
 
 /**
@@ -142,7 +194,7 @@ bool EnemyAnimator::IsAttackPlaying() const
 	if (!animator || !HasAttackPlaybackSpeed()) return false;
 	if (!animator->IsPlaying()) return false;
 	const auto* clip = animator->GetBlender().GetClip();
-	return clip && clip->key == mAttackAnimationKey;
+	return clip && clip->key == mActiveAttackAnimationKey;
 }
 
 /**
@@ -157,7 +209,7 @@ const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 	if (!animator) return nullptr;
 	const auto& pose = animator->GetPoseRecord();
 	const auto& track = pose.currentClipTime;
-	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mAttackAnimationKey) return nullptr;
+	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mActiveAttackAnimationKey) return nullptr;
 	return &*track;
 }
 
@@ -200,7 +252,7 @@ void EnemyAnimator::UpdateAnimation()
 	}
 	else if (state == EnemyStateType::Attack)
 	{
-		desiredAnimationKey = mAttackAnimationKey;
+		desiredAnimationKey = mActiveAttackAnimationKey;
 		desiredSpeed = mAttackAnimationSpeed;
 	}
 	else if (state == EnemyStateType::Patrol || state == EnemyStateType::Investigate || state == EnemyStateType::Search)
