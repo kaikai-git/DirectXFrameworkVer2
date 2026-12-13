@@ -175,16 +175,6 @@ AssetRegistry::GetSoundMap() const
     return mSoundMap;
 }
 
-/**
- * @brief 指定されたモデル名に対応するファイルパスを取得する
- *
- * モデル登録マップから指定された名前を検索し、
- * 登録されている場合はモデルファイルのパスを返す。
- * 見つからなかった場合は空文字列を返す。
- *
- * @param name 取得するモデルのキー
- * @return モデルファイルのパス。見つからなかった場合は空文字列
- */
 std::string AssetRegistry::GetModelPath(const std::string& name) const
 {
     return FindAssetPath(mModelMap, name);
