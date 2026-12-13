@@ -23,9 +23,10 @@ private:
 	bool CreateFromPixels(const unsigned char* pixels);
 
 public:
+	/** @brief マテリアルが使用する画像を保持し、複数のモデルで同じテクスチャを共有する */
 	struct TextureType
 	{
-		std::unique_ptr<Texture>diffuse;
+		std::shared_ptr<Texture> diffuse;
 
 	};
 	Texture();

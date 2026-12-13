@@ -24,7 +24,11 @@ public:
 	/** @brief Deviceを破棄する前に、キャッシュが保持するGPUリソースを解放する */
 	static void Clear();
 
-	/** @brief テクスチャを読み込み、パス単位でキャッシュする */
+	/**
+	 * @brief 同じ画像を複数のモデルやUIで共有する
+	 * @param path 画像ファイルのパス
+	 * @return 読み込んだテクスチャ。読み込みに失敗した場合はnullptr
+	 */
 	static std::shared_ptr<Texture> LoadTexture(const std::string& path);
 
 	/** @brief 静的メッシュを読み込み、パス単位でキャッシュする */

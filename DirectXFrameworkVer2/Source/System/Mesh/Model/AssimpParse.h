@@ -47,7 +47,17 @@ public:
 	};
 
 	static const std::vector<std::shared_ptr<Texture::TextureType>>& GetTextures();
+	/**
+	 * @brief モデルの材質ごとに描画設定とディフューズテクスチャを取得する
+	 * @param pScene Assimpで解析したモデル
+	 * @param textureDirectory 外部画像の検索を始めるフォルダ
+	 */
 	static void GetMaterialData(const aiScene* pScene, std::string textureDirectory);
+	/**
+	 * @brief 静的モデルを解析して、頂点、インデックス、サブセットと使用する材質を取得する
+	 * @param fileName 解析するモデルのパス
+	 * @param texureDirectory 外部画像の検索を始めるフォルダ
+	 */
 	static void GetModelData(std::string fileName, std::string texureDirectory);
 	static std::vector<Subset>GetSubsets();
 	static std::vector<std::vector<Vertex>> GetVertices();

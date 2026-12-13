@@ -1,5 +1,6 @@
 ﻿#include "AssimpParse.h"
 #include "Asset/AssetRegistry.h"
+#include "ResourceManager.h"
 #include <filesystem>
 #include <iostream>
 #include <cassert>
@@ -27,9 +28,10 @@ const std::vector<std::shared_ptr<Texture::TextureType>>& AssimpParse::GetTextur
 }
 
 /**
- * @brief Assimpのマテリアルからテクスチャを読み込み、マテリアル情報と一緒に保持する
- * @param pScene 読み込み済みモデルのシーン情報
- * @param textureDirectory 外部テクスチャの検索を始めるディレクトリ
+ * @details
+ * - マテリアルごとに色と光沢を取得し、未指定の項目には既定値を設定する
+ * - 内蔵画像はモデルから展開し、外部画像は参照先を解決して共有する。画像が無い場合は代替画像を使う
+ * - 描画側が同じ番号で材質と画像を取得できるように、読み込み順に記録する
  */
 void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDirectory)
 {
@@ -102,10 +104,7 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 		//ディフューズテクスチャがマテリアル情報に一枚もない場合
 		if (diffuseTexCount == 0)
 		{
-			std::unique_ptr<Texture>texture;
-			texture = std::make_unique<Texture>();
-
-			if (texture->Load(AssetRegistry::GetInstance().GetSpritePath("error")))//エラー用の画像をロード
+			if (auto texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error")))
 			{
 				if (!sTextures[m])sTextures[m] = std::make_unique<Texture::TextureType>();
 				sTextures[m]->diffuse = std::move(texture);
@@ -140,20 +139,18 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 					const std::string texpath = referencedTexturePath.string();
 					texPaths.push_back(texpath);
 
-					bool sts = false;
-
-					std::unique_ptr<Texture>texture;
-					texture = std::make_unique<Texture>();
+					std::shared_ptr<Texture> texture;
 
 					//内蔵テクスチャかどうかを判断する  GetEmbeddedTextureはFBX等の内部に画像データが埋め込まれている場合そのデータを取り出す。
 					if (auto tex = pScene->GetEmbeddedTexture(path.C_Str()))
 					{
 						//内蔵テクスチャの場合
-						sts = texture->LoadFromMemory
-						(
-							(unsigned char*)tex->pcData,		//先頭アドレス
-							tex->mWidth							//テクスチャサイズ(メモリにある場合幅がサイズ）
-						);
+						// 内蔵画像の番号はモデルごとに異なるため、外部ファイルのキャッシュには登録しない。
+						texture = std::make_shared<Texture>();
+						if (!texture->LoadFromMemory(reinterpret_cast<const unsigned char*>(tex->pcData), tex->mWidth))
+						{
+							texture.reset();
+						}
 					}
 					else
 					{
@@ -201,21 +198,19 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 							resolvedTexturePath = std::filesystem::path(textureDirectory) / textureReferencePath;
 						}
 
-						sts = texture->Load(resolvedTexturePath.string());
-
-						std::cout << "other Embedded" << std::endl;
+						texture = ResourceManager::LoadTexture(resolvedTexturePath.generic_string());
 					}
 
 					//読み込みに失敗した場合
-					if (!sts)
+					if (!texture)
 					{
 						std::cout << "Load failed. Fallback to error image." << std::endl;
-						sts = texture->Load("assets/Image/error.png");
+						texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error"));
 					}
 
 
 					//最終的に成功していれば格納
-					if (sts)
+					if (texture)
 					{
 						if (!sTextures[m])sTextures[m] = std::make_unique<Texture::TextureType>();
 
@@ -250,6 +245,12 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 	}
 }
 
+/**
+ * @details
+ * - 前回の解析結果を消してから、モデルを左手座標系に変換し、静的メッシュにノードの変換を焼き込む
+ * - 参照される材質だけを読み込み、メッシュごとに頂点属性と三角形のインデックスを取り出す
+ * - 頂点とインデックスの開始位置を累積し、描画と当たり判定で共有するサブセットを作る
+ */
 void AssimpParse::GetModelData(std::string fileName, std::string texureDirectory)
 {
 	//データを一度クリア
@@ -269,6 +270,8 @@ void AssimpParse::GetModelData(std::string fileName, std::string texureDirectory
 		fileName.c_str(),
 		aiProcess_ConvertToLeftHanded |	//左手座標系に変換する
 		aiProcess_Triangulate |			//三角形化する
+		// OBJが参照するMTLには他のモデルの材質も含まれる。未使用の画像をGPUへ転送する前に材質を整理する。
+		aiProcess_RemoveRedundantMaterials |
 		aiProcess_PreTransformVertices	// StaticMeshとして扱うため、FBXのノード階層にある位置・回転・スケールを各メッシュの頂点へ焼き込む
 	);
 

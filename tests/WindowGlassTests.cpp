@@ -38,6 +38,7 @@
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
 
+/** @brief 窓の形状と当たり判定、透明描画の結果を検証する処理をまとめる */
 namespace
 {
 	bool Near(float a, float b, float tolerance = 0.02f) { return std::fabs(a - b) <= tolerance; }

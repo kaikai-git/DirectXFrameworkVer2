@@ -7,6 +7,7 @@
 #include <limits>
 #include <mutex>
 
+/** @brief 複数スレッドからのモデル解析を直列化するための同期手段を保持する */
 namespace
 {
 	// AssimpParseは解析結果をstatic変数に置き、getterで取り出す作りになっている。

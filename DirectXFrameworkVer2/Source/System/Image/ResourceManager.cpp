@@ -12,6 +12,7 @@ std::map<std::string, std::shared_ptr<SkeletalMesh>> ResourceManager::sSkeletalM
 std::map<std::string, std::shared_ptr<const AnimationClip>> ResourceManager::sAnimationCache;
 std::mutex ResourceManager::sCacheMutex;
 
+/** @brief 共有リソースのキャッシュ操作とモデルに対応するリグの読み込み処理をまとめる */
 namespace
 {
 	/**
@@ -95,18 +96,18 @@ void ResourceManager::Clear()
 }
 
 /**
- * @brief テクスチャをパス単位で再利用し、同じ画像の重複ロードを防ぐ
- * @param path テクスチャファイルのパス
- * @return 読み込んだ共有テクスチャ
+ * @details
+ * - 別のフォルダから同じ画像を参照する相対パスを正規化してキャッシュを検索する
+ * - 未登録なら画像を読み込み、成功したテクスチャだけをキャッシュする
  */
 std::shared_ptr<Texture> ResourceManager::LoadTexture(const std::string& path)
 {
-	return FindOrLoad(sTextureCache, sCacheMutex, path, [&path]
+	const auto key = std::filesystem::path(path).lexically_normal().generic_string();
+	return FindOrLoad(sTextureCache, sCacheMutex, key, [&key]() -> std::shared_ptr<Texture>
 		{
 			auto texture = std::make_shared<Texture>();
-			// テクスチャロード
-			bool sts = texture->Load(path);
-			assert(sts == true);
+			// モデル側で代替画像に切り替えられるよう、失敗時は空のテクスチャを返さない。
+			if (!texture->Load(key)) return nullptr;
 			return texture;
 		});
 }

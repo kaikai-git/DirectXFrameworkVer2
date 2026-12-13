@@ -37,7 +37,7 @@ struct Subset
 	unsigned int materialIdx = 0;	//マテリアルの番号
 };
 
-//マテリアル
+/** @brief モデルの材質の色と光沢、テクスチャの有無をシェーダーの定数バッファに渡す */
 struct MaterialData
 {
 	DirectX::SimpleMath::Color ambient;	//環境反射

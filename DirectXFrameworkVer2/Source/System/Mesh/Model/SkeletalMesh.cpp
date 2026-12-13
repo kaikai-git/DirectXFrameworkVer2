@@ -1,5 +1,6 @@
 ﻿#include "SkeletalMesh.h"
 #include "Asset/AssetRegistry.h"
+#include "ResourceManager.h"
 #include "Physics/MathUtility.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
@@ -11,6 +12,7 @@
 
 using namespace DirectX::SimpleMath;
 
+/** @brief スケルタルメッシュの読み込みとポーズ計算に使う座標変換や補間処理をまとめる */
 namespace
 {
 	/**
@@ -144,7 +146,8 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
  * @details
  * - 以前のモデルのデータを消してからファイルを解析し、解析失敗とメッシュが無い場合を区別する
  * - ノード階層とバインドポーズ、マテリアルとテクスチャを取り込む
- * - 描画用の頂点とインデックスにボーンの影響を対応付ける
+ * - メッシュごとに頂点へボーンの影響を対応付け、同じマテリアルが続く部分を1つのサブセットにまとめる
+ * - ボーン名からポーズ計算に使うノード番号を求め、描画できる頂点があるか確認する
  *
  * 頂点はバインドポーズのまま保持し、描画時にCPUスキニングする。
  * ボーンを持たないパーツには所有ノードを仮想ボーンとして割り当てる。
@@ -216,28 +219,29 @@ SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName
 		aiString texturePath;
 		if (source->GetTexture(aiTextureType_DIFFUSE, 0, &texturePath) == AI_SUCCESS)
 		{
-			auto texture = std::make_unique<Texture>();
-			bool loaded = false;
+			std::shared_ptr<Texture> texture;
 			if (const aiTexture* embedded = scene->GetEmbeddedTexture(texturePath.C_Str()))
 			{
-				loaded = texture->LoadFromMemory(
-					reinterpret_cast<const unsigned char*>(embedded->pcData),
-					static_cast<int>(embedded->mWidth)
-				);
+				// 内蔵画像の参照名は別のモデルと重複するため、キャッシュのキーには使わない。
+				texture = std::make_shared<Texture>();
+				if (!texture->LoadFromMemory(reinterpret_cast<const unsigned char*>(embedded->pcData),
+					static_cast<int>(embedded->mWidth)))
+				{
+					texture.reset();
+				}
 			}
 			else
 			{
 				const std::filesystem::path relativePath(texturePath.C_Str());
-				const std::filesystem::path fullPath =
-					std::filesystem::path(textureDirectory) / relativePath.filename();
-				loaded = texture->Load(fullPath.generic_string());
+				const auto fullPath = std::filesystem::path(textureDirectory) / relativePath.filename();
+				texture = ResourceManager::LoadTexture(fullPath.generic_string());
 			}
 
-			if (!loaded)
+			if (!texture)
 			{
-				loaded = texture->Load(AssetRegistry::GetInstance().GetSpritePath("error"));
+				texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error"));
 			}
-			if (loaded)
+			if (texture)
 			{
 				mTextures[materialIndex] = std::make_shared<Texture::TextureType>();
 				mTextures[materialIndex]->diffuse = std::move(texture);
@@ -247,11 +251,19 @@ SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName
 		mMaterials[materialIndex] = material;
 	}
 
-	unsigned int vertexBase = 0;
-	unsigned int indexBase = 0;
 	for (unsigned int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
 	{
 		const aiMesh* mesh = scene->mMeshes[meshIndex];
+		// 描画順と影専用マテリアルの判定を保つため、同じマテリアルが連続する場合だけ描画をまとめる。
+		if (mSubsets.empty() || mSubsets.back().materialIdx != mesh->mMaterialIndex)
+		{
+			Subset& subset = mSubsets.emplace_back();
+			subset.vertexBase = static_cast<unsigned int>(mVertices.size());
+			subset.indexBase = static_cast<unsigned int>(mIndices.size());
+			subset.materialIdx = mesh->mMaterialIndex;
+			subset.materialName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
+		}
+
 		std::vector<SkinnedVertex> localVertices(mesh->mNumVertices);
 
 		for (unsigned int vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex)
@@ -336,26 +348,20 @@ SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName
 			mVertices.push_back(vertex.bindVertex);
 		}
 
+		// Assimp の頂点番号は各メッシュで0から始まる。先行する頂点数を足し、
+		// 描画とレイ判定が共通で使うサブセット先頭からの相対番号に変換する。
+		Subset& subset = mSubsets.back();
 		for (unsigned int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)
 		{
 			const aiFace& face = mesh->mFaces[faceIndex];
 			for (unsigned int i = 0; i < face.mNumIndices; ++i)
 			{
-				mIndices.push_back(face.mIndices[i]);
+				mIndices.push_back(subset.vertexNum + face.mIndices[i]);
 			}
 		}
 
-		Subset subset{};
-		subset.vertexBase = vertexBase;
-		subset.vertexNum = mesh->mNumVertices;
-		subset.indexBase = indexBase;
-		subset.indexNum = mesh->mNumFaces * 3;
-		subset.materialIdx = mesh->mMaterialIndex;
-		subset.materialName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
-		mSubsets.push_back(subset);
-
-		vertexBase += mesh->mNumVertices;
-		indexBase += subset.indexNum;
+		subset.vertexNum += mesh->mNumVertices;
+		subset.indexNum = static_cast<unsigned int>(mIndices.size()) - subset.indexBase;
 	}
 
 	// ボーン名から階層ノードへの対応は固定なので、フレームごとの文字列検索を避ける。
