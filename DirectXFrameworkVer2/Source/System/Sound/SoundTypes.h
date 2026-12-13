@@ -66,6 +66,7 @@ enum class SELabel
 	EnemyWeaponDrag06,
 	EnemyWeaponDrag07,
 	TableBreak,
+	WomanShut,	///< 監禁部屋の扉が開くときに一度だけ再生する女性の悲鳴
 };
 
 

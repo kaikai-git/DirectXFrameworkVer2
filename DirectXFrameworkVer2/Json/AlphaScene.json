@@ -235,9 +235,9 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 207.22396850585938,
-                        "y": 1.649997591972351,
-                        "z": 106.7193832397461
+                        "x": 161.88600158691406,
+                        "y": 1.649996042251587,
+                        "z": 8.766664505004883
                     },
                     "Rotation": {
                         "w": 0.5484496355056763,
@@ -459,15 +459,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 256.03271484375,
-                        "y": 275.7373352050781,
-                        "z": -63.74287033081055
+                        "x": 208.19203186035156,
+                        "y": 17.21944808959961,
+                        "z": 75.0839614868164
                     },
                     "Rotation": {
-                        "w": 0.6851063370704651,
-                        "x": 0.4466174244880676,
-                        "y": -0.48207876086235046,
-                        "z": 0.31426477432250977
+                        "w": 0.9751457571983337,
+                        "x": 0.21841755509376526,
+                        "y": -0.03630854934453964,
+                        "z": 0.008132552728056908
                     },
                     "Scale": {
                         "x": 2.0,
@@ -576,14 +576,14 @@
                     "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
                     "Position": {
                         "x": 0.0,
-                        "y": 12.0,
-                        "z": 0.0
+                        "y": 3.3715951442718506,
+                        "z": -3.0517578125e-05
                     },
                     "Rotation": {
                         "w": 1.0,
-                        "x": 0.0,
+                        "x": -0.0,
                         "y": 0.0,
-                        "z": 0.0
+                        "z": -0.0
                     },
                     "Scale": {
                         "x": 1.0000001192092896,
@@ -615,7 +615,7 @@
             "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -661,7 +661,7 @@
             "Uuid": "ff8f1cf4-0ca0-4637-b049-af2f61ccd99b"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -707,7 +707,7 @@
             "Uuid": "6655d9dc-467e-4d32-b755-7c8aa0170a15"
         },
         {
-            "Active": true,
+            "Active": false,
             "Components": [
                 {
                     "Enable": true,
@@ -7818,80 +7818,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "03bb1240-373a-4171-b438-3c26ab08a8b2"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "IncludeInNavMeshBake": true,
-                    "ModelPass": "GEO_AntiqueSideTable",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_AntiqueSideTable",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "6e6d9d8e-471ca1de-2716db10-62eae70b",
-                    "Position": {
-                        "x": 168.88967895507813,
-                        "y": -10.59216022491455,
-                        "z": 113.60162353515625
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": -0.0,
-                        "y": 0.0,
-                        "z": -0.0
-                    },
-                    "Scale": {
-                        "x": 5.300000190734863,
-                        "y": 5.300000190734863,
-                        "z": 5.300000190734863
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 1.1922500133514404,
-                        "z": 0.0
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 3.0178825855255127,
-                        "y": 2.384500026702881,
-                        "z": 1.937406063079834
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "Enable": true,
-                    "Objects": [
-                        {
-                            "LocalId": "92f1024b-dfdc-40c8-9d23-ee1be48d35b1",
-                            "Uuid": "30b0cdce-8e6ca6a4-9af5d90-3033b2a8"
-                        }
-                    ],
-                    "PrefabName": "SideTablePrefab",
-                    "Type": "PrefabInstance"
-                }
-            ],
-            "Layer": 1,
-            "Name": "SideTable_02",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "30b0cdce-8e6ca6a4-9af5d90-3033b2a8"
         },
         {
             "Active": true,
@@ -17389,6 +17315,307 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "8bc9e2bf-df9ff43e-56fd5479-24af0a20"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 162.0,
+                        "y": 4.0,
+                        "z": 22.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": false,
+                    "Size": {
+                        "x": 34.0,
+                        "y": 32.0,
+                        "z": 8.0
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "Bolts": "cee6f764-c1ce-5c9a-9fe9-8925942363cf",
+                    "Camera": "90cb6181-68389275-dcde4a59-1cbe22f0",
+                    "Door": "1eda8cb7-6af7-568f-85eb-6e675012180c",
+                    "DoorSlide": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -4.25
+                    },
+                    "Duration": 3.0,
+                    "Enable": true,
+                    "Enemy": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "Focus": {
+                        "x": 163.0,
+                        "y": 2.0,
+                        "z": 108.0
+                    },
+                    "HuddledWoman": "6239ec39-b377-4f27-921a-9da3d0178a04",
+                    "Player": "c616a1c5-ef96c094-79026e06-6422b563",
+                    "SinkBody": "6239ec39-b377-4f27-921a-9da3d0178a05",
+                    "Travel": {
+                        "x": -117.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Type": "ContainmentDragEvent",
+                    "Warden": "6239ec39-b377-4f27-921a-9da3d0178a02",
+                    "Woman": "6239ec39-b377-4f27-921a-9da3d0178a03"
+                }
+            ],
+            "Layer": 1,
+            "Name": "ContainmentDragTrigger",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a01"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "AnimationPass": "Warden_DragStride_v30",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 1.5,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "EffectorPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EffectorRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Enable": true,
+                    "LimbRole": 0,
+                    "MaxReachRatio": 0.9700000286102295,
+                    "SwitchBlendTime": 0.15000000596046448,
+                    "Type": "LimbIK"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 199.0,
+                        "y": -10.199999809265137,
+                        "z": 111.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071068286895752,
+                        "x": 0.0,
+                        "y": -0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.16940000653266907,
+                        "y": 0.16940000653266907,
+                        "z": 0.16940000653266907
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DragWarden",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a02"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "AnimationPass": "CivilianWoman_AnkleDrag_v01",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 2.4000000953674316,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "CivilianWoman_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 190.5,
+                        "y": -9.649999618530273,
+                        "z": 106.5
+                    },
+                    "Rotation": {
+                        "w": 0.7071068286895752,
+                        "x": 0.0,
+                        "y": -0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 17.0,
+                        "y": 17.0,
+                        "z": 17.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "DragAnkleIK",
+                    "Warden": "6239ec39-b377-4f27-921a-9da3d0178a02"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DraggedWoman",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a03"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "CivilianWoman_HuddleShiver_v01",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "CivilianWoman_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 224.0,
+                        "y": -10.25,
+                        "z": 83.5
+                    },
+                    "Rotation": {
+                        "w": 0.9510565400123596,
+                        "x": 0.0,
+                        "y": -0.30901703238487244,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 17.0,
+                        "y": 17.0,
+                        "z": 17.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HuddledWoman",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a04"
+        },
+        {
+            "Active": false,
+            "Components": [
+                {
+                    "AnimationPass": "CivilianWoman_SinkRest",
+                    "Enable": true,
+                    "Loop": false,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": false,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "CivilianWoman_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "869a07f2-bdaa95b3-de35c594-8fdd16c1",
+                    "Position": {
+                        "x": -2.190000057220459,
+                        "y": 2.680000066757202,
+                        "z": 0.11999999731779099
+                    },
+                    "Rotation": {
+                        "w": 0.7071068286895752,
+                        "x": 0.0,
+                        "y": -0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 3.207547187805176,
+                        "y": 3.207547187805176,
+                        "z": 3.207547187805176
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenSinkBody",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a05"
         }
     ]
 }

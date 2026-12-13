@@ -39,6 +39,7 @@ SoundDataBase::SoundDataBase()
 	mDefinitions[static_cast<size_t>(SELabel::TypeWrite)] = { "SE_TypeWrite", 0.5f, true, false, 0.0f, SoundEventType::PlayerAction };
 
 	mDefinitions[static_cast<size_t>(SELabel::TableBreak)] = { "SE_Break", 1.0f, false, true, 150.0f, SoundEventType::ObjectImpact };
+	mDefinitions[static_cast<size_t>(SELabel::WomanShut)] = { "SE_WomanShut", 0.7f, false, false, 0.0f, SoundEventType::PlayerAction };
 
 }
 

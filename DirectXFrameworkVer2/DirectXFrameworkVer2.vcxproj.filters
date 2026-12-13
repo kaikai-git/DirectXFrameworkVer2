@@ -808,6 +808,12 @@
     <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\GameFlow\ContainmentDragEvent.cpp">
+      <Filter>Component\GameFlow</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Component\Animation\DragAnkleIK.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\GameFlow\CrouchTutorialTrigger.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
@@ -1617,6 +1623,12 @@
     <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\GameFlow\ContainmentDragEvent.h">
+      <Filter>Component\GameFlow</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Animation\DragAnkleIK.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\CrouchTutorialTrigger.h">
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
@@ -1774,7 +1786,9 @@
     <None Include="..\tests\GPUPassBenchmark.cpp" />
     <None Include="..\tests\RunGPUPassBenchmark.ps1" />
     <None Include="..\tests\ShadowRenderingTests.cpp" />
+    <None Include="..\tests\ContainmentDragEventTests.cpp" />
     <None Include="..\tests\RunShadowRenderingTests.ps1" />
+    <None Include="..\tests\RunContainmentDragEventTests.ps1" />
     <None Include="..\tests\ShadowSamplingTest.hlsl" />
     <None Include="..\tests\ShadowValidation.md" />
     <None Include="..\tests\AnimationBaselineTests.cpp" />
