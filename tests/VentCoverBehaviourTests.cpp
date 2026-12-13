@@ -31,7 +31,7 @@ namespace
 {
 	constexpr float Epsilon = 0.0001f;
 
-	// 通気口カバーのモデル(GEO_DuctLouver_v03)を囲む箱。モデルの原点は下端中央で、部屋側が+Z。
+	// 通気口カバーのモデル(GEO_DuctLouver)を囲む箱。モデルの原点は下端中央で、部屋側が+Z。
 	const Vector3 CoverBoxCenter(0.0f, 1.575f, -0.145f);
 	const Vector3 CoverBoxSize(3.55f, 3.15f, 0.41f);
 
@@ -85,7 +85,7 @@ namespace
 		fixture.object = GameObject::Instantiate(name);
 		fixture.object->GetTransform()->SetLocalPosition(position);
 		fixture.renderer = fixture.object->AddComponent<MeshRenderer>();
-		fixture.renderer->SetModel("GEO_DuctLouver_v03", "GEO_DuctLouver_v03");
+		fixture.renderer->SetModel("GEO_DuctLouver", "GEO_DuctLouver");
 		fixture.collider = fixture.object->AddComponent<BoxCollider>();
 		fixture.collider->SetSize(CoverBoxSize.x, CoverBoxSize.y, CoverBoxSize.z);
 		fixture.collider->SetCenter(CoverBoxCenter.x, CoverBoxCenter.y, CoverBoxCenter.z);

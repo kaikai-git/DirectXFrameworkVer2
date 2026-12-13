@@ -141,7 +141,7 @@ namespace
 		GameObject* camera = GameObject::Instantiate("ReleaseCamera");
 		GameObject* itemObject = GameObject::Instantiate("ReleasableItem");
 		auto* itemRenderer = itemObject->AddComponent<MeshRenderer>();
-		itemRenderer->SetModel("crowbar_v01_GEO", "crowbar_v01_GEO");
+		itemRenderer->SetModel("crowbar_GEO", "crowbar_GEO");
 		auto* item = itemObject->AddComponent<ReleasableItem>();
 
 		item->SetInventoryState(true, camera->GetTransform());

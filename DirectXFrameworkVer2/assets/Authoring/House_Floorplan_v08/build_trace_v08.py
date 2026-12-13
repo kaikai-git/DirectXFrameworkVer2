@@ -9,7 +9,7 @@ from mathutils import Vector, Matrix, Quaternion
 
 BASE = Path(__file__).resolve().parents[1]
 AUTHORING = BASE / 'House_Floorplan_v08'
-OUT = BASE.parent / 'Mesh' / AUTHORING.name
+OUT = BASE.parent / 'Mesh' / 'House_Floorplan'
 OUT.mkdir(exist_ok=True)
 (OUT / 'textures').mkdir(exist_ok=True)
 old = (BASE / 'House_Floorplan_v01/build_house.py').read_text(encoding='utf-8')
@@ -58,9 +58,9 @@ def room_at(x,y):
 panels={'WoodFloor':(0,0),'StudyPaper':(1,0),'KitchenTile':(2,0),'UtilityPaint':(0,1),
         'BathTile':(1,1),'Plaster':(2,1),'BedroomPaper':(0,2),'Carpet':(1,2),'Exterior':(2,2)}
 materials = {}
-for src in (OUT.parent/'House_Floorplan_v07/textures').glob('*.png'):
-    shutil.copy2(src,OUT/'textures'/src.name)
-atlas = bpy.data.images.load(str(OUT/'textures/House_InteriorAtlas_v03.png'))
+for src in (AUTHORING/'textures').glob('*.png'):
+    shutil.copy2(src,OUT/'textures'/src.name.replace('_v03.png', '.png'))
+atlas = bpy.data.images.load(str(OUT/'textures/House_InteriorAtlas.png'))
 for key in list(panels)+['Trim','Roof','Foundation','Ceiling','Glass']:
     mat=bpy.data.materials.new('MAT_House_'+key+'_001')
     mat.use_nodes=True
@@ -73,7 +73,7 @@ for key in list(panels)+['Trim','Roof','Foundation','Ceiling','Glass']:
         tex.extension='EXTEND'
     else:
         image_key='Plaster' if key in ('Ceiling','Glass') else key
-        tex.image=bpy.data.images.load(str(OUT/'textures'/('House_'+image_key+'_v03.png')),check_existing=True)
+        tex.image=bpy.data.images.load(str(OUT/'textures'/('House_'+image_key+'.png')),check_existing=True)
         tex.extension='REPEAT'
     tex.interpolation='Closest'
     mat.node_tree.links.new(tex.outputs['Color'],bsdf.inputs['Base Color'])
@@ -210,9 +210,9 @@ house.matrix_world=Matrix(((2.9806246757507324,0,0,-3.409881830215454),
 bpy.context.view_layer.update()
 export_code=old[old.index('def export(objects,filename):'):old.index("export(list(body.objects)")]
 exec(export_code,globals())
-export(list(body.objects),'house_floorplan_v08_BODY.fbx')
-export([roof_obj],'house_floorplan_v08_ROOF.fbx')
-export([collider],'house_floorplan_v08_COL.fbx')
+export(list(body.objects),'house_floorplan_BODY.fbx')
+export([roof_obj],'house_floorplan_ROOF.fbx')
+export([collider],'house_floorplan_COL.fbx')
 collision.hide_viewport=True;collision.hide_render=True;collider.hide_set(True)
 markers.hide_viewport=True;markers.hide_render=True
 center=house.matrix_world@Vector(world(((XL+XR)/2,(YN+YS)/2,0)))
@@ -252,7 +252,7 @@ manifest={'version':'v08','source_image':'C:/Users/kaian/Downloads/画像3.png',
     'wall_segments':segments,'bedroom_bounds':[XC,YT,XB,YB],'footprint_rects':[(XL,YW,XP,YL),(XP,YH,XR,YS),(XN,YN,XB,YH)],
     'building_matrix':[list(r) for r in house.matrix_world],'pixel_trace_tolerance':3,
     'note':'Wall centerlines measured from source; both axes use the same scale. Windows are fixed glazed internal windows, collision blocks traversal.'}
-(OUT/'manifest_v08.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-scene.render.filepath=str(OUT/'preview_plan_v08.png')
+(OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+scene.render.filepath=str(OUT/'preview_plan.png')
 bpy.ops.render.render(write_still=True)
 print('TRACE_BUILD_COMPLETE')

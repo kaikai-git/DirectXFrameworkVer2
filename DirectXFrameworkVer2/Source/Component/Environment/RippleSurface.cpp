@@ -50,7 +50,7 @@ namespace
 }
 
 RippleSurface::RippleSurface(GameObject* owner, int updateOrder)
-	: MeshRenderer(owner, updateOrder, "GEO_BloodPool_002")
+	: MeshRenderer(owner, updateOrder, "GEO_BloodPool")
 {
 	SetIncludedInNavMeshBake(false);
 	RegisterFloatProperty("WaveSpeed", "波紋の速度", mSpeed, 0.1f, 0.1f, 100.0f);

@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "clock_v04_MissingMinuteHand_GEO",
+                    "ModelPass": "clock_MissingMinuteHand_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "clock_v04_MissingMinuteHand_GEO",
+                    "TexPass": "clock_MissingMinuteHand_GEO",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -109,7 +109,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "clock_v04_MinuteHand_GEO",
+                    "ModelPass": "clock_MinuteHand_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -118,7 +118,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "clock_v04_MinuteHand_GEO",
+                    "TexPass": "clock_MinuteHand_GEO",
                     "Type": "MeshRenderer"
                 },
                 {

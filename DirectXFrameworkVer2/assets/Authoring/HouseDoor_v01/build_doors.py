@@ -6,15 +6,15 @@ from pathlib import Path
 from mathutils import Vector, Matrix, Quaternion
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-STAGE=OUT.parent/'House_Floorplan_v08'
-manifest=json.loads((STAGE/'manifest_v08.json').read_text(encoding='utf-8'))
+OUT = AUTHORING.parent.parent / 'Mesh' / 'HouseDoor'
+STAGE=OUT.parent/'House_Floorplan'
+manifest=json.loads((STAGE/'manifest.json').read_text(encoding='utf-8'))
 S=manifest['building_matrix'][0][0]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.name='HouseDoor_v01'
 scene.unit_settings.system='METRIC'
-image=bpy.data.images.load(str(OUT/'textures/T_HouseDoor_v01.png'))
+image=bpy.data.images.load(str(OUT/'textures/T_HouseDoor.png'))
 mat=bpy.data.materials.new('MAT_HouseDoor_WornWood_001');mat.use_nodes=True
 shader=mat.node_tree.nodes['Principled BSDF']
 shader.inputs['Roughness'].default_value=.96
@@ -112,7 +112,7 @@ def export(obj,name):
         use_triangles=True,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
 
 for obj in (standard,narrow,col_standard,col_narrow):
-    export(obj,obj.name+'.fbx')
+    export(obj,obj.name.removesuffix('_001')+'.fbx')
 stats={}
 for obj in (standard,narrow,col_standard,col_narrow):
     stats[obj.name]={'vertices':len(obj.data.vertices),'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons),
@@ -141,7 +141,7 @@ for screen in bpy.data.screens:
 image.filepath='//textures/T_HouseDoor_v01.png'
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'house_door_v01.blend'))
-scene.render.filepath=str(OUT/'preview_door_v01.png');bpy.ops.render.render(write_still=True)
+scene.render.filepath=str(OUT/'preview_door.png');bpy.ops.render.render(write_still=True)
 
 placements=[]
 for d in manifest['doors']:
@@ -155,6 +155,6 @@ for d in manifest['doors']:
         'hinge_directx_position':[p.x,p.z,p.y],'rotation_directx_y_degrees':0 if d['axis']=='H' else 90,
         'scale':[1,1,1],'opening_width_design_m':d['b']-a,'leaf_width_design_m':d['b']-a-.04,
         'side_gap_world_m':.02*S,'top_bottom_gap_world_m':.02*S})
-(OUT/'door_manifest_v01.json').write_text(json.dumps({'stage':'House_Floorplan_v08','scale_baked':S,
-    'stats':stats,'placements':placements,'texture':'textures/T_HouseDoor_v01.png'},ensure_ascii=False,indent=2),encoding='utf-8')
+(OUT/'door_manifest.json').write_text(json.dumps({'stage':STAGE.name,'scale_baked':S,
+    'stats':stats,'placements':placements,'texture':'textures/T_HouseDoor.png'},ensure_ascii=False,indent=2),encoding='utf-8')
 print('DOOR_BUILD_COMPLETE',json.dumps(stats))

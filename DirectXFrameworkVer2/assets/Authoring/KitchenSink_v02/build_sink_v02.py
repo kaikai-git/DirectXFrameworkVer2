@@ -6,14 +6,14 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-S = json.loads((OUT.parent/'KitchenSink_v01/sink_manifest_v01.json').read_text(encoding='utf-8'))['scale_baked']
+OUT = AUTHORING.parent.parent / 'Mesh' / 'KitchenSink'
+S = json.loads((OUT/'sink_manifest.json').read_text(encoding='utf-8'))['scale_baked']
 assert bpy.app.background
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.name = 'KitchenSink_v02'
 scene.unit_settings.system = 'METRIC'
-texture = bpy.data.images.load(str(OUT/'textures/T_KitchenSink_002.png'))
+texture = bpy.data.images.load(str(OUT/'textures/T_KitchenSink.png'))
 material = bpy.data.materials.new('MAT_KitchenSink_002')
 material.use_nodes = True
 shader = material.node_tree.nodes['Principled BSDF']
@@ -123,7 +123,7 @@ for obj in (geo,col):
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
     # Assimp側で三角形化する。四角面を維持して不要なFBX頂点分割を抑える。
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,object_types={'MESH'},
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_002')+'.fbx')),use_selection=True,object_types={'MESH'},
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
     stats[obj.name]={'vertices':len(obj.data.vertices),'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons),
@@ -172,7 +172,7 @@ bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'kitchen_sink_v02.blend'))
 texture.filepath='//textures/T_KitchenSink_002.png'
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'kitchen_sink_v02.blend'))
-scene.render.filepath=str(OUT/'preview_kitchen_sink_v02.png')
+scene.render.filepath=str(OUT/'preview_kitchen_sink.png')
 bpy.ops.render.render(write_still=True)
-(OUT/'sink_manifest_v02.json').write_text(json.dumps({'scale_baked':S,'stats':stats},indent=2),encoding='utf-8')
+(OUT/'sink_manifest.json').write_text(json.dumps({'scale_baked':S,'stats':stats},indent=2),encoding='utf-8')
 print('SINK_V02_COMPLETE',json.dumps(stats))

@@ -7,7 +7,7 @@ from mathutils import Vector
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING
 SOURCE = OUT.parent / "RusticShelfTableBreak_v07"
 
 

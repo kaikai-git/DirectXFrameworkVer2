@@ -8,7 +8,7 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Curtain'
 S = 2.9806246757507324
 assert bpy.app.background, '既存の編集内容を保護するため別プロセスで実行する。'
 
@@ -127,7 +127,7 @@ def build_texture():
     (OUT / 'textures').mkdir(exist_ok=True)
     image = bpy.data.images.new('T_Curtain_001', TEXTURE_SIZE, TEXTURE_SIZE, alpha=False)
     image.pixels.foreach_set(rgba.ravel())
-    image.filepath_raw = str(OUT / 'textures/T_Curtain_001.png')
+    image.filepath_raw = str(OUT / 'textures/T_Curtain.png')
     image.file_format = 'PNG'
     image.save()
     return image
@@ -228,8 +228,8 @@ def export_objects(objects, filename):
         use_triangles=False, path_mode='RELATIVE', embed_textures=False, bake_anim=False, add_leaf_bones=False)
 
 
-export_objects([curtain], 'GEO_Curtain_001.fbx')
-export_objects([collision], 'COL_Curtain_001.fbx')
+export_objects([curtain], 'GEO_Curtain.fbx')
+export_objects([collision], 'COL_Curtain.fbx')
 collision.hide_set(True)
 stats = {obj.name: {'vertices': len(obj.data.vertices), 'polygon_corners': len(obj.data.loops),
     'triangles': sum(len(p.vertices) - 2 for p in obj.data.polygons)} for obj in (curtain, collision)}
@@ -317,7 +317,7 @@ scene.cycles.use_denoising = True
 scene.render.resolution_x = 1000
 scene.render.resolution_y = 1100
 scene.render.resolution_percentage = 100
-scene.render.filepath = str(OUT / 'preview_curtain_v01.png')
+scene.render.filepath = str(OUT / 'preview_curtain.png')
 scene.view_settings.view_transform = 'AgX'
 for screen in bpy.data.screens:
     for area in screen.areas:
@@ -335,7 +335,7 @@ curtain.select_set(True)
 bpy.context.view_layer.objects.active = curtain
 image.pack()
 image.filepath = '//textures/T_Curtain_001.png'
-(OUT / 'curtain_manifest_v01.json').write_text(json.dumps({
+(OUT / 'curtain_manifest.json').write_text(json.dumps({
     'stats': stats,
     'scale_baked': S,
     'design_size_m': {'top_width': WIDTH, 'bottom_width': WIDTH * FLARE, 'height': HEIGHT,
@@ -345,7 +345,7 @@ image.filepath = '//textures/T_Curtain_001.png'
     'mount_origin_ja': '上端のレール中央。Blender -Zへ垂れ下がり、-Yが正面。',
     'engine_axes_ja': 'Assimp読み込み後はYが上・上端がY=0・裾がY=-HEIGHT*S、正面は-Z。',
     'single_sided': True,
-    'texture': 'textures/T_Curtain_001.png'}, ensure_ascii=False, indent=2), encoding='utf8')
+    'texture': 'textures/T_Curtain.png'}, ensure_ascii=False, indent=2), encoding='utf8')
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING / 'curtain_v01.blend'))
 bpy.ops.render.render(write_still=True)
 print('CURTAIN_COMPLETE', json.dumps(stats))

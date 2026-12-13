@@ -1,0 +1,170 @@
+{
+  "stage": "House_Floorplan",
+  "scale_baked": 2.9806246757507324,
+  "stats": {
+    "GEO_HouseDoor_Standard_001": {
+      "vertices": 204,
+      "triangles": 364,
+      "dimensions_m": [
+        3.8590056896209717,
+        0.6682561039924622,
+        6.438149929046631
+      ]
+    },
+    "GEO_HouseDoor_NorthRoom_001": {
+      "vertices": 204,
+      "triangles": 364,
+      "dimensions_m": [
+        3.7052078247070312,
+        0.6682561039924622,
+        6.438149929046631
+      ]
+    },
+    "COL_HouseDoor_Standard_001": {
+      "vertices": 8,
+      "triangles": 12,
+      "dimensions_m": [
+        3.8590054512023926,
+        0.10432186722755432,
+        6.438149452209473
+      ]
+    },
+    "COL_HouseDoor_NorthRoom_001": {
+      "vertices": 8,
+      "triangles": 12,
+      "dimensions_m": [
+        3.7052080631256104,
+        0.10432186722755432,
+        6.438149452209473
+      ]
+    }
+  },
+  "placements": [
+    {
+      "opening": "Entrance",
+      "asset": "Standard",
+      "hinge_blender_world": [
+        -5.329131126403809,
+        -7.2364630699157715,
+        -2.0614821910858154
+      ],
+      "rotation_blender_z_degrees": 0,
+      "hinge_directx_position": [
+        -5.329131126403809,
+        -2.0614821910858154,
+        -7.2364630699157715
+      ],
+      "rotation_directx_y_degrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "opening_width_design_m": 1.3346969133506876,
+      "leaf_width_design_m": 1.2946969133506876,
+      "side_gap_world_m": 0.05961249351501465,
+      "top_bottom_gap_world_m": 0.05961249351501465
+    },
+    {
+      "opening": "WestRoom",
+      "asset": "Standard",
+      "hinge_blender_world": [
+        -6.834441184997559,
+        4.197729587554932,
+        -2.0614821910858154
+      ],
+      "rotation_blender_z_degrees": -90,
+      "hinge_directx_position": [
+        -6.834441184997559,
+        -2.0614821910858154,
+        4.197729587554932
+      ],
+      "rotation_directx_y_degrees": 90,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "opening_width_design_m": 1.3346969133506867,
+      "leaf_width_design_m": 1.2946969133506867,
+      "side_gap_world_m": 0.05961249351501465,
+      "top_bottom_gap_world_m": 0.05961249351501465
+    },
+    {
+      "opening": "NorthRoom",
+      "asset": "NorthRoom",
+      "hinge_blender_world": [
+        1.2841641902923584,
+        24.40482521057129,
+        -2.0614821910858154
+      ],
+      "rotation_blender_z_degrees": 0,
+      "hinge_directx_position": [
+        1.2841641902923584,
+        -2.0614821910858154,
+        24.40482521057129
+      ],
+      "rotation_directx_y_degrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "opening_width_design_m": 1.2830978058757898,
+      "leaf_width_design_m": 1.2430978058757898,
+      "side_gap_world_m": 0.05961249351501465,
+      "top_bottom_gap_world_m": 0.05961249351501465
+    },
+    {
+      "opening": "CentralRoom",
+      "asset": "Standard",
+      "hinge_blender_world": [
+        -0.15962648391723633,
+        13.117988586425781,
+        -2.0614821910858154
+      ],
+      "rotation_blender_z_degrees": -90,
+      "hinge_directx_position": [
+        -0.15962648391723633,
+        -2.0614821910858154,
+        13.117988586425781
+      ],
+      "rotation_directx_y_degrees": 90,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "opening_width_design_m": 1.3346969133506876,
+      "leaf_width_design_m": 1.2946969133506876,
+      "side_gap_world_m": 0.05961249351501465,
+      "top_bottom_gap_world_m": 0.05961249351501465
+    },
+    {
+      "opening": "SoutheastRoom",
+      "asset": "Standard",
+      "hinge_blender_world": [
+        24.54861068725586,
+        18.09912109375,
+        -2.0614821910858154
+      ],
+      "rotation_blender_z_degrees": 0,
+      "hinge_directx_position": [
+        24.54861068725586,
+        -2.0614821910858154,
+        18.09912109375
+      ],
+      "rotation_directx_y_degrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "opening_width_design_m": 1.3346969133506867,
+      "leaf_width_design_m": 1.2946969133506867,
+      "side_gap_world_m": 0.05961249351501465,
+      "top_bottom_gap_world_m": 0.05961249351501465
+    }
+  ],
+  "texture": "textures/T_HouseDoor.png"
+}

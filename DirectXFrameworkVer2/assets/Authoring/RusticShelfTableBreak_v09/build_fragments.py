@@ -7,8 +7,8 @@ from mathutils import Vector
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-SOURCE = OUT.parent / "RusticShelfTableBreak_v08"
+OUT = AUTHORING.parent.parent / 'Mesh' / 'RusticShelfTableBreak'
+SOURCE = AUTHORING.parent / "RusticShelfTableBreak_v08"
 
 
 def split_model(source, kind, index):
@@ -44,7 +44,7 @@ def split_model(source, kind, index):
             loop[uv].uv = (0.25 + u * 0.20, 0.25 + v * 0.35)
 
         bmesh.ops.recalc_face_normals(mesh, faces=list(mesh.faces))
-        name = f"GEO_RusticShelfTable{kind}{2 * (index - 1) + segment + 1}_009"
+        name = f"GEO_RusticShelfTable{kind}{2 * (index - 1) + segment + 1}"
         data = bpy.data.meshes.new(name)
         mesh.to_mesh(data)
         mesh.free()
@@ -69,4 +69,12 @@ for kind, count in (("Top", 6), ("Leg", 12)):
     for index in range(1, count + 1):
         path = SOURCE / f"GEO_RusticShelfTable{kind}{index}_008.fbx"
         bpy.ops.import_scene.fbx(filepath=str(path))
-        split_model(bpy.context.selected_objects[0], kind, index)
+        # 中間モデルの画像は制作側にあるので、書き出す破片はゲーム側の机と同じ画像を参照させる。
+        source = bpy.context.selected_objects[0]
+        for node in source.active_material.node_tree.nodes:
+            if node.type == "TEX_IMAGE" and node.image:
+                texture = OUT.parent / "RusticShelfTable" / "textures" / "T_RusticShelfTable.png"
+                if not texture.is_file():
+                    raise FileNotFoundError(texture)
+                node.image.filepath = str(texture)
+        split_model(source, kind, index)

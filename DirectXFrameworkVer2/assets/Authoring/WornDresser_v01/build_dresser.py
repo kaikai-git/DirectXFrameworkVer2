@@ -7,7 +7,7 @@ from mathutils import Vector
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING
 SCALE = 2.9806246757507324
 assert bpy.app.background
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -189,7 +189,7 @@ for obj in (geo,col):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(AUTHORING / (obj.name+'.fbx')),use_selection=True,
                              object_types={'MESH'},axis_forward='-Z',axis_up='Y',
                              apply_scale_options='FBX_SCALE_UNITS',path_mode='RELATIVE',
                              bake_anim=False,add_leaf_bones=False)

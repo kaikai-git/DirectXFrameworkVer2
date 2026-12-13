@@ -4,7 +4,7 @@ import random
 import math
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'CRT_Television'
 rng = random.Random(200105)
 image = Image.new("RGB", (1024, 1024))
 pixels = image.load()
@@ -77,7 +77,7 @@ draw.rectangle((530,865,1003,993),fill=(28,31,30,255))
 for y in range(874,990,12):
     draw.line((542,y,991,y),fill=(8,12,11,255),width=5)
     draw.line((542,y+4,991,y+4),fill=(67,68,59,160),width=1)
-image.save(OUT / "crt_television_albedo_v03.png")
+image.save(OUT / "crt_television_albedo.png")
 
 # 画面素材を独立させる。消灯時は文字を消し、点灯見本は静止した砂嵐にする。
 off = Image.new("RGB", (512, 512))
@@ -93,5 +93,5 @@ for y in range(512):
             signal *= .73
         value = int(signal)
         on_pixels[x,y] = (value, value, int(value*.96))
-off.save(OUT / "tv_screen_off_v03.png")
-on.save(OUT / "tv_screen_on_v03.png")
+off.save(OUT / "tv_screen_off.png")
+on.save(OUT / "tv_screen_on.png")

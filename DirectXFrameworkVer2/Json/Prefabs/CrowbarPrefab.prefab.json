@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "crowbar_v01_GEO",
+                    "ModelPass": "crowbar_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "crowbar_v01_GEO",
+                    "TexPass": "crowbar_GEO",
                     "Type": "MeshRenderer"
                 },
                 {

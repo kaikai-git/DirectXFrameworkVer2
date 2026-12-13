@@ -6,8 +6,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-manifest=json.loads((out/'manifest_v08.json').read_text(encoding='utf-8'))
+out = AUTHORING.parent.parent / 'Mesh' / 'House_Floorplan'
+manifest=json.loads((out/'manifest.json').read_text(encoding='utf-8'))
 s=manifest['meters_per_pixel']
 ox,oy=manifest['coordinate_conversion']['origin_plan_m']
 house=bpy.data.objects['GEO_House_Floorplan_008']
@@ -45,5 +45,5 @@ for w in manifest['windows']:
     assert tree.ray_cast(origin,direction,.6)[0] is None,w['name']
     assert ctree.ray_cast(origin,direction,.6)[0] is not None,w['name']
     report['window_checks'][w['name']]='Visual opening present; collision blocks traversal'
-(out/'trace_validation_v08.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+(out/'trace_validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(json.dumps(report,indent=2))

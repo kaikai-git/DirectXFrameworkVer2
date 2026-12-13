@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_MissingNotice_001",
+                    "ModelPass": "GEO_MissingNotice",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_MissingNotice_001",
+                    "TexPass": "GEO_MissingNotice",
                     "Type": "MeshRenderer"
                 },
                 {

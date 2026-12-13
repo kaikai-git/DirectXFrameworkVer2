@@ -6,14 +6,14 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-S = json.loads((OUT.parent/'AntiqueSideTable_v03/table_manifest_v03.json').read_text())['scale_baked']
+OUT = AUTHORING.parent.parent / 'Mesh' / 'AntiqueSideTable'
+S = json.loads((OUT/'table_manifest.json').read_text())['scale_baked']
 assert bpy.app.background
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.name = 'AntiqueSideTable_v06'
 scene.unit_settings.system = 'METRIC'
-texture = bpy.data.images.load(str(OUT/'textures/T_AntiqueSideTable_006.png'))
+texture = bpy.data.images.load(str(OUT/'textures/T_AntiqueSideTable.png'))
 mat = bpy.data.materials.new('MAT_AntiqueSideTable_006')
 mat.use_nodes = True
 shader = mat.node_tree.nodes['Principled BSDF']
@@ -120,7 +120,7 @@ for obj in (geo,col):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,object_types={'MESH'},
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_006')+'.fbx')),use_selection=True,object_types={'MESH'},
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
     stats[obj.name]={'vertices':len(obj.data.vertices),'polygon_corners':len(obj.data.loops),
@@ -169,9 +169,9 @@ bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'antique_side_table_v06.blend'))
 texture.filepath='//textures/T_AntiqueSideTable_006.png'
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'antique_side_table_v06.blend'))
-scene.render.filepath=str(OUT/'preview_antique_side_table_v06.png')
+scene.render.filepath=str(OUT/'preview_antique_side_table.png')
 bpy.ops.render.render(write_still=True)
-(OUT/'table_manifest_v06.json').write_text(json.dumps({'scale_baked':S,'design_dimensions_m':[1.0125,.65,.8],'stats':stats},indent=2),encoding='utf-8')
+(OUT/'table_manifest.json').write_text(json.dumps({'scale_baked':S,'design_dimensions_m':[1.0125,.65,.8],'stats':stats},indent=2),encoding='utf-8')
 print('TABLE_COMPLETE',json.dumps(stats))
 
 

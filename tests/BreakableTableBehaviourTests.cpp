@@ -77,7 +77,7 @@ namespace
 		auto* attack = enemy->AddComponent<EnemyAttack>();
 		auto* mover = enemy->AddComponent<EnemyMover>();
 		auto* playback = enemy->AddComponent<Animator>();
-		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation("Warden_Player_Overhead_v26");
 		// この経路と破片用の小型テストは机を等倍で使うため、鉈も机との比率に合わせて表示する。
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateScale(0.026f) *

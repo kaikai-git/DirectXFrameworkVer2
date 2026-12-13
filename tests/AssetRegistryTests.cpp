@@ -104,7 +104,7 @@ namespace
 
 		ResourceManager::Clear();
 		assets.Init(projectDir / "assets");
-		renderer->SetModel("Warden_Mesh_v30");
+		renderer->SetModel("Warden_Mesh");
 		Require(renderer->GetModelLoadStatus() == SkeletalModelLoadStatus::Loaded && renderer->GetMesh(),
 			"A valid model must clear the previous loading error");
 	}

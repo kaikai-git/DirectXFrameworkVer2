@@ -161,12 +161,12 @@ def write_assets(rig, meshes, output_dir, blend_dir):
         # FBX が制作フォルダの画像に依存しないよう、書き出し中だけゲーム用の画像を参照する。
         for image in bpy.data.images:
             if image.filepath.startswith("//"):
-                texture = output_dir / image.filepath[2:]
+                texture = output_dir / image.filepath[2:].replace("_v01.png", ".png")
                 if texture.is_file():
                     original_paths.append((image, image.filepath))
                     image.filepath = str(texture.resolve())
         result = bpy.ops.export_scene.fbx(
-            filepath=str(output_dir / "Captive_Mesh_v01.fbx"),
+            filepath=str(output_dir / "Captive_Mesh.fbx"),
             use_selection=True,
             object_types={"MESH", "ARMATURE"},
             apply_unit_scale=True,
@@ -219,7 +219,7 @@ def main():
     chains = tuple(finger_chain(finger, side) for side in SIDES for finger in FINGER_NAMES)
     split_fingers(rig, meshes, chains)
     # 確認用の出力では、ゲーム用のモデルも制作中のファイルも上書きしない。
-    mesh_dir = Path(__file__).resolve().parents[3] / "Mesh" / "Player" / "Captive_v01"
+    mesh_dir = Path(__file__).resolve().parents[3] / "Mesh" / "Player" / "Captive"
     write_assets(rig, meshes, args.output_dir or mesh_dir, args.output_dir or source.parent)
 
 

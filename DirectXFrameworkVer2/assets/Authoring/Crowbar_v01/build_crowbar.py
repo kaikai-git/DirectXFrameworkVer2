@@ -3,7 +3,7 @@ from pathlib import Path
 from mathutils import Vector, Quaternion
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Crowbar'
 assert not (AUTHORING/'crowbar_v01.blend').exists()
 old_scenes=list(bpy.data.scenes)
 scene=bpy.data.scenes.new('Crowbar_v01')
@@ -24,7 +24,7 @@ bsdf=mat.node_tree.nodes.get('Principled BSDF')
 bsdf.inputs['Metallic'].default_value=.35
 bsdf.inputs['Roughness'].default_value=.65
 tex=mat.node_tree.nodes.new('ShaderNodeTexImage')
-tex.image=bpy.data.images.load(str(OUT/'crowbar_albedo_v01.png'))
+tex.image=bpy.data.images.load(str(OUT/'crowbar_albedo.png'))
 tex.extension='EXTEND'
 tex.interpolation='Linear'
 mat.node_tree.nodes.active=tex
@@ -165,7 +165,7 @@ scene.render.resolution_y=1100
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.film_transparent=True
-scene.render.filepath=str(OUT/'crowbar_preview_v01.png')
+scene.render.filepath=str(OUT/'crowbar_preview.png')
 scene.view_settings.view_transform='AgX'
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':

@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'DoorBarricadePlank'
 assert not (AUTHORING/'door_barricade_plank_v03.blend').exists()
 source_board = bpy.data.objects['GEO_DoorBarricadePlank_002']
 material = source_board.data.materials[0].copy()
 material.name = 'MAT_Plank_Lofi_003'
-image = bpy.data.images.load(str(OUT/'textures/T_Plank_Lofi_003.png'),check_existing=False)
+image = bpy.data.images.load(str(OUT/'textures/T_Plank_Lofi.png'),check_existing=False)
 for node in material.node_tree.nodes:
     if node.type == 'TEX_IMAGE':
         node.image = image
@@ -57,7 +57,7 @@ for obj in (board,collider):
     obj.hide_set(False)
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_003')+'.fbx')),use_selection=True,
         object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=True,
         apply_scale_options='FBX_SCALE_UNITS',use_triangles=False,path_mode='RELATIVE',
         embed_textures=False,bake_anim=False,add_leaf_bones=False)
@@ -65,10 +65,10 @@ collider.hide_set(True)
 stats = {obj.name:{'vertices':len(obj.data.vertices),
     'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons),'dimensions':list(obj.dimensions)}
     for obj in (board,collider)}
-(OUT/'plank_manifest_v03.json').write_text(json.dumps({'stats':stats,
+(OUT/'plank_manifest.json').write_text(json.dumps({'stats':stats,
     'scale_baked':board['stage_scale_baked'],'geometry_matches_v02':True,
-    'texture':'textures/T_Plank_Lofi_003.png'},ensure_ascii=False,indent=2),encoding='utf8')
-for target,filename in [(scene,'preview_plank_v03.png'),(mounted,'preview_on_door_v03.png')]:
+    'texture':'textures/T_Plank_Lofi.png'},ensure_ascii=False,indent=2),encoding='utf8')
+for target,filename in [(scene,'preview_plank.png'),(mounted,'preview_on_door.png')]:
     bpy.context.window.scene = target
     target.render.filepath = str(OUT/filename)
     bpy.ops.render.render(write_still=True)

@@ -27,18 +27,18 @@ namespace
 {
 	// 天板12片と、脚を1本につき6分割した24片。元の机と同じ原点・向きで組み合わさる。
 	constexpr std::array FragmentModels{
-		"GEO_RusticShelfTableTop1_009", "GEO_RusticShelfTableTop2_009", "GEO_RusticShelfTableTop3_009",
-		"GEO_RusticShelfTableTop4_009", "GEO_RusticShelfTableTop5_009", "GEO_RusticShelfTableTop6_009",
-		"GEO_RusticShelfTableTop7_009", "GEO_RusticShelfTableTop8_009", "GEO_RusticShelfTableTop9_009",
-		"GEO_RusticShelfTableTop10_009", "GEO_RusticShelfTableTop11_009", "GEO_RusticShelfTableTop12_009",
-		"GEO_RusticShelfTableLeg1_009", "GEO_RusticShelfTableLeg2_009", "GEO_RusticShelfTableLeg3_009",
-		"GEO_RusticShelfTableLeg4_009", "GEO_RusticShelfTableLeg5_009", "GEO_RusticShelfTableLeg6_009",
-		"GEO_RusticShelfTableLeg7_009", "GEO_RusticShelfTableLeg8_009", "GEO_RusticShelfTableLeg9_009",
-		"GEO_RusticShelfTableLeg10_009", "GEO_RusticShelfTableLeg11_009", "GEO_RusticShelfTableLeg12_009",
-		"GEO_RusticShelfTableLeg13_009", "GEO_RusticShelfTableLeg14_009", "GEO_RusticShelfTableLeg15_009",
-		"GEO_RusticShelfTableLeg16_009", "GEO_RusticShelfTableLeg17_009", "GEO_RusticShelfTableLeg18_009",
-		"GEO_RusticShelfTableLeg19_009", "GEO_RusticShelfTableLeg20_009", "GEO_RusticShelfTableLeg21_009",
-		"GEO_RusticShelfTableLeg22_009", "GEO_RusticShelfTableLeg23_009", "GEO_RusticShelfTableLeg24_009" };
+		"GEO_RusticShelfTableTop1", "GEO_RusticShelfTableTop2", "GEO_RusticShelfTableTop3",
+		"GEO_RusticShelfTableTop4", "GEO_RusticShelfTableTop5", "GEO_RusticShelfTableTop6",
+		"GEO_RusticShelfTableTop7", "GEO_RusticShelfTableTop8", "GEO_RusticShelfTableTop9",
+		"GEO_RusticShelfTableTop10", "GEO_RusticShelfTableTop11", "GEO_RusticShelfTableTop12",
+		"GEO_RusticShelfTableLeg1", "GEO_RusticShelfTableLeg2", "GEO_RusticShelfTableLeg3",
+		"GEO_RusticShelfTableLeg4", "GEO_RusticShelfTableLeg5", "GEO_RusticShelfTableLeg6",
+		"GEO_RusticShelfTableLeg7", "GEO_RusticShelfTableLeg8", "GEO_RusticShelfTableLeg9",
+		"GEO_RusticShelfTableLeg10", "GEO_RusticShelfTableLeg11", "GEO_RusticShelfTableLeg12",
+		"GEO_RusticShelfTableLeg13", "GEO_RusticShelfTableLeg14", "GEO_RusticShelfTableLeg15",
+		"GEO_RusticShelfTableLeg16", "GEO_RusticShelfTableLeg17", "GEO_RusticShelfTableLeg18",
+		"GEO_RusticShelfTableLeg19", "GEO_RusticShelfTableLeg20", "GEO_RusticShelfTableLeg21",
+		"GEO_RusticShelfTableLeg22", "GEO_RusticShelfTableLeg23", "GEO_RusticShelfTableLeg24" };
 	constexpr char DustEffectName[] = "TableBreakDust";
 	constexpr char SplinterEffectName[] = "TableWoodSplinter";
 	constexpr int DustCount = 26;

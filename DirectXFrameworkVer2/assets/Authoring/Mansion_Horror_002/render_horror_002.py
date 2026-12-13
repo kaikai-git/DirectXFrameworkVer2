@@ -1,7 +1,7 @@
 import bpy
 from pathlib import Path
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 s=bpy.data.scenes['Mansion_Horror_002'];bpy.context.window.scene=s
 s.render.image_settings.file_format='PNG';s.cycles.samples=24;s.render.resolution_x=1440;s.render.resolution_y=1000
 guides=bpy.data.collections['05_GUIDES_002'];ceiling=bpy.data.collections['08_Ceilings_002'];pres=bpy.data.collections['06_PRESENTATION_002']

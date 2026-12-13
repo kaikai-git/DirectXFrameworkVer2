@@ -6,14 +6,14 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-S=json.loads((OUT.parent/'AntiqueSideTable_v06/table_manifest_v06.json').read_text())['scale_baked']
+OUT = AUTHORING.parent.parent / 'Mesh' / 'WallPowerSwitch'
+S=json.loads((OUT.parent/'AntiqueSideTable/table_manifest.json').read_text())['scale_baked']
 assert bpy.app.background
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.name='WallPowerSwitch_v05'
 scene.unit_settings.system='METRIC'
-texture=bpy.data.images.load(str(OUT/'textures/T_WallPowerSwitch_005.png'))
+texture=bpy.data.images.load(str(OUT/'textures/T_WallPowerSwitch.png'))
 mat=bpy.data.materials.new('MAT_WallPowerSwitch_005')
 mat.use_nodes=True
 shader=mat.node_tree.nodes['Principled BSDF']
@@ -105,7 +105,7 @@ for obj in (body,button,col):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,object_types={'MESH'},
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_005')+'.fbx')),use_selection=True,object_types={'MESH'},
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
     stats[obj.name]={'vertices':len(obj.data.vertices),'polygon_corners':len(obj.data.loops),
@@ -173,14 +173,14 @@ bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'wall_power_switch_v05.blend'))
 texture.filepath='//textures/T_WallPowerSwitch_005.png'
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'wall_power_switch_v05.blend'))
-scene.render.filepath=str(OUT/'preview_switch_v05.png')
+scene.render.filepath=str(OUT/'preview_switch.png')
 bpy.ops.render.render(write_still=True)
 manifest={'scale_baked':S,'plate_design_m':[.105,.014,.19],
     'button_pivot_blender':list(socket.location),'button_pivot_engine_y_up':[0,0,-.012*S],
     'stats':stats,'display_total_vertices':sum(len(o.data.vertices) for o in (body,button)),
     'display_total_polygon_corners':sum(len(o.data.loops) for o in (body,button)),
     'button_rotation_x_degrees':0,'animation':'none','markings':'none'}
-(OUT/'switch_manifest_v05.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+(OUT/'switch_manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
 print('SWITCH_COMPLETE',json.dumps(manifest))
 
 

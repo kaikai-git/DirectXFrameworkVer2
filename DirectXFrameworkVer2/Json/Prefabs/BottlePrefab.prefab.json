@@ -9,7 +9,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_Bottle_002",
+                    "ModelPass": "GEO_Bottle",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -18,7 +18,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_Bottle_002",
+                    "TexPass": "GEO_Bottle",
                     "Type": "MeshRenderer"
                 },
                 {

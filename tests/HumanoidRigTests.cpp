@@ -125,14 +125,14 @@ Frame Root {
 		AssetRegistry::GetInstance().Init(fs::absolute("assets"));
 		GameObject character;
 		auto* animator = character.AddComponent<Animator>();
-		auto* renderer = character.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* renderer = character.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		const auto warden = animator->GetHumanoidRig();
 		Require(warden && warden->GetAssignments() == wardenGuess.GetAssignments(), "Warden Animator rig");
 		Expect(*warden, Bone::LeftLowerArmTwist, "forearm_twist.L");
 		Expect(*warden, Bone::RightLowerArmTwist, "forearm_twist.R");
 
 		// モデルを変えると、Animator が同じ接続先から新しいモデルの保存済み割り当てを読むことを確かめる。
-		renderer->SetModel("Captive_Mesh_v01");
+		renderer->SetModel("Captive_Mesh");
 		const auto captive = animator->GetHumanoidRig();
 		Require(captive && captive->GetAssignments() == captiveGuess.GetAssignments(), "Captive Animator rig after model swap");
 		Require(!captive->FindNodeName(Bone::LeftLowerArmTwist) && !captive->FindNodeName(Bone::RightLowerArmTwist),
@@ -193,8 +193,8 @@ Frame Root {
 		const auto fixtureModelDir = directory / "Mesh";
 		fs::create_directory(fixtureModelDir);
 		fs::create_directory(directory / "Animation");
-		const fs::path original = "assets/Mesh/Player/Captive_v01/Captive_Mesh_v01.fbx";
-		const auto fixtureAlbedo = fixtureModelDir / "Captive_Albedo_v01.png";
+		const fs::path original = "assets/Mesh/Player/Captive/Captive_Mesh.fbx";
+		const auto fixtureAlbedo = fixtureModelDir / "Captive_Albedo.png";
 		fs::copy_file(original.parent_path() / fixtureAlbedo.filename(), fixtureAlbedo);
 		fs::create_directory(directory / "Image");
 		fs::create_directory(directory / "Sound");
@@ -284,11 +284,11 @@ int main()
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
-		const auto warden = GuessFile("assets/Mesh/Enemy/Warden_v26/Warden_Mesh_v30.fbx");
+		const auto warden = GuessFile("assets/Mesh/Enemy/Warden/Warden_Mesh.fbx");
 		CheckModel(warden, {"pelvis","spine","chest","neck","head",
 			"clavicle.L","upper_arm.L","forearm.L","forearm_twist.L","hand.L",
 			"clavicle.R","upper_arm.R","forearm.R","forearm_twist.R","hand.R"});
-		const auto captive = GuessFile("assets/Mesh/Player/Captive_v01/Captive_Mesh_v01.fbx");
+		const auto captive = GuessFile("assets/Mesh/Player/Captive/Captive_Mesh.fbx");
 		CheckModel(captive, {"Pelvis","Spine","Chest","Neck","Head",
 			"Clavicle.L","UpperArm.L","Forearm.L","","Hand.L",
 			"Clavicle.R","UpperArm.R","Forearm.R","","Hand.R",

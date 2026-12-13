@@ -437,7 +437,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "House_Floor_v15",
+                    "ModelPass": "House_Floor",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -446,7 +446,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "House_Floor_v15",
+                    "TexPass": "House_Floor",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -485,7 +485,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleKitchenCeiling_001",
+                    "ModelPass": "GEO_TitleKitchenCeiling",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -494,7 +494,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleKitchenCeiling_001",
+                    "TexPass": "GEO_TitleKitchenCeiling",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -533,7 +533,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "House_Kitchen_v15",
+                    "ModelPass": "House_Kitchen",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -542,7 +542,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "House_Kitchen_v15",
+                    "TexPass": "House_Kitchen",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -581,7 +581,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "House_KitchenFront_v15",
+                    "ModelPass": "House_KitchenFront",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -590,7 +590,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "House_KitchenFront_v15",
+                    "TexPass": "House_KitchenFront",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -629,7 +629,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "ModelPass": "GEO_HouseDoor_Standard",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -638,7 +638,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "TexPass": "GEO_HouseDoor_Standard",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -677,7 +677,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "House_KitchenWindowFrame_v15",
+                    "ModelPass": "House_KitchenWindowFrame",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -686,7 +686,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "House_KitchenWindowFrame_v15",
+                    "TexPass": "House_KitchenWindowFrame",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -725,7 +725,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "House_HallNorth_v15",
+                    "ModelPass": "House_HallNorth",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -734,7 +734,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "House_HallNorth_v15",
+                    "TexPass": "House_HallNorth",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -773,7 +773,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "ModelPass": "GEO_BareBulbCeilingLamp",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -782,7 +782,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "TexPass": "GEO_BareBulbCeilingLamp",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -819,7 +819,7 @@
                 {
                     "CastShadow": true,
                     "Enable": true,
-                    "ModelPass": "Warden_Mesh_v31",
+                    "ModelPass": "Warden_Mesh",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
@@ -942,7 +942,7 @@
                     "Enable": true,
                     "Gravity": 10.0,
                     "Mass": 1.0,
-                    "ModelKey": "GEO_TitleCurtainWeathered_002",
+                    "ModelKey": "GEO_TitleCurtainWeathered",
                     "PreviewInEditor": true,
                     "Stiffness": 1500.0,
                     "Turbulence": 0.3799999952316284,
@@ -969,7 +969,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRod_002",
+                    "ModelPass": "GEO_TitleCurtainRod",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -978,7 +978,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRod_002",
+                    "TexPass": "GEO_TitleCurtainRod",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1017,7 +1017,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1026,7 +1026,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1065,7 +1065,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1074,7 +1074,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1113,7 +1113,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1122,7 +1122,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1161,7 +1161,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1170,7 +1170,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1209,7 +1209,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1218,7 +1218,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1280,7 +1280,7 @@
                     "Enable": true,
                     "Gravity": 10.0,
                     "Mass": 1.0,
-                    "ModelKey": "GEO_TitleCurtainWeathered_002",
+                    "ModelKey": "GEO_TitleCurtainWeathered",
                     "PreviewInEditor": true,
                     "Stiffness": 1500.0,
                     "Turbulence": 0.3799999952316284,
@@ -1307,7 +1307,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1316,7 +1316,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1355,7 +1355,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1364,7 +1364,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1403,7 +1403,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1412,7 +1412,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1451,7 +1451,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1460,7 +1460,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1499,7 +1499,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleCurtainRing_001",
+                    "ModelPass": "GEO_TitleCurtainRing",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1508,7 +1508,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleCurtainRing_001",
+                    "TexPass": "GEO_TitleCurtainRing",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1577,7 +1577,7 @@
                     "Gloss": 32.0,
                     "IncludeInNavMeshBake": false,
                     "Lifetime": 2.0999999046325684,
-                    "ModelPass": "GEO_BloodPool_002",
+                    "ModelPass": "GEO_BloodPool",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1763,7 +1763,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleWindowJoinery_004",
+                    "ModelPass": "GEO_TitleWindowJoinery",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1772,7 +1772,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleWindowJoinery_004",
+                    "TexPass": "GEO_TitleWindowJoinery",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1811,7 +1811,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestFloor_v01",
+                    "ModelPass": "GEO_ForestFloor",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1820,7 +1820,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestFloor_v01",
+                    "TexPass": "GEO_ForestFloor",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1859,7 +1859,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_TitleNightSky_002",
+                    "ModelPass": "GEO_TitleNightSky",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1868,7 +1868,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_TitleNightSky_002",
+                    "TexPass": "GEO_TitleNightSky",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1907,7 +1907,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "ModelPass": "GEO_ForestSpruce",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1916,7 +1916,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestSpruce_v03",
+                    "TexPass": "GEO_ForestSpruce",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -1955,7 +1955,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "ModelPass": "GEO_ForestHemlock",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -1964,7 +1964,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestHemlock_v03",
+                    "TexPass": "GEO_ForestHemlock",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2003,7 +2003,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "ModelPass": "GEO_ForestSpruce",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2012,7 +2012,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestSpruce_v03",
+                    "TexPass": "GEO_ForestSpruce",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2051,7 +2051,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestHemlock_v03",
+                    "ModelPass": "GEO_ForestHemlock",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2060,7 +2060,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestHemlock_v03",
+                    "TexPass": "GEO_ForestHemlock",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2099,7 +2099,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestSpruce_v03",
+                    "ModelPass": "GEO_ForestSpruce",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2108,7 +2108,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestSpruce_v03",
+                    "TexPass": "GEO_ForestSpruce",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2147,7 +2147,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "ModelPass": "GEO_ForestTreeLine",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2156,7 +2156,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "TexPass": "GEO_ForestTreeLine",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2195,7 +2195,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "ModelPass": "GEO_ForestTreeLine",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2204,7 +2204,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "TexPass": "GEO_ForestTreeLine",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -2243,7 +2243,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": false,
-                    "ModelPass": "GEO_ForestTreeLine_v03",
+                    "ModelPass": "GEO_ForestTreeLine",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -2252,7 +2252,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_ForestTreeLine_v03",
+                    "TexPass": "GEO_ForestTreeLine",
                     "Type": "MeshRenderer"
                 },
                 {

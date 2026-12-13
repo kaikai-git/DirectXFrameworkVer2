@@ -7,8 +7,8 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-S = json.loads((OUT.parent/'HouseDoor_v01/door_manifest_v01.json').read_text(encoding='utf8'))['scale_baked']
+OUT = AUTHORING.parent.parent / 'Mesh' / 'BareBulbCeilingLamp'
+S = json.loads((OUT.parent/'HouseDoor/door_manifest.json').read_text(encoding='utf8'))['scale_baked']
 assert not (AUTHORING/'bare_bulb_ceiling_lamp_v01.blend').exists()
 scene = bpy.data.scenes.new('BareBulbCeilingLamp_v01')
 bpy.context.window.scene = scene
@@ -18,7 +18,7 @@ col = bpy.data.collections.new('COL_BareBulbCeilingLamp_v01')
 preview = bpy.data.collections.new('PREVIEW_Lamp_Only')
 for collection in (geo,col,preview):
     scene.collection.children.link(collection)
-image = bpy.data.images.load(str(OUT/'textures/T_BareBulbCeilingLamp_001.png'),check_existing=False)
+image = bpy.data.images.load(str(OUT/'textures/T_BareBulbCeilingLamp.png'),check_existing=False)
 
 def make_material(name,roughness,specular):
     """粗い色のアトラスを共用し、金属と曇りガラスの反射を分ける。"""
@@ -162,8 +162,8 @@ def export_objects(objects,filename):
         apply_scale_options='FBX_SCALE_UNITS',use_triangles=False,path_mode='RELATIVE',
         embed_textures=False,bake_anim=False,add_leaf_bones=False)
 
-export_objects([fixture,bulb],'GEO_BareBulbCeilingLamp_001.fbx')
-export_objects([collider],'COL_BareBulbCeilingLamp_001.fbx')
+export_objects([fixture,bulb],'GEO_BareBulbCeilingLamp.fbx')
+export_objects([collider],'COL_BareBulbCeilingLamp.fbx')
 collider.hide_set(True)
 stats = {obj.name:{'vertices':len(obj.data.vertices),'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons)}
     for obj in (fixture,bulb,collider)}
@@ -201,7 +201,7 @@ scene.render.resolution_x = 1000
 scene.render.resolution_y = 1000
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
-scene.render.filepath = str(OUT/'preview_lamp_v01.png')
+scene.render.filepath = str(OUT/'preview_lamp.png')
 scene.view_settings.view_transform = 'AgX'
 for area in bpy.context.screen.areas:
     if area.type == 'VIEW_3D':
@@ -219,9 +219,9 @@ bulb.select_set(True)
 bpy.context.view_layer.objects.active = fixture
 image.pack()
 image.filepath = '//textures/T_BareBulbCeilingLamp_001.png'
-(OUT/'lamp_manifest_v01.json').write_text(json.dumps({'stats':stats,'scale_baked':S,
+(OUT/'lamp_manifest.json').write_text(json.dumps({'stats':stats,'scale_baked':S,
     'design_dimensions_m':[.15,.15,.145],'bulb_diameter_design_m':.068,
     'mount_origin':'台座の天井側中央','emission_enabled':False,
-    'texture':'textures/T_BareBulbCeilingLamp_001.png'},ensure_ascii=False,indent=2),encoding='utf8')
+    'texture':'textures/T_BareBulbCeilingLamp.png'},ensure_ascii=False,indent=2),encoding='utf8')
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'bare_bulb_ceiling_lamp_v01.blend'),relative_remap=False)
 print(json.dumps(stats))

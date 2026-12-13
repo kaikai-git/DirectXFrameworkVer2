@@ -7,7 +7,7 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Mannequin'
 S=2.9806246757507324
 assert bpy.app.background, '既存の編集内容を保護するため別プロセスで実行する。'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -18,7 +18,7 @@ asset=bpy.data.collections.new('Mannequin_ASSET')
 preview=bpy.data.collections.new('PREVIEW_ONLY')
 scene.collection.children.link(asset)
 scene.collection.children.link(preview)
-image=bpy.data.images.load(str(OUT/'textures/T_Mannequin_004.png'))
+image=bpy.data.images.load(str(OUT/'textures/T_Mannequin.png'))
 mat=bpy.data.materials.new('MAT_Mannequin_AgedIvory_004')
 mat.use_nodes=True
 shader=mat.node_tree.nodes['Principled BSDF']
@@ -264,7 +264,7 @@ def export(target):
     bpy.ops.object.select_all(action='DESELECT')
     target.select_set(True)
     bpy.context.view_layer.objects.active=target
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(target.name+'.fbx')),use_selection=True,object_types={'MESH'},
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(target.name.removesuffix('_004')+'.fbx')),use_selection=True,object_types={'MESH'},
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False,colors_type='LINEAR')
 
@@ -321,7 +321,7 @@ scene.cycles.use_denoising=True
 scene.render.resolution_x=900
 scene.render.resolution_y=1200
 scene.render.resolution_percentage=100
-scene.render.filepath=str(OUT/'preview_mannequin_v04.png')
+scene.render.filepath=str(OUT/'preview_mannequin.png')
 scene.view_settings.view_transform='AgX'
 for screen in bpy.data.screens:
     for area in screen.areas:
@@ -337,7 +337,7 @@ stats={item.name:{'vertices':len(item.data.vertices),'polygon_corners':len(item.
     'triangles':sum(len(p.vertices)-2 for p in item.data.polygons)} for item in (obj,col)}
 image.pack()
 image.filepath='//textures/T_Mannequin_004.png'
-(OUT/'mannequin_manifest_v04.json').write_text(json.dumps({'stats':stats,'topology':topology,'scale_baked':S,
+(OUT/'mannequin_manifest.json').write_text(json.dumps({'stats':stats,'topology':topology,'scale_baked':S,
     'design_bounds_xyz_m':[low,high],'height_design_m':1.777,'front':'Blender -Y / DirectX -Z',
     'origin_ja':'床面の両足中央','pose_ja':'片腕を腹部へ斜めに曲げ、反対の腕を下ろした立ち姿'},ensure_ascii=False,indent=2),encoding='utf8')
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'mannequin_v04.blend'))
@@ -352,6 +352,6 @@ original=mesh.materials[0]
 mesh.materials[0]=clay
 camera.location=(0,-14,2.60)
 aim(camera)
-scene.render.filepath=str(OUT/'qa_front_clay_v04.png')
+scene.render.filepath=str(OUT/'qa_front_clay.png')
 bpy.ops.render.render(write_still=True)
 mesh.materials[0]=original

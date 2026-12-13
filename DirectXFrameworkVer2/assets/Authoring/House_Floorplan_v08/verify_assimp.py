@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'House_Floorplan'
 ROOT = OUT.parents[2]
 
 
@@ -51,7 +51,7 @@ dll.aiGetMaterialTexture.argtypes = [
 ]
 
 report = {}
-for path in sorted(OUT.glob('*.fbx')):
+for path in sorted(OUT.glob('house_floorplan_*.fbx')):
     imported = dll.aiImportFile(str(path).encode(), 0x4 | 0x8 | 0x100 | 0x800000 | 0x1000000)
     assert imported, path.name
     try:
@@ -76,7 +76,7 @@ for path in sorted(OUT.glob('*.fbx')):
             'bounds_m':bounds,'diffuse_images':sorted(set(paths)),'normals_uv_triangles':'PASS'}
     finally:
         dll.aiReleaseImport(imported)
-(OUT / 'assimp_validation_v08.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT / 'assimp_validation.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 
 

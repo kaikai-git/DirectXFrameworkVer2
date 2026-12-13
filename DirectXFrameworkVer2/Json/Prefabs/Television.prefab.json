@@ -14,7 +14,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "crt_television_v03_BODY",
+                    "ModelPass": "crt_television_BODY",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -23,7 +23,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "crt_television_v03_BODY",
+                    "TexPass": "crt_television_BODY",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -77,7 +77,7 @@
                     "CastShadow": false,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "crt_television_v03_SCREEN",
+                    "ModelPass": "crt_television_SCREEN",
                     "NoiseFramesPerSecond": 24.0,
                     "OutlineColor": {
                         "a": 1.0,
@@ -87,7 +87,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "crt_television_v03_SCREEN",
+                    "TexPass": "crt_television_SCREEN",
                     "Type": "TelevisionScreenRenderer"
                 },
                 {

@@ -1,0 +1,54 @@
+{
+  "lighter_closed_v02_COL.fbx": {
+    "vertices": 24,
+    "triangles": 12,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [],
+    "dimensions": [
+      0.038,
+      0.056,
+      0.013
+    ],
+    "uv_normals_textures": "COL"
+  },
+  "lighter_closed_v02_GEO.fbx": {
+    "vertices": 496,
+    "triangles": 276,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [
+      "lighter_albedo.png"
+    ],
+    "dimensions": [
+      0.0396,
+      0.056,
+      0.013
+    ],
+    "uv_normals_textures": "PASS"
+  },
+  "lighter_open_v02_COL.fbx": {
+    "vertices": 48,
+    "triangles": 24,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [],
+    "dimensions": [
+      0.068764,
+      0.07214,
+      0.013
+    ],
+    "uv_normals_textures": "COL"
+  },
+  "lighter_open_v02_GEO.fbx": {
+    "vertices": 496,
+    "triangles": 276,
+    "meshes_after_assimp_merge": 1,
+    "diffuse_images": [
+      "lighter_albedo.png"
+    ],
+    "dimensions": [
+      0.068764,
+      0.071986,
+      0.013
+    ],
+    "uv_normals_textures": "PASS"
+  }
+}

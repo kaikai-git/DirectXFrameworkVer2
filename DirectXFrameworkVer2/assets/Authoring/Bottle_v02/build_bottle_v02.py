@@ -16,15 +16,15 @@ from pathlib import Path
 
 assert bpy.app.background
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Bottle'
 PROJECT = OUT.parents[2]
 SOURCE_DIR = OUT.parent / 'Bottle'
 SOURCE = SOURCE_DIR / 'bottle.fbx'
 NAME = 'GEO_Bottle_002'
 
 # 元のテクスチャを他の版と共有しないよう、この版のフォルダへ複製してFBXから相対参照する。
-FRONT_TEXTURE = 'T_Bottle_Front_002.png'
-BACK_TEXTURE = 'T_Bottle_Back_002.jpg'
+FRONT_TEXTURE = 'T_Bottle_Front.png'
+BACK_TEXTURE = 'T_Bottle_Back.jpg'
 TEXTURE_SOURCES = {'botle.png': FRONT_TEXTURE, 'botle_back.jpg': BACK_TEXTURE}
 
 # 前面の写真（582x900）で、ラベルの下にある瓶の底付近の緑のガラスの範囲。底面の円をこの範囲へ割り当てる。
@@ -185,13 +185,13 @@ obj.select_set(True)
 bpy.context.view_layer.objects.active = obj
 
 # 元の多角形のまま書き出し、三角形化はエンジン側の読み込みに任せる。
-bpy.ops.export_scene.fbx(filepath=str(OUT / (NAME + '.fbx')), use_selection=True, object_types={'MESH'},
+bpy.ops.export_scene.fbx(filepath=str(OUT / 'GEO_Bottle.fbx'), use_selection=True, object_types={'MESH'},
     axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
     path_mode='RELATIVE', embed_textures=False, bake_anim=False, add_leaf_bones=False)
 
 # 制作データは、テクスチャを相対参照にしてから保存する。
 for image in bpy.data.images:
-    image.filepath = '//textures/' + Path(image.filepath).name
+    image.filepath = '//textures/' + Path(image.filepath).name.replace('.', '_002.')
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING / 'bottle_v02.blend'))
 
@@ -204,7 +204,7 @@ stats = {
         'materials': [material.name for material in mesh.materials],
     }
 }
-(OUT / 'bottle_manifest_v02.json').write_text(json.dumps({
+(OUT / 'bottle_manifest.json').write_text(json.dumps({
     'source': 'Bottle/bottle.fbx',
     'bottom_sample_center_px': BOTTOM_SAMPLE_CENTER_PX,
     'bottom_sample_radius_px': BOTTOM_SAMPLE_RADIUS_PX,

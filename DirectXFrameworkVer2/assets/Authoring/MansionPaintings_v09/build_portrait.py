@@ -3,7 +3,7 @@ import bpy
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+out = AUTHORING.parent.parent / 'Mesh' / 'MansionPaintings'
 previous = AUTHORING.parent / 'MansionPaintings_v03' / 'mansion_paintings_v03.blend'
 bpy.ops.wm.open_mainfile(filepath=str(previous))
 bpy.context.preferences.filepaths.save_version = 0
@@ -15,7 +15,7 @@ for obj in list(scene.objects):
     if obj.name.startswith(('GEO_', 'COL_')) and 'PaintingPortrait' not in obj.name:
         bpy.data.objects.remove(obj, do_unlink=True)
 
-image = bpy.data.images.load(str(out / 'textures' / 'T_PaintingPortrait_009.png'))
+image = bpy.data.images.load(str(out / 'textures' / 'T_PaintingPortrait.png'))
 material = bpy.data.materials['MAT_PaintingPortrait_003']
 material.name = 'MAT_PaintingPortrait_009'
 next(node for node in material.node_tree.nodes if node.type == 'TEX_IMAGE').image = image
@@ -28,7 +28,7 @@ for prefix in ('GEO', 'COL'):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.fbx(filepath=str(out / (obj.name + '.fbx')), use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(out / (obj.name.removesuffix('_009') + '.fbx')), use_selection=True,
                              object_types={'MESH'}, axis_forward='-Z', axis_up='Y',
                              apply_scale_options='FBX_SCALE_UNITS', path_mode='RELATIVE',
                              bake_anim=False, add_leaf_bones=False)

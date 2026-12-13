@@ -9,7 +9,7 @@
                     "DrawMesh": true,
                     "Enable": true,
                     "IncludeInNavMeshBake": true,
-                    "ModelPass": "GEO_RusticShelfTable_006",
+                    "ModelPass": "GEO_RusticShelfTable",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -18,7 +18,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_RusticShelfTable_006",
+                    "TexPass": "GEO_RusticShelfTable",
                     "Type": "MeshRenderer"
                 },
                 {

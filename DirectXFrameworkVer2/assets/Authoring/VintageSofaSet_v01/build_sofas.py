@@ -7,10 +7,10 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-S = json.loads((OUT.parent/'HouseDoor_v01/door_manifest_v01.json').read_text(encoding='utf8'))['scale_baked']
+OUT = AUTHORING.parent.parent / 'Mesh' / 'VintageSofaSet'
+S = json.loads((OUT.parent/'HouseDoor/door_manifest.json').read_text(encoding='utf8'))['scale_baked']
 assert not (AUTHORING/'vintage_sofa_set_v01.blend').exists()
-image = bpy.data.images.load(str(OUT/'textures/T_VintageSofa_001.png'),check_existing=False)
+image = bpy.data.images.load(str(OUT/'textures/T_VintageSofa.png'),check_existing=False)
 material = bpy.data.materials.new('MAT_VintageSofa_WornLeather_001')
 material.use_nodes = True
 shader = material.node_tree.nodes['Principled BSDF']
@@ -127,7 +127,7 @@ def export(obj):
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.context.view_layer.update()
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_001')+'.fbx')),use_selection=True,
         object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=True,
         apply_scale_options='FBX_SCALE_UNITS',use_triangles=False,path_mode='RELATIVE',
         embed_textures=False,bake_anim=False,add_leaf_bones=False)
@@ -177,7 +177,7 @@ for label,width,seats in [('TwoSeat',1.62,2),('OneSeat',.96,1)]:
     assert len(obj.data.vertices)<=200
     collider.hide_set(True)
     add_preview(scene,1 if seats==2 else .95)
-    scene.render.filepath = str(OUT/('preview_sofa_'+label.lower()+'_v01.png'))
+    scene.render.filepath = str(OUT/('preview_sofa_'+label.lower()+'.png'))
     models.append((scene,obj,collider))
 
 pair = bpy.data.scenes.new('PREVIEW_SofaSet_v01')
@@ -192,14 +192,14 @@ point_at(pair.camera,(0,0,1.1))
 pair.camera.data.ortho_scale = 10.9
 pair.render.resolution_x = 1600
 pair.render.resolution_y = 950
-pair.render.filepath = str(OUT/'preview_sofa_set_v01.png')
+pair.render.filepath = str(OUT/'preview_sofa_set.png')
 image.pack()
 # 個別ファイルには当該ソファーのシーンだけを含め、単体でも編集できるようにする。
 for scene,obj,collider in models:
     filename = 'sofa_two_seat_v01.blend' if obj['seats']==2 else 'sofa_one_seat_v01.blend'
     bpy.data.libraries.write(str(AUTHORING/filename),{scene},path_remap='RELATIVE_ALL',fake_user=True,compress=True)
-(OUT/'sofa_manifest_v01.json').write_text(json.dumps({'scale_baked':S,'stats':stats,
-    'texture':'textures/T_VintageSofa_001.png','origin':'床面中央','front':'Blender -Y / DirectX -Z'},
+(OUT/'sofa_manifest.json').write_text(json.dumps({'scale_baked':S,'stats':stats,
+    'texture':'textures/T_VintageSofa.png','origin':'床面中央','front':'Blender -Y / DirectX -Z'},
     ensure_ascii=False,indent=2),encoding='utf8')
 for area in bpy.context.screen.areas:
     if area.type == 'VIEW_3D':

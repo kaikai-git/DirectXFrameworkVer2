@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "lighter_closed_v02_GEO",
+                    "ModelPass": "lighter_closed_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "lighter_closed_v02_GEO",
+                    "TexPass": "lighter_closed_GEO",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -57,7 +57,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ClosedModelKey": "lighter_closed_v02_GEO",
+                    "ClosedModelKey": "lighter_closed_GEO",
                     "ConsumeOnSuccessfulUse": false,
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
@@ -81,7 +81,7 @@
                     },
                     "ItemId": "lighter",
                     "ItemType": 1,
-                    "OpenModelKey": "lighter_open_v02_GEO",
+                    "OpenModelKey": "lighter_open_GEO",
                     "Type": "LighterItem",
                     "WorldScale": {
                         "x": 12.0,

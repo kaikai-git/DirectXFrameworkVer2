@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_WallSwitchBody_005",
+                    "ModelPass": "GEO_WallSwitchBody",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchBody_005",
+                    "TexPass": "GEO_WallSwitchBody",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -85,7 +85,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_WallSwitchButton_005",
+                    "ModelPass": "GEO_WallSwitchButton",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -94,7 +94,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchButton_005",
+                    "TexPass": "GEO_WallSwitchButton",
                     "Type": "MeshRenderer"
                 },
                 {

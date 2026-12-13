@@ -6,7 +6,7 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'TVStand'
 S = 2.9806246757507324
 assert bpy.app.background, '既存の編集内容を保護するためバックグラウンドで実行する。'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -17,7 +17,7 @@ asset = bpy.data.collections.new('TVStand_ASSET')
 scene.collection.children.link(asset)
 preview = bpy.data.collections.new('PREVIEW_ONLY')
 scene.collection.children.link(preview)
-image = bpy.data.images.load(str(OUT/'textures/T_TVStand_002.png'))
+image = bpy.data.images.load(str(OUT/'textures/T_TVStand.png'))
 mat = bpy.data.materials.new('MAT_TVStand_002')
 mat.use_nodes = True
 bsdf = mat.node_tree.nodes.get('Principled BSDF')
@@ -127,7 +127,7 @@ for obj in (geo,col):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,object_types={'MESH'},
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_002')+'.fbx')),use_selection=True,object_types={'MESH'},
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
     stats[obj.name]={'vertices':len(obj.data.vertices),'polygon_corners':len(obj.data.loops),
@@ -184,11 +184,11 @@ for screen in bpy.data.screens:
             space.region_3d.view_distance=5.9
             space.region_3d.view_rotation=camera.rotation_euler.to_quaternion()
             space.region_3d.view_perspective='ORTHO'
-scene.render.filepath=str(OUT/'preview_tv_stand_v02.png')
+scene.render.filepath=str(OUT/'preview_tv_stand.png')
 image.pack()
 image.filepath='//textures/T_TVStand_002.png'
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING/'tv_stand_v02.blend'))
 bpy.ops.render.render(write_still=True)
-(OUT/'manifest_v02.json').write_text(json.dumps({'scale_baked':S,'design_dimensions_m':[1.05,.57,.78],'stats':stats},indent=2),encoding='utf-8')
+(OUT/'manifest.json').write_text(json.dumps({'scale_baked':S,'design_dimensions_m':[1.05,.57,.78],'stats':stats},indent=2),encoding='utf-8')
 print('TV_STAND_COMPLETE',json.dumps(stats))
 

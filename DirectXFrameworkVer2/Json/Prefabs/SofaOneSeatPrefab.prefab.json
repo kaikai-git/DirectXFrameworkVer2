@@ -8,7 +8,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "GEO_Sofa_OneSeat_001",
+          "ModelPass": "GEO_Sofa_OneSeat",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -17,7 +17,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.03,
-          "TexPass": "GEO_Sofa_OneSeat_001",
+          "TexPass": "GEO_Sofa_OneSeat",
           "Type": "MeshRenderer"
         },
         {

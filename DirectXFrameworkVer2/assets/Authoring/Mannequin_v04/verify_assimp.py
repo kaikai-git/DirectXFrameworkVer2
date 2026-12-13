@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Mannequin'
 ROOT = OUT.parents[2]
 
 
@@ -89,7 +89,7 @@ for path in sorted(OUT.glob('*.fbx')):
             'ochre_vertex_color':'PASS' if path.name.startswith('GEO_') else 'N/A'}
     finally:
         dll.aiReleaseImport(imported)
-(OUT / 'assimp_validation_v04.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT / 'assimp_validation.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 
 

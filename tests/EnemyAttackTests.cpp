@@ -47,7 +47,7 @@ namespace
 		GameObject enemy, blade, player, furniture;
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
 		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v31");
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
 		skin->UpdateRuntime();
 		AttachTestBlade(enemy, blade);

@@ -3,11 +3,11 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Lighter_Flip'
 assert bpy.data.filepath.lower().endswith('lighter_flip_v01.blend')
 assert not (AUTHORING/'lighter_flip_v02.blend').exists()
 OUT.mkdir(parents=True,exist_ok=True)
-shutil.copy2(OUT.parent/'Lighter_Flip_v01/lighter_albedo_v01.png',OUT/'lighter_albedo_v02.png')
+shutil.copy2(AUTHORING/'lighter_albedo_v02.png',OUT/'lighter_albedo.png')
 scene=bpy.context.scene
 scene.name='Lighter_Flip_v02'
 geo=bpy.data.collections['GEO_Lighter_v01']
@@ -29,7 +29,7 @@ bsdf=mat.node_tree.nodes.get('Principled BSDF')
 bsdf.inputs['Metallic'].default_value=.25
 bsdf.inputs['Roughness'].default_value=.65
 tex=mat.node_tree.nodes.new('ShaderNodeTexImage')
-tex.image=bpy.data.images.load(str(OUT/'lighter_albedo_v02.png'))
+tex.image=bpy.data.images.load(str(OUT/'lighter_albedo.png'))
 tex.interpolation='Linear'
 tex.extension='EXTEND'
 mat.node_tree.nodes.active=tex
@@ -160,7 +160,7 @@ mesh_object('GEO_LighterWheelAxleEnds_002',verts,faces)
 pivot.rotation_euler.y=math.radians(-108)
 bpy.context.view_layer.update()
 scene['note']='DX側の表示用頂点数を約500に削減。風防の穴は表面の暗い面で表現。'
-scene.render.filepath=str(OUT/'lighter_preview_v02.png')
+scene.render.filepath=str(OUT/'lighter_preview.png')
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         space=area.spaces.active

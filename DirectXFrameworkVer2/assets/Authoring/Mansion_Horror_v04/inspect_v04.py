@@ -2,7 +2,7 @@ import bpy,sys,json
 from pathlib import Path
 from mathutils import Vector
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 sys.path.insert(0, str(AUTHORING))
 from surface_cleanup import collect,intersection,area
 s=bpy.context.scene

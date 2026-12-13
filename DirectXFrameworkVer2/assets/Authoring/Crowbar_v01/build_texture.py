@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 import random, math
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'Crowbar'
 rng=random.Random(840)
 size=1024
 image=Image.new('RGB',(size,size))
@@ -35,5 +35,5 @@ label=Image.new('RGBA',(175,30),(0,0,0,0))
 ImageDraw.Draw(label).text((5,5),'FORGED  /  600',font=font,fill=(184,174,136,255))
 label=label.rotate(90,expand=True)
 image.paste(label,(228,560),label)
-image.save(OUT/'crowbar_albedo_v01.png')
-print(OUT/'crowbar_albedo_v01.png')
+image.save(OUT/'crowbar_albedo.png')
+print(OUT/'crowbar_albedo.png')

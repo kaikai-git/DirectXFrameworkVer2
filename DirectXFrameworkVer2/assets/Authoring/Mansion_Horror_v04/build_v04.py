@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 SRC=P.parent/'Mansion_Horror_v03'
 sys.path.insert(0, str(AUTHORING))
 from surface_cleanup import cleanup

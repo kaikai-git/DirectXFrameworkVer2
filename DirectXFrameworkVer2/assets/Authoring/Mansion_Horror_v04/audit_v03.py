@@ -1,7 +1,7 @@
 import bpy,json,sys
 from pathlib import Path
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 sys.path.insert(0, str(AUTHORING))
 from surface_cleanup import cleanup
 for c in bpy.context.scene.collection.children:c.hide_viewport=False

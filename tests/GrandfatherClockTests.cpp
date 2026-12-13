@@ -5,6 +5,8 @@
 #include "Component/Player/PlayerInventory.h"
 #include "CameraComponent.h"
 #include "Asset/AssetRegistry.h"
+#include "Renderer.h"
+#include "ResourceManager.h"
 #include "SceneManager.h"
 #include "SoundDataBase.h"
 #include "SoundEventSystem.h"
@@ -40,6 +42,10 @@ struct ClockSoundProbe final : ISoundObserver
 /**
  * @brief 分針の取り付け・保存状態・実際の使用経路・取り付け時に続けて鳴る音イベントを音声再生なしで検証する
  * @return すべて成功した場合は0、それ以外は1
+ * @details
+ * - 空のシーンで時計と分針を組み立て、保存状態と取り付け条件を確認する
+ * - 描画デバイスとアセット一覧を初期化し、配布プレハブのモデルと分針の参照を確認する
+ * - インベントリから分針を使い、時計が鳴る間隔と回数を検証する
  */
 int main()
 {
@@ -112,6 +118,10 @@ int main()
 
 		// 保存済みプレハブを読み直し、参照の付け替え後も実際の分針を消費できることを確かめる。
 		std::filesystem::current_path(originalDirectory);
+		// MeshRenderer はプレハブ生成中にモデルを読み込み、頂点バッファを作成する。
+		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
+		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
+		AssetRegistry::GetInstance().Init("assets");
 		GameObject* savedClockObject = PrefabUtility::InstantiatePrefab("Clock");
 		GameObject* savedItemObject = PrefabUtility::InstantiatePrefab("ClockMinuteHand");
 		Require(savedClockObject && savedItemObject, "Saved clock prefabs must instantiate");
@@ -136,9 +146,8 @@ int main()
 		Require(savedItem->Use(savedContext) == ItemUseResult::Consumed && savedHand->IsActive(),
 			"Saved minute-hand prefab must install and be consumed");
 		SoundEventSystem::GetInstance().Clear();
-		AssetRegistry::GetInstance().Init("assets");
-		Require(!AssetRegistry::GetInstance().GetModelPath("clock_v04_MissingMinuteHand_GEO").empty() &&
-			!AssetRegistry::GetInstance().GetModelPath("clock_v04_MinuteHand_GEO").empty() &&
+		Require(!AssetRegistry::GetInstance().GetModelPath("clock_MissingMinuteHand_GEO").empty() &&
+			!AssetRegistry::GetInstance().GetModelPath("clock_MinuteHand_GEO").empty() &&
 			!AssetRegistry::GetInstance().GetSoundPath("SE_Clock").empty(),
 			"Clock models and sound must be registered assets");
 
@@ -199,6 +208,9 @@ int main()
 		SoundEventSystem::GetInstance().Clear();
 
 		manager.Uninit();
+		ResourceManager::Clear();
+		Renderer::UninitDevice();
+		CoUninitialize();
 		std::filesystem::current_path(originalDirectory);
 		std::cout << "GrandfatherClockTests passed\n";
 		return 0;

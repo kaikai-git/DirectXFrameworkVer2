@@ -201,16 +201,27 @@ namespace
 		return result;
 	}
 
-	/** @brief v10がv08から2枚の窓ガラスだけを除いたモデルで、BoxColliderが両方の窓を塞ぐことを検証する */
+	/**
+	 * @brief 窓ガラスの有無によるモデルの差と、窓の当たり判定を検証する
+	 * @param scene 窓の当たり判定を調べるテスト用シーン
+	 * @details
+	 * - ゲーム用の家とテスト専用の家をそれぞれのアセット一覧から読み込む
+	 * - ガラス以外の頂点、材質、境界が一致することを確認する
+	 * - 2枚の窓で BoxCollider の有効状態に応じてレイが止まるか確認する
+	 */
 	void TestHouseModel(Scene* scene)
 	{
 		GameObject* oldHouse = GameObject::Instantiate("OldHouse");
 		auto* oldMesh = oldHouse->AddComponent<MeshRenderer>();
-		oldMesh->SetModel("house_floorplan_v08_BODY", "house_floorplan_v08_BODY");
+		oldMesh->SetModel("house_floorplan_BODY", "house_floorplan_BODY");
 		GameObject* house = GameObject::Instantiate("HouseBody");
 		house->GetTransform()->SetLocalScale(5, 5, 5);
 		auto* mesh = house->AddComponent<MeshRenderer>();
-		mesh->SetModel("house_floorplan_v10_BODY", "house_floorplan_v10_BODY");
+		// 窓ガラスを除いた比較用モデルは、このテストで読み込む間だけ登録する。
+		auto& registry = AssetRegistry::GetInstance();
+		registry.Init("../tests/Fixtures/WindowGlass");
+		mesh->SetModel("house_floorplan_BODY_WithoutGlass", "house_floorplan_BODY_WithoutGlass");
+		registry.Init("assets");
 		Require(oldMesh->GetStaticMesh() && mesh->GetStaticMesh(), "Both house models load");
 
 		const StaticMesh& oldModel = *oldMesh->GetStaticMesh();

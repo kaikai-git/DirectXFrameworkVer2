@@ -1000,7 +1000,7 @@ namespace
 	 */
 	void TestCaptiveFingerJoints(const AssetRegistry& assets)
 	{
-		const std::string modelPath = assets.GetModelPath("Captive_Mesh_v01");
+		const std::string modelPath = assets.GetModelPath("Captive_Mesh");
 		const auto mesh = ResourceManager::LoadSkeletalMesh(modelPath, std::filesystem::path(modelPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Captive finger-joint mesh must load");
 
@@ -1089,7 +1089,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		auto& assets = AssetRegistry::GetInstance();
 
-		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v30");
+		const std::string meshPath = assets.GetModelPath("Warden_Mesh");
 		const auto mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Warden mesh must load");
 		const auto walk = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragWalk_v30"));

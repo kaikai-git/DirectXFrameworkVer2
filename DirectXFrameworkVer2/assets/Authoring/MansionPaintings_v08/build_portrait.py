@@ -3,7 +3,7 @@ import bpy
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+out = AUTHORING
 previous = AUTHORING.parent / 'MansionPaintings_v03' / 'mansion_paintings_v03.blend'
 bpy.ops.wm.open_mainfile(filepath=str(previous))
 bpy.context.preferences.filepaths.save_version = 0
@@ -28,7 +28,7 @@ for prefix in ('GEO', 'COL'):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.fbx(filepath=str(out / (obj.name + '.fbx')), use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(AUTHORING / (obj.name + '.fbx')), use_selection=True,
                              object_types={'MESH'}, axis_forward='-Z', axis_up='Y',
                              apply_scale_options='FBX_SCALE_UNITS', path_mode='RELATIVE',
                              bake_anim=False, add_leaf_bones=False)

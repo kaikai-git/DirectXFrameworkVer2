@@ -693,7 +693,7 @@ namespace
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
 		auto* playback = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation(Attack);
 		actor.GetTransform()->SetLocalScale(actorScale);
 		GameObject bladeChild;
@@ -793,7 +793,7 @@ namespace
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
 		auto* playback = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation(Attack);
 		playback->SetLoop(false);
 		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
@@ -873,7 +873,7 @@ namespace
 		Require(hidden.serial == last.serial + 1 && hidden.currentClipTime->clipTime > last.currentClipTime->clipTime,
 			"Disabled renderer must leave playback and pose evaluation running");
 		skin->SetEnabled(true);
-		skin->SetModel("Warden_Mesh_v30");
+		skin->SetModel("Warden_Mesh");
 		Require(playback->GetPoseRecord().serial == 0 && !playback->GetPoseRecord().currentClipTime &&
 			!playback->TryGetNodeWorldMatrix("prop_cleaver", sampled, true), "Model replacement invalidates the old pose");
 		actor.LateUpdateEditor(0.0f);
@@ -897,7 +897,7 @@ namespace
 		actor.LateUpdateRuntime();
 		Require(playback->GetAnimationTime() > beforeMissingModel && playback->GetPoseRecord().serial == 0,
 			"Missing model must allow playback without publishing a pose");
-		skin->SetModel("Warden_Mesh_v30");
+		skin->SetModel("Warden_Mesh");
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
 	}
@@ -914,7 +914,7 @@ namespace
 	{
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		actor.LateUpdateEditor(0.0f);
 		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(70.0f, 16.0f, 40.0f), Vector3(0.0f, 16.0f, 0.0f), Vector3::UnitY);
 		Matrix projection = DirectX::XMMatrixOrthographicLH(60.0f, 40.0f, 1.0f, 200.0f);
@@ -965,7 +965,7 @@ namespace
 	{
 		GameObject actor;
 		auto* animator = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		actor.AddComponent<LimbIK>();
 		constexpr float FrameTime = 1.0f / 60.0f;
 		StepRuntime(actor, FrameTime);
@@ -1004,7 +1004,7 @@ namespace
 		Require((GetNodeMatrix(*animator, "hand.L").Translation() - (bindWrist + shift)).Length() < PositionTolerance,
 			"An IK request skipped while disabled must expire before the next frame");
 
-		auto* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		auto* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
 		Require(animator->GetPoseRecord().serial != 0 && skin->IsPoseSourceOf(*animator) && !second->IsPoseSourceOf(*animator),
@@ -1029,9 +1029,9 @@ namespace
 		GameObject edited;
 		constexpr const char* Clip = "Warden_Player_Overhead_v26";
 		auto* expectedPlayback = reference.AddComponent<Animator>();
-		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		auto* actualPlayback = edited.AddComponent<Animator>();
-		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		for (auto* playback : {expectedPlayback, actualPlayback})
 		{
 			playback->SetAnimation(Clip);
@@ -1047,7 +1047,7 @@ namespace
 		const Matrix bind = mesh->GetBindNodeMatrix(mesh->FindNodeIndex("prop_cleaver")) * mesh->GetGlobalInverse();
 		Require(expectedBlade != bind, "Cleaver must be animated at the sample time");
 
-		actual->SetModel("Warden_Mesh_v30");
+		actual->SetModel("Warden_Mesh");
 		edited.UpdateEditor(1.0f / 60.0f);
 		edited.LateUpdateEditor(0.0f);
 		actual->Draw(&renderer);
@@ -1070,7 +1070,7 @@ namespace
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
 		auto* animator = actor.AddComponent<Animator>();
-		auto* renderer = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* renderer = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		auto* left = dynamic_cast<LimbIK*>(ComponentFactory::CreateComponent("LimbIK", &actor));
 		auto* right = actor.AddComponent<LimbIK>();
 		right->LoadComponent({{"LimbRole", 1}});
@@ -1190,7 +1190,7 @@ namespace
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
 		auto* animator = actor.AddComponent<Animator>();
-		actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		actor.AddComponent<LimbIK>();
 		auto* lookAt = actor.AddComponent<LookAtIK>();
 		auto* left = dynamic_cast<FingerCurl*>(ComponentFactory::CreateComponent("FingerCurl", &actor));
@@ -1312,7 +1312,7 @@ namespace
 		camera->GetTransform()->SetParent(actor->GetTransform(), false);
 		actor->GetTransform()->SetLocalScale(Vector3(0.17f));
 		actor->AddComponent<Animator>();
-		actor->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		actor->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		auto* left = actor->AddComponent<LimbIK>();
 		auto* right = actor->AddComponent<LimbIK>();
 		right->LoadComponent({{"LimbRole", 1}});
@@ -1697,7 +1697,7 @@ namespace
 		RequireGripAlignment(grip, targetWorld, "Fallback without a final pose");
 
 		// 投げる動きでは最終ポーズが必要なため、配置のフォールバック確認後に実モデルを戻す。
-		renderer->SetModel("Captive_Mesh_v01");
+		renderer->SetModel("Captive_Mesh");
 		// 既存シーンの点灯状態に依存せず、閉じたモデルから点火時の差し替えを確認する。
 		auto* flame = item->FindFlameLight();
 		Require(flame && bottle->IsHeld(), "The lighter must have its flame light and the bottle must be held");

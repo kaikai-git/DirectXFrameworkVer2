@@ -5,8 +5,8 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-TEXTURE = OUT / "crt_television_albedo_v03.png"
+OUT = AUTHORING.parent.parent / 'Mesh' / 'CRT_Television'
+TEXTURE = OUT / "crt_television_albedo.png"
 assert TEXTURE.is_file(), "Run build_texture.py first"
 
 old_scenes = list(bpy.data.scenes)
@@ -45,7 +45,7 @@ def image_material(name, roughness, metallic):
 
 case_material = image_material("MAT_CRTTelevision_Case_003", .88, .0)
 glass_material = image_material("MAT_CRTTelevision_Glass_003", .56, .0)
-screen_image = bpy.data.images.load(str(OUT / "tv_screen_off_v03.png"))
+screen_image = bpy.data.images.load(str(OUT / "tv_screen_off.png"))
 for node in glass_material.node_tree.nodes:
     if node.type == 'TEX_IMAGE':
         node.image = screen_image
@@ -207,7 +207,7 @@ display=bpy.data.objects.new("GEO_CRTTelevisionBody_003",display_mesh)
 screen_object=bpy.data.objects.new("GEO_CRTTelevisionScreen_003",screen_mesh)
 geo_collection.objects.link(display)
 geo_collection.objects.link(screen_object)
-screen_object['Usage']='Switch only this mesh texture between tv_screen_off_v03.png and tv_screen_on_v03.png'
+screen_object['Usage']='Switch only this mesh texture between tv_screen_off.png and tv_screen_on.png'
 assert len(display_mesh.vertices)+len(screen_mesh.vertices)<=1000
 
 # プレイヤーの移動を細部に引っ掛けないため、当たり判定は筐体を覆う箱一つにする。
@@ -241,10 +241,10 @@ def export_object(objects, filename):
         obj.select_set(False)
 
 
-export_object([display,screen_object], "crt_television_v03_GEO.fbx")
-export_object([display], "crt_television_v03_BODY.fbx")
-export_object([screen_object], "crt_television_v03_SCREEN.fbx")
-export_object([collider], "crt_television_v03_COL.fbx")
+export_object([display,screen_object], "crt_television_GEO.fbx")
+export_object([display], "crt_television_BODY.fbx")
+export_object([screen_object], "crt_television_SCREEN.fbx")
+export_object([collider], "crt_television_COL.fbx")
 collider.hide_set(True)
 col_collection.hide_viewport = True
 
@@ -299,7 +299,7 @@ scene.render.resolution_x = 900
 scene.render.resolution_y = 900
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
-scene.render.filepath = str(OUT / "crt_television_preview_v03.png")
+scene.render.filepath = str(OUT / "crt_television_preview.png")
 scene.world = bpy.data.worlds.new("PREVIEW_World")
 scene.world.color = (.08, .08, .08)
 

@@ -277,7 +277,7 @@ namespace
 		settings["CastShadow"] = false;
 		curtain->LoadComponent(settings);
 		const nlohmann::json saved = curtain->SaveComponent();
-		Require(saved.at("ModelKey") == "GEO_Curtain_001", "Model key");
+		Require(saved.at("ModelKey") == "GEO_Curtain", "Model key");
 		Require(saved.at("Stiffness") == 800.0f && saved.at("WindStrength") == 22.0f, "Float properties");
 		Require(saved.at("CastShadow") == false, "Bool properties");
 		Require(!saved.contains("UseWall") && !saved.contains("WallDistance"), "Wall settings are gone");

@@ -1,11 +1,12 @@
 """Blender 4.5: preserve revision 001 and produce the numbered horror revision 002."""
 import bpy, json, math, re, csv
+import shutil
 import numpy as np
 from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 SRC=P.parent/'Mansion_Test'
 REV='002'
 s=bpy.data.scenes['Mansion_Test']; bpy.context.window.scene=s; s.name='Mansion_Horror_002'
@@ -276,6 +277,8 @@ for o in list(geo.objects)+list(detail.objects)+list(gimm.objects)+list(ceiling.
 
 def objwrite(filename,objects,local=False):
     lines=['# Revision 002, metres, RH Y-up; existing Assimp converts to LH.','mtllib '+('../mansion_002.mtl' if local else 'mansion_002.mtl')];idx=1;nt=0
+    if filename.startswith('../../Mesh/'):
+        lines[1] = 'mtllib ../mansion.mtl'
     for o in objects:
         if o.type!='MESH':continue
         m=o.data;m.calc_loop_triangles();layer=m.uv_layers.active;normal=o.matrix_world.to_3x3().inverted().transposed()
@@ -300,7 +303,20 @@ triangles={}
 for filename,objects in [('mansion_render_002.obj',statics+doors),('mansion_static_002.obj',statics),('mansion_collision_002.obj',list(col.objects)),('mansion_doors_open_002.obj',doors),('mansion_ceiling_002.obj',list(ceiling.objects)),('mansion_door_collision_002.obj',list(dynamiccol.objects)),('mansion_ceiling_collision_002.obj',list(ceilingcol.objects))]:triangles[filename]=objwrite(filename,objects)
 (P/'doors').mkdir(exist_ok=True)
 for d in oldmeta['doors']:
-    d['source_name_001']=d['name'];d['name']=mapping[d['name']];d['asset']='doors/'+d['name']+'.obj';objwrite(d['asset'],[bpy.data.objects[d['name']]],True)
+    d['source_name_001']=d['name'];d['name']=mapping[d['name']];d['asset']='doors/'+d['name']+'.obj'
+    # Door プレハブが使う扉だけをゲーム用に書き出し、残りは屋敷の検証用として制作フォルダに置く。
+    if d['name'] == 'GIMMICK_Door_KitchenNorth_002':
+        d['asset'] = '../../Mesh/Mansion_Horror/doors/GIMMICK_Door_KitchenNorth.obj'
+        door_dir = (P/d['asset']).parent
+        door_dir.mkdir(parents=True, exist_ok=True)
+        # OBJ と MTL の相対パスを保つため、ゲーム側にもマテリアルと参照画像を同じ配置で出力する。
+        (door_dir.parent/'mansion.mtl').write_text('\n'.join(mtl).replace('_002.png', '.png'), encoding='utf8')
+        (door_dir.parent/'textures').mkdir(exist_ok=True)
+        for line in mtl:
+            if line.startswith('map_Kd '):
+                texture = line.split(' ', 1)[1]
+                shutil.copy2(P/texture, door_dir.parent/texture.replace('_002.png', '.png'))
+    objwrite(d['asset'],[bpy.data.objects[d['name']]],True)
     d['collider']=d['name'].replace('GIMMICK_','COL_');d['collider_asset']='doors/'+d['collider']+'.obj';objwrite(d['collider_asset'],[bpy.data.objects[d['collider']]],True)
 for h in oldmeta['hiding_places']:h['name']=mapping[h['name']]
 oldmeta.update({'revision':'002','source_revision':'001 (Mansion_Test)','triangles':triangles,'added_objects':additions,'collision_pairs':'collider_pairs_002.json','object_history':'object_history_002.json','texture_style':'aged albedo; 256px native textures plus generated wallpaper; nearest filtering','ceilings':'Optional separate mesh, disabled in plan views; enable for interiors'})

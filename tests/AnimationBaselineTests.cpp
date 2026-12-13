@@ -138,7 +138,7 @@ namespace
 		auto* attack = enemy.AddComponent<EnemyAttack>();
 		auto* health = player.AddComponent<PlayerHealth>();
 		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		auto* animator = enemy.AddComponent<EnemyAnimator>();
 		enemy.StartRuntime();
 		EnemyAIContext context;
@@ -258,7 +258,7 @@ namespace
 	 */
 	void RecordPose(Renderer& renderer, int scale, bool warden)
 	{
-		const std::string model = warden ? "Warden_Mesh_v30" : "Captive_Mesh_v01";
+		const std::string model = warden ? "Warden_Mesh" : "Captive_Mesh";
 		const auto bones = ReadBoneNames(model);
 		GameObject body;
 		body.SetTimeScale(static_cast<float>(scale));
@@ -346,7 +346,7 @@ namespace
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x", 0}, {"y", 9.0f}, {"z", 0}}}, {"Height", 18.0f}, {"Radius", 3.2f}});
 		auto* playback = enemy->AddComponent<Animator>();
-		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation("Warden_DragWalk_v30");
 		// 選択用の敵の原点は基準入力と同じにして、描画する鉈に実シーンの縮尺と正面補正を掛ける。
 		skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
@@ -440,7 +440,7 @@ namespace
 		enemy.GetTransform()->SetWorldPosition(origin);
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
 		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetLocalRenderMatrix(Matrix::CreateRotationY(DirectX::XM_PI));
 		playback->SetLoop(false);
@@ -521,7 +521,7 @@ namespace
 		Require(attack->TryApplyWeaponHit(&player, chest) && health->IsDead(), "Coincident endpoints are unobstructed");
 		attack->BeginSwing();
 		Require(!attack->TryApplyWeaponHit(&player, chest), "Dead targets take no further damage");
-		skin->SetModel("Captive_Mesh_v01");
+		skin->SetModel("Captive_Mesh");
 		Require(!weapon->TryGetContact(&player, contactPosition) && !weapon->TryGetPosedChest(146, chest), "No stale contact immediately after replacing the model");
 	}
 
@@ -544,7 +544,7 @@ namespace
 			enemy->SetTimeScale(static_cast<float>(scale));
 			enemy->GetTransform()->SetWorldPosition(origin);
 			auto* playback = enemy->AddComponent<Animator>();
-			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 			playback->SetAnimation("Warden_Player_Overhead_v26");
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 			playback->SetLoop(false);

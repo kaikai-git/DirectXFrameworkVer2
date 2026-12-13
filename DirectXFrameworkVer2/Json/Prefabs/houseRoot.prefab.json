@@ -44,7 +44,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Roof_v15",
+          "ModelPass": "House_Roof",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -53,7 +53,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Roof_v15",
+          "TexPass": "House_Roof",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -92,7 +92,7 @@
           "CastShadow": false,
           "DrawMesh": false,
           "Enable": true,
-          "ModelPass": "House_Collision_v15",
+          "ModelPass": "House_Collision",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -101,7 +101,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Collision_v15",
+          "TexPass": "House_Collision",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": true
         },
@@ -146,7 +146,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Bedroom_v15",
+          "ModelPass": "House_Bedroom",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -155,7 +155,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Bedroom_v15",
+          "TexPass": "House_Bedroom",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -194,7 +194,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_BedroomFront_v15",
+          "ModelPass": "House_BedroomFront",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -203,7 +203,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_BedroomFront_v15",
+          "TexPass": "House_BedroomFront",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -242,7 +242,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Entry_v15",
+          "ModelPass": "House_Entry",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -251,7 +251,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Entry_v15",
+          "TexPass": "House_Entry",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -290,7 +290,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Floor_v15",
+          "ModelPass": "House_Floor",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -299,7 +299,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Floor_v15",
+          "TexPass": "House_Floor",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -338,7 +338,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Foundation_v15",
+          "ModelPass": "House_Foundation",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -347,7 +347,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Foundation_v15",
+          "TexPass": "House_Foundation",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -386,7 +386,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_HallEast_v15",
+          "ModelPass": "House_HallEast",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -395,7 +395,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_HallEast_v15",
+          "TexPass": "House_HallEast",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -434,7 +434,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_HallNorth_v15",
+          "ModelPass": "House_HallNorth",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -443,7 +443,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_HallNorth_v15",
+          "TexPass": "House_HallNorth",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -482,7 +482,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_HallSouth_v15",
+          "ModelPass": "House_HallSouth",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -491,7 +491,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_HallSouth_v15",
+          "TexPass": "House_HallSouth",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -530,7 +530,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_HallWest_v15",
+          "ModelPass": "House_HallWest",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -539,7 +539,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_HallWest_v15",
+          "TexPass": "House_HallWest",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -578,7 +578,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_InteriorNorth_v15",
+          "ModelPass": "House_InteriorNorth",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -587,7 +587,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_InteriorNorth_v15",
+          "TexPass": "House_InteriorNorth",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -626,7 +626,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Kitchen_v15",
+          "ModelPass": "House_Kitchen",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -635,7 +635,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Kitchen_v15",
+          "TexPass": "House_Kitchen",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -674,7 +674,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_KitchenFront_v15",
+          "ModelPass": "House_KitchenFront",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -683,7 +683,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_KitchenFront_v15",
+          "TexPass": "House_KitchenFront",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -722,7 +722,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_KitchenWindowFrame_v15",
+          "ModelPass": "House_KitchenWindowFrame",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -731,7 +731,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_KitchenWindowFrame_v15",
+          "TexPass": "House_KitchenWindowFrame",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -770,7 +770,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_LivingEast_v15",
+          "ModelPass": "House_LivingEast",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -779,7 +779,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_LivingEast_v15",
+          "TexPass": "House_LivingEast",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -818,7 +818,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_LivingSouth_v15",
+          "ModelPass": "House_LivingSouth",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -827,7 +827,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_LivingSouth_v15",
+          "TexPass": "House_LivingSouth",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -866,7 +866,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_LivingWest_v15",
+          "ModelPass": "House_LivingWest",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -875,7 +875,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_LivingWest_v15",
+          "TexPass": "House_LivingWest",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },
@@ -914,7 +914,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "House_Storage_v15",
+          "ModelPass": "House_Storage",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -923,7 +923,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.029999999329447746,
-          "TexPass": "House_Storage_v15",
+          "TexPass": "House_Storage",
           "Type": "MeshRenderer",
           "IncludeInNavMeshBake": false
         },

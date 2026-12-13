@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import deque
 import numpy as np
 AUTHORING = Path(__file__).resolve().parent
-P = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+P = AUTHORING
 manifest=json.loads((P/'stage_manifest_002.json').read_text(encoding='utf8'))
 boxes=json.loads((P/'collision_bounds_002.json').read_text())
 class Vec(C.Structure): _fields_=[('x',C.c_float),('y',C.c_float),('z',C.c_float)]

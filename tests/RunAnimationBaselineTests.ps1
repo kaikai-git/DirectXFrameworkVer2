@@ -17,7 +17,19 @@ if ($CaptureOnly) { return }
 
 # 期待値を自動更新すると不具合も正解になるため、配布済みの記録を別の場所に展開して照合する。
 $expected = Join-Path $output 'expected'
-Expand-Archive -LiteralPath (Join-Path $PSScriptRoot 'AnimationBaseline.zip') -DestinationPath $expected -Force
+# 改名前の比較ファイルが展開先に残っていても、現在の ZIP にある直下の JSON だけを比較する。
+$archivePath = Join-Path $PSScriptRoot 'AnimationBaseline.zip'
+Expand-Archive -LiteralPath $archivePath -DestinationPath $expected -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
+try {
+    $expectedFiles = @($archive.Entries | Where-Object { $_.FullName -eq $_.Name -and $_.Name -like '*.json' } |
+        ForEach-Object { Get-Item -LiteralPath (Join-Path $expected $_.Name) })
+}
+finally {
+    $archive.Dispose()
+}
+if (!$expectedFiles.Count) { throw '比較用の JSON がありません。' }
 # フェーズ0と同じ値・同じ順序を比較できるよう、期待値の再生設定だけを新しい所有者へ移す。
 function Get-AnimatorExpectedJson([string]$original) {
     $pattern = '(?ms)^(?<pad> +)\{\r?\n(?<props>\k<pad> "AnimationPass":(?:(?!^\k<pad>\}).)*?^\k<pad> "Type": "SkeletalMeshRenderer"\r?\n)\k<pad>\}'
@@ -46,7 +58,7 @@ function Get-LookAtExpectedJson([string]$original) {
     $fields = '(?m)^     "(?:HeadBone|NeckBone|MaxLookPitch|MaxLookYaw|NeckLookShare)": [^\r\n]*\r?\n'
     $original = $original.Replace($old.Value, [regex]::Replace($old.Value, $fields, ''))
 
-    $component = '(?ms)^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "Animator"\r?\n^    \},\r?\n(?=    \{\r?\n(?:(?!^    \}).)*?^     "ModelPass": "Warden_Mesh_v30",)'
+    $component = '(?ms)^    \{\r?\n(?:(?!^    \}).)*?^     "Type": "Animator"\r?\n^    \},\r?\n(?=    \{\r?\n(?:(?!^    \}).)*?^     "ModelPass": "Warden_Mesh",)'
     $animator = [regex]::Match($original, $component)
     if (!$animator.Success) { throw '基準に Warden の Animator がありません。' }
     $lookAt = (@('    {', '     "Enable": true,') + $settings + @('     "Type": "LookAtIK"', '    },', '')) -join $eol
@@ -411,16 +423,15 @@ function Remove-VerifiedPlayerUnlit([string]$observed, [string]$sceneName) {
     return $observed.Replace($observedPlayerBlock, [regex]::Replace($observedPlayerBlock, $pattern, '$1$2'))
 }
 
-foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
+foreach ($file in $expectedFiles) {
     $observed = Join-Path $actual $file.Name
     $observedText = [IO.File]::ReadAllText($observed)
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json', 'ParticleScene.json')) {
-        # 各シーンが眼球付きのWardenを1体保存したことを確認し、残りの設定を旧モデルの基準と照合する。
-        $eyeModel = '"ModelPass": "Warden_Mesh_v31"'
+        # 各シーンが眼球付きのWardenを1体保存したことを確認し、残りの設定も基準と照合する。
+        $eyeModel = '"ModelPass": "Warden_Mesh"'
         if ([regex]::Matches($observedText, [regex]::Escape($eyeModel)).Count -ne 1) {
             throw "$($file.Name) のWardenモデルが配布設定と異なります。"
         }
-        $observedText = $observedText.Replace($eyeModel, '"ModelPass": "Warden_Mesh_v30"')
     }
     if ($file.Name -in @('AlphaScene.json', 'NPCTestScene.json', 'DebugScene.json')) {
         # プレイヤーに使う三振りの順序を敵自身の保存値で検証し、ほかのプロパティを従来の基準と照合する。
@@ -468,7 +479,7 @@ foreach ($file in Get-ChildItem -LiteralPath $expected -Filter '*.json') {
         }
         if ($observedText -ceq $expectedText) { continue }
     }
-    elseif ($file.Name -in @('Captive_Mesh_v01-1.json', 'Captive_Mesh_v01-2.json')) {
+    elseif ($file.Name -in @('Captive_Mesh-1.json', 'Captive_Mesh-2.json')) {
         $expectedFrames = ConvertFrom-Json -InputObject $expectedText
         $expectedText = ConvertTo-Json -InputObject $expectedFrames -Depth 8
         $observedText = Get-VerifiedCaptiveBaselinePose $observedText

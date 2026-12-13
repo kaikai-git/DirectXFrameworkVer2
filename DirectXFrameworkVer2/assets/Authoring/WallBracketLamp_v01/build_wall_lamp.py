@@ -7,7 +7,7 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'WallBracketLamp'
 S = 2.9806246757507324
 assert bpy.app.background, '既存の編集内容を保護するため別プロセスで実行する。'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -18,7 +18,7 @@ asset = bpy.data.collections.new('WallBracketLamp_ASSET')
 preview = bpy.data.collections.new('PREVIEW_ONLY')
 scene.collection.children.link(asset)
 scene.collection.children.link(preview)
-image = bpy.data.images.load(str(OUT/'textures/T_WallBracketLamp_001.png'))
+image = bpy.data.images.load(str(OUT/'textures/T_WallBracketLamp.png'))
 
 def material(name,roughness,specular):
     """既存照明の画像を共用し、金属・琺瑯・ガラスの反射だけを分ける。"""
@@ -184,8 +184,8 @@ def export_objects(objects,filename):
         axis_forward='-Z',axis_up='Y',apply_unit_scale=True,apply_scale_options='FBX_SCALE_UNITS',
         use_triangles=False,path_mode='RELATIVE',embed_textures=False,bake_anim=False,add_leaf_bones=False)
 
-export_objects([fixture,bulb],'GEO_WallBracketLamp_001.fbx')
-export_objects([col],'COL_WallBracketLamp_001.fbx')
+export_objects([fixture,bulb],'GEO_WallBracketLamp.fbx')
+export_objects([col],'COL_WallBracketLamp.fbx')
 col.hide_set(True)
 stats={obj.name:{'vertices':len(obj.data.vertices),'polygon_corners':len(obj.data.loops),
     'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons)} for obj in (fixture,bulb,col)}
@@ -229,7 +229,7 @@ scene.cycles.use_denoising=True
 scene.render.resolution_x=1100
 scene.render.resolution_y=1100
 scene.render.resolution_percentage=100
-scene.render.filepath=str(OUT/'preview_wall_lamp_v01.png')
+scene.render.filepath=str(OUT/'preview_wall_lamp.png')
 scene.view_settings.view_transform='AgX'
 for screen in bpy.data.screens:
     for area in screen.areas:
@@ -248,7 +248,7 @@ bulb.select_set(True)
 bpy.context.view_layer.objects.active=fixture
 image.pack()
 image.filepath='//textures/T_WallBracketLamp_001.png'
-(OUT/'lamp_manifest_v01.json').write_text(json.dumps({'stats':stats,'scale_baked':S,
+(OUT/'lamp_manifest.json').write_text(json.dumps({'stats':stats,'scale_baked':S,
     'design_bounds_xyz_m':[low,high],'bulb_center_blender':[0,-.22*S,-.017*S],
     'mount_origin_ja':'壁側の台座中央。Blender -Y方向へ張り出す。','emission_enabled':False,
     'texture_source':'BareBulbCeilingLamp_v01'},ensure_ascii=False,indent=2),encoding='utf8')

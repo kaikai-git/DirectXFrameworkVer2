@@ -8,8 +8,8 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_NorthRoom_001",
-                    "TexPass": "GEO_HouseDoor_NorthRoom_001",
+                    "ModelPass": "GEO_HouseDoor_NorthRoom",
+                    "TexPass": "GEO_HouseDoor_NorthRoom",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,

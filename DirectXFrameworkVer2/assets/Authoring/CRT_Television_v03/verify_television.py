@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'CRT_Television'
 ROOT = OUT.parents[2]
 
 
@@ -77,9 +77,9 @@ for path in sorted(OUT.glob('*.fbx')):
         if is_display:
             assert vertices <= 1000, vertices
             assert all(bool(mesh.uv[0]) and bool(mesh.n) for mesh in meshes)
-            expected = {'tv_screen_off_v03.png'} if path.stem.endswith('SCREEN') else {'crt_television_albedo_v03.png'}
+            expected = {'tv_screen_off.png'} if path.stem.endswith('SCREEN') else {'crt_television_albedo.png'}
             if path.stem.endswith('GEO'):
-                expected.add('tv_screen_off_v03.png')
+                expected.add('tv_screen_off.png')
             assert expected == set(texture_paths), texture_paths
             if path.stem.endswith('SCREEN'):
                 assert all(-0.0001 <= mesh.uv[0][i].x <= 1.0001 and -0.0001 <= mesh.uv[0][i].y <= 1.0001 for mesh in meshes for i in range(mesh.nv))
@@ -95,5 +95,5 @@ for path in sorted(OUT.glob('*.fbx')):
     finally:
         dll.aiReleaseImport(imported)
 
-(OUT / 'validation_v03.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+(OUT / 'validation.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
 print(json.dumps(report, indent=2))

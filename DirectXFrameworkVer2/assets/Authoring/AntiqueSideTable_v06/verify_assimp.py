@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'AntiqueSideTable'
 ROOT = OUT.parents[2]
 
 
@@ -79,7 +79,7 @@ for path in sorted(OUT.glob('*.fbx')):
             'bounds_m':bounds,'diffuse_images':sorted(set(paths)),'normals_uv_triangles':'PASS'}
     finally:
         dll.aiReleaseImport(imported)
-(OUT / 'assimp_validation_v06.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT / 'assimp_validation.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 
 

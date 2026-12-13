@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_TVStand_002",
+                    "ModelPass": "GEO_TVStand",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.03,
-                    "TexPass": "GEO_TVStand_002",
+                    "TexPass": "GEO_TVStand",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -55,9 +55,9 @@
                     "CastShadow": false,
                     "DrawMesh": false,
                     "Enable": true,
-                    "ModelPass": "COL_TVStand_002",
+                    "ModelPass": "COL_TVStand",
                     "OutlineEnabled": false,
-                    "TexPass": "COL_TVStand_002",
+                    "TexPass": "COL_TVStand",
                     "Type": "MeshRenderer"
                 },
                 {

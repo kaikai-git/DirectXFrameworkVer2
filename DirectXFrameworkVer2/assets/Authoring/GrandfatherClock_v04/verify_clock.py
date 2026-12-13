@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+out = AUTHORING.parent.parent / 'Mesh' / 'GrandfatherClock'
 root=out.parents[2]
 class Vec(C.Structure):
     _fields_=[('x',C.c_float),('y',C.c_float),('z',C.c_float)]
@@ -44,7 +44,7 @@ for path in sorted(out.glob('*.fbx')):
                 assert (out/name.data.decode()).is_file()
         if path.stem.endswith('GEO'):
             assert all(m.uv[0] and m.n for m in meshes)
-            expected={'clock_v04_Assembled_GEO':996,'clock_v04_MissingMinuteHand_GEO':968,'clock_v04_Body_GEO':894,'clock_v04_MinuteHand_GEO':28,'clock_v04_Pendulum_GEO':74}
+            expected={'clock_Assembled_GEO':996,'clock_MissingMinuteHand_GEO':968,'clock_Body_GEO':894,'clock_MinuteHand_GEO':28,'clock_Pendulum_GEO':74}
             assert triangles==expected[path.stem]
             assert max(max(v[a] for v in vertices)-min(v[a] for v in vertices) for a in range(3)) < 2.4
         else:
@@ -52,5 +52,5 @@ for path in sorted(out.glob('*.fbx')):
         report[path.name]={'vertices':sum(m.nv for m in meshes),'triangles':triangles,'meshes_after_assimp_merge':len(meshes),'diffuse_images':sorted(set(texture_paths)),'dimensions':[round(max(v[a] for v in vertices)-min(v[a] for v in vertices),6) for a in range(3)],'uv_normals_textures':'PASS' if texture_paths else 'COL'}
     finally:
         dll.aiReleaseImport(sc)
-(out/'validation_v04.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+(out/'validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(json.dumps(report,indent=2))

@@ -34,7 +34,7 @@ namespace
 	void CheckClips()
 	{
 		auto& registry = AssetRegistry::GetInstance();
-		const auto path = registry.GetModelPath("Captive_Mesh_v01");
+		const auto path = registry.GetModelPath("Captive_Mesh");
 		auto mesh = ResourceManager::LoadSkeletalMesh(path, std::filesystem::path(path).parent_path().generic_string());
 		Require(mesh && mesh->GetVertices().size() >= 2700 && mesh->GetVertices().size() <= 3300, "Imported vertex budget");
 		Require(mesh->FindNodeIndex("Head") >= 0 && mesh->FindNodeIndex("Hand.L") >= 0, "Shared skeleton");
@@ -121,7 +121,7 @@ namespace
 		mover->LoadComponent({{"PlayerCamera",camera->GetUUID()}, {"standingHeight",12.0f}, {"squatHeight",0.0f}});
 		// 本番のシーンと同じく、全身の描画とモーション制御を別のComponentとして組み合わせる。
 		auto* playback = player->AddComponent<Animator>();
-		player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh_v01");
+		player->AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		player->AddComponent<PlayerAnimator>();
 		scene->StartRuntime();
 		constexpr float FrameTime = 1.0f / 60.0f;

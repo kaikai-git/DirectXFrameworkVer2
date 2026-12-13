@@ -87,7 +87,7 @@ namespace
 	{
 		GameObject actor;
 		auto* animator = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
+		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		animator->SetAnimation(CookAnimation);
 		const Vector3 position(12.0f, 3.0f, -5.0f);
 		actor.GetTransform()->SetWorldPosition(position);
@@ -124,7 +124,7 @@ namespace
 		skin->SetEnabled(true);
 		skin->SetModel("");
 		Require(playFirstChop() == 1, "PlaySE must fire with no model bound");
-		skin->SetModel("Warden_Mesh_v30");
+		skin->SetModel("Warden_Mesh");
 
 		recorder.records.clear();
 		beforeSound->mCountAtEvent.reset();

@@ -7,7 +7,7 @@ from mathutils import Vector, geometry
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'MincedMeat'
 SCALE = 2.9806246757507324
 assert bpy.app.background
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -15,7 +15,7 @@ bpy.context.preferences.filepaths.save_version = 0
 scene = bpy.context.scene
 scene.name = 'MincedMeat_v01'
 scene.unit_settings.system = 'METRIC'
-texture = bpy.data.images.load(str(OUT / 'textures/T_MincedMeat_001.png'))
+texture = bpy.data.images.load(str(OUT / 'textures/T_MincedMeat.png'))
 material = bpy.data.materials.new('MAT_CoarseMince_001')
 material.use_nodes = True
 shader = material.node_tree.nodes.get('Principled BSDF')
@@ -152,7 +152,7 @@ for obj in (geo,col):
     bpy.ops.object.select_all(action='DESELECT')
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name+'.fbx')),use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(OUT/(obj.name.removesuffix('_001')+'.fbx')),use_selection=True,
                              object_types={'MESH'},axis_forward='-Z',axis_up='Y',
                              apply_scale_options='FBX_SCALE_UNITS',path_mode='RELATIVE',
                              bake_anim=False,add_leaf_bones=False)

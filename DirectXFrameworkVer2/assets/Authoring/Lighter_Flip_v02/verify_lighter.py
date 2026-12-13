@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+out = AUTHORING.parent.parent / 'Mesh' / 'Lighter_Flip'
 root=out.parents[2]
 class Vec(C.Structure):
     _fields_=[('x',C.c_float),('y',C.c_float),('z',C.c_float)]
@@ -51,5 +51,5 @@ for path in sorted(out.glob('*.fbx')):
         report[path.name]={'vertices':sum(m.nv for m in meshes),'triangles':triangles,'meshes_after_assimp_merge':len(meshes),'diffuse_images':sorted(set(texture_paths)),'dimensions':[round(max(v[a] for v in vertices)-min(v[a] for v in vertices),6) for a in range(3)],'uv_normals_textures':'PASS' if texture_paths else 'COL'}
     finally:
         dll.aiReleaseImport(sc)
-(out/'validation_v02.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+(out/'validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 print(json.dumps(report,indent=2))

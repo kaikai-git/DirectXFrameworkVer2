@@ -7,9 +7,9 @@ from pathlib import Path
 from mathutils import Vector
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-STAGE = OUT.parent / 'House_Floorplan_v08'
-manifest = json.loads((STAGE / 'manifest_v08.json').read_text(encoding='utf-8'))
+OUT = AUTHORING.parent.parent / 'Mesh' / 'HouseFurniture'
+STAGE = OUT.parent / 'House_Floorplan'
+manifest = json.loads((STAGE / 'manifest.json').read_text(encoding='utf-8'))
 SCALE = manifest['building_matrix'][0][0]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,8 +39,8 @@ def create_material(name, image_name, low_resolution_path):
     return material
 
 
-fridge_mat = create_material('MAT_BloodyFridge_001', 'T_BloodyFridge_v01.png', 'T_BloodyFridge_v01.png')
-bed_mat = create_material('MAT_DirtyBed_001', 'T_DirtyBed_v01.png', 'T_DirtyBed_v01.png')
+fridge_mat = create_material('MAT_BloodyFridge_001', 'T_BloodyFridge.png', 'T_BloodyFridge.png')
+bed_mat = create_material('MAT_DirtyBed_001', 'T_DirtyBed.png', 'T_DirtyBed.png')
 
 
 def set_box_uv(obj, region, bounds, design_size):
@@ -211,7 +211,7 @@ for obj in (fridge, bed, fridge_col, bed_col):
         'dimensions': [round(value, 4) for value in obj.dimensions],
     }
 for obj in (fridge, bed, fridge_col, bed_col):
-    export_asset(obj, obj.name + '.fbx')
+    export_asset(obj, obj.name.removesuffix('_001') + '.fbx')
 
 # 単体FBXの原点は維持したまま、Blender確認用シーンでは2点を並べて表示する。
 fridge.location.x = -3.0
@@ -260,15 +260,15 @@ for screen in bpy.data.screens:
             area.spaces.active.region_3d.view_distance = 11.5
             area.spaces.active.region_3d.view_rotation = camera.rotation_euler.to_quaternion()
             area.spaces.active.region_3d.view_perspective = 'ORTHO'
-scene.render.filepath = str(OUT / 'preview_house_furniture_v01.png')
+scene.render.filepath = str(OUT / 'preview_house_furniture.png')
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(AUTHORING / 'house_furniture_v01.blend'))
 bpy.ops.render.render(write_still=True)
-(OUT / 'furniture_manifest_v01.json').write_text(json.dumps({
+(OUT / 'furniture_manifest.json').write_text(json.dumps({
     'version': 'v01', 'stage_scale_baked': SCALE, 'stats': stats,
     'assets': {
-        'refrigerator': {'render': 'GEO_BloodyFridge_001.fbx', 'collision': 'COL_BloodyFridge_001.fbx', 'texture': 'textures/T_BloodyFridge_v01.png'},
-        'bed': {'render': 'GEO_DirtyBed_001.fbx', 'collision': 'COL_DirtyBed_001.fbx', 'texture': 'textures/T_DirtyBed_v01.png'},
+        'refrigerator': {'render': 'GEO_BloodyFridge.fbx', 'collision': 'COL_BloodyFridge.fbx', 'texture': 'textures/T_BloodyFridge.png'},
+        'bed': {'render': 'GEO_DirtyBed.fbx', 'collision': 'COL_DirtyBed.fbx', 'texture': 'textures/T_DirtyBed.png'},
     },
 }, ensure_ascii=False, indent=2), encoding='utf-8')
 print('HOUSE_FURNITURE_V01_COMPLETE', json.dumps(stats, ensure_ascii=False))

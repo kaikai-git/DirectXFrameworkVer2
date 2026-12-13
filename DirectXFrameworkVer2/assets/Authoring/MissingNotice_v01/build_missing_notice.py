@@ -6,8 +6,8 @@ from mathutils import Vector
 
 
 AUTHORING = Path(__file__).resolve().parent
-out = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-texturePath = out / 'textures' / 'T_MissingNotice_001.png'
+out = AUTHORING.parent.parent / 'Mesh' / 'MissingNotice'
+texturePath = out / 'textures' / 'T_MissingNotice.png'
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
@@ -117,7 +117,7 @@ def exportObject(obj):
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.export_scene.fbx(
-        filepath=str(out / (obj.name + '.fbx')),
+        filepath=str(out / (obj.name.removesuffix('_001') + '.fbx')),
         use_selection=True,
         object_types={'MESH'},
         axis_forward='-Z',
@@ -164,7 +164,7 @@ def setupPreview(displayModel, image):
     scene.render.resolution_y = 1200
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'
-    scene.render.filepath = str(out / 'preview_missing_notice_v01.png')
+    scene.render.filepath = str(out / 'preview_missing_notice.png')
     scene.view_settings.view_transform = 'Standard'
     scene.view_settings.look = 'Medium High Contrast'
     scene.view_settings.exposure = 0.0

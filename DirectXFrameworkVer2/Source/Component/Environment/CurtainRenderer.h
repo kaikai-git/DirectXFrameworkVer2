@@ -55,7 +55,7 @@ private:
 	/** @brief パーティクルの位置と向きを、表裏の頂点へ書き込んでGPUへ送る */
 	void WriteVertices();
 
-	std::string mModelKey = "GEO_Curtain_001";	// 布として動かすモデルのキー
+	std::string mModelKey = "GEO_Curtain";	// 布として動かすモデルのキー
 	std::string mLoadedModelKey;				
 	bool mHasTriedLoad = false;					// 読み込みを試したか。失敗時に毎フレーム再試行しない
 

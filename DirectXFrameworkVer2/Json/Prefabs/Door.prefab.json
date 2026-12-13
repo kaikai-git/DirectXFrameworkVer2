@@ -8,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GIMMICK_Door_KitchenNorth_002",
+                    "ModelPass": "GIMMICK_Door_KitchenNorth",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -17,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GIMMICK_Door_KitchenNorth_002",
+                    "TexPass": "GIMMICK_Door_KitchenNorth",
                     "Type": "MeshRenderer"
                 },
                 {

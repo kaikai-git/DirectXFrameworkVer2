@@ -9,8 +9,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
-manifest=json.loads((OUT/'manifest_v08.json').read_text(encoding='utf8'))
+OUT = AUTHORING.parent.parent / 'Mesh' / 'House_Floorplan'
+manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf8'))
 report={'meshes':{},'doors':{},'route_check':{}}
 house=bpy.data.objects['GEO_House_Floorplan_008']
 for name in ('GEO_House_Floorplan_008','GEO_Roof_Floorplan_008','COL_House_Floorplan_008'):
@@ -76,6 +76,6 @@ for name,point in {'West':(2,7),'North':(9,1.5),'Central':(10,6.7),'Southeast':(
 report['route_check']['agent_radius_m']=.32
 report['route_check']['agent_height_m']=2.0
 report['route_check']['note']='Grid clearance test only; actual Recast bake not performed'
-(OUT/'geometry_validation_v08.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT/'geometry_validation.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 

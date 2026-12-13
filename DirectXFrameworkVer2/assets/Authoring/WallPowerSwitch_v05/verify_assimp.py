@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 AUTHORING = Path(__file__).resolve().parent
-OUT = AUTHORING.parent.parent / 'Mesh' / AUTHORING.name
+OUT = AUTHORING.parent.parent / 'Mesh' / 'WallPowerSwitch'
 ROOT = OUT.parents[2]
 
 
@@ -80,7 +80,7 @@ for path in sorted(OUT.glob('*.fbx')):
     finally:
         dll.aiReleaseImport(imported)
 assert sum(info['vertices'] for name,info in report.items() if name.startswith('GEO_')) <= 200
-(OUT / 'assimp_validation_v05.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(OUT / 'assimp_validation.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(json.dumps(report,indent=2))
 
 
