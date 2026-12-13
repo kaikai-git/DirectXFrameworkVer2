@@ -20,7 +20,8 @@ public:
 	PlayerAnimator(GameObject* owner, int updateOrder = 5);
 	void StartEditor() override;
 	void StartRuntime() override;
-	
+	void LoadComponent(const nlohmann::json& compJson) override;
+
 	void UpdateRuntime() override;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 

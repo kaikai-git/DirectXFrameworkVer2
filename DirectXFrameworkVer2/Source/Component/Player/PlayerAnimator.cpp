@@ -85,6 +85,8 @@ void PlayerAnimator::InitBody()
 		// カプセル底面から立位の視点までの高さが、モデルの靴底から目までの高さと一致するよう縮尺を決める。
 		mBodyScale = (std::max)(MinBodyScale, (mover->GetStandingHeight() - mFloorHeight) / ModelEyeHeight);
 	}
+	// JSONを経由せずに生成された場合に備えて、ここでも先読みする。
+	// LoadComponentで読み込み済みなら、キャッシュから参照を取得するだけで済む。
 	PreloadAnimations();
 	mStridePhase = mCrouchAmount = mBodyYaw = 0.0f;
 	mCurrentAnimationKey = mIdleAnimationKey;
@@ -106,6 +108,20 @@ void PlayerAnimator::StartEditor()
 void PlayerAnimator::StartRuntime()
 {
 	InitBody();
+}
+
+/**
+ * @details
+ * - 保存されたクリップのキーやクロスフェード時間を復元する
+ * - 復元したキーでクリップをあらかじめ読み込む
+ */
+void PlayerAnimator::LoadComponent(const nlohmann::json& compJson)
+{
+	Component::LoadComponent(compJson);
+	// シーンの読み込みでは、ロード画面の裏で生成するワーカーからこの関数が呼ばれる。
+	// StartRuntimeはロード画面を消した後のフレームに呼ばれるため、ここで読み込んでおき、切り替え時にFBXの解析で止まらないようにする。
+	// コンストラクタではなくここで読むのは、シーンやPrefabで差し替えたクリップのキーが、この時点で初めて分かるため。
+	PreloadAnimations();
 }
 
 /**
