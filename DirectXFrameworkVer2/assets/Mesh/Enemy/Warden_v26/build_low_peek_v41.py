@@ -8,6 +8,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 
 FOLDER = Path(__file__).resolve().parent
+CLIP_FOLDER = FOLDER.parents[2] / "Animation" / "Enemy" / FOLDER.name
 CLIP = "Warden_Low_Peek_v41"
 WRIST = Vector((0.16, -0.46, 0.847))
 TOP = 0.81
@@ -206,7 +207,7 @@ def main():
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(FOLDER / f"{CLIP}_preview.blend"), compress=True)
     bpy.ops.export_scene.fbx(
-        filepath=str(FOLDER / f"{CLIP}.fbx"), use_selection=True, object_types={"ARMATURE"},
+        filepath=str(CLIP_FOLDER / f"{CLIP}.fbx"), use_selection=True, object_types={"ARMATURE"},
         add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=False,
         bake_anim_use_all_actions=False, bake_anim_step=1.0, bake_anim_simplify_factor=0.0,
     )

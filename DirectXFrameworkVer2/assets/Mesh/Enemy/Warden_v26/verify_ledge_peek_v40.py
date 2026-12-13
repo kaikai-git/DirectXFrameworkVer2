@@ -46,7 +46,7 @@ def read_poses(path):
 
 
 def main():
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[3] / "Animation" / "Enemy" / "Warden_v26"
     parents_before, before, angles_before = read_poses(folder / "Warden_Ledge_Peek_v39.fbx")
     parents_after, after, angles_after = read_poses(folder / "Warden_Ledge_Peek_v40.fbx")
     assert parents_before == parents_after and len(parents_after) == 85

@@ -14,6 +14,7 @@ from mathutils import Vector
 
 
 FOLDER = Path(__file__).resolve().parent
+CLIP_FOLDER = FOLDER.parents[2] / "Animation" / "Enemy" / FOLDER.name
 SOURCE = "Warden_Ledge_Peek_v40"
 CLIP = "Warden_Low_Peek_v41"
 FRAMES = range(1, 146)
@@ -293,7 +294,7 @@ def measure_preview(reference, render_dir):
 
 def compare_fbx(poses):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.fbx(filepath=str(FOLDER / (CLIP + ".fbx")))
+    bpy.ops.import_scene.fbx(filepath=str(CLIP_FOLDER / (CLIP + ".fbx")))
     scene = bpy.context.scene
     assert [(o.name, o.type) for o in scene.objects] == [("WARDEN_RIG", "ARMATURE")]
     rig = scene.objects["WARDEN_RIG"]

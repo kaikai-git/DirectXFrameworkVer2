@@ -26,7 +26,7 @@ namespace
 		namespace fs = std::filesystem;
 		auto& assets = AssetRegistry::GetInstance();
 		const auto clip = assets.GetAnimationPath("Warden_DragWalk_v30");
-		const auto dual = assets.GetModelPath("Warden_Cross_Roar_v37");
+		const auto dual = assets.GetAnimationPath("Warden_Cross_Roar_v37");
 		Require(!clip.empty() && !dual.empty(), "Animation and dual-use model fixtures must be registered");
 
 		const auto fixture = projectDir.parent_path() / "x64/AssetRegistryTests/AssetKinds";

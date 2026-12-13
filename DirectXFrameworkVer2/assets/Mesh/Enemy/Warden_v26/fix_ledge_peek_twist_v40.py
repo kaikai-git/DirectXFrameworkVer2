@@ -7,6 +7,7 @@ import bpy
 
 def main():
     folder = Path(__file__).resolve().parent
+    clip_folder = folder.parents[2] / "Animation" / "Enemy" / folder.name
     source_name = "Warden_Ledge_Peek_v39"
     output_name = "Warden_Ledge_Peek_v40"
     bpy.ops.wm.open_mainfile(filepath=str(folder / f"{source_name}_preview.blend"))
@@ -55,7 +56,7 @@ def main():
 
     # v39の再書き出しで全フレームの姿勢が一致した設定。プレビューのメッシュと台は対象外。
     bpy.ops.export_scene.fbx(
-        filepath=str(folder / f"{output_name}.fbx"),
+        filepath=str(clip_folder / f"{output_name}.fbx"),
         use_selection=True,
         object_types={"ARMATURE"},
         add_leaf_bones=False,

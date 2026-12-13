@@ -282,7 +282,7 @@ int main()
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
-		const auto warden = GuessFile("assets/Model/Enemy/Warden_v26/Warden_Mesh_v30.fbx");
+		const auto warden = GuessFile("assets/Mesh/Enemy/Warden_v26/Warden_Mesh_v30.fbx");
 		CheckModel(warden, {"pelvis","spine","chest","neck","head",
 			"clavicle.L","upper_arm.L","forearm.L","forearm_twist.L","hand.L",
 			"clavicle.R","upper_arm.R","forearm.R","forearm_twist.R","hand.R"});

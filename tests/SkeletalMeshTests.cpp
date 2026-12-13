@@ -721,7 +721,7 @@ namespace
 	 */
 	void TestEventTableSaveLoad()
 	{
-		Require(AnimationEventTable::MakeFilePath("assets/Model/Enemy/Clip_v26.fbx") == "assets/Model/Enemy/Clip_v26.events.json",
+		Require(AnimationEventTable::MakeFilePath("assets/Animation/Enemy/Clip_v26.fbx") == "assets/Animation/Enemy/Clip_v26.events.json",
 			"Event file must sit next to the clip with the .events.json extension");
 
 		const std::filesystem::path filePath = std::filesystem::temp_directory_path() / "SkeletalMeshTests.events.json";
