@@ -116,6 +116,7 @@ namespace
 		const CoverFixture coverFixture = MakeCover("Cover", Vector3(0.0f, -1.5f, 5.0f));
 		GameObject* player = playerFixture.player;
 		VentCoverBehaviour* cover = coverFixture.cover;
+		Require(cover->SaveComponent().at("RemoveDuration") == 1.5f, "New covers must default to 1.5 seconds");
 		cover->LoadComponent({ {"RemoveDuration", 3.0f} });
 
 		// 生成待ちのオブジェクトは次の更新でシーンへ入り、調査レイの対象になる。
@@ -255,6 +256,9 @@ namespace
 
 	/**
 	 * @brief AlphaSceneのダクト入口・出口のカバーが通行を止め、外すとダクトへ入れることを確認する
+	 * @details
+	 * - AlphaSceneの親子関係を反映し、監禁部屋を基準に通行判定用のカプセルを作る
+	 * - 入口と出口でカバーが通行を止めることを確認し、長押しが1.5秒に達した時点で通れることを検証する
 	 */
 	void TestAlphaScene()
 	{
@@ -296,7 +300,7 @@ namespace
 		// 入口は監禁部屋から-Z、出口はサービスルームから+Xへ進むとダクトに入る。
 		const Opening openings[] = {
 			{ "ContainmentDuctEntranceLouver", 53.54f, 17.0f, Vector3(0.0f, 0.0f, -4.0f) },
-			{ "ContainmentDuctExitLouver", 42.5f, -3.5f, Vector3(4.0f, 0.0f, 0.0f) },
+			{ "ContainmentDuctExitLouver", 42.5f, -7.22f, Vector3(4.0f, 0.0f, 0.0f) },
 		};
 		for (const Opening& opening : openings)
 		{
@@ -312,8 +316,10 @@ namespace
 			const Physics::SweepHit blocked = Physics::CapsuleCast(capsule, movement);
 			Require(blocked.isHit && blocked.hitObject == object, std::string(opening.coverName) + " must block the opening");
 
-			HoldOneFrame(cover, nullptr, 3.0f);
-			Require(cover->IsRemoved(), std::string(opening.coverName) + " must come off after holding");
+			HoldOneFrame(cover, nullptr, 1.25f);
+			Require(!cover->IsRemoved(), std::string(opening.coverName) + " must stay attached before 1.5 seconds");
+			HoldOneFrame(cover, nullptr, 0.25f);
+			Require(cover->IsRemoved(), std::string(opening.coverName) + " must come off at 1.5 seconds");
 			const Physics::SweepHit passed = Physics::CapsuleCast(capsule, movement);
 			Require(!passed.isHit, std::string(opening.coverName) + " must let the player into the duct after removal but hit " +
 				(passed.hitObject ? passed.hitObject->GetName() : std::string("(null)")));

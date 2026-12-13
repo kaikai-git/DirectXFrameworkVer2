@@ -8818,7 +8818,7 @@
                 {
                     "Enable": true,
                     "PromptName": "通気口のカバー",
-                    "RemoveDuration": 3.0,
+                    "RemoveDuration": 1.5,
                     "RequiredItemId": "",
                     "Type": "VentCoverBehaviour"
                 }
@@ -8888,7 +8888,7 @@
                 {
                     "Enable": true,
                     "PromptName": "通気口のカバー",
-                    "RemoveDuration": 3.0,
+                    "RemoveDuration": 1.5,
                     "RequiredItemId": "",
                     "Type": "VentCoverBehaviour"
                 }

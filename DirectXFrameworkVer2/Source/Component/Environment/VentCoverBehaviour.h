@@ -42,7 +42,7 @@ public:
 	bool IsRemoved() const { return mIsRemoved; }
 
 private:
-	float mRemoveDuration = 3.0f;					//外れるまでに調べ続ける秒数
+	float mRemoveDuration = 1.5f;					//外れるまでに調べ続ける秒数
 	std::string mRequiredItemId;					//手に持っている必要があるアイテムのID。空なら素手で外せる
 	std::string mPromptName;						//プロンプトに表示する対象名（UTF-8）
 
