@@ -190,9 +190,9 @@ Frame Root {
 	 */
 	void TestModelRigSave(const fs::path& directory)
 	{
-		const auto fixtureModelDir = directory / "Model";
+		const auto fixtureModelDir = directory / "Mesh";
 		fs::create_directory(fixtureModelDir);
-		const fs::path original = "assets/Model/Player/Captive_v01/Captive_Mesh_v01.fbx";
+		const fs::path original = "assets/Mesh/Player/Captive_v01/Captive_Mesh_v01.fbx";
 		const auto fixtureAlbedo = fixtureModelDir / "Captive_Albedo_v01.png";
 		fs::copy_file(original.parent_path() / fixtureAlbedo.filename(), fixtureAlbedo);
 		fs::create_directory(directory / "Image");
@@ -286,7 +286,7 @@ int main()
 		CheckModel(warden, {"pelvis","spine","chest","neck","head",
 			"clavicle.L","upper_arm.L","forearm.L","forearm_twist.L","hand.L",
 			"clavicle.R","upper_arm.R","forearm.R","forearm_twist.R","hand.R"});
-		const auto captive = GuessFile("assets/Model/Player/Captive_v01/Captive_Mesh_v01.fbx");
+		const auto captive = GuessFile("assets/Mesh/Player/Captive_v01/Captive_Mesh_v01.fbx");
 		CheckModel(captive, {"Pelvis","Spine","Chest","Neck","Head",
 			"Clavicle.L","UpperArm.L","Forearm.L","","Hand.L",
 			"Clavicle.R","UpperArm.R","Forearm.R","","Hand.R",
