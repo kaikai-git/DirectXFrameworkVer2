@@ -116,7 +116,7 @@ Transform の拡大率によって画面上の太さは変化する。また、�
 実行結果は次のような `PASS` メッセージになる。
 
 ```text
-PASS: assets/Model/Locker/lockerbody.obj: ... normals smoothed; shared corners agree; source unchanged
-PASS: assets/Model/Locker/lockerdoor.obj: ... normals smoothed; shared corners agree; source unchanged
+PASS: assets/Mesh/Locker/lockerbody.obj: ... normals smoothed; shared corners agree; source unchanged
+PASS: assets/Mesh/Locker/lockerdoor.obj: ... normals smoothed; shared corners agree; source unchanged
 PASS: outline pixels, width/color, interior, occlusion, draw order, front culling, state restoration
 ```

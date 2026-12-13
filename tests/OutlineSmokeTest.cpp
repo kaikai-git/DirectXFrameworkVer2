@@ -39,7 +39,7 @@ static void CheckOutlineNormals()
     Require(OutlineGeometry::BuildVertices({}).empty(), "Empty geometry failed");
 
     // StaticMesh と同じ設定で、実際のロッカー本体と扉を読み込む。
-    for (const char* file : { "assets/Model/Locker/lockerbody.obj", "assets/Model/Locker/lockerdoor.obj" })
+    for (const char* file : { "assets/Mesh/Locker/lockerbody.obj", "assets/Mesh/Locker/lockerdoor.obj" })
     {
         Assimp::Importer importer;
         const auto* scene = importer.ReadFile(file,
