@@ -3,20 +3,32 @@
 #include <filesystem>
 #include <map>
 #include <string>
-#include <vector>
 
+/** @brief アセットを種類別のキーで引けるように、ファイルのパスを登録する */
 class AssetRegistry
 {
 public:
     static AssetRegistry& GetInstance();
 
+    /**
+     * @brief アセットのフォルダを走査して種類別の一覧を再構築する
+     * @param assetRoot 走査対象のアセットルート
+     */
     void Init(const std::filesystem::path& assetRoot = "assets");
 
     const std::map<std::string, std::string>& GetModelMap() const;
+    /** @return 選択欄やキーの解決に使うアニメーションクリップの一覧 */
+    const std::map<std::string, std::string>& GetAnimationMap() const;
     const std::map<std::string, std::string>& GetSpriteMap() const;
     const std::map<std::string, std::string>& GetSoundMap() const;
 
     std::string GetModelPath(const std::string& name) const;
+    /**
+     * @brief 登録されたアニメーションクリップのパスを取得する
+     * @param key アニメーションクリップのキー
+     * @return クリップのパス。見つからなければ空文字列
+     */
+    std::string GetAnimationPath(const std::string& key) const;
     std::string GetSpritePath(const std::string& name) const;
     std::string GetSoundPath(const std::string& name) const;
 
@@ -31,7 +43,15 @@ private:
     AssetRegistry() = default;
 
 private:
-    std::map<std::string, std::string> mModelMap;    /**/
+    /** @brief 拡張子を除いたファイル名をキーとするモデルのパス一覧。Meshにないキーは移行中のみ旧Modelから補う。 */
+    std::map<std::string, std::string> mModelMap;
+
+    /** @brief 拡張子を除いたファイル名をキーとするアニメーションクリップのパス一覧。Animationにないキーは移行中のみ旧Modelから補う。 */
+    std::map<std::string, std::string> mAnimationMap;
+
+    /** @brief 拡張子を除いたファイル名をキーとする、Imageフォルダ内のスプライト用画像のパス一覧。 */
     std::map<std::string, std::string> mSpriteMap;
+
+    /** @brief 拡張子を除いたファイル名をキーとする、Soundフォルダ内の音声ファイルのパス一覧。 */
     std::map<std::string, std::string> mSoundMap;
 };

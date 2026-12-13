@@ -135,16 +135,21 @@ void SkeletalMesh::AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, floa
 	}
 }
 
+bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
+{
+	return LoadWithStatus(fileName, textureDirectory) == SkeletalModelLoadStatus::Loaded;
+}
+
 /**
- * @brief FBXモデル、マテリアル、ボーン階層を読み込む
- * @param fileName 読み込むモデルファイル
- * @param textureDirectory 外部テクスチャの検索先
- * @return 描画可能な頂点を読み込めた場合はtrue
+ * @details
+ * - 以前のモデルのデータを消してからファイルを解析し、解析失敗とメッシュが無い場合を区別する
+ * - ノード階層とバインドポーズ、マテリアルとテクスチャを取り込む
+ * - 描画用の頂点とインデックスにボーンの影響を対応付ける
  *
  * 頂点はバインドポーズのまま保持し、描画時にCPUスキニングする。
  * ボーンを持たないパーツには所有ノードを仮想ボーンとして割り当てる。
  */
-bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
+SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName, const std::string& textureDirectory)
 {
 	// モデルを読み直すと、以前のノード名のボーンマッピングは新しいモデルには使えない。
 	mHumanoidRigAsset.store(nullptr);
@@ -165,7 +170,12 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 	if (!scene || !scene->mRootNode)
 	{
 		std::cerr << "SkeletalMesh load error: " << fileName << " " << importer.GetErrorString() << std::endl;
-		return false;
+		return SkeletalModelLoadStatus::ParseFailed;
+	}
+	// クリップ専用のFBXは、ノード階層を解析できても頂点を持たない。
+	if (!scene->HasMeshes())
+	{
+		return SkeletalModelLoadStatus::NoMesh;
 	}
 
 	AddNodeRecursive(scene->mRootNode, -1);
@@ -354,7 +364,11 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		const auto found = mNodeMap.find(bone.nodeName);
 		bone.nodeIndex = found != mNodeMap.end() ? found->second : -1;
 	}
-	return !mSkinnedVertices.empty();
+	if (mSkinnedVertices.empty())
+	{
+		return SkeletalModelLoadStatus::NoMesh;
+	}
+	return SkeletalModelLoadStatus::Loaded;
 }
 
 /**

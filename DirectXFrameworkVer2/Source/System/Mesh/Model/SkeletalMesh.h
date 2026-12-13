@@ -16,6 +16,16 @@ struct aiNode;
 struct HumanoidRigAsset;
 class ResourceManager;
 
+/** @brief スケルタルモデルの設定と読み込み結果を調べるため、未選択・成功・失敗原因を区別する */
+enum class SkeletalModelLoadStatus
+{
+	NotSelected, ///< モデルを選択していない
+	Loaded, ///< 描画用のメッシュを読み込めた
+	KeyNotFound, ///< モデルの一覧に指定されたキーが無い
+	ParseFailed, ///< ファイルからモデルの構造を読み取れなかった
+	NoMesh, ///< ファイルを解析できたが、描画用のメッシュが無い
+};
+
 /**
  * @brief	スケルタルモデルを管理するクラス
  */
@@ -56,6 +66,14 @@ public:
 	 * @return 読み込みに成功した場合はtrue
 	 */
 	bool Load(const std::string& fileName, const std::string& textureDirectory);
+
+	/**
+	 * @brief ファイルからスケルタルモデルを読み込み、解析失敗とメッシュの欠落を区別する
+	 * @param fileName モデルファイルのパス
+	 * @param textureDirectory 外部テクスチャを検索するディレクトリ
+	 * @return 読み込み結果。キーの解決と選択状態は呼び出し側で扱う
+	 */
+	SkeletalModelLoadStatus LoadWithStatus(const std::string& fileName, const std::string& textureDirectory);
 
 	/**
 	 * @brief ファイル内の先頭アニメーションを読み込む

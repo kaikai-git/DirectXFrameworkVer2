@@ -128,21 +128,25 @@ std::shared_ptr<StaticMesh> ResourceManager::LoadStaticMesh(const std::string& p
 }
 
 /**
- * @brief スケルタルメッシュを読み込み、パス単位で再利用する
- * @param path モデルファイルのパス
- * @param textureDirectory 外部テクスチャを検索するディレクトリ
- * @return 読み込んだ共有メッシュ。読込失敗時はnullptr
+ * @details
+ * - キャッシュに無ければファイルを解析し、成功したメッシュとボーンマッピングだけをキャッシュに公開する
+ * - キャッシュにあった場合は成功を、読み込んだ場合は解析時の結果を呼び出し側へ返す
  */
-std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory)
+std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory,
+	SkeletalModelLoadStatus* outStatus)
 {
-	return FindOrLoad(sSkeletalMeshCache, sCacheMutex, path, [&path, &textureDirectory]() -> std::shared_ptr<SkeletalMesh>
+	auto status = SkeletalModelLoadStatus::Loaded;
+	auto loaded = FindOrLoad(sSkeletalMeshCache, sCacheMutex, path, [&path, &textureDirectory, &status]() -> std::shared_ptr<SkeletalMesh>
 		{
 			auto mesh = std::make_shared<SkeletalMesh>();
-			if (!mesh->Load(path, textureDirectory)) return nullptr;
+			status = mesh->LoadWithStatus(path, textureDirectory);
+			if (status != SkeletalModelLoadStatus::Loaded) return nullptr;
 			// キャッシュがモデルを他のスレッドに返す前に、モデルとボーンマッピングを同じ組として完成させる。
 			mesh->SetHumanoidRigAsset(LoadHumanoidRigAsset(path, *mesh));
 			return mesh;
 		});
+	if (outStatus) *outStatus = status;
+	return loaded;
 }
 
 /**

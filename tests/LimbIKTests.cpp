@@ -700,7 +700,7 @@ namespace
 		auto* weapon = AttachTestBlade(actor, bladeChild);
 		Vector3 contactPosition;
 		playback->SetLoop(false);
-		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
+		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
 		const auto events = clip->events->GetEvents();
 		// 区間を持たない既存クリップの表示も引き続き通し、最後に配布データを戻して確かめる。
 		clip->events->GetEvents().clear();
@@ -796,7 +796,7 @@ namespace
 		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh_v30");
 		playback->SetAnimation(Attack);
 		playback->SetLoop(false);
-		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(Attack));
+		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
 		const auto originalEvents = attackClip->events->GetEvents();
 		AnimationEvent range;
 		range.name = HitboxEventName;

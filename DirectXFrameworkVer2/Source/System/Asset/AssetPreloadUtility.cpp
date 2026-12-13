@@ -8,7 +8,7 @@ void AssetPreloadUtility::PreloadAnimation(const std::string& animationKey)
 	{
 		return;
 	}
-	ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(animationKey));
+	ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(animationKey));
 }
 
 void AssetPreloadUtility::PreloadAnimations(std::initializer_list<const std::string*> animationKeys)

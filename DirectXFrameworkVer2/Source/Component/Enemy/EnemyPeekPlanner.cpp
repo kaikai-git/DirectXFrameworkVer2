@@ -256,7 +256,7 @@ float EnemyPeekPlanner::GetPeekDuration(const PeekPlan& plan) const
 {
 	// 先読みでキャッシュに入れてあるため、ここではファイルを読まずに参照を取得するだけで済む。
 	const std::shared_ptr<const AnimationClip> clip =
-		ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(plan.clip.animationKey));
+		ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(plan.clip.animationKey));
 	if (!clip)
 	{
 		return plan.clip.returnTime;

@@ -77,6 +77,8 @@ public:
 	void SetModel(const std::string& modelKey);
 	/** @return 描画中のスケルタルモデル。モデルが未設定または読み込みに失敗した場合はnullptr */
 	const SkeletalMesh* GetMesh() const { return mMesh.get(); }
+	/** @return Inspector に表示する、現在のモデルキーの読み込み結果 */
+	SkeletalModelLoadStatus GetModelLoadStatus() const { return mModelLoadStatus; }
 
 	/**
 	 * @brief 最後に頂点へ反映したポーズの面のうち、レイが最初に当たる面までの距離を求める
@@ -138,6 +140,7 @@ private:
 	Shader mShader;
 
 	std::string mCurrentModelKey = "Default";
+	SkeletalModelLoadStatus mModelLoadStatus = SkeletalModelLoadStatus::NotSelected;
 	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルのキー。次回更新で適用する
 	std::shared_ptr<const HumanoidRigAsset> mRigEditSource;	///< Inspector が編集を始めた時点の共有データ
 	std::optional<HumanoidRig> mRigDraft;	///< 保存するまでこの Inspector だけが持つ編集内容

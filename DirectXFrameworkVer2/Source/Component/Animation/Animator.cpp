@@ -304,7 +304,7 @@ std::shared_ptr<const AnimationClip> Animator::LoadAnimationClip(const std::stri
 	// 空のキーはクリップ未選択の初期ポーズを表す。
 	if (animationKey.empty()) return nullptr;
 	const std::string animationPath =
-		AssetRegistry::GetInstance().GetModelPath(animationKey);
+		AssetRegistry::GetInstance().GetAnimationPath(animationKey);
 	// キーデータは共有し、切替時の同期インポートと全キーのコピーを避ける。
 	std::shared_ptr<const AnimationClip> clip = ResourceManager::LoadAnimation(animationPath);
 	if (!clip)
@@ -389,7 +389,7 @@ void Animator::DebugComponent()
 	if (AssetSelectorGUI::Draw(
 		"アニメーション",
 		selectedAnimationKey,
-		AssetRegistry::GetInstance().GetModelMap()))
+		AssetRegistry::GetInstance().GetAnimationMap()))
 	{
 		// Play中は補間の速さや見た目をその場で確かめられるよう、Inspectorからの切り替えにもクロスフェードを使う。
 		// Edit・Pause中はUpdateRuntimeが呼ばれず補間が進まないため、即座に切り替えて選んだモーションを表示する。

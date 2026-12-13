@@ -389,7 +389,7 @@ namespace
 		Require(ai->GetCurrentState() == EnemyStateType::Chase, "The completed attack must resume chase");
 		Require(!SoundManager::GetInstance().IsSEPlaying(SELabel::Discovery, enemy), "Returning to chase must not repeat the discovery sound");
 
-		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath("Warden_Cross_Roar_v38"));
+		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath("Warden_Cross_Roar_v38"));
 		Require(clip && clip->GetDurationSeconds() > 0.0, "The roar clip must contain animation frames");
 
 		// リグの単位が他のクリップと一致しないと、再生時刻は正常に進んでも描画モデルだけが縮む。

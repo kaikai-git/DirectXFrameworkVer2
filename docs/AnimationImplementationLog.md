@@ -378,3 +378,10 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - 構え中だけ予測線を表示し、瓶の手先は既存の ThrowMotion の使用直前のキーまで進めて保持する。使用時はその経過から再生を続ける。構え解除では予測線をすぐ消し、使用前の投擲を取り消して手を下ろす。持ち替え時は非選択の瓶の構え状態も戻す。
 - G-2 はユーザーの指示でコミットを解除し、作業ツリーの変更として保持する。検証ログと一人称の構え画像は x64/AimCheck に保存する。
 - 構えの追加調整では Debug・Release x64 のビルド、LimbIKTests の構えなし・長押し・解除・構え済み投擲・Pause・従来の取り消し条件、EditorStateTests が成功した。BottleThrowTests は基準と同じ開始地点の床・天井確認で停止した。検証用の出力先は x64/AimCheck と x64/AimCheckRelease。
+
+## H-1 モデルとアニメーションクリップの一覧・読み込みを分ける
+
+- AssetRegistry は Mesh をモデル、Animation をクリップの一覧へ登録し、移行中は Model のキーで両方の一覧を補う。同名ファイルがある場合は使うパスと除外するパスをログに出す。Animator の選択・再生と、覗き込みを含む先読みはクリップの一覧を使う。
+- スケルタルモデルの読み込みに失敗した場合は、キー未登録・ファイルの解析失敗・描画用メッシュの欠落を区別し、ログと Inspector に表示する。
+- 変更前後の一覧を比較し、既存の442キーがモデルとクリップの両方で従来と同じファイルへ解決されることを確認した。Debug・Release x64 のビルドと両構成の初回描画、AssetRegistryTests、EnemyPeekTests、PrefabTests、PlayerBodyTests、BreakableTableBehaviourTests、LimbIKTests が通過した。
+- AnimationBaselineTests の採取は成功し、比較は G-2 の記録と同じ AlphaScene の PlayerAttackAnimation1 で停止した。SkeletalMeshTests は既存の GetHitboxRange の呼び出しが現在の宣言と合わず、コンパイルで停止した。

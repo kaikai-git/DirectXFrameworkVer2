@@ -40,7 +40,7 @@ namespace
 		Require(mesh->FindNodeIndex("Head") >= 0 && mesh->FindNodeIndex("Hand.L") >= 0, "Shared skeleton");
 		for (const char* name : { "Idle", "Walk", "Run", "CrouchIdle", "CrouchWalk", "Lower" })
 		{
-			auto clip = ResourceManager::LoadAnimation(registry.GetModelPath(std::string("Captive_") + name + "_v01"));
+			auto clip = ResourceManager::LoadAnimation(registry.GetAnimationPath(std::string("Captive_") + name + "_v01"));
 			Require(clip && clip->IsValid(), name);
 			std::vector<Vertex3D> first, pose;
 			mesh->BuildSkinnedVertices(clip.get(), 0.0f, first);

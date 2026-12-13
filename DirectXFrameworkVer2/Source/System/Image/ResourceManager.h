@@ -34,9 +34,11 @@ public:
 	 * @brief スケルタルメッシュを読み込み、パス単位でキャッシュする
 	 * @param path モデルファイルのパス
 	 * @param textureDirectory 外部テクスチャを検索するディレクトリ
+	 * @param outStatus 解析失敗やメッシュの欠落を区別する読み込み結果。不要ならnullptr
 	 * @return 読み込んだスケルタルメッシュ。失敗時はnullptr
 	 */
-	static std::shared_ptr<SkeletalMesh> LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory);
+	static std::shared_ptr<SkeletalMesh> LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory,
+		SkeletalModelLoadStatus* outStatus = nullptr);
 
 	/**
 	 * @brief モデル横の .rig.json にボーンマッピングを保存し、同じモデルを使う全インスタンスへ公開する

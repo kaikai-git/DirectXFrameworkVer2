@@ -16,6 +16,7 @@
 
 using namespace DirectX::SimpleMath;
 
+/** @brief スケルタルモデルの読み込み結果とボーンマッピングをInspectorに表示する処理をまとめる */
 namespace
 {
 	constexpr std::pair<HumanBone, const char*> RigRoleLabels[] = {
@@ -26,6 +27,22 @@ namespace
 		{HumanBone::RightShoulder, "右肩"}, {HumanBone::RightUpperArm, "右上腕"},
 		{HumanBone::RightLowerArm, "右前腕"}, {HumanBone::RightLowerArmTwist, "右前腕のねじれ"}, {HumanBone::RightHand, "右手"},
 	};
+
+	/**
+	 * @brief モデルの読み込み失敗の原因をログとInspectorに表示する文言を得る
+	 * @param status モデルキーの読み込み結果
+	 * @return 失敗時は原因の文言。未選択と成功はnullptr
+	 */
+	const char* GetModelLoadErrorMessage(SkeletalModelLoadStatus status)
+	{
+		switch (status)
+		{
+		case SkeletalModelLoadStatus::KeyNotFound: return "指定されたモデルキーが見つかりません。";
+		case SkeletalModelLoadStatus::ParseFailed: return "モデルファイルを解析できませんでした。";
+		case SkeletalModelLoadStatus::NoMesh: return "ファイルに描画できるメッシュがありません。";
+		default: return nullptr;
+		}
+	}
 
 	/**
 	 * @brief 1つの役割について、モデル内のノードを選ぶ欄を表示する
@@ -93,8 +110,8 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 /**
  * @details
  * - モデルの版を進め、以前のボーンとアップロード済みポーズの対応を破棄する
- * - キーからモデルを読み込み、Animator が次のLateUpdateから計算できるよう渡す
- * - モデルが見つかった場合だけ初期頂点とインデックス、マテリアルとシェーダーを用意する
+ * - モデルのキーを解決して読み込み、失敗した場合は原因を記録してAnimatorとのモデル共有を解除する
+ * - 読み込みに成功したモデルをAnimatorに渡し、初期頂点とインデックス、マテリアルとシェーダーを用意する
  */
 void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 {
@@ -115,16 +132,24 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	{
 		mMesh.reset();
 		mPoseSource->mesh.reset();
+		// 初期値のDefaultはシーンのモデルキーを読む前にも設定されるため、未選択として扱う。
+		mModelLoadStatus = SkeletalModelLoadStatus::NotSelected;
+		if (!modelKey.empty() && modelKey != "Default")
+		{
+			mModelLoadStatus = SkeletalModelLoadStatus::KeyNotFound;
+			std::cerr << "Skeletal model [" << modelKey << "]: " << GetModelLoadErrorMessage(mModelLoadStatus) << '\n';
+		}
 		return;
 	}
 
 	const std::string textureDirectory =
 		std::filesystem::path(modelPath).parent_path().generic_string();
-	mMesh = ResourceManager::LoadSkeletalMesh(modelPath, textureDirectory);
+	mMesh = ResourceManager::LoadSkeletalMesh(modelPath, textureDirectory, &mModelLoadStatus);
 	mPoseSource->mesh = mMesh;
 	if (!mMesh)
 	{
-		std::cerr << "Skeletal model not found: " << modelKey << std::endl;
+		std::cerr << "Skeletal model [" << modelKey << "] (" << modelPath << "): "
+			<< GetModelLoadErrorMessage(mModelLoadStatus) << '\n';
 		return;
 	}
 
@@ -400,7 +425,7 @@ void SkeletalMeshRenderer::UpdatePoseCorrection()
 
 /**
  * @details
- * - 描画設定とモデルの選択を反映する
+ * - 描画設定とモデルの選択を反映し、現在のモデルに読み込みエラーがあれば原因を表示する
  * - 表示中のモデルのボーンマッピングを編集する欄を表示する
  * - Animator があればクリップのイベント編集欄を表示する
  */
@@ -417,6 +442,10 @@ void SkeletalMeshRenderer::DebugComponent()
 	{
 		// Inspector は影と本体の間に動くため、次の更新まではモデルとポーズの組を保持する。
 		mPendingModelKey = std::move(selectedModelKey);
+	}
+	if (const char* error = GetModelLoadErrorMessage(mModelLoadStatus))
+	{
+		ImGui::TextWrapped("%s (%s)", error, mCurrentModelKey.c_str());
 	}
 
 	DrawHumanoidRigEditor();

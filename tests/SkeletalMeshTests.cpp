@@ -820,7 +820,7 @@ namespace
 		for (const char* key : {"Warden_DragWalk_v30", "Warden_DragStride_v30", "Warden_Kitchen_Work_Loop_v26",
 			"Warden_LongStride_v26", "Warden_Walk_v26"})
 		{
-			const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetModelPath(key));
+			const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(key));
 			Require(clip && clip->events && !clip->events->GetEvents().empty(), key);
 			const float duration = static_cast<float>(clip->GetDurationSeconds());
 			std::filesystem::copy_file(clip->events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
@@ -1043,7 +1043,7 @@ namespace
 		for (const char* key : { "Captive_Idle_v01", "Captive_Walk_v01", "Captive_Run_v01",
 			"Captive_Lower_v01", "Captive_CrouchIdle_v01", "Captive_CrouchWalk_v01" })
 		{
-			const auto clip = ResourceManager::LoadAnimation(assets.GetModelPath(key));
+			const auto clip = ResourceManager::LoadAnimation(assets.GetAnimationPath(key));
 			Require(clip && clip->IsValid(), std::string("Captive clip must load: ") + key);
 			for (const float phase : { 0.0f, 0.25f, 0.5f, 0.75f })
 			{
@@ -1092,14 +1092,14 @@ int main()
 		const std::string meshPath = assets.GetModelPath("Warden_Mesh_v30");
 		const auto mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Warden mesh must load");
-		const auto walk = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_DragWalk_v30"));
+		const auto walk = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragWalk_v30"));
 		Require(walk != nullptr && walk->IsValid() && walk->GetDurationSeconds() > 0.0, "Warden walk clip must load");
 
-		const auto idle = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Idle_v26"));
-		const auto run = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_DragStride_v30"));
-		const auto attack = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Player_Overhead_v26"));
+		const auto idle = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Idle_v26"));
+		const auto run = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragStride_v30"));
+		const auto attack = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Player_Overhead_v26"));
 		Require(idle && run && attack, "Warden idle, run and attack clips must load");
-		const auto cook = ResourceManager::LoadAnimation(assets.GetModelPath("Warden_Kitchen_Work_Loop_v26"));
+		const auto cook = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Kitchen_Work_Loop_v26"));
 		Require(cook != nullptr, "Warden cooking clip must load");
 
 		TestSplitPipelineMatchesBuild(*mesh, *walk);

@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <iostream>
 
+/** @brief フォルダからアセットを集め、種類ごとのキーに割り当てる処理をまとめる */
 namespace
 {
     using AssetPathMap = std::map<std::string, std::string>;
@@ -13,26 +14,21 @@ namespace
      * @brief マップにアセットのパスを登録する
      * @param assets 登録先のマップ
      * @param assetLabel 重複時のログに表示するアセットの種類
+     * @param key 拡張子を除いたファイル名
      * @param path 登録するアセットのパス
+     * @details
+     * - キーが未登録なら、ファイルパスを登録する
+     * - 重複なら先に登録したファイルを使い、両方のパスを警告に出す
      */
-    void RegisterAsset(AssetPathMap& assets, const char* assetLabel, const std::filesystem::path& path)
+    void RegisterAsset(AssetPathMap& assets, const char* assetLabel,
+        const std::string& key, const std::string& path)
     {
-        // 拡張子を除いたファイル名をキーにする assets/Model/Balloon/Balloon.obj -> Balloon
-        const std::string assetName = path.stem().string();
-
-        if (assets.contains(assetName))
+        const auto [existing, inserted] = assets.try_emplace(key, path);
+        if (!inserted)
         {
-            std::cerr
-                << "Duplicate "
-                << assetLabel
-                << " asset name: "
-                << assetName
-                << std::endl;
-
-            return;
+            std::cerr << "Duplicate " << assetLabel << " asset name: " << key
+                << " (using " << existing->second << ", ignoring " << path << ")\n";
         }
-
-        assets.emplace(assetName, path.generic_string());
     }
 
     /**
@@ -42,22 +38,25 @@ namespace
      * @param assetLabel 重複時のログに表示するアセットの種類
      * @param extensions 登録する拡張子。小文字で指定する
      * @param assets 登録先のマップ
+     * @param isOptional フォルダがまだ無くても警告を出さない場合はtrue
+     * @details
+     * - フォルダが無ければ、必須のフォルダだけ警告して走査を終了する
+     * - サブフォルダをたどり、対応する拡張子の通常ファイルだけを登録する
      */
     void ScanAssetDirectory(
         const std::filesystem::path& directory,
         const char* directoryLabel,
         const char* assetLabel,
         std::initializer_list<const char*> extensions,
-        AssetPathMap& assets)
+        AssetPathMap& assets,
+        bool isOptional = false)
     {
-        if (!std::filesystem::exists(directory))
+        if (!std::filesystem::is_directory(directory))
         {
-            std::cerr
-                << directoryLabel
-                << " directory does not exist: "
-                << directory.generic_string()
-                << std::endl;
-
+            if (!isOptional)
+            {
+                std::cerr << directoryLabel << " directory does not exist: " << directory.generic_string() << '\n';
+            }
             return;
         }
 
@@ -83,7 +82,7 @@ namespace
 
             if (isSupported)
             {
-                RegisterAsset(assets, assetLabel, path);
+                RegisterAsset(assets, assetLabel, path.stem().string(), path.generic_string());
             }
         }
     }
@@ -114,17 +113,16 @@ AssetRegistry& AssetRegistry::GetInstance()
 }
 
 /**
- * @brief 指定されたアセットフォルダを走査し、各種アセット情報を登録する
- *
- * 登録済みのモデルおよびスプライト情報を初期化した後、
- * 指定されたフォルダ以下を再帰的に検索してアセットを登録する。
- * フォルダが存在しない場合はエラーを出力し、処理を終了する。
- *
- * @param assetRoot 走査対象となるアセットルートフォルダのパス
+ * @details
+ * - 既存の一覧を消し、アセットルートが無ければ空のまま終了する
+ * - Meshをモデル、Animationをクリップの一覧へ登録する
+ * - Modelを1回走査し、移行前のキーを同じパスで両方の一覧に補う
+ * - スプライトと音源をそれぞれのフォルダから登録する
  */
 void AssetRegistry::Init(const std::filesystem::path& assetRoot)
 {
     mModelMap.clear();
+    mAnimationMap.clear();
     mSpriteMap.clear();
     mSoundMap.clear();
 
@@ -138,9 +136,19 @@ void AssetRegistry::Init(const std::filesystem::path& assetRoot)
         return;
     }
 
-    //ScanDirectory(assetRoot);
+    const auto modelExtensions = { ".obj", ".fbx", ".x" };
+    ScanAssetDirectory(assetRoot / "Mesh", "Mesh", "model", modelExtensions, mModelMap, true);
+    // OBJはクリップを持たないため、移行先のAnimationではFBXとXだけを一覧に登録する。
+    ScanAssetDirectory(assetRoot / "Animation", "Animation", "animation", { ".fbx", ".x" }, mAnimationMap, true);
 
-    ScanAssetDirectory(assetRoot / "Model", "Model", "model", { ".obj", ".fbx", ".x" }, mModelMap);
+    // Model内の各キーは従来と同じ走査でパスを決め、重複する旧素材があっても両方の欄で解決先をそろえる。
+    AssetPathMap legacyModels;
+    ScanAssetDirectory(assetRoot / "Model", "Model", "model", modelExtensions, legacyModels, true);
+    for (const auto& [key, path] : legacyModels)
+    {
+        RegisterAsset(mModelMap, "model", key, path);
+        RegisterAsset(mAnimationMap, "animation", key, path);
+    }
     ScanAssetDirectory(assetRoot / "Image", "Image", "sprite", { ".png", ".jpg", ".jpeg", ".dds" }, mSpriteMap);
     // MP3はXAudio2へ渡す前にMedia FoundationでPCMへ変換するため、WAVと同様に登録する。
     ScanAssetDirectory(assetRoot / "Sound", "Sound", "sound", { ".wav", ".mp3" }, mSoundMap);
@@ -170,6 +178,12 @@ AssetRegistry::GetModelMap() const
 }
 
 const std::map<std::string, std::string>&
+AssetRegistry::GetAnimationMap() const
+{
+    return mAnimationMap;
+}
+
+const std::map<std::string, std::string>&
 AssetRegistry::GetSpriteMap() const
 {
     return mSpriteMap;
@@ -194,6 +208,11 @@ AssetRegistry::GetSoundMap() const
 std::string AssetRegistry::GetModelPath(const std::string& name) const
 {
     return FindAssetPath(mModelMap, name);
+}
+
+std::string AssetRegistry::GetAnimationPath(const std::string& key) const
+{
+    return FindAssetPath(mAnimationMap, key);
 }
 
 std::string AssetRegistry::GetSpritePath(const std::string& name) const
