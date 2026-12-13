@@ -847,6 +847,8 @@
   <ItemGroup>
     <None Include="..\tests\ShadowLightSelectionTests.cpp" />
     <None Include="..\tests\RunShadowLightSelectionTests.ps1" />
+    <None Include="..\tests\GPUPassBenchmark.cpp" />
+    <None Include="..\tests\RunGPUPassBenchmark.ps1" />
     <None Include="..\tests\ShadowRenderingTests.cpp" />
     <None Include="..\tests\RunShadowRenderingTests.ps1" />
     <None Include="..\tests\ShadowSamplingTest.hlsl" />
