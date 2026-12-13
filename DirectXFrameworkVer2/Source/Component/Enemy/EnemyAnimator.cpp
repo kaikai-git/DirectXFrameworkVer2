@@ -321,7 +321,6 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	const float targetWeight = DecideLookTarget(targetPosition);
 
 	// 顔を向け始める時点の見る位置は前回の注目対象のまま古いため、新しい注目対象へ直接合わせる。
-	// 補間率は0から上がっていくので、見る位置を飛ばしても首の向きは滑らかに変わる。
 	if (mLookWeight <= MathUtility::ZeroEpsilon)
 	{
 		mLookPosition = targetPosition;
