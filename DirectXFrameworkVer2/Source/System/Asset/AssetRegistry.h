@@ -43,10 +43,10 @@ private:
     AssetRegistry() = default;
 
 private:
-    /** @brief 拡張子を除いたファイル名をキーとするモデルのパス一覧。Meshにないキーは移行中のみ旧Modelから補う。 */
+    /** @brief 拡張子を除いたファイル名をキーとする、Meshフォルダ内のモデルのパス一覧。 */
     std::map<std::string, std::string> mModelMap;
 
-    /** @brief 拡張子を除いたファイル名をキーとするアニメーションクリップのパス一覧。Animationにないキーは移行中のみ旧Modelから補う。 */
+    /** @brief 拡張子を除いたファイル名をキーとする、Animationフォルダ内のアニメーションクリップのパス一覧。 */
     std::map<std::string, std::string> mAnimationMap;
 
     /** @brief 拡張子を除いたファイル名をキーとする、Imageフォルダ内のスプライト用画像のパス一覧。 */

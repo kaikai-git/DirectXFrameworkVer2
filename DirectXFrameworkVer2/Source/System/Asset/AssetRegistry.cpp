@@ -34,36 +34,27 @@ namespace
     /**
      * @brief フォルダ以下を再帰的に調べ、対応する拡張子のファイルをマップへ登録する
      * @param directory 走査するフォルダ
-     * @param directoryLabel フォルダが無い場合のログに表示する名前
      * @param assetLabel 重複時のログに表示するアセットの種類
      * @param extensions 登録する拡張子。小文字で指定する
      * @param assets 登録先のマップ
-     * @param isOptional フォルダがまだ無くても警告を出さない場合はtrue
      * @details
-     * - フォルダが無ければ、必須のフォルダだけ警告して走査を終了する
+     * - フォルダが無ければ、対象のパスを警告に出して走査を終了する
      * - サブフォルダをたどり、対応する拡張子の通常ファイルだけを登録する
      */
     void ScanAssetDirectory(
         const std::filesystem::path& directory,
-        const char* directoryLabel,
         const char* assetLabel,
         std::initializer_list<const char*> extensions,
-        AssetPathMap& assets,
-        bool isOptional = false)
+        AssetPathMap& assets)
     {
         if (!std::filesystem::is_directory(directory))
         {
-            if (!isOptional)
-            {
-                std::cerr << directoryLabel << " directory does not exist: " << directory.generic_string() << '\n';
-            }
+            std::cerr << "Asset directory does not exist: " << directory.generic_string() << '\n';
             return;
         }
 
-        //指定したフォルダの中にあるすべての子フォルダを再帰的に調べる
         for (const auto& entry : std::filesystem::recursive_directory_iterator(directory))
         {
-            // //ファイルか判定
             if (!entry.is_regular_file())
             {
                 continue;
@@ -116,7 +107,6 @@ AssetRegistry& AssetRegistry::GetInstance()
  * @details
  * - 既存の一覧を消し、アセットルートが無ければ空のまま終了する
  * - Meshをモデル、Animationをクリップの一覧へ登録する
- * - Modelを1回走査し、移行前のキーを同じパスで両方の一覧に補う
  * - スプライトと音源をそれぞれのフォルダから登録する
  */
 void AssetRegistry::Init(const std::filesystem::path& assetRoot)
@@ -136,22 +126,12 @@ void AssetRegistry::Init(const std::filesystem::path& assetRoot)
         return;
     }
 
-    const auto modelExtensions = { ".obj", ".fbx", ".x" };
-    ScanAssetDirectory(assetRoot / "Mesh", "Mesh", "model", modelExtensions, mModelMap, true);
-    // OBJはクリップを持たないため、移行先のAnimationではFBXとXだけを一覧に登録する。
-    ScanAssetDirectory(assetRoot / "Animation", "Animation", "animation", { ".fbx", ".x" }, mAnimationMap, true);
-
-    // Model内の各キーは従来と同じ走査でパスを決め、重複する旧素材があっても両方の欄で解決先をそろえる。
-    AssetPathMap legacyModels;
-    ScanAssetDirectory(assetRoot / "Model", "Model", "model", modelExtensions, legacyModels, true);
-    for (const auto& [key, path] : legacyModels)
-    {
-        RegisterAsset(mModelMap, "model", key, path);
-        RegisterAsset(mAnimationMap, "animation", key, path);
-    }
-    ScanAssetDirectory(assetRoot / "Image", "Image", "sprite", { ".png", ".jpg", ".jpeg", ".dds" }, mSpriteMap);
+    ScanAssetDirectory(assetRoot / "Mesh", "model", { ".obj", ".fbx", ".x" }, mModelMap);
+    // OBJはクリップを持たないため、AnimationではFBXとXだけを一覧に登録する。
+    ScanAssetDirectory(assetRoot / "Animation", "animation", { ".fbx", ".x" }, mAnimationMap);
+    ScanAssetDirectory(assetRoot / "Image", "sprite", { ".png", ".jpg", ".jpeg", ".dds" }, mSpriteMap);
     // MP3はXAudio2へ渡す前にMedia FoundationでPCMへ変換するため、WAVと同様に登録する。
-    ScanAssetDirectory(assetRoot / "Sound", "Sound", "sound", { ".wav", ".mp3" }, mSoundMap);
+    ScanAssetDirectory(assetRoot / "Sound", "sound", { ".wav", ".mp3" }, mSoundMap);
 }
 
 std::string AssetRegistry::GetLowerCaseExtension(const std::filesystem::path& path)

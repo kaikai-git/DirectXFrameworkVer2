@@ -26,7 +26,8 @@
 static void PrepareSoundFixture(const std::filesystem::path& projectDir, const std::filesystem::path& fixture)
 {
 	const auto assets = fixture / "assets";
-	std::filesystem::create_directories(assets / "Model");
+	std::filesystem::create_directories(assets / "Mesh");
+	std::filesystem::create_directories(assets / "Animation");
 	std::filesystem::create_directories(assets / "Image");
 	const auto soundSource = projectDir / "assets/Sound";
 	for (const auto& entry : std::filesystem::recursive_directory_iterator(soundSource))
@@ -178,11 +179,12 @@ int main()
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene && manager.IsEditMode(), "Test must begin in Edit");
-		std::ifstream file(projectDir / "Json/Prefabs/CRT_Television_v03.prefab.json");
+		std::ifstream file(projectDir / "Json/Prefabs/Television.prefab.json");
+		Require(file.is_open(), "Open Television.prefab.json");
 		nlohmann::json prefab;
 		file >> prefab;
-		GameObject* root = PrefabUtility::InstantiatePrefabJson(prefab, "CRT_Television_v03");
-		GameObject* other = PrefabUtility::InstantiatePrefabJson(prefab, "CRT_Television_v03");
+		GameObject* root = PrefabUtility::InstantiatePrefabJson(prefab, "Television");
+		GameObject* other = PrefabUtility::InstantiatePrefabJson(prefab, "Television");
 		Require(root && other, "TV prefab must instantiate");
 		root->GetTransform()->SetLocalScale(1.0f, 1.0f, 1.0f);
 		other->GetTransform()->SetLocalPosition(10.0f, 0.0f, 0.0f);

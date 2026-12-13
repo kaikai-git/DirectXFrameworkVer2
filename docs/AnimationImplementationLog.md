@@ -385,3 +385,19 @@ A-4のタイムラインを各tickへシークし、A-5のカプセルと実モ�
 - スケルタルモデルの読み込みに失敗した場合は、キー未登録・ファイルの解析失敗・描画用メッシュの欠落を区別し、ログと Inspector に表示する。
 - 変更前後の一覧を比較し、既存の442キーがモデルとクリップの両方で従来と同じファイルへ解決されることを確認した。Debug・Release x64 のビルドと両構成の初回描画、AssetRegistryTests、EnemyPeekTests、PrefabTests、PlayerBodyTests、BreakableTableBehaviourTests、LimbIKTests が通過した。
 - AnimationBaselineTests の採取は成功し、比較は G-2 の記録と同じ AlphaScene の PlayerAttackAnimation1 で停止した。SkeletalMeshTests は既存の GetHitboxRange の呼び出しが現在の宣言と合わず、コンパイルで停止した。
+
+## H-2〜H-8 モデルとクリップをフォルダ別に移す
+
+- Warden、BagMan、Captive、CivilianWoman、ステージと背景、家具と調度品、小物と共通モデルの順で移した。各工程で AssetRegistry の全442キーについて種類ごとの参照先を確認し、シーン6件と Prefab 36件の JSON は変更していない。
+- Assimp でファイルの中身を調べ、モデル407件を `assets/Mesh`、クリップ35件を `assets/Animation` に配置した。メッシュも含む `Warden_Cross_Roar_v37.fbx` はクリップとして使うため、付属の画像と一緒に Animation に置いた。
+- 元のフォルダ階層を維持し、OBJ 118件の MTL 参照とテクスチャの相対パスを確認した。`.events.json` 11件はクリップ、`.rig.json` 4件はモデルと同じフォルダへ移した。全442件と付属ファイルの SHA-256 は移動前後で一致した。
+- Visual Studio のプロジェクト、直接パスを指定するテスト、制作スクリプトの参照先を更新した。制作ファイルを専用フォルダへ分離する作業は J-2 で行う。
+
+## H-最後 旧 Model の走査を削除する
+
+- AssetRegistry は Mesh と Animation を独立して走査する。旧 Model から両方の一覧を補う処理と、移行中にフォルダがなくても警告を出さない引数を削除した。フォルダ名をログ用に重ねて渡す引数も削除した。
+- AssetRegistryTests でモデル一覧の全ファイルにメッシュがあること、クリップ一覧の全キーが Animator で読み込めること、旧 Model のファイルが登録されないことを検証する。
+- Debug・Release x64 のビルドと、両構成でタイトルから AlphaScene の初回描画を経て Warden が攻撃するまでのテストが通過した。AssetRegistryTests、OutlineSmokeTest、EnemyPeekTests、PrefabTests、SceneLoaderTests、NPCTestSceneTests、PlayerBodyTests、BreakableTableBehaviourTests、LimbIKTests も通過した。
+- AnimationBaselineTests で移動直前と移動後に採取した保存データ・ポーズ・攻撃の記録11件はバイト単位で一致した。フェーズ0の配布済み基準は変更していない。
+- 旧 Model を使った場合も HumanoidRigTests は Inspector の指の候補表示、TelevisionTests は NaN を渡したときの画面演出時間の検証で停止した。テレビのテストは移動前後とも現行の Television.prefab.json を指定した。SkeletalMeshTests は H-1 と同じ GetHitboxRange の引数の不一致でコンパイルできない。
+- Blender 2.93.4 で覗き込みの v40 の検証に成功した。v41 は移動前後とも140フレーム目の apron_L.01 で行列要素の最大誤差が約0.000503となり、許容値0.0001を超えた。

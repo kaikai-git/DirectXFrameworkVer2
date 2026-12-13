@@ -192,6 +192,7 @@ Frame Root {
 	{
 		const auto fixtureModelDir = directory / "Mesh";
 		fs::create_directory(fixtureModelDir);
+		fs::create_directory(directory / "Animation");
 		const fs::path original = "assets/Mesh/Player/Captive_v01/Captive_Mesh_v01.fbx";
 		const auto fixtureAlbedo = fixtureModelDir / "Captive_Albedo_v01.png";
 		fs::copy_file(original.parent_path() / fixtureAlbedo.filename(), fixtureAlbedo);
@@ -270,6 +271,7 @@ Frame Root {
 			fs::remove(file);
 		fs::remove(fixtureAlbedo);
 		fs::remove(fixtureModelDir);
+		fs::remove(directory / "Animation");
 		fs::remove(directory / "Image");
 		fs::remove(directory / "Sound");
 	}
