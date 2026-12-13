@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 from mathutils import Vector, Matrix, Quaternion
 
-BASE = Path('D:/GitHub/DirectXFrameworkVer2/DirectXFrameworkVer2/assets/Model')
+BASE = Path(__file__).resolve().parents[1]
 OUT = BASE / 'House_Floorplan_v08'
 OUT.mkdir(exist_ok=True)
 (OUT / 'textures').mkdir(exist_ok=True)
