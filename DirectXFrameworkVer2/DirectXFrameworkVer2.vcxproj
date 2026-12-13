@@ -860,7 +860,6 @@
     <None Include="..\tests\AnimationBaseline.zip" />
     <None Include="..\tests\AnimationBaselineRuns.json" />
     <None Include="assets\Animation\Enemy\Warden_v26\Warden_Player_Overhead_v26.events.json" />
-    <None Include="assets\Authoring\Player\Captive_v01\AddFingerJoints.py" />
     <None Include="Docs\MultipleLightsShadow_解説資料.md" />
   </ItemGroup>
   <ImportGroup Label="ExtensionTargets">

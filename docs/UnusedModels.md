@@ -10,6 +10,8 @@
 
 ## 復元方法
 
+ゲームが読み込まない `DirectXFrameworkVer2/assets/Authoring` は、フォルダ整理後に制作ファイル550件とともに削除した。制作を再開する場合は、リポジトリ直下で `git restore --source=43e76a5b --worktree -- DirectXFrameworkVer2/assets/Authoring` を実行すると、削除直前の状態に戻せる。個別のファイルやフォルダを指定してもよい。
+
 リポジトリ直下で `git restore --source=057c2418 --worktree -- "DirectXFrameworkVer2/assets/Mesh/フォルダ/ファイル.fbx"` を実行する。パスは表の対象に合わせる。復元先に同名ファイルがある場合は、先に退避する。
 
 ゲームで再利用する場合は、末尾の「ゲーム用モデルの変更前後」で画像の移動先を確認する。例えば `AntiqueSideTable_v06` の画像は `AntiqueSideTable` にある。復元した FBX の相対パスで画像を読めるように配置し、既存のキーと重複しない名前で保存する。

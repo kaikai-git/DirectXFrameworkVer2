@@ -1,5 +1,0 @@
-D3D11 WARP: Texture::Load and Texture::LoadFromMemory tested.
-256x256 PNG: 9 mip levels; smallest 1x1 read back and initialized.
-Invalid input rejected; existing binding remains usable.
-Sampler: D3D11_FILTER_ANISOTROPIC, MaxAnisotropy=4, MinLOD=0, MaxLOD=D3D11_FLOAT32_MAX.
-No DepthBias change.
