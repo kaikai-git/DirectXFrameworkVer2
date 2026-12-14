@@ -4,6 +4,7 @@
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
 #include "MeshRaycast.h"
+#include "Property/EnumUtility.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
@@ -462,7 +463,7 @@ void SkeletalMeshRenderer::DebugComponent()
 /**
  * @details
  * - 現在のモデルの読み込み結果を取得し、未保存の候補や読み込みエラーを表示する。
- * - 役割ごとにモデルのノードを選び、選択結果は編集中のボーンマッピングに入れる。
+ * - HumanBone の全役割に対してモデルのノードを選び、選択結果は編集中のボーンマッピングに入れる。
  * - Inspector の保存操作を受けて、編集中のボーンマッピングをファイルとモデルに反映する。
  */
 void SkeletalMeshRenderer::DrawHumanoidRigEditor()
@@ -495,8 +496,18 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 	}
 
 	bool hasUnresolvedNode = false;
-	for (const auto& [role, label] : RigRoleLabels)
+	// 既存の日本語表示を保ちつつ、指や脚を含む全役割を編集できるよう列挙値を基準にする。
+	for (const auto role : EnumUtility::GetValues<HumanBone>())
 	{
+		const char* label = EnumUtility::GetName(role);
+		for (const auto& [translatedRole, translatedLabel] : RigRoleLabels)
+		{
+			if (translatedRole == role)
+			{
+				label = translatedLabel;
+				break;
+			}
+		}
 		const HumanoidRig& rig = mRigDraft ? *mRigDraft : *asset->rig;
 		const auto* nodeName = rig.FindNodeName(role);
 		if (!mRigDraft)

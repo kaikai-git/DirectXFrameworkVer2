@@ -220,12 +220,12 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 	if (Find(*mOwner, mRole) != this || !context.rig) return;
 
 	const ArmRoles roles = GetArmRoles(mRole);
-	const auto getIndex = [&context](HumanBone role)
-	{
-		if (const auto* name = context.rig->FindNodeName(role)) return context.mesh.FindNodeIndex(*name);
-		return -1;
+	const LimbIKSolver::ArmNodes arm{
+		context.rig->FindNodeIndex(context.mesh, roles.upper),
+		context.rig->FindNodeIndex(context.mesh, roles.lower),
+		context.rig->FindNodeIndex(context.mesh, roles.hand),
+		context.rig->FindNodeIndex(context.mesh, roles.twist)
 	};
-	const LimbIKSolver::ArmNodes arm{getIndex(roles.upper), getIndex(roles.lower), getIndex(roles.hand), getIndex(roles.twist)};
 	if (arm.upper < 0 || arm.lower < 0 || arm.hand < 0) return;
 	// ツイストボーンを持つモデルで対応するボーンが見つからないと、前腕だけが回転してスキンが破綻する。
 	const auto asset = context.mesh.GetHumanoidRigAsset();

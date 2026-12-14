@@ -172,6 +172,30 @@
         {
             "Role": 44,
             "NodeName": "Pinky3.R"
+        },
+        {
+            "Role": 45,
+            "NodeName": "Thigh.L"
+        },
+        {
+            "Role": 46,
+            "NodeName": "Shin.L"
+        },
+        {
+            "Role": 47,
+            "NodeName": "Foot.L"
+        },
+        {
+            "Role": 48,
+            "NodeName": "Thigh.R"
+        },
+        {
+            "Role": 49,
+            "NodeName": "Shin.R"
+        },
+        {
+            "Role": 50,
+            "NodeName": "Foot.R"
         }
     ]
 }

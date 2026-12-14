@@ -79,6 +79,13 @@ namespace
 		{Bone::RightLittleProximal, 'r', "pinky", "little", Bone::RightHand},
 		{Bone::RightLittleIntermediate, 'r', "pinky2", "little2", Bone::RightLittleProximal},
 		{Bone::RightLittleDistal, 'r', "pinky3", "little3", Bone::RightLittleIntermediate},
+
+		{Bone::LeftUpperLeg, 'l', "upperleg", "thigh", Bone::Hips},
+		{Bone::LeftLowerLeg, 'l', "lowerleg", "shin", Bone::LeftUpperLeg},
+		{Bone::LeftFoot, 'l', "foot", "ankle", Bone::LeftLowerLeg},
+		{Bone::RightUpperLeg, 'r', "upperleg", "thigh", Bone::Hips},
+		{Bone::RightLowerLeg, 'r', "lowerleg", "shin", Bone::RightUpperLeg},
+		{Bone::RightFoot, 'r', "foot", "ankle", Bone::RightLowerLeg},
 	};
 
 	/**
@@ -140,6 +147,18 @@ const std::string* HumanoidRig::FindNodeName(HumanBone bone) const
 	// 呼び出し元が未割り当てを判別できるよう、ボーンマッピングに登録がない役割には nullptr を返す。
 	const auto it = mNodeNames.find(bone);
 	return it == mNodeNames.end() ? nullptr : &it->second;
+}
+
+/**
+ * @details
+ * - ボーンマッピングに役割が未登録なら、ノードを検索せずに -1 を返す
+ * - 登録された名前を使って対象モデルのノード番号を調べる
+ */
+int HumanoidRig::FindNodeIndex(const SkeletalMesh& mesh, HumanBone bone) const
+{
+	const auto* name = FindNodeName(bone);
+	if (!name) return -1;
+	return mesh.FindNodeIndex(*name);
 }
 
 void HumanoidRig::SetNodeName(HumanBone bone, std::string nodeName)

@@ -11,7 +11,7 @@
             1.0
         ]
     },
-    "Enabled": true,
+    "Enabled": false,
     "VHS": {
         "ChromaticOffset": 0.002199999988079071,
         "Distortion": 0.000699999975040555,

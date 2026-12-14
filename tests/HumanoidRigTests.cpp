@@ -50,7 +50,7 @@ namespace
 	 * @brief 左右の表記が混在し、別の枝にも前腕や指の候補があるモデルから役割を推測する
 	 * @param directory 階層を検証する一時モデルの置き場所
 	 * @details
-	 * - 左右の腕と指の候補が混在する階層を書き出し、本番の読み込み経路でボーンマッピングを推測する。
+	 * - 左右の腕、指、脚の候補が混在する階層を書き出し、本番の読み込み経路でボーンマッピングを推測する。
 	 * - 祖先のボーンで候補が特定できる役割と、候補が複数あって特定できない役割を確認する。
 	 */
 	void TestBranches(const fs::path& directory)
@@ -58,6 +58,9 @@ namespace
 		const auto path = directory / "branches.x";
 		std::ofstream(path) << R"(xof 0303txt 0032
 Frame Root {
+ Frame LeftUpperLeg { Frame LeftLowerLeg { Frame LeftAnkle {} } }
+ Frame RightUpperLeg { Frame RightLowerLeg { Frame RightAnkle {} } }
+ Frame RightFoot {}
  Frame LeftUpperArm {
   Frame Forearm_L {
    Frame LeftHand {}
@@ -87,6 +90,8 @@ Frame Root {
 		Expect(rig, Bone::RightHand, "Hand_R");
 		Expect(rig, Bone::RightThumbDistal, "Thumb3_R");
 		Expect(rig, Bone::RightIndexIntermediate, "Index_2_R");
+		Expect(rig, Bone::LeftFoot, "LeftAnkle");
+		Expect(rig, Bone::RightFoot, "RightAnkle");
 	}
 
 	/** @brief 手動割り当ての変更、保存形式、再読み込み、壊れた表を読んだ後の状態を確認する */
@@ -98,7 +103,8 @@ Frame Root {
 		rig.SetNodeName(Bone::Head, "custom_head");
 		Require(rig.Save(path), "Save rig");
 		const auto saved = nlohmann::json::parse(std::ifstream(path));
-		Require(saved.at("Version") == 1 && saved.at("Bones").size() == 42, "Version and assigned roles");
+		Require(saved.at("Version") == 1 && saved.at("Bones").size() == rig.GetAssignments().size(),
+			"Version and assigned roles");
 		HumanoidRig read;
 		Require(read.Load(path), "Load saved rig");
 		Require(read.GetAssignments() == rig.GetAssignments(), "Edited rig including the finger roles must round trip");
@@ -106,7 +112,7 @@ Frame Root {
 		Require(read.Save(path) && rig.Load(path), "Replace existing rig");
 		Expect(rig, Bone::Head, "edited");
 		for (const char* invalid : {
-			R"({"Version":2,"Bones":[]})", R"({"Version":1,"Bones":[{"Role":45,"NodeName":"x"}]})",
+			R"({"Version":2,"Bones":[]})", R"({"Version":1,"Bones":[{"Role":51,"NodeName":"x"}]})",
 			R"({"Version":1,"Bones":[{"Role":4,"NodeName":"a"},{"Role":4,"NodeName":"b"}]})", "{"})
 		{
 			std::ofstream(path) << invalid;
@@ -115,10 +121,12 @@ Frame Root {
 		}
 	}
 	/**
-	 * @brief Warden と Captive の保存済みボーンマッピングを、通常の Renderer と Animator の接続を通して確かめる
+	 * @brief 敵、プレイヤー、女性の保存済みボーンマッピングを Renderer と Animator の接続を通して確かめる
 	 * @param wardenGuess Warden のモデルを調べて得たボーンマッピング
 	 * @param captiveGuess Captive のモデルを調べて得たボーンマッピング
-	 * @details 配布する .rig.json の割り当てを比較し、モデル差し替え後の参照先を確かめる。
+	 * @details
+	 * - 敵とプレイヤーを切り替え、保存済みの割り当てを推測結果と比較する
+	 * - 女性に切り替え、脚の6関節をモデルのノード番号に変換できることを確かめる
 	 */
 	void TestPublishedModels(const HumanoidRig& wardenGuess, const HumanoidRig& captiveGuess)
 	{
@@ -138,6 +146,19 @@ Frame Root {
 		Require(!captive->FindNodeName(Bone::LeftLowerArmTwist) && !captive->FindNodeName(Bone::RightLowerArmTwist),
 			"Captive twist roles stay unassigned");
 		Expect(*warden, Bone::Head, "head");
+		renderer->SetModel("CivilianWoman_Mesh");
+		const auto woman = animator->GetHumanoidRig();
+		const auto* mesh = renderer->GetMesh();
+		Require(woman && mesh && woman->GetAssignments() == HumanoidRig::Guess(*mesh).GetAssignments(), "Woman Animator rig");
+		for (const auto role : {Bone::LeftUpperLeg, Bone::LeftLowerLeg, Bone::LeftFoot,
+			Bone::RightUpperLeg, Bone::RightLowerLeg, Bone::RightFoot})
+		{
+			Require(warden->FindNodeName(role) && captive->FindNodeName(role)
+				&& woman->FindNodeIndex(*mesh, role) >= 0, "Leg mapping across models");
+		}
+		HumanoidRig draft = *woman;
+		draft.ClearNodeName(Bone::RightFoot);
+		Require(draft.FindNodeIndex(*mesh, Bone::RightFoot) == -1, "Missing foot assignment");
 	}
 
 	/**
@@ -227,6 +248,7 @@ Frame Root {
 		const auto preview = CaptureRigInspector(*renderer, inspectorLogPath);
 		Require(preview.find("推測した候補") != std::string::npos && preview.find("左前腕") != std::string::npos &&
 			preview.find("Forearm.L") != std::string::npos &&
+			preview.find("RightFoot") != std::string::npos && preview.find("LeftUpperLeg") != std::string::npos &&
 			preview.find("LeftThumbProximal") != std::string::npos && preview.find("Thumb.L") != std::string::npos,
 			"Inspector displays unsaved guesses and body and finger role choices");
 		Require(!fs::exists(initial->filePath), "Loading and displaying guesses never creates a file");

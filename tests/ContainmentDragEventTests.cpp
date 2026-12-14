@@ -17,6 +17,26 @@
 #include "Player/PlayerMover.h"
 #include "FirstPersonCamera.h"
 #include "System/GameLoop/GameTime.h"
+#include "System/Animation/HumanoidRig.h"
+
+/**
+ * @brief 演出用モデルの保存済みリグを使って指定部位の姿勢を調べる
+ * @param animator 検証する人物のアニメーター
+ * @param role 位置を確認するボーンの役割
+ * @param world 評価済みボーンのワールド行列の格納先
+ * @return 役割に対応するボーンの姿勢を取得できた場合は true
+ * @details
+ * - リグがない場合は姿勢を取得せずに終了する
+ * - 役割に割り当てられたノードのワールド行列を取得する
+ */
+static bool TryGetBoneWorld(Animator* animator, HumanBone role, DirectX::SimpleMath::Matrix& world)
+{
+	if (!animator) return false;
+	const auto rig = animator->GetHumanoidRig();
+	if (!rig) return false;
+	const auto* name = rig->FindNodeName(role);
+	return name && animator->TryGetNodeWorldMatrix(*name, world);
+}
 
 /**
  * @brief AlphaSceneの実データで監禁部屋の演出を確認する
@@ -60,7 +80,7 @@ static void CheckDrag(Scene& scene)
 	huddled->LateUpdateRuntime();
 	DirectX::SimpleMath::Matrix head;
 	auto* animator = huddled->GetComponent<Animator>();
-	Require(animator && animator->TryGetNodeWorldMatrix("Head", head), "Huddled pose");
+	Require(TryGetBoneWorld(animator, HumanBone::Head, head), "Huddled pose");
 	player->GetTransform()->SetWorldPosition({162, 1.9f, 22});
 	float maxDistance = 0.0f;
 	DirectX::SimpleMath::Vector3 focusDirection;
@@ -98,7 +118,7 @@ static void CheckDrag(Scene& scene)
 			DirectX::SimpleMath::Matrix wrist, ankle;
 			const auto* arm = LimbIK::Find(*warden, LimbRole::LeftArm);
 			Require(arm && arm->TryGetEffectorWorldMatrix(wrist)
-				&& woman->GetComponent<Animator>()->TryGetNodeWorldMatrix("Foot.R", ankle), "Drag pose");
+				&& TryGetBoneWorld(woman->GetComponent<Animator>(), HumanBone::RightFoot, ankle), "Drag pose");
 			const float distance = (wrist.Translation() - ankle.Translation()).Length();
 			maxDistance = (std::max)(maxDistance, distance);
 		}
@@ -114,7 +134,7 @@ static void CheckDrag(Scene& scene)
 	body->LateUpdateRuntime();
 	auto* rest = body->GetComponent<Animator>();
 	DirectX::SimpleMath::Matrix pelvis;
-	Require(rest && rest->TryGetNodeWorldMatrix("Head", head) && rest->TryGetNodeWorldMatrix("Pelvis", pelvis), "Sink pose");
+	Require(TryGetBoneWorld(rest, HumanBone::Head, head) && TryGetBoneWorld(rest, HumanBone::Hips, pelvis), "Sink pose");
 	// シンクのローカル座標に戻し、腰が天板のすぐ上にあり、頭が横方向に離れていることを調べる。
 	const auto inverse = sink->GetTransform()->GetWorldMatrix().Invert();
 	const auto hip = (pelvis * inverse).Translation();

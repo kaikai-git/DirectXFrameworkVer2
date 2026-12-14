@@ -60,6 +60,30 @@
         {
             "Role": 14,
             "NodeName": "hand.R"
+        },
+        {
+            "Role": 45,
+            "NodeName": "thigh.L"
+        },
+        {
+            "Role": 46,
+            "NodeName": "shin.L"
+        },
+        {
+            "Role": 47,
+            "NodeName": "foot.L"
+        },
+        {
+            "Role": 48,
+            "NodeName": "thigh.R"
+        },
+        {
+            "Role": 49,
+            "NodeName": "shin.R"
+        },
+        {
+            "Role": 50,
+            "NodeName": "foot.R"
         }
     ]
 }

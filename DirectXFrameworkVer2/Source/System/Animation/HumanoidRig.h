@@ -59,6 +59,13 @@ enum class HumanBone
 	RightLittleProximal = 42,	///< 右手の小指の付け根を曲げるボーン。
 	RightLittleIntermediate = 43,	///< 右手の小指の中間を曲げるボーン。
 	RightLittleDistal = 44,	///< 右手の小指の先端を曲げるボーン。
+
+	LeftUpperLeg = 45,	///< 左股関節を支点に太ももを動かすボーン。
+	LeftLowerLeg = 46,	///< 左膝を支点にすねを動かすボーン。
+	LeftFoot = 47,	///< 左足首を支点に足を動かすボーン。
+	RightUpperLeg = 48,	///< 右股関節を支点に太ももを動かすボーン。
+	RightLowerLeg = 49,	///< 右膝を支点にすねを動かすボーン。
+	RightFoot = 50,	///< 右足首を支点に足を動かすボーン。
 };
 
 /** @brief 1つの人型モデルについて、ボーンの役割とモデル内のノード名を対応付ける
@@ -73,6 +80,14 @@ public:
 	 * @return ボーンマッピングが保持するノード名へのポインタ。役割が未登録なら nullptr
 	 */
 	const std::string* FindNodeName(HumanBone bone) const;
+
+	/**
+	 * @brief ボーンの役割からポーズ補正に使うノード番号を取得する
+	 * @param mesh ポーズを計算するモデル
+	 * @param bone モデル内で探すボーンの役割
+	 * @return 対応するノード番号。未割り当ての場合やモデルにノードがない場合は -1
+	 */
+	int FindNodeIndex(const SkeletalMesh& mesh, HumanBone bone) const;
 
 	/**
 	 * @brief 指定した役割と、モデルのノード階層でそのボーンを表す名前を対応付ける

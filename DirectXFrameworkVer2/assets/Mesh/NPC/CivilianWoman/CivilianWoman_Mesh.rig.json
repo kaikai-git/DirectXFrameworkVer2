@@ -1,0 +1,121 @@
+{
+    "Version": 1,
+    "Bones": [
+        {
+            "Role": 0,
+            "NodeName": "Pelvis"
+        },
+        {
+            "Role": 1,
+            "NodeName": "Spine"
+        },
+        {
+            "Role": 2,
+            "NodeName": "Chest"
+        },
+        {
+            "Role": 3,
+            "NodeName": "Neck"
+        },
+        {
+            "Role": 4,
+            "NodeName": "Head"
+        },
+        {
+            "Role": 5,
+            "NodeName": "Clavicle.L"
+        },
+        {
+            "Role": 6,
+            "NodeName": "UpperArm.L"
+        },
+        {
+            "Role": 7,
+            "NodeName": "Forearm.L"
+        },
+        {
+            "Role": 9,
+            "NodeName": "Hand.L"
+        },
+        {
+            "Role": 10,
+            "NodeName": "Clavicle.R"
+        },
+        {
+            "Role": 11,
+            "NodeName": "UpperArm.R"
+        },
+        {
+            "Role": 12,
+            "NodeName": "Forearm.R"
+        },
+        {
+            "Role": 14,
+            "NodeName": "Hand.R"
+        },
+        {
+            "Role": 15,
+            "NodeName": "Thumb.L"
+        },
+        {
+            "Role": 18,
+            "NodeName": "Index.L"
+        },
+        {
+            "Role": 21,
+            "NodeName": "Middle.L"
+        },
+        {
+            "Role": 24,
+            "NodeName": "Ring.L"
+        },
+        {
+            "Role": 27,
+            "NodeName": "Pinky.L"
+        },
+        {
+            "Role": 30,
+            "NodeName": "Thumb.R"
+        },
+        {
+            "Role": 33,
+            "NodeName": "Index.R"
+        },
+        {
+            "Role": 36,
+            "NodeName": "Middle.R"
+        },
+        {
+            "Role": 39,
+            "NodeName": "Ring.R"
+        },
+        {
+            "Role": 42,
+            "NodeName": "Pinky.R"
+        },
+        {
+            "Role": 45,
+            "NodeName": "Thigh.L"
+        },
+        {
+            "Role": 46,
+            "NodeName": "Shin.L"
+        },
+        {
+            "Role": 47,
+            "NodeName": "Foot.L"
+        },
+        {
+            "Role": 48,
+            "NodeName": "Thigh.R"
+        },
+        {
+            "Role": 49,
+            "NodeName": "Shin.R"
+        },
+        {
+            "Role": 50,
+            "NodeName": "Foot.R"
+        }
+    ]
+}

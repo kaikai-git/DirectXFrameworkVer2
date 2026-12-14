@@ -79,6 +79,8 @@
 #include "Component/GameFlow/GameOverManager.h"
 #include "Component/GameFlow/GameClearManager.h"
 #include "Component/GameFlow/WakeUpCutscene.h"
+#include "Component/GameFlow/ContainmentDragEvent.h"
+#include "Component/Animation/DragAnkleIK.h"
 #include "Component/GameFlow/CrouchTutorialTrigger.h"
 #include "Component/GameFlow/MoveTutorialTrigger.h"
 #include "Component/Gimmick/GrandfatherClock.h"
@@ -110,6 +112,8 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(GameOverManager)
     REGISTER_COMPONENT(GameClearManager)
     REGISTER_COMPONENT(WakeUpCutscene)
+    REGISTER_COMPONENT(ContainmentDragEvent)
+    REGISTER_COMPONENT(DragAnkleIK)
     REGISTER_COMPONENT(CrouchTutorialTrigger)
     REGISTER_COMPONENT(MoveTutorialTrigger)
     REGISTER_COMPONENT(GrandfatherClock)
