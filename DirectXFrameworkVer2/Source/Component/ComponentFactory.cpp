@@ -8,6 +8,7 @@
 #include "Animation/LimbIK.h"
 #include "Animation/FingerCurl.h"
 #include "Animation/AnimationEventSound.h"
+#include "Animation/FootstepSurfaceVolume.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
 #include "SceneCameraController.h"
@@ -101,6 +102,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(LimbIK)
     REGISTER_COMPONENT(FingerCurl)
     REGISTER_COMPONENT(AnimationEventSound)
+    REGISTER_COMPONENT(FootstepSurfaceVolume)
     REGISTER_COMPONENT(SkeletalMeshRenderer)
     REGISTER_COMPONENT(CameraComponent)
     REGISTER_COMPONENT(FirstPersonCamera)

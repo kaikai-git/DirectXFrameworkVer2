@@ -27,7 +27,8 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
         // 無効なObjectや自己階層を判定対象に含めると、移動元自身との衝突が発生する。
         if (!object || !object->IsActive() ||
             object == filter.ignoredObject ||
-            object->IsSelfOrDescendantOf(filter.ignoredRoot))
+            object->IsSelfOrDescendantOf(filter.ignoredRoot) ||
+            object->IsSelfOrDescendantOf(filter.ignoredSecondRoot))
         {
             continue;
         }

@@ -72,8 +72,16 @@ public:
 	bool IsBGMPlaying(BGMLabel label) const { return mBGMPlaying[static_cast<std::size_t>(label)]; }	//フェードアウト中も含め、停止していないか
 	float GetBGMVolume(BGMLabel label) const { return mBGMFader.GetVolume(label); }	//フェードによる現在の曲ごとの音量（0～1）
 
-	//データベースの基準音量へ、呼び出し側が指定した倍率を掛けてSEを再生する
-	void PlaySE(SELabel label, float volumeMultiplier = 1.0f, const GameObject* source = nullptr);
+	/**
+	 * @brief 効果音の基準音量に呼び出し側の倍率を掛けて再生する
+	 * @param label 効果音の種類
+	 * @param volumeMultiplier イベント固有の倍率
+	 * @param source 発生元
+	 * @param surface 接地した床材
+	 * @param spatial 位置と伝播経路。画面の操作音では空
+	 */
+	void PlaySE(SELabel label, float volumeMultiplier = 1.0f, const GameObject* source = nullptr,
+		FootstepSurface surface = FootstepSurface::Original, std::unique_ptr<SpatialSound> spatial = nullptr);
 	void ResumeSE(SELabel label);
 	void StopSE(SELabel label, const GameObject* source = nullptr);
 	/**
@@ -83,6 +91,16 @@ public:
 	 * @return 指定した発生元のSEが再生中ならtrue
 	 */
 	bool IsSEPlaying(SELabel label, const GameObject* source) const;
+	/**
+	 * @brief 対象の空間音が左右のスピーカーへ送られる割合を確認する
+	 * @param label 効果音の種類
+	 * @param source 発生元
+	 * @return 直接音の左右の出力係数
+	 */
+	std::array<float, 2> GetDirectLevels(SELabel label, const GameObject* source) const
+	{
+		return mSound.GetDirectLevels(label, source);
+	}
 	/**
 	 * @brief Play中の経過時間で音量を進め、無音になったBGMを停止する
 	 * @param deltaTime 前回更新からの経過秒数

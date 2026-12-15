@@ -186,6 +186,9 @@ int main()
 		GameObject* root = PrefabUtility::InstantiatePrefabJson(prefab, "Television");
 		GameObject* other = PrefabUtility::InstantiatePrefabJson(prefab, "Television");
 		Require(root && other, "TV prefab must instantiate");
+		// 保存時の部屋内の座標に左右されず、テスト用カメラの正面に一台だけ置く。
+		root->GetTransform()->SetLocalPosition(0.0f, 0.0f, 0.0f);
+		other->GetTransform()->SetLocalScale(1.0f, 1.0f, 1.0f);
 		root->GetTransform()->SetLocalScale(1.0f, 1.0f, 1.0f);
 		other->GetTransform()->SetLocalPosition(10.0f, 0.0f, 0.0f);
 		scene->StartEditor();

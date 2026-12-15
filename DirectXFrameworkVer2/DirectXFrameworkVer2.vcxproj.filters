@@ -340,6 +340,9 @@
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp">
       <Filter>Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Animation\FootstepSurfaceVolume.cpp">
+      <Filter>Component\Animation</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp">
       <Filter>Component\Common</Filter>
     </ClCompile>
@@ -578,6 +581,12 @@
       <Filter>Component\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\FootstepSurface.cpp">
+      <Filter>System\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Sound\SpatialSound.cpp">
       <Filter>System\Sound</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp">
@@ -1026,6 +1035,9 @@
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h">
       <Filter>Component\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Animation\FootstepSurfaceVolume.h">
+      <Filter>Component\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h">
       <Filter>Component\Common</Filter>
     </ClInclude>
@@ -1342,6 +1354,12 @@
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\FootstepSurface.h">
+      <Filter>System\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Sound\SpatialSound.h">
       <Filter>System\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h">

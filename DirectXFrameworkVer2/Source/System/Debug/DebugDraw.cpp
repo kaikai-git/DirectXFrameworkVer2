@@ -340,12 +340,12 @@ void DebugDraw::DrawPrisms(Renderer* renderer)
 		for (const auto& point : prism.footprint)
 		{
 			Vertex3D lower{};
-			lower.position = { point.x, prism.minY, point.y };
+			lower.position = Vector3::Transform(Vector3(point.x, prism.minY, point.y), prism.world);
 			lower.color = prism.color;
 			vertices.push_back(lower);
 
 			auto upper = lower;
-			upper.position.y = prism.maxY;
+			upper.position = Vector3::Transform(Vector3(point.x, prism.maxY, point.y), prism.world);
 			vertices.push_back(upper);
 		}
 
@@ -469,6 +469,27 @@ void DebugDraw::AddFilledPrism(
 	}
 
 	sDebugPrisms.push_back({ footprint, minY, maxY, color, sCurrentCategory });
+}
+
+/**
+ * @details
+ * - 底面の四隅をローカル座標で並べ、反転した箱は面の表裏が変わらないように順序を戻す。
+ * - 上下の面と側面は既存の角柱と同じ描画処理でまとめて描く。
+ */
+void DebugDraw::AddFilledBox(
+	const Vector3& size,
+	const DirectX::SimpleMath::Matrix& worldMatrix,
+	const DirectX::SimpleMath::Color& color)
+{
+	if constexpr (!DebugDrawSettings::IsAvailable) return;
+	if (size.x <= 0 || size.y <= 0 || size.z <= 0 || color.A() <= 0) return;
+
+	const Vector3 half = size * 0.5f;
+	const float x = worldMatrix.Determinant() < 0 ? -half.x : half.x;
+	sDebugPrisms.push_back({
+		{ { -x, -half.z }, { x, -half.z }, { x, half.z }, { -x, half.z } },
+		-half.y, half.y, color, sCurrentCategory, worldMatrix
+	});
 }
 
 void DebugDraw::AddCircle(

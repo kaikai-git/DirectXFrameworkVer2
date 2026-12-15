@@ -13,9 +13,6 @@ class SoundEventSystem
 {
 private:
 	SoundEventSystem();
-	float CalculateAttenuatedVolume(
-		const ResolvedSoundEvent& soundEvent,
-		const DirectX::SimpleMath::Vector3& listenerPosition) const;
 
 	std::vector<ISoundObserver*> mObservers;
 	std::vector<ResolvedSoundEvent> mSoundEvents;

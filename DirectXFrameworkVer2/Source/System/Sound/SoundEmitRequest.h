@@ -16,4 +16,5 @@ struct SoundEmitRequest
 	std::optional<SELabel> seLabel;											//鳴らすSE。空なら何も鳴らさない
 	float volumeMultiplier = 1.0f;												//データベースの基準音量へ掛ける倍率
 	GameObject* source = nullptr;
+	bool isFootstep = false; // 敵とプレイヤーで同じ床材判定を使う
 };

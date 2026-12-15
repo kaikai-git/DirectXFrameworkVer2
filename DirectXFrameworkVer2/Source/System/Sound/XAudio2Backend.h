@@ -1,6 +1,11 @@
 ﻿#pragma once
 
 #include <xaudio2.h>
+#include <x3daudio.h>
+#include <memory>
+#include <map>
+#include "SpatialSound.h"
+#include "FootstepSurface.h"
 #include <array>
 #include <string>
 #include "SoundTypes.h"
@@ -13,6 +18,7 @@ private:
 		IXAudio2SourceVoice* voice = nullptr;
 		const void* ownerKey = nullptr;
 		bool isPlaying = false;	// 通常再生・停止で更新する。ゲーム内ポーズはmPausedVoicesで扱う。
+		std::unique_ptr<SpatialSound> spatial;
 	};
 
 	// パラメータ構造体
@@ -41,6 +47,24 @@ private:
 	IXAudio2MasteringVoice* mMasteringVoice = NULL;
 	IXAudio2SubmixVoice* mBGMSubmix = NULL;
 	IXAudio2SubmixVoice* mSESubmix = NULL;
+	IXAudio2SubmixVoice* mBendSubmix = nullptr;
+	X3DAUDIO_HANDLE mSpatialHandle{};
+	// 再生中にPCMの先頭アドレスが変わらないよう、初回のみ生成して解放まで保持する。
+	std::map<std::pair<SELabel, FootstepSurface>, std::vector<int16_t>> mFootsteps;
+	/**
+	 * @brief 定位と経路別のローパスフィルターを同じ再生位置に適用する
+	 * @param playback 更新する再生状態
+	 * @param listener 主観カメラの位置と姿勢
+	 * @param channels 元の音声のチャンネル数
+	 */
+	void ApplySpatial(SEVoice& playback, const SoundListener& listener, UINT32 channels);
+	/**
+	 * @brief 床の響きを加えた音を取得する。未対応の形式では元のバッファを返す
+	 * @param label 接地音の種類
+	 * @param surface 床材
+	 * @return 再生中は本体が保持する音声バッファ
+	 */
+	XAUDIO2_BUFFER FootstepBuffer(SELabel label, FootstepSurface surface);
 
 	IXAudio2SourceVoice* mBGMVoice[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] = {};
 	std::vector<SEVoice> mSEVoices[static_cast<int>(EnumUtility::GetCount<SELabel>())];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
@@ -78,7 +102,11 @@ public:
 
 	// ゲームループ終了後に呼び出すサウンドの解放処理
 	void Uninit(void);
-	void Update();
+	/**
+	 * @brief 再生済み音声を整理し、再生中の音だけを現在の視点へ追従させる
+	 * @param deltaTime ゲーム内経過秒数
+	 */
+	void Update(float deltaTime = 0.0f);
 	/** @brief 再生カーソルとバッファを保持したまま、音声エンジン全体を一時停止する */
 	void PauseAll();
 	/**
@@ -104,7 +132,16 @@ public:
 	void ResumeBGM(BGMLabel label);
 	void StopBGM(BGMLabel label);
 
-	void PlaySE(SELabel label, float volume = 1.0f, const void* ownerKey = nullptr);
+	/**
+	 * @brief 空間音だけを直接音・回折音の二経路へ送り、通常の効果音はそのまま再生する
+	 * @param label 効果音の種類
+	 * @param volume 基準音量を含めた倍率
+	 * @param ownerKey 個別停止用の発生元
+	 * @param surface 足音の材質
+	 * @param spatial 空間音の経路。通常再生なら空
+	 */
+	void PlaySE(SELabel label, float volume = 1.0f, const void* ownerKey = nullptr,
+		FootstepSurface surface = FootstepSurface::Original, std::unique_ptr<SpatialSound> spatial = nullptr);
 	void ResumeSE(SELabel label);
 	void StopSE(SELabel label);
 	/**
@@ -120,6 +157,13 @@ public:
 	 * @return 対応する音声バッファが残っている場合はtrue
 	 */
 	bool IsSEPlaying(SELabel label, const void* ownerKey) const;
+	/**
+	 * @brief 直近の空間音について、直接音の左右の出力係数を取得する。デバッグと動作確認用。
+	 * @param label 効果音の種類
+	 * @param ownerKey 再生中の発生元
+	 * @return 左右の係数。該当する音がなければ両方ゼロ
+	 */
+	std::array<float, 2> GetDirectLevels(SELabel label, const void* ownerKey) const;
 
 	void SetMasterVolume(float volume);
 	void SetBGMVolume(float volume);

@@ -51,6 +51,8 @@ private:
 		float maxY = 0.0f;
 		DirectX::SimpleMath::Color color;
 		DebugDrawCategory category = DebugDrawCategory::Other;
+		// 通常の角柱はワールド座標のまま、箱はローカル座標から各頂点を変換する。
+		DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::Identity;
 	};
 
 	static void DrawVolumes(Renderer* renderer);
@@ -126,6 +128,17 @@ public:
 		const std::vector<DirectX::SimpleMath::Vector2>& footprint,
 		float minY,
 		float maxY,
+		const DirectX::SimpleMath::Color& color);
+
+	/**
+	 * @brief ローカル原点を中心に、回転と拡大率を反映した半透明の箱を登録する
+	 * @param size 箱のローカル寸法
+	 * @param worldMatrix 箱のワールド行列
+	 * @param color 面の色と不透明度
+	 */
+	static void AddFilledBox(
+		const DirectX::SimpleMath::Vector3& size,
+		const DirectX::SimpleMath::Matrix& worldMatrix,
 		const DirectX::SimpleMath::Color& color);
 
 	/**

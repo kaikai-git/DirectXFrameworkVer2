@@ -31,7 +31,8 @@ void TelevisionScreenRenderer::StartRuntime()
 void TelevisionScreenRenderer::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	if (mIsPoweredOn)
+	// 無効な時間を加算すると、電源を切るまで画面演出の時刻が復帰しない。
+	if (mIsPoweredOn && std::isfinite(deltaTime))
 	{
 		// 長時間起動しても浮動小数点の精度が落ちないよう、演出時間だけを一分で循環させる。
 		mAnimationTime = std::fmod(mAnimationTime + std::fmod(deltaTime, 60.0f), 60.0f);

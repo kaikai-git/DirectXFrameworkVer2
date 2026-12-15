@@ -12,6 +12,7 @@ struct PhysicsQueryFilter
  GameObject* ignoredRoot = nullptr;
  GameObject* ignoredObject = nullptr;
  LayerMask layerMask = AllLayerMask;
+ const GameObject* ignoredSecondRoot = nullptr; // 音源と聴取者など、線分の両端の階層を除く
 };
 
 //PhysicsでColliderを順番に見て回るときに実行する関数型

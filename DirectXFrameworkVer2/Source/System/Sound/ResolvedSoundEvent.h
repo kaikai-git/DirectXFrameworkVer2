@@ -3,6 +3,7 @@
 #include <SimpleMath.h>
 #include "SoundTypes.h"
 #include <optional>
+#include <string>
 
 class GameObject;
 
@@ -19,4 +20,6 @@ struct ResolvedSoundEvent
 	bool affectsGameplay = false;			//ゲーム内のNPCや仕組みに影響する音か
 	SoundEventType type = SoundEventType::Footstep;
 	GameObject* source = nullptr;
+	bool isFootstep = false; // 敵とプレイヤーで同じ床材判定を使う
+	std::string sourceUUID; // 再生時に発生元が破棄済みでも生のポインタを参照しない
 };

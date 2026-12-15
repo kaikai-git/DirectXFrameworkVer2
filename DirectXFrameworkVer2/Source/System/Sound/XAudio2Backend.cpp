@@ -1,5 +1,8 @@
 ﻿
+#define XAUDIO2_HELPER_FUNCTIONS
 #include "XAudio2Backend.h"
+#include <cmath>
+#pragma comment(lib, "xaudio2.lib")
 #include <algorithm>
 #include <mfapi.h>
 #include <mferror.h>
@@ -315,17 +318,15 @@ HRESULT XAudio2Backend::Init()
 		return hr;
 	}
 
-	///**** Create SubMixSE Voice ****/
-	hr = mXAudio2->CreateSubmixVoice(
-		&mSESubmix,
-		2,          // ステレオ
-		44100       // サンプルレート（Waveと合わせる）
-	);	/*, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, 0, NULL*/		// 本当６個の引数を持っている
-	if (FAILED(hr)) {
-		return hr;
-	}
-
-	
+	// 出力先は物理スピーカーではなく既存のステレオSEバス。回折音も同じ音量設定を通す。
+	hr = X3DAudioInitialize(SPEAKER_STEREO, X3DAUDIO_SPEED_OF_SOUND, mSpatialHandle);
+	if (FAILED(hr)) return hr;
+	hr = mXAudio2->CreateSubmixVoice(&mSESubmix, 2, 44100, 0, 1);
+	if (FAILED(hr)) return hr;
+	XAUDIO2_SEND_DESCRIPTOR output{ 0, mSESubmix };
+	XAUDIO2_VOICE_SENDS sends{ 1, &output };
+	hr = mXAudio2->CreateSubmixVoice(&mBendSubmix, 2, 44100, 0, 0, &sends);
+	if (FAILED(hr)) return hr;
 
 	/**** Initialize BGM Sound ****/
 	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); i++)
@@ -512,6 +513,12 @@ void XAudio2Backend::Uninit(void)
 		mBGMSubmix->DestroyVoice();
 		mBGMSubmix = nullptr;
 	}
+	mFootsteps.clear();
+	if (mBendSubmix)
+	{
+		mBendSubmix->DestroyVoice();
+		mBendSubmix = nullptr;
+	}
 	if (mSESubmix)
 	{
 		mSESubmix->DestroyVoice();
@@ -545,11 +552,25 @@ void XAudio2Backend::Uninit(void)
 /**
  * @brief 再生を終了したSEのVoiceを毎フレーム整理する
  */
-void XAudio2Backend::Update()
+void XAudio2Backend::Update(float deltaTime)
 {
+	SoundListener listener;
+	bool hasListener = false;
 	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
 		CleanupFinishedSEVoices(label);
+		const auto index = static_cast<size_t>(label);
+		for (auto& playback : mSEVoices[index])
+		{
+			if (!playback.spatial || !playback.isPlaying) continue;
+			if (!hasListener)
+			{
+				listener = SpatialSound::Listener();
+				hasListener = true;
+			}
+			playback.spatial->Update(listener, deltaTime);
+			ApplySpatial(playback, listener, mSEWfx[index].Format.nChannels);
+		}
 	}
 }
 
@@ -718,50 +739,119 @@ void XAudio2Backend::ResumeBGM(BGMLabel label)
 }
 
 /**
- * @brief SEを再生し、次にゲーム内ポーズを開いたときの停止対象にする
- * @param label 再生するSE
- * @param volume この再生に適用する音量
- * @param ownerKey 発生元を識別するキー
+ * @details
+ * - 音声形式と床材を確認する。
+ * - 素材と床材の組み合わせで加工結果を共有し、読み出し先だけを差し替える。
  */
-void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
+XAUDIO2_BUFFER XAudio2Backend::FootstepBuffer(SELabel label, FootstepSurface surface)
 {
-	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
+	const auto index = static_cast<size_t>(label);
+	XAUDIO2_BUFFER buffer = mSEBuffer[index];
+	const auto& format = mSEWfx[index].Format;
+	if (surface == FootstepSurface::Original || format.wBitsPerSample != 16 ||
+		!buffer.pAudioData || (format.wFormatTag != WAVE_FORMAT_PCM &&
+		format.wFormatTag != WAVE_FORMAT_EXTENSIBLE)) return buffer;
+
+	auto [entry, inserted] = mFootsteps.try_emplace(std::make_pair(label, surface));
+	if (inserted)
 	{
-		return;
+		std::span<const int16_t> samples(reinterpret_cast<const int16_t*>(buffer.pAudioData),
+			buffer.AudioBytes / sizeof(int16_t));
+		entry->second = MakeFootstepSamples(samples, format.nChannels, format.nSamplesPerSec, surface);
 	}
-
-	//再生が終了したVoiceだけを破棄し、再生中の同じSEは残す
-	CleanupFinishedSEVoices(label);
-
-	IXAudio2SourceVoice* sourceVoice = nullptr;
-
-	HRESULT hr = CreateSubmixedSourceVoice(&sourceVoice, mSEWfx[labelIndex].Format, mSESubmix);
-
-	if (FAILED(hr)) return;
-
-	// Submix全体ではなく、このSEだけに距離減衰後の音量を設定する。
-	sourceVoice->SetVolume(std::clamp(volume, 0.0f, 1.0f));
-
-	// バッファ投入
-	hr = sourceVoice->SubmitSourceBuffer(&mSEBuffer[labelIndex]);
-	if (FAILED(hr))
-	{
-		sourceVoice->DestroyVoice();
-		return;
-	}
-
-	// 再生
-	hr = sourceVoice->Start(0);
-	if (FAILED(hr))
-	{
-		sourceVoice->DestroyVoice();
-		return;
-	}
-
-	mSEVoices[labelIndex].push_back({ sourceVoice, ownerKey, true });
-
+	if (!entry->second.empty()) buffer.pAudioData = reinterpret_cast<const BYTE*>(entry->second.data());
+	return buffer;
 }
+
+/**
+ * @details
+ * - 直接音と回折音について、耳からの方向に対応するステレオ係数を求める。
+ * - 経路ごとの音量を掛け、出力先ごとに高域の減衰を適用する。
+ */
+void XAudio2Backend::ApplySpatial(SEVoice& playback, const SoundListener& listener, UINT32 channels)
+{
+	X3DAUDIO_LISTENER ears{};
+	ears.Position = { listener.position.x, listener.position.y, listener.position.z };
+	ears.OrientFront = { listener.front.x, listener.front.y, listener.front.z };
+	ears.OrientTop = { listener.up.x, listener.up.y, listener.up.z };
+	// 距離減衰は経路長で計算済み。仮想音源からの距離では再度減衰させない。
+	X3DAUDIO_DISTANCE_CURVE_POINT points[] = { { 0, 1 }, { 1, 1 } };
+	X3DAUDIO_DISTANCE_CURVE flat{ points, 2 };
+	const auto route = [&](const SoundPath& path, IXAudio2SubmixVoice* output)
+	{
+		float matrix[4]{};
+		if (path.gain > 0)
+		{
+			X3DAUDIO_EMITTER source{};
+			source.Position = { path.origin.x, path.origin.y, path.origin.z };
+			source.ChannelCount = 1;
+			source.CurveDistanceScaler = 1.0f;
+			source.pVolumeCurve = &flat;
+			float pan[2]{};
+			X3DAUDIO_DSP_SETTINGS settings{};
+			settings.SrcChannelCount = 1;
+			settings.DstChannelCount = 2;
+			settings.pMatrixCoefficients = pan;
+			X3DAudioCalculate(mSpatialHandle, &ears, &source, X3DAUDIO_CALCULATE_MATRIX, &settings);
+			// ステレオ素材は両チャンネルを等分して一つの点音源にまとめる。
+			for (UINT32 i = 0; i < channels; ++i)
+			{
+				matrix[i] = pan[0] * path.gain / channels;
+				matrix[channels + i] = pan[1] * path.gain / channels;
+			}
+		}
+		playback.voice->SetOutputMatrix(output, channels, 2, matrix);
+		XAUDIO2_FILTER_PARAMETERS filter{ LowPassFilter, XAUDIO2_MAX_FILTER_FREQUENCY, 1.0f };
+		if (path.cutoffHz > 0) filter.Frequency = XAudio2CutoffFrequencyToRadians(path.cutoffHz, 44100);
+		playback.voice->SetOutputFilterParameters(output, &filter);
+	};
+	route(playback.spatial->Direct(), mSESubmix);
+	route(playback.spatial->Bend(), mBendSubmix);
+}
+
+/**
+ * @details
+ * - 空間音にはフィルター付きの二つの出力先を用意し、再生前に定位を確定する。
+ * - 接地音のバッファを選び、再生に成功した音だけを管理対象に加える。
+ */
+void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey,
+	FootstepSurface surface, std::unique_ptr<SpatialSound> spatial)
+{
+	if (!mXAudio2 || !mSESubmix || !mBendSubmix) return;
+	const auto index = static_cast<size_t>(label);
+	if (index >= EnumUtility::GetCount<SELabel>()) return;
+	CleanupFinishedSEVoices(label);
+	const auto& format = mSEWfx[index].Format;
+	if (!format.nChannels || !mSEBuffer[index].pAudioData) return;
+	if (format.nChannels > 2) spatial.reset();
+
+	SEVoice playback{ nullptr, ownerKey, true, std::move(spatial) };
+	if (playback.spatial)
+	{
+		// 一つの音を二方向へ送ることで、停止・再開・ループでも経路間に再生ずれが生じない。
+		XAUDIO2_SEND_DESCRIPTOR routes[] = {
+			{ XAUDIO2_SEND_USEFILTER, mSESubmix },
+			{ XAUDIO2_SEND_USEFILTER, mBendSubmix }
+		};
+		XAUDIO2_VOICE_SENDS sends{ 2, routes };
+		if (FAILED(mXAudio2->CreateSourceVoice(&playback.voice, &format, 0,
+			XAUDIO2_DEFAULT_FREQ_RATIO, nullptr, &sends))) return;
+		const auto listener = SpatialSound::Listener();
+		playback.spatial->Update(listener, 0);
+		ApplySpatial(playback, listener, format.nChannels);
+	}
+	else if (FAILED(CreateSubmixedSourceVoice(&playback.voice, format, mSESubmix))) return;
+
+	playback.voice->SetVolume(std::clamp(volume, 0.0f, 1.0f));
+	const auto buffer = FootstepBuffer(label, surface);
+	if (FAILED(playback.voice->SubmitSourceBuffer(&buffer)) || FAILED(playback.voice->Start(0)))
+	{
+		playback.voice->DestroyVoice();
+		return;
+	}
+	mSEVoices[index].push_back(std::move(playback));
+}
+
 /**
  * @brief 同じラベルのSEを通常停止し、ゲーム内ポーズの再開対象から外す
  * @param label 停止するSE
@@ -804,6 +894,27 @@ void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 			ReleaseSourceVoice(playback.voice);
 			return true;
 		});
+}
+
+/**
+ * @details
+ * - 新しい再生から順にラベルと発生元を照合する。
+ * - 分配行列を読み戻し、左右それぞれの入力チャンネル分を合算する。
+ */
+std::array<float, 2> XAudio2Backend::GetDirectLevels(SELabel label, const void* ownerKey) const
+{
+	const size_t index = static_cast<size_t>(label);
+	if (index >= EnumUtility::GetCount<SELabel>()) return {};
+	const auto& voices = mSEVoices[index];
+	for (auto it = voices.rbegin(); it != voices.rend(); ++it)
+	{
+		if (!it->isPlaying || !it->spatial || it->ownerKey != ownerKey) continue;
+		const UINT32 channels = mSEWfx[index].Format.nChannels;
+		float matrix[4]{};
+		it->voice->GetOutputMatrix(mSESubmix, channels, 2, matrix);
+		return { matrix[0] * channels, matrix[channels] * channels };
+	}
+	return {};
 }
 
 bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
@@ -890,7 +1001,7 @@ void XAudio2Backend::CleanupFinishedSEVoices(SELabel label)
 void XAudio2Backend::SetMasterVolume(float volume)
 {
 
-	mMasteringVoice->SetVolume(volume);
+	if (mMasteringVoice) mMasteringVoice->SetVolume(volume);
 }
 
 void XAudio2Backend::SetBGMVolume(float volume)

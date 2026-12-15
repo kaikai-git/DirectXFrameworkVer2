@@ -255,6 +255,8 @@
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
     <ClCompile Include="Source\System\Sound\SoundEventSystem.cpp" />
+    <ClCompile Include="Source\System\Sound\FootstepSurface.cpp" />
+    <ClCompile Include="Source\System\Sound\SpatialSound.cpp" />
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
     <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
@@ -347,6 +349,7 @@
     <ClCompile Include="Source\Component\Animation\LimbIK.cpp" />
     <ClCompile Include="Source\Component\Animation\FingerCurl.cpp" />
     <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
+    <ClCompile Include="Source\Component\Animation\FootstepSurfaceVolume.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\MeshRaycast.cpp" />
@@ -504,6 +507,8 @@
     <ClInclude Include="Source\System\Sound\SoundEmitRequest.h" />
     <ClInclude Include="Source\System\Sound\ResolvedSoundEvent.h" />
     <ClInclude Include="Source\System\Sound\SoundEventSystem.h" />
+    <ClInclude Include="Source\System\Sound\FootstepSurface.h" />
+    <ClInclude Include="Source\System\Sound\SpatialSound.h" />
     <ClInclude Include="Source\System\Sound\SoundTypes.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
     <ClInclude Include="Source\System\Physics\MathUtility.h" />
@@ -616,6 +621,7 @@
     <ClInclude Include="Source\Component\Animation\FingerCurl.h" />
     <ClInclude Include="Source\Component\Animation\LimbIKTypes.h" />
     <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
+    <ClInclude Include="Source\Component\Animation\FootstepSurfaceVolume.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\MeshRaycast.h" />

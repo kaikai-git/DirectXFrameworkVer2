@@ -117,7 +117,9 @@ void SoundManager::FadeOutAllBGM(float seconds)
 	}
 }
 
-void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObject* source)
+/** @brief 位置の有無にかかわらず基準音量は一度だけ掛ける */
+void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObject* source,
+	FootstepSurface surface, std::unique_ptr<SpatialSound> spatial)
 {
 	//すべての再生経路でデータベースの基準音量が反映されるよう、ここで一元的に計算する
 	const SoundData& soundData = SoundDataBase::GetInstance().GetDefinition(label);
@@ -126,7 +128,7 @@ void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObjec
 		0.0f,
 		1.0f);
 
-	mSound.PlaySE(label, playbackVolume, source);
+	mSound.PlaySE(label, playbackVolume, source, surface, std::move(spatial));
 }
 
 void SoundManager::ResumeSE(SELabel label)
@@ -171,7 +173,7 @@ void SoundManager::Update(float deltaTime)
 			mBGMPlaying[index] = false;
 		}
 	}
-	mSound.Update();
+	mSound.Update(deltaTime);
 }
 
 void SoundManager::SetMasterVolume(float volume)

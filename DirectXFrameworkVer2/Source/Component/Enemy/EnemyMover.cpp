@@ -229,6 +229,7 @@ void EnemyMover::EmitFootstep()
 	// 音量倍率は指定せず、データベースで決めた基準音量のまま鳴らす。
 	SoundEmitRequest footstep{};
 	footstep.seLabel = footstepLabel;
+	footstep.isFootstep = true;
 	footstep.position = mTransform->GetWorldPosition();
 	// 発生源を自分にし、自分の聴覚が自分の足音を物音として拾わないようにする。
 	footstep.source = mOwner;

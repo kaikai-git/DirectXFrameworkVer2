@@ -1,4 +1,5 @@
-﻿#include "Television.h"
+﻿#include "Transform.h"
+#include "Television.h"
 #include "TelevisionScreenRenderer.h"
 #include "GameObject.h"
 #include "SceneManager.h"
@@ -83,7 +84,15 @@ void Television::SyncSound()
 	SoundManager& sound = SoundManager::GetInstance();
 	if (shouldPlay)
 	{
-		sound.PlaySE(SELabel::TV, 1.0f, mOwner);
+		// テレビは敵への通知を行わず、点灯中は視点に追従して聞こえる向きを更新する。
+		std::unique_ptr<SpatialSound> spatial;
+		if (mTransform && SpatialSound::Listener().player)
+		{
+			// テレビの原点は底面にあるため、テレビ台の上にある画面中央付近から鳴らす。
+			constexpr float speakerHeight = 5.0f;
+			spatial = std::make_unique<SpatialSound>(mTransform->GetWorldPosition(), mOwner->GetUUID(), 150.0f, true, speakerHeight);
+		}
+		sound.PlaySE(SELabel::TV, 1.0f, mOwner, FootstepSurface::Original, std::move(spatial));
 	}
 	else
 	{

@@ -17582,6 +17582,258 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "6239ec39-b377-4f27-921a-9da3d0178a05"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 34.9225,
+                        "y": -5.0,
+                        "z": 1.411
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 0,
+                    "Size": {
+                        "x": 293.469,
+                        "y": 30.0,
+                        "z": 244.174
+                    },
+                    "Surface": 1,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_HallWood",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "686b98ae-0e79-573a-9c04-ba409bec80e7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 52.54,
+                        "y": -5.0,
+                        "z": 165.763
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 5,
+                    "Size": {
+                        "x": 113.42,
+                        "y": 30.0,
+                        "z": 84.53
+                    },
+                    "Surface": 2,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_KitchenTile",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1aa8961e-4c87-5d1b-8f72-2003542e9178"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": -80.354,
+                        "y": -5.0,
+                        "z": 68.949
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 5,
+                    "Size": {
+                        "x": 62.916,
+                        "y": 30.0,
+                        "z": 109.098
+                    },
+                    "Surface": 0,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_BedroomOriginal",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1bf9161f-bc1d-5e9b-9043-4dbf3e46ddbc"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 231.4785,
+                        "y": -5.0,
+                        "z": 92.396
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 5,
+                    "Size": {
+                        "x": 102.515,
+                        "y": 30.0,
+                        "z": 64.792
+                    },
+                    "Surface": 4,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_CellMetal",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "35b8dde6-f195-58cf-971b-38a4f5651733"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 67.413,
+                        "y": -5.0,
+                        "z": 14.679
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 5,
+                    "Size": {
+                        "x": 153.438,
+                        "y": 30.0,
+                        "z": 139.314
+                    },
+                    "Surface": 3,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_LivingCarpet",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a1c229c5-97e7-5feb-b939-f886f04fbfd5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "11cdaa0e-c6630e23-f4ea1f45-b6a412b0",
+                    "Position": {
+                        "x": 231.4785,
+                        "y": -5.0,
+                        "z": 1.225
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Priority": 5,
+                    "Size": {
+                        "x": 102.515,
+                        "y": 30.0,
+                        "z": 117.55
+                    },
+                    "Surface": 5,
+                    "Type": "FootstepSurfaceVolume"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Footsteps_ServiceConcrete",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3d3bcf2f-ec60-5402-a197-cdf14ab2a847"
         }
     ]
 }
