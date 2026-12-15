@@ -19,7 +19,7 @@
 #include "Render/Particle/ParticleSystem.h"
 #include "Physics/RandomUtility.h"
 #include "Renderer.h"
-#include "ResourceManager.h"
+#include "StaticMesh.h"
 #include "SceneManager.h"
 #include "SkeletalMeshRenderer.h"
 #include "Animation/Animator.h"
@@ -993,14 +993,13 @@ namespace
 		Require(scene != nullptr && manager.IsEditMode(), "ParticleScene must load in Edit");
 		scene->StartEditor();
 
-		// 床の材質はテクスチャの色に照明を掛けて描かれ、テクスチャが無いと黒くなるため、白いテクスチャ付きで読み込めることを確かめる。
-		const std::string floorModelPath = AssetRegistry::GetInstance().GetModelPath("ParticleTestFloor");
-		Require(!floorModelPath.empty() && scene->FindGameObject("Floor") && scene->FindGameObject("Floor")->GetComponent<MeshRenderer>(),
-			"ParticleScene floor uses its own model");
-		const auto floorMesh = ResourceManager::LoadStaticMesh(floorModelPath, std::filesystem::path(floorModelPath).parent_path().generic_string());
+		// シーンが実際に描画する床で、照明を掛ける元の色をテクスチャから取得できることを確かめる。
+		GameObject* floor = scene->FindGameObject("Floor");
+		Require(floor && floor->GetComponent<MeshRenderer>(), "ParticleScene must have a floor renderer");
+		const auto floorMesh = floor->GetComponent<MeshRenderer>()->GetStaticMesh();
 		Require(floorMesh && !floorMesh->GetMaterials().empty() && floorMesh->GetMaterials().front().textureEnable &&
 			!floorMesh->GetTextures().empty() && floorMesh->GetTextures().front() && floorMesh->GetTextures().front()->diffuse,
-			"ParticleScene floor has the white texture");
+			"ParticleScene floor has a diffuse texture");
 
 		GameObject* sparkPreview = scene->FindGameObject("SparkPreview");
 		GameObject* dustPreview = scene->FindGameObject("DustPreview");

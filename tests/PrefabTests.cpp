@@ -277,12 +277,12 @@ int main()
 	{
 		ComponentFactory::RegisterComponents();
 		REGISTER_COMPONENT(PrefabProbe)
-		Require(PrefabUtility::IsValidPrefabName("Locker") &&
+		Require(PrefabUtility::IsValidPrefabName("Cabinet") &&
 			PrefabUtility::IsValidPrefabName("Door_01") &&
 			PrefabUtility::IsValidPrefabName("a-b"),
 			"Valid prefab names must be accepted");
 		Require(!PrefabUtility::IsValidPrefabName("") &&
-			!PrefabUtility::IsValidPrefabName("ロッカー") &&
+			!PrefabUtility::IsValidPrefabName("戸棚") &&
 			!PrefabUtility::IsValidPrefabName("../x") &&
 			!PrefabUtility::IsValidPrefabName("a b"),
 			"Empty, non-ASCII, path, and whitespace prefab names must be rejected");
@@ -306,7 +306,7 @@ int main()
 		scene->UpdateEditor(0.0f);
 
 		const auto prefabJson = PrefabUtility::BuildPrefabJson(root);
-		Require(!PrefabUtility::SavePrefab(root, "ロッカー"),
+		Require(!PrefabUtility::SavePrefab(root, "戸棚"),
 			"Japanese prefab names must be rejected before writing a file");
 		Require(prefabJson["Objects"].size() == 3, "Prefab must contain the root and two children");
 		const auto originalLocalIds = GetLocalIDs(prefabJson);

@@ -283,26 +283,26 @@ function Remove-VerifiedLighterReference([string]$observed, [string]$sceneName) 
     return $observed.Replace($playerBlock, [regex]::Replace($playerBlock, $pattern, ''))
 }
 
-# AlphaScene の操作ガイドは点火・消火の1行を増やし、その高さと文章を従来の保存値に反映する。
-function Get-LighterGuideExpectedJson([string]$original) {
+# AlphaScene の操作ガイドは瓶とライターの操作を含む11行を収め、上下に8ピクセルずつ余白を取る。
+function Get-ControlGuideExpectedJson([string]$original) {
     $size = '(?m)(^     "Size": \{\r?\n      "x": [\d.eE+\-]+,\r?\n      "y": )'
     foreach ($name in @('ControlGuide', 'ControlGuideBackground')) {
         $block = Get-SavedObjectBlock $original $name
-        $adjusted = $block -creplace ($size + '200\.0(?=\r?$)'), '${1}220.0'
+        $adjusted = $block -creplace ($size + '200\.0(?=\r?$)'), '${1}248.0'
         $original = $original.Replace($block, $adjusted)
     }
 
     $entries = @{
-        ControlGuideLabel = @('アイテム切替', '点火・消火')
-        ControlGuideKey = @('ホイール', 'L')
+        ControlGuideLabel = @('アイテム使用\nアイテム切替', '使用・投げる\n瓶を構える\nアイテム切替\n点火・消火')
+        ControlGuideKey = @('左クリック\nホイール', '左クリック\n右クリック（長押し）\nホイール\nL')
     }
     $position = '(?m)(^     "AnchoredPosition": \{\r?\n      "x": [\d.eE+\-]+,\r?\n      "y": )-92\.0(?=\r?$)'
     foreach ($name in $entries.Keys) {
         $block = Get-SavedObjectBlock $original $name
-        $adjusted = $block -creplace ($size + '190\.0(?=\r?$)'), '${1}210.0'
-        $adjusted = $adjusted -creplace $position, '${1}-102.0'
-        $lastLine, $newLine = $entries[$name]
-        $adjusted = $adjusted.Replace($lastLine + '",', $lastLine + '\n' + $newLine + '",')
+        $adjusted = $block -creplace ($size + '190\.0(?=\r?$)'), '${1}232.0'
+        $adjusted = $adjusted -creplace $position, '${1}-116.0'
+        $oldRows, $newRows = $entries[$name]
+        $adjusted = $adjusted.Replace($oldRows, $newRows)
         $original = $original.Replace($block, $adjusted)
     }
     return $original
@@ -474,7 +474,7 @@ foreach ($file in $expectedFiles) {
         }
         if ($file.Name -eq 'AlphaScene.json') {
             $expectedText = Get-LimbIKExpectedJson $expectedText
-            $expectedText = Get-LighterGuideExpectedJson $expectedText
+            $expectedText = Get-ControlGuideExpectedJson $expectedText
             $observedText = Remove-VerifiedHeldItemData $observedText $expectedText $file.Name
         }
         if ($observedText -ceq $expectedText) { continue }

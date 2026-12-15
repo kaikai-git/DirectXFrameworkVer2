@@ -1587,7 +1587,7 @@
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
                     "Specular": 0.8500000238418579,
-                    "TexPass": "Default",
+                    "TexPass": "GEO_BloodPool",
                     "Type": "RippleSurface",
                     "WaveSpeed": 7.0,
                     "Wavelength": 1.850000023841858

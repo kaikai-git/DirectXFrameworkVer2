@@ -156,7 +156,7 @@ namespace
 		const nlohmann::json sceneJson = {
 			{ "Objects", nlohmann::json::array({
 				{ { "Name", "BuiltLight" }, { "Components", nlohmann::json::array({ { { "Type", "LightComponent" } } }) } },
-				{ { "Name", "BuiltMesh" }, { "Components", nlohmann::json::array({ { { "Type", "MeshRenderer" }, { "ModelPass", "Default" } } }) } } }) } };
+				{ { "Name", "BuiltMesh" }, { "Components", nlohmann::json::array({ { { "Type", "MeshRenderer" }, { "ModelPass", "GEO_WallSwitchButton" } } }) } } }) } };
 		std::ofstream(jsonPath) << sceneJson.dump();
 
 		SceneBuilder builder;

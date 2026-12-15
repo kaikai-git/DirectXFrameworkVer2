@@ -34,7 +34,6 @@
 #include "Enemy/EnemyPeekPlanner.h"
 #include "LightComponent.h"
 #include "Player/PlayerLightExposure.h"
-#include "Environment/LockerBehaviour.h"
 #include "Environment/RoofVisibilityController.h"
 #include "Environment/WindowGlassRenderer.h"
 #include "Environment/CurtainRenderer.h"
@@ -151,7 +150,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(BloodEmitter)
     REGISTER_COMPONENT(ChoppableMeat)
     REGISTER_COMPONENT(PingPongMover)
-    REGISTER_COMPONENT(LockerBehaviour)
     REGISTER_COMPONENT(RoofVisibilityController)
     REGISTER_COMPONENT(WindowGlassRenderer)
     REGISTER_COMPONENT(CurtainRenderer)

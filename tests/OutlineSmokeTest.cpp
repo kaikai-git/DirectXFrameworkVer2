@@ -38,18 +38,18 @@ static void CheckOutlineNormals()
         Require(vertex.normal == Vector3::Zero, "Opposing normals produced invalid extrusion");
     Require(OutlineGeometry::BuildVertices({}).empty(), "Empty geometry failed");
 
-    // StaticMesh と同じ設定で、実際のロッカー本体と扉を読み込む。
-    for (const char* file : { "assets/Mesh/Locker/lockerbody.obj", "assets/Mesh/Locker/lockerdoor.obj" })
+    // StaticMesh と同じ設定で、面ごとに法線が分かれたスイッチと板を読み込む。
+    for (const char* file : { "assets/Mesh/WallPowerSwitch/GEO_WallSwitchButton.fbx", "assets/Mesh/DoorBarricadePlank/GEO_DoorBarricadePlank.fbx" })
     {
         Assimp::Importer importer;
         const auto* scene = importer.ReadFile(file,
             aiProcess_ConvertToLeftHanded | aiProcess_Triangulate | aiProcess_PreTransformVertices);
-        Require(scene != nullptr, "Locker import failed");
+        Require(scene != nullptr, "Mesh import failed");
         std::vector<Vertex3D> source;
         for (unsigned m = 0; m < scene->mNumMeshes; ++m)
         {
             const auto* mesh = scene->mMeshes[m];
-            Require(mesh->HasNormals(), "Locker has no normals");
+            Require(mesh->HasNormals(), "Mesh has no normals");
             for (unsigned v = 0; v < mesh->mNumVertices; ++v)
             {
                 const auto& p = mesh->mVertices[v];
@@ -73,10 +73,10 @@ static void CheckOutlineNormals()
             const auto& result = outline[i];
             Require(result.position == source[i].position && result.uv == source[i].uv && result.color == source[i].color,
                 "Outline changed geometry, UV, or color");
-            Require(std::abs(result.normal.LengthSquared() - 1.0f) < 1.0e-5f, "Invalid locker outline normal");
+            Require(std::abs(result.normal.LengthSquared() - 1.0f) < 1.0e-5f, "Invalid mesh outline normal");
             const std::array<float, 3> key{ result.position.x, result.position.y, result.position.z };
             const auto [entry, inserted] = directions.emplace(key, result.normal);
-            Require(inserted || entry->second == result.normal, "Locker corner still separates during extrusion");
+            Require(inserted || entry->second == result.normal, "Mesh corner still separates during extrusion");
             if ((result.normal - source[i].normal).LengthSquared() > 1.0e-6f) ++changed;
         }
         Require(changed > 0, "Test asset did not exercise split normals");
@@ -116,7 +116,7 @@ int main()
             D3D11_VIEWPORT viewport{ 0, 0, float(Size), float(Size), 0, 1 };
             context->RSSetViewports(1, &viewport);
 
-            // ロッカーの症状を再現するため、面ごとに異なる法線を持つ箱の角を作る。
+            // 輪郭線の隙間を再現するため、面ごとに異なる法線を持つ箱の角を作る。
             std::vector<Vertex3D> corners;
             for (int z = 0; z < 2; ++z)
                 for (int y = 0; y < 2; ++y)

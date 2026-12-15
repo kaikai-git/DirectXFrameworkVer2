@@ -380,23 +380,6 @@
                     "Type": "FirstPersonCamera"
                 },
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": false,
-                    "IncludeInNavMeshBake": true,
-                    "ModelPass": "Default",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Default",
-                    "Type": "MeshRenderer"
-                },
-                {
                     "Enable": true,
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
@@ -437,23 +420,6 @@
                     "LookSensitivity": 0.15000000596046448,
                     "MoveSpeed": 30.0,
                     "Type": "SceneCameraController"
-                },
-                {
-                    "CastShadow": true,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "IncludeInNavMeshBake": true,
-                    "ModelPass": "Balloon",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Balloon",
-                    "Type": "MeshRenderer"
                 },
                 {
                     "Enable": true,
@@ -1229,7 +1195,7 @@
                     },
                     "Size": {
                         "x": 262.0,
-                        "y": 220.0
+                        "y": 248.0
                     },
                     "StretchToParent": false,
                     "Type": "RectTransform"
@@ -1270,7 +1236,7 @@
                     },
                     "Size": {
                         "x": 262.0,
-                        "y": 220.0
+                        "y": 248.0
                     },
                     "StretchToParent": false,
                     "Type": "RectTransform"
@@ -1303,7 +1269,7 @@
                     },
                     "AnchoredPosition": {
                         "x": -121.0,
-                        "y": -102.0
+                        "y": -116.0
                     },
                     "Enable": true,
                     "FitRootToScreen": false,
@@ -1314,7 +1280,7 @@
                     },
                     "Size": {
                         "x": 90.0,
-                        "y": 210.0
+                        "y": 232.0
                     },
                     "StretchToParent": false,
                     "Type": "RectTransform"
@@ -1345,7 +1311,7 @@
                     },
                     "AnchoredPosition": {
                         "x": -25.0,
-                        "y": -102.0
+                        "y": -116.0
                     },
                     "Enable": true,
                     "FitRootToScreen": false,
@@ -1356,7 +1322,7 @@
                     },
                     "Size": {
                         "x": 146.0,
-                        "y": 210.0
+                        "y": 232.0
                     },
                     "StretchToParent": false,
                     "Type": "RectTransform"

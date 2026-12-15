@@ -212,7 +212,6 @@
     <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp" />
     <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
-    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
     <ClCompile Include="Source\AI\StateAlert.cpp" />
     <ClCompile Include="Source\AI\StateAttack.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
@@ -454,7 +453,6 @@
     <ClInclude Include="Source\Component\Player\PlayerDetector.h" />
     <ClInclude Include="Source\System\Render\UI\UIDefine.h" />
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h" />
-    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
     <ClInclude Include="Source\AI\StateAlert.h" />
     <ClInclude Include="Source\AI\StateAttack.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h" />

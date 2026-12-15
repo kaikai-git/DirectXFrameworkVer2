@@ -56,24 +56,6 @@
         },
         {
             "AffectsGameplay": false,
-            "AssetKey": "SE_CloseLocker",
-            "BaseVolume": 1.0,
-            "EventType": 0,
-            "Label": "CloseLocker",
-            "Loop": false,
-            "MaxDistance": 10.0
-        },
-        {
-            "AffectsGameplay": false,
-            "AssetKey": "SE_OpenLocker",
-            "BaseVolume": 1.0,
-            "EventType": 0,
-            "Label": "OpenLocker",
-            "Loop": false,
-            "MaxDistance": 10.0
-        },
-        {
-            "AffectsGameplay": false,
             "AssetKey": "SE_Cancel",
             "BaseVolume": 1.0,
             "EventType": 0,

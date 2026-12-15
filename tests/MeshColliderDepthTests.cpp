@@ -3,6 +3,7 @@
 #include "GameObject.h"
 #include "MeshCollider.h"
 #include "MeshRenderer.h"
+#include "StaticMesh.h"
 #include "Renderer.h"
 #include "TestSupport.h"
 #include "Transform.h"
@@ -20,16 +21,23 @@ namespace
     constexpr float DepthTolerance = 0.0001f;
 
     /**
-     * @brief 一辺2の立方体（上面がy=1）のモデルを持つMeshColliderを、指定した拡大率で用意する
+     * @brief 指定した高さに上面が来るように直方体のMeshColliderを用意する
      * @param floor モデルと当たり判定を付けるGameObject
-     * @param scale 立方体の拡大率。上面の高さはこの値になる
+     * @param topY ワールド空間での上面の高さ
      * @return 当たり判定を組み立て終えたMeshCollider
+     * @details
+     * - 直方体の上面の高さをメッシュの境界から取得する
+     * - 指定した高さに合わせて全軸を同じ倍率で拡大した後、MeshColliderを構築する
      */
-    MeshCollider* CreateCubeCollider(GameObject& floor, float scale)
+    MeshCollider* CreateFloorCollider(GameObject& floor, float topY)
     {
+        auto* renderer = floor.AddComponent<MeshRenderer>();
+        renderer->SetModel("GEO_WallSwitchButton", "GEO_WallSwitchButton");
+        const auto mesh = renderer->GetStaticMesh();
+        Require(mesh && mesh->GetBounds().max.y > 0.0f, "The box must have a positive top height");
+        // カプセルの半径と距離を同じ倍率でローカル空間に変換できるよう、全軸の拡大率をそろえる。
+        const float scale = topY / mesh->GetBounds().max.y;
         floor.GetTransform()->SetLocalScale(scale, scale, scale);
-        floor.AddComponent<MeshRenderer>()->SetModel("ParticleTestFloor", "ParticleTestFloor");
-        Require(floor.GetComponent<MeshRenderer>()->GetStaticMesh() != nullptr, "The cube model must load");
         auto* collider = floor.AddComponent<MeshCollider>();
         // MeshColliderは同じGameObjectのMeshRendererから三角形を集めるため、Edit開始時の処理で組み立てる。
         collider->StartEditor();
@@ -37,7 +45,7 @@ namespace
     }
 
     /**
-     * @brief 立方体の真上に立てたカプセルの押し出し深さが、半径と上面までの距離の差になることを確かめる
+     * @brief 直方体の真上に立てたカプセルの押し出し深さが、半径と上面までの距離の差になることを確かめる
      * @param collider 判定するMeshCollider
      * @param bottomY カプセルの中心線の下端の高さ
      * @param radius カプセルの半径
@@ -80,7 +88,7 @@ int main()
 
         {
             GameObject floor;
-            const MeshCollider* collider = CreateCubeCollider(floor, 1.0f);
+            const MeshCollider* collider = CreateFloorCollider(floor, 1.0f);
             // 上面まで0.5（1より短い距離）。距離の2乗0.25を距離として引くと、深さを0.75と多く見積もってしまう。
             CheckDepth(*collider, 1.5f, 1.0f, 0.5f, "Short distance");
             // 上面まで2（1より長い距離）。距離の2乗4を引くと深さが負になり、重なっているのに0として扱われてしまう。
@@ -88,8 +96,8 @@ int main()
         }
         {
             GameObject floor;
-            const MeshCollider* collider = CreateCubeCollider(floor, 2.0f);
-            // 2倍の立方体の上面はy=2。ワールドで1離れていても、Meshのローカル空間では0.5になる。
+            const MeshCollider* collider = CreateFloorCollider(floor, 2.0f);
+            // 上面をy=2まで引き上げると、同じワールド空間の距離に対するローカル空間の距離は前のテストの半分になる。
             // ローカルの距離に拡大率を掛けてワールドへ戻してから、半径との差を求めることを確かめる。
             CheckDepth(*collider, 3.0f, 1.5f, 0.5f, "Scaled mesh");
         }

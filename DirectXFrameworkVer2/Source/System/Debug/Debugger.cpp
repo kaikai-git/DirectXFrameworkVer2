@@ -190,10 +190,52 @@ void Debugger::SetMouseInputEnabled(bool isEnabled)
     }
 }
 
+/** @brief GameViewの初回表示に使うエディタのパネル配置をまとめる */
+namespace
+{
+    /**
+     * @brief ゲーム画面の中央と右上を空け、シーン操作と各種設定のパネルをドッキングする
+     * @param dockSpaceID GameView全体を覆うドッキング領域のID
+     * @details
+     * - 保存済みの配置があれば、ImGuiが復元した配置をそのまま使う
+     * - 左側をSceneListとHierarchyに分け、下側にInspectorと設定用のタブを配置する
+     */
+    void SetupDefaultLayout(ImGuiID dockSpaceID)
+    {
+        // パネルをすべて切り離した配置もユーザーが保存できるため、分割の有無だけでは初回と判定できない。
+        const ImGuiDockNode* root = ImGui::DockBuilderGetNode(dockSpaceID);
+        if (!root || root->IsSplitNode() || ImGui::FindWindowSettingsByID(ImHashStr("SceneList")))
+        {
+            return;
+        }
+
+        // 画面サイズに合わせて領域を分け、プレイ中の照準と右上の操作ガイドにパネルが重ならないようにする。
+        ImGuiID mainArea;
+        const ImGuiID left = ImGui::DockBuilderSplitNode(dockSpaceID, ImGuiDir_Left, 0.20f, nullptr, &mainArea);
+        ImGuiID hierarchy;
+        const ImGuiID sceneList = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.48f, nullptr, &hierarchy);
+        const ImGuiID bottom = ImGui::DockBuilderSplitNode(mainArea, ImGuiDir_Down, 0.32f, nullptr, nullptr);
+        ImGuiID settings;
+        const ImGuiID inspector = ImGui::DockBuilderSplitNode(bottom, ImGuiDir_Right, 0.36f, nullptr, &settings);
+
+        ImGui::DockBuilderDockWindow("SceneList", sceneList);
+        ImGui::DockBuilderDockWindow("Hierarchy", hierarchy);
+        ImGui::DockBuilderDockWindow("Inspector", inspector);
+        // 設定パネルは表示言語が変わっても同じタブに復元できるよう、各Beginの「###」以降のIDを使う。
+        ImGui::DockBuilderDockWindow("###Performance", settings);
+        ImGui::DockBuilderDockWindow("###Sound Database", settings);
+        ImGui::DockBuilderDockWindow("###LightSetting", settings);
+        ImGui::DockBuilderDockWindow("###Shadow Settings", settings);
+        ImGui::DockBuilderDockWindow("###PostProcess", settings);
+        ImGui::DockBuilderFinish(dockSpaceID);
+    }
+}
+
 /**
  * @details
  * - 初期化前・デバッグ表示が無効・F1で隠している間は、ImGuiのフレームを開始せずに終了する
- * - ImGuiのフレームを開始し、ドッキング用の領域とGizmoのフレームを準備する
+ * - ImGuiのフレームを開始し、初回は保存済みの配置がなければ各パネルをドッキングする
+ * - Gizmoのフレームを準備する
  * - Edit中ならCtrl+Sでシーンを保存する
  * - 負荷表示・音・ライト・影・ポストプロセスの設定ウィンドウと、Hierarchy・Inspectorを表示する
  */
@@ -211,13 +253,13 @@ void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* viewCamera)
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
 
-    ImGuiDockNodeFlags dockspaceFlags = ImGuiDockNodeFlags_PassthruCentralNode;
-
-
-    // 第1引数 (ImGuiID): 0 （メインビューポートを対象にする場合は 0 でOK）
-    // 第2引数 (const ImGuiViewport*): ImGui::GetMainViewport() （メインの画面）
-    // 第3引数 (ImGuiDockNodeFlags): 設定したフラグ
-    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspaceFlags);
+    // ImGuiがNewFrameで保存済みの設定を読み込んだ後、各パネルを開く前に初期配置を決める。
+    const ImGuiID dockSpaceID = ImGui::DockSpaceOverViewport(
+        0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
+    if (ImGui::GetFrameCount() == 1 && dockSpaceID != 0)
+    {
+        SetupDefaultLayout(dockSpaceID);
+    }
 
     ImGuizmo::BeginFrame();
 
@@ -625,9 +667,6 @@ void Debugger::SelectObjectAtCursor(const std::vector<GameObject*>& objects, Cam
  */
 void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 {
-    // ImGui ウィンドウ
-    ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("Hierarchy");
 
 
@@ -708,8 +747,6 @@ void Debugger::DrawObjectTree(GameObject* obj)
  */
 void Debugger::ShowInspector(CameraComponent* viewCamera)
 {
-    ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowPos(ImVec2(270, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("Inspector");
 
     if (mSelectedObject != nullptr && mSelectedObject->IsDestroyed())
@@ -820,9 +857,6 @@ void Debugger::ShowCurrentSceneName()
         return;
     }
 
-    // ImGui ウィンドウ
-    ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowPos(ImVec2(20, 10), ImGuiCond_FirstUseEver);
     ImGui::Begin("SceneList");
 
     SceneManager& sceneManager = SceneManager::GetInstance();

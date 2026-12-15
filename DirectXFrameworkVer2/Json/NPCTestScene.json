@@ -381,23 +381,6 @@
                     "Type": "FirstPersonCamera"
                 },
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": false,
-                    "IncludeInNavMeshBake": true,
-                    "ModelPass": "Default",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Default",
-                    "Type": "MeshRenderer"
-                },
-                {
                     "Enable": true,
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
@@ -438,23 +421,6 @@
                     "LookSensitivity": 0.15000000596046448,
                     "MoveSpeed": 30.0,
                     "Type": "SceneCameraController"
-                },
-                {
-                    "CastShadow": true,
-                    "DrawMesh": false,
-                    "Enable": true,
-                    "IncludeInNavMeshBake": true,
-                    "ModelPass": "Balloon",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "Balloon",
-                    "Type": "MeshRenderer"
                 },
                 {
                     "Enable": true,

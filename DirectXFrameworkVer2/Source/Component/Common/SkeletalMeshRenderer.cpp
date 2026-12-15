@@ -133,9 +133,9 @@ void SkeletalMeshRenderer::SetModel(const std::string& modelKey)
 	{
 		mMesh.reset();
 		mPoseSource->mesh.reset();
-		// 初期値のDefaultはシーンのモデルキーを読む前にも設定されるため、未選択として扱う。
+		// シーンのモデルキーを読み込む前は未選択なので、空のキーを読み込みエラーに含めない。
 		mModelLoadStatus = SkeletalModelLoadStatus::NotSelected;
-		if (!modelKey.empty() && modelKey != "Default")
+		if (!modelKey.empty())
 		{
 			mModelLoadStatus = SkeletalModelLoadStatus::KeyNotFound;
 			std::cerr << "Skeletal model [" << modelKey << "]: " << GetModelLoadErrorMessage(mModelLoadStatus) << '\n';

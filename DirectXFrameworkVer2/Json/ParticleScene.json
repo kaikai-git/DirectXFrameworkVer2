@@ -84,7 +84,7 @@
                     "CastShadow": false,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "ParticleTestFloor",
+                    "ModelPass": "GEO_CellScuffedDeck",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -93,16 +93,16 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "ParticleTestFloor",
+                    "TexPass": "GEO_CellScuffedDeck",
                     "Type": "MeshRenderer"
                 },
                 {
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
-                        "y": -0.5,
-                        "z": 0.0
+                        "x": -60.0,
+                        "y": 0.0,
+                        "z": -60.0
                     },
                     "Rotation": {
                         "w": 1.0,
@@ -111,24 +111,24 @@
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 60.0,
-                        "y": 0.5,
-                        "z": 60.0
+                        "x": 12.5,
+                        "y": 1.0,
+                        "z": 25.0
                     },
                     "Type": "Transform"
                 },
                 {
                     "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "x": 4.8,
+                        "y": -0.5,
+                        "z": 2.4
                     },
                     "DrawCollider": false,
                     "Enable": true,
                     "Size": {
-                        "x": 2.0,
-                        "y": 2.0,
-                        "z": 2.0
+                        "x": 9.6,
+                        "y": 1.0,
+                        "z": 4.8
                     },
                     "Type": "BoxCollider"
                 }

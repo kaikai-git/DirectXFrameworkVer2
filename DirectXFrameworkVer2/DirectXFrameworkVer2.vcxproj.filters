@@ -184,9 +184,6 @@
     <ClCompile Include="Source\Component\Item\HealingItem.cpp">
       <Filter>Component\Item</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp">
-      <Filter>Component\Environment</Filter>
-    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -866,9 +863,6 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Item\HealingItem.h">
       <Filter>Component\Item</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h">
-      <Filter>Component\Environment</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>

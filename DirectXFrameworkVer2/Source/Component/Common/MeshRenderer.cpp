@@ -13,11 +13,9 @@
 #include <cmath>
 
 /**
- * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
- * @param owner 所有するゲームオブジェクト
- * @param updateOrder 更新順序
- * @param modelFile 初期モデルキー
- * @param texDirectory 初期テクスチャキー
+ * @details
+ * - Inspector と JSON で共有する描画設定を登録する
+ * - 初期モデルのキーを指定された場合だけメッシュを読み込む
  */
 MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
@@ -31,7 +29,11 @@ MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string model
 	RegisterColor4Property("OutlineColor", "輪郭線の色", mOutlineColor, PropertyFlags::Default, true);
 
 
-	SetModel(modelFile, texDirectory);
+	// シーンから生成する場合は、LoadComponentでモデルが決まるまで読み込みを待つ。
+	if (!modelFile.empty())
+	{
+		SetModel(modelFile, texDirectory);
+	}
 	
 }
 
@@ -78,7 +80,7 @@ void MeshRenderer::SetUnlit(bool unlit)
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mDrawMesh || !mShader.IsValid())
+	if (!mDrawMesh || !mShader.IsValid() || !mStaticMesh)
 	{
 		return;
 	}
@@ -226,16 +228,26 @@ void MeshRenderer::SetOutlineWidth(float width)
 }
 
 /**
- * @brief 描画するモデルをセットする
- *
- * @param modelKey　モデルのキー名前
- * @param texKey	テクスチャのキー名
+ * @details
+ * - 選択したキーを記録し、未選択なら描画とレイ判定に使うメッシュを外して終了する
+ * - モデルのパスを解決し、メッシュを読み込めなければ終了する
+ * - 頂点とインデックスのバッファを作成し、シェーダーの準備に失敗した場合は終了する
+ * - サブセットに対応するテクスチャとマテリアルを設定する
  */
 void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
-	////現在のキーを保存
 	mCurrentModelKey = modelKey;
 	mCurrentTexKey = texKey;
+
+	if (modelKey.empty())
+	{
+		mStaticMesh.reset();
+		mSubsets.clear();
+		mMaterials.clear();
+		mTextures.clear();
+		mIndexNum = 0;
+		return;
+	}
 
 	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(mCurrentModelKey);
 

@@ -16,6 +16,7 @@ using namespace DirectX::SimpleMath;
 
 class StaticMesh;
 class Transform;
+/** @brief 静的メッシュの描画と影の生成を行い、画面上の選択に使うレイ判定を提供する */
 class MeshRenderer : public Component, public IShadowCaster
 {
 	DECLARE_COMPONENT(MeshRenderer)
@@ -36,8 +37,8 @@ private:
    std::vector<std::shared_ptr<Texture::TextureType>>mTextures;  //テクスチャ
 
 
-   std::string mCurrentModelKey = "Default";
-   std::string mCurrentTexKey = "Default";
+   std::string mCurrentModelKey;
+   std::string mCurrentTexKey;
    bool mDrawMesh = true;
    bool mIsIncludedInNavMeshBake = true;
    // 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
@@ -60,7 +61,14 @@ protected:
 	virtual bool BindDrawShader();
 
 public:
-    MeshRenderer(GameObject* owner, int updateOrder = 0, std::string modelFile = "Default", std::string texDirectory = "Default");
+    /**
+     * @brief 描画設定を登録し、モデルを指定した場合だけ描画に必要なリソースを準備する
+     * @param owner 所有するGameObject
+     * @param updateOrder 更新順序
+     * @param modelFile 初期モデルのアセットキー。空なら未選択
+     * @param texDirectory 保存用のテクスチャキー
+     */
+    MeshRenderer(GameObject* owner, int updateOrder = 0, std::string modelFile = {}, std::string texDirectory = {});
     ~MeshRenderer();
     void Draw(Renderer* renderer)override;
 	/**
@@ -68,7 +76,12 @@ public:
 	 * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
 	 */
 	void DrawShadow(ShadowRenderer& shadowRenderer) override;
-    void SetModel(std::string modelFile, std::string texDirectory);
+    /**
+     * @brief 描画する静的メッシュを変更する
+     * @param modelKey モデルのアセットキー。空ならモデルの選択を解除する
+     * @param texKey 保存用のテクスチャキー
+     */
+    void SetModel(std::string modelKey, std::string texKey);
     void LoadComponent(const nlohmann::json& compJson)override;       //コンポーネント情報の読み込み
     std::shared_ptr<StaticMesh> GetStaticMesh() { return mStaticMesh; }
     /**

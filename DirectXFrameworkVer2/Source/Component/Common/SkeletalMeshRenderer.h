@@ -41,7 +41,7 @@ public:
 	SkeletalMeshRenderer(
 		GameObject* owner,
 		int updateOrder = 0,
-		const std::string& modelKey = "Default"
+		const std::string& modelKey = {}
 	);
 
 	/**
@@ -139,7 +139,7 @@ private:
 	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;
 	Shader mShader;
 
-	std::string mCurrentModelKey = "Default";
+	std::string mCurrentModelKey;
 	SkeletalModelLoadStatus mModelLoadStatus = SkeletalModelLoadStatus::NotSelected;
 	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルのキー。次回更新で適用する
 	std::shared_ptr<const HumanoidRigAsset> mRigEditSource;	///< Inspector が編集を始めた時点の共有データ

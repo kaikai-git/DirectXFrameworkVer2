@@ -3,6 +3,7 @@
 #include "EditorPicking.h"
 #include "GameObject.h"
 #include "MeshRenderer.h"
+#include "StaticMesh.h"
 #include "Renderer.h"
 #include "TestSupport.h"
 #include "Transform.h"
@@ -55,17 +56,26 @@ namespace
 	}
 
 	/**
-	 * @brief 一辺2の立方体（-1〜1）のモデルを付けたGameObjectを、指定した位置と拡大率で用意する
+	 * @brief ピッキングの判定に使う一辺2の立方体を指定の位置と拡大率で配置する
 	 * @param object モデルを付けるGameObject
 	 * @param position 立方体の中心
 	 * @param scale 立方体の拡大率
+	 * @details
+	 * - 原点を中心とする直方体のメッシュを読み込み、各軸の長さを求める
+	 * - 各辺が基準の長さになるように拡大率を補正して配置する
 	 */
 	void SetupCube(GameObject& object, const Vector3& position, const Vector3& scale)
 	{
+		auto* renderer = object.AddComponent<MeshRenderer>();
+		renderer->SetModel("GEO_WallSwitchButton", "GEO_WallSwitchButton");
+		const auto mesh = renderer->GetStaticMesh();
+		Require(mesh != nullptr, "The box model must load");
+		const auto& bounds = mesh->GetBounds();
+		// 各軸の半幅を1にそろえてから、テストで指定する反転や縮小を適用する。
+		const Vector3 halfSize = (bounds.max - bounds.min) * 0.5f;
+		Require(halfSize.x > 0 && halfSize.y > 0 && halfSize.z > 0, "The box needs three nonzero dimensions");
 		object.GetTransform()->SetLocalPosition(position);
-		object.GetTransform()->SetLocalScale(scale.x, scale.y, scale.z);
-		object.AddComponent<MeshRenderer>()->SetModel("ParticleTestFloor", "ParticleTestFloor");
-		Require(object.GetComponent<MeshRenderer>()->GetStaticMesh() != nullptr, "The cube model must load");
+		object.GetTransform()->SetLocalScale(scale.x / halfSize.x, scale.y / halfSize.y, scale.z / halfSize.z);
 	}
 
 	/**
