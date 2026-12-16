@@ -1,0 +1,67 @@
+{
+    "DisplayName": "アンティークのサイドテーブル",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_AntiqueSideTable",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_AntiqueSideTable",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 76.55564880371094,
+                        "y": -10.592159271240234,
+                        "z": 50.071388244628906
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.1922500133514404,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.0178825855255127,
+                        "y": 2.384500026702881,
+                        "z": 1.937406063079834
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "AntiqueSideTablePrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "92f1024b-dfdc-40c8-9d23-ee1be48d35b1"
+        }
+    ]
+}

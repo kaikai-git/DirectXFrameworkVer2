@@ -1,0 +1,22 @@
+{
+    "AirDrag": 2.6,
+    "BlendMode": 1,
+    "Brightness": 1.0,
+    "CollideWithFloor": false,
+    "EndColor": [0.29, 0.24, 0.19, 0.0],
+    "EndSizeScale": 2.4,
+    "FadeInRatio": 0.07,
+    "FadeOutExponent": 1.2,
+    "Gravity": -2.0,
+    "MaxLifetime": 1.5,
+    "MaxSize": 10.5,
+    "MaxSpeed": 10.0,
+    "MinLifetime": 0.9,
+    "MinSize": 5.5,
+    "MinSpeed": 4.0,
+    "RandomRotation": false,
+    "RenderMode": 0,
+    "SpreadAngle": 82.0,
+    "StartColor": [0.39, 0.33, 0.26, 0.27],
+    "Texture": ""
+}

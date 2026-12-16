@@ -1,0 +1,109 @@
+{
+    "DisplayName": "汚れたベッド",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_DirtyBed",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_DirtyBed",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 1.2817,
+                        "z": 0.0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 4.6498,
+                        "y": 2.5633,
+                        "z": 6.2593
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BedPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "534bab59-c9f9-46d8-90de-dfdcb3c6f5a7",
+                    "Position": {
+                        "x": 2.25,
+                        "y": 2.05,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071067811865476,
+                        "x": 0.0,
+                        "y": -0.7071067811865476,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "LookOffset": {
+                        "x": 6.0,
+                        "y": -9.0,
+                        "z": 20.0
+                    },
+                    "PeekEnabled": true,
+                    "TriggerRadius": 15.0,
+                    "Type": "PeekPointComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PeekPoint_LongSide",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "202583e7-2afd8730-9d9dcb97-589a97e9"
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+  "scale_baked": 2.9806246757507324,
+  "stats": {
+    "GEO_KitchenSink_002": {
+      "vertices": 84,
+      "triangles": 100,
+      "dimensions_blender_xyz": [
+        4.5901618003845215,
+        2.0909082889556885,
+        3.6574037075042725
+      ]
+    },
+    "COL_KitchenSink_002": {
+      "vertices": 8,
+      "triangles": 12,
+      "dimensions_blender_xyz": [
+        4.5901618003845215,
+        2.026824712753296,
+        2.6825621128082275
+      ]
+    }
+  }
+}

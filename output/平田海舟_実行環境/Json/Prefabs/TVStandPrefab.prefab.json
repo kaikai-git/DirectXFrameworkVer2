@@ -1,0 +1,98 @@
+{
+    "DisplayName": "テレビ台",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_TVStand",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.8,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.03,
+                    "TexPass": "GEO_TVStand",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TVStandPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "a138c96b-0dab-4d71-94d3-417da6c2bbd5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": false,
+                    "Enable": true,
+                    "ModelPass": "COL_TVStand",
+                    "OutlineEnabled": false,
+                    "TexPass": "COL_TVStand",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "a138c96b-0dab-4d71-94d3-417da6c2bbd5",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": false,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TVStandCollision",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "19c2e62a-0540-4735-975d-266c818f990b"
+        }
+    ]
+}

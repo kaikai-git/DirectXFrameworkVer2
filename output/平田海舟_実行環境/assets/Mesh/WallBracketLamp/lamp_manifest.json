@@ -1,0 +1,40 @@
+{
+  "stats": {
+    "GEO_WallLampFixture_001": {
+      "vertices": 52,
+      "polygon_corners": 140,
+      "triangles": 70
+    },
+    "GEO_WallLampBulb_001": {
+      "vertices": 14,
+      "polygon_corners": 60,
+      "triangles": 24
+    },
+    "COL_WallBracketLamp_001": {
+      "vertices": 8,
+      "polygon_corners": 24,
+      "triangles": 12
+    }
+  },
+  "scale_baked": 2.9806246757507324,
+  "design_bounds_xyz_m": [
+    [
+      -0.12557368354874363,
+      -0.365,
+      -0.085
+    ],
+    [
+      0.12557368354874363,
+      0,
+      0.13966771960258484
+    ]
+  ],
+  "bulb_center_blender": [
+    0,
+    -0.6557374286651612,
+    -0.050670619487762456
+  ],
+  "mount_origin_ja": "壁側の台座中央。Blender -Y方向へ張り出す。",
+  "emission_enabled": false,
+  "texture_source": "BareBulbCeilingLamp_v01"
+}

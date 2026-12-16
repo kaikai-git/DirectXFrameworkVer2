@@ -1,0 +1,68 @@
+{
+    "Events": [
+        {
+            "Time": 1.7333333492279053,
+            "Name": "PlaySE",
+            "StringParameter": "CuttingA",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 1.7333333492279053,
+            "Name": "Chop",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 3.299999952316284,
+            "Name": "PlaySE",
+            "StringParameter": "CuttingB",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 3.299999952316284,
+            "Name": "Chop",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 4.800000190734863,
+            "Name": "PlaySE",
+            "StringParameter": "CuttingA",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 4.800000190734863,
+            "Name": "Chop",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 8.866666793823242,
+            "Name": "PlaySE",
+            "StringParameter": "CuttingB",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        },
+        {
+            "Time": 8.866666793823242,
+            "Name": "Chop",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false
+        }
+    ]
+}

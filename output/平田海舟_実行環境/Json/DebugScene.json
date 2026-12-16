@@ -1,0 +1,561 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "DeathDropDistance": 3.0,
+                    "DeathRollAngle": 90.0,
+                    "DeathTransitionDuration": 0.800000011920929,
+                    "Enable": true,
+                    "InvertY": false,
+                    "LookSpeed": 120.0,
+                    "MaxPitch": 89.0,
+                    "MinPitch": -89.0,
+                    "MouseLookSensitivity": 0.15000000596046448,
+                    "Type": "FirstPersonCamera"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "f1d91ba3-8c1a-4897-bc2a-8a1bc170962e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 16.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera0",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2b717afc-a9ef-4072-89d7-a7ed1ee63206"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 30.0,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -4.886750221252441,
+                        "y": 33.488311767578125,
+                        "z": -66.07362365722656
+                    },
+                    "Rotation": {
+                        "w": 0.9731781482696533,
+                        "x": 0.23004919290542603,
+                        "y": 0.0012718455400317907,
+                        "z": -0.00030065103783272207
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Camera1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "80abfdab-2bdc-4901-96ff-9ae6570224eb"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 36.0,
+                        "y": -10.307411193847656,
+                        "z": 115.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071068286895752,
+                        "x": 0.0,
+                        "y": 0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 9.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Height": 18.0,
+                    "Radius": 2.0,
+                    "Type": "CapsuleCollider"
+                },
+                {
+                    "CollisionSkinWidth": 0.05000000074505806,
+                    "DashMoveSpeed": 40.0,
+                    "Enable": true,
+                    "PlayerCamera": "2b717afc-a9ef-4072-89d7-a7ed1ee63206",
+                    "SquatMoveSpeed": 10.0,
+                    "Type": "PlayerMover",
+                    "WalkMoveSpeed": 18.0,
+                    "squatHeight": 5.0,
+                    "squattingCollisionHeight": 6.0,
+                    "standingCollisionHeight": 18.0,
+                    "standingHeight": 16.0
+                },
+                {
+                    "Enable": true,
+                    "MaxHealth": 3,
+                    "Type": "PlayerHealth"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerDamageVignette"
+                },
+                {
+                    "BloodCount": 40,
+                    "BloodEffect": "BloodSplatter",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.3,
+                    "TowardTargetBias": 0.5,
+                    "Type": "BloodEmitter",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": 0.0,
+                        "y": -0.8,
+                        "z": 3.0
+                    },
+                    "WoundSpace": 2
+                }
+            ],
+            "Layer": 1,
+            "Name": "Player",
+            "Space": 0,
+            "Tag": 1,
+            "Uuid": "f1d91ba3-8c1a-4897-bc2a-8a1bc170962e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "house_floorplan_BODY",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "house_floorplan_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 59.5,
+                        "y": 0.0,
+                        "z": -80.5999984741211
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "DrawCollider": true,
+                    "DrawMeshEdges": false,
+                    "Enable": true,
+                    "Type": "MeshCollider"
+                },
+                {
+                    "AgentHeight": 5.0,
+                    "AgentMaxClimb": 0.4000000059604645,
+                    "AgentMaxSlope": 45.0,
+                    "AgentRadius": 3.0,
+                    "CellHeight": 0.30000001192092896,
+                    "CellSize": 1.100000023841858,
+                    "DetailSampleDistance": 6.0,
+                    "DetailSampleMaxError": 1.0,
+                    "DrawInputGeometry": false,
+                    "DrawNavMesh": true,
+                    "EdgeMaxError": 1.2999999523162842,
+                    "EdgeMaxLength": 12.0,
+                    "Enable": true,
+                    "NavMeshFilePath": "assets/NavMesh/Stage.navmesh",
+                    "RegionMergeSize": 20.0,
+                    "RegionMinSize": 8.0,
+                    "Type": "NavMeshSurface",
+                    "VerticesPerPolygon": 6
+                }
+            ],
+            "Layer": 1,
+            "Name": "StageMap",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8cd37623-5172524f-3f809cb0-a002ddfa"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "f1d91ba3-8c1a-4897-bc2a-8a1bc170962e",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerColliderMarker"
+                },
+                {
+                    "Enable": true,
+                    "Type": "PlayerLightExposure"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PlayerMarkerCollider",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "28fee0da-3498d3d9-afacc196-2131606d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "28fee0da-3498d3d9-afacc196-2131606d",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 16.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HeadMarker",
+            "Space": 0,
+            "Tag": 3,
+            "Uuid": "48ea7a4f-8792f5b4-93a4c1ca-45054b76"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "Warden_Idle_v26",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "Enable": true,
+                    "MaxLookPitch": 40.0,
+                    "MaxLookYaw": 70.0,
+                    "NeckLookShare": 0.4,
+                    "Type": "LookAtIK"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 66.0,
+                        "y": -10.307411193847656,
+                        "z": 105.98429870605469
+                    },
+                    "Rotation": {
+                        "w": -0.7071067094802856,
+                        "x": 0.0,
+                        "y": 0.7071068286895752,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.13999822735786438,
+                        "y": 0.14000000059604645,
+                        "z": 0.13999822735786438
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 105.0,
+                        "z": 0.0
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Height": 210.0,
+                    "Radius": 25.0,
+                    "Type": "CapsuleCollider"
+                },
+                {
+                    "DrawPath": true,
+                    "Enable": true,
+                    "MoveSpeed": 15.0,
+                    "StoppingDistance": 0.10000000149011612,
+                    "Type": "NavMeshAgent"
+                },
+                {
+                    "DashFootstepInterval": 0.65,
+                    "DashSpeed": 17.6613148359152,
+                    "Enable": true,
+                    "Type": "EnemyMover",
+                    "WalkFootstepInterval": 0.6,
+                    "WalkSpeed": 13.999822735786438
+                },
+                {
+                    "DrawVision": true,
+                    "Enable": true,
+                    "EyeHeight": 19.0,
+                    "Type": "EnemyVision",
+                    "ViewAngle": 109.0,
+                    "ViewDistance": 60.0
+                },
+                {
+                    "Enable": true,
+                    "Type": "EnemyHearing"
+                },
+                {
+                    "AttackPoseTimeout": 0.5,
+                    "AttackRange": 20.0,
+                    "ChestHeight": 146.0,
+                    "Enable": true,
+                    "Type": "EnemyAttack"
+                },
+                {
+                    "Enable": true,
+                    "MinimumDistanceFactor": 0.25,
+                    "MinimumVisibility": 0.20000000298023224,
+                    "SuspicionDecrease": 0.05000000074505806,
+                    "SuspicionIncrease": 10.0,
+                    "Type": "EnemyAIController"
+                },
+                {
+                    "AttackAnimation": "Warden_Player_Overhead_v26",
+                    "PlayerAttackAnimation1": "Warden_GreatSwordSlash_A",
+                    "PlayerAttackAnimation2": "Warden_GreatSwordSlash_B",
+                    "PlayerAttackAnimation3": "Warden_OneHandSwordCombo",
+                    "Enable": true,
+                    "IdleAnimation": "Warden_Idle_v26",
+                    "RunAnimation": "Warden_DragStride_v30",
+                    "Type": "EnemyAnimator",
+                    "WalkAnimation": "Warden_DragWalk_v30"
+                },
+                {
+                    "Enable": true,
+                    "Type": "EnemyPeekPlanner"
+                },
+                {
+                    "Enable": true,
+                    "Type": "WeaponSparkEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Enemy",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "Position": {
+                        "x": 0.07458773627877235,
+                        "y": 0.6915873885154724,
+                        "z": 0.06330272369086742
+                    },
+                    "Rotation": {
+                        "w": 0.9999704675993465,
+                        "x": -0.0033104466839719696,
+                        "y": 0,
+                        "z": 0.006935767578053009
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "DrawCollider": false,
+                    "Enable": false,
+                    "Size": {
+                        "x": 0.06,
+                        "y": 0.7660353286366098,
+                        "z": 0.06
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "BoneName": "prop_cleaver",
+                    "Enable": true,
+                    "Type": "WeaponHitbox"
+                }
+            ],
+            "Layer": 1,
+            "Name": "CleaverHitbox",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f1b74938-eed0-5a53-91d5-39f46f06cf62"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.9399999976158142,
+                        0.8500000238418579
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 100.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 34.88511657714844,
+                        "y": 20.0,
+                        "z": 130.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "7e27a481-8497-4583-bed2-bcdeb2629307"
+        }
+    ]
+}
