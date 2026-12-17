@@ -16,6 +16,7 @@ enum class DebugDrawCategory
 	Light,			///< ライトの影響範囲と照度判定のRay
 	AI,				///< 敵の視界と視線判定のRay
 	AreaAwareness,	///< 敵の巡回・捜索用グリッドのノード（存在確率・未確認度の色分け）。視界などと別に表示を切り替えられるようAIから分ける
+	SmartObject,	///< SmartObjectに関するデバッグ図形
 	Other,			///< 上記に分類されないRayや移動デバッグ
 };
 

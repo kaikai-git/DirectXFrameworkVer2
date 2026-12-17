@@ -174,5 +174,5 @@ public:
 	 * @param renderer 描画中ウィンドウのRenderer
 	 */
 	void DrawDebug(Renderer* renderer) override;
-	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::AI; }
+	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::SmartObject; }
 };
