@@ -782,20 +782,23 @@ namespace
 		secondSwing.duration = 0.125f;
 		table.GetEvents().insert(table.GetEvents().begin(), secondSwing);
 		table.MarkDirty();
-		Require(table.GetHitboxRange(0.0f)->start == 0.25f && table.GetHitboxRange(0.49f)->start == 0.25f &&
-			table.GetHitboxRange(0.5f)->start == 0.625f && table.GetHitboxRange(0.625f)->end == 0.75f &&
-			table.GetHitboxRange(1.0f)->end == 0.75f, "Disjoint windows must follow clip time regardless of edit order");
-		Require(table.Save() && table.Load() && table.GetHitboxRange(0.7f)->start == 0.625f,
-			"Multiple swings must survive an event sidecar round trip");
+		// 現行の攻撃は1クリップにつき1区間。複数あるときは編集順に関係なく武器を無効にする。
+		Require(!table.GetHitboxRange(), "Disjoint duplicate Hitbox intervals must disable the weapon");
+		const auto eventCount = table.GetEvents().size();
+		Require(table.Save() && table.Load() && table.GetEvents().size() == eventCount && !table.GetHitboxRange(),
+			"Duplicate intervals must survive a round trip without enabling the weapon");
 		auto adjacentSwing = MakeEvent(0.5f, HitboxEventName);
 		adjacentSwing.duration = 0.125f;
 		table.GetEvents().push_back(adjacentSwing);
 		table.MarkDirty();
-		Require(table.GetHitboxRange(0.5f)->start == 0.5f && table.GetHitboxRange(0.625f)->start == 0.625f,
-			"Adjacent swings must use the new window at the shared endpoint");
+		Require(!table.GetHitboxRange(), "Adjacent duplicate Hitbox intervals must disable the weapon");
 		table.GetEvents().back().time = 0.375f;
 		table.MarkDirty();
 		Require(!table.GetHitboxRange(), "Overlapping Hitbox intervals must disable the weapon");
+		table.GetEvents() = {secondSwing};
+		table.MarkDirty();
+		Require(table.GetHitboxRange() && table.GetHitboxRange()->start == 0.625f && table.GetHitboxRange()->end == 0.75f,
+			"Keeping one interval must restore the weapon");
 		table.GetEvents() = {MakeEvent(0.0f, HitboxEventName), MakeEvent(0.0f, "Point")};
 		table.MarkDirty();
 		blender.Play(clip);

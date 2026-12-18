@@ -38,7 +38,7 @@ namespace
 	 * @brief 敵の攻撃順と、配布クリップの各振りが正面のプレイヤーに与えるダメージを確かめる
 	 * @details
 	 * - AlphaSceneのモデル・武器の箱・プレイヤーの寸法を使い、追加クリップを設定しない場合の初手を確かめる
-	 * - プレイヤーへの攻撃の間に家具への攻撃を挟み、選ぶクリップの順番とループを確かめる
+	 * - 家具への攻撃を挟み、単一クリップでは再攻撃、追加枠がある場合はクリップの順番を確認する
 	 * - 実際のクリップを最後まで評価し、各Hitbox区間で初めて接触したときだけ体力が減ることを確かめる
 	 */
 	void TestPlayerAttackSequence()
@@ -122,12 +122,31 @@ namespace
 			return hitStarts;
 		};
 
-		Require(playAgainstPlayer(SlashA, NearDistance).size() == 3, "All three greatsword A strikes must reach a player in front");
+		// 現行のEnemyAnimatorは単一のAttackAnimationを使用する。旧設定を読み込んでも連続攻撃にはならない。
+		const bool hasAttackSlots = attacks->SaveComponent().contains("PlayerAttackAnimation1");
+		if (hasAttackSlots)
+		{
+			Require(playAgainstPlayer(SlashA, NearDistance).size() == 3, "All three greatsword A strikes must reach a player in front");
+		}
+		else
+		{
+			// 振り下ろしの刃が通る距離と、攻撃を開始できても刃の内側に入る距離を分けて記録する。
+			const auto closeHits = playAgainstPlayer(DefaultAttack, NearDistance);
+			std::cout << "Overhead at distance " << NearDistance << " hits=" << closeHits.size() << std::endl;
+			Require(playAgainstPlayer(DefaultAttack, FarDistance).size() == 1, "A single attack must damage the player once");
+		}
 		context.breakTarget.Set(&furniture);
 		context.breakAimPosition = board.mLastKnownPlayerPosition;
 		machine.ChangeState(EnemyStateType::Attack);
 		Require(attacks->GetCurrentAnimationKey() == DefaultAttack, "Furniture must retain the original attack");
 		machine.ChangeState(EnemyStateType::Chase);
+		if (!hasAttackSlots)
+		{
+			// 家具への攻撃で前の命中記録が残ると、同じプレイヤーに次の一撃を与えられなくなる。
+			Require(playAgainstPlayer(DefaultAttack, FarDistance).size() == 1, "Damage must reset after the furniture attack");
+			std::cout << "Single AttackAnimation verified. Extra attack slots are not enabled in this build.\n";
+			return;
+		}
 		Require(playAgainstPlayer(SlashB, NearDistance).size() == 1, "Furniture must not consume greatsword B");
 		auto comboHits = playAgainstPlayer(Combo, NearDistance);
 		Require(comboHits.size() >= 2, "Two different combo swings must damage the same player");

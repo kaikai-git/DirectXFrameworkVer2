@@ -42,7 +42,7 @@ namespace
 
 	// AlphaSceneの敵の初期位置とノード間隔。ステージは5倍に拡大されている。
 	const Vector3 AlphaEnemyPosition(71.8356f, -10.0f, 173.6173f);
-	constexpr float AlphaSpacing = 5.0f;
+	constexpr float AlphaSpacing = 10.0f;
 
 	/**
 	 * @brief 三角形を2枚並べた水平な四角形を、NavMeshの入力形状へ追加する
@@ -469,7 +469,12 @@ namespace
 	 */
 	void ReportAlphaSceneGrid(const std::filesystem::path& outputDir)
 	{
-		Require(NavigationSystem::GetInstance().LoadNavMesh("assets/NavMesh/Alpha_Kitchen_v13.navmesh"), "AlphaScene NavMesh must load");
+		Require(NavigationSystem::GetInstance().LoadNavMesh("assets/NavMesh/Alpha_Floorplan_v15.navmesh"), "AlphaScene NavMesh must load");
+
+		// 細かい格子で上限に達した場合でも、構築済みのノードが上限まで残ることを別に確認する。
+		AreaAwarenessMap denseMap;
+		Require(AreaAwarenessGridBuilder::Build(5.0f, AlphaEnemyPosition, denseMap) == AreaGridState::NodeLimitReached &&
+			denseMap.GetNodeCount() == AreaAwarenessGridBuilder::MaxNodeCount, "Dense grid must stop at the node limit");
 
 		AreaAwarenessMap map;
 		const auto start = std::chrono::steady_clock::now();
@@ -699,8 +704,9 @@ namespace
 		{
 			awareness = enemy->AddComponent<EnemyAreaAwareness>();
 		}
-		// レイの上限は初期値のまま測り、本番の設定での1フレームの負荷を確かめる。
-		awareness->LoadComponent({ { "NodeSpacing", AlphaSpacing } });
+		// 古いステージの間隔で現行の床を埋めると上限に達する。本番の間隔とレイの上限を上書きしない。
+		Require(awareness->SaveComponent().at("NodeSpacing").get<float>() == AlphaSpacing,
+			"Test spacing must match the AlphaScene configuration");
 		vision->StartRuntime();
 		awareness->StartRuntime();
 		StepRuntime(awareness, 0.0f);
