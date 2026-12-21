@@ -4,16 +4,18 @@
 
 class GameObject;
 
-//アイテムの用途を表す分類
+/**
+ * @brief アイテムの使用方法を判定するため、鍵や道具などの用途を区別する
+ * @details シーンとPrefabに保存された種別を維持するため、削除した種別の番号2は空けておく。
+ */
 enum class ItemType
 {
-	Key,
-	Tool,
-	Healing,
-	Lure,
-	Weapon,
-	Quest,
-	Other,
+	Key = 0,    ///< 錠を開ける鍵
+	Tool = 1,   ///< ライターなどの道具
+	Lure = 3,   ///< 敵の注意を引くためのアイテム
+	Weapon = 4, ///< 攻撃に使う武器
+	Quest = 5,  ///< ゲームの進行に必要なアイテム
+	Other = 6,  ///< 上記に該当しないアイテム
 };
 
 //アイテムを使用した結果

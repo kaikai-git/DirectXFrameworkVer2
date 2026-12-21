@@ -8,7 +8,7 @@
 #include "CameraComponent.h"
 #include "CapsuleCollider.h"
 #include "Mesh/Model/SkeletalMesh.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "MeshRenderer.h"
@@ -648,13 +648,14 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneの敵の攻撃がプレイヤーに当たると、上を見ていても正面を見ていても、カメラの前から視点へ向かって血が噴き出し、視界に映ることを確かめる
+	 * @brief プレイヤーが鉈の攻撃対象から外れていることと、視点基準の出血エフェクトの表示を検証する
 	 * @details
 	 * - プレイヤーと攻撃役の向きと足元をそろえる
-	 * - 鉈を実クリップの区間内まで動かし、二つの視点で出血の見え方を調べる
+	 * - 鉈がカプセルに触れても攻撃や掴みが成立しないことを確認する
+	 * - BloodEmitterを直接呼び、二つの視点で出血の見え方を調べる
 	 * @param renderer 攻撃姿勢を描画するレンダラー
 	 */
-	void TestAttackBlood(Renderer& renderer)
+	void TestPlayerBloodEmitter(Renderer& renderer)
 	{
 		auto& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
@@ -677,10 +678,10 @@ namespace
 		auto* attack = enemy->GetComponent<EnemyAttack>();
 		auto* weapon = enemy->GetComponentInChildren<WeaponHitbox>();
 		auto* skin = enemy->GetComponent<SkeletalMeshRenderer>();
-		auto* health = player->GetComponent<PlayerHealth>();
+		auto* capture = player->GetComponent<PlayerCapture>();
 		auto* bloodEmitter = player->GetComponent<BloodEmitter>();
 		auto* capsule = player->GetComponent<CapsuleCollider>();
-		Require(attack && weapon && skin && health && bloodEmitter && capsule, "Attack, health, blood emitter and the player's capsule");
+		Require(attack && weapon && skin && capture && bloodEmitter && capsule, "Attack, capture, blood emitter and the player's capsule");
 		Require(bloodEmitter->GetWoundSpace() == BloodWoundSpace::View, "Player's blood is placed in the camera view");
 		const std::string bloodName = "Particle_" + bloodEmitter->GetBloodEffectName();
 		const std::string mistName = "Particle_" + bloodEmitter->GetMistEffectName();
@@ -712,12 +713,11 @@ namespace
 			StepRuntime(scene, 0.0f);
 			Require(FindBurst(scene, bloodName) == nullptr && FindBurst(scene, mistName) == nullptr, "Previous bursts are cleared");
 
-			// 起き上がりの演出などの更新が姿勢を書き換えるため、シーンの更新の後で目線を設定し、そのまま攻撃を当てる。
+			// 起き上がりの演出などの更新が姿勢を書き換えるため、シーンの更新の後で目線を設定し、そのまま鉈の接触を調べる。
 			cameraTransform->SetLocalPosition(standingCameraPosition);
 			cameraTransform->SetLocalRotation(pitch, 0.0f, 0.0f);
 			const Vector3 eye = cameraTransform->GetWorldPosition();
 			const Quaternion cameraRotation = cameraTransform->GetWorldRotation();
-			const int healthBefore = health->GetCurrentHealth();
 			attack->BeginSwing();
 			weapon->ResetSwing();
 			auto* playback = enemy->GetComponent<Animator>();
@@ -727,17 +727,19 @@ namespace
 			enemy->LateUpdateEditor(0.0f);
 			skin->Draw(&renderer);
 			Vector3 contactPosition;
-			const bool applied = weapon->TryGetContact(player, contactPosition) &&
-				attack->TryApplyWeaponHit(player, contactPosition);
-			Require(applied, "The overhead blade must contact the player's capsule");
-			Require(health->GetCurrentHealth() == healthBefore - 1, "Hit must damage the player");
+			Require(weapon->TryGetContact(player, contactPosition), "鉈がプレイヤーのカプセルに接触する");
+			Require(!attack->TryApplyWeaponHit(player, contactPosition) && !capture->IsCaptured(),
+				"鉈の接触でプレイヤーへの攻撃や掴みは成立しない");
+
+			// プレイヤーへの攻撃経路がないため、視点基準のエフェクトは発生元を直接呼び出して検証する。
+			bloodEmitter->Bleed(*enemy);
 			const Vector3 wound = bloodEmitter->CalculateWoundPosition(enemyPosition);
 
-			// 当たったフレームに作った発生元は、次の更新でシーンへ加わってパーティクルを出す。
+			// Bleedで作った発生元は、次の更新でシーンへ加わってパーティクルを出す。
 			StepRuntime(scene, 0.0f);
 			ParticleEmitter* blood = FindBurst(scene, bloodName);
 			ParticleEmitter* mist = FindBurst(scene, mistName);
-			Require(blood && mist, "Hit must spawn blood and mist");
+			Require(blood && mist, "Bleedで血と霧が発生する");
 			Require(static_cast<int>(blood->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetBloodCount() &&
 				static_cast<int>(mist->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetMistCount(),
 				"Blood uses the player's counts");
@@ -749,7 +751,7 @@ namespace
 			}
 
 			const ViewCoverage coverage = MeasureViewCoverage(*blood, eye, cameraRotation);
-			std::cout << "attack blood (pitch " << pitch << "): visible " << coverage.visibleRatio << ", near camera " << coverage.nearCameraRatio << '\n';
+			std::cout << "view-space blood (pitch " << pitch << "): visible " << coverage.visibleRatio << ", near camera " << coverage.nearCameraRatio << '\n';
 			Require(coverage.visibleRatio >= 0.6f, "Player sees most of the blood wherever they look");
 			// 視点へ向けて飛ばすが、太い線で画面が埋まらないよう、カメラのすぐ前まで来るパーティクルは一部にとどめる。
 			Require(coverage.nearCameraRatio <= 0.3f, "Blood does not cover the camera");
@@ -1084,14 +1086,14 @@ int main()
 		TestEnemyDragSparks(renderer);
 		TestParticleScene(renderer);
 		TestBurstAndBottle();
-		TestAttackBlood(renderer);
+		TestPlayerBloodEmitter(renderer);
 		TestChopBlood(renderer);
 
 		renderer.UninitWindow();
 		DestroyWindow(window);
 		manager.Uninit();
 		std::cout << "PASS: effect settings, library, simulation, emit ranges, vertices, component math, texture tiles, bounce rotation, blood math, "
-			"enemy drag sparks, particle scene, burst emitters and bottle shards, attack blood, chop blood\n";
+			"enemy drag sparks, particle scene, burst emitters and bottle shards, view-space blood, chop blood\n";
 		std::cout.flush();
 		std::_Exit(0);
 	}

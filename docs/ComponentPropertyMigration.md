@@ -44,7 +44,6 @@ NavMeshAgentの速度15とNavMeshSurfaceの高さ0が既存シーンにあるた
 | [FadeBehaviour](../DirectXFrameworkVer2/FadeBehaviour.cpp) | Debug / Load / Save | FadeTimeと確認専用の進行率を登録。完了コールバックはRuntimeのまま。 |
 | [FirstPersonCamera](../DirectXFrameworkVer2/Source/Component/Camera/FirstPersonCamera.cpp) | Debug / Save / Load | カメラ設定はProperty化。PitchはSerialize登録し、上下限が相互依存するInspector処理を保持。 |
 | [GameManager](../DirectXFrameworkVer2/GameManager.cpp) | — | 設定メンバ・独自Debug/Load/Saveなし。Startの処理を維持。 |
-| [HealingItem](../DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp) | Debug / Load / Save | HealAmountを追加登録。Load後にItemTypeをHealingへ固定する処理のみ保持。 |
 | [Image](../DirectXFrameworkVer2/Source/Component/UI/Image.cpp) | Load / Save / Debug | ColorはSerialize登録。色の頂点反映はSetColor、画像変更はSetImageへ委譲。 |
 | [InteractionCursor](../DirectXFrameworkVer2/Source/Component/UI/InteractionCursor.cpp) | Debug / Load / Save | 移行対象外。全項目がオブジェクト参照解決またはカーソル画像切替を伴う。 |
 | [ItemComponent](../DirectXFrameworkVer2/Source/Component/Item/ItemComponent.cpp) | — | 導入済み。設定はDefault、所持状態はDebug \| ReadOnly。 |
@@ -56,7 +55,7 @@ NavMeshAgentの速度15とNavMeshSurfaceの高さ0が既存シーンにあるた
 | [NavMeshSurface](../DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshSurface.cpp) | Load / Save / Debug | 生成設定をProperty化。従来非表示の詳細設定と保存パスはSerializeのみ。Build操作を保持。 |
 | [PlayerColliderMarker](../DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.cpp) | Debug / Load / Save | 空のDebug/Load/Saveを削除。収集したCollider参照は登録しない。 |
 | [PlayerDetector](../DirectXFrameworkVer2/PlayerDetector.cpp) | Debug / Load / Save | 検出距離を登録。独自Debug/Load/Saveを削除。 |
-| [PlayerHealth](../DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.cpp) | Debug / Load / Save | 最大体力はProperty化。現在体力は確認専用。旧JSONの開始体力読込とゲージを保持。 |
+| [PlayerCapture](../DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.cpp) | 設定なし | 掴まれた状態はプレイ中だけ保持し、シーンには保存しない。 |
 | [PlayerInventory](../DirectXFrameworkVer2/Source/Component/Item/PlayerInventory.cpp) | Debug / Load / Save | 容量とドロップ設定を登録。容量はSerializeのみ。詰め直し・スロットUUID復元・操作UIを保持。 |
 | [PlayerLightExposure](../DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.cpp) | Debug / Load / Save | 照度は確認専用Property。ProgressBarを保持、空のLoad/Saveを削除。 |
 | [PlayerMover](../DirectXFrameworkVer2/Source/Component/Player/PlayerMover.cpp) | Debug / Save / Load | 移動設定をProperty化。旧WalkSpeedキーの互換読込とカメラUUIDを保持。 |
@@ -79,7 +78,6 @@ Debug/Load/Saveの定義数（共通基底を含む）: 109 → 57。
 - JSONキーと各値の表現形式を維持する。未指定キーは現在の初期値を使用する。
 - PlayerMoverは旧WalkSpeedキーをWalkMoveSpeedへ読み替える。
 - ImageはColorのない旧シーンを白にし、ロードした色をSetColor経由で頂点へ反映する。
-- PlayerHealthのCurrentHealthは新規保存の対象外。従来のJSONに記載されている開始体力は読み込む。
 - PlayerInventoryのSlots / SelectedSlotは既存のインベントリ保存仕様を維持する。生ポインタをPropertyへ登録しない。
 - SkeletalMeshRendererのPlayingは従来の再生開始設定として保存を維持する。
 - 親子関係、GPU再作成、Colliderの寸法制約などは各Componentの既存処理に残す。
@@ -133,8 +131,6 @@ Debug/Load/Saveの定義数（共通基底を含む）: 109 → 57。
 - [DirectXFrameworkVer2/Source/Component/Enemy/EnemyVision.cpp](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyVision.cpp)
 - [DirectXFrameworkVer2/Source/Component/Enemy/EnemyVision.h](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyVision.h)
 - [DirectXFrameworkVer2/Source/Component/Environment/LockerBehaviour.cpp](../DirectXFrameworkVer2/Source/Component/Environment/LockerBehaviour.cpp)
-- [DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp](../DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp)
-- [DirectXFrameworkVer2/Source/Component/Item/HealingItem.h](../DirectXFrameworkVer2/Source/Component/Item/HealingItem.h)
 - [DirectXFrameworkVer2/Source/Component/Item/PlayerInventory.cpp](../DirectXFrameworkVer2/Source/Component/Item/PlayerInventory.cpp)
 - [DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshAgent.cpp](../DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshAgent.cpp)
 - [DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshAgent.h](../DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshAgent.h)
@@ -142,8 +138,8 @@ Debug/Load/Saveの定義数（共通基底を含む）: 109 → 57。
 - [DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshSurface.h](../DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshSurface.h)
 - [DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.cpp](../DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.cpp)
 - [DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.h](../DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.h)
-- [DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.cpp](../DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.cpp)
-- [DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.h](../DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.h)
+- [DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.cpp](../DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.cpp)
+- [DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.h](../DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.h)
 - [DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.cpp](../DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.cpp)
 - [DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.h](../DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.h)
 - [DirectXFrameworkVer2/Source/Component/Player/PlayerMover.cpp](../DirectXFrameworkVer2/Source/Component/Player/PlayerMover.cpp)
