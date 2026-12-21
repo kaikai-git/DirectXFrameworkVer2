@@ -24,7 +24,7 @@ Collider::Collider(GameObject* owner, int updateOrder)
  */
 const MeshBounds* Collider::GetMeshBoundsForFit() const
 {
-	MeshRenderer* meshRenderer = mOwner ? mOwner->GetComponent<MeshRenderer>() : nullptr;
+	MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
 	const std::shared_ptr<StaticMesh> staticMesh = meshRenderer ? meshRenderer->GetStaticMesh() : nullptr;
 	if (!staticMesh || !staticMesh->GetBounds().IsValid())
 	{

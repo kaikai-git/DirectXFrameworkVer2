@@ -17,6 +17,7 @@
 #include "Component/Common/Collider/MeshCollider.h"
 #include "Player/PlayerMover.h"
 #include "Player/PlayerAnimator.h"
+#include "Player/PlayerCapture.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/EnemyAIController.h"
 #include "Enemy/EnemyAnimator.h"
@@ -112,6 +113,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(MeshCollider)
     REGISTER_COMPONENT(PlayerMover)
     REGISTER_COMPONENT(PlayerAnimator)
+    REGISTER_COMPONENT(PlayerCapture)
     REGISTER_COMPONENT(PlayerColliderMarker)
     REGISTER_COMPONENT(PlayerDetector)
     REGISTER_COMPONENT(PlayerHealth)

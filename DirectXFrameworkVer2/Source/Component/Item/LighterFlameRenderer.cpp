@@ -54,14 +54,14 @@ LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
 
 LighterItem* LighterFlameRenderer::FindLighter() const
 {
-	auto* parent = mOwner ? mOwner->GetParent() : nullptr;
+	auto* parent = mOwner->GetParent();
 	return parent ? parent->GetComponent<LighterItem>() : nullptr;
 }
 
 bool LighterFlameRenderer::ShouldDraw() const
 {
 	const auto* lighter = FindLighter();
-	return IsEnabled() && mOwner && mOwner->IsActive() && lighter && lighter->IsLit();
+	return IsEnabled() && mOwner->IsActive() && lighter && lighter->IsLit();
 }
 
 float LighterFlameRenderer::GetIgnitionProgress() const

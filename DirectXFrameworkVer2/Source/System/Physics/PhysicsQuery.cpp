@@ -25,7 +25,7 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
     for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
     {
         // 無効なObjectや自己階層を判定対象に含めると、移動元自身との衝突が発生する。
-        if (!object || !object->IsActive() ||
+        if (!object->IsActive() ||
             object == filter.ignoredObject ||
             object->IsSelfOrDescendantOf(filter.ignoredRoot))
         {

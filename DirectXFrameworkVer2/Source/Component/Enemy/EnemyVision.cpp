@@ -240,15 +240,14 @@ float EnemyVision::CalculateTargetVisibility()
 
     for (Collider* markerCollider : markerColliders)
     {
-        GameObject* markerObject = markerCollider ? markerCollider->GetOwner() : nullptr;
-        Transform* markerTransform = markerObject ? markerObject->GetComponent<Transform>() : nullptr;
-        if (!markerCollider || !markerCollider->IsEnabled() || !markerObject || !markerObject->IsActive() || !markerTransform)
+        GameObject* markerObject = markerCollider->GetOwner();
+        if (!markerCollider->IsEnabled() || !markerObject->IsActive())
         {
             continue;
         }
 
         ++mValidMarkerCount;
-        const DirectX::SimpleMath::Vector3 markerPosition = markerTransform->GetWorldPosition();
+        const DirectX::SimpleMath::Vector3 markerPosition = markerObject->GetTransform()->GetWorldPosition();
 
         //距離・視野角判定を通過したマーカーだけレイ判定する (ブロードフェーズ）
         if (!IsPointInsideVision(eye, markerPosition))

@@ -519,7 +519,7 @@ void PlayerInventory::RequestFingerCurl(const ItemComponent* item, LimbRole role
 	// 手が空いたフレームはリクエストを省き、指をクリップのポーズへ戻す。
 	if (!item || !item->IsHeld() || !item->HasGripPoint()) return;
 	const auto* heldObject = item->GetOwner();
-	if (!heldObject || heldObject->IsDestroyed() || !heldObject->IsActive()) return;
+	if (heldObject->IsDestroyed() || !heldObject->IsActive()) return;
 
 	if (auto* fingerCurl = FingerCurl::Find(*mOwner, role))
 	{

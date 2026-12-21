@@ -1,12 +1,17 @@
 #pragma once
 #include "Component.h"
 
-/** @brief プレイヤーが掴まれた状態を管理し、操作を停止してジャンプスケアを開始する */
+class PlayerMover;
+class FirstPersonCamera;
+
+/** @brief プレイヤーが敵に掴まれたときの状態を管理する */
 class PlayerCapture : public Component
 {
 	DECLARE_COMPONENT(PlayerCapture)
 
 	bool mIsCaptured = false;
+	PlayerMover* mPlayerMover = nullptr;
+	FirstPersonCamera* mFirstPersonCamera = nullptr;
 
 public:
 	/**
@@ -18,10 +23,10 @@ public:
 	void StartRuntime() override;
 
 	/**
-	 * @brief 最初にプレイヤーを掴んだ敵を基準にジャンプスケアを開始する
-	 * @param captor プレイヤーを掴んだ敵
+	 * @brief 最初に敵に掴まれたときにプレイヤーの移動と視点操作を止める
+	 * @param enemy プレイヤーを掴んだ敵
 	 */
-	void OnCaptured(GameObject& captor);
+	void OnCaptured(GameObject& enemy);
 
 	bool IsCaptured() const { return mIsCaptured; }
 };

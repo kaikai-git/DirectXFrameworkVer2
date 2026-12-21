@@ -23,7 +23,7 @@ void PlayerColliderMarker::StartRuntime()
 	mPlayerMover = nullptr;
 	mStandingLocalPositions.clear();
 	Transform* parent = mTransform->GetParent();
-	if (parent && parent->GetOwner())
+	if (parent)
 	{
 		mPlayerMover = parent->GetOwner()->GetComponent<PlayerMover>();
 	}

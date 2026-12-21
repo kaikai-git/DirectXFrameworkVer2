@@ -550,6 +550,9 @@
     <ClCompile Include="Source\System\Debug\ThickLineShader.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Player\PlayerCapture.cpp">
+      <Filter>Component\Player</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp">
       <Filter>Component\Player</Filter>
     </ClCompile>
@@ -1274,6 +1277,9 @@
     </ClInclude>
     <ClInclude Include="Source\System\Debug\ThickLineShader.h">
       <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Component\Player\PlayerCapture.h">
+      <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h">
       <Filter>Component\Player</Filter>

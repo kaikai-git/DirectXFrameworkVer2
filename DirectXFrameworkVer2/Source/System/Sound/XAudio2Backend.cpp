@@ -299,7 +299,7 @@ HRESULT XAudio2Backend::Init()
 	hr = mXAudio2->CreateMasteringVoice(&mMasteringVoice);			// 今回はＰＣのデフォルト設定に任せている
 	/*, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, 0, NULL*/		// 本当６個の引数を持っている
 	if (FAILED(hr)) {
-		if (mXAudio2)	mXAudio2->Release();
+		mXAudio2->Release();
 		mXAudio2 = nullptr;
 		return hr;
 	}

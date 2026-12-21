@@ -66,7 +66,7 @@ void ParticleEmitter::UpdateRuntime()
 	const float deltaTime = Time::GetDeltaTime();
 	Simulate(deltaTime, mIsPlaying);
 	// 使い捨ての発生元は、パーティクルが残っている間に消すと飛んでいる途中のパーティクルまで消えるため、全て消えてから破棄する。
-	if (mDestroyWhenFinished && mOwner && IsFinished())
+	if (mDestroyWhenFinished && IsFinished())
 	{
 		mOwner->Destroy();
 	}
@@ -301,10 +301,6 @@ ParticleEmitter* ParticleEmitter::SpawnBurst(
 	}
 
 	GameObject* object = GameObject::Instantiate("Particle_" + effectName);
-	if (!object || !object->GetTransform())
-	{
-		return nullptr;
-	}
 	object->GetTransform()->SetWorldPosition(position);
 
 	ParticleEmitter* emitter = object->AddComponent<ParticleEmitter>();

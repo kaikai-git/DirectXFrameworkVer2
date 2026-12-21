@@ -38,6 +38,7 @@ Scene::~Scene()
 }
 void Scene::Instantiate(std::unique_ptr<GameObject> instantiateGameObj)
 {
+	if (!instantiateGameObj) return;
 	mPendingSceneGameObjects.emplace_back(std::move(instantiateGameObj));	//保留リストに追加
 }
 
@@ -313,9 +314,7 @@ void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
 	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。
 	for (const auto& gameObject : mSceneGameObjects)
 	{
-		if (!gameObject ||
-			gameObject->IsDestroyed() ||
-			gameObject->GetSpace() != GameObjectSpace::World)
+		if (gameObject->IsDestroyed() || gameObject->GetSpace() != GameObjectSpace::World)
 		{
 			continue;
 		}
@@ -363,7 +362,7 @@ void Scene::DrawUI(Renderer* renderer)
 	auto drawSubtree = [renderer](auto&& self, GameObject* object) -> void
 	{
 		// UI以外の枝や非アクティブな枝は子孫も描画対象にしない。
-		if (!object || object->GetLayer() != Layer::UI || !object->IsActive())
+		if (object->GetLayer() != Layer::UI || !object->IsActive())
 		{
 			return;
 		}

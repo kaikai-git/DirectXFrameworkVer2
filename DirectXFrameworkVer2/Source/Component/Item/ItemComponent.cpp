@@ -126,7 +126,7 @@ void ItemComponent::GetMarkerAnchor(DirectX::SimpleMath::Vector3& outCenter, Dir
 
 	// アイテムのモデルは基点が底面にあり、高さも数倍違うため、基点からの固定オフセットでは
 	// 背の高いアイテムでマーカーが埋もれる。取得判定に使うBoxColliderの形状から位置を決める。
-	const BoxCollider* box = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	const BoxCollider* box = mOwner->GetComponent<BoxCollider>();
 	if (!box)
 	{
 		return;
@@ -180,11 +180,6 @@ ItemUseResult ItemComponent::Use(const ItemUseContext&)
 
 void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 {
-	if (!mOwner)
-	{
-		return;
-	}
-
 	mIsInInventory = true;
 	mIsHeld = isSelected && holdAnchor;
 
@@ -215,11 +210,6 @@ void ItemComponent::SetInventoryState(bool isSelected, Transform* holdAnchor)
 
 void ItemComponent::ReleaseToWorld(const DirectX::SimpleMath::Vector3& worldPosition)
 {
-	if (!mOwner)
-	{
-		return;
-	}
-
 	if (mTransform)
 	{
 		//カメラとの親子関係を解除して、指定されたワールド座標へ置き直す
@@ -249,11 +239,6 @@ void ItemComponent::ApplyHeldLighting()
 
 void ItemComponent::SetColliderEnabled(bool enabled)
 {
-	if (!mOwner)
-	{
-		return;
-	}
-
 	for (const auto& component : mOwner->mComponents)
 	{
 		if (Collider* collider = dynamic_cast<Collider*>(component.get()))

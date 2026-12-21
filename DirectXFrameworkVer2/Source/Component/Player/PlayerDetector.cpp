@@ -74,12 +74,9 @@ PlayerDetector::PlayerDetector(GameObject* owner, int updateOrder)
 void PlayerDetector::StartRuntime()
 {
 	mPlayerCam = nullptr;
-	if (mOwner)
+	if (CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
 	{
-		if (CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
-		{
-			mPlayerCam = camera->GetOwner();
-		}
+		mPlayerCam = camera->GetOwner();
 	}
 	if (!mPlayerCam)
 	{
@@ -312,7 +309,7 @@ Transform* PlayerDetector::GetViewTransform() const
 bool PlayerDetector::IsInteractionAvailable() const
 {
 	// UI操作中は調査キーが別の操作に割り当てられるため、調査できない状態として扱う。
-	return mIsEnabled && mOwner && mOwner->IsActive() &&
+	return mIsEnabled && mOwner->IsActive() &&
 		InputAction::GetCurrentActionMap() == ActionMap::Player;
 }
 

@@ -73,7 +73,7 @@ void Button::StartRuntime()
 void Button::InitVisualState()
 {
 	//範囲判定は基底Componentが保持するRectTransformを使用する。
-	mImage = mOwner ? mOwner->GetComponent<Image>() : nullptr;
+	mImage = mOwner->GetComponent<Image>();
 	ApplyVisualState();
 }
 

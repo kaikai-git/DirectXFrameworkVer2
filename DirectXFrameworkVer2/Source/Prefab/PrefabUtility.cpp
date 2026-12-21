@@ -297,10 +297,7 @@ namespace PrefabUtility
 		{
 			instance = root->AddComponent<PrefabInstance>();
 		}
-		if (instance)
-		{
-			instance->SetPrefabData(prefabName, localToScene);
-		}
+		instance->SetPrefabData(prefabName, localToScene);
 		return root;
 	}
 
@@ -414,10 +411,7 @@ namespace PrefabUtility
 		{
 			instance = root->AddComponent<PrefabInstance>();
 		}
-		if (instance)
-		{
-			instance->SetPrefabData(name, localToScene);
-		}
+		instance->SetPrefabData(name, localToScene);
 	}
 
 	bool SavePrefab(GameObject* root, const std::string& name, const std::optional<std::string>& displayName)

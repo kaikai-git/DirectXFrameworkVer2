@@ -163,7 +163,7 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light || !light->IsEnabled() || !light->GetOwner() || !light->GetOwner()->IsActive())
+		if (!light->IsEnabled() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -209,10 +209,7 @@ float LightManager::CalculateIllumination(
 
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light ||
-			!light->IsEnabled() ||
-			!light->GetOwner() ||
-			!light->GetOwner()->IsActive())
+		if (!light->IsEnabled() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -356,9 +353,7 @@ bool LightManager::IsLightVisible(
 	const DirectX::SimpleMath::Vector3& worldPosition,
 	const GameObject* targetObject) const
 {
-	if (!light ||
-		!light->GetOwner() ||
-		!targetObject)
+	if (!light || !targetObject)
 	{
 		return false;
 	}

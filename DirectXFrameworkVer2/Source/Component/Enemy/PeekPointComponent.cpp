@@ -35,7 +35,7 @@ PeekPointComponent::~PeekPointComponent()
 
 bool PeekPointComponent::IsUsable() const
 {
-	if (!mIsPeekEnabled || !mIsEnabled || !mOwner || !mOwner->IsActive() || mOwner->IsDestroyed())
+	if (!mIsPeekEnabled || !mIsEnabled || !mOwner->IsActive() || mOwner->IsDestroyed())
 	{
 		return false;
 	}

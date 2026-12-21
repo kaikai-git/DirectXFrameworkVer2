@@ -294,6 +294,6 @@ void StateSearch::BeginLookingAround(float duration)
 
 	// 着いたときに向いていた方向を中心に、左右を見回す。
 	GameObject* enemy = mContext->enemyMover->GetOwner();
-	Transform* transform = enemy ? enemy->GetComponent<Transform>() : nullptr;
+	Transform* transform = enemy->GetTransform();
 	mLookAround.Begin(transform ? transform->GetForward() : DirectX::SimpleMath::Vector3::Forward);
 }

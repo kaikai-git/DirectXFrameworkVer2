@@ -235,7 +235,7 @@ WindowManager* WindowManager::GetFocusedWindow()
 	const HWND foregroundWindow = ::GetForegroundWindow();
 	for (WindowManager* window : sWindows)
 	{
-		if (window && window->GetWindowHandle() == foregroundWindow)
+		if (window->GetWindowHandle() == foregroundWindow)
 		{
 			return window;
 		}

@@ -247,6 +247,7 @@
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
     <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp" />
     <ClCompile Include="Source\System\Physics\ClothSimulation.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerCapture.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
@@ -483,6 +484,7 @@
     <ClInclude Include="Source\System\Physics\KinematicMover.h" />
     <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
     <ClInclude Include="Source\System\Physics\ClothSimulation.h" />
+    <ClInclude Include="Source\Component\Player\PlayerCapture.h" />
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
     <ClInclude Include="Shader\resource.h" />

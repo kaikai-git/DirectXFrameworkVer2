@@ -535,7 +535,7 @@ void Debugger::ShowSceneObjList(const std::vector<GameObject*>& objects, CameraC
  */
 static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector3& boundsMax, bool& hasBounds)
 {
-    if (!object || !object->IsActive() || object->GetSpace() != GameObjectSpace::World)
+    if (!object->IsActive() || object->GetSpace() != GameObjectSpace::World)
     {
         return;
     }
@@ -551,7 +551,7 @@ static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector
     if (MeshRenderer* meshRenderer = object->GetComponent<MeshRenderer>())
     {
         const std::shared_ptr<StaticMesh> mesh = meshRenderer->GetStaticMesh();
-        if (transform && mesh && mesh->GetBounds().isValid)
+        if (mesh && mesh->GetBounds().isValid)
         {
             // メッシュの範囲はローカル空間なので、回転・拡大後も包めるよう8頂点をワールドへ移してから広げる。
             const MeshBounds& bounds = mesh->GetBounds();
@@ -586,7 +586,7 @@ static void AccumulateFocusBounds(GameObject* object, Vector3& boundsMin, Vector
 
 void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* viewCamera)
 {
-    if (!target || !viewCamera || !viewCamera->GetOwner())
+    if (!target || !viewCamera)
     {
         return;
     }
@@ -599,7 +599,7 @@ void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* viewCamera)
 
     auto* controller = viewCamera->GetOwner()->GetComponent<SceneCameraController>();
     // UIオブジェクトは画面座標で配置されており、ワールド空間のカメラで寄る位置が無い。
-    if (!controller || target->GetSpace() != GameObjectSpace::World || !target->GetTransform())
+    if (!controller || target->GetSpace() != GameObjectSpace::World)
     {
         return;
     }

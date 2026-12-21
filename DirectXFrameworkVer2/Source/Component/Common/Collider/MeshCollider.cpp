@@ -274,7 +274,7 @@ void MeshCollider::StartEditor()
  */
 void MeshCollider::UpdateEditor(float deltaTime)
 {
-	MeshRenderer* renderer = mOwner ? mOwner->GetComponent<MeshRenderer>() : nullptr;
+	MeshRenderer* renderer = mOwner->GetComponent<MeshRenderer>();
 	const std::shared_ptr<StaticMesh> sourceMesh = renderer ? renderer->GetStaticMesh() : nullptr;
 	if (sourceMesh.get() != mMesh.get()) BuildCollisionMesh();
 }
@@ -380,7 +380,7 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 	//失敗時に古い距離を残さないよう、最初に出力を初期化する。
 	outDistance = 0.0f;
 
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner)
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty())
 	{
 		return false;
 	}
@@ -525,7 +525,7 @@ bool MeshCollider::IntersectsCapsule(
 	{
 		*outDepth = 0.0f;
 	}
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner || capsuleRadius < 0.0f)
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || capsuleRadius < 0.0f)
 	{
 		return false;
 	}
@@ -640,11 +640,6 @@ bool MeshCollider::BuildCollisionMesh()
 	mTriangleOrder.clear();
 	mBVHNodes.clear();
 	mHasCollisionMesh = false;
-
-	if (!mOwner)
-	{
-		return false;
-	}
 
 	//同じGameObjectのTransformとMeshRendererを生成元として使用する。
 	MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();

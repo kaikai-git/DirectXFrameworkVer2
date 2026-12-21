@@ -161,7 +161,7 @@ DirectX::SimpleMath::Matrix BottleItem::CreateFlightColliderMatrix(const DirectX
 Physics::CollisionHit BottleItem::SweepFlightPath(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Vector3& displacement, const DirectX::SimpleMath::Quaternion& rotation, GameObject* ignoredObject) const
 {
 	//点ではなく実際のボトルの大きさで障害物との衝突を調べるため、BoxColliderを使用する
-	BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	BoxCollider* bottleCollider = mOwner->GetComponent<BoxCollider>();
 	if (!bottleCollider)
 	{
 		return {};
@@ -173,7 +173,7 @@ Physics::CollisionHit BottleItem::SweepFlightPath(const DirectX::SimpleMath::Vec
 
 bool BottleItem::TryFindImpactPoint(const DirectX::SimpleMath::Vector3& breakPosition, const DirectX::SimpleMath::Quaternion& rotation, const DirectX::SimpleMath::Vector3& velocity, const GameObject* hitObject, GameObject* ignoredObject, DirectX::SimpleMath::Vector3& outImpactPoint) const
 {
-	const BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	const BoxCollider* bottleCollider = mOwner->GetComponent<BoxCollider>();
 	if (!bottleCollider)
 	{
 		return false;
@@ -447,7 +447,7 @@ void BottleItem::NotifyTouch(const Physics::CollisionHit& collisionHit) const
  */
 ItemUseResult BottleItem::Use(const ItemUseContext& context)
 {
-	if (!context.user || !mOwner || mState != BottleState::Wait)
+	if (!context.user || mState != BottleState::Wait)
 	{
 		return ItemUseResult::Failed;
 	}
@@ -505,11 +505,6 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
  */
 void BottleItem::Crack()
 {
-	if (!mOwner)
-	{
-		return;
-	}
-
 	//割れた音を周囲へ知らせ、聞こえた敵が音のした場所を調べに来るようにする
 	SoundEmitRequest crackSound{};
 	crackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録

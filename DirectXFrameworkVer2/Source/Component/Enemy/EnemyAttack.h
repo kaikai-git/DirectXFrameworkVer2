@@ -36,6 +36,8 @@ private:
 public:
 	EnemyAttack(GameObject* owner, int updateOrder = 35);
 	void StartRuntime()override;
+
+
 	/**
 	 * @brief 対象が攻撃の届く範囲にいるか調べる
 	 *
@@ -45,6 +47,14 @@ public:
 	 * @return 水平距離がAttackRange以内で、足元の高さの差がAttackHeightRange以内ならtrue
 	 */
 	bool IsTargetInRange(GameObject* target) const;
+
+	/**
+	 * @brief 敵がプレイヤーを捉えることが出来るかを調べる
+	 * @param target プレイヤー
+	 * @return 敵とプレイヤーのコライダーが接触しているか
+	 */
+	bool CheackCanGrabPlayer(const GameObject& target) const;
+
 	/**
 	 * @brief 追いかけている位置との間にあり、攻撃が届く壊せる物（IBreakable）を探す
 	 * @param pursuitPosition プレイヤーを最後に見た位置

@@ -72,7 +72,7 @@ void ItemPickupPrompt::DrawUI(Renderer* renderer)
 		return;
 	}
 
-	RectTransform* rectTransform = mOwner ? mOwner->GetRectTransform() : nullptr;
+	RectTransform* rectTransform = mOwner->GetRectTransform();
 	if (!rectTransform)
 	{
 		return;

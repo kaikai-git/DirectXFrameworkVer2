@@ -26,7 +26,6 @@ LighterItem::LighterItem(GameObject* owner, int updateOrder)
 
 LightComponent* LighterItem::FindFlameLight() const
 {
-    if (!mOwner) return nullptr;
     return mOwner->GetComponentInChildren<LightComponent>();
 }
 
@@ -61,8 +60,6 @@ ItemUseResult LighterItem::Use(const ItemUseContext&)
  */
 void LighterItem::DeactivateFromInventory()
 {
-	if (!mOwner) return;
-
 	// 再び有効にしたときに取得できるよう、所持中のフラグとカメラとの親子関係を解除する。
 	auto worldPosition = DirectX::SimpleMath::Vector3::Zero;
 	if (mTransform) worldPosition = mTransform->GetWorldPosition();

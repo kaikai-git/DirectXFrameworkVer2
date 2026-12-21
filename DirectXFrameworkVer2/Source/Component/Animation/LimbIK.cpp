@@ -101,7 +101,7 @@ LimbIK* LimbIK::Find(const GameObject& owner, LimbRole role)
  */
 bool LimbIK::TryGetEffectorWorldMatrix(Matrix& effectorWorld) const
 {
-	if (!IsEnabled() || !mOwner) return false;
+	if (!IsEnabled()) return false;
 	const auto* animator = mOwner->GetComponent<Animator>();
 	if (!animator || !animator->IsEnabled()) return false;
 	const auto rig = animator->GetHumanoidRig();

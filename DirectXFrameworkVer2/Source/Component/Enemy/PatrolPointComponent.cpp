@@ -22,7 +22,7 @@ PatrolPointComponent::PatrolPointComponent(GameObject* owner, int updateOrder)
 
 bool PatrolPointComponent::IsUsable() const
 {
-	return mIsPatrolEnabled && mIsEnabled && mOwner && mOwner->IsActive() && !mOwner->IsDestroyed();
+	return mIsPatrolEnabled && mIsEnabled && mOwner->IsActive() && !mOwner->IsDestroyed();
 }
 
 Vector3 PatrolPointComponent::GetPosition() const

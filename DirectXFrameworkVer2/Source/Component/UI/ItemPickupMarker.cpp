@@ -28,7 +28,7 @@ void ItemPickupMarker::StartRuntime()
 {
 	mVisibleMarkers.clear();
 
-	mDetector = mOwner ? mOwner->GetComponent<PlayerDetector>() : nullptr;
+	mDetector = mOwner->GetComponent<PlayerDetector>();
 
 }
 
@@ -65,7 +65,7 @@ void ItemPickupMarker::UpdateRuntime()
 	{
 		// 照準レイはInteractableレイヤーだけを調べるため、それ以外の対象はそもそも調べられない。
 		// 所持中で非表示になったアイテムも、ここで除外される。
-		if (!object || !object->IsActive() || object->GetLayer() != Layer::Interactable)
+		if (!object->IsActive() || object->GetLayer() != Layer::Interactable)
 		{
 			continue;
 		}

@@ -215,10 +215,7 @@ void Application::UninitApp()
     // 各ウィンドウの描画先もDeviceから作られているため、Deviceより先に解放する。
     for (auto& window : mWindowManagers)
     {
-        if (window)
-        {
-            window->UninitWindow();
-        }
+        window->UninitWindow();
     }
 
     Renderer::UninitDevice();

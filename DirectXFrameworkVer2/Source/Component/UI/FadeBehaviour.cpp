@@ -44,13 +44,10 @@ void FadeBehaviour::StartRuntime()
 	{
 		mImage = mOwner->AddComponent<Image>();
 	}
-	
+
 	mProgressRate = 0.0f;
-	if (mImage)
-	{
-		//フェード画像を透明な黒で初期化する。
-		mImage->SetColor(DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 0.0f));
-	}
+	//フェード画像を透明な黒で初期化する。
+	mImage->SetColor(DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 void FadeBehaviour::UpdateRuntime()

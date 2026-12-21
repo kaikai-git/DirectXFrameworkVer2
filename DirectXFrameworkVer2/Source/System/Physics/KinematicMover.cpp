@@ -270,7 +270,7 @@ void KinematicMover::DrawMoveDebug(const Physics::MoveResult& result)
             << " depth=" << result.penetration.depth;
         appendVector(debugStream, "direction", result.penetration.direction);
         debugStream << " collider="
-            << (result.penetration.hitCollider && result.penetration.hitCollider->GetOwner()
+            << (result.penetration.hitCollider
                 ? result.penetration.hitCollider->GetOwner()->GetName() : "None");
         debugStream << " sweep=" << result.sweep.isHit
             << " distance=" << result.sweep.distance;

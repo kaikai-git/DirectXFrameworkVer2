@@ -326,10 +326,7 @@ void Transform::SetParent(Transform* parent, bool worldPositionStays)
 	mParent = parent;
 	mParentUUID = mParent->mOwner->GetUUID();
 
-	if (mParent)
-	{
-		mParent->mChildren.push_back(this);	//親側にこのオブジェクトを追加
-	}
+	mParent->mChildren.push_back(this);	//親側にこのオブジェクトを追加
 
 	//ワールドを維持する場合、ローカルSRTを再計算
 	if (worldPositionStays)

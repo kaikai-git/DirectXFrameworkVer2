@@ -21,7 +21,7 @@
  * @details
  * - シーンの読み込みとエディタのComponent追加で使うため、全Componentの型をFactoryへ登録する
  * - assetsフォルダのアセット一覧と、効果音・BGMのデータを読み込む
- * - シーンの描画先として、ウィンドウの一覧をSceneManagerへ渡す
+ * - ウィンドウ一覧からnullを除き、描画先をSceneManagerへ渡す
  * - 最初のシーン（DebugはAlphaScene、Releaseはタイトル）を予約し、その場で反映する
  * - キーボード・マウス・ゲームパッドの入力を使えるようにする
  * @param windowManagers Applicationが作成したウィンドウの一覧
@@ -35,6 +35,7 @@ Game::Game(std::vector<WindowManager*> windowManagers)
     // シーンの読み込みでモデルや音を参照するため、シーンより先にアセットと音のデータを用意する。
     AssetRegistry::GetInstance().Init("assets");
     SoundDataBase::GetInstance().Init();
+    std::erase(windowManagers, nullptr);
     SceneManager::GetInstance().SetWindowManagers(windowManagers);
 
 #ifdef _DEBUG
@@ -240,7 +241,7 @@ void Game::HandleEditorShortcuts()
     {
         for (WindowManager* window : mWindowManagers)
         {
-            if (window && window->IsSceneView())
+            if (window->IsSceneView())
             {
                 window->SetVisible(!window->IsVisible());
             }
@@ -252,7 +253,7 @@ bool Game::IsSceneViewVisible() const
 {
     for (const WindowManager* window : mWindowManagers)
     {
-        if (window && window->IsSceneView() && window->IsVisible())
+        if (window->IsSceneView() && window->IsVisible())
         {
             return true;
         }
@@ -277,7 +278,7 @@ void Game::UpdateViewCameras()
     const auto findController = [](const WindowManager* window) -> SceneCameraController*
     {
         CameraComponent* sceneCamera = window->GetSceneCamera();
-        if (!sceneCamera || !sceneCamera->GetOwner())
+        if (!sceneCamera)
         {
             return nullptr;
         }
@@ -286,11 +287,8 @@ void Game::UpdateViewCameras()
 
     for (WindowManager* window : mWindowManagers)
     {
-        if (window)
-        {
-            // SceneViewは、Play中にプレイヤーの視点を映すGameViewと並べて、シーンカメラで様子を見るためのウィンドウなので、状態によらずシーンカメラを映す。
-            window->SetShowingSceneCamera(window->IsSceneView() || isShowingSceneCamera);
-        }
+        // SceneViewは、Play中にプレイヤーの視点を映すGameViewと並べて、シーンカメラで様子を見るためのウィンドウなので、状態によらずシーンカメラを映す。
+        window->SetShowingSceneCamera(window->IsSceneView() || isShowingSceneCamera);
     }
 
     // Play中はシーンカメラのWASDがプレイヤーの移動と重なるため、映していない間は動かさない。
@@ -308,11 +306,6 @@ void Game::UpdateViewCameras()
     // 右ボタンでの回転が毎フレーム回し始めに戻って向きが変わらなくなる。そのため、受け付けるかを先に決め、各カメラへ1回で設定する。
     for (WindowManager* window : mWindowManagers)
     {
-        if (!window)
-        {
-            continue;
-        }
-
         if (SceneCameraController* controller = findController(window))
         {
             controller->SetAcceptInput(controller == acceptingController);
@@ -329,14 +322,9 @@ void Game::MatchSceneCameraToGameCamera()
 {
     for (WindowManager* window : mWindowManagers)
     {
-        if (!window)
-        {
-            continue;
-        }
-
         CameraComponent* gameCamera = window->GetGameCamera();
         CameraComponent* sceneCamera = window->GetSceneCamera();
-        if (!gameCamera || !sceneCamera || !gameCamera->GetOwner() || !sceneCamera->GetOwner())
+        if (!gameCamera || !sceneCamera)
         {
             continue;
         }

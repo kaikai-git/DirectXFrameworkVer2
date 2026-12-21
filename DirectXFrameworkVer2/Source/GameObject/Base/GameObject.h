@@ -198,10 +198,6 @@ public:
     {
         for (GameObject* child : GetChildren())
         {
-            if (!child)
-            {
-                continue;
-            }
             if (T* component = child->GetComponent<T>())
             {
                 return component;

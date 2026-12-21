@@ -84,17 +84,7 @@ public:
         std::vector<T*> result;
         for (Transform* child : mChildren)
         {
-            if (!child)
-            {
-                continue;
-            }
-
             GameObject* childOwner = child->GetOwner();
-            if (!childOwner)
-            {
-                continue;
-            }
-
             // 直接の子を調べる
             if (T* component = childOwner->GetComponent<T>())
             {

@@ -6,6 +6,7 @@
 #include "Transform.h"
 #include "Interact/IAttackable.h"
 #include "Interact/IBreakable.h"
+#include "Physics/CollisionMath.h"
 #include "Physics/MathUtility.h"
 #include "Physics/Physics.h"
 #include <algorithm>
@@ -66,6 +67,7 @@ void EnemyAttack::StartRuntime()
 bool EnemyAttack::IsTargetInRange(GameObject* target) const
 {
 	if (!target || !mTransform) return false;
+
 	Transform* targetTransform =  target->GetComponent<Transform>();
 	if (!targetTransform) return false;
 
@@ -80,12 +82,39 @@ bool EnemyAttack::IsTargetInRange(GameObject* target) const
 	return footHeightDifference <= mAttackHeightRange;
 }
 
+/**
+ * @details
+ * - 敵とプレイヤーの両方に有効なカプセルがあることを確認する
+ * - 移動時に確保する隙間を含めて、両者の接触を判定する
+ */
+bool EnemyAttack::CheackCanGrabPlayer(const GameObject& target) const
+{
+	const CapsuleCollider* enemyCollider = mOwner->GetComponent<CapsuleCollider>();
+	const CapsuleCollider* playerCollider = target.GetComponent<CapsuleCollider>();
+
+	if (!enemyCollider || !playerCollider)
+	{
+		const GameObject& missingColliderOwner = enemyCollider ? target : *mOwner;
+		std::cerr << "EnemyAttack::CheackCanGrabPlayer: " << missingColliderOwner.GetName()
+			<< " にCapsuleColliderがありません。\n";
+		return false;
+	}
+
+	// PlayerMoverは衝突面の手前で止まるため、既定のスキン幅0.05と丸め誤差を判定用の半径に加える。
+	constexpr float ContactMargin = 0.06f;
+	Physics::Capsule playerCapsule = playerCollider->GetWorldCapsule();
+	playerCapsule.radius += ContactMargin;
+
+	Vector3 normal, position;
+	return CollisionMath::CapsuleOverlapsCapsule(enemyCollider->GetWorldCapsule(), playerCapsule, normal, position);
+}
+
 GameObject* EnemyAttack::FindAttackRayTarget(const DirectX::SimpleMath::Vector3& position) const
 {
 	// 足元の高さだとレイが床や段差に当たり、目の高さだと机の天板の上を素通りため
 	// 移動用カプセルの下側の半球の中心の高さから飛ばす。カプセルが無い敵は原点より少し上から飛ばす。
 	Vector3 origin = mTransform->GetWorldPosition();
-	const auto* capsule = mOwner->GetComponent<CapsuleCollider>();
+	const CapsuleCollider* capsule = mOwner->GetComponent<CapsuleCollider>();
 	origin.y = capsule ? capsule->GetWorldCapsule().bottom.y : origin.y + 1.0f;
 
 	//水平にレイを飛ばす。

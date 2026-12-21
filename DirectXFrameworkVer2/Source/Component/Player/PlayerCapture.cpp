@@ -1,5 +1,4 @@
 ﻿#include "PlayerCapture.h"
-#include "Camera/CameraAnimation.h"
 #include "Camera/FirstPersonCamera.h"
 #include "GameObject.h"
 #include "PlayerMover.h"
@@ -9,32 +8,35 @@ PlayerCapture::PlayerCapture(GameObject* owner)
 {
 }
 
+/**
+ * @details
+ * - 掴まれた状態を解除する
+ * - プレイヤーから移動用のコンポーネントを、子から一人称カメラを取得する
+ */
 void PlayerCapture::StartRuntime()
 {
 	mIsCaptured = false;
+	mPlayerMover = mOwner->GetComponent<PlayerMover>();
+	mFirstPersonCamera = mOwner->GetComponentInChildren<FirstPersonCamera>();
 }
 
 /**
  * @details
- * - すでに掴まれている場合は、演出を再開せずに終了する
- * - 移動と視点操作を停止する
- * - カメラのCameraAnimationが有効なら、ジャンプスケアを開始する
+ * - すでに掴まれている場合は終了する
+ * - 掴まれた状態を記録し、移動と視点操作のコンポーネントがあればそれぞれ無効にする
  */
-void PlayerCapture::OnCaptured(GameObject& captor)
+void PlayerCapture::OnCaptured(GameObject&)
 {
 	if (mIsCaptured) return;
 
 	mIsCaptured = true;
-	if (auto* mover = mOwner->GetComponent<PlayerMover>())
+
+	if (mPlayerMover)
 	{
-		mover->SetEnabled(false);
+		mPlayerMover->SetEnabled(false);
 	}
-	if (auto* camera = mOwner->GetComponentInChildren<FirstPersonCamera>())
+	if (mFirstPersonCamera)
 	{
-		camera->SetEnabled(false);
-	}
-	if (auto* animation = mOwner->GetComponentInChildren<CameraAnimation>(); animation && animation->IsEnabled())
-	{
-		animation->BeginCapture(captor);
+		mFirstPersonCamera->SetEnabled(false);
 	}
 }

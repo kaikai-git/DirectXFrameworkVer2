@@ -463,10 +463,7 @@ void GameObject::Destroy()
 	const std::vector<GameObject*> children = GetChildren();
 	for (GameObject* child : children)
 	{
-		if (child)
-		{
-			child->Destroy();	//再帰的に子孫も破棄予定にする
-		}
+		child->Destroy();	//再帰的に子孫も破棄予定にする
 	}
 
 	// 子を先に外しておくと、自身の親を外すときに子孫の付け替えが発生しない。

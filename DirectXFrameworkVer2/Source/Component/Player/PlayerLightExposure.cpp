@@ -40,23 +40,15 @@ void PlayerLightExposure::UpdateRuntime()
 	int validMarkerCount = 0;
 	for (Collider* markerCollider : markerColliders)
 	{
-		if (!markerCollider ||
-			!markerCollider->IsEnabled() ||
-			!markerCollider->GetOwner() ||
-			!markerCollider->GetOwner()->IsActive())
-		{
-			continue;
-		}
-
-		Transform* markerTransform = markerCollider->GetOwner()->GetComponent<Transform>();
-		if (!markerTransform)
+		GameObject* markerObject = markerCollider->GetOwner();
+		if (!markerCollider->IsEnabled() || !markerObject->IsActive())
 		{
 			continue;
 		}
 
 		mIllumination +=LightManager::GetInstance().CalculateIllumination(
-				markerTransform->GetWorldPosition(),
-				markerCollider->GetOwner());
+				markerObject->GetTransform()->GetWorldPosition(),
+				markerObject);
 		++validMarkerCount;
 	}
 

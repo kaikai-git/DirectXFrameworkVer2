@@ -41,7 +41,7 @@ void WindowGlassRenderer::DrawAll(Renderer* renderer)
 	{
 		// GameObjectの描画経路を通らないので、無効な窓や破棄予定の窓を除く判定をここで行う。
 		const GameObject* owner = glass->GetOwner();
-		if (glass->IsEnabled() && owner && owner->IsActive() && !owner->IsDestroyed())
+		if (glass->IsEnabled() && owner->IsActive() && !owner->IsDestroyed())
 		{
 			glass->DrawGlass(renderer);
 		}

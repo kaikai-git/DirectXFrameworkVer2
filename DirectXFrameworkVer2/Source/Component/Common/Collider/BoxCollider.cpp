@@ -74,7 +74,7 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    if (!mOwner || !mTransform)
+    if (!mTransform)
     {
         return false;
     }

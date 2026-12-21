@@ -173,7 +173,7 @@ bool CurtainRenderer::EnsureResources()
 		std::cerr << "Curtain model is not a grid, so it will not move: " << mModelKey << std::endl;
 		mVertexToParticle.clear();
 	}
-	if (!mOwner || mOwner->GetUUID().empty())
+	if (mOwner->GetUUID().empty())
 	{
 		mPhase = 0.0f;
 	}

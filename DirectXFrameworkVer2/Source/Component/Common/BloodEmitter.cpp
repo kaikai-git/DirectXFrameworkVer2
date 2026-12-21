@@ -116,12 +116,12 @@ Vector3 BloodEmitter::CalculateSprayTarget(const Vector3& attackerPosition) cons
 
 Transform* BloodEmitter::FindViewTransform() const
 {
-	if (mWoundSpace != BloodWoundSpace::View || !mOwner)
+	if (mWoundSpace != BloodWoundSpace::View)
 	{
 		return nullptr;
 	}
 	const CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>();
-	if (!camera || !camera->GetOwner())
+	if (!camera)
 	{
 		return nullptr;
 	}
