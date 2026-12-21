@@ -140,12 +140,7 @@
                 },
                 {
                     "Enable": true,
-                    "MaxHealth": 3,
-                    "Type": "PlayerHealth"
-                },
-                {
-                    "Enable": true,
-                    "Type": "PlayerDamageVignette"
+                    "Type": "PlayerCapture"
                 },
                 {
                     "BloodCount": 40,

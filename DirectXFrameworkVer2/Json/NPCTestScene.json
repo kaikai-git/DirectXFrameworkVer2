@@ -300,8 +300,7 @@
                 },
                 {
                     "Enable": true,
-                    "MaxHealth": 3,
-                    "Type": "PlayerHealth"
+                    "Type": "PlayerCapture"
                 },
                 {
                     "Capacity": 6,
@@ -311,26 +310,6 @@
                     "SelectedSlot": 0,
                     "Slots": [],
                     "Type": "PlayerInventory"
-                },
-                {
-                    "Color": {
-                        "x": 0.550000011920929,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "DeathSpreadDuration": 1.5,
-                    "Enable": true,
-                    "HeartbeatIntensity": 0.4000000059604645,
-                    "HeartbeatRadiusShift": 0.07999999821186066,
-                    "HeartbeatRateMax": 130.0,
-                    "HeartbeatRateMin": 60.0,
-                    "HitFlashDuration": 0.5,
-                    "HitFlashIntensity": 0.6000000238418579,
-                    "LevelChangeSpeed": 1.5,
-                    "MaxIntensity": 1.2000000476837158,
-                    "Radius": 0.550000011920929,
-                    "Smoothness": 0.800000011920929,
-                    "Type": "PlayerDamageVignette"
                 },
                 {
                     "Enable": true,
