@@ -4,7 +4,6 @@
 #include "StateInvestigate.h"
 #include "StateSearch.h"
 #include "StatePatrol.h"
-#include "StateAlert.h"
 #include "StateAttack.h"
 #include "StateCook.h"
 #include "StateTouched.h"
@@ -33,7 +32,6 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 	mStates.emplace(EnemyStateType::Chase, std::make_unique<StateChase>(newContext));
 	mStates.emplace(EnemyStateType::Investigate, std::make_unique<StateInvestigate>(newContext));
 	mStates.emplace(EnemyStateType::Search, std::make_unique<StateSearch>(newContext));
-	mStates.emplace(EnemyStateType::Alert, std::make_unique<StateAlert>(newContext));
 	mStates.emplace(EnemyStateType::Attack, std::make_unique<StateAttack>(newContext));
 	mStates.emplace(EnemyStateType::Cook, std::make_unique<StateCook>(newContext));
 	mStates.emplace(EnemyStateType::Touched, std::make_unique<StateTouched>(newContext));
@@ -59,6 +57,11 @@ void EnemyStateMachine::Update(float deltaTime)
 	mCurrentState->UpdateState(deltaTime);
 }
 
+/**
+ * @details
+ * - Blackboard がなければ割り込みを行わずに終了する
+ * - 視認、接触、物音の順に知覚を調べ、現在のステートが受け付けた最初の割り込みで遷移する
+ */
 bool EnemyStateMachine::TryInterrupt()
 {
 	const EnemyAIBlackBoard* blackboard = mContext ? mContext->enemyAIBlackBoard : nullptr;
@@ -67,6 +70,7 @@ bool EnemyStateMachine::TryInterrupt()
 		return false;
 	}
 
+	/** @brief 割り込み先を選ぶため、知覚の種類と判定結果、遷移先をまとめる */
 	struct InterruptRule
 	{
 		EnemyInterrupt interrupt;	//割り込みの種類
@@ -75,11 +79,11 @@ bool EnemyStateMachine::TryInterrupt()
 	};
 
 	// 上にあるものほど優先する。
-	// 発見は最も緊急なので最優先とする。
+	// プレイヤーが見えたフレームで追跡を始めるため、同時に起きた接触や物音より視認を優先する。
 	// 接触を物音より先に見るのは、体に当たった瓶の割れる音を足元の物音として調べに行かせないため。
 	const InterruptRule rules[] =
 	{
-		{ EnemyInterrupt::PlayerDetected, blackboard->IsPlayerDetected(), EnemyStateType::Chase },
+		{ EnemyInterrupt::PlayerDetected, blackboard->mCanSeePlayer, EnemyStateType::Chase },
 		{ EnemyInterrupt::Touched, blackboard->mWasTouched, EnemyStateType::Touched },
 		{ EnemyInterrupt::HeardSound, blackboard->mHeardSound, EnemyStateType::Investigate },
 	};

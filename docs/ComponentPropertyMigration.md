@@ -35,7 +35,7 @@ NavMeshAgentの速度15とNavMeshSurfaceの高さ0が既存シーンにあるた
 | [CapsuleCollider](../DirectXFrameworkVer2/Source/Component/Common/Collider/CapsuleCollider.cpp) | Debug / Load / Save | Centerと寸法を登録。寸法はSerializeのみとし、半径・高さの相互制約とRuntime高さリセットを保持。 |
 | [Collider](../DirectXFrameworkVer2/Source/Component/Common/Collider/Collider.cpp) | Load / Save / Debug | 共通DrawColliderをProperty化。メッシュBoundsへのFit操作を保持。 |
 | [Component](../DirectXFrameworkVer2/Source/Component/Base/Component.cpp) | Debug / Save / Load | 共通処理。int / Vector2 / Color4と既存色JSON形式の選択を追加。 |
-| [EnemyAIController](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAIController.cpp) | Debug / Load / Save | 疑念度設定とBlackboardの確認値をProperty化。Getterから得る値・状態名・ゲージは専用表示。 |
+| [EnemyAIController](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAIController.cpp) | Debug / Load / Save | 調理から開始する設定とBlackboardの確認値をProperty化。照度・視認できた割合・ステート名は専用表示。 |
 | [EnemyAnimator](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAnimator.cpp) | Debug / Load / Save | アニメーションキーを登録。現在の再生キーは確認専用。 |
 | [EnemyAttack](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAttack.cpp) | Debug / Load / Save | 攻撃設定はProperty化。HitTimingはSerialize登録し、攻撃時間に依存する上限補正を保持。 |
 | [EnemyHearing](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyHearing.cpp) | Debug / Load / Save | 空のDebug/Load/Saveを削除。通知・一時的な聴覚イベントを永続化しない。 |

@@ -20,7 +20,7 @@
 /**
  * @details
  * - 状態ごとのクリップ・再生速度・切り替え時間を登録する
- * - 注目対象への追従と視線を切り替える速度、注視に必要な疑念度を登録する
+ * - 注目対象への追従と視線を切り替える速度を登録する
  */
 EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
@@ -42,7 +42,6 @@ EnemyAnimator::EnemyAnimator(GameObject* owner, int updateOrder)
 
 	RegisterFloatProperty("LookBlendSpeed", "注視の切り替え速度", mLookBlendSpeed, 0.1f, 0.0f, 30.0f);
 	RegisterFloatProperty("LookFollowSpeed", "注視位置の追従速度", mLookFollowSpeed, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("SuspicionForFullLook", "完全に注視する疑念度", mSuspicionForFullLook, 0.01f, 0.0f, 1.0f);
 	RegisterFloatProperty("LookWeight", "注視の割合", mLookWeight, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
@@ -345,7 +344,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 
 /**
  * @details
- * - AI の状態と視認状況を調べ、プレイヤーを見る場合は目の位置と注視の割合を返す
+ * - 追跡中や攻撃中はプレイヤーの目の位置を注視する
  * - 次に覗き込み先、物音の位置の順で選び、対象がなければ割合を 0 にする
  */
 float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPosition)
@@ -360,26 +359,14 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 	DirectX::SimpleMath::Vector3 playerEyePosition;
 	const bool hasPlayer = TryGetPlayerEyePosition(blackboard, playerEyePosition);
 
-	// 追跡・攻撃・警戒中はプレイヤーを狙っているので、物陰で一瞬視線が切れても顔を向け続ける。
-	if (hasPlayer &&
-		(state == EnemyStateType::Chase || state == EnemyStateType::Attack || state == EnemyStateType::Alert))
+	// 追跡・攻撃中はプレイヤーを狙っているので、物陰で一瞬視線が切れても顔を向け続ける。
+	if (hasPlayer && (state == EnemyStateType::Chase || state == EnemyStateType::Attack))
 	{
 		targetPosition = playerEyePosition;
 		return 1.0f;
 	}
 
-	// 調理などの途中で姿が見えた場合は、疑念度が高まるほど顔を向け、気付かれかけていることをプレイヤーへ伝える。
-	if (hasPlayer && blackboard.mCanSeePlayer)
-	{
-		targetPosition = playerEyePosition;
-		// 0以下の設定値で割らないよう、その場合は見えた瞬間に完全に顔を向ける。
-		return mSuspicionForFullLook > 0.0f
-			? std::clamp(blackboard.GetSuspicion() / mSuspicionForFullLook, 0.0f, 1.0f)
-			: 1.0f;
-	}
-
 	// 覗き込む間は、家具の向こうの確かめている位置へ顔を向け、どこを探しているのかを分かるようにする。
-	// 姿が見えた場合は上でプレイヤーへ顔を向けるため、覗き込みの途中でも見つかりかけていることが伝わる。
 	if (mEnemyPeekPlanner && mEnemyPeekPlanner->GetActivePeek())
 	{
 		targetPosition = mEnemyPeekPlanner->GetActivePeek()->lookPosition;

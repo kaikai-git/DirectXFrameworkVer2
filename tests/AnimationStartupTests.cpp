@@ -46,8 +46,6 @@ namespace
 		mover->SetEnabled(false);
 		agent->SetEnabled(false);
 		playerMover->SetEnabled(false);
-		// 起動試験では照明の具合を待たずに、視界に入ると追跡へ移るようにする。
-		ai->LoadComponent({{"SuspicionIncrease", 10.0f}, {"MinimumVisibility", 1.0f}});
 		ai->ForcePatrol();
 
 		bool evaluatedAttack = false;

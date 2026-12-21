@@ -428,10 +428,6 @@
                 },
                 {
                     "Enable": true,
-                    "MinimumDistanceFactor": 0.25,
-                    "MinimumVisibility": 0.20000000298023224,
-                    "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 10.0,
                     "Type": "EnemyAIController"
                 },
                 {

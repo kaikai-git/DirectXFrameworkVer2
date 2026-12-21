@@ -1,7 +1,6 @@
 ﻿#include "EnemyAIController.h"
 #include "EnemyAnimator.h"
 #include "System/GameLoop/GameTime.h"
-#include "Physics/MathUtility.h"
 #include "GameObject.h"
 #include "EnemyMover.h"
 #include "EnemyAttack.h"
@@ -112,7 +111,7 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 				ForcePatrol();
 			}
 			ImGui::EndDisabled();
-			ImGui::SetItemTooltip("敵を巡回へ切り替え、疑念度を0に戻す。Play中だけ使える。");
+			ImGui::SetItemTooltip("敵の知覚情報をリセットして巡回を開始する。Play中だけ使える。");
 		});
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
@@ -125,10 +124,6 @@ EnemyAIController::EnemyAIController(GameObject* owner, int updateOrder)
 	RegisterVector3Property("LastHeardPosition", "最後に音を聞いた位置", mEnemyAIBlackBoard.mLastHeardPosition, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("SuspicionIncrease", "疑念度の上昇速度", mBaseSuspicionIncrease, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("SuspicionDecrease", "疑念度の減少速度", mSuspicionDecrease, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("MinimumVisibility", "暗闇での最低視認係数", mMinimumVisibility, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MinimumDistanceFactor", "視界端での最低距離係数", mMinimumDistanceFactor, 0.01f, 0.0f, 1.0f);
 	RegisterBoolProperty("StartCooking", "調理から開始", mStartCooking);
 
 }
@@ -164,11 +159,15 @@ void EnemyAIController::UpdateUnscaled()
 	mOwner->SetTimeScale(EnemyBehaviorDebugSettings::GetTimeScale());
 }
 
+/**
+ * @details
+ * - このフレームの知覚と最終目撃位置をBlackboardへ反映する
+ * - 敵が視認したフレームで追跡に移れるよう、最新の知覚でステートを更新する
+ */
 void EnemyAIController::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
 	UpdatePerception(deltaTime);
-	UpdateSuspicion(deltaTime);
 	mEnemyStateMachine.Update(deltaTime);
 }
 
@@ -180,58 +179,15 @@ void EnemyAIController::ForcePatrol()
 		return;
 	}
 
-	// 疑念度や聞いた音が残っていると、巡回の最初の更新で追跡や調査へ戻ってしまい巡回を観察できない。
 	// 知覚の蓄積を捨ててから切り替える。プレイヤーが視界に入っていれば、次の知覚の更新で改めて気付く。
 	mEnemyAIBlackBoard.ResetPerception();
 	mEnemyStateMachine.ChangeState(EnemyStateType::Patrol);
 }
 
 /**
- * @brief 疑念度の計算
- *プレイヤーがどれくらいライトから照らされているか、
- * プレイヤーからの距離に応じて,疑念度上昇速度変動
- * todo後から音による疑念ド上昇も行うかも
- * @param deltaTime
- */
-void EnemyAIController::UpdateSuspicion(float deltaTime)
-{
-	EnemyAIBlackBoard& blackboard = mEnemyAIBlackBoard;
-
-	if (blackboard.mCanSeePlayer)
-	{
-		const float illuminationFactor = std::clamp(blackboard.GetIllumination(), mMinimumVisibility, 1.0f);
-		const float visibilityFactor = blackboard.GetVisibility();
-
-		//プレイヤーの距離による疑念度上昇
-		float distanceFactor = 1.0f;
-		Transform* playerTransform = blackboard.mPlayer ? blackboard.mPlayer->GetComponent<Transform>() : nullptr;
-		const float viewDistance = mEnemyAIContext.enemyVision ? mEnemyAIContext.enemyVision->GetViewDistance() : 0.0f;
-
-		if (mTransform && playerTransform && viewDistance > MathUtility::ZeroEpsilon)
-		{
-			const DirectX::SimpleMath::Vector3 toPlayer = playerTransform->GetWorldPosition() - mTransform->GetWorldPosition();
-			const float normalizedDistance = std::clamp(toPlayer.Length() / viewDistance, 0.0f, 1.0f);
-
-			//近距離で1、視界の最遠部でmMinimumDistanceFactorになる
-			distanceFactor = 1.0f - normalizedDistance * (1.0f - mMinimumDistanceFactor);
-		}
-
-		const float increaseSpeed = mBaseSuspicionIncrease * illuminationFactor * distanceFactor * visibilityFactor;
-
-		const float suspicion = blackboard.GetSuspicion() + increaseSpeed * deltaTime;
-		blackboard.SetSuspicion(suspicion);
-	}
-	else
-	{
-		const float suspicion = blackboard.GetSuspicion() - mSuspicionDecrease * deltaTime;
-		blackboard.SetSuspicion(suspicion);
-	}
-
-}
-
-/**
- * @brief 視覚・聴覚・触覚Componentが取得した知覚情報をBlackboardへ集約する
- * @param deltaTime 前フレームからの経過時間
+ * @details
+ * - 視覚が有効なら視認結果を反映し、プレイヤーが見えたときに最終目撃位置を記録する
+ * - 敵が聞いた音と体への接触をそれぞれ取得し、位置や経過時間を更新する
  */
 void EnemyAIController::UpdatePerception(float deltaTime)
 {
@@ -241,7 +197,7 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 	
 	//視覚情報の更新
 	// デバッグ設定で視覚を無効にしている間は、視覚Componentが無い場合と同じく「見えていない」として集約する。
-	// 状態遷移・疑念度・アニメーションはすべてBlackboardを参照するため、ここで止めれば全ての反応が止まる。
+	// ステートマシンとアニメーションはBlackboardを参照するため、ここで視認を無効にすると発見による反応が止まる。
 	// EnemyVision自体は計算を続けさせ、視線RayやInspectorの値から本来なら見つかっていたかを確認できるようにする。
 	const bool isVisionBlocked = EnemyPerceptionDebugSettings::IsPlayerVisionBlocked();
 	if (vision && !isVisionBlocked)
@@ -316,9 +272,5 @@ void EnemyAIController::DebugComponent()
 	Component::DebugComponent();
 	ImGui::Text("プレイヤーの照度: %.3f", mEnemyAIBlackBoard.GetIllumination());
 	ImGui::Text("プレイヤーの見えている割合: %.3f", mEnemyAIBlackBoard.GetVisibility());
-	ImGui::Text("疑念度: %.3f", mEnemyAIBlackBoard.GetSuspicion());
-	ImGui::ProgressBar(mEnemyAIBlackBoard.GetSuspicion(), ImVec2(-1.0f, 0.0f), "疑念度");
-
-
 	ImGui::Text("現在のステート: %s", EnumUtility::GetName(mEnemyStateMachine.GetCurrentState()));
 }

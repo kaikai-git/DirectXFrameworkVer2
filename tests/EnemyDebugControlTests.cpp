@@ -85,7 +85,7 @@ namespace
 		}
 		Require(enemy->GetComponent<EnemyAIController>() && enemy->GetComponent<EnemyMover>(), "Enemy must have its AI and movement");
 
-		// プレイヤーが視界に入って追跡や警戒へ移らないよう、検証中は家の外の遠くへ離しておく。
+		// プレイヤーが視界に入って追跡へ移らないよう、検証中は家の外の遠くへ離しておく。
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "AlphaScene must contain the player");
 		player->GetTransform()->SetWorldPosition(Vector3(0.0f, -1000.0f, 0.0f));
@@ -106,7 +106,7 @@ namespace
 		ai->ForcePatrol();
 		Require(ai->GetCurrentState() == EnemyStateType::Patrol, "Force Patrol must switch the cooking enemy to Patrol");
 		Require(mover->HasPath(), "Patrolling enemy must head for a patrol point");
-		Require(ai->GetBlackBoard().GetSuspicion() == 0.0f, "Force Patrol must clear suspicion");
+		Require(!ai->GetBlackBoard().mCanSeePlayer, "Force Patrol must clear the last vision result");
 
 		// 切り替えた後も、きっかけが無いまま調理へ戻らずに巡回の移動を続けることを確かめる。
 		const Vector3 startPosition = enemy->GetTransform()->GetWorldPosition();

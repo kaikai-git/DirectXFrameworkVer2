@@ -823,9 +823,6 @@
     <ClCompile Include="Source\Component\GameFlow\GameOverManager.cpp">
       <Filter>Component\GameFlow</Filter>
     </ClCompile>
-    <ClCompile Include="Source\AI\StateAlert.cpp">
-      <Filter>AI\State</Filter>
-    </ClCompile>
     <ClCompile Include="Source\AI\StateAttack.cpp">
       <Filter>AI\State</Filter>
     </ClCompile>
@@ -1631,9 +1628,6 @@
     </ClInclude>
     <ClInclude Include="Source\Component\GameFlow\GameManager.h">
       <Filter>Component\GameFlow</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\AI\StateAlert.h">
-      <Filter>AI\State</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateAttack.h">
       <Filter>AI\State</Filter>

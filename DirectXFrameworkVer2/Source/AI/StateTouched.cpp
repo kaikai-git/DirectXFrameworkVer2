@@ -20,6 +20,11 @@ void StateTouched::EnterState()
 	BeginLooking();
 }
 
+/**
+ * @details
+ * - 移動に必要な参照がなければ終了し、再び物が当たった場合は振り向きをやり直す
+ * - 振り向きが終わってから周囲を確認し、プレイヤーを発見せずに時間が過ぎたら巡回に戻る
+ */
 void StateTouched::UpdateState(float deltaTime)
 {
 	if (!mContext || !mContext->CanUpdateMovingState())
@@ -48,9 +53,8 @@ void StateTouched::UpdateState(float deltaTime)
 		return;
 	}
 
-	// 見えているが発見には至っていない場合は、プレイヤーを見続ける警戒へ引き継ぐ。
-	// 何も見えなければ、最後にプレイヤーを見た位置を持っていないこともあるため、捜索ではなく巡回へ戻る。
-	mContext->stateMachine->ChangeState(blackboard->mCanSeePlayer ? EnemyStateType::Alert : EnemyStateType::Patrol);
+	// 視認時はEnemyStateMachineが先に追跡へ切り替える。接触だけでは捜索の起点が分からないため巡回へ戻る。
+	mContext->stateMachine->ChangeState(EnemyStateType::Patrol);
 }
 
 void StateTouched::ExitState()

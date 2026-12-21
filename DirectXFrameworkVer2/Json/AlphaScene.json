@@ -946,11 +946,7 @@
                 },
                 {
                     "Enable": true,
-                    "MinimumDistanceFactor": 0.25,
-                    "MinimumVisibility": 0.20000000298023224,
                     "StartCooking": true,
-                    "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 6.0,
                     "Type": "EnemyAIController"
                 },
                 {
@@ -967,7 +963,6 @@
                     "LookFollowSpeed": 6.0,
                     "RunAnimation": "Warden_DragStride_v30",
                     "RunAnimationSpeed": 1.0,
-                    "SuspicionForFullLook": 0.5,
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0

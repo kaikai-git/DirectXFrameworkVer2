@@ -67,8 +67,6 @@ Source/
 |       LookAroundMotion.h
 |       PeekAction.cpp
 |       PeekAction.h
-|       StateAlert.cpp
-|       StateAlert.h
 |       StateAttack.cpp
 |       StateAttack.h
 |       StateChase.cpp

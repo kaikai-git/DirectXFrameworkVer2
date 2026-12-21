@@ -282,7 +282,7 @@ bool StateSearch::IsTargetRuledOut() const
 
 bool StateSearch::AcceptsInterrupt(EnemyInterrupt interrupt) const
 {
-	// 疑念度が最大になり、プレイヤーを再発見したら追跡へ戻る。
+	// プレイヤーが再び見えたら追跡へ戻る。
 	// 捜索中に物が当たった場合や音を聞いた場合は、より新しい手掛かりであるそちらを優先して捜索を打ち切る。
 	return true;
 }

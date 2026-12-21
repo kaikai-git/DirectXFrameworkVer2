@@ -1,6 +1,5 @@
 ﻿#include "StatePatrol.h"
 #include "GameObject.h"
-#include "EnemyAIBlackBoard.h"
 #include "Enemy/EnemyAreaAwareness.h"
 #include "Enemy/EnemyMover.h"
 #include "Enemy/PatrolPointComponent.h"
@@ -64,21 +63,15 @@ void StatePatrol::EnterState()
 	}
 }
 
+/**
+ * @details
+ * - 移動に必要な参照がそろっていなければ巡回を更新せずに終了する
+ * - 未確認度に応じて行き先を決める巡回か、指定された経路の巡回を進める
+ */
 void StatePatrol::UpdateState(float deltaTime)
 {
-
 	if (!mContext || !mContext->CanUpdateMovingState())
 	{
-		return;
-	}
-
-	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-
-	// 発見・接触・物音による遷移は、EnemyStateMachineが割り込みとして先に処理する。
-	// 姿が見えただけで発見に至っていない場合の警戒は、巡回中だけの反応なのでここで扱う。
-	if (blackboard->mCanSeePlayer)
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Alert);
 		return;
 	}
 
@@ -100,17 +93,17 @@ void StatePatrol::ExitState()
 	{
 		mContext->enemyMover->Stop();
 	}
-	// 覗き込みの途中で姿が見えて警戒へ移った場合などに、覗き込みのクリップが残らないようにする。
+	// 覗き込みの途中でプレイヤーを発見して追跡へ移った場合などに、覗き込みのクリップが残らないようにする。
 	mPeek.End();
 
-	// 警戒や追跡へ移った後も、巡回の目的地が表示に残らないよう外す。
+	// 追跡などへ移った後も、巡回の目的地が表示に残らないよう外す。
 	// 復帰したときはEnterStateで行き先を選び直すため、ここで外しても巡回の続きには影響しない。
 	SetTargetNode(-1);
 }
 
 bool StatePatrol::AcceptsInterrupt(EnemyInterrupt interrupt) const
 {
-	// 巡回中は周囲へ注意を払っているので、疑念度が最大になりプレイヤーを発見したら追跡、
+	// 巡回中は周囲へ注意を払っているので、プレイヤーが見えたら追跡、
 	// 物が当たったら振り向き、音を聞いたら調査へ移る。
 	return true;
 }

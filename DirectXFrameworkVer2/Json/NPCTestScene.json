@@ -229,8 +229,7 @@
                         "z": 0.0
                     },
                     "ShadowOnlyMaterial": "CaptiveHead",
-                    "Type": "SkeletalMeshRenderer",
-                    "Unlit": true
+                    "Type": "SkeletalMeshRenderer"
                 },
                 {
                     "Enable": true,
@@ -426,15 +425,15 @@
                     "Enable": true,
                     "ParentUUID": "1bdb9457-cbacc77d-b37e830b-b8e14fe9",
                     "Position": {
-                        "x": 58.81589126586914,
-                        "y": 511.0458068847656,
-                        "z": -93.81303405761719
+                        "x": 61.33027267456055,
+                        "y": 601.1531372070313,
+                        "z": -37.91481399536133
                     },
                     "Rotation": {
-                        "w": 0.7677233815193176,
-                        "x": 0.6407781839370728,
-                        "y": 0.001570231164805591,
-                        "z": -0.001310589024797082
+                        "w": 0.7214567065238953,
+                        "x": 0.6924566030502319,
+                        "y": 0.0014756099553778768,
+                        "z": -0.0014162954175844789
                     },
                     "Scale": {
                         "x": 2.0,
@@ -723,6 +722,7 @@
             "Active": false,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -784,6 +784,16 @@
                     "Type": "LookAtIK"
                 },
                 {
+                    "EffectorPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EffectorRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
                     "Enable": true,
                     "LimbRole": 0,
                     "MaxReachRatio": 0.9700000286102295,
@@ -905,7 +915,8 @@
                         "d7c532fc-ef43cfc-ba881f56-f8fc5e9d",
                         "9869c0ec-2a2903d6-763cae42-699b8a5f",
                         "b0c46e27-1904f777-e2d12d5a-2515be75",
-                        "7eb0c5df-4b7480f-e838aec7-43c39030"
+                        "7eb0c5df-4b7480f-e838aec7-43c39030",
+                        "c68ff89e-386c172b-b23327aa-4a6a3bb2"
                     ],
                     "Type": "PatrolRouteComponent"
                 },
@@ -936,18 +947,11 @@
                 },
                 {
                     "Enable": true,
-                    "MinimumDistanceFactor": 0.25,
-                    "MinimumVisibility": 0.20000000298023224,
                     "StartCooking": true,
-                    "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 6.0,
                     "Type": "EnemyAIController"
                 },
                 {
                     "AttackAnimation": "Warden_Player_Overhead_v26",
-                    "PlayerAttackAnimation1": "Warden_GreatSwordSlash_A",
-                    "PlayerAttackAnimation2": "Warden_GreatSwordSlash_B",
-                    "PlayerAttackAnimation3": "Warden_OneHandSwordCombo",
                     "AttackAnimationSpeed": 1.0,
                     "AttackCrossFadeSeconds": 0.10000000149011612,
                     "CookAnimation": "Warden_Kitchen_Work_Loop_v26",
@@ -960,7 +964,6 @@
                     "LookFollowSpeed": 6.0,
                     "RunAnimation": "Warden_DragStride_v30",
                     "RunAnimationSpeed": 1.0,
-                    "SuspicionForFullLook": 0.5,
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30",
                     "WalkAnimationSpeed": 1.0
@@ -981,16 +984,16 @@
                     "PeekHighReturnTime": 4.650000095367432,
                     "PeekLowAnimation": "Warden_Low_Peek_v41",
                     "PeekLowContactOffset": {
-                        "x": -16,
-                        "y": 81,
-                        "z": 46
+                        "x": -16.0,
+                        "y": 81.0,
+                        "z": 46.0
                     },
-                    "PeekLowContactTime": 1.35,
-                    "PeekLowMaxPalmHeight": 96,
-                    "PeekLowMinPalmHeight": 90,
-                    "PeekLowReachStartTime": 0.55,
-                    "PeekLowReleaseTime": 3.93,
-                    "PeekLowReturnTime": 4.65,
+                    "PeekLowContactTime": 1.350000023841858,
+                    "PeekLowMaxPalmHeight": 96.0,
+                    "PeekLowMinPalmHeight": 90.0,
+                    "PeekLowReachStartTime": 0.550000011920929,
+                    "PeekLowReleaseTime": 3.930000066757202,
+                    "PeekLowReturnTime": 4.650000095367432,
                     "Type": "EnemyPeekPlanner"
                 },
                 {
@@ -3626,6 +3629,8 @@
                     "Description": "古時計から外れた細い長針。",
                     "DisplayName": "時計の長針",
                     "Enable": true,
+                    "GripCurl": 0.0,
+                    "GripPointUUID": "",
                     "HeldPosition": {
                         "x": 0.6000000238418579,
                         "y": -0.44999998807907104,
@@ -3836,6 +3841,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         0.9915611743927002,
                         0.10581311583518982,
@@ -4060,6 +4066,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -4106,6 +4113,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -4269,6 +4277,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -4556,6 +4565,67 @@
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
                     "ThrowForce": 100.0,
+                    "ThrowMotion": {
+                        "Keys": [
+                            {
+                                "Position": {
+                                    "x": 3.7669999599456787,
+                                    "y": -2.0510001182556152,
+                                    "z": 5.150000095367432
+                                },
+                                "Rotation": {
+                                    "x": -7.072609901428223,
+                                    "y": -101.67447662353516,
+                                    "z": -51.949668884277344
+                                },
+                                "Time": 0.0
+                            },
+                            {
+                                "Position": {
+                                    "x": 2.799999952316284,
+                                    "y": -0.6000000238418579,
+                                    "z": 4.199999809265137
+                                },
+                                "Rotation": {
+                                    "x": -25.0,
+                                    "y": -85.0,
+                                    "z": -40.0
+                                },
+                                "Time": 0.30000001192092896
+                            },
+                            {
+                                "Position": {
+                                    "x": 2.5,
+                                    "y": -2.5,
+                                    "z": 3.799999952316284
+                                },
+                                "Rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "Time": 0.47999998927116394
+                            }
+                        ],
+                        "Space": 0,
+                        "TimeCurve": {
+                            "Keys": [
+                                {
+                                    "Input": 0.0,
+                                    "Output": 0.0
+                                },
+                                {
+                                    "Input": 0.699999988079071,
+                                    "Output": 0.5
+                                },
+                                {
+                                    "Input": 1.0,
+                                    "Output": 1.0
+                                }
+                            ]
+                        },
+                        "UseTime": 0.47999998927116394
+                    },
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
                         "x": 0.9200000166893005,
@@ -4567,67 +4637,6 @@
                     "TrajectoryOpacity": 0.8500000238418579,
                     "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
-                    "ThrowMotion": {
-                        "Space": 0,
-                        "UseTime": 0.48,
-                        "Keys": [
-                            {
-                                "Time": 0,
-                                "Position": {
-                                    "x": 3.767,
-                                    "y": -2.051,
-                                    "z": 5.15
-                                },
-                                "Rotation": {
-                                    "x": -7.07261,
-                                    "y": -101.67448,
-                                    "z": -51.94967
-                                }
-                            },
-                            {
-                                "Time": 0.3,
-                                "Position": {
-                                    "x": 2.8,
-                                    "y": -0.6,
-                                    "z": 4.2
-                                },
-                                "Rotation": {
-                                    "x": -25,
-                                    "y": -85,
-                                    "z": -40
-                                }
-                            },
-                            {
-                                "Time": 0.48,
-                                "Position": {
-                                    "x": 2.5,
-                                    "y": -2.5,
-                                    "z": 3.8
-                                },
-                                "Rotation": {
-                                    "x": 0,
-                                    "y": 0,
-                                    "z": 0
-                                }
-                            }
-                        ],
-                        "TimeCurve": {
-                            "Keys": [
-                                {
-                                    "Input": 0,
-                                    "Output": 0
-                                },
-                                {
-                                    "Input": 0.7,
-                                    "Output": 0.5
-                                },
-                                {
-                                    "Input": 1,
-                                    "Output": 1
-                                }
-                            ]
-                        }
-                    },
                     "Type": "BottleItem",
                     "WorldScale": {
                         "x": 0.014499999582767487,
@@ -4664,7 +4673,7 @@
                     "Enable": true,
                     "ParentUUID": "667c7e58-569e8531-6fa046da-e9bb9303",
                     "Position": {
-                        "x": 64.87588500976562,
+                        "x": 64.87588500976563,
                         "y": 1.5028598308563232,
                         "z": -8.617416381835938
                     },
@@ -4785,6 +4794,67 @@
                     "ShowMarker": true,
                     "ThrowAngle": 10.0,
                     "ThrowForce": 100.0,
+                    "ThrowMotion": {
+                        "Keys": [
+                            {
+                                "Position": {
+                                    "x": 3.7669999599456787,
+                                    "y": -2.0510001182556152,
+                                    "z": 5.150000095367432
+                                },
+                                "Rotation": {
+                                    "x": -7.072609901428223,
+                                    "y": -101.67447662353516,
+                                    "z": -51.949668884277344
+                                },
+                                "Time": 0.0
+                            },
+                            {
+                                "Position": {
+                                    "x": 2.799999952316284,
+                                    "y": -0.6000000238418579,
+                                    "z": 4.199999809265137
+                                },
+                                "Rotation": {
+                                    "x": -25.0,
+                                    "y": -85.0,
+                                    "z": -40.0
+                                },
+                                "Time": 0.30000001192092896
+                            },
+                            {
+                                "Position": {
+                                    "x": 2.5,
+                                    "y": -2.5,
+                                    "z": 3.799999952316284
+                                },
+                                "Rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "Time": 0.47999998927116394
+                            }
+                        ],
+                        "Space": 0,
+                        "TimeCurve": {
+                            "Keys": [
+                                {
+                                    "Input": 0.0,
+                                    "Output": 0.0
+                                },
+                                {
+                                    "Input": 0.699999988079071,
+                                    "Output": 0.5
+                                },
+                                {
+                                    "Input": 1.0,
+                                    "Output": 1.0
+                                }
+                            ]
+                        },
+                        "UseTime": 0.47999998927116394
+                    },
                     "ThrowRotateSpeed": 720.0,
                     "TrajectoryColor": {
                         "x": 0.9200000166893005,
@@ -4796,67 +4866,6 @@
                     "TrajectoryOpacity": 0.8500000238418579,
                     "TrajectoryStartWidth": 0.02800000086426735,
                     "TrajectoryStepTime": 0.05000000074505806,
-                    "ThrowMotion": {
-                        "Space": 0,
-                        "UseTime": 0.48,
-                        "Keys": [
-                            {
-                                "Time": 0,
-                                "Position": {
-                                    "x": 3.767,
-                                    "y": -2.051,
-                                    "z": 5.15
-                                },
-                                "Rotation": {
-                                    "x": -7.07261,
-                                    "y": -101.67448,
-                                    "z": -51.94967
-                                }
-                            },
-                            {
-                                "Time": 0.3,
-                                "Position": {
-                                    "x": 2.8,
-                                    "y": -0.6,
-                                    "z": 4.2
-                                },
-                                "Rotation": {
-                                    "x": -25,
-                                    "y": -85,
-                                    "z": -40
-                                }
-                            },
-                            {
-                                "Time": 0.48,
-                                "Position": {
-                                    "x": 2.5,
-                                    "y": -2.5,
-                                    "z": 3.8
-                                },
-                                "Rotation": {
-                                    "x": 0,
-                                    "y": 0,
-                                    "z": 0
-                                }
-                            }
-                        ],
-                        "TimeCurve": {
-                            "Keys": [
-                                {
-                                    "Input": 0,
-                                    "Output": 0
-                                },
-                                {
-                                    "Input": 0.7,
-                                    "Output": 0.5
-                                },
-                                {
-                                    "Input": 1,
-                                    "Output": 1
-                                }
-                            ]
-                        }
-                    },
                     "Type": "BottleItem",
                     "WorldScale": {
                         "x": 0.014499999582767487,
@@ -4893,7 +4902,7 @@
                     "Enable": true,
                     "ParentUUID": "a5a82e8f-3a15e356-45dbdaef-b8a773f1",
                     "Position": {
-                        "x": 64.87588500976562,
+                        "x": 64.87588500976563,
                         "y": 1.5028598308563232,
                         "z": -8.617416381835938
                     },
@@ -5315,6 +5324,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -5623,6 +5633,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -6115,6 +6126,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -6318,6 +6330,7 @@
             "Active": false,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -6364,6 +6377,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -8059,6 +8073,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.6899999976158142,
@@ -8873,7 +8888,7 @@
                     "ParentUUID": "b98a2062-62a2-41fc-ba7a-9aa607887271",
                     "Position": {
                         "x": 0.0,
-                        "y": 0.0,
+                        "y": -1.0,
                         "z": 0.0
                     },
                     "Rotation": {
@@ -12704,32 +12719,32 @@
                     "Enable": true,
                     "ParentUUID": "9900a48a-691287b3-e7483606-9b376c63",
                     "Position": {
-                        "x": 1.06,
-                        "y": 3.0164,
-                        "z": -0.59
+                        "x": 1.059999942779541,
+                        "y": 3.016400098800659,
+                        "z": -0.5899999737739563
                     },
                     "Rotation": {
-                        "w": 1,
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
                     },
                     "Scale": {
-                        "x": 1,
-                        "y": 1,
-                        "z": 1
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
                     },
                     "Type": "Transform"
                 },
                 {
                     "Enable": true,
                     "LookOffset": {
-                        "x": 2.4,
-                        "y": -14,
-                        "z": 12
+                        "x": 2.4000000953674316,
+                        "y": -14.0,
+                        "z": 12.0
                     },
                     "PeekEnabled": false,
-                    "TriggerRadius": 15,
+                    "TriggerRadius": 15.0,
                     "Type": "PeekPointComponent"
                 }
             ],
@@ -12824,32 +12839,32 @@
                     "Enable": true,
                     "ParentUUID": "7ba0f5ad-201799f7-4632266-dbfa0f56",
                     "Position": {
-                        "x": 1.06,
-                        "y": 3.0164,
-                        "z": -0.59
+                        "x": 1.059999942779541,
+                        "y": 3.016400098800659,
+                        "z": -0.5899999737739563
                     },
                     "Rotation": {
-                        "w": 1,
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
                     },
                     "Scale": {
-                        "x": 1,
-                        "y": 1,
-                        "z": 1
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
                     },
                     "Type": "Transform"
                 },
                 {
                     "Enable": true,
                     "LookOffset": {
-                        "x": 2.4,
-                        "y": -14,
-                        "z": 12
+                        "x": 2.4000000953674316,
+                        "y": -14.0,
+                        "z": 12.0
                     },
                     "PeekEnabled": true,
-                    "TriggerRadius": 15,
+                    "TriggerRadius": 15.0,
                     "Type": "PeekPointComponent"
                 }
             ],
@@ -12941,6 +12956,7 @@
             "Active": true,
             "Components": [
                 {
+                    "CastShadow": true,
                     "Color": [
                         1.0,
                         0.8500000238418579,
@@ -13095,9 +13111,9 @@
                     "Enable": true,
                     "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
                     "Position": {
-                        "x": -30.70599937438965,
+                        "x": -32.94673156738281,
                         "y": -9.948158264160156,
-                        "z": -47.70199966430664
+                        "z": -70.99134826660156
                     },
                     "Rotation": {
                         "w": 0.5655502080917358,
@@ -13132,14 +13148,14 @@
                     "Enable": true,
                     "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
                     "Position": {
-                        "x": 161.46600341796875,
+                        "x": 164.3873748779297,
                         "y": -9.948158264160156,
-                        "z": -73.16799926757813
+                        "z": -73.24284362792969
                     },
                     "Rotation": {
-                        "w": 0.9777660369873047,
+                        "w": 0.9777659773826599,
                         "x": -0.0,
-                        "y": -0.20969893038272858,
+                        "y": -0.20969896018505096,
                         "z": -0.0
                     },
                     "Scale": {
@@ -13169,20 +13185,20 @@
                     "Enable": true,
                     "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
                     "Position": {
-                        "x": 161.67999267578125,
+                        "x": 159.87985229492188,
                         "y": -9.948158264160156,
-                        "z": 101.02799987792969
+                        "z": 99.88906860351563
                     },
                     "Rotation": {
-                        "w": 0.7120077013969421,
+                        "w": 0.7120074033737183,
                         "x": -0.0,
-                        "y": -0.7021717429161072,
+                        "y": -0.7021719813346863,
                         "z": -0.0
                     },
                     "Scale": {
-                        "x": 1.0,
+                        "x": 1.0000003576278687,
                         "y": 1.0,
-                        "z": 1.0
+                        "z": 1.0000003576278687
                     },
                     "Type": "Transform"
                 },
@@ -13206,20 +13222,20 @@
                     "Enable": true,
                     "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
                     "Position": {
-                        "x": -28.993999481201172,
+                        "x": -93.88001251220703,
                         "y": -9.948158264160156,
-                        "z": 103.16799926757813
+                        "z": 93.5523452758789
                     },
                     "Rotation": {
-                        "w": 0.22667376697063446,
+                        "w": 0.22667375206947327,
                         "x": 0.0,
                         "y": 0.9739707708358765,
                         "z": 0.0
                     },
                     "Scale": {
-                        "x": 1.0000001192092896,
+                        "x": 1.0000003576278687,
                         "y": 1.0,
-                        "z": 1.0000001192092896
+                        "z": 1.0000003576278687
                     },
                     "Type": "Transform"
                 },
@@ -13673,6 +13689,43 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "b1f3528b-d731-57e6-805c-e06945759e67"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "c4b0790f-4921b7cb-e975e7a3-ad778d86",
+                    "Position": {
+                        "x": 6.599999904632568,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 2.592156410217285,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "PatrolEnabled": true,
+                    "Type": "PatrolPointComponent",
+                    "WaitTime": 2.0
+                }
+            ],
+            "Layer": 1,
+            "Name": "PatrolPoint5",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "c68ff89e-386c172b-b23327aa-4a6a3bb2"
         }
     ]
 }

@@ -48,7 +48,6 @@ private:
 
 	float mLookBlendSpeed = 4.0f;		//アニメーション本来の向きと注目対象の向きを切り替える速さ（1/秒）
 	float mLookFollowSpeed = 6.0f;		//見ている位置が注目対象の移動へ追いつく速さ（1/秒）
-	float mSuspicionForFullLook = 0.5f;	//警戒前の状態でプレイヤーへ完全に顔を向ける疑念度。これより低いと疑念度に応じて少しだけ向ける
 	float mLookWeight = 0.0f;			//現在の視線制御の補間率（0～1）
 	DirectX::SimpleMath::Vector3 mLookPosition = DirectX::SimpleMath::Vector3::Zero; //現在見ている位置（ワールド座標）
 	GameObject* mEyeSearchedPlayer = nullptr;	//目の位置を探し終えたプレイヤー。プレイヤーが替わったときだけ探し直す

@@ -6,7 +6,7 @@
 * 同じ名前の .h と .cpp は、.h（何ができるか）→ .cpp（どう動くか）の順に並べている。
 * 1回目は関数の呼び出しの流れだけを追い、細かい計算は飛ばしてよい。
 * `ThirdParty` と `imgui` の外部ライブラリは対象外。
-* 対象は全部で440ファイル、62,610行。
+* 対象は全部で438ファイル、62,783行。
 * 「割合」は、プロジェクト全体に対してその章が占める量。読む量の目安には行数の割合を使う（空行・コメントも含めて数えている）。
 
 ## 目次
@@ -27,11 +27,11 @@
 | 12. アイテム | 12 | 2.7% | 1,599 | 2.6% |
 | 13. ギミックと環境 | 30 | 6.8% | 4,127 | 6.6% |
 | 14. NavMesh | 12 | 2.7% | 4,121 | 6.6% |
-| 15. 敵 | 58 | 13.2% | 7,801 | 12.5% |
+| 15. 敵 | 56 | 12.8% | 7,974 | 12.7% |
 | 16. UI | 30 | 6.8% | 3,531 | 5.6% |
 | 17. ゲームの進行 | 16 | 3.6% | 2,145 | 3.4% |
 | 18. エディタとデバッグ | 25 | 5.7% | 3,825 | 6.1% |
-| 合計 | 440 | 100.0% | 62,610 | 100.0% |
+| 合計 | 438 | 100.0% | 62,783 | 100.0% |
 
 ## 1. 起動とゲームループ
 
@@ -446,7 +446,7 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 
 敵のAI（ステートマシンと各ステート）と、敵の知覚・移動・攻撃・アニメーション。
 
-58ファイル（全体の13.2%）・7,801行（全体の12.5%）
+56ファイル（全体の12.8%）・7,974行（全体の12.7%）
 
 - [ ] [EnemyAIController.h](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAIController.h) `Source/Component/Enemy/EnemyAIController.h`
 - [ ] [EnemyAIController.cpp](../DirectXFrameworkVer2/Source/Component/Enemy/EnemyAIController.cpp) `Source/Component/Enemy/EnemyAIController.cpp`
@@ -460,8 +460,6 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 - [ ] [StateIdle.cpp](../DirectXFrameworkVer2/Source/AI/StateIdle.cpp) `Source/AI/StateIdle.cpp`
 - [ ] [StatePatrol.h](../DirectXFrameworkVer2/Source/AI/StatePatrol.h) `Source/AI/StatePatrol.h`
 - [ ] [StatePatrol.cpp](../DirectXFrameworkVer2/Source/AI/StatePatrol.cpp) `Source/AI/StatePatrol.cpp`
-- [ ] [StateAlert.h](../DirectXFrameworkVer2/Source/AI/StateAlert.h) `Source/AI/StateAlert.h`
-- [ ] [StateAlert.cpp](../DirectXFrameworkVer2/Source/AI/StateAlert.cpp) `Source/AI/StateAlert.cpp`
 - [ ] [StateInvestigate.h](../DirectXFrameworkVer2/Source/AI/StateInvestigate.h) `Source/AI/StateInvestigate.h`
 - [ ] [StateInvestigate.cpp](../DirectXFrameworkVer2/Source/AI/StateInvestigate.cpp) `Source/AI/StateInvestigate.cpp`
 - [ ] [StateSearch.h](../DirectXFrameworkVer2/Source/AI/StateSearch.h) `Source/AI/StateSearch.h`
