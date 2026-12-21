@@ -805,6 +805,9 @@
     <ClCompile Include="Source\AI\StateAttack.cpp">
       <Filter>AI\State</Filter>
     </ClCompile>
+    <ClCompile Include="Source\AI\StateGrab.cpp">
+      <Filter>AI\State</Filter>
+    </ClCompile>
     <ClCompile Include="Source\AI\StateChase.cpp">
       <Filter>AI\State</Filter>
     </ClCompile>
@@ -1582,6 +1585,9 @@
       <Filter>Component\GameFlow</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateAttack.h">
+      <Filter>AI\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\AI\StateGrab.h">
       <Filter>AI\State</Filter>
     </ClInclude>
     <ClInclude Include="Source\AI\StateChase.h">

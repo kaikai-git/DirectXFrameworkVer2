@@ -29,8 +29,6 @@ public:
 	 * @brief 行き先へ移動を始める
 	 *
 	 * 行き先を確かめられる覗き場所があれば、行き先そのものではなく、その覗き場所の立ち位置へ向かう。
-	 * 立ち位置へ経路を作れない場合は、行き先そのものへ向かう。
-	 * 前の行き先の覗き込みは、行き先を選び直した時点で不要になるためやめる。
 	 * @param destination 行き先（ワールド座標）
 	 * @return 移動を始められた場合はtrue
 	 */
@@ -39,9 +37,10 @@ public:
 	/**
 	 * @brief 覗き場所の立ち位置に着いたので、覗き込む向きへ体を回し始める
 	 *
-	 * 立ち位置は覗き場所の向きから逆算してあるため、その向きを向いてからクリップを始めないと、手が掌の点に届かない。
+	 * 立ち位置は覗き場所の向きから逆算してあるため、その向きを向いてからクリップを始めないと、手がスマートオブジェクトの
+	 * ポイントに届かない。
 	 * 立ち位置へ向かっていない場合は何もしない。
-	 * @return 体を回し始めた場合はtrue。呼び出し側は、着いたときの見回しなどを行わずに覗き込みを待つ
+	 * @return 体を回し始めた場合はtrue
 	 */
 	bool TryBeginAtStand();
 
@@ -69,7 +68,7 @@ private:
 	bool IsPointUsable() const;
 
 	EnemyAIContext* mContext = nullptr;
-	Phase mPhase = Phase::None;					// 覗き込みの段階
+	Phase mPhase = Phase::None;					// 覗き込み行動の段階
 	PeekPointComponent* mPoint = nullptr;		// 向かっている覗き場所。覗き込まない間はnullptr
 	EnemyPeekPlanner::PeekPlan mPlan;			// 向かっている覗き場所の、立つ位置・向き・クリップ
 	float mRemainingTime = 0.0f;				// 覗き込みのクリップを再生し終えるまでの残り時間

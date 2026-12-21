@@ -611,3 +611,15 @@ else if (isCrouching)
 
 * C++ の `friend` は原則として使わない。他のクラスが状態を取得・変更する場合は、対象のクラスにその操作を表す公開関数を用意する。
 * 非公開メンバーへのアクセスを特定の相手に限る必要がある場合にだけ `friend` を使い、その理由を宣言の近くに書く。
+
+---
+
+## 3. C++の型の明示
+
+* 変数や引数、戻り値は原則として `auto` を使わず、宣言を読めば型が分かるように型名を明示する。範囲for文やテストコードも対象とする。
+* 次の4つの場合は `auto` を使ってよい。
+  * イテレーターを受け取るとき（`auto it = items.find(key);`）
+  * スマートポインタを生成するとき（`auto object = std::make_unique<GameObject>();`）
+  * 構造化束縛を使うとき（`for (const auto& [key, value] : items)`）
+  * ラムダ式を変数に格納するとき（`auto onClick = [] { ... };`）
+* 右辺から型が分かる場合も、`PlayerCapture* capture = player->GetComponent<PlayerCapture>();` のように書く。
