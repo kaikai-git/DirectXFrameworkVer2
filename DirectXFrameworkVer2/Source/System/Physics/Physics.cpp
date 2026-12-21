@@ -45,7 +45,7 @@ namespace
         if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(&targetCollider))
         {
             return CollisionMath::CapsuleOverlapsCapsule(capsule,
-                targetCapsule->GetWorldCapsule(), outNormal, outPosition);
+                targetCapsule->GetWorldCapsule(), &outNormal, &outPosition);
         }
         if (const auto* targetMesh = dynamic_cast<const MeshCollider*>(&targetCollider))
         {

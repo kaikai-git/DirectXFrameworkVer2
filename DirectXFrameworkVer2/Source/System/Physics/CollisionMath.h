@@ -43,17 +43,17 @@ namespace CollisionMath
      * @brief 2本のカプセルの中心線と半径から重なりを判定する
      * @param first 1本目のカプセル
      * @param second 2本目のカプセル
-     * @param outNormal 2本目から1本目へ向かう接触法線の出力先
-     * @param outPosition 2本目側の接触位置の出力先
+     * @param outNormal 2本目から1本目へ向かう接触法線の出力先。非接触時は最近点の差を返す。省略可
+     * @param outPosition 接触時のみ書き込む2本目側の接触位置の出力先。省略可
      * @param outSegmentDistance 中心線間距離の出力先。不要な場合は省略できる
      * @return カプセル同士が重なっている場合はtrue
      */
     bool CapsuleOverlapsCapsule(
         const Physics::Capsule& first,
         const Physics::Capsule& second,
-        DirectX::SimpleMath::Vector3& outNormal,
-        DirectX::SimpleMath::Vector3& outPosition,
-        float* outSegmentDistance = nullptr); // 必要な場合だけ中心線間の距離を取得する
+        DirectX::SimpleMath::Vector3* outNormal = nullptr,
+        DirectX::SimpleMath::Vector3* outPosition = nullptr,
+        float* outSegmentDistance = nullptr);
 
     /**
      * @brief カプセルとOBBの重なりを解消する押し出し方向と深さを求める

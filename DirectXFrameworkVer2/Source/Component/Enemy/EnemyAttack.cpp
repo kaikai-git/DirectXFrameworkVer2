@@ -85,7 +85,7 @@ bool EnemyAttack::IsTargetInRange(GameObject* target) const
 /**
  * @details
  * - 敵とプレイヤーの両方に有効なカプセルがあることを確認する
- * - 移動時に確保する隙間を含めて、両者の接触を判定する
+ * - 敵とプレイヤーのカプセルが接触しているか調べる
  */
 bool EnemyAttack::CheackCanGrabPlayer(const GameObject& target) const
 {
@@ -100,13 +100,7 @@ bool EnemyAttack::CheackCanGrabPlayer(const GameObject& target) const
 		return false;
 	}
 
-	// PlayerMoverは衝突面の手前で止まるため、既定のスキン幅0.05と丸め誤差を判定用の半径に加える。
-	constexpr float ContactMargin = 0.06f;
-	Physics::Capsule playerCapsule = playerCollider->GetWorldCapsule();
-	playerCapsule.radius += ContactMargin;
-
-	Vector3 normal, position;
-	return CollisionMath::CapsuleOverlapsCapsule(enemyCollider->GetWorldCapsule(), playerCapsule, normal, position);
+	return CollisionMath::CapsuleOverlapsCapsule(enemyCollider->GetWorldCapsule(), playerCollider->GetWorldCapsule());
 }
 
 GameObject* EnemyAttack::FindAttackRayTarget(const DirectX::SimpleMath::Vector3& position) const

@@ -8,6 +8,11 @@
     <TargetDir>$(OutDir)</TargetDir>
     <TargetPath>$(OutDir)$(TargetName).exe</TargetPath>
   </PropertyGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalDependencies>DirectXTK.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Remove="CapsuleColliderSmokeTest.cpp" />
     <ClCompile Include="PenetrationMathTest.cpp" />

@@ -15,6 +15,22 @@ int main()
     {
         DirectX::BoundingOrientedBox box({0,0,0}, {1,1,1}, {0,0,0,1});
         const Physics::Capsule upright{Vector3(0,-1,0), Vector3(0,1,0), 1};
+        // 半径の合計ちょうどで接触する球を使い、出力先の有無で判定が変わらないことを確認する。
+        const Physics::Capsule touching{Vector3(2,0,0), Vector3(2,0,0), 1};
+        const Physics::Capsule separated{Vector3(3,0,0), Vector3(3,0,0), 1};
+        Require(CollisionMath::CapsuleOverlapsCapsule(touching, upright), "Missing capsule contact");
+        Require(!CollisionMath::CapsuleOverlapsCapsule(separated, upright), "Unexpected capsule contact");
+        Vector3 contactNormal, contactPosition;
+        float distance = 0;
+        Require(CollisionMath::CapsuleOverlapsCapsule(touching, upright, &contactNormal)
+            && contactNormal == Vector3::UnitX, "Normal only");
+        Require(CollisionMath::CapsuleOverlapsCapsule(touching, upright, nullptr, &contactPosition)
+            && contactPosition == Vector3::UnitX, "Position only");
+        Require(CollisionMath::CapsuleOverlapsCapsule(touching, upright, nullptr, nullptr, &distance)
+            && distance == 2, "Distance only");
+        Require(!CollisionMath::CapsuleOverlapsCapsule(separated, upright, &contactNormal, &contactPosition, &distance)
+            && contactNormal == Vector3(3,0,0) && contactPosition == Vector3::UnitX && distance == 3,
+            "Separated capsule outputs");
         auto check = [&](Physics::Capsule capsule, auto query, float expected)
         {
             Vector3 direction;

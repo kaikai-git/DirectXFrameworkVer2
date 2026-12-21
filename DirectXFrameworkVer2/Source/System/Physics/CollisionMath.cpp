@@ -121,10 +121,10 @@ namespace CollisionMath
         direction = Vector3::Zero;
         depth = 0.0f;
         if (first.radius < 0.0f || second.radius < 0.0f) return false;
-        Vector3 normal, position;
+        Vector3 normal;
         float distance;
         const float radius = first.radius + second.radius;
-        if (!CapsuleOverlapsCapsule(first, second, normal, position, &distance) ||
+        if (!CapsuleOverlapsCapsule(first, second, &normal, nullptr, &distance) ||
             distance >= radius) return false;
         if (distance > MathUtility::ZeroEpsilon)
         {
@@ -278,19 +278,15 @@ namespace CollisionMath
     }
 
     /**
-     * @brief 2本のカプセルの中心線と半径から重なりを判定する
-     * @param first 1本目のカプセル
-     * @param second 2本目のカプセル
-     * @param outNormal 2本目から1本目へ向かう接触法線の出力先
-     * @param outPosition 2本目側の接触位置の出力先
-     * @param outSegmentDistance 中心線間距離の出力先。不要な場合は省略できる
-     * @return カプセル同士が重なっている場合はtrue
+     * @details
+     * - 2本の中心線の最近点を求め、距離と半径の合計から接触を判定する
+     * - 接触時は出力先が指定された場合だけ法線や接触位置を求める
      */
     bool CapsuleOverlapsCapsule(
         const Physics::Capsule& first,
         const Physics::Capsule& second,
-        DirectX::SimpleMath::Vector3& outNormal,
-        DirectX::SimpleMath::Vector3& outPosition,
+        DirectX::SimpleMath::Vector3* outNormal,
+        DirectX::SimpleMath::Vector3* outPosition,
         float* outSegmentDistance)
     {
         using namespace DirectX::SimpleMath;
@@ -322,16 +318,23 @@ namespace CollisionMath
 
         // 最近点間の距離が2つの半径の合計以下なら、膨らませた線分同士が重なっている。
         const Vector3 p1 = first.bottom + d1 * s, p2 = second.bottom + d2 * t;
-        outNormal = p1 - p2;
-        if (outSegmentDistance) *outSegmentDistance = outNormal.Length();
+        Vector3 normal = p1 - p2;
+        if (outSegmentDistance) *outSegmentDistance = normal.Length();
         const float radius = first.radius + second.radius;
-        if (outNormal.LengthSquared() > radius * radius) return false;
+        const float distanceSquared = normal.LengthSquared();
+        if (distanceSquared > radius * radius)
+        {
+            if (outNormal) *outNormal = normal;
+            return false;
+        }
+        if (!outNormal && !outPosition) return true;
 
         // 中心線が完全に重なる場合は方向を定義できないため、ゼロの法線をそのまま扱う。
-        if (outNormal.LengthSquared() > MathUtility::ZeroEpsilon) outNormal.Normalize();
+        if (distanceSquared > MathUtility::ZeroEpsilon) normal.Normalize();
+        if (outNormal) *outNormal = normal;
 
         // 接触位置は2本目の中心線上の最近点から、2本目の半径分だけ法線方向へ移動した位置とする。
-        outPosition = p2 + outNormal * second.radius;
+        if (outPosition) *outPosition = p2 + normal * second.radius;
         return true;
     }
 
