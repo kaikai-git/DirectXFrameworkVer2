@@ -6,7 +6,7 @@
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
 #include "Player/PlayerDetector.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Player/PlayerInventory.h"
 #include "Player/PlayerMover.h"
 #include "SceneManager.h"
@@ -125,6 +125,12 @@ void WakeUpCutscene::StartRuntime()
 	Begin();
 }
 
+/**
+ * @details
+ * - 再生要求を反映し、演出が操作を止めていなければ終了する
+ * - プレイヤーが掴まれた場合は起き上がり演出と独白を中断する
+ * - 起き上がり中はカメラの姿勢を更新し、起き上がった後は独白を進める
+ */
 void WakeUpCutscene::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
@@ -134,33 +140,22 @@ void WakeUpCutscene::UpdateRuntime()
 		mReplayRequested = false;
 		Begin();
 	}
-	// 起き上がった後も独白が消えるまでは操作を止めたままにするため、カメラ演出とは別に更新する。
-	if (!mIsPlaying)
-	{
-		if (mIsControlLocked)
-		{
-			// 独白の途中で死亡した場合も、起き上がり中と同じく死亡時のカメラ演出を優先する。
-			if (mPlayerHealth && mPlayerHealth->IsDead())
-			{
-				AbortForDeath();
-				return;
-			}
-			// 視点操作はまだ止めているため、起き上がり中と同じくカーソルの固定を代わりに要求する。
-			CursorLock::RequestLock();
-		}
-		UpdateMessage(deltaTime);
-		return;
-	}
+	if (!mIsControlLocked) return;
 
-	// 演出中に敵の攻撃などで死亡した場合は、死亡時のカメラ演出を優先して打ち切る。
-	if (mPlayerHealth && mPlayerHealth->IsDead())
+	// 独白が終わるフレームに掴まれても、通常終了で操作を再開しないよう先に判定する。
+	if (mPlayerCapture && mPlayerCapture->IsCaptured())
 	{
-		AbortForDeath();
+		AbortForCapture();
 		return;
 	}
 
 	// 視点操作を止めている間はFirstPersonCameraがカーソル固定を要求しないため、代わりに要求して表示させない。
 	CursorLock::RequestLock();
+	if (!mIsPlaying)
+	{
+		UpdateMessage(deltaTime);
+		return;
+	}
 
 	mElapsedTime += (std::min)(deltaTime, MaxFrameStep);
 	if (mElapsedTime >= GetTotalDuration())
@@ -285,7 +280,11 @@ bool WakeUpCutscene::ResolveTargets()
 
 	mPlayerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
 	mPlayerDetector = player ? player->GetComponent<PlayerDetector>() : nullptr;
-	mPlayerHealth = player ? player->GetComponent<PlayerHealth>() : nullptr;
+	mPlayerCapture = nullptr;
+	if (player)
+	{
+		mPlayerCapture = player->GetComponent<PlayerCapture>();
+	}
 	mPlayerInventory = player ? player->GetComponent<PlayerInventory>() : nullptr;
 	mPlayerCapsule = player ? player->GetComponent<CapsuleCollider>() : nullptr;
 	mItemPickupMarker = player ? player->GetComponent<ItemPickupMarker>() : nullptr;
@@ -368,7 +367,7 @@ void WakeUpCutscene::Finish()
 
 	// 独白のUITextはHUDの配下にあるため、操作を返すより先にHUDだけを戻す。
 	RestoreHud();
-	// 正常終了だけを独白の起点にし、死亡による中断や無効化では表示しない。
+	// 正常終了だけを独白の起点にし、掴みによる中断や無効化では表示しない。
 	mMessageState = MessageState::Waiting;
 	mMessageElapsedTime = 0.0f;
 	// 表示先や文章が無い場合は待つものが無いため、同じフレームのうちに判定して操作を返す。
@@ -401,21 +400,19 @@ void WakeUpCutscene::ReturnControl()
 	}
 }
 
-void WakeUpCutscene::AbortForDeath()
+/**
+ * @details
+ * - 起き上がりと独白を止め、操作を再開せずに演出側のロックを解除する
+ * - ぼかしと暗転を消し、HUDを演出前の表示状態に戻す
+ */
+void WakeUpCutscene::AbortForCapture()
 {
 	mIsPlaying = false;
-	// 以降の操作はPlayerHealthと死亡後の画面が管理するため、独白の終了で操作を返さないようにする。
+	// ReturnControlを呼ぶとPlayerCaptureが止めた移動と視点操作が再開してしまう。
 	mIsControlLocked = false;
 	HideMessage();
 	ScreenEffectState::ClearVisionBlur();
 	SetBlackoutAlpha(0.0f);
-
-	// 死亡時のカメラ演出はFirstPersonCameraの更新で進むため、視点側だけを戻す。
-	// 死亡後の画面に切り替わるまで、移動・インタラクト・所持品の操作は停止を維持する。
-	if (mFirstPersonCamera)
-	{
-		mFirstPersonCamera->SetEnabled(true);
-	}
 	RestoreHud();
 }
 
@@ -468,9 +465,8 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 {
 	if (mMessageState == MessageState::Hidden) return;
 	UIText* text = GetMessageText();
-	// 表示先が失われたり死亡でHUDが隠れたりした後に、独白だけが再び現れないよう打ち切る。
 	// 表示できない独白を待ち続けて操作不能のままにならないよう、打ち切る時も操作は返す。
-	if (!text || !text->GetOwner()->IsActive() || mMessageText.empty() || (mPlayerHealth && mPlayerHealth->IsDead()))
+	if (!text || !text->GetOwner()->IsActive() || mMessageText.empty())
 	{
 		FinishMessage();
 		return;

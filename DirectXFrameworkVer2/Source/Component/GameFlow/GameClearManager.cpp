@@ -7,7 +7,7 @@
 #include "Component/UI/FadeBehaviour.h"
 #include "GameOverManager.h"
 #include "InputAction.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Player/PlayerMover.h"
 #include "FirstPersonCamera.h"
 #include "SceneManager.h"
@@ -147,8 +147,9 @@ FadeBehaviour* GameClearManager::GetAvailableFade() const
 }
 
 /**
- * @brief プレイヤーのCapsuleと指定したBox・Capsule・Meshの接触を直接調べる
- * @return 対象の有効なColliderへ到達している場合はtrue
+ * @details
+ * - プレイヤーとゴールが有効か確認し、掴まれている場合はクリア判定を行わない
+ * - 両方のColliderが有効ならプレイヤーのカプセルとゴールの接触を調べる
  */
 bool GameClearManager::IsTouchingClearCollider() const
 {
@@ -156,7 +157,9 @@ bool GameClearManager::IsTouchingClearCollider() const
 	GameObject* goal = mClearColliderObject.Get();
 	if (!player || !goal || player == goal) return false;
 	if (!player->IsActive() || !goal->IsActive()) return false;
-	if (const PlayerHealth* health = player->GetComponent<PlayerHealth>(); health && health->IsDead()) return false;
+
+	const PlayerCapture* capture = player->GetComponent<PlayerCapture>();
+	if (capture && capture->IsCaptured()) return false;
 
 	const CapsuleCollider* playerCollider = player->GetComponent<CapsuleCollider>();
 	const Collider* goalCollider = goal->GetComponent<Collider>();
@@ -190,7 +193,7 @@ bool GameClearManager::IsCapsuleTouchingCollider(const CapsuleCollider& playerCo
 	return false;
 }
 
-/** @brief 暗転要求が成立してからクリア状態へ移り、死亡演出との競合を防ぐ */
+/** @brief 暗転要求が成立してからクリア状態へ移り、ゲームオーバー演出との競合を防ぐ */
 void GameClearManager::BeginClear()
 {
 	if (!TryStartClearFade()) return;
@@ -248,7 +251,7 @@ void GameClearManager::DisableGameOverManagers()
 {
 	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 	if (!scene) return;
-	// クリア成立後に敵の攻撃で死亡しても、GameOverの文字やボタンを重ねて表示しない。
+	// クリア成立後に敵に掴まれても、GameOverの文字やボタンを重ねて表示しない。
 	for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 	{
 		GameOverManager* gameOver = object->GetComponent<GameOverManager>();

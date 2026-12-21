@@ -8,35 +8,29 @@
 enum class SceneName;
 
 class Button;
-class FirstPersonCamera;
 class GameObject;
 class Image;
 class ItemPickupMarker;
-class PlayerDamageVignette;
-class PlayerHealth;
+class PlayerCapture;
 class FadeBehaviour;
 /**
- * @brief プレイヤー死亡後の演出とリトライ・タイトル遷移を管理する
+ * @brief プレイヤーが掴まれた後のゲームオーバー画面とリトライ・タイトル遷移を管理する
  *
- * 死亡すると、床への倒れ込み → 赤みが画面中央まで広がる → メニュー表示の順に進める。
- * 死亡と同時にBGMのフェードアウトも始め、メニューが出るころには無音にする。
- * プレイヤーにFirstPersonCameraの子やPlayerDamageVignetteが無い場合は、その段階を飛ばす。
- * 死亡後は照準・取得表示などのHUDとアイテムの取得マーカーを隠し、ゲームオーバーの画面だけを見せる。
+ * 掴みを検知した時点でHUDを隠し、BGMのフェードアウトとメニュー表示までの待ち時間を同時に開始する。
  */
 class GameOverManager : public Component
 {
 	DECLARE_COMPONENT(GameOverManager)
 
 private:
+	/** @brief ゲームオーバー画面の入力と遷移を制御するため、掴みの待機からシーン切り替えまでの段階を区別する */
 	enum class Phase
 	{
-		WaitingForDeath,
-		WaitingForDeathCamera,	//床へ倒れ込むカメラの動きが終わるのを待つ
-		SpreadingDeathVignette,	//赤みが画面中央まで広がりきるのを待つ
-		FadingIn,
-		MenuVisible,
-		Transitioning,
-		TransitionRequested
+		WaitingForCapture,	///< プレイヤーが敵に掴まれるのを待つ
+		FadingIn,			///< ゲームオーバーメニューの表示まで待つ
+		MenuVisible,		///< リトライかタイトルへ戻る操作を受け付ける
+		Transitioning,		///< 選択を確定し、シーンを切り替えるまで入力を止める
+		TransitionRequested	///< シーンの切り替えを要求し、反映を待つ
 	};
 
 	GameObjectReference mPlayerObject;	//プレイヤーの参照
@@ -45,12 +39,10 @@ private:
 	GameObjectReference mRetryButtonObject;
 	GameObjectReference mTitleButtonObject;
 	GameObjectReference mSelectionArrowObject;	//選択中の項目を示す矢印。タイトル画面と同じ見せ方にする
-	GameObjectReference mHUDObject;		//死亡後に隠すHUDのルート。ゲームオーバーのUIはこの外に置く
+	GameObjectReference mHUDObject;		//掴まれた後に隠すHUDのルート。ゲームオーバーのUIはこの外に置く
 
 	FadeBehaviour* mFadeBehaviour = nullptr;
-	PlayerHealth* mPlayerHealth = nullptr;
-	PlayerDamageVignette* mDamageVignette = nullptr;
-	FirstPersonCamera* mDeathCamera = nullptr;	//プレイヤーの子の一人称カメラ。倒れ込みの完了を待つために使う
+	const PlayerCapture* mPlayerCapture = nullptr;
 	ItemPickupMarker* mItemPickupMarker = nullptr;	//プレイヤーのアイテム取得マーカー。HUDの外で描かれるため個別に隠す
 	GameObject* mGameOverTitle = nullptr;
 	GameObject* mRetryButtonGameObject = nullptr;
@@ -61,13 +53,12 @@ private:
 	float mFadeInDuration = 0.6f;
 	float mTransitionFadeDuration = 0.25f;
 	float mOverlayOpacity = 0.8f;
-	// 倒れ込み（0.8秒）と赤みの広がり（1.5秒）の間に下げきり、メニュー表示より前に無音にする長さ
-	float mDeathBGMFadeOutDuration = 2.0f;	//死亡してからBGMが無音になって止まるまでの秒数
+	float mDeathBGMFadeOutDuration = 2.0f;	//掴まれてからBGMを停止するまでの秒数
 	float mElapsedTime = 0.0f;
 	float mCurrentOverlayAlpha = 0.0f;
 	float mFadeStartAlpha = 0.0f;
 	float mFadeTargetAlpha = 0.0f;
-	Phase mPhase = Phase::WaitingForDeath;
+	Phase mPhase = Phase::WaitingForCapture;
 	VerticalButtonMenu mButtonMenu;
 	bool mReturnToTitle = false;
 
@@ -77,14 +68,14 @@ private:
 	void ResolveUIObjects();
 
 	/**
-	 * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
+	 * @brief プレイヤーが掴まれてからメニューを表示するまでの待ち時間を開始する
 	 */
 	void BeginFadeIn();
 
 	/**
 	 * @brief HUDとアイテムの取得マーカーを隠す
 	 *
-	 * 起床演出の途中で死亡すると、起床演出が打ち切り時にHUDを表示し直すため、死亡後は毎フレーム呼ぶ。
+	 * 起床演出が中断時にHUDを表示し直すため、掴まれた後は毎フレーム呼ぶ。
 	 */
 	void HideHUD();
 
@@ -105,11 +96,11 @@ public:
 	GameOverManager(GameObject* owner, int updateOrder = 100);
 
 	/**
-	 * @brief UI参照とプレイヤー体力を取得して、死亡検知の準備を行う
+	 * @brief ゲームオーバー画面を非表示にし、プレイヤーが掴まれるのを待つ
 	 */
 	void StartRuntime() override;
 	/**
-	 * @brief 死亡検知から倒れ込み・赤みの広がり・メニュー表示・シーン遷移までの状態を進める
+	 * @brief 掴みを検知してメニューを表示し、選択に応じてシーンを切り替える
 	 */
 	void UpdateRuntime() override;
 	/**
