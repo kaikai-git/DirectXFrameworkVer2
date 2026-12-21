@@ -386,6 +386,15 @@
             "Label": "WomanShut",
             "Loop": false,
             "MaxDistance": 0.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Jumpscare",
+            "BaseVolume": 0.72,
+            "EventType": 4,
+            "Label": "Jumpscare",
+            "Loop": false,
+            "MaxDistance": 0.0
         }
     ],
     "Version": 1

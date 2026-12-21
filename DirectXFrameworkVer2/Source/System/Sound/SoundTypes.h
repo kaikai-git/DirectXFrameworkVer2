@@ -66,6 +66,7 @@ enum class SELabel
 	EnemyWeaponDrag07,	///< 敵が鉈を引きずる音のバリエーション07
 	TableBreak,	///< テーブルが壊れる音
 	WomanShut,	///< 監禁部屋の扉が開くときに一度だけ再生する女性の悲鳴
+	Jumpscare,	///< 顔が迫る瞬間の衝撃音と金属音
 };
 
 
