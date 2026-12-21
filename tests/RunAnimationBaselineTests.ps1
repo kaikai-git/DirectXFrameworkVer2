@@ -93,7 +93,7 @@ function Get-LimbIKExpectedJson([string]$original) {
 }
 
 # F-1 で追加した Grip・GripPointUUID・PrefabInstance の対応を先に検証し、F-1 より前の基準 JSON と比べられるよう、その追加分だけを取り除いた文字列を返す。
-# 件数は、Grip を持つライター1・バール1・瓶2の4件と、それに Grip を持たない時計の分針を加えた GripPointUUID の5件。
+# ライター1・バール1・瓶2の4件について、GripとGripPointUUIDを確認する。
 function Remove-VerifiedGripData([string]$original, [string]$sceneName) {
     $scene = $original | ConvertFrom-Json
     $grips = @($scene.Objects | Where-Object { $_.Name -ceq 'Grip' })
@@ -107,7 +107,7 @@ function Remove-VerifiedGripData([string]$original, [string]$sceneName) {
         $gripLocalIDs[$prefabName] = $prefabGrips[0].Uuid
     }
 
-    foreach ($itemName in @('Lighter', 'Crowbar', 'Bottle_01', 'Bottle_02', 'ClockMinuteHand')) {
+    foreach ($itemName in @('Lighter', 'Crowbar', 'Bottle_01', 'Bottle_02')) {
         $owners = @($scene.Objects | Where-Object { $_.Name -ceq $itemName })
         if ($owners.Count -ne 1) { throw "$sceneName の $itemName が1件ありません。" }
         $items = @($owners[0].Components | Where-Object { $_.PSObject.Properties['ItemId'] })
@@ -115,10 +115,6 @@ function Remove-VerifiedGripData([string]$original, [string]$sceneName) {
             throw "$sceneName の $itemName に GripPointUUID がありません。"
         }
         $gripID = $items[0].GripPointUUID
-        if ($itemName -eq 'ClockMinuteHand') {
-            if ($gripID -cne '') { throw "$sceneName の時計の分針にグリップポイントが設定されています。" }
-            continue
-        }
         $targets = @($scene.Objects | Where-Object { $_.Uuid -ceq $gripID })
         if (!$gripID -or $targets.Count -ne 1 -or $targets[0].Name -cne 'Grip' -or
             $targets[0].Components.Count -ne 1 -or $targets[0].Components[0].Type -cne 'Transform' -or
@@ -151,8 +147,8 @@ function Remove-VerifiedGripData([string]$original, [string]$sceneName) {
     $withoutGrips = [regex]::Replace($original, "(?ms)$block,\r?\n", '')
     $withoutGrips = [regex]::Replace($withoutGrips, "(?ms),\r?\n$block(?=\r?\n \])", '')
     $reference = '(?m)^     "GripPointUUID": "[^"\r\n]*",\r?\n'
-    if ([regex]::Matches($withoutGrips, $reference).Count -ne 5) {
-        throw "$sceneName の GripPointUUID が5件ありません。"
+    if ([regex]::Matches($withoutGrips, $reference).Count -ne 4) {
+        throw "$sceneName の GripPointUUID が4件ありません。"
     }
     return [regex]::Replace($withoutGrips, $reference, '')
 }
@@ -373,7 +369,7 @@ function Remove-VerifiedFingerCurlData([string]$observed, [string]$sceneName) {
     $observed = $observed.Replace($playerBlock, $playerWithoutCurl)
 
     $curlField = '(?m)^     "GripCurl": [\d.eE+\-]+,\r?\n'
-    $itemNames = @('Lighter', 'Crowbar', 'Bottle_01', 'Bottle_02', 'ClockMinuteHand')
+    $itemNames = @('Lighter', 'Crowbar', 'Bottle_01', 'Bottle_02')
     if ([regex]::Matches($observed, $curlField).Count -ne $itemNames.Count) {
         throw "$sceneName の GripCurl の保存件数が異なります。"
     }
@@ -386,13 +382,9 @@ function Remove-VerifiedFingerCurlData([string]$observed, [string]$sceneName) {
             [regex]::Matches($itemBlock, $curlField).Count -ne 1) {
             throw "$sceneName の $itemName に GripCurl を保存したアイテムが1件ありません。"
         }
-        # 時計の分針は Grip を持たないため、保存時に追加されるプロパティの既定値を確認する。
-        $expected = 0.0
-        if ($itemName -ne 'ClockMinuteHand') {
-            $expected = $sourceItem[0].GripCurl
-            if ($null -eq $expected -or $expected -le 0.0 -or $expected -gt 1.0) {
-                throw "$sceneName の $itemName に0より大きく1以下の GripCurl がありません。"
-            }
+        $expected = $sourceItem[0].GripCurl
+        if ($null -eq $expected -or $expected -le 0.0 -or $expected -gt 1.0) {
+            throw "$sceneName の $itemName に0より大きく1以下の GripCurl がありません。"
         }
         if ([single]$item[0].GripCurl -ne [single]$expected) {
             throw "$sceneName の $itemName の GripCurl が配布値と異なります。"

@@ -25,7 +25,7 @@
 | 10. カメラ | 6 | 1.4% | 649 | 1.0% |
 | 11. プレイヤー | 21 | 4.8% | 2,719 | 4.3% |
 | 12. アイテム | 12 | 2.7% | 1,599 | 2.6% |
-| 13. ギミックと環境 | 30 | 6.8% | 4,127 | 6.6% |
+| 13. 環境 | 30 | 6.8% | 4,127 | 6.6% |
 | 14. NavMesh | 12 | 2.7% | 4,121 | 6.6% |
 | 15. 敵 | 56 | 12.8% | 7,974 | 12.7% |
 | 16. UI | 30 | 6.8% | 3,531 | 5.6% |
@@ -285,7 +285,6 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 - [ ] [ParticleStreakPixelShader.hlsl](../DirectXFrameworkVer2/Shader/ParticleStreakPixelShader.hlsl) `Shader/ParticleStreakPixelShader.hlsl`
 - [ ] [FlamePixelShader.hlsl](../DirectXFrameworkVer2/Shader/FlamePixelShader.hlsl) `Shader/FlamePixelShader.hlsl`
 - [ ] [WindowGlassPixelShader.hlsl](../DirectXFrameworkVer2/Shader/WindowGlassPixelShader.hlsl) `Shader/WindowGlassPixelShader.hlsl`
-- [ ] [TelevisionPixelShader.hlsl](../DirectXFrameworkVer2/Shader/TelevisionPixelShader.hlsl) `Shader/TelevisionPixelShader.hlsl`
 - [ ] [DebugLinePixelShader.hlsl](../DirectXFrameworkVer2/Shader/DebugLinePixelShader.hlsl) `Shader/DebugLinePixelShader.hlsl`
 - [ ] [ThickLineGeometryShader.hlsl](../DirectXFrameworkVer2/Shader/ThickLineGeometryShader.hlsl) `Shader/ThickLineGeometryShader.hlsl`
 - [ ] [PostProcess.hlsli](../DirectXFrameworkVer2/Shader/PostProcess/PostProcess.hlsli) `Shader/PostProcess/PostProcess.hlsli`
@@ -386,22 +385,12 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 - [ ] [HealingItem.h](../DirectXFrameworkVer2/Source/Component/Item/HealingItem.h) `Source/Component/Item/HealingItem.h`
 - [ ] [HealingItem.cpp](../DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp) `Source/Component/Item/HealingItem.cpp`
 
-## 13. ギミックと環境
+## 13. 環境
 
-スイッチ・時計・テレビなどの仕掛けと、ドア・ロッカー・机などステージに置く物。
+ドアや机など、ステージに配置するオブジェクト。
 
 30ファイル（全体の6.8%）・4,127行（全体の6.6%）
 
-- [ ] [LightSwitch.h](../DirectXFrameworkVer2/Source/Component/Gimmick/LightSwitch.h) `Source/Component/Gimmick/LightSwitch.h`
-- [ ] [LightSwitch.cpp](../DirectXFrameworkVer2/Source/Component/Gimmick/LightSwitch.cpp) `Source/Component/Gimmick/LightSwitch.cpp`
-- [ ] [LightCircuit.h](../DirectXFrameworkVer2/Source/Component/Gimmick/LightCircuit.h) `Source/Component/Gimmick/LightCircuit.h`
-- [ ] [LightCircuit.cpp](../DirectXFrameworkVer2/Source/Component/Gimmick/LightCircuit.cpp) `Source/Component/Gimmick/LightCircuit.cpp`
-- [ ] [GrandfatherClock.h](../DirectXFrameworkVer2/Source/Component/Gimmick/GrandfatherClock.h) `Source/Component/Gimmick/GrandfatherClock.h`
-- [ ] [GrandfatherClock.cpp](../DirectXFrameworkVer2/Source/Component/Gimmick/GrandfatherClock.cpp) `Source/Component/Gimmick/GrandfatherClock.cpp`
-- [ ] [Television.h](../DirectXFrameworkVer2/Source/Component/Gimmick/Television.h) `Source/Component/Gimmick/Television.h`
-- [ ] [Television.cpp](../DirectXFrameworkVer2/Source/Component/Gimmick/Television.cpp) `Source/Component/Gimmick/Television.cpp`
-- [ ] [TelevisionScreenRenderer.h](../DirectXFrameworkVer2/Source/Component/Gimmick/TelevisionScreenRenderer.h) `Source/Component/Gimmick/TelevisionScreenRenderer.h`
-- [ ] [TelevisionScreenRenderer.cpp](../DirectXFrameworkVer2/Source/Component/Gimmick/TelevisionScreenRenderer.cpp) `Source/Component/Gimmick/TelevisionScreenRenderer.cpp`
 - [ ] [DoorBehaviour.h](../DirectXFrameworkVer2/Source/Component/Environment/DoorBehaviour.h) `Source/Component/Environment/DoorBehaviour.h`
 - [ ] [DoorBehaviour.cpp](../DirectXFrameworkVer2/Source/Component/Environment/DoorBehaviour.cpp) `Source/Component/Environment/DoorBehaviour.cpp`
 - [ ] [DoorBarricade.h](../DirectXFrameworkVer2/Source/Component/Environment/DoorBarricade.h) `Source/Component/Environment/DoorBarricade.h`

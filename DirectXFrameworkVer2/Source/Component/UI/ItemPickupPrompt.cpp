@@ -182,7 +182,7 @@ void ItemPickupPrompt::SetVisible(bool visible)
 	{
 		mKeyIcon->SetEnabled(visible);
 	}
-	// スイッチなど名前の無い対象では、空のバナーが出ないよう名前とバナーをまとめて隠す。
+	// 名前の無い対象では、空のバナーが出ないよう名前とバナーをまとめて隠す。
 	const bool nameVisible = visible && mShowName;
 	if (mNameText)
 	{

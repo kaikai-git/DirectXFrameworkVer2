@@ -207,17 +207,6 @@ Source/
 |   |       MoveTutorialTrigger.h
 |   |       WakeUpCutscene.cpp
 |   |       WakeUpCutscene.h
-|   +---Gimmick/
-|   |       GrandfatherClock.cpp
-|   |       GrandfatherClock.h
-|   |       LightCircuit.cpp
-|   |       LightCircuit.h
-|   |       LightSwitch.cpp
-|   |       LightSwitch.h
-|   |       Television.cpp
-|   |       Television.h
-|   |       TelevisionScreenRenderer.cpp
-|   |       TelevisionScreenRenderer.h
 |   +---Item/
 |   |       BottleItem.cpp
 |   |       BottleItem.h

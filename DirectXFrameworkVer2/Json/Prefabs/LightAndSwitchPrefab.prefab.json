@@ -1,5 +1,5 @@
 {
-    "DisplayName": "天井照明（スイッチ付き）",
+    "DisplayName": "天井照明",
     "Objects": [
         {
             "Active": true,
@@ -24,14 +24,6 @@
                         "z": 1.0
                     },
                     "Type": "Transform"
-                },
-                {
-                    "CollectChildren": true,
-                    "Enable": true,
-                    "IsOn": false,
-                    "Lights": [],
-                    "Switches": [],
-                    "Type": "LightCircuit"
                 }
             ],
             "Layer": 0,
@@ -112,7 +104,7 @@
                         0.6499999761581421
                     ],
                     "DrawRange": true,
-                    "Enable": true,
+                    "Enable": false,
                     "InnerAngleDegrees": 30.0,
                     "Intensity": 4.0,
                     "LightType": 0,
@@ -147,130 +139,6 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "6e8a0c2e-5f7b9d1f-3a5c7e9a-1c3e5a73"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchBody",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchBody",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "9a1f3c5e-2b4d6f80-1a3c5e7f-9b2d4f61",
-                    "Position": {
-                        "x": -5.141021728515625,
-                        "y": -10.286325454711914,
-                        "z": -17.660202026367188
-                    },
-                    "Rotation": {
-                        "w": -1.1920958797873027e-07,
-                        "x": -3.576278118089249e-07,
-                        "y": -1.0,
-                        "z": -3.5762795391747204e-07
-                    },
-                    "Scale": {
-                        "x": 5.299089431762695,
-                        "y": 5.300000190734863,
-                        "z": 5.299089431762695
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Center": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.028315957635641098
-                    },
-                    "DrawCollider": false,
-                    "Enable": true,
-                    "Size": {
-                        "x": 0.31296560168266296,
-                        "y": 0.566318690776825,
-                        "z": 0.056631915271282196
-                    },
-                    "Type": "BoxCollider"
-                },
-                {
-                    "ButtonObject": "1d3f5b7d-7e9a1c3e-5b7d9f1b-3e5a7c95",
-                    "ButtonOffRotation": {
-                        "x": 10.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "ButtonOnRotation": {
-                        "x": -10.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Enable": true,
-                    "Type": "LightSwitch"
-                }
-            ],
-            "Layer": 4,
-            "Name": "WallSwitch",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "8b0d2f4a-6c8e0a2c-4e6a8c0e-2d4f6b84"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "GEO_WallSwitchButton",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
-                    },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_WallSwitchButton",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "8b0d2f4a-6c8e0a2c-4e6a8c0e-2d4f6b84",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": -0.03576749563217163
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "GEO_WallSwitchButton_005",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "1d3f5b7d-7e9a1c3e-5b7d9f1b-3e5a7c95"
         }
     ]
 }

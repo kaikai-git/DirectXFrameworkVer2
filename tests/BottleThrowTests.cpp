@@ -13,6 +13,7 @@
 #include "CameraComponent.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
+#include "InputAction.h"
 #include "ISoundObserver.h"
 #include "MeshCollider.h"
 #include "NavigationSystem.h"
@@ -41,6 +42,21 @@
 #include <wincodec.h>
 #include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
+
+// テスト中は構えボタンを押し続け、PlayerInventoryが投擲モーションを途中で取り消さないようにする。
+ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
+bool InputAction::sIsEnabled = true;
+void InputAction::Init(InputSystem*) {}
+void InputAction::Bind(Action, const Binding&) {}
+void InputAction::ChangeActionMap(ActionMap actionMap) { sCurrentActionMap = actionMap; }
+bool InputAction::Pressed(Action action)
+{
+	return sIsEnabled && sCurrentActionMap == ActionMap::Player && action == Action::AimItem;
+}
+bool InputAction::Triggered(Action) { return false; }
+bool InputAction::Released(Action) { return false; }
+float InputAction::GetAxis(Action) { return 0.0f; }
+DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
 
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
@@ -706,6 +722,10 @@ namespace
 	/**
 	 * @brief 本番のAlphaSceneで、天井へ当たること、各面の音へ敵が向かえること、暗い場面で予測線が見えることを確認する
 	 * @param outputDir 確認用の画像の保存先
+	 * @details
+	 * - 屋内の投擲地点で床と天井の位置を調べ、周辺から各面に投げた場合の経路を検証する
+	 * - 天井に瓶を投げ、敵が割れた音を調べに向かうことを確認する
+	 * - 2本目の瓶を構えて予測線と着弾位置を確認する
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
@@ -715,8 +735,9 @@ namespace
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
-		// AlphaSceneの敵はキッチンで調理しており、古時計の鐘にしか反応しない。
-		// ここでは瓶の音へ向かう動きを確かめるため、Play開始前に巡回から始める設定へ切り替える。調理中の反応はEnemyCookingTestsで確かめる。
+		// 起床演出中はインベントリの操作が止まるため、投擲の検証では演出を再生しない。
+		scene->FindGameObject("WakeUpCutscene")->SetActive(false);
+		// 巡回中に瓶の音を聞いた場合を確かめる。調理中の反応はEnemyCookingTestsで検証する。
 		GameObject* sceneEnemy = scene->FindGameObject("Enemy");
 		Require(sceneEnemy && sceneEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy");
 		sceneEnemy->GetComponent<EnemyAIController>()->LoadComponent({ { "StartCooking", false } });
@@ -739,12 +760,14 @@ namespace
 		Require(enemyMover && enemyAI && enemyAgent, "Enemy must be able to investigate sounds");
 		Require(roof->IsActive() && roof->GetComponent<MeshCollider>(), "Ceiling must block thrown bottles during play");
 
-		// 目の高さと床・天井の位置関係を実データから確かめる。
+		// 開始演出の場所に左右されず屋根への投擲を調べるため、NPCTestSceneと同じ屋内の位置から構える。
+		const Vector3 playerStart(42.518f, 1.65f, 146.178f);
+		player->GetTransform()->SetWorldPosition(playerStart);
 		Transform* cameraTransform = camera->GetTransform();
-		const Vector3 playerStart = player->GetTransform()->GetWorldPosition();
+		cameraTransform->SetLocalPosition(0.0f, 12.0f, 0.0f);
 		const Physics::RaycastHit floorHit = Physics::Raycast({ playerStart, Vector3::Down, 100.0f }, player);
 		const Physics::RaycastHit ceilingHit = Physics::Raycast({ playerStart, Vector3::Up, 100.0f }, player);
-		Require(floorHit.isHit && ceilingHit.isHit && ceilingHit.hitObject == roof, "Spawn room must have a floor and a ceiling");
+		Require(floorHit.isHit && ceilingHit.isHit && ceilingHit.hitObject == roof, "Throw location must have a floor and a ceiling");
 		const float floorY = playerStart.y - floorHit.distance;
 		const float ceilingY = playerStart.y + ceilingHit.distance;
 		const float playerHeightAboveFloor = floorHit.distance;
@@ -761,6 +784,7 @@ namespace
 		BottleItem* bottle = bottles[0];
 		bottle->OnInteracted(player);
 		Require(bottle->IsHeld(), "Scene bottle must be in hand");
+		player->GetComponent<PlayerInventory>()->UpdateUnscaled();
 
 		// 通常の経路探索を実データで確かめ、この検証が修正前の失敗を確実に捉えることを保証する。
 		std::vector<Vector3> path;
@@ -864,6 +888,7 @@ namespace
 		BottleItem* heldBottle = bottles[1];
 		heldBottle->OnInteracted(player);
 		Require(heldBottle->IsHeld(), "Second scene bottle must be in hand");
+		player->GetComponent<PlayerInventory>()->UpdateUnscaled();
 
 		constexpr UINT Width = 1280;
 		constexpr UINT Height = 720;

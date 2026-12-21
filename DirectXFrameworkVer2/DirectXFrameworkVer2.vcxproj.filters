@@ -134,9 +134,6 @@
     <Filter Include="Component\Environment">
       <UniqueIdentifier>{39e17cc4-25d4-470a-ae6f-f53038d2313c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Component\Gimmick">
-      <UniqueIdentifier>{bb6ad6a3-9a29-4a4e-89c8-59734e6033c2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="System\Render\PostProcess">
       <UniqueIdentifier>{e7c3395b-4604-42b5-a5d0-c06f62325252}</UniqueIdentifier>
     </Filter>
@@ -654,21 +651,6 @@
     </ClCompile>
     <ClCompile Include="Source\System\Physics\ClothSimulation.cpp">
       <Filter>System\Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Gimmick\Television.cpp">
-      <Filter>Component\Gimmick</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp">
-      <Filter>Component\Gimmick</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp">
-      <Filter>Component\Gimmick</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp">
-      <Filter>Component\Gimmick</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp">
-      <Filter>Component\Gimmick</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
       <Filter>Component\Enemy</Filter>
@@ -1431,21 +1413,6 @@
     <ClInclude Include="Source\System\Physics\ClothSimulation.h">
       <Filter>System\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Gimmick\Television.h">
-      <Filter>Component\Gimmick</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Gimmick\LightSwitch.h">
-      <Filter>Component\Gimmick</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Gimmick\LightCircuit.h">
-      <Filter>Component\Gimmick</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h">
-      <Filter>Component\Gimmick</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h">
-      <Filter>Component\Gimmick</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">
       <Filter>Component\Enemy</Filter>
     </ClInclude>
@@ -1683,9 +1650,6 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\ShadowVertexShader.hlsl">
-      <Filter>Shader</Filter>
-    </FxCompile>
-    <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="Shader\UI\UIRadialFillPixelShader.hlsl">

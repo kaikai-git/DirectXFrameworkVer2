@@ -208,11 +208,6 @@
     <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp" />
     <ClCompile Include="Source\Component\Environment\GravityDropEmitter.cpp" />
     <ClCompile Include="Source\Component\Environment\RippleSurface.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
     <ClCompile Include="Source\AI\StateAttack.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
@@ -416,11 +411,6 @@
     <ClInclude Include="Source\Component\Environment\CurtainRenderer.h" />
     <ClInclude Include="Source\Component\Environment\GravityDropEmitter.h" />
     <ClInclude Include="Source\Component\Environment\RippleSurface.h" />
-    <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
-    <ClInclude Include="Source\Component\Gimmick\Television.h" />
-    <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
-    <ClInclude Include="Source\Component\Gimmick\LightCircuit.h" />
-    <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\RenderViewFilter.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
@@ -703,10 +693,6 @@
     </FxCompile>
     <FxCompile Include="Shader\ThickLineGeometryShader.hlsl">
       <ShaderType>Geometry</ShaderType>
-      <ShaderModel>5.0</ShaderModel>
-    </FxCompile>
-    <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
-      <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\UI\UIRadialFillPixelShader.hlsl">

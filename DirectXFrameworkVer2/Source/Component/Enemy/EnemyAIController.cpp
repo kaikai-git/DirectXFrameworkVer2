@@ -148,7 +148,7 @@ void EnemyAIController::StartRuntime()
 
 	mEnemyAIBlackBoard.Init();
 	// Start Cookingが有効ならキッチンに置かれた場所と向きのまま作業させ、無効なら従来どおり巡回から始める。
-	// 調理中は古時計の鐘が鳴るまで巡回へ移らないため、巡回を確かめるときはデバッグ設定で調理を飛ばせるようにする。
+	// 調理中は割り込みが起きるまで巡回へ移らないため、巡回を確かめるときはデバッグ設定で調理を飛ばせるようにする。
 	const bool isCookingAtStart = mStartCooking && !EnemyBehaviorDebugSettings::IsCookingSkipped();
 	mEnemyStateMachine.Init(&mEnemyAIContext, isCookingAtStart ? EnemyStateType::Cook : EnemyStateType::Patrol);
 }
@@ -233,14 +233,12 @@ void EnemyAIController::UpdatePerception(float deltaTime)
 
 	//聴覚情報の更新
 	DirectX::SimpleMath::Vector3 heardPosition;
-	std::optional<SELabel> heardLabel;
 	//現在フレームで新しい音を聞いた場合だけtrueにする
 	mEnemyAIBlackBoard.mHeardSound = false;
-	if (hearing && hearing->ConsumeLastHeardSound(heardPosition, heardLabel))
+	if (hearing && hearing->ConsumeLastHeardSound(heardPosition))
 	{
 		mEnemyAIBlackBoard.mHeardSound = true;
 		mEnemyAIBlackBoard.mLastHeardPosition = heardPosition;
-		mEnemyAIBlackBoard.mLastHeardLabel = heardLabel;
 		mEnemyAIBlackBoard.mTimeSinceSoundHeard = 0.0f;
 	}
 	else

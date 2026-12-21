@@ -1,5 +1,4 @@
 ﻿#include "Component/Item/ItemComponent.h"
-#include "Component/Gimmick/LightSwitch.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/UI/ItemPickupMarker.h"
@@ -136,7 +135,7 @@ int main()
 		StepRuntime(detector, 0.0f);
 		Require(!detector->CanInteract() && !detector->FindInteractableObject(), "Wall must block interaction through it");
 
-		// 対象の面より0.03m手前にある壁の面は、埋め込まれたスイッチなどを想定して遮蔽物にしない。
+		// 対象の面より0.03m手前にある壁の面は、壁に埋め込まれたアイテムを想定して遮蔽物にしない。
 		wall->GetTransform()->SetLocalPosition(0.0f, 0.0f, 1.49f);
 		wallCollider->SetSize(4.0f, 4.0f, 0.04f);
 		StepRuntime(detector, 0.0f);
@@ -181,19 +180,6 @@ int main()
 		secondObject->SetActive(false);
 		Require(countMarkers() == 1, "Inactive item must not show marker");
 
-		// 電気のスイッチにも、アイテムと同じ条件で白い円を出す。照準から外れた正面約22.6度の位置に置く。
-		GameObject* switchObject = GameObject::Instantiate("LightSwitch");
-		switchObject->GetTransform()->SetLocalPosition(-2.5f, 0.0f, 6.0f);
-		switchObject->SetLayer(Layer::Interactable);
-		switchObject->AddComponent<BoxCollider>();
-		auto* lightSwitch = switchObject->AddComponent<LightSwitch>();
-		scene->StartEditor();
-		Require(countMarkers() == 2 && countPickupMarkers() == 1, "Light switch must show the ring like items");
-		// 押しても反応しない無効なスイッチには、押せるように見える白い円を出さない。
-		lightSwitch->SetEnabled(false);
-		Require(countMarkers() == 1, "Disabled light switch must hide marker");
-		switchObject->SetActive(false);
-
 		// 取得キーが効かない状態では、拾えるように見せない。
 		InputAction::ChangeActionMap(ActionMap::UI);
 		Require(countMarkers() == 0, "UI action map must hide marker");
@@ -221,7 +207,7 @@ int main()
 
 		manager.Uninit();
 		std::cout << "PASS: marker distance, view angle, pickup prompt handover, collider-top anchor, item size, off-aim display, wall occlusion, tolerance, "
-			"child collider, multiple items, light switch, action map, detector state, ShowMarker, disabled item, pickup\n";
+			"child collider, multiple items, action map, detector state, ShowMarker, disabled item, pickup\n";
 		return 0;
 	}
 	catch (const std::exception& error)

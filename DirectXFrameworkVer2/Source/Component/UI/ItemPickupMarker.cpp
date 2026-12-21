@@ -70,7 +70,7 @@ void ItemPickupMarker::UpdateRuntime()
 			continue;
 		}
 
-		// アイテムやスイッチなど、白い円を出す対象だけを扱う。プロンプトを出してよいかの条件は対象の種類ごとに違うため、
+		// 白い円を出す対象だけを扱う。プロンプトを出してよいかの条件は対象の種類ごとに違うため、
 		// 対象側の判定に任せる（アイテムは取得処理がEnableを見ないため、無効なItemComponentでも対象になる）。
 		const IInteractionMarker* target = PlayerDetector::FindInteractionMarker(object);
 		if (!target || !target->IsMarkerEnabled() || !target->IsInteractionPromptAvailable())

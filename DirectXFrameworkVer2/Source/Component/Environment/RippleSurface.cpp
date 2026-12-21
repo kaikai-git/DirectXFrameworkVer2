@@ -14,7 +14,7 @@ using namespace DirectX::SimpleMath;
 namespace
 {
 	// RippleSurfacePixelShader.hlslのregister(b9)と同じ番号にする。
-	// b7・b8はテレビや炎などのシェーダーが使っているため、重ならない番号を選んでいる。
+	// b8は炎などのシェーダーが使っているため、重ならない番号を選んでいる。
 	constexpr UINT RippleBufferSlot = 9;
 	// 液面の幅・奥行き・ワールド変換後の各軸がこれより短い場合は、逆行列や軸の正規化が不安定になるため描画も着水も受け付けない。
 	constexpr float MinSurfaceAxis = 0.01f;

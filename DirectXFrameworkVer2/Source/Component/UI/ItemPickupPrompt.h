@@ -15,7 +15,7 @@ class Renderer;
 /**
  * @brief 調べる操作の対象の位置へ、現在の操作デバイスに対応するキーと矢印、対象の名前を表示する
  *
- * 対象はIInteractionMarkerを実装したもの（アイテム、スイッチ）。名前の無い対象ではキーと矢印だけを出す。
+ * 対象はIInteractionMarkerを実装したもの。名前の無い対象ではキーと矢印だけを出す。
  *
  * 表示はスクリーン空間のUIで行い、描画のたびにアイテムの位置を画面へ投影してプロンプト全体を移動する。
  * 距離によって文字が小さくならず、どの距離でも読みやすい大きさのまま、アイテムを指して表示できる。
@@ -76,12 +76,12 @@ private:
 	// プロンプトを出す対象のマーカー位置。対象はDrawUIまでに破棄され得るため、ポインタではなく座標だけを保持する
 	DirectX::SimpleMath::Vector3 mAnchorWorldPosition = DirectX::SimpleMath::Vector3::Zero;
 	bool mHasAnchor = false;	//このフレームにプロンプトを出す対象があるか
-	bool mShowName = false;		//名前とバナーも出すか。スイッチなど名前の無い対象ではキーと矢印だけを出す
+	bool mShowName = false;		//名前とバナーも出すか。名前の無い対象ではキーと矢印だけを出す
 
 	/** @brief 破棄済みのUI要素を使わないよう、現在のシーンから参照を取り直す */
 	void ResolveReferences();
 	/**
-	 * @brief 調べる操作と同じ対象から、今プロンプトを出してよいアイテムやスイッチだけを選ぶ
+	 * @brief 調べる操作と同じ対象から、今プロンプトを出してよいものだけを選ぶ
 	 * @return プロンプトを出す対象。対象が無ければnullptr
 	 */
 	const IInteractionMarker* FindFocusedTarget() const;

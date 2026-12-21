@@ -1,8 +1,6 @@
 ﻿#include "Component/Enemy/EnemyAIController.h"
 #include "Component/Enemy/EnemyAnimator.h"
 #include "Component/Enemy/EnemyMover.h"
-#include "Component/Gimmick/GrandfatherClock.h"
-#include "Component/Item/ItemComponent.h"
 #include "Component/NavMesh/NavMeshAgent.h"
 #include "Asset/AssetRegistry.h"
 #include "CameraComponent.h"
@@ -185,10 +183,14 @@ namespace
 	}
 
 	/**
-	 * @brief AlphaSceneで、キッチンの敵が調理を続け、包丁の音を鳴らし、古時計の鐘にだけ気付いて向かうことを確かめる
+	 * @brief AlphaSceneで、キッチンの敵が調理を続け、包丁の音を鳴らし、瓶が割れる音で調理を中断することを確かめる
 	 * @param outputDir 確認用の画像の保存先
+	 * @details
+	 * - 調理から開始する敵に巡回経路を用意し、調理アニメーションと包丁の音を確認する
+	 * - 瓶が割れる音を発生させ、敵が音源に向かって歩く間の足音を確認する
+	 * - 音源に到着して調査を終えた敵が巡回へ移ることを確認する
 	 */
-	void TestKitchenCookingAndClock(const std::filesystem::path& outputDir)
+	void TestKitchenCookingAndNoise(const std::filesystem::path& outputDir)
 	{
 		auto& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
@@ -196,12 +198,11 @@ namespace
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
-		// AlphaSceneでは敵を巡回から始める設定にしているため、調理の振る舞いを確かめるこのテストでは、
-		// Play前に調理から始める設定へ切り替える。キッチンでの位置と向きはシーンに置かれたものをそのまま使う。
+		// シーン側の開始設定が変わっても調理中の反応を検証できるようにする。
 		GameObject* kitchenEnemy = scene->FindGameObject("Enemy");
 		Require(kitchenEnemy != nullptr && kitchenEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy AI");
 		kitchenEnemy->GetComponent<EnemyAIController>()->LoadComponent({ {"StartCooking", true} });
-		// AlphaSceneの敵には巡回地点が配置されていない。古時計を調べ終えた後に巡回へ移ることを確かめるため、検証用の経路を与える。
+		// AlphaSceneの敵には巡回地点が配置されていない。物音を調べ終えた後に巡回へ移ることを確かめるため、検証用の経路を与える。
 		// 経路のComponentはAIの開始時に取得されるので、Play前に追加しておく。
 		if (!kitchenEnemy->GetComponent<PatrolRouteComponent>())
 		{
@@ -291,38 +292,15 @@ namespace
 		renderer.UninitWindow();
 		DestroyWindow(window);
 
-		// 調理に集中しているので、近くで瓶が割れても、走る足音がしても持ち場を離れない。
-		for (const SELabel label : { SELabel::GlassCrack, SELabel::Dash })
-		{
-			SoundEmitRequest noise{};
-			noise.seLabel = label;
-			noise.position = cookingPosition + Vector3(10.0f, 0.0f, 0.0f);
-			SoundEventSystem::GetInstance().Emit(noise);
-			enemy.Update(FrameTime);
-			Require(enemy.ai->GetCurrentState() == EnemyStateType::Cook && !enemy.mover->HasPath(),
-				std::string("Cooking enemy must ignore ") + EnumUtility::GetName(label));
-		}
-
-		// プレイヤーが古時計に分針を取り付けると鐘が鳴り、敵はそれに気付いて時計へ向かう。
-		GameObject* clockObject = scene->FindGameObject("Clock");
-		GameObject* minuteHandObject = scene->FindGameObject("ClockMinuteHand");
-		Require(clockObject && minuteHandObject, "AlphaScene must contain the clock and its minute hand");
-		auto* clock = clockObject->GetComponent<GrandfatherClock>();
-		auto* minuteHand = minuteHandObject->GetComponent<ItemComponent>();
-		Require(clock && minuteHand, "Clock must accept the minute hand");
-		ItemUseContext context{};
-		context.user = player;
-		context.target = clockObject;
-		recorder.records.clear();
-		Require(minuteHand->Use(context) == ItemUseResult::Consumed, "Installing the minute hand must succeed");
-		Require(!recorder.records.empty() && recorder.records.front().soundEvent.seLabel == SELabel::ClockChime, "Installing the minute hand must ring the clock");
-
+		// 足音を複数回確認できるように、キッチンから離れた地点で瓶が割れる音を発生させる。
+		SoundEmitRequest noise{};
+		noise.seLabel = SELabel::GlassCrack;
+		noise.position = Vector3(-105.48607f, -9.8f, 91.7637f);
+		SoundEventSystem::GetInstance().Emit(noise);
 		enemy.Update(FrameTime);
-		Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Cooking enemy must notice the clock chime");
-		Require(enemy.mover->HasPath(), "Enemy must find a path toward the clock");
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Breaking glass must interrupt cooking");
+		Require(enemy.mover->HasPath(), "Enemy must find a path toward the noise");
 
-		// 時計まで歩かせる。続けて鳴る鐘も時計の位置なので、行き先は変わらない。
-		const Vector3 clockPosition = clockObject->GetTransform()->GetWorldPosition();
 		bool hasWalked = false;
 		recorder.records.clear();
 		// 足音の候補を2つにし、直前と違う音を選ぶので交互に鳴ることを確かめる。
@@ -340,13 +318,12 @@ namespace
 		for (int frame = 0; frame < 60 * 60 && !enemy.mover->HasArrived(); ++frame)
 		{
 			recorder.currentTime = (frame + 1) * FrameTime;
-			StepRuntime(clock, FrameTime);
 			enemy.Update(FrameTime);
 			hasWalked = hasWalked || enemy.animator->GetCurrentAnimationKey() == WalkAnimation;
-			Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Enemy must keep heading to the clock");
+			Require(enemy.ai->GetCurrentState() == EnemyStateType::Investigate, "Enemy must keep heading to the noise");
 		}
-		Require(enemy.mover->HasArrived(), "Enemy must reach the clock");
-		Require(hasWalked, "Enemy must walk to the clock");
+		Require(enemy.mover->HasArrived(), "Enemy must reach the noise");
+		Require(hasWalked, "Enemy must walk to the noise");
 
 		// 足音は歩きのクリップに置いたFootstepイベントで鳴る。左右の足が着く0秒と0.6秒に置いてあるので、
 		// 同じ足音が二重に鳴らなければ、足音の間隔は半周期をクリップの再生速度で割った長さより短くならない。
@@ -360,7 +337,7 @@ namespace
 				footsteps.push_back(record);
 			}
 		}
-		std::cout << "Enemy made " << footsteps.size() << " footsteps on the way to the clock\n";
+		std::cout << "Enemy made " << footsteps.size() << " footsteps on the way to the noise\n";
 		Require(footsteps.size() >= 3, "Walking enemy must make footsteps, got " + std::to_string(footsteps.size()));
 		bool hasHalfCycleStep = false;
 		for (std::size_t index = 0; index < footsteps.size(); ++index)
@@ -380,17 +357,18 @@ namespace
 			hasHalfCycleStep = hasHalfCycleStep || std::fabs(interval - stepInterval) <= FrameTime + 0.0001f;
 		}
 		Require(hasHalfCycleStep, "Steady walking must step every half walk cycle at the walk animation speed");
-		Vector3 gap = enemy.object->GetTransform()->GetWorldPosition() - clockPosition;
+		// 音源とNavMeshの高さの差を除き、床面上で敵が音源まで近づいたかを調べる。
+		Vector3 gap = enemy.object->GetTransform()->GetWorldPosition() - noise.position;
 		gap.y = 0.0f;
-		std::cout << "Enemy stopped " << gap.Length() << " from the clock\n";
-		Require(gap.Length() < 40.0f, "Enemy must stop near the clock, distance " + std::to_string(gap.Length()));
+		std::cout << "Enemy stopped " << gap.Length() << " from the noise\n";
+		Require(gap.Length() < 40.0f, "Enemy must stop near the noise, distance " + std::to_string(gap.Length()));
 
 		// 調べ終えたら巡回へ移り、キッチンへは戻らない。
 		for (int frame = 0; frame < 60 * 10 && enemy.ai->GetCurrentState() == EnemyStateType::Investigate; ++frame)
 		{
 			enemy.Update(FrameTime);
 		}
-		Require(enemy.ai->GetCurrentState() == EnemyStateType::Patrol, "Enemy must patrol after investigating the clock");
+		Require(enemy.ai->GetCurrentState() == EnemyStateType::Patrol, "Enemy must patrol after investigating the noise");
 
 		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
 		SoundEventSystem::GetInstance().Clear();
@@ -399,7 +377,7 @@ namespace
 	}
 }
 
-/** @brief キッチンで調理する敵の、アニメーション・包丁の音・物音への反応・古時計への移動を検証する */
+/** @brief キッチンで調理する敵の、アニメーション・包丁の音・物音への反応・音源への移動を検証する */
 int main()
 {
 	const auto projectDir = std::filesystem::current_path();
@@ -420,10 +398,10 @@ int main()
 		const auto outputDir = projectDir.parent_path() / "x64/EnemyCookingTests";
 		std::filesystem::create_directories(outputDir);
 		TestEventSoundReceivers();
-		TestKitchenCookingAndClock(outputDir);
+		TestKitchenCookingAndNoise(outputDir);
 
 		manager.Uninit();
-		std::cout << "PASS: kitchen cooking animation, alternating chop sounds, ignoring other noises, walking to the clock with footstep events and patrolling\n";
+		std::cout << "PASS: kitchen cooking animation, alternating chop sounds, investigating breaking glass with footstep events and patrolling\n";
 		return 0;
 	}
 	catch (const std::exception& error)

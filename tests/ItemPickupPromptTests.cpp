@@ -2,8 +2,6 @@
 #include "Component/Item/ItemComponent.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
-#include "Component/Gimmick/Television.h"
-#include "Component/Gimmick/LightSwitch.h"
 #include "Asset/AssetRegistry.h"
 #include "BoxCollider.h"
 #include "CameraComponent.h"
@@ -192,34 +190,6 @@ int main()
 		StepRuntime(detector, 0.0f);
 		StepRuntime(controller, 0.0f);
 		Require(!key->IsEnabled(), "Looking away must hide prompt");
-		GameObject* television = GameObject::Instantiate("Television");
-		television->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
-		television->SetLayer(Layer::Interactable);
-		television->AddComponent<BoxCollider>();
-		television->AddComponent<Television>();
-		scene->StartEditor();
-		StepRuntime(detector, 0.0f);
-		Require(detector->CanInteract(), "TV must remain interactable");
-		StepRuntime(controller, 0.0f);
-		Require(!key->IsEnabled(), "Non-item interactable must not show pickup prompt");
-		television->SetActive(false);
-
-		// 電気のスイッチにもプロンプトを出すが、名前を持たないためキーと矢印だけにし、空のバナーは出さない。
-		GameObject* lightSwitchObject = GameObject::Instantiate("LightSwitch");
-		lightSwitchObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
-		lightSwitchObject->SetLayer(Layer::Interactable);
-		lightSwitchObject->AddComponent<BoxCollider>();
-		auto* lightSwitch = lightSwitchObject->AddComponent<LightSwitch>();
-		scene->StartEditor();
-		StepRuntime(detector, 0.0f);
-		StepRuntime(controller, 0.0f);
-		Require(key->IsEnabled() && marker->IsEnabled() && !name->IsEnabled() && !background->IsEnabled(),
-			"Light switch must show only the key and chevron");
-		// 押しても反応しない無効なスイッチには、押せるように見えるプロンプトを出さない。
-		lightSwitch->SetEnabled(false);
-		StepRuntime(controller, 0.0f);
-		Require(!key->IsEnabled() && !marker->IsEnabled(), "Disabled light switch must not show the prompt");
-		lightSwitchObject->SetActive(false);
 		// プロンプト表示だけでなく、拡張したリーチの先でも検出対象を実際に取得できることを確かめる。
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, reachableDistance);
 		StepRuntime(detector, 0.0f);
@@ -271,7 +241,7 @@ int main()
 		}
 
 		manager.Uninit();
-		std::cout << "PASS: Edit/Play visibility, scene reach, out-of-range item, wall occlusion, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, non-item, light switch, pickup, destroyed references and world anchoring\n";
+		std::cout << "PASS: Edit/Play visibility, scene reach, out-of-range item, wall occlusion, ray target, name/icon, UI map, disabled/inactive detector, tag fallback, pickup, destroyed references and world anchoring\n";
 		return 0;
 	}
 	catch (const std::exception& error)

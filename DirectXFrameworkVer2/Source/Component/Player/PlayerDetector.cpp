@@ -180,7 +180,7 @@ GameObject* PlayerDetector::FindInteractableObject() const
 		return aimedObject;
 	}
 
-	// スイッチや小さなアイテムは照準をぴったり重ねにくいため、レイが少し外れていても拾えるよう補正する。
+	// 小さなアイテムは照準をぴったり重ねにくいため、レイが少し外れていても拾えるよう補正する。
 	return FindAimAssistedObject(detactRay);
 }
 

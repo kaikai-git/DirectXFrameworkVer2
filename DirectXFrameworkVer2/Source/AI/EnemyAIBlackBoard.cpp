@@ -26,7 +26,6 @@ void EnemyAIBlackBoard::ResetPerception()
 	mPlayerVisibility = 0.0f;
 	mLastKnownPlayerPosition = DirectX::SimpleMath::Vector3::Zero;
 	mLastHeardPosition = DirectX::SimpleMath::Vector3::Zero;
-	mLastHeardLabel.reset();
 	mTimeSincePlayerSeen = 0.0f;
 	mTimeSinceSoundHeard = 0.0f;
 	mLastTouchDirection = DirectX::SimpleMath::Vector3::Zero;
