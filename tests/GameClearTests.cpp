@@ -6,8 +6,9 @@
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
 #include "Player/PlayerMover.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Camera/FirstPersonCamera.h"
+#include "Camera/CameraAnimation.h"
 #include "Transform.h"
 #include "ComponentFactory.h"
 #include "InputAction.h"
@@ -169,20 +170,22 @@ int main()
         titleObject->SetActive(true);
 
         // 死亡判定そのものを検証し、死亡による操作停止をクリア成立と取り違えないようにする。
-        auto* health = player->AddComponent<PlayerHealth>();
-        while (!health->IsDead()) health->TakeDamage();
+        auto* capture = player->AddComponent<PlayerCapture>();
+        capture->OnCaptured(*GameObject::Instantiate("Captor"));
         StepRuntime(clear, 1.0f / 60.0f);
         StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
             && InputAction::GetCurrentActionMap() == ActionMap::Player, "Dead player cannot clear on contact");
-        player->RemoveComponent(health);
+        player->RemoveComponent(capture);
         mover->SetEnabled(true);
+        camera->SetEnabled(true);
+        auto* animation = cameraObject->AddComponent<CameraAnimation>();
 
         StepRuntime(clear->GetOwner(), 0.0f);
         Require(InputAction::GetCurrentActionMap() == ActionMap::Player && mover->IsEnabled(),
             "Goal contact must wait for a positive simulation step");
         StepRuntime(clear, 1.0f / 60.0f);
-        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
+        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled() && !animation->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
         StepRuntime(fade, 0.3f);

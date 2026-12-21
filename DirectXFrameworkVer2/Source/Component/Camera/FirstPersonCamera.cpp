@@ -1,6 +1,5 @@
 ﻿#include "FirstPersonCamera.h"
 #include "System/GameLoop/GameTime.h"
-#include "Physics/MathUtility.h"
 #include "SceneManager.h"
 #include "InputAction.h"
 #include "Transform.h"
@@ -23,10 +22,6 @@ FirstPersonCamera::FirstPersonCamera(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("MinPitch", "ピッチ角の下限", mMinPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterFloatProperty("MaxPitch", "ピッチ角の上限", mMaxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 	RegisterBoolProperty("InvertY", "上下反転", mInvertY);
-	RegisterFloatProperty("DeathDropDistance", "死亡時の落下距離", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
-	RegisterFloatProperty("DeathRollAngle", "死亡時のロール角", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
-	RegisterFloatProperty("DeathTransitionDuration", "死亡演出の時間 (秒)", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
-
 }
 
 void FirstPersonCamera::StartRuntime()
@@ -75,15 +70,6 @@ void FirstPersonCamera::SyncLookAnglesFromTransform()
 void FirstPersonCamera::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	if (mIsDeathCameraPlaying)
-	{
-		UpdateDeathCamera(deltaTime);
-		return;
-	}
-	if (mIsDead)
-	{
-		return;
-	}
 	CursorLock::RequestLock();
 
 	if (!IsEnabled() || !mTransform)
@@ -113,37 +99,6 @@ void FirstPersonCamera::UpdateRuntime()
 	{
 		// 親がない場合も単体の一人称カメラとして動作させる
 		mTransform->SetLocalRotation(mPitch, mYaw, mLeanRoll);
-	}
-}
-
-/**
- * @brief 死亡した瞬間に呼ぶ
- *アニメーションのパラメータ設定
- */
-void FirstPersonCamera::RequestDeathCamera()
-{
-	if (!mTransform || mIsDeathCameraPlaying || mIsDead) return;
-	mDeathStartPosition = mTransform->GetLocalPosition();
-	mDeathTargetPosition = mDeathStartPosition + DirectX::SimpleMath::Vector3(0.0f, -mDeathDropDistance, 0.0f);
-	mDeathStartRotation = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
-	mDeathTargetRotation = mDeathStartRotation;
-	mDeathTargetRotation.z += mDeathRollAngle;
-	mDeathElapsedTime = 0.0f;
-	mIsDeathCameraPlaying = true;
-}
-
-void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
-{
-	if (!mTransform) return;
-	mDeathElapsedTime += deltaTime;
-	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, MathUtility::ZeroEpsilon), 0.0f, 1.0f);
-	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	mTransform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
-	mTransform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));
-	if (progress >= 1.0f)
-	{
-		mIsDeathCameraPlaying = false;
-		mIsDead = true;
 	}
 }
 

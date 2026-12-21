@@ -6,7 +6,7 @@
 #include "GameObject.h"
 #include "InputAction.h"
 #include "Player/PlayerDetector.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Player/PlayerInventory.h"
 #include "Player/PlayerMover.h"
 #include "PostProcess/PostProcess.h"
@@ -257,7 +257,7 @@ int main()
 		mover->LoadComponent({{"PlayerCamera", cameraObject->GetUUID()}, {"standingHeight", StandingHeight}});
 		auto* detector = player->AddComponent<PlayerDetector>();
 		auto* inventory = player->AddComponent<PlayerInventory>();
-		auto* health = player->AddComponent<PlayerHealth>();
+		auto* capture = player->AddComponent<PlayerCapture>();
 		auto* marker = player->AddComponent<ItemPickupMarker>();
 
 		GameObject* hud = GameObject::Instantiate("Hud", GameObjectSpace::UI);
@@ -395,17 +395,14 @@ int main()
 		StepRuntime(skipped, 10.0f);
 		Require(!messageText->IsEnabled(), "Disabled cutscene must not show the opening message");
 
-		// 演出中に死亡した場合は画面効果を消し、死亡時のカメラ演出のために視点側だけを戻す。
+		// 起床中に掴まれた場合は、起床の画面効果を消して視点操作を止めたままにする。
 		auto* interrupted = GameObject::Instantiate("InterruptedWakeUp")->AddComponent<WakeUpCutscene>();
 		interrupted->LoadComponent(references);
 		interrupted->StartRuntime();
 		Require(interrupted->IsPlaying() && !camera->IsEnabled(), "Second cutscene must start");
-		for (int i = 0; i < health->GetMaxHealth(); ++i)
-		{
-			health->TakeDamage();
-		}
+		capture->OnCaptured(*GameObject::Instantiate("Captor"));
 		StepRuntime(interrupted, FrameTime);
-		Require(!interrupted->IsPlaying() && camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
+		Require(!interrupted->IsPlaying() && !camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
 		Require(!detector->IsEnabled() && !inventory->IsEnabled(), "Death must keep interaction and item use stopped");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Death must clear effects");
 		Require(hud->IsActive() && marker->IsEnabled(), "Death must restore the HUD");

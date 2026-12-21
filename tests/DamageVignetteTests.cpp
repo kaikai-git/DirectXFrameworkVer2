@@ -4,7 +4,7 @@
 #include "Component/UI/UIText.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Transform.h"
 #include "UI/Button.h"
 #include "UI/Image.h"
@@ -48,12 +48,12 @@ namespace
 	};
 
 	/**
-	 * @brief 被弾や体力の変化で画面が赤くならないことを検証する
+	 * @brief 掴まれたときに画面が赤くならないことを検証する
 	 * @details
 	 * - 単色のテクスチャをポストプロセスに通し、描画結果をGPUから読み戻す
-	 * - 被弾直後、瀕死時、回復時、死亡時の画面の隅と端と中央を満タン時の色と比較する
+	 * - 掴まれる前後で画面の隅と端と中央の色を比較する
 	 */
-	void TestDamageRendering()
+	void TestCaptureRendering()
 	{
 		ID3D11Device* device = Renderer::GetDevice();
 		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -137,53 +137,40 @@ namespace
 		};
 
 		GameObject player;
-		auto* health = player.AddComponent<PlayerHealth>();
-		health->LoadComponent({ {"MaxHealth", 5} });
-		health->StartRuntime();
-		Require(health->GetCurrentHealth() == 5, "最大体力の設定を反映する");
+		auto* capture = player.AddComponent<PlayerCapture>();
+		capture->StartRuntime();
+		Require(!capture->IsCaptured(), "プレイ開始時は掴まれていない");
 		const auto baseline = render();
 		Require(average(baseline, 4, 4).g > 100, "比較元の灰色の画面が描画される");
-		auto checkColor = [&]()
+		GameObject captor;
+		capture->OnCaptured(captor);
+		Require(capture->IsCaptured(), "掴まれた状態を保持する");
+		const auto current = render();
+		auto checkRegion = [&](UINT x, UINT y)
 		{
-			StepRuntime(health, FrameTime);
-			const auto current = render();
-			auto checkRegion = [&](UINT x, UINT y)
-			{
-				const Pixel before = average(baseline, x, y);
-				const Pixel after = average(current, x, y);
-				// フレームごとに変わるVHSのノイズ分だけ、各チャンネルの差を許容する。
-				Require(std::abs(before.r - after.r) < 10 && std::abs(before.g - after.g) < 10 &&
-					std::abs(before.b - after.b) < 10, "体力が変化しても画面の色を維持する");
-			};
-			checkRegion(4, 4);
-			checkRegion(4, Height / 2);
-			checkRegion(Width / 2, Height / 2);
+			const Pixel before = average(baseline, x, y);
+			const Pixel after = average(current, x, y);
+			// フレームごとに変わるVHSのノイズ分だけ、各チャンネルの差を許容する。
+			Require(std::abs(before.r - after.r) < 10 && std::abs(before.g - after.g) < 10 &&
+				std::abs(before.b - after.b) < 10, "掴まれても画面の色を維持する");
 		};
-
-		health->TakeDamage();
-		checkColor();
-		while (health->GetCurrentHealth() > 1) health->TakeDamage();
-		checkColor();
-		Require(health->Heal(1), "瀕死時に回復できる");
-		checkColor();
-		health->TakeDamage();
-		health->TakeDamage();
-		Require(health->IsDead(), "体力が尽きると死亡する");
-		checkColor();
+		checkRegion(4, 4);
+		checkRegion(4, Height / 2);
+		checkRegion(Width / 2, Height / 2);
 	}
 
 	/**
-	 * @brief 通常の死亡時に倒れ込みからメニュー表示まで進むことを検証する
+	 * @brief カメラ演出が未設定でも掴まれた後にゲームオーバー画面が開くことを検証する
 	 * @details
 	 * - プレイヤーとゲームオーバー画面を生成してBGMを再生する
-	 * - 死亡時のHUD非表示とBGMのフェードアウト、倒れ込み後のメニュー表示を確認する
+	 * - 死亡時のHUD非表示とBGMのフェードアウト、待ち時間後のメニュー表示を確認する
 	 * - 選択したボタンに矢印が追従することを確認する
 	 */
 	void TestDeathSequence()
 	{
 		GameObject* player = GameObject::Instantiate("DeathPlayer");
-		auto* health = player->AddComponent<PlayerHealth>();
-		GameObject* cameraObject = GameObject::Instantiate("DeathCamera");
+		auto* capture = player->AddComponent<PlayerCapture>();
+		GameObject* cameraObject = GameObject::Instantiate("PlayerCamera");
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
 		auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
 		auto* marker = player->AddComponent<ItemPickupMarker>();
@@ -237,7 +224,6 @@ namespace
 			const int frames = static_cast<int>(std::lround(seconds / FrameTime));
 			for (int i = 0; i < frames; ++i)
 			{
-				StepRuntime(camera, FrameTime);
 				StepRuntime(manager, FrameTime);
 				// 矢印は全Componentの更新後の選択状態に合わせるため、ゲームループと同じく更新の後に描画処理を呼ぶ。
 				manager->DrawUI(nullptr);
@@ -250,11 +236,8 @@ namespace
 		Require(hud->IsActive() && marker->IsEnabled(), "HUD must stay visible while alive");
 		Require(sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 1.0f), "BGM must keep its volume while alive");
 
-		while (!health->IsDead())
-		{
-			health->TakeDamage();
-		}
-		Require(camera->IsDeathCameraPlaying(), "Death must start the fall");
+		capture->OnCaptured(*GameObject::Instantiate("Captor"));
+		Require(capture->IsCaptured() && !camera->IsEnabled(), "掴まれた瞬間に死亡し視点操作を停止する");
 
 		// 死亡を検知した時点でHUDと取得マーカーを隠し、BGMを下げ始める。
 		step(FrameTime);
@@ -267,20 +250,13 @@ namespace
 		step(FrameTime);
 		Require(!hud->IsActive() && !marker->IsEnabled(), "HUD restored by another component must be hidden again");
 
-		// 倒れ込みの間はメニューを表示しない。
-		step(0.7f - 2.0f * FrameTime);
-		Require(camera->IsDeathCameraPlaying(), "Fall must still be playing");
-		Require(!titleText->IsEnabled(), "Menu must stay hidden during the fall");
-		// 2秒で無音にする一定の速さで下がるため、死亡から約0.7秒では3分の2ほど残っている。
-		Require(sound.IsBGMPlaying(BGMLabel::Game) && bgmVolume() > 0.55f && bgmVolume() < 0.75f, "BGM must fade gradually during the fall");
-
+		step(0.5f - 2.0f * FrameTime);
+		Require(!titleText->IsEnabled() && !arrowImage->IsEnabled(), "メニュー表示までの待ち時間を守る");
 		step(0.2f);
-		Require(!camera->IsDeathCameraPlaying(), "倒れ込みが終了する");
-		Require(!titleText->IsEnabled() && !arrowImage->IsEnabled(), "倒れ込み直後はメニューを表示しない");
-
-		step(0.6f);
-		Require(titleText->IsEnabled() && retryButton->IsInteractable(), "倒れ込み後の待ち時間が過ぎるとメニューを表示する");
-		step(0.6f);
+		Require(titleText->IsEnabled() && retryButton->IsInteractable(), "カメラ演出が未設定でもメニューを表示する");
+		// BGMのフェードアウトは2秒間なので、掴まれてから0.7秒では音量が約65%残る。
+		Require(sound.IsBGMPlaying(BGMLabel::Game) && bgmVolume() > 0.55f && bgmVolume() < 0.75f, "BGMの音量が徐々に下がる");
+		step(1.4f);
 		Require(!sound.IsBGMPlaying(BGMLabel::Game) && Near(bgmVolume(), 0.0f), "死亡から2秒でBGMが停止する");
 		Require(!hud->IsActive() && !marker->IsEnabled(), "HUD must stay hidden behind the menu");
 
@@ -298,10 +274,10 @@ namespace
 }
 
 /**
- * @brief 被弾時の描画と通常の死亡演出を検証する
+ * @brief 掴まれたときの描画と掴まれた後のゲームオーバー画面を検証する
  * @return 成功時は0、検証に失敗した場合は1
  * @details
- * - 描画とアセットを初期化し、被弾前後の画面色を比較する
+ * - 描画とアセットを初期化し、掴まれる前後の画面色を比較する
  * - 空のシーンで死亡時のカメラ、UI、BGMを検証する
  */
 int main()
@@ -313,14 +289,14 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		// 被弾音などで音声が初期化される前に、ゲームの起動時と同じくSEの定義を読み込んでおく。
+		// 演出音などで音声が初期化される前に、ゲームの起動時と同じくSEの定義を読み込んでおく。
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
-		TestDamageRendering();
+		TestCaptureRendering();
 		OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/DamageVignetteTests/fixture", SceneName::DebugScene);
 		TestDeathSequence();
 
 		manager.Uninit();
-		std::cout << "PASS: damage without tint, death fall, menu, HUD and BGM fade" << std::endl;
+		std::cout << "PASS: capture without tint, menu, HUD and BGM fade" << std::endl;
 		std::_Exit(0);
 	}
 	catch (const std::exception& error)

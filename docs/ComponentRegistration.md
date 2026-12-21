@@ -80,8 +80,6 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/Component/Environment/LockerBehaviour.h`
 - `DirectXFrameworkVer2/Source/Component/Item/BottleItem.cpp`
 - `DirectXFrameworkVer2/Source/Component/Item/BottleItem.h`
-- `DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp`
-- `DirectXFrameworkVer2/Source/Component/Item/HealingItem.h`
 - `DirectXFrameworkVer2/Source/Component/Item/ItemComponent.cpp`
 - `DirectXFrameworkVer2/Source/Component/Item/ItemComponent.h`
 - `DirectXFrameworkVer2/Source/Component/Item/PlayerInventory.cpp`
@@ -92,8 +90,8 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshSurface.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.cpp`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.h`
-- `DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.cpp`
-- `DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.h`
+- `DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.cpp`
+- `DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.cpp`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerMover.cpp`

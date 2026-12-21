@@ -10,7 +10,9 @@
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
 #include "PlayerMover.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
+#include "Enemy/WeaponHitbox.h"
+#include "Camera/CameraAnimation.h"
 #include "Player/PlayerColliderMarker.h"
 #include "Player/PlayerLightExposure.h"
 #include "Enemy/EnemyAIController.h"
@@ -37,10 +39,13 @@ namespace
 	/**
 	 * @brief 敵・プレイヤー・マップの実データと、視認・経路探索に必要な参照を確認する
 	 * @param scene 確認するDebugScene
+	 * @details
+	 * - プレイヤーの掴み状態、カメラと敵の鉈の設定を調べる
+	 * - マップとの接地、視認用マーカー、経路探索とライトの設定を検証する
 	 */
 	void CheckScene(Scene* scene)
 	{
-		Require(scene && scene->GetRawCurrentSceneGameObjects().size() == 8, "Minimal scene must contain eight objects");
+		Require(scene && scene->GetRawCurrentSceneGameObjects().size() == 9, "鉈の判定用オブジェクトを含めて9個のオブジェクトを読み込む");
 		auto* player = scene->FindGameObject("Player");
 		auto* stage = scene->FindGameObject("StageMap");
 		auto* enemy = scene->FindGameObject("Enemy");
@@ -51,7 +56,12 @@ namespace
 		auto* lightObject = scene->FindGameObject("Light");
 		Require(player && stage && enemy && markers && head && camera && editorCamera && lightObject, "Essential objects missing");
 		Require(player->GetTag() == Tag::Player && player->GetComponent<PlayerMover>(), "Playable player missing");
-		Require(player->GetComponent<PlayerHealth>(), "Player must be able to receive enemy attacks");
+		auto* capture = player->GetComponent<PlayerCapture>();
+		Require(capture && !capture->IsCaptured(), "開始時のプレイヤーは掴まれていない");
+		Require(camera->GetComponent<CameraAnimation>(), "カメラにジャンプスケアが設定されている");
+		auto* hitbox = scene->FindGameObject("CleaverHitbox");
+		Require(hitbox && hitbox->GetParent() == enemy && hitbox->GetComponent<WeaponHitbox>(),
+			"敵の子に家具攻撃用の鉈の判定がある");
 		Require(camera->GetComponent<CameraComponent>() && camera->GetComponent<FirstPersonCamera>()
 			&& editorCamera->GetComponent<CameraComponent>(), "Game and editor cameras missing");
 		Require(camera->GetParent() == player, "Game camera must stay under player");
