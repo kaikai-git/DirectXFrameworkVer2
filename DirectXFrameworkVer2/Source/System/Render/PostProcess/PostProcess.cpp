@@ -185,13 +185,6 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	{
 		constantBuffer.visionBlur.strength = ScreenEffectState::GetVisionBlurStrength();
 		constantBuffer.visionBlur.maxRadiusPixels = ScreenEffectState::GetVisionBlurRadiusPixels();
-
-		// 被ダメージのビネットも同じ理由で、ゲーム画面だけに画質設定とは独立して適用する。
-		const ScreenEffectState::DamageVignette& damageVignette = ScreenEffectState::GetDamageVignette();
-		constantBuffer.damageVignette.color = damageVignette.color;
-		constantBuffer.damageVignette.intensity = damageVignette.intensity;
-		constantBuffer.damageVignette.radius = damageVignette.radius;
-		constantBuffer.damageVignette.smoothness = damageVignette.smoothness;
 	}
 
 	//CPU側の値をGPU上の定数バッファへ転送
