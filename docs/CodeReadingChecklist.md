@@ -39,7 +39,6 @@
 
 10ファイル（全体の2.3%）・1,183行（全体の1.9%）
 
-- [x] [main.h](../DirectXFrameworkVer2/Source/System/Meta/main.h) `Source/System/Meta/main.h`
 - [x] [main.cpp](../DirectXFrameworkVer2/Source/System/Meta/main.cpp) `Source/System/Meta/main.cpp`
 - [x] [Application.h](../DirectXFrameworkVer2/Source/System/Meta/Application.h) `Source/System/Meta/Application.h`
 - [x] [Application.cpp](../DirectXFrameworkVer2/Source/System/Meta/Application.cpp) `Source/System/Meta/Application.cpp`
@@ -112,8 +111,6 @@
 21ファイル（全体の4.8%）・2,157行（全体の3.4%）
 
 - [ ] [IInputDevice.h](../DirectXFrameworkVer2/Source/System/Input/IInputDevice.h) `Source/System/Input/IInputDevice.h`
-- [ ] [IButtonInput.h](../DirectXFrameworkVer2/Source/System/Input/IButtonInput.h) `Source/System/Input/IButtonInput.h`
-- [ ] [IAnalogInput.h](../DirectXFrameworkVer2/Source/System/Input/IAnalogInput.h) `Source/System/Input/IAnalogInput.h`
 - [ ] [IPointerInput.h](../DirectXFrameworkVer2/Source/System/Input/IPointerInput.h) `Source/System/Input/IPointerInput.h`
 - [ ] [KeyboardDevice.h](../DirectXFrameworkVer2/Source/System/Input/KeyboardDevice.h) `Source/System/Input/KeyboardDevice.h`
 - [ ] [KeyboardDevice.cpp](../DirectXFrameworkVer2/Source/System/Input/KeyboardDevice.cpp) `Source/System/Input/KeyboardDevice.cpp`
@@ -418,7 +415,6 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 12ファイル（全体の2.7%）・4,121行（全体の6.6%）
 
 - [ ] [NavigationBuildSetting.h](../DirectXFrameworkVer2/Source/System/NavMesh/NavigationBuildSetting.h) `Source/System/NavMesh/NavigationBuildSetting.h`
-- [ ] [NavigationBuildSetting.cpp](../DirectXFrameworkVer2/Source/System/NavMesh/NavigationBuildSetting.cpp) `Source/System/NavMesh/NavigationBuildSetting.cpp`
 - [ ] [NavigationBuildSource.h](../DirectXFrameworkVer2/Source/System/NavMesh/NavigationBuildSource.h) `Source/System/NavMesh/NavigationBuildSource.h`
 - [ ] [NavigationObstacleVolume.h](../DirectXFrameworkVer2/Source/System/NavMesh/NavigationObstacleVolume.h) `Source/System/NavMesh/NavigationObstacleVolume.h`
 - [ ] [NavigationSystem.h](../DirectXFrameworkVer2/Source/System/NavMesh/NavigationSystem.h) `Source/System/NavMesh/NavigationSystem.h`
@@ -550,8 +546,6 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 - [ ] [GameClearManager.cpp](../DirectXFrameworkVer2/Source/Component/GameFlow/GameClearManager.cpp) `Source/Component/GameFlow/GameClearManager.cpp`
 - [ ] [TitleManager.h](../DirectXFrameworkVer2/Source/Component/Title/TitleManager.h) `Source/Component/Title/TitleManager.h`
 - [ ] [TitleManager.cpp](../DirectXFrameworkVer2/Source/Component/Title/TitleManager.cpp) `Source/Component/Title/TitleManager.cpp`
-- [ ] [TitleRotateStageBehaviour.h](../DirectXFrameworkVer2/Source/Component/TitleRotateStageBehaviour.h) `Source/Component/TitleRotateStageBehaviour.h`
-- [ ] [TitleRotateStageBehaviour.cpp](../DirectXFrameworkVer2/Source/Component/TitleRotateStageBehaviour.cpp) `Source/Component/TitleRotateStageBehaviour.cpp`
 
 ## 18. エディタとデバッグ
 

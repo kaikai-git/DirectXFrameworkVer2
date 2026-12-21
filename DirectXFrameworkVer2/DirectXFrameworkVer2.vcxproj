@@ -255,7 +255,6 @@
     <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAreaAwareness.cpp" />
-    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
@@ -376,7 +375,6 @@
     <ClCompile Include="Source\Component\UI\LoadingScreenController.cpp" />
     <ClCompile Include="Source\Component\UI\LoadingTipPicker.cpp" />
     <ClCompile Include="Source\Component\Title\TitleManager.cpp" />
-    <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp" />
     <ClCompile Include="Source\Scene\TitleScene.cpp" />
     <ClCompile Include="Source\Scene\LoadingScene.cpp" />
     <ClCompile Include="Source\Component\UI\UIText.cpp" />
@@ -545,8 +543,6 @@
     <ClInclude Include="Source\System\Asset\AssetPreloadUtility.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />
-    <ClInclude Include="Source\System\Input\IAnalogInput.h" />
-    <ClInclude Include="Source\System\Input\IButtonInput.h" />
     <ClInclude Include="Source\System\Input\IInputDevice.h" />
     <ClInclude Include="Source\System\Input\IPointerInput.h" />
     <ClInclude Include="Source\System\Input\InputAction.h" />
@@ -579,7 +575,6 @@
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h" />
     <ClInclude Include="Source\GameObject\Layer.h" />
     <ClInclude Include="Source\GameObject\GameObjectSpace.h" />
-    <ClInclude Include="Source\System\Meta\main.h" />
     <ClInclude Include="Source\System\Mesh\Model\Material.h" />
     <ClInclude Include="Source\System\Mesh\Model\Mesh.h" />
     <ClInclude Include="Source\Component\Common\MeshRenderer.h" />
@@ -640,7 +635,6 @@
     <ClInclude Include="Source\Component\UI\LoadingScreenController.h" />
     <ClInclude Include="Source\Component\UI\LoadingTipPicker.h" />
     <ClInclude Include="Source\Component\Title\TitleManager.h" />
-    <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h" />
     <ClInclude Include="Source\Scene\TitleScene.h" />
     <ClInclude Include="Source\Scene\LoadingScene.h" />
     <ClInclude Include="Source\Component\UI\UIText.h" />

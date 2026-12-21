@@ -508,9 +508,6 @@
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp">
       <Filter>Component\NavMesh</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp">
-      <Filter>System\NavMesh</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp">
       <Filter>System\NavMesh</Filter>
     </ClCompile>
@@ -708,9 +705,6 @@
     </ClCompile>
     <ClCompile Include="Source\System\Render\PostProcess\ScreenEffectState.cpp">
       <Filter>System\Render\PostProcess</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp">
-      <Filter>Component</Filter>
     </ClCompile>
     <ClCompile Include="Source\GameObject\GameObjectReference.cpp">
       <Filter>GameObject</Filter>
@@ -1053,9 +1047,6 @@
     <ClInclude Include="Source\System\Meta\Application.h">
       <Filter>System\Meta</Filter>
     </ClInclude>
-    <ClInclude Include="Source\System\Meta\main.h">
-      <Filter>System\Meta</Filter>
-    </ClInclude>
     <ClInclude Include="Source\System\Mesh\Model\AssimpParse.h">
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
@@ -1171,12 +1162,6 @@
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\MouseDevice.h">
-      <Filter>System\Input</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\System\Input\IAnalogInput.h">
-      <Filter>System\Input</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\System\Input\IButtonInput.h">
       <Filter>System\Input</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Input\Mapping.h">
@@ -1484,9 +1469,6 @@
     </ClInclude>
     <ClInclude Include="Source\System\Render\PostProcess\ScreenEffectState.h">
       <Filter>System\Render\PostProcess</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h">
-      <Filter>Component</Filter>
     </ClInclude>
     <ClInclude Include="Source\GameObject\GameObjectReference.h">
       <Filter>GameObject</Filter>

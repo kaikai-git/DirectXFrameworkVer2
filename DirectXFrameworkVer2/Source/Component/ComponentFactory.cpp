@@ -61,7 +61,6 @@
 #include "Component/UI/FadeBehaviour.h"
 #include "Component/UI/PauseMenu.h"
 #include "Component/UI/LoadingScreenController.h"
-#include "TitleRotateStageBehaviour.h"
 #include "UI/ItemPickupPrompt.h"
 #include "UI/ItemPickupMarker.h"
 #include "UI/HoldProgressPrompt.h"
@@ -157,7 +156,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(FadeBehaviour)
     REGISTER_COMPONENT(PauseMenu)
     REGISTER_COMPONENT(LoadingScreenController)
-    REGISTER_COMPONENT(TitleRotateStageBehaviour)
     REGISTER_COMPONENT(ItemPickupPrompt)
     REGISTER_COMPONENT(ItemPickupMarker)
     REGISTER_COMPONENT(HoldProgressPrompt)

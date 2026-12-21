@@ -112,8 +112,6 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/System/Meta/Application.cpp`
 - `DirectXFrameworkVer2/TitleManager.cpp`
 - `DirectXFrameworkVer2/TitleManager.h`
-- `DirectXFrameworkVer2/TitleRotateStageBehaviour.cpp`
-- `DirectXFrameworkVer2/TitleRotateStageBehaviour.h`
 - `DirectXFrameworkVer2/UIText.cpp`
 - `DirectXFrameworkVer2/UIText.h`
 - `docs/ComponentRegistration.md`

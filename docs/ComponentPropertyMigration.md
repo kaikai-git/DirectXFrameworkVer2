@@ -66,7 +66,6 @@ NavMeshAgentの速度15とNavMeshSurfaceの高さ0が既存シーンにあるた
 | [TestComponent](../DirectXFrameworkVer2/Source/Component/TestComponent.cpp) | — | 設定値・独自のDebug/Load/Saveなし。 |
 | [TitleManager](../DirectXFrameworkVer2/TitleManager.cpp) | — | 設定メンバ・独自Debug/Load/Saveなし。Startの処理を維持。 |
 | [TitleMenuController](../DirectXFrameworkVer2/Source/Component/UI/TitleMenuController.cpp) | Debug / Load / Save | 移行対象外。全項目がGameObjectReferenceの選択とUUIDの復元。 |
-| [TitleRotateStageBehaviour](../DirectXFrameworkVer2/TitleRotateStageBehaviour.cpp) | Load / Save / Debug | 回転速度を登録。回転中心・累積角は保存せずStartで初期化する。 |
 | [Transform](../DirectXFrameworkVer2/Source/Component/Common/Transform.cpp) | Load / Save / Debug | 移行対象外。座標のSetterによる更新通知、Quaternion/Euler同期、親UUID復元を保持。 |
 | [UIText](../DirectXFrameworkVer2/UIText.cpp) | Debug / Load / Save | FontSizeを登録。複数行文字列・UTF変換・フォント選択・テクスチャ再生成通知を保持。 |
 
@@ -148,6 +147,4 @@ Debug/Load/Saveの定義数（共通基底を含む）: 109 → 57。
 - [DirectXFrameworkVer2/Source/Component/UI/Image.cpp](../DirectXFrameworkVer2/Source/Component/UI/Image.cpp)
 - [DirectXFrameworkVer2/Source/Component/UI/RectTransform.cpp](../DirectXFrameworkVer2/Source/Component/UI/RectTransform.cpp)
 - [DirectXFrameworkVer2/Source/Component/UI/RectTransform.h](../DirectXFrameworkVer2/Source/Component/UI/RectTransform.h)
-- [DirectXFrameworkVer2/TitleRotateStageBehaviour.cpp](../DirectXFrameworkVer2/TitleRotateStageBehaviour.cpp)
-- [DirectXFrameworkVer2/TitleRotateStageBehaviour.h](../DirectXFrameworkVer2/TitleRotateStageBehaviour.h)
 - [DirectXFrameworkVer2/UIText.cpp](../DirectXFrameworkVer2/UIText.cpp)

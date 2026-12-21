@@ -86,8 +86,6 @@ Source/
 +---Component/
 |   |   ComponentFactory.cpp
 |   |   ComponentFactory.h
-|   |   TitleRotateStageBehaviour.cpp
-|   |   TitleRotateStageBehaviour.h
 |   |
 |   +---Animation/
 |   |       AnimationEventSound.cpp
@@ -391,8 +389,6 @@ Source/
     |       DebugInput.h
     |       GamePadDevice.cpp
     |       GamePadDevice.h
-    |       IAnalogInput.h
-    |       IButtonInput.h
     |       IInputDevice.h
     |       InputAction.cpp
     |       InputAction.h
@@ -436,9 +432,7 @@ Source/
     |       Application.cpp
     |       Application.h
     |       main.cpp
-    |       main.h
     +---NavMesh/
-    |       NavigationBuildSetting.cpp
     |       NavigationBuildSetting.h
     |       NavigationBuildSource.h
     |       NavigationObstacleVolume.h
